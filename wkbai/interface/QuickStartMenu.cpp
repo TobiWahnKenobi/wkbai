@@ -580,6 +580,9 @@ void QuickStartMenu::launchGame()
 
 		while (!g_windowQuit && !cliui.wantsToLeave() && !leave) {
 			client->tick();
+			// a lockstep game's start: this computer runs the game
+			if (!client->lockstepBegin.empty())
+				break;
 			// the game set's Exit to Main Menu, clicked by this guest (EXIT_TO_MAIN_MENU): it leaves
 			if (client->exitToMenu) {
 				cliui.leaveAction = "exit_to_menu";
@@ -698,6 +701,11 @@ void QuickStartMenu::launchGame()
 		}
 		LoadingSetPump(nullptr);
 		LoadingAbort();
+		if (!client->lockstepBegin.empty() && connection && !g_windowQuit) {
+			if (fe)
+				fe->close();
+			playLockstepGuest(*connection, cliui);
+		}
 		if (leave)
 			leaveAction = "exit_to_menu";
 		else {
@@ -768,6 +776,12 @@ void QuickStartMenu::launchGame()
 		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &stopServer, &serverLoading]() {
 			tracy::SetThreadName("Server");
 			srvMutex.lock();
+			// a lockstep game (the Options' "lockstepMultiplayer"): a new level hosted, every
+			// guest runs it on its own server (Server::LockNet); a save game, a replay: the host's
+			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", false)
+				&& savfile.size() > 4 && StrCICompare(std::string_view(savfile).substr(savfile.size() - 4), ".lvl") == 0;
+			if (lockstepGame)
+				server->lockstepHostPrepare();
 			server->loadSaveGame(savfile.c_str());
 			if (!replay.empty()) {
 				// a recording: the same setup (a new level's) or its start as saved, then its events;
@@ -809,7 +823,8 @@ void QuickStartMenu::launchGame()
 			// the timeline's map regions as this computer has them, for every client
 			server->prepareHostData();
 			// with guests (not a replay): it starts when all the players have loaded it
-			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && server->clientLinks.size() > 1)
+			// (a lockstep game's steps go once every guest has set it up: Server::lockstepTick)
+			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && server->clientLinks.size() > 1 && !server->lockNet)
 				server->waitForLoads();
 			// a save game doesn't start its level (startLevel), which puts the cameras: put each
 			// human's at its player's start
@@ -826,6 +841,8 @@ void QuickStartMenu::launchGame()
 			if (!recordName.empty() && !server->startRecording(g_userPath / "saved" / "Recordings" / PathFromUtf8(recordName),
 				fromLevel ? skirmishMenu.setupJson(level, server->lastSeed) : std::string()))
 				printf("Can't record the game to %s\n", recordName.c_str());
+			if (server->lockNet)
+				server->lockstepHostStart(skirmishMenu.setupJson(level, server->lastSeed), savfile);
 			serverLoading = false;
 			srvMutex.unlock();
 			while (!g_windowQuit && !stopServer) {
@@ -1357,6 +1374,92 @@ void QuickStartMenu::updateListing()
 	Matchmaking::get().host(l, Matchmaking::get().offerOn, context);
 }
 
+// A lockstep game's guest (Server::LockNet): the host's start came (Client::lockstepBegin); this
+// computer's own server sets the game up as the host's and plays the host's turns, this client
+// sees it. The connection is served on this thread (ENet under netMutex, the server's thread
+// reads and writes its link under it too), also while the server's thread loads.
+void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterface& cliui)
+{
+	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin, nullptr, false);
+	client->lockstepBegin.clear();
+	if (!begin.is_object())
+		return;
+	NetLink* hostLink = connection.link();
+	client->localServer = true;
+	client->serverLink = cli2srv;
+	std::mutex srvMutex, netMutex;
+	std::atomic<bool> stopServer = false, serverLoading = true, hostGone = false;
+	LoadingBegin();
+	std::thread srvThread([this, &begin, hostLink, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
+		tracy::SetThreadName("Server");
+		srvMutex.lock();
+		const bool ok = SetUpLockstepGame(*server, begin, srv2cli, nullptr);
+		if (ok) {
+			std::lock_guard<std::mutex> net(netMutex);
+			server->lockstepGuestConnect(hostLink);
+		}
+		else
+			printf("Lockstep: the host's start can't be read\n");
+		serverLoading = false;
+		srvMutex.unlock();
+		while (ok && !g_windowQuit && !stopServer) {
+			srvMutex.lock();
+			{
+				std::lock_guard<std::mutex> net(netMutex);
+				if (hostGone)
+					server->lockNet->hostGone = true;
+				server->tick();
+			}
+			srvMutex.unlock();
+			_sleep(1000 / 60);
+		}
+	});
+	cliui.singlePlayer = false;
+	// it runs the whole game: it can save it, as the host
+	cliui.saveGame = [this, &srvMutex](const std::string& name) {
+		if (name.find_first_of("\\/:*?\"<>|") != std::string::npos || name.find_first_not_of(" .") == std::string::npos)
+			return false;
+		const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / PathFromUtf8(name + ".sav"));
+		srvMutex.lock();
+		const bool ok = server->saveGame(path.c_str());
+		srvMutex.unlock();
+		printf("Saving the game to %s: %s\n", path.c_str(), ok ? "done" : "failed");
+		refreshSaveGames(true);
+		return ok;
+	};
+	auto serveConnection = [&]() {
+		std::lock_guard<std::mutex> net(netMutex);
+		for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
+			if (e == GuestConnection::DISCONNECTED)
+				hostGone = true;
+	};
+	while (!g_windowQuit && !cliui.wantsToLeave()) {
+		serveConnection();
+		if (serverLoading) {
+			cliui.loadingFrame();
+			continue;
+		}
+		if (server->exitToMenu || client->exitToMenu) {
+			cliui.leaveAction = "exit_to_menu";
+			break;
+		}
+		client->tick();
+		Matchmaking::get().tick();
+		// a late guest catching up: its client gets the game once its server is there
+		if (!client->gameSet || !client->getLevel()) {
+			cliui.loadingFrame();
+			continue;
+		}
+		cliui.iter();
+		runDiscordCallbacks();
+	}
+	LoadingAbort(); // (left before it loaded)
+	stopServer = true;
+	srvThread.join();
+	server->lockNet.reset();
+	client->serverLink = nullptr;
+}
+
 // The host's game: a guest who said hello to the running game gets the host's AI General files,
 // its places (QuickStartMenu's lock held), then the game's state; one turned away is disconnected
 // once the reason is sent
@@ -1375,7 +1478,8 @@ void QuickStartMenu::joinRunningGame()
 			sendGameSetFiles(link);
 			// the places first: the guest waits for one before it shows the game
 			server->offerSeats(index);
-			if (!server->clientInfos[index].refused)
+			// (a lockstep game's guest gets the start once it has its place: Server::lockstepPlayTurn)
+			if (!server->clientInfos[index].refused && !server->lockNet)
 				server->sendStateTo(link);
 		}
 		if (server->clientInfos[index].refused && refusedSent.insert(link).second)

@@ -5,8 +5,15 @@
 #include <vector>
 #include <map>
 #include "../Environment.h"
+#include <nlohmann/json_fwd.hpp>
 
 class Server;
+struct NetLink;
+
+// A lockstep game's guest (Server::LockNet): its server set up as the host's from the host's start
+// ('B', Server::lockstepHostStart): its clients, the level, the lobby's settings and places with
+// the host's seed, then lockstepGuestStart. false: the start can't be read.
+bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, NetLink* localLink, NetLink* hostLink);
 
 class QuickSkirmishMenu
 {
@@ -45,6 +52,7 @@ public:
 	static bool readSetupJson(const std::string& text, std::string& level, uint32_t& seed,
 		std::vector<std::pair<std::string, int>>& settings, std::vector<Slot>& slots);
 	bool replaySetup = false;
+	int forcedWindSeed = 0; // the wind's seed (a lockstep game's guest: the host's); 0: chosen at random
 	std::vector<std::pair<std::string, int>> settingLog; // setSetting's calls, in order
 	// the level chosen plays in campaign mode (a tutorial, a province from the campaign map)
 	bool isCampaignMode() const { return mode == CampaignMode; }

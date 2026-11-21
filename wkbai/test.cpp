@@ -14367,6 +14367,9 @@ void Test_Lockstep()
 	fflush(stdout);
 }
 
+// lockstep multiplayer's tests: LockstepNetTest.cpp
+void Test_LockstepNet();
+void Test_LockstepGuest();
 // Step 17.4's test: MapTerrainTest.cpp
 void Test_MapTerrain();
 // Step 17.5's test: MapMaterialsTest.cpp
@@ -14485,6 +14488,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapMaterials, "Map materials: the ground by rule (presets temperate, nordic, dry; a mask) on the island, the river valley and the highland; the edge-rule solver's unmatched tiles, hand tiles through a rule change, determinism; compiled and played"},
 {Test_SimProfile, "Simulation profile: two armies of up to 10,000 units standing, marching and fighting; ms per step and its parts (lockstep's cost)"},
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
+{Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
+{Test_LockstepGuest, "Lockstep multiplayer's guest (test 112's child process)"},
 };
 
 void LaunchTest()

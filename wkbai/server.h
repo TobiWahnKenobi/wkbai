@@ -4,6 +4,7 @@
 
 #pragma once
 #include <atomic>
+#include <functional>
 #include <deque>
 #include <filesystem>
 #include <mutex>
@@ -28,6 +29,8 @@
 #include "UnitHistory.h"
 #include "IntensityMaps.h"
 #include "Ministries.h"
+#include "network.h"
+#include <nlohmann/json.hpp>
 
 struct GameSet;
 struct GSFileParser;
@@ -416,6 +419,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 
 	void addClient(NetLink* link);
 	void removeClient(NetLink* link);
+	// a lockstep game's host: a guest's real link (addClient's, before its 'J' turn)
+	void addClientNow(NetLink* link);
 
 	// Multiplayer: an AI General takes over the player of a guest who leaves the game: "aiTakeOver"
 	bool aiTakeOver = true;
@@ -649,6 +654,98 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void network();
 	// one client message (NETSRVMSG_*), as network() receives it
 	void handlePacket(int clientIndex, const std::string& data);
+	// a message that changes the game, as it runs: recorded, logged ("commandLog"), handled
+	void applyClientMessage(int clientIndex, const std::string& data);
+	// the messages that are only between a client and this server (joining, the lobby, the
+	// loading stages, the mods and the build check): not recorded, not in a lockstep turn
+	static bool IsLocalMessage(uint8_t type);
+	// network()'s filter: a guest with no player only joins and talks, one turned away nothing,
+	// nobody plays while the players load
+	bool acceptsMessage(int clientIndex, uint8_t type) const;
+
+	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
+	// server, from the same start; the host puts every client's messages in turns, one per step,
+	// delay steps after it got them, and every peer plays the same turns in the same order before
+	// the same simulate() calls, so all play the same game. The clients see their own peer's
+	// server (a guest's server has the others' clients as NetNullLinks). The state's hash every
+	// hashEvery steps tells when a peer went out of sync. The clients that come and go are turns
+	// too ('J', 'L'), so the client indexes stay the same on every peer. A guest who comes later
+	// gets the start and every turn so far, and plays them as fast as it can until it is there.
+	// (RE repo docs/engine/lockstep.md)
+	struct LockNet {
+		bool host = false;
+		uint32_t delay = 4;       // steps between a message reaching the host and its turn ("lockstepDelay")
+		uint32_t hashEvery = 10;  // ("lockstepHashEvery")
+		uint32_t maxLead = 50;    // the host: steps it may be ahead of the slowest guest ("lockstepMaxLead")
+		bool realtime = true;     // false (tests): the host goes as fast as the guests follow
+		struct Msg { uint8_t client; std::string data; };
+		std::map<uint32_t, std::vector<Msg>> turns; // received, not played yet (by step)
+		uint32_t step = 0;        // the next step to play (turns played so far)
+		uint32_t received = 0;    // a guest: the turns received so far (all before this step)
+		bool started = false;     // the steps go (the host: every guest of the start has set it up)
+		bool stopped = false;     // out of sync, or the host gone: no more steps
+		std::string stopReason;
+		uint32_t budgetMs = 0, lastTicks = 0;
+		std::map<uint32_t, uint64_t> hashes; // this peer's, by step (the host: for its guests')
+		uint64_t hashesCompared = 0;
+		uint32_t desyncStep = UINT32_MAX;
+		// the host: the messages waiting for the next turn; by peer (0 the host), 'J' a peer
+		// joined, 'L' one left (takeOver: an AI General takes its player), 'N' its name
+		struct Pending { uint32_t peer; char control; std::string data; bool takeOver = false; };
+		std::vector<Pending> pending;
+		uint32_t closed = 0;      // the host: the turns sent (all before this step)
+		std::vector<uint32_t> projected; // the host: the peers by client index, as the turns sent so far leave them
+		std::vector<uint32_t> applied;   // the peers by client index, as the turns played so far leave them
+		std::vector<std::string> log; // the host: every turn sent, for a guest who comes later
+		struct Peer {
+			NetLink* link = nullptr; uint32_t id = 0;
+			bool begun = false;    // sent the start
+			bool ready = false;    // it has set the game up (and caught up)
+			bool gone = false;
+			uint32_t played = 0;   // the steps it has played
+			uint32_t heardAt = 0;  // SDL ticks
+			std::map<uint32_t, uint64_t> hashes;
+			std::string fingerprint;
+		};
+		std::vector<Peer> peers; // the host's guests
+		uint32_t nextPeerId = 1;
+		std::string beginJson;    // the host: the start (without the guest's own fields)
+		// a guest
+		NetLink* hostLink = nullptr, * localLink = nullptr;
+		uint32_t me = 0;          // its peer id
+		bool caughtUp = false, joined = false;
+		bool hostGone = false;    // a guest: its connection to the host is lost (QuickStartMenu)
+		// tests: called before each step's hash (after its turn's messages), with the step
+		std::function<void(uint32_t)> beforeStep;
+		uint32_t ackedAt = 0;
+		std::vector<std::unique_ptr<NetNullLink>> nullLinks;
+		NetLink* nullLink() { nullLinks.push_back(std::make_unique<NetNullLink>()); return nullLinks.back().get(); }
+	};
+	std::unique_ptr<LockNet> lockNet;
+	// the host, before the level loads: its guests' clients get none of the game (their own
+	// servers will send them theirs); their links are kept as the lockstep game's peers
+	void lockstepHostPrepare();
+	// the host, once the game is set up: its start (QuickSkirmishMenu::setupJson's, the level
+	// file) to every guest; the steps go once all have set it up
+	void lockstepHostStart(const std::string& setupJson, const std::string& levelFile);
+	// a guest, before the level loads: its clients as the host's (NetNullLinks, its own local)
+	void lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink);
+	// a guest, once the game is set up as the host's (SetUpLockstepGame): the host's settings and
+	// players, then it tells the host it is ready
+	// (hostLink null: lockstepGuestConnect later, which tells the host)
+	void lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink);
+	void lockstepGuestConnect(NetLink* hostLink);
+	// tick() of a lockstep game: the peers' messages, the turns, the steps
+	void lockstepTick();
+	void lockstepHostNetwork();
+	void lockstepGuestNetwork();
+	void lockstepCloseTurn();
+	void lockstepPlayTurn();
+	void lockstepCompare(uint32_t peerIndex, uint32_t step);
+	void lockstepStop(uint32_t step, const std::string& reason);
+	void lockstepAddClient(NetLink* link);
+	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken
+	void applySimSettings(const std::string& list);
 
 	// Game recordings: the game as it starts (a save game) and then, in order, each simulate()
 	// with how far the clock moved and whether the game was paused, and each client message.

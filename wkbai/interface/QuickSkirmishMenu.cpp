@@ -88,6 +88,35 @@ void QuickSkirmishMenu::imguiWindow()
 	ImGui::PopItemWidth();
 }
 
+bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, NetLink* localLink, NetLink* hostLink)
+{
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	if (!QuickSkirmishMenu::readSetupJson(begin.value("setup", std::string()), level, seed, settings, slots))
+		return false;
+	server.lockstepGuestClients(begin, localLink);
+	server.loadSaveGame(begin.value("level", std::string()).c_str());
+	QuickSkirmishMenu setup;
+	setup.replaySetup = true;
+	setup.changeSettingsForLevel(level);
+	for (const auto& [name, value] : settings)
+		setup.setSetting(name, value);
+	setup.setSlots(slots);
+	setup.forcedWindSeed = begin.value("windSeed", 0);
+	// the host's random numbers (startLevel takes "simSeed")
+	const nlohmann::json seedBefore = g_settings.value("simSeed", nlohmann::json());
+	g_settings["simSeed"] = begin.value("seed", seed);
+	setup.applySettings(server);
+	if (seedBefore.is_null())
+		g_settings.erase("simSeed");
+	else
+		g_settings["simSeed"] = seedBefore;
+	server.lockstepGuestStart(begin, hostLink);
+	return true;
+}
+
 std::string QuickSkirmishMenu::setupJson(const std::string& level, uint32_t seed) const
 {
 	nlohmann::json j;
@@ -597,7 +626,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 			server.environment.settings.moonStart = HistoricMoonAge(server.environment.settings.startSeason);
 		// the wind's seed (Wind.h: its prevailing direction, its swings and gusts), chosen now and
 		// kept in the settings (saved, recorded), outside the simulation's random numbers
-		if (server.environment.settings.wind != 0 && server.environment.settings.windSeed == 0)
+		if (forcedWindSeed)
+			server.environment.settings.windSeed = forcedWindSeed;
+		else if (server.environment.settings.wind != 0 && server.environment.settings.windSeed == 0)
 			server.environment.settings.windSeed = 1 + (int)(std::random_device{}() % 16777214u);
 		server.environment.trace = g_settings.value("environmentTrace", false);
 		if (const nlohmann::json force = g_settings.value("environmentForce", nlohmann::json()); force.is_object()) {

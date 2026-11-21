@@ -744,8 +744,29 @@ std::string Server::simFingerprint() const
 	return s;
 }
 
+void Server::applySimSettings(const std::string& list)
+{
+	size_t at = 0;
+	while (at < list.size()) {
+		size_t end = list.find(' ', at);
+		if (end == std::string::npos)
+			end = list.size();
+		const std::string item = list.substr(at, end - at);
+		at = end + 1;
+		const size_t eq = item.find('=');
+		if (eq == std::string::npos)
+			continue;
+		const std::string name = item.substr(0, eq);
+		const unsigned long long v = strtoull(item.c_str() + eq + 1, nullptr, 10);
+		if (name == "simStepMs") timeManager.stepMs = (uint32_t)v;
+		else if (name == "commandsPerStep") commandsPerStep = (uint32_t)v;
+		else if (name == "commandWorkPerStep") commandWorkPerStep = v;
+		else if (name == "parallelSight") parallelSight = v != 0;
+	}
+}
+
 // "<part> <value>" lines into part -> value
-static std::map<std::string, std::string> FingerprintParts(const std::string& text)
+std::map<std::string, std::string> FingerprintParts(const std::string& text)
 {
 	std::map<std::string, std::string> parts;
 	size_t at = 0;
@@ -1054,26 +1075,8 @@ bool Server::startReplay(const std::filesystem::path& folder)
 			text.append(buf, n);
 		fclose(fp);
 		const std::map<std::string, std::string> recorded = FingerprintParts(text);
-		if (auto it = recorded.find("settings"); it != recorded.end()) {
-			size_t at = 0;
-			const std::string& list = it->second;
-			while (at < list.size()) {
-				size_t end = list.find(' ', at);
-				if (end == std::string::npos)
-					end = list.size();
-				const std::string item = list.substr(at, end - at);
-				at = end + 1;
-				const size_t eq = item.find('=');
-				if (eq == std::string::npos)
-					continue;
-				const std::string name = item.substr(0, eq);
-				const unsigned long long v = strtoull(item.c_str() + eq + 1, nullptr, 10);
-				if (name == "simStepMs") timeManager.stepMs = (uint32_t)v;
-				else if (name == "commandsPerStep") commandsPerStep = (uint32_t)v;
-				else if (name == "commandWorkPerStep") commandWorkPerStep = v;
-				else if (name == "parallelSight") parallelSight = v != 0;
-			}
-		}
+		if (auto it = recorded.find("settings"); it != recorded.end())
+			applySimSettings(it->second);
 		const std::map<std::string, std::string> here = FingerprintParts(simFingerprint());
 		for (const auto& [part, value] : recorded) {
 			auto it = here.find(part);
@@ -3212,6 +3215,21 @@ ServerGameObject* Server::findUser()
 
 void Server::addClient(NetLink* link)
 {
+	// a lockstep game's host: the guest comes in its turn ('J'), on every peer at the same step
+	if (lockNet && lockNet->host) {
+		LockNet::Peer p;
+		p.link = link;
+		p.id = lockNet->nextPeerId++;
+		p.heardAt = SDL_GetTicks();
+		lockNet->peers.push_back(p);
+		lockNet->pending.push_back({ p.id, 'J', std::string() });
+		return;
+	}
+	addClientNow(link);
+}
+
+void Server::addClientNow(NetLink* link)
+{
 	clientLinks.push_back(link);
 	clientPlayerObjects.emplace_back();
 	clientInfos.emplace_back();
@@ -3233,6 +3251,21 @@ void Server::addClient(NetLink* link)
 
 void Server::removeClient(NetLink* link)
 {
+	// a lockstep game's host: the guest goes in its turn ('L'); its link (gone with it) is
+	// a NetNullLink until then
+	if (lockNet && lockNet->host) {
+		for (LockNet::Peer& p : lockNet->peers)
+			if (p.link == link && !p.gone) {
+				p.gone = true;
+				p.link = nullptr;
+				for (NetLink*& l : clientLinks)
+					if (l == link)
+						l = lockNet->nullLink();
+				const bool inGame = gameSet && getLevel();
+				lockNet->pending.push_back({ p.id, 'L', std::string(), inGame && aiTakeOver });
+			}
+		return;
+	}
 	auto it = std::find(clientLinks.begin(), clientLinks.end(), link);
 	assert(it != clientLinks.end());
 	size_t clientIndex = it - clientLinks.begin();
@@ -3858,6 +3891,12 @@ void Server::tick()
 		network();
 		return;
 	}
+	// a lockstep game: the turns' steps, not the clock's
+	if (lockNet) {
+		lockstepTick();
+		network();
+		return;
+	}
 	// (a player that left or never reports: checked again, and the time-out)
 	checkLoadsDone();
 	timeManager.tick();
@@ -4474,56 +4513,91 @@ void Server::network()
 				if (type != NETSRVMSG_HELLO && type != NETSRVMSG_LOADING_STAGE)
 					continue;
 			}
-			// in a running game, a guest with no player (a spectator, one choosing its place, one
-			// turned away) only joins, talks and reports its loading
-			if (clientIndex > 0 && gameSet && getLevel() && !clientPlayerObjects[clientIndex]
-				&& type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST
-				&& type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_TEST && type != NETSRVMSG_TAKE_SEAT
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE)
+			if (!acceptsMessage(clientIndex, type))
 				continue;
-			if (clientIndex > 0 && clientInfos[clientIndex].refused)
+			if (IsLocalMessage(type)) {
+				handlePacket(clientIndex, packet.data);
 				continue;
-			// while the players load, nobody plays (the host neither): joining, talking and the loads
-			if (waitingForLoads && type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST
-				&& type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_TEST && type != NETSRVMSG_TAKE_SEAT
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE)
-				continue;
-			// the messages that change the game are recorded (not the joining, the lobby, the
-			// loading stages)
-			if (recording && recording->file && type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO
-				&& type != NETSRVMSG_LOBBY_REQUEST && type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER) {
-				recording->flushRun();
-				fputc('M', recording->file);
-				const uint8_t client = (uint8_t)clientIndex;
-				const uint16_t length = (uint16_t)packet.data.size();
-				fwrite(&client, 1, 1, recording->file);
-				fwrite(&length, 2, 1, recording->file);
-				fwrite(packet.data.data(), 1, length, recording->file);
 			}
-			// test runs: "commandLog": "<file>" writes every message that gives orders or changes the
-			// game (as recorded, but not the agent state, chat, pause or speed), one hex line each, to
-			// compare the commands of two runs (a person's clicks against the agent's aimed actions)
-			if (static const std::string logPath = g_settings.value("commandLog", std::string()); !logPath.empty()
-				&& type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST && type != NETSRVMSG_LOADING_STAGE
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE && type != NETSRVMSG_TEST
-				&& type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED
-				&& type != NETSRVMSG_MUSIC_COMPLETED && type != NETSRVMSG_CAMERA_PATH_ENDED) { // (timing, not input)
-				static FILE* log = fopen(logPath.c_str(), "w");
-				if (log) {
-					fprintf(log, "client %d type %d:", clientIndex, (int)type);
-					for (unsigned char c : packet.data)
-						fprintf(log, " %02x", c);
-					fputc('\n', log);
-					fflush(log);
+			// a lockstep game: for a turn (the host's own client's, a guest's before it has the game)
+			if (lockNet) {
+				if (lockNet->host) {
+					uint32_t peer = 0;
+					for (const LockNet::Peer& p : lockNet->peers)
+						if (p.link == cli)
+							peer = p.id;
+					if (!lockNet->stopped)
+						lockNet->pending.push_back({ peer, 0, packet.data });
 				}
+				else if (lockNet->hostLink && !lockNet->stopped)
+					lockNet->hostLink->send(NetPacket(std::string(1, (char)NETSRVMSG_LOCKSTEP) + "C" + packet.data));
+				continue;
 			}
-			handlePacket(clientIndex, packet.data);
+			applyClientMessage(clientIndex, packet.data);
 		}
 	}
 
 	freeDeletedObjects();
 
 	++g_diag_serverTicks;
+}
+
+bool Server::IsLocalMessage(uint8_t type)
+{
+	return type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST || type == NETSRVMSG_LOADING_STAGE
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_LOCKSTEP;
+}
+
+bool Server::acceptsMessage(int clientIndex, uint8_t type) const
+{
+	// in a running game, a guest with no player (a spectator, one choosing its place, one
+	// turned away) only joins, talks and reports its loading
+	const bool joiningOrTalking = type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST
+		|| type == NETSRVMSG_LOADING_STAGE || type == NETSRVMSG_TEST || type == NETSRVMSG_TAKE_SEAT
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_AGENT_STATE;
+	if (clientIndex < 0 || (size_t)clientIndex >= clientPlayerObjects.size())
+		return false;
+	if (clientIndex > 0 && gameSet && getLevel() && !clientPlayerObjects[clientIndex] && !joiningOrTalking)
+		return false;
+	if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].refused)
+		return false;
+	// while the players load, nobody plays (the host neither): joining, talking and the loads
+	if (waitingForLoads && !joiningOrTalking)
+		return false;
+	return true;
+}
+
+void Server::applyClientMessage(int clientIndex, const std::string& data)
+{
+	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	// the messages that change the game are recorded (not the joining, the lobby, the
+	// loading stages)
+	if (recording && recording->file && !IsLocalMessage(type)) {
+		recording->flushRun();
+		fputc('M', recording->file);
+		const uint8_t client = (uint8_t)clientIndex;
+		const uint16_t length = (uint16_t)data.size();
+		fwrite(&client, 1, 1, recording->file);
+		fwrite(&length, 2, 1, recording->file);
+		fwrite(data.data(), 1, length, recording->file);
+	}
+	// test runs: "commandLog": "<file>" writes every message that gives orders or changes the
+	// game (as recorded, but not the agent state, chat, pause or speed), one hex line each, to
+	// compare the commands of two runs (a person's clicks against the agent's aimed actions)
+	if (static const std::string logPath = g_settings.value("commandLog", std::string()); !logPath.empty()
+		&& !IsLocalMessage(type) && type != NETSRVMSG_AGENT_STATE && type != NETSRVMSG_TEST
+		&& type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED
+		&& type != NETSRVMSG_MUSIC_COMPLETED && type != NETSRVMSG_CAMERA_PATH_ENDED) { // (timing, not input)
+		static FILE* log = fopen(logPath.c_str(), "w");
+		if (log) {
+			fprintf(log, "client %d type %d:", clientIndex, (int)type);
+			for (unsigned char c : data)
+				fprintf(log, " %02x", c);
+			fputc('\n', log);
+			fflush(log);
+		}
+	}
+	handlePacket(clientIndex, data);
 }
 
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
@@ -4567,6 +4641,11 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		}
 	}
 	clientInfos[clientIndex].name = name;
+	// a running lockstep game: on every peer, in its turn
+	if (lockNet && lockNet->host && clientIndex > 0)
+		for (const LockNet::Peer& p : lockNet->peers)
+			if (p.link == clientLinks[clientIndex])
+				lockNet->pending.push_back({ p.id, 'N', name.substr(0, 200) });
 	printf("Lobby: %s joined\n", name.c_str());
 	if (clientInfos[clientIndex].agent) {
 		NetPacketWriter chat(NETCLIMSG_TEST);

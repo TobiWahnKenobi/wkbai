@@ -22,6 +22,8 @@ struct Server;
 struct Client;
 struct NetLocalBuffer;
 struct NetLocalLink;
+struct ClientInterface;
+struct GuestConnection;
 
 struct QuickStartMenu {
 	QuickStartMenu(IRenderer* gfx);
@@ -111,5 +113,7 @@ private:
 	void netInit();
 	void netHandle();
 	void joinRunningGame();
+	// a lockstep game's guest: this computer's server runs the host's game (QuickStartMenu.cpp)
+	void playLockstepGuest(GuestConnection& connection, ClientInterface& cliui);
 	void netDeinit();
 };

@@ -1,0 +1,99 @@
+"""Lockstep multiplayer through the real menus: two wkbai instances on this machine (the null
+renderer, loopback only, each with its own user folder, as tests/test_matchmaking.py). The host
+has "lockstepMultiplayer" on and hosts 2 Player 4 Peaks; the guest joins by address. Every
+computer then runs the game itself (Server::LockNet): the guest's own server is set up from the
+host's start, both play the host's turns, the host compares the guest's state hashes.
+
+    test_play   the guest sets the game up, both play a minute in step (the host's "hashes
+                compared" lines, no "LOCKSTEP STOP"), the guest's chat in the game reaches the
+                host through a turn
+
+Run: python tests/test_lockstep.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
+"""
+import re
+import shutil
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_matchmaking as tm  # noqa: E402
+
+
+class LockstepTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='wkbai_lockstep_')
+        self.instances = []
+
+    def tearDown(self):
+        for i in self.instances:
+            i.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def start(self, name, config):
+        i = tm.Instance(self.tmp, name, config)
+        self.instances.append(i)
+        return i
+
+    def test_play(self):
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={
+            'join': '127.0.0.1:%d' % port, 'gameChat': 'in the lockstep game'}))
+
+        def compared():
+            found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
+            return (int(found[-1][0]), int(found[-1][1])) if found else (0, 0)
+
+        ok = tm.wait_for(lambda: compared()[0] >= 3000 or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the game did not reach step 3000' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertNotIn('LOCKSTEP STOP', g, tail)
+        self.assertIn('LOCKSTEP host: every guest is ready, the game goes', h, tail)
+        self.assertIn('the game set up as the host\'s', g, tail)
+        step, hashes = compared()
+        print('\n  host at step %d, %d guest hashes compared' % (step, hashes))
+        self.assertGreater(hashes, step // 10 // 2, tail)
+        self.assertIn('Server got message: Guest: in the lockstep game', h, tail)
+        self.assertIn('Client: controlling player', g, tail)
+
+    def test_leave_and_rejoin(self):
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        first = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + first.text()[-3000:])
+        # the first guest's computer goes away: an AI General takes its player
+        first.stop()
+        ok = tm.wait_for(lambda: 'an AI General takes over' in host.text(), 90)
+        self.assertTrue(ok, 'no AI took over\n--- host\n' + host.text()[-3000:])
+        # another joins the running game, takes that place, catches up and plays
+        second = self.start('Late', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 1}))
+        ok = tm.wait_for(lambda: 'caught up at step' in second.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), second.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- late guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the late guest did not catch up' + tail)
+        at = int(re.findall(r'caught up at step (\d+)', g)[-1])
+        ok = tm.wait_for(lambda: any(int(s) >= at + 1500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                         or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), second.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- late guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the game did not go on' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertIn('LOCKSTEP host: guest 2 is ready', h, tail)
+        self.assertIn('Client: controlling player', g, tail)
+        print('\n  the late guest caught up at step %d' % at)
+
+
+if __name__ == '__main__':
+    unittest.main()

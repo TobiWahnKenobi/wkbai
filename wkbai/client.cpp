@@ -226,10 +226,17 @@ void Client::tick()
 		dbgNumMessagesPerTick = 0;
 
 		int pcnt = 1000000; //100;
-		while (serverLink->available() && (pcnt--)) {
+		while (serverLink->available() && (pcnt--) && lockstepBegin.empty()) {
 			NetPacket packet = serverLink->receive();
 			BinaryReader br(packet.data.c_str());
 			uint8_t type = br.readUint8();
+			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
+			// after it is for its server
+			if (type == NETCLIMSG_LOCKSTEP) {
+				if (packet.data.size() > 2 && packet.data[1] == 'B')
+					lockstepBegin = packet.data.substr(2);
+				continue;
+			}
 			++dbgNumMessagesPerTick;
 
 			switch (type) {

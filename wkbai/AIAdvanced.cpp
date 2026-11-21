@@ -1905,11 +1905,11 @@ void AIController::startLuaAI(const std::string& name)
 		return g->trust(of);
 	});
 
-	// a replay: the copy its recording kept
+	// a replay: the copy its recording kept; a lockstep game's guest: the host's (lockstepGuestStart)
 	std::string code, path = LuaAIPath(name);
 	const std::filesystem::path recorded = Server::instance->replayScripts / PathFromUtf8(name + ".lua");
 	std::error_code ec;
-	if (Server::instance->replay && std::filesystem::is_regular_file(recorded, ec)) {
+	if ((Server::instance->replay || (Server::instance->lockNet && !Server::instance->lockNet->host)) && std::filesystem::is_regular_file(recorded, ec)) {
 		std::ifstream in(recorded, std::ios::binary);
 		code.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 		path = PathToUtf8(recorded);
