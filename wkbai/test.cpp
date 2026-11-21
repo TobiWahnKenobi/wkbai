@@ -14292,6 +14292,7 @@ void Test_Lockstep()
 			(unsigned long long)liveEnd, objects, (double)hashCycles / 1e6 / ((steps + 499) / 500));
 	}
 	// played back: nudge 0 plays it as recorded; else one character moved before that step
+	size_t fingerprintDiffs = 0;
 	auto replay = [&](uint32_t nudge, uint32_t& checked, uint32_t& desync, uint64_t& end) {
 		Server server;
 		server.loadSaveGame(PathToUtf8(folder / "start.sav").c_str());
@@ -14307,12 +14308,33 @@ void Test_Lockstep()
 					}
 		checked = started ? server.replay->hashesChecked : 0;
 		desync = started ? server.replay->desyncStep : 0;
+		fingerprintDiffs = started ? server.replay->fingerprintDiffs.size() : 0;
 		end = server.stateHash();
 		return started;
 	};
 	uint32_t checked = 0, desync = 0;
 	uint64_t end = 0;
+	// what the peers must share (Server::simFingerprint), as the recording kept it
+	std::string fingerprint;
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"rb")) {
+		char buf[256];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), fp)) > 0)
+			fingerprint.append(buf, n);
+		fclose(fp);
+	}
+	{
+		std::string shown = fingerprint;
+		for (char& c : shown) if (c == '\n') c = ';';
+		printf("LOCKSTEP fingerprint: %s\n", shown.c_str());
+	}
+	bool partsThere = true;
+	for (const char* part : { "build ", "lua ", "settings ", "switches ", "gameset ", "map " })
+		partsThere = partsThere && (fingerprint.find(std::string("\n") + part) != std::string::npos || fingerprint.rfind(part, 0) == 0);
+	check("the recording's fingerprint has every part", partsThere && fingerprint.find("gameset 0000000000000000") == std::string::npos
+		&& fingerprint.find("map 0000000000000000") == std::string::npos);
 	check("replay started", replay(0, checked, desync, end));
+	check("the replay's fingerprint the same", fingerprintDiffs == 0);
 	printf("LOCKSTEP replay: %u hashes checked, %s, end hash %016llx\n", checked,
 		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str(), (unsigned long long)end);
 	check("every step's hash checked", checked == recordedSteps && checked > 0);
@@ -14321,6 +14343,26 @@ void Test_Lockstep()
 	printf("LOCKSTEP a unit moved 1 mm at step %u: %s\n", nudgeStep,
 		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str());
 	check("the split found at its step", desync == nudgeStep);
+	// another machine's map: the replay says so (the recording's fingerprint with its map changed)
+	if (const size_t at = fingerprint.find("map "); at != std::string::npos) {
+		std::string changed = fingerprint;
+		changed[at + 4] = changed[at + 4] == '0' ? '1' : '0';
+		auto write = [&](const std::string& text) {
+			if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
+				fwrite(text.data(), 1, text.size(), fp);
+				fclose(fp);
+			}
+		};
+		write(changed);
+		Server server;
+		server.loadSaveGame(PathToUtf8(folder / "start.sav").c_str());
+		const bool started = server.startReplay(folder);
+		write(fingerprint);
+		const bool mapOnly = started && server.replay->fingerprintDiffs.size() == 1 && server.replay->fingerprintDiffs[0].rfind("map:", 0) == 0;
+		printf("LOCKSTEP a recording from another map: %zu parts differ%s%s\n", started ? server.replay->fingerprintDiffs.size() : 0,
+			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
+		check("another map reported", mapOnly);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }

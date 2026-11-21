@@ -3,6 +3,8 @@
 // Licensed under the GNU General Public License 3
 
 #include "BuildIdentity.h"
+#include <lua.h>
+#include "TrnTextureDb.h"
 #include "util/DetMath.h"
 #include <random>
 #include "server.h"
@@ -688,6 +690,79 @@ uint64_t Server::stateHash()
 	return h;
 }
 
+// the map as read (Server::mapHash): its size, every vertex's height, every tile's texture (its
+// group's name and id), turn and water, the lakes
+static uint64_t TerrainHash(const Terrain& t)
+{
+	uint64_t h = 0x9E3779B97F4A7C15ull;
+	auto add = [&h](uint64_t v) { h = (h ^ v) * 0xFF51AFD7ED558CCDull; h ^= h >> 29; };
+	auto addFloat = [&add](float f) { uint32_t u; memcpy(&u, &f, 4); add(u); };
+	add((uint64_t)(uint32_t)t.width << 32 | (uint32_t)t.height);
+	add((uint32_t)t.edge);
+	addFloat(t.scale);
+	const int vertices = (t.width + 1) * (t.height + 1);
+	if ((int)t.vertices.size() >= vertices)
+		for (int i = 0; i < vertices; i++)
+			addFloat(t.heightSteps(i));
+	if (t.tiles)
+		for (int i = 0; i < t.width * t.height; i++) {
+			const TerrainTile& tile = t.tiles[i];
+			if (tile.texture) {
+				add((uint32_t)tile.texture->id);
+				if (tile.texture->grp)
+					for (unsigned char c : tile.texture->grp->name)
+						add(c);
+			}
+			else
+				add(0xFFFFFFFFu);
+			add(tile.rot | tile.xflip << 2 | tile.zflip << 3 | (uint32_t)tile.fullOfWater << 4);
+			addFloat(tile.waterLevel);
+		}
+	for (const Vector3& lake : t.lakes) {
+		addFloat(lake.x); addFloat(lake.y); addFloat(lake.z);
+	}
+	return h;
+}
+
+std::string Server::simFingerprint() const
+{
+	std::string s = "build " + BuildIdentity::Describe() + "\n";
+	s += std::string("lua ") + LUA_RELEASE + "\n";
+	char buf[256];
+	snprintf(buf, sizeof(buf), "settings simStepMs=%u commandsPerStep=%u commandWorkPerStep=%llu parallelSight=%d\n",
+		timeManager.stepMs, commandsPerStep, (unsigned long long)commandWorkPerStep, (int)parallelSight);
+	s += buf;
+	// (the path finding's and the free spots' switches for comparisons; the traces and checks change nothing)
+	std::string switches;
+	for (const char* name : { "WKB_PATH_NOCACHE", "WKB_PATH_NOFIELDS", "WKB_PATH_NOSLOPE", "WKB_PATH_NOSTRAIGHT", "WKB_NO_SLOPE_LIMIT",
+			"WKB_NO_ATTACHMENT_PATHS", "WKB_FREESPOT_OLD" })
+		if (getenv(name))
+			switches += (switches.empty() ? "" : " ") + std::string(name);
+	s += "switches " + (switches.empty() ? std::string("none") : switches) + "\n";
+	snprintf(buf, sizeof(buf), "gameset %016llx\nmap %016llx\n", (unsigned long long)(gameSet ? gameSet->sourceHash : 0), (unsigned long long)mapHash);
+	s += buf;
+	return s;
+}
+
+// "<part> <value>" lines into part -> value
+static std::map<std::string, std::string> FingerprintParts(const std::string& text)
+{
+	std::map<std::string, std::string> parts;
+	size_t at = 0;
+	while (at < text.size()) {
+		size_t end = text.find('\n', at);
+		if (end == std::string::npos)
+			end = text.size();
+		std::string line = text.substr(at, end - at);
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (const size_t space = line.find(' '); space != std::string::npos)
+			parts[line.substr(0, space)] = line.substr(space + 1);
+		at = end + 1;
+	}
+	return parts;
+}
+
 bool Server::clearFogOfWar = false, Server::teamReconnaissance = false;
 
 std::string Server::aiSettingsText() const
@@ -900,6 +975,11 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 		fwrite(text.data(), 1, text.size(), ai);
 		fclose(ai);
 	}
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
+		const std::string text = simFingerprint();
+		fwrite(text.data(), 1, text.size(), fp);
+		fclose(fp);
+	}
 	// the Lua AIs as they are now, so that the replay plays them though they change later
 	for (const auto& [id, name] : aiScripts) {
 		const std::string path = LuaAIPath(name);
@@ -964,10 +1044,51 @@ bool Server::startReplay(const std::filesystem::path& folder)
 		fclose(ai);
 		applyAiSettingsText(text);
 	}
+	// the recording's simulation settings, and what else differs (an older recording has none)
+	std::vector<std::string> fingerprintDiffs;
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"rb")) {
+		std::string text;
+		char buf[256];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), fp)) > 0)
+			text.append(buf, n);
+		fclose(fp);
+		const std::map<std::string, std::string> recorded = FingerprintParts(text);
+		if (auto it = recorded.find("settings"); it != recorded.end()) {
+			size_t at = 0;
+			const std::string& list = it->second;
+			while (at < list.size()) {
+				size_t end = list.find(' ', at);
+				if (end == std::string::npos)
+					end = list.size();
+				const std::string item = list.substr(at, end - at);
+				at = end + 1;
+				const size_t eq = item.find('=');
+				if (eq == std::string::npos)
+					continue;
+				const std::string name = item.substr(0, eq);
+				const unsigned long long v = strtoull(item.c_str() + eq + 1, nullptr, 10);
+				if (name == "simStepMs") timeManager.stepMs = (uint32_t)v;
+				else if (name == "commandsPerStep") commandsPerStep = (uint32_t)v;
+				else if (name == "commandWorkPerStep") commandWorkPerStep = v;
+				else if (name == "parallelSight") parallelSight = v != 0;
+			}
+		}
+		const std::map<std::string, std::string> here = FingerprintParts(simFingerprint());
+		for (const auto& [part, value] : recorded) {
+			auto it = here.find(part);
+			const std::string mine = it != here.end() ? it->second : std::string("(none)");
+			if (mine != value) {
+				fingerprintDiffs.push_back(part + ": recorded " + value + ", here " + mine);
+				printf("REPLAY fingerprint differs, %s\n", fingerprintDiffs.back().c_str());
+			}
+		}
+	}
 	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"rb");
 	if (!f)
 		return false;
 	auto r = std::make_unique<Replay>();
+	r->fingerprintDiffs = std::move(fingerprintDiffs);
 	char magic[7] = {};
 	uint8_t clients = 0;
 	if (fread(magic, 1, 7, f) != 7 || memcmp(magic, "WKBREC1", 7) != 0 || fread(&clients, 1, 1, f) != 1) {
@@ -1341,6 +1462,7 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			LoadingDetail("the map");
 			this->terrain = new Terrain();
 			this->terrain->readFromFile(mapfp.c_str());
+			mapHash = TerrainHash(*this->terrain);
 			LoadingDetail("the level's objects");
 			NetPacketWriter packet(NETCLIMSG_TERRAIN_SET);
 			packet.writeStringZ(mapfp);

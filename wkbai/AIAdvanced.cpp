@@ -34,6 +34,7 @@
 #include <fstream>
 #include "file.h"
 #include "util/SimRandom.h"
+#include "util/DetMath.h"
 #include "util/StriCompare.h"
 
 namespace {
@@ -1563,6 +1564,16 @@ void AIController::startLuaAI(const std::string& name)
 		return hi < lo ? lo : lo + (int)(SimRand() % (uint32_t)(hi - lo + 1));
 	};
 	lua["math"]["randomseed"] = []() {};
+	// the C library's sin, exp, log... differ by platform (a lockstep game's peers must get the
+	// same bits): the deterministic ones (DetMath.h). (The ^ operator still has the C library's pow.)
+	lua["math"]["sin"] = [](double x) { return dm::sin(x); };
+	lua["math"]["cos"] = [](double x) { return dm::cos(x); };
+	lua["math"]["tan"] = [](double x) { return dm::tan(x); };
+	lua["math"]["asin"] = [](double x) { return dm::asin(x); };
+	lua["math"]["acos"] = [](double x) { return dm::acos(x); };
+	lua["math"]["atan"] = [](double y, sol::optional<double> x) { return dm::atan2(y, x.value_or(1.0)); };
+	lua["math"]["exp"] = [](double x) { return dm::exp(x); };
+	lua["math"]["log"] = [](double x, sol::optional<double> base) { return base ? dm::log(x) / dm::log(*base) : dm::log(x); };
 	lua.safe_script(g_sortedPairs);
 
 	const uint32_t me = gameObj->id;

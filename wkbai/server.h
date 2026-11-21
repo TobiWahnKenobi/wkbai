@@ -674,6 +674,16 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a replay checks them (Replay::desyncStep).
 	uint64_t stateHash();
 	uint32_t stateHashEvery = 10;
+	// What the peers of a lockstep game, and a replay, must share besides the start and the
+	// commands for the same game to come out: "<part> <value>" lines. build: the source commit;
+	// lua: the Lua the AIs run on; settings: the simulation's own (simStepMs, commandsPerStep,
+	// commandWorkPerStep, parallelSight); switches: the WKB_ environment switches that change the
+	// game ("none"); gameset: a hash of the game set's files as read (GameSet::sourceHash, the
+	// mods included); map: a hash of the map as read (mapHash: its size, heights, tiles and
+	// water, as this machine compiled it). A recording keeps it (fingerprint.txt); a replay takes
+	// the recorded settings and reports the other parts that differ (Replay::fingerprintDiffs).
+	std::string simFingerprint() const;
+	uint64_t mapHash = 0;
 	std::unique_ptr<Recording> recording;
 	// the AI settings above (not in a save game), for a recording: "name=value" lines
 	std::string aiSettingsText() const;
@@ -681,7 +691,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void applyAiSettingsText(const std::string& text, bool scriptsOnly = false);
 	// a replay's copies of the Lua AIs its recording used (LuaAI\<name>.lua in its folder)
 	std::filesystem::path replayScripts;
-	// starts recording into the folder (start.sav, events.bin, ai.txt); false if it can't be written
+	// starts recording into the folder (start.sav, events.bin, ai.txt, fingerprint.txt); false if it can't be written
 	bool startRecording(const std::filesystem::path& folder, const std::string& setupJson = std::string());
 	// the seed startLevel gave the random numbers (a recording's setup)
 	uint32_t lastSeed = 0;
@@ -696,6 +706,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// (its step, UINT32_MAX none, and both hashes)
 		uint32_t steps = 0, hashesChecked = 0, desyncStep = UINT32_MAX;
 		uint64_t desyncRecorded = 0, desyncReplayed = 0;
+		// the fingerprint's parts that differ from the recording's: "<part>: recorded <value>, here <value>"
+		std::vector<std::string> fingerprintDiffs;
 		uint32_t leftInRun = 0;
 		uint32_t budgetMs = 0, lastSDLTime = 0;
 		std::vector<uint32_t> clientPlayers;

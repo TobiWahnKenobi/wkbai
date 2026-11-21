@@ -145,6 +145,8 @@ struct GameSet
 		GSVERSION_WKBATTLES = 2,
 	};
 	int version = 0;
+	// a hash of every game set file as parseFile read it, in that order (Server::simFingerprint)
+	uint64_t sourceHash = 0x9E3779B97F4A7C15ull;
 
 	IndexedStringList gsfFileList;
 	// LINK_GAME_SET targets that don't exist ("<file> (linked from <file>)"), skipped while loading
