@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Wind.h"
+#include "util/DetMath.h"
 #include "Environment.h"
 #include "network.h"
 #include "util/BinaryReader.h"
@@ -78,7 +79,7 @@ const char* WindCompass(float dirX, float dirZ)
 {
 	static const char* points[16] = { "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
 	// from: against the way it blows; the bearing clockwise from north (+z) through east (+x)
-	float b = std::atan2(-dirX, -dirZ) * 180.0f / PI;
+	float b = dm::atan2(-dirX, -dirZ) * 180.0f / PI;
 	if (b < 0.0f)
 		b += 360.0f;
 	return points[(int)std::floor(b / 22.5f + 0.5f) % 16];
@@ -125,7 +126,7 @@ static float PrevailingFrom(const EnvironmentSettings& s, uint32_t seed)
 Vector3 WindPrevailing(const EnvironmentSettings& s)
 {
 	const float a = PrevailingFrom(s, (uint32_t)s.windSeed * 2654435761u + 0x1234567u) * PI / 180.0f;
-	return Vector3(-std::sin(a), 0.0f, -std::cos(a));
+	return Vector3(-dm::sin(a), 0.0f, -dm::cos(a));
 }
 
 WindState WindTarget(const EnvironmentSettings& s, int weather, float time)
@@ -140,8 +141,8 @@ WindState WindTarget(const EnvironmentSettings& s, int weather, float time)
 		from += (WindNoise(time / 45.0f, seed ^ 0xCAFEu) - 0.5f) * 24.0f * WEATHER_GUSTS[weather];
 	}
 	const float a = from * PI / 180.0f;
-	w.dirX = -std::sin(a);
-	w.dirZ = -std::cos(a);
+	w.dirX = -dm::sin(a);
+	w.dirZ = -dm::cos(a);
 	if (s.windStrength >= 1 && s.windStrength <= 5) {
 		w.speed = FIXED_SPEED[s.windStrength - 1] * (0.85f + 0.3f * WindNoise(time / 150.0f, seed ^ 0x5EEDu));
 		w.gustiness = FIXED_GUSTS[s.windStrength - 1];

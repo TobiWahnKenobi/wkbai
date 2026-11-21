@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "ServerEnvironment.h"
+#include "util/DetMath.h"
 #include "server.h"
 #include "network.h"
 #include "terrain.h"
@@ -219,7 +220,7 @@ void ServerEnvironment::fireLanded(Server& server, const Vector3& pos, bool sure
 	bool any = igniteAt(server, pos, 40.0f + 20.0f * Rand01());
 	for (int i = 0; i < 4; i++) {
 		const float a = Rand01() * 6.28f, d = 5.0f + 3.0f * Rand01();
-		any |= igniteAt(server, pos + Vector3(std::cos(a) * d, 0, std::sin(a) * d), 30.0f + 20.0f * Rand01());
+		any |= igniteAt(server, pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), 30.0f + 20.0f * Rand01());
 	}
 	if (any) {
 		stats.wildfires++;
@@ -242,7 +243,7 @@ void ServerEnvironment::updateFires(Server& server)
 	// sooner, and in a strong wind throw embers ahead. w 0 (off): every chance as without it, and
 	// no random numbers more
 	const float w = windFireFactor();
-	const float downwind = std::atan2(wind.dirZ, wind.dirX);
+	const float downwind = dm::atan2(wind.dirZ, wind.dirX);
 	auto spreadAngle = [&]() { return w > 0.0f ? downwind + (Rand01() - 0.5f) * 6.28f / (1.0f + 1.5f * w) : Rand01() * 6.28f; };
 	// out of nowhere: once in about three minutes in a full heatwave, somewhere that burns
 	if (risk > 0.0f && Rand01() < 0.006f * risk * (1.0f + 0.5f * w)) {
@@ -264,7 +265,7 @@ void ServerEnvironment::updateFires(Server& server)
 			for (const auto& ref : server.aliases[alias])
 				if (ServerGameObject* b = ref.getFrom<Server>(); b && !b->deleted && Rand01() < 0.04f * risk * (1.0f + w)) {
 					const float a = spreadAngle(), d = 7.0f + 6.0f * Rand01() + 3.0f * w;
-					if (igniteAt(server, b->position + Vector3(std::cos(a) * d, 0, std::sin(a) * d), 25.0f + 15.0f * Rand01())) {
+					if (igniteAt(server, b->position + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), 25.0f + 15.0f * Rand01())) {
 						stats.wildfires++;
 						stats.fromBuildings++;
 					}
@@ -291,12 +292,12 @@ void ServerEnvironment::updateFires(Server& server)
 		const int reach = (int)(12.0f * std::max(risk, 0.3f) * (1.0f + 0.5f * w));
 		if (f.gen < reach && Rand01() < spread) {
 			const float a = spreadAngle(), d = 5.0f + 4.0f * Rand01() + 3.0f * w;
-			spreadTo.push_back({ f.pos + Vector3(std::cos(a) * d, 0, std::sin(a) * d), (float)(f.gen + 1) });
+			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
 		// embers carried 12-30 m downwind (a strong wind and more)
 		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f)) {
 			const float a = downwind + (Rand01() - 0.5f) * 0.6f, d = 12.0f + 7.0f * w * Rand01();
-			spreadTo.push_back({ f.pos + Vector3(std::cos(a) * d, 0, std::sin(a) * d), (float)(f.gen + 1) });
+			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
 		// who is in it, what stands on it
 		const int tx = (int)(f.pos.x / 5.0f), tz = (int)(f.pos.z / 5.0f);
@@ -960,7 +961,7 @@ float ServerEnvironment::windChill() const
 	// (5 m/s), 3 in a strong one (11), 4.7 in a gale (17)
 	if (!windOn() || !settings.windEffects || wind.speed <= 1.5f)
 		return 0.0f;
-	return 0.6f * std::pow(wind.speed - 1.5f, 0.75f);
+	return 0.6f * dm::pow(wind.speed - 1.5f, 0.75f);
 }
 
 float ServerEnvironment::windBoatFactor(const Vector3& heading) const
@@ -999,8 +1000,8 @@ void ServerEnvironment::updateWind(Server& server)
 	else {
 		// the speed follows a change of weather over about 40 s (a storm's front: faster, 15 s)
 		const float tau = target.speed > wind.speed + 4.0f ? 15.0f : 40.0f;
-		wind.speed += (target.speed - wind.speed) * (1.0f - std::exp(-1.0f / tau));
-		wind.gustiness += (target.gustiness - wind.gustiness) * (1.0f - std::exp(-1.0f / 30.0f));
+		wind.speed += (target.speed - wind.speed) * (1.0f - dm::exp(-1.0f / tau));
+		wind.gustiness += (target.gustiness - wind.gustiness) * (1.0f - dm::exp(-1.0f / 30.0f));
 	}
 	if (trace && (int)now % 60 == 0)
 		printf("ENVIRONMENT t=%.0f wind from %s at %.1f m/s (%s), gusts %.2f\n", now, WindCompass(wind.dirX, wind.dirZ), wind.speed,
@@ -1526,7 +1527,7 @@ void ServerEnvironment::update(Server& server)
 		const int i = (int)std::floor(x);
 		const float f = x - i;
 		const float a = means[(i % 4 + 4) % 4], b = means[((i + 1) % 4 + 4) % 4];
-		float target = a + (b - a) * (1.0f - std::cos(PI * f)) * 0.5f;
+		float target = a + (b - a) * (1.0f - dm::cos(PI * f)) * 0.5f;
 		const float scale = SEVERITY_SCALE[std::clamp(state.severity, 0, 2)];
 		target = 11.0f + (target - 11.0f) * scale;
 		target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
@@ -1558,7 +1559,7 @@ void ServerEnvironment::update(Server& server)
 			if (!baseKnown)
 				temperatureBase = state.temperatureC - swing;
 			// (quicker with short seasons: a twentieth of a season, 10 to 90 s)
-			temperatureBase += (target - temperatureBase) * (1.0f - std::exp(-dt / std::clamp(settings.seasonLengthS() / 20.0f, 10.0f, 90.0f)));
+			temperatureBase += (target - temperatureBase) * (1.0f - dm::exp(-dt / std::clamp(settings.seasonLengthS() / 20.0f, 10.0f, 90.0f)));
 		}
 		baseKnown = true;
 		state.temperatureC = std::min(temperatureBase + swing, 40.0f);

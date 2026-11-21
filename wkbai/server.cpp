@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "BuildIdentity.h"
+#include "util/DetMath.h"
 #include <random>
 #include "server.h"
 #include "MapFolder.h"
@@ -61,6 +62,7 @@ Server::Server()
 	timeManager.stepMs = g_settings.value("simStepMs", 20u);
 	commandsPerStep = g_settings.value("commandsPerStep", 500u);
 	commandWorkPerStep = g_settings.value("commandWorkPerStep", (uint64_t)50000);
+	stateHashEvery = g_settings.value("stateHashEvery", 10u);
 	parallelSight = g_settings.value("parallelSight", false);
 }
 
@@ -629,6 +631,63 @@ void Server::Recording::flushRun()
 	runCount = 0;
 }
 
+uint64_t Server::stateHash()
+{
+	// WKB_STATE_DUMP=<file>: each object's hashed state appended as text (to find what differs)
+	static const char* dumpPath = getenv("WKB_STATE_DUMP");
+	FILE* dump = dumpPath ? fopen(dumpPath, "a") : nullptr;
+	if (dump)
+		fprintf(dump, "STATE random %u\n", g_simRandom.state);
+	// a word at a time (a multiply and a rotate each): about 30 words an object
+	uint64_t h = 0x9E3779B97F4A7C15ull;
+	auto add = [&h](uint64_t v) { h = (h ^ v) * 0xFF51AFD7ED558CCDull; h ^= h >> 29; };
+	auto addFloat = [&add](float f) { uint32_t u; memcpy(&u, &f, 4); add(u); };
+	auto addObject = [&](CommonGameObject* c) {
+		ServerGameObject* obj = (ServerGameObject*)c;
+		add(obj->id);
+		add(obj->blueprint ? obj->blueprint->getFullId() : 0);
+		add((uint64_t)obj->deleted << 32 | (uint32_t)obj->subtype);
+		addFloat(obj->position.x); addFloat(obj->position.y); addFloat(obj->position.z);
+		addFloat(obj->orientation.x); addFloat(obj->orientation.y); addFloat(obj->orientation.z);
+		// (items at 0 left out: a save leaves them out, and an item not there reads 0)
+		for (const auto& [item, value] : obj->items)
+			if (value != 0.0f) { add((uint32_t)item); addFloat(value); }
+		for (const auto& [key, value] : obj->indexedItems)
+			if (value != 0.0f) { add((uint64_t)(uint32_t)key.first << 32 | (uint32_t)key.second); addFloat(value); }
+		if (dump) {
+			fprintf(dump, "%u bp %u del %d sub %d pos %a %a %a ori %a %a %a", obj->id, obj->blueprint ? obj->blueprint->getFullId() : 0, (int)obj->deleted, obj->subtype,
+				obj->position.x, obj->position.y, obj->position.z, obj->orientation.x, obj->orientation.y, obj->orientation.z);
+			for (const auto& [item, value] : obj->items) fprintf(dump, " i%d=%a", item, value);
+			for (const auto& [key, value] : obj->indexedItems) fprintf(dump, " x%d.%d=%a", key.first, key.second, value);
+			if (Order* o = obj->orderConfig.getCurrentOrder()) fprintf(dump, " order %d st %d task %d", o->blueprint ? o->blueprint->bpid : -1, o->state, o->currentTask);
+			fprintf(dump, "\n");
+		}
+		if (Order* order = obj->orderConfig.getCurrentOrder()) {
+			add(order->blueprint ? order->blueprint->bpid : 0xFFFFFFFFu);
+			add((uint64_t)(uint32_t)order->state << 32 | (uint32_t)order->currentTask);
+		}
+		else
+			add(0xFFFFFFFFFFFFFFFFull);
+	};
+	// every object by id: the array, then any id past it (as findObject has them)
+	for (CommonGameObject* c : idArray)
+		if (c)
+			addObject(c);
+	if (idmap.size() > 0) {
+		std::vector<uint32_t> high;
+		for (const auto& [id, obj] : idmap)
+			if (id >= idArray.size() && obj)
+				high.push_back(id);
+		std::sort(high.begin(), high.end());
+		for (uint32_t id : high)
+			addObject(idmap[id]);
+	}
+	add(g_simRandom.state);
+	if (dump)
+		fclose(dump);
+	return h;
+}
+
 bool Server::clearFogOfWar = false, Server::teamReconnaissance = false;
 
 std::string Server::aiSettingsText() const
@@ -951,6 +1010,11 @@ bool Server::startReplay(const std::filesystem::path& folder)
 			e.count = ids[0];
 			e.ms = ids[1];
 		}
+		else if (type == 'H') {
+			// the state's hash before simulate() call number e.count
+			if (fread(&e.count, 4, 1, f) != 1 || fread(&e.hash, 8, 1, f) != 1)
+				break;
+		}
 		else
 			break;
 		r->events.push_back(std::move(e));
@@ -977,6 +1041,26 @@ bool Server::replayEvent()
 	if (!replay || replay->next >= replay->events.size())
 		return false;
 	Replay::Event& e = replay->events[replay->next];
+	if (e.type == 'H') {
+		// lockstep's check: the same state as the recorded game at this step
+		replay->next++;
+		if (e.count != replay->steps) {
+			if (replay->desyncStep == UINT32_MAX)
+				printf("REPLAY DESYNC the recording's hash is for step %u, the replay is at step %u\n", e.count, replay->steps);
+			replay->desyncStep = std::min(replay->desyncStep, replay->steps);
+			return true;
+		}
+		const uint64_t hash = stateHash();
+		replay->hashesChecked++;
+		if (hash != e.hash && replay->desyncStep == UINT32_MAX) {
+			replay->desyncStep = e.count;
+			replay->desyncRecorded = e.hash;
+			replay->desyncReplayed = hash;
+			printf("REPLAY DESYNC at step %u (%.2f s into the recording): recorded %016llx, replayed %016llx\n", e.count,
+				replayPlayedMs / 1000.0, (unsigned long long)e.hash, (unsigned long long)hash);
+		}
+		return true;
+	}
 	if (e.type == 'M') {
 		// the recorded game speed doesn't change the game (its steps are as recorded): the
 		// replay goes at the viewer's
@@ -1016,6 +1100,7 @@ bool Server::replayEvent()
 	timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
 	timeManager.elapsedTime = timeManager.currentTime - timeManager.previousTime;
 	simulate();
+	replay->steps++;
 	replayPlayedMs += e.ms;
 	if (--replay->leftInRun == 0)
 		replay->next++;
@@ -1854,10 +1939,12 @@ void ServerGameObject::sendEvent(int evt, ServerGameObject * sender)
 		printf("EVENT t=%.2f to %u: %s from %s %u\n", Server::instance->timeManager.currentTime, this->id, Server::instance->gameSet->events.names.getString(evt).c_str(),
 			sender ? sender->blueprint->name.c_str() : "-", sender ? sender->id : 0);
 	// (a copy: a reaction may change the set. Most objects have none to copy, and copying the
-	// empty hash set allocated for every event. The copy's own order is kept: it can differ
-	// from the set's, and the reactions run in it.)
+	// empty hash set allocated for every event.) The reactions run in the game set's order
+	// (they are one array, so by address): a hash set's order is each standard library's own,
+	// and lockstep peers must run them alike.
 	if (!individualReactions.empty()) {
-		const auto ircopy = individualReactions;
+		std::vector<const Reaction*> ircopy(individualReactions.begin(), individualReactions.end());
+		std::sort(ircopy.begin(), ircopy.end());
 		for (const Reaction* r : ircopy)
 			if (r->canBeTriggeredBy(evt, this, sender))
 				r->actions.run(&ctx);
@@ -2276,6 +2363,58 @@ static void SortIds(std::vector<uint32_t>& ids)
 	std::copy(src, src + n, ids.data());
 }
 
+// found (in any order) sorted, from seen (the same viewer's list before, sorted): the ids still
+// seen kept in seen's order, the new ones sorted (a few, as a unit moves), the two merged. The
+// same list as SortIds(found), in about a third of its time when most stay. A mark per id
+// (the objects' array's size) tells which of found were seen.
+static void SortIdsFromSeen(std::vector<uint32_t>& found, const std::vector<uint32_t>& seen)
+{
+	const size_t limit = Server::instance->idArray.size();
+	if (seen.size() < 64 || found.size() < 128) {
+		SortIds(found);
+		return;
+	}
+	// (per thread: the sight may scan on several, "parallelSight")
+	static thread_local std::vector<uint32_t> mark;
+	static thread_local uint32_t generation = 0;
+	static thread_local std::vector<uint32_t> fresh, merged;
+	if (mark.size() < limit)
+		mark.resize(limit, 0);
+	if (generation > 0xFFFFFFF0u) {
+		std::fill(mark.begin(), mark.end(), 0);
+		generation = 0;
+	}
+	const uint32_t wasSeen = ++generation, stillSeen = ++generation;
+	for (const uint32_t id : seen)
+		if (id < limit)
+			mark[id] = wasSeen;
+	fresh.clear();
+	for (const uint32_t id : found) {
+		if (id >= limit) {
+			SortIds(found);
+			return;
+		}
+		if (mark[id] == wasSeen)
+			mark[id] = stillSeen;
+		else
+			fresh.push_back(id);
+	}
+	SortIds(fresh);
+	merged.resize(found.size());
+	size_t n = 0, f = 0;
+	for (const uint32_t id : seen) {
+		if (id >= limit || mark[id] != stillSeen)
+			continue;
+		while (f < fresh.size() && fresh[f] < id)
+			merged[n++] = fresh[f++];
+		merged[n++] = id;
+	}
+	while (f < fresh.size())
+		merged[n++] = fresh[f++];
+	std::copy(merged.begin(), merged.begin() + n, found.begin());
+}
+std::atomic<uint64_t> g_sightSortsFromSeen{ 0 }, g_sightSortMismatches{ 0 };
+
 float ServerGameObject::sightRange()
 {
 	if (!blueprint->receiveSightRangeEvents)
@@ -2354,8 +2493,21 @@ void ServerGameObject::sightScan(float dist, SightScan& out) const
 	out.hashA = hashA;
 	out.hashB = hashB;
 	out.same = found.size() == seenObjects.size() && hashA == seenHashA && hashB == seenHashB;
-	if (!out.same || sightFromSave)
+	if (sightFromSave)
 		SortIds(found);
+	else if (!out.same) {
+		// WKB_SIGHTSORT_CHECK: each list also sorted the first way, the two compared
+		static const bool checkSort = getenv("WKB_SIGHTSORT_CHECK") != nullptr;
+		std::vector<uint32_t> reference;
+		if (checkSort) {
+			reference = found;
+			SortIds(reference);
+		}
+		SortIdsFromSeen(found, seenObjects);
+		g_sightSortsFromSeen++;
+		if (checkSort && reference != found)
+			g_sightSortMismatches++;
+	}
 }
 
 // the events of a scan: the new ones seen, the ones gone no longer seen (both lists sorted)
@@ -3757,6 +3909,16 @@ void Server::simulate()
 	g_simSteps++;
 	g_simPhase = "sequences";
 	if (recording && recording->file) {
+		// the state as this step starts, every stateHashEvery steps (a replay checks it at the
+		// same place: after the events before this step)
+		if (stateHashEvery && recording->steps % stateHashEvery == 0) {
+			recording->flushRun();
+			const uint64_t hash = stateHash();
+			fputc('H', recording->file);
+			fwrite(&recording->steps, 4, 1, recording->file);
+			fwrite(&hash, 8, 1, recording->file);
+		}
+		recording->steps++;
 		const uint32_t ms = timeManager.psCurrentTime - recording->lastTime;
 		recording->lastTime = timeManager.psCurrentTime;
 		if (recording->runCount && (ms != recording->runMs || timeManager.paused != recording->runPaused))
@@ -4033,7 +4195,7 @@ void Server::simulate()
 			// facing the way it walks; a formation turns there at its own rate (steer, above)
 			if (!isFormation) {
 				Vector3 dir = obj->movement.getDirection();
-				obj->orientation.y = atan2f(dir.x, -dir.z);
+				obj->orientation.y = dm::atan2(dir.x, -dir.z);
 			}
 			// The speed is set once per leg, as WKB.exe's (0x547800 when a leg starts; items and the
 			// ground under the unit count from the next one). Only a formation and its members go on

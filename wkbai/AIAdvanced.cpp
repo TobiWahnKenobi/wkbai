@@ -778,7 +778,7 @@ void AIController::advancedUpdate()
 		const float enemy = Strength(t.enemies, meeting);
 		if (Strength(meeting, t.enemies) >= 1.5f * enemy)
 			continue;
-		std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - t.at).sqlen2xz() < (b->position - t.at).sqlen2xz(); });
 		std::vector<ServerGameObject*> sent = meeting;
 		size_t used = 0;
@@ -1183,7 +1183,8 @@ void AIController::warUpdate()
 		if (!busy.count(u) && std::find(available.begin(), available.end(), u) == available.end())
 			available.push_back(u);
 	// the palace first, then the biggest threats
-	std::sort(threats.begin(), threats.end(), [](const Threat& a, const Threat& b) {
+	// (stable: equal ones in their order, the same with every standard library)
+	std::stable_sort(threats.begin(), threats.end(), [](const Threat& a, const Threat& b) {
 		return a.place.palace != b.place.palace ? a.place.palace : a.enemies.size() > b.enemies.size(); });
 	for (Threat& t : threats) {
 		std::vector<ServerGameObject*> meeting;
@@ -1207,7 +1208,7 @@ void AIController::warUpdate()
 		const float enemy = Strength(t.enemies, meeting);
 		if (Strength(meeting, t.enemies) >= 1.5f * enemy)
 			continue;
-		std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - t.place.at).sqlen2xz() < (b->position - t.place.at).sqlen2xz(); });
 		std::vector<ServerGameObject*> sent = meeting;
 		size_t used = 0;
@@ -1418,7 +1419,7 @@ void AIController::warUpdate()
 	if (weatherHoldsWave(base, target, striking))
 		return;
 	// the nearest to home stay
-	std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+	std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 		return (a->position - base).sqlen2xz() < (b->position - base).sqlen2xz(); });
 	std::vector<ServerGameObject*> members(available.begin() + keep, available.end());
 	for (ServerGameObject* u : members)
@@ -1684,7 +1685,7 @@ void AIController::startLuaAI(const std::string& name)
 			if (p && !b->deleted && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && IsEnemy(p, b)
 				&& (b->position - Vector3(x, 0, z)).sqlen2xz() <= radius * radius)
 				list.push_back(b);
-		std::sort(list.begin(), list.end(), [x, z](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(list.begin(), list.end(), [x, z](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - Vector3(x, 0, z)).sqlen2xz() < (b->position - Vector3(x, 0, z)).sqlen2xz(); });
 		return IdList(ts, list);
 	});

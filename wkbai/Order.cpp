@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Order.h"
+#include "util/DetMath.h"
 #include <set>
 #include <map>
 #include <algorithm>
@@ -1267,7 +1268,7 @@ static std::vector<std::pair<int, std::vector<Vector3>>> AttachmentPaths(const S
 	// (getWorldMatrix) but without the random size variation: that is drawn when a level loads,
 	// before the game's seed (a tree's points came out 30% apart in two games of one process,
 	// test 27)
-	const float c = std::cos(-target->orientation.y), sn = std::sin(-target->orientation.y);
+	const float c = dm::cos(-target->orientation.y), sn = dm::sin(-target->orientation.y);
 	const Vector3& sc = target->blueprint->scaleAppearance;
 	auto place = [&](const Vector3& p) {
 		return Vector3(p.x * sc.x * c + p.z * sc.z * sn + target->position.x, p.y * sc.y + target->position.y,
@@ -1459,7 +1460,7 @@ void ObjectReferenceTask::onUpdate()
 			const float oy = followY >= 0 ? go->getItem(followY) : 0.0f;
 			if (ox != 0.0f || oy != 0.0f) {
 				const float yaw = target->orientation.y;
-				const Vector3 forward(std::sin(yaw), 0.0f, -std::cos(yaw)), right(std::cos(yaw), 0.0f, std::sin(yaw));
+				const Vector3 forward(dm::sin(yaw), 0.0f, -dm::cos(yaw)), right(dm::cos(yaw), 0.0f, dm::sin(yaw));
 				goal = target->position + right * ox + forward * oy;
 				if (Server::instance->terrain)
 					goal.y = Server::instance->terrain->getHeightEx(goal.x, goal.z, go->blueprint->canWalkOnWater());
@@ -1581,7 +1582,7 @@ void ObjectReferenceTask::onUpdate()
 			if (proximitySatisfied && go->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && target->movement.isMoving()) {
 				const Vector3 dir = target->position - go->position;
 				if (dir.sqlen2xz() > 0.01f) {
-					const float want = std::atan2(dir.x, -dir.z);
+					const float want = dm::atan2(dir.x, -dir.z);
 					float off = std::fmod(want - go->orientation.y, 6.2831855f);
 					if (off > 3.14159265f) off -= 6.2831855f;
 					if (off < -3.14159265f) off += 6.2831855f;
@@ -1622,7 +1623,7 @@ void ObjectReferenceTask::onUpdate()
 				if (go->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
 					Vector3 dir = (target->position - go->position).normal2xz();
 					if (!(dir.x == 0.0f && dir.z == 0.0f))
-						go->setOrientation(Vector3(0, std::atan2(dir.x, -dir.z), 0));
+						go->setOrientation(Vector3(0, dm::atan2(dir.x, -dir.z), 0));
 				}
 			}
 		}
@@ -1773,7 +1774,7 @@ void FaceTowardsTask::onUpdate()
 	if (target || hasFaceTo) {
 		const Vector3 dir = (target ? target->position : faceTo) - obj->position;
 		if (dir.sqlen2xz() > 0.01f)
-			obj->setOrientation(Vector3(0.0f, std::atan2(dir.x, -dir.z), 0.0f));
+			obj->setOrientation(Vector3(0.0f, dm::atan2(dir.x, -dir.z), 0.0f));
 	}
 	terminate();
 }
@@ -1839,7 +1840,7 @@ static Vector3 FreeStandingSpotAll(ServerGameObject* unit, const Vector3& place)
 		const int count = ring == 0 ? 1 : (int)(6.2831853f * ring);
 		for (int i = 0; i < count; i++) {
 			const float angle = 6.2831853f * i / count;
-			const Vector3 spot = place + Vector3(std::cos(angle), 0, std::sin(angle)) * (ring * SPACING);
+			const Vector3 spot = place + Vector3(dm::cos(angle), 0, dm::sin(angle)) * (ring * SPACING);
 			if (isFree(spot))
 				return spot;
 		}
@@ -1967,7 +1968,7 @@ Vector3 FreeStandingSpot(ServerGameObject* unit, const Vector3& place)
 		const int count = ring == 0 ? 1 : (int)(6.2831853f * ring);
 		for (int i = 0; i < count; i++) {
 			const float angle = 6.2831853f * i / count;
-			const Vector3 spot = place + Vector3(std::cos(angle), 0, std::sin(angle)) * (ring * SPACING);
+			const Vector3 spot = place + Vector3(dm::cos(angle), 0, dm::sin(angle)) * (ring * SPACING);
 			if (isFree(spot)) {
 				result = spot;
 				found = true;

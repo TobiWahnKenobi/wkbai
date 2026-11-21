@@ -656,13 +656,24 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// same order plays the same game (the AIs included).
 	struct Recording {
 		// 'S' <ms> <paused> <count>: count simulate() calls with the clock moved by ms each;
-		// 'M' <client> <length> <bytes>: a client message; 'R' <client> <takeover>: a client left
+		// 'M' <client> <length> <bytes>: a client message; 'R' <client> <takeover>: a client left;
+		// 'H' <step> <hash>: the state's hash (stateHash) before simulate() call number step
+		// (counted from the recording's start), every stateHashEvery steps
 		FILE* file = nullptr;
 		uint32_t runMs = 0, runCount = 0;
 		bool runPaused = false;
 		uint32_t lastTime = 0;
+		uint32_t steps = 0;
 		void flushRun();
 	};
+	// Lockstep's check: a hash of the simulation's state, every object by id (its type, position,
+	// orientation, items, indexed items, its current order and that order's state and task) and
+	// the random numbers' state. Two peers that play the same commands from the same start have
+	// the same hash at every step; the first step where it differs is where they split. A
+	// recording keeps one every stateHashEvery steps ("stateHashEvery", default 10, 0 none) and
+	// a replay checks them (Replay::desyncStep).
+	uint64_t stateHash();
+	uint32_t stateHashEvery = 10;
 	std::unique_ptr<Recording> recording;
 	// the AI settings above (not in a save game), for a recording: "name=value" lines
 	std::string aiSettingsText() const;
@@ -678,9 +689,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a recording being played: its events, where it is, how many calls of the current run are
 	// left; replayPaused: the viewer's pause (the recorded pauses are part of the events)
 	struct Replay {
-		struct Event { char type; uint32_t ms = 0; bool paused = false; uint32_t count = 0; int client = 0; std::string data; bool takeOver = false; };
+		struct Event { char type; uint32_t ms = 0; bool paused = false; uint32_t count = 0; int client = 0; std::string data; bool takeOver = false; uint64_t hash = 0; };
 		std::vector<Event> events;
 		size_t next = 0;
+		// simulate() calls so far; the recorded hashes checked, and the first that differed
+		// (its step, UINT32_MAX none, and both hashes)
+		uint32_t steps = 0, hashesChecked = 0, desyncStep = UINT32_MAX;
+		uint64_t desyncRecorded = 0, desyncReplayed = 0;
 		uint32_t leftInRun = 0;
 		uint32_t budgetMs = 0, lastSDLTime = 0;
 		std::vector<uint32_t> clientPlayers;

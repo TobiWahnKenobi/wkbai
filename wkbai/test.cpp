@@ -64,6 +64,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "util/DetMath.h"
 #include "AIUtil.h"
 #include "MinistryDepartments.h"
 #include "gameset/finder.h"
@@ -13890,6 +13891,7 @@ void Test_SimProfile()
 	g_simProfileQuiet = true;
 	extern double g_pathfindingMs, g_astarMs, g_pathBatchMs[5], g_sightScanMs, g_sightSortMs, g_sightEventMs;
 	extern uint64_t g_pathBatchRequests, g_pathBatchSearches, g_freeSpotCalls, g_freeSpotMismatches;
+	extern std::atomic<uint64_t> g_sightSortsFromSeen, g_sightSortMismatches;
 	extern double g_freeSpotMs, g_commandMs[5];
 	auto now = []() { return (double)SDL_GetPerformanceCounter() * 1000.0 / (double)SDL_GetPerformanceFrequency(); };
 	const double spikeMs = cfg.value("spikeMs", 250.0);
@@ -14129,6 +14131,15 @@ void Test_SimProfile()
 			const unsigned long long cyclesEnd = ThreadCycles();
 			if (sampled)
 				printf("SAMPLES %s %s\n", phaseNames[phase], SamplerStop(cfg.value("sampleTop", 60)).c_str());
+			// lockstep's check (Server::stateHash) at this size, outside the steps' measure
+			{
+				const unsigned long long h0 = ThreadCycles();
+				uint64_t hv = 0;
+				for (int k = 0; k < 10; k++)
+					hv = server.stateHash();
+				printf("SIMPROFILE %5d units %-6s   stateHash %.2f million cycles (%016llx)\n", perSide * 2, phaseNames[phase],
+					(double)(ThreadCycles() - h0) / 1e6 / 10.0, (unsigned long long)hv);
+			}
 			const Snap phaseAfter = snap();
 			const SimProfileTotals& after = phaseAfter.t;
 			const double n = (double)std::max<size_t>(1, ms.size());
@@ -14178,7 +14189,140 @@ void Test_SimProfile()
 	g_simProfileQuiet = false;
 	if (getenv("WKB_FREESPOT_CHECK"))
 		printf("SIMPROFILE free spots checked against the first way: %llu of %llu different\n", (unsigned long long)g_freeSpotMismatches, (unsigned long long)g_freeSpotCalls);
+	if (getenv("WKB_SIGHTSORT_CHECK"))
+		printf("SIMPROFILE sight lists sorted from the last checked against a whole sort: %llu of %llu different\n", (unsigned long long)g_sightSortMismatches.load(), (unsigned long long)g_sightSortsFromSeen.load());
 	printf("SIMPROFILE done\n");
+}
+
+// Lockstep's check (needs the game data): two AI Generals on 4 Peaks (the ministries on) played
+// "seconds" (default 120) and recorded with the state's hash (Server::stateHash) before every
+// step; the recording replayed in a new server must have the same hash at every step; replayed
+// again with one unit moved by a millimetre at step "nudgeStep" (default: half way), the first
+// step that differs must be that one. Config "lockstep": { "seconds", "seed", "nudgeStep" }.
+// Prints "LOCKSTEP" lines and "LOCKSTEP all ok" / "LOCKSTEP FAILED".
+void Test_Lockstep()
+{
+	LoadBCP("data.bcp");
+	const nlohmann::json cfg = g_settings.value("lockstep", nlohmann::json::object());
+	const int seconds = cfg.value("seconds", 120);
+	const uint32_t seed = cfg.value("seed", 4242u);
+	const int steps = seconds * 50;
+	const uint32_t nudgeStep = cfg.value("nudgeStep", (uint32_t)steps / 2);
+	g_settings["stateHashEvery"] = 1;
+	bool ok = true;
+	auto check = [&](const char* what, bool good) {
+		printf("LOCKSTEP %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	// the simulation's own functions (util/DetMath.h) against the C library's: how many float
+	// results differ in the last bit, and the largest difference
+	{
+		double worst = 0.0;
+		const char* worstName = "";
+		int differ = 0, n = 0;
+		auto cmp = [&](const char* name, float a, float b) {
+			const double e = std::fabs((double)a - (double)b) / std::max(1.0, std::fabs((double)b));
+			if (e > worst) { worst = e; worstName = name; }
+			differ += a != b;
+			n++;
+		};
+		for (int i = -20000; i <= 20000; i++) {
+			const float x = (float)i * 0.00157f;
+			cmp("sin", dm::sin(x), std::sin(x));
+			cmp("cos", dm::cos(x), std::cos(x));
+			cmp("tan", dm::tan(x * 0.04f), std::tan(x * 0.04f));
+			cmp("atan2", dm::atan2(x, 1.3f - x * 0.1f), std::atan2(x, 1.3f - x * 0.1f));
+			cmp("atan2", dm::atan2(1.0f - x * 0.05f, x), std::atan2(1.0f - x * 0.05f, x));
+			cmp("acos", dm::acos(x / 31.41f), std::acos(x / 31.41f));
+			cmp("asin", dm::asin(x / 31.41f), std::asin(x / 31.41f));
+			cmp("exp", dm::exp(x * 0.2f), std::exp(x * 0.2f));
+			cmp("pow", dm::pow(std::fabs(x) + 0.5f, 0.75f), std::pow(std::fabs(x) + 0.5f, 0.75f));
+			cmp("hypot", dm::hypot(x, 3.0f - x), std::hypot(x, 3.0f - x));
+			if (x > 0.0f)
+				cmp("log", dm::log(x), std::log(x));
+		}
+		const bool edges = dm::atan2(0.0, -1.0) == dm::PI && dm::atan2(-0.0, -1.0) == -dm::PI && dm::atan2(1.0, 0.0) == dm::PI_2
+			&& dm::sin(0.0) == 0.0 && dm::cos(0.0) == 1.0 && dm::exp(0.0) == 1.0 && dm::log(1.0) == 0.0 && std::isnan(dm::acos(1.5));
+		printf("LOCKSTEP math: %d of %d float results differ from the C library's (in the last bit), the largest relative difference %.2g (%s)\n",
+			differ, n, worst, worstName);
+		check("deterministic math within 1e-6 of the C library", worst < 1e-6);
+		check("deterministic math's edge cases", edges);
+	}
+	const std::filesystem::path folder = g_userPath / "saved" / "Recordings" / "wkbai lockstep";
+	uint64_t liveEnd = 0;
+	uint32_t recordedSteps = 0;
+	// every peer (the host too) starts from the same loaded save: loading puts each object on
+	// the ground (setPosition), so the game that wrote a save is not quite the loaded one
+	const std::filesystem::path setupSave = folder.parent_path() / "wkbai lockstep setup.sav";
+	std::string aiText;
+	{
+		std::error_code ec;
+		std::filesystem::create_directories(folder.parent_path(), ec);
+		Server setup;
+		MinistryGame(setup, true, seed);
+		check("set-up game saved", setup.saveGame(PathToUtf8(setupSave).c_str()));
+		aiText = setup.aiSettingsText();
+	}
+	{
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		check("recording started", server.startRecording(folder, std::string()));
+		unsigned long long hashCycles = 0;
+		size_t objects = 0;
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			if (i % 500 == 0) {
+				const unsigned long long h0 = ThreadCycles();
+				server.stateHash();
+				hashCycles += ThreadCycles() - h0;
+				objects = 0;
+				for (CommonGameObject* c : server.idArray)
+					objects += c != nullptr;
+			}
+		}
+		recordedSteps = server.recording ? server.recording->steps : 0;
+		liveEnd = server.stateHash();
+		server.stopRecording();
+		printf("LOCKSTEP recorded %u steps (%d s), end hash %016llx, %zu objects; stateHash %.3f million cycles\n", recordedSteps, seconds,
+			(unsigned long long)liveEnd, objects, (double)hashCycles / 1e6 / ((steps + 499) / 500));
+	}
+	// played back: nudge 0 plays it as recorded; else one character moved before that step
+	auto replay = [&](uint32_t nudge, uint32_t& checked, uint32_t& desync, uint64_t& end) {
+		Server server;
+		server.loadSaveGame(PathToUtf8(folder / "start.sav").c_str());
+		const bool started = server.startReplay(folder);
+		bool nudged = false;
+		while (started && server.replayEvent())
+			if (nudge && !nudged && server.replay->steps == nudge)
+				for (CommonGameObject* c : server.idArray)
+					if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !((ServerGameObject*)c)->deleted) {
+						c->position.x += 0.001f;
+						nudged = true;
+						break;
+					}
+		checked = started ? server.replay->hashesChecked : 0;
+		desync = started ? server.replay->desyncStep : 0;
+		end = server.stateHash();
+		return started;
+	};
+	uint32_t checked = 0, desync = 0;
+	uint64_t end = 0;
+	check("replay started", replay(0, checked, desync, end));
+	printf("LOCKSTEP replay: %u hashes checked, %s, end hash %016llx\n", checked,
+		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str(), (unsigned long long)end);
+	check("every step's hash checked", checked == recordedSteps && checked > 0);
+	check("the replay plays the same game", desync == UINT32_MAX && end == liveEnd);
+	check("replay started (nudged)", replay(nudgeStep, checked, desync, end));
+	printf("LOCKSTEP a unit moved 1 mm at step %u: %s\n", nudgeStep,
+		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str());
+	check("the split found at its step", desync == nudgeStep);
+	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
+	fflush(stdout);
 }
 
 // Step 17.4's test: MapTerrainTest.cpp
@@ -14298,6 +14442,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapTerrain, "Map terrain: three maps from three feature plans, one from a PNG heightmap, one from elevation files; walkable share and slopes, compiled and played"},
 {Test_MapMaterials, "Map materials: the ground by rule (presets temperate, nordic, dry; a mask) on the island, the river valley and the highland; the edge-rule solver's unmatched tiles, hand tiles through a rule change, determinism; compiled and played"},
 {Test_SimProfile, "Simulation profile: two armies of up to 10,000 units standing, marching and fighting; ms per step and its parts (lockstep's cost)"},
+{Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 };
 
 void LaunchTest()

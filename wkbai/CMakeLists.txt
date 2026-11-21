@@ -111,6 +111,11 @@ add_executable (wkbai "wkbre2.cpp" "wkbre2.h" "file.cpp" "file.h" "lzrw3.c" "lzr
 if(MSVC)
   set_source_files_properties(test.cpp PROPERTIES COMPILE_OPTIONS "/bigobj")
 endif()
+# lockstep: the same floating-point results with every compiler (util/DetMath.h): a * b + c never
+# fused into one operation (MSVC's /fp:precise does not fuse; GCC and Clang do unless told)
+if(NOT MSVC)
+  target_compile_options(wkbai PRIVATE -ffp-contract=off)
+endif()
 target_link_libraries (wkbai
   imgui
   SDL3::SDL3
