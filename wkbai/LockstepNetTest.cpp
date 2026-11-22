@@ -558,6 +558,34 @@ void Test_LockstepNet()
 	check("guest A left as told", a.saw("LSGUEST A: leaves at step"));
 	check("guest B played and stopped out of sync", b.saw("out of sync") && b.saw("join it again"));
 	check("guest C started from a snapshot", !snapshotJoin || c.saw("from the host's snapshot"));
+	// the host gone, C saved the game (any player can host it to play on)
+	check("guest C saved the game when the host left", c.saw("the game saved to "));
+	// and the save plays on: loaded here (as a player hosting it would), 500 steps
+	std::string savedTo;
+	{
+		std::lock_guard<std::mutex> lock(c.m);
+		for (const std::string& l : c.lines)
+			if (size_t at = l.find("the game saved to "); at != std::string::npos)
+				savedTo = l.substr(at + 18);
+	}
+	while (!savedTo.empty() && (savedTo.back() == '\n' || savedTo.back() == '\r'))
+		savedTo.pop_back();
+	if (!savedTo.empty()) {
+		Server again;
+		again.loadSaveGame(savedTo.c_str());
+		again.timeManager.stepMs = 20;
+		again.timeManager.unpause();
+		size_t objects = 0;
+		for (CommonGameObject* o : again.idArray)
+			objects += o != nullptr;
+		for (int i = 0; i < 500; i++) {
+			again.timeManager.pendingMs = again.timeManager.stepMs;
+			if (again.timeManager.step())
+				again.simulate();
+		}
+		printf("LSNET C's save %s: %zu objects, at %.1f s after 500 steps\n", savedTo.c_str(), objects, again.timeManager.currentTime);
+		check("C's save loads and plays on", objects > 500 && again.timeManager.currentTime > 10.0f);
+	}
 	printf("LSNET guest C ended with %d\n", codeC);
 	// (its start the game as it was, not every turn so far, when no AI plays)
 	if (snapshotJoin)

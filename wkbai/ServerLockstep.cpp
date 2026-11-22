@@ -11,6 +11,8 @@
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <ctime>
+#include <filesystem>
 
 std::map<std::string, std::string> FingerprintParts(const std::string& text); // server.cpp
 
@@ -476,7 +478,7 @@ void Server::lockstepStop(uint32_t step, const std::string& reason)
 	ln.desyncStep = step;
 	printf("LOCKSTEP STOP at step %u: %s\n", step, reason.c_str());
 	NetPacketWriter chat(NETCLIMSG_TEST);
-	chat.writeStringZ(("The game stops: " + reason).substr(0, 200));
+	chat.writeStringZ(("The game stops: " + reason).substr(0, 400));
 	sendToAll(chat);
 	if (ln.host) {
 		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
@@ -810,8 +812,28 @@ void Server::lockstepTick()
 	}
 	else
 		lockstepGuestNetwork();
-	if (ln.hostGone && !ln.stopped)
-		lockstepStop(ln.step, "the host left the game");
+	if (ln.hostGone && !ln.stopped) {
+		// the game as this computer has it (the same as the host's: a save plays on as saved):
+		// any player can host it from the Multiplayer menu and the others join to play on
+		// ("lockstepSaveOnHostLeft", on)
+		std::string reason = "the host left the game";
+		if (!ln.host && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
+			const std::time_t now = std::time(nullptr);
+			char stamp[32] = "";
+			if (const std::tm* t = std::localtime(&now))
+				std::strftime(stamp, sizeof(stamp), "%Y-%m-%d %H-%M-%S", t);
+			const std::string name = std::string("Host left ") + stamp;
+			const std::filesystem::path dir = g_userPath / "saved" / "Save_Games";
+			std::error_code ec;
+			std::filesystem::create_directories(dir, ec);
+			const std::string path = PathToUtf8(dir / PathFromUtf8(name + ".sav"));
+			const bool saved = saveGame(path.c_str());
+			printf("LOCKSTEP guest %u: the host left at step %u, the game %s %s\n", ln.me, ln.step, saved ? "saved to" : "could not be saved to", path.c_str());
+			if (saved)
+				reason += "; it is saved as \"" + name + "\": host it from the Multiplayer menu to play on";
+		}
+		lockstepStop(ln.step, reason);
+	}
 	if (ln.stopped || !ln.started)
 		return;
 	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;

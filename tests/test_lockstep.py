@@ -122,6 +122,41 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('Client: controlling player', g, tail)
         print('\n  the late guest caught up at step %d' % at)
 
+    def test_host_leaves(self):
+        # the host's computer goes: the guest saves the game ("lockstepSaveOnHostLeft"); that player
+        # hosts the save, another joins, and they play on
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
+        host.stop()
+        ok = tm.wait_for(lambda: re.search(r'the game saved to .*\\(Host left [^\\]*)\.sav', guest.text()), 90)
+        g = guest.text()
+        self.assertTrue(ok, 'the guest saved nothing\n--- guest\n' + g[-3000:])
+        name = re.findall(r'the game saved to .*\\(Host left [^\\]*)\.sav', g)[-1]
+        self.assertIn('the host left the game; it is saved as', g)
+        print('\n  the guest saved "%s"' % name)
+        guest.stop()
+        # the guest's player hosts the save (its user folder), a new guest joins
+        port2 = tm.free_port()
+        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        user = str(Path(self.tmp) / 'Guest' / 'user')
+        # (the same players: the save's lobby gives each their place by name)
+        resumed = self.start('Resumer', dict(common2, userPath=user, playerName='Guest', lobbyTest={'load': name + '.sav'}))
+        time.sleep(2)
+        other = self.start('Other', dict(common2, playerName='Host', lobbyTest={'join': '127.0.0.1:%d' % port2}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in resumed.text() or 'LOCKSTEP STOP' in resumed.text(), 240)
+        h, o = resumed.text(), other.text()
+        tail = '\n--- resumed host\n' + h[-4000:] + '\n--- other\n' + o[-4000:]
+        self.assertTrue(ok, 'the saved game did not go on' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertIn('the game set up as the host\'s', o, tail)
+        self.assertIn('Client: controlling player', o, tail)
+
 
 if __name__ == '__main__':
     unittest.main()
