@@ -846,6 +846,10 @@ void QuickStartMenu::launchGame()
 			srvMutex.unlock();
 			while (!g_windowQuit && !stopServer) {
 				srvMutex.lock();
+				// (the guests' packets here too: the window's thread stops while the window is
+				// held or a frame takes long)
+				if (modeChosen == MODE_MULTIPLAYER_HOST)
+					netHandle(true);
 				server->tick();
 				srvMutex.unlock();
 				_sleep(1000 / 60);
@@ -1282,13 +1286,14 @@ void QuickStartMenu::netInit()
 	listingTime = 0;
 }
 
-void QuickStartMenu::netHandle()
+void QuickStartMenu::netHandle(bool enetOnly)
 {
-	if (!enetOn) return;
+	if (!enetOn || !enetHost) return;
 	std::vector<HostTransport::Event> events;
 	enetHost->poll(events);
-	for (HostTransport* t : Matchmaking::get().hostTransports())
-		t->poll(events);
+	if (!enetOnly)
+		for (HostTransport* t : Matchmaking::get().hostTransports())
+			t->poll(events);
 	for (const HostTransport::Event& e : events) {
 		if (e.type == HostTransport::Event::CONNECTED) {
 			guests.push_back(e.link);
@@ -1301,7 +1306,8 @@ void QuickStartMenu::netHandle()
 				server->removeClient(e.link);
 		}
 	}
-	updateListing();
+	if (!enetOnly)
+		updateListing();
 }
 
 // The game as the matchmaking services list it, again every second (they pass it on when it
@@ -1388,7 +1394,7 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	std::mutex srvMutex, netMutex;
 	std::atomic<bool> stopServer = false, serverLoading = true, hostGone = false;
 	LoadingBegin();
-	std::thread srvThread([this, &begin, &startFile, hostLink, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
+	std::thread srvThread([this, &begin, &startFile, hostLink, &connection, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
 		tracy::SetThreadName("Server");
 		srvMutex.lock();
 		// the start once loaded: the host's next packet
@@ -1423,6 +1429,11 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			srvMutex.lock();
 			{
 				std::lock_guard<std::mutex> net(netMutex);
+				// (the host's packets here too: the window's thread stops while the window is
+				// held or a frame takes long)
+				for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
+					if (e == GuestConnection::DISCONNECTED)
+						hostGone = true;
 				if (hostGone)
 					server->lockNet->hostGone = true;
 				server->tick();

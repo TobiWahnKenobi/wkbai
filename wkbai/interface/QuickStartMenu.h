@@ -111,7 +111,9 @@ private:
 	// After a game: what the player chose in the in-game menu
 	void afterGame(const std::string& leaveAction, const std::string& leaveArg);
 	void netInit();
-	void netHandle();
+	// the guests' connections; enetOnly: the direct ones alone, no listing (the server's thread,
+	// under its lock, so that a window held or a long frame doesn't stop the game's packets)
+	void netHandle(bool enetOnly = false);
 	void joinRunningGame();
 	// a lockstep game's guest: this computer's server runs the host's game (QuickStartMenu.cpp)
 	void playLockstepGuest(GuestConnection& connection, ClientInterface& cliui);
