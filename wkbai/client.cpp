@@ -226,7 +226,7 @@ void Client::tick()
 		dbgNumMessagesPerTick = 0;
 
 		int pcnt = 1000000; //100;
-		while (serverLink->available() && (pcnt--) && lockstepBegin.empty()) {
+		while (serverLink->available() && (pcnt--) && lockstepBegin.empty() && lockstepPrepare.empty()) {
 			NetPacket packet = serverLink->receive();
 			BinaryReader br(packet.data.c_str());
 			uint8_t type = br.readUint8();
@@ -235,6 +235,8 @@ void Client::tick()
 			if (type == NETCLIMSG_LOCKSTEP) {
 				if (packet.data.size() > 2 && packet.data[1] == 'B')
 					lockstepBegin = packet.data.substr(2);
+				else if (packet.data.size() > 2 && packet.data[1] == 'P')
+					lockstepPrepare = packet.data.substr(2);
 				else if (packet.data.size() >= 2 && packet.data[1] == 'F')
 					lockstepFile = packet.data.substr(2);
 				continue;

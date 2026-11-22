@@ -129,7 +129,12 @@ void Server::lockstepAddClient(NetLink* link)
 	clientInfos.emplace_back();
 }
 
-void Server::lockstepHostPrepare()
+static bool IsSaveFile(const std::string& file)
+{
+	return file.size() > 4 && StrCICompare(std::string_view(file).substr(file.size() - 4), ".sav") == 0;
+}
+
+void Server::lockstepHostPrepare(const std::string& levelFile)
 {
 	lockNet = std::make_unique<LockNet>();
 	LockNet& ln = *lockNet;
@@ -138,6 +143,7 @@ void Server::lockstepHostPrepare()
 	ln.hashEvery = std::max(1u, g_settings.value("lockstepHashEvery", 10u));
 	ln.maxLead = std::max(ln.delay + 2, g_settings.value("lockstepMaxLead", 50u));
 	ln.realtime = g_settings.value("lockstepRealtime", true);
+	ln.snapshotJoins = g_settings.value("lockstepSnapshotJoins", true);
 	ln.projected = { 0 };
 	for (size_t i = 1; i < clientLinks.size(); i++) {
 		LockNet::Peer p;
@@ -150,6 +156,33 @@ void Server::lockstepHostPrepare()
 	}
 	ln.applied = ln.projected;
 	printf("LOCKSTEP host: %zu guests, turns %u steps after the messages, a hash every %u steps\n", ln.peers.size(), ln.delay, ln.hashEvery);
+	if (levelFile.empty())
+		return;
+	// the guests load the level (a save game: its file) as this computer does; the start, with
+	// the lobby's set-up, comes once it has (lockstepHostStart)
+	const bool save = IsSaveFile(levelFile);
+	if (save) {
+		char* text = nullptr;
+		int size = 0;
+		LoadFile(levelFile.c_str(), &text, &size);
+		ln.startFile.assign(text ? text : "", text ? size : 0);
+		free(text);
+	}
+	nlohmann::json pj;
+	pj["level"] = levelFile;
+	pj["startFile"] = save;
+	pj["peers"] = ln.projected;
+	pj["fingerprint"] = simFingerprint();
+	for (LockNet::Peer& p : ln.peers) {
+		if (!p.link)
+			continue;
+		if (save)
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
+		pj["you"] = p.id;
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump()));
+		p.prepared = true;
+	}
+	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
 }
 
 void Server::lockstepHostStart(const std::string& setupJson, const std::string& levelFile)
@@ -170,18 +203,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	b["maxSpectators"] = maxSpectators;
 	b["aiTakeOver"] = aiTakeOver;
 	b["paused"] = timeManager.paused;
-	// the clients as they are now: their players, names, who watches
-	nlohmann::json players = nlohmann::json::array(), names = nlohmann::json::array(), watching = nlohmann::json::array();
-	if (clientInfos.size() > 0 && clientInfos[0].name.empty())
-		clientInfos[0].name = clientDisplayName(0);
-	for (size_t i = 0; i < clientLinks.size(); i++) {
-		players.push_back(i < clientPlayerObjects.size() && clientPlayerObjects[i] ? clientPlayerObjects[i]->id : 0u);
-		names.push_back(i < clientInfos.size() ? clientInfos[i].name : std::string());
-		watching.push_back(i < clientInfos.size() && clientInfos[i].spectator);
-	}
-	b["players"] = players;
-	b["names"] = names;
-	b["spectators"] = watching;
+	lockstepClientsJson(b);
 	// the Lua AIs as this computer has them (as a recording keeps them)
 	nlohmann::json scripts = nlohmann::json::object();
 	for (const auto& [id, name] : aiScripts) {
@@ -197,9 +219,9 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	b["luaScripts"] = scripts;
 	b["setupActions"] = ln.setupActions;
 	// a save game: the guests get the file (a level, a map folder: they have their own)
-	const bool save = levelFile.size() > 4 && StrCICompare(std::string_view(levelFile).substr(levelFile.size() - 4), ".sav") == 0;
+	const bool save = IsSaveFile(levelFile);
 	b["startFile"] = save;
-	if (save) {
+	if (save && ln.startFile.empty()) {
 		char* text = nullptr;
 		int size = 0;
 		LoadFile(levelFile.c_str(), &text, &size);
@@ -210,7 +232,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
-		if (save)
+		if (save && !p.prepared)
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		nlohmann::json mine = b;
 		mine["you"] = p.id;
@@ -224,17 +246,119 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	printf("LOCKSTEP host: the start sent to %zu guests\n", ln.peers.size());
 }
 
+void Server::lockstepClientsJson(nlohmann::json& b)
+{
+	// the clients as they are now: their players, names, who watches
+	nlohmann::json players = nlohmann::json::array(), names = nlohmann::json::array(), watching = nlohmann::json::array();
+	if (clientInfos.size() > 0 && clientInfos[0].name.empty())
+		clientInfos[0].name = clientDisplayName(0);
+	for (size_t i = 0; i < clientLinks.size(); i++) {
+		players.push_back(i < clientPlayerObjects.size() && clientPlayerObjects[i] ? clientPlayerObjects[i]->id : 0u);
+		names.push_back(i < clientInfos.size() ? clientInfos[i].name : std::string());
+		watching.push_back(i < clientInfos.size() && clientInfos[i].spectator);
+	}
+	b["players"] = players;
+	b["names"] = names;
+	b["spectators"] = watching;
+}
+
+void Server::lockstepSendJoins()
+{
+	LockNet& ln = *lockNet;
+	for (LockNet::Peer& p : ln.peers) {
+		if (p.begun || p.gone || !p.link)
+			continue;
+		auto at = std::find(clientLinks.begin(), clientLinks.end(), p.link);
+		if (at == clientLinks.end())
+			continue;
+		const size_t index = at - clientLinks.begin();
+		if (!(index < clientPlayerObjects.size() && clientPlayerObjects[index]) && !(index < clientInfos.size() && clientInfos[index].spectator))
+			continue;
+		nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
+		mine["you"] = p.id;
+		mine["catchUp"] = true;
+		// the game as it is, when a save of it plays the same game (else every turn so far); a
+		// few steps waited for the orders being spread to be done
+		bool luaAI = false;
+		for (const auto& [player, script] : aiScripts)
+			luaAI |= !script.empty();
+		uint32_t& waited = ln.snapshotWait[p.id];
+		std::string snapshot;
+		if (ln.snapshotJoins && !luaAI && !replay) {
+			if (!pendingCommands.empty() && waited < 500) {
+				waited++;
+				continue;
+			}
+			if (pendingCommands.empty()) {
+				const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+				std::error_code ec;
+				std::filesystem::create_directories(dir, ec);
+				const std::filesystem::path file = dir / "join.sav";
+				if (saveGame(PathToUtf8(file).c_str())) {
+					std::ifstream in(file, std::ios::binary);
+					snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+				}
+			}
+		}
+		const size_t firstTurn = snapshot.empty() ? 0 : ln.step;
+		if (!snapshot.empty()) {
+			ln.snapshotAt = ln.step;
+			mine["snapshot"] = true;
+			mine["snapshotStep"] = ln.step;
+			mine["psTime"] = timeManager.psCurrentTime;
+			mine["timeSpeed"] = timeManager.timeSpeed;
+			mine["paused"] = timeManager.paused;
+			mine["peers"] = ln.applied;
+			mine["ai"] = aiSettingsText();
+			mine["startFile"] = true;
+			lockstepClientsJson(mine);
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
+		}
+		else if (mine.value("startFile", false))
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		// the turns from there (all: from the start), in packets of about 60 kB
+		std::string batch;
+		size_t sent = 0;
+		for (size_t t = firstTurn; t < ln.log.size(); t++) {
+			const std::string& body = ln.log[t];
+			if (batch.size() + body.size() > 60000) {
+				p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
+				batch.clear();
+			}
+			batch += body;
+			sent++;
+		}
+		if (!batch.empty())
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
+		*at = ln.nullLink();
+		p.begun = true;
+		p.heardAt = Ticks();
+		if (snapshot.empty())
+			printf("LOCKSTEP host: guest %u (client %zu) gets the start and %zu turns to catch up\n", p.id, index, sent);
+		else
+			printf("LOCKSTEP host: guest %u (client %zu) gets the game at step %u (%zu kB) and %zu turns\n", p.id, index, ln.step, snapshot.size() / 1024, sent);
+	}
+}
+
+void Server::lockstepGuestSnapshot(const nlohmann::json& begin)
+{
+	LockNet& ln = *lockNet;
+	ln.step = begin.value("snapshotStep", 0u);
+	ln.snapshotAt = ln.step;
+	ln.received = ln.step;
+	timeManager.psCurrentTime = begin.value("psTime", timeManager.psCurrentTime);
+	timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
+	timeManager.timeSpeed = begin.value("timeSpeed", 1.0f);
+}
+
 void Server::lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink)
 {
 	lockNet = std::make_unique<LockNet>();
 	LockNet& ln = *lockNet;
 	ln.host = false;
 	ln.me = begin.value("you", 0u);
-	ln.delay = begin.value("delay", 4u);
-	ln.hashEvery = std::max(1u, begin.value("hashEvery", 10u));
-	ln.realtime = begin.value("realtime", true);
 	ln.localLink = localLink;
-	ln.caughtUp = !begin.value("catchUp", false);
 	clientLinks.clear();
 	clientPlayerObjects.clear();
 	clientInfos.clear();
@@ -246,6 +370,39 @@ void Server::lockstepGuestClients(const nlohmann::json& begin, NetLink* localLin
 			ln.joined = true;
 	}
 	// the host's simulation settings
+	const auto parts = FingerprintParts(begin.value("fingerprint", std::string()));
+	if (auto it = parts.find("settings"); it != parts.end())
+		applySimSettings(it->second);
+}
+
+void Server::lockstepGuestBegin(const nlohmann::json& begin)
+{
+	LockNet& ln = *lockNet;
+	ln.delay = begin.value("delay", 4u);
+	ln.hashEvery = std::max(1u, begin.value("hashEvery", 10u));
+	ln.realtime = begin.value("realtime", true);
+	ln.caughtUp = !begin.value("catchUp", false);
+	// (a client that came or went while the host loaded: the clients as the start has them)
+	std::vector<uint32_t> peers;
+	for (const auto& id : begin.value("peers", nlohmann::json::array()))
+		peers.push_back(id.get<uint32_t>());
+	if (peers != ln.applied) {
+		printf("LOCKSTEP guest %u: the clients changed while the host loaded\n", ln.me);
+		const size_t keep = std::min(clientLinks.size(), peers.size());
+		clientLinks.resize(keep);
+		clientPlayerObjects.resize(keep);
+		clientInfos.resize(keep);
+		ln.joined = false;
+		for (size_t i = 0; i < peers.size(); i++) {
+			NetLink* link = peers[i] == ln.me ? ln.localLink : ln.nullLink();
+			if (i < keep)
+				clientLinks[i] = link;
+			else
+				lockstepAddClient(link);
+			ln.joined |= peers[i] == ln.me;
+		}
+		ln.applied = peers;
+	}
 	const auto parts = FingerprintParts(begin.value("fingerprint", std::string()));
 	if (auto it = parts.find("settings"); it != parts.end())
 		applySimSettings(it->second);
@@ -494,6 +651,10 @@ void Server::lockstepPlayTurn()
 	auto it = ln.turns.find(ln.step);
 	if (it == ln.turns.end())
 		return;
+	// the host: a guest that joined the running game and has taken a place (or watches) gets its
+	// start, here between two steps, as a save game is made
+	if (ln.host)
+		lockstepSendJoins();
 	const std::vector<LockNet::Msg> msgs = std::move(it->second);
 	ln.turns.erase(it);
 	for (const LockNet::Msg& m : msgs) {
@@ -547,47 +708,21 @@ void Server::lockstepPlayTurn()
 		}
 	}
 	freeDeletedObjects();
-	// the host: a guest that joined the running game and has taken a place (or watches) gets the
-	// start and every turn so far; its own server sends it the game from then on
-	if (ln.host)
-		for (LockNet::Peer& p : ln.peers) {
-			if (p.begun || p.gone || !p.link)
-				continue;
-			auto at = std::find(clientLinks.begin(), clientLinks.end(), p.link);
-			if (at == clientLinks.end())
-				continue;
-			const size_t index = at - clientLinks.begin();
-			if (!(index < clientPlayerObjects.size() && clientPlayerObjects[index]) && !(index < clientInfos.size() && clientInfos[index].spectator))
-				continue;
-			nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
-			mine["you"] = p.id;
-			mine["catchUp"] = true;
-			if (mine.value("startFile", false))
-				p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
-			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
-			// the turns so far, in packets of about 60 kB
-			std::string batch;
-			for (const std::string& body : ln.log) {
-				if (batch.size() + body.size() > 60000) {
-					p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
-					batch.clear();
-				}
-				batch += body;
-			}
-			if (!batch.empty())
-				p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
-			*at = ln.nullLink();
-			p.begun = true;
-			p.heardAt = Ticks();
-			printf("LOCKSTEP host: guest %u (client %zu) gets the start and %zu turns to catch up\n", p.id, index, ln.log.size());
-		}
 	if (ln.beforeStep)
 		ln.beforeStep(ln.step);
 	// the state's hash as the step starts (after its messages)
 	const bool hashed = ln.step % ln.hashEvery == 0;
 	uint64_t hash = 0;
 	if (hashed) {
+		// debugging: WKB_LS_DUMP_STEP=<step>: every peer's state at that step, to lsdump-<peer>-<step>.txt
+		// in the user folder (0 the host); WKB_LS_DUMP_JOIN=<steps>: at each hashed step that long
+		// after a snapshot join (the host's last sent, the guest's own)
+		static const uint32_t dumpStep = getenv("WKB_LS_DUMP_STEP") ? (uint32_t)atoi(getenv("WKB_LS_DUMP_STEP")) : UINT32_MAX;
+		static const uint32_t dumpJoin = getenv("WKB_LS_DUMP_JOIN") ? (uint32_t)atoi(getenv("WKB_LS_DUMP_JOIN")) : 0;
+		if (ln.step == dumpStep || (dumpJoin && ln.snapshotAt != UINT32_MAX && ln.step >= ln.snapshotAt && ln.step <= ln.snapshotAt + dumpJoin))
+			stateDumpTo = PathToUtf8(g_userPath / ("lsdump-" + std::to_string(ln.host ? 0u : ln.me) + "-" + std::to_string(ln.step) + ".txt"));
 		hash = stateHash();
+		stateDumpTo.clear();
 		ln.hashes[ln.step] = hash;
 		if (ln.hashes.size() > 4000)
 			ln.hashes.erase(ln.hashes.begin());

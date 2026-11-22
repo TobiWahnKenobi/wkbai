@@ -4,6 +4,7 @@
 #include <string_view>
 #include <vector>
 #include <map>
+#include <functional>
 #include "../Environment.h"
 #include <nlohmann/json_fwd.hpp>
 
@@ -14,7 +15,9 @@ struct NetLink;
 // ('B', Server::lockstepHostStart): its clients, the level, the lobby's settings and places with
 // the host's seed, then lockstepGuestStart. false: the start can't be read.
 // startFile: a save game's start, the file the host sent ('F')
-bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, const std::string& startFile, NetLink* localLink, NetLink* hostLink);
+// (begin: the start, 'B'; or the level to load, 'P': then waitBegin gives the start once loaded)
+bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, const std::string& startFile, NetLink* localLink, NetLink* hostLink,
+	const std::function<bool(nlohmann::json&)>& waitBegin = {});
 
 class QuickSkirmishMenu
 {

@@ -14367,6 +14367,167 @@ void Test_Lockstep()
 	fflush(stdout);
 }
 
+// A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 111's) played "at"
+// steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
+// then (one server at a time: Server::instance and the simulation's random numbers are the
+// process's) the save loaded as a snapshot (Server::exactPositions) and played on: the same hash
+// at every step. Config "lockstepSnapshot": { "seed", "at", "steps" }. WKB_STATE_DUMP=<file>:
+// both games' states at the first step that differs (the original's, "=== loaded", the loaded's).
+// Prints "SNAPSHOT" lines and "SNAPSHOT all ok" / "SNAPSHOT FAILED".
+void Test_LockstepSnapshot()
+{
+	LoadBCP("data.bcp");
+	const nlohmann::json cfg = g_settings.value("lockstepSnapshot", nlohmann::json::object());
+	const uint32_t seed = cfg.value("seed", 4242u);
+	const int at = getenv("WKB_SNAP_AT") ? atoi(getenv("WKB_SNAP_AT")) : cfg.value("at", 3000); // (WKB_SNAP_AT too)
+	const int steps = cfg.value("steps", 3000);
+	// "humans": both players without an AI (WKB_SNAP_HUMANS=1 too): what a lockstep snapshot
+	// join takes (Server::LockNet::snapshotJoins)
+	const bool humans = cfg.value("humans", false) || getenv("WKB_SNAP_HUMANS");
+	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
+	std::error_code ec;
+	std::filesystem::create_directories(folder, ec);
+	const std::string setupSave = PathToUtf8(folder / "wkbai snapshot setup.sav");
+	const std::string midSave = PathToUtf8(folder / "wkbai snapshot mid.sav");
+	std::string aiText;
+	{
+		Server setup;
+		if (humans) {
+			// as test 112's skirmish: two humans' places (no client takes them here)
+			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			g_settings["simSeed"] = seed;
+			QuickSkirmishMenu skirmish;
+			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
+			skirmish.setSlots(slots);
+			setup.timeManager.unpause();
+			setup.timeManager.stepMs = 20;
+			skirmish.applySettings(setup);
+		}
+		else
+			MinistryGame(setup, true, seed);
+		setup.saveGame(setupSave.c_str());
+		aiText = setup.aiSettingsText();
+	}
+	// WKB_SNAP_PROBE=<id>: that object's walk before and after each step (the dump's runs)
+	static const uint32_t probe = getenv("WKB_SNAP_PROBE") ? (uint32_t)atoi(getenv("WKB_SNAP_PROBE")) : 0;
+	static bool probing = false;
+	auto show = [](Server& s, const char* when) {
+		ServerGameObject* o = probe && probing ? s.findObject(probe) : nullptr;
+		if (!o)
+			return;
+		const Movement& m = o->movement;
+		printf("SNAPPROBE %s t=%a pos %a %a %a ground %a moving %d src %a %a %a dst %a %a %a start %a speed %a cur %a mc %d/%d nodes %zu\n", when, s.timeManager.currentTime,
+			o->position.x, o->position.y, o->position.z, s.terrain->getHeight(o->position.x, o->position.z), (int)m.isMoving(),
+			m.getSource().x, m.getSource().y, m.getSource().z, m.getDestination().x, m.getDestination().y, m.getDestination().z,
+			m.isMoving() ? m.getStartTime() : 0.0f, m.isMoving() ? m.getSpeed() : 0.0f, o->currentSpeed,
+			(int)o->movementController.m_started, (int)o->movementController.m_pending, o->movementController.m_pathNodes.size());
+		printf("SNAPPROBE %s requested %a %a %a\n", when, o->movementController.m_requested.x, o->movementController.m_requested.y, o->movementController.m_requested.z);
+		{
+			float ref = -1.0f;
+			int fired = -1;
+			for (const Order& order : o->orderConfig.orders)
+				for (const auto& task : order.tasks)
+					for (const auto& trig : task->triggers)
+						if (auto* t = dynamic_cast<const AnimationLoopTrigger*>(trig.get())) { ref = t->referenceTime; fired = t->synchFired; }
+			Model* model = o->blueprint->getModel(o->subtype, o->appearance, o->animationIndex, o->animationVariant);
+			printf("SNAPPROBE %s bp %u sub %d app %d anim %d var %d start %a speed %a clamped %d sync %d dur %a ref %a fired %d orders %zu\n", when, o->blueprint->getFullId(), o->subtype, o->appearance,
+				o->animationIndex, o->animationVariant, o->animStartTime, o->animSpeed, (int)o->animClamped, o->animSynchronizedTask, model ? model->getDuration() : -1.0f, ref, fired, o->orderConfig.orders.size());
+		}
+	};
+	// WKB_TRACE_RANDOM=1: who draws each random number in the step that splits (the dump's runs)
+	static bool tracingRandom = false;
+	if (getenv("WKB_TRACE_RANDOM"))
+		g_simRandomTrace = []() {
+			if (!tracingRandom)
+				return;
+			extern std::atomic<const char*> g_simPhase;
+			extern std::atomic<uint32_t> g_simPhaseObject;
+			const char* phase = g_simPhase;
+			printf("RANDOM %u in %s, object %u\n", g_simRandom.state, phase ? phase : "", g_simPhaseObject.load());
+			std::string DebugCallers(int skip, int count); // platform.cpp
+			printf("RANDOMSTACK %s\n", DebugCallers(2, 12).c_str());
+		};
+	auto step = [&show](Server& s) {
+		show(s, "before");
+		s.timeManager.pendingMs = s.timeManager.stepMs;
+		if (s.timeManager.step())
+			s.simulate();
+		show(s, "after ");
+	};
+	const char* dump = getenv("WKB_STATE_DUMP");
+	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
+	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
+		tracingRandom = false;
+		Server a;
+		a.loadSaveGame(setupSave.c_str());
+		a.applyAiSettingsText(aiText);
+		a.timeManager.stepMs = 20;
+		a.timeManager.unpause();
+		for (int i = 0; i < at; i++)
+			step(a);
+		// (saved the second time too, to another file: as the first, should a save change anything)
+		const bool saved = a.saveGame(hashes ? midSave.c_str() : (midSave + ".again.sav").c_str());
+		for (int i = 0; i <= steps; i++) {
+			tracingRandom = dumpAt >= 0 && i == dumpAt - 1;
+			if (i == dumpAt) {
+				tracingRandom = false;
+				if (FILE* f = fopen(dump, "w")) fclose(f);
+				a.stateHash();
+				return saved;
+			}
+			if (hashes)
+				hashes->push_back(a.stateHash());
+			step(a);
+		}
+		return saved;
+	};
+	std::vector<uint64_t> hashes;
+	const bool saved = original(&hashes, -1);
+	int first = -1;
+	{
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(midSave.c_str()); // (its settings and players' state as saved: not the set-up's aiText)
+		b.timeManager.stepMs = 20;
+		b.timeManager.unpause();
+		printf("SNAPSHOT saved at step %d: %d; loaded at %.3f s of game time\n", at, (int)saved, b.timeManager.currentTime);
+		for (int i = 0; i <= steps && i < (int)hashes.size(); i++) {
+			if (b.stateHash() != hashes[i]) {
+				first = i;
+				break;
+			}
+			step(b);
+		}
+	}
+	if (first >= 0 && dump) {
+		probing = true;
+		printf("SNAPPROBE the original\n");
+		original(nullptr, first);
+		printf("SNAPPROBE the loaded\n");
+		printf("RANDOM the loaded\n");
+		if (FILE* f = fopen(dump, "a")) { fprintf(f, "=== loaded\n"); fclose(f); }
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(midSave.c_str()); // (its settings and players' state as saved: not the set-up's aiText)
+		b.timeManager.stepMs = 20;
+		b.timeManager.unpause();
+		for (int i = 0; i < first; i++) {
+			tracingRandom = i == first - 1;
+			step(b);
+		}
+		tracingRandom = false;
+		b.stateHash();
+		printf("SNAPSHOT states written to %s\n", dump);
+	}
+	printf("SNAPSHOT %s\n", first < 0 ? ("the loaded game plays the same game for " + std::to_string(steps) + " steps").c_str()
+		: ("the loaded game differs from step " + std::to_string(first) + " after the save").c_str());
+	printf(first < 0 && saved ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	fflush(stdout);
+}
+
 // lockstep multiplayer's tests: LockstepNetTest.cpp
 void Test_LockstepNet();
 void Test_LockstepGuest();
@@ -14490,6 +14651,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (test 112's child process)"},
+{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
 };
 
 void LaunchTest()

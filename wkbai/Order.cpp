@@ -1363,7 +1363,7 @@ static void ChooseAttachmentPath(Task* task)
 	task->pathPoints = std::move(paths[best].second);
 }
 
-void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t step, bool tried)
+void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t step, bool tried, const std::vector<Vector3>* savedPoints)
 {
 	task->pathChosen = true;
 	task->pathTargetId = targetId;
@@ -1375,6 +1375,13 @@ void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t ste
 	const char* prefix = AttachmentPathPrefix(task->blueprint);
 	if (pathNo < 0 || !target || !prefix || target->id != targetId)
 		return;
+	if (savedPoints && !savedPoints->empty()) {
+		task->pathNo = pathNo;
+		task->pathPoints = *savedPoints;
+		task->pathStep = std::min(step, task->pathPoints.size() - 1);
+		task->pathStepTried = tried;
+		return;
+	}
 	for (auto& [no, points] : AttachmentPaths(target, prefix))
 		if (no == pathNo && !points.empty()) {
 			task->pathNo = pathNo;
@@ -1990,6 +1997,10 @@ Vector3 FreeStandingSpot(ServerGameObject* unit, const Vector3& place)
 					place.x, place.z, all.x, all.z, result.x, result.z);
 		}
 	}
+	// debugging: WKB_TRACE_FREESPOT=<unit id>: that unit's spots
+	static const uint32_t traced = getenv("WKB_TRACE_FREESPOT") ? (uint32_t)atoi(getenv("WKB_TRACE_FREESPOT")) : 0;
+	if (traced && unit->id == traced)
+		printf("FREESPOT unit %u t=%a place %a %a -> %a %a\n", unit->id, server->timeManager.currentTime, place.x, place.z, result.x, result.z);
 	return result;
 }
 

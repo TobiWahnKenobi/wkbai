@@ -581,7 +581,7 @@ void QuickStartMenu::launchGame()
 		while (!g_windowQuit && !cliui.wantsToLeave() && !leave) {
 			client->tick();
 			// a lockstep game's start: this computer runs the game
-			if (!client->lockstepBegin.empty())
+			if (!client->lockstepBegin.empty() || !client->lockstepPrepare.empty())
 				break;
 			// the game set's Exit to Main Menu, clicked by this guest (EXIT_TO_MAIN_MENU): it leaves
 			if (client->exitToMenu) {
@@ -701,7 +701,7 @@ void QuickStartMenu::launchGame()
 		}
 		LoadingSetPump(nullptr);
 		LoadingAbort();
-		if (!client->lockstepBegin.empty() && connection && !g_windowQuit) {
+		if ((!client->lockstepBegin.empty() || !client->lockstepPrepare.empty()) && connection && !g_windowQuit) {
 			if (fe)
 				fe->close();
 			playLockstepGuest(*connection, cliui);
@@ -780,7 +780,7 @@ void QuickStartMenu::launchGame()
 			// guest runs it on its own server (Server::LockNet); a replay: the host's
 			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", true);
 			if (lockstepGame)
-				server->lockstepHostPrepare();
+				server->lockstepHostPrepare(savfile);
 			server->loadSaveGame(savfile.c_str());
 			if (!replay.empty()) {
 				// a recording: the same setup (a new level's) or its start as saved, then its events;
@@ -1372,9 +1372,11 @@ void QuickStartMenu::updateListing()
 // reads and writes its link under it too), also while the server's thread loads.
 void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterface& cliui)
 {
-	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin, nullptr, false);
+	// (the level to load, 'P', while the host loads its; else the start of a running game, 'B')
+	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin.empty() ? client->lockstepPrepare : client->lockstepBegin, nullptr, false);
 	const std::string startFile = std::move(client->lockstepFile);
 	client->lockstepBegin.clear();
+	client->lockstepPrepare.clear();
 	client->lockstepFile.clear();
 	if (!begin.is_object())
 		return;
@@ -1387,7 +1389,26 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	std::thread srvThread([this, &begin, &startFile, hostLink, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
 		tracy::SetThreadName("Server");
 		srvMutex.lock();
-		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr);
+		// the start once loaded: the host's next packet
+		auto waitBegin = [hostLink, &netMutex, &stopServer, &hostGone](nlohmann::json& out) {
+			LoadingDetail("waiting for the host");
+			const uint64_t since = SDL_GetTicks();
+			while (!g_windowQuit && !stopServer && !hostGone && SDL_GetTicks() - since < 600000) {
+				{
+					std::lock_guard<std::mutex> net(netMutex);
+					while (hostLink->available()) {
+						const NetPacket p = hostLink->receive();
+						if (p.data.size() > 2 && (uint8_t)p.data[0] == NETCLIMSG_LOCKSTEP && p.data[1] == 'B') {
+							out = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+							return out.is_object();
+						}
+					}
+				}
+				SDL_Delay(5);
+			}
+			return false;
+		};
+		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
 		if (ok) {
 			std::lock_guard<std::mutex> net(netMutex);
 			server->lockstepGuestConnect(hostLink);
@@ -1423,11 +1444,14 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 		refreshSaveGames(true);
 		return ok;
 	};
+	// (the matchmaking's too: a relay's packets come through it, the start while this computer
+	// waits for the host to load; under the lock, as the server's thread reads the link)
 	auto serveConnection = [&]() {
 		std::lock_guard<std::mutex> net(netMutex);
 		for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
 			if (e == GuestConnection::DISCONNECTED)
 				hostGone = true;
+		Matchmaking::get().tick();
 	};
 	while (!g_windowQuit && !cliui.wantsToLeave()) {
 		serveConnection();
@@ -1440,7 +1464,6 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			break;
 		}
 		client->tick();
-		Matchmaking::get().tick();
 		// a late guest catching up: its client gets the game once its server is there
 		if (!client->gameSet || !client->getLevel()) {
 			if (const Server::LockNet* ln = server->lockNet.get(); ln && ln->received > 0) {

@@ -89,18 +89,37 @@ void QuickSkirmishMenu::imguiWindow()
 	ImGui::PopItemWidth();
 }
 
-bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, const std::string& startFile, NetLink* localLink, NetLink* hostLink)
+bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::string& startFile, NetLink* localLink, NetLink* hostLink,
+	const std::function<bool(nlohmann::json&)>& waitBegin)
 {
-	std::string level;
-	uint32_t seed = 0;
-	std::vector<std::pair<std::string, int>> settings;
-	std::vector<QuickSkirmishMenu::Slot> slots;
-	if (!QuickSkirmishMenu::readSetupJson(begin.value("setup", std::string()), level, seed, settings, slots))
+	// 'P' (no "setup"): the level loads while the host loads its; the start comes after
+	const bool prepared = !first.contains("setup");
+	if (prepared && !waitBegin)
 		return false;
-	server.lockstepGuestClients(begin, localLink);
+	server.lockstepGuestClients(first, localLink);
+	// a guest who joins the running game: the game as it is on the host (a save made between two
+	// steps, loaded as it was: Server::exactPositions), then the turns from there
+	if (first.value("snapshot", false)) {
+		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+		std::error_code ec;
+		std::filesystem::create_directories(dir, ec);
+		FILE* f = _wfopen((dir / "join.sav").wstring().c_str(), L"wb");
+		if (!f)
+			return false;
+		fwrite(startFile.data(), 1, startFile.size(), f);
+		fclose(f);
+		server.lockstepGuestBegin(first);
+		server.exactPositions = true;
+		server.loadSaveGame("Lockstep\\join.sav");
+		server.exactPositions = false;
+		server.lockstepGuestSnapshot(first);
+		printf("LOCKSTEP guest: the game from the host's snapshot at step %u (%zu kB)\n", server.lockNet->step, startFile.size() / 1024);
+		server.lockstepGuestStart(first, hostLink);
+		return true;
+	}
 	// a save game: the host's file (Lockstep\start.sav in the user's saved folder)
-	std::string start = begin.value("level", std::string());
-	if (begin.value("startFile", false)) {
+	std::string start = first.value("level", std::string());
+	if (first.value("startFile", false)) {
 		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
 		std::error_code ec;
 		std::filesystem::create_directories(dir, ec);
@@ -112,6 +131,17 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, const std::s
 		start = "Lockstep\\start.sav";
 	}
 	server.loadSaveGame(start.c_str());
+	nlohmann::json waited;
+	if (prepared && !waitBegin(waited))
+		return false;
+	const nlohmann::json& begin = prepared ? waited : first;
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	if (!QuickSkirmishMenu::readSetupJson(begin.value("setup", std::string()), level, seed, settings, slots))
+		return false;
+	server.lockstepGuestBegin(begin);
 	QuickSkirmishMenu setup;
 	setup.replaySetup = true;
 	setup.changeSettingsForLevel(level);

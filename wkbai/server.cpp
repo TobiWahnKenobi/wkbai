@@ -52,6 +52,7 @@ std::atomic<uint32_t> g_simPhaseObject{ 0 };
 std::atomic<uint64_t> g_simSteps{ 0 };
 
 SimRandom g_simRandom;
+void (*g_simRandomTrace)() = nullptr;
 
 Server::Server()
 {
@@ -123,6 +124,9 @@ void Server::loadSaveGame(const char * filename)
 		environment.loadText(parts.environment);
 		environment.trace = g_settings.value("environmentTrace", false); // (tests, as a new game's)
 	}
+	// the ground levelled in the game saved: on the map once it is read (GAMEOBJ_MAP)
+	levelledVertices.clear();
+	groundToLoad = parts.ground;
 	GSFileParser gsf(parts.world.c_str());
 	// the random state as saved, set once everything is loaded (creating the objects draws numbers)
 	std::optional<uint32_t> randomSeed;
@@ -239,10 +243,32 @@ void Server::loadSaveGame(const char * filename)
 			const std::string line = all.substr(at, end - at);
 			at = end + 1;
 			unsigned objId = 0, targetId = 0;
-			int orderId = 0, taskId = 0, pathNo = -1, tried = 0;
-			size_t step = 0;
-			if (sscanf(line.c_str(), "%u %d %d %u %d %zu %d", &objId, &orderId, &taskId, &targetId, &pathNo, &step, &tried) != 7)
+			int orderId = 0, taskId = 0, pathNo = -1, tried = 0, used = 0;
+			size_t step = 0, count = 0;
+			if (sscanf(line.c_str(), "%u %d %d %u %d %zu %d%n", &objId, &orderId, &taskId, &targetId, &pathNo, &step, &tried, &used) != 7)
 				continue;
+			// the points as saved (a save from before 2026-11-22: none, worked out again)
+			std::vector<Vector3> points;
+			const char* c = line.c_str() + used;
+			char* e = nullptr;
+			count = (size_t)strtoul(c, &e, 10);
+			if (e != c && count < 10000) {
+				c = e;
+				for (size_t k = 0; k < count; k++) {
+					float xyz[3];
+					bool ok = true;
+					for (float& v : xyz) {
+						v = strtof(c, &e);
+						ok &= e != c;
+						c = e;
+					}
+					if (!ok)
+						break;
+					points.emplace_back(xyz[0], xyz[1], xyz[2]);
+				}
+				if (points.size() != count)
+					points.clear();
+			}
 			ServerGameObject* obj = findObject(objId);
 			if (!obj)
 				continue;
@@ -250,7 +276,7 @@ void Server::loadSaveGame(const char * filename)
 				if (order.id == orderId)
 					for (auto& task : order.tasks)
 						if (task->id == taskId)
-							RestoreAttachmentPath(task.get(), targetId, pathNo, step, tried != 0);
+							RestoreAttachmentPath(task.get(), targetId, pathNo, step, tried != 0, points.empty() ? nullptr : &points);
 		}
 	}
 	// the walks going on as saved (after the attachment paths, which may start one)
@@ -259,6 +285,128 @@ void Server::loadSaveGame(const char * filename)
 	// the ministry AI's governments as saved
 	if (!parts.ai.empty())
 		ministries.loadText(*this, parts.ai);
+	// the exact times (the world's are in whole milliseconds): animations' starts, animation loops
+	for (size_t at = 0; at < parts.timing.size();) {
+		size_t end = parts.timing.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.timing.size();
+		const std::string line = parts.timing.substr(at, end - at);
+		at = end + 1;
+		unsigned id = 0;
+		float t = 0.0f;
+		int orderId = 0, taskId = 0, fired = 0;
+		size_t index = 0;
+		int clamped = 0, synchronised = -1;
+		if (line.size() > 2 && line[0] == 'A' && sscanf(line.c_str() + 2, "%u %f %d %d", &id, &t, &clamped, &synchronised) >= 2) {
+			if (ServerGameObject* obj = findObject(id)) {
+				obj->animStartTime = t;
+				obj->animClamped = clamped != 0;
+				obj->animSynchronizedTask = synchronised;
+			}
+		}
+		else if (line.size() > 2 && line[0] == 'T' && sscanf(line.c_str() + 2, "%u %d %d %zu %f %d", &id, &orderId, &taskId, &index, &t, &fired) == 6) {
+			if (ServerGameObject* obj = findObject(id))
+				for (Order& order : obj->orderConfig.orders)
+					if (order.id == orderId)
+						for (auto& task : order.tasks)
+							if (task->id == taskId && index < task->triggers.size())
+								if (auto* trigger = dynamic_cast<AnimationLoopTrigger*>(task->triggers[index].get())) {
+									trigger->referenceTime = t;
+									trigger->synchFired = fired != 0;
+								}
+		}
+	}
+	// what the TASK blocks leave out (the "tasks" section, ServerSave.cpp)
+	for (size_t at = 0; at < parts.tasks.size();) {
+		size_t end = parts.tasks.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.tasks.size();
+		const std::string line = parts.tasks.substr(at, end - at);
+		at = end + 1;
+		const size_t space = line.find(' ');
+		ServerGameObject* obj = space == std::string::npos ? nullptr : findObject((uint32_t)strtoul(line.c_str(), nullptr, 10));
+		if (!obj)
+			continue;
+		const nlohmann::json j = nlohmann::json::parse(line.substr(space + 1), nullptr, false);
+		if (!j.is_object())
+			continue;
+		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
+		obj->movementController.m_walksStarted = j.value("w", 0u);
+		for (const auto& e : j.value("t", nlohmann::json::array())) {
+			if (!e.is_array() || e.size() != 3)
+				continue;
+			const int orderId = e[0].get<int>(), taskId = e[1].get<int>();
+			const nlohmann::json& t = e[2];
+			for (Order& order : obj->orderConfig.orders) {
+				if (order.id != orderId)
+					continue;
+				for (auto& task : order.tasks) {
+					if (task->id != taskId)
+						continue;
+					task->resumedUnchecked = t.value("ru", false);
+					task->shortWalks = t.value("sw", 0);
+					task->loadedArrived = t.value("la", task->loadedArrived);
+					task->nextMoveAttempt = t.value("nm", 0.0f);
+					if (auto ap = t.find("ap"); ap != t.end()) {
+						task->attackPath = (*ap)[0].get<int>();
+						task->attackPathOf = (*ap)[1].get<uint32_t>();
+					}
+					if (auto* m = dynamic_cast<MoveTask*>(task.get()))
+						if (auto st = t.find("stop"); st != t.end()) {
+							m->stopAt = v3((*st)[0]);
+							m->stopFor = v3((*st)[1]);
+							m->stopChosen = true;
+						}
+					if (auto* r = dynamic_cast<ObjectReferenceTask*>(task.get())) {
+						r->wallCheckAt = t.value("wc", 0.0f);
+						if (auto ws = t.find("ws"); ws != t.end()) {
+							r->walksSeen = ws->get<uint32_t>();
+							r->walksSeenSet = true;
+						}
+						if (auto sh = t.find("shore"); sh != t.end()) {
+							r->shoreGoal = v3((*sh)[0]);
+							r->shoreFor = v3((*sh)[1]);
+							r->shoreSet = true;
+						}
+					}
+					if (auto* f = dynamic_cast<FaceTowardsTask*>(task.get()))
+						if (auto face = t.find("face"); face != t.end()) {
+							f->faceTo = v3(*face);
+							f->hasFaceTo = true;
+						}
+					if (auto* ms = dynamic_cast<MissileTask*>(task.get()))
+						if (auto m = t.find("ms"); m != t.end() && m->is_array() && m->size() == 6) {
+							ms->msStartTime = (*m)[0].get<float>();
+							ms->msInitialPosition = v3((*m)[1]);
+							ms->msInitialVelocity = v3((*m)[2]);
+							ms->msPrevPosition = v3((*m)[3]);
+							ms->msLanded = (*m)[4].get<bool>();
+							ms->msPassesThrough.clear();
+							for (const auto& p : (*m)[5])
+								ms->msPassesThrough[p[0].get<uint32_t>()] = p[1].get<bool>();
+						}
+					if (auto* sp = dynamic_cast<SpawnTask*>(task.get()))
+						if (auto s = t.find("sp"); s != t.end()) {
+							sp->isSpawned = (*s)[0].get<bool>();
+							sp->aiCommissioner = findObject((*s)[1].get<uint32_t>());
+						}
+				}
+			}
+		}
+	}
+	// the AI controllers' own state as saved (after the governments, which set some of it)
+	for (size_t at = 0; at < parts.aiState.size();) {
+		size_t end = parts.aiState.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.aiState.size();
+		const std::string line = parts.aiState.substr(at, end - at);
+		at = end + 1;
+		const size_t space = line.find(' ');
+		if (space == std::string::npos)
+			continue;
+		if (ServerGameObject* player = findObject((uint32_t)strtoul(line.c_str(), nullptr, 10)))
+			player->aiController.loadState(line.substr(space + 1));
+	}
 	// the peasants in for the night or the winter (PeasantLodging): their states on the units
 	environment.afterWorldLoaded(*this);
 	// what each player had discovered (IS_DISCOVERED): as saved, else nothing (and not the last game's)
@@ -637,7 +785,7 @@ uint64_t Server::stateHash()
 {
 	// WKB_STATE_DUMP=<file>: each object's hashed state appended as text (to find what differs)
 	static const char* dumpPath = getenv("WKB_STATE_DUMP");
-	FILE* dump = dumpPath ? fopen(dumpPath, "a") : nullptr;
+	FILE* dump = !stateDumpTo.empty() ? fopen(stateDumpTo.c_str(), "w") : dumpPath ? fopen(dumpPath, "a") : nullptr;
 	if (dump)
 		fprintf(dump, "STATE random %u\n", g_simRandom.state);
 	// a word at a time (a multiply and a rotate each): about 30 words an object
@@ -651,17 +799,30 @@ uint64_t Server::stateHash()
 		add((uint64_t)obj->deleted << 32 | (uint32_t)obj->subtype);
 		addFloat(obj->position.x); addFloat(obj->position.y); addFloat(obj->position.z);
 		addFloat(obj->orientation.x); addFloat(obj->orientation.y); addFloat(obj->orientation.z);
-		// (items at 0 left out: a save leaves them out, and an item not there reads 0)
-		for (const auto& [item, value] : obj->items)
-			if (value != 0.0f) { add((uint32_t)item); addFloat(value); }
+		// (an item at its blueprint's start value, or 0 without one, left out: getItem reads the
+		// same without it, and a save loaded doesn't set it)
+		for (const auto& [item, value] : obj->items) {
+			float start = 0.0f;
+			if (obj->blueprint)
+				if (auto bt = obj->blueprint->startItemValues.find(item); bt != obj->blueprint->startItemValues.end())
+					start = bt->second;
+			if (value != start) { add((uint32_t)item); addFloat(value); }
+		}
 		for (const auto& [key, value] : obj->indexedItems)
 			if (value != 0.0f) { add((uint64_t)(uint32_t)key.first << 32 | (uint32_t)key.second); addFloat(value); }
 		if (dump) {
 			fprintf(dump, "%u bp %u del %d sub %d pos %a %a %a ori %a %a %a", obj->id, obj->blueprint ? obj->blueprint->getFullId() : 0, (int)obj->deleted, obj->subtype,
 				obj->position.x, obj->position.y, obj->position.z, obj->orientation.x, obj->orientation.y, obj->orientation.z);
-			for (const auto& [item, value] : obj->items) fprintf(dump, " i%d=%a", item, value);
+			for (const auto& [item, value] : obj->items) fprintf(dump, " i%d%s=%a", item, gameSet && item >= 0 && (size_t)item < gameSet->items.names.size() ? ("(" + gameSet->items.names.getString(item) + ")").c_str() : "", value);
 			for (const auto& [key, value] : obj->indexedItems) fprintf(dump, " x%d.%d=%a", key.first, key.second, value);
 			if (Order* o = obj->orderConfig.getCurrentOrder()) fprintf(dump, " order %d st %d task %d", o->blueprint ? o->blueprint->bpid : -1, o->state, o->currentTask);
+			// (not hashed: the walk, to find what differs before the hash does)
+			const Movement& m = obj->movement;
+			const MovementController& mc = obj->movementController;
+			if (m.isMoving() || mc.m_started || mc.m_pending)
+				fprintf(dump, " | walk %d src %a %a dst %a %a t0 %a v %a cur %a req %a %a nodes %zu started %d pending %d", (int)m.isMoving(),
+					m.getSource().x, m.getSource().z, m.getDestination().x, m.getDestination().z, m.isMoving() ? m.getStartTime() : 0.0f, m.isMoving() ? m.getSpeed() : 0.0f,
+					obj->currentSpeed, mc.m_requested.x, mc.m_requested.z, mc.m_pathNodes.size(), (int)mc.m_started, (int)mc.m_pending);
 			fprintf(dump, "\n");
 		}
 		if (Order* order = obj->orderConfig.getCurrentOrder()) {
@@ -831,6 +992,12 @@ std::string Server::aiSettingsText() const
 	// of 10 and 4 (by step and id), so a loaded game goes on with them on the same steps
 	if (simStepIndex)
 		text += "simStepIndex=" + std::to_string(simStepIndex) + "\n";
+	// (the peasant counts' next update: a loaded game updated them at once, another moment's counts)
+	if (nextPeasantActivityUpdate != 0.0f) {
+		char buf[64];
+		snprintf(buf, sizeof(buf), "nextPeasantActivityUpdate=%.9g\n", nextPeasantActivityUpdate);
+		text += buf;
+	}
 	// the players whose game is over (only when there are: the text of other games stays as it was)
 	for (const auto& [id, outcome] : finishedPlayers)
 		text += "finished." + std::to_string(id) + "=" + std::to_string((int)outcome) + "\n";
@@ -957,6 +1124,7 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "aiReaction") aiReaction = std::clamp((int)v, 25, 400);
 		else if (name == "aiMinistriesSlots") aiMinistriesSlots = (int)v;
 		else if (name == "simStepIndex") simStepIndex = (uint64_t)atoll(line.c_str() + eq + 1);
+		else if (name == "nextPeasantActivityUpdate") nextPeasantActivityUpdate = strtof(line.c_str() + eq + 1, nullptr);
 		else if (name == "aiHumanFocus") aiHumanFocus = (int)v;
 		else if (name == "aiWeather") aiWeather = (int)v;
 		else if (name == "aiGoldExpansion") aiGoldExpansion = v != 0;
@@ -1346,6 +1514,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 	auto placePending = [&]() {
 		if (pendingPosition) {
 			obj->setPosition(*pendingPosition);
+			if (exactPositions)
+				obj->position.y = pendingPosition->y;
 			pendingPosition.reset();
 		}
 	};
@@ -1443,8 +1613,11 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			float z = gsf.nextFloat();
 			if (footprinted)
 				pendingPosition = Vector3(x, y, z);
-			else
+			else {
 				obj->setPosition(Vector3(x, y, z));
+				if (exactPositions)
+					obj->position.y = y;
+			}
 			break;
 		}
 		case Tags::GAMEOBJ_ORIENTATION: {
@@ -1470,6 +1643,11 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			NetPacketWriter packet(NETCLIMSG_TERRAIN_SET);
 			packet.writeStringZ(mapfp);
 			sendToAll(packet);
+			// (the map's hash is the map's as read: the fingerprint's, the same on every peer)
+			if (!groundToLoad.empty()) {
+				restoreLevelled(groundToLoad);
+				groundToLoad.clear();
+			}
 			// the host's water design for the map (a client's own could differ, or be missing)
 			sendHostData(2, this->terrain->waterDesign ? this->terrain->waterDesign->toText() : std::string());
 			auto area = this->terrain->getNumPlayableTiles();
@@ -3814,22 +3992,8 @@ void Server::sendStateTo(NetLink* link)
 			msg.writeValues(alias, ref.objid);
 			send(msg);
 		}
-	// the levelled ground: the vertices of each height together, 50 to a packet
-	if (terrain) {
-		std::map<float, std::vector<int>> byHeight;
-		for (int i : levelledVertices)
-			byHeight[terrain->heightSteps(i)].push_back(i);
-		for (const auto& [steps, list] : byHeight)
-			for (size_t first = 0; first < list.size(); first += 50) {
-				const size_t n = std::min<size_t>(50, list.size() - first);
-				NetPacketWriter packet(NETCLIMSG_TERRAIN_HEIGHTS);
-				packet.writeUint32((uint32_t)n);
-				packet.writeFloat(steps);
-				for (size_t k = 0; k < n; k++)
-					packet.writeUint32((uint32_t)list[first + k]);
-				send(packet);
-			}
-	}
+	// the levelled ground
+	sendLevelled(link);
 	{
 		NetPacketWriter msg{ NETCLIMSG_GAME_SPEED_CHANGED };
 		msg.writeFloat(timeManager.timeSpeed);

@@ -13,10 +13,15 @@
 // Only the server's simulation uses it; sounds, particles and menus keep using rand().
 constexpr int SIM_RAND_MAX = 0x7FFF;
 
+// debugging: called before each number drawn while set (test 114's WKB_TRACE_RANDOM: who drew it)
+extern void (*g_simRandomTrace)();
+
 struct SimRandom {
 	uint32_t state = 1;
 	void seed(uint32_t s) { state = s; }
 	int next() {
+		if (g_simRandomTrace)
+			g_simRandomTrace();
 		state = state * 214013u + 2531011u;
 		return (int)((state >> 16) & 0x7FFF);
 	}

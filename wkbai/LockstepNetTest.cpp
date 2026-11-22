@@ -194,7 +194,8 @@ void Test_LockstepGuest()
 	nlohmann::json begin;
 	std::string seats, startFile;
 	bool seatAsked = false;
-	while (SDL_GetTicks() - start < 60000 && begin.is_null()) {
+	nlohmann::json prepare;
+	while (SDL_GetTicks() - start < 60000 && begin.is_null() && prepare.is_null()) {
 		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;) {
 			if (e == GuestConnection::CONNECTED) {
 				link = conn.link();
@@ -221,11 +222,13 @@ void Test_LockstepGuest()
 			}
 		}
 		// (one at a time: what comes after the start is the server's)
-		while (link && link->available() && begin.is_null()) {
+		while (link && link->available() && begin.is_null() && prepare.is_null()) {
 			const NetPacket p = link->receive();
 			const uint8_t type = p.data.empty() ? 0 : (uint8_t)p.data[0];
 			if (type == NETCLIMSG_LOCKSTEP && p.data.size() > 2 && p.data[1] == 'B')
 				begin = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+			else if (type == NETCLIMSG_LOCKSTEP && p.data.size() > 2 && p.data[1] == 'P')
+				prepare = nlohmann::json::parse(p.data.substr(2), nullptr, false);
 			else if (type == NETCLIMSG_LOCKSTEP && p.data.size() >= 2 && p.data[1] == 'F')
 				startFile = p.data.substr(2);
 			else if (type == NETCLIMSG_SEATS && p.data.size() > 3) {
@@ -255,7 +258,7 @@ void Test_LockstepGuest()
 		}
 		SDL_Delay(1);
 	}
-	if (begin.is_null() || begin.is_discarded()) {
+	if ((begin.is_null() || begin.is_discarded()) && (prepare.is_null() || prepare.is_discarded())) {
 		printf("LSGUEST %s: no start came\n", name.c_str());
 		return;
 	}
@@ -267,7 +270,27 @@ void Test_LockstepGuest()
 	if (slow)
 		printf("LSGUEST %s: %u ms lag each way\n", name.c_str(), lagMs);
 	const uint64_t setUpAt = SDL_GetTicks();
-	if (!SetUpLockstepGame(server, begin, startFile, &srvSide, slow ? slow.get() : link)) {
+	// the level loads while the host loads its ('P'); then the start ('B')
+	auto waitBegin = [&](nlohmann::json& out) {
+		printf("LSGUEST %s: loaded the level in %.1f s, waits for the start\n", name.c_str(), (SDL_GetTicks() - setUpAt) / 1000.0);
+		for (uint64_t since = SDL_GetTicks(); SDL_GetTicks() - since < 300000;) {
+			for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
+				if (e == GuestConnection::DISCONNECTED)
+					return false;
+			while (link->available()) {
+				const NetPacket p = link->receive();
+				if (p.data.size() > 2 && (uint8_t)p.data[0] == NETCLIMSG_LOCKSTEP && p.data[1] == 'B') {
+					out = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+					begin = out;
+					printf("LSGUEST %s: the start came %.1f s after the level\n", name.c_str(), (SDL_GetTicks() - since) / 1000.0);
+					return out.is_object();
+				}
+			}
+			SDL_Delay(2);
+		}
+		return false;
+	};
+	if (!SetUpLockstepGame(server, begin.is_object() ? begin : prepare, startFile, &srvSide, slow ? slow.get() : link, waitBegin)) {
 		printf("LSGUEST %s: the start can't be read\n", name.c_str());
 		return;
 	}
@@ -357,6 +380,11 @@ void Test_LockstepNet()
 	};
 	// WKB_LS_FROM_SAVE: the game starts from a save game (made by a child first)
 	const bool fromSave = getenv("WKB_LS_FROM_SAVE") != nullptr;
+	// B gets the game as it is when it joins (a snapshot, Server::lockstepSendJoins), the AI
+	// General that took A's player included; WKB_LS_REPLAY_JOIN=1: every turn from the start
+	// instead ("lockstepSnapshotJoins" off)
+	const bool snapshotJoin = getenv("WKB_LS_REPLAY_JOIN") == nullptr;
+	g_settings["lockstepSnapshotJoins"] = snapshotJoin;
 	if (fromSave) {
 		Child maker;
 		_putenv_s("WKB_TEST", "113");
@@ -400,7 +428,7 @@ void Test_LockstepNet()
 		server.network();
 		SDL_Delay(5);
 	}
-	server.lockstepHostPrepare();
+	server.lockstepHostPrepare(fromSave ? std::string("Save_Games\\") + SAVE_NAME : std::string(LEVEL));
 	QuickSkirmishMenu skirmish;
 	if (fromSave) {
 		// as QuickStartMenu with a save game: the lobby's settings (a save keeps its own), then
@@ -441,6 +469,34 @@ void Test_LockstepNet()
 		if (ln.started && ln.step / 100 != lastMove / 100) {
 			lastMove = ln.step;
 			SendMove(server, cliSide, 0, rng);
+		}
+		// the host pauses at step 1000 for 100 steps (paused steps are turns too: a simulate()
+		// without the clock), then plays at twice the speed until step 1400
+		static int timing = 0;
+		NetLink& own = cliSide;
+		if (timing == 0 && ln.step >= 1000) {
+			NetPacketWriter w(NETSRVMSG_PAUSE);
+			w.writeUint8(1);
+			own.send(w);
+			timing = 1;
+			printf("LSNET host pauses at step %u, game time %.2f s\n", ln.step, server.timeManager.currentTime);
+		}
+		else if (timing == 1 && ln.step >= 1100) {
+			NetPacketWriter w(NETSRVMSG_PAUSE);
+			w.writeUint8(0);
+			own.send(w);
+			NetPacketWriter v(NETSRVMSG_CHANGE_GAME_SPEED);
+			v.writeFloat(2.0f);
+			own.send(v);
+			timing = 2;
+			printf("LSNET host goes on at step %u, game time %.2f s, twice the speed\n", ln.step, server.timeManager.currentTime);
+		}
+		else if (timing == 2 && ln.step >= 1400) {
+			NetPacketWriter v(NETSRVMSG_CHANGE_GAME_SPEED);
+			v.writeFloat(1.0f);
+			own.send(v);
+			timing = 3;
+			printf("LSNET host back to the normal speed at step %u, game time %.2f s\n", ln.step, server.timeManager.currentTime);
 		}
 		if (ln.step < quitAt)
 			comparedBeforeQuit = ln.hashesCompared;
@@ -484,6 +540,11 @@ void Test_LockstepNet()
 	const int codeA = a.finish(), codeB = spawnedB ? b.finish() : -1;
 	check("guest A left as told", a.saw("LSGUEST A: leaves at step"));
 	check("guest B played and stopped out of sync", b.saw("out of sync"));
+	// (its start the game as it was, not every turn so far, when no AI plays)
+	if (snapshotJoin)
+		check("guest B started from a snapshot", b.saw("from the host's snapshot"));
+	else
+		check("guest B played every turn from the start", !b.saw("from the host's snapshot"));
 	printf("LSNET guests ended with %d and %d\n", codeA, codeB);
 	printf(ok ? "LSNET all ok\n" : "LSNET FAILED\n");
 	fflush(stdout);

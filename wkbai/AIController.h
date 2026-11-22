@@ -199,6 +199,11 @@ struct AIController {
 	
 	// whether an AI runs this player (a plan, commissions or work orders, and no client)
 	bool isAI() const;
+	// its own state (the timers, waves, holds, counts: not the plan's progress, the work orders
+	// and commissions, which the save's AI_CONTROLLER has, nor a Lua AI's), as a JSON object's
+	// text, and back (the save's "aistate" section, ServerSave.cpp); empty: as a new one
+	std::string stateText() const;
+	void loadState(const std::string& text);
 	AIController(ServerGameObject* obj) : gameObj(obj) {}
 	void parse(GSFileParser& gsf, const GameSet& gs);
 	void update();

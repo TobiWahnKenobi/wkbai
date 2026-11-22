@@ -238,6 +238,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// Loads a wkbai save file (SaveFile.h), or an original save game or level (the world alone;
 	// an older wkbai save's side files <save>.ai.txt, .env.txt, .paths.txt, .history.txt with it)
 	void loadSaveGame(const char *filename);
+	// loadSaveGame keeps each object's height as saved (a lockstep snapshot: the game as it was,
+	// not put back on the ground as a save game normally is)
+	bool exactPositions = false;
 	// Writes the game to a save game file (a file system path, its folders are created) that
 	// loadSaveGame reads back (ServerSave.cpp): a wkbai save file; a level (savingLevel), or any
 	// save with saveOriginalFormat (or the setting "saveFormat": "original"), in the original's
@@ -248,7 +251,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// original-format file and its side files (ServerSave.cpp)
 	struct SaveParts {
 		bool saveFile = false;
-		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory;
+		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory, ground, aiState, timing, tasks;
 	};
 	// The players' memory of the trees under the fog of war (FogOfWar's tree memory, the
 	// treeMemory section): kept by each player's client on this machine, by player id, its text
@@ -509,8 +512,15 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a client that left a running game: its player's control goes, an AI takes it over if
 	// takeOver; recorded ('R'), so that a replay does the same
 	void clientLeftGame(size_t clientIndex, bool takeOver);
-	// the vertices levelTerrainUnder changed (for sendStateTo)
+	// the vertices levelTerrainUnder changed (for sendStateTo, and saved: the ground section,
+	// "<vertex> <height in steps>" a line each)
 	std::set<int> levelledVertices;
+	std::string levelledSaveText() const;
+	// a save game's ground section, put on its map once it is read (loadSaveGame)
+	std::string groundToLoad;
+	void restoreLevelled(const std::string& text);
+	// the levelled vertices' heights to a client (null: to all)
+	void sendLevelled(NetLink* to);
 	// What the host works out from its own files (NETCLIMSG_HOST_DATA), so that every client has
 	// the same: the timeline's map regions (its saved\Regions, or worked out on its map) and the
 	// map's water design. To every client (only: that one); prepareHostData works out the regions
@@ -700,6 +710,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		struct Peer {
 			NetLink* link = nullptr; uint32_t id = 0;
 			bool begun = false;    // sent the start
+			bool prepared = false; // sent the level to load ('P', and a save game's 'F')
 			bool ready = false;    // it has set the game up (and caught up)
 			bool gone = false;
 			uint32_t played = 0;   // the steps it has played
@@ -710,6 +721,14 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		std::vector<Peer> peers; // the host's guests
 		uint32_t nextPeerId = 1;
 		std::string beginJson;    // the host: the start (without the guest's own fields)
+		// the host: a guest who joins the running game gets the game as it is (a save, 'F', with
+		// "snapshot" in its 'B') and the turns from there, not every turn so far: a save plays the
+		// same game (test 114) but for a Lua AI's (its state isn't saved), and not while orders are
+		// being spread over steps ("lockstepSnapshotJoins", default on; snapshotWait: the steps it
+		// waited for the orders)
+		bool snapshotJoins = true;
+		std::map<uint32_t, uint32_t> snapshotWait;
+		uint32_t snapshotAt = UINT32_MAX; // the step of the last snapshot sent (a guest: its own)
 		// the host: a save game's start, the file itself ('F', before 'B'): the guests have no copy
 		std::string startFile;
 		// the host's set-up after the lobby's settings, for the guests to do the same: a save
@@ -731,8 +750,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a lockstep game's late guest still playing the turns so far
 	bool lockstepCatchingUp() const { return lockNet && !lockNet->host && !lockNet->caughtUp; }
 	// the host, before the level loads: its guests' clients get none of the game (their own
-	// servers will send them theirs); their links are kept as the lockstep game's peers
-	void lockstepHostPrepare();
+	// servers will send them theirs); their links are kept as the lockstep game's peers. With the
+	// level file, the guests get it ('P', a save game's file 'F'): they load it meanwhile
+	void lockstepHostPrepare(const std::string& levelFile = std::string());
 	// the host, once the game is set up: its start (QuickSkirmishMenu::setupJson's, the level
 	// file) to every guest; the steps go once all have set it up
 	void lockstepHostStart(const std::string& setupJson, const std::string& levelFile);
@@ -741,10 +761,21 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void setupPlayerControl(int client, uint32_t playerId, const std::string& name);
 	void setupPlayerAI(uint32_t playerId, const GameObjBlueprint* general);
 	void lockstepSetupActions(const nlohmann::json& actions);
+	// the host: the clients' players, names and who watches, as they are (the start's fields)
+	void lockstepClientsJson(nlohmann::json& b);
+	// the host: the guests who joined the running game and have a place get their start (at a
+	// step's beginning, before its messages: lockstepPlayTurn)
+	void lockstepSendJoins();
+	// a guest from a snapshot (SetUpLockstepGame): the step and the clock it was saved at
+	void lockstepGuestSnapshot(const nlohmann::json& begin);
 	// a guest's client index by its connection (a lockstep game's host: by its peer); -1 none
 	int clientIndexOf(NetLink* link) const;
-	// a guest, before the level loads: its clients as the host's (NetNullLinks, its own local)
+	// a guest, before the level loads: its clients as the host's (NetNullLinks, its own local),
+	// from the start ('B') or the level to load ('P')
 	void lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink);
+	// a guest, the start ('B') there: its turns' settings, the host's Lua AIs (the clients again
+	// if they changed since 'P')
+	void lockstepGuestBegin(const nlohmann::json& begin);
 	// a guest, once the game is set up as the host's (SetUpLockstepGame): the host's settings and
 	// players, then it tells the host it is ready
 	// (hostLink null: lockstepGuestConnect later, which tells the host)
@@ -785,6 +816,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// recording keeps one every stateHashEvery steps ("stateHashEvery", default 10, 0 none) and
 	// a replay checks them (Replay::desyncStep).
 	uint64_t stateHash();
+	// debugging: stateHash writes each object's hashed state to this file too (as WKB_STATE_DUMP)
+	std::string stateDumpTo;
 	uint32_t stateHashEvery = 10;
 	// What the peers of a lockstep game, and a replay, must share besides the start and the
 	// commands for the same game to come out: "<part> <value>" lines. build: the source commit;

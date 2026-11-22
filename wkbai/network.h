@@ -193,7 +193,9 @@ enum NetClientMessages {
 	// (WindSettings::write) and the state (WindState::write)
 	NETCLIMSG_WIND,
 	// Lockstep multiplayer (Server::LockNet), the host to a guest: a kind, then its data:
-	// 'B' <JSON>: the game's start (QuickStartMenu, SetUpLockstepGame); 'T' <turn>: one step's
+	// 'P' <JSON>: the level to load while the host loads its (the clients, the fingerprint; 'F'
+	// <file> before it: a save game's file); 'B' <JSON>: the game's start (QuickStartMenu,
+	// SetUpLockstepGame); 'T' <turn>: one step's
 	// messages; 'K' <turn>...: many (a late guest's catch-up); 'D' <step> <reason>: the game went
 	// out of sync (or another reason to stop), it stops there. A turn: <step u32> <count u16>, then
 	// per message <client u8> <length u16> <bytes>

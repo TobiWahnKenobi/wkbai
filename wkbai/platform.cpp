@@ -195,3 +195,36 @@ std::string SamplerStop(int top)
 void SamplerStart() {}
 std::string SamplerStop(int) { return {}; }
 #endif
+
+// debugging: the functions on the stack, by the debugger's symbols (RelWithDebInfo's PDB): "f < g < ..."
+#ifdef _WIN32
+#include <dbghelp.h>
+#pragma comment(lib, "dbghelp.lib")
+std::string DebugCallers(int skip, int count)
+{
+	static bool symbols = false;
+	HANDLE process = GetCurrentProcess();
+	if (!symbols) {
+		SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
+		SymInitialize(process, nullptr, TRUE);
+		symbols = true;
+	}
+	void* frames[32];
+	const USHORT n = CaptureStackBackTrace((DWORD)skip, (DWORD)(count < 32 ? count : 32), frames, nullptr);
+	alignas(SYMBOL_INFO) char buffer[sizeof(SYMBOL_INFO) + 256];
+	SYMBOL_INFO* sym = (SYMBOL_INFO*)buffer;
+	std::string chain;
+	for (USHORT f = 0; f < n; f++) {
+		memset(buffer, 0, sizeof(buffer));
+		sym->SizeOfStruct = sizeof(SYMBOL_INFO);
+		sym->MaxNameLen = 255;
+		DWORD64 off = 0;
+		chain += SymFromAddr(process, (DWORD64)frames[f], &off, sym) ? std::string(sym->Name) : std::string("?");
+		if (f + 1 < n)
+			chain += " < ";
+	}
+	return chain;
+}
+#else
+std::string DebugCallers(int, int) { return std::string(); }
+#endif

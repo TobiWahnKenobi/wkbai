@@ -1018,6 +1018,13 @@ Vector3 MovementController::startMovement(const Vector3& destination)
 	//m_pathNodes = { destination };
 
 	m_requested = destination;
+	// debugging: WKB_TRACE_FREESPOT=<unit id>: that unit's walks asked for too
+	static const uint32_t traced = getenv("WKB_TRACE_FREESPOT") ? (uint32_t)atoi(getenv("WKB_TRACE_FREESPOT")) : 0;
+	if (traced && m_object && m_object->id == traced) {
+		extern std::atomic<const char*> g_simPhase;
+		const char* phase = g_simPhase;
+		printf("WALK unit %u t=%a to %a %a (phase %s)\n", m_object->id, Server::instance->timeManager.currentTime, destination.x, destination.z, phase ? phase : "");
+	}
 	// a search still pending is dropped (it is applied only with this ticket)
 	m_ticket++;
 	m_pending = false;
