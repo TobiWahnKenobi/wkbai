@@ -373,6 +373,27 @@ function think(ai)
 	end
 end
 
+-- A save game keeps this AI's state, and so does a lockstep game's guest who joins the running game
+-- (it gets the game as the host has it): saveState() gives it (numbers, strings, booleans and
+-- tables only), loadState(s) puts it back in a new copy of this script. A script without both is
+-- started again from nothing in a loaded game, and a guest joining a game with it plays every
+-- turn so far instead. Keep everything this script changes as it plays in here.
+function saveState()
+	return { defenders = defenders, waves = waves, nextWaveCheck = nextWaveCheck, counts = counts,
+		muster = muster, rallied = rallied, nextType = nextType, nextWaveManage = nextWaveManage }
+end
+
+function loadState(s)
+	defenders = s.defenders or {}
+	waves = s.waves or {}
+	nextWaveCheck = s.nextWaveCheck or 0
+	counts = s.counts or counts
+	muster = s.muster
+	rallied = s.rallied or {}
+	nextType = s.nextType or 1
+	nextWaveManage = s.nextWaveManage or 0
+end
+
 -- for the AI test's census
 function census()
 	return string.format("threats met %d (%d defenders), peasants sent home %d; trained %d; rallied home %d; mustered %d; waves held %d, recalled %d, retargeted %d, out %d",

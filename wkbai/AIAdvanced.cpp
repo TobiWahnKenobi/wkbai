@@ -30,6 +30,7 @@
 #include <cmath>
 #include <set>
 #include <sol/sol.hpp>
+#include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
 #include "file.h"
@@ -1536,6 +1537,93 @@ std::string LuaAIPath(const std::string& name)
 	return "LuaAI\\" + name + ".lua";
 }
 
+namespace {
+	// a Lua value as JSON: booleans, integers and floats (apart), strings; a table as
+	// {"t": [[key, value]...]} (its keys of any of those kinds). Anything else: false
+	bool LuaToJson(lua_State* L, int index, nlohmann::json& out, int depth)
+	{
+		index = lua_absindex(L, index);
+		switch (lua_type(L, index)) {
+		case LUA_TBOOLEAN: out = lua_toboolean(L, index) != 0; return true;
+		case LUA_TNUMBER:
+			if (lua_isinteger(L, index))
+				out = (int64_t)lua_tointeger(L, index);
+			else
+				out = (double)lua_tonumber(L, index);
+			return true;
+		case LUA_TSTRING: { size_t n = 0; const char* s = lua_tolstring(L, index, &n); out = std::string(s, n); return true; }
+		case LUA_TTABLE: {
+			if (depth > 32)
+				return false;
+			nlohmann::json list = nlohmann::json::array();
+			lua_pushnil(L);
+			while (lua_next(L, index)) {
+				nlohmann::json k, v;
+				const bool ok = LuaToJson(L, -2, k, depth + 1) && LuaToJson(L, -1, v, depth + 1);
+				lua_pop(L, 1);
+				if (!ok) {
+					lua_pop(L, 1);
+					return false;
+				}
+				list.push_back({ k, v });
+			}
+			out = { { "t", list } };
+			return true;
+		}
+		default: return false;
+		}
+	}
+	void JsonToLua(lua_State* L, const nlohmann::json& j)
+	{
+		if (j.is_boolean()) lua_pushboolean(L, j.get<bool>());
+		else if (j.is_number_integer()) lua_pushinteger(L, (lua_Integer)j.get<int64_t>());
+		else if (j.is_number()) lua_pushnumber(L, j.get<double>());
+		else if (j.is_string()) { const std::string s = j.get<std::string>(); lua_pushlstring(L, s.data(), s.size()); }
+		else if (j.is_object() && j.contains("t") && j["t"].is_array()) {
+			lua_createtable(L, 0, (int)j["t"].size());
+			for (const auto& kv : j["t"]) {
+				if (!kv.is_array() || kv.size() != 2)
+					continue;
+				JsonToLua(L, kv[0]);
+				JsonToLua(L, kv[1]);
+				lua_rawset(L, -3);
+			}
+		}
+		else lua_pushnil(L);
+	}
+}
+
+std::string AIController::luaStateText(bool* saveable)
+{
+	if (saveable)
+		*saveable = true;
+	if (!luaAI || !luaAI->ok)
+		return std::string();
+	sol::state& lua = luaAI->lua;
+	sol::protected_function save = lua["saveState"];
+	const bool both = save.valid() && sol::protected_function(lua["loadState"]).valid();
+	if (saveable)
+		*saveable = both;
+	if (!both)
+		return std::string();
+	lua_State* L = lua.lua_state();
+	const int top = lua_gettop(L);
+	std::string text;
+	sol::protected_function_result r = save();
+	if (r.valid() && r.return_count() >= 1) {
+		r.get<sol::object>(0).push(L);
+		nlohmann::json j;
+		if (LuaToJson(L, -1, j, 0))
+			text = j.dump();
+		else if (saveable)
+			*saveable = false;
+	}
+	else if (saveable)
+		*saveable = false;
+	lua_settop(L, top);
+	return text;
+}
+
 bool AIController::luaActive()
 {
 	Server* srv = Server::instance;
@@ -1544,8 +1632,29 @@ bool AIController::luaActive()
 	auto it = srv->aiScripts.find(gameObj->id);
 	if (it == srv->aiScripts.end() || it->second.empty())
 		return false;
-	if (!luaAI || luaAI->name != it->second)
+	if (!luaAI || luaAI->name != it->second) {
+		// a loaded game's: the script started again, then its state as saved (and its next think)
+		const float thinkAt = nextLuaThink;
 		startLuaAI(it->second);
+		if (!luaPendingState.empty() && luaAI && luaAI->ok) {
+			nextLuaThink = thinkAt;
+			const nlohmann::json j = nlohmann::json::parse(luaPendingState, nullptr, false);
+			sol::state& lua = luaAI->lua;
+			sol::protected_function load = lua["loadState"];
+			if (!j.is_discarded() && load.valid()) {
+				lua_State* L = lua.lua_state();
+				JsonToLua(L, j);
+				sol::object state(L, -1);
+				lua_pop(L, 1);
+				sol::protected_function_result r = load(state);
+				if (!r.valid()) {
+					sol::error err = r;
+					printf("Lua AI %s for player %u: its state not loaded: %s\n", luaAI->name.c_str(), gameObj->id, err.what());
+				}
+			}
+		}
+		luaPendingState.clear();
+	}
 	return luaAI && luaAI->ok;
 }
 

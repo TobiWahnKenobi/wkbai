@@ -886,6 +886,9 @@ std::string AIController::stateText() const
 	listOf("weatherUngarrisoned", weatherUngarrisoned, [](const auto& u) { return nlohmann::json::array({ u.first, u.second }); });
 	listOf("warDefences", warDefences, [](const WarDefence& d) { return nlohmann::json::array({ d.army, V3(d.at), d.radius, d.clearSince }); });
 	listOf("warWaves", warWaves, [](const WarWave& w) { return nlohmann::json::array({ w.army, w.target, w.enemy, w.size, w.members }); });
+	// a Lua AI's own (its saveState())
+	if (const std::string lua = const_cast<AIController*>(this)->luaStateText(); !lua.empty())
+		j["lua"] = nlohmann::json::parse(lua);
 	// the plan's progress (PlanNodeSequence::saveState)
 	if (planBlueprint) {
 		std::vector<double> plan;
@@ -954,6 +957,10 @@ void AIController::loadState(const std::string& text)
 		if (!planBlueprint->loadState(&planState, plan, at))
 			printf("AI state of player %u: its plan's progress doesn't fit the plan\n", gameObj ? gameObj->id : 0);
 	}
+	// (given to the script once it is started again: luaActive)
+	luaPendingState = j.contains("lua") ? j["lua"].dump() : std::string();
+	if (!luaPendingState.empty())
+		luaAI.reset();
 	ministryArmies = j.value("ministryArmies", std::set<uint32_t>());
 	ministryUnits = j.value("ministryUnits", std::set<uint32_t>());
 	ministryHeld = j.value("ministryHeld", std::set<uint32_t>());

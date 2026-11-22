@@ -280,9 +280,15 @@ void Server::lockstepSendJoins()
 		mine["catchUp"] = true;
 		// the game as it is, when a save of it plays the same game (else every turn so far); a
 		// few steps waited for the orders being spread to be done
+		// (a Lua AI's state is saved only by its saveState and loadState)
 		bool luaAI = false;
 		for (const auto& [player, script] : aiScripts)
-			luaAI |= !script.empty();
+			if (!script.empty())
+				if (ServerGameObject* po = findObject(player)) {
+					bool saveable = true;
+					po->aiController.luaStateText(&saveable);
+					luaAI |= !saveable;
+				}
 		uint32_t& waited = ln.snapshotWait[p.id];
 		std::string snapshot;
 		if (ln.snapshotJoins && !luaAI && !replay) {

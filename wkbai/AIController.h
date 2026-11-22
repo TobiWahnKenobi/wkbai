@@ -182,6 +182,12 @@ struct AIController {
 	std::shared_ptr<struct LuaAIState> luaAI;
 	float nextLuaThink = 0.0f;
 	int luaErrors = 0;
+	// its state for a save game (the script's saveState(): numbers, strings, booleans and tables,
+	// as JSON), empty: none to keep (no Lua AI running); saveable: false when one runs without
+	// saveState and loadState (a lockstep guest then can't join from a snapshot)
+	std::string luaStateText(bool* saveable = nullptr);
+	// a loaded game's, given to the script's loadState() once it is started (luaActive)
+	std::string luaPendingState;
 	bool luaActive();
 	void startLuaAI(const std::string& name);
 	void luaThink();

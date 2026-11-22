@@ -14384,6 +14384,9 @@ void Test_LockstepSnapshot()
 	// "humans": both players without an AI (WKB_SNAP_HUMANS=1 too): what a lockstep snapshot
 	// join takes (Server::LockNet::snapshotJoins)
 	const bool humans = cfg.value("humans", false) || getenv("WKB_SNAP_HUMANS");
+	// "lua": the AI Generals steered by the Lua AI "Advanced" (WKB_SNAP_LUA=1 too): its state by
+	// its saveState and loadState
+	const bool luaAI = cfg.value("lua", false) || getenv("WKB_SNAP_LUA");
 	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
 	std::error_code ec;
 	std::filesystem::create_directories(folder, ec);
@@ -14402,6 +14405,24 @@ void Test_LockstepSnapshot()
 			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
 			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
 			skirmish.setSlots(slots);
+			setup.timeManager.unpause();
+			setup.timeManager.stepMs = 20;
+			skirmish.applySettings(setup);
+		}
+		else if (luaAI) {
+			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			g_settings["simSeed"] = seed;
+			QuickSkirmishMenu skirmish;
+			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
+			for (int i = 0; i < 2; i++) {
+				slots[i].type = QuickSkirmishMenu::Slot::AI;
+				slots[i].general = generals[i];
+				slots[i].aiScript = "Advanced";
+			}
+			skirmish.setSlots(slots);
+			skirmish.setSetting("aggressiveAI", 1);
 			setup.timeManager.unpause();
 			setup.timeManager.stepMs = 20;
 			skirmish.applySettings(setup);
