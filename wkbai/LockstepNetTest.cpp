@@ -350,7 +350,7 @@ void Test_LockstepNet()
 {
 	LoadBCP("data.bcp");
 	const nlohmann::json cfg = g_settings.value("lockstepNet", nlohmann::json::object());
-	const uint32_t total = cfg.value("steps", 5000u), quitAt = cfg.value("quitAt", 1800u), rejoinAt = cfg.value("rejoinAt", 2400u);
+	const uint32_t total = cfg.value("steps", 6000u), quitAt = cfg.value("quitAt", 1800u), rejoinAt = cfg.value("rejoinAt", 2400u);
 	const uint32_t nudgeAt = cfg.value("nudgeAt", 4000u);
 	const uint16_t port = (uint16_t)(27100 + SDL_GetTicks() % 700);
 	g_settings["lockstepRealtime"] = cfg.value("realtime", false);
@@ -395,7 +395,7 @@ void Test_LockstepNet()
 		_putenv_s("WKB_LS_MAKESAVE", "");
 	}
 	const uint32_t lagA = cfg.value("lagMs", 120u);
-	Child a, b;
+	Child a, b, c;
 	spawn(a, "A", false, quitAt, UINT32_MAX, lagA);
 
 	NetLocalBuffer q1, q2;
@@ -456,7 +456,8 @@ void Test_LockstepNet()
 	uint32_t lastMove = 0;
 	bool spawnedB = false;
 	uint64_t comparedBeforeQuit = 0, comparedAtRejoin = 0;
-	bool aiTookOver = false, bReady = false;
+	bool aiTookOver = false, bReady = false, spawnedC = false, cReady = false;
+	uint64_t comparedAtC = 0;
 	std::set<NetLink*> offered;
 	while (SDL_GetTicks() - start < 900000) {
 		pollGuests();
@@ -509,8 +510,21 @@ void Test_LockstepNet()
 			spawnedB = true;
 			spawn(b, "B", true, UINT32_MAX, nudgeAt);
 		}
-		// while B starts and joins, the host goes at the game's pace (flat out it would be done before)
-		ln.realtime = spawnedB && !bReady;
+		// B out of sync (its nudge) left the game: C joins in its place (the AI General's)
+		if (!spawnedC && ln.desyncs > 0) {
+			spawnedC = true;
+			printf("LSNET guest B out of sync at step %u: it left, C joins at step %u\n", ln.desyncStep, ln.step);
+			spawn(c, "C", true, UINT32_MAX, UINT32_MAX);
+		}
+		if (spawnedC && !cReady)
+			for (const auto& p : ln.peers)
+				if (p.id >= 3 && p.ready) {
+					cReady = true;
+					comparedAtC = ln.hashesCompared;
+					printf("LSNET guest C ready at host step %u\n", ln.step);
+				}
+		// while B or C starts and joins, the host goes at the game's pace (flat out it would be done before)
+		ln.realtime = (spawnedB && !bReady) || (spawnedC && !cReady);
 		if (!bReady)
 			for (const auto& p : ln.peers)
 				if (p.id >= 2 && p.ready) {
@@ -528,7 +542,10 @@ void Test_LockstepNet()
 	check("guest B caught up", bReady);
 	check("B's hashes compared once it was there", ln.hashesCompared > comparedAtRejoin + 20);
 	const uint32_t expected = (nudgeAt + ln.hashEvery - 1) / ln.hashEvery * ln.hashEvery;
-	check("B's nudge found at its step", ln.stopped && ln.desyncStep == expected);
+	check("B's nudge found at its step", ln.desyncs == 1 && ln.desyncStep == expected);
+	check("the game went on without B", !ln.stopped && ln.step >= total);
+	check("C joined in B's place", cReady);
+	check("C's hashes compared once it was there", ln.hashesCompared > comparedAtC + 20);
 	// the guests end on their own (A left, B stopped)
 	for (auto& p : ln.peers)
 		if (p.link && !p.gone)
@@ -537,9 +554,11 @@ void Test_LockstepNet()
 		pollGuests();
 		SDL_Delay(5);
 	}
-	const int codeA = a.finish(), codeB = spawnedB ? b.finish() : -1;
+	const int codeA = a.finish(), codeB = spawnedB ? b.finish() : -1, codeC = spawnedC ? c.finish() : -1;
 	check("guest A left as told", a.saw("LSGUEST A: leaves at step"));
-	check("guest B played and stopped out of sync", b.saw("out of sync"));
+	check("guest B played and stopped out of sync", b.saw("out of sync") && b.saw("join it again"));
+	check("guest C started from a snapshot", !snapshotJoin || c.saw("from the host's snapshot"));
+	printf("LSNET guest C ended with %d\n", codeC);
 	// (its start the game as it was, not every turn so far, when no AI plays)
 	if (snapshotJoin)
 		check("guest B started from a snapshot", b.saw("from the host's snapshot"));

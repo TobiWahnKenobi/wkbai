@@ -711,6 +711,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			NetLink* link = nullptr; uint32_t id = 0;
 			bool begun = false;    // sent the start
 			bool prepared = false; // sent the level to load ('P', and a save game's 'F')
+			// its state differed from the host's at outOfSyncStep: it leaves (lockstepDropOutOfSync)
+			bool outOfSync = false;
+			uint32_t outOfSyncStep = 0;
 			bool ready = false;    // it has set the game up (and caught up)
 			bool gone = false;
 			uint32_t played = 0;   // the steps it has played
@@ -729,6 +732,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool snapshotJoins = true;
 		std::map<uint32_t, uint32_t> snapshotWait;
 		uint32_t snapshotAt = UINT32_MAX; // the step of the last snapshot sent (a guest: its own)
+		// the host: a guest out of sync leaves the game (an AI General plays its side, as when one
+		// leaves) and the others play on; it can join again (a snapshot, the game as it is).
+		// "lockstepDesyncDrops" (on); off: every computer stops. desyncs: how many left so
+		uint32_t desyncs = 0;
+		bool desyncDrops = true;
 		// the host: a save game's start, the file itself ('F', before 'B'): the guests have no copy
 		std::string startFile;
 		// the host's set-up after the lobby's settings, for the guests to do the same: a save
@@ -788,6 +796,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void lockstepCloseTurn();
 	void lockstepPlayTurn();
 	void lockstepCompare(uint32_t peerIndex, uint32_t step);
+	void lockstepDropOutOfSync();
 	void lockstepStop(uint32_t step, const std::string& reason);
 	void lockstepAddClient(NetLink* link);
 	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken

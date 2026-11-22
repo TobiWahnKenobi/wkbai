@@ -144,6 +144,7 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 	ln.maxLead = std::max(ln.delay + 2, g_settings.value("lockstepMaxLead", 50u));
 	ln.realtime = g_settings.value("lockstepRealtime", true);
 	ln.snapshotJoins = g_settings.value("lockstepSnapshotJoins", true);
+	ln.desyncDrops = g_settings.value("lockstepDesyncDrops", true);
 	ln.projected = { 0 };
 	for (size_t i = 1; i < clientLinks.size(); i++) {
 		LockNet::Peer p;
@@ -485,6 +486,8 @@ void Server::lockstepCompare(uint32_t peerIndex, uint32_t step)
 {
 	LockNet& ln = *lockNet;
 	LockNet::Peer& p = ln.peers[peerIndex];
+	if (p.outOfSync)
+		return;
 	auto mine = ln.hashes.find(step);
 	auto theirs = p.hashes.find(step);
 	if (mine == ln.hashes.end() || theirs == p.hashes.end())
@@ -494,9 +497,43 @@ void Server::lockstepCompare(uint32_t peerIndex, uint32_t step)
 		char text[200];
 		snprintf(text, sizeof(text), "out of sync at step %u (%.1f s): guest %u's state %016llx, the host's %016llx", step,
 			step * (timeManager.stepMs ? timeManager.stepMs : 20) / 1000.0, p.id, (unsigned long long)theirs->second, (unsigned long long)mine->second);
-		lockstepStop(step, text);
+		if (ln.desyncDrops) {
+			// (it leaves once the packets are read: lockstepDropOutOfSync)
+			p.outOfSync = true;
+			p.outOfSyncStep = step;
+			ln.desyncStep = step;
+			ln.desyncs++;
+			printf("LOCKSTEP host: %s: the guest leaves the game\n", text);
+		}
+		else
+			lockstepStop(step, text);
 	}
 	p.hashes.erase(theirs);
+}
+
+void Server::lockstepDropOutOfSync()
+{
+	LockNet& ln = *lockNet;
+	for (LockNet::Peer& p : ln.peers) {
+		if (!p.outOfSync || p.gone || !p.link)
+			continue;
+		char text[240];
+		snprintf(text, sizeof(text), "out of sync with the host at step %u: this computer left the game%s; join it again from the Multiplayer menu",
+			p.outOfSyncStep, aiTakeOver ? ", an AI General plays its side" : "");
+		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
+		PutU32(packet, p.outOfSyncStep);
+		packet += text;
+		NetLink* link = p.link;
+		link->send(NetPacket(packet));
+		// as if it had left: its 'L' in the next turn, the AI General
+		const int index = clientIndexOf(link);
+		const std::string name = index >= 0 ? clientDisplayName(index) : std::string("A guest");
+		removeClient(link);
+		link->disconnect(true);
+		NetPacketWriter chat(NETCLIMSG_TEST);
+		chat.writeStringZ((name + " went out of sync with this game and left it").substr(0, 200));
+		sendToAll(chat);
+	}
 }
 
 void Server::lockstepHostNetwork()
@@ -761,8 +798,10 @@ void Server::lockstepTick()
 	const uint32_t now = Ticks();
 	const uint32_t elapsed = ln.lastTicks ? std::min(now - ln.lastTicks, 250u) : 0u;
 	ln.lastTicks = now;
-	if (ln.host)
+	if (ln.host) {
 		lockstepHostNetwork();
+		lockstepDropOutOfSync();
+	}
 	else
 		lockstepGuestNetwork();
 	if (ln.hostGone && !ln.stopped)
