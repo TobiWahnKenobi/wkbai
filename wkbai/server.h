@@ -720,6 +720,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			uint32_t heardAt = 0;  // SDL ticks
 			std::map<uint32_t, uint64_t> hashes;
 			std::string fingerprint;
+			// it holds the game back (maxLead steps behind) since these SDL ticks (0 not); after
+			// "lockstepDropStalledAfter" seconds (60, 0 never) it leaves the game, as one out of sync
+			uint32_t behindSince = 0;
+			bool tooSlow = false;
 		};
 		std::vector<Peer> peers; // the host's guests
 		uint32_t nextPeerId = 1;
@@ -748,6 +752,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		uint32_t me = 0;          // its peer id
 		bool caughtUp = false, joined = false;
 		bool hostGone = false;    // a guest: its connection to the host is lost (QuickStartMenu)
+		// what the game waits for, on the screen: the host's ("Waiting for Bob... 5 s", sent to the
+		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)
+		std::string waitingSent, waitingFromHost;
+		uint32_t lastPlayedAt = 0;
 		// tests: called before each step's hash (after its turn's messages), with the step
 		std::function<void(uint32_t)> beforeStep;
 		uint32_t ackedAt = 0;
@@ -757,6 +765,15 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	std::unique_ptr<LockNet> lockNet;
 	// a lockstep game's late guest still playing the turns so far
 	bool lockstepCatchingUp() const { return lockNet && !lockNet->host && !lockNet->caughtUp; }
+	// what a lockstep game waits for, for the screen ("Waiting for Bob... 5 s"), empty while it
+	// goes; any thread
+	std::string lockstepWaiting() const { std::lock_guard<std::mutex> lock(lockstepWaitingMutex); return lockstepWaitingText; }
+	mutable std::mutex lockstepWaitingMutex;
+	std::string lockstepWaitingText;
+	void lockstepSetWaiting(const std::string& text) { std::lock_guard<std::mutex> lock(lockstepWaitingMutex); lockstepWaitingText = text; }
+	// the host, each tick: the guests holding the game back (the screen's line, 'W' to the others),
+	// those stalled too long leave
+	void lockstepWaitCheck(uint32_t now);
 	// the host, before the level loads: its guests' clients get none of the game (their own
 	// servers will send them theirs); their links are kept as the lockstep game's peers. With the
 	// level file, the guests get it ('P', a save game's file 'F'): they load it meanwhile

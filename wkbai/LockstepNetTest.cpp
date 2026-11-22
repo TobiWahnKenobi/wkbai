@@ -184,6 +184,20 @@ void Test_LockstepGuest()
 	const uint32_t quitAt = getenv("WKB_LS_QUIT_AT") ? (uint32_t)atoi(getenv("WKB_LS_QUIT_AT")) : UINT32_MAX;
 	const uint32_t nudgeAt = getenv("WKB_LS_NUDGE_AT") ? (uint32_t)atoi(getenv("WKB_LS_NUDGE_AT")) : UINT32_MAX;
 	const bool late = getenv("WKB_LS_LATE") != nullptr;
+	// WKB_LS_STALLS="<step>:<ms>,...": at that step the whole computer stops that long (nothing
+	// served, as a frozen window or a busy disk)
+	std::vector<std::pair<uint32_t, uint32_t>> stalls;
+	if (const char* text = getenv("WKB_LS_STALLS"))
+		for (const char* p = text; *p;) {
+			uint32_t step = 0, ms = 0;
+			int used = 0;
+			if (sscanf(p, "%u:%u%n", &step, &ms, &used) != 2)
+				break;
+			stalls.emplace_back(step, ms);
+			p += used;
+			if (*p == ',')
+				p++;
+		}
 	if (!portText) {
 		printf("LSGUEST %s: no WKB_LS_PORT\n", name.c_str());
 		return;
@@ -307,12 +321,13 @@ void Test_LockstepGuest()
 				break;
 			}
 	};
+	uint64_t goneAt = 0;
 	while (SDL_GetTicks() - start < 600000) {
-		bool gone = false;
 		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
-			if (e == GuestConnection::DISCONNECTED)
-				gone = true;
-		if (gone)
+			if (e == GuestConnection::DISCONNECTED && !goneAt)
+				goneAt = SDL_GetTicks();
+		// (the connection's end after the packets before it, which the lag holds)
+		if (goneAt && SDL_GetTicks() - goneAt > lagMs + 50)
 			server.lockNet->hostGone = true;
 		Server::LockNet& ln = *server.lockNet;
 		if (slow)
@@ -326,6 +341,12 @@ void Test_LockstepGuest()
 		if (ln.step >= quitAt) {
 			printf("LSGUEST %s: leaves at step %u, hash %016llx\n", name.c_str(), ln.step, (unsigned long long)server.stateHash());
 			break;
+		}
+		if (!stalls.empty() && ln.step >= stalls.front().first) {
+			printf("LSGUEST %s: stalls %u ms at step %u\n", name.c_str(), stalls.front().second, ln.step);
+			fflush(stdout);
+			SDL_Delay(stalls.front().second);
+			stalls.erase(stalls.begin());
 		}
 		server.tick();
 		Drain(cliSide);
@@ -367,7 +388,8 @@ void Test_LockstepNet()
 	char* program = nullptr;
 	_get_pgmptr(&program);
 	const std::string exe = program ? program : "wkbai.exe";
-	auto spawn = [&](Child& c, const char* name, bool late, uint32_t quit, uint32_t nudge, uint32_t lag = 0) {
+	auto spawn = [&](Child& c, const char* name, bool late, uint32_t quit, uint32_t nudge, uint32_t lag = 0, const std::string& stalls = std::string()) {
+		_putenv_s("WKB_LS_STALLS", stalls.c_str());
 		_putenv_s("WKB_TEST", "113");
 		_putenv_s("WKB_LS_MAKESAVE", "");
 		_putenv_s("WKB_LS_LAG_MS", lag ? std::to_string(lag).c_str() : "");
@@ -396,7 +418,10 @@ void Test_LockstepNet()
 	}
 	const uint32_t lagA = cfg.value("lagMs", 120u);
 	Child a, b, c;
-	spawn(a, "A", false, quitAt, UINT32_MAX, lagA);
+	// A stalls 3 s at step 600 (the game waits for it, it catches up), and at quitAt for good:
+	// after "lockstepDropStalledAfter" (6 s here) it leaves the game, an AI General takes over
+	g_settings["lockstepDropStalledAfter"] = 6u;
+	spawn(a, "A", false, UINT32_MAX, UINT32_MAX, lagA, "600:3000," + std::to_string(quitAt) + ":12000");
 
 	NetLocalBuffer q1, q2;
 	NetLocalLink srvSide(&q1, &q2), cliSide(&q2, &q1);
@@ -458,6 +483,7 @@ void Test_LockstepNet()
 	uint64_t comparedBeforeQuit = 0, comparedAtRejoin = 0;
 	bool aiTookOver = false, bReady = false, spawnedC = false, cReady = false;
 	uint64_t comparedAtC = 0;
+	bool waitedForA = false, aOnAfterStall = false;
 	std::set<NetLink*> offered;
 	while (SDL_GetTicks() - start < 900000) {
 		pollGuests();
@@ -501,6 +527,12 @@ void Test_LockstepNet()
 		}
 		if (ln.step < quitAt)
 			comparedBeforeQuit = ln.hashesCompared;
+		if (ln.waitingSent.find("Waiting for A") != std::string::npos)
+			waitedForA = true;
+		if (!aOnAfterStall && ln.step + 100 >= quitAt && ln.step < quitAt)
+			for (const auto& p : ln.peers)
+				if (p.id == 1 && !p.gone && p.ready && p.played > 700)
+					aOnAfterStall = true;
 		if (!aiTookOver && ln.step > quitAt)
 			if (ServerGameObject* p = server.findObject(guestPlayer); p && p->blueprint->name.find("Kingmaker") != std::string::npos) {
 				aiTookOver = true;
@@ -555,7 +587,9 @@ void Test_LockstepNet()
 		SDL_Delay(5);
 	}
 	const int codeA = a.finish(), codeB = spawnedB ? b.finish() : -1, codeC = spawnedC ? c.finish() : -1;
-	check("guest A left as told", a.saw("LSGUEST A: leaves at step"));
+	check("the host waited for A while it stalled", waitedForA);
+	check("A played on after its first stall", aOnAfterStall);
+	check("A held the game back too long and left it", a.saw("held the game back too long") && a.saw("join it again"));
 	check("guest B played and stopped out of sync", b.saw("out of sync") && b.saw("join it again"));
 	check("guest C started from a snapshot", !snapshotJoin || c.saw("from the host's snapshot"));
 	// the host gone, C saved the game (any player can host it to play on)

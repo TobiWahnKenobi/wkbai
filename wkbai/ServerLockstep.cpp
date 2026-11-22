@@ -470,6 +470,7 @@ void Server::lockstepGuestConnect(NetLink* hostLink)
 
 void Server::lockstepStop(uint32_t step, const std::string& reason)
 {
+	lockstepSetWaiting(std::string());
 	LockNet& ln = *lockNet;
 	if (ln.stopped)
 		return;
@@ -523,13 +524,18 @@ void Server::lockstepDropOutOfSync()
 {
 	LockNet& ln = *lockNet;
 	for (LockNet::Peer& p : ln.peers) {
-		if (!p.outOfSync || p.gone || !p.link)
+		if (!(p.outOfSync || p.tooSlow) || p.gone || !p.link)
 			continue;
 		char text[240];
-		snprintf(text, sizeof(text), "out of sync with the host at step %u: this computer left the game%s; join it again from the Multiplayer menu",
-			p.outOfSyncStep, aiTakeOver ? ", an AI General plays its side" : "");
+		if (p.outOfSync)
+			snprintf(text, sizeof(text), "out of sync with the host at step %u: this computer left the game%s; join it again from the Multiplayer menu",
+				p.outOfSyncStep, aiTakeOver ? ", an AI General plays its side" : "");
+		else
+			snprintf(text, sizeof(text), "this computer held the game back too long (%u s, at step %u): it left the game%s; join it again from the Multiplayer menu",
+				g_settings.value("lockstepDropStalledAfter", 60u), ln.step, aiTakeOver ? ", an AI General plays its side" : "");
+		printf("LOCKSTEP host: guest %u leaves: %s\n", p.id, text);
 		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
-		PutU32(packet, p.outOfSyncStep);
+		PutU32(packet, p.outOfSync ? p.outOfSyncStep : ln.step);
 		packet += text;
 		NetLink* link = p.link;
 		link->send(NetPacket(packet));
@@ -539,9 +545,57 @@ void Server::lockstepDropOutOfSync()
 		removeClient(link);
 		link->disconnect(true);
 		NetPacketWriter chat(NETCLIMSG_TEST);
-		chat.writeStringZ((name + " went out of sync with this game and left it").substr(0, 200));
+		chat.writeStringZ((name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it")).substr(0, 200));
 		sendToAll(chat);
+		p.behindSince = 0;
 	}
+}
+
+void Server::lockstepWaitCheck(uint32_t now)
+{
+	LockNet& ln = *lockNet;
+	const uint32_t dropAfter = g_settings.value("lockstepDropStalledAfter", 60u) * 1000u;
+	std::string names;
+	uint32_t longest = 0;
+	for (LockNet::Peer& p : ln.peers) {
+		const bool holding = ln.started && !ln.stopped && p.begun && p.ready && !p.gone && !p.outOfSync && !p.tooSlow
+			&& p.played + ln.maxLead < ln.step;
+		if (!holding) {
+			p.behindSince = 0;
+			continue;
+		}
+		if (!p.behindSince)
+			p.behindSince = now ? now : 1;
+		const uint32_t waited = now - p.behindSince;
+		// (a second: a short hitch says nothing)
+		if (waited >= 1000) {
+			const int index = clientIndexOf(p.link);
+			names += (names.empty() ? "" : ", ") + (index >= 0 ? clientDisplayName(index) : std::string("a guest"));
+			longest = std::max(longest, waited);
+		}
+		if (dropAfter && waited >= dropAfter)
+			p.tooSlow = true;
+	}
+	std::string text;
+	if (!names.empty()) {
+		char tail[96];
+		snprintf(tail, sizeof(tail), "... %u s", longest / 1000);
+		text = "Waiting for " + names + tail;
+		if (dropAfter && longest + 15000 >= dropAfter) {
+			snprintf(tail, sizeof(tail), " (leaves the game in %u s)", (dropAfter - std::min(longest, dropAfter)) / 1000);
+			text += tail;
+		}
+	}
+	if (text != ln.waitingSent) {
+		ln.waitingSent = text;
+		const std::string packet = Head(NETCLIMSG_LOCKSTEP, 'W') + text;
+		for (LockNet::Peer& p : ln.peers)
+			if (p.begun && !p.gone && p.link && !p.behindSince)
+				p.link->send(NetPacket(packet));
+		if (!text.empty())
+			printf("LOCKSTEP host at step %u: %s\n", ln.step, text.c_str());
+	}
+	lockstepSetWaiting(text);
 }
 
 void Server::lockstepHostNetwork()
@@ -640,6 +694,8 @@ void Server::lockstepGuestNetwork()
 			const uint32_t step = r.u32();
 			lockstepStop(step, packet.data.substr(6));
 		}
+		else if (kind == 'W')
+			ln.waitingFromHost = packet.data.substr(2);
 	}
 }
 
@@ -808,6 +864,7 @@ void Server::lockstepTick()
 	ln.lastTicks = now;
 	if (ln.host) {
 		lockstepHostNetwork();
+		lockstepWaitCheck(now);
 		lockstepDropOutOfSync();
 	}
 	else
@@ -867,10 +924,21 @@ void Server::lockstepTick()
 		if (!catching && ln.realtime && ln.budgetMs < stepMs)
 			break;
 		lockstepPlayTurn();
+		ln.lastPlayedAt = Ticks();
 		if (ln.budgetMs >= stepMs)
 			ln.budgetMs -= stepMs;
 		if (Ticks() - now > (catching ? 250u : 50u))
 			break;
+	}
+	// what it waits for: the host's word (another guest), else the host itself, after 1.5 s of no turn
+	{
+		std::string text = ln.waitingFromHost;
+		if (text.empty() && ln.caughtUp && ln.lastPlayedAt && !ln.turns.count(ln.step) && now - ln.lastPlayedAt >= 1500) {
+			char line[64];
+			snprintf(line, sizeof(line), "Waiting for the host... %u s", (now - ln.lastPlayedAt) / 1000);
+			text = line;
+		}
+		lockstepSetWaiting(text);
 	}
 	// a late guest there: its client gets the whole game, the host counts it in
 	if (!ln.caughtUp && ln.joined && ln.received - ln.step <= ln.delay * 2 + 5) {

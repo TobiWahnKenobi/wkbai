@@ -865,6 +865,8 @@ void QuickStartMenu::launchGame()
 			};
 		cliui.editorOn = editLevel;
 		cliui.editorAllowed = editLevel;
+		if (modeChosen == MODE_MULTIPLAYER_HOST)
+			cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
 		// single player and the multiplayer host (who runs the game) can save
 		cliui.saveGame = [this, &srvMutex](const std::string& name) {
 			// a file name, not a path
@@ -1432,6 +1434,7 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 		}
 	});
 	cliui.singlePlayer = false;
+	cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
 	// it runs the whole game: it can save it, as the host
 	cliui.saveGame = [this, &srvMutex](const std::string& name) {
 		if (name.find_first_of("\\/:*?\"<>|") != std::string::npos || name.find_first_not_of(" .") == std::string::npos)

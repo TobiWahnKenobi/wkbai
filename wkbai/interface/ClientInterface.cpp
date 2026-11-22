@@ -4924,6 +4924,15 @@ void ClientInterface::iter()
 		editorWindow();
 	if (!singlePlayer && client->getLevel() && !(frontEnd && frontEnd->isOpen()))
 		chatDraw();
+	if (lockstepWaiting && client->getLevel())
+		if (const std::string text = lockstepWaiting(); !text.empty()) {
+			// under the top panel, in the middle
+			ImDrawList* fg = ImGui::GetForegroundDrawList();
+			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
+			const ImVec2 pos(std::floor((ImGui::GetIO().DisplaySize.x - size.x) * 0.5f), 120.0f);
+			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
+			fg->AddText(pos, IM_COL32(255, 230, 150, 255), text.c_str());
+		}
 	if (settingsOn)
 		drawSettingsWindow(&settingsOn);
 	if (g_renderSettings.showFps) {
