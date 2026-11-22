@@ -156,6 +156,7 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// sets the game up on a server of its own (QuickStartMenu, SetUpLockstepGame); this client
 	// reads nothing more from the host
 	std::string lockstepBegin;
+	std::string lockstepFile; // its save game's file ('F'), when the start is one
 	CliGORef clientPlayer;
 
 	// The game text windows showing: window index -> its page (-1: closed by its button);

@@ -776,10 +776,9 @@ void QuickStartMenu::launchGame()
 		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &stopServer, &serverLoading]() {
 			tracy::SetThreadName("Server");
 			srvMutex.lock();
-			// a lockstep game (the Options' "lockstepMultiplayer"): a new level hosted, every
-			// guest runs it on its own server (Server::LockNet); a save game, a replay: the host's
-			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", false)
-				&& savfile.size() > 4 && StrCICompare(std::string_view(savfile).substr(savfile.size() - 4), ".lvl") == 0;
+			// a lockstep game (the Options' "lockstepMultiplayer", on unless switched off): every
+			// guest runs it on its own server (Server::LockNet); a replay: the host's
+			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", true);
 			if (lockstepGame)
 				server->lockstepHostPrepare();
 			server->loadSaveGame(savfile.c_str());
@@ -995,7 +994,6 @@ void QuickStartMenu::applySavedPlayers()
 	// no client keeps a player the save gave it by its order
 	for (size_t i = 0; i < server->clientLinks.size(); i++)
 		server->setClientPlayerControl((int)i, 0);
-	const int setupAi = server->gameSet->events.names.getIndex("Setup My AI Player Stuff");
 	for (const SavedPlayer& sp : savedPlayers) {
 		ServerGameObject* player = server->findObject(sp.playerId);
 		if (!player)
@@ -1007,22 +1005,16 @@ void QuickStartMenu::applySavedPlayers()
 			const int id = atoi(sp.who.c_str() + 1);
 			for (const auto& [link, guestId] : guestIds)
 				if (guestId == id)
-					if (auto it = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)link); it != server->clientLinks.end())
-						client = (int)(it - server->clientLinks.begin());
+					client = server->clientIndexOf((NetLink*)link);
 		}
 		if (client >= 0) {
-			server->setClientPlayerControl(client, player->id);
-			if (client > 0 && !server->clientInfos[client].name.empty())
-				player->setName(server->clientInfos[client].name);
-			else if (client == 0)
-				player->setName(playerName());
+			const std::string name = client > 0 ? server->clientInfos[client].name : playerName();
+			server->setupPlayerControl(client, player->id, name);
 			printf("Save game: player %u to client %d\n", player->id, client);
 		}
 		else if (!generals.empty()) {
 			const GameObjBlueprint* general = generals[rand() % generals.size()];
-			player->convertTo(general);
-			if (setupAi != -1)
-				player->sendEvent(setupAi);
+			server->setupPlayerAI(player->id, general);
 			printf("Save game: player %u to the AI (%s)\n", player->id, general->name.c_str());
 		}
 	}
@@ -1381,7 +1373,9 @@ void QuickStartMenu::updateListing()
 void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterface& cliui)
 {
 	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin, nullptr, false);
+	const std::string startFile = std::move(client->lockstepFile);
 	client->lockstepBegin.clear();
+	client->lockstepFile.clear();
 	if (!begin.is_object())
 		return;
 	NetLink* hostLink = connection.link();
@@ -1390,10 +1384,10 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	std::mutex srvMutex, netMutex;
 	std::atomic<bool> stopServer = false, serverLoading = true, hostGone = false;
 	LoadingBegin();
-	std::thread srvThread([this, &begin, hostLink, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
+	std::thread srvThread([this, &begin, &startFile, hostLink, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
 		tracy::SetThreadName("Server");
 		srvMutex.lock();
-		const bool ok = SetUpLockstepGame(*server, begin, srv2cli, nullptr);
+		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr);
 		if (ok) {
 			std::lock_guard<std::mutex> net(netMutex);
 			server->lockstepGuestConnect(hostLink);
@@ -1410,8 +1404,10 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 					server->lockNet->hostGone = true;
 				server->tick();
 			}
+			const bool catching = server->lockstepCatchingUp();
 			srvMutex.unlock();
-			_sleep(1000 / 60);
+			// (catching up: the next turns at once)
+			_sleep(catching ? 0 : 1000 / 60);
 		}
 	});
 	cliui.singlePlayer = false;
@@ -1447,6 +1443,13 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 		Matchmaking::get().tick();
 		// a late guest catching up: its client gets the game once its server is there
 		if (!client->gameSet || !client->getLevel()) {
+			if (const Server::LockNet* ln = server->lockNet.get(); ln && ln->received > 0) {
+				static uint32_t shown = 0;
+				if (ln->step / 250 != shown / 250) {
+					shown = ln->step;
+					LoadingDetail("catching up with the game: " + std::to_string(ln->step * 100 / std::max(1u, ln->received)) + "%");
+				}
+			}
 			cliui.loadingFrame();
 			continue;
 		}

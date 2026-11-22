@@ -710,6 +710,12 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		std::vector<Peer> peers; // the host's guests
 		uint32_t nextPeerId = 1;
 		std::string beginJson;    // the host: the start (without the guest's own fields)
+		// the host: a save game's start, the file itself ('F', before 'B'): the guests have no copy
+		std::string startFile;
+		// the host's set-up after the lobby's settings, for the guests to do the same: a save
+		// game's players (QuickStartMenu::applySavedPlayers): ["control", client, player, name],
+		// ["ai", player, the AI General's blueprint]
+		nlohmann::json setupActions = nlohmann::json::array();
 		// a guest
 		NetLink* hostLink = nullptr, * localLink = nullptr;
 		uint32_t me = 0;          // its peer id
@@ -722,12 +728,21 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		NetLink* nullLink() { nullLinks.push_back(std::make_unique<NetNullLink>()); return nullLinks.back().get(); }
 	};
 	std::unique_ptr<LockNet> lockNet;
+	// a lockstep game's late guest still playing the turns so far
+	bool lockstepCatchingUp() const { return lockNet && !lockNet->host && !lockNet->caughtUp; }
 	// the host, before the level loads: its guests' clients get none of the game (their own
 	// servers will send them theirs); their links are kept as the lockstep game's peers
 	void lockstepHostPrepare();
 	// the host, once the game is set up: its start (QuickSkirmishMenu::setupJson's, the level
 	// file) to every guest; the steps go once all have set it up
 	void lockstepHostStart(const std::string& setupJson, const std::string& levelFile);
+	// a set-up step after the lobby's settings (LockNet::setupActions), done here and, in a
+	// lockstep game, kept for the guests: a player to a client (its name), a player to an AI General
+	void setupPlayerControl(int client, uint32_t playerId, const std::string& name);
+	void setupPlayerAI(uint32_t playerId, const GameObjBlueprint* general);
+	void lockstepSetupActions(const nlohmann::json& actions);
+	// a guest's client index by its connection (a lockstep game's host: by its peer); -1 none
+	int clientIndexOf(NetLink* link) const;
 	// a guest, before the level loads: its clients as the host's (NetNullLinks, its own local)
 	void lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink);
 	// a guest, once the game is set up as the host's (SetUpLockstepGame): the host's settings and

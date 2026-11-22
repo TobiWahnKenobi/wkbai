@@ -539,12 +539,12 @@ namespace {
 		list.push_back(matchmakingText("stunServer", "STUN server (public address)", { "stun" },
 			std::string(DEFAULT_STUN_SERVER) + " (none: off)"));
 		// Lockstep multiplayer (Server::LockNet): every computer runs the game, the host only
-		// passes on the orders; for the games this computer hosts on a new level
+		// passes on the orders; for the games this computer hosts (on unless switched off)
 		{
 			MenuOption o;
 			o.id = "lockstepMultiplayer"; o.page = "online"; o.label = "Host games in lockstep (every computer runs the game)";
 			o.type = MenuOption::TOGGLE;
-			o.get = []() { return g_settings.value("lockstepMultiplayer", false) ? 1.0f : 0.0f; };
+			o.get = []() { return g_settings.value("lockstepMultiplayer", true) ? 1.0f : 0.0f; };
 			o.set = [](float v) { g_settings["lockstepMultiplayer"] = v != 0.0f; };
 			list.push_back(o);
 		}

@@ -6,6 +6,8 @@
 #include "settings.h"
 #include "file.h"
 #include "util/util.h"
+#include "util/StriCompare.h"
+#include "gameset/gameset.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -65,6 +67,60 @@ bool ReadTurn(Reader& r, uint32_t& step, std::vector<Server::LockNet::Msg>& msgs
 uint32_t Ticks() { return (uint32_t)SDL_GetTicks(); }
 
 } // namespace
+
+void Server::setupPlayerControl(int client, uint32_t playerId, const std::string& name)
+{
+	ServerGameObject* player = findObject(playerId);
+	if (!player)
+		return;
+	setClientPlayerControl(client, playerId);
+	if (!name.empty())
+		player->setName(name);
+	if (lockNet && lockNet->host)
+		lockNet->setupActions.push_back({ "control", client, playerId, name });
+}
+
+void Server::setupPlayerAI(uint32_t playerId, const GameObjBlueprint* general)
+{
+	ServerGameObject* player = findObject(playerId);
+	if (!player || !general)
+		return;
+	player->convertTo(general);
+	if (const int setupAi = gameSet->events.names.getIndex("Setup My AI Player Stuff"); setupAi != -1)
+		player->sendEvent(setupAi);
+	if (lockNet && lockNet->host)
+		lockNet->setupActions.push_back({ "ai", playerId, general->getFullId() });
+}
+
+void Server::lockstepSetupActions(const nlohmann::json& actions)
+{
+	if (!actions.is_array() || actions.empty())
+		return;
+	// (as applySavedPlayers: no client keeps a player the save gave it by its order)
+	for (size_t i = 0; i < clientLinks.size(); i++)
+		setClientPlayerControl((int)i, 0);
+	for (const auto& a : actions) {
+		if (!a.is_array() || a.empty())
+			continue;
+		const std::string kind = a[0].get<std::string>();
+		if (kind == "control" && a.size() >= 4)
+			setupPlayerControl(a[1].get<int>(), a[2].get<uint32_t>(), a[3].get<std::string>());
+		else if (kind == "ai" && a.size() >= 3)
+			setupPlayerAI(a[1].get<uint32_t>(), gameSet->getBlueprint(a[2].get<uint32_t>()));
+	}
+}
+
+int Server::clientIndexOf(NetLink* link) const
+{
+	if (auto it = std::find(clientLinks.begin(), clientLinks.end(), link); it != clientLinks.end())
+		return (int)(it - clientLinks.begin());
+	if (lockNet)
+		for (const LockNet::Peer& p : lockNet->peers)
+			if (p.link == link)
+				if (auto at = std::find(lockNet->applied.begin(), lockNet->applied.end(), p.id); at != lockNet->applied.end())
+					return (int)(at - lockNet->applied.begin());
+	return -1;
+}
 
 void Server::lockstepAddClient(NetLink* link)
 {
@@ -139,10 +195,23 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		free(text);
 	}
 	b["luaScripts"] = scripts;
+	b["setupActions"] = ln.setupActions;
+	// a save game: the guests get the file (a level, a map folder: they have their own)
+	const bool save = levelFile.size() > 4 && StrCICompare(std::string_view(levelFile).substr(levelFile.size() - 4), ".sav") == 0;
+	b["startFile"] = save;
+	if (save) {
+		char* text = nullptr;
+		int size = 0;
+		LoadFile(levelFile.c_str(), &text, &size);
+		ln.startFile.assign(text ? text : "", text ? size : 0);
+		free(text);
+	}
 	ln.beginJson = b.dump();
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
+		if (save)
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		nlohmann::json mine = b;
 		mine["you"] = p.id;
 		mine["catchUp"] = false;
@@ -493,6 +562,8 @@ void Server::lockstepPlayTurn()
 			nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
 			mine["you"] = p.id;
 			mine["catchUp"] = true;
+			if (mine.value("startFile", false))
+				p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
 			// the turns so far, in packets of about 60 kB
 			std::string batch;
@@ -596,7 +667,7 @@ void Server::lockstepTick()
 		lockstepPlayTurn();
 		if (ln.budgetMs >= stepMs)
 			ln.budgetMs -= stepMs;
-		if (Ticks() - now > (catching ? 100u : 50u))
+		if (Ticks() - now > (catching ? 250u : 50u))
 			break;
 	}
 	// a late guest there: its client gets the whole game, the host counts it in

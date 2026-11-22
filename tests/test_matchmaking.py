@@ -131,7 +131,7 @@ class Matchmaking(unittest.TestCase):
         print('\n  ' + '\n  '.join(listing))
         self.assertTrue(listing, 'the guest listed no game of ' + find)
         self.assertIn('"Host\'s game" host "Host" map "4 Peaks (2)" players 1/2', listing[0])
-        self.assertIn('password 0 running 0 version wkbai-net-1 mods match', listing[0])
+        self.assertRegex(listing[0], r'password 0 running 0 version wkbai-net-\d+ mods match')
         self.assertIn('Lobby test: joining Host\'s game listed by ' + find, g)
         self.assertIn('Connected (' + expect_link, g)
         self.assertIn('Lobby: Guest joined', h)

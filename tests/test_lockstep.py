@@ -10,6 +10,7 @@ host's start, both play the host's turns, the host compares the guest's state ha
 
 Run: python tests/test_lockstep.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
 """
+import os
 import re
 import shutil
 import sys
@@ -33,7 +34,8 @@ class LockstepTest(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def start(self, name, config):
-        i = tm.Instance(self.tmp, name, config)
+        # WKB_LOCKSTEP_RENDERER=diligent: real windows (a game drawn on the screen), else none
+        i = tm.Instance(self.tmp, name, config, renderer=os.environ.get('WKB_LOCKSTEP_RENDERER', 'null'))
         self.instances.append(i)
         return i
 
@@ -63,6 +65,32 @@ class LockstepTest(unittest.TestCase):
         self.assertGreater(hashes, step // 10 // 2, tail)
         self.assertIn('Server got message: Guest: in the lockstep game', h, tail)
         self.assertIn('Client: controlling player', g, tail)
+
+    def test_save_start(self):
+        # a save game of a two humans' skirmish (made by wkbai's test 113 in the host's user folder)
+        user = str(Path(self.tmp) / 'HostUser')
+        os.environ['WKB_TEST'] = '113'
+        os.environ['WKB_LS_MAKESAVE'] = '1'
+        try:
+            maker = self.start('Maker', {'userPath': user, 'test': True})
+            maker.proc.wait(timeout=300)
+        finally:
+            del os.environ['WKB_TEST']
+            del os.environ['WKB_LS_MAKESAVE']
+        self.assertIn('LSGUEST save made:', maker.text())
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav'}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the saved game did not go on' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertIn('Save game: player 1030 to client 1', h, tail)
+        self.assertIn('the game set up as the host\'s', g, tail)
+        self.assertIn('Client: controlling player 1030', g, tail)
 
     def test_leave_and_rejoin(self):
         port = tm.free_port()

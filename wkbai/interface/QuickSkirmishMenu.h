@@ -13,7 +13,8 @@ struct NetLink;
 // A lockstep game's guest (Server::LockNet): its server set up as the host's from the host's start
 // ('B', Server::lockstepHostStart): its clients, the level, the lobby's settings and places with
 // the host's seed, then lockstepGuestStart. false: the start can't be read.
-bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, NetLink* localLink, NetLink* hostLink);
+// startFile: a save game's start, the file the host sent ('F')
+bool SetUpLockstepGame(Server& server, const nlohmann::json& begin, const std::string& startFile, NetLink* localLink, NetLink* hostLink);
 
 class QuickSkirmishMenu
 {

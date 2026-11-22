@@ -23,6 +23,7 @@
 #include <thread>
 #include <mutex>
 #include <cstdlib>
+#include <deque>
 
 void LoadBCP(const char* fn);
 
@@ -75,6 +76,45 @@ int OwnIndex(Server& server)
 	return it == applied.end() ? -1 : (int)(it - applied.begin());
 }
 
+// a link with lag: every packet, both ways, held lag ms (a guest far away)
+struct DelayLink : NetLink {
+	NetLink* inner;
+	uint32_t lag;
+	std::deque<std::pair<uint32_t, NetPacket>> in, out;
+	DelayLink(NetLink* inner, uint32_t lag) : inner(inner), lag(lag) {}
+	void pump() {
+		const uint32_t now = (uint32_t)SDL_GetTicks();
+		while (inner->available())
+			in.emplace_back(now, inner->receive());
+		while (!out.empty() && now - out.front().first >= lag) {
+			inner->send(out.front().second);
+			out.pop_front();
+		}
+	}
+	bool available() override { pump(); return !in.empty() && (uint32_t)SDL_GetTicks() - in.front().first >= lag; }
+	NetPacket receive() override { NetPacket p = in.front().second; in.pop_front(); return p; }
+	void send(const NetPacket& p) override { out.emplace_back((uint32_t)SDL_GetTicks(), p); }
+};
+
+// the save game test 112's host starts from (WKB_LS_FROM_SAVE): this skirmish played 600 steps
+const char* SAVE_NAME = "wkbai lockstep start.sav";
+
+void SetUpSkirmish(Server& server, QuickSkirmishMenu& skirmish)
+{
+	server.loadSaveGame(LEVEL);
+	g_settings["simSeed"] = 777u;
+	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+	std::vector<QuickSkirmishMenu::Slot> slots(2);
+	slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+	slots[1].type = QuickSkirmishMenu::Slot::GUEST;
+	slots[1].client = 1;
+	skirmish.setSlots(slots);
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	server.timeManager.unpause();
+	g_settings.erase("simSeed");
+}
+
 // a guest's process, its output read on a thread of its own
 struct Child {
 	HiddenChild hc;
@@ -114,6 +154,31 @@ struct Child {
 void Test_LockstepGuest()
 {
 	LoadBCP("data.bcp");
+	// the save game for test 112's host (a process of its own: its first game is that save's)
+	if (getenv("WKB_LS_MAKESAVE")) {
+		NetLocalBuffer q1, q2;
+		NetLocalLink a(&q1, &q2), b(&q2, &q1);
+		NetNullLink other;
+		Server server;
+		server.addClient(&a);
+		server.addClient(&other);
+		QuickSkirmishMenu skirmish;
+		SetUpSkirmish(server, skirmish);
+		for (int i = 0; i < 600; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			Drain(b);
+		}
+		// the humans' names, as a lobby's save has them (a save game's lobby finds its players by them)
+		if (ServerGameObject* p = server.findObject(1027)) p->setName("Host");
+		if (ServerGameObject* p = server.findObject(1030)) p->setName("Guest");
+		const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / SAVE_NAME);
+		printf("LSGUEST save made: %s %d\n", path.c_str(), (int)server.saveGame(path.c_str()));
+		fflush(stdout);
+		return;
+	}
+	const uint32_t lagMs = getenv("WKB_LS_LAG_MS") ? (uint32_t)atoi(getenv("WKB_LS_LAG_MS")) : 0;
 	const char* portText = getenv("WKB_LS_PORT");
 	const std::string name = getenv("WKB_LS_NAME") ? getenv("WKB_LS_NAME") : "guest";
 	const uint32_t quitAt = getenv("WKB_LS_QUIT_AT") ? (uint32_t)atoi(getenv("WKB_LS_QUIT_AT")) : UINT32_MAX;
@@ -127,7 +192,7 @@ void Test_LockstepGuest()
 	NetLink* link = nullptr;
 	const uint64_t start = SDL_GetTicks();
 	nlohmann::json begin;
-	std::string seats;
+	std::string seats, startFile;
 	bool seatAsked = false;
 	while (SDL_GetTicks() - start < 60000 && begin.is_null()) {
 		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;) {
@@ -161,6 +226,8 @@ void Test_LockstepGuest()
 			const uint8_t type = p.data.empty() ? 0 : (uint8_t)p.data[0];
 			if (type == NETCLIMSG_LOCKSTEP && p.data.size() > 2 && p.data[1] == 'B')
 				begin = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+			else if (type == NETCLIMSG_LOCKSTEP && p.data.size() >= 2 && p.data[1] == 'F')
+				startFile = p.data.substr(2);
 			else if (type == NETCLIMSG_SEATS && p.data.size() > 3) {
 				const uint8_t part = (uint8_t)p.data[1], parts = (uint8_t)p.data[2];
 				if (part == 0)
@@ -195,7 +262,12 @@ void Test_LockstepGuest()
 	NetLocalBuffer q1, q2;
 	NetLocalLink srvSide(&q1, &q2), cliSide(&q2, &q1);
 	Server server;
-	if (!SetUpLockstepGame(server, begin, &srvSide, link)) {
+	// a slow link from here on (its lag both ways)
+	std::unique_ptr<DelayLink> slow = lagMs ? std::make_unique<DelayLink>(link, lagMs) : nullptr;
+	if (slow)
+		printf("LSGUEST %s: %u ms lag each way\n", name.c_str(), lagMs);
+	const uint64_t setUpAt = SDL_GetTicks();
+	if (!SetUpLockstepGame(server, begin, startFile, &srvSide, slow ? slow.get() : link)) {
 		printf("LSGUEST %s: the start can't be read\n", name.c_str());
 		return;
 	}
@@ -220,6 +292,14 @@ void Test_LockstepGuest()
 		if (gone)
 			server.lockNet->hostGone = true;
 		Server::LockNet& ln = *server.lockNet;
+		if (slow)
+			slow->pump();
+		static bool reported = false;
+		if (!reported && ln.caughtUp && begin.value("catchUp", false)) {
+			reported = true;
+			const double s = (SDL_GetTicks() - setUpAt) / 1000.0;
+			printf("LSGUEST %s: caught up %u steps in %.1f s (%.0f steps a second)\n", name.c_str(), ln.step, s, ln.step / std::max(0.001, s));
+		}
 		if (ln.step >= quitAt) {
 			printf("LSGUEST %s: leaves at step %u, hash %016llx\n", name.c_str(), ln.step, (unsigned long long)server.stateHash());
 			break;
@@ -264,8 +344,10 @@ void Test_LockstepNet()
 	char* program = nullptr;
 	_get_pgmptr(&program);
 	const std::string exe = program ? program : "wkbai.exe";
-	auto spawn = [&](Child& c, const char* name, bool late, uint32_t quit, uint32_t nudge) {
+	auto spawn = [&](Child& c, const char* name, bool late, uint32_t quit, uint32_t nudge, uint32_t lag = 0) {
 		_putenv_s("WKB_TEST", "113");
+		_putenv_s("WKB_LS_MAKESAVE", "");
+		_putenv_s("WKB_LS_LAG_MS", lag ? std::to_string(lag).c_str() : "");
 		_putenv_s("WKB_LS_PORT", std::to_string(port).c_str());
 		_putenv_s("WKB_LS_NAME", name);
 		_putenv_s("WKB_LS_LATE", late ? "1" : "");
@@ -273,8 +355,20 @@ void Test_LockstepNet()
 		_putenv_s("WKB_LS_NUDGE_AT", nudge == UINT32_MAX ? "" : std::to_string(nudge).c_str());
 		c.start(exe, name);
 	};
+	// WKB_LS_FROM_SAVE: the game starts from a save game (made by a child first)
+	const bool fromSave = getenv("WKB_LS_FROM_SAVE") != nullptr;
+	if (fromSave) {
+		Child maker;
+		_putenv_s("WKB_TEST", "113");
+		_putenv_s("WKB_LS_MAKESAVE", "1");
+		maker.start(exe, "save");
+		maker.finish();
+		check("the save game made", maker.saw("LSGUEST save made:") && maker.saw(" 1\n"));
+		_putenv_s("WKB_LS_MAKESAVE", "");
+	}
+	const uint32_t lagA = cfg.value("lagMs", 120u);
 	Child a, b;
-	spawn(a, "A", false, quitAt, UINT32_MAX);
+	spawn(a, "A", false, quitAt, UINT32_MAX, lagA);
 
 	NetLocalBuffer q1, q2;
 	NetLocalLink srvSide(&q1, &q2), cliSide(&q2, &q1);
@@ -307,20 +401,25 @@ void Test_LockstepNet()
 		SDL_Delay(5);
 	}
 	server.lockstepHostPrepare();
-	server.loadSaveGame(LEVEL);
-	g_settings["simSeed"] = 777u;
 	QuickSkirmishMenu skirmish;
-	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
-	std::vector<QuickSkirmishMenu::Slot> slots(2);
-	slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
-	slots[1].type = QuickSkirmishMenu::Slot::GUEST;
-	slots[1].client = 1;
-	skirmish.setSlots(slots);
-	server.timeManager.stepMs = 20;
-	skirmish.applySettings(server);
-	server.timeManager.unpause();
-	g_settings.erase("simSeed");
-	server.lockstepHostStart(skirmish.setupJson("2 Player 4 Peaks.lvl", server.lastSeed), LEVEL);
+	if (fromSave) {
+		// as QuickStartMenu with a save game: the lobby's settings (a save keeps its own), then
+		// the saved players to their clients (applySavedPlayers)
+		const std::string file = std::string("Save_Games\\") + SAVE_NAME;
+		server.loadSaveGame(file.c_str());
+		skirmish.changeSettingsForLevel(SAVE_NAME);
+		server.timeManager.stepMs = 20;
+		skirmish.applySettings(server);
+		server.timeManager.unpause();
+		server.setupPlayerControl(0, 1027, "Host");
+		server.setupPlayerControl(1, 1030, "A");
+		printf("LSNET from the save game: at %.1f s of game time\n", server.timeManager.currentTime);
+		server.lockstepHostStart(skirmish.setupJson(SAVE_NAME, server.lastSeed), file);
+	}
+	else {
+		SetUpSkirmish(server, skirmish);
+		server.lockstepHostStart(skirmish.setupJson("2 Player 4 Peaks.lvl", server.lastSeed), LEVEL);
+	}
 	const uint32_t guestPlayer = server.clientPlayerObjects.size() > 1 && server.clientPlayerObjects[1] ? server.clientPlayerObjects[1]->id : 0;
 	check("guest A has a player", guestPlayer != 0);
 

@@ -235,6 +235,8 @@ void Client::tick()
 			if (type == NETCLIMSG_LOCKSTEP) {
 				if (packet.data.size() > 2 && packet.data[1] == 'B')
 					lockstepBegin = packet.data.substr(2);
+				else if (packet.data.size() >= 2 && packet.data[1] == 'F')
+					lockstepFile = packet.data.substr(2);
 				continue;
 			}
 			++dbgNumMessagesPerTick;
