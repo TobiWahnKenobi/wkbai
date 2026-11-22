@@ -756,6 +756,12 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)
 		std::string waitingSent, waitingFromHost;
 		uint32_t lastPlayedAt = 0;
+		// a guest's pace: it keeps bufferTarget turns in hand (more after each time it ran out,
+		// fewer after 10 s without), going a tenth slower below it and faster above, so that turns
+		// coming unevenly (an internet connection's jitter) play evenly. starved: out of turns now
+		uint32_t bufferTarget = 2, bufferChangedAt = 0;
+		bool starved = false, paceBuffer = true; // ("lockstepPaceBuffer")
+		uint32_t starvations = 0;
 		// tests: called before each step's hash (after its turn's messages), with the step
 		std::function<void(uint32_t)> beforeStep;
 		uint32_t ackedAt = 0;

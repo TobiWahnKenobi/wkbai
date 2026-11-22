@@ -76,24 +76,34 @@ int OwnIndex(Server& server)
 	return it == applied.end() ? -1 : (int)(it - applied.begin());
 }
 
-// a link with lag: every packet, both ways, held lag ms (a guest far away)
+// a link with lag: every packet, both ways, held lag ms, and jitter: up to that many more, at
+// random (in order, as a reliable channel delivers: a late one holds those after it)
 struct DelayLink : NetLink {
 	NetLink* inner;
-	uint32_t lag;
-	std::deque<std::pair<uint32_t, NetPacket>> in, out;
-	DelayLink(NetLink* inner, uint32_t lag) : inner(inner), lag(lag) {}
+	uint32_t lag, jitter;
+	std::mt19937 rng{ 99 };
+	uint32_t lastIn = 0, lastOut = 0; // the latest due time so far each way
+	std::deque<std::pair<uint32_t, NetPacket>> in, out; // (due time, packet)
+	DelayLink(NetLink* inner, uint32_t lag, uint32_t jitter = 0) : inner(inner), lag(lag), jitter(jitter) {}
+	uint32_t due(uint32_t& last) {
+		const uint32_t d = (uint32_t)SDL_GetTicks() + lag + (jitter ? rng() % (jitter + 1) : 0);
+		last = std::max(last, d);
+		return last;
+	}
 	void pump() {
+		while (inner->available()) {
+			NetPacket p = inner->receive();
+			in.emplace_back(due(lastIn), std::move(p));
+		}
 		const uint32_t now = (uint32_t)SDL_GetTicks();
-		while (inner->available())
-			in.emplace_back(now, inner->receive());
-		while (!out.empty() && now - out.front().first >= lag) {
+		while (!out.empty() && (int32_t)(now - out.front().first) >= 0) {
 			inner->send(out.front().second);
 			out.pop_front();
 		}
 	}
-	bool available() override { pump(); return !in.empty() && (uint32_t)SDL_GetTicks() - in.front().first >= lag; }
+	bool available() override { pump(); return !in.empty() && (int32_t)((uint32_t)SDL_GetTicks() - in.front().first) >= 0; }
 	NetPacket receive() override { NetPacket p = in.front().second; in.pop_front(); return p; }
-	void send(const NetPacket& p) override { out.emplace_back((uint32_t)SDL_GetTicks(), p); }
+	void send(const NetPacket& p) override { out.emplace_back(due(lastOut), p); }
 };
 
 // the save game test 112's host starts from (WKB_LS_FROM_SAVE): this skirmish played 600 steps
@@ -179,6 +189,10 @@ void Test_LockstepGuest()
 		return;
 	}
 	const uint32_t lagMs = getenv("WKB_LS_LAG_MS") ? (uint32_t)atoi(getenv("WKB_LS_LAG_MS")) : 0;
+	const uint32_t jitterMs = getenv("WKB_LS_JITTER_MS") ? (uint32_t)atoi(getenv("WKB_LS_JITTER_MS")) : 0;
+	// WKB_LS_NO_PACE=1: no buffer of turns in hand (the pace as before, to compare)
+	if (getenv("WKB_LS_NO_PACE") && *getenv("WKB_LS_NO_PACE"))
+		g_settings["lockstepPaceBuffer"] = false;
 	const char* portText = getenv("WKB_LS_PORT");
 	const std::string name = getenv("WKB_LS_NAME") ? getenv("WKB_LS_NAME") : "guest";
 	const uint32_t quitAt = getenv("WKB_LS_QUIT_AT") ? (uint32_t)atoi(getenv("WKB_LS_QUIT_AT")) : UINT32_MAX;
@@ -280,9 +294,9 @@ void Test_LockstepGuest()
 	NetLocalLink srvSide(&q1, &q2), cliSide(&q2, &q1);
 	Server server;
 	// a slow link from here on (its lag both ways)
-	std::unique_ptr<DelayLink> slow = lagMs ? std::make_unique<DelayLink>(link, lagMs) : nullptr;
+	std::unique_ptr<DelayLink> slow = lagMs || jitterMs ? std::make_unique<DelayLink>(link, lagMs, jitterMs) : nullptr;
 	if (slow)
-		printf("LSGUEST %s: %u ms lag each way\n", name.c_str(), lagMs);
+		printf("LSGUEST %s: %u ms lag each way, up to %u ms more\n", name.c_str(), lagMs, jitterMs);
 	const uint64_t setUpAt = SDL_GetTicks();
 	// the level loads while the host loads its ('P'); then the start ('B')
 	auto waitBegin = [&](nlohmann::json& out) {
@@ -322,6 +336,9 @@ void Test_LockstepGuest()
 			}
 	};
 	uint64_t goneAt = 0;
+	uint32_t paceFrom = 0, paceSteps = 0, hitches = 0, worstGap = 0;
+	uint64_t lastStepAt = 0;
+	bool paceReported = false;
 	while (SDL_GetTicks() - start < 600000) {
 		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
 			if (e == GuestConnection::DISCONNECTED && !goneAt)
@@ -348,8 +365,35 @@ void Test_LockstepGuest()
 			SDL_Delay(stalls.front().second);
 			stalls.erase(stalls.begin());
 		}
+		const uint32_t before = server.lockNet->step;
+		const uint64_t tickAt = SDL_GetTicks();
 		server.tick();
 		Drain(cliSide);
+		// the pace (steps 200 to 1000, before the pause; caught up): the longest gaps between steps
+		if (server.lockNet->step != before && ln.caughtUp && !server.timeManager.paused) {
+			const uint64_t now = SDL_GetTicks();
+			if (ln.step >= 200 && ln.step < 1000 && lastStepAt) {
+				const uint32_t gap = (uint32_t)(now - lastStepAt);
+				const uint32_t played = ln.step - before;
+				// (a gap's steps: at 20 ms each a gap of 60 ms is one the eye sees)
+				if (gap > 60 + 20 * (played - 1)) {
+					hitches++;
+					if (getenv("WKB_LS_PACE_TRACE"))
+						printf("LSGUEST %s: gap %u ms before step %u (%u played), %u in hand, budget %u, tick took %u ms\n", name.c_str(), gap, ln.step,
+							played, ln.received - ln.step, ln.budgetMs, (uint32_t)(SDL_GetTicks() - tickAt));
+				}
+				worstGap = std::max(worstGap, gap);
+				paceSteps += played;
+				if (!paceFrom)
+					paceFrom = ln.step;
+			}
+			lastStepAt = now;
+		}
+		if (!paceReported && ln.step >= 1000 && paceSteps) {
+			paceReported = true;
+			printf("LSGUEST %s: pace steps %u-%u: %u hitches over 60 ms, the longest gap %u ms; ran out of turns %u times, keeps %u in hand\n",
+				name.c_str(), paceFrom, ln.step, hitches, worstGap, ln.starvations, ln.bufferTarget);
+		}
 		// its own units moved now and then (once it plays: caught up)
 		if (ln.caughtUp && ln.step / 120 != lastMove / 120) {
 			lastMove = ln.step;
@@ -374,7 +418,9 @@ void Test_LockstepNet()
 	const uint32_t total = cfg.value("steps", 6000u), quitAt = cfg.value("quitAt", 1800u), rejoinAt = cfg.value("rejoinAt", 2400u);
 	const uint32_t nudgeAt = cfg.value("nudgeAt", 4000u);
 	const uint16_t port = (uint16_t)(27100 + SDL_GetTicks() % 700);
-	g_settings["lockstepRealtime"] = cfg.value("realtime", false);
+	// the guests at the game's pace (as in a game); the host, after A's pace is measured, as
+	// fast as they follow
+	g_settings["lockstepRealtime"] = cfg.value("realtime", true);
 	bool ok = true;
 	auto check = [&](const char* what, bool good) {
 		printf("LSNET %s %d\n", what, (int)good);
@@ -393,6 +439,7 @@ void Test_LockstepNet()
 		_putenv_s("WKB_TEST", "113");
 		_putenv_s("WKB_LS_MAKESAVE", "");
 		_putenv_s("WKB_LS_LAG_MS", lag ? std::to_string(lag).c_str() : "");
+		_putenv_s("WKB_LS_JITTER_MS", std::string(name) == "A" ? std::to_string(getenv("WKB_LS_JITTER_A") ? atoi(getenv("WKB_LS_JITTER_A")) : cfg.value("jitterMs", 0)).c_str() : "");
 		_putenv_s("WKB_LS_PORT", std::to_string(port).c_str());
 		_putenv_s("WKB_LS_NAME", name);
 		_putenv_s("WKB_LS_LATE", late ? "1" : "");
@@ -418,10 +465,10 @@ void Test_LockstepNet()
 	}
 	const uint32_t lagA = cfg.value("lagMs", 120u);
 	Child a, b, c;
-	// A stalls 3 s at step 600 (the game waits for it, it catches up), and at quitAt for good:
+	// A stalls 3 s at step 1600 (the game waits for it, it catches up), and at quitAt for good:
 	// after "lockstepDropStalledAfter" (6 s here) it leaves the game, an AI General takes over
 	g_settings["lockstepDropStalledAfter"] = 6u;
-	spawn(a, "A", false, UINT32_MAX, UINT32_MAX, lagA, "600:3000," + std::to_string(quitAt) + ":12000");
+	spawn(a, "A", false, UINT32_MAX, UINT32_MAX, lagA, "1600:3000," + std::to_string(quitAt) + ":12000");
 
 	NetLocalBuffer q1, q2;
 	NetLocalLink srvSide(&q1, &q2), cliSide(&q2, &q1);
@@ -531,7 +578,7 @@ void Test_LockstepNet()
 			waitedForA = true;
 		if (!aOnAfterStall && ln.step + 100 >= quitAt && ln.step < quitAt)
 			for (const auto& p : ln.peers)
-				if (p.id == 1 && !p.gone && p.ready && p.played > 700)
+				if (p.id == 1 && !p.gone && p.ready && p.played > 1650)
 					aOnAfterStall = true;
 		if (!aiTookOver && ln.step > quitAt)
 			if (ServerGameObject* p = server.findObject(guestPlayer); p && p->blueprint->name.find("Kingmaker") != std::string::npos) {
@@ -556,7 +603,8 @@ void Test_LockstepNet()
 					printf("LSNET guest C ready at host step %u\n", ln.step);
 				}
 		// while B or C starts and joins, the host goes at the game's pace (flat out it would be done before)
-		ln.realtime = (spawnedB && !bReady) || (spawnedC && !cReady);
+		// (and until step 1000: A's pace measured as a game goes)
+		ln.realtime = ln.step < 1000 || (spawnedB && !bReady) || (spawnedC && !cReady);
 		if (!bReady)
 			for (const auto& p : ln.peers)
 				if (p.id >= 2 && p.ready) {

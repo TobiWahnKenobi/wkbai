@@ -894,7 +894,12 @@ void Server::lockstepTick()
 	if (ln.stopped || !ln.started)
 		return;
 	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
-	ln.budgetMs = std::min(ln.budgetMs + (uint32_t)std::lround(elapsed * (timeManager.paused ? 1.0f : timeManager.timeSpeed)), 500u);
+	// a guest that has caught up: its pace by the turns it has in hand (LockNet::bufferTarget)
+	float pace = 1.0f;
+	const uint32_t buffered = ln.received > ln.step ? ln.received - ln.step : 0;
+	if (!ln.host && ln.caughtUp && ln.realtime && ln.paceBuffer)
+		pace = buffered < ln.bufferTarget ? 0.9f : buffered > ln.bufferTarget + 4 ? 1.1f : 1.0f;
+	ln.budgetMs = std::min(ln.budgetMs + (uint32_t)std::lround(elapsed * pace * (timeManager.paused ? 1.0f : timeManager.timeSpeed)), 500u);
 	if (ln.host) {
 		while (!ln.stopped) {
 			if (ln.realtime && ln.budgetMs < stepMs)
@@ -920,7 +925,9 @@ void Server::lockstepTick()
 	}
 	// a guest: the turns as they come, at the game's pace; far behind (a late guest), as fast as it goes
 	while (!ln.stopped && ln.turns.count(ln.step)) {
-		const bool catching = ln.received - ln.step > ln.delay * 3 + 10;
+		// a late guest until it is there (else, at the game's pace as the host goes, it may never
+		// close the last steps), and one far behind (more than a second past its buffer): flat out
+		const bool catching = !ln.caughtUp || ln.received - ln.step > (ln.paceBuffer ? ln.bufferTarget + 50 : ln.delay * 3 + 10);
 		if (!catching && ln.realtime && ln.budgetMs < stepMs)
 			break;
 		lockstepPlayTurn();
@@ -929,6 +936,26 @@ void Server::lockstepTick()
 			ln.budgetMs -= stepMs;
 		if (Ticks() - now > (catching ? 250u : 50u))
 			break;
+	}
+	// out of turns while it should play: it keeps more in hand from now on; the time it waited
+	// isn't made up in a burst (the steps go on evenly from here, a bit faster until it has its
+	// buffer back). 10 s without: one fewer
+	if (ln.caughtUp && ln.realtime && !ln.stopped) {
+		ln.paceBuffer = g_settings.value("lockstepPaceBuffer", true);
+		const bool starving = !ln.turns.count(ln.step) && ln.budgetMs >= stepMs * 2;
+		if (starving && !ln.starved) {
+			ln.starvations++;
+			if (ln.paceBuffer)
+				ln.bufferTarget = std::min(ln.bufferTarget + 2, 25u);
+			ln.bufferChangedAt = now;
+		}
+		ln.starved = starving;
+		if (starving && ln.paceBuffer)
+			ln.budgetMs = std::min(ln.budgetMs, stepMs * 2);
+		else if (now - ln.bufferChangedAt > 10000 && ln.bufferTarget > 2) {
+			ln.bufferTarget--;
+			ln.bufferChangedAt = now;
+		}
 	}
 	// what it waits for: the host's word (another guest), else the host itself, after 1.5 s of no turn
 	{
