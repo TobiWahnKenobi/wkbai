@@ -768,12 +768,15 @@ void QuickStartMenu::launchGame()
 			: std::string();
 		printf("Starting %s\n", savfile.c_str());
 		std::mutex srvMutex;
+		// the matchmaking and the guests' connections: the server's thread serves them in the
+		// game, this one while the server loads
+		std::mutex netMutex;
 		std::atomic<bool> stopServer = false;
 		// the loading screen's progress from here (the server's thread reads the game set, the
 		// map and the level; meanwhile this thread draws the loading screen)
 		LoadingBegin();
 		std::atomic<bool> serverLoading = true;
-		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &stopServer, &serverLoading]() {
+		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &netMutex, &stopServer, &serverLoading]() {
 			tracy::SetThreadName("Server");
 			srvMutex.lock();
 			// a lockstep game (the Options' "lockstepMultiplayer", on unless switched off): every
@@ -846,10 +849,13 @@ void QuickStartMenu::launchGame()
 			srvMutex.unlock();
 			while (!g_windowQuit && !stopServer) {
 				srvMutex.lock();
-				// (the guests' packets here too: the window's thread stops while the window is
-				// held or a frame takes long)
-				if (modeChosen == MODE_MULTIPLAYER_HOST)
-					netHandle(true);
+				// (the guests' packets here too, a relay's through the matchmaking: the window's
+				// thread stops while the window is held or a frame takes long)
+				if (modeChosen == MODE_MULTIPLAYER_HOST) {
+					std::lock_guard<std::mutex> net(netMutex);
+					Matchmaking::get().tick();
+					netHandle();
+				}
 				server->tick();
 				srvMutex.unlock();
 				_sleep(1000 / 60);
@@ -898,8 +904,9 @@ void QuickStartMenu::launchGame()
 		// the work that blocks this thread while the game loads draws loading frames, and serves
 		// the guests' connections (their progress in, the host's out; not while this thread
 		// holds the server's lock, as with the F1 server window)
-		LoadingSetPump([this, &cliui, &srvMutex]() {
+		LoadingSetPump([this, &cliui, &srvMutex, &netMutex]() {
 			if (srvMutex.try_lock()) {
+				std::lock_guard<std::mutex> net(netMutex);
 				netHandle();
 				srvMutex.unlock();
 			}
@@ -910,7 +917,10 @@ void QuickStartMenu::launchGame()
 			// while the server's thread loads the game: the loading screen alone (the client has
 			// nothing yet, and netHandle would wait for the server's lock)
 			if (serverLoading) {
-				Matchmaking::get().tick();
+				{
+					std::lock_guard<std::mutex> net(netMutex);
+					Matchmaking::get().tick();
+				}
 				cliui.loadingFrame();
 				continue;
 			}
@@ -937,11 +947,15 @@ void QuickStartMenu::launchGame()
 			client->tick();
 			if (!onServerUi)
 				srvMutex.lock();
-			netHandle();
-			joinRunningGame();
+			// (the server's thread serves the matchmaking too)
+			{
+				std::lock_guard<std::mutex> net(netMutex);
+				Matchmaking::get().tick();
+				netHandle();
+				joinRunningGame();
+			}
 			if (!onServerUi)
 				srvMutex.unlock();
-			Matchmaking::get().tick();
 			// Ctrl+F1: the server's window (the whole game's state, editable): a cheat key, as F2 and F9 (F1 is the help)
 			// (closing it always works)
 			if (onServerUi ? KeyPressedUngated(KeyAction::ServerWindow) : (KeyPressed(KeyAction::ServerWindow) && cliui.cheatKeysAllowed())) {
@@ -1429,8 +1443,9 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			srvMutex.lock();
 			{
 				std::lock_guard<std::mutex> net(netMutex);
-				// (the host's packets here too: the window's thread stops while the window is
-				// held or a frame takes long)
+				// (the host's packets here too, a relay's through the matchmaking: the window's
+				// thread stops while the window is held or a frame takes long)
+				Matchmaking::get().tick();
 				for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
 					if (e == GuestConnection::DISCONNECTED)
 						hostGone = true;
