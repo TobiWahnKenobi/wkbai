@@ -80,6 +80,9 @@ private:
 	// Guest: the host to join ("address[:port]"), or a game from the list (matchmaking)
 	std::string joinTarget;
 	std::unique_ptr<GameListing> joinListing;
+	// the game last joined, for "Join again" (a guest the host dropped: leaveAction "rejoin")
+	std::string rejoinTarget;
+	std::unique_ptr<GameListing> rejoinListing;
 	// Host: the game's listing for the matchmaking services, kept up to date while the network is
 	// up (offered where Matchmaking::offerOn says)
 	bool gameRunning = false;

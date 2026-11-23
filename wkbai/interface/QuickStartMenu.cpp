@@ -465,6 +465,14 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		refreshSaveGames(true); // a level the map editor just made (a new map of another size)
 		handleRequest({ "edit_level", leaveArg });
 	}
+	// a guest the host dropped (out of sync, or it held the game back): the same game again, as
+	// it is now (the host sends it, a snapshot)
+	else if (leaveAction == "rejoin") {
+		joinTarget = rejoinTarget;
+		joinListing = rejoinListing ? std::make_unique<GameListing>(*rejoinListing) : nullptr;
+		modeChosen = MODE_MULTIPLAYER_JOIN;
+		printf("Multiplayer: joining the game again\n");
+	}
 	// a won province goes back to the campaign map; a lost one to the main menu (WKB.exe 0x76c5ba)
 	else if (conquered)
 		if (FrontEnd* fe = FrontEnd::get())
@@ -550,7 +558,8 @@ void QuickStartMenu::launchGame()
 		}
 		else
 			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ joinTarget.empty() ? std::string("localhost") : joinTarget }, bind);
-		joinListing.reset();
+		rejoinTarget = joinTarget;
+		rejoinListing = std::move(joinListing);
 		std::string status = connection ? "connecting" : "lost";
 
 		ClientInterface cliui(client, gfx);
@@ -875,8 +884,11 @@ void QuickStartMenu::launchGame()
 			};
 		cliui.editorOn = editLevel;
 		cliui.editorAllowed = editLevel;
-		if (modeChosen == MODE_MULTIPLAYER_HOST)
+		if (modeChosen == MODE_MULTIPLAYER_HOST) {
 			cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
+			// (a lockstep game's; another's says nothing)
+			cliui.lockstepStopped = [this](bool* rejoinable) { return server->lockNet ? server->lockstepStopped(rejoinable) : std::string(); };
+		}
 		// single player and the multiplayer host (who runs the game) can save
 		cliui.saveGame = [this, &srvMutex](const std::string& name) {
 			// a file name, not a path
@@ -1461,6 +1473,7 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	});
 	cliui.singlePlayer = false;
 	cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
+	cliui.lockstepStopped = [this](bool* rejoinable) { return server->lockstepStopped(rejoinable); };
 	// it runs the whole game: it can save it, as the host
 	cliui.saveGame = [this, &srvMutex](const std::string& name) {
 		if (name.find_first_of("\\/:*?\"<>|") != std::string::npos || name.find_first_not_of(" .") == std::string::npos)
@@ -1491,6 +1504,15 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 		if (server->exitToMenu || client->exitToMenu) {
 			cliui.leaveAction = "exit_to_menu";
 			break;
+		}
+		// test runs: "lobbyTest": { ..., "rejoinWhenDropped": true } clicks "Join again"
+		if (static const bool rejoinTest = g_settings.value("lobbyTest", nlohmann::json::object()).value("rejoinWhenDropped", false); rejoinTest) {
+			bool rejoinable = false;
+			if (!server->lockstepStopped(&rejoinable).empty() && rejoinable) {
+				printf("Lobby test: Join again\n");
+				cliui.leaveAction = "rejoin";
+				break;
+			}
 		}
 		client->tick();
 		// a late guest catching up: its client gets the game once its server is there

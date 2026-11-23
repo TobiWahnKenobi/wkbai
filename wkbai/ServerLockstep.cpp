@@ -139,6 +139,11 @@ static bool IsSaveFile(const std::string& file)
 void Server::lockstepHostPrepare(const std::string& levelFile)
 {
 	lockNet = std::make_unique<LockNet>();
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText.clear();
+		lockstepRejoinable = false;
+	}
 	LockNet& ln = *lockNet;
 	ln.host = true;
 	ln.delay = std::max(1u, g_settings.value("lockstepDelay", 4u));
@@ -364,6 +369,11 @@ void Server::lockstepGuestSnapshot(const nlohmann::json& begin)
 void Server::lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink)
 {
 	lockNet = std::make_unique<LockNet>();
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText.clear();
+		lockstepRejoinable = false;
+	}
 	LockNet& ln = *lockNet;
 	ln.host = false;
 	ln.me = begin.value("you", 0u);
@@ -468,7 +478,7 @@ void Server::lockstepGuestConnect(NetLink* hostLink)
 		hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
 }
 
-void Server::lockstepStop(uint32_t step, const std::string& reason)
+void Server::lockstepStop(uint32_t step, const std::string& reason, bool rejoinable)
 {
 	lockstepSetWaiting(std::string());
 	LockNet& ln = *lockNet;
@@ -476,6 +486,11 @@ void Server::lockstepStop(uint32_t step, const std::string& reason)
 		return;
 	ln.stopped = true;
 	ln.stopReason = reason;
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText = reason.empty() ? std::string("the game stopped") : reason;
+		lockstepRejoinable = rejoinable;
+	}
 	ln.desyncStep = step;
 	printf("LOCKSTEP STOP at step %u: %s\n", step, reason.c_str());
 	NetPacketWriter chat(NETCLIMSG_TEST);
@@ -702,7 +717,9 @@ void Server::lockstepGuestNetwork()
 		}
 		else if (kind == 'D') {
 			const uint32_t step = r.u32();
-			lockstepStop(step, packet.data.substr(6));
+			// (the host dropped this computer, out of sync or too slow, and plays on: lockstepDropOutOfSync)
+			const std::string reason = packet.data.substr(6);
+			lockstepStop(step, reason, reason.find("join it again") != std::string::npos);
 		}
 		else if (kind == 'W')
 			ln.waitingFromHost = packet.data.substr(2);

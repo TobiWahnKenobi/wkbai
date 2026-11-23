@@ -782,6 +782,17 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	mutable std::mutex lockstepWaitingMutex;
 	std::string lockstepWaitingText;
 	void lockstepSetWaiting(const std::string& text) { std::lock_guard<std::mutex> lock(lockstepWaitingMutex); lockstepWaitingText = text; }
+	// why the game stopped (empty while it plays; the window's thread asks), and whether this
+	// computer can join it again (the host dropped it from the game, which goes on)
+	std::string lockstepStopped(bool* rejoinable) const
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		if (rejoinable)
+			*rejoinable = lockstepRejoinable;
+		return lockstepStoppedText;
+	}
+	std::string lockstepStoppedText;
+	bool lockstepRejoinable = false;
 	// the host, each tick: the guests holding the game back (the screen's line, 'W' to the others),
 	// those stalled too long leave
 	void lockstepWaitCheck(uint32_t now);
@@ -827,7 +838,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void lockstepPlayTurn();
 	void lockstepCompare(uint32_t peerIndex, uint32_t step);
 	void lockstepDropOutOfSync();
-	void lockstepStop(uint32_t step, const std::string& reason);
+	void lockstepStop(uint32_t step, const std::string& reason, bool rejoinable = false);
 	void lockstepAddClient(NetLink* link);
 	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken
 	void applySimSettings(const std::string& list);

@@ -23,6 +23,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_matchmaking as tm  # noqa: E402
 
 
+def suspend(pid, on):
+    """the whole process stops (as a computer frozen) or goes on"""
+    import ctypes
+    ntdll = ctypes.windll.ntdll
+    h = ctypes.windll.kernel32.OpenProcess(0x0800, False, pid)  # PROCESS_SUSPEND_RESUME
+    (ntdll.NtSuspendProcess if on else ntdll.NtResumeProcess)(h)
+    ctypes.windll.kernel32.CloseHandle(h)
+
+
 class LockstepTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='wkbai_lockstep_')
@@ -121,6 +130,36 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('LOCKSTEP host: guest 2 is ready', h, tail)
         self.assertIn('Client: controlling player', g, tail)
         print('\n  the late guest caught up at step %d' % at)
+
+    def test_dropped_and_join_again(self):
+        """the guest's computer stops (suspended) longer than "lockstepDropStalledAfter": the host
+        drops it, an AI General plays its side; the guest's "Join again" gets it back in the game"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lockstepDropStalledAfter=3, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 1,
+                                                            'rejoinWhenDropped': True}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
+        suspend(guest.proc.pid, True)
+        time.sleep(7)
+        suspend(guest.proc.pid, False)
+        again = lambda: guest.text().split('joining the game again', 1)[1] if 'joining the game again' in guest.text() else ''
+        ok = tm.wait_for(lambda: 'caught up at step' in again() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the guest did not come back' + tail)
+        self.assertIn('held the game back too long', h, tail)
+        self.assertIn('Lobby test: Join again', g, tail)
+        self.assertRegex(h, r'LOCKSTEP host: guest 2 is ready', tail)
+        at = int(re.findall(r'caught up at step (\d+)', g)[-1])
+        ok = tm.wait_for(lambda: any(int(s) >= at + 1000 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                         or 'LOCKSTEP STOP' in host.text(), 240)
+        h = host.text()
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on\n--- host\n' + h[-4000:])
+        print('\n  dropped, joined again and caught up at step %d' % at)
 
     def test_host_leaves(self):
         # the host's computer goes: the guest saves the game ("lockstepSaveOnHostLeft"); that player
