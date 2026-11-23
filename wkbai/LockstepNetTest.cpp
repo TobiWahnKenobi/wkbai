@@ -344,7 +344,7 @@ void Test_LockstepGuest()
 			if (e == GuestConnection::DISCONNECTED && !goneAt)
 				goneAt = SDL_GetTicks();
 		// (the connection's end after the packets before it, which the lag holds)
-		if (goneAt && SDL_GetTicks() - goneAt > lagMs + 50)
+		if (goneAt && SDL_GetTicks() - goneAt > lagMs + jitterMs + 50)
 			server.lockNet->hostGone = true;
 		Server::LockNet& ln = *server.lockNet;
 		if (slow)
@@ -538,7 +538,36 @@ void Test_LockstepNet()
 		for (size_t i = 1; i < server.clientLinks.size(); i++)
 			if (server.clientInfos[i].joinedRunning && !server.clientInfos[i].refused && offered.insert(server.clientLinks[i]).second)
 				server.offerSeats((int)i);
+		const uint32_t hostBefore = ln.step;
 		server.tick();
+		// the host's pace, steps 200-1000 (at the game's speed: 800 steps are 16 s)
+		{
+			static uint32_t paceAt = 0, paceStart = 0, lastAt = 0, worst = 0, waits = 0, held = 0;
+			const uint32_t t = SDL_GetTicks();
+			// (the ticks it waited for a guest: held back by the lead it may have)
+			if (ln.step >= 200 && ln.step < 1000)
+				for (const Server::LockNet::Peer& p : ln.peers)
+					if (p.begun && p.ready && !p.gone && p.played + server.lockstepLeadAllowed(p) < ln.step) {
+						held++;
+						break;
+					}
+			if (ln.step != hostBefore && ln.step >= 200 && ln.step < 1000) {
+				if (!paceStart)
+					paceStart = t, paceAt = ln.step;
+				else {
+					worst = std::max(worst, t - lastAt);
+					if (t - lastAt > 60)
+						waits++;
+				}
+				lastAt = t;
+			}
+			static bool told = false;
+			if (!told && ln.step >= 1000 && paceStart) {
+				told = true;
+				printf("LSNET host pace steps %u-1000: %.1f s (%.1f at the game's speed), %u gaps over 60 ms, the longest %u ms; A's round trip %u ms; held back for a guest in %u ticks\n",
+					paceAt, (lastAt - paceStart) / 1000.0, (1000 - paceAt) / 50.0, waits, worst, ln.peers.empty() ? 0u : ln.peers[0].rttMs, held);
+			}
+		}
 		Drain(cliSide);
 		if (ln.started && ln.step / 100 != lastMove / 100) {
 			lastMove = ln.step;

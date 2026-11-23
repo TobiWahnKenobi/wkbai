@@ -724,8 +724,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			// "lockstepDropStalledAfter" seconds (60, 0 never) it leaves the game, as one out of sync
 			uint32_t behindSince = 0;
 			bool tooSlow = false;
+			// the time from a turn sent to the guest saying it has it (its 'A'), the last 40, and
+			// the shortest of them: the network's part of how far behind it is (LockNet::leadAllowed)
+			std::deque<uint32_t> rtts;
+			uint32_t rttMs = 0;
 		};
 		std::vector<Peer> peers; // the host's guests
+		std::deque<std::pair<uint32_t, uint32_t>> sentAt; // the host: the last turns sent (step, SDL ticks)
 		uint32_t nextPeerId = 1;
 		std::string beginJson;    // the host: the start (without the guest's own fields)
 		// the host: a guest who joins the running game gets the game as it is (a save, 'F', with
@@ -780,6 +785,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// the host, each tick: the guests holding the game back (the screen's line, 'W' to the others),
 	// those stalled too long leave
 	void lockstepWaitCheck(uint32_t now);
+	// the host: the steps it may be ahead of this guest (maxLead, and the network's round trip)
+	uint32_t lockstepLeadAllowed(const LockNet::Peer& p) const;
 	// the host, before the level loads: its guests' clients get none of the game (their own
 	// servers will send them theirs); their links are kept as the lockstep game's peers. With the
 	// level file, the guests get it ('P', a save game's file 'F'): they load it meanwhile

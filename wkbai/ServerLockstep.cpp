@@ -559,7 +559,7 @@ void Server::lockstepWaitCheck(uint32_t now)
 	uint32_t longest = 0;
 	for (LockNet::Peer& p : ln.peers) {
 		const bool holding = ln.started && !ln.stopped && p.begun && p.ready && !p.gone && !p.outOfSync && !p.tooSlow
-			&& p.played + ln.maxLead < ln.step;
+			&& p.played + lockstepLeadAllowed(p) < ln.step;
 		if (!holding) {
 			p.behindSince = 0;
 			continue;
@@ -645,6 +645,16 @@ void Server::lockstepHostNetwork()
 				if (r.ok && hashed) {
 					p.hashes[step] = hash;
 					lockstepCompare((uint32_t)k, step);
+				}
+				// the turns it has (all before this step): the round trip since the last was sent
+				if (const uint32_t received = r.u32(); r.ok && received > 0) {
+					auto it = std::lower_bound(ln.sentAt.begin(), ln.sentAt.end(), std::make_pair(received - 1, 0u));
+					if (it != ln.sentAt.end() && it->first == received - 1) {
+						p.rtts.push_back(now - it->second);
+						if (p.rtts.size() > 40)
+							p.rtts.pop_front();
+						p.rttMs = *std::min_element(p.rtts.begin(), p.rtts.end());
+					}
 				}
 			}
 		}
@@ -743,7 +753,22 @@ void Server::lockstepCloseTurn()
 	for (LockNet::Peer& p : ln.peers)
 		if (p.begun && !p.gone && p.link)
 			p.link->send(NetPacket(packet));
+	ln.sentAt.emplace_back(ln.closed, Ticks());
+	while (ln.sentAt.size() > 1000)
+		ln.sentAt.pop_front();
 	ln.closed++;
+}
+
+uint32_t Server::lockstepLeadAllowed(const LockNet::Peer& p) const
+{
+	// a guest over the internet is behind by the round trip too (its turns on the way to it, its
+	// word back): at most 5 s of it more (one that says nothing: no new round trips, the lead
+	// as it was)
+	const LockNet& ln = *lockNet;
+	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
+	const float speed = timeManager.paused ? 1.0f : std::max(0.1f, timeManager.timeSpeed);
+	const uint32_t net = (uint32_t)std::ceil(std::min(p.rttMs, 5000u) * speed / stepMs);
+	return ln.maxLead + net;
 }
 
 void Server::lockstepPlayTurn()
@@ -852,6 +877,7 @@ void Server::lockstepPlayTurn()
 		PutU8(packet, hashed ? 1 : 0);
 		PutU32(packet, played);
 		PutU64(packet, hash);
+		PutU32(packet, ln.received);
 		ln.hostLink->send(NetPacket(packet));
 	}
 }
@@ -907,7 +933,7 @@ void Server::lockstepTick()
 			// not more than maxLead steps ahead of the slowest guest
 			bool behind = false;
 			for (const LockNet::Peer& p : ln.peers)
-				if (p.begun && p.ready && !p.gone && p.played + ln.maxLead < ln.step)
+				if (p.begun && p.ready && !p.gone && p.played + lockstepLeadAllowed(p) < ln.step)
 					behind = true;
 			if (behind)
 				break;
