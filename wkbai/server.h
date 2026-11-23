@@ -252,7 +252,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	struct SaveParts {
 		bool saveFile = false;
 		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory, ground, aiState, timing, tasks;
+		// the AI Generals' files the game was played with (GameSet::aiGeneralFiles):
+		// "<length> <name>" lines, each followed by the file's text
+		std::string generals;
 	};
+	// the generals section's text, and back (name -> text)
+	static std::string GeneralFilesText(const std::map<std::string, std::string>& files);
+	static std::map<std::string, std::string> ReadGeneralFiles(const std::string& text);
 	// The players' memory of the trees under the fog of war (FogOfWar's tree memory, the
 	// treeMemory section): kept by each player's client on this machine, by player id, its text
 	// as FogOfWar::treeMemoryText writes it; as saved until the client sends its own. Only for

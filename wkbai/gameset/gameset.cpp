@@ -296,6 +296,9 @@ void GameSet::parseFile(const char * fn, int pass)
 		LoadFile(fn, &text, &filesize, 1);
 	text[filesize] = 0;
 	if (pass == 0) {
+		static const std::string generals = "Warrior Kings Game Set\\AI Generals\\";
+		if (const std::string path(fn); path.size() > generals.size() && StrCICompare(std::string_view(path).substr(0, generals.size()), generals) == 0)
+			aiGeneralFiles[path.substr(generals.size())] = std::string(text, filesize);
 		auto add = [this](uint64_t v) { sourceHash = (sourceHash ^ v) * 0xFF51AFD7ED558CCDull; sourceHash ^= sourceHash >> 29; };
 		for (const char* c = fn; *c; c++)
 			add((unsigned char)tolower((unsigned char)*c));

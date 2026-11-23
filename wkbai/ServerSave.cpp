@@ -698,12 +698,43 @@ bool Server::saveGame(const char* filename)
 	file.add("aistate", 1, std::move(aiStates));
 	file.add("timing", 1, std::move(timing));
 	file.add("tasks", 1, std::move(tasksText));
+	// the AI Generals the game set was read with (the AI General Editor's, a host's): the game
+	// goes on with them when loaded, whatever this computer's folder has by then
+	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
+		file.add("generals", 1, GeneralFilesText(gameSet->aiGeneralFiles));
 	const bool ok = writeFile(path, file.write(), false);
 	// an older save's side files of the same name would be stale: everything is in the file now
 	if (ok)
 		for (const char* ext : SIDE_FILES)
 			std::filesystem::remove(sidePath(ext), ec);
 	return ok;
+}
+
+std::string Server::GeneralFilesText(const std::map<std::string, std::string>& files)
+{
+	std::string out;
+	for (const auto& [name, text] : files)
+		out += std::to_string(text.size()) + " " + name + "\n" + text + "\n";
+	return out;
+}
+
+std::map<std::string, std::string> Server::ReadGeneralFiles(const std::string& text)
+{
+	std::map<std::string, std::string> files;
+	size_t at = 0;
+	while (at < text.size()) {
+		const size_t eol = text.find('\n', at);
+		if (eol == std::string::npos)
+			break;
+		char* end = nullptr;
+		const unsigned long long length = strtoull(text.c_str() + at, &end, 10);
+		if (end == text.c_str() + at || *end != ' ' || eol + 1 + length > text.size())
+			break;
+		const std::string name = text.substr(end + 1 - text.c_str(), eol - (end + 1 - text.c_str()));
+		files[name] = text.substr(eol + 1, (size_t)length);
+		at = eol + 1 + (size_t)length + 1;
+	}
+	return files;
 }
 
 Server::SaveParts Server::ReadSaveParts(const char* filename)
@@ -735,7 +766,8 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 	const Known known[] = { { "authoring", &authoring }, { "world", &parts.world }, { "settings", &parts.settings }, { "players", &parts.settings },
 		{ "visibility", &parts.settings }, { "environment", &parts.environment }, { "paths", &parts.paths }, { "history", &parts.history },
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
-		{ "treeMemory", &parts.treeMemory }, { "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks } };
+		{ "treeMemory", &parts.treeMemory }, { "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
+		{ "generals", &parts.generals } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)

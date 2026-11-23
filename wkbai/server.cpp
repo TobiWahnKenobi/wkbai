@@ -111,6 +111,16 @@ void Server::loadSaveGame(const char * filename)
 			ferr("The map folder \"%s\" could not be found or compiled (its build\\report.json says why).", filename);
 	}
 	const SaveParts parts = ReadSaveParts(levelFile.c_str());
+	// the AI Generals the game was saved with (its generals section): the game set takes them
+	// instead of this computer's folder, until the game ends (QuickStartMenu::afterGame); the
+	// client's game set the same
+	if (!parts.generals.empty()) {
+		auto& folder = g_gameSetFolderOverrides["Warrior Kings Game Set\\AI Generals"];
+		folder.clear();
+		for (auto& [name, text] : ReadGeneralFiles(parts.generals))
+			folder[name] = std::move(text);
+		printf("Save game: %zu AI General files as saved\n", folder.size());
+	}
 	if (!parts.settings.empty()) {
 		applyAiSettingsText(parts.settings, false);
 		// the game's settings, not the Lua AIs only (aiSettingsText writes aggressiveAI first;

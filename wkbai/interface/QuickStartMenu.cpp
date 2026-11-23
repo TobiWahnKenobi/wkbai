@@ -444,6 +444,8 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 			profile.conquered.size(), profile.save() ? "saved" : "not saved");
 	}
 	savedPlayers.clear();
+	// this computer's own AI Generals again (a save game's or a host's were for that game)
+	g_gameSetFolderOverrides.erase("Warrior Kings Game Set\\AI Generals");
 	if (leaveAction != "restart") {
 		campaignProfile.clear();
 		campaignProvince.clear();
@@ -1061,7 +1063,25 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 {
 	const char* dir = "Warrior Kings Game Set\\AI Generals";
 	std::vector<std::pair<std::string, std::string>> files;
-	std::unique_ptr<std::vector<std::string>> names(ListFiles(dir));
+	// the game running: the files its game set was read with; a save game to be hosted: the ones
+	// it keeps (its generals section, as Server::loadSaveGame will take them); else this
+	// computer's folder
+	bool chosen = false;
+	if (gameRunning && server->gameSet) {
+		for (const auto& [name, text] : server->gameSet->aiGeneralFiles)
+			files.emplace_back(name, text);
+		chosen = true;
+	}
+	else if (savselected < savegames.size()) {
+		const std::string& file = savegames[savselected];
+		if (file.size() > 4 && StrCICompare(std::string_view(file).substr(file.size() - 4), ".sav") == 0)
+			if (const Server::SaveParts parts = Server::ReadSaveParts(("Save_Games\\" + file).c_str()); !parts.generals.empty()) {
+				for (auto& [name, text] : Server::ReadGeneralFiles(parts.generals))
+					files.emplace_back(name, std::move(text));
+				chosen = true;
+			}
+	}
+	std::unique_ptr<std::vector<std::string>> names(chosen ? nullptr : ListFiles(dir));
 	if (names)
 		for (const std::string& n : *names)
 			if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {

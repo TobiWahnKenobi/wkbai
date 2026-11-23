@@ -196,6 +196,63 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('the game set up as the host\'s', o, tail)
         self.assertIn('Client: controlling player', o, tail)
 
+    def test_custom_general(self):
+        """the host's AI General Editor general (in its user folder only) plays an AI position: the
+        guest gets the host's AI General files for the game; the save keeps them, so another
+        computer without that file hosts the save, a third joins, and they play on"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        user = Path(self.tmp) / 'HostUser'
+        folder = user / 'saved' / 'Warrior Kings Game Set' / 'AI Generals'
+        folder.mkdir(parents=True)
+        (folder / 'Testy.gsf').write_text(
+            '// Made with the wkbai AI General Editor\n\n\tPLAYER "Testy Kingmaker"\n\n'
+            '\t\tINHERITS_FROM "Kingmaker Player"\n\t\tSTARTS_WITH_NAME "Testy"\n\n'
+            '\t\tGENERAL_CATEGORY VETERAN\n\t\tGENERAL_ALIGNMENT "Renaissance"\n\n'
+            '\t\tSTARTS_WITH_ITEM "I Am A Player Designed AI General" 1\n'
+            '\t\tSTARTS_WITH_ITEM "Greediness AI Stat" 13\n'
+            '\t\tSTARTS_WITH_ITEM "Economic - Military AI Stat" 87\n\n\tEND_PLAYER\n')
+        level = '6 Player Tribes Unite.lvl'
+        host = self.start('Host', dict(common, userPath=str(user), lockstepMultiplayer=True, lobbyTest={
+            'host': level, 'guestSlot': 2, 'startAfter': 3000, 'aiGeneral': 'Testy Kingmaker'}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on' + tail)
+        self.assertIn('slots H;c1|G', h, tail)
+        self.assertIn('A:Testy Kingmaker', h, tail)
+        self.assertRegex(g, r'Client: \d+ AI General files from the host', tail)
+        self.assertNotIn('differs', h + g, tail)
+        # the host goes: the guest's save keeps the general
+        host.stop()
+        ok = tm.wait_for(lambda: re.search(r'the game saved to .*\\(Host left [^\\]*)\.sav', guest.text()), 90)
+        g = guest.text()
+        self.assertTrue(ok, 'the guest saved nothing\n--- guest\n' + g[-3000:])
+        name = re.findall(r'the game saved to .*\\(Host left [^\\]*)\.sav', g)[-1]
+        guest.stop()
+        guest_user = Path(self.tmp) / 'Guest' / 'user'
+        saved = (guest_user / 'saved' / 'Save_Games' / (name + '.sav')).read_bytes()
+        self.assertIn(b'"Greediness AI Stat" 13', saved)
+        self.assertFalse((guest_user / 'saved' / 'Warrior Kings Game Set' / 'AI Generals' / 'Testy.gsf').exists(),
+                         'the host\'s general was written to the guest\'s folder')
+        # the guest's player (no Testy.gsf) hosts the save, another (none either) joins
+        port2 = tm.free_port()
+        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        resumed = self.start('Resumer', dict(common2, userPath=str(guest_user), playerName='Guest', lobbyTest={'load': name + '.sav'}))
+        time.sleep(2)
+        other = self.start('Other', dict(common2, playerName='Host', lobbyTest={'join': '127.0.0.1:%d' % port2}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in resumed.text() or 'LOCKSTEP STOP' in resumed.text(), 300)
+        r, o = resumed.text(), other.text()
+        tail = '\n--- resumed host\n' + r[-4000:] + '\n--- other\n' + o[-4000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in r, 'the saved game did not go on' + tail)
+        self.assertRegex(r, r'Save game: \d+ AI General files as saved', tail)
+        self.assertRegex(o, r'Client: \d+ AI General files from the host', tail)
+        self.assertIn('Client: controlling player', o, tail)
+        print('\n  the custom general played, was saved and played on from the save: ' + '; '.join(
+            re.findall(r'(?:Lobby: sent|Client:|Save game:) \d+ AI General files[^\n]*', h + g + r + o)))
+
 
 if __name__ == '__main__':
     unittest.main()
