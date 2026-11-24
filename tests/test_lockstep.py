@@ -196,6 +196,40 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('the game set up as the host\'s', o, tail)
         self.assertIn('Client: controlling player', o, tail)
 
+    def test_three_humans(self):
+        """a host and two guests (and 3 AI Generals) through the menus: in step for a minute; one
+        guest's computer goes, an AI General takes its place, the other guest plays on"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000,
+            'aiGeneral': 'Siz the Dead Kingmaker'}))
+        time.sleep(2)
+        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here'}))
+        time.sleep(1)
+        second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'second here'}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 3000' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
+        h, a, b = host.text(), first.text(), second.text()
+        tail = '\n--- host\n' + h[-3000:] + '\n--- first\n' + a[-3000:] + '\n--- second\n' + b[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on' + tail)
+        self.assertRegex(h, r'slots H;c1\|G\d+;c2\|G\d+;c3\|A:', tail)
+        self.assertIn('Client: controlling player', a, tail)
+        self.assertIn('Client: controlling player', b, tail)
+        # each guest's chat reached the host and the other guest (through the turns)
+        self.assertIn('first here', b, tail)
+        self.assertIn('second here', a, tail)
+        compared = int(re.findall(r'LOCKSTEP host at step 3000: (\d+) guest hashes compared', h)[-1])
+        self.assertGreaterEqual(compared, 500, tail)  # both guests, every 10 steps
+        # the first guest's computer goes: an AI General takes its player, the second plays on
+        first.stop()
+        ok = tm.wait_for(lambda: 'an AI General takes over' in host.text(), 90)
+        self.assertTrue(ok, 'no AI took over\n--- host\n' + host.text()[-3000:])
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 6000' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
+        h, b = host.text(), second.text()
+        tail = '\n--- host\n' + h[-3000:] + '\n--- second\n' + b[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on without the first guest' + tail)
+        print('\n  three humans in step to step 3000 (%d guest hashes), then two to step 6000' % compared)
+
     def test_custom_general(self):
         """the host's AI General Editor general (in its user folder only) plays an AI position: the
         guest gets the host's AI General files for the game; the save keeps them, so another

@@ -1301,11 +1301,21 @@ void QuickStartMenu::lobbyTest()
 	}
 	// a guest with its name: wait a moment for its chat, then start
 	static uint64_t joinedTime = 0;
-	if (guests.empty() || guestIds.empty())
+	// "guestSlots": [2, 3, ...]: that many guests, in the order they came, at those positions
+	// (else one, at "guestSlot")
+	std::vector<int> guestSlots;
+	for (const auto& s : test.value("guestSlots", nlohmann::json::array()))
+		if (s.is_number_integer())
+			guestSlots.push_back(s.get<int>());
+	if (guestSlots.empty())
+		guestSlots.push_back(test.value("guestSlot", 2));
+	if (guests.size() < guestSlots.size())
 		return;
-	auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)guests[0]);
-	if (ci == server->clientLinks.end() || server->clientInfos[ci - server->clientLinks.begin()].name.empty())
-		return;
+	for (size_t g = 0; g < guestSlots.size(); g++) {
+		auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)guests[g]);
+		if (ci == server->clientLinks.end() || server->clientInfos[ci - server->clientLinks.begin()].name.empty() || !guestIds.count(guests[g]))
+			return;
+	}
 	if (!joinedTime)
 		joinedTime = SDL_GetTicks();
 	// "selectAfterJoin": "<map or save>": a second after the guest came, the host picks that instead
@@ -1319,15 +1329,16 @@ void QuickStartMenu::lobbyTest()
 		return;
 	done = true;
 	const int players = atoi(level.c_str()) > 0 ? atoi(level.c_str()) : 2;
-	const int guestSlot = test.value("guestSlot", 2);
 	// "aiGeneral": "<blueprint>" plays the other positions (else they are empty)
 	const std::string aiGeneral = test.value("aiGeneral", std::string());
-	const std::string other = aiGeneral.empty() ? std::string("E") : "A:" + aiGeneral + ";c3";
+	const std::string other = aiGeneral.empty() ? std::string("E") : "A:" + aiGeneral + ";c" + std::to_string(guestSlots.size() + 2);
 	std::string slots;
 	for (int i = 1; i <= players; i++) {
 		if (i > 1)
 			slots += "|";
-		slots += (i == 1) ? "H;c1" : (i == guestSlot) ? "G" + std::to_string(guestIds[guests[0]]) + ";c2" : other;
+		const auto g = std::find(guestSlots.begin(), guestSlots.end(), i);
+		slots += (i == 1) ? std::string("H;c1") : g != guestSlots.end()
+			? "G" + std::to_string(guestIds[guests[g - guestSlots.begin()]]) + ";c" + std::to_string(g - guestSlots.begin() + 2) : other;
 	}
 	printf("Lobby test: starting %s with slots %s\n", level.c_str(), slots.c_str());
 	for (const auto& s : test.value("settings", nlohmann::json::array()))
