@@ -252,6 +252,25 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('Client: controlling player', o, tail)
         print('\n  the custom general played, was saved and played on from the save: ' + '; '.join(
             re.findall(r'(?:Lobby: sent|Client:|Save game:) \d+ AI General files[^\n]*', h + g + r + o)))
+        resumed.stop()
+        other.stop()
+        # a host (no Testy.gsf) with a guest in its lobby picks that save instead of a map: the
+        # guest gets the save's AI General files instead of the ones it had
+        port3 = tm.free_port()
+        common3 = {'hostPort': port3, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        switch_user = Path(self.tmp) / 'SwitchUser'
+        (switch_user / 'saved' / 'Save_Games').mkdir(parents=True)
+        (switch_user / 'saved' / 'Save_Games' / (name + '.sav')).write_bytes(saved)
+        switcher = self.start('Switcher', dict(common3, userPath=str(switch_user), lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 600000, 'selectAfterJoin': name + '.sav'}))
+        time.sleep(2)
+        watcher = self.start('Watcher', dict(common3, lobbyTest={'join': '127.0.0.1:%d' % port3}))
+        ok = tm.wait_for(lambda: 'Client: 1 AI General files from the host' in watcher.text(), 60)
+        s, w = switcher.text(), watcher.text()
+        tail = '\n--- switching host\n' + s[-3000:] + '\n--- its guest\n' + w[-3000:]
+        self.assertTrue(ok, 'the guest did not get the save\'s AI General' + tail)
+        self.assertIn('Client: 0 AI General files from the host', w, tail)
+        self.assertIn('its AI General files to every guest again', s, tail)
 
 
 if __name__ == '__main__':

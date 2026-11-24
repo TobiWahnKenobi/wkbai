@@ -70,6 +70,7 @@ private:
 	uint64_t lobbySentTime = 0;
 	// the guests that have the host's AI General files
 	std::set<NetLink*> generalsSent;
+	std::string generalsFor; // the map or save the files sent were for
 	// the guests who joined the running game and were sent its state; those turned away
 	std::set<NetLink*> joinsSent, refusedSent;
 	// the password the host asks for (empty: none), the one the guest gives

@@ -1147,7 +1147,14 @@ void QuickStartMenu::updateLobby()
 	}
 	for (auto it = guestIds.begin(); it != guestIds.end();)
 		it = (std::find(guests.begin(), guests.end(), it->first) == guests.end()) ? guestIds.erase(it) : std::next(it);
-	// a guest that said hello gets the host's AI General files, so that its game set is the same
+	// a guest that said hello gets the host's AI General files, so that its game set is the same;
+	// every guest again when the host picks another map or save (a save's are the ones it keeps)
+	if (const std::string chosen = savselected < savegames.size() ? savegames[savselected] : std::string(); chosen != generalsFor) {
+		if (!generalsFor.empty() || !generalsSent.empty())
+			printf("Lobby: %s chosen, its AI General files to every guest again\n", chosen.c_str());
+		generalsFor = chosen;
+		generalsSent.clear();
+	}
 	for (NetLink* link : guests)
 		if (!generalsSent.count(link))
 			if (auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)link);
@@ -1301,6 +1308,13 @@ void QuickStartMenu::lobbyTest()
 		return;
 	if (!joinedTime)
 		joinedTime = SDL_GetTicks();
+	// "selectAfterJoin": "<map or save>": a second after the guest came, the host picks that instead
+	if (static bool reselected = false; !reselected && SDL_GetTicks() - joinedTime > 1000)
+		if (const std::string other = test.value("selectAfterJoin", std::string()); !other.empty()) {
+			reselected = true;
+			printf("Lobby test: selecting %s\n", other.c_str());
+			handleRequest({ "select_level", other });
+		}
 	if (SDL_GetTicks() - joinedTime < test.value("startAfter", 3000u))
 		return;
 	done = true;
