@@ -3858,6 +3858,9 @@ void ClientInterface::chatFrame()
 		said = true;
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
 			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
+		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
+			client->sendMessage(command);
 	}
 
 	// (while typing, Enter sends and Esc closes, whatever the chat key is)

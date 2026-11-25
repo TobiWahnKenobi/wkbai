@@ -254,6 +254,28 @@ class LockstepTest(unittest.TestCase):
         self.assertNotIn('lost its connection', b, tail)
         print('\n  the frozen guest let go after 20 s, the other stayed')
 
+    def test_host_leaves_finished_game(self):
+        """the game is over (the host's player won: REMOVE_MULTIPLAYER_PLAYER, through the turns on
+        every computer), then the host leaves: the guest says the game is over, saves nothing and
+        offers no "Join again\""""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'gameCommand': '!REMOVE_MULTIPLAYER_PLAYER FINDER_SELF'}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'FINISHED' in guest.text() and 'LOCKSTEP host at step 1500' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-3000:] + '\n--- guest\n' + g[-3000:]
+        self.assertTrue(ok, 'the host\'s player did not finish on the guest' + tail)
+        self.assertRegex(g, r'FINISHED t=[\d.]+ player \d+ won', tail)
+        host.stop()
+        ok = tm.wait_for(lambda: 'the game is over and the host left it' in guest.text(), 90)
+        g = guest.text()
+        self.assertTrue(ok, 'the guest did not see the game over\n--- guest\n' + g[-3000:])
+        self.assertNotIn('the game saved to', g)
+        print('\n  the game over, the host left: no save')
+
     def test_spectator(self):
         """a spectator joins the running game ("allowSpectators"): it catches up, its state is
         checked as a guest's, it plays nobody; it leaves and the game goes on (no AI takes over)"""

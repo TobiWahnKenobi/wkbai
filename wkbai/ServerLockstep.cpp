@@ -935,6 +935,22 @@ void Server::lockstepTick()
 		// (this computer can't tell the host leaving from its own connection dropping: "Join again"
 		// tries the host, a host still playing takes it back as one dropped)
 		std::string reason = "the host left the game, or this computer lost its connection to it";
+		// a game that is over (someone won, or every human's game is over): nothing to play on
+		bool over = std::any_of(finishedPlayers.begin(), finishedPlayers.end(), [](const auto& f) { return f.second == 1; });
+		if (!over) {
+			bool humans = false, allFinished = true;
+			for (size_t i = 0; i < clientPlayerObjects.size(); i++)
+				if (const ServerGameObject* p = clientPlayerObjects[i].get()) {
+					humans = true;
+					allFinished &= finishedPlayers.count(p->id) > 0;
+				}
+			over = humans && allFinished;
+		}
+		if (over) {
+			printf("LOCKSTEP guest %u: the game is over and the host left it\n", ln.me);
+			lockstepStop(ln.step, "the game is over and the host left it");
+			return;
+		}
 		if (!ln.host && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
 			const std::time_t now = std::time(nullptr);
 			char stamp[32] = "";
