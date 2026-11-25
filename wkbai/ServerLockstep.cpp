@@ -697,6 +697,18 @@ void Server::lockstepGuestNetwork()
 	LockNet& ln = *lockNet;
 	if (!ln.hostLink)
 		return;
+	// with no turn to play (the host waits for another guest, or pauses) it says how far it is
+	// every second anyway: the host lets a guest that says nothing for 20 s go
+	if (ln.started && !ln.stopped && Ticks() - ln.reportedAt >= 1000) {
+		std::string packet = Head(NETSRVMSG_LOCKSTEP, 'A');
+		PutU32(packet, ln.step);
+		PutU8(packet, 0);
+		PutU32(packet, ln.step);
+		PutU64(packet, 0);
+		PutU32(packet, ln.received);
+		ln.hostLink->send(NetPacket(packet));
+		ln.reportedAt = Ticks();
+	}
 	for (int n = 0; n < 5000 && ln.hostLink->available(); n++) {
 		const NetPacket packet = ln.hostLink->receive();
 		if (packet.data.size() < 2 || (uint8_t)packet.data[0] != NETCLIMSG_LOCKSTEP)
@@ -782,6 +794,9 @@ uint32_t Server::lockstepLeadAllowed(const LockNet::Peer& p) const
 	// word back): at most 5 s of it more (one that says nothing: no new round trips, the lead
 	// as it was)
 	const LockNet& ln = *lockNet;
+	// a spectator holds nobody back: it plays the turns as fast as it can when behind
+	if (const int index = clientIndexOf(p.link); index >= 0 && (size_t)index < clientInfos.size() && clientInfos[index].spectator)
+		return 1u << 30;
 	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
 	const float speed = timeManager.paused ? 1.0f : std::max(0.1f, timeManager.timeSpeed);
 	const uint32_t net = (uint32_t)std::ceil(std::min(p.rttMs, 5000u) * speed / stepMs);
@@ -896,6 +911,7 @@ void Server::lockstepPlayTurn()
 		PutU64(packet, hash);
 		PutU32(packet, ln.received);
 		ln.hostLink->send(NetPacket(packet));
+		ln.reportedAt = Ticks();
 	}
 }
 
@@ -1028,6 +1044,18 @@ void Server::lockstepTick()
 				cam.writeVector3(player->playerStartCameraPosition);
 				cam.writeVector3(player->playerStartCameraOrientation);
 				ln.localLink->send(cam);
+			}
+			// a spectator: watching, from the host's player's start (as Server::makeSpectator)
+			else if (index < clientInfos.size() && clientInfos[index].spectator) {
+				NetPacketWriter watch(NETCLIMSG_SPECTATOR);
+				watch.writeUint8(1);
+				ln.localLink->send(watch);
+				if (ServerGameObject* host = clientPlayerObjects.empty() ? nullptr : clientPlayerObjects[0].get()) {
+					NetPacketWriter cam{ NETCLIMSG_SNAP_CAMERA_POSITION };
+					cam.writeVector3(host->playerStartCameraPosition);
+					cam.writeVector3(host->playerStartCameraOrientation);
+					ln.localLink->send(cam);
+				}
 			}
 		}
 		if (ln.hostLink)

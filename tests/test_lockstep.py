@@ -228,6 +228,69 @@ class LockstepTest(unittest.TestCase):
         self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on\n--- host\n' + h[-4000:])
         print('\n  the connection lost, joined again and caught up at step %d' % at)
 
+    def test_frozen_guest_others_stay(self):
+        """one of two guests freezes for 30 s (the game waits for it; "lockstepDropStalledAfter" 60,
+        so it is let go after 20 s of silence): only it leaves, the other guest, which had no turn to
+        play all that time, stays in the game"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000}))
+        time.sleep(2)
+        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        time.sleep(1)
+        second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not start\n--- host\n' + host.text()[-3000:])
+        suspend(first.proc.pid, True)
+        time.sleep(30)
+        suspend(first.proc.pid, False)
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 4500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, b = host.text(), second.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- second\n' + b[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on' + tail)
+        self.assertEqual(h.count('says nothing for 20 s'), 1, tail)
+        self.assertEqual(h.count('an AI General takes over'), 1, tail)
+        self.assertNotIn('lost its connection', b, tail)
+        print('\n  the frozen guest let go after 20 s, the other stayed')
+
+    def test_spectator(self):
+        """a spectator joins the running game ("allowSpectators"): it catches up, its state is
+        checked as a guest's, it plays nobody; it leaves and the game goes on (no AI takes over)"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'settings': ['allowSpectators=1']}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
+        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0}))
+        ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, w = host.text(), watcher.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- watcher\n' + w[-4000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the spectator did not catch up' + tail)
+        self.assertIn('Lobby test: taking place 0', w, tail)
+        self.assertIn('Client: watching the game', w, tail)
+        # (the host's server shows it the host's player's view first; its own game then gives it none)
+        self.assertEqual(re.findall(r'Client: controlling player (\d+)', w)[-1], '0', tail)
+        at = int(re.findall(r'caught up at step (\d+)', w)[-1])
+        before = int(re.findall(r'(\d+) guest hashes compared', h)[-1]) if re.findall(r'(\d+) guest hashes compared', h) else 0
+        ok = tm.wait_for(lambda: any(int(s) >= at + 1500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                         or 'LOCKSTEP STOP' in host.text(), 240)
+        h = host.text()
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on with the spectator' + tail)
+        after = int(re.findall(r'(\d+) guest hashes compared', h)[-1])
+        # two guests' hashes now: the player's and the spectator's (150 a step of 1500 each)
+        self.assertGreater(after - before, 250, tail)
+        watcher.stop()
+        ok = tm.wait_for(lambda: any(int(s) >= at + 4500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                         or 'LOCKSTEP STOP' in host.text(), 240)
+        h = host.text()
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on after the spectator left\n--- host\n' + h[-4000:])
+        self.assertNotIn('an AI General takes over', h)
+        print('\n  the spectator caught up at step %d, its hashes checked (%d), left' % (at, after - before))
+
     def test_three_humans(self):
         """a host and two guests (and 3 AI Generals) through the menus: in step for a minute; one
         guest's computer goes, an AI General takes its place, the other guest plays on"""

@@ -767,6 +767,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)
 		std::string waitingSent, waitingFromHost;
 		uint32_t lastPlayedAt = 0;
+		uint32_t reportedAt = 0; // a guest: its last 'A' (SDL ticks)
 		// a guest's pace: it keeps bufferTarget turns in hand (more after each time it ran out,
 		// fewer after 10 s without), going a tenth slower below it and faster above, so that turns
 		// coming unevenly (an internet connection's jitter) play evenly. starved: out of turns now

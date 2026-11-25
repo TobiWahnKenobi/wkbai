@@ -3444,13 +3444,16 @@ void Server::removeClient(NetLink* link)
 	if (lockNet && lockNet->host) {
 		for (LockNet::Peer& p : lockNet->peers)
 			if (p.link == link && !p.gone) {
+				// (a spectator's has no player to take over)
+				const int index = clientIndexOf(link);
+				const bool spectator = index >= 0 && (size_t)index < clientInfos.size() && clientInfos[index].spectator;
 				p.gone = true;
 				p.link = nullptr;
 				for (NetLink*& l : clientLinks)
 					if (l == link)
 						l = lockNet->nullLink();
 				const bool inGame = gameSet && getLevel();
-				lockNet->pending.push_back({ p.id, 'L', std::string(), inGame && aiTakeOver });
+				lockNet->pending.push_back({ p.id, 'L', std::string(), inGame && aiTakeOver && !spectator });
 			}
 		return;
 	}
