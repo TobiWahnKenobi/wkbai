@@ -916,7 +916,9 @@ void Server::lockstepTick()
 		// the game as this computer has it (the same as the host's: a save plays on as saved):
 		// any player can host it from the Multiplayer menu and the others join to play on
 		// ("lockstepSaveOnHostLeft", on)
-		std::string reason = "the host left the game";
+		// (this computer can't tell the host leaving from its own connection dropping: "Join again"
+		// tries the host, a host still playing takes it back as one dropped)
+		std::string reason = "the host left the game, or this computer lost its connection to it";
 		if (!ln.host && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
 			const std::time_t now = std::time(nullptr);
 			char stamp[32] = "";
@@ -932,7 +934,7 @@ void Server::lockstepTick()
 			if (saved)
 				reason += "; it is saved as \"" + name + "\": host it from the Multiplayer menu to play on";
 		}
-		lockstepStop(ln.step, reason);
+		lockstepStop(ln.step, reason, !ln.host);
 	}
 	if (ln.stopped || !ln.started)
 		return;

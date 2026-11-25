@@ -177,7 +177,7 @@ class LockstepTest(unittest.TestCase):
         g = guest.text()
         self.assertTrue(ok, 'the guest saved nothing\n--- guest\n' + g[-3000:])
         name = re.findall(r'the game saved to .*\\(Host left [^\\]*)\.sav', g)[-1]
-        self.assertIn('the host left the game; it is saved as', g)
+        self.assertIn('lost its connection to it; it is saved as', g)
         print('\n  the guest saved "%s"' % name)
         guest.stop()
         # the guest's player hosts the save (its user folder), a new guest joins
@@ -195,6 +195,38 @@ class LockstepTest(unittest.TestCase):
         self.assertNotIn('LOCKSTEP STOP', h, tail)
         self.assertIn('the game set up as the host\'s', o, tail)
         self.assertIn('Client: controlling player', o, tail)
+
+    def test_connection_lost_and_join_again(self):
+        """the guest's connection is gone for longer than the host waits for a silent guest (20 s;
+        "lockstepDropStalledAfter" 0, so not dropped as too slow first): the host plays on with an
+        AI General, the guest sees the host gone (saves the game) and "Join again" gets it back"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lockstepDropStalledAfter=0, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 1,
+                                                            'rejoinWhenDropped': True}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
+        suspend(guest.proc.pid, True)
+        ok = tm.wait_for(lambda: 'an AI General takes over' in host.text(), 90)
+        time.sleep(2)
+        suspend(guest.proc.pid, False)
+        self.assertTrue(ok, 'the host did not let the silent guest go\n--- host\n' + host.text()[-3000:])
+        again = lambda: guest.text().split('joining the game again', 1)[1] if 'joining the game again' in guest.text() else ''
+        ok = tm.wait_for(lambda: 'caught up at step' in again() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the guest did not come back' + tail)
+        self.assertIn('lost its connection to it', g, tail)
+        self.assertIn('Lobby test: Join again', g, tail)
+        at = int(re.findall(r'caught up at step (\d+)', g)[-1])
+        ok = tm.wait_for(lambda: any(int(s) >= at + 1000 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                         or 'LOCKSTEP STOP' in host.text(), 240)
+        h = host.text()
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on\n--- host\n' + h[-4000:])
+        print('\n  the connection lost, joined again and caught up at step %d' % at)
 
     def test_three_humans(self):
         """a host and two guests (and 3 AI Generals) through the menus: in step for a minute; one
