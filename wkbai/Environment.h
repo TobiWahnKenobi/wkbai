@@ -62,6 +62,20 @@ struct EnvironmentSettings {
 	// for a map is Britain's (MapLatitudeBritain). South of the equator the game's seasons stay
 	// the same (summer the long days), the sun at noon in the north.
 	float latitude = 47.0f;
+	// the map's climate (Climate.h, "climate"): -1 the map's (the lobby's default: map.json's, or
+	// the original maps' table, else classic; resolved before the game starts), 0 classic (the
+	// game's own seasons and weather, as before: the default here, so a save or recording without
+	// it plays as it did), 1-9 a class adjusted by the map's tiles, 10 worked out from the
+	// latitude and the tiles. The server works it out when the game starts (ServerEnvironment::
+	// climate, saved in env.txt)
+	int climate = 0;
+	// the climate worked out (the server's; sent to the clients, not in text()): its class (0
+	// classic: the even year, the old code), the seasons' shares of the year and the year fraction
+	// spring starts at (Climate.h ClimateSeasonAt)
+	int climateClass = 0;
+	float seasonShare[4] = { 0.25f, 0.25f, 0.25f, 0.25f };
+	float seasonAnchor = 0.0f;
+	bool unevenSeasons() const { return climateClass != 0; }
 	// the peasants' lodging (PeasantLodging.h): "peasantsSleep" (with day and night) the peasants
 	// go into their own houses, villages, manors and castles at dusk and back to work at dawn;
 	// "farmersWinter" (with the seasons) the farmers go in at winter's first dusk and stay until
@@ -96,6 +110,10 @@ struct EnvironmentSettings {
 	// the seasons since the game began (with the shift), as a count: its floor + startSeason is
 	// the season, counted on over the years
 	float seasonsElapsed(float time) const { return time / seasonLengthS() + yearShift * 4.0f; }
+	// with a climate (unevenSeasons): the year fraction the start season begins at (startSeason *
+	// 0.25 without), the season at a year fraction and how far into it
+	float startSeasonFraction() const;
+	int seasonAt(float yearFraction, float* into = nullptr) const;
 	// a season never shorter than one day while days pass
 	float seasonLengthS() const;
 	// "name=value" lines, as Server::aiSettingsText (recordings); read by apply

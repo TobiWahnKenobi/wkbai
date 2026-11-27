@@ -180,6 +180,8 @@ private:
 	// (editorSaveOriginal: Maps\<name>\<name>.bcm and Save_Games\<name>.lvl)
 	// the map's latitude in the editor: a slider, the sun's path and the day's length (MapEditor.cpp)
 	void editorLatitude();
+	// the map's climate in the editor: the class, what the tiles say, the year (MapEditor.cpp)
+	void editorClimate();
 	bool editorSave(const std::string& name);
 	bool editorSaveOriginal(const std::string& name);
 	// test runs: "benchmark": { ..., "editorFolderTest": { "at": [x, z], "save": name } }: a raise

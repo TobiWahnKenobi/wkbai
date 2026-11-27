@@ -582,7 +582,10 @@ bool AIController::weatherAvoidsSite(const Vector3& pos)
 	// highest flood a harsh season can bring (2.4 m) covered most of Tribes Unite's lakeside land,
 	// and no foundation was laid all game
 	const ServerEnvironment& env = Server::instance->environment;
-	const float rise = std::max(env.state.waterRise, env.waterTarget());
+	float rise = std::max(env.state.waterRise, env.waterTarget());
+	// (the annual flood comes every year: its land is kept free all year)
+	if (env.climate.annualRiseM > 0.0f)
+		rise = std::max(rise, env.climate.annualRiseM);
 	return rise > 0.1f && env.floodDepthAt(pos, rise + 0.5f) > 0.1f;
 }
 

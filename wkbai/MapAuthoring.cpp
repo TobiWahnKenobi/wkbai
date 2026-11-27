@@ -11,6 +11,8 @@
 #include "settings.h"
 #include "tags.h"
 #include "Environment.h"
+#include "Climate.h"
+#include "ServerEnvironment.h"
 #include "TrnTextureDb.h"
 #include "WaterDesign.h"
 #include "MapWater.h"
@@ -256,17 +258,22 @@ namespace {
 			mp.push_back(Lower(MoonPhaseName(i)));
 		e["moonPhases"] = mp;
 		e["dayStarts"] = { "dawn", "sunrise", "noon", "dusk", "night" };
-		// the reusable climates (Environment\climates\*.json, base game and mods), none shipped yet
+		// the climates (Climate.h, docs/engine/map-climate.md): the built-in classes' keys for
+		// map.json's environment.climate (and "auto": from the latitude and the tiles), then any
+		// a mod adds in Environment\climates\*.json (a built-in's file changes its numbers)
 		json climates = json::array();
+		for (int c = 0; c < CLIMATE_COUNT; c++)
+			climates.push_back(ClimateKey(c));
+		climates.push_back("auto");
 		if (std::unique_ptr<std::vector<std::string>> files(ListFiles("Environment\\climates")); files)
 			for (const std::string& f : *files)
-				if (EndsWithCI(f, ".json"))
+				if (EndsWithCI(f, ".json") && ClimateFromKey(f.substr(0, f.size() - 5)) < 0)
 					climates.push_back(f.substr(0, f.size() - 5));
 		e["climates"] = climates;
 		// what the game applies today (step 17.2); the rest is kept for step 17.13
-		e["applied"] = { "latitude", "dayNight.on", "dayNight.dayLengthMin", "dayNight.start (an hour)", "dayNight.moonPhase", "seasons.on",
+		e["applied"] = { "latitude", "climate", "dayNight.on", "dayNight.dayLengthMin", "dayNight.start (an hour)", "dayNight.moonPhase", "seasons.on",
 			"seasons.seasonLengthMin", "seasons.start", "seasons.severity", "weather.stability", "weather.allowed" };
-		e["keptForLater"] = { "climate", "dayNight.start (by the sun)", "seasons.meanC", "seasons.dailySwingC", "weather.weights",
+		e["keptForLater"] = { "dayNight.start (by the sun)", "seasons.meanC", "seasons.dailySwingC", "weather.weights",
 			"weather.start", "wind", "height", "areas", "fixed" };
 		return e;
 	}
@@ -865,6 +872,30 @@ bool Describe(const std::string& map, const std::string& png, json& out, std::st
 				{ "buildings", "squares of the player's colour, footprint-sized, black outline" }, { "characters", "dots of the player's colour" },
 				{ "trees", "dark green" }, { "resources", "yellow (holds a resource)" }, { "props", "grey" }, { "markers", "magenta crosses" },
 				{ "playerColours", "1 red, 2 blue, 3 yellow, 4 green, 5 orange, 6 purple, 7 cyan, 8 pink, 0 grey" } } } };
+	}
+	// the climate (Climate.h): what the latitude and the tiles make of it (map.json's latitude, an
+	// original map's from the table, else 47), and the class map.json names
+	{
+		EnvironmentSettings es;
+		es.climate = CLIMATE_MAPS;
+		if (MapFolder::IsMapPath(map))
+			MapFolder::ApplyEnvironmentDefaults(map, es);
+		MapFolder::ResolveMapEnvironment(map, es);
+		const ClimateProfile derived = ServerEnvironment::MapClimate(server, es.latitude, CLIMATE_AUTO);
+		const ClimateProfile played = es.climate == CLIMATE_CLASSIC ? ClimateProfile() : ServerEnvironment::MapClimate(server, es.latitude, es.climate);
+		const ClimateInputs& in = derived.inputs;
+		json seasons = json::object();
+		static const char* keys[4] = { "spring", "summer", "autumn", "winter" };
+		for (int s = 0; s < 4; s++)
+			if (played.share[s] > 0.0f)
+				seasons[ClimateTwoSeasons(played.cls) ? (s == 1 ? "dry" : "wet") : keys[s]] = { { "share", played.share[s] }, { "meanC", played.meanC[s] } };
+		out["climate"] = { { "latitude", es.latitude }, { "setting", ClimateKey(es.climate) }, { "derived", ClimateKey(derived.cls) },
+			{ "derivedMountain", derived.mountain }, { "played", ClimateKey(played.cls) }, { "description", derived.describe() },
+			{ "inputs", { { "seaShare", in.seaShare }, { "waterShare", in.waterShare }, { "forest", in.forest }, { "trees", in.trees },
+				{ "desertShare", in.desertShare }, { "snowShare", in.snowShare }, { "reliefM", in.reliefM }, { "meanHeightM", in.meanHeightM },
+				{ "steepShare", in.steepShare }, { "riverFromEdge", in.riverFromEdge } } },
+			{ "seasons", seasons }, { "annualFloodM", played.annualRiseM }, { "snowmeltM", played.snowmeltM }, { "floodDamp", played.floodDamp },
+			{ "note", "map.json environment.climate: a class key, \"auto\" or none (classic: the game's own seasons); seasons only with the lobby's seasons on" } };
 	}
 	return true;
 }

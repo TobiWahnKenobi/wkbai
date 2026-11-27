@@ -1374,6 +1374,7 @@ void ClientInterface::editorWindow()
 		}
 		ImGui::Separator();
 		editorLatitude();
+		editorClimate();
 		ImGui::Separator();
 		ImGui::InputText("Map name", ed.saveName, sizeof(ed.saveName));
 		if (ImGui::Button("Undo (Ctrl+Z)"))
@@ -2318,6 +2319,122 @@ void ClientInterface::editorLatitude()
 	}
 }
 
+void ClientInterface::editorClimate()
+{
+	EditorState& ed = *editor;
+	if (!ed.climateRead) {
+		ed.climateRead = true;
+		withServer([&](Server& server) {
+			int cls = -1;
+			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
+				if (name == "climate")
+					cls = (int)value;
+			// (a map without one: from the latitude and the map, the editor's default)
+			ed.climate = cls >= 0 ? cls : CLIMATE_AUTO;
+		});
+	}
+	// what the tiles make of it, again when the latitude or the setting moved (and on the button)
+	bool measure = ed.climateLatitude != ed.latitude || ed.climateFor != ed.climate;
+	// (closed: measured all the same while the preview shows the seasons)
+	const bool open = ImGui::CollapsingHeader("Climate");
+	if (!open && !(measure && ed.sunPreview))
+		return;
+	if (open) {
+		Help::SetWindowPart("Map editor (F8)", "ui/editor/climate");
+		const char* current = ed.climate == CLIMATE_AUTO ? "From the latitude and the map" : ClimateName(ed.climate);
+		if (ImGui::BeginCombo("Climate", current)) {
+			if (ImGui::Selectable("From the latitude and the map", ed.climate == CLIMATE_AUTO))
+				ed.climate = CLIMATE_AUTO;
+			for (int c = 0; c < CLIMATE_COUNT; c++)
+				if (ImGui::Selectable(c == CLIMATE_CLASSIC ? "Classic (the game's own seasons)" : ClimateName(c), ed.climate == c))
+					ed.climate = c;
+			ImGui::EndCombo();
+		}
+		ImGui::SameLine();
+		if (ImGui::SmallButton("Measure again"))
+			measure = true;
+	}
+	if (measure) {
+		ed.climateLatitude = ed.latitude;
+		ed.climateFor = ed.climate;
+		withServer([&](Server& server) {
+			ed.climateShown = ed.climate == CLIMATE_CLASSIC ? ClimateBase(CLIMATE_CLASSIC) : ServerEnvironment::MapClimate(server, ed.latitude, ed.climate);
+			ed.climateShown.inputs = ServerEnvironment::MapClimate(server, ed.latitude, CLIMATE_AUTO).inputs;
+			// (the preview's seasons and weather by it)
+			if (ed.sunPreview || server.environment.settings.seasons)
+				server.environment.setClimate(server, ed.climate == CLIMATE_CLASSIC ? ClimateProfile() : ed.climateShown);
+		});
+	}
+	if (!open)
+		return;
+	const ClimateProfile& p = ed.climateShown;
+	{
+		ClimateProfile derived = p;
+		derived.cls = ClimateClassFor(p.inputs, &derived.mountain);
+		ImGui::TextWrapped("The map says: %s", derived.describe().c_str());
+	}
+	if (ed.climate == CLIMATE_CLASSIC) {
+		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0C) and its weather, as maps without a climate play.");
+		return;
+	}
+	ImGui::TextWrapped("The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another.");
+	// the year as a bar: each season its share, its mean temperature
+	static const ImU32 seasonColours[4] = { IM_COL32(120, 200, 110, 255), IM_COL32(240, 190, 70, 255), IM_COL32(200, 120, 60, 255), IM_COL32(150, 180, 240, 255) };
+	const float w = std::max(ImGui::GetContentRegionAvail().x, 120.0f), barH = 34.0f;
+	ImVec2 p0 = ImGui::GetCursorScreenPos();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	float x = p0.x;
+	for (int s = 0; s < 4; s++) {
+		if (p.share[s] <= 0.0f)
+			continue;
+		const float sw = w * p.share[s];
+		dl->AddRectFilled(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), seasonColours[s]);
+		char t[64];
+		snprintf(t, sizeof(t), "%s %.0f%%", ClimateSeasonName(p.cls, s), p.share[s] * 100.0f);
+		dl->AddText(ImVec2(x + 3, p0.y + 2), IM_COL32(20, 20, 20, 255), t);
+		snprintf(t, sizeof(t), "%.0f\xC2\xB0C", p.meanC[s]);
+		dl->AddText(ImVec2(x + 3, p0.y + 17), IM_COL32(20, 20, 20, 255), t);
+		x += sw;
+	}
+	ImGui::Dummy(ImVec2(w, barH + 4));
+	// the temperature over the year (from midwinter's month on the left: the calendar's 0 is the
+	// even year's spring), and the rain as bars, each season's share of wet weathers
+	const float h = 80.0f;
+	p0 = ImGui::GetCursorScreenPos();
+	dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + h), IM_COL32(30, 30, 40, 140));
+	auto yOf = [&](float c) { return p0.y + h - (std::clamp(c, -30.0f, 45.0f) + 30.0f) / 75.0f * h; };
+	dl->AddLine(ImVec2(p0.x, yOf(0.0f)), ImVec2(p0.x + w, yOf(0.0f)), IM_COL32(150, 180, 240, 120));
+	const int N = 48;
+	for (int i = 0; i < N; i++) {
+		const float yf = (float)i / N, yf2 = (float)(i + 1) / N;
+		const int s = ClimateSeasonAt(p.share, p.anchor, yf);
+		const float* wt = p.weights[s];
+		float total = 0.0f;
+		for (int k = 0; k < WEATHER_COUNT; k++)
+			total += wt[k];
+		const float wet = total > 0.0f ? (wt[WEATHER_RAIN] + wt[WEATHER_HEAVY_RAIN] * 1.5f + wt[WEATHER_THUNDERSTORM] + wt[WEATHER_SNOW] + wt[WEATHER_BLIZZARD]) / total : 0.0f;
+		dl->AddRectFilled(ImVec2(p0.x + w * yf, p0.y + h - std::min(wet, 1.0f) * h * 0.6f), ImVec2(p0.x + w * yf2 - 1, p0.y + h), IM_COL32(80, 130, 230, 120));
+		dl->AddLine(ImVec2(p0.x + w * yf, yOf(ClimateCurve(p.share, p.anchor, yf, p.meanC))), ImVec2(p0.x + w * yf2, yOf(ClimateCurve(p.share, p.anchor, yf2, p.meanC))),
+			IM_COL32(255, 140, 80, 255), 2.0f);
+		if (p.annualRiseM > 0.0f)
+			dl->AddLine(ImVec2(p0.x + w * yf, p0.y + h - ClimateAnnualRise(p, yf) / 4.0f * h), ImVec2(p0.x + w * yf2, p0.y + h - ClimateAnnualRise(p, yf2) / 4.0f * h),
+				IM_COL32(90, 220, 220, 255), 2.0f);
+	}
+	// midsummer and midwinter marks
+	for (float m : { 0.375f, 0.875f })
+		dl->AddLine(ImVec2(p0.x + w * m, p0.y), ImVec2(p0.x + w * m, p0.y + h), IM_COL32(220, 220, 220, 80));
+	ImGui::Dummy(ImVec2(w, h));
+	ImGui::TextDisabled("Orange: the mean temperature; blue: how wet each season is%s. Lines: midsummer, midwinter.",
+		p.annualRiseM > 0.0f ? "; cyan: the annual flood" : "");
+	if (p.annualRiseM > 0.0f)
+		ImGui::TextWrapped("The annual flood: the river rises %.1f m from upstream every year, whatever the weather here; the farmland it covered yields %.0f%% more for a year.",
+			p.annualRiseM, (ServerEnvironment::FERTILE_HARVEST - 1.0f) * 100.0f);
+	if (p.snowmeltM > 0.0f)
+		ImGui::TextWrapped("Snowmelt: up to %.1f m of high water in spring after a snowy winter.", p.snowmeltM * p.floodDamp);
+	if (p.floodDamp < 0.99f)
+		ImGui::TextWrapped("The forest holds the rain: floods %.0f%% lower and slower.", (1.0f - p.floodDamp) * 100.0f);
+}
+
 bool ClientInterface::editorSave(const std::string& name)
 {
 	if (g_settings.value("editorSaveFormat", std::string()) == "original")
@@ -2341,6 +2458,9 @@ bool ClientInterface::editorSave(const std::string& name)
 		// the map's latitude (the sun's path, the day's length) into its map.json
 		if (r.ok && !MapFolder::SetLatitude(folder, ed.latitude))
 			r.warnings.push_back("the latitude could not be written into map.json");
+		// and its climate (Climate.h)
+		if (r.ok && !MapFolder::SetClimate(folder, ed.climate))
+			r.warnings.push_back("the climate could not be written into map.json");
 		savedOk = r.ok;
 		ed.status = r.ok ? "Saved Maps\\" + name + ".wkbai (in Skirmish)" : "Saving failed: " + r.error;
 		for (const std::string& w : r.warnings)

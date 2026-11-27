@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
 #include "../scene.h"
@@ -408,7 +409,7 @@ std::string EnvironmentHudText(Client* client)
 	}
 	if (es.seasons) {
 		// the season, with its severity only when it isn't the normal one
-		std::string season = SeasonName(st.season);
+		std::string season = ClimateSeasonName(es.climateClass, st.season);
 		if (st.severity <= 0)
 			season += " (gentle)";
 		else if (st.severity >= 2)

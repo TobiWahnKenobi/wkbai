@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include "Environment.h"
+#include "Climate.h"
 #include "GameObjectRef.h"
 #include "PeasantLodging.h"
 #include "Wind.h"
@@ -245,11 +246,27 @@ struct ServerEnvironment {
 	std::string saveText() const;
 	void loadText(const std::string& text);
 	void afterWorldLoaded(Server& server) { lodging.afterLoad(server); }
+
+	// the map's climate (Climate.h): worked out once when a game with the seasons starts (from
+	// settings.climate, the latitude and the map's tiles), saved with the game ("climate" line);
+	// classic (inactive) without, as before
+	ClimateProfile climate;
+	bool climateKnown = false;
+	void resolveClimate(Server& server);
+	// the climate of the map a server has loaded: its tiles and trees measured at a latitude, the
+	// class worked out (climateSetting CLIMATE_AUTO) or the one named adjusted by them
+	static ClimateProfile MapClimate(Server& server, float latitude, int climateSetting);
+	// a climate put in place now (the map editor's preview): its calendar on the settings, sent
+	void setClimate(Server& server, const ClimateProfile& p);
+	// the farmland the annual flood covered (river oasis): its harvest x1.25 for a year after
+	// ("the black land"); 1 elsewhere and without a climate
+	float harvestFactor(const Vector3& pos) const;
+	static constexpr float FERTILE_HARVEST = 1.25f;
 	void reset() { *this = ServerEnvironment(); }
 
 	// for the tests: what happened ("AITEST environment" lines)
 	struct Stats { int carriedSeconds = 0, carriedMost = 0, sweptAway = 0, rainedOut = 0, firesShrunk = 0, frozen = 0, thirst = 0, drowned = 0, lightningUnits = 0, lightningBuildings = 0, lightningGround = 0, floodedBuildings = 0; float floodDamage = 0;
-		size_t floodTiles = 0, floodedTiles = 0; int onIceMost = 0, onIceSeconds = 0, fallowHarvests = 0;
+		size_t floodTiles = 0, floodedTiles = 0; int onIceMost = 0, onIceSeconds = 0, fallowHarvests = 0, fertileHarvests = 0, fertileTiles = 0;
 		int wildfires = 0, fireCells = 0, fireCellsMost = 0, fireDeaths = 0, buildingsFired = 0, fromMissiles = 0, fromBuildings = 0, spontaneous = 0;
 		int iceHolesBroken = 0, iceFallen = 0, iceDrowned = 0, iceSwamOut = 0, iceSwimSeconds = 0;
 		// the deaths by player id: 0 frozen, 1 thirst, 2 drowned (floods and the ice), 3 fire, 4 lightning
@@ -285,6 +302,13 @@ private:
 	void updateWind(Server& server);
 	float weatherEnds = 0.0f, nextLightning = 0.0f;
 	int resolvedYear = -1;
+	// the climate's weights for a season (classic: the game's own table)
+	const float* weightsFor(int season) const;
+	// the snow the last winter left (its deepest cover, 0-1; saved): the spring's melt flood
+	float winterSnow = 0.0f;
+	// per playable tile (row order) the game time the annual flood's fertility lasts until (empty
+	// without one; saved: "fertile" line)
+	std::vector<float> fertileUntil;
 	int resolvedSeverity[4] = { 1, 1, 1, 1 };
 	float temperatureTarget = 12.0f;
 	// the day's mean, eased towards temperatureTarget (saved: "temperature"); a save from before

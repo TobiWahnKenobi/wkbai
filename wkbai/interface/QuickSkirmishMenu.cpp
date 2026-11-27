@@ -619,6 +619,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		// left a setting at its default
 		if (!campaignProfile && MapFolder::IsMapPath(server.mapFile))
 			MapFolder::ApplyEnvironmentDefaults(server.mapFile, server.environment.settings);
+		// an original map's latitude, and the lobby's "the map's" climate (MapFolder.h)
+		if (!campaignProfile)
+			MapFolder::ResolveMapEnvironment(server.mapFile, server.environment.settings);
 		// the natural moon starts at the phase it had on the first day of the starting season in
 		// the year 1000 (unless the settings gave one), saved with the game
 		if (server.environment.settings.moonStart < 0.0f)

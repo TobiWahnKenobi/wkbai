@@ -1,0 +1,106 @@
+// wkbai - the map's climate (wkbai's own)
+// Licensed under the GNU General Public License 3
+#pragma once
+
+// The map's climate (RE repo docs/engine/map-climate.md): the seasons' lengths, their mean
+// temperatures, the weather each season brings and the water's floods, worked out from the
+// map's latitude and its tiles (the sea, forest, desert, snow, height, rivers), or named.
+//
+// The climate is the server's, worked out once when a game starts and saved with it
+// (ServerEnvironment's "climate" line), so a save keeps the climate it began with however many
+// trees are felled. "Classic" is today's numbers exactly: every game without a climate plays as
+// before (the game hash unchanged).
+
+#include <cstdint>
+#include <string>
+#include <vector>
+#include "Environment.h"
+
+struct Terrain;
+
+enum ClimateClass : int {
+	CLIMATE_CLASSIC = 0,       // the game's own (12 / 24 / 11 / -3 C, ServerEnvironment's table)
+	CLIMATE_OCEANIC,           // temperate oceanic (Britain)
+	CLIMATE_CONTINENTAL,       // cold winters, summer thunderstorms
+	CLIMATE_MEDITERRANEAN,     // dry, hot summers, wet winters
+	CLIMATE_STEPPE,            // dry, hot summers, cold winters
+	CLIMATE_DESERT,            // hot desert: heatwaves, drought, rare storms
+	CLIMATE_RIVER_OASIS,       // a dry land with a great river: the annual flood (the Nile's)
+	CLIMATE_MONSOON,           // a dry season and a wet season
+	CLIMATE_RAINFOREST,        // rain and fog all year (a drier and a wetter season)
+	CLIMATE_SUBARCTIC,         // a long winter, a short summer
+	CLIMATE_COUNT,
+	// EnvironmentSettings::climate's further values (not classes): worked out from the map
+	CLIMATE_AUTO = CLIMATE_COUNT,
+	// the lobby's "the map's": the map's own (map.json, the originals' table), else classic
+	CLIMATE_MAPS = -1,
+};
+const char* ClimateName(int cls);        // "Temperate oceanic", ...
+const char* ClimateKey(int cls);         // "oceanic", ... (map.json, the data files)
+int ClimateFromKey(const std::string& key); // -1 unknown; "auto" CLIMATE_AUTO
+// two seasons (monsoon, rainforest): the summer slot is the dry season, the autumn slot the wet
+bool ClimateTwoSeasons(int cls);
+// the season's name in a climate ("Dry season" for summer in a monsoon; SeasonName otherwise)
+const char* ClimateSeasonName(int cls, int season);
+
+// What the map's tiles say (measured once, MeasureClimate)
+struct ClimateInputs {
+	float latitude = 47.0f;
+	float seaShare = 0.0f;     // the open sea's share of the map's tiles
+	float waterShare = 0.0f;   // all water (sea, lakes, rivers)
+	float forest = 0.0f;       // trees per km2 against 700 (a forest map's; may pass 1)
+	float desertShare = 0.0f;  // sand and desert tiles' share of the land (beaches not)
+	float snowShare = 0.0f;    // snow and ice tiles' share of the land
+	float reliefM = 0.0f;      // the land's height range (5th to 95th percentile), m
+	float meanHeightM = 0.0f;  // the land's mean height over the lowest water (or ground), m
+	float steepShare = 0.0f;   // land steeper than 25 degrees
+	bool riverFromEdge = false; // a river (water not open sea) crossing the map's edge
+	int trees = 0;
+};
+// the map's trees counted by the caller (the server's objects)
+ClimateInputs MeasureClimate(const Terrain* t, int trees, float latitude);
+
+// A climate, worked out
+struct ClimateProfile {
+	int cls = CLIMATE_CLASSIC;
+	bool mountain = false;
+	float share[4] = { 0.25f, 0.25f, 0.25f, 0.25f }; // the seasons' shares of the year
+	float anchor = 0.0f;       // the year fraction spring starts at (the calendar's: 0 the even year's)
+	float meanC[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
+	float maxC = 40.0f;
+	float weights[4][WEATHER_COUNT] = {};
+	float rainFlood = 1.0f;    // the rain's and drought's rise and fall (WEATHER_WATER) times this
+	float floodDamp = 1.0f;    // forest: the rise lower and slower (1 none, 0.5 the most)
+	// the annual flood (river oasis): its rise in metres, from start to its peak and down by end
+	// (year fractions of the calendar, as yearFraction: 0.375 midsummer)
+	float annualRiseM = 0.0f, annualStart = 0.42f, annualPeak = 0.6f, annualEnd = 0.78f;
+	// snowmelt: the spring's rise in metres for a winter's full snow cover
+	float snowmeltM = 0.0f;
+	ClimateInputs inputs;
+	bool active() const { return cls != CLIMATE_CLASSIC; }
+	// "Mediterranean (from 38 N, 31% sea, 4% forest)": for the editor and the logs
+	std::string describe() const;
+	// one line for the save ("climate ..."), read back by fromText
+	std::string toText() const;
+	bool fromText(const std::string& line);
+};
+// the class's own numbers (built in; Environment\climates\<key>.json changes or adds them)
+ClimateProfile ClimateBase(int cls);
+// which class the inputs make (latitude bands, then sea, desert, snow, rivers), and whether
+// mountain
+int ClimateClassFor(const ClimateInputs& in, bool* mountain = nullptr);
+// the class (forced >= 1, else from the inputs) adjusted by the inputs: the sea mild and foggy,
+// forest wetter and its floods damped, desert dry, height colder and snowier
+ClimateProfile DeriveClimate(const ClimateInputs& in, int forced = CLIMATE_AUTO);
+// the season at a year fraction in a climate's calendar (zero-length seasons skipped), and how far
+// into it (0..1); the year fraction a season starts at; the middle of a season
+int ClimateSeasonAt(const float share[4], float anchor, float yearFraction, float* into = nullptr);
+float ClimateSeasonStart(const float share[4], float anchor, int season);
+// a value through the seasons' middles (as the classic temperature curve: cosine eased)
+float ClimateCurve(const float share[4], float anchor, float yearFraction, const float values[4]);
+// the annual flood's rise (m) at a year fraction
+float ClimateAnnualRise(const ClimateProfile& p, float yearFraction);
+
+// The original maps' latitudes (docs/engine/map-climate.md A5), by the level's name without
+// path and extension ("2 Player 4 Peaks", "CH2_Angland"); false when none
+bool OriginalMapLatitude(const std::string& mapPath, float& latitude);

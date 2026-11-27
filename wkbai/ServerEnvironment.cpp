@@ -1215,11 +1215,24 @@ float ServerEnvironment::winterAhead(float now, int* severity) const
 {
 	if (!settings.seasons)
 		return 0.0f;
+	*severity = settings.severity[3] == 3 ? (resolvedYear >= 0 ? resolvedSeverity[3] : 1) : settings.severity[3];
+	if (settings.unevenSeasons()) {
+		// (the climate's winter: its own length; none in the tropics)
+		const float length = settings.seasonShare[3] * 4.0f * settings.seasonLengthS();
+		if (length <= 0.0f)
+			return 0.0f;
+		float into = 0.0f;
+		const int season = settings.seasonAt(EnvYearFraction(settings, now), &into);
+		if (season == 3)
+			return (1.0f - into) * length;
+		if (season == 2 && into >= 0.5f)
+			return length;
+		return 0.0f;
+	}
 	const float length = settings.seasonLengthS();
 	const float elapsed = settings.seasonsElapsed(now);
 	const float into = elapsed - std::floor(elapsed); // the share of the season gone
 	const int season = ((int)std::floor(elapsed) + settings.startSeason) % 4;
-	*severity = settings.severity[3] == 3 ? (resolvedYear >= 0 ? resolvedSeverity[3] : 1) : settings.severity[3];
 	if (season == 3)
 		return (1.0f - into) * length;
 	if (season == 2 && into >= 0.5f)
@@ -1321,7 +1334,23 @@ void ServerEnvironment::sendWind(Server& server, NetLink* only)
 float ServerEnvironment::waterTarget() const
 {
 	float target = WEATHER_WATER[state.weather] * (state.severity == 0 ? 0.5f : state.severity == 2 ? 1.6f : 1.0f);
-	if (state.ice > 0.5f)
+	if (climate.active()) {
+		// the climate's: the rain's rise times its factor and the forest's damping; the annual
+		// flood from upstream (whatever the local weather); the spring's snowmelt by the winter's snow
+		target *= climate.rainFlood * (target > 0.0f ? climate.floodDamp : 1.0f);
+		if (state.ice > 0.5f)
+			target = std::min(target, 0.0f);
+		// (a river fed from upstream: the local drought doesn't lower it, its storms still raise it)
+		if (climate.annualRiseM > 0.0f)
+			target = std::max(target, 0.0f);
+		target += ClimateAnnualRise(climate, state.yearFraction);
+		if (climate.snowmeltM > 0.0f && state.season == 0 && winterSnow > 0.0f) {
+			float into = 0.0f;
+			settings.seasonAt(state.yearFraction, &into);
+			target += climate.snowmeltM * climate.floodDamp * winterSnow * std::sin(3.14159265f * std::clamp(into, 0.0f, 1.0f));
+		}
+	}
+	else if (state.ice > 0.5f)
 		target = std::min(target, 0.0f);
 	if (forceWaterRise > -999.0f)
 		target = forceWaterRise;
@@ -1378,13 +1407,72 @@ void ServerEnvironment::damage(Server& server, ServerGameObject* obj, float frac
 		obj->sendEvent(evt);
 }
 
+const float* ServerEnvironment::weightsFor(int season) const
+{
+	season = std::clamp(season, 0, 3);
+	return climate.active() ? climate.weights[season] : WEATHER_WEIGHTS[season];
+}
+
+void ServerEnvironment::resolveClimate(Server& server)
+{
+	climateKnown = true;
+	climate = ClimateProfile();
+	settings.climateClass = 0;
+	for (float& s : settings.seasonShare)
+		s = 0.25f;
+	settings.seasonAnchor = 0.0f;
+	// (only with the seasons: the climate is the seasons' weather; a game with day and night
+	// alone keeps the classic clock and temperature)
+	if (!settings.seasons || settings.climate == CLIMATE_CLASSIC || settings.climate < 0 || !server.terrain)
+		return;
+	climate = MapClimate(server, settings.latitude, settings.climate);
+	settings.climateClass = climate.cls;
+	for (int s = 0; s < 4; s++)
+		settings.seasonShare[s] = climate.share[s];
+	settings.seasonAnchor = climate.anchor;
+	printf("ENVIRONMENT climate: %s\n", climate.describe().c_str());
+}
+
+ClimateProfile ServerEnvironment::MapClimate(Server& server, float latitude, int climateSetting)
+{
+	int trees = 0;
+	for (const auto& [id, obj] : server.idmap)
+		if (obj && !obj->deleted && obj->blueprint && obj->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && ContainsCI(obj->blueprint->name, "tree"))
+			trees++;
+	const ClimateInputs in = MeasureClimate(server.terrain, trees, latitude);
+	return DeriveClimate(in, climateSetting >= 1 && climateSetting < CLIMATE_COUNT ? climateSetting : CLIMATE_AUTO);
+}
+
+void ServerEnvironment::setClimate(Server& server, const ClimateProfile& p)
+{
+	climate = p;
+	climateKnown = true;
+	settings.climateClass = p.cls;
+	for (int s = 0; s < 4; s++)
+		settings.seasonShare[s] = p.share[s];
+	settings.seasonAnchor = p.anchor;
+	nextUpdate = server.timeManager.currentTime;
+	send(server);
+}
+
+float ServerEnvironment::harvestFactor(const Vector3& pos) const
+{
+	if (fertileUntil.empty() || gridW <= 0)
+		return 1.0f;
+	const int tx = (int)(pos.x / 5.0f), tz = (int)(pos.z / 5.0f);
+	if (tx < 0 || tz < 0 || tx >= gridW || tz >= gridH)
+		return 1.0f;
+	return fertileUntil[(size_t)tz * gridW + tx] > state.time ? FERTILE_HARVEST : 1.0f;
+}
+
 void ServerEnvironment::pickWeather(Server& server, float now)
 {
 	const int season = state.season;
+	const float* seasonWeights = weightsFor(season);
 	float weights[WEATHER_COUNT];
 	float total = 0.0f;
 	for (int w = 0; w < WEATHER_COUNT; w++) {
-		float wt = settings.seasons ? WEATHER_WEIGHTS[season][w] : (w == WEATHER_CLEAR ? 1.0f : 0.0f);
+		float wt = settings.seasons ? seasonWeights[w] : (w == WEATHER_CLEAR ? 1.0f : 0.0f);
 		// (custom: only the weathers allowed in this game)
 		if (!settings.weatherAllowed(w))
 			wt = 0.0f;
@@ -1694,6 +1782,14 @@ void ServerEnvironment::applyFloods(Server& server)
 		if (depth <= 0.1f)
 			continue;
 		stats.floodedTiles++;
+		// (the annual flood leaves its silt: the farmland it covered yields more for a year)
+		if (climate.annualRiseM > 0.0f && ClimateAnnualRise(climate, state.yearFraction) > 0.3f) {
+			if (fertileUntil.size() != (size_t)gridW * gridH)
+				fertileUntil.assign((size_t)gridW * gridH, -1.0f);
+			if (fertileUntil[ft.tile] < state.time)
+				stats.fertileTiles++;
+			fertileUntil[ft.tile] = state.time + 4.0f * settings.seasonLengthS();
+		}
 		auto& tile = server.tiles[ft.tile];
 		if (ServerGameObject* b = tile.building.getFrom<Server>(); b && !b->deleted && buildingsDone.insert(b->id).second)
 			hits.push_back({ b, 0.0015f * std::min(depth, 2.0f), nullptr });
@@ -1770,15 +1866,26 @@ void ServerEnvironment::update(Server& server)
 	nextUpdate = now + 1.0f;
 	if (!started)
 		startClock(now);
+	if (!climateKnown)
+		resolveClimate(server);
 	state.time = now;
 	state.dayFraction = EnvDayFraction(settings, now);
 	state.yearFraction = EnvYearFraction(settings, now);
 
 	if (settings.seasons) {
-		const int absSeason = (int)std::floor(settings.seasonsElapsed(now)) + settings.startSeason;
-		state.season = absSeason % 4;
-		if (absSeason / 4 != resolvedYear) {
-			resolvedYear = absSeason / 4;
+		int year;
+		if (settings.unevenSeasons()) {
+			// (the climate's calendar: its seasons by their shares; a new year at the year fraction's 0)
+			year = (int)std::floor(settings.startSeasonFraction() + settings.yearShift + now / (4.0f * settings.seasonLengthS()));
+			state.season = settings.seasonAt(state.yearFraction);
+		}
+		else {
+			const int absSeason = (int)std::floor(settings.seasonsElapsed(now)) + settings.startSeason;
+			state.season = absSeason % 4;
+			year = absSeason / 4;
+		}
+		if (year != resolvedYear) {
+			resolvedYear = year;
 			for (int s = 0; s < 4; s++)
 				resolvedSeverity[s] = settings.severity[s] == 3 ? SimRand() % 3 : settings.severity[s];
 		}
@@ -1793,7 +1900,7 @@ void ServerEnvironment::update(Server& server)
 	// gives way at once
 	float lo, hi;
 	const bool outOfSeason = started && settings.seasons && settings.changeRange(lo, hi) && forceWeather < 0
-		&& state.weather >= 0 && state.weather < WEATHER_COUNT && WEATHER_WEIGHTS[state.season][state.weather] <= 0.0f;
+		&& state.weather >= 0 && state.weather < WEATHER_COUNT && weightsFor(state.season)[state.weather] <= 0.0f;
 	if (outOfSeason && trace)
 		printf("ENVIRONMENT t=%.0f %s ends with the season (%s)\n", now, WeatherName(state.weather), SeasonName(state.season));
 	if (!started || now >= weatherEnds || outOfSeason) {
@@ -1813,17 +1920,34 @@ void ServerEnvironment::update(Server& server)
 	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, 0.5f, settings.latitude);
 	{
 		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
-		const float x = state.yearFraction * 4.0f - 0.5f;
-		const int i = (int)std::floor(x);
-		const float f = x - i;
-		const float a = means[(i % 4 + 4) % 4], b = means[((i + 1) % 4 + 4) % 4];
-		float target = a + (b - a) * (1.0f - std::cos(PI * f)) * 0.5f;
 		const float scale = SEVERITY_SCALE[std::clamp(state.severity, 0, 2)];
-		target = 11.0f + (target - 11.0f) * scale;
-		target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
-		// no hotter than 40 degrees (a harsh summer's heatwave in the afternoon would reach 48):
-		// the game's lands are temperate
-		target = std::min(target, 40.0f);
+		float target;
+		if (climate.active()) {
+			// the climate's season means through its seasons' middles, spread by the severity
+			// around its year's mean
+			float yearMean = 0.0f, total = 0.0f;
+			for (int s = 0; s < 4; s++) {
+				yearMean += climate.meanC[s] * climate.share[s];
+				total += climate.share[s];
+			}
+			yearMean = total > 0.0f ? yearMean / total : 11.0f;
+			target = ClimateCurve(climate.share, climate.anchor, state.yearFraction, climate.meanC);
+			target = yearMean + (target - yearMean) * scale;
+			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			target = std::min(target, climate.maxC);
+		}
+		else {
+			const float x = state.yearFraction * 4.0f - 0.5f;
+			const int i = (int)std::floor(x);
+			const float f = x - i;
+			const float a = means[(i % 4 + 4) % 4], b = means[((i + 1) % 4 + 4) % 4];
+			target = a + (b - a) * (1.0f - std::cos(PI * f)) * 0.5f;
+			target = 11.0f + (target - 11.0f) * scale;
+			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			// no hotter than 40 degrees (a harsh summer's heatwave in the afternoon would reach 48):
+			// the game's lands are temperate
+			target = std::min(target, 40.0f);
+		}
 		temperatureTarget = target;
 		// the day's swing (none without day and night: the season's temperature all day); its
 		// size follows the clouds and the fog, which change gradually
@@ -1852,7 +1976,7 @@ void ServerEnvironment::update(Server& server)
 			temperatureBase += (target - temperatureBase) * (1.0f - std::exp(-dt / std::clamp(settings.seasonLengthS() / 20.0f, 10.0f, 90.0f)));
 		}
 		baseKnown = true;
-		state.temperatureC = std::min(temperatureBase + swing, 40.0f);
+		state.temperatureC = std::min(temperatureBase + swing, climate.active() ? climate.maxC : 40.0f);
 	}
 	snapTemperature = false;
 	const float T = state.temperatureC;
@@ -1891,7 +2015,21 @@ void ServerEnvironment::update(Server& server)
 		state.wetness = std::clamp(state.wetness, 0.0f, 1.0f);
 		state.snowCover = std::clamp(state.snowCover, 0.0f, 1.0f);
 		state.ice = std::clamp(state.ice, 0.0f, 1.0f);
-		state.waterRise = Approach(state.waterRise, waterTarget(), 0.008f, 0.004f);
+		if (climate.active()) {
+			// (the forest's floods rise and fall more slowly; the winter's snow for the melt)
+			// (and the annual flood as fast as its curve goes, however short the year)
+			const float rate = 0.5f + 0.5f * climate.floodDamp;
+			const float annualStep = climate.annualRiseM > 0.0f
+				? 1.2f * std::fabs(ClimateAnnualRise(climate, state.yearFraction + dt / (4.0f * settings.seasonLengthS())) - ClimateAnnualRise(climate, state.yearFraction))
+				: 0.0f;
+			state.waterRise = Approach(state.waterRise, waterTarget(), std::max(0.008f * rate, annualStep), std::max(0.004f * rate, annualStep));
+			if (state.season == 3)
+				winterSnow = std::max(winterSnow, state.snowCover);
+			else if (state.season == 1)
+				winterSnow = 0.0f;
+		}
+		else
+			state.waterRise = Approach(state.waterRise, waterTarget(), 0.008f, 0.004f);
 		// (test runs: held as forced, a flood's level at once)
 		if (forceSnowCover >= 0.0f)
 			state.snowCover = forceSnowCover;
@@ -1978,6 +2116,11 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	// the lobby's Clear Fog Of War (on: the clients show everything, no fog of war)
 	msg.writeUint8(Server::clearFogOfWar ? 1 : 0);
 	msg.writeUint8(settings.weatherCover < 0 ? 255 : (uint8_t)settings.weatherCover);
+	// the climate's calendar (classic: 0 and the even year)
+	msg.writeUint8((uint8_t)settings.climateClass);
+	for (int s = 0; s < 4; s++)
+		msg.writeFloat(settings.seasonShare[s]);
+	msg.writeFloat(settings.seasonAnchor);
 	state.write(msg);
 	if (only)
 		only->send(msg);
@@ -2065,6 +2208,21 @@ std::string ServerEnvironment::saveText() const
 		for (uint32_t id : iceSwimmers)
 			o << ' ' << id;
 		o << '\n';
+	}
+	// the climate worked out when the game started (a save from before it, or a classic game: none)
+	if (climateKnown && climate.active()) {
+		o << "climate " << climate.toText() << '
+';
+		o << "climatestate " << winterSnow << '
+';
+		if (!fertileUntil.empty() && gridW > 0) {
+			o << "fertile " << gridW << ' ' << gridH;
+			for (size_t i = 0; i < fertileUntil.size(); i++)
+				if (fertileUntil[i] > state.time)
+					o << ' ' << i << ' ' << fertileUntil[i];
+			o << '
+';
+		}
 	}
 	if (Server::instance)
 		o << lodging.saveText(*Server::instance);
@@ -2155,7 +2313,35 @@ void ServerEnvironment::loadText(const std::string& text)
 		}
 		else if (tag == "lodging" || tag == "lodger")
 			lodging.loadLine(tag, line);
+		else if (tag == "climate") {
+			std::string rest;
+			std::getline(l, rest);
+			if (climate.fromText(rest)) {
+				climateKnown = true;
+				settings.climateClass = climate.cls;
+				for (int s = 0; s < 4; s++)
+					settings.seasonShare[s] = climate.share[s];
+				settings.seasonAnchor = climate.anchor;
+			}
+		}
+		else if (tag == "climatestate")
+			l >> winterSnow;
+		else if (tag == "fertile") {
+			int w = 0, h = 0;
+			l >> w >> h;
+			if (w > 0 && h > 0 && w * h < (1 << 26)) {
+				fertileUntil.assign((size_t)w * h, -1.0f);
+				size_t i;
+				float until;
+				while (l >> i >> until)
+					if (i < fertileUntil.size())
+						fertileUntil[i] = until;
+			}
+		}
 	}
+	// (a game that had started without a climate line: classic, as it was saved)
+	if (started)
+		climateKnown = true;
 }
 
 void ServerEnvironment::debugSet(Server& server, const std::string& name, float value)
@@ -2180,6 +2366,12 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		// the shift that puts the clock at that hour now
 		const float current = frac(settings.startHour / 24.0f + settings.dayShift + now / settings.dayLengthS());
 		settings.dayShift = frac(settings.dayShift + std::clamp(value, 0.0f, 24.0f) / 24.0f - current);
+	}
+	else if (name == "season" && settings.unevenSeasons()) {
+		// (the climate's calendar: the season's start, and on into it by the fraction)
+		const int s = std::clamp((int)value, 0, 3);
+		const float target = ClimateSeasonStart(settings.seasonShare, settings.seasonAnchor, s) + (value - s) * settings.seasonShare[s];
+		settings.yearShift = frac(settings.yearShift + target - EnvYearFraction(settings, now));
 	}
 	else if (name == "season") {
 		const float current = frac(settings.startSeason * 0.25f + settings.yearShift + now / (4.0f * settings.seasonLengthS()));

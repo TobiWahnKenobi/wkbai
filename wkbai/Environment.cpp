@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Environment.h"
+#include "Climate.h"
 #include "common.h"
 #include "network.h"
 #include "terrain.h"
@@ -69,6 +70,11 @@ std::string EnvironmentSettings::text() const
 	// (only off 47: the text of a game without a latitude stays as it was)
 	if (latitude != 47.0f) {
 		snprintf(buf, sizeof(buf), "latitude=%.9g\n", latitude);
+		out += buf;
+	}
+	// (only with one: the text of a game without a climate stays as it was)
+	if (climate != 0) {
+		snprintf(buf, sizeof(buf), "climate=%d\n", climate);
 		out += buf;
 	}
 	// (only with the wind on: the text of a game without it stays as it was)
@@ -150,7 +156,9 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "moonPhase") moonPhase = std::clamp(i, 0, 8);
 	else if (name == "moonStart") moonStart = v < 0.0f ? -1.0f : Frac(v);
 	else if (name == "moonDay") moonStart = Frac(std::clamp(v, 0.0f, 29.53f) / 29.530589f);
-	else if (name == "latitude") latitude = std::clamp(v, -75.0f, 75.0f);
+	// (below -90: the lobby's "the map's", which keeps the default for the map to set)
+	else if (name == "latitude") { if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f); }
+	else if (name == "climate") climate = std::clamp(i, -1, 10);
 	else if (name == "peasantsSleep") peasantsSleep = i != 0;
 	else if (name == "farmersWinter") farmersWinter = i != 0;
 	else if (name == "riverCurrents") riverCurrents = i != 0;
@@ -275,7 +283,34 @@ float EnvYearFraction(const EnvironmentSettings& s, float time)
 {
 	if (!s.seasons)
 		return 0.125f; // mid spring
+	if (s.unevenSeasons())
+		return Frac(s.startSeasonFraction() + s.yearShift + time / (4.0f * s.seasonLengthS()));
 	return Frac(s.startSeason * 0.25f + s.yearShift + time / (4.0f * s.seasonLengthS()));
+}
+
+float EnvironmentSettings::startSeasonFraction() const
+{
+	if (!unevenSeasons())
+		return startSeason * 0.25f;
+	// (a season the climate hasn't: the next one it has)
+	for (int k = 0; k < 4; k++) {
+		const int season = (startSeason + k) % 4;
+		if (seasonShare[season] > 0.0f)
+			return ClimateSeasonStart(seasonShare, seasonAnchor, season);
+	}
+	return seasonAnchor;
+}
+
+int EnvironmentSettings::seasonAt(float yearFraction, float* into) const
+{
+	if (!unevenSeasons()) {
+		const float x = yearFraction * 4.0f;
+		const int season = std::clamp((int)std::floor(x), 0, 3);
+		if (into)
+			*into = x - season;
+		return season;
+	}
+	return ClimateSeasonAt(seasonShare, seasonAnchor, yearFraction, into);
 }
 
 float SeaIceReach(int severity, float ice)
