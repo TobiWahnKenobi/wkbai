@@ -300,6 +300,7 @@ void Server::lockstepSendJoins()
 				}
 		uint32_t& waited = ln.snapshotWait[p.id];
 		std::string snapshot;
+		uint32_t snapshotMs = 0; // (the game stands still while it is saved)
 		if (ln.snapshotJoins && !luaAI && !replay) {
 			if (!pendingCommands.empty() && waited < 500) {
 				waited++;
@@ -310,7 +311,9 @@ void Server::lockstepSendJoins()
 				std::error_code ec;
 				std::filesystem::create_directories(dir, ec);
 				const std::filesystem::path file = dir / "join.sav";
+				const uint32_t savingFrom = Ticks();
 				if (saveGame(PathToUtf8(file).c_str())) {
+					snapshotMs = Ticks() - savingFrom;
 					std::ifstream in(file, std::ios::binary);
 					snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 				}
@@ -354,7 +357,7 @@ void Server::lockstepSendJoins()
 		if (snapshot.empty())
 			printf("LOCKSTEP host: guest %u (client %zu) gets the start and %zu turns to catch up\n", p.id, index, sent);
 		else
-			printf("LOCKSTEP host: guest %u (client %zu) gets the game at step %u (%zu kB) and %zu turns\n", p.id, index, ln.step, snapshot.size() / 1024, sent);
+			printf("LOCKSTEP host: guest %u (client %zu) gets the game at step %u (%zu kB, saved in %u ms) and %zu turns\n", p.id, index, ln.step, snapshot.size() / 1024, snapshotMs, sent);
 	}
 }
 
