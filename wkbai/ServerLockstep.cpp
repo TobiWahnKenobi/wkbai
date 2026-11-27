@@ -211,6 +211,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	b["maxSpectators"] = maxSpectators;
 	b["aiTakeOver"] = aiTakeOver;
 	b["paused"] = timeManager.paused;
+	// the host records the game: so does every guest (the same turns: the same recording)
+	b["recorded"] = recording != nullptr;
 	lockstepClientsJson(b);
 	// the Lua AIs as this computer has them (as a recording keeps them)
 	nlohmann::json scripts = nlohmann::json::object();
@@ -322,6 +324,7 @@ void Server::lockstepSendJoins()
 			mine["psTime"] = timeManager.psCurrentTime;
 			mine["timeSpeed"] = timeManager.timeSpeed;
 			mine["paused"] = timeManager.paused;
+			mine["recorded"] = recording != nullptr;
 			mine["peers"] = ln.applied;
 			mine["ai"] = aiSettingsText();
 			mine["startFile"] = true;

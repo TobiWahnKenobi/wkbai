@@ -276,6 +276,103 @@ class LockstepTest(unittest.TestCase):
         self.assertNotIn('the game saved to', g)
         print('\n  the game over, the host left: no save')
 
+    def test_recorded_and_replayed(self):
+        """the host records the game (a guest, 4 AI Generals, the guest's chat), its program is killed
+        at 90 s (the recording never stopped: on the disk every 5 s); the recording, replayed on
+        another computer, plays to its end with every recorded hash the same"""
+        import json
+        import struct
+        import subprocess
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': '6 Player Tribes Unite.lvl', 'guestSlot': 2, 'startAfter': 3000,
+            'aiGeneral': 'Siz the Dead Kingmaker', 'settings': ['recordGame=1']}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'guest says hi'}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 4500' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not go on\n--- host\n' + host.text()[-3000:])
+        guest.stop()
+        host.stop()
+        recs = list((Path(self.tmp) / 'Host' / 'user' / 'saved' / 'Recordings').iterdir())
+        self.assertEqual(len(recs), 1)
+        # the guest recorded the game too (the same turns): its recording, replayed the same way
+        guest_recs = list((Path(self.tmp) / 'Guest' / 'user' / 'saved' / 'Recordings').iterdir())
+        self.assertEqual(len(guest_recs), 1, 'the guest recorded nothing')
+        self.replay_check(guest_recs[0], 'GuestReplayer')
+        # the guest's messages are in it, and the hashes
+        data = (recs[0] / 'events.bin').read_bytes()
+        at, hashes, guest_messages = 8 + 4 * data[7], 0, 0
+        while at < len(data):
+            t = data[at:at + 1]
+            at += 1
+            if t == b'S':
+                at += 9
+            elif t == b'M':
+                client, length = struct.unpack_from('<BH', data, at)
+                guest_messages += client == 1
+                at += 3 + length
+            elif t == b'R':
+                at += 10
+            elif t == b'H':
+                hashes += 1
+                at += 12
+            else:
+                self.fail('the recording is damaged at byte %d' % at)
+        self.assertGreater(hashes, 350)  # 90 s: 450, but the last seconds
+        self.assertGreater(guest_messages, 0)
+        host_ms = self.replay_check(recs[0], 'Replayer')
+        print('\n  recorded %d hashes and %d guest messages; the host\'s replayed to %s ms, the guest\'s too, all the same'
+              % (hashes, guest_messages, host_ms))
+
+    def test_guests_record_alone(self):
+        """the host records nothing; a guest and a late spectator with "recordJoinedGames" record the
+        game on their own computers (the spectator from where it joined); both replay to their end"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'settings': ['allowSpectators=1']}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, recordJoinedGames=True, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:])
+        watcher = self.start('Watcher', dict(common, recordJoinedGames=True, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0}))
+        ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the spectator did not catch up\n--- watcher\n' + watcher.text()[-3000:])
+        at = int(re.findall(r'caught up at step (\d+)', watcher.text())[-1])
+        ok = tm.wait_for(lambda: any(int(s) >= at + 1500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text())), 240)
+        self.assertTrue(ok)
+        for i in (watcher, guest, host):
+            i.stop()
+        self.assertFalse((Path(self.tmp) / 'Host' / 'user' / 'saved' / 'Recordings').exists(), 'the host recorded')
+        lengths = []
+        for name in ('Guest', 'Watcher'):
+            recs = list((Path(self.tmp) / name / 'user' / 'saved' / 'Recordings').iterdir())
+            self.assertEqual(len(recs), 1, name + ' recorded nothing')
+            lengths.append(int(self.replay_check(recs[0], name + 'Replayer')))
+        self.assertGreater(lengths[0], lengths[1])  # the spectator's starts where it joined
+        print('\n  the guest\'s recording %d ms, the late spectator\'s %d ms, both replayed the same' % tuple(lengths))
+
+    def replay_check(self, rec, folder):
+        """a recording replayed in a folder of its own (8x, no window): to its end, every hash the same"""
+        import json
+        import subprocess
+        rp = Path(self.tmp) / folder
+        (rp / 'user' / 'saved' / 'Recordings').mkdir(parents=True)
+        shutil.copytree(rec, rp / 'user' / 'saved' / 'Recordings' / rec.name)
+        shutil.copytree(tm.REPO / 'redata', rp / 'redata')
+        (rp / 'wkconfig.json').write_text(json.dumps({
+            'gamePath': tm.GAME, 'gameVersion': 2, 'userPath': str(rp / 'user'), 'musicEnabled': False, 'soundEnabled': False,
+            'renderer': 'null', 'benchmark': {'replay': rec.name, 'replaySpeed': 8, 'warmupFrames': 2400, 'frames': 5,
+                                               'report': str(rp / 'bench.json')}}, indent=1))
+        out = subprocess.run([str(tm.EXE)], cwd=rp, capture_output=True, text=True, errors='replace', timeout=900).stdout
+        played = re.findall(r'REPLAY frame \d+: played \S+ of \S+ \((\d+) of (\d+) ms\)', out)
+        self.assertTrue(played, folder + ': the replay did not play\n' + out[-3000:])
+        self.assertEqual(played[-1][0], played[-1][1], folder + ': the replay did not reach the end')
+        self.assertNotIn('REPLAY DESYNC', out, folder + ': ' + '\n'.join(l for l in out.splitlines() if 'DESYNC' in l))
+        self.assertNotIn('fingerprint differs', out, folder)
+        return played[-1][1]
+
     def test_spectator(self):
         """a spectator joins the running game ("allowSpectators"): it catches up, its state is
         checked as a guest's, it plays nobody; it leaves and the game goes on (no AI takes over)"""

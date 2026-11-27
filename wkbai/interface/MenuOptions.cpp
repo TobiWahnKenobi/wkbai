@@ -548,6 +548,16 @@ namespace {
 			o.set = [](float v) { g_settings["lockstepMultiplayer"] = v != 0.0f; };
 			list.push_back(o);
 		}
+		// a lockstep game this computer joins: recorded here (Replays), whether the host records it
+		// or not (it runs the whole game); off: only when the host records
+		{
+			MenuOption o;
+			o.id = "recordJoinedGames"; o.page = "online"; o.label = "Record the multiplayer games I join (lockstep)";
+			o.type = MenuOption::TOGGLE;
+			o.get = []() { return g_settings.value("recordJoinedGames", false) ? 1.0f : 0.0f; };
+			o.set = [](float v) { g_settings["recordJoinedGames"] = v != 0.0f; };
+			list.push_back(o);
+		}
 
 		// Agent control (AgentServer.h): a program on this computer plays through the mouse and
 		// keyboard's path; off by default, and everyone sees when it is on

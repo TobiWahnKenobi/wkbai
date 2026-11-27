@@ -1161,6 +1161,14 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 	std::filesystem::create_directories(folder, ec);
 	if (!saveGame(PathToUtf8(folder / "start.sav").c_str()))
 		return false;
+	// a replay from start.sav (no new level's setup) loads it as it was saved (the heights as
+	// saved, the clock to the millisecond: a lockstep guest who joined the running game records
+	// from the game as the host's snapshot gave it)
+	if (FILE* sj = _wfopen((folder / "start.json").wstring().c_str(), L"wb")) {
+		const std::string text = nlohmann::json{ { "exact", true }, { "psTime", timeManager.psCurrentTime } }.dump();
+		fwrite(text.data(), 1, text.size(), sj);
+		fclose(sj);
+	}
 	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"wb");
 	if (!f)
 		return false;
@@ -4256,6 +4264,10 @@ void Server::simulate()
 			fwrite(&recording->steps, 4, 1, recording->file);
 			fwrite(&hash, 8, 1, recording->file);
 		}
+		// on the disk every 5 s of the game: a game that ends without stopping the recording (the
+		// program killed, a crash) keeps all but its last seconds (the events end at a whole one)
+		if (recording->steps % 250 == 0)
+			fflush(recording->file);
 		recording->steps++;
 		const uint32_t ms = timeManager.psCurrentTime - recording->lastTime;
 		recording->lastTime = timeManager.psCurrentTime;
@@ -4850,6 +4862,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 		{
 			BinaryReader br(data.c_str());
 			uint8_t type = br.readUint8();
+			// a client with no player (a spectator, a replay's client that had none) only talks,
+			// joins and loads, as acceptsMessage lets a live one (a recording a spectator made
+			// holds its own client's messages)
+			if (!player && !IsLocalMessage(type) && type != NETSRVMSG_TEST && type != NETSRVMSG_AGENT_STATE
+				&& type != NETSRVMSG_TAKE_SEAT && type != NETSRVMSG_CHANGE_GAME_SPEED && type != NETSRVMSG_PAUSE)
+				return;
 
 			switch (type) {
 			case NETSRVMSG_TEST: {

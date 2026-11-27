@@ -89,6 +89,30 @@ void QuickSkirmishMenu::imguiWindow()
 	ImGui::PopItemWidth();
 }
 
+// A lockstep guest's recording when the host records ("recorded" in its start), or this computer
+// records the games it joins ("recordJoinedGames"): the same turns,
+// so the same recording, in this computer's saved\Recordings ("<level> <date time>"); a guest who
+// joined the running game, from there
+static void RecordLockstepGame(Server& server, const nlohmann::json& begin, std::string level)
+{
+	// (Options > Online "Record the multiplayer games I join": whether the host records or not)
+	if (!(begin.value("recorded", false) || g_settings.value("recordJoinedGames", false)) || server.recording)
+		return;
+	if (const size_t slash = level.find_last_of("\\/"); slash != std::string::npos)
+		level.erase(0, slash + 1);
+	if (level.size() > 4 && level[level.size() - 4] == '.')
+		level.resize(level.size() - 4);
+	char when[32];
+	const time_t t = time(nullptr);
+	strftime(when, sizeof(when), "%Y-%m-%d %H-%M-%S", localtime(&t));
+	const std::string name = (level.empty() ? std::string("Multiplayer") : level) + " " + when;
+	// (a guest who joined the running game: its recording starts from the game as it got it, its
+	// start.sav; the lobby's setup, still in the host's start, would set a new game up instead)
+	const std::string setup = begin.value("snapshot", false) ? std::string() : begin.value("setup", std::string());
+	if (!server.startRecording(g_userPath / "saved" / "Recordings" / PathFromUtf8(name), setup))
+		printf("Can't record the game to %s\n", name.c_str());
+}
+
 bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::string& startFile, NetLink* localLink, NetLink* hostLink,
 	const std::function<bool(nlohmann::json&)>& waitBegin)
 {
@@ -115,6 +139,7 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::s
 		server.lockstepGuestSnapshot(first);
 		printf("LOCKSTEP guest: the game from the host's snapshot at step %u (%zu kB)\n", server.lockNet->step, startFile.size() / 1024);
 		server.lockstepGuestStart(first, hostLink);
+		RecordLockstepGame(server, first, first.value("level", std::string()));
 		return true;
 	}
 	// a save game: the host's file (Lockstep\start.sav in the user's saved folder)
@@ -159,6 +184,7 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::s
 		g_settings["simSeed"] = seedBefore;
 	server.lockstepSetupActions(begin.value("setupActions", nlohmann::json::array()));
 	server.lockstepGuestStart(begin, hostLink);
+	RecordLockstepGame(server, begin, level);
 	return true;
 }
 

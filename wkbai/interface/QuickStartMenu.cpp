@@ -40,6 +40,7 @@
 #include "CampaignProfile.h"
 #include "../gameset/gameset.h"
 #include <atomic>
+#include <fstream>
 
 namespace {
 #ifdef HAS_DISCORD
@@ -795,7 +796,20 @@ void QuickStartMenu::launchGame()
 			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", true);
 			if (lockstepGame)
 				server->lockstepHostPrepare(savfile);
+			// a recording from its start.sav (no new level's setup), written with start.json: as it
+			// was saved (Server::startRecording)
+			nlohmann::json exactStart;
+			if (!replay.empty() && replayLevel.empty())
+				if (std::ifstream in(g_userPath / "saved" / "Recordings" / PathFromUtf8(replay) / "start.json"); in)
+					exactStart = nlohmann::json::parse(in, nullptr, false);
+			const bool exact = exactStart.is_object() && exactStart.value("exact", false);
+			server->exactPositions = exact;
 			server->loadSaveGame(savfile.c_str());
+			server->exactPositions = false;
+			if (exact) {
+				server->timeManager.psCurrentTime = exactStart.value("psTime", server->timeManager.psCurrentTime);
+				server->timeManager.currentTime = (float)server->timeManager.psCurrentTime / 1000.0f;
+			}
 			if (!replay.empty()) {
 				// a recording: the same setup (a new level's) or its start as saved, then its events;
 				// this client views its host's player
@@ -1578,6 +1592,7 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	LoadingAbort(); // (left before it loaded)
 	stopServer = true;
 	srvThread.join();
+	server->stopRecording(); // (the host recorded: so did this computer)
 	server->lockNet.reset();
 	client->serverLink = nullptr;
 }

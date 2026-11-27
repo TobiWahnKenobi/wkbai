@@ -57,6 +57,8 @@ def recording_length(events):
             at += 3 + length
         elif t == b'R':
             at += 10
+        elif t == b'H':
+            at += 12  # a state hash (step, hash): lockstep's check
         else:
             break
     return total
