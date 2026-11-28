@@ -1378,6 +1378,10 @@ void QuickStartMenu::lobbyTest()
 	static bool settingsApplied = false;
 	if (!settingsApplied) {
 		settingsApplied = true;
+		// the lobby screen chose its own list's level as it opened: the test's again (the lobby
+		// offers the selected level's map to the guests, NetMaps.h, as its Start would play it)
+		if (fe && !test.value("solo", false))
+			fe->open("select:" + level);
 		for (const auto& s : test.value("settings", nlohmann::json::array()))
 			if (s.is_string())
 				handleRequest({ "skirmish_setting", s.get<std::string>() });
