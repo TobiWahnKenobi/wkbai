@@ -272,15 +272,19 @@
  },
  "materials": {
   "grass": {
-   "description": "green grass, GRASS1 and GRASS3 in large patches",
+   "description": "green grass: GRASS1, GRASS3 in patches, GRASS4 in smaller ones scattered through (as the original maps' grass)",
    "groups": [
     [
      "GRASS1",
-     3
+     5
     ],
     [
      "GRASS3",
      2
+    ],
+    [
+     "GRASS4",
+     1.2
     ]
    ],
    "patchScale": 260,
