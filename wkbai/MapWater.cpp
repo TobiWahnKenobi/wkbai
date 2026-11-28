@@ -277,6 +277,43 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 				wj["dryStretch"] = { { "tiles", longestDry }, { "at", At(t, longestDryAt % W, longestDryAt / W) } };
 				warn(name + " runs dry for " + std::to_string(longestDry) + " tiles from " + Place(t, longestDryAt % W, longestDryAt / W));
 			}
+			// its mouth (step 17.9): a waterway ends in other water (a lake, the sea, another river) or
+			// leaves the map; one ending on land short of the lake it runs to looks cut off (the user's
+			// review of 3 Player Fallen City: "take care that the streams really run into the lake")
+			if (w.points.size() >= 2 && wetShare >= 0.5f) {
+				const Vector3 a = w.points[w.points.size() - 2], b = w.points.back();
+				const float l = std::max(1e-3f, std::hypot(b.x - a.x, b.z - a.z)), dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
+				const float beyond = w.width * 0.5f + 10.0f;
+				const int tx = (int)std::floor((b.x + dx * beyond) / 5.0f) + E, tz = (int)std::floor((b.z + dz * beyond) / 5.0f) + E;
+				const TerrainTile* tile = t.getTile(tx, tz);
+				const bool offMap = !tile || tx < E || tz < E || tx >= W - E || tz >= H - E;
+				// (or another waterway goes on from it: a river splitting into a delta's arms)
+				bool goesOn = false;
+				for (size_t wj2 = 0; wj2 < d->waterways.size() && !goesOn; wj2++)
+					if (wj2 != wi && !d->waterways[wj2].points.empty()) {
+						const Vector3 s0 = d->waterways[wj2].points.front();
+						goesOn = std::hypot(s0.x - b.x, s0.z - b.z) <= w.width + 10.0f;
+						// (or it joins another waterway's course: a tributary)
+						const auto& q = d->waterways[wj2].points;
+						for (size_t k = 0; k + 1 < q.size() && !goesOn; k++) {
+							const float ax = q[k + 1].x - q[k].x, az = q[k + 1].z - q[k].z, l2 = std::max(ax * ax + az * az, 1e-6f);
+							const float u = std::clamp(((b.x - q[k].x) * ax + (b.z - q[k].z) * az) / l2, 0.0f, 1.0f);
+							goesOn = std::hypot(q[k].x + ax * u - b.x, q[k].z + az * u - b.z) <= d->waterways[wj2].width * 0.5f + 6.0f;
+						}
+					}
+				if (!offMap && !goesOn && !tile->fullOfWater) {
+					// how far on the water lies, along the way it runs (to 300 m)
+					float gap = -1;
+					for (float s = beyond; s <= 300; s += 2.5f) {
+						const TerrainTile* n = t.getTile((int)std::floor((b.x + dx * s) / 5.0f) + E, (int)std::floor((b.z + dz * s) / 5.0f) + E);
+						if (!n) break;
+						if (n->fullOfWater) { gap = s - w.width * 0.5f; break; }
+					}
+					wj["mouthOnLand"] = { { "at", { std::round(b.x), std::round(b.z) } }, { "waterAheadM", gap < 0 ? json(nullptr) : json(std::round(gap)) } };
+					warn(name + " ends on dry land at (" + Num(b.x) + ", " + Num(b.z) + ")"
+						+ (gap >= 0 ? ", " + Num(gap) + " m short of the water ahead: run its line on into it" : ": no lake, sea or river at its mouth"));
+				}
+			}
 			if (worstRise > 0.5f && risingAt >= 0) {
 				wj["rises"] = { { "byM", std::round(worstRise * 100) / 100 }, { "at", At(t, risingAt % W, risingAt / W) } };
 				risingWays++;

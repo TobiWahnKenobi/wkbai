@@ -1504,6 +1504,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	g.init(gw, gh, base);
 	Grid cliffMax, cliffMin; // the coasts' cliffs, kept after the erosion
 	int coastCliffCut = 0;
+	Grid stackTop; // the coasts' sea stacks, kept after the erosion
+	int coastStacks = 0;
 	// 1. the base: the imported source layer, blended
 	if (terrain.contains("source") && terrain["source"].is_object()) {
 		Grid src;
@@ -1734,6 +1736,39 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			const std::string handS = Lower(f.j.value("seaHand", ""));
 			const int seaHand = handS == "left" ? 1 : handS == "right" ? -1 : 0;
 			const float irr = std::clamp(Num(f.j, "irregularity", 0.5f), 0.0f, 1.5f);
+			// "detail" (0-1.5, step 17.9): a rocky coast's ragged shoreline, its small coves and points
+			// at the scales between the bays' (420 m) and the grid's; 0, as before, a smooth shore
+			const float detail = std::clamp(Num(f.j, "detail", 0.0f), 0.0f, 1.5f);
+			// "coves" (step 17.9): [{"at", "radius" 90, "depth", "beach" 25}]: the shore recedes into a
+			// round bay with a beach at its back and the coast's cliffs on its sides
+			struct Cove { V2 at; float r, depth, beach; };
+			std::vector<Cove> coves;
+			if (f.j.contains("coves") && f.j["coves"].is_array())
+				for (const json& cj : f.j["coves"]) {
+					Cove c;
+					if (!cj.is_object() || !ReadPoint(cj.value("at", json()), c.at)) { warnings.push_back("coast: a cove needs \"at\""); continue; }
+					c.r = std::max(20.0f, Num(cj, "radius", 90));
+					c.depth = Num(cj, "depth", c.r * 0.8f);
+					c.beach = std::max(0.0f, Num(cj, "beach", 25));
+					coves.push_back(c);
+				}
+			// k: 1 in the cove's beach, 0 on its cliffed sides; lowK: the cliffs' lift fading towards the
+			// cove, over a wider round, so the land behind its beach rises gently as a valley, no wall
+			auto coveAt = [&](V2 p, float& push, float& beachW, float& lowK) {
+				float k = 0;
+				push = 0;
+				beachW = 0;
+				lowK = 0;
+				for (const Cove& c : coves) {
+					const float d = Len(p - c.at) + c.r * 0.12f * Fbm(p.x / 40.0f, p.z / 40.0f, 2, f.seed + 25);
+					if (d >= c.r * 2.2f) continue;
+					push += c.depth * (1 - Smooth(0, c.r, d));
+					const float kc = 1 - Smooth(c.r * 0.5f, c.r * 0.85f, d);
+					if (kc > k) { k = kc; beachW = c.beach; }
+					lowK = std::max(lowK, 1 - Smooth(c.r * 0.55f, c.r * 2.2f, d));
+				}
+				return k;
+			};
 			forEach([&](int x, int z, V2 p) {
 				float sd; // > 0 at sea
 				float along;
@@ -1777,7 +1812,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 				// bays and headlands
 				sd += irr * sw * 0.55f * Fbm(along / 420.0f, 1.9f, 4, f.seed + 4) + irr * 25.0f * Fbm(p.x / 60.0f, p.z / 60.0f, 3, f.seed + 6);
-				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs;
+				if (detail > 0)
+					sd += detail * (std::min(sw, 200.0f) * 0.22f * Fbm(along / 130.0f, 5.7f, 3, f.seed + 21) + 9.0f * Fbm(p.x / 55.0f, p.z / 55.0f, 2, f.seed + 23));
+				// (the finest scale 55 m: at 26 m the shore zigzagged on the 5 m grid and a cliff's top
+				// stood in teeth)
+				float push = 0, coveBeach = 0, coveLow = 0;
+				const float coveK = coves.empty() ? 0.0f : coveAt(p, push, coveBeach, coveLow);
+				sd += push;
+				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs && coveK < 0.5f;
 				float h = g.at(x, z);
 				if (cliffHeight > 0 && sd <= 0 && -sd < cliffBack) {
 					// behind the cliff: raised to the cliff's height, falling back to the land inland
@@ -1785,7 +1827,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					// (its height wandering along the coast by cliffVary, 0-1, default 0.5: a rough coast, not a wall)
 					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
 					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
-					const float lift = sea + cliffHeight * hv * cw * endFade * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
+					const float lift = sea + cliffHeight * hv * cw * endFade * (1 - coveLow) * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
 					h = std::max(h, lift);
 					cliffMin.at(x, z) = std::max(cliffMin.at(x, z), lift);
 				}
@@ -1797,11 +1839,97 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 				else if (!cliff) {
 					// the land comes down to a beach
-					const float k = (1 - Smooth(0, beach * 3, -sd)) * endFade;
+					// (in a cove, its own beach: a cliffed coast has none)
+					const float bw = std::max(beach, coveBeach * coveK);
+					const float k = (1 - Smooth(0, bw * 3, -sd)) * endFade;
 					h = Lerp(h, std::min(h, sea + 0.8f + (-sd) * 0.03f), k);
 				}
 				g.at(x, z) = h;
 			});
+			// "stacks" (step 17.9): {"count" 6, "radius" [10, 18], "offshore" [15, 70], "height" [m above
+			// the sea]}: pillars of rock left standing offshore as a cliffed coast wore back, off its
+			// cliffed stretches only (a drawn coast with seaHand, or a side coast), none in a cove
+			if (f.j.contains("stacks") && f.j["stacks"].is_object() && hasSea) {
+				const json& sj = f.j["stacks"];
+				auto range = [&](const char* k, float a, float b, float& lo, float& hi) {
+					lo = a; hi = b;
+					const json v = sj.value(k, json());
+					if (v.is_number()) lo = hi = v.get<float>();
+					else if (v.is_array() && v.size() >= 2 && v[0].is_number() && v[1].is_number()) { lo = v[0].get<float>(); hi = v[1].get<float>(); }
+					if (hi < lo) std::swap(lo, hi);
+				};
+				const int count = std::clamp((int)Num(sj, "count", 6), 0, 64);
+				float rLo, rHi, oLo, oHi, hLo, hHi;
+				const float ch = cliffHeight > 0 ? cliffHeight : 20.0f;
+				range("radius", 10, 18, rLo, rHi);
+				range("offshore", 15, 70, oLo, oHi);
+				range("height", ch * 0.5f, ch * 1.05f, hLo, hHi);
+				rLo = std::max(rLo, 6.0f); rHi = std::max(rHi, rLo);
+				const bool lineOk = f.shape.kind == Shape::LINE && seaHand != 0;
+				if (!lineOk && !bySide) warnings.push_back("coast: \"stacks\" need a side coast or a drawn coast with \"seaHand\"");
+				else {
+					if (stackTop.v.empty()) stackTop.init(m.gw(), m.gh(), -1e30f);
+					const float L = bySide ? span : f.shape.length;
+					XorShift rng(f.seed + 31);
+					std::vector<V2> placed;
+					json sr = json::array();
+					for (int tries = 0; (int)placed.size() < count && tries < count * 80; tries++) {
+						const float t = 80 + rng.unit() * std::max(1.0f, L - 160);
+						const float u1 = rng.unit(), u2 = rng.unit(), u3 = rng.unit();
+						if (!(Fbm(t / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs)) continue;
+						V2 q, seaDir;
+						if (bySide) {
+							seaDir = dir;
+							const float centre = dir.x != 0 ? m.playW() * 0.5f : m.playH() * 0.5f;
+							const float line = (dir.x + dir.z > 0) ? 2 * centre - sw : sw;
+							q = dir.x != 0 ? V2{ line, t } : V2{ t, line };
+						}
+						else {
+							V2 tan;
+							q = LineAt(f.shape, t, &tan);
+							seaDir = Perp(tan) * (float)seaHand;
+						}
+						// the shore: from far out, inwards to the first land
+						auto hAt = [&](V2 a) { return g.sample(m.vx(a.x), m.vz(a.z)); };
+						float s = 450;
+						while (s > -250 && hAt(q + seaDir * s) < sea) s -= 5;
+						if (s >= 450 || s <= -250) continue;
+						const V2 c = q + seaDir * (s + Lerp(oLo, oHi, u1));
+						const float R = Lerp(rLo, rHi, u2);
+						if (m.vx(c.x - R) < 1 || m.vz(c.z - R) < 1 || m.vx(c.x + R) > m.gw() - 2 || m.vz(c.z + R) > m.gh() - 2) continue;
+						// in open water (the whole foot), off the coves, apart from the others
+						bool ok = hAt(c) < sea - 1;
+						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ std::cos(a * PI / 4), std::sin(a * PI / 4) } * (R * 1.6f)) < sea - 0.3f;
+						for (const Cove& cv : coves) ok = ok && Len(c - cv.at) > cv.r * 1.3f;
+						for (V2 o : placed) ok = ok && Len(c - o) > rHi * 4 + 10;
+						// (clear of the plan's rivers: a stream falling into the sea keeps its pool open)
+						for (const Feature& rf : feats)
+							if (ok && rf.kind == "river" && rf.shape.kind == Shape::LINE) ok = Nearest(rf.shape, c).d > R + 60;
+						if (!ok) continue;
+						const float top = sea + Lerp(hLo, hHi, u3);
+						const int x0 = std::max(0, (int)m.vx(c.x - R * 1.4f)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + R * 1.4f) + 1);
+						const int z0 = std::max(0, (int)m.vz(c.z - R * 1.4f)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + R * 1.4f) + 1);
+						const uint32_t ss = f.seed + 40 + (uint32_t)placed.size() * 7;
+						for (int z = z0; z <= z1; z++)
+							for (int x = x0; x <= x1; x++) {
+								const V2 p = m.pos(x, z);
+								// a ragged outline, sheer sides, a rough top sloping a little
+								const float d = Len(p - c) + R * 0.28f * Fbm(p.x / 14.0f, p.z / 14.0f, 2, ss);
+								const float k = 1 - Smooth(R * 0.72f, R * 1.08f, d);
+								if (k <= 0) continue;
+								const float v = Lerp(g.at(x, z), top + 1.6f * Fbm(p.x / 18.0f, p.z / 18.0f, 2, ss + 1) - 0.12f * std::max(0.0f, d - R * 0.3f), k);
+								g.at(x, z) = std::max(g.at(x, z), v);
+								stackTop.at(x, z) = std::max(stackTop.at(x, z), v);
+							}
+						placed.push_back(c);
+						sr.push_back({ { "at", { std::lround(c.x), std::lround(c.z) } }, { "radiusM", std::lround(R) }, { "topM", std::lround(top) } });
+					}
+					coastStacks += (int)placed.size();
+					rep(f)["stacks"] = sr;
+					if ((int)placed.size() < count)
+						warnings.push_back("coast " + f.id + ": " + std::to_string(placed.size()) + " of " + std::to_string(count) + " stacks found open water off a cliff");
+				}
+			}
 		}
 		else if (f.kind == "pass") {
 			V2 at = f.shape.centre();
@@ -1902,6 +2030,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		coastCliffCut = cut;
 	}
+	// the sea stacks again: the erosion had slumped them into mounds
+	if (!stackTop.v.empty())
+		for (size_t i = 0; i < g.v.size(); i++)
+			g.v[i] = std::max(g.v[i], stackTop.v[i]);
 
 	// 6. the plan's details, carved last
 	t1 = std::chrono::steady_clock::now();
@@ -2054,6 +2186,83 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 			}
 	};
+	// "headwaters" (step 17.9): a river with water gathers from springs instead of starting at its full
+	// width out of the bare ground (the user: "where does this river come from? out of the ground?"):
+	// {"count" 2, "lengthM" 180, "width" (half the river's, at least 2.5), "spread" 35 degrees}: narrow
+	// rills traced uphill from its source, fanning out, following the land's rise, joining it just
+	// below its source. Each becomes a river of its own ("<id>-spring-<k>", water, no trough).
+	{
+		std::vector<Feature> heads;
+		for (const Feature& f : feats) {
+			if (f.kind != "river" || !f.j.value("water", false) || !f.j.contains("headwaters") || f.shape.pts.size() < 2) continue;
+			const json hj = f.j["headwaters"].is_object() ? f.j["headwaters"] : json::object();
+			const int count = std::clamp((int)Num(hj, "count", 2), 1, 4);
+			const float len = std::clamp(Num(hj, "lengthM", 180), 40.0f, 600.0f);
+			const float hwid = std::max(2.5f, Num(hj, "width", Num(f.j, "width", 6) * 0.5f));
+			const float spread = Num(hj, "spread", 35) * PI / 180;
+			const V2 s = f.shape.pts[0], down = Norm(f.shape.pts[1] - s);
+			auto hAt = [&](V2 p) { return g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)); };
+			json made = json::array();
+			for (int k = 0; k < count; k++) {
+				const float a = count == 1 ? 0.0f : spread * (2.0f * k / (count - 1) - 1.0f);
+				V2 dir{ -down.x * std::cos(a) + down.z * std::sin(a), -down.z * std::cos(a) - down.x * std::sin(a) };
+				std::vector<V2> path = { s };
+				float h = hAt(s), walked = 0;
+				int flat = 0;
+				while (walked < len) {
+					const V2 p = path.back();
+					const V2 grad{ hAt(p + V2{ 5, 0 }) - hAt(p - V2{ 5, 0 }), hAt(p + V2{ 0, 5 }) - hAt(p - V2{ 0, 5 }) };
+					if (Len(grad) > 0.05f) dir = Norm(dir * 0.35f + Norm(grad) * 0.65f);
+					const V2 q = p + dir * 10.0f;
+					if (m.vx(q.x) < 2 || m.vz(q.z) < 2 || m.vx(q.x) > m.gw() - 3 || m.vz(q.z) > m.gh() - 3) break;
+					const float hq = hAt(q);
+					// (it stops near a top, where the land no longer rises, and never steps across a dip:
+					// downstream that had been a rise)
+					if (hq <= h + 0.05f) break;
+					// (nor into another river's course or rill: their water had stood across it)
+					bool clash = false;
+					for (const Feature& o : feats)
+						if (!clash && &o != &f && o.kind == "river" && o.shape.kind == Shape::LINE) clash = Nearest(o.shape, q).d < 30;
+					for (const Feature& o : heads)
+						if (!clash && o.index / 10 != 10000 + f.index) clash = Nearest(o.shape, q).d < 30;
+					if (clash) break;
+					if (hq < h + 0.3f) { if (++flat >= 2) break; } else flat = 0;
+					h = std::max(h, hq);
+					path.push_back(q);
+					walked += 10;
+				}
+				while (flat-- > 0 && path.size() > 1) path.pop_back();
+				if (path.size() < 5) continue;
+				// (smoothed: on a steep face the trace could fold back on itself, a hairpin the water
+				// check read as a rise)
+				for (int pass = 0; pass < 3; pass++) {
+					const std::vector<V2> o = path;
+					for (size_t i = 1; i + 1 < o.size(); i++) path[i] = (o[i - 1] + o[i] * 2.0f + o[i + 1]) * 0.25f;
+				}
+				std::reverse(path.begin(), path.end());
+				// (joining the river 15 m below its source)
+				path.back() = s + down * std::min(15.0f, Len(f.shape.pts[1] - s) * 0.5f);
+				Feature hf;
+				hf.index = 100000 + f.index * 10 + k;
+				hf.kind = "river";
+				hf.id = (f.id.empty() ? "river" + std::to_string(f.index) : f.id) + "-spring-" + std::to_string(k + 1);
+				json line = json::array();
+				for (V2 p : path) line.push_back({ std::round(p.x), std::round(p.z) });
+				hf.j = { { "id", hf.id }, { "kind", "river" }, { "line", line }, { "width", hwid }, { "depth", 0.6 }, { "meander", Num(hj, "meander", 0.1f) },
+					{ "water", true }, { "trough", false }, { "speed", Num(f.j, "speed", 1.2f) } };
+				hf.seed = f.seed + 97u * (uint32_t)(k + 1);
+				hf.shape = ShapeOf(hf.j, m);
+				hf.warpAmp = 0;
+				heads.push_back(hf);
+				made.push_back({ { "id", hf.id }, { "lengthM", (path.size() - 1) * 10 }, { "fromM", std::round(hAt(path.front()) * 10) / 10 } });
+			}
+			rep(f)["headwaters"] = made;
+		}
+		for (Feature& hf : heads) {
+			featRep.push_back({ { "index", hf.index }, { "kind", hf.kind }, { "id", hf.id }, { "headwaterOf", true } });
+			feats.push_back(hf);
+		}
+	}
 	bool lakesFlooded = false;
 	for (const Feature& f : feats) {
 		if (f.kind != "river") continue;
@@ -2412,6 +2621,56 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			{ "about", "land beside a river lower than its water raised into a low levee (1 in 16 from the channel's half width, at most 0.5 m over the water, at most 0.75 m raised: leftLow, land lower than that, left as it is; leftLowAt: every 50th of them, [x, z, m short] in playable metres), so the water ends along the course rather than on the tile grid" } };
 		if (raised) printf("Terrain: river banks raised over the water at %d vertices (at most %.2f m)\n", raised, most);
 	}
+	// "bars" (0-1, step 17.9): sand banks in a river with water, a share of its bends: point bars, low
+	// crescents just above the water on the inside of a bend, and in a wide river (18 m and more)
+	// long bars in mid-stream where it runs straight. Only ever raises the channel's floor.
+	for (const WetWay& ww : wetWays) {
+		const float share = std::clamp(Num(ww.f->j, "bars", 0.0f), 0.0f, 1.0f);
+		const size_t n = ww.c.size();
+		if (share <= 0 || n < 9) continue;
+		const float hw = std::max(ww.width * 0.5f, 2.5f);
+		int point = 0, mid = 0;
+		size_t last = 0;
+		for (size_t i = 4; i + 4 < n; i++) {
+			if (last && i < last + (size_t)std::max(8.0f, ww.width * 1.6f)) continue;
+			if (ww.level[i - 4] - ww.level[i + 4] > 1.0f) continue; // (not on a fall or a cascade)
+			const V2 t0 = Norm(ww.c[i] - ww.c[i - 4]), t1 = Norm(ww.c[i + 4] - ww.c[i]);
+			const float turn = t0.x * t1.z - t0.z * t1.x; // the sine of the turn over 40 m
+			const float pick = 0.5f + 0.5f * Noise(i * 0.37f, 2.3f, ww.f->seed + 61);
+			const V2 tan = Norm(t0 + t1);
+			V2 c;
+			float along, across, lift;
+			if (std::abs(turn) > 0.12f && pick < 0.35f + 0.6f * share) {
+				// the inside of the bend: the side it turns to
+				// (clear of the course's middle, where the water runs deepest: the outer half stays open)
+				c = ww.c[i] + Perp(tan) * (turn > 0 ? 1.0f : -1.0f) * (hw * 1.05f);
+				along = std::max(hw * 3.0f, 14.0f); across = hw * 0.55f + 2; lift = 0.25f;
+				point++;
+			}
+			else if (ww.width >= 18 && std::abs(turn) < 0.05f && pick > 1.0f - 0.25f * share) {
+				// (to one side of the middle, which stays open)
+				c = ww.c[i] + Perp(tan) * ((pick > 0.93f ? 1.0f : -1.0f) * ww.width * 0.27f);
+				along = ww.width * 2.2f; across = ww.width * 0.15f; lift = 0.18f;
+				mid++;
+			}
+			else continue;
+			last = i;
+			const float top = ww.level[i] + lift, reach = along + 6;
+			const int x0 = std::max(0, (int)m.vx(c.x - reach)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + reach) + 1);
+			const int z0 = std::max(0, (int)m.vz(c.z - reach)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + reach) + 1);
+			for (int z = z0; z <= z1; z++)
+				for (int x = x0; x <= x1; x++) {
+					const V2 p = m.pos(x, z), d = p - c;
+					const float u = Dot(d, tan) / along, v = Dot(d, Perp(tan)) / across;
+					const float e = std::sqrt(u * u + v * v) + 0.15f * Noise(p.x / 9.0f, p.z / 9.0f, ww.f->seed + 62);
+					const float k = 1 - Smooth(0.55f, 1.0f, e);
+					if (k <= 0) continue;
+					const float want = top - 0.6f * Smooth(0.0f, 1.0f, e) + 0.1f * Noise(p.x / 6.0f, p.z / 6.0f, ww.f->seed + 63);
+					if (want > g.at(x, z)) g.at(x, z) = Lerp(g.at(x, z), want, k);
+				}
+		}
+		rep(*ww.f)["sandBars"] = { { "point", point }, { "midStream", mid } };
+	}
 	timing["details"] = Ms(t1);
 
 	// no land below 0 (the format's heights start there): everything raised, the sea too
@@ -2605,6 +2864,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["heightScale"] = scale;
 	out["raisedByM"] = raisedBy;
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
+	if (coastStacks) out["coastStacks"] = coastStacks;
 	out["lakes"] = lakesJ;
 	out["handLayer"] = handAny ? "kept: heights.hand.png has edits, untouched" : "empty";
 	out["warnings"] = warnings;

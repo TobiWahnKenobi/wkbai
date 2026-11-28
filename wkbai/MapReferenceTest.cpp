@@ -68,8 +68,11 @@ void Test_MapReference()
 	mj["terrain"] = { { "base", 30 }, { "seaLevel", 15 }, { "noise", { { "amplitude", 4 }, { "scale", 300 } } } };
 	mj["features"] = oj::array({
 		// a west coast with cliffs standing 25 m over the sea
+		// (with a cove, a beach between the cliffs, and sea stacks off them: the user's review, 2026-11-28)
 		{ { "kind", "coast" }, { "id", "west" }, { "side", "west" }, { "sea", 200 }, { "seaDepth", 12 }, { "shelf", 20 }, { "beach", 0 }, { "cliffs", 1.0 },
-			{ "cliffHeight", 25 }, { "cliffVary", 0 }, { "irregularity", 0.3 } },
+			{ "cliffHeight", 25 }, { "cliffVary", 0 }, { "irregularity", 0.3 }, { "detail", 0.6 },
+			{ "coves", oj::array({ { { "at", { 230, 560 } }, { "radius", 80 }, { "depth", 70 } } }) },
+			{ "stacks", { { "count", 4 }, { "radius", { 12, 15 } }, { "offshore", { 25, 60 } }, { "height", { 15, 20 } } } } },
 		// a north coast drawn as a bending line, the sea on its left (seaHand), ending inside the map
 		{ { "kind", "coast" }, { "id", "north" }, { "line", { { 300, 1150 }, { 600, 1240 }, { 800, 1190 }, { 1000, 1260 }, { 1150, 1215 } } }, { "seaHand", "left" },
 			{ "seaDepth", 8 }, { "shelf", 60 }, { "beach", 40 }, { "cliffs", 0 }, { "irregularity", 0 } },
@@ -79,6 +82,12 @@ void Test_MapReference()
 			{ "water", true }, { "trough", false } },
 		{ { "kind", "hill" }, { "id", "hill" }, { "at", { 1100, 260 } }, { "radius", 160 }, { "height", 80 } },
 		{ { "kind", "river" }, { "id", "in" }, { "line", { { 1080, 330 }, { 960, 500 }, { 860, 625 } } }, { "width", 5 }, { "depth", 1 }, { "meander", 0.4 },
+			{ "water", true }, { "trough", false }, { "headwaters", { { "count", 2 }, { "lengthM", 120 } } } },
+		// a winding river with sand banks, into the drawn coast's sea
+		{ { "kind", "river" }, { "id", "bend" }, { "line", { { 1180, 560 }, { 1110, 700 }, { 1200, 840 }, { 1110, 980 }, { 1190, 1120 }, { 1160, 1290 } } },
+			{ "width", 14 }, { "depth", 1.5 }, { "meander", 0.6 }, { "water", true }, { "trough", false }, { "bars", 1.0 } },
+		// a stream that stops on dry land (the water check's mouth)
+		{ { "kind", "river" }, { "id", "short" }, { "line", { { 560, 260 }, { 560, 420 } } }, { "width", 4 }, { "depth", 0.8 }, { "meander", 0 },
 			{ "water", true }, { "trough", false } } });
 	// a ground rule kept to a rectangle (no other condition): its hits are that rectangle's vertices
 	mj["ground"] = { { "preset", "temperate" }, { "rules", oj::array({
@@ -170,6 +179,53 @@ void Test_MapReference()
 		for (const json& h : rep.value("materials", json::object()).value("ruleHits", json::array()))
 			if (h.value("rule", -1) == 0) hits = h.value("vertices", 0);
 		check("ground area", hits > 3000 && hits <= 61 * 61, std::to_string(hits) + " vertices of farmland (the rectangle has " + std::to_string(61 * 61) + ")");
+	}
+	// 6-10: the user's review of 3 Player Fallen City (2026-11-28): a cove, sea stacks, sand bars,
+	// streams gathering from springs, and streams that really reach their water
+	{
+		int pw = 0, ph = 0;
+		std::vector<uint16_t> hp;
+		MapFolder::ReadPng16(folder / "heights.png", pw, ph, hp);
+		const float hs = st.value("heightScale", 1.0f), sea = 15 + st.value("raisedByM", 0.0f);
+		auto hAt = [&](float x, float z) {
+			const int vx = std::clamp((int)std::lround(x / 5) + edge, 0, pw - 1), vz = std::clamp((int)std::lround(z / 5) + edge, 0, ph - 1);
+			return hp[(size_t)(ph - 1 - vz) * pw + vx] / 256.0f * hs;
+		};
+		// 6. the cove: sea where the cliffed shore stood, cliffs on both sides, the land behind its
+		// beach low (no cliff wall behind it)
+		const float inCove = hAt(215, 560), sideN = hAt(250, 700), sideS = hAt(250, 420), behind = hAt(330, 560);
+		check("cove", inCove < sea && sideN > sea + 15 && sideS > sea + 15 && behind < sea + 12,
+			"in it " + Fmt(inCove) + " m, its sides " + Fmt(sideS) + " and " + Fmt(sideN) + " m, behind its beach " + Fmt(behind) + " m (sea " + Fmt(sea) + ")");
+		// 7. the stacks: standing out of open water
+		int stacks = 0, standing = 0;
+		for (const json& s : feature("west").value("stacks", json::array())) {
+			stacks++;
+			const float x = s["at"][0].get<float>(), z = s["at"][1].get<float>(), r = s.value("radiusM", 10.0f);
+			bool open = true;
+			for (int a = 0; a < 8; a++) open = open && hAt(x + std::cos(a * 0.785f) * (r + 15), z + std::sin(a * 0.785f) * (r + 15)) < sea;
+			standing += hAt(x, z) > sea + 8 && open;
+		}
+		check("sea stacks", stacks >= 3 && standing == stacks && st.value("coastStacks", 0) == stacks,
+			std::to_string(standing) + " of " + std::to_string(stacks) + " stacks stand 8 m and more over the sea in open water");
+		// 8. sand bars in the winding river, its water still never rising
+		const json bars = feature("bend").value("sandBars", json::object()), bend = waterway("terrain:bend");
+		const int nb = bars.value("point", 0) + bars.value("midStream", 0);
+		check("sand bars", nb >= 2 && !bend.empty() && !bend.contains("rises") && bend.value("wetShare", 0.0) >= 0.9,
+			std::to_string(nb) + " bars (" + bars.dump() + "), wet " + Fmt(bend.value("wetShare", 0.0)) + (bend.contains("rises") ? ", rises " + bend["rises"].dump() : ""));
+		// 9. the stream into the lake gathers from springs: two rills above its source, wet, never
+		// rising, each running into it
+		int rills = 0, good = 0;
+		for (const char* id : { "terrain:in-spring-1", "terrain:in-spring-2" }) {
+			const json ww = waterway(id);
+			if (ww.empty()) continue;
+			rills++;
+			good += !ww.contains("rises") && !ww.contains("mouthOnLand") && ww.value("wetShare", 0.0) >= 0.8;
+		}
+		check("headwaters", rills == 2 && good == 2, std::to_string(good) + " of " + std::to_string(rills) + " spring rills wet, falling and joining the stream");
+		// 10. the mouths: the stream into the lake reaches it; the one stopping on dry land is reported
+		const json in = waterway("terrain:in"), shortW = waterway("terrain:short");
+		check("mouths", !in.empty() && !in.contains("mouthOnLand") && shortW.contains("mouthOnLand") && !waterway("terrain:bend").contains("mouthOnLand"),
+			std::string("into the lake ") + (in.contains("mouthOnLand") ? "short" : "joined") + ", the short stream " + (shortW.contains("mouthOnLand") ? "reported" : "NOT reported"));
 	}
 	printf("MAPREF all %d\n", (int)all);
 }
