@@ -239,7 +239,7 @@ static std::vector<std::pair<float, float>> placesOf(const ServerGameObject* for
 	// ends that way. The spacing shrinks towards the narrowest member's, no further.
 	float reach = 0.0f;
 	for (const auto& p : places)
-		reach = std::max(reach, std::hypot(p.first, p.second));
+		reach = std::max(reach, dm::hypot(p.first, p.second));
 	constexpr float KEEP_WITHIN = 25.0f;
 	if (reach > KEEP_WITHIN && (sepX > minX || sepY > minY)) {
 		const float f = KEEP_WITHIN / reach;

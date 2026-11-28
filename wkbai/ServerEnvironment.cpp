@@ -988,7 +988,7 @@ void ServerEnvironment::iceHoleUnits(Server& server, int only, bool fell)
 		float best = 1e30f;
 		for (int a = 0; a < 8; a++) {
 			const float angle = (float)((a + 1) / 2) * (a % 2 ? 1.0f : -1.0f) * 0.785398163f;
-			const float c = std::cos(angle), s = std::sin(angle);
+			const float c = dm::cos(angle), s = dm::sin(angle);
 			const Vector3 d(away.x * c - away.z * s, 0, away.x * s + away.z * c);
 			for (int step = 1; step <= 16 && step * 1.5f < best; step++)
 				if (walkable(o->position + d * (step * 1.5f))) {
