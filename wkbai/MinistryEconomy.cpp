@@ -105,6 +105,8 @@ namespace {
 		float planSince = 0.0f;
 		std::vector<uint32_t> planBuilders;
 		float millWaitSince = -1.0f, millRestUntil = 0.0f; // saving wood for a mill: since when; not again before
+		float planWaitSince = -1.0f, planRestUntil = 0.0f; // saving for the plan's next building (improvement 3)
+		float millNoSiteUntil = 0.0f; // (no site for the last mill: no search again before; up to 1000 stampdown plans a search)
 		void planAhead(Government& g) {
 			Server& srv = g.server;
 			ServerGameObject* me = g.player();
@@ -140,7 +142,7 @@ namespace {
 					return;
 				}
 			}
-			if (g.played() >= 300.0f && !(MinOff() & 4194304) && millAhead(g))
+			if (g.played() >= 300.0f && !(MinOff() & 4194304) && g.now() >= millNoSiteUntil && millAhead(g))
 				return;
 			if (g.played() < 600.0f || (MinOff() & 524288))
 				return;
@@ -153,15 +155,23 @@ namespace {
 			const CommissionInstance* running = nullptr;
 			for (const CommissionInstance& ci : ai.commissionInstances) {
 				const std::string& n = gs->commissions.getString(ci.blueprint);
-				if (n.find("Building Commission") == std::string::npos || !ci.handlerObject)
+				if (!ci.handlerObject)
 					continue;
-				if (n.find("Economic Building Commission") == std::string::npos) {
+				const size_t eb = n.find("Economic Building Commission");
+				if (n.find("Building Commission") != std::string::npos && eb == std::string::npos) {
 					plan = ci.blueprint;
 					handler = ci.handlerObject.get();
 					running = &ci;
 					break;
 				}
-				const int i = gs->commissions.names.getIndex(n.substr(0, n.find("Economic Building Commission")) + "Building Commission");
+				// (the economic one, "... Economic Building Commission" or "... Economic Commission": the
+				// Pagan Kingmaker's is "Pure Pagan Economic Commission", which the first version didn't
+				// take, so no Pagan General had the plan ahead: no Hall of Warriors, Arcanum, ... in 90
+				// minutes; WKB_MINOFF 67108864 off)
+				const size_t e = eb != std::string::npos ? eb : (MinOff() & 67108864) ? std::string::npos : n.find("Economic Commission");
+				if (e == std::string::npos)
+					continue;
+				const int i = gs->commissions.names.getIndex(n.substr(0, e) + "Building Commission");
 				if (i >= 0) {
 					plan = &gs->commissions[i];
 					handler = ci.handlerObject.get();
@@ -173,9 +183,11 @@ namespace {
 			// commands took the Watch Tower, Guildhall and Fort, economy and walls, first)
 			auto unlocks = [&](const GameObjBlueprint* bp) {
 				static const char* const UNLOCKERS[] = { "Tavern Wood", "Armoury Stone", "Church Stone", "Monastery", "Holy Chapter", "Cathedral Stone", "Michael Statue",
-					"Temple", "Henge", "Hall Of Warriors", "Black Mass", "Wickerman", "Arcanum", "University", "Observatory", "Scriptorium" };
+					"Temple", "Henge", "Hall of Warriors", "Black Mass", "Wickerman", "Arcanum", "University", "Observatory", "Scriptorium" };
+				// (case aside: "Hall Of Warriors" here never matched the game set's "Hall of Warriors", so no
+				// plan ahead laid it and no Pagan General had its Undead Legion)
 				for (const char* n : UNLOCKERS)
-					if (bp->name == n)
+					if (_stricmp(bp->name.c_str(), n) == 0)
 						return true;
 				return false;
 			};
@@ -198,6 +210,24 @@ namespace {
 					if (thinks % 6 == 0)
 						g.log(BUILDERS, "plan ahead: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f)", bp->name.c_str(), fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST),
 							fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST), food, wood, gold);
+					// improvement 3 (WKB_MINOFF 67108864 off): its cost kept back, 5 minutes at most, then 3
+					// free (the dear ones were never paid: in 24 games of 90 minutes no Michael Statue, 1000
+					// food, and a Wickerman, 1000 wood, in 8)
+					if (!(MinOff() & 67108864) && StampdownAllowedByCommand(&srv, gs->commands[cmd].stampdownObject ? gs->commands[cmd].stampdownObject : fbp, me)) {
+						if (planWaitSince < 0.0f && now >= planRestUntil)
+							planWaitSince = now;
+						if (planWaitSince >= 0.0f && now - planWaitSince > 300.0f) {
+							planWaitSince = -1.0f;
+							planRestUntil = now + 180.0f;
+							g.log(BUILDERS, "plan ahead: %s not saved for in 5 minutes", bp->name.c_str());
+						}
+						if (planWaitSince >= 0.0f) {
+							ai.reserveBuild[0] = fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST);
+							ai.reserveBuild[1] = fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f;
+							ai.reserveBuild[2] = fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST) + 20.0f;
+							return; // (saving for it: not the next one)
+						}
+					}
 					continue; // (the next one that can be paid)
 				}
 				// (the game's own command must allow it: its tech level, no building of another alignment)
@@ -241,8 +271,75 @@ namespace {
 				handler->sendEvent(Tags::PDEVENT_ON_COMMISSIONED, f);
 				planFoundation = f->id;
 				planSince = now;
+				planWaitSince = -1.0f;
 				g.board.report("builders.planLaid", g.board.get("builders.planLaid") + 1);
 				g.log(BUILDERS, "plan ahead: %s laid at (%.0f, %.0f) from \"%s\"", bp->name.c_str(), site.position.x, site.position.z, gs->commissions.getString(plan).c_str());
+				sendBuilders(g, f, 3);
+				return;
+			}
+			// The Pagan top tier past the plan (improvement 3, WKB_MINOFF 67108864 off): the Undead Legion
+			// is researched at the Arcanum, which needs an Observatory, and neither is in the Pure Pagan
+			// Building Commission (24 games of 90 minutes: a Hall of Warriors in most, an Arcanum in none).
+			// Once a Black Mass or Hall of Warriors stands: the Observatory, then the Arcanum, as above
+			// (their cost kept back while the game would allow them), round the palace.
+			if (MinOff() & 67108864)
+				return;
+			const GameObjBlueprint* blackMass = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Black Mass");
+			const GameObjBlueprint* hall = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Hall Of Warriors");
+			if (!palace || !((blackMass && HasFoundation(me, blackMass)) || (hall && HasFoundation(me, hall))))
+				return;
+			for (const char* name : { "Observatory", "Arcanum" }) {
+				const GameObjBlueprint* bp = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name);
+				const GameObjBlueprint* fbp = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, std::string(name) + " Foundation");
+				const int cmd = gs->commands.names.getIndex(std::string("Build ") + name);
+				if (!bp || !fbp || cmd < 0)
+					return;
+				if (HasFoundation(me, bp) || HasFoundation(me, fbp))
+					continue; // (built or going up: the next)
+				if (!StampdownAllowedByCommand(&srv, gs->commands[cmd].stampdownObject ? gs->commands[cmd].stampdownObject : fbp, me))
+					return; // (not yet: the Arcanum waits for the Observatory)
+				const float cf = fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST), cw = fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), cg = fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST);
+				if (food < cf || wood < cw + 50.0f || gold < cg + 20.0f) {
+					if (planWaitSince < 0.0f && now >= planRestUntil)
+						planWaitSince = now;
+					if (planWaitSince >= 0.0f && now - planWaitSince > 300.0f) {
+						planWaitSince = -1.0f;
+						planRestUntil = now + 180.0f;
+					}
+					if (planWaitSince >= 0.0f) {
+						ai.reserveBuild[0] = cf;
+						ai.reserveBuild[1] = cw + 50.0f;
+						ai.reserveBuild[2] = cg + 20.0f;
+					}
+					if (thinks % 6 == 0)
+						g.log(BUILDERS, "top tier: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f)", name, cf, cw, cg, food, wood, gold);
+					return;
+				}
+				bool found = false;
+				Vector3 at, yaw(0, 0, 0);
+				for (float r = 30.0f; r <= 200.0f && !found; r += 10.0f)
+					for (int k = 0; k < 24 && !found; k++) {
+						const float a = k * 6.2831853f / 24.0f + r * 0.03f;
+						const Vector3 q(palace->position.x + r * std::sin(a), palace->position.y, palace->position.z + r * std::cos(a));
+						for (int t = 0; t < 4 && !found; t++)
+							if (StampdownPlan::getStampdownPlan(&srv, me, fbp, q, Vector3(0, t * 1.5707963f, 0)).status == StampdownPlan::Status::Valid) {
+								at = q;
+								yaw = Vector3(0, t * 1.5707963f, 0);
+								found = true;
+							}
+					}
+				if (!found) {
+					g.log(BUILDERS, "top tier: no site for %s", name);
+					return;
+				}
+				ServerGameObject* f = srv.stampdownObject(fbp, me, at, yaw, false, true);
+				if (!f)
+					return;
+				planFoundation = f->id;
+				planSince = now;
+				planWaitSince = -1.0f;
+				g.board.report("builders.topLaid", g.board.get("builders.topLaid") + 1);
+				g.log(BUILDERS, "top tier: %s laid at (%.0f, %.0f)", name, at.x, at.z);
 				sendBuilders(g, f, 3);
 				return;
 			}
@@ -374,7 +471,7 @@ namespace {
 					millRestUntil = now + 120.0f;
 					g.log(BUILDERS, "mill: %s at %s %u not saved for in 4 minutes (wood %.0f)", name, store->blueprint->name.c_str(), store->id, wood);
 				}
-				ai.woodReserve = millWaitSince >= 0.0f && !(MinOff() & 8388608) ? fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f : 0.0f;
+				ai.reserveBuild[1] = millWaitSince >= 0.0f && !(MinOff() & 8388608) ? fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f : 0.0f;
 				if (thinks % 6 == 0)
 					g.log(BUILDERS, "mill: %s for %d at %s %u waits for wood %.0f, gold %.0f", name, most, store->blueprint->name.c_str(), store->id, wood, gold);
 				return millWaitSince >= 0.0f; // (saving: the plan ahead waits too)
@@ -384,7 +481,7 @@ namespace {
 				if (p->isInteractable() && !ai.ministryHeld.count(p->id)) { peasant = p; break; }
 			if (!peasant)
 				return false;
-			ai.woodReserve = 0.0f; // (spent now)
+			ai.reserveBuild[1] = 0.0f; // (spent now)
 			millWaitSince = -1.0f;
 			// the site: as near the store as there is room, on the crowd's side
 			const Crowd& c = crowd[kind][store->id];
@@ -408,6 +505,7 @@ namespace {
 						}
 				}
 			if (bestScore == 1e9f) {
+				millNoSiteUntil = g.now() + 120.0f;
 				if (thinks % 6 == 0)
 					g.log(BUILDERS, "mill: no site for a %s at %s %u", name, store->blueprint->name.c_str(), store->id);
 				return false;
@@ -473,7 +571,8 @@ namespace {
 			if (!me)
 				return;
 			g_items.update(srv.gameSet.get());
-			me->aiController.woodReserve = 0.0f; // (millAhead keeps it while it saves)
+			for (float& r : me->aiController.reserveBuild)
+				r = 0.0f; // (millAhead and planAhead keep it while they save)
 			planAhead(g);
 			if (g_items.si < 0 || g_items.siCap < 0 || g_items.repair < 0)
 				return;
@@ -537,7 +636,14 @@ namespace {
 				lines.push_back("repair " + std::to_string(b) + " " + std::to_string(r.first) + " " + std::to_string(r.second));
 			if (millWaitSince >= 0.0f || millRestUntil > 0.0f)
 				lines.push_back("mill " + std::to_string(millWaitSince) + " " + std::to_string(millRestUntil) + " "
-					+ std::to_string(g.player() ? g.player()->aiController.woodReserve : 0.0f));
+					+ std::to_string(g.player() ? g.player()->aiController.reserveBuild[1] : 0.0f));
+			if (planWaitSince >= 0.0f || planRestUntil > 0.0f)
+				lines.push_back("pwait " + std::to_string(planWaitSince) + " " + std::to_string(planRestUntil));
+			if (millNoSiteUntil > 0.0f)
+				lines.push_back("millnosite " + std::to_string(millNoSiteUntil));
+			if (const ServerGameObject* me = g.player(); me && (me->aiController.reserveBuild[0] > 0.0f || me->aiController.reserveBuild[2] > 0.0f))
+				lines.push_back("reserve " + std::to_string(me->aiController.reserveBuild[0]) + " " + std::to_string(me->aiController.reserveBuild[1]) + " "
+					+ std::to_string(me->aiController.reserveBuild[2]));
 			if (planFoundation) {
 				std::string l = "plan " + std::to_string(planFoundation) + " " + std::to_string(planSince);
 				for (uint32_t id : planBuilders)
@@ -548,9 +654,19 @@ namespace {
 		void load(Government& g, const std::string& line) override {
 			unsigned b = 0, p = 0;
 			float since = 0.0f;
+			if (sscanf(line.c_str(), "pwait %f %f", &planWaitSince, &planRestUntil) == 2)
+				return;
+			if (sscanf(line.c_str(), "millnosite %f", &millNoSiteUntil) == 1)
+				return;
+			if (float r[3]; sscanf(line.c_str(), "reserve %f %f %f", &r[0], &r[1], &r[2]) == 3) {
+				if (ServerGameObject* me = g.player())
+					for (int i = 0; i < 3; i++)
+						me->aiController.reserveBuild[i] = r[i];
+				return;
+			}
 			if (float reserve = 0.0f; sscanf(line.c_str(), "mill %f %f %f", &millWaitSince, &millRestUntil, &reserve) == 3) {
 				if (ServerGameObject* me = g.player())
-					me->aiController.woodReserve = reserve;
+					me->aiController.reserveBuild[1] = reserve;
 				return;
 			}
 			if (line.rfind("plan ", 0) == 0) {
@@ -577,11 +693,119 @@ namespace {
 		uint8_t id() const override { return RESEARCH; }
 		float period() const override { return 15.0f; }
 
+		// The top tier (improvement 3, WKB_MINOFF 67108864 off): the researches that bring it, in this
+		// order, done as soon as one can be paid (not from a surplus: the scripts spend every stock as it
+		// comes in), and while one could be done but for its cost, that cost kept back from the scripts'
+		// purchases, 5 minutes at most, then 3 free. In 24 games of 90 minutes no AI had an Undead Legion,
+		// a Gunner, a Rocket Launcher or Michael, and Abaddon once. (Their costs from the game set's
+		// research commands, as the help gives them.)
+		float topWaitSince = -1.0f, topRestUntil = 0.0f;
+		// a top-tier research ordered: not again for 700 s (the sacrifices stay possible while their unit
+		// lives, one at a time: with Abaddon on the field "Sacrifice for Abaddon" was ordered every 30 s for
+		// half an hour, doing nothing, and no other research got a turn)
+		std::map<int, float> topOrdered;
+		bool topTier(Government& g, ServerGameObject* me) {
+			struct Top { const char* command; float cost[3]; };
+			static const Top TOP[] = {
+				{ "Research Undead Legion", { 800.0f, 0.0f, 200.0f } }, { "Research Sacrifice for Abaddon", { 0.0f, 0.0f, 200.0f } },
+				{ "Research Crusade", { 500.0f, 0.0f, 300.0f } }, // (the Statue of the Archangel needs it, or an Observatory)
+				{ "Research Sacrifice for Michael", { 0.0f, 0.0f, 0.0f } }, { "Research Celestial Gunpowder", { 0.0f, 100.0f, 300.0f } },
+				{ "Research Gunpowder", { 0.0f, 500.0f, 200.0f } }, { "Research Rocketry", { 0.0f, 700.0f, 200.0f } },
+			};
+			Server& srv = g.server;
+			const GameSet* gs = srv.gameSet.get();
+			std::vector<ServerGameObject*> idle, todo{ me };
+			while (!todo.empty()) {
+				ServerGameObject* o = todo.back();
+				todo.pop_back();
+				for (const auto& [t, children] : o->children)
+					for (CommonGameObject* c : children) {
+						auto* b = (ServerGameObject*)c;
+						if (b->deleted || b->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+							continue;
+						todo.push_back(b);
+						if (b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && !b->orderConfig.getCurrentOrder())
+							idle.push_back(b);
+					}
+			}
+			std::sort(idle.begin(), idle.end(), [](auto* a, auto* b) { return a->id < b->id; });
+			auto possible = [&](const Command& cmd, ServerGameObject* b) {
+				SrvScriptContext ctx(&srv, b);
+				auto _ = ctx.selectedObject.change(b);
+				return std::all_of(cmd.iconConditions.begin(), cmd.iconConditions.end(), [&](int eq) { return eq < 0 || gs->equations[eq]->booleval(&ctx); })
+					&& std::all_of(cmd.conditionsImpossible.begin(), cmd.conditionsImpossible.end(), [&](GSCondition* c) { return c->test->booleval(&ctx); });
+			};
+			const float now = g.now();
+			for (const Top& top : TOP) {
+				const int ci = gs->commands.names.getIndex(top.command);
+				if (ci < 0)
+					continue;
+				const Command& cmd = gs->commands[ci];
+				if (auto it = topOrdered.find(ci); it != topOrdered.end() && now - it->second < 700.0f)
+					continue;
+				for (ServerGameObject* b : idle) {
+					if (std::find(b->blueprint->offeredCommands.begin(), b->blueprint->offeredCommands.end(), &cmd) == b->blueprint->offeredCommands.end())
+						continue;
+					if (cmd.canBeExecuted(b)) {
+						cmd.execute(b, nullptr, Tags::ORDERASSIGNMODE_DO_FIRST);
+						topOrdered[ci] = now;
+						topWaitSince = -1.0f;
+						g.board.report("research.top", g.board.get("research.top") + 1);
+						g.log(RESEARCH, "top tier: %s at %s %u", top.command, b->blueprint->name.c_str(), b->id);
+						return true;
+					}
+					if (!possible(cmd, b))
+						continue;
+					// (possible but for its cost: kept back)
+					if (topWaitSince < 0.0f && now >= topRestUntil)
+						topWaitSince = now;
+					if (topWaitSince >= 0.0f && now - topWaitSince > 300.0f) {
+						topWaitSince = -1.0f;
+						topRestUntil = now + 180.0f;
+						g.log(RESEARCH, "top tier: %s not saved for in 5 minutes", top.command);
+					}
+					if (topWaitSince < 0.0f)
+						return false;
+					for (int r = 0; r < 3; r++)
+						me->aiController.reserveResearch[r] = top.cost[r];
+					if (thinks % 4 == 0)
+						g.log(RESEARCH, "top tier: saving for %s at %s %u", top.command, b->blueprint->name.c_str(), b->id);
+					return true;
+				}
+			}
+			return false;
+		}
+		void save(const Government& g, std::vector<std::string>& lines) const override {
+			const ServerGameObject* me = g.player();
+			if (topWaitSince >= 0.0f || topRestUntil > 0.0f || (me && (me->aiController.reserveResearch[0] > 0.0f || me->aiController.reserveResearch[1] > 0.0f || me->aiController.reserveResearch[2] > 0.0f)))
+				lines.push_back("top " + std::to_string(topWaitSince) + " " + std::to_string(topRestUntil) + " " + std::to_string(me ? me->aiController.reserveResearch[0] : 0.0f) + " "
+					+ std::to_string(me ? me->aiController.reserveResearch[1] : 0.0f) + " " + std::to_string(me ? me->aiController.reserveResearch[2] : 0.0f));
+			for (const auto& [ci, at] : topOrdered)
+				lines.push_back("topordered " + std::to_string(ci) + " " + std::to_string(at));
+		}
+		void load(Government& g, const std::string& line) override {
+			float r[3] = {};
+			int ci = 0;
+			float at = 0.0f;
+			if (sscanf(line.c_str(), "topordered %d %f", &ci, &at) == 2) {
+				topOrdered[ci] = at;
+				return;
+			}
+			if (sscanf(line.c_str(), "top %f %f %f %f %f", &topWaitSince, &topRestUntil, &r[0], &r[1], &r[2]) == 5)
+				if (ServerGameObject* me = g.player())
+					for (int i = 0; i < 3; i++)
+						me->aiController.reserveResearch[i] = r[i];
+		}
+
 		void think(Government& g) override {
 			if (MinOff() & 8) return;
 			Server& srv = g.server;
 			ServerGameObject* me = g.player();
 			if (!me || g.played() < 360.0f)
+				return;
+			for (float& r : me->aiController.reserveResearch)
+				r = 0.0f;
+			if (!(MinOff() & 67108864) && !(MinOff() & 524288) && topTier(g, me))
 				return;
 			// a surplus over what War and the reserves need; near the population limit (90 %), when
 			// fighters can't be trained any more, half that, military first (improvement 7: alone under
@@ -702,8 +926,16 @@ void EconomyNeeds(Government& g)
 	// below the whole game, so none of them was ever paid for
 	if (!(MinOff() & 524288) && g.played() > 480.0f)
 		goldNeeded = std::max(goldNeeded, 400.0);
+	// and for the top tier being saved for (improvement 3, WKB_MINOFF 67108864 off): its gold and a little,
+	// with more miners the dearer it is (saving 300 gold for Crusade, Belisar's gold stayed at 5-50 for
+	// 20 minutes with 3-4 miners asked for only while the income was under 20)
+	const float saving = (MinOff() & 67108864) ? 0.0f : std::max(me->aiController.reserveBuild[2], me->aiController.reserveResearch[2]);
+	if (saving > 0.0f)
+		goldNeeded = std::max(goldNeeded, (double)saving + 50.0);
 	g.board.report("economy.goldNeeded", goldNeeded);
-	const int want = goldNeeded > gold && income < 20.0 ? 3 + (g.personality.aggression > 0.5f ? 1 : 0) : goldNeeded <= gold || gold > 1500.0 ? 0 : -1;
+	int want = goldNeeded > gold && income < 20.0 ? 3 + (g.personality.aggression > 0.5f ? 1 : 0) : goldNeeded <= gold || gold > 1500.0 ? 0 : -1;
+	if (saving > 0.0f && gold < saving + 50.0)
+		want = std::min(8, 4 + (int)(saving / 100.0f));
 	if (want > 0)
 		g.board.ask(ECONOMY, "workers.gold", (float)want, 2.0f, gold < 200.0 ? 2.0f : 1.0f, false, now);
 	else if (want == 0)

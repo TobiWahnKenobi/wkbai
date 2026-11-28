@@ -1102,7 +1102,7 @@ void AIController::update()
 		bool ok = true;
 		for (int r = 0; r < 3; r++) {
 			// as canAffordObject: an AI's food kept back for the winter (wkbai's seasons) counts as spent
-			const float reserve = RES_ITEMS[r] == Tags::PDITEM_FOOD ? player->aiController.winterReserve : RES_ITEMS[r] == Tags::PDITEM_WOOD ? player->aiController.woodReserve : 0.0f;
+			const float reserve = (RES_ITEMS[r] == Tags::PDITEM_FOOD ? player->aiController.winterReserve : 0.0f) + player->aiController.ministryReserve(r);
 			if (cost[r] > 0.0f && player->getItem(RES_ITEMS[r]) < cost[r] + reserve) {
 				ok = false;
 				if (reserving)

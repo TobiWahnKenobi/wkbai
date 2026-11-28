@@ -2719,7 +2719,8 @@ bool ServerGameObject::canAffordObject(const GameObjBlueprint* blueprint)
 	const float foodReserve = aiController.winterReserve;
 	for (auto [resItem, costItem] : objectCostResourceItems) {
 		float cost = blueprint->getStartingItemValue(costItem);
-		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : resItem == Tags::PDITEM_WOOD ? aiController.woodReserve : 0.0f))
+		const int r = resItem == Tags::PDITEM_FOOD ? 0 : resItem == Tags::PDITEM_WOOD ? 1 : 2;
+		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f) + aiController.ministryReserve(r))
 			return false;
 	}
 	return true;
