@@ -29,6 +29,8 @@
 #pragma once
 
 #include <filesystem>
+#include <nlohmann/json.hpp>
+#include "Environment.h"
 #include <string>
 #include <vector>
 
@@ -119,6 +121,10 @@ namespace MapFolder {
 	// map.json's environment.latitude (degrees north, negative south) set in a map folder, the
 	// rest of map.json as it is (the map editor's Save); false when map.json can't be read or written
 	bool SetLatitude(const std::filesystem::path& folder, float latitudeDeg);
+	// map.json's environment.tides set in a map folder (null: removed), and the tide settings a
+	// map.json gives (EnvironmentSettings' tide fields; the rest default)
+	bool SetTides(const std::filesystem::path& folder, const nlohmann::json& tides);
+	EnvironmentSettings TideSettingsOf(const nlohmann::json& mapJson);
 	// a new game on a map folder: each of those onto `settings` where it still has the lobby's
 	// default (a setting the lobby changed stays the lobby's); how many were applied
 	int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& settings);

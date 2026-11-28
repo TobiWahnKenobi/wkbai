@@ -73,6 +73,7 @@
 #include "../util/FrameStats.h"
 #include "../util/LoadingProgress.h"
 #include "../Wind.h"
+#include "../Tide.h"
 
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
@@ -3263,6 +3264,29 @@ void ClientInterface::drawEnvironmentDebug()
 		ImGui::SameLine();
 		if (ImGui::Checkbox("Effects on the game", &effects))
 			send("windEffects", effects ? 1.0f : 0.0f);
+		ImGui::EndDisabled();
+	}
+	// ebb and tide (Tide.h): on and off, the open coast's range, the level now and its turns
+	{
+		ImGui::Separator();
+		if (g_tide.on)
+			ImGui::Text("tide %+.2f m (%s), springs %.2f; high in %.1f h, low in %.1f h", g_tide.level[0], g_tide.rate[0] > 0.0f ? "rising" : "falling",
+				g_tide.spring, g_tide.nextHigh, g_tide.nextLow);
+		else
+			ImGui::TextDisabled(client->tideActive ? "tides on, but no open sea on this map" : "tides off (the sea at the map's level)");
+		bool tidesOn = client->tideActive;
+		if (ImGui::Checkbox("Tides", &tidesOn))
+			send("tides", tidesOn ? 1.0f : 0.0f);
+		ImGui::BeginDisabled(!client->tideActive);
+		ImGui::SameLine();
+		// (sent once let go: each change works the tide's map out again)
+		static float range = -1.0f;
+		if (!ImGui::IsAnyItemActive() || range < 0.0f)
+			range = es.tideRange < 0.0f ? TIDE_OPEN_RANGE : es.tideRange;
+		ImGui::SetNextItemWidth(160);
+		ImGui::SliderFloat("Open coast's range", &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+		if (ImGui::IsItemDeactivatedAfterEdit())
+			send("tideRange", range);
 		ImGui::EndDisabled();
 	}
 	int scale = es.tempScale;

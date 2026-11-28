@@ -5,6 +5,8 @@
 #include "MapWater.h"
 #include "terrain.h"
 #include "WaterDesign.h"
+#include "Tide.h"
+#include "Environment.h"
 #include "gfx/DiligentWaterfalls.h"
 #include <algorithm>
 #include <cmath>
@@ -440,4 +442,59 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 		{ "dryWaterways", dryWays }, { "risingWaterways", risingWays }, { "dryRiverTiles", dryRiver }, { "waterfalls", falls.size() }, { "rapids", rapidsJ.size() },
 		{ "riverExits", exits.size() }, { "faults", faults } };
 	return out;
+}
+
+nlohmann::json MapWater::TideReport(Terrain& t, const EnvironmentSettings& s)
+{
+	using nlohmann::json;
+	json r;
+	const TideMap m = BuildTideMap(&t, s);
+	r["settings"] = { { "rangeM", s.tideRange >= 0.0f ? json(s.tideRange) : json("auto") }, { "lag", s.tideLag } };
+	if (!m.any()) {
+		r["tidal"] = false;
+		r["note"] = "no open sea (water reaching a good stretch of the map's edge): no tides; lakes and rivers have none";
+		return r;
+	}
+	r["tidal"] = true;
+	const WaterDesign* design = t.waterDesign.get();
+	json regions = json::array();
+	std::vector<int> tilesOf(TIDE_REGIONS, 0);
+	for (int z = 0; z < m.height; z++)
+		for (int x = 0; x < m.width; x++)
+			if (m.tidal(x, z))
+				tilesOf[m.region[(size_t)z * m.width + x]]++;
+	for (int i = 0; i < m.regions; i++) {
+		json g = { { "region", i }, { "letter", std::string(1, (char)('A' + i)) }, { "springRangeM", m.range[i] },
+			{ "neapRangeM", m.range[i] * (1.0f - TIDE_S2) / (1.0f + TIDE_S2) }, { "lag", m.lag[i] }, { "enclosed", m.enclosed[i] }, { "tidalTiles", tilesOf[i] } };
+		if (design && i < (int)design->seas.size())
+			g["name"] = design->seas[i].name;
+		regions.push_back(g);
+	}
+	r["regions"] = regions;
+	// spring low water: shape -1; neap low: -(1 + 0.37) / 2
+	const float neapLow = -0.5f * (1.0f + (1.0f - TIDE_S2) / (1.0f + TIDE_S2));
+	int tidal = 0, flatsSpring = 0, flatsNeap = 0, dries = 0, boatsLose = 0;
+	float most = 0.0f;
+	for (int z = t.edge; z < (int)t.height - (int)t.edge; z++)
+		for (int x = t.edge; x < (int)t.width - (int)t.edge; x++) {
+			const Terrain::Tile* tile = t.getTile(x, z);
+			if (!m.tidal(x, z) || !tile->fullOfWater || tile->slopedWater)
+				continue;
+			tidal++;
+			const float range = m.springRange(x, z);
+			most = std::max(most, range);
+			const float bed = std::min({ t.getVertex(x, z), t.getVertex(x + 1, z), t.getVertex(x, z + 1), t.getVertex(x + 1, z + 1) });
+			const float high = tile->waterLevel - bed;
+			flatsSpring += high > TIDE_WADE_DEPTH && high - range <= TIDE_WADE_DEPTH;
+			flatsNeap += high > TIDE_WADE_DEPTH && high + neapLow * range <= TIDE_WADE_DEPTH;
+			dries += high - range <= 0.0f;
+			boatsLose += high >= TIDE_BOAT_DRAFT && high - range < TIDE_BOAT_DRAFT;
+		}
+	r["tidalTiles"] = tidal;
+	r["mostSpringRangeM"] = most;
+	r["springLow"] = { { "flatsTiles", flatsSpring }, { "driesTiles", dries }, { "boatWaterLostTiles", boatsLose } };
+	r["neapLow"] = { { "flatsTiles", flatsNeap } };
+	r["about"] = "the map's sea level is spring high water; the tide only lowers it (two highs a game day, springs at new and full moon, neaps at the quarters: 37 %). "
+		"flats: too deep to wade at high water (1.5 m), wadeable at low; dries: the bed above the water at spring low; boatWaterLost: shallower than a boat's 0.8 m at spring low";
+	return r;
 }

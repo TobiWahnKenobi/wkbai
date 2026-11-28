@@ -31,6 +31,8 @@
 #include <map>
 #include <memory>
 #include "../Wind.h"
+#include "../WindWaves.h"
+#include "../Tide.h"
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -503,10 +505,78 @@ float3 WeatherGround(float3 albedo, float3 pos, float3 n)
 	return lerp(albedo, SnowColour(pos, s), s);
 }
 
-// the water's level up (flood) or down (drought), and its ice
+// The water design's sea regions (WaterDesign::seas, BuildWaveRegions) and the sea state the
+// wind makes (WindWaves.h, WaveField): per region the way each of the two wind seas runs (x, z)
+// and the design's height (z), the fixed lengths' amplitudes (m) of each sea in each region, the
+// lakes', the swell; the look by the wind; and the tide (Tide.h): each region's level now (m
+// below the map's water), its rate (m a game second: above 0 the flood)
+cbuffer WaveBuffer
+{
+	float4 WaveRegions[8];   // slot 0's way (x, z), the design's height, -
+	float4 WaveRegionsB[8];  // slot 1's way (x, z)
+	float4 WaveAmps[32];     // slot 0: [2 r], [2 r + 1]; slot 1: [16 + 2 r], [16 + 2 r + 1]
+	float4 LakeAmps[4];      // the lakes': slot 0 [0], [1]; slot 1 [2], [3]
+	float4 Swell[2];         // the way it comes from (x, z), its amplitude (m), -
+	float4 SeaLook;          // the fine ripples (0 glassy .. 1), the whitecaps (0 .. 1.6), the crests foam lower by, 1: the wind's sea
+	float4 TideLevel[2];     // the regions' levels now
+	float4 TideRate[2];      // their rates
+	float4 TideParams;       // on; the wet sand left above the water as it falls (m); the largest spring range on the map (m); -
+};
+Texture2D waveRegions0; // regions 1-4
+Texture2D waveRegions1; // regions 5-8
+// the tide's map (Tide.h, TideMap) per tile: the share of its region's range (0: no tide), the
+// high water's level (also on the land beside the tidal water; below -1e29: none)
+Texture2D<float2> tideTexture;
+
+// the regions' shares at a point: per texel fetches, bilinear between tiles (the domain shader
+// has no sampler)
+void RegionsAtTexel(float2 xz, out float4 r0, out float4 r1)
+{
+	float2 g = xz / 5 + TessParams.w - 0.5;
+	int2 i = (int2)floor(g);
+	float2 f = g - i;
+	int2 last = (int2)TessGrid.xy - 1;
+	int3 p00 = int3(clamp(i, 0, last), 0), p10 = int3(clamp(i + int2(1, 0), 0, last), 0);
+	int3 p01 = int3(clamp(i + int2(0, 1), 0, last), 0), p11 = int3(clamp(i + int2(1, 1), 0, last), 0);
+	r0 = lerp(lerp(waveRegions0.Load(p00), waveRegions0.Load(p10), f.x), lerp(waveRegions0.Load(p01), waveRegions0.Load(p11), f.x), f.y);
+	r1 = lerp(lerp(waveRegions1.Load(p00), waveRegions1.Load(p10), f.x), lerp(waveRegions1.Load(p01), waveRegions1.Load(p11), f.x), f.y);
+}
+// the tide's map at a point, bilinear (the high water's level from the nearest tiles that have one)
+float2 TideMapAt(float2 xz)
+{
+	float2 g = xz / 5 + TessParams.w - 0.5;
+	int2 i = (int2)floor(g);
+	float2 f = g - i;
+	int2 last = (int2)TessGrid.xy - 1;
+	float2 a = tideTexture.Load(int3(clamp(i, 0, last), 0)), b = tideTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0));
+	float2 c = tideTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)), d = tideTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0));
+	float factor = lerp(lerp(a.x, b.x, f.x), lerp(c.x, d.x, f.x), f.y);
+	float4 hw = float4(a.y, b.y, c.y, d.y);
+	float4 has = step(-1e29, hw);
+	float4 wt = has * float4((1 - f.x) * (1 - f.y), f.x * (1 - f.y), (1 - f.x) * f.y, f.x * f.y);
+	float total = dot(wt, 1);
+	return float2(factor, total > 1e-4 ? dot(wt, hw) / total : -1e30);
+}
+// the regions' level (or rate) by their shares (the first takes what the others leave)
+float RegionValue(float4 r0, float4 r1, float4 v0, float4 v1)
+{
+	float rest = saturate(1 - dot(r0, 1) - dot(r1, 1));
+	return dot(r0, v0) + dot(r1, v1) + rest * v0.x;
+}
+// how far the tide has lowered the water at a point now (m, 0 .. -3; 0 without the tides)
+float TideAt(float2 xz)
+{
+	if (TideParams.x <= 0)
+		return 0;
+	float4 r0, r1;
+	RegionsAtTexel(xz, r0, r1);
+	return TideMapAt(xz).x * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
+}
+
+// the water's level up (flood) or down (drought), and its ice; and the tide (TideAt)
 float3 WaterLevelPos(float3 pos)
 {
-	return pos + float3(0, WeatherParams.z, 0);
+	return pos + float3(0, WeatherParams.z + TideAt(pos.xz), 0);
 }
 
 // The sea's ice edge (Environment.cpp's SeaIceEdge, the same hash and noise, so the drawn ice is
@@ -962,8 +1032,9 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// (the flooded land's quads carry their depth plus 1000)
 	output.Flood = Depth > 500 ? 1 : 0;
 	Depth -= output.Flood * 1000;
-	Pos = WaterLevelPos(Pos);
-	Depth += WeatherParams.z;
+	const float rise = WeatherParams.z + TideAt(Pos.xz);
+	Pos.y += rise;
+	Depth += rise;
 	output.Pos = mul(float4(Pos, 1), Transform);
 	output.World = Pos;
 	output.Depth = Depth;
@@ -1048,85 +1119,94 @@ float2 ValueNoise2(float2 p)
 	return lerp(lerp(Hash2(i), Hash2(i + float2(1, 0)), u.x), lerp(Hash2(i + float2(0, 1)), Hash2(i + float2(1, 1)), u.x), u.y);
 }
 
-// The water design's sea regions (WaterDesign::seas, BuildWaveRegions): per region the way its
-// waves run (x, z) and their height; and each one's share of the waves per tile
-cbuffer WaveBuffer
+// One sea's waves in a region, its share of them added: the fixed lengths (WindWaves.h,
+// WAVE_LENGTHS: the wind changes only what each carries, so no phase ever slides), around the
+// sea's way. height: the amplitudes added (for the crests, the surf and the swash)
+void GerstnerSet(float2 xz, float2 dir, float4 a0, float4 a1, float gain, float weight, inout float3 offset, inout float3 n, inout float crest, inout float height)
 {
-	float4 WaveRegions[8];
-};
-Texture2D waveRegions0; // regions 1-4
-Texture2D waveRegions1; // regions 5-8
-
-// the regions' shares at a point: per texel fetches, bilinear between tiles (the domain shader
-// has no sampler)
-void RegionsAtTexel(float2 xz, out float4 r0, out float4 r1)
-{
-	float2 g = xz / 5 + TessParams.w - 0.5;
-	int2 i = (int2)floor(g);
-	float2 f = g - i;
-	int2 last = (int2)TessGrid.xy - 1;
-	int3 p00 = int3(clamp(i, 0, last), 0), p10 = int3(clamp(i + int2(1, 0), 0, last), 0);
-	int3 p01 = int3(clamp(i + int2(0, 1), 0, last), 0), p11 = int3(clamp(i + int2(1, 1), 0, last), 0);
-	r0 = lerp(lerp(waveRegions0.Load(p00), waveRegions0.Load(p10), f.x), lerp(waveRegions0.Load(p01), waveRegions0.Load(p11), f.x), f.y);
-	r1 = lerp(lerp(waveRegions1.Load(p00), waveRegions1.Load(p10), f.x), lerp(waveRegions1.Load(p01), waveRegions1.Load(p11), f.x), f.y);
-}
-
-// One region's waves, its share of them added: five long, smooth waves along its steady wind
-void GerstnerSet(float2 xz, float2 dir, float amp, float weight, inout float3 offset, inout float3 n, inout float crest)
-{
-	const float lengths[5] = { 34, 21, 13, 8.5, 5.6 };
-	const float share[5] = { 1, 0.55, 0.33, 0.2, 0.12 };
-	const float turn[5] = { 0, 0.5, -0.6, 1.0, -1.3 };
+	const float lengths[8] = { 96, 64, 43, 29, 19.5, 13, 8.7, 5.8 };
+	const float turn[8] = { 0, 0.35, -0.45, 0.6, -0.8, 1.0, -1.2, 1.4 };
+	float amps[8] = { a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w };
 	float t = GrassParams.z;
-	[unroll] for (int i = 0; i < 5; i++) {
-		float cs = cos(turn[i]), sn = sin(turn[i]);
-		float2 d = float2(dir.x * cs - dir.y * sn, dir.x * sn + dir.y * cs);
-		float k = 6.2831853 / lengths[i];
-		float w = sqrt(9.8 * k) * 0.6;
-		// wave groups: each wave's height rises and falls over 60-110 units by its own noise,
-		// drifting with the wind, so the sea never shows a repeating pattern
-		float group = ValueNoise2(xz / (60 + 12 * i) - dir * (t * 0.02) + i * 3.1).x;
-		float a = amp * share[i] * (0.4 + 1.2 * group);
-		float q = a > 1e-4 ? min(0.6 / (k * a * 5), 1.0) : 0;
-		float phase = k * dot(d, xz) - w * t + i * 1.7;
-		float sp = sin(phase), cp = cos(phase);
-		offset += weight * float3(q * a * d.x * cp, a * sp, q * a * d.y * cp);
-		n -= weight * float3(d.x * k * a * cp, q * k * a * sp, d.y * k * a * cp);
-		crest += weight * share[i] * sp;
+	// wave groups: each wave's height rises and falls over 60-110 units by smooth noise, drifting
+	// with the sea, so it never shows a repeating pattern
+	float2 group = ValueNoise2(xz / 75 - dir * (t * 0.02) + dir.yx * 3.1);
+	[unroll] for (int i = 0; i < 8; i++) {
+		float base = amps[i] * gain;
+		if (base > 1e-4) {
+			float cs = cos(turn[i]), sn = sin(turn[i]);
+			float2 d = float2(dir.x * cs - dir.y * sn, dir.x * sn + dir.y * cs);
+			float k = 6.2831853 / lengths[i];
+			float w = sqrt(9.8 * k) * 0.6;
+			float gr = 0.5 + 0.5 * sin(6.2831853 * ((i & 1) ? group.y : group.x) + i * 1.9);
+			float a = base * (0.4 + 1.2 * gr);
+			// (the sideways movement shared out so that the surface never folds: sum of k a q 0.6)
+			float q = min(0.6 / (k * a * 8), 1.0);
+			float phase = k * dot(d, xz) - w * t + i * 1.7;
+			float sp = sin(phase), cp = cos(phase);
+			offset += weight * float3(q * a * d.x * cp, a * sp, q * a * d.y * cp);
+			n -= weight * float3(d.x * k * a * cp, q * k * a * sp, d.y * k * a * cp);
+			crest += weight * a * sp;
+			height += weight * a;
+		}
 	}
 }
 
-void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, float4 r1, float lod, out float3 offset, out float3 normal, out float crest)
+// The swell (WindWaves.h): two long, low waves from the way a storm's sea ran, dying down
+void SwellSet(float2 xz, float4 s, float gain, float weight, inout float3 offset, inout float3 n, inout float height)
+{
+	float t = GrassParams.z;
+	[unroll] for (int i = 0; i < 2; i++) {
+		float len = i == 0 ? 140 : 104;
+		float a = s.z * gain * (i == 0 ? 0.8 : 0.55);
+		float k = 6.2831853 / len;
+		float w = sqrt(9.8 * k) * 0.6;
+		float2 d = i == 0 ? s.xy : normalize(s.xy + float2(-s.y, s.x) * 0.15);
+		float q = 0.3;
+		float phase = k * dot(d, xz) - w * t + i * 2.3;
+		float sp = sin(phase), cp = cos(phase);
+		offset += weight * float3(q * a * d.x * cp, a * sp, q * a * d.y * cp);
+		n -= weight * float3(d.x * k * a * cp, q * k * a * sp, d.y * k * a * cp);
+		height += weight * a;
+	}
+}
+
+void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, float4 r1, float lod, out float3 offset, out float3 normal, out float crest, out float height)
 {
 	// seas and lakes only (rivers get flowing ripples), fading in from the shore over 6 units of
-	// depth and out with the distance (lod). Each sea region's waves run along its own steady wind,
-	// and where regions meet their whole wave sets blend by the regions' shares (not their
-	// directions: the phase is direction . position, hundreds of units out, so turning it from
-	// tile to tile shifted the waves by whole wavelengths, terraced chevrons). The first region
-	// takes what the others leave (lakes, and every map without a design: the default wind).
-	// Near the shore the surf's bands run in along the depth. The waves' sideways movement is
-	// shared out so that the surface never folds (sum of k * a * q 0.6): the folds had drawn spikes.
+	// depth and out with the distance (lod). Each sea region's waves (both wind seas) run along
+	// their own ways, and where regions meet their whole wave sets blend by the regions' shares
+	// (not their directions: the phase is direction . position, hundreds of units out, so turning
+	// it from tile to tile shifted the waves by whole wavelengths, terraced chevrons). The first
+	// region takes what the others leave. Lakes have their own short-fetch sea (WindWaves.h).
 	float river = flow.a;
-	// (GrassParams.w: the lobby's wind, Wind.h: the waves higher in a strong wind, 1 at the
-	// reference speed and without it)
-	float amp = 0.55 * smoothstep(0.5, 6, depth) * (1 - river) * lod * lerp(LAKE_WAVES, 1, sea) * GrassParams.w;
+	float gain = smoothstep(0.5, 6, depth) * (1 - river) * lod;
 	float weights[8] = { r0.x, r0.y, r0.z, r0.w, r1.x, r1.y, r1.z, r1.w };
 	weights[0] += saturate(1 - dot(r0, 1) - dot(r1, 1));
 	offset = float3(0, 0, 0);
 	float3 n = float3(0, 1, 0);
-	crest = 0;
-	float height = 0;
-	[unroll] for (int r = 0; r < 8; r++) {
-		if (weights[r] > 0.004) {
-			GerstnerSet(xz, WaveRegions[r].xy, amp * WaveRegions[r].z, weights[r], offset, n, crest);
-			height += weights[r] * WaveRegions[r].z;
+	float crestSum = 0;
+	height = 0;
+	if (gain > 1e-4) {
+		[unroll] for (int r = 0; r < 8; r++) {
+			float wr = weights[r] * sea;
+			if (wr > 0.004) {
+				GerstnerSet(xz, WaveRegions[r].xy, WaveAmps[2 * r], WaveAmps[2 * r + 1], gain * WaveRegions[r].z, wr, offset, n, crestSum, height);
+				GerstnerSet(xz, WaveRegionsB[r].xy, WaveAmps[16 + 2 * r], WaveAmps[16 + 2 * r + 1], gain * WaveRegions[r].z, wr, offset, n, crestSum, height);
+			}
 		}
+		if (sea < 0.996) {
+			GerstnerSet(xz, WaveRegions[0].xy, LakeAmps[0], LakeAmps[1], gain, 1 - sea, offset, n, crestSum, height);
+			GerstnerSet(xz, WaveRegionsB[0].xy, LakeAmps[2], LakeAmps[3], gain, 1 - sea, offset, n, crestSum, height);
+		}
+		[unroll] for (int s = 0; s < 2; s++)
+			if (Swell[s].z * sea > 0.003)
+				SwellSet(xz, Swell[s], gain, sea, offset, n, height);
 	}
 	offset.y = max(offset.y, -0.7 * depth);
 	normal = normalize(n);
 	// 0 in the troughs, 1 at the highest crests (where the waves add up), none without waves
-	float a = amp * height;
-	crest = a > 1e-3 ? saturate(0.5 + 0.5 * crest / 1.4) * saturate(a / 0.25) : 0;
+	crest = height > 1e-3 ? saturate(0.5 + 0.5 * crestSum / (height * 0.75)) * saturate(height / 0.25) : 0;
 }
 
 // How much of the tessellation's detail is left at a point (as HS_LakeConst's factors): the
@@ -1185,11 +1265,11 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	// it bent at every triangle's edge, and the waves, surf and foam drew a sawtooth along them
 	float depth = max(pos.y - SmoothHeight(pos.xz), 0);
 	float3 offset, n;
-	float crest;
+	float crest, waveHeight;
 	o.Base = pos.xz;
 	float4 r0, r1;
 	RegionsAtTexel(pos.xz, r0, r1);
-	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest);
+	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest, waveHeight);
 	o.Flood = p[0].Flood;
 	pos += offset * (1 - 0.7 * o.Flood); // the shallow flood: hardly any waves
 	o.Pos = mul(float4(pos, 1), Transform);
@@ -1749,15 +1829,30 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// the waves' normal and crest again here, per pixel, from the same function (per vertex
 	// they were faceted)
 	float3 offset, wn;
-	float crest;
+	float crest, waveHeight;
 	float2 tuv = (base + BlobParams.w) * BlobParams.yz;
-	GerstnerWaves(base, depth, f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest);
+	float4 rs0 = waveRegions0.Sample(inpSampler, tuv), rs1 = waveRegions1.Sample(inpSampler, tuv);
+	GerstnerWaves(base, depth, f, sea, rs0, rs1, WaterLod(input.World), offset, wn, crest, waveHeight);
+	// the tidal current (Tide.h): the flood runs in towards the shore, the ebb out, carrying the
+	// ripples and the foam a few units (by the level: no endless drift, so nothing stretches)
+	float2 tideCarry = float2(0, 0);
+	if (TideParams.x > 0) {
+		float2 tf = TideMapAt(base);
+		if (tf.x > 0) {
+			float du = 5 * BlobParams.y, dv = 5 * BlobParams.z;
+			float cx = coastTexture.Sample(inpSampler, tuv + float2(du, 0)) - coastTexture.Sample(inpSampler, tuv - float2(du, 0));
+			float cz = coastTexture.Sample(inpSampler, tuv + float2(0, dv)) - coastTexture.Sample(inpSampler, tuv - float2(0, dv));
+			float2 shoreward = dot(float2(cx, cz), float2(cx, cz)) > 1e-8 ? -normalize(float2(cx, cz)) : float2(0, 0);
+			float level = tf.x * RegionValue(rs0, rs1, TideLevel[0], TideLevel[1]);
+			tideCarry = shoreward * (level / max(TideParams.z, 0.1) + 0.5) * 6 * saturate(tf.x);
+		}
+	}
 	// fine ripples on them, carried by the current on rivers: the sparkles and the rivers' look
 	float2 flow = fdir * f.z * WaterFlowParams.y * WaterFlowParams.x * river * FloodFlow();
 	const float cycle = 2.0;
 	float p0 = frac(FlowClock() / cycle), p1 = frac(FlowClock() / cycle + 0.5);
 	float w0 = 1 - abs(2 * p0 - 1);
-	float2 ruv = base * WaterParams.z * 3.0;
+	float2 ruv = (base - tideCarry) * WaterParams.z * 3.0;
 	float2 off0 = -flow * (p0 * cycle) * WaterParams.z * 3.0, off1 = -flow * (p1 * cycle) * WaterParams.z * 3.0;
 	float2 detail = FlowSlope(ruv, off0) * w0 + FlowSlope(ruv, off1) * (1 - w0);
 	float2 fine = normalTexture.Sample(cloudSampler, ruv * 3.7 + WaterRipples.zw * 4).xy - 0.5;
@@ -1811,7 +1906,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float turn = (length(ddx(along)) + length(ddy(along))) / max(length(ddx(base)) + length(ddy(base)), 1e-4);
 	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3);
 	float2 riverDetail = lerp(carried * 0.6 + fine * 0.15, channel, clean);
-	float2 seaDetail = detail * 0.3 + fine * 0.22;
+	// (in a calm the sea's surface is glassy: hardly a ripple, WindWaves.h)
+	float2 seaDetail = (detail * 0.3 + fine * 0.22) * lerp(0.08, 1, SeaLook.x);
 	float2 slope = lerp(seaDetail, riverDetail, river);
 	float3 n = normalize(wn + float3(slope.x, 0, slope.y));
 	float3 v = normalize(FogCamera.xyz - input.World);
@@ -1840,7 +1936,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// coordinates warped by a slower noise and drifting with the wind: nothing repeats (the
 	// ripple map had, every 24 units, and its shapes showed again and again over a wide sea)
 	float2 drift = float2(0.8, 0.6) * GrassParams.z * 0.6;
-	float2 wp = base - drift + (ValueNoise2(base / 31 + GrassParams.z * 0.02) - 0.5) * 14;
+	float2 wp = base - drift - tideCarry + (ValueNoise2(base / 31 + GrassParams.z * 0.02) - 0.5) * 14;
 	float fbm = ValueNoise2(wp / 7.0).x * 0.55 + ValueNoise2(wp / 3.1 + 5.3).y * 0.3 + ValueNoise2(wp / 1.3 + 9.7).x * 0.15;
 	// lacy edges from two fine layers of the ripple map (too small to show a pattern)
 	float lace = saturate(length(normalTexture.Sample(cloudSampler, wp * 0.21).xy - 0.5) * 3) * 0.6
@@ -1849,13 +1945,24 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (more of it in some stretches than others, by a slow noise: no regular pattern)
 	float foamPatch = smoothstep(0.25, 0.75, ValueNoise2(base / 45 - float2(0.8, 0.6) * GrassParams.z * 0.015 + 9.7).y);
 	// (the crests foam at a height that varies by region too, so the rows of whitecaps differ)
-	float crestAt = lerp(0.66, 0.82, ValueNoise2(base / 57 + 3.3).x);
-	// (whitecaps and surf at sea only: a lake laps at its shore)
-	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * smoothstep(0.15, 0.7, noise) * lerp(0.35, 1.2, foamPatch) * sea;
+	// (the stronger the wind, the lower: whitecaps everywhere in a gale, WindWaves.h)
+	float crestAt = lerp(0.66, 0.82, ValueNoise2(base / 57 + 3.3).x) - SeaLook.z;
+	// (whitecaps at sea, a few on a lake in a strong wind; as many as the wind makes)
+	// (with the lobby's wind: drawn out along it into streaks, as wind-blown foam lies)
+	float2 wd = normalize(WaveRegions[0].xy + float2(1e-4, 0));
+	float2 ws = float2(dot(wp, wd) * 0.45, dot(wp, float2(-wd.y, wd.x)));
+	float capStreak = ValueNoise2(ws / 2.6).x * 0.6 + ValueNoise2(ws / 1.1 + 2.1).y * 0.4;
+	float capNoise = lerp(smoothstep(0.15, 0.7, noise), smoothstep(0.3, 0.8, capStreak) * saturate(lace + 0.3), SeaLook.w);
+	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * capNoise * lerp(0.35, 1.2, foamPatch) * lerp(0.3 * (1 - river), 1, sea) * SeaLook.y;
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
-	float surf = saturate((sin(depth * 3 + GrassParams.z * 1.6) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea;
-	float swash = smoothstep(0.25, 0.0, depth);
+	// (as high as the waves: none on a glassy sea; the swash runs up and back with them, wider
+	// on a gently sloping shore)
+	float surf = saturate((sin(depth * 3 + GrassParams.z * 1.6) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * saturate(waveHeight / 0.2);
+	float beachSlope = length(float2(SmoothHeight(base + float2(1, 0)) - SmoothHeight(base - float2(1, 0)), SmoothHeight(base + float2(0, 1)) - SmoothHeight(base - float2(0, 1)))) * 0.5;
+	float band = (0.06 + 0.55 * waveHeight) * lerp(1.6, 0.7, saturate(beachSlope / 0.3));
+	float runUp = band * 0.5 * (0.5 + 0.5 * sin(GrassParams.z * 0.9 + base.x * 0.05 + base.y * 0.037 + ValueNoise2(base / 23).x * 4));
+	float swash = smoothstep(band, 0.0, depth - runUp) * lerp(0.35, 1, saturate(waveHeight / 0.15));
 	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
@@ -2118,6 +2225,44 @@ float3 TerrainSpecular(float3 n, float3 v, float roughness, float3 f0)
 	return d * gvis * f * nl / 4;
 }
 
+// The tide's shore (Tide.h): the ground between the high water's mark and the water now (the
+// flats the ebb has left: damp, darker, with shallow pools in their hollows) and the wet sand
+// just above the water while it falls (TideParams.y: the band it leaves, wider the faster it
+// falls). TideWet: how wet for the sheen (PS, the ground without an ORM map; with one, its
+// roughness lower)
+static float TideWet = 0;
+float3 TideGround(float3 albedo, float3 pos)
+{
+	TideWet = 0;
+	if (TideParams.x <= 0)
+		return albedo;
+	float2 tm = TideMapAt(pos.xz);
+	if (tm.y < -1e29)
+		return albedo;
+	float4 r0, r1;
+	RegionsAtTexel(pos.xz, r0, r1);
+	float level = tm.y + tm.x * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
+	float above = pos.y - level;
+	// (the flats on the tidal water's own tiles only: the land beside it gets the wet band)
+	float flats = smoothstep(0.08, -0.05, pos.y - tm.y) * saturate(tm.x * 4);
+	float fresh = smoothstep(0.12 + TideParams.y, 0, above) * step(-0.6, above);
+	float wet = max(flats * 0.55, fresh);
+	// pools in the flats' hollows (noise, more where the ground lies lower)
+	float poolNoise = ValueNoise2(pos.xz / 6).x * 0.7 + ValueNoise2(pos.xz / 2.3 + 4.1).y * 0.3;
+	float pool = flats * smoothstep(0.7, 0.76, poolNoise + 0.06 * saturate(1 - above)) * step(0.02, above);
+	TideWet = saturate(wet + pool);
+	float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+	float3 wetColour = max(lerp(lum.xxx, albedo, 1.25), 0) * 0.58;
+	// (the flats' sand and mud a touch grey-green where the sea lies on them twice a day)
+	wetColour = lerp(wetColour, float3(0.30, 0.31, 0.27) * (0.5 + lum), flats * 0.25);
+	albedo = lerp(albedo, wetColour, wet);
+	// (a pool: a film of water over the sand, a little darker and bluer; the sheen does the rest)
+	albedo = lerp(albedo, albedo * float3(0.62, 0.72, 0.78), pool * 0.6);
+	if (TerrainPbr != 0)
+		TerrainOrm.g = lerp(TerrainOrm.g, 0.12, TideWet);
+	return albedo;
+}
+
 // The ground with an ORM map, as the models' ModelLight puts it together: light the light on
 // the point (sun, sky, bounce; no albedo), sunVis how much of the sun reaches it (for the
 // highlight), vis how much it sees of the sky. A metal's reflectance its albedo's hue (at least
@@ -2152,6 +2297,7 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 	// the weather's ground colour (snow, wet, dry) before either light path: the sky light's
 	// branch below returns early
 	tex.rgb = WeatherGround(tex.rgb, input.FragPos, normalize(input.Norm));
+	tex.rgb = TideGround(tex.rgb, input.FragPos);
 
 	// The sky light (RenderSettings::skyGI, DiligentClouds): the sun's light with its shadows
 	// (the clouds' and static shadows only on it, deeper than the original's), the sky box's
@@ -2406,7 +2552,20 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		nrm = normalize(lerp(nrm, float3(0, 1, 0), kt));
 		ScreenMasks = 1 - k;
 	}
-	return ShadeTerrain(input, tex, nrm, input.Tangent, input.Bitangent);
+	float4 c = ShadeTerrain(input, tex, nrm, input.Tangent, input.Bitangent);
+	// the tide's wet sand and pools: the sky and the sun mirrored (the ground without an ORM map;
+	// with one the lighting's own, by its roughness)
+	if (TideWet > 0.01 && TerrainPbr == 0) {
+		float3 v = normalize(FogCamera.xyz - input.FragPos);
+		float3 wn = normalize(lerp(normalize(input.Norm), float3(0, 1, 0), 0.6));
+		float fres = 0.02 + 0.98 * pow(1 - saturate(dot(wn, v)), 5);
+		float3 r = reflect(-v, wn);
+		float cloud = CloudLight(input.FragPos);
+		float3 sky = SkyAlongAt(input.FragPos, r) * lerp(1, cloud, 0.5);
+		float glint = pow(saturate(dot(r, normalize(SunDirection))), 240) * GlintLight() * cloud;
+		c.rgb += GradeColour(sky * fres * 0.55 + glint * GlintTint() * 0.6) * TideWet * (1 - input.Fog);
+	}
+	return c;
 }
 
 // The dynamic GI's terrain albedo (DiligentGI): the whole map from straight above, the tiles'
@@ -2579,11 +2738,20 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	TerrainGrassBuilder grassStream;       // keeps the pictures and the tiles' shares between chunks
 	Terrain* grassTerrain = nullptr;
 	void streamGrass(IDeviceContext* ctx, std::vector<const Chunk*>& wanted, const Vector3& cam);
-	// the regions' waves into WaveBuffer (made with device the first time): the water design's
-	// ways, turned towards the lobby's prevailing wind (Wind.h) while it blows; again whenever
-	// that changes (once a game: the waves' phase jumps with their way)
+	// the sea state into WaveBuffer (made with device the first time), every frame: the wind's
+	// seas (WindWaves.h, waveField: each region's two seas along their ways, the water design's
+	// ways a quarter of it, the fixed lengths' amplitudes by the wind and the fetch), the swell,
+	// the look by the wind; and the tide's levels (g_tide)
 	void writeWaves(IRenderDevice* device, IDeviceContext* ctx, const Terrain* terrain);
-	bool wavesWindOn = false;
+	WaveField waveField;
+	WaveWaters waveWaters;
+	uint64_t wavesTicks = 0;
+	// the tide's map on the renderer's terrain (Tide.h: its own tiles, the server's ranges), made
+	// again when the client's changes (g_tide.serial, its map)
+	RefCntAutoPtr<ITexture> tideMap;
+	const TideMap* tideBuiltFrom = nullptr;
+	float tideMostRange = 0.0f;
+	void buildTideMap(IDeviceContext* ctx, Terrain* terrain);
 	// the wind field's shelter on the renderer's grid (g_windShelter sampled per tile), its revision
 	RefCntAutoPtr<ITexture> windShelterMap;
 	uint32_t windShelterRevision = ~0u;
@@ -2592,7 +2760,6 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	// patches move over instead of jumping
 	std::vector<float> shelterFrom, shelterTo, shelterShown;
 	uint64_t shelterBlendStart = 0, shelterLastUpload = 0;
-	Vector3 wavesWind;
 	// the HD ripple layers' offsets with the lobby's wind (integrated: its speed changes never jump them)
 	double ripple[4] = {};
 	// the water's maps from the terrain and its water design: made the first time, written again
@@ -2974,9 +3141,10 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_PIXEL, "rapidsTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "coastTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "windShelter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_PIXEL | tessStages, "waveRegions0", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_PIXEL | tessStages, "waveRegions1", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_PIXEL | tessStages, "WaveBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "waveRegions0", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "waveRegions1", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "WaveBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "tideTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverWidth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		// the dynamic clouds and the sky light (DiligentClouds)
@@ -3657,37 +3825,122 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	}
 	put(waveRegions[0], "wave regions (1-4)", "waveRegions0", W, H, TEX_FORMAT_RGBA8_UNORM, 4, regionHalves[0].data());
 	put(waveRegions[1], "wave regions (5-8)", "waveRegions1", W, H, TEX_FORMAT_RGBA8_UNORM, 4, regionHalves[1].data());
+	{
+		// the tide's map: none until the tides are on (TideParams.x 0)
+		const std::vector<float> none((size_t)W * H * 2, -1e30f);
+		std::vector<float> data = none;
+		for (size_t i = 0; i < (size_t)W * H; i++)
+			data[i * 2] = 0.0f;
+		put(tideMap, "tide map", "tideTexture", W, H, TEX_FORMAT_RG32_FLOAT, 8, data.data());
+		tideBuiltFrom = nullptr;
+	}
+	// the waters the wind's waves are worked out on (WindWaves.h): each tile land, fresh water or
+	// a sea region's (its largest share)
+	{
+		const WaterDesign* design = terrain->waterDesign.get();
+		waveWaters.width = (int)W;
+		waveWaters.height = (int)H;
+		waveWaters.regions = design ? std::clamp((int)design->seas.size(), 1, WaterDesign::MAX_SEA_REGIONS) : 1;
+		waveWaters.kind.assign((size_t)W * H, 0);
+		for (uint32_t z = 0; z < H; z++)
+			for (uint32_t x = 0; x < W; x++) {
+				const size_t t = (size_t)z * W + x;
+				if (!terrain->getTile((int)x, (int)z)->fullOfWater)
+					continue;
+				if (!sea[t]) {
+					waveWaters.kind[t] = 1;
+					continue;
+				}
+				int best = 0;
+				for (int r = 1; r < 8; r++)
+					if (regions[t * 8 + r] > regions[t * 8 + best])
+						best = r;
+				waveWaters.kind[t] = (uint8_t)(2 + std::min(best, waveWaters.regions - 1));
+			}
+		waveField = WaveField();
+	}
 	put(riverField, "river coordinates", "riverTexture", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_RGBA32_FLOAT, 16, field.data());
 	put(riverWidth, "river half width", "riverWidth", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_R32_FLOAT, 4, halfWidth.data());
 
 	writeWaves(device, ctx, terrain);
 }
 
+void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Terrain* terrain)
+{
+	// the renderer's terrain's own tiles (Extend map's copy is larger), the client's ranges and lags
+	tideBuiltFrom = g_tide.map.get();
+	TideMap m = BuildTideMap(terrain, EnvironmentSettings(), g_tide.map.get());
+	const uint32_t W = terrain->width, H = terrain->height;
+	std::vector<float> data((size_t)W * H * 2);
+	tideMostRange = 0.0f;
+	for (uint32_t z = 0; z < H; z++)
+		for (uint32_t x = 0; x < W; x++) {
+			const size_t i = (size_t)z * W + x;
+			const bool ok = m.width == (int)W && m.height == (int)H;
+			data[i * 2] = ok ? m.factor[i] : 0.0f;
+			data[i * 2 + 1] = ok ? m.high[i] : -1e30f;
+			if (ok)
+				tideMostRange = std::max(tideMostRange, m.springRange((int)x, (int)z));
+		}
+	TextureSubResData sub{ data.data(), (Uint64)W * 8 };
+	ctx->UpdateTexture(tideMap, 0, 0, Box{ 0, W, 0, H }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+}
+
 void DiligentEnhancedTerrainRenderer::Impl::writeWaves(IRenderDevice* device, IDeviceContext* ctx, const Terrain* terrain)
 {
-	// the regions' waves: the way they run (x, z) and their height; the first also where no
-	// region is (a design without regions, or none at all: the default wind). With the lobby's
-	// wind they run 60% along its prevailing way (the design's local seas keep some of their own)
-	float waves[WaterDesign::MAX_SEA_REGIONS * 4] = {};
+	// (layout: cbuffer WaveBuffer)
+	constexpr int REGIONS = 0, REGIONS_B = 8 * 4, AMPS = 16 * 4, LAKE = 48 * 4, SWELL = 52 * 4, LOOK = 54 * 4, LEVEL = 55 * 4, RATE = 57 * 4, PARAMS = 59 * 4;
+	float waves[60 * 4] = {};
 	const WaterDesign* design = terrain->waterDesign.get();
 	const std::vector<WaterDesign::SeaRegion> seas = design ? design->seas : std::vector<WaterDesign::SeaRegion>{ WaterDesign::SeaRegion() };
-	wavesWindOn = g_wind.on;
-	wavesWind = g_wind.prevailing;
+	// the sea state a step on (the real time: the sea builds and calms over seconds)
+	const uint64_t now = SDL_GetTicksNS();
+	const float dt = wavesTicks ? std::clamp((float)((now - wavesTicks) / 1e9), 0.0f, 0.25f) : 0.0f;
+	wavesTicks = now;
+	if (!waveWaters.kind.empty())
+		waveField.update(waveWaters, g_wind.on, g_wind.dir.x, g_wind.dir.z, g_wind.speed, dt);
 	for (int r = 0; r < WaterDesign::MAX_SEA_REGIONS; r++) {
 		const WaterDesign::SeaRegion& s = r < (int)seas.size() ? seas[r] : seas[0];
 		const float a = s.windDegrees * 3.14159265f / 180.0f;
-		float x = std::cos(a), z = std::sin(a);
-		if (wavesWindOn) {
-			x = 0.4f * x + 0.6f * wavesWind.x;
-			z = 0.4f * z + 0.6f * wavesWind.z;
-			const float l = std::sqrt(x * x + z * z);
-			if (l > 1e-3f) { x /= l; z /= l; }
-			else { x = wavesWind.x; z = wavesWind.z; }
+		for (int slot = 0; slot < 2; slot++) {
+			float x = std::cos(a), z = std::sin(a);
+			if (g_wind.on) {
+				// (the wind's sea along the wind, the design's way a quarter of it)
+				x = 0.25f * x + 0.75f * waveField.sea[slot].dirX;
+				z = 0.25f * z + 0.75f * waveField.sea[slot].dirZ;
+				const float l = std::sqrt(x * x + z * z);
+				if (l > 1e-3f) { x /= l; z /= l; }
+				else { x = waveField.sea[slot].dirX; z = waveField.sea[slot].dirZ; }
+			}
+			float* d = waves + (slot ? REGIONS_B : REGIONS) + r * 4;
+			d[0] = x;
+			d[1] = z;
+			d[2] = s.waves;
+			waveField.bands(slot, std::min(r, std::max(waveWaters.regions - 1, 0)), waves + AMPS + slot * 64 + r * 8);
 		}
-		waves[r * 4] = x;
-		waves[r * 4 + 1] = z;
-		waves[r * 4 + 2] = s.waves;
 	}
+	waveField.bands(0, 8, waves + LAKE);
+	waveField.bands(1, 8, waves + LAKE + 8);
+	for (int k = 0; k < 2; k++) {
+		waves[SWELL + k * 4] = waveField.swell[k].dirX;
+		waves[SWELL + k * 4 + 1] = waveField.swell[k].dirZ;
+		waves[SWELL + k * 4 + 2] = 0.5f * ShownHeight(waveField.swell[k].hs);
+	}
+	// the look: without the lobby's wind as before (ripples, whitecaps)
+	waves[LOOK] = g_wind.on ? waveField.ripples : 1.0f;
+	waves[LOOK + 1] = g_wind.on ? waveField.whitecaps : 1.0f;
+	waves[LOOK + 2] = g_wind.on ? waveField.crestShift : 0.0f;
+	waves[LOOK + 3] = g_wind.on ? 1.0f : 0.0f;
+	// the tide
+	const bool tide = g_tide.on && tideBuiltFrom && tideBuiltFrom == g_tide.map.get();
+	for (int r = 0; r < TIDE_REGIONS; r++) {
+		waves[LEVEL + r] = tide ? g_tide.level[r] : 0.0f;
+		waves[RATE + r] = tide ? g_tide.rate[r] : 0.0f;
+	}
+	waves[PARAMS] = tide ? 1.0f : 0.0f;
+	// (the wet sand the falling water leaves: about a minute and a half's fall, at most 0.4 m)
+	waves[PARAMS + 1] = tide ? std::min(std::max(-g_tide.rate[0], 0.0f) * 90.0f, 0.4f) : 0.0f;
+	waves[PARAMS + 2] = tideMostRange;
 	if (!waveBuffer) {
 		if (!device)
 			return;
@@ -4164,7 +4417,9 @@ void DiligentEnhancedTerrainRenderer::render()
 		}
 	}
 	// the waves' way, turned once the wind is known (and back without it)
-	if (_impl->waveBuffer && (g_wind.on != _impl->wavesWindOn || (g_wind.on && (g_wind.prevailing - _impl->wavesWind).sqlen2xz() > 1e-4f)))
+	if (_impl->tideMap && g_tide.on && g_tide.map && _impl->tideBuiltFrom != g_tide.map.get())
+		_impl->buildTideMap(ctx, terrain);
+	if (_impl->waveBuffer)
 		_impl->writeWaves(nullptr, ctx, terrain);
 	// 0 the plain colour (Off, or no texture), 1 the textured water, 2 the Original level
 	water[8] = !_impl->waterTexture || wq == RenderSettings::WATER_OFF ? 0.0f : originalWater ? 2.0f : 1.0f;

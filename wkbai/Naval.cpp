@@ -380,7 +380,11 @@ namespace {
 			float danger = 0.0f;
 			for (ServerGameObject* e : enemies)
 				danger += e->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING ? 120.0f : 40.0f;
-			const float score = d + danger + (d < 50.0f ? (50.0f - d) * 2.0f : 0.0f);
+			float score = d + danger + (d < 50.0f ? (50.0f - d) * 2.0f : 0.0f);
+			// the tide (Tide.h): not where the falling water leaves the ship aground before it is
+			// back out (two minutes on): deeper water a little further out is better
+			if (const float ahead = Server::instance->environment.tidalDepthAt(s.water, 120.0f); ahead > -999.0f && ahead < TIDE_BOAT_DRAFT + 0.2f)
+				score += 150.0f;
 			if (score < best) {
 				best = score;
 				f.landing = s.water;

@@ -1342,6 +1342,9 @@ local SETTINGS = {
 	-- windFrom 0 random, 1-8 N .. NW; windStrength 0 by the weather, 1-5 calm .. gale; its
 	-- effects on the game (wildfires, wind chill)
 	wind = 1, windFrom = 0, windStrength = 0, windVeers = 1, windEffects = 1,
+	-- ebb and tide (Tide.h): the open sea falls and rises twice a day by the moon; flats, units
+	-- cut off, boats aground; a game setting, the same for every player
+	tides = 1,
 	cheatMode = 0, -- the F9 panel (time of day, season, weather); skirmish against the AI only
 }
 skirmish.settings = {}
@@ -1739,6 +1742,11 @@ skirmish.windTab = function()
 		switch("windEffects", "Effects on the game", X(60), Y(618))
 		note(X(60), Y(680), { "Off: the wind is only seen." })
 	end
+	-- ebb and tide (Tide.h), with or without the wind
+	switch("tides", "Ebb and tide", X(60), Y(780))
+	note(X(60), Y(842), { "The open sea falls and rises twice a day, most at new and full moon",
+		"(springs), least at the quarters (neaps). At low tide units wade over",
+		"the flats; the rising water cuts them off; boats run aground." })
 	drawText(FONT_BUTTON, X(1000), Y(130), "Effects on the game", (s.wind ~= 0 and s.windEffects ~= 0) and WHITE or GREY, S)
 	note(X(1000), Y(190), {
 		"Wildfires (with the seasons: heatwaves and droughts) break out more",
@@ -2116,7 +2124,7 @@ local function drawLobby(multiplayer)
 	if skirmish.renaming then mouse.blocked = true end
 	if multiplayer then handleGuestRequests() end
 	title(T(multiplayer and "FRONT_END_MAIN_MENU_MULTIPLAYER" or "FRONT_END_LOBBY_TITLE_SKIRMISH"))
-	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind" }
+	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind & Tides" }
 	-- Valhalla: the Army Enlistment tab
 	local valhalla = skirmish.settings.mode == 1
 	if valhalla then labels[5] = T("FRONT_END_LOBBY_ARMIES") elseif skirmish.tab == 5 then skirmish.tab = 1 end

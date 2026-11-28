@@ -122,6 +122,11 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// wkbai's wind as the server last sent it (NETCLIMSG_WIND; its settings in environmentSettings):
 	// windActive false: the lobby's wind is off (the fixed look from before)
 	bool windActive = false;
+	// wkbai's tides as the server last sent them (NETCLIMSG_TIDE; the settings in
+	// environmentSettings): tideActive false: off (the sea at the map's level); tideSerial counts
+	// the messages (the tide's map worked out again)
+	bool tideActive = false;
+	int tideSerial = 0;
 	WindState wind;
 	// EXIT_TO_MAIN_MENU for this client's player (NETCLIMSG_EXIT_TO_MENU): a guest leaves the game
 	bool exitToMenu = false;

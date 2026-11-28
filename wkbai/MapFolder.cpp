@@ -2068,6 +2068,8 @@ namespace {
 		}
 		// the water by intent (MapWater.h): leaks, puddles, rising and dry rivers, the falls drawn
 		report["water"] = MapWater::Check(t, MapWater::SeaLevelOf(m.raw), warnings);
+		// the tides (Tide.h): the ranges by sea region, the flats and the boats' water at low water
+		report["tides"] = MapWater::TideReport(t, TideSettingsOf(m.raw));
 		// the ground by rule (MapMaterials.h): materials per vertex, then the edge-rule solver; the
 		// hand tiles stay
 		if (byMaterials) {
@@ -2805,6 +2807,77 @@ Result SaveFromEditor(Server& server, const Terrain* clientTerrain, const std::f
 	return r;
 }
 
+// map.json's environment.tides (Tide.h): "on", "range" (an open coast's spring range, m),
+// "lag" (the time of high water, 0-1 of a half day), "regions": [{ "region": 0-7 or "A"-"H",
+// "range", "lag" }] (a sea region's, as the water design paints them)
+static void TideDefaults(const json& e, std::vector<std::pair<std::string, float>>& out)
+{
+	if (!e.contains("tides") || !e["tides"].is_object())
+		return;
+	const json& t = e["tides"];
+	if (t.contains("on") && t["on"].is_boolean())
+		out.emplace_back("tides", t["on"].get<bool>() ? 1.0f : 0.0f);
+	if (t.contains("range") && t["range"].is_number())
+		out.emplace_back("tideRange", t["range"].get<float>());
+	if (t.contains("lag") && t["lag"].is_number())
+		out.emplace_back("tideLag", t["lag"].get<float>());
+	if (t.contains("regions") && t["regions"].is_array())
+		for (const json& r : t["regions"]) {
+			if (!r.is_object() || !r.contains("region"))
+				continue;
+			int i = -1;
+			const json& k = r["region"];
+			if (k.is_number_integer())
+				i = k.get<int>();
+			else if (k.is_string() && k.get<std::string>().size() == 1)
+				i = toupper((unsigned char)k.get<std::string>()[0]) - 'A';
+			if (i < 0 || i > 7)
+				continue;
+			if (r.contains("range") && r["range"].is_number())
+				out.emplace_back("tideRange" + std::to_string(i), r["range"].get<float>());
+			if (r.contains("lag") && r["lag"].is_number())
+				out.emplace_back("tideLag" + std::to_string(i), r["lag"].get<float>());
+		}
+}
+
+EnvironmentSettings TideSettingsOf(const json& mapJson);
+// (the header's plain json; here the ordered one)
+EnvironmentSettings TideSettingsOf(const nlohmann::json& plain)
+{
+	return TideSettingsOf(json::parse(plain.dump()));
+}
+
+EnvironmentSettings TideSettingsOf(const json& mapJson)
+{
+	EnvironmentSettings s;
+	std::vector<std::pair<std::string, float>> pairs;
+	if (mapJson.is_object() && mapJson.contains("environment") && mapJson["environment"].is_object())
+		TideDefaults(mapJson["environment"], pairs);
+	for (const auto& [name, value] : pairs)
+		s.apply(name, value);
+	return s;
+}
+
+bool SetTides(const fs::path& folder, const nlohmann::json& plain)
+{
+	const json tides = plain.is_null() ? json() : json::parse(plain.dump());
+	std::string text;
+	if (!ReadAll(folder / "map.json", text))
+		return false;
+	json j = json::parse(text, nullptr, false);
+	if (j.is_discarded() || !j.is_object())
+		return false;
+	if (!j.contains("environment") || !j["environment"].is_object())
+		j["environment"] = json::object();
+	if (tides.is_null())
+		j["environment"].erase("tides");
+	else
+		j["environment"]["tides"] = tides;
+	std::ofstream f(folder / "map.json", std::ios::binary);
+	f << j.dump(1) << "\n";
+	return (bool)f;
+}
+
 std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath)
 {
 	std::vector<std::pair<std::string, float>> out;
@@ -2858,6 +2931,7 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 		// the latitude (degrees north, negative south): the sun's path and the day's length
 		if (e.contains("latitude") && e["latitude"].is_number())
 			out.emplace_back("latitude", e["latitude"].get<float>());
+		TideDefaults(e, out);
 		if (const json s = e.value("seasons", json::object()); s.is_object()) {
 			if (s.contains("on"))
 				out.emplace_back("seasons", s["on"].get<bool>() ? 1.0f : 0.0f);
@@ -2954,6 +3028,11 @@ int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& se
 		if (n == "weatherMaxChange") return (float)s.weatherMaxChange;
 		if (n == "weatherTypes") return (float)s.weatherTypes;
 		if (n == "latitude") return s.latitude;
+		if (n == "tides") return (float)s.tides;
+		if (n == "tideRange") return s.tideRange;
+		if (n == "tideLag") return s.tideLag;
+		if (n.size() == 10 && n.compare(0, 9, "tideRange") == 0) return s.tideRegionRange[std::clamp(n[9] - '0', 0, 7)];
+		if (n.size() == 8 && n.compare(0, 7, "tideLag") == 0) return s.tideRegionLag[std::clamp(n[7] - '0', 0, 7)];
 		return -12345.0f;
 	};
 	const EnvironmentSettings lobbyDefault;

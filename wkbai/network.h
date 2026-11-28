@@ -203,6 +203,12 @@ enum NetClientMessages {
 	// coordinates). Whenever they change (a shot, refreezing, the ice gone), all of them to a
 	// client joining (after NETCLIMSG_ENVIRONMENT)
 	NETCLIMSG_ICE_HOLES,
+	// wkbai's ebb and tide (Tide.h): once when the game starts with the tides on, again when a
+	// setting changes, to a client joining: on (8 bits), the clock (day length 16 bits, start
+	// hour 8, day shift float), the moon (start season 8, phase 8, start float), the ranges and
+	// lags (map's range, lag, then per region range and lag: floats). Each client works out the
+	// level from the game time itself (Tide.h: no state)
+	NETCLIMSG_TIDE,
 };
 
 enum NetServerMessages {
