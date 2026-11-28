@@ -27,6 +27,10 @@ struct PlanNodeBlueprint {
 	// Returns True if completed (can go to next node).
 	// Returns False if not completed (must be reexecuted next time).
 	virtual bool execute(PlanNodeState* state, SrvScriptContext* ctx) = 0;
+	// Its state as numbers, and back (a save game's AI state: AIController::stateText); the
+	// node's own shape says how many it reads. Without any: none
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const {}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const { return true; }
 
 	// Create and read plan node from the gameset
 	static PlanNodeBlueprint* createFrom(const std::string& tag, GSFileParser& gsf, const GameSet& gs);
@@ -43,4 +47,7 @@ struct PlanNodeSequence {
 	State createState() const;
 	void reset(State* state) const;
 	bool execute(State* state, SrvScriptContext* ctx) const;
+	// the current node, then each node's state (PlanNodeBlueprint::saveState)
+	void saveState(const State* state, std::vector<double>& out) const;
+	bool loadState(State* state, const std::vector<double>& in, size_t& at) const;
 };

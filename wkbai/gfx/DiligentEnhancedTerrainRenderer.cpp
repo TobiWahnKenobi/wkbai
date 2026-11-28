@@ -2666,6 +2666,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 		IndexRange lakeRange, floodRange;
 	};
 	std::vector<Chunk> chunks;
+	bool chunksFullHeight = false; // their boxes widened to every height (updateHeightsIn, once)
 	std::vector<TexturePair> texturePairs;
 	RefCntAutoPtr<IBuffer> landIndices, lakeIndices;
 	bool indicesDirty = true; // the chunks' lists changed: the index buffers made again
@@ -3189,6 +3190,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		env.terrainGrid[2] = (int)terrain->edge;
 		env.rtTerrain = terrain;
 		env.rtTerrainVersion++;
+		env.rtTerrainAll = true;
 	}
 	// Extend map's colour field of the copy's vertices (PS: the near ring's pictures fade into it)
 	{
@@ -4102,6 +4104,78 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 	if (_impl->waterfalls)
 		_impl->waterfalls->rebuild();
 	dgfx->shadows.rtTerrainVersion++; // the ray-traced shadows' terrain
+	dgfx->shadows.rtTerrainAll = true;
+	return true;
+}
+
+bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, int z1)
+{
+	DiligentGfx* dgfx = (DiligentGfx*)gfx;
+	const int n = extended ? terrain->extendedTiles : 0;
+	if (x1 < x0 || z1 < z0 || x0 < 0 || z0 < 0 || x1 > (int)mapTerrain->width || z1 > (int)mapTerrain->height)
+		return updateHeights();
+	const uint64_t size = (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex);
+	if (size != _impl->trnVertexBuffer->GetDesc().Size)
+		return false;
+	if (extended) {
+		// the drawn copy's middle: these vertices as the map's
+		const int W = terrain->width;
+		for (int z = z0; z <= z1; z++)
+			for (int x = x0; x <= x1; x++) {
+				const size_t sI = (size_t)z * (mapTerrain->width + 1) + x, d = (size_t)(z + n) * (W + 1) + (x + n);
+				terrain->vertices[d] = mapTerrain->vertices[sI];
+				terrain->heightFraction[d] = mapTerrain->heightFraction.empty() ? 0 : mapTerrain->heightFraction[sI];
+			}
+	}
+	// in the drawn terrain's grid: the vertices; their normals take the next ones, so the tiles
+	// two out on each side
+	const int vx0 = x0 + n, vz0 = z0 + n, vx1 = x1 + n, vz1 = z1 + n;
+	const int tx0 = std::max(vx0 - 2, 0), tz0 = std::max(vz0 - 2, 0);
+	const int tx1 = std::min(vx1 + 1, (int)terrain->width - 1), tz1 = std::min(vz1 + 1, (int)terrain->height - 1);
+	if (tx1 >= tx0 && tz1 >= tz0) {
+		std::vector<EnhancedTerrainVertex> verts;
+		BuildEnhancedTerrainTiles(terrain, tx0, tz0, tx1, tz1, verts);
+		const size_t row = (size_t)(tx1 - tx0 + 1) * 4;
+		for (int z = tz0; z <= tz1; z++)
+			dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, ((uint64_t)z * terrain->width + tx0) * 4 * sizeof(EnhancedTerrainVertex),
+				row * sizeof(EnhancedTerrainVertex), &verts[(size_t)(z - tz0) * row], RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	}
+	if (_impl->heightMap) {
+		std::vector<float> heights((size_t)(vx1 - vx0 + 1) * (vz1 - vz0 + 1));
+		size_t i = 0;
+		for (int z = vz0; z <= vz1; z++)
+			for (int x = vx0; x <= vx1; x++)
+				heights[i++] = terrain->getVertex(x, z);
+		Box box{ (Uint32)vx0, (Uint32)(vx1 + 1), (Uint32)vz0, (Uint32)(vz1 + 1) };
+		TextureSubResData sub{ heights.data(), (Uint64)(vx1 - vx0 + 1) * 4 };
+		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	}
+	// the chunks' boxes: every height the map can have, as updateHeights (made so once)
+	if (!_impl->chunksFullHeight) {
+		for (Impl::Chunk& chunk : _impl->chunks) {
+			chunk.low.y = std::min(chunk.low.y, 0.0f);
+			chunk.high.y = std::max(chunk.high.y, 255.0f * terrain->scale);
+		}
+		_impl->chunksFullHeight = true;
+	}
+	// the waterfalls only when water is near (a fall's foot and top are measured on the ground)
+	if (_impl->waterfalls) {
+		bool water = false;
+		for (int z = std::max(vz0 - 2, 0); z <= std::min(vz1 + 1, (int)terrain->height - 1) && !water; z++)
+			for (int x = std::max(vx0 - 2, 0); x <= std::min(vx1 + 1, (int)terrain->width - 1) && !water; x++) {
+				const Terrain::Tile* t = terrain->getTile(x, z);
+				water = t && (t->fullOfWater || t->slopedWater || t->waterLevel > 0.0f);
+			}
+		if (water)
+			_impl->waterfalls->rebuild();
+	}
+	// the ray-traced shadows' terrain: these vertices
+	auto& env = dgfx->shadows;
+	env.rtTerrainVersion++;
+	if (env.rtTerrainRects.size() < 4096)
+		env.rtTerrainRects.push_back({ vx0, vz0, vx1, vz1 });
+	else
+		env.rtTerrainAll = true;
 	return true;
 }
 

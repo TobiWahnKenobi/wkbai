@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Trajectory.h"
+#include "util/DetMath.h"
 
 Vector3 Trajectory::getPosition(float time)
 {
@@ -22,8 +23,8 @@ Vector3 Trajectory::getDirection(float time)
 Vector3 Trajectory::getRotationAngles(float time)
 {
 	Vector3 dir = getDirection(time);
-	float ry = std::atan2(dir.x, -dir.z);
-	float rx = std::atan2(dir.y, -dir.len2xz());
+	float ry = dm::atan2(dir.x, -dir.z);
+	float rx = dm::atan2(dir.y, -dir.len2xz());
 	return Vector3(rx, ry, 0.0f);
 }
 

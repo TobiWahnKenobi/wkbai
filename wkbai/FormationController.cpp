@@ -1,4 +1,5 @@
 #include "FormationController.h"
+#include "util/DetMath.h"
 #include "gameset/gameset.h"
 
 #define _USE_MATH_DEFINES
@@ -63,7 +64,7 @@ static std::vector<std::pair<float, float>> formationPlaces(FormationType type, 
 				const int count = std::min(remaining, (int)(r * TWO_PI / sepX));
 				for (int i = 0; i < count; i++) {
 					const float angle = (float)(count - i) / count * TWO_PI;
-					places.emplace_back(std::sin(angle) * r, offset - std::cos(angle) * r);
+					places.emplace_back(dm::sin(angle) * r, offset - dm::cos(angle) * r);
 				}
 				remaining -= count;
 			}
@@ -238,7 +239,7 @@ static std::vector<std::pair<float, float>> placesOf(const ServerGameObject* for
 	// ends that way. The spacing shrinks towards the narrowest member's, no further.
 	float reach = 0.0f;
 	for (const auto& p : places)
-		reach = std::max(reach, std::hypot(p.first, p.second));
+		reach = std::max(reach, dm::hypot(p.first, p.second));
 	constexpr float KEEP_WITHIN = 25.0f;
 	if (reach > KEEP_WITHIN && (sepX > minX || sepY > minY)) {
 		const float f = KEEP_WITHIN / reach;
@@ -327,7 +328,7 @@ void FormationController::formUp()
 		for (float r = 2.5f; r <= 25.0f && !found; r += 2.5f)
 			for (int k = 0; k < 16 && !found; k++) {
 				const float a = k * TWO_PI_F / 16.0f;
-				formation->position = from + Vector3(std::sin(a) * r, 0.0f, std::cos(a) * r);
+				formation->position = from + Vector3(dm::sin(a) * r, 0.0f, dm::cos(a) * r);
 				if (allFree()) {
 					to = formation->position;
 					found = true;
@@ -472,7 +473,7 @@ bool FormationController::steer(const Vector3& dir, float dt)
 {
 	if (dir.sqlen2xz() < 1e-6f)
 		return holding;
-	const float want = std::atan2(dir.x, -dir.z);
+	const float want = dm::atan2(dir.x, -dir.z);
 	const float off = wrapAngle(want - formation->orientation.y);
 	const float now = Server::instance ? Server::instance->timeManager.currentTime : 0.0f;
 	if (!wasMarching) {
@@ -535,15 +536,15 @@ void FormationController::disband(ServerGameObject* formation)
 
 void FormationController::faceMembersWay(ServerGameObject* formation)
 {
-	// (headings: 0 faces -z, atan2(x, -z): the mean of the members' unit vectors)
+	// (headings: 0 faces -z, dm::atan2(x, -z): the mean of the members' unit vectors)
 	float sx = 0.0f, cz = 0.0f;
 	for (auto& [unitType, units] : formation->children)
 		for (CommonGameObject* unit : units) {
-			sx += std::sin(unit->orientation.y);
-			cz += std::cos(unit->orientation.y);
+			sx += dm::sin(unit->orientation.y);
+			cz += dm::cos(unit->orientation.y);
 		}
 	if (sx * sx + cz * cz > 1e-6f)
-		formation->setOrientation(Vector3(0.0f, std::atan2(sx, cz), 0.0f));
+		formation->setOrientation(Vector3(0.0f, dm::atan2(sx, cz), 0.0f));
 }
 
 bool FormationController::shareDamage(ServerGameObject* member, float drop)
@@ -640,7 +641,7 @@ void FormationController::faceAttackers()
 	const Vector3 dir = sum / (float)count - formation->position;
 	if (dir.sqlen2xz() < 1.0f)
 		return;
-	const float want = std::atan2(dir.x, -dir.z);
+	const float want = dm::atan2(dir.x, -dir.z);
 	float off = std::fmod(want - formation->orientation.y, 6.2831855f);
 	if (off > 3.14159265f) off -= 6.2831855f;
 	if (off < -3.14159265f) off += 6.2831855f;
@@ -653,7 +654,7 @@ void FormationController::faceAttackers()
 Vector3 FormationController::trackPoint(float s) const
 {
 	const float h = formation->orientation.y;
-	const Vector3 forward(std::sin(h), 0.0f, -std::cos(h));
+	const Vector3 forward(dm::sin(h), 0.0f, -dm::cos(h));
 	Vector3 from = formation->position;
 	from.y = 0.0f;
 	auto flat = [](Vector3 v) { v.y = 0.0f; return v; };
@@ -698,7 +699,7 @@ Vector3 FormationController::trackPoint(float s) const
 void FormationController::seedTrail(float length)
 {
 	const float h = formation->orientation.y;
-	const Vector3 forward(std::sin(h), 0.0f, -std::cos(h));
+	const Vector3 forward(dm::sin(h), 0.0f, -dm::cos(h));
 	trail.clear();
 	for (int k = (int)std::ceil(length); k >= 1; k--)
 		trail.push_back(formation->position - forward * (float)k);
@@ -852,7 +853,7 @@ void FormationController::update()
 		const Matrix m = formation->getWorldMatrix();
 		const Vector3 rx = Vector3(1, 0, 0).transform(m) - Vector3(0, 0, 0).transform(m);
 		const float h = formation->orientation.y;
-		if (rx.x * std::cos(h) + rx.z * std::sin(h) < 0.0f)
+		if (rx.x * dm::cos(h) + rx.z * dm::sin(h) < 0.0f)
 			rightSign = -1.0f;
 	}
 	auto trackPlace = [&](const std::pair<float, float>& p, float ahead, const ServerGameObject* member) {
@@ -860,7 +861,7 @@ void FormationController::update()
 		const Vector3 c = trackPoint(s);
 		Vector3 t = (trackPoint(s + cornerHalf) - trackPoint(s - cornerHalf)).normal2xz();
 		if (t.sqlen2xz() < 0.5f)
-			t = Vector3(std::sin(formation->orientation.y), 0.0f, -std::cos(formation->orientation.y));
+			t = Vector3(dm::sin(formation->orientation.y), 0.0f, -dm::cos(formation->orientation.y));
 		Vector3 v = c + Vector3(-t.z, 0.0f, t.x) * (p.first * rightSign);
 		if (Server* srv = Server::instance; srv && srv->terrain) {
 			const auto [w, h] = srv->terrain->getPlayableArea();
@@ -904,7 +905,7 @@ void FormationController::update()
 			}
 			const Vector3 dir = face - end;
 			if (dir.sqlen2xz() > 0.01f) {
-				const float heading = std::atan2(dir.x, -dir.z);
+				const float heading = dm::atan2(dir.x, -dir.z);
 				const float turn = std::abs(wrapAngle(heading - formation->orientation.y));
 				if (remaining < std::max(halfWidth + 5.1f, turn * halfWidth + 1.0f)) {
 					wheelingIn = true;
@@ -1022,7 +1023,7 @@ void FormationController::update()
 			member->formationPace = 1.0f;
 			float face = formation->orientation.y;
 			if (type == FormationType::Orb && (slot - centre).sqlen2xz() > 0.25f)
-				face = std::atan2(slot.x - centre.x, -(slot.z - centre.z));
+				face = dm::atan2(slot.x - centre.x, -(slot.z - centre.z));
 			if (member->orientation.y != face)
 				member->setOrientation(Vector3(0, face, 0));
 		}

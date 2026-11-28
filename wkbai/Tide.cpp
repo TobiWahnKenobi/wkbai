@@ -5,6 +5,7 @@
 #include "Environment.h"
 #include "WaterDesign.h"
 #include "terrain.h"
+#include "util/DetMath.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -30,8 +31,8 @@ float TideShape(const EnvironmentSettings& s, float time, float lag)
 {
 	const double d = TideDays(s, time);
 	const double m = s.moonAge(time);
-	const double moon = std::cos(2.0 * TWO_PI * (d - m - lag));
-	const double sun = std::cos(2.0 * TWO_PI * (d - lag));
+	const double moon = dm::cos(2.0 * TWO_PI * (d - m - lag));
+	const double sun = dm::cos(2.0 * TWO_PI * (d - lag));
 	return (float)(((moon + TIDE_S2 * sun) / (1.0 + TIDE_S2) - 1.0) * 0.5);
 }
 
@@ -43,7 +44,7 @@ float TideShapeRate(const EnvironmentSettings& s, float time, float lag)
 float TideSpringFactor(const EnvironmentSettings& s, float time)
 {
 	const double m = s.moonAge(time);
-	return (float)(std::sqrt(1.0 + TIDE_S2 * TIDE_S2 + 2.0 * TIDE_S2 * std::cos(2.0 * TWO_PI * m)) / (1.0 + TIDE_S2));
+	return (float)(std::sqrt(1.0 + TIDE_S2 * TIDE_S2 + 2.0 * TIDE_S2 * dm::cos(2.0 * TWO_PI * m)) / (1.0 + TIDE_S2));
 }
 
 float TideNextTurn(const EnvironmentSettings& s, float time, float lag, bool high)

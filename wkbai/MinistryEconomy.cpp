@@ -27,6 +27,7 @@
 #include "gameset/Commission.h"
 #include "gameset/finder.h"
 #include "gameset/position.h"
+#include "util/DetMath.h"
 #include <algorithm>
 #include <cmath>
 #include <sstream>
@@ -214,7 +215,7 @@ namespace {
 					for (float r = 30.0f; r <= 200.0f && !found; r += 10.0f)
 						for (int k = 0; k < 24 && !found; k++) {
 							const float a = k * 6.2831853f / 24.0f + r * 0.03f;
-							const Vector3 q(palace->position.x + r * std::sin(a), palace->position.y, palace->position.z + r * std::cos(a));
+							const Vector3 q(palace->position.x + r * dm::sin(a), palace->position.y, palace->position.z + r * dm::cos(a));
 							for (int t = 0; t < 4 && !found; t++)
 								if (StampdownPlan::getStampdownPlan(&srv, me, fbp, q, Vector3(0, t * 1.5707963f, 0)).status == StampdownPlan::Status::Valid) {
 									site.position = q;

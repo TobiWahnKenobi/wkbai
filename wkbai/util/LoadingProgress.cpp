@@ -146,6 +146,10 @@ std::function<void()> g_pump;
 std::thread::id g_mainThread;
 bool g_inFrame = false, g_pumping = false;
 uint64_t g_lastPumpNs = 0;
+std::function<void()> g_workerPump;
+std::thread::id g_workerThread;
+bool g_workerPumping = false;
+uint64_t g_lastWorkerPumpNs = 0;
 
 double nowMs() { return (SDL_GetTicksNS() - g_startNs) / 1e6; }
 
@@ -419,14 +423,38 @@ void LoadingSetInFrame(bool inFrame)
 	g_inFrame = inFrame;
 }
 
+void LoadingSetWorkerPump(std::function<void()> pump)
+{
+	std::lock_guard<std::mutex> lock(g_mutex);
+	g_workerPump = std::move(pump);
+	g_workerThread = g_workerPump ? std::this_thread::get_id() : std::thread::id();
+}
+
 void LoadingTick()
 {
 	std::function<void()> pump;
+	bool worker = false;
 	{
 		std::lock_guard<std::mutex> lock(g_mutex);
-		if (!g_active || !g_pump || std::this_thread::get_id() != g_mainThread)
+		if (g_workerPump && std::this_thread::get_id() == g_workerThread) {
+			pump = g_workerPump;
+			worker = true;
+		}
+		else if (!g_active || !g_pump || std::this_thread::get_id() != g_mainThread)
 			return;
-		pump = g_pump;
+		else
+			pump = g_pump;
+	}
+	if (worker) {
+		// (only this thread touches these)
+		const uint64_t now = SDL_GetTicksNS();
+		if (g_workerPumping || now - g_lastWorkerPumpNs < 33000000ull)
+			return;
+		g_workerPumping = true;
+		pump();
+		g_workerPumping = false;
+		g_lastWorkerPumpNs = SDL_GetTicksNS();
+		return;
 	}
 	if (g_inFrame || g_pumping)
 		return;

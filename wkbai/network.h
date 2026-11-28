@@ -203,6 +203,14 @@ enum NetClientMessages {
 	// coordinates). Whenever they change (a shot, refreezing, the ice gone), all of them to a
 	// client joining (after NETCLIMSG_ENVIRONMENT)
 	NETCLIMSG_ICE_HOLES,
+	// Lockstep multiplayer (Server::LockNet), the host to a guest: a kind, then its data:
+	// 'P' <JSON>: the level to load while the host loads its (the clients, the fingerprint; 'F'
+	// <file> before it: a save game's file); 'B' <JSON>: the game's start (QuickStartMenu,
+	// SetUpLockstepGame); 'T' <turn>: one step's
+	// messages; 'K' <turn>...: many (a late guest's catch-up); 'D' <step> <reason>: the game went
+	// out of sync (or another reason to stop), it stops there. A turn: <step u32> <count u16>, then
+	// per message <client u8> <length u16> <bytes>
+	NETCLIMSG_LOCKSTEP,
 	// wkbai's ebb and tide (Tide.h): once when the game starts with the tides on, again when a
 	// setting changes, to a client joining: on (8 bits), the clock (day length 16 bits, start
 	// hour 8, day shift float), the moon (start season 8, phase 8, start float), the ranges and
@@ -260,6 +268,11 @@ enum NetServerMessages {
 	// Agent control on (1) or off (0) at this client, sent after its hello and whenever it changes;
 	// recorded, so a replay shows it too
 	NETSRVMSG_AGENT_STATE,
+	// Lockstep multiplayer, a guest to the host: 'C' <message>: its own client's message, for
+	// a turn; 'R' <hash u64> <fingerprint>: it has set the game up (its state's hash at step 0);
+	// 'A' <steps u32> <hashed u8> <hash step u32> <hash u64>: the steps it has played, and the
+	// state's hash at a step (Server::stateHash, every LockNet::hashEvery steps)
+	NETSRVMSG_LOCKSTEP,
 };
 
 struct NetPacketWriter {
@@ -324,6 +337,14 @@ struct NetLink {
 
 	//int beginRead() = 0;
 	//void endRead() = 0;
+};
+
+// A client of nobody: what a lockstep game's server has for the other peers' clients (their
+// own servers send them their game), sends go nowhere, nothing comes
+struct NetNullLink : NetLink {
+	bool available() override { return false; }
+	NetPacket receive() override { return NetPacket(std::string()); }
+	void send(const NetPacket&) override {}
 };
 
 struct NetLocalLink : NetLink {

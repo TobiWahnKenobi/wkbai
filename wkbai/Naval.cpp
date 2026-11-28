@@ -22,6 +22,7 @@
 #include "gameset/ScriptContext.h"
 #include "gameset/command.h"
 #include "gameset/gameset.h"
+#include "util/DetMath.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -618,7 +619,7 @@ namespace {
 		for (float r = 40.0f; r <= 150.0f; r += 10.0f)
 			for (int k = 0; k < 16; k++) {
 				const float a = k * 6.2831853f / 16.0f;
-				Vector3 p(st.home.x + r * std::sin(a), 0.0f, st.home.z + r * std::cos(a));
+				Vector3 p(st.home.x + r * dm::sin(a), 0.0f, st.home.z + r * dm::cos(a));
 				p = TileCentre(TileX(p.x), TileX(p.z));
 				if (!InMap(TileX(p.x), TileX(p.z)) || MovementController::terrainRegion(landCls, TileX(p.x), TileX(p.z)) != homeRegion)
 					continue;
@@ -1324,7 +1325,7 @@ namespace {
 		for (float r = 10.0f; r <= 90.0f; r += 8.0f)
 			for (int k = 0; k < 16; k++) {
 				const float a = k * 6.2831853f / 16.0f + r * 0.05f;
-				Vector3 p(at.x + r * std::sin(a), 0.0f, at.z + r * std::cos(a));
+				Vector3 p(at.x + r * dm::sin(a), 0.0f, at.z + r * dm::cos(a));
 				const int tx = TileX(p.x), tz = TileX(p.z);
 				if (!InMap(tx, tz) || MovementController::terrainRegion(cls, tx, tz) != region)
 					continue;
@@ -1695,7 +1696,7 @@ namespace {
 			for (float r = 20.0f; r <= 250.0f && p.x == 0.0f; r += 10.0f)
 				for (int k = 0; k < 24 && p.x == 0.0f; k++) {
 					const float a = k * 6.2831853f / 24.0f + r * 0.03f;
-					const int tx = TileX(home->position.x + r * std::sin(a)), tz = TileX(home->position.z + r * std::cos(a));
+					const int tx = TileX(home->position.x + r * dm::sin(a)), tz = TileX(home->position.z + r * dm::cos(a));
 					if (!InMap(tx, tz) || MovementController::terrainRegion(cls, tx, tz) != homeRegion)
 						continue;
 					const Vector3 q = TileCentre(tx, tz);
@@ -2333,7 +2334,7 @@ namespace Naval {
 		for (float r = 20.0f; r <= 250.0f; r += 10.0f) {
 			for (int k = 0; k < 24; k++) {
 				const float a = k * 6.2831853f / 24.0f;
-				Vector3 p(home->position.x + r * std::sin(a), 0.0f, home->position.z + r * std::cos(a));
+				Vector3 p(home->position.x + r * dm::sin(a), 0.0f, home->position.z + r * dm::cos(a));
 				const int tx = TileX(p.x), tz = TileX(p.z);
 				if (!InMap(tx, tz) || MovementController::terrainRegion(landCls, tx, tz) != homeRegion)
 					continue;
