@@ -27,6 +27,15 @@ SIM_FILES = [
     'MinistryEconomy.cpp', 'MinistryIntelligence.cpp', 'MinistryTactics.cpp', 'MinistryWar.cpp',
     'gameset/actions.cpp', 'gameset/finder.cpp', 'gameset/position.cpp', 'gameset/values.cpp',
     'gameset/Footprint.cpp', 'gameset/Plan.cpp', 'gameset/ScriptContext.cpp',
+    # the sun, the moon and the temperatures (ComputeSun: daylight, the AI's weather); the water a map
+    # loads with (Terrain::floodfillWater: the tiles movement reads) and the designed current
+    'Environment.cpp', 'terrain.cpp', 'WaterDesign.cpp',
+    # the objects' world matrices (CommonGameObject::getWorldMatrix: orders, formations, positions)
+    'util/vecmat.cpp', 'common.h',
+    # map compiling: every player compiles a map folder from its map.json, and lockstep's map
+    # fingerprint compares the results (the checks' and previews' reports may carry "// det:")
+    'MapTerrain.cpp', 'MapWater.cpp', 'MapObjects.cpp', 'MapMaterials.cpp', 'MapFolder.cpp',
+    # the tide (Tide.h: its level, the per-region map; boats aground, units cut off)
     'Tide.cpp',
 ]
 

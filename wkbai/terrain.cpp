@@ -8,6 +8,7 @@
 #include "Tide.h"
 #include "file.h"
 #include "util/util.h"
+#include "util/DetMath.h"
 #include "util/GSFileParser.h"
 #include "util/StriCompare.h"
 #include "gfx/bitmap.h"
@@ -899,7 +900,7 @@ void Terrain::floodfillWater()
 				const float t = a > b ? (a - below) / (a - b) : 0.0f;
 				const Vector3 p = way.points[i - 1] + (way.points[i] - way.points[i - 1]) * t;
 				const float sx = way.points[i].x - way.points[i - 1].x, sz = way.points[i].z - way.points[i - 1].z;
-				const float len = std::max(std::hypot(sx, sz), 1e-4f);
+				const float len = std::max(dm::hypot(sx, sz), 1e-4f);
 				dams.push_back({ p.x, p.z, sx / len, sz / len, OutletZone(way.width * 0.5f) });
 			}
 		}
@@ -1039,7 +1040,7 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 				for (int vx = vx0; vx <= vx1; vx++) {
 					const float px = (vx - (int)edge) * 5.0f, pz = (vz - (int)edge) * 5.0f;
 					const float t = len2 > 1e-6f ? std::clamp(((px - a.x) * sx + (pz - a.z) * sz) / len2, 0.0f, 1.0f) : 0.0f;
-					const float d = std::hypot(px - (a.x + sx * t), pz - (a.z + sz * t));
+					const float d = dm::hypot(px - (a.x + sx * t), pz - (a.z + sz * t));
 					const size_t k = (size_t)vz * VW + vx;
 					if (d <= reach && d < nearest[k]) {
 						nearest[k] = d;

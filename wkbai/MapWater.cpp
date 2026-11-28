@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapWater.h"
+#include "util/DetMath.h"
 #include "terrain.h"
 #include "WaterDesign.h"
 #include "Tide.h"
@@ -44,7 +45,7 @@ namespace {
 	const char* Compass(float dx, float dz)
 	{
 		static const char* names[8] = { "east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east" };
-		float a = std::atan2(dz, dx) * 57.2957795f;
+		float a = dm::atan2(dz, dx) * 57.2957795f;
 		if (a < 0)
 			a += 360.0f;
 		return names[(int)std::lround(a / 45.0f) % 8];
@@ -222,7 +223,7 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 			int lastTile = -1;
 			for (size_t i = 0; i + 1 < w.points.size(); i++) {
 				const Vector3 a = w.points[i], b = w.points[i + 1];
-				const float len = std::hypot(b.x - a.x, b.z - a.z);
+				const float len = dm::hypot(b.x - a.x, b.z - a.z);
 				length += len;
 				const int steps = std::max(1, (int)std::ceil(len / 2.5f));
 				for (int s = 0; s < steps; s++) {
@@ -378,7 +379,7 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 			const float mx = (p.from.x + p.to.x) * 0.5f, mz = (p.from.z + p.to.z) * 0.5f;
 			bool drawn = false;
 			for (const json& f : falls)
-				drawn = drawn || std::hypot(f["at"][0].get<float>() - mx, f["at"][1].get<float>() - mz) <= 12.5f + 0.5f * std::hypot(p.to.x - p.from.x, p.to.z - p.from.z);
+				drawn = drawn || dm::hypot(f["at"][0].get<float>() - mx, f["at"][1].get<float>() - mz) <= 12.5f + 0.5f * dm::hypot(p.to.x - p.from.x, p.to.z - p.from.z);
 			if (!drawn)
 				warn("water: placed fall " + std::to_string(pi) + " at (" + Num(mx) + ", " + Num(mz) + ") draws nothing: no lower ground beside its lip");
 		}
@@ -420,15 +421,15 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 				// the exits it turns: the one nearest its point (within 60 m), else those on the
 				// side it points to
 				int turned = 0;
-				const float ca = std::cos(h.degrees / 57.2957795f), sa = std::sin(h.degrees / 57.2957795f);
+				const float ca = dm::cos(h.degrees / 57.2957795f), sa = dm::sin(h.degrees / 57.2957795f);
 				for (const Exit& e : exitList) {
 					static const float ox[4] = { 0, 0, -1, 1 }, oz[4] = { -1, 1, 0, 0 };
-					if (h.hasAt ? std::hypot(e.x - h.at.x, e.z - h.at.z) <= 60.0f : ox[e.side] * ca + oz[e.side] * sa > 0.3f)
+					if (h.hasAt ? dm::hypot(e.x - h.at.x, e.z - h.at.z) <= 60.0f : ox[e.side] * ca + oz[e.side] * sa > 0.3f)
 						turned++;
 				}
 				hj["exits"] = turned;
 				if (!turned)
-					warn("water: far-land hint " + std::to_string(hi) + " (a river " + Compass(std::cos(h.degrees / 57.2957795f), std::sin(h.degrees / 57.2957795f))
+					warn("water: far-land hint " + std::to_string(hi) + " (a river " + Compass(dm::cos(h.degrees / 57.2957795f), dm::sin(h.degrees / 57.2957795f))
 						+ (h.hasAt ? " from (" + Num(h.at.x) + ", " + Num(h.at.z) + ")" : std::string()) + ") finds no river leaving the map there");
 			}
 			if (h.kind == WaterDesign::FarHint::SEA)

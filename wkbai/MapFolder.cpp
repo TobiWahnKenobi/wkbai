@@ -1,6 +1,7 @@
 // wkbai - wkbai's own map format, its compiler and the import of original maps (MapFolder.h)
 
 #include "MapFolder.h"
+#include "util/DetMath.h"
 #include "MapAuthoring.h"
 #include "MapTerrain.h"
 #include "MapMaterials.h"
@@ -1118,7 +1119,7 @@ namespace {
 		auto slopeDeg = [&](float x, float z) {
 			const int tx = (int)(x / 5) + E, tz = (int)(z / 5) + E;
 			const float a = terrain.getVertex(tx, tz), b = terrain.getVertex(tx + 1, tz), c = terrain.getVertex(tx, tz + 1), d = terrain.getVertex(tx + 1, tz + 1);
-			return std::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
+			return dm::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
 		};
 		auto ok = [&](float x, float z, float maxSlope) {
 			if (x < 2 || z < 2 || x > pw - 2 || z > ph - 2) return false;
@@ -1281,7 +1282,7 @@ namespace {
 						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
 						const float gx = (Hv(x + 1, z) - Hv(x - 1, z)) / 10.0f, gz = (Hv(x, z + 1) - Hv(x, z - 1)) / 10.0f;
-						const float glen = std::sqrt(gx * gx + gz * gz), slope = std::atan(glen) * 57.2958f;
+						const float glen = std::sqrt(gx * gx + gz * gz), slope = dm::atan(glen) * 57.2958f;
 						float mean = 0;
 						for (int oz = -2; oz <= 2; oz++) for (int ox = -2; ox <= 2; ox++) mean += Hv(x + ox, z + oz);
 						const float curv = hv[i] - mean / 25.0f;
@@ -1489,7 +1490,7 @@ namespace {
 					for (int k = 0; k < size * 8 && (int)out.size() < size; k++) {
 						hs = ScatterHash(hs, (uint32_t)k, 5, 5);
 						const float a = ScatterUnit(hs) * 6.283f, d = ScatterUnit(ScatterHash(hs, 2, 2, 2)) * spread;
-						const float x = cx + std::cos(a) * d, z = cz + std::sin(a) * d;
+						const float x = cx + dm::cos(a) * d, z = cz + dm::sin(a) * d;
 						if (!ok(x, z, maxSlope) || !free(x, z, 3.5f)) continue;
 						bool clash = false;
 						for (auto& [ox, oz] : out) clash |= (ox - x) * (ox - x) + (oz - z) * (oz - z) < 3.5f * 3.5f;
@@ -1502,7 +1503,7 @@ namespace {
 					for (int k = 0; k < size * 6 && placed < size; k++) {
 						h = ScatterHash(h, (uint32_t)k, 5, 5);
 						const float a = ScatterUnit(h) * 6.283f, d = ScatterUnit(ScatterHash(h, 2, 2, 2)) * spread;
-						const float x = cx + std::cos(a) * d, z = cz + std::sin(a) * d;
+						const float x = cx + dm::cos(a) * d, z = cz + dm::sin(a) * d;
 						if (!ok(x, z, maxSlope) || !free(x, z, 3.5f)) continue;
 						place(x, z, h);
 						placed++;
@@ -1527,11 +1528,11 @@ namespace {
 								float d;
 								if (!fair) d = dmin + ScatterUnit(ScatterHash(rs, (uint32_t)b, (uint32_t)tries, 23)) * (dmax - dmin);
 								else d = ring == 0 ? dk : ring == 1 ? dk * ((tries & 1) ? 1.12f : 0.88f) : dmin + ScatterUnit(ScatterHash(rs, (uint32_t)b, (uint32_t)tries, 23)) * (dmax - dmin);
-								const float cx = bases[b].first + std::cos(a) * d, cz = bases[b].second + std::sin(a) * d;
+								const float cx = bases[b].first + dm::cos(a) * d, cz = bases[b].second + dm::sin(a) * d;
 								if (!ok(cx, cz, maxSlope) || !free(cx, cz, spread + 6)) continue;
 								bool nearer = true;
 								for (size_t o = 0; o < bases.size(); o++)
-									if (o != b && std::hypot(cx - bases[o].first, cz - bases[o].second) < d + spread) nearer = false;
+									if (o != b && dm::hypot(cx - bases[o].first, cz - bases[o].second) < d + spread) nearer = false;
 								if (!nearer) continue;
 								const auto spots = groupSpots(cx, cz, ScatterHash(rs, (uint32_t)b, (uint32_t)(gI * 1000 + tries), 27));
 								if (spots.empty() || (fair && (int)spots.size() < size)) continue;
@@ -1674,10 +1675,10 @@ namespace {
 			}
 			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs);
 			const float cx = centre->position.x, cz = centre->position.z;
-			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(std::hypot(cx - px, cz - pz) * 10) / 10.0 },
+			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(dm::hypot(cx - px, cz - pz) * 10) / 10.0 },
 				{ "quarter", (int)std::lround(centre->orientation.y / 1.5707964f) % 4 }, { "passed", site.found } };
 			// the door's side (the model's +z turned: (-sin y, cos y)) and the half size
-			const float dx = -std::sin(centre->orientation.y), dz = std::cos(centre->orientation.y);
+			const float dx = -dm::sin(centre->orientation.y), dz = dm::cos(centre->orientation.y);
 			float half = 7.5f;
 			if (cbp->footprint && !cbp->footprint->tiles.empty()) {
 				int x0 = 1 << 20, x1 = -(1 << 20), z0 = 1 << 20, z1 = -(1 << 20);
@@ -1711,7 +1712,7 @@ namespace {
 						const json& tw = in["toward"];
 						if (tw.is_number()) angle = tw.get<float>() * 3.14159265f / 180.0f;
 						else if (tw.is_string() && (tw.get<std::string>() == "centre" || tw.get<std::string>() == "away")) {
-							angle = std::atan2(ad / 2 - cz, aw / 2 - cx);
+							angle = dm::atan2(ad / 2 - cz, aw / 2 - cx);
 							if (tw.get<std::string>() == "away") angle += 3.14159265f;
 						}
 					}
@@ -1734,7 +1735,7 @@ namespace {
 					}
 					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs);
 					placedJ.push_back({ { "blueprint", name }, { "id", b->id }, { "at", { b->position.x, b->position.z } },
-						{ "fromCentreM", std::lround(std::hypot(b->position.x - cx, b->position.z - cz)) } });
+						{ "fromCentreM", std::lround(dm::hypot(b->position.x - cx, b->position.z - cz)) } });
 					placedN++;
 				}
 			}
@@ -1762,7 +1763,7 @@ namespace {
 					for (int r = 0; r <= 24 && !done; r++)
 						for (int a = 0; a < std::max(1, r * 6) && !done; a++) {
 							const float an = a * 6.2831853f / std::max(1, r * 6);
-							const float x = tx + std::cos(an) * r, z = tz + std::sin(an) * r;
+							const float x = tx + dm::cos(an) * r, z = tz + dm::sin(an) * r;
 							if (!freeSpot(x, z)) continue;
 							madeObjs.push_back(ps.add(takeId(), peasant, player, Vector3(x, terrain.getHeight(x, z), z), centre->orientation));
 							stood.push_back({ x, z });

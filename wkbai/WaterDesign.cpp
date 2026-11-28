@@ -4,6 +4,7 @@
 
 #include "WaterDesign.h"
 #include "file.h"
+#include "util/DetMath.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cctype>
@@ -126,14 +127,14 @@ int WaterDesign::nearestWaterway(float x, float z, float& dirX, float& dirZ, flo
 		// the length from each point to the mouth
 		std::vector<float> rest(pts.size(), 0.0f);
 		for (int i = (int)pts.size() - 2; i >= 0; i--)
-			rest[i] = rest[i + 1] + std::hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+			rest[i] = rest[i + 1] + dm::hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
 		for (size_t i = 0; i + 1 < pts.size(); i++) {
 			const float ax = pts[i].x, az = pts[i].z, sx = pts[i + 1].x - ax, sz = pts[i + 1].z - az;
 			const float len2 = sx * sx + sz * sz;
 			if (len2 < 1e-6f)
 				continue;
 			const float t = std::clamp(((x - ax) * sx + (z - az) * sz) / len2, 0.0f, 1.0f);
-			const float d = std::hypot(x - (ax + sx * t), z - (az + sz * t));
+			const float d = dm::hypot(x - (ax + sx * t), z - (az + sz * t));
 			if (d < distance && d <= waterways[w].width) {
 				const float len = std::sqrt(len2);
 				distance = d;
