@@ -262,10 +262,12 @@ struct ServerEnvironment {
 	size_t tideSwimmerCount() const { return tideSwimmers.size(); }
 	size_t agroundCount() const { return aground.size(); }
 	void sendTide(Server& server, NetLink* only = nullptr);
+	// the tides switched off to the clients (whether or not they were told it was on)
+	void sendTideOff(Server& server);
 	// a paused game (a loaded save, a benchmark paused from the start: no update runs): the tide's
 	// and the wind's settings to the clients once, so they draw them (no game state changes)
 	void sendPending(Server& server);
-	struct TideStats { int drowned = 0, swimSeconds = 0, swamOut = 0, agroundSeconds = 0, agroundMost = 0, wadeSeconds = 0, tilesChanged = 0; float lowest = 0.0f; } tideStats;
+	struct TideStats { int drowned = 0, swimSeconds = 0, swamOut = 0, agroundSeconds = 0, agroundMost = 0, wadeSeconds = 0, tilesChanged = 0, sent = 0, sentOn = 0; float lowest = 0.0f; float sentRange = 0.0f; } tideStats;
 
 	// the peasants' lodging at night and in winter (PeasantLodging.h)
 	PeasantLodging lodging;

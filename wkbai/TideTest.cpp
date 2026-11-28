@@ -322,6 +322,29 @@ void Test_Tides()
 		snprintf(what, sizeof(what), "the save: the setting and the boats aground in it, saved, loaded and saved again the same (%zu aground)", copy.agroundCount());
 		check(text.find("tides=1") != std::string::npos && (bx < 0 || text.find("\naground ") != std::string::npos) && copy.saveText() == text, what);
 	}
+	// the debug panel (F9): its switch and range, clicked again and again (also to a range of 0:
+	// no tide's map), each change sent to the clients at once with what the server has
+	{
+		const struct { const char* name; float value; int on; float range; } clicks[] = {
+			{ "tides", 0, 0, -1 }, { "tides", 1, 1, -1 }, { "tideRange", 2.0f, 1, 2.0f }, { "tideRange", 0.0f, 1, 0.0f },
+			{ "tides", 0, 0, 0.0f }, { "tides", 1, 1, 0.0f }, { "tides", 0, 0, 0.0f }, { "tides", 1, 1, 0.0f }, { "tideRange", 1.5f, 1, 1.5f },
+		};
+		bool all = true;
+		std::string seen;
+		for (const auto& c : clicks) {
+			const int before = env.tideStats.sent;
+			env.debugSet(server, c.name, c.value);
+			const bool ok = env.tideStats.sent > before && env.tideStats.sentOn == c.on && env.tideStats.sentRange == c.range
+				&& (c.on && c.range != 0.0f ? t->tide != nullptr : !t->tide);
+			all = all && ok;
+			char one[64];
+			snprintf(one, sizeof(one), " %s=%g:%s", c.name, c.value, ok ? "ok" : "WRONG");
+			seen += one;
+		}
+		check(all, "the debug panel's switch and range, clicked 9 times: each sent at once, the terrain's tide as set:" + seen);
+		env.debugSet(server, "tideRange", -1.0f);
+		run(1.2f);
+	}
 	// off: the sea at the map's level, the flat blocked whatever the hour
 	env.debugSet(server, "tides", 0.0f);
 	run(1.2f);
@@ -396,35 +419,51 @@ void Test_WindWaves()
 	runFor(1.0f, -1.0f, 0.0f, 0.0f);
 	snprintf(what, sizeof(what), "a calm: no waves (%.3f, %.3f)", shown(0), shown(1));
 	check(shown(0) < 1e-3f && shown(1) < 1e-3f, what);
-	runFor(5.0f, -1.0f, 0.0f, 12.0f);
+	runFor(1.0f, -1.0f, 0.0f, 12.0f);
 	const float early = f.sea[f.current].hs[0];
-	runFor(150.0f, -1.0f, 0.0f, 12.0f);
+	runFor(60.0f, -1.0f, 0.0f, 12.0f);
 	const float built = f.sea[f.current].hs[0];
-	const int storm = f.current;
-	snprintf(what, sizeof(what), "12 m/s: the sea builds (%.2f m after 5 s, %.2f after 155, the target %.2f): the waves %.2f high, %.2f long", early, built, f.sea[f.current].target[0], shown(f.current), length(f.current));
+	snprintf(what, sizeof(what), "12 m/s: the sea builds within seconds (%.2f m after 1 s, %.2f after 61, the target %.2f): the waves %.2f high, %.2f long", early, built, f.sea[f.current].target[0], shown(f.current), length(f.current));
 	check(early < 0.5f * built && std::fabs(built - f.sea[f.current].target[0]) < 0.05f * built && shown(f.current) > 1.5f && length(f.current) > 1.4f, what);
-	runFor(60.0f, -1.0f, 0.0f, 0.5f);
+	runFor(10.0f, -1.0f, 0.0f, 0.5f);
 	const float after = std::max(f.sea[0].hs[0], f.sea[1].hs[0]);
-	snprintf(what, sizeof(what), "the wind drops: a minute on the storm's sea still %.2f m of %.2f (dying down slowly), its waves as long (%.2f)", after, built, length(storm));
-	check(after > 0.3f * built && after < 0.9f * built && length(storm) > 1.4f, what);
-	runFor(600.0f, -1.0f, 0.0f, 0.5f);
+	snprintf(what, sizeof(what), "the wind drops: 10 s on the storm's sea still %.2f m of %.2f (dying down slower than a small sea)", after, built);
+	check(after > 0.4f * built && after < 0.9f * built, what);
+	runFor(120.0f, -1.0f, 0.0f, 0.5f);
 	const float later = std::max(f.sea[0].hs[0], f.sea[1].hs[0]);
-	snprintf(what, sizeof(what), "and dies away: %.3f m 600 s on", later);
+	snprintf(what, sizeof(what), "and dies away: %.3f m 2 minutes on", later);
 	check(later < 0.05f * built, what);
-	// a stronger wind along the same way: once the sea shows, a new sea of longer waves
-	runFor(150.0f, -1.0f, 0.0f, 4.0f);
+	// a stronger wind along the same way: a new sea of longer waves
+	runFor(60.0f, -1.0f, 0.0f, 4.0f);
 	const int light = f.current;
 	const float lightLength = length(light);
 	runFor(2.0f, -1.0f, 0.0f, 12.0f);
 	snprintf(what, sizeof(what), "4 to 12 m/s: a new sea (slot %d to %d), its waves %.2f long (the light wind's %.2f)", light, f.current, length(f.current), lightLength);
 	check(f.current != light && length(f.current) > LENGTH_STEP * lightLength, what);
-	// a veer: 40 degrees
-	runFor(400.0f, -1.0f, 0.0f, 10.0f);
-	const int before = f.current;
-	const float c = std::cos(0.698f), s = std::sin(0.698f);
-	runFor(2.0f, -c, s, 10.0f);
-	snprintf(what, sizeof(what), "a veer of 40 degrees: a new sea along the wind (slot %d to %d, its way %.2f, %.2f)", before, f.current, f.sea[f.current].dirX, f.sea[f.current].dirZ);
-	check(f.current != before && std::fabs(f.sea[f.current].dirX + c) < 1e-3f, what);
+	// the server's own easing (a storm's front, 15 s) from a breeze to a gale: the waves follow
+	// within a minute, however many new seas it takes
+	{
+		float u = 5.0f;
+		runFor(60.0f, -1.0f, 0.0f, u);
+		for (int i = 0; i < 600; i++) {
+			u += (17.0f - u) * (1.0f - std::exp(-0.1f / 15.0f));
+			f.update(w, true, -1.0f, 0.0f, u, 0.1f);
+		}
+		float target, tp;
+		WindSeaState(u, f.sea[f.current].fetch[0], target, tp);
+		snprintf(what, sizeof(what), "a breeze to a gale, eased by the server: a minute on the waves %.2f high (the wind's %.2f), %.2f long (its %.2f)", shown(f.current), WaveGain(target, 0.535f), length(f.current), WaveLength(tp, 3.64f));
+		check(shown(f.current) > 0.85f * WaveGain(target, 0.535f) && std::fabs(length(f.current) / WaveLength(tp, 3.64f) - 1.0f) < LENGTH_STEP - 1.0f, what);
+	}
+	// veers one after the other: each new way followed within seconds
+	{
+		const float ways[3][2] = { { 0.0f, 1.0f }, { 1.0f, 0.0f }, { -0.7071f, -0.7071f } };
+		for (const auto& d : ways) {
+			runFor(20.0f, d[0], d[1], 10.0f);
+			const WaveField::Sea& now = f.sea[f.current];
+			snprintf(what, sizeof(what), "a veer to (%.2f, %.2f): 20 s on the waves run (%.2f, %.2f), %.0f%% of the wind's height, the old sea %.3f m", d[0], d[1], now.dirX, now.dirZ, 100.0f * now.hs[0] / std::max(now.target[0], 1e-4f), f.sea[1 - f.current].hs[0]);
+			check(now.dirX * d[0] + now.dirZ * d[1] > 0.99f && now.hs[0] > 0.75f * now.target[0] && f.sea[1 - f.current].hs[0] < 0.1f, what);
+		}
+	}
 	if (failures)
 		printf("WINDWAVES FAILED (%d)\n", failures);
 	else

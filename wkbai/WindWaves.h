@@ -13,14 +13,15 @@
 //    lakes' over LAKE_EDGE_FETCH): the original's waves at that sea, higher (WaveGain: up to
 //    GAIN_MOST, softly) and longer (WaveLength: Tp against the reference's, LENGTH_LEAST ..
 //    LENGTH_MOST) in a stronger wind, lower and shorter in a light one, none in a calm.
-//  - The sea builds and calms over game seconds (GROW_SECONDS; CALM_SECONDS, longer for a big
-//    sea: a storm's waves die down slowly).
+//  - The sea builds and calms over seconds (GROW_SECONDS; CALM_SECONDS, up to three times that
+//    for a big sea: a storm's waves die down slower), on top of the server's own easing.
 //  - Two wind seas (slots): the waves run with the wind. When it veers more than VEER_DEGREES
 //    from the way the sea runs, or the length its strength makes differs by more than
 //    LENGTH_STEP from the sea's, a new sea grows in the other slot while the old one dies down
-//    slowly, as a swell (SWELL_SECONDS). A sea's way and length are fixed while it shows (a phase
-//    is way . position / length, hundreds of wavelengths out, so changing either would slide the
-//    waves); only its height changes.
+//    (after a veer within seconds, VEER_FADE_SECONDS; else as a swell, SWELL_SECONDS); if the other slot still shows, it fades fast first
+//    (MAKE_WAY_SECONDS), so the waves always follow the wind within seconds. A sea's way and
+//    length are fixed while it shows (a phase is way . position / length, hundreds of
+//    wavelengths out, so changing either would slide the waves); only its height changes.
 // Without the lobby's wind (off, the campaign, older games) the renderer draws the original's
 // waves as they were.
 
@@ -31,7 +32,8 @@
 
 constexpr float OFFSHORE_FETCH = 60000.0f; // m: the ocean beyond the map's open edge
 constexpr float LAKE_EDGE_FETCH = 1500.0f;  // m: a lake's water running off the map
-constexpr float GROW_SECONDS = 25.0f, CALM_SECONDS = 40.0f, SWELL_SECONDS = 90.0f;
+// (time constants, real seconds: on top of the server's own easing of the wind's speed, 15-40 s)
+constexpr float GROW_SECONDS = 6.0f, CALM_SECONDS = 10.0f, SWELL_SECONDS = 45.0f, VEER_FADE_SECONDS = 5.0f, MAKE_WAY_SECONDS = 2.0f;
 constexpr float VEER_DEGREES = 20.0f;
 constexpr float GAIN_MOST = 2.5f;           // the original's height at most this many times
 constexpr float LENGTH_LEAST = 0.5f, LENGTH_MOST = 2.5f, LENGTH_STEP = 1.3f;
@@ -67,6 +69,8 @@ struct WaveField {
 	};
 	Sea sea[2];      // the wind seas
 	int current = 0; // the slot the wind blows along now
+	bool pending = false; // a new sea waits for the other slot to fade
+	bool oldVeered = false; // the other slot's sea was left by a veer (it fades fast; else a swell)
 	float speed = 5.0f;
 	bool started = false;
 	// a step of dt seconds with the wind (x, z unit way it blows, m/s), the waters (for the

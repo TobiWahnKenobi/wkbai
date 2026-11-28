@@ -131,8 +131,9 @@ void WaveField::update(const WaveWaters& w, bool windOn, float dirX, float dirZ,
 		now.fetchKnown = false;
 	}
 	targets(now);
-	// a new sea along the wind (in the other slot: the old one dies down as a swell) when it veers
-	// or its strength asks for waves of another length, once the other slot has died down
+	// a new sea along the wind when it veers or its strength asks for waves of another length
+	// (in the other slot: the old one dies down); while the other slot still shows (the sea before
+	// last) it fades fast first, so the waves follow the wind within seconds
 	const float cosVeer = std::cos(VEER_DEGREES * 3.14159265f / 180.0f);
 	const bool veer = now.dirX * dirX + now.dirZ * dirZ < cosVeer;
 	bool otherLength = false;
@@ -140,19 +141,19 @@ void WaveField::update(const WaveWaters& w, bool windOn, float dirX, float dirZ,
 		const float ratio = lengthOf(now, 0) / std::max(now.len[0], 1e-3f);
 		otherLength = ratio > LENGTH_STEP || ratio < 1.0f / LENGTH_STEP;
 	}
+	pending = started && (veer || otherLength);
 	Sea& other = sea[1 - current];
-	if (started && (veer || otherLength) && other.hs[0] < 0.25f * std::max(now.hs[0], 0.05f * sea0.hs)) {
+	if (pending && other.hs[0] < 0.25f * std::max(now.hs[0], 0.05f * sea0.hs)) {
+		pending = false;
+		// (after a veer the old sea makes way quickly, the waves turn with the wind; after a change
+		// of strength it goes on as a swell)
+		oldVeered = veer;
 		current = 1 - current;
 		Sea& s = sea[current];
-		if (veer || !s.fetchKnown) {
-			s.dirX = dirX;
-			s.dirZ = dirZ;
-			s.fetchKnown = false;
-		} else {
-			s.dirX = now.dirX;
-			s.dirZ = now.dirZ;
-			std::copy(now.fetch, now.fetch + 9, s.fetch);
-		}
+		s.dirX = veer ? dirX : now.dirX;
+		s.dirZ = veer ? dirZ : now.dirZ;
+		s.fetchKnown = false;
+		// (it grows from nothing while the old one dies down: a cross-fade, no wave turns in place)
 		std::fill(s.hs, s.hs + 9, 0.0f);
 		targets(s);
 		for (int at = 0; at < 9; at++)
@@ -171,10 +172,14 @@ void WaveField::update(const WaveWaters& w, bool windOn, float dirX, float dirZ,
 				s.hs[at] = target;
 				continue;
 			}
-			// (a big sea dies down slowly; the old one after a veer or a storm longer still, as a swell)
-			const float big = std::clamp(s.hs[at] / 2.0f, 0.0f, 1.0f);
-			const float down = k == current ? CALM_SECONDS + 80.0f * big : SWELL_SECONDS + 60.0f * big;
-			s.hs[at] = Ease(s.hs[at], target, dt, target > s.hs[at] ? GROW_SECONDS : down);
+			float tau;
+			if (target > s.hs[at])
+				tau = GROW_SECONDS;
+			else if (k != current)
+				tau = pending ? MAKE_WAY_SECONDS : oldVeered ? VEER_FADE_SECONDS : SWELL_SECONDS; // (the old sea)
+			else
+				tau = CALM_SECONDS * (1.0f + 2.0f * std::clamp(s.hs[at] / 2.0f, 0.0f, 1.0f)); // (a storm's sea dies down slower)
+			s.hs[at] = Ease(s.hs[at], target, dt, tau);
 		}
 	}
 	started = true;

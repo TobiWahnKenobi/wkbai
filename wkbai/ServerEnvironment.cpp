@@ -1127,11 +1127,23 @@ void ServerEnvironment::sendTide(Server& server, NetLink* only)
 		msg.writeFloat(settings.tideRegionRange[r]);
 		msg.writeFloat(settings.tideRegionLag[r]);
 	}
+	// (what the clients were told last: the test's)
+	tideStats.sent++;
+	tideStats.sentOn = tidesOn() ? 1 : 0;
+	tideStats.sentRange = settings.tideRange;
 	if (only)
 		only->send(msg);
 	else
 		for (NetLink* link : server.clientLinks)
 			link->send(msg);
+}
+
+void ServerEnvironment::sendTideOff(Server& server)
+{
+	// (the settings with the switch off: sendTide sends them whatever it was before)
+	tideSent = true;
+	sendTide(server);
+	tideSent = false;
 }
 
 void ServerEnvironment::sendPending(Server& server)
@@ -1148,14 +1160,14 @@ void ServerEnvironment::updateTides(Server& server)
 {
 	Terrain* t = server.terrain;
 	if (!tidesOn()) {
-		// (switched off by the debug panel: the sea at the map's level again)
+		// (switched off: the sea at the map's level again)
 		if (t && t->tide) {
 			t->tide.reset();
 			t->revision++;
 			tidesPrepared = false;
-			sendTide(server);
-			tideSent = false;
 		}
+		if (tideSent)
+			sendTideOff(server);
 		return;
 	}
 	const float now = server.timeManager.currentTime;
@@ -2494,14 +2506,25 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 	else if (!settings.apply(name, value))
 		return;
 	printf("ENVIRONMENT debug t=%.0f: %s = %g\n", now, name.c_str(), value);
-	// the tides: their map again for a new range, their clock and moon to the clients
-	if (name.compare(0, 4, "tide") == 0)
+	// the tides: their map again for a new range and the settings to the clients at once (also
+	// while paused: the debug panel's switch and range show what the server has); any other
+	// change: their clock and moon to the clients
+	nextTideUpdate = -1.0f;
+	if (name.compare(0, 4, "tide") == 0) {
 		tidesPrepared = false;
+		tideSent = false;
+		if (tidesOn())
+			updateTides(server);
+		else {
+			if (server.terrain && server.terrain->tide) {
+				server.terrain->tide.reset();
+				server.terrain->revision++;
+			}
+			sendTideOff(server);
+		}
+	}
 	else if (tidesOn())
 		sendTide(server);
-	nextTideUpdate = -1.0f;
-	if (name == "tides")
-		updateTides(server);
 	if (!enabled()) {
 		// all off: the map's own look, open water, full sight
 		if (server.terrain && server.terrain->waterFrozen) {

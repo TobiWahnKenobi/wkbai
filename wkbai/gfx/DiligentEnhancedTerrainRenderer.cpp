@@ -549,6 +549,14 @@ float2 TideMapAt(float2 xz)
 	float2 a = tideTexture.Load(int3(clamp(i, 0, last), 0)), b = tideTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0));
 	float2 c = tideTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)), d = tideTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0));
 	float factor = lerp(lerp(a.x, b.x, f.x), lerp(c.x, d.x, f.x), f.y);
+	// (none beyond the playable map: fading out over 150 units outside it, so the water out there
+	// stays at the map's level and meets the far sea, drawn at it, without a step, and Extend
+	// map's sea floor, often only a metre or two deep, never falls dry: a rectangular sand bank
+	// had shown round the map at low water, the play test of 2026-11-28)
+	if (FarArea.x > 0) {
+		float2 outside = max(-xz, xz - FarArea.xy);
+		factor *= 1 - smoothstep(0, 150, max(max(outside.x, outside.y), 0));
+	}
 	float4 hw = float4(a.y, b.y, c.y, d.y);
 	float4 has = step(-1e29, hw);
 	float4 wt = has * float4((1 - f.x) * (1 - f.y), f.x * (1 - f.y), (1 - f.x) * f.y, f.x * f.y);
