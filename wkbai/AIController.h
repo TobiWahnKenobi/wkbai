@@ -115,6 +115,8 @@ struct AIController {
 	int lifelines = 0; // the food given by the lifeline (AIController::update)
 	// wkbai's seasons: the food kept back for the winter (no spending below it, canAffordObject)
 	float winterReserve = 0.0f, nextWinterCheck = 0.0f;
+	// the ministry AI's wood kept back for a mill (MinistryEconomy.cpp, Builders::millAhead; no spending below it)
+	float woodReserve = 0.0f;
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',
 	// the war layer's and focus fire's hands until released (the scripts' army or formation they

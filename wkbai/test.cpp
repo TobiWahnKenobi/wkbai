@@ -3622,6 +3622,9 @@ void Test_AIvsAI()
 				std::map<std::string, int> orders; // the characters' current orders
 				std::map<std::string, int> markers; // markers by blueprint
 				std::map<std::string, int> siege; // siege engines alive, by blueprint and parent
+				int farms = 0; std::set<uint32_t> farmed; // standing farms, and those a peasant with "Farm" works
+				std::map<uint32_t, int> farmsBy; std::map<uint32_t, int> farmedBy; // by parent (city/town/village)
+				std::map<std::string, int> fertility; // farms and their foundations by blueprint (Fertile/Standard/Barren)
 				char sample[256] = {}, villageStock[128] = {}, cartInfo[256] = {};
 				auto count = [&](CommonGameObject* obj, auto& self) -> void {
 					for (const auto& [t, ch] : obj->children)
@@ -3658,7 +3661,10 @@ void Test_AIvsAI()
 									}
 								}
 								Order* order = ((ServerGameObject*)o)->orderConfig.getCurrentOrder();
-								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : std::string("idle")]++;
+								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : o->blueprint->name.find("Peasant") != std::string::npos ? std::string("idle peasant") : std::string("idle")]++;
+								if (order && server.gameSet->orders.getString(order->blueprint->bpid) == "Farm")
+									if (Task* task = order->getCurrentTask(); task && task->target && farmed.insert(task->target->id).second && task->target->parent)
+										farmedBy[task->target->parent->id]++;
 								if (order && server.gameSet->orders.getString(order->blueprint->bpid).rfind("Transport", 0) == 0)
 									if (Task* task = order->getCurrentTask())
 										snprintf(cartInfo, sizeof(cartInfo), "cart %u: task %s -> %s %u, carrying wood %.0f, at (%.0f,%.0f), target at (%.0f,%.0f), moving %d", o->id,
@@ -3722,6 +3728,13 @@ void Test_AIvsAI()
 							}
 							else if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 								buildings++;
+								if ((o->blueprint->name.rfind("Farm", 0) == 0 || o->blueprint->name.find(" Farm") != std::string::npos)
+									&& o->blueprint->name.find("Foundation") == std::string::npos) {
+									farms++;
+									farmsBy[o->parent ? o->parent->id : 0]++;
+								}
+								if (o->blueprint->name.find("Farm") != std::string::npos)
+									fertility[o->blueprint->name]++;
 								{
 									// hit points missing from standing buildings (not foundations, which fill up)
 									static const int hp = server.gameSet->items.names.getIndex("Hit Points"), hpCap = server.gameSet->items.names.getIndex("Hit Point Capacity");
@@ -3755,6 +3768,28 @@ void Test_AIvsAI()
 					printf("AITEST   economy player %u: carts %d (the scripts want %.0f), villages %d holding food %.0f wood %.0f gold %.0f; food gathered %.0f delivered %.0f\n", player->id, carts,
 						cartsRequired >= 0 ? player->getItem(cartsRequired) : -1.0f, villages, villageFood, villageWood, villageGold,
 						gathered >= 0 ? player->getItem(gathered) : -1.0f, delivered >= 0 ? player->getItem(delivered) : -1.0f);
+					std::string by;
+					for (const auto& [parent, n] : farmsBy)
+						by += " " + std::to_string(parent) + ":" + std::to_string(farmedBy[parent]) + "/" + std::to_string(n);
+					// the upkeep: what the people eat against the farmers' support (Economic Manager.cpp; the food
+					// delivered is cut by consumption / support)
+					static const int consumptionItem = server.gameSet->items.names.getIndex("Food Consumption");
+					static const int supportEq = server.gameSet->equations.names.getIndex("Support by Total Farmers by Player");
+					float support = -1.0f;
+					if (supportEq >= 0) {
+						SrvScriptContext ctx(&server, player);
+						support = server.gameSet->equations[supportEq]->eval(&ctx);
+					}
+					std::string fl;
+					for (const auto& [n, k] : fertility)
+						fl += " " + n + "=" + std::to_string(k);
+					printf("AITEST   farms player %u: %d standing, %zu worked; upkeep consumption %.0f support %.0f; by settlement (worked/farms):%s; kinds:%s\n", player->id, farms, farmed.size(),
+						consumptionItem >= 0 ? player->getItem(consumptionItem) : -1.0f, support, by.c_str(), fl.c_str());
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end())
+						printf("AITEST   mills player %u: windmills laid %.0f, sawmills laid %.0f, guildhalls laid %.0f; income food %.1f wood %.1f gold %.1f; woodcutters %.0f, way home %.0f m\n", player->id,
+							git->second->board.get("builders.windmills"), git->second->board.get("builders.sawmills"), git->second->board.get("builders.guildhalls"), git->second->board.get("economy.food.income"),
+							git->second->board.get("economy.wood.income"), git->second->board.get("economy.gold.income"),
+							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"));
 				}
 				std::string markerList;
 				for (const auto& [name, n] : markers)
@@ -16453,6 +16488,114 @@ void Test_BarbarianVillage()
 	fflush(stdout);
 }
 
+// Mill bonus (improvement 1 of the ministry AI): on 4 Peaks, four farmers on four farms 40-70 m east of
+// player 1027's Manor and four woodcutters at its nearest trees, 400 fixed game seconds, the food and
+// wood that came in; then the same with a Windmill and a Sawmill beside the Manor on their side.
+// "A farmer who passes it within 40 m on his way to deliver doubles his load" (the help): with the
+// mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
+// Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
+// food x<a> wood x<b>" (more than 1.15 each: PASSED).
+void Test_MillBonus()
+{
+	LoadBCP("data.bcp");
+	float got[2][2] = {};
+	for (int withMills = 0; withMills < 2; withMills++) {
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		g_settings["simSeed"] = 1;
+		ServerGameObject* player = server.findObject(1027);
+		ServerGameObject* peasant0 = nullptr, * manor = nullptr;
+		auto find = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (!peasant0 && child->blueprint->name == "Peasant")
+						peasant0 = child->dyncast<ServerGameObject>();
+					if (!manor && child->blueprint->name == "Manor")
+						manor = child->dyncast<ServerGameObject>();
+					self(child, self);
+				}
+		};
+		if (player)
+			find(player, find);
+		if (!peasant0 || !manor) {
+			printf("MILLBONUS not set up\n");
+			return;
+		}
+		server.startLevel();
+		// the nearest trees to the Manor: the woodcutters' side
+		std::vector<std::pair<float, ServerGameObject*>> trees;
+		auto findTrees = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->name.find("Tree") != std::string::npos && child->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						trees.push_back({ (child->position - manor->position).sqlen2xz(), child->dyncast<ServerGameObject>() });
+					self(child, self);
+				}
+		};
+		findTrees(server.getLevel(), findTrees);
+		std::sort(trees.begin(), trees.end(), [](auto& a, auto& b) { return a.first < b.first; });
+		if (trees.size() < 4) {
+			printf("MILLBONUS no trees\n");
+			return;
+		}
+		// a building in the first free spot from minR out, within 60 degrees of a direction
+		auto place = [&](const char* name, float minR, float dirAngle) -> ServerGameObject* {
+			const GameObjBlueprint* bp = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name);
+			if (!bp)
+				return nullptr;
+			for (int r = (int)minR; r < 120; r += 4)
+				for (int a = -6; a <= 6; a++) {
+					const float ang = dirAngle + a * 0.17f;
+					const Vector3 at = manor->position + Vector3(std::cos(ang) * r, 0, std::sin(ang) * r);
+					if (StampdownPlan::getStampdownPlan(&server, player, bp, at, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid) {
+						ServerGameObject* b = server.spawnObject(bp, player, at, Vector3(0, 0, 0));
+						b->sendEvent(Tags::PDEVENT_ON_STAMPDOWN);
+						printf("MILLBONUS %d: %s at %.0f m from the Manor\n", withMills, name, (b->position - manor->position).len2xz());
+						return b;
+					}
+				}
+			printf("MILLBONUS %d: no spot for %s\n", withMills, name);
+			return nullptr;
+		};
+		const Vector3 toTrees = trees[0].second->position - manor->position;
+		const float treeAngle = std::atan2(toTrees.z, toTrees.x), farmAngle = treeAngle + 3.14159265f;
+		if (withMills) {
+			place("Windmill", 14, farmAngle);
+			place("Sawmill", 14, treeAngle);
+		}
+		std::vector<ServerGameObject*> farms;
+		for (int i = 0; i < 4; i++)
+			if (ServerGameObject* f = place("Standard Farm", 40, farmAngle))
+				farms.push_back(f);
+		const int farmCmd = server.gameSet->commands.names.getIndex("Farm"), chopCmd = server.gameSet->commands.names.getIndex("Chop Tree");
+		if (farms.size() < 4 || farmCmd < 0 || chopCmd < 0) {
+			printf("MILLBONUS %d: not set up (farms %zu)\n", withMills, farms.size());
+			return;
+		}
+		for (int i = 0; i < 8; i++) {
+			const float ang = i * 0.8f;
+			ServerGameObject* w = server.spawnObject(peasant0->blueprint, player, manor->position + Vector3(std::cos(ang) * 12.0f, 0, std::sin(ang) * 12.0f), Vector3(0, 0, 0));
+			if (i < 4)
+				server.gameSet->commands[farmCmd].execute(w, farms[i], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			else
+				server.gameSet->commands[chopCmd].execute(w, trees[i - 4].second, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		}
+		const float food0 = player->getItem(Tags::PDITEM_FOOD), wood0 = player->getItem(Tags::PDITEM_WOOD);
+		server.timeManager.unpause();
+		server.timeManager.stepMs = 20;
+		for (int step = 0; step < 20000; step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		got[withMills][0] = player->getItem(Tags::PDITEM_FOOD) - food0;
+		got[withMills][1] = player->getItem(Tags::PDITEM_WOOD) - wood0;
+		printf("MILLBONUS %s: food +%.0f wood +%.0f\n", withMills ? "with mills" : "without", got[withMills][0], got[withMills][1]);
+	}
+	const float fx = got[0][0] > 0.0f ? got[1][0] / got[0][0] : 0.0f, wx = got[0][1] > 0.0f ? got[1][1] / got[0][1] : 0.0f;
+	printf("MILLBONUS result food x%.2f wood x%.2f: %s\n", fx, wx, fx > 1.15f && wx > 1.15f ? "PASSED" : "FAILED");
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -16581,6 +16724,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapChecks, "Map checks: a deliberately broken map (an unreachable start, land no unit reaches with gold on it, a house over a cliff, a puddle, a seam, unfair gold, a player with no base) with every fault reported by one check pass with its place and a fix; the same map without the faults clean; a paint mends the seam; previews and cameras above ground; 4 Peaks checked"},
 {Test_Latitude, "Latitude: the sun's path and the day's length by the map's latitude (47 north as before, Britain, the equator, the Arctic, the south), the setting saved and clamped, map.json's environment.latitude written and read"},
 {Test_BarbarianVillage, "Barbarian village: the barbarians a Barbarian Generator creates stand on free tiles and walk out of the ring of huts to attack enemies 25 m away on every side"},
+{Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 };
 
 void LaunchTest()

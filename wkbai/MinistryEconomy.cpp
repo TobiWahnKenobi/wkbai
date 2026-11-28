@@ -34,6 +34,9 @@
 namespace Ministry {
 
 static bool Lodged(const ServerGameObject* p);
+}
+bool StampdownAllowedByCommand(Server* server, const GameObjBlueprint* blueprint, ServerGameObject* player);
+namespace Ministry {
 
 namespace {
 	struct Items {
@@ -101,6 +104,7 @@ namespace {
 		uint32_t planFoundation = 0;
 		float planSince = 0.0f;
 		std::vector<uint32_t> planBuilders;
+		float millWaitSince = -1.0f, millRestUntil = 0.0f; // saving wood for a mill: since when; not again before
 		void planAhead(Government& g) {
 			Server& srv = g.server;
 			ServerGameObject* me = g.player();
@@ -136,6 +140,8 @@ namespace {
 					return;
 				}
 			}
+			if (g.played() >= 300.0f && !(MinOff() & 4194304) && millAhead(g))
+				return;
 			if (g.played() < 600.0f || (MinOff() & 524288))
 				return;
 			// the General's plan: its building commission running, or the one after the economic
@@ -241,6 +247,182 @@ namespace {
 				return;
 			}
 		}
+		// Mills (improvement 1, WKB_MINOFF 4194304 off): a farmer or woodcutter who passes a Windmill or
+		// Sawmill within 40 m on his way to deliver doubles his load. The Kingmaker scripts almost never
+		// want one, so from minute 5 the Builders lay one beside each store (Manor, Keep, Castle,
+		// Palace, Village, Warehouse) that five farms or five woodcutters deliver to, on their side of
+		// it: every way home passes there. The bigger crowd first; three peasants build it.
+		bool millAhead(Government& g) {
+			Server& srv = g.server;
+			ServerGameObject* me = g.player();
+			const GameSet* gs = srv.gameSet.get();
+			const float wood = me->getItem(Tags::PDITEM_WOOD), gold = me->getItem(Tags::PDITEM_GOLD), food = me->getItem(Tags::PDITEM_FOOD);
+			std::vector<ServerGameObject*> stores, mills[2], farms;
+			std::vector<ServerGameObject*> todo{ me };
+			auto isStore = [](const std::string& n) {
+				return n == "Manor" || n.rfind("Keep", 0) == 0 || n.rfind("Castle", 0) == 0 || n.rfind("Palace", 0) == 0 || n == "Village Wood" || n == "Warehouse Stone";
+			};
+			while (!todo.empty()) {
+				ServerGameObject* o = todo.back();
+				todo.pop_back();
+				for (const auto& [t, children] : o->children)
+					for (CommonGameObject* c : children) {
+						auto* b = (ServerGameObject*)c;
+						if (b->deleted || b->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+							continue;
+						todo.push_back(b);
+						if (b->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+							continue;
+						const std::string& n = b->blueprint->name;
+						if (isStore(n))
+							stores.push_back(b);
+						else if (n.rfind("Windmill", 0) == 0)
+							mills[0].push_back(b); // (its foundation too)
+						else if (n.rfind("Sawmill", 0) == 0)
+							mills[1].push_back(b);
+						else if (n.find("Farm") != std::string::npos && n.find("Foundation") == std::string::npos)
+							farms.push_back(b);
+					}
+			}
+			// Not while the Manor is a Manor: the first Windmill or Sawmill finished turns it into the
+			// Renaissance Keep, Keep_Tech, whatever the General's alignment (mill3, the fair maps: Elinor's
+			// Celestial and Belisar's Pagan plans ended in Keep_Tech, 12 of 24 won against 14, 52 characters
+			// at minute 40 against 84). Once its own Keep stands (Monastery, Temple), a mill is only a mill.
+			if (stores.empty() || std::any_of(stores.begin(), stores.end(), [](auto* s) { return s->blueprint->name == "Manor"; }))
+				return false;
+			std::sort(stores.begin(), stores.end(), [](auto* a, auto* b) { return a->id < b->id; });
+			auto nearestStore = [&](const Vector3& p) {
+				ServerGameObject* best = nullptr;
+				for (ServerGameObject* s : stores)
+					if ((s->position - p).sqlen2xz() < 200.0f * 200.0f && (!best || (s->position - p).sqlen2xz() < (best->position - p).sqlen2xz()))
+						best = s;
+				return best;
+			};
+			// the crowds: farms (one farmer each) and the trees being cut, by the store they deliver to
+			struct Crowd { int n = 0; float x = 0.0f, z = 0.0f; };
+			std::map<uint32_t, Crowd> crowd[2];
+			for (ServerGameObject* f : farms)
+				if (ServerGameObject* s = nearestStore(f->position)) { Crowd& c = crowd[0][s->id]; c.n++; c.x += f->position.x; c.z += f->position.z; }
+			double tripSum = 0.0;
+			int trips = 0;
+			for (ServerGameObject* p : AIUtil::Peasants(me)) {
+				Order* o = p->orderConfig.getCurrentOrder();
+				if (!o || gs->orders.getString(o->blueprint->bpid).find("Chop") == std::string::npos)
+					continue;
+				Task* t = o->getCurrentTask();
+				const Vector3 at = t && t->target ? t->target->position : p->position;
+				{
+					// (the way home: the tree to its nearest store, for the census)
+					float d2 = 1e12f;
+					for (ServerGameObject* s : stores)
+						d2 = std::min(d2, (s->position - at).sqlen2xz());
+					tripSum += std::sqrt(d2);
+					trips++;
+				}
+				if (ServerGameObject* s = nearestStore(at)) { Crowd& c = crowd[1][s->id]; c.n++; c.x += at.x; c.z += at.z; }
+			}
+			if (trips) {
+				g.board.report("economy.woodTrip", tripSum / trips);
+				g.board.report("economy.woodcutters", trips);
+			}
+			// the biggest crowd without a mill within 60 m of its store
+			int kind = -1;
+			ServerGameObject* store = nullptr;
+			int most = 4;
+			for (int k = 0; k < 2; k++)
+				for (ServerGameObject* s : stores) {
+					auto it = crowd[k].find(s->id);
+					if (it == crowd[k].end() || it->second.n <= most)
+						continue;
+					if (std::any_of(mills[k].begin(), mills[k].end(), [&](auto* m) { return (m->position - s->position).sqlen2xz() < 60.0f * 60.0f; }))
+						continue;
+					most = it->second.n; kind = k; store = s;
+				}
+			if (!store)
+				return false;
+			const char* name = kind == 0 ? "Windmill" : "Sawmill";
+			const GameObjBlueprint* fbp = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, std::string(name) + " Foundation");
+			int cmd = gs->commands.names.getIndex(std::string("Build ") + name);
+			if (!fbp || cmd < 0)
+				return false;
+			// (the game's own command must allow it, its cost aside: a Guildhall. Half the Generals had
+			// none at 45 minutes (the fair maps, seed 1: 8 of 16), so then the Guildhall first: 200 wood,
+			// and its farm researches too)
+			AIController& ai = me->aiController;
+			bool guild = false;
+			if (!StampdownAllowedByCommand(&srv, gs->commands[cmd].stampdownObject ? gs->commands[cmd].stampdownObject : fbp, me)) {
+				const GameObjBlueprint* gbp = gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Guildhall Stone Foundation");
+				const int gcmd = gs->commands.names.getIndex("Build Guildhall Stone");
+				if ((MinOff() & 16777216) || !gbp || gcmd < 0 || HasFoundation(me, gbp)
+					|| HasFoundation(me, gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Guildhall Stone")) // (one going up)
+					|| !StampdownAllowedByCommand(&srv, gs->commands[gcmd].stampdownObject ? gs->commands[gcmd].stampdownObject : gbp, me))
+					return false;
+				name = "Guildhall Stone";
+				fbp = gbp;
+				cmd = gcmd;
+				guild = true;
+			}
+			if (food < fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST) || wood < fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f
+				|| gold < fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST) + 20.0f) {
+				// the wood kept back for it (the scripts spend every stock as it comes in: without, 4 mills
+				// in 24 games), 4 minutes at most, then 2 minutes free
+				const float now = g.now();
+				if (millWaitSince < 0.0f && now >= millRestUntil)
+					millWaitSince = now;
+				if (millWaitSince >= 0.0f && now - millWaitSince > 240.0f) {
+					millWaitSince = -1.0f;
+					millRestUntil = now + 120.0f;
+					g.log(BUILDERS, "mill: %s at %s %u not saved for in 4 minutes (wood %.0f)", name, store->blueprint->name.c_str(), store->id, wood);
+				}
+				ai.woodReserve = millWaitSince >= 0.0f && !(MinOff() & 8388608) ? fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f : 0.0f;
+				if (thinks % 6 == 0)
+					g.log(BUILDERS, "mill: %s for %d at %s %u waits for wood %.0f, gold %.0f", name, most, store->blueprint->name.c_str(), store->id, wood, gold);
+				return millWaitSince >= 0.0f; // (saving: the plan ahead waits too)
+			}
+			ServerGameObject* peasant = nullptr;
+			for (ServerGameObject* p : AIUtil::Peasants(me))
+				if (p->isInteractable() && !ai.ministryHeld.count(p->id)) { peasant = p; break; }
+			if (!peasant)
+				return false;
+			ai.woodReserve = 0.0f; // (spent now)
+			millWaitSince = -1.0f;
+			// the site: as near the store as there is room, on the crowd's side
+			const Crowd& c = crowd[kind][store->id];
+			float tx = c.x / c.n - store->position.x, tz = c.z / c.n - store->position.z;
+			const float tl = std::sqrt(tx * tx + tz * tz);
+			if (tl > 1.0f) { tx /= tl; tz /= tl; } else { tx = 0.0f; tz = 1.0f; }
+			float bestScore = 1e9f;
+			Vector3 site, yaw(0, 0, 0);
+			for (float r = 16.0f; r <= (guild ? 80.0f : 46.0f); r += 3.0f)
+				for (int k = 0; k < 24; k++) {
+					const float a = k * 6.2831853f / 24.0f;
+					const float dx = std::sin(a), dz = std::cos(a);
+					const float score = r - 12.0f * (dx * tx + dz * tz);
+					if (score >= bestScore)
+						continue;
+					const Vector3 q(store->position.x + r * dx, store->position.y, store->position.z + r * dz);
+					for (int t = 0; t < 4; t++)
+						if (StampdownPlan::getStampdownPlan(&srv, me, fbp, q, Vector3(0, t * 1.5707963f, 0)).status == StampdownPlan::Status::Valid) {
+							bestScore = score; site = q; yaw = Vector3(0, t * 1.5707963f, 0);
+							break;
+						}
+				}
+			if (bestScore == 1e9f) {
+				if (thinks % 6 == 0)
+					g.log(BUILDERS, "mill: no site for a %s at %s %u", name, store->blueprint->name.c_str(), store->id);
+				return false;
+			}
+			ServerGameObject* f = srv.stampdownObject(fbp, me, site, yaw, false, true);
+			if (!f)
+				return false;
+			planFoundation = f->id;
+			planSince = g.now();
+			const char* key = guild ? "builders.guildhalls" : kind == 0 ? "builders.windmills" : "builders.sawmills";
+			g.board.report(key, g.board.get(key) + 1);
+			g.log(BUILDERS, "mill: %s laid at (%.0f, %.0f) for %d %s at %s %u", name, site.x, site.z, most, kind == 0 ? "farms" : "woodcutters", store->blueprint->name.c_str(), store->id);
+			sendBuilders(g, f, 3);
+			return true;
+		}
 		static bool HasFoundation(ServerGameObject* me, const GameObjBlueprint* fbp) {
 			std::vector<ServerGameObject*> todo{ me };
 			while (!todo.empty()) {
@@ -291,6 +473,7 @@ namespace {
 			if (!me)
 				return;
 			g_items.update(srv.gameSet.get());
+			me->aiController.woodReserve = 0.0f; // (millAhead keeps it while it saves)
 			planAhead(g);
 			if (g_items.si < 0 || g_items.siCap < 0 || g_items.repair < 0)
 				return;
@@ -349,9 +532,12 @@ namespace {
 				g.log(BUILDERS, "peasant %u repairs %s %u (%.0f of %.0f)", best->id, b->blueprint->name.c_str(), b->id, b->getItem(g_items.si), b->getItem(g_items.siCap));
 			}
 		}
-		void save(const Government&, std::vector<std::string>& lines) const override {
+		void save(const Government& g, std::vector<std::string>& lines) const override {
 			for (const auto& [b, r] : repairing)
 				lines.push_back("repair " + std::to_string(b) + " " + std::to_string(r.first) + " " + std::to_string(r.second));
+			if (millWaitSince >= 0.0f || millRestUntil > 0.0f)
+				lines.push_back("mill " + std::to_string(millWaitSince) + " " + std::to_string(millRestUntil) + " "
+					+ std::to_string(g.player() ? g.player()->aiController.woodReserve : 0.0f));
 			if (planFoundation) {
 				std::string l = "plan " + std::to_string(planFoundation) + " " + std::to_string(planSince);
 				for (uint32_t id : planBuilders)
@@ -362,6 +548,11 @@ namespace {
 		void load(Government& g, const std::string& line) override {
 			unsigned b = 0, p = 0;
 			float since = 0.0f;
+			if (float reserve = 0.0f; sscanf(line.c_str(), "mill %f %f %f", &millWaitSince, &millRestUntil, &reserve) == 3) {
+				if (ServerGameObject* me = g.player())
+					me->aiController.woodReserve = reserve;
+				return;
+			}
 			if (line.rfind("plan ", 0) == 0) {
 				std::istringstream in(line.substr(5));
 				in >> planFoundation >> planSince;
