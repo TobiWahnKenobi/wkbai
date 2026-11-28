@@ -250,8 +250,9 @@ TOOLS = [
      "holds it), materials (a folder with ground rules). pictures: which (default relief, passability, problems). cameras: known-good cameras worked out "
      "from the map's heights (each start, the first faults, a wide shot per side towards the far land; every one above the highest ground within 150 m). "
      "shots: true renders those cameras in the game (a hidden window, nothing on the screen; the settings of the work folder's wkconfig.json, "
-     "settings: more), or shots: a list of camera labels or indices; cameras_extra: [[x, y, z, pitch, yaw], ...] of your own (y is not checked: keep it above the ground).",
-     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}}, ["map"])),
+     "settings: more), or shots: a list of camera labels or indices; cameras_extra: [[x, y, z, pitch, yaw], ...] of your own (y is not checked: keep it above the ground). "
+     "environment: [[name, value], ...] as the F9 panel sets them, e.g. [[\"season\", 2.5], [\"hour\", 23]] or [[\"weatherWinter\", 2]]: shots in autumn, at night, in a harsh winter.",
+     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}, "environment": {"type": "array"}}, ["map"])),
     ("live_open", "Open a map in a running wkbai for live editing (step 17.8): the game loads it (a hidden window unless show: true, paused, cheats on, "
      "agent control on a port of its own) and the live_op tool changes it in place, one undo step each, with no recompile. editor: true opens the map editor too. "
      "One live game at a time; live_close ends it (author.save first to keep the edits in the folder).",
@@ -1165,6 +1166,11 @@ class Author:
             cfg["benchmark"] = {"saveGame": self._bench_name(a["map"]), "warmupFrames": 150, "frames": 150 + hold * len(cam_list) + 10, "paused": True,
                                 "cameras": cam_list, "cameraHold": hold, "screenshot": (stem + ".bmp").replace("\\", "/"),
                                 "report": os.path.join(d, "bench.json")}
+            # "environment": [[name, value], ...] as the F9 panel sets them (season, hour, weather,
+            # weatherWinter, ...): shots in autumn, at night, in a harsh winter (step 17.9)
+            if a.get("environment"):
+                cfg["benchmark"]["environmentSet"] = a["environment"]
+                cfg["benchmark"]["paused"] = False
             self._with_game(cfg, 600)
             shot_info = []
             for i, label in enumerate(labels):
