@@ -1,0 +1,1087 @@
+// wkbai - lockstep multiplayer: every peer runs the whole game, the host puts the messages in turns
+// (Server::LockNet, server.h; RE repo docs/engine/lockstep.md)
+// Licensed under the GNU General Public License 3
+
+#include "server.h"
+#include "settings.h"
+#include "file.h"
+#include "util/util.h"
+#include "util/StriCompare.h"
+#include "gameset/gameset.h"
+#include <SDL3/SDL_timer.h>
+#include <nlohmann/json.hpp>
+#include <fstream>
+#include <ctime>
+#include <filesystem>
+
+std::map<std::string, std::string> FingerprintParts(const std::string& text); // server.cpp
+
+namespace {
+
+void PutU8(std::string& s, uint8_t v) { s.push_back((char)v); }
+void PutU16(std::string& s, uint16_t v) { s.append((const char*)&v, 2); }
+void PutU32(std::string& s, uint32_t v) { s.append((const char*)&v, 4); }
+void PutU64(std::string& s, uint64_t v) { s.append((const char*)&v, 8); }
+
+struct Reader {
+	const std::string& s;
+	size_t at;
+	bool ok = true;
+	bool has(size_t n) { if (at + n > s.size()) ok = false; return ok; }
+	uint8_t u8() { if (!has(1)) return 0; return (uint8_t)s[at++]; }
+	uint16_t u16() { uint16_t v = 0; if (has(2)) { memcpy(&v, s.data() + at, 2); at += 2; } return v; }
+	uint32_t u32() { uint32_t v = 0; if (has(4)) { memcpy(&v, s.data() + at, 4); at += 4; } return v; }
+	uint64_t u64() { uint64_t v = 0; if (has(8)) { memcpy(&v, s.data() + at, 8); at += 8; } return v; }
+	std::string bytes(size_t n) { if (!has(n)) return std::string(); std::string r = s.substr(at, n); at += n; return r; }
+};
+
+std::string Head(uint8_t type, char kind) { std::string s(1, (char)type); s.push_back(kind); return s; }
+
+// a turn: <step u32> <count u16>, then per message <client u8> <length u16> <bytes>
+std::string TurnBody(uint32_t step, const std::vector<Server::LockNet::Msg>& msgs)
+{
+	std::string s;
+	PutU32(s, step);
+	PutU16(s, (uint16_t)msgs.size());
+	for (const auto& m : msgs) {
+		PutU8(s, m.client);
+		PutU16(s, (uint16_t)m.data.size());
+		s += m.data;
+	}
+	return s;
+}
+
+bool ReadTurn(Reader& r, uint32_t& step, std::vector<Server::LockNet::Msg>& msgs)
+{
+	step = r.u32();
+	const uint16_t count = r.u16();
+	msgs.clear();
+	for (uint16_t i = 0; i < count && r.ok; i++) {
+		Server::LockNet::Msg m;
+		m.client = r.u8();
+		const uint16_t length = r.u16();
+		m.data = r.bytes(length);
+		msgs.push_back(std::move(m));
+	}
+	return r.ok;
+}
+
+uint32_t Ticks() { return (uint32_t)SDL_GetTicks(); }
+
+} // namespace
+
+void Server::setupPlayerControl(int client, uint32_t playerId, const std::string& name)
+{
+	ServerGameObject* player = findObject(playerId);
+	if (!player)
+		return;
+	setClientPlayerControl(client, playerId);
+	if (!name.empty())
+		player->setName(name);
+	if (lockNet && lockNet->host)
+		lockNet->setupActions.push_back({ "control", client, playerId, name });
+}
+
+void Server::setupPlayerAI(uint32_t playerId, const GameObjBlueprint* general)
+{
+	ServerGameObject* player = findObject(playerId);
+	if (!player || !general)
+		return;
+	player->convertTo(general);
+	if (const int setupAi = gameSet->events.names.getIndex("Setup My AI Player Stuff"); setupAi != -1)
+		player->sendEvent(setupAi);
+	if (lockNet && lockNet->host)
+		lockNet->setupActions.push_back({ "ai", playerId, general->getFullId() });
+}
+
+void Server::lockstepSetupActions(const nlohmann::json& actions)
+{
+	if (!actions.is_array() || actions.empty())
+		return;
+	// (as applySavedPlayers: no client keeps a player the save gave it by its order)
+	for (size_t i = 0; i < clientLinks.size(); i++)
+		setClientPlayerControl((int)i, 0);
+	for (const auto& a : actions) {
+		if (!a.is_array() || a.empty())
+			continue;
+		const std::string kind = a[0].get<std::string>();
+		if (kind == "control" && a.size() >= 4)
+			setupPlayerControl(a[1].get<int>(), a[2].get<uint32_t>(), a[3].get<std::string>());
+		else if (kind == "ai" && a.size() >= 3)
+			setupPlayerAI(a[1].get<uint32_t>(), gameSet->getBlueprint(a[2].get<uint32_t>()));
+	}
+}
+
+int Server::clientIndexOf(NetLink* link) const
+{
+	if (auto it = std::find(clientLinks.begin(), clientLinks.end(), link); it != clientLinks.end())
+		return (int)(it - clientLinks.begin());
+	if (lockNet)
+		for (const LockNet::Peer& p : lockNet->peers)
+			if (p.link == link)
+				if (auto at = std::find(lockNet->applied.begin(), lockNet->applied.end(), p.id); at != lockNet->applied.end())
+					return (int)(at - lockNet->applied.begin());
+	return -1;
+}
+
+void Server::lockstepAddClient(NetLink* link)
+{
+	clientLinks.push_back(link);
+	clientPlayerObjects.emplace_back();
+	clientInfos.emplace_back();
+}
+
+static bool IsSaveFile(const std::string& file)
+{
+	return file.size() > 4 && StrCICompare(std::string_view(file).substr(file.size() - 4), ".sav") == 0;
+}
+
+void Server::lockstepHostPrepare(const std::string& levelFile)
+{
+	lockNet = std::make_unique<LockNet>();
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText.clear();
+		lockstepRejoinable = false;
+	}
+	LockNet& ln = *lockNet;
+	ln.host = true;
+	ln.delay = std::max(1u, g_settings.value("lockstepDelay", 4u));
+	ln.hashEvery = std::max(1u, g_settings.value("lockstepHashEvery", 10u));
+	ln.maxLead = std::max(ln.delay + 2, g_settings.value("lockstepMaxLead", 50u));
+	ln.realtime = g_settings.value("lockstepRealtime", true);
+	ln.snapshotJoins = g_settings.value("lockstepSnapshotJoins", true);
+	ln.desyncDrops = g_settings.value("lockstepDesyncDrops", true);
+	ln.projected = { 0 };
+	for (size_t i = 1; i < clientLinks.size(); i++) {
+		LockNet::Peer p;
+		p.link = clientLinks[i];
+		p.id = ln.nextPeerId++;
+		p.heardAt = Ticks();
+		ln.peers.push_back(p);
+		ln.projected.push_back(p.id);
+		clientLinks[i] = ln.nullLink();
+	}
+	ln.applied = ln.projected;
+	printf("LOCKSTEP host: %zu guests, turns %u steps after the messages, a hash every %u steps\n", ln.peers.size(), ln.delay, ln.hashEvery);
+	if (levelFile.empty())
+		return;
+	// the guests load the level (a save game: its file) as this computer does; the start, with
+	// the lobby's set-up, comes once it has (lockstepHostStart)
+	const bool save = IsSaveFile(levelFile);
+	if (save) {
+		char* text = nullptr;
+		int size = 0;
+		LoadFile(levelFile.c_str(), &text, &size);
+		ln.startFile.assign(text ? text : "", text ? size : 0);
+		free(text);
+	}
+	nlohmann::json pj;
+	pj["level"] = levelFile;
+	pj["startFile"] = save;
+	pj["peers"] = ln.projected;
+	pj["fingerprint"] = simFingerprint();
+	for (LockNet::Peer& p : ln.peers) {
+		if (!p.link)
+			continue;
+		if (save)
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
+		pj["you"] = p.id;
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump()));
+		p.prepared = true;
+	}
+	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
+}
+
+void Server::lockstepHostStart(const std::string& setupJson, const std::string& levelFile)
+{
+	LockNet& ln = *lockNet;
+	nlohmann::json b;
+	b["setup"] = setupJson;
+	b["level"] = levelFile;
+	b["seed"] = lastSeed;
+	b["peers"] = ln.projected;
+	b["delay"] = ln.delay;
+	b["hashEvery"] = ln.hashEvery;
+	b["realtime"] = ln.realtime;
+	b["fingerprint"] = simFingerprint();
+	b["ai"] = aiSettingsText();
+	b["windSeed"] = environment.settings.windSeed;
+	b["allowSpectators"] = allowSpectators;
+	b["maxSpectators"] = maxSpectators;
+	b["aiTakeOver"] = aiTakeOver;
+	b["paused"] = timeManager.paused;
+	// the host records the game: so does every guest (the same turns: the same recording)
+	b["recorded"] = recording != nullptr;
+	lockstepClientsJson(b);
+	// the Lua AIs as this computer has them (as a recording keeps them)
+	nlohmann::json scripts = nlohmann::json::object();
+	for (const auto& [id, name] : aiScripts) {
+		const std::string path = LuaAIPath(name);
+		if (name.empty() || scripts.contains(name) || !FileExists(path.c_str()))
+			continue;
+		char* text = nullptr;
+		int size = 0;
+		LoadFile(path.c_str(), &text, &size);
+		scripts[name] = std::string(text, size);
+		free(text);
+	}
+	b["luaScripts"] = scripts;
+	b["setupActions"] = ln.setupActions;
+	// a save game: the guests get the file (a level, a map folder: they have their own)
+	const bool save = IsSaveFile(levelFile);
+	b["startFile"] = save;
+	if (save && ln.startFile.empty()) {
+		char* text = nullptr;
+		int size = 0;
+		LoadFile(levelFile.c_str(), &text, &size);
+		ln.startFile.assign(text ? text : "", text ? size : 0);
+		free(text);
+	}
+	ln.beginJson = b.dump();
+	for (LockNet::Peer& p : ln.peers) {
+		if (p.gone || !p.link)
+			continue;
+		if (save && !p.prepared)
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
+		nlohmann::json mine = b;
+		mine["you"] = p.id;
+		mine["catchUp"] = false;
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.begun = true;
+		p.heardAt = Ticks();
+	}
+	// without guests it goes at once
+	ln.started = std::none_of(ln.peers.begin(), ln.peers.end(), [](const LockNet::Peer& p) { return p.begun && !p.gone; });
+	printf("LOCKSTEP host: the start sent to %zu guests\n", ln.peers.size());
+}
+
+void Server::lockstepClientsJson(nlohmann::json& b)
+{
+	// the clients as they are now: their players, names, who watches
+	nlohmann::json players = nlohmann::json::array(), names = nlohmann::json::array(), watching = nlohmann::json::array();
+	if (clientInfos.size() > 0 && clientInfos[0].name.empty())
+		clientInfos[0].name = clientDisplayName(0);
+	for (size_t i = 0; i < clientLinks.size(); i++) {
+		players.push_back(i < clientPlayerObjects.size() && clientPlayerObjects[i] ? clientPlayerObjects[i]->id : 0u);
+		names.push_back(i < clientInfos.size() ? clientInfos[i].name : std::string());
+		watching.push_back(i < clientInfos.size() && clientInfos[i].spectator);
+	}
+	b["players"] = players;
+	b["names"] = names;
+	b["spectators"] = watching;
+}
+
+void Server::lockstepSendJoins()
+{
+	LockNet& ln = *lockNet;
+	for (LockNet::Peer& p : ln.peers) {
+		if (p.begun || p.gone || !p.link)
+			continue;
+		auto at = std::find(clientLinks.begin(), clientLinks.end(), p.link);
+		if (at == clientLinks.end())
+			continue;
+		const size_t index = at - clientLinks.begin();
+		if (!(index < clientPlayerObjects.size() && clientPlayerObjects[index]) && !(index < clientInfos.size() && clientInfos[index].spectator))
+			continue;
+		nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
+		mine["you"] = p.id;
+		mine["catchUp"] = true;
+		// the game as it is, when a save of it plays the same game (else every turn so far); a
+		// few steps waited for the orders being spread to be done
+		// (a Lua AI's state is saved only by its saveState and loadState)
+		bool luaAI = false;
+		for (const auto& [player, script] : aiScripts)
+			if (!script.empty())
+				if (ServerGameObject* po = findObject(player)) {
+					bool saveable = true;
+					po->aiController.luaStateText(&saveable);
+					luaAI |= !saveable;
+				}
+		uint32_t& waited = ln.snapshotWait[p.id];
+		std::string snapshot;
+		uint32_t snapshotMs = 0; // (the game stands still while it is saved)
+		if (ln.snapshotJoins && !luaAI && !replay) {
+			if (!pendingCommands.empty() && waited < 500) {
+				waited++;
+				continue;
+			}
+			if (pendingCommands.empty()) {
+				const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+				std::error_code ec;
+				std::filesystem::create_directories(dir, ec);
+				const std::filesystem::path file = dir / "join.sav";
+				const uint32_t savingFrom = Ticks();
+				if (saveGame(PathToUtf8(file).c_str())) {
+					snapshotMs = Ticks() - savingFrom;
+					std::ifstream in(file, std::ios::binary);
+					snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+				}
+			}
+		}
+		const size_t firstTurn = snapshot.empty() ? 0 : ln.step;
+		if (!snapshot.empty()) {
+			ln.snapshotAt = ln.step;
+			mine["snapshot"] = true;
+			mine["snapshotStep"] = ln.step;
+			mine["psTime"] = timeManager.psCurrentTime;
+			mine["timeSpeed"] = timeManager.timeSpeed;
+			mine["paused"] = timeManager.paused;
+			mine["recorded"] = recording != nullptr;
+			mine["peers"] = ln.applied;
+			mine["ai"] = aiSettingsText();
+			mine["startFile"] = true;
+			lockstepClientsJson(mine);
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
+		}
+		else if (mine.value("startFile", false))
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		// the turns from there (all: from the start), in packets of about 60 kB
+		std::string batch;
+		size_t sent = 0;
+		for (size_t t = firstTurn; t < ln.log.size(); t++) {
+			const std::string& body = ln.log[t];
+			if (batch.size() + body.size() > 60000) {
+				p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
+				batch.clear();
+			}
+			batch += body;
+			sent++;
+		}
+		if (!batch.empty())
+			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'K') + batch));
+		*at = ln.nullLink();
+		p.begun = true;
+		p.heardAt = Ticks();
+		if (snapshot.empty())
+			printf("LOCKSTEP host: guest %u (client %zu) gets the start and %zu turns to catch up\n", p.id, index, sent);
+		else
+			printf("LOCKSTEP host: guest %u (client %zu) gets the game at step %u (%zu kB, saved in %u ms) and %zu turns\n", p.id, index, ln.step, snapshot.size() / 1024, snapshotMs, sent);
+	}
+}
+
+void Server::lockstepGuestSnapshot(const nlohmann::json& begin)
+{
+	LockNet& ln = *lockNet;
+	ln.step = begin.value("snapshotStep", 0u);
+	ln.snapshotAt = ln.step;
+	ln.received = ln.step;
+	timeManager.psCurrentTime = begin.value("psTime", timeManager.psCurrentTime);
+	timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
+	timeManager.timeSpeed = begin.value("timeSpeed", 1.0f);
+}
+
+void Server::lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink)
+{
+	lockNet = std::make_unique<LockNet>();
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText.clear();
+		lockstepRejoinable = false;
+	}
+	LockNet& ln = *lockNet;
+	ln.host = false;
+	ln.me = begin.value("you", 0u);
+	ln.localLink = localLink;
+	clientLinks.clear();
+	clientPlayerObjects.clear();
+	clientInfos.clear();
+	for (const auto& id : begin.value("peers", nlohmann::json::array())) {
+		const uint32_t peer = id.get<uint32_t>();
+		lockstepAddClient(peer == ln.me ? localLink : ln.nullLink());
+		ln.applied.push_back(peer);
+		if (peer == ln.me)
+			ln.joined = true;
+	}
+	// the host's simulation settings
+	const auto parts = FingerprintParts(begin.value("fingerprint", std::string()));
+	if (auto it = parts.find("settings"); it != parts.end())
+		applySimSettings(it->second);
+}
+
+void Server::lockstepGuestBegin(const nlohmann::json& begin)
+{
+	LockNet& ln = *lockNet;
+	ln.delay = begin.value("delay", 4u);
+	ln.hashEvery = std::max(1u, begin.value("hashEvery", 10u));
+	ln.realtime = begin.value("realtime", true);
+	ln.caughtUp = !begin.value("catchUp", false);
+	// (a client that came or went while the host loaded: the clients as the start has them)
+	std::vector<uint32_t> peers;
+	for (const auto& id : begin.value("peers", nlohmann::json::array()))
+		peers.push_back(id.get<uint32_t>());
+	if (peers != ln.applied) {
+		printf("LOCKSTEP guest %u: the clients changed while the host loaded\n", ln.me);
+		const size_t keep = std::min(clientLinks.size(), peers.size());
+		clientLinks.resize(keep);
+		clientPlayerObjects.resize(keep);
+		clientInfos.resize(keep);
+		ln.joined = false;
+		for (size_t i = 0; i < peers.size(); i++) {
+			NetLink* link = peers[i] == ln.me ? ln.localLink : ln.nullLink();
+			if (i < keep)
+				clientLinks[i] = link;
+			else
+				lockstepAddClient(link);
+			ln.joined |= peers[i] == ln.me;
+		}
+		ln.applied = peers;
+	}
+	const auto parts = FingerprintParts(begin.value("fingerprint", std::string()));
+	if (auto it = parts.find("settings"); it != parts.end())
+		applySimSettings(it->second);
+	allowSpectators = begin.value("allowSpectators", false);
+	maxSpectators = begin.value("maxSpectators", 4);
+	aiTakeOver = begin.value("aiTakeOver", true);
+	// the host's Lua AIs, used instead of this computer's (AIController::startLuaAI)
+	replayScripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
+	std::error_code ec;
+	std::filesystem::remove_all(replayScripts, ec);
+	std::filesystem::create_directories(replayScripts, ec);
+	for (const auto& [name, text] : begin.value("luaScripts", nlohmann::json::object()).items()) {
+		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
+		const std::string code = text.get<std::string>();
+		out.write(code.data(), code.size());
+	}
+}
+
+void Server::lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink)
+{
+	LockNet& ln = *lockNet;
+	applyAiSettingsText(begin.value("ai", std::string()));
+	timeManager.paused = begin.value("paused", true);
+	const auto players = begin.value("players", nlohmann::json::array());
+	const auto names = begin.value("names", nlohmann::json::array());
+	const auto watching = begin.value("spectators", nlohmann::json::array());
+	for (size_t i = 0; i < clientLinks.size(); i++) {
+		if (i < names.size())
+			clientInfos[i].name = names[i].get<std::string>();
+		if (i < watching.size())
+			clientInfos[i].spectator = watching[i].get<bool>();
+		const uint32_t id = i < players.size() ? players[i].get<uint32_t>() : 0u;
+		const ServerGameObject* now = i < clientPlayerObjects.size() ? clientPlayerObjects[i].get() : nullptr;
+		if ((now ? now->id : 0u) != id)
+			setClientPlayerControl((int)i, id);
+	}
+	// what differs from the host's (the host stops the game when anything but the build does)
+	const auto hostParts = FingerprintParts(begin.value("fingerprint", std::string()));
+	const auto mine = FingerprintParts(simFingerprint());
+	for (const auto& [part, value] : hostParts)
+		if (auto it = mine.find(part); it == mine.end() || it->second != value)
+			printf("LOCKSTEP guest: %s differs from the host's: host %s, here %s\n", part.c_str(), value.c_str(), it == mine.end() ? "(none)" : it->second.c_str());
+	ln.started = true;
+	printf("LOCKSTEP guest %u: the game set up as the host's%s\n", ln.me, ln.caughtUp ? "" : ", catching up");
+	if (hostLink)
+		lockstepGuestConnect(hostLink);
+}
+
+void Server::lockstepGuestConnect(NetLink* hostLink)
+{
+	LockNet& ln = *lockNet;
+	ln.hostLink = hostLink;
+	if (ln.caughtUp)
+		hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
+}
+
+void Server::lockstepStop(uint32_t step, const std::string& reason, bool rejoinable)
+{
+	lockstepSetWaiting(std::string());
+	LockNet& ln = *lockNet;
+	if (ln.stopped)
+		return;
+	ln.stopped = true;
+	ln.stopReason = reason;
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		lockstepStoppedText = reason.empty() ? std::string("the game stopped") : reason;
+		lockstepRejoinable = rejoinable;
+	}
+	ln.desyncStep = step;
+	printf("LOCKSTEP STOP at step %u: %s\n", step, reason.c_str());
+	NetPacketWriter chat(NETCLIMSG_TEST);
+	chat.writeStringZ(("The game stops: " + reason).substr(0, 400));
+	sendToAll(chat);
+	if (ln.host) {
+		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
+		PutU32(packet, step);
+		packet += reason;
+		for (LockNet::Peer& p : ln.peers)
+			if (p.begun && !p.gone && p.link)
+				p.link->send(NetPacket(packet));
+	}
+}
+
+void Server::lockstepCompare(uint32_t peerIndex, uint32_t step)
+{
+	LockNet& ln = *lockNet;
+	LockNet::Peer& p = ln.peers[peerIndex];
+	if (p.outOfSync)
+		return;
+	auto mine = ln.hashes.find(step);
+	auto theirs = p.hashes.find(step);
+	if (mine == ln.hashes.end() || theirs == p.hashes.end())
+		return;
+	ln.hashesCompared++;
+	if (mine->second != theirs->second) {
+		char text[200];
+		snprintf(text, sizeof(text), "out of sync at step %u (%.1f s): guest %u's state %016llx, the host's %016llx", step,
+			step * (timeManager.stepMs ? timeManager.stepMs : 20) / 1000.0, p.id, (unsigned long long)theirs->second, (unsigned long long)mine->second);
+		if (ln.desyncDrops) {
+			// (it leaves once the packets are read: lockstepDropOutOfSync)
+			p.outOfSync = true;
+			p.outOfSyncStep = step;
+			ln.desyncStep = step;
+			ln.desyncs++;
+			printf("LOCKSTEP host: %s: the guest leaves the game\n", text);
+		}
+		else
+			lockstepStop(step, text);
+	}
+	p.hashes.erase(theirs);
+}
+
+void Server::lockstepDropOutOfSync()
+{
+	LockNet& ln = *lockNet;
+	for (LockNet::Peer& p : ln.peers) {
+		if (!(p.outOfSync || p.tooSlow) || p.gone || !p.link)
+			continue;
+		char text[240];
+		if (p.outOfSync)
+			snprintf(text, sizeof(text), "out of sync with the host at step %u: this computer left the game%s; join it again from the Multiplayer menu",
+				p.outOfSyncStep, aiTakeOver ? ", an AI General plays its side" : "");
+		else
+			snprintf(text, sizeof(text), "this computer held the game back too long (%u s, at step %u): it left the game%s; join it again from the Multiplayer menu",
+				g_settings.value("lockstepDropStalledAfter", 60u), ln.step, aiTakeOver ? ", an AI General plays its side" : "");
+		printf("LOCKSTEP host: guest %u leaves: %s\n", p.id, text);
+		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
+		PutU32(packet, p.outOfSync ? p.outOfSyncStep : ln.step);
+		packet += text;
+		NetLink* link = p.link;
+		link->send(NetPacket(packet));
+		// as if it had left: its 'L' in the next turn, the AI General
+		const int index = clientIndexOf(link);
+		const std::string name = index >= 0 ? clientDisplayName(index) : std::string("A guest");
+		removeClient(link);
+		link->disconnect(true);
+		NetPacketWriter chat(NETCLIMSG_TEST);
+		chat.writeStringZ((name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it")).substr(0, 200));
+		sendToAll(chat);
+		p.behindSince = 0;
+	}
+}
+
+void Server::lockstepWaitCheck(uint32_t now)
+{
+	LockNet& ln = *lockNet;
+	const uint32_t dropAfter = g_settings.value("lockstepDropStalledAfter", 60u) * 1000u;
+	std::string names;
+	uint32_t longest = 0;
+	for (LockNet::Peer& p : ln.peers) {
+		const bool holding = ln.started && !ln.stopped && p.begun && p.ready && !p.gone && !p.outOfSync && !p.tooSlow
+			&& p.played + lockstepLeadAllowed(p) < ln.step;
+		if (!holding) {
+			p.behindSince = 0;
+			continue;
+		}
+		if (!p.behindSince)
+			p.behindSince = now ? now : 1;
+		const uint32_t waited = now - p.behindSince;
+		// (a second: a short hitch says nothing)
+		if (waited >= 1000) {
+			const int index = clientIndexOf(p.link);
+			names += (names.empty() ? "" : ", ") + (index >= 0 ? clientDisplayName(index) : std::string("a guest"));
+			longest = std::max(longest, waited);
+		}
+		if (dropAfter && waited >= dropAfter)
+			p.tooSlow = true;
+	}
+	std::string text;
+	if (!names.empty()) {
+		char tail[96];
+		snprintf(tail, sizeof(tail), "... %u s", longest / 1000);
+		text = "Waiting for " + names + tail;
+		if (dropAfter && longest + 15000 >= dropAfter) {
+			snprintf(tail, sizeof(tail), " (leaves the game in %u s)", (dropAfter - std::min(longest, dropAfter)) / 1000);
+			text += tail;
+		}
+	}
+	if (text != ln.waitingSent) {
+		ln.waitingSent = text;
+		const std::string packet = Head(NETCLIMSG_LOCKSTEP, 'W') + text;
+		for (LockNet::Peer& p : ln.peers)
+			if (p.begun && !p.gone && p.link && !p.behindSince)
+				p.link->send(NetPacket(packet));
+		if (!text.empty())
+			printf("LOCKSTEP host at step %u: %s\n", ln.step, text.c_str());
+	}
+	lockstepSetWaiting(text);
+}
+
+void Server::lockstepHostNetwork()
+{
+	LockNet& ln = *lockNet;
+	const uint32_t now = Ticks();
+	for (size_t k = 0; k < ln.peers.size(); k++) {
+		LockNet::Peer& p = ln.peers[k];
+		if (p.gone || !p.link || !p.begun)
+			continue;
+		for (int n = 0; n < 500 && p.link->available(); n++) {
+			const NetPacket packet = p.link->receive();
+			if (packet.data.size() < 2 || (uint8_t)packet.data[0] != NETSRVMSG_LOCKSTEP)
+				continue;
+			p.heardAt = now;
+			const char kind = packet.data[1];
+			Reader r{ packet.data, 2 };
+			if (kind == 'C') {
+				// (with the filter network() has for the host's own: a guest with no player only talks)
+				const uint8_t type = packet.data.size() > 2 ? (uint8_t)packet.data[2] : 0;
+				auto at = std::find(ln.applied.begin(), ln.applied.end(), p.id);
+				if (!ln.stopped && at != ln.applied.end() && acceptsMessage((int)(at - ln.applied.begin()), type) && !IsLocalMessage(type))
+					ln.pending.push_back({ p.id, 0, packet.data.substr(2) });
+			}
+			else if (kind == 'R') {
+				p.ready = true;
+				p.fingerprint = packet.data.substr(2);
+				// the same game set, map, Lua, settings: else it can't play the same game
+				const auto mine = FingerprintParts(simFingerprint());
+				const auto theirs = FingerprintParts(p.fingerprint);
+				for (const auto& [part, value] : mine) {
+					auto it = theirs.find(part);
+					const std::string other = it == theirs.end() ? std::string("(none)") : it->second;
+					if (other == value)
+						continue;
+					printf("LOCKSTEP host: guest %u's %s differs: %s, the host's %s\n", p.id, part.c_str(), other.c_str(), value.c_str());
+					if (part != "build")
+						lockstepStop(ln.step, "guest " + std::to_string(p.id) + "'s " + part + " differs from the host's");
+				}
+				printf("LOCKSTEP host: guest %u is ready (at step %u)\n", p.id, p.played);
+			}
+			else if (kind == 'A') {
+				p.played = std::max(p.played, r.u32());
+				const uint8_t hashed = r.u8();
+				const uint32_t step = r.u32();
+				const uint64_t hash = r.u64();
+				if (r.ok && hashed) {
+					p.hashes[step] = hash;
+					lockstepCompare((uint32_t)k, step);
+				}
+				// the turns it has (all before this step): the round trip since the last was sent
+				if (const uint32_t received = r.u32(); r.ok && received > 0) {
+					auto it = std::lower_bound(ln.sentAt.begin(), ln.sentAt.end(), std::make_pair(received - 1, 0u));
+					if (it != ln.sentAt.end() && it->first == received - 1) {
+						p.rtts.push_back(now - it->second);
+						if (p.rtts.size() > 40)
+							p.rtts.pop_front();
+						p.rttMs = *std::min_element(p.rtts.begin(), p.rtts.end());
+					}
+				}
+			}
+		}
+		// a guest that says nothing for 20 seconds is gone (the transport then reports it: removeClient)
+		if (p.begun && now - p.heardAt > (p.ready ? 20000u : 180000u) && !p.gone) {
+			printf("LOCKSTEP host: guest %u says nothing for %d s: disconnected\n", p.id, p.ready ? 20 : 180);
+			p.link->disconnect(false);
+			p.heardAt = now;
+		}
+	}
+	if (!ln.started) {
+		bool all = true;
+		for (const LockNet::Peer& p : ln.peers)
+			if (p.begun && !p.gone && !p.ready)
+				all = false;
+		if (all) {
+			ln.started = true;
+			printf("LOCKSTEP host: every guest is ready, the game goes\n");
+		}
+	}
+}
+
+void Server::lockstepGuestNetwork()
+{
+	LockNet& ln = *lockNet;
+	if (!ln.hostLink)
+		return;
+	// with no turn to play (the host waits for another guest, or pauses) it says how far it is
+	// every second anyway: the host lets a guest that says nothing for 20 s go
+	if (ln.started && !ln.stopped && Ticks() - ln.reportedAt >= 1000) {
+		std::string packet = Head(NETSRVMSG_LOCKSTEP, 'A');
+		PutU32(packet, ln.step);
+		PutU8(packet, 0);
+		PutU32(packet, ln.step);
+		PutU64(packet, 0);
+		PutU32(packet, ln.received);
+		ln.hostLink->send(NetPacket(packet));
+		ln.reportedAt = Ticks();
+	}
+	for (int n = 0; n < 5000 && ln.hostLink->available(); n++) {
+		const NetPacket packet = ln.hostLink->receive();
+		if (packet.data.size() < 2 || (uint8_t)packet.data[0] != NETCLIMSG_LOCKSTEP)
+			continue;
+		const char kind = packet.data[1];
+		Reader r{ packet.data, 2 };
+		if (kind == 'T' || kind == 'K') {
+			while (r.ok && r.at < packet.data.size()) {
+				uint32_t step;
+				std::vector<LockNet::Msg> msgs;
+				if (!ReadTurn(r, step, msgs))
+					break;
+				ln.received = std::max(ln.received, step + 1);
+				ln.turns[step] = std::move(msgs);
+				if (kind == 'T')
+					break;
+			}
+		}
+		else if (kind == 'D') {
+			const uint32_t step = r.u32();
+			// (the host dropped this computer, out of sync or too slow, and plays on: lockstepDropOutOfSync)
+			const std::string reason = packet.data.substr(6);
+			lockstepStop(step, reason, reason.find("join it again") != std::string::npos);
+		}
+		else if (kind == 'W')
+			ln.waitingFromHost = packet.data.substr(2);
+	}
+}
+
+void Server::lockstepCloseTurn()
+{
+	LockNet& ln = *lockNet;
+	std::vector<LockNet::Msg> msgs;
+	auto indexOf = [&ln](uint32_t peer) -> int {
+		auto it = std::find(ln.projected.begin(), ln.projected.end(), peer);
+		return it == ln.projected.end() ? -1 : (int)(it - ln.projected.begin());
+	};
+	for (const LockNet::Pending& e : ln.pending) {
+		if (e.control == 'J') {
+			ln.projected.push_back(e.peer);
+			std::string d = "J";
+			PutU32(d, e.peer);
+			msgs.push_back({ 0xFF, d });
+		}
+		else if (e.control == 'L') {
+			const int index = indexOf(e.peer);
+			if (index <= 0)
+				continue;
+			ln.projected.erase(ln.projected.begin() + index);
+			std::string d = "L";
+			PutU8(d, (uint8_t)index);
+			PutU8(d, e.takeOver ? 1 : 0);
+			msgs.push_back({ 0xFF, d });
+		}
+		else if (e.control == 'N') {
+			const int index = indexOf(e.peer);
+			if (index >= 0)
+				msgs.push_back({ 0xFF, "N" + std::string(1, (char)index) + e.data });
+		}
+		else {
+			const int index = indexOf(e.peer);
+			if (index >= 0 && index < 255)
+				msgs.push_back({ (uint8_t)index, e.data });
+		}
+	}
+	ln.pending.clear();
+	const std::string body = TurnBody(ln.closed, msgs);
+	ln.turns[ln.closed] = std::move(msgs);
+	ln.log.push_back(body);
+	const std::string packet = Head(NETCLIMSG_LOCKSTEP, 'T') + body;
+	for (LockNet::Peer& p : ln.peers)
+		if (p.begun && !p.gone && p.link)
+			p.link->send(NetPacket(packet));
+	ln.sentAt.emplace_back(ln.closed, Ticks());
+	while (ln.sentAt.size() > 1000)
+		ln.sentAt.pop_front();
+	ln.closed++;
+}
+
+uint32_t Server::lockstepLeadAllowed(const LockNet::Peer& p) const
+{
+	// a guest over the internet is behind by the round trip too (its turns on the way to it, its
+	// word back): at most 5 s of it more (one that says nothing: no new round trips, the lead
+	// as it was)
+	const LockNet& ln = *lockNet;
+	// a spectator holds nobody back: it plays the turns as fast as it can when behind
+	if (const int index = clientIndexOf(p.link); index >= 0 && (size_t)index < clientInfos.size() && clientInfos[index].spectator)
+		return 1u << 30;
+	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
+	const float speed = timeManager.paused ? 1.0f : std::max(0.1f, timeManager.timeSpeed);
+	const uint32_t net = (uint32_t)std::ceil(std::min(p.rttMs, 5000u) * speed / stepMs);
+	return ln.maxLead + net;
+}
+
+void Server::lockstepPlayTurn()
+{
+	LockNet& ln = *lockNet;
+	auto it = ln.turns.find(ln.step);
+	if (it == ln.turns.end())
+		return;
+	// the host: a guest that joined the running game and has taken a place (or watches) gets its
+	// start, here between two steps, as a save game is made
+	if (ln.host)
+		lockstepSendJoins();
+	const std::vector<LockNet::Msg> msgs = std::move(it->second);
+	ln.turns.erase(it);
+	for (const LockNet::Msg& m : msgs) {
+		if (m.client != 0xFF) {
+			if (m.client < clientLinks.size())
+				applyClientMessage(m.client, m.data);
+			continue;
+		}
+		// the clients that come and go, the same on every peer
+		Reader r{ m.data, 1 };
+		const char control = m.data.empty() ? 0 : m.data[0];
+		if (control == 'J') {
+			const uint32_t peer = r.u32();
+			if (ln.host) {
+				NetLink* link = nullptr;
+				for (LockNet::Peer& p : ln.peers)
+					if (p.id == peer && !p.gone)
+						link = p.link;
+				// (its lobby, its place, then its start: lockstepPlayTurn below)
+				addClientNow(link ? link : ln.nullLink());
+			}
+			else if (peer == ln.me) {
+				// nothing of the game until it has caught up (then the whole state: lockstepTick)
+				lockstepAddClient(ln.nullLink());
+				ln.joined = true;
+			}
+			else
+				lockstepAddClient(ln.nullLink());
+			ln.applied.push_back(peer);
+			printf("LOCKSTEP step %u: peer %u joins as client %zu\n", ln.step, peer, clientLinks.size() - 1);
+		}
+		else if (control == 'L') {
+			const uint8_t index = r.u8();
+			const bool takeOver = r.u8() != 0;
+			if (index == 0 || index >= clientLinks.size())
+				continue;
+			if (!ln.host && index < ln.applied.size() && ln.applied[index] == ln.me) {
+				lockstepStop(ln.step, "the host took this computer out of the game");
+				continue;
+			}
+			printf("LOCKSTEP step %u: client %u leaves%s\n", ln.step, index, takeOver ? ", an AI General takes over" : "");
+			clientLinks.erase(clientLinks.begin() + index);
+			clientLeftGame(index, takeOver);
+			if (index < ln.applied.size())
+				ln.applied.erase(ln.applied.begin() + index);
+		}
+		else if (control == 'N') {
+			const uint8_t index = r.u8();
+			if (index < clientInfos.size())
+				clientInfos[index].name = m.data.substr(2);
+		}
+	}
+	freeDeletedObjects();
+	if (ln.beforeStep)
+		ln.beforeStep(ln.step);
+	// the state's hash as the step starts (after its messages)
+	const bool hashed = ln.step % ln.hashEvery == 0;
+	uint64_t hash = 0;
+	if (hashed) {
+		// debugging: WKB_LS_DUMP_STEP=<step>: every peer's state at that step, to lsdump-<peer>-<step>.txt
+		// in the user folder (0 the host); WKB_LS_DUMP_JOIN=<steps>: at each hashed step that long
+		// after a snapshot join (the host's last sent, the guest's own)
+		static const uint32_t dumpStep = getenv("WKB_LS_DUMP_STEP") ? (uint32_t)atoi(getenv("WKB_LS_DUMP_STEP")) : UINT32_MAX;
+		static const uint32_t dumpJoin = getenv("WKB_LS_DUMP_JOIN") ? (uint32_t)atoi(getenv("WKB_LS_DUMP_JOIN")) : 0;
+		if (ln.step == dumpStep || (dumpJoin && ln.snapshotAt != UINT32_MAX && ln.step >= ln.snapshotAt && ln.step <= ln.snapshotAt + dumpJoin))
+			stateDumpTo = PathToUtf8(g_userPath / ("lsdump-" + std::to_string(ln.host ? 0u : ln.me) + "-" + std::to_string(ln.step) + ".txt"));
+		hash = stateHash();
+		stateDumpTo.clear();
+		ln.hashes[ln.step] = hash;
+		if (ln.hashes.size() > 4000)
+			ln.hashes.erase(ln.hashes.begin());
+		if (ln.host)
+			for (size_t k = 0; k < ln.peers.size(); k++)
+				lockstepCompare((uint32_t)k, ln.step);
+	}
+	// the step, as tick() has it: paused, one without moving the clock; the time locked by the
+	// scripts (LOCK_TIME), none
+	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
+	if (timeManager.paused)
+		simulate();
+	else if (!timeManager.scriptLocks) {
+		timeManager.previousTime = timeManager.currentTime;
+		timeManager.psCurrentTime += stepMs;
+		timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
+		timeManager.elapsedTime = timeManager.currentTime - timeManager.previousTime;
+		simulate();
+	}
+	const uint32_t played = ln.step;
+	ln.step++;
+	// a guest: how far it is, and its hash
+	if (!ln.host && ln.hostLink && (hashed || ln.step % 5 == 0)) {
+		std::string packet = Head(NETSRVMSG_LOCKSTEP, 'A');
+		PutU32(packet, ln.step);
+		PutU8(packet, hashed ? 1 : 0);
+		PutU32(packet, played);
+		PutU64(packet, hash);
+		PutU32(packet, ln.received);
+		ln.hostLink->send(NetPacket(packet));
+		ln.reportedAt = Ticks();
+	}
+}
+
+void Server::lockstepTick()
+{
+	LockNet& ln = *lockNet;
+	const uint32_t now = Ticks();
+	const uint32_t elapsed = ln.lastTicks ? std::min(now - ln.lastTicks, 250u) : 0u;
+	ln.lastTicks = now;
+	if (ln.host) {
+		lockstepHostNetwork();
+		lockstepWaitCheck(now);
+		lockstepDropOutOfSync();
+	}
+	else
+		lockstepGuestNetwork();
+	if (ln.hostGone && !ln.stopped) {
+		// the game as this computer has it (the same as the host's: a save plays on as saved):
+		// any player can host it from the Multiplayer menu and the others join to play on
+		// ("lockstepSaveOnHostLeft", on)
+		// (this computer can't tell the host leaving from its own connection dropping: "Join again"
+		// tries the host, a host still playing takes it back as one dropped)
+		std::string reason = "the host left the game, or this computer lost its connection to it";
+		// a game that is over (someone won, or every human's game is over): nothing to play on
+		bool over = std::any_of(finishedPlayers.begin(), finishedPlayers.end(), [](const auto& f) { return f.second == 1; });
+		if (!over) {
+			bool humans = false, allFinished = true;
+			for (size_t i = 0; i < clientPlayerObjects.size(); i++)
+				if (const ServerGameObject* p = clientPlayerObjects[i].get()) {
+					humans = true;
+					allFinished &= finishedPlayers.count(p->id) > 0;
+				}
+			over = humans && allFinished;
+		}
+		if (over) {
+			printf("LOCKSTEP guest %u: the game is over and the host left it\n", ln.me);
+			lockstepStop(ln.step, "the game is over and the host left it");
+			return;
+		}
+		if (!ln.host && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
+			const std::time_t now = std::time(nullptr);
+			char stamp[32] = "";
+			if (const std::tm* t = std::localtime(&now))
+				std::strftime(stamp, sizeof(stamp), "%Y-%m-%d %H-%M-%S", t);
+			const std::string name = std::string("Host left ") + stamp;
+			const std::filesystem::path dir = g_userPath / "saved" / "Save_Games";
+			std::error_code ec;
+			std::filesystem::create_directories(dir, ec);
+			const std::string path = PathToUtf8(dir / PathFromUtf8(name + ".sav"));
+			const bool saved = saveGame(path.c_str());
+			printf("LOCKSTEP guest %u: the host left at step %u, the game %s %s\n", ln.me, ln.step, saved ? "saved to" : "could not be saved to", path.c_str());
+			if (saved)
+				reason += "; it is saved as \"" + name + "\": host it from the Multiplayer menu to play on";
+		}
+		lockstepStop(ln.step, reason, !ln.host);
+	}
+	if (ln.stopped || !ln.started)
+		return;
+	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
+	// a guest that has caught up: its pace by the turns it has in hand (LockNet::bufferTarget)
+	float pace = 1.0f;
+	const uint32_t buffered = ln.received > ln.step ? ln.received - ln.step : 0;
+	if (!ln.host && ln.caughtUp && ln.realtime && ln.paceBuffer)
+		pace = buffered < ln.bufferTarget ? 0.9f : buffered > ln.bufferTarget + 4 ? 1.1f : 1.0f;
+	ln.budgetMs = std::min(ln.budgetMs + (uint32_t)std::lround(elapsed * pace * (timeManager.paused ? 1.0f : timeManager.timeSpeed)), 500u);
+	if (ln.host) {
+		while (!ln.stopped) {
+			if (ln.realtime && ln.budgetMs < stepMs)
+				break;
+			// not more than maxLead steps ahead of the slowest guest
+			bool behind = false;
+			for (const LockNet::Peer& p : ln.peers)
+				if (p.begun && p.ready && !p.gone && p.played + lockstepLeadAllowed(p) < ln.step)
+					behind = true;
+			if (behind)
+				break;
+			while (ln.closed <= ln.step + ln.delay)
+				lockstepCloseTurn();
+			lockstepPlayTurn();
+			if (ln.realtime)
+				ln.budgetMs -= stepMs;
+			if (ln.step % 1500 == 0)
+				printf("LOCKSTEP host at step %u: %llu guest hashes compared, all the same\n", ln.step, (unsigned long long)ln.hashesCompared);
+			if (Ticks() - now > 50)
+				break;
+		}
+		return;
+	}
+	// a guest: the turns as they come, at the game's pace; far behind (a late guest), as fast as it goes
+	while (!ln.stopped && ln.turns.count(ln.step)) {
+		// a late guest until it is there (else, at the game's pace as the host goes, it may never
+		// close the last steps), and one far behind (more than a second past its buffer): flat out
+		const bool catching = !ln.caughtUp || ln.received - ln.step > (ln.paceBuffer ? ln.bufferTarget + 50 : ln.delay * 3 + 10);
+		if (!catching && ln.realtime && ln.budgetMs < stepMs)
+			break;
+		lockstepPlayTurn();
+		ln.lastPlayedAt = Ticks();
+		if (ln.budgetMs >= stepMs)
+			ln.budgetMs -= stepMs;
+		if (Ticks() - now > (catching ? 250u : 50u))
+			break;
+	}
+	// out of turns while it should play: it keeps more in hand from now on; the time it waited
+	// isn't made up in a burst (the steps go on evenly from here, a bit faster until it has its
+	// buffer back). 10 s without: one fewer
+	if (ln.caughtUp && ln.realtime && !ln.stopped) {
+		ln.paceBuffer = g_settings.value("lockstepPaceBuffer", true);
+		const bool starving = !ln.turns.count(ln.step) && ln.budgetMs >= stepMs * 2;
+		if (starving && !ln.starved) {
+			ln.starvations++;
+			if (ln.paceBuffer)
+				ln.bufferTarget = std::min(ln.bufferTarget + 2, 25u);
+			ln.bufferChangedAt = now;
+		}
+		ln.starved = starving;
+		if (starving && ln.paceBuffer)
+			ln.budgetMs = std::min(ln.budgetMs, stepMs * 2);
+		else if (now - ln.bufferChangedAt > 10000 && ln.bufferTarget > 2) {
+			ln.bufferTarget--;
+			ln.bufferChangedAt = now;
+		}
+	}
+	// what it waits for: the host's word (another guest), else the host itself, after 1.5 s of no turn
+	{
+		std::string text = ln.waitingFromHost;
+		if (text.empty() && ln.caughtUp && ln.lastPlayedAt && !ln.turns.count(ln.step) && now - ln.lastPlayedAt >= 1500) {
+			char line[64];
+			snprintf(line, sizeof(line), "Waiting for the host... %u s", (now - ln.lastPlayedAt) / 1000);
+			text = line;
+		}
+		lockstepSetWaiting(text);
+	}
+	// a late guest there: its client gets the whole game, the host counts it in
+	if (!ln.caughtUp && ln.joined && ln.received - ln.step <= ln.delay * 2 + 5) {
+		ln.caughtUp = true;
+		auto at = std::find(ln.applied.begin(), ln.applied.end(), ln.me);
+		if (at != ln.applied.end() && (size_t)(at - ln.applied.begin()) < clientLinks.size()) {
+			const size_t index = at - ln.applied.begin();
+			clientLinks[index] = ln.localLink;
+			sendStateTo(ln.localLink);
+			if (ServerGameObject* player = index < clientPlayerObjects.size() ? clientPlayerObjects[index].get() : nullptr) {
+				NetPacketWriter control{ NETCLIMSG_CONTROL_PLAYER };
+				control.writeUint32(player->id);
+				ln.localLink->send(control);
+				NetPacketWriter cam{ NETCLIMSG_SNAP_CAMERA_POSITION };
+				cam.writeVector3(player->playerStartCameraPosition);
+				cam.writeVector3(player->playerStartCameraOrientation);
+				ln.localLink->send(cam);
+			}
+			// a spectator: watching, from the host's player's start (as Server::makeSpectator)
+			else if (index < clientInfos.size() && clientInfos[index].spectator) {
+				NetPacketWriter watch(NETCLIMSG_SPECTATOR);
+				watch.writeUint8(1);
+				ln.localLink->send(watch);
+				if (ServerGameObject* host = clientPlayerObjects.empty() ? nullptr : clientPlayerObjects[0].get()) {
+					NetPacketWriter cam{ NETCLIMSG_SNAP_CAMERA_POSITION };
+					cam.writeVector3(host->playerStartCameraPosition);
+					cam.writeVector3(host->playerStartCameraOrientation);
+					ln.localLink->send(cam);
+				}
+			}
+		}
+		if (ln.hostLink)
+			ln.hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
+		printf("LOCKSTEP guest %u: caught up at step %u\n", ln.me, ln.step);
+	}
+}

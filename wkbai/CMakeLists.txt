@@ -85,7 +85,7 @@ endif()
 # Ajoutez une source à l'exécutable de ce projet.
 add_executable (wkbai "wkbre2.cpp" "wkbre2.h" "file.cpp" "file.h" "lzrw3.c" "lzrw_headers.h" "util/util.cpp" "util/util.h" "util/GSFileParser.cpp" "util/GSFileParser.h"
   "gameset/gameset.cpp" "gameset/gameset.h" "tags.cpp" "tags.h" "util/TagDict.h" "gameset/GameObjBlueprint.cpp" "gameset/GameObjBlueprint.h"
-"util/IndexedStringList.h" "gameset/values.cpp" "gameset/values.h" "test.cpp" "server.cpp" "server.h" "client.cpp" "client.h" "common.h" "gameset/actions.cpp" "gameset/actions.h"
+"util/IndexedStringList.h" "gameset/values.cpp" "gameset/values.h" "test.cpp" "server.cpp" "ServerLockstep.cpp" "LockstepNetTest.cpp" "server.h" "client.cpp" "client.h" "common.h" "gameset/actions.cpp" "gameset/actions.h"
 "gameset/finder.cpp" "gameset/finder.h" "window.cpp" "window.h" "AgentInput.cpp" "AgentInput.h" "AgentServer.cpp" "AgentServer.h" "AgentUi.cpp" "AgentUi.h" "BuildIdentity.cpp" "BuildIdentity.h" "util/vecmat.cpp" "util/vecmat.h" "gfx/bitmap.cpp" "gfx/bitmap.h" "gfx/renderer.h" "gfx/renderer_null.cpp"
 "imguiimpl.cpp" "imguiimpl.h" "help/Help.cpp" "help/Help.h" "help/HelpInternal.h" "help/HelpLibrary.cpp" "help/HelpView.cpp" "terrain.cpp" "terrain.h" "TrnTextureDb.cpp" "TrnTextureDb.h" "TransitionGen.cpp" "TransitionGen.h" "TransitionGenTest.cpp" "gfx/Bc7Encode.cpp" "gfx/Bc7Encode.h" "gfx/TextureCache.cpp" "gfx/TextureCache.h" "gfx/TeamEmblems.cpp" "gfx/TeamEmblems.h" "gfx/ChimneySmoke.cpp" "gfx/ChimneySmoke.h" "gfx/FireEffects.cpp" "gfx/FireEffects.h" "gfx/BloodDrip.cpp" "gfx/BloodDrip.h" "mesh.cpp" "mesh.h" "gltf.cpp" "network.cpp" "network.h"
 "util/DynArray.h" "netenetlink.cpp" "netenetlink.h" "gfx/SceneRenderer.h" "gfx/DefaultSceneRenderer.cpp" "gfx/DefaultSceneRenderer.h" "gameset/command.cpp" "gameset/command.h"
@@ -111,6 +111,11 @@ add_executable (wkbai "wkbre2.cpp" "wkbre2.h" "file.cpp" "file.h" "lzrw3.c" "lzr
 # file's 65,536 sections (MSVC C1128)
 if(MSVC)
   set_source_files_properties(test.cpp interface/ClientInterface.cpp PROPERTIES COMPILE_OPTIONS "/bigobj")
+endif()
+# lockstep: the same floating-point results with every compiler (util/DetMath.h): a * b + c never
+# fused into one operation (MSVC's /fp:precise does not fuse; GCC and Clang do unless told)
+if(NOT MSVC)
+  target_compile_options(wkbai PRIVATE -ffp-contract=off)
 endif()
 target_link_libraries (wkbai
   imgui

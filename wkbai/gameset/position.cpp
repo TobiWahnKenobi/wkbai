@@ -4,6 +4,7 @@
 
 #define _USE_MATH_DEFINES
 #include "position.h"
+#include "../util/DetMath.h"
 #include "../util/vecmat.h"
 #include "../server.h"
 #include "finder.h"
@@ -118,7 +119,7 @@ struct PDThisSideOf : PositionDeterminer {
 	virtual OrientedPosition eval(ScriptContext* ctx) override {
 		OrientedPosition o = PosFromObjVec(a->eval(ctx)), p = PosFromObjVec(b->eval(ctx));
 		Vector3 d = (o.position - p.position).normal();
-		return { p.position + d * v->eval(ctx), atan2f(d.x, -d.z) };
+		return { p.position + d * v->eval(ctx), dm::atan2(d.x, -d.z) };
 	}
 	virtual void parse(GSFileParser & gsf, const GameSet & gs) override {
 		a.reset(ReadFinder(gsf, gs));
@@ -133,7 +134,7 @@ struct PDThisOtherSideOf : PositionDeterminer {
 	virtual OrientedPosition eval(ScriptContext* ctx) override {
 		OrientedPosition o = PosFromObjVec(a->eval(ctx)), p = PosFromObjVec(b->eval(ctx));
 		Vector3 d = (p.position - o.position).normal();
-		return { p.position + d * v->eval(ctx), atan2f(d.x, -d.z) };
+		return { p.position + d * v->eval(ctx), dm::atan2(d.x, -d.z) };
 	}
 	virtual void parse(GSFileParser & gsf, const GameSet & gs) override {
 		a.reset(ReadFinder(gsf, gs));
@@ -251,8 +252,8 @@ struct PDOutAtAngle : public PositionDeterminer
 		OrientedPosition po = PosFromObjVec(f->eval(ctx));
 		po.rotation.y -= u->eval(ctx) * (float)M_PI / 180;
 		float l = v->eval(ctx);
-		po.position.x += l * sin(po.rotation.y);
-		po.position.z -= l * cos(po.rotation.y);
+		po.position.x += l * dm::sin(po.rotation.y);
+		po.position.z -= l * dm::cos(po.rotation.y);
 		po.rotation.y += (float)M_PI;
 		return po;
 	}
@@ -271,7 +272,7 @@ struct PDTowards : public PositionDeterminer {
 		OrientedPosition p = PosFromObjVec(b->eval(ctx));
 		Vector3 d = (p.position - o.position).normal2xz();
 		float m = v->eval(ctx);
-		return { o.position + d * m, atan2f(d.x, -d.z) };
+		return { o.position + d * m, dm::atan2(d.x, -d.z) };
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		a.reset(ReadFinder(gsf, gs));
@@ -288,7 +289,7 @@ struct PDAwayFrom : public PositionDeterminer {
 		OrientedPosition p = PosFromObjVec(b->eval(ctx));
 		Vector3 d = (o.position - p.position).normal2xz();
 		float m = v->eval(ctx);
-		return { o.position + d * m, atan2f(d.x, -d.z) };
+		return { o.position + d * m, dm::atan2(d.x, -d.z) };
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		a.reset(ReadFinder(gsf, gs));
@@ -302,7 +303,7 @@ struct PDInFrontOf : public PositionDeterminer {
 	std::unique_ptr<ValueDeterminer> v;
 	virtual OrientedPosition eval(ScriptContext* ctx) override {
 		OrientedPosition op = PosFromObjVec(f->eval(ctx));
-		Vector3 d{ sinf(op.rotation.y), 0.0f, -cosf(op.rotation.y) };
+		Vector3 d{ dm::sin(op.rotation.y), 0.0f, -dm::cos(op.rotation.y) };
 		op.position += d * v->eval(ctx);
 		return op;
 	}
@@ -317,7 +318,7 @@ struct PDBehind : PositionDeterminer {
 	std::unique_ptr<ValueDeterminer> v;
 	virtual OrientedPosition eval(ScriptContext* ctx) override {
 		OrientedPosition op = PosFromObjVec(f->eval(ctx));
-		Vector3 d{ sinf(op.rotation.y), 0.0f, -cosf(op.rotation.y) };
+		Vector3 d{ dm::sin(op.rotation.y), 0.0f, -dm::cos(op.rotation.y) };
 		op.position -= d * v->eval(ctx);
 		return op;
 	}
@@ -408,12 +409,12 @@ struct PDMatchingOffset : PositionDeterminer {
 		OrientedPosition po = co->eval(ctx);
 
 		Vector3 v = po.position - pr.position;
-		float vo = atan2f(v.x, -v.z);
+		float vo = dm::atan2(v.x, -v.z);
 		float ro = vo - pr.rotation.y;
 		float rl = v.len2xz();
 
 		ro += pp.rotation.y;
-		Vector3 nv = Vector3(sinf(ro) * rl, 0.0f, cosf(ro) * rl);
+		Vector3 nv = Vector3(dm::sin(ro) * rl, 0.0f, dm::cos(ro) * rl);
 		return { pp.position + nv };
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {

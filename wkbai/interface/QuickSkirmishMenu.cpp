@@ -8,6 +8,7 @@
 #include "../util/StriCompare.h"
 
 #include "../settings.h"
+#include "../file.h"
 #include "../terrain.h"
 #include <cmath>
 #include <nlohmann/json.hpp>
@@ -86,6 +87,105 @@ void QuickSkirmishMenu::imguiWindow()
 	}
 
 	ImGui::PopItemWidth();
+}
+
+// A lockstep guest's recording when the host records ("recorded" in its start), or this computer
+// records the games it joins ("recordJoinedGames"): the same turns,
+// so the same recording, in this computer's saved\Recordings ("<level> <date time>"); a guest who
+// joined the running game, from there
+static void RecordLockstepGame(Server& server, const nlohmann::json& begin, std::string level)
+{
+	// (Options > Online "Record the multiplayer games I join": whether the host records or not)
+	if (!(begin.value("recorded", false) || g_settings.value("recordJoinedGames", false)) || server.recording)
+		return;
+	if (const size_t slash = level.find_last_of("\\/"); slash != std::string::npos)
+		level.erase(0, slash + 1);
+	if (level.size() > 4 && level[level.size() - 4] == '.')
+		level.resize(level.size() - 4);
+	char when[32];
+	const time_t t = time(nullptr);
+	strftime(when, sizeof(when), "%Y-%m-%d %H-%M-%S", localtime(&t));
+	const std::string name = (level.empty() ? std::string("Multiplayer") : level) + " " + when;
+	// (a guest who joined the running game: its recording starts from the game as it got it, its
+	// start.sav; the lobby's setup, still in the host's start, would set a new game up instead)
+	const std::string setup = begin.value("snapshot", false) ? std::string() : begin.value("setup", std::string());
+	if (!server.startRecording(g_userPath / "saved" / "Recordings" / PathFromUtf8(name), setup))
+		printf("Can't record the game to %s\n", name.c_str());
+}
+
+bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::string& startFile, NetLink* localLink, NetLink* hostLink,
+	const std::function<bool(nlohmann::json&)>& waitBegin)
+{
+	// 'P' (no "setup"): the level loads while the host loads its; the start comes after
+	const bool prepared = !first.contains("setup");
+	if (prepared && !waitBegin)
+		return false;
+	server.lockstepGuestClients(first, localLink);
+	// a guest who joins the running game: the game as it is on the host (a save made between two
+	// steps, loaded as it was: Server::exactPositions), then the turns from there
+	if (first.value("snapshot", false)) {
+		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+		std::error_code ec;
+		std::filesystem::create_directories(dir, ec);
+		FILE* f = _wfopen((dir / "join.sav").wstring().c_str(), L"wb");
+		if (!f)
+			return false;
+		fwrite(startFile.data(), 1, startFile.size(), f);
+		fclose(f);
+		server.lockstepGuestBegin(first);
+		server.exactPositions = true;
+		server.loadSaveGame("Lockstep\\join.sav");
+		server.exactPositions = false;
+		server.lockstepGuestSnapshot(first);
+		printf("LOCKSTEP guest: the game from the host's snapshot at step %u (%zu kB)\n", server.lockNet->step, startFile.size() / 1024);
+		server.lockstepGuestStart(first, hostLink);
+		RecordLockstepGame(server, first, first.value("level", std::string()));
+		return true;
+	}
+	// a save game: the host's file (Lockstep\start.sav in the user's saved folder)
+	std::string start = first.value("level", std::string());
+	if (first.value("startFile", false)) {
+		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+		std::error_code ec;
+		std::filesystem::create_directories(dir, ec);
+		FILE* f = _wfopen((dir / "start.sav").wstring().c_str(), L"wb");
+		if (!f)
+			return false;
+		fwrite(startFile.data(), 1, startFile.size(), f);
+		fclose(f);
+		start = "Lockstep\\start.sav";
+	}
+	server.loadSaveGame(start.c_str());
+	nlohmann::json waited;
+	if (prepared && !waitBegin(waited))
+		return false;
+	const nlohmann::json& begin = prepared ? waited : first;
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	if (!QuickSkirmishMenu::readSetupJson(begin.value("setup", std::string()), level, seed, settings, slots))
+		return false;
+	server.lockstepGuestBegin(begin);
+	QuickSkirmishMenu setup;
+	setup.replaySetup = true;
+	setup.changeSettingsForLevel(level);
+	for (const auto& [name, value] : settings)
+		setup.setSetting(name, value);
+	setup.setSlots(slots);
+	setup.forcedWindSeed = begin.value("windSeed", 0);
+	// the host's random numbers (startLevel takes "simSeed")
+	const nlohmann::json seedBefore = g_settings.value("simSeed", nlohmann::json());
+	g_settings["simSeed"] = begin.value("seed", seed);
+	setup.applySettings(server);
+	if (seedBefore.is_null())
+		g_settings.erase("simSeed");
+	else
+		g_settings["simSeed"] = seedBefore;
+	server.lockstepSetupActions(begin.value("setupActions", nlohmann::json::array()));
+	server.lockstepGuestStart(begin, hostLink);
+	RecordLockstepGame(server, begin, level);
+	return true;
 }
 
 std::string QuickSkirmishMenu::setupJson(const std::string& level, uint32_t seed) const
@@ -625,7 +725,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 			server.environment.settings.moonStart = HistoricMoonAge(server.environment.settings.startSeason);
 		// the wind's seed (Wind.h: its prevailing direction, its swings and gusts), chosen now and
 		// kept in the settings (saved, recorded), outside the simulation's random numbers
-		if (server.environment.settings.wind != 0 && server.environment.settings.windSeed == 0)
+		if (forcedWindSeed)
+			server.environment.settings.windSeed = forcedWindSeed;
+		else if (server.environment.settings.wind != 0 && server.environment.settings.windSeed == 0)
 			server.environment.settings.windSeed = 1 + (int)(std::random_device{}() % 16777214u);
 		server.environment.trace = g_settings.value("environmentTrace", false);
 		if (const nlohmann::json force = g_settings.value("environmentForce", nlohmann::json()); force.is_object()) {

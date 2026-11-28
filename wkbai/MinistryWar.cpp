@@ -14,6 +14,7 @@
 //   gives up when it has lost its budget and is outmatched where it stands, and comes home.
 
 #include "MinistryDepartments.h"
+#include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
 #include "PeasantLodging.h"
@@ -274,7 +275,7 @@ namespace {
 				if (!s.building && !s.peasant)
 					continue;
 				const float defence = g.picture.threatNear(s.x, s.z, 80.0f);
-				const float dist = std::hypot(s.x - home.x, s.z - home.z);
+				const float dist = dm::hypot(s.x - home.x, s.z - home.z);
 				const float trust = (float)b.get("trust." + std::to_string(s.player), 0.0); // (Diplomacy's: below 0 a grudge)
 				const float grudge = 1.0f + std::max(0.0f, -trust) / 500.0f;
 				const float peace = 1.0f / (1.0f + std::max(0.0f, trust) / 500.0f * (1.0f - c.treachery));
@@ -338,7 +339,7 @@ namespace {
 				// a decoy first, the other way, if the General is sneaky and there are soldiers to spare
 				if (c.sneakiness > 0.5f && m.kind != Mission::RAID && pool - m.want >= 6 && given + 2 <= maxMissions) {
 					for (const Candidate& other : cands)
-						if (other.s->building && other.s->id != cand.s->id && std::hypot(other.s->x - cand.s->x, other.s->z - cand.s->z) > 200.0f) {
+						if (other.s->building && other.s->id != cand.s->id && dm::hypot(other.s->x - cand.s->x, other.s->z - cand.s->z) > 200.0f) {
 							Mission d;
 							d.kind = Mission::DECOY;
 							d.enemy = other.s->player;
@@ -456,7 +457,7 @@ namespace {
 		for (Threat& t : threats) {
 			int mi = -1;
 			for (size_t i = 0; i < g.missions.size(); i++)
-				if (g.missions[i].kind == Mission::DEFEND && std::hypot(g.missions[i].tx - t.place.at.x, g.missions[i].tz - t.place.at.z) < 100.0f) {
+				if (g.missions[i].kind == Mission::DEFEND && dm::hypot(g.missions[i].tx - t.place.at.x, g.missions[i].tz - t.place.at.z) < 100.0f) {
 					mi = (int)i;
 					break;
 				}
@@ -1231,7 +1232,7 @@ namespace {
 						float bd = 0.0f;
 						for (const Sighting* s : g.picture.of(m.enemy))
 							if ((m.kind == Mission::RAID ? s->peasant : s->fighter)) {
-								const float d = std::hypot(s->x - at.x, s->z - at.z);
+								const float d = dm::hypot(s->x - at.x, s->z - at.z);
 								if (d > 40.0f && (!best || d < bd)) { best = s; bd = d; }
 							}
 						if (!best)
