@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <array>
+#include <vector>
 #include "renderer.h"
 
 #include "RenderDevice.h"
@@ -255,6 +257,11 @@ struct DiligentGfx : IRenderer
 		// heights' version, raised whenever they change
 		const class Terrain* rtTerrain = nullptr;
 		uint64_t rtTerrainVersion = 0;
+		// the vertices (of rtTerrain's grid, inclusive) changed since the ray-traced shadows last
+		// took them: x0, z0, x1, z1 each (updateHeightsIn adds one; none: all of them for a new
+		// version), or rtTerrainAll: every one (updateHeights)
+		std::vector<std::array<int, 4>> rtTerrainRects;
+		bool rtTerrainAll = false;
 		// ray-traced shadows (DiligentRayShadows, RenderSettings::rtShadows): made at the first
 		// frame that wants them; on in this frame; the sun (towards it) for the mask. The water's
 		// ray-traced reflections (RenderSettings::rtReflections) use the same scene.
