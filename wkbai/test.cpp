@@ -15755,6 +15755,8 @@ void Test_MapWater();
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
 void Test_MapChecks();
+// The tool fixes of step 17.9 (a whole map from a reference): MapReferenceTest.cpp
+void Test_MapReference();
 void Test_GeneratedTransitions();
 
 // Artillery breaks the ice (ServerEnvironment::iceStruck, the game setting "breakingIce"): on
@@ -16580,6 +16582,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapObjects, "Map objects: four bases (two starts chosen) laid out by intent, every building by the server's placement rules, fair gold, stone and wood near each, forests by habitat (patches, a tree budget), the checks in the report and describe_map, a refused hand building reported, the same twice, a house fits by each Manor in the game, played"},
 {Test_MapChecks, "Map checks: a deliberately broken map (an unreachable start, land no unit reaches with gold on it, a house over a cliff, a puddle, a seam, unfair gold, a player with no base) with every fault reported by one check pass with its place and a fix; the same map without the faults clean; a paint mends the seam; previews and cameras above ground; 4 Peaks checked"},
 {Test_Latitude, "Latitude: the sun's path and the day's length by the map's latitude (47 north as before, Britain, the equator, the Arctic, the south), the setting saved and clamped, map.json's environment.latitude written and read"},
+{Test_MapReference, "Map tools for 17.9: a basin lake with a river out (the rim kept, the river falling from the lake) and a stream in (no bar at its mouth), coast cliffs standing after the erosion, a ground rule kept to an area"},
 {Test_BarbarianVillage, "Barbarian village: the barbarians a Barbarian Generator creates stand on free tiles and walk out of the ring of huts to attack enemies 25 m away on every side"},
 };
 

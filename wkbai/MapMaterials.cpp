@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapMaterials.h"
+#include "MapRegion.h"
 #include "MapFolder.h"
 #include "terrain.h"
 #include "file.h"
@@ -542,6 +543,11 @@ namespace {
 		bool keepThin = false; // a line (a stream's bed, a track): kept by the clean-ups that remove slivers
 		float noiseScale = 350, jitterScale = 60;
 		std::string mask;
+		// "area" / "notArea" (step 17.9): a region as the live ops name one (MapRegion.h), or a list:
+		// the rule holds only inside one of the areas and outside every notArea, its border wandering
+		// by areaJitter metres (default 40) so it isn't a drawn line (the east's fertile shire)
+		std::vector<MapRegion> areas, notAreas;
+		float areaJitter = 40;
 		int index = 0;
 		json source;
 	};
@@ -1087,9 +1093,20 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		}
 		if (rj.contains("water") && rj["water"].is_boolean()) r.water = rj["water"].get<bool>() ? 1 : 0;
 		r.keepThin = rj.value("keepThin", false);
+		for (const char* key : { "area", "notArea" }) {
+			if (!rj.contains(key)) continue;
+			const json& a = rj[key];
+			for (const json& one : a.is_array() ? a : json::array({ a })) {
+				MapRegion rg;
+				std::string error;
+				if (one.is_object() && rg.read(one, error)) (key[0] == 'a' ? r.areas : r.notAreas).push_back(rg);
+				else warnings.push_back("ground rule " + std::to_string(i) + ": " + key + ": " + (error.empty() ? "a region is an object" : error) + " (left out)");
+			}
+		}
+		r.areaJitter = std::max(0.0f, Num(rj, "areaJitter", 40));
 		for (const auto& [k, v] : rj.items()) {
 			bool known = k == "material" || k == "water" || k == "jitter" || k == "jitterScale" || k == "noiseScale" || k == "mask" || k == "maskRange"
-				|| k == "id" || k == "note" || k == "role" || k == "keepThin";
+				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter";
 			for (int c = 0; c < C_COUNT; c++) known = known || k == COND_NAMES[c];
 			if (!known) warnings.push_back("ground rule " + std::to_string(i) + ": unknown key " + k + " (left out)");
 		}
@@ -1137,6 +1154,13 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			for (size_t ri = 0; ri < rules.size(); ri++) {
 				const Rule& r = rules[ri];
 				if (r.water >= 0 && (int)wet[i] != r.water) continue;
+				if (!r.areas.empty() || !r.notAreas.empty()) {
+					const float aj = r.areaJitter > 0 ? r.areaJitter * 2.5f * Fbm(px / 150.0f, pz / 150.0f, 3, seed * 23u + 211u * (uint32_t)(r.index + 1)) : 0;
+					bool in = r.areas.empty();
+					for (const MapRegion& a : r.areas) in = in || a.inside(px, pz) + aj >= 0;
+					for (const MapRegion& a : r.notAreas) in = in && a.inside(px, pz) + aj < 0;
+					if (!in) continue;
+				}
 				bool ok = true;
 				for (const Cond& c : r.conds) {
 					float v;
@@ -2362,7 +2386,7 @@ int RunCommandLine(const std::vector<std::string>& args)
 		const std::string db = opt("--database").empty() ? "Maps\\Map_Textures\\All_Textures.dat" : opt("--database");
 		json d = LoadMaterials(db, json::object(), w);
 		json out = { { "database", db }, { "source", d.value("source", std::string()) }, { "materials", d["materials"] }, { "presets", d["presets"] },
-			{ "conditions", { "height", "heightRel", "aboveSea", "slope", "curvature", "moisture", "drainage", "river", "seaDistance", "noise", "mask", "water" } } };
+			{ "conditions", { "height", "heightRel", "aboveSea", "slope", "curvature", "moisture", "drainage", "river", "seaDistance", "noise", "mask", "water", "area", "notArea" } } };
 		const std::string text = out.dump(1);
 		if (!opt("--out").empty()) WriteAll(PathFromUtf8(opt("--out")), text + "\n");
 		else printf("AUTHOR-JSON-BEGIN\n%s\nAUTHOR-JSON-END\n", text.c_str());

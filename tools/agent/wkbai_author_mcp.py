@@ -106,7 +106,7 @@ TOOLS = [
      "hill {at, radius, height (peak), shape: dome|peak}; range {line [[x,z],...], width, height (peak, or [start, end]), passes (a count or points [[x,z]] or [{at, height}]), passHeight, passWidth, passMaxSlopeDeg}; "
      "plateau {at (point + radius, or a polygon [[x,z],...]), height, cliffs 0-1, ramps (count), rampsAt [[x,z]], rampDeg, rampWidth}; "
      "valley {line, width, depth (below base) or floorHeight [from, to], fall, floor (flat share 0-0.9)}; basin {at, radius, depth, water (a lake level)}; "
-     "coast {side north|south|east|west (or line + seaSide [x,z]), sea (m of sea from the side), seaDepth, shelf, beach, cliffs 0-1}; "
+     "coast {side north|south|east|west (or line + seaSide [x,z]), sea (m of sea from the side), seaDepth, shelf, beach, cliffs 0-1, cliffHeight (m above the sea: the land behind the cliffs raised to it, falling back inland over cliffBackM, default 250; its height wandering by cliffVary 0-1, default 0.5; the cliffs are cut again after the erosion)}; "
      "island {at, radius or polygon, height, seaDepth, shelf}; river {line or from/to, width, depth, meander 0-1, fords (count), valleyWidth, valleyDepth, bank, bankDeg, water (true: water in it, a sloped waterway down its course from source to mouth, never rising, its falls where the bed drops; false or left out: a dry channel painted as river bed), speed (m/s: its current, for the renderer and the gameplay; left out: found from the land)}; "
      "pass {at, height (saddle), width, direction (deg, the way across), maxSlopeDeg}; terraces {at? (none: everywhere), step m, strength 0-1}; flat {at, radius, height? (default the mean)}. "
      "features replaces the list; add appends; remove takes ids or indices; patch is a merge patch on terrain. Returns the stats as generate_terrain.",
@@ -141,7 +141,7 @@ TOOLS = [
      "rules: an ordered list, the first rule that holds wins, each {material, and conditions as [min, max] (null open): height m, heightRel 0-1 over the playable land, "
      "aboveSea m, slope deg, curvature m (+ a crest, - a hollow, against the 5 x 5 vertices round it), moisture 0-1 (from water, rivers, drainage, hollows; "
      "or layers/moisture.png), drainage 0-1, river (distance to a carved river's middle in half-widths: [null, 0.9] is its bed), seaDistance m, "
-     "noise 0-1 (a patch noise of the rule's own, noiseScale m), mask (layers/<name>.png) with maskRange (default [0.5, null]), water true|false; "
+     "noise 0-1 (a patch noise of the rule's own, noiseScale m), mask (layers/<name>.png) with maskRange (default [0.5, null]), water true|false, area / notArea (a region as the live ops take one, or a list: the rule holds only there, its border wandering by areaJitter m, default 40); "
      "jitter (a factor, or per condition) and jitterScale m (how the limits wander; borders are organic by default)}. "
      "rulesMode: before (the map's rules first, then the preset's; default) or replace. add: rules put first; remove: rule indices. "
      "materials: {name: {groups: [[GROUP, weight], ...], patchScale m, description}} adds or changes materials (null removes). "
@@ -206,6 +206,7 @@ TOOLS = [
      "objectsHigh with highFrom/highTo m and highMin/highMax (the share of the second list rising with height) or highMask (a layer); "
      "or (in groups) near: bases with groups (per base), size (objects a group), spread m, distance [min, max] m, fair (default true: every base gets its groups "
      "at the same distances with the same objects, each nearer its own base than any other), and count (groups over the map). "
+     "area: where the rule may put its objects, a region as the live ops take one ({circle: {at, radius}} | {rect: [x0, z0, x1, z1]} | {polygon: [[x, z], ...]} | {line: [[x, z], ...], width}) or a list of them (any); notArea: likewise, nowhere there; their borders wander by areaJitter m (default 40; 0: exact); count groups are drawn within the areas. objects may be containers (trees, deposits), props (e.g. Ruined Castle, Ruined Cathedral: a fallen city) or buildings (the Ruins), each of the Neutral Player; class (container | prop | building) when a name is in more than one. "
      "Objects never go on water, steep ground, a building or its neighbours, or a town (its city rectangles and two tiles round). "
      "rules replaces the list; add appends; remove takes ids; patch: {id: merge patch}.",
      obj({"map": MAP, "rules": {"type": "array", "items": {"type": "object"}}, "add": {"type": "array", "items": {"type": "object"}},
@@ -867,7 +868,7 @@ class Author:
 
     # --- the objects ---
     SCATTER_KEYS = {"id", "note", "role", "objects", "objectsHigh", "highFrom", "highTo", "highMin", "highMax", "highMask", "on", "density", "spacing",
-                    "clump", "max", "maxPerKm2", "maxSlopeDeg", "awayFromBases", "moisture", "habitat", "densityMask", "near", "groups", "size", "spread", "distance", "fair", "count"}
+                    "clump", "max", "maxPerKm2", "maxSlopeDeg", "awayFromBases", "moisture", "habitat", "densityMask", "near", "groups", "size", "spread", "distance", "fair", "count", "area", "notArea", "areaJitter", "class"}
     PLAYER_KEYS = {"name", "colour", "start", "base", "peasants", "buildings"}
     BASES_KEYS = {"auto", "edgeM", "waterM", "maxRiseM", "room", "minApartM", "searchM", "fairnessRadiusM", "buildings"}
 

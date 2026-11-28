@@ -112,7 +112,16 @@ void Test_MapObjects()
 		{ { "id", "gold" }, { "near", "bases" }, { "objects", oj::array({ "Gold Deposit Medium" }) }, { "groups", 2 }, { "size", 3 }, { "distance", { 70, 150 } } },
 		{ { "id", "stone" }, { "near", "bases" }, { "objects", oj::array({ "Rock Outcrop Medium" }) }, { "groups", 2 }, { "size", 3 }, { "distance", { 70, 150 } } },
 		// lone trees on the open grass, few
-		{ { "id", "lone" }, { "objects", oj::array({ oak }) }, { "on", oj::array({ "grass", "meadow" }) }, { "density", 1.5 }, { "spacing", 10 } } });
+		{ { "id", "lone" }, { "objects", oj::array({ oak }) }, { "on", oj::array({ "grass", "meadow" }) }, { "density", 1.5 }, { "spacing", 10 } },
+		// kept to an area (step 17.9): groups over the map only within a circle, a density rule
+		// only within a rectangle and not on the south-west hill
+		{ { "id", "area groups" }, { "objects", oj::array({ "Gold Deposit Big" }) }, { "count", 4 }, { "size", 2 }, { "spread", 8 },
+			{ "areaJitter", 0 }, { "area", { { "circle", { { "at", { 850, 950 } }, { "radius", 100 } } } } } },
+		{ { "id", "area density" }, { "objects", oj::array({ "Stone1" }) }, { "on", oj::array({ "GRASS1", "GRASS3", "GRASS4", "MIDHILL1", "LOWHILL1" }) }, { "density", 2 }, { "spacing", 12 },
+			{ "areaJitter", 0 }, { "area", oj::array({ { { "rect", { 100, 100, 600, 600 } } } }) }, { "notArea", { { "circle", { { "at", { 300, 250 } }, { "radius", 160 } } } } } },
+		// props: a fallen town's ruined buildings, written as PROP objects
+		{ { "id", "ruins" }, { "objects", oj::array({ "Ruined Manor", "Ruined Church" }) }, { "count", 3 }, { "size", 1 }, { "spread", 1 },
+			{ "areaJitter", 0 }, { "area", { { "circle", { { "at", { 400, 1000 } }, { "radius", 110 } } } } } } });
 	std::vector<uint16_t> flat((size_t)(w + 1) * (w + 1), 30 * 256);
 	MapFolder::WritePng16(folder / "heights.png", w + 1, w + 1, flat);
 	std::ofstream(folder / "map.json", std::ios::binary) << mj.dump(1) << "\n";
@@ -201,6 +210,25 @@ void Test_MapObjects()
 			+ std::to_string(sm.value("patches", 0)) + " patches (largest " + F(sm.value("largestPatchHa", 0.0)) + " ha); within 25 m of water " + F(nearT) + " of the trees against "
 			+ F(nearL) + " of the land, beyond 150 m " + F(far) + " against " + F(farL) + "; " + std::to_string(onWater) + " objects on water, " + std::to_string(inTown) + " in a town ("
 			+ std::to_string(rects.size()) + " city rectangles)");
+	// 5b. the scatter rules' areas (step 17.9): every object of the area rules inside its area
+	{
+		int groupsIn = 0, groupsOut = 0, densIn = 0, densOut = 0;
+		const std::regex re("CONTAINER \\d+ \"([^\"]+)\" \\n\\t+POSITION ([-\\d.]+) [-\\d.]+ ([-\\d.]+)");
+		for (auto it = std::sregex_iterator(level.begin(), level.end(), re); it != std::sregex_iterator(); ++it) {
+			const float x = std::stof((*it)[2]), z = std::stof((*it)[3]);
+			if ((*it)[1] == "Gold Deposit Big") (std::hypot(x - 850, z - 950) <= 100 + 0.01f ? groupsIn : groupsOut)++;
+			if ((*it)[1] == "Stone1")
+				(x >= 100 && x <= 600 && z >= 100 && z <= 600 && std::hypot(x - 300, z - 250) > 160 ? densIn : densOut)++;
+		}
+		const oj sc = rep.value("scatter", oj::object());
+		int props = 0;
+		for (size_t at = level.find("\t\tPROP "); at != std::string::npos; at = level.find("\t\tPROP ", at + 1)) props++;
+		const bool propsEnd = level.find("END_PROP") != std::string::npos;
+		check("scatter areas", groupsIn >= 4 && groupsOut == 0 && densIn > 0 && densOut == 0 && sc.value("area groups", 0) == groupsIn && sc.value("area density", 0) == densIn
+				&& props == 3 && propsEnd && sc.value("ruins", 0) == 3,
+			"groups in the circle " + std::to_string(groupsIn) + " (outside " + std::to_string(groupsOut) + "), density in the rectangle off the hill " + std::to_string(densIn)
+				+ " (outside " + std::to_string(densOut) + "), " + std::to_string(props) + " ruined buildings as props");
+	}
 	// 6. describe_map: the same checks on the map as the server loads it
 	{
 		oj d;

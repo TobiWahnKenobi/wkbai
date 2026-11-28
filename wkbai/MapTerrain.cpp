@@ -1502,6 +1502,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	const int gw = m.gw(), gh = m.gh();
 	Grid g;
 	g.init(gw, gh, base);
+	Grid cliffMax, cliffMin; // the coasts' cliffs, kept after the erosion
+	int coastCliffCut = 0;
 	// 1. the base: the imported source layer, blended
 	if (terrain.contains("source") && terrain["source"].is_object()) {
 		Grid src;
@@ -1716,6 +1718,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		else if (f.kind == "coast") {
 			const float seaWidth = Num(f.j, "sea", 0), depth = Num(f.j, "seaDepth", 8), shelf = Num(f.j, "shelf", 200);
 			const float beach = Num(f.j, "beach", 40), cliffs = std::clamp(Num(f.j, "cliffs", 0.2f), 0.0f, 1.0f);
+			// "cliffHeight" (m above the sea, step 17.9): the land behind a cliff raised to at least
+			// this at its edge, falling back to the land over cliffBackM (250 m), so a rough coast stands above the sea
+			const float cliffHeight = Num(f.j, "cliffHeight", 0), cliffBack = std::max(10.0f, Num(f.j, "cliffBackM", 250));
+			if (cliffMax.v.empty()) { cliffMax.init(m.gw(), m.gh(), 1e30f); cliffMin.init(m.gw(), m.gh(), -1e30f); }
 			V2 dir;
 			const std::string side = Lower(f.j.value("side", ""));
 			const bool bySide = SideDir(side, dir);
@@ -1748,9 +1754,21 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				sd += irr * sw * 0.55f * Fbm(along / 420.0f, 1.9f, 4, f.seed + 4) + irr * 25.0f * Fbm(p.x / 60.0f, p.z / 60.0f, 3, f.seed + 6);
 				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs;
 				float h = g.at(x, z);
+				if (cliffHeight > 0 && sd <= 0 && -sd < cliffBack) {
+					// behind the cliff: raised to the cliff's height, falling back to the land inland
+					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
+					// (its height wandering along the coast by cliffVary, 0-1, default 0.5: a rough coast, not a wall)
+					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
+					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
+					const float lift = sea + cliffHeight * hv * cw * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
+					h = std::max(h, lift);
+					cliffMin.at(x, z) = std::max(cliffMin.at(x, z), lift);
+				}
 				if (sd > 0) {
 					const float floorH = sea - 0.5f - depth * Smooth(0, shelf, sd);
 					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd));
+					// a cliff's foot kept after the erosion (which had worn the cliffs down to slopes)
+					if (cliff && sd > 2) cliffMax.at(x, z) = std::min(cliffMax.at(x, z), floorH);
 				}
 				else if (!cliff) {
 					// the land comes down to a beach
@@ -1848,6 +1866,17 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			Thermal(g, (int)std::lround(4 * th), talus + 4, 0.4f);
 	}
 	timing["erosion"] = Ms(t1);
+	// the coasts' cliffs again: the erosion had settled them to its talus angle
+	if (!cliffMax.v.empty()) {
+		int cut = 0;
+		for (size_t i = 0; i < g.v.size(); i++) {
+			// (only land still above the sea: a later coast's sea, e.g. the north coast at the corner
+			// a west coast's cliffs reach, stays sea)
+			if (g.v[i] < cliffMin.v[i] && (!hasSea || g.v[i] > sea)) g.v[i] = cliffMin.v[i];
+			if (g.v[i] > cliffMax.v[i]) { g.v[i] = cliffMax.v[i]; cut++; }
+		}
+		coastCliffCut = cut;
+	}
 
 	// 6. the plan's details, carved last
 	t1 = std::chrono::steady_clock::now();
@@ -2070,9 +2099,37 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				if (!mine && (!hasSea || std::abs(l[1].get<float>() - raised0 - sea) > 0.01f))
 					own.push_back({ l[0].get<float>() / TILE, l[2].get<float>() / TILE, l[1].get<float>() - raised0 });
 			}
-		int mended = 0;
+		// the plan's own basin lakes too (step 17.9): a basin with water and a river flowing out of it
+		// had drained down the river's channel to the sea, and the river's water had stood at the
+		// lake's level the whole way, metres above the delta below (a flooded bay). Only the rivers
+		// leaving a basin are closed by its rim: the channels of streams ending in it (their last
+		// point within 1.3 radii of its middle) stay open, or each would get a bar at its mouth
+		const size_t ownFromWater = own.size();
 		const int gw2 = m.gw(), gh2 = m.gh();
-		for (const auto& p : own) {
+		std::vector<uint8_t> inflow;
+		for (const Feature& f : feats)
+			if (f.kind == "basin" && f.j.contains("water") && f.j["water"].is_number()) {
+				const V2 c = f.shape.centre();
+				own.push_back({ m.vx(c.x), m.vz(c.z), f.j["water"].get<float>() });
+				const float rad = f.shape.kind == Shape::ELLIPSE ? std::max(f.shape.rx, f.shape.rz) : f.shape.size();
+				for (const WetRiver& wr : wet) {
+					if (wr.c.empty() || Len(wr.c.back() - c) > rad * 1.3f) continue;
+					if (inflow.empty()) inflow.assign(g.v.size(), 0);
+					const float reach = wr.width / 2 + 10;
+					for (const V2& pt : wr.c) {
+						const int r = (int)std::ceil(reach / TILE) + 1, vx = (int)std::lround(m.vx(pt.x)), vz = (int)std::lround(m.vz(pt.z));
+						for (int dz = -r; dz <= r; dz++)
+							for (int dx = -r; dx <= r; dx++) {
+								const int x = vx + dx, z = vz + dz;
+								if (x >= 0 && z >= 0 && x < gw2 && z < gh2 && Len(V2{ (float)dx, (float)dz }) * TILE <= reach) inflow[(size_t)z * gw2 + x] = 1;
+							}
+					}
+				}
+			}
+		int mended = 0;
+		for (size_t pi = 0; pi < own.size(); pi++) {
+			const auto& p = own[pi];
+			const bool basin = pi >= ownFromWater;
 			const float L = p[2];
 			// (in the heights as heights.png keeps them, as the game floods: a rim a hair above the
 			// level could round below it; a rim the river took within 5 cm of the level is put back
@@ -2101,7 +2158,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							const int nk = nz * gw2 + nx;
 							if (seen[nk] || q(g.v[nk]) >= L) continue;
 							seen[nk] = 1;
-							if (riverCut.v[nk] > 0 && g.v[nk] + riverCut.v[nk] >= L - 0.05f) breach.push_back(nk);
+							if (riverCut.v[nk] > 0 && g.v[nk] + riverCut.v[nk] >= L - 0.05f && !(basin && !inflow.empty() && inflow[nk])) breach.push_back(nk);
 							else stack.push_back(nk);
 						}
 				}
@@ -2197,6 +2254,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			for (size_t i = 1; i < n; i++)
 				if (lakeLevel(i) < -1e29f)
 					sm[i] = std::min(sm[i], sm[i - 1]);
+		}
+		// over a lake's kept rim (the bar at its outlet), the water just covers the bar, so the lake
+		// spills into its river instead of ending at a dry bar a few millimetres above both (step 17.9)
+		for (size_t i = 0; i < n; i++) {
+			if (lakeLevel(i) > -1e29f) continue;
+			const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, m.gh() - 1);
+			float rim = -1e30f;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int x = std::clamp(vx + dx, 0, m.gw() - 1), z = std::clamp(vz + dz, 0, m.gh() - 1);
+					rim = std::max(rim, rimHold.at(x, z));
+				}
+			if (rim > -1e29f) sm[i] = std::max(sm[i], rim + 0.06f);
 		}
 		// The ground as the game draws it (Terrain::getSmoothHeight, a Catmull-Rom spline through the
 		// vertices) bulges above the vertices where the land bends, most at a fall's lip, and rose
@@ -2509,6 +2579,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["plan"] = { { "features", (int)feats.size() }, { "seed", seed }, { "base", base }, { "seaLevel", hasSea ? json(sea) : json() } };
 	out["heightScale"] = scale;
 	out["raisedByM"] = raisedBy;
+	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
 	out["lakes"] = lakesJ;
 	out["handLayer"] = handAny ? "kept: heights.hand.png has edits, untouched" : "empty";
 	out["warnings"] = warnings;

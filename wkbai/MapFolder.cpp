@@ -1,6 +1,7 @@
 // wkbai - wkbai's own map format, its compiler and the import of original maps (MapFolder.h)
 
 #include "MapFolder.h"
+#include "MapRegion.h"
 #include "MapAuthoring.h"
 #include "MapTerrain.h"
 #include "MapMaterials.h"
@@ -25,6 +26,7 @@
 #define STB_IMAGE_WRITE_STATIC
 #include <stb_image_write.h>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <fstream>
@@ -1120,8 +1122,23 @@ namespace {
 			const float a = terrain.getVertex(tx, tz), b = terrain.getVertex(tx + 1, tz), c = terrain.getVertex(tx, tz + 1), d = terrain.getVertex(tx + 1, tz + 1);
 			return std::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
 		};
+		// the rule's "area" (a region or a list: any of them) and "notArea" (none of them), as the live
+		// ops name a region (MapRegion.h): the south's gold, a fallen city's ruins in the middle
+		// Their borders wander by "areaJitter" m (default 40), as the ground rules' do: a straight
+		// edge of a forest along an area's side had shown
+		std::vector<MapRegion> areas, notAreas;
+		float areaJitter = 40;
+		uint32_t areaSeed = 0;
+		auto inAreaSet = [&](float x, float z) {
+			if (areas.empty() && notAreas.empty()) return true;
+			const float j = areaJitter * 2.0f * (ScatterNoise(x / 150.0f, z / 150.0f, areaSeed) - 0.5f);
+			if (!areas.empty() && std::none_of(areas.begin(), areas.end(), [&](const MapRegion& a) { return a.inside(x, z) + j >= 0; })) return false;
+			for (const MapRegion& a : notAreas) if (a.inside(x, z) + j >= 0) return false;
+			return true;
+		};
 		auto ok = [&](float x, float z, float maxSlope) {
 			if (x < 2 || z < 2 || x > pw - 2 || z > ph - 2) return false;
+			if (!inAreaSet(x, z)) return false;
 			const TerrainTile* t = tileAt(x, z);
 			if (!t || t->fullOfWater) return false;
 			if (!blockedTile.empty() && blockedTile[(size_t)(int)(z / 5) * ptw + (int)(x / 5)]) return false;
@@ -1159,6 +1176,21 @@ namespace {
 			const std::string id = r.value("id", "scatter" + std::to_string(ri));
 			const std::string rule = "scatter:" + id;
 			if (auth.suppressed.count(rule)) continue;
+			auto readAreas = [&](const char* key, std::vector<MapRegion>& out) {
+				out.clear();
+				if (!r.contains(key)) return;
+				const json& a = r[key];
+				for (const json& one : a.is_array() ? a : json::array({ a })) {
+					MapRegion rg;
+					std::string error;
+					if (one.is_object() && rg.read(one, error)) out.push_back(rg);
+					else warnings.push_back(rule + ": " + key + ": " + (error.empty() ? "a region is an object" : error) + " (left out)");
+				}
+			};
+			readAreas("area", areas);
+			readAreas("notArea", notAreas);
+			areaJitter = std::max(0.0f, r.value("areaJitter", 40.0f));
+			areaSeed = ScatterHash(m.seed, (uint32_t)ri, 0xa7ea, 3);
 			// the objects: [blueprint, [subtypes]]
 			auto readObjects = [&](const char* key) {
 				std::vector<std::pair<std::string, std::vector<std::string>>> list;
@@ -1258,12 +1290,19 @@ namespace {
 				};
 				// the soil's patches: a warped noise, ranked over the land so it runs evenly from 0
 				// to 1 (a noise's own spread is narrow; ranked, the weights below mean what they say)
+				// with "area" / "notArea" (step 17.9) the land is the areas' own: the cover share and the
+				// budget are of it (ranked over the whole map, a forest asked for the east alone had
+				// got a fifth of its cover)
+				auto inAreas = [&](float px, float pz) { return inAreaSet(px, pz); };
 				std::vector<float> soilN(NV, 0.0f), soilSorted;
+				int areaVertices = 0;
 				for (int z = E; z <= H - E; z++)
 					for (int x = E; x <= W - E; x++) {
 						const size_t i = (size_t)z * gw + x;
-						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
+						if (!inAreas(px, pz)) continue;
+						areaVertices++;
+						if (wet[i]) continue;
 						const float wx = (ScatterNoise(px / soilScale * 0.7f, pz / soilScale * 0.7f, rs ^ 0x51a1u) - 0.5f) * 1.6f;
 						const float wz = (ScatterNoise(px / soilScale * 0.7f + 17.3f, pz / soilScale * 0.7f, rs ^ 0x51a2u) - 0.5f) * 1.6f;
 						soilN[i] = fbm(px / soilScale + wx, pz / soilScale + wz, rs ^ 0x5011u);
@@ -1280,11 +1319,14 @@ namespace {
 						const size_t i = (size_t)z * gw + x;
 						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
+						if (!inAreas(px, pz)) continue;
 						const float gx = (Hv(x + 1, z) - Hv(x - 1, z)) / 10.0f, gz = (Hv(x, z + 1) - Hv(x, z - 1)) / 10.0f;
 						const float glen = std::sqrt(gx * gx + gz * gz), slope = std::atan(glen) * 57.2958f;
+						// convexity over 45 m (9 x 9 vertices): over 25 m it had followed the erosion's
+						// parallel rills on gentle slopes, and the woods came out in stripes (step 17.9)
 						float mean = 0;
-						for (int oz = -2; oz <= 2; oz++) for (int ox = -2; ox <= 2; ox++) mean += Hv(x + ox, z + oz);
-						const float curv = hv[i] - mean / 25.0f;
+						for (int oz = -4; oz <= 4; oz++) for (int ox = -4; ox <= 4; ox++) mean += Hv(x + ox, z + oz);
+						const float curv = hv[i] - mean / 81.0f;
 						// the soil: its patch (ranked), thinner on steep and convex ground
 						float soil = soilRank(soilN[i]);
 						soil *= 1.0f - smooth(12.0f, 35.0f, slope);
@@ -1300,7 +1342,7 @@ namespace {
 						landS.push_back(s);
 					}
 				const float landHa = landS.size() * 25.0f / 10000.0f;
-				const float km2 = pw * ph / 1e6f;
+				const float km2 = areas.empty() && notAreas.empty() ? pw * ph / 1e6f : areaVertices * 25.0f / 1e6f;
 				budget = (int)(perKm2 * km2);
 				// the cover the budget allows at the rule's density (85 % of the cells fill)
 				const float coverEff = std::min(cover, landHa > 0 ? budget / (density * 0.85f * landHa) : cover);
@@ -1369,20 +1411,36 @@ namespace {
 				else oid = next++;
 				const float yaw = ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f;
 				const float y = terrain.getHeight(x, z);
-				block.push_back("\t\tCONTAINER " + std::to_string(oid) + " \"" + bp + "\" \n");
+				// the object's class: a container (trees, deposits), else a prop (a fallen city's ruined
+				// buildings, step 17.9), else a building of the Neutral Player (the Ruins); a rule's
+				// "class" (container, prop, building) names it
+				const GameObjBlueprint* b = nullptr;
+				const char* cls = "CONTAINER";
+				if (ps) {
+					const std::string want = r.value("class", "");
+					const std::pair<int, const char*> kinds[] = { { Tags::GAMEOBJCLASS_CONTAINER, "CONTAINER" }, { Tags::GAMEOBJCLASS_PROP, "PROP" },
+						{ Tags::GAMEOBJCLASS_BUILDING, "BUILDING" } };
+					for (const auto& [k, name] : kinds) {
+						std::string lower = name;
+						std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+						if (!want.empty() && want != lower) continue;
+						if ((b = ps->gameSet->findBlueprint(k, bp))) { cls = name; break; }
+					}
+				}
+				block.push_back("\t\t" + std::string(cls) + " " + std::to_string(oid) + " \"" + bp + "\" \n");
 				block.push_back("\t\t\tPOSITION " + Num(x) + " " + Num(y) + " " + Num(z) + " \n");
 				block.push_back("\t\t\tORIENTATION 0.00 " + Num(yaw) + " 0.00 \n");
 				if (!sub.empty())
 					block.push_back("\t\t\tSUBTYPE \"" + sub[(h >> 12) % sub.size()] + "\" \n");
-				block.push_back("\t\tEND_CONTAINER \n");
+				block.push_back("\t\tEND_" + std::string(cls) + " \n");
 				block.push_back("\n");
 				auth.objects[oid] = rule;
 				auth.positions[oid] = { x, z };
 				if (ps) {
-					if (const GameObjBlueprint* b = ps->gameSet->findBlueprint(Tags::GAMEOBJCLASS_CONTAINER, bp))
+					if (b)
 						ps->add(oid, b, neutralObj, Vector3(x, y, z), Vector3(0, yaw, 0));
 					else if (unknownBp.insert(bp).second)
-						warnings.push_back(rule + ": the game set has no container \"" + bp + "\" (written as asked)");
+						warnings.push_back(rule + ": the game set has no container, prop or building \"" + bp + "\" (written as a container)");
 				}
 				if (byMoisture) moistSum += moistureAt(x, z);
 				if (byHabitat) {
@@ -1545,9 +1603,16 @@ namespace {
 						}
 					nearBases[id] = per;
 				}
+				// over the map, or within the rule's areas (their bounds, each in turn)
 				for (int gI = 0, tries = 0; gI < count && tries < count * 60; tries++) {
 					h = ScatterHash(rs, (uint32_t)tries, 31, 31);
-					const float cx = 30 + ScatterUnit(h) * (pw - 60), cz = 30 + ScatterUnit(ScatterHash(h, 6, 6, 6)) * (ph - 60);
+					float bx0 = 30, bz0 = 30, bx1 = pw - 30, bz1 = ph - 30;
+					if (!areas.empty()) {
+						areas[tries % areas.size()].bounds(bx0, bz0, bx1, bz1);
+						bx0 = std::max(bx0, 30.0f), bz0 = std::max(bz0, 30.0f), bx1 = std::min(bx1, pw - 30), bz1 = std::min(bz1, ph - 30);
+						if (bx1 <= bx0 || bz1 <= bz0) continue;
+					}
+					const float cx = bx0 + ScatterUnit(h) * (bx1 - bx0), cz = bz0 + ScatterUnit(ScatterHash(h, 6, 6, 6)) * (bz1 - bz0);
 					if (nearBase(cx, cz) || !ok(cx, cz, maxSlope) || !free(cx, cz, spread + 30)) continue;
 					if (groupAt(cx, cz) > 0) gI++;
 				}
