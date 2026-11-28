@@ -3791,6 +3791,19 @@ void Test_AIvsAI()
 							git->second->board.get("economy.wood.income"), git->second->board.get("economy.gold.income"),
 							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"),
 							git->second->board.get("war.engineAims"), git->second->board.get("war.spyArson"), git->second->board.get("war.spyScout"), git->second->board.get("war.spyJobsDone"), git->second->board.get("research.top"));
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end()) {
+						// the missions ended so far, by kind: done, failed, kills (improvement 4: raids that kill)
+						std::string ms;
+						for (const char* kind : { "raid", "kill", "raze", "palace", "defend" }) {
+							const auto& b = git->second->board;
+							char buf[96];
+							snprintf(buf, sizeof(buf), " %s %.0f/%.0f/%.0f", kind, b.get(std::string("missions.") + kind + ".done"), b.get(std::string("missions.") + kind + ".failed"),
+								b.get(std::string("missions.") + kind + ".kills"));
+							ms += buf;
+						}
+						printf("AITEST   missions player %u (done/failed/kills):%s; archers stepped back %.0f, monks attacked %.0f\n", player->id, ms.c_str(),
+							git->second->board.get("war.raidSteps"), git->second->board.get("war.raidMonks"));
+					}
 				}
 				std::string markerList;
 				for (const auto& [name, n] : markers)

@@ -17,6 +17,7 @@
 #include "AIUtil.h"
 #include "Naval.h"
 #include "PeasantLodging.h"
+#include "NNSearch.h"
 #include "server.h"
 #include "gameset/gameset.h"
 #include "gameset/ScriptContext.h"
@@ -820,6 +821,8 @@ namespace {
 					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
+				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
+				g.board.report(kk, g.board.get(kk) + kills);
 				g.missions.erase(g.missions.begin() + i);
 			}
 			if (!(MinOff() & 33554432) && !(MinOff() & 524288) && (int)now % 5 == 0)
@@ -1239,6 +1242,51 @@ namespace {
 					}
 					else if (!units.front()->orderConfig.getCurrentOrder())
 						AIUtil::Hold(me, units, Vector3(m.tx, 0, m.tz), nullptr);
+					return nullptr;
+				}
+				// Improvement 4 (WKB_MINOFF 134217728 off): the enemy's monks first, then the prey. A monk heals
+				// what the raid wounds (a traced raid: 222 blows on one peasant in 200 s), and runs into its
+				// Monastery when a soldier is within 50 m, so the raiders take the nearest within 90 m while
+				// one is out. The archers keep their distance: with an enemy soldier within 12 m they step 20 m
+				// away from it before they shoot again (raids of archers chasing peasants ended in melee).
+				if (!(MinOff() & 134217728)) {
+					std::vector<ServerGameObject*> monks;
+					NNSearch search;
+					search.start(&srv, at, 90.0f);
+					while (ServerGameObject* o = (ServerGameObject*)search.next())
+						if (!o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->blueprint->name.find("Monk") != std::string::npos
+							&& o->blueprint->name.find("Knight") == std::string::npos && AIUtil::IsEnemy(me, o) && o->isInteractable() && (o->position - at).sqlen2xz() <= 90.0f * 90.0f)
+							monks.push_back(o);
+					std::sort(monks.begin(), monks.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+						const float da = (a->position - at).sqlen2xz(), db = (b->position - at).sqlen2xz();
+						return da != db ? da < db : a->id < b->id; });
+					for (ServerGameObject* u : units) {
+						Order* o = u->orderConfig.getCurrentOrder();
+						Task* t = o ? o->getCurrentTask() : nullptr;
+						ServerGameObject* cur = t ? t->target.get() : nullptr;
+						if (AIUtil::ClassOf(u) == 2) {
+							const std::vector<ServerGameObject*> close = AIUtil::EnemiesNear(me, u->position, 12.0f, false);
+							if (!close.empty()) {
+								Vector3 away = u->position - close.front()->position;
+								away.y = 0.0f;
+								const float l = away.len2xz();
+								away = l > 0.5f ? away * (20.0f / l) : Vector3(20.0f, 0, 0);
+								AIController::moveUnitsTo({ u }, me, Vector3(u->position.x + away.x, 0, u->position.z + away.z));
+								g.board.report("war.raidSteps", g.board.get("war.raidSteps") + 1);
+								continue;
+							}
+						}
+						if (!monks.empty() && !(cur && cur->blueprint->name.find("Monk") != std::string::npos && cur->blueprint->name.find("Knight") == std::string::npos)) {
+							if (ServerGameObject* monk = AIUtil::NearestReachable(u, monks)) {
+								AIUtil::Attack({ u }, monk);
+								g.board.report("war.raidMonks", g.board.get("war.raidMonks") + 1);
+								continue;
+							}
+						}
+						if (!o)
+							if (ServerGameObject* best = AIUtil::NearestReachable(u, prey))
+								AIUtil::Attack({ u }, best);
+					}
 					return nullptr;
 				}
 				// each idle raider takes the nearest
