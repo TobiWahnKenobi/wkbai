@@ -49,8 +49,11 @@ namespace {
 	constexpr float MAX_LIP = 4.0f;
 	constexpr float MAX_RIDGE = 6.0f;
 	constexpr float SPILLWAY = 0.6f;
-	// the lower water within this many tiles beyond the edge
+	// the lower water within this many tiles beyond the edge (a lake's or a river's end over a
+	// cliff: as far as MAX_REACH_SPILL, as steep as MIN_STEEPNESS over the whole of it: a coast's
+	// cliff stands back from the sea)
 	constexpr int MAX_REACH = 5;
+	constexpr int MAX_REACH_SPILL = 8;
 	// at least this much drop per unit of horizontal distance (else it is a slope, not a fall)
 	constexpr float MIN_STEEPNESS = 0.8f;
 	constexpr float TILE = 5.0f;
@@ -67,6 +70,10 @@ namespace {
 	constexpr float RAPIDS_SLOPE = 0.06f;
 	constexpr float RAPIDS_FULL = 0.30f;
 	constexpr float SLOPED_FALL_SLOPE = 0.8f;
+	// the water above a sloped river's fall runs at most this steeply (a lip), and both tiles are
+	// at least this deep (the channel, not its banks)
+	constexpr float SLOPED_FALL_GENTLE = 0.35f;
+	constexpr float SLOPED_FALL_DEPTH = 0.3f;
 }
 
 // A sloped river tile's surface: its slope's gradient (up, per unit) from its corners
@@ -174,8 +181,25 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 				if (!n || (n->fullOfWater && n->waterLevel > level - WATERFALL_MIN_DROP))
 					continue;
 				// a sloped river runs on down as its own surface (its falls below)
-				if (t->slopedWater && (n->slopedWater || !n->fullOfWater))
+				if (t->slopedWater && n->slopedWater)
 					continue;
+				// a sloped river running out over a dry edge: only where its course ends there,
+				// running towards it (down its surface that way, or its last, level stretch with
+				// the river behind it), not along its banks (the user's play test of 3 Player
+				// Fallen City, 2026-11-28: a stream to the west coast's cliff ended in a pool at
+				// its top, and no fall showed)
+				if (t->slopedWater && !n->fullOfWater) {
+					float gx, gz;
+					bool runsOut = false;
+					if (SlopedGradient(terrain, tx, tz, gx, gz) && std::sqrt(gx * gx + gz * gz) > 0.01f)
+						runsOut = -(gx * dx + gz * dz) > 0.7f * std::sqrt(gx * gx + gz * gz);
+					else {
+						const TerrainTile* back = terrain->getTile(tx - dx, tz - dz);
+						runsOut = back && back->slopedWater;
+					}
+					if (!runsOut)
+						continue;
+				}
 				// the edge's corners, at vertex column/row 'line'
 				auto edgeCorners = [&](int k, float& h1, float& h2) {
 					// the far edge of the k-th tile beyond this one (k = 0: this tile's edge)
@@ -200,7 +224,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 				bool found = false;
 				float bottom = 0, ridge = lip;
 				int k = 0;
-				for (; k < MAX_REACH; k++) {
+				for (; k < MAX_REACH_SPILL; k++) {
 					const TerrainTile* m = terrain->getTile(tx + dx * (k + 1), tz + dz * (k + 1));
 					if (!m)
 						break;
@@ -249,12 +273,22 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 			if (!SlopedAxis(terrain, tx, tz, dx, dz) || slopeAlong(tx, tz, dx, dz) < SLOPED_FALL_SLOPE)
 				continue;
 			const TerrainTile* u = terrain->getTile(tx - dx, tz - dz);
-			if (!u || !u->fullOfWater || slopeAlong(tx - dx, tz - dz, dx, dz) >= SLOPED_FALL_SLOPE)
+			// (a lip: the water above runs gently, not a stretch whose steepness only wobbles
+			// round SLOPED_FALL_SLOPE: that had drawn a fall at every wobble, a ladder of sheets
+			// down a steep stream, the user's play test of 3 Player Fallen City, 2026-11-28)
+			if (!u || !u->fullOfWater || slopeAlong(tx - dx, tz - dz, dx, dz) >= SLOPED_FALL_GENTLE)
 				continue; // within the stretch (its top has the fall), or no water above it
-			// down the stretch to where it runs gentler again
+			// (in the channel: its banks' thin water, a few centimetres over the ground, had drawn
+			// the sheets out over the banks as dark bars)
+			if (terrain->waterDepthAt(tx, tz) < SLOPED_FALL_DEPTH || terrain->waterDepthAt(tx - dx, tz - dz) < SLOPED_FALL_DEPTH)
+				continue;
+			// down the stretch to where it runs gentler again: a fall only where it does so within
+			// MAX_REACH tiles (a longer steep stretch is rapids, white water on its surface)
 			int k = 1;
 			while (k < MAX_REACH && slopeAlong(tx + dx * k, tz + dz * k, dx, dz) >= SLOPED_FALL_SLOPE * 0.5f)
 				k++;
+			if (slopeAlong(tx + dx * k, tz + dz * k, dx, dz) >= SLOPED_FALL_SLOPE * 0.5f)
+				continue;
 			const TerrainTile* foot = terrain->getTile(tx + dx * k, tz + dz * k);
 			if (!foot || !foot->fullOfWater)
 				continue;
@@ -992,6 +1026,28 @@ void DiligentWaterfalls::Impl::build()
 					continue;
 				kind[z * W + x] = name.find('-') == std::string::npos ? 2 : 1;
 			}
+		// Not by a sloped river (Terrain::slopedSurface): its bed and banks are painted river (a
+		// map folder's river-bed rule), but its water is its own surface, with its own rapids. The
+		// painted tiles beside it had cascaded white water over the dry banks (the user's play test
+		// of 3 Player Fallen City, 2026-11-28: "What is this?")
+		if (!terrain->slopedSurface.empty()) {
+			std::vector<int8_t> bySloped(W * H, 0);
+			for (int z = 0; z < H; z++)
+				for (int x = 0; x < W; x++)
+					if (terrain->getTile(x, z)->slopedWater)
+						for (int dz = -3; dz <= 3; dz++)
+							for (int dx = -3; dx <= 3; dx++)
+								if (x + dx >= 0 && z + dz >= 0 && x + dx < W && z + dz < H)
+									bySloped[(z + dz) * W + x + dx] = 1;
+			size_t cleared = 0;
+			for (int i = 0; i < W * H; i++)
+				if (kind[i] && bySloped[i]) {
+					kind[i] = 0;
+					cleared++;
+				}
+			if (cleared)
+				printf("Waterfalls: %zu painted river tiles by sloped rivers left to them\n", cleared);
+		}
 		auto at = [&](const std::vector<int8_t>& v, int x, int z) { return (x < 0 || z < 0 || x >= W || z >= H) ? (int8_t)0 : v[z * W + x]; };
 		std::vector<int8_t> steep(W * H, 0);
 		for (int i = 0; i < W * H; i++) // (not where it is in the water itself: a lake's sloping bed)
@@ -1013,7 +1069,7 @@ void DiligentWaterfalls::Impl::build()
 				const int x = i % W, z = i / W;
 				for (int d = 0; d < 4 && !wet[i]; d++) {
 					const TerrainTile* u = terrain->getTile(x + EDGES[d][0], z + EDGES[d][1]);
-					if (u && u->fullOfWater && u->waterLevel >= top(x, z) - 0.5f) {
+					if (u && u->fullOfWater && !u->slopedWater && u->waterLevel >= top(x, z) - 0.5f) {
 						wet[i] = 1;
 						queue.push_back(i);
 					}

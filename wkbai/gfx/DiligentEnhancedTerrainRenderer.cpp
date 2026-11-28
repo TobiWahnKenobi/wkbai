@@ -2900,6 +2900,37 @@ int DiligentEnhancedTerrainRenderer::extendedTiles() const
 	return extended ? extended->extendedTiles : 0;
 }
 
+// A sloped river's bank tile (beside its water, not water itself, its surface known at all four
+// corners) where the ground rises through that surface within the tile: its surface (s) and
+// ground (g) at the corners (x, z; x + 1, z; x + 1, z + 1; x, z + 1). The water is drawn on over
+// it, so the ground cuts it along the real shore: the river's own tiles had ended at their edges
+// with the surface still above the bank there, a saw-toothed edge along the stream (the user's
+// play test of 3 Player Fallen City, 2026-11-28: "Hard edges where polygons intersect"). Not
+// where the ground stays below the surface all over the tile (it would float).
+static bool SlopedBankTile(const Terrain* terrain, int x, int z, float s[4], float g[4])
+{
+	if (terrain->slopedSurface.empty() || terrain->getTile(x, z)->fullOfWater)
+		return false;
+	bool beside = false;
+	for (int k = 0; k < 4 && !beside; k++) {
+		const TerrainTile* n = terrain->getTile(x + (k == 0) - (k == 1), z + (k == 2) - (k == 3));
+		beside = n && n->slopedWater;
+	}
+	if (!beside)
+		return false;
+	const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+	bool under = false, over = false;
+	for (int k = 0; k < 4; k++) {
+		s[k] = terrain->slopedSurfaceAt(cx[k], cz[k]);
+		g[k] = terrain->getVertex(cx[k], cz[k]);
+		if (s[k] == Terrain::NO_SLOPED_SURFACE)
+			return false;
+		under = under || s[k] <= g[k];
+		over = over || s[k] > g[k];
+	}
+	return under && over;
+}
+
 void DiligentEnhancedTerrainRenderer::init()
 {
 	DiligentGfx* dgfx = (DiligentGfx*)gfx;
@@ -3564,6 +3595,18 @@ void DiligentEnhancedTerrainRenderer::init()
 							chunk.lakeIndices.push_back(v0 + c);
 						top = std::max({ top, tile->waterLevel, w00, w10, w11, w01 });
 					}
+					else if (float sb[4], gb[4]; SlopedBankTile(terrain, x, z, sb, gb)) {
+						// a sloped river's bank: its surface on over it
+						const uint32_t v0 = (uint32_t)lakeVertices.size();
+						lakeVertices.insert(lakeVertices.end(), {
+							LakeVertex{ Vector3(lx, sb[0], lz), sb[0] - gb[0] },
+							LakeVertex{ Vector3(lx + tilesize, sb[1], lz), sb[1] - gb[1] },
+							LakeVertex{ Vector3(lx + tilesize, sb[2], lz + tilesize), sb[2] - gb[2] },
+							LakeVertex{ Vector3(lx, sb[3], lz + tilesize), sb[3] - gb[3] } });
+						for (const int& c : { 0,3,1,1,3,2 })
+							chunk.lakeIndices.push_back(v0 + c);
+						top = std::max({ top, sb[0], sb[1], sb[2], sb[3] });
+					}
 					chunk.low = Vector3(std::min(chunk.low.x, lx), std::min(chunk.low.y, bottom), std::min(chunk.low.z, lz));
 					chunk.high = Vector3(std::max(chunk.high.x, lx + tilesize), std::max(chunk.high.y, top), std::max(chunk.high.z, lz + tilesize));
 				}
@@ -4028,8 +4071,23 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
 				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
 					const TerrainTile* tile = terrain->getTile(x, z);
-					if (!tile->fullOfWater)
+					if (!tile->fullOfWater) {
+						// a sloped river's bank (SlopedBankTile): its surface on over it
+						float s[4], g[4];
+						if (!SlopedBankTile(terrain, x, z, s, g))
+							continue;
+						const float bx = (x - (int)terrain->edge) * tilesize, bz = (z - (int)terrain->edge) * tilesize;
+						const uint32_t b0 = (uint32_t)lakeVertices.size();
+						lakeVertices.insert(lakeVertices.end(), {
+							LakeVertex{ Vector3(bx, s[0], bz), s[0] - g[0] },
+							LakeVertex{ Vector3(bx + tilesize, s[1], bz), s[1] - g[1] },
+							LakeVertex{ Vector3(bx + tilesize, s[2], bz + tilesize), s[2] - g[2] },
+							LakeVertex{ Vector3(bx, s[3], bz + tilesize), s[3] - g[3] } });
+						for (const int& k : { 0,3,1,1,3,2 })
+							chunk.lakeIndices.push_back(b0 + k);
+						chunk.high.y = std::max({ chunk.high.y, s[0], s[1], s[2], s[3] });
 						continue;
+					}
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
 					const uint32_t v0 = (uint32_t)lakeVertices.size();
 					const float wl = tile->waterLevel;

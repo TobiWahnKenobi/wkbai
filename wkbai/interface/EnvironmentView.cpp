@@ -373,8 +373,11 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			v.mud = std::clamp(st.waterRise / 1.2f, 0.0f, 1.0f) * 0.85f;
 		approach(v.flow, EnvWaterFlowFactor(st.waterRise, st.rain), 0.05f);
 		// the falls freeze in a harsh winter's hard cold (below -5 degrees), and thaw above -1
-		const bool freezing = es.seasons && st.season == 3 && st.severity >= 2 && st.temperatureC < -5.0f;
-		const bool thawing = st.temperatureC > -1.0f || st.season != 3;
+		// and whenever the water itself is frozen (Terrain::waterFrozen, the server's: a falling
+		// sheet over ice had kept flowing, the user's play test of 3 Player Fallen City, 2026-11-28)
+		const bool waterIced = terrain && terrain->waterFrozen;
+		const bool freezing = waterIced || (es.seasons && st.season == 3 && st.severity >= 2 && st.temperatureC < -5.0f);
+		const bool thawing = !waterIced && (st.temperatureC > -1.0f || st.season != 3);
 		if (freezing)
 			approach(v.fallsFrozen, 1.0f, 0.03f);
 		else if (thawing || snap)
