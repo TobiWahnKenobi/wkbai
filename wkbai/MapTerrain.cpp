@@ -2550,16 +2550,35 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		// over a lake's kept rim (the bar at its outlet), the water just covers the bar, so the lake
 		// spills into its river instead of ending at a dry bar a few millimetres above both (step 17.9)
+		std::vector<float> rims(n, -1e30f); // (read first: the cut below lowers the kept rim it reads)
 		for (size_t i = 0; i < n; i++) {
 			if (lakeLevel(i) > -1e29f) continue;
 			const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, m.gh() - 1);
-			float rim = -1e30f;
 			for (int dz = -1; dz <= 1; dz++)
 				for (int dx = -1; dx <= 1; dx++) {
 					const int x = std::clamp(vx + dx, 0, m.gw() - 1), z = std::clamp(vz + dz, 0, m.gh() - 1);
-					rim = std::max(rim, rimHold.at(x, z));
+					rims[i] = std::max(rims[i], rimHold.at(x, z));
 				}
-			if (rim > -1e29f) sm[i] = std::max(sm[i], rim + 0.06f);
+		}
+		for (size_t i = 0; i < n; i++) {
+			const float rim = rims[i];
+			if (rim <= -1e29f) continue;
+			const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, m.gh() - 1);
+			// the outlet channel cut through the rim 0.45 m below it, the river's water there at the
+			// lake's level: covered by 6 cm, the rim had drawn as a near-clear strip between lake and
+			// river (water that shallow fades out), the river a surface apart below it; the
+			// ebb-and-tide session's finding, step 17.9's play test
+			const float hw = wr.width * 0.5f + 2.5f, floorRim = rim - 0.45f;
+			const int r0 = (int)std::ceil(hw / 5.0f) + 1;
+			for (int dz = -r0; dz <= r0; dz++)
+				for (int dx = -r0; dx <= r0; dx++) {
+					const int x = vx + dx, z = vz + dz;
+					if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+					if (Len(m.pos(x, z) - wr.c[i]) > hw) continue;
+					if (g.at(x, z) > floorRim) g.at(x, z) = floorRim;
+					if (rimHold.at(x, z) > -1e29f) rimHold.at(x, z) = std::min(rimHold.at(x, z), floorRim);
+				}
+			sm[i] = std::max(sm[i], rim - 0.03f);
 		}
 		// The ground as the game draws it (Terrain::getSmoothHeight, a Catmull-Rom spline through the
 		// vertices) bulges above the vertices where the land bends, most at a fall's lip, and rose
