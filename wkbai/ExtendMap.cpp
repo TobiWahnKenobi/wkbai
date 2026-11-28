@@ -70,7 +70,7 @@ uint64_t Mix(uint64_t x)
 }
 // The generator's version: raised with every change to what BuildExtendedTerrain's far part makes
 // (FarLandCache: entries of another version are misses)
-constexpr uint32_t EXTEND_MAP_ALGORITHM = 2;
+constexpr uint32_t EXTEND_MAP_ALGORITHM = 3;
 
 // A river's valley: its sides rising from the water, steeper farther out, until they meet the
 // land. Out to RIVER_VALLEY_REACH tiles, fading out over the last 10 (cut off at 20 tiles, a river
@@ -1808,6 +1808,24 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					const size_t k = std::min(z.c->size() - 1, (size_t)(z.s * z.c->size()));
 					m = (*z.c)[k];
 				}
+			// next to the map, its edge's own ground carried on outwards (the nearest seam corner's,
+			// where it is a ground that joins the extension's), giving way to the extension's ground
+			// along a wandering line 6 to 30 tiles out. (The ring's ground had begun right at the
+			// map's mesh, a straight line between the map's edge ground and another, the play test
+			// of 2026-11-28.)
+			if (strongest <= 0.0f) {
+				const int sx = std::clamp(X - n, 0, w), sz = std::clamp(Z - n, 0, h);
+				const int sm = seamMat[(size_t)sz * VW + sx];
+				const float out = (float)std::max({ n - X, X - (n + w), n - Z, Z - (n + h), 0 });
+				const float reach = 18.0f + 12.0f * Fbm(seed, px + 2.0f * jitter, pz, 14.0f, 3, 191);
+				if (sm >= 0 && sm < M && sm != matGrass && out < reach && mats.hasPair(sm, matGrass)) {
+					const Kind kd = mats.kinds[sm];
+					if (kd == K_GRASS || kd == K_DIRT || kd == K_FOREST) {
+						m = sm;
+						strongest = 1.0f;
+					}
+				}
+			}
 			// forests where the map grows them (its forest floor), in big patches on gentle ground
 			if (strongest <= 0.0f && matForestZone >= 0 && rise < 0.45f) {
 				const float f = Fbm(seed, px + 4.0f * jitter, pz, 38.0f, 4, 140);
@@ -2050,6 +2068,22 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					uint8_t px[3];
 					for (int c = 0; c < 3; c++)
 						px[c] = (uint8_t)std::clamp(KC[k][c] * shade, 0.0f, 255.0f);
+					// ("WKB_EXTEND_DUMP_COLOUR": each tile its material's mean colour, unshaded; a
+					// transition its corners' mean)
+					if (getenv("WKB_EXTEND_DUMP_COLOUR") && t.texture) {
+						const std::array<int, 4> cm = TileCornerMaterials(mats, &t);
+						float sum[3] = { 0, 0, 0 };
+						int cnt = 0;
+						for (int m : cm)
+							if (m >= 0 && m < M) {
+								for (int c = 0; c < 3; c++)
+									sum[c] += mats.colour[m][c];
+								cnt++;
+							}
+						if (cnt > 0)
+							for (int c = 0; c < 3; c++)
+								px[c] = (uint8_t)std::clamp(sum[c] / cnt, 0.0f, 255.0f);
+					}
 					if (t.fullOfWater) {
 						const float depth = std::clamp((t.waterLevel - v) / 8.0f, 0.0f, 1.0f);
 						px[0] = (uint8_t)(40 - 20 * depth); px[1] = (uint8_t)(110 - 50 * depth); px[2] = (uint8_t)(210 - 60 * depth);
@@ -2318,18 +2352,51 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			int nx() const { return (int)xs.size(); }
 			int nz() const { return (int)zs.size(); }
 		};
-		auto lines = [](float o0, float i0, float i1, float o1, float s) {
+		// A ring's grid lines: outwards from its hole at its spacing, and along the hole's edge the
+		// lines of the grid inside it, every other one (ring 0: the copy's vertices, every
+		// round(s)-th; at a spacing under a tile all of them and the points between). So each of a
+		// ring's points along its hole lies on a vertex of the grid inside, which the stitching
+		// below puts on the ring's own edge. (The edge's points had been spread evenly over it:
+		// almost none of them on the inner grid's vertices, the two edges cut the corners
+		// differently, and on steep ground the cracks between them showed the sky through the
+		// mountains as tall bright slits, like waterfalls out of thin air, the play test of
+		// 2026-11-28.)
+		auto edgeLines = [](const std::vector<float>* inner, float i0, float i1, float s) {
 			std::vector<float> v;
-			for (float x = o0; x < i0 - 0.5f * s; x += s)
+			if (inner) {
+				for (size_t k = 0; k < inner->size(); k += 2)
+					v.push_back((*inner)[k]);
+				if ((inner->size() & 1) == 0)
+					v.push_back(inner->back());
+				return v;
+			}
+			if (s < 1.0f) {
+				const int m = std::max(1, (int)std::lround((i1 - i0) / s));
+				for (int k = 0; k <= m; k++)
+					v.push_back(i0 + (i1 - i0) * k / m);
+				return v;
+			}
+			const int step = std::max(1, (int)std::lround(s));
+			const int a = (int)std::lround(i0), b = (int)std::lround(i1);
+			for (int x = a; x < b; x += step)
+				v.push_back((float)x);
+			if (v.size() > 1 && b - (int)v.back() < step / 2)
+				v.pop_back(); // (no sliver of a cell at the end)
+			v.push_back((float)b);
+			return v;
+		};
+		auto lines = [](float o0, const std::vector<float>& mid, float o1, float s) {
+			std::vector<float> v;
+			for (float x = o0; x < mid.front() - 0.5f * s; x += s)
 				v.push_back(x);
-			const int m = std::max(1, (int)std::lround((i1 - i0) / s));
-			for (int k = 0; k <= m; k++)
-				v.push_back(i0 + (i1 - i0) * k / m);
-			for (float x = i1 + s; x <= o1 + 0.5f * s; x += s)
+			v.insert(v.end(), mid.begin(), mid.end());
+			for (float x = mid.back() + s; x <= o1 + 0.5f * s; x += s)
 				v.push_back(x);
 			return v;
 		};
 		std::vector<Ring> rings(farRings);
+		// (test runs: "WKB_FAR_NOWATER": the far rings without their water's surfaces)
+		const bool noFarWater = getenv("WKB_FAR_NOWATER") != nullptr, ringTint = getenv("WKB_FAR_RINGTINT") != nullptr;
 		float x0 = 0, z0 = 0, x1 = (float)W, z1 = (float)H;
 		// the detail's cut-off at a place of a ring: its spacing at its inner edge, the next ring's
 		// at its outer edge
@@ -2362,8 +2429,8 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			const float s = S0 * (float)(1 << k), b = B0 * (float)(1 << k);
 			R.s = s;
 			R.ix0 = x0; R.iz0 = z0; R.ix1 = x1; R.iz1 = z1;
-			R.xs = lines(x0 - b, x0, x1, x1 + b, s);
-			R.zs = lines(z0 - b, z0, z1, z1 + b, s);
+			R.xs = lines(x0 - b, edgeLines(k > 0 ? &rings[k - 1].xs : nullptr, x0, x1, s), x1 + b, s);
+			R.zs = lines(z0 - b, edgeLines(k > 0 ? &rings[k - 1].zs : nullptr, z0, z1, s), z1 + b, s);
 			x0 -= b; z0 -= b; x1 += b; z1 += b;
 			const int NX = R.nx(), NZ = R.nz();
 			R.hgt.assign((size_t)NX * NZ, 0.0f);
@@ -2646,6 +2713,30 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					continue;
 				H_(X, Z) = h;
 			}
+		// (ring 0 finer than the copy, under a tile: its points between the copy's vertices on the
+		// copy's edge, straight between them as the copy draws it)
+		{
+			Ring& R = rings[0];
+			const int NX = R.nx(), NZ = R.nz();
+			for (int j = 0; j < NZ; j++)
+				for (int i = 0; i < NX; i++) {
+					const float px = R.xs[i], pz = R.zs[j];
+					const bool onX = std::abs(px - R.ix0) < 1e-3f || std::abs(px - R.ix1) < 1e-3f;
+					const bool onZ = std::abs(pz - R.iz0) < 1e-3f || std::abs(pz - R.iz1) < 1e-3f;
+					if (!((onX && pz >= R.iz0 - 1e-3f && pz <= R.iz1 + 1e-3f) || (onZ && px >= R.ix0 - 1e-3f && px <= R.ix1 + 1e-3f)))
+						continue;
+					const float along = onX ? pz : px;
+					const int a = std::clamp((int)std::floor(along + 1e-4f), 0, onX ? H : W);
+					const float t = along - a;
+					if (t < 1e-3f)
+						continue; // on a copy vertex (which took this point's height)
+					const int X = (int)std::lround(px), Z = (int)std::lround(pz);
+					const float h0 = onX ? H_(X, a) : H_(a, Z), h1 = onX ? H_(X, std::min(a + 1, H)) : H_(std::min(a + 1, W), Z);
+					const size_t gi = (size_t)j * NX + i;
+					R.hgt[gi] = h0 + (h1 - h0) * t;
+					R.water[gi] = R.lvl[gi] > R.hgt[gi];
+				}
+		}
 
 		lap("far rings");
 		// The far land's terrain shadows: each point's horizon in 8 directions (the highest angle the
@@ -2908,6 +2999,12 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						}
 					}
 					const float shade = 1.0f + 0.08f * Fbm(seed, px, pz, 5.0f, 2, 141) * (k == 0 ? 0.5f : 1.0f);
+					// (test runs: "WKB_FAR_RINGTINT": each ring in a colour of its own)
+					if (ringTint) {
+						static const float RT[4][3] = { { 230, 60, 60 }, { 60, 200, 60 }, { 70, 90, 230 }, { 230, 210, 60 } };
+						for (int q = 0; q < 3; q++)
+							c[q] = RT[k & 3][q];
+					}
 					if (k == farRings - 1 && !R.water[gi]) {
 						for (int q = 0; q < 3; q++)
 							rowOuter[j][q] += c[q];
@@ -2967,7 +3064,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 							for (size_t g : { g0, g1, g2, g3 })
 								if (R.water[g])
 									wl = std::max(wl, R.lvl[g]);
-							if (wl < -1e29f)
+							if (wl < -1e29f || noFarWater)
 								continue;
 							const uint32_t w0 = (uint32_t)far->vertices.size();
 							// (each corner at its own level where it has one: a river's water slopes down
@@ -2983,7 +3080,12 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 								cellFresh = cellFresh || (R.water[g] && R.fresh[g]);
 							for (size_t g : { g0, g1, g2, g3 }) {
 								FarVertex fv = far->vertices[index[g]];
-								fv.y = std::min(R.lvl[g] > -1e29f ? R.lvl[g] : wl, low + 1.0f);
+								// (and never under the cell's lowest water: a dry corner in a river's corridor
+								// has the river's level, which could lie far below another water at the
+								// cell's other corners, a lake's or a higher stretch's; the cell had stood
+								// up as a steep sheet of water on the mountainside, white with the sky's
+								// mirror, a waterfall out of thin air, the play test of 2026-11-28)
+								fv.y = std::clamp(R.lvl[g] > -1e29f ? R.lvl[g] : wl, low, low + 1.0f);
 								fv.normal = upNormal;
 								fv.colour = 0; // alpha 0: water (PS_FarSea)
 								fv.water = waterWord(g, R.lvl[g] > -1e29f ? R.lvl[g] : wl, cellFresh);
