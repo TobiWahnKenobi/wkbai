@@ -21,7 +21,7 @@ Each season has its own mix: spring clear, cloudy and rainy in equal parts, with
 
 - **Rain or snow** depends on the temperature: snow below about 0.5 °C, rain above 2.5 °C, sleet between.
 - **How often it changes** (the lobby's *Weather changes*): frequent (1 to 4 minutes), normal (3 to 10), seldom (8 to 20), random (a share of the season; the default), or custom, with your own times and the kinds of weather allowed. A season with none of the allowed kinds stays clear.
-- **The ground** reacts: it gets wet in rain and dries in sun and heat; snow settles below 1 °C and melts above; water freezes below 0 °C; rivers and lakes rise in rain (up to 1.5 m in heavy rain) and sink in heat and drought.
+- **The ground** reacts: it gets wet in rain and dries in sun and heat; snow settles below 1 °C and melts above; water freezes below 0 °C; the trees follow the seasons, broadleaf trees bare in winter and firs under snow; rivers and lakes rise in rain (up to 1.5 m in heavy rain) and sink in heat and drought.
 
 ## Effects on play
 
