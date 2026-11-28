@@ -3,7 +3,8 @@
 // (the lake keeps its rim and the river's water spills over it and falls; before, the lake drained
 // down the river's channel and the river's water stood at the lake's level all the way), a stream
 // flowing into it (its channel left open: no bar at its mouth), a coast with cliffs that stand
-// after the erosion (cliffHeight), and a ground rule kept to an area. The scatter rules' areas and
+// after the erosion (cliffHeight), a coast drawn as a bending line with the sea on its left (seaHand:
+// right round its bend, nothing cut beyond its end), and a ground rule kept to an area. The scatter rules' areas and
 // props are checked in test "Map objects" (MapObjectsTest.cpp).
 // Test "Map tools for 17.9" in test.cpp.
 // Licensed under the GNU General Public License 3
@@ -69,6 +70,9 @@ void Test_MapReference()
 		// a west coast with cliffs standing 25 m over the sea
 		{ { "kind", "coast" }, { "id", "west" }, { "side", "west" }, { "sea", 200 }, { "seaDepth", 12 }, { "shelf", 20 }, { "beach", 0 }, { "cliffs", 1.0 },
 			{ "cliffHeight", 25 }, { "cliffVary", 0 }, { "irregularity", 0.3 } },
+		// a north coast drawn as a bending line, the sea on its left (seaHand), ending inside the map
+		{ { "kind", "coast" }, { "id", "north" }, { "line", { { 300, 1150 }, { 600, 1240 }, { 800, 1190 }, { 1000, 1260 }, { 1150, 1215 } } }, { "seaHand", "left" },
+			{ "seaDepth", 8 }, { "shelf", 60 }, { "beach", 40 }, { "cliffs", 0 }, { "irregularity", 0 } },
 		// a basin lake, a river flowing out of it to the north, a stream flowing into it from the south-east
 		{ { "kind", "basin" }, { "id", "lake" }, { "at", { 800, 700 } }, { "radius", 120 }, { "depth", 8 }, { "water", 28 } },
 		{ { "kind", "river" }, { "id", "out" }, { "line", { { 800, 805 }, { 820, 1000 }, { 800, 1270 } } }, { "width", 10 }, { "depth", 2 }, { "meander", 0.3 },
@@ -144,6 +148,21 @@ void Test_MapReference()
 		check("coast cliffs", rows && cliffRows >= rows * 0.7 && st.value("coastCliffVertices", 0) > 0,
 			std::to_string(cliffRows) + " of " + std::to_string(rows) + " rows with a drop of 15 m or more (mean " + Fmt(rows ? sum / rows : 0) + " m), "
 				+ std::to_string(st.value("coastCliffVertices", 0)) + " vertices cut after the erosion");
+	}
+	// 4b. the drawn coast: sea on its left all along (also just outside its bend at (800, 1190)),
+	// land on its right, and no beach cut along its straight extension beyond its end
+	{
+		int pw = 0, ph = 0;
+		std::vector<uint16_t> hp;
+		MapFolder::ReadPng16(folder / "heights.png", pw, ph, hp);
+		const float hs = st.value("heightScale", 1.0f), sea = 15 + st.value("raisedByM", 0.0f);
+		auto hAt = [&](float x, float z) {
+			const int vx = std::clamp((int)std::lround(x / 5) + edge, 0, pw - 1), vz = std::clamp((int)std::lround(z / 5) + edge, 0, ph - 1);
+			return hp[(size_t)(ph - 1 - vz) * pw + vx] / 256.0f * hs;
+		};
+		const float seaA = hAt(700, 1255), seaBend = hAt(800, 1225), land = hAt(700, 1080), beyond = hAt(1240, 1188);
+		check("drawn coast", seaA < sea && seaBend < sea && land > sea + 8 && beyond > sea + 8,
+			"sea north of it " + Fmt(seaA) + " and outside the bend " + Fmt(seaBend) + " m, land south " + Fmt(land) + " m, beyond its end " + Fmt(beyond) + " m (sea " + Fmt(sea) + ")");
 	}
 	// 5. the ground rule kept to its rectangle: 61 x 61 vertices
 	{

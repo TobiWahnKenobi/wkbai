@@ -1729,11 +1729,15 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			V2 seaPt;
 			const bool hasSeaPt = ReadPoint(f.j.value("seaSide", json()), seaPt);
 			const float span = bySide ? (dir.x != 0 ? m.playW() : m.playH()) : 0;
-			const float sw = seaWidth > 0 ? seaWidth : span * 0.25f;
+			// (a coast along a line: 200 m for the bays' and headlands' noise, when no "sea" is given)
+			const float sw = seaWidth > 0 ? seaWidth : bySide ? span * 0.25f : 200.0f;
+			const std::string handS = Lower(f.j.value("seaHand", ""));
+			const int seaHand = handS == "left" ? 1 : handS == "right" ? -1 : 0;
 			const float irr = std::clamp(Num(f.j, "irregularity", 0.5f), 0.0f, 1.5f);
 			forEach([&](int x, int z, V2 p) {
 				float sd; // > 0 at sea
 				float along;
+				float endFade = 1; // a line's coast fading out beyond its ends
 				if (bySide) {
 					// the coast line sw metres in from the side
 					const float centre = dir.x != 0 ? m.playW() * 0.5f : m.playH() * 0.5f;
@@ -1745,10 +1749,31 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				else {
 					const LineHit hit = Nearest(f.shape, p);
 					along = hit.t;
-					const V2 n = Perp(hit.tangent);
+					V2 n = Perp(hit.tangent);
+					// at a corner of the line (the nearest point one of its points), the two segments'
+					// normals together: with one segment's alone the side flipped in a wedge outside
+					// every bend (step 17.9)
+					for (size_t k = 1; k + 1 < f.shape.pts.size(); k++)
+						if (Len(f.shape.pts[k] - hit.point) < 1e-3f) {
+							n = Perp(Norm(f.shape.pts[k] - f.shape.pts[k - 1])) + Perp(Norm(f.shape.pts[k + 1] - f.shape.pts[k]));
+							break;
+						}
 					float sgn = Dot(p - hit.point, n) >= 0 ? 1.0f : -1.0f;
-					if (hasSeaPt && Dot(seaPt - hit.point, n) < 0) sgn = -sgn;
+					// "seaHand": the sea on the left or the right of the line's direction (holds
+					// however the line curves); "seaSide", a point at sea, is right only for a
+					// nearly straight line: round a bend that point can lie along the line itself
+					if (seaHand != 0) sgn *= (float)seaHand;
+					else if (hasSeaPt && Dot(seaPt - hit.point, n) < 0) sgn = -sgn;
 					sd = hit.d * sgn;
+					// beyond the line's ends the coast fades out over 80 m: it had cut a beach along
+					// the line's straight extension inland, a crease across the land (step 17.9)
+					const auto& P = f.shape.pts;
+					if (P.size() >= 2) {
+						float beyond = 0;
+						if (Len(hit.point - P.front()) < 1e-3f) beyond = std::max(beyond, Dot(P.front() - p, Norm(P[1] - P[0])));
+						if (Len(hit.point - P.back()) < 1e-3f) beyond = std::max(beyond, Dot(p - P.back(), Norm(P.back() - P[P.size() - 2])));
+						endFade = 1 - Smooth(0, 80, beyond);
+					}
 				}
 				// bays and headlands
 				sd += irr * sw * 0.55f * Fbm(along / 420.0f, 1.9f, 4, f.seed + 4) + irr * 25.0f * Fbm(p.x / 60.0f, p.z / 60.0f, 3, f.seed + 6);
@@ -1760,19 +1785,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					// (its height wandering along the coast by cliffVary, 0-1, default 0.5: a rough coast, not a wall)
 					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
 					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
-					const float lift = sea + cliffHeight * hv * cw * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
+					const float lift = sea + cliffHeight * hv * cw * endFade * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
 					h = std::max(h, lift);
 					cliffMin.at(x, z) = std::max(cliffMin.at(x, z), lift);
 				}
 				if (sd > 0) {
 					const float floorH = sea - 0.5f - depth * Smooth(0, shelf, sd);
-					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd));
+					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd) * endFade);
 					// a cliff's foot kept after the erosion (which had worn the cliffs down to slopes)
-					if (cliff && sd > 2) cliffMax.at(x, z) = std::min(cliffMax.at(x, z), floorH);
+					if (cliff && sd > 2 && endFade > 0.99f) cliffMax.at(x, z) = std::min(cliffMax.at(x, z), floorH);
 				}
 				else if (!cliff) {
 					// the land comes down to a beach
-					const float k = 1 - Smooth(0, beach * 3, -sd);
+					const float k = (1 - Smooth(0, beach * 3, -sd)) * endFade;
 					h = Lerp(h, std::min(h, sea + 0.8f + (-sd) * 0.03f), k);
 				}
 				g.at(x, z) = h;
