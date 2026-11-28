@@ -2085,12 +2085,16 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 // the setting's strength (CloudSkyUp.w, 0: off), towards the sky's colour along the mirror
 // direction, as much as the point sees of the sky. Grazing slopes and the far ground take a
 // sheen of the sky; ground seen from above keeps its colour.
+// (the far rings' share of it: their coarse faces seen edge-on on the steep slopes had mirrored
+// the sky in thin pale streaks down the mountains, like falls, the play test of 2026-11-28; rough
+// ground far off hardly mirrors anything)
+static float FresnelShare = 1;
 float3 TerrainFresnel(float3 c, float3 pos, float3 n, float vis)
 {
 	if (CloudSkyUp.w == 0)
 		return c;
 	float3 v = normalize(FogCamera.xyz - pos);
-	float f = (0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5)) * CloudSkyUp.w;
+	float f = (0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5)) * CloudSkyUp.w * FresnelShare;
 	float3 r = reflect(-v, n);
 	float3 sky = FogSky[48].w != 0 ? SkyReflect(r) : lerp(CloudSkyHorizon.rgb, CloudSkyUp.rgb, saturate(r.y));
 	return lerp(c, sky * vis, f);
@@ -2446,6 +2450,7 @@ float4 PS_Far(VS_OUTPUT input) : SV_Target
 	if (input.Texcoord.x > 0.5)
 		discard;
 	ScreenMasks = 0;
+	FresnelShare = 0.25;
 	FarShadow = saturate(input.Texcoord.y);
 	float3 n = normalize(input.Norm);
 	float3 t = normalize(cross(n, float3(0, 0, 1)));
@@ -3706,6 +3711,23 @@ void DiligentEnhancedTerrainRenderer::Impl::writeWaves(IRenderDevice* device, ID
 		ctx->UpdateBuffer(waveBuffer, 0, sizeof(waves), waves, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 }
 
+// Extend map: the grass on over the near ring's first tiles beyond the map's own mesh, out to
+// about 24 tiles (a wandering line): past the grass's distance seen from the playable map, so its
+// end falls in the blades' own fade. (It had stopped at the map's mesh, a straight line between
+// the grassy map and the bare ground beyond, the play test of 2026-11-28; on all of the ring its
+// time and memory grow with the tiles.)
+static bool GrassOnExtension(const Terrain* terrain, int x, int z)
+{
+	const int n = terrain->extendedTiles;
+	if (n <= 0)
+		return true;
+	const int out = std::max({ n - x, n - z, x - ((int)terrain->width - 1 - n), z - ((int)terrain->height - 1 - n), 0 });
+	if (out == 0)
+		return true;
+	const float band = 22.0f + 2.5f * (std::sin(x * 0.11f + z * 0.07f) + std::sin(z * 0.13f - x * 0.05f) + 0.6f * std::sin(x * 0.31f + z * 0.27f));
+	return (float)out <= band;
+}
+
 void DiligentEnhancedTerrainRenderer::Impl::streamGrass(IDeviceContext* ctx, std::vector<const Chunk*>& wanted, const Vector3& cam)
 {
 	constexpr int CHUNK = 16;
@@ -3745,10 +3767,9 @@ void DiligentEnhancedTerrainRenderer::Impl::streamGrass(IDeviceContext* ctx, std
 		const int cw = ((int)grassTerrain->width + CHUNK - 1) / CHUNK;
 		const int cx = (ci % cw) * CHUNK, cz = (ci / cw) * CHUNK;
 		blades.clear();
-		const int n = grassTerrain->extendedTiles;
 		for (int z = cz; z < std::min(cz + CHUNK, (int)grassTerrain->height); z++)
 			for (int x = cx; x < std::min(cx + CHUNK, (int)grassTerrain->width); x++) {
-				if (n > 0 && (x < n || z < n || x >= grassTerrain->width - n || z >= grassTerrain->height - n))
+				if (!GrassOnExtension(grassTerrain, x, z))
 					continue;
 				grassStream.addTile(grassTerrain, x, z, grassBuiltDensity, blades);
 			}
@@ -3810,9 +3831,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildGrass(IRenderDevice* device, Te
 			chunk.grassFirst = (uint32_t)grass.size();
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
 				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
-					// Extend map: no grass beyond the map's own mesh (its time and memory grow with the tiles)
-					const int n = terrain->extendedTiles;
-					if (n > 0 && (x < n || z < n || x >= terrain->width - n || z >= terrain->height - n))
+					if (!GrassOnExtension(terrain, x, z))
 						continue;
 					grassBuilder.addTile(terrain, x, z, density, grass);
 				}

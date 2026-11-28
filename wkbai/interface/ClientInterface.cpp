@@ -3940,23 +3940,36 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	numObjectsDrawn++;
 	if (!remembered && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
 		s_benchFireBuildings.push_back(obj);
-	// Extend map: the level's tree models, to grow its trees with (a few of each kind seen)
-	if (terrainRenderer && terrainRenderer->extendedTrees() && extTreeModels.size() < 12 && model) {
+	// Extend map: the level's trees counted, each once (its model and where it stands), to grow
+	// the far trees with as the map grows its own nearest to them. (The far trees had taken the
+	// first 12 models drawn, each as often: the map's rare bright ones as many as its common
+	// ones, a far land of other trees than the map's, the play test of 2026-11-28.)
+	if (!remembered && terrainRenderer && terrainRenderer->extendedTrees() && model && !extTreeCounted.count(obj->id)) {
 		const std::string& name = obj->blueprint->name;
 		if (name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos && name.find("Stump") == std::string::npos
-			&& !(obj->sceneEntity.flags & (SceneEntity::SEFLAG_CHARRED | SceneEntity::SEFLAG_BARE))
-			&& obj->sceneEntity.model == model) { // (not a tree drawn bare: its transform has the leafless one's size)
-			bool known = false;
-			for (const ExtTreeModel& t : extTreeModels)
-				known = known || t.model == model;
-			if (!known) {
+			&& !(obj->sceneEntity.flags & (SceneEntity::SEFLAG_CHARRED | SceneEntity::SEFLAG_BARE))) {
+			extTreeCounted.insert(obj->id);
+			const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
+			size_t idx = 0;
+			while (idx < extTreeModels.size() && extTreeModels[idx].model != model)
+				idx++;
+			if (idx == extTreeModels.size() && extTreeModels.size() < 64) {
 				const Matrix& m = obj->sceneEntity.transform;
-				const float s = std::sqrt(m._11 * m._11 + m._12 * m._12 + m._13 * m._13);
-				const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
+				float s = std::sqrt(m._11 * m._11 + m._12 * m._12 + m._13 * m._13);
 				const auto box = model->interpolateBoundingBox(0);
 				const float height = std::clamp(box[1].y - std::max(box[0].y, 0.0f), 0.5f, 60.0f);
-				extTreeModels.push_back({ model, s > 0.01f ? s : 1.0f, obj->sceneEntity.flags & SceneEntity::SEFLAG_LEAVES, broadleaf, height });
+				// (a broadleaf tree drawn bare in winter: its transform has the leafless one's size,
+				// the tree's height times its own; a fir under snow keeps its own)
+				if (obj->sceneEntity.model != model && broadleaf)
+					s /= height;
+				// (its autumn colours by its kind, as the map's own trees get them, set with the seasons
+				// when drawn: taken from the first tree drawn, the flag had been missing for good when
+				// that was before the environment was on, the far trees green in autumn)
+				const bool leafKind = broadleaf || name.find("City Tree") != std::string::npos;
+				extTreeModels.push_back({ model, s > 0.01f ? s : 1.0f, 0u, broadleaf, height, leafKind });
 			}
+			if (idx < extTreeModels.size())
+				extTreeSamples.push_back({ obj->position.x, obj->position.z, (uint32_t)idx });
 		}
 	}
 	// Attachment points
@@ -7460,21 +7473,74 @@ void ClientInterface::drawExtendedTrees()
 	if (!trees || trees->empty()) {
 		extTreeEntities.clear();
 		extTreesFor = nullptr;
-		if (!trees)
+		if (!trees) {
 			extTreeModels.clear();
+			extTreeSamples.clear();
+			extTreeCounted.clear();
+			extTreesSamples = extTreesSamplesSeen = 0;
+		}
 		return;
 	}
-	if (extTreeModels.empty())
+	// (the map's trees are counted as they are first drawn: the far ones made once that count has
+	// stayed the same for 30 frames, and again when it grows later)
+	if (extTreeSamples.size() != extTreesSamplesSeen) {
+		extTreesSamplesSeen = extTreeSamples.size();
+		extTreesQuiet = 0;
+	}
+	else if (extTreesQuiet < 1000)
+		extTreesQuiet++;
+	if (extTreeModels.empty() || extTreeSamples.empty() || (!extTreesFor && extTreesQuiet < 30))
 		return;
-	if (extTreesFor != trees || extTreesModels != extTreeModels.size()) {
+	if (extTreesFor != trees || (extTreesSamples != extTreeSamples.size() && extTreesQuiet >= 30)) {
 		extTreesFor = trees;
 		extTreesModels = extTreeModels.size();
+		extTreesSamples = extTreeSamples.size();
+		extForestModels = ~(size_t)0; // (the forest's slots taken again)
 		extTreeEntities.clear();
 		extTreeEntities.reserve(trees->size());
 		extTreeLooks.clear();
 		extTreeLooks.reserve(trees->size());
+		// the map's trees in cells of 40 units, each cell's count per model; a far tree takes its
+		// model by the counts round the map's nearest place to it (the cells out to where there
+		// are 24 trees at least), so a far wood has the trees of the map's woods beside it
+		constexpr float CELL = 40.0f;
+		float lx = 1e30f, lz = 1e30f, hx = -1e30f, hz = -1e30f;
+		for (const ExtTreeSample& s : extTreeSamples) {
+			lx = std::min(lx, s.x); lz = std::min(lz, s.z);
+			hx = std::max(hx, s.x); hz = std::max(hz, s.z);
+		}
+		const size_t nm = extTreeModels.size();
+		const int cw = (int)((hx - lx) / CELL) + 1, ch = (int)((hz - lz) / CELL) + 1;
+		std::vector<uint32_t> cells((size_t)cw * ch * nm, 0);
+		for (const ExtTreeSample& s : extTreeSamples)
+			cells[((size_t)((int)((s.z - lz) / CELL)) * cw + (int)((s.x - lx) / CELL)) * nm + s.model]++;
+		std::vector<uint32_t> mix(nm);
+		auto pickModel = [&](const ExtendedTree& t) -> const ExtTreeModel& {
+			const int cx = std::clamp((int)((t.x - lx) / CELL), 0, cw - 1), cz = std::clamp((int)((t.z - lz) / CELL), 0, ch - 1);
+			uint32_t total = 0;
+			for (int r = 1; ; r *= 2) {
+				std::fill(mix.begin(), mix.end(), 0u);
+				total = 0;
+				for (int z = std::max(cz - r, 0); z <= std::min(cz + r, ch - 1); z++)
+					for (int x = std::max(cx - r, 0); x <= std::min(cx + r, cw - 1); x++)
+						for (size_t m = 0; m < nm; m++) {
+							const uint32_t c = cells[((size_t)z * cw + x) * nm + m];
+							mix[m] += c;
+							total += c;
+						}
+				if (total >= 24 || (r > cw && r > ch))
+					break;
+			}
+			uint32_t u = (uint32_t)(((uint64_t)(t.variant * 2654435761u) * total) >> 32);
+			for (size_t m = 0; m < nm; m++) {
+				if (u < mix[m])
+					return extTreeModels[m];
+				u -= mix[m];
+			}
+			return extTreeModels[t.variant % nm];
+		};
 		for (const ExtendedTree& t : *trees) {
-			const ExtTreeModel& m = extTreeModels[t.variant % extTreeModels.size()];
+			const ExtTreeModel& m = pickModel(t);
 			SceneEntity e;
 			e.model = m.model;
 			const float s = m.scale * t.scale;
@@ -7484,6 +7550,7 @@ void ClientInterface::drawExtendedTrees()
 			// a broadleaf tree's bare look: the leafless tree made in code, as the map's own get in
 			// winter (they had kept their leaves, the play test of 2026-11-12)
 			ExtTreeLook look{ e.model, e.transform, nullptr, e.transform, e.flags, 0x9E000000u + (uint32_t)extTreeLooks.size() };
+			look.leafKind = m.leafKind;
 			if (m.broadleaf && client->gameSet) {
 				look.bare = LeaflessTreeModel(client->gameSet->modelCache, (int)(look.id * 2654435761u >> 28), false);
 				look.bareTransform = Matrix::getScaleMatrix(Vector3(m.height, m.height, m.height)) * e.transform;
@@ -7502,7 +7569,9 @@ void ClientInterface::drawExtendedTrees()
 		const bool bare = l.bare && winterLooks && TreeBareInWinter(client, l.id);
 		e.model = bare ? l.bare : l.snowy && TreeSnowLaden(client, l.id) ? l.snowy : l.leafy;
 		e.transform = bare ? l.bareTransform : l.leafyTransform;
-		e.flags = (bare ? (l.flags & ~SceneEntity::SEFLAG_LEAVES) : l.flags) | SceneEntity::SEFLAG_WIND; // (in the wind, Wind.h)
+		e.flags = l.flags | SceneEntity::SEFLAG_WIND; // (in the wind, Wind.h)
+		if (!bare && l.leafKind && winterLooks)
+			e.flags |= SceneEntity::SEFLAG_LEAVES;
 	};
 	const size_t n = std::min(extTreeEntities.size(), extTreeLooks.size());
 	// With the forest (gfx/Forest.h): each tree a slot of it, kept as long as the forest, the GPU
