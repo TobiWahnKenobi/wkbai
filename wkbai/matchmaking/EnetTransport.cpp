@@ -223,6 +223,12 @@ void EnetHostTransport::poll(std::vector<Event>& events)
 			break;
 		}
 	}
+	// the bytes on the wire so far (UDP payload, ENet's headers included), every 10 s while a guest is connected
+	static uint32_t reportedAt = 0;
+	if (enet->connectedPeers > 0 && SDL_GetTicks() - reportedAt >= 10000) {
+		reportedAt = SDL_GetTicks();
+		printf("NET host: %u kB sent, %u kB received, %u guests\n", enet->totalSentData / 1024, enet->totalReceivedData / 1024, (unsigned)enet->connectedPeers);
+	}
 }
 
 EnetGuestConnection::EnetGuestConnection(const std::vector<std::string>& addresses, const std::string& bind)

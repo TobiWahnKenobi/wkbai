@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "vecmat.h"
+#include "DetMath.h"
 
 Matrix Matrix::getTranslationMatrix(const Vector3 & translation)
 {
@@ -16,8 +17,8 @@ Matrix Matrix::getTranslationMatrix(const Vector3 & translation)
 Matrix Matrix::getRotationXMatrix(float radians)
 {
 	Matrix m = getIdentity();
-	m.m[1][1] = m.m[2][2] = cos(radians);
-	m.m[1][2] = sin(radians);
+	m.m[1][1] = m.m[2][2] = dm::cos(radians);
+	m.m[1][2] = dm::sin(radians);
 	m.m[2][1] = -m.m[1][2];
 	return m;
 }
@@ -25,8 +26,8 @@ Matrix Matrix::getRotationXMatrix(float radians)
 Matrix Matrix::getRotationYMatrix(float radians)
 {
 	Matrix m = getIdentity();
-	m.m[0][0] = m.m[2][2] = cos(radians);
-	m.m[2][0] = sin(radians);
+	m.m[0][0] = m.m[2][2] = dm::cos(radians);
+	m.m[2][0] = dm::sin(radians);
 	m.m[0][2] = -m.m[2][0];
 	return m;
 }
@@ -34,8 +35,8 @@ Matrix Matrix::getRotationYMatrix(float radians)
 Matrix Matrix::getRotationZMatrix(float radians)
 {
 	Matrix m = getIdentity();
-	m.m[0][0] = m.m[1][1] = cos(radians);
-	m.m[0][1] = sin(radians);
+	m.m[0][0] = m.m[1][1] = dm::cos(radians);
+	m.m[0][1] = dm::sin(radians);
 	m.m[1][0] = -m.m[0][1];
 	return m;
 }
@@ -63,7 +64,7 @@ Matrix Matrix::getLHOrthoMatrix(float w, float h, float zn, float zf)
 
 Matrix Matrix::getLHPerspectiveMatrix(float fovy, float aspect, float zn, float zf)
 {
-	float ys = 1 / tan(fovy / 2);
+	float ys = 1 / tan(fovy / 2); // det: the camera
 	float xs = ys / aspect;
 	Matrix m = getZeroMatrix();
 	m.m[0][0] = xs;
@@ -105,7 +106,7 @@ Matrix Matrix::getRHOrthoMatrix(float w, float h, float zn, float zf)
 
 Matrix Matrix::getRHPerspectiveMatrix(float fovy, float aspect, float zn, float zf)
 {
-	float ys = 1 / tan(fovy / 2);
+	float ys = 1 / tan(fovy / 2); // det: the camera
 	float xs = ys / aspect;
 	Matrix m = getZeroMatrix();
 	m.m[0][0] = xs;

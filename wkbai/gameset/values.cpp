@@ -4,6 +4,7 @@
 
 #include "../Model.h"
 #include "../util/ScriptProfile.h"
+#include "../util/DetMath.h"
 #include "GameObjBlueprint.h"
 #include "values.h"
 #include "gameset.h"
@@ -565,7 +566,7 @@ struct ValueWaterBeneath : ValueDeterminer {
 // ANGLE_BETWEEN <HORIZONTAL|VERTICAL|3D> <a> <b>: the angle from a's facing to the direction
 // from a to b, in half turns (-1..1), as WKB.exe's VD_Angle_Between (0x453dc0). HORIZONTAL: in
 // the ground plane, signed by the side b is on; VERTICAL: a's facing's elevation less the
-// direction's (each as sign(y) acos(1 - |y|)), so it is above 0 when a is higher than b (the game
+// direction's (each as sign(y) dm::acos(1 - |y|)), so it is above 0 when a is higher than b (the game
 // set's height bonuses); 3D: the angle between the two in space. 0 when a and b are at one place.
 struct ValueAngleBetween : ValueDeterminer {
 	int mode = 0; // 0: HORIZONTAL, 1: VERTICAL, 2: 3D (the original's order)
@@ -578,12 +579,12 @@ struct ValueAngleBetween : ValueDeterminer {
 		Vector3 diff = ob->position - oa->position;
 		if (diff.x == 0.0f && diff.y == 0.0f && diff.z == 0.0f)
 			return 0.0f;
-		// a's facing: the yaw as setOrientation takes it (atan2(x, -z)), the pitch from orientation.x
+		// a's facing: the yaw as setOrientation takes it (dm::atan2(x, -z)), the pitch from orientation.x
 		const float yaw = oa->orientation.y, pitch = oa->orientation.x;
-		Vector3 facing(std::sin(yaw) * std::cos(pitch), -std::sin(pitch), -std::cos(yaw) * std::cos(pitch));
+		Vector3 facing(dm::sin(yaw) * dm::cos(pitch), -dm::sin(pitch), -dm::cos(yaw) * dm::cos(pitch));
 		if (mode == 1) {
 			const Vector3 dir = diff.normal();
-			auto elevation = [](float y) { return y > 0.0f ? std::acos(1.0f - y) : -std::acos(std::min(1.0f, 1.0f + y)); };
+			auto elevation = [](float y) { return y > 0.0f ? dm::acos(1.0f - y) : -dm::acos(std::min(1.0f, 1.0f + y)); };
 			return (elevation(facing.y) - elevation(dir.y)) / 3.14159265f;
 		}
 		if (mode == 0) {
@@ -595,7 +596,7 @@ struct ValueAngleBetween : ValueDeterminer {
 		}
 		const Vector3 dir = diff.normal();
 		const float dot = std::clamp(facing.x * dir.x + facing.y * dir.y + facing.z * dir.z, -1.0f, 1.0f);
-		const float angle = std::acos(dot);
+		const float angle = dm::acos(dot);
 		// the side: the up part of facing x dir
 		return ((facing.z * dir.x - facing.x * dir.z) < 0.0f ? -angle : angle) / 3.14159265f;
 	}
@@ -802,7 +803,7 @@ struct ValueWithinForwardArc : ValueDeterminer {
 		// (half of it either side of the facing), the radius a maximum distance, 0 for none
 		const float halfArc = vArcAngle->eval(ctx) * 0.5f * 3.14159265f / 180.0f;
 		const float arcRadius = vArcRadius->eval(ctx);
-		Vector3 centerDir{ sinf(oCenter->orientation.y), 0.0f, -cosf(oCenter->orientation.y) };
+		Vector3 centerDir{ dm::sin(oCenter->orientation.y), 0.0f, -dm::cos(oCenter->orientation.y) };
 		Vector3 centerToTarget = oTarget->position - oCenter->position;
 		centerToTarget.y = 0.0f;
 		float dist = centerToTarget.len2xz();
@@ -810,7 +811,7 @@ struct ValueWithinForwardArc : ValueDeterminer {
 			return 0.0f;
 		if (dist <= 0.0f)
 			return 1.0f;
-		float alpha = std::acos(std::clamp(centerDir.dot(centerToTarget / dist), -1.0f, 1.0f));
+		float alpha = dm::acos(std::clamp(centerDir.dot(centerToTarget / dist), -1.0f, 1.0f));
 		return alpha <= halfArc ? 1.0f : 0.0f;
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -1809,7 +1810,7 @@ struct ValueWithinArc : ValueDeterminer {
 		const float range = vRange->eval(ctx), r2 = range * range;
 		for (CommonGameObject* a : as) {
 			// wkbai's facing (sin y, -cos y) has the angle y - pi/2 in the x-z plane
-			const float phi = towards ? wrap(std::atan2(centre.z - a->position.z, centre.x - a->position.x))
+			const float phi = towards ? wrap(dm::atan2(centre.z - a->position.z, centre.x - a->position.x))
 				: wrap(a->orientation.y - offset - 1.5707963f);
 			for (CommonGameObject* b : bs) {
 				const float dx = b->position.x - a->position.x, dz = b->position.z - a->position.z;
@@ -1818,7 +1819,7 @@ struct ValueWithinArc : ValueDeterminer {
 					return 0.0f;
 				if (d2 <= 0.0f)
 					continue;
-				float diff = wrap(std::atan2(dz, dx)) - phi;
+				float diff = wrap(dm::atan2(dz, dx)) - phi;
 				if (diff < 0.0f)
 					diff += 6.2831853f;
 				if (!(diff <= half || diff >= 6.2831853f - half))
@@ -1859,11 +1860,11 @@ struct ValueAverageItemValue : ValueDeterminer {
 	}
 };
 
-// The way an object faces: orientation.y as movement sets it, atan2(dir.x, -dir.z)
+// The way an object faces: orientation.y as movement sets it, dm::atan2(dir.x, -dir.z)
 static Vector3 FacingDirection(const CommonGameObject* obj)
 {
 	const float angle = obj->orientation.y;
-	return { std::sin(angle), 0.0f, -std::cos(angle) };
+	return { dm::sin(angle), 0.0f, -dm::cos(angle) };
 }
 
 // IS_IN_FRONT_OF / IS_BEHIND <subject> <object>: the subject is in front of / behind the

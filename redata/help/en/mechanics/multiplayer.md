@@ -1,6 +1,6 @@
 ---
 title: Multiplayer
-ids: [mechanics/multiplayer, mechanic/multiplayer, mechanic/spectators, mechanic/ai-takeover, mechanic/host]
+ids: [mechanics/multiplayer, mechanic/multiplayer, mechanic/spectators, mechanic/ai-takeover, mechanic/host, mechanic/lockstep#the-host]
 order: 210
 ---
 
@@ -10,9 +10,13 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 
 ## The host
 
-- **The game runs on the host's computer.** Everyone else sends their orders there and sees the result. If the host leaves, the game ends.
+- **Every computer runs the game** (lockstep, on by default: [Host games in lockstep](../options/online.md#host-games-in-lockstep)). Everyone's orders go to the host, which passes them on to every computer in turns, a fraction of a second ahead, so every computer plays them at the same moment and gets the same game. This takes little traffic: about 1 kB a second in a game of six with AI Generals.
+- **The check:** every few steps the host compares its game with each guest's. A guest whose game differs leaves it (an AI General plays its side) and can [join again](#during-the-game) at once; the others play on.
+- **With the option off,** the game runs on the host's computer only, and the others send their orders there and are sent what happens (7 to 9 kB a second in the same game).
+- **When the host leaves** a game in progress, the game ends, and each guest saves it (`saved\Save_Games\Host left <date time>.sav`). One of them can host that save from the Multiplayer menu and the others join again. When the host leaves a game that is over, it just ends.
 - **Up to 8 players**, humans and AI Generals together.
-- **Only the host saves.** Loading a saved multiplayer game opens its lobby: each saved player is taken by the guest of the same name, or given out by the host; players nobody takes are played by AI Generals.
+- **The host saves** (and the guests when the host leaves). Loading a saved multiplayer game opens its lobby: each saved player is taken by the guest of the same name, or given out by the host; players nobody takes are played by AI Generals.
+- **The host's AI Generals:** the Generals the host made in the [AI General Editor](help:ui/frontend/generaleditor) are sent to every guest for the game (the guest's own files stay as they are). A saved game keeps them, so a loaded game plays with the Generals it started with, even on a computer that doesn't have them.
 - **Cheat mode** is never available with guests.
 
 ## Before the start
@@ -26,7 +30,9 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 
 - **Chat:** Enter (or Tab) opens a line for everyone.
 - **A player who leaves:** with *AI takes over players who leave* (on by default), a random AI General takes over that player's town and army, and everyone is told. Otherwise the player's side stands idle.
-- **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch.
+- **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
+- **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...".
+- **Dropped or cut off:** a guest who has been taken out of the game, or whose connection is lost, gets a window saying why, with **Join again** (the same game) and **Main menu**. A game stopped for everyone offers **Main menu** only.
 - **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act.
 - **Beaten players** may stay and watch; they then see everything, and their chat reaches only other watchers, so they can't tell the players what they see.
 
@@ -35,6 +41,6 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 - Everyone must run a compatible wkbai. The host chooses how strict: the same network version, the same build (default), or an identical copy.
 - **Mods that change the rules** (the game set, maps, levels) must match the host's, unless the host sends its own to guests for the game. Mods that only change looks or sounds are free. The host can also allow no mods, or only its own. See [mods](mods.md#mods-in-multiplayer).
 
-> **wkbai.** The original's GameSpy service is long gone; wkbai has its own matchmaking and its own network protocol, so it can't play against the original game. Joining running games, spectators, AI takeover and the build check are wkbai's own.
+> **wkbai.** The original's GameSpy service is long gone; wkbai has its own matchmaking and its own network protocol, so it can't play against the original game. Lockstep, joining running games, spectators, AI takeover and the build check are wkbai's own.
 
 ![A multiplayer lobby with two humans and an AI General](shot:mech-multiplayer-lobby)

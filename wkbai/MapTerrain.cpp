@@ -18,6 +18,7 @@
 // description; no outside code. The noise is gradient noise over a hash of our own.
 
 #include "MapTerrain.h"
+#include "util/DetMath.h"
 #include "MapFolder.h"
 #include "file.h"
 #include <stb_image.h>
@@ -216,7 +217,7 @@ namespace {
 	}
 	struct GradTable {
 		float x[16], z[16];
-		GradTable() { for (int i = 0; i < 16; i++) { x[i] = std::cos((i + 0.5f) * PI / 8); z[i] = std::sin((i + 0.5f) * PI / 8); } }
+		GradTable() { for (int i = 0; i < 16; i++) { x[i] = dm::cos((i + 0.5f) * PI / 8); z[i] = dm::sin((i + 0.5f) * PI / 8); } }
 	};
 	const GradTable g_grad;
 	// gradient noise, about -1..1
@@ -369,8 +370,8 @@ namespace {
 				s.rx = std::max(s.rx, 5.0f);
 				s.rz = std::max(s.rz, 5.0f);
 				const float a = Num(f, "angle", 0) * PI / 180;
-				s.cosA = std::cos(a);
-				s.sinA = std::sin(a);
+				s.cosA = dm::cos(a);
+				s.sinA = dm::sin(a);
 			}
 			return s;
 		}
@@ -493,7 +494,7 @@ namespace {
 			const float t = s.length * i / (n - 1), u = t / s.length;
 			V2 tan;
 			const V2 p = LineAt(s, t, &tan);
-			pts[i] = p + Perp(tan) * (wander * width * 1.5f * Fbm(t / 160.0f, 0.5f, 2, seed) * std::sin(PI * u));
+			pts[i] = p + Perp(tan) * (wander * width * 1.5f * Fbm(t / 160.0f, 0.5f, 2, seed) * dm::sin(PI * u));
 			h[i] = g.sample(m.vx(pts[i].x), m.vz(pts[i].z));
 		}
 		std::vector<float> step(n, 5.0f);
@@ -646,7 +647,7 @@ namespace {
 		const float reach = width * 2 + bank + 160;
 		const int vx0 = std::max(0, (int)m.vx(x0 - reach)), vx1 = std::min(m.gw() - 1, (int)m.vx(x1 + reach) + 1);
 		const int vz0 = std::max(0, (int)m.vz(z0 - reach)), vz1 = std::min(m.gh() - 1, (int)m.vz(z1 + reach) + 1);
-		const float tanBank = std::tan(bankDeg * PI / 180), tanFord = std::tan(7.0f * PI / 180);
+		const float tanBank = dm::tan(bankDeg * PI / 180), tanFord = dm::tan(7.0f * PI / 180);
 		// the nearest point of the course per vertex within reach of it: each piece of the course
 		// looks only at the vertices near it (a long course on a large map: millions of vertices
 		// times thousands of pieces otherwise)
@@ -708,7 +709,7 @@ namespace {
 	// ---- erosion ----
 	void Thermal(Grid& g, int iterations, float talusDeg, float rate)
 	{
-		const float t1 = std::tan(talusDeg * PI / 180) * TILE, t2 = t1 * 1.41421356f;
+		const float t1 = dm::tan(talusDeg * PI / 180) * TILE, t2 = t1 * 1.41421356f;
 		const int w = g.w, h = g.h;
 		std::vector<float> d(g.v.size());
 		const int dx[8] = { 1, -1, 0, 0, 1, 1, -1, -1 }, dz[8] = { 0, 0, 1, -1, 1, -1, 1, -1 };
@@ -913,7 +914,7 @@ namespace {
 			seaT = SeaTiles(m, g, sea, 100, &bodies);
 		const float edges[11] = { 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 90 };
 		std::vector<int> bins(10, 0);
-		const float lim45 = TILE * std::tan(45.0f * PI / 180), lim30 = TILE * std::tan(30.0f * PI / 180), lim60 = TILE * std::tan(60.0f * PI / 180);
+		const float lim45 = TILE * dm::tan(45.0f * PI / 180), lim30 = TILE * dm::tan(30.0f * PI / 180), lim60 = TILE * dm::tan(60.0f * PI / 180);
 		int land = 0, w45 = 0, w30 = 0, w60 = 0, seaP = 0;
 		const int pw = W - 2 * E, ph = H - 2 * E;
 		std::vector<uint8_t> walk((size_t)pw * ph, 0);
@@ -921,7 +922,7 @@ namespace {
 			for (int x = E; x < W - E; x++) {
 				const float v[4] = { g.at(x, z), g.at(x + 1, z), g.at(x, z + 1), g.at(x + 1, z + 1) };
 				const float rise = *std::max_element(v, v + 4) - *std::min_element(v, v + 4);
-				const float deg = std::atan(rise / TILE) * 180 / PI;
+				const float deg = dm::atan(rise / TILE) * 180 / PI;
 				int b = 0;
 				while (b < 9 && deg >= edges[b + 1]) b++;
 				bins[b]++;
@@ -1556,7 +1557,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					t = sea - 0.4f - depth * Smooth(0, shelf, sd);
 				else {
 					const float u = std::clamp(-sd / (r0 * 0.85f), 0.0f, 1.0f);
-					t = sea + 0.6f + (peak - sea) * std::pow(Smooth(0, 1, u), 0.85f);
+					t = sea + 0.6f + (peak - sea) * dm::pow(Smooth(0, 1, u), 0.85f);
 					amp.at(x, z) += 0.6f * u;
 					relief.at(x, z) += (peak - sea) * 0.18f * u;
 				}
@@ -1574,7 +1575,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				const float u = std::clamp(1 - (sd + r0) / r0, 0.0f, 1.0f); // 1 at the centre, 0 at the outline
 				if (u <= 0) return;
 				float b = Smooth(0, 1, u);
-				if (sharp) b = std::pow(b, 1.6f);
+				if (sharp) b = dm::pow(b, 1.6f);
 				// the height is the top: it rises from whatever is there
 				g.at(x, z) += std::max(0.0f, peak - g.at(x, z)) * b;
 				amp.at(x, z) += 0.6f * b;
@@ -1620,14 +1621,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				const float hwv = hw * (1 + 0.25f * Fbm(hit.t / 260.0f, 3.1f, 2, f.seed + 21));
 				if (hit.d >= hwv * 1.3f) return;
 				const float c = std::clamp(1 - hit.d / hwv, 0.0f, 1.0f);
-				const float s = std::pow(Smooth(0, 1, c), 1.15f);
+				const float s = dm::pow(Smooth(0, 1, c), 1.15f);
 				const float u = L > 0 ? hit.t / L : 0;
 				float peak = NumAlong(f.j, "height", base + 60, u) * (0.82f + 0.18f * Fbm(hit.t / 180.0f, 7.7f, 3, f.seed + 31));
 				// the ends taper into the plain unless the line reaches the map's edge
 				peak = Lerp(base, peak, Smooth(0, hw * 0.8f, hit.t) * Smooth(0, hw * 0.8f, L - hit.t) * 0.7f + 0.3f);
 				float relief0 = std::max(0.0f, peak - base) * 0.38f;
 				for (auto [pt, ph] : pts) {
-					const float gpass = std::exp(-((hit.t - pt) * (hit.t - pt)) / (passW * passW));
+					const float gpass = dm::exp(-((hit.t - pt) * (hit.t - pt)) / (passW * passW));
 					peak = Lerp(peak, std::min(peak, ph), gpass);
 					relief0 *= 1 - 0.85f * gpass;
 				}
@@ -1899,7 +1900,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						if (m.vx(c.x - R) < 1 || m.vz(c.z - R) < 1 || m.vx(c.x + R) > m.gw() - 2 || m.vz(c.z + R) > m.gh() - 2) continue;
 						// in open water (the whole foot), off the coves, apart from the others
 						bool ok = hAt(c) < sea - 1;
-						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ std::cos(a * PI / 4), std::sin(a * PI / 4) } * (R * 1.6f)) < sea - 0.3f;
+						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ dm::cos(a * PI / 4), dm::sin(a * PI / 4) } * (R * 1.6f)) < sea - 0.3f;
 						for (const Cove& cv : coves) ok = ok && Len(c - cv.at) > cv.r * 1.3f;
 						for (V2 o : placed) ok = ok && Len(c - o) > rHi * 4 + 10;
 						// (clear of the plan's rivers: a stream falling into the sea keeps its pool open)
@@ -1938,13 +1939,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			V2 across{ 1, 0 };
 			if (f.j.contains("direction") && f.j["direction"].is_number()) {
 				const float a = f.j["direction"].get<float>() * PI / 180;
-				across = { std::sin(a), std::cos(a) };
+				across = { dm::sin(a), dm::cos(a) };
 			}
 			else {
 				float best = 1e30f;
 				for (int k = 0; k < 12; k++) {
 					const float a = k * PI / 12;
-					const V2 d{ std::cos(a), std::sin(a) };
+					const V2 d{ dm::cos(a), dm::sin(a) };
 					const V2 p1 = at + d * 180.0f, p2 = at - d * 180.0f;
 					const float s = g.sample(m.vx(p1.x), m.vz(p1.z)) + g.sample(m.vx(p2.x), m.vz(p2.z));
 					if (s < best) { best = s; across = d; }
@@ -1999,7 +2000,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		if (band > 0)
 			for (float& v : g.v) {
 				const float d = v - sea;
-				if (std::abs(d) < band) v = sea + (d > 0 ? 1.0f : -1.0f) * band * std::pow(std::abs(d) / band, 1.7f);
+				if (std::abs(d) < band) v = sea + (d > 0 ? 1.0f : -1.0f) * band * dm::pow(std::abs(d) / band, 1.7f);
 			}
 	}
 	timing["shapes"] = Ms(t1);
@@ -2094,10 +2095,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		else {
 			const int n = std::max(0, (int)Num(f.j, "ramps", 1));
 			const float a0 = f.j.contains("rampAngle") ? Num(f.j, "rampAngle", 0) * PI / 180 : XorShift(f.seed + 13).unit() * 2 * PI;
-			for (int k = 0; k < n; k++) { const float a = a0 + k * 2 * PI / n; dirs.push_back({ std::sin(a), std::cos(a) }); }
+			for (int k = 0; k < n; k++) { const float a = a0 + k * 2 * PI / n; dirs.push_back({ dm::sin(a), dm::cos(a) }); }
 		}
 		const float rampDeg = Num(f.j, "rampDeg", 12), rampW = Num(f.j, "rampWidth", 26);
-		const float tanR = std::tan(rampDeg * PI / 180);
+		const float tanR = dm::tan(rampDeg * PI / 180);
 		json rr = json::array();
 		const V2 c = f.shape.centre();
 		int k = 0;
@@ -2118,7 +2119,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	int passesDone = 0;
 	for (const PassSite& s : passes) {
 		const float saddle = std::min(g.sample(m.vx(s.p.x), m.vz(s.p.z)), s.height);
-		const float tanMax = std::tan(s.maxDeg * PI / 180);
+		const float tanMax = dm::tan(s.maxDeg * PI / 180);
 		V2 ends[2];
 		for (int side = 0; side < 2; side++) {
 			const V2 d = s.across * (side ? -1.0f : 1.0f);
@@ -2227,7 +2228,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			json made = json::array();
 			for (int k = 0; k < count; k++) {
 				const float a = count == 1 ? 0.0f : spread * (2.0f * k / (count - 1) - 1.0f);
-				V2 dir{ -down.x * std::cos(a) + down.z * std::sin(a), -down.z * std::cos(a) - down.x * std::sin(a) };
+				V2 dir{ -down.x * dm::cos(a) + down.z * dm::sin(a), -down.z * dm::cos(a) - down.x * dm::sin(a) };
 				std::vector<V2> path = { s };
 				float h = hAt(s), walked = 0;
 				int flat = 0;
@@ -2346,7 +2347,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			const size_t at = (size_t)((k + 1.0) * (c.size() - 1) / (fords + 1));
 			for (size_t i = 0; i < c.size(); i++) {
 				const float d = ((float)i - (float)at) * 5.0f;
-				fw[i] = std::max(fw[i], std::exp(-d * d / (25.0f * 25.0f)));
+				fw[i] = std::max(fw[i], dm::exp(-d * d / (25.0f * 25.0f)));
 			}
 			fr.push_back({ c[at].x, c[at].z });
 		}
@@ -2872,7 +2873,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					const float v[4] = { fin.at(x, z), fin.at(x + 1, z), fin.at(x, z + 1), fin.at(x + 1, z + 1) };
 					const float rise = *std::max_element(v, v + 4) - *std::min_element(v, v + 4);
 					inside++;
-					flat += rise < TILE * std::tan(8 * PI / 180);
+					flat += rise < TILE * dm::tan(8 * PI / 180);
 					s += (v[0] + v[1] + v[2] + v[3]) / 4;
 				}
 			fr["tiles"] = inside;
@@ -2887,7 +2888,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			for (int i = 0; i < n; i++) {
 				const V2 p0 = a + (b - a) * ((float)i / n), p1 = a + (b - a) * ((float)(i + 1) / n);
 				const float dh = std::abs(fin.sample(m.vx(p1.x), m.vz(p1.z)) - fin.sample(m.vx(p0.x), m.vz(p0.z)));
-				worst = std::max(worst, std::atan(dh / (L / n)) * 180 / PI);
+				worst = std::max(worst, dm::atan(dh / (L / n)) * 180 / PI);
 			}
 			return worst;
 		};
@@ -3056,14 +3057,14 @@ namespace {
 			const json& sk = o.value("sizeKm", json(5.0));
 			if (sk.is_number()) ew = ns = sk.get<double>();
 			else if (sk.is_array() && sk.size() >= 2) { ew = sk[0].get<double>(); ns = sk[1].get<double>(); }
-			const double dlat = ns / 110.574 / 2, dlon = ew / (111.320 * std::cos(lat * PI / 180)) / 2;
+			const double dlat = ns / 110.574 / 2, dlon = ew / (111.320 * dm::cos(lat * PI / 180)) / 2;
 			a = { lat - dlat, lon - dlon, lat + dlat, lon + dlon };
 		}
 		else { error = "elevation: \"bbox\" [south, west, north, east] or \"centre\" [lat, lon] with \"sizeKm\""; return false; }
 		if (!(a.n > a.s && a.e > a.w) || a.s < -90 || a.n > 90) { error = "elevation: the area is empty or off the globe"; return false; }
 		return true;
 	}
-	double KmEW(const Area& a) { return (a.e - a.w) * 111.320 * std::cos((a.s + a.n) / 2 * PI / 180); }
+	double KmEW(const Area& a) { return (a.e - a.w) * 111.320 * dm::cos((a.s + a.n) / 2 * PI / 180); }
 	double KmNS(const Area& a) { return (a.n - a.s) * 110.574; }
 	std::string TileName(const std::string& src, int lat, int lon)
 	{
@@ -3335,7 +3336,7 @@ bool ImportElevation(const fs::path& folder, const json& o, json& out, std::stri
 		const size_t q = std::min(rises.size() - 1, (size_t)std::floor((1 - std::clamp(maxShare, 0.0f, 1.0f)) * (rises.size() - 1)));
 		const double rq = rises[q];
 		if (rq > 0) {
-			const double vsMax = TILE * std::tan(maxDeg * PI / 180) / rq;
+			const double vsMax = TILE * dm::tan(maxDeg * PI / 180) / rq;
 			if (vs > vsMax) { vs = vsMax; flattened = true; }
 		}
 	}

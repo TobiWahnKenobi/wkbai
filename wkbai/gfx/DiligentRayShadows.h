@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #pragma once
+#include <array>
 #include <functional>
 #include <string>
 #include <vector>
@@ -83,7 +84,9 @@ public:
 	// (back faces culled), so a ray starting a little under them goes through; the models stay
 	// two-sided. Only the shadow mask sees the terrain (instance mask), not the reflections.
 	// null: no terrain.
-	void setTerrain(Diligent::IDeviceContext* ctx, const Terrain* terrain, uint64_t version);
+	// rects (x0, z0, x1, z1 of the terrain's vertices, inclusive; null or none: every one): the
+	// parts that changed since the last version, the only positions copied again
+	void setTerrain(Diligent::IDeviceContext* ctx, const Terrain* terrain, uint64_t version, const std::vector<std::array<int, 4>>* rects = nullptr);
 
 	// (and the animated structures unused for ANIMATED_KEEP frames back into their pool; a
 	// pool whose animation went unused that long freed, at most MAX_FREES_PER_FRAME a frame;
@@ -202,6 +205,7 @@ private:
 	Diligent::RefCntAutoPtr<Diligent::IBuffer> poseBuffer;
 	uint64_t poseOffset = 0, poseFrame = ~0ull;
 	int terrainW = -1, terrainH = -1;
+	int terrainRefits = 0; // the terrain's structure refitted since its last full build
 	uint64_t frameCounter = 0;
 	std::vector<uint32_t> geometryRecords; // pairs
 	std::vector<float> alphaUVs;

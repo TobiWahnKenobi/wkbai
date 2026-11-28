@@ -39,7 +39,8 @@ struct Server;
 namespace MapFolder {
 	constexpr int FORMAT_VERSION = 1;
 	// the compiler's own version: a new one makes every cache stale
-	constexpr int COMPILER_VERSION = 6; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027); 6: step 17.9 (habitat convexity over 45 m, basin lakes keep their outlet rims, coast cliffs after the erosion, scatter and ground areas, props)
+	constexpr int COMPILER_VERSION = 7; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027); 6: the compiler's math by dm:: (DetMath.h), the same map on every platform;
+	// 7: step 17.9 (habitat convexity over 45 m, basin lakes keep their outlet rims, coast cliffs after the erosion and their teeth, coves, stacks, scatter and ground areas, props, scatter along, river beds under the water, areas into the edge band)
 	constexpr int HAND_ZERO = 32768;
 
 	// whether a path names a map folder (ends in ".wkbai", with or without a slash)

@@ -177,6 +177,64 @@ static std::array<std::pair<float, float>, 4> TileCornerUVs(const TerrainTile* t
 	return uvs;
 }
 
+// tile (x, z)'s four vertices into out (normalAt(x, z): the packed normal of the terrain's vertex)
+template <class NormalAt>
+static void EnhancedTileVertices(Terrain* terrain, int x, int z, const NormalAt& normalAt, EnhancedTerrainVertex* outvert)
+{
+	int lx = x - terrain->edge, lz = z - terrain->edge;
+	const Terrain::Tile* tile = terrain->getTile(x, z);
+
+	const std::array<std::pair<float, float>, 4> uvs = TileCornerUVs(tile);
+
+	constexpr float tilesize = 5.0f;
+	Vector3 poses[4];
+	poses[0] = Vector3(lx * tilesize, terrain->getVertex(x, z), lz * tilesize);
+	poses[1] = Vector3((lx + 1) * tilesize, terrain->getVertex(x + 1, z), lz * tilesize);
+	poses[2] = Vector3((lx + 1) * tilesize, terrain->getVertex(x + 1, z + 1), (lz + 1) * tilesize);
+	poses[3] = Vector3(lx * tilesize, terrain->getVertex(x, z + 1), (lz + 1) * tilesize);
+
+	float du1 = uvs[3].first - uvs[0].first, dv1 = uvs[3].second - uvs[0].second;
+	float du2 = uvs[1].first - uvs[0].first, dv2 = uvs[1].second - uvs[0].second;
+	Vector3 edge1 = poses[3] - poses[0];
+	Vector3 edge2 = poses[1] - poses[0];
+	float idet = 1.0f / (du1 * dv2 - du2 * dv1);
+	Vector3 tangent = (edge1 * dv2 - edge2 * dv1) * idet;
+	Vector3 bitangent = (edge2 * du1 - edge1 * du2) * idet;
+	uint32_t cmprTangent = NormalToR10G10B10A2(tangent.normal());
+	uint32_t cmprBitangent = NormalToR10G10B10A2(bitangent.normal());
+
+	// (with Extend map, the band and the land beyond it at the full light: the band darker
+	// would be a dark frame between the map and the extension)
+	const uint32_t colorBits = (terrain->extendedTiles > 0
+		|| (x >= terrain->edge && z >= terrain->edge && x < terrain->width - terrain->edge && z < terrain->height - terrain->edge)) ?
+		0xC000'0000 : 0;
+
+	outvert[0].pos = poses[0];
+	outvert[0].normal = normalAt(x, z) | colorBits;
+	outvert[0].tangent = cmprTangent;
+	outvert[0].bitangent = cmprBitangent;
+	outvert[0].u = uvs[0].first;
+	outvert[0].v = uvs[0].second;
+	outvert[1].pos = poses[1];
+	outvert[1].normal = normalAt(x + 1, z) | colorBits;
+	outvert[1].tangent = cmprTangent;
+	outvert[1].bitangent = cmprBitangent;
+	outvert[1].u = uvs[1].first;
+	outvert[1].v = uvs[1].second;
+	outvert[2].pos = poses[2];
+	outvert[2].normal = normalAt(x + 1, z + 1) | colorBits;
+	outvert[2].tangent = cmprTangent;
+	outvert[2].bitangent = cmprBitangent;
+	outvert[2].u = uvs[2].first;
+	outvert[2].v = uvs[2].second;
+	outvert[3].pos = poses[3];
+	outvert[3].normal = normalAt(x, z + 1) | colorBits;
+	outvert[3].tangent = cmprTangent;
+	outvert[3].bitangent = cmprBitangent;
+	outvert[3].u = uvs[3].first;
+	outvert[3].v = uvs[3].second;
+}
+
 std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain)
 {
 	// Precompute terrain normals
@@ -187,70 +245,25 @@ std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain
 			trnNormals[ni++] = NormalToR10G10B10A2(terrain->getNormal(x, z));
 		}
 	}
+	auto normalAt = [&](int x, int z) { return trnNormals[z * (terrain->width + 1) + x]; };
 
 	// Terrain vertex buffer
-	std::vector<EnhancedTerrainVertex> trnVertices;
 	assert(terrain != nullptr);
-	for (int z = 0; z < terrain->height; z++) {
-		for (int x = 0; x < terrain->width; x++) {
-			int lx = x - terrain->edge, lz = z - terrain->edge;
-			const Terrain::Tile* tile = terrain->getTile(x, z);
-
-			const std::array<std::pair<float, float>, 4> uvs = TileCornerUVs(tile);
-
-			constexpr float tilesize = 5.0f;
-			Vector3 poses[4];
-			poses[0] = Vector3(lx * tilesize, terrain->getVertex(x, z), lz * tilesize);
-			poses[1] = Vector3((lx + 1) * tilesize, terrain->getVertex(x + 1, z), lz * tilesize);
-			poses[2] = Vector3((lx + 1) * tilesize, terrain->getVertex(x + 1, z + 1), (lz + 1) * tilesize);
-			poses[3] = Vector3(lx * tilesize, terrain->getVertex(x, z + 1), (lz + 1) * tilesize);
-
-			float du1 = uvs[3].first - uvs[0].first, dv1 = uvs[3].second - uvs[0].second;
-			float du2 = uvs[1].first - uvs[0].first, dv2 = uvs[1].second - uvs[0].second;
-			Vector3 edge1 = poses[3] - poses[0];
-			Vector3 edge2 = poses[1] - poses[0];
-			float idet = 1.0f / (du1 * dv2 - du2 * dv1);
-			Vector3 tangent = (edge1 * dv2 - edge2 * dv1) * idet;
-			Vector3 bitangent = (edge2 * du1 - edge1 * du2) * idet;
-			uint32_t cmprTangent = NormalToR10G10B10A2(tangent.normal());
-			uint32_t cmprBitangent = NormalToR10G10B10A2(bitangent.normal());
-
-			auto getPrecomputedNormal = [&](int x, int z) { return trnNormals[z * (terrain->width + 1) + x]; };
-			// (with Extend map, the band and the land beyond it at the full light: the band darker
-			// would be a dark frame between the map and the extension)
-			const uint32_t colorBits = (terrain->extendedTiles > 0
-				|| (x >= terrain->edge && z >= terrain->edge && x < terrain->width - terrain->edge && z < terrain->height - terrain->edge)) ?
-				0xC000'0000 : 0;
-
-			EnhancedTerrainVertex outvert[4];
-			outvert[0].pos = poses[0];
-			outvert[0].normal = getPrecomputedNormal(x, z) | colorBits;
-			outvert[0].tangent = cmprTangent;
-			outvert[0].bitangent = cmprBitangent;
-			outvert[0].u = uvs[0].first;
-			outvert[0].v = uvs[0].second;
-			outvert[1].pos = poses[1];
-			outvert[1].normal = getPrecomputedNormal(x + 1, z) | colorBits;
-			outvert[1].tangent = cmprTangent;
-			outvert[1].bitangent = cmprBitangent;
-			outvert[1].u = uvs[1].first;
-			outvert[1].v = uvs[1].second;
-			outvert[2].pos = poses[2];
-			outvert[2].normal = getPrecomputedNormal(x + 1, z + 1) | colorBits;
-			outvert[2].tangent = cmprTangent;
-			outvert[2].bitangent = cmprBitangent;
-			outvert[2].u = uvs[2].first;
-			outvert[2].v = uvs[2].second;
-			outvert[3].pos = poses[3];
-			outvert[3].normal = getPrecomputedNormal(x, z + 1) | colorBits;
-			outvert[3].tangent = cmprTangent;
-			outvert[3].bitangent = cmprBitangent;
-			outvert[3].u = uvs[3].first;
-			outvert[3].v = uvs[3].second;
-			trnVertices.insert(trnVertices.end(), std::begin(outvert), std::end(outvert));
-		}
-	}
+	std::vector<EnhancedTerrainVertex> trnVertices((size_t)terrain->width * terrain->height * 4);
+	for (int z = 0; z < terrain->height; z++)
+		for (int x = 0; x < terrain->width; x++)
+			EnhancedTileVertices(terrain, x, z, normalAt, &trnVertices[((size_t)z * terrain->width + x) * 4]);
 	return trnVertices;
+}
+
+void BuildEnhancedTerrainTiles(Terrain* terrain, int x0, int z0, int x1, int z1, std::vector<EnhancedTerrainVertex>& out)
+{
+	auto normalAt = [&](int x, int z) { return NormalToR10G10B10A2(terrain->getNormal(x, z)); };
+	out.resize((size_t)(x1 - x0 + 1) * (z1 - z0 + 1) * 4);
+	size_t i = 0;
+	for (int z = z0; z <= z1; z++)
+		for (int x = x0; x <= x1; x++, i += 4)
+			EnhancedTileVertices(terrain, x, z, normalAt, &out[i]);
 }
 
 // the picture's colour at (fx, fz) within the tile (0-1, the corners' UVs bilinearly), over

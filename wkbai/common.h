@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include "util/ItemMap.h"
+#include "util/DetMath.h"
 #include <cstdint>
 #include <map>
 #include <set>
@@ -112,7 +113,7 @@ struct CommonGameObject {
 		if (tilted && orientation.x == 0.0f && orientation.z == 0.0f) {
 			// turned around y, then laid on the ground: the rows are the model's axes in the world
 			// (as below: x = up x z, z = x x up), up the ground's
-			const float c = std::cos(-orientation.y), s = std::sin(-orientation.y);
+			const float c = dm::cos(-orientation.y), s = dm::sin(-orientation.y);
 			const Vector3 z0(s, 0.0f, c), up = groundUp;
 			Vector3 x(up.y * z0.z - up.z * z0.y, up.z * z0.x - up.x * z0.z, up.x * z0.y - up.y * z0.x);
 			const float xl = std::sqrt(x.x * x.x + x.y * x.y + x.z * x.z);
@@ -130,7 +131,7 @@ struct CommonGameObject {
 		if (orientation.x == 0.0f && orientation.z == 0.0f) {
 			// Most objects only turn around y: scale * rotation y * translation, written out
 			// (drawn objects call this every frame)
-			const float c = std::cos(-orientation.y), s = std::sin(-orientation.y);
+			const float c = dm::cos(-orientation.y), s = dm::sin(-orientation.y);
 			Matrix m = Matrix::getZeroMatrix();
 			m.m[0][0] = scale.x * c; m.m[0][2] = -scale.x * s;
 			m.m[1][1] = scale.y;

@@ -15,6 +15,7 @@
 //   (SEND_CHAT_MESSAGE's displays: "Declare War", "Request Alliance", "AI Accepts Player", ...).
 
 #include "MinistryDepartments.h"
+#include "util/DetMath.h"
 #include "AIUtil.h"
 #include "server.h"
 #include "gameset/gameset.h"
@@ -29,7 +30,7 @@ Ledger& Government::ledgerOf(uint32_t other)
 	const float now = this->now();
 	if (now > l.at) {
 		const float halfLife = 600.0f * (1.5f - personality.friendliness);
-		const double f = std::pow(0.5, (now - l.at) / std::max(60.0f, halfLife));
+		const double f = dm::pow(0.5, (now - l.at) / std::max(60.0f, halfLife));
 		l.lost *= f;
 		l.received *= f;
 		l.at = now;

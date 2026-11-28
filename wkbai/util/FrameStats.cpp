@@ -176,6 +176,15 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	static FrameStats recorded(0);
 	const int warmup = bm->value("warmupFrames", 120);
 	const int frames = bm->value("frames", 600);
+	// "replayToEnd": true: a replay's warm-up lasts until the recording has played to its end
+	// (however many frames that takes at this frame rate)
+	if (frame == warmup - 1 && bm->value("replayToEnd", false) && Server::instance) {
+		const uint32_t total = Server::instance->replayTotalMs, played = Server::instance->replayPlayedMs;
+		if (total == 0 || played < total)
+			return;
+		// (as ReplayView's lines, which come every 60 frames)
+		printf("REPLAY frame %d: played to-end of all (%u of %u ms), the warm-up ends\n", frame, played, total);
+	}
 	++frame;
 	// "upscalingAt": [[frame, level], ...]: the upscaling setting changed live at those frames, as
 	// in the graphics settings (the scene's size changes under a running level)

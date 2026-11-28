@@ -1,4 +1,5 @@
 #include "StampdownPlan.h"
+#include "util/DetMath.h"
 #include "common.h"
 #include "gameset/gameset.h"
 #include "gameset/GameObjBlueprint.h"
@@ -835,7 +836,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 			bpWall = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Stockade Foundation");
 			bpGate = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Stockade Gatehouse Foundation");
 		}
-		const Vector3 door(std::sin(orientation.y), 0, std::cos(orientation.y));
+		const Vector3 door(dm::sin(orientation.y), 0, dm::cos(orientation.y));
 		// the new straight pieces by side (their angle and the line they stand on), then split
 		// into unbroken runs: where the city grew, a side's new pieces can be several runs
 		std::map<std::pair<int, int>, std::vector<size_t>> lines;
@@ -848,7 +849,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 			}
 		std::vector<std::vector<size_t>> sides;
 		for (auto& [key, pieces] : lines) {
-			std::sort(pieces.begin(), pieces.end(), [&](size_t a, size_t b) {
+			std::stable_sort(pieces.begin(), pieces.end(), [&](size_t a, size_t b) {
 				const Vector3& pa = plan.toCreate[a].position;
 				const Vector3& pb = plan.toCreate[b].position;
 				return pa.x + pa.z < pb.x + pb.z; });

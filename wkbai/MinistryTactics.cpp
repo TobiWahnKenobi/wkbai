@@ -19,6 +19,7 @@
 #include "gameset/command.h"
 #include "NNSearch.h"
 #include "StampdownPlan.h"
+#include "util/DetMath.h"
 #include <algorithm>
 #include <cmath>
 
@@ -453,7 +454,7 @@ int TrainByCounters(Government& g)
 				for (float r = 40.0f; r <= 120.0f && site.x == 0.0f; r += 20.0f)
 					for (int k = 0; k < 16 && site.x == 0.0f; k++) {
 						const float a = k * 6.2831853f / 16.0f + r * 0.05f;
-						const Vector3 q(palace->position.x + r * std::sin(a), palace->position.y, palace->position.z + r * std::cos(a));
+						const Vector3 q(palace->position.x + r * dm::sin(a), palace->position.y, palace->position.z + r * dm::cos(a));
 						if (StampdownPlan::getStampdownPlan(&srv, me, cmd.stampdownObject, q, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid)
 							site = q;
 					}

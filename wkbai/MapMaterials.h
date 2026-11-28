@@ -38,7 +38,7 @@
 struct Terrain;
 
 namespace MapMaterials {
-	constexpr int SOLVER_VERSION = 1;
+	constexpr int SOLVER_VERSION = 2; // 2: a material's groups in patches at three scales (MapMaterials.cpp)
 	using json = nlohmann::ordered_json;
 
 	// The edge rules of a texture database, as its file has them (TerrainTextureDatabase::load

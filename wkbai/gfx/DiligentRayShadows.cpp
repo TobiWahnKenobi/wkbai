@@ -1371,7 +1371,7 @@ void DiligentRayShadows::setForest(IDeviceContext* ctx, const Forest* forest, bo
 	uploadAlpha(ctx);
 }
 
-void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain, uint64_t version)
+void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain, uint64_t version, const std::vector<std::array<int, 4>>* rects)
 {
 	if (!terrain) {
 		terrainBlas.Release();
@@ -1396,17 +1396,9 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 	// the vertices as the terrain renderer places them: (x - edge, z - edge) tiles of 5 units
 	const int w = terrain->width, h = terrain->height;
 	const uint32_t vertexCount = (uint32_t)(w + 1) * (h + 1);
-	std::vector<float> positions((size_t)vertexCount * 3);
-	for (int z = 0; z <= h; z++)
-		for (int x = 0; x <= w; x++) {
-			float* p = &positions[((size_t)z * (w + 1) + x) * 3];
-			p[0] = (x - terrain->edge) * 5.0f;
-			p[1] = terrain->getVertex(x, z);
-			p[2] = (z - terrain->edge) * 5.0f;
-		}
 	const uint32_t primitives = (uint32_t)w * h * 2;
-	auto buildTerrain = [&]() {
-		const Uint64 need = terrainBlas->GetScratchBufferSizes().Build;
+	auto buildTerrain = [&](bool update) {
+		const Uint64 need = update ? terrainBlas->GetScratchBufferSizes().Update : terrainBlas->GetScratchBufferSizes().Build;
 		if (!scratch || scratch->GetDesc().Size < need) {
 			BufferDesc sd;
 			sd.Name = "BLAS scratch";
@@ -1434,11 +1426,45 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		ba.TriangleDataCount = 1;
 		ba.pScratchBuffer = scratch;
 		ba.ScratchBufferTransitionMode = RESOURCE_STATE_TRANSITION_MODE_TRANSITION;
+		ba.Update = update;
 		ctx->BuildBLAS(ba);
 	};
+	// a few tiles levelled: their rows' part copied, the structure refitted (its boxes moved,
+	// none of its tree made again)
+	if (inPlace && rects && !rects->empty()) {
+		std::vector<float> row;
+		for (const std::array<int, 4>& rect : *rects) {
+			const int x0 = std::max(rect[0], 0), z0 = std::max(rect[1], 0), x1 = std::min(rect[2], w), z1 = std::min(rect[3], h);
+			if (x1 < x0 || z1 < z0)
+				continue;
+			row.resize((size_t)(x1 - x0 + 1) * 3);
+			for (int z = z0; z <= z1; z++) {
+				for (int x = x0; x <= x1; x++) {
+					float* p = &row[(size_t)(x - x0) * 3];
+					p[0] = (x - terrain->edge) * 5.0f;
+					p[1] = terrain->getVertex(x, z);
+					p[2] = (z - terrain->edge) * 5.0f;
+				}
+				ctx->UpdateBuffer(terrainVertices, ((Uint64)z * (w + 1) + x0) * 12, row.size() * 4, row.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			}
+		}
+		buildTerrain(terrainRefits++ < 64);
+		if (terrainRefits > 64)
+			terrainRefits = 0; // (now and then a full build: a refit's boxes only grow looser)
+		return;
+	}
+	std::vector<float> positions((size_t)vertexCount * 3);
+	for (int z = 0; z <= h; z++)
+		for (int x = 0; x <= w; x++) {
+			float* p = &positions[((size_t)z * (w + 1) + x) * 3];
+			p[0] = (x - terrain->edge) * 5.0f;
+			p[1] = terrain->getVertex(x, z);
+			p[2] = (z - terrain->edge) * 5.0f;
+		}
 	if (inPlace) {
 		ctx->UpdateBuffer(terrainVertices, 0, positions.size() * 4, positions.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		buildTerrain();
+		buildTerrain(false);
+		terrainRefits = 0;
 		return;
 	}
 	terrainW = w;
@@ -1479,11 +1505,12 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 	desc.Name = "Terrain shadow caster";
 	desc.pTriangles = &d;
 	desc.TriangleCount = 1;
-	desc.Flags = RAYTRACING_BUILD_AS_PREFER_FAST_TRACE;
+	desc.Flags = RAYTRACING_BUILD_AS_PREFER_FAST_TRACE | RAYTRACING_BUILD_AS_ALLOW_UPDATE;
 	device->CreateBLAS(desc, &terrainBlas);
 	if (!terrainBlas)
 		return;
-	buildTerrain();
+	buildTerrain(false);
+	terrainRefits = 0;
 	printf("Ray-traced shadows: terrain %d x %d tiles\n", w, h);
 }
 

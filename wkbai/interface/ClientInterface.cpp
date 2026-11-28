@@ -2,6 +2,7 @@
 // (C) 2021 AdrienTD
 // Licensed under the GNU General Public License 3
 
+#include <chrono>
 #include "../help/Help.h"
 #include "../SoundPlayer.h"
 #include "../Order.h"
@@ -681,7 +682,14 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 		drawList->AddImage(minimapFogTexture, ImVec2(mapX, mapY), ImVec2(mapX + mapW, mapY + mapH));
 
 	// Objects whose blueprint has DISPLAY_ON_MINIMAP, in their player's colour
-	static const ImU32 treeColor = IM_COL32(28, 72, 24, 255);
+	// the trees under snow (wkbai's seasons): white as the snow lies, a little greyer than the
+	// snow on the land so they still show on it (the user's play test of 3 Player Fallen City,
+	// item 20: "the minimap shows all trees as green instead of white")
+	const int treeSnow = MinimapTreeSnow();
+	const ImU32 treeDotColor = [&] {
+		auto mix = [&](int a, int b) { return (a * (16 - treeSnow) + b * treeSnow) / 16; };
+		return IM_COL32(mix(28, 214), mix(72, 222), mix(24, 232), 255);
+	}();
 	// The trees' dots, one per minimap pixel: a map with 30,000 trees had 30,000 dots (120,000
 	// vertices) a frame, most of them on top of each other in a dense forest. A tree dot whose
 	// centre falls on a pixel that already has one is left out (the same colour and size, less than
@@ -696,7 +704,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 		const int tw = std::max(1, (int)std::lround(mapW * g_uiScale)), th = std::max(1, (int)std::lround(mapH * g_uiScale));
 		const uint32_t now = SDL_GetTicks();
 		const bool resized = tw != minimapForestW || th != minimapForestH;
-		if ((forest.version != minimapForestVersion || minimapHiddenCategories != minimapForestCats || resized)
+		if ((forest.version != minimapForestVersion || minimapHiddenCategories != minimapForestCats || treeSnow != minimapForestSnow || resized)
 			&& (now - minimapForestTick >= 500 || !minimapForestTexture || resized)) {
 			Bitmap bmp;
 			bmp.width = tw;
@@ -713,7 +721,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 					continue;
 				const float fx = std::clamp(t.transform._41 / areaWidth, 0.0f, 1.0f) * tw;
 				const float fy = std::clamp(1.0f - t.transform._43 / areaDepth, 0.0f, 1.0f) * th;
-				const ImU32 col = t.color == 0 ? treeColor : playerColors[(t.color >= 0 && t.color < 9) ? t.color : 0];
+				const ImU32 col = t.color == 0 ? treeDotColor : playerColors[(t.color >= 0 && t.color < 9) ? t.color : 0];
 				// (as wide as drawDot's square: 3 points)
 				const int side = std::max(1, (int)std::lround(2.0f * half));
 				const int sx = (int)std::lround(fx - half), sy = (int)std::lround(fy - half);
@@ -733,6 +741,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 				minimapForestTexture = gfx->CreateTexture(bmp, 1);
 			minimapForestVersion = forest.version;
 			minimapForestCats = minimapHiddenCategories;
+			minimapForestSnow = treeSnow;
 			minimapForestW = tw;
 			minimapForestH = th;
 			minimapForestTick = now;
@@ -765,10 +774,10 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 			color = client->clientPlayer->color;
 		ImU32 dotColor = playerColors[(color >= 0 && color < 9) ? color : 0];
 		if (color == 0 && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER)
-			dotColor = treeColor; // neutral resources such as trees
+			dotColor = treeDotColor; // neutral resources such as trees
 		const float size = (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) ? 2.5f : 1.5f;
 		ImVec2 c = toMinimap(obj->position.x, obj->position.z);
-		if (dotColor == treeColor) {
+		if (dotColor == treeDotColor) {
 			const int cx = std::clamp((int)(c.x - mapX), 0, cellsW - 1), cy = std::clamp((int)(c.y - mapY), 0, cellsH - 1);
 			uint8_t& cell = treePixels[(size_t)cy * cellsW + cx];
 			if (cell)
@@ -778,9 +787,17 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 		drawList->AddRectFilled(ImVec2(c.x - size, c.y - size), ImVec2(c.x + size, c.y + size), dotColor);
 	};
 	auto drawDots = [&](ClientGameObject* obj, const auto& self) -> void {
-		for (const auto& [type, children] : obj->children)
+		for (const auto& [type, children] : obj->children) {
+			// a group of still trees: all of them in the forest's picture (or the fog's, as last
+			// seen); its lifted (hovered) tree too, with the dot drawDot would add
+			if (const ForestGroup* g = forestGroupStill(children)) {
+				for (ClientGameObject* o : g->loose)
+					drawDot(o, false);
+				continue;
+			}
 			for (CommonGameObject* child : children)
 				self((ClientGameObject*)child, self);
+		}
 		drawDot(obj, false);
 	};
 	if (client->getLevel())
@@ -3560,11 +3577,33 @@ void ClientInterface::drawSelectionPortrait()
 void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 {
 	using namespace Tags;
+	obj->drawnFrame = forestFrame;
 
-	for (auto& typechildren : obj->children) {
-		for (CommonGameObject* child : typechildren.second) {
+	for (auto& [index, group] : obj->children) {
+		// a group of still trees: their slots seen, this frame's due share drawn (forestStill)
+		if (ForestGroup* g = forestGroupStill(group)) {
+			g->skippedFrame = forestFrame;
+			forestPassedGroups++;
+			forestPassedTrees += group.size();
+			for (ClientGameObject* o : g->loose)
+				drawObject(o);
+			for (size_t k = 0; k < g->slots.size(); k++) {
+				const uint32_t slot = g->slots[k];
+				if ((slot & forestDueMask) == forestDuePhase) {
+					drawObject(g->objs[k]);
+					forestGroupCheck(g->objs[k]);
+				}
+				else {
+					forestSeen[slot] = forestFrame;
+					numObjectsDrawn++;
+				}
+			}
+			continue;
+		}
+		for (CommonGameObject* child : group) {
 			drawObject((ClientGameObject*)child);
 		}
+		forestGroupLearn(group);
 	}
 
 	// the forest (gfx/Forest.h): a tree whose look is known and unchanged is drawn by the renderer
@@ -4072,6 +4111,11 @@ bool ClientInterface::forestStill(ClientGameObject* obj, bool remembered)
 	// trees changed out of sight: drawn as last seen (FogOfWar::treeGhosts), not from the forest
 	if (!remembered && fogOfWar.treeHidden(obj) && fogOfWarOn())
 		return false;
+	// its share's turn: its look worked out in full (drawObject), the seasons' and the fires' with
+	// it. (Without, a tree that never got a message kept the look it first got: green all
+	// winter, never bare, never snowy; the user's play test of 3 Player Fallen City, item 20.)
+	if (due)
+		return false;
 	ClientGameObject::ForestKey k = forestKeyOf(obj);
 	if (memcmp(&k, &obj->forestKey, sizeof(k)) != 0)
 		return false;
@@ -4211,6 +4255,99 @@ void ClientInterface::forestRelease(ClientGameObject* obj)
 	forestOwner[slot] = 0;
 	forestFree.push_back(slot);
 	obj->forestSlot = -1;
+	forestMembers++;
+}
+
+ClientInterface::ForestGroup* ClientInterface::forestGroupStill(const std::vector<CommonGameObject*>& group)
+{
+	if (!forestOn || forestAllDue || group.size() < 32)
+		return nullptr;
+	const GameObjBlueprint* bp = ((ClientGameObject*)group.front())->blueprint;
+	auto it = forestGroups.find(&group);
+	if (it == forestGroups.end())
+		return nullptr;
+	ForestGroup& g = it->second;
+	if (!g.still || g.bp != bp || g.changes != bp->clientChanges || g.members != forestMembers || g.gen != forestGen
+		|| g.size != group.size() || g.fog != fogOfWarOn())
+		return nullptr;
+	return &g;
+}
+
+void ClientInterface::forestGroupLearn(const std::vector<CommonGameObject*>& group)
+{
+	if (!forestOn || group.size() < 32) {
+		if (!forestGroups.empty() && !forestOn)
+			forestGroups.clear();
+		return;
+	}
+	const GameObjBlueprint* bp = ((ClientGameObject*)group.front())->blueprint;
+	ForestGroup& g = forestGroups[&group];
+	g.bp = bp;
+	g.changes = bp->clientChanges;
+	g.members = forestMembers;
+	g.gen = forestGen;
+	g.size = group.size();
+	g.fog = fogOfWarOn();
+	g.still = true;
+	g.slots.clear();
+	g.objs.clear();
+	g.loose.clear();
+	const bool fogTrees = g.fog && !fogOfWar.tiles.empty();
+	for (CommonGameObject* child : group) {
+		ClientGameObject* c = (ClientGameObject*)child;
+		if (!c->children.empty()) {
+			g.still = false;
+			break;
+		}
+		// in the forest, unchanged: forestStill's fast path
+		if (forestHas(c) && !c->forestDirty) {
+			g.slots.push_back((uint32_t)c->forestSlot);
+			g.objs.push_back(c);
+			continue;
+		}
+		// drawObject's early returns that do nothing else (devMode never has the forest)
+		if (fogTrees && fogOfWar.treeHidden(c))
+			continue; // (and the minimap's: as last seen)
+		// the rest drawn one by one (a tree being cut, not in the forest; one not renderable,
+		// with its dot on the minimap), a few of them
+		if (g.loose.size() < LOOSE_MAX) {
+			g.loose.push_back(c);
+			continue;
+		}
+		g.still = false;
+		break;
+	}
+	if (!g.still) {
+		g.slots.clear();
+		g.objs.clear();
+		g.loose.clear();
+	}
+	else
+		bp->clientStillGroups = true; // (its objects' changes listed from now on)
+}
+
+void ClientInterface::forestDrawMarked()
+{
+	std::vector<uint32_t> ids;
+	ids.swap(client->forestMarks);
+	if (!forestOn)
+		return;
+	for (uint32_t id : ids) {
+		ClientGameObject* o = client->findObject(id);
+		if (!o || o->drawnFrame == forestFrame || !o->parent || !o->blueprint)
+			continue;
+		auto c = o->parent->children.find(o->blueprint);
+		if (c == o->parent->children.end())
+			continue;
+		auto it = forestGroups.find(&c->second);
+		if (it == forestGroups.end() || it->second.skippedFrame != forestFrame)
+			continue;
+		drawObject(o);
+		// (one of the loose ones stays drawn one by one: the group as it was)
+		const std::vector<ClientGameObject*>& loose = it->second.loose;
+		if (std::find(loose.begin(), loose.end(), o) == loose.end())
+			forestGroupCheck(o);
+	}
 }
 
 void ClientInterface::forestBegin()
@@ -4246,6 +4383,8 @@ void ClientInterface::forestBegin()
 		forestSlotCell.clear();
 		forestPickStamp.clear();
 		forestCellStamp.clear();
+		forestGroups.clear();
+		forestMembers++;
 	}
 	forestOn = on;
 	if (dgfx)
@@ -4265,14 +4404,14 @@ void ClientInterface::forestBegin()
 	// (highlighted: not in the forest) and hidden under a building being placed, now or last frame
 	auto mark = [&](uint32_t id) {
 		if (ClientGameObject* o = client->findObject(id))
-			o->forestDirty = true;
+			o->markForest();
 	};
 	for (uint32_t id : forestMarked)
 		mark(id);
 	forestMarked.clear();
 	for (const CliGORef& ref : selection)
 		if (ClientGameObject* o = ref.get()) {
-			o->forestDirty = true;
+			o->markForest();
 			forestMarked.push_back(o->id);
 		}
 	for (uint32_t id : stampdownHidden) {
@@ -4299,6 +4438,12 @@ void ClientInterface::forestEnd()
 {
 	if (!forestOn)
 		return;
+	// test runs: how much of the level the drawing passed over (ForestGroup), every 500 frames
+	if (BenchmarkEnabled() && ++forestPassFrames % 500 == 0) {
+		printf("Benchmark forest groups: %.1f groups, %.0f objects a frame passed over (of %zu groups known)\n",
+			forestPassedGroups / 500.0, forestPassedTrees / 500.0, forestGroups.size());
+		forestPassedGroups = forestPassedTrees = 0;
+	}
 	// (its size in the log, as it grows or shrinks by a thousand)
 	static size_t reported = 0;
 	const size_t trees = forest.trees.size() - forestFree.size();
@@ -4314,6 +4459,7 @@ void ClientInterface::forestEnd()
 			forest.markChanged(slot);
 			forestOwner[slot] = 0;
 			forestFree.push_back(slot);
+			forestMembers++;
 		}
 }
 
@@ -4464,6 +4610,9 @@ void ClientInterface::chatFrame()
 		said = true;
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
 			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
+		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
+			client->sendMessage(command);
 	}
 
 	// (while typing, Enter sends and Esc closes, whatever the chat key is)
@@ -4736,7 +4885,39 @@ void ClientInterface::iter()
 	if (terrainHeightsChanged && terrainRenderer && SDL_GetTicks() - terrainHeightsRefreshed >= 250) {
 		terrainHeightsChanged = false;
 		terrainHeightsRefreshed = SDL_GetTicks();
-		rebuildTerrainRenderer(false);
+		// only the tiles around the vertices that changed (else the whole map: ~185 MB of vertices
+		// on the Great Britain maps)
+		const auto t0 = std::chrono::steady_clock::now();
+		const int tiles = (int)heightBlocks.size();
+		bool ok = true;
+		if (heightBlocks.empty())
+			ok = terrainRenderer->updateHeights();
+		const int across = std::max(heightBlocksAcross, 1);
+		for (uint32_t b : heightBlocks) {
+			if (!ok)
+				break;
+			const int x0 = (int)(b % across) * HEIGHT_BLOCK, z0 = (int)(b / across) * HEIGHT_BLOCK;
+			ok = terrainRenderer->updateHeightsIn(x0, z0, std::min(x0 + HEIGHT_BLOCK - 1, (int)client->terrain->width),
+				std::min(z0 + HEIGHT_BLOCK - 1, (int)client->terrain->height));
+		}
+		for (uint32_t b : heightBlocks)
+			heightBlockMarked[b] = 0;
+		heightBlocks.clear();
+		if (!ok) {
+			delete terrainRenderer;
+			terrainRenderer = makeTerrainRenderer();
+		}
+		if (BenchmarkEnabled()) {
+			static int count = 0;
+			static double totalMs = 0, maxMs = 0;
+			const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+			count++;
+			totalMs += ms;
+			maxMs = std::max(maxMs, ms);
+			if (count <= 3 || (count & (count - 1)) == 0)
+				printf("Benchmark ground levelled: %d blocks of 16 x 16 vertices drawn anew in %.2f ms (%d updates, %.2f ms on average, %.2f ms at most)\n",
+					tiles, ms, count, totalMs / count, maxMs);
+		}
 	}
 	// Test runs: "benchmark": { ..., "peasantActivity": 0 or 1 } opens the peasant activity interface
 	if (BenchmarkEnabled() && peasantActivityMode == -1) {
@@ -5553,6 +5734,41 @@ void ClientInterface::iter()
 		editorWindow();
 	if (!singlePlayer && client->getLevel() && !(frontEnd && frontEnd->isOpen()))
 		chatDraw();
+	if (lockstepWaiting && client->getLevel())
+		if (const std::string text = lockstepWaiting(); !text.empty()) {
+			// under the top panel, in the middle
+			ImDrawList* fg = ImGui::GetForegroundDrawList();
+			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
+			const ImVec2 pos(std::floor((ImGui::GetIO().DisplaySize.x - size.x) * 0.5f), 120.0f);
+			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
+			fg->AddText(pos, IM_COL32(255, 230, 150, 255), text.c_str());
+		}
+	if (lockstepStopped && client->getLevel()) {
+		bool rejoinable = false;
+		std::string why = lockstepStopped(&rejoinable);
+		if (!why.empty()) {
+			why[0] = (char)toupper((unsigned char)why[0]);
+			// (the button says it)
+			if (const size_t menu = why.find("; join it again from the Multiplayer menu"); rejoinable && menu != std::string::npos)
+				why.erase(menu);
+			const ImVec2 display = ImGui::GetIO().DisplaySize;
+			ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.4f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+			ImGui::SetNextWindowSize(ImVec2(std::min(560.0f, display.x - 40.0f), 0.0f), ImGuiCond_Always);
+			if (ImGui::Begin(rejoinable ? "You left the game###lockstepStopped" : "The game stopped###lockstepStopped", nullptr,
+				ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
+				ImGui::TextWrapped("%s.", why.c_str());
+				ImGui::Spacing();
+				if (rejoinable) {
+					if (ImGui::Button("Join again"))
+						leaveAction = "rejoin";
+					ImGui::SameLine();
+				}
+				if (ImGui::Button("Main menu"))
+					leaveAction = "exit_to_menu";
+			}
+			ImGui::End();
+		}
+	}
 	if (settingsOn)
 		drawSettingsWindow(&settingsOn);
 	if (g_renderSettings.showFps) {
@@ -6441,6 +6657,7 @@ void ClientInterface::iter()
 		if (client->getLevel()) {
 			PROFILE_SCOPE("Objects");
 			drawObject(client->getLevel());
+			forestDrawMarked();
 		}
 		drawExtendedTrees();
 		if (fogOfWarOn()) {

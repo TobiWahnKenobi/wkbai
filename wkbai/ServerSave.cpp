@@ -24,6 +24,7 @@
 #include "gameset/OrderBlueprint.h"
 #include "gameset/WorkOrder.h"
 #include "file.h"
+#include "terrain.h"
 #include <cstdarg>
 #include <cstdio>
 #include <filesystem>
@@ -232,9 +233,17 @@ namespace {
 			else
 				w.line("NAME %s", inQuotes(obj->name).c_str());
 		}
-		for (const auto& [item, value] : obj->items)
-			if (value != 0.0f) // a missing item reads as 0
+		// (a missing item reads as its blueprint's start value, or 0 without one: an item at 0 is
+		// written when the blueprint starts it at something else, a player's spent FOOD came back
+		// as the start's on loading)
+		for (const auto& [item, value] : obj->items) {
+			bool startsElse = false;
+			if (obj->blueprint)
+				if (auto start = obj->blueprint->startItemValues.find(item); start != obj->blueprint->startItemValues.end())
+					startsElse = start->second != 0.0f;
+			if (value != 0.0f || startsElse)
 				w.line("ITEM %s %.9g", inQuotes(w.gs.items.names.getString(item)).c_str(), value);
+		}
 		if (obj->disableCount > 0)
 			w.line("DISABLE_COUNT %d", obj->disableCount);
 		if (obj->flags & ServerGameObject::fTerminated)
@@ -288,7 +297,7 @@ namespace {
 			w.line("AI_CONTROLLER");
 			w.depth++;
 			if (obj->aiController.planBlueprint) {
-				// the plan restarts from its beginning: its progress isn't read back
+				// (its progress: the aistate section's "plan", AIController::stateText)
 				w.line("MASTER_PLAN %s", inQuotes(w.gs.plans.getString(obj->aiController.planBlueprint)).c_str());
 				w.line("END_MASTER_PLAN");
 			}
@@ -524,10 +533,96 @@ bool Server::saveGame(const char* filename)
 	//   the play test: a loaded game lost its cheat mode);
 	// - day and night, seasons and weather (or only the game's sky);
 	// - the workers' attachment paths (RestoreAttachmentPath), a line "<object> <order id> <task
-	//   id> <target> <path> <point> <tried>" each;
-	// - the unit history (UnitHistory).
-	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators;
+	//   id> <target> <path> <point> <tried>" each, then (since 2026-11-22) "<n> <x y z>..." the
+	//   points as worked out when the path was chosen (the target may have changed since: a felled
+	//   tree's points differ from the standing one's);
+	// - the unit history (UnitHistory);
+	// - since 2026-11-22, so that a loaded game plays as the saved one would have (a lockstep
+	//   guest joining from a snapshot; test 129): the levelled ground, each AI controller's state
+	//   with its plan's progress, the exact animation and loop times, what the TASK blocks leave
+	//   out (the ground, aistate, timing and tasks sections, below).
+	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText;
 	if (!savingLevel) {
+		// what the world's TASK blocks leave out (wkbai's own): "<object> <JSON>" a line each,
+		// the object's walks counted and per task (by order and task id) its retries, its attack
+		// path, a move's stop, a reference task's walks seen and shore, a turn's point to face, a
+		// missile's flight (without it a loaded unit didn't turn to its right-drag's end)
+		for (const auto& [id, cobj] : idmap) {
+			const ServerGameObject* obj = (const ServerGameObject*)cobj;
+			if (!obj || obj->deleted)
+				continue;
+			nlohmann::json j = nlohmann::json::object();
+			if (obj->movementController.m_walksStarted)
+				j["w"] = obj->movementController.m_walksStarted;
+			nlohmann::json list = nlohmann::json::array();
+			auto v3 = [](const Vector3& v) { return nlohmann::json::array({ v.x, v.y, v.z }); };
+			for (const Order& order : obj->orderConfig.orders)
+				for (const auto& task : order.tasks) {
+					nlohmann::json t = nlohmann::json::object();
+					if (task->resumedUnchecked) t["ru"] = true;
+					if (task->shortWalks) t["sw"] = task->shortWalks;
+					if (task->loadedArrived) t["la"] = true;
+					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
+					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
+					if (auto* m = dynamic_cast<const MoveTask*>(task.get()); m && m->stopChosen)
+						t["stop"] = nlohmann::json::array({ v3(m->stopAt), v3(m->stopFor) });
+					if (auto* r = dynamic_cast<const ObjectReferenceTask*>(task.get())) {
+						if (r->wallCheckAt != 0.0f) t["wc"] = r->wallCheckAt;
+						if (r->walksSeenSet) t["ws"] = r->walksSeen;
+						if (r->shoreSet) t["shore"] = nlohmann::json::array({ v3(r->shoreGoal), v3(r->shoreFor) });
+					}
+					if (auto* f = dynamic_cast<const FaceTowardsTask*>(task.get()); f && f->hasFaceTo)
+						t["face"] = v3(f->faceTo);
+					if (auto* ms = dynamic_cast<const MissileTask*>(task.get())) {
+						nlohmann::json passes = nlohmann::json::array();
+						for (const auto& [o, through] : ms->msPassesThrough)
+							passes.push_back({ o, through });
+						t["ms"] = nlohmann::json::array({ ms->msStartTime, v3(ms->msInitialPosition), v3(ms->msInitialVelocity), v3(ms->msPrevPosition), ms->msLanded, passes });
+					}
+					if (auto* sp = dynamic_cast<const SpawnTask*>(task.get()); sp && (sp->isSpawned || sp->aiCommissioner.get()))
+						t["sp"] = nlohmann::json::array({ sp->isSpawned, sp->aiCommissioner.objid });
+					if (!t.empty())
+						list.push_back({ order.id, task->id, t });
+				}
+			if (!list.empty())
+				j["t"] = list;
+			if (!j.empty())
+				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
+		}
+		// the times the world has in whole milliseconds (the original's format), exactly, and what
+		// its ANIMATION_STATE leaves out: "A <object> <animation start> <clamped> <synchronised
+		// task>" (a wall's construction plays to its task's progress: without it a loaded one
+		// looped on its own and was built at another step) and "T <object> <order id> <task id>
+		// <trigger> <reference time> <fired>" for the animation loops
+		for (const auto& [id, cobj] : idmap) {
+			const ServerGameObject* obj = (const ServerGameObject*)cobj;
+			if (!obj || obj->deleted)
+				continue;
+			char line[128];
+			if (obj->animationIndex > 0) {
+				snprintf(line, sizeof(line), "A %u %.9g %d %d\n", obj->id, obj->animStartTime, (int)obj->animClamped, obj->animSynchronizedTask);
+				timing += line;
+			}
+			for (const Order& order : obj->orderConfig.orders)
+				for (const auto& task : order.tasks)
+					for (size_t i = 0; i < task->triggers.size(); i++)
+						if (auto* t = dynamic_cast<const AnimationLoopTrigger*>(task->triggers[i].get())) {
+							snprintf(line, sizeof(line), "T %u %d %d %zu %.9g %d\n", obj->id, order.id, task->id, i, t->referenceTime, (int)t->synchFired);
+							timing += line;
+						}
+		}
+		// the players' AI controllers' own state (AIController::stateText): "<player id> <JSON>" a line each
+		for (const auto& [id, cobj] : idmap) {
+			const ServerGameObject* obj = (const ServerGameObject*)cobj;
+			if (obj && !obj->deleted && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER) {
+				const std::string state = obj->aiController.stateText();
+				if (!state.empty())
+					aiStates += std::to_string(id) + " " + state + "\n";
+			}
+		}
+		// the ground levelled under the buildings placed (levelTerrainUnder): without it a loaded
+		// game stood its units on the map as it was
+		ground = levelledSaveText();
 		movements = movementSaveText();
 		// the players' memory of the trees under the fog of war (FogOfWar)
 		trees = treeMemorySaveText();
@@ -549,9 +644,14 @@ bool Server::saveGame(const char* filename)
 				for (const auto& task : order.tasks)
 					if (task->pathChosen) {
 						char line[96];
-						snprintf(line, sizeof(line), "%u %d %d %u %d %zu %d\n", obj->id, order.id, task->id, task->pathTargetId,
-							task->pathNo, task->pathStep, (int)task->pathStepTried);
+						snprintf(line, sizeof(line), "%u %d %d %u %d %zu %d %zu", obj->id, order.id, task->id, task->pathTargetId,
+							task->pathNo, task->pathStep, (int)task->pathStepTried, task->pathPoints.size());
 						paths += line;
+						for (const Vector3& p : task->pathPoints) {
+							snprintf(line, sizeof(line), " %.9g %.9g %.9g", p.x, p.y, p.z);
+							paths += line;
+						}
+						paths += "\n";
 					}
 		}
 		history = UnitHistory::saveText(*this);
@@ -603,12 +703,47 @@ bool Server::saveGame(const char* filename)
 	file.add("treeMemory", 1, std::move(trees));
 	file.add("naval", 1, std::move(naval));
 	file.add("associators", 1, std::move(associators));
+	file.add("ground", 1, std::move(ground));
+	file.add("aistate", 1, std::move(aiStates));
+	file.add("timing", 1, std::move(timing));
+	file.add("tasks", 1, std::move(tasksText));
+	// the AI Generals the game set was read with (the AI General Editor's, a host's): the game
+	// goes on with them when loaded, whatever this computer's folder has by then
+	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
+		file.add("generals", 1, GeneralFilesText(gameSet->aiGeneralFiles));
 	const bool ok = writeFile(path, file.write(), false);
 	// an older save's side files of the same name would be stale: everything is in the file now
 	if (ok)
 		for (const char* ext : SIDE_FILES)
 			std::filesystem::remove(sidePath(ext), ec);
 	return ok;
+}
+
+std::string Server::GeneralFilesText(const std::map<std::string, std::string>& files)
+{
+	std::string out;
+	for (const auto& [name, text] : files)
+		out += std::to_string(text.size()) + " " + name + "\n" + text + "\n";
+	return out;
+}
+
+std::map<std::string, std::string> Server::ReadGeneralFiles(const std::string& text)
+{
+	std::map<std::string, std::string> files;
+	size_t at = 0;
+	while (at < text.size()) {
+		const size_t eol = text.find('\n', at);
+		if (eol == std::string::npos)
+			break;
+		char* end = nullptr;
+		const unsigned long long length = strtoull(text.c_str() + at, &end, 10);
+		if (end == text.c_str() + at || *end != ' ' || eol + 1 + length > text.size())
+			break;
+		const std::string name = text.substr(end + 1 - text.c_str(), eol - (end + 1 - text.c_str()));
+		files[name] = text.substr(eol + 1, (size_t)length);
+		at = eol + 1 + (size_t)length + 1;
+	}
+	return files;
 }
 
 Server::SaveParts Server::ReadSaveParts(const char* filename)
@@ -640,7 +775,9 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 	const Known known[] = { { "authoring", &authoring }, { "world", &parts.world }, { "settings", &parts.settings }, { "players", &parts.settings },
 		{ "visibility", &parts.settings }, { "environment", &parts.environment }, { "paths", &parts.paths }, { "history", &parts.history },
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
-		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators } };
+		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators },
+		{ "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
+		{ "generals", &parts.generals } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)
@@ -783,6 +920,212 @@ void Server::treeMemoryLoadText(const std::string& text)
 // <path nodes n> <x y z>... <segment walking> <from x y z> <to x y z> <start time> <speed>
 // <current speed>" a line each, ids ascending. Without it a loaded unit searched its path again a
 // step late and walked another way (test 73: 3 of 8 woodcutters up to 5 m off after 30 s).
+// AIController's own state as JSON (the floats as doubles: a float's value exactly)
+namespace {
+	nlohmann::json V3(const Vector3& v) { return nlohmann::json::array({ v.x, v.y, v.z }); }
+	Vector3 V3(const nlohmann::json& j) { return j.is_array() && j.size() == 3 ? Vector3(j[0].get<float>(), j[1].get<float>(), j[2].get<float>()) : Vector3(); }
+	// every plain member, by name (both ways)
+	template <typename A, typename F> void AIScalars(A& a, F&& f)
+	{
+		f("nextRetreatCheck", a.nextRetreatCheck); f("retreated", a.retreated);
+		f("nextWaveCheck", a.nextWaveCheck); f("waves", a.waves); f("waveUnits", a.waveUnits);
+		f("nextFocusFireCheck", a.nextFocusFireCheck); f("focusOrders", a.focusOrders);
+		f("nextBarracksCheck", a.nextBarracksCheck); f("firstBarracksDone", a.firstBarracksDone);
+		for (int i = 0; i < 5; i++) f(("enemySeen" + std::to_string(i)).c_str(), a.enemySeen[i]);
+		for (int i = 0; i < 4; i++) f(("baseMix" + std::to_string(i)).c_str(), a.baseMix[i]);
+		f("grudgePlayer", a.grudgePlayer); f("grudgeTime", a.grudgeTime);
+		f("nextAdaptScan", a.nextAdaptScan); f("nextAdaptMix", a.nextAdaptMix); f("mixChanges", a.mixChanges);
+		f("formationsSent", a.formationsSent);
+		f("advancedState", a.advancedState); f("nextAdvancedCheck", a.nextAdvancedCheck); f("nextAdvancedWaveCheck", a.nextAdvancedWaveCheck);
+		f("nextLifelineCheck", a.nextLifelineCheck); f("nextGuardCheck", a.nextGuardCheck);
+		f("guardTrained", a.guardTrained); f("surplusTrained", a.surplusTrained); f("trained", a.trained); f("lifelines", a.lifelines);
+		f("winterReserve", a.winterReserve); f("nextWinterCheck", a.nextWinterCheck);
+		f("weatherState", a.weatherState); f("nextWeatherCheck", a.nextWeatherCheck); f("waveHeldSince", a.waveHeldSince);
+		f("weatherCurrentRetreats", a.weatherCurrentRetreats); f("weatherSheltered", a.weatherSheltered);
+		f("weatherIceRetreats", a.weatherIceRetreats); f("weatherFloodRetreats", a.weatherFloodRetreats);
+		f("weatherFireRetreats", a.weatherFireRetreats); f("weatherExtinguish", a.weatherExtinguish); f("weatherUngarrisons", a.weatherUngarrisons);
+		f("wavesHeldCold", a.wavesHeldCold); f("wavesHeldIce", a.wavesHeldIce); f("wavesHeldNight", a.wavesHeldNight); f("nightWaves", a.nightWaves);
+		f("threatsMet", a.threatsMet); f("defendersSent", a.defendersSent); f("peasantsFled", a.peasantsFled);
+		f("wavesHeld", a.wavesHeld); f("wavesRecalled", a.wavesRecalled); f("wavesRetargeted", a.wavesRetargeted);
+		f("nextWarCheck", a.nextWarCheck); f("lastWarWave", a.lastWarWave); f("lastWaveAtHuman", a.lastWaveAtHuman);
+		f("counterPlayer", a.counterPlayer); f("counterUntil", a.counterUntil);
+		f("warThreats", a.warThreats); f("warDefenders", a.warDefenders); f("warWavesSent", a.warWavesSent); f("warWaveUnits", a.warWaveUnits);
+		f("warCounters", a.warCounters); f("warRetargets", a.warRetargets); f("warRetreats", a.warRetreats); f("warEngaged", a.warEngaged); f("warBreaches", a.warBreaches);
+		f("ministryWaves", a.ministryWaves); f("ministryTraining", a.ministryTraining); f("ministryDefence", a.ministryDefence);
+		f("ministryPeasantCap", a.ministryPeasantCap); f("ministryPeasants", a.ministryPeasants);
+		f("nextLuaThink", a.nextLuaThink); f("luaErrors", a.luaErrors);
+	}
+}
+
+std::string AIController::stateText() const
+{
+	nlohmann::json j = nlohmann::json::object();
+	AIScalars(*this, [&j](const char* name, const auto& v) { j[name] = v; });
+	const GameSet* gs = Server::instance ? Server::instance->gameSet.get() : nullptr;
+	if (firstBarracks.get())
+		j["firstBarracks"] = firstBarracks.objid;
+	if (!unitWorkOrder.empty() && gs) {
+		nlohmann::json list = nlohmann::json::array();
+		for (const auto& [unit, cw] : unitWorkOrder)
+			list.push_back({ unit, cw.first, cw.second ? gs->workOrders.getIndex(cw.second) : -1 });
+		j["unitWorkOrder"] = list;
+	}
+	auto listOf = [&](const char* name, const auto& items, auto&& one) {
+		if (items.empty())
+			return;
+		nlohmann::json list = nlohmann::json::array();
+		for (const auto& item : items)
+			list.push_back(one(item));
+		j[name] = list;
+	};
+	listOf("gatheringWaves", gatheringWaves, [](const GatheringWave& w) { return nlohmann::json::array({ w.army, w.target, V3(w.rally), w.since, w.wait }); });
+	listOf("marchingFormations", marchingFormations, [](const MarchingFormation& m) { return nlohmann::json::array({ m.formation, m.target, V3(m.point), m.since, m.lined }); });
+	listOf("defenders", defenders, [](const auto& d) { return nlohmann::json::array({ d.first, V3(d.second.at), d.second.since }); });
+	listOf("advancedWaves", advancedWaves, [](const AdvancedWave& w) { return nlohmann::json::array({ w.army, w.target, V3(w.targetAt), w.size }); });
+	listOf("weatherHeld", weatherHeld, [gs](const auto& h) {
+		return nlohmann::json::array({ h.first, h.second.until, h.second.sent, h.second.parent, h.second.target,
+			h.second.order && gs ? gs->orders.getIndex(h.second.order) : -1, h.second.why });
+	});
+	listOf("weatherUngarrisoned", weatherUngarrisoned, [](const auto& u) { return nlohmann::json::array({ u.first, u.second }); });
+	listOf("warDefences", warDefences, [](const WarDefence& d) { return nlohmann::json::array({ d.army, V3(d.at), d.radius, d.clearSince }); });
+	listOf("warWaves", warWaves, [](const WarWave& w) { return nlohmann::json::array({ w.army, w.target, w.enemy, w.size, w.members }); });
+	// a Lua AI's own (its saveState())
+	if (const std::string lua = const_cast<AIController*>(this)->luaStateText(); !lua.empty())
+		j["lua"] = nlohmann::json::parse(lua);
+	// the plan's progress (PlanNodeSequence::saveState)
+	if (planBlueprint) {
+		std::vector<double> plan;
+		planBlueprint->saveState(&planState, plan);
+		j["plan"] = plan;
+	}
+	if (!ministryArmies.empty()) j["ministryArmies"] = ministryArmies;
+	if (!ministryUnits.empty()) j["ministryUnits"] = ministryUnits;
+	if (!ministryHeld.empty()) j["ministryHeld"] = ministryHeld;
+	return j.dump();
+}
+
+void AIController::loadState(const std::string& text)
+{
+	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	if (!j.is_object())
+		return;
+	AIScalars(*this, [&j](const char* name, auto& v) {
+		if (auto it = j.find(name); it != j.end())
+			v = it->get<std::remove_reference_t<decltype(v)>>();
+	});
+	const GameSet* gs = Server::instance ? Server::instance->gameSet.get() : nullptr;
+	if (auto it = j.find("firstBarracks"); it != j.end())
+		firstBarracks = Server::instance->findObject(it->get<uint32_t>());
+	unitWorkOrder.clear();
+	if (gs)
+		for (const auto& e : j.value("unitWorkOrder", nlohmann::json::array()))
+			unitWorkOrder[e[0].get<uint32_t>()] = { e[1].get<uint32_t>(), gs->workOrders.getPointer(e[2].get<int>()) };
+	gatheringWaves.clear();
+	for (const auto& e : j.value("gatheringWaves", nlohmann::json::array()))
+		gatheringWaves.push_back({ e[0].get<uint32_t>(), e[1].get<uint32_t>(), V3(e[2]), e[3].get<float>(), e[4].get<float>() });
+	marchingFormations.clear();
+	for (const auto& e : j.value("marchingFormations", nlohmann::json::array()))
+		marchingFormations.push_back({ e[0].get<uint32_t>(), e[1].get<uint32_t>(), V3(e[2]), e[3].get<float>(), e[4].get<float>() });
+	defenders.clear();
+	for (const auto& e : j.value("defenders", nlohmann::json::array()))
+		defenders[e[0].get<uint32_t>()] = { V3(e[1]), e[2].get<float>() };
+	advancedWaves.clear();
+	for (const auto& e : j.value("advancedWaves", nlohmann::json::array()))
+		advancedWaves.push_back({ e[0].get<uint32_t>(), e[1].get<uint32_t>(), V3(e[2]), e[3].get<size_t>() });
+	weatherHeld.clear();
+	for (const auto& e : j.value("weatherHeld", nlohmann::json::array())) {
+		WeatherHold h;
+		h.until = e[1].get<float>();
+		h.sent = e[2].get<float>();
+		h.parent = e[3].get<uint32_t>();
+		h.target = e[4].get<uint32_t>();
+		h.order = gs ? gs->orders.getPointer(e[5].get<int>()) : nullptr;
+		h.why = e[6].get<uint8_t>();
+		weatherHeld[e[0].get<uint32_t>()] = h;
+	}
+	weatherUngarrisoned.clear();
+	for (const auto& e : j.value("weatherUngarrisoned", nlohmann::json::array()))
+		weatherUngarrisoned[e[0].get<uint32_t>()] = e[1].get<float>();
+	warDefences.clear();
+	for (const auto& e : j.value("warDefences", nlohmann::json::array()))
+		warDefences.push_back({ e[0].get<uint32_t>(), V3(e[1]), e[2].get<float>(), e[3].get<float>() });
+	warWaves.clear();
+	for (const auto& e : j.value("warWaves", nlohmann::json::array()))
+		warWaves.push_back({ e[0].get<uint32_t>(), e[1].get<uint32_t>(), e[2].get<uint32_t>(), e[3].get<size_t>(), e[4].get<std::vector<uint32_t>>() });
+	if (auto it = j.find("plan"); it != j.end() && planBlueprint && it->is_array()) {
+		std::vector<double> plan;
+		for (const auto& v : *it)
+			plan.push_back(v.is_number() ? v.get<double>() : 0.0);
+		size_t at = 0;
+		if (!planBlueprint->loadState(&planState, plan, at))
+			printf("AI state of player %u: its plan's progress doesn't fit the plan\n", gameObj ? gameObj->id : 0);
+	}
+	// (given to the script once it is started again: luaActive)
+	luaPendingState = j.contains("lua") ? j["lua"].dump() : std::string();
+	if (!luaPendingState.empty())
+		luaAI.reset();
+	ministryArmies = j.value("ministryArmies", std::set<uint32_t>());
+	ministryUnits = j.value("ministryUnits", std::set<uint32_t>());
+	ministryHeld = j.value("ministryHeld", std::set<uint32_t>());
+}
+
+std::string Server::levelledSaveText() const
+{
+	std::string text;
+	if (!terrain)
+		return text;
+	char buf[48];
+	for (int i : levelledVertices) {
+		snprintf(buf, sizeof(buf), "%d %.9g\n", i, terrain->heightSteps(i));
+		text += buf;
+	}
+	return text;
+}
+
+void Server::restoreLevelled(const std::string& text)
+{
+	if (!terrain)
+		return;
+	const int count = (terrain->width + 1) * (terrain->height + 1);
+	size_t at = 0;
+	while (at < text.size()) {
+		size_t end = text.find('\n', at);
+		if (end == std::string::npos)
+			end = text.size();
+		int i = -1;
+		float steps = 0.0f;
+		if (sscanf(text.c_str() + at, "%d %f", &i, &steps) == 2 && i >= 0 && i < count) {
+			terrain->setHeightSteps(i, steps);
+			levelledVertices.insert(i);
+		}
+		at = end + 1;
+	}
+	sendLevelled(nullptr);
+}
+
+void Server::sendLevelled(NetLink* to)
+{
+	if (!terrain)
+		return;
+	// the vertices of each height together, 50 to a packet (a packet holds 256 bytes)
+	std::map<float, std::vector<int>> byHeight;
+	for (int i : levelledVertices)
+		byHeight[terrain->heightSteps(i)].push_back(i);
+	for (const auto& [steps, list] : byHeight)
+		for (size_t first = 0; first < list.size(); first += 50) {
+			const size_t n = std::min<size_t>(50, list.size() - first);
+			NetPacketWriter packet(NETCLIMSG_TERRAIN_HEIGHTS);
+			packet.writeUint32((uint32_t)n);
+			packet.writeFloat(steps);
+			for (size_t k = 0; k < n; k++)
+				packet.writeUint32((uint32_t)list[first + k]);
+			if (to)
+				to->send(packet);
+			else
+				sendToAll(packet);
+		}
+}
+
 std::string Server::movementSaveText() const
 {
 	std::vector<const ServerGameObject*> walking;

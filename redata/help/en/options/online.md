@@ -1,6 +1,6 @@
 ---
 title: Online
-ids: [ui/frontend/options/online, option/nakamaServer#nakama-server, option/nakamaServerKey#nakama-server-key, option/nakamaTitle#its-name-in-the-game-list, option/nakamaRelay#games-through-the-nakama-server, option/stunServer#stun-server-public-address, option/matchmaking#online]
+ids: [ui/frontend/options/online, option/nakamaServer#nakama-server, option/nakamaServerKey#nakama-server-key, option/nakamaTitle#its-name-in-the-game-list, option/nakamaRelay#games-through-the-nakama-server, option/stunServer#stun-server-public-address, option/matchmaking#online, option/lockstepMultiplayer#host-games-in-lockstep, option/recordJoinedGames#record-the-multiplayer-games-i-join-lockstep]
 order: 60
 ---
 
@@ -49,6 +49,14 @@ The host's setting doesn't matter for this: the joining player's setting decides
 A server that tells your computer its public internet address, so the other player can reach it directly: `host:port`. Empty: `stun.l.google.com:19302`. Type `none` to use none. It is only asked when you host or join a game through the Nakama server.
 
 A server set up with the [guide](../multiplayer/nakama-server.md#6-start-it) can run its own STUN server: then enter its name with port 3478, for example `games.example.org:3478`. Without a public address, direct connections between two home networks rarely work, and the game goes through the relay.
+
+## Host games in lockstep
+
+The label reads "Host games in lockstep (every computer runs the game)". On (the default): in the games you host, every computer runs the game from the orders you pass on, and you compare the games as they go ([the host](../mechanics/multiplayer.md#the-host)). It takes about a seventh of the traffic. Off: the game runs on your computer only and is sent to the guests, as earlier versions of wkbai did. It applies to the games you host; when you join, the host's setting decides.
+
+## Record the multiplayer games I join (lockstep)
+
+On: every lockstep game you join is recorded on your computer, in `saved\Recordings`, even when the host doesn't record. Off (the default): you record only when the host does ([recordings](../mechanics/saves-and-replays.md#recordings)). A game you join late is recorded from where you joined.
 
 ## Tips
 

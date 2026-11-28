@@ -12,7 +12,7 @@ order: 220
 - A save holds the whole game: every unit and building with its orders, the players' stocks and research, relations, offers and the AI's state. wkbai keeps its own extras beside the save file: the AI settings, the weather and season, disguises, the unit history and the timeline.
 - **Loading** (main menu or in-game menu) puts every human's camera back at their start position.
 - **Deleting:** the Load Game screen can delete your own saves; the game's own can't be deleted.
-- **Multiplayer:** only the host saves ([multiplayer](multiplayer.md#the-host)).
+- **Multiplayer:** only the host saves, and each guest when the host leaves a game in progress ([multiplayer](multiplayer.md#the-host)). A saved game keeps the AI Generals it was played with.
 
 wkbai writes saves in the original's text format, and reads the original's saves.
 
@@ -25,7 +25,7 @@ wkbai writes saves in the original's text format, and reads the original's saves
 
 > **wkbai.** Recordings and replays are wkbai's own.
 
-- Turn on **Record game** in the lobby's settings. The multiplayer host records too.
+- Turn on **Record game** in the lobby's settings. The multiplayer host records too, and in a lockstep game so does every guest. A guest can also record the games it joins on its own ([the option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
 - A recording isn't a film: it keeps the start and every order given, so the game can be played again exactly as it went. A 25-minute game without human orders takes a few bytes; one with yours a little more.
 - Recordings are kept in `saved\Recordings`, one folder per game.
 

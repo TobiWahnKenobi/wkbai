@@ -31,10 +31,12 @@
 #include <cmath>
 #include <set>
 #include <sol/sol.hpp>
+#include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
 #include "file.h"
 #include "util/SimRandom.h"
+#include "util/DetMath.h"
 #include "util/StriCompare.h"
 
 namespace {
@@ -813,7 +815,7 @@ void AIController::advancedUpdate()
 		const float enemy = Strength(t.enemies, meeting);
 		if (Strength(meeting, t.enemies) >= 1.5f * enemy)
 			continue;
-		std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - t.at).sqlen2xz() < (b->position - t.at).sqlen2xz(); });
 		std::vector<ServerGameObject*> sent = meeting;
 		size_t used = 0;
@@ -1227,7 +1229,8 @@ void AIController::warUpdate()
 		if (!busy.count(u) && std::find(available.begin(), available.end(), u) == available.end())
 			available.push_back(u);
 	// the palace first, then the biggest threats
-	std::sort(threats.begin(), threats.end(), [](const Threat& a, const Threat& b) {
+	// (stable: equal ones in their order, the same with every standard library)
+	std::stable_sort(threats.begin(), threats.end(), [](const Threat& a, const Threat& b) {
 		return a.place.palace != b.place.palace ? a.place.palace : a.enemies.size() > b.enemies.size(); });
 	for (Threat& t : threats) {
 		std::vector<ServerGameObject*> meeting;
@@ -1251,7 +1254,7 @@ void AIController::warUpdate()
 		const float enemy = Strength(t.enemies, meeting);
 		if (Strength(meeting, t.enemies) >= 1.5f * enemy)
 			continue;
-		std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - t.place.at).sqlen2xz() < (b->position - t.place.at).sqlen2xz(); });
 		std::vector<ServerGameObject*> sent = meeting;
 		size_t used = 0;
@@ -1462,7 +1465,7 @@ void AIController::warUpdate()
 	if (weatherHoldsWave(base, target, striking))
 		return;
 	// the nearest to home stay
-	std::sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+	std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 		return (a->position - base).sqlen2xz() < (b->position - base).sqlen2xz(); });
 	std::vector<ServerGameObject*> members(available.begin() + keep, available.end());
 	for (ServerGameObject* u : members)
@@ -1578,6 +1581,93 @@ std::string LuaAIPath(const std::string& name)
 	return "LuaAI\\" + name + ".lua";
 }
 
+namespace {
+	// a Lua value as JSON: booleans, integers and floats (apart), strings; a table as
+	// {"t": [[key, value]...]} (its keys of any of those kinds). Anything else: false
+	bool LuaToJson(lua_State* L, int index, nlohmann::json& out, int depth)
+	{
+		index = lua_absindex(L, index);
+		switch (lua_type(L, index)) {
+		case LUA_TBOOLEAN: out = lua_toboolean(L, index) != 0; return true;
+		case LUA_TNUMBER:
+			if (lua_isinteger(L, index))
+				out = (int64_t)lua_tointeger(L, index);
+			else
+				out = (double)lua_tonumber(L, index);
+			return true;
+		case LUA_TSTRING: { size_t n = 0; const char* s = lua_tolstring(L, index, &n); out = std::string(s, n); return true; }
+		case LUA_TTABLE: {
+			if (depth > 32)
+				return false;
+			nlohmann::json list = nlohmann::json::array();
+			lua_pushnil(L);
+			while (lua_next(L, index)) {
+				nlohmann::json k, v;
+				const bool ok = LuaToJson(L, -2, k, depth + 1) && LuaToJson(L, -1, v, depth + 1);
+				lua_pop(L, 1);
+				if (!ok) {
+					lua_pop(L, 1);
+					return false;
+				}
+				list.push_back({ k, v });
+			}
+			out = { { "t", list } };
+			return true;
+		}
+		default: return false;
+		}
+	}
+	void JsonToLua(lua_State* L, const nlohmann::json& j)
+	{
+		if (j.is_boolean()) lua_pushboolean(L, j.get<bool>());
+		else if (j.is_number_integer()) lua_pushinteger(L, (lua_Integer)j.get<int64_t>());
+		else if (j.is_number()) lua_pushnumber(L, j.get<double>());
+		else if (j.is_string()) { const std::string s = j.get<std::string>(); lua_pushlstring(L, s.data(), s.size()); }
+		else if (j.is_object() && j.contains("t") && j["t"].is_array()) {
+			lua_createtable(L, 0, (int)j["t"].size());
+			for (const auto& kv : j["t"]) {
+				if (!kv.is_array() || kv.size() != 2)
+					continue;
+				JsonToLua(L, kv[0]);
+				JsonToLua(L, kv[1]);
+				lua_rawset(L, -3);
+			}
+		}
+		else lua_pushnil(L);
+	}
+}
+
+std::string AIController::luaStateText(bool* saveable)
+{
+	if (saveable)
+		*saveable = true;
+	if (!luaAI || !luaAI->ok)
+		return std::string();
+	sol::state& lua = luaAI->lua;
+	sol::protected_function save = lua["saveState"];
+	const bool both = save.valid() && sol::protected_function(lua["loadState"]).valid();
+	if (saveable)
+		*saveable = both;
+	if (!both)
+		return std::string();
+	lua_State* L = lua.lua_state();
+	const int top = lua_gettop(L);
+	std::string text;
+	sol::protected_function_result r = save();
+	if (r.valid() && r.return_count() >= 1) {
+		r.get<sol::object>(0).push(L);
+		nlohmann::json j;
+		if (LuaToJson(L, -1, j, 0))
+			text = j.dump();
+		else if (saveable)
+			*saveable = false;
+	}
+	else if (saveable)
+		*saveable = false;
+	lua_settop(L, top);
+	return text;
+}
+
 bool AIController::luaActive()
 {
 	Server* srv = Server::instance;
@@ -1586,8 +1676,29 @@ bool AIController::luaActive()
 	auto it = srv->aiScripts.find(gameObj->id);
 	if (it == srv->aiScripts.end() || it->second.empty())
 		return false;
-	if (!luaAI || luaAI->name != it->second)
+	if (!luaAI || luaAI->name != it->second) {
+		// a loaded game's: the script started again, then its state as saved (and its next think)
+		const float thinkAt = nextLuaThink;
 		startLuaAI(it->second);
+		if (!luaPendingState.empty() && luaAI && luaAI->ok) {
+			nextLuaThink = thinkAt;
+			const nlohmann::json j = nlohmann::json::parse(luaPendingState, nullptr, false);
+			sol::state& lua = luaAI->lua;
+			sol::protected_function load = lua["loadState"];
+			if (!j.is_discarded() && load.valid()) {
+				lua_State* L = lua.lua_state();
+				JsonToLua(L, j);
+				sol::object state(L, -1);
+				lua_pop(L, 1);
+				sol::protected_function_result r = load(state);
+				if (!r.valid()) {
+					sol::error err = r;
+					printf("Lua AI %s for player %u: its state not loaded: %s\n", luaAI->name.c_str(), gameObj->id, err.what());
+				}
+			}
+		}
+		luaPendingState.clear();
+	}
 	return luaAI && luaAI->ok;
 }
 
@@ -1606,6 +1717,16 @@ void AIController::startLuaAI(const std::string& name)
 		return hi < lo ? lo : lo + (int)(SimRand() % (uint32_t)(hi - lo + 1));
 	};
 	lua["math"]["randomseed"] = []() {};
+	// the C library's sin, exp, log... differ by platform (a lockstep game's peers must get the
+	// same bits): the deterministic ones (DetMath.h). (The ^ operator still has the C library's pow.)
+	lua["math"]["sin"] = [](double x) { return dm::sin(x); };
+	lua["math"]["cos"] = [](double x) { return dm::cos(x); };
+	lua["math"]["tan"] = [](double x) { return dm::tan(x); };
+	lua["math"]["asin"] = [](double x) { return dm::asin(x); };
+	lua["math"]["acos"] = [](double x) { return dm::acos(x); };
+	lua["math"]["atan"] = [](double y, sol::optional<double> x) { return dm::atan2(y, x.value_or(1.0)); };
+	lua["math"]["exp"] = [](double x) { return dm::exp(x); };
+	lua["math"]["log"] = [](double x, sol::optional<double> base) { return base ? dm::log(x) / dm::log(*base) : dm::log(x); };
 	lua.safe_script(g_sortedPairs);
 
 	const uint32_t me = gameObj->id;
@@ -1728,7 +1849,7 @@ void AIController::startLuaAI(const std::string& name)
 			if (p && !b->deleted && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && IsEnemy(p, b)
 				&& (b->position - Vector3(x, 0, z)).sqlen2xz() <= radius * radius)
 				list.push_back(b);
-		std::sort(list.begin(), list.end(), [x, z](ServerGameObject* a, ServerGameObject* b) {
+		std::stable_sort(list.begin(), list.end(), [x, z](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - Vector3(x, 0, z)).sqlen2xz() < (b->position - Vector3(x, 0, z)).sqlen2xz(); });
 		return IdList(ts, list);
 	});
@@ -2023,11 +2144,11 @@ void AIController::startLuaAI(const std::string& name)
 		return g->trust(of);
 	});
 
-	// a replay: the copy its recording kept
+	// a replay: the copy its recording kept; a lockstep game's guest: the host's (lockstepGuestStart)
 	std::string code, path = LuaAIPath(name);
 	const std::filesystem::path recorded = Server::instance->replayScripts / PathFromUtf8(name + ".lua");
 	std::error_code ec;
-	if (Server::instance->replay && std::filesystem::is_regular_file(recorded, ec)) {
+	if ((Server::instance->replay || (Server::instance->lockNet && !Server::instance->lockNet->host)) && std::filesystem::is_regular_file(recorded, ec)) {
 		std::ifstream in(recorded, std::ios::binary);
 		code.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 		path = PathToUtf8(recorded);

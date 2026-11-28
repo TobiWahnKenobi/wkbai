@@ -23,6 +23,9 @@ struct TerrainRenderer {
 	// The terrain's heights changed (the map editor): the renderers that keep their own copy of
 	// the mesh update it; returns false when the renderer has to be made again instead
 	virtual bool updateHeights() { return true; }
+	// Only the map's vertices x0-x1, z0-z1 (inclusive, the map's own vertex grid) changed in
+	// height (a building levelled its ground), as updateHeights
+	virtual bool updateHeightsIn(int x0, int z0, int x1, int z1) { return updateHeights(); }
 	// The tiles' textures, turns or flips changed (the map editor), as updateHeights
 	virtual bool updateTiles() { return true; }
 	// The water changed (lakes added, moved or removed), as updateHeights

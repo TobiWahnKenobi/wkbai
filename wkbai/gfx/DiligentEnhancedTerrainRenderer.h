@@ -27,6 +27,7 @@ struct DiligentEnhancedTerrainRenderer : TerrainRenderer {
 	void renderDepth(Diligent::ITextureView* dsv);
 	void renderWaterDepth();
 	bool updateHeights() override;
+	bool updateHeightsIn(int x0, int z0, int x1, int z1) override;
 	bool updateTiles() override;
 	bool updateWater() override;
 	bool* bumpMapping() override { return &m_bumpOn; }

@@ -55,6 +55,11 @@ struct ClientGameObject : SpecificGameObject<Client, ClientGameObject> {
 	// set by every change the client makes to it (its messages, updatePosition): the forest's
 	// still trees not set are not looked at again (ClientInterface::forestStill)
 	bool forestDirty = true;
+	// sets it, and lists it for the drawing if its blueprint has groups of still trees
+	// (Client::forestMarks): always this, never forestDirty alone
+	void markForest();
+	// the drawing's frame (ClientInterface::forestFrame) it was last drawn in
+	uint64_t drawnFrame = 0;
 	ForestKey forestKey;
 	// the server's associations, mirrored (NETCLIMSG_OBJECT_ASSOCIATION): FINDER_ASSOCIATES and
 	// FINDER_ASSOCIATORS on the client (command buttons' conditions)
@@ -74,6 +79,9 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	TimeManager timeManager;
 	// counts the colour changes (a player's: all its trees' look; ClientInterface::forestStill)
 	uint32_t forestEpoch = 0;
+	// the objects marked since the last drawing whose blueprint has groups of still trees
+	// (ClientGameObject::markForest): drawn one by one when their group is passed over
+	std::vector<uint32_t> forestMarks;
 	// the objects tick() steps each frame, by id: marked when a movement or a flight starts and
 	// at creation for a type laid on the ground or sounding from its animations; dropped once
 	// none of that holds (tickActiveIds: the same ids, for marking once)
@@ -184,6 +192,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	FogOfWar* treeMemory = nullptr;
 
 	bool localServer;
+	// a lockstep game's start from the host (NETCLIMSG_LOCKSTEP 'B', JSON): the guest's menu then
+	// sets the game up on a server of its own (QuickStartMenu, SetUpLockstepGame); this client
+	// reads nothing more from the host
+	std::string lockstepBegin;
+	std::string lockstepPrepare; // the level to load meanwhile ('P', before the start)
+	std::string lockstepFile; // its save game's file ('F'), when the start is one
 	CliGORef clientPlayer;
 
 	// The game text windows showing: window index -> its page (-1: closed by its button);

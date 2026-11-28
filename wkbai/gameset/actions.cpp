@@ -4,6 +4,7 @@
 
 #include "actions.h"
 #include "../util/ScriptProfile.h"
+#include "../util/DetMath.h"
 #include "../terrain.h"
 #include "finder.h"
 #include "../util/GSFileParser.h"
@@ -1804,8 +1805,8 @@ struct ActionFaceTowards : Action {
 			for (auto* obj : fObjects->eval(ctx)) {
 				const Vector3& a = obj->position;
 				Vector3 dir = b - a;
-				obj->setOrientation(Vector3(0.0f, std::atan2(dir.x, -dir.z), 0.0f));
-				//Vector3 d{ sinf(op.rotation.y), 0.0f, -cosf(op.rotation.y) };
+				obj->setOrientation(Vector3(0.0f, dm::atan2(dir.x, -dir.z), 0.0f));
+				//Vector3 d{ dm::sin(op.rotation.y), 0.0f, -dm::cos(op.rotation.y) };
 			}
 		}
 	}

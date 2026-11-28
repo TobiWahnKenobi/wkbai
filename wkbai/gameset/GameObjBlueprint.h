@@ -200,6 +200,13 @@ struct GameObjBlueprint {
 	// PERPENDICULAR_TO_LANDSCAPE: drawn tilted to the ground (WKB.exe blueprint +0x60; its tilt
 	// isn't traced, here the ground's slope over 4 m round the object)
 	bool perpendicularToLandscape = false;
+	// the client's: raised whenever one of its objects comes, goes, moves to another parent or
+	// leaves the group of still trees it was in: the drawing and the minimap pass over a group of
+	// its still trees (a parent's children of this blueprint) while it stays the same
+	// (ClientInterface::ForestGroup); clientStillGroups: it has had such a group (its objects'
+	// changes are then listed, Client::forestMarks, and drawn one by one)
+	mutable uint32_t clientChanges = 0;
+	mutable bool clientStillGroups = false;
 	// TRIGGER_SOUND_FROM_ANIMATION <animation>: while it plays, each TS_<tag> attachment point
 	// switching on plays the sound tag <tag> from the type's MAP_SOUND_TAGs (WKB.exe 0x52c860)
 	std::vector<int> soundFromAnimations;

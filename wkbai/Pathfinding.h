@@ -118,7 +118,10 @@ namespace Pathfinding {
         bool next(Predicate pred, Heuristic heuristic, Cost extra = Cost()) {
             if (finished) return true;
 
-            static auto heapcmp = [](const auto& a, const auto& b) {return a.second > b.second; };
+            // (equal scores broken by the tile: the heap's order of equal elements is each
+            // standard library's own, and lockstep peers must find the same paths)
+            static auto heapcmp = [](const auto& a, const auto& b) {
+                return a.second != b.second ? a.second > b.second : (a.first.x != b.first.x ? a.first.x > b.first.x : a.first.z > b.first.z); };
 
             // find tile with min score
             PFPos mt;
