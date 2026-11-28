@@ -10,6 +10,7 @@
 
 #include "MinistryDepartments.h"
 #include "Naval.h"
+#include "util/DetMath.h"
 #include "AIUtil.h"
 #include "server.h"
 #include "terrain.h"
@@ -78,7 +79,7 @@ namespace {
 			if (cx < 0 || cz < 0 || cx >= in.width || cz >= in.height)
 				continue;
 			const float age = std::max(0.0f, in.now - s.seen);
-			raw[cz * in.width + cx] += s.power * std::exp(-age / 80.0f);
+			raw[cz * in.width + cx] += s.power * dm::exp(-age / 80.0f);
 		}
 		// each cell with half of its neighbours' (an army reaches a cell further in a few seconds)
 		for (int z = 0; z < in.height; z++)
@@ -243,7 +244,7 @@ namespace {
 						power += s->power;
 					palaceKnown |= s->palace;
 					if (s->building && myPalace) {
-						const float d = std::hypot(s->x - myPalace->position.x, s->z - myPalace->position.z);
+						const float d = dm::hypot(s->x - myPalace->position.x, s->z - myPalace->position.z);
 						if (nearest < 0.0f || d < nearest)
 							nearest = d;
 					}

@@ -4464,6 +4464,9 @@ void ClientInterface::chatFrame()
 		said = true;
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
 			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
+		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
+			client->sendMessage(command);
 	}
 
 	// (while typing, Enter sends and Esc closes, whatever the chat key is)
@@ -5553,6 +5556,41 @@ void ClientInterface::iter()
 		editorWindow();
 	if (!singlePlayer && client->getLevel() && !(frontEnd && frontEnd->isOpen()))
 		chatDraw();
+	if (lockstepWaiting && client->getLevel())
+		if (const std::string text = lockstepWaiting(); !text.empty()) {
+			// under the top panel, in the middle
+			ImDrawList* fg = ImGui::GetForegroundDrawList();
+			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
+			const ImVec2 pos(std::floor((ImGui::GetIO().DisplaySize.x - size.x) * 0.5f), 120.0f);
+			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
+			fg->AddText(pos, IM_COL32(255, 230, 150, 255), text.c_str());
+		}
+	if (lockstepStopped && client->getLevel()) {
+		bool rejoinable = false;
+		std::string why = lockstepStopped(&rejoinable);
+		if (!why.empty()) {
+			why[0] = (char)toupper((unsigned char)why[0]);
+			// (the button says it)
+			if (const size_t menu = why.find("; join it again from the Multiplayer menu"); rejoinable && menu != std::string::npos)
+				why.erase(menu);
+			const ImVec2 display = ImGui::GetIO().DisplaySize;
+			ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.4f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+			ImGui::SetNextWindowSize(ImVec2(std::min(560.0f, display.x - 40.0f), 0.0f), ImGuiCond_Always);
+			if (ImGui::Begin(rejoinable ? "You left the game###lockstepStopped" : "The game stopped###lockstepStopped", nullptr,
+				ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
+				ImGui::TextWrapped("%s.", why.c_str());
+				ImGui::Spacing();
+				if (rejoinable) {
+					if (ImGui::Button("Join again"))
+						leaveAction = "rejoin";
+					ImGui::SameLine();
+				}
+				if (ImGui::Button("Main menu"))
+					leaveAction = "exit_to_menu";
+			}
+			ImGui::End();
+		}
+	}
 	if (settingsOn)
 		drawSettingsWindow(&settingsOn);
 	if (g_renderSettings.showFps) {

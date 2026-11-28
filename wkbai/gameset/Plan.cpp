@@ -50,8 +50,17 @@ struct PFNAction : PlanNodeBlueprint {
 
 struct PFNWaitFor : PlanNodeBlueprint {
 	struct State : PlanNodeState {
-		float endTime;
+		float endTime = 0.0f;
 	};
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
+		out.push_back(((const State*)state)->endTime);
+	}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
+		if (at >= in.size())
+			return false;
+		((State*)state)->endTime = (float)in[at++];
+		return true;
+	}
 	std::unique_ptr<ValueDeterminer> waitTime;
 	
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -91,6 +100,12 @@ struct PFNStartLoop : PlanNodeBlueprint {
 		PlanNodeSequence::State seqState;
 	};
 	PlanNodeSequence sequence;
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
+		sequence.saveState(&((const State*)state)->seqState, out);
+	}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
+		return sequence.loadState(&((State*)state)->seqState, in, at);
+	}
 	std::unique_ptr<ValueDeterminer> loopBreakCondition;
 
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -193,9 +208,20 @@ struct PFNNoOperation : PlanNodeBlueprint {
 struct PFNChooseAtRandom : PlanNodeBlueprint {
 	struct State : PlanNodeState {
 		PlanNodeSequence::State seqState;
-		uint32_t index;
+		uint32_t index = 0;
 	};
 	PlanNodeSequence sequence;
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
+		out.push_back(((const State*)state)->index);
+		sequence.saveState(&((const State*)state)->seqState, out);
+	}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
+		if (at >= in.size())
+			return false;
+		const uint32_t index = (uint32_t)in[at++];
+		((State*)state)->index = index < sequence.nodes.size() ? index : 0;
+		return sequence.loadState(&((State*)state)->seqState, in, at);
+	}
 
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		sequence.parse(gsf, gs, "END_CHOOSE_AT_RANDOM");
@@ -252,6 +278,21 @@ struct PFNIf : PlanNodeBlueprint {
 	};
 	std::unique_ptr<ValueDeterminer> condition;
 	PlanNodeSequence sequenceTrue, sequenceFalse;
+	// (the branch taken: 0 none yet, 1 true, 2 false)
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
+		const State* s = (const State*)state;
+		out.push_back(!s->chosenSequence ? 0 : s->chosenSequence == &sequenceTrue ? 1 : 2);
+		sequenceTrue.saveState(&s->seqStateTrue, out);
+		sequenceFalse.saveState(&s->seqStateFalse, out);
+	}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
+		State* s = (State*)state;
+		if (at >= in.size())
+			return false;
+		const int chosen = (int)in[at++];
+		s->chosenSequence = chosen == 1 ? (PlanNodeSequence*)&sequenceTrue : chosen == 2 ? (PlanNodeSequence*)&sequenceFalse : nullptr;
+		return sequenceTrue.loadState(&s->seqStateTrue, in, at) && sequenceFalse.loadState(&s->seqStateFalse, in, at);
+	}
 
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		condition.reset(ReadValueDeterminer(gsf, gs));
@@ -295,6 +336,12 @@ struct PFNEmbeddedPlan : PlanNodeBlueprint {
 		PlanNodeSequence::State seqState;
 	};
 	const PlanNodeSequence* embeddedPlan;
+	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
+		embeddedPlan->saveState(&((const State*)state)->seqState, out);
+	}
+	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
+		return embeddedPlan->loadState(&((State*)state)->seqState, in, at);
+	}
 
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		embeddedPlan = gs.plans.readPtr(gsf);
@@ -375,6 +422,24 @@ void PlanNodeSequence::reset(State* state) const
 {
 	state->currentNode = 0;
 	nodes[0]->reset(state->nodeStates[0]);
+}
+
+void PlanNodeSequence::saveState(const State* state, std::vector<double>& out) const
+{
+	out.push_back((double)state->currentNode);
+	for (size_t i = 0; i < nodes.size() && i < state->nodeStates.size(); i++)
+		nodes[i]->saveState(state->nodeStates[i], out);
+}
+
+bool PlanNodeSequence::loadState(State* state, const std::vector<double>& in, size_t& at) const
+{
+	if (at >= in.size())
+		return false;
+	state->currentNode = std::min((size_t)in[at++], nodes.size());
+	for (size_t i = 0; i < nodes.size() && i < state->nodeStates.size(); i++)
+		if (!nodes[i]->loadState(state->nodeStates[i], in, at))
+			return false;
+	return true;
 }
 
 bool PlanNodeSequence::execute(State* state, SrvScriptContext* ctx) const
