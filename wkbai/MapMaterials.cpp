@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapMaterials.h"
+#include "util/DetMath.h"
 #include "MapFolder.h"
 #include "terrain.h"
 #include "file.h"
@@ -786,7 +787,7 @@ namespace {
 				for (int oz = -1; oz <= 0; oz++)
 					for (int ox = -1; ox <= 0; ox++) {
 						const float a = H_(x + ox, z + oz), b = H_(x + ox + 1, z + oz), c = H_(x + ox + 1, z + oz + 1), d = H_(x + ox, z + oz + 1);
-						steep += std::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / TILE) * 0.25f;
+						steep += dm::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / TILE) * 0.25f;
 					}
 				slope[(size_t)z * gw + x] = steep * 180.0f / 3.14159265f;
 				float s = 0;
@@ -881,7 +882,7 @@ namespace {
 		drain.assign(NV, 0.0f);
 		{
 			float maxLog = 1;
-			for (size_t i = 0; i < NV; i++) maxLog = std::max(maxLog, std::log(acc[i]));
+			for (size_t i = 0; i < NV; i++) maxLog = std::max(maxLog, dm::log(acc[i]));
 			// a 3 x 3 blur, so a channel is a band, not a line of vertices
 			for (int z = 0; z < gh; z++)
 				for (int x = 0; x < gw; x++) {
@@ -891,7 +892,7 @@ namespace {
 						for (int ox = -1; ox <= 1; ox++) {
 							const int nx = x + ox, nz = z + oz;
 							if (nx < 0 || nz < 0 || nx >= gw || nz >= gh) continue;
-							s += std::log(acc[(size_t)nz * gw + nx]);
+							s += dm::log(acc[(size_t)nz * gw + nx]);
 							n++;
 						}
 					drain[(size_t)z * gw + x] = std::clamp(s / n / (maxLog * 0.75f), 0.0f, 1.0f);
@@ -926,7 +927,7 @@ namespace {
 				const size_t i = (size_t)z * gw + x;
 				if (moistFromLayer) { moist[i] = moistLayer[i]; continue; }
 				const float px = (x - E) * TILE, pz = (z - E) * TILE;
-				const float near = std::max({ seaWet * std::exp(-seaDist[i] / waterReach), std::exp(-freshDist[i] / waterReach), std::exp(-riverDist[i] / riverReach) });
+				const float near = std::max({ seaWet * dm::exp(-seaDist[i] / waterReach), dm::exp(-freshDist[i] / waterReach), dm::exp(-riverDist[i] / riverReach) });
 				const float valley = std::clamp((broad[i] - h[i]) / 12.0f, -1.0f, 1.0f);
 				moist[i] = std::clamp(moistBase + 0.55f * near + drainW * drain[i] + valleyW * valley + moistNoise * Fbm(px / 300, pz / 300, 3, seed ^ 0x6d6f6973u), 0.0f, 1.0f);
 			}
