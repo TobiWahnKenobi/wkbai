@@ -999,6 +999,18 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 			if (u && u->fullOfWater && !u->slopedWater && u->waterLevel > levels[i])
 				levels[i] = u->waterLevel;
 		}
+		// and off the lake's water down from its level at most OUTLET_SLOPE a metre, until it
+		// meets its own levels: a course leaving a lake below the lake's level had dropped up to a
+		// metre within a tile at its rim, its first stretch a flat patch apart from the lake (the
+		// user's play test of 3 Player Fallen City, 2026-11-28: "Something wrong with the lake
+		// draining river connection"). (Only up to its own levels: never higher than the lake.)
+		constexpr float OUTLET_SLOPE = 0.08f;
+		for (size_t i = 1; toLakes && i < levels.size(); i++) {
+			const float dx = way.points[i].x - way.points[i - 1].x, dz = way.points[i].z - way.points[i - 1].z;
+			const float eased = levels[i - 1] - OUTLET_SLOPE * std::sqrt(dx * dx + dz * dz);
+			if (eased > levels[i] && i < way.levels.size() && levels[i - 1] > way.levels[i - 1])
+				levels[i] = eased; // (the previous point raised to a lake's level, or eased from one)
+		}
 		// into a lake or the sea: at its level, never below it, and its points out on the lake's
 		// water at the lake's level (the river runs down into it, no ledge over it)
 		if (toLakes) {

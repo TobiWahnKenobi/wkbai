@@ -72,8 +72,8 @@ namespace {
 	constexpr float SLOPED_FALL_SLOPE = 0.8f;
 	// the water above a sloped river's fall runs at most this steeply (a lip), and both tiles are
 	// at least this deep (the channel, not its banks)
-	constexpr float SLOPED_FALL_GENTLE = 0.35f;
-	constexpr float SLOPED_FALL_DEPTH = 0.3f;
+	constexpr float SLOPED_FALL_GENTLE = 0.5f;
+	constexpr float SLOPED_FALL_DEPTH = 0.12f;
 }
 
 // A sloped river tile's surface: its slope's gradient (up, per unit) from its corners
@@ -1026,27 +1026,22 @@ void DiligentWaterfalls::Impl::build()
 					continue;
 				kind[z * W + x] = name.find('-') == std::string::npos ? 2 : 1;
 			}
-		// Not by a sloped river (Terrain::slopedSurface): its bed and banks are painted river (a
-		// map folder's river-bed rule), but its water is its own surface, with its own rapids. The
-		// painted tiles beside it had cascaded white water over the dry banks (the user's play test
-		// of 3 Player Fallen City, 2026-11-28: "What is this?")
+		// None on a map with sloped rivers (Terrain::slopedSurface: a map folder's waterways): its
+		// rivers' water is their own surface, with its own rapids, and its painted river ground is
+		// their bed and banks (the river-bed rule, its band as wide as the author makes it). The
+		// painted tiles beside them had cascaded white water over the dry banks, and with a wide
+		// bed band in flat stepped sheets 20-40 m out over them (the user's play tests of 3 Player
+		// Fallen City, 2026-11-28: "What is this?", "ragged edges everywhere"). The painted
+		// cascades are the original maps' rivers, which are only painted.
 		if (!terrain->slopedSurface.empty()) {
-			std::vector<int8_t> bySloped(W * H, 0);
-			for (int z = 0; z < H; z++)
-				for (int x = 0; x < W; x++)
-					if (terrain->getTile(x, z)->slopedWater)
-						for (int dz = -3; dz <= 3; dz++)
-							for (int dx = -3; dx <= 3; dx++)
-								if (x + dx >= 0 && z + dz >= 0 && x + dx < W && z + dz < H)
-									bySloped[(z + dz) * W + x + dx] = 1;
 			size_t cleared = 0;
 			for (int i = 0; i < W * H; i++)
-				if (kind[i] && bySloped[i]) {
+				if (kind[i]) {
 					kind[i] = 0;
 					cleared++;
 				}
 			if (cleared)
-				printf("Waterfalls: %zu painted river tiles by sloped rivers left to them\n", cleared);
+				printf("Waterfalls: %zu painted river tiles left to the sloped rivers (no painted cascades)\n", cleared);
 		}
 		auto at = [&](const std::vector<int8_t>& v, int x, int z) { return (x < 0 || z < 0 || x >= W || z >= H) ? (int8_t)0 : v[z * W + x]; };
 		std::vector<int8_t> steep(W * H, 0);
