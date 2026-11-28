@@ -1470,7 +1470,7 @@ namespace {
 				if (P.size() < 2) { warnings.push_back(rule + ": along: a \"line\" of two points or more"); continue; }
 				const auto corners = readObjects("corners");
 				const float spacing = std::max(2.0f, r.value("spacing", 10.0f)), gaps = std::clamp(r.value("gaps", 0.0f), 0.0f, 1.0f);
-				const float yawOff = r.value("yawOffset", 0.0f) * 3.14159265f / 180, maxSlope = r.value("maxSlopeDeg", 25.0f);
+				const float yawOff = r.value("yawOffset", 90.0f) * 3.14159265f / 180, maxSlope = r.value("maxSlopeDeg", 25.0f);
 				const float clear = corners.empty() ? spacing * 0.5f : std::max(spacing * 0.5f, r.value("cornerClearM", 6.0f));
 				uint32_t h = rs;
 				int pieces = 0, fallen = 0, cornersMade = 0;

@@ -212,7 +212,7 @@ TOOLS = [
      "or (in groups) near: bases with groups (per base), size (objects a group), spread m, distance [min, max] m, fair (default true: every base gets its groups "
      "at the same distances with the same objects, each nearer its own base than any other), and count (groups over the map). "
      "or (in a row) along: {line: [[x, z], ...], closed} with spacing m (10), gaps (the share fallen), corners (objects at the line's points: towers, gatehouses), "
-     "yawOffset degrees: pieces laid along the line, each turned to it (a fallen city's broken walls). "
+     "yawOffset degrees (90 by default: the game's wall pieces run along their own x): pieces laid along the line, each turned to it (a fallen city's broken walls). "
      "area: where the rule may put its objects, a region as the live ops take one ({circle: {at, radius}} | {rect: [x0, z0, x1, z1]} | {polygon: [[x, z], ...]} | {line: [[x, z], ...], width}) or a list of them (any); notArea: likewise, nowhere there; their borders wander by areaJitter m (default 40; 0: exact); count groups are drawn within the areas. objects may be containers (trees, deposits), props (e.g. Ruined Castle, Ruined Cathedral: a fallen city) or buildings (the Ruins), each of the Neutral Player; class (container | prop | building) when a name is in more than one. "
      "Objects never go on water, steep ground, a building or its neighbours, or a town (its city rectangles and two tiles round). "
      "rules replaces the list; add appends; remove takes ids; patch: {id: merge patch}.",

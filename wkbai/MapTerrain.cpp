@@ -1506,7 +1506,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	Grid cliffMax, cliffMin; // the coasts' cliffs, kept after the erosion
 	int coastCliffCut = 0;
 	Grid stackTop; // the coasts' sea stacks, kept after the erosion
-	int coastStacks = 0;
+	int coastStacks = 0, shoreHeaps = 0;
 	// 1. the base: the imported source layer, blended
 	if (terrain.contains("source") && terrain["source"].is_object()) {
 		Grid src;
@@ -2053,6 +2053,38 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (n[4] < h - 6) { g.v[i] = n[4]; coastTeeth++; }
 				}
 		}
+	// the shore's heaps: the erosion drops its sediment where the water reaches the sea, a row of
+	// mounds 4-5 m high along a beach coast, drawn as spikes on its edge (the user's third play test,
+	// step 17.9). Within 20 m of the sea a vertex standing 2 m and more over its 5 x 5 window's land
+	// (above the sea) is brought down to 1 m over it; the stacks are put back after.
+	shoreHeaps = 0;
+	if (hasSea) {
+		std::vector<uint8_t> nearSea(g.v.size(), 0);
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++)
+				if (g.at(x, z) < sea)
+					for (int dz = -4; dz <= 4; dz++)
+						for (int dx = -4; dx <= 4; dx++)
+							if (x + dx >= 0 && z + dz >= 0 && x + dx < gw && z + dz < gh) nearSea[(size_t)(z + dz) * gw + x + dx] = 1;
+		for (int pass = 0; pass < 3; pass++) {
+			const Grid before = g;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					const float v = before.v[i];
+					if (!nearSea[i] || v < sea + 1) continue;
+					float win[25];
+					int k = 0;
+					for (int dz = -2; dz <= 2; dz++)
+						for (int dx = -2; dx <= 2; dx++)
+							if ((dx || dz) && before.at(x + dx, z + dz) > sea + 1) win[k++] = before.at(x + dx, z + dz);
+					if (k < 8) continue;
+					std::nth_element(win, win + k / 2, win + k);
+					const float med = win[k / 2];
+					if (v > med + 2) { g.v[i] = med + 1; shoreHeaps++; }
+				}
+		}
+	}
 	// the sea stacks again: the erosion had slumped them into mounds
 	if (!stackTop.v.empty())
 		for (size_t i = 0; i < g.v.size(); i++)
@@ -2587,7 +2619,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		{
 			auto vert = [&](int x, int z) { return g.at(std::clamp(x, 0, m.gw() - 1), std::clamp(z, 0, m.gh() - 1)); };
 			auto spline = [](float a, float b, float c, float d, float t) {
-				return 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+				// (clamped between b and c, as the game draws it since step 17.9: Terrain::getSmoothHeight)
+				return std::clamp(0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), std::min(b, c), std::max(b, c));
 			};
 			auto smoothAt = [&](float px, float pz) {
 				const float gx = m.vx(px), gz = m.vz(pz);
@@ -2944,6 +2977,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
 	if (coastStacks) out["coastStacks"] = coastStacks;
 	if (coastTeeth) out["coastCliffTeeth"] = coastTeeth;
+	if (shoreHeaps) out["shoreHeapsLowered"] = shoreHeaps;
 	out["lakes"] = lakesJ;
 	out["handLayer"] = handAny ? "kept: heights.hand.png has edits, untouched" : "empty";
 	out["warnings"] = warnings;

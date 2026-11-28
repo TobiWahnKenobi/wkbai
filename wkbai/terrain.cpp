@@ -46,8 +46,11 @@ float Terrain::getSmoothHeight(float ipx, float ipz) const
 	auto at = [&](int x, int z) {
 		return getVertex(std::clamp(x, 0, (int)width), std::clamp(z, 0, (int)height));
 	};
+	// (kept between its two middle points, as the tessellated terrain's shader: no overshoot at a
+	// cliff's edge, the bumps along every cliff top; step 17.9)
 	auto spline = [](float a, float b, float c, float d, float t) {
-		return 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+		const float s = 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+		return std::clamp(s, std::min(b, c), std::max(b, c));
 	};
 	float row[4];
 	for (int k = -1; k <= 2; k++)

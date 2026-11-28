@@ -388,7 +388,11 @@ float GridHeight(int2 g)
 
 float CatmullRom(float a, float b, float c, float d, float t)
 {
-	return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+	// kept between its two middle points: at a sheer drop (a cliff's edge) the spline overshot, a
+	// ridge of bumps along every cliff top and a trench at its foot (the user's play test, step 17.9);
+	// Terrain::getSmoothHeight clamps the same
+	const float s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+	return clamp(s, min(b, c), max(b, c));
 }
 
 float SmoothHeight(float2 xz)
