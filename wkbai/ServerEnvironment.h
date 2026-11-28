@@ -325,6 +325,7 @@ private:
 	float nextUpdate = -1.0f;
 	float nextWindUpdate = -1.0f; // (saved on the "wind" line; below 0: not started)
 	bool windSent = false; // the clients were sent the wind on (not saved: a loaded game sends it again)
+	bool environmentSent = false; // sendPending sent the environment once (a game paused from its start)
 	void updateWind(Server& server);
 	float weatherEnds = 0.0f, nextLightning = 0.0f;
 	int resolvedYear = -1;

@@ -1155,6 +1155,12 @@ void ServerEnvironment::sendPending(Server& server)
 	}
 	if (windOn() && !windSent)
 		sendWind(server);
+	// (the day, the sun and the weather too: a game paused from its start had shown the save's
+	// light at noon whatever its hour)
+	if (enabled() && !environmentSent) {
+		send(server);
+		environmentSent = true;
+	}
 }
 
 void ServerEnvironment::updateTides(Server& server)

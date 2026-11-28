@@ -1702,7 +1702,11 @@ end
 -- The wind (Wind.h): on or off, where it blows from, how strong, whether it veers, its effects
 -- (in the skirmish table: the main chunk is at Lua's limit of 200 locals)
 skirmish.windTab = function()
-	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west" }
+	-- (by windFrom + 1: 1-8 the eight main points, 9-16 the ones between them; order: round the
+	-- compass, the button's steps)
+	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west",
+		"North-north-east", "East-north-east", "East-south-east", "South-south-east", "South-south-west", "West-south-west", "West-north-west", "North-north-west",
+		order = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 } }
 	local WIND_STRENGTHS = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" }
 	local WIND_STRENGTH_NOTES = {
 	"Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and",
@@ -1725,7 +1729,11 @@ skirmish.windTab = function()
 	if s.wind ~= 0 then
 		local lw = textWidth(FONT_LIST, "From", S)
 		drawText(FONT_LIST, X(170) - lw, Y(278), "From", WHITE, S)
-		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then s.windFrom = (s.windFrom + 1) % #WIND_FROM end
+		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then
+			for i, v in ipairs(WIND_FROM.order) do
+				if v == s.windFrom then s.windFrom = WIND_FROM.order[i % #WIND_FROM.order + 1] break end
+			end
+		end
 		lw = textWidth(FONT_LIST, "Strength", S)
 		drawText(FONT_LIST, X(170) - lw, Y(344), "Strength", WHITE, S)
 		if button(WIND_STRENGTHS[s.windStrength + 1], X(200), Y(332), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windStrength")) then

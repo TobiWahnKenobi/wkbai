@@ -172,7 +172,7 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "riverCurrents") riverCurrents = i != 0;
 	else if (name == "breakingIce") breakingIce = i != 0;
 	else if (name == "wind") wind = std::clamp(i, 0, 1);
-	else if (name == "windFrom") windFrom = std::clamp(i, 0, 8);
+	else if (name == "windFrom") windFrom = std::clamp(i, 0, 16);
 	else if (name == "windStrength") windStrength = std::clamp(i, 0, 5);
 	else if (name == "windVeers") windVeers = i != 0;
 	else if (name == "windEffects") windEffects = i != 0;

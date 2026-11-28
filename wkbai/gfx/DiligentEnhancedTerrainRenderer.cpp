@@ -1607,6 +1607,42 @@ float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos)
 // texture, the ripple map and the sky box (PS_FarSea, and the near water at the near ring's end).
 // What it mirrors of the frame: traced here (PS_FarSea, drawn after the frame's copy) or the near
 // water's own (seenIn).
+// The sun's (or the moon's) path on the sea far out, where the waves are smaller than a pixel:
+// not a mirror's single highlight (the far sea's had been: the reflection a point that vanished
+// as soon as it moved out from the near water, at sunset, the user's play test of 2026-11-28)
+// but the glitter of all the wave faces a pixel holds, the Cox-Munk slope distribution (variance
+// 0.003 + 0.00512 U, U the wind's speed in m/s), its peak where the half way between the view
+// and the light stands upright: the long column of a low sun. v towards the eye, l the light.
+float SunPath(float3 v, float3 l, float3 world)
+{
+	float windU = WindParams.z > 0 ? WindParams.z * 20 : 5;
+	float s2 = 0.003 + 0.00512 * windU;
+	// The wave faces the ripple map resolves at this pixel bend the surface (normal mapping):
+	// two layers drifting against each other, squeezed along the view (short streaks across
+	// it, as a low sun's path breaks up), scaled to the sea's slopes. What the map does not
+	// resolve (its mips average the slopes away far out) stays the distribution's spread, so
+	// the total slope variance is the wind's: glints flickering near the shore, the even glow
+	// of the horizon far out. (A steady column had not looked like water, the user's play test
+	// of 2026-11-28.)
+	float2 across = normalize(float2(-v.z, v.x) + 1e-4), along = float2(across.y, -across.x);
+	float2 p = float2(dot(world.xz, across), dot(world.xz, along) * 2.5) * 0.09;
+	// (three mip levels sharper than the screen asks: the glints shimmer on out to the horizon
+	// instead of averaging into a steady stripe; their flicker is the glitter's own)
+	float2 ma = normalTexture.SampleBias(cloudSampler, p + WaterRipples.xy * 1.7, -3).xy - 0.5;
+	float2 mb = normalTexture.SampleBias(cloudSampler, p * 1.37 + WaterRipples.zw * 2.3 + 0.37, -3).yx - 0.5;
+	float2 slope = (ma + mb * 0.7) * sqrt(s2) * 1.5;
+	float2 sxz = slope.x * across + slope.y * along;
+	float3 n = normalize(float3(-sxz.x, 1, -sxz.y));
+	float rest = max(s2 - dot(slope, slope), s2 * 0.35);
+	float3 hv = normalize(v + l);
+	float c = max(dot(hv, n), 1e-2);
+	float c2 = c * c;
+	float slopes = exp(-(1 - c2) / (c2 * rest)) / (3.14159 * rest * c2 * c2);
+	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
+	// (not capped flat: the glints' differences show, a steady white stripe had hidden them)
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035, 1.6) * step(-0.02, l.y);
+}
+
 float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float fresh)
 {
 	float3 v = normalize(FogCamera.xyz - world);
@@ -1616,6 +1652,10 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	float2 slope = (normalTexture.Sample(cloudSampler, ruv + WaterRipples.xy).xy - 0.5)
 		+ (normalTexture.Sample(cloudSampler, ruv * 2.1 + WaterRipples.zw).yx - 0.5) * 0.6;
 	slope *= 0.4 * (1 - far);
+	// (gone where a pixel holds many of them: their texels had aliased into a grid of lines
+	// running to the horizon, the user's play test of 2026-11-28; the glitter is SunPath's there)
+	if (trace)
+		slope *= saturate(1.5 - length(fwidth(ruv)) * 8);
 	float3 n = normalize(float3(slope.x, 1, slope.y));
 	float cloud = CloudLight(world);
 	float2 uv = world.xz * WaterParams.y;
@@ -1631,7 +1671,7 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	// 2026-11-12)
 	float4 seen = trace ? ScreenReflection(svpos, world, r) : seenIn;
 	sky = lerp(sky, seen.rgb, seen.a);
-	float glint = pow(saturate(dot(r, l)), 160) * 0.45 * cloud * (1 - seen.a * 0.7) * GlintLight();
+	float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, SunPath(v, l, world)) * cloud * (1 - seen.a * 0.7) * GlintLight();
 	// (a flood's mud on the rivers out there too: they had stayed blue, the play test of 2026-11-12)
 	body = MuddyWater(body, fresh);
 	return lerp(body, sky, fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh)) + glint * GlintTint();
@@ -1800,6 +1840,34 @@ float RiverNoise(float2 uv)
 
 // High water's pixels: the waves' normal with finer ripples on it (carried by the flow), the
 // sky and sun as on Low, and foam on the crests and in the surf, broken up by the ripple map
+// The surf and the swash with the lobby's wind (WaveRegions[0].w): on the shores the waves run
+// onto (their way against the way to the shore, from the coast distance's slope) and as strong as
+// the waves are there (the regions' heights by the wind, WaveGain); a shore in the lee, or a calm,
+// only a thin lap at the waterline. Without the wind as before (1, 1). The user's play test of
+// 2026-11-28: the shore waves had run in on every shore, whatever the wind.
+float2 ShoreSurf(float2 base, float2 tuv)
+{
+	if (WaveRegions[0].w <= 0)
+		return float2(1, 1);
+	float4 r0 = waveRegions0.Sample(inpSampler, tuv), r1 = waveRegions1.Sample(inpSampler, tuv);
+	float weights[8] = { r0.x, r0.y, r0.z, r0.w, r1.x, r1.y, r1.z, r1.w };
+	weights[0] += saturate(1 - dot(r0, 1) - dot(r1, 1));
+	float2 way = float2(0, 0);
+	float height = 0;
+	[unroll] for (int r = 0; r < 8; r++) {
+		way += weights[r] * (WaveGain[r].x * WaveRegions[r].xy + WaveGain[r].z * WaveRegionsB[r].xy);
+		height += weights[r] * max(WaveGain[r].x, WaveGain[r].z) * WaveRegions[r].z;
+	}
+	// the way to the shore: down the coast distance (larger out at sea)
+	float du = 2.5 * BlobParams.y, dv = 2.5 * BlobParams.z;
+	float2 g = float2(coastTexture.Sample(inpSampler, tuv + float2(du, 0)) - coastTexture.Sample(inpSampler, tuv - float2(du, 0)),
+		coastTexture.Sample(inpSampler, tuv + float2(0, dv)) - coastTexture.Sample(inpSampler, tuv - float2(0, dv)));
+	float facing = dot(g, g) > 1e-8 && dot(way, way) > 1e-6 ? dot(normalize(way), -normalize(g)) : 0;
+	float exposed = smoothstep(-0.05, 0.5, facing);
+	float strength = saturate(height) * (0.6 + 0.4 * saturate(height - 1));
+	return float2(exposed * strength * 1.15, lerp(0.25, 1, exposed * saturate(height)));
+}
+
 float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 {
 	float2 base = input.Base;
@@ -1884,8 +1952,18 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float3 l = normalize(SunDirection);
 	float3 r = reflect(-v, n);
 	float fresnel = 0.02 + 0.98 * pow(1 - saturate(dot(n, v)), 5);
-	// the sun's light: the clouds' shadow and the ray-traced one (a third left)
-	float cloud = CloudLight(input.World) * lerp(0.35, 1, RtSunMask(input.Pos));
+	// the sun's light: the clouds' shadow and the shadows of what stands between the sun and the
+	// water's surface. The ray-traced mask is the depth pre-pass's, which holds the bed under the
+	// water, not its surface: at a low sun the bed's own bumps shaded it in tile-sized blocks over
+	// the sea (the user's play test of 2026-11-28, "harsh blocky ocean shadows"). So the surface
+	// is looked up in the sun's shadow map (four samples a unit apart: soft), and the mask counts
+	// only where the water is so shallow that the bed is the surface; a third of the light left.
+	float sunSeen = 1;
+	if (ShadowParams.x != 0)
+		sunSeen = (StaticShadowSample(input.World.xz + float2(0.7, 0.3), input.World.y) + StaticShadowSample(input.World.xz - float2(0.7, 0.3), input.World.y)
+			+ StaticShadowSample(input.World.xz + float2(-0.3, 0.7), input.World.y) + StaticShadowSample(input.World.xz + float2(0.3, -0.7), input.World.y)) * 0.25;
+	sunSeen *= lerp(RtSunMask(input.Pos), 1, smoothstep(0.1, 0.6, depth));
+	float cloud = CloudLight(input.World) * lerp(0.35, 1, sunSeen);
 	// the water's own colour: turquoise in the shallows to a deep blue, a little of the map's
 	// water texture, lit by the sun through the surface
 	float2 uv = base * WaterParams.y;
@@ -1920,8 +1998,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * smoothstep(0.15, 0.7, noise) * lerp(0.35, 1.2, foamPatch) * sea;
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
-	float surf = saturate((sin(depth * 3 + GrassParams.z * 1.6) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea;
-	float swash = smoothstep(0.25, 0.0, depth);
+	// (with the lobby's wind: on the shores the waves run onto, as strong as they are, ShoreSurf)
+	float2 surfBy = ShoreSurf(base, tuv);
+	float surf = saturate((sin(depth * 3 + GrassParams.z * 1.6) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * surfBy.x;
+	float swash = smoothstep(0.25, 0.0, depth) * surfBy.y;
 	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
@@ -3761,8 +3841,37 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 		signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, variable)->Set(tex->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	};
 	const uint32_t W = terrain->width, H = terrain->height;
-	put(flowMap, "water flow map", "flowTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, flow.data());
-	put(seaMap, "open sea map", "seaTexture", W, H, TEX_FORMAT_R8_UNORM, 1, sea.data());
+	// The open sea's share and the rivers' (the flow map's alpha) softened over a few tiles of
+	// the water: per tile they step from 0 to 1, and the bilinear filter turned a diagonal edge
+	// between a river's mouth and the sea into a sawtooth, the river's ripples ending in it (the
+	// user's play test of 2026-11-28). Three passes of a 3 x 3 mean over the water tiles.
+	std::vector<uint8_t> flowSoft = flow, seaSoft = sea;
+	{
+		auto isWater = [&](int x, int z) { return x >= 0 && z >= 0 && x < (int)W && z < (int)H && terrain->getTile(x, z)->fullOfWater; };
+		auto soften = [&](std::vector<uint8_t>& v, int stride, int channel) {
+			for (int pass = 0; pass < 3; pass++) {
+				std::vector<uint8_t> next = v;
+				for (int z = 0; z < (int)H; z++)
+					for (int x = 0; x < (int)W; x++) {
+						if (!isWater(x, z))
+							continue;
+						int sum = 0, n = 0;
+						for (int dz = -1; dz <= 1; dz++)
+							for (int dx = -1; dx <= 1; dx++)
+								if (isWater(x + dx, z + dz)) {
+									sum += v[((size_t)(z + dz) * W + x + dx) * stride + channel];
+									n++;
+								}
+						next[((size_t)z * W + x) * stride + channel] = (uint8_t)((sum + n / 2) / n);
+					}
+				v.swap(next);
+			}
+		};
+		soften(flowSoft, 4, 3);
+		soften(seaSoft, 1, 0);
+	}
+	put(flowMap, "water flow map", "flowTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, flowSoft.data());
+	put(seaMap, "open sea map", "seaTexture", W, H, TEX_FORMAT_R8_UNORM, 1, seaSoft.data());
 	{
 		// r the sloped rivers' rapids, g the designed current (BuildDesignedCurrent)
 		std::vector<uint8_t> rapids((size_t)W * H * 2, 0);
@@ -3860,8 +3969,10 @@ void DiligentEnhancedTerrainRenderer::Impl::writeWaves(IRenderDevice* device, ID
 	if (g_wind.on && !waveWaters.kind.empty())
 		waveField.update(waveWaters, true, g_wind.dir.x, g_wind.dir.z, g_wind.speed, dt);
 	// the original's waves: per region its way (x, z) and height; with the lobby's wind each of
-	// the two wind seas' way (60% along it, as before: the design's local seas keep some of their
-	// own), and its height and length (WindWaves.h); without it the original's as they were
+	// the two wind seas' way (the wind's: the design's own way mixed in, 40% as before the wind
+	// simulation, had turned them well off the wind where the two differ, and a new way set in
+	// the F9 panel hardly showed, the user's play test of 2026-11-28), and its height and length
+	// (WindWaves.h); without it the original's as they were
 	const int lastRegion = std::max(waveWaters.regions - 1, 0);
 	for (int r = 0; r < WaterDesign::MAX_SEA_REGIONS; r++) {
 		const WaterDesign::SeaRegion& s = r < (int)seas.size() ? seas[r] : seas[0];
@@ -3870,17 +3981,15 @@ void DiligentEnhancedTerrainRenderer::Impl::writeWaves(IRenderDevice* device, ID
 			float x = std::cos(a), z = std::sin(a);
 			float gain = slot ? 0.0f : 1.0f, len = 1.0f;
 			if (g_wind.on) {
-				x = 0.4f * x + 0.6f * waveField.sea[slot].dirX;
-				z = 0.4f * z + 0.6f * waveField.sea[slot].dirZ;
-				const float l = std::sqrt(x * x + z * z);
-				if (l > 1e-3f) { x /= l; z /= l; }
-				else { x = waveField.sea[slot].dirX; z = waveField.sea[slot].dirZ; }
+				x = waveField.sea[slot].dirX;
+				z = waveField.sea[slot].dirZ;
 				waveField.look(slot, std::min(r, lastRegion), gain, len);
 			}
 			float* d = waves + (slot ? REGIONS_B : REGIONS) + r * 4;
 			d[0] = x;
 			d[1] = z;
 			d[2] = s.waves;
+			d[3] = g_wind.on ? 1.0f : 0.0f; // (the shore's surf by the waves' way and height: ShoreSurf)
 			waves[GAIN + r * 4 + slot * 2] = gain;
 			waves[GAIN + r * 4 + slot * 2 + 1] = len;
 		}

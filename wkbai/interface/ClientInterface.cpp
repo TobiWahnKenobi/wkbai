@@ -3257,12 +3257,17 @@ void ClientInterface::drawEnvironmentDebug()
 		if (ImGui::Checkbox("Wind", &windOn))
 			send("wind", windOn ? 1.0f : 0.0f);
 		ImGui::BeginDisabled(!client->windActive);
-		static const char* const froms[] = { "Random", "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+		// (round the compass; the settings' numbers: 1-8 the main points, 9-16 between them)
+		static const char* const froms[] = { "Random", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
+		static const int fromSetting[17] = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 };
 		static const char* const strengths[] = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" };
-		int from = std::clamp(es.windFrom, 0, 8), strength = std::clamp(es.windStrength, 0, 5);
+		int from = 0, strength = std::clamp(es.windStrength, 0, 5);
+		for (int k = 0; k < 17; k++)
+			if (fromSetting[k] == es.windFrom)
+				from = k;
 		ImGui::SetNextItemWidth(110);
-		if (ImGui::Combo("From", &from, froms, 9))
-			send("windFrom", (float)from);
+		if (ImGui::Combo("From", &from, froms, 17))
+			send("windFrom", (float)fromSetting[from]);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(130);
 		if (ImGui::Combo("Strength", &strength, strengths, 6))

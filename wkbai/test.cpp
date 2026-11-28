@@ -12594,7 +12594,17 @@ void Test_Wind()
 		}
 	}
 	check("settings text round trip", back.wind == 1 && back.windFrom == 7 && back.windStrength == 4 && !back.windVeers && back.windEffects && back.windSeed == 4242);
-	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 12); c.apply("windStrength", -3); return c.windFrom == 8 && c.windStrength == 0; }());
+	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 20); c.apply("windStrength", -3); return c.windFrom == 16 && c.windStrength == 0; }());
+	check("between the main points: north-north-east 22.5, north-north-west 337.5 degrees", [] {
+		EnvironmentSettings c;
+		c.apply("windFrom", 9);
+		const Vector3 a = WindPrevailing(c);
+		c.apply("windFrom", 16);
+		const Vector3 b = WindPrevailing(c);
+		c.apply("windFrom", 1);
+		const Vector3 n = WindPrevailing(c);
+		return std::abs(a.dot(n) - 0.92388f) < 1e-3f && std::abs(b.dot(n) - 0.92388f) < 1e-3f && a.dot(b) < 0.75f;
+	}());
 
 	// fixed: from the west (7), not veering: it blows to the east (+x), the same at any time
 	{

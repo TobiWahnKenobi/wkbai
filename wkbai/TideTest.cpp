@@ -279,6 +279,20 @@ void Test_Tides()
 			printf("TIDES shot %s: moon %d, %.2f h, wind %d: tide %.2f m, saved %d to %s\n", sh.name, sh.phase, sh.hour, sh.wind, m.range[0] * t->tideShape[0],
 				(int)server.saveGame(file.c_str()), file.c_str());
 		}
+		// the sun low over the sea, with day and night on, in a breeze from the west: its path on
+		// the water from the near water out to the far sea (the user's play test of 2026-11-28)
+		env.debugSet(server, "dayNight", 1.0f);
+		env.debugSet(server, "weather", 0.0f); // (clear: the sun's light on the water)
+		env.debugSet(server, "wind", 1.0f);
+		env.debugSet(server, "windStrength", 3.0f);
+		env.debugSet(server, "windFrom", 7.0f);
+		run(60.0f); // (the wind eases to its strength)
+		for (const auto& [name, before] : { std::pair<const char*, float>{ "sun_low", -0.6f }, { "sun_setting", -0.15f } }) {
+			env.debugSet(server, "sunset", before);
+			run(1.0f); // (a 20-minute day: a game second is a minute)
+			const std::string file = folder + "\\tide_" + name + ".sav";
+			printf("TIDES shot %s: %.2f h before sunset, saved %d to %s\n", name, -before, (int)server.saveGame(file.c_str()), file.c_str());
+		}
 		printf("TIDES a picture run (tideShots): the checks after this are left out\n");
 		return;
 	}
