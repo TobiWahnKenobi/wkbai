@@ -1248,6 +1248,123 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 		}
 }
 
+// The winter's work (improvement 6, WKB_MINOFF 268435456 off). With the seasons and "farmersWinter"
+// the farmers go in at winter's first dusk and stay until spring (PeasantLodging.h): the fields
+// give nothing then, and a farmer indoors only gives the winter's share of its support (a quarter
+// in a normal winter, none in a harsh one). The Kingmaker left every farmer on the farms, so a
+// third or more of the peasants sat out the whole season. Now, from half a day before winter until
+// spring, Labour keeps on the farms only as many farmers as the winter's support needs to feed the
+// people (Food Consumption), and holds the rest as woodcutters (gold miners while Economy asks for
+// gold); in spring they go back to the scripts. Without random numbers; the held ones are saved.
+void WinterWork(Government& g, std::map<uint32_t, float>& workers)
+{
+	Server& srv = g.server;
+	ServerGameObject* me = g.player();
+	if (!me)
+		return;
+	AIController& ai = me->aiController;
+	const EnvironmentSettings& es = srv.environment.settings;
+	const float now = g.now();
+	auto releaseAll = [&](const char* why) {
+		if (!workers.empty())
+			g.log(LABOUR, "the winter's %zu woodcutters back to the scripts (%s)", workers.size(), why);
+		for (const auto& [id, since] : workers)
+			ai.ministryHeld.erase(id);
+		workers.clear();
+	};
+	if ((MinOff() & 268435456) || !es.seasons || !es.farmersWinter) {
+		releaseAll("off");
+		return;
+	}
+	// the season and how much of it is left (as ServerEnvironment::winterAhead)
+	const float elapsed = es.seasonsElapsed(now);
+	const float into = elapsed - std::floor(elapsed);
+	const int season = ((int)std::floor(elapsed) + es.startSeason) % 4;
+	const float left = (1.0f - into) * es.seasonLengthS();
+	// (half a day before: a night falling into winter keeps its farmers in until spring)
+	const float before = es.dayNight ? 0.5f * es.dayLengthS() : 30.0f;
+	const bool winterSoon = season == 3 || (season == 2 && left < before);
+	if (!winterSoon) {
+		releaseAll("spring");
+		return;
+	}
+	// the dead let go; those whose work ran out get another tree
+	g_items.update(srv.gameSet.get());
+	ServerGameObject* palace = AIUtil::Palace(me);
+	const Vector3 home = palace ? palace->position : me->playerStartCameraPosition;
+	for (auto it = workers.begin(); it != workers.end();) {
+		ServerGameObject* p = srv.findObject(it->first);
+		if (!p || p->deleted) {
+			ai.ministryHeld.erase(it->first);
+			it = workers.erase(it);
+			continue;
+		}
+		if (!Lodged(p) && p->isInteractable() && !p->orderConfig.getCurrentOrder())
+			if (ServerGameObject* tree = FindWork(srv, p, g_items.chop, "Tree", p->position, 150.0f))
+				srv.gameSet->commands[g_items.chop].execute(p, tree, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		++it;
+	}
+	// the farmers: on the farms now (not lodged) and indoors for the winter already
+	static const GameSet* of = nullptr;
+	static int farmingCat = -1, consumptionItem = -1, supportEq = -1;
+	if (of != srv.gameSet.get()) {
+		of = srv.gameSet.get();
+		farmingCat = of->orderCategories.names.getIndex("Order Farming");
+		consumptionItem = of->items.names.getIndex("Food Consumption");
+		supportEq = of->equations.names.getIndex("Support by Total Farmers by Player");
+	}
+	if (farmingCat < 0 || consumptionItem < 0 || supportEq < 0)
+		return;
+	std::vector<ServerGameObject*> farming;
+	for (ServerGameObject* p : AIUtil::Peasants(me)) {
+		const Order* o = p->orderConfig.getCurrentOrder();
+		if (o && o->blueprint->category == farmingCat && !Lodged(p) && p->isInteractable() && !ai.ministryHeld.count(p->id))
+			farming.push_back(p);
+	}
+	const int indoors = srv.environment.lodging.farmersOf(me->id);
+	const int all = (int)farming.size() + indoors;
+	if (farming.empty())
+		return;
+	// how many the winter's support needs: the support each gives (the equation over the farmers) at
+	// the winter's share, against what the people eat
+	int severity = 1;
+	srv.environment.winterAhead(now, &severity);
+	const float scale = ServerEnvironment::WinterSupport(severity);
+	SrvScriptContext ctx(&srv, me);
+	const float support = srv.gameSet->equations[supportEq]->eval(&ctx);
+	const float each = support / (float)all * scale;
+	const float eat = me->getItem(consumptionItem);
+	const int keep = each > 0.0f ? std::min(all, (int)std::ceil(eat * Tune("winterKeep", 1.5f) / each)) : 0;
+	const int take = std::max(0, (int)farming.size() - std::max(0, keep - indoors));
+	if (take == 0)
+		return;
+	// the farthest from home first (the near ones keep the farms by the town)
+	std::stable_sort(farming.begin(), farming.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+		const float da = (a->position - home).sqlen2xz(), db = (b->position - home).sqlen2xz();
+		return da != db ? da > db : a->id < b->id; });
+	const bool goldAsked = Tune("winterGold", 0.0f) > 0.0f && g.board.find(ECONOMY, "workers.gold") != nullptr;
+	int sent = 0;
+	for (ServerGameObject* p : farming) {
+		if (sent >= take)
+			break;
+		ServerGameObject* work = goldAsked ? FindWork(srv, p, g_items.mineGold, "Gold", home, 300.0f) : nullptr;
+		const int cmd = work ? g_items.mineGold : g_items.chop;
+		if (!work)
+			work = FindWork(srv, p, g_items.chop, "Tree", p->position, 150.0f);
+		if (!work || !g.board.assign(p->id, ECONOMY, now, 600.0f, false))
+			continue;
+		srv.gameSet->commands[cmd].execute(p, work, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		ai.ministryHeld.insert(p->id);
+		workers[p->id] = now;
+		sent++;
+	}
+	if (sent) {
+		g.board.report("labour.winterWorkers", g.board.get("labour.winterWorkers") + sent);
+		g.log(LABOUR, "winter: %d farmers to the %s (%d farmers, %d indoors, keeping %d for %.0f eaten, %.2f each)",
+			sent, goldAsked ? "gold and wood" : "wood", all, indoors, keep, eat, each);
+	}
+}
+
 std::unique_ptr<Department> MakeBuilders() { return std::make_unique<Builders>(); }
 std::unique_ptr<Department> MakeResearch() { return std::make_unique<Research>(); }
 

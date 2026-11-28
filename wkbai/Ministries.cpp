@@ -157,18 +157,28 @@ namespace {
 			lastSoldiers = soldiers;
 			// the cap, the idle, the gold miners Economy asks for (MinistryEconomy.cpp)
 			LabourActs(g, goldMiners);
+			// the winter's work (improvement 6): the farmers the winter doesn't need to the wood
+			WinterWork(g, winterWorkers);
 		}
 		std::map<uint32_t, float> goldMiners; // peasant id -> since when
+		std::map<uint32_t, float> winterWorkers; // peasant id -> since when
 		void save(const Government&, std::vector<std::string>& lines) const override {
 			lines.push_back("last " + std::to_string(lastPeasants) + " " + std::to_string(lastIdle) + " " + std::to_string(lastSoldiers));
 			for (const auto& [id, since] : goldMiners)
 				lines.push_back("gold " + std::to_string(id) + " " + Num(since));
+			for (const auto& [id, since] : winterWorkers)
+				lines.push_back("winter " + std::to_string(id) + " " + Num(since));
 		}
 		void load(Government& g, const std::string& line) override {
 			unsigned id = 0;
 			float since = 0.0f;
 			if (sscanf(line.c_str(), "gold %u %f", &id, &since) == 2) {
 				goldMiners[id] = since;
+				if (ServerGameObject* p = g.player())
+					p->aiController.ministryHeld.insert(id);
+			}
+			else if (sscanf(line.c_str(), "winter %u %f", &id, &since) == 2) {
+				winterWorkers[id] = since;
 				if (ServerGameObject* p = g.player())
 					p->aiController.ministryHeld.insert(id);
 			}
