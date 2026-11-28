@@ -2247,6 +2247,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						if (!clash && &o != &f && o.kind == "river" && o.shape.kind == Shape::LINE) clash = Nearest(o.shape, q).d < 30;
 					for (const Feature& o : heads)
 						if (!clash && o.index / 10 != 10000 + f.index) clash = Nearest(o.shape, q).d < 30;
+					// (nor onto a rill of its own river, once clear of their shared source: climbing the
+					// steepest way, two rills had met on one line and run as one, two waterways on top
+					// of each other; the ebb-and-tide session's finding, step 17.9)
+					for (const Feature& o : heads)
+						if (!clash && o.index / 10 == 10000 + f.index && walked >= 30) clash = Nearest(o.shape, q).d < 25;
 					if (clash) break;
 					if (hq < h + 0.3f) { if (++flat >= 2) break; } else flat = 0;
 					h = std::max(h, hq);
@@ -2255,6 +2260,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 				while (flat-- > 0 && path.size() > 1) path.pop_back();
 				if (path.size() < 5) continue;
+				// (a rill whose top lies by a sibling's runs along it: left out)
+				bool twin = false;
+				for (const Feature& o : heads)
+					if (o.index / 10 == 10000 + f.index && !o.shape.pts.empty()) twin = twin || Len(o.shape.pts.front() - path.back()) < 30;
+				if (twin) continue;
 				// (smoothed: on a steep face the trace could fold back on itself, a hairpin the water
 				// check read as a rise)
 				for (int pass = 0; pass < 3; pass++) {

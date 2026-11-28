@@ -237,7 +237,22 @@ void Test_MapReference()
 			rills++;
 			good += !ww.contains("rises") && !ww.contains("mouthOnLand") && ww.value("wetShare", 0.0) >= 0.8;
 		}
-		check("headwaters", rills == 2 && good == 2, std::to_string(good) + " of " + std::to_string(rills) + " spring rills wet, falling and joining the stream");
+		// (and no two on top of each other: two rills climbing the steepest way had met on one line, two
+		// waterways on one course; their tops 30 m apart at least)
+		float topsApart = 1e9f;
+		{
+			std::ifstream wf(folder / "water.json", std::ios::binary);
+			const json wj = json::parse(wf, nullptr, false);
+			std::vector<std::pair<float, float>> tops;
+			for (const json& ww : wj.value("waterways", json::array()))
+				if (ww.value("by", "").rfind("terrain:in-spring-", 0) == 0 && !ww["points"].empty())
+					tops.push_back({ ww["points"][0][0].get<float>(), ww["points"][0][1].get<float>() });
+			for (size_t a = 0; a < tops.size(); a++)
+				for (size_t b = a + 1; b < tops.size(); b++)
+					topsApart = std::min(topsApart, std::hypot(tops[a].first - tops[b].first, tops[a].second - tops[b].second));
+		}
+		check("headwaters", rills >= 1 && good == rills && topsApart >= 30, std::to_string(good) + " of " + std::to_string(rills)
+			+ " spring rills wet, falling and joining the stream" + (rills > 1 ? ", their tops " + Fmt(topsApart) + " m apart" : std::string()));
 		// 10. the mouths: the stream into the lake reaches it; the one stopping on dry land is reported
 		const json in = waterway("terrain:in"), shortW = waterway("terrain:short");
 		check("mouths", !in.empty() && !in.contains("mouthOnLand") && shortW.contains("mouthOnLand") && !waterway("terrain:bend").contains("mouthOnLand"),
