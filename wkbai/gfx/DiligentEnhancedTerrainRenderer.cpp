@@ -1921,17 +1921,30 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	return IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog)), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
 }
 
+// The ground's Fresnel (RenderSettings::terrainFresnel; the terrain's textures have no
+// material maps): a rough dielectric's reflection of the sky, Schlick's term with F0 0.04 times
+// the setting's strength (CloudSkyUp.w, 0: off), towards the sky's colour along the mirror
+// direction, as much as the point sees of the sky. Grazing slopes and the far ground take a
+// sheen of the sky; ground seen from above keeps its colour.
+float3 TerrainFresnel(float3 c, float3 pos, float3 n, float vis)
+{
+	if (CloudSkyUp.w == 0)
+		return c;
+	float3 v = normalize(FogCamera.xyz - pos);
+	float f = (0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5)) * CloudSkyUp.w;
+	float3 r = reflect(-v, n);
+	float3 sky = FogSky[48].w != 0 ? SkyReflect(r) : lerp(CloudSkyHorizon.rgb, CloudSkyUp.rgb, saturate(r.y));
+	return lerp(c, sky * vis, f);
+}
+
 // Grass (RenderSettings::grass): one instance per blade, three triangles from SV_VertexID (a
 // base, a narrower middle, the tip), leaning its own way and swaying in the wind, shrinking to
 // nothing over the last 30% of the grass distance. A blade is drawn while its random value
 // (the colour's alpha) is below the density share, so the density slider works at once.
-// Shading is physically based, with values for grass leaves: a waxy dielectric cuticle
-// (F0 0.04, roughness 0.6) over a diffuse, translucent blade. It gets the sun through its own
-// normal (wrapped a little, as leaves scatter light inside), light through the blade where its
-// other side faces the sun (about 30% transmits; more looking into the sun through it), the
-// sky's colour as ambient, darker towards
-// the root where the blades shade each other, a GGX highlight, the clouds, static and blob
-// shadows and fires.
+// A blade's colour is the ground's under it (TerrainGrassBuilder::groundColour) and its light
+// the ground's (PS_Grass), shaped a little along and across the blade: a sunny side, a root
+// shaded by the blades around, light through it looking into the sun, a faint GGX highlight of
+// the waxy cuticle (F0 0.04, roughness 0.6), fires.
 struct GRASS_OUTPUT
 {
 	float4 Pos : SV_POSITION;
@@ -2049,51 +2062,55 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	float3 albedo = WeatherGround(input.Colour.rgb, input.World, float3(0, 1, 0));
 	float nl = saturate(dot(n, l)), nv = max(dot(n, v), 1e-3);
 	float wrapped = saturate((dot(n, l) + 0.25) / 1.25);
-	// light through the blade: about 30% of what falls on its other side, diffusely, and more
-	// when looking towards the sun through it
-	float transmitted = saturate(-dot(n, l)) * 0.3 + pow(saturate(dot(-v, l)), 3) * 0.2;
-	// GGX highlight of the cuticle: F0 0.04, roughness 0.6
+	// The blades are lit with the ground's own light (ShadeTerrain's terms for flat ground: its
+	// sun, sky, bounce, masks and Fresnel), only shaped a little along and across the blade, so
+	// a meadow and the ground between and beyond its blades read as one surface at any distance.
+	// With a light of their own (the sun through the blade's normal, a third of a fog-coloured
+	// sky) they had come out far darker than the ground, worst under an overcast sky (the 17.9
+	// play test of 2026-11-28).
+	const float3 up = float3(0, 1, 0);
+	float sunVis, groundSun;
+	float3 ambient = 0;
+	float skyVis = 1;
+	if (SkyOccRegion.w != 0) {
+		skyVis = SkyVisibility(input.World, false);
+		float stat = StaticShadowLight(input.World);
+		float lit = ShadowParams.x != 0 ? saturate((stat - ShadowParams.y) / max(1 - ShadowParams.y, 1e-3)) : 1;
+		float blob = BlobLight(input.World);
+		float fill = saturate(normalize(float3(-SunDirection.x, 1.3, -SunDirection.z)).y);
+		float3 skyLight = SkyAmbient(up) * skyVis * (0.25 + 0.85 * fill);
+		float3 bounce = GIRegion.w != 0 ? BounceLight(input.World, up, skyVis)
+			: albedo * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y;
+		sunVis = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun * (1 - SkyOccLight.x) * 1.05;
+		groundSun = saturate(SunDirection.y);
+		ambient = (SkyOccLight.x * skyLight * lerp(1, blob, 0.5) + bounce) * AoMask(input.Pos);
+	}
+	else {
+		// the original's light: no ambient, faces away from the sun keep a third (BumpOn & 2)
+		sunVis = shadow * lerp(ShadowParams.y, 1, rtSun) * AoMask(input.Pos);
+		groundSun = (BumpOn & 2) ? max(SunDirection.y, 1.0 / 3.0) : saturate(SunDirection.y);
+	}
+	// the blade's shape on the ground's light: its sunny side up to 15% brighter, its other side
+	// as much darker, the root a little shaded by the blades around; light through the blade when
+	// looking towards the sun through it
+	float sunShape = lerp(0.85, 1.15, wrapped) * lerp(0.85, 1.05, input.Up) + pow(saturate(dot(-v, l)), 3) * 0.15;
+	float ambShape = lerp(0.75, 1.05, input.Up);
+	// GGX highlight of the cuticle: F0 0.04, roughness 0.6, faint (the ground's sheen is its Fresnel)
 	const float a = 0.36, a2 = a * a, k = a / 2;
 	float3 h = normalize(l + v);
 	float nh = saturate(dot(n, h)), vh = saturate(dot(v, h));
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
-	float vis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
+	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
 	float f = 0.04 + 0.96 * pow(1 - vh, 5);
-	float specular = d * vis * f * nl / 4;
-	// the sky above as ambient (the sky box's colours with the water's detail on, else the fog)
-	float3 sky = WaterSkyUp.w != 0 ? lerp(WaterSkyHorizon.rgb, WaterSkyUp.rgb, saturate(n.y)) : FogColor.rgb;
-	float occlusion = lerp(0.35, 1.0, input.Up) * SkyVisibility(input.World, false) * AoMask(input.Pos);
-	float3 c = albedo * ((wrapped * 0.75 + transmitted) * shadow + sky * 0.3 * occlusion) + specular * shadow
+	float specular = d * gvis * f * nl / 4 * 0.5;
+	float3 c = albedo * (sunVis * groundSun * sunShape + ambient * ambShape) + specular * sunVis
 		+ albedo * FireLight(input.World, n);
-	// never much darker than the ground under it: seen edge-on from low down, a blade's side away
-	// from the sun still gets the light bounced up from the sunlit meadow around it
-	float ground = max(SunDirection.y, 1.0 / 3.0) * shadow;
-	c = max(c, albedo * ground * lerp(0.7, 0.9, input.Up));
-	// the ray-traced shadow: the blades' own light dimmed as the ground's there (its static
-	// shadows' light left), so they keep their light and dark (on the sun's terms alone the
-	// blades in a shadow took the floor above: one flat patch, or nearly black)
-	c *= lerp(ShadowParams.y, 1, rtSun);
+	c = TerrainFresnel(c, input.World, up, skyVis);
 	// Ultra's lamps and windows (DirectWindowLight), not in the sun's shadow
 	if (GIRegion.w != 0)
 		c += CastLightOn(albedo, DirectWindowLight(input.World, n));
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), 1);
-}
-
-// The ground's Fresnel (RenderSettings::terrainFresnel; the terrain's textures have no
-// material maps): a rough dielectric's reflection of the sky, Schlick's term with F0 0.04 times
-// the setting's strength (CloudSkyUp.w, 0: off), towards the sky's colour along the mirror
-// direction, as much as the point sees of the sky. Grazing slopes and the far ground take a
-// sheen of the sky; ground seen from above keeps its colour.
-float3 TerrainFresnel(float3 c, float3 pos, float3 n, float vis)
-{
-	if (CloudSkyUp.w == 0)
-		return c;
-	float3 v = normalize(FogCamera.xyz - pos);
-	float f = (0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5)) * CloudSkyUp.w;
-	float3 r = reflect(-v, n);
-	float3 sky = FogSky[48].w != 0 ? SkyReflect(r) : lerp(CloudSkyHorizon.rgb, CloudSkyUp.rgb, saturate(r.y));
-	return lerp(c, sky * vis, f);
 }
 
 // The tile's material terms in this pixel (PS): its ORM map's occlusion, roughness and

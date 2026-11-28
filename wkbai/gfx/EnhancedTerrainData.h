@@ -82,12 +82,20 @@ struct TerrainGrassBuilder {
 	// noise-shifted point, so dense grass thins out across the tile edge into sparser ground
 	// instead of stopping at it (the play test of 2026-11-15); inside even ground each tile
 	// keeps its own picture's patches, as before.
-	struct TileShare { float share = 0, r = 0, g = 0, b = 0; };
+	// The blades' colour is the ground's own under them, as its mip shows it from a few metres
+	// off: the picture's mean over each quarter of the tile (ground, 4 x 4 cells of all its
+	// texels, grass or not; RGB8), blended between the cells' centres across the tile edges,
+	// with only a little shade of its own per blade. The picture's single grass texels had made
+	// the blades a dark olive over a bright yellow-green ground (the 17.9 play test of 2026-11-28).
+	struct TileShare { float share = 0, r = 0, g = 0, b = 0; bool hasGround = false; uint8_t ground[4][4][3] = {}; };
 	std::vector<TileShare> shares;
 	std::vector<uint8_t> shareDone;
 	const TileShare& tileShare(Terrain* terrain, int x, int z);
 	// the tile's picture (nullptr where it gets no blades: water, no texture, steep ground)
 	const Bitmap* grassPicture(Terrain* terrain, int x, int z);
+	// the ground's mean colour at (gx, gz) in tiles, the quarter-tile cells blended between their
+	// centres (tile (x, z)'s own cell where the neighbours have no picture)
+	void groundColour(Terrain* terrain, int x, int z, float gx, float gz, float& r, float& g, float& b);
 };
 
 // The water's flow (RenderSettings::waterFlow), one RGBA8 texel per tile ((x, z) at
