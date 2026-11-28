@@ -841,7 +841,9 @@ namespace {
 		riverCount = 0;
 		if (terrainJ.contains("generated") && terrainJ["generated"].contains("rivers") && terrainJ["generated"]["rivers"].is_array())
 			for (const json& rv : terrainJ["generated"]["rivers"]) {
-				const float hw = std::max(2.0f, Num(rv, "width", 20) / 2);
+				// (at least 4 m: a stream of 5 m and less had a bed band thinner than the 5 m grid,
+				// and a third of its tiles under the water were grass; step 17.9's play test)
+				const float hw = std::max(4.0f, Num(rv, "width", 20) / 2);
 				const json& c = rv.value("course", json::array());
 				if (c.size() < 2) continue;
 				riverCount++;
@@ -1053,10 +1055,22 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 	}
 	json ruleList = json::array();
 	const std::string mode = ground.value("rulesMode", "before");
+	// (before the map's own rules, the preset's rules for a river's bed: a rule bounded by the distance
+	// to a river. A map's rules for a place, the city's cobbles or the shire's meadow, had painted over
+	// the beds of the rivers through it, and the bed under the water was grass; step 17.9's play test.
+	// A map rule that names a "river" condition of its own still comes first.)
+	auto bedRule = [](const json& r) {
+		const json v = r.value("river", json());
+		return v.is_array() && v.size() >= 2 && v[0].is_null() && v[1].is_number() && r.value("material", json()) == "river bed";
+	};
+	if (mode == "before")
+		for (const json& r : preset.value("rules", json::array()))
+			if (r.is_object() && bedRule(r)) ruleList.push_back(r);
 	if (ground.contains("rules") && ground["rules"].is_array())
 		for (const json& r : ground["rules"]) ruleList.push_back(r);
 	if (mode != "replace")
-		for (const json& r : preset.value("rules", json::array())) ruleList.push_back(r);
+		for (const json& r : preset.value("rules", json::array()))
+			if (!(mode == "before" && r.is_object() && bedRule(r))) ruleList.push_back(r);
 	int defaultMat = -1;
 	if (ground.contains("default")) defaultMat = materialOf(ground["default"], "ground.default");
 	if (defaultMat < 0 && preset.contains("default")) defaultMat = materialOf(preset["default"], "preset " + presetName + " default");

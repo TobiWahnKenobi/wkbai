@@ -1386,7 +1386,8 @@ namespace {
 			}
 			int n = 0;
 			double moistSum = 0;
-			auto place = [&](float x, float z, uint32_t h) {
+			// (forced: this object, not one of the rule's; yawSet: its turn, not a random one; for "along")
+			auto place = [&](float x, float z, uint32_t h, const std::pair<std::string, std::vector<std::string>>* forced = nullptr, float yawSet = NAN) {
 				bool high = false;
 				if (!objectsHigh.empty()) {
 					float share, standAmp = 0.66f;
@@ -1405,11 +1406,11 @@ namespace {
 					high = ScatterUnit(ScatterHash(h, 17, 17, 17)) < std::clamp(share + stand, 0.0f, 1.0f);
 				}
 				const auto& list = high ? objectsHigh : objects;
-				const auto& [bp, sub] = list[h % list.size()];
+				const auto& [bp, sub] = forced ? *forced : list[h % list.size()];
 				uint32_t oid;
 				if (!reuse.empty()) { oid = reuse.front(); reuse.erase(reuse.begin()); }
 				else oid = next++;
-				const float yaw = ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f;
+				const float yaw = std::isnan(yawSet) ? ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f : yawSet;
 				const float y = terrain.getHeight(x, z);
 				// the object's class: a container (trees, deposits), else a prop (a fallen city's ruined
 				// buildings, step 17.9), else a building of the Neutral Player (the Ruins); a rule's
@@ -1455,7 +1456,42 @@ namespace {
 				for (auto& [bx, bz] : bases) if ((x - bx) * (x - bx) + (z - bz) * (z - bz) < away * away) return true;
 				return false;
 			};
-			if (r.contains("on") || byMoisture || byHabitat || !densityMask.empty()) {
+			if (r.contains("along") && r["along"].is_object()) {
+				// "along" (step 17.9): pieces laid in a row along a line, each turned to it: a fallen
+				// city's broken walls. {"line": [[x, z], ...], "closed": false}; "spacing" m between
+				// pieces (10), "gaps" the share of them fallen (0), "corners": objects at the line's
+				// points (towers), "yawOffset" degrees (the pieces' own turn against the line), maxSlopeDeg
+				const json& aj = r["along"];
+				std::vector<std::pair<float, float>> P;
+				for (const json& p : aj.value("line", json::array()))
+					if (p.is_array() && p.size() >= 2 && p[0].is_number() && p[1].is_number()) P.push_back({ p[0].get<float>(), p[1].get<float>() });
+				if (aj.value("closed", false) && P.size() >= 3) P.push_back(P.front());
+				if (P.size() < 2) { warnings.push_back(rule + ": along: a \"line\" of two points or more"); continue; }
+				const auto corners = readObjects("corners");
+				const float spacing = std::max(2.0f, r.value("spacing", 10.0f)), gaps = std::clamp(r.value("gaps", 0.0f), 0.0f, 1.0f);
+				const float yawOff = r.value("yawOffset", 0.0f) * 3.14159265f / 180, maxSlope = r.value("maxSlopeDeg", 25.0f);
+				const float clear = corners.empty() ? spacing * 0.5f : std::max(spacing * 0.5f, r.value("cornerClearM", 6.0f));
+				uint32_t h = rs;
+				int pieces = 0, fallen = 0, cornersMade = 0;
+				for (size_t k = 0; k + 1 < P.size(); k++) {
+					const float ax = P[k].first, az = P[k].second, dx = P[k + 1].first - ax, dz = P[k + 1].second - az;
+					const float len = std::sqrt(dx * dx + dz * dz);
+					if (len < 1) continue;
+					const float yaw = std::atan2(dx, dz) + yawOff;
+					h = ScatterHash(h, (uint32_t)k, 41, 7);
+					if (!corners.empty() && ok(ax, az, maxSlope)) { place(ax, az, h, &corners[h % corners.size()], yaw); cornersMade++; }
+					for (float t = clear; t <= len - clear + 0.01f; t += spacing) {
+						h = ScatterHash(h, (uint32_t)(t * 10), 43, 9);
+						if (ScatterUnit(h) < gaps) { fallen++; continue; }
+						const float x = ax + dx / len * t, z = az + dz / len * t;
+						if (!ok(x, z, maxSlope)) { fallen++; continue; }
+						place(x, z, h, nullptr, yaw);
+						pieces++;
+					}
+				}
+				if (fallen || cornersMade || pieces) printf("Scatter %s: %d pieces along, %d corners, %d fallen\n", rule.c_str(), pieces, cornersMade, fallen);
+			}
+			else if (r.contains("on") || byMoisture || byHabitat || !densityMask.empty()) {
 				// by ground: the groups of the materials (or the groups) named, a transition counting
 				// half; without "on" any ground. The density times the moisture's ramp and the mask
 				std::set<std::string> groups;

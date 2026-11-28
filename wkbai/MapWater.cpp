@@ -235,7 +235,11 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 					wet += isWet;
 					// the course's surface: its water's level where it is wet, the bed where dry;
 					// downstream it never rises (a dry stretch above the water before it: a dam)
-					const float surface = isWet ? tile->waterLevel : Bed(t, tx, tz);
+					// (on a sloped river's own tile, its surface at this point of the course: a tile's one
+					// level, on a stream falling 0.7 m a metre, stood 2 m above the level of the tile
+					// before it where the course crossed tiles on a slant, a rise that wasn't; step 17.9)
+					const float surface = !isWet ? Bed(t, tx, tz)
+						: (w.sloped() && tile->slopedWater) ? w.levels[i] + (w.levels[i + 1] - w.levels[i]) * k : tile->waterLevel;
 					if (lowSoFar < 1e29f && surface - lowSoFar > worstRise) {
 						worstRise = surface - lowSoFar;
 						risingAt = lastTile;

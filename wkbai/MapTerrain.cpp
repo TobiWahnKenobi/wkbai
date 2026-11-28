@@ -2030,6 +2030,28 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		coastCliffCut = cut;
 	}
+	// the cliffs' teeth: where the shore crosses the grid on a slant, single land vertices stood out on
+	// the cliff line with sea round them on five sides or more, drawn as a row of spikes along the
+	// cliff top (the user's play test, step 17.9). Such a vertex goes down with its lower neighbours.
+	int coastTeeth = 0;
+	if (!cliffMax.v.empty())
+		for (int pass = 0; pass < 2; pass++) {
+			const Grid before = g;
+			for (int z = 1; z + 1 < gh; z++)
+				for (int x = 1; x + 1 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (cliffMin.v[i] < sea + 1 || (!stackTop.v.empty() && stackTop.v[i] > -1e29f)) continue;
+					const float h = before.v[i];
+					float n[8];
+					int k = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++)
+							if (dx || dz) n[k++] = before.at(x + dx, z + dz);
+					std::sort(n, n + 8);
+					// five of the eight neighbours 6 m and more below it
+					if (n[4] < h - 6) { g.v[i] = n[4]; coastTeeth++; }
+				}
+		}
 	// the sea stacks again: the erosion had slumped them into mounds
 	if (!stackTop.v.empty())
 		for (size_t i = 0; i < g.v.size(); i++)
@@ -2267,7 +2289,33 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	for (const Feature& f : feats) {
 		if (f.kind != "river") continue;
 		const float width = Num(f.j, "width", 20), depth = Num(f.j, "depth", 3);
-		const std::vector<V2> c = Course(f, width);
+		std::vector<V2> c = Course(f, width);
+		// "followLand" (m, step 17.9): the course keeps to the lowest ground within this reach across
+		// it, as a stream finds its valley. Its meander had swung streams up onto the hills' flanks, their
+		// two banks up to 12 m apart in height, the water drawn as a row of triangles across the slope
+		// (the user's play test). The ends stay where the plan puts them.
+		if (const float reach = Num(f.j, "followLand", 0); reach > 0 && c.size() > 4) {
+			const size_t n = c.size();
+			const float L = (n - 1) * 5.0f;
+			std::vector<float> off(n, 0.0f);
+			for (size_t i = 1; i + 1 < n; i++) {
+				const V2 nrm = Perp(Norm(c[i + 1] - c[i - 1]));
+				float best = 1e30f, bo = 0;
+				for (float o = -reach; o <= reach + 0.01f; o += 2.5f) {
+					const V2 p = c[i] + nrm * o;
+					const float hh = g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)) + 0.03f * std::abs(o);
+					if (hh < best) { best = hh; bo = o; }
+				}
+				const float t = i * 5.0f;
+				off[i] = bo * Smooth(0, 60, t) * Smooth(0, 60, L - t);
+			}
+			for (int pass = 0; pass < 4; pass++) {
+				const std::vector<float> o = off;
+				for (size_t i = 3; i + 3 < n; i++) off[i] = (o[i - 3] + o[i - 2] + o[i - 1] + o[i] + o[i + 1] + o[i + 2] + o[i + 3]) / 7.0f;
+			}
+			const std::vector<V2> c0 = c;
+			for (size_t i = 1; i + 1 < n; i++) c[i] = c0[i] + Perp(Norm(c0[i + 1] - c0[i - 1])) * off[i];
+		}
 		// a river with water: the lake under each point of its course (else none)
 		std::vector<float> lakeAt;
 		if (f.j.value("water", false)) {
@@ -2865,6 +2913,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["raisedByM"] = raisedBy;
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
 	if (coastStacks) out["coastStacks"] = coastStacks;
+	if (coastTeeth) out["coastCliffTeeth"] = coastTeeth;
 	out["lakes"] = lakesJ;
 	out["handLayer"] = handAny ? "kept: heights.hand.png has edits, untouched" : "empty";
 	out["warnings"] = warnings;

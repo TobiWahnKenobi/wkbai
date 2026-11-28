@@ -18,7 +18,10 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <cctype>
+#include <cstdlib>
 #include <fstream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -88,7 +91,15 @@ void Test_MapReference()
 			{ "width", 14 }, { "depth", 1.5 }, { "meander", 0.6 }, { "water", true }, { "trough", false }, { "bars", 1.0 } },
 		// a stream that stops on dry land (the water check's mouth)
 		{ { "kind", "river" }, { "id", "short" }, { "line", { { 560, 260 }, { 560, 420 } } }, { "width", 4 }, { "depth", 0.8 }, { "meander", 0 },
-			{ "water", true }, { "trough", false } } });
+			{ "water", true }, { "trough", false } },
+		// a stream drawn along a hill's flank, keeping to the low ground beside it (followLand)
+		{ { "kind", "hill" }, { "id", "flank hill" }, { "at", { 540, 800 } }, { "radius", 120 }, { "height", 60 } },
+		{ { "kind", "river" }, { "id", "side" }, { "line", { { 440, 660 }, { 620, 700 }, { 660, 860 }, { 580, 980 } } }, { "width", 6 }, { "depth", 1 },
+			{ "meander", 0.8 }, { "water", true }, { "trough", false }, { "followLand", 40 } } });
+	// a fallen city's broken walls, laid along a square ring with towers at its corners
+	mj["scatter"] = oj::array({ { { "id", "walls" }, { "class", "prop" }, { "objects", { "Ruined Unaligned Wall" } }, { "corners", { "Ruined Unaligned Tower" } },
+		{ "along", { { "line", { { 760, 1000 }, { 900, 1000 }, { 900, 1140 }, { 760, 1140 } } }, { "closed", true } } }, { "spacing", 10 }, { "gaps", 0 },
+		{ "areaJitter", 0 } } });
 	// a ground rule kept to a rectangle (no other condition): its hits are that rectangle's vertices
 	mj["ground"] = { { "preset", "temperate" }, { "rules", oj::array({
 		{ { "material", "farmland" }, { "area", { { "rect", { 900, 900, 1200, 1200 } } } }, { "areaJitter", 0 } } }) } };
@@ -176,9 +187,14 @@ void Test_MapReference()
 	// 5. the ground rule kept to its rectangle: 61 x 61 vertices
 	{
 		int hits = -1;
-		for (const json& h : rep.value("materials", json::object()).value("ruleHits", json::array()))
-			if (h.value("rule", -1) == 0) hits = h.value("vertices", 0);
+		std::string first;
+		for (const json& h : rep.value("materials", json::object()).value("ruleHits", json::array())) {
+			if (h.value("material", "") == "farmland") hits = h.value("vertices", 0);
+			if (h.value("rule", -1) == 0) first = h.value("material", "");
+		}
 		check("ground area", hits > 3000 && hits <= 61 * 61, std::to_string(hits) + " vertices of farmland (the rectangle has " + std::to_string(61 * 61) + ")");
+		// (the preset's river bed before the map's own rules: a river through the rectangle keeps its bed)
+		check("river bed first", first == "river bed", "the first rule paints " + first);
 	}
 	// 6-10: the user's review of 3 Player Fallen City (2026-11-28): a cove, sea stacks, sand bars,
 	// streams gathering from springs, and streams that really reach their water
@@ -226,6 +242,72 @@ void Test_MapReference()
 		const json in = waterway("terrain:in"), shortW = waterway("terrain:short");
 		check("mouths", !in.empty() && !in.contains("mouthOnLand") && shortW.contains("mouthOnLand") && !waterway("terrain:bend").contains("mouthOnLand"),
 			std::string("into the lake ") + (in.contains("mouthOnLand") ? "short" : "joined") + ", the short stream " + (shortW.contains("mouthOnLand") ? "reported" : "NOT reported"));
+	}
+	// 11-13: the user's first play test (2026-11-28): no teeth on the cliffs' tops, a stream keeping to
+	// its valley (followLand), a city's walls laid along a ring
+	{
+		int pw = 0, ph = 0;
+		std::vector<uint16_t> hp;
+		MapFolder::ReadPng16(folder / "heights.png", pw, ph, hp);
+		const float hs = st.value("heightScale", 1.0f), sea = 15 + st.value("raisedByM", 0.0f);
+		auto vAt = [&](int vx, int vz) { return hp[(size_t)(ph - 1 - std::clamp(vz, 0, ph - 1)) * pw + std::clamp(vx, 0, pw - 1)] / 256.0f * hs; };
+		auto hAt = [&](float x, float z) { return vAt((int)std::lround(x / 5) + edge, (int)std::lround(z / 5) + edge); };
+		// 11. a tooth: a land vertex by the cliffed west coast with five of its eight neighbours 6 m and
+		// more below it (sea stacks aside)
+		std::vector<std::pair<float, float>> stacks;
+		for (const json& s : feature("west").value("stacks", json::array())) stacks.push_back({ s["at"][0].get<float>(), s["at"][1].get<float>() });
+		int teeth = 0;
+		for (int vz = edge + 2; vz < edge + playable - 2; vz++)
+			for (int vx = edge + 2; vx < edge + 90; vx++) {
+				const float x = (vx - edge) * 5.0f, z = (vz - edge) * 5.0f, h = vAt(vx, vz);
+				if (h < sea + 5) continue;
+				bool nearStack = false;
+				for (auto [sx, sz] : stacks) nearStack = nearStack || std::hypot(x - sx, z - sz) < 30;
+				if (nearStack) continue;
+				int lower = 0;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++)
+						if ((dx || dz) && vAt(vx + dx, vz + dz) < h - 6) lower++;
+				teeth += lower >= 5;
+			}
+		check("cliff teeth", teeth == 0, std::to_string(teeth) + " teeth on the cliffs' tops (" + std::to_string(st.value("coastCliffTeeth", 0)) + " taken down)");
+		// 12. the stream along the hill's flank: its two banks (6 m out) differ by little
+		json mapNow;
+		{
+			std::ifstream f(folder / "map.json", std::ios::binary);
+			mapNow = json::parse(f, nullptr, false);
+		}
+		int n = 0;
+		float sum = 0, worst = 0;
+		for (const json& rv : mapNow.value("terrain", json::object()).value("generated", json::object()).value("rivers", json::array())) {
+			if (rv.value("id", "") != "side") continue;
+			const json& c = rv["course"];
+			for (size_t i = 2; i + 2 < c.size(); i++) {
+				const float dx = c[i + 1][0].get<float>() - c[i - 1][0].get<float>(), dz = c[i + 1][1].get<float>() - c[i - 1][1].get<float>(), L = std::max(std::hypot(dx, dz), 0.01f);
+				const float nx = -dz / L, nz = dx / L, x = c[i][0].get<float>(), z = c[i][1].get<float>();
+				const float d = std::abs(hAt(x + nx * 8, z + nz * 8) - hAt(x - nx * 8, z - nz * 8));
+				sum += d;
+				worst = std::max(worst, d);
+				n++;
+			}
+		}
+		check("follows the land", n > 20 && sum / n < 2.0f, std::to_string(n) + " points, the banks " + Fmt(n ? sum / n : 0) + " m apart on the mean, " + Fmt(worst) + " m at most");
+		// 13. the walls: pieces along each side, turned to it (one turn per side), towers at the corners
+		const std::string level = ReadText(folder / "build" / "level.txt");
+		int walls = 0, towers = 0;
+		std::set<long> turns;
+		for (size_t at = level.find("\"Ruined Unaligned "); at != std::string::npos; at = level.find("\"Ruined Unaligned ", at + 1)) {
+			// (an object's line, "PROP <id> "<name>"", not the declarations' "PROP "<name>" <count> <ids>")
+			if (at < 2 || !std::isdigit((unsigned char)level[at - 2])) continue;
+			static const std::string W = "\"Ruined Unaligned Wall\"", T = "\"Ruined Unaligned Tower\"";
+			const bool wall = level.compare(at, W.size(), W) == 0, tower = level.compare(at, T.size(), T) == 0;
+			walls += wall;
+			towers += tower;
+			const size_t o = level.find("ORIENTATION", at);
+			if (wall && o != std::string::npos) turns.insert(std::lround(std::atof(level.c_str() + level.find(' ', o + 12) + 1) * 100));
+		}
+		check("walls along", walls >= 40 && towers == 4 && turns.size() <= 4,
+			std::to_string(walls) + " wall pieces in " + std::to_string(turns.size()) + " turns, " + std::to_string(towers) + " towers");
 	}
 	printf("MAPREF all %d\n", (int)all);
 }
