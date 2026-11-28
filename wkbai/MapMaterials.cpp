@@ -1242,9 +1242,15 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			absorbed += (int)members.size();
 		}
 	}
-	// a material's group per vertex: large patches by its weights, its first group alone within
-	// four vertices of another material (three groups can't meet in a pair of tiles: the EDGE rules
-	// have no tiles for it, so the patches stay inside)
+	// A material's group per vertex, by its weights, in patches at three scales at once: its patch
+	// scale, a third and an eighth of it (the noise of each summed), so a plain is a few large
+	// patches with ragged edges and smaller ones scattered through them, as the original maps'
+	// grass (Flynn's Fjords: GRASS4 in 228 patches of about 300 tiles through the GRASS1; at one
+	// scale the solver's GRASS4 lay in 59 regions of 33,000: "almost no texture diversity",
+	// the user's play test of 3 Player Fallen City, 2026-11-28). The sum's values are ranked per
+	// material (their share below each value), so the weights hold as shares of its vertices.
+	// Its first group alone within four vertices of another material (three groups can't meet in a
+	// pair of tiles: the EDGE rules have no tiles for it, so the patches stay inside).
 	std::vector<uint8_t> nearOther(NV, 0);
 	{
 		std::vector<uint8_t> border(NV, 0);
@@ -1259,22 +1265,38 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		for (size_t i = 0; i < NV; i++) nearOther[i] = d[i] <= 4 * TILE;
 	}
 	std::vector<int16_t> vg(NV);
+	std::vector<std::vector<std::pair<float, uint32_t>>> mixed(mats.size()); // per material: (noise, vertex)
 	for (int z = 0; z < gh; z++)
 		for (int x = 0; x < gw; x++) {
 			const size_t i = (size_t)z * gw + x;
 			const Material& m = mats[vm[i]];
 			if (m.groups.size() == 1 || nearOther[i]) { vg[i] = (int16_t)m.groups[0].first; continue; }
-			float total = 0;
-			for (auto& g : m.groups) total += g.second;
 			const float px = (x - E) * TILE, pz = (z - E) * TILE;
-			float u = Unit(px / m.patchScale, pz / m.patchScale, seed * 7u + 7919u * (uint32_t)(vm[i] + 1)) * total;
+			const uint32_t ms = seed * 7u + 7919u * (uint32_t)(vm[i] + 1);
+			const float S = m.patchScale;
+			const float n = Fbm(px / S, pz / S, 3, ms) + 0.75f * Fbm(px / (S / 3.0f), pz / (S / 3.0f), 3, ms ^ 0x5bd1e995u)
+				+ 0.5f * Fbm(px / (S / 8.0f), pz / (S / 8.0f), 2, ms ^ 0x27d4eb2fu);
+			mixed[vm[i]].push_back({ n, (uint32_t)i });
+		}
+	for (size_t mi = 0; mi < mats.size(); mi++) {
+		auto& list = mixed[mi];
+		if (list.empty())
+			continue;
+		const Material& m = mats[mi];
+		float total = 0;
+		for (auto& g : m.groups) total += g.second;
+		// (ties by the vertex: the same order on every machine)
+		std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.first < b.first || (a.first == b.first && a.second < b.second); });
+		for (size_t r = 0; r < list.size(); r++) {
+			float u = (r + 0.5f) / list.size() * total;
 			int pick = m.groups.back().first;
 			for (auto& g : m.groups) {
 				if (u < g.second) { pick = g.first; break; }
 				u -= g.second;
 			}
-			vg[i] = (int16_t)pick;
+			vg[list[r].second] = (int16_t)pick;
 		}
+	}
 
 	// ---- the hand tiles' corners stay ----
 	std::vector<uint8_t> fixedV(NV, 0);

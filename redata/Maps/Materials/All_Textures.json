@@ -4,7 +4,7 @@
  "database": "Maps\\Map_Textures\\All_Textures.dat",
  "about": "The materials of the base game's texture database for map folders' ground rules (map.json \"ground\"; the RE repo's docs/engine/map-authoring.md, step 17.5). A mod or a texture set may ship its own Maps\\Materials\\<database name>.json, which replaces this one; a map adds or changes materials in map.json ground.materials. groups: per texture group its terrain, the terrain's speed (cost: below 1 slows), whether land units may cross it and its mean colour, from the game set's terrains; bridge: false: never a step between two other groups (snow between a cliff and grass).",
  "generatedTransitions": {
-  "about": "Pairs of base groups the texture set has no transition for, made on the player's machine from the game's own pictures (wkbai TransitionGen.h): grass to rock, sand to hillside... so the ground solver needs no strip of a third ground between them. The most frequent causes of unmatched tiles on the Great Britain maps (2026-11-22). triples: three groups that meet on one tile (12 pictures each: a group on two corners side by side or across), the most frequent left on those maps after the pairs (2026-11-23). A pair the game has a transition for gets only the corner patterns the game lacks (group <A>-<B>_GEN; 2026-11-23). version: raise it to make the pictures again.",
+  "about": "Pairs of base groups the texture set has no transition for, made on the player's machine from the game's own pictures (wkbai TransitionGen.h): grass to rock, sand to hillside... so the ground solver needs no strip of a third ground between them. The most frequent causes of unmatched tiles on the Great Britain maps (2026-11-22). triples: three groups that meet on one tile (12 pictures each: a group on two corners side by side or across), the most frequent left on those maps after the pairs (2026-11-23). A pair the game has a transition for gets only the corner patterns the game lacks (group <A>-<B>_GEN; 2026-11-23). More triples for the materials' minor groups (2026-11-28: grass, sand, beach, farmland). version: raise it to make the pictures again.",
   "version": 1,
   "pairs": [
    [
@@ -267,20 +267,74 @@
     "D_EARTH1",
     "GRASS1",
     "ROCK1"
+   ],
+   [
+    "GRASS1",
+    "GRASS3",
+    "GRASS4"
+   ],
+   [
+    "SAND1",
+    "SAND2",
+    "SAND3"
+   ],
+   [
+    "GRASS1",
+    "GRASS2",
+    "GRASS4"
+   ],
+   [
+    "GRASS2",
+    "GRASS3",
+    "GRASS4"
+   ],
+   [
+    "CLIFF1",
+    "GRASS1",
+    "SAND1"
+   ],
+   [
+    "GRASS1",
+    "GRASS2",
+    "GRASS3"
+   ],
+   [
+    "SAND2",
+    "SAND3",
+    "SAND4"
+   ],
+   [
+    "GRASS3",
+    "GRASS4",
+    "GRASS5"
+   ],
+   [
+    "GRASS2",
+    "GRASS3",
+    "GRASS5"
+   ],
+   [
+    "GRASS1",
+    "GRASS4",
+    "SAND1"
    ]
   ]
  },
  "materials": {
   "grass": {
-   "description": "green grass, GRASS1 and GRASS3 in large patches",
+   "description": "green grass: GRASS1, GRASS3 in patches, GRASS4 in smaller ones scattered through (as the original maps' grass)",
    "groups": [
     [
      "GRASS1",
-     3
+     5
     ],
     [
      "GRASS3",
      2
+    ],
+    [
+     "GRASS4",
+     1.2
     ]
    ],
    "patchScale": 260,
@@ -295,11 +349,19 @@
    "groups": [
     [
      "GRASS4",
-     2
+     4
     ],
     [
      "GRASS1",
-     1
+     2
+    ],
+    [
+     "GRASS3",
+     0.8
+    ],
+    [
+     "GRASS2",
+     0.6
     ]
    ],
    "patchScale": 140,
@@ -310,24 +372,33 @@
    ]
   },
   "dry grass": {
-   "description": "dry, yellowing grass far from water (GRASS2: borders grass, meadow, forest, mud)",
+   "description": "dry grass: GRASS2, GRASS3 in smaller patches through it",
    "groups": [
     [
      "GRASS2",
-     1
+     5
+    ],
+    [
+     "GRASS3",
+     1.2
     ]
    ],
    "mapColour": [
     200,
     190,
     90
-   ]
+   ],
+   "patchScale": 200
   },
   "barren grass": {
-   "description": "barren upland grass (GRASS5: borders hills, scree, snow, sand)",
+   "description": "barren grass: GRASS5, GRASS3 in smaller patches through it",
    "groups": [
     [
      "GRASS5",
+     5
+    ],
+    [
+     "GRASS3",
      1
     ]
    ],
@@ -335,7 +406,8 @@
     170,
     150,
     80
-   ]
+   ],
+   "patchScale": 200
   },
   "forest floor": {
    "description": "the ground under a forest",
@@ -380,32 +452,46 @@
    ]
   },
   "beach": {
-   "description": "the shore's sand",
+   "description": "beach sand: SAND1, SAND2 and SAND3 in smaller patches through it",
    "groups": [
     [
      "SAND1",
-     1
+     5
+    ],
+    [
+     "SAND2",
+     1.2
+    ],
+    [
+     "SAND3",
+     0.6
     ]
    ],
    "mapColour": [
     250,
     235,
     170
-   ]
+   ],
+   "patchScale": 220
   },
   "hillside": {
-   "description": "grassy, stony hill slopes (and the step between grass and rock)",
+   "description": "hillside: MIDHILL1, rock showing through in small patches",
    "groups": [
     [
      "MIDHILL1",
-     1
+     6
+    ],
+    [
+     "ROCK1",
+     0.8
     ]
    ],
    "mapColour": [
     150,
     120,
     70
-   ]
+   ],
+   "patchScale": 160
   },
   "low hill": {
    "description": "gentle grassy rises",
@@ -422,10 +508,14 @@
    ]
   },
   "rocky grass": {
-   "description": "stony grass at the foot of slopes (borders grass)",
+   "description": "rocky grass: ROCKYGRASS2, GRASS1 in smaller patches through it",
    "groups": [
     [
      "ROCKYGRASS2",
+     5
+    ],
+    [
+     "GRASS1",
      1
     ]
    ],
@@ -433,21 +523,27 @@
     130,
     140,
     110
-   ]
+   ],
+   "patchScale": 160
   },
   "scree": {
-   "description": "scree and stony barren ground (borders barren grass)",
+   "description": "scree: ROCKYGRASS1, GRASS5 in smaller patches",
    "groups": [
     [
      "ROCKYGRASS1",
-     1
+     5
+    ],
+    [
+     "GRASS5",
+     0.8
     ]
    ],
    "mapColour": [
     160,
     155,
     140
-   ]
+   ],
+   "patchScale": 160
   },
   "rock": {
    "description": "bare rock on steep slopes",
@@ -515,10 +611,14 @@
    ]
   },
   "mud": {
-   "description": "wet, muddy ground",
+   "description": "mud: GRASSY_MUD1, GRASS1 in smaller patches",
    "groups": [
     [
      "GRASSY_MUD1",
+     5
+    ],
+    [
+     "GRASS1",
      1
     ]
    ],
@@ -526,7 +626,8 @@
     100,
     75,
     45
-   ]
+   ],
+   "patchScale": 140
   },
   "river bed": {
    "description": "a shallow river's bed (a ford: land units wade)",
@@ -557,18 +658,27 @@
    ]
   },
   "farmland": {
-   "description": "fertile ground for farms (Fertile Grasses, fertility 1.5)",
+   "description": "farmland: GRASS4, GRASS2 and GRASS1 in smaller patches through it",
    "groups": [
     [
      "GRASS4",
-     1
+     5
+    ],
+    [
+     "GRASS2",
+     1.2
+    ],
+    [
+     "GRASS1",
+     0.8
     ]
    ],
    "mapColour": [
     220,
     160,
     40
-   ]
+   ],
+   "patchScale": 160
   },
   "road": {
    "description": "a cobbled road",
