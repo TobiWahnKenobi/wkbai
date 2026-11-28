@@ -3786,10 +3786,11 @@ void Test_AIvsAI()
 					printf("AITEST   farms player %u: %d standing, %zu worked; upkeep consumption %.0f support %.0f; by settlement (worked/farms):%s; kinds:%s\n", player->id, farms, farmed.size(),
 						consumptionItem >= 0 ? player->getItem(consumptionItem) : -1.0f, support, by.c_str(), fl.c_str());
 					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end())
-						printf("AITEST   mills player %u: windmills laid %.0f, sawmills laid %.0f, guildhalls laid %.0f; income food %.1f wood %.1f gold %.1f; woodcutters %.0f, way home %.0f m\n", player->id,
+						printf("AITEST   mills player %u: windmills laid %.0f, sawmills laid %.0f, guildhalls laid %.0f; income food %.1f wood %.1f gold %.1f; woodcutters %.0f, way home %.0f m; engines aimed %.0f, spies: arson %.0f, scouting %.0f, jobs done %.0f\n", player->id,
 							git->second->board.get("builders.windmills"), git->second->board.get("builders.sawmills"), git->second->board.get("builders.guildhalls"), git->second->board.get("economy.food.income"),
 							git->second->board.get("economy.wood.income"), git->second->board.get("economy.gold.income"),
-							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"));
+							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"),
+							git->second->board.get("war.engineAims"), git->second->board.get("war.spyArson"), git->second->board.get("war.spyScout"), git->second->board.get("war.spyJobsDone"));
 				}
 				std::string markerList;
 				for (const auto& [name, n] : markers)

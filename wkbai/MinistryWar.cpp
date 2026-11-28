@@ -723,7 +723,8 @@ namespace {
 						if (room <= 0)
 							break;
 						const int role = UnitRole(gs, u->blueprint);
-						if ((role != ROLE_SUPPORT && role != ROLE_SABOTEUR) || std::find(given.begin(), given.end(), u) != given.end())
+						// (the spies work alone since improvement 2: Saboteurs below)
+						if ((role != ROLE_SUPPORT && (role != ROLE_SABOTEUR || !(MinOff() & 33554432))) || std::find(given.begin(), given.end(), u) != given.end())
 							continue;
 						given.push_back(u);
 						room--;
@@ -758,18 +759,35 @@ namespace {
 		uint8_t id() const override { return GENERALS; }
 		float period() const override { return 1.0f; }
 		std::map<uint64_t, float> ready; // the abilities' cooldowns
+		std::map<uint32_t, std::pair<uint32_t, float>> spyJobs; // spy -> (its target, since)
+		std::set<uint32_t> spiedOn; // the enemies whose foot soldiers a spy has shown
 		void save(const Government&, std::vector<std::string>& lines) const override {
 			for (const auto& [key, until] : ready) {
 				char buf[64];
 				snprintf(buf, sizeof(buf), "ready %llu %.9g", (unsigned long long)key, until);
 				lines.push_back(buf);
 			}
+			for (const auto& [spy, job] : spyJobs) {
+				char buf[80];
+				snprintf(buf, sizeof(buf), "spy %u %u %.9g", spy, job.first, job.second);
+				lines.push_back(buf);
+			}
+			for (uint32_t e : spiedOn)
+				lines.push_back("spied " + std::to_string(e));
 		}
-		void load(Government&, const std::string& line) override {
+		void load(Government& g, const std::string& line) override {
 			unsigned long long key = 0;
+			unsigned spy = 0, tgt = 0;
 			float until = 0.0f;
 			if (sscanf(line.c_str(), "ready %llu %f", &key, &until) == 2)
 				ready[key] = until;
+			else if (sscanf(line.c_str(), "spy %u %u %f", &spy, &tgt, &until) == 3) {
+				spyJobs[spy] = { tgt, until };
+				if (ServerGameObject* me = g.player())
+					me->aiController.ministryHeld.insert(spy);
+			}
+			else if (sscanf(line.c_str(), "spied %u", &tgt) == 1)
+				spiedOn.insert(tgt);
 		}
 
 		void think(Government& g) override {
@@ -803,6 +821,94 @@ namespace {
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
 				g.missions.erase(g.missions.begin() + i);
+			}
+			if (!(MinOff() & 33554432) && !(MinOff() & 524288) && (int)now % 5 == 0)
+				saboteurs(g, me, now);
+		}
+
+		// The spies (improvement 2, WKB_MINOFF 33554432 off): alone, not with the attacks (a spy that
+		// attacks with a wave fights no better than a peasant and is seen). Each free spy at home takes
+		// a job at the nearest enemy's town: first "Spy on Infantry" at a Barracks or Hall of Warriors
+		// (that enemy's foot soldiers shown), then "Arson" at the building with the fewest enemy soldiers
+		// near it (no towers or forts). A job ends when its target is gone, after 150 s, or when the spy
+		// is idle again; the spy is held from the scripts meanwhile.
+		void saboteurs(Government& g, ServerGameObject* me, float now) {
+			Server& srv = g.server;
+			const GameSet* gs = srv.gameSet.get();
+			AIController& ai = me->aiController;
+			static const int arson = gs->commands.names.getIndex("Arson"), spyOn = gs->commands.names.getIndex("Spy on Infantry");
+			if (arson < 0)
+				return;
+			for (auto it = spyJobs.begin(); it != spyJobs.end();) {
+				ServerGameObject* s = srv.findObject(it->first);
+				ServerGameObject* t = srv.findObject(it->second.first);
+				const bool alive = s && !s->deleted && !(s->flags & ServerGameObject::fTerminated);
+				const bool over = !alive || !t || t->deleted || now - it->second.second > 150.0f
+					|| (now - it->second.second > 10.0f && !s->orderConfig.getCurrentOrder());
+				if (over) {
+					ai.ministryHeld.erase(it->first);
+					if (alive)
+						g.board.report("war.spyJobsDone", g.board.get("war.spyJobsDone") + 1);
+					it = spyJobs.erase(it);
+				}
+				else
+					++it;
+			}
+			std::vector<ServerGameObject*> free;
+			for (ServerGameObject* u : SupportsAtHome(me, ai))
+				if (UnitRole(gs, u->blueprint) == ROLE_SABOTEUR && !spyJobs.count(u->id))
+					free.push_back(u);
+			if (free.empty())
+				return;
+			// the nearest enemy with a palace
+			ServerGameObject* palace = AIUtil::Palace(me);
+			ServerGameObject* enemy = nullptr, * enemyPalace = nullptr;
+			for (ServerGameObject* e : EnemyPlayers(srv, me))
+				if (ServerGameObject* ep = AIUtil::Palace(e))
+					if (!enemyPalace || (palace && (ep->position - palace->position).sqlen2xz() < (enemyPalace->position - palace->position).sqlen2xz())) {
+						enemy = e;
+						enemyPalace = ep;
+					}
+			if (!enemyPalace)
+				return;
+			std::vector<ServerGameObject*> buildings = AIUtil::EnemyBuildingsNear(me, enemyPalace->position, 300.0f);
+			std::set<uint32_t> taken;
+			for (const auto& [spy, job] : spyJobs)
+				taken.insert(job.first);
+			for (ServerGameObject* s : free) {
+				ServerGameObject* pick = nullptr;
+				int cmd = -1;
+				if (spyOn >= 0 && !spiedOn.count(enemy->id))
+					for (ServerGameObject* b : buildings)
+						if ((b->blueprint->name.rfind("Barracks", 0) == 0 || b->blueprint->name.rfind("Hall of Warriors", 0) == 0) && gs->commands[spyOn].canBeExecuted(s, b)) {
+							pick = b;
+							cmd = spyOn;
+							spiedOn.insert(enemy->id);
+							break;
+						}
+				if (!pick) {
+					size_t fewest = 1000;
+					for (ServerGameObject* b : buildings) {
+						const std::string& n = b->blueprint->name;
+						if (taken.count(b->id) || n.find("Tower") != std::string::npos || n.find("Fort") != std::string::npos || n.find("Foundation") != std::string::npos
+							|| !gs->commands[arson].canBeExecuted(s, b))
+							continue;
+						const size_t guards = AIUtil::EnemiesNear(me, b->position, 40.0f, true).size();
+						if (guards < fewest) {
+							fewest = guards;
+							pick = b;
+							cmd = arson;
+						}
+					}
+				}
+				if (!pick)
+					continue;
+				gs->commands[cmd].execute(s, pick, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+				ai.ministryHeld.insert(s->id);
+				spyJobs[s->id] = { pick->id, now };
+				taken.insert(pick->id);
+				g.board.report(cmd == arson ? "war.spyArson" : "war.spyScout", g.board.get(cmd == arson ? "war.spyArson" : "war.spyScout") + 1);
+				g.log(GENERALS, "spy %u: %s at %s %u", s->id, gs->commands.getString(cmd).c_str(), pick->blueprint->name.c_str(), pick->id);
 			}
 		}
 
@@ -1146,10 +1252,75 @@ namespace {
 			default:
 				break;
 			}
+			// Improvement 2 (WKB_MINOFF 33554432 off; with the specialists only): the supports keep 18 m
+			// behind the fighters, on the home side, and step back from a soldier within 12 m (they had
+			// Attack with the rest, and a priest with 80 hit points walked into the front); their powers
+			// still go from there (Bless reaches 50 m). The engines shoot the towers, gatehouses and forts
+			// within 90 m first, then the target, and never soldiers (rams and mangonels took the nearest
+			// enemy within 40 m, a soldier, as every idle unit).
+			std::set<uint32_t> placed;
+			if (target && !(MinOff() & 33554432) && !(MinOff() & 524288)) {
+				const GameSet* gs = srv.gameSet.get();
+				std::vector<ServerGameObject*> fighters, supports, engines;
+				for (ServerGameObject* u : units) {
+					const int role = UnitRole(gs, u->blueprint);
+					if (role == ROLE_SUPPORT)
+						supports.push_back(u);
+					else if (role == ROLE_ENGINE || IsSiegeName(u->blueprint->name))
+						engines.push_back(u);
+					else if (role != ROLE_SABOTEUR)
+						fighters.push_back(u);
+				}
+				auto orderName = [&](ServerGameObject* u) -> std::string {
+					Order* o = u->orderConfig.getCurrentOrder();
+					return o ? gs->orders.getString(o->blueprint->bpid) : std::string();
+				};
+				if (!supports.empty() && !fighters.empty()) {
+					ServerGameObject* palace = AIUtil::Palace(me);
+					const Vector3 c = Centre(fighters);
+					Vector3 back = palace ? palace->position - c : Vector3(0, 0, 0);
+					back.y = 0.0f;
+					const float bl = back.len2xz();
+					const Vector3 dir = bl > 1.0f ? back * (1.0f / bl) : Vector3(0, 0, 0);
+					for (ServerGameObject* s : supports) {
+						placed.insert(s->id);
+						const std::string on = orderName(s);
+						const bool free = on.empty() || on.rfind("Attack", 0) == 0 || on == "Move";
+						if (!free)
+							continue; // (casting, or the scripts' own order)
+						const bool threatened = !AIUtil::EnemiesNear(me, s->position, 12.0f, false).empty();
+						const Vector3 spot = c + dir * (threatened ? 35.0f : 18.0f);
+						if ((s->position - spot).sqlen2xz() > 12.0f * 12.0f && (on != "Move" || threatened))
+							AIController::moveUnitsTo({ s }, me, Vector3(spot.x, 0, spot.z));
+					}
+				}
+				for (ServerGameObject* e : engines) {
+					placed.insert(e->id);
+					Order* o = e->orderConfig.getCurrentOrder();
+					Task* t = o ? o->getCurrentTask() : nullptr;
+					ServerGameObject* cur = t ? t->target.get() : nullptr;
+					auto defence = [](ServerGameObject* b) {
+						const std::string& n = b->blueprint->name;
+						return n.find("Tower") != std::string::npos || n.find("Gatehouse") != std::string::npos || n.find("Fort") != std::string::npos;
+					};
+					if (cur && !cur->deleted && cur->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && defence(cur))
+						continue; // (on a tower already)
+					ServerGameObject* pick = nullptr;
+					for (ServerGameObject* b : AIUtil::EnemyBuildingsNear(me, e->position, 90.0f))
+						if (defence(b) && AIUtil::CanReach(e, b)) { pick = b; break; }
+					if (!pick && o && !(cur && AIUtil::IsSoldier(cur)))
+						continue; // (busy with the target or a building)
+					if (!pick)
+						pick = target;
+					AIUtil::Attack({ e }, pick);
+					if (pick != target)
+						g.board.report("war.engineAims", g.board.get("war.engineAims") + 1);
+				}
+			}
 			// attacking a building: idle units fight what is near, else the target
 			if (target)
 				for (ServerGameObject* u : units)
-					if (!u->orderConfig.getCurrentOrder()) {
+					if (!placed.count(u->id) && !u->orderConfig.getCurrentOrder()) {
 						std::vector<ServerGameObject*> near = AIUtil::EnemiesNear(me, u->position, 40.0f, false);
 						ServerGameObject* n = AIUtil::NearestReachable(u, near);
 						AIUtil::Attack({ u }, n ? n : target);
