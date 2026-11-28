@@ -35,6 +35,7 @@
 #include "terrain.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
+#include "NetMaps.h"
 #include "util/StriCompare.h"
 #include "gfx/bitmap.h"
 #include <SDL3/SDL_keycode.h>
@@ -16824,6 +16825,92 @@ void Test_BarbarianVillage()
 	fflush(stdout);
 }
 
+// The host's map for its guests (NetMaps.h), no network: a map folder (its files made up, its
+// cache marked fresh) read into a package, sent in parts through a local link, received, checked
+// and stored in the user folder's netmaps\; the copy then stands in for the folder's game path
+// (MapFolder::Resolve) until StopUsing. A package with a byte changed, a file name with a path,
+// a level's map folder (MapFolderOf). "NETMAPS <check> <0|1>" and "NETMAPS all <0|1>"
+void Test_NetMaps()
+{
+	namespace fs = std::filesystem;
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("NETMAPS %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::error_code ec;
+	const std::string gamePath = "Maps\\NetMaps Test.wkbai";
+	const fs::path folder = g_userPath / "saved" / "Maps" / "NetMaps Test.wkbai";
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	auto write = [](const fs::path& p, const std::string& data) {
+		std::error_code e;
+		fs::create_directories(p.parent_path(), e);
+		std::ofstream f(p, std::ios::binary);
+		f.write(data.data(), (std::streamsize)data.size());
+	};
+	// (a large file: more than one part)
+	std::string bcm(300000, '\0');
+	for (size_t i = 0; i < bcm.size(); i++)
+		bcm[i] = (char)(i * 7919 % 251);
+	write(folder / "map.json", "{ \"format\": \"wkbai map\", \"version\": 1, \"name\": \"NetMaps Test\" }\n");
+	write(folder / "build" / "map.bcm", bcm);
+	write(folder / "build" / "level.txt", "MAP \"Maps\\NetMaps Test.wkbai\"\n");
+	write(folder / "build" / "map.water", "");
+	write(folder / "build" / "inputs.hash", MapFolder::InputsHash(folder) + "\n");
+	check("fresh", MapFolder::IsFresh(folder));
+	check("mapFolderOf", NetMaps::MapFolderOf("Save_Games\\NetMaps Test.wkbai") == gamePath && NetMaps::MapFolderOf("NetMaps Test.wkbai") == gamePath
+		&& NetMaps::MapFolderOf("2 Player 4 Peaks.lvl").empty());
+	NetMaps::Package package;
+	check("read", NetMaps::Read(gamePath, package) && package.files.size() == 4 && package.title == "NetMaps Test");
+	const std::string hash = NetMaps::LocalHash(gamePath);
+	check("hash", hash.size() == 16 && hash == package.hash && hash == NetMaps::HashOf(package.files));
+	check("names", NetMaps::AllowedName("build/map.bcm") && !NetMaps::AllowedName("../map.bcm") && !NetMaps::AllowedName("build/../../x"));
+	// sent and received in parts
+	NetLocalBuffer a, b;
+	NetLocalLink host(&a, &b), guest(&b, &a);
+	NetMaps::Sender sender;
+	sender.package = std::make_shared<NetMaps::Package>(package);
+	NetMaps::Receiver receiver;
+	receiver.begin(gamePath, package.title, package.hash, package.bytes());
+	int packets = 0;
+	while (!sender.done()) {
+		sender.pump(&host, 64 * 1024);
+		while (guest.available()) {
+			const NetPacket p = guest.receive();
+			packets++;
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_MAP_FILE)
+				receiver.add(p.data.substr(1));
+		}
+	}
+	check("received", receiver.complete && receiver.error.empty() && receiver.received == package.bytes() && packets > 1);
+	printf("NETMAPS %d packets, %llu bytes\n", packets, (unsigned long long)receiver.received);
+	// a copy with a byte changed: refused
+	NetMaps::Package tampered = package;
+	tampered.files[1].data[100] ^= 1;
+	std::string error;
+	check("tampered refused", NetMaps::Store(tampered, error).empty() && !error.empty());
+	const NetMaps::Package got = receiver.take();
+	const fs::path stored = NetMaps::Store(got, error);
+	check("stored", !stored.empty() && NetMaps::Cached(hash) == stored && fs::exists(stored / "build" / "map.bcm"));
+	check("stored fresh", MapFolder::IsFresh(stored));
+	// this computer's own differs (another map of that name): the copy stands in for the game
+	write(folder / "build" / "map.bcm", bcm + "x");
+	check("own differs", NetMaps::LocalHash(gamePath) != hash && NetMaps::Have(gamePath, hash));
+	check("use", NetMaps::Use(gamePath, hash) && fs::equivalent(MapFolder::Resolve("Save_Games\\NetMaps Test.wkbai"), stored, ec)
+		&& NetMaps::UsedHash(gamePath) == hash);
+	check("terrain file", MapFolder::TerrainFileOf(gamePath) == PathToUtf8(stored / "build" / "map.bcm"));
+	NetMaps::StopUsing();
+	check("stop using", fs::equivalent(MapFolder::Resolve(gamePath), folder, ec) && NetMaps::UsedHash(gamePath).empty());
+	// neither here: can't play
+	check("missing", !NetMaps::Use(gamePath, "0123456789abcdef") && !NetMaps::Have(gamePath, "0123456789abcdef"));
+	NetMaps::StopUsing();
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	printf("NETMAPS all %d\n", (int)all);
+	fflush(stdout);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -16956,6 +17043,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
 {Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 };
 
 void LaunchTest()
@@ -16979,6 +17067,8 @@ void LaunchTest()
 		{ "LockstepNet", Test_LockstepNet },
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
+		{ "NetMaps", Test_NetMaps },
+		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

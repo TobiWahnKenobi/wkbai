@@ -2070,6 +2070,9 @@ end
 local NO_AI_MAPS = { ["3 player 3 isles.lvl"] = true, ["4 player four islands.lvl"] = true }
 function lobbyStartProblem()
 	if not skirmish.level then return T("FRONT_END_SETTINGS_MUST_SELECT_MAP") end
+	-- a multiplayer host: a guest still downloads the host's map (or hasn't said it has it)
+	local mapWaiting = getMapWaiting()
+	if mapWaiting ~= "" then return mapWaiting end
 	local file = string.lower(string.match(skirmish.level, "([^\\/]+)$") or skirmish.level)
 	if NO_AI_MAPS[file] then
 		for _, slot in ipairs(skirmish.slots) do
@@ -2220,6 +2223,41 @@ Screens.mphost = {
 -- Multiplayer guest: the host's lobby and the chat, until the host starts; the guest can take a
 -- free position, change its colour and say it is ready
 local mpGuestReady = false
+
+-- the host's map, when this computer lacks it or has another of that name (NetMaps.h): asked
+-- once (Download, Cancel: leaves the lobby), then its progress; a failed download says why
+local mpMapDialog = nil
+local mpMapDialog_ = nil -- (the dialog it opened)
+local function megabytes(bytes) return string.format("%.1f MB", bytes / 1048576) end
+local function mpGuestMapDownload()
+	local md = getMapDownload()
+	-- (Esc closed the question: as Cancel)
+	if mpMapDialog == "ask" and not dialog and md.state == "ask" then
+		mpMapDialog = nil
+		request("map_cancel")
+		return md
+	end
+	-- (the host chose another map meanwhile: the question goes)
+	if mpMapDialog and md.state ~= mpMapDialog and dialog == mpMapDialog_ then
+		dialog = nil
+		mpMapDialog = nil
+	end
+	if md.state == "ask" and not dialog then
+		mpMapDialog = "ask"
+		dialog = { text = "To play on this host you need to download the map " .. md.title .. " (" .. megabytes(md.bytes) .. ").",
+			buttons = {
+				{ "Download", function() dialog = nil; mpMapDialog = nil; request("map_download") end },
+				{ T("FRONT_END_BUTTON_CANCEL"), function() dialog = nil; mpMapDialog = nil; request("map_cancel") end },
+			} }
+		mpMapDialog_ = dialog
+	elseif md.state == "failed" and not dialog then
+		mpMapDialog = "failed"
+		dialog = { text = "The host's map " .. md.title .. " could not be downloaded: " .. md.error,
+			buttons = { { T("FRONT_END_BUTTON_OK"), function() dialog = nil; mpMapDialog = nil; request("map_cancel") end } } }
+		mpMapDialog_ = dialog
+	end
+	return md
+end
 Screens.mpguest = {
 	background = sunsetBackground,
 	draw = function()
@@ -2232,6 +2270,11 @@ Screens.mpguest = {
 			or refused and ("The host turned you away: " .. refused)
 			or ("No connection to " .. getJoinAddress())
 		drawText(FONT_TEXT, X(28), Y(92), statusText, (status == "lost" or refused) and 0xFF6060FF or WHITE, S)
+		local md = mpGuestMapDownload()
+		if md.state == "downloading" then
+			local pct = md.bytes > 0 and math.floor(100 * md.done / md.bytes) or 0
+			drawText(FONT_LIST, X(960), Y(98), "Downloading the host's map " .. md.title .. ": " .. pct .. "% (" .. megabytes(md.done) .. " of " .. megabytes(md.bytes) .. ")", YELLOW, S)
+		end
 		local state = getLobbyState()
 		local lines = {}
 		for line in string.gmatch(state .. "\n", "(.-)\n") do lines[#lines + 1] = line end
@@ -2328,7 +2371,7 @@ Screens.mpguest = {
 			mpGuestArmySent = false
 		end
 		-- Ready: the host starts once every guest is
-		if button(mpGuestReady and "Not ready" or "Ready", X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "") then
+		if button(mpGuestReady and "Not ready" or "Ready", X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "" and md.state == "") then
 			request("lobby_request", "ready " .. (mpGuestReady and 0 or 1))
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then Screens.mpguest.onEscape() end

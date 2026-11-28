@@ -2178,6 +2178,45 @@ bool ReadPng16(const std::filesystem::path& path, int& width, int& height, std::
 	return true;
 }
 
+namespace {
+	// the map folders a game plays from elsewhere (NetMaps::Use), by game path in lower case
+	std::mutex g_standInMutex;
+	std::map<std::string, fs::path> g_standIns;
+	std::string StandInKey(std::string p)
+	{
+		p = Backslashes(StripSlash(p));
+		if (StartsWithCI(p, "Save_Games\\"))
+			p = "Maps\\" + p.substr(11);
+		for (char& c : p)
+			c = (char)tolower((unsigned char)c);
+		return p;
+	}
+}
+
+void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (folder.empty())
+		g_standIns.erase(StandInKey(gamePath));
+	else
+		g_standIns[StandInKey(gamePath)] = folder;
+}
+
+void ClearStandIns()
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	g_standIns.clear();
+}
+
+std::filesystem::path StandIn(const std::string& gamePath)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (g_standIns.empty())
+		return {};
+	auto it = g_standIns.find(StandInKey(gamePath));
+	return it == g_standIns.end() ? fs::path() : it->second;
+}
+
 bool IsMapPath(const std::string& path)
 {
 	const std::string p = StripSlash(path);
@@ -2193,6 +2232,9 @@ std::filesystem::path Resolve(const std::string& path)
 		return fs::is_directory(asIs, ec) ? asIs : fs::path();
 	if (StartsWithCI(p, "Save_Games\\") || StartsWithCI(p, "Save_Games/"))
 		p = "Maps\\" + p.substr(11);
+	// a multiplayer game's map from its host (NetMaps.h): the copy, not this computer's own
+	if (const fs::path standIn = StandIn(p); !standIn.empty())
+		return standIn;
 	const fs::path rel = PathFromUtf8(portablePath(p));
 	std::vector<fs::path> candidates{ g_userPath / "saved" / rel };
 	const auto& mods = GetMods();
@@ -2295,6 +2337,9 @@ bool IsFresh(const std::filesystem::path& folder)
 {
 	std::string stored;
 	std::error_code ec;
+	// a copy from a multiplayer host (NetMaps::Store): loaded as it came, never compiled here
+	if (fs::exists(folder / "build" / "received.hash", ec))
+		return fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 	return ReadAll(folder / "build" / "inputs.hash", stored) && Trimmed(stored) == InputsHash(folder)
 		&& fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 }

@@ -48,6 +48,12 @@ namespace MapFolder {
 	// the user folder's saved\, the enabled mod folders, the game folder's saved\. Empty when there
 	// is none.
 	std::filesystem::path Resolve(const std::string& path);
+	// A multiplayer game's map from its host (NetMaps.h): Resolve gives this folder for the game
+	// path ("Maps\<name>.wkbai" or "Save_Games\<name>.wkbai") instead of this computer's own,
+	// until cleared (an empty folder: that one, ClearStandIns: all) when the game is over
+	void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder);
+	void ClearStandIns();
+	std::filesystem::path StandIn(const std::string& gamePath);
 	// the folder's game path: "Maps\<name>.wkbai" for one in saved\ (or a mod), else its full path
 	std::string GamePathOf(const std::filesystem::path& folder);
 	// the map folders there are ("<name>.wkbai"): in saved\Maps, the mods' Maps and the game
