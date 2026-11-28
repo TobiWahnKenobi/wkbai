@@ -494,6 +494,7 @@ private:
 	void* minimapForestTexture = nullptr;
 	uint64_t minimapForestVersion = 0;
 	uint32_t minimapForestTick = 0, minimapForestCats = ~0u;
+	int minimapForestSnow = 0; // (MinimapTreeSnow when its picture was made)
 	int minimapForestW = 0, minimapForestH = 0;
 	// Draws the minimap into the given screen rectangle (called from the HUD script);
 	// returns true while the mouse is over it, a left click/drag moves the camera there
