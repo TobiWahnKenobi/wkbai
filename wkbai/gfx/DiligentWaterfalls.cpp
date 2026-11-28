@@ -515,6 +515,10 @@ cbuffer FallBuffer
 	float4 Screen;   // 1 / target width, 1 / height, the projection's P33 and P43
 	float4 Tint;     // the falling water's own colour; w: how much water (WaterfallFlow, 1 normal)
 	float4 Weather;  // wkbai's weather: x frozen 0..1 (an icefall), y a flood's mud 0..1
+	// the scene's light on the water (wkbai's day and night: the ambient and the sun's or the
+	// moon's colour, 1 by day and without them): at night the foam had glowed white in the dark
+	// (the user's play test of 3 Player Fallen City, 2026-11-28)
+	float4 Light;
 };
 
 Texture2D sceneTexture;        // the frame behind the water (refraction, from High)
@@ -668,6 +672,7 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 		c = lerp(c, ice, Weather.x);
 		alpha = lerp(alpha, saturate(0.75 + icicle * 0.25) * saturate(side / input.B.y + 0.3) * saturate((v - 0.2) / 2.0), Weather.x);
 	}
+	c *= Light.rgb;
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(alpha));
 }
@@ -719,6 +724,7 @@ float4 PS_Cascade(FALL_OUTPUT input) : SV_Target
 		c = lerp(c, ice, Weather.x);
 		alpha = lerp(alpha, saturate(0.55 + n * 0.4) * saturate(side / input.B.y + 0.2), Weather.x);
 	}
+	c *= Light.rgb;
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(alpha));
 }
@@ -746,7 +752,7 @@ float4 PS_Foam(FALL_OUTPUT input) : SV_Target
 	foam *= saturate((1 - r) * 3);
 	// the weather's flow: hardly any foam from a trickle, more from a flood
 	foam *= saturate(Tint.w * 1.2) * (1 + saturate(Tint.w - 1) * 0.5) * (1 - Weather.x);
-	float3 c = lerp(FoamColour(float3(0, 1, 0)), FogTint(input.World), input.Fog);
+	float3 c = lerp(FoamColour(float3(0, 1, 0)) * Light.rgb, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(foam * 0.8));
 }
 
@@ -820,6 +826,7 @@ float4 PS_Particle(PART_OUTPUT input) : SV_Target
 	}
 	float light = 0.75 + 0.3 * saturate(Sun.y);
 	float3 c = (input.Look.y == 0 ? float3(0.86, 0.9, 0.93) : float3(0.95, 0.97, 1.0)) * light;
+	c *= Light.rgb;
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(a));
 }
@@ -1343,7 +1350,7 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 
 	BufferDesc cb;
 	cb.Name = "Waterfalls";
-	cb.Size = 112;
+	cb.Size = 128;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1506,7 +1513,13 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 	ctx->MapBuffer(_impl->buffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
 	// the clock: the waterfalls' own with the weather on (it stops when they freeze)
 	const float clock = g_environment.active ? g_environment.fallClock : (float)std::fmod(SDL_GetTicks() / 1000.0, 3600.0);
-	const float data[28] = {
+	// the scene's light: the ambient and the direct light (the sun's, or the moon's at night) as
+	// the ground takes them, both 1 by day
+	float light[3] = { 1, 1, 1 };
+	if (g_environment.active)
+		for (int i = 0; i < 3; i++)
+			light[i] = 0.45f * g_environment.sun.ambient[i] + 0.55f * g_environment.sun.colour[i];
+	const float data[32] = {
 		clock, (float)quality, sceneView ? 1.0f : 0.0f, (depthView && !camera->orthoMode) ? 1.0f : 0.0f,
 		sun.x, sun.y, sun.z, 0,
 		view._11, view._21, view._31, 0,
@@ -1514,6 +1527,7 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 		1.0f / target->GetDesc().Width, 1.0f / target->GetDesc().Height, proj._33, proj._43,
 		tint[0], tint[1], tint[2], std::max(flow, 0.05f),
 		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, 0, 0,
+		light[0], light[1], light[2], 0,
 	};
 	memcpy(mapped, data, sizeof(data));
 	ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
