@@ -1250,6 +1250,26 @@ void Client::tick()
 				}
 				break;
 			}
+			case NETCLIMSG_TIDE: {
+				// the tides (Tide.h): the settings the level is worked out from (EnvironmentView)
+				EnvironmentSettings& es = environmentSettings;
+				es.tides = br.readUint8() ? 1 : 0;
+				es.dayLengthMin = br.readUint16();
+				es.startHour = br.readUint8();
+				es.dayShift = br.readFloat();
+				es.startSeason = br.readUint8();
+				es.moonPhase = br.readUint8();
+				es.moonStart = br.readFloat();
+				es.tideRange = br.readFloat();
+				es.tideLag = br.readFloat();
+				for (int r = 0; r < 8; r++) {
+					es.tideRegionRange[r] = br.readFloat();
+					es.tideRegionLag[r] = br.readFloat();
+				}
+				tideActive = es.tides != 0;
+				tideSerial++;
+				break;
+			}
 			case NETCLIMSG_WIND: {
 				const uint8_t flags = br.readUint8();
 				EnvironmentSettings& es = environmentSettings;

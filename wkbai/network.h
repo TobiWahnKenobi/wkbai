@@ -211,6 +211,12 @@ enum NetClientMessages {
 	// out of sync (or another reason to stop), it stops there. A turn: <step u32> <count u16>, then
 	// per message <client u8> <length u16> <bytes>
 	NETCLIMSG_LOCKSTEP,
+	// wkbai's ebb and tide (Tide.h): once when the game starts with the tides on, again when a
+	// setting changes, to a client joining: on (8 bits), the clock (day length 16 bits, start
+	// hour 8, day shift float), the moon (start season 8, phase 8, start float), the ranges and
+	// lags (map's range, lag, then per region range and lag: floats). Each client works out the
+	// level from the game time itself (Tide.h: no state)
+	NETCLIMSG_TIDE,
 };
 
 enum NetServerMessages {

@@ -9,6 +9,7 @@
 #include <vector>
 
 struct Terrain;
+struct EnvironmentSettings;
 
 // The checks of a map's water by intent (wkbai's map authoring, step 17.6; map-authoring.md
 // section 5 "Water"): what the compiler (MapFolder's BuildTerrain, report.json "water") and
@@ -31,4 +32,10 @@ namespace MapWater {
 	nlohmann::json Check(const Terrain& t, float seaLevel, std::vector<std::string>& warnings);
 	// the sea level map.json gives (as above), -1e30 where it gives none
 	float SeaLevelOf(const nlohmann::json& mapJson);
+	// The tides (Tide.h, Phase 20) on a flooded terrain with the map's tide settings (map.json
+	// environment.tides): each sea region's spring and neap range and time of high water, the
+	// tidal tiles, and what the spring and neap low waters do: the flats they open (water too deep
+	// to wade at high water, wadeable at low), the sea bed they leave dry, the water boats lose
+	// (shallower than TIDE_BOAT_DRAFT at low water). "tidal": false on a map without open sea.
+	nlohmann::json TideReport(Terrain& t, const EnvironmentSettings& s);
 }

@@ -88,6 +88,21 @@ std::string EnvironmentSettings::text() const
 		out += "riverCurrents=1\n";
 	if (seasons && breakingIce)
 		out += "breakingIce=1\n";
+	// (only with the tides on: the text of a game without them stays as it was)
+	if (tides != 0) {
+		snprintf(buf, sizeof(buf), "tides=%d\ntideRange=%.9g\ntideLag=%.9g\n", tides, tideRange, tideLag);
+		out += buf;
+		for (int r = 0; r < 8; r++) {
+			if (tideRegionRange[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideRange%d=%.9g\n", r, tideRegionRange[r]);
+				out += buf;
+			}
+			if (tideRegionLag[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideLag%d=%.9g\n", r, tideRegionLag[r]);
+				out += buf;
+			}
+		}
+	}
 	if (dayShift != 0.0f || yearShift != 0.0f) {
 		snprintf(buf, sizeof(buf), "dayShift=%.9g\nyearShift=%.9g\n", dayShift, yearShift);
 		out += buf;
@@ -157,11 +172,18 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "riverCurrents") riverCurrents = i != 0;
 	else if (name == "breakingIce") breakingIce = i != 0;
 	else if (name == "wind") wind = std::clamp(i, 0, 1);
-	else if (name == "windFrom") windFrom = std::clamp(i, 0, 8);
+	else if (name == "windFrom") windFrom = std::clamp(i, 0, 16);
 	else if (name == "windStrength") windStrength = std::clamp(i, 0, 5);
 	else if (name == "windVeers") windVeers = i != 0;
 	else if (name == "windEffects") windEffects = i != 0;
 	else if (name == "windSeed") windSeed = std::clamp(i, 0, 16777215);
+	else if (name == "tides") tides = std::clamp(i, 0, 1);
+	else if (name == "tideRange") tideRange = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name == "tideLag") tideLag = v - std::floor(v);
+	else if (name.size() == 10 && name.compare(0, 9, "tideRange") == 0 && name[9] >= '0' && name[9] <= '7')
+		tideRegionRange[name[9] - '0'] = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name.size() == 8 && name.compare(0, 7, "tideLag") == 0 && name[7] >= '0' && name[7] <= '7')
+		tideRegionLag[name[7] - '0'] = v < 0.0f ? -1.0f : v - std::floor(v);
 	else if (name == "dayShift") dayShift = v;
 	else if (name == "yearShift") yearShift = v;
 	else return false;
