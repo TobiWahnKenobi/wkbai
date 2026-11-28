@@ -1532,8 +1532,21 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		blueprint = predec[goid];
 	else
 		blueprint = gameSet->findBlueprint(cls, bpname);
-	if (!blueprint)
-		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set\n", goid, bpname.c_str(), clsname.c_str());
+	if (!blueprint) {
+		// left out, up to its END_ tag: an object without a blueprint crashed the load (a map
+		// compiled by an older compiler wrote props as containers of the same name; step 17.9)
+		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, left out\n", goid, bpname.c_str(), clsname.c_str());
+		const std::string endtag = "END_" + clsname;
+		int depth = 1;
+		gsf.advanceLine();
+		while (!gsf.eof) {
+			const std::string tag = gsf.nextTag();
+			if (tag == clsname) depth++;
+			else if (tag == endtag && --depth == 0) return nullptr; // (on its END_ line, as a loaded object returns)
+			gsf.advanceLine();
+		}
+		return nullptr;
+	}
 
 	ServerGameObject *obj = createObject(blueprint, goid);
 	obj->sightFromSave = true;
@@ -1950,7 +1963,7 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		//case Tags::GAMEOBJ_USER:
 		{
 			ServerGameObject *child = loadObject(gsf, strtag);
-			child->setParent(obj);
+			if (child) child->setParent(obj);
 			break;
 		}
 		}
