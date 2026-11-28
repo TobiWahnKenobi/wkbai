@@ -841,9 +841,11 @@ namespace {
 		riverCount = 0;
 		if (terrainJ.contains("generated") && terrainJ["generated"].contains("rivers") && terrainJ["generated"]["rivers"].is_array())
 			for (const json& rv : terrainJ["generated"]["rivers"]) {
-				// (at least 4 m: a stream of 5 m and less had a bed band thinner than the 5 m grid,
-				// and a third of its tiles under the water were grass; step 17.9's play test)
-				const float hw = std::max(4.0f, Num(rv, "width", 20) / 2);
+				// (at least 3.6 m, half a tile's diagonal: the tiles a narrow stream crosses get its bed.
+				// The presets' river-bed band is 1.0 of this, the water itself: at 1.8 it reached onto
+				// the dry banks, and river-bed ground counts as painted river, drawn full of water: flat
+				// sheets over the banks; step 17.9's second play test)
+				const float hw = std::max(3.6f, Num(rv, "width", 20) / 2);
 				const json& c = rv.value("course", json::array());
 				if (c.size() < 2) continue;
 				riverCount++;
@@ -1170,9 +1172,14 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 				if (r.water >= 0 && (int)wet[i] != r.water) continue;
 				if (!r.areas.empty() || !r.notAreas.empty()) {
 					const float aj = r.areaJitter > 0 ? r.areaJitter * 2.5f * Fbm(px / 150.0f, pz / 150.0f, 3, seed * 23u + 211u * (uint32_t)(r.index + 1)) : 0;
+					// (in the edge band beyond the playable area, the area as at the nearest playable
+					// point: an area reaching the playable border runs on to the mesh's edge. A polygon
+					// ending at the border had left the band to the fill, a straight line in the ground
+					// where the map meets the far land; the far-land session's finding, step 17.9)
+					const float qx = std::clamp(px, 0.0f, (float)(W - 2 * E) * TILE), qz = std::clamp(pz, 0.0f, (float)(H - 2 * E) * TILE);
 					bool in = r.areas.empty();
-					for (const MapRegion& a : r.areas) in = in || a.inside(px, pz) + aj >= 0;
-					for (const MapRegion& a : r.notAreas) in = in && a.inside(px, pz) + aj < 0;
+					for (const MapRegion& a : r.areas) in = in || a.inside(qx, qz) + aj >= 0;
+					for (const MapRegion& a : r.notAreas) in = in && a.inside(qx, qz) + aj < 0;
 					if (!in) continue;
 				}
 				bool ok = true;

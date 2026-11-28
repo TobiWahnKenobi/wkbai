@@ -67,6 +67,9 @@ Before `new_map`, ask the user these questions, each with sensible choices:
 - Use the preset (temperate, ...) with the map's own rules before it (`rulesMode` before).
   - Keep each rule to its place with `area` / `notArea`.
   - River beds stay river bed whatever the map's rules say.
+  - River-bed ground goes under the water only, never on the banks. The game takes river-bed ground
+    for painted river and fills it with water, so a band of it on a dry bank draws as flat sheets of
+    water over the land. Never paint "river bed" or SHALLOW_RIVER beside a river yourself.
 - The preset's **forest floor** is dark: plant woods on it (`set_scatter` with `"on": ["forest floor"]`),
   or the player sees dark ground with no trees.
 - A **cliffed coast's** `sea cliff` rule covers the whole cliffed line, round its corners too. A cliff
