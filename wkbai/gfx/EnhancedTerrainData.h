@@ -57,6 +57,8 @@ void LoadEnhancedTerrainTextures(Terrain* terrain, TextureCache* texcache, std::
 
 // Four vertices per tile, for the whole map, tile (x, z) at 4 * (z * width + x).
 std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain);
+// The same for the tiles x0-x1, z0-z1 only (inclusive), row by row: a few tiles changed
+void BuildEnhancedTerrainTiles(Terrain* terrain, int x0, int z0, int x1, int z1, std::vector<EnhancedTerrainVertex>& out);
 
 // Grass (RenderSettings::grass): short blades scattered over a tile where its picture is green,
 // coloured from the picture under them (with the tile's turn and flips), on gentle dry ground

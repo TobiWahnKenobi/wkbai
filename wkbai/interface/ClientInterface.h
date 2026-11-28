@@ -85,6 +85,26 @@ struct ClientInterface {
 	// heights changed by the server (buildings levelling the ground): the terrain renderer is
 	// refreshed, at most every 250 ms
 	bool terrainHeightsChanged = false;
+	// and which of the map's vertices since, by blocks of HEIGHT_BLOCK x HEIGHT_BLOCK (the
+	// buildings far apart: each block drawn anew on its own, not all between them)
+	static constexpr int HEIGHT_BLOCK = 16;
+	std::vector<uint8_t> heightBlockMarked;
+	std::vector<uint32_t> heightBlocks;
+	int heightBlocksAcross = 0;
+	void heightChanged(int x, int z, int verticesAcross, int verticesDown) {
+		terrainHeightsChanged = true;
+		const int across = (verticesAcross + HEIGHT_BLOCK - 1) / HEIGHT_BLOCK, down = (verticesDown + HEIGHT_BLOCK - 1) / HEIGHT_BLOCK;
+		if (heightBlocksAcross != across || heightBlockMarked.size() != (size_t)across * down) {
+			heightBlocksAcross = across;
+			heightBlockMarked.assign((size_t)across * down, 0);
+			heightBlocks.clear();
+		}
+		const uint32_t b = (uint32_t)((z / HEIGHT_BLOCK) * across + x / HEIGHT_BLOCK);
+		if (b < heightBlockMarked.size() && !heightBlockMarked[b]) {
+			heightBlockMarked[b] = 1;
+			heightBlocks.push_back(b);
+		}
+	}
 	// the host's water design came (Client, NETCLIMSG_HOST_DATA): the water made again
 	bool waterDesignChanged = false;
 	uint64_t terrainHeightsRefreshed = 0;
@@ -388,6 +408,37 @@ private:
 	bool forestAllDue = false;
 	uint32_t forestDueMask = 0, forestDuePhase = 0; // this frame's share looked at in full
 	uint32_t forestEpochSeen = 0;
+	// Groups of still trees (a parent's children of one blueprint, e.g. the level's 10,000
+	// Deciduous Trees): when every one of them is in the forest and unchanged, or hidden by the
+	// fog of war's tree memory, but for a few (loose: being cut, not renderable), and nothing of
+	// the group changed since (its blueprint's clientChanges, the forest's members, the
+	// settings), the drawing and the minimap don't go through its objects: their slots are
+	// marked seen from this list (and this frame's due share drawn one by one), the minimap's
+	// dots are in the forest's picture; the loose ones drawn and dotted one by one.
+	struct ForestGroup {
+		const GameObjBlueprint* bp = nullptr;
+		uint32_t changes = 0, gen = 0;
+		uint64_t members = 0;
+		size_t size = 0;
+		bool fog = false, still = false;
+		std::vector<ClientGameObject*> loose; // (at most LOOSE_MAX)
+		uint64_t skippedFrame = 0; // the drawing passed over it in this frame
+		std::vector<uint32_t> slots;
+		std::vector<ClientGameObject*> objs;
+	};
+	static constexpr size_t LOOSE_MAX = 64;
+	std::unordered_map<const void*, ForestGroup> forestGroups;
+	uint64_t forestMembers = 1; // raised when a tree leaves the forest (forestRelease, forestEnd, a new forest)
+	uint64_t forestPassedGroups = 0, forestPassedTrees = 0, forestPassFrames = 0; // test runs' log
+	ForestGroup* forestGroupStill(const std::vector<CommonGameObject*>& group);
+	void forestGroupLearn(const std::vector<CommonGameObject*>& group);
+	// after the drawing's walk: the objects marked (Client::forestMarks) in groups it passed over,
+	// drawn one by one; a group with one no longer still learned again next frame
+	void forestDrawMarked();
+	void forestGroupCheck(ClientGameObject* obj) {
+		if (!(forestHas(obj) && !obj->forestDirty))
+			obj->blueprint->clientChanges++;
+	}
 	// The picking of the forest's trees (forestPick, after the drawing): a grid of the slots by
 	// their spheres' centres, FOREST_CELL m a cell (the last cell: the trees too big for one),
 	// gone through along the mouse's ray. Per slot: its object (as last put in), its cell, the

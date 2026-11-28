@@ -3479,7 +3479,11 @@ void DiligentEnhancedSceneRenderer::render()
 					rts->add(blas, ent->transform);
 				}
 			}
-			rts->setTerrain(ctx, shadows.rayShadowsOn ? shadows.rtTerrain : nullptr, shadows.rtTerrainVersion);
+			// (only the part a building levelled since the last frame, when that is all that changed)
+			rts->setTerrain(ctx, shadows.rayShadowsOn ? shadows.rtTerrain : nullptr, shadows.rtTerrainVersion,
+				shadows.rtTerrainAll ? nullptr : &shadows.rtTerrainRects);
+			shadows.rtTerrainAll = false;
+			shadows.rtTerrainRects.clear();
 			// the forest's trees: the still structure (built again or updated as the forest changes)
 			{
 				PROFILE_SCOPE("Forest");
