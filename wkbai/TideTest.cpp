@@ -338,10 +338,10 @@ void Test_Tides()
 }
 
 // The waves by the wind (WindWaves.h): the sea state by the wind and the fetch (fully developed
-// at 5 m/s over the ocean, fetch-limited in a gale); the fixed lengths carry its height; on a
-// model sea the waves grow with a wind, die down into a swell when it drops, the swell fades;
-// glassy in a calm, whitecaps in a strong wind; a wind veering past 20 degrees starts a new sea
-// along it; the fetch shorter off a lee shore
+// at 5 m/s over the ocean, fetch-limited in a gale); the original's waves at the reference sea,
+// higher and longer in a stronger wind, none in a calm; on a model sea the waves grow with a
+// wind, die down slowly when it drops; a veer past 20 degrees or a wind asking for other lengths
+// starts a new sea; the fetch shorter off a lee shore
 void Test_WindWaves()
 {
 	int failures = 0;
@@ -360,18 +360,17 @@ void Test_WindWaves()
 	WindSeaState(20.0f, OFFSHORE_FETCH, hs, tp);
 	snprintf(what, sizeof(what), "a gale over 60 km: fetch-limited, Hs %.2f m (2.50, under the developed 8.6), Tp %.2f s (6.63)", hs, tp);
 	check(std::fabs(hs - 2.50f) < 0.03f && std::fabs(tp - 6.63f) < 0.05f, what);
+	snprintf(what, sizeof(what), "the original's waves at the reference sea (gain %.2f, length %.2f); none in a calm (%.2f)", WaveGain(0.535f, 0.535f), WaveLength(3.64f, 3.64f), WaveGain(0.0f, 0.535f));
+	check(std::fabs(WaveGain(0.535f, 0.535f) - 1.0f) < 1e-4f && std::fabs(WaveLength(3.64f, 3.64f) - 1.0f) < 1e-4f && WaveGain(0.0f, 0.535f) == 0.0f, what);
 	{
-		float a[WAVE_BANDS];
-		WindSeaBands(1.0f, 3.64f, a);
-		float m0 = 0.0f;
-		int peak = 0;
-		for (int i = 0; i < WAVE_BANDS; i++) {
-			m0 += a[i] * a[i] * 0.5f;
-			if (a[i] > a[peak])
-				peak = i;
-		}
-		snprintf(what, sizeof(what), "the bands carry the height: Hs %.3f of 1, the peak at %.1f m (the sea's 20.7)", 4.0f * std::sqrt(m0), WAVE_LENGTHS[peak]);
-		check(std::fabs(4.0f * std::sqrt(m0) - 1.0f) < 0.01f && (WAVE_LENGTHS[peak] == 19.5f || WAVE_LENGTHS[peak] == 29.0f), what);
+		float hs10, tp10, hs20, tp20, hs2, tp2;
+		WindSeaState(10.0f, OFFSHORE_FETCH, hs10, tp10);
+		WindSeaState(2.0f, OFFSHORE_FETCH, hs2, tp2);
+		const float g2 = WaveGain(hs2, 0.535f), g10 = WaveGain(hs10, 0.535f), g20 = WaveGain(hs, 0.535f);
+		const float l2 = WaveLength(tp2, 3.64f), l10 = WaveLength(tp10, 3.64f), l20 = WaveLength(tp, 3.64f);
+		snprintf(what, sizeof(what), "higher and longer with the wind: 2 m/s %.2f x %.2f, 10 m/s %.2f x %.2f, a gale %.2f x %.2f (at most %.1f x %.1f)", g2, l2, g10, l10, g20, l20, GAIN_MOST, LENGTH_MOST);
+		check(g2 < 0.3f && g10 > 1.5f && g20 > g10 && g20 <= GAIN_MOST && l2 < l10 && l10 <= l20 && l20 <= LENGTH_MOST && l2 >= LENGTH_LEAST, what);
+		(void)hs20; (void)tp20;
 	}
 	// a model sea: 120 x 120 tiles of open sea, a strip of land along its west edge
 	WaveWaters w;
@@ -392,25 +391,35 @@ void Test_WindWaves()
 		for (int i = 0; i < (int)(seconds * 10); i++)
 			f.update(w, true, dx, dz, speed, 0.1f);
 	};
+	auto shown = [&](int slot) { float g, l; f.look(slot, 0, g, l); return g; };
+	auto length = [&](int slot) { float g, l; f.look(slot, 0, g, l); return l; };
 	runFor(1.0f, -1.0f, 0.0f, 0.0f);
-	snprintf(what, sizeof(what), "a calm: no sea (%.3f m), glassy (ripples %.2f), no whitecaps (%.2f)", f.sea[f.current].hs[0], f.ripples, f.whitecaps);
-	check(f.sea[f.current].hs[0] < 1e-3f && f.ripples < 0.01f && f.whitecaps < 0.01f, what);
+	snprintf(what, sizeof(what), "a calm: no waves (%.3f, %.3f)", shown(0), shown(1));
+	check(shown(0) < 1e-3f && shown(1) < 1e-3f, what);
 	runFor(5.0f, -1.0f, 0.0f, 12.0f);
 	const float early = f.sea[f.current].hs[0];
 	runFor(150.0f, -1.0f, 0.0f, 12.0f);
 	const float built = f.sea[f.current].hs[0];
-	snprintf(what, sizeof(what), "12 m/s: the sea builds (%.2f m after 5 s, %.2f after 155, the target %.2f); whitecaps %.2f", early, built, f.sea[f.current].target[0], f.whitecaps);
-	check(early < 0.5f * built && std::fabs(built - f.sea[f.current].target[0]) < 0.05f * built && f.whitecaps > 0.8f, what);
-	runFor(120.0f, -1.0f, 0.0f, 0.5f);
-	const float swell = std::max(f.swell[0].hs, f.swell[1].hs);
-	snprintf(what, sizeof(what), "the wind drops: the sea %.2f m, a swell of %.2f m left", f.sea[f.current].hs[0], swell);
-	check(f.sea[f.current].hs[0] < 0.1f * built && swell > 0.3f * built, what);
-	runFor(400.0f, -1.0f, 0.0f, 0.5f);
-	const float later = std::max(f.swell[0].hs, f.swell[1].hs);
-	snprintf(what, sizeof(what), "the swell fades slowly: %.2f m 400 s on", later);
-	check(later < 0.25f * swell && later > 0.02f * swell, what);
+	const int storm = f.current;
+	snprintf(what, sizeof(what), "12 m/s: the sea builds (%.2f m after 5 s, %.2f after 155, the target %.2f): the waves %.2f high, %.2f long", early, built, f.sea[f.current].target[0], shown(f.current), length(f.current));
+	check(early < 0.5f * built && std::fabs(built - f.sea[f.current].target[0]) < 0.05f * built && shown(f.current) > 1.5f && length(f.current) > 1.4f, what);
+	runFor(60.0f, -1.0f, 0.0f, 0.5f);
+	const float after = std::max(f.sea[0].hs[0], f.sea[1].hs[0]);
+	snprintf(what, sizeof(what), "the wind drops: a minute on the storm's sea still %.2f m of %.2f (dying down slowly), its waves as long (%.2f)", after, built, length(storm));
+	check(after > 0.3f * built && after < 0.9f * built && length(storm) > 1.4f, what);
+	runFor(600.0f, -1.0f, 0.0f, 0.5f);
+	const float later = std::max(f.sea[0].hs[0], f.sea[1].hs[0]);
+	snprintf(what, sizeof(what), "and dies away: %.3f m 600 s on", later);
+	check(later < 0.05f * built, what);
+	// a stronger wind along the same way: once the sea shows, a new sea of longer waves
+	runFor(150.0f, -1.0f, 0.0f, 4.0f);
+	const int light = f.current;
+	const float lightLength = length(light);
+	runFor(2.0f, -1.0f, 0.0f, 12.0f);
+	snprintf(what, sizeof(what), "4 to 12 m/s: a new sea (slot %d to %d), its waves %.2f long (the light wind's %.2f)", light, f.current, length(f.current), lightLength);
+	check(f.current != light && length(f.current) > LENGTH_STEP * lightLength, what);
 	// a veer: 40 degrees
-	runFor(150.0f, -1.0f, 0.0f, 10.0f);
+	runFor(400.0f, -1.0f, 0.0f, 10.0f);
 	const int before = f.current;
 	const float c = std::cos(0.698f), s = std::sin(0.698f);
 	runFor(2.0f, -c, s, 10.0f);

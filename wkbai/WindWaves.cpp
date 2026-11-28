@@ -7,12 +7,6 @@
 
 namespace {
 	constexpr float G = 9.81f;
-	constexpr float LOOK_SCALE = 0.5f; // the heights drawn at half the real ones (the user's, 2026-11-28)
-	float Smooth(float a, float b, float x)
-	{
-		const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
 	float Ease(float v, float target, float dt, float tau)
 	{
 		return v + (target - v) * (1.0f - std::exp(-dt / tau));
@@ -30,29 +24,20 @@ void WindSeaState(float u, float fetch, float& hs, float& tp)
 	tp = std::min(0.286f * std::cbrt(x) * u / G, 7.14f * u / G);
 }
 
-float ShownHeight(float hs)
+float WaveGain(float hs, float hsReference)
 {
-	return std::min(hs * LOOK_SCALE, SHOWN_MOST);
+	if (hsReference <= 0.0f)
+		return 0.0f;
+	const float x = hs / hsReference;
+	// (as the sea up to the reference, softly towards GAIN_MOST above it)
+	return x <= 1.0f ? x : 1.0f + (GAIN_MOST - 1.0f) * (1.0f - std::exp(-(x - 1.0f) / (GAIN_MOST - 1.0f)));
 }
 
-void WindSeaBands(float hs, float tp, float* amps)
+float WaveLength(float tp, float tpReference)
 {
-	if (hs <= 1e-4f || tp <= 1e-3f) {
-		std::fill(amps, amps + WAVE_BANDS, 0.0f);
-		return;
-	}
-	const float wp = 6.2831853f / tp;
-	float s[WAVE_BANDS], total = 0.0f;
-	for (int i = 0; i < WAVE_BANDS; i++) {
-		const float w = std::sqrt(G * 6.2831853f / WAVE_LENGTHS[i]);
-		const float r = wp / w;
-		// (the band's width: the lengths 1.5 apart, so the frequencies sqrt(1.5): about 0.4 w)
-		s[i] = std::pow(w, -5.0f) * std::exp(-1.25f * r * r * r * r) * 0.4f * w;
-		total += s[i];
-	}
-	const float m0 = (hs / 4.0f) * (hs / 4.0f);
-	for (int i = 0; i < WAVE_BANDS; i++)
-		amps[i] = total > 0.0f ? std::sqrt(2.0f * m0 * s[i] / total) : 0.0f;
+	if (tp <= 0.0f || tpReference <= 0.0f)
+		return 1.0f;
+	return std::clamp(tp / tpReference, LENGTH_LEAST, LENGTH_MOST);
 }
 
 void WaveFetch(const WaveWaters& w, float dirX, float dirZ, float* fetch)
@@ -101,83 +86,105 @@ void WaveFetch(const WaveWaters& w, float dirX, float dirZ, float* fetch)
 		fetch[r] = used[r] ? (float)(sum[r] / used[r]) : (r < R ? OFFSHORE_FETCH : LAKE_EDGE_FETCH);
 }
 
+namespace {
+	// the reference seas (the original's waves): the open ocean's and the lakes'
+	struct Reference { float hs, tp; };
+	Reference ReferenceSea(bool lake)
+	{
+		Reference r;
+		WindSeaState(5.0f, lake ? LAKE_EDGE_FETCH : OFFSHORE_FETCH, r.hs, r.tp);
+		return r;
+	}
+}
+
 void WaveField::update(const WaveWaters& w, bool windOn, float dirX, float dirZ, float u, float dt)
 {
 	const int R = std::clamp(w.regions, 1, 8);
 	if (!windOn) {
-		// the reference wind from the west-south-west, steady (the look from before)
+		// the reference wind from the west-south-west, steady
 		dirX = 0.948683f;
 		dirZ = 0.316228f;
 		u = 5.0f;
 	}
 	speed = u;
-	Sea& now = sea[current];
-	const float cosVeer = std::cos(VEER_DEGREES * 3.14159265f / 180.0f);
-	if (!started || (now.dirX * dirX + now.dirZ * dirZ < cosVeer && sea[1 - current].hs[0] < 0.25f * std::max(now.hs[0], 0.05f))) {
-		// a new sea along the wind (in the other slot: the old one dies down)
-		if (started)
-			current = 1 - current;
-		Sea& s = sea[current];
-		s.dirX = dirX;
-		s.dirZ = dirZ;
-		s.fetchKnown = false;
-	}
-	for (int k = 0; k < 2; k++) {
-		Sea& s = sea[k];
-		if (k == current && !s.fetchKnown) {
+	const Reference sea0 = ReferenceSea(false), lake0 = ReferenceSea(true);
+	auto targets = [&](Sea& s) {
+		if (!s.fetchKnown) {
 			WaveFetch(w, s.dirX, s.dirZ, s.fetch);
 			s.fetchKnown = true;
 		}
+		// (the wind across the sea's way a little off it still blows it up)
+		const float along = std::max(0.0f, s.dirX * dirX + s.dirZ * dirZ);
 		for (int r = 0; r <= R; r++) {
-			const int at = r < R ? r : 8; // (the lakes' at 8)
+			const int at = r < R ? r : 8;
 			float hs = 0.0f, tp = 0.0f;
-			if (k == current) {
-				// (the wind across the sea's way a little off it still blows it up)
-				const float along = std::max(0.0f, s.dirX * dirX + s.dirZ * dirZ);
-				WindSeaState(u * along, s.fetch[r], hs, tp);
-			}
+			WindSeaState(u * along, s.fetch[r], hs, tp);
 			s.target[at] = hs;
-			s.targetTp[at] = tp > 0.0f ? tp : s.tp[at];
+			s.targetTp[at] = tp;
+		}
+	};
+	auto lengthOf = [&](const Sea& s, int at) { return WaveLength(s.targetTp[at], at == 8 ? lake0.tp : sea0.tp); };
+	Sea& now = sea[current];
+	if (!started) {
+		now.dirX = dirX;
+		now.dirZ = dirZ;
+		now.fetchKnown = false;
+	}
+	targets(now);
+	// a new sea along the wind (in the other slot: the old one dies down as a swell) when it veers
+	// or its strength asks for waves of another length, once the other slot has died down
+	const float cosVeer = std::cos(VEER_DEGREES * 3.14159265f / 180.0f);
+	const bool veer = now.dirX * dirX + now.dirZ * dirZ < cosVeer;
+	bool otherLength = false;
+	if (now.target[0] > 0.02f * sea0.hs && now.hs[0] > 0.05f * sea0.hs) {
+		const float ratio = lengthOf(now, 0) / std::max(now.len[0], 1e-3f);
+		otherLength = ratio > LENGTH_STEP || ratio < 1.0f / LENGTH_STEP;
+	}
+	Sea& other = sea[1 - current];
+	if (started && (veer || otherLength) && other.hs[0] < 0.25f * std::max(now.hs[0], 0.05f * sea0.hs)) {
+		current = 1 - current;
+		Sea& s = sea[current];
+		if (veer || !s.fetchKnown) {
+			s.dirX = dirX;
+			s.dirZ = dirZ;
+			s.fetchKnown = false;
+		} else {
+			s.dirX = now.dirX;
+			s.dirZ = now.dirZ;
+			std::copy(now.fetch, now.fetch + 9, s.fetch);
+		}
+		std::fill(s.hs, s.hs + 9, 0.0f);
+		targets(s);
+		for (int at = 0; at < 9; at++)
+			s.len[at] = lengthOf(s, at);
+	}
+	for (int k = 0; k < 2; k++) {
+		Sea& s = sea[k];
+		for (int r = 0; r <= R; r++) {
+			const int at = r < R ? r : 8;
+			const float ref = at == 8 ? lake0.hs : sea0.hs;
+			// (a sea too low to see takes the length the wind asks for now: no slide shows)
+			if (k == current && (s.hs[at] < 0.02f * ref || !started))
+				s.len[at] = lengthOf(s, at);
+			const float target = k == current ? s.target[at] : 0.0f;
 			if (!started) {
-				s.hs[at] = hs;
-				s.tp[at] = s.targetTp[at];
+				s.hs[at] = target;
 				continue;
 			}
-			const float before = s.hs[at];
-			s.hs[at] = Ease(s.hs[at], hs, dt, hs > s.hs[at] ? GROW_SECONDS : CALM_SECONDS);
-			s.tp[at] = Ease(s.tp[at], s.targetTp[at], dt, GROW_SECONDS);
-			// what the sea loses goes on as swell (the open sea's, region 0 for all)
-			if (r == 0 && s.hs[at] < before && before > 0.05f) {
-				const float lost = 0.7f * (before * before - s.hs[at] * s.hs[at]);
-				int slot = -1;
-				for (int q = 0; q < 2; q++)
-					if (swell[q].hs > 0.02f && swell[q].dirX * s.dirX + swell[q].dirZ * s.dirZ > 0.87f)
-						slot = q;
-				if (slot < 0) {
-					slot = swell[0].hs <= swell[1].hs ? 0 : 1;
-					if (swell[slot].hs > 0.02f)
-						slot = -1; // (both carry a swell from elsewhere: this one is lost)
-					else {
-						swell[slot].dirX = s.dirX;
-						swell[slot].dirZ = s.dirZ;
-					}
-				}
-				if (slot >= 0)
-					swell[slot].hs = std::sqrt(swell[slot].hs * swell[slot].hs + lost);
-			}
+			// (a big sea dies down slowly; the old one after a veer or a storm longer still, as a swell)
+			const float big = std::clamp(s.hs[at] / 2.0f, 0.0f, 1.0f);
+			const float down = k == current ? CALM_SECONDS + 80.0f * big : SWELL_SECONDS + 60.0f * big;
+			s.hs[at] = Ease(s.hs[at], target, dt, target > s.hs[at] ? GROW_SECONDS : down);
 		}
 	}
-	for (Swell& s : swell)
-		s.hs = s.hs * std::exp(-dt / SWELL_SECONDS);
-	ripples = Smooth(0.4f, 3.0f, u);
-	whitecaps = 1.3f * Smooth(2.5f, 15.0f, u);
-	crestShift = 0.12f * Smooth(8.0f, 20.0f, u);
 	started = true;
 }
 
-void WaveField::bands(int slot, int region, float* amps) const
+void WaveField::look(int slot, int region, float& gain, float& len) const
 {
 	const Sea& s = sea[slot & 1];
 	const int at = std::clamp(region, 0, 8);
-	WindSeaBands(ShownHeight(s.hs[at]), s.tp[at], amps);
+	const Reference ref = ReferenceSea(at == 8);
+	gain = WaveGain(s.hs[at], ref.hs);
+	len = s.len[at] > 0.0f ? s.len[at] : 1.0f;
 }
