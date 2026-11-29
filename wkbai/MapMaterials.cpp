@@ -1287,6 +1287,59 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			absorbed += (int)members.size();
 		}
 	}
+	// Ground under drawn water. The water materials: those of the rules for water ("water": true,
+	// the beach under a lake or the sea) and of the rules for a river's bed. A vertex under water
+	// (a corner of a tile full of water: the lakes, the sea and the streams' own water) whose
+	// material is a dry one after the opening and the despeckle takes the water material nearest
+	// it under the same water; a cliff stays (a sea cliff's foot). Those vertices, and every vertex
+	// of a river's bed, are held to the water materials' groups below: where a stream meets a lake's
+	// shore, bed, sand and the banks' grass met in a few metres, no picture joins the three, and
+	// the solver had made the bed grass rather than the bank sand ("There are still many spots where
+	// the riverbed is grass!!! Why?", the user's play test 7 of 17.9: every stream mouth on 3
+	// Player Fallen City, the water's fan over grass)
+	std::vector<uint8_t> waterMat(mats.size(), 0);
+	for (const Rule& r : rules)
+		if (r.water == 1 || bedRule(r.source)) waterMat[r.material] = 1;
+	std::vector<uint8_t> holdWater(NV, 0);
+	int wetMadeWater = 0;
+	{
+		auto blocking = [&](int mi) {
+			const json gj = data["groups"].value(L.groups[mats[mi].groups[0].first], json::object());
+			return gj.contains("landPassable") && gj["landPassable"].is_boolean() && !gj["landPassable"].get<bool>();
+		};
+		// a wave out from the water materials through the vertices under water
+		std::vector<uint32_t> wave;
+		std::vector<uint8_t> reached(NV, 0);
+		for (size_t i = 0; i < NV; i++)
+			if (waterMat[vm[i]] && (wet[i] || thin[i])) { wave.push_back((uint32_t)i); reached[i] = 1; }
+		for (size_t head = 0; head < wave.size(); head++) {
+			const uint32_t v = wave[head];
+			const int x = v % gw, z = v / gw;
+			const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+			for (auto& q : nb) {
+				if (q[0] < 0 || q[1] < 0 || q[0] >= gw || q[1] >= gh) continue;
+				const size_t u = (size_t)q[1] * gw + q[0];
+				if (reached[u] || !wet[u]) continue;
+				reached[u] = 1;
+				if (!waterMat[vm[u]] && !blocking(vm[u])) { vm[u] = vm[v]; wetMadeWater++; }
+				if (waterMat[vm[u]]) wave.push_back((uint32_t)u);
+			}
+		}
+		// water the wave doesn't reach (a stream's pool in the hills, no water material round it):
+		// the river bed's material (the first rule's for a bed), else the first water material
+		int bedMat = -1, anyWater = -1;
+		for (const Rule& r : rules) {
+			if (bedMat < 0 && bedRule(r.source)) bedMat = r.material;
+			if (anyWater < 0 && waterMat[r.material]) anyWater = r.material;
+		}
+		if (bedMat < 0) bedMat = anyWater;
+		if (bedMat >= 0)
+			for (size_t i = 0; i < NV; i++)
+				if (wet[i] && !reached[i] && !waterMat[vm[i]] && !blocking(vm[i])) { vm[i] = (int16_t)bedMat; wetMadeWater++; }
+		// held: every vertex under water (a cliff's too: its own groups or water's, so a sea cliff
+		// meets the sand under the sea, not through a grass bridge), and a river's bed
+		for (size_t i = 0; i < NV; i++) holdWater[i] = wet[i] || (waterMat[vm[i]] && thin[i]);
+	}
 	// A material's group per vertex, by its weights, in patches at three scales at once: its patch
 	// scale, a third and an eighth of it (the noise of each summed), so a plain is a few large
 	// patches with ragged edges and smaller ones scattered through them, as the original maps'
@@ -1424,6 +1477,16 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		const json gj = data["groups"].value(L.groups[g], json::object());
 		blocks[g] = gj.contains("landPassable") && gj["landPassable"].is_boolean() && !gj["landPassable"].get<bool>();
 	}
+	// the water materials' groups: what a vertex held to water (holdWater, above) may take
+	std::vector<uint8_t> waterGroup(G, 0);
+	for (size_t mi = 0; mi < mats.size(); mi++)
+		if (waterMat[mi])
+			for (auto& g : mats[mi].groups) waterGroup[g.first] = 1;
+	auto allowed = [&](size_t v, int g) {
+		if (!holdWater[v] || waterGroup[g]) return true;
+		for (auto& own : mats[vm[v]].groups) if (own.first == g) return true;
+		return false;
+	};
 	// A constructive pass first: the vertices in the rules' order (the first rule's material first,
 	// the default last; within one, row by row), each taking the group nearest its wish (by
 	// transitions; a blocking bridge costs more) that fits every vertex already placed in the
@@ -1548,13 +1611,13 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 				int pick = -1;
 				for (auto& [c, g] : byCost) {
 					if (c >= 90) break;
-					if (fits((int)v, g)) { pick = g; break; }
+					if (allowed(v, g) && fits((int)v, g)) { pick = g; break; }
 				}
 				if (pick < 0)
 					// no room for every bridge: the nearest group that fits the windows round it as placed
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
-						if (fits((int)v, g, false)) { pick = g; break; }
+						if (allowed(v, g) && fits((int)v, g, false)) { pick = g; break; }
 					}
 				if (pick < 0) {
 					// nothing fits: the group that breaks the fewest windows round it (the search below
@@ -1562,6 +1625,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 					int bestV = 1 << 30;
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
+						if (!allowed(v, g)) continue;
 						const int16_t keep = vg[v];
 						vg[v] = (int16_t)g;
 						const int viol = around((int)v % gw, (int)v / gw);
@@ -1626,7 +1690,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 						const int nx = x + ox, nz = z + oz;
 						if (nx < 0 || nz < 0 || nx >= gw || nz >= gh) continue;
 						const size_t u = (size_t)nz * gw + nx;
-						if (placed[u]) near[vg[u]] += 4 - std::max(std::abs(ox), std::abs(oz));
+						if (placed[u] && allowed(v, vg[u])) near[vg[u]] += 4 - std::max(std::abs(ox), std::abs(oz));
 					}
 				int w = want[v], bn = -1;
 				for (auto& [g, n] : near) if (n > bn) { bn = n; w = g; }
@@ -1637,7 +1701,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 					std::sort(byCost.begin(), byCost.end());
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
-						if (fits((int)v, g, pass == 0)) { pick = g; break; }
+						if (allowed(v, g) && fits((int)v, g, pass == 0)) { pick = g; break; }
 					}
 				}
 				vg[v] = (int16_t)(pick >= 0 ? pick : w);
@@ -1693,7 +1757,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			int best = vg[v], bestC = now;
 			uint32_t bestH = 0;
 			for (int g : cands) {
-				if (g == vg[v]) continue;
+				if (g == vg[v] || !allowed(v, g)) continue;
 				const int c = cost(g);
 				const uint32_t hh = Hash(seed, (uint32_t)v, (uint32_t)g, (uint32_t)pass);
 				if (c < bestC || (c == bestC && c < now && hh > bestH)) { bestC = c; best = g; bestH = hh; }
@@ -1701,7 +1765,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			// a sideways move now and then (as good as staying), so two vertices don't hold each other
 			if (best == vg[v] && pass > 6 && (Hash(seed ^ 0xabcu, (uint32_t)v, (uint32_t)pass) % 3) == 0) {
 				for (int g : cands)
-					if (g != vg[v] && cost(g) == now) { best = g; break; }
+					if (g != vg[v] && allowed(v, g) && cost(g) == now) { best = g; break; }
 			}
 			if (best != vg[v]) { vg[v] = (int16_t)best; changed++; }
 		}
@@ -1764,10 +1828,10 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 							const size_t v = (size_t)vz * gw + vx;
 							if (fixedV[v]) continue;
 							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1;
-							if (inner) vg[v] = (int16_t)g;
+							if (inner) { if (allowed(v, g)) vg[v] = (int16_t)g; }
 							else if (ring && L.dist[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g] > 1) {
 								const int nb = L.next[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g];
-								if (nb >= 0 && !L.pure[nb].empty()) vg[v] = (int16_t)nb;
+								if (nb >= 0 && !L.pure[nb].empty() && allowed(v, nb)) vg[v] = (int16_t)nb;
 							}
 							wdist += std::min(L.dist[vg[v]][want[v]], 6);
 						}
@@ -1806,6 +1870,14 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		for (size_t i = 0; i < NV; i++) c.push_back(constructed[i]);
 		d["constructed"] = c;
 		d["got"] = g;
+		// the rules' material per vertex, whether it is under water, its distance to a river in half widths
+		json mv = json::array(), wv = json::array(), rv = json::array(), mn = json::array();
+		for (size_t i = 0; i < NV; i++) { mv.push_back(vm[i]); wv.push_back(wet[i]); rv.push_back(std::round(std::min(river[i], 99.0f) * 100) / 100); }
+		for (const Material& m : mats) mn.push_back(m.name);
+		d["materials"] = mn;
+		d["material"] = mv;
+		d["wet"] = wv;
+		d["river"] = rv;
 		WriteAll(PathFromUtf8(std::string(dump) + "." + PathToUtf8(folder.filename()) + ".json"), d.dump());
 	}
 	const auto tLegal = clock::now();
@@ -2157,7 +2229,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		mr["moistureAbout"] = "the moisture rules read, over the playable land (water left out): set moisture limits against these";
 	}
 	mr["solver"] = { { "groups", G }, { "transitions", L.fits.size() }, { "edgeRules", L.ruleCount }, { "picturesWithCorners", L.corners.size() },
-		{ "legalisePasses", legalPasses }, { "localRepairs", localFixed }, { "localBlocksTried", localTried }, { "verticesAbsorbed", absorbed }, { "verticesOpened", opened }, { "verticesChanged", changedTotal }, { "patches", patched }, { "patchRounds", patchRounds }, { "badBeforePatches", badBeforePatches }, { "badLastRound", badAfterPatches }, { "repairPasses", repairPasses }, { "rivers", riverCount },
+		{ "legalisePasses", legalPasses }, { "localRepairs", localFixed }, { "localBlocksTried", localTried }, { "verticesAbsorbed", absorbed }, { "verticesOpened", opened }, { "wetMadeWater", wetMadeWater }, { "verticesChanged", changedTotal }, { "patches", patched }, { "patchRounds", patchRounds }, { "badBeforePatches", badBeforePatches }, { "badLastRound", badAfterPatches }, { "repairPasses", repairPasses }, { "rivers", riverCount },
 		{ "moisture", moistFromLayer ? "layers/moisture.png" : "made: distance to water and rivers, drainage, hollows" } };
 	mr["timeMs"] = { { "library", std::round(std::chrono::duration<double, std::milli>(tLib - t0).count()) },
 		{ "land", std::round(std::chrono::duration<double, std::milli>(tLand - tLib).count()) },
