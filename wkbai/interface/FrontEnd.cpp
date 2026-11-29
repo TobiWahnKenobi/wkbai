@@ -313,6 +313,9 @@ struct FrontEnd::Impl {
 	std::vector<Guest> guests;
 	std::vector<std::string> chat;
 	std::string lobbyState, lobbyStatus;
+	// the host's map for a guest (setMapDownload), the host's wait for its guests' (setMapWaiting)
+	std::string mapDownloadState, mapDownloadTitle, mapDownloadError, mapWaiting;
+	uint64_t mapDownloadBytes = 0, mapDownloadDone = 0;
 	bool singlePlayer = true;
 	Place place = Place::MAIN_MENU;
 	ImDrawList* drawList = nullptr;
@@ -876,6 +879,13 @@ struct FrontEnd::Impl {
 			return sol::as_table(names);
 		});
 		lua.set_function("getLobbyStatus", [this]() { return lobbyStatus; });
+		// a guest: the host's map, { state = "" | "ask" | "downloading" | "failed", title, bytes, done, error }
+		lua.set_function("getMapDownload", [this]() {
+			return lua.create_table_with("state", mapDownloadState, "title", mapDownloadTitle, "bytes", (double)mapDownloadBytes,
+				"done", (double)mapDownloadDone, "error", mapDownloadError);
+		});
+		// the host: why the start waits for a guest's map ("" it doesn't)
+		lua.set_function("getMapWaiting", [this]() { return mapWaiting; });
 		lua.set_function("getPlayerName", []() { return g_settings.value("playerName", std::string("Player")); });
 		lua.set_function("getJoinAddress", []() { return g_settings.value("joinAddress", std::string("localhost")); });
 
@@ -1450,6 +1460,17 @@ std::vector<FrontEnd::SaveGameHuman> FrontEnd::ReadSaveGameHumans(const std::str
 	return humans;
 }
 void FrontEnd::saved(bool ok, const std::string& name) { impl->call("FE_Saved", ok, name); }
+
+void FrontEnd::setMapDownload(const std::string& state, const std::string& title, uint64_t bytes, uint64_t done, const std::string& error)
+{
+	impl->mapDownloadState = state;
+	impl->mapDownloadTitle = title;
+	impl->mapDownloadBytes = bytes;
+	impl->mapDownloadDone = done;
+	impl->mapDownloadError = error;
+}
+
+void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = text; }
 
 void FrontEnd::setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status)
 {

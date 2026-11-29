@@ -1412,6 +1412,21 @@ void Client::tick()
 				printf("Client: watching the game\n");
 				break;
 			}
+			case NETCLIMSG_MAP_OFFER: {
+				// the host's map (NetMaps.h): the menu asks its player, if this computer lacks it
+				MapOffer o;
+				o.gamePath = br.readStringZ();
+				o.title = br.readStringZ();
+				o.hash = br.readStringZ();
+				const uint32_t low = br.readUint32(), high = br.readUint32();
+				o.bytes = (uint64_t)high << 32 | low;
+				o.serial = mapOffer.serial + 1;
+				mapOffer = o;
+				break;
+			}
+			case NETCLIMSG_MAP_FILE:
+				mapReceiver.add(packet.data.substr(1));
+				break;
 			case NETCLIMSG_LOBBY_STATE: {
 				const uint8_t part = br.readUint8(), parts = br.readUint8();
 				if (part == 0)
@@ -1467,6 +1482,10 @@ void Client::sendTakeSeat(uint32_t playerId) {
 	NetPacketWriter packet(NETSRVMSG_TAKE_SEAT);
 	packet.writeUint32(playerId);
 	serverLink->send(packet);
+}
+
+void Client::sendMapState(uint8_t state, const std::string& hash) {
+	serverLink->send(NetPacket(NetMaps::StatePacket(state, hash)));
 }
 
 void Client::sendLobbyRequest(const std::string& request) {
