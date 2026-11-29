@@ -574,6 +574,10 @@ namespace {
 			g_items.update(srv.gameSet.get());
 			for (float& r : me->aiController.reserveBuild)
 				r = 0.0f; // (millAhead and planAhead keep it while they save)
+			// the gold a colony's Manor or its Castle waits on (Naval.cpp, improvement 8, WKB_MINOFF 536870912
+			// off): kept back, and so mined for (EconomyNeeds' saving)
+			if (!(MinOff() & 536870912))
+				me->aiController.reserveBuild[2] = std::max({ me->aiController.reserveBuild[2], me->aiController.naval.castleGold, me->aiController.naval.manorGold });
 			planAhead(g);
 			if (g_items.si < 0 || g_items.siCap < 0 || g_items.repair < 0)
 				return;
