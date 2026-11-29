@@ -381,7 +381,11 @@ namespace {
 			float danger = 0.0f;
 			for (ServerGameObject* e : enemies)
 				danger += e->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING ? 120.0f : 40.0f;
-			const float score = d + danger + (d < 50.0f ? (50.0f - d) * 2.0f : 0.0f);
+			float score = d + danger + (d < 50.0f ? (50.0f - d) * 2.0f : 0.0f);
+			// the tide (Tide.h): not where the falling water leaves the ship aground before it is
+			// back out (two minutes on): deeper water a little further out is better
+			if (const float ahead = Server::instance->environment.tidalDepthAt(s.water, 120.0f); ahead > -999.0f && ahead < TIDE_BOAT_DRAFT + 0.2f)
+				score += 150.0f;
 			if (score < best) {
 				best = score;
 				f.landing = s.water;
@@ -1460,6 +1464,16 @@ namespace {
 		}
 		else
 			why = "a Manor allowed but not paid for";
+		// the gold it waits on, kept until the Manor is laid (3 Isles: the ministry had its Castle from
+		// minute 17 and 13,755 wood, but 81 gold against the Manor's 150, and its route ran all game)
+		if (allowed && worth && site && (gold < goldCost || (plan == Naval::Colony::MANOR && !c.manor))) {
+			st.manorGold = goldCost + 20.0f;
+			st.manorGoldColony = c.id;
+		}
+		else if (st.manorGoldColony == c.id) {
+			st.manorGold = 0.0f;
+			st.manorGoldColony = 0;
+		}
 		// (a route once running turns into a Manor only for one paid for now)
 		if (plan != c.plan) {
 			printf("AI %u: colony %u at (%.0f, %.0f): %s (%s; %.0f on the island, %.0f wood %.0f gold)\n", player->id, c.id, seat.x, seat.z,
@@ -1633,7 +1647,10 @@ namespace {
 	void PushCastle(ServerGameObject* player, Naval::State& st, const std::vector<ServerGameObject*>& all)
 	{
 		const float now = Now();
-		if (now < st.nextCastleTry || g_ids.canBuildManor < 0 || player->getItem(g_ids.canBuildManor) > 0.0f)
+		if (now < st.nextCastleTry)
+			return;
+		st.castleGold = 0.0f;
+		if (g_ids.canBuildManor < 0 || player->getItem(g_ids.canBuildManor) > 0.0f)
 			return;
 		st.nextCastleTry = now + 30.0f;
 		bool wanted = false;
@@ -1678,6 +1695,9 @@ namespace {
 			const float wood = c.foundation->getStartingItemValue(Tags::PDITEM_WOOD_COST), gold = c.foundation->getStartingItemValue(Tags::PDITEM_GOLD_COST);
 			if (player->getItem(Tags::PDITEM_WOOD) < wood + 200.0f || player->getItem(Tags::PDITEM_GOLD) < gold + 50.0f) {
 				Log(player, "a Castle for the colony's Manor: %s wants %.0f wood %.0f gold", c.building, wood, gold);
+				// (only the gold: these AIs held 2 to 32 gold and thousands of wood, 3 Isles)
+				if (player->getItem(Tags::PDITEM_GOLD) < gold + 50.0f)
+					st.castleGold = gold + 50.0f;
 				return;
 			}
 			if (!gs->commands[c.command].canBeExecuted(builder)) {
@@ -1897,7 +1917,11 @@ namespace {
 			else if (c.plan == Naval::Colony::MANOR && !manor && now >= c.nextLay) {
 				c.nextLay = now + 20.0f;
 				const Vector3 p = SiteNear(player, g_ids.manorFoundation, cls, c.region, seat);
-				if (p.x != 0.0f && player->canAffordObject(g_ids.manorFoundation)) {
+				// (the cost alone: the gold kept back for it must not stop it)
+				const bool paid = player->getItem(Tags::PDITEM_WOOD) >= g_ids.manorFoundation->getStartingItemValue(Tags::PDITEM_WOOD_COST)
+					&& player->getItem(Tags::PDITEM_GOLD) >= g_ids.manorFoundation->getStartingItemValue(Tags::PDITEM_GOLD_COST)
+					&& player->getItem(Tags::PDITEM_FOOD) >= g_ids.manorFoundation->getStartingItemValue(Tags::PDITEM_FOOD_COST);
+				if (p.x != 0.0f && paid) {
 					if (ServerGameObject* f = Srv()->stampdownObject(g_ids.manorFoundation, player, p, Vector3(0, 0, 0), false, true)) {
 						printf("AI %u: colony %u: a Manor laid down at (%.0f, %.0f) at t=%.0f\n", player->id, c.id, p.x, p.z, now);
 						manor = f;
@@ -2443,7 +2467,7 @@ namespace Naval {
 			o.i(st.shipAttacks); o.i(st.coastAttacks); o.i(st.villagesLaid);
 			o.u(st.homeId); o.u(st.nextColony); o.f(st.nextColonyCheck); o.f(st.nextFounding);
 			o.i(st.coloniesFounded); o.i(st.colonyManors); o.i(st.routesOpened);
-			o.u(st.castleFoundation); o.i(st.castlesLaid); o.f(st.nextCastleTry); o.end();
+			o.u(st.castleFoundation); o.i(st.castlesLaid); o.f(st.nextCastleTry); o.f(st.castleGold); o.f(st.manorGold); o.u(st.manorGoldColony); o.end();
 			for (const Ferry& f : st.ferries) {
 				o.tag("FERRY"); o.u(f.id); o.u(f.ship); o.u(f.target); o.v(f.targetAt); o.v(f.embark); o.v(f.landing);
 				o.i(f.state); o.i(f.owner); o.u(f.mission); o.f(f.since); o.f(f.stateSince); o.f(f.nextNudge); o.f(f.nextSail);
@@ -2501,7 +2525,7 @@ namespace Naval {
 				st.shipAttacks = in.i(); st.coastAttacks = in.i(); st.villagesLaid = in.i();
 				st.homeId = in.u(); st.nextColony = in.u(); st.nextColonyCheck = in.f(); st.nextFounding = in.f();
 				st.coloniesFounded = in.i(); st.colonyManors = in.i(); st.routesOpened = in.i();
-				st.castleFoundation = in.u(); st.castlesLaid = in.i(); st.nextCastleTry = in.f();
+				st.castleFoundation = in.u(); st.castlesLaid = in.i(); st.nextCastleTry = in.f(); st.castleGold = in.f(); st.manorGold = in.f(); st.manorGoldColony = in.u();
 			}
 			else if (tag == "FERRY") {
 				Ferry f;

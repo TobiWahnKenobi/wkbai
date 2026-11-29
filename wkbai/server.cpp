@@ -3194,7 +3194,8 @@ bool ServerGameObject::canAffordObject(const GameObjBlueprint* blueprint)
 	const float foodReserve = aiController.winterReserve;
 	for (auto [resItem, costItem] : objectCostResourceItems) {
 		float cost = blueprint->getStartingItemValue(costItem);
-		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f))
+		const int r = resItem == Tags::PDITEM_FOOD ? 0 : resItem == Tags::PDITEM_WOOD ? 1 : 2;
+		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f) + aiController.ministryReserve(r))
 			return false;
 	}
 	return true;
@@ -4447,8 +4448,10 @@ void Server::simulate()
 	}
 	// wkbai's day and night, seasons and weather: once a game second, only when a setting is on
 	// (else once, for the game's sky); the wind (Wind.h) also alone
-	if (environment.enabled() || environment.windOn() ? !timeManager.paused : environment.skyToSend())
+	if (environment.enabled() || environment.windOn() || environment.tidesOn() ? !timeManager.paused : environment.skyToSend())
 		environment.update(*this);
+	else if (timeManager.paused)
+		environment.sendPending(*this);
 	// wkbai's unit history: the hero threshold once the game runs
 	unitHistory.update(*this);
 	if (profile && !g_simProfileQuiet && SDL_GetTicks() - g_simProfile.lastPrint >= 10000) {

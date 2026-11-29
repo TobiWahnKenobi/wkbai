@@ -120,7 +120,13 @@ float WindGust(float t, float g, uint32_t seed)
 // degrees of the west-south-west, as the westerlies over Europe)
 static float PrevailingFrom(const EnvironmentSettings& s, uint32_t seed)
 {
-	return s.windFrom >= 1 && s.windFrom <= 8 ? (s.windFrom - 1) * 45.0f : DEFAULT_FROM + (Hash01(seed) - 0.5f) * 180.0f;
+	// (1-8 the eight main points from the north round by the east; 9-16 the points between them,
+	// north-north-east first: the eight kept their numbers in saves and lobbies)
+	if (s.windFrom >= 1 && s.windFrom <= 8)
+		return (s.windFrom - 1) * 45.0f;
+	if (s.windFrom >= 9 && s.windFrom <= 16)
+		return (s.windFrom - 9) * 45.0f + 22.5f;
+	return DEFAULT_FROM + (Hash01(seed) - 0.5f) * 180.0f;
 }
 
 Vector3 WindPrevailing(const EnvironmentSettings& s)
