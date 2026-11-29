@@ -1385,7 +1385,7 @@ namespace {
 					{ "coverMade", landS.empty() ? 0.0 : std::lround(forested * 1000.0 / landS.size()) / 1000.0 }, { "budget", budget },
 					{ "patches", patches }, { "largestPatchHa", std::lround(largest * 25 / 1000.0) / 10.0 } };
 			}
-			int n = 0;
+			int n = 0, refusedHere = 0, fellBack = 0;
 			double moistSum = 0;
 			// (forced: this object, not one of the rule's; yawSet: its turn, not a random one; for "along")
 			auto place = [&](float x, float z, uint32_t h, const std::pair<std::string, std::vector<std::string>>* forced = nullptr, float yawSet = NAN) {
@@ -1407,11 +1407,31 @@ namespace {
 					high = ScatterUnit(ScatterHash(h, 17, 17, 17)) < std::clamp(share + stand, 0.0f, 1.0f);
 				}
 				const auto& list = high ? objectsHigh : objects;
-				const auto& [bp, sub] = forced ? *forced : list[h % list.size()];
+				const auto& picked = forced ? *forced : list[h % list.size()];
+				std::string bp = picked.first;
+				std::vector<std::string> sub = picked.second;
 				uint32_t oid;
 				if (!reuse.empty()) { oid = reuse.front(); reuse.erase(reuse.begin()); }
 				else oid = next++;
-				const float yaw = std::isnan(yawSet) ? ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f : yawSet;
+				// "yawGrid" (degrees, step 17.9): turns in steps of it from "yawBase", a city's buildings
+				// on its streets' lines instead of every way
+				float yaw = std::isnan(yawSet) ? ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f : yawSet;
+				// "along": the line's turn plus the piece's own (the game's models differ: the ruined
+				// wall runs along its x, the standing one along its z; standing pieces had stood across
+				// their line like a row of slabs, the user's play test 4 of 17.9): "yawOffsets"
+				// {blueprint: degrees}, else "yawOffset" (90)
+				auto alongTurn = [&](const std::string& name) {
+					const json& per = r.value("yawOffsets", json::object());
+					const float deg = per.is_object() && per.contains(name) && per[name].is_number() ? per[name].get<float>() : r.value("yawOffset", 90.0f);
+					return deg * 3.14159265f / 180;
+				};
+				const bool alongPiece = !std::isnan(yawSet) && r.contains("along");
+				if (alongPiece)
+					yaw = yawSet + alongTurn(bp);
+				if (std::isnan(yawSet) && r.value("yawGrid", 0.0f) > 0) {
+					const float grid = r.value("yawGrid", 90.0f) * 3.14159265f / 180;
+					yaw = r.value("yawBase", 0.0f) * 3.14159265f / 180 + grid * std::floor(ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f / grid);
+				}
 				const float y = terrain.getHeight(x, z);
 				// the object's class: a container (trees, deposits), else a prop (a fallen city's ruined
 				// buildings, step 17.9), else a building of the Neutral Player (the Ruins); a rule's
@@ -1427,6 +1447,22 @@ namespace {
 						std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 						if (!want.empty() && want != lower) continue;
 						if ((b = ps->gameSet->findBlueprint(k, bp))) { cls = name; break; }
+					}
+					// a building where the server's rules refuse it (its ground, its slope, taken
+					// tiles): the rule's "fallback" (a prop: a standing wall piece's ruin) or none.
+					// Standing wall pieces on the city's tracks had failed the placement check, the
+					// user's play test 4 of 17.9
+					if (b && cls == std::string("BUILDING")) {
+						const StampdownPlan plan = StampdownPlan::getStampdownPlan(ps, neutralObj, b, Vector3(x, terrain.getHeight(x, z), z), Vector3(0, yaw, 0));
+						if (plan.status != StampdownPlan::Status::Valid) {
+							const std::string fb = r.value("fallback", "");
+							const GameObjBlueprint* fbb = fb.empty() ? nullptr : ps->gameSet->findBlueprint(Tags::GAMEOBJCLASS_PROP, fb);
+							if (!fbb) { refusedHere++; return; }
+							b = fbb, cls = "PROP", bp = fb, sub.clear();
+							if (alongPiece)
+								yaw = yawSet + alongTurn(bp);
+							fellBack++;
+						}
 					}
 				}
 				block.push_back("\t\t" + std::string(cls) + " " + std::to_string(oid) + " \"" + bp + "\" \n");
@@ -1469,8 +1505,13 @@ namespace {
 				if (aj.value("closed", false) && P.size() >= 3) P.push_back(P.front());
 				if (P.size() < 2) { warnings.push_back(rule + ": along: a \"line\" of two points or more"); continue; }
 				const auto corners = readObjects("corners");
-				const float spacing = std::max(2.0f, r.value("spacing", 10.0f)), gaps = std::clamp(r.value("gaps", 0.0f), 0.0f, 1.0f);
-				const float yawOff = r.value("yawOffset", 90.0f) * 3.14159265f / 180, maxSlope = r.value("maxSlopeDeg", 25.0f);
+				// (a wall piece is a tile, 5 m long: at the default spacing the pieces meet end to end,
+				// spread evenly between the corners; "breach" pieces fall together, so "gaps" makes
+				// breaches in a standing wall, not a row of lone blocks: the user's play test 4 of 17.9)
+				const float spacing = std::max(2.0f, r.value("spacing", 5.0f)), gaps = std::clamp(r.value("gaps", 0.0f), 0.0f, 0.95f);
+				const int breach = std::max(1, r.value("breach", 3));
+				int breachLeft = 0;
+				const float maxSlope = r.value("maxSlopeDeg", 25.0f); // (the pieces' own turn: place's alongTurn)
 				const float clear = corners.empty() ? spacing * 0.5f : std::max(spacing * 0.5f, r.value("cornerClearM", 6.0f));
 				uint32_t h = rs;
 				int pieces = 0, fallen = 0, cornersMade = 0;
@@ -1478,19 +1519,27 @@ namespace {
 					const float ax = P[k].first, az = P[k].second, dx = P[k + 1].first - ax, dz = P[k + 1].second - az;
 					const float len = std::sqrt(dx * dx + dz * dz);
 					if (len < 1) continue;
-					const float yaw = dm::atan2(dx, dz) + yawOff;
+					const float yaw = dm::atan2(dx, dz);
 					h = ScatterHash(h, (uint32_t)k, 41, 7);
 					if (!corners.empty() && ok(ax, az, maxSlope)) { place(ax, az, h, &corners[h % corners.size()], yaw); cornersMade++; }
-					for (float t = clear; t <= len - clear + 0.01f; t += spacing) {
+					const float run = len - 2 * clear;
+					const int n = run < spacing * 0.5f ? 0 : std::max(1, (int)std::lround(run / spacing));
+					const float step = n > 0 ? run / n : spacing;
+					for (int i = 0; i < n; i++) {
+						const float t = clear + step * (i + 0.5f);
 						h = ScatterHash(h, (uint32_t)(t * 10), 43, 9);
-						if (ScatterUnit(h) < gaps) { fallen++; continue; }
+						// a breach starts with the chance that keeps the fallen share near "gaps"
+						if (breachLeft == 0 && ScatterUnit(h) < gaps / (breach * (1 - gaps) + gaps))
+							breachLeft = 1 + (int)(ScatterUnit(ScatterHash(h, 5, 5, 5)) * (2 * breach - 1));
+						if (breachLeft > 0) { breachLeft--; fallen++; continue; }
 						const float x = ax + dx / len * t, z = az + dz / len * t;
 						if (!ok(x, z, maxSlope)) { fallen++; continue; }
 						place(x, z, h, nullptr, yaw);
 						pieces++;
 					}
 				}
-				if (fallen || cornersMade || pieces) printf("Scatter %s: %d pieces along, %d corners, %d fallen\n", rule.c_str(), pieces, cornersMade, fallen);
+				if (fallen || cornersMade || pieces) printf("Scatter %s: %d pieces along, %d corners, %d fallen, %d ruined where the ground refused a standing one, %d left out\n",
+					rule.c_str(), pieces, cornersMade, fallen, fellBack, refusedHere);
 			}
 			else if (r.contains("on") || byMoisture || byHabitat || !densityMask.empty()) {
 				// by ground: the groups of the materials (or the groups) named, a transition counting
@@ -1650,7 +1699,9 @@ namespace {
 						if (bx1 <= bx0 || bz1 <= bz0) continue;
 					}
 					const float cx = bx0 + ScatterUnit(h) * (bx1 - bx0), cz = bz0 + ScatterUnit(ScatterHash(h, 6, 6, 6)) * (bz1 - bz0);
-					if (nearBase(cx, cz) || !ok(cx, cz, maxSlope) || !free(cx, cz, spread + 30)) continue;
+					// "gap" (m): the room a group needs round it, from the nearest object (spread + 30 by
+					// default: deposits far apart; a city's ruins packed close, step 17.9)
+					if (nearBase(cx, cz) || !ok(cx, cz, maxSlope) || !free(cx, cz, r.value("gap", spread + 30))) continue;
 					if (groupAt(cx, cz) > 0) gI++;
 				}
 			}

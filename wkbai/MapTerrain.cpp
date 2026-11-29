@@ -2359,6 +2359,22 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			const std::vector<V2> c0 = c;
 			for (size_t i = 1; i + 1 < n; i++) c[i] = c0[i] + Perp(Norm(c0[i + 1] - c0[i - 1])) * off[i];
 		}
+		// over a steep coast into the sea, the last 40 m straight on across it (step 17.9): the
+		// meander and followLand had bent the west coast's stream along the cliff's top, and it fell
+		// diagonally, over two tile edges at once: two falls side by side, grass between them (the
+		// user's play test 4: "Waterfall besides the waterfall"). A low mouth (a delta) keeps its line
+		if (hasSea && c.size() > 12) {
+			auto groundAt = [&](V2 p) { return g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)); };
+			size_t mouth = 0;
+			for (size_t i = 1; i < c.size() && !mouth; i++)
+				if (groundAt(c[i]) <= sea) mouth = i;
+			if (mouth > 10 && groundAt(c[mouth - 8]) > sea + 4.0f) {
+				const size_t i0 = mouth - 8;
+				const V2 dir = Norm(c.back() - c[i0]);
+				for (size_t i = i0 + 1; i < c.size(); i++) c[i] = c[i0] + dir * ((float)(i - i0) * 5.0f);
+				rep(f)["mouthStraightFromM"] = i0 * 5.0f;
+			}
+		}
 		// a river with water: the lake under each point of its course (else none)
 		std::vector<float> lakeAt;
 		if (f.j.value("water", false)) {

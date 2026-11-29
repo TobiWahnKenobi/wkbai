@@ -199,6 +199,12 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					}
 					if (!runsOut)
 						continue;
+					// (from the channel, not its banks' thin water: a bank tile of a stream running
+					// down a hillside had poured a second sheet beside the stream, onto the same
+					// stream lower down, the user's play test 4 of 17.9, 2026-11-29: "Waterfall
+					// besides the waterfall")
+					if (terrain->waterDepthAt(tx, tz) < SLOPED_FALL_DEPTH)
+						continue;
 				}
 				// the edge's corners, at vertex column/row 'line'
 				auto edgeCorners = [&](int k, float& h1, float& h2) {
@@ -229,7 +235,9 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					if (!m)
 						break;
 					if (m->fullOfWater) {
-						found = m->waterLevel <= level - WATERFALL_MIN_DROP;
+						// (a sloped river over a dry edge falls into level water, a lake or the sea,
+						// never onto its own course further down: that runs on as its own surface)
+						found = m->waterLevel <= level - WATERFALL_MIN_DROP && !(t->slopedWater && !n->fullOfWater && m->slopedWater);
 						bottom = m->waterLevel;
 						break;
 					}
@@ -930,10 +938,18 @@ void DiligentWaterfalls::Impl::build()
 			const int c0 = c / 2, c1 = (c + 1) / 2;
 			const float level = (w.top[c0] + w.top[c1]) * 0.5f, lip = (w.lip[c0] + w.lip[c1]) * 0.5f;
 			const float top = std::max(level, lip) + 0.08f;
+			// the ground under the column and a quarter tile to either side of it, out to the
+			// columns beside it (a bulge of the cliff between two columns had poked through the
+			// sheet, the user's play test 4 of 17.9, 2026-11-29: "Waterfall not covering cliff")
+			auto groundAcross = [&](float t) {
+				const float px = corner.x + ddx * t, pz = corner.z + ddz * t;
+				return std::max({ GroundTop(terrain, px, pz), GroundTop(terrain, px - along.x * 1.25f, pz - along.z * 1.25f),
+					GroundTop(terrain, px + along.x * 1.25f, pz + along.z * 1.25f) });
+			};
 			// over a ridge beyond the rim: the water runs up to its crest and falls from there
 			float crestT = 0.0f, crestY = top;
 			for (float t = 0.1f; t < w.reach + TILE * 0.5f; t += 0.1f) {
-				const float y = GroundTop(terrain, corner.x + ddx * t, corner.z + ddz * t) + CLEARANCE;
+				const float y = groundAcross(t) + CLEARANCE;
 				if (y > crestY) {
 					crestY = y;
 					crestT = t;
@@ -942,7 +958,7 @@ void DiligentWaterfalls::Impl::build()
 			// the fall from the rim: (distance out, height) every 0.1 units
 			std::vector<std::pair<float, float>> path = { { 0.0f, top } };
 			for (float t = 0.1f;; t += 0.1f) {
-				const float ground = GroundTop(terrain, corner.x + ddx * t, corner.z + ddz * t);
+				const float ground = groundAcross(t);
 				const float free = t < crestT ? top + (crestY - top) * t / crestT : crestY - FALL_CURVE * (t - crestT) * (t - crestT);
 				float y = std::max(free, ground + CLEARANCE);
 				if (y <= w.bottom - 0.3f || t > w.reach + 15.0f) {

@@ -463,6 +463,22 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 				const int ax = x + dx[k], az = z + dz[k];
 				if (ax < 0 || az < 0 || ax >= w || az >= h || !water[(size_t)az * w + ax])
 					continue;
+				// only from water that lies about level: a stream running steeply down, or falling,
+				// doesn't spread sideways (the user, play test 4 of 17.9, 2026-11-29: "Water that is
+				// more vertical than horizontal should not be able to flood sideways ... Falling water
+				// does not get wider by itself"). A sloped tile's surface may drop at most
+				// FLOOD_MAX_DROP over the tile; a fall's own sides take the width of the level water
+				// above it, whose flood runs on down beside it only while the ground stays within reach
+				if (t->getPlayableTile(ax, az)->slopedWater) {
+					constexpr float FLOOD_MAX_DROP = 0.25f;
+					const int vx = (int)t->edge + ax, vz = (int)t->edge + az;
+					const float s[4] = { t->slopedSurfaceAt(vx, vz), t->slopedSurfaceAt(vx + 1, vz), t->slopedSurfaceAt(vx, vz + 1), t->slopedSurfaceAt(vx + 1, vz + 1) };
+					float lo = 1e30f, hi = -1e30f;
+					for (const float v : s)
+						if (v != Terrain::NO_SLOPED_SURFACE) lo = std::min(lo, v), hi = std::max(hi, v);
+					if (hi > lo + FLOOD_MAX_DROP)
+						continue;
+				}
 				const float lvl = t->getPlayableTile(ax, az)->waterLevel;
 				if (fits(i, lvl) && lvl > level[i]) {
 					level[i] = lvl;

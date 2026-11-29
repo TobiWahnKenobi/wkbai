@@ -27,6 +27,7 @@
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -1039,12 +1040,20 @@ float PlainWaterAlpha(float flood, float depth)
 LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 {
 	LAKE_OUTPUT output;
-	// (the flooded land's quads carry their depth plus 1000)
+	// (a corner pinned under the ground beside dry land carries +3000, beside land that floods
+	// +6000: WaterPins; the flooded land's quads carry their depth plus 1000)
+	const float pin = Depth > 5000 ? 2 : Depth > 2000 ? 1 : 0;
+	Depth -= pin == 2 ? 6000 : pin * 3000;
 	output.Flood = Depth > 500 ? 1 : 0;
 	Depth -= output.Flood * 1000;
+	const float ground = Pos.y - Depth;
 	const float rise = WeatherParams.z + TideAt(Pos.xz);
 	Pos.y += rise;
-	Depth += rise;
+	// a pinned corner stays under the ground as the water rises (beside land that floods, only
+	// until the flood rises over it)
+	if (pin == 1 || (pin == 2 && WeatherParams.z <= 0.05))
+		Pos.y = min(Pos.y, ground - 0.05);
+	Depth = Pos.y - ground;
 	output.Pos = mul(float4(Pos, 1), Transform);
 	output.World = Pos;
 	output.Depth = Depth;
@@ -3005,35 +3014,121 @@ void DiligentEnhancedTerrainRenderer::Impl::bakeAlbedo(DiligentGfx* dgfx, Terrai
 // Texels of the blob shadow texture per world unit (at most 4096 per side)
 static constexpr float BLOB_TEXELS_PER_UNIT = 2.0f;
 
+static bool SlopedBankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
+
+// Water edges beside dry land (the user's play test 4 of 3 Player Fallen City, 2026-11-29: "Why
+// are the water tile edges squares??? ... The water is floating! ... Rough edges, zigzag!"). A
+// water quad is a whole tile: where its surface stood above the ground at a corner beside a tile
+// without water, the water ended there in mid air, along the tile's square edge (a staircase of
+// teeth beside a diagonal stream, squares round a flood). Such a corner is pinned under the ground
+// (PinWaterCorner), so the ground cuts the water along the real shore inside the tile, and the
+// vertex shader keeps it there as the water rises (VS_Lake): pin 1 always, pin 2 (only flooded
+// land beside it) until a flood rises over that land. The depth carries the pin: +3000, +6000.
+struct WaterPins {
+	const Terrain* terrain;
+	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a sloped bank), 2 land that floods
+	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0)
+	{
+		for (int z = 0; z < (int)t->height; z++)
+			for (int x = 0; x < (int)t->width; x++) {
+				float s[4], g[4];
+				if (t->getTile(x, z)->fullOfWater || SlopedBankTile(t, x, z, s, g))
+					drawn[(size_t)z * t->width + x] = 1;
+			}
+		for (const FloodLand& f : FindFloodLand(t)) {
+			const int x = f.x + (int)t->edge, z = f.z + (int)t->edge;
+			if (x >= 0 && z >= 0 && x < (int)t->width && z < (int)t->height && !drawn[(size_t)z * t->width + x])
+				drawn[(size_t)z * t->width + x] = 2;
+		}
+	}
+	// a tile's state (beyond the terrain: as water, the sea goes on out there)
+	int at(int x, int z) const
+	{
+		return (x < 0 || z < 0 || x >= (int)terrain->width || z >= (int)terrain->height) ? 1 : drawn[(size_t)z * terrain->width + x];
+	}
+	// a corner's pin; flood: for the flood's own quads (flooded land beside it counts as theirs)
+	int pin(int vx, int vz, bool flood) const
+	{
+		int p = 0;
+		for (int dz = -1; dz <= 0; dz++)
+			for (int dx = -1; dx <= 0; dx++) {
+				const int s = at(vx + dx, vz + dz);
+				if (s == 0)
+					return 1;
+				if (s == 2 && !flood)
+					p = 2;
+			}
+		return p;
+	}
+};
+
+// A water corner's level (w) and depth over the ground (g) at it, pinned: the depth's +3000 or +6000
+static std::pair<float, float> PinWaterCorner(const WaterPins& pins, int vx, int vz, float w, float g, bool flood)
+{
+	const int p = pins.pin(vx, vz, flood);
+	if (p == 0)
+		return { w, w - g };
+	w = std::min(w, g - 0.05f);
+	return { w, w - g + (p == 1 ? 3000.0f : 6000.0f) };
+}
+
+// a water tile's quad (corners x, z; x + 1, z; x + 1, z + 1; x, z + 1 at the levels w), pinned
+template <class V>
+static void PushWaterQuad(std::vector<V>& vertices, const WaterPins& pins, int x, int z, float lx, float lz, std::array<float, 4> w)
+{
+	constexpr float tilesize = 5.0f;
+	const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+	for (int k = 0; k < 4; k++) {
+		const auto [level, depth] = PinWaterCorner(pins, cx[k], cz[k], w[k], pins.terrain->getVertex(cx[k], cz[k]), false);
+		vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, level, lz + (k >= 2) * tilesize), depth });
+	}
+}
+
 // wkbai's floods: a water quad at the normal water level over every tile of the land that floods
 // (FindFloodLand, as the server's), into its chunk's floodIndices. The vertex shader raises it
 // with the rivers' water (WaterLevelPos), so it spreads from them as their own surface, in their
 // shader; its depth carries +1000 to mark it (VS_Lake's Flood). The corners take the level of
-// the water next to them (WaterLevelAtCorner), so the flood meets the river without a step.
+// the water next to them (WaterLevelAtCorner), so the flood meets the river without a step, else
+// the mean of the flooded tiles round them, shared by all of them (each tile's own level had made
+// steps between them: squares over the flooded fields, play test 4 of 17.9); pinned beside dry land.
 template <class V, class C>
-static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std::vector<C>& chunks, int chunkSize)
+static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std::vector<C>& chunks, int chunkSize, const WaterPins& pins)
 {
 	constexpr float tilesize = 5.0f;
 	const int chunksX = ((int)terrain->width + chunkSize - 1) / chunkSize;
 	for (C& chunk : chunks)
 		chunk.floodIndices.clear();
-	for (const FloodLand& f : FindFloodLand(terrain)) {
+	const std::vector<FloodLand> land = FindFloodLand(terrain);
+	const int VW = (int)terrain->width + 1;
+	std::vector<float> sum((size_t)VW * (terrain->height + 1), 0.0f);
+	std::vector<int> count(sum.size(), 0);
+	for (const FloodLand& f : land)
+		for (int k = 0; k < 4; k++) {
+			const int vx = f.x + (int)terrain->edge + (k & 1), vz = f.z + (int)terrain->edge + (k >> 1);
+			if (vx < 0 || vz < 0 || vx >= VW || vz > (int)terrain->height)
+				continue;
+			sum[(size_t)vz * VW + vx] += f.water;
+			count[(size_t)vz * VW + vx]++;
+		}
+	for (const FloodLand& f : land) {
 		const int x = f.x + (int)terrain->edge, z = f.z + (int)terrain->edge;
 		const size_t c = (size_t)(z / chunkSize) * chunksX + (size_t)(x / chunkSize);
-		if (c >= chunks.size())
+		if (c >= chunks.size() || x < 0 || z < 0)
 			continue;
 		const float lx = f.x * tilesize, lz = f.z * tilesize;
-		const float w00 = WaterLevelAtCorner(terrain, x, z, f.water), w10 = WaterLevelAtCorner(terrain, x + 1, z, f.water);
-		const float w11 = WaterLevelAtCorner(terrain, x + 1, z + 1, f.water), w01 = WaterLevelAtCorner(terrain, x, z + 1, f.water);
+		const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
 		const uint32_t v0 = (uint32_t)vertices.size();
-		vertices.insert(vertices.end(), {
-			V{ Vector3(lx, w00, lz), w00 - terrain->getVertex(x, z) + 1000.0f },
-			V{ Vector3(lx + tilesize, w10, lz), w10 - terrain->getVertex(x + 1, z) + 1000.0f },
-			V{ Vector3(lx + tilesize, w11, lz + tilesize), w11 - terrain->getVertex(x + 1, z + 1) + 1000.0f },
-			V{ Vector3(lx, w01, lz + tilesize), w01 - terrain->getVertex(x, z + 1) + 1000.0f } });
+		float high = -1e30f;
+		for (int k = 0; k < 4; k++) {
+			const size_t vi = (size_t)cz[k] * VW + cx[k];
+			const float mean = count[vi] ? sum[vi] / count[vi] : f.water;
+			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], WaterLevelAtCorner(terrain, cx[k], cz[k], mean), terrain->getVertex(cx[k], cz[k]), true);
+			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
+			high = std::max(high, w);
+		}
 		for (const int& k : { 0,3,1,1,3,2 })
 			chunks[c].floodIndices.push_back(v0 + k);
-		chunks[c].high.y = std::max(chunks[c].high.y, std::max({ w00, w10, w11, w01 }) + 2.5f); // the highest flood
+		chunks[c].high.y = std::max(chunks[c].high.y, high + 2.5f); // the highest flood
 	}
 }
 
@@ -3772,6 +3867,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	std::map<Impl::TexturePair, int> pairIndex;
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
+	const WaterPins pins(terrain);
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK) {
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK) {
 			Impl::Chunk chunk;
@@ -3801,11 +3897,7 @@ void DiligentEnhancedTerrainRenderer::init()
 						const float w00 = TileWaterCorner(terrain, x, z, x, z), w10 = TileWaterCorner(terrain, x, z, x + 1, z);
 						const float w11 = TileWaterCorner(terrain, x, z, x + 1, z + 1), w01 = TileWaterCorner(terrain, x, z, x, z + 1);
 						(void)lv;
-						lakeVertices.insert(lakeVertices.end(), {
-							LakeVertex{ Vector3(lx, w00, lz), w00 - terrain->getVertex(x, z) },
-							LakeVertex{ Vector3(lx + tilesize, w10, lz), w10 - terrain->getVertex(x + 1, z) },
-							LakeVertex{ Vector3(lx + tilesize, w11, lz + tilesize), w11 - terrain->getVertex(x + 1, z + 1) },
-							LakeVertex{ Vector3(lx, w01, lz + tilesize), w01 - terrain->getVertex(x, z + 1) } });
+						PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { w00, w10, w11, w01 });
 						for (const int& c : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(v0 + c);
 						top = std::max({ top, tile->waterLevel, w00, w10, w11, w01 });
@@ -3813,11 +3905,7 @@ void DiligentEnhancedTerrainRenderer::init()
 					else if (float sb[4], gb[4]; SlopedBankTile(terrain, x, z, sb, gb)) {
 						// a sloped river's bank: its surface on over it
 						const uint32_t v0 = (uint32_t)lakeVertices.size();
-						lakeVertices.insert(lakeVertices.end(), {
-							LakeVertex{ Vector3(lx, sb[0], lz), sb[0] - gb[0] },
-							LakeVertex{ Vector3(lx + tilesize, sb[1], lz), sb[1] - gb[1] },
-							LakeVertex{ Vector3(lx + tilesize, sb[2], lz + tilesize), sb[2] - gb[2] },
-							LakeVertex{ Vector3(lx, sb[3], lz + tilesize), sb[3] - gb[3] } });
+						PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { sb[0], sb[1], sb[2], sb[3] });
 						for (const int& c : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(v0 + c);
 						top = std::max({ top, sb[0], sb[1], sb[2], sb[3] });
@@ -3836,7 +3924,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	_impl->indicesDirty = true;
 	LoadingDetail("grass");
 	_impl->buildGrass(device, terrain, TerrainGrassBuilder::BuildDensity(g_renderSettings.grassDensity));
-	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK);
+	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK, pins);
 	if (!lakeVertices.empty()) {
 		BufferDesc lakeDesc;
 		lakeDesc.Name = "Terrain water vertices";
@@ -4405,6 +4493,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	constexpr float tilesize = 5.0f;
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
+	const WaterPins pins(terrain);
 	size_t c = 0;
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK)
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK, c++) {
@@ -4422,11 +4511,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 							continue;
 						const float bx = (x - (int)terrain->edge) * tilesize, bz = (z - (int)terrain->edge) * tilesize;
 						const uint32_t b0 = (uint32_t)lakeVertices.size();
-						lakeVertices.insert(lakeVertices.end(), {
-							LakeVertex{ Vector3(bx, s[0], bz), s[0] - g[0] },
-							LakeVertex{ Vector3(bx + tilesize, s[1], bz), s[1] - g[1] },
-							LakeVertex{ Vector3(bx + tilesize, s[2], bz + tilesize), s[2] - g[2] },
-							LakeVertex{ Vector3(bx, s[3], bz + tilesize), s[3] - g[3] } });
+						PushWaterQuad(lakeVertices, pins, x, z, bx, bz, { s[0], s[1], s[2], s[3] });
 						for (const int& k : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(b0 + k);
 						chunk.high.y = std::max({ chunk.high.y, s[0], s[1], s[2], s[3] });
@@ -4441,17 +4526,13 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 					const float w00 = TileWaterCorner(terrain, x, z, x, z), w10 = TileWaterCorner(terrain, x, z, x + 1, z);
 					const float w11 = TileWaterCorner(terrain, x, z, x + 1, z + 1), w01 = TileWaterCorner(terrain, x, z, x, z + 1);
 					(void)lv;
-					lakeVertices.insert(lakeVertices.end(), {
-						LakeVertex{ Vector3(lx, w00, lz), w00 - terrain->getVertex(x, z) },
-						LakeVertex{ Vector3(lx + tilesize, w10, lz), w10 - terrain->getVertex(x + 1, z) },
-						LakeVertex{ Vector3(lx + tilesize, w11, lz + tilesize), w11 - terrain->getVertex(x + 1, z + 1) },
-						LakeVertex{ Vector3(lx, w01, lz + tilesize), w01 - terrain->getVertex(x, z + 1) } });
+					PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { w00, w10, w11, w01 });
 					for (const int& k : { 0,3,1,1,3,2 })
 						chunk.lakeIndices.push_back(v0 + k);
 					chunk.high.y = std::max({ chunk.high.y, wl, w00, w10, w11, w01 });
 				}
 		}
-	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK);
+	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK, pins);
 	_impl->indicesDirty = true;
 	_impl->lakeVertexBuffer.Release();
 	if (!lakeVertices.empty()) {

@@ -83,9 +83,14 @@ Before `new_map`, ask the user these questions, each with sensible choices:
   Check the fairness ratios (gold and stone 1.0, wood 0.9 or more, nearest base 0.8 or more).
 - **Resources by region:** `area` / `notArea` on count rules (the south's gold, away from the bases).
 - **Forests:** by habitat, in organic patches (`habitat`, about 700 trees a km² overall), none in rivers.
-- **A ruined city:** many ruined buildings (`class: prop`, the game set's "Ruined ...") and rubble
-  (Ruins), on worn ground (road, track), with broken walls laid `along` a ring with towers as
-  `corners` and `gaps`.
+- **A ruined city:** it must read as a city from the camera: packed ruined buildings (the game
+  set's "Ruined ...", 150 or more in a 250 m circle for a big city, big ones like Cathedral, Castle
+  and Palace among them) turned on its streets' lines (`yawGrid: 90`), and rubble (Ruins), on
+  worn ground (road, track). Its walls are laid `along` a ring at the default 5 m spacing, so
+  the pieces meet: mostly standing sections (the game set's "Unaligned Wall", a building of
+  the Neutral Player, `yawOffsets: {"Unaligned Wall": 0}`: its model runs along its z, the
+  ruin along its x) with ruined ones among them, towers and gatehouses as `corners`, and
+  breaches as `gaps` with `breach: 3` (a row of lone blocks 10 m apart was rejected).
 
 ## 6. Look before you hand over
 
