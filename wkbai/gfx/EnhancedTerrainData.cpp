@@ -1400,16 +1400,61 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 		if (body[t] < 0)
 			continue;
 		const int x = t % W, z = t / W;
-		float gx = 0, gz = 0;
-		const TerrainTile* tile = terrain->getTile(x, z);
-		if (tile->slopedWater) {
-			const float s00 = terrain->slopedSurfaceAt(x, z), s10 = terrain->slopedSurfaceAt(x + 1, z);
-			const float s01 = terrain->slopedSurfaceAt(x, z + 1), s11 = terrain->slopedSurfaceAt(x + 1, z + 1);
-			if (s00 != Terrain::NO_SLOPED_SURFACE && s10 != Terrain::NO_SLOPED_SURFACE && s01 != Terrain::NO_SLOPED_SURFACE && s11 != Terrain::NO_SLOPED_SURFACE) {
-				gx = ((s00 + s01) - (s10 + s11)) * 0.5f; // downhill
-				gz = ((s00 + s10) - (s01 + s11)) * 0.5f;
+		// The way down, tile to tile, never back (the user, play test 7 of 17.9, 2026-11-29: "The
+		// river/stream flow goes from one water tile to the next in a succession. And it can never
+		// reverse direction and flow against its path"): on a sloped river its surface's way down
+		// (over the tile and the sloped tiles round it, so a bend's tilt towards a bank does not
+		// turn it across), on stepped water the steps down to lower water beside it. A designed
+		// waterway's path (within its width and two tiles beside it) gives the way where it runs
+		// down that too, following its bends; level water takes the path's way as it is.
+		float wayX = 0, wayZ = 0;
+		bool onWay = false;
+		if (design) {
+			const char c = design->at(x, z);
+			if (c == WaterDesign::AUTO || c == WaterDesign::RIVER) {
+				const float px = (x - terrain->edge + 0.5f) * 5.0f, pz = (z - terrain->edge + 0.5f) * 5.0f;
+				float best = 1e30f;
+				for (const auto& way : design->waterways)
+					for (size_t i = 0; i + 1 < way.points.size(); i++) {
+						const float ax = way.points[i].x, az = way.points[i].z, sx = way.points[i + 1].x - ax, sz = way.points[i + 1].z - az;
+						const float len2 = sx * sx + sz * sz;
+						if (len2 < 1e-6f)
+							continue;
+						const float u = std::clamp(((px - ax) * sx + (pz - az) * sz) / len2, 0.0f, 1.0f);
+						const float dx = px - (ax + sx * u), dz = pz - (az + sz * u), d = dx * dx + dz * dz;
+						const float reach = way.width + 10.0f;
+						if (d < best && d <= reach * reach) {
+							best = d;
+							const float len = std::sqrt(len2);
+							wayX = sx / len;
+							wayZ = sz / len;
+							onWay = true;
+						}
+					}
 			}
 		}
+		auto slopedDown = [&](int ax, int az, float& sx, float& sz) {
+			const TerrainTile* a = terrain->getTile(ax, az);
+			if (!a || !a->slopedWater)
+				return false;
+			const float s00 = terrain->slopedSurfaceAt(ax, az), s10 = terrain->slopedSurfaceAt(ax + 1, az);
+			const float s01 = terrain->slopedSurfaceAt(ax, az + 1), s11 = terrain->slopedSurfaceAt(ax + 1, az + 1);
+			if (s00 == Terrain::NO_SLOPED_SURFACE || s10 == Terrain::NO_SLOPED_SURFACE || s01 == Terrain::NO_SLOPED_SURFACE || s11 == Terrain::NO_SLOPED_SURFACE)
+				return false;
+			sx = ((s00 + s01) - (s10 + s11)) * 0.5f; // downhill
+			sz = ((s00 + s10) - (s01 + s11)) * 0.5f;
+			return true;
+		};
+		float gx = 0, gz = 0;
+		if (terrain->getTile(x, z)->slopedWater)
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					float sx, sz;
+					if (slopedDown(x + dx, z + dz, sx, sz)) {
+						gx += sx * (dx == 0 && dz == 0 ? 2.0f : 1.0f);
+						gz += sz * (dx == 0 && dz == 0 ? 2.0f : 1.0f);
+					}
+				}
 		if (gx * gx + gz * gz < 0.02f * 0.02f) {
 			// the steps down to lower water round it, in the same body
 			gx = gz = 0;
@@ -1426,22 +1471,25 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			}
 		}
 		const float g = std::sqrt(gx * gx + gz * gz);
-		if (g < 0.02f)
+		if (g < 0.02f) {
+			// level water: the path's way where it has one, else as found
+			if (onWay) {
+				dirX[t] = wayX;
+				dirZ[t] = wayZ;
+				speed[t] = std::max(speed[t], 0.5f);
+			}
 			continue;
+		}
 		gx /= g;
 		gz /= g;
-		const float along = dirX[t] * gx + dirZ[t] * gz;
-		if (along >= 0.5f)
-			continue;
-		// turned towards the way down, as little as it takes (60 degrees off it at most)
-		float px = dirX[t] - along * gx, pz = dirZ[t] - along * gz; // across the way down
-		const float plen = std::sqrt(px * px + pz * pz);
-		if (plen > 1e-4f) {
-			px /= plen;
-			pz /= plen;
+		if (onWay && wayX * gx + wayZ * gz > 0.3f) {
+			dirX[t] = wayX; // the path, running down the water (within 70 degrees)
+			dirZ[t] = wayZ;
 		}
-		dirX[t] = gx * 0.5f + px * 0.8660254f;
-		dirZ[t] = gz * 0.5f + pz * 0.8660254f;
+		else if (dirX[t] * gx + dirZ[t] * gz < 0.9f) {
+			dirX[t] = gx; // straight down the water (the way found was off it by more than 25 degrees)
+			dirZ[t] = gz;
+		}
 		speed[t] = std::max(speed[t], 0.5f);
 	}
 	for (int t = 0; t < W * H; t++) {

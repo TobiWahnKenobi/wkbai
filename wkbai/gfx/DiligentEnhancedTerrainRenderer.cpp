@@ -1983,29 +1983,44 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// tiles, has octagonal rings there round its inlet, play test 5 of 17.9)
 	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3) * smoothstep(0.1, 0.3, length(rf.zw)) * saturate((14 - halfWidth) / 6);
 	float2 riverDetail = lerp(carried * 0.6 + fine * 0.15, channel, clean);
-	// Rapids: the water's streaks in the flow's own frame (across, down), as the waterfall shader
-	// the user pointed at does it (godotshaders.com "Waterfall Shader" by BluePhoenix1, CC0; the
-	// technique only, written here): the same noise in three layers, each drawn out ten times
-	// along the flow and scrolled down at one speed (so they never shear into rings), one straight
-	// and two drifting slowly to either side, averaged: the streaks churn and part instead of
-	// sliding along as one picture. Not its flat colour bands and cut-out edges: here the
-	// streaks are the surface's slopes, lit, reflecting and refracting as the rest of the water
-	// (the user: "realistical, not stylized"), with a finer, faster chop over them.
-	float2 dn = downstream / max(length(downstream), 1e-4), ac = float2(-dn.y, dn.x);
-	float2 fq = float2(dot(base, ac), dot(base, dn));
-	const float RAPID_SPEED = 5.0, RAPID_DRIFT = 0.06; // units a second; the side drift per unit down
-	float rt = FlowClock() * RAPID_SPEED * WaterFlowParams.x;
-	float2 rs1 = (normalTexture.Sample(cloudSampler, float2(fq.x * 0.3 + 0.46, (fq.y - rt) * 0.03 - 0.32)).xy
-		+ normalTexture.Sample(cloudSampler, float2((fq.x + rt * RAPID_DRIFT) * 0.3 + 0.24, (fq.y - rt) * 0.03 + 0.41)).yx
-		+ normalTexture.Sample(cloudSampler, float2((fq.x - rt * RAPID_DRIFT) * 0.3 - 0.81, (fq.y - rt) * 0.03 + 0.13)).xy) / 3 - 0.5;
-	float2 rs2 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.75 + 0.37, (fq.y - rt * 1.35) * 0.12)).yx - 0.5;
-	// (three averaged layers are flatter than one: stretched back)
-	float2 rapidRipple = rs1 * 1.6 + rs2 * 0.5;
+	// Rapids: streaks running down the stream, after the waterfall shader the user pointed at
+	// (godotshaders.com "Waterfall Shader" by BluePhoenix1, CC0; the technique only, written
+	// here): the noise drawn out along the flow and moved down it at one speed, so it never
+	// shears into rings. Drawn out by smearing each sample over seven points along the local
+	// flow (6 units), moved along it in two phases half a cycle apart: the streaks follow the
+	// stream round its bends. (Its first version turned the world's coordinates into the flow's
+	// frame round the map's origin: where the flow turned a little, those coordinates swung by
+	// hundreds of units, and the streaks lay across the stream and in arcs, play test 7 of
+	// 17.9, 2026-11-29: "Red line is where the flow - and therefore the streaks - should go!")
+	// Not its flat colour bands and cut-out edges: the streaks are the surface's slopes, lit,
+	// reflecting and refracting as the rest of the water (the user: "realistical, not
+	// stylized"), with a finer, faster chop over them.
+	float2 dn = downstream / max(length(downstream), 1e-4);
+	const float RAPID_SPEED = 5.0, RAPID_CYCLE = 2.0, RAPID_SMEAR = 1.0; // units a second; seconds; units
+	float rclk = FlowClock() * WaterFlowParams.x;
+	float rp0 = frac(rclk / RAPID_CYCLE), rp1 = frac(rclk / RAPID_CYCLE + 0.5);
+	float rw0 = 1 - abs(2 * rp0 - 1);
+	float2 roffA = -dn * (rp0 * RAPID_CYCLE * RAPID_SPEED), roffB = -dn * (rp1 * RAPID_CYCLE * RAPID_SPEED) + float2(17.3, 5.1);
+	float2 rs1 = 0, rs2 = 0;
+	[unroll] for (int rk = -3; rk <= 3; rk++) {
+		float2 pk = base + dn * (rk * RAPID_SMEAR);
+		rs1 += (normalTexture.Sample(cloudSampler, (pk + roffA) * 0.13).xy - 0.5) * rw0
+			+ (normalTexture.Sample(cloudSampler, (pk + roffB) * 0.13).xy - 0.5) * (1 - rw0);
+	}
+	rs1 /= 7;
+	[unroll] for (int rc = -1; rc <= 1; rc++) {
+		float2 pc = base + dn * (rc * 0.5);
+		rs2 += (normalTexture.Sample(cloudSampler, (pc + roffA * 1.4) * 0.34 + 0.37).yx - 0.5) * rw0
+			+ (normalTexture.Sample(cloudSampler, (pc + roffB * 1.4) * 0.34 + 0.61).yx - 0.5) * (1 - rw0);
+	}
+	rs2 /= 3;
+	// (averaged samples are flatter than one: stretched back)
+	float2 rapidRipple = rs1 * 2.2 + rs2 * 0.9;
 	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
 	// slope they had read as bands across the stream, rings where it widened; the user, play test
 	// 6 of 17.9: "not some indication of flow")
 	float rapidShare = sloped;
-	riverDetail = lerp(riverDetail, (rapidRipple.x * ac + rapidRipple.y * dn) * lerp(0.45, 1.1, rapids), rapidShare); // (gentle water: fainter streaks)
+	riverDetail = lerp(riverDetail, rapidRipple * lerp(0.45, 1.1, rapids), rapidShare); // (gentle water: fainter streaks)
 	float2 seaDetail = detail * 0.3 + fine * 0.22;
 	float2 slope = lerp(seaDetail, riverDetail, river);
 	float3 n = normalize(wn + float3(slope.x, 0, slope.y));
@@ -2105,10 +2120,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		riverCrest = max(riverCrest, saturate((1 - shape) * 3) * rise);
 	}
 	riverCrest *= tight * saturate(rf.y / 0.8);
+	riverCrest *= 1 - sloped; // (not on a sloped river: lone crests read as white stickers on its streaks)
 	float riverFoam = max(bankFoam, riverCrest) * river;
 	// rapids: streaks of white water carried down with the current, all white where it is steepest
 	// (the streaks of the rapids' ripples, in the flow's frame: white where they rise)
-	float rapidNoise = saturate(0.5 + rs1.x * 2.4 + rs2.y * 0.8);
+	float rapidNoise = saturate(0.5 + (rs1.x + rs1.y) * 2.0 + rs2.y * 0.8);
 	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
 	// (in streaks, the clearer water between them even where steepest: all white over a steep
 	// stretch, it had read as a flat milky sheet)
