@@ -1918,18 +1918,26 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// the current by the river's width: 3.5 units a second where it is 8 wide or less,
 	// slowing to 0.6 where it is 50 wide and more
 	float halfWidth = max(riverWidth.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz), 1.5);
+	// (for the current, the width over 6 units round: the speed by the exact width changed along
+	// its octagonal contours across a pool, and the ripples carried at those speeds sheared into
+	// rings round them, play test 5 of 17.9)
+	float2 wuv = (base + BlobParams.w) * BlobParams.yz, wstep = 6.0 * BlobParams.yz;
+	float wideWidth = max((riverWidth.Sample(inpSampler, wuv) * 2 + riverWidth.Sample(inpSampler, wuv + float2(wstep.x, 0)) + riverWidth.Sample(inpSampler, wuv - float2(wstep.x, 0))
+		+ riverWidth.Sample(inpSampler, wuv + float2(0, wstep.y)) + riverWidth.Sample(inpSampler, wuv - float2(0, wstep.y))) / 6, 1.5);
 	float tight = saturate((17 - halfWidth) / 11); // 1 where it is 12 units wide or less, 0 from 34
 	// a sloped river's rapids (SlopedRapids): faster, up to three and a half times, and tight
 	float2 rapidsMark = rapidsTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz);
 	float slopedMark = rapidsMark.r, designed = rapidsMark.g * 12.75;
-	float sloped = saturate(slopedMark * 20), rapids = saturate((slopedMark - 0.1) / 0.9);
+	float sloped = smoothstep(0.0, 0.1, slopedMark), rapids = saturate((slopedMark - 0.1) / 0.9);
 	// a sloped river's waterline from the terrain's smooth surface at each pixel: the corners'
 	// depth had drawn its edge in a zigzag along the triangles (Fallen City play test 4)
 	if (sloped > 0.01)
 		depth = lerp(depth, max(input.World.y - SmoothHeight(base), 0), sloped);
 	// The map's designed current (its waterway's speed, m/s = units a second) where it has one,
 	// steeper stretches still a little faster; else the current by the river's width
-	float current = designed > 0.05 ? max(designed, 0.2) * (1 + rapids) : clamp(14.0 / halfWidth, 0.6, 3.5) * (1 + 2.5 * rapids);
+	// (blended over the soft edge of the designed water, not switched: per tile, the switch had
+	// drawn the tiles with a designed current as octagons of other ripples, play test 5 of 17.9)
+	float current = lerp(clamp(14.0 / wideWidth, 0.6, 3.5) * (1 + 2.5 * rapids), max(designed, 0.2) * (1 + rapids), saturate(designed / 0.3));
 	current *= WaterFlowParams.x * FloodFlow(); // units per second
 	// (a fast designed river: as tight and broken as rapids, from 2 m/s on)
 	tight = max(tight, max(rapids, saturate((designed - 2) / 3)));
@@ -1948,7 +1956,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// ripples were): each sample the mean of three, 1.2 units apart downstream (no turned
 	// coordinates, which had torn or fanned). Round ripples at the 0.6 units a second of a wide
 	// river looked like standing water (the user, still static), so at least 1.2 there.
-	float2 downstream = dot(fdir, fdir) > 0.01 ? normalize(fdir) : along;
+	// (from the flow's way to the channel's where the flow fades out, blended, not switched at a
+	// tenth: where the tiles' flows cancel, the switch had cut octagons of other ripples into a
+	// pool, sharp-edged, the user's play test 5 of 17.9, 2026-11-29)
+	float fl = length(fdir);
+	float2 downstream = lerp(along, fdir / max(fl, 1e-4), smoothstep(0.1, 0.5, fl));
 	float2 rflow = downstream * max(current, 1.2 * WaterFlowParams.x);
 	float2 roff0 = -rflow * (q0 * rcycle) * WaterParams.z * 3.0, roff1 = -rflow * (q1 * rcycle) * WaterParams.z * 3.0;
 	float2 streak = downstream * 1.2 * WaterParams.z * 3.0;
@@ -1961,7 +1973,9 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// herringbone). The turn per world unit from the pixel derivatives.
 	float2 channel = (rs.x * along + rs.y * across) * 0.5;
 	float turn = (length(ddx(along)) + length(ddy(along))) / max(length(ddx(base)) + length(ddy(base)), 1e-4);
-	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3);
+	// (and not where the channel widens into a pool: the distance along it, measured over the
+	// tiles, has octagonal rings there round its inlet, play test 5 of 17.9)
+	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3) * smoothstep(0.1, 0.3, length(rf.zw)) * saturate((14 - halfWidth) / 6);
 	float2 riverDetail = lerp(carried * 0.6 + fine * 0.15, channel, clean);
 	float2 seaDetail = detail * 0.3 + fine * 0.22;
 	float2 slope = lerp(seaDetail, riverDetail, river);
@@ -3052,8 +3066,6 @@ void DiligentEnhancedTerrainRenderer::Impl::bakeAlbedo(DiligentGfx* dgfx, Terrai
 // Texels of the blob shadow texture per world unit (at most 4096 per side)
 static constexpr float BLOB_TEXELS_PER_UNIT = 2.0f;
 
-static bool SlopedBankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
-
 // Water edges beside dry land (the user's play test 4 of 3 Player Fallen City, 2026-11-29: "Why
 // are the water tile edges squares??? ... The water is floating! ... Rough edges, zigzag!"). A
 // water quad is a whole tile: where its surface stood above the ground at a corner beside a tile
@@ -3062,22 +3074,44 @@ static bool SlopedBankTile(const Terrain* terrain, int x, int z, float s[4], flo
 // (PinWaterCorner), so the ground cuts the water along the real shore inside the tile, and the
 // vertex shader keeps it there as the water rises (VS_Lake): pin 1 always, pin 2 (only flooded
 // land beside it) until a flood rises over that land. The depth carries the pin: +3000, +6000.
+//
+// Before any pin, the water goes on over its bank tiles (BankTile: dry tiles beside it where the
+// ground rises through its surface within the tile), so the ground cuts it along the real shore
+// and most corners need no pin at all. Pinning every corner beside dry land had pulled a narrow
+// stream's water under its banks at all four corners of every tile: only a blob in each tile's
+// middle showed, a chain of scales down the slope, and the steep skirts caught the sun as bright
+// triangles (the user's play test 5 of 17.9, 2026-11-29: "patches where rectangular or triangle
+// shapes show").
+static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
 struct WaterPins {
 	const Terrain* terrain;
-	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a sloped bank), 2 land that floods
+	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a bank), 2 land that floods
+	std::map<size_t, std::array<float, 4>> banks; // a bank tile's surface at its corners (BankTile)
 	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0)
 	{
 		for (int z = 0; z < (int)t->height; z++)
-			for (int x = 0; x < (int)t->width; x++) {
-				float s[4], g[4];
-				if (t->getTile(x, z)->fullOfWater || SlopedBankTile(t, x, z, s, g))
+			for (int x = 0; x < (int)t->width; x++)
+				if (t->getTile(x, z)->fullOfWater)
 					drawn[(size_t)z * t->width + x] = 1;
-			}
 		for (const FloodLand& f : FindFloodLand(t)) {
 			const int x = f.x + (int)t->edge, z = f.z + (int)t->edge;
 			if (x >= 0 && z >= 0 && x < (int)t->width && z < (int)t->height && !drawn[(size_t)z * t->width + x])
 				drawn[(size_t)z * t->width + x] = 2;
 		}
+		for (int z = 0; z < (int)t->height; z++)
+			for (int x = 0; x < (int)t->width; x++) {
+				float s[4], g[4];
+				if (drawn[(size_t)z * t->width + x] == 0 && BankTile(t, x, z, s, g))
+					banks[(size_t)z * t->width + x] = { s[0], s[1], s[2], s[3] };
+			}
+		for (const auto& [i, s] : banks)
+			drawn[i] = 1;
+	}
+	// a bank tile's surface at its corners, else null
+	const std::array<float, 4>* bank(int x, int z) const
+	{
+		const auto it = banks.find((size_t)z * terrain->width + x);
+		return it == banks.end() ? nullptr : &it->second;
 	}
 	// a tile's state (beyond the terrain: as water, the sea goes on out there)
 	int at(int x, int z) const
@@ -3097,6 +3131,54 @@ struct WaterPins {
 					p = 2;
 			}
 		return p;
+	}
+};
+
+// A water tile's corner (TileWaterCorner), on maps with sloped rivers joined across a step: where
+// waters 1.5 m and more apart meet at a corner, TileWaterCorner keeps each at its own level, for a
+// fall's sheet to cover the step. Where no fall pours there, the step had shown as a bare
+// straight edge (the head of a pool below a stream, play test 5 of 17.9, 2026-11-29: "rectangular
+// or triangle shapes"); there all the water round the corner meets at one level instead (the
+// sloped river's surface where one touches it, else their mean), a ramp.
+struct WaterRamps {
+	const Terrain* terrain;
+	std::set<std::pair<int, int>> fallCorners; // the vertices on the edges a fall pours over
+	explicit WaterRamps(const Terrain* t) : terrain(t)
+	{
+		if (t->slopedSurface.empty())
+			return;
+		for (const Waterfall& w : FindWaterfalls(t)) {
+			const int vx = (int)std::lround(w.x0 / 5.0f) + (int)t->edge, vz = (int)std::lround(w.z0 / 5.0f) + (int)t->edge;
+			for (int e = 0; e <= w.edges; e++)
+				fallCorners.insert(w.dx != 0 ? std::make_pair(vx, vz + e) : std::make_pair(vx + e, vz));
+		}
+	}
+	float corner(int tx, int tz, int cx, int cz) const
+	{
+		const float own = TileWaterCorner(terrain, tx, tz, cx, cz);
+		if (terrain->slopedSurface.empty() || fallCorners.count({ cx, cz }))
+			return own;
+		float sum = 0, lo = 1e30f, hi = -1e30f;
+		int n = 0;
+		bool sloped = false;
+		for (int dz = -1; dz <= 0; dz++)
+			for (int dx = -1; dx <= 0; dx++) {
+				const TerrainTile* t = terrain->getTile(cx + dx, cz + dz);
+				if (!t || !t->fullOfWater)
+					continue;
+				const float l = TileWaterCorner(terrain, cx + dx, cz + dz, cx, cz);
+				sloped = sloped || t->slopedWater;
+				sum += l;
+				lo = std::min(lo, l);
+				hi = std::max(hi, l);
+				n++;
+			}
+		if (n < 2 || hi - lo < 0.01f)
+			return own;
+		if (sloped)
+			if (const float s = terrain->slopedSurfaceAt(cx, cz); s != Terrain::NO_SLOPED_SURFACE)
+				return s;
+		return sum / n;
 	}
 };
 
@@ -3254,28 +3336,53 @@ int DiligentEnhancedTerrainRenderer::extendedTiles() const
 // with the surface still above the bank there, a saw-toothed edge along the stream (the user's
 // play test of 3 Player Fallen City, 2026-11-28: "Hard edges where polygons intersect"). Not
 // where the ground stays below the surface all over the tile (it would float).
-static bool SlopedBankTile(const Terrain* terrain, int x, int z, float s[4], float g[4])
+// BankTile: the same beside level water too (its corners as the water tile beside it has them,
+// TileWaterCorner; the lowest such water where several touch, so it never floats), on maps with
+// sloped rivers, whose narrow streams run between banks a tile wide (WaterPins).
+static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4])
 {
 	if (terrain->slopedSurface.empty() || terrain->getTile(x, z)->fullOfWater)
 		return false;
-	bool beside = false;
-	for (int k = 0; k < 4 && !beside; k++) {
-		const TerrainTile* n = terrain->getTile(x + (k == 0) - (k == 1), z + (k == 2) - (k == 3));
-		beside = n && n->slopedWater;
-	}
-	if (!beside)
-		return false;
 	const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
-	bool under = false, over = false;
+	auto cuts = [&]() {
+		bool under = false, over = false;
+		for (int k = 0; k < 4; k++) {
+			g[k] = terrain->getVertex(cx[k], cz[k]);
+			under = under || s[k] <= g[k];
+			over = over || s[k] > g[k];
+		}
+		return under && over;
+	};
+	bool sloped = false;
+	int levelBeside = -1;
+	float lowest = 1e30f;
 	for (int k = 0; k < 4; k++) {
-		s[k] = terrain->slopedSurfaceAt(cx[k], cz[k]);
-		g[k] = terrain->getVertex(cx[k], cz[k]);
-		if (s[k] == Terrain::NO_SLOPED_SURFACE)
-			return false;
-		under = under || s[k] <= g[k];
-		over = over || s[k] > g[k];
+		const int nx = x + (k == 0) - (k == 1), nz = z + (k == 2) - (k == 3);
+		const TerrainTile* n = terrain->getTile(nx, nz);
+		if (!n || !n->fullOfWater)
+			continue;
+		if (n->slopedWater)
+			sloped = true;
+		else if (n->waterLevel < lowest) {
+			lowest = n->waterLevel;
+			levelBeside = k;
+		}
 	}
-	return under && over;
+	if (sloped) {
+		bool all = true;
+		for (int k = 0; k < 4; k++) {
+			s[k] = terrain->slopedSurfaceAt(cx[k], cz[k]);
+			all = all && s[k] != Terrain::NO_SLOPED_SURFACE;
+		}
+		if (all && cuts())
+			return true;
+	}
+	if (levelBeside < 0)
+		return false;
+	const int nx = x + (levelBeside == 0) - (levelBeside == 1), nz = z + (levelBeside == 2) - (levelBeside == 3);
+	for (int k = 0; k < 4; k++)
+		s[k] = TileWaterCorner(terrain, nx, nz, cx[k], cz[k]);
+	return cuts();
 }
 
 void DiligentEnhancedTerrainRenderer::init()
@@ -3906,6 +4013,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
 	const WaterPins pins(terrain);
+	const WaterRamps ramps(terrain);
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK) {
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK) {
 			Impl::Chunk chunk;
@@ -3932,18 +4040,19 @@ void DiligentEnhancedTerrainRenderer::init()
 						// step where waters at different heights meet: DiligentWaterfalls)
 						const float lv = tile->waterLevel;
 						// (a sloped river: its surface at the corners)
-						const float w00 = TileWaterCorner(terrain, x, z, x, z), w10 = TileWaterCorner(terrain, x, z, x + 1, z);
-						const float w11 = TileWaterCorner(terrain, x, z, x + 1, z + 1), w01 = TileWaterCorner(terrain, x, z, x, z + 1);
+						const float w00 = ramps.corner(x, z, x, z), w10 = ramps.corner(x, z, x + 1, z);
+						const float w11 = ramps.corner(x, z, x + 1, z + 1), w01 = ramps.corner(x, z, x, z + 1);
 						(void)lv;
 						PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { w00, w10, w11, w01 });
 						for (const int& c : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(v0 + c);
 						top = std::max({ top, tile->waterLevel, w00, w10, w11, w01 });
 					}
-					else if (float sb[4], gb[4]; SlopedBankTile(terrain, x, z, sb, gb)) {
-						// a sloped river's bank: its surface on over it
+					else if (const std::array<float, 4>* bank = pins.bank(x, z)) {
+						// a bank tile (BankTile): the water's surface on over it
+						const float* sb = bank->data();
 						const uint32_t v0 = (uint32_t)lakeVertices.size();
-						PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { sb[0], sb[1], sb[2], sb[3] });
+						PushWaterQuad(lakeVertices, pins, x, z, lx, lz, *bank);
 						for (const int& c : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(v0 + c);
 						top = std::max({ top, sb[0], sb[1], sb[2], sb[3] });
@@ -4061,6 +4170,30 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 					? (uint8_t)std::lround((0.1f + 0.9f * SlopedRapids(terrain, (int)x, (int)z)) * 255.0f) : 0;
 				rapids[i * 2 + 1] = designed[i];
 			}
+		// softened as the sea mask is (two passes of a 3 x 3 box over the water): read per tile
+		// and cut off sharply, a lone sloped tile in wider water had shown as a lighter, more
+		// opaque octagon with a hard edge (the user's play test 5 of 17.9, 2026-11-29: "triangle
+		// shapes")
+		for (int pass = 0; pass < 2; pass++) {
+			const std::vector<uint8_t> prev = rapids;
+			for (int z = 0; z < (int)H; z++)
+				for (int x = 0; x < (int)W; x++) {
+					if (!terrain->getTile(x, z)->fullOfWater)
+						continue;
+					int sum = 0, sumG = 0, n = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const int ax = x + dx, az = z + dz;
+							if (ax < 0 || az < 0 || ax >= (int)W || az >= (int)H || !terrain->getTile(ax, az)->fullOfWater)
+								continue;
+							sum += prev[((size_t)az * W + ax) * 2];
+							sumG += prev[((size_t)az * W + ax) * 2 + 1];
+							n++;
+						}
+					rapids[((size_t)z * W + x) * 2] = (uint8_t)((sum + n / 2) / n);
+					rapids[((size_t)z * W + x) * 2 + 1] = (uint8_t)((sumG + n / 2) / n);
+				}
+		}
 		put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RG8_UNORM, 2, rapids.data());
 	}
 	put(coastMap, "coast distance map", "coastTexture", W, H, TEX_FORMAT_R8_UNORM, 1, coast.data());
@@ -4532,6 +4665,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
 	const WaterPins pins(terrain);
+	const WaterRamps ramps(terrain);
 	size_t c = 0;
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK)
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK, c++) {
@@ -4543,13 +4677,14 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
 					const TerrainTile* tile = terrain->getTile(x, z);
 					if (!tile->fullOfWater) {
-						// a sloped river's bank (SlopedBankTile): its surface on over it
-						float s[4], g[4];
-						if (!SlopedBankTile(terrain, x, z, s, g))
+						// a bank tile (BankTile): the water's surface on over it
+						const std::array<float, 4>* bank = pins.bank(x, z);
+						if (!bank)
 							continue;
+						const float* s = bank->data();
 						const float bx = (x - (int)terrain->edge) * tilesize, bz = (z - (int)terrain->edge) * tilesize;
 						const uint32_t b0 = (uint32_t)lakeVertices.size();
-						PushWaterQuad(lakeVertices, pins, x, z, bx, bz, { s[0], s[1], s[2], s[3] });
+						PushWaterQuad(lakeVertices, pins, x, z, bx, bz, *bank);
 						for (const int& k : { 0,3,1,1,3,2 })
 							chunk.lakeIndices.push_back(b0 + k);
 						chunk.high.y = std::max({ chunk.high.y, s[0], s[1], s[2], s[3] });
@@ -4561,8 +4696,8 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 					// the corners at the mean level of the water around them at about this level (a clean
 					// step where waters at different heights meet: DiligentWaterfalls)
 					const float lv = tile->waterLevel;
-					const float w00 = TileWaterCorner(terrain, x, z, x, z), w10 = TileWaterCorner(terrain, x, z, x + 1, z);
-					const float w11 = TileWaterCorner(terrain, x, z, x + 1, z + 1), w01 = TileWaterCorner(terrain, x, z, x, z + 1);
+					const float w00 = ramps.corner(x, z, x, z), w10 = ramps.corner(x, z, x + 1, z);
+					const float w11 = ramps.corner(x, z, x + 1, z + 1), w01 = ramps.corner(x, z, x, z + 1);
 					(void)lv;
 					PushWaterQuad(lakeVertices, pins, x, z, lx, lz, { w00, w10, w11, w01 });
 					for (const int& k : { 0,3,1,1,3,2 })

@@ -1199,13 +1199,30 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 		for (int t : bd.tiles)
 			if (shore[t] >= openAt)
 				open.push_back(t);
+		// where the body's water lies at several levels (a stream down steps or a slope), its
+		// lowest: the water runs there, never back up (towards the widest part, the stream below
+		// a pool had flowed up into it, the user's play test 5 of 17.9, 2026-11-29: "water still
+		// seems visually to flow upstream before a water cascade")
+		const bool stepped = bd.hi - bd.lo > 0.1f;
+		std::vector<float> toLowest;
+		if (stepped) {
+			std::vector<int> lowest;
+			for (int t : bd.tiles)
+				if (level(t) <= bd.lo + 0.05f)
+					lowest.push_back(t);
+			toLowest.assign((size_t)W * H, 1e30f);
+			distances(bi, lowest, everywhere, toLowest);
+		}
 		if (open.empty()) {
-			// narrow all through: towards its widest part
+			// narrow all through: towards its widest part, or down to its lowest
 			std::vector<int> widest;
 			for (int t : bd.tiles)
 				if (shore[t] == bd.widest)
 					widest.push_back(t);
-			distances(bi, widest, everywhere, toOpen);
+			if (stepped)
+				toOpen = toLowest;
+			else
+				distances(bi, widest, everywhere, toOpen);
 			for (int t : bd.tiles) {
 				downhill(t, toOpen, false, dirX[t], dirZ[t]);
 				speed[t] = std::clamp((7.0f - shore[t]) / 5.0f, 0.4f, 1.0f);
@@ -1227,9 +1244,13 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 		// how far the rivers' water reaches into the wide water, and the way to its shore
 		distances(bi, rivers, [&](int n) { return !isRiver(n); }, toRiver);
 		distances(bi, coast, [&](int n) { return !isRiver(n); }, toShore);
+		// (the wide water's lowest level: river water below it runs away from it, to the lowest)
+		float openLow = 1e30f;
+		for (int t : open)
+			openLow = std::min(openLow, level(t));
 		for (int t : bd.tiles) {
 			if (isRiver(t)) {
-				downhill(t, toOpen, false, dirX[t], dirZ[t]);
+				downhill(t, stepped && level(t) < openLow - 0.1f ? toLowest : toOpen, false, dirX[t], dirZ[t]);
 				speed[t] = std::clamp((8.0f - shore[t]) / 5.0f, 0.45f, 1.0f);
 				river[t] = 1.0f;
 				continue;
@@ -1369,6 +1390,59 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			dirX[t] /= len;
 			dirZ[t] /= len;
 		}
+	}
+	// never uphill: where the water's own surface falls (a sloped river's surface, or the steps
+	// down to a lower water tile beside it), the flow runs down it. The way to a narrow body's
+	// widest part and the smoothing across its levels had turned the water above a cascade back
+	// up the stream (the user's play test 5 of 17.9, 2026-11-29: "water still seems visually to
+	// flow upstream before a water cascade")
+	for (int t = 0; t < W * H; t++) {
+		if (body[t] < 0)
+			continue;
+		const int x = t % W, z = t / W;
+		float gx = 0, gz = 0;
+		const TerrainTile* tile = terrain->getTile(x, z);
+		if (tile->slopedWater) {
+			const float s00 = terrain->slopedSurfaceAt(x, z), s10 = terrain->slopedSurfaceAt(x + 1, z);
+			const float s01 = terrain->slopedSurfaceAt(x, z + 1), s11 = terrain->slopedSurfaceAt(x + 1, z + 1);
+			if (s00 != Terrain::NO_SLOPED_SURFACE && s10 != Terrain::NO_SLOPED_SURFACE && s01 != Terrain::NO_SLOPED_SURFACE && s11 != Terrain::NO_SLOPED_SURFACE) {
+				gx = ((s00 + s01) - (s10 + s11)) * 0.5f; // downhill
+				gz = ((s00 + s10) - (s01 + s11)) * 0.5f;
+			}
+		}
+		if (gx * gx + gz * gz < 0.02f * 0.02f) {
+			// the steps down to lower water round it, in the same body
+			gx = gz = 0;
+			for (int k = 0; k < 8; k++) {
+				const int ax = x + nx[k], az = z + nz[k];
+				if (!isWater(ax, az) || body[az * W + ax] != body[t])
+					continue;
+				const float drop = level(t) - level(az * W + ax);
+				if (drop <= 0.02f)
+					continue;
+				const float inv = k < 4 ? 1.0f : 0.70711f;
+				gx += nx[k] * inv * drop;
+				gz += nz[k] * inv * drop;
+			}
+		}
+		const float g = std::sqrt(gx * gx + gz * gz);
+		if (g < 0.02f)
+			continue;
+		gx /= g;
+		gz /= g;
+		const float along = dirX[t] * gx + dirZ[t] * gz;
+		if (along >= 0.5f)
+			continue;
+		// turned towards the way down, as little as it takes (60 degrees off it at most)
+		float px = dirX[t] - along * gx, pz = dirZ[t] - along * gz; // across the way down
+		const float plen = std::sqrt(px * px + pz * pz);
+		if (plen > 1e-4f) {
+			px /= plen;
+			pz /= plen;
+		}
+		dirX[t] = gx * 0.5f + px * 0.8660254f;
+		dirZ[t] = gz * 0.5f + pz * 0.8660254f;
+		speed[t] = std::max(speed[t], 0.5f);
 	}
 	for (int t = 0; t < W * H; t++) {
 		out[t * 4] = (uint8_t)std::clamp(dirX[t] * 127.5f + 128.0f, 0.0f, 255.0f);
