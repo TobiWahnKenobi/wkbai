@@ -1161,6 +1161,8 @@ class Author:
                 for ext in (".bmp", ".png"):
                     if os.path.exists("%s_%d%s" % (stem, i, ext)):
                         os.remove("%s_%d%s" % (stem, i, ext))
+            if os.path.exists(stem + ".bmp"):
+                os.remove(stem + ".bmp")
             hold = 40
             cfg = self._game_config(a.get("settings"))
             cfg["benchmark"] = {"saveGame": self._bench_name(a["map"]), "warmupFrames": 150, "frames": 150 + hold * len(cam_list) + 10, "paused": True,
@@ -1172,6 +1174,9 @@ class Author:
                 cfg["benchmark"]["environmentSet"] = a["environment"]
                 cfg["benchmark"]["paused"] = False
             self._with_game(cfg, 600)
+            # (with one camera the game writes the screenshot's own name, shot.bmp, not shot_0.bmp)
+            if len(cam_list) == 1 and os.path.isfile(stem + ".bmp") and not os.path.isfile(stem + "_0.bmp"):
+                os.replace(stem + ".bmp", stem + "_0.bmp")
             shot_info = []
             for i, label in enumerate(labels):
                 bmp, png = "%s_%d.bmp" % (stem, i), "%s_%d.png" % (stem, i)
