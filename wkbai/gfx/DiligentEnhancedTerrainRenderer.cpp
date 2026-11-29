@@ -1685,7 +1685,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		// white water where a narrow river runs fast, on the ripples' crests
 		foam = max(foam, saturate((slope.x + slope.y - 2) * 3 - 0.6) * rush * rush * 0.35);
 		// rapids: broken white water all over, the more the steeper
-		foam = max(foam, saturate((slope.x + slope.y - 2) * 2.5 + rapids * 1.3 - 0.45) * rapids * 0.85);
+		// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
+		foam = max(foam, saturate((slope.x + slope.y - 2) * 2.5 + rapids * 1.3 - 0.45) * rapids * 0.85 * saturate(input.Depth / 0.15));
 		// the swell breaking: foam on its crests in the last 1.2 units of depth
 		foam = max(foam, saturate((sin(swellPhase) - 0.7) * 4) * saturate(1 - input.Depth / 0.8) * swell * 0.7);
 		foam *= 1 - 0.85 * input.Flood; // still water over the fields: no surf ring at its edge
@@ -1775,6 +1776,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float2 rapidsMark = rapidsTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz);
 	float slopedMark = rapidsMark.r, designed = rapidsMark.g * 12.75;
 	float sloped = saturate(slopedMark * 20), rapids = saturate((slopedMark - 0.1) / 0.9);
+	// a sloped river's waterline from the terrain's smooth surface at each pixel: the corners'
+	// depth had drawn its edge in a zigzag along the triangles (Fallen City play test 4)
+	if (sloped > 0.01)
+		depth = lerp(depth, max(input.World.y - SmoothHeight(base), 0), sloped);
 	// The map's designed current (its waterway's speed, m/s = units a second) where it has one,
 	// steeper stretches still a little faster; else the current by the river's width
 	float current = designed > 0.05 ? max(designed, 0.2) * (1 + rapids) : clamp(14.0 / halfWidth, 0.6, 3.5) * (1 + 2.5 * rapids);
@@ -1895,7 +1900,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float riverFoam = max(bankFoam, riverCrest) * river;
 	// rapids: streaks of white water carried down with the current, all white where it is steepest
 	float rapidNoise = RiverNoise(float2(s0 * 0.45, rf.y * 0.9)) * v0 + RiverNoise(float2(s1 * 0.45, rf.y * 0.9) + 0.5) * (1 - v0);
-	riverFoam = max(riverFoam, saturate((rapidNoise - 0.62 + rapids * 0.75) * 3.0) * rapids * 0.95);
+	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
+	riverFoam = max(riverFoam, saturate((rapidNoise - 0.62 + rapids * 0.75) * 3.0) * rapids * 0.95 * saturate(depth / 0.15));
 	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * input.Flood);
 	// what the waves reflect: the frame along the ray (bent by the waves, less by the ripples),
 	// else the sky
