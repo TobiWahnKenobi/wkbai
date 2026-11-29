@@ -1342,6 +1342,9 @@ local SETTINGS = {
 	-- windFrom 0 random, 1-8 N .. NW; windStrength 0 by the weather, 1-5 calm .. gale; its
 	-- effects on the game (wildfires, wind chill)
 	wind = 1, windFrom = 0, windStrength = 0, windVeers = 1, windEffects = 1,
+	-- ebb and tide (Tide.h): the open sea falls and rises twice a day by the moon; flats, units
+	-- cut off, boats aground; a game setting, the same for every player
+	tides = 1,
 	cheatMode = 0, -- the F9 panel (time of day, season, weather); skirmish against the AI only
 }
 skirmish.settings = {}
@@ -1699,7 +1702,11 @@ end
 -- The wind (Wind.h): on or off, where it blows from, how strong, whether it veers, its effects
 -- (in the skirmish table: the main chunk is at Lua's limit of 200 locals)
 skirmish.windTab = function()
-	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west" }
+	-- (by windFrom + 1: 1-8 the eight main points, 9-16 the ones between them; order: round the
+	-- compass, the button's steps)
+	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west",
+		"North-north-east", "East-north-east", "East-south-east", "South-south-east", "South-south-west", "West-south-west", "West-north-west", "North-north-west",
+		order = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 } }
 	local WIND_STRENGTHS = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" }
 	local WIND_STRENGTH_NOTES = {
 	"Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and",
@@ -1722,7 +1729,11 @@ skirmish.windTab = function()
 	if s.wind ~= 0 then
 		local lw = textWidth(FONT_LIST, "From", S)
 		drawText(FONT_LIST, X(170) - lw, Y(278), "From", WHITE, S)
-		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then s.windFrom = (s.windFrom + 1) % #WIND_FROM end
+		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then
+			for i, v in ipairs(WIND_FROM.order) do
+				if v == s.windFrom then s.windFrom = WIND_FROM.order[i % #WIND_FROM.order + 1] break end
+			end
+		end
 		lw = textWidth(FONT_LIST, "Strength", S)
 		drawText(FONT_LIST, X(170) - lw, Y(344), "Strength", WHITE, S)
 		if button(WIND_STRENGTHS[s.windStrength + 1], X(200), Y(332), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windStrength")) then
@@ -1739,6 +1750,11 @@ skirmish.windTab = function()
 		switch("windEffects", "Effects on the game", X(60), Y(618))
 		note(X(60), Y(680), { "Off: the wind is only seen." })
 	end
+	-- ebb and tide (Tide.h), with or without the wind
+	switch("tides", "Ebb and tide", X(60), Y(780))
+	note(X(60), Y(842), { "The open sea falls and rises twice a day, most at new and full moon",
+		"(springs), least at the quarters (neaps). At low tide units wade over",
+		"the flats; the rising water cuts them off; boats run aground." })
 	drawText(FONT_BUTTON, X(1000), Y(130), "Effects on the game", (s.wind ~= 0 and s.windEffects ~= 0) and WHITE or GREY, S)
 	note(X(1000), Y(190), {
 		"Wildfires (with the seasons: heatwaves and droughts) break out more",
@@ -2116,7 +2132,7 @@ local function drawLobby(multiplayer)
 	if skirmish.renaming then mouse.blocked = true end
 	if multiplayer then handleGuestRequests() end
 	title(T(multiplayer and "FRONT_END_MAIN_MENU_MULTIPLAYER" or "FRONT_END_LOBBY_TITLE_SKIRMISH"))
-	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind" }
+	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind & Tides" }
 	-- Valhalla: the Army Enlistment tab
 	local valhalla = skirmish.settings.mode == 1
 	if valhalla then labels[5] = T("FRONT_END_LOBBY_ARMIES") elseif skirmish.tab == 5 then skirmish.tab = 1 end
