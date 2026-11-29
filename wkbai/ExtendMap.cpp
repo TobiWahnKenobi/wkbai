@@ -577,6 +577,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 	e.sharedTexDb = &map.textures();
 	e.extendedTiles = n;
 	e.waterFrozen = map.waterFrozen;
+	e.adaptiveDiagonals = map.adaptiveDiagonals;
 	for (Vector3 lake : map.lakes) {
 		lake.x += 5.0f * n;
 		lake.z += 5.0f * n;
