@@ -5536,6 +5536,14 @@ void Server::serveMaps()
 	}
 }
 
+bool Server::hasHostMap(int clientIndex) const
+{
+	if (mapOfferGamePath.empty())
+		return true;
+	return clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && !mapOfferHash.empty()
+		&& clientInfos[clientIndex].mapState == NetMaps::STATE_HAVE;
+}
+
 std::string Server::mapWaitingFor() const
 {
 	if (mapOfferGamePath.empty())

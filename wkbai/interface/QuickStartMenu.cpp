@@ -717,8 +717,9 @@ void QuickStartMenu::launchGame()
 				if (fe)
 					fe->close();
 			}
-			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches)
-			if (client->awaitingSeat && client->serverLink)
+			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches),
+			// once the host's map is here (as the places' screen lets a player)
+			if (client->awaitingSeat && client->serverLink && mapDownload.empty())
 				if (const nlohmann::json t = g_settings.value("lobbyTest", nlohmann::json::object()); t.contains("takeSeat")) {
 					const int n = t.value("takeSeat", 0);
 					uint32_t id = 0;
@@ -1751,10 +1752,13 @@ void QuickStartMenu::joinRunningGame()
 			sendGameSetFiles(link);
 			// the places first: the guest waits for one before it shows the game
 			server->offerSeats(index);
-			// (a lockstep game's guest gets the start once it has its place: Server::lockstepPlayTurn)
-			if (!server->clientInfos[index].refused && !server->lockNet)
-				server->sendStateTo(link);
 		}
+		// the game's state once the guest has the host's map (NetMaps.h: one who lacks it downloads
+		// it first, its state would name a level it cannot load); a lockstep game's guest gets the
+		// start once it has its place, which waits for the map too (Server::lockstepPlayTurn)
+		if (joinsSent.count(link) && !server->clientInfos[index].refused && !server->lockNet
+			&& server->hasHostMap(index) && statesSent.insert(link).second)
+			server->sendStateTo(link);
 		if (server->clientInfos[index].refused && refusedSent.insert(link).second)
 			link->disconnect(true);
 	}
@@ -1762,6 +1766,8 @@ void QuickStartMenu::joinRunningGame()
 		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? joinsSent.erase(it) : std::next(it);
 	for (auto it = refusedSent.begin(); it != refusedSent.end();)
 		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? refusedSent.erase(it) : std::next(it);
+	for (auto it = statesSent.begin(); it != statesSent.end();)
+		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? statesSent.erase(it) : std::next(it);
 }
 
 void QuickStartMenu::netDeinit()
