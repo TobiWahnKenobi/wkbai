@@ -464,6 +464,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void setMapOffer(const std::string& level);
 	// the guests the start waits for (their map not here yet), "" none; a sentence for the lobby
 	std::string mapWaitingFor() const;
+	// the guest has the map the host plays (or there is none to send: an original level)
+	bool hasHostMap(int clientIndex) const;
 	std::string mapOfferLevel; // the level setMapOffer was given
 	std::string mapOfferGamePath, mapOfferHash, mapOfferTitle;
 	uint64_t mapOfferBytes = 0;
