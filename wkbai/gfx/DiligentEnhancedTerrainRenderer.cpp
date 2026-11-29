@@ -1939,12 +1939,18 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// drawn the tiles with a designed current as octagons of other ripples, play test 5 of 17.9)
 	float current = lerp(clamp(14.0 / wideWidth, 0.6, 3.5) * (1 + 2.5 * rapids), max(designed, 0.2) * (1 + rapids), saturate(designed / 0.3));
 	current *= WaterFlowParams.x * FloodFlow(); // units per second
+	// the ripples' drift: the same without the rapids' speed-up. Carried at speeds that change
+	// from place to place, the ripples shear along the lines of equal speed in every cycle: where
+	// the rapids' speed ran out into a pool, rings round its inlet, and circles in the rapids (the
+	// user's play test 6 of 17.9, 2026-11-29: "You are still drawing circles in rapids, not some
+	// indication of flow"). The rapids get their own streaks below, at one speed.
+	float rippleDrift = lerp(clamp(14.0 / wideWidth, 0.6, 3.5), max(designed, 0.2), saturate(designed / 0.3)) * WaterFlowParams.x * FloodFlow();
 	// (a fast designed river: as tight and broken as rapids, from 2 m/s on)
 	tight = max(tight, max(rapids, saturate((designed - 2) / 3)));
 	const float rcycle = 3.0;
 	float q0 = frac(FlowClock() / rcycle), q1 = frac(FlowClock() / rcycle + 0.5);
 	float v0 = 1 - abs(2 * q0 - 1);
-	float s0 = rf.x + current * q0 * rcycle, s1 = rf.x + current * q1 * rcycle + 7.3;
+	float s0 = rf.x + rippleDrift * q0 * rcycle, s1 = rf.x + rippleDrift * q1 * rcycle + 7.3;
 	float2 rs = RiverSlope(s0, rf.y) * v0 + RiverSlope(s1, rf.y) * (1 - v0);
 	// (the user, Tribes Unite: star bursts and a herringbone on the rivers. The ripples had been
 	// laid along the channel's coordinates: the distance to the mouth fans out from a point where
@@ -1961,7 +1967,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// pool, sharp-edged, the user's play test 5 of 17.9, 2026-11-29)
 	float fl = length(fdir);
 	float2 downstream = lerp(along, fdir / max(fl, 1e-4), smoothstep(0.1, 0.5, fl));
-	float2 rflow = downstream * max(current, 1.2 * WaterFlowParams.x);
+	float2 rflow = downstream * max(rippleDrift, 1.2 * WaterFlowParams.x);
 	float2 roff0 = -rflow * (q0 * rcycle) * WaterParams.z * 3.0, roff1 = -rflow * (q1 * rcycle) * WaterParams.z * 3.0;
 	float2 streak = downstream * 1.2 * WaterParams.z * 3.0;
 	float2 carried = (FlowSlope(ruv - streak, roff0) + FlowSlope(ruv, roff0) + FlowSlope(ruv + streak, roff0)) / 3 * v0
@@ -1977,6 +1983,22 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// tiles, has octagonal rings there round its inlet, play test 5 of 17.9)
 	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3) * smoothstep(0.1, 0.3, length(rf.zw)) * saturate((14 - halfWidth) / 6);
 	float2 riverDetail = lerp(carried * 0.6 + fine * 0.15, channel, clean);
+	// Rapids: the water's streaks in the flow's own frame (across, down), drawn out five times
+	// along it and scrolled down at one speed, so they never shear (the technique of the usual
+	// waterfall shaders, the user's pick, 2026-11-29: scrolling noise stretched along the flow;
+	// written here, no code taken). Two octaves; the finer one faster, as the surface's chop.
+	float2 dn = downstream / max(length(downstream), 1e-4), ac = float2(-dn.y, dn.x);
+	float2 fq = float2(dot(base, ac), dot(base, dn));
+	const float RAPID_SPEED = 5.0; // units a second
+	float rt = FlowClock() * RAPID_SPEED * WaterFlowParams.x;
+	float2 rs1 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.3, (fq.y - rt) * 0.06)).xy - 0.5;
+	float2 rs2 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.75 + 0.37, (fq.y - rt * 1.35) * 0.15)).yx - 0.5;
+	float2 rapidRipple = rs1 + rs2 * 0.6;
+	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
+	// slope they had read as bands across the stream, rings where it widened; the user, play test
+	// 6 of 17.9: "not some indication of flow")
+	float rapidShare = sloped;
+	riverDetail = lerp(riverDetail, (rapidRipple.x * ac + rapidRipple.y * dn) * lerp(0.45, 1.1, rapids), rapidShare); // (gentle water: fainter streaks)
 	float2 seaDetail = detail * 0.3 + fine * 0.22;
 	float2 slope = lerp(seaDetail, riverDetail, river);
 	float3 n = normalize(wn + float3(slope.x, 0, slope.y));
@@ -2078,7 +2100,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	riverCrest *= tight * saturate(rf.y / 0.8);
 	float riverFoam = max(bankFoam, riverCrest) * river;
 	// rapids: streaks of white water carried down with the current, all white where it is steepest
-	float rapidNoise = RiverNoise(float2(s0 * 0.45, rf.y * 0.9)) * v0 + RiverNoise(float2(s1 * 0.45, rf.y * 0.9) + 0.5) * (1 - v0);
+	// (the streaks of the rapids' ripples, in the flow's frame: white where they rise)
+	float rapidNoise = saturate(0.5 + rs1.x * 1.5 + rs2.y * 0.9);
 	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
 	riverFoam = max(riverFoam, saturate((rapidNoise - 0.62 + rapids * 0.75) * 3.0) * rapids * 0.95 * saturate(depth / 0.15));
 	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * input.Flood);
