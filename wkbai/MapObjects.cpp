@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapObjects.h"
+#include "util/DetMath.h"
 #include "gameset/gameset.h"
 #include "gameset/GameObjBlueprint.h"
 #include "gameset/Footprint.h"
@@ -247,7 +248,7 @@ Site FindSite(PlacementState& s, CommonGameObject* player, const GameObjBlueprin
 				continue;
 			float score = std::abs(d - q.prefDist);
 			if (q.prefAngle < 1e29f && d > 1.0f) {
-				float da = std::atan2(z - q.z, x - q.x) - q.prefAngle;
+				float da = dm::atan2(z - q.z, x - q.x) - q.prefAngle;
 				while (da > PI) da -= 2 * PI;
 				while (da < -PI) da += 2 * PI;
 				score += std::abs(da) * std::max(d, 10.0f) * 0.5f;
@@ -263,7 +264,7 @@ Site FindSite(PlacementState& s, CommonGameObject* player, const GameObjBlueprin
 		if (q.face) {
 			const float fx = q.faceX - x, fz = q.faceZ - z;
 			if (fx * fx + fz * fz > 1.0f)
-				q0 = ((int)std::lround(std::atan2(-fx, fz) / (PI / 2)) % 4 + 4) % 4;
+				q0 = ((int)std::lround(dm::atan2(-fx, fz) / (PI / 2)) % 4 + 4) % 4;
 		}
 		for (int k = 0; k < 4; k++) {
 			const int qt = (q0 + (k == 0 ? 0 : k == 1 ? 1 : k == 2 ? 3 : 2)) % 4;
@@ -414,9 +415,9 @@ std::vector<std::pair<float, float>> ChooseStarts(PlacementState& s, CommonGameO
 			for (size_t i = 0; i < cands.size(); i++) {
 				float d = 1e30f;
 				if (chosen.empty())
-					d = std::hypot(cands[i].x - W / 2, cands[i].z - H / 2);
+					d = dm::hypot(cands[i].x - W / 2, cands[i].z - H / 2);
 				for (const auto& [cx, cz] : chosen)
-					d = std::min(d, std::hypot(cands[i].x - cx, cands[i].z - cz));
+					d = std::min(d, dm::hypot(cands[i].x - cx, cands[i].z - cz));
 				const float sc = d + cands[i].room * 20.0f;
 				if (sc > bs) { bs = sc; bi = i; }
 			}
@@ -429,7 +430,7 @@ std::vector<std::pair<float, float>> ChooseStarts(PlacementState& s, CommonGameO
 				continue;
 			float nearest = 1e30f;
 			for (const auto& [cx, cz] : chosen)
-				nearest = std::min(nearest, std::hypot(c.x - cx, c.z - cz));
+				nearest = std::min(nearest, dm::hypot(c.x - cx, c.z - cz));
 			if (minApart > 0 && nearest < minApart)
 				warnings.push_back("bases: a chosen start (" + Num(c.x) + ", " + Num(c.z) + ") is " + Num(nearest) + " m from the next, under minApartM "
 					+ Num(minApart));
@@ -628,7 +629,7 @@ json Fairness(CommonGameState* gs, float radius, std::vector<std::string>* warni
 		json amounts = json::object(), counts = json::object();
 		for (const auto& [name, idx] : res) { amounts[name] = 0.0; counts[name] = 0; }
 		for (const CommonGameObject* c : containers) {
-			if (std::hypot(c->position.x - bx, c->position.z - bz) > radius) continue;
+			if (dm::hypot(c->position.x - bx, c->position.z - bz) > radius) continue;
 			for (const auto& [name, idx] : res)
 				if (const float v = c->getItem(idx); v > 0) {
 					amounts[name] = amounts[name].get<double>() + v;
@@ -652,7 +653,7 @@ json Fairness(CommonGameState* gs, float radius, std::vector<std::string>* warni
 		float nearest = 1e30f;
 		for (const Base& o : bases)
 			if (o.player != b.player)
-				nearest = std::min(nearest, std::hypot(o.centre->position.x - bx, o.centre->position.z - bz));
+				nearest = std::min(nearest, dm::hypot(o.centre->position.x - bx, o.centre->position.z - bz));
 		j["resources"] = amounts;
 		j["deposits"] = counts;
 		j["farmableTiles"] = farmable;

@@ -8,6 +8,7 @@
 #include "gfx/EnhancedTerrainData.h"
 #include "tags.h"
 #include "util/BinaryReader.h"
+#include "util/DetMath.h"
 #include "gameset/gameset.h"
 #include "gameset/GameObjBlueprint.h"
 #include <algorithm>
@@ -214,7 +215,7 @@ float HistoricMoonAge(int season)
 
 float MoonLitFraction(float age)
 {
-	return 0.5f * (1.0f - std::cos(2.0f * PI * age));
+	return 0.5f * (1.0f - dm::cos(2.0f * PI * age));
 }
 
 const char* WeatherStabilityName(int s)
@@ -486,12 +487,12 @@ SunDay SunDayAt(float latitudeDeg, float declinationDeg)
 	const float lat = std::clamp(latitudeDeg, -75.0f, 75.0f) * PI / 180.0f;
 	// (south of the equator the game's summer is the south's: the declination turned with it)
 	const float decl = (latitudeDeg < 0.0f ? -declinationDeg : declinationDeg) * PI / 180.0f;
-	const float h0 = std::acos(std::clamp(-std::tan(lat) * std::tan(decl), -1.0f, 1.0f));
+	const float h0 = dm::acos(std::clamp(-dm::tan(lat) * dm::tan(decl), -1.0f, 1.0f));
 	d.dayHours = h0 * 24.0f / PI;
 	d.noonDeg = 90.0f - std::abs(latitudeDeg - (latitudeDeg < 0.0f ? -declinationDeg : declinationDeg));
 	for (int i = 0; i <= 24; i++) {
 		const float h = (i / 24.0f - 0.5f) * 2.0f * PI;
-		d.heightDeg[i] = std::asin(std::clamp(std::sin(lat) * std::sin(decl) + std::cos(lat) * std::cos(decl) * std::cos(h), -1.0f, 1.0f)) * 180.0f / PI;
+		d.heightDeg[i] = dm::asin(std::clamp(dm::sin(lat) * dm::sin(decl) + dm::cos(lat) * dm::cos(decl) * dm::cos(h), -1.0f, 1.0f)) * 180.0f / PI;
 	}
 	return d;
 }
@@ -507,7 +508,7 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// latitude: the game's summer stays the long days, its noon sun in the north.
 	const float lat = std::clamp(latitudeDeg, -75.0f, 75.0f) * PI / 180.0f;
 	const float hemi = latitudeDeg < 0.0f ? -1.0f : 1.0f;
-	const float decl = hemi * (seasons ? 23.4f * std::sin(2.0f * PI * (yearFraction - 0.125f)) : 10.0f) * PI / 180.0f;
+	const float decl = hemi * (seasons ? 23.4f * dm::sin(2.0f * PI * (yearFraction - 0.125f)) : 10.0f) * PI / 180.0f;
 	const float h = (dayFraction - 0.5f) * 2.0f * PI;
 	// the moon: its elongation, how far east of the sun it has moved along the ecliptic (0 new,
 	// half a turn full), so it rises and sets that much later; its declination the sun's at that
@@ -516,13 +517,13 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	const float elong = 2.0f * PI * moonAge;
 	// (without the seasons the sun's fixed 10 degrees as a point of the ecliptic: the full moon
 	// opposite it at -10, the whole disc lit)
-	const float moonDecl = hemi * (seasons ? 23.4f * std::sin(2.0f * PI * (yearFraction - 0.125f) + elong) : 10.0f * std::cos(elong)) * PI / 180.0f;
+	const float moonDecl = hemi * (seasons ? 23.4f * dm::sin(2.0f * PI * (yearFraction - 0.125f) + elong) : 10.0f * dm::cos(elong)) * PI / 180.0f;
 	const float hm = h - elong;
 	// in a frame of east, south, up
 	auto atDecl = [&](float hourAngle, float decl) {
-		const float up = std::sin(lat) * std::sin(decl) + std::cos(lat) * std::cos(decl) * std::cos(hourAngle);
-		const float east = -std::cos(decl) * std::sin(hourAngle);
-		const float south = -(std::cos(lat) * std::sin(decl) - std::sin(lat) * std::cos(decl) * std::cos(hourAngle));
+		const float up = dm::sin(lat) * dm::sin(decl) + dm::cos(lat) * dm::cos(decl) * dm::cos(hourAngle);
+		const float east = -dm::cos(decl) * dm::sin(hourAngle);
+		const float south = -(dm::cos(lat) * dm::sin(decl) - dm::sin(lat) * dm::cos(decl) * dm::cos(hourAngle));
 		return Vector3(east, up, south);
 	};
 	auto at = [&](float hourAngle) { return atDecl(hourAngle, decl); };
@@ -542,7 +543,7 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// the moon's fades out from 2 to 1 hours before sunrise, the sun's in from 1 hour before to
 	// sunrise; at dusk the sun's out from sunset to 1 hour after, the moon's in from 1 to 2 hours
 	// after. The light's direction changes from one to the other while both are faded out.
-	const float h0 = std::acos(std::clamp(-std::tan(lat) * std::tan(decl), -1.0f, 1.0f));
+	const float h0 = dm::acos(std::clamp(-dm::tan(lat) * dm::tan(decl), -1.0f, 1.0f));
 	const float hour = dayFraction * 24.0f, rise = 12.0f - h0 * 12.0f / PI, set = 12.0f + h0 * 12.0f / PI;
 	auto around = [](float x) { x = std::fmod(x + 12.0f, 24.0f); if (x < 0) x += 24.0f; return x - 12.0f; }; // -12..12 hours
 	const float fromRise = around(hour - rise), fromSet = around(hour - set);
@@ -612,8 +613,8 @@ float DiurnalShape(float hour, float sunrise)
 	float h = hour - coldest;
 	h -= 24.0f * std::floor(h / 24.0f); // hours since the coldest, 0..24
 	if (h < rise)
-		return -std::cos(PI * h / rise);
-	return std::cos(PI * (h - rise) / (24.0f - rise));
+		return -dm::cos(PI * h / rise);
+	return dm::cos(PI * (h - rise) / (24.0f - rise));
 }
 
 float DiurnalAmplitude(float yearFraction, bool seasons, float cloudCover, float fog)
@@ -626,7 +627,7 @@ float DiurnalAmplitude(float yearFraction, bool seasons, float cloudCover, float
 		const int i = (int)std::floor(x);
 		const float f = x - i;
 		const float lo = swing[(i % 4 + 4) % 4], hi = swing[((i + 1) % 4 + 4) % 4];
-		a = lo + (hi - lo) * (1.0f - std::cos(PI * f)) * 0.5f;
+		a = lo + (hi - lo) * (1.0f - dm::cos(PI * f)) * 0.5f;
 	}
 	return a * (1.0f - 0.6f * std::clamp(cloudCover, 0.0f, 1.0f)) * (1.0f - 0.4f * std::clamp(fog, 0.0f, 1.0f));
 }
