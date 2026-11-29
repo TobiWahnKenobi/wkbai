@@ -71,9 +71,8 @@ class NetMapsTest(unittest.TestCase):
         host_user = self.user_with_map('HostUser')
         host = self.start('Host', dict(common, userPath=str(host_user), lockstepMultiplayer=True, lobbyTest={
             'host': MAP + '.wkbai', 'guestSlot': 2, 'startAfter': 3000}))
-        # the guest joins once the host's lobby offers the map (its first look at the map in a
-        # new user folder makes the ground transitions, a minute or more without a guest's answer)
-        self.assertTrue(tm.wait_for(lambda: 'Map: offering' in host.text(), 600), host.text()[-3000:])
+        # (the guest joins at once: the host's lobby, its first look at the map in a new user
+        # folder, makes the ground transitions for a minute, its connections kept up meanwhile)
         guest = self.start('Guest', dict(common, userPath=str(guest_user), lobbyTest={
             'join': '127.0.0.1:%d' % port, 'downloadMap': True}))
 

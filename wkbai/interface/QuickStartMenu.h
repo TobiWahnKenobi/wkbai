@@ -60,6 +60,8 @@ private:
 	// Multiplayer lobby. Host: the lobby screen is open (the network stays up), the guests' ids
 	// (stable while they are connected) and the lobby text the guests are sent
 	bool hosting = false;
+	// the hosted lobby's connections served from long work on this thread (LoadingSetWorkerPump)
+	bool lobbyPumpSet = false;
 	std::map<NetLink*, int> guestIds;
 	int nextGuestId = 1;
 	std::string lobbyText;
