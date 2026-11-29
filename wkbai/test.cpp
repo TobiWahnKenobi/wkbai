@@ -33,8 +33,10 @@
 #include "Model.h"
 #include "TrnTextureDb.h"
 #include "terrain.h"
+#include "Climate.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
+#include "NetMaps.h"
 #include "util/StriCompare.h"
 #include "gfx/bitmap.h"
 #include <SDL3/SDL_keycode.h>
@@ -3623,6 +3625,9 @@ void Test_AIvsAI()
 				std::map<std::string, int> orders; // the characters' current orders
 				std::map<std::string, int> markers; // markers by blueprint
 				std::map<std::string, int> siege; // siege engines alive, by blueprint and parent
+				int farms = 0; std::set<uint32_t> farmed; // standing farms, and those a peasant with "Farm" works
+				std::map<uint32_t, int> farmsBy; std::map<uint32_t, int> farmedBy; // by parent (city/town/village)
+				std::map<std::string, int> fertility; // farms and their foundations by blueprint (Fertile/Standard/Barren)
 				char sample[256] = {}, villageStock[128] = {}, cartInfo[256] = {};
 				auto count = [&](CommonGameObject* obj, auto& self) -> void {
 					for (const auto& [t, ch] : obj->children)
@@ -3659,7 +3664,10 @@ void Test_AIvsAI()
 									}
 								}
 								Order* order = ((ServerGameObject*)o)->orderConfig.getCurrentOrder();
-								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : std::string("idle")]++;
+								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : o->blueprint->name.find("Peasant") != std::string::npos ? std::string("idle peasant") : std::string("idle")]++;
+								if (order && server.gameSet->orders.getString(order->blueprint->bpid) == "Farm")
+									if (Task* task = order->getCurrentTask(); task && task->target && farmed.insert(task->target->id).second && task->target->parent)
+										farmedBy[task->target->parent->id]++;
 								if (order && server.gameSet->orders.getString(order->blueprint->bpid).rfind("Transport", 0) == 0)
 									if (Task* task = order->getCurrentTask())
 										snprintf(cartInfo, sizeof(cartInfo), "cart %u: task %s -> %s %u, carrying wood %.0f, at (%.0f,%.0f), target at (%.0f,%.0f), moving %d", o->id,
@@ -3723,6 +3731,13 @@ void Test_AIvsAI()
 							}
 							else if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 								buildings++;
+								if ((o->blueprint->name.rfind("Farm", 0) == 0 || o->blueprint->name.find(" Farm") != std::string::npos)
+									&& o->blueprint->name.find("Foundation") == std::string::npos) {
+									farms++;
+									farmsBy[o->parent ? o->parent->id : 0]++;
+								}
+								if (o->blueprint->name.find("Farm") != std::string::npos)
+									fertility[o->blueprint->name]++;
 								{
 									// hit points missing from standing buildings (not foundations, which fill up)
 									static const int hp = server.gameSet->items.names.getIndex("Hit Points"), hpCap = server.gameSet->items.names.getIndex("Hit Point Capacity");
@@ -3756,6 +3771,48 @@ void Test_AIvsAI()
 					printf("AITEST   economy player %u: carts %d (the scripts want %.0f), villages %d holding food %.0f wood %.0f gold %.0f; food gathered %.0f delivered %.0f\n", player->id, carts,
 						cartsRequired >= 0 ? player->getItem(cartsRequired) : -1.0f, villages, villageFood, villageWood, villageGold,
 						gathered >= 0 ? player->getItem(gathered) : -1.0f, delivered >= 0 ? player->getItem(delivered) : -1.0f);
+					std::string by;
+					for (const auto& [parent, n] : farmsBy)
+						by += " " + std::to_string(parent) + ":" + std::to_string(farmedBy[parent]) + "/" + std::to_string(n);
+					// the upkeep: what the people eat against the farmers' support (Economic Manager.cpp; the food
+					// delivered is cut by consumption / support)
+					static const int consumptionItem = server.gameSet->items.names.getIndex("Food Consumption");
+					static const int supportEq = server.gameSet->equations.names.getIndex("Support by Total Farmers by Player");
+					float support = -1.0f;
+					if (supportEq >= 0) {
+						SrvScriptContext ctx(&server, player);
+						support = server.gameSet->equations[supportEq]->eval(&ctx);
+					}
+					std::string fl;
+					for (const auto& [n, k] : fertility)
+						fl += " " + n + "=" + std::to_string(k);
+					printf("AITEST   farms player %u: %d standing, %zu worked; upkeep consumption %.0f support %.0f; by settlement (worked/farms):%s; kinds:%s\n", player->id, farms, farmed.size(),
+						consumptionItem >= 0 ? player->getItem(consumptionItem) : -1.0f, support, by.c_str(), fl.c_str());
+					// the winter (improvement 6): the season, the farmers indoors for it, the ministries' winter workers
+					if (server.environment.settings.seasons) {
+						auto wg = server.ministries.governments.find(player->id);
+						printf("AITEST   winter player %u: season %d, farmers indoors %d, winter workers sent %.0f\n", player->id, server.environment.state.season,
+							server.environment.lodging.farmersOf(player->id), wg != server.ministries.governments.end() ? wg->second->board.get("labour.winterWorkers") : -1.0);
+					}
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end())
+						printf("AITEST   mills player %u: windmills laid %.0f, sawmills laid %.0f, guildhalls laid %.0f; income food %.1f wood %.1f gold %.1f; woodcutters %.0f, way home %.0f m; engines aimed %.0f, spies: arson %.0f, scouting %.0f, jobs done %.0f; top-tier researches %.0f\n", player->id,
+							git->second->board.get("builders.windmills"), git->second->board.get("builders.sawmills"), git->second->board.get("builders.guildhalls"), git->second->board.get("economy.food.income"),
+							git->second->board.get("economy.wood.income"), git->second->board.get("economy.gold.income"),
+							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"),
+							git->second->board.get("war.engineAims"), git->second->board.get("war.spyArson"), git->second->board.get("war.spyScout"), git->second->board.get("war.spyJobsDone"), git->second->board.get("research.top"));
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end()) {
+						// the missions ended so far, by kind: done, failed, kills (improvement 4: raids that kill)
+						std::string ms;
+						for (const char* kind : { "raid", "kill", "raze", "palace", "defend" }) {
+							const auto& b = git->second->board;
+							char buf[96];
+							snprintf(buf, sizeof(buf), " %s %.0f/%.0f/%.0f", kind, b.get(std::string("missions.") + kind + ".done"), b.get(std::string("missions.") + kind + ".failed"),
+								b.get(std::string("missions.") + kind + ".kills"));
+							ms += buf;
+						}
+						printf("AITEST   missions player %u (done/failed/kills):%s; archers stepped back %.0f, monks attacked %.0f\n", player->id, ms.c_str(),
+							git->second->board.get("war.raidSteps"), git->second->board.get("war.raidMonks"));
+					}
 				}
 				std::string markerList;
 				for (const auto& [name, n] : markers)
@@ -12594,7 +12651,17 @@ void Test_Wind()
 		}
 	}
 	check("settings text round trip", back.wind == 1 && back.windFrom == 7 && back.windStrength == 4 && !back.windVeers && back.windEffects && back.windSeed == 4242);
-	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 12); c.apply("windStrength", -3); return c.windFrom == 8 && c.windStrength == 0; }());
+	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 20); c.apply("windStrength", -3); return c.windFrom == 16 && c.windStrength == 0; }());
+	check("between the main points: north-north-east 22.5, north-north-west 337.5 degrees", [] {
+		EnvironmentSettings c;
+		c.apply("windFrom", 9);
+		const Vector3 a = WindPrevailing(c);
+		c.apply("windFrom", 16);
+		const Vector3 b = WindPrevailing(c);
+		c.apply("windFrom", 1);
+		const Vector3 n = WindPrevailing(c);
+		return std::abs(a.dot(n) - 0.92388f) < 1e-3f && std::abs(b.dot(n) - 0.92388f) < 1e-3f && a.dot(b) < 0.75f;
+	}());
 
 	// fixed: from the west (7), not veering: it blows to the east (+x), the same at any time
 	{
@@ -16122,6 +16189,8 @@ void Test_TiltedWater();
 void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
+void Test_Tides();
+void Test_WindWaves();
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -16587,6 +16656,292 @@ void Test_Latitude()
 	printf("LATITUDE all %d\n", bad == 0 ? 1 : 0);
 }
 
+// The map's climate (Climate.h, docs/engine/map-climate.md): the classes from the latitude and
+// the tiles (Britain oceanic, inland snow continental, a southern coast Mediterranean, the
+// tropics' forest monsoon, a dry land with a river from beyond a river oasis, ...); the classic
+// calendar and temperature curve the same as before; the seasons' shares (a long subarctic
+// winter, the monsoon's dry and wet seasons where the summer and autumn slots are); forest
+// wetter but its floods damped; the annual flood's curve; the save line read back; the original
+// maps' latitudes. Then games: 4 Peaks at the tropics' and the Arctic's latitudes played over
+// years (the seasons in their order and by their shares, the weather by the climate, the
+// temperature by its means), the Great River as a river oasis (the flood from upstream at its
+// season, the farmland it covered fertile for a year), saved and loaded with the same climate;
+// and every original map's climate printed. Prints "CLIMATE <what> 1/0 ..." and "CLIMATE all 1/0".
+void Test_Climate()
+{
+	int bad = 0;
+	auto check = [&](const char* what, bool ok, const char* fmt, auto... a) {
+		char buf[400];
+		snprintf(buf, sizeof(buf), fmt, a...);
+		printf("CLIMATE %s %d %s\n", what, ok ? 1 : 0, buf);
+		fflush(stdout);
+		bad += !ok;
+	};
+	// ---- the classes from the inputs
+	struct Case { const char* name; float lat, sea, forest, desert, snow, relief, water; bool river; int want; };
+	const Case cases[] = {
+		{ "Britain coast", 53, 0.3f, 0.3f, 0, 0, 40, 0.3f, false, CLIMATE_OCEANIC },
+		{ "Britain inland", 52, 0, 0.4f, 0, 0, 30, 0.02f, false, CLIMATE_OCEANIC },
+		{ "snowy inland 50", 50, 0, 0.3f, 0, 0.2f, 40, 0.02f, false, CLIMATE_CONTINENTAL },
+		{ "southern coast 38", 38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
+		{ "meseta 41", 41, 0, 0.05f, 0.3f, 0, 40, 0, false, CLIMATE_STEPPE },
+		{ "desert 28", 28, 0, 0, 0.6f, 0, 20, 0, false, CLIMATE_DESERT },
+		{ "Nile 27", 27, 0, 0.05f, 0.4f, 0, 10, 0.08f, true, CLIMATE_RIVER_OASIS },
+		{ "monsoon forest 15", 15, 0, 1.2f, 0, 0, 30, 0.03f, false, CLIMATE_MONSOON },
+		{ "equator 3", 3, 0.1f, 1.0f, 0, 0, 30, 0.1f, false, CLIMATE_RAINFOREST },
+		{ "Lapland 67", 67, 0, 0.3f, 0, 0.3f, 60, 0.02f, false, CLIMATE_SUBARCTIC },
+		{ "fjords 61", 61, 0.3f, 0.3f, 0, 0, 80, 0.3f, false, CLIMATE_OCEANIC },
+		{ "south 38 S", -38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
+	};
+	for (const Case& c : cases) {
+		ClimateInputs in;
+		in.latitude = c.lat, in.seaShare = c.sea, in.forest = c.forest, in.desertShare = c.desert, in.snowShare = c.snow, in.reliefM = c.relief;
+		in.waterShare = c.water, in.riverFromEdge = c.river;
+		const int got = ClimateClassFor(in);
+		check(c.name, got == c.want, "%s (wanted %s)", ClimateName(got), ClimateName(c.want));
+	}
+	// ---- classic: the even year and the old temperature curve, exactly
+	{
+		const float share[4] = { 0.25f, 0.25f, 0.25f, 0.25f }, means[4] = { 12, 24, 11, -3 };
+		int wrong = 0;
+		float worst = 0.0f;
+		for (int i = 0; i < 400; i++) {
+			const float yf = i / 400.0f + 0.0013f;
+			if (ClimateSeasonAt(share, 0.0f, yf) != (int)std::floor(yf * 4.0f))
+				wrong++;
+			const float x = yf * 4.0f - 0.5f;
+			const int k = (int)std::floor(x);
+			const float f = x - k, a = means[(k % 4 + 4) % 4], b = means[((k + 1) % 4 + 4) % 4];
+			worst = std::max(worst, std::fabs(ClimateCurve(share, 0.0f, yf, means) - (a + (b - a) * (1.0f - std::cos(3.14159265f * f)) * 0.5f)));
+		}
+		const ClimateProfile classic = ClimateBase(CLIMATE_CLASSIC);
+		check("classic calendar", wrong == 0 && worst < 1e-3f && classic.anchor == 0.0f && !classic.active(), "%d seasons wrong, curve off by %.5f C", wrong, worst);
+		EnvironmentSettings es;
+		check("classic settings", !es.unevenSeasons() && es.text().find("climate") == std::string::npos && es.climate == CLIMATE_CLASSIC, "climate %d", es.climate);
+	}
+	// ---- the seasons' shares
+	{
+		bool sums = true, middles = true;
+		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			const ClimateProfile p = ClimateBase(c);
+			float sum = 0.0f;
+			for (float s : p.share)
+				sum += s;
+			sums &= std::fabs(sum - 1.0f) < 1e-4f;
+			if (!ClimateTwoSeasons(c))
+				middles &= ClimateSeasonAt(p.share, p.anchor, 0.375f) == 1 && ClimateSeasonAt(p.share, p.anchor, 0.875f) == 3;
+		}
+		const ClimateProfile sub = ClimateBase(CLIMATE_SUBARCTIC), mon = ClimateBase(CLIMATE_MONSOON);
+		check("shares", sums && middles && sub.share[3] >= 0.5f, "sums to 1 %d, midsummer in summer and midwinter in winter %d, subarctic winter %.0f%%", (int)sums, (int)middles, sub.share[3] * 100.0f);
+		// the monsoon: dry from late autumn to early summer, wet from June to October
+		const int aug = ClimateSeasonAt(mon.share, mon.anchor, 0.55f), feb = ClimateSeasonAt(mon.share, mon.anchor, 0.0f);
+		check("monsoon seasons", aug == 2 && feb == 1 && std::string(ClimateSeasonName(CLIMATE_MONSOON, aug)) == "Wet season", "August %s, February %s", ClimateSeasonName(CLIMATE_MONSOON, aug), ClimateSeasonName(CLIMATE_MONSOON, feb));
+		// uneven settings: the start season's fraction, the season at it
+		EnvironmentSettings es;
+		es.seasons = true;
+		es.climateClass = CLIMATE_SUBARCTIC;
+		for (int s = 0; s < 4; s++)
+			es.seasonShare[s] = sub.share[s];
+		es.seasonAnchor = sub.anchor;
+		es.startSeason = 1;
+		check("start season", es.seasonAt(EnvYearFraction(es, 0.0f)) == 1, "summer starts at %.3f", es.startSeasonFraction());
+	}
+	// ---- rain and floods: the monsoon forest wetter, its floods not higher (WEATHER_WATER)
+	{
+		static const float water[WEATHER_COUNT] = { 0.0f, 0.0f, 0.5f, 1.5f, 1.0f, 0.0f, 0.0f, 0.0f, -0.7f, -1.5f };
+		auto wet = [&](const ClimateProfile& p, int s, float* flood) {
+			float total = 0.0f, rain = 0.0f, rise = 0.0f;
+			for (int w = 0; w < WEATHER_COUNT; w++) {
+				total += p.weights[s][w];
+				rise += p.weights[s][w] * std::max(water[w], 0.0f);
+			}
+			rain = p.weights[s][WEATHER_RAIN] + p.weights[s][WEATHER_HEAVY_RAIN] + p.weights[s][WEATHER_THUNDERSTORM];
+			*flood = rise / total * p.rainFlood * p.floodDamp;
+			return rain / total;
+		};
+		ClimateInputs bare, forest;
+		bare.latitude = forest.latitude = 15.0f;
+		forest.forest = 1.2f;
+		const ClimateProfile a = DeriveClimate(bare, CLIMATE_MONSOON), b = DeriveClimate(forest, CLIMATE_MONSOON);
+		float fa, fb;
+		const float ra = wet(a, 2, &fa), rb = wet(b, 2, &fb);
+		check("forest rain", rb > ra && fb < fa, "wet season's rain share %.2f -> %.2f with forest, mean rise %.2f -> %.2f m", ra, rb, fa, fb);
+		ClimateInputs dry = bare;
+		dry.latitude = 40.0f;
+		dry.desertShare = 0.35f;
+		const ClimateProfile med = DeriveClimate(bare, CLIMATE_MEDITERRANEAN), drier = DeriveClimate(dry, CLIMATE_MEDITERRANEAN);
+		float x;
+		check("desert dry", wet(drier, 3, &x) < wet(med, 3, &x), "winter rain share %.2f -> %.2f with 35%% sand", wet(med, 3, &x), wet(drier, 3, &x));
+		ClimateInputs coast = bare;
+		coast.latitude = 50.0f;
+		coast.seaShare = 0.3f;
+		const ClimateProfile inland = DeriveClimate(bare, CLIMATE_CONTINENTAL), mild = DeriveClimate(coast, CLIMATE_CONTINENTAL);
+		check("sea mild", mild.meanC[3] > inland.meanC[3] + 2.0f && mild.meanC[1] < inland.meanC[1] && mild.weights[2][WEATHER_FOG] > inland.weights[2][WEATHER_FOG],
+			"winter %.1f -> %.1f C, summer %.1f -> %.1f C by the sea, more fog", inland.meanC[3], mild.meanC[3], inland.meanC[1], mild.meanC[1]);
+		ClimateInputs high = bare;
+		high.latitude = 47.0f;
+		high.reliefM = 400.0f;
+		const ClimateProfile mtn = DeriveClimate(high, CLIMATE_AUTO), low = DeriveClimate(bare, CLIMATE_OCEANIC);
+		check("mountain", mtn.mountain && mtn.share[3] > 0.25f && mtn.snowmeltM > 0.0f, "%s: winter %.0f%%, snowmelt %.1f m (lowland winter %.0f%%)", mtn.describe().c_str(), mtn.share[3] * 100.0f, mtn.snowmeltM, low.share[3] * 100.0f);
+		const ClimateProfile nile = ClimateBase(CLIMATE_RIVER_OASIS);
+		check("annual flood curve", std::fabs(ClimateAnnualRise(nile, nile.annualPeak) - nile.annualRiseM) < 1e-3f && ClimateAnnualRise(nile, 0.2f) == 0.0f
+			&& ClimateAnnualRise(nile, 0.5f) > 0.5f && ClimateAnnualRise(nile, 0.7f) > 0.5f, "peak %.2f m, 0.2 %.2f, 0.5 %.2f, 0.7 %.2f",
+			ClimateAnnualRise(nile, nile.annualPeak), ClimateAnnualRise(nile, 0.2f), ClimateAnnualRise(nile, 0.5f), ClimateAnnualRise(nile, 0.7f));
+		ClimateProfile back;
+		check("save line", back.fromText(b.toText()) && back.toText() == b.toText() && back.cls == CLIMATE_MONSOON, "%s", b.toText().substr(0, 60).c_str());
+	}
+	// ---- the original maps' latitudes
+	{
+		float a = 0, b = 0, c = 0, d = 0;
+		const bool ok = OriginalMapLatitude("Maps\\2 Player 4 Peaks.lvl", a) && OriginalMapLatitude("Save_Games\\CH2_Angland.lvl", b)
+			&& OriginalMapLatitude("Maps\\8 Player Flynn's Fjords.wkbai", c) && !OriginalMapLatitude("Maps\\8 Player Lake District.wkbai", d);
+		check("originals' table", ok && a == 47 && b == 52 && c == 61, "4 Peaks %.1f, Angland %.1f, Flynn's Fjords %.1f", a, b, c);
+		EnvironmentSettings lobby;
+		lobby.climate = CLIMATE_MAPS;
+		lobby.apply("latitude", -99.0f);
+		MapFolder::ResolveMapEnvironment("Save_Games\\2 Player Olympus.lvl", lobby);
+		EnvironmentSettings other;
+		other.climate = CLIMATE_MAPS;
+		MapFolder::ResolveMapEnvironment("Maps\\Some New Map.wkbai", other);
+		check("the map's", lobby.latitude == 40.0f && lobby.climate == CLIMATE_AUTO && other.climate == CLIMATE_CLASSIC && other.latitude == 47.0f,
+			"Olympus %.0f %s, a map without one %s", lobby.latitude, ClimateKey(lobby.climate), ClimateKey(other.climate));
+	}
+
+	// ---- games
+	LoadBCP("data.bcp");
+	struct Year { int order = 0; float seen[4] = {}; float weather[4][WEATHER_COUNT] = {}; float temp[4] = {}; int n[4] = {}; float maxRise = 0, riseAt = 0; };
+	auto play = [&](Server& server, const char* level, float latitude, int climateSetting, int years, bool keep) {
+		Year y;
+		if (!keep)
+			server.loadSaveGame(level);
+		ServerEnvironment& env = server.environment;
+		env.reset();
+		server.timeManager.currentTime = 1000.0f;
+		env.settings.seasons = true;
+		env.settings.seasonLengthMin = 6;
+		env.settings.latitude = latitude;
+		env.settings.climate = climateSetting;
+		for (int s = 0; s < 4; s++)
+			env.settings.severity[s] = 1;
+		env.update(server);
+		int last = env.state.season;
+		const int steps = (int)(years * 4.0f * env.settings.seasonLengthS());
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			const int s = env.state.season;
+			if (s != last) {
+				// (in order: the next season the climate has)
+				int next = last;
+				do next = (next + 1) % 4; while (env.settings.seasonShare[next] <= 0.0f);
+				if (s != next)
+					y.order++;
+				last = s;
+			}
+			y.seen[s] += 1.0f;
+			y.weather[s][env.state.weather] += 1.0f;
+			y.temp[s] += env.state.temperatureC;
+			y.n[s]++;
+			if (env.state.waterRise > y.maxRise)
+				y.maxRise = env.state.waterRise, y.riseAt = env.state.yearFraction;
+		}
+		for (int s = 0; s < 4; s++) {
+			y.seen[s] /= std::max(1, steps);
+			if (y.n[s])
+				y.temp[s] /= y.n[s];
+		}
+		return y;
+	};
+	{
+		Server server;
+		const Year a = play(server, "Save_Games\\2 Player 4 Peaks.lvl", 67.0f, CLIMATE_AUTO, 4, false);
+		const ClimateProfile& p = server.environment.climate;
+		check("4 Peaks at 67", p.cls == CLIMATE_SUBARCTIC && a.order == 0 && std::fabs(a.seen[3] - p.share[3]) < 0.03f && a.temp[3] < -8.0f && a.temp[1] > a.temp[3] + 15.0f,
+			"%s: winter %.0f%% of the time (share %.0f%%), seasons out of order %d, winter %.1f C, summer %.1f C", p.describe().c_str(),
+			a.seen[3] * 100.0f, p.share[3] * 100.0f, a.order, a.temp[3], a.temp[1]);
+		float snowy = 0.0f;
+		for (int w : { WEATHER_SNOW, WEATHER_BLIZZARD })
+			snowy += a.weather[3][w];
+		check("subarctic weather", a.n[3] > 0 && snowy / a.n[3] > 0.3f, "winter snow or blizzard %.0f%% of the time", 100.0f * snowy / std::max(1, a.n[3]));
+		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 6, true);
+		const ClimateProfile& q = server.environment.climate;
+		float wetDry = 0.0f, wetWet = 0.0f;
+		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM }) {
+			wetDry += m.weather[1][w];
+			wetWet += m.weather[2][w];
+		}
+		check("4 Peaks monsoon", q.cls == CLIMATE_MONSOON && m.seen[0] == 0.0f && m.seen[3] == 0.0f && m.order == 0 && m.n[2] > 0 && m.n[1] > 0
+			&& wetWet / m.n[2] > 0.5f && wetDry / m.n[1] < 0.15f && std::fabs(m.temp[1] - 27.0f) < 4.0f,
+			"no spring %.2f, no winter %.2f; rain in the wet season %.0f%%, in the dry %.0f%%; dry season %.1f C", m.seen[0], m.seen[3],
+			100.0f * wetWet / std::max(1, m.n[2]), 100.0f * wetDry / std::max(1, m.n[1]), m.temp[1]);
+	}
+	{
+		Server server;
+		const Year y = play(server, "Save_Games\\6 Player Great River.lvl", 27.0f, CLIMATE_AUTO, 2, false);
+		ServerEnvironment& env = server.environment;
+		const ClimateProfile& p = env.climate;
+		check("Great River at 27", p.cls == CLIMATE_RIVER_OASIS && y.maxRise > 0.8f * p.annualRiseM && y.riseAt > p.annualStart && y.riseAt < p.annualEnd,
+			"%s: the water rose to %.2f m at %.2f of the year (the flood %.1f m, %.2f-%.2f)", p.describe().c_str(), y.maxRise, y.riseAt,
+			p.annualRiseM, p.annualStart, p.annualEnd);
+		// the farmland it covered: fertile for a year
+		const auto [w, h] = server.terrain->getNumPlayableTiles();
+		int fertile = 0;
+		Vector3 at;
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++) {
+				const Vector3 pos(x * 5.0f + 2.5f, 0.0f, z * 5.0f + 2.5f);
+				if (env.harvestFactor(pos) > 1.0f) {
+					if (!fertile)
+						at = pos;
+					fertile++;
+				}
+			}
+		check("fertile land", fertile > 50 && env.stats.fertileTiles > 0 && env.harvestFactor(Vector3(-50, 0, -50)) == 1.0f,
+			"%d tiles yield x%.2f (first at %.0f, %.0f)", fertile, ServerEnvironment::FERTILE_HARVEST, at.x, at.z);
+		// saved and loaded: the same climate, the fertile land kept
+		const std::string text = env.saveText();
+		ServerEnvironment loaded;
+		loaded.loadText(text);
+		check("saved", loaded.climateKnown && loaded.climate.toText() == p.toText() && loaded.settings.climateClass == p.cls
+			&& text.find("climate=10") != std::string::npos && text.find("fertile ") != std::string::npos, "climate line %d", (int)(text.find("\nclimate ") != std::string::npos));
+		// classic on the same map: no climate line, the even year
+		play(server, "", 27.0f, CLIMATE_CLASSIC, 1, true);
+		check("classic game", !env.climate.active() && !env.settings.unevenSeasons() && env.saveText().find("climate") == std::string::npos, "%s", ClimateName(env.climate.cls));
+	}
+	// ---- every original map: its latitude and the climate its tiles make of it
+	{
+		std::unique_ptr<std::vector<std::string>> files(ListFiles("Save_Games"));
+		int n = 0, known = 0;
+		std::map<int, int> byClass;
+		if (files)
+			for (const std::string& f : *files) {
+				float lat = 0.0f;
+				if (f.size() < 4 || _stricmp(f.c_str() + f.size() - 4, ".lvl") != 0 || !OriginalMapLatitude(f, lat))
+					continue;
+				known++;
+				Server server;
+				server.loadSaveGame(("Save_Games\\" + f).c_str());
+				if (!server.terrain)
+					continue;
+				const ClimateProfile p = ServerEnvironment::MapClimate(server, lat, CLIMATE_AUTO);
+				printf("CLIMATE map %s: %s\n", f.c_str(), p.describe().c_str());
+				byClass[p.cls]++;
+				// the games and the editor know the map by its terrain (server.mapFile, the .bcm):
+				// the same latitude from it
+				float byTerrain = -1000.0f;
+				if (OriginalMapLatitude(server.mapFile, byTerrain) && byTerrain == lat)
+					n++;
+				else
+					printf("CLIMATE bcm %s \"%s\" %.1f\n", f.c_str(), server.mapFile.c_str(), byTerrain);
+			}
+		std::string counts;
+		for (const auto& [c, k] : byClass)
+			counts += std::string(counts.empty() ? "" : ", ") + ClimateName(c) + " " + std::to_string(k);
+		check("originals", n >= 31 && n == known, "%d of %d maps: %s", n, known, counts.c_str());
+	}
+	printf("CLIMATE all %d\n", bad == 0 ? 1 : 0);
+}
+
 // Barbarian village (Mechanics\Barbarian Generator.cpp): "Barbarian Generator Creation" stamps a
 // "Barbarian Generator" down by a marker, its "Random Barbarians" order creates the barbarians
 // LOCATION_OF the building, whose centre tiles its footprint ("Barbarian Settlement") blocks.
@@ -16824,6 +17179,200 @@ void Test_BarbarianVillage()
 	fflush(stdout);
 }
 
+// Mill bonus (improvement 1 of the ministry AI): on 4 Peaks, four farmers on four farms 40-70 m east of
+// player 1027's Manor and four woodcutters at its nearest trees, 400 fixed game seconds, the food and
+// wood that came in; then the same with a Windmill and a Sawmill beside the Manor on their side.
+// "A farmer who passes it within 40 m on his way to deliver doubles his load" (the help): with the
+// mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
+// Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
+// food x<a> wood x<b>" (more than 1.15 each: PASSED).
+void Test_MillBonus()
+{
+	LoadBCP("data.bcp");
+	float got[2][2] = {};
+	for (int withMills = 0; withMills < 2; withMills++) {
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		g_settings["simSeed"] = 1;
+		ServerGameObject* player = server.findObject(1027);
+		ServerGameObject* peasant0 = nullptr, * manor = nullptr;
+		auto find = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (!peasant0 && child->blueprint->name == "Peasant")
+						peasant0 = child->dyncast<ServerGameObject>();
+					if (!manor && child->blueprint->name == "Manor")
+						manor = child->dyncast<ServerGameObject>();
+					self(child, self);
+				}
+		};
+		if (player)
+			find(player, find);
+		if (!peasant0 || !manor) {
+			printf("MILLBONUS not set up\n");
+			return;
+		}
+		server.startLevel();
+		// the nearest trees to the Manor: the woodcutters' side
+		std::vector<std::pair<float, ServerGameObject*>> trees;
+		auto findTrees = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->name.find("Tree") != std::string::npos && child->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						trees.push_back({ (child->position - manor->position).sqlen2xz(), child->dyncast<ServerGameObject>() });
+					self(child, self);
+				}
+		};
+		findTrees(server.getLevel(), findTrees);
+		std::sort(trees.begin(), trees.end(), [](auto& a, auto& b) { return a.first < b.first; });
+		if (trees.size() < 4) {
+			printf("MILLBONUS no trees\n");
+			return;
+		}
+		// a building in the first free spot from minR out, within 60 degrees of a direction
+		auto place = [&](const char* name, float minR, float dirAngle) -> ServerGameObject* {
+			const GameObjBlueprint* bp = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name);
+			if (!bp)
+				return nullptr;
+			for (int r = (int)minR; r < 120; r += 4)
+				for (int a = -6; a <= 6; a++) {
+					const float ang = dirAngle + a * 0.17f;
+					const Vector3 at = manor->position + Vector3(std::cos(ang) * r, 0, std::sin(ang) * r);
+					if (StampdownPlan::getStampdownPlan(&server, player, bp, at, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid) {
+						ServerGameObject* b = server.spawnObject(bp, player, at, Vector3(0, 0, 0));
+						b->sendEvent(Tags::PDEVENT_ON_STAMPDOWN);
+						printf("MILLBONUS %d: %s at %.0f m from the Manor\n", withMills, name, (b->position - manor->position).len2xz());
+						return b;
+					}
+				}
+			printf("MILLBONUS %d: no spot for %s\n", withMills, name);
+			return nullptr;
+		};
+		const Vector3 toTrees = trees[0].second->position - manor->position;
+		const float treeAngle = std::atan2(toTrees.z, toTrees.x), farmAngle = treeAngle + 3.14159265f;
+		if (withMills) {
+			place("Windmill", 14, farmAngle);
+			place("Sawmill", 14, treeAngle);
+		}
+		std::vector<ServerGameObject*> farms;
+		for (int i = 0; i < 4; i++)
+			if (ServerGameObject* f = place("Standard Farm", 40, farmAngle))
+				farms.push_back(f);
+		const int farmCmd = server.gameSet->commands.names.getIndex("Farm"), chopCmd = server.gameSet->commands.names.getIndex("Chop Tree");
+		if (farms.size() < 4 || farmCmd < 0 || chopCmd < 0) {
+			printf("MILLBONUS %d: not set up (farms %zu)\n", withMills, farms.size());
+			return;
+		}
+		for (int i = 0; i < 8; i++) {
+			const float ang = i * 0.8f;
+			ServerGameObject* w = server.spawnObject(peasant0->blueprint, player, manor->position + Vector3(std::cos(ang) * 12.0f, 0, std::sin(ang) * 12.0f), Vector3(0, 0, 0));
+			if (i < 4)
+				server.gameSet->commands[farmCmd].execute(w, farms[i], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			else
+				server.gameSet->commands[chopCmd].execute(w, trees[i - 4].second, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		}
+		const float food0 = player->getItem(Tags::PDITEM_FOOD), wood0 = player->getItem(Tags::PDITEM_WOOD);
+		server.timeManager.unpause();
+		server.timeManager.stepMs = 20;
+		for (int step = 0; step < 20000; step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		got[withMills][0] = player->getItem(Tags::PDITEM_FOOD) - food0;
+		got[withMills][1] = player->getItem(Tags::PDITEM_WOOD) - wood0;
+		printf("MILLBONUS %s: food +%.0f wood +%.0f\n", withMills ? "with mills" : "without", got[withMills][0], got[withMills][1]);
+	}
+	const float fx = got[0][0] > 0.0f ? got[1][0] / got[0][0] : 0.0f, wx = got[0][1] > 0.0f ? got[1][1] / got[0][1] : 0.0f;
+	printf("MILLBONUS result food x%.2f wood x%.2f: %s\n", fx, wx, fx > 1.15f && wx > 1.15f ? "PASSED" : "FAILED");
+}
+
+// The host's map for its guests (NetMaps.h), no network: a map folder (its files made up, its
+// cache marked fresh) read into a package, sent in parts through a local link, received, checked
+// and stored in the user folder's netmaps\; the copy then stands in for the folder's game path
+// (MapFolder::Resolve) until StopUsing. A package with a byte changed, a file name with a path,
+// a level's map folder (MapFolderOf). "NETMAPS <check> <0|1>" and "NETMAPS all <0|1>"
+void Test_NetMaps()
+{
+	namespace fs = std::filesystem;
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("NETMAPS %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::error_code ec;
+	const std::string gamePath = "Maps\\NetMaps Test.wkbai";
+	const fs::path folder = g_userPath / "saved" / "Maps" / "NetMaps Test.wkbai";
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	auto write = [](const fs::path& p, const std::string& data) {
+		std::error_code e;
+		fs::create_directories(p.parent_path(), e);
+		std::ofstream f(p, std::ios::binary);
+		f.write(data.data(), (std::streamsize)data.size());
+	};
+	// (a large file: more than one part)
+	std::string bcm(300000, '\0');
+	for (size_t i = 0; i < bcm.size(); i++)
+		bcm[i] = (char)(i * 7919 % 251);
+	write(folder / "map.json", "{ \"format\": \"wkbai map\", \"version\": 1, \"name\": \"NetMaps Test\" }\n");
+	write(folder / "build" / "map.bcm", bcm);
+	write(folder / "build" / "level.txt", "MAP \"Maps\\NetMaps Test.wkbai\"\n");
+	write(folder / "build" / "map.water", "");
+	write(folder / "build" / "inputs.hash", MapFolder::InputsHash(folder) + "\n");
+	check("fresh", MapFolder::IsFresh(folder));
+	check("mapFolderOf", NetMaps::MapFolderOf("Save_Games\\NetMaps Test.wkbai") == gamePath && NetMaps::MapFolderOf("NetMaps Test.wkbai") == gamePath
+		&& NetMaps::MapFolderOf("2 Player 4 Peaks.lvl").empty());
+	NetMaps::Package package;
+	check("read", NetMaps::Read(gamePath, package) && package.files.size() == 4 && package.title == "NetMaps Test");
+	const std::string hash = NetMaps::LocalHash(gamePath);
+	check("hash", hash.size() == 16 && hash == package.hash && hash == NetMaps::HashOf(package.files));
+	check("names", NetMaps::AllowedName("build/map.bcm") && !NetMaps::AllowedName("../map.bcm") && !NetMaps::AllowedName("build/../../x"));
+	// sent and received in parts
+	NetLocalBuffer a, b;
+	NetLocalLink host(&a, &b), guest(&b, &a);
+	NetMaps::Sender sender;
+	sender.package = std::make_shared<NetMaps::Package>(package);
+	NetMaps::Receiver receiver;
+	receiver.begin(gamePath, package.title, package.hash, package.bytes());
+	int packets = 0;
+	while (!sender.done()) {
+		sender.pump(&host, 64 * 1024);
+		while (guest.available()) {
+			const NetPacket p = guest.receive();
+			packets++;
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_MAP_FILE)
+				receiver.add(p.data.substr(1));
+		}
+	}
+	check("received", receiver.complete && receiver.error.empty() && receiver.received == package.bytes() && packets > 1);
+	printf("NETMAPS %d packets, %llu bytes\n", packets, (unsigned long long)receiver.received);
+	// a copy with a byte changed: refused
+	NetMaps::Package tampered = package;
+	tampered.files[1].data[100] ^= 1;
+	std::string error;
+	check("tampered refused", NetMaps::Store(tampered, error).empty() && !error.empty());
+	const NetMaps::Package got = receiver.take();
+	const fs::path stored = NetMaps::Store(got, error);
+	check("stored", !stored.empty() && NetMaps::Cached(hash) == stored && fs::exists(stored / "build" / "map.bcm"));
+	check("stored fresh", MapFolder::IsFresh(stored));
+	// this computer's own differs (another map of that name): the copy stands in for the game
+	write(folder / "build" / "map.bcm", bcm + "x");
+	check("own differs", NetMaps::LocalHash(gamePath) != hash && NetMaps::Have(gamePath, hash));
+	check("use", NetMaps::Use(gamePath, hash) && fs::equivalent(MapFolder::Resolve("Save_Games\\NetMaps Test.wkbai"), stored, ec)
+		&& NetMaps::UsedHash(gamePath) == hash);
+	check("terrain file", MapFolder::TerrainFileOf(gamePath) == PathToUtf8(stored / "build" / "map.bcm"));
+	NetMaps::StopUsing();
+	check("stop using", fs::equivalent(MapFolder::Resolve(gamePath), folder, ec) && NetMaps::UsedHash(gamePath).empty());
+	// neither here: can't play
+	check("missing", !NetMaps::Use(gamePath, "0123456789abcdef") && !NetMaps::Have(gamePath, "0123456789abcdef"));
+	NetMaps::StopUsing();
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	printf("NETMAPS all %d\n", (int)all);
+	fflush(stdout);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -16956,6 +17505,11 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
 {Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_Tides, "Ebb and tide: two highs a game day, springs at new moon and neaps at the quarters, the high water later by the natural moon, the settings' text; on 3 Isles the tide's map and report, a flat walkable at low water and blocked at high, a spearman cut off by the flood (harmed, swimming out), a cog aground, the save, off again"},
+{Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
+{Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
+{Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
+{Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 };
 
 void LaunchTest()
@@ -16979,6 +17533,8 @@ void LaunchTest()
 		{ "LockstepNet", Test_LockstepNet },
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
+		{ "NetMaps", Test_NetMaps },
+		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

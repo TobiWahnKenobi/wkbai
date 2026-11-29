@@ -115,6 +115,10 @@ struct AIController {
 	int lifelines = 0; // the food given by the lifeline (AIController::update)
 	// wkbai's seasons: the food kept back for the winter (no spending below it, canAffordObject)
 	float winterReserve = 0.0f, nextWinterCheck = 0.0f;
+	// the ministry AI's resources kept back (food, wood, gold; no spending below them): the Builders' for a
+	// mill or the plan's next building, Research's for a top-tier research (MinistryEconomy.cpp)
+	float reserveBuild[3] = { 0.0f, 0.0f, 0.0f }, reserveResearch[3] = { 0.0f, 0.0f, 0.0f };
+	float ministryReserve(int r) const { return reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]; }
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',
 	// the war layer's and focus fire's hands until released (the scripts' army or formation they
@@ -128,8 +132,8 @@ struct AIController {
 	int weatherState = -1;
 	float nextWeatherCheck = 0.0f, waveHeldSince = -1.0f;
 	int weatherCurrentRetreats = 0; // out of the river currents' harmful water (AIWeather.cpp)
-	int weatherSheltered = 0, weatherIceRetreats = 0, weatherFloodRetreats = 0, weatherFireRetreats = 0, weatherExtinguish = 0, weatherUngarrisons = 0;
-	int wavesHeldCold = 0, wavesHeldIce = 0, wavesHeldNight = 0, nightWaves = 0;
+	int weatherSheltered = 0, weatherIceRetreats = 0, weatherFloodRetreats = 0, weatherTideRetreats = 0, weatherFireRetreats = 0, weatherExtinguish = 0, weatherUngarrisons = 0;
+	int wavesHeldCold = 0, wavesHeldIce = 0, wavesHeldNight = 0, nightWaves = 0, wavesHeldTide = 0;
 	bool weatherActive();
 	void weatherUpdate();
 	bool weatherHolds(uint32_t id) const { return !weatherHeld.empty() && weatherHeld.count(id) != 0; }

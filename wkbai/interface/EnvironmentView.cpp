@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
 #include "../scene.h"
@@ -16,6 +17,8 @@
 #include "../gfx/DiligentWaterfalls.h"
 #include "../SoundPlayer.h"
 #include "../Wind.h"
+#include "../Tide.h"
+#include "../server.h"
 #include "../imgui/imgui.h"
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -135,9 +138,52 @@ static void UpdateWindView(Client* client)
 	w.swayClock = std::fmod(w.swayClock + dt * (0.7f + 0.03f * v), 3600.0);
 }
 
+// The tide (Tide.h): its map of the client's terrain (again for a new terrain or new settings),
+// the regions' levels at the client's own game time, onto the client's terrain (not a local
+// server's: the server sets its own once a game second)
+static void UpdateTideView(Client* client)
+{
+	TideView& v = g_tide;
+	Terrain* t = client->terrain;
+	const bool shared = Server::instance && Server::instance->terrain == t;
+	if (!client->tideActive || !t) {
+		if (v.map && t && !shared && t->tide)
+			t->tide.reset();
+		v = TideView();
+		return;
+	}
+	const EnvironmentSettings& es = client->environmentSettings;
+	if (!v.map || v.terrainInstance != t->instanceId || v.serial != client->tideSerial) {
+		v.map = std::make_shared<TideMap>(BuildTideMap(t, es));
+		v.terrainInstance = t->instanceId;
+		v.serial = client->tideSerial;
+	}
+	v.on = v.map->any();
+	const float time = client->timeManager.currentTime;
+	TideShapes(*v.map, es, time, v.shape);
+	for (int r = 0; r < TIDE_REGIONS; r++) {
+		v.range[r] = r < v.map->regions ? v.map->range[r] : 0.0f;
+		v.level[r] = v.range[r] * v.shape[r];
+		v.rate[r] = r < v.map->regions ? v.range[r] * TideShapeRate(es, time, v.map->lag[r]) : 0.0f;
+	}
+	v.spring = TideSpringFactor(es, time);
+	// (the next turns: worked out twice a second, a search over a day)
+	static uint64_t turnsAt = 0;
+	if (const uint64_t ticks = SDL_GetTicks(); ticks - turnsAt > 500) {
+		turnsAt = ticks;
+		v.nextHigh = TideNextTurn(es, time, v.map->lag[0], true);
+		v.nextLow = TideNextTurn(es, time, v.map->lag[0], false);
+	}
+	if (!shared) {
+		t->tide = v.on ? v.map : nullptr;
+		std::copy(std::begin(v.shape), std::end(v.shape), t->tideShape);
+	}
+}
+
 void UpdateEnvironmentView(Client* client, Scene* scene)
 {
 	UpdateWindView(client);
+	UpdateTideView(client);
 	Terrain* terrain = client->terrain;
 	if (g_mapLook.terrain != terrain) {
 		g_mapLook = MapLook();
@@ -388,10 +434,25 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	}
 }
 
+// the tide's part of the HUD's line (Tide.h): which way it goes, the next turn, springs or neaps
+static std::string TideHudText()
+{
+	if (!g_tide.on)
+		return std::string();
+	char buf[64];
+	const bool rising = g_tide.rate[0] > 0.0f;
+	const float hours = rising ? g_tide.nextHigh : g_tide.nextLow;
+	const char* kind = g_tide.spring > 0.85f ? " (springs)" : g_tide.spring < 0.5f ? " (neaps)" : "";
+	snprintf(buf, sizeof(buf), "Tide %s, %s in %.1f h%s", rising ? "rising" : "falling", rising ? "high" : "low", hours, kind);
+	return buf;
+}
+
 std::string EnvironmentHudText(Client* client)
 {
-	if (!client || !client->environmentActive || !g_environment.active)
+	if (!client)
 		return std::string();
+	if (!client->environmentActive || !g_environment.active)
+		return TideHudText();
 	const EnvironmentSettings& es = client->environmentSettings;
 	const EnvironmentState& st = client->environment;
 	std::string out;
@@ -408,7 +469,7 @@ std::string EnvironmentHudText(Client* client)
 	}
 	if (es.seasons) {
 		// the season, with its severity only when it isn't the normal one
-		std::string season = SeasonName(st.season);
+		std::string season = ClimateSeasonName(es.climateClass, st.season);
 		if (st.severity <= 0)
 			season += " (gentle)";
 		else if (st.severity >= 2)
@@ -443,6 +504,8 @@ std::string EnvironmentHudText(Client* client)
 			}
 		}
 	}
+	if (const std::string tide = TideHudText(); !tide.empty())
+		add(tide);
 	return out;
 }
 

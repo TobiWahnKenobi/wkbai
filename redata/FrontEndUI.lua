@@ -1325,6 +1325,10 @@ local SETTINGS = {
 	dayNight = 0, dayLength = 20, startHour = 8, seasons = 0, seasonLength = 30, startSeason = 0, tempScale = 0,
 	weatherSpring = 3, weatherSummer = 3, weatherAutumn = 3, weatherWinter = 3, -- random: chosen every year
 	cloudWeather = 0, cloudCover = 45, -- the sky without the seasons (cloud cover in percent)
+	-- the map's climate (Climate.h, with the seasons): -1 the map's (map.json's, an original
+	-- map's from its latitude and tiles, else classic), 10 from the latitude and the map, 0
+	-- classic, 1-9 a class; the latitude -99 the map's, else degrees (north +)
+	climate = -1, latitude = -99,
 	moonPhase = 0, -- 0 Natural (the moon of the starting season's first day in AD 1000, on over the game's days), 1-8 a fixed phase (MOON_PHASES)
 	-- how often the weather changes: 0 Frequent, 1 Normal, 2 Seldom, 3 Random, 4 Custom (the
 	-- minutes between changes, the weathers allowed: bit n of weatherTypes, CLOUD_WEATHERS[n + 2])
@@ -1342,6 +1346,9 @@ local SETTINGS = {
 	-- windFrom 0 random, 1-8 N .. NW; windStrength 0 by the weather, 1-5 calm .. gale; its
 	-- effects on the game (wildfires, wind chill)
 	wind = 1, windFrom = 0, windStrength = 0, windVeers = 1, windEffects = 1,
+	-- ebb and tide (Tide.h): the open sea falls and rises twice a day by the moon; flats, units
+	-- cut off, boats aground; a game setting, the same for every player
+	tides = 1,
 	cheatMode = 0, -- the F9 panel (time of day, season, weather); skirmish against the AI only
 }
 skirmish.settings = {}
@@ -1636,10 +1643,42 @@ local function weatherTab()
 		{ "weatherAutumn", "Autumn", "rain, heavy rain, fog" } }
 	for i, row in ipairs(rows) do
 		local name, label, hint = row[1], row[2], row[3]
-		local y = Y(190) + (i - 1) * L(96)
+		local y = Y(180) + (i - 1) * L(78)
 		drawText(FONT_LIST, X(1000), y + L(10), label, s.seasons ~= 0 and WHITE or GREY, S)
 		if button(SEVERITIES[s[name] + 1], X(1160), y, L(300), L(38), s.seasons ~= 0) then s[name] = (s[name] + 1) % 4 end
-		drawText(FONT_LIST, X(1000), y + L(48), hint, GREY, S)
+		drawText(FONT_LIST, X(1000), y + L(44), hint, GREY, S)
+	end
+	-- the climate and the latitude (Climate.h): the seasons' lengths, temperatures and weather
+	-- from where the map lies and what is on it
+	do
+		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }
+		local names = { [-1] = "The map's", [10] = "From the latitude and the map", [0] = "Classic (the game's own)",
+			"Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert", "River oasis (annual flood)",
+			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic" }
+		local on = s.seasons ~= 0
+		local y = Y(496)
+		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)
+		if button(names[s.climate] or names[-1], X(1160), y, L(500), L(38), on, nil, FE_Help.idsFor(nil, "climate")) then
+			local at = 1
+			for k, v in ipairs(order) do if v == s.climate then at = k end end
+			s.climate = order[at % #order + 1]
+		end
+		y = Y(544)
+		drawText(FONT_LIST, X(1000), y + L(10), "Latitude", on and WHITE or GREY, S)
+		local big = (isShiftHeld and isShiftHeld()) and 10 or 1
+		local down = stepperButton("Minus", "latitude-", X(1160), y - L(4), L(44))
+		if down > 0 then
+			if s.latitude < -90 then s.latitude = 47 end
+			s.latitude = s.latitude - big * down
+			if s.latitude < -75 then s.latitude = -99 end
+		end
+		local shown = s.latitude < -90 and "The map's" or (math.abs(s.latitude) .. (s.latitude >= 0 and " N" or " S"))
+		centredText(FONT_LIST, shown, X(1210), y - L(4), L(400), L(44), on and WHITE or GREY)
+		local up = stepperButton("Plus", "latitude+", X(1616), y - L(4), L(44))
+		if up > 0 then
+			if s.latitude < -90 then s.latitude = 46 end
+			s.latitude = math.min(75, s.latitude + big * up)
+		end
 	end
 	if s.seasons ~= 0 and s.weatherStability == 4 then
 		-- custom: the weathers that may come in this game (as far as each season has them)
@@ -1699,7 +1738,11 @@ end
 -- The wind (Wind.h): on or off, where it blows from, how strong, whether it veers, its effects
 -- (in the skirmish table: the main chunk is at Lua's limit of 200 locals)
 skirmish.windTab = function()
-	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west" }
+	-- (by windFrom + 1: 1-8 the eight main points, 9-16 the ones between them; order: round the
+	-- compass, the button's steps)
+	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west",
+		"North-north-east", "East-north-east", "East-south-east", "South-south-east", "South-south-west", "West-south-west", "West-north-west", "North-north-west",
+		order = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 } }
 	local WIND_STRENGTHS = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" }
 	local WIND_STRENGTH_NOTES = {
 	"Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and",
@@ -1722,7 +1765,11 @@ skirmish.windTab = function()
 	if s.wind ~= 0 then
 		local lw = textWidth(FONT_LIST, "From", S)
 		drawText(FONT_LIST, X(170) - lw, Y(278), "From", WHITE, S)
-		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then s.windFrom = (s.windFrom + 1) % #WIND_FROM end
+		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then
+			for i, v in ipairs(WIND_FROM.order) do
+				if v == s.windFrom then s.windFrom = WIND_FROM.order[i % #WIND_FROM.order + 1] break end
+			end
+		end
 		lw = textWidth(FONT_LIST, "Strength", S)
 		drawText(FONT_LIST, X(170) - lw, Y(344), "Strength", WHITE, S)
 		if button(WIND_STRENGTHS[s.windStrength + 1], X(200), Y(332), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windStrength")) then
@@ -1739,6 +1786,11 @@ skirmish.windTab = function()
 		switch("windEffects", "Effects on the game", X(60), Y(618))
 		note(X(60), Y(680), { "Off: the wind is only seen." })
 	end
+	-- ebb and tide (Tide.h), with or without the wind
+	switch("tides", "Ebb and tide", X(60), Y(780))
+	note(X(60), Y(842), { "The open sea falls and rises twice a day, most at new and full moon",
+		"(springs), least at the quarters (neaps). At low tide units wade over",
+		"the flats; the rising water cuts them off; boats run aground." })
 	drawText(FONT_BUTTON, X(1000), Y(130), "Effects on the game", (s.wind ~= 0 and s.windEffects ~= 0) and WHITE or GREY, S)
 	note(X(1000), Y(190), {
 		"Wildfires (with the seasons: heatwaves and droughts) break out more",
@@ -2070,6 +2122,9 @@ end
 local NO_AI_MAPS = { ["3 player 3 isles.lvl"] = true, ["4 player four islands.lvl"] = true }
 function lobbyStartProblem()
 	if not skirmish.level then return T("FRONT_END_SETTINGS_MUST_SELECT_MAP") end
+	-- a multiplayer host: a guest still downloads the host's map (or hasn't said it has it)
+	local mapWaiting = getMapWaiting()
+	if mapWaiting ~= "" then return mapWaiting end
 	local file = string.lower(string.match(skirmish.level, "([^\\/]+)$") or skirmish.level)
 	if NO_AI_MAPS[file] then
 		for _, slot in ipairs(skirmish.slots) do
@@ -2116,7 +2171,7 @@ local function drawLobby(multiplayer)
 	if skirmish.renaming then mouse.blocked = true end
 	if multiplayer then handleGuestRequests() end
 	title(T(multiplayer and "FRONT_END_MAIN_MENU_MULTIPLAYER" or "FRONT_END_LOBBY_TITLE_SKIRMISH"))
-	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind" }
+	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind & Tides" }
 	-- Valhalla: the Army Enlistment tab
 	local valhalla = skirmish.settings.mode == 1
 	if valhalla then labels[5] = T("FRONT_END_LOBBY_ARMIES") elseif skirmish.tab == 5 then skirmish.tab = 1 end
@@ -2220,6 +2275,41 @@ Screens.mphost = {
 -- Multiplayer guest: the host's lobby and the chat, until the host starts; the guest can take a
 -- free position, change its colour and say it is ready
 local mpGuestReady = false
+
+-- the host's map, when this computer lacks it or has another of that name (NetMaps.h): asked
+-- once (Download, Cancel: leaves the lobby), then its progress; a failed download says why
+-- the guest's map download (one table: the main chunk is at Lua's 200 locals)
+local mpMap = { dialog = nil, opened = nil }
+function mpMap.megabytes(bytes) return string.format("%.1f MB", bytes / 1048576) end
+function mpMap.update()
+	local md = getMapDownload()
+	-- (Esc closed the question: as Cancel)
+	if mpMap.dialog == "ask" and not dialog and md.state == "ask" then
+		mpMap.dialog = nil
+		request("map_cancel")
+		return md
+	end
+	-- (the host chose another map meanwhile: the question goes)
+	if mpMap.dialog and md.state ~= mpMap.dialog and dialog == mpMap.opened then
+		dialog = nil
+		mpMap.dialog = nil
+	end
+	if md.state == "ask" and not dialog then
+		mpMap.dialog = "ask"
+		dialog = { text = "To play on this host you need to download the map " .. md.title .. " (" .. mpMap.megabytes(md.bytes) .. ").",
+			buttons = {
+				{ "Download", function() dialog = nil; mpMap.dialog = nil; request("map_download") end },
+				{ T("FRONT_END_BUTTON_CANCEL"), function() dialog = nil; mpMap.dialog = nil; request("map_cancel") end },
+			} }
+		mpMap.opened = dialog
+	elseif md.state == "failed" and not dialog then
+		mpMap.dialog = "failed"
+		dialog = { text = "The host's map " .. md.title .. " could not be downloaded: " .. md.error,
+			buttons = { { T("FRONT_END_BUTTON_OK"), function() dialog = nil; mpMap.dialog = nil; request("map_cancel") end } } }
+		mpMap.opened = dialog
+	end
+	return md
+end
 Screens.mpguest = {
 	background = sunsetBackground,
 	draw = function()
@@ -2232,6 +2322,11 @@ Screens.mpguest = {
 			or refused and ("The host turned you away: " .. refused)
 			or ("No connection to " .. getJoinAddress())
 		drawText(FONT_TEXT, X(28), Y(92), statusText, (status == "lost" or refused) and 0xFF6060FF or WHITE, S)
+		local md = mpMap.update()
+		if md.state == "downloading" then
+			local pct = md.bytes > 0 and math.floor(100 * md.done / md.bytes) or 0
+			drawText(FONT_LIST, X(960), Y(98), "Downloading the host's map " .. md.title .. ": " .. pct .. "% (" .. mpMap.megabytes(md.done) .. " of " .. mpMap.megabytes(md.bytes) .. ")", YELLOW, S)
+		end
 		local state = getLobbyState()
 		local lines = {}
 		for line in string.gmatch(state .. "\n", "(.-)\n") do lines[#lines + 1] = line end
@@ -2328,7 +2423,7 @@ Screens.mpguest = {
 			mpGuestArmySent = false
 		end
 		-- Ready: the host starts once every guest is
-		if button(mpGuestReady and "Not ready" or "Ready", X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "") then
+		if button(mpGuestReady and "Not ready" or "Ready", X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "" and md.state == "") then
 			request("lobby_request", "ready " .. (mpGuestReady and 0 or 1))
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then Screens.mpguest.onEscape() end

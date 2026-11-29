@@ -93,7 +93,11 @@ TOOLS = [
      obj({"level": STR, "name": STR, "replace": BOOL}, ["level"])),
     ("get_map", "A map folder's map.json, its files, and the last compile's report (report.json) if there is one.", obj({"map": MAP}, ["map"])),
     ("set_map", "Change a map folder's map.json by a JSON patch: a list of RFC 6902 operations ([{op: add|remove|replace|move|copy|test, path: \"/sky\", value}]) "
-     "or an object (an RFC 7386 merge patch: null removes a key). The result must still be a wkbai map; compile to check it.",
+     "or an object (an RFC 7386 merge patch: null removes a key). The result must still be a wkbai map; compile to check it. "
+     "The climate: /environment/latitude (degrees north, negative south) and /environment/climate, a key from describe_map's "
+     "environment.climates (\"oceanic\", \"continental\", \"mediterranean\", \"steppe\", \"desert\", \"river oasis\", \"monsoon\", "
+     "\"rainforest\", \"subarctic\"; \"auto\": worked out from the latitude and the tiles; no key: the game's classic seasons). "
+     "Ask the user for both before building (MAP_AUTHORING.md section 1); describe_map's climate section shows what the map makes of them.",
      obj({"map": MAP, "patch": {"type": ["array", "object"]}}, ["map", "patch"])),
     ("compile", "Compile a map folder into its build\\ cache (heights, tiles, water, the level with the rules' objects) and return the report: sizes, hand vertices and tiles, lakes, tiles under water, objects, warnings with tile coordinates.",
      obj({"map": MAP}, ["map"])),
@@ -180,6 +184,16 @@ TOOLS = [
      "its speed), painted river tiles left dry, the waterfalls the renderer will draw (place, the way it falls, width, drop), a sloped river's steep stretches drawn as rapids (white water, place, drop) and placed falls that draw nothing, the rivers "
      "leaving the map (Extend map carries them on) and the far-land hints (a river hint with no river leaving there); warnings: every water fault with its place.",
      obj({"map": MAP, "compile": BOOL}, ["map"])),
+    # --- the tides (Phase 20): Tide.h, MapWater::TideReport ---
+    ("set_tides", "Set or change the map's tides (map.json environment.tides), then compile and return the tides report (compile: false to only save). "
+     "The map's sea level is spring high water: the tide only lowers the open sea (never lakes or rivers), twice a game day, springs at new and full moon, "
+     "neaps (37 %) at the quarters. on: the tides' default for this map (the lobby's switch decides); range: an open coast's spring range in metres "
+     "(null: the automatic 1.5 m, less in an enclosed sea; shallow shelves and bays get up to x1.6 and x1.4, at most 3 m); lag: the time of high water "
+     "(0-1 of a half day); regions: [{region (0-7 or a letter A-H, the water design's sea regions), range (m, null: the map's), lag}] replaces the "
+     "region overrides; remove: true drops environment.tides. The report: each region's spring and neap range, the tidal tiles, and at spring low "
+     "the flats it opens (too deep to wade at high water, wadeable at low), the sea bed it leaves dry and the water boats lose (shallower than 0.8 m).",
+     obj({"map": MAP, "on": BOOL, "range": {"type": ["number", "null"]}, "lag": {"type": "number"},
+          "regions": {"type": "array", "items": {"type": "object"}}, "remove": BOOL, "compile": BOOL}, ["map"])),
     ("material_report", "The last paint's materials report (as paint_materials returns it) and the material map, without compiling; "
      "moisture: true for the moisture picture too; presets: true for the material data instead (every material with its groups, the presets and their rules).",
      obj({"map": STR, "picture": BOOL, "moisture": BOOL, "presets": BOOL})),
@@ -862,7 +876,53 @@ class Author:
         r["water"] = report.get("water")
         r["lakes"] = report.get("lakes")
         r["tilesUnderWater"] = report.get("tilesUnderWater")
+        r["tides"] = report.get("tides")
         r["warnings"] = [w for w in report.get("warnings", []) if w.startswith("water") or w.startswith("lake ")]
+        return r
+
+    def set_tides(self, a):
+        folder = self.need_folder(a["map"])
+        mj = self._map_json(folder)
+        env = mj.setdefault("environment", {})
+        if a.get("remove"):
+            env.pop("tides", None)
+        else:
+            td = dict(env.get("tides") or {})
+            if "on" in a:
+                td["on"] = bool(a["on"])
+            if "range" in a:
+                if a["range"] is None:
+                    td.pop("range", None)
+                else:
+                    if not 0 <= a["range"] <= 3:
+                        raise AuthorError({"error": "range: 0 to 3 m (an open coast's spring range)"})
+                    td["range"] = a["range"]
+            if "lag" in a:
+                td["lag"] = a["lag"] % 1.0
+            if "regions" in a:
+                regions = []
+                for r in a["regions"]:
+                    k = r.get("region")
+                    if isinstance(k, str) and len(k) == 1 and "A" <= k.upper() <= "H":
+                        k = ord(k.upper()) - ord("A")
+                    if not isinstance(k, int) or not 0 <= k <= 7:
+                        raise AuthorError({"error": "a region override's region: 0-7 or A-H (the water design's sea regions): %r" % (r.get("region"),)})
+                    o = {"region": k}
+                    if r.get("range") is not None:
+                        o["range"] = r["range"]
+                    if r.get("lag") is not None:
+                        o["lag"] = r["lag"] % 1.0
+                    regions.append(o)
+                td["regions"] = regions
+            env["tides"] = td
+        self._save_map_json(folder, mj)
+        r = {"folder": folder, "tides": env.get("tides")}
+        if a.get("compile", True):
+            r["output"] = [l for l in self.run(folder).splitlines() if l.startswith("AUTHOR")]
+            rep = os.path.join(folder, "build", "report.json")
+            if os.path.isfile(rep):
+                with open(rep, encoding="utf-8") as f:
+                    r["report"] = json.load(f).get("tides")
         return r
 
     # --- the objects ---
@@ -1234,7 +1294,7 @@ class Author:
              "plan_terrain": self.plan_terrain, "generate_terrain": self.generate_terrain,
              "import_heightmap": self.import_heightmap, "import_elevation": self.import_elevation,
              "set_material_rules": self.set_material_rules, "paint_materials": self.paint_materials, "material_report": self.material_report,
-             "set_water": self.set_water, "water_report": self.water_report,
+             "set_water": self.set_water, "water_report": self.water_report, "set_tides": self.set_tides,
              "set_bases": self.set_bases, "set_scatter": self.set_scatter, "objects_report": self.objects_report,
              "check": self.check, "preview": self.preview, "live_open": self.live_open, "live_op": self.live_op,
              "live_shot": self.live_shot, "live_close": self.live_close}.get(name)

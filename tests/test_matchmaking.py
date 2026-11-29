@@ -32,10 +32,26 @@ GAME = os.environ.get('WKB_GAME_DATA', r'C:\Dev\wkb-orig')
 LEVEL = '2 Player 4 Peaks.lvl'
 
 
+_ports_given = set()
+
+
 def free_port():
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        return s.getsockname()[1]
+    # the host's ENet listens on UDP: a port free for both (a TCP-only check gave ports another
+    # test run held over UDP, "Hosting: could not open port"), never one this run gave already
+    for _ in range(100):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+            u.bind(('127.0.0.1', 0))
+            port = u.getsockname()[1]
+            if port in _ports_given:
+                continue
+            try:
+                with socket.socket() as t:
+                    t.bind(('127.0.0.1', port))
+            except OSError:
+                continue
+        _ports_given.add(port)
+        return port
+    raise RuntimeError('no free port')
 
 
 class Instance:

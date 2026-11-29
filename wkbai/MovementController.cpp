@@ -4,6 +4,7 @@
 
 #include "MovementController.h"
 #include "util/DetMath.h"
+#include "Tide.h"
 #include "server.h"
 #include "Pathfinding.h"
 #include "NNSearch.h"
@@ -437,6 +438,16 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 		const bool waterUnit = blueprint->canWalkOnWater() && blueprint->bpClass != Tags::GAMEOBJCLASS_FORMATION;
 		if (waterUnit && !trnTile->fullOfWater)
 			return true;
+		// ebb and tide (Tide.h, off by default): a tidal tile's water is lower by the tide now;
+		// a boat runs aground in less than TIDE_BOAT_DRAFT, and the land units walk over the
+		// flats it leaves wadeable (whatever the sea bed's texture: below)
+		float tideDepth = 0.0f;
+		const bool tidal = trn->tide && trnTile->fullOfWater && !trnTile->slopedWater && trn->tide->tidal(trn->edge + tx, trn->edge + tz);
+		if (tidal) {
+			tideDepth = trnTile->waterLevel + trn->tideOffset(trn->edge + tx, trn->edge + tz) - *minH;
+			if (waterUnit && tideDepth < TIDE_BOAT_DRAFT)
+				return true;
+		}
 		// frozen over (wkbai's weather, off by default): boats held fast, the others walk on it
 		// whatever the bed's texture, depth or slope
 		// (the sea only near its coasts, as far as the winter is hard: Terrain::frozenAt)
@@ -468,7 +479,19 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 				if (const int ov = WaterOverlayClass(trn, tx, tz))
 					terrain = ov == 2 ? deep : shallow;
 			}
-			if (terrain >= 0 && terrain < (int)passable->size() && !(*passable)[terrain])
+			// (the tide's flats: the sea bed's water textures walked on while wadeable)
+			bool flats = false;
+			if (!waterUnit && tidal && tideDepth <= TIDE_WADE_DEPTH) {
+				static uint64_t ofFlats = 0;
+				static int shallowT = -1, deepT = -1;
+				if (ofFlats != server->gameSet->serial) {
+					ofFlats = server->gameSet->serial;
+					shallowT = server->gameSet->terrains.names.getIndex("Shallow Water");
+					deepT = server->gameSet->terrains.names.getIndex("Water");
+				}
+				flats = terrain >= 0 && (terrain == shallowT || terrain == deepT);
+			}
+			if (!flats && terrain >= 0 && terrain < (int)passable->size() && !(*passable)[terrain])
 				return true;
 		}
 
@@ -476,7 +499,7 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 		// off water textures); a type that may traverse "Water" wades through any depth
 		if (!waterUnit && trnTile->fullOfWater && !blueprint->wades()) {
 			// (a sloped river: by its corners, Terrain::waterDepthAt; level water as it always was)
-			if ((trnTile->slopedWater ? trn->waterDepthAt(trn->edge + tx, trn->edge + tz) : trnTile->waterLevel - *minH) > 1.5f)
+			if ((trnTile->slopedWater ? trn->waterDepthAt(trn->edge + tx, trn->edge + tz) : tidal ? tideDepth : trnTile->waterLevel - *minH) > 1.5f)
 				return true;
 		}
 

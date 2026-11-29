@@ -60,6 +60,8 @@ private:
 	// Multiplayer lobby. Host: the lobby screen is open (the network stays up), the guests' ids
 	// (stable while they are connected) and the lobby text the guests are sent
 	bool hosting = false;
+	// the hosted lobby's connections served from long work on this thread (LoadingSetWorkerPump)
+	bool lobbyPumpSet = false;
 	std::map<NetLink*, int> guestIds;
 	int nextGuestId = 1;
 	std::string lobbyText;
@@ -72,7 +74,7 @@ private:
 	std::set<NetLink*> generalsSent;
 	std::string generalsFor; // the map or save the files sent were for
 	// the guests who joined the running game and were sent its state; those turned away
-	std::set<NetLink*> joinsSent, refusedSent;
+	std::set<NetLink*> joinsSent, refusedSent, statesSent;
 	// the password the host asks for (empty: none), the one the guest gives
 	std::string hostPassword, joinPassword;
 	// the menus' music is playing (draw), stopped when a game starts

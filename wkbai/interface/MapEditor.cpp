@@ -29,6 +29,8 @@
 #include "../util/FrameStats.h"
 #include "../settings.h"
 #include "../MapFolder.h"
+#include "../Tide.h"
+#include "../MapWater.h"
 #include <nlohmann/json.hpp>
 #include "../imgui/imgui.h"
 #include "../util/StriCompare.h"
@@ -41,6 +43,9 @@
 #include <vector>
 #include <fstream>
 #include <cctype>
+
+static void EditorTides(ClientInterface& ci); // (the map's tides, below)
+nlohmann::json EditorTidesJson();
 
 bool UseEnhancedRenderers(IRenderer* gfx);
 std::string portablePath(std::string p);
@@ -1374,6 +1379,8 @@ void ClientInterface::editorWindow()
 		}
 		ImGui::Separator();
 		editorLatitude();
+		editorClimate();
+		EditorTides(*this);
 		ImGui::Separator();
 		ImGui::InputText("Map name", ed.saveName, sizeof(ed.saveName));
 		if (ImGui::Button("Undo (Ctrl+Z)"))
@@ -2187,6 +2194,159 @@ std::vector<std::string> ClientInterface::editorCheck()
 // into heights.hand.png, painted tiles into tiles.hand.json, the objects into level.txt as
 // hand-made, the water into water.json), compiled again; "editorSaveFormat": "original" saves the
 // original's files instead
+// The map's tides (Tide.h; map.json environment.tides): the open coast's spring range (or the
+// automatic one), the time of high water, each sea region's own range; the report of what the
+// spring low water does (MapWater::TideReport) on the editor's terrain; "Preview" turns the tides
+// on on the server at springs and jumps to high or low water. Saved with the map (EditorTidesJson).
+namespace {
+	struct TideEdit {
+		std::string map;           // the server's map it was read for
+		bool autoRange = true;
+		float range = TIDE_OPEN_RANGE, lag = 0.0f;
+		bool regionOn[TIDE_REGIONS] = {};
+		float regionRange[TIDE_REGIONS] = { 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f };
+		bool touched = false;
+		nlohmann::json report;
+		bool reportDirty = true;
+	};
+	TideEdit g_tideEdit;
+}
+
+nlohmann::json EditorTidesJson()
+{
+	const TideEdit& e = g_tideEdit;
+	if (!e.touched)
+		return nlohmann::json(); // (null: untouched, map.json's kept as it is)
+	nlohmann::json t = nlohmann::json::object();
+	if (!e.autoRange)
+		t["range"] = std::round(e.range * 100.0f) / 100.0f;
+	if (e.lag != 0.0f)
+		t["lag"] = std::round(e.lag * 100.0f) / 100.0f;
+	nlohmann::json regions = nlohmann::json::array();
+	for (int r = 0; r < TIDE_REGIONS; r++)
+		if (e.regionOn[r])
+			regions.push_back({ { "region", std::string(1, (char)('A' + r)) }, { "range", std::round(e.regionRange[r] * 100.0f) / 100.0f } });
+	if (!regions.empty())
+		t["regions"] = regions;
+	return t;
+}
+
+static void EditorTides(ClientInterface& ci)
+{
+	TideEdit& e = g_tideEdit;
+	auto setOnServer = [&](const char* name, float value) {
+		ci.withServer([&](Server& server) { server.environment.debugSet(server, name, value); });
+	};
+	std::string map;
+	ci.withServer([&](Server& server) { map = server.mapFile; });
+	if (e.map != map) {
+		e = TideEdit();
+		e.map = map;
+		ci.withServer([&](Server& server) {
+			EnvironmentSettings s;
+			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
+				s.apply(name, value);
+			e.autoRange = s.tideRange < 0.0f;
+			e.range = s.tideRange < 0.0f ? TIDE_OPEN_RANGE : s.tideRange;
+			e.lag = s.tideLag;
+			for (int r = 0; r < TIDE_REGIONS; r++) {
+				e.regionOn[r] = s.tideRegionRange[r] >= 0.0f;
+				if (e.regionOn[r])
+					e.regionRange[r] = s.tideRegionRange[r];
+			}
+		});
+	}
+	if (!ImGui::CollapsingHeader("Tides"))
+		return;
+	Help::SetWindowPart("Map editor (F8)", "ui/editor/tides");
+	ImGui::TextWrapped("The open sea falls and rises twice a game day (with the lobby's \"Ebb and tide\"): the map's sea level is the spring high water; at spring low the sea falls by the range, at neaps by 37 %% of it.");
+	bool changed = false;
+	changed |= ImGui::Checkbox("Automatic range", &e.autoRange);
+	ImGui::BeginDisabled(e.autoRange);
+	ImGui::SetNextItemWidth(180);
+	ImGui::SliderFloat("Open coast's spring range", &e.range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+	changed |= ImGui::IsItemDeactivatedAfterEdit();
+	ImGui::EndDisabled();
+	ImGui::SetNextItemWidth(180);
+	ImGui::SliderFloat("Time of high water", &e.lag, 0.0f, 0.99f, "%.2f of a half day");
+	changed |= ImGui::IsItemDeactivatedAfterEdit();
+	// the water design's sea regions
+	int regions = 1;
+	std::vector<std::string> names = { "Sea" };
+	ci.withServer([&](Server& server) {
+		if (server.terrain && server.terrain->waterDesign) {
+			regions = std::clamp((int)server.terrain->waterDesign->seas.size(), 1, TIDE_REGIONS);
+			names.clear();
+			for (int r = 0; r < regions; r++)
+				names.push_back(server.terrain->waterDesign->seas[r].name);
+		}
+	});
+	if (regions > 1)
+		for (int r = 0; r < regions; r++) {
+			ImGui::PushID(r);
+			char label[96];
+			snprintf(label, sizeof(label), "%c %s: own range", 'A' + r, names[r].c_str());
+			changed |= ImGui::Checkbox(label, &e.regionOn[r]);
+			if (e.regionOn[r]) {
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(120);
+				ImGui::SliderFloat("##range", &e.regionRange[r], 0.0f, TIDE_MOST_RANGE, "%.2f m");
+				changed |= ImGui::IsItemDeactivatedAfterEdit();
+			}
+			ImGui::PopID();
+		}
+	if (changed) {
+		e.touched = true;
+		e.reportDirty = true;
+		setOnServer("tideRange", e.autoRange ? -1.0f : e.range);
+		setOnServer("tideLag", e.lag);
+		for (int r = 0; r < TIDE_REGIONS; r++) {
+			char n[16];
+			snprintf(n, sizeof(n), "tideRange%d", r);
+			setOnServer(n, e.regionOn[r] ? e.regionRange[r] : -1.0f);
+		}
+	}
+	// the preview: springs, high or low water now
+	if (ImGui::Button("Preview high water")) {
+		setOnServer("moonPhase", 1.0f);
+		setOnServer("tides", 1.0f);
+		setOnServer("hour", 12.0f + 6.0f * e.lag * 2.0f);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Preview low water")) {
+		setOnServer("moonPhase", 1.0f);
+		setOnServer("tides", 1.0f);
+		setOnServer("hour", std::fmod(18.0f + 6.0f * e.lag * 2.0f, 24.0f));
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Tides off"))
+		setOnServer("tides", 0.0f);
+	// what the spring low water does
+	if (e.reportDirty) {
+		e.reportDirty = false;
+		ci.withServer([&](Server& server) {
+			if (!server.terrain)
+				return;
+			EnvironmentSettings s;
+			s.tideRange = e.autoRange ? -1.0f : e.range;
+			s.tideLag = e.lag;
+			for (int r = 0; r < TIDE_REGIONS; r++)
+				s.tideRegionRange[r] = e.regionOn[r] ? e.regionRange[r] : -1.0f;
+			e.report = MapWater::TideReport(*server.terrain, s);
+		});
+	}
+	if (!e.report.value("tidal", false))
+		ImGui::TextDisabled("No open sea on this map: no tides (lakes and rivers have none).");
+	else {
+		for (const auto& g : e.report["regions"])
+			ImGui::Text("%s: spring range %.2f m, neaps %.2f m%s", g.value("letter", "?").c_str(), g.value("springRangeM", 0.0f), g.value("neapRangeM", 0.0f),
+				g.value("enclosed", false) ? " (enclosed)" : "");
+		const auto& low = e.report["springLow"];
+		ImGui::Text("At spring low: %d tiles of flats open, %d of sea bed dry, %d of boats' water lost", low.value("flatsTiles", 0), low.value("driesTiles", 0),
+			low.value("boatWaterLostTiles", 0));
+	}
+}
+
 // The map's latitude: a slider (south to north), the sun's path over the day at midsummer, at the
 // equinoxes and at midwinter drawn under it with the horizon, and the day's length and the noon
 // sun's height for each. Set on the server as it moves (the sun of a game with day and night or
@@ -2201,9 +2361,14 @@ void ClientInterface::editorLatitude()
 	if (!ed.latitudeRead) {
 		ed.latitudeRead = true;
 		withServer([&](Server& server) {
+			bool set = false;
 			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
 				if (name == "latitude")
-					ed.latitude = value;
+					ed.latitude = value, set = true;
+			// (an original map, or its import by name: the table's, as its games get, Climate.h)
+			float lat = 0.0f;
+			if (!set && OriginalMapLatitude(server.mapFile, lat))
+				ed.latitude = lat;
 		});
 		setOnServer("latitude", ed.latitude);
 	}
@@ -2318,6 +2483,128 @@ void ClientInterface::editorLatitude()
 	}
 }
 
+void ClientInterface::editorClimate()
+{
+	EditorState& ed = *editor;
+	if (!ed.climateRead) {
+		ed.climateRead = true;
+		withServer([&](Server& server) {
+			int cls = -1;
+			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
+				if (name == "climate")
+					cls = (int)value;
+			// (a map without one: from the latitude and the map, the editor's default)
+			ed.climate = cls >= 0 ? cls : CLIMATE_AUTO;
+		});
+	}
+	// what the tiles make of it, again when the latitude or the setting moved (and on the button)
+	bool measure = ed.climateLatitude != ed.latitude || ed.climateFor != ed.climate;
+	// (closed: measured all the same while the preview shows the seasons)
+	const bool open = ImGui::CollapsingHeader("Climate");
+	if (!open && !(measure && ed.sunPreview))
+		return;
+	if (open) {
+		Help::SetWindowPart("Map editor (F8)", "ui/editor/climate");
+		const char* current = ed.climate == CLIMATE_AUTO ? "From the latitude and the map" : ClimateName(ed.climate);
+		// (its own id: the section's header is "Climate" too)
+		if (ImGui::BeginCombo("Class##climateClass", current)) {
+			if (ImGui::Selectable("From the latitude and the map", ed.climate == CLIMATE_AUTO))
+				ed.climate = CLIMATE_AUTO;
+			for (int c = 0; c < CLIMATE_COUNT; c++)
+				if (ImGui::Selectable(c == CLIMATE_CLASSIC ? "Classic (the game's own seasons)" : ClimateName(c), ed.climate == c))
+					ed.climate = c;
+			ImGui::EndCombo();
+		}
+		ImGui::SameLine();
+		if (ImGui::SmallButton("Measure again"))
+			measure = true;
+	}
+	if (measure) {
+		ed.climateLatitude = ed.latitude;
+		ed.climateFor = ed.climate;
+		withServer([&](Server& server) {
+			ed.climateShown = ed.climate == CLIMATE_CLASSIC ? ClimateBase(CLIMATE_CLASSIC) : ServerEnvironment::MapClimate(server, ed.latitude, ed.climate);
+			ed.climateShown.inputs = ServerEnvironment::MapClimate(server, ed.latitude, CLIMATE_AUTO).inputs;
+			// (the preview's seasons and weather by it)
+			if (ed.sunPreview || server.environment.settings.seasons)
+				server.environment.setClimate(server, ed.climate == CLIMATE_CLASSIC ? ClimateProfile() : ed.climateShown);
+		});
+	}
+	if (!open)
+		return;
+	const ClimateProfile& p = ed.climateShown;
+	{
+		ClimateProfile derived = p;
+		derived.cls = ClimateClassFor(p.inputs, &derived.mountain);
+		ImGui::TextWrapped("The map says: %s", derived.describe().c_str());
+	}
+	if (ed.climate == CLIMATE_CLASSIC) {
+		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as maps without a climate play.");
+		return;
+	}
+	ImGui::TextWrapped("The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another.");
+	// the year as a bar: each season its share, its mean temperature
+	static const ImU32 seasonColours[4] = { IM_COL32(120, 200, 110, 255), IM_COL32(240, 190, 70, 255), IM_COL32(200, 120, 60, 255), IM_COL32(150, 180, 240, 255) };
+	const float w = std::max(ImGui::GetContentRegionAvail().x, 120.0f), barH = 34.0f;
+	ImVec2 p0 = ImGui::GetCursorScreenPos();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	float x = p0.x;
+	for (int s = 0; s < 4; s++) {
+		if (p.share[s] <= 0.0f)
+			continue;
+		const float sw = w * p.share[s];
+		dl->AddRectFilled(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), seasonColours[s]);
+		// (a short season: its share alone; the text kept inside its part of the bar)
+		char t[64];
+		snprintf(t, sizeof(t), "%s %.0f%%", ClimateSeasonName(p.cls, s), p.share[s] * 100.0f);
+		if (ImGui::CalcTextSize(t).x > sw - 6)
+			snprintf(t, sizeof(t), "%.0f%%", p.share[s] * 100.0f);
+		dl->PushClipRect(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), true);
+		dl->AddText(ImVec2(x + 3, p0.y + 2), IM_COL32(20, 20, 20, 255), t);
+		snprintf(t, sizeof(t), "%.0f\xC2\xB0" "C", p.meanC[s]);
+		dl->AddText(ImVec2(x + 3, p0.y + 17), IM_COL32(20, 20, 20, 255), t);
+		dl->PopClipRect();
+		x += sw;
+	}
+	ImGui::Dummy(ImVec2(w, barH + 4));
+	// the temperature over the year (from midwinter's month on the left: the calendar's 0 is the
+	// even year's spring), and the rain as bars, each season's share of wet weathers
+	const float h = 80.0f;
+	p0 = ImGui::GetCursorScreenPos();
+	dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + h), IM_COL32(30, 30, 40, 140));
+	auto yOf = [&](float c) { return p0.y + h - (std::clamp(c, -30.0f, 45.0f) + 30.0f) / 75.0f * h; };
+	dl->AddLine(ImVec2(p0.x, yOf(0.0f)), ImVec2(p0.x + w, yOf(0.0f)), IM_COL32(150, 180, 240, 120));
+	const int N = 48;
+	for (int i = 0; i < N; i++) {
+		const float yf = (float)i / N, yf2 = (float)(i + 1) / N;
+		const int s = ClimateSeasonAt(p.share, p.anchor, yf);
+		const float* wt = p.weights[s];
+		float total = 0.0f;
+		for (int k = 0; k < WEATHER_COUNT; k++)
+			total += wt[k];
+		const float wet = total > 0.0f ? (wt[WEATHER_RAIN] + wt[WEATHER_HEAVY_RAIN] * 1.5f + wt[WEATHER_THUNDERSTORM] + wt[WEATHER_SNOW] + wt[WEATHER_BLIZZARD]) / total : 0.0f;
+		dl->AddRectFilled(ImVec2(p0.x + w * yf, p0.y + h - std::min(wet, 1.0f) * h * 0.6f), ImVec2(p0.x + w * yf2 - 1, p0.y + h), IM_COL32(80, 130, 230, 120));
+		dl->AddLine(ImVec2(p0.x + w * yf, yOf(ClimateCurve(p.share, p.anchor, yf, p.meanC))), ImVec2(p0.x + w * yf2, yOf(ClimateCurve(p.share, p.anchor, yf2, p.meanC))),
+			IM_COL32(255, 140, 80, 255), 2.0f);
+		if (p.annualRiseM > 0.0f)
+			dl->AddLine(ImVec2(p0.x + w * yf, p0.y + h - ClimateAnnualRise(p, yf) / 4.0f * h), ImVec2(p0.x + w * yf2, p0.y + h - ClimateAnnualRise(p, yf2) / 4.0f * h),
+				IM_COL32(90, 220, 220, 255), 2.0f);
+	}
+	// midsummer and midwinter marks
+	for (float m : { 0.375f, 0.875f })
+		dl->AddLine(ImVec2(p0.x + w * m, p0.y), ImVec2(p0.x + w * m, p0.y + h), IM_COL32(220, 220, 220, 80));
+	ImGui::Dummy(ImVec2(w, h));
+	ImGui::TextDisabled("Orange: the mean temperature; blue: how wet each season is%s. Lines: midsummer, midwinter.",
+		p.annualRiseM > 0.0f ? "; cyan: the annual flood" : "");
+	if (p.annualRiseM > 0.0f)
+		ImGui::TextWrapped("The annual flood: the river rises %.1f m from upstream every year, whatever the weather here; the farmland it covered yields %.0f%% more for a year.",
+			p.annualRiseM, (ServerEnvironment::FERTILE_HARVEST - 1.0f) * 100.0f);
+	if (p.snowmeltM > 0.0f)
+		ImGui::TextWrapped("Snowmelt: up to %.1f m of high water in spring after a snowy winter.", p.snowmeltM * p.floodDamp);
+	if (p.floodDamp < 0.99f)
+		ImGui::TextWrapped("The forest holds the rain: floods %.0f%% lower and slower.", (1.0f - p.floodDamp) * 100.0f);
+}
+
 bool ClientInterface::editorSave(const std::string& name)
 {
 	if (g_settings.value("editorSaveFormat", std::string()) == "original")
@@ -2341,6 +2628,12 @@ bool ClientInterface::editorSave(const std::string& name)
 		// the map's latitude (the sun's path, the day's length) into its map.json
 		if (r.ok && !MapFolder::SetLatitude(folder, ed.latitude))
 			r.warnings.push_back("the latitude could not be written into map.json");
+		// and its climate (Climate.h)
+		if (r.ok && !MapFolder::SetClimate(folder, ed.climate))
+			r.warnings.push_back("the climate could not be written into map.json");
+		// the tides as edited (untouched: map.json's kept)
+		if (const nlohmann::json tides = EditorTidesJson(); r.ok && !tides.is_null() && !MapFolder::SetTides(folder, tides))
+			r.warnings.push_back("the tides could not be written into map.json");
 		savedOk = r.ok;
 		ed.status = r.ok ? "Saved Maps\\" + name + ".wkbai (in Skirmish)" : "Saving failed: " + r.error;
 		for (const std::string& w : r.warnings)

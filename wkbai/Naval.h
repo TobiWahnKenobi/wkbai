@@ -105,6 +105,10 @@ namespace Naval {
 		uint32_t castleFoundation = 0;
 		int castlesLaid = 0;
 		float nextCastleTry = 0.0f;
+		// the gold the Castle push's next building, or a colony's Manor allowed and worth it, waits on (0:
+		// none; the ministry's Builders keep it back and its Economy mines for it, improvement 8); the colony
+		float castleGold = 0.0f, manorGold = 0.0f;
+		uint32_t manorGoldColony = 0;
 	};
 
 	// every AI player's step (AIController::update), with "aiNaval" on

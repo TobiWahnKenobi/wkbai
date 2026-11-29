@@ -38,7 +38,7 @@
 namespace {
 	constexpr float WALK_SPEED = 3.5f; // m/s: a unit on foot, for the times to walk somewhere
 	constexpr float NIGHT = 0.3f;      // daylight under which it counts as night (sight 0.6 or less)
-	enum HoldWhy : uint8_t { HOLD_COLD = 1, HOLD_HEAT, HOLD_ICE, HOLD_FLOOD, HOLD_FIRE, HOLD_EXTINGUISH, HOLD_CURRENT };
+	enum HoldWhy : uint8_t { HOLD_COLD = 1, HOLD_HEAT, HOLD_ICE, HOLD_FLOOD, HOLD_FIRE, HOLD_EXTINGUISH, HOLD_CURRENT, HOLD_TIDE };
 
 	struct WItems {
 		const GameSet* of = nullptr;
@@ -136,7 +136,9 @@ namespace {
 bool AIController::weatherActive()
 {
 	Server* srv = Server::instance;
-	if (!srv->environment.enabled() || srv->aiWeather == 0 || gameObj->blueprint->bpClass != Tags::GAMEOBJCLASS_PLAYER)
+	// (the tides alone: only on a map with tidal water, so a game without it is as it was)
+	const bool tides = srv->environment.tidesOn() && srv->environment.tideMap().any();
+	if (!(srv->environment.enabled() || tides) || srv->aiWeather == 0 || gameObj->blueprint->bpClass != Tags::GAMEOBJCLASS_PLAYER)
 		return false;
 	if (weatherState < 0) {
 		// 1: all AIs; 2 and 3: every other one (by player id), as aiAdvanced, for comparisons
@@ -234,6 +236,41 @@ void AIController::weatherUpdate()
 		else
 			++it;
 	}
+
+	// ---- Ebb and tide (Tide.h): off the flats before the water is back ----
+	// a unit out on tidal water that is, or within a minute and a half will be, over 0.7 m deep
+	// (0.3 m: the undead) walks to the nearest dry land the water won't reach in three minutes
+	if (env.tidesOn() && env.tideMap().any()) {
+		for (ServerGameObject* u : units) {
+			if (u->blueprint->canWalkOnWater())
+				continue;
+			const float d = env.tidalDepthAt(u->position);
+			if (d < -999.0f)
+				continue;
+			const float limit = env.isUndead(u->blueprint) ? 0.3f : 0.7f;
+			if (std::max(d, env.tidalDepthAt(u->position, 90.0f)) <= limit)
+				continue;
+			auto held = weatherHeld.find(u->id);
+			if (held != weatherHeld.end() && held->second.why == HOLD_TIDE && u->movement.isMoving())
+				continue;
+			Vector3 to;
+			if (NearestTile(u->position, [&](const Vector3& p) { const float q = env.tidalDepthAt(p, 180.0f); return q < -999.0f || q <= 0.2f; }, to)) {
+				weatherHold(u, HOLD_TIDE, now + 40.0f, &to);
+				weatherTideRetreats++;
+			}
+		}
+	}
+	for (auto it = weatherHeld.begin(); it != weatherHeld.end();) {
+		auto next = std::next(it);
+		if (it->second.why == HOLD_TIDE) {
+			ServerGameObject* u = srv->findObject(it->first);
+			if (!u || now > it->second.until || (env.tidalDepthAt(u->position) < -999.0f && !u->movement.isMoving()))
+				weatherRelease(it->first);
+		}
+		it = next;
+	}
+	if (!env.enabled())
+		return; // (the tides alone)
 
 	const bool seasons = env.settings.seasons;
 	// ---- Cold and heat ----
@@ -539,6 +576,28 @@ bool AIController::weatherHoldsWave(const Vector3& base, ServerGameObject* targe
 					return hold(wavesHeldIce);
 		}
 	}
+	// fords over the tide's flats (Tide.h): the straight way crosses tidal water the wave would
+	// find over 1 m deep (or the water back over it before it is across, a minute on): it waits
+	// for the ebb, at most 4 minutes; if no wait helps, it goes (the path finding goes round)
+	if (env.tidesOn() && env.tideMap().any() && !striking) {
+		const int steps = std::max(1, (int)(dist / 10.0f));
+		std::vector<std::pair<Vector3, float>> wet; // (a sample on tidal water, the walk to it)
+		for (int i = 1; i < steps; i++) {
+			const Vector3 p = base + (target->position - base) * ((float)i / steps);
+			if (env.tidalDepthAt(p) > -999.0f)
+				wet.push_back({ p, dist * i / steps / WALK_SPEED });
+		}
+		auto passable = [&](float wait) {
+			for (const auto& [p, t] : wet)
+				if (env.tidalDepthAt(p, wait + t) > 1.0f || env.tidalDepthAt(p, wait + t + 60.0f) > 1.2f)
+					return false;
+			return true;
+		};
+		if (!wet.empty() && !passable(0.0f) && (waveHeldSince < 0.0f || now - waveHeldSince < 240.0f))
+			for (float w = 20.0f; w <= 240.0f; w += 20.0f)
+				if (passable(w))
+					return hold(wavesHeldTide);
+	}
 	if (env.settings.dayNight && !striking) {
 		if (Daylight(env, now) < NIGHT)
 			return false;
@@ -582,14 +641,18 @@ bool AIController::weatherAvoidsSite(const Vector3& pos)
 	// highest flood a harsh season can bring (2.4 m) covered most of Tribes Unite's lakeside land,
 	// and no foundation was laid all game
 	const ServerEnvironment& env = Server::instance->environment;
-	const float rise = std::max(env.state.waterRise, env.waterTarget());
+	float rise = std::max(env.state.waterRise, env.waterTarget());
+	// (the annual flood comes every year: its land is kept free all year)
+	if (env.climate.annualRiseM > 0.0f)
+		rise = std::max(rise, env.climate.annualRiseM);
 	return rise > 0.1f && env.floodDepthAt(pos, rise + 0.5f) > 0.1f;
 }
 
 std::string AIController::weatherCensus() const
 {
-	char buf[320];
-	snprintf(buf, sizeof(buf), "out of currents %d, sheltered %d, off the ice %d, out of floods %d, away from fires %d, extinguishing %d, garrisons out %d; waves held: cold/heat %d, ice %d, for the night %d; night waves %d; held now %zu",
-		weatherCurrentRetreats, weatherSheltered, weatherIceRetreats, weatherFloodRetreats, weatherFireRetreats, weatherExtinguish, weatherUngarrisons, wavesHeldCold, wavesHeldIce, wavesHeldNight, nightWaves, weatherHeld.size());
+	char buf[400];
+	snprintf(buf, sizeof(buf), "out of currents %d, sheltered %d, off the ice %d, out of floods %d, away from fires %d, extinguishing %d, garrisons out %d; waves held: cold/heat %d, ice %d, for the night %d; night waves %d; held now %zu; off the flats %d, waves held for the tide %d",
+		weatherCurrentRetreats, weatherSheltered, weatherIceRetreats, weatherFloodRetreats, weatherFireRetreats, weatherExtinguish, weatherUngarrisons, wavesHeldCold, wavesHeldIce, wavesHeldNight, nightWaves, weatherHeld.size(),
+		weatherTideRetreats, wavesHeldTide);
 	return buf;
 }

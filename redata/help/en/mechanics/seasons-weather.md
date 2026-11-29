@@ -21,7 +21,7 @@ Each season has its own mix: spring clear, cloudy and rainy in equal parts, with
 
 - **Rain or snow** depends on the temperature: snow below about 0.5 °C, rain above 2.5 °C, sleet between.
 - **How often it changes** (the lobby's *Weather changes*): frequent (1 to 4 minutes), normal (3 to 10), seldom (8 to 20), random (a share of the season; the default), or custom, with your own times and the kinds of weather allowed. A season with none of the allowed kinds stays clear.
-- **The ground** reacts: it gets wet in rain and dries in sun and heat; snow settles below 1 °C and melts above; water freezes below 0 °C; rivers and lakes rise in rain (up to 1.5 m in heavy rain) and sink in heat and drought.
+- **The ground** reacts: it gets wet in rain and dries in sun and heat; snow settles below 1 °C and melts above; water freezes below 0 °C; the trees follow the seasons, broadleaf trees bare in winter and firs under snow; rivers and lakes rise in rain (up to 1.5 m in heavy rain) and sink in heat and drought.
 
 ## Effects on play
 
@@ -88,9 +88,9 @@ With the lobby's [Wind](../ui/frontend/skirmish/wind.md) on (on at first), a win
 - **Wildfires** spread with it (above).
 - **Wind chill:** the wind makes the cold bite harder, about 1.5 °C colder at 5 m/s, 3 °C at 11 m/s and almost 5 °C at 17 m/s. Units in the open freeze sooner, most of all in a blizzard. In the heat a wind cools them a little. The AI Generals feel the same.
 - **Boats** sail faster before the wind and slower into it, also without the seasons ([ships](naval.md#sailing-and-the-wind)).
-- **The look:** clouds, rain and snow, smoke and flames, the sea's waves, banners, trees and grass all move with it. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows it.
+- **The look:** clouds, rain and snow, smoke and flames, the sea's waves, banners, trees and grass all move with it. The waves grow with the wind's strength and the open water upwind (a lake's stay small), lengthen in a strong wind and run the way it blows; they build up over seconds and a storm's sea dies down slowly. The surf breaks on the shores they run onto. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows it.
 
-With **Effects on the game** off in the lobby, the wind is only seen.
+With **Effects on the game** off in the lobby, the wind is only seen. The sea's tides are on the same tab: [Ebb and tide](tides.md).
 
 
 ### The undead

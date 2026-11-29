@@ -51,6 +51,7 @@ The words this help uses, in alphabetical order, with the page that explains eac
 - **User folder:** `%APPDATA%\wkbai`, where your saves, replays and campaigns are kept ([files and folders](files.md#your-own-folder)).
 - **Valhalla mode:** a battle without an economy: armies bought before the start fight for flags and victory points ([victory and defeat](mechanics/victory-conditions.md#valhalla-mode)).
 - **Village:** a building that starts a settlement of its own, clear of every city ([Village](buildings/village-wood.md)).
-- **Wind:** wkbai's simulated wind, with a direction and a strength that change through the game; set on the lobby's Wind tab ([Wind tab](ui/frontend/skirmish/wind.md), [seasons and weather](mechanics/seasons-weather.md#wind)).
+- **Tide:** wkbai's ebb and tide on the open sea, twice a game day, largest at springs (new and full moon), smallest at neaps ([Ebb and tide](mechanics/tides.md)).
+- **Wind:** wkbai's simulated wind, with a direction and a strength that change through the game; set on the lobby's Wind & Tides tab ([Wind & Tides tab](ui/frontend/skirmish/wind.md), [seasons and weather](mechanics/seasons-weather.md#wind)).
 - **Wind chill:** how much colder the wind makes units feel ([seasons and weather](mechanics/seasons-weather.md#wind)).
 - **`wkconfig.json`:** wkbai's settings file, in its folder ([settings without a menu](options/config-file.md)).
