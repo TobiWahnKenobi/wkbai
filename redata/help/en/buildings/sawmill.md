@@ -31,7 +31,7 @@ The sawmill improves your wood production and, like the windmill, turns your Man
 
 ## What it does
 
-- **Doubles the wood.** A woodcutter who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md). Selecting it shows the 40 m.
+- **Doubles the wood.** A woodcutter who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
 - **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
 - The peasant who builds it goes straight on to chop the nearest tree.
 
