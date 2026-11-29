@@ -688,10 +688,12 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	float fast = Fbm(float2(u * 0.9 + 3.7, (v - t * 8.0) * 0.07), octaves);
 	// how far it has fallen: the water turns white within about 4 units of falling, whatever the
 	// fall's height, and whitest at the foot
-	const float aerated = saturate(max(fall * input.B.x / 4.0, (fall - 0.7) * 3.0));
+	// (white within about 2.5 units: a fall in the sun had stayed a grey-blue glassy sheet, the
+	// user's play test 7 of 17.9, 2026-11-29: "Why is this waterfall blue/grey in direct sunlight??")
+	const float aerated = saturate(max(fall * input.B.x / 2.5, (fall - 0.6) * 3.0));
 	float n = lerp(slow, fast, aerated);
 	// foam: little on the glassy rim, more as it falls, white at the foot
-	float foam = saturate((n - lerp(0.66, 0.22, aerated)) * 3.0) + saturate((fall - 0.8) * 5.0) * (0.5 + n);
+	float foam = saturate((n - lerp(0.58, 0.12, aerated)) * 3.0) + saturate((fall - 0.7) * 5.0) * (0.5 + n);
 	foam = saturate(foam * saturate(v - 2.5));
 	// thinning raggedly at the run's ends, fading in on the upper water
 	float alpha = lerp(0.45, 0.85, aerated) + foam * 0.3;
@@ -710,7 +712,9 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	float3 view = normalize(FogCamera.xyz - input.World);
 	if (dot(nn, view) < 0)
 		nn = -nn;
-	float3 water = Tint.rgb * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz)));
+	// the water's own colour, lit by the scene's light (Light); what is seen through it is lit
+	// already (multiplied by the light again, the sheet had gone grey-blue in the sun)
+	float3 water = Tint.rgb * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))) * Light.rgb;
 	if (Params.z != 0) {
 		// what is behind, bent by the streaks and tinted, through the clear water
 		float2 suv = input.Pos.xy * Screen.xy + (float2(slow, fast) - 0.5) * 0.035;
@@ -721,20 +725,21 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// (the live sky along the reflected view with the physical sky, else the fog's colour)
 	float3 skySeen = FogSky[48].w != 0 ? SkyReflect(reflect(-view, nn)) : FogColor.rgb;
 	water = lerp(water, skySeen, fresnel * (1 - aerated * 0.7));
-	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))), Weather.y * 0.85);
-	float3 c = lerp(water, FoamColour(nn) * lerp(1, float3(0.9, 0.85, 0.72), Weather.y), foam);
+	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))) * Light.rgb, Weather.y * 0.85);
+	// the foam: white, lit by the sky and the sun (the sun's side of the sheet brighter)
+	float3 foamLit = FoamColour(nn) * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb * (0.85 + 0.3 * saturate(dot(nn, Sun.xyz) * 0.5 + 0.5));
+	float3 c = lerp(water, foamLit, foam);
 	// the sun's glint on the glassy water near the rim
 	float3 h = normalize(view + Sun.xyz);
-	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2);
+	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2) * Light.rgb;
 	// an icefall: the frozen sheet pale blue-white, streaked (icicles), solid, a hard glint
 	if (Weather.x > 0) {
 		float icicle = Fbm(float2(u * 2.2, v * 0.12), 2);
 		float3 ice = float3(0.78, 0.88, 0.95) * (0.7 + 0.4 * saturate(dot(nn, Sun.xyz))) * (0.8 + 0.35 * icicle);
 		ice += pow(saturate(dot(nn, h)), 24) * 0.4;
-		c = lerp(c, ice, Weather.x);
+		c = lerp(c, ice * Light.rgb, Weather.x);
 		alpha = lerp(alpha, saturate(0.75 + icicle * 0.25) * saturate(side / input.B.y + 0.3) * saturate((v - 0.2) / 2.0), Weather.x);
 	}
-	c *= Light.rgb;
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(alpha));
 }

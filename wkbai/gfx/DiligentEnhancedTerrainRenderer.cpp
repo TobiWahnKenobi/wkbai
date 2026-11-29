@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <deque>
 #include <map>
 #include <memory>
 #include "../Wind.h"
@@ -1071,12 +1072,19 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	LAKE_OUTPUT output;
 	// (a corner pinned under the ground beside dry land carries +3000, beside land that floods
 	// +6000: WaterPins; the flooded land's quads carry their depth plus 1000)
+	// (a sloped river's share of the water round the corner, in steps of 10000: PushWaterQuad)
+	const float slopedSteps = floor((Depth + 2000) / 10000);
+	Depth -= slopedSteps * 10000;
+	const float slopedShare = slopedSteps / 8;
 	const float pin = Depth > 5000 ? 2 : Depth > 2000 ? 1 : 0;
 	Depth -= pin == 2 ? 6000 : pin * 3000;
 	output.Flood = Depth > 500 ? 1 : 0;
 	Depth -= output.Flood * 1000;
 	const float ground = Pos.y - Depth;
-	const float rise = WeatherParams.z + TideAt(Pos.xz);
+	// (a flood raises the level water, not a river running down a slope: risen there it had
+	// filled its narrow channel up to its pinned banks, per-tile diamonds and cuts down the
+	// stream, the user's play test 7 of 17.9, 2026-11-29: "This slope is still fucked up")
+	const float rise = WeatherParams.z * (1 - slopedShare) + TideAt(Pos.xz);
 	Pos.y += rise;
 	// a pinned corner stays under the ground as the water rises (beside land that floods, only
 	// until the flood rises over it)
@@ -1670,20 +1678,38 @@ float SunPath(float3 v, float3 l, float3 world)
 	float2 p = float2(dot(world.xz, across), dot(world.xz, along) * 2.5) * 0.09;
 	// (three mip levels sharper than the screen asks: the glints shimmer on out to the horizon
 	// instead of averaging into a steady stripe; their flicker is the glitter's own)
-	float2 ma = normalTexture.SampleBias(cloudSampler, p + WaterRipples.xy * 1.7, -3).xy - 0.5;
-	float2 mb = normalTexture.SampleBias(cloudSampler, p * 1.37 + WaterRipples.zw * 2.3 + 0.37, -3).yx - 0.5;
+	// (back to the plain filtering where a pixel covers more than a texel or two: sharpened there,
+	// the map had aliased into vertical stripes and blocks at the horizon, a blocky glare square
+	// at a low sun, the user's play test 7 of 17.9, 2026-11-29)
+	float bias = -3 * saturate(1.5 - length(fwidth(p)) * 256 * 0.5);
+	float2 ma = normalTexture.SampleBias(cloudSampler, p + WaterRipples.xy * 1.7, bias).xy - 0.5;
+	float2 mb = normalTexture.SampleBias(cloudSampler, p * 1.37 + WaterRipples.zw * 2.3 + 0.37, bias).yx - 0.5;
 	float2 slope = (ma + mb * 0.7) * sqrt(s2) * 1.5;
 	float2 sxz = slope.x * across + slope.y * along;
 	float3 n = normalize(float3(-sxz.x, 1, -sxz.y));
-	float rest = max(s2 - dot(slope, slope), s2 * 0.35);
+	// (with the sun low, a wider, brighter path: the sun's light is many times the sky's, and its
+	// path runs long and bright over a rough sea at sunset; narrow and dim it had read as no
+	// reflection at all, the user's play test 7 of 17.9, 2026-11-29)
+	float low = smoothstep(0.25, 0.05, l.y);
+	float rest = max(s2 - dot(slope, slope), s2 * lerp(0.35, 0.6, low));
 	float3 hv = normalize(v + l);
 	float c = max(dot(hv, n), 1e-2);
 	float c2 = c * c;
 	float slopes = exp(-(1 - c2) / (c2 * rest)) / (3.14159 * rest * c2 * c2);
 	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
 	// (not capped flat: the glints' differences show, a steady white stripe had hidden them)
-	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035, 1.6) * step(-0.02, l.y);
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 2, low), lerp(1.6, 2.2, low)) * step(-0.02, l.y);
 }
+
+// The sun's glint on the water, through the haze and fog as the sun's disc itself is (the water's
+// colour fogged, the glint less: the sun's reflection had gone in the evening haze with the sun
+// still shining over the horizon, the user's play test 7 of 17.9, 2026-11-29: "Sun reflection
+// gone way before the sun has set!!"). FarSeaColour leaves its glint here for its callers.
+static float3 sFarGlint = float3(0, 0, 0);
+float3 GlintThroughFog(float3 glint, float fog) { return glint * fog * 0.75; }
+// what the mirrored scene takes of the glint: none with the sun low (the reflected rays skim the
+// horizon and find the far land and sea in the frame, which do not stand in front of the sun)
+float GlintSeen(float seenA, float3 l) { return 1 - seenA * 0.7 * smoothstep(0.03, 0.15, l.y); }
 
 float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float fresh)
 {
@@ -1713,7 +1739,8 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	// 2026-11-12)
 	float4 seen = trace ? ScreenReflection(svpos, world, r) : seenIn;
 	sky = lerp(sky, seen.rgb, seen.a);
-	float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, SunPath(v, l, world)) * cloud * (1 - seen.a * 0.7) * GlintLight();
+	float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, SunPath(v, l, world)) * cloud * GlintSeen(seen.a, l) * GlintLight();
+	sFarGlint = glint * GlintTint();
 	// (a flood's mud on the rivers out there too: they had stayed blue, the play test of 2026-11-12)
 	body = MuddyWater(body, fresh);
 	return lerp(body, sky, fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh)) + glint * GlintTint();
@@ -1842,7 +1869,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		tex *= lerp(float3(1, 1, 1), float3(0.8, 0.9, 1.0), (1 - river) * saturate(input.Depth / 10) * WaterFlowParams.x);
 	}
 	tex = MuddyWater(tex, FreshShare(river, input.World));
-	float3 c = lerp(lerp(tex, sky, fresnel * 0.6), float3(0.92, 0.95, 0.96), foam) + glint * GlintTint();
+	float3 glintC = glint * GlintTint();
+	float3 c = lerp(lerp(tex, sky, fresnel * 0.6), float3(0.92, 0.95, 0.96), foam) + glintC;
 	float alpha = saturate(lerp(0.3, 0.8, saturate(input.Depth / 3)) + fresnel * 0.3 + glint + foam);
 	alpha = lerp(alpha, max(alpha, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
 	float4 seen = float4(0, 0, 0, 0);
@@ -1859,9 +1887,10 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		c = lerp(c, FarSeaColour(input.World, input.Pos, false, seen, FreshShare(river, input.World)), toFar);
 		alpha = lerp(alpha, 1, toFar);
 	}
+	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
 	if (WaterSkyUp.w != 0)
-		return IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog)), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
-	return IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog)), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
+		return IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
+	return IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
 }
 
 // The rivers' ripples at (s, d): s the distance to the mouth along the channel, d the distance
@@ -1930,7 +1959,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float2 tuv = (base + BlobParams.w) * BlobParams.yz;
 	GerstnerWaves(base, depth, f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest);
 	// fine ripples on them, carried by the current on rivers: the sparkles and the rivers' look
-	float2 flow = fdir * f.z * WaterFlowParams.y * WaterFlowParams.x * river * FloodFlow();
+	// (not out in the sea: a river's current running out into it and turning towards the shore
+	// carried the ripples at speeds and ways that change from place to place, and they sheared
+	// into a dark swirl off its mouth, the user's play test 7 of 17.9, 2026-11-29: "What IS
+	// THIS?"; the sea's ripples drift with the wind there)
+	float2 flow = fdir * f.z * WaterFlowParams.y * WaterFlowParams.x * river * FloodFlow() * (1 - sea);
 	const float cycle = 2.0;
 	float p0 = frac(FlowClock() / cycle), p1 = frac(FlowClock() / cycle + 0.5);
 	float w0 = 1 - abs(2 * p0 - 1);
@@ -1973,7 +2006,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// the rapids' speed ran out into a pool, rings round its inlet, and circles in the rapids (the
 	// user's play test 6 of 17.9, 2026-11-29: "You are still drawing circles in rapids, not some
 	// indication of flow"). The rapids get their own streaks below, at one speed.
-	float rippleDrift = lerp(clamp(14.0 / wideWidth, 0.6, 3.5), max(designed, 0.2), saturate(designed / 0.3)) * WaterFlowParams.x * FloodFlow();
+	// (one speed on undesigned water, not by its width: speeds changing from place to place
+	// shear the ripples into marks, the user's play test 7 of 17.9: "water disturbances still in
+	// the streams")
+	float rippleDrift = lerp(1.6, max(designed, 0.2), saturate(designed / 0.3)) * WaterFlowParams.x * FloodFlow();
 	// (a fast designed river: as tight and broken as rapids, from 2 m/s on)
 	tight = max(tight, max(rapids, saturate((designed - 2) / 3)));
 	const float rcycle = 3.0;
@@ -2025,7 +2061,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// reflecting and refracting as the rest of the water (the user: "realistical, not
 	// stylized"), with a finer, faster chop over them.
 	float2 dn = downstream / max(length(downstream), 1e-4);
-	const float RAPID_SPEED = 5.0, RAPID_CYCLE = 2.0, RAPID_SMEAR = 1.0; // units a second; seconds; units
+	const float RAPID_SPEED = 5.0, RAPID_CYCLE = 2.0, RAPID_SMEAR = 0.6; // (finer and shorter: the user, play test 7: "a bit finer/higher res ... the one very long looks too long") // units a second; seconds; units
 	float rclk = FlowClock() * WaterFlowParams.x;
 	float rp0 = frac(rclk / RAPID_CYCLE), rp1 = frac(rclk / RAPID_CYCLE + 0.5);
 	float rw0 = 1 - abs(2 * rp0 - 1);
@@ -2033,25 +2069,26 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float2 rs1 = 0, rs2 = 0;
 	[unroll] for (int rk = -3; rk <= 3; rk++) {
 		float2 pk = base + dn * (rk * RAPID_SMEAR);
-		rs1 += (normalTexture.Sample(cloudSampler, (pk + roffA) * 0.13).xy - 0.5) * rw0
-			+ (normalTexture.Sample(cloudSampler, (pk + roffB) * 0.13).xy - 0.5) * (1 - rw0);
+		rs1 += (normalTexture.Sample(cloudSampler, (pk + roffA) * 0.24).xy - 0.5) * rw0
+			+ (normalTexture.Sample(cloudSampler, (pk + roffB) * 0.24).xy - 0.5) * (1 - rw0);
 	}
 	rs1 /= 7;
 	[unroll] for (int rc = -1; rc <= 1; rc++) {
-		float2 pc = base + dn * (rc * 0.5);
-		rs2 += (normalTexture.Sample(cloudSampler, (pc + roffA * 1.4) * 0.34 + 0.37).yx - 0.5) * rw0
-			+ (normalTexture.Sample(cloudSampler, (pc + roffB * 1.4) * 0.34 + 0.61).yx - 0.5) * (1 - rw0);
+		float2 pc = base + dn * (rc * 0.3);
+		rs2 += (normalTexture.Sample(cloudSampler, (pc + roffA * 1.4) * 0.6 + 0.37).yx - 0.5) * rw0
+			+ (normalTexture.Sample(cloudSampler, (pc + roffB * 1.4) * 0.6 + 0.61).yx - 0.5) * (1 - rw0);
 	}
 	rs2 /= 3;
 	// (averaged samples are flatter than one: stretched back)
-	float2 rapidRipple = rs1 * 2.2 + rs2 * 0.9;
+	// (and more relief: the streaks' slopes lit and reflecting, "Normals/height")
+	float2 rapidRipple = rs1 * 3.0 + rs2 * 1.2;
 	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
 	// slope they had read as bands across the stream, rings where it widened; the user, play test
 	// 6 of 17.9: "not some indication of flow")
 	float rapidShare = sloped;
 	riverDetail = lerp(riverDetail, rapidRipple * lerp(0.45, 1.1, rapids), rapidShare); // (gentle water: fainter streaks)
 	float2 seaDetail = detail * 0.3 + fine * 0.22;
-	float2 slope = lerp(seaDetail, riverDetail, river);
+	float2 slope = lerp(seaDetail, riverDetail, river * (1 - sea)); // (the river's carried streaks not out in the sea: the swirl off its mouth)
 	float3 n = normalize(wn + float3(slope.x, 0, slope.y));
 	float3 v = normalize(FogCamera.xyz - input.World);
 	float3 l = normalize(SunDirection);
@@ -2084,7 +2121,12 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float3 sky = SkyAlongAt(input.World, rr) * lerp(1, cloud, 0.5);
 	// the sun: a broad highlight off the waves, many small sparkles off the ripples
 	float sw = saturate(dot(reflect(-v, wn), l)), sr = saturate(dot(r, l));
-	float glint = (pow(sw, 160) * 0.45 + pow(sr, 1400) * lerp(2.2, 0.5, river)) * cloud * GlintLight();
+	// (with the sun low, also the sun's path as the far sea draws it: the facets' sparkle alone
+	// hardly reaches a sun a few degrees up, and its reflection had gone long before it set, the
+	// user's play test 7 of 17.9, 2026-11-29; from 11 degrees down, the near water's own look
+	// above that as the user approved it)
+	float lowPath = SunPath(v, l, input.World) * smoothstep(0.2, 0.06, l.y) * (1 - 0.7 * river);
+	float glint = max(pow(sw, 160) * 0.45 + pow(sr, 1400) * lerp(2.2, 0.5, river), lowPath) * cloud * GlintLight();
 	// foam: streaks on the highest crests, broken up by value noise in three octaves, its
 	// coordinates warped by a slower noise and drifting with the wind: nothing repeats (the
 	// ripple map had, every 24 units, and its shapes showed again and again over a wide sea)
@@ -2170,7 +2212,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (the foam lit by the surface it rides on: its bumps catch the sun, the far sides of them
 	// shade; flat white, the rapids had no relief)
 	float foamLight = lerp(1, 0.72 + 0.45 * saturate(dot(n, l)), sloped);
-	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glint * (1 - foam) * (1 - seen.a * 0.7) * GlintTint();
+	float3 glintC = glint * (1 - foam) * GlintSeen(seen.a, l) * GlintTint();
+	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	clear = lerp(clear, max(clear, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
 	float alpha = saturate(clear + mirror * 0.25 + glint + foam) * FloodShore(input.Flood, depth);
@@ -2183,7 +2226,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		c = lerp(c, FarSeaColour(input.World, input.Pos, false, seen, FreshShare(river, input.World)), toFar);
 		alpha = lerp(alpha, 1, toFar);
 	}
-	return IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog)), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
+	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
+	return IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
 }
 
 // The ground's Fresnel (RenderSettings::terrainFresnel; the terrain's textures have no
@@ -2831,7 +2875,7 @@ float4 PS_FarSea(VS_OUTPUT input) : SV_Target
 		float t = max(length(d), 1e-3);
 		c = lerp(c, FarGroundColour(d / t, t), k);
 	}
-	float4 o = float4(GradeColour(lerp(c, FogTint(world), input.Fog)), 1);
+	float4 o = float4(GradeColour(lerp(c, FogTint(world), input.Fog) + GlintThroughFog(sFarGlint, input.Fog) * (1 - k)), 1);
 	// its ice: the rivers' and lakes' whole, the sea's out from the coasts
 	return IceOver(o, world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
 }
@@ -3204,17 +3248,66 @@ struct WaterPins {
 	const Terrain* terrain;
 	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a bank), 2 land that floods
 	std::map<size_t, std::array<float, 4>> banks; // a bank tile's surface at its corners (BankTile)
+	std::map<size_t, std::array<float, 4>> floodBanks; // the flood's banks: its level at their corners
 	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0)
 	{
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++)
 				if (t->getTile(x, z)->fullOfWater)
 					drawn[(size_t)z * t->width + x] = 1;
-		for (const FloodLand& f : FindFloodLand(t)) {
+		const std::vector<FloodLand> land = FindFloodLand(t);
+		const int VW = (int)t->width + 1;
+		std::vector<float> sum((size_t)VW * (t->height + 1), 0.0f);
+		std::vector<int> count(sum.size(), 0);
+		for (const FloodLand& f : land) {
 			const int x = f.x + (int)t->edge, z = f.z + (int)t->edge;
 			if (x >= 0 && z >= 0 && x < (int)t->width && z < (int)t->height && !drawn[(size_t)z * t->width + x])
 				drawn[(size_t)z * t->width + x] = 2;
+			for (int k = 0; k < 4; k++) {
+				const int vx = x + (k & 1), vz = z + (k >> 1);
+				if (vx >= 0 && vz >= 0 && vx < VW && vz <= (int)t->height) {
+					sum[(size_t)vz * VW + vx] += f.water;
+					count[(size_t)vz * VW + vx]++;
+				}
+			}
 		}
+		// The flood's banks: a dry tile beside the flooded land, low enough for a flood to reach,
+		// drawn with the flood (its level at their corners: the flooded
+		// tiles' there, else their mean), so the ground cuts the flood along the real shore. The
+		// flood's corners beside dry land had been pinned under the ground: notches and openings
+		// along its edges (the user's play test 7 of 17.9, 2026-11-29: "Flooded terrain
+		// sometimes leaves water edges with openings").
+		for (int z = 0; z < (int)t->height; z++)
+			for (int x = 0; x < (int)t->width; x++) {
+				if (drawn[(size_t)z * t->width + x] != 0)
+					continue;
+				const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+				float lv[4], known = 0;
+				int nk = 0;
+				for (int k = 0; k < 4; k++) {
+					const size_t vi = (size_t)cz[k] * VW + cx[k];
+					lv[k] = count[vi] ? sum[vi] / count[vi] : -1e30f;
+					if (count[vi]) {
+						known += lv[k];
+						nk++;
+					}
+				}
+				if (!nk)
+					continue;
+				// (the flood's level at its corners is the water's normal one, risen in VS_Lake: a bank
+				// where the ground at a corner lies within 2 m above it, the most a flood rises)
+				std::array<float, 4> level;
+				float lowest = 1e30f, top = -1e30f;
+				for (int k = 0; k < 4; k++) {
+					level[k] = lv[k] > -1e29f ? lv[k] : known / nk;
+					lowest = std::min(lowest, t->getVertex(cx[k], cz[k]));
+					top = std::max(top, level[k]);
+				}
+				if (lowest < top + 2.0f)
+					floodBanks[(size_t)z * t->width + x] = level;
+			}
+		for (const auto& [i, lv] : floodBanks)
+			drawn[i] = 2;
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++) {
 				float s[4], g[4];
@@ -3223,6 +3316,34 @@ struct WaterPins {
 			}
 		for (const auto& [i, s] : banks)
 			drawn[i] = 1;
+	}
+	// a corner's share of sloped river among the water tiles round it, in eighths (VS_Lake: the
+	// flood does not raise it)
+	int slopedSteps(int vx, int vz) const
+	{
+		int water = 0, sloped = 0;
+		for (int dz = -1; dz <= 0; dz++)
+			for (int dx = -1; dx <= 0; dx++) {
+				const int tx = vx + dx, tz = vz + dz;
+				const TerrainTile* t = terrain->getTile(tx, tz);
+				if (!t)
+					continue;
+				if (t->fullOfWater) {
+					water++;
+					sloped += t->slopedWater ? 1 : 0;
+				}
+				else if (bank(tx, tz)) { // (a bank: as the sloped river beside it, if one is)
+					water++;
+					for (int k = 0; k < 4; k++) {
+						const TerrainTile* n = terrain->getTile(tx + (k == 0) - (k == 1), tz + (k == 2) - (k == 3));
+						if (n && n->slopedWater) {
+							sloped++;
+							break;
+						}
+					}
+				}
+			}
+		return water ? (sloped * 8 + water / 2) / water : 0;
 	}
 	// a bank tile's surface at its corners, else null
 	const std::array<float, 4>* bank(int x, int z) const
@@ -3269,7 +3390,7 @@ static void PushWaterQuad(std::vector<V>& vertices, const WaterPins& pins, int x
 	const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
 	for (int k = 0; k < 4; k++) {
 		const auto [level, depth] = PinWaterCorner(pins, cx[k], cz[k], w[k], pins.terrain->getVertex(cx[k], cz[k]), false);
-		vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, level, lz + (k >= 2) * tilesize), depth });
+		vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, level, lz + (k >= 2) * tilesize), depth + 10000.0f * pins.slopedSteps(cx[k], cz[k]) });
 	}
 }
 
@@ -3318,6 +3439,25 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 		for (const int& k : { 0,3,1,1,3,2 })
 			chunks[c].floodIndices.push_back(v0 + k);
 		chunks[c].high.y = std::max(chunks[c].high.y, high + 2.5f); // the highest flood
+	}
+	// its banks (WaterPins::floodBanks), the same way
+	for (const auto& [i, lv] : pins.floodBanks) {
+		const int x = (int)(i % terrain->width), z = (int)(i / terrain->width);
+		const size_t c = (size_t)(z / chunkSize) * chunksX + (size_t)(x / chunkSize);
+		if (c >= chunks.size())
+			continue;
+		const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
+		const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+		const uint32_t v0 = (uint32_t)vertices.size();
+		float high = -1e30f;
+		for (int k = 0; k < 4; k++) {
+			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], lv[k], terrain->getVertex(cx[k], cz[k]), true);
+			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
+			high = std::max(high, w);
+		}
+		for (const int& k : { 0,3,1,1,3,2 })
+			chunks[c].floodIndices.push_back(v0 + k);
+		chunks[c].high.y = std::max(chunks[c].high.y, high + 2.5f);
 	}
 }
 
@@ -4348,6 +4488,43 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 			if (ok)
 				tideMostRange = std::max(tideMostRange, m.springRange((int)x, (int)z));
 		}
+	// The tide up the rivers' mouths: the fresh water joined to the sea falls with it, fading out
+	// over 16 tiles upstream (through the water). The river's tiles had kept their level at low
+	// water, and the water's surface ran down from them to the sea in a slope (the user's play
+	// test 7 of 17.9, 2026-11-29: "the blending part of where the river goes into the ocean MUST
+	// ALSO fall in low tide"). Drawn only: the tide's own map (the game's) is the sea's.
+	if (m.width == (int)W && m.height == (int)H) {
+		constexpr int REACH = 16;
+		std::vector<int> dist((size_t)W * H, -1);
+		std::vector<float> from((size_t)W * H, 0.0f);
+		std::deque<int> queue;
+		for (uint32_t i = 0; i < W * H; i++)
+			if (data[i * 2] > 0.0f && terrain->getTile((int)(i % W), (int)(i / W))->fullOfWater) {
+				dist[i] = 0;
+				from[i] = data[i * 2];
+				queue.push_back((int)i);
+			}
+		while (!queue.empty()) {
+			const int i = queue.front();
+			queue.pop_front();
+			if (dist[i] >= REACH)
+				continue;
+			const int x = i % (int)W, z = i / (int)W;
+			const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+			for (const auto& q : nb) {
+				if (q[0] < 0 || q[1] < 0 || q[0] >= (int)W || q[1] >= (int)H)
+					continue;
+				const int j = q[1] * (int)W + q[0];
+				if (dist[j] >= 0 || !terrain->getTile(q[0], q[1])->fullOfWater)
+					continue;
+				dist[j] = dist[i] + 1;
+				from[j] = from[i];
+				queue.push_back(j);
+				const float f = 1.0f - (float)dist[j] / REACH;
+				data[(size_t)j * 2] = std::max(data[(size_t)j * 2], from[j] * f * f * (3 - 2 * f));
+			}
+		}
+	}
 	TextureSubResData sub{ data.data(), (Uint64)W * 8 };
 	ctx->UpdateTexture(tideMap, 0, 0, Box{ 0, W, 0, H }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 }

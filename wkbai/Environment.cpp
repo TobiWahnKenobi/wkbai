@@ -655,7 +655,12 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// the light's direction jumps from the sun to the moon at daylight 0.5 (and back at dawn):
 	// the direct light, and with it every shadow (ray-traced, the shadow maps', the clouds'),
 	// fades out before the jump and in after it, the sky's light alone in between
-	sun.shadowFade = sunLights ? std::min(Smoothstep(-1.0f, 0.0f, fromRise), Smoothstep(1.0f, 0.0f, fromSet))
+	// (by day the hours from sunrise and to sunset as they are: wrapped to -12..12 hours, a summer
+	// day's afternoon more than 12 hours after sunrise had counted as before it, and the sun's
+	// light, its shadows and its glints had gone out from then on, hours before it set, the
+	// user's play test 7 of 17.9, 2026-11-29: "Sun reflection gone way before the sun has set!!
+	// I told you about this before!")
+	sun.shadowFade = sunLights ? std::min(Smoothstep(-1.0f, 0.0f, hour - rise), Smoothstep(1.0f, 0.0f, hour - set))
 		: std::min(Smoothstep(-1.0f, -2.0f, fromRise), Smoothstep(1.0f, 2.0f, fromSet));
 	for (int c = 0; c < 3; c++) {
 		sun.colour[c] = (moonCol[c] + (dayCol[c] - moonCol[c]) * sun.daylight) * sunDim * sun.shadowFade;
