@@ -539,6 +539,11 @@ void QuickStartMenu::launchGame()
 		return;
 	// (a host's map from the last game joined: this computer's own folders again)
 	NetMaps::StopUsing();
+	// (the lobby's pump: the load sets its own)
+	if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	// the menus' music ends with them (the level's own starts with its scripts)
 	if (menuMusic) {
 		SoundPlayer::getSoundPlayer()->stopMusic(0.0f);
@@ -1220,6 +1225,17 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 void QuickStartMenu::updateLobby()
 {
 	FrontEnd* fe = FrontEnd::get();
+	// a long piece of work on this thread while hosting (the ground transitions, made once, as the
+	// lobby looks at a level: a minute): the game port served meanwhile, who comes and goes kept
+	// for netHandle, so that no guest times out
+	if (hosting && enetOn) {
+		LoadingSetWorkerPump([this]() { netKeepAlive(); });
+		lobbyPumpSet = true;
+	}
+	else if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	if (!fe || !hosting) {
 		if (fe)
 			fe->setMapWaiting(std::string());
