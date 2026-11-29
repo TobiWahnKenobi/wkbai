@@ -1983,17 +1983,24 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// tiles, has octagonal rings there round its inlet, play test 5 of 17.9)
 	float clean = saturate(1 - (turn - 0.04) * 10) * saturate((halfWidth - rf.y) / 3) * smoothstep(0.1, 0.3, length(rf.zw)) * saturate((14 - halfWidth) / 6);
 	float2 riverDetail = lerp(carried * 0.6 + fine * 0.15, channel, clean);
-	// Rapids: the water's streaks in the flow's own frame (across, down), drawn out five times
-	// along it and scrolled down at one speed, so they never shear (the technique of the usual
-	// waterfall shaders, the user's pick, 2026-11-29: scrolling noise stretched along the flow;
-	// written here, no code taken). Two octaves; the finer one faster, as the surface's chop.
+	// Rapids: the water's streaks in the flow's own frame (across, down), as the waterfall shader
+	// the user pointed at does it (godotshaders.com "Waterfall Shader" by BluePhoenix1, CC0; the
+	// technique only, written here): the same noise in three layers, each drawn out ten times
+	// along the flow and scrolled down at one speed (so they never shear into rings), one straight
+	// and two drifting slowly to either side, averaged: the streaks churn and part instead of
+	// sliding along as one picture. Not its flat colour bands and cut-out edges: here the
+	// streaks are the surface's slopes, lit, reflecting and refracting as the rest of the water
+	// (the user: "realistical, not stylized"), with a finer, faster chop over them.
 	float2 dn = downstream / max(length(downstream), 1e-4), ac = float2(-dn.y, dn.x);
 	float2 fq = float2(dot(base, ac), dot(base, dn));
-	const float RAPID_SPEED = 5.0; // units a second
+	const float RAPID_SPEED = 5.0, RAPID_DRIFT = 0.06; // units a second; the side drift per unit down
 	float rt = FlowClock() * RAPID_SPEED * WaterFlowParams.x;
-	float2 rs1 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.3, (fq.y - rt) * 0.06)).xy - 0.5;
-	float2 rs2 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.75 + 0.37, (fq.y - rt * 1.35) * 0.15)).yx - 0.5;
-	float2 rapidRipple = rs1 + rs2 * 0.6;
+	float2 rs1 = (normalTexture.Sample(cloudSampler, float2(fq.x * 0.3 + 0.46, (fq.y - rt) * 0.03 - 0.32)).xy
+		+ normalTexture.Sample(cloudSampler, float2((fq.x + rt * RAPID_DRIFT) * 0.3 + 0.24, (fq.y - rt) * 0.03 + 0.41)).yx
+		+ normalTexture.Sample(cloudSampler, float2((fq.x - rt * RAPID_DRIFT) * 0.3 - 0.81, (fq.y - rt) * 0.03 + 0.13)).xy) / 3 - 0.5;
+	float2 rs2 = normalTexture.Sample(cloudSampler, float2(fq.x * 0.75 + 0.37, (fq.y - rt * 1.35) * 0.12)).yx - 0.5;
+	// (three averaged layers are flatter than one: stretched back)
+	float2 rapidRipple = rs1 * 1.6 + rs2 * 0.5;
 	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
 	// slope they had read as bands across the stream, rings where it widened; the user, play test
 	// 6 of 17.9: "not some indication of flow")
@@ -2101,9 +2108,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float riverFoam = max(bankFoam, riverCrest) * river;
 	// rapids: streaks of white water carried down with the current, all white where it is steepest
 	// (the streaks of the rapids' ripples, in the flow's frame: white where they rise)
-	float rapidNoise = saturate(0.5 + rs1.x * 1.5 + rs2.y * 0.9);
+	float rapidNoise = saturate(0.5 + rs1.x * 2.4 + rs2.y * 0.8);
 	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
-	riverFoam = max(riverFoam, saturate((rapidNoise - 0.62 + rapids * 0.75) * 3.0) * rapids * 0.95 * saturate(depth / 0.15));
+	// (in streaks, the clearer water between them even where steepest: all white over a steep
+	// stretch, it had read as a flat milky sheet)
+	riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.68, 0.42, rapids)) * 3.5) * rapids * 0.95 * saturate(depth / 0.15));
 	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * input.Flood);
 	// what the waves reflect: the frame along the ray (bent by the waves, less by the ripples),
 	// else the sky
@@ -2113,7 +2122,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float mirror = fresnel * 0.8;
 	float3 reflected = lerp(sky, seen.rgb, seen.a);
 	mirror = lerp(mirror, max(mirror, 0.4), seen.a);
-	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5), foam) + glint * (1 - foam) * (1 - seen.a * 0.7) * GlintTint();
+	// (the foam lit by the surface it rides on: its bumps catch the sun, the far sides of them
+	// shade; flat white, the rapids had no relief)
+	float foamLight = lerp(1, 0.72 + 0.45 * saturate(dot(n, l)), sloped);
+	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glint * (1 - foam) * (1 - seen.a * 0.7) * GlintTint();
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	clear = lerp(clear, max(clear, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
 	float alpha = saturate(clear + mirror * 0.25 + glint + foam) * FloodShore(input.Flood, depth);
