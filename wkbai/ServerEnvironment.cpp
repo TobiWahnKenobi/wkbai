@@ -2510,6 +2510,10 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		forceWeather = value >= 0.0f && value < WEATHER_COUNT ? (int)value : -1;
 		weatherEnds = 0.0f; // chosen again at the next update: the held one, or a new one
 	}
+	else if (name == "waterRise") { // (shots and tests: the rivers' level set at once, metres; below -999 back to the weather's)
+		forceWaterRise = value;
+		forceWaterRiseNow = value > -999.0f;
+	}
 	else if (!settings.apply(name, value))
 		return;
 	// a season's severity set (the F9 panel): this year's too, not only from the next year on.
