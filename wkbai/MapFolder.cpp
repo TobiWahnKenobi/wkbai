@@ -1505,6 +1505,35 @@ namespace {
 				if (aj.value("closed", false) && P.size() >= 3) P.push_back(P.front());
 				if (P.size() < 2) { warnings.push_back(rule + ": along: a \"line\" of two points or more"); continue; }
 				const auto corners = readObjects("corners");
+				// "axisAligned" (on by default when a piece is a wall): the game's walls stand only
+				// along x or z (the user's play test 5 of 17.9, 2026-11-29: "since the engine does
+				// not support it - dont build diagonal walls!"; diagonal pieces had stood as a comb of
+				// lone blocks). The points go onto the tile grid's corners, and a slanted leg
+				// becomes two straight ones with a corner between them: for a closed line the one
+				// farther from its middle (the ring keeps its outside), else along x first.
+				bool wallish = false;
+				for (const json& o : r.value("objects", json::array()))
+					wallish = wallish || (o.is_string() && o.get<std::string>().find("Wall") != std::string::npos);
+				if (r.value("axisAligned", wallish)) {
+					for (auto& p : P)
+						p = { std::round(p.first / 5.0f) * 5.0f, std::round(p.second / 5.0f) * 5.0f };
+					float mx = 0, mz = 0;
+					for (const auto& p : P) { mx += p.first; mz += p.second; }
+					mx /= P.size(); mz /= P.size();
+					const bool closed = aj.value("closed", false);
+					auto far2 = [&](const std::pair<float, float>& q) { return (q.first - mx) * (q.first - mx) + (q.second - mz) * (q.second - mz); };
+					std::vector<std::pair<float, float>> Q = { P.front() };
+					for (size_t k = 1; k < P.size(); k++) {
+						const auto a = Q.back(), b = P[k];
+						if (a.first != b.first && a.second != b.second) {
+							const std::pair<float, float> k1 = { b.first, a.second }, k2 = { a.first, b.second };
+							Q.push_back(!closed || far2(k1) >= far2(k2) ? k1 : k2);
+						}
+						if (b != Q.back())
+							Q.push_back(b);
+					}
+					P = Q;
+				}
 				// (a wall piece is a tile, 5 m long: at the default spacing the pieces meet end to end,
 				// spread evenly between the corners; "breach" pieces fall together, so "gaps" makes
 				// breaches in a standing wall, not a row of lone blocks: the user's play test 4 of 17.9)

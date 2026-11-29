@@ -90,7 +90,10 @@ Before `new_map`, ask the user these questions, each with sensible choices:
   the pieces meet: mostly standing sections (the game set's "Unaligned Wall", a building of
   the Neutral Player, `yawOffsets: {"Unaligned Wall": 0}`: its model runs along its z, the
   ruin along its x) with ruined ones among them, towers and gatehouses as `corners`, and
-  breaches as `gaps` with `breach: 3` (a row of lone blocks 10 m apart was rejected).
+  breaches as `gaps` with `breach: 3` (a row of lone blocks 10 m apart was rejected). Walls
+  run only along x or z (the engine has no diagonal walls): draw the ring as straight runs on
+  the 5 m grid with right-angled corners; `axisAligned` (on for walls) turns any slanted leg
+  into two straight ones with a corner between.
 
 ## 6. Look before you hand over
 
