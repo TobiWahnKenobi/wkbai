@@ -755,16 +755,19 @@ float4 PS_Cascade(FALL_OUTPUT input) : SV_Target
 	const int octaves = q >= 5 ? 4 : q >= 4 ? 3 : 2;
 	float2 dir = input.B.zw;
 	dir = dot(dir, dir) > 1e-4 ? normalize(dir) : float2(1, 0);
-	const float speed = 2.5 + 7.0 * fall; // units per second
-	const float period = 1.6;
-	float phase0 = frac(t / period), phase1 = frac(t / period + 0.5);
-	float w0 = 1 - abs(phase0 * 2 - 1);
+	// The noise in the flow's own frame (across, down), drawn out three times along it into
+	// streaks and scrolled down at one speed (the technique of the usual waterfall shaders, the
+	// user's pick, 2026-11-29; written here, no code taken). It had moved at a speed by the slope
+	// in two phases: speeds that change from place to place shear the noise in every cycle, and
+	// the rapids had shown circles, "not some indication of flow" (play test 6 of 17.9). A second,
+	// finer layer runs faster, as the chop on the streaks.
+	const float speed = 6.0; // units per second
+	float2 across = float2(-dir.y, dir.x);
 	float2 p = input.World.xz * 0.9;
-	float n0 = CascadeNoise(p, dir, phase0 * period * speed * 0.9, octaves);
-	float n1 = CascadeNoise(p + 13.7, dir, phase1 * period * speed * 0.9, octaves);
-	float n = lerp(n1, n0, w0);
-	// blending two noises flattens them: stretch back around the middle
-	n = saturate((n - 0.5) * 1.6 + 0.5);
+	float2 fq = float2(dot(p, across), dot(p, dir));
+	float n = Fbm(float2(fq.x, (fq.y - t * speed * 0.9) * 0.33), octaves) * 0.7
+		+ Fbm(float2(fq.x * 1.7 + 5.3, (fq.y - t * speed * 1.3) * 0.6), octaves) * 0.3;
+	n = saturate((n - 0.5) * 1.5 + 0.5);
 	const float flow = Tint.w;
 	float foam = saturate((n - lerp(0.62, 0.28, fall) + (flow - 1) * 0.15) * 3.0);
 	float alpha = (0.3 + 0.25 * fall + foam * 0.55) * saturate(side / input.B.y + (n - 0.5) * 1.2 - 0.1);
@@ -1330,6 +1333,13 @@ void DiligentWaterfalls::Impl::build()
 				if (!near)
 					continue;
 				rapidTiles++;
+				// No film over the sloped rivers any more: their water draws its own rapids (streaks
+				// in the flow's frame, white where it is steep: PS_LakeHigh), and the film over it,
+				// its edges cut by its opacity's contours, had drawn thin bright outlines across the
+				// stream (play test 6 of 17.9, 2026-11-29). Their feet keep the foam, mist and spray.
+				constexpr bool SLOPED_FILM = false;
+				if (!SLOPED_FILM)
+					continue;
 				const float o[4] = { cornerOpacity(x, z), cornerOpacity(x + 1, z), cornerOpacity(x, z + 1), cornerOpacity(x + 1, z + 1) };
 				const float lx = (x - terrain->edge) * TILE, lz = (z - terrain->edge) * TILE;
 				const uint32_t first = (uint32_t)verts.size();
