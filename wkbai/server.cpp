@@ -3,6 +3,9 @@
 // Licensed under the GNU General Public License 3
 
 #include "BuildIdentity.h"
+#include <lua.h>
+#include "TrnTextureDb.h"
+#include "util/DetMath.h"
 #include <random>
 #include "server.h"
 #include "MapFolder.h"
@@ -50,6 +53,7 @@ std::atomic<uint32_t> g_simPhaseObject{ 0 };
 std::atomic<uint64_t> g_simSteps{ 0 };
 
 SimRandom g_simRandom;
+void (*g_simRandomTrace)() = nullptr;
 
 Server::Server()
 {
@@ -62,6 +66,7 @@ Server::Server()
 	timeManager.stepMs = g_settings.value("simStepMs", 20u);
 	commandsPerStep = g_settings.value("commandsPerStep", 500u);
 	commandWorkPerStep = g_settings.value("commandWorkPerStep", (uint64_t)50000);
+	stateHashEvery = g_settings.value("stateHashEvery", 10u);
 	parallelSight = g_settings.value("parallelSight", false);
 }
 
@@ -107,6 +112,16 @@ void Server::loadSaveGame(const char * filename)
 			ferr("The map folder \"%s\" could not be found or compiled (its build\\report.json says why).", filename);
 	}
 	const SaveParts parts = ReadSaveParts(levelFile.c_str());
+	// the AI Generals the game was saved with (its generals section): the game set takes them
+	// instead of this computer's folder, until the game ends (QuickStartMenu::afterGame); the
+	// client's game set the same
+	if (!parts.generals.empty()) {
+		auto& folder = g_gameSetFolderOverrides["Warrior Kings Game Set\\AI Generals"];
+		folder.clear();
+		for (auto& [name, text] : ReadGeneralFiles(parts.generals))
+			folder[name] = std::move(text);
+		printf("Save game: %zu AI General files as saved\n", folder.size());
+	}
 	if (!parts.settings.empty()) {
 		applyAiSettingsText(parts.settings, false);
 		// the game's settings, not the Lua AIs only (aiSettingsText writes aggressiveAI first;
@@ -120,6 +135,9 @@ void Server::loadSaveGame(const char * filename)
 		environment.loadText(parts.environment);
 		environment.trace = g_settings.value("environmentTrace", false); // (tests, as a new game's)
 	}
+	// the ground levelled in the game saved: on the map once it is read (GAMEOBJ_MAP)
+	levelledVertices.clear();
+	groundToLoad = parts.ground;
 	GSFileParser gsf(parts.world.c_str());
 	// the random state as saved, set once everything is loaded (creating the objects draws numbers)
 	std::optional<uint32_t> randomSeed;
@@ -239,10 +257,32 @@ void Server::loadSaveGame(const char * filename)
 			const std::string line = all.substr(at, end - at);
 			at = end + 1;
 			unsigned objId = 0, targetId = 0;
-			int orderId = 0, taskId = 0, pathNo = -1, tried = 0;
-			size_t step = 0;
-			if (sscanf(line.c_str(), "%u %d %d %u %d %zu %d", &objId, &orderId, &taskId, &targetId, &pathNo, &step, &tried) != 7)
+			int orderId = 0, taskId = 0, pathNo = -1, tried = 0, used = 0;
+			size_t step = 0, count = 0;
+			if (sscanf(line.c_str(), "%u %d %d %u %d %zu %d%n", &objId, &orderId, &taskId, &targetId, &pathNo, &step, &tried, &used) != 7)
 				continue;
+			// the points as saved (a save from before 2026-11-22: none, worked out again)
+			std::vector<Vector3> points;
+			const char* c = line.c_str() + used;
+			char* e = nullptr;
+			count = (size_t)strtoul(c, &e, 10);
+			if (e != c && count < 10000) {
+				c = e;
+				for (size_t k = 0; k < count; k++) {
+					float xyz[3];
+					bool ok = true;
+					for (float& v : xyz) {
+						v = strtof(c, &e);
+						ok &= e != c;
+						c = e;
+					}
+					if (!ok)
+						break;
+					points.emplace_back(xyz[0], xyz[1], xyz[2]);
+				}
+				if (points.size() != count)
+					points.clear();
+			}
 			ServerGameObject* obj = findObject(objId);
 			if (!obj)
 				continue;
@@ -250,7 +290,7 @@ void Server::loadSaveGame(const char * filename)
 				if (order.id == orderId)
 					for (auto& task : order.tasks)
 						if (task->id == taskId)
-							RestoreAttachmentPath(task.get(), targetId, pathNo, step, tried != 0);
+							RestoreAttachmentPath(task.get(), targetId, pathNo, step, tried != 0, points.empty() ? nullptr : &points);
 		}
 	}
 	// the walks going on as saved (after the attachment paths, which may start one)
@@ -262,6 +302,128 @@ void Server::loadSaveGame(const char * filename)
 	// the AIs' navies as saved (ferries, colonies, route cogs), else none: taken up again by the
 	// naval layer as it finds them
 	Naval::LoadText(parts.naval);
+	// the exact times (the world's are in whole milliseconds): animations' starts, animation loops
+	for (size_t at = 0; at < parts.timing.size();) {
+		size_t end = parts.timing.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.timing.size();
+		const std::string line = parts.timing.substr(at, end - at);
+		at = end + 1;
+		unsigned id = 0;
+		float t = 0.0f;
+		int orderId = 0, taskId = 0, fired = 0;
+		size_t index = 0;
+		int clamped = 0, synchronised = -1;
+		if (line.size() > 2 && line[0] == 'A' && sscanf(line.c_str() + 2, "%u %f %d %d", &id, &t, &clamped, &synchronised) >= 2) {
+			if (ServerGameObject* obj = findObject(id)) {
+				obj->animStartTime = t;
+				obj->animClamped = clamped != 0;
+				obj->animSynchronizedTask = synchronised;
+			}
+		}
+		else if (line.size() > 2 && line[0] == 'T' && sscanf(line.c_str() + 2, "%u %d %d %zu %f %d", &id, &orderId, &taskId, &index, &t, &fired) == 6) {
+			if (ServerGameObject* obj = findObject(id))
+				for (Order& order : obj->orderConfig.orders)
+					if (order.id == orderId)
+						for (auto& task : order.tasks)
+							if (task->id == taskId && index < task->triggers.size())
+								if (auto* trigger = dynamic_cast<AnimationLoopTrigger*>(task->triggers[index].get())) {
+									trigger->referenceTime = t;
+									trigger->synchFired = fired != 0;
+								}
+		}
+	}
+	// what the TASK blocks leave out (the "tasks" section, ServerSave.cpp)
+	for (size_t at = 0; at < parts.tasks.size();) {
+		size_t end = parts.tasks.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.tasks.size();
+		const std::string line = parts.tasks.substr(at, end - at);
+		at = end + 1;
+		const size_t space = line.find(' ');
+		ServerGameObject* obj = space == std::string::npos ? nullptr : findObject((uint32_t)strtoul(line.c_str(), nullptr, 10));
+		if (!obj)
+			continue;
+		const nlohmann::json j = nlohmann::json::parse(line.substr(space + 1), nullptr, false);
+		if (!j.is_object())
+			continue;
+		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
+		obj->movementController.m_walksStarted = j.value("w", 0u);
+		for (const auto& e : j.value("t", nlohmann::json::array())) {
+			if (!e.is_array() || e.size() != 3)
+				continue;
+			const int orderId = e[0].get<int>(), taskId = e[1].get<int>();
+			const nlohmann::json& t = e[2];
+			for (Order& order : obj->orderConfig.orders) {
+				if (order.id != orderId)
+					continue;
+				for (auto& task : order.tasks) {
+					if (task->id != taskId)
+						continue;
+					task->resumedUnchecked = t.value("ru", false);
+					task->shortWalks = t.value("sw", 0);
+					task->loadedArrived = t.value("la", task->loadedArrived);
+					task->nextMoveAttempt = t.value("nm", 0.0f);
+					if (auto ap = t.find("ap"); ap != t.end()) {
+						task->attackPath = (*ap)[0].get<int>();
+						task->attackPathOf = (*ap)[1].get<uint32_t>();
+					}
+					if (auto* m = dynamic_cast<MoveTask*>(task.get()))
+						if (auto st = t.find("stop"); st != t.end()) {
+							m->stopAt = v3((*st)[0]);
+							m->stopFor = v3((*st)[1]);
+							m->stopChosen = true;
+						}
+					if (auto* r = dynamic_cast<ObjectReferenceTask*>(task.get())) {
+						r->wallCheckAt = t.value("wc", 0.0f);
+						if (auto ws = t.find("ws"); ws != t.end()) {
+							r->walksSeen = ws->get<uint32_t>();
+							r->walksSeenSet = true;
+						}
+						if (auto sh = t.find("shore"); sh != t.end()) {
+							r->shoreGoal = v3((*sh)[0]);
+							r->shoreFor = v3((*sh)[1]);
+							r->shoreSet = true;
+						}
+					}
+					if (auto* f = dynamic_cast<FaceTowardsTask*>(task.get()))
+						if (auto face = t.find("face"); face != t.end()) {
+							f->faceTo = v3(*face);
+							f->hasFaceTo = true;
+						}
+					if (auto* ms = dynamic_cast<MissileTask*>(task.get()))
+						if (auto m = t.find("ms"); m != t.end() && m->is_array() && m->size() == 6) {
+							ms->msStartTime = (*m)[0].get<float>();
+							ms->msInitialPosition = v3((*m)[1]);
+							ms->msInitialVelocity = v3((*m)[2]);
+							ms->msPrevPosition = v3((*m)[3]);
+							ms->msLanded = (*m)[4].get<bool>();
+							ms->msPassesThrough.clear();
+							for (const auto& p : (*m)[5])
+								ms->msPassesThrough[p[0].get<uint32_t>()] = p[1].get<bool>();
+						}
+					if (auto* sp = dynamic_cast<SpawnTask*>(task.get()))
+						if (auto s = t.find("sp"); s != t.end()) {
+							sp->isSpawned = (*s)[0].get<bool>();
+							sp->aiCommissioner = findObject((*s)[1].get<uint32_t>());
+						}
+				}
+			}
+		}
+	}
+	// the AI controllers' own state as saved (after the governments, which set some of it)
+	for (size_t at = 0; at < parts.aiState.size();) {
+		size_t end = parts.aiState.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.aiState.size();
+		const std::string line = parts.aiState.substr(at, end - at);
+		at = end + 1;
+		const size_t space = line.find(' ');
+		if (space == std::string::npos)
+			continue;
+		if (ServerGameObject* player = findObject((uint32_t)strtoul(line.c_str(), nullptr, 10)))
+			player->aiController.loadState(line.substr(space + 1));
+	}
 	// the peasants in for the night or the winter (PeasantLodging): their states on the units
 	environment.afterWorldLoaded(*this);
 	// what each player had discovered (IS_DISCOVERED): as saved, else nothing (and not the last game's)
@@ -643,6 +805,170 @@ void Server::Recording::flushRun()
 	runCount = 0;
 }
 
+uint64_t Server::stateHash()
+{
+	// WKB_STATE_DUMP=<file>: each object's hashed state appended as text (to find what differs)
+	static const char* dumpPath = getenv("WKB_STATE_DUMP");
+	FILE* dump = !stateDumpTo.empty() ? fopen(stateDumpTo.c_str(), "w") : dumpPath ? fopen(dumpPath, "a") : nullptr;
+	if (dump)
+		fprintf(dump, "STATE random %u\n", g_simRandom.state);
+	// a word at a time (a multiply and a rotate each): about 30 words an object
+	uint64_t h = 0x9E3779B97F4A7C15ull;
+	auto add = [&h](uint64_t v) { h = (h ^ v) * 0xFF51AFD7ED558CCDull; h ^= h >> 29; };
+	auto addFloat = [&add](float f) { uint32_t u; memcpy(&u, &f, 4); add(u); };
+	auto addObject = [&](CommonGameObject* c) {
+		ServerGameObject* obj = (ServerGameObject*)c;
+		add(obj->id);
+		add(obj->blueprint ? obj->blueprint->getFullId() : 0);
+		add((uint64_t)obj->deleted << 32 | (uint32_t)obj->subtype);
+		addFloat(obj->position.x); addFloat(obj->position.y); addFloat(obj->position.z);
+		addFloat(obj->orientation.x); addFloat(obj->orientation.y); addFloat(obj->orientation.z);
+		// (an item at its blueprint's start value, or 0 without one, left out: getItem reads the
+		// same without it, and a save loaded doesn't set it)
+		for (const auto& [item, value] : obj->items) {
+			float start = 0.0f;
+			if (obj->blueprint)
+				if (auto bt = obj->blueprint->startItemValues.find(item); bt != obj->blueprint->startItemValues.end())
+					start = bt->second;
+			if (value != start) { add((uint32_t)item); addFloat(value); }
+		}
+		for (const auto& [key, value] : obj->indexedItems)
+			if (value != 0.0f) { add((uint64_t)(uint32_t)key.first << 32 | (uint32_t)key.second); addFloat(value); }
+		if (dump) {
+			fprintf(dump, "%u bp %u del %d sub %d pos %a %a %a ori %a %a %a", obj->id, obj->blueprint ? obj->blueprint->getFullId() : 0, (int)obj->deleted, obj->subtype,
+				obj->position.x, obj->position.y, obj->position.z, obj->orientation.x, obj->orientation.y, obj->orientation.z);
+			for (const auto& [item, value] : obj->items) fprintf(dump, " i%d%s=%a", item, gameSet && item >= 0 && (size_t)item < gameSet->items.names.size() ? ("(" + gameSet->items.names.getString(item) + ")").c_str() : "", value);
+			for (const auto& [key, value] : obj->indexedItems) fprintf(dump, " x%d.%d=%a", key.first, key.second, value);
+			if (Order* o = obj->orderConfig.getCurrentOrder()) fprintf(dump, " order %d st %d task %d", o->blueprint ? o->blueprint->bpid : -1, o->state, o->currentTask);
+			// (not hashed: the walk, to find what differs before the hash does)
+			const Movement& m = obj->movement;
+			const MovementController& mc = obj->movementController;
+			if (m.isMoving() || mc.m_started || mc.m_pending)
+				fprintf(dump, " | walk %d src %a %a dst %a %a t0 %a v %a cur %a req %a %a nodes %zu started %d pending %d", (int)m.isMoving(),
+					m.getSource().x, m.getSource().z, m.getDestination().x, m.getDestination().z, m.isMoving() ? m.getStartTime() : 0.0f, m.isMoving() ? m.getSpeed() : 0.0f,
+					obj->currentSpeed, mc.m_requested.x, mc.m_requested.z, mc.m_pathNodes.size(), (int)mc.m_started, (int)mc.m_pending);
+			fprintf(dump, "\n");
+		}
+		if (Order* order = obj->orderConfig.getCurrentOrder()) {
+			add(order->blueprint ? order->blueprint->bpid : 0xFFFFFFFFu);
+			add((uint64_t)(uint32_t)order->state << 32 | (uint32_t)order->currentTask);
+		}
+		else
+			add(0xFFFFFFFFFFFFFFFFull);
+	};
+	// every object by id: the array, then any id past it (as findObject has them)
+	for (CommonGameObject* c : idArray)
+		if (c)
+			addObject(c);
+	if (idmap.size() > 0) {
+		std::vector<uint32_t> high;
+		for (const auto& [id, obj] : idmap)
+			if (id >= idArray.size() && obj)
+				high.push_back(id);
+		std::sort(high.begin(), high.end());
+		for (uint32_t id : high)
+			addObject(idmap[id]);
+	}
+	add(g_simRandom.state);
+	if (dump)
+		fclose(dump);
+	return h;
+}
+
+// the map as read (Server::mapHash): its size, every vertex's height, every tile's texture (its
+// group's name and id), turn and water, the lakes
+static uint64_t TerrainHash(const Terrain& t)
+{
+	uint64_t h = 0x9E3779B97F4A7C15ull;
+	auto add = [&h](uint64_t v) { h = (h ^ v) * 0xFF51AFD7ED558CCDull; h ^= h >> 29; };
+	auto addFloat = [&add](float f) { uint32_t u; memcpy(&u, &f, 4); add(u); };
+	add((uint64_t)(uint32_t)t.width << 32 | (uint32_t)t.height);
+	add((uint32_t)t.edge);
+	addFloat(t.scale);
+	const int vertices = (t.width + 1) * (t.height + 1);
+	if ((int)t.vertices.size() >= vertices)
+		for (int i = 0; i < vertices; i++)
+			addFloat(t.heightSteps(i));
+	if (t.tiles)
+		for (int i = 0; i < t.width * t.height; i++) {
+			const TerrainTile& tile = t.tiles[i];
+			if (tile.texture) {
+				add((uint32_t)tile.texture->id);
+				if (tile.texture->grp)
+					for (unsigned char c : tile.texture->grp->name)
+						add(c);
+			}
+			else
+				add(0xFFFFFFFFu);
+			add(tile.rot | tile.xflip << 2 | tile.zflip << 3 | (uint32_t)tile.fullOfWater << 4);
+			addFloat(tile.waterLevel);
+		}
+	for (const Vector3& lake : t.lakes) {
+		addFloat(lake.x); addFloat(lake.y); addFloat(lake.z);
+	}
+	return h;
+}
+
+std::string Server::simFingerprint() const
+{
+	std::string s = "build " + BuildIdentity::Describe() + "\n";
+	s += std::string("lua ") + LUA_RELEASE + "\n";
+	char buf[256];
+	snprintf(buf, sizeof(buf), "settings simStepMs=%u commandsPerStep=%u commandWorkPerStep=%llu parallelSight=%d\n",
+		timeManager.stepMs, commandsPerStep, (unsigned long long)commandWorkPerStep, (int)parallelSight);
+	s += buf;
+	// (the path finding's and the free spots' switches for comparisons; the traces and checks change nothing)
+	std::string switches;
+	for (const char* name : { "WKB_PATH_NOCACHE", "WKB_PATH_NOFIELDS", "WKB_PATH_NOSLOPE", "WKB_PATH_NOSTRAIGHT", "WKB_NO_SLOPE_LIMIT",
+			"WKB_NO_ATTACHMENT_PATHS", "WKB_FREESPOT_OLD" })
+		if (getenv(name))
+			switches += (switches.empty() ? "" : " ") + std::string(name);
+	s += "switches " + (switches.empty() ? std::string("none") : switches) + "\n";
+	snprintf(buf, sizeof(buf), "gameset %016llx\nmap %016llx\n", (unsigned long long)(gameSet ? gameSet->sourceHash : 0), (unsigned long long)mapHash);
+	s += buf;
+	return s;
+}
+
+void Server::applySimSettings(const std::string& list)
+{
+	size_t at = 0;
+	while (at < list.size()) {
+		size_t end = list.find(' ', at);
+		if (end == std::string::npos)
+			end = list.size();
+		const std::string item = list.substr(at, end - at);
+		at = end + 1;
+		const size_t eq = item.find('=');
+		if (eq == std::string::npos)
+			continue;
+		const std::string name = item.substr(0, eq);
+		const unsigned long long v = strtoull(item.c_str() + eq + 1, nullptr, 10);
+		if (name == "simStepMs") timeManager.stepMs = (uint32_t)v;
+		else if (name == "commandsPerStep") commandsPerStep = (uint32_t)v;
+		else if (name == "commandWorkPerStep") commandWorkPerStep = v;
+		else if (name == "parallelSight") parallelSight = v != 0;
+	}
+}
+
+// "<part> <value>" lines into part -> value
+std::map<std::string, std::string> FingerprintParts(const std::string& text)
+{
+	std::map<std::string, std::string> parts;
+	size_t at = 0;
+	while (at < text.size()) {
+		size_t end = text.find('\n', at);
+		if (end == std::string::npos)
+			end = text.size();
+		std::string line = text.substr(at, end - at);
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (const size_t space = line.find(' '); space != std::string::npos)
+			parts[line.substr(0, space)] = line.substr(space + 1);
+		at = end + 1;
+	}
+	return parts;
+}
+
 bool Server::clearFogOfWar = false, Server::teamReconnaissance = false;
 
 std::string Server::aiSettingsText() const
@@ -691,6 +1017,12 @@ std::string Server::aiSettingsText() const
 	// of 10 and 4 (by step and id), so a loaded game goes on with them on the same steps
 	if (simStepIndex)
 		text += "simStepIndex=" + std::to_string(simStepIndex) + "\n";
+	// (the peasant counts' next update: a loaded game updated them at once, another moment's counts)
+	if (nextPeasantActivityUpdate != 0.0f) {
+		char buf[64];
+		snprintf(buf, sizeof(buf), "nextPeasantActivityUpdate=%.9g\n", nextPeasantActivityUpdate);
+		text += buf;
+	}
 	// the players whose game is over (only when there are: the text of other games stays as it was)
 	for (const auto& [id, outcome] : finishedPlayers)
 		text += "finished." + std::to_string(id) + "=" + std::to_string((int)outcome) + "\n";
@@ -818,6 +1150,7 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "aiReaction") aiReaction = std::clamp((int)v, 25, 400);
 		else if (name == "aiMinistriesSlots") aiMinistriesSlots = (int)v;
 		else if (name == "simStepIndex") simStepIndex = (uint64_t)atoll(line.c_str() + eq + 1);
+		else if (name == "nextPeasantActivityUpdate") nextPeasantActivityUpdate = strtof(line.c_str() + eq + 1, nullptr);
 		else if (name == "aiHumanFocus") aiHumanFocus = (int)v;
 		else if (name == "aiWeather") aiWeather = (int)v;
 		else if (name == "aiGoldExpansion") aiGoldExpansion = v != 0;
@@ -844,6 +1177,14 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 	std::filesystem::create_directories(folder, ec);
 	if (!saveGame(PathToUtf8(folder / "start.sav").c_str()))
 		return false;
+	// a replay from start.sav (no new level's setup) loads it as it was saved (the heights as
+	// saved, the clock to the millisecond: a lockstep guest who joined the running game records
+	// from the game as the host's snapshot gave it)
+	if (FILE* sj = _wfopen((folder / "start.json").wstring().c_str(), L"wb")) {
+		const std::string text = nlohmann::json{ { "exact", true }, { "psTime", timeManager.psCurrentTime } }.dump();
+		fwrite(text.data(), 1, text.size(), sj);
+		fclose(sj);
+	}
 	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"wb");
 	if (!f)
 		return false;
@@ -856,6 +1197,13 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 		const std::string text = aiSettingsText();
 		fwrite(text.data(), 1, text.size(), ai);
 		fclose(ai);
+	}
+	// a host's map this computer plays its copy of (NetMaps.h): the replay uses it again
+	NetMaps::WriteInUse(folder);
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
+		const std::string text = simFingerprint();
+		fwrite(text.data(), 1, text.size(), fp);
+		fclose(fp);
 	}
 	// the Lua AIs as they are now, so that the replay plays them though they change later
 	for (const auto& [id, name] : aiScripts) {
@@ -921,10 +1269,33 @@ bool Server::startReplay(const std::filesystem::path& folder)
 		fclose(ai);
 		applyAiSettingsText(text);
 	}
+	// the recording's simulation settings, and what else differs (an older recording has none)
+	std::vector<std::string> fingerprintDiffs;
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"rb")) {
+		std::string text;
+		char buf[256];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), fp)) > 0)
+			text.append(buf, n);
+		fclose(fp);
+		const std::map<std::string, std::string> recorded = FingerprintParts(text);
+		if (auto it = recorded.find("settings"); it != recorded.end())
+			applySimSettings(it->second);
+		const std::map<std::string, std::string> here = FingerprintParts(simFingerprint());
+		for (const auto& [part, value] : recorded) {
+			auto it = here.find(part);
+			const std::string mine = it != here.end() ? it->second : std::string("(none)");
+			if (mine != value) {
+				fingerprintDiffs.push_back(part + ": recorded " + value + ", here " + mine);
+				printf("REPLAY fingerprint differs, %s\n", fingerprintDiffs.back().c_str());
+			}
+		}
+	}
 	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"rb");
 	if (!f)
 		return false;
 	auto r = std::make_unique<Replay>();
+	r->fingerprintDiffs = std::move(fingerprintDiffs);
 	char magic[7] = {};
 	uint8_t clients = 0;
 	if (fread(magic, 1, 7, f) != 7 || memcmp(magic, "WKBREC1", 7) != 0 || fread(&clients, 1, 1, f) != 1) {
@@ -967,6 +1338,11 @@ bool Server::startReplay(const std::filesystem::path& folder)
 			e.count = ids[0];
 			e.ms = ids[1];
 		}
+		else if (type == 'H') {
+			// the state's hash before simulate() call number e.count
+			if (fread(&e.count, 4, 1, f) != 1 || fread(&e.hash, 8, 1, f) != 1)
+				break;
+		}
 		else
 			break;
 		r->events.push_back(std::move(e));
@@ -993,6 +1369,26 @@ bool Server::replayEvent()
 	if (!replay || replay->next >= replay->events.size())
 		return false;
 	Replay::Event& e = replay->events[replay->next];
+	if (e.type == 'H') {
+		// lockstep's check: the same state as the recorded game at this step
+		replay->next++;
+		if (e.count != replay->steps) {
+			if (replay->desyncStep == UINT32_MAX)
+				printf("REPLAY DESYNC the recording's hash is for step %u, the replay is at step %u\n", e.count, replay->steps);
+			replay->desyncStep = std::min(replay->desyncStep, replay->steps);
+			return true;
+		}
+		const uint64_t hash = stateHash();
+		replay->hashesChecked++;
+		if (hash != e.hash && replay->desyncStep == UINT32_MAX) {
+			replay->desyncStep = e.count;
+			replay->desyncRecorded = e.hash;
+			replay->desyncReplayed = hash;
+			printf("REPLAY DESYNC at step %u (%.2f s into the recording): recorded %016llx, replayed %016llx\n", e.count,
+				replayPlayedMs / 1000.0, (unsigned long long)e.hash, (unsigned long long)hash);
+		}
+		return true;
+	}
 	if (e.type == 'M') {
 		// the recorded game speed doesn't change the game (its steps are as recorded): the
 		// replay goes at the viewer's
@@ -1032,6 +1428,7 @@ bool Server::replayEvent()
 	timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
 	timeManager.elapsedTime = timeManager.currentTime - timeManager.previousTime;
 	simulate();
+	replay->steps++;
 	replayPlayedMs += e.ms;
 	if (--replay->leftInRun == 0)
 		replay->next++;
@@ -1154,6 +1551,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 	auto placePending = [&]() {
 		if (pendingPosition) {
 			obj->setPosition(*pendingPosition);
+			if (exactPositions)
+				obj->position.y = pendingPosition->y;
 			pendingPosition.reset();
 		}
 	};
@@ -1251,8 +1650,11 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			float z = gsf.nextFloat();
 			if (footprinted)
 				pendingPosition = Vector3(x, y, z);
-			else
+			else {
 				obj->setPosition(Vector3(x, y, z));
+				if (exactPositions)
+					obj->position.y = y;
+			}
 			break;
 		}
 		case Tags::GAMEOBJ_ORIENTATION: {
@@ -1273,10 +1675,16 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			LoadingDetail("the map");
 			this->terrain = new Terrain();
 			this->terrain->readFromFile(mapfp.c_str());
+			mapHash = TerrainHash(*this->terrain);
 			LoadingDetail("the level's objects");
 			NetPacketWriter packet(NETCLIMSG_TERRAIN_SET);
 			packet.writeStringZ(mapfp);
 			sendToAll(packet);
+			// (the map's hash is the map's as read: the fingerprint's, the same on every peer)
+			if (!groundToLoad.empty()) {
+				restoreLevelled(groundToLoad);
+				groundToLoad.clear();
+			}
 			// the host's water design for the map (a client's own could differ, or be missing)
 			sendHostData(2, this->terrain->waterDesign ? this->terrain->waterDesign->toText() : std::string());
 			auto area = this->terrain->getNumPlayableTiles();
@@ -1881,10 +2289,12 @@ void ServerGameObject::sendEvent(int evt, ServerGameObject * sender)
 		printf("EVENT t=%.2f to %u: %s from %s %u\n", Server::instance->timeManager.currentTime, this->id, Server::instance->gameSet->events.names.getString(evt).c_str(),
 			sender ? sender->blueprint->name.c_str() : "-", sender ? sender->id : 0);
 	// (a copy: a reaction may change the set. Most objects have none to copy, and copying the
-	// empty hash set allocated for every event. The copy's own order is kept: it can differ
-	// from the set's, and the reactions run in it.)
+	// empty hash set allocated for every event.) The reactions run in the game set's order
+	// (they are one array, so by address): a hash set's order is each standard library's own,
+	// and lockstep peers must run them alike.
 	if (!individualReactions.empty()) {
-		const auto ircopy = individualReactions;
+		std::vector<const Reaction*> ircopy(individualReactions.begin(), individualReactions.end());
+		std::sort(ircopy.begin(), ircopy.end());
 		for (const Reaction* r : ircopy)
 			if (r->canBeTriggeredBy(evt, this, sender))
 				r->actions.run(&ctx);
@@ -2375,6 +2785,58 @@ static void SortIds(std::vector<uint32_t>& ids)
 	std::copy(src, src + n, ids.data());
 }
 
+// found (in any order) sorted, from seen (the same viewer's list before, sorted): the ids still
+// seen kept in seen's order, the new ones sorted (a few, as a unit moves), the two merged. The
+// same list as SortIds(found), in about a third of its time when most stay. A mark per id
+// (the objects' array's size) tells which of found were seen.
+static void SortIdsFromSeen(std::vector<uint32_t>& found, const std::vector<uint32_t>& seen)
+{
+	const size_t limit = Server::instance->idArray.size();
+	if (seen.size() < 64 || found.size() < 128) {
+		SortIds(found);
+		return;
+	}
+	// (per thread: the sight may scan on several, "parallelSight")
+	static thread_local std::vector<uint32_t> mark;
+	static thread_local uint32_t generation = 0;
+	static thread_local std::vector<uint32_t> fresh, merged;
+	if (mark.size() < limit)
+		mark.resize(limit, 0);
+	if (generation > 0xFFFFFFF0u) {
+		std::fill(mark.begin(), mark.end(), 0);
+		generation = 0;
+	}
+	const uint32_t wasSeen = ++generation, stillSeen = ++generation;
+	for (const uint32_t id : seen)
+		if (id < limit)
+			mark[id] = wasSeen;
+	fresh.clear();
+	for (const uint32_t id : found) {
+		if (id >= limit) {
+			SortIds(found);
+			return;
+		}
+		if (mark[id] == wasSeen)
+			mark[id] = stillSeen;
+		else
+			fresh.push_back(id);
+	}
+	SortIds(fresh);
+	merged.resize(found.size());
+	size_t n = 0, f = 0;
+	for (const uint32_t id : seen) {
+		if (id >= limit || mark[id] != stillSeen)
+			continue;
+		while (f < fresh.size() && fresh[f] < id)
+			merged[n++] = fresh[f++];
+		merged[n++] = id;
+	}
+	while (f < fresh.size())
+		merged[n++] = fresh[f++];
+	std::copy(merged.begin(), merged.begin() + n, found.begin());
+}
+std::atomic<uint64_t> g_sightSortsFromSeen{ 0 }, g_sightSortMismatches{ 0 };
+
 float ServerGameObject::sightRange()
 {
 	if (!blueprint->receiveSightRangeEvents)
@@ -2453,8 +2915,21 @@ void ServerGameObject::sightScan(float dist, SightScan& out) const
 	out.hashA = hashA;
 	out.hashB = hashB;
 	out.same = found.size() == seenObjects.size() && hashA == seenHashA && hashB == seenHashB;
-	if (!out.same || sightFromSave)
+	if (sightFromSave)
 		SortIds(found);
+	else if (!out.same) {
+		// WKB_SIGHTSORT_CHECK: each list also sorted the first way, the two compared
+		static const bool checkSort = getenv("WKB_SIGHTSORT_CHECK") != nullptr;
+		std::vector<uint32_t> reference;
+		if (checkSort) {
+			reference = found;
+			SortIds(reference);
+		}
+		SortIdsFromSeen(found, seenObjects);
+		g_sightSortsFromSeen++;
+		if (checkSort && reference != found)
+			g_sightSortMismatches++;
+	}
 }
 
 // the events of a scan: the new ones seen, the ones gone no longer seen (both lists sorted)
@@ -2719,7 +3194,8 @@ bool ServerGameObject::canAffordObject(const GameObjBlueprint* blueprint)
 	const float foodReserve = aiController.winterReserve;
 	for (auto [resItem, costItem] : objectCostResourceItems) {
 		float cost = blueprint->getStartingItemValue(costItem);
-		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f))
+		const int r = resItem == Tags::PDITEM_FOOD ? 0 : resItem == Tags::PDITEM_WOOD ? 1 : 2;
+		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f) + aiController.ministryReserve(r))
 			return false;
 	}
 	return true;
@@ -3079,6 +3555,21 @@ ServerGameObject* Server::findUser()
 
 void Server::addClient(NetLink* link)
 {
+	// a lockstep game's host: the guest comes in its turn ('J'), on every peer at the same step
+	if (lockNet && lockNet->host) {
+		LockNet::Peer p;
+		p.link = link;
+		p.id = lockNet->nextPeerId++;
+		p.heardAt = SDL_GetTicks();
+		lockNet->peers.push_back(p);
+		lockNet->pending.push_back({ p.id, 'J', std::string() });
+		return;
+	}
+	addClientNow(link);
+}
+
+void Server::addClientNow(NetLink* link)
+{
 	clientLinks.push_back(link);
 	clientPlayerObjects.emplace_back();
 	clientInfos.emplace_back();
@@ -3100,6 +3591,24 @@ void Server::addClient(NetLink* link)
 
 void Server::removeClient(NetLink* link)
 {
+	// a lockstep game's host: the guest goes in its turn ('L'); its link (gone with it) is
+	// a NetNullLink until then
+	if (lockNet && lockNet->host) {
+		for (LockNet::Peer& p : lockNet->peers)
+			if (p.link == link && !p.gone) {
+				// (a spectator's has no player to take over)
+				const int index = clientIndexOf(link);
+				const bool spectator = index >= 0 && (size_t)index < clientInfos.size() && clientInfos[index].spectator;
+				p.gone = true;
+				p.link = nullptr;
+				for (NetLink*& l : clientLinks)
+					if (l == link)
+						l = lockNet->nullLink();
+				const bool inGame = gameSet && getLevel();
+				lockNet->pending.push_back({ p.id, 'L', std::string(), inGame && aiTakeOver && !spectator });
+			}
+		return;
+	}
 	auto it = std::find(clientLinks.begin(), clientLinks.end(), link);
 	assert(it != clientLinks.end());
 	size_t clientIndex = it - clientLinks.begin();
@@ -3664,22 +4173,8 @@ void Server::sendStateTo(NetLink* link)
 			msg.writeValues(alias, ref.objid);
 			send(msg);
 		}
-	// the levelled ground: the vertices of each height together, 50 to a packet
-	if (terrain) {
-		std::map<float, std::vector<int>> byHeight;
-		for (int i : levelledVertices)
-			byHeight[terrain->heightSteps(i)].push_back(i);
-		for (const auto& [steps, list] : byHeight)
-			for (size_t first = 0; first < list.size(); first += 50) {
-				const size_t n = std::min<size_t>(50, list.size() - first);
-				NetPacketWriter packet(NETCLIMSG_TERRAIN_HEIGHTS);
-				packet.writeUint32((uint32_t)n);
-				packet.writeFloat(steps);
-				for (size_t k = 0; k < n; k++)
-					packet.writeUint32((uint32_t)list[first + k]);
-				send(packet);
-			}
-	}
+	// the levelled ground
+	sendLevelled(link);
 	{
 		NetPacketWriter msg{ NETCLIMSG_GAME_SPEED_CHANGED };
 		msg.writeFloat(timeManager.timeSpeed);
@@ -3738,6 +4233,12 @@ void Server::tick()
 		// ahead and a sync a second later puts it back by seconds
 		if (!replayPaused)
 			syncTime();
+		network();
+		return;
+	}
+	// a lockstep game: the turns' steps, not the clock's
+	if (lockNet) {
+		lockstepTick();
 		network();
 		return;
 	}
@@ -3914,6 +4415,20 @@ void Server::simulate()
 	g_simSteps++;
 	g_simPhase = "sequences";
 	if (recording && recording->file) {
+		// the state as this step starts, every stateHashEvery steps (a replay checks it at the
+		// same place: after the events before this step)
+		if (stateHashEvery && recording->steps % stateHashEvery == 0) {
+			recording->flushRun();
+			const uint64_t hash = stateHash();
+			fputc('H', recording->file);
+			fwrite(&recording->steps, 4, 1, recording->file);
+			fwrite(&hash, 8, 1, recording->file);
+		}
+		// on the disk every 5 s of the game: a game that ends without stopping the recording (the
+		// program killed, a crash) keeps all but its last seconds (the events end at a whole one)
+		if (recording->steps % 250 == 0)
+			fflush(recording->file);
+		recording->steps++;
 		const uint32_t ms = timeManager.psCurrentTime - recording->lastTime;
 		recording->lastTime = timeManager.psCurrentTime;
 		if (recording->runCount && (ms != recording->runMs || timeManager.paused != recording->runPaused))
@@ -3933,8 +4448,10 @@ void Server::simulate()
 	}
 	// wkbai's day and night, seasons and weather: once a game second, only when a setting is on
 	// (else once, for the game's sky); the wind (Wind.h) also alone
-	if (environment.enabled() || environment.windOn() ? !timeManager.paused : environment.skyToSend())
+	if (environment.enabled() || environment.windOn() || environment.tidesOn() ? !timeManager.paused : environment.skyToSend())
 		environment.update(*this);
+	else if (timeManager.paused)
+		environment.sendPending(*this);
 	// wkbai's unit history: the hero threshold once the game runs
 	unitHistory.update(*this);
 	if (profile && !g_simProfileQuiet && SDL_GetTicks() - g_simProfile.lastPrint >= 10000) {
@@ -4228,7 +4745,7 @@ void Server::simulate()
 			// facing the way it walks; a formation turns there at its own rate (steer, above)
 			if (!isFormation) {
 				Vector3 dir = obj->movement.getDirection();
-				obj->orientation.y = atan2f(dir.x, -dir.z);
+				obj->orientation.y = dm::atan2(dir.x, -dir.z);
 			}
 			// The speed is set once per leg, as WKB.exe's (0x547800 when a leg starts; items and the
 			// ground under the unit count from the next one). Only a formation and its members go on
@@ -4362,6 +4879,7 @@ void Server::runPendingCommands()
 
 void Server::network()
 {
+	serveMaps();
 	time_t curtime = time(NULL);
 	if (curtime - lastSync >= 1) {
 		lastSync = curtime;
@@ -4390,56 +4908,91 @@ void Server::network()
 				if (type != NETSRVMSG_HELLO && type != NETSRVMSG_LOADING_STAGE)
 					continue;
 			}
-			// in a running game, a guest with no player (a spectator, one choosing its place, one
-			// turned away) only joins, talks and reports its loading
-			if (clientIndex > 0 && gameSet && getLevel() && !clientPlayerObjects[clientIndex]
-				&& type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST
-				&& type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_TEST && type != NETSRVMSG_TAKE_SEAT
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE)
+			if (!acceptsMessage(clientIndex, type))
 				continue;
-			if (clientIndex > 0 && clientInfos[clientIndex].refused)
+			if (IsLocalMessage(type)) {
+				handlePacket(clientIndex, packet.data);
 				continue;
-			// while the players load, nobody plays (the host neither): joining, talking and the loads
-			if (waitingForLoads && type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST
-				&& type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_TEST && type != NETSRVMSG_TAKE_SEAT
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE)
-				continue;
-			// the messages that change the game are recorded (not the joining, the lobby, the
-			// loading stages)
-			if (recording && recording->file && type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO
-				&& type != NETSRVMSG_LOBBY_REQUEST && type != NETSRVMSG_LOADING_STAGE && type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER) {
-				recording->flushRun();
-				fputc('M', recording->file);
-				const uint8_t client = (uint8_t)clientIndex;
-				const uint16_t length = (uint16_t)packet.data.size();
-				fwrite(&client, 1, 1, recording->file);
-				fwrite(&length, 2, 1, recording->file);
-				fwrite(packet.data.data(), 1, length, recording->file);
 			}
-			// test runs: "commandLog": "<file>" writes every message that gives orders or changes the
-			// game (as recorded, but not the agent state, chat, pause or speed), one hex line each, to
-			// compare the commands of two runs (a person's clicks against the agent's aimed actions)
-			if (static const std::string logPath = g_settings.value("commandLog", std::string()); !logPath.empty()
-				&& type != NETSRVMSG_HELLO && type != NETSRVMSG_LOBBY_HELLO && type != NETSRVMSG_LOBBY_REQUEST && type != NETSRVMSG_LOADING_STAGE
-				&& type != NETSRVMSG_MOD_MANIFEST && type != NETSRVMSG_BUILD_ANSWER && type != NETSRVMSG_AGENT_STATE && type != NETSRVMSG_TEST
-				&& type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED
-				&& type != NETSRVMSG_MUSIC_COMPLETED && type != NETSRVMSG_CAMERA_PATH_ENDED) { // (timing, not input)
-				static FILE* log = fopen(logPath.c_str(), "w");
-				if (log) {
-					fprintf(log, "client %d type %d:", clientIndex, (int)type);
-					for (unsigned char c : packet.data)
-						fprintf(log, " %02x", c);
-					fputc('\n', log);
-					fflush(log);
+			// a lockstep game: for a turn (the host's own client's, a guest's before it has the game)
+			if (lockNet) {
+				if (lockNet->host) {
+					uint32_t peer = 0;
+					for (const LockNet::Peer& p : lockNet->peers)
+						if (p.link == cli)
+							peer = p.id;
+					if (!lockNet->stopped)
+						lockNet->pending.push_back({ peer, 0, packet.data });
 				}
+				else if (lockNet->hostLink && !lockNet->stopped)
+					lockNet->hostLink->send(NetPacket(std::string(1, (char)NETSRVMSG_LOCKSTEP) + "C" + packet.data));
+				continue;
 			}
-			handlePacket(clientIndex, packet.data);
+			applyClientMessage(clientIndex, packet.data);
 		}
 	}
 
 	freeDeletedObjects();
 
 	++g_diag_serverTicks;
+}
+
+bool Server::IsLocalMessage(uint8_t type)
+{
+	return type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST || type == NETSRVMSG_LOADING_STAGE
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_LOCKSTEP || type == NETSRVMSG_MAP_STATE;
+}
+
+bool Server::acceptsMessage(int clientIndex, uint8_t type) const
+{
+	// in a running game, a guest with no player (a spectator, one choosing its place, one
+	// turned away) only joins, talks and reports its loading
+	const bool joiningOrTalking = type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST
+		|| type == NETSRVMSG_LOADING_STAGE || type == NETSRVMSG_TEST || type == NETSRVMSG_TAKE_SEAT
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_AGENT_STATE || type == NETSRVMSG_MAP_STATE;
+	if (clientIndex < 0 || (size_t)clientIndex >= clientPlayerObjects.size())
+		return false;
+	if (clientIndex > 0 && gameSet && getLevel() && !clientPlayerObjects[clientIndex] && !joiningOrTalking)
+		return false;
+	if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].refused)
+		return false;
+	// while the players load, nobody plays (the host neither): joining, talking and the loads
+	if (waitingForLoads && !joiningOrTalking)
+		return false;
+	return true;
+}
+
+void Server::applyClientMessage(int clientIndex, const std::string& data)
+{
+	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	// the messages that change the game are recorded (not the joining, the lobby, the
+	// loading stages)
+	if (recording && recording->file && !IsLocalMessage(type)) {
+		recording->flushRun();
+		fputc('M', recording->file);
+		const uint8_t client = (uint8_t)clientIndex;
+		const uint16_t length = (uint16_t)data.size();
+		fwrite(&client, 1, 1, recording->file);
+		fwrite(&length, 2, 1, recording->file);
+		fwrite(data.data(), 1, length, recording->file);
+	}
+	// test runs: "commandLog": "<file>" writes every message that gives orders or changes the
+	// game (as recorded, but not the agent state, chat, pause or speed), one hex line each, to
+	// compare the commands of two runs (a person's clicks against the agent's aimed actions)
+	if (static const std::string logPath = g_settings.value("commandLog", std::string()); !logPath.empty()
+		&& !IsLocalMessage(type) && type != NETSRVMSG_AGENT_STATE && type != NETSRVMSG_TEST
+		&& type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED
+		&& type != NETSRVMSG_MUSIC_COMPLETED && type != NETSRVMSG_CAMERA_PATH_ENDED) { // (timing, not input)
+		static FILE* log = fopen(logPath.c_str(), "w");
+		if (log) {
+			fprintf(log, "client %d type %d:", clientIndex, (int)type);
+			for (unsigned char c : data)
+				fprintf(log, " %02x", c);
+			fputc('\n', log);
+			fflush(log);
+		}
+	}
+	handlePacket(clientIndex, data);
 }
 
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
@@ -4483,6 +5036,11 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		}
 	}
 	clientInfos[clientIndex].name = name;
+	// a running lockstep game: on every peer, in its turn
+	if (lockNet && lockNet->host && clientIndex > 0)
+		for (const LockNet::Peer& p : lockNet->peers)
+			if (p.link == clientLinks[clientIndex])
+				lockNet->pending.push_back({ p.id, 'N', name.substr(0, 200) });
 	printf("Lobby: %s joined\n", name.c_str());
 	if (clientInfos[clientIndex].agent) {
 		NetPacketWriter chat(NETCLIMSG_TEST);
@@ -4510,6 +5068,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 		{
 			BinaryReader br(data.c_str());
 			uint8_t type = br.readUint8();
+			// a client with no player (a spectator, a replay's client that had none) only talks,
+			// joins and loads, as acceptsMessage lets a live one (a recording a spectator made
+			// holds its own client's messages)
+			if (!player && !IsLocalMessage(type) && type != NETSRVMSG_TEST && type != NETSRVMSG_AGENT_STATE
+				&& type != NETSRVMSG_TAKE_SEAT && type != NETSRVMSG_CHANGE_GAME_SPEED && type != NETSRVMSG_PAUSE)
+				return;
 
 			switch (type) {
 			case NETSRVMSG_TEST: {
@@ -4639,6 +5203,28 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				NetPacketWriter chat(NETCLIMSG_TEST);
 				chat.writeStringZ(info.name.substr(0, 150) + " joined the game");
 				sendToAll(chat);
+				break;
+			}
+			case NETSRVMSG_MAP_STATE: {
+				// what the guest has of the host's map (NetMaps.h): it has it, wants it sent, is asked, said no
+				const uint8_t state = br.readUint8();
+				const std::string hash = br.readStringZ();
+				if (hash != mapOfferHash || mapOfferHash.empty() || clientIndex <= 0)
+					break;
+				ClientInfo& info = clientInfos[clientIndex];
+				info.mapState = state;
+				if (state == NetMaps::STATE_WANT && !info.mapSending.package) {
+					if (!mapOfferPackage) {
+						auto package = std::make_shared<NetMaps::Package>();
+						if (NetMaps::Read(mapOfferGamePath, *package) && package->hash == mapOfferHash)
+							mapOfferPackage = package;
+					}
+					if (mapOfferPackage) {
+						info.mapSending = NetMaps::Sender();
+						info.mapSending.package = mapOfferPackage;
+						printf("Map: sending %s (%llu kB) to %s\n", mapOfferTitle.c_str(), (unsigned long long)(mapOfferBytes / 1024), info.name.c_str());
+					}
+				}
 				break;
 			}
 			case NETSRVMSG_LOBBY_REQUEST: {
@@ -4884,4 +5470,88 @@ void Server::freeDeletedObjects()
 	}
 	objToDelete = nullptr;
 	objToDeleteLast = nullptr;
+}
+
+// The host's map for the guests (NetMaps.h)
+void Server::setMapOffer(const std::string& level)
+{
+	mapOfferLevel = level;
+	const std::string gamePath = NetMaps::MapFolderOf(level);
+	if (gamePath == mapOfferGamePath && (!mapOfferHash.empty() || gamePath.empty()))
+		return;
+	const std::string hash = gamePath.empty() ? std::string() : NetMaps::LocalHash(gamePath);
+	if (gamePath == mapOfferGamePath && hash == mapOfferHash)
+		return;
+	mapOfferGamePath = gamePath;
+	mapOfferHash = hash;
+	mapOfferTitle = gamePath.substr(gamePath.find_last_of("\\/") + 1);
+	if (mapOfferTitle.size() > 6)
+		mapOfferTitle.resize(mapOfferTitle.size() - 6); // (".wkbai")
+	mapOfferPackage.reset();
+	mapOfferBytes = 0;
+	mapOfferTriedAt = SDL_GetTicks();
+	if (!hash.empty()) {
+		// (the size from the files; read again for the parts when a guest asks)
+		NetMaps::Package p;
+		if (NetMaps::Read(gamePath, p) && p.hash == hash) {
+			mapOfferBytes = p.bytes();
+			mapOfferPackage = std::make_shared<NetMaps::Package>(std::move(p));
+		}
+	}
+	for (ClientInfo& info : clientInfos) {
+		info.mapOffered = false;
+		info.mapState = -1;
+		info.mapSending = NetMaps::Sender();
+	}
+	if (!gamePath.empty())
+		printf("Map: offering %s to the guests (%s, %llu kB)\n", gamePath.c_str(), hash.empty() ? "not compiled yet" : hash.c_str(), (unsigned long long)(mapOfferBytes / 1024));
+}
+
+void Server::serveMaps()
+{
+	if (mapOfferGamePath.empty())
+		return;
+	// the host's own copy compiling still (the lobby's map just chosen): tried again each second
+	if (mapOfferHash.empty()) {
+		if (SDL_GetTicks() - mapOfferTriedAt < 1000)
+			return;
+		mapOfferTriedAt = SDL_GetTicks();
+		mapOfferGamePath.clear();
+		setMapOffer(std::string(mapOfferLevel));
+		if (mapOfferHash.empty())
+			return;
+	}
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
+		ClientInfo& info = clientInfos[i];
+		NetLink* link = clientLinks[i];
+		if (info.name.empty() || info.refused || !link)
+			continue;
+		if (!info.mapOffered) {
+			info.mapOffered = true;
+			link->send(NetPacket(NetMaps::OfferPacket(mapOfferGamePath, mapOfferTitle, mapOfferHash, mapOfferBytes)));
+		}
+		// (a few parts each tick: the lobby's and the game's own packets go on)
+		if (info.mapSending.package && !info.mapSending.done()) {
+			info.mapSending.pump(link, 96 * 1024);
+			if (info.mapSending.done())
+				printf("Map: %s sent to %s\n", mapOfferTitle.c_str(), info.name.c_str());
+		}
+	}
+}
+
+std::string Server::mapWaitingFor() const
+{
+	if (mapOfferGamePath.empty())
+		return {};
+	std::string names;
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
+		const ClientInfo& info = clientInfos[i];
+		if (info.name.empty() || info.refused || info.mapState == NetMaps::STATE_HAVE)
+			continue;
+		names += (names.empty() ? "" : ", ") + info.name;
+	}
+	if (names.empty())
+		return {};
+	// (the host's own copy still compiling: nothing offered yet)
+	return mapOfferHash.empty() ? "The map is still being compiled for the guests" : "Waiting for the map at " + names;
 }

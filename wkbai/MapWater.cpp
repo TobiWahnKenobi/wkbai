@@ -3,8 +3,11 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapWater.h"
+#include "util/DetMath.h"
 #include "terrain.h"
 #include "WaterDesign.h"
+#include "Tide.h"
+#include "Environment.h"
 #include "gfx/DiligentWaterfalls.h"
 #include <algorithm>
 #include <cmath>
@@ -42,7 +45,7 @@ namespace {
 	const char* Compass(float dx, float dz)
 	{
 		static const char* names[8] = { "east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east" };
-		float a = std::atan2(dz, dx) * 57.2957795f;
+		float a = dm::atan2(dz, dx) * 57.2957795f;
 		if (a < 0)
 			a += 360.0f;
 		return names[(int)std::lround(a / 45.0f) % 8];
@@ -220,7 +223,7 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 			int lastTile = -1;
 			for (size_t i = 0; i + 1 < w.points.size(); i++) {
 				const Vector3 a = w.points[i], b = w.points[i + 1];
-				const float len = std::hypot(b.x - a.x, b.z - a.z);
+				const float len = dm::hypot(b.x - a.x, b.z - a.z);
 				length += len;
 				const int steps = std::max(1, (int)std::ceil(len / 2.5f));
 				for (int s = 0; s < steps; s++) {
@@ -376,7 +379,7 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 			const float mx = (p.from.x + p.to.x) * 0.5f, mz = (p.from.z + p.to.z) * 0.5f;
 			bool drawn = false;
 			for (const json& f : falls)
-				drawn = drawn || std::hypot(f["at"][0].get<float>() - mx, f["at"][1].get<float>() - mz) <= 12.5f + 0.5f * std::hypot(p.to.x - p.from.x, p.to.z - p.from.z);
+				drawn = drawn || dm::hypot(f["at"][0].get<float>() - mx, f["at"][1].get<float>() - mz) <= 12.5f + 0.5f * dm::hypot(p.to.x - p.from.x, p.to.z - p.from.z);
 			if (!drawn)
 				warn("water: placed fall " + std::to_string(pi) + " at (" + Num(mx) + ", " + Num(mz) + ") draws nothing: no lower ground beside its lip");
 		}
@@ -418,15 +421,15 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 				// the exits it turns: the one nearest its point (within 60 m), else those on the
 				// side it points to
 				int turned = 0;
-				const float ca = std::cos(h.degrees / 57.2957795f), sa = std::sin(h.degrees / 57.2957795f);
+				const float ca = dm::cos(h.degrees / 57.2957795f), sa = dm::sin(h.degrees / 57.2957795f);
 				for (const Exit& e : exitList) {
 					static const float ox[4] = { 0, 0, -1, 1 }, oz[4] = { -1, 1, 0, 0 };
-					if (h.hasAt ? std::hypot(e.x - h.at.x, e.z - h.at.z) <= 60.0f : ox[e.side] * ca + oz[e.side] * sa > 0.3f)
+					if (h.hasAt ? dm::hypot(e.x - h.at.x, e.z - h.at.z) <= 60.0f : ox[e.side] * ca + oz[e.side] * sa > 0.3f)
 						turned++;
 				}
 				hj["exits"] = turned;
 				if (!turned)
-					warn("water: far-land hint " + std::to_string(hi) + " (a river " + Compass(std::cos(h.degrees / 57.2957795f), std::sin(h.degrees / 57.2957795f))
+					warn("water: far-land hint " + std::to_string(hi) + " (a river " + Compass(dm::cos(h.degrees / 57.2957795f), dm::sin(h.degrees / 57.2957795f))
 						+ (h.hasAt ? " from (" + Num(h.at.x) + ", " + Num(h.at.z) + ")" : std::string()) + ") finds no river leaving the map there");
 			}
 			if (h.kind == WaterDesign::FarHint::SEA)
@@ -440,4 +443,59 @@ json MapWater::Check(const Terrain& t, float seaLevel, std::vector<std::string>&
 		{ "dryWaterways", dryWays }, { "risingWaterways", risingWays }, { "dryRiverTiles", dryRiver }, { "waterfalls", falls.size() }, { "rapids", rapidsJ.size() },
 		{ "riverExits", exits.size() }, { "faults", faults } };
 	return out;
+}
+
+nlohmann::json MapWater::TideReport(Terrain& t, const EnvironmentSettings& s)
+{
+	using nlohmann::json;
+	json r;
+	const TideMap m = BuildTideMap(&t, s);
+	r["settings"] = { { "rangeM", s.tideRange >= 0.0f ? json(s.tideRange) : json("auto") }, { "lag", s.tideLag } };
+	if (!m.any()) {
+		r["tidal"] = false;
+		r["note"] = "no open sea (water reaching a good stretch of the map's edge): no tides; lakes and rivers have none";
+		return r;
+	}
+	r["tidal"] = true;
+	const WaterDesign* design = t.waterDesign.get();
+	json regions = json::array();
+	std::vector<int> tilesOf(TIDE_REGIONS, 0);
+	for (int z = 0; z < m.height; z++)
+		for (int x = 0; x < m.width; x++)
+			if (m.tidal(x, z))
+				tilesOf[m.region[(size_t)z * m.width + x]]++;
+	for (int i = 0; i < m.regions; i++) {
+		json g = { { "region", i }, { "letter", std::string(1, (char)('A' + i)) }, { "springRangeM", m.range[i] },
+			{ "neapRangeM", m.range[i] * (1.0f - TIDE_S2) / (1.0f + TIDE_S2) }, { "lag", m.lag[i] }, { "enclosed", m.enclosed[i] }, { "tidalTiles", tilesOf[i] } };
+		if (design && i < (int)design->seas.size())
+			g["name"] = design->seas[i].name;
+		regions.push_back(g);
+	}
+	r["regions"] = regions;
+	// spring low water: shape -1; neap low: -(1 + 0.37) / 2
+	const float neapLow = -0.5f * (1.0f + (1.0f - TIDE_S2) / (1.0f + TIDE_S2));
+	int tidal = 0, flatsSpring = 0, flatsNeap = 0, dries = 0, boatsLose = 0;
+	float most = 0.0f;
+	for (int z = t.edge; z < (int)t.height - (int)t.edge; z++)
+		for (int x = t.edge; x < (int)t.width - (int)t.edge; x++) {
+			const Terrain::Tile* tile = t.getTile(x, z);
+			if (!m.tidal(x, z) || !tile->fullOfWater || tile->slopedWater)
+				continue;
+			tidal++;
+			const float range = m.springRange(x, z);
+			most = std::max(most, range);
+			const float bed = std::min({ t.getVertex(x, z), t.getVertex(x + 1, z), t.getVertex(x, z + 1), t.getVertex(x + 1, z + 1) });
+			const float high = tile->waterLevel - bed;
+			flatsSpring += high > TIDE_WADE_DEPTH && high - range <= TIDE_WADE_DEPTH;
+			flatsNeap += high > TIDE_WADE_DEPTH && high + neapLow * range <= TIDE_WADE_DEPTH;
+			dries += high - range <= 0.0f;
+			boatsLose += high >= TIDE_BOAT_DRAFT && high - range < TIDE_BOAT_DRAFT;
+		}
+	r["tidalTiles"] = tidal;
+	r["mostSpringRangeM"] = most;
+	r["springLow"] = { { "flatsTiles", flatsSpring }, { "driesTiles", dries }, { "boatWaterLostTiles", boatsLose } };
+	r["neapLow"] = { { "flatsTiles", flatsNeap } };
+	r["about"] = "the map's sea level is spring high water; the tide only lowers it (two highs a game day, springs at new and full moon, neaps at the quarters: 37 %). "
+		"flats: too deep to wade at high water (1.5 m), wadeable at low; dries: the bed above the water at spring low; boatWaterLost: shallower than a boat's 0.8 m at spring low";
+	return r;
 }

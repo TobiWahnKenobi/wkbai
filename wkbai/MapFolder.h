@@ -29,6 +29,8 @@
 #pragma once
 
 #include <filesystem>
+#include <nlohmann/json.hpp>
+#include "Environment.h"
 #include <string>
 #include <vector>
 
@@ -39,7 +41,7 @@ struct Server;
 namespace MapFolder {
 	constexpr int FORMAT_VERSION = 1;
 	// the compiler's own version: a new one makes every cache stale
-	constexpr int COMPILER_VERSION = 5; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027)
+	constexpr int COMPILER_VERSION = 6; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027); 6: the compiler's math by dm:: (DetMath.h), the same map on every platform
 	constexpr int HAND_ZERO = 32768;
 
 	// whether a path names a map folder (ends in ".wkbai", with or without a slash)
@@ -48,6 +50,12 @@ namespace MapFolder {
 	// the user folder's saved\, the enabled mod folders, the game folder's saved\. Empty when there
 	// is none.
 	std::filesystem::path Resolve(const std::string& path);
+	// A multiplayer game's map from its host (NetMaps.h): Resolve gives this folder for the game
+	// path ("Maps\<name>.wkbai" or "Save_Games\<name>.wkbai") instead of this computer's own,
+	// until cleared (an empty folder: that one, ClearStandIns: all) when the game is over
+	void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder);
+	void ClearStandIns();
+	std::filesystem::path StandIn(const std::string& gamePath);
 	// the folder's game path: "Maps\<name>.wkbai" for one in saved\ (or a mod), else its full path
 	std::string GamePathOf(const std::filesystem::path& folder);
 	// the map folders there are ("<name>.wkbai"): in saved\Maps, the mods' Maps and the game
@@ -119,6 +127,10 @@ namespace MapFolder {
 	// map.json's environment.latitude (degrees north, negative south) set in a map folder, the
 	// rest of map.json as it is (the map editor's Save); false when map.json can't be read or written
 	bool SetLatitude(const std::filesystem::path& folder, float latitudeDeg);
+	// map.json's environment.tides set in a map folder (null: removed), and the tide settings a
+	// map.json gives (EnvironmentSettings' tide fields; the rest default)
+	bool SetTides(const std::filesystem::path& folder, const nlohmann::json& tides);
+	EnvironmentSettings TideSettingsOf(const nlohmann::json& mapJson);
 	// a new game on a map folder: each of those onto `settings` where it still has the lobby's
 	// default (a setting the lobby changed stays the lobby's); how many were applied
 	int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& settings);

@@ -679,6 +679,19 @@ bool Describe(const std::string& map, const std::string& png, json& out, std::st
 		water["checks"] = MapWater::Check(*t, SeaLevelFor(map), ww);
 		water["checks"]["warnings"] = ww;
 	}
+	// the tides (Tide.h): by the map's environment.tides (a map folder's; else the defaults)
+	{
+		EnvironmentSettings ts;
+		std::error_code ec;
+		const std::filesystem::path mj = std::filesystem::u8path(map) / "map.json";
+		if (std::filesystem::is_regular_file(mj, ec)) {
+			std::ifstream f(mj, std::ios::binary);
+			const json j = json::parse(f, nullptr, false);
+			if (!j.is_discarded())
+				ts = MapFolder::TideSettingsOf(j);
+		}
+		water["tides"] = MapWater::TideReport(*server.terrain, ts);
+	}
 	out["water"] = water;
 
 	// the materials: texture groups and terrains over the playable tiles

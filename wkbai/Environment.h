@@ -100,6 +100,14 @@ struct EnvironmentSettings {
 	// "windSeed" 1-16777215 (chosen when the game starts, QuickSkirmishMenu; 0 not chosen yet)
 	int wind = 0, windFrom = 0, windStrength = 0, windSeed = 0;
 	bool windVeers = true, windEffects = true;
+	// ebb and tide (Tide.h): "tides" 0 off (the sea stands at the map's level, as before), 1 on;
+	// "tideRange" an open coast's spring range in metres (below 0: TIDE_OPEN_RANGE, the map's
+	// own from map.json's environment.tides), "tideLag" the time of high water (0-1 of a half
+	// day); "tideRange0"-"tideRange7", "tideLag0"-"tideLag7" a sea region's (below 0: as the map's)
+	int tides = 0;
+	float tideRange = -1.0f, tideLag = 0.0f;
+	float tideRegionRange[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+	float tideRegionLag[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 	// the phase at a game time, 0..1 (0 new, 0.25 first quarter, 0.5 full, 0.75 third quarter)
 	float moonAge(float time) const;
 	// the time between changes in seconds (lo, hi); false: random, the season's length has it

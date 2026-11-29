@@ -2,6 +2,7 @@
 
 #include "MapFolder.h"
 #include "Climate.h"
+#include "util/DetMath.h"
 #include "MapAuthoring.h"
 #include "MapTerrain.h"
 #include "MapMaterials.h"
@@ -1119,7 +1120,7 @@ namespace {
 		auto slopeDeg = [&](float x, float z) {
 			const int tx = (int)(x / 5) + E, tz = (int)(z / 5) + E;
 			const float a = terrain.getVertex(tx, tz), b = terrain.getVertex(tx + 1, tz), c = terrain.getVertex(tx, tz + 1), d = terrain.getVertex(tx + 1, tz + 1);
-			return std::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
+			return dm::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
 		};
 		auto ok = [&](float x, float z, float maxSlope) {
 			if (x < 2 || z < 2 || x > pw - 2 || z > ph - 2) return false;
@@ -1282,7 +1283,7 @@ namespace {
 						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
 						const float gx = (Hv(x + 1, z) - Hv(x - 1, z)) / 10.0f, gz = (Hv(x, z + 1) - Hv(x, z - 1)) / 10.0f;
-						const float glen = std::sqrt(gx * gx + gz * gz), slope = std::atan(glen) * 57.2958f;
+						const float glen = std::sqrt(gx * gx + gz * gz), slope = dm::atan(glen) * 57.2958f;
 						float mean = 0;
 						for (int oz = -2; oz <= 2; oz++) for (int ox = -2; ox <= 2; ox++) mean += Hv(x + ox, z + oz);
 						const float curv = hv[i] - mean / 25.0f;
@@ -1490,7 +1491,7 @@ namespace {
 					for (int k = 0; k < size * 8 && (int)out.size() < size; k++) {
 						hs = ScatterHash(hs, (uint32_t)k, 5, 5);
 						const float a = ScatterUnit(hs) * 6.283f, d = ScatterUnit(ScatterHash(hs, 2, 2, 2)) * spread;
-						const float x = cx + std::cos(a) * d, z = cz + std::sin(a) * d;
+						const float x = cx + dm::cos(a) * d, z = cz + dm::sin(a) * d;
 						if (!ok(x, z, maxSlope) || !free(x, z, 3.5f)) continue;
 						bool clash = false;
 						for (auto& [ox, oz] : out) clash |= (ox - x) * (ox - x) + (oz - z) * (oz - z) < 3.5f * 3.5f;
@@ -1503,7 +1504,7 @@ namespace {
 					for (int k = 0; k < size * 6 && placed < size; k++) {
 						h = ScatterHash(h, (uint32_t)k, 5, 5);
 						const float a = ScatterUnit(h) * 6.283f, d = ScatterUnit(ScatterHash(h, 2, 2, 2)) * spread;
-						const float x = cx + std::cos(a) * d, z = cz + std::sin(a) * d;
+						const float x = cx + dm::cos(a) * d, z = cz + dm::sin(a) * d;
 						if (!ok(x, z, maxSlope) || !free(x, z, 3.5f)) continue;
 						place(x, z, h);
 						placed++;
@@ -1528,11 +1529,11 @@ namespace {
 								float d;
 								if (!fair) d = dmin + ScatterUnit(ScatterHash(rs, (uint32_t)b, (uint32_t)tries, 23)) * (dmax - dmin);
 								else d = ring == 0 ? dk : ring == 1 ? dk * ((tries & 1) ? 1.12f : 0.88f) : dmin + ScatterUnit(ScatterHash(rs, (uint32_t)b, (uint32_t)tries, 23)) * (dmax - dmin);
-								const float cx = bases[b].first + std::cos(a) * d, cz = bases[b].second + std::sin(a) * d;
+								const float cx = bases[b].first + dm::cos(a) * d, cz = bases[b].second + dm::sin(a) * d;
 								if (!ok(cx, cz, maxSlope) || !free(cx, cz, spread + 6)) continue;
 								bool nearer = true;
 								for (size_t o = 0; o < bases.size(); o++)
-									if (o != b && std::hypot(cx - bases[o].first, cz - bases[o].second) < d + spread) nearer = false;
+									if (o != b && dm::hypot(cx - bases[o].first, cz - bases[o].second) < d + spread) nearer = false;
 								if (!nearer) continue;
 								const auto spots = groupSpots(cx, cz, ScatterHash(rs, (uint32_t)b, (uint32_t)(gI * 1000 + tries), 27));
 								if (spots.empty() || (fair && (int)spots.size() < size)) continue;
@@ -1675,10 +1676,10 @@ namespace {
 			}
 			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs);
 			const float cx = centre->position.x, cz = centre->position.z;
-			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(std::hypot(cx - px, cz - pz) * 10) / 10.0 },
+			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(dm::hypot(cx - px, cz - pz) * 10) / 10.0 },
 				{ "quarter", (int)std::lround(centre->orientation.y / 1.5707964f) % 4 }, { "passed", site.found } };
 			// the door's side (the model's +z turned: (-sin y, cos y)) and the half size
-			const float dx = -std::sin(centre->orientation.y), dz = std::cos(centre->orientation.y);
+			const float dx = -dm::sin(centre->orientation.y), dz = dm::cos(centre->orientation.y);
 			float half = 7.5f;
 			if (cbp->footprint && !cbp->footprint->tiles.empty()) {
 				int x0 = 1 << 20, x1 = -(1 << 20), z0 = 1 << 20, z1 = -(1 << 20);
@@ -1712,7 +1713,7 @@ namespace {
 						const json& tw = in["toward"];
 						if (tw.is_number()) angle = tw.get<float>() * 3.14159265f / 180.0f;
 						else if (tw.is_string() && (tw.get<std::string>() == "centre" || tw.get<std::string>() == "away")) {
-							angle = std::atan2(ad / 2 - cz, aw / 2 - cx);
+							angle = dm::atan2(ad / 2 - cz, aw / 2 - cx);
 							if (tw.get<std::string>() == "away") angle += 3.14159265f;
 						}
 					}
@@ -1735,7 +1736,7 @@ namespace {
 					}
 					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs);
 					placedJ.push_back({ { "blueprint", name }, { "id", b->id }, { "at", { b->position.x, b->position.z } },
-						{ "fromCentreM", std::lround(std::hypot(b->position.x - cx, b->position.z - cz)) } });
+						{ "fromCentreM", std::lround(dm::hypot(b->position.x - cx, b->position.z - cz)) } });
 					placedN++;
 				}
 			}
@@ -1763,7 +1764,7 @@ namespace {
 					for (int r = 0; r <= 24 && !done; r++)
 						for (int a = 0; a < std::max(1, r * 6) && !done; a++) {
 							const float an = a * 6.2831853f / std::max(1, r * 6);
-							const float x = tx + std::cos(an) * r, z = tz + std::sin(an) * r;
+							const float x = tx + dm::cos(an) * r, z = tz + dm::sin(an) * r;
 							if (!freeSpot(x, z)) continue;
 							madeObjs.push_back(ps.add(takeId(), peasant, player, Vector3(x, terrain.getHeight(x, z), z), centre->orientation));
 							stood.push_back({ x, z });
@@ -2069,6 +2070,8 @@ namespace {
 		}
 		// the water by intent (MapWater.h): leaks, puddles, rising and dry rivers, the falls drawn
 		report["water"] = MapWater::Check(t, MapWater::SeaLevelOf(m.raw), warnings);
+		// the tides (Tide.h): the ranges by sea region, the flats and the boats' water at low water
+		report["tides"] = MapWater::TideReport(t, TideSettingsOf(m.raw));
 		// the ground by rule (MapMaterials.h): materials per vertex, then the edge-rule solver; the
 		// hand tiles stay
 		if (byMaterials) {
@@ -2178,6 +2181,45 @@ bool ReadPng16(const std::filesystem::path& path, int& width, int& height, std::
 	return true;
 }
 
+namespace {
+	// the map folders a game plays from elsewhere (NetMaps::Use), by game path in lower case
+	std::mutex g_standInMutex;
+	std::map<std::string, fs::path> g_standIns;
+	std::string StandInKey(std::string p)
+	{
+		p = Backslashes(StripSlash(p));
+		if (StartsWithCI(p, "Save_Games\\"))
+			p = "Maps\\" + p.substr(11);
+		for (char& c : p)
+			c = (char)tolower((unsigned char)c);
+		return p;
+	}
+}
+
+void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (folder.empty())
+		g_standIns.erase(StandInKey(gamePath));
+	else
+		g_standIns[StandInKey(gamePath)] = folder;
+}
+
+void ClearStandIns()
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	g_standIns.clear();
+}
+
+std::filesystem::path StandIn(const std::string& gamePath)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (g_standIns.empty())
+		return {};
+	auto it = g_standIns.find(StandInKey(gamePath));
+	return it == g_standIns.end() ? fs::path() : it->second;
+}
+
 bool IsMapPath(const std::string& path)
 {
 	const std::string p = StripSlash(path);
@@ -2193,6 +2235,9 @@ std::filesystem::path Resolve(const std::string& path)
 		return fs::is_directory(asIs, ec) ? asIs : fs::path();
 	if (StartsWithCI(p, "Save_Games\\") || StartsWithCI(p, "Save_Games/"))
 		p = "Maps\\" + p.substr(11);
+	// a multiplayer game's map from its host (NetMaps.h): the copy, not this computer's own
+	if (const fs::path standIn = StandIn(p); !standIn.empty())
+		return standIn;
 	const fs::path rel = PathFromUtf8(portablePath(p));
 	std::vector<fs::path> candidates{ g_userPath / "saved" / rel };
 	const auto& mods = GetMods();
@@ -2295,6 +2340,9 @@ bool IsFresh(const std::filesystem::path& folder)
 {
 	std::string stored;
 	std::error_code ec;
+	// a copy from a multiplayer host (NetMaps::Store): loaded as it came, never compiled here
+	if (fs::exists(folder / "build" / "received.hash", ec))
+		return fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 	return ReadAll(folder / "build" / "inputs.hash", stored) && Trimmed(stored) == InputsHash(folder)
 		&& fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 }
@@ -2806,6 +2854,77 @@ Result SaveFromEditor(Server& server, const Terrain* clientTerrain, const std::f
 	return r;
 }
 
+// map.json's environment.tides (Tide.h): "on", "range" (an open coast's spring range, m),
+// "lag" (the time of high water, 0-1 of a half day), "regions": [{ "region": 0-7 or "A"-"H",
+// "range", "lag" }] (a sea region's, as the water design paints them)
+static void TideDefaults(const json& e, std::vector<std::pair<std::string, float>>& out)
+{
+	if (!e.contains("tides") || !e["tides"].is_object())
+		return;
+	const json& t = e["tides"];
+	if (t.contains("on") && t["on"].is_boolean())
+		out.emplace_back("tides", t["on"].get<bool>() ? 1.0f : 0.0f);
+	if (t.contains("range") && t["range"].is_number())
+		out.emplace_back("tideRange", t["range"].get<float>());
+	if (t.contains("lag") && t["lag"].is_number())
+		out.emplace_back("tideLag", t["lag"].get<float>());
+	if (t.contains("regions") && t["regions"].is_array())
+		for (const json& r : t["regions"]) {
+			if (!r.is_object() || !r.contains("region"))
+				continue;
+			int i = -1;
+			const json& k = r["region"];
+			if (k.is_number_integer())
+				i = k.get<int>();
+			else if (k.is_string() && k.get<std::string>().size() == 1)
+				i = toupper((unsigned char)k.get<std::string>()[0]) - 'A';
+			if (i < 0 || i > 7)
+				continue;
+			if (r.contains("range") && r["range"].is_number())
+				out.emplace_back("tideRange" + std::to_string(i), r["range"].get<float>());
+			if (r.contains("lag") && r["lag"].is_number())
+				out.emplace_back("tideLag" + std::to_string(i), r["lag"].get<float>());
+		}
+}
+
+EnvironmentSettings TideSettingsOf(const json& mapJson);
+// (the header's plain json; here the ordered one)
+EnvironmentSettings TideSettingsOf(const nlohmann::json& plain)
+{
+	return TideSettingsOf(json::parse(plain.dump()));
+}
+
+EnvironmentSettings TideSettingsOf(const json& mapJson)
+{
+	EnvironmentSettings s;
+	std::vector<std::pair<std::string, float>> pairs;
+	if (mapJson.is_object() && mapJson.contains("environment") && mapJson["environment"].is_object())
+		TideDefaults(mapJson["environment"], pairs);
+	for (const auto& [name, value] : pairs)
+		s.apply(name, value);
+	return s;
+}
+
+bool SetTides(const fs::path& folder, const nlohmann::json& plain)
+{
+	const json tides = plain.is_null() ? json() : json::parse(plain.dump());
+	std::string text;
+	if (!ReadAll(folder / "map.json", text))
+		return false;
+	json j = json::parse(text, nullptr, false);
+	if (j.is_discarded() || !j.is_object())
+		return false;
+	if (!j.contains("environment") || !j["environment"].is_object())
+		j["environment"] = json::object();
+	if (tides.is_null())
+		j["environment"].erase("tides");
+	else
+		j["environment"]["tides"] = tides;
+	std::ofstream f(folder / "map.json", std::ios::binary);
+	f << j.dump(1) << "\n";
+	return (bool)f;
+}
+
 std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath)
 {
 	std::vector<std::pair<std::string, float>> out;
@@ -2869,6 +2988,7 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 			else
 				printf("Map folder: %s: map.json's environment.climate is no climate (%s); classic\n", mapPath.c_str(), c.dump().c_str());
 		}
+		TideDefaults(e, out);
 		if (const json s = e.value("seasons", json::object()); s.is_object()) {
 			if (s.contains("on"))
 				out.emplace_back("seasons", s["on"].get<bool>() ? 1.0f : 0.0f);
@@ -2965,6 +3085,11 @@ int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& se
 		if (n == "weatherMaxChange") return (float)s.weatherMaxChange;
 		if (n == "weatherTypes") return (float)s.weatherTypes;
 		if (n == "latitude") return s.latitude;
+		if (n == "tides") return (float)s.tides;
+		if (n == "tideRange") return s.tideRange;
+		if (n == "tideLag") return s.tideLag;
+		if (n.size() == 10 && n.compare(0, 9, "tideRange") == 0) return s.tideRegionRange[std::clamp(n[9] - '0', 0, 7)];
+		if (n.size() == 8 && n.compare(0, 7, "tideLag") == 0) return s.tideRegionLag[std::clamp(n[7] - '0', 0, 7)];
 		return -12345.0f;
 	};
 	const EnvironmentSettings lobbyDefault;

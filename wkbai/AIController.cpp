@@ -89,11 +89,12 @@ ServerGameObject* AIController::launchWave(const std::vector<ServerGameObject*>&
 	const GameObjBlueprint* columnBp = gs->findBlueprint(Tags::GAMEOBJCLASS_FORMATION, "Column");
 	const int moveCommand = gs->commands.names.getIndex("Move");
 	if (Server::instance->aiWaveFormations && !gather && columnBp && moveCommand >= 0 && (away.x != 0.0f || away.z != 0.0f)) {
-		std::map<const GameObjBlueprint*, std::vector<ServerGameObject*>> byType;
+		// (by the type's id: an order by address would differ from machine to machine)
+		std::map<uint32_t, std::vector<ServerGameObject*>> byType;
 		for (ServerGameObject* unit : members)
 			if (!isEngine(unit))
-				byType[unit->blueprint].push_back(unit);
-		for (auto& [bp, units] : byType) {
+				byType[unit->blueprint->getFullId()].push_back(unit);
+		for (auto& [type, units] : byType) {
 			if (units.size() < 4)
 				continue;
 			ServerGameObject* formation = Server::instance->spawnObject(columnBp, army, {}, {});
@@ -1102,7 +1103,7 @@ void AIController::update()
 		bool ok = true;
 		for (int r = 0; r < 3; r++) {
 			// as canAffordObject: an AI's food kept back for the winter (wkbai's seasons) counts as spent
-			const float reserve = RES_ITEMS[r] == Tags::PDITEM_FOOD ? player->aiController.winterReserve : 0.0f;
+			const float reserve = (RES_ITEMS[r] == Tags::PDITEM_FOOD ? player->aiController.winterReserve : 0.0f) + player->aiController.ministryReserve(r);
 			if (cost[r] > 0.0f && player->getItem(RES_ITEMS[r]) < cost[r] + reserve) {
 				ok = false;
 				if (reserving)

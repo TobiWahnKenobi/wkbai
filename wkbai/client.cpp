@@ -241,10 +241,21 @@ void Client::tick()
 		dbgNumMessagesPerTick = 0;
 
 		int pcnt = 1000000; //100;
-		while (serverLink->available() && (pcnt--)) {
+		while (serverLink->available() && (pcnt--) && lockstepBegin.empty() && lockstepPrepare.empty()) {
 			NetPacket packet = serverLink->receive();
 			BinaryReader br(packet.data.c_str());
 			uint8_t type = br.readUint8();
+			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
+			// after it is for its server
+			if (type == NETCLIMSG_LOCKSTEP) {
+				if (packet.data.size() > 2 && packet.data[1] == 'B')
+					lockstepBegin = packet.data.substr(2);
+				else if (packet.data.size() > 2 && packet.data[1] == 'P')
+					lockstepPrepare = packet.data.substr(2);
+				else if (packet.data.size() >= 2 && packet.data[1] == 'F')
+					lockstepFile = packet.data.substr(2);
+				continue;
+			}
 			++dbgNumMessagesPerTick;
 
 			switch (type) {
@@ -312,6 +323,7 @@ void Client::tick()
 				ClientGameObject *obj = createObject(blueprint, objid);
 				obj->subtype = subtype;
 				obj->appearance = appear;
+				blueprint->clientChanges++; // (a group of its blueprint has one more)
 				if (needsTick(blueprint))
 					tickMark(obj);
 				if (blueprint->bpClass == Tags::GAMEOBJCLASS_LEVEL)
@@ -332,7 +344,7 @@ void Client::tick()
 					treeMemory->beforeTreeChange(this, obj);
 				if (obj) {
 					obj->items[index] = value;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -346,7 +358,8 @@ void Client::tick()
 					vec.erase(std::remove(vec.begin(), vec.end(), obj), vec.end()); // is order important?
 				}
 				obj->parent = newParent;
-				obj->forestDirty = true;
+				obj->markForest();
+				obj->blueprint->clientChanges++; // (out of one group, into another)
 				if (newParent)
 					newParent->children[obj->blueprint].push_back(obj);
 				break;
@@ -371,6 +384,9 @@ void Client::tick()
 					// a local server's terrain is the client's own only if it is the same object
 					if (terrain && i < terrain->vertices.size() && !(Server::instance && Server::instance->terrain == terrain))
 						terrain->setHeightSteps((int)i, steps);
+					// (the vertices that changed: only their tiles drawn anew)
+					if (cliInterface && terrain && i < terrain->vertices.size())
+						cliInterface->heightChanged((int)(i % (terrain->width + 1)), (int)(i / (terrain->width + 1)), terrain->width + 1, terrain->height + 1);
 				}
 				if (cliInterface)
 					cliInterface->terrainHeightsChanged = true;
@@ -395,7 +411,7 @@ void Client::tick()
 					if (treeMemory)
 						treeMemory->beforeTreeChange(this, obj);
 					obj->orientation = ori;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -408,7 +424,7 @@ void Client::tick()
 						treeMemory->beforeTreeChange(this, obj);
 					obj->subtype = subtype;
 					obj->appearance = appear;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -418,7 +434,7 @@ void Client::tick()
 				info("Object %u changed its color to %u\n", objid, color);
 				if (ClientGameObject *obj = findObject(objid)) {
 					obj->color = color;
-					obj->forestDirty = true;
+					obj->markForest();
 					forestEpoch++; // (a player's: its trees' colour)
 				}
 				break;
@@ -441,7 +457,7 @@ void Client::tick()
 					obj->animClamped = br.readUint8();
 					obj->animSynchronizedTask = br.readUint32();
 					obj->animSpeed = br.readFloat();
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -453,7 +469,7 @@ void Client::tick()
 				float speed = br.readFloat();
 				if (ClientGameObject *obj = findObject(objid)) {
 					obj->movement.startMovement(src, dst, startTime, speed);
-					obj->forestDirty = true;
+					obj->markForest();
 					tickMark(obj);
 				}
 				break;
@@ -462,7 +478,7 @@ void Client::tick()
 				uint32_t objid = br.readUint32();
 				if (ClientGameObject *obj = findObject(objid)) {
 					obj->movement.stopMovement();
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -475,6 +491,7 @@ void Client::tick()
 					// remove from parent's children
 					auto &vec = obj->parent->children.at(obj->blueprint);
 					vec.erase(std::find(vec.begin(), vec.end(), obj));
+					obj->blueprint->clientChanges++; // (its group has one less)
 					// remove from ID map
 					idmapErase(obj->id);
 					// delete the object, bye!
@@ -496,10 +513,12 @@ void Client::tick()
 					vec.erase(std::find(vec.begin(), vec.end(), obj));
 					// add it back at the correct blueprint key
 					obj->parent->children[postbp].push_back(obj);
+					obj->blueprint->clientChanges++; // (the old group has one less; markForest below: the new)
 					// now converted!
 					const GameObjBlueprint* prevbp = obj->blueprint;
 					obj->blueprint = postbp;
-					obj->forestDirty = true;
+					obj->markForest();
+					postbp->clientChanges++;
 					if (needsTick(postbp))
 						tickMark(obj);
 					// the footprint: the old one freed, the new one taken (as the server's)
@@ -673,7 +692,7 @@ void Client::tick()
 				const bool on = br.readUint8() != 0;
 				if (ClientGameObject* obj = findObject(objid)) {
 					obj->shadowSwitch = on ? 1 : 0;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -746,7 +765,7 @@ void Client::tick()
 					if (treeMemory)
 						treeMemory->beforeTreeChange(this, obj);
 					obj->scale = scale;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -793,7 +812,7 @@ void Client::tick()
 					if (treeMemory && obj->flags != flags)
 						treeMemory->beforeTreeChange(this, obj);
 					obj->flags = flags;
-					obj->forestDirty = true;
+					obj->markForest();
 				}
 				break;
 			}
@@ -880,7 +899,7 @@ void Client::tick()
 				br.readTo(objid, initPos, initVel, startTime);
 				ClientGameObject* obj = findObject(objid);
 				obj->trajectory.start(initPos, initVel, startTime);
-				obj->forestDirty = true;
+				obj->markForest();
 				tickMark(obj);
 				break;
 			}
@@ -1236,6 +1255,26 @@ void Client::tick()
 				}
 				break;
 			}
+			case NETCLIMSG_TIDE: {
+				// the tides (Tide.h): the settings the level is worked out from (EnvironmentView)
+				EnvironmentSettings& es = environmentSettings;
+				es.tides = br.readUint8() ? 1 : 0;
+				es.dayLengthMin = br.readUint16();
+				es.startHour = br.readUint8();
+				es.dayShift = br.readFloat();
+				es.startSeason = br.readUint8();
+				es.moonPhase = br.readUint8();
+				es.moonStart = br.readFloat();
+				es.tideRange = br.readFloat();
+				es.tideLag = br.readFloat();
+				for (int r = 0; r < 8; r++) {
+					es.tideRegionRange[r] = br.readFloat();
+					es.tideRegionLag[r] = br.readFloat();
+				}
+				tideActive = es.tides != 0;
+				tideSerial++;
+				break;
+			}
 			case NETCLIMSG_WIND: {
 				const uint8_t flags = br.readUint8();
 				EnvironmentSettings& es = environmentSettings;
@@ -1378,6 +1417,21 @@ void Client::tick()
 				printf("Client: watching the game\n");
 				break;
 			}
+			case NETCLIMSG_MAP_OFFER: {
+				// the host's map (NetMaps.h): the menu asks its player, if this computer lacks it
+				MapOffer o;
+				o.gamePath = br.readStringZ();
+				o.title = br.readStringZ();
+				o.hash = br.readStringZ();
+				const uint32_t low = br.readUint32(), high = br.readUint32();
+				o.bytes = (uint64_t)high << 32 | low;
+				o.serial = mapOffer.serial + 1;
+				mapOffer = o;
+				break;
+			}
+			case NETCLIMSG_MAP_FILE:
+				mapReceiver.add(packet.data.substr(1));
+				break;
 			case NETCLIMSG_LOBBY_STATE: {
 				const uint8_t part = br.readUint8(), parts = br.readUint8();
 				if (part == 0)
@@ -1433,6 +1487,10 @@ void Client::sendTakeSeat(uint32_t playerId) {
 	NetPacketWriter packet(NETSRVMSG_TAKE_SEAT);
 	packet.writeUint32(playerId);
 	serverLink->send(packet);
+}
+
+void Client::sendMapState(uint8_t state, const std::string& hash) {
+	serverLink->send(NetPacket(NetMaps::StatePacket(state, hash)));
 }
 
 void Client::sendLobbyRequest(const std::string& request) {
@@ -1699,6 +1757,13 @@ ClientGameObject * Client::createObject(const GameObjBlueprint * blueprint, uint
 	return obj;
 }
 
+void ClientGameObject::markForest()
+{
+	forestDirty = true;
+	if (blueprint && blueprint->clientStillGroups && Client::instance)
+		Client::instance->forestMarks.push_back(id);
+}
+
 bool Client::needsTick(const GameObjBlueprint* bp)
 {
 	return bp && (bp->perpendicularToLandscape || !bp->soundFromAnimations.empty());
@@ -1708,7 +1773,7 @@ void ClientGameObject::updatePosition(const Vector3& newposition)
 {
 	// TODO: Generalize with server equivalent instead of duplicating code
 	Client* prog = Client::instance;
-	forestDirty = true;
+	markForest();
 	Vector3 oldposition = position;
 	position = newposition;
 	if (prog->tiles) {

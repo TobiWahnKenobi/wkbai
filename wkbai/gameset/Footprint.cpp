@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Footprint.h"
+#include "../util/DetMath.h"
 #include <cstdlib>
 #include "gameset.h"
 #include "../util/GSFileParser.h"
@@ -60,8 +61,8 @@ void Footprint::parse(GSFileParser& gsf, GameSet& gs)
 
 std::pair<float, float> Footprint::rotateOrigin(float angle) const
 {
-	int rotx = (int)std::round(std::cos(angle));
-	int rotz = (int)std::round(std::sin(angle));
+	int rotx = (int)std::round(dm::cos(angle));
+	int rotz = (int)std::round(dm::sin(angle));
 	float x = rotx * originX - rotz * originZ;
 	float z = rotx * originZ + rotz * originX;
 	return { x,z };
@@ -69,8 +70,8 @@ std::pair<float, float> Footprint::rotateOrigin(float angle) const
 
 std::pair<int, int> Footprint::TileOffset::rotate(float angle) const
 {
-	int rotx = (int)std::round(std::cos(angle));
-	int rotz = (int)std::round(std::sin(angle));
+	int rotx = (int)std::round(dm::cos(angle));
+	int rotz = (int)std::round(dm::sin(angle));
 	int x = rotx * offsetX - rotz * offsetZ;
 	int z = rotx * offsetZ + rotz * offsetX;
 	return { x,z };

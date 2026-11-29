@@ -145,6 +145,12 @@ struct GameSet
 		GSVERSION_WKBATTLES = 2,
 	};
 	int version = 0;
+	// a hash of every game set file as parseFile read it, in that order (Server::simFingerprint)
+	uint64_t sourceHash = 0x9E3779B97F4A7C15ull;
+	// the AI Generals' files as read (Warrior Kings Game Set\AI Generals\*.gsf: the AI General
+	// Editor's, a host's): name -> text. A save game keeps them (its "generals" section), so that
+	// the game goes on with the generals it started with, whatever the folder has by then
+	std::map<std::string, std::string> aiGeneralFiles;
 
 	IndexedStringList gsfFileList;
 	// LINK_GAME_SET targets that don't exist ("<file> (linked from <file>)"), skipped while loading

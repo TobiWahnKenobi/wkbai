@@ -3,6 +3,8 @@
 // Licensed under the GNU General Public License 3
 
 #include "MovementController.h"
+#include "util/DetMath.h"
+#include "Tide.h"
 #include "server.h"
 #include "Pathfinding.h"
 #include "NNSearch.h"
@@ -436,6 +438,16 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 		const bool waterUnit = blueprint->canWalkOnWater() && blueprint->bpClass != Tags::GAMEOBJCLASS_FORMATION;
 		if (waterUnit && !trnTile->fullOfWater)
 			return true;
+		// ebb and tide (Tide.h, off by default): a tidal tile's water is lower by the tide now;
+		// a boat runs aground in less than TIDE_BOAT_DRAFT, and the land units walk over the
+		// flats it leaves wadeable (whatever the sea bed's texture: below)
+		float tideDepth = 0.0f;
+		const bool tidal = trn->tide && trnTile->fullOfWater && !trnTile->slopedWater && trn->tide->tidal(trn->edge + tx, trn->edge + tz);
+		if (tidal) {
+			tideDepth = trnTile->waterLevel + trn->tideOffset(trn->edge + tx, trn->edge + tz) - *minH;
+			if (waterUnit && tideDepth < TIDE_BOAT_DRAFT)
+				return true;
+		}
 		// frozen over (wkbai's weather, off by default): boats held fast, the others walk on it
 		// whatever the bed's texture, depth or slope
 		// (the sea only near its coasts, as far as the winter is hard: Terrain::frozenAt)
@@ -467,7 +479,19 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 				if (const int ov = WaterOverlayClass(trn, tx, tz))
 					terrain = ov == 2 ? deep : shallow;
 			}
-			if (terrain >= 0 && terrain < (int)passable->size() && !(*passable)[terrain])
+			// (the tide's flats: the sea bed's water textures walked on while wadeable)
+			bool flats = false;
+			if (!waterUnit && tidal && tideDepth <= TIDE_WADE_DEPTH) {
+				static uint64_t ofFlats = 0;
+				static int shallowT = -1, deepT = -1;
+				if (ofFlats != server->gameSet->serial) {
+					ofFlats = server->gameSet->serial;
+					shallowT = server->gameSet->terrains.names.getIndex("Shallow Water");
+					deepT = server->gameSet->terrains.names.getIndex("Water");
+				}
+				flats = terrain >= 0 && (terrain == shallowT || terrain == deepT);
+			}
+			if (!flats && terrain >= 0 && terrain < (int)passable->size() && !(*passable)[terrain])
 				return true;
 		}
 
@@ -475,14 +499,14 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 		// off water textures); a type that may traverse "Water" wades through any depth
 		if (!waterUnit && trnTile->fullOfWater && !blueprint->wades()) {
 			// (a sloped river: by its corners, Terrain::waterDepthAt; level water as it always was)
-			if ((trnTile->slopedWater ? trn->waterDepthAt(trn->edge + tx, trn->edge + tz) : trnTile->waterLevel - *minH) > 1.5f)
+			if ((trnTile->slopedWater ? trn->waterDepthAt(trn->edge + tx, trn->edge + tz) : tidal ? tideDepth : trnTile->waterLevel - *minH) > 1.5f)
 				return true;
 		}
 
 		// the type's steepest slope (MAX_GRADIENT, WKB.exe 0x5953a0; the game set gives most 45
 		// degrees, rams and big engines 30, without it 90): the tile's corners over its 5 m
 		if (!waterUnit && blueprint->maxGradient < 89.9f
-			&& *maxH - *minH > 5.0f * std::tan(blueprint->maxGradient * 3.14159265f / 180.0f))
+			&& *maxH - *minH > 5.0f * dm::tan(blueprint->maxGradient * 3.14159265f / 180.0f))
 			return true;
 	}
 
@@ -533,7 +557,7 @@ Vector3 MovementController::nearestValidSpot(ServerGameObject* object, const Vec
 		for (int i = 0; i < count; i++) {
 			const int k = (i + 1) / 2;
 			const float a = facing + (i % 2 ? 1.0f : -1.0f) * 6.2831853f * k / count;
-			const Vector3 p = position + Vector3(std::sin(a), 0.0f, -std::cos(a)) * radius;
+			const Vector3 p = position + Vector3(dm::sin(a), 0.0f, -dm::cos(a)) * radius;
 			if (valid(p))
 				return at(p);
 		}
@@ -795,7 +819,7 @@ namespace {
 		}
 		if (!r.fromField && g_slopeCost && g_riseData && r.object.get()) {
 			const float* rise = g_riseData;
-			const float limit = 5.0f * std::tan(std::min(r.object.get()->blueprint->maxGradient, 89.0f) * 0.5f * 3.14159265f / 180.0f);
+			const float limit = 5.0f * dm::tan(std::min(r.object.get()->blueprint->maxGradient, 89.0f) * 0.5f * 3.14159265f / 180.0f);
 			const auto* t = r.threat;
 			r.tiles = Pathfinding::DoPathfinding(r.start, r.searchEnd, pred, heuristic, w, h,
 				[t, w, rise, limit](Pathfinding::PFPos p) { const size_t i = (size_t)p.z * w + p.x; return (t ? (int)(*t)[i] : 0) + (rise[i] > limit ? 20 : 0); });
@@ -1035,6 +1059,13 @@ Vector3 MovementController::startMovement(const Vector3& destination)
 	//m_pathNodes = { destination };
 
 	m_requested = destination;
+	// debugging: WKB_TRACE_FREESPOT=<unit id>: that unit's walks asked for too
+	static const uint32_t traced = getenv("WKB_TRACE_FREESPOT") ? (uint32_t)atoi(getenv("WKB_TRACE_FREESPOT")) : 0;
+	if (traced && m_object && m_object->id == traced) {
+		extern std::atomic<const char*> g_simPhase;
+		const char* phase = g_simPhase;
+		printf("WALK unit %u t=%a to %a %a (phase %s)\n", m_object->id, Server::instance->timeManager.currentTime, destination.x, destination.z, phase ? phase : "");
+	}
 	// a search still pending is dropped (it is applied only with this ticket)
 	m_ticket++;
 	m_pending = false;
@@ -1176,10 +1207,10 @@ static void SmoothTurns(ServerGameObject* obj, std::vector<Vector3>& nodes)
 	// the start, from the facing
 	if (bp->wheelOnFacing) {
 		const float yaw = obj->orientation.y;
-		Vector3 h(std::sin(yaw), 0.0f, -std::cos(yaw));
+		Vector3 h(dm::sin(yaw), 0.0f, -dm::cos(yaw));
 		const Vector3 to = flat(pts[1] - pts[0]);
 		const float cross = h.x * to.z - h.z * to.x, dot = h.x * to.x + h.z * to.z;
-		const float phi = std::atan2(cross, dot);
+		const float phi = dm::atan2(cross, dot);
 		float r = std::min(ideal, 0.5f * to.len2xz());
 		if (std::abs(phi) > 0.2f && r >= minimum) {
 			const float side = phi > 0.0f ? 1.0f : -1.0f;
@@ -1197,9 +1228,9 @@ static void SmoothTurns(ServerGameObject* obj, std::vector<Vector3>& nodes)
 					const Vector3 tq = flat(pts[1]) - flat(q);
 					if ((t.x * tq.z - t.z * tq.x) * side <= 0.0f && t.x * tq.x + t.z * tq.z > 0.0f) { ok = true; break; } // facing it now
 					swept += STEP;
-					const float a0 = std::atan2(rq.z, rq.x) + side * STEP;
+					const float a0 = dm::atan2(rq.z, rq.x) + side * STEP;
 					const Vector3 before = q;
-					q = Vector3(c.x + std::cos(a0) * r, pts[0].y, c.z + std::sin(a0) * r);
+					q = Vector3(c.x + dm::cos(a0) * r, pts[0].y, c.z + dm::sin(a0) * r);
 					if (!free(q) || !freeLine(before, q)) break;
 					arc.push_back(q);
 				}
@@ -1215,8 +1246,8 @@ static void SmoothTurns(ServerGameObject* obj, std::vector<Vector3>& nodes)
 		const float l1 = d1.len2xz(), l2 = d2.len2xz();
 		if (l1 < 0.01f || l2 < 0.01f) { out.push_back(b); continue; }
 		d1 = d1 * (1.0f / l1); d2 = d2 * (1.0f / l2);
-		const float theta = std::acos(std::clamp(d1.x * d2.x + d1.z * d2.z, -1.0f, 1.0f));
-		const float half = std::tan(theta * 0.5f);
+		const float theta = dm::acos(std::clamp(d1.x * d2.x + d1.z * d2.z, -1.0f, 1.0f));
+		const float half = dm::tan(theta * 0.5f);
 		if (theta < 0.15f || theta > 2.8f) { out.push_back(b); continue; }
 		float r = ideal;
 		const float maxT = 0.5f * std::min(l1, l2);
@@ -1233,7 +1264,7 @@ static void SmoothTurns(ServerGameObject* obj, std::vector<Vector3>& nodes)
 		const Vector3 r0 = p1 - centre;
 		for (int j = 0; j <= k && ok; j++) {
 			const float ang = side * theta * j / k;
-			const float cs = std::cos(ang), sn = std::sin(ang);
+			const float cs = dm::cos(ang), sn = dm::sin(ang);
 			Vector3 q(centre.x + r0.x * cs - r0.z * sn, b.y, centre.z + r0.x * sn + r0.z * cs);
 			ok = free(q) && (arc.empty() || freeLine(arc.back(), q));
 			arc.push_back(q);

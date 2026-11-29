@@ -4,6 +4,7 @@
 
 #pragma once
 #include <atomic>
+#include <functional>
 #include <deque>
 #include <filesystem>
 #include <mutex>
@@ -28,6 +29,9 @@
 #include "UnitHistory.h"
 #include "Ministries.h"
 #include "IntensityMaps.h"
+#include "network.h"
+#include "NetMaps.h"
+#include <nlohmann/json.hpp>
 
 struct GameSet;
 struct GSFileParser;
@@ -223,6 +227,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		std::string buildChallenge, buildAnswer, pendingHello;
 		bool buildAnswered = false;
 		bool agent = false; // agent control on at this client (NETSRVMSG_AGENT_STATE)
+		// the host's map (NetMaps.h): offered to it, what it said it has (NETSRVMSG_MAP_STATE,
+		// NetMaps::State; -1 nothing yet), the parts being sent
+		bool mapOffered = false;
+		int mapState = -1;
+		NetMaps::Sender mapSending;
 	};
 	std::vector<ClientInfo> clientInfos;
 
@@ -242,6 +251,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// Loads a wkbai save file (SaveFile.h), or an original save game or level (the world alone;
 	// an older wkbai save's side files <save>.ai.txt, .env.txt, .paths.txt, .history.txt with it)
 	void loadSaveGame(const char *filename);
+	// loadSaveGame keeps each object's height as saved (a lockstep snapshot: the game as it was,
+	// not put back on the ground as a save game normally is)
+	bool exactPositions = false;
 	// Writes the game to a save game file (a file system path, its folders are created) that
 	// loadSaveGame reads back (ServerSave.cpp): a wkbai save file; a level (savingLevel), or any
 	// save with saveOriginalFormat (or the setting "saveFormat": "original"), in the original's
@@ -252,8 +264,14 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// original-format file and its side files (ServerSave.cpp)
 	struct SaveParts {
 		bool saveFile = false;
-		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory, naval, associators;
+		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory, naval, associators, ground, aiState, timing, tasks;
+		// the AI Generals' files the game was played with (GameSet::aiGeneralFiles):
+		// "<length> <name>" lines, each followed by the file's text
+		std::string generals;
 	};
+	// the generals section's text, and back (name -> text)
+	static std::string GeneralFilesText(const std::map<std::string, std::string>& files);
+	static std::map<std::string, std::string> ReadGeneralFiles(const std::string& text);
 	// The players' memory of the trees under the fog of war (FogOfWar's tree memory, the
 	// treeMemory section): kept by each player's client on this machine, by player id, its text
 	// as FogOfWar::treeMemoryText writes it; as saved until the client sends its own. Only for
@@ -431,6 +449,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 
 	void addClient(NetLink* link);
 	void removeClient(NetLink* link);
+	// a lockstep game's host: a guest's real link (addClient's, before its 'J' turn)
+	void addClientNow(NetLink* link);
 
 	// Multiplayer: an AI General takes over the player of a guest who leaves the game: "aiTakeOver"
 	bool aiTakeOver = true;
@@ -439,6 +459,17 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	int maxSpectators = 4;
 	// the password a guest has to give (NETSRVMSG_LOBBY_HELLO); empty: none
 	std::string password;
+	// The map the host plays, for the guests who lack it (NetMaps.h): set by the lobby (the level
+	// chosen) and the game; offered to every guest who said hello, its parts sent to those who ask
+	void setMapOffer(const std::string& level);
+	// the guests the start waits for (their map not here yet), "" none; a sentence for the lobby
+	std::string mapWaitingFor() const;
+	std::string mapOfferLevel; // the level setMapOffer was given
+	std::string mapOfferGamePath, mapOfferHash, mapOfferTitle;
+	uint64_t mapOfferBytes = 0;
+	std::shared_ptr<const NetMaps::Package> mapOfferPackage;
+	uint32_t mapOfferTriedAt = 0;
+	void serveMaps();
 	// the lobby's Lock Server: guests who aren't in yet are refused
 	bool lockServer = false;
 	// Which mods guests may have ("modPolicy"): every one must have the host's game logic (the
@@ -519,8 +550,15 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a client that left a running game: its player's control goes, an AI takes it over if
 	// takeOver; recorded ('R'), so that a replay does the same
 	void clientLeftGame(size_t clientIndex, bool takeOver);
-	// the vertices levelTerrainUnder changed (for sendStateTo)
+	// the vertices levelTerrainUnder changed (for sendStateTo, and saved: the ground section,
+	// "<vertex> <height in steps>" a line each)
 	std::set<int> levelledVertices;
+	std::string levelledSaveText() const;
+	// a save game's ground section, put on its map once it is read (loadSaveGame)
+	std::string groundToLoad;
+	void restoreLevelled(const std::string& text);
+	// the levelled vertices' heights to a client (null: to all)
+	void sendLevelled(NetLink* to);
 	// What the host works out from its own files (NETCLIMSG_HOST_DATA), so that every client has
 	// the same: the timeline's map regions (its saved\Regions, or worked out on its map) and the
 	// map's water design. To every client (only: that one); prepareHostData works out the regions
@@ -664,6 +702,185 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void network();
 	// one client message (NETSRVMSG_*), as network() receives it
 	void handlePacket(int clientIndex, const std::string& data);
+	// a message that changes the game, as it runs: recorded, logged ("commandLog"), handled
+	void applyClientMessage(int clientIndex, const std::string& data);
+	// the messages that are only between a client and this server (joining, the lobby, the
+	// loading stages, the mods and the build check): not recorded, not in a lockstep turn
+	static bool IsLocalMessage(uint8_t type);
+	// network()'s filter: a guest with no player only joins and talks, one turned away nothing,
+	// nobody plays while the players load
+	bool acceptsMessage(int clientIndex, uint8_t type) const;
+
+	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
+	// server, from the same start; the host puts every client's messages in turns, one per step,
+	// delay steps after it got them, and every peer plays the same turns in the same order before
+	// the same simulate() calls, so all play the same game. The clients see their own peer's
+	// server (a guest's server has the others' clients as NetNullLinks). The state's hash every
+	// hashEvery steps tells when a peer went out of sync. The clients that come and go are turns
+	// too ('J', 'L'), so the client indexes stay the same on every peer. A guest who comes later
+	// gets the start and every turn so far, and plays them as fast as it can until it is there.
+	// (RE repo docs/engine/lockstep.md)
+	struct LockNet {
+		bool host = false;
+		uint32_t delay = 4;       // steps between a message reaching the host and its turn ("lockstepDelay")
+		uint32_t hashEvery = 10;  // ("lockstepHashEvery")
+		uint32_t maxLead = 50;    // the host: steps it may be ahead of the slowest guest ("lockstepMaxLead")
+		bool realtime = true;     // false (tests): the host goes as fast as the guests follow
+		struct Msg { uint8_t client; std::string data; };
+		std::map<uint32_t, std::vector<Msg>> turns; // received, not played yet (by step)
+		uint32_t step = 0;        // the next step to play (turns played so far)
+		uint32_t received = 0;    // a guest: the turns received so far (all before this step)
+		bool started = false;     // the steps go (the host: every guest of the start has set it up)
+		bool stopped = false;     // out of sync, or the host gone: no more steps
+		std::string stopReason;
+		uint32_t budgetMs = 0, lastTicks = 0;
+		std::map<uint32_t, uint64_t> hashes; // this peer's, by step (the host: for its guests')
+		uint64_t hashesCompared = 0;
+		uint32_t desyncStep = UINT32_MAX;
+		// the host: the messages waiting for the next turn; by peer (0 the host), 'J' a peer
+		// joined, 'L' one left (takeOver: an AI General takes its player), 'N' its name
+		struct Pending { uint32_t peer; char control; std::string data; bool takeOver = false; };
+		std::vector<Pending> pending;
+		uint32_t closed = 0;      // the host: the turns sent (all before this step)
+		std::vector<uint32_t> projected; // the host: the peers by client index, as the turns sent so far leave them
+		std::vector<uint32_t> applied;   // the peers by client index, as the turns played so far leave them
+		std::vector<std::string> log; // the host: every turn sent, for a guest who comes later
+		struct Peer {
+			NetLink* link = nullptr; uint32_t id = 0;
+			bool begun = false;    // sent the start
+			bool prepared = false; // sent the level to load ('P', and a save game's 'F')
+			// its state differed from the host's at outOfSyncStep: it leaves (lockstepDropOutOfSync)
+			bool outOfSync = false;
+			uint32_t outOfSyncStep = 0;
+			bool ready = false;    // it has set the game up (and caught up)
+			bool gone = false;
+			uint32_t played = 0;   // the steps it has played
+			uint32_t heardAt = 0;  // SDL ticks
+			std::map<uint32_t, uint64_t> hashes;
+			std::string fingerprint;
+			// it holds the game back (maxLead steps behind) since these SDL ticks (0 not); after
+			// "lockstepDropStalledAfter" seconds (60, 0 never) it leaves the game, as one out of sync
+			uint32_t behindSince = 0;
+			bool tooSlow = false;
+			// the time from a turn sent to the guest saying it has it (its 'A'), the last 40, and
+			// the shortest of them: the network's part of how far behind it is (LockNet::leadAllowed)
+			std::deque<uint32_t> rtts;
+			uint32_t rttMs = 0;
+		};
+		std::vector<Peer> peers; // the host's guests
+		std::deque<std::pair<uint32_t, uint32_t>> sentAt; // the host: the last turns sent (step, SDL ticks)
+		uint32_t nextPeerId = 1;
+		std::string beginJson;    // the host: the start (without the guest's own fields)
+		// the host: a guest who joins the running game gets the game as it is (a save, 'F', with
+		// "snapshot" in its 'B') and the turns from there, not every turn so far: a save plays the
+		// same game (test 129) but for a Lua AI's (its state isn't saved), and not while orders are
+		// being spread over steps ("lockstepSnapshotJoins", default on; snapshotWait: the steps it
+		// waited for the orders)
+		bool snapshotJoins = true;
+		std::map<uint32_t, uint32_t> snapshotWait;
+		uint32_t snapshotAt = UINT32_MAX; // the step of the last snapshot sent (a guest: its own)
+		// the host: a guest out of sync leaves the game (an AI General plays its side, as when one
+		// leaves) and the others play on; it can join again (a snapshot, the game as it is).
+		// "lockstepDesyncDrops" (on); off: every computer stops. desyncs: how many left so
+		uint32_t desyncs = 0;
+		bool desyncDrops = true;
+		// the host: a save game's start, the file itself ('F', before 'B'): the guests have no copy
+		std::string startFile;
+		// the host's set-up after the lobby's settings, for the guests to do the same: a save
+		// game's players (QuickStartMenu::applySavedPlayers): ["control", client, player, name],
+		// ["ai", player, the AI General's blueprint]
+		nlohmann::json setupActions = nlohmann::json::array();
+		// a guest
+		NetLink* hostLink = nullptr, * localLink = nullptr;
+		uint32_t me = 0;          // its peer id
+		bool caughtUp = false, joined = false;
+		bool hostGone = false;    // a guest: its connection to the host is lost (QuickStartMenu)
+		// what the game waits for, on the screen: the host's ("Waiting for Bob... 5 s", sent to the
+		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)
+		std::string waitingSent, waitingFromHost;
+		uint32_t lastPlayedAt = 0;
+		uint32_t reportedAt = 0; // a guest: its last 'A' (SDL ticks)
+		// a guest's pace: it keeps bufferTarget turns in hand (more after each time it ran out,
+		// fewer after 10 s without), going a tenth slower below it and faster above, so that turns
+		// coming unevenly (an internet connection's jitter) play evenly. starved: out of turns now
+		uint32_t bufferTarget = 2, bufferChangedAt = 0;
+		bool starved = false, paceBuffer = true; // ("lockstepPaceBuffer")
+		uint32_t starvations = 0;
+		// tests: called before each step's hash (after its turn's messages), with the step
+		std::function<void(uint32_t)> beforeStep;
+		uint32_t ackedAt = 0;
+		std::vector<std::unique_ptr<NetNullLink>> nullLinks;
+		NetLink* nullLink() { nullLinks.push_back(std::make_unique<NetNullLink>()); return nullLinks.back().get(); }
+	};
+	std::unique_ptr<LockNet> lockNet;
+	// a lockstep game's late guest still playing the turns so far
+	bool lockstepCatchingUp() const { return lockNet && !lockNet->host && !lockNet->caughtUp; }
+	// what a lockstep game waits for, for the screen ("Waiting for Bob... 5 s"), empty while it
+	// goes; any thread
+	std::string lockstepWaiting() const { std::lock_guard<std::mutex> lock(lockstepWaitingMutex); return lockstepWaitingText; }
+	mutable std::mutex lockstepWaitingMutex;
+	std::string lockstepWaitingText;
+	void lockstepSetWaiting(const std::string& text) { std::lock_guard<std::mutex> lock(lockstepWaitingMutex); lockstepWaitingText = text; }
+	// why the game stopped (empty while it plays; the window's thread asks), and whether this
+	// computer can join it again (the host dropped it from the game, which goes on)
+	std::string lockstepStopped(bool* rejoinable) const
+	{
+		std::lock_guard<std::mutex> lock(lockstepWaitingMutex);
+		if (rejoinable)
+			*rejoinable = lockstepRejoinable;
+		return lockstepStoppedText;
+	}
+	std::string lockstepStoppedText;
+	bool lockstepRejoinable = false;
+	// the host, each tick: the guests holding the game back (the screen's line, 'W' to the others),
+	// those stalled too long leave
+	void lockstepWaitCheck(uint32_t now);
+	// the host: the steps it may be ahead of this guest (maxLead, and the network's round trip)
+	uint32_t lockstepLeadAllowed(const LockNet::Peer& p) const;
+	// the host, before the level loads: its guests' clients get none of the game (their own
+	// servers will send them theirs); their links are kept as the lockstep game's peers. With the
+	// level file, the guests get it ('P', a save game's file 'F'): they load it meanwhile
+	void lockstepHostPrepare(const std::string& levelFile = std::string());
+	// the host, once the game is set up: its start (QuickSkirmishMenu::setupJson's, the level
+	// file) to every guest; the steps go once all have set it up
+	void lockstepHostStart(const std::string& setupJson, const std::string& levelFile);
+	// a set-up step after the lobby's settings (LockNet::setupActions), done here and, in a
+	// lockstep game, kept for the guests: a player to a client (its name), a player to an AI General
+	void setupPlayerControl(int client, uint32_t playerId, const std::string& name);
+	void setupPlayerAI(uint32_t playerId, const GameObjBlueprint* general);
+	void lockstepSetupActions(const nlohmann::json& actions);
+	// the host: the clients' players, names and who watches, as they are (the start's fields)
+	void lockstepClientsJson(nlohmann::json& b);
+	// the host: the guests who joined the running game and have a place get their start (at a
+	// step's beginning, before its messages: lockstepPlayTurn)
+	void lockstepSendJoins();
+	// a guest from a snapshot (SetUpLockstepGame): the step and the clock it was saved at
+	void lockstepGuestSnapshot(const nlohmann::json& begin);
+	// a guest's client index by its connection (a lockstep game's host: by its peer); -1 none
+	int clientIndexOf(NetLink* link) const;
+	// a guest, before the level loads: its clients as the host's (NetNullLinks, its own local),
+	// from the start ('B') or the level to load ('P')
+	void lockstepGuestClients(const nlohmann::json& begin, NetLink* localLink);
+	// a guest, the start ('B') there: its turns' settings, the host's Lua AIs (the clients again
+	// if they changed since 'P')
+	void lockstepGuestBegin(const nlohmann::json& begin);
+	// a guest, once the game is set up as the host's (SetUpLockstepGame): the host's settings and
+	// players, then it tells the host it is ready
+	// (hostLink null: lockstepGuestConnect later, which tells the host)
+	void lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink);
+	void lockstepGuestConnect(NetLink* hostLink);
+	// tick() of a lockstep game: the peers' messages, the turns, the steps
+	void lockstepTick();
+	void lockstepHostNetwork();
+	void lockstepGuestNetwork();
+	void lockstepCloseTurn();
+	void lockstepPlayTurn();
+	void lockstepCompare(uint32_t peerIndex, uint32_t step);
+	void lockstepDropOutOfSync();
+	void lockstepStop(uint32_t step, const std::string& reason, bool rejoinable = false);
+	void lockstepAddClient(NetLink* link);
+	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken
+	void applySimSettings(const std::string& list);
 
 	// Game recordings: the game as it starts (a save game) and then, in order, each simulate()
 	// with how far the clock moved and whether the game was paused, and each client message.
@@ -671,13 +888,36 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// same order plays the same game (the AIs included).
 	struct Recording {
 		// 'S' <ms> <paused> <count>: count simulate() calls with the clock moved by ms each;
-		// 'M' <client> <length> <bytes>: a client message; 'R' <client> <takeover>: a client left
+		// 'M' <client> <length> <bytes>: a client message; 'R' <client> <takeover>: a client left;
+		// 'H' <step> <hash>: the state's hash (stateHash) before simulate() call number step
+		// (counted from the recording's start), every stateHashEvery steps
 		FILE* file = nullptr;
 		uint32_t runMs = 0, runCount = 0;
 		bool runPaused = false;
 		uint32_t lastTime = 0;
+		uint32_t steps = 0;
 		void flushRun();
 	};
+	// Lockstep's check: a hash of the simulation's state, every object by id (its type, position,
+	// orientation, items, indexed items, its current order and that order's state and task) and
+	// the random numbers' state. Two peers that play the same commands from the same start have
+	// the same hash at every step; the first step where it differs is where they split. A
+	// recording keeps one every stateHashEvery steps ("stateHashEvery", default 10, 0 none) and
+	// a replay checks them (Replay::desyncStep).
+	uint64_t stateHash();
+	// debugging: stateHash writes each object's hashed state to this file too (as WKB_STATE_DUMP)
+	std::string stateDumpTo;
+	uint32_t stateHashEvery = 10;
+	// What the peers of a lockstep game, and a replay, must share besides the start and the
+	// commands for the same game to come out: "<part> <value>" lines. build: the source commit;
+	// lua: the Lua the AIs run on; settings: the simulation's own (simStepMs, commandsPerStep,
+	// commandWorkPerStep, parallelSight); switches: the WKB_ environment switches that change the
+	// game ("none"); gameset: a hash of the game set's files as read (GameSet::sourceHash, the
+	// mods included); map: a hash of the map as read (mapHash: its size, heights, tiles and
+	// water, as this machine compiled it). A recording keeps it (fingerprint.txt); a replay takes
+	// the recorded settings and reports the other parts that differ (Replay::fingerprintDiffs).
+	std::string simFingerprint() const;
+	uint64_t mapHash = 0;
 	std::unique_ptr<Recording> recording;
 	// the AI settings above (not in a save game), for a recording: "name=value" lines
 	std::string aiSettingsText() const;
@@ -685,7 +925,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void applyAiSettingsText(const std::string& text, bool scriptsOnly = false);
 	// a replay's copies of the Lua AIs its recording used (LuaAI\<name>.lua in its folder)
 	std::filesystem::path replayScripts;
-	// starts recording into the folder (start.sav, events.bin, ai.txt); false if it can't be written
+	// starts recording into the folder (start.sav, events.bin, ai.txt, fingerprint.txt); false if it can't be written
 	bool startRecording(const std::filesystem::path& folder, const std::string& setupJson = std::string());
 	// the seed startLevel gave the random numbers (a recording's setup)
 	uint32_t lastSeed = 0;
@@ -693,9 +933,15 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a recording being played: its events, where it is, how many calls of the current run are
 	// left; replayPaused: the viewer's pause (the recorded pauses are part of the events)
 	struct Replay {
-		struct Event { char type; uint32_t ms = 0; bool paused = false; uint32_t count = 0; int client = 0; std::string data; bool takeOver = false; };
+		struct Event { char type; uint32_t ms = 0; bool paused = false; uint32_t count = 0; int client = 0; std::string data; bool takeOver = false; uint64_t hash = 0; };
 		std::vector<Event> events;
 		size_t next = 0;
+		// simulate() calls so far; the recorded hashes checked, and the first that differed
+		// (its step, UINT32_MAX none, and both hashes)
+		uint32_t steps = 0, hashesChecked = 0, desyncStep = UINT32_MAX;
+		uint64_t desyncRecorded = 0, desyncReplayed = 0;
+		// the fingerprint's parts that differ from the recording's: "<part>: recorded <value>, here <value>"
+		std::vector<std::string> fingerprintDiffs;
 		uint32_t leftInRun = 0;
 		uint32_t budgetMs = 0, lastSDLTime = 0;
 		std::vector<uint32_t> clientPlayers;

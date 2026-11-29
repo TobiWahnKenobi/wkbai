@@ -29,6 +29,8 @@
 #include "../util/FrameStats.h"
 #include "../settings.h"
 #include "../MapFolder.h"
+#include "../Tide.h"
+#include "../MapWater.h"
 #include <nlohmann/json.hpp>
 #include "../imgui/imgui.h"
 #include "../util/StriCompare.h"
@@ -41,6 +43,9 @@
 #include <vector>
 #include <fstream>
 #include <cctype>
+
+static void EditorTides(ClientInterface& ci); // (the map's tides, below)
+nlohmann::json EditorTidesJson();
 
 bool UseEnhancedRenderers(IRenderer* gfx);
 std::string portablePath(std::string p);
@@ -1375,6 +1380,7 @@ void ClientInterface::editorWindow()
 		ImGui::Separator();
 		editorLatitude();
 		editorClimate();
+		EditorTides(*this);
 		ImGui::Separator();
 		ImGui::InputText("Map name", ed.saveName, sizeof(ed.saveName));
 		if (ImGui::Button("Undo (Ctrl+Z)"))
@@ -2188,6 +2194,159 @@ std::vector<std::string> ClientInterface::editorCheck()
 // into heights.hand.png, painted tiles into tiles.hand.json, the objects into level.txt as
 // hand-made, the water into water.json), compiled again; "editorSaveFormat": "original" saves the
 // original's files instead
+// The map's tides (Tide.h; map.json environment.tides): the open coast's spring range (or the
+// automatic one), the time of high water, each sea region's own range; the report of what the
+// spring low water does (MapWater::TideReport) on the editor's terrain; "Preview" turns the tides
+// on on the server at springs and jumps to high or low water. Saved with the map (EditorTidesJson).
+namespace {
+	struct TideEdit {
+		std::string map;           // the server's map it was read for
+		bool autoRange = true;
+		float range = TIDE_OPEN_RANGE, lag = 0.0f;
+		bool regionOn[TIDE_REGIONS] = {};
+		float regionRange[TIDE_REGIONS] = { 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f };
+		bool touched = false;
+		nlohmann::json report;
+		bool reportDirty = true;
+	};
+	TideEdit g_tideEdit;
+}
+
+nlohmann::json EditorTidesJson()
+{
+	const TideEdit& e = g_tideEdit;
+	if (!e.touched)
+		return nlohmann::json(); // (null: untouched, map.json's kept as it is)
+	nlohmann::json t = nlohmann::json::object();
+	if (!e.autoRange)
+		t["range"] = std::round(e.range * 100.0f) / 100.0f;
+	if (e.lag != 0.0f)
+		t["lag"] = std::round(e.lag * 100.0f) / 100.0f;
+	nlohmann::json regions = nlohmann::json::array();
+	for (int r = 0; r < TIDE_REGIONS; r++)
+		if (e.regionOn[r])
+			regions.push_back({ { "region", std::string(1, (char)('A' + r)) }, { "range", std::round(e.regionRange[r] * 100.0f) / 100.0f } });
+	if (!regions.empty())
+		t["regions"] = regions;
+	return t;
+}
+
+static void EditorTides(ClientInterface& ci)
+{
+	TideEdit& e = g_tideEdit;
+	auto setOnServer = [&](const char* name, float value) {
+		ci.withServer([&](Server& server) { server.environment.debugSet(server, name, value); });
+	};
+	std::string map;
+	ci.withServer([&](Server& server) { map = server.mapFile; });
+	if (e.map != map) {
+		e = TideEdit();
+		e.map = map;
+		ci.withServer([&](Server& server) {
+			EnvironmentSettings s;
+			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
+				s.apply(name, value);
+			e.autoRange = s.tideRange < 0.0f;
+			e.range = s.tideRange < 0.0f ? TIDE_OPEN_RANGE : s.tideRange;
+			e.lag = s.tideLag;
+			for (int r = 0; r < TIDE_REGIONS; r++) {
+				e.regionOn[r] = s.tideRegionRange[r] >= 0.0f;
+				if (e.regionOn[r])
+					e.regionRange[r] = s.tideRegionRange[r];
+			}
+		});
+	}
+	if (!ImGui::CollapsingHeader("Tides"))
+		return;
+	Help::SetWindowPart("Map editor (F8)", "ui/editor/tides");
+	ImGui::TextWrapped("The open sea falls and rises twice a game day (with the lobby's \"Ebb and tide\"): the map's sea level is the spring high water; at spring low the sea falls by the range, at neaps by 37 %% of it.");
+	bool changed = false;
+	changed |= ImGui::Checkbox("Automatic range", &e.autoRange);
+	ImGui::BeginDisabled(e.autoRange);
+	ImGui::SetNextItemWidth(180);
+	ImGui::SliderFloat("Open coast's spring range", &e.range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+	changed |= ImGui::IsItemDeactivatedAfterEdit();
+	ImGui::EndDisabled();
+	ImGui::SetNextItemWidth(180);
+	ImGui::SliderFloat("Time of high water", &e.lag, 0.0f, 0.99f, "%.2f of a half day");
+	changed |= ImGui::IsItemDeactivatedAfterEdit();
+	// the water design's sea regions
+	int regions = 1;
+	std::vector<std::string> names = { "Sea" };
+	ci.withServer([&](Server& server) {
+		if (server.terrain && server.terrain->waterDesign) {
+			regions = std::clamp((int)server.terrain->waterDesign->seas.size(), 1, TIDE_REGIONS);
+			names.clear();
+			for (int r = 0; r < regions; r++)
+				names.push_back(server.terrain->waterDesign->seas[r].name);
+		}
+	});
+	if (regions > 1)
+		for (int r = 0; r < regions; r++) {
+			ImGui::PushID(r);
+			char label[96];
+			snprintf(label, sizeof(label), "%c %s: own range", 'A' + r, names[r].c_str());
+			changed |= ImGui::Checkbox(label, &e.regionOn[r]);
+			if (e.regionOn[r]) {
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(120);
+				ImGui::SliderFloat("##range", &e.regionRange[r], 0.0f, TIDE_MOST_RANGE, "%.2f m");
+				changed |= ImGui::IsItemDeactivatedAfterEdit();
+			}
+			ImGui::PopID();
+		}
+	if (changed) {
+		e.touched = true;
+		e.reportDirty = true;
+		setOnServer("tideRange", e.autoRange ? -1.0f : e.range);
+		setOnServer("tideLag", e.lag);
+		for (int r = 0; r < TIDE_REGIONS; r++) {
+			char n[16];
+			snprintf(n, sizeof(n), "tideRange%d", r);
+			setOnServer(n, e.regionOn[r] ? e.regionRange[r] : -1.0f);
+		}
+	}
+	// the preview: springs, high or low water now
+	if (ImGui::Button("Preview high water")) {
+		setOnServer("moonPhase", 1.0f);
+		setOnServer("tides", 1.0f);
+		setOnServer("hour", 12.0f + 6.0f * e.lag * 2.0f);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Preview low water")) {
+		setOnServer("moonPhase", 1.0f);
+		setOnServer("tides", 1.0f);
+		setOnServer("hour", std::fmod(18.0f + 6.0f * e.lag * 2.0f, 24.0f));
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Tides off"))
+		setOnServer("tides", 0.0f);
+	// what the spring low water does
+	if (e.reportDirty) {
+		e.reportDirty = false;
+		ci.withServer([&](Server& server) {
+			if (!server.terrain)
+				return;
+			EnvironmentSettings s;
+			s.tideRange = e.autoRange ? -1.0f : e.range;
+			s.tideLag = e.lag;
+			for (int r = 0; r < TIDE_REGIONS; r++)
+				s.tideRegionRange[r] = e.regionOn[r] ? e.regionRange[r] : -1.0f;
+			e.report = MapWater::TideReport(*server.terrain, s);
+		});
+	}
+	if (!e.report.value("tidal", false))
+		ImGui::TextDisabled("No open sea on this map: no tides (lakes and rivers have none).");
+	else {
+		for (const auto& g : e.report["regions"])
+			ImGui::Text("%s: spring range %.2f m, neaps %.2f m%s", g.value("letter", "?").c_str(), g.value("springRangeM", 0.0f), g.value("neapRangeM", 0.0f),
+				g.value("enclosed", false) ? " (enclosed)" : "");
+		const auto& low = e.report["springLow"];
+		ImGui::Text("At spring low: %d tiles of flats open, %d of sea bed dry, %d of boats' water lost", low.value("flatsTiles", 0), low.value("driesTiles", 0),
+			low.value("boatWaterLostTiles", 0));
+	}
+}
+
 // The map's latitude: a slider (south to north), the sun's path over the day at midsummer, at the
 // equinoxes and at midwinter drawn under it with the horizon, and the day's length and the noon
 // sun's height for each. Set on the server as it moves (the sun of a game with day and night or
@@ -2461,6 +2620,9 @@ bool ClientInterface::editorSave(const std::string& name)
 		// and its climate (Climate.h)
 		if (r.ok && !MapFolder::SetClimate(folder, ed.climate))
 			r.warnings.push_back("the climate could not be written into map.json");
+		// the tides as edited (untouched: map.json's kept)
+		if (const nlohmann::json tides = EditorTidesJson(); r.ok && !tides.is_null() && !MapFolder::SetTides(folder, tides))
+			r.warnings.push_back("the tides could not be written into map.json");
 		savedOk = r.ok;
 		ed.status = r.ok ? "Saved Maps\\" + name + ".wkbai (in Skirmish)" : "Saving failed: " + r.error;
 		for (const std::string& w : r.warnings)

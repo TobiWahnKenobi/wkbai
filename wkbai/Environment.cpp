@@ -9,6 +9,7 @@
 #include "gfx/EnhancedTerrainData.h"
 #include "tags.h"
 #include "util/BinaryReader.h"
+#include "util/DetMath.h"
 #include "gameset/gameset.h"
 #include "gameset/GameObjBlueprint.h"
 #include <algorithm>
@@ -93,6 +94,21 @@ std::string EnvironmentSettings::text() const
 		out += "riverCurrents=1\n";
 	if (seasons && breakingIce)
 		out += "breakingIce=1\n";
+	// (only with the tides on: the text of a game without them stays as it was)
+	if (tides != 0) {
+		snprintf(buf, sizeof(buf), "tides=%d\ntideRange=%.9g\ntideLag=%.9g\n", tides, tideRange, tideLag);
+		out += buf;
+		for (int r = 0; r < 8; r++) {
+			if (tideRegionRange[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideRange%d=%.9g\n", r, tideRegionRange[r]);
+				out += buf;
+			}
+			if (tideRegionLag[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideLag%d=%.9g\n", r, tideRegionLag[r]);
+				out += buf;
+			}
+		}
+	}
 	if (dayShift != 0.0f || yearShift != 0.0f) {
 		snprintf(buf, sizeof(buf), "dayShift=%.9g\nyearShift=%.9g\n", dayShift, yearShift);
 		out += buf;
@@ -164,11 +180,18 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "riverCurrents") riverCurrents = i != 0;
 	else if (name == "breakingIce") breakingIce = i != 0;
 	else if (name == "wind") wind = std::clamp(i, 0, 1);
-	else if (name == "windFrom") windFrom = std::clamp(i, 0, 8);
+	else if (name == "windFrom") windFrom = std::clamp(i, 0, 16);
 	else if (name == "windStrength") windStrength = std::clamp(i, 0, 5);
 	else if (name == "windVeers") windVeers = i != 0;
 	else if (name == "windEffects") windEffects = i != 0;
 	else if (name == "windSeed") windSeed = std::clamp(i, 0, 16777215);
+	else if (name == "tides") tides = std::clamp(i, 0, 1);
+	else if (name == "tideRange") tideRange = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name == "tideLag") tideLag = v - std::floor(v);
+	else if (name.size() == 10 && name.compare(0, 9, "tideRange") == 0 && name[9] >= '0' && name[9] <= '7')
+		tideRegionRange[name[9] - '0'] = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name.size() == 8 && name.compare(0, 7, "tideLag") == 0 && name[7] >= '0' && name[7] <= '7')
+		tideRegionLag[name[7] - '0'] = v < 0.0f ? -1.0f : v - std::floor(v);
 	else if (name == "dayShift") dayShift = v;
 	else if (name == "yearShift") yearShift = v;
 	else return false;
@@ -222,7 +245,7 @@ float HistoricMoonAge(int season)
 
 float MoonLitFraction(float age)
 {
-	return 0.5f * (1.0f - std::cos(2.0f * PI * age));
+	return 0.5f * (1.0f - dm::cos(2.0f * PI * age));
 }
 
 const char* WeatherStabilityName(int s)
@@ -521,12 +544,12 @@ SunDay SunDayAt(float latitudeDeg, float declinationDeg)
 	const float lat = std::clamp(latitudeDeg, -75.0f, 75.0f) * PI / 180.0f;
 	// (south of the equator the game's summer is the south's: the declination turned with it)
 	const float decl = (latitudeDeg < 0.0f ? -declinationDeg : declinationDeg) * PI / 180.0f;
-	const float h0 = std::acos(std::clamp(-std::tan(lat) * std::tan(decl), -1.0f, 1.0f));
+	const float h0 = dm::acos(std::clamp(-dm::tan(lat) * dm::tan(decl), -1.0f, 1.0f));
 	d.dayHours = h0 * 24.0f / PI;
 	d.noonDeg = 90.0f - std::abs(latitudeDeg - (latitudeDeg < 0.0f ? -declinationDeg : declinationDeg));
 	for (int i = 0; i <= 24; i++) {
 		const float h = (i / 24.0f - 0.5f) * 2.0f * PI;
-		d.heightDeg[i] = std::asin(std::clamp(std::sin(lat) * std::sin(decl) + std::cos(lat) * std::cos(decl) * std::cos(h), -1.0f, 1.0f)) * 180.0f / PI;
+		d.heightDeg[i] = dm::asin(std::clamp(dm::sin(lat) * dm::sin(decl) + dm::cos(lat) * dm::cos(decl) * dm::cos(h), -1.0f, 1.0f)) * 180.0f / PI;
 	}
 	return d;
 }
@@ -542,7 +565,7 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// latitude: the game's summer stays the long days, its noon sun in the north.
 	const float lat = std::clamp(latitudeDeg, -75.0f, 75.0f) * PI / 180.0f;
 	const float hemi = latitudeDeg < 0.0f ? -1.0f : 1.0f;
-	const float decl = hemi * (seasons ? 23.4f * std::sin(2.0f * PI * (yearFraction - 0.125f)) : 10.0f) * PI / 180.0f;
+	const float decl = hemi * (seasons ? 23.4f * dm::sin(2.0f * PI * (yearFraction - 0.125f)) : 10.0f) * PI / 180.0f;
 	const float h = (dayFraction - 0.5f) * 2.0f * PI;
 	// the moon: its elongation, how far east of the sun it has moved along the ecliptic (0 new,
 	// half a turn full), so it rises and sets that much later; its declination the sun's at that
@@ -551,13 +574,13 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	const float elong = 2.0f * PI * moonAge;
 	// (without the seasons the sun's fixed 10 degrees as a point of the ecliptic: the full moon
 	// opposite it at -10, the whole disc lit)
-	const float moonDecl = hemi * (seasons ? 23.4f * std::sin(2.0f * PI * (yearFraction - 0.125f) + elong) : 10.0f * std::cos(elong)) * PI / 180.0f;
+	const float moonDecl = hemi * (seasons ? 23.4f * dm::sin(2.0f * PI * (yearFraction - 0.125f) + elong) : 10.0f * dm::cos(elong)) * PI / 180.0f;
 	const float hm = h - elong;
 	// in a frame of east, south, up
 	auto atDecl = [&](float hourAngle, float decl) {
-		const float up = std::sin(lat) * std::sin(decl) + std::cos(lat) * std::cos(decl) * std::cos(hourAngle);
-		const float east = -std::cos(decl) * std::sin(hourAngle);
-		const float south = -(std::cos(lat) * std::sin(decl) - std::sin(lat) * std::cos(decl) * std::cos(hourAngle));
+		const float up = dm::sin(lat) * dm::sin(decl) + dm::cos(lat) * dm::cos(decl) * dm::cos(hourAngle);
+		const float east = -dm::cos(decl) * dm::sin(hourAngle);
+		const float south = -(dm::cos(lat) * dm::sin(decl) - dm::sin(lat) * dm::cos(decl) * dm::cos(hourAngle));
 		return Vector3(east, up, south);
 	};
 	auto at = [&](float hourAngle) { return atDecl(hourAngle, decl); };
@@ -577,7 +600,7 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// the moon's fades out from 2 to 1 hours before sunrise, the sun's in from 1 hour before to
 	// sunrise; at dusk the sun's out from sunset to 1 hour after, the moon's in from 1 to 2 hours
 	// after. The light's direction changes from one to the other while both are faded out.
-	const float h0 = std::acos(std::clamp(-std::tan(lat) * std::tan(decl), -1.0f, 1.0f));
+	const float h0 = dm::acos(std::clamp(-dm::tan(lat) * dm::tan(decl), -1.0f, 1.0f));
 	const float hour = dayFraction * 24.0f, rise = 12.0f - h0 * 12.0f / PI, set = 12.0f + h0 * 12.0f / PI;
 	auto around = [](float x) { x = std::fmod(x + 12.0f, 24.0f); if (x < 0) x += 24.0f; return x - 12.0f; }; // -12..12 hours
 	const float fromRise = around(hour - rise), fromSet = around(hour - set);
@@ -647,8 +670,8 @@ float DiurnalShape(float hour, float sunrise)
 	float h = hour - coldest;
 	h -= 24.0f * std::floor(h / 24.0f); // hours since the coldest, 0..24
 	if (h < rise)
-		return -std::cos(PI * h / rise);
-	return std::cos(PI * (h - rise) / (24.0f - rise));
+		return -dm::cos(PI * h / rise);
+	return dm::cos(PI * (h - rise) / (24.0f - rise));
 }
 
 float DiurnalAmplitude(float yearFraction, bool seasons, float cloudCover, float fog)
@@ -661,7 +684,7 @@ float DiurnalAmplitude(float yearFraction, bool seasons, float cloudCover, float
 		const int i = (int)std::floor(x);
 		const float f = x - i;
 		const float lo = swing[(i % 4 + 4) % 4], hi = swing[((i + 1) % 4 + 4) % 4];
-		a = lo + (hi - lo) * (1.0f - std::cos(PI * f)) * 0.5f;
+		a = lo + (hi - lo) * (1.0f - dm::cos(PI * f)) * 0.5f;
 	}
 	return a * (1.0f - 0.6f * std::clamp(cloudCover, 0.0f, 1.0f)) * (1.0f - 0.4f * std::clamp(fog, 0.0f, 1.0f));
 }

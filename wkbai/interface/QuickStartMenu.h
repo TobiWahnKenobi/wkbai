@@ -22,6 +22,8 @@ struct Server;
 struct Client;
 struct NetLocalBuffer;
 struct NetLocalLink;
+struct ClientInterface;
+struct GuestConnection;
 
 struct QuickStartMenu {
 	QuickStartMenu(IRenderer* gfx);
@@ -58,6 +60,8 @@ private:
 	// Multiplayer lobby. Host: the lobby screen is open (the network stays up), the guests' ids
 	// (stable while they are connected) and the lobby text the guests are sent
 	bool hosting = false;
+	// the hosted lobby's connections served from long work on this thread (LoadingSetWorkerPump)
+	bool lobbyPumpSet = false;
 	std::map<NetLink*, int> guestIds;
 	int nextGuestId = 1;
 	std::string lobbyText;
@@ -68,6 +72,7 @@ private:
 	uint64_t lobbySentTime = 0;
 	// the guests that have the host's AI General files
 	std::set<NetLink*> generalsSent;
+	std::string generalsFor; // the map or save the files sent were for
 	// the guests who joined the running game and were sent its state; those turned away
 	std::set<NetLink*> joinsSent, refusedSent;
 	// the password the host asks for (empty: none), the one the guest gives
@@ -78,6 +83,9 @@ private:
 	// Guest: the host to join ("address[:port]"), or a game from the list (matchmaking)
 	std::string joinTarget;
 	std::unique_ptr<GameListing> joinListing;
+	// the game last joined, for "Join again" (a guest the host dropped: leaveAction "rejoin")
+	std::string rejoinTarget;
+	std::unique_ptr<GameListing> rejoinListing;
 	// Host: the game's listing for the matchmaking services, kept up to date while the network is
 	// up (offered where Matchmaking::offerOn says)
 	bool gameRunning = false;
@@ -109,7 +117,15 @@ private:
 	// After a game: what the player chose in the in-game menu
 	void afterGame(const std::string& leaveAction, const std::string& leaveArg);
 	void netInit();
-	void netHandle();
+	// the guests' connections; enetOnly: the direct ones alone, no listing (the server's thread,
+	// under its lock, so that a window held or a long frame doesn't stop the game's packets)
+	void netHandle(bool enetOnly = false);
+	// the game port served while the server's thread loads the game (its lock held, the server
+	// not to be changed): the packets kept in the links, who came and went for netHandle
+	void netKeepAlive();
+	std::vector<std::pair<bool, NetLink*>> heldNetEvents; // (connected, the link)
 	void joinRunningGame();
+	// a lockstep game's guest: this computer's server runs the host's game (QuickStartMenu.cpp)
+	void playLockstepGuest(GuestConnection& connection, ClientInterface& cliui);
 	void netDeinit();
 };

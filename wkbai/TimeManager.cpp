@@ -23,7 +23,8 @@ void TimeManager::load(GSFileParser &gsf) {
 		std::string tag = gsf.nextTag();
 		if (tag == "CURRENT_TIME") {
 			currentTime = gsf.nextFloat();
-			psCurrentTime = (uint32_t)(currentTime * 1000.0f);
+			// (rounded: the float is the milliseconds over 1000, a little under them as often as over)
+			psCurrentTime = (uint32_t)std::lround(currentTime * 1000.0);
 		}
 		else if (tag == "PREVIOUS_TIME")
 			previousTime = gsf.nextFloat();

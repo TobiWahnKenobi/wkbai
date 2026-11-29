@@ -36,6 +36,7 @@
 #include "Climate.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
+#include "NetMaps.h"
 #include "util/StriCompare.h"
 #include "gfx/bitmap.h"
 #include <SDL3/SDL_keycode.h>
@@ -67,6 +68,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
 #include "MinistryDepartments.h"
@@ -3623,6 +3625,9 @@ void Test_AIvsAI()
 				std::map<std::string, int> orders; // the characters' current orders
 				std::map<std::string, int> markers; // markers by blueprint
 				std::map<std::string, int> siege; // siege engines alive, by blueprint and parent
+				int farms = 0; std::set<uint32_t> farmed; // standing farms, and those a peasant with "Farm" works
+				std::map<uint32_t, int> farmsBy; std::map<uint32_t, int> farmedBy; // by parent (city/town/village)
+				std::map<std::string, int> fertility; // farms and their foundations by blueprint (Fertile/Standard/Barren)
 				char sample[256] = {}, villageStock[128] = {}, cartInfo[256] = {};
 				auto count = [&](CommonGameObject* obj, auto& self) -> void {
 					for (const auto& [t, ch] : obj->children)
@@ -3659,7 +3664,10 @@ void Test_AIvsAI()
 									}
 								}
 								Order* order = ((ServerGameObject*)o)->orderConfig.getCurrentOrder();
-								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : std::string("idle")]++;
+								orders[order ? server.gameSet->orders.getString(order->blueprint->bpid) : o->blueprint->name.find("Peasant") != std::string::npos ? std::string("idle peasant") : std::string("idle")]++;
+								if (order && server.gameSet->orders.getString(order->blueprint->bpid) == "Farm")
+									if (Task* task = order->getCurrentTask(); task && task->target && farmed.insert(task->target->id).second && task->target->parent)
+										farmedBy[task->target->parent->id]++;
 								if (order && server.gameSet->orders.getString(order->blueprint->bpid).rfind("Transport", 0) == 0)
 									if (Task* task = order->getCurrentTask())
 										snprintf(cartInfo, sizeof(cartInfo), "cart %u: task %s -> %s %u, carrying wood %.0f, at (%.0f,%.0f), target at (%.0f,%.0f), moving %d", o->id,
@@ -3723,6 +3731,13 @@ void Test_AIvsAI()
 							}
 							else if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 								buildings++;
+								if ((o->blueprint->name.rfind("Farm", 0) == 0 || o->blueprint->name.find(" Farm") != std::string::npos)
+									&& o->blueprint->name.find("Foundation") == std::string::npos) {
+									farms++;
+									farmsBy[o->parent ? o->parent->id : 0]++;
+								}
+								if (o->blueprint->name.find("Farm") != std::string::npos)
+									fertility[o->blueprint->name]++;
 								{
 									// hit points missing from standing buildings (not foundations, which fill up)
 									static const int hp = server.gameSet->items.names.getIndex("Hit Points"), hpCap = server.gameSet->items.names.getIndex("Hit Point Capacity");
@@ -3756,6 +3771,48 @@ void Test_AIvsAI()
 					printf("AITEST   economy player %u: carts %d (the scripts want %.0f), villages %d holding food %.0f wood %.0f gold %.0f; food gathered %.0f delivered %.0f\n", player->id, carts,
 						cartsRequired >= 0 ? player->getItem(cartsRequired) : -1.0f, villages, villageFood, villageWood, villageGold,
 						gathered >= 0 ? player->getItem(gathered) : -1.0f, delivered >= 0 ? player->getItem(delivered) : -1.0f);
+					std::string by;
+					for (const auto& [parent, n] : farmsBy)
+						by += " " + std::to_string(parent) + ":" + std::to_string(farmedBy[parent]) + "/" + std::to_string(n);
+					// the upkeep: what the people eat against the farmers' support (Economic Manager.cpp; the food
+					// delivered is cut by consumption / support)
+					static const int consumptionItem = server.gameSet->items.names.getIndex("Food Consumption");
+					static const int supportEq = server.gameSet->equations.names.getIndex("Support by Total Farmers by Player");
+					float support = -1.0f;
+					if (supportEq >= 0) {
+						SrvScriptContext ctx(&server, player);
+						support = server.gameSet->equations[supportEq]->eval(&ctx);
+					}
+					std::string fl;
+					for (const auto& [n, k] : fertility)
+						fl += " " + n + "=" + std::to_string(k);
+					printf("AITEST   farms player %u: %d standing, %zu worked; upkeep consumption %.0f support %.0f; by settlement (worked/farms):%s; kinds:%s\n", player->id, farms, farmed.size(),
+						consumptionItem >= 0 ? player->getItem(consumptionItem) : -1.0f, support, by.c_str(), fl.c_str());
+					// the winter (improvement 6): the season, the farmers indoors for it, the ministries' winter workers
+					if (server.environment.settings.seasons) {
+						auto wg = server.ministries.governments.find(player->id);
+						printf("AITEST   winter player %u: season %d, farmers indoors %d, winter workers sent %.0f\n", player->id, server.environment.state.season,
+							server.environment.lodging.farmersOf(player->id), wg != server.ministries.governments.end() ? wg->second->board.get("labour.winterWorkers") : -1.0);
+					}
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end())
+						printf("AITEST   mills player %u: windmills laid %.0f, sawmills laid %.0f, guildhalls laid %.0f; income food %.1f wood %.1f gold %.1f; woodcutters %.0f, way home %.0f m; engines aimed %.0f, spies: arson %.0f, scouting %.0f, jobs done %.0f; top-tier researches %.0f\n", player->id,
+							git->second->board.get("builders.windmills"), git->second->board.get("builders.sawmills"), git->second->board.get("builders.guildhalls"), git->second->board.get("economy.food.income"),
+							git->second->board.get("economy.wood.income"), git->second->board.get("economy.gold.income"),
+							git->second->board.get("economy.woodcutters"), git->second->board.get("economy.woodTrip"),
+							git->second->board.get("war.engineAims"), git->second->board.get("war.spyArson"), git->second->board.get("war.spyScout"), git->second->board.get("war.spyJobsDone"), git->second->board.get("research.top"));
+					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end()) {
+						// the missions ended so far, by kind: done, failed, kills (improvement 4: raids that kill)
+						std::string ms;
+						for (const char* kind : { "raid", "kill", "raze", "palace", "defend" }) {
+							const auto& b = git->second->board;
+							char buf[96];
+							snprintf(buf, sizeof(buf), " %s %.0f/%.0f/%.0f", kind, b.get(std::string("missions.") + kind + ".done"), b.get(std::string("missions.") + kind + ".failed"),
+								b.get(std::string("missions.") + kind + ".kills"));
+							ms += buf;
+						}
+						printf("AITEST   missions player %u (done/failed/kills):%s; archers stepped back %.0f, monks attacked %.0f\n", player->id, ms.c_str(),
+							git->second->board.get("war.raidSteps"), git->second->board.get("war.raidMonks"));
+					}
 				}
 				std::string markerList;
 				for (const auto& [name, n] : markers)
@@ -12594,7 +12651,17 @@ void Test_Wind()
 		}
 	}
 	check("settings text round trip", back.wind == 1 && back.windFrom == 7 && back.windStrength == 4 && !back.windVeers && back.windEffects && back.windSeed == 4242);
-	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 12); c.apply("windStrength", -3); return c.windFrom == 8 && c.windStrength == 0; }());
+	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 20); c.apply("windStrength", -3); return c.windFrom == 16 && c.windStrength == 0; }());
+	check("between the main points: north-north-east 22.5, north-north-west 337.5 degrees", [] {
+		EnvironmentSettings c;
+		c.apply("windFrom", 9);
+		const Vector3 a = WindPrevailing(c);
+		c.apply("windFrom", 16);
+		const Vector3 b = WindPrevailing(c);
+		c.apply("windFrom", 1);
+		const Vector3 n = WindPrevailing(c);
+		return std::abs(a.dot(n) - 0.92388f) < 1e-3f && std::abs(b.dot(n) - 0.92388f) < 1e-3f && a.dot(b) < 0.75f;
+	}());
 
 	// fixed: from the west (7), not veering: it blows to the east (+x), the same at any time
 	{
@@ -15436,6 +15503,7 @@ void Test_SimProfile()
 	g_simProfileQuiet = true;
 	extern double g_pathfindingMs, g_astarMs, g_pathBatchMs[5], g_sightScanMs, g_sightSortMs, g_sightEventMs;
 	extern uint64_t g_pathBatchRequests, g_pathBatchSearches, g_freeSpotCalls, g_freeSpotMismatches;
+	extern std::atomic<uint64_t> g_sightSortsFromSeen, g_sightSortMismatches;
 	extern double g_freeSpotMs, g_commandMs[5];
 	auto now = []() { return (double)SDL_GetPerformanceCounter() * 1000.0 / (double)SDL_GetPerformanceFrequency(); };
 	const double spikeMs = cfg.value("spikeMs", 250.0);
@@ -15678,6 +15746,15 @@ void Test_SimProfile()
 			SamplerHalt();
 			if (sampled)
 				printf("SAMPLES %s %s\n", phaseNames[phase], SamplerStop(cfg.value("sampleTop", 60)).c_str());
+			// lockstep's check (Server::stateHash) at this size, outside the steps' measure
+			{
+				const unsigned long long h0 = ThreadCycles();
+				uint64_t hv = 0;
+				for (int k = 0; k < 10; k++)
+					hv = server.stateHash();
+				printf("SIMPROFILE %5d units %-6s   stateHash %.2f million cycles (%016llx)\n", perSide * 2, phaseNames[phase],
+					(double)(ThreadCycles() - h0) / 1e6 / 10.0, (unsigned long long)hv);
+			}
 			const Snap phaseAfter = snap();
 			const SimProfileTotals& after = phaseAfter.t;
 			const double n = (double)std::max<size_t>(1, ms.size());
@@ -15739,9 +15816,369 @@ void Test_SimProfile()
 	g_simProfileQuiet = false;
 	if (getenv("WKB_FREESPOT_CHECK"))
 		printf("SIMPROFILE free spots checked against the first way: %llu of %llu different\n", (unsigned long long)g_freeSpotMismatches, (unsigned long long)g_freeSpotCalls);
+	if (getenv("WKB_SIGHTSORT_CHECK"))
+		printf("SIMPROFILE sight lists sorted from the last checked against a whole sort: %llu of %llu different\n", (unsigned long long)g_sightSortMismatches.load(), (unsigned long long)g_sightSortsFromSeen.load());
 	printf("SIMPROFILE done\n");
 }
 
+// Lockstep's check (needs the game data): two AI Generals on 4 Peaks (the ministries on) played
+// "seconds" (default 120) and recorded with the state's hash (Server::stateHash) before every
+// step; the recording replayed in a new server must have the same hash at every step; replayed
+// again with one unit moved by a millimetre at step "nudgeStep" (default: half way), the first
+// step that differs must be that one. Config "lockstep": { "seconds", "seed", "nudgeStep" }.
+// Prints "LOCKSTEP" lines and "LOCKSTEP all ok" / "LOCKSTEP FAILED".
+void Test_Lockstep()
+{
+	LoadBCP("data.bcp");
+	const nlohmann::json cfg = g_settings.value("lockstep", nlohmann::json::object());
+	const int seconds = cfg.value("seconds", 120);
+	const uint32_t seed = cfg.value("seed", 4242u);
+	const int steps = seconds * 50;
+	const uint32_t nudgeStep = cfg.value("nudgeStep", (uint32_t)steps / 2);
+	g_settings["stateHashEvery"] = 1;
+	bool ok = true;
+	auto check = [&](const char* what, bool good) {
+		printf("LOCKSTEP %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	// the simulation's own functions (util/DetMath.h) against the C library's: how many float
+	// results differ in the last bit, and the largest difference
+	{
+		double worst = 0.0;
+		const char* worstName = "";
+		int differ = 0, n = 0;
+		auto cmp = [&](const char* name, float a, float b) {
+			const double e = std::fabs((double)a - (double)b) / std::max(1.0, std::fabs((double)b));
+			if (e > worst) { worst = e; worstName = name; }
+			differ += a != b;
+			n++;
+		};
+		for (int i = -20000; i <= 20000; i++) {
+			const float x = (float)i * 0.00157f;
+			cmp("sin", dm::sin(x), std::sin(x));
+			cmp("cos", dm::cos(x), std::cos(x));
+			cmp("tan", dm::tan(x * 0.04f), std::tan(x * 0.04f));
+			cmp("atan2", dm::atan2(x, 1.3f - x * 0.1f), std::atan2(x, 1.3f - x * 0.1f));
+			cmp("atan2", dm::atan2(1.0f - x * 0.05f, x), std::atan2(1.0f - x * 0.05f, x));
+			cmp("acos", dm::acos(x / 31.41f), std::acos(x / 31.41f));
+			cmp("asin", dm::asin(x / 31.41f), std::asin(x / 31.41f));
+			cmp("exp", dm::exp(x * 0.2f), std::exp(x * 0.2f));
+			cmp("pow", dm::pow(std::fabs(x) + 0.5f, 0.75f), std::pow(std::fabs(x) + 0.5f, 0.75f));
+			cmp("hypot", dm::hypot(x, 3.0f - x), std::hypot(x, 3.0f - x));
+			if (x > 0.0f)
+				cmp("log", dm::log(x), std::log(x));
+		}
+		const bool edges = dm::atan2(0.0, -1.0) == dm::PI && dm::atan2(-0.0, -1.0) == -dm::PI && dm::atan2(1.0, 0.0) == dm::PI_2
+			&& dm::sin(0.0) == 0.0 && dm::cos(0.0) == 1.0 && dm::exp(0.0) == 1.0 && dm::log(1.0) == 0.0 && std::isnan(dm::acos(1.5));
+		printf("LOCKSTEP math: %d of %d float results differ from the C library's (in the last bit), the largest relative difference %.2g (%s)\n",
+			differ, n, worst, worstName);
+		check("deterministic math within 1e-6 of the C library", worst < 1e-6);
+		check("deterministic math's edge cases", edges);
+	}
+	const std::filesystem::path folder = g_userPath / "saved" / "Recordings" / "wkbai lockstep";
+	uint64_t liveEnd = 0;
+	uint32_t recordedSteps = 0;
+	// every peer (the host too) starts from the same loaded save: loading puts each object on
+	// the ground (setPosition), so the game that wrote a save is not quite the loaded one
+	const std::filesystem::path setupSave = folder.parent_path() / "wkbai lockstep setup.sav";
+	std::string aiText;
+	{
+		std::error_code ec;
+		std::filesystem::create_directories(folder.parent_path(), ec);
+		Server setup;
+		MinistryGame(setup, true, seed);
+		check("set-up game saved", setup.saveGame(PathToUtf8(setupSave).c_str()));
+		aiText = setup.aiSettingsText();
+	}
+	{
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		check("recording started", server.startRecording(folder, std::string()));
+		unsigned long long hashCycles = 0;
+		size_t objects = 0;
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			if (i % 500 == 0) {
+				const unsigned long long h0 = ThreadCycles();
+				server.stateHash();
+				hashCycles += ThreadCycles() - h0;
+				objects = 0;
+				for (CommonGameObject* c : server.idArray)
+					objects += c != nullptr;
+			}
+		}
+		recordedSteps = server.recording ? server.recording->steps : 0;
+		liveEnd = server.stateHash();
+		server.stopRecording();
+		printf("LOCKSTEP recorded %u steps (%d s), end hash %016llx, %zu objects; stateHash %.3f million cycles\n", recordedSteps, seconds,
+			(unsigned long long)liveEnd, objects, (double)hashCycles / 1e6 / ((steps + 499) / 500));
+	}
+	// played back: nudge 0 plays it as recorded; else one character moved before that step
+	size_t fingerprintDiffs = 0;
+	auto replay = [&](uint32_t nudge, uint32_t& checked, uint32_t& desync, uint64_t& end) {
+		Server server;
+		server.loadSaveGame(PathToUtf8(folder / "start.sav").c_str());
+		const bool started = server.startReplay(folder);
+		bool nudged = false;
+		while (started && server.replayEvent())
+			if (nudge && !nudged && server.replay->steps == nudge)
+				for (CommonGameObject* c : server.idArray)
+					if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !((ServerGameObject*)c)->deleted) {
+						c->position.x += 0.001f;
+						nudged = true;
+						break;
+					}
+		checked = started ? server.replay->hashesChecked : 0;
+		desync = started ? server.replay->desyncStep : 0;
+		fingerprintDiffs = started ? server.replay->fingerprintDiffs.size() : 0;
+		end = server.stateHash();
+		return started;
+	};
+	uint32_t checked = 0, desync = 0;
+	uint64_t end = 0;
+	// what the peers must share (Server::simFingerprint), as the recording kept it
+	std::string fingerprint;
+	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"rb")) {
+		char buf[256];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), fp)) > 0)
+			fingerprint.append(buf, n);
+		fclose(fp);
+	}
+	{
+		std::string shown = fingerprint;
+		for (char& c : shown) if (c == '\n') c = ';';
+		printf("LOCKSTEP fingerprint: %s\n", shown.c_str());
+	}
+	bool partsThere = true;
+	for (const char* part : { "build ", "lua ", "settings ", "switches ", "gameset ", "map " })
+		partsThere = partsThere && (fingerprint.find(std::string("\n") + part) != std::string::npos || fingerprint.rfind(part, 0) == 0);
+	check("the recording's fingerprint has every part", partsThere && fingerprint.find("gameset 0000000000000000") == std::string::npos
+		&& fingerprint.find("map 0000000000000000") == std::string::npos);
+	check("replay started", replay(0, checked, desync, end));
+	check("the replay's fingerprint the same", fingerprintDiffs == 0);
+	printf("LOCKSTEP replay: %u hashes checked, %s, end hash %016llx\n", checked,
+		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str(), (unsigned long long)end);
+	check("every step's hash checked", checked == recordedSteps && checked > 0);
+	check("the replay plays the same game", desync == UINT32_MAX && end == liveEnd);
+	check("replay started (nudged)", replay(nudgeStep, checked, desync, end));
+	printf("LOCKSTEP a unit moved 1 mm at step %u: %s\n", nudgeStep,
+		desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str());
+	check("the split found at its step", desync == nudgeStep);
+	// another machine's map: the replay says so (the recording's fingerprint with its map changed)
+	if (const size_t at = fingerprint.find("map "); at != std::string::npos) {
+		std::string changed = fingerprint;
+		changed[at + 4] = changed[at + 4] == '0' ? '1' : '0';
+		auto write = [&](const std::string& text) {
+			if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
+				fwrite(text.data(), 1, text.size(), fp);
+				fclose(fp);
+			}
+		};
+		write(changed);
+		Server server;
+		server.loadSaveGame(PathToUtf8(folder / "start.sav").c_str());
+		const bool started = server.startReplay(folder);
+		write(fingerprint);
+		const bool mapOnly = started && server.replay->fingerprintDiffs.size() == 1 && server.replay->fingerprintDiffs[0].rfind("map:", 0) == 0;
+		printf("LOCKSTEP a recording from another map: %zu parts differ%s%s\n", started ? server.replay->fingerprintDiffs.size() : 0,
+			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
+		check("another map reported", mapOnly);
+	}
+	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
+	fflush(stdout);
+}
+
+// A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
+// steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
+// then (one server at a time: Server::instance and the simulation's random numbers are the
+// process's) the save loaded as a snapshot (Server::exactPositions) and played on: the same hash
+// at every step. Config "lockstepSnapshot": { "seed", "at", "steps" }. WKB_STATE_DUMP=<file>:
+// both games' states at the first step that differs (the original's, "=== loaded", the loaded's).
+// Prints "SNAPSHOT" lines and "SNAPSHOT all ok" / "SNAPSHOT FAILED".
+void Test_LockstepSnapshot()
+{
+	LoadBCP("data.bcp");
+	const nlohmann::json cfg = g_settings.value("lockstepSnapshot", nlohmann::json::object());
+	const uint32_t seed = cfg.value("seed", 4242u);
+	const int at = getenv("WKB_SNAP_AT") ? atoi(getenv("WKB_SNAP_AT")) : cfg.value("at", 3000); // (WKB_SNAP_AT too)
+	const int steps = cfg.value("steps", 3000);
+	// "humans": both players without an AI (WKB_SNAP_HUMANS=1 too): what a lockstep snapshot
+	// join takes (Server::LockNet::snapshotJoins)
+	const bool humans = cfg.value("humans", false) || getenv("WKB_SNAP_HUMANS");
+	// "lua": the AI Generals steered by the Lua AI "Advanced" (WKB_SNAP_LUA=1 too): its state by
+	// its saveState and loadState
+	const bool luaAI = cfg.value("lua", false) || getenv("WKB_SNAP_LUA");
+	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
+	std::error_code ec;
+	std::filesystem::create_directories(folder, ec);
+	const std::string setupSave = PathToUtf8(folder / "wkbai snapshot setup.sav");
+	const std::string midSave = PathToUtf8(folder / "wkbai snapshot mid.sav");
+	std::string aiText;
+	{
+		Server setup;
+		if (humans) {
+			// as test 127's skirmish: two humans' places (no client takes them here)
+			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			g_settings["simSeed"] = seed;
+			QuickSkirmishMenu skirmish;
+			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
+			skirmish.setSlots(slots);
+			setup.timeManager.unpause();
+			setup.timeManager.stepMs = 20;
+			skirmish.applySettings(setup);
+		}
+		else if (luaAI) {
+			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			g_settings["simSeed"] = seed;
+			QuickSkirmishMenu skirmish;
+			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
+			for (int i = 0; i < 2; i++) {
+				slots[i].type = QuickSkirmishMenu::Slot::AI;
+				slots[i].general = generals[i];
+				slots[i].aiScript = "Advanced";
+			}
+			skirmish.setSlots(slots);
+			skirmish.setSetting("aggressiveAI", 1);
+			setup.timeManager.unpause();
+			setup.timeManager.stepMs = 20;
+			skirmish.applySettings(setup);
+		}
+		else
+			MinistryGame(setup, true, seed);
+		setup.saveGame(setupSave.c_str());
+		aiText = setup.aiSettingsText();
+	}
+	// WKB_SNAP_PROBE=<id>: that object's walk before and after each step (the dump's runs)
+	static const uint32_t probe = getenv("WKB_SNAP_PROBE") ? (uint32_t)atoi(getenv("WKB_SNAP_PROBE")) : 0;
+	static bool probing = false;
+	auto show = [](Server& s, const char* when) {
+		ServerGameObject* o = probe && probing ? s.findObject(probe) : nullptr;
+		if (!o)
+			return;
+		const Movement& m = o->movement;
+		printf("SNAPPROBE %s t=%a pos %a %a %a ground %a moving %d src %a %a %a dst %a %a %a start %a speed %a cur %a mc %d/%d nodes %zu\n", when, s.timeManager.currentTime,
+			o->position.x, o->position.y, o->position.z, s.terrain->getHeight(o->position.x, o->position.z), (int)m.isMoving(),
+			m.getSource().x, m.getSource().y, m.getSource().z, m.getDestination().x, m.getDestination().y, m.getDestination().z,
+			m.isMoving() ? m.getStartTime() : 0.0f, m.isMoving() ? m.getSpeed() : 0.0f, o->currentSpeed,
+			(int)o->movementController.m_started, (int)o->movementController.m_pending, o->movementController.m_pathNodes.size());
+		printf("SNAPPROBE %s requested %a %a %a\n", when, o->movementController.m_requested.x, o->movementController.m_requested.y, o->movementController.m_requested.z);
+		{
+			float ref = -1.0f;
+			int fired = -1;
+			for (const Order& order : o->orderConfig.orders)
+				for (const auto& task : order.tasks)
+					for (const auto& trig : task->triggers)
+						if (auto* t = dynamic_cast<const AnimationLoopTrigger*>(trig.get())) { ref = t->referenceTime; fired = t->synchFired; }
+			Model* model = o->blueprint->getModel(o->subtype, o->appearance, o->animationIndex, o->animationVariant);
+			printf("SNAPPROBE %s bp %u sub %d app %d anim %d var %d start %a speed %a clamped %d sync %d dur %a ref %a fired %d orders %zu\n", when, o->blueprint->getFullId(), o->subtype, o->appearance,
+				o->animationIndex, o->animationVariant, o->animStartTime, o->animSpeed, (int)o->animClamped, o->animSynchronizedTask, model ? model->getDuration() : -1.0f, ref, fired, o->orderConfig.orders.size());
+		}
+	};
+	// WKB_TRACE_RANDOM=1: who draws each random number in the step that splits (the dump's runs)
+	static bool tracingRandom = false;
+	if (getenv("WKB_TRACE_RANDOM"))
+		g_simRandomTrace = []() {
+			if (!tracingRandom)
+				return;
+			extern std::atomic<const char*> g_simPhase;
+			extern std::atomic<uint32_t> g_simPhaseObject;
+			const char* phase = g_simPhase;
+			printf("RANDOM %u in %s, object %u\n", g_simRandom.state, phase ? phase : "", g_simPhaseObject.load());
+			std::string DebugCallers(int skip, int count); // platform.cpp
+			printf("RANDOMSTACK %s\n", DebugCallers(2, 12).c_str());
+		};
+	auto step = [&show](Server& s) {
+		show(s, "before");
+		s.timeManager.pendingMs = s.timeManager.stepMs;
+		if (s.timeManager.step())
+			s.simulate();
+		show(s, "after ");
+	};
+	const char* dump = getenv("WKB_STATE_DUMP");
+	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
+	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
+		tracingRandom = false;
+		Server a;
+		a.loadSaveGame(setupSave.c_str());
+		a.applyAiSettingsText(aiText);
+		a.timeManager.stepMs = 20;
+		a.timeManager.unpause();
+		for (int i = 0; i < at; i++)
+			step(a);
+		// (saved the second time too, to another file: as the first, should a save change anything)
+		const bool saved = a.saveGame(hashes ? midSave.c_str() : (midSave + ".again.sav").c_str());
+		for (int i = 0; i <= steps; i++) {
+			tracingRandom = dumpAt >= 0 && i == dumpAt - 1;
+			if (i == dumpAt) {
+				tracingRandom = false;
+				if (FILE* f = fopen(dump, "w")) fclose(f);
+				a.stateHash();
+				return saved;
+			}
+			if (hashes)
+				hashes->push_back(a.stateHash());
+			step(a);
+		}
+		return saved;
+	};
+	std::vector<uint64_t> hashes;
+	const bool saved = original(&hashes, -1);
+	int first = -1;
+	{
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(midSave.c_str()); // (its settings and players' state as saved: not the set-up's aiText)
+		b.timeManager.stepMs = 20;
+		b.timeManager.unpause();
+		printf("SNAPSHOT saved at step %d: %d; loaded at %.3f s of game time\n", at, (int)saved, b.timeManager.currentTime);
+		for (int i = 0; i <= steps && i < (int)hashes.size(); i++) {
+			if (b.stateHash() != hashes[i]) {
+				first = i;
+				break;
+			}
+			step(b);
+		}
+	}
+	if (first >= 0 && dump) {
+		probing = true;
+		printf("SNAPPROBE the original\n");
+		original(nullptr, first);
+		printf("SNAPPROBE the loaded\n");
+		printf("RANDOM the loaded\n");
+		if (FILE* f = fopen(dump, "a")) { fprintf(f, "=== loaded\n"); fclose(f); }
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(midSave.c_str()); // (its settings and players' state as saved: not the set-up's aiText)
+		b.timeManager.stepMs = 20;
+		b.timeManager.unpause();
+		for (int i = 0; i < first; i++) {
+			tracingRandom = i == first - 1;
+			step(b);
+		}
+		tracingRandom = false;
+		b.stateHash();
+		printf("SNAPSHOT states written to %s\n", dump);
+	}
+	printf("SNAPSHOT %s\n", first < 0 ? ("the loaded game plays the same game for " + std::to_string(steps) + " steps").c_str()
+		: ("the loaded game differs from step " + std::to_string(first) + " after the save").c_str());
+	printf(first < 0 && saved ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	fflush(stdout);
+}
+
+// lockstep multiplayer's tests: LockstepNetTest.cpp
+void Test_LockstepNet();
+void Test_LockstepGuest();
 // Step 17.4's test: MapTerrainTest.cpp
 void Test_MapTerrain();
 // Step 17.5's test: MapMaterialsTest.cpp
@@ -15752,6 +16189,8 @@ void Test_TiltedWater();
 void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
+void Test_Tides();
+void Test_WindWaves();
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -16734,6 +17173,200 @@ void Test_BarbarianVillage()
 	fflush(stdout);
 }
 
+// Mill bonus (improvement 1 of the ministry AI): on 4 Peaks, four farmers on four farms 40-70 m east of
+// player 1027's Manor and four woodcutters at its nearest trees, 400 fixed game seconds, the food and
+// wood that came in; then the same with a Windmill and a Sawmill beside the Manor on their side.
+// "A farmer who passes it within 40 m on his way to deliver doubles his load" (the help): with the
+// mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
+// Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
+// food x<a> wood x<b>" (more than 1.15 each: PASSED).
+void Test_MillBonus()
+{
+	LoadBCP("data.bcp");
+	float got[2][2] = {};
+	for (int withMills = 0; withMills < 2; withMills++) {
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		g_settings["simSeed"] = 1;
+		ServerGameObject* player = server.findObject(1027);
+		ServerGameObject* peasant0 = nullptr, * manor = nullptr;
+		auto find = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (!peasant0 && child->blueprint->name == "Peasant")
+						peasant0 = child->dyncast<ServerGameObject>();
+					if (!manor && child->blueprint->name == "Manor")
+						manor = child->dyncast<ServerGameObject>();
+					self(child, self);
+				}
+		};
+		if (player)
+			find(player, find);
+		if (!peasant0 || !manor) {
+			printf("MILLBONUS not set up\n");
+			return;
+		}
+		server.startLevel();
+		// the nearest trees to the Manor: the woodcutters' side
+		std::vector<std::pair<float, ServerGameObject*>> trees;
+		auto findTrees = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->name.find("Tree") != std::string::npos && child->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						trees.push_back({ (child->position - manor->position).sqlen2xz(), child->dyncast<ServerGameObject>() });
+					self(child, self);
+				}
+		};
+		findTrees(server.getLevel(), findTrees);
+		std::sort(trees.begin(), trees.end(), [](auto& a, auto& b) { return a.first < b.first; });
+		if (trees.size() < 4) {
+			printf("MILLBONUS no trees\n");
+			return;
+		}
+		// a building in the first free spot from minR out, within 60 degrees of a direction
+		auto place = [&](const char* name, float minR, float dirAngle) -> ServerGameObject* {
+			const GameObjBlueprint* bp = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name);
+			if (!bp)
+				return nullptr;
+			for (int r = (int)minR; r < 120; r += 4)
+				for (int a = -6; a <= 6; a++) {
+					const float ang = dirAngle + a * 0.17f;
+					const Vector3 at = manor->position + Vector3(std::cos(ang) * r, 0, std::sin(ang) * r);
+					if (StampdownPlan::getStampdownPlan(&server, player, bp, at, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid) {
+						ServerGameObject* b = server.spawnObject(bp, player, at, Vector3(0, 0, 0));
+						b->sendEvent(Tags::PDEVENT_ON_STAMPDOWN);
+						printf("MILLBONUS %d: %s at %.0f m from the Manor\n", withMills, name, (b->position - manor->position).len2xz());
+						return b;
+					}
+				}
+			printf("MILLBONUS %d: no spot for %s\n", withMills, name);
+			return nullptr;
+		};
+		const Vector3 toTrees = trees[0].second->position - manor->position;
+		const float treeAngle = std::atan2(toTrees.z, toTrees.x), farmAngle = treeAngle + 3.14159265f;
+		if (withMills) {
+			place("Windmill", 14, farmAngle);
+			place("Sawmill", 14, treeAngle);
+		}
+		std::vector<ServerGameObject*> farms;
+		for (int i = 0; i < 4; i++)
+			if (ServerGameObject* f = place("Standard Farm", 40, farmAngle))
+				farms.push_back(f);
+		const int farmCmd = server.gameSet->commands.names.getIndex("Farm"), chopCmd = server.gameSet->commands.names.getIndex("Chop Tree");
+		if (farms.size() < 4 || farmCmd < 0 || chopCmd < 0) {
+			printf("MILLBONUS %d: not set up (farms %zu)\n", withMills, farms.size());
+			return;
+		}
+		for (int i = 0; i < 8; i++) {
+			const float ang = i * 0.8f;
+			ServerGameObject* w = server.spawnObject(peasant0->blueprint, player, manor->position + Vector3(std::cos(ang) * 12.0f, 0, std::sin(ang) * 12.0f), Vector3(0, 0, 0));
+			if (i < 4)
+				server.gameSet->commands[farmCmd].execute(w, farms[i], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			else
+				server.gameSet->commands[chopCmd].execute(w, trees[i - 4].second, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		}
+		const float food0 = player->getItem(Tags::PDITEM_FOOD), wood0 = player->getItem(Tags::PDITEM_WOOD);
+		server.timeManager.unpause();
+		server.timeManager.stepMs = 20;
+		for (int step = 0; step < 20000; step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		got[withMills][0] = player->getItem(Tags::PDITEM_FOOD) - food0;
+		got[withMills][1] = player->getItem(Tags::PDITEM_WOOD) - wood0;
+		printf("MILLBONUS %s: food +%.0f wood +%.0f\n", withMills ? "with mills" : "without", got[withMills][0], got[withMills][1]);
+	}
+	const float fx = got[0][0] > 0.0f ? got[1][0] / got[0][0] : 0.0f, wx = got[0][1] > 0.0f ? got[1][1] / got[0][1] : 0.0f;
+	printf("MILLBONUS result food x%.2f wood x%.2f: %s\n", fx, wx, fx > 1.15f && wx > 1.15f ? "PASSED" : "FAILED");
+}
+
+// The host's map for its guests (NetMaps.h), no network: a map folder (its files made up, its
+// cache marked fresh) read into a package, sent in parts through a local link, received, checked
+// and stored in the user folder's netmaps\; the copy then stands in for the folder's game path
+// (MapFolder::Resolve) until StopUsing. A package with a byte changed, a file name with a path,
+// a level's map folder (MapFolderOf). "NETMAPS <check> <0|1>" and "NETMAPS all <0|1>"
+void Test_NetMaps()
+{
+	namespace fs = std::filesystem;
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("NETMAPS %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::error_code ec;
+	const std::string gamePath = "Maps\\NetMaps Test.wkbai";
+	const fs::path folder = g_userPath / "saved" / "Maps" / "NetMaps Test.wkbai";
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	auto write = [](const fs::path& p, const std::string& data) {
+		std::error_code e;
+		fs::create_directories(p.parent_path(), e);
+		std::ofstream f(p, std::ios::binary);
+		f.write(data.data(), (std::streamsize)data.size());
+	};
+	// (a large file: more than one part)
+	std::string bcm(300000, '\0');
+	for (size_t i = 0; i < bcm.size(); i++)
+		bcm[i] = (char)(i * 7919 % 251);
+	write(folder / "map.json", "{ \"format\": \"wkbai map\", \"version\": 1, \"name\": \"NetMaps Test\" }\n");
+	write(folder / "build" / "map.bcm", bcm);
+	write(folder / "build" / "level.txt", "MAP \"Maps\\NetMaps Test.wkbai\"\n");
+	write(folder / "build" / "map.water", "");
+	write(folder / "build" / "inputs.hash", MapFolder::InputsHash(folder) + "\n");
+	check("fresh", MapFolder::IsFresh(folder));
+	check("mapFolderOf", NetMaps::MapFolderOf("Save_Games\\NetMaps Test.wkbai") == gamePath && NetMaps::MapFolderOf("NetMaps Test.wkbai") == gamePath
+		&& NetMaps::MapFolderOf("2 Player 4 Peaks.lvl").empty());
+	NetMaps::Package package;
+	check("read", NetMaps::Read(gamePath, package) && package.files.size() == 4 && package.title == "NetMaps Test");
+	const std::string hash = NetMaps::LocalHash(gamePath);
+	check("hash", hash.size() == 16 && hash == package.hash && hash == NetMaps::HashOf(package.files));
+	check("names", NetMaps::AllowedName("build/map.bcm") && !NetMaps::AllowedName("../map.bcm") && !NetMaps::AllowedName("build/../../x"));
+	// sent and received in parts
+	NetLocalBuffer a, b;
+	NetLocalLink host(&a, &b), guest(&b, &a);
+	NetMaps::Sender sender;
+	sender.package = std::make_shared<NetMaps::Package>(package);
+	NetMaps::Receiver receiver;
+	receiver.begin(gamePath, package.title, package.hash, package.bytes());
+	int packets = 0;
+	while (!sender.done()) {
+		sender.pump(&host, 64 * 1024);
+		while (guest.available()) {
+			const NetPacket p = guest.receive();
+			packets++;
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_MAP_FILE)
+				receiver.add(p.data.substr(1));
+		}
+	}
+	check("received", receiver.complete && receiver.error.empty() && receiver.received == package.bytes() && packets > 1);
+	printf("NETMAPS %d packets, %llu bytes\n", packets, (unsigned long long)receiver.received);
+	// a copy with a byte changed: refused
+	NetMaps::Package tampered = package;
+	tampered.files[1].data[100] ^= 1;
+	std::string error;
+	check("tampered refused", NetMaps::Store(tampered, error).empty() && !error.empty());
+	const NetMaps::Package got = receiver.take();
+	const fs::path stored = NetMaps::Store(got, error);
+	check("stored", !stored.empty() && NetMaps::Cached(hash) == stored && fs::exists(stored / "build" / "map.bcm"));
+	check("stored fresh", MapFolder::IsFresh(stored));
+	// this computer's own differs (another map of that name): the copy stands in for the game
+	write(folder / "build" / "map.bcm", bcm + "x");
+	check("own differs", NetMaps::LocalHash(gamePath) != hash && NetMaps::Have(gamePath, hash));
+	check("use", NetMaps::Use(gamePath, hash) && fs::equivalent(MapFolder::Resolve("Save_Games\\NetMaps Test.wkbai"), stored, ec)
+		&& NetMaps::UsedHash(gamePath) == hash);
+	check("terrain file", MapFolder::TerrainFileOf(gamePath) == PathToUtf8(stored / "build" / "map.bcm"));
+	NetMaps::StopUsing();
+	check("stop using", fs::equivalent(MapFolder::Resolve(gamePath), folder, ec) && NetMaps::UsedHash(gamePath).empty());
+	// neither here: can't play
+	check("missing", !NetMaps::Use(gamePath, "0123456789abcdef") && !NetMaps::Have(gamePath, "0123456789abcdef"));
+	NetMaps::StopUsing();
+	fs::remove_all(folder, ec);
+	fs::remove_all(g_userPath / "netmaps", ec);
+	printf("NETMAPS all %d\n", (int)all);
+	fflush(stdout);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -16862,6 +17495,14 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapChecks, "Map checks: a deliberately broken map (an unreachable start, land no unit reaches with gold on it, a house over a cliff, a puddle, a seam, unfair gold, a player with no base) with every fault reported by one check pass with its place and a fix; the same map without the faults clean; a paint mends the seam; previews and cameras above ground; 4 Peaks checked"},
 {Test_Latitude, "Latitude: the sun's path and the day's length by the map's latitude (47 north as before, Britain, the equator, the Arctic, the south), the setting saved and clamped, map.json's environment.latitude written and read"},
 {Test_BarbarianVillage, "Barbarian village: the barbarians a Barbarian Generator creates stand on free tiles and walk out of the ring of huts to attack enemies 25 m away on every side"},
+{Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
+{Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
+{Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
+{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_Tides, "Ebb and tide: two highs a game day, springs at new moon and neaps at the quarters, the high water later by the natural moon, the settings' text; on 3 Isles the tide's map and report, a flat walkable at low water and blocked at high, a spearman cut off by the flood (harmed, swimming out), a cog aground, the save, off again"},
+{Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
+{Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
+{Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 };
 
@@ -16872,14 +17513,28 @@ void LaunchTest()
 		printf(" %2zu: %s\n", i, testList[i].second);
 	}
 	printf("Launch test number? ");
-	char inp[12] = {};
-	// WKB_TEST=<n>: that test without asking (a test running itself again in a child process)
+	char inp[64] = {};
+	// WKB_TEST=<n>: that test without asking (a test running itself again in a child process);
+	// or a name (below), which stays the same when tests are added before it
 	if (const char* env = getenv("WKB_TEST"); env && *env)
 		snprintf(inp, sizeof(inp), "%s", env);
 	else
 		gets_s(inp);
 	printf("\n");
 	size_t testnum = (size_t)atoi(inp);
+	static const std::pair<const char*, void(*)()> named[] = {
+		{ "Lockstep", Test_Lockstep },
+		{ "LockstepNet", Test_LockstepNet },
+		{ "LockstepGuest", Test_LockstepGuest },
+		{ "LockstepSnapshot", Test_LockstepSnapshot },
+		{ "NetMaps", Test_NetMaps },
+		{ "MapFolderNew", Test_MapFolderNew },
+	};
+	for (const auto& [name, fn] : named)
+		if (_stricmp(inp, name) == 0)
+			for (size_t i = 0; i < testList.size(); i++)
+				if (testList[i].first == fn)
+					testnum = i;
 	if (testnum >= testList.size()) testnum = 0;
 	g_launchedTest = testnum;
 	testList[testnum].first();

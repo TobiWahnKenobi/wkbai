@@ -5,6 +5,7 @@
 #include "terrain.h"
 #include "TrnTextureDb.h"
 #include "file.h"
+#include "util/DetMath.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -209,7 +210,7 @@ ClimateInputs MeasureClimate(const Terrain* t, int trees, float latitude)
 	float lowestWater = 1e30f;
 	std::vector<float> heights;
 	heights.reserve((size_t)w * h);
-	const float tan25 = std::tan(25.0f * 3.14159265f / 180.0f);
+	const float tan25 = dm::tan(25.0f * 3.14159265f / 180.0f);
 	for (int z = 0; z < h; z++)
 		for (int x = 0; x < w; x++) {
 			const TerrainTile* tile = t->getPlayableTile(x, z);
@@ -396,7 +397,7 @@ float ClimateCurve(const float share[4], float anchor, float yearFraction, const
 		const float d = Frac(yearFraction - mids[i]);
 		if (span > 0.0f && d < span) {
 			const float f = d / span;
-			return vals[i] + (vals[j] - vals[i]) * (1.0f - std::cos(3.14159265f * f)) * 0.5f;
+			return vals[i] + (vals[j] - vals[i]) * (1.0f - dm::cos(3.14159265f * f)) * 0.5f;
 		}
 	}
 	return vals[0];
@@ -408,7 +409,7 @@ float ClimateAnnualRise(const ClimateProfile& p, float yearFraction)
 		return 0.0f;
 	const float up = Frac(p.annualPeak - p.annualStart), down = Frac(p.annualEnd - p.annualPeak);
 	const float d = Frac(yearFraction - p.annualStart);
-	auto ease = [](float f) { return (1.0f - std::cos(3.14159265f * std::clamp(f, 0.0f, 1.0f))) * 0.5f; };
+	auto ease = [](float f) { return (1.0f - dm::cos(3.14159265f * std::clamp(f, 0.0f, 1.0f))) * 0.5f; };
 	if (up > 0.0f && d < up)
 		return p.annualRiseM * ease(d / up);
 	if (down > 0.0f && d < up + down)

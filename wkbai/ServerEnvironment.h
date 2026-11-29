@@ -13,6 +13,7 @@
 #include "GameObjectRef.h"
 #include "PeasantLodging.h"
 #include "Wind.h"
+#include "Tide.h"
 
 struct Server;
 struct ServerGameObject;
@@ -238,6 +239,37 @@ struct ServerEnvironment {
 	// tests: the ice's temperature held there (below -999: not)
 	float forceIceTemperature = -1000.0f;
 
+	// ---- ebb and tide (settings.tides; Tide.h, updateTides) ----
+	// Once a game second while the lobby's tides are on (whatever the day and night and the
+	// seasons), on a map with tidal water: the regions' shapes to the terrain (Terrain::tide, its
+	// tideOffset: the water's surface and depth there), and the tidal tiles whose water crossed
+	// a depth that counts looked at again by the path finding (their vertices logged:
+	// Terrain::changedVertices). Then:
+	//  - who stands on tidal water deeper than TIDE_DROWN_DEPTH (the undead TIDE_UNDEAD_DEPTH)
+	//    takes the flood's harm (5 % of the health a second; the undead 10 %), and swims (as in
+	//    the ice's holes: SWIM_SHARE of its speed, the Swim animation) to the nearest land it can
+	//    stand on; machines sink, the huge can't swim, the otherworldly walk the bed;
+	//  - a boat on water shallower than TIDE_BOAT_DRAFT is aground: stopped, held there until the
+	//    water is back (the path finding keeps the others off such water).
+	// Nothing of it runs with the tides off or on a map without open sea; the level is no state
+	// (Tide.h), the swimmers and the boats aground are (saved: "tideswim", "aground").
+	bool tidesOn() const { return settings.tides != 0; }
+	const TideMap& tideMap() const { return tides; }
+	// the tidal water's depth at a place now, or `ahead` game seconds on (metres; below -999:
+	// not tidal water)
+	float tidalDepthAt(const Vector3& p, float ahead = 0.0f) const;
+	// whether the tide rises at a place now (the flood) or falls (the ebb)
+	bool tideRising(const Vector3& p) const;
+	size_t tideSwimmerCount() const { return tideSwimmers.size(); }
+	size_t agroundCount() const { return aground.size(); }
+	void sendTide(Server& server, NetLink* only = nullptr);
+	// the tides switched off to the clients (whether or not they were told it was on)
+	void sendTideOff(Server& server);
+	// a paused game (a loaded save, a benchmark paused from the start: no update runs): the tide's
+	// and the wind's settings to the clients once, so they draw them (no game state changes)
+	void sendPending(Server& server);
+	struct TideStats { int drowned = 0, swimSeconds = 0, swamOut = 0, agroundSeconds = 0, agroundMost = 0, wadeSeconds = 0, tilesChanged = 0, sent = 0, sentOn = 0; float lowest = 0.0f; float sentRange = 0.0f; } tideStats;
+
 	// the peasants' lodging at night and in winter (PeasantLodging.h)
 	PeasantLodging lodging;
 
@@ -296,9 +328,21 @@ struct ServerEnvironment {
 	void startClock(float now);
 
 private:
+	// the tide: its map (worked out at the first update), the tidal tiles (playable index, the
+	// map's water level, the bed's lowest corner, the depth class last told the path finding:
+	// 1 too shallow for boats, 2 too deep to wade), the swimmers and the boats aground (by id)
+	TideMap tides;
+	bool tidesPrepared = false, tideSent = false;
+	float nextTideUpdate = -1.0f;
+	struct TidalTile { int tile; float level, bed; uint8_t cls; };
+	std::vector<TidalTile> tidalTiles;
+	std::set<uint32_t> tideSwimmers, aground;
+	void prepareTides(Server& server);
+	void updateTides(Server& server);
 	float nextUpdate = -1.0f;
 	float nextWindUpdate = -1.0f; // (saved on the "wind" line; below 0: not started)
 	bool windSent = false; // the clients were sent the wind on (not saved: a loaded game sends it again)
+	bool environmentSent = false; // sendPending sent the environment once (a game paused from its start)
 	void updateWind(Server& server);
 	float weatherEnds = 0.0f, nextLightning = 0.0f;
 	int resolvedYear = -1;

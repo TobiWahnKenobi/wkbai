@@ -65,4 +65,8 @@ LoadingView LoadingGet();
 // built), LoadingTick draws none
 void LoadingSetPump(std::function<void()> pump);
 void LoadingSetInFrame(bool inFrame);
+// The thread that loads the game (a host's server thread): its pump, at most every 33 ms while it
+// loads (none: none), what keeps the network up while a long step blocks it (the guests'
+// connections time out after seconds); called on that thread
+void LoadingSetWorkerPump(std::function<void()> pump);
 void LoadingTick();

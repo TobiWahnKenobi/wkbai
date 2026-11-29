@@ -5,8 +5,10 @@
 #include "terrain.h"
 #include "MapFolder.h"
 #include "Environment.h"
+#include "Tide.h"
 #include "file.h"
 #include "util/util.h"
+#include "util/DetMath.h"
 #include "util/GSFileParser.h"
 #include "util/StriCompare.h"
 #include "gfx/bitmap.h"
@@ -52,6 +54,11 @@ float Terrain::getSmoothHeight(float ipx, float ipz) const
 	for (int k = -1; k <= 2; k++)
 		row[k + 1] = spline(at(ix - 1, iz + k), at(ix, iz + k), at(ix + 1, iz + k), at(ix + 2, iz + k), fx);
 	return spline(row[0], row[1], row[2], row[3], fz);
+}
+
+float Terrain::tideOffset(int tx, int tz) const
+{
+	return tide ? tide->offset(tx, tz, tideShape) : 0.0f;
 }
 
 bool Terrain::frozenAt(int tx, int tz) const
@@ -893,7 +900,7 @@ void Terrain::floodfillWater()
 				const float t = a > b ? (a - below) / (a - b) : 0.0f;
 				const Vector3 p = way.points[i - 1] + (way.points[i] - way.points[i - 1]) * t;
 				const float sx = way.points[i].x - way.points[i - 1].x, sz = way.points[i].z - way.points[i - 1].z;
-				const float len = std::max(std::hypot(sx, sz), 1e-4f);
+				const float len = std::max(dm::hypot(sx, sz), 1e-4f);
 				dams.push_back({ p.x, p.z, sx / len, sz / len, OutletZone(way.width * 0.5f) });
 			}
 		}
@@ -1033,7 +1040,7 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 				for (int vx = vx0; vx <= vx1; vx++) {
 					const float px = (vx - (int)edge) * 5.0f, pz = (vz - (int)edge) * 5.0f;
 					const float t = len2 > 1e-6f ? std::clamp(((px - a.x) * sx + (pz - a.z) * sz) / len2, 0.0f, 1.0f) : 0.0f;
-					const float d = std::hypot(px - (a.x + sx * t), pz - (a.z + sz * t));
+					const float d = dm::hypot(px - (a.x + sx * t), pz - (a.z + sz * t));
 					const size_t k = (size_t)vz * VW + vx;
 					if (d <= reach && d < nearest[k]) {
 						nearest[k] = d;
@@ -1110,8 +1117,11 @@ float Terrain::waterDepthAt(int tx, int tz) const
 
 float Terrain::waterSurfaceAt(float x, float z, const Tile* tile) const
 {
-	if (!tile || !tile->slopedWater || slopedSurface.empty())
+	if (!tile || !tile->slopedWater || slopedSurface.empty()) {
+		if (tile && tide)
+			return tile->waterLevel + tideOffset((int)(edge + x / 5.0f), (int)(edge + z / 5.0f));
 		return tile ? tile->waterLevel : -1.0f;
+	}
 	const float fx = edge + x / 5.0f, fz = edge + z / 5.0f;
 	const int ix = std::clamp((int)std::floor(fx), 0, (int)width - 1), iz = std::clamp((int)std::floor(fz), 0, (int)height - 1);
 	const float u = std::clamp(fx - ix, 0.0f, 1.0f), v = std::clamp(fz - iz, 0.0f, 1.0f);

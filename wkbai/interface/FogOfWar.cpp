@@ -248,7 +248,7 @@ void FogOfWar::beforeTreeChange(Client* client, ClientGameObject* obj)
 	if (!isTree(client, obj) || isSeen(obj->position))
 		return;
 	copyLook(client, obj, treeGhosts[obj->id]);
-	obj->forestDirty = true; // (out of the forest: drawn as remembered, ClientInterface::forestStill)
+	obj->markForest(); // (out of the forest: drawn as remembered, ClientInterface::forestStill)
 	treesDirty = true;
 }
 
@@ -261,7 +261,7 @@ void FogOfWar::treeCreated(Client* client, ClientGameObject* obj)
 		return;
 	// (its position comes with the next message: the next update shows it if it is in sight)
 	treeUnknown.insert(obj->id);
-	obj->forestDirty = true;
+	obj->markForest();
 	treesDirty = true;
 }
 
@@ -284,6 +284,13 @@ void FogOfWar::updateTrees(Client* client)
 		if (LoadingActive())
 			return;
 		treesOn = true;
+		// (each tree hidden so far drawn again: its group looked at, ClientGameObject::markForest)
+		for (const auto& [id, copy] : treeGhosts)
+			if (ClientGameObject* live = client->findObject(id))
+				live->markForest();
+		for (uint32_t id : treeUnknown)
+			if (ClientGameObject* live = client->findObject(id))
+				live->markForest();
 		treeGhosts.clear();
 		treeUnknown.clear();
 		if (Server* server = client->localServer ? Server::instance : nullptr; server && client->clientPlayer)
@@ -293,6 +300,9 @@ void FogOfWar::updateTrees(Client* client)
 	// seen again: the live tree as it is now (or gone)
 	for (auto it = treeGhosts.begin(); it != treeGhosts.end();)
 		if (isSeen(it->second->position)) {
+			// (the live tree drawn again: its group looked at)
+			if (ClientGameObject* live = client->findObject(it->first))
+				live->markForest();
 			it = treeGhosts.erase(it);
 			treesDirty = true;
 		}
@@ -301,6 +311,8 @@ void FogOfWar::updateTrees(Client* client)
 	for (auto it = treeUnknown.begin(); it != treeUnknown.end();) {
 		CommonGameObject* live = client->findObject(*it);
 		if (!live || isSeen(live->position)) {
+			if (live)
+				((ClientGameObject*)live)->markForest();
 			it = treeUnknown.erase(it);
 			treesDirty = true;
 		}
@@ -354,7 +366,7 @@ void FogOfWar::loadTreeMemory(Client* client, const std::string& text)
 			id = (uint32_t)std::strtoul(line.c_str() + 8, nullptr, 10);
 			if (ClientGameObject* live = client->findObject(id)) {
 				treeUnknown.insert(id);
-				live->forestDirty = true;
+				live->markForest();
 			}
 			continue;
 		}
@@ -391,7 +403,7 @@ void FogOfWar::loadTreeMemory(Client* client, const std::string& text)
 		copy->flags = CommonGameObject::fRenderable;
 		treeGhosts[id] = std::move(copy);
 		if (ClientGameObject* live = client->findObject(id))
-			live->forestDirty = true;
+			live->markForest();
 	}
 }
 

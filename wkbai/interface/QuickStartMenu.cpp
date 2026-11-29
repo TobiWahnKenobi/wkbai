@@ -4,6 +4,7 @@
 
 #include "QuickStartMenu.h"
 #include "../MapFolder.h"
+#include "../NetMaps.h"
 #include "KeyBindings.h"
 #include "../util/LoadingProgress.h"
 #include "../file.h"
@@ -40,6 +41,7 @@
 #include "CampaignProfile.h"
 #include "../gameset/gameset.h"
 #include <atomic>
+#include <fstream>
 
 namespace {
 #ifdef HAS_DISCORD
@@ -444,6 +446,8 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 			profile.conquered.size(), profile.save() ? "saved" : "not saved");
 	}
 	savedPlayers.clear();
+	// this computer's own AI Generals again (a save game's or a host's were for that game)
+	g_gameSetFolderOverrides.erase("Warrior Kings Game Set\\AI Generals");
 	if (leaveAction != "restart") {
 		campaignProfile.clear();
 		campaignProvince.clear();
@@ -464,6 +468,14 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 	else if (leaveAction == "edit") {
 		refreshSaveGames(true); // a level the map editor just made (a new map of another size)
 		handleRequest({ "edit_level", leaveArg });
+	}
+	// a guest the host dropped (out of sync, or it held the game back): the same game again, as
+	// it is now (the host sends it, a snapshot)
+	else if (leaveAction == "rejoin") {
+		joinTarget = rejoinTarget;
+		joinListing = rejoinListing ? std::make_unique<GameListing>(*rejoinListing) : nullptr;
+		modeChosen = MODE_MULTIPLAYER_JOIN;
+		printf("Multiplayer: joining the game again\n");
 	}
 	// a won province goes back to the campaign map; a lost one to the main menu (WKB.exe 0x76c5ba)
 	else if (conquered)
@@ -525,6 +537,13 @@ void QuickStartMenu::launchGame()
 {
 	if (modeChosen == MODE_UNDEFINED)
 		return;
+	// (a host's map from the last game joined: this computer's own folders again)
+	NetMaps::StopUsing();
+	// (the lobby's pump: the load sets its own)
+	if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	// the menus' music ends with them (the level's own starts with its scripts)
 	if (menuMusic) {
 		SoundPlayer::getSoundPlayer()->stopMusic(0.0f);
@@ -550,7 +569,8 @@ void QuickStartMenu::launchGame()
 		}
 		else
 			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ joinTarget.empty() ? std::string("localhost") : joinTarget }, bind);
-		joinListing.reset();
+		rejoinTarget = joinTarget;
+		rejoinListing = std::move(joinListing);
 		std::string status = connection ? "connecting" : "lost";
 
 		ClientInterface cliui(client, gfx);
@@ -578,8 +598,71 @@ void QuickStartMenu::launchGame()
 			return connection->poll();
 		};
 
+		// the host's map (NetMaps.h): the offer last seen, the dialog's state ("" nothing to do,
+		// "ask", "downloading", "failed") and why it failed
+		int mapOfferSeen = 0;
+		std::string mapDownload, mapError;
+		const auto startDownload = [&]() {
+			const Client::MapOffer& o = client->mapOffer;
+			client->mapReceiver.begin(o.gamePath, o.title, o.hash, o.bytes);
+			client->sendMapState(NetMaps::STATE_WANT, o.hash);
+			mapDownload = "downloading";
+			printf("Map: downloading the host's %s (%llu kB)\n", o.title.c_str(), (unsigned long long)(o.bytes / 1024));
+		};
 		while (!g_windowQuit && !cliui.wantsToLeave() && !leave) {
 			client->tick();
+			// the host offers its map: this computer's own, or the copy from an earlier game; else
+			// the player is asked (the lobby's dialog: Download, Cancel)
+			if (client->mapOffer.serial != mapOfferSeen && client->serverLink) {
+				mapOfferSeen = client->mapOffer.serial;
+				const Client::MapOffer& o = client->mapOffer;
+				mapError.clear();
+				if (o.hash.empty() || NetMaps::Use(o.gamePath, o.hash)) {
+					mapDownload.clear();
+					if (!o.hash.empty())
+						client->sendMapState(NetMaps::STATE_HAVE, o.hash);
+				}
+				else if (o.bytes > NetMaps::MAX_BYTES) {
+					mapDownload = "failed";
+					mapError = "The host's map is too large to download (" + std::to_string(o.bytes >> 20) + " MB).";
+					client->sendMapState(NetMaps::STATE_DECLINED, o.hash);
+				}
+				// test runs: "lobbyTest": { ..., "downloadMap": true } downloads it unasked
+				else if (g_settings.value("lobbyTest", nlohmann::json::object()).value("downloadMap", false))
+					startDownload();
+				else {
+					mapDownload = "ask";
+					printf("Map: the host's %s (%s) isn't here or differs: the player is asked\n", o.title.c_str(), o.hash.c_str());
+					client->sendMapState(NetMaps::STATE_WAITING, o.hash);
+				}
+			}
+			if (mapDownload == "downloading") {
+				NetMaps::Receiver& r = client->mapReceiver;
+				if (!r.error.empty()) {
+					mapDownload = "failed";
+					mapError = r.error;
+					client->sendMapState(NetMaps::STATE_DECLINED, r.hash);
+				}
+				else if (r.complete) {
+					const NetMaps::Package package = r.take();
+					std::string error;
+					if (NetMaps::Store(package, error).empty() || !NetMaps::Use(package.gamePath, package.hash)) {
+						mapDownload = "failed";
+						mapError = error.empty() ? "The map that came can't be used." : error;
+						client->sendMapState(NetMaps::STATE_DECLINED, package.hash);
+					}
+					else {
+						mapDownload.clear();
+						client->sendMapState(NetMaps::STATE_HAVE, package.hash);
+					}
+					r = NetMaps::Receiver();
+				}
+			}
+			if (fe)
+				fe->setMapDownload(mapDownload, client->mapOffer.title, client->mapOffer.bytes, client->mapReceiver.received, mapError);
+			// a lockstep game's start: this computer runs the game
+			if (!client->lockstepBegin.empty() || !client->lockstepPrepare.empty())
+				break;
 			// the game set's Exit to Main Menu, clicked by this guest (EXIT_TO_MAIN_MENU): it leaves
 			if (client->exitToMenu) {
 				cliui.leaveAction = "exit_to_menu";
@@ -664,8 +747,19 @@ void QuickStartMenu::launchGame()
 					fe->setLobby({}, client->chatMessages, client->lobbyState, status);
 				fe->frame(FrontEnd::Place::MAIN_MENU);
 				for (const FrontEnd::Request& r : fe->takeRequests()) {
+					// (without the host's map: no Ready, no place in a running game)
+					const bool mapMissing = !mapDownload.empty();
 					if (r.action == "chat" && !r.arg.empty() && client->serverLink)
 						client->sendMessage(playerName() + ": " + r.arg);
+					else if (r.action == "map_download" && client->serverLink && mapDownload == "ask")
+						startDownload();
+					else if (r.action == "map_cancel") {
+						if (client->serverLink && !client->mapOffer.hash.empty())
+							client->sendMapState(NetMaps::STATE_DECLINED, client->mapOffer.hash);
+						leave = true;
+					}
+					else if ((r.action == "lobby_request" && r.arg.rfind("ready 1", 0) == 0 || r.action == "take_seat") && mapMissing)
+						printf("Lobby: %s waits for the host's map\n", r.action.c_str());
 					else if (r.action == "lobby_request" && client->serverLink)
 						client->sendLobbyRequest(r.arg);
 					else if (r.action == "take_seat" && client->serverLink) {
@@ -698,6 +792,11 @@ void QuickStartMenu::launchGame()
 		}
 		LoadingSetPump(nullptr);
 		LoadingAbort();
+		if ((!client->lockstepBegin.empty() || !client->lockstepPrepare.empty()) && connection && !g_windowQuit) {
+			if (fe)
+				fe->close();
+			playLockstepGuest(*connection, cliui);
+		}
 		if (leave)
 			leaveAction = "exit_to_menu";
 		else {
@@ -760,15 +859,50 @@ void QuickStartMenu::launchGame()
 			: std::string();
 		printf("Starting %s\n", savfile.c_str());
 		std::mutex srvMutex;
+		// the matchmaking and the guests' connections: the server's thread serves them in the
+		// game, this one while the server loads
+		std::mutex netMutex;
 		std::atomic<bool> stopServer = false;
 		// the loading screen's progress from here (the server's thread reads the game set, the
 		// map and the level; meanwhile this thread draws the loading screen)
 		LoadingBegin();
 		std::atomic<bool> serverLoading = true;
-		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &stopServer, &serverLoading]() {
+		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &netMutex, &stopServer, &serverLoading]() {
 			tracy::SetThreadName("Server");
 			srvMutex.lock();
+			// the guests' connections stay up while a long step of the load blocks this thread (the
+			// ground transitions made once take a minute): the game port served from here, who
+			// comes and goes kept for after the load (netHandle)
+			if (modeChosen == MODE_MULTIPLAYER_HOST)
+				LoadingSetWorkerPump([this, &netMutex]() {
+					std::lock_guard<std::mutex> net(netMutex);
+					netKeepAlive();
+				});
+			// a lockstep game (the Options' "lockstepMultiplayer", on unless switched off): every
+			// guest runs it on its own server (Server::LockNet); a replay: the host's
+			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", true);
+			// the map for guests who lack it (NetMaps.h; one joining the running game too)
+			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty())
+				server->setMapOffer(savfile);
+			if (lockstepGame)
+				server->lockstepHostPrepare(savfile);
+			// a recording from its start.sav (no new level's setup), written with start.json: as it
+			// was saved (Server::startRecording)
+			nlohmann::json exactStart;
+			if (!replay.empty() && replayLevel.empty())
+				if (std::ifstream in(g_userPath / "saved" / "Recordings" / PathFromUtf8(replay) / "start.json"); in)
+					exactStart = nlohmann::json::parse(in, nullptr, false);
+			const bool exact = exactStart.is_object() && exactStart.value("exact", false);
+			// a recording made on a host's map (NetMaps.h): that copy again
+			if (!replay.empty())
+				NetMaps::UseRecorded(g_userPath / "saved" / "Recordings" / PathFromUtf8(replay));
+			server->exactPositions = exact;
 			server->loadSaveGame(savfile.c_str());
+			server->exactPositions = false;
+			if (exact) {
+				server->timeManager.psCurrentTime = exactStart.value("psTime", server->timeManager.psCurrentTime);
+				server->timeManager.currentTime = (float)server->timeManager.psCurrentTime / 1000.0f;
+			}
 			if (!replay.empty()) {
 				// a recording: the same setup (a new level's) or its start as saved, then its events;
 				// this client views its host's player
@@ -809,7 +943,8 @@ void QuickStartMenu::launchGame()
 			// the timeline's map regions as this computer has them, for every client
 			server->prepareHostData();
 			// with guests (not a replay): it starts when all the players have loaded it
-			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && server->clientLinks.size() > 1)
+			// (a lockstep game's steps go once every guest has set it up: Server::lockstepTick)
+			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && server->clientLinks.size() > 1 && !server->lockNet)
 				server->waitForLoads();
 			// a save game doesn't start its level (startLevel), which puts the cameras: put each
 			// human's at its player's start
@@ -826,10 +961,20 @@ void QuickStartMenu::launchGame()
 			if (!recordName.empty() && !server->startRecording(g_userPath / "saved" / "Recordings" / PathFromUtf8(recordName),
 				fromLevel ? skirmishMenu.setupJson(level, server->lastSeed) : std::string()))
 				printf("Can't record the game to %s\n", recordName.c_str());
+			if (server->lockNet)
+				server->lockstepHostStart(skirmishMenu.setupJson(level, server->lastSeed), savfile);
+			LoadingSetWorkerPump(nullptr);
 			serverLoading = false;
 			srvMutex.unlock();
 			while (!g_windowQuit && !stopServer) {
 				srvMutex.lock();
+				// (the guests' packets here too, a relay's through the matchmaking: the window's
+				// thread stops while the window is held or a frame takes long)
+				if (modeChosen == MODE_MULTIPLAYER_HOST) {
+					std::lock_guard<std::mutex> net(netMutex);
+					Matchmaking::get().tick();
+					netHandle();
+				}
 				server->tick();
 				srvMutex.unlock();
 				_sleep(1000 / 60);
@@ -849,6 +994,11 @@ void QuickStartMenu::launchGame()
 			};
 		cliui.editorOn = editLevel;
 		cliui.editorAllowed = editLevel;
+		if (modeChosen == MODE_MULTIPLAYER_HOST) {
+			cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
+			// (a lockstep game's; another's says nothing)
+			cliui.lockstepStopped = [this](bool* rejoinable) { return server->lockNet ? server->lockstepStopped(rejoinable) : std::string(); };
+		}
 		// single player and the multiplayer host (who runs the game) can save
 		cliui.saveGame = [this, &srvMutex](const std::string& name) {
 			// a file name, not a path
@@ -876,8 +1026,9 @@ void QuickStartMenu::launchGame()
 		// the work that blocks this thread while the game loads draws loading frames, and serves
 		// the guests' connections (their progress in, the host's out; not while this thread
 		// holds the server's lock, as with the F1 server window)
-		LoadingSetPump([this, &cliui, &srvMutex]() {
+		LoadingSetPump([this, &cliui, &srvMutex, &netMutex]() {
 			if (srvMutex.try_lock()) {
+				std::lock_guard<std::mutex> net(netMutex);
 				netHandle();
 				srvMutex.unlock();
 			}
@@ -888,7 +1039,10 @@ void QuickStartMenu::launchGame()
 			// while the server's thread loads the game: the loading screen alone (the client has
 			// nothing yet, and netHandle would wait for the server's lock)
 			if (serverLoading) {
-				Matchmaking::get().tick();
+				{
+					std::lock_guard<std::mutex> net(netMutex);
+					Matchmaking::get().tick();
+				}
 				cliui.loadingFrame();
 				continue;
 			}
@@ -915,11 +1069,15 @@ void QuickStartMenu::launchGame()
 			client->tick();
 			if (!onServerUi)
 				srvMutex.lock();
-			netHandle();
-			joinRunningGame();
+			// (the server's thread serves the matchmaking too)
+			{
+				std::lock_guard<std::mutex> net(netMutex);
+				Matchmaking::get().tick();
+				netHandle();
+				joinRunningGame();
+			}
 			if (!onServerUi)
 				srvMutex.unlock();
-			Matchmaking::get().tick();
 			// Ctrl+F1: the server's window (the whole game's state, editable): a cheat key, as F2 and F9 (F1 is the help)
 			// (closing it always works)
 			if (onServerUi ? KeyPressedUngated(KeyAction::ServerWindow) : (KeyPressed(KeyAction::ServerWindow) && cliui.cheatKeysAllowed())) {
@@ -978,7 +1136,6 @@ void QuickStartMenu::applySavedPlayers()
 	// no client keeps a player the save gave it by its order
 	for (size_t i = 0; i < server->clientLinks.size(); i++)
 		server->setClientPlayerControl((int)i, 0);
-	const int setupAi = server->gameSet->events.names.getIndex("Setup My AI Player Stuff");
 	for (const SavedPlayer& sp : savedPlayers) {
 		ServerGameObject* player = server->findObject(sp.playerId);
 		if (!player)
@@ -990,22 +1147,16 @@ void QuickStartMenu::applySavedPlayers()
 			const int id = atoi(sp.who.c_str() + 1);
 			for (const auto& [link, guestId] : guestIds)
 				if (guestId == id)
-					if (auto it = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)link); it != server->clientLinks.end())
-						client = (int)(it - server->clientLinks.begin());
+					client = server->clientIndexOf((NetLink*)link);
 		}
 		if (client >= 0) {
-			server->setClientPlayerControl(client, player->id);
-			if (client > 0 && !server->clientInfos[client].name.empty())
-				player->setName(server->clientInfos[client].name);
-			else if (client == 0)
-				player->setName(playerName());
+			const std::string name = client > 0 ? server->clientInfos[client].name : playerName();
+			server->setupPlayerControl(client, player->id, name);
 			printf("Save game: player %u to client %d\n", player->id, client);
 		}
 		else if (!generals.empty()) {
 			const GameObjBlueprint* general = generals[rand() % generals.size()];
-			player->convertTo(general);
-			if (setupAi != -1)
-				player->sendEvent(setupAi);
+			server->setupPlayerAI(player->id, general);
 			printf("Save game: player %u to the AI (%s)\n", player->id, general->name.c_str());
 		}
 	}
@@ -1020,7 +1171,25 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 {
 	const char* dir = "Warrior Kings Game Set\\AI Generals";
 	std::vector<std::pair<std::string, std::string>> files;
-	std::unique_ptr<std::vector<std::string>> names(ListFiles(dir));
+	// the game running: the files its game set was read with; a save game to be hosted: the ones
+	// it keeps (its generals section, as Server::loadSaveGame will take them); else this
+	// computer's folder
+	bool chosen = false;
+	if (gameRunning && server->gameSet) {
+		for (const auto& [name, text] : server->gameSet->aiGeneralFiles)
+			files.emplace_back(name, text);
+		chosen = true;
+	}
+	else if (savselected < savegames.size()) {
+		const std::string& file = savegames[savselected];
+		if (file.size() > 4 && StrCICompare(std::string_view(file).substr(file.size() - 4), ".sav") == 0)
+			if (const Server::SaveParts parts = Server::ReadSaveParts(("Save_Games\\" + file).c_str()); !parts.generals.empty()) {
+				for (auto& [name, text] : Server::ReadGeneralFiles(parts.generals))
+					files.emplace_back(name, std::move(text));
+				chosen = true;
+			}
+	}
+	std::unique_ptr<std::vector<std::string>> names(chosen ? nullptr : ListFiles(dir));
 	if (names)
 		for (const std::string& n : *names)
 			if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {
@@ -1056,7 +1225,20 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 void QuickStartMenu::updateLobby()
 {
 	FrontEnd* fe = FrontEnd::get();
+	// a long piece of work on this thread while hosting (the ground transitions, made once, as the
+	// lobby looks at a level: a minute): the game port served meanwhile, who comes and goes kept
+	// for netHandle, so that no guest times out
+	if (hosting && enetOn) {
+		LoadingSetWorkerPump([this]() { netKeepAlive(); });
+		lobbyPumpSet = true;
+	}
+	else if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	if (!fe || !hosting) {
+		if (fe)
+			fe->setMapWaiting(std::string());
 		guestIds.clear();
 		return;
 	}
@@ -1086,7 +1268,18 @@ void QuickStartMenu::updateLobby()
 	}
 	for (auto it = guestIds.begin(); it != guestIds.end();)
 		it = (std::find(guests.begin(), guests.end(), it->first) == guests.end()) ? guestIds.erase(it) : std::next(it);
-	// a guest that said hello gets the host's AI General files, so that its game set is the same
+	// a guest that said hello gets the host's AI General files, so that its game set is the same;
+	// every guest again when the host picks another map or save (a save's are the ones it keeps)
+	if (const std::string chosen = savselected < savegames.size() ? savegames[savselected] : std::string(); chosen != generalsFor) {
+		if (!generalsFor.empty() || !generalsSent.empty())
+			printf("Lobby: %s chosen, its AI General files to every guest again\n", chosen.c_str());
+		generalsFor = chosen;
+		generalsSent.clear();
+	}
+	// the map for the guests who lack it (NetMaps.h); the start waits for them
+	if (const std::string level = savselected < savegames.size() ? "Save_Games\\" + savegames[savselected] : std::string(); level != server->mapOfferLevel)
+		server->setMapOffer(level);
+	fe->setMapWaiting(server->mapWaitingFor());
 	for (NetLink* link : guests)
 		if (!generalsSent.count(link))
 			if (auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)link);
@@ -1201,6 +1394,11 @@ void QuickStartMenu::lobbyTest()
 	static bool settingsApplied = false;
 	if (!settingsApplied) {
 		settingsApplied = true;
+		// the lobby screen chose its own list's level as it opened: a map folder's the test's again
+		// (the lobby offers the selected level's map to the guests, NetMaps.h, as its Start would
+		// play it; an original level every computer has, nothing offered)
+		if (fe && !test.value("solo", false) && !NetMaps::MapFolderOf(level).empty())
+			fe->open("select:" + level);
 		for (const auto& s : test.value("settings", nlohmann::json::array()))
 			if (s.is_string())
 				handleRequest({ "skirmish_setting", s.get<std::string>() });
@@ -1233,26 +1431,51 @@ void QuickStartMenu::lobbyTest()
 	}
 	// a guest with its name: wait a moment for its chat, then start
 	static uint64_t joinedTime = 0;
-	if (guests.empty() || guestIds.empty())
+	// "guestSlots": [2, 3, ...]: that many guests, in the order they came, at those positions
+	// (else one, at "guestSlot")
+	std::vector<int> guestSlots;
+	for (const auto& s : test.value("guestSlots", nlohmann::json::array()))
+		if (s.is_number_integer())
+			guestSlots.push_back(s.get<int>());
+	if (guestSlots.empty())
+		guestSlots.push_back(test.value("guestSlot", 2));
+	if (guests.size() < guestSlots.size())
 		return;
-	auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)guests[0]);
-	if (ci == server->clientLinks.end() || server->clientInfos[ci - server->clientLinks.begin()].name.empty())
-		return;
+	for (size_t g = 0; g < guestSlots.size(); g++) {
+		auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)guests[g]);
+		if (ci == server->clientLinks.end() || server->clientInfos[ci - server->clientLinks.begin()].name.empty() || !guestIds.count(guests[g]))
+			return;
+	}
 	if (!joinedTime)
 		joinedTime = SDL_GetTicks();
+	// "selectAfterJoin": "<map or save>": a second after the guest came, the host picks that instead
+	if (static bool reselected = false; !reselected && SDL_GetTicks() - joinedTime > 1000)
+		if (const std::string other = test.value("selectAfterJoin", std::string()); !other.empty()) {
+			reselected = true;
+			printf("Lobby test: selecting %s\n", other.c_str());
+			handleRequest({ "select_level", other });
+		}
 	if (SDL_GetTicks() - joinedTime < test.value("startAfter", 3000u))
 		return;
+	// (as the lobby's Start: not while a guest lacks the host's map)
+	if (const std::string waiting = server->mapWaitingFor(); !waiting.empty()) {
+		static std::string logged;
+		if (waiting != logged)
+			printf("Lobby test: %s\n", (logged = waiting).c_str());
+		return;
+	}
 	done = true;
 	const int players = atoi(level.c_str()) > 0 ? atoi(level.c_str()) : 2;
-	const int guestSlot = test.value("guestSlot", 2);
 	// "aiGeneral": "<blueprint>" plays the other positions (else they are empty)
 	const std::string aiGeneral = test.value("aiGeneral", std::string());
-	const std::string other = aiGeneral.empty() ? std::string("E") : "A:" + aiGeneral + ";c3";
+	const std::string other = aiGeneral.empty() ? std::string("E") : "A:" + aiGeneral + ";c" + std::to_string(guestSlots.size() + 2);
 	std::string slots;
 	for (int i = 1; i <= players; i++) {
 		if (i > 1)
 			slots += "|";
-		slots += (i == 1) ? "H;c1" : (i == guestSlot) ? "G" + std::to_string(guestIds[guests[0]]) + ";c2" : other;
+		const auto g = std::find(guestSlots.begin(), guestSlots.end(), i);
+		slots += (i == 1) ? std::string("H;c1") : g != guestSlots.end()
+			? "G" + std::to_string(guestIds[guests[g - guestSlots.begin()]]) + ";c" + std::to_string(g - guestSlots.begin() + 2) : other;
 	}
 	printf("Lobby test: starting %s with slots %s\n", level.c_str(), slots.c_str());
 	for (const auto& s : test.value("settings", nlohmann::json::array()))
@@ -1271,13 +1494,18 @@ void QuickStartMenu::netInit()
 	listingTime = 0;
 }
 
-void QuickStartMenu::netHandle()
+void QuickStartMenu::netHandle(bool enetOnly)
 {
-	if (!enetOn) return;
+	if (!enetOn || !enetHost) return;
 	std::vector<HostTransport::Event> events;
+	// (those that came while the game loaded: netKeepAlive)
+	for (const auto& [connected, link] : heldNetEvents)
+		events.push_back({ connected ? HostTransport::Event::CONNECTED : HostTransport::Event::DISCONNECTED, link });
+	heldNetEvents.clear();
 	enetHost->poll(events);
-	for (HostTransport* t : Matchmaking::get().hostTransports())
-		t->poll(events);
+	if (!enetOnly)
+		for (HostTransport* t : Matchmaking::get().hostTransports())
+			t->poll(events);
 	for (const HostTransport::Event& e : events) {
 		if (e.type == HostTransport::Event::CONNECTED) {
 			guests.push_back(e.link);
@@ -1290,7 +1518,17 @@ void QuickStartMenu::netHandle()
 				server->removeClient(e.link);
 		}
 	}
-	updateListing();
+	if (!enetOnly)
+		updateListing();
+}
+
+void QuickStartMenu::netKeepAlive()
+{
+	if (!enetOn || !enetHost) return;
+	std::vector<HostTransport::Event> events;
+	enetHost->poll(events);
+	for (const HostTransport::Event& e : events)
+		heldNetEvents.emplace_back(e.type == HostTransport::Event::CONNECTED, e.link);
 }
 
 // The game as the matchmaking services list it, again every second (they pass it on when it
@@ -1357,6 +1595,144 @@ void QuickStartMenu::updateListing()
 	Matchmaking::get().host(l, Matchmaking::get().offerOn, context);
 }
 
+// A lockstep game's guest (Server::LockNet): the host's start came (Client::lockstepBegin); this
+// computer's own server sets the game up as the host's and plays the host's turns, this client
+// sees it. The connection is served on this thread (ENet under netMutex, the server's thread
+// reads and writes its link under it too), also while the server's thread loads.
+void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterface& cliui)
+{
+	// (the level to load, 'P', while the host loads its; else the start of a running game, 'B')
+	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin.empty() ? client->lockstepPrepare : client->lockstepBegin, nullptr, false);
+	const std::string startFile = std::move(client->lockstepFile);
+	client->lockstepBegin.clear();
+	client->lockstepPrepare.clear();
+	client->lockstepFile.clear();
+	if (!begin.is_object())
+		return;
+	NetLink* hostLink = connection.link();
+	client->localServer = true;
+	client->serverLink = cli2srv;
+	std::mutex srvMutex, netMutex;
+	std::atomic<bool> stopServer = false, serverLoading = true, hostGone = false;
+	LoadingBegin();
+	std::thread srvThread([this, &begin, &startFile, hostLink, &connection, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
+		tracy::SetThreadName("Server");
+		srvMutex.lock();
+		// the start once loaded: the host's next packet
+		auto waitBegin = [hostLink, &netMutex, &stopServer, &hostGone](nlohmann::json& out) {
+			LoadingDetail("waiting for the host");
+			const uint64_t since = SDL_GetTicks();
+			while (!g_windowQuit && !stopServer && !hostGone && SDL_GetTicks() - since < 600000) {
+				{
+					std::lock_guard<std::mutex> net(netMutex);
+					while (hostLink->available()) {
+						const NetPacket p = hostLink->receive();
+						if (p.data.size() > 2 && (uint8_t)p.data[0] == NETCLIMSG_LOCKSTEP && p.data[1] == 'B') {
+							out = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+							return out.is_object();
+						}
+					}
+				}
+				SDL_Delay(5);
+			}
+			return false;
+		};
+		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
+		if (ok) {
+			std::lock_guard<std::mutex> net(netMutex);
+			server->lockstepGuestConnect(hostLink);
+		}
+		else
+			printf("Lockstep: the host's start can't be read\n");
+		serverLoading = false;
+		srvMutex.unlock();
+		while (ok && !g_windowQuit && !stopServer) {
+			srvMutex.lock();
+			{
+				std::lock_guard<std::mutex> net(netMutex);
+				// (the host's packets here too, a relay's through the matchmaking: the window's
+				// thread stops while the window is held or a frame takes long)
+				Matchmaking::get().tick();
+				for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
+					if (e == GuestConnection::DISCONNECTED)
+						hostGone = true;
+				if (hostGone)
+					server->lockNet->hostGone = true;
+				server->tick();
+			}
+			const bool catching = server->lockstepCatchingUp();
+			srvMutex.unlock();
+			// (catching up: the next turns at once)
+			_sleep(catching ? 0 : 1000 / 60);
+		}
+	});
+	cliui.singlePlayer = false;
+	cliui.lockstepWaiting = [this]() { return server->lockstepWaiting(); };
+	cliui.lockstepStopped = [this](bool* rejoinable) { return server->lockstepStopped(rejoinable); };
+	// it runs the whole game: it can save it, as the host
+	cliui.saveGame = [this, &srvMutex](const std::string& name) {
+		if (name.find_first_of("\\/:*?\"<>|") != std::string::npos || name.find_first_not_of(" .") == std::string::npos)
+			return false;
+		const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / PathFromUtf8(name + ".sav"));
+		srvMutex.lock();
+		const bool ok = server->saveGame(path.c_str());
+		srvMutex.unlock();
+		printf("Saving the game to %s: %s\n", path.c_str(), ok ? "done" : "failed");
+		refreshSaveGames(true);
+		return ok;
+	};
+	// (the matchmaking's too: a relay's packets come through it, the start while this computer
+	// waits for the host to load; under the lock, as the server's thread reads the link)
+	auto serveConnection = [&]() {
+		std::lock_guard<std::mutex> net(netMutex);
+		for (GuestConnection::Event e; (e = connection.poll()) != GuestConnection::NONE;)
+			if (e == GuestConnection::DISCONNECTED)
+				hostGone = true;
+		Matchmaking::get().tick();
+	};
+	while (!g_windowQuit && !cliui.wantsToLeave()) {
+		serveConnection();
+		if (serverLoading) {
+			cliui.loadingFrame();
+			continue;
+		}
+		if (server->exitToMenu || client->exitToMenu) {
+			cliui.leaveAction = "exit_to_menu";
+			break;
+		}
+		// test runs: "lobbyTest": { ..., "rejoinWhenDropped": true } clicks "Join again"
+		if (static const bool rejoinTest = g_settings.value("lobbyTest", nlohmann::json::object()).value("rejoinWhenDropped", false); rejoinTest) {
+			bool rejoinable = false;
+			if (!server->lockstepStopped(&rejoinable).empty() && rejoinable) {
+				printf("Lobby test: Join again\n");
+				cliui.leaveAction = "rejoin";
+				break;
+			}
+		}
+		client->tick();
+		// a late guest catching up: its client gets the game once its server is there
+		if (!client->gameSet || !client->getLevel()) {
+			if (const Server::LockNet* ln = server->lockNet.get(); ln && ln->received > 0) {
+				static uint32_t shown = 0;
+				if (ln->step / 250 != shown / 250) {
+					shown = ln->step;
+					LoadingDetail("catching up with the game: " + std::to_string(ln->step * 100 / std::max(1u, ln->received)) + "%");
+				}
+			}
+			cliui.loadingFrame();
+			continue;
+		}
+		cliui.iter();
+		runDiscordCallbacks();
+	}
+	LoadingAbort(); // (left before it loaded)
+	stopServer = true;
+	srvThread.join();
+	server->stopRecording(); // (the host recorded: so did this computer)
+	server->lockNet.reset();
+	client->serverLink = nullptr;
+}
+
 // The host's game: a guest who said hello to the running game gets the host's AI General files,
 // its places (QuickStartMenu's lock held), then the game's state; one turned away is disconnected
 // once the reason is sent
@@ -1375,7 +1751,8 @@ void QuickStartMenu::joinRunningGame()
 			sendGameSetFiles(link);
 			// the places first: the guest waits for one before it shows the game
 			server->offerSeats(index);
-			if (!server->clientInfos[index].refused)
+			// (a lockstep game's guest gets the start once it has its place: Server::lockstepPlayTurn)
+			if (!server->clientInfos[index].refused && !server->lockNet)
 				server->sendStateTo(link);
 		}
 		if (server->clientInfos[index].refused && refusedSent.insert(link).second)
