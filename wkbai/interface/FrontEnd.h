@@ -58,6 +58,11 @@ struct FrontEnd {
 	};
 	static std::vector<SaveGameHuman> ReadSaveGameHumans(const std::string& path);
 	void setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status);
+	// A guest and the host's map (NetMaps.h): state "" (nothing to do), "ask" (the dialog: download
+	// or cancel), "downloading" (done of bytes), "failed" (error); the map's title
+	void setMapDownload(const std::string& state, const std::string& title, uint64_t bytes, uint64_t done, const std::string& error);
+	// the host: why the start waits for the guests' maps ("" it doesn't)
+	void setMapWaiting(const std::string& text);
 
 	// In game: the game text windows showing (the level scripts' briefings, tutorial and quest
 	// texts: GAME_TEXT_WINDOW), oldest first, drawn by the menu script in the original's frame.

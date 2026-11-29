@@ -4,6 +4,7 @@
 
 #include "QuickStartMenu.h"
 #include "../MapFolder.h"
+#include "../NetMaps.h"
 #include "KeyBindings.h"
 #include "../util/LoadingProgress.h"
 #include "../file.h"
@@ -536,6 +537,13 @@ void QuickStartMenu::launchGame()
 {
 	if (modeChosen == MODE_UNDEFINED)
 		return;
+	// (a host's map from the last game joined: this computer's own folders again)
+	NetMaps::StopUsing();
+	// (the lobby's pump: the load sets its own)
+	if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	// the menus' music ends with them (the level's own starts with its scripts)
 	if (menuMusic) {
 		SoundPlayer::getSoundPlayer()->stopMusic(0.0f);
@@ -590,8 +598,68 @@ void QuickStartMenu::launchGame()
 			return connection->poll();
 		};
 
+		// the host's map (NetMaps.h): the offer last seen, the dialog's state ("" nothing to do,
+		// "ask", "downloading", "failed") and why it failed
+		int mapOfferSeen = 0;
+		std::string mapDownload, mapError;
+		const auto startDownload = [&]() {
+			const Client::MapOffer& o = client->mapOffer;
+			client->mapReceiver.begin(o.gamePath, o.title, o.hash, o.bytes);
+			client->sendMapState(NetMaps::STATE_WANT, o.hash);
+			mapDownload = "downloading";
+			printf("Map: downloading the host's %s (%llu kB)\n", o.title.c_str(), (unsigned long long)(o.bytes / 1024));
+		};
 		while (!g_windowQuit && !cliui.wantsToLeave() && !leave) {
 			client->tick();
+			// the host offers its map: this computer's own, or the copy from an earlier game; else
+			// the player is asked (the lobby's dialog: Download, Cancel)
+			if (client->mapOffer.serial != mapOfferSeen && client->serverLink) {
+				mapOfferSeen = client->mapOffer.serial;
+				const Client::MapOffer& o = client->mapOffer;
+				mapError.clear();
+				if (o.hash.empty() || NetMaps::Use(o.gamePath, o.hash)) {
+					mapDownload.clear();
+					if (!o.hash.empty())
+						client->sendMapState(NetMaps::STATE_HAVE, o.hash);
+				}
+				else if (o.bytes > NetMaps::MAX_BYTES) {
+					mapDownload = "failed";
+					mapError = "The host's map is too large to download (" + std::to_string(o.bytes >> 20) + " MB).";
+					client->sendMapState(NetMaps::STATE_DECLINED, o.hash);
+				}
+				// test runs: "lobbyTest": { ..., "downloadMap": true } downloads it unasked
+				else if (g_settings.value("lobbyTest", nlohmann::json::object()).value("downloadMap", false))
+					startDownload();
+				else {
+					mapDownload = "ask";
+					printf("Map: the host's %s (%s) isn't here or differs: the player is asked\n", o.title.c_str(), o.hash.c_str());
+					client->sendMapState(NetMaps::STATE_WAITING, o.hash);
+				}
+			}
+			if (mapDownload == "downloading") {
+				NetMaps::Receiver& r = client->mapReceiver;
+				if (!r.error.empty()) {
+					mapDownload = "failed";
+					mapError = r.error;
+					client->sendMapState(NetMaps::STATE_DECLINED, r.hash);
+				}
+				else if (r.complete) {
+					const NetMaps::Package package = r.take();
+					std::string error;
+					if (NetMaps::Store(package, error).empty() || !NetMaps::Use(package.gamePath, package.hash)) {
+						mapDownload = "failed";
+						mapError = error.empty() ? "The map that came can't be used." : error;
+						client->sendMapState(NetMaps::STATE_DECLINED, package.hash);
+					}
+					else {
+						mapDownload.clear();
+						client->sendMapState(NetMaps::STATE_HAVE, package.hash);
+					}
+					r = NetMaps::Receiver();
+				}
+			}
+			if (fe)
+				fe->setMapDownload(mapDownload, client->mapOffer.title, client->mapOffer.bytes, client->mapReceiver.received, mapError);
 			// a lockstep game's start: this computer runs the game
 			if (!client->lockstepBegin.empty() || !client->lockstepPrepare.empty())
 				break;
@@ -649,8 +717,9 @@ void QuickStartMenu::launchGame()
 				if (fe)
 					fe->close();
 			}
-			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches)
-			if (client->awaitingSeat && client->serverLink)
+			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches),
+			// once the host's map is here (as the places' screen lets a player)
+			if (client->awaitingSeat && client->serverLink && mapDownload.empty())
 				if (const nlohmann::json t = g_settings.value("lobbyTest", nlohmann::json::object()); t.contains("takeSeat")) {
 					const int n = t.value("takeSeat", 0);
 					uint32_t id = 0;
@@ -679,8 +748,19 @@ void QuickStartMenu::launchGame()
 					fe->setLobby({}, client->chatMessages, client->lobbyState, status);
 				fe->frame(FrontEnd::Place::MAIN_MENU);
 				for (const FrontEnd::Request& r : fe->takeRequests()) {
+					// (without the host's map: no Ready, no place in a running game)
+					const bool mapMissing = !mapDownload.empty();
 					if (r.action == "chat" && !r.arg.empty() && client->serverLink)
 						client->sendMessage(playerName() + ": " + r.arg);
+					else if (r.action == "map_download" && client->serverLink && mapDownload == "ask")
+						startDownload();
+					else if (r.action == "map_cancel") {
+						if (client->serverLink && !client->mapOffer.hash.empty())
+							client->sendMapState(NetMaps::STATE_DECLINED, client->mapOffer.hash);
+						leave = true;
+					}
+					else if ((r.action == "lobby_request" && r.arg.rfind("ready 1", 0) == 0 || r.action == "take_seat") && mapMissing)
+						printf("Lobby: %s waits for the host's map\n", r.action.c_str());
 					else if (r.action == "lobby_request" && client->serverLink)
 						client->sendLobbyRequest(r.arg);
 					else if (r.action == "take_seat" && client->serverLink) {
@@ -802,6 +882,9 @@ void QuickStartMenu::launchGame()
 			// a lockstep game (the Options' "lockstepMultiplayer", on unless switched off): every
 			// guest runs it on its own server (Server::LockNet); a replay: the host's
 			const bool lockstepGame = modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && g_settings.value("lockstepMultiplayer", true);
+			// the map for guests who lack it (NetMaps.h; one joining the running game too)
+			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty())
+				server->setMapOffer(savfile);
 			if (lockstepGame)
 				server->lockstepHostPrepare(savfile);
 			// a recording from its start.sav (no new level's setup), written with start.json: as it
@@ -811,6 +894,9 @@ void QuickStartMenu::launchGame()
 				if (std::ifstream in(g_userPath / "saved" / "Recordings" / PathFromUtf8(replay) / "start.json"); in)
 					exactStart = nlohmann::json::parse(in, nullptr, false);
 			const bool exact = exactStart.is_object() && exactStart.value("exact", false);
+			// a recording made on a host's map (NetMaps.h): that copy again
+			if (!replay.empty())
+				NetMaps::UseRecorded(g_userPath / "saved" / "Recordings" / PathFromUtf8(replay));
 			server->exactPositions = exact;
 			server->loadSaveGame(savfile.c_str());
 			server->exactPositions = false;
@@ -1140,7 +1226,20 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 void QuickStartMenu::updateLobby()
 {
 	FrontEnd* fe = FrontEnd::get();
+	// a long piece of work on this thread while hosting (the ground transitions, made once, as the
+	// lobby looks at a level: a minute): the game port served meanwhile, who comes and goes kept
+	// for netHandle, so that no guest times out
+	if (hosting && enetOn) {
+		LoadingSetWorkerPump([this]() { netKeepAlive(); });
+		lobbyPumpSet = true;
+	}
+	else if (lobbyPumpSet) {
+		LoadingSetWorkerPump(nullptr);
+		lobbyPumpSet = false;
+	}
 	if (!fe || !hosting) {
+		if (fe)
+			fe->setMapWaiting(std::string());
 		guestIds.clear();
 		return;
 	}
@@ -1178,6 +1277,10 @@ void QuickStartMenu::updateLobby()
 		generalsFor = chosen;
 		generalsSent.clear();
 	}
+	// the map for the guests who lack it (NetMaps.h); the start waits for them
+	if (const std::string level = savselected < savegames.size() ? "Save_Games\\" + savegames[savselected] : std::string(); level != server->mapOfferLevel)
+		server->setMapOffer(level);
+	fe->setMapWaiting(server->mapWaitingFor());
 	for (NetLink* link : guests)
 		if (!generalsSent.count(link))
 			if (auto ci = std::find(server->clientLinks.begin(), server->clientLinks.end(), (NetLink*)link);
@@ -1292,6 +1395,11 @@ void QuickStartMenu::lobbyTest()
 	static bool settingsApplied = false;
 	if (!settingsApplied) {
 		settingsApplied = true;
+		// the lobby screen chose its own list's level as it opened: a map folder's the test's again
+		// (the lobby offers the selected level's map to the guests, NetMaps.h, as its Start would
+		// play it; an original level every computer has, nothing offered)
+		if (fe && !test.value("solo", false) && !NetMaps::MapFolderOf(level).empty())
+			fe->open("select:" + level);
 		for (const auto& s : test.value("settings", nlohmann::json::array()))
 			if (s.is_string())
 				handleRequest({ "skirmish_setting", s.get<std::string>() });
@@ -1350,6 +1458,13 @@ void QuickStartMenu::lobbyTest()
 		}
 	if (SDL_GetTicks() - joinedTime < test.value("startAfter", 3000u))
 		return;
+	// (as the lobby's Start: not while a guest lacks the host's map)
+	if (const std::string waiting = server->mapWaitingFor(); !waiting.empty()) {
+		static std::string logged;
+		if (waiting != logged)
+			printf("Lobby test: %s\n", (logged = waiting).c_str());
+		return;
+	}
 	done = true;
 	const int players = atoi(level.c_str()) > 0 ? atoi(level.c_str()) : 2;
 	// "aiGeneral": "<blueprint>" plays the other positions (else they are empty)
@@ -1637,10 +1752,13 @@ void QuickStartMenu::joinRunningGame()
 			sendGameSetFiles(link);
 			// the places first: the guest waits for one before it shows the game
 			server->offerSeats(index);
-			// (a lockstep game's guest gets the start once it has its place: Server::lockstepPlayTurn)
-			if (!server->clientInfos[index].refused && !server->lockNet)
-				server->sendStateTo(link);
 		}
+		// the game's state once the guest has the host's map (NetMaps.h: one who lacks it downloads
+		// it first, its state would name a level it cannot load); a lockstep game's guest gets the
+		// start once it has its place, which waits for the map too (Server::lockstepPlayTurn)
+		if (joinsSent.count(link) && !server->clientInfos[index].refused && !server->lockNet
+			&& server->hasHostMap(index) && statesSent.insert(link).second)
+			server->sendStateTo(link);
 		if (server->clientInfos[index].refused && refusedSent.insert(link).second)
 			link->disconnect(true);
 	}
@@ -1648,6 +1766,8 @@ void QuickStartMenu::joinRunningGame()
 		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? joinsSent.erase(it) : std::next(it);
 	for (auto it = refusedSent.begin(); it != refusedSent.end();)
 		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? refusedSent.erase(it) : std::next(it);
+	for (auto it = statesSent.begin(); it != statesSent.end();)
+		it = (std::find(guests.begin(), guests.end(), *it) == guests.end()) ? statesSent.erase(it) : std::next(it);
 }
 
 void QuickStartMenu::netDeinit()

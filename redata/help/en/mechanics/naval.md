@@ -26,6 +26,7 @@ The dock builds:
 
 - Boats sail only on water and aren't slowed by the ground.
 - A damaged boat is repaired at a dock ([Repair (Docking)](../commands/docking.md)).
+- With the lobby's tides on, a boat in less than 0.8 m of water runs aground until the tide comes back ([boats aground](tides.md#boats-aground)).
 
 ## Sailing and the wind
 

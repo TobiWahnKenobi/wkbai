@@ -120,6 +120,13 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::s
 	const bool prepared = !first.contains("setup");
 	if (prepared && !waitBegin)
 		return false;
+	// the host's map folder: this computer's own when it is the same, else the copy the lobby
+	// downloaded (NetMaps.h); neither: this computer can't play the host's game
+	if (const std::string mapPath = first.value("mapPath", std::string()), mapHash = first.value("mapHash", std::string()); !mapPath.empty())
+		if (!NetMaps::Use(mapPath, mapHash)) {
+			printf("LOCKSTEP guest: the host's map %s (%s) isn't here\n", mapPath.c_str(), mapHash.c_str());
+			return false;
+		}
 	server.lockstepGuestClients(first, localLink);
 	// a guest who joins the running game: the game as it is on the host (a save made between two
 	// steps, loaded as it was: Server::exactPositions), then the turns from there
@@ -719,6 +726,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		// left a setting at its default
 		if (!campaignProfile && MapFolder::IsMapPath(server.mapFile))
 			MapFolder::ApplyEnvironmentDefaults(server.mapFile, server.environment.settings);
+		// an original map's latitude, and the lobby's "the map's" climate (MapFolder.h)
+		if (!campaignProfile)
+			MapFolder::ResolveMapEnvironment(server.mapFile, server.environment.settings);
 		// the natural moon starts at the phase it had on the first day of the starting season in
 		// the year 1000 (unless the settings gave one), saved with the game
 		if (server.environment.settings.moonStart < 0.0f)

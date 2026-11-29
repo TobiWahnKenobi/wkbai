@@ -10,6 +10,7 @@
 #include "../tags.h"
 #include "../WaterDesign.h"
 #include "../Environment.h"
+#include "../Climate.h"
 #include "../gameset/gameset.h"
 #include <map>
 #include <memory>
@@ -63,6 +64,15 @@ struct ClientInterface::EditorState {
 	bool sunPreview = false, previewDayNight = false, previewSeasons = false;
 	float previewHour = 12.0f;
 	int previewSeason = 1;
+	// the map's climate (map.json environment.climate, Climate.h): 0 classic (none), 1-9 a class,
+	// 10 from the latitude and the tiles; the map's own when it has one, else from the map. Set on
+	// the editor's server (the preview's seasons and weather) and written into map.json on Save.
+	// What the tiles make of it, measured again when the latitude or the setting changes, or asked
+	int climate = 10;
+	bool climateRead = false;
+	ClimateProfile climateShown;
+	float climateLatitude = -1000.0f;
+	int climateFor = -100;
 	float radius = 20.0f;   // metres
 	float strength = 20.0f; // height steps (map units) per second at the centre
 	float flattenTo = 0.0f; // the height a flatten stroke keeps (from where it began)

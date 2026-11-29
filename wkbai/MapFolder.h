@@ -51,6 +51,12 @@ namespace MapFolder {
 	// the user folder's saved\, the enabled mod folders, the game folder's saved\. Empty when there
 	// is none.
 	std::filesystem::path Resolve(const std::string& path);
+	// A multiplayer game's map from its host (NetMaps.h): Resolve gives this folder for the game
+	// path ("Maps\<name>.wkbai" or "Save_Games\<name>.wkbai") instead of this computer's own,
+	// until cleared (an empty folder: that one, ClearStandIns: all) when the game is over
+	void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder);
+	void ClearStandIns();
+	std::filesystem::path StandIn(const std::string& gamePath);
 	// the folder's game path: "Maps\<name>.wkbai" for one in saved\ (or a mod), else its full path
 	std::string GamePathOf(const std::filesystem::path& folder);
 	// the map folders there are ("<name>.wkbai"): in saved\Maps, the mods' Maps and the game
@@ -97,6 +103,10 @@ namespace MapFolder {
 	std::string TerrainFileOf(const std::string& path);
 	// map.json's texture translation (.lttt) for the cache's BCM ("" when none)
 	std::string TranslationOf(const std::filesystem::path& folder);
+	// whether the map is drawn with each tile cut along the diagonal that fits
+	// (Terrain::adaptiveDiagonals): map.json heights.split "auto" yes, "fixed" no; without it, yes
+	// for wkbai's own maps, no for an imported original (map.json "source")
+	bool AdaptiveDiagonalsOf(const std::filesystem::path& folder);
 
 	// An original map into a folder: the level (a .lvl or save; its MAP names the .bcm) with its
 	// map, every tile a hand tile, the lakes and water design into water.json. out empty: the user
@@ -129,6 +139,13 @@ namespace MapFolder {
 	// a new game on a map folder: each of those onto `settings` where it still has the lobby's
 	// default (a setting the lobby changed stays the lobby's); how many were applied
 	int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& settings);
+	// after ApplyEnvironmentDefaults, for every map (a level too): an original map's latitude
+	// from the table (Climate.h OriginalMapLatitude) where neither the lobby nor map.json set one;
+	// the lobby's "the map's" climate (-1) resolved: map.json's, an original map's worked out
+	// from its tiles (CLIMATE_AUTO), else classic
+	void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& settings);
+	// map.json's environment.climate set in a map folder (a class's key or "auto"; classic: none)
+	bool SetClimate(const std::filesystem::path& folder, int cls);
 
 	// headless: "wkbai --author <folder>", "wkbai --author import <level> [<folder>]", and "catalog" and
 	// "describe" (MapAuthoring.h); returns the process's exit code

@@ -139,8 +139,25 @@ struct Terrain
 
 	float getHeight(float x, float z) const;
 	// the smooth surface the tessellated terrain is drawn with: a Catmull-Rom spline through the
-	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight
+	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight; with
+	// adaptiveDiagonals, drawn towards the tiles' flat triangles where a tile has a corner cut
+	// (cornerCutWeight)
 	float getSmoothHeight(float x, float z) const;
+	// wkbai's own maps (a .wkbai folder that isn't an imported original; map.json heights.split
+	// "auto" or "fixed" decides): each tile drawn as two triangles cut along the diagonal whose
+	// corners differ least, so that a cliff running across the grid's diagonal is drawn as a
+	// straight edge instead of a staircase of whole tiles. Drawing only: the game (getHeight,
+	// passability) doesn't use it.
+	bool adaptiveDiagonals = false;
+	// the tile (x, z) drawn cut from corner (x, z) to (x + 1, z + 1) (else from (x + 1, z) to (x, z + 1))
+	bool tileCut02(int x, int z) const;
+	// 0-1 at a point of the vertex grid (gx, gz, the edge included): how much the drawn smooth
+	// surface keeps to the tiles' flat triangles there; 1 near tiles twisted by a cut corner (a
+	// diagonal cliff), 0 on straight cliffs and smooth slopes; bilinear over the vertices, so the
+	// tessellated surface has no cracks. 0 without adaptiveDiagonals.
+	float cornerCutWeight(float gx, float gz) const;
+	// the same at a vertex
+	float cornerCutVertex(int x, int z) const;
 	float getHeightEx(float x, float z, bool floatOnWater) const;
 	// the rivers and lakes frozen over hard enough to walk on (wkbai's weather): everything
 	// stands on the water's surface, as boats do (getHeightEx)

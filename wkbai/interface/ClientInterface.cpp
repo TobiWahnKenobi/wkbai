@@ -43,6 +43,7 @@
 #include "../gfx/ChimneySmoke.h"
 #include "../gfx/BloodDrip.h"
 #include "EnvironmentView.h"
+#include "../Climate.h"
 #include "../TreeModels.h"
 #include "../settings.h"
 #include <nlohmann/json.hpp>
@@ -3106,7 +3107,7 @@ void ClientInterface::drawEnvironmentDebug()
 	// the state now
 	if (on) {
 		const float hour = g_environment.dayFraction * 24.0f;
-		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), SeasonName(st.season),
+		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), ClimateSeasonName(es.climateClass, st.season),
 			st.severity <= 0 ? "gentle" : st.severity == 1 ? "normal" : "harsh", WeatherName(st.weather), FormatTemperature(st.temperatureC, es.tempScale).c_str());
 		ImGui::Text("clouds %.2f (drawn %.2f)  rain %.2f  snowfall %.2f  fog %.2f", st.cloudCover, g_environment.weatherCover, st.rain, st.snowfall, st.fog);
 		ImGui::Text("humidity %.0f%% (the light shafts' strength)", g_environment.humidity * 100.0f);
@@ -3202,7 +3203,7 @@ void ClientInterface::drawEnvironmentDebug()
 	for (int s = 0; s < 4; s++) {
 		if (s)
 			ImGui::SameLine();
-		if (ImGui::Button(SeasonName(s)))
+		if (ImGui::Button(ClimateSeasonName(es.climateClass, s)))
 			send("season", s + 0.05f); // the season's start
 	}
 	static const char* severities[] = { "gentle", "normal", "harsh", "random" };
