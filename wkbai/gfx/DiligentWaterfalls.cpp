@@ -1231,16 +1231,42 @@ void DiligentWaterfalls::Impl::build()
 				rapids[(size_t)z * W + x] = SlopedRapids(terrain, x, z);
 		auto rapidAt = [&](int x, int z) { return (x < 0 || z < 0 || x >= W || z >= H) ? 0.0f : rapids[(size_t)z * W + x]; };
 		auto sloped = [&](int x, int z) { const TerrainTile* t = terrain->getTile(x, z); return t && t->slopedWater; };
-		// a corner: as rapid as the most rapid tile round it, where all four are the river
+		// the white water's share per tile, softened over the water (two passes of a 3 x 3 box:
+		// the share of the most rapid tile round each corner, cut to nothing wherever one of them
+		// was not a sloped tile, had left a gentle or level tile in a rapid stream as a sharp-edged
+		// octagon without white water, the user's play test 5 of 17.9, 2026-11-29: "triangle shapes")
+		std::vector<float> share = rapids;
+		for (int pass = 0; pass < 2; pass++) {
+			const std::vector<float> prev = share;
+			for (int z = 0; z < H; z++)
+				for (int x = 0; x < W; x++) {
+					if (!terrain->getTile(x, z)->fullOfWater)
+						continue;
+					float sum = 0;
+					int n = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const TerrainTile* t = terrain->getTile(x + dx, z + dz);
+							if (!t || !t->fullOfWater)
+								continue;
+							sum += prev[(size_t)(z + dz) * W + x + dx];
+							n++;
+						}
+					share[(size_t)z * W + x] = sum / n;
+				}
+		}
+		// a corner: the mean share of the water tiles round it (none beside dry ground: the white
+		// water fades out towards the banks)
 		auto cornerOpacity = [&](int cx, int cz) {
 			float r = 0;
 			for (int dz = -1; dz <= 0; dz++)
 				for (int dx = -1; dx <= 0; dx++) {
-					if (!sloped(cx + dx, cz + dz))
+					const TerrainTile* t = terrain->getTile(cx + dx, cz + dz);
+					if (!t || !t->fullOfWater)
 						return 0.0f;
-					r = std::max(r, rapidAt(cx + dx, cz + dz));
+					r += share[(size_t)(cz + dz) * W + cx + dx];
 				}
-			return r;
+			return r * 0.25f;
 		};
 		auto surfaceAt = [&](float wx, float wz) {
 			const float fx = wx / TILE + terrain->edge, fz = wz / TILE + terrain->edge;
@@ -1250,7 +1276,9 @@ void DiligentWaterfalls::Impl::build()
 		constexpr int PIECES = 4;
 		for (int z = 0; z < H; z++)
 			for (int x = 0; x < W; x++) {
-				if (!sloped(x, z))
+				// (the water tiles round the rapids too, gentle or level ones among them: the film
+				// fades over them instead of ending at their edges)
+				if (!terrain->getTile(x, z)->fullOfWater || (!sloped(x, z) && share[(size_t)z * W + x] < 0.02f))
 					continue;
 				bool near = false;
 				for (int dz = -1; dz <= 1 && !near; dz++)
@@ -1262,12 +1290,19 @@ void DiligentWaterfalls::Impl::build()
 				const float o[4] = { cornerOpacity(x, z), cornerOpacity(x + 1, z), cornerOpacity(x, z + 1), cornerOpacity(x + 1, z + 1) };
 				const float lx = (x - terrain->edge) * TILE, lz = (z - terrain->edge) * TILE;
 				const uint32_t first = (uint32_t)verts.size();
+				// the water quad's corners as drawn (TileWaterCorner; its triangles 0-3-1 and 1-3-2):
+				// on the river's own surface function the film had dipped under the drawn water round
+				// a corner set higher, an octagon without white water (play test 5 of 17.9)
+				const float wc[4] = { TileWaterCorner(terrain, x, z, x, z), TileWaterCorner(terrain, x, z, x + 1, z),
+					TileWaterCorner(terrain, x, z, x + 1, z + 1), TileWaterCorner(terrain, x, z, x, z + 1) };
 				for (int j = 0; j <= PIECES; j++)
 					for (int i = 0; i <= PIECES; i++) {
 						const float fu = (float)i / PIECES, fv = (float)j / PIECES;
 						// (a hair inside the tile: its own surface, not the next one's)
 						const float wx = lx + std::clamp(fu, 0.001f, 0.999f) * TILE, wz = lz + std::clamp(fv, 0.001f, 0.999f) * TILE;
-						const float y = surfaceAt(wx, wz) + 0.04f;
+						const float drawn = fu + fv <= 1.0f ? wc[0] + (wc[1] - wc[0]) * fu + (wc[3] - wc[0]) * fv
+							: wc[2] + (wc[3] - wc[2]) * (1 - fu) + (wc[1] - wc[2]) * (1 - fv);
+						const float y = std::max(drawn, surfaceAt(wx, wz)) + 0.04f;
 						const float gx = (surfaceAt(wx + 0.75f, wz) - surfaceAt(wx - 0.75f, wz)) / 1.5f;
 						const float gz = (surfaceAt(wx, wz + 0.75f) - surfaceAt(wx, wz - 0.75f)) / 1.5f;
 						const float slope = std::sqrt(gx * gx + gz * gz);
