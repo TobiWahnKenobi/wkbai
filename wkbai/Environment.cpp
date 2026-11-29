@@ -173,7 +173,11 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "moonStart") moonStart = v < 0.0f ? -1.0f : Frac(v);
 	else if (name == "moonDay") moonStart = Frac(std::clamp(v, 0.0f, 29.53f) / 29.530589f);
 	// (below -90: the lobby's "the map's", which keeps the default for the map to set)
-	else if (name == "latitude") { if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f); }
+	else if (name == "latitude") {
+		// (below -90: the lobby's "the map's", the default back)
+		if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f), latitudeChosen = true;
+		else latitude = EnvironmentSettings().latitude, latitudeChosen = false;
+	}
 	else if (name == "climate") climate = std::clamp(i, -1, 10);
 	else if (name == "peasantsSleep") peasantsSleep = i != 0;
 	else if (name == "farmersWinter") farmersWinter = i != 0;

@@ -2361,9 +2361,14 @@ void ClientInterface::editorLatitude()
 	if (!ed.latitudeRead) {
 		ed.latitudeRead = true;
 		withServer([&](Server& server) {
+			bool set = false;
 			for (const auto& [name, value] : MapFolder::EnvironmentDefaults(server.mapFile))
 				if (name == "latitude")
-					ed.latitude = value;
+					ed.latitude = value, set = true;
+			// (an original map, or its import by name: the table's, as its games get, Climate.h)
+			float lat = 0.0f;
+			if (!set && OriginalMapLatitude(server.mapFile, lat))
+				ed.latitude = lat;
 		});
 		setOnServer("latitude", ed.latitude);
 	}
@@ -2501,7 +2506,8 @@ void ClientInterface::editorClimate()
 	if (open) {
 		Help::SetWindowPart("Map editor (F8)", "ui/editor/climate");
 		const char* current = ed.climate == CLIMATE_AUTO ? "From the latitude and the map" : ClimateName(ed.climate);
-		if (ImGui::BeginCombo("Climate", current)) {
+		// (its own id: the section's header is "Climate" too)
+		if (ImGui::BeginCombo("Class##climateClass", current)) {
 			if (ImGui::Selectable("From the latitude and the map", ed.climate == CLIMATE_AUTO))
 				ed.climate = CLIMATE_AUTO;
 			for (int c = 0; c < CLIMATE_COUNT; c++)
@@ -2548,11 +2554,16 @@ void ClientInterface::editorClimate()
 			continue;
 		const float sw = w * p.share[s];
 		dl->AddRectFilled(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), seasonColours[s]);
+		// (a short season: its share alone; the text kept inside its part of the bar)
 		char t[64];
 		snprintf(t, sizeof(t), "%s %.0f%%", ClimateSeasonName(p.cls, s), p.share[s] * 100.0f);
+		if (ImGui::CalcTextSize(t).x > sw - 6)
+			snprintf(t, sizeof(t), "%.0f%%", p.share[s] * 100.0f);
+		dl->PushClipRect(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), true);
 		dl->AddText(ImVec2(x + 3, p0.y + 2), IM_COL32(20, 20, 20, 255), t);
 		snprintf(t, sizeof(t), "%.0f\xC2\xB0" "C", p.meanC[s]);
 		dl->AddText(ImVec2(x + 3, p0.y + 17), IM_COL32(20, 20, 20, 255), t);
+		dl->PopClipRect();
 		x += sw;
 	}
 	ImGui::Dummy(ImVec2(w, barH + 4));

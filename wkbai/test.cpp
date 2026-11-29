@@ -16926,7 +16926,13 @@ void Test_Climate()
 				const ClimateProfile p = ServerEnvironment::MapClimate(server, lat, CLIMATE_AUTO);
 				printf("CLIMATE map %s: %s\n", f.c_str(), p.describe().c_str());
 				byClass[p.cls]++;
-				n++;
+				// the games and the editor know the map by its terrain (server.mapFile, the .bcm):
+				// the same latitude from it
+				float byTerrain = -1000.0f;
+				if (OriginalMapLatitude(server.mapFile, byTerrain) && byTerrain == lat)
+					n++;
+				else
+					printf("CLIMATE bcm %s \"%s\" %.1f\n", f.c_str(), server.mapFile.c_str(), byTerrain);
 			}
 		std::string counts;
 		for (const auto& [c, k] : byClass)

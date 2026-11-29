@@ -3116,7 +3116,8 @@ void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& sett
 	// climate worked out from it and their tiles
 	float latitude = 0.0f;
 	const bool original = !latitudeSet && OriginalMapLatitude(mapPath, latitude);
-	if (original && settings.latitude == EnvironmentSettings().latitude)
+	// (the map's terrain names it too: Maps\320_Great_River\320_Great_River.bcm)
+	if (original && !settings.latitudeChosen)
 		settings.latitude = latitude;
 	if (settings.climate == CLIMATE_MAPS)
 		settings.climate = mapClimate >= 0 ? mapClimate : original ? CLIMATE_AUTO : CLIMATE_CLASSIC;

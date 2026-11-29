@@ -1658,7 +1658,7 @@ local function weatherTab()
 		local on = s.seasons ~= 0
 		local y = Y(496)
 		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)
-		if button(names[s.climate] or names[-1], X(1160), y, L(720), L(38), on, nil, FE_Help.idsFor(nil, "climate")) then
+		if button(names[s.climate] or names[-1], X(1160), y, L(500), L(38), on, nil, FE_Help.idsFor(nil, "climate")) then
 			local at = 1
 			for k, v in ipairs(order) do if v == s.climate then at = k end end
 			s.climate = order[at % #order + 1]

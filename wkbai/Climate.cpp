@@ -505,6 +505,21 @@ bool OriginalMapLatitude(const std::string& mapPath, float& latitude)
 		{ "6 player great river", 45 }, { "3 player the bad place", 45 }, { "6 player rocky valleys", 43 }, { "3 player plateau", 42 },
 		{ "2 player olympus", 40 }, { "3 player ysuma island", 38 }, { "7 player battle of abbasid", 35 },
 	};
+	// the multiplayer maps' terrains (Maps\<x>\<x>.bcm, which games and the editor know them by:
+	// server.mapFile); the provinces' are named as their levels
+	static const std::map<std::string, std::string> terrains = {
+		{ "128_4peaks", "2 player 4 peaks" }, { "128_plateaunik", "2 player battleground" }, { "128_coastline", "2 player coastline" },
+		{ "128_forking_river", "2 player forking river" }, { "128_fortress", "2 player fortress" }, { "128_heavy_forest", "2 player heavy forest" },
+		{ "256_horseshoe", "2 player horseshoe" }, { "128_lake", "2 player lakes" }, { "128_olympus", "2 player olympus" },
+		{ "128_raised_centre", "2 player raised centre" }, { "128_valley", "2 player valley" }, { "200_3_isles", "3 player 3 isles" },
+		{ "128_plateau", "3 player plateau" }, { "256_bad_place", "3 player the bad place" }, { "ysuma island", "3 player ysuma island" },
+		{ "256_level_world", "4 player addo's cross" }, { "fields of blood", "4 player fields of blood" }, { "256_4_islands", "4 player four islands" },
+		{ "256_snow_peak", "4 player snow peak" }, { "sutherlands siege", "4 player sutherlands siege" }, { "marjoria's keep", "5 player marjoria's keep" },
+		{ "morden pass", "5 player morden pass" }, { "300_chokepoints", "6 player cufflin's cove" }, { "320_great_river", "6 player great river" },
+		{ "320_rocky_valleys", "6 player rocky valleys" }, { "tribes unite", "6 player tribes unite" }, { "battle of abbasid", "7 player battle of abbasid" },
+		{ "van berger hill", "7 player van berger hill" }, { "448_continent", "8 player continent" }, { "fields of gothnak", "8 player fields of gothnak" },
+		{ "320 flynn's fjord", "8 player flynn's fjords" },
+	};
 	std::string s = mapPath;
 	const size_t slash = s.find_last_of("\\/");
 	if (slash != std::string::npos)
@@ -512,7 +527,10 @@ bool OriginalMapLatitude(const std::string& mapPath, float& latitude)
 	const size_t dot = s.rfind('.');
 	if (dot != std::string::npos)
 		s = s.substr(0, dot);
-	const auto it = table.find(Lower(s));
+	s = Lower(s);
+	if (const auto t = terrains.find(s); t != terrains.end())
+		s = t->second;
+	const auto it = table.find(s);
 	if (it == table.end())
 		return false;
 	latitude = it->second;

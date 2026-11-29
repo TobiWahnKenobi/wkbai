@@ -62,6 +62,9 @@ struct EnvironmentSettings {
 	// for a map is Britain's (MapLatitudeBritain). South of the equator the game's seasons stay
 	// the same (summer the long days), the sun at noon in the north.
 	float latitude = 47.0f;
+	// a latitude applied by name (the lobby's chosen, map.json's, a save's): an original map's own
+	// from the table (MapFolder::ResolveMapEnvironment) only where none was. Not in the text.
+	bool latitudeChosen = false;
 	// the map's climate (Climate.h, "climate"): -1 the map's (the lobby's default: map.json's, or
 	// the original maps' table, else classic; resolved before the game starts), 0 classic (the
 	// game's own seasons and weather, as before: the default here, so a save or recording without

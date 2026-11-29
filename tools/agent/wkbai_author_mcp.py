@@ -93,7 +93,11 @@ TOOLS = [
      obj({"level": STR, "name": STR, "replace": BOOL}, ["level"])),
     ("get_map", "A map folder's map.json, its files, and the last compile's report (report.json) if there is one.", obj({"map": MAP}, ["map"])),
     ("set_map", "Change a map folder's map.json by a JSON patch: a list of RFC 6902 operations ([{op: add|remove|replace|move|copy|test, path: \"/sky\", value}]) "
-     "or an object (an RFC 7386 merge patch: null removes a key). The result must still be a wkbai map; compile to check it.",
+     "or an object (an RFC 7386 merge patch: null removes a key). The result must still be a wkbai map; compile to check it. "
+     "The climate: /environment/latitude (degrees north, negative south) and /environment/climate, a key from describe_map's "
+     "environment.climates (\"oceanic\", \"continental\", \"mediterranean\", \"steppe\", \"desert\", \"river oasis\", \"monsoon\", "
+     "\"rainforest\", \"subarctic\"; \"auto\": worked out from the latitude and the tiles; no key: the game's classic seasons). "
+     "Ask the user for both before building (MAP_AUTHORING.md section 1); describe_map's climate section shows what the map makes of them.",
      obj({"map": MAP, "patch": {"type": ["array", "object"]}}, ["map", "patch"])),
     ("compile", "Compile a map folder into its build\\ cache (heights, tiles, water, the level with the rules' objects) and return the report: sizes, hand vertices and tiles, lakes, tiles under water, objects, warnings with tile coordinates.",
      obj({"map": MAP}, ["map"])),
