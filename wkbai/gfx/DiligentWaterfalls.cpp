@@ -205,6 +205,18 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					// besides the waterfall")
 					if (terrain->waterDepthAt(tx, tz) < SLOPED_FALL_DEPTH)
 						continue;
+					// and only where the stream ends: where it runs on through a lower tile round
+					// this one, its water goes that way, and a sheet over the dry edge would pour
+					// beside it (the user, 2026-11-29: a cascade following the stream is fine, "the
+					// waterfall spawns BESIDES the water stream, not under it/following its flow")
+					bool runsOn = false;
+					for (int oz = -1; oz <= 1 && !runsOn; oz++)
+						for (int ox = -1; ox <= 1 && !runsOn; ox++) {
+							const TerrainTile* o = (ox || oz) ? terrain->getTile(tx + ox, tz + oz) : nullptr;
+							runsOn = o && o->fullOfWater && o->waterLevel < level - 0.05f;
+						}
+					if (runsOn)
+						continue;
 				}
 				// the edge's corners, at vertex column/row 'line'
 				auto edgeCorners = [&](int k, float& h1, float& h2) {
@@ -235,9 +247,9 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					if (!m)
 						break;
 					if (m->fullOfWater) {
-						// (a sloped river over a dry edge falls into level water, a lake or the sea,
-						// never onto its own course further down: that runs on as its own surface)
-						found = m->waterLevel <= level - WATERFALL_MIN_DROP && !(t->slopedWater && !n->fullOfWater && m->slopedWater);
+						// (a sloped river ending over a dry edge may fall into sloped water too: a
+						// cascade, in line with its flow, as it falls only where it ends)
+						found = m->waterLevel <= level - WATERFALL_MIN_DROP;
 						bottom = m->waterLevel;
 						break;
 					}
