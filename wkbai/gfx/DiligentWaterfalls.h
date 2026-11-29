@@ -5,6 +5,7 @@
 #pragma once
 
 #include <vector>
+#include <utility>
 #include "../util/vecmat.h"
 
 struct Terrain;
@@ -33,6 +34,19 @@ float WaterLevelAtCorner(const Terrain* terrain, int x, int z, float level);
 // A water tile's corner (tx, tz: the tile, cx, cz: one of its corners): a sloped river's surface
 // there, else WaterLevelAtCorner at the tile's level
 float TileWaterCorner(const Terrain* terrain, int tx, int tz, int cx, int cz);
+
+struct Waterfall;
+// A water tile's corner as the water is drawn (and the sloped rivers' white-water film on it):
+// TileWaterCorner, but on maps with sloped rivers joined across a step where no fall pours over
+// it: all the water round the corner at one level (the sloped river's surface where one touches
+// it, else their mean), a ramp instead of a bare straight edge. One function for both, so the
+// film never dips under the water (bands across a stream, play test 6 of 17.9).
+struct DrawnWaterCorners {
+	const Terrain* terrain;
+	std::vector<std::pair<int, int>> fallCorners; // the vertices on the edges a fall pours over (sorted)
+	DrawnWaterCorners(const Terrain* t, const std::vector<Waterfall>& falls);
+	float corner(int tx, int tz, int cx, int cz) const;
+};
 
 // A sloped river tile's rapids (Terrain::slopedSurface): 0 where its surface runs gently, up to 1
 // where it is steep (white water; the water's shaders by it, through the renderer's rapids map)

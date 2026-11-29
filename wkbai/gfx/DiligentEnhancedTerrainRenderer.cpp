@@ -3134,54 +3134,6 @@ struct WaterPins {
 	}
 };
 
-// A water tile's corner (TileWaterCorner), on maps with sloped rivers joined across a step: where
-// waters 1.5 m and more apart meet at a corner, TileWaterCorner keeps each at its own level, for a
-// fall's sheet to cover the step. Where no fall pours there, the step had shown as a bare
-// straight edge (the head of a pool below a stream, play test 5 of 17.9, 2026-11-29: "rectangular
-// or triangle shapes"); there all the water round the corner meets at one level instead (the
-// sloped river's surface where one touches it, else their mean), a ramp.
-struct WaterRamps {
-	const Terrain* terrain;
-	std::set<std::pair<int, int>> fallCorners; // the vertices on the edges a fall pours over
-	explicit WaterRamps(const Terrain* t) : terrain(t)
-	{
-		if (t->slopedSurface.empty())
-			return;
-		for (const Waterfall& w : FindWaterfalls(t)) {
-			const int vx = (int)std::lround(w.x0 / 5.0f) + (int)t->edge, vz = (int)std::lround(w.z0 / 5.0f) + (int)t->edge;
-			for (int e = 0; e <= w.edges; e++)
-				fallCorners.insert(w.dx != 0 ? std::make_pair(vx, vz + e) : std::make_pair(vx + e, vz));
-		}
-	}
-	float corner(int tx, int tz, int cx, int cz) const
-	{
-		const float own = TileWaterCorner(terrain, tx, tz, cx, cz);
-		if (terrain->slopedSurface.empty() || fallCorners.count({ cx, cz }))
-			return own;
-		float sum = 0, lo = 1e30f, hi = -1e30f;
-		int n = 0;
-		bool sloped = false;
-		for (int dz = -1; dz <= 0; dz++)
-			for (int dx = -1; dx <= 0; dx++) {
-				const TerrainTile* t = terrain->getTile(cx + dx, cz + dz);
-				if (!t || !t->fullOfWater)
-					continue;
-				const float l = TileWaterCorner(terrain, cx + dx, cz + dz, cx, cz);
-				sloped = sloped || t->slopedWater;
-				sum += l;
-				lo = std::min(lo, l);
-				hi = std::max(hi, l);
-				n++;
-			}
-		if (n < 2 || hi - lo < 0.01f)
-			return own;
-		if (sloped)
-			if (const float s = terrain->slopedSurfaceAt(cx, cz); s != Terrain::NO_SLOPED_SURFACE)
-				return s;
-		return sum / n;
-	}
-};
-
 // A water corner's level (w) and depth over the ground (g) at it, pinned: the depth's +3000 or +6000
 static std::pair<float, float> PinWaterCorner(const WaterPins& pins, int vx, int vz, float w, float g, bool flood)
 {
@@ -4013,7 +3965,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
 	const WaterPins pins(terrain);
-	const WaterRamps ramps(terrain);
+	const DrawnWaterCorners ramps(terrain, FindWaterfalls(terrain));
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK) {
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK) {
 			Impl::Chunk chunk;
@@ -4665,7 +4617,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	struct LakeVertex { Vector3 pos; float depth; };
 	std::vector<LakeVertex> lakeVertices;
 	const WaterPins pins(terrain);
-	const WaterRamps ramps(terrain);
+	const DrawnWaterCorners ramps(terrain, FindWaterfalls(terrain));
 	size_t c = 0;
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK)
 		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK, c++) {
