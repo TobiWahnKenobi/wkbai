@@ -2512,6 +2512,15 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 	}
 	else if (!settings.apply(name, value))
 		return;
+	// a season's severity set (the F9 panel): this year's too, not only from the next year on.
+	// The year's severities are resolved once when it begins (update), so the winter set harsh
+	// stayed gentle until the next year (the user's play test of 3 Player Fallen City, item 14:
+	// "I set winter harsh in the F9 panel - it says gentle in the status display"). Random keeps
+	// this year's draw (no SimRand here).
+	static const char* SEVERITY_NAMES[4] = { "weatherSpring", "weatherSummer", "weatherAutumn", "weatherWinter" };
+	for (int s = 0; s < 4; s++)
+		if (name == SEVERITY_NAMES[s] && settings.severity[s] != 3)
+			resolvedSeverity[s] = settings.severity[s];
 	printf("ENVIRONMENT debug t=%.0f: %s = %g\n", now, name.c_str(), value);
 	// the tides: their map again for a new range and the settings to the clients at once (also
 	// while paused: the debug panel's switch and range show what the server has); any other

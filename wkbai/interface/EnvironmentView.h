@@ -26,6 +26,9 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera);
 // over the minimap's map rectangle (under the fog of war): the lying snow on the flatter land,
 // the ice on the water
 void DrawMinimapWeather(IRenderer* gfx, Client* client, void* drawList, float x0, float y0, float x1, float y1);
+// the minimap's trees under the lying snow: their dots from the trees' green to the snow's white
+// as the snow covers the land (as DrawMinimapWeather's snow), in 16 steps (0 none .. 16 all white)
+int MinimapTreeSnow();
 // every frame: the waterfalls heard (the nearest few of g_waterfallSoundSpots, looping), as loud
 // and as deep as the water they carry (WaterfallFlow: a flood roars, a drought trickles)
 void UpdateWaterfallSounds(Client* client);

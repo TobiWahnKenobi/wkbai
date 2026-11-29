@@ -1081,6 +1081,14 @@ void DrawMinimapWeather(IRenderer* gfx, Client* client, void* drawListPtr, float
 		dl->AddImage(iceMask, a, b, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(214, 230, 242, (int)(std::min(1.0f, v.ice) * 210)));
 }
 
+int MinimapTreeSnow()
+{
+	const EnvironmentView& v = g_environment;
+	if (!v.active || v.snowCover < 0.02f)
+		return 0;
+	return (int)std::lround(std::min(1.0f, v.snowCover * 1.3f) * 16.0f);
+}
+
 void UpdateWaterfallSounds(Client* client)
 {
 	SoundPlayer* player = SoundPlayer::getSoundPlayer();

@@ -683,7 +683,14 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 		drawList->AddImage(minimapFogTexture, ImVec2(mapX, mapY), ImVec2(mapX + mapW, mapY + mapH));
 
 	// Objects whose blueprint has DISPLAY_ON_MINIMAP, in their player's colour
-	static const ImU32 treeColor = IM_COL32(28, 72, 24, 255);
+	// the trees under snow (wkbai's seasons): white as the snow lies, a little greyer than the
+	// snow on the land so they still show on it (the user's play test of 3 Player Fallen City,
+	// item 20: "the minimap shows all trees as green instead of white")
+	const int treeSnow = MinimapTreeSnow();
+	const ImU32 treeDotColor = [&] {
+		auto mix = [&](int a, int b) { return (a * (16 - treeSnow) + b * treeSnow) / 16; };
+		return IM_COL32(mix(28, 214), mix(72, 222), mix(24, 232), 255);
+	}();
 	// The trees' dots, one per minimap pixel: a map with 30,000 trees had 30,000 dots (120,000
 	// vertices) a frame, most of them on top of each other in a dense forest. A tree dot whose
 	// centre falls on a pixel that already has one is left out (the same colour and size, less than
@@ -698,7 +705,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 		const int tw = std::max(1, (int)std::lround(mapW * g_uiScale)), th = std::max(1, (int)std::lround(mapH * g_uiScale));
 		const uint32_t now = SDL_GetTicks();
 		const bool resized = tw != minimapForestW || th != minimapForestH;
-		if ((forest.version != minimapForestVersion || minimapHiddenCategories != minimapForestCats || resized)
+		if ((forest.version != minimapForestVersion || minimapHiddenCategories != minimapForestCats || treeSnow != minimapForestSnow || resized)
 			&& (now - minimapForestTick >= 500 || !minimapForestTexture || resized)) {
 			Bitmap bmp;
 			bmp.width = tw;
@@ -715,7 +722,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 					continue;
 				const float fx = std::clamp(t.transform._41 / areaWidth, 0.0f, 1.0f) * tw;
 				const float fy = std::clamp(1.0f - t.transform._43 / areaDepth, 0.0f, 1.0f) * th;
-				const ImU32 col = t.color == 0 ? treeColor : playerColors[(t.color >= 0 && t.color < 9) ? t.color : 0];
+				const ImU32 col = t.color == 0 ? treeDotColor : playerColors[(t.color >= 0 && t.color < 9) ? t.color : 0];
 				// (as wide as drawDot's square: 3 points)
 				const int side = std::max(1, (int)std::lround(2.0f * half));
 				const int sx = (int)std::lround(fx - half), sy = (int)std::lround(fy - half);
@@ -735,6 +742,7 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 				minimapForestTexture = gfx->CreateTexture(bmp, 1);
 			minimapForestVersion = forest.version;
 			minimapForestCats = minimapHiddenCategories;
+			minimapForestSnow = treeSnow;
 			minimapForestW = tw;
 			minimapForestH = th;
 			minimapForestTick = now;
@@ -767,10 +775,10 @@ bool ClientInterface::drawMinimap(int x, int y, int w, int h)
 			color = client->clientPlayer->color;
 		ImU32 dotColor = playerColors[(color >= 0 && color < 9) ? color : 0];
 		if (color == 0 && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER)
-			dotColor = treeColor; // neutral resources such as trees
+			dotColor = treeDotColor; // neutral resources such as trees
 		const float size = (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) ? 2.5f : 1.5f;
 		ImVec2 c = toMinimap(obj->position.x, obj->position.z);
-		if (dotColor == treeColor) {
+		if (dotColor == treeDotColor) {
 			const int cx = std::clamp((int)(c.x - mapX), 0, cellsW - 1), cy = std::clamp((int)(c.y - mapY), 0, cellsH - 1);
 			uint8_t& cell = treePixels[(size_t)cy * cellsW + cx];
 			if (cell)
@@ -4131,6 +4139,11 @@ bool ClientInterface::forestStill(ClientGameObject* obj, bool remembered)
 	}
 	// trees changed out of sight: drawn as last seen (FogOfWar::treeGhosts), not from the forest
 	if (!remembered && fogOfWar.treeHidden(obj) && fogOfWarOn())
+		return false;
+	// its share's turn: its look worked out in full (drawObject), the seasons' and the fires' with
+	// it. (Without, a tree that never got a message kept the look it first got: green all
+	// winter, never bare, never snowy; the user's play test of 3 Player Fallen City, item 20.)
+	if (due)
 		return false;
 	ClientGameObject::ForestKey k = forestKeyOf(obj);
 	if (memcmp(&k, &obj->forestKey, sizeof(k)) != 0)
