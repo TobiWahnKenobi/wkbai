@@ -2042,6 +2042,12 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// band over the whole flooded strip)
 	float bankEdge = lerp(saturate(1 - rf.y / 1.2), saturate(1 - depth / 0.5), saturate(WeatherParams.z / 0.3));
 	float bankFoam = saturate(bankEdge * 1.4 - bankNoise * 1.2) * 0.55;
+	// (neither on a sloped river: running a few centimetres deep down its bed, its depth and bank
+	// distance dip at every tile row, and the surf's and the banks' foam lay across it in light
+	// bands, the user's play test 6 of 17.9, 2026-11-29: "light blue lines dividing the stream";
+	// its white water is the rapids' and the film's)
+	shoreFoam *= 1 - sloped;
+	bankFoam *= 1 - sloped;
 	// small white crests on the ripples where the river runs tight, carried with them
 	// (the user: the ripple map's crests made "an ugly repeating pattern"). Each is its own: the
 	// river's (along, across) coordinates in cells of 2.4 x 1.8 units, carried with the current;
