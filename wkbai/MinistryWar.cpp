@@ -256,7 +256,7 @@ namespace {
 				night = all >= 6 && in * 2 >= all;
 			}
 			b.report("war.night", night ? 1.0 : 0.0);
-			const float cooldown = 120.0f * (1.6f - c.impatience - 0.4f * c.aggression) * (succeeded > lastSucceeded || striking ? 0.5f : 1.0f)
+			const float cooldown = Tune("attackCooldown", 120.0f) * (1.6f - c.impatience - 0.4f * c.aggression) * (succeeded > lastSucceeded || striking ? 0.5f : 1.0f)
 				* (night ? 0.5f : 1.0f);
 			// (one more attack for every 30 free soldiers: in a stage-1 game 114 waited at home while two
 			// small missions were out)
@@ -265,7 +265,7 @@ namespace {
 				return;
 			const float poolPower = (float)b.get("war.availablePower");
 			const int pool = (int)b.get("war.available");
-			if (pool < 6)
+			if (pool < (int)Tune("attackPool", 6.0f))
 				return;
 			// candidate targets: every known building (and peasant groups for raids), scored by what it
 			// is worth against what guards it, nearer ones first
@@ -281,7 +281,7 @@ namespace {
 				const float peace = 1.0f / (1.0f + std::max(0.0f, trust) / 500.0f * (1.0f - c.treachery));
 				float worth;
 				uint8_t kind;
-				if (s.palace) { worth = 3.0f + 2.0f * c.siege; kind = Mission::PALACE; }
+				if (s.palace) { worth = (3.0f + 2.0f * c.siege) * Tune("palaceWorth", 1.0f); kind = Mission::PALACE; }
 				else if (s.building) { worth = 1.0f; kind = Mission::RAZE; }
 				else {
 					// (a raid only with 6 melee soldiers free: archers make none of the kills, improvement 4)
@@ -303,7 +303,7 @@ namespace {
 			for (const Candidate& cand : cands) {
 				// what guards it, and a share of the enemy's whole known army (which can come)
 				const float known = (float)b.get("intel." + std::to_string(cand.s->player) + ".power");
-				const float need = std::sqrt(margin) * std::max(cand.defence, 0.2f * known);
+				const float need = std::sqrt(margin) * std::max(cand.defence, 0.2f * known) * (cand.kind == Mission::PALACE ? Tune("palaceNeed", 1.0f) : 1.0f);
 				if (poolPower < need)
 					continue;
 				Mission m;
@@ -599,7 +599,7 @@ namespace {
 			// (one against one, missions with most of the soldiers left the peasants to the enemy's waves:
 			// the ministry side ended with half the characters of the same General without it)
 			const float threat = (float)g.board.get("intel.threat.home");
-			int guard = std::max(6, (int)std::ceil(home.size() * (0.15f + 0.25f * (1.0f - g.personality.aggression))));
+			int guard = std::max((int)Tune("guardFloor", 6.0f), (int)std::ceil(home.size() * (Tune("guardBase", 0.15f) + 0.25f * (1.0f - g.personality.aggression))));
 			const float landed = (float)g.board.get("intel.landed"), landedPower = (float)g.board.get("intel.landedPower");
 			if (threat > 0.0f || landed >= 3.0f)
 				guard = std::max(guard, (int)home.size() / 2);
