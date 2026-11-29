@@ -1416,10 +1416,11 @@ namespace {
 				// "yawGrid" (degrees, step 17.9): turns in steps of it from "yawBase", a city's buildings
 				// on its streets' lines instead of every way
 				float yaw = std::isnan(yawSet) ? ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f : yawSet;
-				// "along": the line's turn plus the piece's own (the game's models differ: the ruined
-				// wall runs along its x, the standing one along its z; standing pieces had stood across
-				// their line like a row of slabs, the user's play test 4 of 17.9): "yawOffsets"
-				// {blueprint: degrees}, else "yawOffset" (90)
+				// "along": the line's turn plus the piece's own: "yawOffsets" {blueprint: degrees}, else
+				// "yawOffset" (90). Both the ruined and the standing wall run along their own x, so 90 for
+				// both: with 0 the standing pieces had stood across their line, a row of separate blocks
+				// ("Walls are built all with the same direction instead of a continuous wall", the user's
+				// play test 7 of 17.9)
 				auto alongTurn = [&](const std::string& name) {
 					const json& per = r.value("yawOffsets", json::object());
 					const float deg = per.is_object() && per.contains(name) && per[name].is_number() ? per[name].get<float>() : r.value("yawOffset", 90.0f);

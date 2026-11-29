@@ -2767,6 +2767,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			const V2 tan = Norm(t0 + t1);
 			V2 c;
 			float along, across, lift;
+			bool midBar = false;
 			if (std::abs(turn) > 0.12f && pick < 0.35f + 0.6f * share) {
 				// the inside of the bend: the side it turns to
 				// (clear of the course's middle, where the water runs deepest: the outer half stays open)
@@ -2775,9 +2776,12 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				point++;
 			}
 			else if (ww.width >= 18 && std::abs(turn) < 0.05f && pick > 1.0f - 0.25f * share) {
-				// (to one side of the middle, which stays open)
-				c = ww.c[i] + Perp(tan) * ((pick > 0.93f ? 1.0f : -1.0f) * ww.width * 0.27f);
+				// (to one side of the middle, which stays open, and clear of the bank: the channel behind
+				// it must stay open too. At 0.27 of the width its ends had reached the bank and cut the
+				// side channel off, a pool on its own: "River not connected", play test 7 of 17.9)
+				c = ww.c[i] + Perp(tan) * ((pick > 0.93f ? 1.0f : -1.0f) * ww.width * 0.2f);
 				along = ww.width * 2.2f; across = ww.width * 0.15f; lift = 0.18f;
+				midBar = true;
 				mid++;
 			}
 			else continue;
@@ -2788,6 +2792,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			for (int z = z0; z <= z1; z++)
 				for (int x = x0; x <= x1; x++) {
 					const V2 p = m.pos(x, z), d = p - c;
+					// (never within a sixth of the width of either bank: the water round a bar stays one)
+					if (midBar && std::abs(Dot(p - ww.c[i], Perp(tan))) > ww.width * 0.34f) continue;
 					const float u = Dot(d, tan) / along, v = Dot(d, Perp(tan)) / across;
 					const float e = std::sqrt(u * u + v * v) + 0.15f * Noise(p.x / 9.0f, p.z / 9.0f, ww.f->seed + 62);
 					const float k = 1 - Smooth(0.55f, 1.0f, e);
