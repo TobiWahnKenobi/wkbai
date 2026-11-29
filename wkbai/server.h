@@ -649,6 +649,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void skipCameraPath(ServerGameObject* player, bool skipActions = false);
 	void interpolateCameraToPosition(ServerGameObject* player, const Vector3& position, const Vector3& orientation, float duration);
 	void interpolateCameraToStoredPosition(ServerGameObject* player, float duration);
+	// the speeds a player's message may set (the replay's buttons go from 0.5 to 16)
+	static constexpr float MIN_GAME_SPEED = 1.0f / 64.0f, MAX_GAME_SPEED = 64.0f;
 	void setGameSpeed(float nextSpeed);
 	void playMusic(ServerGameObject* player, int musicTag);
 	// STOP_MUSIC, FADE_STOP_MUSIC: the player's music stops (fading out over 2 s)
@@ -712,6 +714,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// network()'s filter: a guest with no player only joins and talks, one turned away nothing,
 	// nobody plays while the players load
 	bool acceptsMessage(int clientIndex, uint8_t type) const;
+	// a guest's orders reach only its own player's objects (the host's any)
+	bool clientControls(int clientIndex, uint32_t objectId);
 
 	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
 	// server, from the same start; the host puts every client's messages in turns, one per step,

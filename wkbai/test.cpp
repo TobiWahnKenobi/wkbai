@@ -16899,6 +16899,121 @@ void Test_BarbarianVillage()
 // mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
 // Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
 // food x<a> wood x<b>" (more than 1.15 each: PASSED).
+// A guest's orders reach only its own player's objects (Server::clientControls): guest 1 plays
+// player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
+// an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
+// host (client 0) orders any. Then out-of-range game text window and camera path numbers are
+// ignored. Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
+void Test_GuestOrders()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GUESTORDERS %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* me = server.findObject(1027);
+	const int moveCmd = server.gameSet ? server.gameSet->commands.names.getIndex("Move") : -1;
+	ServerGameObject *mine = nullptr, *theirs = nullptr, *theirPlayer = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+			ServerGameObject* o = (ServerGameObject*)c;
+			ServerGameObject* owner = o->getPlayer();
+			if (o->deleted || !owner)
+				continue;
+			if (owner == me && !mine)
+				mine = o;
+			else if (owner != me && !theirs) {
+				theirs = o;
+				theirPlayer = owner;
+			}
+		}
+	if (!me || moveCmd < 0 || !mine || !theirs) {
+		printf("GUESTORDERS not set up\nGUESTORDERS FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientInfos.resize(2);
+	auto send = [&](int client, const NetPacketWriter& msg) {
+		server.handlePacket(client, std::string((const char*)msg.data, msg.size()));
+	};
+	auto move = [&](int client, ServerGameObject* unit) {
+		NetPacketWriter msg(NETSRVMSG_COMMAND);
+		msg.writeUint32((uint32_t)moveCmd);
+		msg.writeUint32(unit->id);
+		msg.writeUint8(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		msg.writeUint32(0);
+		const Vector3 to = unit->position + Vector3(10.0f, 0.0f, 10.0f);
+		msg.writeVector3(to);
+		msg.writeVector3(to);
+		send(client, msg);
+	};
+	auto moving = [&](ServerGameObject* unit) {
+		const Order* o = unit->orderConfig.getCurrentOrder();
+		return o && o->blueprint == server.gameSet->commands[moveCmd].order;
+	};
+	move(1, mine);
+	check("the guest moves its own unit", moving(mine));
+	move(1, theirs);
+	check("the guest can't move an opponent's unit", !moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_TERMINATE_OBJECT);
+		msg.writeUint32(theirs->id);
+		send(1, msg);
+		check("the guest can't delete an opponent's unit", !theirs->deleted && server.findObject(theirs->id) == theirs);
+	}
+	{
+		const GameObjBlueprint* manor = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Manor Foundation");
+		NetPacketWriter msg(NETSRVMSG_STAMPDOWN);
+		msg.writeUint32(manor ? manor->getFullId() : 0);
+		msg.writeUint32(theirPlayer->id);
+		msg.writeVector3(theirs->position + Vector3(30.0f, 0.0f, 30.0f));
+		msg.writeUint8(0);
+		send(1, msg);
+		check("the guest can't stamp a building down for an opponent", manor && !server.clientInfos[1].lastStampdown);
+	}
+	move(0, theirs);
+	check("the host orders any unit", moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED);
+		msg.writeUint32(0x7fffffff);
+		msg.writeUint32(5);
+		send(1, msg);
+		NetPacketWriter path(NETSRVMSG_CAMERA_PATH_ENDED);
+		path.writeUint32(0xfffffff0u);
+		send(1, path);
+		check("out-of-range window and camera path numbers ignored", true);
+	}
+	{
+		auto speed = [&](float s) {
+			NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+			msg.writeFloat(s);
+			send(1, msg);
+			return server.timeManager.timeSpeed;
+		};
+		const float doubled = speed(2.0f), huge = speed(1.0e9f), nan = speed(std::numeric_limits<float>::quiet_NaN()),
+			zero = speed(0.0f), negative = speed(-4.0f);
+		printf("GUESTORDERS speeds %g %g %g %g %g\n", doubled, huge, nan, zero, negative);
+		check("a speed is kept within the game's (NaN, 0 and negative ones ignored)",
+			doubled == 2.0f && huge == Server::MAX_GAME_SPEED && nan == huge && zero == huge && negative == huge);
+	}
+	{
+		// a client with no player (a spectator before the level) ends its music, makes a formation
+		NetPacketWriter music(NETSRVMSG_MUSIC_COMPLETED);
+		send(2, music);
+		NetPacketWriter formation(NETSRVMSG_CREATE_NEW_FORMATION);
+		send(2, formation);
+		check("a client with no player ends its music and makes a formation", true);
+	}
+	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
 void Test_MillBonus()
 {
 	LoadBCP("data.bcp");
@@ -17222,6 +17337,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); out-of-range window and camera path numbers ignored"},
 };
 
 void LaunchTest()
@@ -17246,6 +17362,7 @@ void LaunchTest()
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "NetMaps", Test_NetMaps },
+		{ "GuestOrders", Test_GuestOrders },
 		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)

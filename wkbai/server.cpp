@@ -7,6 +7,8 @@
 #include "TrnTextureDb.h"
 #include "util/DetMath.h"
 #include <random>
+#include <algorithm>
+#include <cmath>
 #include "server.h"
 #include "MapFolder.h"
 #include "Naval.h"
@@ -4962,6 +4964,21 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	return true;
 }
 
+// A guest's orders reach only its own player's objects (the interface offers no others; a changed
+// client or a guest in the developer mode sent any, an opponent's units ordered or deleted): an
+// object of another player, or of none, is refused; one gone meanwhile is left to the handler (as
+// before). The host (client 0: its debugger and cheat windows, single player) is not limited.
+bool Server::clientControls(int clientIndex, uint32_t objectId)
+{
+	if (clientIndex <= 0)
+		return true;
+	ServerGameObject* obj = findObject(objectId);
+	if (!obj)
+		return true;
+	ServerGameObject* me = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
+	return me && obj->getPlayer() == me;
+}
+
 void Server::applyClientMessage(int clientIndex, const std::string& data)
 {
 	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
@@ -5240,6 +5257,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				int targetid = br.readUint32();
 				Vector3 destination = br.readVector3();
 				Vector3 faceTo = br.readVector3();
+				if (!clientControls(clientIndex, (uint32_t)objid))
+					break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
 			}
@@ -5280,7 +5299,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 
 				const GameObjBlueprint* blueprint = gameSet->getBlueprint(bpid);
 				ServerGameObject* owningPlayer = findObject(playerid);
-				if (!blueprint || !owningPlayer)
+				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid))
 					break;
 				// a build menu stampdown the command doesn't allow yet (the Fort before its research)
 				if (inGameplay && !StampdownAllowedByCommand(this, blueprint, owningPlayer))
@@ -5299,24 +5318,34 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED: {
-				int gtwid = br.readUint32();
-				int button = br.readUint32();
+				const uint32_t gtwid = br.readUint32();
+				const uint32_t button = br.readUint32();
+				if (gtwid >= gameSet->gameTextWindows.size() || button >= gameSet->gameTextWindows[gtwid].buttons.size())
+					break;
 				SrvScriptContext ctx(this, player);
 				gameSet->gameTextWindows[gtwid].buttons[button].onClickSequence.run(&ctx); // TODO: Correct player object
 				break;
 			}
 			case NETSRVMSG_CAMERA_PATH_ENDED: {
-				int camPathIndex = br.readUint32();
+				const uint32_t camPathIndex = br.readUint32();
+				if (camPathIndex >= gameSet->cameraPaths.size())
+					break;
 				SrvScriptContext ctx(this, player);
 				gameSet->cameraPaths[camPathIndex].postPlaySequence.run(&ctx);
 				break;
 			}
 			case NETSRVMSG_CHANGE_GAME_SPEED: {
-				setGameSpeed(br.readFloat());
+				// a speed the game can go at (the keys halve and double it without end; a changed
+				// client's NaN, 0 or a negative one would stop or break the game of everyone)
+				const float speed = br.readFloat();
+				if (!std::isfinite(speed) || speed <= 0.0f)
+					break;
+				setGameSpeed(std::clamp(speed, MIN_GAME_SPEED, MAX_GAME_SPEED));
 				break;
 			}
 			case NETSRVMSG_MUSIC_COMPLETED: {
-				player->isMusicPlaying = false;
+				if (player)
+					player->isMusicPlaying = false;
 				break;
 			}
 			// the Diplomacy and Tributes windows (the sender's player; not where "Disallow
@@ -5376,7 +5405,10 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_TERMINATE_OBJECT: {
-				if (ServerGameObject* obj = findObject(br.readUint32())) {
+				const uint32_t objectId = br.readUint32();
+				if (!clientControls(clientIndex, objectId))
+					break;
+				if (ServerGameObject* obj = findObject(objectId)) {
 					// As the original's Delete key: send the game set's "Die" event, which runs
 					// the death sequence (death animation; for buildings the explosion, the
 					// ruin and then the termination, Mechanics/Death.cpp). Without that event
@@ -5391,6 +5423,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_BUILD_LAST_STAMPDOWNED_OBJECT: {
 				uint32_t objid = br.readUint32();
+				if (!clientControls(clientIndex, objid))
+					break;
 				if (ServerGameObject* obj = findObject(objid)) {
 					int assignmentMode = br.readUint32();
 					// Shift on a working peasant (farming, chopping: an order that cycles for ever):
@@ -5406,6 +5440,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_CANCEL_COMMAND: {
 				auto [objectId, commandId] = br.readValues<uint32_t, int>();
+				if (commandId < 0 || (size_t)commandId >= gameSet->commands.size() || !clientControls(clientIndex, objectId))
+					break;
 				if (ServerGameObject* obj = findObject(objectId)) {
 					OrderBlueprint* orderBp = gameSet->commands[commandId].order;
 					for (Order& order : obj->orderConfig.orders) {
@@ -5419,6 +5455,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PUT_UNIT_INTO_NEW_FORMATION: {
 				uint32_t objId = br.readUint32();
+				if (!clientControls(clientIndex, objId))
+					break;
 				clientInfos[clientIndex].unitsForNewFormation.push_back(objId);
 				break;
 			}
@@ -5428,11 +5466,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					if (sub)
 						units.push_back(sub);
 				clientInfos[clientIndex].unitsForNewFormation.clear();
-				CreateFormationFrom(*this, player, units);
+				if (player)
+					CreateFormationFrom(*this, player, units);
 				break;
 			}
 			case NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_TARGET: {
 				auto [objectId, commandIndex, targetId] = br.readValues<uint32_t, uint32_t, uint32_t>();
+				if (!clientControls(clientIndex, objectId))
+					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				ServerGameObject* target = findObject(targetId);
@@ -5443,6 +5484,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_DESTINATION: {
 				auto [objectId, commandIndex, destination, faceTo] = br.readValues<uint32_t, uint32_t, Vector3, Vector3>();
+				if (!clientControls(clientIndex, objectId))
+					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				if (!(obj && command))
