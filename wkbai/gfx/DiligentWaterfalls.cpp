@@ -144,6 +144,48 @@ float TileWaterCorner(const Terrain* terrain, int tx, int tz, int cx, int cz)
 	return WaterLevelAtCorner(terrain, cx, cz, t ? t->waterLevel : 0.0f);
 }
 
+// (play test 5 of 17.9, 2026-11-29: "rectangular or triangle shapes": the head of a pool below a
+// stream had ended in a bare straight step where no fall poured)
+DrawnWaterCorners::DrawnWaterCorners(const Terrain* t, const std::vector<Waterfall>& falls) : terrain(t)
+{
+	if (t->slopedSurface.empty())
+		return;
+	for (const Waterfall& w : falls) {
+		const int vx = (int)std::lround(w.x0 / TILE) + (int)t->edge, vz = (int)std::lround(w.z0 / TILE) + (int)t->edge;
+		for (int e = 0; e <= w.edges; e++)
+			fallCorners.push_back(w.dx != 0 ? std::make_pair(vx, vz + e) : std::make_pair(vx + e, vz));
+	}
+	std::sort(fallCorners.begin(), fallCorners.end());
+}
+
+float DrawnWaterCorners::corner(int tx, int tz, int cx, int cz) const
+{
+	const float own = TileWaterCorner(terrain, tx, tz, cx, cz);
+	if (terrain->slopedSurface.empty() || std::binary_search(fallCorners.begin(), fallCorners.end(), std::make_pair(cx, cz)))
+		return own;
+	float sum = 0, lo = 1e30f, hi = -1e30f;
+	int n = 0;
+	bool sloped = false;
+	for (int dz = -1; dz <= 0; dz++)
+		for (int dx = -1; dx <= 0; dx++) {
+			const TerrainTile* t = terrain->getTile(cx + dx, cz + dz);
+			if (!t || !t->fullOfWater)
+				continue;
+			const float l = TileWaterCorner(terrain, cx + dx, cz + dz, cx, cz);
+			sloped = sloped || t->slopedWater;
+			sum += l;
+			lo = std::min(lo, l);
+			hi = std::max(hi, l);
+			n++;
+		}
+	if (n < 2 || hi - lo < 0.01f)
+		return own;
+	if (sloped)
+		if (const float s = terrain->slopedSurfaceAt(cx, cz); s != Terrain::NO_SLOPED_SURFACE)
+			return s;
+	return sum / n;
+}
+
 // The ground's top at a point: the highest of the flat tile's two triangles (either diagonal),
 // its bilinear surface and the tessellated terrain's smooth surface, so that what is drawn just
 // above it stays above the ground however the terrain is drawn
@@ -1223,6 +1265,7 @@ void DiligentWaterfalls::Impl::build()
 	// fading towards the banks and where it runs gently again; at the foot of a rapid stretch,
 	// where it runs into gentle water, foam, mist, spray and the cascades' sound
 	size_t rapidTiles = 0;
+	const DrawnWaterCorners drawnCorners(terrain, falls); // as the water quads (DiligentEnhancedTerrainRenderer)
 	{
 		const int W = terrain->width, H = terrain->height;
 		std::vector<float> rapids((size_t)W * H, 0.0f);
@@ -1290,11 +1333,11 @@ void DiligentWaterfalls::Impl::build()
 				const float o[4] = { cornerOpacity(x, z), cornerOpacity(x + 1, z), cornerOpacity(x, z + 1), cornerOpacity(x + 1, z + 1) };
 				const float lx = (x - terrain->edge) * TILE, lz = (z - terrain->edge) * TILE;
 				const uint32_t first = (uint32_t)verts.size();
-				// the water quad's corners as drawn (TileWaterCorner; its triangles 0-3-1 and 1-3-2):
+				// the water quad's corners as drawn (DrawnWaterCorners; its triangles 0-3-1 and 1-3-2):
 				// on the river's own surface function the film had dipped under the drawn water round
 				// a corner set higher, an octagon without white water (play test 5 of 17.9)
-				const float wc[4] = { TileWaterCorner(terrain, x, z, x, z), TileWaterCorner(terrain, x, z, x + 1, z),
-					TileWaterCorner(terrain, x, z, x + 1, z + 1), TileWaterCorner(terrain, x, z, x, z + 1) };
+				const float wc[4] = { drawnCorners.corner(x, z, x, z), drawnCorners.corner(x, z, x + 1, z),
+					drawnCorners.corner(x, z, x + 1, z + 1), drawnCorners.corner(x, z, x, z + 1) };
 				for (int j = 0; j <= PIECES; j++)
 					for (int i = 0; i <= PIECES; i++) {
 						const float fu = (float)i / PIECES, fv = (float)j / PIECES;
@@ -1302,7 +1345,10 @@ void DiligentWaterfalls::Impl::build()
 						const float wx = lx + std::clamp(fu, 0.001f, 0.999f) * TILE, wz = lz + std::clamp(fv, 0.001f, 0.999f) * TILE;
 						const float drawn = fu + fv <= 1.0f ? wc[0] + (wc[1] - wc[0]) * fu + (wc[3] - wc[0]) * fv
 							: wc[2] + (wc[3] - wc[2]) * (1 - fu) + (wc[1] - wc[2]) * (1 - fv);
-						const float y = std::max(drawn, surfaceAt(wx, wz)) + 0.04f;
+						// (on the drawn water alone: each tile's own surface steps at its edges, and the
+						// film had cracked along every tile row, light bands across the stream, play
+						// test 6 of 17.9)
+						const float y = drawn + 0.04f;
 						const float gx = (surfaceAt(wx + 0.75f, wz) - surfaceAt(wx - 0.75f, wz)) / 1.5f;
 						const float gz = (surfaceAt(wx, wz + 0.75f) - surfaceAt(wx, wz - 0.75f)) / 1.5f;
 						const float slope = std::sqrt(gx * gx + gz * gz);
