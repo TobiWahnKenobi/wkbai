@@ -1233,6 +1233,11 @@ void Client::tick()
 					const uint8_t cover = br.readUint8();
 					es.weatherCover = cover == 255 ? -1 : cover;
 				}
+				// the climate's calendar (ServerEnvironment::send)
+				es.climateClass = br.readUint8();
+				for (int s = 0; s < 4; s++)
+					es.seasonShare[s] = br.readFloat();
+				es.seasonAnchor = br.readFloat();
 				environmentSkyKnown = true;
 				environment.read(br);
 				environmentActive = es.active();

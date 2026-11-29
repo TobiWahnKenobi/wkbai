@@ -1325,6 +1325,10 @@ local SETTINGS = {
 	dayNight = 0, dayLength = 20, startHour = 8, seasons = 0, seasonLength = 30, startSeason = 0, tempScale = 0,
 	weatherSpring = 3, weatherSummer = 3, weatherAutumn = 3, weatherWinter = 3, -- random: chosen every year
 	cloudWeather = 0, cloudCover = 45, -- the sky without the seasons (cloud cover in percent)
+	-- the map's climate (Climate.h, with the seasons): -1 the map's (map.json's, an original
+	-- map's from its latitude and tiles, else classic), 10 from the latitude and the map, 0
+	-- classic, 1-9 a class; the latitude -99 the map's, else degrees (north +)
+	climate = -1, latitude = -99,
 	moonPhase = 0, -- 0 Natural (the moon of the starting season's first day in AD 1000, on over the game's days), 1-8 a fixed phase (MOON_PHASES)
 	-- how often the weather changes: 0 Frequent, 1 Normal, 2 Seldom, 3 Random, 4 Custom (the
 	-- minutes between changes, the weathers allowed: bit n of weatherTypes, CLOUD_WEATHERS[n + 2])
@@ -1639,10 +1643,42 @@ local function weatherTab()
 		{ "weatherAutumn", "Autumn", "rain, heavy rain, fog" } }
 	for i, row in ipairs(rows) do
 		local name, label, hint = row[1], row[2], row[3]
-		local y = Y(190) + (i - 1) * L(96)
+		local y = Y(180) + (i - 1) * L(78)
 		drawText(FONT_LIST, X(1000), y + L(10), label, s.seasons ~= 0 and WHITE or GREY, S)
 		if button(SEVERITIES[s[name] + 1], X(1160), y, L(300), L(38), s.seasons ~= 0) then s[name] = (s[name] + 1) % 4 end
-		drawText(FONT_LIST, X(1000), y + L(48), hint, GREY, S)
+		drawText(FONT_LIST, X(1000), y + L(44), hint, GREY, S)
+	end
+	-- the climate and the latitude (Climate.h): the seasons' lengths, temperatures and weather
+	-- from where the map lies and what is on it
+	do
+		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }
+		local names = { [-1] = "The map's", [10] = "From the latitude and the map", [0] = "Classic (the game's own)",
+			"Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert", "River oasis (annual flood)",
+			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic" }
+		local on = s.seasons ~= 0
+		local y = Y(496)
+		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)
+		if button(names[s.climate] or names[-1], X(1160), y, L(500), L(38), on, nil, FE_Help.idsFor(nil, "climate")) then
+			local at = 1
+			for k, v in ipairs(order) do if v == s.climate then at = k end end
+			s.climate = order[at % #order + 1]
+		end
+		y = Y(544)
+		drawText(FONT_LIST, X(1000), y + L(10), "Latitude", on and WHITE or GREY, S)
+		local big = (isShiftHeld and isShiftHeld()) and 10 or 1
+		local down = stepperButton("Minus", "latitude-", X(1160), y - L(4), L(44))
+		if down > 0 then
+			if s.latitude < -90 then s.latitude = 47 end
+			s.latitude = s.latitude - big * down
+			if s.latitude < -75 then s.latitude = -99 end
+		end
+		local shown = s.latitude < -90 and "The map's" or (math.abs(s.latitude) .. (s.latitude >= 0 and " N" or " S"))
+		centredText(FONT_LIST, shown, X(1210), y - L(4), L(400), L(44), on and WHITE or GREY)
+		local up = stepperButton("Plus", "latitude+", X(1616), y - L(4), L(44))
+		if up > 0 then
+			if s.latitude < -90 then s.latitude = 46 end
+			s.latitude = math.min(75, s.latitude + big * up)
+		end
 	end
 	if s.seasons ~= 0 and s.weatherStability == 4 then
 		-- custom: the weathers that may come in this game (as far as each season has them)

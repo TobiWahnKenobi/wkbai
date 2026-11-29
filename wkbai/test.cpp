@@ -33,6 +33,7 @@
 #include "Model.h"
 #include "TrnTextureDb.h"
 #include "terrain.h"
+#include "Climate.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
 #include "NetMaps.h"
@@ -16655,6 +16656,292 @@ void Test_Latitude()
 	printf("LATITUDE all %d\n", bad == 0 ? 1 : 0);
 }
 
+// The map's climate (Climate.h, docs/engine/map-climate.md): the classes from the latitude and
+// the tiles (Britain oceanic, inland snow continental, a southern coast Mediterranean, the
+// tropics' forest monsoon, a dry land with a river from beyond a river oasis, ...); the classic
+// calendar and temperature curve the same as before; the seasons' shares (a long subarctic
+// winter, the monsoon's dry and wet seasons where the summer and autumn slots are); forest
+// wetter but its floods damped; the annual flood's curve; the save line read back; the original
+// maps' latitudes. Then games: 4 Peaks at the tropics' and the Arctic's latitudes played over
+// years (the seasons in their order and by their shares, the weather by the climate, the
+// temperature by its means), the Great River as a river oasis (the flood from upstream at its
+// season, the farmland it covered fertile for a year), saved and loaded with the same climate;
+// and every original map's climate printed. Prints "CLIMATE <what> 1/0 ..." and "CLIMATE all 1/0".
+void Test_Climate()
+{
+	int bad = 0;
+	auto check = [&](const char* what, bool ok, const char* fmt, auto... a) {
+		char buf[400];
+		snprintf(buf, sizeof(buf), fmt, a...);
+		printf("CLIMATE %s %d %s\n", what, ok ? 1 : 0, buf);
+		fflush(stdout);
+		bad += !ok;
+	};
+	// ---- the classes from the inputs
+	struct Case { const char* name; float lat, sea, forest, desert, snow, relief, water; bool river; int want; };
+	const Case cases[] = {
+		{ "Britain coast", 53, 0.3f, 0.3f, 0, 0, 40, 0.3f, false, CLIMATE_OCEANIC },
+		{ "Britain inland", 52, 0, 0.4f, 0, 0, 30, 0.02f, false, CLIMATE_OCEANIC },
+		{ "snowy inland 50", 50, 0, 0.3f, 0, 0.2f, 40, 0.02f, false, CLIMATE_CONTINENTAL },
+		{ "southern coast 38", 38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
+		{ "meseta 41", 41, 0, 0.05f, 0.3f, 0, 40, 0, false, CLIMATE_STEPPE },
+		{ "desert 28", 28, 0, 0, 0.6f, 0, 20, 0, false, CLIMATE_DESERT },
+		{ "Nile 27", 27, 0, 0.05f, 0.4f, 0, 10, 0.08f, true, CLIMATE_RIVER_OASIS },
+		{ "monsoon forest 15", 15, 0, 1.2f, 0, 0, 30, 0.03f, false, CLIMATE_MONSOON },
+		{ "equator 3", 3, 0.1f, 1.0f, 0, 0, 30, 0.1f, false, CLIMATE_RAINFOREST },
+		{ "Lapland 67", 67, 0, 0.3f, 0, 0.3f, 60, 0.02f, false, CLIMATE_SUBARCTIC },
+		{ "fjords 61", 61, 0.3f, 0.3f, 0, 0, 80, 0.3f, false, CLIMATE_OCEANIC },
+		{ "south 38 S", -38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
+	};
+	for (const Case& c : cases) {
+		ClimateInputs in;
+		in.latitude = c.lat, in.seaShare = c.sea, in.forest = c.forest, in.desertShare = c.desert, in.snowShare = c.snow, in.reliefM = c.relief;
+		in.waterShare = c.water, in.riverFromEdge = c.river;
+		const int got = ClimateClassFor(in);
+		check(c.name, got == c.want, "%s (wanted %s)", ClimateName(got), ClimateName(c.want));
+	}
+	// ---- classic: the even year and the old temperature curve, exactly
+	{
+		const float share[4] = { 0.25f, 0.25f, 0.25f, 0.25f }, means[4] = { 12, 24, 11, -3 };
+		int wrong = 0;
+		float worst = 0.0f;
+		for (int i = 0; i < 400; i++) {
+			const float yf = i / 400.0f + 0.0013f;
+			if (ClimateSeasonAt(share, 0.0f, yf) != (int)std::floor(yf * 4.0f))
+				wrong++;
+			const float x = yf * 4.0f - 0.5f;
+			const int k = (int)std::floor(x);
+			const float f = x - k, a = means[(k % 4 + 4) % 4], b = means[((k + 1) % 4 + 4) % 4];
+			worst = std::max(worst, std::fabs(ClimateCurve(share, 0.0f, yf, means) - (a + (b - a) * (1.0f - std::cos(3.14159265f * f)) * 0.5f)));
+		}
+		const ClimateProfile classic = ClimateBase(CLIMATE_CLASSIC);
+		check("classic calendar", wrong == 0 && worst < 1e-3f && classic.anchor == 0.0f && !classic.active(), "%d seasons wrong, curve off by %.5f C", wrong, worst);
+		EnvironmentSettings es;
+		check("classic settings", !es.unevenSeasons() && es.text().find("climate") == std::string::npos && es.climate == CLIMATE_CLASSIC, "climate %d", es.climate);
+	}
+	// ---- the seasons' shares
+	{
+		bool sums = true, middles = true;
+		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			const ClimateProfile p = ClimateBase(c);
+			float sum = 0.0f;
+			for (float s : p.share)
+				sum += s;
+			sums &= std::fabs(sum - 1.0f) < 1e-4f;
+			if (!ClimateTwoSeasons(c))
+				middles &= ClimateSeasonAt(p.share, p.anchor, 0.375f) == 1 && ClimateSeasonAt(p.share, p.anchor, 0.875f) == 3;
+		}
+		const ClimateProfile sub = ClimateBase(CLIMATE_SUBARCTIC), mon = ClimateBase(CLIMATE_MONSOON);
+		check("shares", sums && middles && sub.share[3] >= 0.5f, "sums to 1 %d, midsummer in summer and midwinter in winter %d, subarctic winter %.0f%%", (int)sums, (int)middles, sub.share[3] * 100.0f);
+		// the monsoon: dry from late autumn to early summer, wet from June to October
+		const int aug = ClimateSeasonAt(mon.share, mon.anchor, 0.55f), feb = ClimateSeasonAt(mon.share, mon.anchor, 0.0f);
+		check("monsoon seasons", aug == 2 && feb == 1 && std::string(ClimateSeasonName(CLIMATE_MONSOON, aug)) == "Wet season", "August %s, February %s", ClimateSeasonName(CLIMATE_MONSOON, aug), ClimateSeasonName(CLIMATE_MONSOON, feb));
+		// uneven settings: the start season's fraction, the season at it
+		EnvironmentSettings es;
+		es.seasons = true;
+		es.climateClass = CLIMATE_SUBARCTIC;
+		for (int s = 0; s < 4; s++)
+			es.seasonShare[s] = sub.share[s];
+		es.seasonAnchor = sub.anchor;
+		es.startSeason = 1;
+		check("start season", es.seasonAt(EnvYearFraction(es, 0.0f)) == 1, "summer starts at %.3f", es.startSeasonFraction());
+	}
+	// ---- rain and floods: the monsoon forest wetter, its floods not higher (WEATHER_WATER)
+	{
+		static const float water[WEATHER_COUNT] = { 0.0f, 0.0f, 0.5f, 1.5f, 1.0f, 0.0f, 0.0f, 0.0f, -0.7f, -1.5f };
+		auto wet = [&](const ClimateProfile& p, int s, float* flood) {
+			float total = 0.0f, rain = 0.0f, rise = 0.0f;
+			for (int w = 0; w < WEATHER_COUNT; w++) {
+				total += p.weights[s][w];
+				rise += p.weights[s][w] * std::max(water[w], 0.0f);
+			}
+			rain = p.weights[s][WEATHER_RAIN] + p.weights[s][WEATHER_HEAVY_RAIN] + p.weights[s][WEATHER_THUNDERSTORM];
+			*flood = rise / total * p.rainFlood * p.floodDamp;
+			return rain / total;
+		};
+		ClimateInputs bare, forest;
+		bare.latitude = forest.latitude = 15.0f;
+		forest.forest = 1.2f;
+		const ClimateProfile a = DeriveClimate(bare, CLIMATE_MONSOON), b = DeriveClimate(forest, CLIMATE_MONSOON);
+		float fa, fb;
+		const float ra = wet(a, 2, &fa), rb = wet(b, 2, &fb);
+		check("forest rain", rb > ra && fb < fa, "wet season's rain share %.2f -> %.2f with forest, mean rise %.2f -> %.2f m", ra, rb, fa, fb);
+		ClimateInputs dry = bare;
+		dry.latitude = 40.0f;
+		dry.desertShare = 0.35f;
+		const ClimateProfile med = DeriveClimate(bare, CLIMATE_MEDITERRANEAN), drier = DeriveClimate(dry, CLIMATE_MEDITERRANEAN);
+		float x;
+		check("desert dry", wet(drier, 3, &x) < wet(med, 3, &x), "winter rain share %.2f -> %.2f with 35%% sand", wet(med, 3, &x), wet(drier, 3, &x));
+		ClimateInputs coast = bare;
+		coast.latitude = 50.0f;
+		coast.seaShare = 0.3f;
+		const ClimateProfile inland = DeriveClimate(bare, CLIMATE_CONTINENTAL), mild = DeriveClimate(coast, CLIMATE_CONTINENTAL);
+		check("sea mild", mild.meanC[3] > inland.meanC[3] + 2.0f && mild.meanC[1] < inland.meanC[1] && mild.weights[2][WEATHER_FOG] > inland.weights[2][WEATHER_FOG],
+			"winter %.1f -> %.1f C, summer %.1f -> %.1f C by the sea, more fog", inland.meanC[3], mild.meanC[3], inland.meanC[1], mild.meanC[1]);
+		ClimateInputs high = bare;
+		high.latitude = 47.0f;
+		high.reliefM = 400.0f;
+		const ClimateProfile mtn = DeriveClimate(high, CLIMATE_AUTO), low = DeriveClimate(bare, CLIMATE_OCEANIC);
+		check("mountain", mtn.mountain && mtn.share[3] > 0.25f && mtn.snowmeltM > 0.0f, "%s: winter %.0f%%, snowmelt %.1f m (lowland winter %.0f%%)", mtn.describe().c_str(), mtn.share[3] * 100.0f, mtn.snowmeltM, low.share[3] * 100.0f);
+		const ClimateProfile nile = ClimateBase(CLIMATE_RIVER_OASIS);
+		check("annual flood curve", std::fabs(ClimateAnnualRise(nile, nile.annualPeak) - nile.annualRiseM) < 1e-3f && ClimateAnnualRise(nile, 0.2f) == 0.0f
+			&& ClimateAnnualRise(nile, 0.5f) > 0.5f && ClimateAnnualRise(nile, 0.7f) > 0.5f, "peak %.2f m, 0.2 %.2f, 0.5 %.2f, 0.7 %.2f",
+			ClimateAnnualRise(nile, nile.annualPeak), ClimateAnnualRise(nile, 0.2f), ClimateAnnualRise(nile, 0.5f), ClimateAnnualRise(nile, 0.7f));
+		ClimateProfile back;
+		check("save line", back.fromText(b.toText()) && back.toText() == b.toText() && back.cls == CLIMATE_MONSOON, "%s", b.toText().substr(0, 60).c_str());
+	}
+	// ---- the original maps' latitudes
+	{
+		float a = 0, b = 0, c = 0, d = 0;
+		const bool ok = OriginalMapLatitude("Maps\\2 Player 4 Peaks.lvl", a) && OriginalMapLatitude("Save_Games\\CH2_Angland.lvl", b)
+			&& OriginalMapLatitude("Maps\\8 Player Flynn's Fjords.wkbai", c) && !OriginalMapLatitude("Maps\\8 Player Lake District.wkbai", d);
+		check("originals' table", ok && a == 47 && b == 52 && c == 61, "4 Peaks %.1f, Angland %.1f, Flynn's Fjords %.1f", a, b, c);
+		EnvironmentSettings lobby;
+		lobby.climate = CLIMATE_MAPS;
+		lobby.apply("latitude", -99.0f);
+		MapFolder::ResolveMapEnvironment("Save_Games\\2 Player Olympus.lvl", lobby);
+		EnvironmentSettings other;
+		other.climate = CLIMATE_MAPS;
+		MapFolder::ResolveMapEnvironment("Maps\\Some New Map.wkbai", other);
+		check("the map's", lobby.latitude == 40.0f && lobby.climate == CLIMATE_AUTO && other.climate == CLIMATE_CLASSIC && other.latitude == 47.0f,
+			"Olympus %.0f %s, a map without one %s", lobby.latitude, ClimateKey(lobby.climate), ClimateKey(other.climate));
+	}
+
+	// ---- games
+	LoadBCP("data.bcp");
+	struct Year { int order = 0; float seen[4] = {}; float weather[4][WEATHER_COUNT] = {}; float temp[4] = {}; int n[4] = {}; float maxRise = 0, riseAt = 0; };
+	auto play = [&](Server& server, const char* level, float latitude, int climateSetting, int years, bool keep) {
+		Year y;
+		if (!keep)
+			server.loadSaveGame(level);
+		ServerEnvironment& env = server.environment;
+		env.reset();
+		server.timeManager.currentTime = 1000.0f;
+		env.settings.seasons = true;
+		env.settings.seasonLengthMin = 6;
+		env.settings.latitude = latitude;
+		env.settings.climate = climateSetting;
+		for (int s = 0; s < 4; s++)
+			env.settings.severity[s] = 1;
+		env.update(server);
+		int last = env.state.season;
+		const int steps = (int)(years * 4.0f * env.settings.seasonLengthS());
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			const int s = env.state.season;
+			if (s != last) {
+				// (in order: the next season the climate has)
+				int next = last;
+				do next = (next + 1) % 4; while (env.settings.seasonShare[next] <= 0.0f);
+				if (s != next)
+					y.order++;
+				last = s;
+			}
+			y.seen[s] += 1.0f;
+			y.weather[s][env.state.weather] += 1.0f;
+			y.temp[s] += env.state.temperatureC;
+			y.n[s]++;
+			if (env.state.waterRise > y.maxRise)
+				y.maxRise = env.state.waterRise, y.riseAt = env.state.yearFraction;
+		}
+		for (int s = 0; s < 4; s++) {
+			y.seen[s] /= std::max(1, steps);
+			if (y.n[s])
+				y.temp[s] /= y.n[s];
+		}
+		return y;
+	};
+	{
+		Server server;
+		const Year a = play(server, "Save_Games\\2 Player 4 Peaks.lvl", 67.0f, CLIMATE_AUTO, 4, false);
+		const ClimateProfile& p = server.environment.climate;
+		check("4 Peaks at 67", p.cls == CLIMATE_SUBARCTIC && a.order == 0 && std::fabs(a.seen[3] - p.share[3]) < 0.03f && a.temp[3] < -8.0f && a.temp[1] > a.temp[3] + 15.0f,
+			"%s: winter %.0f%% of the time (share %.0f%%), seasons out of order %d, winter %.1f C, summer %.1f C", p.describe().c_str(),
+			a.seen[3] * 100.0f, p.share[3] * 100.0f, a.order, a.temp[3], a.temp[1]);
+		float snowy = 0.0f;
+		for (int w : { WEATHER_SNOW, WEATHER_BLIZZARD })
+			snowy += a.weather[3][w];
+		check("subarctic weather", a.n[3] > 0 && snowy / a.n[3] > 0.3f, "winter snow or blizzard %.0f%% of the time", 100.0f * snowy / std::max(1, a.n[3]));
+		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 6, true);
+		const ClimateProfile& q = server.environment.climate;
+		float wetDry = 0.0f, wetWet = 0.0f;
+		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM }) {
+			wetDry += m.weather[1][w];
+			wetWet += m.weather[2][w];
+		}
+		check("4 Peaks monsoon", q.cls == CLIMATE_MONSOON && m.seen[0] == 0.0f && m.seen[3] == 0.0f && m.order == 0 && m.n[2] > 0 && m.n[1] > 0
+			&& wetWet / m.n[2] > 0.5f && wetDry / m.n[1] < 0.15f && std::fabs(m.temp[1] - 27.0f) < 4.0f,
+			"no spring %.2f, no winter %.2f; rain in the wet season %.0f%%, in the dry %.0f%%; dry season %.1f C", m.seen[0], m.seen[3],
+			100.0f * wetWet / std::max(1, m.n[2]), 100.0f * wetDry / std::max(1, m.n[1]), m.temp[1]);
+	}
+	{
+		Server server;
+		const Year y = play(server, "Save_Games\\6 Player Great River.lvl", 27.0f, CLIMATE_AUTO, 2, false);
+		ServerEnvironment& env = server.environment;
+		const ClimateProfile& p = env.climate;
+		check("Great River at 27", p.cls == CLIMATE_RIVER_OASIS && y.maxRise > 0.8f * p.annualRiseM && y.riseAt > p.annualStart && y.riseAt < p.annualEnd,
+			"%s: the water rose to %.2f m at %.2f of the year (the flood %.1f m, %.2f-%.2f)", p.describe().c_str(), y.maxRise, y.riseAt,
+			p.annualRiseM, p.annualStart, p.annualEnd);
+		// the farmland it covered: fertile for a year
+		const auto [w, h] = server.terrain->getNumPlayableTiles();
+		int fertile = 0;
+		Vector3 at;
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++) {
+				const Vector3 pos(x * 5.0f + 2.5f, 0.0f, z * 5.0f + 2.5f);
+				if (env.harvestFactor(pos) > 1.0f) {
+					if (!fertile)
+						at = pos;
+					fertile++;
+				}
+			}
+		check("fertile land", fertile > 50 && env.stats.fertileTiles > 0 && env.harvestFactor(Vector3(-50, 0, -50)) == 1.0f,
+			"%d tiles yield x%.2f (first at %.0f, %.0f)", fertile, ServerEnvironment::FERTILE_HARVEST, at.x, at.z);
+		// saved and loaded: the same climate, the fertile land kept
+		const std::string text = env.saveText();
+		ServerEnvironment loaded;
+		loaded.loadText(text);
+		check("saved", loaded.climateKnown && loaded.climate.toText() == p.toText() && loaded.settings.climateClass == p.cls
+			&& text.find("climate=10") != std::string::npos && text.find("fertile ") != std::string::npos, "climate line %d", (int)(text.find("\nclimate ") != std::string::npos));
+		// classic on the same map: no climate line, the even year
+		play(server, "", 27.0f, CLIMATE_CLASSIC, 1, true);
+		check("classic game", !env.climate.active() && !env.settings.unevenSeasons() && env.saveText().find("climate") == std::string::npos, "%s", ClimateName(env.climate.cls));
+	}
+	// ---- every original map: its latitude and the climate its tiles make of it
+	{
+		std::unique_ptr<std::vector<std::string>> files(ListFiles("Save_Games"));
+		int n = 0, known = 0;
+		std::map<int, int> byClass;
+		if (files)
+			for (const std::string& f : *files) {
+				float lat = 0.0f;
+				if (f.size() < 4 || _stricmp(f.c_str() + f.size() - 4, ".lvl") != 0 || !OriginalMapLatitude(f, lat))
+					continue;
+				known++;
+				Server server;
+				server.loadSaveGame(("Save_Games\\" + f).c_str());
+				if (!server.terrain)
+					continue;
+				const ClimateProfile p = ServerEnvironment::MapClimate(server, lat, CLIMATE_AUTO);
+				printf("CLIMATE map %s: %s\n", f.c_str(), p.describe().c_str());
+				byClass[p.cls]++;
+				// the games and the editor know the map by its terrain (server.mapFile, the .bcm):
+				// the same latitude from it
+				float byTerrain = -1000.0f;
+				if (OriginalMapLatitude(server.mapFile, byTerrain) && byTerrain == lat)
+					n++;
+				else
+					printf("CLIMATE bcm %s \"%s\" %.1f\n", f.c_str(), server.mapFile.c_str(), byTerrain);
+			}
+		std::string counts;
+		for (const auto& [c, k] : byClass)
+			counts += std::string(counts.empty() ? "" : ", ") + ClimateName(c) + " " + std::to_string(k);
+		check("originals", n >= 31 && n == known, "%d of %d maps: %s", n, known, counts.c_str());
+	}
+	printf("CLIMATE all %d\n", bad == 0 ? 1 : 0);
+}
+
 // Barbarian village (Mechanics\Barbarian Generator.cpp): "Barbarian Generator Creation" stamps a
 // "Barbarian Generator" down by a marker, its "Random Barbarians" order creates the barbarians
 // LOCATION_OF the building, whose centre tiles its footprint ("Barbarian Settlement") blocks.
@@ -17337,7 +17624,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
-{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); out-of-range window and camera path numbers ignored"},
+{Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
 };
 
 void LaunchTest()

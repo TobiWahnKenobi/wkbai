@@ -134,6 +134,13 @@ namespace MapFolder {
 	// a new game on a map folder: each of those onto `settings` where it still has the lobby's
 	// default (a setting the lobby changed stays the lobby's); how many were applied
 	int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& settings);
+	// after ApplyEnvironmentDefaults, for every map (a level too): an original map's latitude
+	// from the table (Climate.h OriginalMapLatitude) where neither the lobby nor map.json set one;
+	// the lobby's "the map's" climate (-1) resolved: map.json's, an original map's worked out
+	// from its tiles (CLIMATE_AUTO), else classic
+	void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& settings);
+	// map.json's environment.climate set in a map folder (a class's key or "auto"; classic: none)
+	bool SetClimate(const std::filesystem::path& folder, int cls);
 
 	// headless: "wkbai --author <folder>", "wkbai --author import <level> [<folder>]", and "catalog" and
 	// "describe" (MapAuthoring.h); returns the process's exit code
