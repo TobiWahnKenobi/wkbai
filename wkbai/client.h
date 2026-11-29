@@ -14,6 +14,7 @@
 #include <unordered_set>
 #include "common.h"
 #include "util/vecmat.h"
+#include "NetMaps.h"
 #include "Camera.h"
 #include "Wind.h"
 #include "scene.h"
@@ -203,6 +204,15 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	std::string lockstepBegin;
 	std::string lockstepPrepare; // the level to load meanwhile ('P', before the start)
 	std::string lockstepFile; // its save game's file ('F'), when the start is one
+	// The host's map (NetMaps.h): its offer (NETCLIMSG_MAP_OFFER; serial counts the offers), the
+	// parts coming (NETCLIMSG_MAP_FILE, after NETSRVMSG_MAP_STATE asked for them)
+	struct MapOffer {
+		std::string gamePath, title, hash;
+		uint64_t bytes = 0;
+		int serial = 0;
+	} mapOffer;
+	NetMaps::Receiver mapReceiver;
+	void sendMapState(uint8_t state, const std::string& hash);
 	CliGORef clientPlayer;
 
 	// The game text windows showing: window index -> its page (-1: closed by its button);
