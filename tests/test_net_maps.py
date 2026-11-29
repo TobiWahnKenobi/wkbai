@@ -9,6 +9,9 @@ MapFolderNew test); the host hosts it as a lockstep game.
     test_differs   the guest has a map of that name that differs: it downloads the host's and
                    plays that, its own folder untouched
     test_same      the guest has the same map: nothing is sent
+    test_join_running  a classic game (not lockstep) the host plays alone with an AI: a guest who
+                   lacks the map joins it, downloads the map, then gets the game's state and the
+                   AI's place
 
 Run: python tests/test_net_maps.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
 """
@@ -24,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_matchmaking as tm  # noqa: E402
 
 MAP = 'Net Map Test'
+GAME_RUNS = 'Loading: done in'  # the host's game runs
 
 
 class NetMapsTest(unittest.TestCase):
@@ -123,6 +127,33 @@ class NetMapsTest(unittest.TestCase):
         self.assertNotIn('Map: sending', h, tail)
         self.assertNotIn('Map: downloading', g, tail)
         self.assertFalse((guest_user / 'netmaps').exists(), tail)
+
+    def test_join_running(self):
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, userPath=str(self.user_with_map('HostUser')), lockstepMultiplayer=False, lobbyTest={
+            'host': MAP + '.wkbai', 'solo': True, 'slots': 'H;c1|A;c2'}))
+        ok = tm.wait_for(lambda: GAME_RUNS in host.text(), 600)
+        self.assertTrue(ok, 'the host did not start\n--- host\n' + host.text()[-5000:])
+        guest_user = Path(self.tmp) / 'GuestUser'
+        guest = self.start('Guest', dict(common, userPath=str(guest_user), lobbyTest={
+            'join': '127.0.0.1:%d' % port, 'downloadMap': True, 'takeSeat': 1}))
+        ok = tm.wait_for(lambda: 'Client: controlling player' in guest.text(), 600)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-5000:] + '\n--- guest\n' + g[-5000:]
+        self.assertTrue(ok, 'the guest did not take the place' + tail)
+        self.assertIn('joins the running game', h, tail)
+        self.assert_downloaded_running(h, g, tail, guest_user)
+
+    def assert_downloaded_running(self, h, g, tail, guest_user):
+        self.assertIn('Map: %s sent to Guest' % MAP, h, tail)
+        self.assertRegex(g, r"Map: the host's %s received \(\d+ kB, [0-9a-f]{16}\)" % MAP, tail)
+        copies = list((guest_user / 'netmaps').glob('*/%s.wkbai/build/received.hash' % MAP))
+        self.assertEqual(len(copies), 1, tail)
+        # the game's state waited for the map
+        sent = h.find("Multiplayer: sent the running game's state to a guest")
+        self.assertGreater(sent, 0, tail)
+        self.assertLess(h.find('Map: %s sent to Guest' % MAP), sent, tail)
 
 
 if __name__ == '__main__':
