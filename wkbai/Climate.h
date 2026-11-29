@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <utility>
 #include "Environment.h"
 
 struct Terrain;
@@ -48,7 +49,7 @@ struct ClimateInputs {
 	float latitude = 47.0f;
 	float seaShare = 0.0f;     // the open sea's share of the map's tiles
 	float waterShare = 0.0f;   // all water (sea, lakes, rivers)
-	float forest = 0.0f;       // trees per km2 against 700 (a forest map's; may pass 1)
+	float forest = 0.0f;       // the land under trees: the share of 40 m cells of land with a tree (0-1)
 	float desertShare = 0.0f;  // sand and desert tiles' share of the land (beaches not)
 	float snowShare = 0.0f;    // snow and ice tiles' share of the land
 	float reliefM = 0.0f;      // the land's height range (5th to 95th percentile), m
@@ -57,8 +58,10 @@ struct ClimateInputs {
 	bool riverFromEdge = false; // a river (water not open sea) crossing the map's edge
 	int trees = 0;
 };
-// the map's trees counted by the caller (the server's objects)
-ClimateInputs MeasureClimate(const Terrain* t, int trees, float latitude);
+// the map's trees found by the caller (the server's objects: x and z, m). The forest is the land
+// they stand on, not their number: the original maps plant dense clumps, a wood of the map tools
+// ~700 trees/km2; at 40 m cells a wood of either covers its land
+ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float, float>>& trees, float latitude);
 
 // A climate, worked out
 struct ClimateProfile {

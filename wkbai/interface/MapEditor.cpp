@@ -2533,7 +2533,7 @@ void ClientInterface::editorClimate()
 		ImGui::TextWrapped("The map says: %s", derived.describe().c_str());
 	}
 	if (ed.climate == CLIMATE_CLASSIC) {
-		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0C) and its weather, as maps without a climate play.");
+		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as maps without a climate play.");
 		return;
 	}
 	ImGui::TextWrapped("The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another.");
@@ -2551,7 +2551,7 @@ void ClientInterface::editorClimate()
 		char t[64];
 		snprintf(t, sizeof(t), "%s %.0f%%", ClimateSeasonName(p.cls, s), p.share[s] * 100.0f);
 		dl->AddText(ImVec2(x + 3, p0.y + 2), IM_COL32(20, 20, 20, 255), t);
-		snprintf(t, sizeof(t), "%.0f\xC2\xB0C", p.meanC[s]);
+		snprintf(t, sizeof(t), "%.0f\xC2\xB0" "C", p.meanC[s]);
 		dl->AddText(ImVec2(x + 3, p0.y + 17), IM_COL32(20, 20, 20, 255), t);
 		x += sw;
 	}

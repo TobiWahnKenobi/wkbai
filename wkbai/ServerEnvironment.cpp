@@ -1735,10 +1735,11 @@ void ServerEnvironment::resolveClimate(Server& server)
 
 ClimateProfile ServerEnvironment::MapClimate(Server& server, float latitude, int climateSetting)
 {
-	int trees = 0;
-	for (const auto& [id, obj] : server.idmap)
-		if (obj && !obj->deleted && obj->blueprint && obj->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && ContainsCI(obj->blueprint->name, "tree"))
-			trees++;
+	// (the cells they mark and their count: the idmap's order doesn't matter)
+	std::vector<std::pair<float, float>> trees;
+	for (const auto& [id, cobj] : server.idmap)
+		if (const ServerGameObject* obj = (const ServerGameObject*)cobj; obj && !obj->deleted && obj->blueprint && obj->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && ContainsCI(obj->blueprint->name, "tree"))
+			trees.emplace_back(obj->position.x, obj->position.z);
 	const ClimateInputs in = MeasureClimate(server.terrain, trees, latitude);
 	return DeriveClimate(in, climateSetting >= 1 && climateSetting < CLIMATE_COUNT ? climateSetting : CLIMATE_AUTO);
 }

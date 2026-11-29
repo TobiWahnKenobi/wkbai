@@ -195,11 +195,11 @@ ClimateProfile ClimateBase(int cls)
 	return p;
 }
 
-ClimateInputs MeasureClimate(const Terrain* t, int trees, float latitude)
+ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float, float>>& trees, float latitude)
 {
 	ClimateInputs in;
 	in.latitude = latitude;
-	in.trees = trees;
+	in.trees = (int)trees.size();
 	if (!t)
 		return in;
 	const auto [w, h] = t->getNumPlayableTiles();
@@ -257,8 +257,24 @@ ClimateInputs MeasureClimate(const Terrain* t, int trees, float latitude)
 		const float base = water > 0 ? lowestWater : heights.front();
 		in.meanHeightM = std::max(0.0f, (float)(sum / heights.size()) - base);
 	}
-	const float km2 = all * 25.0f / 1e6f;
-	in.forest = km2 > 0.0f ? trees / km2 / 700.0f : 0.0f;
+	// the forest: 40 m cells (8 by 8 tiles) with land, and of them those with a tree
+	const int CELL = 8, cw = (w + CELL - 1) / CELL, ch = (h + CELL - 1) / CELL;
+	std::vector<uint8_t> cell((size_t)cw * ch, 0); // 1 land, 3 land with a tree
+	for (int z = 0; z < h; z++)
+		for (int x = 0; x < w; x++)
+			if (const TerrainTile* tile = t->getPlayableTile(x, z); tile && !tile->fullOfWater)
+				cell[(size_t)(z / CELL) * cw + x / CELL] = 1;
+	for (const auto& [tx, tz] : trees) {
+		const int x = (int)std::floor(tx / 5.0f), z = (int)std::floor(tz / 5.0f);
+		if (x >= 0 && z >= 0 && x < w && z < h && cell[(size_t)(z / CELL) * cw + x / CELL])
+			cell[(size_t)(z / CELL) * cw + x / CELL] = 3;
+	}
+	int landCells = 0, wooded = 0;
+	for (uint8_t c : cell) {
+		landCells += c != 0;
+		wooded += c == 3;
+	}
+	in.forest = landCells > 0 ? (float)wooded / landCells : 0.0f;
 	return in;
 }
 
