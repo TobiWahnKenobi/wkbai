@@ -2035,7 +2035,22 @@ GRASS_OUTPUT VS_Grass(float3 Root : ATTRIB0, float4 Colour : ATTRIB1, float2 Yaw
 	GRASS_OUTPUT output;
 	output.Pos = mul(float4(p, 1), Transform);
 	output.World = p;
-	output.Colour = float4(Colour.rgb, 1);
+	// Near the camera each blade gets a colour of its own on the ground's: up to 24% lighter or
+	// darker, yellower or bluer, in lighter and darker patches a few metres across, its root darker
+	// than its tip; all of it fading out from 15 m to 70 m, so further off the meadow is the ground's colour
+	// (the 17.9 play test of 2026-11-29: with the ground's colour alone the blades were hard to see
+	// at all up close; with the texture's single texels, the first version, a dark carpet far off)
+	float closeBy = 1 - saturate((dist - 15) / 55);
+	float3 tint = 1;
+	if (closeBy > 0) {
+		float h1 = frac(sin(dot(Root.xz, float2(39.346, 11.135))) * 43758.5453);
+		float h2 = frac(sin(dot(Root.xz, float2(73.156, 52.235))) * 24634.6345);
+		float clump = WeatherNoise(Root.xz * (1.0 / 3.5));
+		float t = (h2 - 0.5) * 2;
+		tint = (0.76 + 0.48 * h1) * (0.88 + 0.24 * clump) * lerp(0.72, 1.08, s.y) * float3(1 + 0.16 * t, 1 + 0.03 * t, 1 - 0.24 * t);
+		tint = lerp(1, tint, closeBy);
+	}
+	output.Colour = float4(Colour.rgb * tint, 1);
 	// the blade's face: towards its lean, turning up as it bends, rounded across its width
 	output.Normal = float3(dir.x, 0, dir.y) + float3(0, 0.5 + 0.9 * s.y, 0) + float3(side.x, 0, side.y) * (s.x * 0.35);
 	output.Up = s.y;
