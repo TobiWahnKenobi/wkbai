@@ -4446,8 +4446,10 @@ void Server::simulate()
 	}
 	// wkbai's day and night, seasons and weather: once a game second, only when a setting is on
 	// (else once, for the game's sky); the wind (Wind.h) also alone
-	if (environment.enabled() || environment.windOn() ? !timeManager.paused : environment.skyToSend())
+	if (environment.enabled() || environment.windOn() || environment.tidesOn() ? !timeManager.paused : environment.skyToSend())
 		environment.update(*this);
+	else if (timeManager.paused)
+		environment.sendPending(*this);
 	// wkbai's unit history: the hero threshold once the game runs
 	unitHistory.update(*this);
 	if (profile && !g_simProfileQuiet && SDL_GetTicks() - g_simProfile.lastPrint >= 10000) {

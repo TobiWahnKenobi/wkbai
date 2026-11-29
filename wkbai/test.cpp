@@ -12649,7 +12649,17 @@ void Test_Wind()
 		}
 	}
 	check("settings text round trip", back.wind == 1 && back.windFrom == 7 && back.windStrength == 4 && !back.windVeers && back.windEffects && back.windSeed == 4242);
-	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 12); c.apply("windStrength", -3); return c.windFrom == 8 && c.windStrength == 0; }());
+	check("clamped", [] { EnvironmentSettings c; c.apply("windFrom", 20); c.apply("windStrength", -3); return c.windFrom == 16 && c.windStrength == 0; }());
+	check("between the main points: north-north-east 22.5, north-north-west 337.5 degrees", [] {
+		EnvironmentSettings c;
+		c.apply("windFrom", 9);
+		const Vector3 a = WindPrevailing(c);
+		c.apply("windFrom", 16);
+		const Vector3 b = WindPrevailing(c);
+		c.apply("windFrom", 1);
+		const Vector3 n = WindPrevailing(c);
+		return std::abs(a.dot(n) - 0.92388f) < 1e-3f && std::abs(b.dot(n) - 0.92388f) < 1e-3f && a.dot(b) < 0.75f;
+	}());
 
 	// fixed: from the west (7), not veering: it blows to the east (+x), the same at any time
 	{
@@ -16177,6 +16187,8 @@ void Test_TiltedWater();
 void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
+void Test_Tides();
+void Test_WindWaves();
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -17119,6 +17131,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
 {Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_Tides, "Ebb and tide: two highs a game day, springs at new moon and neaps at the quarters, the high water later by the natural moon, the settings' text; on 3 Isles the tide's map and report, a flat walkable at low water and blocked at high, a spearman cut off by the flood (harmed, swimming out), a cog aground, the save, off again"},
+{Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 };
 
