@@ -1504,6 +1504,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	Grid g;
 	g.init(gw, gh, base);
 	Grid cliffMax, cliffMin; // the coasts' cliffs, kept after the erosion
+	// the cliffs' edges, anti-aliased: per vertex near a cliff line its signed distance to the line
+	// (m, + seaward), the cliff's top and its foot there; set again after the erosion as a ramp by the
+	// distance, so a cliff at any angle to the grid stands as one straight face instead of a saw-tooth
+	// of whole tiles (the user's play test 7 of 17.9: "Can you interpolate those blocky cliff edges so
+	// that they build diagonal lines instead?"; the drawing's diagonal cut, claude/diagonal-cliffs,
+	// needs heights like these for angles off the grid's eight directions)
+	Grid cliffSd, cliffTop, cliffFoot;
+	int cliffEdgeVertices = 0;
 	int coastCliffCut = 0;
 	Grid stackTop; // the coasts' sea stacks, kept after the erosion
 	int coastStacks = 0, shoreHeaps = 0;
@@ -1725,6 +1733,9 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			// this at its edge, falling back to the land over cliffBackM (250 m), so a rough coast stands above the sea
 			const float cliffHeight = Num(f.j, "cliffHeight", 0), cliffBack = std::max(10.0f, Num(f.j, "cliffBackM", 250));
 			if (cliffMax.v.empty()) { cliffMax.init(m.gw(), m.gh(), 1e30f); cliffMin.init(m.gw(), m.gh(), -1e30f); }
+			if (cliffSd.v.empty()) { cliffSd.init(m.gw(), m.gh(), 1e30f); cliffTop.init(m.gw(), m.gh(), 0); cliffFoot.init(m.gw(), m.gh(), 0); }
+			// "cliffEdgeM" (m, default 4; 0: off): half the width of the ramp from a cliff's top to its foot
+			const float cliffEdge = std::max(0.0f, Num(f.j, "cliffEdgeM", 4));
 			V2 dir;
 			const std::string side = Lower(f.j.value("side", ""));
 			const bool bySide = SideDir(side, dir);
@@ -1822,6 +1833,15 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				sd += push;
 				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs && coveK < 0.5f;
 				float h = g.at(x, z);
+				// (the cliff's edge: within twice the ramp of the line, the nearest coast's)
+				if (cliff && cliffHeight > 0 && cliffEdge > 0 && endFade > 0.99f && std::abs(sd) < cliffEdge * 2 && std::abs(sd) < std::abs(cliffSd.at(x, z))) {
+					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
+					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
+					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
+					cliffSd.at(x, z) = sd;
+					cliffTop.at(x, z) = sea + cliffHeight * hv * cw * (1 - coveLow);
+					cliffFoot.at(x, z) = sea - 0.5f;
+				}
 				if (cliffHeight > 0 && sd <= 0 && -sd < cliffBack) {
 					// behind the cliff: raised to the cliff's height, falling back to the land inland
 					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
@@ -2031,6 +2051,20 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		coastCliffCut = cut;
 	}
+	// the cliffs' edges as a ramp by the distance to the line (a high top only: a low one is a bank)
+	if (!cliffSd.v.empty())
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t i = (size_t)z * gw + x;
+				const float sd = cliffSd.v[i];
+				if (sd > 1e29f || cliffTop.v[i] < sea + 3) continue;
+				const float r = 4.0f; // (the generator's own: cliffEdgeM, read per coast, is the band; the ramp is this)
+				const float want = Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, r, sd));
+				// (inland of the ramp the land may stand higher; seaward of it no higher than the ramp)
+				if (sd <= -r) continue;
+				g.v[i] = sd >= r ? std::min(g.v[i], want) : want;
+				cliffEdgeVertices++;
+			}
 	// the cliffs' teeth: where the shore crosses the grid on a slant, single land vertices stood out on
 	// the cliff line with sea round them on five sides or more, drawn as a row of spikes along the
 	// cliff top (the user's play test, step 17.9). Such a vertex goes down with its lower neighbours.
@@ -2997,6 +3031,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["heightScale"] = scale;
 	out["raisedByM"] = raisedBy;
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
+	if (cliffEdgeVertices) out["coastCliffEdgeVertices"] = cliffEdgeVertices;
 	if (coastStacks) out["coastStacks"] = coastStacks;
 	if (coastTeeth) out["coastCliffTeeth"] = coastTeeth;
 	if (shoreHeaps) out["shoreHeapsLowered"] = shoreHeaps;
