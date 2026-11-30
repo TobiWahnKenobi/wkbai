@@ -695,6 +695,7 @@ namespace {
 		const int bw = vx1 - vx0 + 1, bh = vz1 - vz0 + 1;
 		std::vector<float> nearD((size_t)bw * bh, 1e30f), nearB((size_t)bw * bh, 0), nearF((size_t)bw * bh, 0);
 		std::vector<uint8_t> nearS((size_t)bw * bh, 0);
+		std::vector<float> nearK((size_t)bw * bh, 1.0f); // |dx| + |dz| of the nearest piece's direction (1 to 1.41)
 		for (size_t i = 0; i + 1 < c.size(); i++) {
 			const V2 a = c[i], ab = c[i + 1] - a;
 			const int sx0 = std::max(vx0, (int)m.vx(std::min(a.x, c[i + 1].x) - reach)), sx1 = std::min(vx1, (int)m.vx(std::max(a.x, c[i + 1].x) + reach) + 1);
@@ -710,6 +711,8 @@ namespace {
 						nearB[k] = Lerp(bed[i], bed[i + 1], t);
 						nearF[k] = fordWeight.empty() ? 0 : Lerp(fordWeight[i], fordWeight[i + 1], t);
 						nearS[k] = steep[i];
+						const float abl = std::max(Len(ab), 1e-6f);
+						nearK[k] = (std::abs(ab.x) + std::abs(ab.z)) / abl;
 					}
 				}
 		}
@@ -723,8 +726,13 @@ namespace {
 				// a river with water (lakeAt given): its floor at least a tile wide, so that a row of
 				// vertices always lies under its water (narrow stretches, the width's noise down to
 				// half, had left the drawn ground closing over the water: the stream in pieces)
+				// Running diagonally, a tile wide was not enough: the wet tiles met only at their
+				// corners, the water pinched to nothing between them, a chain of blobs (step 17.9,
+				// the user's play test 8: "holes in the rapids", "a blocky mess"). The floor then
+				// widens with the course's slant (5 m along the grid, 7.2 m on the diagonal), so the
+				// tiles beside the line lie under water too: a staircase of tiles sharing edges
 				if (lakeAt)
-					hw = std::max(hw, 5.0f);
+					hw = std::max(hw, 5.0f * nearK[k] + 0.12f);
 				float prof;
 				if (bd < hw)
 					prof = bb + depth * 0.3f * (bd / hw) * (bd / hw);
