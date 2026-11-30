@@ -30,7 +30,7 @@ Each unit type has a base speed (a peasant walks at 4, most cavalry much faster)
 ## Where units can go
 
 - **Ground by type.** Every unit type has a list of the terrains it may cross. Land units keep off deep water, coastlines and river beds; siege engines and wagons also keep off forest and rock. Boats only sail.
-- **Steepness.** Most units climb slopes up to 45°. Heavy machines (the battering ram, bombard, DeathWyrm) only 30°.
+- **Steepness.** Most units climb slopes up to 45°. Heavy machines (the battering ram, bombard, DeathWyrm) only 30°. On wkbai's own maps a cliff tile whose flat half lies level can be walked on there ([cliffs across the diagonal](../ui/editor/map-format.md#cliffs-across-the-diagonal)).
 - **Water.** Land units ford shallow water. Archangel, Abaddon and the large elementals wade through any depth. With wkbai's [river currents](water-and-currents.md) on, moving water pushes and hurts the units in it, and they swim to the shore.
 - **Buildings and walls** block the way; an open gatehouse lets units through. Units don't block each other: they walk through, and spread out where they stop.
 

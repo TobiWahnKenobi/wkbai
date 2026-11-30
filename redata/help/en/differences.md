@@ -23,11 +23,11 @@ wkbai plays *Warrior Kings: Battles* with a new engine. The game itself, its map
 **Graphics**
 
 - Direct3D 12 or Vulkan, any window size, high-resolution screens ([System](options/system.md)).
-- A view as far as the whole map, land beyond the map's edge, new water, flowing rivers and waterfalls, clouds, grass, shadows, light from fires and the sky, ray tracing, anti-aliasing and upscaling ([graphics](options/graphics/index.md)).
+- A view as far as the whole map, land beyond the map's edge, new water, flowing rivers and waterfalls, straight cliffs across the grid's diagonal on wkbai's own maps ([cliffs across the diagonal](ui/editor/map-format.md#cliffs-across-the-diagonal)), clouds, grass, shadows, light from fires and the sky, ray tracing, anti-aliasing and upscaling ([graphics](options/graphics/index.md)).
 
 **The world**
 
-- [Day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md): snow, rain, floods, frozen rivers, lightning and wildfires; peasants who sleep at night and winter indoors ([peasants at night and in winter](mechanics/peasant-lodging.md)); rain that puts burning buildings out; [river currents](mechanics/water-and-currents.md) that carry units off and make them swim. All of it is off until you switch it on in the lobby.
+- [Day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md): snow, rain, floods, frozen rivers, lightning and wildfires; peasants who sleep at night and winter indoors ([peasants at night and in winter](mechanics/peasant-lodging.md)); rain that puts burning buildings out; [river currents](mechanics/water-and-currents.md) that carry units off and make them swim. All of it is off until you switch it on in the lobby. With the seasons, each map has a [climate](mechanics/climate.md) from its latitude and land: oceanic to subarctic, desert, monsoon, a river oasis's annual flood.
 - A [wind](ui/frontend/skirmish/wind.md) that moves the clouds, rain, smoke, waves, trees and grass, raises the sea's waves, fans wildfires, chills units and speeds or slows boats. It is on at first; its lobby tab switches it off.
 - [Ebb and tide](mechanics/tides.md) on the open sea: flats that open at low water, units cut off by the flood, boats aground. On at first, on the same tab.
 - The fog of war remembers the trees as you last saw them ([fog of war](mechanics/fog-of-war.md#trees)).

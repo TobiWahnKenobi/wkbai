@@ -8,12 +8,12 @@ order: 85
 
 The **Sun and latitude** section sets how far north or south of the equator your map lies. It is shown in every mode of the [map editor](index.md), above the map's name.
 
-The latitude drives the sun's path and the length of the day by the season, in games with [day and night](../../mechanics/day-night.md) or [the seasons](../../mechanics/seasons-weather.md). The further from the equator, the lower the sun and the longer the summer days and winter nights. It also sets how high the night sky's pole stands.
+The latitude drives the sun's path and the length of the day by the season, in games with [day and night](../../mechanics/day-night.md) or [the seasons](../../mechanics/seasons-weather.md). The further from the equator, the lower the sun and the longer the summer days and winter nights. It also sets how high the night sky's pole stands, and the [climate](climate.md) worked out for the map.
 
 ## The latitude
 
 - **Latitude:** the slider, from 75° S to 75° N.
-- **Britain:** sets 53° N. A map that has no latitude of its own opens at Britain's.
+- **Britain:** sets 53° N. A map that has no latitude of its own opens at Britain's; an original map opens at its latitude from wkbai's table ([the original maps](../../mechanics/climate.md#the-original-maps)).
 - **Like...:** a list of places to start from: the Equator, the Sahara, Rome, Central Europe, London, Edinburgh, Oslo and the Arctic Circle.
 
 South of the equator the game's summer is still the season of long days; the noon sun then stands in the north.
@@ -49,4 +49,4 @@ The clock runs on from the hour you set. Turn the box off and the settings from 
 
 [Save](saving.md#save-map) writes the latitude into the map's `map.json`, as `environment.latitude` ([wkbai's map format](map-format.md)). It takes effect in every game started on the map.
 
-> wkbai: the original game's sun always runs as at 47° N. Original maps and maps without a latitude keep that.
+> wkbai: the original game's sun always runs as at 47° N. wkbai gives the original maps latitudes of their own (35° to 62° N); maps of your own without a latitude keep 47° N. The lobby's [Latitude](../frontend/skirmish/weather.md#latitude) can set another for a game.
