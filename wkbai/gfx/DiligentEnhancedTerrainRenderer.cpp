@@ -169,6 +169,24 @@ float3 SkyReflect(float3 d)
 // Both go into the horizon's colour with the real air's depth over them (FarLand.w: two thirds
 // of the way over that length; at the horizon all of it, so they meet the sky without a line).
 // Ungraded and unfogged.
+// The sun's path on the sea beyond the last ring: the glitter of its wave faces as SunPath's far
+// out, where the ripple map resolves none of them, so the wind's whole slope spread (a fresh
+// breeze's: the sky has no wind), brighter and wider with the sun low; v towards the eye, l the
+// sun. (The ground beyond had had only the mirror's highlight: with the sun low the near water's
+// long path ended at the last ring, the user's play test 7 of 17.9, 2026-11-29, item 14.)
+float FarSunPath(float3 v, float3 l)
+{
+	const float s2 = 0.003 + 0.00512 * 5;
+	float low = smoothstep(0.25, 0.05, l.y);
+	float3 hv = normalize(v + l);
+	float c = max(hv.y, 1e-2), c2 = c * c;
+	float slopes = exp(-(1 - c2) / (c2 * s2)) / (3.14159 * s2 * c2 * c2);
+	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 2, low), lerp(1.6, 2.2, low));
+}
+// the glint FarGroundColour left in its colour, for its callers to take through their fog as the
+// water's (GlintThroughFog: the sun's path seen in the evening haze, as the sun's disc is)
+static float3 sFarGroundGlint = float3(0, 0, 0);
 float3 FarGroundColour(float3 rd, float t)
 {
 	float3 hz = FogTintDir(rd);
@@ -182,12 +200,18 @@ float3 FarGroundColour(float3 rd, float t)
 		// degrees up, in the sun's colour; a third of it had stayed after the sun had set, a column
 		// of glare out on the horizon after the near water's had gone, the play test of 2026-11-29)
 		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
-		float glint = pow(saturate(dot(r, l)), 160) * 0.45 * smoothstep(-0.01, 0.05, l.y);
-		c = lerp(body, hz, fresnel) + glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
+		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
+		c = lerp(body, hz, fresnel);
+		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
 	}
-	else
+	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)
-	return lerp(c, hz, 1 - exp(-t / max(FarLand.w, 1)));
+		sFarGroundGlint = 0;
+	}
+	// (the glint through the air's depth as through the fog: a quarter of it taken)
+	float air = 1 - exp(-t / max(FarLand.w, 1));
+	sFarGroundGlint *= 1 - 0.25 * air;
+	return lerp(c, hz, air) + sFarGroundGlint;
 }
 // how far into the ground beyond a world position is, 0 to 1: the last ring's outer part, and
 // whatever lies near the camera's far clip (cut off there, the rings ended in a line under the
@@ -2719,7 +2743,7 @@ float4 PS_Far(VS_OUTPUT input) : SV_Target
 	if (k > 0) {
 		float3 d = input.FragPos - FogCamera.xyz;
 		float t = max(length(d), 1e-3);
-		c.rgb = lerp(c.rgb, GradeColour(lerp(FarGroundColour(d / t, t), FogTint(input.FragPos), input.Fog)), k);
+		c.rgb = lerp(c.rgb, GradeColour(lerp(FarGroundColour(d / t, t), FogTint(input.FragPos), input.Fog) + sFarGroundGlint * input.Fog * 0.75), k);
 	}
 	return c;
 }
@@ -2732,14 +2756,16 @@ float4 PS_FarSea(VS_OUTPUT input) : SV_Target
 	float3 c = FarSeaColour(world, input.Pos, true, float4(0, 0, 0, 0), fresh);
 	// the last ring's outer part going over into the ground beyond (to the horizon)
 	float k = FarGroundShare(world);
+	float3 groundGlint = 0; // (the ground beyond's, through the fog: sFarGroundGlint)
 	if (k > 0) {
 		float3 d = world - FogCamera.xyz;
 		float t = max(length(d), 1e-3);
 		c = lerp(c, FarGroundColour(d / t, t), k);
+		groundGlint = sFarGroundGlint * k;
 	}
 	float4 o = float4(GradeColour(lerp(c, FogTint(world), input.Fog)), 1);
 	// its ice: the rivers' and lakes' whole, the sea's out from the coasts
-	return IceOver(o, world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
+	return IceOver(o + float4(groundGlint * input.Fog * 0.75, 0), world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
 }
 )---";
 
