@@ -605,6 +605,7 @@ namespace {
 		// (step 17.9, the user's play test 8: "the cliff is now a grass dune")
 		std::vector<int> seg(c.size(), 0);
 		std::vector<uint8_t> steep(c.size(), 0);
+		std::vector<size_t> lips; // each fall's lip (the point above its one step)
 		if (minBed > -1e29f)
 			for (size_t i = 1; i < bed.size(); i++) {
 				seg[i] = seg[i - 1];
@@ -623,6 +624,7 @@ namespace {
 						bed[q] = bed[i] + 0.01f * (float)(i - q);
 					seg[i]++;
 					for (size_t q = lip + 1; q < i; q++) seg[q] = seg[i];
+					lips.push_back(lip);
 					// the steep banks: the cliff's face and 60 m beyond it
 					for (size_t j = back; j < c.size() && j < i + 12; j++) steep[j] = 1;
 				}
@@ -705,6 +707,7 @@ namespace {
 		const int bw = vx1 - vx0 + 1, bh = vz1 - vz0 + 1;
 		std::vector<float> nearD((size_t)bw * bh, 1e30f), nearB((size_t)bw * bh, 0), nearF((size_t)bw * bh, 0);
 		std::vector<uint8_t> nearS((size_t)bw * bh, 0);
+		std::vector<int> nearI((size_t)bw * bh, -1); // the nearest piece's index
 		std::vector<float> nearK((size_t)bw * bh, 1.0f); // |dx| + |dz| of the nearest piece's direction (1 to 1.41)
 		for (size_t i = 0; i + 1 < c.size(); i++) {
 			const V2 a = c[i], ab = c[i + 1] - a;
@@ -721,6 +724,7 @@ namespace {
 						nearB[k] = Lerp(bed[i], bed[i + 1], t);
 						nearF[k] = fordWeight.empty() ? 0 : Lerp(fordWeight[i], fordWeight[i + 1], t);
 						nearS[k] = steep[i];
+						nearI[k] = (int)i;
 						const float abl = std::max(Len(ab), 1e-6f);
 						nearK[k] = (std::abs(ab.x) + std::abs(ab.z)) / abl;
 					}
@@ -731,7 +735,22 @@ namespace {
 				const V2 p = m.pos(x, z);
 				const size_t k = (size_t)(z - vz0) * bw + (x - vx0);
 				if (nearD[k] > reach) continue;
-				const float bd = nearD[k], bb = nearB[k], bf = nearF[k];
+				const float bd = nearD[k], bf = nearF[k];
+				float bb = nearB[k];
+				// at a fall's lip, the step on one line of vertices across the slot (the line nearest
+				// the step's middle, square to the course's main axis): above it the lip's bed, below
+				// it the foot's. Interpolated along a slanting course, the step had run diagonally
+				// over the tiles, and the fall was drawn as sheets one tile apart (the ebb-and-tide
+				// session's finding, after play test 8)
+				for (size_t L : lips) {
+					if (L + 1 >= c.size() || nearI[k] < (int)L - 3 || nearI[k] > (int)L + 3) continue;
+					const V2 dir = c[L + 1] - c[L], mid = (c[L] + c[L + 1]) * 0.5f;
+					const bool alongX = std::abs(dir.x) >= std::abs(dir.z);
+					const float pc = alongX ? p.x : p.z, mc = alongX ? mid.x : mid.z, dc = alongX ? dir.x : dir.z;
+					const float line = std::round(mc / 5.0f) * 5.0f;
+					bb = (pc - line) * (dc >= 0 ? 1.0f : -1.0f) <= 0.01f ? bed[L] : bed[L + 1];
+					break;
+				}
 				float hw = width / 2 * (1 + 0.2f * Noise(p.x / 60.0f, p.z / 60.0f, seed + 9) + 0.35f * Noise(p.x / 170.0f, p.z / 170.0f, seed + 10));
 				// a river with water (lakeAt given): its floor at least a tile wide, so that a row of
 				// vertices always lies under its water (narrow stretches, the width's noise down to
