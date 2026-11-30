@@ -111,8 +111,12 @@ float3 FarGroundColour(float3 rd, float t)
 		float fresnel = 0.02 + 0.98 * pow(1 - saturate(-rd.y), 5);
 		float3 body = float3(0.015, 0.15, 0.26) * (0.6 + 0.4 * saturate(l.y)) * saturate(dot(hz, float3(0.3, 0.59, 0.11)) * 2);
 		float3 r = float3(rd.x, -rd.y, rd.z);
-		float glint = pow(saturate(dot(r, l)), 160) * 0.45 * saturate(l.y * 20 + 0.3);
-		c = lerp(body, hz, fresnel) + glint;
+		// (the water's glints' light, GlintLight: the sun's from the moment it rises, all of it a few
+		// degrees up, in the sun's colour; a third of it had stayed after the sun had set, a column
+		// of glare out on the horizon after the near water's had gone, the play test of 2026-11-29)
+		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
+		float glint = pow(saturate(dot(r, l)), 160) * 0.45 * smoothstep(-0.01, 0.05, l.y);
+		c = lerp(body, hz, fresnel) + glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
 	}
 	else
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)

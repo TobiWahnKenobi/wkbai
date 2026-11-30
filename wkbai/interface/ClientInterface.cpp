@@ -1823,6 +1823,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::BeginDisabled(s.extendMap < 2);
 			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
+			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
@@ -7513,6 +7514,10 @@ void ClientInterface::iter()
 void ClientInterface::drawExtendedTrees()
 {
 	const std::vector<ExtendedTree>* trees = terrainRenderer ? terrainRenderer->extendedTrees() : nullptr;
+	// (test runs: "WKB_NO_EXT_TREES": the extension without its trees)
+	static const bool noExtTrees = getenv("WKB_NO_EXT_TREES") != nullptr;
+	if (noExtTrees)
+		trees = nullptr;
 	if (!trees || trees->empty()) {
 		extTreeEntities.clear();
 		extTreesFor = nullptr;
