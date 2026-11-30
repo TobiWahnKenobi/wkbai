@@ -17,7 +17,7 @@ The same lobby, with a list of guests and a chat added, is the host's lobby of a
 - **[Players](players.md):** the start positions: you, AI Generals or nobody, with colours and teams.
 - **[Settings](settings.md):** the map, the starting resources, the game mode and the rule switches.
 - **[Seasons & Weather](weather.md):** day and night, the seasons, the weather, the sky and the river currents.
-- **[Wind](wind.md):** the wind's direction and strength, and whether it changes the game.
+- **[Wind & Tides](wind.md):** the wind's direction and strength, whether it changes the game, and the sea's ebb and tide.
 - **[Army Enlistment](army.md):** only in Valhalla mode: the companies your army starts with.
 
 ## Start

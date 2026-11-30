@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cmath>
 #include <vector>
 #include <string>
 #include "util/vecmat.h"
@@ -139,8 +140,43 @@ struct Terrain
 
 	float getHeight(float x, float z) const;
 	// the smooth surface the tessellated terrain is drawn with: a Catmull-Rom spline through the
-	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight
+	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight; with
+	// adaptiveDiagonals, drawn towards the tiles' flat triangles where a tile has a corner cut
+	// (cornerCutWeight)
 	float getSmoothHeight(float x, float z) const;
+	// wkbai's own maps (a .wkbai folder that isn't an imported original; map.json heights.split
+	// "auto" or "fixed" decides): each tile drawn as two triangles cut along the diagonal whose
+	// corners differ least, so that a cliff running across the grid's diagonal is drawn as a
+	// straight edge instead of a staircase of whole tiles. The game follows the drawn triangles
+	// too: getHeight is the triangles' height, and the slope test takes the flat half a cut leaves
+	// on a cliff's top (TileRise). Originals and imported maps exactly as before.
+	bool adaptiveDiagonals = false;
+	// the tile (x, z) drawn cut from corner (x, z) to (x + 1, z + 1) (else from (x + 1, z) to (x, z + 1))
+	bool tileCut02(int x, int z) const;
+	// the same for a tile's corner heights a (x, z), b (x + 1, z), c (x + 1, z + 1), d (x, z + 1)
+	static bool CutAlong02(float a, float b, float c, float d) { return std::abs(a - c) + 0.05f < std::abs(b - d); }
+	// The tile's rise for the slope tests (MAX_GRADIENT: a rise over 5 m x tan of it blocks):
+	// its highest corner minus its lowest; with adaptive cuts (adaptiveDiagonals), where the cut
+	// leaves the lowest corner alone in one triangle (a cliff's top corner tile), the other
+	// triangle's rise: the flat half walkable, as drawn. (Only the half away from the lowest
+	// corner: two tiles next to each other that pass then always share a corner within the
+	// limit, so a cliff stays a barrier; its foot's flat halves stay blocked.)
+	static float TileRise(float a, float b, float c, float d, bool adaptive);
+	float tileRise(int x, int z) const {
+		return TileRise(getVertex(x, z), getVertex(x + 1, z), getVertex(x + 1, z + 1), getVertex(x, z + 1), adaptiveDiagonals);
+	}
+	// Which drawn triangle of the tile is the flat half of a cliff tile (a steep tile, its cut
+	// leaving the lowest or the highest corner alone, the other triangle nearly level): 0 or 1, the
+	// triangle's place in the tile's corner list (0 3 1, 1 3 2; cut 0-2: 0 3 2, 0 2 1), and the
+	// corner left out in *apart; -1 none. Drawing (the ground pictures), with adaptiveDiagonals.
+	int flatHalf(int x, int z, int* apart = nullptr) const;
+	// 0-1 at a point of the vertex grid (gx, gz, the edge included): how much the drawn smooth
+	// surface keeps to the tiles' flat triangles there; 1 near tiles twisted by a cut corner (a
+	// diagonal cliff), 0 on straight cliffs and smooth slopes; bilinear over the vertices, so the
+	// tessellated surface has no cracks. 0 without adaptiveDiagonals.
+	float cornerCutWeight(float gx, float gz) const;
+	// the same at a vertex
+	float cornerCutVertex(int x, int z) const;
 	float getHeightEx(float x, float z, bool floatOnWater) const;
 	// the rivers and lakes frozen over hard enough to walk on (wkbai's weather): everything
 	// stands on the water's surface, as boats do (getHeightEx)

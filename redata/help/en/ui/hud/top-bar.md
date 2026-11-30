@@ -1,6 +1,6 @@
 ---
 title: Top bar
-ids: [ui/hud/top-bar, ui/hud/top-bar/settings#settings, ui/hud/top-bar/objectives#mission-objectives, ui/hud/top-bar/global-diplomacy#global-diplomacy, ui/hud/top-bar/diplomacy#diplomacy, ui/hud/top-bar/tributes#tributes, ui/hud/top-bar/player-colour#your-colour, ui/hud/top-bar/population#population, ui/hud/top-bar/food#food-wood-and-gold, ui/hud/top-bar/wood#food-wood-and-gold, ui/hud/top-bar/gold#food-wood-and-gold, ui/hud/top-bar/food-balance#the-food-bar, ui/hud/speed#game-speed-line, ui/hud/environment#weather-line, ui/hud/wind#wind-gauge, ui/hud/wind-gauge#wind-gauge, ui/hud/top-bar/mission-objectives#mission-objectives, ui/hud/top-bar/statistics#statistics-and-timeline, ui/hud/top-bar/timeline#statistics-and-timeline]
+ids: [ui/hud/top-bar, ui/hud/top-bar/settings#settings, ui/hud/top-bar/objectives#mission-objectives, ui/hud/top-bar/global-diplomacy#global-diplomacy, ui/hud/top-bar/diplomacy#diplomacy, ui/hud/top-bar/tributes#tributes, ui/hud/top-bar/player-colour#your-colour, ui/hud/top-bar/population#population, ui/hud/top-bar/food#food-wood-and-gold, ui/hud/top-bar/wood#food-wood-and-gold, ui/hud/top-bar/gold#food-wood-and-gold, ui/hud/top-bar/food-balance#the-food-bar, ui/hud/speed#game-speed-line, ui/hud/environment#weather-line, ui/hud/tide#weather-line, ui/hud/wind#wind-gauge, ui/hud/wind-gauge#wind-gauge, ui/hud/top-bar/mission-objectives#mission-objectives, ui/hud/top-bar/statistics#statistics-and-timeline, ui/hud/top-bar/timeline#statistics-and-timeline]
 order: 20
 ---
 
@@ -87,7 +87,7 @@ In a replay this line is replaced by the [replay controls](replay-controls.md).
 
 ## Weather line
 
-Under the right end of the bar, when day and night, seasons or weather are switched on for the game (wkbai's own), one line sums them up, for example:
+Under the right end of the bar, when day and night, seasons, weather or the tides are switched on for the game (wkbai's own), one line sums them up, for example:
 
 "14:20  Winter (harsh)  Snow  −4 °C  Frozen  Fields fallow"
 
@@ -95,7 +95,8 @@ Under the right end of the bar, when day and night, seasons or weather are switc
 - **the season**, with "(gentle)" or "(harsh)" when it isn't a normal one; **the weather**; **the temperature**;
 - **"Flood +1.2 m"** or **"Low water −0.8 m"** when the rivers have risen or fallen;
 - **"Frozen"** when the water has frozen hard enough to walk on;
-- **"Fields fallow"** in winter.
+- **"Fields fallow"** in winter;
+- **the tide** on a map with open sea, for example "Tide rising, high in 1.5 h (springs)": whether it rises or falls, the game hours to the next high or low water, and "(springs)" or "(neaps)" near the largest and smallest tides ([Ebb and tide](../../mechanics/tides.md)).
 
 The line may carry a few more notes of the same kind (farmers wintering indoors, for example). See [Seasons and weather](help:mechanic/seasons-weather) for what they do.
 
