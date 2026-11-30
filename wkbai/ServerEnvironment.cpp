@@ -1056,7 +1056,15 @@ void ServerEnvironment::prepareTides(Server& server)
 	tidesPrepared = true;
 	Terrain* t = server.terrain;
 	tidalTiles.clear();
-	tides = BuildTideMap(t, settings);
+	// (the terrain's open sea kept for the next map of it: a new range in the F9 panel without the
+	// flow solve under it, which stalled the server's frame for a second; by the terrain's instance,
+	// per thread: a server's own)
+	thread_local std::vector<uint8_t> seaCache;
+	thread_local uint32_t seaOf = 0;
+	if (!t || seaOf != t->instanceId)
+		seaCache.clear();
+	seaOf = t ? t->instanceId : 0;
+	tides = BuildTideMap(t, settings, nullptr, &seaCache);
 	if (!tides.any()) {
 		t->tide.reset();
 		return;

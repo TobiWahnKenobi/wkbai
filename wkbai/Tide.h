@@ -86,8 +86,10 @@ struct TideMap {
 
 // worked out once per terrain and settings (deterministic: the server's and the clients' alike);
 // ranges: another map's regions' ranges and lags taken instead (the renderer's terrain, larger
-// with Extend map, drawn with the game's)
-TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ranges = nullptr);
+// with Extend map, drawn with the game's); seaCache: the terrain's open sea (OpenSeaTiles: a flow
+// solve over the whole terrain, most of the time) kept by the caller for the next map of the same
+// terrain (empty: worked out and stored; the caller clears it for another terrain)
+TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ranges = nullptr, std::vector<uint8_t>* seaCache = nullptr);
 // the regions' shapes at a game time (shapes[TIDE_REGIONS])
 void TideShapes(const TideMap& map, const EnvironmentSettings& s, float time, float* shapes);
 

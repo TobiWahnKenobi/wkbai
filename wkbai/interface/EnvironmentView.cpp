@@ -153,11 +153,27 @@ static void UpdateTideView(Client* client)
 		return;
 	}
 	const EnvironmentSettings& es = client->environmentSettings;
-	if (!v.map || v.terrainInstance != t->instanceId || v.serial != client->tideSerial) {
-		v.map = std::make_shared<TideMap>(BuildTideMap(t, es));
-		v.terrainInstance = t->instanceId;
-		v.serial = client->tideSerial;
+	// (again only when what the map is made of changed: its ranges and lags. The server sends the
+	// tide's settings with every change in the F9 panel (the clock, the moon, the weather...), and
+	// each new map also made the terrain renderer build its own again: a hang after every click,
+	// the play test of 2026-11-29)
+	static std::vector<float> mapKey;
+	std::vector<float> key = { es.tideRange, es.tideLag };
+	for (int r = 0; r < 8; r++) {
+		key.push_back(es.tideRegionRange[r]);
+		key.push_back(es.tideRegionLag[r]);
 	}
+	// (the terrain's open sea kept for the next map of it: a new range in the panel builds the map
+	// again, the flow solve under it not)
+	static std::vector<uint8_t> seaCache;
+	if (!v.map || v.terrainInstance != t->instanceId || (v.serial != client->tideSerial && key != mapKey)) {
+		if (v.terrainInstance != t->instanceId)
+			seaCache.clear();
+		v.map = std::make_shared<TideMap>(BuildTideMap(t, es, nullptr, &seaCache));
+		v.terrainInstance = t->instanceId;
+		mapKey = key;
+	}
+	v.serial = client->tideSerial;
 	v.on = v.map->any();
 	const float time = client->timeManager.currentTime;
 	TideShapes(*v.map, es, time, v.shape);
