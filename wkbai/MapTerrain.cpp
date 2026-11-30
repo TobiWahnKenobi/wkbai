@@ -575,7 +575,8 @@ namespace {
 	// floor, and falls on from that beyond it (a river through a lake no longer cuts a trench
 	// through its rim at the floor's depth, which drained it)
 	std::vector<float> CarveChannel(const Map& m, Grid& g, const std::vector<V2>& c, float width, float depth, float bank, float bankDeg,
-		const std::vector<float>& fordWeight, uint32_t seed, float minBed = -1e30f, const std::vector<float>* lakeAt = nullptr, float gradeM = 0)
+		const std::vector<float>& fordWeight, uint32_t seed, float minBed = -1e30f, const std::vector<float>* lakeAt = nullptr, float gradeM = 0,
+		const std::vector<float>* minBedAt = nullptr)
 	{
 		std::vector<float> bed(c.size());
 		float prev = 1e30f;
@@ -597,13 +598,32 @@ namespace {
 				b = std::min(b, prev - 0.01f);
 			bed[i] = prev = b;
 		}
+		// a fall into the sea (a drop of more than 3 m in one step onto the sea's bed): the
+		// smoothing below never reaches across it, and the banks beside it and below it stand
+		// steep. Smoothed across the drop, the bed had sunk long before the lip, and its banks
+		// (bankDeg, 32 degrees) had cut a funnel into the cliff: the fall ran down a grass slope
+		// (step 17.9, the user's play test 8: "the cliff is now a grass dune")
+		std::vector<int> seg(c.size(), 0);
+		std::vector<uint8_t> steep(c.size(), 0);
+		if (minBed > -1e29f)
+			for (size_t i = 1; i < bed.size(); i++) {
+				seg[i] = seg[i - 1];
+				// (the first point at the sea's level, more than 6 m below the bed 20 m before it: a
+				// cliff's face spreads its drop over a few steps)
+				const size_t back = i >= 4 ? i - 4 : 0;
+				if (bed[i] <= minBed + 1.0f && bed[i - 1] > minBed + 1.0f && bed[back] - bed[i] > 6.0f && !onLake(i - 1)) {
+					seg[i]++;
+					// the steep banks: the cliff's face and 60 m beyond it
+					for (size_t j = back; j < c.size() && j < i + 12; j++) steep[j] = 1;
+				}
+			}
 		// a gentle smoothing of the bed, kept falling
 		std::vector<float> sm = bed;
 		for (size_t i = 0; i < bed.size(); i++) {
 			float s = 0; int n = 0;
 			for (int k = -3; k <= 3; k++) {
 				const long j = (long)i + k;
-				if (j >= 0 && j < (long)bed.size()) { s += bed[j]; n++; }
+				if (j >= 0 && j < (long)bed.size() && seg[j] == seg[i]) { s += bed[j]; n++; }
 			}
 			sm[i] = s / n;
 		}
@@ -628,7 +648,7 @@ namespace {
 					const int kk = std::min({ k, (int)i, (int)(sm.size() - 1 - i) });
 					for (int j = -kk; j <= kk; j++) {
 						const long q = (long)i + j;
-						if (q >= 0 && q < (long)sm.size() && !onLake((size_t)q)) { s += sm[q]; n++; }
+						if (q >= 0 && q < (long)sm.size() && !onLake((size_t)q) && seg[q] == seg[i]) { s += sm[q]; n++; }
 					}
 					gs[i] = s / n;
 				}
@@ -639,7 +659,28 @@ namespace {
 		}
 		// never below minBed (a river reaching the sea: its bed stays above the sea, which would
 		// otherwise run up the channel into the valley)
-		for (float& b : sm) b = std::max(b, minBed);
+		// minBedAt (per point): lower toward a mouth, below the sea at low tide. The bed there is
+		// also cut down to it: from where the floor starts to sink, an even fall to its lowest at
+		// the mouth (the bed had followed the shore's flats, 0.5 m under the sea at most: dry at ebb)
+		// (not a river falling into the sea: its fall reaches the sea already, and the cut had dug
+		// a gorge through the cliff in its place)
+		if (minBedAt && minBedAt->size() == sm.size() && std::find(steep.begin(), steep.end(), 1) == steep.end()) {
+			const std::vector<float>& mb = *minBedAt;
+			const float low = *std::min_element(mb.begin(), mb.end());
+			size_t K = sm.size(), M = sm.size();
+			for (size_t i = 0; i < sm.size(); i++) {
+				if (K == sm.size() && mb[i] < minBed - 0.01f) K = i > 0 ? i - 1 : 0;
+				if (M == sm.size() && mb[i] <= low + 0.01f) M = i;
+			}
+			if (K < M && M < sm.size() && low < minBed)
+				for (size_t i = K; i < sm.size(); i++) {
+					// (a "lake" at the sea's level is the sea itself: cut there too)
+					if (onLake(i) && (*lakeAt)[i] > minBed) continue;
+					const float target = i >= M ? low : Lerp(sm[K], low, (float)(i - K) / (float)(M - K));
+					sm[i] = std::min(sm[i], target);
+				}
+		}
+		for (size_t i = 0; i < sm.size(); i++) sm[i] = std::max(sm[i], minBedAt && i < minBedAt->size() ? (*minBedAt)[i] : minBed);
 		bed = sm;
 
 		float x0 = 1e30f, x1 = -1e30f, z0 = 1e30f, z1 = -1e30f;
@@ -653,6 +694,7 @@ namespace {
 		// times thousands of pieces otherwise)
 		const int bw = vx1 - vx0 + 1, bh = vz1 - vz0 + 1;
 		std::vector<float> nearD((size_t)bw * bh, 1e30f), nearB((size_t)bw * bh, 0), nearF((size_t)bw * bh, 0);
+		std::vector<uint8_t> nearS((size_t)bw * bh, 0);
 		for (size_t i = 0; i + 1 < c.size(); i++) {
 			const V2 a = c[i], ab = c[i + 1] - a;
 			const int sx0 = std::max(vx0, (int)m.vx(std::min(a.x, c[i + 1].x) - reach)), sx1 = std::min(vx1, (int)m.vx(std::max(a.x, c[i + 1].x) + reach) + 1);
@@ -667,6 +709,7 @@ namespace {
 						nearD[k] = d;
 						nearB[k] = Lerp(bed[i], bed[i + 1], t);
 						nearF[k] = fordWeight.empty() ? 0 : Lerp(fordWeight[i], fordWeight[i + 1], t);
+						nearS[k] = steep[i];
 					}
 				}
 		}
@@ -685,6 +728,9 @@ namespace {
 				float prof;
 				if (bd < hw)
 					prof = bb + depth * 0.3f * (bd / hw) * (bd / hw);
+				else if (nearS[k])
+					// at a fall into the sea: a slot in the cliff, its sides near upright
+					prof = bb + depth + (bd - hw) * 4.0f;
 				else {
 					// the banks rough: their width and height wander
 					const float bk = bank * (0.7f + 0.6f * std::clamp(0.5f + Noise(p.x / 45.0f, p.z / 45.0f, seed + 11), 0.0f, 1.0f));
@@ -2436,9 +2482,39 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			fr.push_back({ c[at].x, c[at].z });
 		}
 		const float minBed = f.j.contains("minBed") && f.j["minBed"].is_number() ? f.j["minBed"].get<float>() : hasSea ? sea + 0.4f : -1e30f; // (above the sea: it never runs up the channel)
+		// toward the sea, the bed's floor lowered over the last 200 m to the mouth, to 0.6 m below the
+		// sea at the lowest spring tide (map.json environment.tides: an open coast's range, 1.5 m
+		// unless set, the most of any region's): at ebb the river still reaches the sea (step 17.9,
+		// the user's play test 8: "at ebb the river can not reach the sea")
+		std::vector<float> minBedAt;
+		if (hasSea && !f.j.contains("minBed") && f.j.value("water", false)) {
+			float range = 1.5f;
+			const json env = m.raw.value("environment", json::object());
+			if (env.contains("tides") && env["tides"].is_object()) {
+				const json& t = env["tides"];
+				if (t.contains("on") && t["on"].is_boolean() && !t["on"].get<bool>()) range = 0;
+				else {
+					if (t.contains("range") && t["range"].is_number()) range = t["range"].get<float>();
+					for (const json& r : t.value("regions", json::array()))
+						if (r.is_object() && r.contains("range") && r["range"].is_number()) range = std::max(range, r["range"].get<float>());
+				}
+			}
+			size_t mouth = 0;
+			for (size_t i = 1; i < c.size() && !mouth; i++)
+				if (g.sample(std::clamp(m.vx(c[i].x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(c[i].z), 0.0f, (float)m.gh() - 1)) <= sea) mouth = i;
+			if (mouth && range > 0) {
+				const float low = sea - range - 0.6f;
+				minBedAt.assign(c.size(), minBed);
+				for (size_t i = 0; i < c.size(); i++) {
+					const float d = i >= mouth ? 0.0f : (float)(mouth - i) * 5.0f;
+					minBedAt[i] = d >= 200.0f ? minBed : Lerp(low, minBed, d / 200.0f);
+				}
+				rep(f)["mouthLowBedM"] = low;
+			}
+		}
 		const Grid beforeChannel = g;
 		const std::vector<float> bed = CarveChannel(m, g, c, width, depth, Num(f.j, "bank", width * 1.5f), Num(f.j, "bankDeg", 32), fw, f.seed + 41, minBed,
-			lakeAt.empty() ? nullptr : &lakeAt, Num(f.j, "grade", 0));
+			lakeAt.empty() ? nullptr : &lakeAt, Num(f.j, "grade", 0), minBedAt.empty() ? nullptr : &minBedAt);
 		for (size_t i = 0; i < g.v.size(); i++) riverCut.v[i] += beforeChannel.v[i] - g.v[i];
 		float maxRise = -1e30f;
 		for (size_t i = 1; i < bed.size(); i++) maxRise = std::max(maxRise, bed[i] - bed[i - 1]);
