@@ -27,6 +27,7 @@
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -338,6 +339,7 @@ cbuffer SunBuffer
 };
 
 Texture2D<float> heightTexture; // the terrain's vertex heights, (width + 1) x (height + 1)
+Texture2D<float> cornerCutTexture; // the same grid: Terrain::cornerCutVertex (0 everywhere on originals)
 Texture2D nearColourTexture; // Extend map: the copy's vertices' material colours, smoothed (FarTerrain::nearColour; else 1 x 1)
 // and their horizons over the land 8 tiles out and farther (FarTerrain::nearHorizon: directions 0-3, 4-7; else 1 x 1 of 255: none)
 Texture2D nearHorizonA;
@@ -393,6 +395,29 @@ float CatmullRom(float a, float b, float c, float d, float t)
 	return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 }
 
+// wkbai's own maps (Terrain::adaptiveDiagonals; else all 0): how much the surface keeps to the
+// tiles' flat triangles, bilinear over the vertices' weights (Terrain::cornerCutWeight)
+float CornerCutAt(float2 g)
+{
+	g = clamp(g, float2(0, 0), TessGrid.xy);
+	int2 i = min((int2)floor(g), (int2)TessGrid.xy - 1);
+	float2 f = g - i;
+	float a = cornerCutTexture.Load(int3(i, 0)), b = cornerCutTexture.Load(int3(i + int2(1, 0), 0));
+	float c = cornerCutTexture.Load(int3(i + int2(0, 1), 0)), d = cornerCutTexture.Load(int3(i + int2(1, 1), 0));
+	return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+// the tile's flat triangle under a point of the grid, cut as the tile is drawn (Terrain::tileCut02)
+float FlatHeight(float2 g)
+{
+	int2 t = clamp((int2)floor(g), int2(0, 0), (int2)TessGrid.xy - 1);
+	float2 f = saturate(g - t);
+	float a = GridHeight(t), b = GridHeight(t + int2(1, 0)), c = GridHeight(t + int2(1, 1)), d = GridHeight(t + int2(0, 1));
+	if (abs(a - c) + 0.05 < abs(b - d))
+		return f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;
+	return f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);
+}
+
 float SmoothHeight(float2 xz)
 {
 	float2 g = xz / 5 + TessParams.w;
@@ -401,7 +426,12 @@ float SmoothHeight(float2 xz)
 	float row[4];
 	[unroll] for (int k = -1; k <= 2; k++)
 		row[k + 1] = CatmullRom(GridHeight(i + int2(-1, k)), GridHeight(i + int2(0, k)), GridHeight(i + int2(1, k)), GridHeight(i + int2(2, k)), f.x);
-	return CatmullRom(row[0], row[1], row[2], row[3], f.y);
+	float s = CatmullRom(row[0], row[1], row[2], row[3], f.y);
+	// a diagonal cliff: the spline would round it into a staircase along the grid's lines
+	float w = CornerCutAt(g);
+	if (w > 0)
+		s += (FlatHeight(g) - s) * w;
+	return s;
 }
 
 // The frame's fire lights (ShadowEnvironment::fireLights): each a warm point light that fades
@@ -2681,6 +2711,29 @@ float4 PS_FarSea(VS_OUTPUT input) : SV_Target
 }
 )---";
 
+// A tile's two triangles as corners of its four vertices (0 (x, z), 1 (x + 1, z), 2 (x + 1, z + 1),
+// 3 (x, z + 1)): cut from 1 to 3 as the original, or from 0 to 2 where wkbai's own map has its
+// tile cut that way (Terrain::tileCut02: a cliff across the diagonal drawn straight)
+static std::array<int, 6> TileCorners(const Terrain* terrain, int x, int z)
+{
+	if (terrain->tileCut02(x, z))
+		return { 0, 3, 2, 0, 2, 1 };
+	return { 0, 3, 1, 1, 3, 2 };
+}
+
+// The corner-cut weights at the vertices (Terrain::cornerCutVertex), for the tessellated surface
+static std::vector<float> CornerCutWeights(const Terrain* terrain, int x0, int z0, int x1, int z1)
+{
+	std::vector<float> w((size_t)(x1 - x0 + 1) * (z1 - z0 + 1), 0.0f);
+	if (!terrain->adaptiveDiagonals)
+		return w;
+	size_t i = 0;
+	for (int z = z0; z <= z1; z++)
+		for (int x = x0; x <= x1; x++)
+			w[i++] = terrain->cornerCutVertex(x, z);
+	return w;
+}
+
 struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
 	RefCntAutoPtr<IPipelineState> pipeline;
@@ -2691,6 +2744,14 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<ITexture> riverField; // the rivers' coordinates (BuildRiverField)
 	RefCntAutoPtr<ITexture> riverWidth; // and their half width
 	RefCntAutoPtr<ITexture> heightMap; // the vertex heights, for the tessellated terrain's surface
+	RefCntAutoPtr<ITexture> cornerCutMap; // the vertices' corner-cut weights (Terrain::cornerCutVertex)
+	// the corner-cut weights and, on wkbai's own maps, the tiles' cuts again (the editor changed
+	// heights x0-x1, z0-z1, vertices of the drawn terrain)
+	void updateCornerCuts(DiligentGfx* dgfx, Terrain* terrain, int x0, int z0, int x1, int z1);
+	std::vector<uint8_t> tileCuts; // per tile: Terrain::tileCut02 when its indices were made
+	bool cutsDirty = false;        // a tile's cut changed: the index lists again (rebuildIndices)
+	// each chunk's index lists per texture pair again, as init made them
+	bool rebuildIndices(Terrain* terrain);
 	RefCntAutoPtr<ITexture> nearColourMap; // Extend map's colour field (FarTerrain::nearColour)
 	RefCntAutoPtr<ITexture> nearHorizonMap[2]; // and the copy's horizons (FarTerrain::nearHorizon)
 	bool nearHorizonReal = false; // (not the 1 x 1 stand-in)
@@ -3156,6 +3217,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL | tessStages, "FogBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VS_PS | tessStages, "SunBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL | tessStages, "heightTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL | tessStages, "cornerCutTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearColourTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearHorizonA", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearHorizonB", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -3263,6 +3325,15 @@ void DiligentEnhancedTerrainRenderer::init()
 		if (!_impl->heightMap)
 			ferr("Diligent: could not create the terrain height texture.");
 		_impl->signature->GetStaticVariableByName(SHADER_TYPE_VERTEX, "heightTexture")->Set(_impl->heightMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		// the corner-cut weights (0 everywhere on originals: the surface as before)
+		std::vector<float> cuts = CornerCutWeights(terrain, 0, 0, (int)terrain->width, (int)terrain->height);
+		hdesc.Name = "Terrain corner cuts";
+		TextureSubResData csub{ cuts.data(), (Uint64)hdesc.Width * 4 };
+		TextureData cdata{ &csub, 1 };
+		device->CreateTexture(hdesc, &cdata, &_impl->cornerCutMap);
+		if (!_impl->cornerCutMap)
+			ferr("Diligent: could not create the terrain corner-cut texture.");
+		_impl->signature->GetStaticVariableByName(SHADER_TYPE_VERTEX, "cornerCutTexture")->Set(_impl->cornerCutMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		auto& env = dgfx->shadows; // the sky light's map (DiligentClouds) takes them too
 		env.terrainHeights = _impl->heightMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE);
 		env.terrainGrid[0] = (int)hdesc.Width;
@@ -3747,7 +3818,7 @@ void DiligentEnhancedTerrainRenderer::init()
 						_impl->texturePairs.push_back(pair);
 					const uint32_t first = 4 * (z * terrain->width + x);
 					auto& list = perTexture[it->second];
-					for (const int& c : { 0,3,1,1,3,2 })
+					for (const int c : TileCorners(terrain, x, z))
 						list.push_back(first + c);
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
 					float top = std::max({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
@@ -3782,6 +3853,13 @@ void DiligentEnhancedTerrainRenderer::init()
 	}
 	_impl->frameIndices.resize(_impl->texturePairs.size());
 	_impl->indicesDirty = true;
+	if (terrain->adaptiveDiagonals) {
+		// the tiles' cuts as drawn (updateCornerCuts compares)
+		_impl->tileCuts.assign((size_t)terrain->width * terrain->height, 0);
+		for (int z = 0; z < (int)terrain->height; z++)
+			for (int x = 0; x < (int)terrain->width; x++)
+				_impl->tileCuts[(size_t)z * terrain->width + x] = terrain->tileCut02(x, z);
+	}
 	LoadingDetail("grass");
 	_impl->buildGrass(device, terrain, TerrainGrassBuilder::BuildDensity(g_renderSettings.grassDensity));
 	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK);
@@ -4186,6 +4264,26 @@ DiligentEnhancedTerrainRenderer::~DiligentEnhancedTerrainRenderer()
 	delete _impl;
 }
 
+void DiligentEnhancedTerrainRenderer::Impl::updateCornerCuts(DiligentGfx* dgfx, Terrain* terrain, int x0, int z0, int x1, int z1)
+{
+	if (!terrain->adaptiveDiagonals || !cornerCutMap)
+		return;
+	// a vertex's weight takes the tiles around it: one vertex more on each side
+	x0 = std::max(x0 - 1, 0); z0 = std::max(z0 - 1, 0);
+	x1 = std::min(x1 + 1, (int)terrain->width); z1 = std::min(z1 + 1, (int)terrain->height);
+	std::vector<float> cuts = CornerCutWeights(terrain, x0, z0, x1, z1);
+	Box box{ (Uint32)x0, (Uint32)(x1 + 1), (Uint32)z0, (Uint32)(z1 + 1) };
+	TextureSubResData sub{ cuts.data(), (Uint64)(x1 - x0 + 1) * 4 };
+	dgfx->ctx->UpdateTexture(cornerCutMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	// the tiles' cuts follow the heights: the index lists again (as updateTiles makes them)
+	for (int z = std::max(z0 - 1, 0); z < std::min(z1 + 1, (int)terrain->height) && !cutsDirty; z++)
+		for (int x = std::max(x0 - 1, 0); x < std::min(x1 + 1, (int)terrain->width); x++)
+			if (terrain->tileCut02(x, z) != (tileCuts.size() == (size_t)terrain->width * terrain->height && tileCuts[(size_t)z * terrain->width + x])) {
+				cutsDirty = true;
+				break;
+			}
+}
+
 bool DiligentEnhancedTerrainRenderer::updateHeights()
 {
 	DiligentGfx* dgfx = (DiligentGfx*)gfx;
@@ -4205,6 +4303,9 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 		TextureSubResData sub{ heights.data(), (Uint64)(terrain->width + 1) * 4 };
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
+	_impl->updateCornerCuts(dgfx, terrain, 0, 0, (int)terrain->width, (int)terrain->height);
+	if (_impl->cutsDirty)
+		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have (the edited ones aren't measured again)
 	for (Impl::Chunk& chunk : _impl->chunks) {
 		chunk.low.y = std::min(chunk.low.y, 0.0f);
@@ -4259,6 +4360,9 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 		TextureSubResData sub{ heights.data(), (Uint64)(vx1 - vx0 + 1) * 4 };
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
+	_impl->updateCornerCuts(dgfx, terrain, vx0, vz0, vx1, vz1);
+	if (_impl->cutsDirty)
+		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have, as updateHeights (made so once)
 	if (!_impl->chunksFullHeight) {
 		for (Impl::Chunk& chunk : _impl->chunks) {
@@ -4288,6 +4392,49 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 	return true;
 }
 
+bool DiligentEnhancedTerrainRenderer::Impl::rebuildIndices(Terrain* terrain)
+{
+	// each chunk's index lists per texture pair again, as init made them (16 × 16 tiles, in rows)
+	constexpr int CHUNK = 16;
+	std::map<Impl::TexturePair, int> pairIndex;
+	for (size_t i = 0; i < texturePairs.size(); i++)
+		pairIndex.emplace(texturePairs[i], (int)i);
+	size_t c = 0;
+	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK)
+		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK, c++) {
+			if (c >= chunks.size())
+				return false;
+			std::map<int, std::vector<uint32_t>> perTexture;
+			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
+				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
+					auto tex = textures.find(terrain->getTile(x, z)->texture);
+					if (tex == textures.end())
+						return false;
+					auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)texturePairs.size());
+					if (isNew)
+						texturePairs.push_back(tex->second);
+					const uint32_t first = 4 * (z * terrain->width + x);
+					auto& list = perTexture[it->second];
+					for (const int k : TileCorners(terrain, x, z))
+						list.push_back(first + k);
+				}
+			auto& chunk = chunks[c];
+			chunk.indicesPerTexture.clear();
+			for (auto& [index, list] : perTexture)
+				chunk.indicesPerTexture.emplace_back(index, std::move(list));
+		}
+	// the tiles' cuts as drawn now (updateCornerCuts compares)
+	tileCuts.assign((size_t)terrain->width * terrain->height, 0);
+	for (int z = 0; z < (int)terrain->height; z++)
+		for (int x = 0; x < (int)terrain->width; x++)
+			tileCuts[(size_t)z * terrain->width + x] = terrain->tileCut02(x, z);
+	cutsDirty = false;
+	frameIndices.resize(texturePairs.size());
+	indicesDirty = true;
+	albedoDirty = true;
+	return true;
+}
+
 bool DiligentEnhancedTerrainRenderer::updateTiles()
 {
 	// the texture coordinates (turns, flips, the texture's part of its page) are in the vertices
@@ -4295,39 +4442,7 @@ bool DiligentEnhancedTerrainRenderer::updateTiles()
 		SyncExtendedTiles(*mapTerrain, *extended);
 	if (!updateHeights())
 		return false;
-	// each chunk's index lists per texture pair again, as init made them (16 × 16 tiles, in rows)
-	constexpr int CHUNK = 16;
-	std::map<Impl::TexturePair, int> pairIndex;
-	for (size_t i = 0; i < _impl->texturePairs.size(); i++)
-		pairIndex.emplace(_impl->texturePairs[i], (int)i);
-	size_t c = 0;
-	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK)
-		for (int cx = 0; cx < (int)terrain->width; cx += CHUNK, c++) {
-			if (c >= _impl->chunks.size())
-				return false;
-			std::map<int, std::vector<uint32_t>> perTexture;
-			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
-				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
-					auto tex = _impl->textures.find(terrain->getTile(x, z)->texture);
-					if (tex == _impl->textures.end())
-						return false;
-					auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)_impl->texturePairs.size());
-					if (isNew)
-						_impl->texturePairs.push_back(tex->second);
-					const uint32_t first = 4 * (z * terrain->width + x);
-					auto& list = perTexture[it->second];
-					for (const int& k : { 0,3,1,1,3,2 })
-						list.push_back(first + k);
-				}
-			auto& chunk = _impl->chunks[c];
-			chunk.indicesPerTexture.clear();
-			for (auto& [index, list] : perTexture)
-				chunk.indicesPerTexture.emplace_back(index, std::move(list));
-		}
-	_impl->frameIndices.resize(_impl->texturePairs.size());
-	_impl->indicesDirty = true;
-	_impl->albedoDirty = true;
-	return true;
+	return _impl->rebuildIndices(terrain);
 }
 
 bool DiligentEnhancedTerrainRenderer::updateWater()

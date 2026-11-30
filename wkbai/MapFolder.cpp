@@ -2583,6 +2583,21 @@ std::string TranslationOf(const std::filesystem::path& folder)
 	return ReadMapJson(folder, m, error) ? m.translation : std::string();
 }
 
+bool AdaptiveDiagonalsOf(const std::filesystem::path& folder)
+{
+	MapJson m;
+	std::string error;
+	if (folder.empty() || !ReadMapJson(folder, m, error))
+		return false;
+	const json h = m.raw.value("heights", json::object());
+	const std::string split = h.is_object() ? h.value("split", std::string()) : std::string();
+	if (split == "auto")
+		return true;
+	if (split == "fixed")
+		return false;
+	return !m.raw.contains("source");
+}
+
 namespace {
 	// map.json for a terrain (an original map's, or the one open in the editor)
 	json MapJsonOf(const Terrain& t, const std::string& name, const std::string& translation)
