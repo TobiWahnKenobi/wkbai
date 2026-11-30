@@ -23,6 +23,8 @@
 #include "gfx/bitmap.h"
 #include <tracy/Tracy.hpp>
 #include "settings.h"
+#include "Language.h"
+#include "file.h"
 #include "gfx/RenderSettings.h"
 #include <nlohmann/json.hpp>
 
@@ -155,6 +157,46 @@ static void ApplyDisplayMode(int mode)
 	printf("Display mode: %s, %i x %i\n", names[mode], w, h);
 }
 
+static void LetGoOfInput(bool imguion);
+
+// The window closed by its close button, Alt+F4 or the taskbar's Close: asked first, as the
+// menus' Exit asks (in the game's own language: FRONT_END_EXIT_ARE_YOU_SURE and the dialogs'
+// Yes and No). Scripted runs (test, benchmark, menuTest) quit at once, a box would block them;
+// so does a quit already asked for (the menus' Exit, the agent).
+static bool ConfirmQuit()
+{
+	if (g_windowQuit)
+		return true;
+	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")))
+		return true;
+	static bool asking = false;
+	if (asking) // a second close while the box is up
+		return false;
+	asking = true;
+	static Language lang;
+	static bool loaded = false;
+	if (!loaded && FileExists("Languages\\Language.txt")) {
+		lang.load("Languages\\Language.txt");
+		loaded = true;
+	}
+	auto text = [&](const char* key, const char* fallback) {
+		std::string t = loaded ? lang.getText(key) : std::string();
+		return (t.empty() || t == key) ? std::string(fallback) : t;
+	};
+	const std::string question = text("FRONT_END_EXIT_ARE_YOU_SURE", "Are you sure you want to quit?");
+	const std::string yes = text("FRONT_END_DIALOG_BUTTON_YES", "Yes"), no = text("FRONT_END_DIALOG_BUTTON_NO", "No");
+	const SDL_MessageBoxButtonData buttons[2] = {
+		{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, yes.c_str() },
+		{ SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, no.c_str() },
+	};
+	const SDL_MessageBoxData data = { SDL_MESSAGEBOX_WARNING, g_sdlWindow, "wkbai", question.c_str(), 2, buttons, nullptr };
+	int pressed = 0;
+	const bool shown = SDL_ShowMessageBox(&data, &pressed);
+	asking = false;
+	printf("Quit asked: %s\n", !shown ? "no box (quits)" : pressed == 1 ? "yes" : "no");
+	return !shown || pressed == 1;
+}
+
 // The game's input state from one event: the operating system's and the agent's (AgentInput)
 // alike, so the interface can't tell them apart
 static void ProcessInputEvent(const SDL_Event& event, bool imguion, bool igWantsMouse)
@@ -163,7 +205,10 @@ static void ProcessInputEvent(const SDL_Event& event, bool imguion, bool igWants
 		HandleImGui(event);
 	switch (event.type) {
 	case SDL_EVENT_QUIT:
-		g_windowQuit = true;
+		if (ConfirmQuit())
+			g_windowQuit = true;
+		else // the keys held for Alt+F4 came up while the box had the keyboard
+			LetGoOfInput(imguion);
 		break;
 	case SDL_EVENT_KEY_DOWN:
 		g_keyDown[event.key.scancode] = true;
