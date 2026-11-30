@@ -91,6 +91,8 @@ void Server::loadSaveGame(const char * filename)
 	clearFogOfWar = false;
 	// nobody's game over, unless the save says so ("finished.<id>")
 	finishedPlayers.clear();
+	// nobody's pause counted, unless the save says so ("pauseUsed.<id>", "pauseOwner")
+	pauseState = PauseState();
 	// diplomacy: the offers (DIPLOMATIC_OFFER in the save), the chat personalities and the
 	// diplomacy buttons (<save>.ai.txt "chatPersonality.<id>", "diplomacyWindow.<id>.<window>")
 	diplomaticOffers.clear();
@@ -1025,6 +1027,19 @@ std::string Server::aiSettingsText() const
 		snprintf(buf, sizeof(buf), "nextPeasantActivityUpdate=%.9g\n", nextPeasantActivityUpdate);
 		text += buf;
 	}
+	// the pause allowance and the times used (only off the defaults, or when used: the text of
+	// other games stays as it was)
+	if (pauseMinutes != 5)
+		text += "pauseMinutes=" + std::to_string(pauseMinutes) + "\n";
+	if (pauseWindowMinutes != 30)
+		text += "pauseWindowMinutes=" + std::to_string(pauseWindowMinutes) + "\n";
+	if (pauseState.owner)
+		text += "pauseOwner=" + std::to_string(pauseState.owner) + "\n";
+	if (!pauseState.usedMs.empty()) {
+		text += "pauseWindow=" + std::to_string(pauseState.window) + "\n";
+		for (const auto& [id, ms] : pauseState.usedMs)
+			text += "pauseUsed." + std::to_string(id) + "=" + std::to_string(ms) + "\n";
+	}
 	// the players whose game is over (only when there are: the text of other games stays as it was)
 	for (const auto& [id, outcome] : finishedPlayers)
 		text += "finished." + std::to_string(id) + "=" + std::to_string((int)outcome) + "\n";
@@ -1125,6 +1140,15 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 				diplomacyWindows[{ id, atoi(name.c_str() + dot + 1) }] = { value[0] == '1', value.size() > 2 ? value.substr(2) : std::string() };
 			continue;
 		}
+		if (name.rfind("pauseUsed.", 0) == 0) {
+			if (const uint32_t id = (uint32_t)strtoul(name.c_str() + 10, nullptr, 10); id)
+				pauseState.usedMs[id] = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10);
+			continue;
+		}
+		if (name == "pauseOwner") { pauseState.owner = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10); continue; }
+		if (name == "pauseWindow") { pauseState.window = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10); continue; }
+		if (name == "pauseMinutes") { pauseMinutes = std::max(0, (int)v); continue; }
+		if (name == "pauseWindowMinutes") { pauseWindowMinutes = std::max(1, (int)v); continue; }
 		if (name.rfind("finished.", 0) == 0) {
 			if (const uint32_t id = (uint32_t)strtoul(name.c_str() + 9, nullptr, 10); id && (v == 1 || v == 2))
 				finishedPlayers[id] = (uint8_t)v;
@@ -3256,6 +3280,23 @@ void Server::syncTime()
 	// a replay's viewer paused: its clock stands still too
 	msg.writeUint8(timeManager.paused || (replay && replayPaused));
 	msg.writeUint8(timeManager.scriptLocks ? 1 : 0);
+	// the pause allowance (Client::PauseInfo): a multiplayer game's, the window's used times
+	const bool limited = !replay && getLevel() && multiplayerGame();
+	// (the used times of an earlier window: none; pauseWindowCheck clears them when next needed)
+	const bool thisWindow = pauseState.window == timeManager.psCurrentTime / pauseWindowMs();
+	msg.writeUint8(limited ? 1 : 0);
+	msg.writeUint32(limited ? pauseState.owner : 0);
+	msg.writeUint32(pauseAllowanceMs());
+	msg.writeUint32(pauseWindowMs());
+	const uint8_t count = limited && thisWindow ? (uint8_t)std::min<size_t>(pauseState.usedMs.size(), 32) : 0;
+	msg.writeUint8(count);
+	uint8_t n = 0;
+	for (const auto& [id, ms] : pauseState.usedMs) {
+		if (n++ >= count)
+			break;
+		msg.writeUint32(id);
+		msg.writeUint32(ms);
+	}
 	sendToAll(msg);
 }
 
@@ -3373,6 +3414,9 @@ void Server::setClientPlayerControl(int clientIndex, uint32_t playerObjId)
 	NetPacketWriter msg{ NETCLIMSG_CONTROL_PLAYER };
 	msg.writeUint32(playerObjId);
 	sendToClient(clientIndex, msg);
+	// a guest's player: a multiplayer game goes at the normal speed (one the host played alone faster)
+	if (clientIndex > 0 && playerObjId && !replay && getLevel() && timeManager.timeSpeed != 1.0f)
+		setGameSpeed(1.0f);
 }
 
 void Server::playMusic(ServerGameObject* player, int musicTag)
@@ -4263,6 +4307,15 @@ void Server::tick()
 		network();
 		return;
 	}
+	// a multiplayer game paused: the time counts against the player who paused (the host's clock)
+	if (timeManager.paused && pauseState.owner) {
+		const uint32_t now = (uint32_t)SDL_GetTicks();
+		if (pauseState.lastTicks)
+			pauseElapsed(std::min(now - pauseState.lastTicks, 250u));
+		pauseState.lastTicks = now;
+	}
+	else
+		pauseState.lastTicks = 0;
 	// the simulation in fixed steps ("simStepMs"), so that it goes the same at any frame rate;
 	// while paused (or without steps) once, without moving the clock
 	if (timeManager.stepMs == 0 || timeManager.paused)
@@ -4979,9 +5032,74 @@ bool Server::clientControls(int clientIndex, uint32_t objectId)
 	return me && obj->getPlayer() == me;
 }
 
+bool Server::multiplayerGame() const
+{
+	if (lockNet)
+		return true;
+	for (size_t i = 1; i < clientPlayerObjects.size(); i++)
+		if (clientPlayerObjects[i])
+			return true;
+	return false;
+}
+
+bool Server::clientMessageRefused(int clientIndex, const std::string& data)
+{
+	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	if (replay || (type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED) || !getLevel() || !multiplayerGame())
+		return false;
+	if (type == NETSRVMSG_CHANGE_GAME_SPEED)
+		return true;
+	// going on: anyone, any time
+	if (data.size() < 2 || data[1] == 0)
+		return false;
+	ServerGameObject* player = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
+	if (!player || timeManager.paused)
+		return true;
+	pauseWindowCheck();
+	return pauseLeftMs(player->id) == 0;
+}
+
+void Server::pauseWindowCheck()
+{
+	const uint32_t window = timeManager.psCurrentTime / pauseWindowMs();
+	if (window != pauseState.window) {
+		pauseState.window = window;
+		pauseState.usedMs.clear();
+	}
+}
+
+uint32_t Server::pauseLeftMs(uint32_t playerId) const
+{
+	const auto it = pauseState.usedMs.find(playerId);
+	const uint32_t used = it != pauseState.usedMs.end() ? it->second : 0;
+	return used < pauseAllowanceMs() ? pauseAllowanceMs() - used : 0;
+}
+
+void Server::pauseElapsed(uint32_t ms)
+{
+	if (replay || !timeManager.paused || !pauseState.owner || !multiplayerGame())
+		return;
+	pauseWindowCheck();
+	const uint32_t owner = pauseState.owner;
+	uint32_t& used = pauseState.usedMs[owner];
+	used = std::min(used + ms, pauseAllowanceMs());
+	if (used < pauseAllowanceMs())
+		return;
+	// used up: the game goes on, as if the host had pressed the key (recorded, so a replay goes
+	// on there too; a lockstep game's every computer at this step)
+	printf("Multiplayer: player %u's pause time is used up (%d minutes in %d), the game goes on\n", owner, pauseMinutes, pauseWindowMinutes);
+	pauseState.owner = 0;
+	NetPacketWriter msg(NETSRVMSG_PAUSE);
+	msg.writeUint8(0);
+	applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+}
+
 void Server::applyClientMessage(int clientIndex, const std::string& data)
 {
 	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	// (refused ones are neither recorded nor played)
+	if (clientMessageRefused(clientIndex, data))
+		return;
 	// the messages that change the game are recorded (not the joining, the lobby, the
 	// loading stages)
 	if (recording && recording->file && !IsLocalMessage(type)) {
@@ -5274,6 +5392,11 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PAUSE: {
 				uint8_t newPaused = br.readUint8();
+				// (a multiplayer game: the pause's time counts against its player, Server::pauseElapsed)
+				if (newPaused && !timeManager.paused && player && multiplayerGame() && !replay)
+					pauseState.owner = player->id;
+				else if (!newPaused)
+					pauseState.owner = 0;
 				if (newPaused)
 					timeManager.pause();
 				else

@@ -457,6 +457,33 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// guests with no position watch the game (spectators), at most maxSpectators of them
 	bool allowSpectators = false;
 	int maxSpectators = 4;
+	// A multiplayer game (a lockstep game, or one where a guest has a player): its speed stays
+	// (the speed keys are refused), and each player may pause for pauseMinutes in every
+	// pauseWindowMinutes of game time (the lobby's "pauseMinutes", "pauseWindowMinutes": 5 in 30;
+	// 0 minutes: no pausing). The time paused counts against the player who paused (a lockstep
+	// game: its paused steps, the same on every computer; else the host's clock); when it is used
+	// up the game goes on. The allowance starts over at each window's start (game time, which
+	// stands still while paused). Anyone may go on. Kept with the save game (a snapshot join).
+	int pauseMinutes = 5, pauseWindowMinutes = 30;
+	struct PauseState {
+		uint32_t owner = 0;    // the player who paused the game (0: none, or not counted)
+		uint32_t window = 0;   // the window the used times are of (game time / its length)
+		std::map<uint32_t, uint32_t> usedMs; // by player id
+		uint32_t lastTicks = 0; // a classic game's host: its clock at the last paused frame (not saved)
+	} pauseState;
+	bool multiplayerGame() const;
+	uint32_t pauseAllowanceMs() const { return (uint32_t)std::max(0, pauseMinutes) * 60000u; }
+	uint32_t pauseWindowMs() const { return (uint32_t)std::max(1, pauseWindowMinutes) * 60000u; }
+	// a pause the player of clientIndex may not make (a multiplayer game: its time used up, or
+	// the game paused already), or a speed change in a multiplayer game: refused before it is
+	// recorded or played (applyClientMessage)
+	bool clientMessageRefused(int clientIndex, const std::string& data);
+	// the game paused for ms more: counted against the player who paused; used up, the game goes on
+	void pauseElapsed(uint32_t ms);
+	// the used times start over at a new window
+	void pauseWindowCheck();
+	// the pause time left of a player (ms)
+	uint32_t pauseLeftMs(uint32_t playerId) const;
 	// the password a guest has to give (NETSRVMSG_LOBBY_HELLO); empty: none
 	std::string password;
 	// The map the host plays, for the guests who lack it (NetMaps.h): set by the lobby (the level

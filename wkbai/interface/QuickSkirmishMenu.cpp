@@ -288,6 +288,8 @@ void QuickSkirmishMenu::setSetting(const std::string& name, int value)
 	else if (name == "allowAgents") allowAgents = value != 0;
 	else if (name == "allowSpectators") allowSpectators = value != 0;
 	else if (name == "maxSpectators") maxSpectators = std::max(0, value);
+	else if (name == "pauseMinutes") pauseMinutes = std::clamp(value, 0, 600);
+	else if (name == "pauseWindowMinutes") pauseWindowMinutes = std::clamp(value, 1, 600);
 	else if (name == "aiMinPeasants") aiMinPeasants = value;
 	else if (name == "aiSurplusBuildings") aiSurplusBuildings = value;
 	else if (name == "aiSurplusPerBuilding") aiSurplusPerBuilding = (float)value;
@@ -704,6 +706,8 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		server.allowAgents = allowAgents;
 		server.allowSpectators = allowSpectators;
 		server.maxSpectators = maxSpectators;
+		server.pauseMinutes = pauseMinutes;
+		server.pauseWindowMinutes = pauseWindowMinutes;
 		server.aiMinPeasants = aiMinPeasants;
 		server.aiSurplusBuildings = aiSurplusBuildings;
 		server.aiSurplusPerBuilding = (float)aiSurplusPerBuilding;

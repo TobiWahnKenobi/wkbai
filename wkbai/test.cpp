@@ -17301,6 +17301,92 @@ void Test_GuestOrders()
 	fflush(stdout);
 }
 
+// A multiplayer game's pause allowance and fixed speed (Server::pauseMinutes): 4 Peaks with a
+// guest's player, 1 minute in every 2: the speed refused, a pause counted against its player and
+// refused once used up (the game going on by itself), the host's own, a new window, the save's
+// text; a single-player game unlimited. "PAUSE ... ok/FAILED", "PAUSE all ok" at the end.
+void Test_PauseAllowance()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("PAUSE %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* host = server.findObject(1027);
+	ServerGameObject* guest = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c != host && c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name != "Neutral Player") {
+			guest = (ServerGameObject*)c;
+			break;
+		}
+	if (!host || !guest || !server.getLevel()) {
+		printf("PAUSE not set up\nPAUSE FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(host);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	server.pauseMinutes = 1;
+	server.pauseWindowMinutes = 2;
+	auto pause = [&](int client, bool on) {
+		NetPacketWriter msg(NETSRVMSG_PAUSE);
+		msg.writeUint8(on ? 1 : 0);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.paused;
+	};
+	auto speed = [&](int client, float s) {
+		NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+		msg.writeFloat(s);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.timeSpeed;
+	};
+	pause(0, false);
+	check("a multiplayer game", server.multiplayerGame() && !server.timeManager.paused);
+	check("the speed stays (the host's and the guest's asked)", speed(0, 2.0f) == 1.0f && speed(1, 4.0f) == 1.0f);
+	check("the guest pauses", pause(1, true) && server.pauseState.owner == guest->id);
+	pause(0, true);
+	check("a pause while paused changes nothing", server.pauseState.owner == guest->id);
+	server.pauseElapsed(30000);
+	check("the guest's pause counted", server.timeManager.paused && server.pauseLeftMs(guest->id) == 30000 && server.pauseLeftMs(host->id) == 60000);
+	check("the host goes on (costing nothing)", !pause(0, false) && server.pauseState.owner == 0 && server.pauseLeftMs(host->id) == 60000);
+	pause(1, true);
+	server.pauseElapsed(20000);
+	server.pauseElapsed(20000);
+	check("the guest's time used up: the game goes on by itself", !server.timeManager.paused && server.pauseLeftMs(guest->id) == 0);
+	check("then the guest's pause is refused", !pause(1, true));
+	check("the host still has its own", pause(0, true) && server.pauseState.owner == host->id);
+	server.pauseElapsed(1000);
+	pause(1, false);
+	check("the guest may go on", !server.timeManager.paused && server.pauseLeftMs(host->id) == 59000);
+	const std::string text = server.aiSettingsText();
+	check("the save keeps the allowance and the used times", text.find("pauseMinutes=1\n") != std::string::npos
+		&& text.find("pauseWindowMinutes=2\n") != std::string::npos && text.find("pauseUsed." + std::to_string(guest->id) + "=60000\n") != std::string::npos);
+	{
+		const Server::PauseState kept = server.pauseState;
+		server.pauseState = Server::PauseState();
+		server.applyAiSettingsText(text);
+		check("and reads them back", server.pauseState.usedMs == kept.usedMs && server.pauseState.window == kept.window);
+	}
+	// two minutes of game time later: a new window
+	server.timeManager.psCurrentTime += 120000;
+	server.timeManager.currentTime = server.timeManager.psCurrentTime / 1000.0f;
+	check("a new window: the guest may pause again", pause(1, true) && server.pauseLeftMs(guest->id) == 60000);
+	pause(1, false);
+	server.pauseMinutes = 0;
+	check("pausing off: nobody pauses", !pause(0, true) && !pause(1, true));
+	// a single-player game: no limit, the speed free
+	server.clientPlayerObjects.resize(1);
+	check("a single-player game: the speed changes", !server.multiplayerGame() && speed(0, 2.0f) == 2.0f);
+	check("and pauses without limit", pause(0, true));
+	printf("PAUSE %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
 void Test_MillBonus()
 {
 	LoadBCP("data.bcp");
@@ -17630,6 +17716,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; originals and the game's heights unchanged"},
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
+{Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text; a single-player game unlimited"},
 };
 
 void LaunchTest()
@@ -17655,6 +17742,7 @@ void LaunchTest()
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
+		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)

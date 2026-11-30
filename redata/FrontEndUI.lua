@@ -1318,6 +1318,7 @@ local SETTINGS = {
 	barbarianTribes = 0, teamPlacement = 0, resourcePoints = 2500, victoryPointLimit = 10000, valhallaModeFood = 20000,
 	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, recordGame = 0,
 	aiTakeOver = 1, allowSpectators = 0, maxSpectators = 4, modPolicy = 0, buildPolicy = 1, allowAgents = 1,
+	pauseMinutes = 5, pauseWindowMinutes = 30, -- each player's pause time in every window of game time
 	-- wkbai's ministry AI (Ministries.h): an AI General a government of departments; chosen per
 	-- AI position on the players tab (aiKinds), sent as these two (ministrySettingsFromSlots)
 	aiMinistries = 0, aiMinistriesSlots = 0,
@@ -1529,6 +1530,17 @@ local function settingsTab()
 		if button(BUILD_POLICIES[s.buildPolicy + 1], X(960), Y(900), L(420), L(34)) then
 			s.buildPolicy = (s.buildPolicy + 1) % 3
 			request("skirmish_setting", "buildPolicy=" .. s.buildPolicy)
+		end
+		-- each player's pause: so many minutes in every so many of game time (the speed is fixed)
+		local PAUSES, WINDOWS = { 0, 1, 2, 3, 5, 10, 15, 30 }, { 10, 15, 20, 30, 45, 60, 90, 120 }
+		local function nextOf(list, v) for i, x in ipairs(list) do if x > v then return x end end return list[1] end
+		if button(s.pauseMinutes == 0 and "Pause: off" or ("Pause: " .. s.pauseMinutes .. " min each"), X(520), Y(944), L(208), L(34), true, false, FE_Help.idsFor(nil, "pauseMinutes")) then
+			s.pauseMinutes = nextOf(PAUSES, s.pauseMinutes)
+			request("skirmish_setting", "pauseMinutes=" .. s.pauseMinutes)
+		end
+		if button("in every " .. s.pauseWindowMinutes .. " min", X(736), Y(944), L(208), L(34), s.pauseMinutes ~= 0, false, FE_Help.idsFor(nil, "pauseWindowMinutes")) then
+			s.pauseWindowMinutes = nextOf(WINDOWS, s.pauseWindowMinutes)
+			request("skirmish_setting", "pauseWindowMinutes=" .. s.pauseWindowMinutes)
 		end
 		-- agent control: guests whose game a program plays (Options > Agent control) may join or not
 		if button(s.allowAgents ~= 0 and "Agent players: allowed" or "Agent players: not allowed", X(960), Y(944), L(420), L(34)) then
