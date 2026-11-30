@@ -612,7 +612,17 @@ namespace {
 				// cliff's face spreads its drop over a few steps)
 				const size_t back = i >= 4 ? i - 4 : 0;
 				if (bed[i] <= minBed + 1.0f && bed[i - 1] > minBed + 1.0f && bed[back] - bed[i] > 6.0f && !onLake(i - 1)) {
+					// the whole drop in one step, at the lip (the first step down by more than a
+					// metre): below it the bed at the sea's. Spread over the cliff face's 20 m, the
+					// bed had been a ramp, and the stream ran down it beside the fall (the user's
+					// play test 8: "a waterfall texture AND a running stream")
+					size_t lip = back;
+					for (size_t j = back; j < i; j++)
+						if (bed[j] - bed[j + 1] > 1.0f) { lip = j; break; }
+					for (size_t q = lip + 1; q < i; q++)
+						bed[q] = bed[i] + 0.01f * (float)(i - q);
 					seg[i]++;
+					for (size_t q = lip + 1; q < i; q++) seg[q] = seg[i];
 					// the steep banks: the cliff's face and 60 m beyond it
 					for (size_t j = back; j < c.size() && j < i + 12; j++) steep[j] = 1;
 				}
