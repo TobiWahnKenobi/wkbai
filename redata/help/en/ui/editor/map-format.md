@@ -142,7 +142,12 @@ The game draws each 5 m tile as two triangles. The original game always cuts eve
 
 `map.json`'s `heights.split` sets the cut: `"auto"` the new one, `"fixed"` the original's. Without it, maps made in wkbai (and original maps saved from the editor) take `"auto"`; imported maps (below) keep `"fixed"`, and the original maps themselves are drawn as they always were. The editor's height brushes update the cuts as you paint.
 
-Only the drawing changes: where units can walk, the heights they stand on and the game itself are the same either way.
+The game follows the cut too:
+
+- **Units stand on the ground as it is drawn**, so nothing floats over or sinks into a cliff's cut corner.
+- **A cliff top's cut corners can be walked on:** a tile at the top whose flat half lies level counts by that half. The cliff itself still blocks, and so does the flat half at its foot.
+- **Ray-traced shadows** fall from the cliffs as they are drawn.
+- **A cliff tile's flat half** shows the ground of the plateau or the valley floor beside it instead of the cliff's picture, so the cliff's edge runs along the diagonal too.
 
 ## Importing an original map
 
