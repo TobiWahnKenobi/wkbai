@@ -128,7 +128,8 @@ namespace {
 			for (int tx = 0; tx < w; tx++) {
 				const float v[4] = { trn->getVertex(trn->edge + tx, trn->edge + tz), trn->getVertex(trn->edge + tx + 1, trn->edge + tz),
 					trn->getVertex(trn->edge + tx, trn->edge + tz + 1), trn->getVertex(trn->edge + tx + 1, trn->edge + tz + 1) };
-				g.rise[(size_t)tz * w + tx] = *std::max_element(v, v + 4) - *std::min_element(v, v + 4);
+				// (the slope test's own rise: Terrain::TileRise, a cliff top's flat half on wkbai's maps)
+				g.rise[(size_t)tz * w + tx] = Terrain::TileRise(v[0], v[1], v[3], v[2], trn->adaptiveDiagonals);
 			}
 		return g.rise;
 	}
@@ -504,9 +505,11 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 		}
 
 		// the type's steepest slope (MAX_GRADIENT, WKB.exe 0x5953a0; the game set gives most 45
-		// degrees, rams and big engines 30, without it 90): the tile's corners over its 5 m
+		// degrees, rams and big engines 30, without it 90): the tile's corners over its 5 m (on
+		// wkbai's own maps a cliff top's cut corner by its flat half, Terrain::TileRise)
 		if (!waterUnit && blueprint->maxGradient < 89.9f
-			&& *maxH - *minH > 5.0f * dm::tan(blueprint->maxGradient * 3.14159265f / 180.0f))
+			&& (trn->adaptiveDiagonals ? Terrain::TileRise(h[0], h[1], h[3], h[2], true) : *maxH - *minH)
+				> 5.0f * dm::tan(blueprint->maxGradient * 3.14159265f / 180.0f))
 			return true;
 	}
 
