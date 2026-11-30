@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Environment.h"
+#include "Climate.h"
 #include "common.h"
 #include "network.h"
 #include "terrain.h"
@@ -72,6 +73,11 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "latitude=%.9g\n", latitude);
 		out += buf;
 	}
+	// (only with one: the text of a game without a climate stays as it was)
+	if (climate != 0) {
+		snprintf(buf, sizeof(buf), "climate=%d\n", climate);
+		out += buf;
+	}
 	// (only with the wind on: the text of a game without it stays as it was)
 	if (wind != 0) {
 		snprintf(buf, sizeof(buf), "wind=%d\nwindFrom=%d\nwindStrength=%d\nwindVeers=%d\nwindEffects=%d\nwindSeed=%d\n",
@@ -88,6 +94,21 @@ std::string EnvironmentSettings::text() const
 		out += "riverCurrents=1\n";
 	if (seasons && breakingIce)
 		out += "breakingIce=1\n";
+	// (only with the tides on: the text of a game without them stays as it was)
+	if (tides != 0) {
+		snprintf(buf, sizeof(buf), "tides=%d\ntideRange=%.9g\ntideLag=%.9g\n", tides, tideRange, tideLag);
+		out += buf;
+		for (int r = 0; r < 8; r++) {
+			if (tideRegionRange[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideRange%d=%.9g\n", r, tideRegionRange[r]);
+				out += buf;
+			}
+			if (tideRegionLag[r] >= 0.0f) {
+				snprintf(buf, sizeof(buf), "tideLag%d=%.9g\n", r, tideRegionLag[r]);
+				out += buf;
+			}
+		}
+	}
 	if (dayShift != 0.0f || yearShift != 0.0f) {
 		snprintf(buf, sizeof(buf), "dayShift=%.9g\nyearShift=%.9g\n", dayShift, yearShift);
 		out += buf;
@@ -151,17 +172,30 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "moonPhase") moonPhase = std::clamp(i, 0, 8);
 	else if (name == "moonStart") moonStart = v < 0.0f ? -1.0f : Frac(v);
 	else if (name == "moonDay") moonStart = Frac(std::clamp(v, 0.0f, 29.53f) / 29.530589f);
-	else if (name == "latitude") latitude = std::clamp(v, -75.0f, 75.0f);
+	// (below -90: the lobby's "the map's", which keeps the default for the map to set)
+	else if (name == "latitude") {
+		// (below -90: the lobby's "the map's", the default back)
+		if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f), latitudeChosen = true;
+		else latitude = EnvironmentSettings().latitude, latitudeChosen = false;
+	}
+	else if (name == "climate") climate = std::clamp(i, -1, 10);
 	else if (name == "peasantsSleep") peasantsSleep = i != 0;
 	else if (name == "farmersWinter") farmersWinter = i != 0;
 	else if (name == "riverCurrents") riverCurrents = i != 0;
 	else if (name == "breakingIce") breakingIce = i != 0;
 	else if (name == "wind") wind = std::clamp(i, 0, 1);
-	else if (name == "windFrom") windFrom = std::clamp(i, 0, 8);
+	else if (name == "windFrom") windFrom = std::clamp(i, 0, 16);
 	else if (name == "windStrength") windStrength = std::clamp(i, 0, 5);
 	else if (name == "windVeers") windVeers = i != 0;
 	else if (name == "windEffects") windEffects = i != 0;
 	else if (name == "windSeed") windSeed = std::clamp(i, 0, 16777215);
+	else if (name == "tides") tides = std::clamp(i, 0, 1);
+	else if (name == "tideRange") tideRange = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name == "tideLag") tideLag = v - std::floor(v);
+	else if (name.size() == 10 && name.compare(0, 9, "tideRange") == 0 && name[9] >= '0' && name[9] <= '7')
+		tideRegionRange[name[9] - '0'] = v < 0.0f ? -1.0f : std::min(v, 3.0f);
+	else if (name.size() == 8 && name.compare(0, 7, "tideLag") == 0 && name[7] >= '0' && name[7] <= '7')
+		tideRegionLag[name[7] - '0'] = v < 0.0f ? -1.0f : v - std::floor(v);
 	else if (name == "dayShift") dayShift = v;
 	else if (name == "yearShift") yearShift = v;
 	else return false;
@@ -276,7 +310,34 @@ float EnvYearFraction(const EnvironmentSettings& s, float time)
 {
 	if (!s.seasons)
 		return 0.125f; // mid spring
+	if (s.unevenSeasons())
+		return Frac(s.startSeasonFraction() + s.yearShift + time / (4.0f * s.seasonLengthS()));
 	return Frac(s.startSeason * 0.25f + s.yearShift + time / (4.0f * s.seasonLengthS()));
+}
+
+float EnvironmentSettings::startSeasonFraction() const
+{
+	if (!unevenSeasons())
+		return startSeason * 0.25f;
+	// (a season the climate hasn't: the next one it has)
+	for (int k = 0; k < 4; k++) {
+		const int season = (startSeason + k) % 4;
+		if (seasonShare[season] > 0.0f)
+			return ClimateSeasonStart(seasonShare, seasonAnchor, season);
+	}
+	return seasonAnchor;
+}
+
+int EnvironmentSettings::seasonAt(float yearFraction, float* into) const
+{
+	if (!unevenSeasons()) {
+		const float x = yearFraction * 4.0f;
+		const int season = std::clamp((int)std::floor(x), 0, 3);
+		if (into)
+			*into = x - season;
+		return season;
+	}
+	return ClimateSeasonAt(seasonShare, seasonAnchor, yearFraction, into);
 }
 
 float SeaIceReach(int severity, float ice)

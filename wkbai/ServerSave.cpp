@@ -634,7 +634,7 @@ bool Server::saveGame(const char* filename)
 		associators = associatorsSaveText();
 		settings = aiSettingsText();
 		const EnvironmentSettings& es = environment.settings;
-		if (environment.enabled() || environment.windOn() || es.skyWeather != 0 || es.skyCover != 45)
+		if (environment.enabled() || environment.windOn() || environment.tidesOn() || es.skyWeather != 0 || es.skyCover != 45)
 			environmentText = environment.saveText();
 		for (const auto& [id, cobj] : idmap) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;

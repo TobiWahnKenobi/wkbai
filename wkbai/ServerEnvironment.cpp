@@ -486,6 +486,12 @@ ServerEnvironment::CurrentAt ServerEnvironment::currentAtTile(int ti) const
 	if (f.water) {
 		c.water = true;
 		c.metres = f.depth * 0.02f + std::max(rise, 0.0f);
+		// (the tide's water lower: Tide.h; a flat the ebb has left is no water)
+		if (const Terrain* t = Server::instance ? Server::instance->terrain : nullptr; t && t->tide && gridW > 0) {
+			c.metres += t->tideOffset(t->edge + ti % gridW, t->edge + ti / gridW);
+			if (c.metres <= 0.05f && !flood)
+				return CurrentAt();
+		}
 		c.depth = flood ? DEPTH_FLOOD : c.metres <= 0.75f ? DEPTH_SHALLOW : DEPTH_NORMAL;
 	}
 	else {
@@ -573,6 +579,31 @@ void ServerEnvironment::buildPathCost()
 			for (const FloodTile& ft : floodTiles)
 				add(ft.tile);
 		std::sort(tiles.begin(), tiles.end());
+	}
+	// the tide's flats (Tide.h): wadeable tidal water costs more while the tide rises (the land
+	// units' ways keep to dry land unless the flats save much), a little while it falls
+	if (tidesOn() && tides.any() && !tidalTiles.empty() && Server::instance) {
+		bool rising[TIDE_REGIONS];
+		for (int r = 0; r < TIDE_REGIONS; r++)
+			rising[r] = r < tides.regions && TideShapeRate(settings, Server::instance->timeManager.currentTime, tides.lag[r]) > 0.0f;
+		const Terrain* t = Server::instance->terrain;
+		const int pw = gridW;
+		for (const TidalTile& tt : tidalTiles) {
+			if (tt.cls == 2 || pw <= 0)
+				continue;
+			const int fx = t->edge + tt.tile % pw, fz = t->edge + tt.tile / pw;
+			const uint8_t r = tides.region[(size_t)fz * tides.width + fx];
+			tiles.push_back({ tt.tile, rising[r < TIDE_REGIONS ? r : 0] ? (tt.cls == 0 ? 250 : 120) : 30 });
+		}
+		// (a tile with both a current's and the tide's cost: the higher)
+		std::sort(tiles.begin(), tiles.end());
+		std::vector<std::pair<int, int32_t>> merged;
+		for (const auto& p : tiles)
+			if (!merged.empty() && merged.back().first == p.first)
+				merged.back().second = std::max(merged.back().second, p.second);
+			else
+				merged.push_back(p);
+		tiles = std::move(merged);
 	}
 	if (tiles == pathCost.tiles && (!tiles.empty() || pathCost.cost.empty()))
 		return;
@@ -1018,6 +1049,274 @@ void ServerEnvironment::iceHoleUnits(Server& server, int only, bool fell)
 		}
 }
 
+// ---- ebb and tide (Tide.h) ----
+
+void ServerEnvironment::prepareTides(Server& server)
+{
+	tidesPrepared = true;
+	Terrain* t = server.terrain;
+	tidalTiles.clear();
+	tides = BuildTideMap(t, settings);
+	if (!tides.any()) {
+		t->tide.reset();
+		return;
+	}
+	t->tide = std::make_shared<TideMap>(tides);
+	TideShapes(tides, settings, server.timeManager.currentTime, t->tideShape);
+	// (the path finding's cached tiles looked at again: from now on with the tide)
+	t->revision++;
+	const auto [pw, ph] = t->getNumPlayableTiles();
+	// (the grid the path cost is laid on, also without the floods and the currents)
+	if (gridW <= 0 || gridH <= 0) {
+		gridW = pw;
+		gridH = ph;
+	}
+	for (int z = 0; z < ph; z++)
+		for (int x = 0; x < pw; x++) {
+			const int fx = t->edge + x, fz = t->edge + z;
+			const Terrain::Tile* tile = t->getTile(fx, fz);
+			if (!tides.tidal(fx, fz) || !tile->fullOfWater || tile->slopedWater)
+				continue;
+			const float bed = std::min({ t->getVertex(fx, fz), t->getVertex(fx + 1, fz), t->getVertex(fx, fz + 1), t->getVertex(fx + 1, fz + 1) });
+			tidalTiles.push_back({ z * pw + x, tile->waterLevel, bed, 255 });
+		}
+	printf("ENVIRONMENT tides: %zu tidal tiles\n", tidalTiles.size());
+}
+
+float ServerEnvironment::tidalDepthAt(const Vector3& p, float ahead) const
+{
+	const Terrain* t = Server::instance ? Server::instance->terrain : nullptr;
+	if (!tidesOn() || !t || !tides.any() || p.x < 0.0f || p.z < 0.0f)
+		return -1000.0f;
+	const int fx = t->edge + (int)(p.x / 5.0f), fz = t->edge + (int)(p.z / 5.0f);
+	const Terrain::Tile* tile = t->getTile(fx, fz);
+	if (!tile || !tile->fullOfWater || tile->slopedWater || !tides.tidal(fx, fz))
+		return -1000.0f;
+	float shapes[TIDE_REGIONS];
+	TideShapes(tides, settings, Server::instance->timeManager.currentTime + ahead, shapes);
+	return tile->waterLevel + tides.offset(fx, fz, shapes) - t->getHeight(p.x, p.z);
+}
+
+bool ServerEnvironment::tideRising(const Vector3& p) const
+{
+	const Terrain* t = Server::instance ? Server::instance->terrain : nullptr;
+	if (!tidesOn() || !t || !tides.any())
+		return false;
+	const int fx = t->edge + (int)(std::max(p.x, 0.0f) / 5.0f), fz = t->edge + (int)(std::max(p.z, 0.0f) / 5.0f);
+	int r = 0;
+	if (fx < tides.width && fz < tides.height && tides.region[(size_t)fz * tides.width + fx] < TIDE_REGIONS)
+		r = tides.region[(size_t)fz * tides.width + fx];
+	return TideShapeRate(settings, Server::instance->timeManager.currentTime, tides.lag[r]) > 0.0f;
+}
+
+void ServerEnvironment::sendTide(Server& server, NetLink* only)
+{
+	if (!tidesOn() && !tideSent)
+		return;
+	NetPacketWriter msg(NETCLIMSG_TIDE);
+	msg.writeUint8(tidesOn() ? 1 : 0);
+	// the clock the tide runs by (also without day and night) and the moon
+	msg.writeUint16((uint16_t)settings.dayLengthMin);
+	msg.writeUint8((uint8_t)settings.startHour);
+	msg.writeFloat(settings.dayShift);
+	msg.writeUint8((uint8_t)settings.startSeason);
+	msg.writeUint8((uint8_t)settings.moonPhase);
+	msg.writeFloat(settings.moonStart);
+	msg.writeFloat(settings.tideRange);
+	msg.writeFloat(settings.tideLag);
+	for (int r = 0; r < TIDE_REGIONS; r++) {
+		msg.writeFloat(settings.tideRegionRange[r]);
+		msg.writeFloat(settings.tideRegionLag[r]);
+	}
+	// (what the clients were told last: the test's)
+	tideStats.sent++;
+	tideStats.sentOn = tidesOn() ? 1 : 0;
+	tideStats.sentRange = settings.tideRange;
+	if (only)
+		only->send(msg);
+	else
+		for (NetLink* link : server.clientLinks)
+			link->send(msg);
+}
+
+void ServerEnvironment::sendTideOff(Server& server)
+{
+	// (the settings with the switch off: sendTide sends them whatever it was before)
+	tideSent = true;
+	sendTide(server);
+	tideSent = false;
+}
+
+void ServerEnvironment::sendPending(Server& server)
+{
+	if (tidesOn() && !tideSent) {
+		sendTide(server);
+		tideSent = true;
+	}
+	if (windOn() && !windSent)
+		sendWind(server);
+	// (the day, the sun and the weather too: a game paused from its start had shown the save's
+	// light at noon whatever its hour)
+	if (enabled() && !environmentSent) {
+		send(server);
+		environmentSent = true;
+	}
+}
+
+void ServerEnvironment::updateTides(Server& server)
+{
+	Terrain* t = server.terrain;
+	if (!tidesOn()) {
+		// (switched off: the sea at the map's level again)
+		if (t && t->tide) {
+			t->tide.reset();
+			t->revision++;
+			tidesPrepared = false;
+		}
+		if (tideSent)
+			sendTideOff(server);
+		return;
+	}
+	const float now = server.timeManager.currentTime;
+	if (tidesPrepared && nextTideUpdate >= 0.0f && now < nextTideUpdate)
+		return;
+	nextTideUpdate = now + 1.0f;
+	if (!tidesPrepared)
+		prepareTides(server);
+	if (!tideSent) {
+		sendTide(server);
+		tideSent = true;
+	}
+	if (!tides.any() || !server.tiles)
+		return;
+	TideShapes(tides, settings, now, t->tideShape);
+	const auto [pw, ph] = t->getNumPlayableTiles();
+	const int stride = t->width + 1;
+	// the tiles whose water crossed a depth that counts: looked at again by the path finding
+	for (TidalTile& tt : tidalTiles) {
+		const int x = tt.tile % pw, z = tt.tile / pw;
+		const float depth = tt.level + t->tideOffset(t->edge + x, t->edge + z) - tt.bed;
+		const uint8_t cls = depth < TIDE_BOAT_DRAFT ? 1 : depth > TIDE_WADE_DEPTH ? 2 : 0;
+		if (cls != tt.cls) {
+			if (tt.cls != 255) {
+				t->changedVertices.push_back((t->edge + z + 1) * stride + t->edge + x + 1);
+				tideStats.tilesChanged++;
+			}
+			tt.cls = cls;
+		}
+	}
+	for (int r = 0; r < tides.regions; r++)
+		tideStats.lowest = std::min(tideStats.lowest, tides.range[r] * t->tideShape[r]);
+	// the path finding's cost of the flats (buildPathCost: again only when it changed)
+	buildPathCost();
+	// who is on the tidal water: the boats aground, the land units cut off
+	const int hp = server.gameSet->items.names.getIndex("Hit Points");
+	struct Hit { SrvGORef obj; float frac; };
+	std::vector<Hit> hits;
+	std::set<uint32_t> swimming, stuck;
+	int wading = 0;
+	for (const TidalTile& tt : tidalTiles) {
+		if (server.tiles[tt.tile].objList.empty())
+			continue;
+		const int x = tt.tile % pw, z = tt.tile / pw;
+		const float level = tt.level + t->tideOffset(t->edge + x, t->edge + z);
+		for (const auto& ref : server.tiles[tt.tile].objList) {
+			ServerGameObject* o = ref.getFrom<Server>();
+			if (!o || o->deleted || (o->flags & CommonGameObject::fTerminated) || o->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER
+				|| (hp >= 0 && o->getItem(hp) <= 0.0f))
+				continue;
+			const float depth = level - t->getHeight(o->position.x, o->position.z);
+			if (o->blueprint->canWalkOnWater()) {
+				// aground: stopped, held until the water is back (10 cm over the draft)
+				const bool was = aground.count(o->id) != 0;
+				if (depth < TIDE_BOAT_DRAFT || (was && depth < TIDE_BOAT_DRAFT + 0.1f)) {
+					stuck.insert(o->id);
+					if (o->movementController.isMoving())
+						o->stopMovement();
+				}
+				continue;
+			}
+			if (t->frozenAt(t->edge + x, t->edge + z))
+				continue; // (on the ice)
+			const uint8_t hardy = waterHardiness(o->blueprint);
+			const uint8_t k = kindOf(o->blueprint);
+			const float limit = k == K_UNDEAD ? TIDE_UNDEAD_DEPTH : TIDE_DROWN_DEPTH;
+			if (depth <= limit) {
+				if (depth > 0.05f)
+					wading++;
+				continue;
+			}
+			if (hardy == WATER_UNHARMED)
+				continue;
+			const bool machine = hardy == WATER_MACHINE || k == K_MACHINE;
+			hits.push_back({ o, machine ? MACHINE_SINK * 0.5f : k == K_UNDEAD ? 0.1f : 0.05f });
+			swimming.insert(o->id);
+			tideStats.swimSeconds++;
+			// swimming out to the nearest land it can stand on (not a formation's member: its
+			// formation leads it; machines and the huge can't swim)
+			const bool member = o->parent && o->parent->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION;
+			if (member || machine || hardy != WATER_ANY)
+				continue;
+			const float speed = o->computeSpeed() * SWIM_SHARE;
+			if (speed < 0.05f)
+				continue;
+			auto standable = [&](const Vector3& q) {
+				const int qx = (int)std::floor(q.x / 5.0f), qz = (int)std::floor(q.z / 5.0f);
+				if (qx < 0 || qz < 0 || qx >= pw || qz >= ph || MovementController::isTileBlocked(o->blueprint, qx, qz))
+					return false;
+				const int fx = t->edge + qx, fz = t->edge + qz;
+				const Terrain::Tile* tile = t->getTile(fx, fz);
+				return !tile->fullOfWater || !tides.tidal(fx, fz)
+					|| tile->waterLevel + t->tideOffset(fx, fz) - t->getHeight(q.x, q.z) <= 0.5f * limit;
+			};
+			Vector3 dir(1, 0, 0);
+			float best = 1e30f;
+			for (int a = 0; a < 8; a++) {
+				const float angle = a * 0.785398163f;
+				const Vector3 d(dm::cos(angle), 0, dm::sin(angle));
+				for (int step = 1; step <= 40 && step * 1.5f < best; step++)
+					if (standable(o->position + d * (step * 1.5f))) {
+						best = step * 1.5f;
+						dir = d;
+						break;
+					}
+			}
+			if (best > 1e29f)
+				continue; // (nowhere to go within 60 m: it treads water)
+			const float travel = std::min(speed * 1.5f, best + 1.0f);
+			Vector3 to = o->position + dir * travel;
+			to.y = t->getHeightEx(to.x, to.z, false);
+			CurrentLeg(server, o, to, travel / 1.5f, true);
+		}
+	}
+	tideStats.wadeSeconds += wading;
+	// out of the water: on their way (an idle one stops)
+	for (uint32_t id : tideSwimmers)
+		if (!swimming.count(id)) {
+			tideStats.swamOut++;
+			if (ServerGameObject* o = server.findObject(id); o && !o->deleted && !(o->flags & CommonGameObject::fTerminated) && !o->movementController.isMoving())
+				o->stopMovement();
+		}
+	tideSwimmers = std::move(swimming);
+	aground = std::move(stuck);
+	tideStats.agroundSeconds += (int)aground.size();
+	tideStats.agroundMost = std::max(tideStats.agroundMost, (int)aground.size());
+	if (trace && (int)now % 30 == 0)
+		printf("ENVIRONMENT t=%.0f tide: %.2f m (region 0), %zu swimming, %zu boats aground, %d wading\n", now,
+			tides.range[0] * t->tideShape[0], tideSwimmers.size(), aground.size(), wading);
+	for (auto& [ref, frac] : hits)
+		if (ServerGameObject* o = ref.get()) {
+			const bool wasAlive = hp >= 0 && o->getItem(hp) > 0.0f;
+			damage(server, o, frac, "drowned in the tide");
+			if (ServerGameObject* u = ref.get(); wasAlive && (!u || u->getItem(hp) <= 0.0f)) {
+				stats.drowned++;
+				tideStats.drowned++;
+				countDeath(o, 2);
+				tideSwimmers.erase(o->id);
+			}
+		}
+}
+
 void ServerEnvironment::updateIceHoles(Server& server)
 {
 	if (!holesOnTerrain) {
@@ -1216,11 +1515,24 @@ float ServerEnvironment::winterAhead(float now, int* severity) const
 {
 	if (!settings.seasons)
 		return 0.0f;
+	*severity = settings.severity[3] == 3 ? (resolvedYear >= 0 ? resolvedSeverity[3] : 1) : settings.severity[3];
+	if (settings.unevenSeasons()) {
+		// (the climate's winter: its own length; none in the tropics)
+		const float length = settings.seasonShare[3] * 4.0f * settings.seasonLengthS();
+		if (length <= 0.0f)
+			return 0.0f;
+		float into = 0.0f;
+		const int season = settings.seasonAt(EnvYearFraction(settings, now), &into);
+		if (season == 3)
+			return (1.0f - into) * length;
+		if (season == 2 && into >= 0.5f)
+			return length;
+		return 0.0f;
+	}
 	const float length = settings.seasonLengthS();
 	const float elapsed = settings.seasonsElapsed(now);
 	const float into = elapsed - std::floor(elapsed); // the share of the season gone
 	const int season = ((int)std::floor(elapsed) + settings.startSeason) % 4;
-	*severity = settings.severity[3] == 3 ? (resolvedYear >= 0 ? resolvedSeverity[3] : 1) : settings.severity[3];
 	if (season == 3)
 		return (1.0f - into) * length;
 	if (season == 2 && into >= 0.5f)
@@ -1322,7 +1634,23 @@ void ServerEnvironment::sendWind(Server& server, NetLink* only)
 float ServerEnvironment::waterTarget() const
 {
 	float target = WEATHER_WATER[state.weather] * (state.severity == 0 ? 0.5f : state.severity == 2 ? 1.6f : 1.0f);
-	if (state.ice > 0.5f)
+	if (climate.active()) {
+		// the climate's: the rain's rise times its factor and the forest's damping; the annual
+		// flood from upstream (whatever the local weather); the spring's snowmelt by the winter's snow
+		target *= climate.rainFlood * (target > 0.0f ? climate.floodDamp : 1.0f);
+		if (state.ice > 0.5f)
+			target = std::min(target, 0.0f);
+		// (a river fed from upstream: the local drought doesn't lower it, its storms still raise it)
+		if (climate.annualRiseM > 0.0f)
+			target = std::max(target, 0.0f);
+		target += ClimateAnnualRise(climate, state.yearFraction);
+		if (climate.snowmeltM > 0.0f && state.season == 0 && winterSnow > 0.0f) {
+			float into = 0.0f;
+			settings.seasonAt(state.yearFraction, &into);
+			target += climate.snowmeltM * climate.floodDamp * winterSnow * dm::sin(3.14159265f * std::clamp(into, 0.0f, 1.0f));
+		}
+	}
+	else if (state.ice > 0.5f)
 		target = std::min(target, 0.0f);
 	if (forceWaterRise > -999.0f)
 		target = forceWaterRise;
@@ -1379,13 +1707,73 @@ void ServerEnvironment::damage(Server& server, ServerGameObject* obj, float frac
 		obj->sendEvent(evt);
 }
 
+const float* ServerEnvironment::weightsFor(int season) const
+{
+	season = std::clamp(season, 0, 3);
+	return climate.active() ? climate.weights[season] : WEATHER_WEIGHTS[season];
+}
+
+void ServerEnvironment::resolveClimate(Server& server)
+{
+	climateKnown = true;
+	climate = ClimateProfile();
+	settings.climateClass = 0;
+	for (float& s : settings.seasonShare)
+		s = 0.25f;
+	settings.seasonAnchor = 0.0f;
+	// (only with the seasons: the climate is the seasons' weather; a game with day and night
+	// alone keeps the classic clock and temperature)
+	if (!settings.seasons || settings.climate == CLIMATE_CLASSIC || settings.climate < 0 || !server.terrain)
+		return;
+	climate = MapClimate(server, settings.latitude, settings.climate);
+	settings.climateClass = climate.cls;
+	for (int s = 0; s < 4; s++)
+		settings.seasonShare[s] = climate.share[s];
+	settings.seasonAnchor = climate.anchor;
+	printf("ENVIRONMENT climate: %s\n", climate.describe().c_str());
+}
+
+ClimateProfile ServerEnvironment::MapClimate(Server& server, float latitude, int climateSetting)
+{
+	// (the cells they mark and their count: the idmap's order doesn't matter)
+	std::vector<std::pair<float, float>> trees;
+	for (const auto& [id, cobj] : server.idmap)
+		if (const ServerGameObject* obj = (const ServerGameObject*)cobj; obj && !obj->deleted && obj->blueprint && obj->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && ContainsCI(obj->blueprint->name, "tree"))
+			trees.emplace_back(obj->position.x, obj->position.z);
+	const ClimateInputs in = MeasureClimate(server.terrain, trees, latitude);
+	return DeriveClimate(in, climateSetting >= 1 && climateSetting < CLIMATE_COUNT ? climateSetting : CLIMATE_AUTO);
+}
+
+void ServerEnvironment::setClimate(Server& server, const ClimateProfile& p)
+{
+	climate = p;
+	climateKnown = true;
+	settings.climateClass = p.cls;
+	for (int s = 0; s < 4; s++)
+		settings.seasonShare[s] = p.share[s];
+	settings.seasonAnchor = p.anchor;
+	nextUpdate = server.timeManager.currentTime;
+	send(server);
+}
+
+float ServerEnvironment::harvestFactor(const Vector3& pos) const
+{
+	if (fertileUntil.empty() || gridW <= 0)
+		return 1.0f;
+	const int tx = (int)(pos.x / 5.0f), tz = (int)(pos.z / 5.0f);
+	if (tx < 0 || tz < 0 || tx >= gridW || tz >= gridH)
+		return 1.0f;
+	return fertileUntil[(size_t)tz * gridW + tx] > state.time ? FERTILE_HARVEST : 1.0f;
+}
+
 void ServerEnvironment::pickWeather(Server& server, float now)
 {
 	const int season = state.season;
+	const float* seasonWeights = weightsFor(season);
 	float weights[WEATHER_COUNT];
 	float total = 0.0f;
 	for (int w = 0; w < WEATHER_COUNT; w++) {
-		float wt = settings.seasons ? WEATHER_WEIGHTS[season][w] : (w == WEATHER_CLEAR ? 1.0f : 0.0f);
+		float wt = settings.seasons ? seasonWeights[w] : (w == WEATHER_CLEAR ? 1.0f : 0.0f);
 		// (custom: only the weathers allowed in this game)
 		if (!settings.weatherAllowed(w))
 			wt = 0.0f;
@@ -1695,6 +2083,14 @@ void ServerEnvironment::applyFloods(Server& server)
 		if (depth <= 0.1f)
 			continue;
 		stats.floodedTiles++;
+		// (the annual flood leaves its silt: the farmland it covered yields more for a year)
+		if (climate.annualRiseM > 0.0f && ClimateAnnualRise(climate, state.yearFraction) > 0.3f) {
+			if (fertileUntil.size() != (size_t)gridW * gridH)
+				fertileUntil.assign((size_t)gridW * gridH, -1.0f);
+			if (fertileUntil[ft.tile] < state.time)
+				stats.fertileTiles++;
+			fertileUntil[ft.tile] = state.time + 4.0f * settings.seasonLengthS();
+		}
 		auto& tile = server.tiles[ft.tile];
 		if (ServerGameObject* b = tile.building.getFrom<Server>(); b && !b->deleted && buildingsDone.insert(b->id).second)
 			hits.push_back({ b, 0.0015f * std::min(depth, 2.0f), nullptr });
@@ -1756,6 +2152,7 @@ void ServerEnvironment::update(Server& server)
 	if (!server.getLevel() || !server.gameSet || !server.terrain)
 		return;
 	updateWind(server);
+	updateTides(server);
 	// without day and night and the seasons: only the game's sky, once, for the clients to draw
 	if (!enabled()) {
 		if (!skySent) {
@@ -1771,15 +2168,26 @@ void ServerEnvironment::update(Server& server)
 	nextUpdate = now + 1.0f;
 	if (!started)
 		startClock(now);
+	if (!climateKnown)
+		resolveClimate(server);
 	state.time = now;
 	state.dayFraction = EnvDayFraction(settings, now);
 	state.yearFraction = EnvYearFraction(settings, now);
 
 	if (settings.seasons) {
-		const int absSeason = (int)std::floor(settings.seasonsElapsed(now)) + settings.startSeason;
-		state.season = absSeason % 4;
-		if (absSeason / 4 != resolvedYear) {
-			resolvedYear = absSeason / 4;
+		int year;
+		if (settings.unevenSeasons()) {
+			// (the climate's calendar: its seasons by their shares; a new year at the year fraction's 0)
+			year = (int)std::floor(settings.startSeasonFraction() + settings.yearShift + now / (4.0f * settings.seasonLengthS()));
+			state.season = settings.seasonAt(state.yearFraction);
+		}
+		else {
+			const int absSeason = (int)std::floor(settings.seasonsElapsed(now)) + settings.startSeason;
+			state.season = absSeason % 4;
+			year = absSeason / 4;
+		}
+		if (year != resolvedYear) {
+			resolvedYear = year;
 			for (int s = 0; s < 4; s++)
 				resolvedSeverity[s] = settings.severity[s] == 3 ? SimRand() % 3 : settings.severity[s];
 		}
@@ -1794,7 +2202,7 @@ void ServerEnvironment::update(Server& server)
 	// gives way at once
 	float lo, hi;
 	const bool outOfSeason = started && settings.seasons && settings.changeRange(lo, hi) && forceWeather < 0
-		&& state.weather >= 0 && state.weather < WEATHER_COUNT && WEATHER_WEIGHTS[state.season][state.weather] <= 0.0f;
+		&& state.weather >= 0 && state.weather < WEATHER_COUNT && weightsFor(state.season)[state.weather] <= 0.0f;
 	if (outOfSeason && trace)
 		printf("ENVIRONMENT t=%.0f %s ends with the season (%s)\n", now, WeatherName(state.weather), SeasonName(state.season));
 	if (!started || now >= weatherEnds || outOfSeason) {
@@ -1814,17 +2222,34 @@ void ServerEnvironment::update(Server& server)
 	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, 0.5f, settings.latitude);
 	{
 		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
-		const float x = state.yearFraction * 4.0f - 0.5f;
-		const int i = (int)std::floor(x);
-		const float f = x - i;
-		const float a = means[(i % 4 + 4) % 4], b = means[((i + 1) % 4 + 4) % 4];
-		float target = a + (b - a) * (1.0f - dm::cos(PI * f)) * 0.5f;
 		const float scale = SEVERITY_SCALE[std::clamp(state.severity, 0, 2)];
-		target = 11.0f + (target - 11.0f) * scale;
-		target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
-		// no hotter than 40 degrees (a harsh summer's heatwave in the afternoon would reach 48):
-		// the game's lands are temperate
-		target = std::min(target, 40.0f);
+		float target;
+		if (climate.active()) {
+			// the climate's season means through its seasons' middles, spread by the severity
+			// around its year's mean
+			float yearMean = 0.0f, total = 0.0f;
+			for (int s = 0; s < 4; s++) {
+				yearMean += climate.meanC[s] * climate.share[s];
+				total += climate.share[s];
+			}
+			yearMean = total > 0.0f ? yearMean / total : 11.0f;
+			target = ClimateCurve(climate.share, climate.anchor, state.yearFraction, climate.meanC);
+			target = yearMean + (target - yearMean) * scale;
+			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			target = std::min(target, climate.maxC);
+		}
+		else {
+			const float x = state.yearFraction * 4.0f - 0.5f;
+			const int i = (int)std::floor(x);
+			const float f = x - i;
+			const float a = means[(i % 4 + 4) % 4], b = means[((i + 1) % 4 + 4) % 4];
+			target = a + (b - a) * (1.0f - dm::cos(PI * f)) * 0.5f;
+			target = 11.0f + (target - 11.0f) * scale;
+			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			// no hotter than 40 degrees (a harsh summer's heatwave in the afternoon would reach 48):
+			// the game's lands are temperate
+			target = std::min(target, 40.0f);
+		}
 		temperatureTarget = target;
 		// the day's swing (none without day and night: the season's temperature all day); its
 		// size follows the clouds and the fog, which change gradually
@@ -1853,7 +2278,7 @@ void ServerEnvironment::update(Server& server)
 			temperatureBase += (target - temperatureBase) * (1.0f - dm::exp(-dt / std::clamp(settings.seasonLengthS() / 20.0f, 10.0f, 90.0f)));
 		}
 		baseKnown = true;
-		state.temperatureC = std::min(temperatureBase + swing, 40.0f);
+		state.temperatureC = std::min(temperatureBase + swing, climate.active() ? climate.maxC : 40.0f);
 	}
 	snapTemperature = false;
 	const float T = state.temperatureC;
@@ -1892,7 +2317,21 @@ void ServerEnvironment::update(Server& server)
 		state.wetness = std::clamp(state.wetness, 0.0f, 1.0f);
 		state.snowCover = std::clamp(state.snowCover, 0.0f, 1.0f);
 		state.ice = std::clamp(state.ice, 0.0f, 1.0f);
-		state.waterRise = Approach(state.waterRise, waterTarget(), 0.008f, 0.004f);
+		if (climate.active()) {
+			// (the forest's floods rise and fall more slowly; the winter's snow for the melt)
+			// (and the annual flood as fast as its curve goes, however short the year)
+			const float rate = 0.5f + 0.5f * climate.floodDamp;
+			const float annualStep = climate.annualRiseM > 0.0f
+				? 1.2f * std::fabs(ClimateAnnualRise(climate, state.yearFraction + dt / (4.0f * settings.seasonLengthS())) - ClimateAnnualRise(climate, state.yearFraction))
+				: 0.0f;
+			state.waterRise = Approach(state.waterRise, waterTarget(), std::max(0.008f * rate, annualStep), std::max(0.004f * rate, annualStep));
+			if (state.season == 3)
+				winterSnow = std::max(winterSnow, state.snowCover);
+			else if (state.season == 1)
+				winterSnow = 0.0f;
+		}
+		else
+			state.waterRise = Approach(state.waterRise, waterTarget(), 0.008f, 0.004f);
 		// (test runs: held as forced, a flood's level at once)
 		if (forceSnowCover >= 0.0f)
 			state.snowCover = forceSnowCover;
@@ -1979,6 +2418,11 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	// the lobby's Clear Fog Of War (on: the clients show everything, no fog of war)
 	msg.writeUint8(Server::clearFogOfWar ? 1 : 0);
 	msg.writeUint8(settings.weatherCover < 0 ? 255 : (uint8_t)settings.weatherCover);
+	// the climate's calendar (classic: 0 and the even year)
+	msg.writeUint8((uint8_t)settings.climateClass);
+	for (int s = 0; s < 4; s++)
+		msg.writeFloat(settings.seasonShare[s]);
+	msg.writeFloat(settings.seasonAnchor);
 	state.write(msg);
 	if (only)
 		only->send(msg);
@@ -1988,6 +2432,8 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	sendCharred(server, only);
 	sendFireShares(server, only);
 	sendWind(server, only);
+	if (only && tidesOn())
+		sendTide(server, only);
 	// (a client joining: the holes in the ice; the others get them as they change)
 	if (only && !holes.empty())
 		sendIceHoles(server, only);
@@ -2064,6 +2510,31 @@ std::string ServerEnvironment::saveText() const
 	if (!iceSwimmers.empty()) {
 		o << "iceswim";
 		for (uint32_t id : iceSwimmers)
+			o << ' ' << id;
+		o << '\n';
+	}
+	// the climate worked out when the game started (a save from before it, or a classic game: none)
+	if (climateKnown && climate.active()) {
+		o << "climate " << climate.toText() << '\n';
+		o << "climatestate " << winterSnow << '\n';
+		if (!fertileUntil.empty() && gridW > 0) {
+			o << "fertile " << gridW << ' ' << gridH;
+			for (size_t i = 0; i < fertileUntil.size(); i++)
+				if (fertileUntil[i] > state.time)
+					o << ' ' << i << ' ' << fertileUntil[i];
+			o << '\n';
+		}
+	}
+	// the tide's swimmers and the boats aground (a save from before the tides: none)
+	if (!tideSwimmers.empty()) {
+		o << "tideswim";
+		for (uint32_t id : tideSwimmers)
+			o << ' ' << id;
+		o << '\n';
+	}
+	if (!aground.empty()) {
+		o << "aground";
+		for (uint32_t id : aground)
 			o << ' ' << id;
 		o << '\n';
 	}
@@ -2154,9 +2625,42 @@ void ServerEnvironment::loadText(const std::string& text)
 			while (l >> id)
 				iceSwimmers.insert(id);
 		}
+		else if (tag == "tideswim" || tag == "aground") {
+			uint32_t id;
+			while (l >> id)
+				(tag == "aground" ? aground : tideSwimmers).insert(id);
+		}
 		else if (tag == "lodging" || tag == "lodger")
 			lodging.loadLine(tag, line);
+		else if (tag == "climate") {
+			std::string rest;
+			std::getline(l, rest);
+			if (climate.fromText(rest)) {
+				climateKnown = true;
+				settings.climateClass = climate.cls;
+				for (int s = 0; s < 4; s++)
+					settings.seasonShare[s] = climate.share[s];
+				settings.seasonAnchor = climate.anchor;
+			}
+		}
+		else if (tag == "climatestate")
+			l >> winterSnow;
+		else if (tag == "fertile") {
+			int w = 0, h = 0;
+			l >> w >> h;
+			if (w > 0 && h > 0 && w * h < (1 << 26)) {
+				fertileUntil.assign((size_t)w * h, -1.0f);
+				size_t i;
+				float until;
+				while (l >> i >> until)
+					if (i < fertileUntil.size())
+						fertileUntil[i] = until;
+			}
+		}
 	}
+	// (a game that had started without a climate line: classic, as it was saved)
+	if (started)
+		climateKnown = true;
 }
 
 void ServerEnvironment::debugSet(Server& server, const std::string& name, float value)
@@ -2182,6 +2686,12 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		const float current = frac(settings.startHour / 24.0f + settings.dayShift + now / settings.dayLengthS());
 		settings.dayShift = frac(settings.dayShift + std::clamp(value, 0.0f, 24.0f) / 24.0f - current);
 	}
+	else if (name == "season" && settings.unevenSeasons()) {
+		// (the climate's calendar: the season's start, and on into it by the fraction)
+		const int s = std::clamp((int)value, 0, 3);
+		const float target = ClimateSeasonStart(settings.seasonShare, settings.seasonAnchor, s) + (value - s) * settings.seasonShare[s];
+		settings.yearShift = frac(settings.yearShift + target - EnvYearFraction(settings, now));
+	}
 	else if (name == "season") {
 		const float current = frac(settings.startSeason * 0.25f + settings.yearShift + now / (4.0f * settings.seasonLengthS()));
 		settings.yearShift = frac(settings.yearShift + std::clamp(value, 0.0f, 4.0f) / 4.0f - current);
@@ -2202,6 +2712,25 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		if (name == SEVERITY_NAMES[s] && settings.severity[s] != 3)
 			resolvedSeverity[s] = settings.severity[s];
 	printf("ENVIRONMENT debug t=%.0f: %s = %g\n", now, name.c_str(), value);
+	// the tides: their map again for a new range and the settings to the clients at once (also
+	// while paused: the debug panel's switch and range show what the server has); any other
+	// change: their clock and moon to the clients
+	nextTideUpdate = -1.0f;
+	if (name.compare(0, 4, "tide") == 0) {
+		tidesPrepared = false;
+		tideSent = false;
+		if (tidesOn())
+			updateTides(server);
+		else {
+			if (server.terrain && server.terrain->tide) {
+				server.terrain->tide.reset();
+				server.terrain->revision++;
+			}
+			sendTideOff(server);
+		}
+	}
+	else if (tidesOn())
+		sendTide(server);
 	if (!enabled()) {
 		// all off: the map's own look, open water, full sight
 		if (server.terrain && server.terrain->waterFrozen) {

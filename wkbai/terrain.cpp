@@ -5,6 +5,7 @@
 #include "terrain.h"
 #include "MapFolder.h"
 #include "Environment.h"
+#include "Tide.h"
 #include "file.h"
 #include "util/util.h"
 #include "util/DetMath.h"
@@ -35,7 +36,68 @@ float Terrain::getHeight(float ipx, float ipy) const {
 	float h5 = h1 * (1.0f - qx) + h2 * qx;
 	float h6 = h3 * (1.0f - qx) + h4 * qx;
 	float hr = h5 * (1.0f - qy) + h6 * qy;
+	if (adaptiveDiagonals) {
+		// wkbai's own maps: the drawn triangles' height (tileCut02), so that what stands on a cliff's
+		// cut corner stands on the ground drawn there (plain products and sums: the same everywhere)
+		if (CutAlong02(h1, h2, h4, h3))
+			return qx >= qy ? h1 + (h2 - h1) * qx + (h4 - h2) * qy : h1 + (h3 - h1) * qy + (h4 - h3) * qx;
+		return qx + qy <= 1.0f ? h1 + (h2 - h1) * qx + (h3 - h1) * qy : h4 + (h3 - h4) * (1.0f - qx) + (h2 - h4) * (1.0f - qy);
+	}
 	return hr;
+}
+
+float Terrain::TileRise(float a, float b, float c, float d, bool adaptive)
+{
+	const float hi = std::max(std::max(a, b), std::max(c, d)), lo = std::min(std::min(a, b), std::min(c, d));
+	if (!adaptive)
+		return hi - lo;
+	// the lowest corner (the first of equals)
+	const float h[4] = { a, b, c, d };
+	int low = 0;
+	for (int k = 1; k < 4; k++)
+		if (h[k] < h[low])
+			low = k;
+	// left alone by the cut (not on its diagonal): the rise of the triangle without it
+	const bool cut02 = CutAlong02(a, b, c, d);
+	if (cut02 ? (low == 0 || low == 2) : (low == 1 || low == 3))
+		return hi - lo;
+	float thi = -1e30f, tlo = 1e30f;
+	for (int k = 0; k < 4; k++)
+		if (k != low) {
+			thi = std::max(thi, h[k]);
+			tlo = std::min(tlo, h[k]);
+		}
+	return thi - tlo;
+}
+
+int Terrain::flatHalf(int x, int z, int* apart) const
+{
+	if (!adaptiveDiagonals)
+		return -1;
+	const float h[4] = { getVertex(x, z), getVertex(x + 1, z), getVertex(x + 1, z + 1), getVertex(x, z + 1) };
+	const float hi = std::max(std::max(h[0], h[1]), std::max(h[2], h[3])), lo = std::min(std::min(h[0], h[1]), std::min(h[2], h[3]));
+	if (hi - lo <= 5.0f)
+		return -1; // not a cliff tile
+	const bool cut02 = CutAlong02(h[0], h[1], h[2], h[3]);
+	// the corners off the cut's diagonal, each alone in its triangle: the one far below or above
+	// the other three, those three nearly level, is the cliff's; the triangle of the others flat
+	const int offs[2] = { cut02 ? 1 : 0, cut02 ? 3 : 2 };
+	for (const int e : offs) {
+		float thi = -1e30f, tlo = 1e30f;
+		for (int k = 0; k < 4; k++)
+			if (k != e) {
+				thi = std::max(thi, h[k]);
+				tlo = std::min(tlo, h[k]);
+			}
+		if (thi - tlo > std::max(1.0f, 0.25f * (hi - lo)))
+			continue;
+		if (apart)
+			*apart = e;
+		// the triangle without corner e: cut 1-3 (0 3 1, 1 3 2): without 2 the first, without 0
+		// the second; cut 0-2 (0 3 2, 0 2 1): without 1 the first, without 3 the second
+		return cut02 ? (e == 1 ? 0 : 1) : (e == 2 ? 0 : 1);
+	}
+	return -1;
 }
 
 float Terrain::getSmoothHeight(float ipx, float ipz) const
@@ -52,7 +114,66 @@ float Terrain::getSmoothHeight(float ipx, float ipz) const
 	float row[4];
 	for (int k = -1; k <= 2; k++)
 		row[k + 1] = spline(at(ix - 1, iz + k), at(ix, iz + k), at(ix + 1, iz + k), at(ix + 2, iz + k), fx);
-	return spline(row[0], row[1], row[2], row[3], fz);
+	const float smooth = spline(row[0], row[1], row[2], row[3], fz);
+	if (!adaptiveDiagonals)
+		return smooth;
+	const float w = cornerCutWeight(gx, gz);
+	if (w <= 0)
+		return smooth;
+	// the tile's flat triangle under the point, as drawn (tileCut02)
+	const int tx = std::clamp(ix, 0, (int)width - 1), tz = std::clamp(iz, 0, (int)height - 1);
+	const float u = std::clamp(gx - tx, 0.0f, 1.0f), v = std::clamp(gz - tz, 0.0f, 1.0f);
+	const float a = at(tx, tz), b = at(tx + 1, tz), c = at(tx + 1, tz + 1), d = at(tx, tz + 1);
+	float flat;
+	if (tileCut02(tx, tz))
+		flat = u >= v ? a + (b - a) * u + (c - b) * v : a + (d - a) * v + (c - d) * u;
+	else
+		flat = u + v <= 1 ? a + (b - a) * u + (d - a) * v : c + (d - c) * (1 - u) + (b - c) * (1 - v);
+	return smooth + (flat - smooth) * w;
+}
+
+bool Terrain::tileCut02(int x, int z) const
+{
+	if (!adaptiveDiagonals)
+		return false;
+	// (a margin in CutAlong02, so that near-equal diagonals keep the original's cut)
+	return CutAlong02(getVertex(x, z), getVertex(x + 1, z), getVertex(x + 1, z + 1), getVertex(x, z + 1));
+}
+
+float Terrain::cornerCutVertex(int x, int z) const
+{
+	if (!adaptiveDiagonals)
+		return 0.0f;
+	// the most twisted of the four tiles around the vertex: a + c - b - d is 0 for a flat or
+	// evenly sloping tile and for a cliff along one of its sides, the cliff's height for one with a
+	// corner cut off
+	float w = 0;
+	for (int tz = z - 1; tz <= z; tz++)
+		for (int tx = x - 1; tx <= x; tx++) {
+			if (tx < 0 || tz < 0 || tx >= (int)width || tz >= (int)height)
+				continue;
+			const float twist = std::abs(getVertex(tx, tz) + getVertex(tx + 1, tz + 1) - getVertex(tx + 1, tz) - getVertex(tx, tz + 1));
+			const float t = std::clamp((twist - 1.5f) / 2.5f, 0.0f, 1.0f);
+			w = std::max(w, t * t * (3 - 2 * t));
+		}
+	return w;
+}
+
+float Terrain::cornerCutWeight(float gx, float gz) const
+{
+	if (!adaptiveDiagonals)
+		return 0.0f;
+	gx = std::clamp(gx, 0.0f, (float)width);
+	gz = std::clamp(gz, 0.0f, (float)height);
+	const int x0 = std::min((int)gx, (int)width - 1), z0 = std::min((int)gz, (int)height - 1);
+	const float u = gx - x0, v = gz - z0;
+	const float w00 = cornerCutVertex(x0, z0), w10 = cornerCutVertex(x0 + 1, z0), w01 = cornerCutVertex(x0, z0 + 1), w11 = cornerCutVertex(x0 + 1, z0 + 1);
+	return (w00 * (1 - u) + w10 * u) * (1 - v) + (w01 * (1 - u) + w11 * u) * v;
+}
+
+float Terrain::tideOffset(int tx, int tz) const
+{
+	return tide ? tide->offset(tx, tz, tideShape) : 0.0f;
 }
 
 bool Terrain::frozenAt(int tx, int tz) const
@@ -176,6 +297,8 @@ void Terrain::readFromFile(const char* filename)
 		const std::string translation = MapFolder::TranslationOf(MapFolder::Resolve(filename));
 		ltttPath = translation.empty() ? "-" : translation;
 	}
+	// wkbai's own maps: tiles cut along the diagonal that fits (drawing only); originals as they were
+	adaptiveDiagonals = MapFolder::IsMapPath(filename) && MapFolder::AdaptiveDiagonalsOf(MapFolder::Resolve(filename));
 	const char* ext = strrchr(loadFrom.c_str(), '.');
 	if (!StrCICompare(ext, ".bcm"))
 		readBCM(loadFrom.c_str());
@@ -1111,8 +1234,11 @@ float Terrain::waterDepthAt(int tx, int tz) const
 
 float Terrain::waterSurfaceAt(float x, float z, const Tile* tile) const
 {
-	if (!tile || !tile->slopedWater || slopedSurface.empty())
+	if (!tile || !tile->slopedWater || slopedSurface.empty()) {
+		if (tile && tide)
+			return tile->waterLevel + tideOffset((int)(edge + x / 5.0f), (int)(edge + z / 5.0f));
 		return tile ? tile->waterLevel : -1.0f;
+	}
 	const float fx = edge + x / 5.0f, fz = edge + z / 5.0f;
 	const int ix = std::clamp((int)std::floor(fx), 0, (int)width - 1), iz = std::clamp((int)std::floor(fz), 0, (int)height - 1);
 	const float u = std::clamp(fx - ix, 0.0f, 1.0f), v = std::clamp(fz - iz, 0.0f, 1.0f);

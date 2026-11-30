@@ -148,6 +148,14 @@ struct ValueEquationResult : ValueDeterminer {
 		// 0 gave Food 0 x infinity = NaN; this small a support takes all the food delivered)
 		if (support && ctx->gameState == Server::instance && Server::instance->environment.fieldsFallow())
 			return std::max(v * Server::instance->environment.supportScale(), 0.001f);
+		// the farmland the annual flood covered (Climate.h, river oasis): more for a year
+		if (farming && ctx->gameState == Server::instance) {
+			const float f = Server::instance->environment.harvestFactor(obj->position);
+			if (f != 1.0f) {
+				Server::instance->environment.stats.fertileHarvests++;
+				return v * f;
+			}
+		}
 		return v;
 	}
 	virtual void parse(GSFileParser &gsf, const GameSet &gs) override {

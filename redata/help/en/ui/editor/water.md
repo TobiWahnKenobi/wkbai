@@ -88,6 +88,8 @@ Each sea region has its own wind, and so its own waves. A map can have up to 8. 
 
 **Add a region** adds one and selects it for the **Surface** brush. Paint a region's sea with **Surface** and **Sea**. Where two regions meet, their waves blend. The first region is also the wind of the seas left automatic, and of the lakes.
 
+In a game with the lobby's [wind](../frontend/skirmish/wind.md) on, the waves run with the game's wind instead, and its strength and the open water upwind set their height and length; the regions still keep apart how far the wind blows over open water, and each has its own [tide](tides.md).
+
 ## Save water design
 
 Writes the design (the surface, waterways, waterfalls and sea regions) for the map that is open now, as `Maps\<map>\<map>.water` in your user folder (shown below the button). This works for the game's own maps too, without changing them. **Save map** also writes the design, under your map's new name ([saving](saving.md#save-map)).

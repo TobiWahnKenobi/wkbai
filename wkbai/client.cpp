@@ -1233,6 +1233,11 @@ void Client::tick()
 					const uint8_t cover = br.readUint8();
 					es.weatherCover = cover == 255 ? -1 : cover;
 				}
+				// the climate's calendar (ServerEnvironment::send)
+				es.climateClass = br.readUint8();
+				for (int s = 0; s < 4; s++)
+					es.seasonShare[s] = br.readFloat();
+				es.seasonAnchor = br.readFloat();
 				environmentSkyKnown = true;
 				environment.read(br);
 				environmentActive = es.active();
@@ -1248,6 +1253,26 @@ void Client::tick()
 						terrain->revision++;
 					}
 				}
+				break;
+			}
+			case NETCLIMSG_TIDE: {
+				// the tides (Tide.h): the settings the level is worked out from (EnvironmentView)
+				EnvironmentSettings& es = environmentSettings;
+				es.tides = br.readUint8() ? 1 : 0;
+				es.dayLengthMin = br.readUint16();
+				es.startHour = br.readUint8();
+				es.dayShift = br.readFloat();
+				es.startSeason = br.readUint8();
+				es.moonPhase = br.readUint8();
+				es.moonStart = br.readFloat();
+				es.tideRange = br.readFloat();
+				es.tideLag = br.readFloat();
+				for (int r = 0; r < 8; r++) {
+					es.tideRegionRange[r] = br.readFloat();
+					es.tideRegionLag[r] = br.readFloat();
+				}
+				tideActive = es.tides != 0;
+				tideSerial++;
 				break;
 			}
 			case NETCLIMSG_WIND: {
@@ -1392,6 +1417,21 @@ void Client::tick()
 				printf("Client: watching the game\n");
 				break;
 			}
+			case NETCLIMSG_MAP_OFFER: {
+				// the host's map (NetMaps.h): the menu asks its player, if this computer lacks it
+				MapOffer o;
+				o.gamePath = br.readStringZ();
+				o.title = br.readStringZ();
+				o.hash = br.readStringZ();
+				const uint32_t low = br.readUint32(), high = br.readUint32();
+				o.bytes = (uint64_t)high << 32 | low;
+				o.serial = mapOffer.serial + 1;
+				mapOffer = o;
+				break;
+			}
+			case NETCLIMSG_MAP_FILE:
+				mapReceiver.add(packet.data.substr(1));
+				break;
 			case NETCLIMSG_LOBBY_STATE: {
 				const uint8_t part = br.readUint8(), parts = br.readUint8();
 				if (part == 0)
@@ -1447,6 +1487,10 @@ void Client::sendTakeSeat(uint32_t playerId) {
 	NetPacketWriter packet(NETSRVMSG_TAKE_SEAT);
 	packet.writeUint32(playerId);
 	serverLink->send(packet);
+}
+
+void Client::sendMapState(uint8_t state, const std::string& hash) {
+	serverLink->send(NetPacket(NetMaps::StatePacket(state, hash)));
 }
 
 void Client::sendLobbyRequest(const std::string& request) {

@@ -43,6 +43,7 @@
 #include "../gfx/ChimneySmoke.h"
 #include "../gfx/BloodDrip.h"
 #include "EnvironmentView.h"
+#include "../Climate.h"
 #include "../TreeModels.h"
 #include "../settings.h"
 #include <nlohmann/json.hpp>
@@ -74,6 +75,7 @@
 #include "../util/FrameStats.h"
 #include "../util/LoadingProgress.h"
 #include "../Wind.h"
+#include "../Tide.h"
 
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
@@ -3105,7 +3107,7 @@ void ClientInterface::drawEnvironmentDebug()
 	// the state now
 	if (on) {
 		const float hour = g_environment.dayFraction * 24.0f;
-		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), SeasonName(st.season),
+		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), ClimateSeasonName(es.climateClass, st.season),
 			st.severity <= 0 ? "gentle" : st.severity == 1 ? "normal" : "harsh", WeatherName(st.weather), FormatTemperature(st.temperatureC, es.tempScale).c_str());
 		ImGui::Text("clouds %.2f (drawn %.2f)  rain %.2f  snowfall %.2f  fog %.2f", st.cloudCover, g_environment.weatherCover, st.rain, st.snowfall, st.fog);
 		ImGui::Text("humidity %.0f%% (the light shafts' strength)", g_environment.humidity * 100.0f);
@@ -3201,7 +3203,7 @@ void ClientInterface::drawEnvironmentDebug()
 	for (int s = 0; s < 4; s++) {
 		if (s)
 			ImGui::SameLine();
-		if (ImGui::Button(SeasonName(s)))
+		if (ImGui::Button(ClimateSeasonName(es.climateClass, s)))
 			send("season", s + 0.05f); // the season's start
 	}
 	static const char* severities[] = { "gentle", "normal", "harsh", "random" };
@@ -3264,12 +3266,17 @@ void ClientInterface::drawEnvironmentDebug()
 		if (ImGui::Checkbox("Wind", &windOn))
 			send("wind", windOn ? 1.0f : 0.0f);
 		ImGui::BeginDisabled(!client->windActive);
-		static const char* const froms[] = { "Random", "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+		// (round the compass; the settings' numbers: 1-8 the main points, 9-16 between them)
+		static const char* const froms[] = { "Random", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
+		static const int fromSetting[17] = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 };
 		static const char* const strengths[] = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" };
-		int from = std::clamp(es.windFrom, 0, 8), strength = std::clamp(es.windStrength, 0, 5);
+		int from = 0, strength = std::clamp(es.windStrength, 0, 5);
+		for (int k = 0; k < 17; k++)
+			if (fromSetting[k] == es.windFrom)
+				from = k;
 		ImGui::SetNextItemWidth(110);
-		if (ImGui::Combo("From", &from, froms, 9))
-			send("windFrom", (float)from);
+		if (ImGui::Combo("From", &from, froms, 17))
+			send("windFrom", (float)fromSetting[from]);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(130);
 		if (ImGui::Combo("Strength", &strength, strengths, 6))
@@ -3280,6 +3287,29 @@ void ClientInterface::drawEnvironmentDebug()
 		ImGui::SameLine();
 		if (ImGui::Checkbox("Effects on the game", &effects))
 			send("windEffects", effects ? 1.0f : 0.0f);
+		ImGui::EndDisabled();
+	}
+	// ebb and tide (Tide.h): on and off, the open coast's range, the level now and its turns
+	{
+		ImGui::Separator();
+		if (g_tide.on)
+			ImGui::Text("tide %+.2f m (%s), springs %.2f; high in %.1f h, low in %.1f h", g_tide.level[0], g_tide.rate[0] > 0.0f ? "rising" : "falling",
+				g_tide.spring, g_tide.nextHigh, g_tide.nextLow);
+		else
+			ImGui::TextDisabled(client->tideActive ? "tides on, but no open sea on this map" : "tides off (the sea at the map's level)");
+		bool tidesOn = client->tideActive;
+		if (ImGui::Checkbox("Tides", &tidesOn))
+			send("tides", tidesOn ? 1.0f : 0.0f);
+		ImGui::BeginDisabled(!client->tideActive);
+		ImGui::SameLine();
+		// (sent once let go: each change works the tide's map out again)
+		static float range = -1.0f;
+		if (!ImGui::IsAnyItemActive() || range < 0.0f)
+			range = es.tideRange < 0.0f ? TIDE_OPEN_RANGE : es.tideRange;
+		ImGui::SetNextItemWidth(160);
+		ImGui::SliderFloat("Open coast's range", &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+		if (ImGui::IsItemDeactivatedAfterEdit())
+			send("tideRange", range);
 		ImGui::EndDisabled();
 	}
 	int scale = es.tempScale;

@@ -1198,6 +1198,8 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 		fwrite(text.data(), 1, text.size(), ai);
 		fclose(ai);
 	}
+	// a host's map this computer plays its copy of (NetMaps.h): the replay uses it again
+	NetMaps::WriteInUse(folder);
 	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
 		const std::string text = simFingerprint();
 		fwrite(text.data(), 1, text.size(), fp);
@@ -3192,7 +3194,8 @@ bool ServerGameObject::canAffordObject(const GameObjBlueprint* blueprint)
 	const float foodReserve = aiController.winterReserve;
 	for (auto [resItem, costItem] : objectCostResourceItems) {
 		float cost = blueprint->getStartingItemValue(costItem);
-		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f))
+		const int r = resItem == Tags::PDITEM_FOOD ? 0 : resItem == Tags::PDITEM_WOOD ? 1 : 2;
+		if (cost > 0.0f && this->getItem(resItem) < cost + (resItem == Tags::PDITEM_FOOD ? foodReserve : 0.0f) + aiController.ministryReserve(r))
 			return false;
 	}
 	return true;
@@ -4445,8 +4448,10 @@ void Server::simulate()
 	}
 	// wkbai's day and night, seasons and weather: once a game second, only when a setting is on
 	// (else once, for the game's sky); the wind (Wind.h) also alone
-	if (environment.enabled() || environment.windOn() ? !timeManager.paused : environment.skyToSend())
+	if (environment.enabled() || environment.windOn() || environment.tidesOn() ? !timeManager.paused : environment.skyToSend())
 		environment.update(*this);
+	else if (timeManager.paused)
+		environment.sendPending(*this);
 	// wkbai's unit history: the hero threshold once the game runs
 	unitHistory.update(*this);
 	if (profile && !g_simProfileQuiet && SDL_GetTicks() - g_simProfile.lastPrint >= 10000) {
@@ -4874,6 +4879,7 @@ void Server::runPendingCommands()
 
 void Server::network()
 {
+	serveMaps();
 	time_t curtime = time(NULL);
 	if (curtime - lastSync >= 1) {
 		lastSync = curtime;
@@ -4934,7 +4940,7 @@ void Server::network()
 bool Server::IsLocalMessage(uint8_t type)
 {
 	return type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST || type == NETSRVMSG_LOADING_STAGE
-		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_LOCKSTEP;
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_LOCKSTEP || type == NETSRVMSG_MAP_STATE;
 }
 
 bool Server::acceptsMessage(int clientIndex, uint8_t type) const
@@ -4943,7 +4949,7 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	// turned away) only joins, talks and reports its loading
 	const bool joiningOrTalking = type == NETSRVMSG_HELLO || type == NETSRVMSG_LOBBY_HELLO || type == NETSRVMSG_LOBBY_REQUEST
 		|| type == NETSRVMSG_LOADING_STAGE || type == NETSRVMSG_TEST || type == NETSRVMSG_TAKE_SEAT
-		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_AGENT_STATE;
+		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_AGENT_STATE || type == NETSRVMSG_MAP_STATE;
 	if (clientIndex < 0 || (size_t)clientIndex >= clientPlayerObjects.size())
 		return false;
 	if (clientIndex > 0 && gameSet && getLevel() && !clientPlayerObjects[clientIndex] && !joiningOrTalking)
@@ -5199,6 +5205,28 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				sendToAll(chat);
 				break;
 			}
+			case NETSRVMSG_MAP_STATE: {
+				// what the guest has of the host's map (NetMaps.h): it has it, wants it sent, is asked, said no
+				const uint8_t state = br.readUint8();
+				const std::string hash = br.readStringZ();
+				if (hash != mapOfferHash || mapOfferHash.empty() || clientIndex <= 0)
+					break;
+				ClientInfo& info = clientInfos[clientIndex];
+				info.mapState = state;
+				if (state == NetMaps::STATE_WANT && !info.mapSending.package) {
+					if (!mapOfferPackage) {
+						auto package = std::make_shared<NetMaps::Package>();
+						if (NetMaps::Read(mapOfferGamePath, *package) && package->hash == mapOfferHash)
+							mapOfferPackage = package;
+					}
+					if (mapOfferPackage) {
+						info.mapSending = NetMaps::Sender();
+						info.mapSending.package = mapOfferPackage;
+						printf("Map: sending %s (%llu kB) to %s\n", mapOfferTitle.c_str(), (unsigned long long)(mapOfferBytes / 1024), info.name.c_str());
+					}
+				}
+				break;
+			}
 			case NETSRVMSG_LOBBY_REQUEST: {
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
 				if (requests.size() < 32)
@@ -5442,4 +5470,96 @@ void Server::freeDeletedObjects()
 	}
 	objToDelete = nullptr;
 	objToDeleteLast = nullptr;
+}
+
+// The host's map for the guests (NetMaps.h)
+void Server::setMapOffer(const std::string& level)
+{
+	mapOfferLevel = level;
+	const std::string gamePath = NetMaps::MapFolderOf(level);
+	if (gamePath == mapOfferGamePath && (!mapOfferHash.empty() || gamePath.empty()))
+		return;
+	const std::string hash = gamePath.empty() ? std::string() : NetMaps::LocalHash(gamePath);
+	if (gamePath == mapOfferGamePath && hash == mapOfferHash)
+		return;
+	mapOfferGamePath = gamePath;
+	mapOfferHash = hash;
+	mapOfferTitle = gamePath.substr(gamePath.find_last_of("\\/") + 1);
+	if (mapOfferTitle.size() > 6)
+		mapOfferTitle.resize(mapOfferTitle.size() - 6); // (".wkbai")
+	mapOfferPackage.reset();
+	mapOfferBytes = 0;
+	mapOfferTriedAt = SDL_GetTicks();
+	if (!hash.empty()) {
+		// (the size from the files; read again for the parts when a guest asks)
+		NetMaps::Package p;
+		if (NetMaps::Read(gamePath, p) && p.hash == hash) {
+			mapOfferBytes = p.bytes();
+			mapOfferPackage = std::make_shared<NetMaps::Package>(std::move(p));
+		}
+	}
+	for (ClientInfo& info : clientInfos) {
+		info.mapOffered = false;
+		info.mapState = -1;
+		info.mapSending = NetMaps::Sender();
+	}
+	if (!gamePath.empty())
+		printf("Map: offering %s to the guests (%s, %llu kB)\n", gamePath.c_str(), hash.empty() ? "not compiled yet" : hash.c_str(), (unsigned long long)(mapOfferBytes / 1024));
+}
+
+void Server::serveMaps()
+{
+	if (mapOfferGamePath.empty())
+		return;
+	// the host's own copy compiling still (the lobby's map just chosen): tried again each second
+	if (mapOfferHash.empty()) {
+		if (SDL_GetTicks() - mapOfferTriedAt < 1000)
+			return;
+		mapOfferTriedAt = SDL_GetTicks();
+		mapOfferGamePath.clear();
+		setMapOffer(std::string(mapOfferLevel));
+		if (mapOfferHash.empty())
+			return;
+	}
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
+		ClientInfo& info = clientInfos[i];
+		NetLink* link = clientLinks[i];
+		if (info.name.empty() || info.refused || !link)
+			continue;
+		if (!info.mapOffered) {
+			info.mapOffered = true;
+			link->send(NetPacket(NetMaps::OfferPacket(mapOfferGamePath, mapOfferTitle, mapOfferHash, mapOfferBytes)));
+		}
+		// (a few parts each tick: the lobby's and the game's own packets go on)
+		if (info.mapSending.package && !info.mapSending.done()) {
+			info.mapSending.pump(link, 96 * 1024);
+			if (info.mapSending.done())
+				printf("Map: %s sent to %s\n", mapOfferTitle.c_str(), info.name.c_str());
+		}
+	}
+}
+
+bool Server::hasHostMap(int clientIndex) const
+{
+	if (mapOfferGamePath.empty())
+		return true;
+	return clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && !mapOfferHash.empty()
+		&& clientInfos[clientIndex].mapState == NetMaps::STATE_HAVE;
+}
+
+std::string Server::mapWaitingFor() const
+{
+	if (mapOfferGamePath.empty())
+		return {};
+	std::string names;
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
+		const ClientInfo& info = clientInfos[i];
+		if (info.name.empty() || info.refused || info.mapState == NetMaps::STATE_HAVE)
+			continue;
+		names += (names.empty() ? "" : ", ") + info.name;
+	}
+	if (names.empty())
+		return {};
+	// (the host's own copy still compiling: nothing offered yet)
+	return mapOfferHash.empty() ? "The map is still being compiled for the guests" : "Waiting for the map at " + names;
 }
