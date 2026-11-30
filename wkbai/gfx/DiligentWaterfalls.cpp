@@ -104,7 +104,12 @@ float SlopedRapids(const Terrain* terrain, int x, int z)
 // stream? I just wanted a big waterfall": the stream's surface had been drawn as a ramp down
 // the cliff, two narrow sheets beside it from halfway down)
 constexpr float SLOPED_STEP_DROP = 6.0f;
+static bool SlopedStepTileAt(const Terrain* terrain, int x, int z, int depth);
 bool SlopedStepTile(const Terrain* terrain, int x, int z)
+{
+	return SlopedStepTileAt(terrain, x, z, 0);
+}
+static bool SlopedStepTileAt(const Terrain* terrain, int x, int z, int depth)
 {
 	const TerrainTile* t = terrain->getTile(x, z);
 	if (!t || !t->slopedWater)
@@ -117,7 +122,45 @@ bool SlopedStepTile(const Terrain* terrain, int x, int z)
 		lo = std::min(lo, v);
 		hi = std::max(hi, v);
 	}
-	return hi - lo > SLOPED_STEP_DROP;
+	if (hi - lo <= SLOPED_STEP_DROP)
+		return false;
+	// (and only where the water goes on straight down that way: on a stream turning down a
+	// mountainside the fall's way pointed off its course, the sheet poured over dry ground beside
+	// the stream running on, the user's complaint of play test 8 again)
+	const float gx = ((terrain->slopedSurfaceAt(x + 1, z) - terrain->slopedSurfaceAt(x, z)) + (terrain->slopedSurfaceAt(x + 1, z + 1) - terrain->slopedSurfaceAt(x, z + 1))) * 0.5f;
+	const float gz = ((terrain->slopedSurfaceAt(x, z + 1) - terrain->slopedSurfaceAt(x, z)) + (terrain->slopedSurfaceAt(x + 1, z + 1) - terrain->slopedSurfaceAt(x + 1, z))) * 0.5f;
+	const int dx = std::abs(gx) >= std::abs(gz) ? (gx > 0 ? -1 : 1) : 0, dz = dx == 0 ? (gz > 0 ? -1 : 1) : 0;
+	const TerrainTile* down = terrain->getTile(x + dx, z + dz);
+	if (std::getenv("WKB_FALLS_STEPS"))
+		printf("Step tile %d %d: %.1f..%.1f, down %d %d %s%s\n", x, z, lo, hi, dx, dz, down && down->fullOfWater ? "water" : "dry", down && down->slopedWater ? " sloped" : "");
+	// (into level water, a pool, lake or the sea, as at the west coast's cliff: down a mountain
+	// stream's sloped stretches, the steps had drawn several sheets side by side)
+	if (!down || !down->fullOfWater)
+		return false;
+	if (!down->slopedWater)
+		return true;
+	// (a sloped river's own course below, all water, reaching flat water no higher than the drop's
+	// foot within three tiles: the cliff across two tiles there; down a mountain stream's
+	// stretches it runs on sloped, or over dry ground, and stays rapids)
+	(void)depth;
+	for (int k = 1; k <= 3; k++) {
+		const TerrainTile* m = terrain->getTile(x + dx * k, z + dz * k);
+		if (!m || !m->fullOfWater)
+			return false;
+		if (!m->slopedWater)
+			return m->waterLevel <= lo + 1.5f;
+		float dlo = 1e30f, dhi = -1e30f;
+		for (int c = 0; c < 4; c++) {
+			const float v = terrain->slopedSurfaceAt(x + dx * k + (c & 1), z + dz * k + (c >> 1));
+			if (v == Terrain::NO_SLOPED_SURFACE)
+				return false;
+			dlo = std::min(dlo, v);
+			dhi = std::max(dhi, v);
+		}
+		if (dhi - dlo < 1.5f)
+			return dhi <= lo + 1.5f;
+	}
+	return false;
 }
 
 // the way a sloped river tile flows along one axis (downhill on its surface; false: flat)
