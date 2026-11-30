@@ -645,11 +645,18 @@ namespace {
 				// (without War's defence: the threat map's threat over what is at home)
 				// (and with the warning: 5 or more enemy fighters within 500 m, more than 1.2 times what is
 				// at home; the threat map's 250 m called them back when the wave was in the town already)
+				// (improvement 9: one factor for all three, by the General's aggression, WKB_MINOFF 1073741824
+				// off: x (0.5 + aggression), so a General of 0.5 has "recallFactor" itself, a careful one comes
+				// home sooner, down to half of it, an aggressive one later, up to 1.5 times. 24 traced games:
+				// 10 of 15 razes and 7 of 20 palace missions ended recalled, counted as failed; 72 games each, wins
+				// of 72: unscaled 1.2 45, scaled 0.8 44, 1.2 45, 2.0 41, 3.0 42: later recalls finished a few more
+				// razes and raids but lost the home more often; kept 1.2, the personality's say)
+				const float recallFactor = Tune("recallFactor", 1.2f) * ((MinOff() & 1073741824) ? 1.0f : 0.5f + g.personality.aggression);
 				const float approach = (float)g.board.get("intel.approachPower");
-				const bool warned = g.board.get("intel.approach") >= 5.0 && approach > Tune("recallFactor", 1.2f) * homePower + 50.0f;
+				const bool warned = g.board.get("intel.approach") >= 5.0 && approach > recallFactor * homePower + 50.0f;
 				// (and a landing anywhere on the home's island over what is at home: Intelligence's intel.landed)
-				const bool landing = landed >= 3.0f && landedPower > Tune("recallFactor", 1.2f) * homePower + 50.0f;
-				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > 1.2f * homePower + 50.0f) || warned || landing;
+				const bool landing = landed >= 3.0f && landedPower > recallFactor * homePower + 50.0f;
+				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > ((MinOff() & 1073741824) ? 1.2f : recallFactor) * homePower + 50.0f) || warned || landing;
 				if (recall && g.board.get("war.recall") == 0.0)
 					g.log(WAR, "the missions come home: %s", palaceUnmet ? "the palace's attackers outmatch what is at home"
 						: landing && !warned ? "a landing on the home's island" : "a threat at home");
