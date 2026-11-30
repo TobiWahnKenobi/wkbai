@@ -138,7 +138,9 @@ void DefaultTerrainRenderer::render() {
 				outvert[i].v = uvs[i].second;
 			}
 			uint16_t *oix = outindices;
-			for (const int &c : { 0,3,1,1,3,2 })
+			// (wkbai's own maps: the tile cut along the diagonal that fits, Terrain::tileCut02)
+			static const int cut13[6] = { 0,3,1,1,3,2 }, cut02[6] = { 0,3,2,0,2,1 };
+			for (const int c : terrain->tileCut02(x, z) ? cut02 : cut13)
 				*(oix++) = firstindex + c;
 		}
 		batch->flush();
