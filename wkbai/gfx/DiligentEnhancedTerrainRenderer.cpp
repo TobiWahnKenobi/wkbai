@@ -2752,6 +2752,38 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	bool cutsDirty = false;        // a tile's cut changed: the index lists again (rebuildIndices)
 	// each chunk's index lists per texture pair again, as init made them
 	bool rebuildIndices(Terrain* terrain);
+	// wkbai's own maps: the cliff tiles whose flat half takes a level neighbour's picture
+	// (FindTileDonors; their vertices after the tiles' own) and per tile its place among them or -1
+	std::vector<TileDonor> donors;
+	std::vector<int> donorSlot;
+	void setDonors(Terrain* terrain, std::vector<TileDonor> list) {
+		donors = std::move(list);
+		donorSlot.assign(donors.empty() ? 0 : (size_t)terrain->width * terrain->height, -1);
+		for (size_t i = 0; i < donors.size(); i++)
+			donorSlot[donors[i].tile] = (int)i;
+	}
+	// tile (x, z)'s two triangles into perTexture (pairOf: a picture's texture pair index); a
+	// donor tile's flat half with its donor's picture, from its own vertices after the tiles'
+	template <class PairOf>
+	void addTileIndices(Terrain* terrain, int x, int z, const PairOf& pairOf, std::map<int, std::vector<uint32_t>>& perTexture) const {
+		const std::array<int, 6> k = TileCorners(terrain, x, z);
+		const size_t t = (size_t)z * terrain->width + x;
+		const uint32_t first = (uint32_t)(4 * t);
+		auto& own = perTexture[pairOf(terrain->getTile(x, z)->texture)];
+		const int slot = t < donorSlot.size() ? donorSlot[t] : -1;
+		if (slot < 0) {
+			for (const int c : k)
+				own.push_back(first + c);
+			return;
+		}
+		const TileDonor& d = donors[slot];
+		for (int i = 0; i < 3; i++)
+			own.push_back(first + k[(1 - d.half) * 3 + i]);
+		const uint32_t alt = (uint32_t)(4 * ((size_t)terrain->width * terrain->height + slot));
+		auto& other = perTexture[pairOf(terrain->getTile(d.donor % terrain->width, d.donor / terrain->width)->texture)];
+		for (int i = 0; i < 3; i++)
+			other.push_back(alt + k[d.half * 3 + i]);
+	}
 	RefCntAutoPtr<ITexture> nearColourMap; // Extend map's colour field (FarTerrain::nearColour)
 	RefCntAutoPtr<ITexture> nearHorizonMap[2]; // and the copy's horizons (FarTerrain::nearHorizon)
 	bool nearHorizonReal = false; // (not the 1 x 1 stand-in)
@@ -3190,7 +3222,8 @@ void DiligentEnhancedTerrainRenderer::init()
 		_impl->noHeight = pixel(255, 255, 255);
 	}
 
-	std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain);
+	_impl->setDonors(terrain, FindTileDonors(terrain));
+	std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain, &_impl->donors);
 	BufferDesc vbDesc;
 	vbDesc.Name = "Terrain vertices";
 	vbDesc.Size = trnVertices.size() * sizeof(EnhancedTerrainVertex);
@@ -3812,14 +3845,13 @@ void DiligentEnhancedTerrainRenderer::init()
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++) {
 				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
 					const TerrainTile* tile = terrain->getTile(x, z);
-					const Impl::TexturePair pair = _impl->textures.at(tile->texture);
-					auto [it, isNew] = pairIndex.try_emplace(pair, (int)_impl->texturePairs.size());
-					if (isNew)
-						_impl->texturePairs.push_back(pair);
-					const uint32_t first = 4 * (z * terrain->width + x);
-					auto& list = perTexture[it->second];
-					for (const int c : TileCorners(terrain, x, z))
-						list.push_back(first + c);
+					_impl->addTileIndices(terrain, x, z, [&](TerrainTexture* tex) {
+						const Impl::TexturePair pair = _impl->textures.at(tex);
+						auto [it, isNew] = pairIndex.try_emplace(pair, (int)_impl->texturePairs.size());
+						if (isNew)
+							_impl->texturePairs.push_back(pair);
+						return it->second;
+					}, perTexture);
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
 					float top = std::max({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
 					float bottom = std::min({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
@@ -4289,11 +4321,29 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 	DiligentGfx* dgfx = (DiligentGfx*)gfx;
 	if (extended)
 		SyncExtendedHeights(*mapTerrain, *extended);
-	const std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain);
+	// (wkbai's own maps: the flat halves' pictures follow the heights and the pictures)
+	std::vector<TileDonor> donors = FindTileDonors(terrain);
+	const bool donorsChanged = donors != _impl->donors;
+	if (donorsChanged)
+		_impl->setDonors(terrain, std::move(donors));
+	const std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain, &_impl->donors);
 	const uint64_t size = trnVertices.size() * sizeof(EnhancedTerrainVertex);
-	if (size != _impl->trnVertexBuffer->GetDesc().Size)
-		return false;
-	dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, 0, size, trnVertices.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	const uint64_t tilesSize = (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex);
+	if (size != _impl->trnVertexBuffer->GetDesc().Size) {
+		// (only the donors' part may change in size: the map's own tiles never do)
+		if (_impl->trnVertexBuffer->GetDesc().Size < tilesSize || size < tilesSize)
+			return false;
+		BufferDesc vbDesc = _impl->trnVertexBuffer->GetDesc();
+		vbDesc.Size = size;
+		BufferData vbData{ trnVertices.data(), size };
+		RefCntAutoPtr<IBuffer> vb;
+		dgfx->device->CreateBuffer(vbDesc, &vbData, &vb);
+		if (!vb)
+			return false;
+		_impl->trnVertexBuffer = vb;
+	}
+	else
+		dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, 0, size, trnVertices.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	if (_impl->heightMap) {
 		std::vector<float> heights((size_t)(terrain->width + 1) * (terrain->height + 1));
 		for (int z = 0; z <= (int)terrain->height; z++)
@@ -4304,7 +4354,7 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 	_impl->updateCornerCuts(dgfx, terrain, 0, 0, (int)terrain->width, (int)terrain->height);
-	if (_impl->cutsDirty)
+	if (_impl->cutsDirty || donorsChanged)
 		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have (the edited ones aren't measured again)
 	for (Impl::Chunk& chunk : _impl->chunks) {
@@ -4324,7 +4374,7 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 	const int n = extended ? terrain->extendedTiles : 0;
 	if (x1 < x0 || z1 < z0 || x0 < 0 || z0 < 0 || x1 > (int)mapTerrain->width || z1 > (int)mapTerrain->height)
 		return updateHeights();
-	const uint64_t size = (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex);
+	const uint64_t size = ((uint64_t)terrain->width * terrain->height + _impl->donors.size()) * 4 * sizeof(EnhancedTerrainVertex);
 	if (size != _impl->trnVertexBuffer->GetDesc().Size)
 		return false;
 	if (extended) {
@@ -4361,6 +4411,19 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 	_impl->updateCornerCuts(dgfx, terrain, vx0, vz0, vx1, vz1);
+	if (terrain->adaptiveDiagonals) {
+		// the flat halves' pictures: other tiles now, everything again (updateHeights); else the
+		// donors' vertices again (a few: their heights moved with the tiles')
+		std::vector<TileDonor> donors = FindTileDonors(terrain);
+		if (donors != _impl->donors)
+			return updateHeights();
+		if (!donors.empty()) {
+			std::vector<EnhancedTerrainVertex> verts;
+			BuildEnhancedDonorVertices(terrain, donors, verts);
+			dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex),
+				verts.size() * sizeof(EnhancedTerrainVertex), verts.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		}
+	}
 	if (_impl->cutsDirty)
 		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have, as updateHeights (made so once)
@@ -4405,19 +4468,22 @@ bool DiligentEnhancedTerrainRenderer::Impl::rebuildIndices(Terrain* terrain)
 			if (c >= chunks.size())
 				return false;
 			std::map<int, std::vector<uint32_t>> perTexture;
+			bool known = true;
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
-				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
-					auto tex = textures.find(terrain->getTile(x, z)->texture);
-					if (tex == textures.end())
-						return false;
-					auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)texturePairs.size());
-					if (isNew)
-						texturePairs.push_back(tex->second);
-					const uint32_t first = 4 * (z * terrain->width + x);
-					auto& list = perTexture[it->second];
-					for (const int k : TileCorners(terrain, x, z))
-						list.push_back(first + k);
-				}
+				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++)
+					addTileIndices(terrain, x, z, [&](TerrainTexture* t) {
+						auto tex = textures.find(t);
+						if (tex == textures.end()) {
+							known = false;
+							return 0;
+						}
+						auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)texturePairs.size());
+						if (isNew)
+							texturePairs.push_back(tex->second);
+						return it->second;
+					}, perTexture);
+			if (!known)
+				return false;
 			auto& chunk = chunks[c];
 			chunk.indicesPerTexture.clear();
 			for (auto& [index, list] : perTexture)

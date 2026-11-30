@@ -20,6 +20,7 @@
 #include "MapTerrain.h"
 #include "util/DetMath.h"
 #include "MapFolder.h"
+#include "terrain.h"
 #include "file.h"
 #include <stb_image.h>
 
@@ -918,10 +919,15 @@ namespace {
 		int land = 0, w45 = 0, w30 = 0, w60 = 0, seaP = 0;
 		const int pw = W - 2 * E, ph = H - 2 * E;
 		std::vector<uint8_t> walk((size_t)pw * ph, 0);
+		// the cuts as the game makes them (MapFolder::AdaptiveDiagonalsOf)
+		const json hj = m.raw.value("heights", json::object());
+		const std::string split = hj.is_object() ? hj.value("split", std::string()) : std::string();
+		const bool adaptive = split == "auto" || (split != "fixed" && !m.raw.contains("source"));
 		for (int z = E; z < H - E; z++)
 			for (int x = E; x < W - E; x++) {
-				const float v[4] = { g.at(x, z), g.at(x + 1, z), g.at(x, z + 1), g.at(x + 1, z + 1) };
-				const float rise = *std::max_element(v, v + 4) - *std::min_element(v, v + 4);
+				// (the game's own test: Terrain::TileRise, a cliff top's cut corner by its flat half on
+				// wkbai's own maps)
+				const float rise = Terrain::TileRise(g.at(x, z), g.at(x + 1, z), g.at(x + 1, z + 1), g.at(x, z + 1), adaptive);
 				const float deg = dm::atan(rise / TILE) * 180 / PI;
 				int b = 0;
 				while (b < 9 && deg >= edges[b + 1]) b++;
@@ -957,7 +963,7 @@ namespace {
 		json out;
 		out["heights"] = { { "minM", lo }, { "maxM", hi }, { "meanM", n ? sum / n : 0.0 }, { "wholeMapMinM", alo }, { "wholeMapMaxM", ahi } };
 		out["slopes"] = { { "binsDeg", json(std::vector<float>(edges, edges + 11)) }, { "tileShare", share },
-			{ "measure", "per playable tile: atan(highest corner - lowest corner, 5 m), the game's own MAX_GRADIENT test" } };
+			{ "measure", "per playable tile: atan(highest corner - lowest corner, 5 m), the game's own MAX_GRADIENT test (on wkbai's own maps a cliff top's cut corner tile by its flat half)" } };
 		out["walkable"] = { { "share", w45 / tiles }, { "share30deg", w30 / tiles }, { "share60deg", w60 / tiles },
 			{ "landShare", land / tiles }, { "ofLand", land ? (double)w45 / land : 0.0 },
 			{ "largestRegionShare", largest / tiles }, { "largestRegionOfWalkable", w45 ? (double)largest / w45 : 0.0 },

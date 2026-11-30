@@ -1429,9 +1429,38 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		ba.Update = update;
 		ctx->BuildBLAS(ba);
 	};
+	// a tile's two triangles as the terrain renderer cuts it (Terrain::tileCut02: on wkbai's own
+	// maps along the diagonal that fits, else 0 3 1, 1 3 2), clockwise seen from above
+	auto tileIndices = [&](int x, int z, uint32_t* out) {
+		const uint32_t c0 = z * (w + 1) + x, c1 = c0 + 1, c3 = c0 + (w + 1), c2 = c3 + 1;
+		const bool cut02 = terrain->tileCut02(x, z);
+		const uint32_t k02[6] = { c0, c3, c2, c0, c2, c1 }, k13[6] = { c0, c3, c1, c1, c3, c2 };
+		for (int k = 0; k < 6; k++)
+			out[k] = cut02 ? k02[k] : k13[k];
+		return cut02;
+	};
+	// the tiles x0-x1, z0-z1 whose cut changed with the heights: their indices written again
+	// (a refit keeps the triangles: with one changed, the structure is built anew)
+	auto recut = [&](int x0, int z0, int x1, int z1) {
+		if (!terrain->adaptiveDiagonals || terrainCuts.size() != (size_t)w * h)
+			return false;
+		bool any = false;
+		for (int z = std::max(z0, 0); z <= std::min(z1, h - 1); z++)
+			for (int x = std::max(x0, 0); x <= std::min(x1, w - 1); x++) {
+				const size_t t = (size_t)z * w + x;
+				if ((uint8_t)terrain->tileCut02(x, z) == terrainCuts[t])
+					continue;
+				uint32_t idx[6];
+				terrainCuts[t] = (uint8_t)tileIndices(x, z, idx);
+				ctx->UpdateBuffer(terrainIndices, t * 24, 24, idx, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				any = true;
+			}
+		return any;
+	};
 	// a few tiles levelled: their rows' part copied, the structure refitted (its boxes moved,
 	// none of its tree made again)
 	if (inPlace && rects && !rects->empty()) {
+		bool recutAny = false;
 		std::vector<float> row;
 		for (const std::array<int, 4>& rect : *rects) {
 			const int x0 = std::max(rect[0], 0), z0 = std::max(rect[1], 0), x1 = std::min(rect[2], w), z1 = std::min(rect[3], h);
@@ -1447,7 +1476,11 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 				}
 				ctx->UpdateBuffer(terrainVertices, ((Uint64)z * (w + 1) + x0) * 12, row.size() * 4, row.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			}
+			// (a vertex's height moves the cuts of the four tiles round it)
+			recutAny = recut(x0 - 1, z0 - 1, x1, z1) || recutAny;
 		}
+		if (recutAny)
+			terrainRefits = 65;
 		buildTerrain(terrainRefits++ < 64);
 		if (terrainRefits > 64)
 			terrainRefits = 0; // (now and then a full build: a refit's boxes only grow looser)
@@ -1463,6 +1496,7 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		}
 	if (inPlace) {
 		ctx->UpdateBuffer(terrainVertices, 0, positions.size() * 4, positions.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		recut(0, 0, w - 1, h - 1);
 		buildTerrain(false);
 		terrainRefits = 0;
 		return;
@@ -1470,14 +1504,14 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 	terrainW = w;
 	terrainH = h;
 	// per tile its corners 0 (x, z), 1 (x + 1, z), 2 (x + 1, z + 1), 3 (x, z + 1) as the terrain
-	// renderer's 0 3 1, 1 3 2: clockwise seen from above, so the upper side is the front
-	std::vector<uint32_t> indices;
-	indices.reserve((size_t)w * h * 6);
+	// renderer cuts them (tileIndices): clockwise seen from above, so the upper side is the front
+	std::vector<uint32_t> indices((size_t)w * h * 6);
+	terrainCuts.assign(terrain->adaptiveDiagonals ? (size_t)w * h : 0, 0);
 	for (int z = 0; z < h; z++)
 		for (int x = 0; x < w; x++) {
-			const uint32_t c0 = z * (w + 1) + x, c1 = c0 + 1, c3 = c0 + (w + 1), c2 = c3 + 1;
-			for (uint32_t c : { c0, c3, c1, c1, c3, c2 })
-				indices.push_back(c);
+			const bool cut02 = tileIndices(x, z, &indices[((size_t)z * w + x) * 6]);
+			if (terrain->adaptiveDiagonals)
+				terrainCuts[(size_t)z * w + x] = (uint8_t)cut02;
 		}
 	auto make = [&](const char* name, const void* data, uint64_t bytes, RefCntAutoPtr<IBuffer>& buffer, USAGE usage) {
 		BufferDesc bd;
@@ -1491,7 +1525,8 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 	};
 	// (the vertices updatable: the heights change in play)
 	make("Ray tracing: terrain vertices", positions.data(), positions.size() * 4, terrainVertices, USAGE_DEFAULT);
-	make("Ray tracing: terrain indices", indices.data(), indices.size() * 4, terrainIndices, USAGE_IMMUTABLE);
+	// (wkbai's own maps: the cuts follow the heights, so the indices are written again: recut)
+	make("Ray tracing: terrain indices", indices.data(), indices.size() * 4, terrainIndices, terrain->adaptiveDiagonals ? USAGE_DEFAULT : USAGE_IMMUTABLE);
 	if (!terrainVertices || !terrainIndices || indices.empty())
 		return;
 	BLASTriangleDesc d;

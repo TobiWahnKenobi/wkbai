@@ -36,7 +36,68 @@ float Terrain::getHeight(float ipx, float ipy) const {
 	float h5 = h1 * (1.0f - qx) + h2 * qx;
 	float h6 = h3 * (1.0f - qx) + h4 * qx;
 	float hr = h5 * (1.0f - qy) + h6 * qy;
+	if (adaptiveDiagonals) {
+		// wkbai's own maps: the drawn triangles' height (tileCut02), so that what stands on a cliff's
+		// cut corner stands on the ground drawn there (plain products and sums: the same everywhere)
+		if (CutAlong02(h1, h2, h4, h3))
+			return qx >= qy ? h1 + (h2 - h1) * qx + (h4 - h2) * qy : h1 + (h3 - h1) * qy + (h4 - h3) * qx;
+		return qx + qy <= 1.0f ? h1 + (h2 - h1) * qx + (h3 - h1) * qy : h4 + (h3 - h4) * (1.0f - qx) + (h2 - h4) * (1.0f - qy);
+	}
 	return hr;
+}
+
+float Terrain::TileRise(float a, float b, float c, float d, bool adaptive)
+{
+	const float hi = std::max(std::max(a, b), std::max(c, d)), lo = std::min(std::min(a, b), std::min(c, d));
+	if (!adaptive)
+		return hi - lo;
+	// the lowest corner (the first of equals)
+	const float h[4] = { a, b, c, d };
+	int low = 0;
+	for (int k = 1; k < 4; k++)
+		if (h[k] < h[low])
+			low = k;
+	// left alone by the cut (not on its diagonal): the rise of the triangle without it
+	const bool cut02 = CutAlong02(a, b, c, d);
+	if (cut02 ? (low == 0 || low == 2) : (low == 1 || low == 3))
+		return hi - lo;
+	float thi = -1e30f, tlo = 1e30f;
+	for (int k = 0; k < 4; k++)
+		if (k != low) {
+			thi = std::max(thi, h[k]);
+			tlo = std::min(tlo, h[k]);
+		}
+	return thi - tlo;
+}
+
+int Terrain::flatHalf(int x, int z, int* apart) const
+{
+	if (!adaptiveDiagonals)
+		return -1;
+	const float h[4] = { getVertex(x, z), getVertex(x + 1, z), getVertex(x + 1, z + 1), getVertex(x, z + 1) };
+	const float hi = std::max(std::max(h[0], h[1]), std::max(h[2], h[3])), lo = std::min(std::min(h[0], h[1]), std::min(h[2], h[3]));
+	if (hi - lo <= 5.0f)
+		return -1; // not a cliff tile
+	const bool cut02 = CutAlong02(h[0], h[1], h[2], h[3]);
+	// the corners off the cut's diagonal, each alone in its triangle: the one far below or above
+	// the other three, those three nearly level, is the cliff's; the triangle of the others flat
+	const int offs[2] = { cut02 ? 1 : 0, cut02 ? 3 : 2 };
+	for (const int e : offs) {
+		float thi = -1e30f, tlo = 1e30f;
+		for (int k = 0; k < 4; k++)
+			if (k != e) {
+				thi = std::max(thi, h[k]);
+				tlo = std::min(tlo, h[k]);
+			}
+		if (thi - tlo > std::max(1.0f, 0.25f * (hi - lo)))
+			continue;
+		if (apart)
+			*apart = e;
+		// the triangle without corner e: cut 1-3 (0 3 1, 1 3 2): without 2 the first, without 0
+		// the second; cut 0-2 (0 3 2, 0 2 1): without 1 the first, without 3 the second
+		return cut02 ? (e == 1 ? 0 : 1) : (e == 2 ? 0 : 1);
+	}
+	return -1;
 }
 
 float Terrain::getSmoothHeight(float ipx, float ipz) const
@@ -75,9 +136,8 @@ bool Terrain::tileCut02(int x, int z) const
 {
 	if (!adaptiveDiagonals)
 		return false;
-	const float a = getVertex(x, z), b = getVertex(x + 1, z), c = getVertex(x + 1, z + 1), d = getVertex(x, z + 1);
-	// (a margin, so that near-equal diagonals keep the original's cut)
-	return std::abs(a - c) + 0.05f < std::abs(b - d);
+	// (a margin in CutAlong02, so that near-equal diagonals keep the original's cut)
+	return CutAlong02(getVertex(x, z), getVertex(x + 1, z), getVertex(x + 1, z + 1), getVertex(x, z + 1));
 }
 
 float Terrain::cornerCutVertex(int x, int z) const
