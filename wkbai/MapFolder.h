@@ -102,6 +102,10 @@ namespace MapFolder {
 	std::string TerrainFileOf(const std::string& path);
 	// map.json's texture translation (.lttt) for the cache's BCM ("" when none)
 	std::string TranslationOf(const std::filesystem::path& folder);
+	// whether the map is drawn with each tile cut along the diagonal that fits
+	// (Terrain::adaptiveDiagonals): map.json heights.split "auto" yes, "fixed" no; without it, yes
+	// for wkbai's own maps, no for an imported original (map.json "source")
+	bool AdaptiveDiagonalsOf(const std::filesystem::path& folder);
 
 	// An original map into a folder: the level (a .lvl or save; its MAP names the .bcm) with its
 	// map, every tile a hand tile, the lakes and water design into water.json. out empty: the user

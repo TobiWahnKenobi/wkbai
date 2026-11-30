@@ -17488,6 +17488,9 @@ void Test_NetMaps()
 	fflush(stdout);
 }
 
+// the diagonal cliffs (DiagonalCliffsTest.cpp)
+void Test_DiagonalCliffs();
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -17625,6 +17628,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
+{Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; originals and the game's heights unchanged"},
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
 };
 
