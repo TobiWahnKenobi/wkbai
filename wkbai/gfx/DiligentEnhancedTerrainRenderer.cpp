@@ -3786,13 +3786,52 @@ static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4
 		}
 	}
 	if (sloped) {
-		bool all = true;
+		// The surface at the corners the sloped water has, the others continued from them (the
+		// plane through three, across from two, else their mean): beside a stream running
+		// diagonally over the tiles only three corners of a side tile are the water's, so no side
+		// tile had been a bank, every water tile's corners were pinned under the ground and only a
+		// blob in each tile's middle showed, a chain of them down the stream (the user's play test 8
+		// of 17.9, 2026-11-30: "That stream is still a blocky mess", "holes in the water rapids")
+		bool known[4];
+		int count = 0;
 		for (int k = 0; k < 4; k++) {
 			s[k] = terrain->slopedSurfaceAt(cx[k], cz[k]);
-			all = all && s[k] != Terrain::NO_SLOPED_SURFACE;
+			known[k] = s[k] != Terrain::NO_SLOPED_SURFACE;
+			count += known[k];
 		}
-		if (all && cuts())
-			return true;
+		if (count >= 2) {
+			if (count == 3) {
+				for (int k = 0; k < 4; k++)
+					if (!known[k])
+						s[k] = s[(k + 1) & 3] + s[(k + 3) & 3] - s[(k + 2) & 3];
+			}
+			else if (count == 2) {
+				for (int k = 0; k < 4; k++)
+					if (known[k] && known[(k + 1) & 3]) {
+						s[(k + 3) & 3] = s[k];
+						s[(k + 2) & 3] = s[(k + 1) & 3];
+					}
+				if (known[0] == known[2]) // (across from each other: too little to go on, stray pools)
+					return false;
+			}
+			// (a continued corner no higher than the ground there: continued down a hillside past the
+			// channel, it had stood over the lower ground, little pools beside the stream)
+			for (int k = 0; k < 4; k++)
+				if (!known[k])
+					s[k] = std::min(s[k], terrain->getVertex(cx[k], cz[k]) - 0.02f);
+			if (cuts())
+				return true;
+			// (and a tile of the stream's carved bed, its ground just under the surface all over:
+			// the water goes on over it as it does in the channel)
+			float most = 0;
+			bool under = true;
+			for (int k = 0; k < 4; k++) {
+				under = under && g[k] < s[k];
+				most = std::max(most, s[k] - g[k]);
+			}
+			if (under && most < 1.0f && count >= 3)
+				return true;
+		}
 	}
 	if (levelBeside < 0)
 		return false;
