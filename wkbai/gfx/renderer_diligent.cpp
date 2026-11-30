@@ -1474,7 +1474,8 @@ struct DiligentRenderer : DiligentGfx
 		cc[372] = sun.x;
 		cc[373] = sun.y;
 		cc[374] = sun.z;
-		cc[375] = 0.0f;
+		// (w: the far land's ground pictures, RenderSettings::farLandTextures)
+		cc[375] = g_renderSettings.farLandTextures ? 1.0f : 0.0f;
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
 	}
 

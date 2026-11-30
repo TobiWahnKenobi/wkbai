@@ -171,6 +171,24 @@ float3 SkyReflect(float3 d)
 // Both go into the horizon's colour with the real air's depth over them (FarLand.w: two thirds
 // of the way over that length; at the horizon all of it, so they meet the sky without a line).
 // Ungraded and unfogged.
+// The sun's path on the sea beyond the last ring: the glitter of its wave faces as SunPath's far
+// out, where the ripple map resolves none of them, so the wind's whole slope spread (a fresh
+// breeze's: the sky has no wind), brighter and wider with the sun low; v towards the eye, l the
+// sun. (The ground beyond had had only the mirror's highlight: with the sun low the near water's
+// long path ended at the last ring, the user's play test 7 of 17.9, 2026-11-29, item 14.)
+float FarSunPath(float3 v, float3 l)
+{
+	const float s2 = 0.003 + 0.00512 * 5;
+	float low = smoothstep(0.25, 0.05, l.y);
+	float3 hv = normalize(v + l);
+	float c = max(hv.y, 1e-2), c2 = c * c;
+	float slopes = exp(-(1 - c2) / (c2 * s2)) / (3.14159 * s2 * c2 * c2);
+	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 2, low), lerp(1.6, 2.2, low));
+}
+// the glint FarGroundColour left in its colour, for its callers to take through their fog as the
+// water's (GlintThroughFog: the sun's path seen in the evening haze, as the sun's disc is)
+static float3 sFarGroundGlint = float3(0, 0, 0);
 float3 FarGroundColour(float3 rd, float t)
 {
 	float3 hz = FogTintDir(rd);
@@ -180,12 +198,22 @@ float3 FarGroundColour(float3 rd, float t)
 		float fresnel = 0.02 + 0.98 * pow(1 - saturate(-rd.y), 5);
 		float3 body = float3(0.015, 0.15, 0.26) * (0.6 + 0.4 * saturate(l.y)) * saturate(dot(hz, float3(0.3, 0.59, 0.11)) * 2);
 		float3 r = float3(rd.x, -rd.y, rd.z);
-		float glint = pow(saturate(dot(r, l)), 160) * 0.45 * saturate(l.y * 20 + 0.3);
-		c = lerp(body, hz, fresnel) + glint;
+		// (the water's glints' light, GlintLight: the sun's from the moment it rises, all of it a few
+		// degrees up, in the sun's colour; a third of it had stayed after the sun had set, a column
+		// of glare out on the horizon after the near water's had gone, the play test of 2026-11-29)
+		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
+		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
+		c = lerp(body, hz, fresnel);
+		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
 	}
-	else
+	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)
-	return lerp(c, hz, 1 - exp(-t / max(FarLand.w, 1)));
+		sFarGroundGlint = 0;
+	}
+	// (the glint through the air's depth as through the fog: a quarter of it taken)
+	float air = 1 - exp(-t / max(FarLand.w, 1));
+	sFarGroundGlint *= 1 - 0.25 * air;
+	return lerp(c, hz, air) + sFarGroundGlint;
 }
 // how far into the ground beyond a world position is, 0 to 1: the last ring's outer part, and
 // whatever lies near the camera's far clip (cut off there, the rings ended in a line under the
@@ -342,7 +370,58 @@ cbuffer SunBuffer
 Texture2D<float> heightTexture; // the terrain's vertex heights, (width + 1) x (height + 1)
 Texture2D<float> cornerCutTexture; // the same grid: Terrain::cornerCutVertex (0 everywhere on originals)
 Texture2D nearColourTexture; // Extend map: the copy's vertices' material colours, smoothed (FarTerrain::nearColour; else 1 x 1)
-// and their horizons over the land 8 tiles out and farther (FarTerrain::nearHorizon: directions 0-3, 4-7; else 1 x 1 of 255: none)
+// Extend map's far land pictures (FarDetailPictures: grass, forest, sand, rock, snow, full mips;
+// else 1 x 1 x 1), shown with FarSun.w (RenderSettings::farLandTextures)
+Texture2DArray farDetailTexture;
+// The far land's ground pictures over its colour (FarSun.w; 1: none): the pictures of the kinds
+// of ground whose colour is nearest the vertex colour (the far vertices know only the colour their
+// grounds mixed to), each over its own mean, so the colour stays as it is and only the picture's
+// light and dark show; a picture a tile wide (as the map's) near, one over 8 tiles farther out, at
+// the mips the screen asks for, until the coarse one's last level, the mean alone, is left (the
+// user's wish of 2026-11-29: the far land into ever coarser mips rather than no texture at all)
+float3 FarDetail(float3 pos, float3 colour)
+{
+	if (FarSun.w == 0)
+		return 1;
+	uint w, h, n, levels;
+	farDetailTexture.GetDimensions(0, w, h, n, levels);
+	if (n < 5 || w < 2)
+		return 1;
+	// two scales: a picture a tile wide (as the map's) near, one over 8 tiles farther out (from 250
+	// units over 1,500), each at the mip the screen asks for: ever coarser into the distance, the
+	// coarse one's last levels going over into the plain colour
+	float2 uv = pos.xz / 5, uvB = pos.xz / 40;
+	float lod = farDetailTexture.CalculateLevelOfDetail(cloudSampler, uv);
+	float lodB = farDetailTexture.CalculateLevelOfDetail(cloudSampler, uvB);
+	float m = saturate((distance(pos, FogCamera.xyz) - 250) / 1500);
+	float none = saturate(lodB - (levels - 3)) * m;
+	if (none >= 1)
+		return 1;
+	float3 means[5];
+	float dd[5], nearest = 1e9;
+	[unroll] for (int i = 0; i < 5; i++) {
+		means[i] = farDetailTexture.SampleLevel(cloudSampler, float3(0.5, 0.5, i), levels - 1).rgb;
+		// (as the far vertices' colours are made: more saturated and a little darker than the mean)
+		float lum = dot(means[i], float3(0.299, 0.587, 0.114));
+		float3 d = colour - saturate((lum + (means[i] - lum) * 1.35) * 0.86);
+		dd[i] = dot(d, d);
+		nearest = min(nearest, dd[i]);
+	}
+	// (the nearest kind always, the others as near as they are: a colour between two shows both)
+	float3 sum = 0;
+	float wsum = 0;
+	[unroll] for (int j = 0; j < 5; j++) {
+		float wj = exp(-(dd[j] - nearest) * 150);
+		if (wj < 0.05)
+			continue;
+		float3 near = farDetailTexture.SampleLevel(cloudSampler, float3(uv, j), lod).rgb;
+		float3 coarse = m > 0 ? farDetailTexture.SampleLevel(cloudSampler, float3(uvB, j), lodB).rgb : near;
+		sum += wj * lerp(near, coarse, m) / max(means[j], 0.02);
+		wsum += wj;
+	}
+	return lerp(sum / wsum, 1, none);
+}
+// the copy's vertices' horizons over the land 8 tiles out and farther (FarTerrain::nearHorizon: directions 0-3, 4-7; else 1 x 1 of 255: none)
 Texture2D nearHorizonA;
 Texture2D nearHorizonB;
 float SunOverHorizon(float b0, float b1, float t)
@@ -2786,6 +2865,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		tex.rgb = lerp(tex.rgb, inpTexture.SampleLevel(inpSampler, cuv, lod).rgb, smoothstep(0, 0.5, kt));
 		float2 g = input.FragPos.xz / 5 + TessParams.w;
 		float3 field = nearColourTexture.SampleLevel(inpSampler, (g + 0.5) / (TessGrid.xy + 1), 0).rgb;
+		// (with the far land's pictures, the field with them too, as the far rings show it)
+		field = saturate(field * FarDetail(input.FragPos, field));
 		tex.rgb = lerp(tex.rgb, field, smoothstep(0.35, 1, kt));
 		nrm = normalize(lerp(nrm, float3(0, 1, 0), kt));
 		ScreenMasks = 1 - k;
@@ -2849,7 +2930,7 @@ float4 PS_Far(VS_OUTPUT input) : SV_Target
 	float3 t = normalize(cross(n, float3(0, 0, 1)));
 	// (its colour as the texture, so the weather's snow, wet and dry ground go over it: on a white
 	// texture times the colour the snow had stayed green, the play test of 2026-11-12)
-	float4 albedo = float4(input.Color.rgb, 1);
+	float4 albedo = float4(saturate(input.Color.rgb * FarDetail(input.FragPos, input.Color.rgb)), 1);
 	input.Color = float4(1, 1, 1, 1);
 	float4 c = ShadeTerrain(input, albedo, float3(0, 1, 0), t, cross(t, n));
 	// the last ring's outer part going over into the ground beyond (to the horizon)
@@ -2857,7 +2938,7 @@ float4 PS_Far(VS_OUTPUT input) : SV_Target
 	if (k > 0) {
 		float3 d = input.FragPos - FogCamera.xyz;
 		float t = max(length(d), 1e-3);
-		c.rgb = lerp(c.rgb, GradeColour(lerp(FarGroundColour(d / t, t), FogTint(input.FragPos), input.Fog)), k);
+		c.rgb = lerp(c.rgb, GradeColour(lerp(FarGroundColour(d / t, t), FogTint(input.FragPos), input.Fog) + sFarGroundGlint * input.Fog * 0.75), k);
 	}
 	return c;
 }
@@ -2870,14 +2951,16 @@ float4 PS_FarSea(VS_OUTPUT input) : SV_Target
 	float3 c = FarSeaColour(world, input.Pos, true, float4(0, 0, 0, 0), fresh);
 	// the last ring's outer part going over into the ground beyond (to the horizon)
 	float k = FarGroundShare(world);
+	float3 groundGlint = 0; // (the ground beyond's, through the fog: sFarGroundGlint)
 	if (k > 0) {
 		float3 d = world - FogCamera.xyz;
 		float t = max(length(d), 1e-3);
 		c = lerp(c, FarGroundColour(d / t, t), k);
+		groundGlint = sFarGroundGlint * k;
 	}
 	float4 o = float4(GradeColour(lerp(c, FogTint(world), input.Fog) + GlintThroughFog(sFarGlint, input.Fog) * (1 - k)), 1);
 	// its ice: the rivers' and lakes' whole, the sea's out from the coasts
-	return IceOver(o, world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
+	return IceOver(o + float4(groundGlint * input.Fog * 0.75, 0), world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
 }
 )---";
 
@@ -2923,6 +3006,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	// each chunk's index lists per texture pair again, as init made them
 	bool rebuildIndices(Terrain* terrain);
 	RefCntAutoPtr<ITexture> nearColourMap; // Extend map's colour field (FarTerrain::nearColour)
+	RefCntAutoPtr<ITexture> farDetailMap; // and the far land's pictures (FarDetailPictures)
 	RefCntAutoPtr<ITexture> nearHorizonMap[2]; // and the copy's horizons (FarTerrain::nearHorizon)
 	bool nearHorizonReal = false; // (not the 1 x 1 stand-in)
 	bool tessellation = false; // the GPU can tessellate
@@ -3647,6 +3731,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL | tessStages, "heightTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL | tessStages, "cornerCutTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearColourTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "farDetailTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearHorizonA", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "nearHorizonB", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "inpTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
@@ -3790,6 +3875,55 @@ void DiligentEnhancedTerrainRenderer::init()
 		if (_impl->nearColourMap)
 			_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "nearColourTexture")->Set(_impl->nearColourMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		far.nearColour = {};
+		// the far land's ground pictures (RenderSettings::farLandTextures, switched in the shader:
+		// made with the far rings, whether shown or not), their mips boxed down to 1 x 1
+		{
+			constexpr int SIZE = 128;
+			std::vector<uint32_t> pics = !far.indices.empty() ? FarDetailPictures(*terrain, SIZE) : std::vector<uint32_t>();
+			const int layers = pics.size() == (size_t)5 * SIZE * SIZE ? 5 : 1, size = layers == 5 ? SIZE : 1;
+			if (layers == 1)
+				pics.assign(1, 0xff808080u);
+			int levels = 1;
+			while ((size >> (levels - 1)) > 1)
+				levels++;
+			std::vector<std::vector<uint32_t>> mips((size_t)layers * levels);
+			std::vector<TextureSubResData> subs;
+			for (int l = 0; l < layers; l++) {
+				mips[(size_t)l * levels].assign(pics.begin() + (size_t)l * size * size, pics.begin() + (size_t)(l + 1) * size * size);
+				for (int m = 1; m < levels; m++) {
+					const int s = size >> m, ps = s * 2;
+					const std::vector<uint32_t>& up = mips[(size_t)l * levels + m - 1];
+					std::vector<uint32_t>& dn = mips[(size_t)l * levels + m];
+					dn.resize((size_t)s * s);
+					for (int y = 0; y < s; y++)
+						for (int x = 0; x < s; x++) {
+							uint32_t c[4] = { 0, 0, 0, 0 };
+							for (int k = 0; k < 4; k++) {
+								const uint32_t p = up[(size_t)(y * 2 + k / 2) * ps + x * 2 + (k & 1)];
+								for (int q = 0; q < 4; q++)
+									c[q] += (p >> (8 * q)) & 255;
+							}
+							dn[(size_t)y * s + x] = ((c[0] + 2) / 4) | (((c[1] + 2) / 4) << 8) | (((c[2] + 2) / 4) << 16) | (((c[3] + 2) / 4) << 24);
+						}
+				}
+				for (int m = 0; m < levels; m++)
+					subs.push_back(TextureSubResData{ mips[(size_t)l * levels + m].data(), (Uint64)std::max(size >> m, 1) * 4 });
+			}
+			TextureDesc ddesc;
+			ddesc.Name = "Extend map far land pictures";
+			ddesc.Type = RESOURCE_DIM_TEX_2D_ARRAY;
+			ddesc.Width = ddesc.Height = size;
+			ddesc.ArraySize = layers;
+			ddesc.MipLevels = levels;
+			ddesc.Format = TEX_FORMAT_RGBA8_UNORM;
+			ddesc.BindFlags = BIND_SHADER_RESOURCE;
+			ddesc.Usage = USAGE_IMMUTABLE;
+			TextureData ddata{ subs.data(), (Uint32)subs.size() };
+			_impl->farDetailMap.Release();
+			device->CreateTexture(ddesc, &ddata, &_impl->farDetailMap);
+			if (_impl->farDetailMap)
+				_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "farDetailTexture")->Set(_impl->farDetailMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		}
 		// the horizons the same way (255: none)
 		for (int k = 0; k < 2; k++) {
 			const bool haveH = far.nearHorizon[k].size() == n;

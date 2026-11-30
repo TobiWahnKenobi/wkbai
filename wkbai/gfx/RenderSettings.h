@@ -110,6 +110,10 @@ struct RenderSettings {
 	bool extendMapShadows = true;
 	int appliedExtendMap = 0, appliedExtendMapDetail = 1;
 	bool appliedExtendMapShadows = true;
+	// the far land's ground pictures (DiligentEnhancedTerrainRenderer PS_Far): the map's grass,
+	// forest, sand, rock and snow pictures over the far rings' colours, ever coarser mips with the
+	// distance until only the colours are left (a few texture reads a far pixel; off: the colours alone)
+	bool farLandTextures = false;
 	void applyExtendMap() { appliedExtendMap = extendMap; appliedExtendMapDetail = extendMapDetail; appliedExtendMapShadows = extendMapShadows; }
 	bool grass = true;
 	// the trees and bushes in the wind (Wind.h): 0 Off (standing still), 1 Sway (the whole tree
