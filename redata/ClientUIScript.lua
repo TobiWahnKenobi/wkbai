@@ -378,14 +378,17 @@ function CCUI_PerFrame()
 		drawText(tx(930), 24, whole(getItem(player, "Gold")))
 		-- the game speed under the top panel: as set, and as reached when that is lower
 		local speedLine
+		-- (a multiplayer game: who paused and their pause time left, or why a key did nothing)
+		local pauseText = pauseLine()
 		if isGamePaused() then
-			speedLine = "Paused"
+			speedLine = pauseText ~= "" and pauseText or "Paused"
 		else
 			local set, reached = getGameSpeed(), measuredSpeed()
 			speedLine = "Speed " .. speedText(set)
 			if reached < set * 0.95 then
 				speedLine = speedLine .. " (reached " .. speedText(reached) .. ")"
 			end
+			if pauseText ~= "" then speedLine = speedLine .. "   " .. pauseText end
 		end
 		-- (a replay shows its own, in its playback controls)
 		if not isReplay() then drawText(12, 88, speedLine) end
