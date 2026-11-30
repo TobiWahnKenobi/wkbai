@@ -5343,6 +5343,32 @@ void ClientInterface::iter()
 				if (e.is_array() && e.size() == 2)
 					client->sendEnvironmentDebug(e[0].get<std::string>(), e[1].get<float>());
 		}
+		// "environmentSetAt": [[frame, name, value], ...]: a debug panel change at that frame of the
+		// level (counted from the first), as a click in the F9 panel; the longest frame of the 30
+		// after each is printed (ENVSET), the hang the user saw after each change
+		static int envFrame = 0;
+		static int envWatch = 0;
+		static double envLongest = 0.0;
+		static uint64_t envLast = 0;
+		static std::string envWhat;
+		if (client && client->getLevel() && withServer) {
+			const uint64_t now = SDL_GetPerformanceCounter();
+			if (envWatch > 0 && envLast) {
+				envLongest = std::max(envLongest, (now - envLast) * 1000.0 / SDL_GetPerformanceFrequency());
+				if (--envWatch == 0)
+					printf("ENVSET %s: longest frame of the 30 after it %.1f ms\n", envWhat.c_str(), envLongest);
+			}
+			envLast = now;
+			envFrame++;
+			const nlohmann::json bench = g_settings.value("benchmark", nlohmann::json::object());
+			for (const auto& e : bench.value("environmentSetAt", nlohmann::json::array()))
+				if (e.is_array() && e.size() == 3 && e[0].get<int>() == envFrame) {
+					client->sendEnvironmentDebug(e[1].get<std::string>(), e[2].get<float>());
+					envWhat = e[1].get<std::string>() + " = " + std::to_string(e[2].get<float>());
+					envWatch = 30;
+					envLongest = 0.0;
+				}
+		}
 	}
 	if (KeyPressed(KeyAction::Statistics) && !ImGui::GetIO().WantTextInput)
 		statisticsOpen = !statisticsOpen;

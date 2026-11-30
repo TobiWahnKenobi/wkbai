@@ -2883,6 +2883,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<ITexture> tideMap;
 	const TideMap* tideBuiltFrom = nullptr;
 	float tideMostRange = 0.0f;
+	std::vector<uint8_t> tideSea; // (the terrain's open sea, BuildTideMap's seaCache; cleared for a new terrain)
 	void buildTideMap(IDeviceContext* ctx, Terrain* terrain);
 	// the wind field's shelter on the renderer's grid (g_windShelter sampled per tile), its revision
 	RefCntAutoPtr<ITexture> windShelterMap;
@@ -4012,6 +4013,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 			data[i * 2] = 0.0f;
 		put(tideMap, "tide map", "tideTexture", W, H, TEX_FORMAT_RG32_FLOAT, 8, data.data());
 		tideBuiltFrom = nullptr;
+		tideSea.clear();
 	}
 	// the waters the wind's waves are worked out on (WindWaves.h): each tile land, fresh water or
 	// a sea region's (its largest share)
@@ -4048,7 +4050,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 {
 	// the renderer's terrain's own tiles (Extend map's copy is larger), the client's ranges and lags
 	tideBuiltFrom = g_tide.map.get();
-	TideMap m = BuildTideMap(terrain, EnvironmentSettings(), g_tide.map.get());
+	TideMap m = BuildTideMap(terrain, EnvironmentSettings(), g_tide.map.get(), &tideSea);
 	const uint32_t W = terrain->width, H = terrain->height;
 	std::vector<float> data((size_t)W * H * 2);
 	tideMostRange = 0.0f;

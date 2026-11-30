@@ -498,6 +498,17 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float lightStep = 108.0 * (1 + 2.5 * cShape.x * cShape.x) / LIGHT_STEPS;
 	const float pixelScale = q <= 0 ? 1 : q == 1 ? 0.5 : 0.25; // of a quarter-size pixel
 	float dt = (t1 - t0) / STEPS;
+	// a sheet's steps at least 5 units apart (the fog's deck is 70 thick: its 160 steps came under
+	// a unit apart looking up, 50 and more steps with the full detail before the sheet was opaque,
+	// the fog weather's march over 4 times a clear sky's, the play test of 2026-11-29). Its finest
+	// relief is the underside's 25 unit mottling: 5 units, jittered and averaged by the TAA, draw
+	// the same deck; the cumulus (stratus up to 0.3) keep their steps
+	int steps = STEPS;
+	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
+	if (dt < minDt) {
+		steps = max((int)ceil((t1 - t0) / minDt), 8);
+		dt = (t1 - t0) / steps;
+	}
 	// interleaved gradient noise, moved every frame: the temporal anti-aliasing (TAA, FSR 3.1)
 	// averages the steps' banding away
 	pixel += 5.588238 * fmod(SkyFlags.z, 64);
@@ -543,7 +554,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
-	[loop] for (int i = 0; i < STEPS && T > 0.02; i++) {
+	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
 		float t = t0 + (i + jitter) * dt;
 		float3 p = ro + rd * t;
 		// the noise's mip level by the pixel's footprint there (the detail layer's texels per
@@ -561,17 +572,32 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float dens = CloudDensity(p, lod, footprint, true);
 		if (dens <= 0.002)
 			continue;
+		// (the light's samples only within the layer: above its highest top or below its lowest base
+		// (the ragged base reaches 15 units under it) there is no cloud. A fog's sheet is 70 units
+		// thick and the light steps over 50 units each: all but the first left it at once, each still
+		// paying for the cover and the tops' noise to find nothing (about a tenth of the fog's march,
+		// the play test of 2026-11-29). The same picture, the samples skipped)
+		// (a storm's anvils reach 3% over its towers' top: hn to 1.03)
+		const float lowest = base - 16, highest = top + (CloudStorm.x > 0 ? 0.05 * CloudStorm.w : 0);
 		float od = 0;
-		[loop] for (int j = 0; j < LIGHT_STEPS; j++)
-			od += CloudDensity(p + sun * ((j + 0.5) * lightStep), lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
+		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
+			float3 lp = p + sun * ((j + 0.5) * lightStep);
+			if (lp.y > highest || lp.y < lowest)
+				break; // (the steps go one way: the rest are outside too)
+			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
+		}
 		float skyOcc = 1;
 		if (dl >= 3) {
 			// the far step (about three times the light's reach, standing for the way beyond it)
 			float farStep = lightStep * LIGHT_STEPS;
-			od += CloudDensity(p + sun * (farStep * 2.5), lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
+			float3 fp = p + sun * (farStep * 2.5);
+			if (fp.y <= highest && fp.y >= lowest)
+				od += CloudDensity(fp, lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
 			// the cloud over the point: the sky's light from above dimmed through it
-			float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
-			skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
+			if (p.y + 70 <= highest) {
+				float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
+				skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
+			}
 		}
 		float toSun = exp(-SIGMA * od);
 		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
