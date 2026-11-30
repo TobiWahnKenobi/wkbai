@@ -902,8 +902,11 @@ void Server::lockstepPlayTurn()
 	// the step, as tick() has it: paused, one without moving the clock; the time locked by the
 	// scripts (LOCK_TIME), none
 	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
-	if (timeManager.paused)
+	if (timeManager.paused) {
+		// (a paused step goes as long as any: the pause's time, Server::pauseElapsed)
+		pauseElapsed(stepMs);
 		simulate();
+	}
 	else if (!timeManager.scriptLocks) {
 		timeManager.previousTime = timeManager.currentTime;
 		timeManager.psCurrentTime += stepMs;

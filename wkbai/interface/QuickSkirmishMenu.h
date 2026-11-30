@@ -109,6 +109,7 @@ private:
 	int buildPolicy = 1; // Server::buildPolicy
 	bool allowAgents = true; // Server::allowAgents
 	bool allowSpectators = false; int maxSpectators = 4; // Server::allowSpectators, maxSpectators
+	int pauseMinutes = 5, pauseWindowMinutes = 30; // Server::pauseMinutes, pauseWindowMinutes
 	int aiMinPeasants = 40; // Server::aiMinPeasants
 	int aiSurplusBuildings = 3, aiSurplusPerBuilding = 800; // Server::aiSurplusBuildings, aiSurplusPerBuilding
 	bool aiLendFarmers = true; // Server::aiLendFarmers

@@ -444,6 +444,20 @@ void Client::tick()
 				timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
 				timeManager.paused = br.readUint8();
 				timeManager.scriptLocks = br.readUint8();
+				// the pause allowance (a multiplayer game's; absent from older hosts')
+				pauseInfo = PauseInfo();
+				if (packet.data.size() >= (size_t)(br.pnt - packet.data.c_str()) + 14) {
+					pauseInfo.limited = br.readUint8() != 0;
+					pauseInfo.owner = br.readUint32();
+					pauseInfo.allowanceMs = br.readUint32();
+					pauseInfo.windowMs = br.readUint32();
+					pauseInfo.at = (uint32_t)SDL_GetTicks();
+					const uint8_t count = br.readUint8();
+					for (uint8_t i = 0; i < count && packet.data.size() >= (size_t)(br.pnt - packet.data.c_str()) + 8; i++) {
+						const uint32_t id = br.readUint32();
+						pauseInfo.usedMs[id] = br.readUint32();
+					}
+				}
 				break;
 			}
 			case NETCLIMSG_OBJECT_ANIM_SET: {

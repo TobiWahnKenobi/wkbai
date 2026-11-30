@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <deque>
+#include <SDL3/SDL_timer.h>
 
 TideView g_tide;
 
@@ -67,7 +68,7 @@ void TideShapes(const TideMap& map, const EnvironmentSettings& s, float time, fl
 		shapes[r] = r < map.regions ? TideShape(s, time, map.lag[r]) : 0.0f;
 }
 
-TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ranges)
+TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ranges, std::vector<uint8_t>* seaCache)
 {
 	TideMap m;
 	if (!t || t->width <= 0 || t->height <= 0)
@@ -80,7 +81,14 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 	m.factor.assign(N, 0.0f);
 	m.high.assign(N, -1e30f);
 	m.sea.assign(N, 0);
-	const std::vector<uint8_t> sea = OpenSeaTiles(t);
+	const uint64_t started = SDL_GetPerformanceCounter();
+	std::vector<uint8_t> seaOwn;
+	if (!seaCache || seaCache->size() != N) {
+		seaOwn = OpenSeaTiles(t);
+		if (seaCache)
+			*seaCache = seaOwn;
+	}
+	const std::vector<uint8_t>& sea = seaCache ? *seaCache : seaOwn;
 	if (sea.size() != N || std::none_of(sea.begin(), sea.end(), [](uint8_t v) { return v != 0; }))
 		return m;
 	const WaterDesign* design = t->waterDesign.get();
@@ -279,7 +287,8 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 				tidal++;
 				most = std::max(most, m.springRange(x, z));
 			}
-	printf("Tides: %zu tidal tiles, spring range up to %.2f m\n", tidal, most);
+	printf("Tides: %zu tidal tiles, spring range up to %.2f m (%.0f ms%s)\n", tidal, most,
+		(SDL_GetPerformanceCounter() - started) * 1000.0 / SDL_GetPerformanceFrequency(), seaOwn.empty() ? ", the open sea kept" : "");
 	if (!tidal)
 		m.regions = 0;
 	return m;

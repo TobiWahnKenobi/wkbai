@@ -7,6 +7,8 @@
 #include "TrnTextureDb.h"
 #include "util/DetMath.h"
 #include <random>
+#include <algorithm>
+#include <cmath>
 #include "server.h"
 #include "MapFolder.h"
 #include "Naval.h"
@@ -89,6 +91,8 @@ void Server::loadSaveGame(const char * filename)
 	clearFogOfWar = false;
 	// nobody's game over, unless the save says so ("finished.<id>")
 	finishedPlayers.clear();
+	// nobody's pause counted, unless the save says so ("pauseUsed.<id>", "pauseOwner")
+	pauseState = PauseState();
 	// diplomacy: the offers (DIPLOMATIC_OFFER in the save), the chat personalities and the
 	// diplomacy buttons (<save>.ai.txt "chatPersonality.<id>", "diplomacyWindow.<id>.<window>")
 	diplomaticOffers.clear();
@@ -1023,6 +1027,19 @@ std::string Server::aiSettingsText() const
 		snprintf(buf, sizeof(buf), "nextPeasantActivityUpdate=%.9g\n", nextPeasantActivityUpdate);
 		text += buf;
 	}
+	// the pause allowance and the times used (only off the defaults, or when used: the text of
+	// other games stays as it was)
+	if (pauseMinutes != 5)
+		text += "pauseMinutes=" + std::to_string(pauseMinutes) + "\n";
+	if (pauseWindowMinutes != 30)
+		text += "pauseWindowMinutes=" + std::to_string(pauseWindowMinutes) + "\n";
+	if (pauseState.owner)
+		text += "pauseOwner=" + std::to_string(pauseState.owner) + "\n";
+	if (!pauseState.usedMs.empty()) {
+		text += "pauseWindow=" + std::to_string(pauseState.window) + "\n";
+		for (const auto& [id, ms] : pauseState.usedMs)
+			text += "pauseUsed." + std::to_string(id) + "=" + std::to_string(ms) + "\n";
+	}
 	// the players whose game is over (only when there are: the text of other games stays as it was)
 	for (const auto& [id, outcome] : finishedPlayers)
 		text += "finished." + std::to_string(id) + "=" + std::to_string((int)outcome) + "\n";
@@ -1123,6 +1140,15 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 				diplomacyWindows[{ id, atoi(name.c_str() + dot + 1) }] = { value[0] == '1', value.size() > 2 ? value.substr(2) : std::string() };
 			continue;
 		}
+		if (name.rfind("pauseUsed.", 0) == 0) {
+			if (const uint32_t id = (uint32_t)strtoul(name.c_str() + 10, nullptr, 10); id)
+				pauseState.usedMs[id] = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10);
+			continue;
+		}
+		if (name == "pauseOwner") { pauseState.owner = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10); continue; }
+		if (name == "pauseWindow") { pauseState.window = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10); continue; }
+		if (name == "pauseMinutes") { pauseMinutes = std::max(0, (int)v); continue; }
+		if (name == "pauseWindowMinutes") { pauseWindowMinutes = std::max(1, (int)v); continue; }
 		if (name.rfind("finished.", 0) == 0) {
 			if (const uint32_t id = (uint32_t)strtoul(name.c_str() + 9, nullptr, 10); id && (v == 1 || v == 2))
 				finishedPlayers[id] = (uint8_t)v;
@@ -3254,6 +3280,23 @@ void Server::syncTime()
 	// a replay's viewer paused: its clock stands still too
 	msg.writeUint8(timeManager.paused || (replay && replayPaused));
 	msg.writeUint8(timeManager.scriptLocks ? 1 : 0);
+	// the pause allowance (Client::PauseInfo): a multiplayer game's, the window's used times
+	const bool limited = !replay && getLevel() && multiplayerGame();
+	// (the used times of an earlier window: none; pauseWindowCheck clears them when next needed)
+	const bool thisWindow = pauseState.window == timeManager.psCurrentTime / pauseWindowMs();
+	msg.writeUint8(limited ? 1 : 0);
+	msg.writeUint32(limited ? pauseState.owner : 0);
+	msg.writeUint32(pauseAllowanceMs());
+	msg.writeUint32(pauseWindowMs());
+	const uint8_t count = limited && thisWindow ? (uint8_t)std::min<size_t>(pauseState.usedMs.size(), 32) : 0;
+	msg.writeUint8(count);
+	uint8_t n = 0;
+	for (const auto& [id, ms] : pauseState.usedMs) {
+		if (n++ >= count)
+			break;
+		msg.writeUint32(id);
+		msg.writeUint32(ms);
+	}
 	sendToAll(msg);
 }
 
@@ -3371,6 +3414,9 @@ void Server::setClientPlayerControl(int clientIndex, uint32_t playerObjId)
 	NetPacketWriter msg{ NETCLIMSG_CONTROL_PLAYER };
 	msg.writeUint32(playerObjId);
 	sendToClient(clientIndex, msg);
+	// a guest's player: a multiplayer game goes at the normal speed (one the host played alone faster)
+	if (clientIndex > 0 && playerObjId && !replay && getLevel() && timeManager.timeSpeed != 1.0f)
+		setGameSpeed(1.0f);
 }
 
 void Server::playMusic(ServerGameObject* player, int musicTag)
@@ -4261,6 +4307,15 @@ void Server::tick()
 		network();
 		return;
 	}
+	// a multiplayer game paused: the time counts against the player who paused (the host's clock)
+	if (timeManager.paused && pauseState.owner) {
+		const uint32_t now = (uint32_t)SDL_GetTicks();
+		if (pauseState.lastTicks)
+			pauseElapsed(std::min(now - pauseState.lastTicks, 250u));
+		pauseState.lastTicks = now;
+	}
+	else
+		pauseState.lastTicks = 0;
 	// the simulation in fixed steps ("simStepMs"), so that it goes the same at any frame rate;
 	// while paused (or without steps) once, without moving the clock
 	if (timeManager.stepMs == 0 || timeManager.paused)
@@ -4962,9 +5017,89 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	return true;
 }
 
+// A guest's orders reach only its own player's objects (the interface offers no others; a changed
+// client or a guest in the developer mode sent any, an opponent's units ordered or deleted): an
+// object of another player, or of none, is refused; one gone meanwhile is left to the handler (as
+// before). The host (client 0: its debugger and cheat windows, single player) is not limited.
+bool Server::clientControls(int clientIndex, uint32_t objectId)
+{
+	if (clientIndex <= 0)
+		return true;
+	ServerGameObject* obj = findObject(objectId);
+	if (!obj)
+		return true;
+	ServerGameObject* me = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
+	return me && obj->getPlayer() == me;
+}
+
+bool Server::multiplayerGame() const
+{
+	if (lockNet)
+		return true;
+	for (size_t i = 1; i < clientPlayerObjects.size(); i++)
+		if (clientPlayerObjects[i])
+			return true;
+	return false;
+}
+
+bool Server::clientMessageRefused(int clientIndex, const std::string& data)
+{
+	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	if (replay || (type != NETSRVMSG_PAUSE && type != NETSRVMSG_CHANGE_GAME_SPEED) || !getLevel() || !multiplayerGame())
+		return false;
+	if (type == NETSRVMSG_CHANGE_GAME_SPEED)
+		return true;
+	// going on: anyone, any time
+	if (data.size() < 2 || data[1] == 0)
+		return false;
+	ServerGameObject* player = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
+	if (!player || timeManager.paused)
+		return true;
+	pauseWindowCheck();
+	return pauseLeftMs(player->id) == 0;
+}
+
+void Server::pauseWindowCheck()
+{
+	const uint32_t window = timeManager.psCurrentTime / pauseWindowMs();
+	if (window != pauseState.window) {
+		pauseState.window = window;
+		pauseState.usedMs.clear();
+	}
+}
+
+uint32_t Server::pauseLeftMs(uint32_t playerId) const
+{
+	const auto it = pauseState.usedMs.find(playerId);
+	const uint32_t used = it != pauseState.usedMs.end() ? it->second : 0;
+	return used < pauseAllowanceMs() ? pauseAllowanceMs() - used : 0;
+}
+
+void Server::pauseElapsed(uint32_t ms)
+{
+	if (replay || !timeManager.paused || !pauseState.owner || !multiplayerGame())
+		return;
+	pauseWindowCheck();
+	const uint32_t owner = pauseState.owner;
+	uint32_t& used = pauseState.usedMs[owner];
+	used = std::min(used + ms, pauseAllowanceMs());
+	if (used < pauseAllowanceMs())
+		return;
+	// used up: the game goes on, as if the host had pressed the key (recorded, so a replay goes
+	// on there too; a lockstep game's every computer at this step)
+	printf("Multiplayer: player %u's pause time is used up (%d minutes in %d), the game goes on\n", owner, pauseMinutes, pauseWindowMinutes);
+	pauseState.owner = 0;
+	NetPacketWriter msg(NETSRVMSG_PAUSE);
+	msg.writeUint8(0);
+	applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+}
+
 void Server::applyClientMessage(int clientIndex, const std::string& data)
 {
 	const uint8_t type = data.empty() ? 0 : (uint8_t)data[0];
+	// (refused ones are neither recorded nor played)
+	if (clientMessageRefused(clientIndex, data))
+		return;
 	// the messages that change the game are recorded (not the joining, the lobby, the
 	// loading stages)
 	if (recording && recording->file && !IsLocalMessage(type)) {
@@ -5240,6 +5375,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				int targetid = br.readUint32();
 				Vector3 destination = br.readVector3();
 				Vector3 faceTo = br.readVector3();
+				if (!clientControls(clientIndex, (uint32_t)objid))
+					break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
 			}
@@ -5255,6 +5392,11 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PAUSE: {
 				uint8_t newPaused = br.readUint8();
+				// (a multiplayer game: the pause's time counts against its player, Server::pauseElapsed)
+				if (newPaused && !timeManager.paused && player && multiplayerGame() && !replay)
+					pauseState.owner = player->id;
+				else if (!newPaused)
+					pauseState.owner = 0;
 				if (newPaused)
 					timeManager.pause();
 				else
@@ -5280,7 +5422,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 
 				const GameObjBlueprint* blueprint = gameSet->getBlueprint(bpid);
 				ServerGameObject* owningPlayer = findObject(playerid);
-				if (!blueprint || !owningPlayer)
+				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid))
 					break;
 				// a build menu stampdown the command doesn't allow yet (the Fort before its research)
 				if (inGameplay && !StampdownAllowedByCommand(this, blueprint, owningPlayer))
@@ -5299,24 +5441,34 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED: {
-				int gtwid = br.readUint32();
-				int button = br.readUint32();
+				const uint32_t gtwid = br.readUint32();
+				const uint32_t button = br.readUint32();
+				if (gtwid >= gameSet->gameTextWindows.size() || button >= gameSet->gameTextWindows[gtwid].buttons.size())
+					break;
 				SrvScriptContext ctx(this, player);
 				gameSet->gameTextWindows[gtwid].buttons[button].onClickSequence.run(&ctx); // TODO: Correct player object
 				break;
 			}
 			case NETSRVMSG_CAMERA_PATH_ENDED: {
-				int camPathIndex = br.readUint32();
+				const uint32_t camPathIndex = br.readUint32();
+				if (camPathIndex >= gameSet->cameraPaths.size())
+					break;
 				SrvScriptContext ctx(this, player);
 				gameSet->cameraPaths[camPathIndex].postPlaySequence.run(&ctx);
 				break;
 			}
 			case NETSRVMSG_CHANGE_GAME_SPEED: {
-				setGameSpeed(br.readFloat());
+				// a speed the game can go at (the keys halve and double it without end; a changed
+				// client's NaN, 0 or a negative one would stop or break the game of everyone)
+				const float speed = br.readFloat();
+				if (!std::isfinite(speed) || speed <= 0.0f)
+					break;
+				setGameSpeed(std::clamp(speed, MIN_GAME_SPEED, MAX_GAME_SPEED));
 				break;
 			}
 			case NETSRVMSG_MUSIC_COMPLETED: {
-				player->isMusicPlaying = false;
+				if (player)
+					player->isMusicPlaying = false;
 				break;
 			}
 			// the Diplomacy and Tributes windows (the sender's player; not where "Disallow
@@ -5376,7 +5528,10 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_TERMINATE_OBJECT: {
-				if (ServerGameObject* obj = findObject(br.readUint32())) {
+				const uint32_t objectId = br.readUint32();
+				if (!clientControls(clientIndex, objectId))
+					break;
+				if (ServerGameObject* obj = findObject(objectId)) {
 					// As the original's Delete key: send the game set's "Die" event, which runs
 					// the death sequence (death animation; for buildings the explosion, the
 					// ruin and then the termination, Mechanics/Death.cpp). Without that event
@@ -5391,6 +5546,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_BUILD_LAST_STAMPDOWNED_OBJECT: {
 				uint32_t objid = br.readUint32();
+				if (!clientControls(clientIndex, objid))
+					break;
 				if (ServerGameObject* obj = findObject(objid)) {
 					int assignmentMode = br.readUint32();
 					// Shift on a working peasant (farming, chopping: an order that cycles for ever):
@@ -5406,6 +5563,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_CANCEL_COMMAND: {
 				auto [objectId, commandId] = br.readValues<uint32_t, int>();
+				if (commandId < 0 || (size_t)commandId >= gameSet->commands.size() || !clientControls(clientIndex, objectId))
+					break;
 				if (ServerGameObject* obj = findObject(objectId)) {
 					OrderBlueprint* orderBp = gameSet->commands[commandId].order;
 					for (Order& order : obj->orderConfig.orders) {
@@ -5419,6 +5578,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PUT_UNIT_INTO_NEW_FORMATION: {
 				uint32_t objId = br.readUint32();
+				if (!clientControls(clientIndex, objId))
+					break;
 				clientInfos[clientIndex].unitsForNewFormation.push_back(objId);
 				break;
 			}
@@ -5428,11 +5589,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					if (sub)
 						units.push_back(sub);
 				clientInfos[clientIndex].unitsForNewFormation.clear();
-				CreateFormationFrom(*this, player, units);
+				if (player)
+					CreateFormationFrom(*this, player, units);
 				break;
 			}
 			case NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_TARGET: {
 				auto [objectId, commandIndex, targetId] = br.readValues<uint32_t, uint32_t, uint32_t>();
+				if (!clientControls(clientIndex, objectId))
+					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				ServerGameObject* target = findObject(targetId);
@@ -5443,6 +5607,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_DESTINATION: {
 				auto [objectId, commandIndex, destination, faceTo] = br.readValues<uint32_t, uint32_t, Vector3, Vector3>();
+				if (!clientControls(clientIndex, objectId))
+					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				if (!(obj && command))

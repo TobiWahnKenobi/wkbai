@@ -77,6 +77,8 @@
 #include "../Wind.h"
 #include "../Tide.h"
 
+static std::string PauseClock(uint32_t ms); // m:ss (below)
+
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
 // lobby's wind their animation runs on the wind's flag clock (slower in a calm, up to 2.2 times
@@ -5343,6 +5345,32 @@ void ClientInterface::iter()
 				if (e.is_array() && e.size() == 2)
 					client->sendEnvironmentDebug(e[0].get<std::string>(), e[1].get<float>());
 		}
+		// "environmentSetAt": [[frame, name, value], ...]: a debug panel change at that frame of the
+		// level (counted from the first), as a click in the F9 panel; the longest frame of the 30
+		// after each is printed (ENVSET), the hang the user saw after each change
+		static int envFrame = 0;
+		static int envWatch = 0;
+		static double envLongest = 0.0;
+		static uint64_t envLast = 0;
+		static std::string envWhat;
+		if (client && client->getLevel() && withServer) {
+			const uint64_t now = SDL_GetPerformanceCounter();
+			if (envWatch > 0 && envLast) {
+				envLongest = std::max(envLongest, (now - envLast) * 1000.0 / SDL_GetPerformanceFrequency());
+				if (--envWatch == 0)
+					printf("ENVSET %s: longest frame of the 30 after it %.1f ms\n", envWhat.c_str(), envLongest);
+			}
+			envLast = now;
+			envFrame++;
+			const nlohmann::json bench = g_settings.value("benchmark", nlohmann::json::object());
+			for (const auto& e : bench.value("environmentSetAt", nlohmann::json::array()))
+				if (e.is_array() && e.size() == 3 && e[0].get<int>() == envFrame) {
+					client->sendEnvironmentDebug(e[1].get<std::string>(), e[2].get<float>());
+					envWhat = e[1].get<std::string>() + " = " + std::to_string(e[2].get<float>());
+					envWatch = 30;
+					envLongest = 0.0;
+				}
+		}
 	}
 	if (KeyPressed(KeyAction::Statistics) && !ImGui::GetIO().WantTextInput)
 		statisticsOpen = !statisticsOpen;
@@ -5616,16 +5644,34 @@ void ClientInterface::iter()
 	// O: the mission objectives window (the original's key, Hot Keys.cpp)
 	if (KeyPressed(KeyAction::Objectives) && client->missionObjectives >= 0)
 		toggleObjectivesRequested = true;
+	// (a multiplayer game: the pause only while this player has pause time left, the speed fixed;
+	// the host refuses them anyway, Server::clientMessageRefused)
+	const Client::PauseInfo& pauseInfo = client->pauseInfo;
 	if (KeyPressed(KeyAction::Pause) && !replayMode) {
-		static bool pauseState = false;
-		pauseState = !pauseState;
-		client->sendPauseRequest(pauseState);
+		const bool pause = !client->timeManager.paused;
+		const uint32_t me = client->clientPlayer ? client->clientPlayer->id : 0;
+		if (pause && pauseInfo.limited && (!me || pauseInfo.leftMs(me) == 0)) {
+			const uint32_t window = pauseInfo.windowMs ? pauseInfo.windowMs : 1;
+			pauseNotice = !me ? std::string("Only the players can pause the game")
+				: pauseInfo.allowanceMs == 0 ? std::string("Pausing is off in this game")
+				: "Your pause time is used up: " + std::to_string(pauseInfo.allowanceMs / 60000) + " minutes again in "
+					+ PauseClock(window - client->timeManager.psCurrentTime % window) + " of game time";
+			pauseNoticeAt = (uint32_t)SDL_GetTicks();
+		}
+		else
+			client->sendPauseRequest(pause);
 	}
-	if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+	if ((KeyPressed(KeyAction::SpeedUp) || KeyPressed(KeyAction::SlowDown)) && !replayMode && pauseInfo.limited) {
+		pauseNotice = "The game speed can't be changed in a multiplayer game";
+		pauseNoticeAt = (uint32_t)SDL_GetTicks();
 	}
-	if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+	else {
+		if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+		}
+		if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+		}
 	}
 	// Home: the last four warnings' places in turn (Hot Keys.cpp), the latest first
 	if (KeyPressed(KeyAction::LastWarning) && !ImGui::GetIO().WantTextInput)
@@ -6039,6 +6085,8 @@ void ClientInterface::iter()
 		lua.set_function("getSystemTime", [this]() {return (float)SDL_GetTicks() / 1000.0f; });
 		lua.set_function("getGameSpeed", [this]() { return client->timeManager.timeSpeed; });
 		lua.set_function("isGamePaused", [this]() { return client->timeManager.paused; });
+		// a multiplayer game's pause line ("Paused by Bob: 3:12 of their pause time left"), "" none
+		lua.set_function("pauseLine", [this]() { return pauseLineText(); });
 		// wkbai's day and night, seasons and weather, one short line ("" when off), drawn by the
 		// HUD script under the resources
 		lua.set_function("getEnvironmentLine", [this]() { return EnvironmentHudText(client); });
@@ -8009,4 +8057,32 @@ void ClientInterface::saveRequested(const std::string& name)
 			frontEnd->setCurrentSave(name);
 		frontEnd->saved(ok, name);
 	}
+}
+
+// m:ss
+static std::string PauseClock(uint32_t ms)
+{
+	const uint32_t s = (ms + 999) / 1000;
+	char buf[32];
+	snprintf(buf, sizeof(buf), "%u:%02u", s / 60, s % 60);
+	return buf;
+}
+
+std::string ClientInterface::pauseLineText()
+{
+	const Client::PauseInfo& p = client->pauseInfo;
+	if (!p.limited)
+		return std::string();
+	const uint32_t now = (uint32_t)SDL_GetTicks();
+	if (client->timeManager.paused && p.owner) {
+		const uint32_t since = now - p.at;
+		const uint32_t left = p.leftMs(p.owner) > since ? p.leftMs(p.owner) - since : 0;
+		const ClientGameObject* owner = client->findObject(p.owner);
+		if (client->clientPlayer && client->clientPlayer->id == p.owner)
+			return "Paused: " + PauseClock(left) + " of your pause time left";
+		return "Paused by " + (owner ? DiplomacyPlayerName(owner) : std::string("a player")) + ": " + PauseClock(left) + " of their pause time left";
+	}
+	if (!pauseNotice.empty() && now - pauseNoticeAt < 5000)
+		return pauseNotice;
+	return std::string();
 }
