@@ -4230,7 +4230,8 @@ function FE_Open(name)
 	end
 	-- "screen.tab" opens a screen at one of its tabs (tests)
 	local screenName, tab = string.match(name, "^([^.]+)%.(.+)$")
-	if screenName == "skirmish" then
+	-- (and "mphost.<tab>": the multiplayer host's lobby the same way)
+	if screenName == "skirmish" or screenName == "mphost" then
 		name = screenName
 		-- "skirmish.weather:seasons=1,weatherStability=4" (tests): settings set first
 		local settings
