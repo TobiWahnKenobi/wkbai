@@ -1834,7 +1834,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs && coveK < 0.5f;
 				float h = g.at(x, z);
 				// (the cliff's edge: within twice the ramp of the line, the nearest coast's)
-				if (cliff && cliffHeight > 0 && cliffEdge > 0 && endFade > 0.99f && std::abs(sd) < cliffEdge * 2 && std::abs(sd) < std::abs(cliffSd.at(x, z))) {
+				if (cliff && cliffHeight > 0 && cliffEdge > 0 && endFade > 0.99f && sd > -cliffEdge * 2 && sd < cliffEdge && std::abs(sd) < std::abs(cliffSd.at(x, z))) {
 					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
 					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
 					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
@@ -2058,11 +2058,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				const size_t i = (size_t)z * gw + x;
 				const float sd = cliffSd.v[i];
 				if (sd > 1e29f || cliffTop.v[i] < sea + 3) continue;
-				const float r = 4.0f; // (the generator's own: cliffEdgeM, read per coast, is the band; the ramp is this)
-				const float want = Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, r, sd));
-				// (inland of the ramp the land may stand higher; seaward of it no higher than the ramp)
+				if (!stackTop.v.empty() && stackTop.v[i] > -1e29f) continue; // (a sea stack stands as it is)
+				// (the ramp over 8 m landward of the line, so the sea stays where the coast put it)
+				const float r = 8.0f;
+				const float want = Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, 0.0f, sd));
+				// (inland of the ramp the land may stand higher; seaward of it no higher than the foot)
 				if (sd <= -r) continue;
-				g.v[i] = sd >= r ? std::min(g.v[i], want) : want;
+				g.v[i] = sd >= 0 ? std::min(g.v[i], want) : want;
 				cliffEdgeVertices++;
 			}
 	// the cliffs' teeth: where the shore crosses the grid on a slant, single land vertices stood out on

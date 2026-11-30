@@ -146,8 +146,9 @@ void Test_MapReference()
 		check("the stream in open", !ww.empty() && !ww.contains("rises") && ww.value("wetShare", 0.0) >= 0.9,
 			"wet " + Fmt(ww.value("wetShare", 0.0)) + (ww.contains("rises") ? ", rises " + ww["rises"].dump() : ""));
 	}
-	// 4. the coast's cliffs stand after the erosion: in most rows a drop of 15 m or more between
-	// two vertices near the coast
+	// 4. the coast's cliffs stand after the erosion: in most rows a drop of 15 m or more over 10 m
+	// (two tiles) near the coast. (Over one tile before: the cliffs' edges are a ramp of 8 m now, so a
+	// cliff at any angle is drawn as one straight face, the user's play test 7)
 	{
 		int pw = 0, ph = 0;
 		std::vector<uint16_t> hp;
@@ -157,8 +158,8 @@ void Test_MapReference()
 		float sum = 0;
 		for (int z = edge + 20; z < edge + playable - 20; z += 8) {
 			float drop = 0;
-			for (int x = edge + 20; x < edge + 70 && x + 1 < pw; x++) {
-				const float a = hp[(size_t)(ph - 1 - z) * pw + x] / 256.0f * hs, b = hp[(size_t)(ph - 1 - z) * pw + x + 1] / 256.0f * hs;
+			for (int x = edge + 20; x < edge + 70 && x + 2 < pw; x++) {
+				const float a = hp[(size_t)(ph - 1 - z) * pw + x] / 256.0f * hs, b = hp[(size_t)(ph - 1 - z) * pw + x + 2] / 256.0f * hs;
 				drop = std::max(drop, b - a);
 			}
 			rows++;
