@@ -2,6 +2,7 @@
 
 #include "MapFolder.h"
 #include "MapRegion.h"
+#include "Climate.h"
 #include "util/DetMath.h"
 #include "MapAuthoring.h"
 #include "MapTerrain.h"
@@ -2361,6 +2362,45 @@ bool ReadPng16(const std::filesystem::path& path, int& width, int& height, std::
 	return true;
 }
 
+namespace {
+	// the map folders a game plays from elsewhere (NetMaps::Use), by game path in lower case
+	std::mutex g_standInMutex;
+	std::map<std::string, fs::path> g_standIns;
+	std::string StandInKey(std::string p)
+	{
+		p = Backslashes(StripSlash(p));
+		if (StartsWithCI(p, "Save_Games\\"))
+			p = "Maps\\" + p.substr(11);
+		for (char& c : p)
+			c = (char)tolower((unsigned char)c);
+		return p;
+	}
+}
+
+void SetStandIn(const std::string& gamePath, const std::filesystem::path& folder)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (folder.empty())
+		g_standIns.erase(StandInKey(gamePath));
+	else
+		g_standIns[StandInKey(gamePath)] = folder;
+}
+
+void ClearStandIns()
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	g_standIns.clear();
+}
+
+std::filesystem::path StandIn(const std::string& gamePath)
+{
+	std::lock_guard<std::mutex> lock(g_standInMutex);
+	if (g_standIns.empty())
+		return {};
+	auto it = g_standIns.find(StandInKey(gamePath));
+	return it == g_standIns.end() ? fs::path() : it->second;
+}
+
 bool IsMapPath(const std::string& path)
 {
 	const std::string p = StripSlash(path);
@@ -2376,6 +2416,9 @@ std::filesystem::path Resolve(const std::string& path)
 		return fs::is_directory(asIs, ec) ? asIs : fs::path();
 	if (StartsWithCI(p, "Save_Games\\") || StartsWithCI(p, "Save_Games/"))
 		p = "Maps\\" + p.substr(11);
+	// a multiplayer game's map from its host (NetMaps.h): the copy, not this computer's own
+	if (const fs::path standIn = StandIn(p); !standIn.empty())
+		return standIn;
 	const fs::path rel = PathFromUtf8(portablePath(p));
 	std::vector<fs::path> candidates{ g_userPath / "saved" / rel };
 	const auto& mods = GetMods();
@@ -2478,6 +2521,9 @@ bool IsFresh(const std::filesystem::path& folder)
 {
 	std::string stored;
 	std::error_code ec;
+	// a copy from a multiplayer host (NetMaps::Store): loaded as it came, never compiled here
+	if (fs::exists(folder / "build" / "received.hash", ec))
+		return fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 	return ReadAll(folder / "build" / "inputs.hash", stored) && Trimmed(stored) == InputsHash(folder)
 		&& fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 }
@@ -3113,6 +3159,16 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 		// the latitude (degrees north, negative south): the sun's path and the day's length
 		if (e.contains("latitude") && e["latitude"].is_number())
 			out.emplace_back("latitude", e["latitude"].get<float>());
+		// the climate (Climate.h): a class's key ("monsoon"), "auto" (from the latitude and the
+		// tiles) or "classic"
+		if (e.contains("climate")) {
+			const json& c = e["climate"];
+			const int cls = c.is_number() ? c.get<int>() : c.is_string() ? ClimateFromKey(c.get<std::string>()) : -1;
+			if (cls >= 0 && cls <= CLIMATE_AUTO)
+				out.emplace_back("climate", (float)cls);
+			else
+				printf("Map folder: %s: map.json's environment.climate is no climate (%s); classic\n", mapPath.c_str(), c.dump().c_str());
+		}
 		TideDefaults(e, out);
 		if (const json s = e.value("seasons", json::object()); s.is_object()) {
 			if (s.contains("on"))
@@ -3220,11 +3276,52 @@ int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& se
 	const EnvironmentSettings lobbyDefault;
 	int applied = 0;
 	for (const auto& [name, value] : EnvironmentDefaults(mapPath))
-		if (get(settings, name) == get(lobbyDefault, name) && settings.apply(name, value))
+		if (name != "climate" && get(settings, name) == get(lobbyDefault, name) && settings.apply(name, value))
 			applied++;
 	if (applied)
 		printf("Map folder: %s: %d of the map's environment settings applied\n", mapPath.c_str(), applied);
 	return applied;
+}
+
+void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& settings)
+{
+	bool latitudeSet = false;
+	int mapClimate = -1;
+	for (const auto& [name, value] : EnvironmentDefaults(mapPath)) {
+		if (name == "latitude")
+			latitudeSet = true;
+		else if (name == "climate")
+			mapClimate = (int)value;
+	}
+	// the original maps (or their imported folders, by name): the latitude of the table, and the
+	// climate worked out from it and their tiles
+	float latitude = 0.0f;
+	const bool original = !latitudeSet && OriginalMapLatitude(mapPath, latitude);
+	// (the map's terrain names it too: Maps\320_Great_River\320_Great_River.bcm)
+	if (original && !settings.latitudeChosen)
+		settings.latitude = latitude;
+	if (settings.climate == CLIMATE_MAPS)
+		settings.climate = mapClimate >= 0 ? mapClimate : original ? CLIMATE_AUTO : CLIMATE_CLASSIC;
+}
+
+bool SetClimate(const fs::path& folder, int cls)
+{
+	std::string text;
+	if (!ReadAll(folder / "map.json", text))
+		return false;
+	json j = json::parse(text, nullptr, false);
+	if (j.is_discarded() || !j.is_object())
+		return false;
+	if (!j.contains("environment") || !j["environment"].is_object())
+		j["environment"] = json::object();
+	// (classic: the key gone, as a map without a climate)
+	if (cls == CLIMATE_CLASSIC || cls < 0)
+		j["environment"].erase("climate");
+	else
+		j["environment"]["climate"] = ClimateKey(cls);
+	std::ofstream f(folder / "map.json", std::ios::binary);
+	f << j.dump(1) << "\n";
+	return (bool)f;
 }
 
 int RunCommandLine(const std::vector<std::string>& args)

@@ -217,6 +217,13 @@ enum NetClientMessages {
 	// lags (map's range, lag, then per region range and lag: floats). Each client works out the
 	// level from the game time itself (Tide.h: no state)
 	NETCLIMSG_TIDE,
+	// The map the host plays, when it is a map folder (NetMaps.h): its game path, title and the
+	// package's hash (zero-ended), its size (64 bits); an empty hash: an original level (nothing to send)
+	NETCLIMSG_MAP_OFFER,
+	// a part of the host's map (NETSRVMSG_MAP_STATE asked for it): the hash (zero-ended), the
+	// file's index and the file count (16 bits each), its name (zero-ended), its size and this
+	// part's offset (64 bits each), then the part's bytes
+	NETCLIMSG_MAP_FILE,
 };
 
 enum NetServerMessages {
@@ -273,6 +280,9 @@ enum NetServerMessages {
 	// 'A' <steps u32> <hashed u8> <hash step u32> <hash u64>: the steps it has played, and the
 	// state's hash at a step (Server::stateHash, every LockNet::hashEvery steps)
 	NETSRVMSG_LOCKSTEP,
+	// The guest and the host's map (NETCLIMSG_MAP_OFFER): a state (8 bits, NetMaps::State: 0 it
+	// has it, 1 send it, 2 its player is asked, 3 its player said no), the hash (zero-ended)
+	NETSRVMSG_MAP_STATE,
 };
 
 struct NetPacketWriter {

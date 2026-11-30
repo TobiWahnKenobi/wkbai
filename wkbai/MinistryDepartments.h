@@ -58,6 +58,8 @@ namespace Ministry {
 	// gold miners: peasant id -> since when)
 	void EconomyNeeds(Government& g);
 	void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners);
+	// the farmers the winter doesn't need, to the wood (improvement 6; peasant id -> since when)
+	void WinterWork(Government& g, std::map<uint32_t, float>& workers);
 	// the General's character from its items, and the departments' weights from it, once when the
 	// government is formed (MinistryWar.cpp)
 	void ReadPersonality(Government& g);

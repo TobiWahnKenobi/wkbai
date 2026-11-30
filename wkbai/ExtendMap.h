@@ -75,3 +75,9 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 void SyncExtendedHeights(const Terrain& map, Terrain& ext);
 void SyncExtendedTiles(const Terrain& map, Terrain& ext);
 void SyncExtendedWater(const Terrain& map, Terrain& ext);
+
+// Extend map's far land pictures (RenderSettings::farLandTextures): the map's most used grass,
+// forest, sand, rock and snow materials' first pictures (in that order; a rock material white as
+// snow is snow, as the far land takes it), each size x size RGBA8, one after the other; a kind no
+// material of the map's database has: a flat grey. The far rings show them over their colours.
+std::vector<uint32_t> FarDetailPictures(const Terrain& map, int size);

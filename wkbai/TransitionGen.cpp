@@ -365,6 +365,10 @@ namespace {
 				LoadingOneOffBegin("Making the ground transitions (once)");
 			LoadingOneOffCount((size_t)done - 1, (size_t)total); // (pumps a loading frame on the main thread)
 		}
+		// no load on (the host's lobby looking at a level): its connections kept up all the same
+		// (LoadingSetWorkerPump: the guests would time out in the minute this takes)
+		else
+			LoadingTick();
 		if (MapFolder::CompilingOnThisThread())
 			MapFolder::ReportTransitions("the ground: " + label, done - 1, total);
 		if (g_observer)

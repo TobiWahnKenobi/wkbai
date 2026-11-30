@@ -1,12 +1,12 @@
 ---
-title: Wind tab
-ids: [ui/frontend/skirmish/wind, ui/frontend/mphost/wind, ui/frontend/mpguest/wind, ui/frontend/skirmish/wind/wind#wind, ui/frontend/skirmish/wind/windFrom#from, ui/frontend/skirmish/wind/windStrength#strength, ui/frontend/skirmish/wind/windVeers#changes-direction, ui/frontend/skirmish/wind/windEffects#effects-on-the-game]
+title: Wind & Tides tab
+ids: [ui/frontend/skirmish/wind, ui/frontend/mphost/wind, ui/frontend/mpguest/wind, ui/frontend/skirmish/wind/wind#wind, ui/frontend/skirmish/wind/windFrom#from, ui/frontend/skirmish/wind/windStrength#strength, ui/frontend/skirmish/wind/windVeers#changes-direction, ui/frontend/skirmish/wind/windEffects#effects-on-the-game, ui/frontend/skirmish/wind/tides#ebb-and-tide]
 order: 35
 ---
 
-# Wind
+# Wind & Tides
 
-wkbai's own: a wind that blows over the whole map, the same for every player. The left half of the tab sets the wind; the right half lists what it does in the game.
+wkbai's own: a wind that blows over the whole map, and the sea's ebb and tide, the same for every player. The left half of the tab sets the wind and the tides; the right half lists what the wind does in the game.
 
 ![The Wind tab with the wind on](shot:frontend-skirmish-wind)
 
@@ -18,10 +18,10 @@ The settings below appear when it is on.
 
 ## From
 
-Where the wind comes from. A click takes the next choice.
+Where the wind comes from. A click takes the next choice, round the compass.
 
 - **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe.
-- **North**, **North-east**, **East**, **South-east**, **South**, **South-west**, **West**, **North-west**: from that side all game. North is the top of the minimap.
+- **North**, **North-north-east**, **North-east**, **East-north-east**, **East** and so on round the compass, the 16 points to **North-north-west**: from that side all game. North is the top of the minimap.
 
 ## Strength
 
@@ -44,6 +44,12 @@ On at first. Off: the wind is only seen. On, it does this:
 - **Wind chill:** with the seasons, a wind makes the cold bite harder: about 1.5 degrees colder in a gentle breeze, 5 in a gale. Units in the open freeze sooner, most of all in a blizzard. In the heat it cools them a little.
 - **Boats:** they sail faster with the wind behind them and slower into it ([ships](../../../mechanics/naval.md#sailing-and-the-wind)).
 
+The wind also raises the sea's waves: higher and longer the stronger it blows and the more open water lies upwind, low on a lake, none in a calm, and running the way the wind blows. The surf breaks on the shores the waves run onto; a lee shore only laps. Without the wind the waves are as in the original.
+
+## Ebb and tide
+
+On at first. The open sea falls and rises twice a game day: most at new and full moon (springs), least at the half moons (neaps). At low tide units wade over the flats; the rising water cuts off those still out there; boats run aground. Lakes and rivers have no tide, and the map's water line is the highest the tide comes. It works with or without the wind. See [Ebb and tide](../../../mechanics/tides.md). Off: the sea stays at the map's line.
+
 How the trees and the grass move in the wind is a graphics setting of your own: Options, Terrain and grass, [Trees in the wind](help:option/windTrees) and [Grass in the wind](help:option/grassWind). The [wind gauge](../../hud/top-bar.md#wind-gauge) shows the wind during the game.
 
-> wkbai: the original game has no wind. With the wind off, the game plays as before. The campaign has no wind.
+> wkbai: the original game has no wind and no tides. With both off, the game plays as before. The campaign has neither.

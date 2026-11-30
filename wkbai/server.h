@@ -30,6 +30,7 @@
 #include "Ministries.h"
 #include "IntensityMaps.h"
 #include "network.h"
+#include "NetMaps.h"
 #include <nlohmann/json.hpp>
 
 struct GameSet;
@@ -226,6 +227,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		std::string buildChallenge, buildAnswer, pendingHello;
 		bool buildAnswered = false;
 		bool agent = false; // agent control on at this client (NETSRVMSG_AGENT_STATE)
+		// the host's map (NetMaps.h): offered to it, what it said it has (NETSRVMSG_MAP_STATE,
+		// NetMaps::State; -1 nothing yet), the parts being sent
+		bool mapOffered = false;
+		int mapState = -1;
+		NetMaps::Sender mapSending;
 	};
 	std::vector<ClientInfo> clientInfos;
 
@@ -453,6 +459,19 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	int maxSpectators = 4;
 	// the password a guest has to give (NETSRVMSG_LOBBY_HELLO); empty: none
 	std::string password;
+	// The map the host plays, for the guests who lack it (NetMaps.h): set by the lobby (the level
+	// chosen) and the game; offered to every guest who said hello, its parts sent to those who ask
+	void setMapOffer(const std::string& level);
+	// the guests the start waits for (their map not here yet), "" none; a sentence for the lobby
+	std::string mapWaitingFor() const;
+	// the guest has the map the host plays (or there is none to send: an original level)
+	bool hasHostMap(int clientIndex) const;
+	std::string mapOfferLevel; // the level setMapOffer was given
+	std::string mapOfferGamePath, mapOfferHash, mapOfferTitle;
+	uint64_t mapOfferBytes = 0;
+	std::shared_ptr<const NetMaps::Package> mapOfferPackage;
+	uint32_t mapOfferTriedAt = 0;
+	void serveMaps();
 	// the lobby's Lock Server: guests who aren't in yet are refused
 	bool lockServer = false;
 	// Which mods guests may have ("modPolicy"): every one must have the host's game logic (the

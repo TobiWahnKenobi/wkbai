@@ -37,6 +37,8 @@ SIM_FILES = [
     'MapTerrain.cpp', 'MapWater.cpp', 'MapObjects.cpp', 'MapMaterials.cpp', 'MapFolder.cpp',
     # the tide (Tide.h: its level, the per-region map; boats aground, units cut off)
     'Tide.cpp',
+    # the climate (Climate.h: derived on the server when a game starts; its seasons, weather, floods)
+    'Climate.cpp',
 ]
 
 FUNCS = ('sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|exp2|expm1|log|log2|log10|log1p|pow|'

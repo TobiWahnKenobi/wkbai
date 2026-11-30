@@ -17,6 +17,7 @@
 #include "gameset/gameset.h"
 #include "interface/QuickSkirmishMenu.h"
 #include "matchmaking/EnetTransport.h"
+#include "util/LoadingProgress.h"
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
 #include <random>
@@ -476,8 +477,11 @@ void Test_LockstepNet()
 	server.addClient(&srvSide);
 	server.buildPolicy = 0;
 	std::vector<HostTransport::Event> events;
+	// (those that came while the level loaded: the pump below)
+	std::vector<HostTransport::Event> heldEvents;
 	auto pollGuests = [&]() {
-		events.clear();
+		events = std::move(heldEvents);
+		heldEvents.clear();
 		transport.poll(events);
 		for (const HostTransport::Event& e : events) {
 			if (e.type == HostTransport::Event::CONNECTED)
@@ -500,6 +504,9 @@ void Test_LockstepNet()
 		server.network();
 		SDL_Delay(5);
 	}
+	// as QuickStartMenu's load: the guests' connections kept up while a long step blocks this
+	// thread (the ground transitions, made once in a new user folder, take a minute)
+	LoadingSetWorkerPump([&]() { transport.poll(heldEvents); });
 	server.lockstepHostPrepare(fromSave ? std::string("Save_Games\\") + SAVE_NAME : std::string(LEVEL));
 	QuickSkirmishMenu skirmish;
 	if (fromSave) {
@@ -520,6 +527,7 @@ void Test_LockstepNet()
 		SetUpSkirmish(server, skirmish);
 		server.lockstepHostStart(skirmish.setupJson("2 Player 4 Peaks.lvl", server.lastSeed), LEVEL);
 	}
+	LoadingSetWorkerPump(nullptr);
 	const uint32_t guestPlayer = server.clientPlayerObjects.size() > 1 && server.clientPlayerObjects[1] ? server.clientPlayerObjects[1]->id : 0;
 	check("guest A has a player", guestPlayer != 0);
 

@@ -31,7 +31,7 @@ The windmill improves your food production and is one of the buildings that turn
 
 ## What it does
 
-- **Doubles the harvest.** A farmer who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md). Selecting it shows the 40 m.
+- **Doubles the harvest.** A farmer who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
 - **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
 
 ## Defence

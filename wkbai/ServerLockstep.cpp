@@ -181,6 +181,9 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 	pj["startFile"] = save;
 	pj["peers"] = ln.projected;
 	pj["fingerprint"] = simFingerprint();
+	// the host's map folder (NetMaps.h): the guests play its copy, the one they were sent
+	pj["mapPath"] = mapOfferGamePath;
+	pj["mapHash"] = mapOfferHash;
 	for (LockNet::Peer& p : ln.peers) {
 		if (!p.link)
 			continue;
@@ -205,6 +208,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	b["hashEvery"] = ln.hashEvery;
 	b["realtime"] = ln.realtime;
 	b["fingerprint"] = simFingerprint();
+	b["mapPath"] = mapOfferGamePath;
+	b["mapHash"] = mapOfferHash;
 	b["ai"] = aiSettingsText();
 	b["windSeed"] = environment.settings.windSeed;
 	b["allowSpectators"] = allowSpectators;
