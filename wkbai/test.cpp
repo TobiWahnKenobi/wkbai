@@ -17513,7 +17513,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
-{Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; originals and the game's heights unchanged"},
+{Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
 };
 
 void LaunchTest()

@@ -3,12 +3,15 @@
 // own map ("auto"), with the original's cuts ("fixed") and as an imported original ("source").
 // Per cliff, how far the line at half the cliff's height wanders from a straight line, on the
 // drawn surface (the tiles' triangles) and the tessellated one (getSmoothHeight); the game's own
-// heights (getHeight) the same in every case; originals untouched. Test "Diagonal cliffs".
+// heights (getHeight) the drawn triangles' on wkbai's map, the old ones elsewhere; a cliff top's
+// cut corners walkable (Terrain::tileRise) and the cliffs still barriers; the cliff tiles' flat
+// halves with the level ground's picture (FindTileDonors); originals untouched. Test "Diagonal cliffs".
 // Licensed under the GNU General Public License 3
 
 #include "terrain.h"
 #include "MapFolder.h"
 #include "file.h"
+#include "gfx/EnhancedTerrainData.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -144,12 +147,95 @@ void Test_DiagonalCliffs()
 	snprintf(b, sizeof(b), "an anti-aliased 2:1 cliff (an 8 m ramp): %.2f m (triangles) and %.2f m (tessellated) on wkbai's map, %.2f and %.2f m with the original's cuts",
 		aa, aas, fa, fas);
 	check("anti-aliased cliffs straight", aa < 0.5f && aas < 0.5f, b);
-	// the game's own heights the same: drawing only
-	bool same = true;
+	// the game's heights: on wkbai's map the drawn triangles', with the original's cuts and on
+	// imported maps the old bilinear ones
+	float offDrawn = 0, offOld = 0;
 	for (float z = -50; z < playable * 5 + 50; z += 2.7f)
-		for (float x = -50; x < playable * 5 + 50; x += 2.3f)
-			same = same && ta.getHeight(x, z) == tf.getHeight(x, z) && ta.getHeight(x, z) == ti.getHeight(x, z);
-	check("game heights unchanged", same, "getHeight the same at every point with and without the cuts");
+		for (float x = -50; x < playable * 5 + 50; x += 2.3f) {
+			offDrawn = std::max(offDrawn, std::abs(ta.getHeight(x, z) - drawn(ta, x, z)));
+			offOld = std::max(offOld, std::abs(tf.getHeight(x, z) - ti.getHeight(x, z)));
+		}
+	snprintf(b, sizeof(b), "getHeight %.4f m off the drawn triangles on wkbai's map; the fixed and the imported map's %.4f m apart", offDrawn, offOld);
+	check("game heights as drawn", offDrawn < 0.001f && offOld == 0, b);
+
+	// walking: the diamond's cut corners on its top walkable (the slope test's rise, as
+	// MovementController: over 5 m blocks a 45-degree unit), its foot's not; and the plateau a
+	// region of its own (4 neighbours, diagonal steps with both side tiles free, as the paths)
+	const int gx0 = edge + 10, gx1 = edge + 54, gz0 = edge + 10, gz1 = edge + 54; // the diamond's tiles
+	auto lowest = [](const Terrain& t, int x, int z) {
+		return std::min(std::min(t.getVertex(x, z), t.getVertex(x + 1, z)), std::min(t.getVertex(x + 1, z + 1), t.getVertex(x, z + 1)));
+	};
+	auto highest = [](const Terrain& t, int x, int z) {
+		return std::max(std::max(t.getVertex(x, z), t.getVertex(x + 1, z)), std::max(t.getVertex(x + 1, z + 1), t.getVertex(x, z + 1)));
+	};
+	auto walkCount = [&](const Terrain& t, int& topCut, int& footCut) {
+		topCut = footCut = 0;
+		for (int z = gz0; z < gz1; z++)
+			for (int x = gx0; x < gx1; x++) {
+				if (highest(t, x, z) - lowest(t, x, z) <= 5 || t.tileRise(x, z) > 5)
+					continue;
+				// a top corner tile has one corner low, a foot's three
+				int lows = 0;
+				for (const float h : { t.getVertex(x, z), t.getVertex(x + 1, z), t.getVertex(x + 1, z + 1), t.getVertex(x, z + 1) })
+					lows += h < (top + low) / 2;
+				(lows == 1 ? topCut : footCut)++;
+			}
+	};
+	int aTop, aFoot, fTop, fFoot;
+	walkCount(ta, aTop, aFoot);
+	walkCount(tf, fTop, fFoot);
+	bool escaped = false;
+	{
+		auto free = [&](int x, int z) { return x >= gx0 - 6 && z >= gz0 - 6 && x < gx1 + 6 && z < gz1 + 6 && ta.tileRise(x, z) <= 5; };
+		std::vector<uint8_t> seen((size_t)ta.width * ta.height, 0);
+		std::vector<std::pair<int, int>> st{ { edge + 32, edge + 32 } };
+		seen[(size_t)(edge + 32) * ta.width + edge + 32] = 1;
+		while (!st.empty()) {
+			const auto [x, z] = st.back();
+			st.pop_back();
+			if (highest(ta, x, z) < (top + low) / 2)
+				escaped = true; // down at the foot
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = x + dx, nz = z + dz;
+					if ((!dx && !dz) || !free(nx, nz) || seen[(size_t)nz * ta.width + nx])
+						continue;
+					if (dx && dz && (!free(x + dx, z) || !free(x, z + dz)))
+						continue;
+					seen[(size_t)nz * ta.width + nx] = 1;
+					st.push_back({ nx, nz });
+				}
+		}
+	}
+	snprintf(b, sizeof(b), "cut corner tiles walkable: %d at the top, %d at the foot on wkbai's map (%d and %d with the original's cuts); the plateau %s",
+		aTop, aFoot, fTop, fFoot, escaped ? "reaches the foot" : "a region of its own");
+	check("cliff tops walkable, cliffs barriers", aTop > 40 && aFoot == 0 && fTop == 0 && fFoot == 0 && !escaped, b);
+
+	// the pictures: the cliff tiles given a cliff picture of their own, every cut corner tile's flat
+	// half takes the level ground's
+	TerrainTexture cliffPicture{};
+	int flatHalves = 0;
+	for (int z = 0; z < (int)ta.height; z++)
+		for (int x = 0; x < (int)ta.width; x++)
+			if (highest(ta, x, z) - lowest(ta, x, z) > 5) {
+				ta.tiles[(size_t)z * ta.width + x].texture = &cliffPicture;
+				tf.tiles[(size_t)z * tf.width + x].texture = &cliffPicture;
+				if (x >= gx0 && x < gx1 && z >= gz0 && z < gz1)
+					flatHalves += ta.flatHalf(x, z) >= 0;
+			}
+	const std::vector<TileDonor> donors = FindTileDonors(&ta);
+	int diamondDonors = 0, wrong = 0;
+	for (const TileDonor& d : donors) {
+		const int x = d.tile % ta.width, z = d.tile / ta.width;
+		const TerrainTile* from = ta.getTile(d.donor % ta.width, d.donor / ta.width);
+		if (!from || from->texture == &cliffPicture || std::abs(d.donor % (int)ta.width - x) + std::abs(d.donor / (int)ta.width - z) != 1
+			|| d.half != ta.flatHalf(x, z))
+			wrong++;
+		diamondDonors += x >= gx0 && x < gx1 && z >= gz0 && z < gz1;
+	}
+	snprintf(b, sizeof(b), "%d of the diamond's %d flat halves take the level ground's picture (%zu tiles in all, %d wrong); %zu with the original's cuts",
+		diamondDonors, flatHalves, donors.size(), wrong, FindTileDonors(&tf).size());
+	check("flat halves' pictures", flatHalves > 80 && diamondDonors == flatHalves && wrong == 0 && FindTileDonors(&tf).empty(), b);
 	// originals and imported maps: the original's cut everywhere, the spline unchanged
 	int cut02 = 0;
 	for (int z = 0; z < (int)to.height; z++)
