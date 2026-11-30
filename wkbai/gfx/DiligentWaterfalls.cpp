@@ -99,6 +99,27 @@ float SlopedRapids(const Terrain* terrain, int x, int z)
 	return std::clamp((std::sqrt(gx * gx + gz * gz) - RAPIDS_SLOPE) / (RAPIDS_FULL - RAPIDS_SLOPE), 0.0f, 1.0f);
 }
 
+// A sloped river over a cliff: the drop within one tile from which it is a fall, not rapids (the
+// user's play test 8 of 17.9, 2026-11-30: "Why is there a waterfall texture AND a running
+// stream? I just wanted a big waterfall": the stream's surface had been drawn as a ramp down
+// the cliff, two narrow sheets beside it from halfway down)
+constexpr float SLOPED_STEP_DROP = 6.0f;
+bool SlopedStepTile(const Terrain* terrain, int x, int z)
+{
+	const TerrainTile* t = terrain->getTile(x, z);
+	if (!t || !t->slopedWater)
+		return false;
+	float lo = 1e30f, hi = -1e30f;
+	for (int k = 0; k < 4; k++) {
+		const float v = terrain->slopedSurfaceAt(x + (k & 1), z + (k >> 1));
+		if (v == Terrain::NO_SLOPED_SURFACE)
+			return false;
+		lo = std::min(lo, v);
+		hi = std::max(hi, v);
+	}
+	return hi - lo > SLOPED_STEP_DROP;
+}
+
 // the way a sloped river tile flows along one axis (downhill on its surface; false: flat)
 static bool SlopedAxis(const Terrain* terrain, int x, int z, int& dx, int& dz)
 {
@@ -213,7 +234,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 	for (int tz = 0; findThem && tz < terrain->height; tz++)
 		for (int tx = 0; tx < terrain->width; tx++) {
 			const TerrainTile* t = terrain->getTile(tx, tz);
-			if (!t->fullOfWater)
+			if (!t->fullOfWater || SlopedStepTile(terrain, tx, tz))
 				continue;
 			const float level = t->waterLevel;
 			for (int dir = 0; dir < 4; dir++) {
@@ -224,6 +245,14 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					continue;
 				// a sloped river runs on down as its own surface (its falls below)
 				if (t->slopedWater && n->slopedWater)
+					continue;
+				// (beside a cliff's fall, none of its own: the cliff's sheet pours from the lip, and
+				// one from halfway down had stood in front of it, a third narrow sheet)
+				bool besideCliff = false;
+				for (int oz = -1; oz <= 1 && !besideCliff; oz++)
+					for (int ox = -1; ox <= 1 && !besideCliff; ox++)
+						besideCliff = (ox || oz) && SlopedStepTile(terrain, tx + ox, tz + oz);
+				if (besideCliff)
 					continue;
 				// a sloped river running out over a dry edge: only where its course ends there,
 				// running towards it (down its surface that way, or its last, level stretch with
@@ -325,6 +354,72 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 		it->second = std::min(it->second, f.lip);
 	}
 	falls.erase(std::remove_if(falls.begin(), falls.end(), [&](const EdgeFall& f) { return f.lip > lowestLip[f.top] + SPILLWAY; }), falls.end());
+	// The cliffs' falls: from the upper edge of each sloped tile over a cliff (SlopedStepTile),
+	// the surface at its lip, down to the first water below that is not over the cliff
+	for (int tz = 0; tz < terrain->height; tz++)
+		for (int tx = 0; tx < terrain->width; tx++) {
+			int dx, dz;
+			if (!SlopedStepTile(terrain, tx, tz) || !SlopedAxis(terrain, tx, tz, dx, dz))
+				continue;
+			// (one sheet per cliff: from the tile whose upstream neighbour is not over it too)
+			if (SlopedStepTile(terrain, tx - dx, tz - dz))
+				continue;
+			int line, c1x, c1z, c2x, c2z;
+			if (dx != 0) {
+				line = tx + (dx > 0 ? 0 : 1);
+				c1x = c2x = line;
+				c1z = tz;
+				c2z = tz + 1;
+			}
+			else {
+				line = tz + (dz > 0 ? 0 : 1);
+				c1z = c2z = line;
+				c1x = tx;
+				c2x = tx + 1;
+			}
+			// (all of one cliff's sheets from its lip, the highest surface over its tiles: where the
+			// drop ran across the tiles, one tile's upper edge lay part way down, and its sheet had
+			// started there, a short one between the others)
+			float top = (terrain->slopedSurfaceAt(c1x, c1z) + terrain->slopedSurfaceAt(c2x, c2z)) * 0.5f;
+			{
+				std::vector<std::pair<int, int>> todo{ { tx, tz } }, seen{ { tx, tz } };
+				while (!todo.empty() && seen.size() < 64) {
+					const auto [cx, cz] = todo.back();
+					todo.pop_back();
+					for (int k = 0; k < 4; k++) {
+						const float v = terrain->slopedSurfaceAt(cx + (k & 1), cz + (k >> 1));
+						if (v != Terrain::NO_SLOPED_SURFACE)
+							top = std::max(top, v);
+					}
+					for (int oz = -1; oz <= 1; oz++)
+						for (int ox = -1; ox <= 1; ox++) {
+							const std::pair<int, int> q{ cx + ox, cz + oz };
+							if ((ox || oz) && SlopedStepTile(terrain, q.first, q.second) && std::find(seen.begin(), seen.end(), q) == seen.end()) {
+								seen.push_back(q);
+								todo.push_back(q);
+							}
+						}
+				}
+			}
+			int k = 1;
+			const TerrainTile* below = nullptr;
+			for (; k <= MAX_REACH_SPILL; k++) {
+				const TerrainTile* m = terrain->getTile(tx + dx * k, tz + dz * k);
+				if (!m)
+					break;
+				if (m->fullOfWater && !SlopedStepTile(terrain, tx + dx * k, tz + dz * k)) {
+					below = m;
+					break;
+				}
+			}
+			if (!below || top - below->waterLevel < WATERFALL_MIN_DROP)
+				continue;
+			int dir = 0;
+			for (int d = 0; d < 4; d++)
+				if (DIRS[d][0] == dx && DIRS[d][1] == dz)
+					dir = d;
+			falls.push_back({ dir, line, dx != 0 ? tz : tx, top, below->waterLevel, (k - 1) * TILE, 0.0f });
+		}
 	if (std::getenv("WKB_FALLS")) // (shots: where each water's fall lies, in tiles)
 		for (const EdgeFall& f : falls)
 			printf("Waterfall edge: dir %d line %d along %d, %.2f -> %.2f over %.0f\n", f.dir, f.line, f.along, f.top, f.bottom, f.reach);
@@ -343,7 +438,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 	for (int tz = 0; tz < terrain->height; tz++)
 		for (int tx = 0; tx < terrain->width; tx++) {
 			int dx, dz;
-			if (!SlopedAxis(terrain, tx, tz, dx, dz) || slopeAlong(tx, tz, dx, dz) < SLOPED_FALL_SLOPE)
+			if (SlopedStepTile(terrain, tx, tz) || !SlopedAxis(terrain, tx, tz, dx, dz) || slopeAlong(tx, tz, dx, dz) < SLOPED_FALL_SLOPE)
 				continue;
 			const TerrainTile* u = terrain->getTile(tx - dx, tz - dz);
 			// (a lip: the water above runs gently, not a stretch whose steepness only wobbles

@@ -3373,7 +3373,7 @@ struct WaterPins {
 	{
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++)
-				if (t->getTile(x, z)->fullOfWater)
+				if (t->getTile(x, z)->fullOfWater && !SlopedStepTile(t, x, z)) // (over a cliff: its fall, no surface)
 					drawn[(size_t)z * t->width + x] = 1;
 		const std::vector<FloodLand> land = FindFloodLand(t);
 		const int VW = (int)t->width + 1;
@@ -3778,6 +3778,8 @@ static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4
 		const TerrainTile* n = terrain->getTile(nx, nz);
 		if (!n || !n->fullOfWater)
 			continue;
+		if (n->slopedWater && SlopedStepTile(terrain, nx, nz))
+			return false; // (beside a cliff's fall: no surface on it either)
 		if (n->slopedWater)
 			sloped = true;
 		else if (n->waterLevel < lowest) {
@@ -4550,7 +4552,10 @@ void DiligentEnhancedTerrainRenderer::init()
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
 					float top = std::max({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
 					float bottom = std::min({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
-					if (tile->fullOfWater) {
+					if (tile->fullOfWater && SlopedStepTile(terrain, x, z)) {
+						// over a cliff: no surface, its fall pours there (FindWaterfalls)
+					}
+					else if (tile->fullOfWater) {
 						const uint32_t v0 = (uint32_t)lakeVertices.size();
 						// the corners at the mean level of the water around them at about this level (a clean
 						// step where waters at different heights meet: DiligentWaterfalls)
@@ -5298,6 +5303,8 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 						continue;
 					}
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
+					if (SlopedStepTile(terrain, x, z))
+						continue; // (over a cliff: its fall, no surface)
 					const uint32_t v0 = (uint32_t)lakeVertices.size();
 					const float wl = tile->waterLevel;
 					// the corners at the mean level of the water around them at about this level (a clean
