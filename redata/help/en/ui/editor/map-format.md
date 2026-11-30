@@ -1,6 +1,6 @@
 ---
 title: wkbai's map format
-ids: [ui/editor/map-format, ui/editor/map-folder, mechanic/map-format, mechanic/map-folders, mechanic/map-authoring#designing-maps-with-an-ai-assistant, mechanic/map-catalog#the-catalog-and-describe, mechanic/map-checks#the-map-check-and-previews, mechanic/map-terrain#the-land-from-a-plan, mechanic/map-materials#the-ground-from-rules, mechanic/map-scatter#woods-and-resources-from-rules, mechanic/map-bases#bases-from-rules, mechanic/map-fairness#placement-and-fairness-checks, mechanic/generated-transitions#generated-transitions, mechanic/far-land#stored-far-land, mechanic/far-land-hints#hints-for-the-far-land, mechanic/water-checks#the-water-checks, mechanic/ground-rules#the-ground-from-rules, mechanic/terrain-generator#the-land-from-a-plan, mechanic/heightmap-import#heightmaps-and-real-land, mechanic/elevation-import#heightmaps-and-real-land, ui/editor/import#importing-an-original-map, ui/editor/compile#the-build-folder]
+ids: [ui/editor/map-format, ui/editor/map-folder, mechanic/map-format, mechanic/map-folders, mechanic/map-authoring#designing-maps-with-an-ai-assistant, mechanic/map-catalog#the-catalog-and-describe, mechanic/map-checks#the-map-check-and-previews, mechanic/map-terrain#the-land-from-a-plan, mechanic/map-materials#the-ground-from-rules, mechanic/map-scatter#woods-and-resources-from-rules, mechanic/map-bases#bases-from-rules, mechanic/map-fairness#placement-and-fairness-checks, mechanic/generated-transitions#generated-transitions, mechanic/far-land#stored-far-land, mechanic/far-land-hints#hints-for-the-far-land, mechanic/water-checks#the-water-checks, mechanic/ground-rules#the-ground-from-rules, mechanic/terrain-generator#the-land-from-a-plan, mechanic/heightmap-import#heightmaps-and-real-land, mechanic/elevation-import#heightmaps-and-real-land, ui/editor/import#importing-an-original-map, mechanic/diagonal-cliffs#cliffs-across-the-diagonal, ui/editor/map-format/split#cliffs-across-the-diagonal, ui/editor/compile#the-build-folder]
 order: 95
 ---
 
@@ -12,7 +12,7 @@ wkbai keeps the maps it makes in a format of its own: a **map folder**, `<name>.
 
 - **One thing to share.** The map, its level and its water design travel together.
 - **Your hand edits kept apart.** The folder keeps what a map maker changed by hand in layers of its own, on top of what the map was made from. When the map is built again from its source (by a tool, or after an import), your height strokes, painted tiles and moved objects stay.
-- **No old limits.** Any number of lakes, finer heights, and a speed for each river.
+- **No old limits.** Any number of lakes, finer heights, a speed for each river, and cliffs that run straight across the grid's diagonal ([below](#cliffs-across-the-diagonal)).
 
 The original game can't read map folders. To play a map in the original, use [Export for the original](saving.md#export-for-the-original).
 
@@ -135,6 +135,14 @@ The materials are data: `Maps\Materials\All_Textures.json` for the game's textur
 Before a map folder can be played, wkbai builds it into `build\` inside the folder: a map, a level and the water in the form the game loads, with a report of what it found. It does this by itself when the folder is new, when something in it changed, or when a new version of wkbai builds maps differently (as the one that brought [the ground from rules](#the-ground-from-rules) does), so the first load after a change takes a moment longer. In the skirmish lobby this happens in the background, under a "Preparing the map" window with a progress bar ([the map list](../frontend/skirmish/settings.md#the-map-list)). You can delete `build\` at any time, or leave it out when you share the map.
 
 The build numbers the players as the original maps do (the Neutral Player 1026, the players from 1027), so the game's rules that name a player work on maps made in wkbai too: for example a cart that has lost its driver, the AI's diplomacy and the buildings along paths. Map folders built by an older wkbai are built again once, the first time they are loaded.
+
+## Cliffs across the diagonal
+
+The game draws each 5 m tile as two triangles. The original game always cuts every tile along the same diagonal, so a cliff or a steep coast that runs the other way across the grid comes out saw-toothed, one step per tile. On wkbai's own maps each tile is cut along the diagonal whose corners lie closest in height, so such a cliff is one straight face; with [terrain tessellation](../../options/graphics/terrain-grass.md#terrain-tessellation) on, the smoothed ground keeps to those faces. A cliff at another angle (not along a row, a column or a diagonal) still steps a little; ramping its heights over a few metres evens it out.
+
+`map.json`'s `heights.split` sets the cut: `"auto"` the new one, `"fixed"` the original's. Without it, maps made in wkbai (and original maps saved from the editor) take `"auto"`; imported maps (below) keep `"fixed"`, and the original maps themselves are drawn as they always were. The editor's height brushes update the cuts as you paint.
+
+Only the drawing changes: where units can walk, the heights they stand on and the game itself are the same either way.
 
 ## Importing an original map
 

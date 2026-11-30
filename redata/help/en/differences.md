@@ -23,7 +23,7 @@ wkbai plays *Warrior Kings: Battles* with a new engine. The game itself, its map
 **Graphics**
 
 - Direct3D 12 or Vulkan, any window size, high-resolution screens ([System](options/system.md)).
-- A view as far as the whole map, land beyond the map's edge, new water, flowing rivers and waterfalls, clouds, grass, shadows, light from fires and the sky, ray tracing, anti-aliasing and upscaling ([graphics](options/graphics/index.md)).
+- A view as far as the whole map, land beyond the map's edge, new water, flowing rivers and waterfalls, straight cliffs across the grid's diagonal on wkbai's own maps ([cliffs across the diagonal](ui/editor/map-format.md#cliffs-across-the-diagonal)), clouds, grass, shadows, light from fires and the sky, ray tracing, anti-aliasing and upscaling ([graphics](options/graphics/index.md)).
 
 **The world**
 

@@ -16,7 +16,7 @@ How much the ground reflects the sky when you look across it at a low angle, as 
 
 ## Terrain tessellation
 
-The ground is divided into finer pieces near the camera, smoothed between the map's height points, so hills are round instead of faceted. Buildings and units stand on the smoothed ground; the game's own heights don't change.
+The ground is divided into finer pieces near the camera, smoothed between the map's height points, so hills are round instead of faceted. Buildings and units stand on the smoothed ground; the game's own heights don't change. On wkbai's own maps, cliffs across the grid's diagonal stay straight faces instead of being rounded into steps ([cliffs across the diagonal](../../ui/editor/map-format.md#cliffs-across-the-diagonal)).
 
 - **Off:** the original's ground.
 - **Low:** up to 4 pieces per tile edge.
