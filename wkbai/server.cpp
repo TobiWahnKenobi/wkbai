@@ -3715,6 +3715,15 @@ void Server::clientLeftGame(size_t clientIndex, bool takeOver)
 	for (size_t i = 0; i < clientPlayerObjects.size(); i++)
 		if (ServerGameObject* p = clientPlayerObjects[i])
 			p->clientIndex = (int)i;
+	// the player who paused the game left: the game goes on, as when its pause time is used up
+	// (recorded; a lockstep game's every computer at this step, the leave being in its turn)
+	if (player && !replay && timeManager.paused && pauseState.owner == player->id) {
+		printf("Multiplayer: player %u left while the game was paused for it, the game goes on\n", player->id);
+		pauseState.owner = 0;
+		NetPacketWriter msg(NETSRVMSG_PAUSE);
+		msg.writeUint8(0);
+		applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+	}
 	const GameObjBlueprint* general = nullptr;
 	if (takeOver && player && !(player->flags & (CommonGameObject::fTerminated | CommonGameObject::fPlayerTerminated)))
 		general = takeOverByAI(player);

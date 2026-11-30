@@ -51,6 +51,7 @@ Off at first. On: guests without a position may watch the game, and guests may j
 
 - The time counts against whoever paused. Anyone may press P to go on, and that costs nothing.
 - Once a player's pause time is used up, the game goes on by itself, and that player can't pause again until the next window starts. Game time stands still while paused, so a long pause never makes a window pass sooner.
+- A player who leaves while the game is paused for them doesn't keep it waiting: the game goes on at once.
 - While paused, the line under the top panel says who paused and how much of their pause time is left.
 - The game speed can't be changed in a multiplayer game: it stays at normal speed, and Keypad + and − do nothing.
 
