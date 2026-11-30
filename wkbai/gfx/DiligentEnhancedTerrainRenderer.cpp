@@ -204,7 +204,8 @@ float3 FarGroundColour(float3 rd, float t)
 		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
 		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
 		c = lerp(body, hz, fresnel);
-		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
+		float3 gt = dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1;
+		sFarGroundGlint = gt * glint / (1 + glint * saturate(1 - min(gt.g, gt.b)) * 1.5); // (golden, as GlintColour)
 	}
 	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)
@@ -560,6 +561,16 @@ float3 SnowColour(float3 pos, float share)
 // and up (a new moon: none, a full moon high: all); 1 without the weather
 float GlintLight() { return WeatherParams3.w; }
 float3 GlintTint() { return WeatherParams4.w > 0 ? WeatherParams4.rgb : float3(1, 1, 1); }
+// A glint in the sun's colour: the warmer the sun, the more its brightness is held under the
+// tone map's white, so a low sun's path stays golden (at full strength the green and blue had
+// clipped to white, a white and blue column under an orange sun, the user's play test 8 of
+// 17.9, 2026-11-30: "Glint ... does not correlate to sun color"); a white sun's unchanged
+float3 GlintColour(float glint)
+{
+	float3 t = GlintTint();
+	float warm = saturate(1 - min(t.g, t.b));
+	return t * glint / (1 + glint * warm * 1.5);
+}
 
 // the rivers' current (wkbai's floods): how much faster, and the clock that runs with it
 float FloodFlow() { return WeatherParams2.w > 0 ? WeatherParams2.w : 1; }
@@ -1273,6 +1284,20 @@ void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, fl
 	float3 n = float3(0, 1, 0);
 	crest = 0;
 	float height = 0;
+	// The waves no higher than the water is deep allows (a wave breaks at a height of about
+	// three quarters of the depth; here its crests summed over the sets stay under a third of
+	// it): with the wind's height alone, a storm sea in a shallow cove had its troughs cut off at
+	// the bed, terraces along the depth's octagonal contours with foam on every step, rings
+	// round a waterfall's pool, the user's play test 8 of 17.9, 2026-11-30: "Waves from
+	// waterfall are MUCH too strong displaced")
+	if (amp > 1e-4) {
+		float tall = 0;
+		[unroll] for (int h = 0; h < 8; h++)
+			if (weights[h] > 0.004)
+				tall += weights[h] * WaveRegions[h].z * max(lerp(LAKE_WAVES * LakeGain.x, WaveGain[h].x, sea), lerp(LAKE_WAVES * LakeGain.z, WaveGain[h].z, sea));
+		float peak = amp * tall * 3.5; // (the five waves' shares and their groups' rise, added up)
+		amp *= saturate(0.3 * depth / max(peak, 1e-4));
+	}
 	if (amp > 1e-4) {
 		[unroll] for (int r = 0; r < 8; r++) {
 			if (weights[r] > 0.004) {
@@ -1741,14 +1766,17 @@ float SunPath(float3 v, float3 l, float3 world)
 	// path runs long and bright over a rough sea at sunset; narrow and dim it had read as no
 	// reflection at all, the user's play test 7 of 17.9, 2026-11-29)
 	float low = smoothstep(0.25, 0.05, l.y);
-	float rest = max(s2 - dot(slope, slope), s2 * lerp(0.35, 0.6, low));
+	// (not widened with the sun low: the path as wide as a fresh breeze's sea makes it, no wider;
+	// widened it had run broader than the sun's disc, the user's play test 8: "Size of water glint
+	// does not correlate with sun size")
+	float rest = max(s2 - dot(slope, slope), s2 * 0.3);
 	float3 hv = normalize(v + l);
 	float c = max(dot(hv, n), 1e-2);
 	float c2 = c * c;
 	float slopes = exp(-(1 - c2) / (c2 * rest)) / (3.14159 * rest * c2 * c2);
 	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
 	// (not capped flat: the glints' differences show, a steady white stripe had hidden them)
-	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 2, low), lerp(1.6, 2.2, low)) * step(-0.02, l.y);
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 1.6, low), lerp(1.6, 2.2, low)) * step(-0.02, l.y);
 }
 
 // The sun's glint on the water, through the haze and fog as the sun's disc itself is (the water's
@@ -1769,11 +1797,15 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	float2 ruv = world.xz * WaterParams.z * 0.33;
 	float2 slope = (normalTexture.Sample(cloudSampler, ruv + WaterRipples.xy).xy - 0.5)
 		+ (normalTexture.Sample(cloudSampler, ruv * 2.1 + WaterRipples.zw).yx - 0.5) * 0.6;
-	slope *= 0.4 * (1 - far);
-	// (gone where a pixel holds many of them: their texels had aliased into a grid of lines
-	// running to the horizon, the user's play test of 2026-11-28; the glitter is SunPath's there)
+	slope *= 0.4 * (1 - 0.7 * far);
+	// (fainter where a pixel holds many of them: their texels had aliased into a grid of lines
+	// running to the horizon, the user's play test of 2026-11-28; the glitter is SunPath's there.
+	// A third of them kept there, blurred by the map's mips: wholly gone, the far sea had been a
+	// flat mirror of the clouds, a pale band of blocks beyond the near water, the user's play test
+	// 8 of 17.9, 2026-11-30: "Far land water should also have normalmapping matching roughly the
+	// game/near water")
 	if (trace)
-		slope *= saturate(1.5 - length(fwidth(ruv)) * 8);
+		slope *= lerp(0.35, 1, saturate(1.5 - length(fwidth(ruv)) * 8));
 	float3 n = normalize(float3(slope.x, 1, slope.y));
 	float cloud = CloudLight(world);
 	float2 uv = world.xz * WaterParams.y;
@@ -1788,12 +1820,15 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	// (the far land's mountains mirrored in it: it had mirrored the sky alone, the play test of
 	// 2026-11-12)
 	float4 seen = trace ? ScreenReflection(svpos, world, r) : seenIn;
+	// (the frame's mirror image less far out, where its few steps at the grazing view drew the
+	// clouds as stretched blocks)
+	seen.a *= 1 - 0.6 * far;
 	sky = lerp(sky, seen.rgb, seen.a);
 	float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, SunPath(v, l, world)) * cloud * GlintSeen(seen.a, l) * GlintLight();
-	sFarGlint = glint * GlintTint();
+	sFarGlint = GlintColour(glint);
 	// (a flood's mud on the rivers out there too: they had stayed blue, the play test of 2026-11-12)
 	body = MuddyWater(body, fresh);
-	return lerp(body, sky, fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh)) + glint * GlintTint();
+	return lerp(body, sky, fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh)) + sFarGlint;
 }
 // Extend map: how far into the near ring's last part a world position is (its water goes over
 // into the far sea's look there, its ground into the far rings' plain colours, so they meet
@@ -1919,7 +1954,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		tex *= lerp(float3(1, 1, 1), float3(0.8, 0.9, 1.0), (1 - river) * saturate(input.Depth / 10) * WaterFlowParams.x);
 	}
 	tex = MuddyWater(tex, FreshShare(river, input.World));
-	float3 glintC = glint * GlintTint();
+	float3 glintC = GlintColour(glint);
 	float3 c = lerp(lerp(tex, sky, fresnel * 0.6), float3(0.92, 0.95, 0.96), foam) + glintC;
 	float alpha = saturate(lerp(0.3, 0.8, saturate(input.Depth / 3)) + fresnel * 0.3 + glint + foam);
 	alpha = lerp(alpha, max(alpha, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
@@ -2262,7 +2297,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (the foam lit by the surface it rides on: its bumps catch the sun, the far sides of them
 	// shade; flat white, the rapids had no relief)
 	float foamLight = lerp(1, 0.72 + 0.45 * saturate(dot(n, l)), sloped);
-	float3 glintC = glint * (1 - foam) * GlintSeen(seen.a, l) * GlintTint();
+	float3 glintC = GlintColour(glint * (1 - foam) * GlintSeen(seen.a, l));
 	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	clear = lerp(clear, max(clear, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
@@ -3340,6 +3375,92 @@ struct WaterPins {
 			}
 		for (const auto& [i, s] : banks)
 			drawn[i] = 1;
+		// The rise's banks: rings of dry tiles round all level water (its tiles, its banks, the
+		// flooded land), drawn with the flood (risen with it, cut by the ground per pixel), out
+		// to where the ground stands over the highest a flood rises (2 m; at most 16 rings). The
+		// water's own corners beside dry land stayed pinned under the ground as it rose in the
+		// rain, its edge a straight cut across every tile, a sawtooth along the rivers, staircases
+		// round the floods (the user's play test 8 of 17.9, 2026-11-30: "Rain and sawtooth",
+		// "More tile patterns instead of smooth water edges"). drawn 3: no pin either side.
+		{
+			std::vector<float> vlev((size_t)VW * (t->height + 1), -1e30f);
+			for (size_t vi = 0; vi < vlev.size(); vi++)
+				if (count[vi])
+					vlev[vi] = sum[vi] / count[vi];
+			auto seed = [&](int vx, int vz, float lv) {
+				float& v = vlev[(size_t)vz * VW + vx];
+				v = std::max(v, lv);
+			};
+			// (not from the sea, which no flood raises: the sea's level, the lowest of the water on
+			// the map's border; rings round it had flooded the beaches in the rain)
+			float seaLevel = 1e30f;
+			for (int z = 0; z < (int)t->height; z++)
+				for (int x = 0; x < (int)t->width; x++)
+					if ((x == 0 || z == 0 || x == (int)t->width - 1 || z == (int)t->height - 1) && t->getTile(x, z)->fullOfWater)
+						seaLevel = std::min(seaLevel, t->getTile(x, z)->waterLevel);
+			for (int z = 0; z < (int)t->height; z++)
+				for (int x = 0; x < (int)t->width; x++) {
+					const TerrainTile* tile = t->getTile(x, z);
+					if (tile->fullOfWater && !tile->slopedWater && tile->waterLevel > seaLevel + 0.25f)
+						for (int k = 0; k < 4; k++)
+							seed(x + (k & 1), z + (k >> 1), tile->waterLevel);
+				}
+			for (const auto& [i, s] : banks) {
+				const int x = (int)(i % t->width), z = (int)(i / t->width);
+				const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+				for (int k = 0; k < 4; k++)
+					if (slopedSteps(cx[k], cz[k]) == 0 && s[k] > seaLevel + 0.25f)
+						seed(cx[k], cz[k], s[k]);
+			}
+			for (const auto& [i, lv] : floodBanks) {
+				const int x = (int)(i % t->width), z = (int)(i / t->width);
+				const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+				for (int k = 0; k < 4; k++)
+					seed(cx[k], cz[k], lv[k]);
+			}
+			for (int ring = 0; ring < 16; ring++) {
+				std::vector<std::pair<size_t, std::array<float, 4>>> added;
+				for (int z = 0; z < (int)t->height; z++)
+					for (int x = 0; x < (int)t->width; x++) {
+						if (drawn[(size_t)z * t->width + x] != 0)
+							continue;
+						const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+						float known = 0, lowest = 1e30f, top = -1e30f;
+						int nk = 0;
+						for (int k = 0; k < 4; k++) {
+							const float v = vlev[(size_t)cz[k] * VW + cx[k]];
+							if (v > -1e29f) {
+								known += v;
+								nk++;
+							}
+							lowest = std::min(lowest, t->getVertex(cx[k], cz[k]));
+						}
+						if (!nk)
+							continue;
+						std::array<float, 4> level;
+						for (int k = 0; k < 4; k++) {
+							const float v = vlev[(size_t)cz[k] * VW + cx[k]];
+							level[k] = v > -1e29f ? v : known / nk;
+							top = std::max(top, level[k]);
+						}
+						if (lowest < top + 2.0f)
+							added.push_back({ (size_t)z * t->width + x, level });
+					}
+				if (added.empty())
+					break;
+				for (const auto& [i, level] : added) {
+					floodBanks[i] = level;
+					drawn[i] = 3;
+					const int x = (int)(i % t->width), z = (int)(i / t->width);
+					const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+					for (int k = 0; k < 4; k++) {
+						float& v = vlev[(size_t)cz[k] * VW + cx[k]];
+						if (v <= -1e29f)
+							v = level[k];
+					}
+				}
+			}
+		}
 	}
 	// a corner's share of sloped river among the water tiles round it, in eighths (VS_Lake: the
 	// flood does not raise it)
@@ -3389,7 +3510,9 @@ struct WaterPins {
 				const int s = at(vx + dx, vz + dz);
 				if (s == 0)
 					return 1;
-				if (s == 2 && !flood)
+				// (beside the rise's banks, 3: pinned in dry weather as beside dry land, so the
+				// water's look is as before; risen with them in a flood)
+				if ((s == 2 || s == 3) && !flood)
 					p = 2;
 			}
 		return p;
@@ -4552,7 +4675,12 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 	// ALSO fall in low tide"). Drawn only: the tide's own map (the game's) is the sea's.
 	if (m.width == (int)W && m.height == (int)H) {
 		constexpr int REACH = 16;
-		std::vector<int> dist((size_t)W * H, -1);
+		// (across a dry gap of up to 3 tiles too: where the river's water ended on the beach short
+		// of the sea, it had stood at its full level over the fallen sea, a wall of water at low
+		// tide, the user's play test 8 of 17.9, 2026-11-30: "Ocean/Rivermouth 'hole' still there
+		// in low tide")
+		constexpr int GAP = 3;
+		std::vector<int> dist((size_t)W * H, -1), dry((size_t)W * H, 0);
 		std::vector<float> from((size_t)W * H, 0.0f);
 		std::deque<int> queue;
 		for (uint32_t i = 0; i < W * H; i++)
@@ -4572,8 +4700,12 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 				if (q[0] < 0 || q[1] < 0 || q[0] >= (int)W || q[1] >= (int)H)
 					continue;
 				const int j = q[1] * (int)W + q[0];
-				if (dist[j] >= 0 || !terrain->getTile(q[0], q[1])->fullOfWater)
+				if (dist[j] >= 0)
 					continue;
+				const bool wet = terrain->getTile(q[0], q[1])->fullOfWater;
+				if (!wet && dry[i] >= GAP)
+					continue;
+				dry[j] = wet ? 0 : dry[i] + 1;
 				dist[j] = dist[i] + 1;
 				from[j] = from[i];
 				queue.push_back(j);
@@ -5451,7 +5583,12 @@ void DiligentEnhancedTerrainRenderer::render()
 			const SunState& sun = g_environment.sun;
 			const float t = std::clamp((sun.elevation + 0.01f) / 0.06f, 0.0f, 1.0f);
 			const float sunGlint = t * t * (3 - 2 * t);
-			const float moonGlint = std::clamp(sun.moonLight, 0.0f, 1.0f) * (1.0f - sunGlint);
+			// (the moon's only once the light comes from it: for an hour after sunset it is still
+			// the sun's, a few degrees up, and the moon's glint along it had left a bright column
+			// on the sea after the sun had gone, the user's play test 8 of 17.9, 2026-11-30)
+			const Vector3 st = sun.sunTrue.normal();
+			const bool fromMoon = sun.direction.x * st.x + sun.direction.y * st.y + sun.direction.z * st.z < 0.95f;
+			const float moonGlint = fromMoon ? std::clamp(sun.moonLight, 0.0f, 1.0f) * (1.0f - sunGlint) : 0.0f;
 			strength = std::max(sunGlint, moonGlint);
 			const float m = std::max({ sun.colour[0], sun.colour[1], sun.colour[2], 1e-3f });
 			const float moon[3] = { 0.78f, 0.86f, 1.0f };
