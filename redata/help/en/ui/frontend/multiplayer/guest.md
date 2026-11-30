@@ -20,6 +20,8 @@ The map's name, then one row per start position: its number, player, colour, tea
 
 A click on a free position (an AI General's or an empty one) asks the host for it. Taking another position makes you not ready again.
 
+Under the list: how long each player may pause in the host's game ("Each player may pause 5 min in every 30 min of game time", or "Pausing is off in this game"). The speed of a multiplayer game is fixed. See [Pause time](host.md#pause-time).
+
 ## The host's map
 
 When the host plays a map you don't have, or a map of the same name that differs from the host's, a question comes up: "To play on this host you need to download the map ...", with its size. **Download** fetches the host's copy; the line at the top right shows how far it has come. **Cancel** leaves the lobby.
