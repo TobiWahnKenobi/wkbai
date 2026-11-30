@@ -135,7 +135,8 @@ float3 FarGroundColour(float3 rd, float t)
 		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
 		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
 		c = lerp(body, hz, fresnel);
-		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
+		float3 gt = dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1;
+		sFarGroundGlint = gt * glint / (1 + glint * saturate(1 - min(gt.g, gt.b)) * 1.5); // (golden, as GlintColour)
 	}
 	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)

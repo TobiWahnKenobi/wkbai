@@ -230,7 +230,10 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 				// the river behind it), not along its banks (the user's play test of 3 Player
 				// Fallen City, 2026-11-28: a stream to the west coast's cliff ended in a pool at
 				// its top, and no fall showed)
-				if (t->slopedWater && !n->fullOfWater) {
+				// (over lower water beside it too, not only dry ground: a stream's ramp down to the sea
+				// had poured sheets sideways into the sea beside its course, the user's play test 8 of
+				// 17.9, 2026-11-30: "Why does the river run down besides the waterfall?")
+				if (t->slopedWater) {
 					float gx, gz;
 					bool runsOut = false;
 					if (SlopedGradient(terrain, tx, tz, gx, gz) && std::sqrt(gx * gx + gz * gz) > 0.01f)
@@ -247,10 +250,15 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					// besides the waterfall")
 					if (terrain->waterDepthAt(tx, tz) < SLOPED_FALL_DEPTH)
 						continue;
-					// and only where the stream ends: where it runs on through a lower tile round
-					// this one, its water goes that way, and a sheet over the dry edge would pour
-					// beside it (the user, 2026-11-29: a cascade following the stream is fine, "the
-					// waterfall spawns BESIDES the water stream, not under it/following its flow")
+				}
+				// Over a dry edge, only where the water ends: where it runs on through a lower tile
+				// round this one, its water goes that way, and a sheet over the dry edge would pour
+				// beside it (the user, 2026-11-29: a cascade following the stream is fine, "the
+				// waterfall spawns BESIDES the water stream, not under it/following its flow"). For
+				// level water too: a stream's last level tile at a cliff's top had poured a sheet
+				// sideways to the sea beside the stream running on down (the user's play test 8 of
+				// 17.9, 2026-11-30: "Why does the river run down besides the waterfall?")
+				if (!n->fullOfWater) {
 					bool runsOn = false;
 					for (int oz = -1; oz <= 1 && !runsOn; oz++)
 						for (int ox = -1; ox <= 1 && !runsOn; ox++) {
@@ -317,6 +325,9 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 		it->second = std::min(it->second, f.lip);
 	}
 	falls.erase(std::remove_if(falls.begin(), falls.end(), [&](const EdgeFall& f) { return f.lip > lowestLip[f.top] + SPILLWAY; }), falls.end());
+	if (std::getenv("WKB_FALLS")) // (shots: where each water's fall lies, in tiles)
+		for (const EdgeFall& f : falls)
+			printf("Waterfall edge: dir %d line %d along %d, %.2f -> %.2f over %.0f\n", f.dir, f.line, f.along, f.top, f.bottom, f.reach);
 
 	// Sloped rivers' falls: at the top of a stretch whose surface is as steep as SLOPED_FALL_SLOPE
 	// or more along its flow (the tile above it gentler), the water pours over the edge between

@@ -315,9 +315,11 @@ const Bitmap* TerrainGrassBuilder::grassPicture(Terrain* terrain, int x, int z)
 	constexpr float tilesize = 5.0f;
 	const float h00 = terrain->getVertex(x, z), h10 = terrain->getVertex(x + 1, z);
 	const float h11 = terrain->getVertex(x + 1, z + 1), h01 = terrain->getVertex(x, z + 1);
-	// none on steep ground (a rise of more than 0.6 per unit)
+	// none on steep ground: a rise of more than 1 per unit, 45 degrees (from 0.6, 31 degrees: the
+	// grass slopes of the hills stood bare, the user's play test 8 of 17.9, 2026-11-30: "Why do
+	// grass slopes dont have grass? Too steep?")
 	const float rise = std::max({ std::abs(h10 - h00), std::abs(h01 - h00), std::abs(h11 - h01), std::abs(h11 - h10) }) / tilesize;
-	if (rise > 0.6f)
+	if (rise > 1.0f)
 		return nullptr;
 	auto it = atlases.find(tile->texture->file);
 	if (it == atlases.end())
