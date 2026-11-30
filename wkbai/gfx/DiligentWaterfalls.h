@@ -52,6 +52,11 @@ struct DrawnWaterCorners {
 // where it is steep (white water; the water's shaders by it, through the renderer's rapids map)
 float SlopedRapids(const Terrain* terrain, int x, int z);
 
+// A sloped river tile over a cliff: its surface falls more than SLOPED_STEP_DROP (6 m) within the
+// tile. No water surface is drawn on it (nor on the banks beside it); a fall pours from its upper
+// edge instead, from the lip to the water below (FindWaterfalls).
+bool SlopedStepTile(const Terrain* terrain, int x, int z);
+
 // One fall: a run of tile edges along a line, falling the same way
 struct Waterfall {
 	int dx = 0, dz = 0;          // the direction the water falls towards (one axis)
