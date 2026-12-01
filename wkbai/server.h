@@ -484,6 +484,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void pauseWindowCheck();
 	// the pause time left of a player (ms)
 	uint32_t pauseLeftMs(uint32_t playerId) const;
+	// the pause of player `owner` ended without a key (its time used up, it left): the game goes
+	// on, recorded, with a line in every chat saying why
+	void pauseEnd(uint32_t owner, const std::string& why);
 	// the password a guest has to give (NETSRVMSG_LOBBY_HELLO); empty: none
 	std::string password;
 	// The map the host plays, for the guests who lack it (NetMaps.h): set by the lobby (the level

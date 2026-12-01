@@ -17333,6 +17333,17 @@ void Test_PauseAllowance()
 	server.clientInfos.resize(2);
 	server.pauseMinutes = 1;
 	server.pauseWindowMinutes = 2;
+	// the host's screen: the chat lines it is sent
+	struct ChatLink : NetLink {
+		std::string said;
+		bool available() override { return false; }
+		NetPacket receive() override { return NetPacket(std::string()); }
+		void send(const NetPacket& p) override {
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_TEST)
+				said += p.data.substr(1).c_str() + std::string("\n");
+		}
+	} chatLink;
+	server.clientLinks.assign(1, &chatLink);
 	auto pause = [&](int client, bool on) {
 		NetPacketWriter msg(NETSRVMSG_PAUSE);
 		msg.writeUint8(on ? 1 : 0);
@@ -17358,6 +17369,8 @@ void Test_PauseAllowance()
 	server.pauseElapsed(20000);
 	server.pauseElapsed(20000);
 	check("the guest's time used up: the game goes on by itself", !server.timeManager.paused && server.pauseLeftMs(guest->id) == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + "'s pause time is used up (1 min in every 2): the game goes on") != std::string::npos);
 	check("then the guest's pause is refused", !pause(1, true));
 	check("the host still has its own", pause(0, true) && server.pauseState.owner == host->id);
 	server.pauseElapsed(1000);
@@ -17391,10 +17404,13 @@ void Test_PauseAllowance()
 	pause(1, true);
 	server.clientLeftGame(1, false);
 	check("the guest's own pause ends when it leaves", !server.timeManager.paused && server.pauseState.owner == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + " left while the game was paused: the game goes on") != std::string::npos);
 	// a single-player game: no limit, the speed free
 	server.clientPlayerObjects.resize(1);
 	check("a single-player game: the speed changes", !server.multiplayerGame() && speed(0, 2.0f) == 2.0f);
 	check("and pauses without limit", pause(0, true));
+	server.clientLinks.clear(); // (the link goes before the server)
 	printf("PAUSE %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
 }
