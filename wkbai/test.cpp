@@ -17333,6 +17333,17 @@ void Test_PauseAllowance()
 	server.clientInfos.resize(2);
 	server.pauseMinutes = 1;
 	server.pauseWindowMinutes = 2;
+	// the host's screen: the chat lines it is sent
+	struct ChatLink : NetLink {
+		std::string said;
+		bool available() override { return false; }
+		NetPacket receive() override { return NetPacket(std::string()); }
+		void send(const NetPacket& p) override {
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_TEST)
+				said += p.data.substr(1).c_str() + std::string("\n");
+		}
+	} chatLink;
+	server.clientLinks.assign(1, &chatLink);
 	auto pause = [&](int client, bool on) {
 		NetPacketWriter msg(NETSRVMSG_PAUSE);
 		msg.writeUint8(on ? 1 : 0);
@@ -17358,6 +17369,8 @@ void Test_PauseAllowance()
 	server.pauseElapsed(20000);
 	server.pauseElapsed(20000);
 	check("the guest's time used up: the game goes on by itself", !server.timeManager.paused && server.pauseLeftMs(guest->id) == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + "'s pause time is used up (1 min in every 2): the game goes on") != std::string::npos);
 	check("then the guest's pause is refused", !pause(1, true));
 	check("the host still has its own", pause(0, true) && server.pauseState.owner == host->id);
 	server.pauseElapsed(1000);
@@ -17379,10 +17392,25 @@ void Test_PauseAllowance()
 	pause(1, false);
 	server.pauseMinutes = 0;
 	check("pausing off: nobody pauses", !pause(0, true) && !pause(1, true));
+	// a player leaving: another's pause stays, its own ends
+	server.pauseMinutes = 1;
+	pause(0, true);
+	server.clientLeftGame(1, false);
+	check("the host's pause stays when the guest leaves", server.timeManager.paused && server.pauseState.owner == host->id);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	guest->clientIndex = 1;
+	pause(0, false);
+	pause(1, true);
+	server.clientLeftGame(1, false);
+	check("the guest's own pause ends when it leaves", !server.timeManager.paused && server.pauseState.owner == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + " left while the game was paused: the game goes on") != std::string::npos);
 	// a single-player game: no limit, the speed free
 	server.clientPlayerObjects.resize(1);
 	check("a single-player game: the speed changes", !server.multiplayerGame() && speed(0, 2.0f) == 2.0f);
 	check("and pauses without limit", pause(0, true));
+	server.clientLinks.clear(); // (the link goes before the server)
 	printf("PAUSE %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
 }
@@ -17716,7 +17744,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
-{Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text; a single-player game unlimited"},
+{Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 };
 
 void LaunchTest()
