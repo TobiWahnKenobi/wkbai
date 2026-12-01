@@ -312,6 +312,16 @@ namespace {
 			o.set = [&rs](float v) { rs.extendMapShadows = v != 0.0f; };
 			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
 		}
+		{
+			// the far land's ground pictures, ever coarser mips into the distance (a few texture
+			// reads a far pixel); off: its plain colours
+			MenuOption o;
+			o.id = "farLandTextures"; o.page = "terrain"; o.label = "Far land textures";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTextures ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTextures = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
+		}
 		// the far land kept on disk (FarLandCache.h), and its folder's size
 		list.push_back(withEnabled(toggle("farLandCache", "terrain", "Keep the far land on disk", rs.farLandCache), [&rs]() { return rs.extendMap >= 2; }));
 		{
