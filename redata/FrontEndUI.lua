@@ -1882,7 +1882,9 @@ end
 local lastLobbyText = nil
 local function sendLobbyState()
 	local valhalla = skirmish.settings.mode == 1
-	local lines = { levelTitle(skirmish.level) .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
+	-- after the title: each player's pause ("\tP<minutes>/<window>"), a Valhalla game's points ("\tV<points>", last)
+	local pause = "\tP" .. skirmish.settings.pauseMinutes .. "/" .. skirmish.settings.pauseWindowMinutes
+	local lines = { levelTitle(skirmish.level) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
 	for _, slot in ipairs(skirmish.slots) do
 		local text = slotText(slot)
 		if valhalla and (slot.type == "human" or slot.type == "guest") then
@@ -2344,6 +2346,8 @@ Screens.mpguest = {
 		for line in string.gmatch(state .. "\n", "(.-)\n") do lines[#lines + 1] = line end
 		-- a Valhalla game: the host's Resource Points after the title ("<map>\tV<points>")
 		local valhallaPoints = lines[1] and tonumber(string.match(lines[1], "\tV(%d+)$"))
+		-- each player's pause in the host's game ("\tP<minutes>/<window>")
+		local pauseMinutes, pauseWindow = string.match(lines[1] or "", "\tP(%d+)/(%d+)")
 		if lines[1] then lines[1] = string.gsub(lines[1], "\t.*$", "") end
 		if not valhallaPoints then mpGuestArmyOpen = false end
 		panel(X(20), Y(130), L(930), L(870))
@@ -2414,6 +2418,11 @@ Screens.mpguest = {
 						drawText(FONT_LIST, X(830), ry, ready == "1" and "ready" or "", 0xFF80FF80, S)
 					end
 				end
+			end
+			if pauseMinutes then
+				drawText(FONT_LIST, X(32), Y(950), (pauseMinutes == "0" and "Pausing is off in this game"
+					or ("Each player may pause " .. pauseMinutes .. " min in every " .. pauseWindow .. " min of game time"))
+					.. "; the speed is fixed.", WHITE, S)
 			end
 			drawText(FONT_LIST, X(32), Y(980), "Click a free position to take it, your colour or team to change it.", GREY, S)
 		elseif status == "connected" then
@@ -4230,7 +4239,8 @@ function FE_Open(name)
 	end
 	-- "screen.tab" opens a screen at one of its tabs (tests)
 	local screenName, tab = string.match(name, "^([^.]+)%.(.+)$")
-	if screenName == "skirmish" then
+	-- (and "mphost.<tab>": the multiplayer host's lobby the same way)
+	if screenName == "skirmish" or screenName == "mphost" then
 		name = screenName
 		-- "skirmish.weather:seasons=1,weatherStability=4" (tests): settings set first
 		local settings
