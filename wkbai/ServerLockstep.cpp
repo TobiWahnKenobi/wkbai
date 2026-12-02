@@ -643,7 +643,15 @@ void Server::lockstepHostNetwork()
 				// (with the filter network() has for the host's own: a guest with no player only talks)
 				const uint8_t type = packet.data.size() > 2 ? (uint8_t)packet.data[2] : 0;
 				auto at = std::find(ln.applied.begin(), ln.applied.end(), p.id);
-				if (!ln.stopped && at != ln.applied.end() && acceptsMessage((int)(at - ln.applied.begin()), type) && !IsLocalMessage(type))
+				const int index = at == ln.applied.end() ? -1 : (int)(at - ln.applied.begin());
+				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
+				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
+					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
+					if (!text.empty() && text[0] == '\x01') // (no allies to a spectator)
+						text.erase(0, 1);
+					spectatorChat(text);
+				}
+				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type))
 					ln.pending.push_back({ p.id, 0, packet.data.substr(2) });
 			}
 			else if (kind == 'R') {
@@ -746,6 +754,15 @@ void Server::lockstepGuestNetwork()
 		}
 		else if (kind == 'W')
 			ln.waitingFromHost = packet.data.substr(2);
+		// the spectators' chat, from the host (this computer watches): to its own screen
+		else if (kind == 'X') {
+			printf("LOCKSTEP guest: spectators' chat from the host%s\n", ln.localLink ? "" : " (no screen)");
+			if (!ln.localLink)
+				continue;
+			NetPacketWriter chat(NETCLIMSG_TEST);
+			chat.writeStringZ(packet.data.substr(2).c_str());
+			ln.localLink->send(chat);
+		}
 	}
 }
 

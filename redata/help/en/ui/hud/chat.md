@@ -21,6 +21,10 @@ In a multiplayer game the last messages show at the left of the screen, a tenth 
 
 A message to the allies shows in pale blue, with "(to allies)" after the sender's name, and only on the screens of the sender and the players allied with the sender at that moment. Spectators don't see it, nor do beaten players who stay to watch (while others still play, a watcher's own chat reaches only other watchers).
 
+### Spectators' chat
+
+Spectators read everyone's messages, but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings.
+
 While the line is open the game takes no keys: W, Esc and the rest go into the text.
 
 ## Notices

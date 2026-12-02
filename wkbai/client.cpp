@@ -263,6 +263,7 @@ void Client::tick()
 				std::string msg = br.readStringZ();
 				chatMessages.push_back(msg);
 				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
+				fflush(stdout);
 				break;
 			}
 			case NETCLIMSG_GAME_SET:

@@ -5008,6 +5008,42 @@ bool Server::IsLocalMessage(uint8_t type)
 		|| type == NETSRVMSG_MOD_MANIFEST || type == NETSRVMSG_BUILD_ANSWER || type == NETSRVMSG_LOCKSTEP || type == NETSRVMSG_MAP_STATE;
 }
 
+bool Server::spectatorInGame(int clientIndex) const
+{
+	return clientIndex > 0 && gameSet && getLevel() && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].spectator;
+}
+
+// The spectators' own chat: the host passes a spectator's line to every spectator (the sender's
+// own screen too) and to nobody else. In lockstep it never goes into a turn: no player's computer
+// gets it, no recording keeps it; the host sends it to each spectator's computer ('X'), whose
+// server shows it on its own screen. (The one place it is relayed: a spectator server could take
+// this over.)
+void Server::spectatorChat(const std::string& text)
+{
+	NetPacketWriter echo(NETCLIMSG_TEST);
+	echo.writeStringZ(text);
+	const std::string relayed = std::string(1, (char)NETCLIMSG_LOCKSTEP) + "X" + text;
+	int sent = 0;
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
+		if (!clientInfos[i].spectator)
+			continue;
+		if (lockNet && lockNet->host) {
+			// (a client's peer by its index: the host's client links of begun peers are null ones)
+			const uint32_t peer = i < lockNet->applied.size() ? lockNet->applied[i] : 0;
+			for (const LockNet::Peer& p : lockNet->peers)
+				if (peer && p.id == peer && p.link && p.begun && !p.gone) {
+					p.link->send(NetPacket(relayed));
+					sent++;
+				}
+		}
+		else if (!lockNet) {
+			sendToClient((int)i, echo);
+			sent++;
+		}
+	}
+	printf("Multiplayer: spectators' chat (to %d): %s\n", sent, text.c_str());
+}
+
 bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 {
 	// in a running game, a guest with no player (a spectator, one choosing its place, one
@@ -5250,6 +5286,11 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					delete act;
 				}
 
+				// a spectator's: to the spectators only, relayed by the host (spectatorChat)
+				if (spectatorInGame(clientIndex)) {
+					spectatorChat(msg);
+					break;
+				}
 				NetPacketWriter echo(NETCLIMSG_TEST);
 				echo.writeStringZ(msg);
 				// one whose game is over while others still play: to the other watchers only (the
