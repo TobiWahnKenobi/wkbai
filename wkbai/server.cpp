@@ -4274,6 +4274,10 @@ void Server::tick()
 		if (!replayPaused)
 			replay->budgetMs = std::min(replay->budgetMs + (uint32_t)std::lround(elapsed * timeManager.timeSpeed), 2000u);
 		while (!replayPaused && replay->next < replay->events.size()) {
+			// at most 50 ms of it per tick: a long pause in the game (thousands of paused steps,
+			// no game time, hashes checked) goes by in a few frames, not in one frozen one
+			if (SDL_GetTicks() - now >= 50)
+				break;
 			const Replay::Event& e = replay->events[replay->next];
 			if (e.type == 'S' && e.ms > 0 && replay->budgetMs < e.ms)
 				break;
