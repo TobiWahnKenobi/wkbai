@@ -318,6 +318,8 @@ struct FrontEnd::Impl {
 	uint64_t mapDownloadBytes = 0, mapDownloadDone = 0;
 	bool singlePlayer = true;
 	Place place = Place::MAIN_MENU;
+	uint64_t lastFrameTicks = 0; // SDL_GetTicks() of the last frame() (askQuit: a menu is drawn)
+	bool quitPending = false;    // askQuit in game, the menu closed: the game opens it (takeQuitPending)
 	ImDrawList* drawList = nullptr;
 	std::vector<General> generals;
 	bool generalsLoaded = false;
@@ -1289,6 +1291,7 @@ void FrontEnd::frame(Place place)
 {
 	reloadScriptsIfChanged();
 	impl->place = place;
+	impl->lastFrameTicks = SDL_GetTicks();
 	// The main menu is the background; the in-game menu covers the game and its HUD
 	impl->drawList = place == Place::MAIN_MENU ? ImGui::GetBackgroundDrawList() : ImGui::GetForegroundDrawList();
 	impl->nextWindowAreas.clear();
@@ -1377,6 +1380,28 @@ bool FrontEnd::isOpen() const
 
 void FrontEnd::open(const std::string& screen) { impl->call("FE_Open", screen); }
 void FrontEnd::close() { impl->call("FE_Close"); }
+
+bool FrontEnd::askQuit(bool closeMenuOnNo)
+{
+	if (!impl->scriptOk || impl->lastFrameTicks == 0 || SDL_GetTicks() - impl->lastFrameTicks > 1000)
+		return false;
+	try {
+		sol::protected_function f = impl->lua["FE_AskQuit"];
+		if (!f.valid())
+			return false;
+		if (impl->place == Place::IN_GAME && !isOpen()) {
+			impl->quitPending = true;
+			return true;
+		}
+		sol::protected_function_result r = f(impl->place == Place::IN_GAME ? "game" : "menu", closeMenuOnNo);
+		return r.valid() && r.get<bool>();
+	}
+	catch (const sol::error&) {
+		return false;
+	}
+}
+
+bool FrontEnd::takeQuitPending() { return std::exchange(impl->quitPending, false); }
 
 std::vector<FrontEnd::Request> FrontEnd::takeRequests()
 {

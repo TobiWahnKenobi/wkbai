@@ -4324,6 +4324,22 @@ function FE_Close()
 	activeDrag = nil
 end
 
+-- The window's close button (Alt+F4, the taskbar's Close): the Exit question of the menu showing,
+-- Yes quits. In game the program opened the in-game menu for it (closeOnNo): No closes it again.
+function FE_AskQuit(place, closeOnNo)
+	if place == "game" then
+		if #stack == 0 then push("ingame") end
+		confirm(T("IN_GAME_Exit_Application") .. "?", function() request("quit") end)
+		if closeOnNo then
+			dialog.buttons[2][2] = function() dialog = nil; stack = {} end
+		end
+	else
+		if #stack == 0 then push("main") end
+		confirm(T("FRONT_END_EXIT_ARE_YOU_SURE"), function() request("quit") end)
+	end
+	return true
+end
+
 -- The open screen's name, or nil (hot reload reopens it)
 function FE_Top()
 	return stack[#stack]
