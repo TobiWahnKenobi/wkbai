@@ -3,6 +3,7 @@
 
 #include "Environment.h"
 #include "Climate.h"
+#include "WaterDesign.h"
 #include "common.h"
 #include "network.h"
 #include "terrain.h"
@@ -490,6 +491,7 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 			ground[(size_t)z * w + x] = t->getHeight(x * 5.0f + 2.5f, z * 5.0f + 2.5f);
 		}
 	const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
+	const WaterDesign* design = t->waterDesign.get();
 	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < 4.0f && ground[i] - lvl > -1.5f; };
 	std::deque<int> queue;
 	// the shores: land beside water
@@ -516,6 +518,14 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 					for (const float v : s)
 						if (v != Terrain::NO_SLOPED_SURFACE) lo = std::min(lo, v), hi = std::max(hi, v);
 					if (hi > lo + FLOOD_MAX_DROP)
+						continue;
+				}
+				// (on a map with designed waterways, only from them: a pond, a lake or the sea had
+				// flooded its shores as a river does, the user's play test 9 of 17.9, 2026-12-01:
+				// "Flood without a river! Why??")
+				if (design && !design->waterways.empty()) {
+					float wx, wz, wd, toMouth;
+					if (design->nearestWaterway(ax * 5.0f + 2.5f, az * 5.0f + 2.5f, wx, wz, wd, toMouth) < 0)
 						continue;
 				}
 				const float lvl = t->getPlayableTile(ax, az)->waterLevel;
