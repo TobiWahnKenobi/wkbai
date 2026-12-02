@@ -281,6 +281,13 @@ namespace {
 				const float peace = 1.0f / (1.0f + std::max(0.0f, trust) / 500.0f * (1.0f - c.treachery));
 				float worth;
 				uint8_t kind;
+				// (improvement 10, WKB_MINOFF 131072 off: the palace only with "palaceMin" soldiers free; 24
+				// traced games: every palace mission went with 6-10 (24 at most) as soon as 6 were free, its
+				// guard seen as 0, and none of 51 razed it: 8 minutes too long, recalled or gave up. 72 games each,
+				// wins of 72: none 49, 12 48, 20 48, 30 48 (won by army value: a palace never falls in 45
+				// minutes, 24-29 soldiers left it at 70-84 % after 8); with 20 the razes done 0 -> 51, raids 6 -> 20)
+				if (s.palace && !(MinOff() & 131072) && pool < (int)Tune("palaceMin", 20.0f))
+					continue;
 				if (s.palace) { worth = (3.0f + 2.0f * c.siege) * Tune("palaceWorth", 1.0f); kind = Mission::PALACE; }
 				else if (s.building) { worth = 1.0f; kind = Mission::RAZE; }
 				else {
@@ -825,8 +832,15 @@ namespace {
 				for (uint32_t id : m.units)
 					me->aiController.ministryUnits.erase(id);
 				const int kills = KillsOf(srv, m) - m.kills0;
-				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s", m.id, Mission::KindName(m.kind), end,
-					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since);
+				// (improvement 10: the target's structure left, -1 if none or gone)
+				float left = -1.0f;
+				if (ServerGameObject* t = m.target ? srv.findObject(m.target) : nullptr; t && !t->deleted && !(t->flags & ServerGameObject::fTerminated)) {
+					const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
+					if (si >= 0 && cap >= 0 && t->getItem(cap) > 0.0f)
+						left = t->getItem(si) / t->getItem(cap);
+				}
+				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s, target left %.2f", m.id, Mission::KindName(m.kind), end,
+					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since, left);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
