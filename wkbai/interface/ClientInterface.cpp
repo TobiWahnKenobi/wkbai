@@ -5377,6 +5377,11 @@ void ClientInterface::iter()
 			envLast = now;
 			envFrame++;
 			const nlohmann::json bench = g_settings.value("benchmark", nlohmann::json::object());
+			// "pauseAt": frame: the game paused there (after the warm-up brought the weather in: a
+			// still sky, the clouds stopped (the rain's streaks and the water still move), for comparing
+			// screenshots of the sky pixel by pixel)
+			if (bench.value("pauseAt", 0) == envFrame)
+				client->sendPauseRequest(true);
 			for (const auto& e : bench.value("environmentSetAt", nlohmann::json::array()))
 				if (e.is_array() && e.size() == 3 && e[0].get<int>() == envFrame) {
 					client->sendEnvironmentDebug(e[1].get<std::string>(), e[2].get<float>());
