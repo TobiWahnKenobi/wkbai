@@ -92,7 +92,7 @@ Under the right end of the bar, when day and night, seasons, weather or the tide
 "14:20  Winter (harsh)  Snow  −4 °C  Frozen  Fields fallow"
 
 - **the time of day** with day and night;
-- **the season**, with "(gentle)" or "(harsh)" when it isn't a normal one; **the weather**; **the temperature**;
+- **the season** ("Dry season" and "Wet season" in a monsoon or rainforest [climate](../../mechanics/climate.md)), with "(gentle)" or "(harsh)" when it isn't a normal one; **the weather**; **the temperature**;
 - **"Flood +1.2 m"** or **"Low water −0.8 m"** when the rivers have risen or fallen;
 - **"Frozen"** when the water has frozen hard enough to walk on;
 - **"Fields fallow"** in winter;

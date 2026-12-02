@@ -281,6 +281,13 @@ namespace {
 				const float peace = 1.0f / (1.0f + std::max(0.0f, trust) / 500.0f * (1.0f - c.treachery));
 				float worth;
 				uint8_t kind;
+				// (improvement 10, WKB_MINOFF 131072 off: the palace only with "palaceMin" soldiers free; 24
+				// traced games: every palace mission went with 6-10 (24 at most) as soon as 6 were free, its
+				// guard seen as 0, and none of 51 razed it: 8 minutes too long, recalled or gave up. 72 games each,
+				// wins of 72: none 49, 12 48, 20 48, 30 48 (won by army value: a palace never falls in 45
+				// minutes, 24-29 soldiers left it at 70-84 % after 8); with 20 the razes done 0 -> 51, raids 6 -> 20)
+				if (s.palace && !(MinOff() & 131072) && pool < (int)Tune("palaceMin", 20.0f))
+					continue;
 				if (s.palace) { worth = (3.0f + 2.0f * c.siege) * Tune("palaceWorth", 1.0f); kind = Mission::PALACE; }
 				else if (s.building) { worth = 1.0f; kind = Mission::RAZE; }
 				else {
@@ -645,11 +652,18 @@ namespace {
 				// (without War's defence: the threat map's threat over what is at home)
 				// (and with the warning: 5 or more enemy fighters within 500 m, more than 1.2 times what is
 				// at home; the threat map's 250 m called them back when the wave was in the town already)
+				// (improvement 9: one factor for all three, by the General's aggression, WKB_MINOFF 1073741824
+				// off: x (0.5 + aggression), so a General of 0.5 has "recallFactor" itself, a careful one comes
+				// home sooner, down to half of it, an aggressive one later, up to 1.5 times. 24 traced games:
+				// 10 of 15 razes and 7 of 20 palace missions ended recalled, counted as failed; 72 games each, wins
+				// of 72: unscaled 1.2 45, scaled 0.8 44, 1.2 45, 2.0 41, 3.0 42: later recalls finished a few more
+				// razes and raids but lost the home more often; kept 1.2, the personality's say)
+				const float recallFactor = Tune("recallFactor", 1.2f) * ((MinOff() & 1073741824) ? 1.0f : 0.5f + g.personality.aggression);
 				const float approach = (float)g.board.get("intel.approachPower");
-				const bool warned = g.board.get("intel.approach") >= 5.0 && approach > Tune("recallFactor", 1.2f) * homePower + 50.0f;
+				const bool warned = g.board.get("intel.approach") >= 5.0 && approach > recallFactor * homePower + 50.0f;
 				// (and a landing anywhere on the home's island over what is at home: Intelligence's intel.landed)
-				const bool landing = landed >= 3.0f && landedPower > Tune("recallFactor", 1.2f) * homePower + 50.0f;
-				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > 1.2f * homePower + 50.0f) || warned || landing;
+				const bool landing = landed >= 3.0f && landedPower > recallFactor * homePower + 50.0f;
+				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > ((MinOff() & 1073741824) ? 1.2f : recallFactor) * homePower + 50.0f) || warned || landing;
 				if (recall && g.board.get("war.recall") == 0.0)
 					g.log(WAR, "the missions come home: %s", palaceUnmet ? "the palace's attackers outmatch what is at home"
 						: landing && !warned ? "a landing on the home's island" : "a threat at home");
@@ -818,8 +832,15 @@ namespace {
 				for (uint32_t id : m.units)
 					me->aiController.ministryUnits.erase(id);
 				const int kills = KillsOf(srv, m) - m.kills0;
-				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s", m.id, Mission::KindName(m.kind), end,
-					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since);
+				// (improvement 10: the target's structure left, -1 if none or gone)
+				float left = -1.0f;
+				if (ServerGameObject* t = m.target ? srv.findObject(m.target) : nullptr; t && !t->deleted && !(t->flags & ServerGameObject::fTerminated)) {
+					const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
+					if (si >= 0 && cap >= 0 && t->getItem(cap) > 0.0f)
+						left = t->getItem(si) / t->getItem(cap);
+				}
+				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s, target left %.2f", m.id, Mission::KindName(m.kind), end,
+					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since, left);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";

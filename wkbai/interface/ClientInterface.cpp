@@ -77,6 +77,8 @@
 #include "../Wind.h"
 #include "../Tide.h"
 
+static std::string PauseClock(uint32_t ms); // m:ss (below)
+
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
 // lobby's wind their animation runs on the wind's flag clock (slower in a calm, up to 2.2 times
@@ -1823,6 +1825,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::BeginDisabled(s.extendMap < 2);
 			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
+			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
@@ -3978,23 +3981,36 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	numObjectsDrawn++;
 	if (!remembered && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
 		s_benchFireBuildings.push_back(obj);
-	// Extend map: the level's tree models, to grow its trees with (a few of each kind seen)
-	if (terrainRenderer && terrainRenderer->extendedTrees() && extTreeModels.size() < 12 && model) {
+	// Extend map: the level's trees counted, each once (its model and where it stands), to grow
+	// the far trees with as the map grows its own nearest to them. (The far trees had taken the
+	// first 12 models drawn, each as often: the map's rare bright ones as many as its common
+	// ones, a far land of other trees than the map's, the play test of 2026-11-28.)
+	if (!remembered && terrainRenderer && terrainRenderer->extendedTrees() && model && !extTreeCounted.count(obj->id)) {
 		const std::string& name = obj->blueprint->name;
 		if (name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos && name.find("Stump") == std::string::npos
-			&& !(obj->sceneEntity.flags & (SceneEntity::SEFLAG_CHARRED | SceneEntity::SEFLAG_BARE))
-			&& obj->sceneEntity.model == model) { // (not a tree drawn bare: its transform has the leafless one's size)
-			bool known = false;
-			for (const ExtTreeModel& t : extTreeModels)
-				known = known || t.model == model;
-			if (!known) {
+			&& !(obj->sceneEntity.flags & (SceneEntity::SEFLAG_CHARRED | SceneEntity::SEFLAG_BARE))) {
+			extTreeCounted.insert(obj->id);
+			const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
+			size_t idx = 0;
+			while (idx < extTreeModels.size() && extTreeModels[idx].model != model)
+				idx++;
+			if (idx == extTreeModels.size() && extTreeModels.size() < 64) {
 				const Matrix& m = obj->sceneEntity.transform;
-				const float s = std::sqrt(m._11 * m._11 + m._12 * m._12 + m._13 * m._13);
-				const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
+				float s = std::sqrt(m._11 * m._11 + m._12 * m._12 + m._13 * m._13);
 				const auto box = model->interpolateBoundingBox(0);
 				const float height = std::clamp(box[1].y - std::max(box[0].y, 0.0f), 0.5f, 60.0f);
-				extTreeModels.push_back({ model, s > 0.01f ? s : 1.0f, obj->sceneEntity.flags & SceneEntity::SEFLAG_LEAVES, broadleaf, height });
+				// (a broadleaf tree drawn bare in winter: its transform has the leafless one's size,
+				// the tree's height times its own; a fir under snow keeps its own)
+				if (obj->sceneEntity.model != model && broadleaf)
+					s /= height;
+				// (its autumn colours by its kind, as the map's own trees get them, set with the seasons
+				// when drawn: taken from the first tree drawn, the flag had been missing for good when
+				// that was before the environment was on, the far trees green in autumn)
+				const bool leafKind = broadleaf || name.find("City Tree") != std::string::npos;
+				extTreeModels.push_back({ model, s > 0.01f ? s : 1.0f, 0u, broadleaf, height, leafKind });
 			}
+			if (idx < extTreeModels.size())
+				extTreeSamples.push_back({ obj->position.x, obj->position.z, (uint32_t)idx });
 		}
 	}
 	// Attachment points
@@ -4813,7 +4829,11 @@ void ClientInterface::iter()
 	// Esc, or the top bar's Settings button (openInGameMenu from the HUD script, the frame before)
 	const bool menuRequested = openMenuRequested;
 	openMenuRequested = false;
-	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested) && client->getLevel()) {
+	// the window's close button (FrontEnd::askQuit): the menu opened as for Esc, the question over it
+	const bool quitAsked = frontEnd && frontEnd->takeQuitPending();
+	if (quitAsked && !client->getLevel())
+		g_windowQuit = true;
+	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested || quitAsked) && client->getLevel()) {
 		frontEnd->setSinglePlayer(singlePlayer);
 		frontEnd->setCanSave((bool)saveGame);
 		frontEnd->open("ingame");
@@ -4821,6 +4841,8 @@ void ClientInterface::iter()
 			client->sendPauseRequest(true);
 			menuPausedGame = true;
 		}
+		if (quitAsked && !frontEnd->askQuit(true))
+			g_windowQuit = true;
 	}
 	// DISPLAY_SAVE_GAME_MENU (mods): the in-game menu's Save screen, pausing a single-player game
 	if (client->saveMenuRequested) {
@@ -5343,6 +5365,37 @@ void ClientInterface::iter()
 				if (e.is_array() && e.size() == 2)
 					client->sendEnvironmentDebug(e[0].get<std::string>(), e[1].get<float>());
 		}
+		// "environmentSetAt": [[frame, name, value], ...]: a debug panel change at that frame of the
+		// level (counted from the first), as a click in the F9 panel; the longest frame of the 30
+		// after each is printed (ENVSET), the hang the user saw after each change
+		static int envFrame = 0;
+		static int envWatch = 0;
+		static double envLongest = 0.0;
+		static uint64_t envLast = 0;
+		static std::string envWhat;
+		if (client && client->getLevel() && withServer) {
+			const uint64_t now = SDL_GetPerformanceCounter();
+			if (envWatch > 0 && envLast) {
+				envLongest = std::max(envLongest, (now - envLast) * 1000.0 / SDL_GetPerformanceFrequency());
+				if (--envWatch == 0)
+					printf("ENVSET %s: longest frame of the 30 after it %.1f ms\n", envWhat.c_str(), envLongest);
+			}
+			envLast = now;
+			envFrame++;
+			const nlohmann::json bench = g_settings.value("benchmark", nlohmann::json::object());
+			// "pauseAt": frame: the game paused there (after the warm-up brought the weather in: a
+			// still sky, the clouds stopped (the rain's streaks and the water still move), for comparing
+			// screenshots of the sky pixel by pixel)
+			if (bench.value("pauseAt", 0) == envFrame)
+				client->sendPauseRequest(true);
+			for (const auto& e : bench.value("environmentSetAt", nlohmann::json::array()))
+				if (e.is_array() && e.size() == 3 && e[0].get<int>() == envFrame) {
+					client->sendEnvironmentDebug(e[1].get<std::string>(), e[2].get<float>());
+					envWhat = e[1].get<std::string>() + " = " + std::to_string(e[2].get<float>());
+					envWatch = 30;
+					envLongest = 0.0;
+				}
+		}
 	}
 	if (KeyPressed(KeyAction::Statistics) && !ImGui::GetIO().WantTextInput)
 		statisticsOpen = !statisticsOpen;
@@ -5616,16 +5669,34 @@ void ClientInterface::iter()
 	// O: the mission objectives window (the original's key, Hot Keys.cpp)
 	if (KeyPressed(KeyAction::Objectives) && client->missionObjectives >= 0)
 		toggleObjectivesRequested = true;
+	// (a multiplayer game: the pause only while this player has pause time left, the speed fixed;
+	// the host refuses them anyway, Server::clientMessageRefused)
+	const Client::PauseInfo& pauseInfo = client->pauseInfo;
 	if (KeyPressed(KeyAction::Pause) && !replayMode) {
-		static bool pauseState = false;
-		pauseState = !pauseState;
-		client->sendPauseRequest(pauseState);
+		const bool pause = !client->timeManager.paused;
+		const uint32_t me = client->clientPlayer ? client->clientPlayer->id : 0;
+		if (pause && pauseInfo.limited && (!me || pauseInfo.leftMs(me) == 0)) {
+			const uint32_t window = pauseInfo.windowMs ? pauseInfo.windowMs : 1;
+			pauseNotice = !me ? std::string("Only the players can pause the game")
+				: pauseInfo.allowanceMs == 0 ? std::string("Pausing is off in this game")
+				: "Your pause time is used up: " + std::to_string(pauseInfo.allowanceMs / 60000) + " minutes again in "
+					+ PauseClock(window - client->timeManager.psCurrentTime % window) + " of game time";
+			pauseNoticeAt = (uint32_t)SDL_GetTicks();
+		}
+		else
+			client->sendPauseRequest(pause);
 	}
-	if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+	if ((KeyPressed(KeyAction::SpeedUp) || KeyPressed(KeyAction::SlowDown)) && !replayMode && pauseInfo.limited) {
+		pauseNotice = "The game speed can't be changed in a multiplayer game";
+		pauseNoticeAt = (uint32_t)SDL_GetTicks();
 	}
-	if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+	else {
+		if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+		}
+		if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+		}
 	}
 	// Home: the last four warnings' places in turn (Hot Keys.cpp), the latest first
 	if (KeyPressed(KeyAction::LastWarning) && !ImGui::GetIO().WantTextInput)
@@ -6039,6 +6110,8 @@ void ClientInterface::iter()
 		lua.set_function("getSystemTime", [this]() {return (float)SDL_GetTicks() / 1000.0f; });
 		lua.set_function("getGameSpeed", [this]() { return client->timeManager.timeSpeed; });
 		lua.set_function("isGamePaused", [this]() { return client->timeManager.paused; });
+		// a multiplayer game's pause line ("Paused by Bob: 3:12 of their pause time left"), "" none
+		lua.set_function("pauseLine", [this]() { return pauseLineText(); });
 		// wkbai's day and night, seasons and weather, one short line ("" when off), drawn by the
 		// HUD script under the resources
 		lua.set_function("getEnvironmentLine", [this]() { return EnvironmentHudText(client); });
@@ -7500,24 +7573,81 @@ void ClientInterface::iter()
 void ClientInterface::drawExtendedTrees()
 {
 	const std::vector<ExtendedTree>* trees = terrainRenderer ? terrainRenderer->extendedTrees() : nullptr;
+	// (test runs: "WKB_NO_EXT_TREES": the extension without its trees)
+	static const bool noExtTrees = getenv("WKB_NO_EXT_TREES") != nullptr;
+	if (noExtTrees)
+		trees = nullptr;
 	if (!trees || trees->empty()) {
 		extTreeEntities.clear();
 		extTreesFor = nullptr;
-		if (!trees)
+		if (!trees) {
 			extTreeModels.clear();
+			extTreeSamples.clear();
+			extTreeCounted.clear();
+			extTreesSamples = extTreesSamplesSeen = 0;
+		}
 		return;
 	}
-	if (extTreeModels.empty())
+	// (the map's trees are counted as they are first drawn: the far ones made once that count has
+	// stayed the same for 30 frames, and again when it grows later)
+	if (extTreeSamples.size() != extTreesSamplesSeen) {
+		extTreesSamplesSeen = extTreeSamples.size();
+		extTreesQuiet = 0;
+	}
+	else if (extTreesQuiet < 1000)
+		extTreesQuiet++;
+	if (extTreeModels.empty() || extTreeSamples.empty() || (!extTreesFor && extTreesQuiet < 30))
 		return;
-	if (extTreesFor != trees || extTreesModels != extTreeModels.size()) {
+	if (extTreesFor != trees || (extTreesSamples != extTreeSamples.size() && extTreesQuiet >= 30)) {
 		extTreesFor = trees;
 		extTreesModels = extTreeModels.size();
+		extTreesSamples = extTreeSamples.size();
+		extForestModels = ~(size_t)0; // (the forest's slots taken again)
 		extTreeEntities.clear();
 		extTreeEntities.reserve(trees->size());
 		extTreeLooks.clear();
 		extTreeLooks.reserve(trees->size());
+		// the map's trees in cells of 40 units, each cell's count per model; a far tree takes its
+		// model by the counts round the map's nearest place to it (the cells out to where there
+		// are 24 trees at least), so a far wood has the trees of the map's woods beside it
+		constexpr float CELL = 40.0f;
+		float lx = 1e30f, lz = 1e30f, hx = -1e30f, hz = -1e30f;
+		for (const ExtTreeSample& s : extTreeSamples) {
+			lx = std::min(lx, s.x); lz = std::min(lz, s.z);
+			hx = std::max(hx, s.x); hz = std::max(hz, s.z);
+		}
+		const size_t nm = extTreeModels.size();
+		const int cw = (int)((hx - lx) / CELL) + 1, ch = (int)((hz - lz) / CELL) + 1;
+		std::vector<uint32_t> cells((size_t)cw * ch * nm, 0);
+		for (const ExtTreeSample& s : extTreeSamples)
+			cells[((size_t)((int)((s.z - lz) / CELL)) * cw + (int)((s.x - lx) / CELL)) * nm + s.model]++;
+		std::vector<uint32_t> mix(nm);
+		auto pickModel = [&](const ExtendedTree& t) -> const ExtTreeModel& {
+			const int cx = std::clamp((int)((t.x - lx) / CELL), 0, cw - 1), cz = std::clamp((int)((t.z - lz) / CELL), 0, ch - 1);
+			uint32_t total = 0;
+			for (int r = 1; ; r *= 2) {
+				std::fill(mix.begin(), mix.end(), 0u);
+				total = 0;
+				for (int z = std::max(cz - r, 0); z <= std::min(cz + r, ch - 1); z++)
+					for (int x = std::max(cx - r, 0); x <= std::min(cx + r, cw - 1); x++)
+						for (size_t m = 0; m < nm; m++) {
+							const uint32_t c = cells[((size_t)z * cw + x) * nm + m];
+							mix[m] += c;
+							total += c;
+						}
+				if (total >= 24 || (r > cw && r > ch))
+					break;
+			}
+			uint32_t u = (uint32_t)(((uint64_t)(t.variant * 2654435761u) * total) >> 32);
+			for (size_t m = 0; m < nm; m++) {
+				if (u < mix[m])
+					return extTreeModels[m];
+				u -= mix[m];
+			}
+			return extTreeModels[t.variant % nm];
+		};
 		for (const ExtendedTree& t : *trees) {
-			const ExtTreeModel& m = extTreeModels[t.variant % extTreeModels.size()];
+			const ExtTreeModel& m = pickModel(t);
 			SceneEntity e;
 			e.model = m.model;
 			const float s = m.scale * t.scale;
@@ -7527,6 +7657,7 @@ void ClientInterface::drawExtendedTrees()
 			// a broadleaf tree's bare look: the leafless tree made in code, as the map's own get in
 			// winter (they had kept their leaves, the play test of 2026-11-12)
 			ExtTreeLook look{ e.model, e.transform, nullptr, e.transform, e.flags, 0x9E000000u + (uint32_t)extTreeLooks.size() };
+			look.leafKind = m.leafKind;
 			if (m.broadleaf && client->gameSet) {
 				look.bare = LeaflessTreeModel(client->gameSet->modelCache, (int)(look.id * 2654435761u >> 28), false);
 				look.bareTransform = Matrix::getScaleMatrix(Vector3(m.height, m.height, m.height)) * e.transform;
@@ -7545,7 +7676,9 @@ void ClientInterface::drawExtendedTrees()
 		const bool bare = l.bare && winterLooks && TreeBareInWinter(client, l.id);
 		e.model = bare ? l.bare : l.snowy && TreeSnowLaden(client, l.id) ? l.snowy : l.leafy;
 		e.transform = bare ? l.bareTransform : l.leafyTransform;
-		e.flags = (bare ? (l.flags & ~SceneEntity::SEFLAG_LEAVES) : l.flags) | SceneEntity::SEFLAG_WIND; // (in the wind, Wind.h)
+		e.flags = l.flags | SceneEntity::SEFLAG_WIND; // (in the wind, Wind.h)
+		if (!bare && l.leafKind && winterLooks)
+			e.flags |= SceneEntity::SEFLAG_LEAVES;
 	};
 	const size_t n = std::min(extTreeEntities.size(), extTreeLooks.size());
 	// With the forest (gfx/Forest.h): each tree a slot of it, kept as long as the forest, the GPU
@@ -8009,4 +8142,32 @@ void ClientInterface::saveRequested(const std::string& name)
 			frontEnd->setCurrentSave(name);
 		frontEnd->saved(ok, name);
 	}
+}
+
+// m:ss
+static std::string PauseClock(uint32_t ms)
+{
+	const uint32_t s = (ms + 999) / 1000;
+	char buf[32];
+	snprintf(buf, sizeof(buf), "%u:%02u", s / 60, s % 60);
+	return buf;
+}
+
+std::string ClientInterface::pauseLineText()
+{
+	const Client::PauseInfo& p = client->pauseInfo;
+	if (!p.limited)
+		return std::string();
+	const uint32_t now = (uint32_t)SDL_GetTicks();
+	if (client->timeManager.paused && p.owner) {
+		const uint32_t since = now - p.at;
+		const uint32_t left = p.leftMs(p.owner) > since ? p.leftMs(p.owner) - since : 0;
+		const ClientGameObject* owner = client->findObject(p.owner);
+		if (client->clientPlayer && client->clientPlayer->id == p.owner)
+			return "Paused: " + PauseClock(left) + " of your pause time left";
+		return "Paused by " + (owner ? DiplomacyPlayerName(owner) : std::string("a player")) + ": " + PauseClock(left) + " of their pause time left";
+	}
+	if (!pauseNotice.empty() && now - pauseNoticeAt < 5000)
+		return pauseNotice;
+	return std::string();
 }

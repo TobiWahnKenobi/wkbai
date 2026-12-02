@@ -1,6 +1,6 @@
 ---
 title: Hosting a game
-ids: [ui/frontend/mphost, ui/frontend/mphost/guests#the-guests, ui/frontend/mphost/remove#the-guests, ui/frontend/mphost/chat#chat, ui/frontend/mphost/offer#offer-on, ui/frontend/mphost/agents#agent-players-in-the-game, ui/frontend/mphost/start#start, ui/frontend/mphost/back#back, ui/frontend/mphost/settings/lockServer#lock-server, ui/frontend/mphost/settings/aiTakeOver#ai-takes-over-players-who-leave, ui/frontend/mphost/settings/allowSpectators#allow-spectators, ui/frontend/mphost/settings/maxSpectators#allow-spectators, ui/frontend/mphost/settings/modPolicy#mods, ui/frontend/mphost/settings/buildPolicy#builds, ui/frontend/mphost/settings/allowAgents#agent-players, FRONT_END_CHAT_LOCK_SERVER#lock-server]
+ids: [ui/frontend/mphost, ui/frontend/mphost/guests#the-guests, ui/frontend/mphost/remove#the-guests, ui/frontend/mphost/chat#chat, ui/frontend/mphost/offer#offer-on, ui/frontend/mphost/agents#agent-players-in-the-game, ui/frontend/mphost/start#start, ui/frontend/mphost/back#back, ui/frontend/mphost/settings/lockServer#lock-server, ui/frontend/mphost/settings/aiTakeOver#ai-takes-over-players-who-leave, ui/frontend/mphost/settings/allowSpectators#allow-spectators, ui/frontend/mphost/settings/maxSpectators#allow-spectators, ui/frontend/mphost/settings/modPolicy#mods, ui/frontend/mphost/settings/buildPolicy#builds, ui/frontend/mphost/settings/allowAgents#agent-players, ui/frontend/mphost/settings/pauseMinutes#pause-time, ui/frontend/mphost/settings/pauseWindowMinutes#pause-time, FRONT_END_CHAT_LOCK_SERVER#lock-server]
 order: 10
 ---
 
@@ -44,6 +44,17 @@ On at first: when a guest leaves a running game, an AI General takes over their 
 ## Allow spectators
 
 Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4. Spectators see the whole map.
+
+## Pause time
+
+**Pause: 5 min each** and **in every 30 min** (at first): each player, the host too, may pause the game for that many minutes in every so many minutes of game time. Click either button to step through the choices; **Pause: off** means nobody can pause.
+
+- The time counts against whoever paused. Anyone may press P to go on, and that costs nothing.
+- Once a player's pause time is used up, the game goes on by itself, and that player can't pause again until the next window starts. Game time stands still while paused, so a long pause never makes a window pass sooner.
+- A player who leaves while the game is paused for them doesn't keep it waiting: the game goes on at once.
+- When the game goes on by itself, every player's chat says why ("Anna's pause time is used up (5 min in every 30): the game goes on", or that Anna left while the game was paused).
+- While paused, the line under the top panel says who paused and how much of their pause time is left.
+- The game speed can't be changed in a multiplayer game: it stays at normal speed, and Keypad + and − do nothing.
 
 ## Mods
 

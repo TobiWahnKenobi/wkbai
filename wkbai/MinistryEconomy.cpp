@@ -968,7 +968,8 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	const std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
 	// the cap: a share of the population limit (40-60 %), at least 20
 	const float limit = g_items.popLimit >= 0 ? me->getItem(g_items.popLimit) : 200.0f;
-	ai.ministryPeasantCap = std::max(20, (int)(limit * (0.6f - 0.2f * g.personality.aggression)));
+	// (improvement 9: the shares by WKB_MINTUNE peasantShare / peasantAggr; 0.8 changed nothing, the cap isn't reached)
+	ai.ministryPeasantCap = std::max(20, (int)(limit * (Tune("peasantShare", 0.6f) - Tune("peasantAggr", 0.2f) * g.personality.aggression)));
 	// how full the population is (improvement 7: near the limit the surplus goes into research and
 	// better units, Research and Tactics)
 	g.board.report("labour.full", g_items.popCount >= 0 && limit > 0.0f ? me->getItem(g_items.popCount) / limit : 0.0);

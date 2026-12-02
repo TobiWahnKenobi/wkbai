@@ -17186,6 +17186,235 @@ void Test_BarbarianVillage()
 // mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
 // Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
 // food x<a> wood x<b>" (more than 1.15 each: PASSED).
+// A guest's orders reach only its own player's objects (Server::clientControls): guest 1 plays
+// player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
+// an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
+// host (client 0) orders any. Then out-of-range game text window and camera path numbers are
+// ignored. Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
+void Test_GuestOrders()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GUESTORDERS %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* me = server.findObject(1027);
+	const int moveCmd = server.gameSet ? server.gameSet->commands.names.getIndex("Move") : -1;
+	ServerGameObject *mine = nullptr, *theirs = nullptr, *theirPlayer = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+			ServerGameObject* o = (ServerGameObject*)c;
+			ServerGameObject* owner = o->getPlayer();
+			if (o->deleted || !owner)
+				continue;
+			if (owner == me && !mine)
+				mine = o;
+			else if (owner != me && !theirs) {
+				theirs = o;
+				theirPlayer = owner;
+			}
+		}
+	if (!me || moveCmd < 0 || !mine || !theirs) {
+		printf("GUESTORDERS not set up\nGUESTORDERS FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientInfos.resize(2);
+	auto send = [&](int client, const NetPacketWriter& msg) {
+		server.handlePacket(client, std::string((const char*)msg.data, msg.size()));
+	};
+	auto move = [&](int client, ServerGameObject* unit) {
+		NetPacketWriter msg(NETSRVMSG_COMMAND);
+		msg.writeUint32((uint32_t)moveCmd);
+		msg.writeUint32(unit->id);
+		msg.writeUint8(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		msg.writeUint32(0);
+		const Vector3 to = unit->position + Vector3(10.0f, 0.0f, 10.0f);
+		msg.writeVector3(to);
+		msg.writeVector3(to);
+		send(client, msg);
+	};
+	auto moving = [&](ServerGameObject* unit) {
+		const Order* o = unit->orderConfig.getCurrentOrder();
+		return o && o->blueprint == server.gameSet->commands[moveCmd].order;
+	};
+	move(1, mine);
+	check("the guest moves its own unit", moving(mine));
+	move(1, theirs);
+	check("the guest can't move an opponent's unit", !moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_TERMINATE_OBJECT);
+		msg.writeUint32(theirs->id);
+		send(1, msg);
+		check("the guest can't delete an opponent's unit", !theirs->deleted && server.findObject(theirs->id) == theirs);
+	}
+	{
+		const GameObjBlueprint* manor = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Manor Foundation");
+		NetPacketWriter msg(NETSRVMSG_STAMPDOWN);
+		msg.writeUint32(manor ? manor->getFullId() : 0);
+		msg.writeUint32(theirPlayer->id);
+		msg.writeVector3(theirs->position + Vector3(30.0f, 0.0f, 30.0f));
+		msg.writeUint8(0);
+		send(1, msg);
+		check("the guest can't stamp a building down for an opponent", manor && !server.clientInfos[1].lastStampdown);
+	}
+	move(0, theirs);
+	check("the host orders any unit", moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED);
+		msg.writeUint32(0x7fffffff);
+		msg.writeUint32(5);
+		send(1, msg);
+		NetPacketWriter path(NETSRVMSG_CAMERA_PATH_ENDED);
+		path.writeUint32(0xfffffff0u);
+		send(1, path);
+		check("out-of-range window and camera path numbers ignored", true);
+	}
+	{
+		auto speed = [&](float s) {
+			NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+			msg.writeFloat(s);
+			send(1, msg);
+			return server.timeManager.timeSpeed;
+		};
+		const float doubled = speed(2.0f), huge = speed(1.0e9f), nan = speed(std::numeric_limits<float>::quiet_NaN()),
+			zero = speed(0.0f), negative = speed(-4.0f);
+		printf("GUESTORDERS speeds %g %g %g %g %g\n", doubled, huge, nan, zero, negative);
+		check("a speed is kept within the game's (NaN, 0 and negative ones ignored)",
+			doubled == 2.0f && huge == Server::MAX_GAME_SPEED && nan == huge && zero == huge && negative == huge);
+	}
+	{
+		// a client with no player (a spectator before the level) ends its music, makes a formation
+		NetPacketWriter music(NETSRVMSG_MUSIC_COMPLETED);
+		send(2, music);
+		NetPacketWriter formation(NETSRVMSG_CREATE_NEW_FORMATION);
+		send(2, formation);
+		check("a client with no player ends its music and makes a formation", true);
+	}
+	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
+// A multiplayer game's pause allowance and fixed speed (Server::pauseMinutes): 4 Peaks with a
+// guest's player, 1 minute in every 2: the speed refused, a pause counted against its player and
+// refused once used up (the game going on by itself), the host's own, a new window, the save's
+// text; a single-player game unlimited. "PAUSE ... ok/FAILED", "PAUSE all ok" at the end.
+void Test_PauseAllowance()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("PAUSE %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* host = server.findObject(1027);
+	ServerGameObject* guest = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c != host && c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name != "Neutral Player") {
+			guest = (ServerGameObject*)c;
+			break;
+		}
+	if (!host || !guest || !server.getLevel()) {
+		printf("PAUSE not set up\nPAUSE FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(host);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	server.pauseMinutes = 1;
+	server.pauseWindowMinutes = 2;
+	// the host's screen: the chat lines it is sent
+	struct ChatLink : NetLink {
+		std::string said;
+		bool available() override { return false; }
+		NetPacket receive() override { return NetPacket(std::string()); }
+		void send(const NetPacket& p) override {
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_TEST)
+				said += p.data.substr(1).c_str() + std::string("\n");
+		}
+	} chatLink;
+	server.clientLinks.assign(1, &chatLink);
+	auto pause = [&](int client, bool on) {
+		NetPacketWriter msg(NETSRVMSG_PAUSE);
+		msg.writeUint8(on ? 1 : 0);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.paused;
+	};
+	auto speed = [&](int client, float s) {
+		NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+		msg.writeFloat(s);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.timeSpeed;
+	};
+	pause(0, false);
+	check("a multiplayer game", server.multiplayerGame() && !server.timeManager.paused);
+	check("the speed stays (the host's and the guest's asked)", speed(0, 2.0f) == 1.0f && speed(1, 4.0f) == 1.0f);
+	check("the guest pauses", pause(1, true) && server.pauseState.owner == guest->id);
+	pause(0, true);
+	check("a pause while paused changes nothing", server.pauseState.owner == guest->id);
+	server.pauseElapsed(30000);
+	check("the guest's pause counted", server.timeManager.paused && server.pauseLeftMs(guest->id) == 30000 && server.pauseLeftMs(host->id) == 60000);
+	check("the host goes on (costing nothing)", !pause(0, false) && server.pauseState.owner == 0 && server.pauseLeftMs(host->id) == 60000);
+	pause(1, true);
+	server.pauseElapsed(20000);
+	server.pauseElapsed(20000);
+	check("the guest's time used up: the game goes on by itself", !server.timeManager.paused && server.pauseLeftMs(guest->id) == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + "'s pause time is used up (1 min in every 2): the game goes on") != std::string::npos);
+	check("then the guest's pause is refused", !pause(1, true));
+	check("the host still has its own", pause(0, true) && server.pauseState.owner == host->id);
+	server.pauseElapsed(1000);
+	pause(1, false);
+	check("the guest may go on", !server.timeManager.paused && server.pauseLeftMs(host->id) == 59000);
+	const std::string text = server.aiSettingsText();
+	check("the save keeps the allowance and the used times", text.find("pauseMinutes=1\n") != std::string::npos
+		&& text.find("pauseWindowMinutes=2\n") != std::string::npos && text.find("pauseUsed." + std::to_string(guest->id) + "=60000\n") != std::string::npos);
+	{
+		const Server::PauseState kept = server.pauseState;
+		server.pauseState = Server::PauseState();
+		server.applyAiSettingsText(text);
+		check("and reads them back", server.pauseState.usedMs == kept.usedMs && server.pauseState.window == kept.window);
+	}
+	// two minutes of game time later: a new window
+	server.timeManager.psCurrentTime += 120000;
+	server.timeManager.currentTime = server.timeManager.psCurrentTime / 1000.0f;
+	check("a new window: the guest may pause again", pause(1, true) && server.pauseLeftMs(guest->id) == 60000);
+	pause(1, false);
+	server.pauseMinutes = 0;
+	check("pausing off: nobody pauses", !pause(0, true) && !pause(1, true));
+	// a player leaving: another's pause stays, its own ends
+	server.pauseMinutes = 1;
+	pause(0, true);
+	server.clientLeftGame(1, false);
+	check("the host's pause stays when the guest leaves", server.timeManager.paused && server.pauseState.owner == host->id);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	guest->clientIndex = 1;
+	pause(0, false);
+	pause(1, true);
+	server.clientLeftGame(1, false);
+	check("the guest's own pause ends when it leaves", !server.timeManager.paused && server.pauseState.owner == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + " left while the game was paused: the game goes on") != std::string::npos);
+	// a single-player game: no limit, the speed free
+	server.clientPlayerObjects.resize(1);
+	check("a single-player game: the speed changes", !server.multiplayerGame() && speed(0, 2.0f) == 2.0f);
+	check("and pauses without limit", pause(0, true));
+	server.clientLinks.clear(); // (the link goes before the server)
+	printf("PAUSE %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
 void Test_MillBonus()
 {
 	LoadBCP("data.bcp");
@@ -17514,6 +17743,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
+{Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 };
 
 void LaunchTest()
@@ -17538,6 +17769,8 @@ void LaunchTest()
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "NetMaps", Test_NetMaps },
+		{ "GuestOrders", Test_GuestOrders },
+		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)

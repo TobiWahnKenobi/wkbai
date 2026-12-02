@@ -339,6 +339,11 @@ private:
 	size_t chatSeen = (size_t)-1; // client->chatMessages shown so far (at first: the lobby's, not shown)
 	std::vector<std::pair<std::string, uint32_t>> chatLines; // a message, when it came (SDL ticks)
 	bool menuPausedGame = false;
+	// a multiplayer game's pause (Client::PauseInfo): the line under the top panel ("Paused by
+	// Bob: 3:12 of their pause time left"; a refused key's notice for 5 s), "" none
+	std::string pauseLineText();
+	std::string pauseNotice;
+	uint32_t pauseNoticeAt = 0;
 	int camrotoffx, camrotoffy;
 	float camrotorix, camrotoriy;
 	bool camroton = false;
@@ -367,15 +372,23 @@ private:
 	// Extend map's trees (ExtendMap.h): the level's own tree models as seen (with their size and
 	// season flags), and an entity per tree, made once those are known
 	// (broadleaf: bare in winter as the map's own, height: its model's, for the leafless one's size)
-	struct ExtTreeModel { Model* model; float scale; uint32_t flags; bool broadleaf; float height; };
+	struct ExtTreeModel { Model* model; float scale; uint32_t flags; bool broadleaf; float height; bool leafKind = false; };
 	std::vector<ExtTreeModel> extTreeModels;
 	std::vector<SceneEntity> extTreeEntities;
 	// per entity: its leafy and its bare look (a broadleaf tree's), its id for when it drops its
 	// leaves, and its snowy look (the fir Pine04's, SnowyFirModel; null for the others)
-	struct ExtTreeLook { Model* leafy; Matrix leafyTransform; Model* bare; Matrix bareTransform; uint32_t flags; uint32_t id; Model* snowy = nullptr; };
+	struct ExtTreeLook { Model* leafy; Matrix leafyTransform; Model* bare; Matrix bareTransform; uint32_t flags; uint32_t id; Model* snowy = nullptr; bool leafKind = false; };
 	std::vector<ExtTreeLook> extTreeLooks;
 	const void* extTreesFor = nullptr; // the tree list and model count the entities were made for
 	size_t extTreesModels = 0;
+	// the map's trees as counted (each once): where each stands and its model (an index into
+	// extTreeModels); the far trees take their models by the mix of the map's trees nearest to
+	// them, once the count has stayed the same for a while (extTreesSamples: as made for)
+	struct ExtTreeSample { float x, z; uint32_t model; };
+	std::vector<ExtTreeSample> extTreeSamples;
+	std::unordered_set<uint32_t> extTreeCounted;
+	size_t extTreesSamples = 0, extTreesSamplesSeen = 0;
+	int extTreesQuiet = 0;
 	// with the forest: their slots (their owners EXT_TREE_ID_BASE + their index; forestEnd leaves
 	// them), and the forest, tree list and model count they were taken for
 	static constexpr uint32_t EXT_TREE_ID_BASE = 0xA0000000u, EXT_TREE_ID_LIMIT = 0x10000000u;

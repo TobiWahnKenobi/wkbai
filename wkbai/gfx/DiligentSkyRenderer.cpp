@@ -102,6 +102,24 @@ float3 FogTint(float3 worldPos)
 // Both go into the horizon's colour with the real air's depth over them (FarLand.w: two thirds
 // of the way over that length; at the horizon all of it, so they meet the sky without a line).
 // Ungraded and unfogged.
+// The sun's path on the sea beyond the last ring: the glitter of its wave faces as SunPath's far
+// out, where the ripple map resolves none of them, so the wind's whole slope spread (a fresh
+// breeze's: the sky has no wind), brighter and wider with the sun low; v towards the eye, l the
+// sun. (The ground beyond had had only the mirror's highlight: with the sun low the near water's
+// long path ended at the last ring, the user's play test 7 of 17.9, 2026-11-29, item 14.)
+float FarSunPath(float3 v, float3 l)
+{
+	const float s2 = 0.003 + 0.00512 * 5;
+	float low = smoothstep(0.25, 0.05, l.y);
+	float3 hv = normalize(v + l);
+	float c = max(hv.y, 1e-2), c2 = c * c;
+	float slopes = exp(-(1 - c2) / (c2 * s2)) / (3.14159 * s2 * c2 * c2);
+	float hf = 0.02 + 0.98 * pow(1 - saturate(dot(hv, v)), 5);
+	return min(slopes * hf / (4 * max(v.y, 0.06)) * 0.035 * lerp(1, 2, low), lerp(1.6, 2.2, low));
+}
+// the glint FarGroundColour left in its colour, for its callers to take through their fog as the
+// water's (GlintThroughFog: the sun's path seen in the evening haze, as the sun's disc is)
+static float3 sFarGroundGlint = float3(0, 0, 0);
 float3 FarGroundColour(float3 rd, float t)
 {
 	float3 hz = FogTintDir(rd);
@@ -111,12 +129,22 @@ float3 FarGroundColour(float3 rd, float t)
 		float fresnel = 0.02 + 0.98 * pow(1 - saturate(-rd.y), 5);
 		float3 body = float3(0.015, 0.15, 0.26) * (0.6 + 0.4 * saturate(l.y)) * saturate(dot(hz, float3(0.3, 0.59, 0.11)) * 2);
 		float3 r = float3(rd.x, -rd.y, rd.z);
-		float glint = pow(saturate(dot(r, l)), 160) * 0.45 * saturate(l.y * 20 + 0.3);
-		c = lerp(body, hz, fresnel) + glint;
+		// (the water's glints' light, GlintLight: the sun's from the moment it rises, all of it a few
+		// degrees up, in the sun's colour; a third of it had stayed after the sun had set, a column
+		// of glare out on the horizon after the near water's had gone, the play test of 2026-11-29)
+		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
+		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
+		c = lerp(body, hz, fresnel);
+		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
 	}
-	else
+	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)
-	return lerp(c, hz, 1 - exp(-t / max(FarLand.w, 1)));
+		sFarGroundGlint = 0;
+	}
+	// (the glint through the air's depth as through the fog: a quarter of it taken)
+	float air = 1 - exp(-t / max(FarLand.w, 1));
+	sFarGroundGlint *= 1 - 0.25 * air;
+	return lerp(c, hz, air) + sFarGroundGlint;
 }
 // how far into the ground beyond a world position is, 0 to 1: the last ring's outer part, and
 // whatever lies near the camera's far clip (cut off there, the rings ended in a line under the
@@ -498,6 +526,17 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float lightStep = 108.0 * (1 + 2.5 * cShape.x * cShape.x) / LIGHT_STEPS;
 	const float pixelScale = q <= 0 ? 1 : q == 1 ? 0.5 : 0.25; // of a quarter-size pixel
 	float dt = (t1 - t0) / STEPS;
+	// a sheet's steps at least 5 units apart (the fog's deck is 70 thick: its 160 steps came under
+	// a unit apart looking up, 50 and more steps with the full detail before the sheet was opaque,
+	// the fog weather's march over 4 times a clear sky's, the play test of 2026-11-29). Its finest
+	// relief is the underside's 25 unit mottling: 5 units, jittered and averaged by the TAA, draw
+	// the same deck; the cumulus (stratus up to 0.3) keep their steps
+	int steps = STEPS;
+	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
+	if (dt < minDt) {
+		steps = max((int)ceil((t1 - t0) / minDt), 8);
+		dt = (t1 - t0) / steps;
+	}
 	// interleaved gradient noise, moved every frame: the temporal anti-aliasing (TAA, FSR 3.1)
 	// averages the steps' banding away
 	pixel += 5.588238 * fmod(SkyFlags.z, 64);
@@ -543,7 +582,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
-	[loop] for (int i = 0; i < STEPS && T > 0.02; i++) {
+	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
+	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
 		float t = t0 + (i + jitter) * dt;
 		float3 p = ro + rd * t;
 		// the noise's mip level by the pixel's footprint there (the detail layer's texels per
@@ -561,17 +601,43 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float dens = CloudDensity(p, lod, footprint, true);
 		if (dens <= 0.002)
 			continue;
-		float od = 0;
-		[loop] for (int j = 0; j < LIGHT_STEPS; j++)
-			od += CloudDensity(p + sun * ((j + 0.5) * lightStep), lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
-		float skyOcc = 1;
+		// (the light's samples only within the layer: above its highest top or below its lowest base
+		// (the ragged base reaches 15 units under it) there is no cloud. A fog's sheet is 70 units
+		// thick and the light steps over 50 units each: all but the first left it at once, each still
+		// paying for the cover and the tops' noise to find nothing (about a tenth of the fog's march,
+		// the play test of 2026-11-29). The same picture, the samples skipped)
+		// (a storm's anvils reach 3% over its towers' top: hn to 1.03)
+		const float lowest = base - 16, highest = top + (CloudStorm.x > 0 ? 0.05 * CloudStorm.w : 0);
+		// (deep in the cloud, with under 5% of the view's light left to come (T), the light towards
+		// the sun and the sky's from above of the step before: the rest of the ray adds too little
+		// for its own light to show. A rain's march spent about a tenth of its time there, its light's
+		// samples over half of it, the play test of 2026-11-30: the same picture (screenshots of the
+		// same still scene, rain, heavy rain, storm, fog and snow, differ no more than two of the
+		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
+		float od = prevOd, skyOcc = prevOcc;
+		if (T >= 0.05 || prevOd < 0) {
+		od = 0;
+		skyOcc = 1;
+		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
+			float3 lp = p + sun * ((j + 0.5) * lightStep);
+			if (lp.y > highest || lp.y < lowest)
+				break; // (the steps go one way: the rest are outside too)
+			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
+		}
 		if (dl >= 3) {
 			// the far step (about three times the light's reach, standing for the way beyond it)
 			float farStep = lightStep * LIGHT_STEPS;
-			od += CloudDensity(p + sun * (farStep * 2.5), lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
+			float3 fp = p + sun * (farStep * 2.5);
+			if (fp.y <= highest && fp.y >= lowest)
+				od += CloudDensity(fp, lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
 			// the cloud over the point: the sky's light from above dimmed through it
-			float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
-			skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
+			if (p.y + 70 <= highest) {
+				float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
+				skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
+			}
+		}
+		prevOd = od;
+		prevOcc = skyOcc;
 		}
 		float toSun = exp(-SIGMA * od);
 		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
@@ -1178,7 +1244,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	const bool ground = c < 0 && FarGround.w != 0;
 	if (ground) {
 		float t = FogCamera.y > FarGround.x ? (FogCamera.y - FarGround.x) / max(-rd.y, 1e-6) : 1e9;
-		colour = lerp(FarGroundColour(rd, t), FogTintDir(rd), GroundFog(rd, t));
+		float gf = GroundFog(rd, t);
+		colour = lerp(FarGroundColour(rd, t), FogTintDir(rd), gf) + sFarGroundGlint * gf * 0.75;
 	}
 	float night = SkySun.w;
 	float overcast = 0; // how much the weather's clouds over the sky box hide (the stars, the moon)

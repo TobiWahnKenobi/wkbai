@@ -72,9 +72,9 @@ Each group number is an action of its own (20 in all). See [Control groups](sele
 | Game menu | Esc | always | Opens the game menu; pauses a single-player game |
 | Options | F10 | always | Opens the Options over the game; Back goes to the game menu. Pauses a single-player game |
 | Chat | Tab, Enter | always | Opens the chat line in multiplayer ([Chat](../ui/hud/chat.md)) |
-| Pause | P | game | Pauses or goes on |
-| Game faster | Keypad + | game | Doubles the speed |
-| Game slower | Keypad − | game | Halves the speed |
+| Pause | P | game | Pauses or goes on. In a multiplayer game, only while you have [pause time](../ui/frontend/multiplayer/host.md#pause-time) left |
+| Game faster | Keypad + | game | Doubles the speed (not in a multiplayer game) |
+| Game slower | Keypad − | game | Halves the speed (not in a multiplayer game) |
 | Mission objectives | O | game | Opens or closes the objectives window, on levels that have one |
 | Agent control: take over | Ctrl+Alt+F12 | always | Takes the input back from an agent; again: gives it back ([Agent control](developer-tools.md#agent-control)) |
 

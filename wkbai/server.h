@@ -457,6 +457,36 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// guests with no position watch the game (spectators), at most maxSpectators of them
 	bool allowSpectators = false;
 	int maxSpectators = 4;
+	// A multiplayer game (a lockstep game, or one where a guest has a player): its speed stays
+	// (the speed keys are refused), and each player may pause for pauseMinutes in every
+	// pauseWindowMinutes of game time (the lobby's "pauseMinutes", "pauseWindowMinutes": 5 in 30;
+	// 0 minutes: no pausing). The time paused counts against the player who paused (a lockstep
+	// game: its paused steps, the same on every computer; else the host's clock); when it is used
+	// up the game goes on. The allowance starts over at each window's start (game time, which
+	// stands still while paused). Anyone may go on. Kept with the save game (a snapshot join).
+	int pauseMinutes = 5, pauseWindowMinutes = 30;
+	struct PauseState {
+		uint32_t owner = 0;    // the player who paused the game (0: none, or not counted)
+		uint32_t window = 0;   // the window the used times are of (game time / its length)
+		std::map<uint32_t, uint32_t> usedMs; // by player id
+		uint32_t lastTicks = 0; // a classic game's host: its clock at the last paused frame (not saved)
+	} pauseState;
+	bool multiplayerGame() const;
+	uint32_t pauseAllowanceMs() const { return (uint32_t)std::max(0, pauseMinutes) * 60000u; }
+	uint32_t pauseWindowMs() const { return (uint32_t)std::max(1, pauseWindowMinutes) * 60000u; }
+	// a pause the player of clientIndex may not make (a multiplayer game: its time used up, or
+	// the game paused already), or a speed change in a multiplayer game: refused before it is
+	// recorded or played (applyClientMessage)
+	bool clientMessageRefused(int clientIndex, const std::string& data);
+	// the game paused for ms more: counted against the player who paused; used up, the game goes on
+	void pauseElapsed(uint32_t ms);
+	// the used times start over at a new window
+	void pauseWindowCheck();
+	// the pause time left of a player (ms)
+	uint32_t pauseLeftMs(uint32_t playerId) const;
+	// the pause of player `owner` ended without a key (its time used up, it left): the game goes
+	// on, recorded, with a line in every chat saying why
+	void pauseEnd(uint32_t owner, const std::string& why);
 	// the password a guest has to give (NETSRVMSG_LOBBY_HELLO); empty: none
 	std::string password;
 	// The map the host plays, for the guests who lack it (NetMaps.h): set by the lobby (the level
@@ -649,6 +679,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void skipCameraPath(ServerGameObject* player, bool skipActions = false);
 	void interpolateCameraToPosition(ServerGameObject* player, const Vector3& position, const Vector3& orientation, float duration);
 	void interpolateCameraToStoredPosition(ServerGameObject* player, float duration);
+	// the speeds a player's message may set (the replay's buttons go from 0.5 to 16)
+	static constexpr float MIN_GAME_SPEED = 1.0f / 64.0f, MAX_GAME_SPEED = 64.0f;
 	void setGameSpeed(float nextSpeed);
 	void playMusic(ServerGameObject* player, int musicTag);
 	// STOP_MUSIC, FADE_STOP_MUSIC: the player's music stops (fading out over 2 s)
@@ -712,6 +744,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// network()'s filter: a guest with no player only joins and talks, one turned away nothing,
 	// nobody plays while the players load
 	bool acceptsMessage(int clientIndex, uint8_t type) const;
+	// a guest's orders reach only its own player's objects (the host's any)
+	bool clientControls(int clientIndex, uint32_t objectId);
 
 	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
 	// server, from the same start; the host puts every client's messages in turns, one per step,

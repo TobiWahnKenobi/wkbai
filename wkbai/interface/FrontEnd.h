@@ -30,6 +30,13 @@ struct FrontEnd {
 	bool isOpen() const;
 	void open(const std::string& screen);
 	void close();
+	// The window's close button (Alt+F4, the taskbar's Close): the menus' Exit question shown, Yes
+	// coming back as the request "quit". False when no menu was drawn in the last second (loading,
+	// the intro video): nothing shown. In game with the in-game menu closed it only marks the
+	// question (takeQuitPending): the game opens its menu as for Esc (pausing a single-player
+	// game) and asks again with closeMenuOnNo, so No closes the menu again.
+	bool askQuit(bool closeMenuOnNo = false);
+	bool takeQuitPending();
 	std::vector<Request> takeRequests();
 
 	void setSaveGames(std::vector<std::string> saves);

@@ -6,18 +6,18 @@ order: 140
 
 # Seasons and weather
 
-> **wkbai.** Seasons, temperature and weather are wkbai's own; the original game has none of them. They are off unless the lobby's *Seasons & Weather* tab turns them on ([the weather tab](../ui/frontend/skirmish/weather.md)). With them off, a game plays exactly as the original. The campaign never has them.
+> **wkbai.** Seasons, temperature and weather are wkbai's own; the original game has none of them. They are off unless the lobby's *Seasons & Weather* tab turns them on ([the weather tab](../ui/frontend/skirmish/weather.md)). With them off, a game plays exactly as the original. The campaign never has them. The seasons' lengths, temperatures and weather below are the **classic** ones; a map's [climate](climate.md) changes them.
 
 ## The year
 
 - **Season length:** set in the lobby (30 minutes by default). With day and night on too, a season lasts at least one day.
 - **Start season:** spring, summer, autumn or winter.
 - **Severity per season:** gentle, normal, harsh, or random (chosen again each year; the default).
-- **Temperature** follows the season (about 12 °C in mid-spring, 24 °C in summer, 11 °C in autumn, −3 °C in winter), swings over the day, and is pulled by the weather. Severity widens it: a harsh winter averages about −9 °C, a harsh summer's heatwave reaches 40 °C. The HUD shows it in °C, °F or K as chosen.
+- **Temperature** follows the season (classic: about 12 °C in mid-spring, 24 °C in summer, 11 °C in autumn, −3 °C in winter), swings over the day, and is pulled by the weather. Severity widens it: a harsh winter averages about −9 °C, a harsh summer's heatwave reaches 40 °C. The HUD shows it in °C, °F or K as chosen.
 
 ## Weather
 
-Each season has its own mix: spring clear, cloudy and rainy in equal parts, with some storms and fog; summer mostly clear, with thunderstorms, heatwaves and droughts; autumn cloud, rain and fog, often heavy rain; winter mostly snow, with cloud, fog and some blizzards. Harsh seasons bring the rough weather more often, gentle ones less.
+Each season has its own mix (classic; a [climate](climate.md) has its own): spring clear, cloudy and rainy in equal parts, with some storms and fog; summer mostly clear, with thunderstorms, heatwaves and droughts; autumn cloud, rain and fog, often heavy rain; winter mostly snow, with cloud, fog and some blizzards. Harsh seasons bring the rough weather more often, gentle ones less.
 
 - **Rain or snow** depends on the temperature: snow below about 0.5 °C, rain above 2.5 °C, sleet between.
 - **How often it changes** (the lobby's *Weather changes*): frequent (1 to 4 minutes), normal (3 to 10), seldom (8 to 20), random (a share of the season; the default), or custom, with your own times and the kinds of weather allowed. A season with none of the allowed kinds stays clear.
@@ -49,7 +49,7 @@ Heavy rain raises the rivers and lakes. Low land near water (within 50 m and les
 
 With [river currents](water-and-currents.md) on, the flood water also carries units away and hurts them in shallower water.
 
-On the shipped maps towns stand above the floods; they matter mostly on shores and on custom maps.
+On the shipped maps towns stand above the floods; they matter mostly on shores and on custom maps. A [climate](climate.md#snowmelt-and-forests) adds snowmelt in spring, the river oasis's annual flood, and forests that hold the floods down.
 
 ### Ice
 
