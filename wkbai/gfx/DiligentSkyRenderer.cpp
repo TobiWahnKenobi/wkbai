@@ -582,6 +582,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
+	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
 	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
 		float t = t0 + (i + jitter) * dt;
 		float3 p = ro + rd * t;
@@ -607,14 +608,22 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// the play test of 2026-11-29). The same picture, the samples skipped)
 		// (a storm's anvils reach 3% over its towers' top: hn to 1.03)
 		const float lowest = base - 16, highest = top + (CloudStorm.x > 0 ? 0.05 * CloudStorm.w : 0);
-		float od = 0;
+		// (deep in the cloud, with under 5% of the view's light left to come (T), the light towards
+		// the sun and the sky's from above of the step before: the rest of the ray adds too little
+		// for its own light to show. A rain's march spent about a tenth of its time there, its light's
+		// samples over half of it, the play test of 2026-11-30: the same picture (screenshots of the
+		// same still scene, rain, heavy rain, storm, fog and snow, differ no more than two of the
+		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
+		float od = prevOd, skyOcc = prevOcc;
+		if (T >= 0.05 || prevOd < 0) {
+		od = 0;
+		skyOcc = 1;
 		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
 			float3 lp = p + sun * ((j + 0.5) * lightStep);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
 			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
 		}
-		float skyOcc = 1;
 		if (dl >= 3) {
 			// the far step (about three times the light's reach, standing for the way beyond it)
 			float farStep = lightStep * LIGHT_STEPS;
@@ -626,6 +635,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 				float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
 				skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
 			}
+		}
+		prevOd = od;
+		prevOcc = skyOcc;
 		}
 		float toSun = exp(-SIGMA * od);
 		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
