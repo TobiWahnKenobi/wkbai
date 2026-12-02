@@ -330,11 +330,12 @@ private:
 	bool loadingDone = false;
 	// a right-drag faces the units once the mouse is this far from the press (WKB.exe 0x64db18: 2.5 m)
 	static constexpr float FORMATION_DRAG_MIN = 2.5f;
-	// Multiplayer chat: Enter opens a line to type, Enter sends it to everyone, Esc closes it; the
-	// messages show for a while at the top left
+	// Multiplayer chat: Enter opens a line to type, Enter sends it (to everyone, or with Tab to the
+	// allies only), Esc closes it; the messages show for a while at the top left
 	void chatFrame(); // the keys and the messages
 	void chatDraw();
 	bool chatOpen = false, chatFocus = false;
+	bool chatAllies = false; // the line goes to the allies only (Tab switches; kept for the next line)
 	char chatInput[200] = {};
 	size_t chatSeen = (size_t)-1; // client->chatMessages shown so far (at first: the lobby's, not shown)
 	std::vector<std::pair<std::string, uint32_t>> chatLines; // a message, when it came (SDL ticks)

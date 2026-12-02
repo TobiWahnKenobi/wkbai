@@ -419,7 +419,7 @@ class LockstepTest(unittest.TestCase):
             'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000,
             'aiGeneral': 'Siz the Dead Kingmaker'}))
         time.sleep(2)
-        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here'}))
+        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here', 'gameChatAllies': 'flank left'}))
         time.sleep(1)
         second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'second here'}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 3000' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
@@ -432,6 +432,11 @@ class LockstepTest(unittest.TestCase):
         # each guest's chat reached the host and the other guest (through the turns)
         self.assertIn('first here', b, tail)
         self.assertIn('second here', a, tail)
+        # the first guest's line to its allies: on its own screen, on no enemy's (each computer's
+        # server decides for its own screen, at the same step)
+        self.assertIn('Client chat: First (to allies): flank left', a, tail)
+        self.assertNotIn('Client chat: First (to allies)', h, tail)
+        self.assertNotIn('Client chat: First (to allies)', b, tail)
         compared = int(re.findall(r'LOCKSTEP host at step 3000: (\d+) guest hashes compared', h)[-1])
         self.assertGreaterEqual(compared, 500, tail)  # both guests, every 10 steps
         # the first guest's computer goes: an AI General takes its player, the second plays on

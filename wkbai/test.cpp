@@ -9360,6 +9360,27 @@ void Test_GameOverView()
 		check(uiA.fogOfWarOn() && uiB.fogOfWarOn(), "at the start both clients have the fog of war");
 		check(!uiA.showsEveryone() && !uiB.showsEveryone(), "at the start both show their own side's statistics only");
 
+		// a line to the allies ("\x01" first, the chat line's Tab): A and B enemies, then allied
+		{
+			auto heardNow = [](Client& c, const char* text) { return std::find(c.chatMessages.begin(), c.chatMessages.end(), text) != c.chatMessages.end(); };
+			const int before = server.getDiplomaticStatus(playerA, playerB);
+			clientA.chatMessages.clear();
+			clientB.chatMessages.clear();
+			clientA.sendMessage("\x01" "A (to allies): flank left");
+			step(10);
+			check(heardNow(clientA, "A (to allies): flank left") && !heardNow(clientB, "A (to allies): flank left"),
+				"to the allies, A and B enemies (" + std::to_string(before) + "): A sees its line, B doesn't");
+			server.setDiplomaticStatus(playerA, playerB, 0, nullptr, false);
+			clientA.sendMessage("\x01" "A (to allies): now together");
+			clientB.sendMessage("all of you");
+			step(10);
+			check(heardNow(clientA, "A (to allies): now together") && heardNow(clientB, "A (to allies): now together"), "to the allies, A and B allied: both see it");
+			check(heardNow(clientA, "all of you") && heardNow(clientB, "all of you"), "a line to everyone: both see it");
+			server.setDiplomaticStatus(playerA, playerB, before, nullptr, false);
+			step(5);
+			check(server.getDiplomaticStatus(playerA, playerB) == before, "enemies again");
+		}
+
 		// A beaten as the game set does it, B still fighting (no win event sent)
 		{
 			SrvScriptContext ctx(&server, playerA);
@@ -17667,7 +17688,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ChronicleSweep, "Chronicle sweep: every season, weather, time of day and kind of event told, the plain rules checked"},
 {Test_KeyBindings, "Key bindings: a key rebound fires its action and the old one not, kept through wkconfig.json, cheat keys gated"},
 {Test_LightningBuildings, "Lightning on buildings: a scratch (5-10%) and set alight, a soldier as before, nobody credited"},
-{Test_GameOverView, "Game over view: after a loss or a win, no fog of war and every player's statistics; a player still fighting keeps both; kept by a save"},
+{Test_GameOverView, "Game over view: after a loss or a win, no fog of war and every player's statistics; a player still fighting keeps both; kept by a save; a chat line to the allies reaches the allies only"},
 {Test_TeamColours, "Team colours of HD models: wkTeam, wkEmblem and its TEXCOORD_1, the emblem slots, the materials apart"},
 {Test_GameWindows, "Game windows: a province plays as a skirmish map unless from the campaign; mission objectives reach the client; text window layout and buttons"},
 {Test_Diplomacy, "Diplomacy: offers, accepting, status items and events, tributes, the AI Generals' messages, Disallow Diplomacy"},
