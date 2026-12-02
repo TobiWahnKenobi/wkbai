@@ -551,6 +551,13 @@ void TerrainGrassBuilder::addTile(Terrain* terrain, int x, int z, float density,
 		// a little shade of its own (+-8%) and a touch more or less yellow (+-3% red): one surface
 		// with the ground between the blades and beyond them
 		groundColour(terrain, x, z, x + fx, z + fz, r, g, b);
+		// none where the ground there is not grass (a patch of earth, rock or sand among grass
+		// tiles): the blend above overgrew its bare texels from the grassy neighbours, and with the
+		// ground's colour they stood as brown blades all over the patch (the user's play test of
+		// 2026-12-02: "Why does grass now grow on non grass tiles?"); a green texel's own blade
+		// stays (grass in a mixed picture)
+		if (!green && !IsGrassColour(r, g, b))
+			continue;
 		const float shade = 0.92f + 0.16f * rnd(), warm = 0.97f + 0.06f * rnd();
 		r *= warm;
 		auto channel = [&](float c) { return (uint32_t)std::clamp(c * shade, 0.0f, 255.0f); };
