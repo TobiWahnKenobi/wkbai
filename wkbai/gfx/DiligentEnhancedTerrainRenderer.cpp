@@ -65,7 +65,7 @@ SamplerComparisonState shadowSampler;
 Texture2D<float> blobTexture;
 Texture2D flowTexture; // the water's flow per tile (BuildWaterFlow)
 Texture2D<float> seaTexture; // per tile: 1 in a sea's open water, 0 elsewhere (lakes; BuildWaterFlow)
-Texture2D<float2> rapidsTexture; // per tile: r 0 no sloped river, else 0.1 + 0.9 x its rapids (0 gentle to 1 steep, SlopedRapids); g the designed current (WaterDesign speed/speeds: g x 12.75 m/s, 0 none)
+Texture2D<float4> rapidsTexture; // per tile: r 0 no sloped river, else 0.1 + 0.9 x its rapids (0 gentle to 1 steep, SlopedRapids); g the designed current (WaterDesign speed/speeds: g x 12.75 m/s, 0 none); b the flood's reach (softened: buildWaterMaps)
 // per playable tile... of the renderer's grid (terrain width x height): the wind field's still
 // part (WindShelterMap: the factor on the wind's speed / 1.5), for the grass's Field level
 Texture2D<float> windShelter;
@@ -1115,18 +1115,24 @@ struct LAKE_OUTPUT
 };
 
 // wkbai's floods: the flooded land's water fades out over its last 0.5 units of depth (a soft
-// shore instead of the tiles' squares) and in as the water rises
-float FloodShore(float flood, float depth)
+// shore instead of the tiles' squares) and in as the water rises, and out over the last tile of
+// its reach (rapidsTexture's b, softened): where the flood ends over land lying under it, its
+// corners had been pulled under the ground, its edge a staircase of tiles (the user's flood play
+// test of 17.9, 2026-12-02: "Many many edge cases")
+float FloodShore(float flood, float depth, float3 world)
 {
-	return flood > 0.5 ? smoothstep(0, 0.5, depth) * saturate((WeatherParams.z - 0.05) * 4) : 1;
+	if (flood <= 0.5)
+		return 1;
+	const float reach = rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0).b;
+	return smoothstep(0, 0.5, depth) * saturate((WeatherParams.z - 0.05) * 4) * smoothstep(0.45, 0.85, reach);
 }
 
 // Off's and Original's transparency: half at the shore (the original's 0x80), opaque from a
 // depth of 4 units, so a deep sea doesn't show its bed (the HD ground's relief read as bumps on
 // the water, and its sand turned the sea brown)
-float PlainWaterAlpha(float flood, float depth)
+float PlainWaterAlpha(float flood, float depth, float3 world)
 {
-	return lerp(LakeColour.a, 1.0, saturate(depth / 4)) * FloodShore(flood, depth);
+	return lerp(LakeColour.a, 1.0, saturate(depth / 4)) * FloodShore(flood, depth, world);
 }
 
 LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
@@ -1155,7 +1161,13 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	Pos.y += rise;
 	// a pinned corner stays under the ground as the water rises (beside land that floods, only
 	// until the flood rises over it)
-	if (pin == 1 || (pin == 2 && WeatherParams.z <= 0.05))
+	// (a corner pinned beside dry land takes no rise from the rain: risen up to just under the
+	// ground, the water's edge had cut across each tile, a sawtooth along rivers and coasts
+	// where no flooded land lies beside them, the user's flood play test of 17.9, 2026-12-02;
+	// the flooded land's own water spreads over that land instead)
+	if (pin == 1)
+		Pos.y = min(Pos.y - max(weatherRise, 0), ground - 0.05);
+	else if (pin == 2 && WeatherParams.z <= 0.05)
 		Pos.y = min(Pos.y, ground - 0.05);
 	Depth = Pos.y - ground;
 	output.Pos = mul(float4(Pos, 1), Transform);
@@ -1863,7 +1875,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	if ((WeatherParams.z < 0 || input.Flood > 0.5) && input.World.y < SmoothHeight(input.World.xz))
 		discard;
 	if (WaterParams.x == 0)
-		return float4(GradeColour(lerp(LakeColour.rgb, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth));
+		return float4(GradeColour(lerp(LakeColour.rgb, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World));
 	float2 uv = input.World.xz * WaterParams.y;
 	if (WaterParams.x > 1.5) {
 		// the Original level (RE repository, docs/re/water.md; Two_textures_per_pass_water_surface,
@@ -1887,7 +1899,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		float deep = saturate(saturate(input.Depth / 6) * 0.9 + drift * 1.5);
 		otex = lerp(omean, LakeColour.rgb, deep) * grain;
 		float olight = 2.0 * max(SunDirection.y, 1.0 / 3.0) * CloudLight(input.World);
-		return IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
+		return IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos);
 	}
 	float3 tex = 0.5 * (inpTexture.Sample(cloudSampler, uv + WaterLayers.xy).rgb + inpTexture.Sample(cloudSampler, uv + WaterLayers.zw).rgb);
 	float2 ruv = input.World.xz * WaterParams.z;
@@ -1971,7 +1983,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		c = lerp(c, seen.rgb, share);
 		alpha = max(alpha, share);
 	}
-	alpha *= FloodShore(input.Flood, input.Depth);
+	alpha *= FloodShore(input.Flood, input.Depth, input.World);
 	// Extend map: towards the near ring's end, the far sea's look (no line where they meet)
 	float toFar = NearToFarSea(input.World);
 	if (toFar > 0) {
@@ -2079,7 +2091,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		+ riverWidth.Sample(inpSampler, wuv + float2(0, wstep.y)) + riverWidth.Sample(inpSampler, wuv - float2(0, wstep.y))) / 6, 1.5);
 	float tight = saturate((17 - halfWidth) / 11); // 1 where it is 12 units wide or less, 0 from 34
 	// a sloped river's rapids (SlopedRapids): faster, up to three and a half times, and tight
-	float2 rapidsMark = rapidsTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz);
+	float2 rapidsMark = rapidsTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz).rg;
 	float slopedMark = rapidsMark.r, designed = rapidsMark.g * 12.75;
 	float sloped = smoothstep(0.0, 0.1, slopedMark), rapids = saturate((slopedMark - 0.1) / 0.9);
 	// a sloped river's waterline from the terrain's smooth surface at each pixel: the corners'
@@ -2307,7 +2319,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	clear = lerp(clear, max(clear, 0.92), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque
-	float alpha = saturate(clear + mirror * 0.25 + glint + foam) * FloodShore(input.Flood, depth);
+	float alpha = saturate(clear + mirror * 0.25 + glint + foam) * FloodShore(input.Flood, depth, input.World);
 	// a sloped river reads as running water however thin (a stream 0.3 m deep over a grass bed had
 	// been nearly clear: the stream in pieces), soft only right at its waterline
 	alpha = max(alpha, 0.6 * sloped * saturate(depth / 0.15));
@@ -3309,62 +3321,6 @@ static constexpr float BLOB_TEXELS_PER_UNIT = 2.0f;
 // triangles (the user's play test 5 of 17.9, 2026-11-29: "patches where rectangular or triangle
 // shapes show").
 static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
-// The flooded land (FindFloodLand) drawn at the level of the river water nearest to it (the
-// fewest flooded tiles between, the higher water on a tie), so the flood follows the river down
-// its slope. As the server spreads it, each tile at the highest water reaching it within 10
-// tiles, the flood from above a steeper stretch had stood beside the river below it as a plate
-// 2 m over the flood there, its edge a wall (the user's play test 9 of 17.9, 2026-12-02: the
-// dark square in the town's river, "Still 2").
-static std::vector<FloodLand> FloodLandDrawn(const Terrain* t)
-{
-	std::vector<FloodLand> land = FindFloodLand(t);
-	const auto [w, h] = t->getNumPlayableTiles();
-	if (land.empty() || w <= 0 || h <= 0)
-		return land;
-	std::vector<int> index((size_t)w * h, -1);
-	for (size_t k = 0; k < land.size(); k++)
-		index[(size_t)land[k].z * w + land[k].x] = (int)k;
-	std::vector<float> level(land.size(), -1e30f);
-	std::vector<int> front;
-	const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
-	for (size_t k = 0; k < land.size(); k++) {
-		for (int d = 0; d < 4; d++) {
-			const int ax = land[k].x + dx[d], az = land[k].z + dz[d];
-			if (ax < 0 || az < 0 || ax >= w || az >= h)
-				continue;
-			const TerrainTile* n = t->getPlayableTile(ax, az);
-			if (n && n->fullOfWater && n->waterLevel <= land[k].water + 0.01f)
-				level[k] = std::max(level[k], n->waterLevel);
-		}
-		if (level[k] > -1e29f)
-			front.push_back((int)k);
-	}
-	std::vector<uint8_t> done(land.size(), 0);
-	for (const int k : front)
-		done[k] = 1;
-	while (!front.empty()) {
-		std::vector<int> next;
-		for (const int k : front)
-			for (int d = 0; d < 4; d++) {
-				const int ax = land[k].x + dx[d], az = land[k].z + dz[d];
-				if (ax < 0 || az < 0 || ax >= w || az >= h)
-					continue;
-				const int j = index[(size_t)az * w + ax];
-				if (j < 0 || done[j] == 1)
-					continue;
-				if (done[j] == 0)
-					next.push_back(j), done[j] = 2;
-				level[j] = std::max(level[j], level[k]);
-			}
-		for (const int j : next)
-			done[j] = 1;
-		front.swap(next);
-	}
-	for (size_t k = 0; k < land.size(); k++)
-		if (level[k] > -1e29f)
-			land[k].water = std::min(land[k].water, level[k]);
-	return land;
-}
 // Ground a flood at a level may lie on: none of it falling more than 1.5 m under that level (as
 // the game's flood land: FindFloodLand). On a mountainside beside a stream, the flood had stood as
 // a flat plate out over the slope falling away, its edge in the air (the user's play test 9 of
@@ -3402,20 +3358,18 @@ struct WaterPins {
 	std::vector<uint8_t> rises;
 	// per tile: within 4 tiles of the flooded land (its sloped river rises with the flood)
 	std::vector<uint8_t> nearFlood;
+	// per corner (z * (width + 1) + x): the highest level a water tile's quad gives it
+	// (PushWaterQuad), which the flood's quads take there (AddFloodWater)
+	mutable std::map<size_t, float> waterCorner;
 	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0), rises((size_t)t->width * t->height, 1), nearFlood((size_t)t->width * t->height, 0)
 	{
 		if (const WaterDesign* design = t->waterDesign.get(); design && !design->waterways.empty())
-			for (int z = 0; z < (int)t->height; z++)
-				for (int x = 0; x < (int)t->width; x++) {
-					float wx, wz, wd, toMouth;
-					rises[(size_t)z * t->width + x] = t->getTile(x, z)->fullOfWater
-						&& design->nearestWaterway((x - (int)t->edge + 0.5f) * 5.0f, (z - (int)t->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
-				}
+			rises = FloodRisingWater(t); // (a lake a river runs through too)
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++)
 				if (t->getTile(x, z)->fullOfWater && !SlopedStepTile(t, x, z)) // (over a cliff: its fall, no surface)
 					drawn[(size_t)z * t->width + x] = 1;
-		const std::vector<FloodLand> land = FloodLandDrawn(t);
+		const std::vector<FloodLand> land = FindFloodLand(t);
 		const int VW = (int)t->width + 1;
 		std::vector<float> sum((size_t)VW * (t->height + 1), 0.0f), lowest(sum.size(), 1e30f), highest(sum.size(), -1e30f);
 		std::vector<int> count(sum.size(), 0);
@@ -3436,9 +3390,12 @@ struct WaterPins {
 		// (a corner between the floods of different waters, a cliff's top and its foot: none of
 		// theirs; their mean had pulled the tiles there up into tall sheets, the user's play test
 		// 9 of 17.9, 2026-12-01: "Flood cliffs")
+		// (and not each tile's own either: where the floods of two rivers meet, the tiles of the
+		// higher had stood as squares beside the lower, the user's flood play test of 17.9,
+		// 2026-12-02: the lower one's level, the higher sloping down to it)
 		for (size_t vi = 0; vi < count.size(); vi++)
 			if (count[vi] && highest[vi] - lowest[vi] > 2.0f)
-				count[vi] = 0, sum[vi] = 0.0f;
+				sum[vi] = lowest[vi] * count[vi];
 		// The flood's banks: a dry tile beside the flooded land, low enough for a flood to reach,
 		// drawn with the flood (its level at their corners: the flooded
 		// tiles' there, else their mean), so the ground cuts the flood along the real shore. The
@@ -3473,6 +3430,12 @@ struct WaterPins {
 				}
 				if (lowest < top + 2.0f && FloodableTile(t, x, z, top))
 					floodBanks[(size_t)z * t->width + x] = level;
+				else if (const char* d = std::getenv("WKB_FLOOD_DUMP")) {
+					float a0, b0, a1, b1;
+					const float wx = (x - (int)t->edge) * 5.0f, wz = (z - (int)t->edge) * 5.0f;
+					if (sscanf(d, "%f %f %f %f", &a0, &b0, &a1, &b1) == 4 && wx >= a0 && wx <= a1 && wz >= b0 && wz <= b1)
+						printf("NOBANK %d %d: nk %d lowest %.2f top %.2f lowDry %.2f\n", x, z, nk, lowest, top, LowestDryCorner(t, x, z));
+				}
 			}
 		for (const auto& [i, lv] : floodBanks)
 			drawn[i] = 2;
@@ -3510,7 +3473,7 @@ struct WaterPins {
 				for (int k = 0; k < 4; k++)
 					seed(cx[k], cz[k], lv[k]);
 			}
-			for (int ring = 0; ring < 32; ring++) {
+			for (int ring = 0; ring < 8; ring++) { // (the flood's own land reaches 30 tiles out, down into lowland: FindFloodLand)
 				std::vector<std::pair<size_t, std::array<float, 4>>> added;
 				for (int z = 0; z < (int)t->height; z++)
 					for (int x = 0; x < (int)t->width; x++) {
@@ -3691,20 +3654,26 @@ static void CornerDbg(const WaterPins& pins, int vx, int vz, float w, char kind,
 	const int p = pins.pin(vx, vz, flood);
 	const float g = pins.terrain->getVertex(vx, vz);
 	float r = w + 1.5f * (flood ? 1.0f : 1.0f - share / 8.0f);
+	const bool cut = p == 1 && r > g - 0.05f; // (held under the ground the flood stands over)
 	if (p == 1)
 		r = std::min(r, g - 0.05f);
-	char buf[48];
-	snprintf(buf, sizeof(buf), " %c%.2f(p%d s%d)", kind, r, p, share);
+	char buf[64];
+	snprintf(buf, sizeof(buf), " %c%.2f(p%d s%d%s g%.2f)", kind, r, p, share, cut ? " CUT" : "", g);
 	(*g_cornerDbg)[{ vx, vz }] += buf;
 }
 
 // A water corner's level (w) and depth over the ground (g) at it, pinned: the depth's +3000 or +6000
 static std::pair<float, float> PinWaterCorner(const WaterPins& pins, int vx, int vz, float w, float g, bool flood)
 {
-	const int p = pins.pin(vx, vz, flood);
+	// (the flood's own quads never: their edge fades out by the flood's reach, FloodShore)
+	const int p = flood ? 0 : pins.pin(vx, vz, flood);
 	if (p == 0)
 		return { w, w - g };
-	w = std::min(w, g - 0.05f);
+	// (pin 2 held under the ground by VS_Lake only until a flood rises: pulled down here too, the
+	// river's corners beside the flood had stayed up to 0.4 m under it once released, dark
+	// slivers along the flooded rivers, the user's flood play test of 17.9, 2026-12-02)
+	if (p == 1)
+		w = std::min(w, g - 0.05f);
 	return { w, w - g + (p == 1 ? 3000.0f : 6000.0f) };
 }
 
@@ -3716,6 +3685,10 @@ static void PushWaterQuad(std::vector<V>& vertices, const WaterPins& pins, int x
 	const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
 	for (int k = 0; k < 4; k++) {
 		const auto [level, depth] = PinWaterCorner(pins, cx[k], cz[k], w[k], pins.terrain->getVertex(cx[k], cz[k]), false);
+		if (pins.terrain->getTile(x, z)->fullOfWater) {
+			auto [it, isNew] = pins.waterCorner.try_emplace((size_t)cz[k] * (pins.terrain->width + 1) + cx[k], w[k]);
+			it->second = std::max(it->second, w[k]);
+		}
 		if (g_cornerDbg)
 			CornerDbg(pins, cx[k], cz[k], level, pins.terrain->getTile(x, z)->fullOfWater ? 'w' : 'b', false, pins.slopedSteps(cx[k], cz[k]));
 		vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, level, lz + (k >= 2) * tilesize), depth + 10000.0f * pins.slopedSteps(cx[k], cz[k]) });
@@ -3736,7 +3709,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 	const int chunksX = ((int)terrain->width + chunkSize - 1) / chunkSize;
 	for (C& chunk : chunks)
 		chunk.floodIndices.clear();
-	const std::vector<FloodLand> land = FloodLandDrawn(terrain);
+	const std::vector<FloodLand> land = FindFloodLand(terrain);
 	const int VW = (int)terrain->width + 1;
 	std::vector<float> sum((size_t)VW * (terrain->height + 1), 0.0f), lowest(sum.size(), 1e30f), highest(sum.size(), -1e30f);
 	std::vector<int> count(sum.size(), 0);
@@ -3761,8 +3734,13 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 		float high = -1e30f;
 		for (int k = 0; k < 4; k++) {
 			const size_t vi = (size_t)cz[k] * VW + cx[k];
-			const float mean = count[vi] && highest[vi] - lowest[vi] <= 2.0f ? sum[vi] / count[vi] : f.water; // (the mean only where the floods round the corner are of one water: see WaterPins)
-			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], WaterLevelAtCorner(terrain, cx[k], cz[k], mean), terrain->getVertex(cx[k], cz[k]), true);
+			const float mean = !count[vi] ? f.water : highest[vi] - lowest[vi] <= 2.0f ? sum[vi] / count[vi] : lowest[vi]; // (the mean only where the floods round the corner are of one water, else the lower: see WaterPins)
+			// (beside the river, its own surface's level there: the water tile's flat level had stood
+			// up to 0.4 m off its sloped surface, dark slivers along the flooded rivers, the user's
+			// flood play test of 17.9, 2026-12-02)
+			const auto wc = pins.waterCorner.find((size_t)cz[k] * VW + cx[k]);
+			const float lv = wc != pins.waterCorner.end() ? wc->second : WaterLevelAtCorner(terrain, cx[k], cz[k], mean);
+			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], lv, terrain->getVertex(cx[k], cz[k]), true);
 			CornerDbg(pins, cx[k], cz[k], w, 'L', true, 0);
 			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
 			high = std::max(high, w);
@@ -3803,7 +3781,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 					const float r = (float)atof(str.c_str() + q + 1);
 					lo = std::min(lo, r), hi = std::max(hi, r);
 				}
-				if (hi - lo > 0.1f)
+				if (hi - lo > 0.1f || str.find("CUT") != std::string::npos)
 					printf("CORNER %d %d (%.0f %.0f):%s\n", v.first, v.second, wx, wz, str.c_str());
 			}
 		g_cornerDbg->clear();
@@ -4815,14 +4793,14 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	put(seaMap, "open sea map", "seaTexture", W, H, TEX_FORMAT_R8_UNORM, 1, seaSoft.data());
 	{
 		// r the sloped rivers' rapids, g the designed current (BuildDesignedCurrent)
-		std::vector<uint8_t> rapids((size_t)W * H * 2, 0);
+		std::vector<uint8_t> rapids((size_t)W * H * 4, 0);
 		const std::vector<uint8_t> designed = BuildDesignedCurrent(terrain);
 		for (uint32_t z = 0; z < H; z++)
 			for (uint32_t x = 0; x < W; x++) {
 				const size_t i = (size_t)z * W + x;
-				rapids[i * 2] = terrain->getTile((int)x, (int)z)->slopedWater
+				rapids[i * 4] = terrain->getTile((int)x, (int)z)->slopedWater
 					? (uint8_t)std::lround((0.1f + 0.9f * SlopedRapids(terrain, (int)x, (int)z)) * 255.0f) : 0;
-				rapids[i * 2 + 1] = designed[i];
+				rapids[i * 4 + 1] = designed[i];
 			}
 		// softened as the sea mask is (two passes of a 3 x 3 box over the water): read per tile
 		// and cut off sharply, a lone sloped tile in wider water had shown as a lighter, more
@@ -4840,15 +4818,51 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 							const int ax = x + dx, az = z + dz;
 							if (ax < 0 || az < 0 || ax >= (int)W || az >= (int)H || !terrain->getTile(ax, az)->fullOfWater)
 								continue;
-							sum += prev[((size_t)az * W + ax) * 2];
-							sumG += prev[((size_t)az * W + ax) * 2 + 1];
+							sum += prev[((size_t)az * W + ax) * 4];
+							sumG += prev[((size_t)az * W + ax) * 4 + 1];
 							n++;
 						}
-					rapids[((size_t)z * W + x) * 2] = (uint8_t)((sum + n / 2) / n);
-					rapids[((size_t)z * W + x) * 2 + 1] = (uint8_t)((sumG + n / 2) / n);
+					rapids[((size_t)z * W + x) * 4] = (uint8_t)((sum + n / 2) / n);
+					rapids[((size_t)z * W + x) * 4 + 1] = (uint8_t)((sumG + n / 2) / n);
 				}
 		}
-		put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RG8_UNORM, 2, rapids.data());
+		// b: the flood's reach (all the water drawn: the rivers, their banks, the flooded land and
+		// its banks), softened by two passes of a 3 x 3 mean so its edge reads as a curve, not
+		// the tiles' squares (FloodShore)
+		{
+			const WaterPins pins(terrain);
+			std::vector<uint8_t> reach((size_t)W * H);
+			// (the water that rises with it only, and its banks: counted in, the open sea had kept
+			// a flood beside it at full strength to its last tile, a staircase along the beach)
+			for (size_t i = 0; i < reach.size(); i++) {
+				const int x = (int)(i % W), z = (int)(i / W);
+				bool in = terrain->getTile(x, z)->fullOfWater ? pins.rises[i] != 0 : pins.drawn[i] == 2 || pins.drawn[i] == 3;
+				if (!terrain->getTile(x, z)->fullOfWater && pins.drawn[i] == 1)
+					for (int dz = -1; dz <= 1 && !in; dz++)
+						for (int dx = -1; dx <= 1 && !in; dx++) {
+							const int ax = x + dx, az = z + dz;
+							in = ax >= 0 && az >= 0 && ax < (int)W && az < (int)H && terrain->getTile(ax, az)->fullOfWater && pins.rises[(size_t)az * W + ax];
+						}
+				reach[i] = in ? 255 : 0;
+			}
+			for (int pass = 0; pass < 2; pass++) {
+				const std::vector<uint8_t> prev = reach;
+				for (int z = 0; z < (int)H; z++)
+					for (int x = 0; x < (int)W; x++) {
+						int sum = 0, n = 0;
+						for (int dz = -1; dz <= 1; dz++)
+							for (int dx = -1; dx <= 1; dx++) {
+								const int ax = x + dx, az = z + dz;
+								if (ax >= 0 && az >= 0 && ax < (int)W && az < (int)H)
+									sum += prev[(size_t)az * W + ax], n++;
+							}
+						reach[(size_t)z * W + x] = (uint8_t)((sum + n / 2) / n);
+					}
+			}
+			for (size_t i = 0; i < reach.size(); i++)
+				rapids[i * 4 + 2] = reach[i];
+		}
+		put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, rapids.data());
 	}
 	put(coastMap, "coast distance map", "coastTexture", W, H, TEX_FORMAT_R8_UNORM, 1, coast.data());
 	{

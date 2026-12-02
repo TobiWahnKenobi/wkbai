@@ -689,10 +689,21 @@ void ServerEnvironment::applyCurrents(Server& server)
 		const CurrentAt c = currentAtTile(ti);
 		if (c.depth == DEPTH_NONE || (c.drag <= 0.0f && c.harm <= 0.0f))
 			return;
+		// (on flooded land, the water where each stands: by the tile's middle, a unit swum ashore
+		// up the dry side of a shore tile had been dragged and hurt on, the user's flood play
+		// test of 17.9, 2026-12-02: "lose health even after they are back on shore walking")
+		const int fi = !c.water && ti < (int)floodIndex.size() ? floodIndex[ti] : -1;
 		for (const auto& ref : server.tiles[ti].objList)
 			if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && !(o->flags & CommonGameObject::fTerminated)
-				&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !o->blueprint->canWalkOnWater() && (hp < 0 || o->getItem(hp) > 0.0f))
-				inWater.emplace(o->id, std::make_pair(SrvGORef(o), c));
+				&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !o->blueprint->canWalkOnWater() && (hp < 0 || o->getItem(hp) > 0.0f)) {
+				CurrentAt here = c;
+				if (fi >= 0) {
+					here.metres = floodTiles[fi].water + state.waterRise - server.terrain->getHeight(o->position.x, o->position.z);
+					if (here.metres <= 0.3f)
+						continue;
+				}
+				inWater.emplace(o->id, std::make_pair(SrvGORef(o), here));
+			}
 	};
 	if (on) {
 		for (int ti : currentTiles)
@@ -2095,14 +2106,18 @@ void ServerEnvironment::applyFloods(Server& server)
 		if (ServerGameObject* b = tile.building.getFrom<Server>(); b && !b->deleted && buildingsDone.insert(b->id).second)
 			hits.push_back({ b, 0.0015f * std::min(depth, 2.0f), nullptr });
 		// drowning: in more than 1 m of water, the undead in more than 0.5 m and twice as fast
+		// (the depth where each stands: at the tile's middle, a unit gone ashore up the dry side
+		// of a shore tile had drowned on, the user's flood play test of 17.9, 2026-12-02: "lose
+		// health even after they are back on shore walking")
 		if (depth > 0.5f && state.ice < 0.6f)
 			for (const auto& ref : tile.objList)
 				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
 					&& !o->blueprint->canWalkOnWater() && waterHardiness(o->blueprint) != WATER_UNHARMED) {
+					const float here = ft.water + state.waterRise - server.terrain->getHeight(o->position.x, o->position.z);
 					const uint8_t k = kindOf(o->blueprint);
-					if (k == K_UNDEAD)
+					if (k == K_UNDEAD && here > 0.5f)
 						hits.push_back({ o, 0.1f, "drowned" });
-					else if (depth > 1.0f && (k == K_LIVING || k == K_MACHINE))
+					else if (here > 1.0f && (k == K_LIVING || k == K_MACHINE))
 						hits.push_back({ o, 0.05f, "drowned" });
 				}
 	}
