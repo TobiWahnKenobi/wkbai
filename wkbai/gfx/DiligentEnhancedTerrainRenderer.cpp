@@ -35,6 +35,7 @@
 #include "../Wind.h"
 #include "../WindWaves.h"
 #include "../Tide.h"
+#include "../WaterDesign.h"
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -1174,7 +1175,12 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// (a flood raises the level water, not a river running down a slope: risen there it had
 	// filled its narrow channel up to its pinned banks, per-tile diamonds and cuts down the
 	// stream, the user's play test 7 of 17.9, 2026-11-29: "This slope is still fucked up")
-	const float rise = WeatherParams.z * (1 - slopedShare) + TideAt(Pos.xz);
+	float weatherRise = WeatherParams.z * (1 - slopedShare);
+	// (a dry spell never takes a river below a trickle, 0.25 m: its shallow streams had broken
+	// into pools and stopped short of a fall's lip, the user's play test 9 of 17.9, 2026-12-01)
+	if (weatherRise < 0)
+		weatherRise = max(weatherRise, -max(Depth - 0.25, 0));
+	const float rise = weatherRise + TideAt(Pos.xz);
 	Pos.y += rise;
 	// a pinned corner stays under the ground as the water rises (beside land that floods, only
 	// until the flood rises over it)
@@ -3364,33 +3370,78 @@ static constexpr float BLOB_TEXELS_PER_UNIT = 2.0f;
 // triangles (the user's play test 5 of 17.9, 2026-11-29: "patches where rectangular or triangle
 // shapes show").
 static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
+// Ground a flood at a level may lie on: none of it falling more than 1.5 m under that level (as
+// the game's flood land: FindFloodLand). On a mountainside beside a stream, the flood had stood as
+// a flat plate out over the slope falling away, its edge in the air (the user's play test 9 of
+// 17.9, 2026-12-01: "This is of huge concern as well!"); ground rising steeply above it is fine,
+// it cuts the water along the shore.
+// (the corners under water left out: a river's bank tiles reach down into its bed, deeper than
+// that, and had been left out, grass teeth and holes along the river in the flood)
+static float LowestDryCorner(const Terrain* t, int x, int z)
+{
+	float low = 1e30f;
+	for (int k = 0; k < 4; k++) {
+		const int vx = x + (k & 1), vz = z + (k >> 1);
+		bool wet = false;
+		for (int dz = -1; dz <= 0 && !wet; dz++)
+			for (int dx = -1; dx <= 0 && !wet; dx++)
+				if (const TerrainTile* w = t->getTile(vx + dx, vz + dz))
+					wet = w->fullOfWater;
+		if (!wet)
+			low = std::min(low, t->getVertex(vx, vz));
+	}
+	return low;
+}
+static bool FloodableTile(const Terrain* t, int x, int z, float level)
+{
+	return LowestDryCorner(t, x, z) > level - 3.0f;
+}
 struct WaterPins {
 	const Terrain* terrain;
 	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a bank), 2 land that floods
 	std::map<size_t, std::array<float, 4>> banks; // a bank tile's surface at its corners (BankTile)
 	std::map<size_t, std::array<float, 4>> floodBanks; // the flood's banks: its level at their corners
-	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0)
+	// per tile: water a flood raises (a river's: on a map with designed waterways, the water along
+	// them; a pond, a lake or the sea stays at its level, the user's play test 9 of 17.9,
+	// 2026-12-01: "Flood without a river! Why??")
+	std::vector<uint8_t> rises;
+	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0), rises((size_t)t->width * t->height, 1)
 	{
+		if (const WaterDesign* design = t->waterDesign.get(); design && !design->waterways.empty())
+			for (int z = 0; z < (int)t->height; z++)
+				for (int x = 0; x < (int)t->width; x++) {
+					float wx, wz, wd, toMouth;
+					rises[(size_t)z * t->width + x] = t->getTile(x, z)->fullOfWater
+						&& design->nearestWaterway((x - (int)t->edge + 0.5f) * 5.0f, (z - (int)t->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
+				}
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++)
 				if (t->getTile(x, z)->fullOfWater && !SlopedStepTile(t, x, z)) // (over a cliff: its fall, no surface)
 					drawn[(size_t)z * t->width + x] = 1;
 		const std::vector<FloodLand> land = FindFloodLand(t);
 		const int VW = (int)t->width + 1;
-		std::vector<float> sum((size_t)VW * (t->height + 1), 0.0f);
+		std::vector<float> sum((size_t)VW * (t->height + 1), 0.0f), lowest(sum.size(), 1e30f), highest(sum.size(), -1e30f);
 		std::vector<int> count(sum.size(), 0);
 		for (const FloodLand& f : land) {
 			const int x = f.x + (int)t->edge, z = f.z + (int)t->edge;
-			if (x >= 0 && z >= 0 && x < (int)t->width && z < (int)t->height && !drawn[(size_t)z * t->width + x])
+			if (x >= 0 && z >= 0 && x < (int)t->width && z < (int)t->height && !drawn[(size_t)z * t->width + x] && FloodableTile(t, x, z, f.water))
 				drawn[(size_t)z * t->width + x] = 2;
 			for (int k = 0; k < 4; k++) {
 				const int vx = x + (k & 1), vz = z + (k >> 1);
 				if (vx >= 0 && vz >= 0 && vx < VW && vz <= (int)t->height) {
 					sum[(size_t)vz * VW + vx] += f.water;
 					count[(size_t)vz * VW + vx]++;
+					lowest[(size_t)vz * VW + vx] = std::min(lowest[(size_t)vz * VW + vx], f.water);
+					highest[(size_t)vz * VW + vx] = std::max(highest[(size_t)vz * VW + vx], f.water);
 				}
 			}
 		}
+		// (a corner between the floods of different waters, a cliff's top and its foot: none of
+		// theirs; their mean had pulled the tiles there up into tall sheets, the user's play test
+		// 9 of 17.9, 2026-12-01: "Flood cliffs")
+		for (size_t vi = 0; vi < count.size(); vi++)
+			if (count[vi] && highest[vi] - lowest[vi] > 2.0f)
+				count[vi] = 0, sum[vi] = 0.0f;
 		// The flood's banks: a dry tile beside the flooded land, low enough for a flood to reach,
 		// drawn with the flood (its level at their corners: the flooded
 		// tiles' there, else their mean), so the ground cuts the flood along the real shore. The
@@ -3423,7 +3474,7 @@ struct WaterPins {
 					lowest = std::min(lowest, t->getVertex(cx[k], cz[k]));
 					top = std::max(top, level[k]);
 				}
-				if (lowest < top + 2.0f)
+				if (lowest < top + 2.0f && FloodableTile(t, x, z, top))
 					floodBanks[(size_t)z * t->width + x] = level;
 			}
 		for (const auto& [i, lv] : floodBanks)
@@ -3438,7 +3489,7 @@ struct WaterPins {
 			drawn[i] = 1;
 		// The rise's banks: rings of dry tiles round all level water (its tiles, its banks, the
 		// flooded land), drawn with the flood (risen with it, cut by the ground per pixel), out
-		// to where the ground stands over the highest a flood rises (2 m; at most 16 rings). The
+		// to where the ground stands over the highest a flood rises (2 m; at most 32 rings). The
 		// water's own corners beside dry land stayed pinned under the ground as it rose in the
 		// rain, its edge a straight cut across every tile, a sawtooth along the rivers, staircases
 		// round the floods (the user's play test 8 of 17.9, 2026-11-30: "Rain and sawtooth",
@@ -3452,34 +3503,17 @@ struct WaterPins {
 				float& v = vlev[(size_t)vz * VW + vx];
 				v = std::max(v, lv);
 			};
-			// (not from the sea, which no flood raises: the sea's level, the lowest of the water on
-			// the map's border; rings round it had flooded the beaches in the rain)
-			float seaLevel = 1e30f;
-			for (int z = 0; z < (int)t->height; z++)
-				for (int x = 0; x < (int)t->width; x++)
-					if ((x == 0 || z == 0 || x == (int)t->width - 1 || z == (int)t->height - 1) && t->getTile(x, z)->fullOfWater)
-						seaLevel = std::min(seaLevel, t->getTile(x, z)->waterLevel);
-			for (int z = 0; z < (int)t->height; z++)
-				for (int x = 0; x < (int)t->width; x++) {
-					const TerrainTile* tile = t->getTile(x, z);
-					if (tile->fullOfWater && !tile->slopedWater && tile->waterLevel > seaLevel + 0.25f)
-						for (int k = 0; k < 4; k++)
-							seed(x + (k & 1), z + (k >> 1), tile->waterLevel);
-				}
-			for (const auto& [i, s] : banks) {
-				const int x = (int)(i % t->width), z = (int)(i / t->width);
-				const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
-				for (int k = 0; k < 4; k++)
-					if (slopedSteps(cx[k], cz[k]) == 0 && s[k] > seaLevel + 0.25f)
-						seed(cx[k], cz[k], s[k]);
-			}
+			// (only from the flooded land, as the game floods it (FindFloodLand): seeded from all
+			// level water, mountain lakes and ponds too, the rings had spread their levels down over
+			// the valleys, flat plates of water in the air, walls where they ended, the user's play
+			// test 9 of 17.9, 2026-12-01: "Flood cliffs", "Flooderfall")
 			for (const auto& [i, lv] : floodBanks) {
 				const int x = (int)(i % t->width), z = (int)(i / t->width);
 				const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
 				for (int k = 0; k < 4; k++)
 					seed(cx[k], cz[k], lv[k]);
 			}
-			for (int ring = 0; ring < 16; ring++) {
+			for (int ring = 0; ring < 32; ring++) {
 				std::vector<std::pair<size_t, std::array<float, 4>>> added;
 				for (int z = 0; z < (int)t->height; z++)
 					for (int x = 0; x < (int)t->width; x++) {
@@ -3504,7 +3538,9 @@ struct WaterPins {
 							level[k] = v > -1e29f ? v : known / nk;
 							top = std::max(top, level[k]);
 						}
-						if (lowest < top + 2.0f)
+						// (ground about at the water: up to the 2 m a flood rises, and no lower than the
+						// game's flood land reaches below its level, 1.5 m)
+						if (lowest < top + 2.0f && FloodableTile(t, x, z, top))
 							added.push_back({ (size_t)z * t->width + x, level });
 					}
 				if (added.empty())
@@ -3522,6 +3558,40 @@ struct WaterPins {
 				}
 			}
 		}
+		if (const char* d = std::getenv("WKB_FLOOD_DUMP")) { // (shots: x0 z0 x1 z1 in world units)
+			float a0, b0, a1, b1;
+			if (sscanf(d, "%f %f %f %f", &a0, &b0, &a1, &b1) == 4)
+				for (int z = (int)(b0 / 5) + (int)t->edge; z <= (int)(b1 / 5) + (int)t->edge; z++) {
+					std::string row;
+					for (int x = (int)(a0 / 5) + (int)t->edge; x <= (int)(a1 / 5) + (int)t->edge; x++) {
+						if (x < 0 || z < 0 || x >= (int)t->width || z >= (int)t->height)
+							continue;
+						const TerrainTile* tile = t->getTile(x, z);
+						const size_t i = (size_t)z * t->width + x;
+						char c = tile->fullOfWater ? (tile->slopedWater ? 'S' : 'W') : banks.count(i) ? 'b' : floodBanks.count(i) ? (drawn[i] == 3 ? 'r' : 'f') : drawn[i] == 2 ? 'L' : '.';
+						row += c;
+					}
+					printf("FLOODDUMP z %d: %s\n", z, row.c_str());
+				}
+		}
+	}
+	// a sloped river tile running down more than 0.25 m within it (as FindFloodLand: a gentler one
+	// floods the land beside it, so it rises with that flood; held, a town's river had lain 1.5 m
+	// under its flooded banks, grass teeth along it, the user's play test 9 of 17.9, 2026-12-01)
+	bool SteepSloped(int x, int z) const
+	{
+		const TerrainTile* t = terrain->getTile(x, z);
+		if (!t || !t->slopedWater)
+			return false;
+		float lo = 1e30f, hi = -1e30f;
+		for (int k = 0; k < 4; k++) {
+			const float v = terrain->slopedSurfaceAt(x + (k & 1), z + (k >> 1));
+			if (v == Terrain::NO_SLOPED_SURFACE)
+				return true;
+			lo = std::min(lo, v);
+			hi = std::max(hi, v);
+		}
+		return hi - lo > 0.25f;
 	}
 	// a corner's share of sloped river among the water tiles round it, in eighths (VS_Lake: the
 	// flood does not raise it)
@@ -3536,19 +3606,28 @@ struct WaterPins {
 					continue;
 				if (t->fullOfWater) {
 					water++;
-					sloped += t->slopedWater ? 1 : 0;
+					sloped += SteepSloped(tx, tz) ? 1 : 0;
 				}
 				else if (bank(tx, tz)) { // (a bank: as the sloped river beside it, if one is)
 					water++;
 					for (int k = 0; k < 4; k++) {
-						const TerrainTile* n = terrain->getTile(tx + (k == 0) - (k == 1), tz + (k == 2) - (k == 3));
-						if (n && n->slopedWater) {
+						if (SteepSloped(tx + (k == 0) - (k == 1), tz + (k == 2) - (k == 3))) {
 							sloped++;
 							break;
 						}
 					}
 				}
 			}
+		// (water no flood raises round the corner, none that does: as a sloped river, never risen)
+		bool anyRises = false;
+		for (int dz = -1; dz <= 0; dz++)
+			for (int dx = -1; dx <= 0; dx++) {
+				const int tx = vx + dx, tz = vz + dz;
+				if (tx >= 0 && tz >= 0 && tx < (int)terrain->width && tz < (int)terrain->height)
+					anyRises = anyRises || rises[(size_t)tz * terrain->width + tx];
+			}
+		if (water && !anyRises)
+			return 8;
 		return water ? (sloped * 8 + water / 2) / water : 0;
 	}
 	// a bank tile's surface at its corners, else null
@@ -3618,7 +3697,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 		chunk.floodIndices.clear();
 	const std::vector<FloodLand> land = FindFloodLand(terrain);
 	const int VW = (int)terrain->width + 1;
-	std::vector<float> sum((size_t)VW * (terrain->height + 1), 0.0f);
+	std::vector<float> sum((size_t)VW * (terrain->height + 1), 0.0f), lowest(sum.size(), 1e30f), highest(sum.size(), -1e30f);
 	std::vector<int> count(sum.size(), 0);
 	for (const FloodLand& f : land)
 		for (int k = 0; k < 4; k++) {
@@ -3627,11 +3706,13 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 				continue;
 			sum[(size_t)vz * VW + vx] += f.water;
 			count[(size_t)vz * VW + vx]++;
+			lowest[(size_t)vz * VW + vx] = std::min(lowest[(size_t)vz * VW + vx], f.water);
+			highest[(size_t)vz * VW + vx] = std::max(highest[(size_t)vz * VW + vx], f.water);
 		}
 	for (const FloodLand& f : land) {
 		const int x = f.x + (int)terrain->edge, z = f.z + (int)terrain->edge;
 		const size_t c = (size_t)(z / chunkSize) * chunksX + (size_t)(x / chunkSize);
-		if (c >= chunks.size() || x < 0 || z < 0)
+		if (c >= chunks.size() || x < 0 || z < 0 || !FloodableTile(terrain, x, z, f.water))
 			continue;
 		const float lx = f.x * tilesize, lz = f.z * tilesize;
 		const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
@@ -3639,7 +3720,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 		float high = -1e30f;
 		for (int k = 0; k < 4; k++) {
 			const size_t vi = (size_t)cz[k] * VW + cx[k];
-			const float mean = count[vi] ? sum[vi] / count[vi] : f.water;
+			const float mean = count[vi] && highest[vi] - lowest[vi] <= 2.0f ? sum[vi] / count[vi] : f.water; // (the mean only where the floods round the corner are of one water: see WaterPins)
 			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], WaterLevelAtCorner(terrain, cx[k], cz[k], mean), terrain->getVertex(cx[k], cz[k]), true);
 			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
 			high = std::max(high, w);

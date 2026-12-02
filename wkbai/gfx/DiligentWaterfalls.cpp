@@ -26,6 +26,7 @@
 #include "../util/util.h"
 #include "../TrnTextureDb.h"
 #include "../Environment.h"
+#include "../Tide.h"
 #include "../SoundPlayer.h"
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -725,12 +726,18 @@ cbuffer FallBuffer
 	float4 CamUp;
 	float4 Screen;   // 1 / target width, 1 / height, the projection's P33 and P43
 	float4 Tint;     // the falling water's own colour; w: how much water (WaterfallFlow, 1 normal)
-	float4 Weather;  // wkbai's weather: x frozen 0..1 (an icefall), y a flood's mud 0..1
+	float4 Weather;  // wkbai's weather: x frozen 0..1 (an icefall), y a flood's mud 0..1; z the tide now (m, 0 .. -range), w the sea's level
+	                 // (the falls into the sea go down with it: TideFoot)
 	// the scene's light on the water (wkbai's day and night: the ambient and the sun's or the
 	// moon's colour, 1 by day and without them): at night the foam had glowed white in the dark
 	// (the user's play test of 3 Player Fallen City, 2026-11-28)
 	float4 Light;
 };
+
+// A point at the sea's level (a fall's foot into the sea) lowered with the tide: the falls had
+// stood on the high water's level over the fallen sea, the user's play test 9 of 17.9,
+// 2026-12-01: "Waterfalls do not adjust for tides"
+float3 TideFoot(float3 p) { return p + float3(0, Weather.z * (1 - saturate(abs(p.y - Weather.w) / 0.5)), 0); }
 
 Texture2D sceneTexture;        // the frame behind the water (refraction, from High)
 Texture2D<float> depthTexture; // its depth (soft particles)
@@ -801,6 +808,7 @@ FALL_OUTPUT VS_Fall(float3 Pos : ATTRIB0, float3 Normal : ATTRIB1, float4 A : AT
 	// Ultra: the sheet sways a little, more lower down
 	if (Params.y >= 5)
 		Pos += Normal * (Noise(float2(A.x * 0.45, A.y * 0.25 - Params.x * 1.8)) - 0.5) * 0.3 * A.z;
+	Pos = TideFoot(Pos);
 	o.Pos = mul(float4(Pos, 1), Transform);
 	o.World = Pos;
 	o.Normal = Normal;
@@ -813,6 +821,7 @@ FALL_OUTPUT VS_Fall(float3 Pos : ATTRIB0, float3 Normal : ATTRIB1, float4 A : AT
 FALL_OUTPUT VS_Foam(float3 Pos : ATTRIB0, float3 Normal : ATTRIB1, float4 A : ATTRIB2, float4 B : ATTRIB3)
 {
 	FALL_OUTPUT o;
+	Pos = TideFoot(Pos);
 	o.Pos = mul(float4(Pos, 1), Transform);
 	o.World = Pos;
 	o.Normal = Normal;
@@ -994,7 +1003,7 @@ PART_OUTPUT VS_Particle(float4 Base : ATTRIB0, float4 Dir : ATTRIB1, uint id : S
 	const float age = frac(Params.x / life + seed * 7.31);
 	const float tt = age * life;
 	const float scale = clamp(sqrt(drop / 4), 0.6, 2.0);
-	float3 pos = Base.xyz;
+	float3 pos = TideFoot(Base.xyz);
 	float size, alpha;
 	if (kind == 0) {
 		// mist: rising and spreading slowly, growing, fading in and out
@@ -1066,6 +1075,7 @@ struct DiligentWaterfalls::Impl {
 	DiligentGfx* gfx;
 	const Terrain* terrain;
 	std::vector<Waterfall> falls;
+	float seaLevel = -1e30f; // the sea's level (the lowest water on the map's border; TideFoot)
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
 	RefCntAutoPtr<IShaderResourceBinding> binding;
 	RefCntAutoPtr<IPipelineState> fallPipeline, foamPipeline, cascadePipeline, particlePipeline;
@@ -1729,7 +1739,7 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 	if (!_impl->fallPipeline || !_impl->foamPipeline || !_impl->cascadePipeline || !_impl->particlePipeline)
 		ferr("Diligent: could not create the waterfall pipelines.");
 
-	_impl->build();
+	rebuild();
 }
 
 DiligentWaterfalls::~DiligentWaterfalls()
@@ -1744,6 +1754,16 @@ DiligentWaterfalls::~DiligentWaterfalls()
 
 void DiligentWaterfalls::rebuild()
 {
+	// the sea's level: the lowest water on the map's border (none: no fall follows the tide)
+	const Terrain* t = _impl->terrain;
+	_impl->seaLevel = -1e30f;
+	float low = 1e30f;
+	for (int z = 0; z < (int)t->height; z++)
+		for (int x = 0; x < (int)t->width; x++)
+			if ((x == 0 || z == 0 || x == (int)t->width - 1 || z == (int)t->height - 1) && t->getTile(x, z)->fullOfWater)
+				low = std::min(low, t->getTile(x, z)->waterLevel);
+	if (low < 1e29f)
+		_impl->seaLevel = low;
 	_impl->build();
 }
 
@@ -1799,7 +1819,7 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 		view._12, view._22, view._32, 0,
 		1.0f / target->GetDesc().Width, 1.0f / target->GetDesc().Height, proj._33, proj._43,
 		tint[0], tint[1], tint[2], std::max(flow, 0.05f),
-		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, 0, 0,
+		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, g_tide.on ? g_tide.level[0] : 0.0f, _impl->seaLevel,
 		light[0], light[1], light[2], 0,
 	};
 	memcpy(mapped, data, sizeof(data));
