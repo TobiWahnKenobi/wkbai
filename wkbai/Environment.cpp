@@ -473,6 +473,81 @@ void PrepareSeaIce(Terrain* t)
 	t->coastTiles = BuildCoastDistance(t);
 }
 
+std::vector<uint8_t> FloodRisingWater(const Terrain* t)
+{
+	const int W = (int)t->width, H = (int)t->height;
+	std::vector<uint8_t> out((size_t)W * H, 0);
+	const WaterDesign* design = t->waterDesign.get();
+	const bool all = !design || design->waterways.empty();
+	// (each waterway's bounds, its width round them: the nearest-waterway test only inside one)
+	struct Box { float x0, z0, x1, z1; };
+	std::vector<Box> boxes;
+	if (!all)
+		for (const auto& way : design->waterways) {
+			Box b{ 1e30f, 1e30f, -1e30f, -1e30f };
+			for (const auto& p : way.points)
+				b = { std::min(b.x0, p.x), std::min(b.z0, p.z), std::max(b.x1, p.x), std::max(b.z1, p.z) };
+			b = { b.x0 - way.width, b.z0 - way.width, b.x1 + way.width, b.z1 + way.width };
+			boxes.push_back(b);
+		}
+	auto alongWay = [&](int x, int z) {
+		if (all)
+			return true;
+		const float wx = (x - (int)t->edge + 0.5f) * 5.0f, wz = (z - (int)t->edge + 0.5f) * 5.0f;
+		bool inBox = false;
+		for (const Box& b : boxes)
+			inBox = inBox || (wx >= b.x0 && wx <= b.x1 && wz >= b.z0 && wz <= b.z1);
+		float dx, dz, d, m;
+		return inBox && design->nearestWaterway(wx, wz, dx, dz, d, m) >= 0;
+	};
+	// (the open sea: only along a waterway; the rest of the water in pieces cut off from it)
+	const std::vector<uint8_t> sea = t->seaTiles.size() == (size_t)W * H ? t->seaTiles : OpenSeaTiles(const_cast<Terrain*>(t));
+	std::vector<uint8_t> seen((size_t)W * H, 0);
+	std::vector<size_t> stack, tiles;
+	for (int z0 = 0; z0 < H; z0++)
+		for (int x0 = 0; x0 < W; x0++) {
+			const size_t i0 = (size_t)z0 * W + x0;
+			if (seen[i0] || !t->getTile(x0, z0)->fullOfWater)
+				continue;
+			// (the open sea never: it had flooded its bays where a waterway's line ran out to sea,
+			// the user's flood play test of 17.9, 2026-12-02: "ocean bays suddenly spawn flood
+			// without a river being there")
+			if (sea[i0]) {
+				out[i0] = all ? 1 : 0;
+				continue;
+			}
+			bool way = false;
+			tiles.clear();
+			seen[i0] = 1;
+			stack.push_back(i0);
+			while (!stack.empty()) {
+				const size_t i = stack.back();
+				stack.pop_back();
+				tiles.push_back(i);
+				const int x = (int)(i % W), z = (int)(i / W);
+				if (alongWay(x, z)) {
+					out[i] = 1;
+					way = true;
+				}
+				const int nx[4] = { x + 1, x - 1, x, x }, nz[4] = { z, z, z + 1, z - 1 };
+				for (int k = 0; k < 4; k++) {
+					if (nx[k] < 0 || nz[k] < 0 || nx[k] >= W || nz[k] >= H)
+						continue;
+					const size_t j = (size_t)nz[k] * W + nx[k];
+					if (!seen[j] && !sea[j] && t->getTile(nx[k], nz[k])->fullOfWater) {
+						seen[j] = 1;
+						stack.push_back(j);
+					}
+				}
+			}
+			// (a lake or a river a waterway runs through: all of it; a pond has no waterway)
+			if (way)
+				for (const size_t i : tiles)
+					out[i] = 1;
+		}
+	return out;
+}
+
 std::vector<FloodLand> FindFloodLand(const Terrain* t)
 {
 	std::vector<FloodLand> out;
@@ -491,7 +566,7 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 			ground[(size_t)z * w + x] = t->getHeight(x * 5.0f + 2.5f, z * 5.0f + 2.5f);
 		}
 	const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
-	const WaterDesign* design = t->waterDesign.get();
+	const std::vector<uint8_t> rising = FloodRisingWater(t);
 	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < 4.0f && ground[i] - lvl > -1.5f; };
 	std::deque<int> queue;
 	// the shores: land beside water
@@ -520,14 +595,11 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 					if (hi > lo + FLOOD_MAX_DROP)
 						continue;
 				}
-				// (on a map with designed waterways, only from them: a pond, a lake or the sea had
-				// flooded its shores as a river does, the user's play test 9 of 17.9, 2026-12-01:
-				// "Flood without a river! Why??")
-				if (design && !design->waterways.empty()) {
-					float wx, wz, wd, toMouth;
-					if (design->nearestWaterway(ax * 5.0f + 2.5f, az * 5.0f + 2.5f, wx, wz, wd, toMouth) < 0)
-						continue;
-				}
+				// (on a map with designed waterways, only from them and the lakes they run through:
+				// a pond or the sea had flooded its shores as a river does, the user's play test 9
+				// of 17.9, 2026-12-01: "Flood without a river! Why??")
+				if (!rising[(size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge])
+					continue;
 				const float lvl = t->getPlayableTile(ax, az)->waterLevel;
 				if (fits(i, lvl) && lvl > level[i]) {
 					level[i] = lvl;
@@ -537,11 +609,15 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 			if (steps[i] == 1)
 				queue.push_back((int)i);
 		}
+
 	// outwards (a tile reached again with higher water spreads again)
 	while (!queue.empty()) {
 		const int i = queue.front();
 		queue.pop_front();
-		if (steps[i] >= 10)
+		// (out to 30 tiles over land about at the water: stopped at 10, the flood had ended on
+		// low flat land in a straight cut, a staircase of tiles, the user's flood play test of
+		// 17.9, 2026-12-02)
+		if (steps[i] >= 30)
 			continue;
 		const int x = i % w, z = i / w;
 		for (int k = 0; k < 4; k++) {
@@ -555,6 +631,74 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 			steps[j] = (uint8_t)(steps[i] + 1);
 			queue.push_back((int)j);
 		}
+	}
+	// Each tile's water: the level of the river water nearest to it (the fewest flooded tiles
+	// between, the higher on a tie), so the flood follows the river down its slope. At the highest
+	// water reaching it within 10 tiles, the flood from above a steeper stretch had stood beside
+	// the river below as a plate 2 m over the flood there, and its units drowned on land drawn dry
+	// (the user's flood play test of 17.9, 2026-12-02: "lose health even after they are back on
+	// shore walking")
+	{
+		// (from all the rising water beside the flood, a sloped stretch too at its surface there,
+		// so the flood follows a river down a steeper stretch: from the level water above and
+		// below it only, the two had met beside it in a wall 2 m high)
+		std::vector<float> nearest(n, -1e30f);
+		std::vector<int> front;
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++) {
+				const int i = z * w + x;
+				if (level[i] < -1e29f)
+					continue;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + dx[k], az = z + dz[k];
+					if (ax < 0 || az < 0 || ax >= w || az >= h || !water[(size_t)az * w + ax]
+						|| !rising[(size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge])
+						continue;
+					const TerrainTile* wt = t->getPlayableTile(ax, az);
+					float surface = wt->waterLevel;
+					if (wt->slopedWater) {
+						const int vx = (int)t->edge + ax, vz = (int)t->edge + az;
+						float sum = 0;
+						int cnt = 0;
+						for (int c = 0; c < 4; c++)
+							if (const float v = t->slopedSurfaceAt(vx + (c & 1), vz + (c >> 1)); v != Terrain::NO_SLOPED_SURFACE)
+								sum += v, cnt++;
+						if (cnt)
+							surface = sum / cnt;
+					}
+					nearest[i] = std::max(nearest[i], surface);
+				}
+				if (nearest[i] > -1e29f)
+					front.push_back(i);
+			}
+		std::vector<uint8_t> done(n, 0);
+		for (int i : front)
+			done[i] = 1;
+		while (!front.empty()) {
+			std::vector<int> next;
+			for (int i : front) {
+				const int x = i % w, z = i / w;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + dx[k], az = z + dz[k];
+					if (ax < 0 || az < 0 || ax >= w || az >= h)
+						continue;
+					const int j = az * w + ax;
+					if (level[j] < -1e29f || done[j] == 1)
+						continue;
+					if (done[j] == 0) {
+						done[j] = 2;
+						next.push_back(j);
+					}
+					nearest[j] = std::max(nearest[j], nearest[i]);
+				}
+			}
+			for (int j : next)
+				done[j] = 1;
+			front.swap(next);
+		}
+		for (size_t i = 0; i < n; i++)
+			if (level[i] > -1e29f && nearest[i] > -1e29f)
+				level[i] = std::min(level[i], nearest[i]);
 	}
 	for (int z = 0; z < h; z++)
 		for (int x = 0; x < w; x++) {
