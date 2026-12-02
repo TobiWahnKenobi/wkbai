@@ -3715,6 +3715,12 @@ void Server::clientLeftGame(size_t clientIndex, bool takeOver)
 	for (size_t i = 0; i < clientPlayerObjects.size(); i++)
 		if (ServerGameObject* p = clientPlayerObjects[i])
 			p->clientIndex = (int)i;
+	// the player who paused the game left: the game goes on, as when its pause time is used up
+	// (recorded; a lockstep game's every computer at this step, the leave being in its turn)
+	if (player && !replay && timeManager.paused && pauseState.owner == player->id) {
+		printf("Multiplayer: player %u left while the game was paused for it, the game goes on\n", player->id);
+		pauseEnd(player->id, " left while the game was paused: the game goes on");
+	}
 	const GameObjBlueprint* general = nullptr;
 	if (takeOver && player && !(player->flags & (CommonGameObject::fTerminated | CommonGameObject::fPlayerTerminated)))
 		general = takeOverByAI(player);
@@ -5088,10 +5094,20 @@ void Server::pauseElapsed(uint32_t ms)
 	// used up: the game goes on, as if the host had pressed the key (recorded, so a replay goes
 	// on there too; a lockstep game's every computer at this step)
 	printf("Multiplayer: player %u's pause time is used up (%d minutes in %d), the game goes on\n", owner, pauseMinutes, pauseWindowMinutes);
+	pauseEnd(owner, "'s pause time is used up (" + std::to_string(pauseMinutes) + " min in every " + std::to_string(pauseWindowMinutes) + "): the game goes on");
+}
+
+void Server::pauseEnd(uint32_t owner, const std::string& why)
+{
 	pauseState.owner = 0;
 	NetPacketWriter msg(NETSRVMSG_PAUSE);
 	msg.writeUint8(0);
 	applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+	// (in lockstep every computer's server says it to its own screen, at the same step)
+	const ServerGameObject* player = findObject(owner);
+	NetPacketWriter chat(NETCLIMSG_TEST);
+	chat.writeStringZ((player && !player->name.empty() ? player->name.substr(0, 150) : "A player") + why);
+	sendToAll(chat);
 }
 
 void Server::applyClientMessage(int clientIndex, const std::string& data)
