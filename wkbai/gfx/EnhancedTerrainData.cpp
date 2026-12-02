@@ -425,7 +425,57 @@ const TerrainGrassBuilder::TileShare& TerrainGrassBuilder::tileShare(Terrain* te
 	if (hits > 0) {
 		s.r /= hits; s.g /= hits; s.b /= hits;
 	}
+	// the ground's mean per quarter tile: 8 x 8 single texels in each (the picture's mip there)
+	constexpr int Q = 8;
+	for (int cz = 0; cz < 4; cz++)
+		for (int cx = 0; cx < 4; cx++) {
+			float sum[3] = {};
+			for (int pz = 0; pz < Q; pz++)
+				for (int px = 0; px < Q; px++) {
+					const float fx = (cx + (px + 0.5f) / Q) / 4, fz = (cz + (pz + 0.5f) / Q) / 4;
+					const float u = (uvs[0].first + (uvs[1].first - uvs[0].first) * fx) * (1 - fz) + (uvs[3].first + (uvs[2].first - uvs[3].first) * fx) * fz;
+					const float v = (uvs[0].second + (uvs[1].second - uvs[0].second) * fx) * (1 - fz) + (uvs[3].second + (uvs[2].second - uvs[3].second) * fx) * fz;
+					const int tx = std::clamp((int)(u * a->width), 0, a->width - 1), tz = std::clamp((int)(v * a->height), 0, a->height - 1);
+					const uint8_t* t = &a->pixels[((size_t)tz * a->width + tx) * 4];
+					for (int k = 0; k < 3; k++)
+						sum[k] += t[k];
+				}
+			for (int k = 0; k < 3; k++)
+				s.ground[cz][cx][k] = (uint8_t)std::clamp(sum[k] / (Q * Q) + 0.5f, 0.0f, 255.0f);
+		}
+	s.hasGround = true;
 	return s;
+}
+
+void TerrainGrassBuilder::groundColour(Terrain* terrain, int x, int z, float gx, float gz, float& r, float& g, float& b)
+{
+	// the four quarter-tile cells around (gx, gz), by their centres; a cell of a tile without a
+	// picture (water, steep ground, off the map) is left out of the blend
+	const float cx = gx * 4 - 0.5f, cz = gz * 4 - 0.5f;
+	const int ix = (int)std::floor(cx), iz = (int)std::floor(cz);
+	const float tx = cx - ix, tz = cz - iz;
+	float sum = 0;
+	r = g = b = 0;
+	for (int k = 0; k < 4; k++) {
+		const int qx = ix + (k & 1), qz = iz + (k >> 1);
+		const int tileX = (int)std::floor(qx / 4.0f), tileZ = (int)std::floor(qz / 4.0f);
+		if (tileX < 0 || tileZ < 0 || tileX >= (int)terrain->width || tileZ >= (int)terrain->height)
+			continue;
+		const TileShare& s = tileShare(terrain, tileX, tileZ);
+		if (!s.hasGround)
+			continue;
+		const float w = ((k & 1) ? tx : 1 - tx) * ((k >> 1) ? tz : 1 - tz);
+		const uint8_t* c = s.ground[qz - tileZ * 4][qx - tileX * 4];
+		r += w * c[0]; g += w * c[1]; b += w * c[2];
+		sum += w;
+	}
+	if (sum > 1e-4f) {
+		r /= sum; g /= sum; b /= sum;
+		return;
+	}
+	const TileShare& own = tileShare(terrain, x, z);
+	const int ox = std::clamp((int)((gx - x) * 4), 0, 3), oz = std::clamp((int)((gz - z) * 4), 0, 3);
+	r = own.ground[oz][ox][0]; g = own.ground[oz][ox][1]; b = own.ground[oz][ox][2];
 }
 
 void TerrainGrassBuilder::addTile(Terrain* terrain, int x, int z, float density, std::vector<GrassBlade>& out)
@@ -497,7 +547,19 @@ void TerrainGrassBuilder::addTile(Terrain* terrain, int x, int z, float density,
 		}
 		else if (!green)
 			continue; // not grass: rock, sand, earth, snow
-		const float shade = 0.8f + 0.4f * rnd();
+		// the ground's own colour under the blade (its quarter-tile means, TileShare::ground), with
+		// a little shade of its own (+-8%) and a touch more or less yellow (+-3% red): one surface
+		// with the ground between the blades and beyond them
+		groundColour(terrain, x, z, x + fx, z + fz, r, g, b);
+		// none where the ground there is not grass (a patch of earth, rock or sand among grass
+		// tiles): the blend above overgrew its bare texels from the grassy neighbours, and with the
+		// ground's colour they stood as brown blades all over the patch (the user's play test of
+		// 2026-12-02: "Why does grass now grow on non grass tiles?"); a green texel's own blade
+		// stays (grass in a mixed picture)
+		if (!green && !IsGrassColour(r, g, b))
+			continue;
+		const float shade = 0.92f + 0.16f * rnd(), warm = 0.97f + 0.06f * rnd();
+		r *= warm;
 		auto channel = [&](float c) { return (uint32_t)std::clamp(c * shade, 0.0f, 255.0f); };
 		GrassBlade blade;
 		blade.x = lx + fx * tilesize;
