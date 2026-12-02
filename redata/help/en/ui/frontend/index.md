@@ -40,7 +40,7 @@ The menus are everything you see before a game starts and when you press Esc dur
 
 ## Questions and messages
 
-- **Questions:** before something that can't be undone (exiting, deleting, overwriting, restarting) a gold-framed box asks **Yes** or **No**. Esc is the same as No. Closing the window asks too, in a Windows box of its own.
+- **Questions:** before something that can't be undone (exiting, deleting, overwriting, restarting) a gold-framed box asks **Yes** or **No**. Esc is the same as No. Closing the window asks the same way: in the main menu with its Exit question, in a game by opening the [in-game menu](ingame-menu.md#exit-to-windows).
 - **Messages:** a short note such as "Game saved successfully" appears near the bottom of the screen for a few seconds and goes away by itself.
 
 ## The background and music
