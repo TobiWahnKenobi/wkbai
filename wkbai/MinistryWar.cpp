@@ -51,6 +51,24 @@ std::vector<ServerGameObject*> Government::alive(Mission& m) const
 namespace {
 	float Unit01(float v) { return std::clamp(v > 1.5f ? v / 100.0f : v, 0.0f, 1.0f); }
 
+	// a mission's units by type for the trace, "Spearman 5, Mangonel 2" (names sorted; log only)
+	std::string Composition(const std::vector<ServerGameObject*>& units)
+	{
+		std::vector<std::string> names;
+		for (ServerGameObject* u : units)
+			names.push_back(u->blueprint->name);
+		std::sort(names.begin(), names.end());
+		std::string s;
+		for (size_t i = 0; i < names.size();) {
+			size_t j = i;
+			while (j < names.size() && names[j] == names[i])
+				j++;
+			s += (s.empty() ? "" : ", ") + names[i] + " " + std::to_string(j - i);
+			i = j;
+		}
+		return s.empty() ? "none" : s;
+	}
+
 	// the kills of a unit, alive or dead (the unit history keeps the dead's)
 	int KillsOf(Server& srv, uint32_t id)
 	{
@@ -841,6 +859,7 @@ namespace {
 				}
 				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s, target left %.2f", m.id, Mission::KindName(m.kind), end,
 					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since, left);
+				g.log(GENERALS, "mission %u back: %s", m.id, Composition(units).c_str());
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
@@ -1035,6 +1054,7 @@ namespace {
 				m.stateSince = now;
 				m.startUnits = (int)units.size();
 				m.kills0 = KillsOf(srv, m);
+				g.log(GENERALS, "mission %u army: %s", m.id, Composition(units).c_str());
 				const bool attack = m.kind == Mission::PALACE || m.kind == Mission::RAZE;
 				if (attack && target && AIUtil::Launch(me, units, target))
 					g.log(GENERALS, "mission %u out: a wave of %zu at %s %u", m.id, units.size(), target->blueprint->name.c_str(), target->id);
