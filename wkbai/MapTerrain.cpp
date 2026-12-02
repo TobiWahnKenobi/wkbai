@@ -780,6 +780,11 @@ namespace {
 					const float pf = bb + 0.8f * std::min(1.0f, bd / fw) + std::max(0.0f, bd - fw) * tanFord;
 					prof = Lerp(prof, std::min(prof, pf), bf * (1 - Smooth(fw + 15, fw + 60, bd)));
 				}
+				// a floor sunk below minBed (minBedAt: a mouth, the lowland) sinks the channel, not the
+				// land beside it: its banks stay above the sea (cut with the floor they had lain under
+				// the sea's level, and the lower river had spread into a lagoon)
+				if (minBedAt && bd >= hw && bb < minBed)
+					prof = std::max(prof, minBed);
 				// faded out towards the reach (the banks rise at bankDeg out to it: on land steeper than
 				// that, a mountainside next to a glen, the cut had stopped dead at the reach, a cliff)
 				const float fade = 1 - Smooth(reach * 0.6f, reach, bd);
@@ -2537,16 +2542,38 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 			}
 			size_t mouth = 0;
-			for (size_t i = 1; i < c.size() && !mouth; i++)
-				if (g.sample(std::clamp(m.vx(c[i].x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(c[i].z), 0.0f, (float)m.gh() - 1)) <= sea) mouth = i;
+			std::vector<float> land(c.size());
+			for (size_t i = 0; i < c.size(); i++) {
+				land[i] = g.sample(std::clamp(m.vx(c[i].x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(c[i].z), 0.0f, (float)m.gh() - 1));
+				if (i > 0 && !mouth && land[i] <= sea) mouth = i;
+			}
+			const float low = sea - range - 0.6f;
 			if (mouth && range > 0) {
-				const float low = sea - range - 0.6f;
 				minBedAt.assign(c.size(), minBed);
 				for (size_t i = 0; i < c.size(); i++) {
 					const float d = i >= mouth ? 0.0f : (float)(mouth - i) * 5.0f;
 					minBedAt[i] = d >= 200.0f ? minBed : Lerp(low, minBed, d / 200.0f);
 				}
 				rep(f)["mouthLowBedM"] = low;
+			}
+			// the lowland: where the land the river runs through lies within LOWLAND m of the sea
+			// (an estuary's reach, or a river toward a delta that never meets the sea itself), the
+			// floor too sinks toward the low tide's, by how low the land is (the same at a fork, so
+			// the rivers meeting there agree), never rising downstream. With its floor at the sea's
+			// level + 0.4 the lower river had held 0.3 m of water, dry at the first drought or ebb
+			// (the user's play test 9 of 17.9, 2026-12-01: "unconnected rivers")
+			constexpr float LOWLAND = 3.0f;
+			std::vector<float> lm(c.size(), minBed);
+			bool lowland = false;
+			for (size_t i = 0; i < c.size(); i++) {
+				lm[i] = Lerp(low, minBed, Smooth(sea + 0.5f, sea + LOWLAND, land[i]));
+				if (i > 0) lm[i] = std::min(lm[i], lm[i - 1]);
+				lowland |= lm[i] < minBed - 0.05f;
+			}
+			if (lowland) {
+				if (minBedAt.empty()) minBedAt.assign(c.size(), minBed);
+				for (size_t i = 0; i < c.size(); i++) minBedAt[i] = std::min(minBedAt[i], lm[i]);
+				rep(f)["lowlandBedM"] = *std::min_element(lm.begin(), lm.end());
 			}
 		}
 		const Grid beforeChannel = g;
