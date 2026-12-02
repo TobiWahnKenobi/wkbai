@@ -16,7 +16,10 @@ In a multiplayer game the last messages show at the left of the screen, a tenth 
 
 1. Press **Tab** or **Enter** (key action [Chat](../../controls/keys.md#game)). A "Say:" line opens under the messages, and every recent message shows again while it is open.
 2. Type the message.
-3. **Enter** sends it to every player; **Esc** closes the line without sending.
+3. **Tab** switches who it goes to: "Say:" is every player, "To allies:" (in blue) only the players allied with you. The choice stays for your next message.
+4. **Enter** sends it; **Esc** closes the line without sending.
+
+A message to the allies shows in pale blue, with "(to allies)" after the sender's name, and only on the screens of the sender and the players allied with the sender at that moment. Spectators don't see it, nor do beaten players who stay to watch (while others still play, a watcher's own chat reaches only other watchers).
 
 While the line is open the game takes no keys: W, Esc and the rest go into the text.
 

@@ -5233,6 +5233,10 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			switch (type) {
 			case NETSRVMSG_TEST: {
 				std::string msg = br.readStringZ();
+				// "\x01" first: to the sender's allies only (the chat line's Tab)
+				const bool toAllies = !msg.empty() && msg[0] == '\x01';
+				if (toAllies)
+					msg.erase(0, 1);
 				chatMessages.push_back(msg);
 				printf("Server got message: %s\n", msg.c_str());
 
@@ -5255,6 +5259,19 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 						if ((int)i == clientIndex || (i < clientInfos.size() && clientInfos[i].spectator)
 							|| (i < clientPlayerObjects.size() && !clientPlayerObjects[i]) || watchesOnly((int)i))
 							sendToClient((int)i, echo);
+				}
+				// to the allies: the clients whose player is the sender's or allied with it (not the
+				// spectators, nor the beaten watching; a replay shows it). In lockstep every computer's
+				// server sends it to its own screen only, so each decides with the same diplomacy, at
+				// the same step.
+				else if (toAllies && !replay) {
+					ServerGameObject* own = clientIndex >= 0 && (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
+					for (size_t i = 0; i < clientLinks.size(); i++) {
+						ServerGameObject* other = i < clientPlayerObjects.size() ? clientPlayerObjects[i].get() : nullptr;
+						if ((int)i == clientIndex || (own && other && !(i < clientInfos.size() && clientInfos[i].spectator)
+							&& !watchesOnly((int)i) && getDiplomaticStatus(own, other) == 0))
+							sendToClient((int)i, echo);
+					}
 				}
 				else
 					sendToAll(echo);

@@ -29,7 +29,7 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 
 ## During the game
 
-- **Chat:** Enter (or Tab) opens a line for everyone.
+- **Chat:** Enter (or Tab) opens a line for everyone; Tab in the line switches it to your allies only ([Chat](../ui/hud/chat.md#typing-a-message)).
 - **A player who leaves:** with *AI takes over players who leave* (on by default), a random AI General takes over that player's town and army, and everyone is told. Otherwise the player's side stands idle.
 - **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
 - **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...".

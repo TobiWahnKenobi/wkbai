@@ -4656,6 +4656,9 @@ void ClientInterface::chatFrame()
 		said = true;
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
 			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		// "gameChatAllies": the same, to the allies only
+		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatAllies", std::string()); !text.empty())
+			client->sendMessage("\x01" + g_settings.value("playerName", std::string("Player")) + " (to allies): " + text);
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
@@ -4667,9 +4670,15 @@ void ClientInterface::chatFrame()
 		if (g_keyPressed[SDL_SCANCODE_ESCAPE])
 			chatOpen = false;
 		else if (enter) {
+			// to the allies: "\x01" first, which the server takes off (Server: NETSRVMSG_TEST)
+			const std::string name = g_settings.value("playerName", std::string("Player"));
 			if (chatInput[0] && client->serverLink)
-				client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + chatInput);
+				client->sendMessage(chatAllies ? "\x01" + name + " (to allies): " + chatInput : name + ": " + chatInput);
 			chatOpen = false;
+		}
+		else if (g_keyPressed[SDL_SCANCODE_TAB]) {
+			chatAllies = !chatAllies;
+			chatFocus = true; // (the typing line keeps the keys: Tab would move ImGui's focus on)
 		}
 		// while typing, the game gets no keys (Esc doesn't open the menu)
 		std::fill(std::begin(g_keyDown), std::end(g_keyDown), false);
@@ -4702,8 +4711,10 @@ void ClientInterface::chatDraw()
 			continue;
 		const int alpha = chatOpen ? 255 : (int)(255 * std::clamp((15000 - age) / 2000.0f, 0.0f, 1.0f));
 		const char* text = chatLines[i].first.c_str();
+		// (a line to the allies only in pale blue)
+		const bool allies = chatLines[i].first.find(" (to allies): ") != std::string::npos;
 		dl->AddText(ImGui::GetFont(), size, ImVec2(x + 1, y + 1), IM_COL32(0, 0, 0, alpha), text);
-		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), IM_COL32(255, 230, 150, alpha), text);
+		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), allies ? IM_COL32(140, 215, 255, alpha) : IM_COL32(255, 230, 150, alpha), text);
 		y += std::round(size * 1.15f);
 	}
 	if (chatOpen) {
@@ -4711,7 +4722,10 @@ void ClientInterface::chatDraw()
 		ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x * 0.4f, 0));
 		ImGui::SetNextWindowBgAlpha(0.6f);
 		ImGui::Begin("##chat", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
-		ImGui::TextUnformatted("Say:");
+		if (chatAllies)
+			ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "To allies:");
+		else
+			ImGui::TextUnformatted("Say:");
 		ImGui::SameLine();
 		if (chatFocus) {
 			ImGui::SetKeyboardFocusHere();
