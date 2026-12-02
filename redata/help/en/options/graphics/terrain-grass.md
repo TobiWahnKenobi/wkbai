@@ -1,6 +1,6 @@
 ---
 title: Terrain and grass
-ids: [ui/frontend/options/terrain, option/terrainFresnel#ground-fresnel-sky-sheen, option/terrainTessellation#terrain-tessellation, option/pomTerrain#parallax-occlusion-mapping-terrain, option/pomTerrainDepth#parallax-depth-terrain, option/extendMap#extend-map, option/extendMapDetail#extend-map-detail, option/extendMapShadows#far-land-shadows, option/farLandCache#keep-the-far-land-on-disk, option/farLandCacheMB#far-land-cache-size-mb, option/windTrees#trees-in-the-wind, option/grass#grass, option/grassWind#grass-in-the-wind, option/grassDensity#grass-density, option/grassHeight#grass-height, option/grassDistance#grass-distance, option/bumpMapping#terrain-bump-mapping]
+ids: [ui/frontend/options/terrain, option/terrainFresnel#ground-fresnel-sky-sheen, option/terrainTessellation#terrain-tessellation, option/pomTerrain#parallax-occlusion-mapping-terrain, option/pomTerrainDepth#parallax-depth-terrain, option/extendMap#extend-map, option/extendMapDetail#extend-map-detail, option/farLandTextures#far-land-textures, option/extendMapShadows#far-land-shadows, option/farLandCache#keep-the-far-land-on-disk, option/farLandCacheMB#far-land-cache-size-mb, option/windTrees#trees-in-the-wind, option/grass#grass, option/grassWind#grass-in-the-wind, option/grassDensity#grass-density, option/grassHeight#grass-height, option/grassDistance#grass-distance, option/bumpMapping#terrain-bump-mapping]
 order: 50
 ---
 
@@ -40,7 +40,7 @@ With Parallax occlusion mapping (terrain) on: how deep the ground's relief is, 0
 
 ## Extend map
 
-The land goes on beyond the map's edge, with hills, coasts and seas made to match the map, so the world doesn't end at the border. It is only drawn: units can't go there, and the game itself is unchanged. A map that brings its own far land (a map of a real place, for example) shows that instead ([stored far land](../../ui/editor/map-format.md#stored-far-land)); a map can also hint at what lies beyond each side, such as a sea, mountains or where its rivers run ([hints for the far land](../../ui/editor/map-format.md#hints-for-the-far-land)).
+The land goes on beyond the map's edge, with hills, coasts and seas made to match the map, so the world doesn't end at the border. It is only drawn: units can't go there, and the game itself is unchanged. A map that brings its own far land (a map of a real place, for example) shows that instead ([stored far land](../../ui/editor/map-format.md#stored-far-land)); a map can also hint at what lies beyond each side, such as a sea, mountains or where its rivers run ([hints for the far land](../../ui/editor/map-format.md#hints-for-the-far-land)). The far land takes the map's own look: its ground and grass carry on over the edge, its trees are the map's kinds, its mountains are white above the map's snow line, and the sun glitters on its sea as on the map's water.
 
 - **Off** (the default).
 - **Near:** a band of land around the map, 64 tiles wide.
@@ -52,6 +52,10 @@ A change is applied when you press OK (and when a map loads), since building the
 ## Extend map detail
 
 With Extend map at Far or Horizon: how fine the far land is: **Low**, **Medium** (the default), **High** or **Ultra**. Each level is twice as fine as the one before. **Cost:** the time to build it when a map loads: a few seconds at Medium and High, up to about 12 seconds at Ultra. Keeping it on disk (below) saves that time the next time.
+
+## Far land textures
+
+With Extend map at Far or Horizon; off by default. The far land shows the map's ground pictures (grass, forest, sand, rock and snow) over its colours: at a tile's scale near the map, then coarser and coarser into the distance, until only the colours are left. Off, it shows its colours alone. **Cost:** a few texture reads for each pixel of far land.
 
 ## Far land shadows
 
