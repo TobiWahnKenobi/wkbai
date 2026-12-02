@@ -4829,7 +4829,11 @@ void ClientInterface::iter()
 	// Esc, or the top bar's Settings button (openInGameMenu from the HUD script, the frame before)
 	const bool menuRequested = openMenuRequested;
 	openMenuRequested = false;
-	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested) && client->getLevel()) {
+	// the window's close button (FrontEnd::askQuit): the menu opened as for Esc, the question over it
+	const bool quitAsked = frontEnd && frontEnd->takeQuitPending();
+	if (quitAsked && !client->getLevel())
+		g_windowQuit = true;
+	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested || quitAsked) && client->getLevel()) {
 		frontEnd->setSinglePlayer(singlePlayer);
 		frontEnd->setCanSave((bool)saveGame);
 		frontEnd->open("ingame");
@@ -4837,6 +4841,8 @@ void ClientInterface::iter()
 			client->sendPauseRequest(true);
 			menuPausedGame = true;
 		}
+		if (quitAsked && !frontEnd->askQuit(true))
+			g_windowQuit = true;
 	}
 	// DISPLAY_SAVE_GAME_MENU (mods): the in-game menu's Save screen, pausing a single-player game
 	if (client->saveMenuRequested) {
