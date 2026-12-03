@@ -1181,37 +1181,42 @@ float4 FloodFactors(float flood, float depth, float3 world)
 	return float4(smoothstep(0, 0.5, depth), smoothstep(0.3, 0.8, overBlur), smoothstep(0.1, 0.6, WeatherParams.z - (rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0).a * 4 - 0.5)), 1);
 }
 
-float FloodShore(float flood, float depth, float3 world)
+// The flood's fade (FloodShore): out over its last 0.5 m of depth, its reach, the blurred ground,
+// the smooth field. Water that rises takes the same, so a risen river and its flood up the bank
+// meet at one alpha (with only its own depth fade, the risen river had shown its tiles' steps
+// against the flood, the user's flood play test of 17.9, 2026-12-03: "fix the remaining soft
+// step on the Tribes river too")
+float FloodFade(float depth, float3 world)
 {
-	// (risen water, a river's or a lake's, VS_Lake: out where the risen water reaches the smooth
-	// field of the ground (rapidsTexture's a), its edge a curve; risen along its own tiles beside
-	// dry land, its edge had followed them, steps along the rivers and coasts, the user's flood play
-	// test of 17.9, 2026-12-03: "NO staircases")
-	if (flood <= 0.5) {
-		if (flood <= 0.01)
-			return 1;
-		const float field = rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0).a * 4 - 0.5;
-		// (the same as the flood's beside it: the river's edge and its flood's meet at one alpha)
-		return lerp(1, smoothstep(0, 0.5, WeatherParams.z - field), saturate(flood * 4));
-	}
-#ifdef NO_FLOOD_ALPHA // (tests: WKB_WATER_TINT=0)
-	return 0;
-#endif
-	const float reach = rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0).b;
+	const float4 maps = rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0);
 	// (its depth over the ground as drawn either way: the spline's, or the plain tiles' where the
 	// bank stands higher than the spline: the user's flood play test of 17.9, 2026-12-03, Forking
 	// River's lakes, the flood ending at full depth along the banks' steps)
 	depth = min(depth, world.y - TileHeight(world.xz));
 	// (and out where the risen water reaches the smooth field of the ground over its level,
 	// rapidsTexture's a: its edge a curve round a bank carved in steps, not along them)
-	const float overField = WeatherParams.z - (rapidsTexture.SampleLevel(inpSampler, (world.xz + BlobParams.w) * BlobParams.yz, 0).a * 4 - 0.5);
+	const float overField = WeatherParams.z - (maps.a * 4 - 0.5);
 	// (and out where it lies under 0.3 to 0.8 m over the ground blurred over three tiles, unless
 	// deeper than 1 m over the ground itself: its edge a smooth line round the terraces of the
 	// original maps' heights, not along them; BlurHeight)
 	const float overBlur = max(world.y - BlurHeight(world.xz), depth - 1.0);
-	// (and out toward its open edge, where its quads end over ground lying under the water: the
-	// corners there carry Flood 2, so the fade runs between the corners, not along the tiles' sides)
-	return smoothstep(0, 0.5, depth) * saturate((WeatherParams.z - 0.05) * 4) * smoothstep(0.45, 0.85, reach) * (1 - smoothstep(1.25, 1.85, flood)) * smoothstep(0.3, 0.8, overBlur) * smoothstep(0.0, 0.5, overField);
+	return smoothstep(0, 0.5, depth) * smoothstep(0.45, 0.85, maps.b) * smoothstep(0.3, 0.8, overBlur) * smoothstep(0.0, 0.5, overField);
+}
+
+float FloodShore(float flood, float depth, float3 world)
+{
+	// (risen water, a river's or a lake's, VS_Lake: the flood's fade, by how far it has risen;
+	// risen along its own tiles beside dry land, its edge had followed them, steps along the
+	// rivers and coasts, the user's flood play test of 17.9, 2026-12-03: "NO staircases")
+	if (flood <= 0.5)
+		return flood <= 0.01 ? 1 : lerp(1, FloodFade(depth, world), saturate(flood * 4));
+#ifdef NO_FLOOD_ALPHA // (tests: WKB_WATER_TINT=0)
+	return 0;
+#endif
+	// (and in as the water rises, and out toward its open edge, where its quads end over ground
+	// lying under the water: the corners there carry Flood 2, so the fade runs between the
+	// corners, not along the tiles' sides)
+	return FloodFade(depth, world) * saturate((WeatherParams.z - 0.05) * 4) * (1 - smoothstep(1.25, 1.85, flood));
 }
 
 // Off's and Original's transparency: half at the shore (the original's 0x80), opaque from a
@@ -3653,6 +3658,35 @@ struct WaterPins {
 				for (int k = 0; k < 4; k++)
 					seed(cx[k], cz[k], lv[k]);
 			}
+			// (and from the level water that rises, its tiles and their banks: where its banks were
+			// too steep for flooded land, the risen river had ended at its own tiles' sides, a
+			// sawtooth along it, the user's flood play test of 17.9, 2026-12-03: "fix the remaining
+			// soft step on the Tribes river too"; its rings carry it up the bank, cut there by the
+			// ground, and fade out beyond it by the flood's reach)
+			for (int z = 0; z < (int)t->height; z++)
+				for (int x = 0; x < (int)t->width; x++) {
+					const size_t i = (size_t)z * t->width + x;
+					const TerrainTile* tile = t->getTile(x, z);
+					const int cx[4] = { x, x + 1, x + 1, x }, cz[4] = { z, z, z + 1, z + 1 };
+					if (tile->fullOfWater) {
+						if (rises[i] && !tile->slopedWater && drawn[i] == 1)
+							for (int k = 0; k < 4; k++)
+								seed(cx[k], cz[k], tile->waterLevel);
+						continue;
+					}
+					const auto b = banks.find(i);
+					if (b == banks.end())
+						continue;
+					bool besideRising = false;
+					for (int dz = -1; dz <= 1 && !besideRising; dz++)
+						for (int dx = -1; dx <= 1 && !besideRising; dx++) {
+							const TerrainTile* n = t->getTile(x + dx, z + dz);
+							besideRising = n && n->fullOfWater && !n->slopedWater && rises[(size_t)(z + dz) * t->width + x + dx];
+						}
+					if (besideRising)
+						for (int k = 0; k < 4; k++)
+							seed(cx[k], cz[k], b->second[k]);
+				}
 			// Two passes. The first grows the rings out from the flood. Where the rings of two floods
 			// at different levels met over low ground, the tiles between took the higher level, their
 			// ground 3 m under it, too deep (FloodableTile): a diagonal line of dry squares across the
