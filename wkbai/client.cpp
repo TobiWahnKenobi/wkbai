@@ -243,7 +243,7 @@ void Client::tick()
 		int pcnt = 1000000; //100;
 		while (serverLink->available() && (pcnt--) && lockstepBegin.empty() && lockstepPrepare.empty()) {
 			NetPacket packet = serverLink->receive();
-			BinaryReader br(packet.data.c_str());
+			BinaryReader br(packet.data);
 			uint8_t type = br.readUint8();
 			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
 			// after it is for its server
@@ -1517,11 +1517,7 @@ void Client::sendLobbyRequest(const std::string& request) {
 void Client::sendMessage(const std::string &msg) {
 	NetPacketWriter packet(NETSRVMSG_TEST);
 	// (a packet's room: the type and the zero besides; not cut in a character's middle)
-	size_t end = std::min(msg.size(), NetPacketWriter::NET_MAX_PACKET_SIZE - 2);
-	if (end < msg.size())
-		while (end > 0 && ((unsigned char)msg[end] & 0xC0) == 0x80)
-			end--;
-	packet.writeStringZ(msg.substr(0, end));
+	packet.writeStringZ(NetPacketWriter::cutUtf8(msg, NetPacketWriter::NET_MAX_PACKET_SIZE - 2));
 	serverLink->send(packet);
 }
 
@@ -1573,7 +1569,7 @@ void Client::peekLoadingRows()
 	std::string data;
 	if (!serverLink || !serverLink->peekLast(NETCLIMSG_LOADING_STAGES, data))
 		return;
-	BinaryReader br(data.c_str());
+	BinaryReader br(data);
 	br.readUint8(); // (the type)
 	readLoadingRows(br);
 }

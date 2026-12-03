@@ -581,7 +581,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// (general: that one, else a random one; returns the one chosen)
 	const GameObjBlueprint* takeOverByAI(ServerGameObject* player, const GameObjBlueprint* general = nullptr);
 	// a message to one client (none in a replay to the recorded clients beyond its viewer)
-	void sendToClient(int clientIndex, const NetPacketWriter& packet);
+	void sendToClient(int clientIndex, const NetPacket& packet);
+	void sendToClient(int clientIndex, const NetPacketWriter& packet) { sendToClient(clientIndex, NetPacket(packet.getString())); }
 	// a client that left a running game: its player's control goes, an AI takes it over if
 	// takeOver; recorded ('R'), so that a replay does the same
 	void clientLeftGame(size_t clientIndex, bool takeOver);
@@ -1015,7 +1016,8 @@ private:
 
 	void sendToAll(const NetPacket &packet);
 	void sendToAll(const NetPacketWriter &packet);
-	void sendTo(ServerGameObject* player, const NetPacketWriter& packet);
+	void sendTo(ServerGameObject* player, const NetPacket& packet);
+	void sendTo(ServerGameObject* player, const NetPacketWriter& packet) { sendTo(player, NetPacket(packet.getString())); }
 
 	friend struct ServerGameObject;
 	friend struct UnitHistory;

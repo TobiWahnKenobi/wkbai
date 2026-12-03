@@ -17619,6 +17619,33 @@ void Test_NetMaps()
 	NetMaps::StopUsing();
 	fs::remove_all(folder, ec);
 	fs::remove_all(g_userPath / "netmaps", ec);
+	// the packets that carry a path: a stored copy in a deep user folder runs past NetPacketWriter's
+	// 256 bytes; NetStringPacket keeps it whole and the version after it, the bytes the writer would
+	// write. The writer itself writes nothing past its buffer and cuts a string where a letter begins.
+	{
+		const std::string deep = "C:\\Users\\" + std::string(300, 'u') + "\\Documents\\wkbai\\netmaps\\0123456789abcdef\\build\\map.bcm";
+		const NetPacket p = NetStringPacket(NETCLIMSG_GAME_SET, deep, std::string(1, (char)3));
+		BinaryReader br(p.data);
+		const uint8_t type = br.readUint8();
+		const std::string got = br.readStringZ();
+		check("long path packet", type == NETCLIMSG_GAME_SET && got == deep && br.readUint8() == 3 && p.data.size() == deep.size() + 3);
+		NetPacketWriter shortOne(NETCLIMSG_GAME_SET);
+		shortOne.writeStringZ("data\\multiplayer.gsf");
+		shortOne.writeUint8(3);
+		check("same bytes", NetStringPacket(NETCLIMSG_GAME_SET, "data\\multiplayer.gsf", std::string(1, (char)3)).data == shortOne.getString());
+		std::string letters;
+		for (int i = 0; i < 200; i++)
+			letters += "\xC3\xA9"; // é: two bytes each
+		NetPacketWriter w(NETCLIMSG_TEST);
+		w.writeUint8(1); // (an odd room left: the cut falls in a letter's middle)
+		w.writeStringZ(letters);
+		w.writeUint32(7);
+		const std::string out = w.getString();
+		const std::string text = out.substr(2, out.size() - 3);
+		check("writer cut", w.overflowed && out.size() <= NetPacketWriter::NET_MAX_PACKET_SIZE && out.back() == '\0'
+			&& text.size() % 2 == 0 && text == letters.substr(0, text.size()) && text.size() >= 250);
+		check("cutUtf8", NetPacketWriter::cutUtf8(letters, 5) == letters.substr(0, 4) && NetPacketWriter::cutUtf8("abc", 5) == "abc");
+	}
 	printf("NETMAPS all %d\n", (int)all);
 	fflush(stdout);
 }
