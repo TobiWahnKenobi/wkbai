@@ -2710,8 +2710,8 @@ void Test_MinistryWar()
 				for (const Mission& mi : g->missions) {
 					kindsGiven.insert(Mission::KindName(mi.kind));
 					// each side's first attack: the enemy's buildings known by then (a scout went first, or
-					// they were seen otherwise)
-					const bool attack = mi.kind != Mission::SCOUT && mi.kind != Mission::DECOY && mi.kind != Mission::DEFEND;
+					// they were seen otherwise; a watch post (A2) stands and looks, it attacks nothing)
+					const bool attack = mi.kind != Mission::SCOUT && mi.kind != Mission::DECOY && mi.kind != Mission::DEFEND && mi.kind != Mission::WATCH;
 					if (attack && firstAttack.insert(id).second)
 						blindAttack |= g->board.get("intel." + std::to_string(mi.enemy) + ".buildings") <= 0.0;
 				}
