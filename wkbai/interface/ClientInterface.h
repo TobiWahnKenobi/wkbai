@@ -339,6 +339,7 @@ private:
 	char chatInput[200] = {};
 	size_t chatSeen = (size_t)-1; // client->chatMessages shown so far (at first: the lobby's, not shown)
 	std::vector<std::pair<std::string, uint32_t>> chatLines; // a message, when it came (SDL ticks)
+	std::string chatScreenshot; // test runs ("lobbyTest" "gameScreenshot"): saved at this frame's end
 	bool menuPausedGame = false;
 	// a multiplayer game's pause (Client::PauseInfo): the line under the top panel ("Paused by
 	// Bob: 3:12 of their pause time left"; a refused key's notice for 5 s), "" none
