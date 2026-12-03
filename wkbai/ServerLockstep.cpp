@@ -644,6 +644,9 @@ void Server::lockstepHostNetwork()
 				const uint8_t type = packet.data.size() > 2 ? (uint8_t)packet.data[2] : 0;
 				auto at = std::find(ln.applied.begin(), ln.applied.end(), p.id);
 				const int index = at == ln.applied.end() ? -1 : (int)(at - ln.applied.begin());
+				// (too many chat lines at once: dropped, the sender told)
+				if (index > 0 && type == NETSRVMSG_TEST && acceptsMessage(index, type) && !chatAllowed(index, packet.data.substr(2)))
+					continue;
 				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
 				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
 					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
@@ -754,9 +757,10 @@ void Server::lockstepGuestNetwork()
 		}
 		else if (kind == 'W')
 			ln.waitingFromHost = packet.data.substr(2);
-		// the spectators' chat, from the host (this computer watches): to its own screen
+		// a line for this computer's screen only, from the host (the spectators' chat, or that its
+		// chat lines come too fast: Server::tellClient)
 		else if (kind == 'X') {
-			printf("LOCKSTEP guest: spectators' chat from the host%s\n", ln.localLink ? "" : " (no screen)");
+			printf("LOCKSTEP guest: a chat line from the host to this screen%s\n", ln.localLink ? "" : " (no screen)");
 			if (!ln.localLink)
 				continue;
 			NetPacketWriter chat(NETCLIMSG_TEST);

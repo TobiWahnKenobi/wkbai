@@ -1516,7 +1516,12 @@ void Client::sendLobbyRequest(const std::string& request) {
 
 void Client::sendMessage(const std::string &msg) {
 	NetPacketWriter packet(NETSRVMSG_TEST);
-	packet.writeStringZ(msg);
+	// (a packet's room: the type and the zero besides; not cut in a character's middle)
+	size_t end = std::min(msg.size(), NetPacketWriter::NET_MAX_PACKET_SIZE - 2);
+	if (end < msg.size())
+		while (end > 0 && ((unsigned char)msg[end] & 0xC0) == 0x80)
+			end--;
+	packet.writeStringZ(msg.substr(0, end));
 	serverLink->send(packet);
 }
 

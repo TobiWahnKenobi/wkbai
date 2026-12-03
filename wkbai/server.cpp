@@ -4975,6 +4975,9 @@ void Server::network()
 			}
 			if (!acceptsMessage(clientIndex, type))
 				continue;
+			// (a lockstep guest's goes on to the host, which counts it)
+			if (type == NETSRVMSG_TEST && !(lockNet && !lockNet->host) && !chatAllowed(clientIndex, packet.data))
+				continue;
 			if (IsLocalMessage(type)) {
 				handlePacket(clientIndex, packet.data);
 				continue;
@@ -5020,28 +5023,53 @@ bool Server::spectatorInGame(int clientIndex) const
 // this over.)
 void Server::spectatorChat(const std::string& text)
 {
-	NetPacketWriter echo(NETCLIMSG_TEST);
-	echo.writeStringZ(text);
-	const std::string relayed = std::string(1, (char)NETCLIMSG_LOCKSTEP) + "X" + text;
 	int sent = 0;
-	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++) {
-		if (!clientInfos[i].spectator)
-			continue;
-		if (lockNet && lockNet->host) {
-			// (a client's peer by its index: the host's client links of begun peers are null ones)
-			const uint32_t peer = i < lockNet->applied.size() ? lockNet->applied[i] : 0;
-			for (const LockNet::Peer& p : lockNet->peers)
-				if (peer && p.id == peer && p.link && p.begun && !p.gone) {
-					p.link->send(NetPacket(relayed));
-					sent++;
-				}
-		}
-		else if (!lockNet) {
-			sendToClient((int)i, echo);
+	for (size_t i = 1; i < clientLinks.size() && i < clientInfos.size(); i++)
+		if (clientInfos[i].spectator && (!lockNet || lockNet->host)) {
+			tellClient((int)i, text);
 			sent++;
 		}
-	}
 	printf("Multiplayer: spectators' chat (to %d): %s\n", sent, text.c_str());
+}
+
+void Server::tellClient(int clientIndex, const std::string& text)
+{
+	if (clientIndex < 0 || (size_t)clientIndex >= clientLinks.size())
+		return;
+	if (lockNet && lockNet->host && clientIndex > 0) {
+		// (a client's peer by its index: the host's client links of begun peers are null ones; one
+		// not begun yet, as the host's own client, has its link)
+		const uint32_t peer = (size_t)clientIndex < lockNet->applied.size() ? lockNet->applied[clientIndex] : 0;
+		for (const LockNet::Peer& p : lockNet->peers)
+			if (peer && p.id == peer && p.link && p.begun && !p.gone) {
+				p.link->send(NetPacket(std::string(1, (char)NETCLIMSG_LOCKSTEP) + "X" + text));
+				return;
+			}
+	}
+	NetPacketWriter echo(NETCLIMSG_TEST);
+	echo.writeStringZ(text);
+	sendToClient(clientIndex, echo);
+}
+
+bool Server::chatAllowed(int clientIndex, const std::string& data)
+{
+	if (clientIndex < 0 || (size_t)clientIndex >= clientInfos.size() || data.size() < 2)
+		return true;
+	// (the host's script lines, "!<action>": tests, the debugger)
+	if (clientIndex == 0 && data[1] == '!')
+		return true;
+	ClientInfo& info = clientInfos[clientIndex];
+	const uint64_t now = SDL_GetTicks(); // det: the host's intake, before a turn (all play what it took)
+	if (info.chatCountedAt)
+		info.chatLines = std::min(5.0f, info.chatLines + (float)(now - info.chatCountedAt) / 1000.0f);
+	info.chatCountedAt = now;
+	if (info.chatLines >= 1.0f) {
+		info.chatLines -= 1.0f;
+		return true;
+	}
+	printf("Multiplayer: client %d's chat line dropped (too many at once)\n", clientIndex);
+	tellClient(clientIndex, "(Too many lines at once: wait a moment.)");
+	return false;
 }
 
 bool Server::acceptsMessage(int clientIndex, uint8_t type) const
@@ -5273,6 +5301,15 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				const bool toAllies = !msg.empty() && msg[0] == '\x01';
 				if (toAllies)
 					msg.erase(0, 1);
+				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
+				// client's could fill the
+				// screens and the recordings; the chat line takes 199 and the name)
+				if (msg.size() > 250) {
+					size_t end = 250;
+					while (end > 0 && ((unsigned char)msg[end] & 0xC0) == 0x80)
+						end--;
+					msg.resize(end);
+				}
 				chatMessages.push_back(msg);
 				printf("Server got message: %s\n", msg.c_str());
 

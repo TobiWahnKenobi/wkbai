@@ -4662,9 +4662,24 @@ void ClientInterface::chatFrame()
 		// "gameChatAllies": the same, to the allies only
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatAllies", std::string()); !text.empty())
 			client->sendMessage("\x01" + g_settings.value("playerName", std::string("Player")) + " (to allies): " + text);
+		// "gameChatFlood": n: n lines of 400 letters at once (the host takes 5 at once, 250 bytes each)
+		for (int n = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatFlood", 0), k = 0; k < n; k++)
+			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": flood " + std::to_string(k) + " " + std::string(400, 'w'));
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
+	}
+	// "gameScreenshot": "<path>": the screen 2 seconds after the chat shows "gameScreenshotLines"
+	// lines (default 1), once (the chat lines' look on each computer)
+	{
+		static bool shot = false;
+		const nlohmann::json test = shot ? nlohmann::json() : g_settings.value("lobbyTest", nlohmann::json::object());
+		if (!shot && !test.value("gameScreenshot", std::string()).empty()
+			&& chatLines.size() >= (size_t)std::max(1, test.value("gameScreenshotLines", 1))
+			&& now - chatLines.back().second > 2000) {
+			shot = true;
+			chatScreenshot = test.value("gameScreenshot", std::string());
+		}
 	}
 
 	// (while typing, Enter sends and Esc closes, whatever the chat key is)
@@ -4707,7 +4722,8 @@ void ClientInterface::chatDraw()
 	const ImGuiIO& io = ImGui::GetIO();
 	const float size = std::max(14.0f, std::round(io.DisplaySize.y / 48.0f));
 	const float x = std::round(io.DisplaySize.x * 0.01f);
-	float y = std::round(io.DisplaySize.y * 0.1f);
+	// (under the game speed's line, the HUD script's at y 88: ClientUIScript.lua)
+	float y = std::max(std::round(io.DisplaySize.y * 0.1f), std::round(88.0f + ImGui::GetFontSize() + 6.0f));
 	ImDrawList* dl = ImGui::GetForegroundDrawList();
 	const size_t first = chatLines.size() > 8 ? chatLines.size() - 8 : 0;
 	for (size_t i = first; i < chatLines.size(); i++) {
@@ -4719,6 +4735,9 @@ void ClientInterface::chatDraw()
 		// (a line to the allies only in pale blue, the spectators' in pale grey)
 		const bool allies = chatLines[i].first.find(" (to allies): ") != std::string::npos;
 		const bool spectators = chatLines[i].first.find(" (spectators): ") != std::string::npos;
+		// (on a dim band, readable on the bright sky and snow)
+		const float width = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
+		dl->AddRectFilled(ImVec2(x - 4, y - 1), ImVec2(x + width + 5, y + size + 1), IM_COL32(0, 0, 0, alpha * 2 / 5), 3.0f);
 		dl->AddText(ImGui::GetFont(), size, ImVec2(x + 1, y + 1), IM_COL32(0, 0, 0, alpha), text);
 		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), allies ? IM_COL32(140, 215, 255, alpha)
 			: spectators ? IM_COL32(200, 200, 210, alpha) : IM_COL32(255, 230, 150, alpha), text);
@@ -7485,6 +7504,11 @@ void ClientInterface::iter()
 		ZoneScopedN("Present");
 		if (const char* screenshot = BenchmarkScreenshotDue())
 			printf("Screenshot %s: %s\n", screenshot, gfx->SaveScreenshot(screenshot) ? "saved" : "failed");
+		if (!chatScreenshot.empty()) {
+			printf("Chat screenshot %s: %s\n", chatScreenshot.c_str(), gfx->SaveScreenshot(chatScreenshot.c_str()) ? "saved" : "failed");
+			fflush(stdout);
+			chatScreenshot.clear();
+		}
 		gfx->EndDrawing();
 	}
 	g_frameStats.frameEnd();
