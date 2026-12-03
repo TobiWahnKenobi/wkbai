@@ -232,6 +232,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool mapOffered = false;
 		int mapState = -1;
 		NetMaps::Sender mapSending;
+		// its chat lines' budget (chatAllowed): lines it may send now, when it was counted (SDL ticks)
+		float chatLines = 5.0f;
+		uint64_t chatCountedAt = 0;
 	};
 	std::vector<ClientInfo> clientInfos;
 
@@ -748,6 +751,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	bool spectatorInGame(int clientIndex) const;
 	// a spectator's chat line to every spectator only (the host relays it; lockstep: 'X', no turn)
 	void spectatorChat(const std::string& text);
+	// a chat line's first check, where it comes in (the host's, before it is a turn: real time is
+	// fine): 5 lines at once, then one a second; over that told the sender and dropped
+	bool chatAllowed(int clientIndex, const std::string& data);
+	// a line on one client's screen only (lockstep host: its peer's 'X')
+	void tellClient(int clientIndex, const std::string& text);
 	// a guest's orders reach only its own player's objects (the host's any)
 	bool clientControls(int clientIndex, uint32_t objectId);
 

@@ -4662,6 +4662,9 @@ void ClientInterface::chatFrame()
 		// "gameChatAllies": the same, to the allies only
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatAllies", std::string()); !text.empty())
 			client->sendMessage("\x01" + g_settings.value("playerName", std::string("Player")) + " (to allies): " + text);
+		// "gameChatFlood": n: n lines of 400 letters at once (the host takes 5 at once, 250 bytes each)
+		for (int n = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatFlood", 0), k = 0; k < n; k++)
+			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": flood " + std::to_string(k) + " " + std::string(400, 'w'));
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);

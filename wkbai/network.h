@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <queue>
 #include <memory>
@@ -298,8 +299,10 @@ struct NetPacketWriter {
 	void writeUint16(uint16_t a) { assert(rem() >= 2); *(uint16_t*)nextWritePnt = a; nextWritePnt += 2; }
 	void writeUint32(uint32_t a) { assert(rem() >= 4); *(uint32_t*)nextWritePnt = a; nextWritePnt += 4; }
 	void writeFloat(float a) { assert(rem() >= 4); *(float*)nextWritePnt = a; nextWritePnt += 4; }
-	void writeString(const std::string &str) { size_t len = str.size();  assert(rem() >= len); memcpy(nextWritePnt, str.c_str(), len); nextWritePnt += len; }
-	void writeStringZ(const std::string &str) { writeString(str); writeUint8(0); }
+	// (a string longer than the room left is cut to it: it ran past the buffer in a release build,
+	// as a chat line of a long name to the allies did)
+	void writeString(const std::string &str) { size_t len = std::min(str.size(), rem()); assert(len == str.size()); memcpy(nextWritePnt, str.c_str(), len); nextWritePnt += len; }
+	void writeStringZ(const std::string &str) { if (!rem()) return; writeString(str.size() < rem() ? str : str.substr(0, rem() - 1)); writeUint8(0); }
 	void writeVector3(const Vector3 &vec) { writeFloat(vec.x); writeFloat(vec.y); writeFloat(vec.z); }
 
 	void writeValues(uint8_t a) { writeUint8(a); }
