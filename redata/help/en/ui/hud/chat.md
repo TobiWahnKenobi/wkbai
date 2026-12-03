@@ -23,7 +23,7 @@ A message to the allies shows in pale blue, with "(to allies)" after the sender'
 
 ### Spectators' chat
 
-Spectators read everyone's messages, but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings.
+Spectators read the messages to every player (not those to allies), but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings.
 
 While the line is open the game takes no keys: W, Esc and the rest go into the text.
 
