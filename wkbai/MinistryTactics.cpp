@@ -289,6 +289,45 @@ int ArmyShort(Government& g)
 	return n;
 }
 
+ServerGameObject* LayEngine(Government& g, ServerGameObject* s, const Vector3& at, float rMin, float rMax, const std::vector<const char*>& commands)
+{
+	ServerGameObject* me = g.player();
+	Server& srv = g.server;
+	const GameSet* gs = srv.gameSet.get();
+	const int build = gs->orders.names.getIndex("Build");
+	if (!me || !s || build < 0)
+		return nullptr;
+	for (const char* name : commands) {
+		const int ci = gs->commands.names.getIndex(name);
+		if (ci < 0)
+			continue;
+		const Command& cmd = gs->commands[ci];
+		if (!cmd.stampdownObject || std::find(s->blueprint->offeredCommands.begin(), s->blueprint->offeredCommands.end(), &cmd) == s->blueprint->offeredCommands.end()
+			|| !cmd.canBeExecuted(s))
+			continue;
+		if (!me->canAffordObject(cmd.stampdownObject))
+			continue;
+		Vector3 site(0, 0, 0);
+		for (float r = rMin; r <= rMax && site.x == 0.0f; r += 10.0f)
+			for (int k = 0; k < 16 && site.x == 0.0f; k++) {
+				const float a = k * 6.2831853f / 16.0f + r * 0.05f;
+				const Vector3 q(at.x + r * dm::sin(a), at.y, at.z + r * dm::cos(a));
+				if (StampdownPlan::getStampdownPlan(&srv, me, cmd.stampdownObject, q, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid)
+					site = q;
+			}
+		if (site.x == 0.0f)
+			continue;
+		ServerGameObject* f = srv.stampdownObject(cmd.stampdownObject, me, site, Vector3(0, 0, 0), false, true);
+		if (!f)
+			continue;
+		s->orderConfig.addOrder(&gs->orders[build], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, f);
+		g.board.report("war.enginesLaid", g.board.get("war.enginesLaid") + 1);
+		g.log(WAR, "sapper %u builds %s at (%.0f, %.0f)", s->id, cmd.stampdownObject->name.c_str(), site.x, site.z);
+		return f;
+	}
+	return nullptr;
+}
+
 int TrainByCounters(Government& g)
 {
 	ServerGameObject* me = g.player();
@@ -536,35 +575,10 @@ int TrainByCounters(Government& g)
 			if (!palace || build < 0)
 				break;
 			bool done = false;
-			for (const char* name : ENGINES) {
-				const int ci = gs->commands.names.getIndex(name);
-				if (ci < 0)
-					continue;
-				const Command& cmd = gs->commands[ci];
-				if (!cmd.stampdownObject || std::find(s->blueprint->offeredCommands.begin(), s->blueprint->offeredCommands.end(), &cmd) == s->blueprint->offeredCommands.end()
-					|| !cmd.canBeExecuted(s))
-					continue;
-				if (!me->canAffordObject(cmd.stampdownObject))
-					continue;
-				Vector3 site(0, 0, 0);
-				for (float r = 40.0f; r <= 120.0f && site.x == 0.0f; r += 20.0f)
-					for (int k = 0; k < 16 && site.x == 0.0f; k++) {
-						const float a = k * 6.2831853f / 16.0f + r * 0.05f;
-						const Vector3 q(palace->position.x + r * dm::sin(a), palace->position.y, palace->position.z + r * dm::cos(a));
-						if (StampdownPlan::getStampdownPlan(&srv, me, cmd.stampdownObject, q, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid)
-							site = q;
-					}
-				if (site.x == 0.0f)
-					continue;
-				ServerGameObject* f = srv.stampdownObject(cmd.stampdownObject, me, site, Vector3(0, 0, 0), false, true);
-				if (!f)
-					continue;
-				s->orderConfig.addOrder(&gs->orders[build], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, f);
+			if (ServerGameObject* f = LayEngine(g, s, palace->position, 40.0f, 120.0f, { ENGINES[0], ENGINES[1], ENGINES[2] })) {
+				(void)f;
 				have[ROLE_ENGINE]++;
-				g.board.report("war.enginesLaid", g.board.get("war.enginesLaid") + 1);
-				g.log(WAR, "sapper %u builds %s at (%.0f, %.0f)", s->id, cmd.stampdownObject->name.c_str(), site.x, site.z);
 				done = true;
-				break;
 			}
 			if (done)
 				break;

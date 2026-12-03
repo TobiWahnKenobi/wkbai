@@ -56,6 +56,65 @@ namespace {
 	// character and the alignment. Build-up (against pressure): siege, patience and calm; guile (against
 	// force): raiding and sneakiness. The alignment, by the palace's name: Pagan leans to pressure and
 	// guile (succubi, the horde), Celestial (Imperial) to build-up, Tech (Renaissance) a little to build-up.
+	// the player's own characters of a type, and whether it owns a building of a name (walking its
+	// cities and armies)
+	template<class F> void Walk(ServerGameObject* me, F&& f)
+	{
+		std::vector<ServerGameObject*> todo{ me };
+		while (!todo.empty()) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [t, children] : o->children)
+				for (CommonGameObject* ch : children) {
+					auto* u = (ServerGameObject*)ch;
+					if (u->deleted)
+						continue;
+					f(u);
+					if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+						todo.push_back(u);
+				}
+		}
+	}
+	int CountOwn(ServerGameObject* me, const std::string& name)
+	{
+		int n = 0;
+		Walk(me, [&](ServerGameObject* u) { n += u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && u->blueprint->name == name && !(u->flags & ServerGameObject::fTerminated); });
+		return n;
+	}
+	bool Owns(ServerGameObject* me, const std::string& name)
+	{
+		bool yes = false;
+		Walk(me, [&](ServerGameObject* u) { yes |= u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && u->blueprint->name == name; });
+		return yes;
+	}
+	// a blueprint's cost (food, wood, gold)
+	void CostOf(const GameObjBlueprint* bp, float c[3])
+	{
+		c[0] = bp ? bp->getStartingItemValue(Tags::PDITEM_FOOD_COST) : 0.0f;
+		c[1] = bp ? bp->getStartingItemValue(Tags::PDITEM_WOOD_COST) : 0.0f;
+		c[2] = bp ? bp->getStartingItemValue(Tags::PDITEM_GOLD_COST) : 0.0f;
+	}
+	// the Generals' budgets kept back from every other spender (their sum over the missions)
+	void KeepBudgets(Government& g, ServerGameObject* me)
+	{
+		for (float& r : me->aiController.reserveWar)
+			r = 0.0f;
+		for (const Mission& m : g.missions)
+			for (int r = 0; r < 3; r++)
+				me->aiController.reserveWar[r] += m.funds[r];
+	}
+	// a field engine's cost: the Battering Ram's foundation (200 wood), what a sapper lays
+	void FieldEngineCost(const GameSet* gs, float c[3])
+	{
+		const int ci = gs->commands.names.getIndex("Build Battering Ram");
+		const GameObjBlueprint* f = ci >= 0 ? gs->commands[ci].stampdownObject : nullptr;
+		CostOf(f, c);
+		if (c[0] + c[1] + c[2] <= 0.0f)
+			CostOf(gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Battering Ram"), c);
+		if (c[0] + c[1] + c[2] <= 0.0f)
+			c[1] = 200.0f;
+	}
+
 	struct Profile { float buildup = 0.5f, guile = 0.5f; };
 	Profile ProfileOf(Government& g, ServerGameObject* me)
 	{
@@ -378,7 +437,7 @@ namespace {
 			// trains them while the campaign musters, and it waits for them up to 8 minutes. Four long
 			// games: 29 soldiers without an engine lost 28 at a Keep that kept 94 %)
 			const int columnEngines = (int)Tune("campaignEngines", 1.0f) + (c.siege > 0.5f ? 1 : 0);
-			b.report("war.campaignEngines", mustering ? columnEngines : 0);
+			b.report("war.campaignEngines", mustering && Tune("requisition", 1.0f) <= 0.0f ? columnEngines : 0);
 			if (!campaign && Tune("campaign", 1.0f) > 0.0f && g.played() > Tune("campaignFrom", 1500.0f) && now - lastCampaign > Tune("campaignCooldown", 600.0f)
 				&& b.get("war.recall") <= 0.0 && b.get("intel.approach") < 5.0) {
 				const Sighting* best = nullptr;
@@ -408,6 +467,26 @@ namespace {
 						m.want = want;
 						m.goal = 1;
 						m.maxLoss = 0.6f + 0.2f * c.aggression;
+						// (the requisition: the soldiers still to raise, sappers to march with it (one more for a
+						// General who likes siege) and the engines they build in the field (Battering Rams: 200
+						// wood, no food, from the start), a Mangonel from an Armoury for one who likes siege.
+						// Before, Tactics trained the engines from the surplus: the food stood at 0-50 and in
+						// ten 150-minute games no campaign had more than 1 engine)
+						if (Tune("requisition", 1.0f) > 0.0f) {
+							const int siegeMore = c.siege > 0.5f ? 1 : 0;
+							const int line = std::max(0, want - fighters);
+							if (line > 0)
+								m.reqs.push_back({ "line", line, 0 });
+							const int sappers = 1 + siegeMore;
+							if (g.server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Sapper")) {
+								const int more = std::max(0, sappers - CountOwn(me, "Sapper"));
+								if (more > 0)
+									m.reqs.push_back({ "Sapper", more, 0 });
+								m.fieldEngines = (int)Tune("fieldEngines", 2.0f) + siegeMore;
+							}
+							if (siegeMore && Owns(me, "Armoury Stone"))
+								m.reqs.push_back({ "Mangonel", 1, 0 });
+						}
 						char why[160];
 						snprintf(why, sizeof(why), "a campaign: the palace guarded with %.0f, the enemy's army %.0f; %d fighters, %d free", defence, known, fighters, free);
 						give(g, m, why);
@@ -865,6 +944,35 @@ namespace {
 			for (Mission& m : g.missions) {
 				const std::vector<ServerGameObject*> have = g.alive(m);
 				const int need = m.want - (int)have.size();
+				// (a campaign's sappers march with it, two at most: they build its engines in the field, as
+				// the game's own Sapper Army does at its siege target)
+				if (m.kind == Mission::CAMPAIGN && m.state == Mission::ASSEMBLING && m.fieldEngines > 0) {
+					int with = 0;
+					for (ServerGameObject* u : have)
+						with += u->blueprint->name == "Sapper";
+					std::vector<ServerGameObject*> joining;
+					for (auto it = free.begin(); it != free.end() && with < 2;)
+						if ((*it)->blueprint->name == "Sapper") {
+							joining.push_back(*it);
+							it = free.erase(it);
+							with++;
+						}
+						else
+							++it;
+					if (!joining.empty()) {
+						for (ServerGameObject* u : joining) {
+							m.units.push_back(u->id);
+							ai.ministryUnits.insert(u->id);
+						}
+						ServerGameObject* palace = AIUtil::Palace(me);
+						const Vector3 from = palace ? palace->position : Centre(joining);
+						Vector3 dir = Vector3(m.tx, 0, m.tz) - from;
+						dir.y = 0;
+						const float len = dir.len2xz();
+						AIUtil::Hold(me, joining, len > 1.0f ? from + dir * (std::min(60.0f, len * 0.5f) / len) : from, nullptr);
+						g.log(WAR, "%zu sappers to campaign %u", joining.size(), m.id);
+					}
+				}
 				// (reinforcements in groups of 4 at least, or all that is needed: one at a time, they
 				// walked to the target alone and died there)
 				// (none for a mission at sea or landed across it: they can't walk there)
@@ -989,6 +1097,10 @@ namespace {
 				return;
 			Server& srv = g.server;
 			const float now = g.now();
+			for (Mission& m : g.missions)
+				if (m.kind == Mission::CAMPAIGN && m.state == Mission::ASSEMBLING && (!m.reqs.empty() || m.fieldEngines > 0))
+					requisition(g, me, m, now);
+			KeepBudgets(g, me);
 			for (size_t i = 0; i < g.missions.size();) {
 				Mission& m = g.missions[i];
 				const char* end = command(g, me, m, now);
@@ -1122,6 +1234,294 @@ namespace {
 			}
 		}
 
+		// The General's requisition (every 3 s): it claims a budget for what is left on its list and buys
+		// from it. The claim, per resource: "reqShare" (0.6) of what came in since the last claim and of
+		// the free stock (over the other reserves and budgets) per 30 s, up to what the list still costs.
+		// The purchases: sappers, then the named units, then line soldiers (the class furthest under the
+		// army's mix: heavy infantry 35 %, archers 30, heavy cavalry 20, light cavalry 15), each only
+		// when the budget covers it. The engines its sappers will build keep their wood in the budget.
+		void requisition(Government& g, ServerGameObject* me, Mission& m, float now) {
+			// (the claims every think, 1 s: every 3 s the others had spent what came in between, and the
+			// budgets stood still for minutes, food at 9-42 of 500; the purchases every 3 s)
+			const bool buying = now - m.lastBuy >= 3.0f;
+			const float dt = 1.0f;
+			if (buying)
+				m.lastBuy = now;
+			const GameSet* gs = g.server.gameSet.get();
+			AIController& ai = me->aiController;
+			// (the budgets off while the General looks and buys: they are its own)
+			float kept[3];
+			for (int r = 0; r < 3; r++) {
+				kept[r] = ai.reserveWar[r];
+				ai.reserveWar[r] = 0.0f;
+			}
+			std::vector<std::pair<ServerGameObject*, std::vector<std::string>>> trainers;
+			if (buying)
+				trainers = AIUtil::Trainers(me, false);
+			// what the list still costs
+			float* lineCost = m.lineCost;
+			if (buying) {
+				float sum[3] = {};
+				int n = 0;
+				for (const auto& [b, names] : trainers)
+					for (const std::string& name : names) {
+						const GameObjBlueprint* bp = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, name);
+						if (UnitRole(gs, bp) != ROLE_LINE || AIUtil::TypeClass(bp) < 1)
+							continue;
+						float c[3];
+						CostOf(bp, c);
+						for (int r = 0; r < 3; r++)
+							sum[r] += c[r];
+						n++;
+					}
+				if (n > 0)
+					for (int r = 0; r < 3; r++)
+						lineCost[r] = sum[r] / n;
+			}
+			float owed[3] = {};
+			for (const Mission::Requisition& q : m.reqs) {
+				const int left = std::max(0, q.want - q.got);
+				float c[3];
+				if (q.name == "line")
+					std::copy(lineCost, lineCost + 3, c);
+				else
+					CostOf(gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, q.name), c);
+				for (int r = 0; r < 3; r++)
+					owed[r] += left * c[r];
+			}
+			float engine[3];
+			FieldEngineCost(gs, engine);
+			for (int r = 0; r < 3; r++)
+				owed[r] += m.fieldEngines * engine[r];
+			// the claim
+			static const int RES[3] = { Tags::PDITEM_FOOD, Tags::PDITEM_WOOD, Tags::PDITEM_GOLD };
+			const float share = Tune("reqShare", 0.6f);
+			for (int r = 0; r < 3; r++) {
+				const float stock = me->getItem(RES[r]);
+				// (before the Builders' and Research's plan-ahead reserves: War gives the campaign its budget.
+				// Over them, the Fortress General's budget stood at 36 food of 500 for six minutes while the
+				// Builders kept 1000 food back for a Michael Statue; only the winter's food and the other
+				// Generals' budgets come first; WKB_MINTUNE reqFirst=0 after the reserves)
+				float others = (r == 0 ? ai.winterReserve : 0.0f) + (Tune("reqFirst", 1.0f) > 0.0f ? 0.0f : ai.ministryReserve(r));
+				others += kept[r] - m.funds[r]; // (the other Generals' budgets)
+				const float free = std::max(0.0f, stock - others - m.funds[r]);
+				const float came = m.lastStock[r] >= 0.0f ? std::max(0.0f, stock - m.lastStock[r]) : 0.0f;
+				const float claim = std::min({ std::max(0.0f, owed[r] - m.funds[r]), share * (came + free * dt / 30.0f), free });
+				m.funds[r] = std::min({ m.funds[r] + claim, owed[r], stock });
+			}
+			// the purchases (three at most each time)
+			int bought = 0;
+			auto buy = [&](Mission::Requisition& q) {
+				if (!buying || q.got >= q.want || bought >= 3)
+					return;
+				ServerGameObject* where = nullptr;
+				const GameObjBlueprint* type = nullptr;
+				if (q.name == "line") {
+					// the class furthest under the mix among the campaign's own
+					static const float MIX[5] = { 0.0f, 0.35f, 0.30f, 0.20f, 0.15f };
+					int own[5] = {}, total = 0;
+					for (ServerGameObject* u : g.alive(m)) {
+						const int k = AIUtil::ClassOf(u);
+						if (k >= 1 && k <= 4) { own[k]++; total++; }
+					}
+					float best = -1e9f;
+					for (const auto& [b, names] : trainers)
+						for (const std::string& name : names) {
+							const GameObjBlueprint* bp = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, name);
+							const int k = AIUtil::TypeClass(bp);
+							if (UnitRole(gs, bp) != ROLE_LINE || k < 1 || k > 4)
+								continue;
+							float c[3];
+							CostOf(bp, c);
+							if (c[0] > m.funds[0] || c[1] > m.funds[1] || c[2] > m.funds[2])
+								continue;
+							const float score = MIX[k] - (total > 0 ? (float)own[k] / total : 0.0f) - (c[0] + c[1] + c[2]) * 0.0001f;
+							if (score > best) { best = score; where = b; type = bp; }
+						}
+				}
+				else
+					for (const auto& [b, names] : trainers)
+						if (!where && std::find(names.begin(), names.end(), q.name) != names.end()) {
+							where = b;
+							type = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, q.name);
+						}
+				if (!where || !type)
+					return;
+				float c[3];
+				CostOf(type, c);
+				if (c[0] > m.funds[0] || c[1] > m.funds[1] || c[2] > m.funds[2])
+					return;
+				if (!AIUtil::Train(me, where, type->name))
+					return;
+				for (int r = 0; r < 3; r++)
+					m.funds[r] = std::max(0.0f, m.funds[r] - c[r]);
+				q.got++;
+				bought++;
+				trainers.erase(std::remove_if(trainers.begin(), trainers.end(), [&](const auto& t) { return t.first == where; }), trainers.end());
+				const std::string k = "war.req." + type->name;
+				g.board.report(k, g.board.get(k) + 1);
+				g.log(GENERALS, "campaign %u's General orders a %s (%d of %d %s; budget %.0f %.0f %.0f)", m.id, type->name.c_str(), q.got, q.want, q.name.c_str(),
+					m.funds[0], m.funds[1], m.funds[2]);
+			};
+			for (Mission::Requisition& q : m.reqs)
+				if (q.name == "Sapper")
+					buy(q);
+			for (Mission::Requisition& q : m.reqs)
+				if (q.name != "Sapper" && q.name != "line")
+					buy(q);
+			for (int i = 0; i < 3; i++)
+				for (Mission::Requisition& q : m.reqs)
+					if (q.name == "line")
+						buy(q);
+			for (int r = 0; r < 3; r++) {
+				m.lastStock[r] = me->getItem(RES[r]);
+				ai.reserveWar[r] = kept[r];
+			}
+			if (g.trace && buying && (int)(now / 3.0f) % 10 == 0) {
+				std::string list;
+				for (const Mission::Requisition& q : m.reqs)
+					list += " " + q.name + " " + std::to_string(q.got) + "/" + std::to_string(q.want);
+				g.log(GENERALS, "campaign %u requisition:%s, field engines %d; budget %.0f %.0f %.0f of %.0f %.0f %.0f", m.id, list.c_str(), m.fieldEngines,
+					m.funds[0], m.funds[1], m.funds[2], owed[0], owed[1], owed[2]);
+			}
+		}
+
+		// the list fulfilled: every unit ordered, and the field engines' budget there with a sapper
+		bool requisitioned(Government& g, const Mission& m, const std::vector<ServerGameObject*>& units) {
+			for (const Mission::Requisition& q : m.reqs)
+				if (q.name != "line" && q.got < q.want)
+					return false;
+			// (the field engines built at the muster: none left to lay, no foundation standing)
+			(void)g; (void)units;
+			return m.fieldEngines <= 0 && m.foundations.empty();
+		}
+
+		// The siege camp: the campaign stops "campDist" (170) m short of its target, its sappers build
+		// the field engines there from its budget (a Trebuchet first where researched and affordable, else
+		// Battering Rams), the engines built join it, and it fights what comes to the camp. Then the
+		// assault (with all of them), when the engines are built or after "campTime" (300) s. True while
+		// it camps.
+		// The sappers' field work at `at` (the muster's rally, or a camp): the engines built there join the
+		// mission; with `lay` the sappers lay the field engines from its budget (a Trebuchet first where
+		// researched and affordable, else Battering Rams); an idle sapper builds a foundation another left
+		void fieldWork(Government& g, ServerGameObject* me, Mission& m, std::vector<ServerGameObject*>& units, const Vector3& at, bool lay) {
+			Server& srv = g.server;
+			const GameSet* gs = srv.gameSet.get();
+			AIController& ai = me->aiController;
+			// the foundations still standing
+			m.foundations.erase(std::remove_if(m.foundations.begin(), m.foundations.end(), [&](uint32_t id) {
+				ServerGameObject* f = srv.findObject(id);
+				return !f || f->deleted; }), m.foundations.end());
+			// the engines built at the camp join it
+			Walk(me, [&](ServerGameObject* u) {
+				if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER || ai.ministryUnits.count(u->id) || (u->flags & ServerGameObject::fTerminated))
+					return;
+				const std::string& n = u->blueprint->name;
+				if ((n == "Battering Ram" || n == "Trebuchet" || n == "Rocket Launcher") && (u->position - at).sqlen2xz() < 90.0f * 90.0f) {
+					m.units.push_back(u->id);
+					ai.ministryUnits.insert(u->id);
+					units.push_back(u);
+					g.board.report("war.fieldEngines", g.board.get("war.fieldEngines") + 1);
+					g.log(GENERALS, "campaign %u: a %s joins it", m.id, n.c_str());
+				}
+			});
+			std::vector<ServerGameObject*> sappers;
+			for (ServerGameObject* u : units)
+				if (u->blueprint->name == "Sapper")
+					sappers.push_back(u);
+			// the sappers lay the engines (from the budget: kept back from every other spender, not from
+			// the General's own)
+			if (lay && m.fieldEngines > 0)
+				for (ServerGameObject* s : sappers) {
+					if (m.fieldEngines <= 0)
+						break;
+					if (s->orderConfig.getCurrentOrder() && (s->position - at).sqlen2xz() < 60.0f * 60.0f) {
+						const std::string o = gs->orders.getString(s->orderConfig.getCurrentOrder()->blueprint->bpid);
+						if (o.rfind("Build", 0) == 0)
+							continue;
+					}
+					float kept[3];
+					for (int r = 0; r < 3; r++) {
+						kept[r] = ai.reserveWar[r];
+						ai.reserveWar[r] = std::max(0.0f, kept[r] - m.funds[r]);
+					}
+					std::vector<const char*> cmds;
+					if (Tune("fieldTrebuchet", 1.0f) > 0.0f)
+						cmds.push_back("Build Trebuchet");
+					cmds.push_back("Build Battering Ram");
+					ServerGameObject* f = LayEngine(g, s, at, 10.0f, 50.0f, cmds);
+					for (int r = 0; r < 3; r++)
+						ai.reserveWar[r] = kept[r];
+					if (!f)
+						break;
+					float c[3];
+					CostOf(f->blueprint, c);
+					for (int r = 0; r < 3; r++) {
+						m.funds[r] = std::max(0.0f, m.funds[r] - c[r]);
+						ai.reserveWar[r] = std::max(0.0f, ai.reserveWar[r] - c[r]);
+					}
+					m.foundations.push_back(f->id);
+					m.fieldEngines--;
+				}
+			// an idle sapper builds a foundation another left
+			if (!m.foundations.empty()) {
+				const int build = gs->orders.names.getIndex("Build");
+				for (ServerGameObject* s : sappers)
+					if (!s->orderConfig.getCurrentOrder() && build >= 0)
+						if (ServerGameObject* f = srv.findObject(m.foundations.front()))
+							s->orderConfig.addOrder(&gs->orders[build], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, f);
+			}
+		}
+
+		// The siege camp, for engines still to build when the campaign marched (the muster builds them
+		// now): it stops "campDist" (250) m short of its target, its sappers build them there, and it
+		// fights what comes to the camp. Then the assault (with all of them), when the engines are built
+		// or after "campTime" (240) s. True while it camps. (At 170 m the Keep's defenders came out: 14 of
+		// 20 died in the 5 minutes, the sapper too, and no engine was built)
+		bool camp(Government& g, ServerGameObject* me, Mission& m, std::vector<ServerGameObject*>& units, ServerGameObject* target, float now) {
+			const Vector3 at(m.cx, 0, m.cz);
+			int near = 0;
+			for (ServerGameObject* u : units)
+				near += (u->position - at).sqlen2xz() < 60.0f * 60.0f;
+			const bool arrived = near * 10 >= (int)units.size() * 6;
+			std::vector<ServerGameObject*> sappers, others;
+			for (ServerGameObject* u : units)
+				(u->blueprint->name == "Sapper" ? sappers : others).push_back(u);
+			if (sappers.empty())
+				m.fieldEngines = 0;
+			fieldWork(g, me, m, units, at, arrived);
+			// the camp defends itself
+			const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, at, 80.0f, false);
+			if (!enemies.empty())
+				for (ServerGameObject* u : others)
+					if (!u->orderConfig.getCurrentOrder() || (u->position - at).sqlen2xz() > 100.0f * 100.0f)
+						if (ServerGameObject* e = AIUtil::NearestReachable(u, enemies))
+							AIUtil::Attack({ u }, e);
+			const bool built = m.fieldEngines <= 0 && m.foundations.empty();
+			if (!target || built || now > m.campUntil) {
+				m.campUntil = 0.0f;
+				m.fieldEngines = 0;
+				for (float& f : m.funds)
+					f = 0.0f;
+				KeepBudgets(g, me);
+				m.stateSince = now;
+				m.startUnits = (int)units.size();
+				int engines = 0;
+				for (ServerGameObject* u : units)
+					engines += IsSiegeName(u->blueprint->name);
+				g.log(GENERALS, "campaign %u breaks camp%s: %zu units, %d engines; %s", m.id, built ? "" : " (time)", units.size(), engines, Composition(units).c_str());
+				if (target && AIUtil::Launch(me, units, target))
+					g.log(GENERALS, "mission %u out: a wave of %zu at %s %u", m.id, units.size(), target->blueprint->name.c_str(), target->id);
+				return false;
+			}
+			// on the way: they walk to the camp
+			if (!arrived)
+				for (ServerGameObject* u : units)
+					if (!u->orderConfig.getCurrentOrder())
+						AIUtil::Hold(me, { u }, at, nullptr);
+			return true;
+		}
+
 		// a mission's step; its end ("done", "lost", "gave up", "too long") or null while it goes on
 		const char* command(Government& g, ServerGameObject* me, Mission& m, float now) {
 			Server& srv = g.server;
@@ -1131,15 +1531,32 @@ namespace {
 				target = nullptr;
 			if (m.state == Mission::ASSEMBLING) {
 				// all there; or after a minute 60% of them, after two half; after three it gives up
-				const int have = (int)units.size();
+				int have = (int)units.size();
 				// (B: a campaign musters longer: 70 % after 8 minutes, half (at least 12) after 10, else it gives up)
 				int engines = 0;
 				for (ServerGameObject* u : units)
 					engines += u->blueprint->name != "Sapper" && (IsSiegeName(u->blueprint->name) || (!(MinOff() & 524288) && UnitRole(srv.gameSet.get(), u->blueprint) == ROLE_ENGINE));
+				// (the requisition's field engines: the sappers build them at the rally while the army gathers,
+				// from the budget, once it covers one, and the army marches with them; a sapper with the
+				// mission near the rally lays them)
+				if (m.kind == Mission::CAMPAIGN && (m.fieldEngines > 0 || !m.foundations.empty())) {
+					ServerGameObject* palace = AIUtil::Palace(me);
+					const Vector3 from = palace ? palace->position : Centre(units);
+					Vector3 dir = Vector3(m.tx, 0, m.tz) - from;
+					dir.y = 0;
+					const float len = dir.len2xz();
+					const Vector3 rally = len > 1.0f ? from + dir * (std::min(60.0f, len * 0.5f) / len) : from;
+					bool sapperThere = false;
+					for (ServerGameObject* u : units)
+						sapperThere |= u->blueprint->name == "Sapper" && (u->position - rally).sqlen2xz() < 80.0f * 80.0f;
+					fieldWork(g, me, m, units, rally, sapperThere);
+					have = (int)units.size();
+				}
 				// (the column by the character, not the board: the board's value came a think after the campaign
 				// was given, read as 0, and every campaign went out at once without one)
 				const int column = (int)Tune("campaignEngines", 1.0f) + (g.personality.siege > 0.5f ? 1 : 0);
-				const bool columnReady = m.kind != Mission::CAMPAIGN || engines >= column || now - m.since > 480.0f;
+				const bool columnReady = m.kind != Mission::CAMPAIGN || now - m.since > 480.0f
+					|| (Tune("requisition", 1.0f) > 0.0f ? requisitioned(g, m, units) : engines >= column);
 				const bool ready = m.kind == Mission::CAMPAIGN
 					? (have >= m.want && columnReady) || (now - m.since > 480.0f && have >= std::max(1, m.want * 7 / 10)) || (now - m.since > 600.0f && have >= std::max(12, m.want / 2))
 					: have >= m.want || (now - m.since > 60.0f && have >= std::max(1, m.want * 6 / 10))
@@ -1232,6 +1649,27 @@ namespace {
 				m.kills0 = KillsOf(srv, m);
 				g.log(GENERALS, "mission %u army: %s", m.id, Composition(units).c_str());
 				const bool attack = m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::CAMPAIGN;
+				if (m.kind == Mission::CAMPAIGN && m.fieldEngines > 0 && target && !m.landed) {
+					bool sapper = false;
+					for (ServerGameObject* u : units)
+						sapper |= u->blueprint->name == "Sapper";
+					if (sapper) {
+						ServerGameObject* palace = AIUtil::Palace(me);
+						const Vector3 from = palace ? palace->position : Centre(units);
+						Vector3 dir = target->position - from;
+						dir.y = 0;
+						const float len = dir.len2xz();
+						const float back = std::min(Tune("campDist", 250.0f), len * 0.5f);
+						const Vector3 c = len > 1.0f ? target->position - dir * (back / len) : from;
+						m.cx = c.x;
+						m.cz = c.z;
+						m.campUntil = now + Tune("campTime", 240.0f);
+						AIUtil::Hold(me, units, c, nullptr);
+						g.log(GENERALS, "mission %u out: %zu to a siege camp at (%.0f, %.0f), %.0f m short of %s %u, %d engines to build", m.id, units.size(), c.x, c.z, back,
+							target->blueprint->name.c_str(), target->id, m.fieldEngines);
+						return nullptr;
+					}
+				}
 				if (attack && target && AIUtil::Launch(me, units, target))
 					g.log(GENERALS, "mission %u out: a wave of %zu at %s %u", m.id, units.size(), target->blueprint->name.c_str(), target->id);
 				else {
@@ -1374,6 +1812,8 @@ namespace {
 				m.want = (int)units.size() + std::max(4, m.startUnits / 2);
 				g.log(GENERALS, "mission %u asks for reinforcements: %d more", m.id, m.want - (int)units.size());
 			}
+			if (m.campUntil > 0.0f && camp(g, me, m, units, target, now))
+				return nullptr;
 			switch (m.kind) {
 			case Mission::SCOUT: {
 				ServerGameObject* e = srv.findObject(m.enemy);
