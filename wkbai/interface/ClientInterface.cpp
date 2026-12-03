@@ -1945,20 +1945,24 @@ static float SwimSurface(Client* client, const Vector3& at)
 		return NAN;
 	const int tx = (int)std::floor(at.x / 5.0f), tz = (int)std::floor(at.z / 5.0f);
 	const float rise = client->environmentActive ? client->environment.waterRise : 0.0f;
-	if (const auto* tile = t->getPlayableTile(tx, tz); tile && tile->fullOfWater)
-		return tile->waterLevel + rise;
-	if (rise <= 0.05f)
-		return NAN;
 	static const Terrain* of = nullptr;
-	static std::unordered_map<int64_t, float> flood;
+	static std::unordered_map<int64_t, std::pair<float, float>> flood;
+	static std::vector<float> scale; // (FloodRiseScale: none at the open sea)
 	if (of != t) {
 		of = t;
 		flood.clear();
+		scale = FloodRiseScale(t);
 		for (const FloodLand& f : FindFloodLand(t))
-			flood[(int64_t)f.z << 32 | (uint32_t)f.x] = f.water;
+			flood[(int64_t)f.z << 32 | (uint32_t)f.x] = { f.water, f.riseScale };
 	}
+	if (const auto* tile = t->getPlayableTile(tx, tz); tile && tile->fullOfWater) {
+		const size_t i = (size_t)(tz + (int)t->edge) * t->width + tx + (int)t->edge;
+		return tile->waterLevel + rise * (i < scale.size() ? scale[i] : 1.0f);
+	}
+	if (rise <= 0.05f)
+		return NAN;
 	auto it = flood.find((int64_t)tz << 32 | (uint32_t)tx);
-	return it != flood.end() ? it->second + rise : NAN;
+	return it != flood.end() ? it->second.first + rise * it->second.second : NAN;
 }
 
 // SHEAR_MODEL: a world-space shear that keeps the model upright but lifts each vertex by the

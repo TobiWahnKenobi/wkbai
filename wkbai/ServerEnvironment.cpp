@@ -485,7 +485,7 @@ ServerEnvironment::CurrentAt ServerEnvironment::currentAtTile(int ti) const
 	const bool flood = rise >= FLOOD_RISE;
 	if (f.water) {
 		c.water = true;
-		c.metres = f.depth * 0.02f + std::max(rise, 0.0f);
+		c.metres = f.depth * 0.02f + std::max(rise, 0.0f) * (ti < (int)riseScale.size() ? riseScale[ti] : 1.0f);
 		// (the tide's water lower: Tide.h; a flat the ebb has left is no water)
 		if (const Terrain* t = Server::instance ? Server::instance->terrain : nullptr; t && t->tide && gridW > 0) {
 			c.metres += t->tideOffset(t->edge + ti % gridW, t->edge + ti / gridW);
@@ -498,7 +498,7 @@ ServerEnvironment::CurrentAt ServerEnvironment::currentAtTile(int ti) const
 		const int fi = ti < (int)floodIndex.size() ? floodIndex[ti] : -1;
 		if (fi < 0 || !flood)
 			return c;
-		c.metres = floodTiles[fi].water + rise - floodTiles[fi].ground;
+		c.metres = floodTiles[fi].water + rise * floodTiles[fi].scale - floodTiles[fi].ground;
 		if (c.metres <= 0.3f)
 			return c;
 		c.depth = DEPTH_FLOOD;
@@ -698,7 +698,7 @@ void ServerEnvironment::applyCurrents(Server& server)
 				&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !o->blueprint->canWalkOnWater() && (hp < 0 || o->getItem(hp) > 0.0f)) {
 				CurrentAt here = c;
 				if (fi >= 0) {
-					here.metres = floodTiles[fi].water + state.waterRise - server.terrain->getHeight(o->position.x, o->position.z);
+					here.metres = floodTiles[fi].water + state.waterRise * floodTiles[fi].scale - server.terrain->getHeight(o->position.x, o->position.z);
 					if (here.metres <= 0.3f)
 						continue;
 				}
@@ -1663,6 +1663,7 @@ float ServerEnvironment::waterTarget() const
 	}
 	else if (state.ice > 0.5f)
 		target = std::min(target, 0.0f);
+	target = std::min(target, FLOOD_MAX_RISE);
 	if (forceWaterRise > -999.0f)
 		target = forceWaterRise;
 	return target;
@@ -1680,7 +1681,7 @@ float ServerEnvironment::floodDepthAt(const Vector3& p, float rise) const
 	if (p.x < 0 || p.z < 0 || tx >= gridW || tz >= gridH)
 		return 0.0f;
 	const int i = floodIndex[tz * gridW + tx];
-	return i < 0 ? 0.0f : std::max(0.0f, floodTiles[i].water + rise - floodTiles[i].ground);
+	return i < 0 ? 0.0f : std::max(0.0f, floodTiles[i].water + rise * floodTiles[i].scale - floodTiles[i].ground);
 }
 
 std::vector<Vector3> ServerEnvironment::firePositions() const
@@ -2040,9 +2041,16 @@ void ServerEnvironment::prepareFloods(Server& server)
 				}
 			}
 		}
+	{
+		const std::vector<float> all = FloodRiseScale(t);
+		riseScale.assign((size_t)w * h, 1.0f);
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++)
+				riseScale[(size_t)z * w + x] = all[(size_t)(z + (int)t->edge) * t->width + x + (int)t->edge];
+	}
 	for (const FloodLand& f : FindFloodLand(t)) {
 		floodIndex[f.z * w + f.x] = (int)floodTiles.size();
-		floodTiles.push_back({ f.z * w + f.x, f.water, f.ground });
+		floodTiles.push_back({ f.z * w + f.x, f.water, f.ground, f.riseScale });
 	}
 }
 
@@ -2090,7 +2098,7 @@ void ServerEnvironment::applyFloods(Server& server)
 		return;
 	static const std::vector<FloodTile> none;
 	for (const FloodTile& ft : state.waterRise < 0.1f ? none : floodTiles) {
-		const float depth = ft.water + state.waterRise - ft.ground;
+		const float depth = ft.water + state.waterRise * ft.scale - ft.ground;
 		if (depth <= 0.1f)
 			continue;
 		stats.floodedTiles++;
@@ -2113,7 +2121,7 @@ void ServerEnvironment::applyFloods(Server& server)
 			for (const auto& ref : tile.objList)
 				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
 					&& !o->blueprint->canWalkOnWater() && waterHardiness(o->blueprint) != WATER_UNHARMED) {
-					const float here = ft.water + state.waterRise - server.terrain->getHeight(o->position.x, o->position.z);
+					const float here = ft.water + state.waterRise * ft.scale - server.terrain->getHeight(o->position.x, o->position.z);
 					const uint8_t k = kindOf(o->blueprint);
 					if (k == K_UNDEAD && here > 0.5f)
 						hits.push_back({ o, 0.1f, "drowned" });
@@ -2125,7 +2133,7 @@ void ServerEnvironment::applyFloods(Server& server)
 		simTraceCountdown = 30;
 		size_t withBuilding = 0, withObjects = 0;
 		for (const FloodTile& ft : floodTiles)
-			if (ft.water + state.waterRise - ft.ground > 0.1f) {
+			if (ft.water + state.waterRise * ft.scale - ft.ground > 0.1f) {
 				withBuilding += server.tiles[ft.tile].building.objid != 0;
 				withObjects += !server.tiles[ft.tile].objList.empty();
 			}

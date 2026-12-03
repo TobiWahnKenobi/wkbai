@@ -210,7 +210,12 @@ std::vector<uint8_t> OpenSeaTiles(Terrain* t);
 // down the cliff below a lake that ends in a waterfall); a tile reached from several waters takes
 // the highest. Playable tile coordinates, the water's level, the ground at the tile's middle and
 // at its lowest corner; in row order.
-struct FloodLand { int x, z; float water, ground, low; };
+// The most a flood rises over a water's normal level (ServerEnvironment::waterTarget holds it
+// there): the land it floods lies up to that over the water (FindFloodLand), the drawn flood's banks
+// and rings reach that high. They had stopped at 2 m, heavy spring rain had risen 3 m and more, the
+// water past the last ring standing in tile blocks (the user's flood play test of 17.9, 2026-12-03)
+constexpr float FLOOD_MAX_RISE = 4.0f;
+struct FloodLand { int x, z; float water, ground, low, riseScale; }; // (riseScale: FloodRiseScale, the share of the rise it takes)
 std::vector<FloodLand> FindFloodLand(const Terrain* t);
 // Per tile of the terrain (its edges included): water a flood raises (1). Never the open sea
 // (OpenSeaTiles). Without designed waterways, all other water. With them, the water along them,
@@ -218,6 +223,12 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t);
 // beside the risen flood, staircases along its shores, the user's flood play test of 17.9,
 // 2026-12-02); a pond not at all.
 std::vector<uint8_t> FloodRisingWater(const Terrain* t);
+// Per tile of the terrain (its edges included): the share of a flood's rise the water there takes,
+// 0 to 1. Toward the open sea, which never rises, the rise runs out: 0 at the sea, the whole of it
+// 16 tiles away or 4 m over the sea's level. A river's flood had spread over the sandbanks of its
+// mouth at its risen level, metres over the sea beside them (the user's flood play test of 17.9,
+// 2026-12-03: "Even flooded I see the ground of the blending area between sea and river").
+std::vector<float> FloodRiseScale(const Terrain* t);
 
 // The sun worked out from the clock: towards it, how strong, its colour, the sky's
 struct SunState {

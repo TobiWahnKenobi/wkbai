@@ -550,6 +550,51 @@ std::vector<uint8_t> FloodRisingWater(const Terrain* t)
 	return out;
 }
 
+// (FloodRiseScale's walk: each tile's steps from the open sea, -1 beyond its reach, and the sea's
+// level it was reached from)
+static constexpr int FLOOD_SEA_REACH = 16;
+static constexpr float FLOOD_SEA_HEIGHT = 4.0f;
+static void FloodSeaWalk(const Terrain* t, std::vector<int>& steps, std::vector<float>& level)
+{
+	const int W = (int)t->width, H = (int)t->height;
+	const std::vector<uint8_t> sea = t->seaTiles.size() == (size_t)W * H ? t->seaTiles : OpenSeaTiles(const_cast<Terrain*>(t));
+	steps.assign((size_t)W * H, -1);
+	level.assign((size_t)W * H, 0.0f);
+	std::vector<size_t> front;
+	for (size_t i = 0; i < sea.size(); i++)
+		if (sea[i]) {
+			steps[i] = 0;
+			level[i] = t->getTile((int)(i % W), (int)(i / W))->waterLevel;
+			front.push_back(i);
+		}
+	for (int step = 1; step < FLOOD_SEA_REACH && !front.empty(); step++) {
+		std::vector<size_t> next;
+		for (const size_t i : front) {
+			const int x = (int)(i % W), z = (int)(i / W);
+			const int nx[4] = { x + 1, x - 1, x, x }, nz[4] = { z, z, z + 1, z - 1 };
+			for (int k = 0; k < 4; k++) {
+				if (nx[k] < 0 || nz[k] < 0 || nx[k] >= W || nz[k] >= H)
+					continue;
+				const size_t j = (size_t)nz[k] * W + nx[k];
+				if (steps[j] >= 0)
+					continue;
+				steps[j] = step;
+				level[j] = level[i];
+				next.push_back(j);
+			}
+		}
+		front.swap(next);
+	}
+}
+
+// the share of the rise at a tile steps from the sea, its water (or ground) h over the sea's level
+static float FloodSeaShare(int steps, float h, float seaLevel)
+{
+	if (steps < 0)
+		return 1.0f;
+	return std::max((float)steps / (float)FLOOD_SEA_REACH, std::clamp((h - seaLevel) / FLOOD_SEA_HEIGHT, 0.0f, 1.0f));
+}
+
 std::vector<FloodLand> FindFloodLand(const Terrain* t)
 {
 	std::vector<FloodLand> out;
@@ -569,7 +614,10 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 		}
 	const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
 	const std::vector<uint8_t> rising = FloodRisingWater(t);
-	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < 4.0f && ground[i] - lvl > -1.5f; };
+	std::vector<int> seaSteps;
+	std::vector<float> seaLevel;
+	FloodSeaWalk(t, seaSteps, seaLevel);
+	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < FLOOD_MAX_RISE && ground[i] - lvl > -1.5f; };
 	std::deque<int> queue;
 	// the shores: land beside water
 	for (int z = 0; z < h; z++)
@@ -709,8 +757,26 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 				continue;
 			const float low = std::min({ t->getVertex(t->edge + x, t->edge + z), t->getVertex(t->edge + x + 1, t->edge + z),
 				t->getVertex(t->edge + x, t->edge + z + 1), t->getVertex(t->edge + x + 1, t->edge + z + 1) });
-			out.push_back({ x, z, level[i], ground[i], low });
+			// (its share of the rise by its own water's level over the sea's)
+			const size_t ti = (size_t)(z + (int)t->edge) * t->width + x + (int)t->edge;
+			out.push_back({ x, z, level[i], ground[i], low, FloodSeaShare(seaSteps[ti], level[i], seaLevel[ti]) });
 		}
+	return out;
+}
+
+std::vector<float> FloodRiseScale(const Terrain* t)
+{
+	std::vector<int> steps;
+	std::vector<float> level;
+	FloodSeaWalk(t, steps, level);
+	const int W = (int)t->width;
+	std::vector<float> out(steps.size(), 1.0f);
+	for (size_t i = 0; i < out.size(); i++) {
+		const int x = (int)(i % W), z = (int)(i / W);
+		const TerrainTile* tile = t->getTile(x, z);
+		const float h = tile->fullOfWater ? tile->waterLevel : std::min({ t->getVertex(x, z), t->getVertex(x + 1, z), t->getVertex(x, z + 1), t->getVertex(x + 1, z + 1) });
+		out[i] = steps[i] == 0 ? 0.0f : FloodSeaShare(steps[i], h, level[i]);
+	}
 	return out;
 }
 
