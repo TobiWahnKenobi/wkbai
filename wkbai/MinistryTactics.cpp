@@ -403,11 +403,37 @@ int TrainByCounters(Government& g)
 		}
 		siegeOwn = have[ROLE_ENGINE];
 	}
+	// (the column saves: while a campaign musters short of engines with an Armoury standing, no line
+	// soldiers, so the 200 food of a Mangonel comes together: the trainers list leaves out what can't be
+	// paid, the food stood at 0-50 and the Armoury never showed. OFF by default (columnSaves=1 on): four
+	// long games, still 0-3 engines, and Belisar lost Fortress at minute 80 without the soldiers)
+	bool saving = false;
+	if (specialists && column > 0 && short_ == 0 && have[ROLE_ENGINE] < want[ROLE_ENGINE] && Tune("columnSaves", 0.0f) > 0.0f) {
+		std::vector<ServerGameObject*> todo{ me };
+		while (!todo.empty() && !saving) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [t, children] : o->children)
+				for (CommonGameObject* ch : children) {
+					auto* u = (ServerGameObject*)ch;
+					if (u->deleted || u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+						continue;
+					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+						saving |= u->blueprint->name == "Armoury Stone";
+					else
+						todo.push_back(u);
+				}
+		}
+		if (saving)
+			g.board.report("war.columnSaving", now);
+	}
 	int ordered = 0;
 	// (while a campaign musters, the buildings that offer an engine under its want first: with A1 the
 	// loop stopped after the army's few at the first barracks, and the siege column was never trained:
 	// 1-3 engines in 150 minutes)
 	auto trainers = AIUtil::Trainers(me, false);
+	if (column > 0 && !specialists)
+		g.log(WAR, "siege column: the specialists are off");
 	if (specialists && column > 0) {
 		auto offers = [&](const std::vector<std::string>& names) {
 			for (const std::string& n : names) {
@@ -418,6 +444,16 @@ int TrainByCounters(Government& g)
 			return false;
 		};
 		const auto mid = std::stable_partition(trainers.begin(), trainers.end(), [&](const auto& t) { return offers(t.second); });
+		{
+			static float lastLog = -1000.0f;
+			if (now - lastLog > 30.0f) {
+				lastLog = now;
+				std::string list;
+				for (const auto& [tb, names] : trainers)
+					list += tb->blueprint->name + (offers(names) ? "* " : " ");
+				g.log(WAR, "siege column: engines %d of %d, sappers %d, short %d; trainers %s", have[ROLE_ENGINE], want[ROLE_ENGINE], sappers, short_, list.c_str());
+			}
+		}
 		// (and only there while the guard isn't short: the soldiers trained after spent the gold and
 		// wood, and no engine was afforded in a campaign's 8 minutes)
 		if (mid != trainers.begin() && short_ == 0 && Tune("columnSaves", 1.0f) > 0.0f)
@@ -432,6 +468,8 @@ int TrainByCounters(Government& g)
 			const bool big = name.find("Abaddon") != std::string::npos || name.find("Michael") != std::string::npos || name.find("Archangel") != std::string::npos;
 			const int role = specialists ? RoleOf(gs, type) : ROLE_NONE;
 			const bool special = role != ROLE_NONE && role != ROLE_LINE;
+			if (saving && role != ROLE_ENGINE)
+				continue;
 			if (specialists && special) {
 				if (have[role] >= want[role])
 					continue;

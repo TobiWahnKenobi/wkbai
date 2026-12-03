@@ -195,7 +195,16 @@ namespace {
 			ServerGameObject* palace = AIUtil::Palace(me);
 			const float wood = me->getItem(Tags::PDITEM_WOOD), gold = me->getItem(Tags::PDITEM_GOLD), food = me->getItem(Tags::PDITEM_FOOD);
 			SrvScriptContext ctx{ &srv, handler };
-			for (const auto& req : plan->buildingRequirements) {
+			// (the castle work: the Armoury, where the engines are trained, first from minute "armouryFrom"
+			// (15), ahead of a campaign at 25; in the plan's order it came at minute 60-100 and no
+			// campaign had an engine; WKB_MINTUNE armouryFrom=100000 off)
+			std::vector<const std::remove_reference_t<decltype(plan->buildingRequirements[0])>*> reqs;
+			for (const auto& req : plan->buildingRequirements)
+				reqs.push_back(&req);
+			if (g.played() > Tune("armouryFrom", 900.0f))
+				std::stable_partition(reqs.begin(), reqs.end(), [](const auto* r) { return r->bpBuilding && _stricmp(r->bpBuilding->name.c_str(), "Armoury Stone") == 0; });
+			for (const auto* reqp : reqs) {
+				const auto& req = *reqp;
 				const GameObjBlueprint* bp = req.bpBuilding;
 				const GameObjBlueprint* fbp = bp ? gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, bp->name + " Foundation") : nullptr;
 				const int cmd = bp ? gs->commands.names.getIndex("Build " + bp->name) : -1;
