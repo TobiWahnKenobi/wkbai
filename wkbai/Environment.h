@@ -212,11 +212,11 @@ std::vector<uint8_t> OpenSeaTiles(Terrain* t);
 // at its lowest corner; in row order.
 struct FloodLand { int x, z; float water, ground, low; };
 std::vector<FloodLand> FindFloodLand(const Terrain* t);
-// Per tile of the terrain (its edges included): water a flood raises (1). Without designed
-// waterways, all water. With them, the water along them, and all of a lake one runs through
-// (a lake the river ran through had stayed at its level beside the risen flood, staircases
-// along its shores, the user's flood play test of 17.9, 2026-12-02); a pond not at all, the
-// open sea (OpenSeaTiles) only along a waterway.
+// Per tile of the terrain (its edges included): water a flood raises (1). Never the open sea
+// (OpenSeaTiles). Without designed waterways, all other water. With them, the water along them,
+// and all of a lake one runs through (a lake the river ran through had stayed at its level
+// beside the risen flood, staircases along its shores, the user's flood play test of 17.9,
+// 2026-12-02); a pond not at all.
 std::vector<uint8_t> FloodRisingWater(const Terrain* t);
 
 // The sun worked out from the clock: towards it, how strong, its colour, the sky's

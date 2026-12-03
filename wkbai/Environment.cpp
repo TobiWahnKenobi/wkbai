@@ -511,9 +511,11 @@ std::vector<uint8_t> FloodRisingWater(const Terrain* t)
 				continue;
 			// (the open sea never: it had flooded its bays where a waterway's line ran out to sea,
 			// the user's flood play test of 17.9, 2026-12-02: "ocean bays suddenly spawn flood
-			// without a river being there")
+			// without a river being there"; on a map without designed waterways too: risen, its
+			// coast had followed its tiles' outline, steps all along it, the user's flood play
+			// test of 17.9, 2026-12-03, Forking River: "NO staircases")
 			if (sea[i0]) {
-				out[i0] = all ? 1 : 0;
+				out[i0] = 0;
 				continue;
 			}
 			bool way = false;
