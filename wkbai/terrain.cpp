@@ -45,7 +45,7 @@ float Terrain::getSmoothHeight(float ipx, float ipz) const
 	const int ix = (int)std::floor(gx), iz = (int)std::floor(gz);
 	const float fx = gx - ix, fz = gz - iz;
 	auto at = [&](int x, int z) {
-		return getVertex(std::clamp(x, 0, (int)width), std::clamp(z, 0, (int)height));
+		return getDrawnVertex(std::clamp(x, 0, (int)width), std::clamp(z, 0, (int)height));
 	};
 	// (kept between its two middle points, as the tessellated terrain's shader: no overshoot at a
 	// cliff's edge, the bumps along every cliff top; step 17.9)

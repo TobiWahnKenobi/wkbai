@@ -1266,7 +1266,9 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	const float floodMark = Depth > 1250 ? 1500 : Depth > 500 ? 1000 : 0;
 	output.Flood = floodMark == 1500 ? 2 : floodMark > 0 ? 1 : 0;
 	Depth -= floodMark;
-	const float ground = Pos.y - Depth;
+	// (where the terrain is tessellated, the ground as drawn there: its banks smoothed,
+	// SmoothDrawnBanks; the water's corners are held under that)
+	const float ground = TessParams.x != 0 ? GridHeight((int2)round(Pos.xz / 5 + TessParams.w)) : Pos.y - Depth;
 	// (a flood raises the level water, not a river running down a slope: risen there it had
 	// filled its narrow channel up to its pinned banks, per-tile diamonds and cuts down the
 	// stream, the user's play test 7 of 17.9, 2026-11-29: "This slope is still fucked up")
@@ -3489,6 +3491,78 @@ static constexpr float BLOB_TEXELS_PER_UNIT = 2.0f;
 // triangles (the user's play test 5 of 17.9, 2026-11-29: "patches where rectangular or triangle
 // shapes show").
 static bool BankTile(const Terrain* terrain, int x, int z, float s[4], float g[4]);
+
+// The water's banks smoothed where the terrain is tessellated (Terrain::drawnVertices: the height
+// texture and getSmoothHeight, which the units stand on there): the vertices within three tiles
+// of level water and within 3.5 m of its level, blurred (1-2-1, three passes, the heights about
+// them kept within 3.5 m of the water), fully within a tile of it, less farther out (the risen
+// water's line lies up the bank). On the original maps the
+// banks were carved in the tiles' steps, every waterline along them a staircase, dry or flooded
+// (the user's flood play test of 17.9, 2026-12-03: "Yes, smooth them too", "wont terrain
+// tesselation take care of that?"). Cliff tops and the beds stay; the game's heights too.
+static void SmoothDrawnBanks(const Terrain* t)
+{
+	if (std::getenv("WKB_NO_BANK_SMOOTH")) { // (tests: the banks as they are)
+		t->drawnVertices.clear();
+		return;
+	}
+	const int VW = (int)t->width + 1, VH = (int)t->height + 1;
+	std::vector<float> h((size_t)VW * VH), level((size_t)VW * VH, 1e30f), weight((size_t)VW * VH, 0.0f);
+	for (int z = 0; z < VH; z++)
+		for (int x = 0; x < VW; x++)
+			h[(size_t)z * VW + x] = t->getVertex(x, z);
+	// (each vertex: the level water nearest it, within two tiles; sloped water and falls not)
+	for (int z = 0; z < VH; z++)
+		for (int x = 0; x < VW; x++) {
+			int best = 99;
+			float lv = 1e30f;
+			for (int dz = -4; dz <= 3; dz++)
+				for (int dx = -4; dx <= 3; dx++) {
+					const TerrainTile* tile = t->getTile(x + dx, z + dz);
+					if (!tile || !tile->fullOfWater || tile->slopedWater)
+						continue;
+					// (the tile's distance from the vertex: 0 when the vertex is its corner)
+					const int d = std::max(std::max(dx < -1 ? -1 - dx : dx > 0 ? dx : 0, 0), std::max(dz < -1 ? -1 - dz : dz > 0 ? dz : 0, 0));
+					if (d < best || (d == best && tile->waterLevel < lv))
+						best = d, lv = tile->waterLevel;
+				}
+			const size_t i = (size_t)z * VW + x;
+			if (best <= 3 && std::abs(h[i] - lv) < 3.5f) {
+				level[i] = lv;
+				weight[i] = best <= 1 ? 1.0f : best == 2 ? 0.6f : 0.3f;
+			}
+		}
+	std::vector<float> out = h;
+	bool any = false;
+	for (size_t i = 0; i < weight.size(); i++)
+		any = any || weight[i] > 0.0f;
+	if (any) {
+		std::vector<float> a = h, b = h;
+		for (int pass = 0; pass < 3; pass++) {
+			for (int z = 0; z < VH; z++)
+				for (int x = 0; x < VW; x++) {
+					const size_t i = (size_t)z * VW + x;
+					if (weight[i] <= 0.0f)
+						continue;
+					const float lv = level[i];
+					float sum = 0.0f, wsum = 0.0f;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const int ax = std::clamp(x + dx, 0, VW - 1), az = std::clamp(z + dz, 0, VH - 1);
+							const float k = (dx ? 1.0f : 2.0f) * (dz ? 1.0f : 2.0f);
+							sum += k * std::clamp(a[(size_t)az * VW + ax], lv - 3.5f, lv + 3.5f);
+							wsum += k;
+						}
+					b[i] = sum / wsum;
+				}
+			a = b;
+		}
+		for (size_t i = 0; i < out.size(); i++)
+			if (weight[i] > 0.0f)
+				out[i] = h[i] + (a[i] - h[i]) * weight[i];
+	}
+	t->drawnVertices = any ? out : std::vector<float>();
+}
 // Ground a flood at a level may lie on: none of it falling more than 1.5 m under that level (as
 // the game's flood land: FindFloodLand). On a mountainside beside a stream, the flood had stood as
 // a flat plate out over the slope falling away, its edge in the air (the user's play test 9 of
@@ -4443,10 +4517,11 @@ void DiligentEnhancedTerrainRenderer::init()
 
 	// The vertex heights, for the tessellated terrain (updateHeights writes them again)
 	{
+		SmoothDrawnBanks(terrain);
 		std::vector<float> heights((size_t)(terrain->width + 1) * (terrain->height + 1));
 		for (int z = 0; z <= (int)terrain->height; z++)
 			for (int x = 0; x <= (int)terrain->width; x++)
-				heights[(size_t)z * (terrain->width + 1) + x] = terrain->getVertex(x, z);
+				heights[(size_t)z * (terrain->width + 1) + x] = terrain->getDrawnVertex(x, z);
 		TextureDesc hdesc;
 		hdesc.Name = "Terrain heights";
 		hdesc.Type = RESOURCE_DIM_TEX_2D;
@@ -5694,10 +5769,11 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 		return false;
 	dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, 0, size, trnVertices.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	if (_impl->heightMap) {
+		SmoothDrawnBanks(terrain);
 		std::vector<float> heights((size_t)(terrain->width + 1) * (terrain->height + 1));
 		for (int z = 0; z <= (int)terrain->height; z++)
 			for (int x = 0; x <= (int)terrain->width; x++)
-				heights[(size_t)z * (terrain->width + 1) + x] = terrain->getVertex(x, z);
+				heights[(size_t)z * (terrain->width + 1) + x] = terrain->getDrawnVertex(x, z);
 		Box box{ 0, (Uint32)(terrain->width + 1), 0, (Uint32)(terrain->height + 1) };
 		TextureSubResData sub{ heights.data(), (Uint64)(terrain->width + 1) * 4 };
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
@@ -5755,6 +5831,11 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 		for (int z = vz0; z <= vz1; z++)
 			for (int x = vx0; x <= vx1; x++)
 				heights[i++] = terrain->getVertex(x, z);
+		// (an edit: its vertices drawn as they are, until the whole map's heights are written again)
+		if (terrain->drawnVertices.size() == (size_t)(terrain->width + 1) * (terrain->height + 1))
+			for (int z = vz0; z <= vz1; z++)
+				for (int x = vx0; x <= vx1; x++)
+					terrain->drawnVertices[(size_t)z * (terrain->width + 1) + x] = terrain->getVertex(x, z);
 		Box box{ (Uint32)vx0, (Uint32)(vx1 + 1), (Uint32)vz0, (Uint32)(vz1 + 1) };
 		TextureSubResData sub{ heights.data(), (Uint64)(vx1 - vx0 + 1) * 4 };
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
