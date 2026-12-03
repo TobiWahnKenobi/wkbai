@@ -744,6 +744,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// network()'s filter: a guest with no player only joins and talks, one turned away nothing,
 	// nobody plays while the players load
 	bool acceptsMessage(int clientIndex, uint8_t type) const;
+	// a spectator's client in a running game (its chat goes to the watchers only)
+	bool spectatorInGame(int clientIndex) const;
+	// a spectator's chat line to every spectator only (the host relays it; lockstep: 'X', no turn)
+	void spectatorChat(const std::string& text);
 	// a guest's orders reach only its own player's objects (the host's any)
 	bool clientControls(int clientIndex, uint32_t objectId);
 

@@ -4652,10 +4652,13 @@ void ClientInterface::chatFrame()
 	if (chatLines.size() > 50)
 		chatLines.erase(chatLines.begin(), chatLines.end() - 50);
 	// test runs: "lobbyTest": { ..., "gameChat": "<text>" } says it once the game has run 3 seconds
-	if (static bool said = false; !said && client->timeManager.currentTime > 3.0f && client->serverLink) {
+	// (one taking a spectator's place, "takeSeat": 0, once it watches: its line to the spectators)
+	static bool said = false;
+	const nlohmann::json lobbyTest = said ? nlohmann::json() : g_settings.value("lobbyTest", nlohmann::json::object());
+	if (!said && client->timeManager.currentTime > 3.0f && client->serverLink && (lobbyTest.value("takeSeat", -1) != 0 || client->spectator)) {
 		said = true;
-		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
-			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		if (const std::string text = lobbyTest.value("gameChat", std::string()); !text.empty())
+			client->sendMessage(g_settings.value("playerName", std::string("Player")) + (client->spectator ? " (spectators): " : ": ") + text);
 		// "gameChatAllies": the same, to the allies only
 		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatAllies", std::string()); !text.empty())
 			client->sendMessage("\x01" + g_settings.value("playerName", std::string("Player")) + " (to allies): " + text);
@@ -4672,11 +4675,13 @@ void ClientInterface::chatFrame()
 		else if (enter) {
 			// to the allies: "\x01" first, which the server takes off (Server: NETSRVMSG_TEST)
 			const std::string name = g_settings.value("playerName", std::string("Player"));
+			// a spectator's: to the spectators only (the host relays it: Server::spectatorChat)
 			if (chatInput[0] && client->serverLink)
-				client->sendMessage(chatAllies ? "\x01" + name + " (to allies): " + chatInput : name + ": " + chatInput);
+				client->sendMessage(client->spectator ? name + " (spectators): " + chatInput
+					: chatAllies ? "\x01" + name + " (to allies): " + chatInput : name + ": " + chatInput);
 			chatOpen = false;
 		}
-		else if (g_keyPressed[SDL_SCANCODE_TAB]) {
+		else if (g_keyPressed[SDL_SCANCODE_TAB] && !client->spectator) {
 			chatAllies = !chatAllies;
 			chatFocus = true; // (the typing line keeps the keys: Tab would move ImGui's focus on)
 		}
@@ -4711,10 +4716,12 @@ void ClientInterface::chatDraw()
 			continue;
 		const int alpha = chatOpen ? 255 : (int)(255 * std::clamp((15000 - age) / 2000.0f, 0.0f, 1.0f));
 		const char* text = chatLines[i].first.c_str();
-		// (a line to the allies only in pale blue)
+		// (a line to the allies only in pale blue, the spectators' in pale grey)
 		const bool allies = chatLines[i].first.find(" (to allies): ") != std::string::npos;
+		const bool spectators = chatLines[i].first.find(" (spectators): ") != std::string::npos;
 		dl->AddText(ImGui::GetFont(), size, ImVec2(x + 1, y + 1), IM_COL32(0, 0, 0, alpha), text);
-		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), allies ? IM_COL32(140, 215, 255, alpha) : IM_COL32(255, 230, 150, alpha), text);
+		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), allies ? IM_COL32(140, 215, 255, alpha)
+			: spectators ? IM_COL32(200, 200, 210, alpha) : IM_COL32(255, 230, 150, alpha), text);
 		y += std::round(size * 1.15f);
 	}
 	if (chatOpen) {
@@ -4722,7 +4729,9 @@ void ClientInterface::chatDraw()
 		ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x * 0.4f, 0));
 		ImGui::SetNextWindowBgAlpha(0.6f);
 		ImGui::Begin("##chat", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
-		if (chatAllies)
+		if (client->spectator)
+			ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.85f, 1.0f), "To spectators:");
+		else if (chatAllies)
 			ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "To allies:");
 		else
 			ImGui::TextUnformatted("Say:");

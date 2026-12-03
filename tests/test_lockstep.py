@@ -384,7 +384,8 @@ class LockstepTest(unittest.TestCase):
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
         self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
-        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0}))
+        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0,
+                                                                'gameChat': 'watching now'}))
         ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in host.text(), 240)
         h, w = host.text(), watcher.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- watcher\n' + w[-4000:]
@@ -402,6 +403,14 @@ class LockstepTest(unittest.TestCase):
         after = int(re.findall(r'(\d+) guest hashes compared', h)[-1])
         # two guests' hashes now: the player's and the spectator's (150 a step of 1500 each)
         self.assertGreater(after - before, 250, tail)
+        # the spectator's chat: relayed by the host to the spectators (its own screen), not a turn:
+        # no player's screen shows it, no player's server plays it
+        w, g = watcher.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-3000:] + '\n--- watcher\n' + w[-4000:]
+        self.assertIn("Multiplayer: spectators' chat (to 1): Watcher (spectators): watching now", h, tail)
+        self.assertIn('Client chat: Watcher (spectators): watching now', w, tail)
+        self.assertNotIn('Client chat: Watcher (spectators)', h, tail)
+        self.assertNotIn('watching now', g, tail)
         watcher.stop()
         ok = tm.wait_for(lambda: any(int(s) >= at + 4500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
                          or 'LOCKSTEP STOP' in host.text(), 240)

@@ -43,7 +43,7 @@ On at first: when a guest leaves a running game, an AI General takes over their 
 
 ## Allow spectators
 
-Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4. Spectators see the whole map.
+Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4. Spectators see the whole map and read the chat; what they write goes to the other spectators only.
 
 ## Pause time
 

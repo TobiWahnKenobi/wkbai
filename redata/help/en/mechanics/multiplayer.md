@@ -34,7 +34,7 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 - **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
 - **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...".
 - **Dropped or cut off:** a guest who has been taken out of the game, or whose connection is lost, gets a window saying why, with **Join again** (the same game) and **Main menu**. A game stopped for everyone offers **Main menu** only.
-- **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act.
+- **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act. They read everyone's chat; their own goes to the other spectators only ([Spectators' chat](../ui/hud/chat.md#spectators-chat)).
 - **Beaten players** may stay and watch; they then see everything, and their chat reaches only other watchers, so they can't tell the players what they see.
 
 ## Mods and versions
