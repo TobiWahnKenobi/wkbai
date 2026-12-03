@@ -83,7 +83,7 @@ Large forests are drawn by the graphics card itself: trees that stand still stay
 
 ## Grass
 
-On (the default): blades of grass grow on green ground near the camera.
+On (the default): blades of grass grow on green ground near the camera. They take the colour and light of the ground they grow on, so a meadow and the ground between and beyond its blades look like one surface. Close to the camera each blade has a shade of its own, a little lighter or darker, yellower or bluer, in patches a few metres across; from about 15 m to 70 m away this fades into the ground's colour. A patch of earth, rock or sand among grassy tiles has no blades.
 
 ## Grass in the wind
 
