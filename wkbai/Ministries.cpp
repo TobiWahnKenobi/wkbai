@@ -450,6 +450,25 @@ std::string Ministries::saveText() const
 			out += "\n";
 			// (at sea: "MISSION_SEA <id> <ferry> <landed> <n> <more ferries...>"; the ferries are in
 			// the naval layer's own section, Naval::SaveText)
+			if (!m.reqs.empty() || m.fieldEngines || m.campUntil > 0.0f || m.funds[0] > 0.0f || m.funds[1] > 0.0f || m.funds[2] > 0.0f) {
+				out += "MISSION_REQ " + std::to_string(m.id);
+				for (int r = 0; r < 3; r++)
+					out += " " + Num(m.funds[r]);
+				for (int r = 0; r < 3; r++)
+					out += " " + Num(m.lastStock[r]);
+				out += " " + Num(m.lastBuy) + " " + Num(m.lineCost[0]) + " " + Num(m.lineCost[1]) + " " + Num(m.lineCost[2]) + " " + std::to_string(m.fieldEngines) + " " + Num(m.campUntil) + " " + Num(m.cx) + " " + Num(m.cz) + " " + std::to_string(m.reqs.size());
+				for (const Mission::Requisition& q : m.reqs) {
+					std::string n = q.name;
+					for (char& ch : n)
+						if (ch == ' ')
+							ch = '~';
+					out += " " + n + " " + std::to_string(q.want) + " " + std::to_string(q.got);
+				}
+				out += " " + std::to_string(m.foundations.size());
+				for (uint32_t f : m.foundations)
+					out += " " + std::to_string(f);
+				out += "\n";
+			}
 			if (m.ferry || !m.moreFerries.empty() || m.landed) {
 				out += "MISSION_SEA " + std::to_string(m.id) + " " + std::to_string(m.ferry) + " " + (m.landed ? "1" : "0") + " " + std::to_string(m.moreFerries.size());
 				for (uint32_t f : m.moreFerries)
@@ -577,6 +596,37 @@ void Ministries::loadText(Server& server, const std::string& text)
 				m.units.push_back(u32());
 			g->missions.push_back(std::move(m));
 		}
+		else if (tag == "MISSION_REQ") {
+			auto u32 = [&]() { return (uint32_t)strtoul(word(rest, p).c_str(), nullptr, 10); };
+			auto f32 = [&]() { return (float)atof(word(rest, p).c_str()); };
+			const uint32_t id = u32();
+			for (Mission& m : g->missions)
+				if (m.id == id) {
+					for (int r = 0; r < 3; r++)
+						m.funds[r] = f32();
+					for (int r = 0; r < 3; r++)
+						m.lastStock[r] = f32();
+					m.lastBuy = f32();
+					for (int r = 0; r < 3; r++)
+						m.lineCost[r] = f32();
+					m.fieldEngines = (int)u32();
+					m.campUntil = f32(); m.cx = f32(); m.cz = f32();
+					const uint32_t n = u32();
+					for (uint32_t i = 0; i < n && i < 64; i++) {
+						Mission::Requisition q;
+						q.name = word(rest, p);
+						for (char& ch : q.name)
+							if (ch == '~')
+								ch = ' ';
+						q.want = (int)u32();
+						q.got = (int)u32();
+						m.reqs.push_back(q);
+					}
+					const uint32_t nf = u32();
+					for (uint32_t i = 0; i < nf && i < 64; i++)
+						m.foundations.push_back(u32());
+				}
+		}
 		else if (tag == "MISSION_SEA") {
 			auto u32 = [&]() { return (uint32_t)strtoul(word(rest, p).c_str(), nullptr, 10); };
 			const uint32_t id = u32();
@@ -594,6 +644,12 @@ void Ministries::loadText(Server& server, const std::string& text)
 	for (auto& [id, gov] : governments)
 		if (ServerGameObject* p = gov->player()) {
 			p->aiController.ministryWaves = true;
+			// (the Generals' budgets kept back again, as the Generals set them: MinistryWar.cpp)
+			for (float& r : p->aiController.reserveWar)
+				r = 0.0f;
+			for (const Mission& m : gov->missions)
+				for (int r = 0; r < 3; r++)
+					p->aiController.reserveWar[r] += m.funds[r];
 			{ // (as War decides it, MinistryWar.cpp)
 				auto it = gov->board.budgets.find("war.defence");
 				p->aiController.ministryDefence = !(MinOff() & 256) && it != gov->board.budgets.end() && it->second != 0.0 && gov->board.get("intel.rivals") <= 1.0;
