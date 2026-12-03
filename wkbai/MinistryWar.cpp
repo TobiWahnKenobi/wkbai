@@ -33,7 +33,7 @@ namespace Ministry {
 
 const char* Mission::KindName(int k)
 {
-	static const char* const names[KIND_COUNT] = { "scout", "raze", "palace", "raid", "kill", "decoy", "defend" };
+	static const char* const names[KIND_COUNT] = { "scout", "raze", "palace", "raid", "kill", "decoy", "defend", "watch", "campaign" };
 	return k >= 0 && k < KIND_COUNT ? names[k] : "?";
 }
 
@@ -52,6 +52,30 @@ namespace {
 	float Unit01(float v) { return std::clamp(v > 1.5f ? v / 100.0f : v, 0.0f, 1.0f); }
 
 	// a mission's units by type for the trace, "Spearman 5, Mangonel 2" (names sorted; log only)
+	// C, the General's way of war (castle proposal; WKB_MINTUNE profiles=0 off): two axes from the
+	// character and the alignment. Build-up (against pressure): siege, patience and calm; guile (against
+	// force): raiding and sneakiness. The alignment, by the palace's name: Pagan leans to pressure and
+	// guile (succubi, the horde), Celestial (Imperial) to build-up, Tech (Renaissance) a little to build-up.
+	struct Profile { float buildup = 0.5f, guile = 0.5f; };
+	Profile ProfileOf(Government& g, ServerGameObject* me)
+	{
+		Profile p;
+		if (Tune("profiles", 1.0f) <= 0.0f)
+			return p;
+		const Personality& c = g.personality;
+		p.buildup = 0.4f * c.siege + 0.3f * (1.0f - c.impatience) + 0.3f * (1.0f - c.aggression);
+		p.guile = 0.5f * c.raiding + 0.5f * c.sneakiness;
+		if (ServerGameObject* palace = AIUtil::Palace(me)) {
+			const std::string& n = palace->blueprint->name;
+			if (n.find("Pagan") != std::string::npos) { p.buildup -= 0.15f; p.guile += 0.15f; }
+			else if (n.find("Celestial") != std::string::npos) p.buildup += 0.15f;
+			else if (n.find("Tech") != std::string::npos) p.buildup += 0.05f;
+		}
+		p.buildup = std::clamp(p.buildup, 0.0f, 1.0f);
+		p.guile = std::clamp(p.guile, 0.0f, 1.0f);
+		return p;
+	}
+
 	std::string Composition(const std::vector<ServerGameObject*>& units)
 	{
 		std::vector<std::string> names;
@@ -188,6 +212,8 @@ namespace {
 		uint8_t id() const override { return STRATEGIST; }
 		float period() const override { return 5.0f; }
 		float lastAttack = -1000.0f;
+		float lastCampaign = -1000.0f; // (B: when the last campaign was given)
+		int campaignDecoy = 0; // (C: the decoy for the campaign out given)
 		double lastSucceeded = 0.0; // the successful missions when the last attack was given
 
 		void think(Government& g) override {
@@ -204,11 +230,14 @@ namespace {
 			// a Lua AI may change them later: ai.setWeight)
 
 			const int maxMissions = std::clamp(g.server.aiGenerals, 1, 8);
-			int attacks = 0, given = 0;
+			int attacks = 0, given = 0, watching = 0;
 			bool scouting = false;
 			for (const Mission& m : g.missions) {
 				if (m.kind == Mission::DEFEND)
 					continue; // (War's own, not the Strategist's)
+				watching += m.kind == Mission::WATCH;
+				if (m.kind == Mission::WATCH)
+					continue; // (a watch post takes no attack's place)
 				given++;
 				attacks += m.kind != Mission::SCOUT && m.kind != Mission::DECOY;
 				scouting |= m.kind == Mission::SCOUT;
@@ -244,6 +273,35 @@ namespace {
 				return;
 			}
 
+			// A watch post (A2 of the castle proposal, 2026-12-02; WKB_MINTUNE watchPosts=0 off): one fast
+			// unit 40 % of the way to the nearest enemy's palace (its start while the palace isn't known),
+			// from minute 8. In the long games the ministry lost its home twice to an army nothing had seen
+			// coming; a lookout keeps Intelligence's picture of the enemy's army (the guard's measure) fresh
+			// and warns earlier. A careful General keeps two (the second at 25 %).
+			if (const int posts = (int)Tune("watchPosts", 1.0f) + (c.aggression < 0.4f ? 1 : 0); posts > 0 && watching < posts && g.played() > 480.0f
+				&& b.get("war.available") >= 1 && palace) {
+				ServerGameObject* nearest = nullptr;
+				Vector3 at;
+				float best = 0.0f;
+				for (ServerGameObject* e : enemies) {
+					ServerGameObject* ep = AIUtil::Palace(e);
+					const Vector3 p = ep && b.get("intel." + std::to_string(e->id) + ".palace") > 0.0 ? ep->position : e->playerStartCameraPosition;
+					const float d = (p - home).sqlen2xz();
+					if (!nearest || d < best) { nearest = e; best = d; at = p; }
+				}
+				if (nearest) {
+					const float f = watching == 0 ? 0.4f : 0.25f;
+					Mission m;
+					m.kind = Mission::WATCH;
+					m.enemy = nearest->id;
+					m.tx = home.x + (at.x - home.x) * f;
+					m.tz = home.z + (at.z - home.z) * f;
+					m.want = 1;
+					m.maxLoss = 1.0f;
+					give(g, m, "a watch post towards the nearest enemy");
+				}
+			}
+
 			// an attack: not too soon after the last one (the more impatient, the sooner; half as long
 			// after a mission that did what it set out to do)
 			const double succeeded = b.get("missions.raze.done") + b.get("missions.palace.done") + b.get("missions.raid.done");
@@ -274,12 +332,97 @@ namespace {
 				night = all >= 6 && in * 2 >= all;
 			}
 			b.report("war.night", night ? 1.0 : 0.0);
+			// B, the campaign (castle proposal, 2026-12-02; WKB_MINTUNE campaign=0 off). Four 150-minute
+			// games: every raze 6-11 units whatever the army, one palace attack in four games, the engines
+			// left at home: the strength never came together. From minute "campaignFrom" (25), with an
+			// enemy palace known: a field army of "campaignMargin" (1.5) x what guards the palace and half
+			// the enemy's known army, at least "campaignMin" (30), given once the fighters reach 70 % of it.
+			// It musters (up to 10 minutes) with the engines and supports, then goes at the palace as a
+			// palace attack does (the engines shoot the towers first). While it musters only raids and
+			// decoys go out (B2: they keep the enemy busy), and no other attack takes its soldiers.
+			const Mission* campaign = nullptr;
+			for (const Mission& m : g.missions)
+				if (m.kind == Mission::CAMPAIGN)
+					campaign = &m;
+			const bool mustering = campaign && campaign->state == Mission::ASSEMBLING;
+			const Profile prof = ProfileOf(g, me);
+			b.report("war.buildup", prof.buildup);
+			b.report("war.guile", prof.guile);
+			// (C: a General of guile sends a decoy the other way as the campaign marches: 6 at a building
+			// 200 m and more from its target, for a minute)
+			if (campaign && campaign->state == Mission::OUT && !campaignDecoy && prof.guile > Tune("guileDecoy", 0.5f)
+				&& (int)b.get("war.available") >= 4) {
+				campaignDecoy = 1;
+				const Sighting* other = nullptr;
+				float bestD = 0.0f;
+				for (const auto& [id, s] : g.picture.sightings)
+					if (s.building && s.player == campaign->enemy && s.id != campaign->target) {
+						const float away = dm::hypot(s.x - campaign->tx, s.z - campaign->tz);
+						const float d = dm::hypot(s.x - home.x, s.z - home.z);
+						if (away > 200.0f && (!other || d < bestD)) { other = &s; bestD = d; }
+					}
+				if (other) {
+					Mission d;
+					d.kind = Mission::DECOY;
+					d.enemy = other->player;
+					d.target = other->id;
+					d.tx = other->x;
+					d.tz = other->z;
+					d.want = std::min(6, (int)b.get("war.available"));
+					d.maxLoss = 1.0f;
+					d.duration = 60.0f;
+					give(g, d, "to draw the defenders from the campaign's target");
+				}
+			}
+			// (the siege column: "campaignEngines" (1) and one more for a General who likes siege; Tactics
+			// trains them while the campaign musters, and it waits for them up to 8 minutes. Four long
+			// games: 29 soldiers without an engine lost 28 at a Keep that kept 94 %)
+			const int columnEngines = (int)Tune("campaignEngines", 1.0f) + (c.siege > 0.5f ? 1 : 0);
+			b.report("war.campaignEngines", mustering ? columnEngines : 0);
+			if (!campaign && Tune("campaign", 1.0f) > 0.0f && g.played() > Tune("campaignFrom", 1500.0f) && now - lastCampaign > Tune("campaignCooldown", 600.0f)
+				&& b.get("war.recall") <= 0.0 && b.get("intel.approach") < 5.0) {
+				const Sighting* best = nullptr;
+				float bestD = 0.0f;
+				for (const auto& [id, s] : g.picture.sightings)
+					if (s.palace) {
+						const float d = dm::hypot(s.x - home.x, s.z - home.z);
+						if (!best || d < bestD) { best = &s; bestD = d; }
+					}
+				if (best) {
+					const float defence = g.picture.threatNear(best->x, best->z, 150.0f);
+					const float known = (float)b.get("intel." + std::to_string(best->player) + ".power");
+					// (C: a build-up General brings more (x 0.8-1.2 the margin), a pressing one less)
+					const float need = Tune("campaignMargin", 1.5f) * (0.8f + 0.4f * prof.buildup) * (defence + 0.5f * known);
+					const int free = (int)b.get("war.available");
+					const float avg = free > 0 ? (float)b.get("war.availablePower") / free : 60.0f;
+					const int want = std::max((int)Tune("campaignMin", 30.0f), (int)std::ceil(need / std::max(avg, 1.0f)));
+					const int fighters = me->aiController.fighters();
+					b.report("war.campaignWant", want);
+					if (fighters >= (int)std::ceil(want * Tune("campaignStart", 0.7f))) {
+						Mission m;
+						m.kind = Mission::CAMPAIGN;
+						m.enemy = best->player;
+						m.target = best->id;
+						m.tx = best->x;
+						m.tz = best->z;
+						m.want = want;
+						m.goal = 1;
+						m.maxLoss = 0.6f + 0.2f * c.aggression;
+						char why[160];
+						snprintf(why, sizeof(why), "a campaign: the palace guarded with %.0f, the enemy's army %.0f; %d fighters, %d free", defence, known, fighters, free);
+						give(g, m, why);
+						lastCampaign = now;
+						campaignDecoy = 0;
+						return;
+					}
+				}
+			}
 			const float cooldown = Tune("attackCooldown", 120.0f) * (1.6f - c.impatience - 0.4f * c.aggression) * (succeeded > lastSucceeded || striking ? 0.5f : 1.0f)
 				* (night ? 0.5f : 1.0f);
 			// (one more attack for every 30 free soldiers: in a stage-1 game 114 waited at home while two
 			// small missions were out)
 			const int freeNow = (int)b.get("war.available");
-			if (attacks >= 1 + (int)(c.aggression * 2.0f) + freeNow / 30 || now - lastAttack < cooldown)
+			if (attacks - (mustering ? 1 : 0) >= 1 + (int)(c.aggression * 2.0f) + freeNow / 30 || now - lastAttack < cooldown)
 				return;
 			const float poolPower = (float)b.get("war.availablePower");
 			const int pool = (int)b.get("war.available");
@@ -317,6 +460,14 @@ namespace {
 					worth = 0.6f + 1.4f * c.raiding;
 					kind = Mission::RAID;
 				}
+				// (B: while the campaign musters only raids)
+				if (mustering && kind != Mission::RAID)
+					continue;
+				// (C: a build-up General sends no small razes before its first campaign: the strength
+				// comes together; raids still keep the enemy busy)
+				if (prof.buildup > Tune("buildupHold", 0.6f) && lastCampaign < 0.0f && g.played() < Tune("campaignFrom", 1500.0f) + 1200.0f
+					&& kind != Mission::RAID && Tune("campaign", 1.0f) > 0.0f)
+					continue;
 				const float revenge = striking && struck(s.player) ? 3.0f : 1.0f;
 				const float score = worth * grudge * peace * revenge / ((defence + 30.0f) * (1.0f + dist / 600.0f));
 				cands.push_back({ &s, kind, defence, score });
@@ -394,7 +545,7 @@ namespace {
 			// goes; at 30 the ministries waited with 21 free while the others' ferries landed 120)
 			if (!cands.empty() && Naval::PlaceOverseas(me, Vector3(cands.front().s->x, 0, cands.front().s->z)))
 				waveSize = 15;
-			if (pool >= waveSize && !cands.empty()) {
+			if (pool >= waveSize && !cands.empty() && !mustering) {
 				const Candidate& cand = cands.front();
 				Mission m;
 				m.kind = cand.kind == Mission::RAID ? Mission::RAZE : cand.kind;
@@ -420,9 +571,12 @@ namespace {
 			char buf[96];
 			snprintf(buf, sizeof(buf), "lastAttack %.9g %.17g", lastAttack, lastSucceeded);
 			lines.push_back(buf);
+			snprintf(buf, sizeof(buf), "lastCampaign %.9g %d", lastCampaign, campaignDecoy);
+			lines.push_back(buf);
 		}
 		void load(Government&, const std::string& line) override {
 			sscanf(line.c_str(), "lastAttack %f %lf", &lastAttack, &lastSucceeded);
+			sscanf(line.c_str(), "lastCampaign %f %d", &lastCampaign, &campaignDecoy);
 		}
 	};
 
@@ -686,6 +840,7 @@ namespace {
 					g.log(WAR, "the missions come home: %s", palaceUnmet ? "the palace's attackers outmatch what is at home"
 						: landing && !warned ? "a landing on the home's island" : "a threat at home");
 				g.board.report("war.recall", recall ? 1.0 : 0.0);
+				g.board.report("war.homeThreat", std::max({ threat, warned ? approach : 0.0f, landing ? landedPower : 0.0f }));
 			}
 			g.board.report("war.available", available);
 			g.board.report("war.availablePower", power);
@@ -729,18 +884,22 @@ namespace {
 							f += shares[k] / total * AIUtil::ClassFactor(cls, k);
 					}
 					// a scout: the fastest (light cavalry first)
-					if (m.kind == Mission::SCOUT)
+					if (m.kind == Mission::SCOUT || m.kind == Mission::WATCH)
 						return (cls == 4 ? 1000.0f : cls == 3 ? 500.0f : 0.0f) - AIUtil::UnitPower(u);
 					// a raid (improvement 4): fast melee first, light then heavy cavalry, then foot, archers
 					// last (archers chasing peasants ended in melee, and raids made no kills)
 					// siege engines go with the attacks on buildings first, and never on a raid
 					// (every engine with the specialists: Bombard, Rocket Launcher, Infernal Engine, Rock Thrower, ...)
+					if (u->blueprint->name == "Sapper" && Tune("sapperHome", 1.0f) > 0.0f)
+						return -1e9f; // (the sapper stays home and builds the engines; removed below)
 					if ((IsSiegeName(u->blueprint->name) || (!(MinOff() & 524288) && UnitRole(g.server.gameSet.get(), u->blueprint) == ROLE_ENGINE)) && !(MinOff() & 8192))
-						return m.kind == Mission::RAZE || m.kind == Mission::PALACE ? 5000.0f : -5000.0f;
+						return m.kind == Mission::RAZE || m.kind == Mission::PALACE || m.kind == Mission::CAMPAIGN ? 5000.0f : -5000.0f;
 					if (m.kind == Mission::RAID && !(MinOff() & 4096))
 						return (cls == 4 ? 3000.0f : cls == 3 ? 2000.0f : cls == 1 ? 1000.0f : cls == 2 ? 0.0f : 500.0f) + AIUtil::UnitPower(u) * 0.01f;
 					return f * 100.0f + AIUtil::UnitPower(u) * 0.01f;
 				};
+				if (Tune("sapperHome", 1.0f) > 0.0f)
+					free.erase(std::remove_if(free.begin(), free.end(), [](ServerGameObject* u) { return u->blueprint->name == "Sapper"; }), free.end());
 				std::stable_sort(free.begin(), free.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 					const float sa = score(a), sb = score(b);
 					return sa != sb ? sa > sb : a->id < b->id; });
@@ -750,7 +909,7 @@ namespace {
 				// the free fighters leave at home (priests, bishops, inquisitors, priestesses, spies:
 				// not fighters, so no mission ever took them; they heal, curse, bless and set fires
 				// where the mission fights, by the abilities' rules)
-				if (!(MinOff() & 524288) && (m.kind == Mission::PALACE || m.kind == Mission::RAZE)) {
+				if (!(MinOff() & 524288) && (m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::CAMPAIGN)) {
 					const GameSet* gs = g.server.gameSet.get();
 					int room = std::max(1, (int)given.size() / 8);
 					for (ServerGameObject* u : SupportsAtHome(me, ai)) {
@@ -898,6 +1057,13 @@ namespace {
 				else
 					++it;
 			}
+			// (B2, castle proposal: while a campaign musters the spies wait at home, and their fires go
+			// with its march, as the Warrior Kings guide times spies with the main attack; WKB_MINTUNE
+			// campaignSpies=0 off)
+			if (Tune("campaignSpies", 1.0f) > 0.0f)
+				for (const Mission& m : g.missions)
+					if (m.kind == Mission::CAMPAIGN && m.state == Mission::ASSEMBLING)
+						return;
 			std::vector<ServerGameObject*> free;
 			for (ServerGameObject* u : SupportsAtHome(me, ai))
 				if (UnitRole(gs, u->blueprint) == ROLE_SABOTEUR && !spyJobs.count(u->id))
@@ -966,9 +1132,19 @@ namespace {
 			if (m.state == Mission::ASSEMBLING) {
 				// all there; or after a minute 60% of them, after two half; after three it gives up
 				const int have = (int)units.size();
-				const bool ready = have >= m.want || (now - m.since > 60.0f && have >= std::max(1, m.want * 6 / 10))
+				// (B: a campaign musters longer: 70 % after 8 minutes, half (at least 12) after 10, else it gives up)
+				int engines = 0;
+				for (ServerGameObject* u : units)
+					engines += u->blueprint->name != "Sapper" && (IsSiegeName(u->blueprint->name) || (!(MinOff() & 524288) && UnitRole(srv.gameSet.get(), u->blueprint) == ROLE_ENGINE));
+				// (the column by the character, not the board: the board's value came a think after the campaign
+				// was given, read as 0, and every campaign went out at once without one)
+				const int column = (int)Tune("campaignEngines", 1.0f) + (g.personality.siege > 0.5f ? 1 : 0);
+				const bool columnReady = m.kind != Mission::CAMPAIGN || engines >= column || now - m.since > 480.0f;
+				const bool ready = m.kind == Mission::CAMPAIGN
+					? (have >= m.want && columnReady) || (now - m.since > 480.0f && have >= std::max(1, m.want * 7 / 10)) || (now - m.since > 600.0f && have >= std::max(12, m.want / 2))
+					: have >= m.want || (now - m.since > 60.0f && have >= std::max(1, m.want * 6 / 10))
 					|| (now - m.since > 120.0f && have >= std::max(1, m.want / 2));
-				if (now - m.since > 180.0f && !ready && !m.ferry)
+				if (now - m.since > (m.kind == Mission::CAMPAIGN ? 600.0f : 180.0f) && !ready && !m.ferry)
 					return "gave up";
 				if (!ready && !m.ferry)
 					return nullptr;
@@ -1055,7 +1231,7 @@ namespace {
 				m.startUnits = (int)units.size();
 				m.kills0 = KillsOf(srv, m);
 				g.log(GENERALS, "mission %u army: %s", m.id, Composition(units).c_str());
-				const bool attack = m.kind == Mission::PALACE || m.kind == Mission::RAZE;
+				const bool attack = m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::CAMPAIGN;
 				if (attack && target && AIUtil::Launch(me, units, target))
 					g.log(GENERALS, "mission %u out: a wave of %zu at %s %u", m.id, units.size(), target->blueprint->name.c_str(), target->id);
 				else {
@@ -1066,6 +1242,17 @@ namespace {
 			}
 			if (units.empty())
 				return "lost";
+			// a watch post (A2): it stands at its place and looks; after 20 minutes another takes over (the
+			// unit goes home); it fights only what comes to it
+			if (m.kind == Mission::WATCH) {
+				if (now - m.stateSince > 1200.0f)
+					return "done";
+				const Vector3 place(m.tx, 0, m.tz);
+				for (ServerGameObject* u : units)
+					if (!u->orderConfig.getCurrentOrder() && (u->position - place).sqlen2xz() > 15.0f * 15.0f)
+						AIUtil::Hold(me, { u }, place, nullptr);
+				return nullptr;
+			}
 			// the units' abilities, where there is something to use them on
 			UseAbilities(g, units, ready);
 			// a defence: each fights the nearest enemy at the place; done 6 s after the last has gone
@@ -1155,7 +1342,7 @@ namespace {
 			const Vector3 at = Centre(units);
 			const int kills = KillsOf(srv, m) - m.kills0;
 			const float losses = m.startUnits > 0 ? 1.0f - (float)units.size() / m.startUnits : 0.0f;
-			const bool attacking = m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::RAID || m.kind == Mission::KILL;
+			const bool attacking = m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::RAID || m.kind == Mission::KILL || m.kind == Mission::CAMPAIGN;
 			// giving up: the budget lost and outmatched where it stands
 			if (losses > m.maxLoss && m.maxLoss < 1.0f) {
 				const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, at, 70.0f, true);
@@ -1167,12 +1354,20 @@ namespace {
 				const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
 				return si >= 0 && cap >= 0 && target->getItem(cap) > 0.0f && target->getItem(si) < 0.5f * target->getItem(cap);
 			}();
-			if (now - m.stateSince > (winning ? 900.0f : 480.0f))
+			// (B: a campaign 15 minutes, 20 while winning: 24-29 soldiers left a palace at 70-84 % in 8)
+			if (now - m.stateSince > (m.kind == Mission::CAMPAIGN ? (winning ? 1200.0f : 900.0f) : winning ? 900.0f : 480.0f))
 				return "too long";
 			// home in danger: the threat there over what guards it, the attacks come back to defend it
 			// (not a decoy, nor one at its last building)
-			if (attacking && g.board.get("war.recall") > 0.0 && !winning && !m.landed)
-				return "recalled";
+			// (B: a campaign only for a threat at home over "campaignRecall" (0.5) of its own strength: with
+			// all the army out one enemy scout (power 52) called 27 soldiers home 3 minutes from the Keep)
+			if (attacking && g.board.get("war.recall") > 0.0 && !winning && !m.landed) {
+				float own = 0.0f;
+				for (ServerGameObject* u : units)
+					own += AIUtil::UnitPower(u);
+				if (m.kind != Mission::CAMPAIGN || g.board.get("war.homeThreat") > Tune("campaignRecall", 0.5f) * own)
+					return "recalled";
+			}
 			// reinforcements once, for an attack that has lost a third and isn't winning
 			if (!m.reinforced && attacking && m.kind != Mission::RAID && losses > 0.35f) {
 				m.reinforced = true;
@@ -1210,7 +1405,7 @@ namespace {
 							AIUtil::Attack({ u }, target);
 					}
 				return nullptr;
-			case Mission::PALACE:
+			case Mission::PALACE: case Mission::CAMPAIGN:
 				if (!target)
 					return "done";
 				break;

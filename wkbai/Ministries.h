@@ -113,7 +113,7 @@ namespace Ministry {
 	// A military mission (the strategist gives it, a General carries it out): a goal, a budget, an
 	// abort condition
 	struct Mission {
-		enum Kind : uint8_t { SCOUT, RAZE, PALACE, RAID, KILL, DECOY, DEFEND, KIND_COUNT };
+		enum Kind : uint8_t { SCOUT, RAZE, PALACE, RAID, KILL, DECOY, DEFEND, WATCH, CAMPAIGN, KIND_COUNT };
 		enum State : uint8_t { ASSEMBLING, OUT, RETURNING };
 		static const char* KindName(int k);
 		uint32_t id = 0;

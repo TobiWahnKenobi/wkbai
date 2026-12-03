@@ -3803,7 +3803,7 @@ void Test_AIvsAI()
 					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end()) {
 						// the missions ended so far, by kind: done, failed, kills (improvement 4: raids that kill)
 						std::string ms;
-						for (const char* kind : { "raid", "kill", "raze", "palace", "defend" }) {
+						for (const char* kind : { "raid", "kill", "raze", "palace", "defend", "campaign" }) {
 							const auto& b = git->second->board;
 							char buf[96];
 							snprintf(buf, sizeof(buf), " %s %.0f/%.0f/%.0f", kind, b.get(std::string("missions.") + kind + ".done"), b.get(std::string("missions.") + kind + ".failed"),
@@ -3848,6 +3848,26 @@ void Test_AIvsAI()
 							typeList += " " + name + "=" + std::to_string(n) + "(" + where + ")";
 						}
 						printf("AITEST   types player %u:%s\n", player->id, typeList.c_str());
+					}
+					// the buildings by type, everywhere under the player (castle analysis: where the income goes)
+					{
+						std::map<std::string, int> blds;
+						std::function<void(const CommonGameObject*)> walk = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									if (((const ServerGameObject*)c)->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+										blds[c->blueprint->name]++;
+									if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+										walk(c);
+								}
+						};
+						walk(player);
+						std::string list;
+						for (const auto& [name, n] : blds)
+							list += " " + name + "=" + std::to_string(n);
+						printf("AITEST   buildings player %u:%s\n", player->id, list.c_str());
 					}
 				// the armies: type, then its members (direct children; formations count their own)
 				std::map<std::string, std::pair<int, int>> armies; // type -> (armies, members)

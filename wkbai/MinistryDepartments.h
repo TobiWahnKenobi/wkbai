@@ -74,6 +74,9 @@ namespace Ministry {
 	// the warning (MinistryTactics.cpp, WKB_MINOFF 2048 off): how many fighters short of 1.2 times
 	// the enemy fighters Intelligence saw within 500 m of the palace in the last minute
 	int DangerShort(Government& g);
+	// soldiers before more peasants (MinistryTactics.cpp, WKB_MINTUNE armyShare=0 off): how many
+	// fighters short of the army's share of fighters and peasants, from minute 20
+	int ArmyShort(Government& g);
 	// a mission given (by the Strategist, or a Lua AI's ai.giveMission): its id
 	uint32_t GiveMission(Government& g, Mission& m, const char* why);
 }

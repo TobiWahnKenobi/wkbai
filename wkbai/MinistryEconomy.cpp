@@ -985,6 +985,9 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	}
 	else if (g.board.get("opening.hold") > 0.0)
 		g.board.report("opening.hold", 0);
+	// (A1: the army short of its share, ArmyShort: no more peasants for now, their food goes into soldiers)
+	if (ArmyShort(g) > 0)
+		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max((int)Tune("armyPeasants", 40.0f), (int)peasants.size()));
 	// the opening's guard short (OpeningShort): no more than "openingPeasants" peasants (30; 0: no hold),
 	// so the food goes into the guard. (Belisar's ministry, Battleground seed 9: food at 0 from minute
 	// 2 to 25 with 40 peasants, 1,400 wood unspent, 1 fighter at home for 12 minutes. Fair maps, 120 games: the ministries won 66 with
@@ -1041,7 +1044,12 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			si = srv.gameSet->items.names.getIndex("Structural Integrity");
 			siCap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
 		}
-		if (noMilitia >= 0 && !(MinOff() & 512) && ai.ministryDefence) { // (else the war layer's rule, with its defence: militia while fewer than 5 soldiers)
+		// (A3: with the war layer defending, its rule (militia while fewer than 5 soldiers are free) stays
+		// the switch, but the keep and the calling back below apply too: in the long games the ministry's
+		// War never took over the defence one against one, and the war layer's rule made every peasant
+		// militia, 30 in 6 s on Lakes; no "emergency" was ever logged)
+		const bool layer = !ai.ministryDefence;
+		if (noMilitia >= 0 && !(MinOff() & 512) && (!layer || Tune("militiaKeep", 15.0f) > 0.0f)) { // (else the war layer's rule, with its defence: militia while fewer than 5 soldiers)
 			// (what defends: the soldiers at home and War's defences; counting only those at home, "0"
 			// while all of them defended)
 			float defence = 0.0f;
@@ -1057,15 +1065,23 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			// the palace's attackers with every soldier there is: four players, a Kingmaker overrun lost
 			// 32 peasants who weren't allowed to fight. Not "unable" alone: an army passing 240 m from the
 			// palace made all 45 peasants militia, which never went back to work, and died)
-			const bool falling = palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0);
+			const bool falling = layer ? me->getItem(noMilitia) == 0.0f : palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0);
 			const bool emergency = falling;
-			if (emergency != (me->getItem(noMilitia) == 0.0f))
-				g.log(LABOUR, emergency ? "the peasants may fight (a threat of %.0f against %.0f, the palace falling)" : "no militia (a threat of %.0f against %.0f)", threat, defence);
-			me->setItem(noMilitia, emergency ? 0.0f : 1.0f);
+			if (!layer) {
+				if (emergency != (me->getItem(noMilitia) == 0.0f))
+					g.log(LABOUR, emergency ? "the peasants may fight (a threat of %.0f against %.0f, the palace falling)" : "no militia (a threat of %.0f against %.0f)", threat, defence);
+				me->setItem(noMilitia, emergency ? 0.0f : 1.0f);
+			}
 			// (the scripts convert in one batch once allowed, 22 at once in a test, and those on their way
 			// finish after it is forbidden again: unless the palace is falling, the conversions over 8
 			// militia are called back, the newest first, and they go back to work)
-			if (!falling) {
+			// (A3 of the castle proposal, 2026-12-02; WKB_MINTUNE militiaKeep=0 off: falling too, at least
+			// "militiaKeep" (15) peasants stay at work unless the palace is under 25 %. In the long games
+			// every peasant became militia when the palace fell under 60 %, all died, and with no peasants
+			// left the economy never came back: Lakes twice, minutes 21-24 and 59-60)
+			const int keep = (int)Tune("militiaKeep", 15.0f);
+			const bool lastStand = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.25f * palace->getItem(siCap);
+			if (!falling || (keep > 0 && !lastStand)) {
 				std::vector<ServerGameObject*> converting;
 				int armed = 0;
 				for (ServerGameObject* p : peasants) {
@@ -1075,9 +1091,10 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				}
 				armed = (int)g.board.get("labour.militia") - (int)converting.size();
 				std::sort(converting.begin(), converting.end(), [](auto* a, auto* b) { return a->id > b->id; });
+				const int most = falling ? std::max(8, armed + (int)peasants.size() - keep) : 8;
 				int called = 0;
 				for (ServerGameObject* p : converting)
-					if (armed + (int)converting.size() - called > 8) {
+					if (armed + (int)converting.size() - called > most) {
 						p->orderConfig.cancelAllOrders();
 						called++;
 					}
