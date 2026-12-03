@@ -3849,6 +3849,42 @@ void Test_AIvsAI()
 						}
 						printf("AITEST   types player %u:%s\n", player->id, typeList.c_str());
 					}
+					// (the militia's and peasants' strength: hit points, hand-to-hand damage, armour and power on
+					// average; the Lakes rush: one side's militia worth 40 each, the other's nearly nothing)
+					{
+						const GameSet* gs = server.gameSet.get();
+						const int hpI = gs->items.names.getIndex("Hit Points"), h2hI = gs->items.names.getIndex("H2H Damage"), arI = gs->items.names.getIndex("Armour");
+						std::map<std::string, std::array<double, 5>> st; // name -> n, hp, h2h, armour, power
+						std::function<void(const CommonGameObject*)> walk2 = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									const auto* so = (const ServerGameObject*)c;
+									if (so->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+										const std::string& n = c->blueprint->name;
+										if (n.find("Militia") == std::string::npos && n.find("Peasant") == std::string::npos)
+											continue;
+										auto& a = st[n];
+										a[0]++;
+										a[1] += hpI >= 0 ? so->getItem(hpI) : 0.0f;
+										a[2] += h2hI >= 0 ? so->getItem(h2hI) : 0.0f;
+										a[3] += arI >= 0 ? so->getItem(arI) : 0.0f;
+										a[4] += AIUtil::UnitPower(so);
+									}
+									else if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+										walk2(c);
+								}
+						};
+						walk2(player);
+						std::string list;
+						for (const auto& [n, a] : st) {
+							char buf[160];
+							snprintf(buf, sizeof(buf), " %s=%.0f(hp %.0f h2h %.1f armour %.1f power %.1f)", n.c_str(), a[0], a[1] / a[0], a[2] / a[0], a[3] / a[0], a[4] / a[0]);
+							list += buf;
+						}
+						printf("AITEST   strength player %u:%s\n", player->id, list.c_str());
+					}
 					// the buildings by type, everywhere under the player (castle analysis: where the income goes)
 					{
 						std::map<std::string, int> blds;

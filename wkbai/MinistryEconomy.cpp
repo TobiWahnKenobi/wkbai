@@ -1069,12 +1069,34 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 					for (ServerGameObject* u : g.alive(m))
 						defence += AIUtil::UnitPower(u);
 			const float threat = (float)g.board.get("intel.threat.home");
+			// The answer to a rush (WKB_MINTUNE rushAnswer=0 off): 6 enemies and more within "rushRadius"
+			// (250) m of the palace and a threat over 1.5 times what defends it, and the peasants fight,
+			// all but "rushKeep" (5), for a minute at least after the last such sighting. On Lakes the
+			// Elite turned 35 peasants into militia at dawn (minute 18, a threat of 1564 against 10
+			// soldiers); the war layer allowed militia only while fewer than 5 soldiers were free, the
+			// count went 5-11 as they died, and the peasants were called back 22 at a time, walking
+			// between their work and the militia while the enemy's cut them down: Elinor eliminated at
+			// minute 20 in every Lakes game
+			bool answer = false;
+			if (Tune("rushAnswer", 1.0f) > 0.0f) {
+				const float now = g.now();
+				const size_t near = AIUtil::EnemiesNear(me, home, Tune("rushRadius", 250.0f), false).size();
+				if (near >= 6 && threat > 1.5f * defence + 100.0f) {
+					if (g.board.get("labour.answerUntil") <= now)
+						g.log(LABOUR, "a rush at home: %zu enemies within %.0f m, a threat of %.0f against %.0f; the peasants fight", near, Tune("rushRadius", 250.0f), threat, defence);
+					g.board.report("labour.answerUntil", now + 60.0f);
+				}
+				answer = g.board.get("labour.answerUntil") > now;
+				if (answer && me->getItem(noMilitia) != 0.0f)
+					me->setItem(noMilitia, 0.0f);
+			}
+			ai.ministryMilitia = answer;
 			const bool palaceFalling = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.6f * palace->getItem(siCap);
 			// (the palace falling, and the threat over twice the defence or War's defence unable to meet
 			// the palace's attackers with every soldier there is: four players, a Kingmaker overrun lost
 			// 32 peasants who weren't allowed to fight. Not "unable" alone: an army passing 240 m from the
 			// palace made all 45 peasants militia, which never went back to work, and died)
-			const bool falling = layer ? me->getItem(noMilitia) == 0.0f : palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0);
+			const bool falling = answer || (layer ? me->getItem(noMilitia) == 0.0f : palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0));
 			const bool emergency = falling;
 			if (!layer) {
 				if (emergency != (me->getItem(noMilitia) == 0.0f))
@@ -1088,7 +1110,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			// "militiaKeep" (15) peasants stay at work unless the palace is under 25 %. In the long games
 			// every peasant became militia when the palace fell under 60 %, all died, and with no peasants
 			// left the economy never came back: Lakes twice, minutes 21-24 and 59-60)
-			const int keep = (int)Tune("militiaKeep", 15.0f);
+			const int keep = answer ? (int)Tune("rushKeep", 5.0f) : (int)Tune("militiaKeep", 15.0f);
 			const bool lastStand = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.25f * palace->getItem(siCap);
 			if (!falling || (keep > 0 && !lastStand)) {
 				std::vector<ServerGameObject*> converting;
