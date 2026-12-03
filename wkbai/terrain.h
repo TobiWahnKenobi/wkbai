@@ -118,6 +118,14 @@ struct Terrain
 	{
 		return heightSteps(z * (width + 1) + x) * scale;
 	}
+	// The heights the terrain is drawn with where it is tessellated (getSmoothHeight, the
+	// renderer's height texture): the vertices, smoothed along the water's banks by the renderer
+	// (SmoothDrawnBanks), only to be drawn; the game's own stay getVertex. Empty: as they are.
+	mutable std::vector<float> drawnVertices;
+	inline float getDrawnVertex(int x, int z) const
+	{
+		return drawnVertices.size() == (size_t)(width + 1) * (height + 1) ? drawnVertices[(size_t)z * (width + 1) + x] : getVertex(x, z);
+	}
 	// a vertex's height in steps, with its fraction (wkbai maps: finer than the BCM's whole steps)
 	inline float heightSteps(int i) const
 	{
@@ -139,7 +147,7 @@ struct Terrain
 
 	float getHeight(float x, float z) const;
 	// the smooth surface the tessellated terrain is drawn with: a Catmull-Rom spline through the
-	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight
+	// drawn vertex heights (getDrawnVertex; exact at them), as the terrain renderer's SmoothHeight
 	float getSmoothHeight(float x, float z) const;
 	float getHeightEx(float x, float z, bool floatOnWater) const;
 	// the rivers and lakes frozen over hard enough to walk on (wkbai's weather): everything
