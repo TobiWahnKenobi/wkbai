@@ -14078,10 +14078,13 @@ void Test_RiverCurrents()
 			const std::string orderName = order ? gs.orders.getString(order->blueprint->bpid) : std::string("none");
 			snprintf(what, sizeof(what), "%s (kind %d) in the flood (drag %.1f m/s): health %.1f%%, moved %.2f m, carried %d s; walking on its own %d, order %s", name, hardy, c.drag,
 				health * 100.0f, moved, carried, alive(u) ? (int)(u->movementController.isMoving() || u->movement.isMoving()) : -1, orderName.c_str());
+			// (at most 70% and 97% left: in a stronger current, carried out a second sooner, they end
+			// on those exactly; the open sea no longer rises, 2026-12-03, and the flood picked here
+			// lies in faster water)
 			if (hardy == ServerEnvironment::WATER_MACHINE)
-				check(health < 0.7f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
+				check(health <= 0.701f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
 			else if (hardy == ServerEnvironment::WATER_HUGE)
-				check(alive(u) && health < 0.97f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
+				check(alive(u) && health <= 0.971f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
 			else
 				// (not carried, not hurt; moved only by an order of its own: another copy of the game's
 				// data has an enemy in its sight there, and it goes for it)
