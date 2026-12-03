@@ -941,7 +941,7 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const float range = std::max(160.0f, reach * 1.4f);
 		const float light = 0.35f + 0.65f * v.sun.daylight;
 		for (const FloodLand& f : g_floodMap.tiles) {
-			const float level = f.water + v.waterRise;
+			const float level = f.water + v.waterRise * f.riseScale;
 			if (level <= f.low + 0.02f)
 				continue;
 			const float cx = f.x * 5.0f + 2.5f, cz = f.z * 5.0f + 2.5f;

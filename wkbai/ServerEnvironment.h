@@ -370,7 +370,8 @@ private:
 	struct Exposure { float cold = 0.0f, heat = 0.0f; };
 	std::map<uint32_t, Exposure> exposure;
 	// the land tiles near water that can flood: playable tile index, the water's level, the ground's
-	struct FloodTile { int tile; float water, ground; };
+	// (scale: the share of the rise it takes, FloodRiseScale)
+	struct FloodTile { int tile; float water, ground, scale; };
 	std::vector<FloodTile> floodTiles;
 	// the water too deep to wade (MovementController::isTerrainBlocked): who is on it when the
 	// ice breaks goes under
@@ -379,6 +380,8 @@ private:
 	int gridW = 0, gridH = 0;
 	std::vector<uint8_t> deepGrid;
 	std::vector<int> floodIndex;
+	// each playable tile's share of the rise (FloodRiseScale: none at the open sea), empty before prepareFloods
+	std::vector<float> riseScale;
 	std::vector<ShelterSpot> shelters;
 	void countDeath(ServerGameObject* unit, int cause);
 	bool floodPrepared = false;
