@@ -274,7 +274,8 @@ cbuffer SunBuffer
 	// (wkbai's weather and day and night, 0 when off: the emissive maps' night lights)
 	float4 Material;
 	float4 FireLightCount; // x: how many of FireLights are in use, y: the night's share of the windows' cast light,
-	                       // z: the models' relief depth, times POM_RANGE (RenderSettings::pomModelsDepth)
+	                       // z: the models' relief depth, times POM_RANGE (RenderSettings::pomModelsDepth),
+	                       // w: the wet look's wetness (RenderSettings::wetSurfaces; 0 off)
 	float4 FireLights[32]; // per light: position and radius, colour
 	float4 Season; // wkbai's seasons: x autumn (the broadleaf trees' colours), y dryness (heat); 0 without;
 	               // z the PBR debug view; w the parallax occlusion mapping (RenderSettings::pomModels: 0 off, 1 Low, 2 High)
@@ -755,6 +756,10 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		n = normalize(t * invmax * tn.x + b * invmax * tn.y + n * tn.z);
 	}
 	float3 orm = ormMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy).rgb;
+	// the wet look (FireLightCount.w, RenderSettings::wetSurfaces): rain's film of water makes a
+	// surface smooth (roughness at most 0.25 soaked), less where it faces down, out of the rain
+	if (FireLightCount.w > 0)
+		orm.g = lerp(orm.g, min(orm.g, 0.25), FireLightCount.w * saturate(0.8 + 0.7 * n.y));
 	float3 l = normalize(SunDirection);
 	float3 v = normalize(FogCamera.xyz - input.WorldPos);
 	float3 h = normalize(l + v);
@@ -2624,7 +2629,7 @@ void DiligentEnhancedSceneRenderer::render()
 	material[0] = g_renderSettings.modelDetailNormals;
 	if (g_environment.active && g_renderSettings.weatherEffects >= 1) {
 		material[1] = g_environment.snowCover;
-		material[2] = g_environment.wetness;
+		material[2] = g_renderSettings.wetSurfaces > 0 ? g_environment.wetLook : g_environment.wetness;
 	}
 	if (g_environment.active)
 		material[3] = 1.0f - g_environment.sun.daylight;
@@ -2664,7 +2669,8 @@ void DiligentEnhancedSceneRenderer::render()
 	fire[0] = (float)numFires;
 	fire[1] = NightCastShare(false);   // the windows' cast light at night (MeanEmission)
 	fire[2] = std::clamp(g_renderSettings.pomModelsDepth, 0.0f, 4.0f);  // the models' relief depth
-	fire[3] = 0.0f;
+	// the wet look (RenderSettings::wetSurfaces): the models' wetness for their gloss
+	fire[3] = g_environment.active && g_renderSettings.wetSurfaces > 0 ? g_environment.wetLook : 0.0f;
 	for (int i = 0; i < numFires; i++) {
 		std::copy_n(&fireLights[i * 7], 4, fire + 4 + i * 8);
 		std::copy_n(&fireLights[i * 7 + 4], 3, fire + 8 + i * 8);

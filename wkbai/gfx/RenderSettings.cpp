@@ -68,6 +68,7 @@ void RenderSettings::load()
 	fireLights = g_settings.value<bool>("fireLights", def.fireLights);
 	fireQuality = std::clamp(g_settings.value<int>("fireQuality", def.fireQuality), 0, 2);
 	weatherEffects = std::clamp(g_settings.value<int>("weatherEffects", def.weatherEffects), 0, 3);
+	wetSurfaces = std::clamp(g_settings.value<int>("wetSurfaces", def.wetSurfaces), 0, 2);
 	snowQuality = std::clamp(g_settings.value<int>("snowQuality", def.snowQuality), 0, 2);
 	farLandCache = g_settings.value<bool>("farLandCache", def.farLandCache);
 	farLandCacheMB = std::clamp(g_settings.value<int>("farLandCacheMB", def.farLandCacheMB), 64, 65536);
@@ -189,6 +190,7 @@ void RenderSettings::save()
 	g_settings["fireLights"] = fireLights;
 	g_settings["fireQuality"] = fireQuality;
 	g_settings["weatherEffects"] = weatherEffects;
+	g_settings["wetSurfaces"] = wetSurfaces;
 	g_settings["snowQuality"] = snowQuality;
 	g_settings["farLandCache"] = farLandCache;
 	g_settings["farLandCacheMB"] = farLandCacheMB;

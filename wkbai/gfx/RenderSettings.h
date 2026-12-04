@@ -76,6 +76,11 @@ struct RenderSettings {
 	// that keep their cover out over the near and far land, bluer where thin), 2 High (and the
 	// sun glinting in its crystals)
 	int snowQuality = 1;
+	// the wet look in and after rain (Environment::wetness, which rises with the rain and dries
+	// afterwards): 0 Off (the wet ground and models only darker, as before), 1 Low (and glossy:
+	// the ground, the models and the grass blades mirror the sky and the sun), 2 High (and
+	// puddles on the flatter ground, the rain's drops ringing in them)
+	int wetSurfaces = 2;
 	// Extend map's far land kept on disk (FarLandCache.h; the user folder's farlandcache): made
 	// again only when the map, the generator or a setting that changes it changed; at most this
 	// many MB (every quality setting of the maps played, least recently used dropped first)

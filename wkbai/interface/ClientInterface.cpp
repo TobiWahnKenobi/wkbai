@@ -1762,6 +1762,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		{
 			static const char* const weatherLevels[] = { "Low", "Medium (snow on roofs and models)", "High (footprints)", "Ultra" };
 			ImGui::Combo("Weather and season effects", &s.weatherEffects, weatherLevels, 4);
+			static const char* const wetLevels[] = { "Off (only darker)", "Low (glossy)", "High (glossy, puddles)" };
+			ImGui::Combo("Wet surfaces in rain", &s.wetSurfaces, wetLevels, 3);
 		}
 	}
 	if (ImGui::CollapsingHeader("Lights and shadows")) {

@@ -434,6 +434,11 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		if (mudNow)
 			v.mud = std::clamp(st.waterRise / 1.2f, 0.0f, 1.0f) * 0.85f;
 		approach(v.flow, EnvWaterFlowFactor(st.waterRise, st.rain), 0.05f);
+		if (st.rain > 0.02f)
+			approach(v.wetLook, 1.0f, std::min(st.rain, 1.0f) / 40.0f);
+		else
+			approach(v.wetLook, 0.0f, 1.0f / 150.0f);
+		v.wetLook = std::max(v.wetLook, st.wetness);
 		// the falls freeze in a harsh winter's hard cold (below -5 degrees), and thaw above -1
 		const bool freezing = es.seasons && st.season == 3 && st.severity >= 2 && st.temperatureC < -5.0f;
 		const bool thawing = st.temperatureC > -1.0f || st.season != 3;
