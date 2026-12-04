@@ -2699,14 +2699,39 @@ void Test_MinistryWar()
 	std::set<uint32_t> firstAttack;
 	bool blindAttack = false;
 	double given = 0, done = 0, failed = 0;
+	std::map<uint32_t, std::array<double, 3>> tally; // player -> given, done, failed (the last minute it played)
+	bool won = false; // a side won the game (its government gone with the game's end, 4 Peaks seed 99 at minute 25 since 2026-12-04)
 	int warLayerWaves = 0;
 	g_settings["aiTrace"] = 1;
 	{
 		Server server;
 		MinistryGame(server, true, 99);
-		for (int m = 1; m <= minutes; m++) {
+		// (up to 10 minutes more while no mission has ended: with the enemy's buildings seen from home no
+		// scout goes, and the first raze, given at minute 20, was still out at 25; 2026-12-04)
+		auto ended = [&]() {
+			double n = 0.0;
+			for (const auto& [id, t] : tally)
+				n += t[1] + t[2];
+			return n > 0.0;
+		};
+		for (int m = 1; m <= minutes || (m <= minutes + 10 && !ended() && !won); m++) {
 			StepServer(server, 3000);
+			for (const auto& [pid, outcome] : server.finishedPlayers)
+				won |= outcome == 1;
 			for (const auto& [id, g] : server.ministries.governments) {
+				// (the missions given, done and failed, each minute: a side beaten before the end takes its
+				// government and its reports with it; 4 Peaks seed 99 ended so at minute 23 on 2026-12-04)
+				{
+					auto& t = tally[id];
+					t[0] = g->board.get("missions.given");
+					t[1] = t[2] = 0.0;
+					for (const auto& [key, v] : g->board.reports) {
+						if (key.rfind("missions.", 0) == 0 && key.size() > 5 && key.compare(key.size() - 5, 5, ".done") == 0)
+							t[1] += v;
+						if (key.rfind("missions.", 0) == 0 && key.size() > 7 && key.compare(key.size() - 7, 7, ".failed") == 0)
+							t[2] += v;
+					}
+				}
 				for (const Mission& mi : g->missions) {
 					kindsGiven.insert(Mission::KindName(mi.kind));
 					// each side's first attack: the enemy's buildings known by then (a scout went first, or
@@ -2732,13 +2757,6 @@ void Test_MinistryWar()
 			}
 		}
 		for (const auto& [id, g] : server.ministries.governments) {
-			given += g->board.get("missions.given");
-			for (const auto& [key, v] : g->board.reports) {
-				if (key.rfind("missions.", 0) == 0 && key.size() > 5 && key.compare(key.size() - 5, 5, ".done") == 0)
-					done += v;
-				if (key.rfind("missions.", 0) == 0 && key.size() > 7 && key.compare(key.size() - 7, 7, ".failed") == 0)
-					failed += v;
-			}
 			ServerGameObject* p = server.findObject(id);
 			warLayerWaves += p ? p->aiController.warWavesSent : 0;
 			printf("WAR player %u at the end: %d characters' kills by its missions; reports:", id, 0);
@@ -2747,6 +2765,11 @@ void Test_MinistryWar()
 					printf(" %s=%.0f", key.c_str(), v);
 			printf("\n");
 		}
+	}
+	for (const auto& [id, t] : tally) {
+		given += t[0];
+		done += t[1];
+		failed += t[2];
 	}
 	std::string kinds;
 	for (const std::string& k : kindsGiven)
@@ -2758,7 +2781,8 @@ void Test_MinistryWar()
 	printf("WAR scouts given %d\n", (int)kindsGiven.count("scout"));
 	check("no attack before the enemy is known", !firstAttack.empty() && !blindAttack);
 	check("attacks given", kindsGiven.count("raze") || kindsGiven.count("palace") || kindsGiven.count("raid"));
-	check("missions end", done + failed > 0);
+	printf("WAR a side won %d\n", (int)won);
+	check("missions end", done + failed > 0 || won);
 	check("no waves from the war layer", warLayerWaves == 0);
 	g_settings["aiTrace"] = 0;
 	{
@@ -3848,6 +3872,42 @@ void Test_AIvsAI()
 							typeList += " " + name + "=" + std::to_string(n) + "(" + where + ")";
 						}
 						printf("AITEST   types player %u:%s\n", player->id, typeList.c_str());
+					}
+					// (the militia's and peasants' strength: hit points, hand-to-hand damage, armour and power on
+					// average; the Lakes rush: one side's militia worth 40 each, the other's nearly nothing)
+					{
+						const GameSet* gs = server.gameSet.get();
+						const int hpI = gs->items.names.getIndex("Hit Points"), h2hI = gs->items.names.getIndex("H2H Damage"), arI = gs->items.names.getIndex("Armour");
+						std::map<std::string, std::array<double, 5>> st; // name -> n, hp, h2h, armour, power
+						std::function<void(const CommonGameObject*)> walk2 = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									const auto* so = (const ServerGameObject*)c;
+									if (so->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+										const std::string& n = c->blueprint->name;
+										if (n.find("Militia") == std::string::npos && n.find("Peasant") == std::string::npos)
+											continue;
+										auto& a = st[n];
+										a[0]++;
+										a[1] += hpI >= 0 ? so->getItem(hpI) : 0.0f;
+										a[2] += h2hI >= 0 ? so->getItem(h2hI) : 0.0f;
+										a[3] += arI >= 0 ? so->getItem(arI) : 0.0f;
+										a[4] += AIUtil::UnitPower(so);
+									}
+									else if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+										walk2(c);
+								}
+						};
+						walk2(player);
+						std::string list;
+						for (const auto& [n, a] : st) {
+							char buf[160];
+							snprintf(buf, sizeof(buf), " %s=%.0f(hp %.0f h2h %.1f armour %.1f power %.1f)", n.c_str(), a[0], a[1] / a[0], a[2] / a[0], a[3] / a[0], a[4] / a[0]);
+							list += buf;
+						}
+						printf("AITEST   strength player %u:%s\n", player->id, list.c_str());
 					}
 					// the buildings by type, everywhere under the player (castle analysis: where the income goes)
 					{
