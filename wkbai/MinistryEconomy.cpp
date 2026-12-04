@@ -997,7 +997,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// (A1: the army short of its share, ArmyShort: no more peasants for now, their food goes into soldiers)
 	if (ArmyShort(g) > 0)
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max((int)Tune("armyPeasants", 40.0f), (int)peasants.size()));
-	// the opening's guard short (OpeningShort): no more than "openingPeasants" peasants (30; 0: no hold),
+	// the opening's guard short (OpeningShort): no more than "openingPeasants" peasants (60; 0: no hold),
 	// so the food goes into the guard. (Belisar's ministry, Battleground seed 9: food at 0 from minute
 	// 2 to 25 with 40 peasants, 1,400 wood unspent, 1 fighter at home for 12 minutes. Fair maps, 120 games: the ministries won 66 with
 	// the hold, 54 without; slot 1 30 of 60 against 21.)
@@ -1006,7 +1006,11 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// minutes 4-20: four players (Fields Of Blood, 15 seeds) Belisar's ministry had 49 characters at 30
 	// minutes and 6 wipe-outs, against 81 and 3 without the hold (Elite: 75 and 0). A guard half the
 	// size changed nothing (its floor of 12 decides), the guard off entirely 82: the hold was the cost.
-	if (const int hold = (int)Tune("openingPeasants", 30.0f); hold > 0 && OpeningShort(g) > 0
+	// The hold raised to 60 (2026-12-04): at 30, Lakes' dawn rush (Elite, 35 militia at minute 18) met
+	// 30 peasants against 50 and Elinor's ministry fell in 3 of 3 seeds by minute 40; at 60 it stood
+	// in 2 of 3 (45 and none stood too, seed 2). 72 games of 45 minutes: 30 46 wins, 60 44, 45 41,
+	// none 43, all within noise (the rush answer 520645e in all of them).
+	if (const int hold = (int)Tune("openingPeasants", 60.0f); hold > 0 && OpeningShort(g) > 0
 		&& (g.board.get("intel.rivals") <= 1.0 || Tune("ffaHold", 0.0f) != 0.0f))
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max(hold, (int)peasants.size())); // (a hold, no peasant is lost: those over it stay, none comes)
 	// More farms with wood to spare (WKB_MINOFF 262144 off). The Kingmaker scripts want max(10,
