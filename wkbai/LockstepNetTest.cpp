@@ -423,6 +423,8 @@ void Test_LockstepNet()
 	// fast as they follow
 	g_settings["lockstepRealtime"] = cfg.value("realtime", true);
 	bool ok = true;
+	// the host's pause counted against its player; its speed change refused (a multiplayer game)
+	bool pauseCounted = false, speedKept = false;
 	auto check = [&](const char* what, bool good) {
 		printf("LSNET %s %d\n", what, (int)good);
 		ok &= good;
@@ -582,7 +584,8 @@ void Test_LockstepNet()
 			SendMove(server, cliSide, 0, rng);
 		}
 		// the host pauses at step 1000 for 100 steps (paused steps are turns too: a simulate()
-		// without the clock), then plays at twice the speed until step 1400
+		// without the clock), then asks for twice the speed until step 1400: refused, a
+		// multiplayer game's speed stays
 		static int timing = 0;
 		NetLink& own = cliSide;
 		if (timing == 0 && ln.step >= 1000) {
@@ -593,6 +596,9 @@ void Test_LockstepNet()
 			printf("LSNET host pauses at step %u, game time %.2f s\n", ln.step, server.timeManager.currentTime);
 		}
 		else if (timing == 1 && ln.step >= 1100) {
+			const uint32_t owner = server.pauseState.owner;
+			pauseCounted = owner != 0 && server.pauseLeftMs(owner) < server.pauseAllowanceMs() && server.pauseLeftMs(owner) > 0;
+			printf("LSNET host's pause: player %u, %u ms of %u left\n", owner, owner ? server.pauseLeftMs(owner) : 0, server.pauseAllowanceMs());
 			NetPacketWriter w(NETSRVMSG_PAUSE);
 			w.writeUint8(0);
 			own.send(w);
@@ -603,6 +609,7 @@ void Test_LockstepNet()
 			printf("LSNET host goes on at step %u, game time %.2f s, twice the speed\n", ln.step, server.timeManager.currentTime);
 		}
 		else if (timing == 2 && ln.step >= 1400) {
+			speedKept = server.timeManager.timeSpeed == 1.0f;
 			NetPacketWriter v(NETSRVMSG_CHANGE_GAME_SPEED);
 			v.writeFloat(1.0f);
 			own.send(v);
@@ -663,6 +670,8 @@ void Test_LockstepNet()
 	check("the game went on without B", !ln.stopped && ln.step >= total);
 	check("C joined in B's place", cReady);
 	check("C's hashes compared once it was there", ln.hashesCompared > comparedAtC + 20);
+	check("the host's pause counted against its player", pauseCounted);
+	check("the speed stayed (a multiplayer game)", speedKept);
 	// the guests end on their own (A left, B stopped)
 	for (auto& p : ln.peers)
 		if (p.link && !p.gone)

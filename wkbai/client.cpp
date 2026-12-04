@@ -243,7 +243,7 @@ void Client::tick()
 		int pcnt = 1000000; //100;
 		while (serverLink->available() && (pcnt--) && lockstepBegin.empty() && lockstepPrepare.empty()) {
 			NetPacket packet = serverLink->receive();
-			BinaryReader br(packet.data.c_str());
+			BinaryReader br(packet.data);
 			uint8_t type = br.readUint8();
 			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
 			// after it is for its server
@@ -262,7 +262,8 @@ void Client::tick()
 			case NETCLIMSG_TEST: {
 				std::string msg = br.readStringZ();
 				chatMessages.push_back(msg);
-				info("Client got message: %s\n", msg.c_str());
+				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
+				fflush(stdout);
 				break;
 			}
 			case NETCLIMSG_GAME_SET:
@@ -444,6 +445,20 @@ void Client::tick()
 				timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
 				timeManager.paused = br.readUint8();
 				timeManager.scriptLocks = br.readUint8();
+				// the pause allowance (a multiplayer game's; absent from older hosts')
+				pauseInfo = PauseInfo();
+				if (packet.data.size() >= (size_t)(br.pnt - packet.data.c_str()) + 14) {
+					pauseInfo.limited = br.readUint8() != 0;
+					pauseInfo.owner = br.readUint32();
+					pauseInfo.allowanceMs = br.readUint32();
+					pauseInfo.windowMs = br.readUint32();
+					pauseInfo.at = (uint32_t)SDL_GetTicks();
+					const uint8_t count = br.readUint8();
+					for (uint8_t i = 0; i < count && packet.data.size() >= (size_t)(br.pnt - packet.data.c_str()) + 8; i++) {
+						const uint32_t id = br.readUint32();
+						pauseInfo.usedMs[id] = br.readUint32();
+					}
+				}
 				break;
 			}
 			case NETCLIMSG_OBJECT_ANIM_SET: {
@@ -1501,7 +1516,8 @@ void Client::sendLobbyRequest(const std::string& request) {
 
 void Client::sendMessage(const std::string &msg) {
 	NetPacketWriter packet(NETSRVMSG_TEST);
-	packet.writeStringZ(msg);
+	// (a packet's room: the type and the zero besides; not cut in a character's middle)
+	packet.writeStringZ(NetPacketWriter::cutUtf8(msg, NetPacketWriter::NET_MAX_PACKET_SIZE - 2));
 	serverLink->send(packet);
 }
 
@@ -1553,7 +1569,7 @@ void Client::peekLoadingRows()
 	std::string data;
 	if (!serverLink || !serverLink->peekLast(NETCLIMSG_LOADING_STAGES, data))
 		return;
-	BinaryReader br(data.c_str());
+	BinaryReader br(data);
 	br.readUint8(); // (the type)
 	readLoadingRows(br);
 }

@@ -7,6 +7,7 @@
 #include <cstdlib>
 struct GameSet;
 struct GameObjBlueprint;
+struct Vector3;
 namespace Ministry {
 	// (experiments: parts switched off by WKB_MINOFF bits)
 	inline int MinOff() { static const int v = getenv("WKB_MINOFF") ? atoi(getenv("WKB_MINOFF")) : 0; return v; }
@@ -68,12 +69,19 @@ namespace Ministry {
 	// the game time it may again), how many used; fighters trained by counters, how many ordered
 	int UseAbilities(Government& g, const std::vector<ServerGameObject*>& units, std::map<uint64_t, float>& ready);
 	int TrainByCounters(Government& g);
+	// a sapper lays the foundation of the first engine of `commands` ("Build Battering Ram", ...) its
+	// commands allow and the player can afford, on a valid site in rings rMin..rMax round `at`, and
+	// builds it; the foundation, or null (MinistryTactics.cpp)
+	ServerGameObject* LayEngine(Government& g, ServerGameObject* sapper, const Vector3& at, float rMin, float rMax, const std::vector<const char*>& commands);
 	// the opening (MinistryTactics.cpp, WKB_MINOFF 1024 off): how many fighters short of the home
 	// guard the first 20 minutes want (0: none short, or the opening over)
 	int OpeningShort(Government& g);
 	// the warning (MinistryTactics.cpp, WKB_MINOFF 2048 off): how many fighters short of 1.2 times
 	// the enemy fighters Intelligence saw within 500 m of the palace in the last minute
 	int DangerShort(Government& g);
+	// soldiers before more peasants (MinistryTactics.cpp, WKB_MINTUNE armyShare=0 off): how many
+	// fighters short of the army's share of fighters and peasants, from minute 20
+	int ArmyShort(Government& g);
 	// a mission given (by the Strategist, or a Lua AI's ai.giveMission): its id
 	uint32_t GiveMission(Government& g, Mission& m, const char* why);
 }

@@ -78,6 +78,21 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	//GameSet *gameSet;
 
 	TimeManager timeManager;
+	// a multiplayer game's pause allowance (NETCLIMSG_TIME_SYNC, Server::pauseMinutes): on, the
+	// player who paused (0 none), the minutes in each window as ms, the window's length, the times
+	// used by player id; the speed is fixed
+	struct PauseInfo {
+		bool limited = false;
+		uint32_t owner = 0, allowanceMs = 0, windowMs = 0;
+		std::map<uint32_t, uint32_t> usedMs;
+		uint32_t at = 0; // SDL ticks when it came (the owner's time goes down meanwhile)
+		uint32_t leftMs(uint32_t player) const
+		{
+			const auto it = usedMs.find(player);
+			const uint32_t used = it != usedMs.end() ? it->second : 0;
+			return used < allowanceMs ? allowanceMs - used : 0;
+		}
+	} pauseInfo;
 	// counts the colour changes (a player's: all its trees' look; ClientInterface::forestStill)
 	uint32_t forestEpoch = 0;
 	// the objects marked since the last drawing whose blueprint has groups of still trees

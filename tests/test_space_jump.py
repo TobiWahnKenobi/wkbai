@@ -29,7 +29,9 @@ SAVE = os.environ.get('WKB_SAVE', 'harness30.sav')
 STEPS = [
     {'select': 'Archer', 'count': 1, 'presses': 2},
     {'select': 'Archer', 'count': 3, 'presses': 4},
-    {'select': 'Spearman', 'count': 4, 'formation': True, 'presses': 2},
+    # (a formation needs 8 characters or more, as WKB.exe's: CreateFormationFrom; the save has 4
+    # Spearmen and 10 Archers)
+    {'select': 'Archer', 'count': 8, 'formation': True, 'presses': 2},
 ]
 
 PRESS = re.compile(r'SPACE press: stop (\d+) \((.*?)\) of (\d+), target \(([-\d.]+),([-\d.]+),([-\d.]+)\), '
@@ -92,7 +94,7 @@ class SpaceJump(unittest.TestCase):
         if not fixed_camera:
             self.assertEqual(len({p['camera'][1] for p in single + several}), 1, 'height changed')
         self.assertEqual([p['stops'] for p in formation], [1, 1])
-        self.assertTrue(all(p['name'] != 'Spearman' for p in formation), 'a formation member as a stop')
+        self.assertTrue(all(p['name'] != 'Archer' for p in formation), 'a formation member as a stop')
         self.assertEqual(formation[0]['stop'], formation[1]['stop'])
 
     def test_free_camera(self):

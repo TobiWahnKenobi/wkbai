@@ -195,7 +195,16 @@ namespace {
 			ServerGameObject* palace = AIUtil::Palace(me);
 			const float wood = me->getItem(Tags::PDITEM_WOOD), gold = me->getItem(Tags::PDITEM_GOLD), food = me->getItem(Tags::PDITEM_FOOD);
 			SrvScriptContext ctx{ &srv, handler };
-			for (const auto& req : plan->buildingRequirements) {
+			// (the castle work: the Armoury, where the engines are trained, first from minute "armouryFrom"
+			// (15), ahead of a campaign at 25; in the plan's order it came at minute 60-100 and no
+			// campaign had an engine; WKB_MINTUNE armouryFrom=100000 off)
+			std::vector<const std::remove_reference_t<decltype(plan->buildingRequirements[0])>*> reqs;
+			for (const auto& req : plan->buildingRequirements)
+				reqs.push_back(&req);
+			if (g.played() > Tune("armouryFrom", 900.0f))
+				std::stable_partition(reqs.begin(), reqs.end(), [](const auto* r) { return r->bpBuilding && _stricmp(r->bpBuilding->name.c_str(), "Armoury Stone") == 0; });
+			for (const auto* reqp : reqs) {
+				const auto& req = *reqp;
 				const GameObjBlueprint* bp = req.bpBuilding;
 				const GameObjBlueprint* fbp = bp ? gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, bp->name + " Foundation") : nullptr;
 				const int cmd = bp ? gs->commands.names.getIndex("Build " + bp->name) : -1;
@@ -968,7 +977,8 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	const std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
 	// the cap: a share of the population limit (40-60 %), at least 20
 	const float limit = g_items.popLimit >= 0 ? me->getItem(g_items.popLimit) : 200.0f;
-	ai.ministryPeasantCap = std::max(20, (int)(limit * (0.6f - 0.2f * g.personality.aggression)));
+	// (improvement 9: the shares by WKB_MINTUNE peasantShare / peasantAggr; 0.8 changed nothing, the cap isn't reached)
+	ai.ministryPeasantCap = std::max(20, (int)(limit * (Tune("peasantShare", 0.6f) - Tune("peasantAggr", 0.2f) * g.personality.aggression)));
 	// how full the population is (improvement 7: near the limit the surplus goes into research and
 	// better units, Research and Tactics)
 	g.board.report("labour.full", g_items.popCount >= 0 && limit > 0.0f ? me->getItem(g_items.popCount) / limit : 0.0);
@@ -984,7 +994,10 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	}
 	else if (g.board.get("opening.hold") > 0.0)
 		g.board.report("opening.hold", 0);
-	// the opening's guard short (OpeningShort): no more than "openingPeasants" peasants (30; 0: no hold),
+	// (A1: the army short of its share, ArmyShort: no more peasants for now, their food goes into soldiers)
+	if (ArmyShort(g) > 0)
+		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max((int)Tune("armyPeasants", 40.0f), (int)peasants.size()));
+	// the opening's guard short (OpeningShort): no more than "openingPeasants" peasants (60; 0: no hold),
 	// so the food goes into the guard. (Belisar's ministry, Battleground seed 9: food at 0 from minute
 	// 2 to 25 with 40 peasants, 1,400 wood unspent, 1 fighter at home for 12 minutes. Fair maps, 120 games: the ministries won 66 with
 	// the hold, 54 without; slot 1 30 of 60 against 21.)
@@ -993,7 +1006,11 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// minutes 4-20: four players (Fields Of Blood, 15 seeds) Belisar's ministry had 49 characters at 30
 	// minutes and 6 wipe-outs, against 81 and 3 without the hold (Elite: 75 and 0). A guard half the
 	// size changed nothing (its floor of 12 decides), the guard off entirely 82: the hold was the cost.
-	if (const int hold = (int)Tune("openingPeasants", 30.0f); hold > 0 && OpeningShort(g) > 0
+	// The hold raised to 60 (2026-12-04): at 30, Lakes' dawn rush (Elite, 35 militia at minute 18) met
+	// 30 peasants against 50 and Elinor's ministry fell in 3 of 3 seeds by minute 40; at 60 it stood
+	// in 2 of 3 (45 and none stood too, seed 2). 72 games of 45 minutes: 30 46 wins, 60 44, 45 41,
+	// none 43, all within noise (the rush answer 520645e in all of them).
+	if (const int hold = (int)Tune("openingPeasants", 60.0f); hold > 0 && OpeningShort(g) > 0
 		&& (g.board.get("intel.rivals") <= 1.0 || Tune("ffaHold", 0.0f) != 0.0f))
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max(hold, (int)peasants.size())); // (a hold, no peasant is lost: those over it stay, none comes)
 	// More farms with wood to spare (WKB_MINOFF 262144 off). The Kingmaker scripts want max(10,
@@ -1040,7 +1057,12 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			si = srv.gameSet->items.names.getIndex("Structural Integrity");
 			siCap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
 		}
-		if (noMilitia >= 0 && !(MinOff() & 512) && ai.ministryDefence) { // (else the war layer's rule, with its defence: militia while fewer than 5 soldiers)
+		// (A3: with the war layer defending, its rule (militia while fewer than 5 soldiers are free) stays
+		// the switch, but the keep and the calling back below apply too: in the long games the ministry's
+		// War never took over the defence one against one, and the war layer's rule made every peasant
+		// militia, 30 in 6 s on Lakes; no "emergency" was ever logged)
+		const bool layer = !ai.ministryDefence;
+		if (noMilitia >= 0 && !(MinOff() & 512) && (!layer || Tune("militiaKeep", 15.0f) > 0.0f)) { // (else the war layer's rule, with its defence: militia while fewer than 5 soldiers)
 			// (what defends: the soldiers at home and War's defences; counting only those at home, "0"
 			// while all of them defended)
 			float defence = 0.0f;
@@ -1051,20 +1073,50 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 					for (ServerGameObject* u : g.alive(m))
 						defence += AIUtil::UnitPower(u);
 			const float threat = (float)g.board.get("intel.threat.home");
+			// The answer to a rush (WKB_MINTUNE rushAnswer=0 off): 6 enemies and more within "rushRadius"
+			// (250) m of the palace and a threat over 1.5 times what defends it, and the peasants fight,
+			// all but "rushKeep" (5), for a minute at least after the last such sighting. On Lakes the
+			// Elite turned 35 peasants into militia at dawn (minute 18, a threat of 1564 against 10
+			// soldiers); the war layer allowed militia only while fewer than 5 soldiers were free, the
+			// count went 5-11 as they died, and the peasants were called back 22 at a time, walking
+			// between their work and the militia while the enemy's cut them down: Elinor eliminated at
+			// minute 20 in every Lakes game
+			bool answer = false;
+			if (Tune("rushAnswer", 1.0f) > 0.0f) {
+				const float now = g.now();
+				const size_t near = AIUtil::EnemiesNear(me, home, Tune("rushRadius", 250.0f), false).size();
+				if (near >= 6 && threat > 1.5f * defence + 100.0f) {
+					if (g.board.get("labour.answerUntil") <= now)
+						g.log(LABOUR, "a rush at home: %zu enemies within %.0f m, a threat of %.0f against %.0f; the peasants fight", near, Tune("rushRadius", 250.0f), threat, defence);
+					g.board.report("labour.answerUntil", now + 60.0f);
+				}
+				answer = g.board.get("labour.answerUntil") > now;
+				if (answer && me->getItem(noMilitia) != 0.0f)
+					me->setItem(noMilitia, 0.0f);
+			}
+			ai.ministryMilitia = answer;
 			const bool palaceFalling = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.6f * palace->getItem(siCap);
 			// (the palace falling, and the threat over twice the defence or War's defence unable to meet
 			// the palace's attackers with every soldier there is: four players, a Kingmaker overrun lost
 			// 32 peasants who weren't allowed to fight. Not "unable" alone: an army passing 240 m from the
 			// palace made all 45 peasants militia, which never went back to work, and died)
-			const bool falling = palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0);
+			const bool falling = answer || (layer ? me->getItem(noMilitia) == 0.0f : palaceFalling && (threat > 2.0f * defence + 50.0f || g.board.get("war.palaceUnmet") > 0.0));
 			const bool emergency = falling;
-			if (emergency != (me->getItem(noMilitia) == 0.0f))
-				g.log(LABOUR, emergency ? "the peasants may fight (a threat of %.0f against %.0f, the palace falling)" : "no militia (a threat of %.0f against %.0f)", threat, defence);
-			me->setItem(noMilitia, emergency ? 0.0f : 1.0f);
+			if (!layer) {
+				if (emergency != (me->getItem(noMilitia) == 0.0f))
+					g.log(LABOUR, emergency ? "the peasants may fight (a threat of %.0f against %.0f, the palace falling)" : "no militia (a threat of %.0f against %.0f)", threat, defence);
+				me->setItem(noMilitia, emergency ? 0.0f : 1.0f);
+			}
 			// (the scripts convert in one batch once allowed, 22 at once in a test, and those on their way
 			// finish after it is forbidden again: unless the palace is falling, the conversions over 8
 			// militia are called back, the newest first, and they go back to work)
-			if (!falling) {
+			// (A3 of the castle proposal, 2026-12-02; WKB_MINTUNE militiaKeep=0 off: falling too, at least
+			// "militiaKeep" (15) peasants stay at work unless the palace is under 25 %. In the long games
+			// every peasant became militia when the palace fell under 60 %, all died, and with no peasants
+			// left the economy never came back: Lakes twice, minutes 21-24 and 59-60)
+			const int keep = answer ? (int)Tune("rushKeep", 5.0f) : (int)Tune("militiaKeep", 15.0f);
+			const bool lastStand = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.25f * palace->getItem(siCap);
+			if (!falling || (keep > 0 && !lastStand)) {
 				std::vector<ServerGameObject*> converting;
 				int armed = 0;
 				for (ServerGameObject* p : peasants) {
@@ -1074,9 +1126,10 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				}
 				armed = (int)g.board.get("labour.militia") - (int)converting.size();
 				std::sort(converting.begin(), converting.end(), [](auto* a, auto* b) { return a->id > b->id; });
+				const int most = falling ? std::max(8, armed + (int)peasants.size() - keep) : 8;
 				int called = 0;
 				for (ServerGameObject* p : converting)
-					if (armed + (int)converting.size() - called > 8) {
+					if (armed + (int)converting.size() - called > most) {
 						p->orderConfig.cancelAllOrders();
 						called++;
 					}

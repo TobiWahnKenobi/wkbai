@@ -267,6 +267,67 @@ int DangerShort(Government& g)
 	return std::max(0, (int)std::ceil(seen * Tune("warnFactor", 1.2f)) - me->aiController.fighters());
 }
 
+// Soldiers before more peasants (A1 of the castle proposal, 2026-12-02; WKB_MINTUNE armyShare=0 off).
+// Four 150-minute games: 10-25 soldiers most of a game, 38-75 at the peak, the stock near 0, the
+// income in peasants and buildings. From minute "armyFrom" (20), with at least "armyPeasants" (40)
+// peasants, the fighters should be "armyShare" (0.35) + 0.25 x aggression of fighters and peasants
+// together (at most 0.8); while they're short Tactics trains whatever is affordable and Labour holds
+// the peasants where they are.
+int ArmyShort(Government& g)
+{
+	ServerGameObject* me = g.player();
+	const float share = Tune("armyShare", 0.35f);
+	if (!me || share <= 0.0f || g.played() < Tune("armyFrom", 1200.0f))
+		return 0;
+	const int peasants = me->aiController.ministryPeasants;
+	if (peasants < (int)Tune("armyPeasants", 40.0f))
+		return 0;
+	const float s = std::min(0.8f, share + 0.25f * g.personality.aggression);
+	const int want = (int)std::ceil(s / (1.0f - s) * peasants);
+	const int n = std::max(0, want - me->aiController.fighters());
+	g.board.report("army.want", want);
+	return n;
+}
+
+ServerGameObject* LayEngine(Government& g, ServerGameObject* s, const Vector3& at, float rMin, float rMax, const std::vector<const char*>& commands)
+{
+	ServerGameObject* me = g.player();
+	Server& srv = g.server;
+	const GameSet* gs = srv.gameSet.get();
+	const int build = gs->orders.names.getIndex("Build");
+	if (!me || !s || build < 0)
+		return nullptr;
+	for (const char* name : commands) {
+		const int ci = gs->commands.names.getIndex(name);
+		if (ci < 0)
+			continue;
+		const Command& cmd = gs->commands[ci];
+		if (!cmd.stampdownObject || std::find(s->blueprint->offeredCommands.begin(), s->blueprint->offeredCommands.end(), &cmd) == s->blueprint->offeredCommands.end()
+			|| !cmd.canBeExecuted(s))
+			continue;
+		if (!me->canAffordObject(cmd.stampdownObject))
+			continue;
+		Vector3 site(0, 0, 0);
+		for (float r = rMin; r <= rMax && site.x == 0.0f; r += 10.0f)
+			for (int k = 0; k < 16 && site.x == 0.0f; k++) {
+				const float a = k * 6.2831853f / 16.0f + r * 0.05f;
+				const Vector3 q(at.x + r * dm::sin(a), at.y, at.z + r * dm::cos(a));
+				if (StampdownPlan::getStampdownPlan(&srv, me, cmd.stampdownObject, q, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid)
+					site = q;
+			}
+		if (site.x == 0.0f)
+			continue;
+		ServerGameObject* f = srv.stampdownObject(cmd.stampdownObject, me, site, Vector3(0, 0, 0), false, true);
+		if (!f)
+			continue;
+		s->orderConfig.addOrder(&gs->orders[build], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, f);
+		g.board.report("war.enginesLaid", g.board.get("war.enginesLaid") + 1);
+		g.log(WAR, "sapper %u builds %s at (%.0f, %.0f)", s->id, cmd.stampdownObject->name.c_str(), site.x, site.z);
+		return f;
+	}
+	return nullptr;
+}
+
 int TrainByCounters(Government& g)
 {
 	ServerGameObject* me = g.player();
@@ -277,8 +338,12 @@ int TrainByCounters(Government& g)
 	const float now = g.played();
 	// (the opening's guard short: whatever is affordable, Train checks)
 	const int short_ = std::max(OpeningShort(g), DangerShort(g));
+	// (A1: the army short of its share trains too, but isn't "short" for the specialists and engines)
+	const int army = ArmyShort(g);
 	const float spare = Tune("trainFood", 500.0f);
-	if (short_ == 0 && (now < 120.0f || me->getItem(Tags::PDITEM_FOOD) <= spare))
+	// (B: a mustering campaign's siege column trains past the food gate: engines cost wood and gold)
+	const int column = (int)g.board.get("war.campaignEngines");
+	if (short_ == 0 && army == 0 && column == 0 && (now < 120.0f || me->getItem(Tags::PDITEM_FOOD) <= spare))
 		return 0;
 	// the main enemy: the one whose known army is strongest; its classes' share of power
 	float shares[5] = {}, total = 0.0f;
@@ -327,7 +392,7 @@ int TrainByCounters(Government& g)
 			if (key.rfind("intel.", 0) == 0 && v > 0.0 && (key.size() > 7 && (key.compare(key.size() - 7, 7, ".towers") == 0 || key.compare(key.size() - 7, 7, ".palace") == 0)))
 				hard = true;
 		if (hard) {
-			siegeWant = c.siege > 0.5f ? 2 : 1;
+			siegeWant = std::max(c.siege > 0.5f ? 2 : 1, column);
 			for (ServerGameObject* u : me->aiController.freeFighters(me->playerStartCameraPosition))
 				siegeOwn += isSiege(u->blueprint->name);
 			for (Mission& m : g.missions)
@@ -343,6 +408,9 @@ int TrainByCounters(Government& g)
 	// guard is short: soldiers first.
 	const bool specialists = !(MinOff() & 524288);
 	int have[ROLE_COUNT] = {}, want[ROLE_COUNT] = {};
+	// (the sappers apart: a sapper is no engine, it builds them; counted as one, the one sapper filled
+	// the engine want and laid one engine in eight 150-minute games)
+	int sappers = 0;
 	if (specialists) {
 		std::vector<ServerGameObject*> todo{ me };
 		while (!todo.empty()) {
@@ -354,8 +422,12 @@ int TrainByCounters(Government& g)
 					if (u->deleted)
 						continue;
 					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
-						if (!(u->flags & ServerGameObject::fTerminated))
-							have[RoleOf(gs, u->blueprint)]++;
+						if (!(u->flags & ServerGameObject::fTerminated)) {
+							if (u->blueprint->name == "Sapper")
+								sappers++;
+							else
+								have[RoleOf(gs, u->blueprint)]++;
+						}
 					}
 					else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
 						todo.push_back(u);
@@ -365,13 +437,68 @@ int TrainByCounters(Government& g)
 		if (short_ == 0) {
 			want[ROLE_SUPPORT] = now > 480.0f ? std::min(8, 1 + soldiers / 8) : 0;
 			want[ROLE_MONSTER] = now > 720.0f ? std::min(4, soldiers / 12) : 0;
-			want[ROLE_ENGINE] = std::max(siegeWant, now > 900.0f ? std::min(4, soldiers / 20) : 0);
+			want[ROLE_ENGINE] = std::max({ siegeWant, column, now > 900.0f ? std::min(4, soldiers / 20) : 0 });
 			want[ROLE_SABOTEUR] = now > 600.0f ? 2 : 0;
 		}
 		siegeOwn = have[ROLE_ENGINE];
 	}
+	// (the column saves: while a campaign musters short of engines with an Armoury standing, no line
+	// soldiers, so the 200 food of a Mangonel comes together: the trainers list leaves out what can't be
+	// paid, the food stood at 0-50 and the Armoury never showed. OFF by default (columnSaves=1 on): four
+	// long games, still 0-3 engines, and Belisar lost Fortress at minute 80 without the soldiers)
+	bool saving = false;
+	if (specialists && column > 0 && short_ == 0 && have[ROLE_ENGINE] < want[ROLE_ENGINE] && Tune("columnSaves", 0.0f) > 0.0f) {
+		std::vector<ServerGameObject*> todo{ me };
+		while (!todo.empty() && !saving) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [t, children] : o->children)
+				for (CommonGameObject* ch : children) {
+					auto* u = (ServerGameObject*)ch;
+					if (u->deleted || u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+						continue;
+					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+						saving |= u->blueprint->name == "Armoury Stone";
+					else
+						todo.push_back(u);
+				}
+		}
+		if (saving)
+			g.board.report("war.columnSaving", now);
+	}
 	int ordered = 0;
-	for (const auto& [b, names] : AIUtil::Trainers(me, false)) {
+	// (while a campaign musters, the buildings that offer an engine under its want first: with A1 the
+	// loop stopped after the army's few at the first barracks, and the siege column was never trained:
+	// 1-3 engines in 150 minutes)
+	auto trainers = AIUtil::Trainers(me, false);
+	if (column > 0 && !specialists)
+		g.log(WAR, "siege column: the specialists are off");
+	if (specialists && column > 0) {
+		auto offers = [&](const std::vector<std::string>& names) {
+			for (const std::string& n : names) {
+				const int role = RoleOf(gs, gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, n));
+				if (role == ROLE_ENGINE && have[role] < want[role] && (n != "Sapper" || sappers == 0))
+					return true;
+			}
+			return false;
+		};
+		const auto mid = std::stable_partition(trainers.begin(), trainers.end(), [&](const auto& t) { return offers(t.second); });
+		{
+			static float lastLog = -1000.0f;
+			if (now - lastLog > 30.0f) {
+				lastLog = now;
+				std::string list;
+				for (const auto& [tb, names] : trainers)
+					list += tb->blueprint->name + (offers(names) ? "* " : " ");
+				g.log(WAR, "siege column: engines %d of %d, sappers %d, short %d; trainers %s", have[ROLE_ENGINE], want[ROLE_ENGINE], sappers, short_, list.c_str());
+			}
+		}
+		// (and only there while the guard isn't short: the soldiers trained after spent the gold and
+		// wood, and no engine was afforded in a campaign's 8 minutes)
+		if (mid != trainers.begin() && short_ == 0 && Tune("columnSaves", 1.0f) > 0.0f)
+			trainers.erase(mid, trainers.end());
+	}
+	for (const auto& [b, names] : trainers) {
 		const std::string* best = nullptr;
 		float bestScore = -1e9f;
 		for (const std::string& name : names) {
@@ -380,8 +507,12 @@ int TrainByCounters(Government& g)
 			const bool big = name.find("Abaddon") != std::string::npos || name.find("Michael") != std::string::npos || name.find("Archangel") != std::string::npos;
 			const int role = specialists ? RoleOf(gs, type) : ROLE_NONE;
 			const bool special = role != ROLE_NONE && role != ROLE_LINE;
+			if (saving && role != ROLE_ENGINE)
+				continue;
 			if (specialists && special) {
 				if (have[role] >= want[role])
+					continue;
+				if (name == "Sapper" && sappers >= 1)
 					continue;
 			}
 			const bool siege = !special && cls == 0 && isSiege(name);
@@ -416,19 +547,23 @@ int TrainByCounters(Government& g)
 		if (best && AIUtil::Train(me, b, *best)) {
 			ordered++;
 			own[AIUtil::TypeClass(gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, *best))]++;
-			if (specialists)
-				have[RoleOf(gs, gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, *best))]++;
+			if (specialists) {
+				if (*best == "Sapper")
+					sappers++;
+				else
+					have[RoleOf(gs, gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, *best))]++;
+			}
 			siegeOwn += isSiege(*best);
 			const std::string k = "war.trained." + *best;
 			g.board.report(k, g.board.get(k) + 1);
-			if (short_ > 0 ? ordered >= short_ : me->getItem(Tags::PDITEM_FOOD) <= spare)
+			if (short_ > 0 ? ordered >= short_ : army > 0 ? ordered >= army : me->getItem(Tags::PDITEM_FOOD) <= spare)
 				break;
 		}
 	}
 	// a sapper at home builds an engine when the engines are short: the Rocket Launcher (with
 	// Rocketry), the Trebuchet, the Battering Ram, in that order, whichever its commands allow, on
 	// a site round the palace (their commands stamp down a foundation the sapper then builds)
-	if (specialists && have[ROLE_ENGINE] < want[ROLE_ENGINE] + 1) {
+	if (specialists && have[ROLE_ENGINE] < want[ROLE_ENGINE]) {
 		static const char* const ENGINES[] = { "Build Rocket Launcher", "Build Trebuchet", "Build Battering Ram" };
 		const int build = gs->orders.names.getIndex("Build");
 		ServerGameObject* palace = AIUtil::Palace(me);
@@ -440,35 +575,10 @@ int TrainByCounters(Government& g)
 			if (!palace || build < 0)
 				break;
 			bool done = false;
-			for (const char* name : ENGINES) {
-				const int ci = gs->commands.names.getIndex(name);
-				if (ci < 0)
-					continue;
-				const Command& cmd = gs->commands[ci];
-				if (!cmd.stampdownObject || std::find(s->blueprint->offeredCommands.begin(), s->blueprint->offeredCommands.end(), &cmd) == s->blueprint->offeredCommands.end()
-					|| !cmd.canBeExecuted(s))
-					continue;
-				if (!me->canAffordObject(cmd.stampdownObject))
-					continue;
-				Vector3 site(0, 0, 0);
-				for (float r = 40.0f; r <= 120.0f && site.x == 0.0f; r += 20.0f)
-					for (int k = 0; k < 16 && site.x == 0.0f; k++) {
-						const float a = k * 6.2831853f / 16.0f + r * 0.05f;
-						const Vector3 q(palace->position.x + r * dm::sin(a), palace->position.y, palace->position.z + r * dm::cos(a));
-						if (StampdownPlan::getStampdownPlan(&srv, me, cmd.stampdownObject, q, Vector3(0, 0, 0)).status == StampdownPlan::Status::Valid)
-							site = q;
-					}
-				if (site.x == 0.0f)
-					continue;
-				ServerGameObject* f = srv.stampdownObject(cmd.stampdownObject, me, site, Vector3(0, 0, 0), false, true);
-				if (!f)
-					continue;
-				s->orderConfig.addOrder(&gs->orders[build], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, f);
+			if (ServerGameObject* f = LayEngine(g, s, palace->position, 40.0f, 120.0f, { ENGINES[0], ENGINES[1], ENGINES[2] })) {
+				(void)f;
 				have[ROLE_ENGINE]++;
-				g.board.report("war.enginesLaid", g.board.get("war.enginesLaid") + 1);
-				g.log(WAR, "sapper %u builds %s at (%.0f, %.0f)", s->id, cmd.stampdownObject->name.c_str(), site.x, site.z);
 				done = true;
-				break;
 			}
 			if (done)
 				break;

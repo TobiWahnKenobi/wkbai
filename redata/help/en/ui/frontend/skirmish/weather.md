@@ -1,6 +1,6 @@
 ---
 title: Seasons & Weather tab
-ids: [ui/frontend/skirmish/weather, ui/frontend/mphost/weather, ui/frontend/skirmish/weather/dayNight#day-and-night, ui/frontend/skirmish/weather/dayLength#day-min, ui/frontend/skirmish/weather/startHour#start-hour, ui/frontend/skirmish/weather/moonPhase#moon, ui/frontend/skirmish/weather/seasons#seasons-and-weather, ui/frontend/skirmish/weather/seasonLength#season-min, ui/frontend/skirmish/weather/startSeason#first-season, ui/frontend/skirmish/weather/tempScale#temperature, ui/frontend/skirmish/weather/weatherStability#weather-changes, ui/frontend/skirmish/weather/weatherMinChange#weather-changes, ui/frontend/skirmish/weather/weatherMaxChange#weather-changes, ui/frontend/skirmish/weather/weatherTypes#weather-that-may-come, ui/frontend/skirmish/weather/cloudWeather#clouds, ui/frontend/skirmish/weather/cloudCover#cover, ui/frontend/skirmish/weather/weatherWinter#each-seasons-weather, ui/frontend/skirmish/weather/weatherSpring#each-seasons-weather, ui/frontend/skirmish/weather/weatherSummer#each-seasons-weather, ui/frontend/skirmish/weather/weatherAutumn#each-seasons-weather, ui/frontend/skirmish/weather/peasantsSleep#peasants-sleep-at-night, ui/frontend/skirmish/weather/farmersWinter#farmers-winter-indoors, ui/frontend/skirmish/weather/riverCurrents#river-currents, ui/frontend/skirmish/weather/cheatMode#cheat-mode, ui/frontend/skirmish/seasons-weather]
+ids: [ui/frontend/skirmish/weather, ui/frontend/mphost/weather, ui/frontend/skirmish/weather/dayNight#day-and-night, ui/frontend/skirmish/weather/dayLength#day-min, ui/frontend/skirmish/weather/startHour#start-hour, ui/frontend/skirmish/weather/moonPhase#moon, ui/frontend/skirmish/weather/seasons#seasons-and-weather, ui/frontend/skirmish/weather/seasonLength#season-min, ui/frontend/skirmish/weather/startSeason#first-season, ui/frontend/skirmish/weather/tempScale#temperature, ui/frontend/skirmish/weather/weatherStability#weather-changes, ui/frontend/skirmish/weather/weatherMinChange#weather-changes, ui/frontend/skirmish/weather/weatherMaxChange#weather-changes, ui/frontend/skirmish/weather/weatherTypes#weather-that-may-come, ui/frontend/skirmish/weather/cloudWeather#clouds, ui/frontend/skirmish/weather/cloudCover#cover, ui/frontend/skirmish/weather/weatherWinter#each-seasons-weather, ui/frontend/skirmish/weather/weatherSpring#each-seasons-weather, ui/frontend/skirmish/weather/weatherSummer#each-seasons-weather, ui/frontend/skirmish/weather/weatherAutumn#each-seasons-weather, ui/frontend/skirmish/weather/peasantsSleep#peasants-sleep-at-night, ui/frontend/skirmish/weather/farmersWinter#farmers-winter-indoors, ui/frontend/skirmish/weather/riverCurrents#river-currents, ui/frontend/skirmish/weather/cheatMode#cheat-mode, ui/frontend/skirmish/weather/climate#climate, ui/frontend/skirmish/weather/latitude#latitude, ui/frontend/skirmish/seasons-weather]
 order: 30
 ---
 
@@ -71,6 +71,19 @@ With the seasons off: the sky's clouds, which stay as chosen all game. **By the 
 
 With Clouds set to By the cloud cover: how much of the sky is covered, 0 to 100 %, at first 45 %.
 
+## Climate
+
+With the seasons on. The climate the seasons follow: their lengths, temperatures and weather ([the map's climate](../../../mechanics/climate.md)). A click takes the next choice.
+
+- **The map's** (at first): the climate the map names, or for an original map the one worked out from its latitude and tiles; a map of your own without a climate plays Classic.
+- **From the latitude and the map:** worked out from the latitude and the map's tiles, on any map.
+- **Classic (the game's own):** four even seasons and the weather described on this page.
+- **Temperate oceanic**, **Continental**, **Mediterranean**, **Steppe**, **Hot desert**, **River oasis (annual flood)**, **Monsoon (dry and wet)**, **Tropical rainforest**, **Subarctic:** that climate, on any map.
+
+## Latitude
+
+With the seasons on. How far north or south the map lies, which sets the sun's path, the length of the days and, with a worked-out climate, the climate. **The map's** (at first): the map's own latitude ([Sun and latitude](../../editor/latitude.md)). **−** and **+** set one from 75 S to 75 N, by 1 degree, or by 10 with Shift held; below 75 S it goes back to the map's.
+
 ## Each season's weather
 
 With the seasons on, a button for each season: how harsh its weather is.
@@ -80,7 +93,7 @@ With the seasons on, a button for each season: how harsh its weather is.
 - **Harsh:** colder winters, hotter summers, more storms, floods and droughts.
 - **Random** (at first): chosen anew every year.
 
-Under each season the tab lists what it brings: winter snow, blizzards and frost; spring rain, storms and rising rivers; summer heatwaves, droughts and thunderstorms; autumn rain, heavy rain and fog.
+Under each season the tab lists what it brings: winter snow, blizzards and frost; spring rain, storms and rising rivers; summer heatwaves, droughts and thunderstorms; autumn rain, heavy rain and fog. With a climate, the seasons bring that climate's weather instead.
 
 ## Peasants sleep at night
 

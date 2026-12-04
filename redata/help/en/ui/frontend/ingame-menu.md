@@ -46,6 +46,8 @@ Asks first, then ends the game and returns to the [main menu](main.md). In a cam
 
 Asks first, then closes wkbai.
 
+Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) during a game opens this menu with the same question, as Esc would (a single-player game pauses): **Yes** quits, **No** (or Esc) closes the menu and the game goes on.
+
 ## Tips
 
 - Esc closes whatever is open first: a question, then a screen opened from this menu, then the menu itself.

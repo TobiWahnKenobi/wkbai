@@ -327,6 +327,11 @@ struct EnvironmentView {
 	// as drawn: rain and snowfall while their clouds are overhead (PrecipitationShown)
 	float rainShown = 0.0f, snowShown = 0.0f;
 	float wetness = 0.0f, snowCover = 0.0f, ice = 0.0f, waterRise = 0.0f;
+	// the wet look's wetness (RenderSettings::wetSurfaces), the client's own: the simulation's
+	// ground dries faster than light rain wets it on a mild day, so its wetness stays near 0 in
+	// the rain the player sees. Soaked within 40 s of heavy rain (80 s of light), dry again over
+	// two and a half minutes after it, never drier than the simulation's ground. The look only.
+	float wetLook = 0.0f;
 	int severity = 1; // the season's: 0 gentle, 1 normal, 2 harsh (the sea's ice: SeaIceReach)
 	float lightningFlash = 0.0f;  // 0..1, this frame
 	Vector3 lightningPos;

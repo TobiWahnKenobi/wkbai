@@ -113,7 +113,7 @@ namespace Ministry {
 	// A military mission (the strategist gives it, a General carries it out): a goal, a budget, an
 	// abort condition
 	struct Mission {
-		enum Kind : uint8_t { SCOUT, RAZE, PALACE, RAID, KILL, DECOY, DEFEND, KIND_COUNT };
+		enum Kind : uint8_t { SCOUT, RAZE, PALACE, RAID, KILL, DECOY, DEFEND, WATCH, CAMPAIGN, KIND_COUNT };
 		enum State : uint8_t { ASSEMBLING, OUT, RETURNING };
 		static const char* KindName(int k);
 		uint32_t id = 0;
@@ -136,6 +136,19 @@ namespace Ministry {
 		uint32_t ferry = 0;
 		std::vector<uint32_t> moreFerries; // (more than one cog's load: the others' ferries)
 		bool landed = false;
+		// A General's requisition (a campaign's; WKB_MINTUNE requisition=0 off). War gives the list with
+		// the campaign: what is to be raised for it ("line": soldiers of any line type, else a unit type)
+		// and how many were ordered. The General claims a budget for it (food, wood, gold), kept back from
+		// every other spender (AIController::reserveWar), and spends it only on the list. Its sappers
+		// march with it and build "fieldEngines" engines (Battering Rams, a Trebuchet where researched)
+		// at a siege camp before the assault (cx, cz; until campUntil); the foundations they laid.
+		struct Requisition { std::string name; int want = 0, got = 0; };
+		std::vector<Requisition> reqs;
+		float funds[3] = { 0.0f, 0.0f, 0.0f }, lastStock[3] = { -1.0f, -1.0f, -1.0f };
+		float lastBuy = -1000.0f, lineCost[3] = { 60.0f, 0.0f, 20.0f };
+		int fieldEngines = 0;
+		float campUntil = 0.0f, cx = 0.0f, cz = 0.0f;
+		std::vector<uint32_t> foundations;
 	};
 
 	// What another player did to this one and for it (Diplomacy's grudges and gratitude): the value

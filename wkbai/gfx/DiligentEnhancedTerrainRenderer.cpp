@@ -364,7 +364,8 @@ cbuffer SunBuffer
 	// without it: the grass as before), how far the air has moved along it (w, m, wrapped)
 	float4 WindParams;
 	// the grass in the wind (RenderSettings::grassWind): x 0 off, 1 waves, 2 field; y the gusts'
-	// clock (s, wrapped)
+	// clock (s, wrapped); the wet look in rain (RenderSettings::wetSurfaces): z the wetness (0:
+	// off), w High's puddles: 1 + the rain falling now (0: none)
 	float4 WindParams2;
 	// the holes artillery broke in the ice (Terrain::iceHoles, ServerEnvironment::iceStruck): x how
 	// many of IceHoles are in use (the nearest the camera); each x, z (playable world), the open
@@ -2685,6 +2686,12 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	if (SnowShare(input.World, float3(0, 1, 0)) > 0.4)
 		discard;
 	float3 albedo = WeatherGround(input.Colour.rgb, input.World, float3(0, 1, 0));
+	// the wet look (WindParams2.z, RenderSettings::wetSurfaces): wet blades a deeper green
+	const float wet = WindParams2.z;
+	if (wet > 0) {
+		float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+		albedo = max(lerp(lum.xxx, albedo, 1 + 0.35 * wet), 0);
+	}
 	float nl = saturate(dot(n, l)), nv = max(dot(n, v), 1e-3);
 	float wrapped = saturate((dot(n, l) + 0.25) / 1.25);
 	// The blades are lit with the ground's own light (ShadeTerrain's terms for flat ground: its
@@ -2720,17 +2727,22 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	// looking towards the sun through it
 	float sunShape = lerp(0.85, 1.15, wrapped) * lerp(0.85, 1.05, input.Up) + pow(saturate(dot(-v, l)), 3) * 0.15;
 	float ambShape = lerp(0.75, 1.05, input.Up);
-	// GGX highlight of the cuticle: F0 0.04, roughness 0.6, faint (the ground's sheen is its Fresnel)
-	const float a = 0.36, a2 = a * a, k = a / 2;
+	// GGX highlight of the cuticle: F0 0.04, roughness 0.6, faint (the ground's sheen is its
+	// Fresnel); wet, a film of water on it: down to roughness 0.3, as strong as the ground's
+	const float rough = lerp(0.6, 0.3, wet), a = rough * rough, a2 = a * a, k = a / 2;
 	float3 h = normalize(l + v);
 	float nh = saturate(dot(n, h)), vh = saturate(dot(v, h));
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
 	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
 	float f = 0.04 + 0.96 * pow(1 - vh, 5);
-	float specular = d * gvis * f * nl / 4 * 0.5;
+	float specular = d * gvis * f * nl / 4 * lerp(0.5, 1, wet);
 	float3 c = albedo * (sunVis * groundSun * sunShape + ambient * ambShape) + specular * sunVis
 		+ albedo * FireLight(input.World, n);
 	c = TerrainFresnel(c, input.World, up, skyVis);
+	// wet: the sky's sheen off the blade itself (its own normal, so the meadow glistens blade by
+	// blade; the sky box alone, without the clouds' march: cheap enough for every blade)
+	if (wet > 0)
+		c += SkyAlong(reflect(-v, n)) * (0.03 + 0.97 * pow(1 - nv, 5)) * 0.45 * wet * skyVis;
 	// Ultra's lamps and windows (DirectWindowLight), not in the sun's shadow
 	if (GIRegion.w != 0)
 		c += CastLightOn(albedo, DirectWindowLight(input.World, n));
@@ -2758,6 +2770,76 @@ float3 TerrainSpecular(float3 n, float3 v, float roughness, float3 f0)
 	const float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
 	const float3 f = f0 + (1 - f0) * pow(1 - vh, 5);
 	return d * gvis * f * nl / 4;
+}
+
+// The wet look in and after rain (RenderSettings::wetSurfaces; WindParams2.z the wetness, 0:
+// off). RainWet: the film of water on the ground, for the sheen (more on the flatter ground,
+// less on grass, which takes the water in); RainPuddle: High's puddles (WindParams2.w >= 1) on
+// the flatter ground, in the hollows of a noise, spreading as the ground soaks (fewer on grass);
+// RainTilt: the rain's drops ringing in them (a world-space tilt of the normal, near the camera).
+// Performance over faithfulness: no real hollows, no reflections of the buildings, only the sky's.
+static float RainWet = 0, RainPuddle = 0;
+static float3 RainTilt = 0;
+float2 RainRings(float2 xz, float rain)
+{
+	// two offset grids of 0.6 m cells, one drop each, ringing out to 15 cm over its turn (the
+	// ring kept inside its cell); as many cells ringing as the rain is heavy
+	float2 tilt = 0;
+	[unroll] for (int k = 0; k < 2; k++) {
+		float2 g = xz / 0.6 + k * 0.5;
+		float2 i = floor(g), f = g - i;
+		float2 h = Hash2(i + k * 17.3);
+		float phase = frac(GrassParams.z * 1.1 + h.x * 7.1);
+		float2 d = f - (0.25 + 0.5 * h.yx);
+		float r = length(d);
+		float x = clamp((r - phase * 0.25) / 0.04, -1, 1);
+		float on = step(frac(h.x * 13.7 + h.y * 3.1), rain * 0.9 + 0.1);
+		tilt += d / max(r, 1e-3) * sin(x * 3.14159265) * (1 - phase) * on;
+	}
+	return tilt * 0.35;
+}
+float RainGroundShare(float3 pos, float3 n, float3 albedo)
+{
+	RainWet = 0;
+	RainPuddle = 0;
+	RainTilt = 0;
+	const float w = WindParams2.z;
+	if (w <= 0)
+		return 0;
+	const float flat = saturate((n.y - 0.8) * 7);
+	const float green = saturate((albedo.g - max(albedo.r, albedo.b)) * 7 + 0.15) * saturate(albedo.g * 4);
+	const float snow = SnowShare(pos, n);
+	RainWet = w * lerp(0.35, 0.8, flat) * (1 - 0.45 * green) * (1 - snow);
+	if (WindParams2.w >= 1) {
+		const float dist = distance(pos, FogCamera.xyz);
+		const float px = dist * 0.0012;
+		const float noise = ValueNoise2(pos.xz / 6.5).x * 0.6 + ValueNoise2(pos.xz / 2.1 + 7.3).y * 0.4;
+		const float cover = saturate((w - 0.25) / 0.6) * lerp(0.3, 0.08, green);
+		const float edge = 0.025 + px * 0.5;
+		// (gone between 150 and 400 m: further off they would blur into a darker blanket)
+		RainPuddle = cover > 0 ? flat * (1 - snow) * smoothstep(1 - cover - edge, 1 - cover + edge, noise) * saturate((400 - dist) / 250) : 0;
+		const float rain = WindParams2.w - 1;
+		if (RainPuddle > 0.01 && rain > 0.02 && dist < 45) {
+			const float2 t = RainRings(pos.xz, rain) * RainPuddle * saturate((45 - dist) / 15);
+			RainTilt = float3(t.x, 0, t.y);
+		}
+	}
+	return RainPuddle;
+}
+float3 RainGround(float3 albedo)
+{
+	if (RainWet <= 0 && RainPuddle <= 0)
+		return albedo;
+	// wet: the colours deeper (WeatherGround has made it darker); a puddle: a film of water,
+	// darker and a little bluer, the sky's sheen does the rest
+	float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+	albedo = max(lerp(lum.xxx, albedo, 1 + 0.3 * RainWet), 0);
+	albedo = lerp(albedo, albedo * float3(0.36, 0.4, 0.45), RainPuddle * 0.85);
+	if (TerrainPbr != 0) {
+		TerrainOrm.g = lerp(TerrainOrm.g, min(TerrainOrm.g, 0.28), RainWet);
+		TerrainOrm.g = lerp(TerrainOrm.g, 0.04, RainPuddle);
+	}
+	return albedo;
 }
 
 // The tide's shore (Tide.h): the ground between the high water's mark and the water now (the
@@ -2827,12 +2909,14 @@ float3 TerrainPbrLight(float3 light, float3 albedo, float3 pos, float3 n, float 
 float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, float3 bitangent)
 {
 	float lum = 0;
-	// lying snow (wkbai's weather) hides the texture's bumps
-	nrm = lerp(nrm, float3(0, 1, 0), SnowShare(input.FragPos, normalize(input.Norm)));
+	// lying snow (wkbai's weather) and the rain's puddles hide the texture's bumps
+	const float puddle = RainGroundShare(input.FragPos, normalize(input.Norm), tex.rgb);
+	nrm = lerp(nrm, float3(0, 1, 0), max(SnowShare(input.FragPos, normalize(input.Norm)), puddle));
 	// the weather's ground colour (snow, wet, dry) before either light path: the sky light's
 	// branch below returns early
 	tex.rgb = WeatherGround(tex.rgb, input.FragPos, normalize(input.Norm));
 	tex.rgb = TideGround(tex.rgb, input.FragPos);
+	tex.rgb = RainGround(tex.rgb);
 
 	// The sky light (RenderSettings::skyGI, DiligentClouds): the sun's light with its shadows
 	// (the clouds' and static shadows only on it, deeper than the original's), the sky box's
@@ -2845,6 +2929,7 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 		float3 b = normalize(bitangent - n * dot(bitangent, n) - t * dot(bitangent, t));
 		// the filtered normal as it is (rough bump maps darken in the distance, as the original's)
 		float3 wn = (BumpOn & 1) ? nrm.x * t + nrm.y * n + nrm.z * b : n;
+		wn = normalize(wn + RainTilt);
 		float sunLight = saturate(dot(wn, SunDirection));
 		// the sky's light mostly from above and from the side away from the sun (the bright sky
 		// opposite the shadow): the bump map's relief shows in the shade too
@@ -3092,15 +3177,21 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	float4 c = ShadeTerrain(input, tex, nrm, input.Tangent, input.Bitangent);
 	// the tide's wet sand and pools: the sky and the sun mirrored (the ground without an ORM map;
 	// with one the lighting's own, by its roughness)
-	if (TideWet > 0.01 && TerrainPbr == 0) {
+	// (and the rain's: its wet ground a weaker film, its puddles as the tide's pools, rippled)
+	// The rain's mirror: the camera looks down on the ground, where the Fresnel alone leaves a
+	// puddle as dark as the soil; a puddle mirrors at least 30 % of the sky, the wet ground 6 %
+	// (the ground with an ORM map too: its own Fresnel is as small)
+	const float sheen = TerrainPbr == 0 ? max(TideWet, max(RainPuddle, RainWet * 0.6)) : 0;
+	const float rainMirror = max(RainPuddle * 0.3, RainWet * 0.06);
+	if (max(sheen, rainMirror) > 0.01) {
 		float3 v = normalize(FogCamera.xyz - input.FragPos);
-		float3 wn = normalize(lerp(normalize(input.Norm), float3(0, 1, 0), 0.6));
+		float3 wn = normalize(lerp(normalize(input.Norm), float3(0, 1, 0), 0.6) + RainTilt);
 		float fres = 0.02 + 0.98 * pow(1 - saturate(dot(wn, v)), 5);
 		float3 r = reflect(-v, wn);
 		float cloud = CloudLight(input.FragPos);
 		float3 sky = SkyAlongAt(input.FragPos, r) * lerp(1, cloud, 0.5);
 		float glint = pow(saturate(dot(r, normalize(SunDirection))), 240) * GlintLight() * cloud;
-		c.rgb += GradeColour(sky * fres * 0.55 + glint * GlintTint() * 0.6) * TideWet * (1 - input.Fog);
+		c.rgb += GradeColour((sky * fres * 0.55 + glint * GlintTint() * 0.6) * sheen + sky * rainMirror * 0.55 * (1 - fres)) * (1 - input.Fog);
 	}
 	return c;
 }
@@ -3225,6 +3316,38 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	bool cutsDirty = false;        // a tile's cut changed: the index lists again (rebuildIndices)
 	// each chunk's index lists per texture pair again, as init made them
 	bool rebuildIndices(Terrain* terrain);
+	// wkbai's own maps: the cliff tiles whose flat half takes a level neighbour's picture
+	// (FindTileDonors; their vertices after the tiles' own) and per tile its place among them or -1
+	std::vector<TileDonor> donors;
+	std::vector<int> donorSlot;
+	void setDonors(Terrain* terrain, std::vector<TileDonor> list) {
+		donors = std::move(list);
+		donorSlot.assign(donors.empty() ? 0 : (size_t)terrain->width * terrain->height, -1);
+		for (size_t i = 0; i < donors.size(); i++)
+			donorSlot[donors[i].tile] = (int)i;
+	}
+	// tile (x, z)'s two triangles into perTexture (pairOf: a picture's texture pair index); a
+	// donor tile's flat half with its donor's picture, from its own vertices after the tiles'
+	template <class PairOf>
+	void addTileIndices(Terrain* terrain, int x, int z, const PairOf& pairOf, std::map<int, std::vector<uint32_t>>& perTexture) const {
+		const std::array<int, 6> k = TileCorners(terrain, x, z);
+		const size_t t = (size_t)z * terrain->width + x;
+		const uint32_t first = (uint32_t)(4 * t);
+		auto& own = perTexture[pairOf(terrain->getTile(x, z)->texture)];
+		const int slot = t < donorSlot.size() ? donorSlot[t] : -1;
+		if (slot < 0) {
+			for (const int c : k)
+				own.push_back(first + c);
+			return;
+		}
+		const TileDonor& d = donors[slot];
+		for (int i = 0; i < 3; i++)
+			own.push_back(first + k[(1 - d.half) * 3 + i]);
+		const uint32_t alt = (uint32_t)(4 * ((size_t)terrain->width * terrain->height + slot));
+		auto& other = perTexture[pairOf(terrain->getTile(d.donor % terrain->width, d.donor / terrain->width)->texture)];
+		for (int i = 0; i < 3; i++)
+			other.push_back(alt + k[d.half * 3 + i]);
+	}
 	RefCntAutoPtr<ITexture> nearColourMap; // Extend map's colour field (FarTerrain::nearColour)
 	RefCntAutoPtr<ITexture> farDetailMap; // and the far land's pictures (FarDetailPictures)
 	RefCntAutoPtr<ITexture> nearHorizonMap[2]; // and the copy's horizons (FarTerrain::nearHorizon)
@@ -4533,7 +4656,8 @@ void DiligentEnhancedTerrainRenderer::init()
 		_impl->noHeight = pixel(255, 255, 255);
 	}
 
-	std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain);
+	_impl->setDonors(terrain, FindTileDonors(terrain));
+	std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain, &_impl->donors);
 	BufferDesc vbDesc;
 	vbDesc.Name = "Terrain vertices";
 	vbDesc.Size = trnVertices.size() * sizeof(EnhancedTerrainVertex);
@@ -5230,14 +5354,13 @@ void DiligentEnhancedTerrainRenderer::init()
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++) {
 				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
 					const TerrainTile* tile = terrain->getTile(x, z);
-					const Impl::TexturePair pair = _impl->textures.at(tile->texture);
-					auto [it, isNew] = pairIndex.try_emplace(pair, (int)_impl->texturePairs.size());
-					if (isNew)
-						_impl->texturePairs.push_back(pair);
-					const uint32_t first = 4 * (z * terrain->width + x);
-					auto& list = perTexture[it->second];
-					for (const int c : TileCorners(terrain, x, z))
-						list.push_back(first + c);
+					_impl->addTileIndices(terrain, x, z, [&](TerrainTexture* tex) {
+						const Impl::TexturePair pair = _impl->textures.at(tex);
+						auto [it, isNew] = pairIndex.try_emplace(pair, (int)_impl->texturePairs.size());
+						if (isNew)
+							_impl->texturePairs.push_back(pair);
+						return it->second;
+					}, perTexture);
 					const float lx = (x - (int)terrain->edge) * tilesize, lz = (z - (int)terrain->edge) * tilesize;
 					float top = std::max({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
 					float bottom = std::min({ terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x, z + 1), terrain->getVertex(x + 1, z + 1) });
@@ -5994,11 +6117,29 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 	DiligentGfx* dgfx = (DiligentGfx*)gfx;
 	if (extended)
 		SyncExtendedHeights(*mapTerrain, *extended);
-	const std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain);
+	// (wkbai's own maps: the flat halves' pictures follow the heights and the pictures)
+	std::vector<TileDonor> donors = FindTileDonors(terrain);
+	const bool donorsChanged = donors != _impl->donors;
+	if (donorsChanged)
+		_impl->setDonors(terrain, std::move(donors));
+	const std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain, &_impl->donors);
 	const uint64_t size = trnVertices.size() * sizeof(EnhancedTerrainVertex);
-	if (size != _impl->trnVertexBuffer->GetDesc().Size)
-		return false;
-	dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, 0, size, trnVertices.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	const uint64_t tilesSize = (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex);
+	if (size != _impl->trnVertexBuffer->GetDesc().Size) {
+		// (only the donors' part may change in size: the map's own tiles never do)
+		if (_impl->trnVertexBuffer->GetDesc().Size < tilesSize || size < tilesSize)
+			return false;
+		BufferDesc vbDesc = _impl->trnVertexBuffer->GetDesc();
+		vbDesc.Size = size;
+		BufferData vbData{ trnVertices.data(), size };
+		RefCntAutoPtr<IBuffer> vb;
+		dgfx->device->CreateBuffer(vbDesc, &vbData, &vb);
+		if (!vb)
+			return false;
+		_impl->trnVertexBuffer = vb;
+	}
+	else
+		dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, 0, size, trnVertices.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	if (_impl->heightMap) {
 		SmoothDrawnBanks(terrain);
 		std::vector<float> heights((size_t)(terrain->width + 1) * (terrain->height + 1));
@@ -6010,7 +6151,7 @@ bool DiligentEnhancedTerrainRenderer::updateHeights()
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 	_impl->updateCornerCuts(dgfx, terrain, 0, 0, (int)terrain->width, (int)terrain->height);
-	if (_impl->cutsDirty)
+	if (_impl->cutsDirty || donorsChanged)
 		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have (the edited ones aren't measured again)
 	for (Impl::Chunk& chunk : _impl->chunks) {
@@ -6030,7 +6171,7 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 	const int n = extended ? terrain->extendedTiles : 0;
 	if (x1 < x0 || z1 < z0 || x0 < 0 || z0 < 0 || x1 > (int)mapTerrain->width || z1 > (int)mapTerrain->height)
 		return updateHeights();
-	const uint64_t size = (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex);
+	const uint64_t size = ((uint64_t)terrain->width * terrain->height + _impl->donors.size()) * 4 * sizeof(EnhancedTerrainVertex);
 	if (size != _impl->trnVertexBuffer->GetDesc().Size)
 		return false;
 	if (extended) {
@@ -6072,6 +6213,19 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 		dgfx->ctx->UpdateTexture(_impl->heightMap, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 	_impl->updateCornerCuts(dgfx, terrain, vx0, vz0, vx1, vz1);
+	if (terrain->adaptiveDiagonals) {
+		// the flat halves' pictures: other tiles now, everything again (updateHeights); else the
+		// donors' vertices again (a few: their heights moved with the tiles')
+		std::vector<TileDonor> donors = FindTileDonors(terrain);
+		if (donors != _impl->donors)
+			return updateHeights();
+		if (!donors.empty()) {
+			std::vector<EnhancedTerrainVertex> verts;
+			BuildEnhancedDonorVertices(terrain, donors, verts);
+			dgfx->ctx->UpdateBuffer(_impl->trnVertexBuffer, (uint64_t)terrain->width * terrain->height * 4 * sizeof(EnhancedTerrainVertex),
+				verts.size() * sizeof(EnhancedTerrainVertex), verts.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		}
+	}
 	if (_impl->cutsDirty)
 		_impl->rebuildIndices(terrain);
 	// the chunks' boxes: every height the map can have, as updateHeights (made so once)
@@ -6116,19 +6270,22 @@ bool DiligentEnhancedTerrainRenderer::Impl::rebuildIndices(Terrain* terrain)
 			if (c >= chunks.size())
 				return false;
 			std::map<int, std::vector<uint32_t>> perTexture;
+			bool known = true;
 			for (int z = cz; z < std::min(cz + CHUNK, (int)terrain->height); z++)
-				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++) {
-					auto tex = textures.find(terrain->getTile(x, z)->texture);
-					if (tex == textures.end())
-						return false;
-					auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)texturePairs.size());
-					if (isNew)
-						texturePairs.push_back(tex->second);
-					const uint32_t first = 4 * (z * terrain->width + x);
-					auto& list = perTexture[it->second];
-					for (const int k : TileCorners(terrain, x, z))
-						list.push_back(first + k);
-				}
+				for (int x = cx; x < std::min(cx + CHUNK, (int)terrain->width); x++)
+					addTileIndices(terrain, x, z, [&](TerrainTexture* t) {
+						auto tex = textures.find(t);
+						if (tex == textures.end()) {
+							known = false;
+							return 0;
+						}
+						auto [it, isNew] = pairIndex.try_emplace(tex->second, (int)texturePairs.size());
+						if (isNew)
+							texturePairs.push_back(tex->second);
+						return it->second;
+					}, perTexture);
+			if (!known)
+				return false;
 			auto& chunk = chunks[c];
 			chunk.indicesPerTexture.clear();
 			for (auto& [index, list] : perTexture)
@@ -6551,7 +6708,8 @@ void DiligentEnhancedTerrainRenderer::render()
 	// wkbai's weather (Environment.h): 0 without
 	float* weather = (float*)(sbdata + 864);
 	weather[0] = g_environment.active ? g_environment.snowCover : 0.0f;
-	weather[1] = g_environment.active ? g_environment.wetness : 0.0f;
+	// (the wet look's own wetness with it on: Environment.h wetLook)
+	weather[1] = !g_environment.active ? 0.0f : g_renderSettings.wetSurfaces > 0 ? g_environment.wetLook : g_environment.wetness;
 	weather[2] = g_environment.active ? g_environment.waterRise : 0.0f;
 	weather[3] = g_environment.active ? g_environment.ice : 0.0f;
 	float* weather3 = (float*)(sbdata + 896);
@@ -6585,7 +6743,11 @@ void DiligentEnhancedTerrainRenderer::render()
 	float* wind2 = (float*)(sbdata + 944);
 	wind2[0] = g_wind.on && g_renderSettings.grass ? (float)std::clamp(g_renderSettings.grassWind, 0, 2) : 0.0f;
 	wind2[1] = (float)std::fmod(SDL_GetTicks() / 1000.0, 3600.0);
-	wind2[2] = wind2[3] = 0.0f;
+	// the wet look (RenderSettings::wetSurfaces): the ground's wetness; High's puddles, with the
+	// rain now for their rings
+	const bool wetLook = g_environment.active && g_renderSettings.wetSurfaces > 0;
+	wind2[2] = wetLook ? g_environment.wetLook : 0.0f;
+	wind2[3] = wetLook && g_renderSettings.wetSurfaces >= 2 ? 1.0f + std::clamp(g_environment.rain, 0.0f, 1.0f) : 0.0f;
 	// the wind field's shelter, uploaded when the client has built it again
 	if (_impl->windShelterMap && g_wind.on && g_renderSettings.grassWind >= 2) {
 		const uint32_t W = terrain->width, H = terrain->height;

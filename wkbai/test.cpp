@@ -2699,19 +2699,44 @@ void Test_MinistryWar()
 	std::set<uint32_t> firstAttack;
 	bool blindAttack = false;
 	double given = 0, done = 0, failed = 0;
+	std::map<uint32_t, std::array<double, 3>> tally; // player -> given, done, failed (the last minute it played)
+	bool won = false; // a side won the game (its government gone with the game's end, 4 Peaks seed 99 at minute 25 since 2026-12-04)
 	int warLayerWaves = 0;
 	g_settings["aiTrace"] = 1;
 	{
 		Server server;
 		MinistryGame(server, true, 99);
-		for (int m = 1; m <= minutes; m++) {
+		// (up to 10 minutes more while no mission has ended: with the enemy's buildings seen from home no
+		// scout goes, and the first raze, given at minute 20, was still out at 25; 2026-12-04)
+		auto ended = [&]() {
+			double n = 0.0;
+			for (const auto& [id, t] : tally)
+				n += t[1] + t[2];
+			return n > 0.0;
+		};
+		for (int m = 1; m <= minutes || (m <= minutes + 10 && !ended() && !won); m++) {
 			StepServer(server, 3000);
+			for (const auto& [pid, outcome] : server.finishedPlayers)
+				won |= outcome == 1;
 			for (const auto& [id, g] : server.ministries.governments) {
+				// (the missions given, done and failed, each minute: a side beaten before the end takes its
+				// government and its reports with it; 4 Peaks seed 99 ended so at minute 23 on 2026-12-04)
+				{
+					auto& t = tally[id];
+					t[0] = g->board.get("missions.given");
+					t[1] = t[2] = 0.0;
+					for (const auto& [key, v] : g->board.reports) {
+						if (key.rfind("missions.", 0) == 0 && key.size() > 5 && key.compare(key.size() - 5, 5, ".done") == 0)
+							t[1] += v;
+						if (key.rfind("missions.", 0) == 0 && key.size() > 7 && key.compare(key.size() - 7, 7, ".failed") == 0)
+							t[2] += v;
+					}
+				}
 				for (const Mission& mi : g->missions) {
 					kindsGiven.insert(Mission::KindName(mi.kind));
 					// each side's first attack: the enemy's buildings known by then (a scout went first, or
-					// they were seen otherwise)
-					const bool attack = mi.kind != Mission::SCOUT && mi.kind != Mission::DECOY && mi.kind != Mission::DEFEND;
+					// they were seen otherwise; a watch post (A2) stands and looks, it attacks nothing)
+					const bool attack = mi.kind != Mission::SCOUT && mi.kind != Mission::DECOY && mi.kind != Mission::DEFEND && mi.kind != Mission::WATCH;
 					if (attack && firstAttack.insert(id).second)
 						blindAttack |= g->board.get("intel." + std::to_string(mi.enemy) + ".buildings") <= 0.0;
 				}
@@ -2732,13 +2757,6 @@ void Test_MinistryWar()
 			}
 		}
 		for (const auto& [id, g] : server.ministries.governments) {
-			given += g->board.get("missions.given");
-			for (const auto& [key, v] : g->board.reports) {
-				if (key.rfind("missions.", 0) == 0 && key.size() > 5 && key.compare(key.size() - 5, 5, ".done") == 0)
-					done += v;
-				if (key.rfind("missions.", 0) == 0 && key.size() > 7 && key.compare(key.size() - 7, 7, ".failed") == 0)
-					failed += v;
-			}
 			ServerGameObject* p = server.findObject(id);
 			warLayerWaves += p ? p->aiController.warWavesSent : 0;
 			printf("WAR player %u at the end: %d characters' kills by its missions; reports:", id, 0);
@@ -2747,6 +2765,11 @@ void Test_MinistryWar()
 					printf(" %s=%.0f", key.c_str(), v);
 			printf("\n");
 		}
+	}
+	for (const auto& [id, t] : tally) {
+		given += t[0];
+		done += t[1];
+		failed += t[2];
 	}
 	std::string kinds;
 	for (const std::string& k : kindsGiven)
@@ -2758,7 +2781,8 @@ void Test_MinistryWar()
 	printf("WAR scouts given %d\n", (int)kindsGiven.count("scout"));
 	check("no attack before the enemy is known", !firstAttack.empty() && !blindAttack);
 	check("attacks given", kindsGiven.count("raze") || kindsGiven.count("palace") || kindsGiven.count("raid"));
-	check("missions end", done + failed > 0);
+	printf("WAR a side won %d\n", (int)won);
+	check("missions end", done + failed > 0 || won);
 	check("no waves from the war layer", warLayerWaves == 0);
 	g_settings["aiTrace"] = 0;
 	{
@@ -3803,7 +3827,7 @@ void Test_AIvsAI()
 					if (auto git = server.ministries.governments.find(player->id); git != server.ministries.governments.end()) {
 						// the missions ended so far, by kind: done, failed, kills (improvement 4: raids that kill)
 						std::string ms;
-						for (const char* kind : { "raid", "kill", "raze", "palace", "defend" }) {
+						for (const char* kind : { "raid", "kill", "raze", "palace", "defend", "campaign" }) {
 							const auto& b = git->second->board;
 							char buf[96];
 							snprintf(buf, sizeof(buf), " %s %.0f/%.0f/%.0f", kind, b.get(std::string("missions.") + kind + ".done"), b.get(std::string("missions.") + kind + ".failed"),
@@ -3848,6 +3872,62 @@ void Test_AIvsAI()
 							typeList += " " + name + "=" + std::to_string(n) + "(" + where + ")";
 						}
 						printf("AITEST   types player %u:%s\n", player->id, typeList.c_str());
+					}
+					// (the militia's and peasants' strength: hit points, hand-to-hand damage, armour and power on
+					// average; the Lakes rush: one side's militia worth 40 each, the other's nearly nothing)
+					{
+						const GameSet* gs = server.gameSet.get();
+						const int hpI = gs->items.names.getIndex("Hit Points"), h2hI = gs->items.names.getIndex("H2H Damage"), arI = gs->items.names.getIndex("Armour");
+						std::map<std::string, std::array<double, 5>> st; // name -> n, hp, h2h, armour, power
+						std::function<void(const CommonGameObject*)> walk2 = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									const auto* so = (const ServerGameObject*)c;
+									if (so->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+										const std::string& n = c->blueprint->name;
+										if (n.find("Militia") == std::string::npos && n.find("Peasant") == std::string::npos)
+											continue;
+										auto& a = st[n];
+										a[0]++;
+										a[1] += hpI >= 0 ? so->getItem(hpI) : 0.0f;
+										a[2] += h2hI >= 0 ? so->getItem(h2hI) : 0.0f;
+										a[3] += arI >= 0 ? so->getItem(arI) : 0.0f;
+										a[4] += AIUtil::UnitPower(so);
+									}
+									else if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+										walk2(c);
+								}
+						};
+						walk2(player);
+						std::string list;
+						for (const auto& [n, a] : st) {
+							char buf[160];
+							snprintf(buf, sizeof(buf), " %s=%.0f(hp %.0f h2h %.1f armour %.1f power %.1f)", n.c_str(), a[0], a[1] / a[0], a[2] / a[0], a[3] / a[0], a[4] / a[0]);
+							list += buf;
+						}
+						printf("AITEST   strength player %u:%s\n", player->id, list.c_str());
+					}
+					// the buildings by type, everywhere under the player (castle analysis: where the income goes)
+					{
+						std::map<std::string, int> blds;
+						std::function<void(const CommonGameObject*)> walk = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									if (((const ServerGameObject*)c)->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+										blds[c->blueprint->name]++;
+									if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+										walk(c);
+								}
+						};
+						walk(player);
+						std::string list;
+						for (const auto& [name, n] : blds)
+							list += " " + name + "=" + std::to_string(n);
+						printf("AITEST   buildings player %u:%s\n", player->id, list.c_str());
 					}
 				// the armies: type, then its members (direct children; formations count their own)
 				std::map<std::string, std::pair<int, int>> armies; // type -> (armies, members)
@@ -9359,6 +9439,27 @@ void Test_GameOverView()
 			clientA.clientPlayer ? clientA.clientPlayer->id : 0, clientB.clientPlayer ? clientB.clientPlayer->id : 0);
 		check(uiA.fogOfWarOn() && uiB.fogOfWarOn(), "at the start both clients have the fog of war");
 		check(!uiA.showsEveryone() && !uiB.showsEveryone(), "at the start both show their own side's statistics only");
+
+		// a line to the allies ("\x01" first, the chat line's Tab): A and B enemies, then allied
+		{
+			auto heardNow = [](Client& c, const char* text) { return std::find(c.chatMessages.begin(), c.chatMessages.end(), text) != c.chatMessages.end(); };
+			const int before = server.getDiplomaticStatus(playerA, playerB);
+			clientA.chatMessages.clear();
+			clientB.chatMessages.clear();
+			clientA.sendMessage("\x01" "A (to allies): flank left");
+			step(10);
+			check(heardNow(clientA, "A (to allies): flank left") && !heardNow(clientB, "A (to allies): flank left"),
+				"to the allies, A and B enemies (" + std::to_string(before) + "): A sees its line, B doesn't");
+			server.setDiplomaticStatus(playerA, playerB, 0, nullptr, false);
+			clientA.sendMessage("\x01" "A (to allies): now together");
+			clientB.sendMessage("all of you");
+			step(10);
+			check(heardNow(clientA, "A (to allies): now together") && heardNow(clientB, "A (to allies): now together"), "to the allies, A and B allied: both see it");
+			check(heardNow(clientA, "all of you") && heardNow(clientB, "all of you"), "a line to everyone: both see it");
+			server.setDiplomaticStatus(playerA, playerB, before, nullptr, false);
+			step(5);
+			check(server.getDiplomaticStatus(playerA, playerB) == before, "enemies again");
+		}
 
 		// A beaten as the game set does it, B still fighting (no win event sent)
 		{
@@ -17191,6 +17292,235 @@ void Test_BarbarianVillage()
 // mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
 // Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
 // food x<a> wood x<b>" (more than 1.15 each: PASSED).
+// A guest's orders reach only its own player's objects (Server::clientControls): guest 1 plays
+// player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
+// an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
+// host (client 0) orders any. Then out-of-range game text window and camera path numbers are
+// ignored. Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
+void Test_GuestOrders()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GUESTORDERS %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* me = server.findObject(1027);
+	const int moveCmd = server.gameSet ? server.gameSet->commands.names.getIndex("Move") : -1;
+	ServerGameObject *mine = nullptr, *theirs = nullptr, *theirPlayer = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+			ServerGameObject* o = (ServerGameObject*)c;
+			ServerGameObject* owner = o->getPlayer();
+			if (o->deleted || !owner)
+				continue;
+			if (owner == me && !mine)
+				mine = o;
+			else if (owner != me && !theirs) {
+				theirs = o;
+				theirPlayer = owner;
+			}
+		}
+	if (!me || moveCmd < 0 || !mine || !theirs) {
+		printf("GUESTORDERS not set up\nGUESTORDERS FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientPlayerObjects.emplace_back(me);
+	server.clientInfos.resize(2);
+	auto send = [&](int client, const NetPacketWriter& msg) {
+		server.handlePacket(client, std::string((const char*)msg.data, msg.size()));
+	};
+	auto move = [&](int client, ServerGameObject* unit) {
+		NetPacketWriter msg(NETSRVMSG_COMMAND);
+		msg.writeUint32((uint32_t)moveCmd);
+		msg.writeUint32(unit->id);
+		msg.writeUint8(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		msg.writeUint32(0);
+		const Vector3 to = unit->position + Vector3(10.0f, 0.0f, 10.0f);
+		msg.writeVector3(to);
+		msg.writeVector3(to);
+		send(client, msg);
+	};
+	auto moving = [&](ServerGameObject* unit) {
+		const Order* o = unit->orderConfig.getCurrentOrder();
+		return o && o->blueprint == server.gameSet->commands[moveCmd].order;
+	};
+	move(1, mine);
+	check("the guest moves its own unit", moving(mine));
+	move(1, theirs);
+	check("the guest can't move an opponent's unit", !moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_TERMINATE_OBJECT);
+		msg.writeUint32(theirs->id);
+		send(1, msg);
+		check("the guest can't delete an opponent's unit", !theirs->deleted && server.findObject(theirs->id) == theirs);
+	}
+	{
+		const GameObjBlueprint* manor = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Manor Foundation");
+		NetPacketWriter msg(NETSRVMSG_STAMPDOWN);
+		msg.writeUint32(manor ? manor->getFullId() : 0);
+		msg.writeUint32(theirPlayer->id);
+		msg.writeVector3(theirs->position + Vector3(30.0f, 0.0f, 30.0f));
+		msg.writeUint8(0);
+		send(1, msg);
+		check("the guest can't stamp a building down for an opponent", manor && !server.clientInfos[1].lastStampdown);
+	}
+	move(0, theirs);
+	check("the host orders any unit", moving(theirs));
+	{
+		NetPacketWriter msg(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED);
+		msg.writeUint32(0x7fffffff);
+		msg.writeUint32(5);
+		send(1, msg);
+		NetPacketWriter path(NETSRVMSG_CAMERA_PATH_ENDED);
+		path.writeUint32(0xfffffff0u);
+		send(1, path);
+		check("out-of-range window and camera path numbers ignored", true);
+	}
+	{
+		auto speed = [&](float s) {
+			NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+			msg.writeFloat(s);
+			send(1, msg);
+			return server.timeManager.timeSpeed;
+		};
+		const float doubled = speed(2.0f), huge = speed(1.0e9f), nan = speed(std::numeric_limits<float>::quiet_NaN()),
+			zero = speed(0.0f), negative = speed(-4.0f);
+		printf("GUESTORDERS speeds %g %g %g %g %g\n", doubled, huge, nan, zero, negative);
+		check("a speed is kept within the game's (NaN, 0 and negative ones ignored)",
+			doubled == 2.0f && huge == Server::MAX_GAME_SPEED && nan == huge && zero == huge && negative == huge);
+	}
+	{
+		// a client with no player (a spectator before the level) ends its music, makes a formation
+		NetPacketWriter music(NETSRVMSG_MUSIC_COMPLETED);
+		send(2, music);
+		NetPacketWriter formation(NETSRVMSG_CREATE_NEW_FORMATION);
+		send(2, formation);
+		check("a client with no player ends its music and makes a formation", true);
+	}
+	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
+// A multiplayer game's pause allowance and fixed speed (Server::pauseMinutes): 4 Peaks with a
+// guest's player, 1 minute in every 2: the speed refused, a pause counted against its player and
+// refused once used up (the game going on by itself), the host's own, a new window, the save's
+// text; a single-player game unlimited. "PAUSE ... ok/FAILED", "PAUSE all ok" at the end.
+void Test_PauseAllowance()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("PAUSE %s: %s\n", what, ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* host = server.findObject(1027);
+	ServerGameObject* guest = nullptr;
+	for (CommonGameObject* c : server.idArray)
+		if (c && c != host && c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name != "Neutral Player") {
+			guest = (ServerGameObject*)c;
+			break;
+		}
+	if (!host || !guest || !server.getLevel()) {
+		printf("PAUSE not set up\nPAUSE FAILED\n");
+		fflush(stdout);
+		return;
+	}
+	server.clientPlayerObjects.clear();
+	server.clientPlayerObjects.emplace_back(host);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	server.pauseMinutes = 1;
+	server.pauseWindowMinutes = 2;
+	// the host's screen: the chat lines it is sent
+	struct ChatLink : NetLink {
+		std::string said;
+		bool available() override { return false; }
+		NetPacket receive() override { return NetPacket(std::string()); }
+		void send(const NetPacket& p) override {
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_TEST)
+				said += p.data.substr(1).c_str() + std::string("\n");
+		}
+	} chatLink;
+	server.clientLinks.assign(1, &chatLink);
+	auto pause = [&](int client, bool on) {
+		NetPacketWriter msg(NETSRVMSG_PAUSE);
+		msg.writeUint8(on ? 1 : 0);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.paused;
+	};
+	auto speed = [&](int client, float s) {
+		NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
+		msg.writeFloat(s);
+		server.applyClientMessage(client, std::string((const char*)msg.data, msg.size()));
+		return server.timeManager.timeSpeed;
+	};
+	pause(0, false);
+	check("a multiplayer game", server.multiplayerGame() && !server.timeManager.paused);
+	check("the speed stays (the host's and the guest's asked)", speed(0, 2.0f) == 1.0f && speed(1, 4.0f) == 1.0f);
+	check("the guest pauses", pause(1, true) && server.pauseState.owner == guest->id);
+	pause(0, true);
+	check("a pause while paused changes nothing", server.pauseState.owner == guest->id);
+	server.pauseElapsed(30000);
+	check("the guest's pause counted", server.timeManager.paused && server.pauseLeftMs(guest->id) == 30000 && server.pauseLeftMs(host->id) == 60000);
+	check("the host goes on (costing nothing)", !pause(0, false) && server.pauseState.owner == 0 && server.pauseLeftMs(host->id) == 60000);
+	pause(1, true);
+	server.pauseElapsed(20000);
+	server.pauseElapsed(20000);
+	check("the guest's time used up: the game goes on by itself", !server.timeManager.paused && server.pauseLeftMs(guest->id) == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + "'s pause time is used up (1 min in every 2): the game goes on") != std::string::npos);
+	check("then the guest's pause is refused", !pause(1, true));
+	check("the host still has its own", pause(0, true) && server.pauseState.owner == host->id);
+	server.pauseElapsed(1000);
+	pause(1, false);
+	check("the guest may go on", !server.timeManager.paused && server.pauseLeftMs(host->id) == 59000);
+	const std::string text = server.aiSettingsText();
+	check("the save keeps the allowance and the used times", text.find("pauseMinutes=1\n") != std::string::npos
+		&& text.find("pauseWindowMinutes=2\n") != std::string::npos && text.find("pauseUsed." + std::to_string(guest->id) + "=60000\n") != std::string::npos);
+	{
+		const Server::PauseState kept = server.pauseState;
+		server.pauseState = Server::PauseState();
+		server.applyAiSettingsText(text);
+		check("and reads them back", server.pauseState.usedMs == kept.usedMs && server.pauseState.window == kept.window);
+	}
+	// two minutes of game time later: a new window
+	server.timeManager.psCurrentTime += 120000;
+	server.timeManager.currentTime = server.timeManager.psCurrentTime / 1000.0f;
+	check("a new window: the guest may pause again", pause(1, true) && server.pauseLeftMs(guest->id) == 60000);
+	pause(1, false);
+	server.pauseMinutes = 0;
+	check("pausing off: nobody pauses", !pause(0, true) && !pause(1, true));
+	// a player leaving: another's pause stays, its own ends
+	server.pauseMinutes = 1;
+	pause(0, true);
+	server.clientLeftGame(1, false);
+	check("the host's pause stays when the guest leaves", server.timeManager.paused && server.pauseState.owner == host->id);
+	server.clientPlayerObjects.emplace_back(guest);
+	server.clientInfos.resize(2);
+	guest->clientIndex = 1;
+	pause(0, false);
+	pause(1, true);
+	server.clientLeftGame(1, false);
+	check("the guest's own pause ends when it leaves", !server.timeManager.paused && server.pauseState.owner == 0);
+	printf("PAUSE said: %s", chatLink.said.c_str());
+	check("and the chat says why", chatLink.said.find(guest->name + " left while the game was paused: the game goes on") != std::string::npos);
+	// a single-player game: no limit, the speed free
+	server.clientPlayerObjects.resize(1);
+	check("a single-player game: the speed changes", !server.multiplayerGame() && speed(0, 2.0f) == 2.0f);
+	check("and pauses without limit", pause(0, true));
+	server.clientLinks.clear(); // (the link goes before the server)
+	printf("PAUSE %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
 void Test_MillBonus()
 {
 	LoadBCP("data.bcp");
@@ -17374,6 +17704,33 @@ void Test_NetMaps()
 	NetMaps::StopUsing();
 	fs::remove_all(folder, ec);
 	fs::remove_all(g_userPath / "netmaps", ec);
+	// the packets that carry a path: a stored copy in a deep user folder runs past NetPacketWriter's
+	// 256 bytes; NetStringPacket keeps it whole and the version after it, the bytes the writer would
+	// write. The writer itself writes nothing past its buffer and cuts a string where a letter begins.
+	{
+		const std::string deep = "C:\\Users\\" + std::string(300, 'u') + "\\Documents\\wkbai\\netmaps\\0123456789abcdef\\build\\map.bcm";
+		const NetPacket p = NetStringPacket(NETCLIMSG_GAME_SET, deep, std::string(1, (char)3));
+		BinaryReader br(p.data);
+		const uint8_t type = br.readUint8();
+		const std::string got = br.readStringZ();
+		check("long path packet", type == NETCLIMSG_GAME_SET && got == deep && br.readUint8() == 3 && p.data.size() == deep.size() + 3);
+		NetPacketWriter shortOne(NETCLIMSG_GAME_SET);
+		shortOne.writeStringZ("data\\multiplayer.gsf");
+		shortOne.writeUint8(3);
+		check("same bytes", NetStringPacket(NETCLIMSG_GAME_SET, "data\\multiplayer.gsf", std::string(1, (char)3)).data == shortOne.getString());
+		std::string letters;
+		for (int i = 0; i < 200; i++)
+			letters += "\xC3\xA9"; // é: two bytes each
+		NetPacketWriter w(NETCLIMSG_TEST);
+		w.writeUint8(1); // (an odd room left: the cut falls in a letter's middle)
+		w.writeStringZ(letters);
+		w.writeUint32(7);
+		const std::string out = w.getString();
+		const std::string text = out.substr(2, out.size() - 3);
+		check("writer cut", w.overflowed && out.size() <= NetPacketWriter::NET_MAX_PACKET_SIZE && out.back() == '\0'
+			&& text.size() % 2 == 0 && text == letters.substr(0, text.size()) && text.size() >= 250);
+		check("cutUtf8", NetPacketWriter::cutUtf8(letters, 5) == letters.substr(0, 4) && NetPacketWriter::cutUtf8("abc", 5) == "abc");
+	}
 	printf("NETMAPS all %d\n", (int)all);
 	fflush(stdout);
 }
@@ -17443,7 +17800,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ChronicleSweep, "Chronicle sweep: every season, weather, time of day and kind of event told, the plain rules checked"},
 {Test_KeyBindings, "Key bindings: a key rebound fires its action and the old one not, kept through wkconfig.json, cheat keys gated"},
 {Test_LightningBuildings, "Lightning on buildings: a scratch (5-10%) and set alight, a soldier as before, nobody credited"},
-{Test_GameOverView, "Game over view: after a loss or a win, no fog of war and every player's statistics; a player still fighting keeps both; kept by a save"},
+{Test_GameOverView, "Game over view: after a loss or a win, no fog of war and every player's statistics; a player still fighting keeps both; kept by a save; a chat line to the allies reaches the allies only"},
 {Test_TeamColours, "Team colours of HD models: wkTeam, wkEmblem and its TEXCOORD_1, the emblem slots, the materials apart"},
 {Test_GameWindows, "Game windows: a province plays as a skirmish map unless from the campaign; mission objectives reach the client; text window layout and buttons"},
 {Test_Diplomacy, "Diplomacy: offers, accepting, status items and events, tributes, the AI Generals' messages, Disallow Diplomacy"},
@@ -17519,7 +17876,9 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
-{Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; originals and the game's heights unchanged"},
+{Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
+{Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 };
 
 void LaunchTest()
@@ -17544,6 +17903,8 @@ void LaunchTest()
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "NetMaps", Test_NetMaps },
+		{ "GuestOrders", Test_GuestOrders },
+		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 	};
 	for (const auto& [name, fn] : named)

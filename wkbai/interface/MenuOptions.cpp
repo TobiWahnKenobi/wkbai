@@ -258,6 +258,15 @@ namespace {
 			o.set = [&rs](float v) { rs.iceQuality = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
+		{
+			MenuOption o;
+			o.id = "wetSurfaces"; o.page = "sky"; o.label = "Wet surfaces in rain"; // (Low glossy, High and puddles)
+			o.type = MenuOption::CHOICE;
+			o.choices = { "Off", "Low", "High" };
+			o.get = [&rs]() { return (float)rs.wetSurfaces; };
+			o.set = [&rs](float v) { rs.wetSurfaces = std::clamp((int)v, 0, 2); };
+			list.push_back(o);
+		}
 		list.push_back(toggle("rainbows", "sky", "Rainbows", rs.rainbows));
 		list.push_back(toggle("heatShimmer", "sky", "Heat shimmer in a heatwave", rs.heatShimmer));
 		{

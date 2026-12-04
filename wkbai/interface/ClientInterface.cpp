@@ -77,6 +77,8 @@
 #include "../Wind.h"
 #include "../Tide.h"
 
+static std::string PauseClock(uint32_t ms); // m:ss (below)
+
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
 // lobby's wind their animation runs on the wind's flag clock (slower in a calm, up to 2.2 times
@@ -1760,6 +1762,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		{
 			static const char* const weatherLevels[] = { "Low", "Medium (snow on roofs and models)", "High (footprints)", "Ultra" };
 			ImGui::Combo("Weather and season effects", &s.weatherEffects, weatherLevels, 4);
+			static const char* const wetLevels[] = { "Off (only darker)", "Low (glossy)", "High (glossy, puddles)" };
+			ImGui::Combo("Wet surfaces in rain", &s.wetSurfaces, wetLevels, 3);
 		}
 	}
 	if (ImGui::CollapsingHeader("Lights and shadows")) {
@@ -4654,13 +4658,34 @@ void ClientInterface::chatFrame()
 	if (chatLines.size() > 50)
 		chatLines.erase(chatLines.begin(), chatLines.end() - 50);
 	// test runs: "lobbyTest": { ..., "gameChat": "<text>" } says it once the game has run 3 seconds
-	if (static bool said = false; !said && client->timeManager.currentTime > 3.0f && client->serverLink) {
+	// (one taking a spectator's place, "takeSeat": 0, once it watches: its line to the spectators)
+	static bool said = false;
+	const nlohmann::json lobbyTest = said ? nlohmann::json() : g_settings.value("lobbyTest", nlohmann::json::object());
+	if (!said && client->timeManager.currentTime > 3.0f && client->serverLink && (lobbyTest.value("takeSeat", -1) != 0 || client->spectator)) {
 		said = true;
-		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChat", std::string()); !text.empty())
-			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + text);
+		if (const std::string text = lobbyTest.value("gameChat", std::string()); !text.empty())
+			client->sendMessage(g_settings.value("playerName", std::string("Player")) + (client->spectator ? " (spectators): " : ": ") + text);
+		// "gameChatAllies": the same, to the allies only
+		if (const std::string text = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatAllies", std::string()); !text.empty())
+			client->sendMessage("\x01" + g_settings.value("playerName", std::string("Player")) + " (to allies): " + text);
+		// "gameChatFlood": n: n lines of 400 letters at once (the host takes 5 at once, 250 bytes each)
+		for (int n = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatFlood", 0), k = 0; k < n; k++)
+			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": flood " + std::to_string(k) + " " + std::string(400, 'w'));
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
+	}
+	// "gameScreenshot": "<path>": the screen 2 seconds after the chat shows "gameScreenshotLines"
+	// lines (default 1), once (the chat lines' look on each computer)
+	{
+		static bool shot = false;
+		const nlohmann::json test = shot ? nlohmann::json() : g_settings.value("lobbyTest", nlohmann::json::object());
+		if (!shot && !test.value("gameScreenshot", std::string()).empty()
+			&& chatLines.size() >= (size_t)std::max(1, test.value("gameScreenshotLines", 1))
+			&& now - chatLines.back().second > 2000) {
+			shot = true;
+			chatScreenshot = test.value("gameScreenshot", std::string());
+		}
 	}
 
 	// (while typing, Enter sends and Esc closes, whatever the chat key is)
@@ -4669,9 +4694,17 @@ void ClientInterface::chatFrame()
 		if (g_keyPressed[SDL_SCANCODE_ESCAPE])
 			chatOpen = false;
 		else if (enter) {
+			// to the allies: "\x01" first, which the server takes off (Server: NETSRVMSG_TEST)
+			const std::string name = g_settings.value("playerName", std::string("Player"));
+			// a spectator's: to the spectators only (the host relays it: Server::spectatorChat)
 			if (chatInput[0] && client->serverLink)
-				client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": " + chatInput);
+				client->sendMessage(client->spectator ? name + " (spectators): " + chatInput
+					: chatAllies ? "\x01" + name + " (to allies): " + chatInput : name + ": " + chatInput);
 			chatOpen = false;
+		}
+		else if (g_keyPressed[SDL_SCANCODE_TAB] && !client->spectator) {
+			chatAllies = !chatAllies;
+			chatFocus = true; // (the typing line keeps the keys: Tab would move ImGui's focus on)
 		}
 		// while typing, the game gets no keys (Esc doesn't open the menu)
 		std::fill(std::begin(g_keyDown), std::end(g_keyDown), false);
@@ -4695,7 +4728,8 @@ void ClientInterface::chatDraw()
 	const ImGuiIO& io = ImGui::GetIO();
 	const float size = std::max(14.0f, std::round(io.DisplaySize.y / 48.0f));
 	const float x = std::round(io.DisplaySize.x * 0.01f);
-	float y = std::round(io.DisplaySize.y * 0.1f);
+	// (under the game speed's line, the HUD script's at y 88: ClientUIScript.lua)
+	float y = std::max(std::round(io.DisplaySize.y * 0.1f), std::round(88.0f + ImGui::GetFontSize() + 6.0f));
 	ImDrawList* dl = ImGui::GetForegroundDrawList();
 	const size_t first = chatLines.size() > 8 ? chatLines.size() - 8 : 0;
 	for (size_t i = first; i < chatLines.size(); i++) {
@@ -4704,8 +4738,15 @@ void ClientInterface::chatDraw()
 			continue;
 		const int alpha = chatOpen ? 255 : (int)(255 * std::clamp((15000 - age) / 2000.0f, 0.0f, 1.0f));
 		const char* text = chatLines[i].first.c_str();
+		// (a line to the allies only in pale blue, the spectators' in pale grey)
+		const bool allies = chatLines[i].first.find(" (to allies): ") != std::string::npos;
+		const bool spectators = chatLines[i].first.find(" (spectators): ") != std::string::npos;
+		// (on a dim band, readable on the bright sky and snow)
+		const float width = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
+		dl->AddRectFilled(ImVec2(x - 4, y - 1), ImVec2(x + width + 5, y + size + 1), IM_COL32(0, 0, 0, alpha * 2 / 5), 3.0f);
 		dl->AddText(ImGui::GetFont(), size, ImVec2(x + 1, y + 1), IM_COL32(0, 0, 0, alpha), text);
-		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), IM_COL32(255, 230, 150, alpha), text);
+		dl->AddText(ImGui::GetFont(), size, ImVec2(x, y), allies ? IM_COL32(140, 215, 255, alpha)
+			: spectators ? IM_COL32(200, 200, 210, alpha) : IM_COL32(255, 230, 150, alpha), text);
 		y += std::round(size * 1.15f);
 	}
 	if (chatOpen) {
@@ -4713,7 +4754,12 @@ void ClientInterface::chatDraw()
 		ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x * 0.4f, 0));
 		ImGui::SetNextWindowBgAlpha(0.6f);
 		ImGui::Begin("##chat", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
-		ImGui::TextUnformatted("Say:");
+		if (client->spectator)
+			ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.85f, 1.0f), "To spectators:");
+		else if (chatAllies)
+			ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "To allies:");
+		else
+			ImGui::TextUnformatted("Say:");
 		ImGui::SameLine();
 		if (chatFocus) {
 			ImGui::SetKeyboardFocusHere();
@@ -4831,7 +4877,11 @@ void ClientInterface::iter()
 	// Esc, or the top bar's Settings button (openInGameMenu from the HUD script, the frame before)
 	const bool menuRequested = openMenuRequested;
 	openMenuRequested = false;
-	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested) && client->getLevel()) {
+	// the window's close button (FrontEnd::askQuit): the menu opened as for Esc, the question over it
+	const bool quitAsked = frontEnd && frontEnd->takeQuitPending();
+	if (quitAsked && !client->getLevel())
+		g_windowQuit = true;
+	if (frontEnd && !frontEnd->isOpen() && (KeyPressed(KeyAction::OpenMenu) || menuRequested || quitAsked) && client->getLevel()) {
 		frontEnd->setSinglePlayer(singlePlayer);
 		frontEnd->setCanSave((bool)saveGame);
 		frontEnd->open("ingame");
@@ -4839,6 +4889,8 @@ void ClientInterface::iter()
 			client->sendPauseRequest(true);
 			menuPausedGame = true;
 		}
+		if (quitAsked && !frontEnd->askQuit(true))
+			g_windowQuit = true;
 	}
 	// DISPLAY_SAVE_GAME_MENU (mods): the in-game menu's Save screen, pausing a single-player game
 	if (client->saveMenuRequested) {
@@ -5379,6 +5431,11 @@ void ClientInterface::iter()
 			envLast = now;
 			envFrame++;
 			const nlohmann::json bench = g_settings.value("benchmark", nlohmann::json::object());
+			// "pauseAt": frame: the game paused there (after the warm-up brought the weather in: a
+			// still sky, the clouds stopped (the rain's streaks and the water still move), for comparing
+			// screenshots of the sky pixel by pixel)
+			if (bench.value("pauseAt", 0) == envFrame)
+				client->sendPauseRequest(true);
 			for (const auto& e : bench.value("environmentSetAt", nlohmann::json::array()))
 				if (e.is_array() && e.size() == 3 && e[0].get<int>() == envFrame) {
 					client->sendEnvironmentDebug(e[1].get<std::string>(), e[2].get<float>());
@@ -5660,16 +5717,34 @@ void ClientInterface::iter()
 	// O: the mission objectives window (the original's key, Hot Keys.cpp)
 	if (KeyPressed(KeyAction::Objectives) && client->missionObjectives >= 0)
 		toggleObjectivesRequested = true;
+	// (a multiplayer game: the pause only while this player has pause time left, the speed fixed;
+	// the host refuses them anyway, Server::clientMessageRefused)
+	const Client::PauseInfo& pauseInfo = client->pauseInfo;
 	if (KeyPressed(KeyAction::Pause) && !replayMode) {
-		static bool pauseState = false;
-		pauseState = !pauseState;
-		client->sendPauseRequest(pauseState);
+		const bool pause = !client->timeManager.paused;
+		const uint32_t me = client->clientPlayer ? client->clientPlayer->id : 0;
+		if (pause && pauseInfo.limited && (!me || pauseInfo.leftMs(me) == 0)) {
+			const uint32_t window = pauseInfo.windowMs ? pauseInfo.windowMs : 1;
+			pauseNotice = !me ? std::string("Only the players can pause the game")
+				: pauseInfo.allowanceMs == 0 ? std::string("Pausing is off in this game")
+				: "Your pause time is used up: " + std::to_string(pauseInfo.allowanceMs / 60000) + " minutes again in "
+					+ PauseClock(window - client->timeManager.psCurrentTime % window) + " of game time";
+			pauseNoticeAt = (uint32_t)SDL_GetTicks();
+		}
+		else
+			client->sendPauseRequest(pause);
 	}
-	if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+	if ((KeyPressed(KeyAction::SpeedUp) || KeyPressed(KeyAction::SlowDown)) && !replayMode && pauseInfo.limited) {
+		pauseNotice = "The game speed can't be changed in a multiplayer game";
+		pauseNoticeAt = (uint32_t)SDL_GetTicks();
 	}
-	if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
-		client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+	else {
+		if (KeyPressed(KeyAction::SpeedUp) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed * 2.0f);
+		}
+		if (KeyPressed(KeyAction::SlowDown) && !replayMode) {
+			client->sendGameSpeedChange(client->timeManager.timeSpeed / 2.0f);
+		}
 	}
 	// Home: the last four warnings' places in turn (Hot Keys.cpp), the latest first
 	if (KeyPressed(KeyAction::LastWarning) && !ImGui::GetIO().WantTextInput)
@@ -6083,6 +6158,8 @@ void ClientInterface::iter()
 		lua.set_function("getSystemTime", [this]() {return (float)SDL_GetTicks() / 1000.0f; });
 		lua.set_function("getGameSpeed", [this]() { return client->timeManager.timeSpeed; });
 		lua.set_function("isGamePaused", [this]() { return client->timeManager.paused; });
+		// a multiplayer game's pause line ("Paused by Bob: 3:12 of their pause time left"), "" none
+		lua.set_function("pauseLine", [this]() { return pauseLineText(); });
 		// wkbai's day and night, seasons and weather, one short line ("" when off), drawn by the
 		// HUD script under the resources
 		lua.set_function("getEnvironmentLine", [this]() { return EnvironmentHudText(client); });
@@ -7433,6 +7510,11 @@ void ClientInterface::iter()
 		ZoneScopedN("Present");
 		if (const char* screenshot = BenchmarkScreenshotDue())
 			printf("Screenshot %s: %s\n", screenshot, gfx->SaveScreenshot(screenshot) ? "saved" : "failed");
+		if (!chatScreenshot.empty()) {
+			printf("Chat screenshot %s: %s\n", chatScreenshot.c_str(), gfx->SaveScreenshot(chatScreenshot.c_str()) ? "saved" : "failed");
+			fflush(stdout);
+			chatScreenshot.clear();
+		}
 		gfx->EndDrawing();
 	}
 	g_frameStats.frameEnd();
@@ -8113,4 +8195,32 @@ void ClientInterface::saveRequested(const std::string& name)
 			frontEnd->setCurrentSave(name);
 		frontEnd->saved(ok, name);
 	}
+}
+
+// m:ss
+static std::string PauseClock(uint32_t ms)
+{
+	const uint32_t s = (ms + 999) / 1000;
+	char buf[32];
+	snprintf(buf, sizeof(buf), "%u:%02u", s / 60, s % 60);
+	return buf;
+}
+
+std::string ClientInterface::pauseLineText()
+{
+	const Client::PauseInfo& p = client->pauseInfo;
+	if (!p.limited)
+		return std::string();
+	const uint32_t now = (uint32_t)SDL_GetTicks();
+	if (client->timeManager.paused && p.owner) {
+		const uint32_t since = now - p.at;
+		const uint32_t left = p.leftMs(p.owner) > since ? p.leftMs(p.owner) - since : 0;
+		const ClientGameObject* owner = client->findObject(p.owner);
+		if (client->clientPlayer && client->clientPlayer->id == p.owner)
+			return "Paused: " + PauseClock(left) + " of your pause time left";
+		return "Paused by " + (owner ? DiplomacyPlayerName(owner) : std::string("a player")) + ": " + PauseClock(left) + " of their pause time left";
+	}
+	if (!pauseNotice.empty() && now - pauseNoticeAt < 5000)
+		return pauseNotice;
+	return std::string();
 }

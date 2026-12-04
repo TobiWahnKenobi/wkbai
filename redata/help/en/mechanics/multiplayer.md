@@ -15,6 +15,7 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 - **With the option off,** the game runs on the host's computer only, and the others send their orders there and are sent what happens (7 to 9 kB a second in the same game).
 - **When the host leaves** a game in progress, the game ends, and each guest saves it (`saved\Save_Games\Host left <date time>.sav`). One of them can host that save from the Multiplayer menu and the others join again. When the host leaves a game that is over, it just ends.
 - **Up to 8 players**, humans and AI Generals together.
+- **Each player commands only their own side:** a guest can't order, delete or build with another player's units and buildings.
 - **The host saves** (and the guests when the host leaves). Loading a saved multiplayer game opens its lobby: each saved player is taken by the guest of the same name, or given out by the host; players nobody takes are played by AI Generals.
 - **The host's AI Generals:** the Generals the host made in the [AI General Editor](help:ui/frontend/generaleditor) are sent to every guest for the game (the guest's own files stay as they are). A saved game keeps them, so a loaded game plays with the Generals it started with, even on a computer that doesn't have them.
 - **Cheat mode** is never available with guests.
@@ -28,12 +29,12 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 
 ## During the game
 
-- **Chat:** Enter (or Tab) opens a line for everyone.
+- **Chat:** Enter (or Tab) opens a line for everyone; Tab in the line switches it to your allies only ([Chat](../ui/hud/chat.md#typing-a-message)).
 - **A player who leaves:** with *AI takes over players who leave* (on by default), a random AI General takes over that player's town and army, and everyone is told. Otherwise the player's side stands idle.
 - **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
 - **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...".
 - **Dropped or cut off:** a guest who has been taken out of the game, or whose connection is lost, gets a window saying why, with **Join again** (the same game) and **Main menu**. A game stopped for everyone offers **Main menu** only.
-- **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act.
+- **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act. They read the chat to every player (not to allies); their own goes to the other spectators only ([Spectators' chat](../ui/hud/chat.md#spectators-chat)).
 - **Beaten players** may stay and watch; they then see everything, and their chat reaches only other watchers, so they can't tell the players what they see.
 
 ## Mods and versions

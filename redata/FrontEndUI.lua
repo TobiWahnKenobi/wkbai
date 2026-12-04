@@ -1318,6 +1318,7 @@ local SETTINGS = {
 	barbarianTribes = 0, teamPlacement = 0, resourcePoints = 2500, victoryPointLimit = 10000, valhallaModeFood = 20000,
 	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, recordGame = 0,
 	aiTakeOver = 1, allowSpectators = 0, maxSpectators = 4, modPolicy = 0, buildPolicy = 1, allowAgents = 1,
+	pauseMinutes = 5, pauseWindowMinutes = 30, -- each player's pause time in every window of game time
 	-- wkbai's ministry AI (Ministries.h): an AI General a government of departments; chosen per
 	-- AI position on the players tab (aiKinds), sent as these two (ministrySettingsFromSlots)
 	aiMinistries = 0, aiMinistriesSlots = 0,
@@ -1529,6 +1530,17 @@ local function settingsTab()
 		if button(BUILD_POLICIES[s.buildPolicy + 1], X(960), Y(900), L(420), L(34)) then
 			s.buildPolicy = (s.buildPolicy + 1) % 3
 			request("skirmish_setting", "buildPolicy=" .. s.buildPolicy)
+		end
+		-- each player's pause: so many minutes in every so many of game time (the speed is fixed)
+		local PAUSES, WINDOWS = { 0, 1, 2, 3, 5, 10, 15, 30 }, { 10, 15, 20, 30, 45, 60, 90, 120 }
+		local function nextOf(list, v) for i, x in ipairs(list) do if x > v then return x end end return list[1] end
+		if button(s.pauseMinutes == 0 and "Pause: off" or ("Pause: " .. s.pauseMinutes .. " min each"), X(520), Y(944), L(208), L(34), true, false, FE_Help.idsFor(nil, "pauseMinutes")) then
+			s.pauseMinutes = nextOf(PAUSES, s.pauseMinutes)
+			request("skirmish_setting", "pauseMinutes=" .. s.pauseMinutes)
+		end
+		if button("in every " .. s.pauseWindowMinutes .. " min", X(736), Y(944), L(208), L(34), s.pauseMinutes ~= 0, false, FE_Help.idsFor(nil, "pauseWindowMinutes")) then
+			s.pauseWindowMinutes = nextOf(WINDOWS, s.pauseWindowMinutes)
+			request("skirmish_setting", "pauseWindowMinutes=" .. s.pauseWindowMinutes)
 		end
 		-- agent control: guests whose game a program plays (Options > Agent control) may join or not
 		if button(s.allowAgents ~= 0 and "Agent players: allowed" or "Agent players: not allowed", X(960), Y(944), L(420), L(34)) then
@@ -1870,7 +1882,9 @@ end
 local lastLobbyText = nil
 local function sendLobbyState()
 	local valhalla = skirmish.settings.mode == 1
-	local lines = { levelTitle(skirmish.level) .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
+	-- after the title: each player's pause ("\tP<minutes>/<window>"), a Valhalla game's points ("\tV<points>", last)
+	local pause = "\tP" .. skirmish.settings.pauseMinutes .. "/" .. skirmish.settings.pauseWindowMinutes
+	local lines = { levelTitle(skirmish.level) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
 	for _, slot in ipairs(skirmish.slots) do
 		local text = slotText(slot)
 		if valhalla and (slot.type == "human" or slot.type == "guest") then
@@ -2332,6 +2346,8 @@ Screens.mpguest = {
 		for line in string.gmatch(state .. "\n", "(.-)\n") do lines[#lines + 1] = line end
 		-- a Valhalla game: the host's Resource Points after the title ("<map>\tV<points>")
 		local valhallaPoints = lines[1] and tonumber(string.match(lines[1], "\tV(%d+)$"))
+		-- each player's pause in the host's game ("\tP<minutes>/<window>")
+		local pauseMinutes, pauseWindow = string.match(lines[1] or "", "\tP(%d+)/(%d+)")
 		if lines[1] then lines[1] = string.gsub(lines[1], "\t.*$", "") end
 		if not valhallaPoints then mpGuestArmyOpen = false end
 		panel(X(20), Y(130), L(930), L(870))
@@ -2402,6 +2418,11 @@ Screens.mpguest = {
 						drawText(FONT_LIST, X(830), ry, ready == "1" and "ready" or "", 0xFF80FF80, S)
 					end
 				end
+			end
+			if pauseMinutes then
+				drawText(FONT_LIST, X(32), Y(950), (pauseMinutes == "0" and "Pausing is off in this game"
+					or ("Each player may pause " .. pauseMinutes .. " min in every " .. pauseWindow .. " min of game time"))
+					.. "; the speed is fixed.", WHITE, S)
 			end
 			drawText(FONT_LIST, X(32), Y(980), "Click a free position to take it, your colour or team to change it.", GREY, S)
 		elseif status == "connected" then
@@ -4218,7 +4239,8 @@ function FE_Open(name)
 	end
 	-- "screen.tab" opens a screen at one of its tabs (tests)
 	local screenName, tab = string.match(name, "^([^.]+)%.(.+)$")
-	if screenName == "skirmish" then
+	-- (and "mphost.<tab>": the multiplayer host's lobby the same way)
+	if screenName == "skirmish" or screenName == "mphost" then
 		name = screenName
 		-- "skirmish.weather:seasons=1,weatherStability=4" (tests): settings set first
 		local settings
@@ -4300,6 +4322,22 @@ function FE_Close()
 	stack = {}
 	dialog = nil
 	activeDrag = nil
+end
+
+-- The window's close button (Alt+F4, the taskbar's Close): the Exit question of the menu showing,
+-- Yes quits. In game the program opened the in-game menu for it (closeOnNo): No closes it again.
+function FE_AskQuit(place, closeOnNo)
+	if place == "game" then
+		if #stack == 0 then push("ingame") end
+		confirm(T("IN_GAME_Exit_Application") .. "?", function() request("quit") end)
+		if closeOnNo then
+			dialog.buttons[2][2] = function() dialog = nil; stack = {} end
+		end
+	else
+		if #stack == 0 then push("main") end
+		confirm(T("FRONT_END_EXIT_ARE_YOU_SURE"), function() request("quit") end)
+	end
+	return true
 end
 
 -- The open screen's name, or nil (hot reload reopens it)

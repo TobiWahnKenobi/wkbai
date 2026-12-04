@@ -1302,7 +1302,7 @@ void AIController::warUpdate()
 	// ministry AI's War defending, its Labour & Population decides: it allows militia only in an
 	// emergency, and this switched it back on every 3 s while the missions were out; with this layer
 	// defending, against several rivals, this rule again)
-	if (const int noMilitia = gs->items.names.getIndex("Cannot Use Militia"); noMilitia >= 0 && (!ministryWaves || !ministryDefence || (Ministry::MinOff() & 512)))
+	if (const int noMilitia = gs->items.names.getIndex("Cannot Use Militia"); noMilitia >= 0 && (!ministryWaves || !ministryDefence || (Ministry::MinOff() & 512)) && !ministryMilitia)
 		gameObj->setItem(noMilitia, (available.size() + busy.size() >= 5) ? 1.0f : 0.0f);
 
 	// ---- The waves out ----

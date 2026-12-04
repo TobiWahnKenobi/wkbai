@@ -505,7 +505,7 @@ void Server::lockstepStop(uint32_t step, const std::string& reason, bool rejoina
 	ln.desyncStep = step;
 	printf("LOCKSTEP STOP at step %u: %s\n", step, reason.c_str());
 	NetPacketWriter chat(NETCLIMSG_TEST);
-	chat.writeStringZ(("The game stops: " + reason).substr(0, 400));
+	chat.writeStringZ(NetPacketWriter::cutUtf8("The game stops: " + reason, 250));
 	sendToAll(chat);
 	if (ln.host) {
 		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
@@ -571,7 +571,7 @@ void Server::lockstepDropOutOfSync()
 		removeClient(link);
 		link->disconnect(true);
 		NetPacketWriter chat(NETCLIMSG_TEST);
-		chat.writeStringZ((name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it")).substr(0, 200));
+		chat.writeStringZ(NetPacketWriter::cutUtf8(name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it"), 200));
 		sendToAll(chat);
 		p.behindSince = 0;
 	}
@@ -643,7 +643,18 @@ void Server::lockstepHostNetwork()
 				// (with the filter network() has for the host's own: a guest with no player only talks)
 				const uint8_t type = packet.data.size() > 2 ? (uint8_t)packet.data[2] : 0;
 				auto at = std::find(ln.applied.begin(), ln.applied.end(), p.id);
-				if (!ln.stopped && at != ln.applied.end() && acceptsMessage((int)(at - ln.applied.begin()), type) && !IsLocalMessage(type))
+				const int index = at == ln.applied.end() ? -1 : (int)(at - ln.applied.begin());
+				// (too many chat lines at once: dropped, the sender told)
+				if (index > 0 && type == NETSRVMSG_TEST && acceptsMessage(index, type) && !chatAllowed(index, packet.data.substr(2)))
+					continue;
+				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
+				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
+					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
+					if (!text.empty() && text[0] == '\x01') // (no allies to a spectator)
+						text.erase(0, 1);
+					spectatorChat(text);
+				}
+				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type))
 					ln.pending.push_back({ p.id, 0, packet.data.substr(2) });
 			}
 			else if (kind == 'R') {
@@ -746,6 +757,16 @@ void Server::lockstepGuestNetwork()
 		}
 		else if (kind == 'W')
 			ln.waitingFromHost = packet.data.substr(2);
+		// a line for this computer's screen only, from the host (the spectators' chat, or that its
+		// chat lines come too fast: Server::tellClient)
+		else if (kind == 'X') {
+			printf("LOCKSTEP guest: a chat line from the host to this screen%s\n", ln.localLink ? "" : " (no screen)");
+			if (!ln.localLink)
+				continue;
+			NetPacketWriter chat(NETCLIMSG_TEST);
+			chat.writeStringZ(packet.data.substr(2).c_str());
+			ln.localLink->send(chat);
+		}
 	}
 }
 
@@ -902,8 +923,11 @@ void Server::lockstepPlayTurn()
 	// the step, as tick() has it: paused, one without moving the clock; the time locked by the
 	// scripts (LOCK_TIME), none
 	const uint32_t stepMs = timeManager.stepMs ? timeManager.stepMs : 20;
-	if (timeManager.paused)
+	if (timeManager.paused) {
+		// (a paused step goes as long as any: the pause's time, Server::pauseElapsed)
+		pauseElapsed(stepMs);
 		simulate();
+	}
 	else if (!timeManager.scriptLocks) {
 		timeManager.previousTime = timeManager.currentTime;
 		timeManager.psCurrentTime += stepMs;

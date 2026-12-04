@@ -206,6 +206,7 @@ private:
 	uint64_t poseOffset = 0, poseFrame = ~0ull;
 	int terrainW = -1, terrainH = -1;
 	int terrainRefits = 0; // the terrain's structure refitted since its last full build
+	std::vector<uint8_t> terrainCuts; // per tile its cut in the indices (Terrain::tileCut02; wkbai's own maps only)
 	uint64_t frameCounter = 0;
 	std::vector<uint32_t> geometryRecords; // pairs
 	std::vector<float> alphaUVs;

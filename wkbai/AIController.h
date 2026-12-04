@@ -118,7 +118,12 @@ struct AIController {
 	// the ministry AI's resources kept back (food, wood, gold; no spending below them): the Builders' for a
 	// mill or the plan's next building, Research's for a top-tier research (MinistryEconomy.cpp)
 	float reserveBuild[3] = { 0.0f, 0.0f, 0.0f }, reserveResearch[3] = { 0.0f, 0.0f, 0.0f };
-	float ministryReserve(int r) const { return reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]; }
+	// and the Generals' budgets for their requisitions (Ministry::Mission::funds), on top
+	float reserveWar[3] = { 0.0f, 0.0f, 0.0f };
+	// the ministry AI's answer to a rush at home (MinistryEconomy.cpp, Labour): the peasants may fight,
+	// and the war layer's militia rule (no militia while 5 soldiers are free) leaves the switch alone
+	bool ministryMilitia = false;
+	float ministryReserve(int r) const { return (reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]) + reserveWar[r]; }
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',
 	// the war layer's and focus fire's hands until released (the scripts' army or formation they

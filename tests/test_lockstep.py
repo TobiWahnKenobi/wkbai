@@ -55,7 +55,7 @@ class LockstepTest(unittest.TestCase):
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={
-            'join': '127.0.0.1:%d' % port, 'gameChat': 'in the lockstep game'}))
+            'join': '127.0.0.1:%d' % port, 'gameChat': 'in the lockstep game', 'gameChatFlood': 8}))
 
         def compared():
             found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
@@ -74,6 +74,12 @@ class LockstepTest(unittest.TestCase):
         self.assertGreater(hashes, step // 10 // 2, tail)
         self.assertIn('Server got message: Guest: in the lockstep game', h, tail)
         self.assertIn('Client: controlling player', g, tail)
+        # a burst of 9 lines of 400 letters: the host takes 5 (each cut to 250 bytes), the other 4 dropped, the guest told
+        floods = re.findall(r'Server got message: (Guest: flood \d+ w*)', h)
+        self.assertEqual(len(floods), 4, tail)
+        self.assertTrue(all(len(f) == 250 for f in floods), [len(f) for f in floods])
+        self.assertEqual(h.count("Multiplayer: client 1's chat line dropped"), 4, tail)
+        self.assertIn('Client chat: (Too many lines at once: wait a moment.)', g, tail)
 
     def test_save_start(self):
         # a save game of a two humans' skirmish (made by wkbai's LockstepGuest test in the host's user folder)
@@ -384,7 +390,8 @@ class LockstepTest(unittest.TestCase):
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
         self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
-        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0}))
+        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0,
+                                                                'gameChat': 'watching now'}))
         ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in host.text(), 240)
         h, w = host.text(), watcher.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- watcher\n' + w[-4000:]
@@ -402,6 +409,14 @@ class LockstepTest(unittest.TestCase):
         after = int(re.findall(r'(\d+) guest hashes compared', h)[-1])
         # two guests' hashes now: the player's and the spectator's (150 a step of 1500 each)
         self.assertGreater(after - before, 250, tail)
+        # the spectator's chat: relayed by the host to the spectators (its own screen), not a turn:
+        # no player's screen shows it, no player's server plays it
+        w, g = watcher.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-3000:] + '\n--- watcher\n' + w[-4000:]
+        self.assertIn("Multiplayer: spectators' chat (to 1): Watcher (spectators): watching now", h, tail)
+        self.assertIn('Client chat: Watcher (spectators): watching now', w, tail)
+        self.assertNotIn('Client chat: Watcher (spectators)', h, tail)
+        self.assertNotIn('watching now', g, tail)
         watcher.stop()
         ok = tm.wait_for(lambda: any(int(s) >= at + 4500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
                          or 'LOCKSTEP STOP' in host.text(), 240)
@@ -419,7 +434,7 @@ class LockstepTest(unittest.TestCase):
             'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000,
             'aiGeneral': 'Siz the Dead Kingmaker'}))
         time.sleep(2)
-        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here'}))
+        first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here', 'gameChatAllies': 'flank left'}))
         time.sleep(1)
         second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'second here'}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 3000' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
@@ -432,6 +447,11 @@ class LockstepTest(unittest.TestCase):
         # each guest's chat reached the host and the other guest (through the turns)
         self.assertIn('first here', b, tail)
         self.assertIn('second here', a, tail)
+        # the first guest's line to its allies: on its own screen, on no enemy's (each computer's
+        # server decides for its own screen, at the same step)
+        self.assertIn('Client chat: First (to allies): flank left', a, tail)
+        self.assertNotIn('Client chat: First (to allies)', h, tail)
+        self.assertNotIn('Client chat: First (to allies)', b, tail)
         compared = int(re.findall(r'LOCKSTEP host at step 3000: (\d+) guest hashes compared', h)[-1])
         self.assertGreaterEqual(compared, 500, tail)  # both guests, every 10 steps
         # the first guest's computer goes: an AI General takes its player, the second plays on

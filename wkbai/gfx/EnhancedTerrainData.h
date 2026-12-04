@@ -55,8 +55,24 @@ std::string TerrainOverrideMap(TextureCache* texcache, const std::string& atlasF
 // takes their place, and its <atlas>_orm and <atlas>_height are loaded too.
 void LoadEnhancedTerrainTextures(Terrain* terrain, TextureCache* texcache, std::map<TerrainTexture*, EnhancedTerrainTexture>& textures);
 
-// Four vertices per tile, for the whole map, tile (x, z) at 4 * (z * width + x).
-std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain);
+// Four vertices per tile, for the whole map, tile (x, z) at 4 * (z * width + x); after them,
+// with donors, four more per donor (at 4 * (width * height + i)): the tile's corners with its
+// donor tile's picture (TileDonor)
+struct TileDonor;
+std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain, const std::vector<TileDonor>* donors = nullptr);
+// The donors' vertices alone (the four per donor above)
+void BuildEnhancedDonorVertices(Terrain* terrain, const std::vector<TileDonor>& donors, std::vector<EnhancedTerrainVertex>& out);
+
+// wkbai's own maps (Terrain::adaptiveDiagonals): a cliff tile's flat half (Terrain::flatHalf) is
+// drawn with the ground picture of the level tile next to it across that half's sides, the
+// plateau's or the valley floor's, rather than the cliff's: the picture's border then follows the
+// cliff's drawn diagonal too, not the tiles' staircase. Per such tile: its index (z * width + x),
+// its flat half (0 or 1 of its corner list) and the tile whose picture it takes.
+struct TileDonor {
+	int tile = 0, half = 0, donor = 0;
+	bool operator==(const TileDonor& o) const { return tile == o.tile && half == o.half && donor == o.donor; }
+};
+std::vector<TileDonor> FindTileDonors(const Terrain* terrain);
 // The same for the tiles x0-x1, z0-z1 only (inclusive), row by row: a few tiles changed
 void BuildEnhancedTerrainTiles(Terrain* terrain, int x0, int z0, int x1, int z1, std::vector<EnhancedTerrainVertex>& out);
 

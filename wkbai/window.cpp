@@ -23,6 +23,7 @@
 #include "gfx/bitmap.h"
 #include <tracy/Tracy.hpp>
 #include "settings.h"
+#include "interface/FrontEnd.h"
 #include "gfx/RenderSettings.h"
 #include <nlohmann/json.hpp>
 
@@ -155,6 +156,23 @@ static void ApplyDisplayMode(int mode)
 	printf("Display mode: %s, %i x %i\n", names[mode], w, h);
 }
 
+// The window closed by its close button, Alt+F4 or the taskbar's Close: asked first, in wkbai's
+// own menu dialog (FrontEnd::askQuit: the menus' Exit question, its Yes quitting through the
+// menu's "quit" request). Where no menu is drawn (loading, the intro video) it quits at once.
+// Scripted runs (test, benchmark, menuTest) quit at once, a dialog would block them; so does a
+// quit already asked for (the menus' Exit, the agent).
+static bool ConfirmQuit()
+{
+	if (g_windowQuit)
+		return true;
+	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")))
+		return true;
+	FrontEnd* fe = FrontEnd::get();
+	const bool asked = fe && fe->askQuit();
+	printf("Quit asked: %s\n", asked ? "in the menu" : "no menu showing (quits)");
+	return !asked;
+}
+
 // The game's input state from one event: the operating system's and the agent's (AgentInput)
 // alike, so the interface can't tell them apart
 static void ProcessInputEvent(const SDL_Event& event, bool imguion, bool igWantsMouse)
@@ -163,7 +181,8 @@ static void ProcessInputEvent(const SDL_Event& event, bool imguion, bool igWants
 		HandleImGui(event);
 	switch (event.type) {
 	case SDL_EVENT_QUIT:
-		g_windowQuit = true;
+		if (ConfirmQuit())
+			g_windowQuit = true;
 		break;
 	case SDL_EVENT_KEY_DOWN:
 		g_keyDown[event.key.scancode] = true;

@@ -178,13 +178,14 @@ static std::array<std::pair<float, float>, 4> TileCornerUVs(const TerrainTile* t
 }
 
 // tile (x, z)'s four vertices into out (normalAt(x, z): the packed normal of the terrain's vertex)
+// (pictureTile: the tile whose picture, turn and flips it takes; the tile's own without)
 template <class NormalAt>
-static void EnhancedTileVertices(Terrain* terrain, int x, int z, const NormalAt& normalAt, EnhancedTerrainVertex* outvert)
+static void EnhancedTileVertices(Terrain* terrain, int x, int z, const NormalAt& normalAt, EnhancedTerrainVertex* outvert, const TerrainTile* pictureTile = nullptr)
 {
 	int lx = x - terrain->edge, lz = z - terrain->edge;
 	const Terrain::Tile* tile = terrain->getTile(x, z);
 
-	const std::array<std::pair<float, float>, 4> uvs = TileCornerUVs(tile);
+	const std::array<std::pair<float, float>, 4> uvs = TileCornerUVs(pictureTile ? pictureTile : tile);
 
 	constexpr float tilesize = 5.0f;
 	Vector3 poses[4];
@@ -235,7 +236,7 @@ static void EnhancedTileVertices(Terrain* terrain, int x, int z, const NormalAt&
 	outvert[3].v = uvs[3].second;
 }
 
-std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain)
+std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain, const std::vector<TileDonor>* donors)
 {
 	// Precompute terrain normals
 	std::vector<uint32_t> trnNormals((terrain->width + 1) * (terrain->height + 1));
@@ -249,11 +250,74 @@ std::vector<EnhancedTerrainVertex> BuildEnhancedTerrainVertices(Terrain* terrain
 
 	// Terrain vertex buffer
 	assert(terrain != nullptr);
-	std::vector<EnhancedTerrainVertex> trnVertices((size_t)terrain->width * terrain->height * 4);
+	const size_t tiles = (size_t)terrain->width * terrain->height;
+	std::vector<EnhancedTerrainVertex> trnVertices((tiles + (donors ? donors->size() : 0)) * 4);
 	for (int z = 0; z < terrain->height; z++)
 		for (int x = 0; x < terrain->width; x++)
 			EnhancedTileVertices(terrain, x, z, normalAt, &trnVertices[((size_t)z * terrain->width + x) * 4]);
+	if (donors)
+		for (size_t i = 0; i < donors->size(); i++) {
+			const TileDonor& d = (*donors)[i];
+			EnhancedTileVertices(terrain, d.tile % terrain->width, d.tile / terrain->width, normalAt, &trnVertices[(tiles + i) * 4],
+				terrain->getTile(d.donor % terrain->width, d.donor / terrain->width));
+		}
 	return trnVertices;
+}
+
+void BuildEnhancedDonorVertices(Terrain* terrain, const std::vector<TileDonor>& donors, std::vector<EnhancedTerrainVertex>& out)
+{
+	auto normalAt = [&](int x, int z) { return NormalToR10G10B10A2(terrain->getNormal(x, z)); };
+	out.resize(donors.size() * 4);
+	for (size_t i = 0; i < donors.size(); i++) {
+		const TileDonor& d = donors[i];
+		EnhancedTileVertices(terrain, d.tile % terrain->width, d.tile / terrain->width, normalAt, &out[i * 4],
+			terrain->getTile(d.donor % terrain->width, d.donor / terrain->width));
+	}
+}
+
+std::vector<TileDonor> FindTileDonors(const Terrain* terrain)
+{
+	std::vector<TileDonor> out;
+	if (!terrain || !terrain->adaptiveDiagonals)
+		return out;
+	const int W = terrain->width, H = terrain->height;
+	auto rise = [&](int x, int z) {
+		const float h[4] = { terrain->getVertex(x, z), terrain->getVertex(x + 1, z), terrain->getVertex(x + 1, z + 1), terrain->getVertex(x, z + 1) };
+		return std::max(std::max(h[0], h[1]), std::max(h[2], h[3])) - std::min(std::min(h[0], h[1]), std::min(h[2], h[3]));
+	};
+	for (int z = 0; z < H; z++)
+		for (int x = 0; x < W; x++) {
+			int apart = -1;
+			const int half = terrain->flatHalf(x, z, &apart);
+			if (half < 0)
+				continue;
+			const TerrainTile* tile = terrain->getTile(x, z);
+			if (!tile || !tile->texture || tile->fullOfWater)
+				continue;
+			// the flat half's two sides on the tile's border: the two not touching the corner left
+			// out (sides 0-1 south, 1-2 east, 2-3 north, 3-0 west); the level neighbour across one
+			// of them with a picture of its own, the flatter first
+			static const int SIDE[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }; // south, east, north, west
+			static const int SIDES_WITHOUT[4][2] = { { 1, 2 }, { 2, 3 }, { 3, 0 }, { 0, 1 } };
+			int best = -1;
+			float bestRise = 5.0f; // a level tile only (one a unit could stand on)
+			for (const int sd : SIDES_WITHOUT[apart]) {
+				const int nx = x + SIDE[sd][0], nz = z + SIDE[sd][1];
+				if (nx < 0 || nz < 0 || nx >= W || nz >= H)
+					continue;
+				const TerrainTile* n = terrain->getTile(nx, nz);
+				if (!n || !n->texture || n->fullOfWater || n->texture == tile->texture)
+					continue;
+				const float r = rise(nx, nz);
+				if (r < bestRise) {
+					bestRise = r;
+					best = nz * W + nx;
+				}
+			}
+			if (best >= 0)
+				out.push_back({ z * W + x, half, best });
+		}
+	return out;
 }
 
 void BuildEnhancedTerrainTiles(Terrain* terrain, int x0, int z0, int x1, int z1, std::vector<EnhancedTerrainVertex>& out)

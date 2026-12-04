@@ -230,7 +230,10 @@ json Run(Server& server, const Options& o, Grids* gridsOut)
 			else if (hi - lo > slopeLimit) { G.blocked[i] = 1; bySlope++; }
 			else { G.blocked[i] = 2; byTerrain++; }
 		}
-	// regions, 8-connected as the path finding moves
+	// regions, 8-connected as the path finding moves: a diagonal step only where both straight
+	// tiles beside it are free (Pathfinding.h, no cutting across a blocked corner). On wkbai's own
+	// maps a cliff top's cut corner tile is walkable, and its corner touches the foot's plain
+	// diagonally; a free diagonal there joined a walled-off mesa to the plain.
 	std::vector<int> sizes;
 	for (size_t s = 0; s < NT; s++) {
 		if (G.blocked[s] || G.region[s] >= 0)
@@ -250,6 +253,7 @@ json Run(Server& server, const Options& o, Grids* gridsOut)
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= pw || nz >= ph) continue;
 					const size_t j = (size_t)nz * pw + nx;
 					if (G.blocked[j] || G.region[j] >= 0) continue;
+					if (dx && dz && (G.blocked[(size_t)z * pw + nx] || G.blocked[(size_t)nz * pw + x])) continue;
 					G.region[j] = r;
 					stack.push_back(j);
 				}
@@ -368,7 +372,7 @@ json Run(Server& server, const Options& o, Grids* gridsOut)
 		{ "waterShare", std::round(1000.0 * byWater / playableTiles) / 1000 },
 		{ "mainLandShare", G.mainRegion >= 0 ? std::round(1000.0 * sizes[G.mainRegion] / playableTiles) / 1000 : 0.0 },
 		{ "regions", sizes.size() }, { "unreachedTiles", unreachedTiles }, { "islands", islandCount }, { "islandList", islands },
-		{ "about", "walkable: the tiles the unit can stand on by the game's own test (MovementController::isTerrainBlocked: water, the terrain's passability, 45 degrees); regions 8-connected; islands: regions of 6 tiles or more apart from the largest (the main land)" } };
+		{ "about", "walkable: the tiles the unit can stand on by the game's own test (MovementController::isTerrainBlocked: water, the terrain's passability, 45 degrees); regions 8-connected, no diagonal across a blocked corner (as the path finding); islands: regions of 6 tiles or more apart from the largest (the main land)" } };
 	if (sizes.empty() || walkable < (int)(0.2f * playableTiles))
 		P.add("terrain", "warning", "only " + Num(100.0 * walkable / playableTiles) + " % of the map is walkable", false, 0, 0,
 			"lower the steepest ground (author.heights smooth), paint passable ground over blocking terrain, or drain water");
@@ -422,6 +426,7 @@ json Run(Server& server, const Options& o, Grids* gridsOut)
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= pw || nz >= ph) continue;
 					const size_t j = (size_t)nz * pw + nx;
 					if (G.blocked[j]) continue;
+					if (dx && dz && (G.blocked[(size_t)z * pw + nx] || G.blocked[(size_t)nz * pw + x])) continue;
 					const float nd = d + (dx && dz ? 7.071f : 5.0f);
 					if (nd < dist[k][j]) { dist[k][j] = nd; from[k][j] = (int)i; q.push({ nd, j }); }
 				}

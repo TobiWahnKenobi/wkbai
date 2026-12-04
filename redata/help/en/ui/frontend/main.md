@@ -54,6 +54,8 @@ Shows the [credits](credits.md) of the original game and of wkbai.
 
 Asks whether you really want to leave, then closes wkbai.
 
+Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) asks the same question here: **Yes** quits, **No** (or Esc) stays in the menu. While a map loads or the intro video plays, closing the window quits at once.
+
 ## The wkbai mark
 
 The small "wkbai" in the bottom right corner shows that this is wkbai, not the original game.

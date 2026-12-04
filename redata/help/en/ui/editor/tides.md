@@ -1,12 +1,12 @@
 ---
 title: Tides
 ids: [ui/editor/tides, ui/editor/tides/range#the-range, ui/editor/tides/lag#time-of-high-water, ui/editor/tides/regions#each-regions-own-range, ui/editor/tides/preview#preview-high-and-low-water, ui/editor/tides/report#the-report]
-order: 86
+order: 87
 ---
 
 # Tides
 
-The **Tides** section sets how far the open sea falls at low tide on your map, in games with the lobby's [Ebb and tide](../frontend/skirmish/wind.md#ebb-and-tide). It is shown in every mode of the [map editor](index.md), under [Sun and latitude](latitude.md); click its title to open it.
+The **Tides** section sets how far the open sea falls at low tide on your map, in games with the lobby's [Ebb and tide](../frontend/skirmish/wind.md#ebb-and-tide). It is shown in every mode of the [map editor](index.md), under [Climate](climate.md); click its title to open it.
 
 The map's water line is the spring high water: the tide only lowers the sea from there, by the range at springs and by 37 % of it at neaps ([Ebb and tide](../../mechanics/tides.md)). Lakes and rivers have no tide.
 

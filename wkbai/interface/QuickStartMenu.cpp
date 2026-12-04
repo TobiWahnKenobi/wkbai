@@ -1572,7 +1572,7 @@ void QuickStartMenu::updateListing()
 				end = lobbyText.size();
 			const std::string part = lobbyText.substr(start, end - start);
 			if (line++ == 0)
-				l.map = listingMap = part;
+				l.map = listingMap = part.substr(0, part.find('\t'));  // the title (after it: "\tP5/30", "\tV2500")
 			else if (!part.empty()) {
 				l.places++;
 				if (part[0] == 'H' || part[0] == 'G')
