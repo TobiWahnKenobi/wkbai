@@ -505,7 +505,7 @@ void Server::lockstepStop(uint32_t step, const std::string& reason, bool rejoina
 	ln.desyncStep = step;
 	printf("LOCKSTEP STOP at step %u: %s\n", step, reason.c_str());
 	NetPacketWriter chat(NETCLIMSG_TEST);
-	chat.writeStringZ(("The game stops: " + reason).substr(0, 400));
+	chat.writeStringZ(NetPacketWriter::cutUtf8("The game stops: " + reason, 250));
 	sendToAll(chat);
 	if (ln.host) {
 		std::string packet = Head(NETCLIMSG_LOCKSTEP, 'D');
@@ -571,7 +571,7 @@ void Server::lockstepDropOutOfSync()
 		removeClient(link);
 		link->disconnect(true);
 		NetPacketWriter chat(NETCLIMSG_TEST);
-		chat.writeStringZ((name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it")).substr(0, 200));
+		chat.writeStringZ(NetPacketWriter::cutUtf8(name + (p.outOfSync ? " went out of sync with this game and left it" : " held the game back too long and left it"), 200));
 		sendToAll(chat);
 		p.behindSince = 0;
 	}

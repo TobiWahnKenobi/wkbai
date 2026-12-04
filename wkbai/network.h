@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 #include <queue>
 #include <memory>
 #include <string>
@@ -292,17 +294,43 @@ struct NetPacketWriter {
 	uint8_t *nextWritePnt;
 	uint8_t data[NET_MAX_PACKET_SIZE];
 
+	bool overflowed = false; // something did not fit: cut (a string) or left out (the rest)
+
 	size_t size() const { return nextWritePnt - data; }
 	size_t rem() const { return NET_MAX_PACKET_SIZE - size(); }
 
-	void writeUint8(uint8_t a) { assert(rem() >= 1);  *nextWritePnt = a; nextWritePnt++; }
-	void writeUint16(uint16_t a) { assert(rem() >= 2); *(uint16_t*)nextWritePnt = a; nextWritePnt += 2; }
-	void writeUint32(uint32_t a) { assert(rem() >= 4); *(uint32_t*)nextWritePnt = a; nextWritePnt += 4; }
-	void writeFloat(float a) { assert(rem() >= 4); *(float*)nextWritePnt = a; nextWritePnt += 4; }
-	// (a string longer than the room left is cut to it: it ran past the buffer in a release build,
-	// as a chat line of a long name to the allies did)
-	void writeString(const std::string &str) { size_t len = std::min(str.size(), rem()); assert(len == str.size()); memcpy(nextWritePnt, str.c_str(), len); nextWritePnt += len; }
-	void writeStringZ(const std::string &str) { if (!rem()) return; writeString(str.size() < rem() ? str : str.substr(0, rem() - 1)); writeUint8(0); }
+	// Nothing is written past the buffer: the asserts were off in a release build, and a chat line
+	// of a long name to the allies overwrote memory. A string is cut to the room left (a zero-ended
+	// one keeps its zero), a number that doesn't fit is left out; the first such packet is reported.
+	bool room(size_t n) {
+		if (rem() >= n)
+			return true;
+		if (!overflowed) {
+			static int reported = 0;
+			if (reported++ < 5)
+				printf("WARNING: network packet of type %d over %d bytes: cut\n", size() ? (int)data[0] : -1, (int)NET_MAX_PACKET_SIZE);
+		}
+		overflowed = true;
+		return false;
+	}
+	void writeUint8(uint8_t a) { if (room(1)) { *nextWritePnt = a; nextWritePnt++; } }
+	void writeUint16(uint16_t a) { if (room(2)) { memcpy(nextWritePnt, &a, 2); nextWritePnt += 2; } }
+	void writeUint32(uint32_t a) { if (room(4)) { memcpy(nextWritePnt, &a, 4); nextWritePnt += 4; } }
+	void writeFloat(float a) { if (room(4)) { memcpy(nextWritePnt, &a, 4); nextWritePnt += 4; } }
+	void writeString(const std::string &str) { const size_t len = room(str.size()) ? str.size() : rem(); memcpy(nextWritePnt, str.c_str(), len); nextWritePnt += len; }
+	// A string too long for the packet is cut where a letter begins (never inside a UTF-8 sequence) and still ends in its zero.
+	void writeStringZ(const std::string &str) {
+		if (room(str.size() + 1)) { writeString(str); writeUint8(0); return; }
+		if (!rem()) return;
+		writeString(cutUtf8(str, rem() - 1)); writeUint8(0);
+	}
+	// str's first bytes, at most max, ending where a letter begins.
+	static std::string cutUtf8(const std::string &str, size_t max) {
+		if (str.size() <= max) return str;
+		size_t end = max;
+		while (end > 0 && ((unsigned char)str[end] & 0xC0) == 0x80) end--;
+		return str.substr(0, end);
+	}
 	void writeVector3(const Vector3 &vec) { writeFloat(vec.x); writeFloat(vec.y); writeFloat(vec.z); }
 
 	void writeValues(uint8_t a) { writeUint8(a); }
@@ -326,6 +354,17 @@ struct NetPacket {
 	NetPacket(const std::string &data) : data(data) {}
 	NetPacket(const std::string &&data) : data(data) {}
 };
+
+// A packet of its type, a zero-ended string of any length and then `after`'s bytes: the same bytes
+// NetPacketWriter would write, for a file's path (a map in a deep folder runs past its 256 bytes,
+// and a cut path loads another file or none); a link sends a packet of any size.
+inline NetPacket NetStringPacket(uint8_t type, const std::string &str, const std::string &after = std::string()) {
+	std::string s(1, (char)type);
+	s += str;
+	s.push_back('\0');
+	s += after;
+	return NetPacket(std::move(s));
+}
 
 struct NetLocalBuffer {
 	std::mutex mutex;

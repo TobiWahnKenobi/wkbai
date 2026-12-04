@@ -161,10 +161,7 @@ void Server::loadSaveGame(const char * filename)
 			InstallAIAggressionOverrides(*loaded);
 			gameSet = loaded;
 			LoadingEnterStep(LOADING_LEVEL);
-			NetPacketWriter msg(NETCLIMSG_GAME_SET);
-			msg.writeStringZ(gsFileName);
-			msg.writeUint8((uint8_t)version);
-			sendToAll(msg);
+			sendToAll(NetStringPacket(NETCLIMSG_GAME_SET, gsFileName, std::string(1, (char)(uint8_t)version)));
 			break;
 		}
 		case Tags::SAVEGAME_NEXT_UNIQUE_ID:
@@ -1703,9 +1700,7 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 			this->terrain->readFromFile(mapfp.c_str());
 			mapHash = TerrainHash(*this->terrain);
 			LoadingDetail("the level's objects");
-			NetPacketWriter packet(NETCLIMSG_TERRAIN_SET);
-			packet.writeStringZ(mapfp);
-			sendToAll(packet);
+			sendToAll(NetStringPacket(NETCLIMSG_TERRAIN_SET, mapfp));
 			// (the map's hash is the map's as read: the fingerprint's, the same on every peer)
 			if (!groundToLoad.empty()) {
 				restoreLevelled(groundToLoad);
@@ -3260,7 +3255,7 @@ void Server::sendToAll(const NetPacketWriter & packet)
 			clientLinks[i]->send(packet);
 }
 
-void Server::sendTo(ServerGameObject* player, const NetPacketWriter& packet)
+void Server::sendTo(ServerGameObject* player, const NetPacket& packet)
 {
 	assert(player->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER);
 	if (player->clientIndex == -1) {
@@ -3471,9 +3466,7 @@ void Server::setObjectivesMapGraphic(ServerGameObject* player, const std::string
 {
 	if (!player)
 		return;
-	NetPacketWriter msg{ NETCLIMSG_OBJECTIVES_MAP_GRAPHIC };
-	msg.writeStringZ(path);
-	sendTo(player, msg);
+	sendTo(player, NetStringPacket(NETCLIMSG_OBJECTIVES_MAP_GRAPHIC, path));
 }
 
 void Server::playLoopedSound(ServerGameObject* from, int soundTag, ServerGameObject* to)
@@ -3864,7 +3857,7 @@ void Server::sendModsTo(int clientIndex)
 	printf("Mods: sent client %d the host's mods (%zu files, %zu bytes)\n", clientIndex, files, bytes);
 }
 
-void Server::sendToClient(int clientIndex, const NetPacketWriter& packet)
+void Server::sendToClient(int clientIndex, const NetPacket& packet)
 {
 	if (clientIndex >= 0 && (size_t)clientIndex < clientLinks.size() && !(replay && clientIndex > 0))
 		clientLinks[clientIndex]->send(packet);
@@ -4055,17 +4048,12 @@ void Server::sendStateTo(NetLink* link)
 	if (!gameSet || !getLevel())
 		return;
 	size_t count = 0;
-	auto send = [&](const NetPacketWriter& p) { link->send(p); count++; };
+	auto send = [&](const auto& p) { link->send(p); count++; };
 	{
-		NetPacketWriter msg(NETCLIMSG_GAME_SET);
-		msg.writeStringZ(gameSetFile);
-		msg.writeUint8((uint8_t)g_settings.at("gameVersion").get<int>());
-		send(msg);
+		send(NetStringPacket(NETCLIMSG_GAME_SET, gameSetFile, std::string(1, (char)(uint8_t)g_settings.at("gameVersion").get<int>())));
 	}
 	if (terrain) {
-		NetPacketWriter msg(NETCLIMSG_TERRAIN_SET);
-		msg.writeStringZ(PathToUtf8(std::filesystem::path(terrain->filePath)));
-		send(msg);
+		send(NetStringPacket(NETCLIMSG_TERRAIN_SET, PathToUtf8(std::filesystem::path(terrain->filePath))));
 		sendHostData(2, terrain->waterDesign ? terrain->waterDesign->toText() : std::string(), link);
 	}
 	// the objects, each after its parent, with what the clients were told of it
@@ -5217,7 +5205,7 @@ void Server::applyClientMessage(int clientIndex, const std::string& data)
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
 void Server::lobbyHello(int clientIndex, const std::string& data)
 {
-	BinaryReader br(data.c_str() + 1);
+	BinaryReader br(data, 1);
 	// the name, then the password (a guest without one sends only its name)
 	const std::string name = br.readStringZ();
 	const size_t at = 2 + name.size();
@@ -5285,7 +5273,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 	ServerGameObject* player = clientPlayerObjects[clientIndex];
 	{
 		{
-			BinaryReader br(data.c_str());
+			BinaryReader br(data);
 			uint8_t type = br.readUint8();
 			// a client with no player (a spectator, a replay's client that had none) only talks,
 			// joins and loads, as acceptsMessage lets a live one (a recording a spectator made
@@ -5302,14 +5290,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				if (toAllies)
 					msg.erase(0, 1);
 				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
-				// client's could fill the
-				// screens and the recordings; the chat line takes 199 and the name)
-				if (msg.size() > 250) {
-					size_t end = 250;
-					while (end > 0 && ((unsigned char)msg[end] & 0xC0) == 0x80)
-						end--;
-					msg.resize(end);
-				}
+				// client's could fill the screens and the recordings; the chat line takes 199 and the name)
+				msg = NetPacketWriter::cutUtf8(msg, 250);
 				chatMessages.push_back(msg);
 				printf("Server got message: %s\n", msg.c_str());
 
