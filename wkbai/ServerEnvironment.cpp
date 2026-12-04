@@ -2727,6 +2727,10 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		forceWaterRise = value;
 		forceWaterRiseNow = value > -999.0f;
 	}
+	else if (name == "ice") // (shots and tests: the ice held, 0 to 1; below 0 back to the weather's)
+		forceIce = value;
+	else if (name == "snowCover") // (and the snow on the ground)
+		forceSnowCover = value;
 	else if (!settings.apply(name, value))
 		return;
 	// a season's severity set (the F9 panel): this year's too, not only from the next year on.
