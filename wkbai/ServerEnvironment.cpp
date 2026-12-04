@@ -2153,6 +2153,7 @@ void ServerEnvironment::startClock(float now)
 		settings.dayShift = frac(settings.dayShift - now / settings.dayLengthS() + 1e-5f);
 		settings.yearShift = frac(settings.yearShift - now / (4.0f * settings.seasonLengthS()) + 1e-5f);
 	}
+	printf("ENVIRONMENT clock starts at game time %.2f: %05.2f h (start hour %d)\n", now, EnvDayFraction(settings, now) * 24.0f, settings.startHour);
 }
 
 void ServerEnvironment::update(Server& server)
