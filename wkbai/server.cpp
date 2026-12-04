@@ -5079,6 +5079,22 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	return true;
 }
 
+// A place from a client's message (a move's destination and the point to face, a building's
+// place, a patrol point, a rally point): a click on the map, so finite and on its terrain (its
+// edge included, 50 m more; (-1, 0, 0) is the client's "face nowhere"). A NaN, an infinity or
+// 1e30 from a changed client went into the pathfinding and the tiles' indices ((int)NaN) on every
+// peer at once. Every peer decides it alike: the same message, the same map.
+bool Server::clientPlaceOk(const Vector3& v) const
+{
+	if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z) || std::fabs(v.y) > 100000.0f)
+		return false;
+	if (!terrain)
+		return std::fabs(v.x) < 100000.0f && std::fabs(v.z) < 100000.0f;
+	const float lo = -5.0f * terrain->edge - 50.0f;
+	const float hiX = 5.0f * (terrain->width - terrain->edge) + 50.0f, hiZ = 5.0f * (terrain->height - terrain->edge) + 50.0f;
+	return v.x >= lo && v.z >= lo && v.x <= hiX && v.z <= hiZ;
+}
+
 // A guest's orders reach only its own player's objects (the interface offers no others; a changed
 // client or a guest in the developer mode sent any, an opponent's units ordered or deleted): an
 // object of another player, or of none, is refused; one gone meanwhile is left to the handler (as
@@ -5472,7 +5488,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				int targetid = br.readUint32();
 				Vector3 destination = br.readVector3();
 				Vector3 faceTo = br.readVector3();
-				if (!clientControls(clientIndex, (uint32_t)objid))
+				if (!clientControls(clientIndex, (uint32_t)objid) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
@@ -5519,7 +5535,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 
 				const GameObjBlueprint* blueprint = gameSet->getBlueprint(bpid);
 				ServerGameObject* owningPlayer = findObject(playerid);
-				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid))
+				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid) || !clientPlaceOk(pos)
+					|| !std::isfinite(orientation.x) || !std::isfinite(orientation.y) || !std::isfinite(orientation.z))
 					break;
 				// a build menu stampdown the command doesn't allow yet (the Fort before its research)
 				if (inGameplay && !StampdownAllowedByCommand(this, blueprint, owningPlayer))
@@ -5605,7 +5622,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					patrol = gameSet->orders.names.getIndex("Move");
 				ServerGameObject* me = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
 				if (getenv("WKB_TRACE_PATROL")) printf("PATROL obj %p patrol %d me %p owner ok %d\n", (void*)obj, patrol, (void*)me, obj && me ? obj->getPlayer() == me : -1);
-				if (!obj || patrol < 0 || !me || obj->getPlayer() != me)
+				if (!obj || patrol < 0 || !me || obj->getPlayer() != me || !clientPlaceOk(point))
 					break;
 				const OrderBlueprint* bp = &gameSet->orders[patrol];
 				// one more point of the patrol it walks, or a new patrol between where it stands and there
@@ -5708,7 +5725,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
-				if (!(obj && command))
+				if (!(obj && command) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
 				obj->setBuildingSpawnedUnitOrderToDestination(commandIndex, destination, faceTo);
 				break;

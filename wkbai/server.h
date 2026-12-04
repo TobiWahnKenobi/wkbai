@@ -759,6 +759,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void tellClient(int clientIndex, const std::string& text);
 	// a guest's orders reach only its own player's objects (the host's any)
 	bool clientControls(int clientIndex, uint32_t objectId);
+	// a place a client sends (a click on the map): finite and on the map's terrain
+	bool clientPlaceOk(const Vector3& v) const;
 
 	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
 	// server, from the same start; the host puts every client's messages in turns, one per step,

@@ -17398,6 +17398,54 @@ void Test_GuestOrders()
 		send(2, formation);
 		check("a client with no player ends its music and makes a formation", true);
 	}
+	{
+		// impossible places from a guest (NaN, infinite, far off the map) for a move, a building,
+		// a patrol and a building's rally point: refused, and the game runs on with its unit on the map
+		const float qnan = std::numeric_limits<float>::quiet_NaN(), inf = std::numeric_limits<float>::infinity();
+		const Vector3 bad[] = { Vector3(qnan, 0.0f, 0.0f), Vector3(inf, 0.0f, inf), Vector3(1.0e30f, 0.0f, -1.0e30f),
+			Vector3(-50000.0f, 0.0f, 50000.0f), Vector3(10.0f, qnan, 10.0f) };
+		const GameObjBlueprint* manor = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Manor Foundation");
+		int stamped = 0, moved = 0;
+		for (const Vector3& v : bad) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)moveCmd);
+			msg.writeUint32(mine->id);
+			msg.writeUint8(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(0);
+			msg.writeVector3(v);
+			msg.writeVector3(v);
+			mine->orderConfig.cancelAllOrders();
+			const size_t ordersBefore = mine->orderConfig.orders.size();
+			send(1, msg);
+			moved += mine->orderConfig.orders.size() > ordersBefore ? 1 : 0;
+			NetPacketWriter stamp(NETSRVMSG_STAMPDOWN);
+			stamp.writeUint32(manor ? manor->getFullId() : 0);
+			stamp.writeUint32(me->id);
+			stamp.writeVector3(v);
+			stamp.writeUint8(0);
+			send(1, stamp);
+			stamped += server.clientInfos[1].lastStampdown ? 1 : 0;
+			NetPacketWriter patrol(NETSRVMSG_PATROL);
+			patrol.writeUint32(mine->id);
+			patrol.writeUint8(0);
+			patrol.writeVector3(v);
+			send(1, patrol);
+		}
+		server.timeManager.unpause();
+		server.timeManager.stepMs = 50;
+		for (int step = 0; step < 100; step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		const Vector3 p = mine->position;
+		const auto [w, h] = server.terrain ? server.terrain->getPlayableArea() : std::pair<float, float>(0.0f, 0.0f);
+		printf("GUESTORDERS impossible places: %d moves taken, %d buildings stamped; the unit at (%g, %g, %g) of %g x %g\n",
+			moved, stamped, p.x, p.y, p.z, w, h);
+		check("impossible places refused (moves, buildings, patrols), the unit still on the map",
+			moved == 0 && stamped == 0 && std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z)
+			&& p.x > -100.0f && p.z > -100.0f && p.x < w + 100.0f && p.z < h + 100.0f);
+	}
 	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
 }
