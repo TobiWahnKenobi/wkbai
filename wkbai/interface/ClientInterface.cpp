@@ -5400,6 +5400,14 @@ void ClientInterface::iter()
 	if (g_mouseWheel && !g_renderSettings.fixedCamera)
 		client->camera.position.y += g_mouseWheel * (g_renderSettings.invertMouseWheel ? -2 : 2);
 
+	// the clock at the first frame played with it (a new game: its start hour, however long the
+	// load took: Server::localLoadPending), once
+	if (!clockReported && loadingDone && client->environmentActive && client->environmentSettings.dayNight && !client->timeManager.paused) {
+		clockReported = true;
+		const float hour = EnvDayFraction(client->environmentSettings, client->timeManager.currentTime) * 24.0f;
+		printf("CLOCK first playing frame: game time %.2f, %02d:%02d (start hour %d)\n", (double)client->timeManager.currentTime,
+			(int)hour, (int)((hour - (int)hour) * 60.0f), client->environmentSettings.startHour);
+	}
 	// the map editor (F8 in single player) takes the clicks it uses
 	// test runs: "benchmark": { ..., "statistics": true, "timeline": true } opens them
 	if (BenchmarkEnabled()) {

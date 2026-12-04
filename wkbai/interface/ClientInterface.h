@@ -328,6 +328,7 @@ private:
 	int loadingPercentSent = -1; // (to the server, for the other players' loading screens)
 	uint64_t loadingWaitStarted = 0; // (SDL ticks: loaded, waiting for the other players)
 	bool loadingDone = false;
+	bool clockReported = false; // the clock printed at the first frame played (CLOCK)
 	// a right-drag faces the units once the mouse is this far from the press (WKB.exe 0x64db18: 2.5 m)
 	static constexpr float FORMATION_DRAG_MIN = 2.5f;
 	// Multiplayer chat: Enter opens a line to type, Enter sends it (to everyone, or with Tab to the

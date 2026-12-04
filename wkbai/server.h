@@ -620,6 +620,16 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	static constexpr uint64_t LOAD_WAIT_MS = 180000;
 	void waitForLoads();
 	void checkLoadsDone();
+	// The screen on this computer still loads the game (set by QuickStartMenu before the load; its
+	// NETSRVMSG_LOADING_STAGE at 100 clears it). Until then the game time stands, in a single-
+	// player game too (waitForLoads, no time-out: a first load that compiles the shaders takes
+	// minutes, which ran the clock from the morning into the night), and a lockstep game's first
+	// step waits (the host for its own screen, a guest's 'R' for its own): every new game starts
+	// at its start hour when it is first seen. False where no screen loads (tests, a headless run)
+	bool localLoadPending = false;
+	bool pauseAfterLoads = false; // a pause asked for while the game waited for the loads
+	uint64_t localLoadedAt = 0;   // (SDL ticks: localLoadPending cleared; the guests' time-out counts from then)
+	bool isLocalClient(int clientIndex) const;
 	// Diplomacy as WKB.exe's players have it (ServerDiplomacy.cpp, docs/engine/diplomacy.md).
 	// A status change is symmetric; it drops the offers it makes pointless, sets the items
 	// "Diplomatic Status Player ID/Old/New" on both and sends them "On Diplomatic Status Changed"
@@ -851,6 +861,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		NetLink* hostLink = nullptr, * localLink = nullptr;
 		uint32_t me = 0;          // its peer id
 		bool caughtUp = false, joined = false;
+		bool readyHeld = false;   // a guest: its 'R' waits for its own screen's load (localLoadPending)
 		bool hostGone = false;    // a guest: its connection to the host is lost (QuickStartMenu)
 		// what the game waits for, on the screen: the host's ("Waiting for Bob... 5 s", sent to the
 		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)

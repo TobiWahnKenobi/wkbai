@@ -765,14 +765,27 @@ void Server::waitForLoads()
 {
 	waitingForLoads = true;
 	waitingForLoadsSince = SDL_GetTicks();
+	pauseAfterLoads = false;
 	timeManager.pause();
 	syncTime();
-	printf("Multiplayer: the game starts when every player has loaded it\n");
+	printf("Loading: the game starts when every player has loaded it\n");
+}
+
+bool Server::isLocalClient(int clientIndex) const
+{
+	// the host's own screen is client 0 (a single-player game's too), a lockstep guest's its local link
+	if (clientIndex < 0 || (size_t)clientIndex >= clientLinks.size() || !clientLinks[clientIndex])
+		return false;
+	const NetLink* local = lockNet && !lockNet->host ? lockNet->localLink : clientLinks[0];
+	return clientLinks[clientIndex] == local;
 }
 
 void Server::checkLoadsDone()
 {
 	if (!waitingForLoads)
+		return;
+	// this computer's own screen, however long it takes (no time-out: the game is seen from here)
+	if (localLoadPending)
 		return;
 	// the clients that play (a spectator's load isn't waited for)
 	std::string loading;
@@ -780,16 +793,17 @@ void Server::checkLoadsDone()
 		if (clientLinks[i] && i < clientPlayerObjects.size() && clientPlayerObjects[i] && i < clientInfos.size()
 			&& !clientInfos[i].refused && clientInfos[i].loadingStage < 100)
 			loading += " " + std::to_string(i) + " (" + std::to_string(clientInfos[i].loadingStage) + "%)";
-	const bool timedOut = SDL_GetTicks() - waitingForLoadsSince > LOAD_WAIT_MS;
+	const bool timedOut = SDL_GetTicks() - std::max<uint64_t>(waitingForLoadsSince, localLoadedAt) > LOAD_WAIT_MS;
 	if (!loading.empty() && !timedOut)
 		return;
 	waitingForLoads = false;
 	if (timedOut && !loading.empty())
 		printf("Multiplayer: started after %llu s without the loads of client%s\n", (unsigned long long)(LOAD_WAIT_MS / 1000), loading.c_str());
 	else
-		printf("Multiplayer: every player has loaded the game after %llu ms: it starts\n", (unsigned long long)(SDL_GetTicks() - waitingForLoadsSince));
+		printf("Loading: every player has loaded the game after %llu ms: it starts at game time %.2f\n", (unsigned long long)(SDL_GetTicks() - waitingForLoadsSince), (double)timeManager.currentTime);
 	fflush(stdout);
-	timeManager.unpause();
+	if (!pauseAfterLoads)
+		timeManager.unpause();
 	syncTime();
 	sendLoadingStages();
 }
@@ -5074,7 +5088,8 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].refused)
 		return false;
 	// while the players load, nobody plays (the host neither): joining, talking and the loads
-	if (waitingForLoads && !joiningOrTalking)
+	// (a single-player game: no one to get a head start on, its messages taken, the clock stands)
+	if (waitingForLoads && !joiningOrTalking && clientLinks.size() > 1)
 		return false;
 	return true;
 }
@@ -5355,6 +5370,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_LOADING_STAGE: {
 				clientInfos[clientIndex].loadingStage = br.readUint8();
+				if (localLoadPending && clientInfos[clientIndex].loadingStage >= 100 && isLocalClient(clientIndex)) {
+					localLoadPending = false;
+					printf("Loading: this computer's screen has loaded the game (game time %.2f)\n", (double)timeManager.currentTime);
+					// (the guests' time-out from here: the host's own load may take minutes)
+					localLoadedAt = SDL_GetTicks();
+				}
 				sendLoadingStages();
 				checkLoadsDone();
 				break;
@@ -5508,6 +5529,11 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PAUSE: {
 				uint8_t newPaused = br.readUint8();
+				// (while the game waits for the loads: as asked once it starts, the clock stands until then)
+				if (waitingForLoads) {
+					pauseAfterLoads = newPaused != 0;
+					break;
+				}
 				// (a multiplayer game: the pause's time counts against its player, Server::pauseElapsed)
 				if (newPaused && !timeManager.paused && player && multiplayerGame() && !replay)
 					pauseState.owner = player->id;
