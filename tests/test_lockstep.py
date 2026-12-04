@@ -55,7 +55,8 @@ class LockstepTest(unittest.TestCase):
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={
-            'join': '127.0.0.1:%d' % port, 'gameChat': 'in the lockstep game', 'gameChatFlood': 8}))
+            'join': '127.0.0.1:%d' % port, 'gameChat': 'in the lockstep game', 'gameChatFlood': 8,
+            'gameMessageFlood': 25000}))
 
         def compared():
             found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
@@ -80,6 +81,10 @@ class LockstepTest(unittest.TestCase):
         self.assertTrue(all(len(f) == 250 for f in floods), [len(f) for f in floods])
         self.assertEqual(h.count("Multiplayer: client 1's chat line dropped"), 4, tail)
         self.assertIn('Client chat: (Too many lines at once: wait a moment.)', g, tail)
+        # a changed client's flood of messages for the turns (25000 and one of 1000 bytes): the host
+        # drops what is past its burst (20000) before any turn, the game plays on the same everywhere
+        dropped = [int(n) for n in re.findall(r"guest \d+'s message dropped \(\d+ bytes; (\d+) dropped so far\)", h)]
+        self.assertTrue(dropped, 'no message dropped' + tail)
 
     def test_save_start(self):
         # a save game of a two humans' skirmish (made by wkbai's LockstepGuest test in the host's user folder)

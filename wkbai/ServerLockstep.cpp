@@ -654,8 +654,20 @@ void Server::lockstepHostNetwork()
 						text.erase(0, 1);
 					spectatorChat(text);
 				}
-				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type))
+				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type)) {
+					// (a client's message fits a NetPacketWriter; more, or more than the burst and the
+					// rate allow, is a changed client's: dropped, said once a second)
+					// det: the host's own decision before the turn, sent to every peer alike
+					p.messageTokens = std::min(LockNet::MESSAGE_BURST, p.messageTokens + (now - p.messagesCountedAt) * (LockNet::MESSAGE_RATE / 1000.0f));
+					p.messagesCountedAt = now;
+					if (packet.data.size() - 2 > NetPacketWriter::NET_MAX_PACKET_SIZE || p.messageTokens < 1.0f) {
+						if (p.messagesDropped++ % (uint32_t)LockNet::MESSAGE_RATE == 0)
+							printf("LOCKSTEP host: guest %u's message dropped (%zu bytes; %u dropped so far)\n", p.id, packet.data.size() - 2, p.messagesDropped);
+						continue;
+					}
+					p.messageTokens -= 1.0f;
 					ln.pending.push_back({ p.id, 0, packet.data.substr(2) });
+				}
 			}
 			else if (kind == 'R') {
 				p.ready = true;

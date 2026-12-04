@@ -5476,9 +5476,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_LOBBY_REQUEST: {
+				// (32 waiting at most, each one packet's worth: the client writes one into a
+				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
-				if (requests.size() < 32)
-					requests.push_back(br.readStringZ());
+				std::string request = br.readStringZ();
+				if (requests.size() < 32 && request.size() < NetPacketWriter::NET_MAX_PACKET_SIZE)
+					requests.push_back(std::move(request));
 				break;
 			}
 			case NETSRVMSG_COMMAND: {
@@ -5694,7 +5697,10 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				uint32_t objId = br.readUint32();
 				if (!clientControls(clientIndex, objId))
 					break;
-				clientInfos[clientIndex].unitsForNewFormation.push_back(objId);
+				// (each unit once: the same one sent again and again grew the list for ever)
+				auto& units = clientInfos[clientIndex].unitsForNewFormation;
+				if (std::find(units.begin(), units.end(), SrvGORef(objId)) == units.end())
+					units.push_back(objId);
 				break;
 			}
 			case NETSRVMSG_CREATE_NEW_FORMATION: {

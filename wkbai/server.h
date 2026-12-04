@@ -817,7 +817,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			// the shortest of them: the network's part of how far behind it is (LockNet::leadAllowed)
 			std::deque<uint32_t> rtts;
 			uint32_t rttMs = 0;
+			// its messages for the turns: a burst of MESSAGE_BURST, MESSAGE_RATE more a second (a
+			// right-click orders each selected unit with one; a changed client's flood went to every
+			// peer); those past it are dropped here, before any turn, so every peer plays the same
+			float messageTokens = 20000.0f;
+			uint32_t messagesCountedAt = 0, messagesDropped = 0;
 		};
+		static constexpr float MESSAGE_BURST = 20000.0f, MESSAGE_RATE = 5000.0f;
 		std::vector<Peer> peers; // the host's guests
 		std::deque<std::pair<uint32_t, uint32_t>> sentAt; // the host: the last turns sent (step, SDL ticks)
 		uint32_t nextPeerId = 1;
