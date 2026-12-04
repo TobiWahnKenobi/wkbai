@@ -1856,7 +1856,7 @@ namespace {
 				site.pos = Vector3(px, terrain.getHeight(px, pz), pz);
 				site.plan = StampdownPlan::getStampdownPlan(&ps, player, cbp, site.pos, site.ori);
 			}
-			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs);
+			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs, true);
 			const float cx = centre->position.x, cz = centre->position.z;
 			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(dm::hypot(cx - px, cz - pz) * 10) / 10.0 },
 				{ "quarter", (int)std::lround(centre->orientation.y / 1.5707964f) % 4 }, { "passed", site.found } };
@@ -1916,7 +1916,7 @@ namespace {
 							+ " passes the server's rules (the first refusal: " + MapObjects::StatusName(s2.firstRefusal) + ", " + std::to_string(s2.tried) + " tried)");
 						continue;
 					}
-					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs);
+					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs, true);
 					placedJ.push_back({ { "blueprint", name }, { "id", b->id }, { "at", { b->position.x, b->position.z } },
 						{ "fromCentreM", std::lround(dm::hypot(b->position.x - cx, b->position.z - cz)) } });
 					placedN++;
@@ -1973,6 +1973,14 @@ namespace {
 			SetStartCamera(lines, auth.players[i], Vector3(cx, terrain.getHeight(cx, cz) + 45.0f, cz + 70.0f), -0.67f, 3.15f);
 			basesAt.push_back({ cx, cz });
 			pj["buildings"] = placedJ;
+			{
+				int wallPieces = 0, gates = 0;
+				for (const CommonGameObject* o : madeObjs)
+					if (o->parent && o->parent->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY && o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING
+						&& (o->blueprint->name.find("Stockade") != std::string::npos || o->blueprint->name.find("Wall") != std::string::npos))
+						(o->blueprint->buildingType == Tags::BUILDINGTYPE_GATEHOUSE ? gates : wallPieces)++;
+				pj["walls"] = { { "pieces", wallPieces }, { "gatehouses", gates } };
+			}
 			pj["asked"] = asked;
 			pj["placed"] = placedN;
 			pj["peasants"] = peasantsPlaced;
