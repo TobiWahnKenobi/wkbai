@@ -76,7 +76,7 @@ Texture2D<float2> floodCoverTexture;
 // per tile corner: the level of the flood a sloped river runs into there (the flooded land's or
 // the rising level water's, within 4 tiles, at or under its surface; -1e6 none): VS_Lake raises
 // the river up to that flood's risen level, no higher
-Texture2D<float> backwaterTexture;
+Texture2D<float2> backwaterTexture;
 Texture2D<float> coastTexture; // per tile: the distance to the land in quarter tiles / 255 (BuildCoastDistance; the sea's ice)
 Texture2D riverTexture; // the rivers' coordinates, 4 texels per tile (BuildRiverField)
 Texture2D<float> riverWidth; // and their half width
@@ -1312,7 +1312,8 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 		floodCoverTexture.GetDimensions(cw, ch);
 		const int3 c = int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(cw, ch) - 1), 0);
 		const float levelRise = WeatherParams.z * floodCoverTexture.Load(c).g;
-		weatherRise = levelRise > 0 ? lerp(levelRise, clamp(backwaterTexture.Load(c) + levelRise - Pos.y, 0, levelRise), slopedShare) : levelRise * (1 - slopedShare);
+		const float2 back = backwaterTexture.Load(c);
+		weatherRise = levelRise > 0 ? lerp(levelRise, max(clamp(back.x + levelRise - Pos.y, 0, levelRise), levelRise * back.y), slopedShare) : levelRise * (1 - slopedShare);
 	}
 	// (a dry spell never takes a river below a trickle, 0.25 m: its shallow streams had broken
 	// into pools and stopped short of a fall's lip, the user's play test 9 of 17.9, 2026-12-01)
@@ -1490,17 +1491,27 @@ void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, fl
 		amp *= saturate(0.3 * depth / max(peak, 1e-4));
 	}
 	if (amp > 1e-4) {
+		// (the sea's sets and the lake's each at its own length, blended by the sea's share: the
+		// length blended per pixel, the phase k . position hundreds of units out had sheared into
+		// tight bands where a river's water meets the sea, the user's play test 10 of 17.9,
+		// 2026-12-04: "The blending waves (river to sea) are too high frequency")
 		[unroll] for (int r = 0; r < 8; r++) {
 			if (weights[r] > 0.004) {
-				float g0 = lerp(LAKE_WAVES * LakeGain.x, WaveGain[r].x, sea), g1 = lerp(LAKE_WAVES * LakeGain.z, WaveGain[r].z, sea);
-				float l0 = lerp(LakeGain.y, WaveGain[r].y, sea), l1 = lerp(LakeGain.w, WaveGain[r].w, sea);
-				float both = max(g0 + g1, 1e-4);
-				if (g0 > 1e-3)
-					GerstnerSet(xz, WaveRegions[r].xy, amp * WaveRegions[r].z * g0, l0, weights[r], weights[r] * g0 / both, offset, n, crest);
-				if (g1 > 1e-3)
-					GerstnerSet(xz, WaveRegionsB[r].xy, amp * WaveRegions[r].z * g1, l1, weights[r], weights[r] * g1 / both, offset, n, crest);
-				// (each sea's crests by its share of the height, as the original's one set's)
-				height += weights[r] * WaveRegions[r].z * max(g0, g1);
+				[unroll] for (int part = 0; part < 2; part++) {
+					const float share = part ? sea : 1 - sea;
+					if (share < 0.004)
+						continue;
+					float g0 = part ? WaveGain[r].x : LAKE_WAVES * LakeGain.x, g1 = part ? WaveGain[r].z : LAKE_WAVES * LakeGain.z;
+					float l0 = part ? WaveGain[r].y : LakeGain.y, l1 = part ? WaveGain[r].w : LakeGain.w;
+					float both = max(g0 + g1, 1e-4);
+					const float wr = weights[r] * share;
+					if (g0 > 1e-3)
+						GerstnerSet(xz, WaveRegions[r].xy, amp * WaveRegions[r].z * g0, l0, wr, wr * g0 / both, offset, n, crest);
+					if (g1 > 1e-3)
+						GerstnerSet(xz, WaveRegionsB[r].xy, amp * WaveRegions[r].z * g1, l1, wr, wr * g1 / both, offset, n, crest);
+					// (each sea's crests by its share of the height, as the original's one set's)
+					height += wr * WaveRegions[r].z * max(g0, g1);
+				}
 			}
 		}
 	}
@@ -1573,7 +1584,8 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	RegionsAtTexel(pos.xz, r0, r1);
 	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest);
 	o.Flood = p[0].Flood * b.x + p[1].Flood * b.y + p[2].Flood * b.z;
-	pos += offset * (1 - 0.7 * saturate(o.Flood * 2 - 1)); // the shallow flood: hardly any waves
+	pos += offset * (1 - 0.7 * saturate(o.Flood * 2 - 1)) // the shallow flood: hardly any waves
+		* (1 - IceShare(pos, SeaAtTexel(pos.xz), CoastAtTexel(pos.xz))); // (no waves under the ice: the frozen coast had still moved, the user's play test 10 of 17.9, 2026-12-04)
 	o.Pos = mul(float4(pos, 1), Transform);
 	o.World = pos;
 	o.Depth = depth;
@@ -1822,7 +1834,10 @@ float4 WaterReflection(float4 svpos, float3 world, float3 r)
 // a parallax), the frame mirrored in it (the water's screen-space ray), a glossy highlight of the
 // sun and frost glittering. (Medium and High: a flat surface had looked painted on, the play test
 // of 2026-11-13.)
-float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos)
+// (shore: the flood's fade at its edge, FloodShore: the ice as opaque as the water's own edge
+// allows. Opaque to its last tile, a frozen flood had shown its tiles' steps, the user's play
+// test 10 of 17.9, 2026-12-04: "Frozen staircase flood water")
+float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos, float shore = 1)
 {
 	if (share <= 0)
 		return c;
@@ -1839,7 +1854,7 @@ float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos)
 		// the open water: dark and nearly opaque, as water in ice looks (the water's own
 		// transparency had shown the snowy bed under it, as pale as the ice)
 		float4 open = float4(lerp(c.rgb, GradeColour(float3(0.035, 0.075, 0.10)), 0.65), max(c.a, 0.94));
-		return lerp(c, open, share);
+		return lerp(c, float4(open.rgb, open.a * shore), share);
 	}
 	// a plate's side (a wall of clear blue-white ice, darker down towards the water): shaded as the
 	// rest of the ice below, its normal facing the eye (it mirrors the sky and, High, the frame)
@@ -1864,7 +1879,7 @@ float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos)
 		float3 ice = lerp(float3(0.80, 0.87, 0.93) - cracks, float3(1.0, 1.02, 1.06), onIce);
 		ice *= wet * (1 - 0.4 * hole.z);
 		ice *= 0.8 + 0.25 * saturate(dot(plateN, normalize(SunDirection))) / max(normalize(SunDirection).y, 0.3);
-		return float4(lerp(c.rgb, GradeColour(ice), share), lerp(c.a, 1, share));
+		return float4(lerp(c.rgb, GradeColour(ice), share), lerp(c.a, shore, share));
 	}
 	float3 v = normalize(FogCamera.xyz - world);
 	float dist = distance(world, FogCamera.xyz);
@@ -1913,7 +1928,7 @@ float4 IceOver(float4 c, float3 world, float share, float coast, float4 svpos)
 			lit += pow(saturate(dot(facet, normalize(v + l))), 160) * 3 * cloud * saturate(l.y * 20 + 0.2) * saturate(1 - dist / 600) * GlintLight() * GlintTint();
 		}
 	}
-	return float4(lerp(c.rgb, GradeColour(lit), share), lerp(c.a, 1, share));
+	return float4(lerp(c.rgb, GradeColour(lit), share), lerp(c.a, shore, share));
 }
 
 // The far sea: High water's open sea as it looks from afar (PS_LakeHigh, deep, its waves smaller
@@ -2078,7 +2093,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		float deep = saturate(saturate(input.Depth / 6) * 0.9 + drift * 1.5);
 		otex = lerp(omean, LakeColour.rgb, deep) * grain;
 		float olight = 2.0 * max(SunDirection.y, 1.0 / 3.0) * CloudLight(input.World);
-		return TINT_WATER(IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos), input.Flood);
+		return TINT_WATER(IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
 	}
 	float3 tex = 0.5 * (inpTexture.Sample(cloudSampler, uv + WaterLayers.xy).rgb + inpTexture.Sample(cloudSampler, uv + WaterLayers.zw).rgb);
 	float2 ruv = input.World.xz * WaterParams.z;
@@ -2171,8 +2186,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	}
 	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
 	if (WaterSkyUp.w != 0)
-		return TINT_WATER(IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos), input.Flood);
-	return TINT_WATER(IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos), input.Flood);
+		return TINT_WATER(IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
+	return TINT_WATER(IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
 }
 
 // The rivers' ripples at (s, d): s the distance to the mouth along the channel, d the distance
@@ -2509,7 +2524,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		alpha = lerp(alpha, 1, toFar);
 	}
 	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
-	return TINT_WATER(IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos), input.Flood);
+	return TINT_WATER(IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, depth, input.World)), input.Flood);
 }
 
 // The ground's Fresnel (RenderSettings::terrainFresnel; the terrain's textures have no
@@ -4224,7 +4239,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 			const float lv = cornerLevel[(size_t)cz[k] * VW + cx[k]];
 			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], lv, terrain->getVertex(cx[k], cz[k]), true);
 			CornerDbg(pins, cx[k], cz[k], w, 'L', true, 0);
-			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
+			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f + 10000.0f * pins.slopedSteps(cx[k], cz[k]) });
 			high = std::max(high, w);
 		}
 		for (const int& k : { 0,3,1,1,3,2 })
@@ -4244,7 +4259,7 @@ static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std:
 		for (int k = 0; k < 4; k++) {
 			const auto [w, d] = PinWaterCorner(pins, cx[k], cz[k], cornerLevel[(size_t)cz[k] * VW + cx[k]], terrain->getVertex(cx[k], cz[k]), true);
 			CornerDbg(pins, cx[k], cz[k], w, 'f', true, 0);
-			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f });
+			vertices.push_back(V{ Vector3(lx + (k == 1 || k == 2) * tilesize, w, lz + (k >= 2) * tilesize), d + 1000.0f + 10000.0f * pins.slopedSteps(cx[k], cz[k]) });
 			high = std::max(high, w);
 		}
 		for (const int& k : { 0,3,1,1,3,2 })
@@ -4569,7 +4584,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_PIXEL | tessStages, "flowTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL | tessStages, "seaTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "rapidsTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_PIXEL, "coastTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL | tessStages, "coastTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "floodCoverTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "backwaterTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "windShelter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -5551,7 +5566,13 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 					if (tile->fullOfWater && !tile->slopedWater && pins.rises[i])
 						floodAt[i] = tile->waterLevel;
 				}
-				std::vector<float> back((size_t)(W + 1) * (H + 1), -1e6f);
+				// (and g: the share of the rise of a flood or rising water above it, by its distance
+				// d in tiles, 1 - d / 5: below a lake's outlet the stream rose with the lake for
+				// one tile and not at all the next, a step down it, the user's play test 10 of
+				// 17.9, 2026-12-04: "Gap in river rapids")
+				std::vector<float> back((size_t)(W + 1) * (H + 1) * 2, 0.0f);
+				for (size_t i = 0; i < back.size(); i += 2)
+					back[i] = -1e6f;
 				for (int z = 0; z <= (int)H; z++)
 					for (int x = 0; x <= (int)W; x++) {
 						bool sloped = false;
@@ -5561,19 +5582,27 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 						const float sv = sloped ? terrain->slopedSurfaceAt(x, z) : Terrain::NO_SLOPED_SURFACE;
 						if (sv == Terrain::NO_SLOPED_SURFACE)
 							continue;
-						float best = -1e6f;
+						float best = -1e6f, above = 0.0f;
 						for (int dz = -4; dz <= 3; dz++)
 							for (int dx = -4; dx <= 3; dx++) {
 								const int tx = x + dx, tz = z + dz;
 								if (tx < 0 || tz < 0 || tx >= (int)W || tz >= (int)H)
 									continue;
 								const float l = floodAt[(size_t)tz * W + tx];
-								if (l > -1e29f && l <= sv + 0.5f)
+								if (l <= -1e29f)
+									continue;
+								if (l <= sv + 0.5f)
 									best = std::max(best, l);
+								else {
+									// (the tile's distance from the corner: 0 when the corner is its own)
+									const int d = std::max(dx < -1 ? -1 - dx : dx > 0 ? dx : 0, dz < -1 ? -1 - dz : dz > 0 ? dz : 0);
+									above = std::max(above, 1.0f - d / 5.0f);
+								}
 							}
-						back[(size_t)z * (W + 1) + x] = best;
+						back[((size_t)z * (W + 1) + x) * 2] = best;
+						back[((size_t)z * (W + 1) + x) * 2 + 1] = above;
 					}
-				put(backwaterMap, "backwater map", "backwaterTexture", W + 1, H + 1, TEX_FORMAT_R32_FLOAT, 4, back.data());
+				put(backwaterMap, "backwater map", "backwaterTexture", W + 1, H + 1, TEX_FORMAT_RG32_FLOAT, 8, back.data());
 			}
 		}
 		put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, rapids.data());
