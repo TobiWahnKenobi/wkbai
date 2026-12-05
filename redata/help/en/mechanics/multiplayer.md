@@ -32,9 +32,11 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 - **Chat:** Enter (or Tab) opens a line for everyone; Tab in the line switches it to your allies only ([Chat](../ui/hud/chat.md#typing-a-message)).
 - **A player who leaves:** with *AI takes over players who leave* (on by default), a random AI General takes over that player's town and army, and everyone is told. Otherwise the player's side stands idle.
 - **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
+- **Starting together:** the clock stands until the host and every playing guest have loaded the map, so the game begins at its start hour for everyone. The host waits for its own screen however long it takes, and for a guest up to 3 minutes after that.
 - **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...".
 - **Dropped or cut off:** a guest who has been taken out of the game, or whose connection is lost, gets a window saying why, with **Join again** (the same game) and **Main menu**. A game stopped for everyone offers **Main menu** only.
 - **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act. They read the chat to every player (not to allies); their own goes to the other spectators only ([Spectators' chat](../ui/hud/chat.md#spectators-chat)).
+- **The host checks the guests' orders:** an order to a place that can't be on the map (a move, a building, a patrol, a rally point) is refused, and a guest who sends far more messages than a player can has the excess dropped; short bursts, such as ordering a large selection at once, are fine. Every computer plays the same either way.
 - **Beaten players** may stay and watch; they then see everything, and their chat reaches only other watchers, so they can't tell the players what they see.
 
 ## Mods and versions

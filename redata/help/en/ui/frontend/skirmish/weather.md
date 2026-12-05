@@ -20,7 +20,7 @@ How long a whole day and night lasts, in minutes of play: 2 to 240, at first 20.
 
 ## Start hour
 
-The hour the game starts at, 0 to 23; at first 8 in the morning.
+The hour the game starts at, 0 to 23; at first 8 in the morning. The clock waits until the map has loaded on every player's screen, so a long load doesn't cost the morning.
 
 ## Moon
 
