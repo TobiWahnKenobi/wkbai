@@ -692,6 +692,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void stopCameraPath(ServerGameObject* player, bool skipActions);
 	void skipCameraPath(ServerGameObject* player, bool skipActions = false);
 	void interpolateCameraToPosition(ServerGameObject* player, const Vector3& position, const Vector3& orientation, float duration);
+	// What a guest may answer (handlePacket): the text windows shown to each player and not
+	// hidden, by player id, and the camera paths played for it whose end hasn't come back, by
+	// (player id, path), a count. A changed client ran any window's button and any path's
+	// sequence as often as it sent them; kept in the save's players section, so that a guest
+	// joining from a snapshot answers as the others do.
+	std::map<uint32_t, std::set<int>> textWindowsShown;
+	std::map<std::pair<uint32_t, int>, int> cameraPathsPlaying;
 	void interpolateCameraToStoredPosition(ServerGameObject* player, float duration);
 	// the speeds a player's message may set (the replay's buttons go from 0.5 to 16)
 	static constexpr float MIN_GAME_SPEED = 1.0f / 64.0f, MAX_GAME_SPEED = 64.0f;

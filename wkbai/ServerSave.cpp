@@ -66,7 +66,8 @@ namespace {
 	int settingsPart(const std::string& line)
 	{
 		auto starts = [&](const char* prefix) { return line.rfind(prefix, 0) == 0; };
-		if (starts("finished.") || starts("aiScript.") || starts("chatPersonality.") || starts("diplomacyWindow."))
+		if (starts("finished.") || starts("aiScript.") || starts("chatPersonality.") || starts("diplomacyWindow.")
+			|| starts("textWindows.") || starts("cameraPath."))
 			return 1;
 		if (starts("disguise.") || starts("fogReveal."))
 			return 2;
@@ -586,6 +587,18 @@ bool Server::saveGame(const char* filename)
 				}
 			if (!list.empty())
 				j["t"] = list;
+			// the patrols walked (NETSRVMSG_PATROL): [order id, the point headed for, [points]]
+			// each (without them a loaded patrol, a snapshot's guest's too, ended at its point)
+			nlohmann::json patrols = nlohmann::json::array();
+			for (const Order& order : obj->orderConfig.orders)
+				if (!order.patrolPoints.empty()) {
+					nlohmann::json points = nlohmann::json::array();
+					for (const Vector3& pt : order.patrolPoints)
+						points.push_back(v3(pt));
+					patrols.push_back({ order.id, order.patrolNext, points });
+				}
+			if (!patrols.empty())
+				j["p"] = patrols;
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
 		}
