@@ -9,7 +9,7 @@ order: 220
 ## Saving
 
 - **Save** and **Save As** are in the in-game menu (Esc). Saves go to your own folder (`saved\Save_Games` under `%APPDATA%\wkbai`), never into the game's folder.
-- A save holds the whole game: every unit and building with its orders, the players' stocks and research, relations, offers and the AI's state. wkbai keeps its own extras beside the save file: the AI settings, the weather and season, disguises, the unit history and the timeline.
+- A save holds the whole game: every unit and building with its orders (patrols with their points and the next one), the players' stocks and research, relations, offers and the AI's state. wkbai keeps its own extras beside the save file: the AI settings, the weather and season, disguises, the unit history and the timeline.
 - **Loading** (main menu or in-game menu) puts every human's camera back at their start position.
 - **Deleting:** the Load Game screen can delete your own saves; the game's own can't be deleted.
 - **Multiplayer:** only the host saves, and each guest when the host leaves a game in progress ([multiplayer](multiplayer.md#the-host)). A saved game keeps the AI Generals it was played with.
