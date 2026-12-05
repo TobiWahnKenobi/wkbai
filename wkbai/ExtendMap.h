@@ -73,6 +73,9 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 // The map's changes at run time carried into the copy: its vertices (levelled building sites,
 // farms, the editor's heights), its tiles, and its water (lakes, the water design, ice)
 void SyncExtendedHeights(const Terrain& map, Terrain& ext);
+// one vertex of it (s the map's index, d the copy's), in the copy's scale (its own where the
+// land beyond the map rises higher than the map's steps reach)
+void SyncExtendedVertex(const Terrain& map, Terrain& ext, size_t s, size_t d);
 void SyncExtendedTiles(const Terrain& map, Terrain& ext);
 void SyncExtendedWater(const Terrain& map, Terrain& ext);
 

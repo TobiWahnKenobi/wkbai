@@ -4538,8 +4538,7 @@ bool DiligentEnhancedTerrainRenderer::updateHeightsIn(int x0, int z0, int x1, in
 		for (int z = z0; z <= z1; z++)
 			for (int x = x0; x <= x1; x++) {
 				const size_t sI = (size_t)z * (mapTerrain->width + 1) + x, d = (size_t)(z + n) * (W + 1) + (x + n);
-				terrain->vertices[d] = mapTerrain->vertices[sI];
-				terrain->heightFraction[d] = mapTerrain->heightFraction.empty() ? 0 : mapTerrain->heightFraction[sI];
+				SyncExtendedVertex(*mapTerrain, *terrain, sI, d);
 			}
 	}
 	// in the drawn terrain's grid: the vertices; their normals take the next ones, so the tiles
