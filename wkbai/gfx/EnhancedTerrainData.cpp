@@ -1351,6 +1351,56 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 				else if (c != WaterDesign::AUTO)
 					(*sea)[t] = 0;
 			}
+		// a bay: water beside the sea, all of it at the sea's level, no waterway through it and
+		// some width, is the sea's too (narrow, far from the open water, it had been called a
+		// river: drawn as a lake without the sea's waves, muddy in the rain and taken for a river's
+		// flood, the user's play test 12 of 17.9, 2026-12-05: "Why is this not ocean but lake???",
+		// "Still flood in ocean without a river!")
+		std::vector<int8_t> done((size_t)W * H, 0);
+		std::vector<int> piece;
+		for (int start = 0; start < W * H; start++) {
+			if (done[start] || (*sea)[start] || !isWater(start % W, start / W))
+				continue;
+			piece.assign(1, start);
+			done[start] = 1;
+			float seaLevel = 1e30f;
+			bool flat = true, painted = false;
+			int widest = 0;
+			const float lv0 = level(start);
+			for (size_t i = 0; i < piece.size(); i++) {
+				const int t = piece[i], x = t % W, z = t / W;
+				flat = flat && std::fabs(level(t) - lv0) <= 0.3f;
+				widest = std::max(widest, shore[t]);
+				painted = painted || (design && design->at(x, z) != WaterDesign::AUTO);
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + nx[k], az = z + nz[k];
+					if (!isWater(ax, az))
+						continue;
+					const int a = az * W + ax;
+					if ((*sea)[a])
+						seaLevel = std::min(seaLevel, level(a));
+					else if (!done[a]) {
+						done[a] = 1;
+						piece.push_back(a);
+					}
+				}
+			}
+			if (seaLevel > 1e29f || !flat || painted || widest < 3 || std::fabs(lv0 - seaLevel) > 0.3f)
+				continue;
+			bool onWay = false;
+			if (design)
+				for (size_t i = 0; i < piece.size() && !onWay; i++) {
+					float wx, wz, wd, toMouth;
+					onWay = design->nearestWaterway((piece[i] % W - (int)terrain->edge + 0.5f) * 5.0f, (piece[i] / W - (int)terrain->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
+				}
+			if (onWay)
+				continue;
+			for (int t : piece) {
+				(*sea)[t] = 255;
+				river[t] = 0.0f;
+				speed[t] = std::min(speed[t], 0.3f);
+			}
+		}
 	}
 	// smoothed: the velocity (direction x speed) and the river share, ten passes of a 3 x 3
 	// average over water tiles of the same body. Two passes of the bare direction had left it

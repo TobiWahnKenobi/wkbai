@@ -716,7 +716,10 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const uint32_t farColour = (uint32_t)(40 + 40 * v.sun.daylight + 35 * down) << 24 | 0xB4BED2;
 		for (int i = 0; i < farDrops; i++) {
 			Vector3 p;
-			if (!placeIn(i + 200000, 14.0f, 0.0f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
+			// (three times as fast: its streaks three times as long and far off, at the near drops'
+			// speed they had crawled down the screen, the user's play test 12 of 17.9, 2026-12-05:
+			// "Upper Rain is much slower than lower rain")
+			if (!placeIn(i + 200000, 14.0f * 3.2f, 0.0f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float width = std::max(0.08f, dist * pixel * 0.75f);

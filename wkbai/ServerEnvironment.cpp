@@ -1672,7 +1672,7 @@ float ServerEnvironment::waterTarget() const
 bool ServerEnvironment::onDeepWater(const Vector3& p) const
 {
 	const int tx = (int)(p.x / 5.0f), tz = (int)(p.z / 5.0f);
-	return p.x >= 0 && p.z >= 0 && tx < gridW && tz < gridH && deepGrid[tz * gridW + tx];
+	return p.x >= 0 && p.z >= 0 && tx < gridW && tz < gridH && (size_t)tz * gridW + tx < deepGrid.size() && deepGrid[tz * gridW + tx];
 }
 
 float ServerEnvironment::floodDepthAt(const Vector3& p, float rise) const
@@ -1680,8 +1680,12 @@ float ServerEnvironment::floodDepthAt(const Vector3& p, float rise) const
 	const int tx = (int)(p.x / 5.0f), tz = (int)(p.z / 5.0f);
 	if (p.x < 0 || p.z < 0 || tx >= gridW || tz >= gridH)
 		return 0.0f;
+	// (none before the flood's tiles are found: the AI's weather look had read the empty index, a
+	// crash in heavy rain at the start of a game, 2026-12-05)
+	if ((size_t)tz * gridW + tx >= floodIndex.size())
+		return 0.0f;
 	const int i = floodIndex[tz * gridW + tx];
-	return i < 0 ? 0.0f : std::max(0.0f, floodTiles[i].water + rise * floodTiles[i].scale - floodTiles[i].ground);
+	return i < 0 || i >= (int)floodTiles.size() ? 0.0f : std::max(0.0f, floodTiles[i].water + rise * floodTiles[i].scale - floodTiles[i].ground);
 }
 
 std::vector<Vector3> ServerEnvironment::firePositions() const
