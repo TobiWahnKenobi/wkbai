@@ -156,6 +156,16 @@ float Terrain::cornerCutVertex(int x, int z) const
 			const float t = std::clamp((twist - 1.5f) / 2.5f, 0.0f, 1.0f);
 			w = std::max(w, t * t * (3 - 2 * t));
 		}
+	// Extend map's copy: the map's cliffs only, going over to none over its first 4 tiles beyond
+	// the map. Its generated land twists past the threshold on every steep slope (no drawn cliffs
+	// there): held to the tiles' flat triangles, the tessellated slopes beyond the map had stood
+	// as sawtooth terraces, a staircase on every mountain (the user's play test 10 of 17.9,
+	// 2026-12-04). (The game's own map has none: its heights as they were.)
+	if (extendedTiles > 0) {
+		const int n = extendedTiles;
+		const int out = std::max({ n - x, x - ((int)width - n), n - z, z - ((int)height - n), 0 });
+		w *= std::clamp(1.0f - out / 4.0f, 0.0f, 1.0f);
+	}
 	return w;
 }
 

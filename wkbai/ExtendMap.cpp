@@ -71,7 +71,7 @@ uint64_t Mix(uint64_t x)
 }
 // The generator's version: raised with every change to what BuildExtendedTerrain's far part makes
 // (FarLandCache: entries of another version are misses)
-constexpr uint32_t EXTEND_MAP_ALGORITHM = 5;
+constexpr uint32_t EXTEND_MAP_ALGORITHM = 6;
 
 // A river's valley: its sides rising from the water, steeper farther out, until they meet the
 // land. Out to RIVER_VALLEY_REACH tiles, fading out over the last 10 (cut off at 20 tiles, a river
@@ -2974,6 +2974,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			auto movable = [&](int X, int Z) {
 				return !inMapV(X, Z) && !(X == 0 || Z == 0 || X == W || Z == H) && chebOf(X, Z) >= 3;
 			};
+			const std::vector<float> uncapped = height;
 			auto relax = [&](int X, int Z, int dx, int dz) {
 				const int X2 = X + dx, Z2 = Z + dz;
 				if (X2 < 0 || Z2 < 0 || X2 > W || Z2 > H)
@@ -3021,6 +3022,39 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						if (band(X, Z)) {
 							lift(X, Z, 1, 0); lift(X, Z, 1, 1); lift(X, Z, 0, 1); lift(X, Z, -1, 1);
 						}
+			}
+			// and the creases the cap left softened: it holds each point against its 8 neighbours,
+			// so the land it cut stood in flat faces meeting in creases along the grid's 8
+			// directions, which the tessellated surface drew as sawtooth teeth (a staircase on the
+			// mountains beyond the map, the user's play test 10 of 17.9, 2026-12-04). The points the
+			// cap moved and those beside them, twice towards their 3 x 3 mean, halfway (the map, the
+			// copy's edge and the water as they are)
+			{
+				std::vector<uint8_t> moved((size_t)EW * EH, 0);
+				for (int Z = 0; Z <= H; Z++)
+					for (int X = 0; X <= W; X++)
+						if (std::abs(height[(size_t)Z * EW + X] - uncapped[(size_t)Z * EW + X]) > 0.5f)
+							for (int dz = -1; dz <= 1; dz++)
+								for (int dx = -1; dx <= 1; dx++) {
+									const int X2 = X + dx, Z2 = Z + dz;
+									if (X2 >= 0 && Z2 >= 0 && X2 <= W && Z2 <= H)
+										moved[(size_t)Z2 * EW + X2] = 1;
+								}
+				for (int pass = 0; pass < 2; pass++) {
+					std::vector<float> out = height;
+					for (int Z = 1; Z < H; Z++)
+						for (int X = 1; X < W; X++) {
+							const size_t vi = (size_t)Z * EW + X;
+							if (!moved[vi] || !movable(X, Z) || floorV[vi] > -1e29f)
+								continue;
+							float sum = 0;
+							for (int dz = -1; dz <= 1; dz++)
+								for (int dx = -1; dx <= 1; dx++)
+									sum += height[(size_t)(Z + dz) * EW + X + dx];
+							out[vi] = height[vi] + (sum / 9.0f - height[vi]) * 0.5f;
+						}
+					height.swap(out);
+				}
 			}
 		}
 		// The fresh water held by the land as it now stands: the land was lowered after the water's
