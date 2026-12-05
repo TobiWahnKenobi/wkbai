@@ -2697,6 +2697,110 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		if (mended) printf("Terrain: lake rims kept, %d vertices given back\n", mended);
 		lakeRimsMended = mended;
 	}
+	// Under the lakes and the sea, the floor the rivers' channels cut given back (play test 13):
+	// a stream carved on into a basin, and the delta's channels out under the bay, had left
+	// trenches 0.5-3 m deep in the floor, dark stripes of tile steps through the shallow, clear
+	// water. Each vertex under water gets back what the channels took, blended in over its first
+	// three tiles from the shore (the channel still meets the water), never above the lake's level
+	// less 0.3 m, nor, in the sea, above the bed a river keeps at the lowest tide (its channel still
+	// reaches the water at ebb). And a lake's floor lies at least 0.3 m under its level: single
+	// tiles of floor at the level, or one vertex standing above it, had shown as sand squares in
+	// the lake.
+	json floorsJ;
+	if (!wet.empty()) {
+		floodLakes();
+		float lowTide = -1e30f;
+		if (hasSea) {
+			float range = 1.5f;
+			const json env = m.raw.value("environment", json::object());
+			if (env.contains("tides") && env["tides"].is_object()) {
+				const json& t = env["tides"];
+				if (t.contains("on") && t["on"].is_boolean() && !t["on"].get<bool>()) range = 0;
+				else {
+					if (t.contains("range") && t["range"].is_number()) range = t["range"].get<float>();
+					for (const json& r : t.value("regions", json::array()))
+						if (r.is_object() && r.contains("range") && r["range"].is_number()) range = std::max(range, r["range"].get<float>());
+				}
+			}
+			lowTide = sea - range - 0.6f;
+		}
+		const int gw = m.gw(), gh = m.gh();
+		// under water: below the level, and not a lake's kept rim (held a hair above its level; the
+		// flood above counts it in, and lowered it had let the lake out into the sea)
+		auto water = [&](size_t k) { return lakeOn[k] > -1e29f && g.v[k] < lakeOn[k] && rimHold.v[k] <= -1e29f; };
+		// the tiles from the shore (1: beside the land), 8-connected, up to 4
+		std::vector<uint8_t> fromShore(g.v.size(), 0);
+		std::vector<int> ring;
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (!water(k)) continue;
+				bool shore = false;
+				for (int dz = -1; dz <= 1 && !shore; dz++)
+					for (int dx = -1; dx <= 1 && !shore; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx >= 0 && nz >= 0 && nx < gw && nz < gh && !water((size_t)nz * gw + nx)) shore = true;
+					}
+				if (shore) { fromShore[k] = 1; ring.push_back((int)k); }
+			}
+		for (uint8_t step = 2; step <= 4 && !ring.empty(); step++) {
+			std::vector<int> next;
+			for (int k : ring) {
+				const int x = k % gw, z = k / gw;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx < 0 || nz < 0 || nx >= gw || nz >= gh) continue;
+						const size_t nk = (size_t)nz * gw + nx;
+						if (!water(nk) || fromShore[nk]) continue;
+						fromShore[nk] = step;
+						next.push_back((int)nk);
+					}
+			}
+			ring.swap(next);
+		}
+		int given = 0, deepened = 0, islands = 0;
+		float most = 0;
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (!water(k)) continue;
+				const float L = lakeOn[k];
+				const bool isSea = hasSea && std::abs(L - sea) < 0.01f;
+				const float cap = isSea ? lowTide : L - 0.3f;
+				if (riverCut.v[k] > 0) {
+					const float w = fromShore[k] ? std::min(1.0f, (fromShore[k] - 1) / 3.0f) : 1.0f;
+					const float to = std::min(g.v[k] + riverCut.v[k] * w, cap);
+					if (to > g.v[k] + 0.01f) {
+						most = std::max(most, to - g.v[k]);
+						riverCut.v[k] -= to - g.v[k];
+						g.v[k] = to;
+						given++;
+					}
+				}
+				if (!isSea && g.v[k] > cap) { g.v[k] = cap; deepened++; }
+			}
+		// one vertex of a lake's floor standing above its level, water all round it: lowered with it
+		for (int z = 1; z + 1 < gh; z++)
+			for (int x = 1; x + 1 < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (water(k) || rimHold.v[k] > -1e29f) continue;
+				float level = 1e30f;
+				bool ringed = true;
+				for (int dz = -1; dz <= 1 && ringed; dz++)
+					for (int dx = -1; dx <= 1 && ringed; dx++) {
+						if (!dx && !dz) continue;
+						const size_t nk = (size_t)(z + dz) * gw + x + dx;
+						const float l = lakeOn[nk];
+						if (!water(nk) || (hasSea && std::abs(l - sea) < 0.01f)) ringed = false;
+						else level = std::min(level, l);
+					}
+				if (ringed && g.v[k] > level - 0.3f) { g.v[k] = level - 0.3f; islands++; }
+			}
+		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands } };
+		if (given || deepened || islands)
+			printf("Terrain: floors under water: %d vertices given back what the channels took (%.2f m at most), %d lake shallows to 0.3 m, %d islands lowered\n", given, most, deepened, islands);
+	}
 	// Their water: a sloped surface along the course (the game's sloped rivers), its height at
 	// each point the bed there (as carved, or lower where a later channel cut it) plus the water's
 	// depth ("waterDepth", m; 0.45 of the channel's depth), thinner where the bed runs steeply
@@ -3051,6 +3155,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	gen["raisedByM"] = raisedBy;
 	if (lakeRimsMended) gen["lakeRimsKept"] = lakeRimsMended;
 	if (!riverBanksJ.is_null()) gen["riverBanks"] = riverBanksJ;
+	if (!floorsJ.is_null()) gen["floorsUnderWater"] = floorsJ;
 	for (json& rv : riversGen)
 		for (json& pt : rv["course"])
 			pt[2] = pt[2].get<float>() + raisedBy;
