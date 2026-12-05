@@ -4481,9 +4481,9 @@ void Test_AIvsAI()
 										pl->getItem(Tags::PDITEM_NUMBER_OF_FARMERS), bonusItem >= 0 ? pl->getItem(bonusItem) : 0.0f);
 									per += b;
 								}
-					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d;%s\n",
+					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d, fires %d;%s\n",
 						server.timeManager.currentTime, lg.count(), lg.lodgedCount(), lg.stats.departures, lg.stats.lodged, lg.stats.woken,
-						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, per.c_str());
+						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, lg.stats.fires, per.c_str());
 				}
 				// each player's: the weather's deaths, and the AI's answers (AIWeather.cpp)
 				if (CommonGameObject* level = server.getLevel())
@@ -8809,6 +8809,138 @@ void Test_LightningBuildings()
 	printf("UNITTEST after 80 s: %d of 2 barracks burnt down, credits %d -> %d\n", destroyed, creditedBefore, credits());
 	check(destroyed == 2, "both burnt down (" + std::to_string(destroyed) + ")");
 	check(credits() == creditedBefore, "nobody credited with what the lightning's fires did");
+	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
+}
+
+// A burning shelter at night (PeasantLodging): 4 Peaks' peasants go in at night; lightning sets
+// every player's shelters alight; the sleepers come out at once and put the fires out (the
+// scripts' "Extinguish", then "Repair"); nobody is inside a burning shelter; once the fires are out
+// and it is still night, they go back in. Prints "UNITTEST ..." lines.
+void Test_LodgingFire()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("UNITTEST %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 99;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	ServerGameObject* own = server.findObject(1027);
+	const GameSet& gs = *server.gameSet;
+	const int strike = gs.actionSequences.names.getIndex("Damage Done By Direct Lightning");
+	const int burning = gs.aliases.names.getIndex("Burning Buildings");
+	if (!own || strike < 0 || burning < 0) {
+		printf("UNITTEST not set up\n");
+		printf("UNITTEST FAILED (1)\n");
+		return;
+	}
+	ServerEnvironment& env = server.environment;
+	env.settings.dayNight = true;
+	env.settings.dayLengthMin = 40; // (a long night: 13 minutes)
+	env.settings.peasantsSleep = true;
+	env.debugSet(server, "hour", 22.0f);
+	PeasantLodging& lg = env.lodging;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	auto run = [&](float seconds, const std::function<bool()>& until = nullptr) {
+		for (int step = 0; step < (int)(seconds * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			if (until && step % 50 == 0 && until())
+				return true;
+		}
+		return false;
+	};
+	auto onFire = [&]() {
+		int n = 0;
+		if (auto it = server.aliases.find(burning); it != server.aliases.end())
+			for (const auto& ref : it->second)
+				if (ServerGameObject* b = ref.getFrom<Server>(); b && !b->deleted)
+					n++;
+		return n;
+	};
+	auto isShelter = [](const std::string& n) {
+		for (const char* s : { "Houses", "Village", "Manor", "Keep", "Castle", "Palace" })
+			if (n.find(s) != std::string::npos && n.find("Foundation") == std::string::npos)
+				return true;
+		return false;
+	};
+	std::vector<SrvGORef> shelters;
+	std::function<void(ServerGameObject*)> collect = [&](ServerGameObject* o) {
+		for (const auto& [type, list] : o->children)
+			for (CommonGameObject* c : list) {
+				auto* u = (ServerGameObject*)c;
+				if (u->deleted)
+					continue;
+				if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && isShelter(u->blueprint->name))
+					shelters.emplace_back(u);
+				else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+					collect(u);
+			}
+	};
+	std::vector<ServerGameObject*> players;
+	for (const auto& [type, list] : server.getLevel()->children)
+		if (type.bpClass() == Tags::GAMEOBJCLASS_PLAYER)
+			for (CommonGameObject* c : list)
+				if (c->blueprint->name != "Neutral Player")
+					players.push_back((ServerGameObject*)c);
+	for (ServerGameObject* pl : players)
+		collect(pl);
+	// night: in
+	run(90.0f);
+	const int inside = lg.lodgedCount();
+	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
+	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// lightning on every shelter of the player's
+	for (auto& r : shelters)
+		if (ServerGameObject* b = r.get()) {
+			SrvScriptContext ctx(&server, b);
+			auto _ = ctx.change(ctx.sequenceExecutor, b);
+			gs.actionSequences[strike].run(&ctx);
+		}
+	check(onFire() > 0, "the shelters on fire (" + std::to_string(onFire()) + ")");
+	const int firesBefore = lg.stats.fires;
+	run(3.0f);
+	printf("UNITTEST 3 s after: %d inside, %d out to the fire\n", lg.lodgedCount(), lg.stats.fires - firesBefore);
+	check(lg.lodgedCount() == 0, "nobody inside a burning shelter (" + std::to_string(lg.lodgedCount()) + ")");
+	check(lg.stats.fires - firesBefore >= inside, "every sleeper out to the fire (" + std::to_string(lg.stats.fires - firesBefore) + " of " + std::to_string(inside) + ")");
+	int fighting = 0;
+	const int ext = gs.orders.names.getIndex("Extinguish");
+	std::function<void(ServerGameObject*)> count = [&](ServerGameObject* o) {
+		for (const auto& [type, list] : o->children)
+			for (CommonGameObject* c : list) {
+				auto* u = (ServerGameObject*)c;
+				if (u->deleted)
+					continue;
+				if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+					const Order* ord = u->orderConfig.getCurrentOrder();
+					fighting += ord && ext >= 0 && ord->blueprint == &gs.orders[ext];
+				}
+				else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+					count(u);
+			}
+	};
+	for (ServerGameObject* pl : players)
+		count(pl);
+	check(fighting >= inside, "putting the fires out (" + std::to_string(fighting) + " extinguishing)");
+	// the fires out, then back in (still night)
+	const bool out = run(240.0f, [&]() { return onFire() == 0; });
+	int standing = 0;
+	for (auto& r : shelters)
+		standing += r.get() && !r->deleted && !(r->flags & CommonGameObject::fTerminated);
+	printf("UNITTEST fires out: %d, at t=%.0f, %d of %d shelters standing\n", (int)out, server.timeManager.currentTime, standing, (int)shelters.size());
+	check(out, "the fires put out");
+	check(standing == (int)shelters.size(), "the shelters saved (" + std::to_string(standing) + ")");
+	run(90.0f);
+	const float daylight = ComputeSun(env.state.dayFraction, env.state.yearFraction, env.settings.seasons, env.state.cloudCover, 0.5f, env.settings.latitude).daylight;
+	printf("UNITTEST after: %d inside, hour %.1f, daylight %.2f\n", lg.lodgedCount(), env.state.dayFraction * 24.0f, daylight);
+	check(daylight < 0.5f, "still night");
+	check(lg.lodgedCount() >= inside / 2, "back asleep (" + std::to_string(lg.lodgedCount()) + ")");
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
@@ -17846,6 +17978,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
+{Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
 };
 
 void LaunchTest()
@@ -17873,6 +18006,7 @@ void LaunchTest()
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
+		{ "LodgingFire", Test_LodgingFire },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

@@ -50,7 +50,7 @@ namespace {
 	// the game set's indices, looked up once per game set
 	struct LItems {
 		const GameSet* of = nullptr;
-		int moveCommand = -1, peasant = -1, si = -1, siCap = -1, bonus = -1, farming = -1;
+		int moveCommand = -1, peasant = -1, si = -1, siCap = -1, bonus = -1, farming = -1, extinguish = -1, repair = -1, burning = -1;
 		std::vector<int> exempt; // orders a peasant goes on with at night: building, repairing, fire, militia
 		void update(const GameSet* gs) {
 			if (of == gs)
@@ -62,6 +62,9 @@ namespace {
 			siCap = gs->items.names.getIndex("Structural Integrity Capacity");
 			bonus = gs->items.names.getIndex("Winter Crafts Bonus");
 			farming = gs->orderCategories.names.getIndex("Order Farming");
+			extinguish = gs->orders.names.getIndex("Extinguish");
+			repair = gs->orders.names.getIndex("Repair");
+			burning = gs->aliases.names.getIndex("Burning Buildings");
 			exempt.clear();
 			for (const char* o : { "Build", "Build Wall", "Repair", "Extinguish", "Go to Associate and Convert to Militia", "Convert to Militia" })
 				if (int i = gs->orders.names.getIndex(o); i >= 0)
@@ -218,7 +221,7 @@ void PeasantLodging::depart(Server& server, ServerGameObject* p, Lodger& l, cons
 	ServerGameObject* best = nullptr;
 	float bestD = 1e30f;
 	for (ServerGameObject* b : shelters)
-		if (ShelterUsable(b)) {
+		if (usable(b)) {
 			const float d = (b->position - p->position).sqlen2xz();
 			if (d < bestD) {
 				bestD = d;
@@ -313,6 +316,29 @@ void PeasantLodging::wake(Server& server, ServerGameObject* p, Lodger& l, float 
 			target ? target->blueprint->name.c_str() : "-", dist);
 }
 
+bool PeasantLodging::usable(ServerGameObject* b) const
+{
+	return ShelterUsable(b) && !std::binary_search(burningNow.begin(), burningNow.end(), b->id);
+}
+
+void PeasantLodging::fight(Server& server, ServerGameObject* p, Lodger& l, ServerGameObject* shelter, float now)
+{
+	if (l.state == LODGE_INSIDE)
+		p->enable();
+	SetSelectable(p, true);
+	l.state = LODGE_FIRE;
+	l.shelter = shelter->id;
+	l.since = now;
+	p->lodging = LODGE_RETURNING; // (awake: takes orders, can be hurt)
+	p->lodgeSpeed = 1.0f;
+	g_lodgingOrders = true;
+	p->orderConfig.addOrder(&server.gameSet->orders[g_l.extinguish], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, shelter);
+	g_lodgingOrders = false;
+	stats.fires++;
+	if (trace)
+		printf("LODGING t=%.0f %u out to put out %s %u\n", now, p->id, shelter->blueprint->name.c_str(), shelter->id);
+}
+
 void PeasantLodging::update(Server& server, const EnvironmentSettings& settings, const EnvironmentState& state, float daylight)
 {
 	const bool sleepOn = settings.dayNight && settings.peasantsSleep;
@@ -323,6 +349,17 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 		return;
 	g_l.update(server.gameSet.get());
 	const float now = server.timeManager.currentTime;
+	// the burning buildings (WKB_LODGING_NOFIRE: as before, the sleepers stay in a burning shelter
+	// until it falls below a tenth of its integrity)
+	static const bool noFire = getenv("WKB_LODGING_NOFIRE") != nullptr;
+	burningNow.clear();
+	if (!noFire && g_l.burning >= 0 && g_l.extinguish >= 0)
+		if (auto it = server.aliases.find(g_l.burning); it != server.aliases.end())
+			for (const auto& ref : it->second)
+				if (ServerGameObject* b = ref.getFrom<Server>(); b && !b->deleted && !(b->flags & CommonGameObject::fTerminated))
+					burningNow.push_back(b->id);
+	std::sort(burningNow.begin(), burningNow.end());
+	auto onFire = [&](uint32_t id) { return std::binary_search(burningNow.begin(), burningNow.end(), id); };
 	dayNight = settings.dayNight;
 	daySeconds = settings.dayLengthS();
 
@@ -410,6 +447,11 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 						wake(server, p, l, now);
 						break;
 					}
+					if (s && onFire(s->id)) {
+						// its shelter on fire: it goes to put it out
+						fight(server, p, l, s, now);
+						break;
+					}
 					if (!ShelterUsable(s)) {
 						depart(server, p, l, shelters, now, true);
 						break;
@@ -433,6 +475,12 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 				}
 				case LODGE_INSIDE: {
 					ServerGameObject* s = server.findObject(l.shelter);
+					if (s && onFire(s->id)) {
+						// on fire: out at once, to put it out and repair it (Heavy Forest: villages burnt
+						// down at night by a single raider while their peasants slept inside)
+						fight(server, p, l, s, now);
+						break;
+					}
 					if (!ShelterUsable(s)) {
 						// burnt down or wrecked: out, to the next one (or to work, by day)
 						stats.evicted++;
@@ -468,6 +516,20 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 						p->lodgeSpeed = 1.0f;
 						lodgers.erase(it);
 					}
+					break;
+				}
+				case LODGE_FIRE: {
+					// putting out its shelter's fire, then repairing it: once done (or given other work),
+					// back in if it is still night, else to the work it left
+					const Order* o = p->orderConfig.getCurrentOrder();
+					const GameSet* gs = server.gameSet.get();
+					const bool busy = o && g_l.extinguish >= 0 && (o->blueprint == &gs->orders[g_l.extinguish] || (g_l.repair >= 0 && o->blueprint == &gs->orders[g_l.repair]));
+					if (busy)
+						break;
+					if (want)
+						depart(server, p, l, shelters, now, true);
+					else
+						wake(server, p, l, now);
 					break;
 				}
 				default:
@@ -589,7 +651,7 @@ void PeasantLodging::afterLoad(Server& server)
 			if (!n->second.second.empty() && cls >= 0 && cls < Tags::GAMEOBJCLASS_COUNT)
 				l.targetBp = server.gameSet->findBlueprint(cls, n->second.second);
 		}
-		u->lodging = l.state;
+		u->lodging = l.state == LODGE_FIRE ? LODGE_RETURNING : l.state;
 		u->lodgeSpeed = g_loadedSpeeds.count(it->first) ? g_loadedSpeeds[it->first] : 1.0f;
 		// (inside: the world's DISABLE_COUNT has hidden it already; on the way: not selectable)
 		if (l.state == LODGE_GOING || l.state == LODGE_WAITING)
