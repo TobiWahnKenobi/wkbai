@@ -652,9 +652,11 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			indices[i] = (uint16_t)(first + order[i]);
 	};
 	auto wrap = [](float x, float origin, float size) { return origin + x - std::floor((x) / size) * size; };
-	auto placeIn = [&](int i, float fallSpeed, float sway, const Vector3& centre, float box, float height, Vector3& out) {
+	// (fallen: how far the drops have fallen, metres: time x a fixed speed, or the near rain's own
+	// clock, whose speed follows the camera's height without a jump)
+	auto placeIn = [&](int i, float fallen, float sway, const Vector3& centre, float box, float height, Vector3& out) {
 		const float hx = Hash(i * 3 + 1) * box, hz = Hash(i * 3 + 2) * box, hy = Hash(i * 3 + 3);
-		const float fall = std::fmod(hy * height + time * fallSpeed, height);
+		const float fall = std::fmod(hy * height + fallen, height);
 		// (drifting with the wind: its way integrated, so a change of the wind never jumps them)
 		const float x = hx + (float)g_wind.particleX - (centre.x - box * 0.5f);
 		const float z = hz + (float)g_wind.particleZ - (centre.z - box * 0.5f);
@@ -664,7 +666,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		out.y = ground + height - fall;
 		return out.y > ground;
 	};
-	auto place = [&](int i, float fallSpeed, float sway, Vector3& out) { return placeIn(i, fallSpeed, sway, centre, box, height, out); };
+	auto place = [&](int i, float fallen, float sway, Vector3& out) { return placeIn(i, fallen, sway, centre, box, height, out); };
 	// The far layer: over the ground the camera sees beyond the near box (from the RTS camera's
 	// height the near box is a small patch in the middle of the screen), sparser and larger so
 	// that it reads at that distance: about as many again for the whole view
@@ -683,7 +685,18 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 	}
 	const float farBox = 900.0f + (std::max(aboveGround * 2.6f, 260.0f) - 900.0f) * lookDown;
 	const float farHeight = std::max(aboveGround + 80.0f, 120.0f);
-	auto inNear = [&](const Vector3& p) { return std::abs(p.x - centre.x) < box * 0.5f && std::abs(p.z - centre.z) < box * 0.5f; };
+	// The near box and the far layer cross-fade over the box's outer third: a far drop inside the
+	// box is kept by its hash as the near ones thin out towards the edge, so the two meet with no
+	// line between them (a far layer cut off at the box had left a hard edge round a patch of
+	// rain-less ground, the user's play test 13 of 17.9, 2026-12-05: "Lower rain has a distinct
+	// very visible border when scrolling up")
+	auto edgeShare = [&](const Vector3& p) {
+		const float r = std::max(std::abs(p.x - centre.x), std::abs(p.z - centre.z)) / (box * 0.5f);
+		const float t = std::clamp((r - 0.6f) / 0.4f, 0.0f, 1.0f);
+		return t * t * (3.0f - 2.0f * t);
+	};
+	// (drop i at p is the near box's: a near drop is drawn, a far one left out)
+	auto nearOwns = [&](const Vector3& p, int i) { return Hash(i * 7 + 5) >= edgeShare(p); };
 	auto inFront = [&](const Vector3& p) { return (p - camera.position).dot(dir) > 0.0f; };
 	// how much of it, by the graphics setting (RenderSettings::weatherEffects)
 	static const float amount[4] = { 0.35f, 0.65f, 1.0f, 1.5f };
@@ -712,29 +725,50 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		return streak + radial * ((minPx - px) * dist * pixel);
 	};
 	if (raining) {
-		// (the near box lies on the ground: from high up a dense patch around the point looked at,
-		// so thinner the higher the camera; the far layer fills the view)
-		const float nearShare = std::clamp(1.0f - (aboveGround - 60.0f) / 140.0f, 0.2f, 1.0f);
-		const int drops = (int)(2600 * share * nearShare * std::min(1.0f, v.rainShown));
-		const Vector3 vel = Vector3(v.wind.x, -14.0f, v.wind.z);
-		const Vector3 along = vel.normal() * 1.1f;
-		const uint32_t colour = (uint32_t)(70 + 60 * v.sun.daylight) << 24 | 0xB4BED2;
-		for (int i = 0; i < drops; i++) {
-			Vector3 p;
-			if (!place(i, 14.0f, 0.0f, p) || (p - camera.position).sqlen3() < 8.0f * 8.0f)
-				continue;
-			const Vector3 streak = lengthen(p, along, 12.0f * down);
-			Vector3 across = streak.cross(p - camera.position);
-			across = across.sqlen3() > 1e-8f ? across.normal() * 0.025f : camside * 0.025f;
-			quad(p + across, p - across, p - streak - across, p - streak + across, colour);
-		}
 		// far: longer, fainter streaks
 		const int farDrops = (int)(1800 * share * farMore * std::min(1.0f, v.rainShown));
+		const Vector3 vel = Vector3(v.wind.x, -14.0f, v.wind.z);
+		const Vector3 along = vel.normal() * 1.1f;
 		const Vector3 farAlong = along * 3.0f;
-		const uint32_t farColour = (uint32_t)(40 + 40 * v.sun.daylight + 35 * down) << 24 | 0xB4BED2;
+		const uint32_t farAlpha = (uint32_t)(40 + 40 * v.sun.daylight + 35 * down);
+		const uint32_t farColour = farAlpha << 24 | 0xB4BED2;
+		// The near box from high up: as far off as the far layer's drops, so drawn as they are (their
+		// width, at least about a pixel, their length, speed and brightness) and as dense as they
+		// are: its 2.5 cm streaks, a fifth of a pixel there, had all but vanished, a patch of dry
+		// ground in the middle of the far layer's rain (play test 13). Low down, as before: a dense
+		// patch of fine streaks around the point looked at.
+		const float high = std::clamp((aboveGround - 30.0f) / 90.0f, 0.0f, 1.0f);
+		const float nearShare = std::clamp(1.0f - (aboveGround - 60.0f) / 140.0f, 0.2f, 1.0f);
+		const float nearLow = 2600 * share * nearShare * std::min(1.0f, v.rainShown);
+		const float nearHigh = farDrops * (box * box) / (farBox * farBox);
+		const int drops = (int)(nearLow + (nearHigh - nearLow) * high);
+		// (its own clock: the speed by the height, 14 m/s low down, the far layer's 3.2 times as
+		// fast from high up)
+		static float nearFallen = 0.0f, nearClock = -1.0f;
+		const float nearSpeed = 14.0f * (1.0f + 2.2f * high);
+		if (nearClock >= 0.0f)
+			nearFallen = std::fmod(nearFallen + std::clamp(time - nearClock, 0.0f, 0.25f) * nearSpeed, height);
+		nearClock = time;
+		const uint32_t nearAlpha = (uint32_t)(70 + 60 * v.sun.daylight);
+		const uint32_t colour = (uint32_t)(nearAlpha + ((float)farAlpha - (float)nearAlpha) * high) << 24 | 0xB4BED2;
+		const float nearLong = 1.0f + 2.0f * high;
+		for (int i = 0; i < drops; i++) {
+			Vector3 p;
+			if (!place(i, nearFallen, 0.0f, p) || (p - camera.position).sqlen3() < 8.0f * 8.0f || !nearOwns(p, i))
+				continue;
+			const float dist = std::sqrt((p - camera.position).sqlen3());
+			const float width = std::max(0.025f, dist * pixel * 0.75f * high);
+			const Vector3 streak = lengthen(p, along * nearLong * std::max(1.0f, width / 0.08f * 0.35f), (12.0f - 3.0f * high) * down);
+			Vector3 across = streak.cross(p - camera.position);
+			across = across.sqlen3() > 1e-8f ? across.normal() * width : camside * width;
+			quad(p + across, p - across, p - streak - across, p - streak + across, colour);
+		}
+		// (three times as fast: its streaks three times as long and far off, at the near drops'
+		// speed they had crawled down the screen, the user's play test 12 of 17.9, 2026-12-05:
+		// "Upper Rain is much slower than lower rain"; as f883e6e on claude/water-17-9)
 		for (int i = 0; i < farDrops; i++) {
 			Vector3 p;
-			if (!placeIn(i + 200000, 14.0f, 0.0f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
+			if (!placeIn(i + 200000, time * 14.0f * 3.2f, 0.0f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 200000) || !inFront(p))
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float width = std::max(0.08f, dist * pixel * 0.75f);
@@ -753,7 +787,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const uint32_t colour = (uint32_t)(150 + 80 * v.sun.daylight) << 24 | 0xF2F4FA;
 		for (int i = 0; i < flakes; i++) {
 			Vector3 p;
-			if (!place(i + 50000, 1.4f, 0.6f, p) || (p - camera.position).sqlen3() < 15.0f * 15.0f)
+			if (!place(i + 50000, time * 1.4f, 0.6f, p) || (p - camera.position).sqlen3() < 15.0f * 15.0f || !nearOwns(p, i + 50000))
 				continue;
 			const float s = (0.06f + 0.05f * Hash(i + 777)) * 0.9f;
 			quad(p + (camside + up) * s, p + (camside - up) * s, p + (-camside - up) * s, p + (-camside + up) * s, colour);
@@ -762,7 +796,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const int farFlakes = (int)(2400 * share * farMore * std::min(1.0f, v.snowShown));
 		for (int i = 0; i < farFlakes; i++) {
 			Vector3 p;
-			if (!placeIn(i + 300000, 1.4f, 1.2f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
+			if (!placeIn(i + 300000, time * 1.4f, 1.2f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 300000) || !inFront(p))
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float s = std::max((0.2f + 0.15f * Hash(i + 4321)) * std::clamp(dist / 120.0f, 0.6f, 2.0f) * 0.75f, dist * pixel * 0.8f);

@@ -292,6 +292,18 @@ void Mesh::loadGltf(const char* filename)
 			}
 			g.mat.team = materialFlag(prim, "wkTeam");
 			g.mat.emblem = materialFlag(prim, "wkEmblem");
+			// the light through a leaf (KHR_materials_diffuse_transmission: the factor, 0 by the
+			// specification's default, times the texture's alpha)
+			if (m.contains("extensions") && m["extensions"].contains("KHR_materials_diffuse_transmission")) {
+				const auto& t = m["extensions"]["KHR_materials_diffuse_transmission"];
+				g.mat.transmission = std::clamp(t.value("diffuseTransmissionFactor", 0.0f), 0.0f, 1.0f);
+				if (t.contains("diffuseTransmissionTexture")) {
+					const auto& tex = doc["textures"][(int)t["diffuseTransmissionTexture"]["index"]];
+					std::string path = dir + doc["images"][(int)tex["source"]].value("uri", std::string());
+					std::replace(path.begin(), path.end(), '/', '\\');
+					g.mat.transmissionTexture = "..\\..\\" + path;
+				}
+			}
 			if (m.contains("extras") && m["extras"].contains("wkTexture"))
 				g.mat.textureFilename = m["extras"]["wkTexture"];
 			else if (m.contains("pbrMetallicRoughness") && m["pbrMetallicRoughness"].contains("baseColorTexture")) {

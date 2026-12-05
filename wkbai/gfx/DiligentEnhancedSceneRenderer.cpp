@@ -69,6 +69,10 @@ Texture2D emissiveMap;
 // override packs: <texture>_height, the relief for parallax occlusion mapping: 1 is the surface,
 // 0 lies POM_RANGE (metres) below it; else a 1x1 default, which turns it off
 Texture2D heightMap;
+// the light through the surface (LeafThrough): glTF's diffuseTransmissionTexture (the share in
+// its alpha) or the override packs' <texture>_transmission (in its red: white lets the light
+// through, black none); else a 1x1 white (TeamMaterial.w says which)
+Texture2D transmissionMap;
 SamplerState inpSampler;
 Texture2D cloudTexture;
 SamplerState cloudSampler;
@@ -291,6 +295,9 @@ cbuffer SunBuffer
 	// off, 1 sway, 2 sway and the leaves; WindPrev the same in the frame before (motion vectors)
 	float4 WindBend;
 	float4 WindPrev;
+	// the trees (SEFLAG_WIND, VS_OUTPUT.Leaves.z): x the sun's light through the leaves
+	// (RenderSettings::leafScattering: 0 off, 1 on)
+	float4 Foliage;
 };
 
 // (the trees in the wind: WindDeform, TreeWind.h, put in front of this source)
@@ -408,7 +415,7 @@ struct VS_OUTPUT
 	// z: how much the surface faces up (the world normal's y, for the snow: also on an unlit,
 	// highlighted model, whose Norm is 0)
 	float3 Fallow : TEXCOORD3;
-	float2 Leaves : TEXCOORD4; // x 1: broadleaf (SEFLAG_LEAVES); y: the tree's own seed (from where it stands)
+	float3 Leaves : TEXCOORD4; // x 1: broadleaf (SEFLAG_LEAVES); y: the tree's own seed (from where it stands); z 1: a tree or bush (SEFLAG_WIND)
 	// the owner's team colour (TeamColours: the instance flags' bits 24-26) and the emblem's UVs
 	// (Mesh::emblemUvs; outside 0..1 none), for the HD models' team materials (MaterialBuffer)
 	nointerpolation uint Team : TEXCOORD5;
@@ -465,7 +472,7 @@ VS_OUTPUT Shade(float3 Pos, float3 Normal, float2 Texcoord, float2 EmblemUV, flo
 	output.Tint.rgb = float3(1, 1, 1);
 	output.Fallow = float3((EntityFlags & 64) ? 1 : 0, (EntityFlags & 256) ? 1 : 0,
 		normalize(mul(float4(Normal * 2 - float3(1,1,1), 0), EntityTransform).xyz).y);
-	output.Leaves = float2((EntityFlags & 128) ? 1 : 0, frac(sin(dot(EntityTransform[3].xz, float2(12.9898, 78.233))) * 43758.5453));
+	output.Leaves = float3((EntityFlags & 128) ? 1 : 0, frac(sin(dot(EntityTransform[3].xz, float2(12.9898, 78.233))) * 43758.5453), (EntityFlags & 1024) ? 1 : 0);
 	if (EntityFlags & 8) // SEFLAG_BLOCKED
 		output.Tint.rgb *= float3(1.0, 0.25, 0.25);
 	if (EntityFlags & 16) // SEFLAG_PLACEABLE
@@ -712,6 +719,54 @@ void PrepareSurface(VS_OUTPUT input)
 	}
 }
 
+// the material's colour (Material::colour: glTF's baseColorFactor, a texture name's tint)
+// TeamMaterial (the HD models' team colour, docs/engine/gltf.md): x 1: the albedo times the owner's
+// colour (wkTeam), y 1: the owner's emblem over it (wkEmblem); the light through it (LeafThrough):
+// z the factor (Material::transmission; -1 none), w its map: 0 none, 1 <texture>_transmission
+// (red), 2 glTF's diffuseTransmissionTexture (alpha)
+cbuffer MaterialBuffer
+{
+	float4 BaseColour;
+	float4 TeamMaterial;
+};
+
+// 1: the surface is a leaf (an alpha-tested material, PS_Alpha), for a tree's light through it
+static float FoliageLeaf = 0;
+
+// How much light passes through the surface (LeafThrough): the material's own (glTF's diffuse
+// transmission, an override pack's _transmission map), on any model; else by default a tree's
+// leaves (its alpha-tested materials), less deep in the crown (the ORM map's occlusion)
+float TransmissionShare(VS_OUTPUT input)
+{
+	if (TeamMaterial.w > 0.5 || TeamMaterial.z >= 0) {
+		const float4 t = transmissionMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy);
+		return (TeamMaterial.z >= 0 ? TeamMaterial.z : 1) * (TeamMaterial.w > 1.5 ? t.a : TeamMaterial.w > 0.5 ? t.r : 1);
+	}
+	if (input.Leaves.z < 0.5 || FoliageLeaf == 0)
+		return 0;
+	return ormMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy).r;
+}
+
+// A tree's leaf lit from behind (Foliage.x, RenderSettings::leafScattering; performance over
+// faithfulness: a few instructions, no thickness map): the sun's light through it, yellow-green,
+// on the side turned from the sun and brightest looking towards the sun through the crown; in
+// the sun's shadow (sunShade: the leaves above it, the clouds) none. n faces the eye.
+float3 LeafThrough(VS_OUTPUT input, float3 n, float3 v, float3 albedo, float sunShade)
+{
+	if (Foliage.x == 0)
+		return float3(0, 0, 0);
+	const float share = TransmissionShare(input);
+	if (share <= 0)
+		return float3(0, 0, 0);
+	const float3 l = normalize(SunDirection);
+	const float through = saturate(-dot(n, l)) * 0.5 + pow(saturate(dot(-v, l)), 4) * 1.2;
+	// (the albedo's hue at a leaf's brightness against the light: the leaf textures are dark,
+	// and lit through they glow brighter than lit from the front)
+	const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+	const float3 hue = saturate(albedo * (0.4 / max(lum, 0.03)) * float3(1.05, 1.15, 0.7));
+	return hue * SunColour.rgb * (MeshLighting.y * sunShade * through * 0.6 * share);
+}
+
 float3 ModelLight(VS_OUTPUT input, float3 albedo)
 {
 	// the depth pre-pass's masks: the ray-traced shadow on the sun's light, the occlusion on the
@@ -719,8 +774,33 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	const float rtSun = RtSunMask(input.Pos) * TerrainHorizonShadow(input.WorldPos), occ = AoMask(input.Pos);
 	if (dot(input.Norm, input.Norm) == 0)
 		return input.Color.rgb * albedo * lerp(0.55, 1, rtSun) * occ;
-	if (MeshLighting.z == 0)
-		return (input.Color.rgb * lerp(0.55, 1, rtSun) * occ + FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb) * albedo;
+	if (MeshLighting.z == 0) {
+		float3 lit = (input.Color.rgb * lerp(0.55, 1, rtSun) * occ + FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb) * albedo;
+		// the wet look on the vertex-lit models (Model highlights off): the film of water's sky
+		// sheen, by the Fresnel with a floor, less on faces turned down out of the rain (without
+		// it a house stayed matte in heavy rain, the user's play test 13 of 17.9, 2026-12-05:
+		// "Buildings seem to have no sheen as well")
+		if (FireLightCount.w > 0) {
+			const float3 wn = normalize(input.Norm), wv = normalize(FogCamera.xyz - input.WorldPos);
+			const float wnv = saturate(dot(wn, wv));
+			// (the reflection lifted towards the sky as the per-pixel path's: seen from above most
+			// of it points down into the ground's dark colour)
+			const float3 wr = reflect(-wv, wn);
+			const float3 wrd = normalize(float3(wr.x, abs(wr.y) * 0.6 + 0.05, wr.z));
+			lit += EnvColour(wrd) * ((0.05 + 0.95 * pow(1 - wnv, 5)) * (input.Leaves.z > 0.5 ? 0.6 : 0.5) * FireLightCount.w * saturate(0.8 + 0.7 * wn.y) * occ) * input.Tint.rgb;
+		}
+		// (a tree's leaves lit from behind: as on the per-pixel path)
+		if (Foliage.x > 0) {
+			float3 ln = normalize(input.Norm);
+			const float3 lv = normalize(FogCamera.xyz - input.WorldPos);
+			if (dot(ln, lv) < 0)
+				ln = -ln;
+			// (the sun's shadow only halfway: a crown seen against the light lies in its own
+			// shadow, the very leaves the light comes through)
+			lit += LeafThrough(input, ln, lv, albedo, lerp(0.5, 1, rtSun) * input.Tint.a) * input.Tint.rgb;
+		}
+		return lit;
+	}
 	float3 n = normalize(input.Norm);
 	// a face seen from its back (the HD models' double-sided materials, a face turned the wrong
 	// way): lit as its side towards the eye. Its reflection had pointed into the surface (black,
@@ -808,7 +888,12 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		ambientTint *= 1.15 * vis;
 	}
 	sunShade *= PomShadow * rtSun;
-	float3 diffuse = min((MeshLighting.x * orm.r * ambientTint + bounce * orm.r) * occ + MeshLighting.y * SunColour.rgb * nl * sunShade, 1);
+	// (in the sun's shadow the ambient too down to 55 %, as the vertex-lit path's shadow keeps 55 %
+	// of all its light: the part casting it hides some of the sky as well. With the sun's term
+	// alone the shadows of a building's own parts had all but vanished under the ambient with
+	// Model highlights on, and showed only with them off or the building hovered, the user's play
+	// test 13 of 17.9, 2026-12-05: "Self shadowing on buildings is only visible on mouse over?")
+	float3 diffuse = min((MeshLighting.x * orm.r * ambientTint + bounce * orm.r) * occ * lerp(0.55, 1, rtSun) + MeshLighting.y * SunColour.rgb * nl * sunShade, 1);
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
 	float k = a / 2;
 	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
@@ -889,20 +974,23 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		if (m == 12) return dbgFound;
 		if (m == 10) return float3(roughness, metal, any(isnan(diffuse + sky + fire + cast)) ? 1 : 0);
 	}
+	// A tree or bush: wet (FireLightCount.w), a film of water on its bark and leaves mirrors the
+	// sky, by the Fresnel with a floor, as the wet grass blades do; each leaf card its own angle,
+	// so the crown glistens leaf by leaf (its rough texture alone, at roughness 0.25, stayed dark
+	// and matte under the rain's grey sky, the user's play test 13 of 17.9, 2026-12-05: "Trees
+	// have no wetness"); its leaves lit from behind (LeafThrough)
+	float3 tree = float3(0, 0, 0);
+	if (input.Leaves.z > 0.5 && FireLightCount.w > 0)
+		tree += sharp * (0.05 + 0.95 * pow(1 - nv, 5)) * 0.35 * FireLightCount.w * vis * occ;
+	// (the sun's shadow only halfway: a crown seen against the light lies in its own shadow, the
+	// very leaves the light comes through)
+	tree += LeafThrough(input, n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1));
 	// (the light a surface reflects it does not also scatter: the diffuse less the Fresnel)
-	return ((diffuse * albedo * (1 - metal) * (1 - fv) + specular + sky) * allShade + fire * albedo * (1 - metal) + cast) * input.Tint.rgb;
+	return ((diffuse * albedo * (1 - metal) * (1 - fv) + specular + sky + tree) * allShade + fire * albedo * (1 - metal) + cast) * input.Tint.rgb;
 }
 
 // wkbai's weather on a model: snow lying where the surface faces up (roofs, ledges, the tops of
 // trees and rocks), in patches; wet surfaces darker
-// the material's colour (Material::colour: glTF's baseColorFactor, a texture name's tint)
-// TeamMaterial (the HD models' team colour, docs/engine/gltf.md): x 1: the albedo times the owner's
-// colour (wkTeam), y 1: the owner's emblem over it (wkEmblem)
-cbuffer MaterialBuffer
-{
-	float4 BaseColour;
-	float4 TeamMaterial;
-};
 // the 8 emblem slots (TeamEmblems), a slice each; TeamColours[8] comes before this source
 Texture2DArray teamEmblems;
 SamplerState emblemSampler;
@@ -984,6 +1072,7 @@ float4 PS_Alpha(VS_OUTPUT input) : SV_Target
 	float4 tex = inpTexture.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy);
 	if(tex.a < ALPHA_REF) discard;
 	tex.rgb = WeatherAlbedo(input, tex.rgb);
+	FoliageLeaf = 1;
 	float4 c = lerp(float4(ModelLight(input, tex.rgb) + Emission(input), input.Color.a * tex.a), float4(FogTint(input.WorldPos), FogColor.a), input.Fog);
 	return float4(GradeColour(c.rgb), c.a);
 }
@@ -1757,15 +1846,15 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	struct TextureBinding {
 		RefCntAutoPtr<IShaderResourceBinding> srb;
 		RefCntAutoPtr<IBuffer> colour;
-		texture maps[5] = {};
-		uint32_t gens[5] = {};
+		texture maps[6] = {};
+		uint32_t gens[6] = {};
 		bool mapsKnown = false;
 		uint64_t checked = ~0ull;
 	};
 	// (key: the texture, the colour, the team flags: Material::team, Material::emblem)
-	std::map<std::pair<texture, std::array<float, 5>>, TextureBinding> textureBindings;
-	static std::pair<texture, std::array<float, 5>> bindingKey(texture tex, const Material& mat) {
-		return { tex, { mat.colour[0], mat.colour[1], mat.colour[2], mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f } };
+	std::map<std::pair<texture, std::array<float, 6>>, TextureBinding> textureBindings;
+	static std::pair<texture, std::array<float, 6>> bindingKey(texture tex, const Material& mat) {
+		return { tex, { mat.colour[0], mat.colour[1], mat.colour[2], mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission } };
 	}
 	// the emblem slots' texture array (TeamEmblems), a slice per slot with its mips, and each
 	// slot's generation on the GPU (uploadEmblems)
@@ -1779,14 +1868,6 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	void resolveMaps(TextureBinding& e, texture tex, const Material& mat, IRenderDevice* device, Scene* scene) {
 		e.mapsKnown = true;
 		const std::string& filename = mat.textureFilename;
-		const float colour[8] = { mat.colour[0], mat.colour[1], mat.colour[2], 1.0f, mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, 0, 0 };
-		BufferDesc bd;
-		bd.Name = "Material colour";
-		bd.Size = sizeof(colour);
-		bd.BindFlags = BIND_UNIFORM_BUFFER;
-		bd.Usage = USAGE_IMMUTABLE;
-		BufferData init{ colour, sizeof(colour) };
-		device->CreateBuffer(bd, &init, &e.colour);
 		auto overrideMap = [&](const char* suffix) -> texture {
 			const std::string base = filename.substr(0, filename.find_last_of('.'));
 			for (const char* ext : { ".png", ".tga", ".dds", ".ktx2" }) {
@@ -1802,12 +1883,24 @@ struct DiligentEnhancedSceneRenderer::Impl {
 		e.maps[2] = overrideMap("_orm");
 		e.maps[3] = overrideMap("_emissive");
 		e.maps[4] = overrideMap("_height");
+		// the light through it (LeafThrough): glTF's texture, else the override pack's map
+		if (!mat.transmissionTexture.empty() && FileExists((scene->texCache.directory + mat.transmissionTexture).c_str()))
+			e.maps[5] = scene->texCache.getTexture(mat.transmissionTexture.c_str());
+		const float transmissionMode = e.maps[5] ? 2.0f : (e.maps[5] = overrideMap("_transmission")) ? 1.0f : 0.0f;
 		anyEmissive |= e.maps[3] != nullptr;
+		const float colour[8] = { mat.colour[0], mat.colour[1], mat.colour[2], 1.0f, mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission, transmissionMode };
+		BufferDesc bd;
+		bd.Name = "Material colour";
+		bd.Size = sizeof(colour);
+		bd.BindFlags = BIND_UNIFORM_BUFFER;
+		bd.Usage = USAGE_IMMUTABLE;
+		BufferData init{ colour, sizeof(colour) };
+		device->CreateBuffer(bd, &init, &e.colour);
 		if (getenv("WKBAI_MODEL_DEBUG") && filename.find("_hd") != std::string::npos)
 			printf("MODELDBG maps of '%s' (dir '%s'): albedo %d normal %d orm %d emissive %d height %d\n", filename.c_str(), scene->texCache.directory.c_str(),
 				albedo != nullptr, e.maps[1] != nullptr, e.maps[2] != nullptr, e.maps[3] != nullptr, e.maps[4] != nullptr);
 	}
-	texture deriveNormal = nullptr, defaultOrm = nullptr, noEmission = nullptr, noHeight = nullptr; // the override maps' defaults
+	texture deriveNormal = nullptr, defaultOrm = nullptr, noEmission = nullptr, noHeight = nullptr, noTransmission = nullptr; // the override maps' defaults
 
 	// Ultra GI (RenderSettings::dynamicGI 3): the light of the emissive maps from where their
 	// glowing texels sit on the mesh, instead of the round pool per building. Per model and
@@ -2148,7 +2241,7 @@ void DiligentEnhancedSceneRenderer::init()
 	cbDesc.Name = "Scene constants";
 	device->CreateBuffer(cbDesc, nullptr, &_impl->sceneConstBuffer);
 	cbDesc.Name = "Scene sun";
-	cbDesc.Size = 848;
+	cbDesc.Size = 864;
 	device->CreateBuffer(cbDesc, nullptr, &_impl->sunConstBuffer);
 	cbDesc.Name = "Scene motion";
 	cbDesc.Size = 128;
@@ -2166,6 +2259,7 @@ void DiligentEnhancedSceneRenderer::init()
 		{ SHADER_TYPE_PIXEL, "ormMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "emissiveMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "heightMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "transmissionMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "MaterialBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "teamEmblems", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 	};
@@ -2600,7 +2694,7 @@ void DiligentEnhancedSceneRenderer::render()
 		UpdateCloudBuffer(dgfx, *camera, scene->sunDirection, scene->sunColor);
 	void* mapped = nullptr;
 	ctx->MapBuffer(_impl->sunConstBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-	memset(mapped, 0, 848);
+	memset(mapped, 0, 864);
 	*(Vector3*)mapped = scene->sunDirection.normal();
 	float* sunColour = (float*)mapped + 4;
 	sunColour[0] = ((scene->sunColor >> 16) & 255) / 255.0f;
@@ -2671,6 +2765,8 @@ void DiligentEnhancedSceneRenderer::render()
 	fire[2] = std::clamp(g_renderSettings.pomModelsDepth, 0.0f, 4.0f);  // the models' relief depth
 	// the wet look (RenderSettings::wetSurfaces): the models' wetness for their gloss
 	fire[3] = g_environment.active && g_renderSettings.wetSurfaces > 0 ? g_environment.wetLook : 0.0f;
+	// the trees (SunBuffer.Foliage): the light through the leaves
+	((float*)mapped)[212] = g_renderSettings.leafScattering ? 1.0f : 0.0f;
 	for (int i = 0; i < numFires; i++) {
 		std::copy_n(&fireLights[i * 7], 4, fire + 4 + i * 8);
 		std::copy_n(&fireLights[i * 7 + 4], 3, fire + 8 + i * 8);
@@ -2726,6 +2822,7 @@ void DiligentEnhancedSceneRenderer::render()
 		_impl->defaultOrm = pixel(255, 166, 0);
 		_impl->noEmission = pixel(0, 0, 0, 0);
 		_impl->noHeight = pixel(255, 255, 255);   // 1x1: no relief, the shader skips the parallax
+		_impl->noTransmission = pixel(255, 255, 255, 255);
 		// the stand-ins for an albedo not on the GPU yet: grey, or invisible (alpha-tested)
 		_impl->standIn = pixel(128, 128, 128, 255);
 		_impl->standInClear = pixel(128, 128, 128, 0);
@@ -2740,7 +2837,7 @@ void DiligentEnhancedSceneRenderer::render()
 		const uint64_t now = dgfx->FrameIndex();
 		if (e.srb && e.checked != now) {
 			e.checked = now;
-			for (int i = 0; i < 5; i++)
+			for (int i = 0; i < 6; i++)
 				if (e.maps[i] && dgfx->TouchTexture(e.maps[i]) != e.gens[i]) {
 					e.srb.Release();
 					break;
@@ -2751,7 +2848,7 @@ void DiligentEnhancedSceneRenderer::render()
 				_impl->resolveMaps(e, tex, mat, device, scene);
 			// (a texture not on the GPU yet, TouchTexture ~0: a stand-in until it is, then the binding
 			// is made again; the draw never waits for an upload)
-			for (int i = 0; i < 5; i++)
+			for (int i = 0; i < 6; i++)
 				e.gens[i] = e.maps[i] ? dgfx->TouchTexture(e.maps[i]) : 0;
 			auto mapOr = [&](int i, texture standIn) { return e.maps[i] && e.gens[i] != ~0u ? e.maps[i] : standIn; };
 			_impl->signature->CreateShaderResourceBinding(&e.srb, true);
@@ -2761,6 +2858,8 @@ void DiligentEnhancedSceneRenderer::render()
 			e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "ormMap")->Set(dgfx->GetTextureView(mapOr(2, _impl->defaultOrm)));
 			e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "emissiveMap")->Set(dgfx->GetTextureView(mapOr(3, _impl->noEmission)));
 			e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "heightMap")->Set(dgfx->GetTextureView(mapOr(4, _impl->noHeight)));
+			if (auto* t = e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "transmissionMap"))
+				t->Set(dgfx->GetTextureView(mapOr(5, _impl->noTransmission)));
 			e.checked = now;
 		}
 		return e.srb;
