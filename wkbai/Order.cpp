@@ -515,6 +515,11 @@ Order* OrderConfiguration::assignOrder(const OrderBlueprint* orderBlueprint, int
 		g_assignOrderMs[part] += (double)(now - lapAt) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 		lapAt = now;
 	};
+	// an order without tasks (the game set's stub "Patrol", walked by NETSRVMSG_PATROL with the
+	// Move order's): nothing to start; its start took the first of none and crashed, a guest's
+	// command for it the game of everyone
+	if (!orderBlueprint || orderBlueprint->tasks.empty())
+		return nullptr;
 	// a peasant on its way into its shelter for the night or winter, inside or waiting for one
 	// (PeasantLodging) takes no orders but the lodging's own: not the player's, the AI's or the
 	// scripts' (a dying one's "Die" still)

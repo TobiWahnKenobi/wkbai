@@ -599,6 +599,12 @@ bool Server::saveGame(const char* filename)
 				}
 			if (!patrols.empty())
 				j["p"] = patrols;
+			// a building's rally target's place as last seen (SpawnTask::onUpdate): where a new
+			// unit looks for another tree once the target is felled; the loading took the target's
+			// place then, or the building's with the target gone (a snapshot's guest picked
+			// another tree)
+			if (obj->spawnedUnitCommand >= 0 && obj->spawnedUnitTargetPlace.x >= 0.0f)
+				j["rp"] = v3(obj->spawnedUnitTargetPlace);
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
 		}

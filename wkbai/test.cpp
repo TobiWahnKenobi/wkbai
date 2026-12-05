@@ -17684,6 +17684,78 @@ void Test_GuestOrders()
 			kept.size() <= 72 && kept.size() >= 70 && kept.rfind("BadName ", 0) == 0 && kept.find('\n') == std::string::npos
 			&& kept.find('\x01') == std::string::npos && (kept.size() - 8) % 2 == 0);
 	}
+	{
+		// a building's rally target: a target that isn't there (0, an id of nothing) refused (it
+		// crashed the host at its id); the place it was last seen at saved and loaded, though the
+		// target moved since (a snapshot's guest looked for a felled tree's replacement elsewhere)
+		ServerGameObject* building = nullptr;
+		for (CommonGameObject* c : server.idArray)
+			if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && !((ServerGameObject*)c)->deleted && ((ServerGameObject*)c)->getPlayer() == me) {
+				building = (ServerGameObject*)c;
+				break;
+			}
+		if (!building) {
+			check("a building of the guest's player", false);
+		}
+		else {
+			auto rally = [&](uint32_t target) {
+				NetPacketWriter m(NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_TARGET);
+				m.writeValues(building->id, (uint32_t)moveCmd, target);
+				send(1, m);
+			};
+			const int before = building->spawnedUnitCommand;
+			rally(0);
+			rally(0xFFFFFF00u);
+			const bool refused = building->spawnedUnitCommand == before;
+			rally(theirs->id);
+			const bool set = building->spawnedUnitCommand == moveCmd && building->spawnedUnitTarget.objid == theirs->id;
+			const Vector3 seen = building->spawnedUnitTargetPlace;
+			const Vector3 was = theirs->position;
+			theirs->updatePosition(was + Vector3(20.0f, 0.0f, 20.0f));
+			const std::string saveName = "Save_Games\wkbai rally";
+			const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
+			Vector3 loadedPlace(-1.0f, 0.0f, 0.0f);
+			{
+				Server loaded;
+				loaded.loadSaveGame((saveName + ".sav").c_str());
+				if (ServerGameObject* b = loaded.findObject(building->id))
+					loadedPlace = b->spawnedUnitTargetPlace;
+			}
+			Server::instance = &server;
+			theirs->updatePosition(was);
+			printf("GUESTORDERS rally: none and nothing refused %d, set %d; seen at (%g, %g), saved %d, loaded (%g, %g)\n",
+				refused, set, seen.x, seen.z, saved, loadedPlace.x, loadedPlace.z);
+			check("a rally target that isn't there refused; one there set", refused && set);
+			check("a rally target's place as seen, saved and loaded (the target moved since)",
+				saved && seen.x >= 0.0f && loadedPlace.x == seen.x && loadedPlace.y == seen.y && loadedPlace.z == seen.z);
+		}
+	}
+	{
+		// every command the game set has, sent by the guest for its own unit with a target and
+		// a place: an order without tasks (the stub "Patrol") crashed at its start, and a
+		// spawn order's first task was taken for a Spawn task unchecked
+		int taskless = 0, sent = 0;
+		const auto& cmds = server.gameSet->commands;
+		for (size_t i = 0; i < cmds.size(); i++)
+			if (cmds[i].order && cmds[i].order->tasks.empty())
+				taskless++;
+		bool threw = false;
+		ServerGameObject* unit = mine;
+		for (size_t i = 0; i < cmds.size() && unit && !unit->deleted; i++) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)i);
+			msg.writeUint32(unit->id);
+			msg.writeUint8((uint8_t)(i % 5)); // (3 and 4: no such assign mode)
+			msg.writeUint32(theirs->id);
+			const Vector3 to = unit->position + Vector3(5.0f, 0.0f, 5.0f);
+			msg.writeVector3(to);
+			msg.writeVector3(to);
+			try { send(1, msg); sent++; }
+			catch (...) { threw = true; printf("GUESTORDERS command %zu (%s) threw\n", i, cmds.getString(&cmds[i]).c_str()); break; }
+		}
+		printf("GUESTORDERS %d commands sent for the guest's unit, %d of the game set's with an order without tasks\n", sent, taskless);
+		check("any command for its own unit, an order without tasks too, without a crash", !threw);
+	}
 	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
 }
@@ -18157,7 +18229,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
-{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored; a rally target that is not there refused, its place saved; every command for its own unit without a crash"},
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 {Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
 };

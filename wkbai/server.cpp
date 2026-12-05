@@ -353,6 +353,8 @@ void Server::loadSaveGame(const char * filename)
 			continue;
 		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
 		obj->movementController.m_walksStarted = j.value("w", 0u);
+		if (auto rp = j.find("rp"); rp != j.end())
+			obj->spawnedUnitTargetPlace = v3(*rp);
 		for (const auto& e : j.value("p", nlohmann::json::array())) {
 			if (!e.is_array() || e.size() != 3 || !e[2].is_array())
 				continue;
@@ -501,7 +503,8 @@ void Server::loadSaveGame(const char * filename)
 				rallying.push_back((ServerGameObject*)obj);
 		std::sort(rallying.begin(), rallying.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
 		for (ServerGameObject* b : rallying) {
-			if (ServerGameObject* target = b->spawnedUnitTarget.getFrom<Server>())
+			// (unless saved: the target may have moved since, or be gone)
+			if (ServerGameObject* target = b->spawnedUnitTarget.getFrom<Server>(); target && b->spawnedUnitTargetPlace.x < 0.0f)
 				b->spawnedUnitTargetPlace = target->position;
 			b->sendSpawnedUnitOrder();
 		}
@@ -2744,6 +2747,8 @@ void ServerGameObject::addCityRectangle(const CityRectangle& rectangle)
 
 void ServerGameObject::setBuildingSpawnedUnitOrderToTarget(int commandIndex, ServerGameObject* target)
 {
+	if (!target)
+		return;
 	this->spawnedUnitCommand = commandIndex;
 	this->spawnedUnitTarget = target->id;
 	this->spawnedUnitTargetPlace = target->position;
@@ -5879,7 +5884,9 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				ServerGameObject* target = findObject(targetId);
-				if (!(obj && command))
+				// (a target that is there: none, a changed client's 0 or one gone meanwhile,
+				// crashed the host at its id)
+				if (!(obj && command && target) || target->deleted)
 					break;
 				obj->setBuildingSpawnedUnitOrderToTarget(commandIndex, target);
 				break;
