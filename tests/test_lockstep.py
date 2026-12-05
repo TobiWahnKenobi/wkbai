@@ -441,7 +441,8 @@ class LockstepTest(unittest.TestCase):
         time.sleep(2)
         first = self.start('First', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'first here', 'gameChatAllies': 'flank left'}))
         time.sleep(1)
-        second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'second here'}))
+        second = self.start('Second', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'second here',
+            'gameCommand': 'First: I give up'}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 3000' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
         h, a, b = host.text(), first.text(), second.text()
         tail = '\n--- host\n' + h[-3000:] + '\n--- first\n' + a[-3000:] + '\n--- second\n' + b[-3000:]
@@ -457,6 +458,11 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('Client chat: First (to allies): flank left', a, tail)
         self.assertNotIn('Client chat: First (to allies)', h, tail)
         self.assertNotIn('Client chat: First (to allies)', b, tail)
+        # a line signed with another's name (a changed client's): its sender's own name put first, on
+        # every computer (the names come with the turns)
+        self.assertIn('Client chat: Second: First: I give up', a, tail)
+        self.assertIn('Client chat: Second: First: I give up', h, tail)
+        self.assertNotIn('Client chat: First: I give up', a, tail)
         compared = int(re.findall(r'LOCKSTEP host at step 3000: (\d+) guest hashes compared', h)[-1])
         self.assertGreaterEqual(compared, 500, tail)  # both guests, every 10 steps
         # the first guest's computer goes: an AI General takes its player, the second plays on

@@ -5218,6 +5218,20 @@ void Server::applyClientMessage(int clientIndex, const std::string& data)
 	handlePacket(clientIndex, data);
 }
 
+// A guest's name as the host keeps it (and every peer in a lockstep game): its menu takes 24
+// letters, so 72 bytes (cut where a letter begins), no control characters (a newline, the chat's
+// allies mark \x01), no spaces around; a changed client's sent a megabyte or lines of its own
+static std::string CleanClientName(const std::string& sent)
+{
+	std::string name;
+	for (char c : sent)
+		if ((unsigned char)c >= 0x20 && c != 0x7f)
+			name.push_back(c);
+	const size_t first = name.find_first_not_of(' '), last = name.find_last_not_of(' ');
+	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
+	return NetPacketWriter::cutUtf8(name, 72);
+}
+
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
 void Server::lobbyHello(int clientIndex, const std::string& data)
 {
@@ -5258,13 +5272,14 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 			return;
 		}
 	}
-	clientInfos[clientIndex].name = name;
+	const std::string clean = CleanClientName(name);
+	clientInfos[clientIndex].name = clean;
 	// a running lockstep game: on every peer, in its turn
 	if (lockNet && lockNet->host && clientIndex > 0)
 		for (const LockNet::Peer& p : lockNet->peers)
 			if (p.link == clientLinks[clientIndex])
-				lockNet->pending.push_back({ p.id, 'N', name.substr(0, 200) });
-	printf("Lobby: %s joined\n", name.c_str());
+				lockNet->pending.push_back({ p.id, 'N', clean });
+	printf("Lobby: %s joined\n", clean.c_str());
 	if (clientInfos[clientIndex].agent) {
 		NetPacketWriter chat(NETCLIMSG_TEST);
 		chat.writeStringZ(("[AGENT] " + clientDisplayName(clientIndex)).substr(0, 150) + ": agent control ON");
@@ -5308,6 +5323,18 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
 				// client's could fill the screens and the recordings; the chat line takes 199 and the name)
 				msg = NetPacketWriter::cutUtf8(msg, 250);
+				// a guest's line starts with its own name as the host has it ("Name: ", "Name (to
+				// allies): ", "Name (spectators): ", as its client writes it); a changed client's spoke
+				// as another player ("Host: ..."): its own name is put first. (Every lockstep peer has
+				// the names from the turns ('N'), so each screen shows the same line.)
+				if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && !clientInfos[clientIndex].name.empty()) {
+					const std::string& own = clientInfos[clientIndex].name;
+					bool signedOwn = false;
+					for (const char* after : { ": ", " (to allies): ", " (spectators): " })
+						signedOwn = signedOwn || msg.compare(0, own.size() + strlen(after), own + after) == 0;
+					if (!signedOwn)
+						msg = NetPacketWriter::cutUtf8(own + ": " + msg, 250);
+				}
 				chatMessages.push_back(msg);
 				printf("Server got message: %s\n", msg.c_str());
 

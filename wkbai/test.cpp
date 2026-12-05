@@ -17446,6 +17446,22 @@ void Test_GuestOrders()
 			moved == 0 && stamped == 0 && std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z)
 			&& p.x > -100.0f && p.z > -100.0f && p.x < w + 100.0f && p.z < h + 100.0f);
 	}
+	{
+		// a name with a line break, the allies' chat mark, spaces around and 200 two-byte letters:
+		// kept without them, 72 bytes, whole letters (CleanClientName)
+		std::string sent = "  Bad\nName\x01 ";
+		for (int i = 0; i < 200; i++)
+			sent += "\xC3\xA9";
+		std::string hello(1, (char)NETSRVMSG_LOBBY_HELLO);
+		hello += sent;
+		hello.push_back('\0');
+		server.lobbyHello(0, hello);
+		const std::string kept = server.clientInfos[0].name;
+		printf("GUESTORDERS a name sent as %zu bytes kept as %zu: %s\n", sent.size(), kept.size(), kept.substr(0, 12).c_str());
+		check("a name without control characters, at most 72 bytes of whole letters",
+			kept.size() <= 72 && kept.size() >= 70 && kept.rfind("BadName ", 0) == 0 && kept.find('\n') == std::string::npos
+			&& kept.find('\x01') == std::string::npos && (kept.size() - 8) % 2 == 0);
+	}
 	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
 }
