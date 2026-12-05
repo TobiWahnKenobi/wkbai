@@ -57,7 +57,7 @@ struct PeasantLodging {
 	void afterLoad(Server& server);
 
 	// for the tests (test 30's AITEST lines)
-	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0; } stats;
+	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0, alarms = 0; } stats;
 	bool trace = false;
 
 private:

@@ -4481,9 +4481,9 @@ void Test_AIvsAI()
 										pl->getItem(Tags::PDITEM_NUMBER_OF_FARMERS), bonusItem >= 0 ? pl->getItem(bonusItem) : 0.0f);
 									per += b;
 								}
-					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d;%s\n",
+					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d;%s\n",
 						server.timeManager.currentTime, lg.count(), lg.lodgedCount(), lg.stats.departures, lg.stats.lodged, lg.stats.woken,
-						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, per.c_str());
+						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, per.c_str());
 				}
 				// each player's: the weather's deaths, and the AI's answers (AIWeather.cpp)
 				if (CommonGameObject* level = server.getLevel())

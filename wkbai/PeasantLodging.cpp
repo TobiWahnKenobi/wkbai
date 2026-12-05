@@ -12,6 +12,8 @@
 #include "gameset/command.h"
 #include "gameset/Footprint.h"
 #include "gameset/GameObjBlueprint.h"
+#include "AIUtil.h"
+#include <cstdlib>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -27,6 +29,7 @@ namespace {
 	constexpr float WALK_SPEED = 3.5f;   // m/s: a peasant's walk, for the time a commute takes
 	constexpr float DARK = 0.5f;         // daylight under which it is night (the sun just set)
 	constexpr float EVICT_SHARE = 0.1f;  // a shelter below this share of its structural integrity lets its sleepers out
+	constexpr float ALARM_M = 30.0f;     // an enemy soldier this far from a shelter's edge: the alarm
 	constexpr float BONUS_EACH = 0.002f, BONUS_MOST = 0.05f; // the winter's crafts: per farmer indoors, at most
 
 	bool ContainsCI(const std::string& s, const char* what)
@@ -360,6 +363,24 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 			std::vector<ServerGameObject*> peasants, shelters;
 			Collect(player, peasants, shelters);
 			int farming = 0, wintering = 0;
+			// The alarm (WKB_LODGING_NOALARM off): an enemy soldier within ALARM_M of one of the
+			// player's shelters, and nobody of that player sleeps: the sleepers come out at once and
+			// nobody goes in, until no enemy is there. Heavy Forest seed 4: one Spearman razed Elinor's
+			// only Village at night while her 46 peasants slept (minutes 11-15), her wood came to a stop
+			// and she was wiped out (72 games: 46 won against 49 without it, within chance: 15 games
+			// changed sides, both ways; Heavy Forest seed 4 lasted to minute 33 instead of 24)
+			static const bool noAlarm = getenv("WKB_LODGING_NOALARM") != nullptr;
+			bool alarm = false;
+			if (!noAlarm && (night || winter))
+				for (ServerGameObject* s : shelters)
+					if (ShelterUsable(s) && !AIUtil::EnemiesNear(player, s->position, ShelterRadius(s) + ALARM_M, false).empty()) {
+						alarm = true;
+						break;
+					}
+			if (alarm && trace)
+				printf("LODGING t=%.0f player %u: the alarm, enemies at a shelter\n", now, player->id);
+			if (alarm)
+				stats.alarms++;
 			for (ServerGameObject* p : peasants) {
 				auto it = lodgers.find(p->id);
 				if (it == lodgers.end()) {
@@ -372,7 +393,7 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 					// garrisoned or otherwise disabled by the scripts: left alone
 					if (p->disableCount > 0)
 						continue;
-					const bool want = night || (winter && Farming(p));
+					const bool want = (night || (winter && Farming(p))) && !alarm;
 					if (!want || Exempt(p) || now < lastChange + spread * Stagger(p->id))
 						continue;
 					it = lodgers.emplace(p->id, Lodger()).first;
@@ -380,8 +401,8 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 				}
 				Lodger& l = it->second;
 				seen.insert(p->id);
-				const bool want = night || (winter && l.farmer);
-				const bool due = now >= lastChange + spread * Stagger(p->id);
+				const bool want = (night || (winter && l.farmer)) && !alarm;
+				const bool due = alarm || now >= lastChange + spread * Stagger(p->id);
 				switch (l.state) {
 				case LODGE_GOING: {
 					ServerGameObject* s = server.findObject(l.shelter);
@@ -437,7 +458,7 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 					break;
 				case LODGE_RETURNING: {
 					const Order* o = p->orderConfig.getCurrentOrder();
-					if ((night || (winter && Farming(p))) && !Exempt(p)) {
+					if ((night || (winter && Farming(p))) && !alarm && !Exempt(p)) {
 						// night again before it got back (or winter came for a farmer): in once more
 						depart(server, p, l, shelters, now, false);
 						break;
