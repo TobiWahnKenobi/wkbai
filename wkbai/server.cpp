@@ -1541,6 +1541,40 @@ void Server::deleteObject(ServerGameObject * obj)
 					buildingHpDestroyed[player->id] += obj->getItem(hpCap);
 			}
 	}
+	// A settlement removed with peasants asleep in it (wkbai's lodging): they go to another settlement
+	// of the player instead of with it. The scripts' "Settlement UnAssociate With Resources Near Me On
+	// Death" hands its subordinates to the nearest settlement (TRANSFER_CONTROL) before the REMOVE, but
+	// FINDER_SUBORDINATES skips the disabled, and a lodger is disabled: Heavy Forest seed 4, Elinor's
+	// Village Wood fell at night and its 47 sleepers went with its town. The lodging lets them out
+	// at its next tick (their shelter gone). WKB_LODGERS_WITH_TOWN: as before.
+	static const bool lodgersWithTown = getenv("WKB_LODGERS_WITH_TOWN") != nullptr;
+	if (!lodgersWithTown && (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_TOWN || obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY)) {
+		std::vector<ServerGameObject*> lodgers;
+		for (auto& st : obj->children)
+			for (CommonGameObject* child : st.second) {
+				auto* c = (ServerGameObject*)child;
+				if (!c->deleted && c->lodging != 0 && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+					lodgers.push_back(c);
+			}
+		if (ServerGameObject* player = obj->getPlayer(); player && !lodgers.empty()) {
+			// the heir: the player's city, else its town with the lowest id, else the player
+			ServerGameObject* heir = nullptr;
+			for (auto& st : player->children)
+				for (CommonGameObject* child : st.second) {
+					auto* c = (ServerGameObject*)child;
+					if (c == obj || c->deleted || (c->flags & CommonGameObject::fTerminated)
+						|| (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CITY && c->blueprint->bpClass != Tags::GAMEOBJCLASS_TOWN))
+						continue;
+					const bool city = c->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY;
+					const bool heirCity = heir && heir->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY;
+					if (!heir || (city && !heirCity) || (city == heirCity && c->id < heir->id))
+						heir = c;
+				}
+			std::sort(lodgers.begin(), lodgers.end(), [](const ServerGameObject* x, const ServerGameObject* y) { return x->id < y->id; });
+			for (ServerGameObject* c : lodgers)
+				c->setParent(heir ? heir : player);
+		}
+	}
 	// delete subordinates first
 	for (auto& st : obj->children) {
 		for (CommonGameObject* child : st.second) {
