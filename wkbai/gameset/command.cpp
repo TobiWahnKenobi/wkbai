@@ -138,7 +138,9 @@ void Command::execute(ServerGameObject *self, ServerGameObject *target, int assi
 				int x = gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER].names.getIndex(name.substr(6));
 				if (x != -1) {
 					const GameObjBlueprint* bp = &gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER][x];
-					((SpawnTask*)neworder->tasks[0].get())->setSpawnBlueprint(bp);
+					// (a Spawn task only: the order's first task taken for one unchecked)
+					if (auto* spawn = neworder->tasks.empty() ? nullptr : dynamic_cast<SpawnTask*>(neworder->tasks[0].get()))
+						spawn->setSpawnBlueprint(bp);
 				}
 			}
 		}
