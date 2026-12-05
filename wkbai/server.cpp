@@ -98,6 +98,9 @@ void Server::loadSaveGame(const char * filename)
 	diplomaticOffers.clear();
 	chatPersonalities.clear();
 	diplomacyWindows.clear();
+	// the text windows shown and camera paths played (<save>.ai.txt "textWindows.<id>", "cameraPath.<id>.<path>")
+	textWindowsShown.clear();
+	cameraPathsPlaying.clear();
 	// the disguises and fog reveals (<save>.ai.txt "disguise.<id>", "fogReveal.<n>")
 	disguises.clear();
 	fogReveals.clear();
@@ -350,6 +353,18 @@ void Server::loadSaveGame(const char * filename)
 			continue;
 		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
 		obj->movementController.m_walksStarted = j.value("w", 0u);
+		for (const auto& e : j.value("p", nlohmann::json::array())) {
+			if (!e.is_array() || e.size() != 3 || !e[2].is_array())
+				continue;
+			for (Order& order : obj->orderConfig.orders)
+				if (order.id == e[0].get<int>()) {
+					order.patrolPoints.clear();
+					for (const auto& pt : e[2])
+						order.patrolPoints.push_back(v3(pt));
+					const size_t next = e[1].get<size_t>();
+					order.patrolNext = next < order.patrolPoints.size() ? next : 0;
+				}
+		}
 		for (const auto& e : j.value("t", nlohmann::json::array())) {
 			if (!e.is_array() || e.size() != 3)
 				continue;
@@ -1044,6 +1059,15 @@ std::string Server::aiSettingsText() const
 	// and the diplomacy buttons (ENABLE_/DISABLE_..._WINDOW: on or off, then the tooltip key)
 	for (const auto& [id, personality] : chatPersonalities)
 		text += "chatPersonality." + std::to_string(id) + "=" + personality + "\n";
+	// what a guest may answer: "textWindows.<player id>=<window>..." and "cameraPath.<player id>.<path>=<ends owed>"
+	for (const auto& [id, windows] : textWindowsShown) {
+		text += "textWindows." + std::to_string(id) + "=";
+		for (int w : windows)
+			text += std::to_string(w) + " ";
+		text += "\n";
+	}
+	for (const auto& [key, owed] : cameraPathsPlaying)
+		text += "cameraPath." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + std::to_string(owed) + "\n";
 	for (const auto& [key, state] : diplomacyWindows)
 		text += "diplomacyWindow." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + (state.first ? "1 " : "0 ") + state.second + "\n";
 	// the disguises: "disguise.<object id>=<blueprint full id> <subtype> <appearance> <unmasked for ids...>"
@@ -1127,6 +1151,27 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 				r.until = left < 0.0f ? -1.0f : timeManager.currentTime + left;
 				fogReveals.push_back(r);
 			}
+			continue;
+		}
+		if (name.rfind("textWindows.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 12, nullptr, 10);
+			const char* c = line.c_str() + eq + 1;
+			char* e = nullptr;
+			for (;;) {
+				const long w = strtol(c, &e, 10);
+				if (e == c)
+					break;
+				textWindowsShown[id].insert((int)w);
+				c = e;
+			}
+			continue;
+		}
+		if (name.rfind("cameraPath.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 11, nullptr, 10);
+			const size_t dot = name.find('.', 11);
+			const int owed = atoi(line.c_str() + eq + 1);
+			if (dot != std::string::npos && owed > 0)
+				cameraPathsPlaying[{ id, atoi(name.c_str() + dot + 1) }] = std::min(owed, 64);
 			continue;
 		}
 		if (name.rfind("diplomacyWindow.", 0) == 0) {
@@ -3297,6 +3342,7 @@ void Server::syncTime()
 
 void Server::showGameTextWindow(ServerGameObject* player, int gtwIndex)
 {
+	textWindowsShown[player->id].insert(gtwIndex);
 	NetPacketWriter msg{ NETCLIMSG_SHOW_GAME_TEXT_WINDOW };
 	msg.writeUint32(gtwIndex);
 	sendTo(player, msg);
@@ -3319,6 +3365,11 @@ void Server::setMissionObjectivesEntry(ServerGameObject* player, const std::stri
 
 void Server::hideGameTextWindow(ServerGameObject* player, int gtwIndex)
 {
+	if (auto shown = textWindowsShown.find(player->id); shown != textWindowsShown.end()) {
+		shown->second.erase(gtwIndex);
+		if (shown->second.empty())
+			textWindowsShown.erase(shown);
+	}
 	NetPacketWriter msg{ NETCLIMSG_HIDE_GAME_TEXT_WINDOW };
 	msg.writeUint32(gtwIndex);
 	sendTo(player, msg);
@@ -3326,6 +3377,8 @@ void Server::hideGameTextWindow(ServerGameObject* player, int gtwIndex)
 
 void Server::hideCurrentGameTextWindow(ServerGameObject* player)
 {
+	// (the client closes all it shows)
+	textWindowsShown.erase(player->id);
 	NetPacketWriter msg{ NETCLIMSG_HIDE_CURRENT_GAME_TEXT_WINDOW };
 	sendTo(player, msg);
 }
@@ -3351,6 +3404,10 @@ void Server::restoreCameraPosition(ServerGameObject* player)
 
 void Server::playCameraPath(ServerGameObject* player, int camPathIndex)
 {
+	// one end owed for each (a path played over another ends the other, Client::tick's
+	// resetCameraMode; one stopped skipping its actions never ends: an end owed that stays)
+	int& owed = cameraPathsPlaying[{ player->id, camPathIndex }];
+	owed = std::min(owed + 1, 64);
 	NetPacketWriter msg{ NETCLIMSG_PLAY_CAMERA_PATH };
 	msg.writeUint32(camPathIndex);
 	sendTo(player, msg);
@@ -5589,6 +5646,13 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				const uint32_t button = br.readUint32();
 				if (gtwid >= gameSet->gameTextWindows.size() || button >= gameSet->gameTextWindows[gtwid].buttons.size())
 					break;
+				// a guest's: of a window its player is shown (the host's own, as before: a script
+				// test's clicks)
+				if (clientIndex > 0) {
+					auto shown = textWindowsShown.find(player->id);
+					if (shown == textWindowsShown.end() || !shown->second.count((int)gtwid))
+						break;
+				}
 				SrvScriptContext ctx(this, player);
 				gameSet->gameTextWindows[gtwid].buttons[button].onClickSequence.run(&ctx); // TODO: Correct player object
 				break;
@@ -5597,6 +5661,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				const uint32_t camPathIndex = br.readUint32();
 				if (camPathIndex >= gameSet->cameraPaths.size())
 					break;
+				// a guest's: of a path played for its player, once each time it was played
+				if (clientIndex > 0) {
+					auto owed = cameraPathsPlaying.find({ player->id, (int)camPathIndex });
+					if (owed == cameraPathsPlaying.end())
+						break;
+					if (--owed->second <= 0)
+						cameraPathsPlaying.erase(owed);
+				}
 				SrvScriptContext ctx(this, player);
 				gameSet->cameraPaths[camPathIndex].postPlaySequence.run(&ctx);
 				break;

@@ -9743,6 +9743,21 @@ void Test_HotKeys()
 	step(5);
 	order = peasant->orderConfig.getCurrentOrder();
 	check(order && order->patrolPoints.size() == 3, "Shift+R: a third point");
+	// saved and loaded, the patrol goes on (its points and the one headed for: a snapshot's guest
+	// played it as the others)
+	if (order) {
+		const std::string saveName = "Save_Games\\wkbai patrol";
+		const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
+		Server loaded;
+		loaded.loadSaveGame((saveName + ".sav").c_str());
+		ServerGameObject* again = loaded.findObject(peasant->id);
+		Order* o = again ? again->orderConfig.getCurrentOrder() : nullptr;
+		const bool same = o && o->id == order->id && o->patrolPoints.size() == order->patrolPoints.size() && o->patrolNext == order->patrolNext
+			&& std::equal(o->patrolPoints.begin(), o->patrolPoints.end(), order->patrolPoints.begin(), [](const Vector3& a, const Vector3& b) { return a.x == b.x && a.y == b.y && a.z == b.z; });
+		printf("UNITTEST patrol saved %d, loaded: %zu points, heading for %zu (saved %zu, %zu)\n", (int)saved,
+			o ? o->patrolPoints.size() : 0, o ? o->patrolNext : 0, order->patrolPoints.size(), order->patrolNext);
+		check(saved && same, "saved and loaded: the same patrol, heading for the same point");
+	}
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
@@ -17291,7 +17306,8 @@ void Test_BarbarianVillage()
 // player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
 // an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
 // host (client 0) orders any. Then out-of-range game text window and camera path numbers are
-// ignored. Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
+// ignored, a guest's button click counts only on a window shown to its player and a camera path's
+// end once for each time it was played (both kept in the save). Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
 void Test_GuestOrders()
 {
 	LoadBCP("data.bcp");
@@ -17376,6 +17392,80 @@ void Test_GuestOrders()
 		path.writeUint32(0xfffffff0u);
 		send(1, path);
 		check("out-of-range window and camera path numbers ignored", true);
+	}
+	{
+		// a window's button and a camera path's end: a guest's only for a window shown to its
+		// player and once for each path played for it (the sequence here sets its Gold)
+		const int gold = server.gameSet->items.names.getIndex("Gold");
+		GameSet& gs = const_cast<GameSet&>(*server.gameSet);
+		int win = -1;
+		for (size_t i = 0; i < gs.gameTextWindows.size() && win < 0; i++)
+			if (!gs.gameTextWindows[i].buttons.empty())
+				win = (int)i;
+		printf("GUESTORDERS the game set's %zu text windows (the first with a button: %d) and %zu camera paths\n", (size_t)gs.gameTextWindows.size(), win, (size_t)gs.cameraPaths.size());
+		// (the multiplayer game set has no camera paths: their ends checked where there are)
+		const bool paths = gs.cameraPaths.size() > 0;
+		if (gold < 0 || win < 0) {
+			check("a text window with a button in the game set", false);
+		}
+		else {
+			auto addMark = [&](ActionSequence& seq) {
+				GSFileParser gsf("SET_ITEM \"Gold\" FINDER_SELF CONSTANT 4321\n");
+				seq.actionList.emplace_back(ReadAction(gsf, gs));
+			};
+			ActionSequence& clickSeq = gs.gameTextWindows[win].buttons[0].onClickSequence;
+			ActionSequence unused;
+			ActionSequence& endSeq = paths ? gs.cameraPaths[0].postPlaySequence : unused;
+			addMark(clickSeq);
+			addMark(endSeq);
+			auto ran = [&](auto send) { me->setItem(gold, 0.0f); send(); const bool r = me->getItem(gold) == 4321.0f; me->setItem(gold, 0.0f); return r; };
+			auto click = [&](int client) { return ran([&] { NetPacketWriter m(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED); m.writeUint32((uint32_t)win); m.writeUint32(0); send(client, m); }); };
+			auto ended = [&](int client) { return ran([&] { NetPacketWriter m(NETSRVMSG_CAMERA_PATH_ENDED); m.writeUint32(0); send(client, m); }); };
+			const bool unshown = click(1);
+			server.showGameTextWindow(me, win);
+			const bool shown = click(1), again = click(1);
+			const std::string saved = server.aiSettingsText();
+			server.hideGameTextWindow(me, win);
+			const bool hidden = click(1), host = click(0);
+			printf("GUESTORDERS window clicks: not shown %d, shown %d, again %d, hidden %d, the host's %d\n", unshown, shown, again, hidden, host);
+			check("a guest clicks only a window its player is shown (the host any)", !unshown && shown && again && !hidden && host);
+			std::string savedPaths;
+			if (paths) {
+				const bool unplayed = ended(1);
+				server.playCameraPath(me, 0);
+				server.playCameraPath(me, 0);
+				savedPaths = server.aiSettingsText();
+				const bool first = ended(1), second = ended(1), third = ended(1);
+				printf("GUESTORDERS path ends: not played %d, played twice: %d %d %d\n", unplayed, first, second, third);
+				check("a guest ends a camera path once for each time it was played", !unplayed && first && second && !third);
+			}
+			else {
+				// the bookkeeping alone: no path played, no end taken; one played, its end owed
+				NetPacketWriter m(NETSRVMSG_CAMERA_PATH_ENDED);
+				m.writeUint32(0);
+				send(1, m);
+				const bool none = server.cameraPathsPlaying.empty();
+				server.playCameraPath(me, 0);
+				server.playCameraPath(me, 0);
+				savedPaths = server.aiSettingsText();
+				const bool owed = server.cameraPathsPlaying.count({ me->id, 0 }) && server.cameraPathsPlaying[{ me->id, 0 }] == 2;
+				server.cameraPathsPlaying.clear();
+				printf("GUESTORDERS no camera paths in the game set: none owed %d, two plays owed %d\n", none, owed);
+				check("camera path ends owed: one for each play", none && owed);
+			}
+			// kept in the save (a snapshot's joining guest answers as the others)
+			server.applyAiSettingsText(saved, false);
+			server.applyAiSettingsText(savedPaths, false);
+			const bool loadedClick = click(1);
+			const bool loadedEnd = server.cameraPathsPlaying.count({ me->id, 0 }) && server.cameraPathsPlaying[{ me->id, 0 }] == 2;
+			server.cameraPathsPlaying.clear();
+			server.textWindowsShown.clear();
+			const std::string w = "textWindows." + std::to_string(me->id) + "=" + std::to_string(win) + " ", p = "cameraPath." + std::to_string(me->id) + ".0=2";
+			printf("GUESTORDERS saved: %d %d, after loading: click %d, ends owed %d\n", saved.find(w) != std::string::npos, savedPaths.find(p) != std::string::npos, loadedClick, loadedEnd);
+			check("the windows shown and paths played saved and loaded", saved.find(w) != std::string::npos && savedPaths.find(p) != std::string::npos && loadedClick && loadedEnd);
+			clickSeq.actionList.pop_back();
+			endSeq.actionList.pop_back();
+		}
 	}
 	{
 		auto speed = [&](float s) {
