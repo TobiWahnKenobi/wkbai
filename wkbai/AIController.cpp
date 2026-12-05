@@ -1113,11 +1113,15 @@ void AIController::update()
 		return ok;
 	};
 	// the spawns this AI has ordered for a requirement and not yet got: queued or in progress at
-	// the buildings of the ladder's rungs
-	auto pendingSpawns = [&](const GSCommission::CharacterRequirement& req) {
+	// the buildings of the ladder's rungs, found from the commission's handler as the spawns are
+	// (the Monks' rung is "My Monastery" of the Monk army: found from the player it gave nothing,
+	// no queued Monk counted, and a Monk queued every 0.2 s while one was on its way; Belisar had
+	// 38-58 Monks where the scripts want 2-3 a Monastery. WKB_PENDING_FROM_PLAYER: as before)
+	static const bool pendingFromPlayer = getenv("WKB_PENDING_FROM_PLAYER") != nullptr;
+	auto pendingSpawns = [&](const GSCommission::CharacterRequirement& req, ServerGameObject* handler) {
 		std::set<ServerGameObject*> seen;
 		size_t count = 0;
-		SrvScriptContext lctx{ Server::instance, this->gameObj };
+		SrvScriptContext lctx{ Server::instance, pendingFromPlayer ? this->gameObj : handler };
 		for (auto& rung : req.ladder->entries)
 			for (ServerGameObject* building : rung.finder->eval(&lctx)) {
 				if (!seen.insert(building).second)
@@ -1195,7 +1199,7 @@ void AIController::update()
 			auto& reqinst = cominst.characterReqInsts[ri];
 			size_t requiredCount = (size_t)std::max(0, charNeeds[ri]);
 			// what it has and what it has queued (WKB.exe's count, 0x4c7d10: have + spawning)
-			size_t existingCount = gsreq.fdAlreadyHaving->eval(&ctx).size() + pendingSpawns(gsreq);
+			size_t existingCount = gsreq.fdAlreadyHaving->eval(&ctx).size() + pendingSpawns(gsreq, obj);
 			if (existingCount >= requiredCount)
 				completeCount += 1;
 			else {
