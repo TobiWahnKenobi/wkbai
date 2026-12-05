@@ -71,7 +71,7 @@ uint64_t Mix(uint64_t x)
 }
 // The generator's version: raised with every change to what BuildExtendedTerrain's far part makes
 // (FarLandCache: entries of another version are misses)
-constexpr uint32_t EXTEND_MAP_ALGORITHM = 4;
+constexpr uint32_t EXTEND_MAP_ALGORITHM = 5;
 
 // A river's valley: its sides rising from the water, steeper farther out, until they meet the
 // land. Out to RIVER_VALLEY_REACH tiles, fading out over the last 10 (cut off at 20 tiles, a river
@@ -2887,6 +2887,47 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					continue;
 				H_(X, Z) = h;
 			}
+		// and the copy's outer band from its edge, as stitched, into its own land further in, over
+		// COPY_BLEND tiles: the copy had met the far land's heights only over its last few tiles, so
+		// where ring 0 stood over the copy's land there, its edge was a rim a few tiles wide along
+		// the whole side, 40 to 60 units over the land inside it; from the ground its straight line
+		// was the flat top of a dark block on the skyline, the far land rising behind it showing over
+		// it as slivers (the user's play test 10 of 17.9, 2026-12-04, item 1: half mountains). Each
+		// point goes towards the straight line from the edge to the point COPY_BLEND tiles in,
+		// all the way at the edge and less and less inwards; not by water (its tiles keep their
+		// levels and beds)
+		{
+			constexpr int COPY_BLEND = 24;
+			const std::vector<float> h0 = height;
+			auto wetAround = [&](int X, int Z) {
+				for (int dz = -1; dz <= 0; dz++)
+					for (int dx = -1; dx <= 0; dx++) {
+						const int tx = X + dx, tz = Z + dz;
+						if (tx >= 0 && tz >= 0 && tx < W && tz < H && e.tiles[(size_t)tz * W + tx].fullOfWater)
+							return true;
+					}
+				return false;
+			};
+			for (int Z = 1; Z < H; Z++)
+				for (int X = 1; X < W; X++) {
+					const int dx = std::min(X, W - X), dz = std::min(Z, H - Z), d = std::min(dx, dz);
+					if (d >= COPY_BLEND || inMapV(X, Z) || wetAround(X, Z))
+						continue;
+					int eX = X, eZ = Z, iX = X, iZ = Z;
+					if (dx <= dz) {
+						eX = X < W - X ? 0 : W;
+						iX = X < W - X ? COPY_BLEND : W - COPY_BLEND;
+					}
+					else {
+						eZ = Z < H - Z ? 0 : H;
+						iZ = Z < H - Z ? COPY_BLEND : H - COPY_BLEND;
+					}
+					const float t = (float)d / COPY_BLEND, k = t * t * (3 - 2 * t);
+					const float edgeH = h0[(size_t)eZ * EW + eX], innerH = h0[(size_t)iZ * EW + iX];
+					const float line = edgeH + (innerH - edgeH) * t;
+					H_(X, Z) = line + (h0[(size_t)Z * EW + X] - line) * k;
+				}
+		}
 		// (ring 0 finer than the copy, under a tile: its points between the copy's vertices on the
 		// copy's edge, straight between them as the copy draws it)
 		{
@@ -2952,6 +2993,35 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					if (movable(X, Z)) {
 						relax(X, Z, 1, 0); relax(X, Z, 1, 1); relax(X, Z, 0, 1); relax(X, Z, -1, 1);
 					}
+			// the other way too over the copy's outer band (its last 48 tiles): no point lower than
+			// its neighbours by more than the cap, the land rising to the edge as stitched (the cap
+			// lowers only: where ring 0 stood over the copy, it had trimmed the copy's rise to it
+			// and left the fixed edge standing, a rim one tile wide along the side, the play test
+			// of 2026-12-04, item 1)
+			auto band = [&](int X, int Z) {
+				return movable(X, Z) && std::min({ X, W - X, Z, H - Z }) <= 48;
+			};
+			auto lift = [&](int X, int Z, int dx, int dz) {
+				const int X2 = X + dx, Z2 = Z + dz;
+				if (X2 < 0 || Z2 < 0 || X2 > W || Z2 > H)
+					return;
+				const size_t vi = (size_t)Z * EW + X, v2 = (size_t)Z2 * EW + X2;
+				if (floorV[vi] > -1e29f || floorV[v2] > -1e29f)
+					return; // (by water: its level and bed as they are)
+				height[vi] = std::max(height[vi], height[v2] - SLOPE_CAP * 5.0f * std::sqrt((float)(dx * dx + dz * dz)));
+			};
+			for (int pass = 0; pass < 2; pass++) {
+				for (int Z = 0; Z <= H; Z++)
+					for (int X = 0; X <= W; X++)
+						if (band(X, Z)) {
+							lift(X, Z, -1, 0); lift(X, Z, -1, -1); lift(X, Z, 0, -1); lift(X, Z, 1, -1);
+						}
+				for (int Z = H; Z >= 0; Z--)
+					for (int X = W; X >= 0; X--)
+						if (band(X, Z)) {
+							lift(X, Z, 1, 0); lift(X, Z, 1, 1); lift(X, Z, 0, 1); lift(X, Z, -1, 1);
+						}
+			}
 		}
 		// The fresh water held by the land as it now stands: the land was lowered after the water's
 		// levels were set (the slopes' cap, the seams, the last ring settling), and a lake or a
@@ -3403,6 +3473,18 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 	const size_t NV = (size_t)EW * EH;
 	e.vertices.resize(NV);
 	e.heightFraction.assign(NV, 0);
+	// The copy's heights in steps of its own scale: the map's where they fit, else as coarse as
+	// its highest point needs (255 whole steps, a 256th of a step finer). At the map's scale they
+	// had been cut off at 255 of its steps: on a map whose land rises high beyond its edge (3
+	// Player Fallen City, 318.75 units at 1.25 a step) the copy's mountains stood flat-topped at
+	// that height, the far rings beyond (their heights unbounded) showing over them as slivers
+	// (half mountains, the user's play test 10 of 17.9, 2026-12-04, item 1)
+	{
+		const float top = *std::max_element(height.begin(), height.end());
+		e.scale = std::max(map.scale, top / 254.0f);
+		if (e.scale > map.scale)
+			printf("Extend map: the copy's heights to %.1f, in steps of %.3f (the map's %.3f)\n", top, e.scale, map.scale);
+	}
 	for (size_t i = 0; i < NV; i++)
 		SetSteps(e, i, height[i]);
 	SyncExtendedHeights(map, e); // the middle exactly as the map's
@@ -3412,15 +3494,23 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 	return ext;
 }
 
+void SyncExtendedVertex(const Terrain& map, Terrain& ext, size_t s, size_t d)
+{
+	// (the same steps where the copy has the map's scale; else the height in the copy's own)
+	if (ext.scale == map.scale) {
+		ext.vertices[d] = map.vertices[s];
+		ext.heightFraction[d] = map.heightFraction.empty() ? 0 : map.heightFraction[s];
+	}
+	else
+		SetSteps(ext, d, map.heightSteps((int)s) * map.scale);
+}
+
 void SyncExtendedHeights(const Terrain& map, Terrain& ext)
 {
 	const int n = ext.extendedTiles, W = ext.width;
 	for (int z = 0; z <= map.height; z++)
-		for (int x = 0; x <= map.width; x++) {
-			const size_t s = (size_t)z * (map.width + 1) + x, d = (size_t)(z + n) * (W + 1) + (x + n);
-			ext.vertices[d] = map.vertices[s];
-			ext.heightFraction[d] = map.heightFraction.empty() ? 0 : map.heightFraction[s];
-		}
+		for (int x = 0; x <= map.width; x++)
+			SyncExtendedVertex(map, ext, (size_t)z * (map.width + 1) + x, (size_t)(z + n) * (W + 1) + (x + n));
 }
 
 void SyncExtendedTiles(const Terrain& map, Terrain& ext)
