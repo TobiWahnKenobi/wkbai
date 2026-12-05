@@ -125,6 +125,10 @@ struct RenderSettings {
 	// bends from its foot downwind, swinging; a few instructions a vertex of the trees only),
 	// 2 Sway and leaves (also the crowns' twigs and leaves fluttering, faster in the gusts)
 	int windTrees = 2;
+	// the leaves' subsurface scattering: the sun's light through the leaves (a leaf lit from
+	// behind glows yellow-green, brightest looking towards the sun through the crown); a few
+	// instructions a leaf pixel
+	bool leafScattering = true;
 	// the grass in the wind (Wind.h): 0 Off (still), 1 Waves (it leans downwind in waves of gusts
 	// running with the air), 2 Field (the wind near the ground: calmer in the lee of hills, woods
 	// and buildings, faster on crests, gust cells drifting with the air, its way swirling, the
