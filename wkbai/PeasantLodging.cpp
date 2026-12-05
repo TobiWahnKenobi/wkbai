@@ -12,6 +12,8 @@
 #include "gameset/command.h"
 #include "gameset/Footprint.h"
 #include "gameset/GameObjBlueprint.h"
+#include "AIUtil.h"
+#include <cstdlib>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -27,6 +29,7 @@ namespace {
 	constexpr float WALK_SPEED = 3.5f;   // m/s: a peasant's walk, for the time a commute takes
 	constexpr float DARK = 0.5f;         // daylight under which it is night (the sun just set)
 	constexpr float EVICT_SHARE = 0.1f;  // a shelter below this share of its structural integrity lets its sleepers out
+	constexpr float ALARM_M = 30.0f;     // an enemy soldier this far from a shelter's edge: the alarm
 	constexpr float BONUS_EACH = 0.002f, BONUS_MOST = 0.05f; // the winter's crafts: per farmer indoors, at most
 
 	bool ContainsCI(const std::string& s, const char* what)
@@ -47,7 +50,7 @@ namespace {
 	// the game set's indices, looked up once per game set
 	struct LItems {
 		const GameSet* of = nullptr;
-		int moveCommand = -1, peasant = -1, si = -1, siCap = -1, bonus = -1, farming = -1;
+		int moveCommand = -1, peasant = -1, si = -1, siCap = -1, bonus = -1, farming = -1, extinguish = -1, repair = -1, burning = -1;
 		std::vector<int> exempt; // orders a peasant goes on with at night: building, repairing, fire, militia
 		void update(const GameSet* gs) {
 			if (of == gs)
@@ -59,6 +62,9 @@ namespace {
 			siCap = gs->items.names.getIndex("Structural Integrity Capacity");
 			bonus = gs->items.names.getIndex("Winter Crafts Bonus");
 			farming = gs->orderCategories.names.getIndex("Order Farming");
+			extinguish = gs->orders.names.getIndex("Extinguish");
+			repair = gs->orders.names.getIndex("Repair");
+			burning = gs->aliases.names.getIndex("Burning Buildings");
 			exempt.clear();
 			for (const char* o : { "Build", "Build Wall", "Repair", "Extinguish", "Go to Associate and Convert to Militia", "Convert to Militia" })
 				if (int i = gs->orders.names.getIndex(o); i >= 0)
@@ -215,7 +221,7 @@ void PeasantLodging::depart(Server& server, ServerGameObject* p, Lodger& l, cons
 	ServerGameObject* best = nullptr;
 	float bestD = 1e30f;
 	for (ServerGameObject* b : shelters)
-		if (ShelterUsable(b)) {
+		if (usable(b)) {
 			const float d = (b->position - p->position).sqlen2xz();
 			if (d < bestD) {
 				bestD = d;
@@ -310,6 +316,29 @@ void PeasantLodging::wake(Server& server, ServerGameObject* p, Lodger& l, float 
 			target ? target->blueprint->name.c_str() : "-", dist);
 }
 
+bool PeasantLodging::usable(ServerGameObject* b) const
+{
+	return ShelterUsable(b) && !std::binary_search(burningNow.begin(), burningNow.end(), b->id);
+}
+
+void PeasantLodging::fight(Server& server, ServerGameObject* p, Lodger& l, ServerGameObject* shelter, float now)
+{
+	if (l.state == LODGE_INSIDE)
+		p->enable();
+	SetSelectable(p, true);
+	l.state = LODGE_FIRE;
+	l.shelter = shelter->id;
+	l.since = now;
+	p->lodging = LODGE_RETURNING; // (awake: takes orders, can be hurt)
+	p->lodgeSpeed = 1.0f;
+	g_lodgingOrders = true;
+	p->orderConfig.addOrder(&server.gameSet->orders[g_l.extinguish], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, shelter);
+	g_lodgingOrders = false;
+	stats.fires++;
+	if (trace)
+		printf("LODGING t=%.0f %u out to put out %s %u\n", now, p->id, shelter->blueprint->name.c_str(), shelter->id);
+}
+
 void PeasantLodging::update(Server& server, const EnvironmentSettings& settings, const EnvironmentState& state, float daylight)
 {
 	const bool sleepOn = settings.dayNight && settings.peasantsSleep;
@@ -320,6 +349,17 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 		return;
 	g_l.update(server.gameSet.get());
 	const float now = server.timeManager.currentTime;
+	// the burning buildings (WKB_LODGING_NOFIRE: as before, the sleepers stay in a burning shelter
+	// until it falls below a tenth of its integrity)
+	static const bool noFire = getenv("WKB_LODGING_NOFIRE") != nullptr;
+	burningNow.clear();
+	if (!noFire && g_l.burning >= 0 && g_l.extinguish >= 0)
+		if (auto it = server.aliases.find(g_l.burning); it != server.aliases.end())
+			for (const auto& ref : it->second)
+				if (ServerGameObject* b = ref.getFrom<Server>(); b && !b->deleted && !(b->flags & CommonGameObject::fTerminated))
+					burningNow.push_back(b->id);
+	std::sort(burningNow.begin(), burningNow.end());
+	auto onFire = [&](uint32_t id) { return std::binary_search(burningNow.begin(), burningNow.end(), id); };
 	dayNight = settings.dayNight;
 	daySeconds = settings.dayLengthS();
 
@@ -360,6 +400,24 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 			std::vector<ServerGameObject*> peasants, shelters;
 			Collect(player, peasants, shelters);
 			int farming = 0, wintering = 0;
+			// The alarm (WKB_LODGING_NOALARM off): an enemy soldier within ALARM_M of one of the
+			// player's shelters, and nobody of that player sleeps: the sleepers come out at once and
+			// nobody goes in, until no enemy is there. Heavy Forest seed 4: one Spearman razed Elinor's
+			// only Village at night while her 46 peasants slept (minutes 11-15), her wood came to a stop
+			// and she was wiped out (72 games: 46 won against 49 without it, within chance: 15 games
+			// changed sides, both ways; Heavy Forest seed 4 lasted to minute 33 instead of 24)
+			static const bool noAlarm = getenv("WKB_LODGING_NOALARM") != nullptr;
+			bool alarm = false;
+			if (!noAlarm && (night || winter))
+				for (ServerGameObject* s : shelters)
+					if (ShelterUsable(s) && !AIUtil::EnemiesNear(player, s->position, ShelterRadius(s) + ALARM_M, false).empty()) {
+						alarm = true;
+						break;
+					}
+			if (alarm && trace)
+				printf("LODGING t=%.0f player %u: the alarm, enemies at a shelter\n", now, player->id);
+			if (alarm)
+				stats.alarms++;
 			for (ServerGameObject* p : peasants) {
 				auto it = lodgers.find(p->id);
 				if (it == lodgers.end()) {
@@ -372,7 +430,7 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 					// garrisoned or otherwise disabled by the scripts: left alone
 					if (p->disableCount > 0)
 						continue;
-					const bool want = night || (winter && Farming(p));
+					const bool want = (night || (winter && Farming(p))) && !alarm;
 					if (!want || Exempt(p) || now < lastChange + spread * Stagger(p->id))
 						continue;
 					it = lodgers.emplace(p->id, Lodger()).first;
@@ -380,13 +438,18 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 				}
 				Lodger& l = it->second;
 				seen.insert(p->id);
-				const bool want = night || (winter && l.farmer);
-				const bool due = now >= lastChange + spread * Stagger(p->id);
+				const bool want = (night || (winter && l.farmer)) && !alarm;
+				const bool due = alarm || now >= lastChange + spread * Stagger(p->id);
 				switch (l.state) {
 				case LODGE_GOING: {
 					ServerGameObject* s = server.findObject(l.shelter);
 					if (!want && due) {
 						wake(server, p, l, now);
+						break;
+					}
+					if (s && onFire(s->id)) {
+						// its shelter on fire: it goes to put it out
+						fight(server, p, l, s, now);
 						break;
 					}
 					if (!ShelterUsable(s)) {
@@ -412,6 +475,12 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 				}
 				case LODGE_INSIDE: {
 					ServerGameObject* s = server.findObject(l.shelter);
+					if (s && onFire(s->id)) {
+						// on fire: out at once, to put it out and repair it (Heavy Forest: villages burnt
+						// down at night by a single raider while their peasants slept inside)
+						fight(server, p, l, s, now);
+						break;
+					}
 					if (!ShelterUsable(s)) {
 						// burnt down or wrecked: out, to the next one (or to work, by day)
 						stats.evicted++;
@@ -437,7 +506,7 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 					break;
 				case LODGE_RETURNING: {
 					const Order* o = p->orderConfig.getCurrentOrder();
-					if ((night || (winter && Farming(p))) && !Exempt(p)) {
+					if ((night || (winter && Farming(p))) && !alarm && !Exempt(p)) {
 						// night again before it got back (or winter came for a farmer): in once more
 						depart(server, p, l, shelters, now, false);
 						break;
@@ -447,6 +516,20 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 						p->lodgeSpeed = 1.0f;
 						lodgers.erase(it);
 					}
+					break;
+				}
+				case LODGE_FIRE: {
+					// putting out its shelter's fire, then repairing it: once done (or given other work),
+					// back in if it is still night, else to the work it left
+					const Order* o = p->orderConfig.getCurrentOrder();
+					const GameSet* gs = server.gameSet.get();
+					const bool busy = o && g_l.extinguish >= 0 && (o->blueprint == &gs->orders[g_l.extinguish] || (g_l.repair >= 0 && o->blueprint == &gs->orders[g_l.repair]));
+					if (busy)
+						break;
+					if (want)
+						depart(server, p, l, shelters, now, true);
+					else
+						wake(server, p, l, now);
 					break;
 				}
 				default:
@@ -568,7 +651,7 @@ void PeasantLodging::afterLoad(Server& server)
 			if (!n->second.second.empty() && cls >= 0 && cls < Tags::GAMEOBJCLASS_COUNT)
 				l.targetBp = server.gameSet->findBlueprint(cls, n->second.second);
 		}
-		u->lodging = l.state;
+		u->lodging = l.state == LODGE_FIRE ? LODGE_RETURNING : l.state;
 		u->lodgeSpeed = g_loadedSpeeds.count(it->first) ? g_loadedSpeeds[it->first] : 1.0f;
 		// (inside: the world's DISABLE_COUNT has hidden it already; on the way: not selectable)
 		if (l.state == LODGE_GOING || l.state == LODGE_WAITING)

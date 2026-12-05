@@ -98,13 +98,19 @@ void Server::loadSaveGame(const char * filename)
 	diplomaticOffers.clear();
 	chatPersonalities.clear();
 	diplomacyWindows.clear();
+	// the text windows shown and camera paths played (<save>.ai.txt "textWindows.<id>", "cameraPath.<id>.<path>")
+	textWindowsShown.clear();
+	cameraPathsPlaying.clear();
 	// the disguises and fog reveals (<save>.ai.txt "disguise.<id>", "fogReveal.<n>")
 	disguises.clear();
 	fogReveals.clear();
-	// the interface switches and the objectives' markers (not saved: a loaded game starts with
-	// the interface on, whatever window would have switched it on again)
+	// the interface switches (not saved: a loaded game starts with the interface on, whatever
+	// window would have switched it on again), the objectives' markers and the human blueprints
+	// of the places AI Generals took over (<save>.ai.txt "objectiveMarker.<id>", "humanBlueprint.<id>")
 	interfaceDisabled.clear();
 	objectiveMarkers.clear();
+	humanBlueprints.clear();
+	humanBlueprintIds.clear();
 	// the save's parts: a wkbai save file's sections, or an original save game or level (and an
 	// older wkbai save's side files)
 	// a wkbai map folder (MapFolder.h, "Save_Games\<name>.wkbai" as the skirmish list names it): the
@@ -350,6 +356,20 @@ void Server::loadSaveGame(const char * filename)
 			continue;
 		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
 		obj->movementController.m_walksStarted = j.value("w", 0u);
+		if (auto rp = j.find("rp"); rp != j.end())
+			obj->spawnedUnitTargetPlace = v3(*rp);
+		for (const auto& e : j.value("p", nlohmann::json::array())) {
+			if (!e.is_array() || e.size() != 3 || !e[2].is_array())
+				continue;
+			for (Order& order : obj->orderConfig.orders)
+				if (order.id == e[0].get<int>()) {
+					order.patrolPoints.clear();
+					for (const auto& pt : e[2])
+						order.patrolPoints.push_back(v3(pt));
+					const size_t next = e[1].get<size_t>();
+					order.patrolNext = next < order.patrolPoints.size() ? next : 0;
+				}
+		}
 		for (const auto& e : j.value("t", nlohmann::json::array())) {
 			if (!e.is_array() || e.size() != 3)
 				continue;
@@ -477,6 +497,11 @@ void Server::loadSaveGame(const char * filename)
 	for (size_t i = 0; i < clientPlayerObjects.size(); i++)
 		if (clientPlayerObjects[i])
 			clientPlayerObjects[i]->clientIndex = i;
+	// the human blueprints of the places AI Generals took over, now that the game set is loaded
+	for (const auto& [id, full] : humanBlueprintIds)
+		if (const GameObjBlueprint* bp = gameSet ? gameSet->getBlueprint(full) : nullptr)
+			humanBlueprints[id] = bp;
+	humanBlueprintIds.clear();
 	// the buildings' orders for their spawned units (PARAM_BLOCK): their targets' places, and to
 	// their owners (the rally flag)
 	{
@@ -486,7 +511,8 @@ void Server::loadSaveGame(const char * filename)
 				rallying.push_back((ServerGameObject*)obj);
 		std::sort(rallying.begin(), rallying.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
 		for (ServerGameObject* b : rallying) {
-			if (ServerGameObject* target = b->spawnedUnitTarget.getFrom<Server>())
+			// (unless saved: the target may have moved since, or be gone)
+			if (ServerGameObject* target = b->spawnedUnitTarget.getFrom<Server>(); target && b->spawnedUnitTargetPlace.x < 0.0f)
 				b->spawnedUnitTargetPlace = target->position;
 			b->sendSpawnedUnitOrder();
 		}
@@ -765,14 +791,27 @@ void Server::waitForLoads()
 {
 	waitingForLoads = true;
 	waitingForLoadsSince = SDL_GetTicks();
+	pauseAfterLoads = false;
 	timeManager.pause();
 	syncTime();
-	printf("Multiplayer: the game starts when every player has loaded it\n");
+	printf("Loading: the game starts when every player has loaded it\n");
+}
+
+bool Server::isLocalClient(int clientIndex) const
+{
+	// the host's own screen is client 0 (a single-player game's too), a lockstep guest's its local link
+	if (clientIndex < 0 || (size_t)clientIndex >= clientLinks.size() || !clientLinks[clientIndex])
+		return false;
+	const NetLink* local = lockNet && !lockNet->host ? lockNet->localLink : clientLinks[0];
+	return clientLinks[clientIndex] == local;
 }
 
 void Server::checkLoadsDone()
 {
 	if (!waitingForLoads)
+		return;
+	// this computer's own screen, however long it takes (no time-out: the game is seen from here)
+	if (localLoadPending)
 		return;
 	// the clients that play (a spectator's load isn't waited for)
 	std::string loading;
@@ -780,16 +819,17 @@ void Server::checkLoadsDone()
 		if (clientLinks[i] && i < clientPlayerObjects.size() && clientPlayerObjects[i] && i < clientInfos.size()
 			&& !clientInfos[i].refused && clientInfos[i].loadingStage < 100)
 			loading += " " + std::to_string(i) + " (" + std::to_string(clientInfos[i].loadingStage) + "%)";
-	const bool timedOut = SDL_GetTicks() - waitingForLoadsSince > LOAD_WAIT_MS;
+	const bool timedOut = SDL_GetTicks() - std::max<uint64_t>(waitingForLoadsSince, localLoadedAt) > LOAD_WAIT_MS;
 	if (!loading.empty() && !timedOut)
 		return;
 	waitingForLoads = false;
 	if (timedOut && !loading.empty())
 		printf("Multiplayer: started after %llu s without the loads of client%s\n", (unsigned long long)(LOAD_WAIT_MS / 1000), loading.c_str());
 	else
-		printf("Multiplayer: every player has loaded the game after %llu ms: it starts\n", (unsigned long long)(SDL_GetTicks() - waitingForLoadsSince));
+		printf("Loading: every player has loaded the game after %llu ms: it starts at game time %.2f\n", (unsigned long long)(SDL_GetTicks() - waitingForLoadsSince), (double)timeManager.currentTime);
 	fflush(stdout);
-	timeManager.unpause();
+	if (!pauseAfterLoads)
+		timeManager.unpause();
 	syncTime();
 	sendLoadingStages();
 }
@@ -1044,6 +1084,28 @@ std::string Server::aiSettingsText() const
 	// and the diplomacy buttons (ENABLE_/DISABLE_..._WINDOW: on or off, then the tooltip key)
 	for (const auto& [id, personality] : chatPersonalities)
 		text += "chatPersonality." + std::to_string(id) + "=" + personality + "\n";
+	// what a guest may answer: "textWindows.<player id>=<window>..." and "cameraPath.<player id>.<path>=<ends owed>"
+	for (const auto& [id, windows] : textWindowsShown) {
+		text += "textWindows." + std::to_string(id) + "=";
+		for (int w : windows)
+			text += std::to_string(w) + " ";
+		text += "\n";
+	}
+	for (const auto& [key, owed] : cameraPathsPlaying)
+		text += "cameraPath." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + std::to_string(owed) + "\n";
+	// the objectives' markers on the players' minimaps: "objectiveMarker.<player id>=<kind> <x> <z>
+	// <object> <entry>" (the entry last: its name may have spaces), and the human blueprints of the
+	// players an AI General took over: "humanBlueprint.<player id>=<blueprint full id>" (a human
+	// taking the place back plays the blueprint it had; a loaded game, a snapshot's guest too,
+	// knew none and gave it "Human Player")
+	for (const auto& [key, m] : objectiveMarkers) {
+		char buf[160];
+		snprintf(buf, sizeof(buf), "objectiveMarker.%u=%u %.9g %.9g %u ", key.first, (unsigned)m.kind, m.x, m.z, m.object);
+		text += buf + key.second + "\n";
+	}
+	for (const auto& [id, bp] : humanBlueprints)
+		if (bp)
+			text += "humanBlueprint." + std::to_string(id) + "=" + std::to_string(bp->getFullId()) + "\n";
 	for (const auto& [key, state] : diplomacyWindows)
 		text += "diplomacyWindow." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + (state.first ? "1 " : "0 ") + state.second + "\n";
 	// the disguises: "disguise.<object id>=<blueprint full id> <subtype> <appearance> <unmasked for ids...>"
@@ -1127,6 +1189,49 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 				r.until = left < 0.0f ? -1.0f : timeManager.currentTime + left;
 				fogReveals.push_back(r);
 			}
+			continue;
+		}
+		if (name.rfind("textWindows.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 12, nullptr, 10);
+			const char* c = line.c_str() + eq + 1;
+			char* e = nullptr;
+			for (;;) {
+				const long w = strtol(c, &e, 10);
+				if (e == c)
+					break;
+				textWindowsShown[id].insert((int)w);
+				c = e;
+			}
+			continue;
+		}
+		if (name.rfind("cameraPath.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 11, nullptr, 10);
+			const size_t dot = name.find('.', 11);
+			const int owed = atoi(line.c_str() + eq + 1);
+			if (dot != std::string::npos && owed > 0)
+				cameraPathsPlaying[{ id, atoi(name.c_str() + dot + 1) }] = std::min(owed, 64);
+			continue;
+		}
+		if (name.rfind("objectiveMarker.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 16, nullptr, 10);
+			unsigned kind = 0, object = 0;
+			float x = 0.0f, z = 0.0f;
+			int used = 0;
+			if (id && sscanf(line.c_str() + eq + 1, "%u %f %f %u %n", &kind, &x, &z, &object, &used) >= 4 && kind && used > 0) {
+				ObjectiveMarker m;
+				m.kind = (uint8_t)kind;
+				m.x = x;
+				m.z = z;
+				m.object = object;
+				objectiveMarkers[{ id, line.substr(eq + 1 + used) }] = m;
+			}
+			continue;
+		}
+		if (name.rfind("humanBlueprint.", 0) == 0) {
+			// (by its full id until the game set is there: a save's settings come before it)
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 15, nullptr, 10);
+			if (id)
+				humanBlueprintIds[id] = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10);
 			continue;
 		}
 		if (name.rfind("diplomacyWindow.", 0) == 0) {
@@ -1481,6 +1586,40 @@ void Server::deleteObject(ServerGameObject * obj)
 				if (hpCap >= 0)
 					buildingHpDestroyed[player->id] += obj->getItem(hpCap);
 			}
+	}
+	// A settlement removed with peasants asleep in it (wkbai's lodging): they go to another settlement
+	// of the player instead of with it. The scripts' "Settlement UnAssociate With Resources Near Me On
+	// Death" hands its subordinates to the nearest settlement (TRANSFER_CONTROL) before the REMOVE, but
+	// FINDER_SUBORDINATES skips the disabled, and a lodger is disabled: Heavy Forest seed 4, Elinor's
+	// Village Wood fell at night and its 47 sleepers went with its town. The lodging lets them out
+	// at its next tick (their shelter gone). WKB_LODGERS_WITH_TOWN: as before.
+	static const bool lodgersWithTown = getenv("WKB_LODGERS_WITH_TOWN") != nullptr;
+	if (!lodgersWithTown && (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_TOWN || obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY)) {
+		std::vector<ServerGameObject*> lodgers;
+		for (auto& st : obj->children)
+			for (CommonGameObject* child : st.second) {
+				auto* c = (ServerGameObject*)child;
+				if (!c->deleted && c->lodging != 0 && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+					lodgers.push_back(c);
+			}
+		if (ServerGameObject* player = obj->getPlayer(); player && !lodgers.empty()) {
+			// the heir: the player's city, else its town with the lowest id, else the player
+			ServerGameObject* heir = nullptr;
+			for (auto& st : player->children)
+				for (CommonGameObject* child : st.second) {
+					auto* c = (ServerGameObject*)child;
+					if (c == obj || c->deleted || (c->flags & CommonGameObject::fTerminated)
+						|| (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CITY && c->blueprint->bpClass != Tags::GAMEOBJCLASS_TOWN))
+						continue;
+					const bool city = c->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY;
+					const bool heirCity = heir && heir->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY;
+					if (!heir || (city && !heirCity) || (city == heirCity && c->id < heir->id))
+						heir = c;
+				}
+			std::sort(lodgers.begin(), lodgers.end(), [](const ServerGameObject* x, const ServerGameObject* y) { return x->id < y->id; });
+			for (ServerGameObject* c : lodgers)
+				c->setParent(heir ? heir : player);
+		}
 	}
 	// delete subordinates first
 	for (auto& st : obj->children) {
@@ -2664,6 +2803,8 @@ void ServerGameObject::addCityRectangle(const CityRectangle& rectangle)
 
 void ServerGameObject::setBuildingSpawnedUnitOrderToTarget(int commandIndex, ServerGameObject* target)
 {
+	if (!target)
+		return;
 	this->spawnedUnitCommand = commandIndex;
 	this->spawnedUnitTarget = target->id;
 	this->spawnedUnitTargetPlace = target->position;
@@ -3310,6 +3451,7 @@ void Server::syncTime()
 
 void Server::showGameTextWindow(ServerGameObject* player, int gtwIndex)
 {
+	textWindowsShown[player->id].insert(gtwIndex);
 	NetPacketWriter msg{ NETCLIMSG_SHOW_GAME_TEXT_WINDOW };
 	msg.writeUint32(gtwIndex);
 	sendTo(player, msg);
@@ -3332,6 +3474,11 @@ void Server::setMissionObjectivesEntry(ServerGameObject* player, const std::stri
 
 void Server::hideGameTextWindow(ServerGameObject* player, int gtwIndex)
 {
+	if (auto shown = textWindowsShown.find(player->id); shown != textWindowsShown.end()) {
+		shown->second.erase(gtwIndex);
+		if (shown->second.empty())
+			textWindowsShown.erase(shown);
+	}
 	NetPacketWriter msg{ NETCLIMSG_HIDE_GAME_TEXT_WINDOW };
 	msg.writeUint32(gtwIndex);
 	sendTo(player, msg);
@@ -3339,6 +3486,8 @@ void Server::hideGameTextWindow(ServerGameObject* player, int gtwIndex)
 
 void Server::hideCurrentGameTextWindow(ServerGameObject* player)
 {
+	// (the client closes all it shows)
+	textWindowsShown.erase(player->id);
 	NetPacketWriter msg{ NETCLIMSG_HIDE_CURRENT_GAME_TEXT_WINDOW };
 	sendTo(player, msg);
 }
@@ -3364,6 +3513,10 @@ void Server::restoreCameraPosition(ServerGameObject* player)
 
 void Server::playCameraPath(ServerGameObject* player, int camPathIndex)
 {
+	// one end owed for each (a path played over another ends the other, Client::tick's
+	// resetCameraMode; one stopped skipping its actions never ends: an end owed that stays)
+	int& owed = cameraPathsPlaying[{ player->id, camPathIndex }];
+	owed = std::min(owed + 1, 64);
 	NetPacketWriter msg{ NETCLIMSG_PLAY_CAMERA_PATH };
 	msg.writeUint32(camPathIndex);
 	sendTo(player, msg);
@@ -5087,9 +5240,26 @@ bool Server::acceptsMessage(int clientIndex, uint8_t type) const
 	if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].refused)
 		return false;
 	// while the players load, nobody plays (the host neither): joining, talking and the loads
-	if (waitingForLoads && !joiningOrTalking)
+	// (a single-player game: no one to get a head start on, its messages taken, the clock stands)
+	if (waitingForLoads && !joiningOrTalking && clientLinks.size() > 1)
 		return false;
 	return true;
+}
+
+// A place from a client's message (a move's destination and the point to face, a building's
+// place, a patrol point, a rally point): a click on the map, so finite and on its terrain (its
+// edge included, 50 m more; (-1, 0, 0) is the client's "face nowhere"). A NaN, an infinity or
+// 1e30 from a changed client went into the pathfinding and the tiles' indices ((int)NaN) on every
+// peer at once. Every peer decides it alike: the same message, the same map.
+bool Server::clientPlaceOk(const Vector3& v) const
+{
+	if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z) || std::fabs(v.y) > 100000.0f)
+		return false;
+	if (!terrain)
+		return std::fabs(v.x) < 100000.0f && std::fabs(v.z) < 100000.0f;
+	const float lo = -5.0f * terrain->edge - 50.0f;
+	const float hiX = 5.0f * (terrain->width - terrain->edge) + 50.0f, hiZ = 5.0f * (terrain->height - terrain->edge) + 50.0f;
+	return v.x >= lo && v.z >= lo && v.x <= hiX && v.z <= hiZ;
 }
 
 // A guest's orders reach only its own player's objects (the interface offers no others; a changed
@@ -5215,6 +5385,20 @@ void Server::applyClientMessage(int clientIndex, const std::string& data)
 	handlePacket(clientIndex, data);
 }
 
+// A guest's name as the host keeps it (and every peer in a lockstep game): its menu takes 24
+// letters, so 72 bytes (cut where a letter begins), no control characters (a newline, the chat's
+// allies mark \x01), no spaces around; a changed client's sent a megabyte or lines of its own
+static std::string CleanClientName(const std::string& sent)
+{
+	std::string name;
+	for (char c : sent)
+		if ((unsigned char)c >= 0x20 && c != 0x7f)
+			name.push_back(c);
+	const size_t first = name.find_first_not_of(' '), last = name.find_last_not_of(' ');
+	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
+	return NetPacketWriter::cutUtf8(name, 72);
+}
+
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
 void Server::lobbyHello(int clientIndex, const std::string& data)
 {
@@ -5255,13 +5439,14 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 			return;
 		}
 	}
-	clientInfos[clientIndex].name = name;
+	const std::string clean = CleanClientName(name);
+	clientInfos[clientIndex].name = clean;
 	// a running lockstep game: on every peer, in its turn
 	if (lockNet && lockNet->host && clientIndex > 0)
 		for (const LockNet::Peer& p : lockNet->peers)
 			if (p.link == clientLinks[clientIndex])
-				lockNet->pending.push_back({ p.id, 'N', name.substr(0, 200) });
-	printf("Lobby: %s joined\n", name.c_str());
+				lockNet->pending.push_back({ p.id, 'N', clean });
+	printf("Lobby: %s joined\n", clean.c_str());
 	if (clientInfos[clientIndex].agent) {
 		NetPacketWriter chat(NETCLIMSG_TEST);
 		chat.writeStringZ(("[AGENT] " + clientDisplayName(clientIndex)).substr(0, 150) + ": agent control ON");
@@ -5305,6 +5490,18 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
 				// client's could fill the screens and the recordings; the chat line takes 199 and the name)
 				msg = NetPacketWriter::cutUtf8(msg, 250);
+				// a guest's line starts with its own name as the host has it ("Name: ", "Name (to
+				// allies): ", "Name (spectators): ", as its client writes it); a changed client's spoke
+				// as another player ("Host: ..."): its own name is put first. (Every lockstep peer has
+				// the names from the turns ('N'), so each screen shows the same line.)
+				if (clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && !clientInfos[clientIndex].name.empty()) {
+					const std::string& own = clientInfos[clientIndex].name;
+					bool signedOwn = false;
+					for (const char* after : { ": ", " (to allies): ", " (spectators): " })
+						signedOwn = signedOwn || msg.compare(0, own.size() + strlen(after), own + after) == 0;
+					if (!signedOwn)
+						msg = NetPacketWriter::cutUtf8(own + ": " + msg, 250);
+				}
 				chatMessages.push_back(msg);
 				printf("Server got message: %s\n", msg.c_str());
 
@@ -5352,6 +5549,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_LOADING_STAGE: {
 				clientInfos[clientIndex].loadingStage = br.readUint8();
+				if (localLoadPending && clientInfos[clientIndex].loadingStage >= 100 && isLocalClient(clientIndex)) {
+					localLoadPending = false;
+					printf("Loading: this computer's screen has loaded the game (game time %.2f)\n", (double)timeManager.currentTime);
+					// (the guests' time-out from here: the host's own load may take minutes)
+					localLoadedAt = SDL_GetTicks();
+				}
 				sendLoadingStages();
 				checkLoadsDone();
 				break;
@@ -5473,9 +5676,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				break;
 			}
 			case NETSRVMSG_LOBBY_REQUEST: {
+				// (32 waiting at most, each one packet's worth: the client writes one into a
+				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
-				if (requests.size() < 32)
-					requests.push_back(br.readStringZ());
+				std::string request = br.readStringZ();
+				if (requests.size() < 32 && request.size() < NetPacketWriter::NET_MAX_PACKET_SIZE)
+					requests.push_back(std::move(request));
 				break;
 			}
 			case NETSRVMSG_COMMAND: {
@@ -5485,7 +5691,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				int targetid = br.readUint32();
 				Vector3 destination = br.readVector3();
 				Vector3 faceTo = br.readVector3();
-				if (!clientControls(clientIndex, (uint32_t)objid))
+				if (!clientControls(clientIndex, (uint32_t)objid) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
@@ -5502,6 +5708,11 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			case NETSRVMSG_PAUSE: {
 				uint8_t newPaused = br.readUint8();
+				// (while the game waits for the loads: as asked once it starts, the clock stands until then)
+				if (waitingForLoads) {
+					pauseAfterLoads = newPaused != 0;
+					break;
+				}
 				// (a multiplayer game: the pause's time counts against its player, Server::pauseElapsed)
 				if (newPaused && !timeManager.paused && player && multiplayerGame() && !replay)
 					pauseState.owner = player->id;
@@ -5532,7 +5743,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 
 				const GameObjBlueprint* blueprint = gameSet->getBlueprint(bpid);
 				ServerGameObject* owningPlayer = findObject(playerid);
-				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid))
+				if (!blueprint || !owningPlayer || !clientControls(clientIndex, playerid) || !clientPlaceOk(pos)
+					|| !std::isfinite(orientation.x) || !std::isfinite(orientation.y) || !std::isfinite(orientation.z))
 					break;
 				// a build menu stampdown the command doesn't allow yet (the Fort before its research)
 				if (inGameplay && !StampdownAllowedByCommand(this, blueprint, owningPlayer))
@@ -5555,6 +5767,13 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				const uint32_t button = br.readUint32();
 				if (gtwid >= gameSet->gameTextWindows.size() || button >= gameSet->gameTextWindows[gtwid].buttons.size())
 					break;
+				// a guest's: of a window its player is shown (the host's own, as before: a script
+				// test's clicks)
+				if (clientIndex > 0) {
+					auto shown = textWindowsShown.find(player->id);
+					if (shown == textWindowsShown.end() || !shown->second.count((int)gtwid))
+						break;
+				}
 				SrvScriptContext ctx(this, player);
 				gameSet->gameTextWindows[gtwid].buttons[button].onClickSequence.run(&ctx); // TODO: Correct player object
 				break;
@@ -5563,6 +5782,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				const uint32_t camPathIndex = br.readUint32();
 				if (camPathIndex >= gameSet->cameraPaths.size())
 					break;
+				// a guest's: of a path played for its player, once each time it was played
+				if (clientIndex > 0) {
+					auto owed = cameraPathsPlaying.find({ player->id, (int)camPathIndex });
+					if (owed == cameraPathsPlaying.end())
+						break;
+					if (--owed->second <= 0)
+						cameraPathsPlaying.erase(owed);
+				}
 				SrvScriptContext ctx(this, player);
 				gameSet->cameraPaths[camPathIndex].postPlaySequence.run(&ctx);
 				break;
@@ -5618,7 +5845,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					patrol = gameSet->orders.names.getIndex("Move");
 				ServerGameObject* me = (size_t)clientIndex < clientPlayerObjects.size() ? clientPlayerObjects[clientIndex].get() : nullptr;
 				if (getenv("WKB_TRACE_PATROL")) printf("PATROL obj %p patrol %d me %p owner ok %d\n", (void*)obj, patrol, (void*)me, obj && me ? obj->getPlayer() == me : -1);
-				if (!obj || patrol < 0 || !me || obj->getPlayer() != me)
+				if (!obj || patrol < 0 || !me || obj->getPlayer() != me || !clientPlaceOk(point))
 					break;
 				const OrderBlueprint* bp = &gameSet->orders[patrol];
 				// one more point of the patrol it walks, or a new patrol between where it stands and there
@@ -5690,7 +5917,10 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				uint32_t objId = br.readUint32();
 				if (!clientControls(clientIndex, objId))
 					break;
-				clientInfos[clientIndex].unitsForNewFormation.push_back(objId);
+				// (each unit once: the same one sent again and again grew the list for ever)
+				auto& units = clientInfos[clientIndex].unitsForNewFormation;
+				if (std::find(units.begin(), units.end(), SrvGORef(objId)) == units.end())
+					units.push_back(objId);
 				break;
 			}
 			case NETSRVMSG_CREATE_NEW_FORMATION: {
@@ -5710,7 +5940,9 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
 				ServerGameObject* target = findObject(targetId);
-				if (!(obj && command))
+				// (a target that is there: none, a changed client's 0 or one gone meanwhile,
+				// crashed the host at its id)
+				if (!(obj && command && target) || target->deleted)
 					break;
 				obj->setBuildingSpawnedUnitOrderToTarget(commandIndex, target);
 				break;
@@ -5721,7 +5953,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					break;
 				ServerGameObject* obj = findObject(objectId);
 				const Command* command = gameSet->commands.getPointer(commandIndex);
-				if (!(obj && command))
+				if (!(obj && command) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
 				obj->setBuildingSpawnedUnitOrderToDestination(commandIndex, destination, faceTo);
 				break;

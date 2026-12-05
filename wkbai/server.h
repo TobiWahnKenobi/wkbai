@@ -564,6 +564,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void sendModsTo(int clientIndex);
 	// the players a human whose client left played, before an AI General took them over
 	std::map<uint32_t, const GameObjBlueprint*> humanBlueprints;
+	// those of a save's settings by full id, found once its game set is loaded (loadSaveGame)
+	std::map<uint32_t, uint32_t> humanBlueprintIds;
 	// a running game's state, for a guest who joins it: every object with what the clients
 	// know of it, the diplomacy, the aliases, the levelled ground, the time
 	void sendStateTo(NetLink* link);
@@ -620,6 +622,16 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	static constexpr uint64_t LOAD_WAIT_MS = 180000;
 	void waitForLoads();
 	void checkLoadsDone();
+	// The screen on this computer still loads the game (set by QuickStartMenu before the load; its
+	// NETSRVMSG_LOADING_STAGE at 100 clears it). Until then the game time stands, in a single-
+	// player game too (waitForLoads, no time-out: a first load that compiles the shaders takes
+	// minutes, which ran the clock from the morning into the night), and a lockstep game's first
+	// step waits (the host for its own screen, a guest's 'R' for its own): every new game starts
+	// at its start hour when it is first seen. False where no screen loads (tests, a headless run)
+	bool localLoadPending = false;
+	bool pauseAfterLoads = false; // a pause asked for while the game waited for the loads
+	uint64_t localLoadedAt = 0;   // (SDL ticks: localLoadPending cleared; the guests' time-out counts from then)
+	bool isLocalClient(int clientIndex) const;
 	// Diplomacy as WKB.exe's players have it (ServerDiplomacy.cpp, docs/engine/diplomacy.md).
 	// A status change is symmetric; it drops the offers it makes pointless, sets the items
 	// "Diplomatic Status Player ID/Old/New" on both and sends them "On Diplomatic Status Changed"
@@ -682,6 +694,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void stopCameraPath(ServerGameObject* player, bool skipActions);
 	void skipCameraPath(ServerGameObject* player, bool skipActions = false);
 	void interpolateCameraToPosition(ServerGameObject* player, const Vector3& position, const Vector3& orientation, float duration);
+	// What a guest may answer (handlePacket): the text windows shown to each player and not
+	// hidden, by player id, and the camera paths played for it whose end hasn't come back, by
+	// (player id, path), a count. A changed client ran any window's button and any path's
+	// sequence as often as it sent them; kept in the save's players section, so that a guest
+	// joining from a snapshot answers as the others do.
+	std::map<uint32_t, std::set<int>> textWindowsShown;
+	std::map<std::pair<uint32_t, int>, int> cameraPathsPlaying;
 	void interpolateCameraToStoredPosition(ServerGameObject* player, float duration);
 	// the speeds a player's message may set (the replay's buttons go from 0.5 to 16)
 	static constexpr float MIN_GAME_SPEED = 1.0f / 64.0f, MAX_GAME_SPEED = 64.0f;
@@ -759,6 +778,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void tellClient(int clientIndex, const std::string& text);
 	// a guest's orders reach only its own player's objects (the host's any)
 	bool clientControls(int clientIndex, uint32_t objectId);
+	// a place a client sends (a click on the map): finite and on the map's terrain
+	bool clientPlaceOk(const Vector3& v) const;
 
 	// Lockstep multiplayer: every peer (the host and each guest) runs the whole game on its own
 	// server, from the same start; the host puts every client's messages in turns, one per step,
@@ -815,7 +836,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			// the shortest of them: the network's part of how far behind it is (LockNet::leadAllowed)
 			std::deque<uint32_t> rtts;
 			uint32_t rttMs = 0;
+			// its messages for the turns: a burst of MESSAGE_BURST, MESSAGE_RATE more a second (a
+			// right-click orders each selected unit with one; a changed client's flood went to every
+			// peer); those past it are dropped here, before any turn, so every peer plays the same
+			float messageTokens = 20000.0f;
+			uint32_t messagesCountedAt = 0, messagesDropped = 0;
 		};
+		static constexpr float MESSAGE_BURST = 20000.0f, MESSAGE_RATE = 5000.0f;
 		std::vector<Peer> peers; // the host's guests
 		std::deque<std::pair<uint32_t, uint32_t>> sentAt; // the host: the last turns sent (step, SDL ticks)
 		uint32_t nextPeerId = 1;
@@ -843,6 +870,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		NetLink* hostLink = nullptr, * localLink = nullptr;
 		uint32_t me = 0;          // its peer id
 		bool caughtUp = false, joined = false;
+		bool readyHeld = false;   // a guest: its 'R' waits for its own screen's load (localLoadPending)
 		bool hostGone = false;    // a guest: its connection to the host is lost (QuickStartMenu)
 		// what the game waits for, on the screen: the host's ("Waiting for Bob... 5 s", sent to the
 		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)

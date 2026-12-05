@@ -299,10 +299,21 @@ void Test_LockstepGuest()
 	if (slow)
 		printf("LSGUEST %s: %u ms lag each way, up to %u ms more\n", name.c_str(), lagMs, jitterMs);
 	const uint64_t setUpAt = SDL_GetTicks();
+	// the connection kept while the level loads, as the game's own guest keeps it (QuickStartMenu's
+	// netKeepAlive): a load past ENet's 60 s timeout on a busy computer (163 s while other builds
+	// ran) lost the host, and the test failed at step 0
+	bool lostWhileLoading = false;
+	LoadingSetWorkerPump([&]() {
+		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
+			if (e == GuestConnection::DISCONNECTED)
+				lostWhileLoading = true;
+	});
 	// the level loads while the host loads its ('P'); then the start ('B')
 	auto waitBegin = [&](nlohmann::json& out) {
 		printf("LSGUEST %s: loaded the level in %.1f s, waits for the start\n", name.c_str(), (SDL_GetTicks() - setUpAt) / 1000.0);
 		for (uint64_t since = SDL_GetTicks(); SDL_GetTicks() - since < 300000;) {
+			if (lostWhileLoading)
+				return false;
 			for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
 				if (e == GuestConnection::DISCONNECTED)
 					return false;
@@ -319,8 +330,10 @@ void Test_LockstepGuest()
 		}
 		return false;
 	};
-	if (!SetUpLockstepGame(server, begin.is_object() ? begin : prepare, startFile, &srvSide, slow ? slow.get() : link, waitBegin)) {
-		printf("LSGUEST %s: the start can't be read\n", name.c_str());
+	const bool setUp = SetUpLockstepGame(server, begin.is_object() ? begin : prepare, startFile, &srvSide, slow ? slow.get() : link, waitBegin);
+	LoadingSetWorkerPump(nullptr);
+	if (!setUp) {
+		printf("LSGUEST %s: the start can't be read%s\n", name.c_str(), lostWhileLoading ? " (the host was lost while loading)" : "");
 		return;
 	}
 	std::mt19937 rng((uint32_t)std::hash<std::string>()(name));
@@ -418,7 +431,7 @@ void Test_LockstepNet()
 	const nlohmann::json cfg = g_settings.value("lockstepNet", nlohmann::json::object());
 	const uint32_t total = cfg.value("steps", 6000u), quitAt = cfg.value("quitAt", 1800u), rejoinAt = cfg.value("rejoinAt", 2400u);
 	const uint32_t nudgeAt = cfg.value("nudgeAt", 4000u);
-	const uint16_t port = (uint16_t)(27100 + SDL_GetTicks() % 700);
+	uint16_t port = (uint16_t)(27100 + SDL_GetTicks() % 700);
 	// the guests at the game's pace (as in a game); the host, after A's pace is measured, as
 	// fast as they follow
 	g_settings["lockstepRealtime"] = cfg.value("realtime", true);
@@ -429,8 +442,16 @@ void Test_LockstepNet()
 		printf("LSNET %s %d\n", what, (int)good);
 		ok &= good;
 	};
+	// (the next ones when it is taken: other test runs on this computer use ports of this range)
 	EnetHostTransport transport;
-	if (!transport.open("127.0.0.1", port)) {
+	bool opened = false;
+	for (int tries = 0; tries < 20; tries++) {
+		if ((opened = transport.open("127.0.0.1", port)))
+			break;
+		transport.close();
+		port = (uint16_t)(27100 + (port - 27100 + 37) % 700);
+	}
+	if (!opened) {
 		check("the port opens", false);
 		return;
 	}

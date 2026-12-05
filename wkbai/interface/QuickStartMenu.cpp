@@ -871,6 +871,9 @@ void QuickStartMenu::launchGame()
 		std::thread srvThread([this, savfile, replay, recordName, replayLevel, replaySeed, replaySettings, replaySlots, &srvMutex, &netMutex, &stopServer, &serverLoading]() {
 			tracy::SetThreadName("Server");
 			srvMutex.lock();
+			// the game time stands until this computer's screen has loaded the game (a replay's
+			// follows its recording)
+			server->localLoadPending = replay.empty();
 			// the guests' connections stay up while a long step of the load blocks this thread (the
 			// ground transitions made once take a minute): the game port served from here, who
 			// comes and goes kept for after the load (netHandle)
@@ -943,10 +946,14 @@ void QuickStartMenu::launchGame()
 			}
 			// the timeline's map regions as this computer has them, for every client
 			server->prepareHostData();
-			// with guests (not a replay): it starts when all the players have loaded it
-			// (a lockstep game's steps go once every guest has set it up: Server::lockstepTick)
-			if (modeChosen == MODE_MULTIPLAYER_HOST && replay.empty() && server->clientLinks.size() > 1 && !server->lockNet)
+			// not a replay: it starts when all the players have loaded it, this computer's screen
+			// too (single player as well: the clock must not run from the morning while the
+			// screen loads; a lockstep game's steps go once every player has: Server::lockstepTick)
+			// (not a game held paused on purpose: the benchmark's, the map editor's)
+			if (replay.empty() && !server->lockNet && !(BenchmarkPaused() || editLevel))
 				server->waitForLoads();
+			else if (!server->lockNet)
+				server->localLoadPending = false;
 			// a save game doesn't start its level (startLevel), which puts the cameras: put each
 			// human's at its player's start
 			if (savfile.size() > 4 && StrCICompare(std::string_view(savfile).substr(savfile.size() - 4), ".sav") == 0)
@@ -1619,6 +1626,8 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	std::thread srvThread([this, &begin, &startFile, hostLink, &connection, &srvMutex, &netMutex, &stopServer, &serverLoading, &hostGone]() {
 		tracy::SetThreadName("Server");
 		srvMutex.lock();
+		// (its 'R' to the host waits for this computer's screen: Server::lockstepGuestConnect)
+		server->localLoadPending = true;
 		// the start once loaded: the host's next packet
 		auto waitBegin = [hostLink, &netMutex, &stopServer, &hostGone](nlohmann::json& out) {
 			LoadingDetail("waiting for the host");

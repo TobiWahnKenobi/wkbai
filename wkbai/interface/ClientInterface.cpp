@@ -4671,6 +4671,19 @@ void ClientInterface::chatFrame()
 		// "gameChatFlood": n: n lines of 400 letters at once (the host takes 5 at once, 250 bytes each)
 		for (int n = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameChatFlood", 0), k = 0; k < n; k++)
 			client->sendMessage(g_settings.value("playerName", std::string("Player")) + ": flood " + std::to_string(k) + " " + std::string(400, 'w'));
+		// "gameMessageFlood": n: n harmless messages for the turns at once (a cancel of no command)
+		// and one of 1000 bytes, as a changed client's (a lockstep host drops all past its burst)
+		if (const int n = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameMessageFlood", 0); n > 0 && client->serverLink) {
+			for (int k = 0; k < n; k++) {
+				NetPacketWriter msg(NETSRVMSG_CANCEL_COMMAND);
+				msg.writeUint32(0);
+				msg.writeUint32(0xffffffffu);
+				client->serverLink->send(msg);
+			}
+			std::string big(1, (char)NETSRVMSG_CANCEL_COMMAND);
+			big.append(999, '\0');
+			client->serverLink->send(NetPacket(big));
+		}
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
@@ -5393,6 +5406,14 @@ void ClientInterface::iter()
 	if (g_mouseWheel && !g_renderSettings.fixedCamera)
 		client->camera.position.y += g_mouseWheel * (g_renderSettings.invertMouseWheel ? -2 : 2);
 
+	// the clock at the first frame played with it (a new game: its start hour, however long the
+	// load took: Server::localLoadPending), once
+	if (!clockReported && loadingDone && client->environmentActive && client->environmentSettings.dayNight && !client->timeManager.paused) {
+		clockReported = true;
+		const float hour = EnvDayFraction(client->environmentSettings, client->timeManager.currentTime) * 24.0f;
+		printf("CLOCK first playing frame: game time %.2f, %02d:%02d (start hour %d)\n", (double)client->timeManager.currentTime,
+			(int)hour, (int)((hour - (int)hour) * 60.0f), client->environmentSettings.startHour);
+	}
 	// the map editor (F8 in single player) takes the clicks it uses
 	// test runs: "benchmark": { ..., "statistics": true, "timeline": true } opens them
 	if (BenchmarkEnabled()) {

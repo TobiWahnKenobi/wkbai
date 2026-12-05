@@ -10,7 +10,7 @@ order: 60
 
 ## Chat
 
-In a multiplayer game the last messages show at the left of the screen, under the game speed, in pale gold on a dim band: up to eight lines, each with the sender's name in front ("Anna: ready?"). A line fades away 15 seconds after it came. In single player there is no chat.
+In a multiplayer game the last messages show at the left of the screen, under the game speed, in pale gold on a dim band: up to eight lines, each with the sender's name in front ("Anna: ready?"). The host puts that name there itself, so nobody can write in another player's name: a line typed as "Anna: I give up" by Ben reads "Ben: Anna: I give up". A line fades away 15 seconds after it came. In single player there is no chat.
 
 ### Typing a message
 

@@ -66,7 +66,8 @@ namespace {
 	int settingsPart(const std::string& line)
 	{
 		auto starts = [&](const char* prefix) { return line.rfind(prefix, 0) == 0; };
-		if (starts("finished.") || starts("aiScript.") || starts("chatPersonality.") || starts("diplomacyWindow."))
+		if (starts("finished.") || starts("aiScript.") || starts("chatPersonality.") || starts("diplomacyWindow.")
+			|| starts("textWindows.") || starts("cameraPath.") || starts("objectiveMarker.") || starts("humanBlueprint."))
 			return 1;
 		if (starts("disguise.") || starts("fogReveal."))
 			return 2;
@@ -586,6 +587,24 @@ bool Server::saveGame(const char* filename)
 				}
 			if (!list.empty())
 				j["t"] = list;
+			// the patrols walked (NETSRVMSG_PATROL): [order id, the point headed for, [points]]
+			// each (without them a loaded patrol, a snapshot's guest's too, ended at its point)
+			nlohmann::json patrols = nlohmann::json::array();
+			for (const Order& order : obj->orderConfig.orders)
+				if (!order.patrolPoints.empty()) {
+					nlohmann::json points = nlohmann::json::array();
+					for (const Vector3& pt : order.patrolPoints)
+						points.push_back(v3(pt));
+					patrols.push_back({ order.id, order.patrolNext, points });
+				}
+			if (!patrols.empty())
+				j["p"] = patrols;
+			// a building's rally target's place as last seen (SpawnTask::onUpdate): where a new
+			// unit looks for another tree once the target is felled; the loading took the target's
+			// place then, or the building's with the target gone (a snapshot's guest picked
+			// another tree)
+			if (obj->spawnedUnitCommand >= 0 && obj->spawnedUnitTargetPlace.x >= 0.0f)
+				j["rp"] = v3(obj->spawnedUnitTargetPlace);
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
 		}

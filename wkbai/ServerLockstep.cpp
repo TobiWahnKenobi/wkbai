@@ -485,7 +485,11 @@ void Server::lockstepGuestConnect(NetLink* hostLink)
 {
 	LockNet& ln = *lockNet;
 	ln.hostLink = hostLink;
-	if (ln.caughtUp)
+	// (ready once its own screen has loaded too: the host's first step waits for it, so that the
+	// game's clock doesn't run while a player still loads; lockstepGuestNetwork sends it then)
+	if (ln.caughtUp && localLoadPending)
+		ln.readyHeld = true;
+	else if (ln.caughtUp)
 		hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
 }
 
@@ -654,8 +658,20 @@ void Server::lockstepHostNetwork()
 						text.erase(0, 1);
 					spectatorChat(text);
 				}
-				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type))
+				else if (!ln.stopped && index >= 0 && acceptsMessage(index, type) && !IsLocalMessage(type)) {
+					// (a client's message fits a NetPacketWriter; more, or more than the burst and the
+					// rate allow, is a changed client's: dropped, said once a second)
+					// det: the host's own decision before the turn, sent to every peer alike
+					p.messageTokens = std::min(LockNet::MESSAGE_BURST, p.messageTokens + (now - p.messagesCountedAt) * (LockNet::MESSAGE_RATE / 1000.0f));
+					p.messagesCountedAt = now;
+					if (packet.data.size() - 2 > NetPacketWriter::NET_MAX_PACKET_SIZE || p.messageTokens < 1.0f) {
+						if (p.messagesDropped++ % (uint32_t)LockNet::MESSAGE_RATE == 0)
+							printf("LOCKSTEP host: guest %u's message dropped (%zu bytes; %u dropped so far)\n", p.id, packet.data.size() - 2, p.messagesDropped);
+						continue;
+					}
+					p.messageTokens -= 1.0f;
 					ln.pending.push_back({ p.id, 0, packet.data.substr(2) });
+				}
 			}
 			else if (kind == 'R') {
 				p.ready = true;
@@ -703,7 +719,8 @@ void Server::lockstepHostNetwork()
 		}
 	}
 	if (!ln.started) {
-		bool all = true;
+		// every guest of the start set up and on its screen ('R'), and the host's own screen loaded
+		bool all = !localLoadPending;
 		for (const LockNet::Peer& p : ln.peers)
 			if (p.begun && !p.gone && !p.ready)
 				all = false;
@@ -719,6 +736,11 @@ void Server::lockstepGuestNetwork()
 	LockNet& ln = *lockNet;
 	if (!ln.hostLink)
 		return;
+	if (ln.readyHeld && !localLoadPending) {
+		ln.readyHeld = false;
+		printf("LOCKSTEP guest %u: its screen has loaded the game, ready\n", ln.me);
+		ln.hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
+	}
 	// with no turn to play (the host waits for another guest, or pauses) it says how far it is
 	// every second anyway: the host lets a guest that says nothing for 20 s go
 	if (ln.started && !ln.stopped && Ticks() - ln.reportedAt >= 1000) {

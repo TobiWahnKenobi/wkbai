@@ -25,6 +25,9 @@ Two switches decide it:
 - **Walks are hurried.** The way in and out is sped up (up to twice the speed) so that it takes at most a twentieth of the day.
 - **No shelter:** a peasant whose player has none stops where it stands until one is built.
 - **Shelter lost:** if its building drops below 10% or is destroyed, the peasant comes out and looks for the next shelter (or goes to work, by day).
+- **Fire:** when a shelter burns, its sleepers and those on their way in come out to put the fire out, then repair the building. Done, they go back in if it is still night, else back to their work. Nobody goes into a burning shelter.
+- **The alarm:** at night or in winter, an enemy soldier within 30 m of one of your shelters wakes all your sleeping peasants at once, and none of them goes in until no enemy is near a shelter any more.
+- **Settlement removed:** when a village or town is removed, the peasants asleep in it go to another of your settlements and walk to the next shelter, instead of being lost with it.
 
 ## Winter
 

@@ -52,7 +52,7 @@ Looks for games at once instead of waiting for the next five-second update.
 
 ## Name
 
-Your name for other players, up to 24 characters. It is kept for the next time. Hosting and joining need one.
+Your name for other players, up to 24 characters. It is kept for the next time. Hosting and joining need one. The host keeps every guest's name without line breaks or other control characters and without spaces at either end.
 
 ## Host address
 

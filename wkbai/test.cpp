@@ -4481,9 +4481,9 @@ void Test_AIvsAI()
 										pl->getItem(Tags::PDITEM_NUMBER_OF_FARMERS), bonusItem >= 0 ? pl->getItem(bonusItem) : 0.0f);
 									per += b;
 								}
-					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d;%s\n",
+					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d, fires %d;%s\n",
 						server.timeManager.currentTime, lg.count(), lg.lodgedCount(), lg.stats.departures, lg.stats.lodged, lg.stats.woken,
-						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, per.c_str());
+						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, lg.stats.fires, per.c_str());
 				}
 				// each player's: the weather's deaths, and the AI's answers (AIWeather.cpp)
 				if (CommonGameObject* level = server.getLevel())
@@ -8812,6 +8812,138 @@ void Test_LightningBuildings()
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
+// A burning shelter at night (PeasantLodging): 4 Peaks' peasants go in at night; lightning sets
+// every player's shelters alight; the sleepers come out at once and put the fires out (the
+// scripts' "Extinguish", then "Repair"); nobody is inside a burning shelter; once the fires are out
+// and it is still night, they go back in. Prints "UNITTEST ..." lines.
+void Test_LodgingFire()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("UNITTEST %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 99;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	ServerGameObject* own = server.findObject(1027);
+	const GameSet& gs = *server.gameSet;
+	const int strike = gs.actionSequences.names.getIndex("Damage Done By Direct Lightning");
+	const int burning = gs.aliases.names.getIndex("Burning Buildings");
+	if (!own || strike < 0 || burning < 0) {
+		printf("UNITTEST not set up\n");
+		printf("UNITTEST FAILED (1)\n");
+		return;
+	}
+	ServerEnvironment& env = server.environment;
+	env.settings.dayNight = true;
+	env.settings.dayLengthMin = 40; // (a long night: 13 minutes)
+	env.settings.peasantsSleep = true;
+	env.debugSet(server, "hour", 22.0f);
+	PeasantLodging& lg = env.lodging;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	auto run = [&](float seconds, const std::function<bool()>& until = nullptr) {
+		for (int step = 0; step < (int)(seconds * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			if (until && step % 50 == 0 && until())
+				return true;
+		}
+		return false;
+	};
+	auto onFire = [&]() {
+		int n = 0;
+		if (auto it = server.aliases.find(burning); it != server.aliases.end())
+			for (const auto& ref : it->second)
+				if (ServerGameObject* b = ref.getFrom<Server>(); b && !b->deleted)
+					n++;
+		return n;
+	};
+	auto isShelter = [](const std::string& n) {
+		for (const char* s : { "Houses", "Village", "Manor", "Keep", "Castle", "Palace" })
+			if (n.find(s) != std::string::npos && n.find("Foundation") == std::string::npos)
+				return true;
+		return false;
+	};
+	std::vector<SrvGORef> shelters;
+	std::function<void(ServerGameObject*)> collect = [&](ServerGameObject* o) {
+		for (const auto& [type, list] : o->children)
+			for (CommonGameObject* c : list) {
+				auto* u = (ServerGameObject*)c;
+				if (u->deleted)
+					continue;
+				if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && isShelter(u->blueprint->name))
+					shelters.emplace_back(u);
+				else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+					collect(u);
+			}
+	};
+	std::vector<ServerGameObject*> players;
+	for (const auto& [type, list] : server.getLevel()->children)
+		if (type.bpClass() == Tags::GAMEOBJCLASS_PLAYER)
+			for (CommonGameObject* c : list)
+				if (c->blueprint->name != "Neutral Player")
+					players.push_back((ServerGameObject*)c);
+	for (ServerGameObject* pl : players)
+		collect(pl);
+	// night: in
+	run(90.0f);
+	const int inside = lg.lodgedCount();
+	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
+	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// lightning on every shelter of the player's
+	for (auto& r : shelters)
+		if (ServerGameObject* b = r.get()) {
+			SrvScriptContext ctx(&server, b);
+			auto _ = ctx.change(ctx.sequenceExecutor, b);
+			gs.actionSequences[strike].run(&ctx);
+		}
+	check(onFire() > 0, "the shelters on fire (" + std::to_string(onFire()) + ")");
+	const int firesBefore = lg.stats.fires;
+	run(3.0f);
+	printf("UNITTEST 3 s after: %d inside, %d out to the fire\n", lg.lodgedCount(), lg.stats.fires - firesBefore);
+	check(lg.lodgedCount() == 0, "nobody inside a burning shelter (" + std::to_string(lg.lodgedCount()) + ")");
+	check(lg.stats.fires - firesBefore >= inside, "every sleeper out to the fire (" + std::to_string(lg.stats.fires - firesBefore) + " of " + std::to_string(inside) + ")");
+	int fighting = 0;
+	const int ext = gs.orders.names.getIndex("Extinguish");
+	std::function<void(ServerGameObject*)> count = [&](ServerGameObject* o) {
+		for (const auto& [type, list] : o->children)
+			for (CommonGameObject* c : list) {
+				auto* u = (ServerGameObject*)c;
+				if (u->deleted)
+					continue;
+				if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+					const Order* ord = u->orderConfig.getCurrentOrder();
+					fighting += ord && ext >= 0 && ord->blueprint == &gs.orders[ext];
+				}
+				else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+					count(u);
+			}
+	};
+	for (ServerGameObject* pl : players)
+		count(pl);
+	check(fighting >= inside, "putting the fires out (" + std::to_string(fighting) + " extinguishing)");
+	// the fires out, then back in (still night)
+	const bool out = run(240.0f, [&]() { return onFire() == 0; });
+	int standing = 0;
+	for (auto& r : shelters)
+		standing += r.get() && !r->deleted && !(r->flags & CommonGameObject::fTerminated);
+	printf("UNITTEST fires out: %d, at t=%.0f, %d of %d shelters standing\n", (int)out, server.timeManager.currentTime, standing, (int)shelters.size());
+	check(out, "the fires put out");
+	check(standing == (int)shelters.size(), "the shelters saved (" + std::to_string(standing) + ")");
+	run(90.0f);
+	const float daylight = ComputeSun(env.state.dayFraction, env.state.yearFraction, env.settings.seasons, env.state.cloudCover, 0.5f, env.settings.latitude).daylight;
+	printf("UNITTEST after: %d inside, hour %.1f, daylight %.2f\n", lg.lodgedCount(), env.state.dayFraction * 24.0f, daylight);
+	check(daylight < 0.5f, "still night");
+	check(lg.lodgedCount() >= inside / 2, "back asleep (" + std::to_string(lg.lodgedCount()) + ")");
+	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
+}
+
 // wkbai's timeline told as a chronicle (interface/ChronicleNarrator, redata/chronicle/english.txt):
 // the word file whole (every slot ten forms or more, every placeholder a word or a fact), every
 // kind of event as a paragraph, every named unit a link in it, the players' names as theirs,
@@ -9743,6 +9875,21 @@ void Test_HotKeys()
 	step(5);
 	order = peasant->orderConfig.getCurrentOrder();
 	check(order && order->patrolPoints.size() == 3, "Shift+R: a third point");
+	// saved and loaded, the patrol goes on (its points and the one headed for: a snapshot's guest
+	// played it as the others)
+	if (order) {
+		const std::string saveName = "Save_Games\\wkbai patrol";
+		const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
+		Server loaded;
+		loaded.loadSaveGame((saveName + ".sav").c_str());
+		ServerGameObject* again = loaded.findObject(peasant->id);
+		Order* o = again ? again->orderConfig.getCurrentOrder() : nullptr;
+		const bool same = o && o->id == order->id && o->patrolPoints.size() == order->patrolPoints.size() && o->patrolNext == order->patrolNext
+			&& std::equal(o->patrolPoints.begin(), o->patrolPoints.end(), order->patrolPoints.begin(), [](const Vector3& a, const Vector3& b) { return a.x == b.x && a.y == b.y && a.z == b.z; });
+		printf("UNITTEST patrol saved %d, loaded: %zu points, heading for %zu (saved %zu, %zu)\n", (int)saved,
+			o ? o->patrolPoints.size() : 0, o ? o->patrolNext : 0, order->patrolPoints.size(), order->patrolNext);
+		check(saved && same, "saved and loaded: the same patrol, heading for the same point");
+	}
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
@@ -17296,7 +17443,8 @@ void Test_BarbarianVillage()
 // player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
 // an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
 // host (client 0) orders any. Then out-of-range game text window and camera path numbers are
-// ignored. Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
+// ignored, a guest's button click counts only on a window shown to its player and a camera path's
+// end once for each time it was played (both kept in the save). Prints "GUESTORDERS" lines, then "GUESTORDERS all ok" or "GUESTORDERS FAILED".
 void Test_GuestOrders()
 {
 	LoadBCP("data.bcp");
@@ -17383,6 +17531,80 @@ void Test_GuestOrders()
 		check("out-of-range window and camera path numbers ignored", true);
 	}
 	{
+		// a window's button and a camera path's end: a guest's only for a window shown to its
+		// player and once for each path played for it (the sequence here sets its Gold)
+		const int gold = server.gameSet->items.names.getIndex("Gold");
+		GameSet& gs = const_cast<GameSet&>(*server.gameSet);
+		int win = -1;
+		for (size_t i = 0; i < gs.gameTextWindows.size() && win < 0; i++)
+			if (!gs.gameTextWindows[i].buttons.empty())
+				win = (int)i;
+		printf("GUESTORDERS the game set's %zu text windows (the first with a button: %d) and %zu camera paths\n", (size_t)gs.gameTextWindows.size(), win, (size_t)gs.cameraPaths.size());
+		// (the multiplayer game set has no camera paths: their ends checked where there are)
+		const bool paths = gs.cameraPaths.size() > 0;
+		if (gold < 0 || win < 0) {
+			check("a text window with a button in the game set", false);
+		}
+		else {
+			auto addMark = [&](ActionSequence& seq) {
+				GSFileParser gsf("SET_ITEM \"Gold\" FINDER_SELF CONSTANT 4321\n");
+				seq.actionList.emplace_back(ReadAction(gsf, gs));
+			};
+			ActionSequence& clickSeq = gs.gameTextWindows[win].buttons[0].onClickSequence;
+			ActionSequence unused;
+			ActionSequence& endSeq = paths ? gs.cameraPaths[0].postPlaySequence : unused;
+			addMark(clickSeq);
+			addMark(endSeq);
+			auto ran = [&](auto send) { me->setItem(gold, 0.0f); send(); const bool r = me->getItem(gold) == 4321.0f; me->setItem(gold, 0.0f); return r; };
+			auto click = [&](int client) { return ran([&] { NetPacketWriter m(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED); m.writeUint32((uint32_t)win); m.writeUint32(0); send(client, m); }); };
+			auto ended = [&](int client) { return ran([&] { NetPacketWriter m(NETSRVMSG_CAMERA_PATH_ENDED); m.writeUint32(0); send(client, m); }); };
+			const bool unshown = click(1);
+			server.showGameTextWindow(me, win);
+			const bool shown = click(1), again = click(1);
+			const std::string saved = server.aiSettingsText();
+			server.hideGameTextWindow(me, win);
+			const bool hidden = click(1), host = click(0);
+			printf("GUESTORDERS window clicks: not shown %d, shown %d, again %d, hidden %d, the host's %d\n", unshown, shown, again, hidden, host);
+			check("a guest clicks only a window its player is shown (the host any)", !unshown && shown && again && !hidden && host);
+			std::string savedPaths;
+			if (paths) {
+				const bool unplayed = ended(1);
+				server.playCameraPath(me, 0);
+				server.playCameraPath(me, 0);
+				savedPaths = server.aiSettingsText();
+				const bool first = ended(1), second = ended(1), third = ended(1);
+				printf("GUESTORDERS path ends: not played %d, played twice: %d %d %d\n", unplayed, first, second, third);
+				check("a guest ends a camera path once for each time it was played", !unplayed && first && second && !third);
+			}
+			else {
+				// the bookkeeping alone: no path played, no end taken; one played, its end owed
+				NetPacketWriter m(NETSRVMSG_CAMERA_PATH_ENDED);
+				m.writeUint32(0);
+				send(1, m);
+				const bool none = server.cameraPathsPlaying.empty();
+				server.playCameraPath(me, 0);
+				server.playCameraPath(me, 0);
+				savedPaths = server.aiSettingsText();
+				const bool owed = server.cameraPathsPlaying.count({ me->id, 0 }) && server.cameraPathsPlaying[{ me->id, 0 }] == 2;
+				server.cameraPathsPlaying.clear();
+				printf("GUESTORDERS no camera paths in the game set: none owed %d, two plays owed %d\n", none, owed);
+				check("camera path ends owed: one for each play", none && owed);
+			}
+			// kept in the save (a snapshot's joining guest answers as the others)
+			server.applyAiSettingsText(saved, false);
+			server.applyAiSettingsText(savedPaths, false);
+			const bool loadedClick = click(1);
+			const bool loadedEnd = server.cameraPathsPlaying.count({ me->id, 0 }) && server.cameraPathsPlaying[{ me->id, 0 }] == 2;
+			server.cameraPathsPlaying.clear();
+			server.textWindowsShown.clear();
+			const std::string w = "textWindows." + std::to_string(me->id) + "=" + std::to_string(win) + " ", p = "cameraPath." + std::to_string(me->id) + ".0=2";
+			printf("GUESTORDERS saved: %d %d, after loading: click %d, ends owed %d\n", saved.find(w) != std::string::npos, savedPaths.find(p) != std::string::npos, loadedClick, loadedEnd);
+			check("the windows shown and paths played saved and loaded", saved.find(w) != std::string::npos && savedPaths.find(p) != std::string::npos && loadedClick && loadedEnd);
+			clickSeq.actionList.pop_back();
+			endSeq.actionList.pop_back();
+		}
+	}
+	{
 		auto speed = [&](float s) {
 			NetPacketWriter msg(NETSRVMSG_CHANGE_GAME_SPEED);
 			msg.writeFloat(s);
@@ -17402,6 +17624,161 @@ void Test_GuestOrders()
 		NetPacketWriter formation(NETSRVMSG_CREATE_NEW_FORMATION);
 		send(2, formation);
 		check("a client with no player ends its music and makes a formation", true);
+	}
+	{
+		// impossible places from a guest (NaN, infinite, far off the map) for a move, a building,
+		// a patrol and a building's rally point: refused, and the game runs on with its unit on the map
+		const float qnan = std::numeric_limits<float>::quiet_NaN(), inf = std::numeric_limits<float>::infinity();
+		const Vector3 bad[] = { Vector3(qnan, 0.0f, 0.0f), Vector3(inf, 0.0f, inf), Vector3(1.0e30f, 0.0f, -1.0e30f),
+			Vector3(-50000.0f, 0.0f, 50000.0f), Vector3(10.0f, qnan, 10.0f) };
+		const GameObjBlueprint* manor = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Manor Foundation");
+		int stamped = 0, moved = 0;
+		for (const Vector3& v : bad) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)moveCmd);
+			msg.writeUint32(mine->id);
+			msg.writeUint8(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(0);
+			msg.writeVector3(v);
+			msg.writeVector3(v);
+			mine->orderConfig.cancelAllOrders();
+			const size_t ordersBefore = mine->orderConfig.orders.size();
+			send(1, msg);
+			moved += mine->orderConfig.orders.size() > ordersBefore ? 1 : 0;
+			NetPacketWriter stamp(NETSRVMSG_STAMPDOWN);
+			stamp.writeUint32(manor ? manor->getFullId() : 0);
+			stamp.writeUint32(me->id);
+			stamp.writeVector3(v);
+			stamp.writeUint8(0);
+			send(1, stamp);
+			stamped += server.clientInfos[1].lastStampdown ? 1 : 0;
+			NetPacketWriter patrol(NETSRVMSG_PATROL);
+			patrol.writeUint32(mine->id);
+			patrol.writeUint8(0);
+			patrol.writeVector3(v);
+			send(1, patrol);
+		}
+		server.timeManager.unpause();
+		server.timeManager.stepMs = 50;
+		for (int step = 0; step < 100; step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		const Vector3 p = mine->position;
+		const auto [w, h] = server.terrain ? server.terrain->getPlayableArea() : std::pair<float, float>(0.0f, 0.0f);
+		printf("GUESTORDERS impossible places: %d moves taken, %d buildings stamped; the unit at (%g, %g, %g) of %g x %g\n",
+			moved, stamped, p.x, p.y, p.z, w, h);
+		check("impossible places refused (moves, buildings, patrols), the unit still on the map",
+			moved == 0 && stamped == 0 && std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z)
+			&& p.x > -100.0f && p.z > -100.0f && p.x < w + 100.0f && p.z < h + 100.0f);
+	}
+	{
+		// a name with a line break, the allies' chat mark, spaces around and 200 two-byte letters:
+		// kept without them, 72 bytes, whole letters (CleanClientName)
+		std::string sent = "  Bad\nName\x01 ";
+		for (int i = 0; i < 200; i++)
+			sent += "\xC3\xA9";
+		std::string hello(1, (char)NETSRVMSG_LOBBY_HELLO);
+		hello += sent;
+		hello.push_back('\0');
+		server.lobbyHello(0, hello);
+		const std::string kept = server.clientInfos[0].name;
+		printf("GUESTORDERS a name sent as %zu bytes kept as %zu: %s\n", sent.size(), kept.size(), kept.substr(0, 12).c_str());
+		check("a name without control characters, at most 72 bytes of whole letters",
+			kept.size() <= 72 && kept.size() >= 70 && kept.rfind("BadName ", 0) == 0 && kept.find('\n') == std::string::npos
+			&& kept.find('\x01') == std::string::npos && (kept.size() - 8) % 2 == 0);
+	}
+	{
+		// a building's rally target: a target that isn't there (0, an id of nothing) refused (it
+		// crashed the host at its id); the place it was last seen at saved and loaded, though the
+		// target moved since (a snapshot's guest looked for a felled tree's replacement elsewhere)
+		ServerGameObject* building = nullptr;
+		for (CommonGameObject* c : server.idArray)
+			if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && !((ServerGameObject*)c)->deleted && ((ServerGameObject*)c)->getPlayer() == me) {
+				building = (ServerGameObject*)c;
+				break;
+			}
+		if (!building) {
+			check("a building of the guest's player", false);
+		}
+		else {
+			auto rally = [&](uint32_t target) {
+				NetPacketWriter m(NETSRVMSG_SET_BUILDING_SPAWNED_UNIT_ORDER_TO_TARGET);
+				m.writeValues(building->id, (uint32_t)moveCmd, target);
+				send(1, m);
+			};
+			const int before = building->spawnedUnitCommand;
+			rally(0);
+			rally(0xFFFFFF00u);
+			const bool refused = building->spawnedUnitCommand == before;
+			rally(theirs->id);
+			const bool set = building->spawnedUnitCommand == moveCmd && building->spawnedUnitTarget.objid == theirs->id;
+			const Vector3 seen = building->spawnedUnitTargetPlace;
+			const Vector3 was = theirs->position;
+			theirs->updatePosition(was + Vector3(20.0f, 0.0f, 20.0f));
+			// with them, an objective's marker and the human blueprint of a place an AI took over
+			// (kept in the save's players part, for a snapshot's guest too)
+			Server::ObjectiveMarker marker;
+			marker.kind = 2;
+			marker.x = 123.456f;
+			marker.z = 654.321f;
+			marker.object = building->id;
+			server.setObjectiveMarker(me, "Find the Lost Relic", marker);
+			const GameObjBlueprint* humanBp = theirPlayer->blueprint;
+			server.humanBlueprints[theirPlayer->id] = humanBp;
+			bool markerKept = false, humanKept = false;
+			const std::string saveName = "Save_Games\\wkbai rally";
+			const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
+			Vector3 loadedPlace(-1.0f, 0.0f, 0.0f);
+			{
+				Server loaded;
+				loaded.loadSaveGame((saveName + ".sav").c_str());
+				if (ServerGameObject* b = loaded.findObject(building->id))
+					loadedPlace = b->spawnedUnitTargetPlace;
+				auto m = loaded.objectiveMarkers.find({ me->id, "Find the Lost Relic" });
+				markerKept = m != loaded.objectiveMarkers.end() && m->second.kind == 2 && m->second.x == marker.x && m->second.z == marker.z
+					&& m->second.object == building->id && loaded.objectiveMarkers.size() == 1;
+				humanKept = loaded.humanBlueprints.count(theirPlayer->id) && loaded.humanBlueprints[theirPlayer->id]->getFullId() == humanBp->getFullId();
+			}
+			server.objectiveMarkers.clear();
+			server.humanBlueprints.clear();
+			printf("GUESTORDERS loaded: the marker %d, the human blueprint %d\n", markerKept, humanKept);
+			check("an objective's marker and a taken-over place's human blueprint saved and loaded", markerKept && humanKept);
+			Server::instance = &server;
+			theirs->updatePosition(was);
+			printf("GUESTORDERS rally: none and nothing refused %d, set %d; seen at (%g, %g), saved %d, loaded (%g, %g)\n",
+				refused, set, seen.x, seen.z, saved, loadedPlace.x, loadedPlace.z);
+			check("a rally target that isn't there refused; one there set", refused && set);
+			check("a rally target's place as seen, saved and loaded (the target moved since)",
+				saved && seen.x >= 0.0f && loadedPlace.x == seen.x && loadedPlace.y == seen.y && loadedPlace.z == seen.z);
+		}
+	}
+	{
+		// every command the game set has, sent by the guest for its own unit with a target and
+		// a place: an order without tasks (the stub "Patrol") crashed at its start, and a
+		// spawn order's first task was taken for a Spawn task unchecked
+		int taskless = 0, sent = 0;
+		const auto& cmds = server.gameSet->commands;
+		for (size_t i = 0; i < cmds.size(); i++)
+			if (cmds[i].order && cmds[i].order->tasks.empty())
+				taskless++;
+		bool threw = false;
+		ServerGameObject* unit = mine;
+		for (size_t i = 0; i < cmds.size() && unit && !unit->deleted; i++) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)i);
+			msg.writeUint32(unit->id);
+			msg.writeUint8((uint8_t)(i % 5)); // (3 and 4: no such assign mode)
+			msg.writeUint32(theirs->id);
+			const Vector3 to = unit->position + Vector3(5.0f, 0.0f, 5.0f);
+			msg.writeVector3(to);
+			msg.writeVector3(to);
+			try { send(1, msg); sent++; }
+			catch (...) { threw = true; printf("GUESTORDERS command %zu (%s) threw\n", i, cmds.getString(&cmds[i]).c_str()); break; }
+		}
+		printf("GUESTORDERS %d commands sent for the guest's unit, %d of the game set's with an order without tasks\n", sent, taskless);
+		check("any command for its own unit, an order without tasks too, without a crash", !threw);
 	}
 	printf("GUESTORDERS %s\n", all ? "all ok" : "FAILED");
 	fflush(stdout);
@@ -17877,8 +18254,9 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MillBonus, "Mill bonus: four farmers and four woodcutters on 4 Peaks for 400 s, then the same with a Windmill and a Sawmill beside the Manor on their side; more food and wood with the mills"},
 {Test_Climate, "Climate: the map's climate from its latitude and tiles (the classes, classic unchanged, the seasons' shares, forest rain and damped floods, the annual flood, the save line, the originals' latitudes), games on 4 Peaks in the Arctic and the monsoon, the Great River's annual flood and fertile land, every original map's climate"},
 {Test_DiagonalCliffs, "Diagonal cliffs: wkbai's own maps cut each tile along the diagonal that fits, so diagonal cliffs are drawn straight; the game's heights as drawn, a cliff top's cut corners walkable and cliffs still barriers, the flat halves with the level ground's picture; originals unchanged"},
-{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
+{Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored; a rally target that is not there refused, its place saved; every command for its own unit without a crash"},
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
+{Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
 };
 
 void LaunchTest()
@@ -17906,6 +18284,7 @@ void LaunchTest()
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
+		{ "LodgingFire", Test_LodgingFire },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

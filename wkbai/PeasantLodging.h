@@ -16,6 +16,9 @@
 //   inside they are hidden and can't be hurt (disabled, as a garrison). They can be selected
 //   again once they leave for work. A shelter falling below a tenth of its structural integrity,
 //   or gone, lets its sleepers out to the next one.
+// - A shelter on fire (the scripts' "Burning Buildings") wakes its sleepers and those on the way
+//   in: they put it out and repair it (the scripts' "Extinguish", then "Repair"), then go back in
+//   if it is still night, else to the work they left. Nobody goes into a burning shelter.
 // - The walks are sped up (up to 2x) so that they take at most 5% of the day.
 // Once a game second from ServerEnvironment::update, without random numbers (the departures are
 // spread by a hash of the unit's id), saved in the save file's environment section.
@@ -34,7 +37,9 @@ struct GameObjBlueprint;
 struct EnvironmentSettings;
 struct EnvironmentState;
 
-enum LodgeState : uint8_t { LODGE_NONE = 0, LODGE_GOING = 1, LODGE_INSIDE = 2, LODGE_WAITING = 3, LODGE_RETURNING = 4 };
+// (LODGE_FIRE: a lodger fighting its shelter's fire, the lodging's own record only: the unit itself is
+// LODGE_RETURNING, awake and free to take orders)
+enum LodgeState : uint8_t { LODGE_NONE = 0, LODGE_GOING = 1, LODGE_INSIDE = 2, LODGE_WAITING = 3, LODGE_RETURNING = 4, LODGE_FIRE = 5 };
 
 // set while the lodging gives a lodger its orders: OrderConfiguration::assignOrder refuses every
 // other order to a peasant going in, inside or waiting (Order.cpp)
@@ -57,7 +62,7 @@ struct PeasantLodging {
 	void afterLoad(Server& server);
 
 	// for the tests (test 30's AITEST lines)
-	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0; } stats;
+	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0, alarms = 0, fires = 0; } stats;
 	bool trace = false;
 
 private:
@@ -83,5 +88,8 @@ private:
 	void depart(Server& server, ServerGameObject* p, Lodger& l, const std::vector<ServerGameObject*>& shelters, float now, bool keepWork);
 	void lodge(ServerGameObject* p, Lodger& l, float now);
 	void wake(Server& server, ServerGameObject* p, Lodger& l, float now);
+	void fight(Server& server, ServerGameObject* p, Lodger& l, ServerGameObject* shelter, float now);
+	bool usable(ServerGameObject* b) const;
+	std::vector<uint32_t> burningNow;      // this second's burning buildings, by id in order
 	float commuteSpeed(float distance) const;
 };
