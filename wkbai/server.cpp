@@ -361,6 +361,11 @@ void Server::loadSaveGame(const char * filename)
 		if (auto fc = j.find("fc"); fc != j.end())
 			obj->formationController.loadText(fc->dump());
 		obj->formationPace = j.value("fp", 1.0f);
+		obj->movementController.m_searchFailed = j.value("sf", false);
+		for (const auto& e : j.value("fa", nlohmann::json::array()))
+			for (Order& order : obj->orderConfig.orders)
+				if (e.is_number_integer() && order.id == e.get<int>())
+					order.finishAfterTask = true;
 		if (auto lw = j.find("lw"); lw != j.end() && lw->is_array() && lw->size() == 4) {
 			obj->lastWalkAnim = (*lw)[0].get<int>();
 			obj->lastWalkAnimStart = (*lw)[1].get<float>();
@@ -392,6 +397,7 @@ void Server::loadSaveGame(const char * filename)
 						continue;
 					task->resumedUnchecked = t.value("ru", false);
 					task->shortWalks = t.value("sw", 0);
+					task->failedSearches = t.value("fs", 0);
 					task->loadedArrived = t.value("la", task->loadedArrived);
 					task->nextMoveAttempt = t.value("nm", 0.0f);
 					if (auto ap = t.find("ap"); ap != t.end()) {

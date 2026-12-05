@@ -17642,6 +17642,26 @@ void Test_GuestOrders()
 			server.setObjectiveMarker(me, "Find the Lost Relic", marker);
 			const GameObjBlueprint* humanBp = theirPlayer->blueprint;
 			server.humanBlueprints[theirPlayer->id] = humanBp;
+			// and a unit's order that ends with its running task (another waiting behind an
+			// uninterruptible loop), its task's failed searches in a row, and a search that found
+			// no way at the step's end (its task hears of it at the next step)
+			ServerGameObject* worker = nullptr;
+			for (CommonGameObject* c : server.idArray)
+				if (ServerGameObject* o = (ServerGameObject*)c; o && !o->deleted && !o->orderConfig.orders.empty()
+					&& o->orderConfig.orders.front().getCurrentTask()) {
+					worker = o;
+					break;
+				}
+			int workerOrder = -1, workerTask = -1;
+			if (worker) {
+				Order& o = worker->orderConfig.orders.front();
+				workerOrder = o.id;
+				workerTask = o.getCurrentTask()->id;
+				o.finishAfterTask = true;
+				o.getCurrentTask()->failedSearches = 3;
+				worker->movementController.m_searchFailed = true;
+			}
+			bool workerKept = false;
 			bool markerKept = false, humanKept = false;
 			const std::string saveName = "Save_Games\\wkbai rally";
 			const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
@@ -17655,7 +17675,26 @@ void Test_GuestOrders()
 				markerKept = m != loaded.objectiveMarkers.end() && m->second.kind == 2 && m->second.x == marker.x && m->second.z == marker.z
 					&& m->second.object == building->id && loaded.objectiveMarkers.size() == 1;
 				humanKept = loaded.humanBlueprints.count(theirPlayer->id) && loaded.humanBlueprints[theirPlayer->id]->getFullId() == humanBp->getFullId();
+				if (ServerGameObject* w = worker ? loaded.findObject(worker->id) : nullptr) {
+					workerKept = w->movementController.m_searchFailed;
+					bool found = false;
+					for (Order& o : w->orderConfig.orders)
+						if (o.id == workerOrder)
+							for (auto& t : o.tasks)
+								if (t->id == workerTask) {
+									found = true;
+									workerKept = workerKept && o.finishAfterTask && t->failedSearches == 3;
+								}
+					workerKept = workerKept && found;
+				}
 			}
+			if (worker) {
+				worker->orderConfig.orders.front().finishAfterTask = false;
+				worker->orderConfig.orders.front().getCurrentTask()->failedSearches = 0;
+				worker->movementController.m_searchFailed = false;
+			}
+			printf("GUESTORDERS loaded: unit %u's order ending with its task, its failed searches and its failed search %d\n", worker ? worker->id : 0, (int)workerKept);
+			check("an order ending with its task, a task's failed searches and a failed search saved and loaded", workerKept);
 			server.objectiveMarkers.clear();
 			server.humanBlueprints.clear();
 			printf("GUESTORDERS loaded: the marker %d, the human blueprint %d\n", markerKept, humanKept);

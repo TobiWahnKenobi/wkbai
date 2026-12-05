@@ -562,6 +562,7 @@ bool Server::saveGame(const char* filename)
 					nlohmann::json t = nlohmann::json::object();
 					if (task->resumedUnchecked) t["ru"] = true;
 					if (task->shortWalks) t["sw"] = task->shortWalks;
+					if (task->failedSearches) t["fs"] = task->failedSearches;
 					if (task->loadedArrived) t["la"] = true;
 					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
 					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
@@ -599,6 +600,15 @@ bool Server::saveGame(const char* filename)
 				}
 			if (!patrols.empty())
 				j["p"] = patrols;
+			// the orders that end with their running task, another order waiting behind an
+			// uninterruptible loop (Order::finishAfterTask; a loaded one cycled on and the order
+			// behind it never came)
+			nlohmann::json finishing = nlohmann::json::array();
+			for (const Order& order : obj->orderConfig.orders)
+				if (order.finishAfterTask)
+					finishing.push_back(order.id);
+			if (!finishing.empty())
+				j["fa"] = finishing;
 			// a building's rally target's place as last seen (SpawnTask::onUpdate): where a new
 			// unit looks for another tree once the target is felled; the loading took the target's
 			// place then, or the building's with the target gone (a snapshot's guest picked
@@ -613,6 +623,10 @@ bool Server::saveGame(const char* filename)
 					j["fc"] = nlohmann::json::parse(fc);
 			if (obj->formationPace != 1.0f)
 				j["fp"] = obj->formationPace;
+			// a search that found no way at the step's end (MovementController::runPathSearches):
+			// the unit's task hears of it at the next step (Order.cpp, takeSearchFailed)
+			if (obj->movementController.m_searchFailed)
+				j["sf"] = true;
 			// a walk stopped under half a second ago (ServerGameObject::stopMovement): a walk
 			// starting again goes on from its phase, not from its first frame
 			if (obj->lastWalkStop >= 0.0f && timeManager.currentTime - obj->lastWalkStop < 0.5f)
