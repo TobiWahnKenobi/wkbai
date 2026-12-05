@@ -16221,6 +16221,55 @@ void Test_LockstepSnapshot()
 			s.simulate();
 		show(s, "after ");
 	};
+	// "formation" (default on; false, or WKB_SNAP_NO_FORMATION=1: off): 15 Men At Arms of the first
+	// player put in a Line beside one of its units 150 steps before the save and sent 60 m towards
+	// the map's middle: saved while they form up and march, the snapshot needs their places, their
+	// paces and the march's track (FormationController::saveText; without them the loaded game
+	// differed 9 steps after the save)
+	const bool withFormation = cfg.value("formation", true) && !getenv("WKB_SNAP_NO_FORMATION");
+	auto addFormation = [&step](Server& s) {
+		const GameSet& gs = *s.gameSet;
+		ServerGameObject* own = s.findObject(1027);
+		const GameObjBlueprint* foot = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Man At Arms");
+		const int lineCmd = gs.commands.names.getIndex("Line"), moveCmd = gs.commands.names.getIndex("Move");
+		ServerGameObject* beside = nullptr;
+		// (its unit or building of the lowest id)
+		if (own)
+			for (const auto& [id, cobj] : s.idmap) {
+				ServerGameObject* c = (ServerGameObject*)cobj;
+				if (c && !c->deleted && c->getPlayer() == own && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
+					|| c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) && (!beside || c->id < beside->id))
+					beside = c;
+			}
+		if (!own || !foot || !beside || lineCmd < 0 || moveCmd < 0 || gs.objBlueprints[Tags::GAMEOBJCLASS_FORMATION].size() == 0) {
+			printf("SNAPSHOT FAILED (no formation set up: player %d, Man At Arms %d, a unit or building of its own %d, Line %d, Move %d)\n",
+				(int)(own != nullptr), (int)(foot != nullptr), (int)(beside != nullptr), lineCmd, moveCmd);
+			return false;
+		}
+		std::vector<ServerGameObject*> men;
+		for (int i = 0; i < 15; i++)
+			men.push_back(s.spawnObject(foot, own, MovementController::nearestValidPosition(foot, beside->position + Vector3(-15.0f + (i % 5) * 4.0f, 0, 12.0f + (i / 5) * 4.0f)), Vector3(0, 0, 0)));
+		ServerGameObject* f = s.spawnObject(&gs.objBlueprints[Tags::GAMEOBJCLASS_FORMATION][0], own, {}, {});
+		Vector3 sum;
+		for (ServerGameObject* u : men) {
+			sum += u->position;
+			u->setParent(f);
+		}
+		f->setPosition(sum / (float)men.size());
+		f->sendEvent(Tags::PDEVENT_ON_SPAWN);
+		gs.commands[lineCmd].execute(f, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		for (int i = 0; i < 5; i++)
+			step(s);
+		ServerGameObject* line = men[0]->getParent();
+		const auto area = s.terrain->getPlayableArea();
+		const Vector3 middle(area.first * 0.5f, 0, area.second * 0.5f);
+		const Vector3 to = MovementController::nearestValidPosition(foot, line->position + (middle - line->position).normal2xz() * 60.0f);
+		if (line->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION)
+			gs.commands[moveCmd].execute(line, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to);
+		printf("SNAPSHOT formation %s %u of %zu at (%.0f, %.0f) to (%.0f, %.0f)\n", line->blueprint->name.c_str(), line->id, men.size(),
+			line->position.x, line->position.z, to.x, to.z);
+		return true;
+	};
 	const char* dump = getenv("WKB_STATE_DUMP");
 	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
 	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
@@ -16230,8 +16279,11 @@ void Test_LockstepSnapshot()
 		a.applyAiSettingsText(aiText);
 		a.timeManager.stepMs = 20;
 		a.timeManager.unpause();
-		for (int i = 0; i < at; i++)
+		for (int i = 0; i < at; i++) {
+			if (withFormation && i == std::max(0, at - 150) && !addFormation(a))
+				return false;
 			step(a);
+		}
 		// (saved the second time too, to another file: as the first, should a save change anything)
 		const bool saved = a.saveGame(hashes ? midSave.c_str() : (midSave + ".again.sav").c_str());
 		for (int i = 0; i <= steps; i++) {
@@ -18109,7 +18161,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
-{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way (a formation of 15 forming up and marching off), loaded in another server, both played on with the same hash at every step"},
 {Test_Tides, "Ebb and tide: two highs a game day, springs at new moon and neaps at the quarters, the high water later by the natural moon, the settings' text; on 3 Isles the tide's map and report, a flat walkable at low water and blocked at high, a spearman cut off by the flood (harmed, swimming out), a cog aground, the save, off again"},
 {Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},

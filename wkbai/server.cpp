@@ -358,6 +358,15 @@ void Server::loadSaveGame(const char * filename)
 		obj->movementController.m_walksStarted = j.value("w", 0u);
 		if (auto rp = j.find("rp"); rp != j.end())
 			obj->spawnedUnitTargetPlace = v3(*rp);
+		if (auto fc = j.find("fc"); fc != j.end())
+			obj->formationController.loadText(fc->dump());
+		obj->formationPace = j.value("fp", 1.0f);
+		if (auto lw = j.find("lw"); lw != j.end() && lw->is_array() && lw->size() == 4) {
+			obj->lastWalkAnim = (*lw)[0].get<int>();
+			obj->lastWalkAnimStart = (*lw)[1].get<float>();
+			obj->lastWalkAnimSpeed = (*lw)[2].get<float>();
+			obj->lastWalkStop = (*lw)[3].get<float>();
+		}
 		for (const auto& e : j.value("p", nlohmann::json::array())) {
 			if (!e.is_array() || e.size() != 3 || !e[2].is_array())
 				continue;
