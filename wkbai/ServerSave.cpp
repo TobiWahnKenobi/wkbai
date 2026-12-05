@@ -67,7 +67,7 @@ namespace {
 	{
 		auto starts = [&](const char* prefix) { return line.rfind(prefix, 0) == 0; };
 		if (starts("finished.") || starts("aiScript.") || starts("chatPersonality.") || starts("diplomacyWindow.")
-			|| starts("textWindows.") || starts("cameraPath."))
+			|| starts("textWindows.") || starts("cameraPath.") || starts("objectiveMarker.") || starts("humanBlueprint."))
 			return 1;
 		if (starts("disguise.") || starts("fogReveal."))
 			return 2;

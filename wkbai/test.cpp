@@ -17580,7 +17580,18 @@ void Test_GuestOrders()
 			const Vector3 seen = building->spawnedUnitTargetPlace;
 			const Vector3 was = theirs->position;
 			theirs->updatePosition(was + Vector3(20.0f, 0.0f, 20.0f));
-			const std::string saveName = "Save_Games\wkbai rally";
+			// with them, an objective's marker and the human blueprint of a place an AI took over
+			// (kept in the save's players part, for a snapshot's guest too)
+			Server::ObjectiveMarker marker;
+			marker.kind = 2;
+			marker.x = 123.456f;
+			marker.z = 654.321f;
+			marker.object = building->id;
+			server.setObjectiveMarker(me, "Find the Lost Relic", marker);
+			const GameObjBlueprint* humanBp = theirPlayer->blueprint;
+			server.humanBlueprints[theirPlayer->id] = humanBp;
+			bool markerKept = false, humanKept = false;
+			const std::string saveName = "Save_Games\\wkbai rally";
 			const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
 			Vector3 loadedPlace(-1.0f, 0.0f, 0.0f);
 			{
@@ -17588,7 +17599,15 @@ void Test_GuestOrders()
 				loaded.loadSaveGame((saveName + ".sav").c_str());
 				if (ServerGameObject* b = loaded.findObject(building->id))
 					loadedPlace = b->spawnedUnitTargetPlace;
+				auto m = loaded.objectiveMarkers.find({ me->id, "Find the Lost Relic" });
+				markerKept = m != loaded.objectiveMarkers.end() && m->second.kind == 2 && m->second.x == marker.x && m->second.z == marker.z
+					&& m->second.object == building->id && loaded.objectiveMarkers.size() == 1;
+				humanKept = loaded.humanBlueprints.count(theirPlayer->id) && loaded.humanBlueprints[theirPlayer->id]->getFullId() == humanBp->getFullId();
 			}
+			server.objectiveMarkers.clear();
+			server.humanBlueprints.clear();
+			printf("GUESTORDERS loaded: the marker %d, the human blueprint %d\n", markerKept, humanKept);
+			check("an objective's marker and a taken-over place's human blueprint saved and loaded", markerKept && humanKept);
 			Server::instance = &server;
 			theirs->updatePosition(was);
 			printf("GUESTORDERS rally: none and nothing refused %d, set %d; seen at (%g, %g), saved %d, loaded (%g, %g)\n",

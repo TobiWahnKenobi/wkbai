@@ -104,10 +104,13 @@ void Server::loadSaveGame(const char * filename)
 	// the disguises and fog reveals (<save>.ai.txt "disguise.<id>", "fogReveal.<n>")
 	disguises.clear();
 	fogReveals.clear();
-	// the interface switches and the objectives' markers (not saved: a loaded game starts with
-	// the interface on, whatever window would have switched it on again)
+	// the interface switches (not saved: a loaded game starts with the interface on, whatever
+	// window would have switched it on again), the objectives' markers and the human blueprints
+	// of the places AI Generals took over (<save>.ai.txt "objectiveMarker.<id>", "humanBlueprint.<id>")
 	interfaceDisabled.clear();
 	objectiveMarkers.clear();
+	humanBlueprints.clear();
+	humanBlueprintIds.clear();
 	// the save's parts: a wkbai save file's sections, or an original save game or level (and an
 	// older wkbai save's side files)
 	// a wkbai map folder (MapFolder.h, "Save_Games\<name>.wkbai" as the skirmish list names it): the
@@ -494,6 +497,11 @@ void Server::loadSaveGame(const char * filename)
 	for (size_t i = 0; i < clientPlayerObjects.size(); i++)
 		if (clientPlayerObjects[i])
 			clientPlayerObjects[i]->clientIndex = i;
+	// the human blueprints of the places AI Generals took over, now that the game set is loaded
+	for (const auto& [id, full] : humanBlueprintIds)
+		if (const GameObjBlueprint* bp = gameSet ? gameSet->getBlueprint(full) : nullptr)
+			humanBlueprints[id] = bp;
+	humanBlueprintIds.clear();
 	// the buildings' orders for their spawned units (PARAM_BLOCK): their targets' places, and to
 	// their owners (the rally flag)
 	{
@@ -1071,6 +1079,19 @@ std::string Server::aiSettingsText() const
 	}
 	for (const auto& [key, owed] : cameraPathsPlaying)
 		text += "cameraPath." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + std::to_string(owed) + "\n";
+	// the objectives' markers on the players' minimaps: "objectiveMarker.<player id>=<kind> <x> <z>
+	// <object> <entry>" (the entry last: its name may have spaces), and the human blueprints of the
+	// players an AI General took over: "humanBlueprint.<player id>=<blueprint full id>" (a human
+	// taking the place back plays the blueprint it had; a loaded game, a snapshot's guest too,
+	// knew none and gave it "Human Player")
+	for (const auto& [key, m] : objectiveMarkers) {
+		char buf[160];
+		snprintf(buf, sizeof(buf), "objectiveMarker.%u=%u %.9g %.9g %u ", key.first, (unsigned)m.kind, m.x, m.z, m.object);
+		text += buf + key.second + "\n";
+	}
+	for (const auto& [id, bp] : humanBlueprints)
+		if (bp)
+			text += "humanBlueprint." + std::to_string(id) + "=" + std::to_string(bp->getFullId()) + "\n";
 	for (const auto& [key, state] : diplomacyWindows)
 		text += "diplomacyWindow." + std::to_string(key.first) + "." + std::to_string(key.second) + "=" + (state.first ? "1 " : "0 ") + state.second + "\n";
 	// the disguises: "disguise.<object id>=<blueprint full id> <subtype> <appearance> <unmasked for ids...>"
@@ -1175,6 +1196,28 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 			const int owed = atoi(line.c_str() + eq + 1);
 			if (dot != std::string::npos && owed > 0)
 				cameraPathsPlaying[{ id, atoi(name.c_str() + dot + 1) }] = std::min(owed, 64);
+			continue;
+		}
+		if (name.rfind("objectiveMarker.", 0) == 0) {
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 16, nullptr, 10);
+			unsigned kind = 0, object = 0;
+			float x = 0.0f, z = 0.0f;
+			int used = 0;
+			if (id && sscanf(line.c_str() + eq + 1, "%u %f %f %u %n", &kind, &x, &z, &object, &used) >= 4 && kind && used > 0) {
+				ObjectiveMarker m;
+				m.kind = (uint8_t)kind;
+				m.x = x;
+				m.z = z;
+				m.object = object;
+				objectiveMarkers[{ id, line.substr(eq + 1 + used) }] = m;
+			}
+			continue;
+		}
+		if (name.rfind("humanBlueprint.", 0) == 0) {
+			// (by its full id until the game set is there: a save's settings come before it)
+			const uint32_t id = (uint32_t)strtoul(name.c_str() + 15, nullptr, 10);
+			if (id)
+				humanBlueprintIds[id] = (uint32_t)strtoul(line.c_str() + eq + 1, nullptr, 10);
 			continue;
 		}
 		if (name.rfind("diplomacyWindow.", 0) == 0) {

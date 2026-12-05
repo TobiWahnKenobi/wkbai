@@ -564,6 +564,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void sendModsTo(int clientIndex);
 	// the players a human whose client left played, before an AI General took them over
 	std::map<uint32_t, const GameObjBlueprint*> humanBlueprints;
+	// those of a save's settings by full id, found once its game set is loaded (loadSaveGame)
+	std::map<uint32_t, uint32_t> humanBlueprintIds;
 	// a running game's state, for a guest who joins it: every object with what the clients
 	// know of it, the diplomacy, the aliases, the levelled ground, the time
 	void sendStateTo(NetLink* link);
