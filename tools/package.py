@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_URL = 'https://github.com/TobiWahnKenobi/wkbai'
 
 # vcpkg ports in the release (their licence: vcpkg_installed/<triplet>/share/<port>/copyright)
-VCPKG_PORTS = ('sdl3', 'openal-soft', 'mpg123', 'fmt', 'lua', 'bzip2', 'enet', 'nlohmann-json', 'sol2', 'stb', 'md4c', 'lunasvg', 'plutovg')
+VCPKG_PORTS = ('sdl3', 'openal-soft', 'mpg123', 'fmt', 'lua', 'bzip2', 'enet', 'libsodium', 'nlohmann-json', 'sol2', 'stb', 'md4c', 'lunasvg', 'plutovg')
 
 # Diligent and the libraries it links in: (licence file in DiligentCore's source, name in licenses/)
 DILIGENT_LICENSES = (
@@ -83,6 +83,10 @@ def main():
 
     files = [(exe, 'wkbai.exe')]
     files += [(dll, dll.name) for dll in sorted(build.glob('*.dll'))]
+    # the spectator relay (relay/), built beside the game: build/relay/<config>/wkbai-relay.exe
+    relay = build_root / 'relay' / build.name / 'wkbai-relay.exe'
+    if relay.exists():
+        files.append((relay, 'wkbai-relay.exe'))
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))

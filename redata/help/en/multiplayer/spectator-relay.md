@@ -1,0 +1,74 @@
+---
+title: The spectator relay
+ids: [multiplayer/spectator-relay, mechanic/spectator-relay, ui/frontend/mphost/settings/spectatorMode#watching-through-a-relay, ui/frontend/mphost/settings/spectatorDelay#the-delay, ui/frontend/mpguest/watch-relay#watching, ui/frontend/multiplayer/watch-relay#watching, option/spectatorRelay#the-hosts-settings, option/spectatorRelayKey#the-hosts-settings]
+parent: options
+order: 62
+---
+
+# The spectator relay
+
+A spectator relay is a small program, `wkbai-relay`, that passes a game on to its spectators. The host sends the game to the relay once; the relay sends it to every spectator, up to 200. The host's connection and computer carry no more for 200 spectators than for one.
+
+The relay shows the game **late**: by two minutes at first. So a player can't open a second copy of wkbai as a spectator, or ask a friend who watches, to see where the enemy is now.
+
+## Watching through a relay
+
+In the host's lobby, with **Allow spectators** on, the button beside **at most** chooses where spectators watch:
+
+- **Spectators: as guests** (at first): they join the host as guests do, up to 12. They see the game live.
+- **Spectators: through the relay**: they watch on the relay set in the host's [Options > Online](../options/online.md#spectator-relay), up to 200, and late by **the delay**. Guests of the host can't watch then; the host's places screen sends them to the relay instead.
+
+When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds.
+
+## The delay
+
+**Delay: 120 s** (at first): how far behind the players the spectators see the game. Click it to step through 0, 30, 60, 120, 180, 300 and 600 seconds. With 0 a spectator sees the game live, which the lobby warns about.
+
+The host's computer keeps the game back for that long before it sends anything to the relay. So even whoever runs the relay never sees the game live. When the game ends, the host sends the last minutes at once, and the relay holds them back for the rest of the delay: the spectators see the end too.
+
+## Watching
+
+A spectator can watch a game on a relay in three ways:
+
+- In **Multiplayer > Find Games**, select a running game that says "(relay)" in its players column, and click **Watch game**.
+- Join the host: the places screen shows **Watch through the relay** instead of **Watch the game**.
+- Type `relay address/game id` into **Host address** (for example `relay.example.org/k7mq2xpa`) and click **Watch (relay)**. The host's computer shows the game id once the game is on the relay.
+
+If the game has a spectator password, type it into **Password** first. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
+
+A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
+
+## Passwords
+
+The host has two passwords on the Multiplayer screen:
+
+- **Password**: what players must give. Empty: anyone may play.
+- **Spectators**: what spectators must give (empty: the same as Password). A guest who gives it, and not the players' password, may only watch: they get no position in the lobby and no place in a running game. This works in both modes.
+
+The relay never gets the password, only a check value made from it, and a spectator's computer proves it knows the password without sending it.
+
+## The host's settings
+
+In [Options > Online](../options/online.md#spectator-relay):
+
+- **Spectator relay**: the relay's address, with `:port` if it isn't 1235.
+- **Spectator relay key**: the key its operator gives you. A relay with no key takes any host.
+
+## Running a relay
+
+`wkbai-relay` runs on Windows, Linux and macOS and needs none of the game's files. Start it with:
+
+```
+wkbai-relay --port 1235 --key <a long random text>
+```
+
+or put the settings into `relay.json` beside it:
+
+```
+{ "port": 1235, "key": "<a long random text>", "maxGames": 50,
+  "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4 }
+```
+
+It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
+
+> wkbai: the spectator relay is wkbai's own.

@@ -1318,6 +1318,9 @@ local SETTINGS = {
 	barbarianTribes = 0, teamPlacement = 0, resourcePoints = 2500, victoryPointLimit = 10000, valhallaModeFood = 20000,
 	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, recordGame = 0,
 	aiTakeOver = 1, allowSpectators = 0, maxSpectators = 4, modPolicy = 0, buildPolicy = 1, allowAgents = 1,
+	-- spectators as the host's guests (0) or through the spectator relay (1, Options > Online),
+	-- which shows them the game so many seconds late
+	spectatorMode = 0, spectatorDelay = 120, relaySnapshotEvery = 5,
 	pauseMinutes = 5, pauseWindowMinutes = 30, -- each player's pause time in every window of game time
 	-- wkbai's ministry AI (Ministries.h): an AI General a government of departments; chosen per
 	-- AI position on the players tab (aiKinds), sent as these two (ministrySettingsFromSlots)
@@ -1548,12 +1551,35 @@ local function settingsTab()
 			request("skirmish_setting", "allowAgents=" .. s.allowAgents)
 		end
 		if s.allowSpectators ~= 0 then
+			-- how many: up to 12 as the host's guests, up to 200 through the relay
+			local most = s.spectatorMode ~= 0 and 200 or 12
+			s.maxSpectators = math.min(most, s.maxSpectators)
 			drawText(FONT_LIST, X(520), Y(988), "at most", WHITE, S)
 			local down = stepperButton("Minus", "maxSpectators-", X(610), Y(970), L(52))
-			if down > 0 then s.maxSpectators = math.max(1, s.maxSpectators - down) end
+			if down > 0 then s.maxSpectators = math.max(1, s.maxSpectators - down * (s.maxSpectators > 20 and 10 or 1)) end
 			centredText(FONT_LIST, tostring(math.floor(s.maxSpectators)), X(666), Y(970), L(80), L(52), WHITE)
 			local up = stepperButton("Plus", "maxSpectators+", X(750), Y(970), L(52))
-			if up > 0 then s.maxSpectators = math.min(12, s.maxSpectators + up) end
+			if up > 0 then s.maxSpectators = math.min(most, s.maxSpectators + up * (s.maxSpectators >= 20 and 10 or 1)) end
+			-- where they watch: as the host's guests, or through the spectator relay (the host's
+			-- Options > Online), so many seconds late
+			local relaySet = getOptionText("spectatorRelay") ~= ""
+			if button(s.spectatorMode ~= 0 and "Spectators: through the relay" or "Spectators: as guests", X(820), Y(980), L(300), L(34), true, false, FE_Help.idsFor(nil, "spectatorMode")) then
+				s.spectatorMode = (s.spectatorMode ~= 0) and 0 or 1
+				request("skirmish_setting", "spectatorMode=" .. s.spectatorMode)
+			end
+			if s.spectatorMode ~= 0 then
+				local DELAYS = { 0, 30, 60, 120, 180, 300, 600 }
+				local function nextDelay(v) for _, x in ipairs(DELAYS) do if x > v then return x end end return DELAYS[1] end
+				if button("Delay: " .. s.spectatorDelay .. " s", X(1130), Y(980), L(240), L(34), true, false, FE_Help.idsFor(nil, "spectatorDelay")) then
+					s.spectatorDelay = nextDelay(s.spectatorDelay)
+					request("skirmish_setting", "spectatorDelay=" .. s.spectatorDelay)
+				end
+				if not relaySet then
+					drawText(FONT_LIST, X(820), Y(1020), "No spectator relay set (Options > Online)", 0xFF5050FF, S)
+				elseif s.spectatorDelay == 0 then
+					drawText(FONT_LIST, X(820), Y(1020), "No delay: a spectator sees the game live", 0xFF5050FF, S)
+				end
+			end
 		end
 	end
 end
@@ -2233,7 +2259,8 @@ local function drawLobby(multiplayer)
 			if not placed then unplaced[#unplaced + 1] = g.id end
 		end
 		local s = skirmish.settings
-		local watching = s.allowSpectators ~= 0 and s.maxSpectators or 0
+		-- (through a relay nobody watches as a guest: the unplaced are turned away)
+		local watching = (s.allowSpectators ~= 0 and s.spectatorMode == 0) and math.min(12, s.maxSpectators) or 0
 		for i = watching + 1, #unplaced do excess[#excess + 1] = unplaced[i] end
 		sendLobbyState()
 		offerRow(X(28), Y(1033))
@@ -2360,7 +2387,7 @@ Screens.mpguest = {
 			-- the game is running: a place an AI plays or whose human left, or watching
 			drawText(FONT_TEXT, X(32), Y(140), lines[1] or "", YELLOW, S)
 			drawText(FONT_LIST, X(32), Y(180), "Choose a place in the game:", WHITE, S)
-			local row, watch = 0, 0
+			local row, watch, relay = 0, 0, nil
 			for i = 2, #lines do
 				local kind, name, colour, team, id = string.match(lines[i], "^(%a)|(.-)|(%d+)|(%d+)|(%d+)$")
 				if kind == "A" or kind == "D" then
@@ -2375,11 +2402,19 @@ Screens.mpguest = {
 				end
 				local n = string.match(lines[i], "^S|(%d+)$")
 				if n then watch = tonumber(n) end
+				local relayAddress, relayGame = string.match(lines[i], "^R|(.-)|(.*)$")
+				if relayAddress then relay = { address = relayAddress, game = relayGame } end
 			end
 			if row == 0 then drawText(FONT_LIST, X(32), Y(210), "No place is free.", GREY, S) end
 			if watch > 0 then
 				if button("Watch the game", X(32), Y(940), L(300), L(28)) then request("take_seat", "0") end
 				drawText(FONT_LIST, X(350), Y(946), watch .. " spectator place" .. (watch == 1 and "" or "s") .. " free", GREY, S)
+			elseif relay then
+				-- the host sends its spectators to a relay: this game's id there, a few minutes late
+				if button("Watch through the relay", X(32), Y(940), L(300), L(28), true, nil, FE_Help.idsFor(nil, "watch-relay")) then
+					request("watch_relay", relay.address .. "\t" .. relay.game)
+				end
+				drawText(FONT_LIST, X(350), Y(946), "The game is shown some time late (" .. relay.address .. ")", GREY, S)
 			end
 		elseif state ~= "" then
 			drawText(FONT_TEXT, X(32), Y(140), lines[1] or "", YELLOW, S)
@@ -3180,6 +3215,8 @@ Screens.mpload = {
 }
 
 local mpName, mpAddress, mpPassword = { text = "" }, { text = "" }, { text = "", masked = true }
+-- the spectators' own password (a field of mpPassword's: the main chunk has no local to spare)
+mpPassword.spectators = { text = "", masked = true }
 local mpState = { tab = 1, saves = { selected = 0, scroll = 0 } }
 
 -- The games to join: one list, the local network's first, then each matchmaking service's under
@@ -3238,7 +3275,7 @@ local function drawGameList(x, y, w, h)
 			end
 			local c = joinable and YELLOW or GREY
 			local players = game.players .. " / " .. game.places
-			if game.allowSpectators then players = players .. "  +" .. game.spectators .. " watch" end
+			if game.allowSpectators then players = players .. "  +" .. game.spectators .. " watch" .. (game.relay ~= "" and " (relay)" or "") end
 			local cells = {
 				game.name, game.map, players, game.password and "locked" or "",
 				game.versionOk and game.mods or "other version",
@@ -3313,12 +3350,18 @@ Screens.multiplayer = {
 		-- a game created with a password takes only guests who give it (empty: anyone)
 		drawText(FONT_LIST, X(1030), Y(972), "Password", WHITE, S)
 		textField(mpPassword, X(1130), Y(966), L(300), L(28), "", 32)
+		-- a hosted game's spectators may have a password of their own (empty: the players'); a
+		-- guest who gives it may only watch
+		drawText(FONT_LIST, X(1030), Y(1012), "Spectators", WHITE, S)
+		mpPassword.spectators.hint = "the same"
+		textField(mpPassword.spectators, X(1130), Y(1006), L(300), L(28), "", 32)
 		local name = string.match(mpName.text, "^%s*(.-)%s*$")
 		local function remember()
 			request("player_name", name)
 			request("join_address", mpAddress.text)
 			request("host_password", mpPassword.text)
 			request("join_password", mpPassword.text)
+			request("spectator_password", mpPassword.spectators.text)
 		end
 		if button(T("FRONT_END_MULTIPLAYER_BUTTON_CREATE"), X(1468), Y(1052), L(210), L(24), chosen ~= nil and name ~= "" and mpState.tab ~= 3) then
 			remember()
@@ -3341,6 +3384,19 @@ Screens.multiplayer = {
 			if (button("Join game", X(1032), Y(1052), L(210), L(24), canJoin, nil, FE_Help.idsFor(nil, "join")) or activated) and canJoin then
 				remember()
 				request("join_listing", listed.key)
+			end
+			-- a running game whose spectators go to a relay: watched there
+			local canWatch = listed ~= nil and name ~= "" and listed.game.relay ~= "" and listed.game.running and listed.game.versionOk
+			if button("Watch game", X(814), Y(1052), L(210), L(24), canWatch, nil, FE_Help.idsFor(nil, "watch-relay")) and canWatch then
+				remember()
+				request("watch_relay", listed.game.relay .. "\t" .. listed.game.relayGame)
+			end
+		else
+			-- "<relay address>/<game id>" in the address field: watched through that relay
+			local relayAddress, relayGame = string.match(mpAddress.text, "^%s*([^/%s]+)/([%w_%-]+)%s*$")
+			if button("Watch (relay)", X(1032), Y(1052), L(210), L(24), relayAddress ~= nil and name ~= "", nil, FE_Help.idsFor(nil, "watch-relay")) and relayAddress and name ~= "" then
+				remember()
+				request("watch_relay", relayAddress .. "\t" .. relayGame)
 			end
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(1697), Y(1052), L(210), L(24)) then pop() end
@@ -3584,7 +3640,8 @@ Screens.options = {
 				-- an entry line, written into the setting as it is typed; the hint while empty
 				local state = optionsState.texts[o.id]
 				if not state then
-					state = { text = getOptionText(o.id) }
+					-- (a key or a password shows as stars)
+					state = { text = getOptionText(o.id), masked = o.secret }
 					optionsState.texts[o.id] = state
 				end
 				local fx, fy, fw, fh = cx, ry + L(8), L(700), L(34)
@@ -3598,7 +3655,7 @@ Screens.options = {
 				if state.text == "" then
 					drawText(FONT_TEXT, fx + L(14), ty, o.hint, GREY, S)
 				elseif not enabled then
-					drawText(FONT_TEXT, fx + L(8), ty, state.text, GREY, S)
+					drawText(FONT_TEXT, fx + L(8), ty, o.secret and string.gsub(state.text, "[%z\1-\127\194-\244][\128-\191]*", "*") or state.text, GREY, S)
 				end
 			elseif o.type == "choice" then
 				local index = math.floor(v + 0.5)

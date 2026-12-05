@@ -28,6 +28,7 @@ struct MenuOption {
 	std::function<void(const std::string&)> setText;
 	std::string hint;                           // TEXT: shown while it is empty
 	int maxLength = 64;                         // TEXT
+	bool secret = false;                        // TEXT: shown as stars (a key, a password)
 	std::function<bool()> enabled;             // optional: greyed out when false
 	bool needsRestart = false;                 // takes effect after restarting wkbre2
 };

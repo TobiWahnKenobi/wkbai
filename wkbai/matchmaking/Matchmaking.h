@@ -35,6 +35,9 @@ struct GameListing {
 	int players = 0, places = 0;  // humans in the game, the level's positions
 	int spectators = 0, maxSpectators = 0;
 	bool allowSpectators = false;
+	// the spectator relay the host sends the game to (its "address:port") and the game's id there
+	// ("" none: spectators are the host's guests)
+	std::string relayAddress, relayGame;
 	bool password = false;        // guests have to give one
 	bool running = false;         // a game in progress (joinable: free places, spectators), else the lobby
 	std::string version;          // MatchmakingGameVersion() of the host

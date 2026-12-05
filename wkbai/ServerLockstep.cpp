@@ -8,6 +8,7 @@
 #include "util/util.h"
 #include "util/StriCompare.h"
 #include "gameset/gameset.h"
+#include "RelayProtocol.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -15,6 +16,13 @@
 #include <filesystem>
 
 std::map<std::string, std::string> FingerprintParts(const std::string& text); // server.cpp
+
+// the relay program has the game's message types as numbers (it doesn't include network.h)
+static_assert(Relay::CLI_TEST == NETCLIMSG_TEST && Relay::CLI_GAME_SET_FILE == NETCLIMSG_GAME_SET_FILE
+	&& Relay::CLI_JOIN_REFUSED == NETCLIMSG_JOIN_REFUSED && Relay::CLI_LOCKSTEP == NETCLIMSG_LOCKSTEP
+	&& Relay::CLI_MAP_OFFER == NETCLIMSG_MAP_OFFER && Relay::CLI_MAP_FILE == NETCLIMSG_MAP_FILE && Relay::TO_GUEST == NETCLIMSG_RELAY
+	&& Relay::SRV_TEST == NETSRVMSG_TEST && Relay::SRV_LOCKSTEP == NETSRVMSG_LOCKSTEP && Relay::SRV_MAP_STATE == NETSRVMSG_MAP_STATE
+	&& Relay::TO_RELAY == NETSRVMSG_RELAY, "relay/RelayProtocol.h's message types differ from network.h's");
 
 namespace {
 
@@ -256,6 +264,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		p.begun = true;
 		p.heardAt = Ticks();
 	}
+	// the spectator relay (spectatorMode 1): connected now, it joins as a spectator
+	relayHostStart();
 	// without guests it goes at once
 	ln.started = std::none_of(ln.peers.begin(), ln.peers.end(), [](const LockNet::Peer& p) { return p.begun && !p.gone; });
 	printf("LOCKSTEP host: the start sent to %zu guests\n", ln.peers.size());
@@ -280,6 +290,8 @@ void Server::lockstepClientsJson(nlohmann::json& b)
 void Server::lockstepSendJoins()
 {
 	LockNet& ln = *lockNet;
+	// the spectator relay's fresh snapshot, when it asked for one
+	relaySendJoins();
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.begun || p.gone || !p.link)
 			continue;
@@ -292,53 +304,18 @@ void Server::lockstepSendJoins()
 		nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
 		mine["you"] = p.id;
 		mine["catchUp"] = true;
-		// the game as it is, when a save of it plays the same game (else every turn so far); a
-		// few steps waited for the orders being spread to be done
-		// (a Lua AI's state is saved only by its saveState and loadState)
-		bool luaAI = false;
-		for (const auto& [player, script] : aiScripts)
-			if (!script.empty())
-				if (ServerGameObject* po = findObject(player)) {
-					bool saveable = true;
-					po->aiController.luaStateText(&saveable);
-					luaAI |= !saveable;
-				}
-		uint32_t& waited = ln.snapshotWait[p.id];
+		// the spectator relay: its spectators watch (their client has no player)
+		if (p.relay)
+			mine["watch"] = true;
+		// the game as it is, when a save of it plays the same game (else every turn so far)
 		std::string snapshot;
-		uint32_t snapshotMs = 0; // (the game stands still while it is saved)
-		if (ln.snapshotJoins && !luaAI && !replay) {
-			if (!pendingCommands.empty() && waited < 500) {
-				waited++;
-				continue;
-			}
-			if (pendingCommands.empty()) {
-				const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
-				std::error_code ec;
-				std::filesystem::create_directories(dir, ec);
-				const std::filesystem::path file = dir / "join.sav";
-				const uint32_t savingFrom = Ticks();
-				if (saveGame(PathToUtf8(file).c_str())) {
-					snapshotMs = Ticks() - savingFrom;
-					std::ifstream in(file, std::ios::binary);
-					snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-				}
-			}
-		}
+		const uint32_t savingFrom = Ticks();
+		if (lockstepSnapshot(p.id, mine, snapshot) < 0)
+			continue;
+		const uint32_t snapshotMs = Ticks() - savingFrom; // (the game stands still while it is saved)
 		const size_t firstTurn = snapshot.empty() ? 0 : ln.step;
-		if (!snapshot.empty()) {
-			ln.snapshotAt = ln.step;
-			mine["snapshot"] = true;
-			mine["snapshotStep"] = ln.step;
-			mine["psTime"] = timeManager.psCurrentTime;
-			mine["timeSpeed"] = timeManager.timeSpeed;
-			mine["paused"] = timeManager.paused;
-			mine["recorded"] = recording != nullptr;
-			mine["peers"] = ln.applied;
-			mine["ai"] = aiSettingsText();
-			mine["startFile"] = true;
-			lockstepClientsJson(mine);
+		if (!snapshot.empty())
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
-		}
 		else if (mine.value("startFile", false))
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
@@ -364,6 +341,53 @@ void Server::lockstepSendJoins()
 		else
 			printf("LOCKSTEP host: guest %u (client %zu) gets the game at step %u (%zu kB, saved in %u ms) and %zu turns\n", p.id, index, ln.step, snapshot.size() / 1024, snapshotMs, sent);
 	}
+}
+
+int Server::lockstepSnapshot(uint32_t peerId, nlohmann::json& mine, std::string& snapshot)
+{
+	LockNet& ln = *lockNet;
+	// (a Lua AI's state is saved only by its saveState and loadState)
+	bool luaAI = false;
+	for (const auto& [player, script] : aiScripts)
+		if (!script.empty())
+			if (ServerGameObject* po = findObject(player)) {
+				bool saveable = true;
+				po->aiController.luaStateText(&saveable);
+				luaAI |= !saveable;
+			}
+	if (!ln.snapshotJoins || luaAI || replay)
+		return 0;
+	// a few steps waited for the orders being spread to be done
+	uint32_t& waited = ln.snapshotWait[peerId];
+	if (!pendingCommands.empty()) {
+		if (waited < 500) {
+			waited++;
+			return -1;
+		}
+		return 0;
+	}
+	const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+	std::error_code ec;
+	std::filesystem::create_directories(dir, ec);
+	const std::filesystem::path file = dir / "join.sav";
+	if (!saveGame(PathToUtf8(file).c_str()))
+		return 0;
+	std::ifstream in(file, std::ios::binary);
+	snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	if (snapshot.empty())
+		return 0;
+	ln.snapshotAt = ln.step;
+	mine["snapshot"] = true;
+	mine["snapshotStep"] = ln.step;
+	mine["psTime"] = timeManager.psCurrentTime;
+	mine["timeSpeed"] = timeManager.timeSpeed;
+	mine["paused"] = timeManager.paused;
+	mine["recorded"] = recording != nullptr;
+	mine["peers"] = ln.applied;
+	mine["ai"] = aiSettingsText();
+	mine["startFile"] = true;
+	lockstepClientsJson(mine);
+	return 1;
 }
 
 void Server::lockstepGuestSnapshot(const nlohmann::json& begin)
@@ -412,6 +436,7 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	ln.hashEvery = std::max(1u, begin.value("hashEvery", 10u));
 	ln.realtime = begin.value("realtime", true);
 	ln.caughtUp = !begin.value("catchUp", false);
+	ln.watch = begin.value("watch", false);
 	// (a client that came or went while the host loaded: the clients as the start has them)
 	std::vector<uint32_t> peers;
 	for (const auto& id : begin.value("peers", nlohmann::json::array()))
@@ -550,6 +575,27 @@ void Server::lockstepCompare(uint32_t peerIndex, uint32_t step)
 	p.hashes.erase(theirs);
 }
 
+void Server::lockstepCheckHostHash(uint32_t step)
+{
+	LockNet& ln = *lockNet;
+	auto theirs = ln.hostHashes.find(step);
+	auto mine = ln.hashes.find(step);
+	if (theirs == ln.hostHashes.end() || mine == ln.hashes.end() || ln.stopped)
+		return;
+	const uint64_t host = theirs->second;
+	ln.hostHashes.erase(theirs);
+	ln.hostHashesCompared++;
+	if (mine->second != host) {
+		char text[240];
+		snprintf(text, sizeof(text), "out of sync with the host at step %u (this computer's state %016llx, the host's %016llx): join it again from the Multiplayer menu",
+			step, (unsigned long long)mine->second, (unsigned long long)host);
+		lockstepStop(step, text, true);
+		return;
+	}
+	if (ln.hostHashesCompared % 150 == 0)
+		printf("LOCKSTEP spectator at step %u: %llu host hashes compared, all the same\n", ln.step, (unsigned long long)ln.hostHashesCompared);
+}
+
 void Server::lockstepDropOutOfSync()
 {
 	LockNet& ln = *lockNet;
@@ -643,6 +689,13 @@ void Server::lockstepHostNetwork()
 			p.heardAt = now;
 			const char kind = packet.data[1];
 			Reader r{ packet.data, 2 };
+			// the spectator relay: only its keep-alive is read (how far it has the turns); nothing of
+			// it goes into a turn, it is never waited for, its hashes are never compared
+			if (p.relay) {
+				if (kind == 'A')
+					p.played = std::max(p.played, r.u32());
+				continue;
+			}
 			if (kind == 'C') {
 				// (with the filter network() has for the host's own: a guest with no player only talks)
 				const uint8_t type = packet.data.size() > 2 ? (uint8_t)packet.data[2] : 0;
@@ -755,6 +808,16 @@ void Server::lockstepGuestNetwork()
 	}
 	for (int n = 0; n < 5000 && ln.hostLink->available(); n++) {
 		const NetPacket packet = ln.hostLink->receive();
+		// the host's state hash, through the spectator relay
+		if (packet.data.size() >= 14 && (uint8_t)packet.data[0] == NETCLIMSG_RELAY && packet.data[1] == 'H' && ln.watch) {
+			Reader r{ packet.data, 2 };
+			const uint32_t step = r.u32();
+			ln.hostHashes[step] = r.u64();
+			while (ln.hostHashes.size() > 4000)
+				ln.hostHashes.erase(ln.hostHashes.begin());
+			lockstepCheckHostHash(step);
+			continue;
+		}
 		if (packet.data.size() < 2 || (uint8_t)packet.data[0] != NETCLIMSG_LOCKSTEP)
 			continue;
 		const char kind = packet.data[1];
@@ -848,6 +911,9 @@ uint32_t Server::lockstepLeadAllowed(const LockNet::Peer& p) const
 	// word back): at most 5 s of it more (one that says nothing: no new round trips, the lead
 	// as it was)
 	const LockNet& ln = *lockNet;
+	// nor does the spectator relay
+	if (p.relay)
+		return 1u << 30;
 	// a spectator holds nobody back: it plays the turns as fast as it can when behind
 	if (const int index = clientIndexOf(p.link); index >= 0 && (size_t)index < clientInfos.size() && clientInfos[index].spectator)
 		return 1u << 30;
@@ -887,6 +953,13 @@ void Server::lockstepPlayTurn()
 						link = p.link;
 				// (its lobby, its place, then its start: lockstepPlayTurn below)
 				addClientNow(link ? link : ln.nullLink());
+				// the spectator relay: no lobby, it watches at once
+				for (const LockNet::Peer& p : ln.peers)
+					if (p.id == peer && p.relay && !clientInfos.empty()) {
+						clientInfos.back().spectator = true;
+						clientInfos.back().awaitingState = false;
+						clientInfos.back().name = "Spectator relay";
+					}
 			}
 			else if (peer == ln.me) {
 				// nothing of the game until it has caught up (then the whole state: lockstepTick)
@@ -938,9 +1011,19 @@ void Server::lockstepPlayTurn()
 		ln.hashes[ln.step] = hash;
 		if (ln.hashes.size() > 4000)
 			ln.hashes.erase(ln.hashes.begin());
-		if (ln.host)
+		if (ln.host) {
 			for (size_t k = 0; k < ln.peers.size(); k++)
 				lockstepCompare((uint32_t)k, ln.step);
+			// the spectator relay passes the host's hash on: its spectators check theirs
+			std::string h = Head(NETCLIMSG_RELAY, 'H');
+			PutU32(h, ln.step);
+			PutU64(h, hash);
+			for (const LockNet::Peer& p : ln.peers)
+				if (p.relay && p.begun && !p.gone && p.link)
+					p.link->send(NetPacket(h));
+		}
+		else if (ln.watch)
+			lockstepCheckHostHash(ln.step);
 	}
 	// the step, as tick() has it: paused, one without moving the clock; the time locked by the
 	// scripts (LOCK_TIME), none
@@ -979,6 +1062,7 @@ void Server::lockstepTick()
 	const uint32_t elapsed = ln.lastTicks ? std::min(now - ln.lastTicks, 250u) : 0u;
 	ln.lastTicks = now;
 	if (ln.host) {
+		relayHostTick();
 		lockstepHostNetwork();
 		lockstepWaitCheck(now);
 		lockstepDropOutOfSync();
@@ -991,7 +1075,7 @@ void Server::lockstepTick()
 		// ("lockstepSaveOnHostLeft", on)
 		// (this computer can't tell the host leaving from its own connection dropping: "Join again"
 		// tries the host, a host still playing takes it back as one dropped)
-		std::string reason = "the host left the game, or this computer lost its connection to it";
+		std::string reason = ln.watch ? "the spectator relay's connection was lost" : "the host left the game, or this computer lost its connection to it";
 		// a game that is over (someone won, or every human's game is over): nothing to play on
 		bool over = std::any_of(finishedPlayers.begin(), finishedPlayers.end(), [](const auto& f) { return f.second == 1; });
 		if (!over) {
@@ -1008,7 +1092,7 @@ void Server::lockstepTick()
 			lockstepStop(ln.step, "the game is over and the host left it");
 			return;
 		}
-		if (!ln.host && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
+		if (!ln.host && !ln.watch && ln.started && ln.caughtUp && g_settings.value("lockstepSaveOnHostLeft", true)) {
 			const std::time_t now = std::time(nullptr);
 			char stamp[32] = "";
 			if (const std::tm* t = std::localtime(&now))
@@ -1107,6 +1191,8 @@ void Server::lockstepTick()
 		auto at = std::find(ln.applied.begin(), ln.applied.end(), ln.me);
 		if (at != ln.applied.end() && (size_t)(at - ln.applied.begin()) < clientLinks.size()) {
 			const size_t index = at - ln.applied.begin();
+			if (ln.watch && index < clientInfos.size())
+				clientInfos[index].spectator = true;
 			clientLinks[index] = ln.localLink;
 			sendStateTo(ln.localLink);
 			if (ServerGameObject* player = index < clientPlayerObjects.size() ? clientPlayerObjects[index].get() : nullptr) {

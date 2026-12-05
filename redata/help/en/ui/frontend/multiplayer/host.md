@@ -43,7 +43,9 @@ On at first: when a guest leaves a running game, an AI General takes over their 
 
 ## Allow spectators
 
-Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4. Spectators see the whole map and read the chat to every player; what they write goes to the other spectators only.
+Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4 (up to 200 through a relay). Spectators see the whole map and read the chat to every player; what they write goes to the other spectators only.
+
+**Spectators: as guests** or **through the relay** chooses where they watch: as your guests, live, or on a [spectator relay](../../../multiplayer/spectator-relay.md), which shows them the game late (**Delay**) and carries them instead of your computer. The **Spectators** password on the Multiplayer screen lets people watch without letting them play ([passwords](../../../multiplayer/spectator-relay.md#passwords)).
 
 ## Pause time
 

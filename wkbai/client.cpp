@@ -6,6 +6,9 @@
 #include "AgentInput.h"
 #include "BuildIdentity.h"
 #include "client.h"
+#include "RelayProtocol.h"
+#include "matchmaking/Matchmaking.h"
+#include <nlohmann/json.hpp>
 #include "util/LoadingProgress.h"
 #include "WaterDesign.h"
 #include <filesystem>
@@ -247,6 +250,26 @@ void Client::tick()
 			uint8_t type = br.readUint8();
 			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
 			// after it is for its server
+			// the spectator relay: its challenge (the password's proof answers it), its welcome
+			if (type == NETCLIMSG_RELAY) {
+				const char kind = packet.data.size() > 1 ? packet.data[1] : 0;
+				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES) {
+					const std::string nonce = packet.data.substr(2, Relay::NONCE_BYTES);
+					const std::string salt = Relay::FromHex(packet.data.c_str() + 2 + Relay::NONCE_BYTES);
+					std::string proof(Relay::PROOF_BYTES, '\0');
+					if (!salt.empty())
+						proof = Relay::PasswordProof(Relay::PasswordVerifier(relayPassword, salt), nonce, relayGame);
+					serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'p') + proof));
+				}
+				else if (kind == 'w') {
+					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
+					relayWelcomed = true;
+					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
+					printf("Client: watching %s through the spectator relay, %u s late\n", relayGame.c_str(), relayDelay);
+					chatMessages.push_back("Watching through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+				}
+				continue;
+			}
 			if (type == NETCLIMSG_LOCKSTEP) {
 				if (packet.data.size() > 2 && packet.data[1] == 'B')
 					lockstepBegin = packet.data.substr(2);
@@ -1473,6 +1496,17 @@ void Client::tick()
 		}
 		dbgNumMessagesInCurrentSec += dbgNumMessagesPerTick;
 	}
+}
+
+void Client::sendRelayHello(const std::string& game, const std::string& name) {
+	nlohmann::json j;
+	j["protocol"] = Relay::PROTOCOL;
+	j["net"] = MatchmakingGameVersion();
+	j["game"] = game;
+	j["name"] = name.substr(0, 72);
+	relayGame = game;
+	relayWelcomed = false;
+	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
 
 void Client::sendLobbyHello(const std::string& name, const std::string& password) {
