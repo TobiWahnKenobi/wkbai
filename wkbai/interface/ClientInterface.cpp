@@ -76,8 +76,31 @@
 #include "../util/LoadingProgress.h"
 #include "../Wind.h"
 #include "../Tide.h"
+#include "../imgui/imgui_internal.h"
 
 static std::string PauseClock(uint32_t ms); // m:ss (below)
+
+// The HUD's own text and marks (the wind gauge, the FPS line, the lockstep wait, a refused
+// placement): a window under all the others that takes no input. They were on ImGui's foreground
+// list, which would now lie over the in-game menu (FrontEnd draws it in a window of its own,
+// under the help window, play test 13).
+static ImDrawList* HudLayer()
+{
+	static int frame = -1;
+	static ImDrawList* dl = nullptr;
+	if (frame != ImGui::GetFrameCount() || !dl) {
+		frame = ImGui::GetFrameCount();
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(vp->Pos);
+		ImGui::SetNextWindowSize(vp->Size);
+		ImGui::Begin("##hudlayer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground
+			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus);
+		ImGui::BringWindowToDisplayBack(ImGui::GetCurrentWindow());
+		dl = ImGui::GetWindowDrawList();
+		ImGui::End();
+	}
+	return dl;
+}
 
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
@@ -1654,7 +1677,7 @@ void ClientInterface::drawStampdownRefusal()
 						font = std::move(candidate);
 				}
 	}
-	ImDrawList* dl = ImGui::GetForegroundDrawList();
+	ImDrawList* dl = HudLayer();
 	const float s = g_uiScale;
 	const float textW = font ? font->measure(stampdownRefusal) * s : ImGui::CalcTextSize(stampdownRefusal.c_str()).x;
 	const float textH = font ? font->height * s : ImGui::GetFontSize();
@@ -2543,7 +2566,7 @@ void ClientInterface::drawWindGauge()
 	// (its reading below kept on the screen)
 	const float textHalf = std::max(ImGui::CalcTextSize("WSW 30 m/s").x, ImGui::CalcTextSize(WindSpeedName(g_wind.speed)).x) * 0.5f;
 	const ImVec2 c(io.DisplaySize.x - std::max(r, textHalf) - 14.0f * scale, 150.0f * scale);
-	ImDrawList* dl = ImGui::GetForegroundDrawList();
+	ImDrawList* dl = HudLayer();
 	// the camera's frame on the ground: up on the screen is where it looks
 	Vector3 f(client->camera.direction.x, 0.0f, client->camera.direction.z);
 	f = f.sqlen2xz() > 1e-6f ? f.normal2xz() : Vector3(0, 0, 1);
@@ -5907,7 +5930,7 @@ void ClientInterface::iter()
 	if (lockstepWaiting && client->getLevel())
 		if (const std::string text = lockstepWaiting(); !text.empty()) {
 			// under the top panel, in the middle
-			ImDrawList* fg = ImGui::GetForegroundDrawList();
+			ImDrawList* fg = HudLayer();
 			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
 			const ImVec2 pos(std::floor((ImGui::GetIO().DisplaySize.x - size.x) * 0.5f), 120.0f);
 			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
@@ -5945,7 +5968,7 @@ void ClientInterface::iter()
 		const FrameStats::Summary ft = g_frameStats.summarize();
 		char text[96];
 		snprintf(text, sizeof(text), "%d FPS  %.2f ms (p99 %.2f)", framesPerSecond, ft.avgMs, ft.p99Ms);
-		ImDrawList* fg = ImGui::GetForegroundDrawList();
+		ImDrawList* fg = HudLayer();
 		// below the top panel, under the game speed's line (ClientUIScript.lua: at y 88)
 		const ImVec2 pos(12.0f, 88.0f + ImGui::GetFontSize() + 10.0f);
 		const ImVec2 size = ImGui::CalcTextSize(text);
