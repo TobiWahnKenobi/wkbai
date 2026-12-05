@@ -1320,7 +1320,18 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// (a dry spell never takes a river below a trickle, 0.25 m: its shallow streams had broken
 	// into pools and stopped short of a fall's lip, the user's play test 9 of 17.9, 2026-12-01)
 	if (weatherRise < 0)
-		weatherRise = max(weatherRise, -max(Depth - 0.25, 0));
+		// (over the ground as drawn: the tessellated bed, smoothed, lies higher than the corners'
+		// own, and a stream sunk by its raw depth had stopped short of a sea fall's lip, a dry
+		// gap in it, the user's play test 12 of 17.9, 2026-12-05: "Gap in river")
+		weatherRise = max(weatherRise, -max(min(Depth, Pos.y - ground) - 0.25, 0));
+	// (a river, the flow map's alpha, sinks 0.3 m at most: a full metre down its flat reaches while
+	// its sloped ones kept their level had left a dry stretch of bed just above a sea fall's lip)
+	if (weatherRise < 0) {
+		uint fw, fh;
+		flowTexture.GetDimensions(fw, fh);
+		const float river = flowTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(fw, fh) - 1), 0)).a;
+		weatherRise = max(weatherRise, lerp(weatherRise, -0.3, river));
+	}
 	// (and no higher than the ground at the edge of the water drawn round it holds, backwaterTexture's
 	// b: risen over a stream's low banks where no flood land lies beside it, the water had ended at
 	// its quads' sides, rectangles down the rapids and steps along the banks; a flood whose land
@@ -4735,7 +4746,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_PIXEL, "cloudTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "shadowTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "blobTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_PIXEL | tessStages, "flowTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "flowTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL | tessStages, "seaTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "rapidsTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL | tessStages, "coastTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -5924,12 +5935,13 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 		// in low tide")
 		constexpr int GAP = 3;
 		std::vector<int> dist((size_t)W * H, -1), dry((size_t)W * H, 0);
-		std::vector<float> from((size_t)W * H, 0.0f);
+		std::vector<float> from((size_t)W * H, 0.0f), fromLevel((size_t)W * H, 0.0f);
 		std::deque<int> queue;
 		for (uint32_t i = 0; i < W * H; i++)
 			if (data[i * 2] > 0.0f && terrain->getTile((int)(i % W), (int)(i / W))->fullOfWater) {
 				dist[i] = 0;
 				from[i] = data[i * 2];
+				fromLevel[i] = terrain->getTile((int)(i % W), (int)(i / W))->waterLevel;
 				queue.push_back((int)i);
 			}
 		while (!queue.empty()) {
@@ -5948,6 +5960,13 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 				const bool wet = terrain->getTile(q[0], q[1])->fullOfWater;
 				if (!wet && dry[i] >= GAP)
 					continue;
+				// (only water about at the sea's level, never up a fall: the river 50 m over a sea
+				// fall's foot had fallen with the tide, its last stretch short of the lip a dry bed,
+				// the user's play test 12 of 17.9, 2026-12-05: "Gap in river")
+				if (wet ? std::fabs(terrain->getTile(q[0], q[1])->waterLevel - fromLevel[i]) > 2.0f
+						: terrain->getVertex(q[0], q[1]) > fromLevel[i] + 3.0f)
+					continue;
+				fromLevel[j] = fromLevel[i];
 				dry[j] = wet ? 0 : dry[i] + 1;
 				dist[j] = dist[i] + 1;
 				from[j] = from[i];
