@@ -50,6 +50,8 @@ A level made for another game set, or for a mod that isn't on, can give its obje
 - **An order the game set doesn't have** is left out.
 - **A task it doesn't have** is replaced by the order's own task where there is one, else left out.
 
+An order with no tasks at all, which a mod's game set could define, is refused when it is given.
+
 Each one writes a line starting with `WARNING:` to the game's log (the console window, see [the log](../troubleshooting.md#the-log)), with the object and the name. If a map behaves oddly, look there first: it often means a mod the map needs is off ([the Mods screen](../ui/frontend/mods.md)).
 
 ## Load order
