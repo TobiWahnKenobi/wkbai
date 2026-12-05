@@ -552,7 +552,8 @@ std::vector<uint8_t> FloodRisingWater(const Terrain* t)
 
 // (FloodRiseScale's walk: each tile's steps from the open sea, -1 beyond its reach, and the sea's
 // level it was reached from)
-static constexpr int FLOOD_SEA_REACH = 16;
+static constexpr int FLOOD_SEA_REACH = 32;
+static constexpr int FLOOD_SEA_CALM = 8; // (steps from the sea where water at its level takes none of the rise)
 static constexpr float FLOOD_SEA_HEIGHT = 4.0f;
 static void FloodSeaWalk(const Terrain* t, std::vector<int>& steps, std::vector<float>& level)
 {
@@ -588,13 +589,19 @@ static void FloodSeaWalk(const Terrain* t, std::vector<int>& steps, std::vector<
 }
 
 // the share of the rise at a tile steps from the sea, its water (or ground) h over the sea's level
+// (none within FLOOD_SEA_CALM steps at the sea's level: the channels of a river's delta, at the
+// sea's level and not the sea's own tiles, had taken up to half the rise, their floods pools on
+// the beaches beside the bays, standing over the falling tide, the user's play test 11 of 17.9,
+// 2026-12-05: "Why is there still flood water on the coast without a river?????")
 static float FloodSeaShare(int steps, float h, float seaLevel)
 {
 	if (steps < 0)
 		return 1.0f;
-	return std::max((float)steps / (float)FLOOD_SEA_REACH, std::clamp((h - seaLevel) / FLOOD_SEA_HEIGHT, 0.0f, 1.0f));
+	return std::max(std::clamp((float)(steps - FLOOD_SEA_CALM) / (float)(FLOOD_SEA_REACH - FLOOD_SEA_CALM), 0.0f, 1.0f),
+		std::clamp((h - seaLevel) / FLOOD_SEA_HEIGHT, 0.0f, 1.0f));
 }
 
+static constexpr float FLOOD_CLIFF_DROP = 8.0f;
 std::vector<FloodLand> FindFloodLand(const Terrain* t)
 {
 	std::vector<FloodLand> out;
@@ -651,6 +658,12 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 				if (!rising[(size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge])
 					continue;
 				const float lvl = t->getPlayableTile(ax, az)->waterLevel;
+				// (nor from water that takes no rise, at the sea's level beside it: FloodSeaShare)
+				{
+					const size_t wi = (size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge;
+					if (FloodSeaShare(seaSteps[wi], lvl, seaLevel[wi]) < 0.05f)
+						continue;
+				}
 				if (fits(i, lvl) && lvl > level[i]) {
 					level[i] = lvl;
 					steps[i] = 1;
@@ -757,9 +770,17 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 				continue;
 			const float low = std::min({ t->getVertex(t->edge + x, t->edge + z), t->getVertex(t->edge + x + 1, t->edge + z),
 				t->getVertex(t->edge + x, t->edge + z + 1), t->getVertex(t->edge + x + 1, t->edge + z + 1) });
-			// (its share of the rise by its own water's level over the sea's)
+			// (not over a cliff's edge: a tile reaching down far under the water, to the sea at a
+			// cliff's foot, had held the flood on the cliff top out over the drop, a dark plate in a
+			// sea fall's sheet, the user's play test 11 of 17.9, 2026-12-05)
+			if (level[i] - low > FLOOD_CLIFF_DROP)
+				continue;
+			// (its share of the rise by its own water's level over the sea's; none, no flood)
 			const size_t ti = (size_t)(z + (int)t->edge) * t->width + x + (int)t->edge;
-			out.push_back({ x, z, level[i], ground[i], low, FloodSeaShare(seaSteps[ti], level[i], seaLevel[ti]) });
+			const float share = FloodSeaShare(seaSteps[ti], level[i], seaLevel[ti]);
+			if (share < 0.05f)
+				continue;
+			out.push_back({ x, z, level[i], ground[i], low, share });
 		}
 	return out;
 }
