@@ -30,6 +30,7 @@
 #include "util/DetMath.h"
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <sstream>
 
 namespace Ministry {
@@ -43,7 +44,7 @@ namespace {
 	struct Items {
 		const GameSet* of = nullptr;
 		int popLimit = -1, popCount = -1, si = -1, siCap = -1;
-		int mineGold = -1, chop = -1, repair = -1, warFarms = -1;
+		int mineGold = -1, chop = -1, repair = -1, warFarms = -1, farm = -1, farmingCat = -1;
 		void update(const GameSet* gs) {
 			if (of == gs)
 				return;
@@ -56,6 +57,8 @@ namespace {
 			chop = gs->commands.names.getIndex("Chop Tree");
 			repair = gs->commands.names.getIndex("Repair");
 			warFarms = gs->items.names.getIndex("War Farms Needed");
+			farm = gs->commands.names.getIndex("Farm");
+			farmingCat = gs->orderCategories.names.getIndex("Order Farming");
 		}
 	} g_items;
 
@@ -1032,13 +1035,14 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// peasants / 2.5) farms ("How Many Farms I Want"), or "War Farms Needed" when that is set (their
 	// tactical commissions freeze it at the farms there are); a farm costs 50 wood and the peasants
 	// go to the unattended ones first. The farms gathered about 90 food a minute for 40 peasants on
-	// either side while the ministries' wood rose to 1,400-2,400 unspent. So over "farmWood" (600)
-	// wood with food under 500, a farm for every "farmRatio" (1.6) peasants, until the wood is under
+	// either side while the ministries' wood rose to 1,400-2,400 unspent. So over "farmWood" (250;
+	// was 600, which Belisar's food-starved ministries on Lakes seldom reached: 72 games each, 50
+	// won vs 48, army 1636 vs 1595 at minute 30, 1462 vs 1372 at 40) wood with food under 500, a farm for every "farmRatio" (1.6) peasants, until the wood is under
 	// 200; then the scripts' own number again (only if they haven't set one meanwhile).
 	if (g_items.warFarms >= 0 && !(MinOff() & 262144)) {
 		const float wood = me->getItem(Tags::PDITEM_WOOD), food = me->getItem(Tags::PDITEM_FOOD);
 		const double set = g.board.get("labour.farmsSet");
-		const bool on = set > 0.0 ? wood >= 200.0f : wood > Tune("farmWood", 600.0f) && food < 500.0f;
+		const bool on = set > 0.0 ? wood >= 200.0f : wood > Tune("farmWood", 250.0f) && food < 500.0f;
 		if (on) {
 			const int want = std::max(10, (int)std::ceil(peasants.size() / Tune("farmRatio", 1.6f)));
 			if (me->getItem(g_items.warFarms) < (float)want) {
@@ -1315,6 +1319,40 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			g.board.report("labour.idleFrom", now + 1.0);
 	}
 	const double idleFrom = g.board.get("labour.idleFrom");
+	// The farms first (WKB_IDLE_TREES=1 the old way): the farms standing without a farmer, the nearest
+	// first. Lakes M1 seed 3: 20 peasants called back from becoming militia at minute 7 were sent to
+	// the trees, 1 of 8 farms was worked at dusk, and the night's "Number of Farmers" was 1: no food
+	// came, so no peasant could be queued (the game pays a spawn when it is queued). Belisar stayed at
+	// 25 people from minute 10 to 17 while the Elite's peasants queued by day came out all night (+2 a
+	// minute).
+	static const bool idleTrees = getenv("WKB_IDLE_TREES") != nullptr;
+	std::set<uint32_t> farmed;
+	if (!idleTrees && g_items.farm >= 0 && g_items.farmingCat >= 0)
+		for (ServerGameObject* p : peasants)
+			if (const Order* o = p->orderConfig.getCurrentOrder(); o && o->blueprint->category == g_items.farmingCat)
+				for (const auto& t : o->tasks)
+					if (ServerGameObject* f = t->target.get())
+						farmed.insert(f->id);
+	auto freeFarm = [&](ServerGameObject* p) -> ServerGameObject* {
+		if (idleTrees || g_items.farm < 0 || g_items.farmingCat < 0)
+			return nullptr;
+		const Command& cmd = srv.gameSet->commands[g_items.farm];
+		std::vector<ServerGameObject*> found;
+		NNSearch search;
+		search.start(&srv, p->position, 200.0f);
+		while (ServerGameObject* o = (ServerGameObject*)search.next())
+			if (!o->deleted && o->getPlayer() == me && o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING
+				&& o->blueprint->name.find("Farm") != std::string::npos && o->blueprint->name.find("Foundation") == std::string::npos
+				&& !farmed.count(o->id) && (o->position - p->position).sqlen2xz() <= 200.0f * 200.0f)
+				found.push_back(o);
+		std::sort(found.begin(), found.end(), [&](ServerGameObject* a, ServerGameObject* b) {
+			const float da = (a->position - p->position).sqlen2xz(), db = (b->position - p->position).sqlen2xz();
+			return da != db ? da < db : a->id < b->id; });
+		for (ServerGameObject* f : found)
+			if (cmd.canBeExecuted(p, f) && AIUtil::EnemiesNear(me, f->position, 150.0f, false).empty())
+				return f;
+		return nullptr;
+	};
 	if (!(MinOff() & 1) && idleFrom > 0.0 && now - (idleFrom - 1.0) >= 10.0)
 	for (ServerGameObject* p : peasants)
 		if (!ai.ministryHeld.count(p->id) && !p->orderConfig.getCurrentOrder() && p->isInteractable() && !Lodged(p)) {
@@ -1322,6 +1360,13 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				continue;
 			if (!AIUtil::EnemiesNear(me, p->position, 200.0f, false).empty())
 				continue;
+			if (ServerGameObject* f = freeFarm(p)) {
+				srv.gameSet->commands[g_items.farm].execute(p, f, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+				farmed.insert(f->id);
+				g.board.report("labour.putToFarm", g.board.get("labour.putToFarm") + 1);
+				g.log(LABOUR, "peasant %u to the unattended %s %u", p->id, f->blueprint->name.c_str(), f->id);
+				continue;
+			}
 			if (ServerGameObject* tree = FindWork(srv, p, g_items.chop, "Tree", p->position, 120.0f); tree && AIUtil::EnemiesNear(me, tree->position, 150.0f, false).empty()) {
 				srv.gameSet->commands[g_items.chop].execute(p, tree, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 				g.board.report("labour.putToWork", g.board.get("labour.putToWork") + 1);
