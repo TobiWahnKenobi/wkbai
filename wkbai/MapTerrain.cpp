@@ -2163,7 +2163,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				if (!stackTop.v.empty() && stackTop.v[i] > -1e29f) continue; // (a sea stack stands as it is)
 				// (the ramp over 8 m landward of the line, so the sea stays where the coast put it)
 				const float r = 8.0f;
-				const float want = Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, 0.0f, sd));
+				// (seaward of the line the foot goes on down, 1.5 m per metre, into the sea: held at the
+				// foot it was a flat shelf one tile wide just under the sea along the whole cliff, a hard
+				// straight rim in the water and a dry ledge at low tide; the ebb session's survey of play
+				// test 13)
+				const float want = sd > 0 ? std::max(cliffFoot.v[i] - 1.5f * sd, std::min(cliffFoot.v[i], sea - 6.0f)) :Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, 0.0f, sd));
 				// (inland of the ramp the land may stand higher; seaward of it no higher than the foot)
 				if (sd <= -r) continue;
 				g.v[i] = sd >= 0 ? std::min(g.v[i], want) : want;
@@ -2788,6 +2792,41 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 				if (!isSea && g.v[k] > cap) { g.v[k] = cap; deepened++; }
 			}
+		// the channels' walls under water rounded into soft gullies: carved in tile steps, under shallow
+		// clear water every step had read as a staircase (the ebb session's retest of play test 13).
+		// Near a channel still cut (within 2 vertices), a vertex under water goes down to the 5 x 5
+		// weighted mean of the water's floor round it, never up: the bottoms keep their depth, the
+		// walls lean back over about 2 tiles on each side. Twice.
+		int softened = 0;
+		{
+			std::vector<uint8_t> nearCut(g.v.size(), 0);
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++)
+					if (riverCut.v[(size_t)z * gw + x] > 0.05f && water((size_t)z * gw + x))
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++)
+								if (x + dx >= 0 && z + dz >= 0 && x + dx < gw && z + dz < gh) nearCut[(size_t)(z + dz) * gw + x + dx] = 1;
+			static const float wt[5] = { 0.25f, 0.6f, 1.0f, 0.6f, 0.25f };
+			for (int pass = 0; pass < 2; pass++) {
+				const std::vector<float> before = g.v;
+				for (int z = 2; z + 2 < gh; z++)
+					for (int x = 2; x + 2 < gw; x++) {
+						const size_t k = (size_t)z * gw + x;
+						if (!nearCut[k] || !water(k)) continue;
+						float s = 0, ws = 0;
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++) {
+								const size_t nk = (size_t)(z + dz) * gw + x + dx;
+								if (!water(nk)) continue;
+								const float w = wt[dz + 2] * wt[dx + 2];
+								s += before[nk] * w;
+								ws += w;
+							}
+						const float mean = s / ws;
+						if (mean < g.v[k] - 0.01f) { g.v[k] = mean; if (pass == 0) softened++; }
+					}
+			}
+		}
 		// one vertex of a lake's floor standing above its level, water all round it: lowered with it
 		for (int z = 1; z + 1 < gh; z++)
 			for (int x = 1; x + 1 < gw; x++) {
@@ -2805,7 +2844,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 				if (ringed && g.v[k] > level - 0.3f) { g.v[k] = level - 0.3f; islands++; }
 			}
-		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands } };
+		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands }, { "channelWallsSoftened", softened } };
 		if (given || deepened || islands)
 			printf("Terrain: floors under water: %d vertices given back what the channels took (%.2f m at most), %d lake shallows to 0.3 m, %d islands lowered\n", given, most, deepened, islands);
 	}
