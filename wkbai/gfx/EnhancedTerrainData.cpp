@@ -1261,6 +1261,7 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 	};
 	std::vector<float> toOpen((size_t)W * H, 1e30f), toRiver((size_t)W * H, 1e30f), toShore((size_t)W * H, 1e30f);
 	const auto everywhere = [](int) { return true; };
+	std::vector<uint8_t> wideByShape((size_t)W * H, 0); // the wide water found (not a river by its shape)
 	int flowing = 0;
 	for (int bi = 0; bi < (int)bodies.size(); bi++) {
 		const Body& bd = bodies[bi];
@@ -1330,8 +1331,13 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			}
 			// wide water: towards the nearest shore, except off a river's mouth, where the
 			// river's water carries on out into it
+			wideByShape[t] = 1;
 			float sx, sz, rx = 0, rz = 0;
 			downhill(t, toShore, true, sx, sz);
+			// (into a lake, enclosed by land, only a few tiles: carried on out over its open water,
+			// a lake had shown a current running across it, and no waves where it ran, the user,
+			// 2026-12-06: "large lakes should not have a visible flow direction but their surface
+			// should have waves that are wind dependent")
 			const float w = rivers.empty() ? 0.0f : std::clamp(1.0f - toRiver[t] / std::max(10.0f, openAt), 0.0f, 1.0f);
 			if (w > 0) {
 				downhill(t, toRiver, false, rx, rz); // towards the river: its water comes the other way
@@ -1352,6 +1358,44 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 	// unless a waterway is there), its painted lakes and seas wide water
 	const WaterDesign* design = terrain->waterDesign.get();
 	int designed = 0;
+	// the lakes' wide water as found by the shapes: pieces of it enclosed by land, not reaching
+	// the map's edge. A river's water carries on into them only a few tiles: carried on out over
+	// a lake's open water (10 tiles and more, as into a sea), a lake had shown a current running
+	// across it, and no waves where it ran (the user, 2026-12-06: "large lakes should not have a
+	// visible flow direction but their surface should have waves that are wind dependent")
+	std::vector<uint8_t> inLake((size_t)W * H, 0);
+	{
+		constexpr float LAKE_PLUME = 4.0f;
+		std::vector<uint8_t> seen((size_t)W * H, 0);
+		auto wide = [&](int x, int z) { return isWater(x, z) && wideByShape[z * W + x]; };
+		for (int start = 0; start < W * H; start++) {
+			if (seen[start] || !wide(start % W, start / W))
+				continue;
+			std::vector<int> piece = { start };
+			seen[start] = 1;
+			bool edge = false;
+			for (size_t i = 0; i < piece.size(); i++) {
+				const int x = piece[i] % W, z = piece[i] / W;
+				edge = edge || x == 0 || z == 0 || x == W - 1 || z == H - 1;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + nx[k], az = z + nz[k];
+					if (wide(ax, az) && !seen[az * W + ax]) {
+						seen[az * W + ax] = 1;
+						piece.push_back(az * W + ax);
+					}
+				}
+			}
+			if (!edge)
+				for (int t : piece) {
+					inLake[t] = 1;
+					const float w = std::clamp(1.0f - toRiver[t] / LAKE_PLUME, 0.0f, 1.0f);
+					if (river[t] > w) {
+						river[t] = w;
+						speed[t] = 0.3f + 0.5f * w;
+					}
+				}
+		}
+	}
 	if (design) {
 		for (int t = 0; t < W * H; t++) {
 			const int x = t % W, z = t / W;
@@ -1360,7 +1404,12 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			const char c = design->at(x, z);
 			float wx, wz, wd, toMouth;
 			const bool onWay = design->nearestWaterway((x - terrain->edge + 0.5f) * 5.0f, (z - terrain->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
-			if (onWay && (c == WaterDesign::AUTO || c == WaterDesign::RIVER)) {
+			// (a waterway through a lake's open water, wide by its shape and enclosed by land, leaves
+			// it a lake: made a river there, the lake had flowed along the waterway, its ripples
+			// carried across it and no waves on it, the user, 2026-12-06: "large lakes should not
+			// have a visible flow direction")
+			const bool lakeOpen = c == WaterDesign::AUTO && inLake[t];
+			if (onWay && !lakeOpen && (c == WaterDesign::AUTO || c == WaterDesign::RIVER)) {
 				dirX[t] = wx;
 				dirZ[t] = wz;
 				// (its designed current where it has one: 2.5 m/s and more full flow; else by the

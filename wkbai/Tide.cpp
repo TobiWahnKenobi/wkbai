@@ -243,12 +243,20 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 			const Terrain::Tile* tile = t->getTile(q[0], q[1]);
 			if (steps[j] >= 0 || !tile->fullOfWater || tile->slopedWater || std::abs(tile->waterLevel - m.high[i]) > 0.05f)
 				continue;
+			// (no lower than TIDE_ESTUARY_KEEP over its bed, nor more than the tile it is reached
+			// from: up the channel the fall only lessens; where the bed allows none, the tide stops)
+			const float range = m.range[m.region[i]];
+			const float room = std::max(m.high[i] - bed(q[0], q[1]) - TIDE_ESTUARY_KEEP, 0.0f);
+			const float fade = (steps[i] == 0 ? m.factor[i] : source[i]) * (1.0f - (steps[i] + 1) / (TIDE_ESTUARY_TILES + 1.0f));
+			const float f = std::min({ fade, m.factor[i], range > 0.0f ? room / range : 0.0f });
+			if (f <= 0.0f)
+				continue;
 			steps[j] = steps[i] + 1;
 			m.region[j] = m.region[i];
 			m.high[j] = m.high[i];
 			// (the factor of the sea tile it was reached from, fading by the steps)
 			source[j] = steps[i] == 0 ? m.factor[i] : source[i];
-			m.factor[j] = source[j] * (1.0f - steps[j] / (TIDE_ESTUARY_TILES + 1.0f));
+			m.factor[j] = f;
 			queue.push_back(j);
 		}
 	}

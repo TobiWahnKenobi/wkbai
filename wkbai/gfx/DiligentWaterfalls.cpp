@@ -421,6 +421,18 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 				c1x = tx;
 				c2x = tx + 1;
 			}
+			// (only where water stands over the lip: a tile over the cliff beside the stream, the
+			// river's tiles there a tile wider than its water above, had poured a sheet from dry
+			// rock beside the pool, its top standing over the water, the user's play test 14 of
+			// 17.9, 2026-12-06: "Hard edges all around")
+			{
+				const TerrainTile* up = terrain->getTile(tx - dx, tz - dz);
+				const float s1 = terrain->slopedSurfaceAt(c1x, c1z), s2 = terrain->slopedSurfaceAt(c2x, c2z);
+				const float over = std::max(s1 == Terrain::NO_SLOPED_SURFACE ? -1e30f : s1 - terrain->getVertex(c1x, c1z),
+					s2 == Terrain::NO_SLOPED_SURFACE ? -1e30f : s2 - terrain->getVertex(c2x, c2z));
+				if (!up || !up->fullOfWater || over < 0.05f)
+					continue;
+			}
 			// (all of one cliff's sheets from its lip, the highest surface over its tiles: where the
 			// drop ran across the tiles, one tile's upper edge lay part way down, and its sheet had
 			// started there, a short one between the others)
