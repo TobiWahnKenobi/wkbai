@@ -1852,7 +1852,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			static const char* const windTreeLevels[] = { "Off", "Sway", "Sway and leaves" };
 			ImGui::Combo("Trees in the wind", &s.windTrees, windTreeLevels, 3);
 		}
-		ImGui::Checkbox("Light through the leaves (subsurface scattering)", &s.leafScattering);
+		ImGui::Checkbox("Light through leaves and skin (subsurface scattering)", &s.leafScattering);
 		ImGui::Checkbox("Grass", &s.grass);
 		{
 			static const char* const grassWindLevels[] = { "Off", "Waves", "Field (shelter, gust cells, swirl)" };

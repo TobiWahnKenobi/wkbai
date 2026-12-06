@@ -292,6 +292,7 @@ void Mesh::loadGltf(const char* filename)
 			}
 			g.mat.team = materialFlag(prim, "wkTeam");
 			g.mat.emblem = materialFlag(prim, "wkEmblem");
+			g.mat.skin = materialFlag(prim, "wkSkin");
 			// the light through a leaf (KHR_materials_diffuse_transmission: the factor, 0 by the
 			// specification's default, times the texture's alpha)
 			if (m.contains("extensions") && m["extensions"].contains("KHR_materials_diffuse_transmission")) {
