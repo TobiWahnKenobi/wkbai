@@ -25,6 +25,7 @@
 #include "NetMaps.h"
 #include "matchmaking/EnetTransport.h"
 #include "RelayProtocol.h"
+#include "file.h"
 #include <enet/enet.h>
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
@@ -34,6 +35,46 @@ const char* MatchmakingGameVersion(); // matchmaking/Matchmaking.cpp
 
 namespace {
 uint32_t Ticks() { return (uint32_t)SDL_GetTicks(); }
+
+// the host's logic mods, as a guest is sent them (Server::sendModsTo), numbered as the relay
+// keeps them
+nlohmann::json RelayModList()
+{
+	nlohmann::json list = nlohmann::json::array();
+	int index = 0;
+	for (const ModInfo& m : GetMods())
+		if (m.enabled && m.logicFiles > 0)
+			list.push_back({ { "index", index++ }, { "name", m.name }, { "logic", m.logicHash } });
+	return { { "customOrder", IsCustomModLoadOrder() }, { "list", list } };
+}
+
+// their files, at once ('f'), then 'z'
+void SendRelayMods(NetLink* to)
+{
+	uint32_t index = 0;
+	size_t files = 0, bytes = 0;
+	for (const ModInfo& m : GetMods()) {
+		if (!m.enabled || m.logicFiles == 0)
+			continue;
+		for (const auto& [path, time] : ModLogicFileList(m.id)) {
+			std::string data;
+			if (!LoadModFile(m.id, path, data))
+				continue;
+			std::string f = Relay::Head(NETSRVMSG_RELAY, 'f');
+			Relay::PutU32(f, index);
+			Relay::PutU64(f, time);
+			f += path;
+			f.push_back('\0');
+			f += data;
+			to->send(NetPacket(f));
+			files++;
+			bytes += data.size();
+		}
+		index++;
+	}
+	to->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'z')));
+	printf("RELAY host: the host's %u logic mods on the relay (%zu files, %zu kB)\n", index, files, bytes / 1024);
+}
 
 // sends each packet at once, in front of a kind (the relay's 'e' and 'm')
 struct WrapLink : NetLink {
@@ -73,6 +114,9 @@ struct RelayHost {
 	bool wantSnapshot = false;
 	uint32_t lastSnapshotAt = 0;
 	bool snapshotsImpossible = false;
+	// the listing the relay has (RELAY 'i' when it changed, at most every 5 s)
+	std::string sentListing;
+	uint32_t listingAt = 0;
 
 	explicit RelayHost(Server& server) : server(server) {}
 
@@ -120,6 +164,8 @@ struct RelayHost {
 		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
 			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
 		NetLink* raw = connection->link();
+		if (server.modPolicy == Server::MODS_SEND)
+			SendRelayMods(raw);
 		// what every spectator gets first: the AI General files, the map's offer and parts (at once:
 		// they are no part of the game's time)
 		WrapLink extras(raw, 'e');
@@ -193,13 +239,18 @@ struct RelayHost {
 					nlohmann::json j;
 					j["net"] = MatchmakingGameVersion();
 					j["game"] = wantedGame;
-					j["listing"] = nlohmann::json::parse(server.relayInfoListing(), nullptr, false);
+					sentListing = server.relayInfoListing();
+					listingAt = Ticks();
+					j["listing"] = nlohmann::json::parse(sentListing, nullptr, false);
 					if (!j["listing"].is_object())
 						j["listing"] = nlohmann::json::object();
 					j["salt"] = Relay::Hex(salt);
 					j["verifier"] = Relay::Hex(verifier);
 					j["maxSpectators"] = std::clamp(server.maxSpectators, 0, (int)Server::MAX_RELAY_SPECTATORS);
 					j["delay"] = delayMs / 1000;
+					// the host sends its logic mods (modPolicy 1): its spectators get them too
+					if (server.modPolicy == Server::MODS_SEND)
+						j["mods"] = RelayModList();
 					raw->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'g') + Relay::KeyProof(key, d.substr(2, Relay::NONCE_BYTES)) + j.dump()));
 					state = RH_CHALLENGED;
 				}
@@ -230,6 +281,15 @@ struct RelayHost {
 		}
 		if (state != RH_REGISTERED || !link)
 			return;
+		// the listing, when it changed (the players, the places, ...): at once (nothing of the
+		// game's state is in it)
+		if (now - listingAt >= 5000) {
+			listingAt = now;
+			if (std::string listing = server.relayInfoListing(); listing != sentListing && nlohmann::json::accept(listing)) {
+				sentListing = listing;
+				raw->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'i') + listing));
+			}
+		}
 		// what has waited spectatorDelay goes out
 		while (!link->held.empty() && now - link->held.front().first >= delayMs) {
 			raw->send(NetPacket(std::move(link->held.front().second)));

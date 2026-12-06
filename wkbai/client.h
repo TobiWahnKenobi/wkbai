@@ -132,6 +132,10 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// for and the password given (its proof answers the relay's challenge, the password itself is
 	// never sent); the relay's welcome came, with how late the game is shown (s)
 	std::string relayGame, relayPassword;
+	// the host's mods through the relay: the session's list (sessionMods once their files came)
+	std::string relayModSession;
+	// one of the host's mod files, under HostMods\<index>\ (from the host or the relay)
+	void writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data);
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;
 	void sendRelayHello(const std::string& game, const std::string& name);

@@ -19,7 +19,8 @@
 //   relay 'c' <nonce 32>                           a challenge
 //   host  'g' <proof 32> <JSON>                    registers: proof = KeyProof(relay key, nonce);
 //         JSON { "net", "game" (wanted id, "" any), "listing" {...}, "salt" (hex, "" no password),
-//         "verifier" (hex), "maxSpectators", "delay" (s) }
+//         "verifier" (hex), "maxSpectators", "delay" (s), "mods" (a host that sends its logic
+//         mods, modPolicy 1: { "customOrder", "list": [{ "index", "name", "logic" }] }) }
 //   relay 'w' <JSON { "game" }>                    welcome      'r' <reason z>   refused
 //   then from the host, everything spectatorDelay old (Server::LockNet::RelayLink):
 //         LOCKSTEP 'F' 'B' 'K' 'T' 'W' 'D' 'X'     the game, as a late guest gets it
@@ -35,7 +36,11 @@
 //         RELAY 'e' <packet>                       a packet every spectator gets first (the AI
 //                                                  General files, the map's offer)
 //         RELAY 'm' <packet>                       a part of the map (NETCLIMSG_MAP_FILE)
-//         RELAY 'i' <JSON listing>                 the listing changed
+//         RELAY 'i' <JSON listing>                 the listing changed ({ "name", "host", "map",
+//                                                  "version", "players", "places", "running" }:
+//                                                  the relay's log, the spectators' welcome)
+//         RELAY 'f' <index u32> <time u64> <path z> <data>   a file of its logic mod "index"
+//         RELAY 'z'                                every mod file sent
 //   relay to host:
 //         LOCKSTEP 'A'                             keep-alive (no hash)
 //         RELAY 'n' <spectators u32>               how many watch
@@ -45,7 +50,11 @@
 //   spec  'v' <JSON { "protocol", "net", "game", "name" }>   wants to watch
 //   relay 'c' <nonce 32> <salt hex z>              a challenge (salt "": no password)
 //   spec  'p' <proof 32>                           proof = PasswordProof(verifier, nonce, game)
-//   relay 'w' <JSON { "game", "delay" }>  or NETCLIMSG_JOIN_REFUSED <reason z>
+//   relay 'w' <JSON { "game", "delay", "listing" }>  or NETCLIMSG_JOIN_REFUSED <reason z>
+//   a game with the host's mods: relay 'l' <JSON mods, as the host's "mods">; the spectator
+//   'M' <JSON [index, ...]> the ones it lacks (its own with the same logic it uses); the relay
+//   'f' (as the host's) for each of their files, then 'z'; the spectator mounts them (for this
+//   game only) and says 'k'. Only then:
 //   then the 'e' packets as they are (the map's offer, AI General files), the map's parts when
 //   it asks (NETSRVMSG_MAP_STATE want), the game once it has the map (or there is none):
 //   LOCKSTEP 'F' 'B' 'K', then 'T' 'W' 'D' 'X' and RELAY 'H' 'S' as they come.

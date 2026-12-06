@@ -314,6 +314,25 @@ turns since. Nothing on disk; a game is dropped once its host left and every hel
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
 line a minute.
 
+## The host's mods
+
+A host that sends its logic mods to its guests (`modPolicy` 1, "the host sends its own") sends
+them to the relay too, once it registered: the list in its registration (`"mods"`: each mod's
+index, name and logic hash, and whether the load order is custom), then every file at once
+(`RELAY 'f' <index> <time> <path> <data>`, not held back: they are no part of the game's time),
+then `'z'`. The relay keeps them (at most `maxModMB`, 256 MB, a game).
+
+A spectator of such a game gets the list right after the welcome (`'l'`), before anything else.
+Its client (`Client`, relay `'l'`) uses its own copy of a mod with the same logic, and asks for
+the rest (`'M' [index, ...]`); the relay sends their files (`'f'`, as the host's, written under
+`HostMods\<index>\` by `Client::writeHostModFile`), then `'z'`. The menu mounts them for this
+game, as for a guest of the host (`SetSessionMods`; this computer's own logic mods are off), and
+says `'k'`. Only then does the relay send the AI General files, the map's offer and the game. On
+leaving the game they are unmounted and `HostMods` is deleted, as for a guest.
+
+With the other mod policies the host sends no mods: a spectator needs the host's logic mods
+already, as a guest does (the start's fingerprint differs otherwise).
+
 ## Settings
 
 Kept with the save game (the lobby's, `Server::aiSettingsText`): `spectatorMode` (0 direct, 1
@@ -331,6 +350,12 @@ Find Games shows "(relay)" beside it and **Watch game** connects to the relay, n
 On the Multiplayer screen, `relay address/game id/fingerprint` in **Host address** and **Watch (relay)** do
 the same by hand. The places screen's **Watch through the relay** takes a guest of the host there.
 
+The relay is told the game's listing too (`QuickStartMenu::updateListing`: name, host, map, version,
+players and places, running): in the registration, then again (`RELAY 'i'`) whenever it changed,
+at most every 5 s (`RelayHost::tick`; at once, as nothing of the game's state is in it). The relay
+logs it, lists each game with it in its minute's status, and gives it to each spectator in its
+welcome (`'w'`'s `"listing"`: "Watching <name> (<host>, <map>, n players) through the spectator
+relay" in its chat).
 ## Tests
 
 `tests/test_spectator_relay.py`, in processes of their own over ENet on this machine (the relay,
@@ -345,15 +370,11 @@ a host and a guest, spectators):
   the places screen and catches up; the players' game goes on in step; the host is told of 2
   spectators;
 - test_wrong_key: a wrong relay key is refused, the game goes on;
+- test_mods: a host with a logic mod of its own and modPolicy 1 puts it on the relay; a spectator
+  without it gets it from the relay, mounts it, catches up and checks the host's signatures;
 - test_direct_password: direct mode, a guest with the spectators' password gets no place and
   watches; a wrong password is refused.
 
 Not covered by a test yet: a fresh snapshot after 5 minutes, the end of a game flushed with `'Q'`,
 the relay's connection dropping in the middle of a game, a map download through the relay, a
 relay built on Linux or macOS (the code is portable; only Windows was built).
-
-## Not built yet
-
-- A host that sends its logic mods (`modPolicy` "the host sends its own"): the relay passes no mods
-  on; a spectator needs the host's logic mods already (its fingerprint differs otherwise).
-- Listing updates to the relay (`'i'`): the relay takes them, the host doesn't send them.

@@ -750,8 +750,13 @@ void QuickStartMenu::launchGame()
 				SetSessionMods(mods, session.is_object() && session.value("customOrder", false));
 				InitFileSystem();
 				printf("Mods: the host's %zu mods mounted for this game\n", mods.size());
-				client->sendModManifest();
-				client->sendLobbyHello(playerName(), joinPassword);
+				// (a spectator through the relay: the relay goes on with the game)
+				if (!watchGame.empty())
+					client->serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'k')));
+				else {
+					client->sendModManifest();
+					client->sendLobbyHello(playerName(), joinPassword);
+				}
 			}
 			// a running game: the guest takes a place (or watches) before it sees the game
 			if (inLobby && client->getLevel() && !client->awaitingSeat) {
@@ -1683,8 +1688,10 @@ void QuickStartMenu::updateListing()
 		if (const size_t dot = l.map.rfind('.'); dot != std::string::npos)
 			l.map.resize(dot);
 	}
-	// what the spectator relay is told of the game (it shows nobody else)
-	server->setRelayListing(nlohmann::json{ { "name", l.name }, { "host", l.hostName }, { "map", l.map }, { "version", l.version } }.dump());
+	// what the spectator relay is told of the game (its log, its spectators' welcome; RelayHost
+	// sends it again when it changes)
+	server->setRelayListing(nlohmann::json{ { "name", l.name }, { "host", l.hostName }, { "map", l.map }, { "version", l.version },
+		{ "players", l.players }, { "places", l.places }, { "running", l.running } }.dump());
 	HostContext context;
 	context.enet = enetHost ? enetHost->host() : nullptr;
 	context.port = (uint16_t)g_settings.value("hostPort", 1234);

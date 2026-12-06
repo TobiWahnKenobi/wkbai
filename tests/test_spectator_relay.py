@@ -11,6 +11,8 @@ watch through the relay.
                         spectators only; a wrong password is refused; a guest of the host is sent
                         to the relay by the places screen; the players' game goes on unchanged
     test_wrong_key      a host with a wrong relay key is refused, the game goes on without it
+    test_mods           a host that sends its logic mods (modPolicy 1) puts them on the relay; a
+                        spectator without them gets them there, mounts them and watches
     test_direct_password  direct spectators: a guest who gives the spectators' password may only
                         watch (no place), one with the players' password may play
 
@@ -129,6 +131,8 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertTrue(ok and 'LOCKSTEP STOP' not in w, 'the spectator did not catch up' + tail)
         self.assertIn('Client: watching testgame through the spectator relay, 5 s late', w, tail)
         self.assertNotIn('Menu script error', w + host.text(), tail)
+        # the game as its host lists it, in the relay's welcome
+        self.assertIn("Client: the relay's game: ", w, tail)
         # (its client reads the spectator's view a moment after its server caught up)
         self.assertTrue(tm.wait_for(lambda: 'Client: watching the game' in watcher.text(), 30), tail)
         w = watcher.text()
@@ -166,6 +170,8 @@ class SpectatorRelayTest(unittest.TestCase):
                          or 'LOCKSTEP STOP' in host.text(), 240)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not go on\n' + host.text()[-4000:])
         self.assertTrue(re.search(r'RELAY host: [23] spectators on the relay', host.text()), host.text()[-3000:])
+        # the relay's status lists the game with its listing
+        self.assertTrue(tm.wait_for(lambda: re.search(r'RELAY   game testgame: .* players', relay.text()), 70), relay.text()[-3000:])
         print('\n  spectators caught up from the relay, host hashes compared: %s' % re.findall(r'(\d+) host hashes compared', watcher.text())[-1])
 
     def test_wrong_key(self):
@@ -177,6 +183,38 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertIn('refused the game: Wrong relay key', h, h[-4000:] + relay.text())
         self.assertIn('Wrong relay key', relay.text())
         self.assertNotIn('registered', relay.text())
+
+    def test_mods(self):
+        # the host's logic mod (a game set file of its own), sent to its guests (modPolicy 1): its
+        # spectators get it from the relay
+        mods = Path(self.tmp) / 'HostModsFolder'
+        f = mods / 'relaytest' / 'Warrior Kings Game Set' / 'relaytest.txt'
+        f.parent.mkdir(parents=True)
+        f.write_text('// the spectator relay test mod\n')
+        relay, relay_port = self.relay('k3y')
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, modsPath=str(mods), spectatorRelay='127.0.0.1:%d' % relay_port,
+                                       spectatorRelayKey='k3y', spectatorRelayGame='modgame', lobbyTest={
+                                           'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
+                                           'settings': ['allowSpectators=1', 'spectatorMode=1', 'spectatorDelay=5', 'modPolicy=1']}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        tail = '\n--- host\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:] + '\n--- guest\n' + guest.text()[-2000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not start' + tail)
+        self.assertTrue(tm.wait_for(lambda: "RELAY game modgame: the host's mods are here (1 mods with files" in relay.text(), 60), tail)
+        key = re.search(r'watch it as 127\.0\.0\.1:\d+/modgame/([0-9a-f]{20})', host.text()).group(1)
+        watcher = self.start('Watcher', dict(common, lobbyTest={'watch': '127.0.0.1:%d\tmodgame\t%s' % (relay_port, key)}))
+        ok = tm.wait_for(lambda: 'host signatures checked, all the host' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 300)
+        w = watcher.text()
+        tail = '\n--- watcher\n' + w[-5000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in w, 'the spectator with the host mod did not watch' + tail)
+        self.assertIn("Client: the host's 1 logic mods, 1 to fetch from the spectator relay", w, tail)
+        self.assertIn("Mods: the host's 1 mods mounted for this game", w, tail)
+        self.assertIn("RELAY game modgame: the host's mods to Watcher (1 mods, 1 files", relay.text(), tail)
+        self.assertTrue((watcher.dir / 'user' / 'HostMods' / '0' / 'Warrior Kings Game Set' / 'relaytest.txt').exists(), tail)
+        self.assertNotIn('Menu script error', w, tail)
 
     def test_direct_password(self):
         port = tm.free_port()
