@@ -3887,7 +3887,20 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 			return bp->shearModel;
 		}
 	};
-	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)))))
+	// the ruins: the game set's "Ruined <building>" props (Derelict Buildings.cpp, a building's
+	// "Destroyed Version" and the maps' ruins) and "Henge Destroyed" declare no HAS_STATIC_SHADOW,
+	// so they cast none beside the "Ruins" buildings, which do (the user's play test 15, item 20)
+	auto isRuin = [](const GameObjBlueprint* bp) {
+		static std::unordered_map<const GameObjBlueprint*, bool> known;
+		auto [it, isNew] = known.try_emplace(bp, false);
+		if (isNew) {
+			const std::string& name = bp->name;
+			it->second = (bp->bpClass == Tags::GAMEOBJCLASS_PROP || bp->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+				&& (name.rfind("Ruined ", 0) == 0 || (name.size() > 10 && name.compare(name.size() - 10, 10, " Destroyed") == 0));
+		}
+		return it->second;
+	};
+	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)) || isRuin(obj->blueprint))))
 		obj->sceneEntity.flags |= SceneEntity::SEFLAG_STATIC_SHADOW;
 	// the fields in winter (wkbai's seasons; they give no food then): bare soil
 	if (client->environmentActive && client->environmentSettings.seasons && client->environment.season == 3
