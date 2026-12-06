@@ -2827,6 +2827,68 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 			}
 		}
+		// Under a lake the channels rebuilt from their courses: carved tile by tile, their sides showed
+		// through the clear shallow water as tile steps however the walls were softened (the ebb
+		// session's retest of play test 13). Within 1.5 half-widths of a course under a lake (not the
+		// sea: the delta's channels keep their low-tide beds), the floor is the mean of the lake's floor
+		// round it outside the channels (7 x 7), and the channel a cosine U under it, full depth on the
+		// course (the floor down to its bed, at most 3 m), none at 1.5 half-widths: curves, whatever
+		// the grid.
+		int reshaped = 0;
+		{
+			std::vector<float> dBest(g.v.size(), 1e30f), depthAt(g.v.size(), 0.0f), reachAt(g.v.size(), 0.0f), fadeAt(g.v.size(), 1.0f);
+			for (const WetRiver& wr : wet) {
+				const float hw = std::max(wr.width * 0.5f, 2.5f), reach = std::max(1.5f * hw, 15.0f); // (3 tiles at least: narrower, the U was one vertex)
+				const int r0 = (int)std::ceil(reach / 5.0f) + 1;
+				// (how far each point lies along the course inside the lake: the channel fades out over its
+				// first 60 m in it, as a stream's mouth fans out and silts up)
+				std::vector<float> inside(wr.c.size(), 0.0f);
+				for (size_t i = 0; i < wr.c.size(); i++) {
+					const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, gw - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, gh - 1);
+					const bool in = water((size_t)vz * gw + vx);
+					inside[i] = in ? (i > 0 ? inside[i - 1] + Len(wr.c[i] - wr.c[i - 1]) : 0.0f) : 0.0f;
+				}
+				for (size_t i = 0; i + 1 < wr.c.size(); i++) {
+					const V2 a = wr.c[i], ab = wr.c[i + 1] - a;
+					const float ll = std::max(Dot(ab, ab), 1e-6f);
+					const int xa = (int)std::floor(m.vx(std::min(a.x, wr.c[i + 1].x))) - r0, xb = (int)std::ceil(m.vx(std::max(a.x, wr.c[i + 1].x))) + r0;
+					const int za = (int)std::floor(m.vz(std::min(a.z, wr.c[i + 1].z))) - r0, zb = (int)std::ceil(m.vz(std::max(a.z, wr.c[i + 1].z))) + r0;
+					for (int z = std::max(0, za); z <= std::min(gh - 1, zb); z++)
+						for (int x = std::max(0, xa); x <= std::min(gw - 1, xb); x++) {
+							const size_t k = (size_t)z * gw + x;
+							if (!water(k) || (hasSea && std::abs(lakeOn[k] - sea) < 0.01f)) continue;
+							const V2 p = m.pos(x, z);
+							const float t = std::clamp(Dot(p - a, ab) / ll, 0.0f, 1.0f);
+							const float d = Len(p - (a + ab * t));
+							if (d >= reach || d >= dBest[k]) continue;
+							dBest[k] = d;
+							depthAt[k] = Lerp(wr.bed[i], wr.bed[i + 1], t); // (the bed; made a depth below)
+							reachAt[k] = reach;
+							fadeAt[k] = std::clamp(1.0f - Lerp(inside[i], inside[i + 1], t) / 60.0f, 0.0f, 1.0f);
+						}
+				}
+			}
+			const std::vector<float> before = g.v;
+			for (int z = 3; z + 3 < gh; z++)
+				for (int x = 3; x + 3 < gw; x++) {
+					const size_t k = (size_t)z * gw + x;
+					if (dBest[k] >= 1e29f) continue;
+					float s = 0;
+					int n = 0;
+					for (int dz = -3; dz <= 3; dz++)
+						for (int dx = -3; dx <= 3; dx++) {
+							const size_t nk = (size_t)(z + dz) * gw + x + dx;
+							if (water(nk) && dBest[nk] >= 1e29f) { s += before[nk]; n++; }
+						}
+					const float cap = lakeOn[k] - 0.3f;
+					const float floor = n ? std::min(s / n, cap) : cap;
+					const float depth = fadeAt[k] * std::clamp(floor - depthAt[k], 0.0f, std::min(3.0f, reachAt[k] * 0.08f)); // (sides no steeper than about 1 in 5)
+					const float u = dBest[k] / reachAt[k];
+					g.v[k] = floor - depth * 0.5f * (1.0f + dm::cos(PI * u));
+					riverCut.v[k] = 0;
+					reshaped++;
+				}
+		}
 		// one vertex of a lake's floor standing above its level, water all round it: lowered with it
 		for (int z = 1; z + 1 < gh; z++)
 			for (int x = 1; x + 1 < gw; x++) {
@@ -2844,7 +2906,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 				if (ringed && g.v[k] > level - 0.3f) { g.v[k] = level - 0.3f; islands++; }
 			}
-		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands }, { "channelWallsSoftened", softened } };
+		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands }, { "channelWallsSoftened", softened }, { "lakeChannelsReshaped", reshaped } };
 		if (given || deepened || islands)
 			printf("Terrain: floors under water: %d vertices given back what the channels took (%.2f m at most), %d lake shallows to 0.3 m, %d islands lowered\n", given, most, deepened, islands);
 	}
