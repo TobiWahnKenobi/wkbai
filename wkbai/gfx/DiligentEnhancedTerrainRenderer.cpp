@@ -1287,6 +1287,20 @@ float ShoreMask(float3 world)
 	return smoothstep(0.3, 0.7, lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y));
 }
 
+// How near the water's outline a point lies (the flood cover map's a, filtered between the
+// corners): 1 on it, 0 eight tiles off
+float NearWater(float3 world)
+{
+	uint w, h;
+	floodCoverTexture.GetDimensions(w, h);
+	const float2 g = (world.xz + BlobParams.w) / 5;
+	const int2 i = (int2)floor(g), last = int2(w, h) - 1;
+	const float2 f = g - i;
+	const float a = floodCoverTexture.Load(int3(clamp(i, 0, last), 0)).a, b = floodCoverTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0)).a;
+	const float c = floodCoverTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)).a, d = floodCoverTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0)).a;
+	return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
 float FloodShore(float flood, float depth, float3 world)
 {
 	// (a ring round the water, Flood -1 down to -1.25 as it rises: out by the water's outline, and
@@ -2921,11 +2935,15 @@ float RainGroundShare(float3 pos, float3 n, float3 albedo)
 	if (WindParams2.w >= 1) {
 		const float dist = distance(pos, FogCamera.xyz);
 		const float px = dist * 0.0012;
-		const float noise = ValueNoise2(pos.xz / 6.5).x * 0.6 + ValueNoise2(pos.xz / 2.1 + 7.3).y * 0.4;
+		// (gathering toward the water, by the flood cover map's nearness to its outline: placed by
+		// a noise alone, a puddle had lain beside a river's overflow with dry grass between, the
+		// user's play test 14 of 17.9, 2026-12-06: "Puddle and overflow should connect")
+		const float near = NearWater(pos);
+		const float noise = ValueNoise2(pos.xz / 6.5).x * 0.6 + ValueNoise2(pos.xz / 2.1 + 7.3).y * 0.4 + near * near * 0.55;
 		const float cover = saturate((w - 0.25) / 0.6) * lerp(0.3, 0.08, green);
 		const float edge = 0.025 + px * 0.5;
 		// (gone between 150 and 400 m: further off they would blur into a darker blanket)
-		RainPuddle = cover > 0 ? flat * (1 - snow) * smoothstep(1 - cover - edge, 1 - cover + edge, noise) * saturate((400 - dist) / 250) : 0;
+		RainPuddle = cover > 0 ? max(flat, near * 0.8) * (1 - snow) * smoothstep(1 - cover - edge, 1 - cover + edge, noise) * saturate((400 - dist) / 250) : 0;
 		const float rain = WindParams2.w - 1;
 		if (RainPuddle > 0.01 && rain > 0.02 && dist < 45) {
 			const float2 t = RainRings(pos.xz, rain) * RainPuddle * saturate((45 - dist) / 15);
@@ -6039,6 +6057,38 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 						}
 						cover[((size_t)z * (W + 1) + x) * 4 + 1] = (uint8_t)std::lround(least * 255.0f);
 					}
+				// (a: how near the water's outline each corner lies, 255 on it down to 0 eight corners
+				// off (4 neighbours): the rain's puddles gather toward the water by it, RainGroundShare)
+				{
+					constexpr int NEAR = 8;
+					const size_t CW = W + 1, CN = CW * (H + 1);
+					std::vector<int> d(CN, -1);
+					std::vector<size_t> front;
+					for (size_t c = 0; c < CN; c++)
+						if (cover[c * 4 + 2]) {
+							d[c] = 0;
+							front.push_back(c);
+						}
+					for (int step = 1; step <= NEAR && !front.empty(); step++) {
+						std::vector<size_t> next;
+						for (const size_t c : front) {
+							const int cx = (int)(c % CW), cz = (int)(c / CW);
+							const int nx[4] = { cx + 1, cx - 1, cx, cx }, nz[4] = { cz, cz, cz + 1, cz - 1 };
+							for (int k = 0; k < 4; k++) {
+								if (nx[k] < 0 || nz[k] < 0 || nx[k] > (int)W || nz[k] > (int)H)
+									continue;
+								const size_t o = (size_t)nz[k] * CW + nx[k];
+								if (d[o] < 0) {
+									d[o] = step;
+									next.push_back(o);
+								}
+							}
+						}
+						front.swap(next);
+					}
+					for (size_t c = 0; c < CN; c++)
+						cover[c * 4 + 3] = d[c] < 0 ? 0 : (uint8_t)std::lround(255.0f * (1.0f - (float)d[c] / (NEAR + 1)));
+				}
 				put(floodCoverMap, "flood cover map", "floodCoverTexture", W + 1, H + 1, TEX_FORMAT_RGBA8_UNORM, 4, cover.data());
 				// the backwater: each sloped river's corner, the highest flood within 4 tiles lying at or
 				// under its surface there (+0.5 m), the flooded land's (its lowest level at the tile) or
