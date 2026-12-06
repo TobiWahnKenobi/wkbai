@@ -1987,6 +1987,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					const float L = bySide ? span : f.shape.length;
 					XorShift rng(f.seed + 31);
 					std::vector<V2> placed;
+					std::vector<float> placedRf;
 					json sr = json::array();
 					for (int tries = 0; (int)placed.size() < count && tries < count * 80; tries++) {
 						const float t = 80 + rng.unit() * std::max(1.0f, L - 160);
@@ -2011,33 +2012,40 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						if (s >= 450 || s <= -250) continue;
 						const V2 c = q + seaDir * (s + Lerp(oLo, oHi, u1));
 						const float R = Lerp(rLo, rHi, u2);
-						if (m.vx(c.x - R) < 1 || m.vz(c.z - R) < 1 || m.vx(c.x + R) > m.gw() - 2 || m.vz(c.z + R) > m.gh() - 2) continue;
+						// a rounded rock over several tiles with sloping sides (the ebb session's survey of
+						// play test 13: sheer pillars on the 5 m grid read as square tile columns): its foot
+						// on the sea floor wide enough for sides of about 40 degrees on the mean
+						const float top = sea + std::max(9.0f, Lerp(hLo, hHi, u3));
+						const float Rf = std::max(R * 1.5f, (top - std::min(hAt(c), sea)) * 1.25f);
+						if (m.vx(c.x - Rf - 15) < 1 || m.vz(c.z - Rf - 15) < 1 || m.vx(c.x + Rf + 15) > m.gw() - 2 || m.vz(c.z + Rf + 15) > m.gh() - 2) continue;
 						// in open water (the whole foot), off the coves, apart from the others
 						bool ok = hAt(c) < sea - 1;
-						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ dm::cos(a * PI / 4), dm::sin(a * PI / 4) } * (R * 1.6f)) < sea - 0.3f;
+						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ dm::cos(a * PI / 4), dm::sin(a * PI / 4) } * (Rf + 15.0f)) < sea - 0.3f;
 						for (const Cove& cv : coves) ok = ok && Len(c - cv.at) > cv.r * 1.3f;
-						for (V2 o : placed) ok = ok && Len(c - o) > rHi * 4 + 10;
+						for (size_t o = 0; o < placed.size(); o++) ok = ok && Len(c - placed[o]) > std::max(rHi * 4 + 10, Rf + placedRf[o] + 15);
 						// (clear of the plan's rivers: a stream falling into the sea keeps its pool open)
 						for (const Feature& rf : feats)
-							if (ok && rf.kind == "river" && rf.shape.kind == Shape::LINE) ok = Nearest(rf.shape, c).d > R + 60;
+							if (ok && rf.kind == "river" && rf.shape.kind == Shape::LINE) ok = Nearest(rf.shape, c).d > Rf + 60;
 						if (!ok) continue;
-						const float top = sea + Lerp(hLo, hHi, u3);
-						const int x0 = std::max(0, (int)m.vx(c.x - R * 1.4f)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + R * 1.4f) + 1);
-						const int z0 = std::max(0, (int)m.vz(c.z - R * 1.4f)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + R * 1.4f) + 1);
+						const int x0 = std::max(0, (int)m.vx(c.x - Rf * 1.3f)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + Rf * 1.3f) + 1);
+						const int z0 = std::max(0, (int)m.vz(c.z - Rf * 1.3f)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + Rf * 1.3f) + 1);
 						const uint32_t ss = f.seed + 40 + (uint32_t)placed.size() * 7;
 						for (int z = z0; z <= z1; z++)
 							for (int x = x0; x <= x1; x++) {
 								const V2 p = m.pos(x, z);
-								// a ragged outline, sheer sides, a rough top sloping a little
-								const float d = Len(p - c) + R * 0.28f * Fbm(p.x / 14.0f, p.z / 14.0f, 2, ss);
-								const float k = 1 - Smooth(R * 0.72f, R * 1.08f, d);
-								if (k <= 0) continue;
-								const float v = Lerp(g.at(x, z), top + 1.6f * Fbm(p.x / 18.0f, p.z / 18.0f, 2, ss + 1) - 0.12f * std::max(0.0f, d - R * 0.3f), k);
-								g.at(x, z) = std::max(g.at(x, z), v);
-								stackTop.at(x, z) = std::max(stackTop.at(x, z), v);
+								// a ragged outline, a dome falling to the sea floor, a rough rocky skin
+								const float d = Len(p - c) + Rf * 0.18f * Fbm(p.x / 14.0f, p.z / 14.0f, 2, ss);
+								if (d >= Rf) continue;
+								const float q = 1 - Smooth(0, Rf, d);
+								const float base = g.at(x, z);
+								const float dome = base + (top - base) * q + 1.4f * q * Fbm(p.x / 11.0f, p.z / 11.0f, 2, ss + 1);
+								// (raised after the erosion only: its drops run on in sequence, so a rock in
+								// their way would change the whole map's wear, a lake's rim far inland included)
+								stackTop.at(x, z) = std::max(stackTop.at(x, z), std::max(base, dome));
 							}
 						placed.push_back(c);
-						sr.push_back({ { "at", { std::lround(c.x), std::lround(c.z) } }, { "radiusM", std::lround(R) }, { "topM", std::lround(top) } });
+						placedRf.push_back(Rf);
+						sr.push_back({ { "at", { std::lround(c.x), std::lround(c.z) } }, { "radiusM", std::lround(Rf) }, { "topM", std::lround(top) } });
 					}
 					coastStacks += (int)placed.size();
 					rep(f)["stacks"] = sr;
@@ -2215,7 +2223,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 		}
 	}
-	// the sea stacks again: the erosion had slumped them into mounds
+	// the sea stacks, raised after the erosion (see the coast's "stacks")
 	if (!stackTop.v.empty())
 		for (size_t i = 0; i < g.v.size(); i++)
 			g.v[i] = std::max(g.v[i], stackTop.v[i]);
@@ -2894,6 +2902,25 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					rims[i] = std::max(rims[i], rimHold.at(x, z));
 				}
 		}
+		// a river leaving a lake whose source stops short of the lake's kept rim (the erosion had worn
+		// the basin's side so the lake's edge stood back from it, a dry strip of 20 m between: the
+		// "hole in the lake outlet" of play test 13): the nearest kept rim within 30 m of its source,
+		// the channel cut on to it below
+		V2 rimFar{ 0, 0 };
+		bool farRim = false;
+		if (n > 1 && rims[0] <= -1e29f && lakeLevel(0) <= -1e29f) {
+			const int vx = (int)std::lround(m.vx(wr.c[0].x)), vz = (int)std::lround(m.vz(wr.c[0].z));
+			float best = 1e30f;
+			for (int dz = -6; dz <= 6; dz++)
+				for (int dx = -6; dx <= 6; dx++) {
+					const int x = vx + dx, z = vz + dz;
+					if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh() || rimHold.at(x, z) <= -1e29f) continue;
+					const float d = Len(m.pos(x, z) - wr.c[0]);
+					// (upstream of the source only, not beside the river's course)
+					if (d > 30.0f || Dot(m.pos(x, z) - wr.c[0], wr.c[1] - wr.c[0]) > 0) continue;
+					if (d < best) { best = d; rimFar = m.pos(x, z); rims[0] = rimHold.at(x, z); farRim = true; }
+				}
+		}
 		for (size_t i = 0; i < n; i++) {
 			const float rim = rims[i];
 			if (rim <= -1e29f) continue;
@@ -2904,14 +2931,22 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			// ebb-and-tide session's finding, step 17.9's play test
 			const float hw = wr.width * 0.5f + 2.5f, floorRim = rim - 0.45f;
 			const int r0 = (int)std::ceil(hw / 5.0f) + 1;
-			for (int dz = -r0; dz <= r0; dz++)
-				for (int dx = -r0; dx <= r0; dx++) {
-					const int x = vx + dx, z = vz + dz;
-					if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
-					if (Len(m.pos(x, z) - wr.c[i]) > hw) continue;
-					if (g.at(x, z) > floorRim) g.at(x, z) = floorRim;
-					if (rimHold.at(x, z) > -1e29f) rimHold.at(x, z) = std::min(rimHold.at(x, z), floorRim);
-				}
+			// (from the far rim to the source in steps of 2.5 m, else at the point alone)
+			const V2 from = (i == 0 && farRim) ? rimFar : wr.c[i];
+			const int steps = (int)std::ceil(Len(wr.c[i] - from) / 2.5f);
+			for (int st = 0; st <= steps; st++) {
+				const V2 at = steps ? from + (wr.c[i] - from) * (st / (float)steps) : wr.c[i];
+				const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z));
+				for (int dz = -r0; dz <= r0; dz++)
+					for (int dx = -r0; dx <= r0; dx++) {
+						const int x = ax + dx, z = az + dz;
+						if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+						if (Len(m.pos(x, z) - at) > hw) continue;
+						if (g.at(x, z) > floorRim) g.at(x, z) = floorRim;
+						if (rimHold.at(x, z) > -1e29f) rimHold.at(x, z) = std::min(rimHold.at(x, z), floorRim);
+					}
+			}
+			(void)vx; (void)vz;
 			sm[i] = std::max(sm[i], rim - 0.03f);
 		}
 		// The ground as the game draws it (Terrain::getSmoothHeight, a Catmull-Rom spline through the
@@ -3286,6 +3321,22 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
 	if (cliffEdgeVertices) out["coastCliffEdgeVertices"] = cliffEdgeVertices;
 	if (coastStacks) out["coastStacks"] = coastStacks;
+	// the stacks' footprint as a mask, layers/stacks.png, for a ground rule {"mask": "stacks"} to paint
+	// them as rock (the beach and sea-cliff rules had painted them sand)
+	{
+		std::error_code ec;
+		const fs::path sp = folder / "layers" / "stacks.png";
+		if (!stackTop.v.empty()) {
+			std::vector<uint16_t> px((size_t)m.gw() * m.gh(), 0);
+			for (int r = 0; r < m.gh(); r++)
+				for (int x = 0; x < m.gw(); x++)
+					if (stackTop.at(x, m.H - r) > -1e29f) px[(size_t)r * m.gw() + x] = 65535;
+			fs::create_directories(folder / "layers", ec);
+			if (MapFolder::WritePng16(sp, m.gw(), m.gh(), px)) out["stacksMask"] = "layers/stacks.png";
+		}
+		else if (fs::exists(sp, ec))
+			fs::remove(sp, ec);
+	}
 	if (coastTeeth) out["coastCliffTeeth"] = coastTeeth;
 	if (shoreHeaps) out["shoreHeapsLowered"] = shoreHeaps;
 	out["lakes"] = lakesJ;
