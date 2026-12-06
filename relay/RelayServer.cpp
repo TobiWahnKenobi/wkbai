@@ -5,7 +5,7 @@
 //
 // wkbai-relay [--config relay.json] [--port 1235] [--bind 0.0.0.0] [--key <text>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
-//   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256 }
+//   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256 }
 // An empty key takes every host (a LAN or a private relay).
 
 #ifndef NOMINMAX
@@ -71,7 +71,7 @@ struct Config {
 	std::string bind;
 	std::string key;
 	size_t maxGames = 50, maxSpectators = 1000, maxSpectatorsPerGame = 200, connectionsPerAddress = 4;
-	uint64_t maxMapBytes = 256ull << 20;
+	uint64_t maxMapBytes = 256ull << 20, maxModBytes = 256ull << 20;
 };
 
 struct Game;
@@ -87,6 +87,9 @@ struct Conn {
 	uint64_t since = 0;
 	// a spectator: waiting for the map, streaming (it has had the start and gets the turns)
 	bool mapWait = false, streaming = false;
+	// ... waiting for the host's mods: asked for (modsWanted), sent, mounted ('k')
+	bool modWait = false, modsAsked = false, modsSent = false;
+	std::vector<uint32_t> modsWanted;
 	std::deque<uint64_t> chatTimes;
 	void send(const std::string& data)
 	{
@@ -112,6 +115,11 @@ struct Game {
 	std::vector<std::string> extras, mapParts;
 	uint64_t mapBytes = 0;
 	bool hasMap = false;
+	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
+	nlohmann::json mods;
+	bool hasMods = false, modsComplete = false;
+	std::map<uint32_t, std::vector<std::string>> modFiles;
+	uint64_t modBytes = 0;
 	// the base: a save game's file (or a snapshot's), the start ('B'), its step; the turns since
 	std::string pendingFile, baseFile, baseBegin;
 	bool haveBase = false, snapshotBase = false;
@@ -124,6 +132,18 @@ struct Game {
 	uint64_t keepAliveAt = 0;
 	uint32_t lastTurn = 0;
 };
+
+// a listing for the log: "name (host), map, players/places, running"
+std::string ListingText(const nlohmann::json& l)
+{
+	if (!l.is_object())
+		return "?";
+	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? it->get<std::string>() : std::string("?"); };
+	auto n = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_number_integer() ? it->get<int>() : 0; };
+	const auto running = l.find("running");
+	return s("name") + " (" + s("host") + "), " + s("map") + ", " + std::to_string(n("players")) + "/" + std::to_string(n("places")) + " players"
+		+ (running != l.end() && running->is_boolean() && running->get<bool>() ? ", running" : "");
+}
 
 struct Failures {
 	uint32_t count = 0;
@@ -383,10 +403,14 @@ struct RelayServer {
 		g->verifier = FromHex(j.value("verifier", std::string()));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)std::max(0, j.value("maxSpectators", 4)));
 		g->delay = j.value("delay", 0u);
+		if (j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array()) {
+			g->mods = j["mods"];
+			g->hasMods = true;
+		}
 		c.role = Conn::HOST;
 		c.gameId = id;
 		LOG("RELAY game %s registered by %s (%s): delay %u s, at most %zu spectators, %s", id.c_str(), c.address.c_str(),
-			g->listing.value("name", std::string("?")).c_str(), g->delay, g->maxSpectators, g->salt.empty() ? "no password" : "a password");
+			ListingText(g->listing).c_str(), g->delay, g->maxSpectators, g->salt.empty() ? "no password" : "a password");
 		nlohmann::json w;
 		w["game"] = id;
 		c.send(Head(TO_GUEST, 'w') + w.dump());
@@ -420,8 +444,30 @@ struct RelayServer {
 		}
 		if (type == TO_RELAY && kind == 'i') {
 			const nlohmann::json j = nlohmann::json::parse(data.substr(2), nullptr, false);
-			if (j.is_object())
+			if (j.is_object() && j != g.listing && data.size() < 8192) {
 				g.listing = j;
+				LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
+			}
+			return;
+		}
+		if (type == TO_RELAY && kind == 'f') {
+			if (data.size() < 14 || g.modBytes + data.size() > config.maxModBytes) {
+				if (g.modBytes <= config.maxModBytes) {
+					LOG("RELAY game %s: the host's mods are larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxModBytes >> 20));
+					g.modBytes = config.maxModBytes + 1;
+				}
+				return;
+			}
+			g.modBytes += data.size();
+			g.modFiles[GetU32(data, 2)].push_back(data.substr(2));
+			return;
+		}
+		if (type == TO_RELAY && kind == 'z') {
+			g.modsComplete = true;
+			LOG("RELAY game %s: the host's mods are here (%zu mods with files, %llu kB)", g.id.c_str(), g.modFiles.size(), (unsigned long long)(g.modBytes / 1024));
+			for (Conn* s : g.spectators)
+				if (s->modsAsked && !s->modsSent)
+					sendMods(g, *s);
 			return;
 		}
 		if (type == TO_RELAY && kind == 'Q') {
@@ -492,7 +538,7 @@ struct RelayServer {
 			LOG("RELAY game %s: %s at step %u (%zu kB), %zu turns kept", g.id.c_str(), g.snapshotBase ? "a snapshot" : "the start", g.baseStep,
 				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
 			for (Conn* s : g.spectators)
-				if (!s->streaming && !s->mapWait)
+				if (!s->streaming && !s->mapWait && !s->modWait)
 					startStream(g, *s);
 			return;
 		}
@@ -570,13 +616,41 @@ struct RelayServer {
 		nlohmann::json w;
 		w["game"] = g->id;
 		w["delay"] = g->delay;
+		w["listing"] = g->listing;
 		c.send(Head(TO_GUEST, 'w') + w.dump());
-		for (const std::string& e : g->extras)
-			c.send(e);
-		c.mapWait = g->hasMap;
 		LOG("RELAY game %s: %s (%s) watches, %zu spectators", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
+		// the host's mods first: the spectator mounts them before anything of the game
+		if (g->hasMods) {
+			c.modWait = true;
+			c.send(Head(TO_GUEST, 'l') + g->mods.dump());
+			return;
+		}
+		afterMods(*g, c);
+	}
+
+	// the AI General files, the map's offer, then the game (once it has the map)
+	void afterMods(Game& g, Conn& c)
+	{
+		for (const std::string& e : g.extras)
+			c.send(e);
+		c.mapWait = g.hasMap;
 		if (!c.mapWait)
-			startStream(*g, c);
+			startStream(g, c);
+	}
+
+	void sendMods(Game& g, Conn& c)
+	{
+		c.modsSent = true;
+		size_t files = 0, bytes = 0;
+		for (uint32_t index : c.modsWanted)
+			if (auto it = g.modFiles.find(index); it != g.modFiles.end())
+				for (const std::string& body : it->second) {
+					c.send(Head(TO_GUEST, 'f') + body);
+					files++;
+					bytes += body.size();
+				}
+		c.send(Head(TO_GUEST, 'z'));
+		LOG("RELAY game %s: the host's mods to %s (%zu mods, %zu files, %zu kB)", g.id.c_str(), c.name.c_str(), c.modsWanted.size(), files, bytes / 1024);
 	}
 
 	void startStream(Game& g, Conn& c)
@@ -619,6 +693,23 @@ struct RelayServer {
 	void fromSpectator(Game& g, Conn& c, const std::string& data)
 	{
 		const uint8_t type = (uint8_t)data[0];
+		// the host's mods: those it lacks, then mounted
+		if (type == TO_RELAY && data.size() >= 2 && data[1] == 'M' && c.modWait && !c.modsAsked) {
+			const nlohmann::json wanted = nlohmann::json::parse(data.substr(2), nullptr, false);
+			c.modsAsked = true;
+			if (wanted.is_array())
+				for (const auto& i : wanted)
+					if (i.is_number_unsigned() && c.modsWanted.size() < 256)
+						c.modsWanted.push_back(i.get<uint32_t>());
+			if (g.modsComplete)
+				sendMods(g, c);
+			return;
+		}
+		if (type == TO_RELAY && data.size() >= 2 && data[1] == 'k' && c.modWait) {
+			c.modWait = false;
+			afterMods(g, c);
+			return;
+		}
 		if (type == SRV_MAP_STATE && c.mapWait && data.size() >= 2) {
 			const uint8_t state = (uint8_t)data[1];
 			if (state == MAP_STATE_HAVE) {
@@ -718,6 +809,8 @@ struct RelayServer {
 			statusAt = now;
 			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %u kB sent, %u kB received", games.size(), spectatorCount(), conns.size(),
 				enet->totalSentData / 1024, enet->totalReceivedData / 1024);
+			for (const auto& [id, g] : games)
+				LOG("RELAY   game %s: %s, %zu spectators%s", id.c_str(), ListingText(g->listing).c_str(), g->spectators.size(), g->hostGone ? ", the host left" : "");
 		}
 	}
 };
@@ -740,6 +833,7 @@ bool ReadConfig(const std::string& path, Config& c, bool required)
 	c.maxSpectatorsPerGame = j.value("maxSpectatorsPerGame", c.maxSpectatorsPerGame);
 	c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
 	c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
+	c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
 	return true;
 }
 

@@ -34,7 +34,7 @@ A spectator can watch a game on a relay in three ways:
 - Join the host: the places screen shows **Watch through the relay** instead of **Watch the game**.
 - Type `relay address/game id/host key` into **Host address** (for example `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) and click **Watch (relay)**. The host's chat shows the whole line once the game is on the relay ("watch it as ..."): pass it on as it is.
 
-If the game has a spectator password, type it into **Password** first. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
+If the game has a spectator password, type it into **Password** first. If the host sends its mods to its guests (**Mods: the host sends its own**), the relay sends them to spectators too, for that game only, as the host does for a guest. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
 
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
 
@@ -72,7 +72,8 @@ or put the settings into `relay.json` beside it:
 
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
-  "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4 }
+  "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4,
+  "maxMapMB": 256, "maxModMB": 256 }
 ```
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
