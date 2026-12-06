@@ -1322,6 +1322,32 @@ void Test_Train()
 				u->animationIndex > 0 ? server.gameSet->animations.names.getString(u->animationIndex).c_str() : "-");
 		}
 	}
+	// the trainees' attack paths through a save: each path's count of users as the tasks hold
+	// them, in the saved game and the loaded one (without the counts a loaded game's next
+	// trainee took another path)
+	std::map<std::pair<uint32_t, int>, int> held;
+	for (auto& ref : units)
+		if (ServerGameObject* u = ref.get())
+			for (const Order& o : u->orderConfig.orders)
+				for (const auto& t : o.tasks)
+					if (t->attackPathOf)
+						held[{ t->attackPathOf, t->attackPath }]++;
+	bool countsBefore = !held.empty();
+	for (const auto& [key, n] : held)
+		countsBefore = countsBefore && AttackPathUserCount(key.first, key.second) == n;
+	const std::string saveName = "Save_Games\\wkbai train.sav";
+	const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName)).c_str());
+	bool countsAfter = false;
+	{
+		Server loaded;
+		loaded.loadSaveGame(saveName.c_str());
+		countsAfter = !held.empty();
+		for (const auto& [key, n] : held)
+			countsAfter = countsAfter && AttackPathUserCount(key.first, key.second) == n;
+	}
+	Server::instance = &server;
+	printf("TRAIN attack paths held %zu, counted %d, saved %d, counted after loading %d\n", held.size(), (int)countsBefore, (int)saved, (int)countsAfter);
+	printf(countsBefore && saved && countsAfter ? "TRAIN all ok\n" : "TRAIN FAILED\n");
 	fflush(stdout);
 }
 
