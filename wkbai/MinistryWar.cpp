@@ -1761,7 +1761,9 @@ namespace {
 					// fighting a soldier in the zone: on with it, unless another is 15 m nearer (one
 					// fast rider led a whole defence round the town: the play test, 2026-11-16)
 					ServerGameObject* nearer = inside.empty() ? nullptr : AIUtil::NearestReachable(u, inside);
-					if (tg && !tg->deleted && AIUtil::IsSoldier(tg) && tgInside
+					// (a fighter: Gibbering Hordes and Monks have no soldier class; WKB_FIGHTING_SOLDIERS=1 the old way)
+					static const bool soldiersOnly = getenv("WKB_FIGHTING_SOLDIERS") != nullptr;
+					if (tg && !tg->deleted && (soldiersOnly ? AIUtil::IsSoldier(tg) : AIUtil::IsFighter(tg)) && tgInside
 						&& !(nearer && nearer != tg && (nearer->position - u->position).len2xz() + 15.0f < (tg->position - u->position).len2xz()))
 						continue;
 					if (inside.empty()) {
