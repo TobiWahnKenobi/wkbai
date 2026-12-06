@@ -932,6 +932,8 @@ struct FrontEnd::Impl {
 					t["spectators"] = l.spectators;
 					t["maxSpectators"] = l.maxSpectators;
 					t["allowSpectators"] = l.allowSpectators;
+					t["relay"] = l.relayAddress;
+					t["relayGame"] = l.relayGame;
 					t["password"] = l.password;
 					t["running"] = l.running;
 					t["versionOk"] = l.version == MatchmakingGameVersion();
@@ -1119,6 +1121,7 @@ struct FrontEnd::Impl {
 				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : "choice";
 				t["hint"] = o.hint;
 				t["maxLength"] = o.maxLength;
+				t["secret"] = o.secret;
 				t["min"] = o.min;
 				t["max"] = o.max;
 				t["step"] = o.step;

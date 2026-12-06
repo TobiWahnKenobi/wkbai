@@ -24,6 +24,7 @@
 #include "../netenetlink.h"
 #include "../matchmaking/Matchmaking.h"
 #include "../matchmaking/EnetTransport.h"
+#include "RelayProtocol.h"
 
 #ifdef HAS_DISCORD
 #include <discord_rpc.h>
@@ -158,6 +159,8 @@ void QuickStartMenu::newSession()
 	cli2srv = new NetLocalLink(queue2, queue1);
 	server->addClient(srv2cli);
 	client->serverLink = cli2srv;
+	// a spectator relay's spectators get the host's AI General files first, as a guest does
+	server->relayPreamble = [this](NetLink* link) { sendGameSetFiles(link); };
 }
 
 void QuickStartMenu::refreshSaveGames(bool keepSelection)
@@ -307,12 +310,15 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		netInit();
 		hosting = true;
 		server->password = hostPassword;
+		server->spectatorPassword = spectatorPassword;
 		server->lockServer = false;
 	}
 	else if (request.action == "host_password")
 		hostPassword = request.arg;
 	else if (request.action == "join_password")
 		joinPassword = request.arg;
+	else if (request.action == "spectator_password")
+		spectatorPassword = request.arg;
 	else if (request.action == "stop_hosting")
 		hosting = false;
 	else if (request.action == "host_offer") {
@@ -370,7 +376,21 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 	else if (request.action == "join") {
 		joinTarget = request.arg;
 		joinListing.reset();
+		watchGame.clear();
 		modeChosen = MODE_MULTIPLAYER_JOIN;
+	}
+	else if (request.action == "watch_relay") {
+		// "<relay address>\t<game id>": watch a game through its spectator relay (the address
+		// without a port: the relay's own, 1235)
+		const size_t tab = request.arg.find('\t');
+		std::string address = request.arg.substr(0, tab);
+		if (address.find(':') == std::string::npos)
+			address += ":" + std::to_string(Relay::DEFAULT_PORT);
+		joinTarget = address;
+		watchGame = tab == std::string::npos ? std::string() : request.arg.substr(tab + 1);
+		joinListing.reset();
+		modeChosen = MODE_MULTIPLAYER_JOIN;
+		printf("Watching the game %s through the spectator relay %s\n", watchGame.c_str(), address.c_str());
 	}
 	else if (request.action == "join_listing") {
 		// "<service>\t<listing id>": a game from the list
@@ -381,6 +401,7 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 				if (l.id == request.arg.substr(tab + 1)) {
 					joinListing = std::make_unique<GameListing>(l);
 					joinTarget = l.addresses.empty() ? std::string() : l.addresses[0];
+					watchGame.clear();
 					modeChosen = MODE_MULTIPLAYER_JOIN;
 				}
 		if (!joinListing)
@@ -474,9 +495,13 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 	else if (leaveAction == "rejoin") {
 		joinTarget = rejoinTarget;
 		joinListing = rejoinListing ? std::make_unique<GameListing>(*rejoinListing) : nullptr;
+		watchGame = rejoinWatchGame;
 		modeChosen = MODE_MULTIPLAYER_JOIN;
 		printf("Multiplayer: joining the game again\n");
 	}
+	// a guest who chose to watch through the spectator relay (its places' screen): to the relay
+	else if (leaveAction == "watch_relay")
+		handleRequest({ "watch_relay", leaveArg });
 	// a won province goes back to the campaign map; a lost one to the main menu (WKB.exe 0x76c5ba)
 	else if (conquered)
 		if (FrontEnd* fe = FrontEnd::get())
@@ -571,6 +596,9 @@ void QuickStartMenu::launchGame()
 			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ joinTarget.empty() ? std::string("localhost") : joinTarget }, bind);
 		rejoinTarget = joinTarget;
 		rejoinListing = std::move(joinListing);
+		rejoinWatchGame = watchGame;
+		// (a guest who chooses the relay on the places' screen: "<address>\t<game>")
+		std::string watchInstead;
 		std::string status = connection ? "connecting" : "lost";
 
 		ClientInterface cliui(client, gfx);
@@ -674,9 +702,15 @@ void QuickStartMenu::launchGame()
 				if (e == GuestConnection::CONNECTED) {
 					printf("Connected (%s)\n", connection->describe().c_str());
 					client->serverLink = connection->link();
+					status = "connected";
+					// the spectator relay: a hello of its own (no lobby, no mods: it plays nobody)
+					if (!watchGame.empty()) {
+						client->relayPassword = joinPassword;
+						client->sendRelayHello(watchGame, playerName());
+						continue;
+					}
 					client->sendModManifest();
 					client->sendLobbyHello(playerName(), joinPassword);
-					status = "connected";
 					// test runs: "lobbyTest": { ..., "chat": "<text>" }
 					if (const std::string chat = g_settings.value("lobbyTest", nlohmann::json::object()).value("chat", std::string()); !chat.empty())
 						client->sendMessage(playerName() + ": " + chat);
@@ -717,6 +751,19 @@ void QuickStartMenu::launchGame()
 				if (fe)
 					fe->close();
 			}
+			// test runs: "lobbyTest": { ..., "watchFromSeats": true } takes the places' screen's
+			// "Watch through the spectator relay" (its "R|<address>|<game>" line)
+			if (client->awaitingSeat && client->serverLink && watchInstead.empty()
+				&& g_settings.value("lobbyTest", nlohmann::json::object()).value("watchFromSeats", false))
+				if (const size_t at = client->seats.find("\nR|"); at != std::string::npos) {
+					const std::string line = client->seats.substr(at + 3, client->seats.find('\n', at + 3) - at - 3);
+					const size_t bar = line.find('|');
+					if (bar != std::string::npos) {
+						printf("Lobby test: watching through the spectator relay (%s)\n", line.c_str());
+						watchInstead = line.substr(0, bar) + "\t" + line.substr(bar + 1);
+						leave = true;
+					}
+				}
 			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches),
 			// once the host's map is here (as the places' screen lets a player)
 			if (client->awaitingSeat && client->serverLink && mapDownload.empty())
@@ -769,6 +816,10 @@ void QuickStartMenu::launchGame()
 					}
 					else if (r.action == "leave_lobby")
 						leave = true;
+					else if (r.action == "watch_relay") {
+						watchInstead = r.arg;
+						leave = true;
+					}
 					else if (r.action == "quit")
 						g_windowQuit = true;
 				}
@@ -798,7 +849,11 @@ void QuickStartMenu::launchGame()
 				fe->close();
 			playLockstepGuest(*connection, cliui);
 		}
-		if (leave)
+		if (!watchInstead.empty()) {
+			leaveAction = "watch_relay";
+			leaveArg = watchInstead;
+		}
+		else if (leave)
 			leaveAction = "exit_to_menu";
 		else {
 			leaveAction = cliui.leaveAction;
@@ -938,7 +993,7 @@ void QuickStartMenu::launchGame()
 				if (modeChosen == MODE_MULTIPLAYER_HOST)
 					for (size_t i = 1; i < server->clientLinks.size(); i++)
 						if (!server->clientPlayerObjects[i]) {
-							if (server->allowSpectators && server->spectatorCount() < server->maxSpectators)
+							if (server->directSpectatorPlace())
 								server->makeSpectator((int)i);
 							else
 								server->refuseClient((int)i, "No place in the game");
@@ -1362,6 +1417,13 @@ void QuickStartMenu::lobbyTest()
 		handleRequest({ "join_listing", want + "\t" + list[0].id });
 		return;
 	}
+	// "watch": "<relay address>\t<game id>" watches through the spectator relay ("password" its)
+	if (test.contains("watch")) {
+		done = true;
+		joinPassword = test.value("password", std::string());
+		handleRequest({ "watch_relay", test.value("watch", std::string()) });
+		return;
+	}
 	if (test.contains("join")) {
 		done = true;
 		// "password": "<text>" given to the host
@@ -1385,6 +1447,7 @@ void QuickStartMenu::lobbyTest()
 		handleRequest({ "select_level", level });
 		// "password": "<text>" asked of guests
 		handleRequest({ "host_password", test.value("password", std::string()) });
+		handleRequest({ "spectator_password", test.value("spectatorPassword", std::string()) });
 		handleRequest({ "host", "" });
 		if (fe)
 			fe->open("mphost");
@@ -1433,6 +1496,8 @@ void QuickStartMenu::lobbyTest()
 		for (const auto& s : test.value("settings", nlohmann::json::array()))
 			handleRequest({ "skirmish_setting", s.get<std::string>() });
 		hostPassword = server->password = test.value("password", std::string());
+		// "spectatorPassword": "<text>": the spectators' own
+		spectatorPassword = server->spectatorPassword = test.value("spectatorPassword", std::string());
 		handleRequest({ "slots", slots });
 		handleRequest({ "start_multiplayer", level });
 		return;
@@ -1559,9 +1624,20 @@ void QuickStartMenu::updateListing()
 	l.allowSpectators = server->allowSpectators;
 	l.maxSpectators = server->maxSpectators;
 	l.running = gameRunning;
+	// the spectator relay: spectators go there (its address and the game's id there)
+	const Server::RelayInfo relay = server->relayInfo();
+	if (server->allowSpectators && server->spectatorMode == 1) {
+		l.maxSpectators = std::min(server->maxSpectators, (int)Server::MAX_RELAY_SPECTATORS);
+		if (relay.registered) {
+			l.relayAddress = relay.address;
+			l.relayGame = relay.game;
+		}
+	}
+	else
+		l.maxSpectators = std::min(server->maxSpectators, (int)Server::MAX_DIRECT_SPECTATORS);
 	if (gameRunning) {
 		// a game in progress: its humans and the places a guest can take
-		l.spectators = server->spectatorCount();
+		l.spectators = server->spectatorMode == 1 && server->allowSpectators ? (int)relay.spectators : server->spectatorCount();
 		int humans = 0;
 		for (size_t i = 0; i < server->clientLinks.size(); i++)
 			if (server->clientPlayerObjects[i].get())
@@ -1596,6 +1672,8 @@ void QuickStartMenu::updateListing()
 		if (const size_t dot = l.map.rfind('.'); dot != std::string::npos)
 			l.map.resize(dot);
 	}
+	// what the spectator relay is told of the game (it shows nobody else)
+	server->setRelayListing(nlohmann::json{ { "name", l.name }, { "host", l.hostName }, { "map", l.map }, { "version", l.version } }.dump());
 	HostContext context;
 	context.enet = enetHost ? enetHost->host() : nullptr;
 	context.port = (uint16_t)g_settings.value("hostPort", 1234);

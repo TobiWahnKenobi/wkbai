@@ -288,6 +288,9 @@ void QuickSkirmishMenu::setSetting(const std::string& name, int value)
 	else if (name == "allowAgents") allowAgents = value != 0;
 	else if (name == "allowSpectators") allowSpectators = value != 0;
 	else if (name == "maxSpectators") maxSpectators = std::max(0, value);
+	else if (name == "spectatorMode") spectatorMode = std::clamp(value, 0, 1);
+	else if (name == "spectatorDelay") spectatorDelay = std::clamp(value, 0, (int)Server::MAX_SPECTATOR_DELAY);
+	else if (name == "relaySnapshotEvery") relaySnapshotEvery = std::clamp(value, 1, 60);
 	else if (name == "pauseMinutes") pauseMinutes = std::clamp(value, 0, 600);
 	else if (name == "pauseWindowMinutes") pauseWindowMinutes = std::clamp(value, 1, 600);
 	else if (name == "aiMinPeasants") aiMinPeasants = value;
@@ -706,6 +709,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		server.allowAgents = allowAgents;
 		server.allowSpectators = allowSpectators;
 		server.maxSpectators = maxSpectators;
+		server.spectatorMode = spectatorMode;
+		server.spectatorDelay = spectatorDelay;
+		server.relaySnapshotEvery = relaySnapshotEvery;
 		server.pauseMinutes = pauseMinutes;
 		server.pauseWindowMinutes = pauseWindowMinutes;
 		server.aiMinPeasants = aiMinPeasants;

@@ -38,6 +38,10 @@ nlohmann::json GameListing::toJson() const
 	// the manifest as JSON (not text in text), so that it stays readable in a service's console
 	const nlohmann::json manifest = nlohmann::json::parse(modManifest, nullptr, false);
 	j["mods"] = manifest.is_discarded() ? nlohmann::json() : manifest;
+	if (!relayAddress.empty()) {
+		j["relay"] = relayAddress;
+		j["relayGame"] = relayGame;
+	}
 	return j;
 }
 
@@ -57,6 +61,8 @@ GameListing GameListing::fromJson(const nlohmann::json& j)
 	l.spectators = num("spectators");
 	l.maxSpectators = num("maxSpectators");
 	l.allowSpectators = flag("allowSpectators");
+	l.relayAddress = str("relay");
+	l.relayGame = str("relayGame");
 	l.password = flag("password");
 	l.running = flag("running");
 	l.version = str("version");

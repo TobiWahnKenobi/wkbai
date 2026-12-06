@@ -592,6 +592,28 @@ namespace {
 			o.set = [](float v) { g_settings["lockstepMultiplayer"] = v != 0.0f; };
 			list.push_back(o);
 		}
+		// the spectator relay (relay/, docs/engine/spectator-relay.md) the games this computer hosts
+		// send their spectators to (the lobby's "Spectators: through the relay"), and its key
+		for (const auto& [key, label, hint, maxLength, secret] : {
+			std::tuple<const char*, const char*, const char*, int, bool>{ "spectatorRelay", "Spectator relay (address[:port])", "none (e.g. relay.example.org)", 100, false },
+			std::tuple<const char*, const char*, const char*, int, bool>{ "spectatorRelayKey", "Spectator relay key (from its operator)", "none: the relay takes any host", 100, true } }) {
+			MenuOption o;
+			o.id = key; o.page = "online"; o.label = label;
+			o.type = MenuOption::TEXT;
+			o.hint = hint;
+			o.maxLength = maxLength;
+			o.secret = secret;
+			const std::string k = key;
+			o.getText = [k]() { return g_settings.value(k, std::string()); };
+			o.setText = [k](const std::string& text) {
+				const size_t first = text.find_first_not_of(' '), last = text.find_last_not_of(' ');
+				const std::string t = first == std::string::npos ? std::string() : text.substr(first, last - first + 1);
+				if (t.empty()) g_settings.erase(k); else g_settings[k] = t;
+			};
+			if (k == "spectatorRelayKey")
+				o.enabled = []() { return !g_settings.value("spectatorRelay", std::string()).empty(); };
+			list.push_back(o);
+		}
 		// a lockstep game this computer joins: recorded here (Replays), whether the host records it
 		// or not (it runs the whole game); off: only when the host records
 		{

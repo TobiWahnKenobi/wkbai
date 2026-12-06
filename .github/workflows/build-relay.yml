@@ -1,0 +1,39 @@
+# The spectator relay (relay/, docs/engine/spectator-relay.md) on its own: it must build on Linux
+# and macOS (arm64 and x86_64) as well as Windows (build-windows.yml builds it with the game)
+name: Build the spectator relay
+
+on:
+  push:
+    paths: [ 'relay/**', '.github/workflows/build-relay.yml' ]
+  pull_request:
+    paths: [ 'relay/**', '.github/workflows/build-relay.yml' ]
+  workflow_dispatch:
+
+jobs:
+  relay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest, macos-13 ] # macos-latest: arm64, macos-13: x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libenet-dev libsodium-dev nlohmann-json3-dev
+      - name: Packages (macOS)
+        if: runner.os == 'macOS'
+        run: brew install enet libsodium nlohmann-json
+      - name: Configure
+        run: cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-relay --parallel
+      - name: It starts and stops
+        shell: bash
+        run: |
+          ./build-relay/wkbai-relay --port 1235 --bind 127.0.0.1 > relay.log 2>&1 &
+          sleep 2
+          kill -INT $!
+          wait $! || true
+          cat relay.log
+          grep -q "RELAY wkbai-relay-1 on 127.0.0.1:1235" relay.log

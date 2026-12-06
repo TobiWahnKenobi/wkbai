@@ -1,0 +1,364 @@
+// wkbai - the spectator relay, the host's side (docs/engine/spectator-relay.md, relay/RelayProtocol.h)
+// Licensed under the GNU General Public License 3
+//
+// In spectatorMode 1 the host of a lockstep game connects out to the relay (wkconfig.json
+// "spectatorRelay", "host[:port]"; "spectatorRelayKey" its key) once the game starts, and
+// registers it. To the lockstep game the relay is then one more peer (LockNet::Peer::relay): it
+// joins as a spectator in a turn, gets the start or a snapshot and every turn as a late guest
+// does, but all of it only once it is spectatorDelay seconds old: RelayHost::Link holds each
+// packet that long. So the relay never has the game live. Nothing from it goes into a turn, the
+// game never waits for it, and its hashes are never compared: a relay that lies or stalls
+// changes nothing for the players.
+
+#ifndef NOMINMAX
+#define NOMINMAX // (enet.h brings windows.h)
+#endif
+#include "server.h"
+#include "settings.h"
+#include "network.h"
+#include "netenetlink.h"
+#include "NetMaps.h"
+#include "matchmaking/EnetTransport.h"
+#include "RelayProtocol.h"
+#include <enet/enet.h>
+#include <nlohmann/json.hpp>
+#include <SDL3/SDL_timer.h>
+#include <deque>
+
+const char* MatchmakingGameVersion(); // matchmaking/Matchmaking.cpp
+
+namespace {
+uint32_t Ticks() { return (uint32_t)SDL_GetTicks(); }
+
+// sends each packet at once, in front of a kind (the relay's 'e' and 'm')
+struct WrapLink : NetLink {
+	NetLink* to;
+	char kind;
+	WrapLink(NetLink* to, char kind) : to(to), kind(kind) {}
+	bool available() override { return false; }
+	NetPacket receive() override { return NetPacket(std::string()); }
+	void send(const NetPacket& p) override { to->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, kind) + p.data)); }
+};
+}
+
+struct RelayHost {
+	Server& server;
+	std::string address, key, bind, wantedGame;
+	uint32_t delayMs = 0;
+	std::string salt, verifier;
+	std::unique_ptr<EnetGuestConnection> connection;
+	enum State { RH_CONNECTING, RH_OPENED, RH_CHALLENGED, RH_REGISTERED, RH_REFUSED } state = RH_CONNECTING;
+	uint32_t retryAt = 0, connectingSince = 0;
+	// the lockstep game's link to the relay: everything sent is held delayMs, then goes out
+	struct Link : NetLink {
+		std::deque<std::pair<uint32_t, std::string>> held;
+		std::deque<NetPacket> inbound;
+		bool dropAsked = false;
+		bool available() override { return !inbound.empty(); }
+		NetPacket receive() override { NetPacket p = std::move(inbound.front()); inbound.pop_front(); return p; }
+		void send(const NetPacket& p) override { held.emplace_back(Ticks(), p.data); }
+		void disconnect(bool) override { dropAsked = true; }
+	};
+	std::unique_ptr<Link> link;
+	std::vector<std::unique_ptr<Link>> oldLinks; // (of connections lost: the game may still name them)
+	uint32_t peerId = 0;
+	NetMaps::Sender mapSender;
+	bool wantSnapshot = false;
+	uint32_t lastSnapshotAt = 0;
+	bool snapshotsImpossible = false;
+
+	explicit RelayHost(Server& server) : server(server) {}
+
+	// (screen: on the host's screen too, in its chat)
+	void status(const std::string& text, bool screen = false)
+	{
+		printf("RELAY host: %s\n", text.c_str());
+		server.setRelayInfo([&](Server::RelayInfo& i) { i.status = text; });
+		if (screen)
+			server.tellClient(0, "Spectators: " + text);
+	}
+
+	void connect()
+	{
+		connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ address }, bind);
+		state = RH_CONNECTING;
+		connectingSince = Ticks();
+		status("connecting to the spectator relay " + address);
+	}
+
+	// the connection gone (or never made): the relay's peer leaves the game, again in 10 s
+	void lost(const std::string& why)
+	{
+		if (link) {
+			if (server.lockNet)
+				server.removeClient(link.get());
+			oldLinks.push_back(std::move(link));
+		}
+		if (connection)
+			connection->close();
+		connection.reset();
+		mapSender = NetMaps::Sender();
+		if (state == RH_REFUSED)
+			return;
+		state = RH_CONNECTING;
+		retryAt = Ticks() + 10000;
+		server.setRelayInfo([](Server::RelayInfo& i) { i.registered = false; i.spectators = 0; });
+		status(why + "; trying again in 10 s", true);
+	}
+
+	void registered(const std::string& game)
+	{
+		state = RH_REGISTERED;
+		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
+		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as " + address + "/" + game, true);
+		NetLink* raw = connection->link();
+		// what every spectator gets first: the AI General files, the map's offer and parts (at once:
+		// they are no part of the game's time)
+		WrapLink extras(raw, 'e');
+		if (server.relayPreamble)
+			server.relayPreamble(&extras);
+		if (!server.mapOfferGamePath.empty() && !server.mapOfferHash.empty()) {
+			if (!server.mapOfferPackage) {
+				auto package = std::make_shared<NetMaps::Package>();
+				if (NetMaps::Read(server.mapOfferGamePath, *package) && package->hash == server.mapOfferHash)
+					server.mapOfferPackage = package;
+			}
+			if (server.mapOfferPackage) {
+				extras.send(NetPacket(NetMaps::OfferPacket(server.mapOfferGamePath, server.mapOfferTitle, server.mapOfferHash, server.mapOfferBytes)));
+				mapSender = NetMaps::Sender();
+				mapSender.package = server.mapOfferPackage;
+			}
+		}
+		// the relay joins the game in a turn, as a spectator (lockstepPlayTurn's 'J')
+		Server::LockNet& ln = *server.lockNet;
+		link = std::make_unique<Link>();
+		Server::LockNet::Peer p;
+		p.link = link.get();
+		p.id = ln.nextPeerId++;
+		p.heardAt = Ticks();
+		p.ready = true;
+		p.relay = true;
+		ln.peers.push_back(p);
+		ln.pending.push_back({ p.id, 'J', std::string() });
+		peerId = p.id;
+		lastSnapshotAt = 0;
+		wantSnapshot = false;
+	}
+
+	void tick()
+	{
+		const uint32_t now = Ticks();
+		if (state == RH_REFUSED)
+			return;
+		if (!connection) {
+			if ((int32_t)(now - retryAt) >= 0)
+				connect();
+			return;
+		}
+		for (GuestConnection::Event e; connection && (e = connection->poll()) != GuestConnection::NONE;) {
+			if (e == GuestConnection::CONNECTED) {
+				connection->link()->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'o') + Relay::PROTOCOL));
+				state = RH_OPENED;
+			}
+			else {
+				lost(state == RH_REGISTERED ? "lost the spectator relay" : "the spectator relay " + address + " doesn't answer");
+				return;
+			}
+		}
+		if (state != RH_REGISTERED && now - connectingSince > 20000) {
+			lost("the spectator relay " + address + " didn't take the game");
+			return;
+		}
+		if (link && link->dropAsked) {
+			lost("the spectator relay said nothing for too long");
+			return;
+		}
+		NetLink* raw = connection->link();
+		if (!raw)
+			return;
+		while (raw->available()) {
+			NetPacket packet = raw->receive();
+			const std::string& d = packet.data;
+			if (d.size() >= 2 && (uint8_t)d[0] == NETCLIMSG_RELAY) {
+				const char kind = d[1];
+				if (kind == 'c' && state == RH_OPENED && d.size() >= 2 + Relay::NONCE_BYTES) {
+					nlohmann::json j;
+					j["net"] = MatchmakingGameVersion();
+					j["game"] = wantedGame;
+					j["listing"] = nlohmann::json::parse(server.relayInfoListing(), nullptr, false);
+					if (!j["listing"].is_object())
+						j["listing"] = nlohmann::json::object();
+					j["salt"] = Relay::Hex(salt);
+					j["verifier"] = Relay::Hex(verifier);
+					j["maxSpectators"] = std::clamp(server.maxSpectators, 0, (int)Server::MAX_RELAY_SPECTATORS);
+					j["delay"] = delayMs / 1000;
+					raw->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'g') + Relay::KeyProof(key, d.substr(2, Relay::NONCE_BYTES)) + j.dump()));
+					state = RH_CHALLENGED;
+				}
+				else if (kind == 'w' && state == RH_CHALLENGED) {
+					const nlohmann::json w = nlohmann::json::parse(d.substr(2), nullptr, false);
+					registered(w.is_object() ? w.value("game", std::string()) : std::string());
+				}
+				else if (kind == 'r') {
+					state = RH_REFUSED;
+					status("the spectator relay " + address + " refused the game: " + std::string(d.c_str() + 2), true);
+					connection->close();
+					connection.reset();
+					return;
+				}
+				else if (kind == 'n' && d.size() >= 6) {
+					const uint32_t n = Relay::GetU32(d, 2);
+					server.setRelayInfo([n](Server::RelayInfo& i) { i.spectators = n; });
+					printf("RELAY host: %u spectators on the relay\n", n);
+				}
+				else if (kind == 'q') {
+					wantSnapshot = !snapshotsImpossible;
+					printf("RELAY host: the relay asks for a fresh snapshot\n");
+				}
+				continue;
+			}
+			if (link)
+				link->inbound.push_back(std::move(packet));
+		}
+		if (state != RH_REGISTERED || !link)
+			return;
+		// what has waited spectatorDelay goes out
+		while (!link->held.empty() && now - link->held.front().first >= delayMs) {
+			raw->send(NetPacket(std::move(link->held.front().second)));
+			link->held.pop_front();
+		}
+		if (mapSender.package && !mapSender.done()) {
+			WrapLink parts(raw, 'm');
+			mapSender.pump(&parts, 96 * 1024);
+			if (mapSender.done())
+				printf("RELAY host: the map is on the relay\n");
+		}
+	}
+
+	// the end of the game (the host leaves): what is held goes out at once, each packet marked with
+	// the time the relay holds it ('Q'), so that the spectators see the end too
+	~RelayHost()
+	{
+		if (!connection || state != RH_REGISTERED || !connection->link())
+			return;
+		NetLink* raw = connection->link();
+		const uint32_t now = Ticks();
+		size_t sent = 0;
+		if (link)
+			for (auto& [at, data] : link->held) {
+				const uint32_t waited = now - at;
+				if (waited < delayMs) {
+					std::string q = Relay::Head(NETSRVMSG_RELAY, 'Q');
+					Relay::PutU32(q, delayMs - waited);
+					raw->send(NetPacket(q));
+				}
+				raw->send(NetPacket(std::move(data)));
+				sent++;
+			}
+		raw->disconnect(true);
+		ENetEvent event;
+		const uint32_t until = Ticks() + 10000;
+		bool gone = false;
+		while (!gone && Ticks() < until && enet_host_service(connection->host(), &event, 50) >= 0)
+			if (event.type == ENET_EVENT_TYPE_DISCONNECT)
+				gone = true;
+			else if (event.type == ENET_EVENT_TYPE_RECEIVE)
+				enet_packet_destroy(event.packet);
+		printf("RELAY host: the game's last %zu packets sent to the relay%s\n", sent, gone ? "" : " (the relay did not confirm)");
+	}
+};
+
+std::string Server::relayInfoListing() const
+{
+	std::lock_guard<std::mutex> lock(relayInfoMutex);
+	return relayListingJson;
+}
+
+bool Server::directSpectatorPlace() const
+{
+	return allowSpectators && spectatorMode == 0 && spectatorCount() < std::min(maxSpectators, (int)MAX_DIRECT_SPECTATORS);
+}
+
+void Server::relayHostStart()
+{
+	if (!lockNet || !lockNet->host || !allowSpectators || spectatorMode != 1 || lockNet->relay)
+		return;
+	std::string address = g_settings.value("spectatorRelay", std::string());
+	if (address.empty()) {
+		setRelayInfo([](RelayInfo& i) { i.status = "no spectator relay set (Options > Online)"; });
+		printf("RELAY host: spectators through a relay, but no relay is set (wkconfig.json spectatorRelay)\n");
+		return;
+	}
+	if (!Relay::CryptoInit()) {
+		setRelayInfo([](RelayInfo& i) { i.status = "libsodium can't start: no spectator relay"; });
+		printf("RELAY host: libsodium can't start\n");
+		return;
+	}
+	// (a port of its own, the game's port + 1, unless the address has one)
+	if (address.find(':') == std::string::npos || (address.front() == '[' && address.find("]:") == std::string::npos))
+		address += ":" + std::to_string(Relay::DEFAULT_PORT);
+	auto r = std::make_shared<RelayHost>(*this);
+	r->address = address;
+	r->key = g_settings.value("spectatorRelayKey", std::string());
+	r->bind = g_settings.value("hostBind", std::string());
+	r->wantedGame = g_settings.value("spectatorRelayGame", std::string());
+	r->delayMs = (uint32_t)std::clamp(spectatorDelay, 0, (int)MAX_SPECTATOR_DELAY) * 1000u;
+	// the spectators' password: the relay gets its verifier only (Argon2id, slow on purpose: once)
+	if (const std::string& pw = spectatorsPassword(); !pw.empty()) {
+		r->salt = Relay::RandomBytes(Relay::SALT_BYTES);
+		r->verifier = Relay::PasswordVerifier(pw, r->salt);
+		if (r->verifier.empty()) {
+			setRelayInfo([](RelayInfo& i) { i.status = "the spectators' password can't be prepared: no spectator relay"; });
+			return;
+		}
+	}
+	setRelayInfo([&](RelayInfo& i) { i = RelayInfo(); i.address = address; });
+	lockNet->relay = r;
+	r->connect();
+}
+
+void Server::relayHostTick()
+{
+	if (lockNet && lockNet->relay)
+		lockNet->relay->tick();
+}
+
+void Server::relaySendJoins()
+{
+	LockNet& ln = *lockNet;
+	RelayHost* r = ln.relay.get();
+	if (!r || !r->wantSnapshot)
+		return;
+	const uint32_t every = (uint32_t)std::max(1, relaySnapshotEvery) * 60000u;
+	if (r->lastSnapshotAt && Ticks() - r->lastSnapshotAt < every)
+		return;
+	for (LockNet::Peer& p : ln.peers) {
+		if (!p.relay || !p.begun || p.gone || !p.link)
+			continue;
+		nlohmann::json mine = nlohmann::json::parse(ln.beginJson);
+		mine["you"] = p.id;
+		mine["catchUp"] = true;
+		mine["watch"] = true;
+		std::string snapshot;
+		const uint32_t from = Ticks();
+		const int made = lockstepSnapshot(p.id, mine, snapshot);
+		if (made < 0)
+			return;
+		ln.snapshotWait[p.id] = 0;
+		r->wantSnapshot = false;
+		if (made == 0) {
+			// (a Lua AI's state can't be saved: the relay keeps every turn from the start)
+			r->snapshotsImpossible = true;
+			std::string s = Relay::Head(NETCLIMSG_RELAY, 's');
+			s.push_back(0);
+			p.link->send(NetPacket(s));
+			printf("RELAY host: no snapshot possible for the relay (a Lua AI's state, or snapshots off)\n");
+			return;
+		}
+		r->lastSnapshotAt = Ticks();
+		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
+		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		printf("RELAY host: a fresh snapshot for the relay at step %u (%zu kB, saved in %u ms)\n", ln.step, snapshot.size() / 1024, Ticks() - from);
+		return;
+	}
+}

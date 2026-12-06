@@ -1,0 +1,339 @@
+# Spectator relay
+
+Timeline phase 19. The concept was agreed with the user on 2026-12-05 and then built:
+`relay/` (the relay program and the protocol the game shares with it), `wkbai/ServerRelay.cpp`
+(the host's side), the spectator's side in `ServerLockstep.cpp`, `client.cpp` and
+`interface/QuickStartMenu.cpp`, the lobby in `redata/FrontEndUI.lua`, and the help page
+`redata/help/en/multiplayer/spectator-relay.md`. Test: `tests/test_spectator_relay.py`.
+
+What differs from the concept: libsodium instead of Monocypher (vcpkg has no Monocypher port;
+libsodium has the same primitives and builds on Windows, Linux and macOS arm64/x86_64), the
+spectator password's verifier is Argon2id, and a relay whose connection drops joins the game
+again (its spectators join again) instead of resuming. Those changes are marked below.
+
+## Why
+
+Before this, a lockstep game's spectators were guests of the host like the players
+(`allowSpectators`, `maxSpectators`, `ClientInfo::spectator`, `NETCLIMSG_SPECTATOR`). Each one is
+a peer: it joins by a `'J'` turn, gets the start or a snapshot (`lockstepSendJoins`) and then
+every turn (`'T'`) from the host. So:
+
+- every spectator costs the host upload (the turn stream, and 0.2 to 2 MB for a snapshot join) and
+  a save of the game (about 80 ms with the game standing still) when it comes late;
+- every spectator's join and leave is a `'J'` / `'L'` turn that every player's computer plays;
+- spectators see the game live and without fog: a player who opens a second copy of the game as a
+  spectator sees everything the enemy does;
+- the host's address has to be reachable by every spectator.
+
+The relay takes all of that off the host. The host sends its turns to one relay, as if the relay
+were its one spectator; the relay passes them on to any number of spectators.
+
+```
+             players (lockstep peers, unchanged)
+   guest A ----+
+   guest B ----+---- host ---- (one ENet connection, out from the host) ----> relay
+   guest C ----+       |                                                       |  |  |
+                       +-- the game goes to the relay only after the delay     |  |  |
+                                                                    spectator 1  2  ... n
+```
+
+Goals:
+
+1. The host's cost does not grow with the number of spectators.
+2. The relay cannot change the players' game, hold it back or stop it.
+3. Spectators cannot send anything that reaches a player's game.
+4. Spectators, and the relay itself, never see the game less than the delay behind.
+5. The relay is a small headless program without the game's data: it can run on any small server.
+
+## The pieces
+
+**The relay** (`relay/RelayServer.cpp`, the program `wkbai-relay`): headless, ENet like the rest
+of wkbai's networking, portable C++17 with ENet, libsodium and nlohmann-json only. It builds with
+the game or on its own (`cmake -S relay -B build-relay`). It runs no game and needs none of the
+game's files: it stores and forwards packets. One relay carries many games, each under a game id
+(the host may ask for one: wkconfig.json `spectatorRelayGame`; else the relay makes an 8-letter
+one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
+or `--port`, `--bind`, `--key`, `--config`.
+
+**The host** (`ServerRelay.cpp`): with **Allow spectators** on and **Spectators: through the
+relay** (`spectatorMode` 1), the host of a lockstep game connects out to the relay
+(wkconfig.json `spectatorRelay`, Options > Online) when the game starts, so it needs no open port
+for spectators, and registers the game. To the lockstep code the relay is then one more peer,
+`LockNet::Peer::relay`, in a client place that is a spectator's. Direct spectators are off in
+relay mode: the places screen sends a guest who wants to watch to the relay (`NETCLIMSG_SEATS`'
+`R|<address>|<game>` line), and unplaced guests are turned away at a lobby start.
+
+**A spectator**: the normal game, in the lockstep guest's code path (`lockstepGuestClients`,
+`lockstepGuestBegin`, `lockstepGuestStart`, `lockstepGuestNetwork`), with the relay as its
+`hostLink`. It gets the same `'F'`, `'B'`, `'K'`, `'T'`, `'W'`, `'D'`, `'X'` packets a late
+guest gets from the host, in the same format. Every spectator of a relay plays the relay's client
+index (the `"you"` of the relay's start, with `"watch": true`): a spectator's place, so the game
+treats each of them as a direct spectator (no player, no fog, everyone's statistics).
+
+## The host and the relay
+
+### Connecting
+
+1. The host opens an ENet connection to the relay and sends `'o'` with the protocol name
+   (`wkbai-relay-1`).
+2. The relay answers `'c'` with a 32-byte random nonce.
+3. The host registers (`'g'`): the proof of the relay key, then JSON with the network version
+   (`wkbai-net-4`), the game id it wants, the listing (name, host, map, version), the spectator
+   password's salt and verifier (hex; none: no password), the spectator limit and the delay.
+4. The relay answers welcome (`'w'`, the game id) or refused (`'r'`, the reason: wrong key, relay
+   full, game id in use). The host's chat shows either ("Spectators: the game is on the spectator
+   relay ... as "k7mq2xpa": watch it as relay.example.org:1235/k7mq2xpa").
+
+Then the host sends at once, as they are no part of the game's time: the packets every spectator
+gets first (`'e'`: the host's AI General files, `QuickStartMenu::sendGameSetFiles`, and the map's
+offer) and the map's parts (`'m'`, 96 kB a tick). The relay joins the game in the next turn
+(`'J'`), as a spectator, without a lobby.
+
+A relay that doesn't answer in 20 s, or whose connection drops, leaves the game (`'L'`), and the
+host tries again every 10 s; the new connection joins as a new spectator. (Concept: resume from
+the turn the relay had. Built: the relay notices the new start's other `"you"` and tells its
+spectators to join again.) A refused host doesn't try again.
+
+### What the host does differently for the relay peer
+
+- **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
+  for it (it is `ready` from the first); it has no fingerprint to compare; `lockstepWaitCheck`
+  never names it. A relay that stalls or dies costs the players nothing.
+- **It takes nothing from it into a turn.** `lockstepHostNetwork` reads only the relay's
+  keep-alive (`'A'`, the turns it has); every other packet of it, a `'C'` above all, is dropped
+  unread. Even if one got through, the relay's place is a spectator's and `acceptsMessage`
+  ignores its orders.
+- **Its hashes are never compared**, so it cannot make anyone leave the game as out of sync.
+- **It gets the game only after the delay** (next section).
+- **Its join and leave are turns once**, not once per spectator. Spectators coming and going on
+  the relay are invisible to the players' computers and to recordings.
+
+## The delay
+
+A spectator sees the game `spectatorDelay` seconds behind the players: 120 by default; the lobby's
+**Delay** steps through 0, 30, 60, 120, 180, 300 and 600 (0 with a red warning: a spectator then
+sees the game live).
+
+**The host holds the delay, not the relay.** `RelayHost::Link`, the lockstep game's link to the
+relay, keeps every packet with the time it was made and sends it only when it is
+`spectatorDelay` old. So the relay never has anything newer than the delay: a relay run by
+someone else (or broken into) cannot be used to watch the game live. The queue is small: a turn
+is about 6 bytes empty and a few hundred with orders; 120 s at 50 steps a second is 6000 turns,
+a few hundred kB at most, plus a snapshot when one is waiting.
+
+Everything of the game for the relay goes through that queue, in order: the start, the turns,
+the snapshots, the host's state hashes (`RELAY 'H'`), the "Waiting for..." line (`'W'`), the
+stop (`'D'`) and the lines for the spectators' screens. The spectators' own chat does not (it
+goes from spectator to relay to spectators, all of them behind by the same delay).
+
+- The delay is wall-clock time at the host. A paused game's steps are turns too, so the spectators
+  see the pause where it was. Players' chat is in the turns and comes with the delay.
+- At the game's end, when the host's lockstep game goes (`~RelayHost`), the host sends what is
+  still in the queue at once, each packet after a `'Q'` with the milliseconds it has left, and the
+  relay holds each one that long. The spectators see the end of the game too. The relay sees the
+  last minutes early, but the game is over by then. The host waits up to 10 s for the relay to
+  take it all.
+- If the host's program ends without that (a crash), the spectators lose the last `delay`
+  seconds and see "the game's host left".
+- Spectators' pace: they keep a buffer of turns as guests do (`bufferTarget`); a spectator who
+  falls behind plays flat out to catch up, as a late guest does.
+
+Direct spectators still have no delay: the host would have to hold every turn back for each of
+them, and they would still be peers whose joins are turns. Relay mode is the one for public games.
+
+## Late spectators: the snapshot
+
+A spectator who comes during the game needs the game as it was `delay` seconds ago. The relay
+cannot make a save (it runs no game), so it keeps one the host made:
+
+- The relay keeps, per game: the base (a save game's file or a snapshot, `'F'`, and its start
+  `'B'`, with `"snapshot"`, `"snapshotStep"` and the clients as they were then) and every turn
+  since the base.
+- A new spectator gets the base and the turns after it at once (`'F'`, `'B'` with `"catchUp"`,
+  `'K'` in 60 kB packets, as `lockstepSendJoins` does), then the turns as they come. It plays
+  flat out until it is at the stream's head (a guest's catch-up), then at the game's pace. No
+  waiting for the host.
+- The relay's own join is a late guest's: a snapshot when one is possible (`lockstepSnapshot`,
+  split out of `lockstepSendJoins`), else the start and every turn.
+- Fresh snapshots: when a spectator joins and the base is more than 5 minutes of turns old, the
+  relay asks the host for a new one (`'q'`, at most once a minute). The host makes it at the next
+  turn's start, as `lockstepSendJoins` does (`relaySendJoins`; it waits for spread orders the same
+  way), and puts it into the delayed queue at that step: it reaches the relay in order, after the
+  delay. The host makes at most one per `relaySnapshotEvery` minutes (5) whatever the relay asks,
+  so the cost to the players is bounded: one save (80 ms on 6 Player Tribes Unite at 5 minutes,
+  1.3 MB) every 5 minutes at most, only while spectators come. A spectator who joins meanwhile
+  takes the older base and catches up for longer.
+- When the game cannot be saved the same (a Lua AI without saveState: `luaStateText`'s
+  `saveable`), the host answers `RELAY 's' 0` and the relay stops asking; the relay keeps the
+  start and every turn (about 10 MB an hour of a busy game), as a late guest gets today.
+- A spectator out of sync (below) stops with "join it again"; **Join again** connects to the relay
+  again and gets the newest base.
+
+Considered and not built:
+
+- **The relay runs the game headless** and saves its own snapshots: no save on the host at all,
+  but the relay would need the game's files, the same build and CPU per game, and the Lua AI state
+  problem stays. The relay would stop being a small program anyone can run.
+- **The host sends a snapshot per spectator** (what it does for direct spectators): the cost
+  grows with the spectators again.
+
+## Messages
+
+All packets are ENet reliable on channel 0, as the game's are. The game's lockstep packets go
+through unchanged (`NETCLIMSG_LOCKSTEP` + kind, `NETSRVMSG_LOCKSTEP` + kind). The relay's own
+messages have one new type byte each way, `NETCLIMSG_RELAY` (100: relay to host or spectator) and
+`NETSRVMSG_RELAY` (32: host or spectator to relay), then a kind letter. `relay/RelayProtocol.h`
+has the game's type bytes as numbers (the relay doesn't include `network.h`);
+`ServerLockstep.cpp` checks they match.
+
+Host to relay:
+
+| Packet | When | What |
+|---|---|---|
+| `RELAY 'o'` | connecting | protocol name |
+| `RELAY 'g'` | connecting | key proof (32), JSON: net, game, listing, salt, verifier, maxSpectators, delay |
+| `RELAY 'e'` | at once | a packet every spectator gets first (AI General files, the map's offer) |
+| `RELAY 'm'` | at once | a part of the map (`NETCLIMSG_MAP_FILE`) |
+| `RELAY 'i'` | at once | the listing changed (the relay takes it; the host doesn't send it yet) |
+| `LOCKSTEP 'F' 'B' 'K' 'T' 'W' 'D' 'X'` | delayed | the game, as a late guest gets it |
+| `RELAY 'H'` | delayed | the host's state hash: step, hash (every `hashEvery` steps) |
+| `RELAY 's'` | delayed | snapshots possible (1) or not (0) |
+| `RELAY 'Q'` | the end | the next packet may go out in n ms |
+
+Relay to host: `RELAY 'c'` (nonce), `'w'` (JSON: game) or `'r'` (reason), `LOCKSTEP 'A'`
+(keep-alive, every second, no hash), `RELAY 'n'` (how many spectators, when it changes),
+`RELAY 'q'` (a fresh snapshot, please).
+
+Spectator to relay:
+
+| Packet | What |
+|---|---|
+| `RELAY 'v'` | wants to watch: JSON protocol, net, game, name |
+| `RELAY 'p'` | the password's proof (32 bytes; zeros when the game has no password) |
+| `NETSRVMSG_MAP_STATE` | its copy of the map: has it (the game follows), wants it (the parts follow), declined |
+| `LOCKSTEP 'A' 'R'` | read, never passed on |
+| `LOCKSTEP 'C'` / `NETSRVMSG_TEST` | only a chat line is read (in the game / on the lobby screen); everything else is dropped |
+
+Relay to spectator: `RELAY 'c'` (nonce, salt as hex), `'w'` (JSON: game, delay) or
+`NETCLIMSG_JOIN_REFUSED` (the lobby shows why), the `'e'` packets, the map's parts when asked, the
+game stream, `RELAY 'H'`, and `'X'` (in the game) or `NETCLIMSG_TEST` (on the lobby screen) for
+the spectators' chat and the relay's notices. When the game has no base yet (the first `delay`
+seconds), the spectator waits on its lobby screen ("The game is shown 120 s late...").
+
+## Security
+
+### Who may connect
+
+- **Hosts: the relay key** (`relay.json` "key" or `--key`, a random text the operator makes).
+  Only a host that knows it can register games, so a public relay is not an open forwarder. A
+  relay with no key takes any host (a LAN, a private relay). The host keeps the relay's address
+  and key in Options > Online (`spectatorRelay`, `spectatorRelayKey`; the key shows as stars).
+- **Spectators: the spectators' password**, set by the host per game on the Multiplayer screen
+  (**Spectators**), separate from the players' **Password**; empty: the players' password is
+  the spectators' too (so a game with a password stays closed to strangers). Both empty: anyone
+  with the game id may watch.
+- **The spectator limit**: `maxSpectators`, 1 to 12 in direct mode, 1 to 200 through the relay
+  (`Server::MAX_DIRECT_SPECTATORS`, `MAX_RELAY_SPECTATORS`); the relay applies the host's limit
+  and its own (`maxSpectatorsPerGame` 200, `maxSpectators` 1000 in all).
+- **The relay's own limits:** games at once (50), connections per IP address (4); a connection
+  with no hello in 10 s is dropped; an address that fails a password or the key 5 times in a
+  minute waits a minute.
+
+Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
+a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
+position in the lobby (its `slot` and `ready` requests dropped), no place in a running game (only
+the spectator places are offered, a seat refused).
+
+### Passwords are never sent in the clear
+
+ENet does not encrypt. (The players' password is still sent as text to the host, as before.) For
+the relay:
+
+- The host makes a random salt and sends the relay `verifier = Argon2id(password, salt)`
+  (libsodium `crypto_pwhash`, interactive limits), never the password. (Concept: BLAKE2b. Argon2id
+  is slow on purpose, so a recorded exchange is hard to try passwords against.)
+- A spectator gets the salt and a fresh nonce in the challenge, works out the verifier from the
+  password its player typed, and sends `proof = BLAKE2b(key = verifier, "wkbai-spectator\n" +
+  nonce + "\n" + game id)`. The relay compares it with its own in constant time.
+- The relay key works the same way: `BLAKE2b(key = BLAKE2b("wkbai-relay-key\n" + key),
+  "wkbai-relay-host\n" + nonce)`.
+
+What this does not do: the game stream itself is readable on the wire, as the players' is. That is
+accepted: it is already `delay` old and meant to be watched.
+
+### A spectator cannot send orders
+
+1. The relay never sends anything from a spectator to the host. Of a spectator's packets it reads
+   only chat and passes it to that game's spectators (at most 5 lines in 10 s, 200 bytes each).
+2. The host takes nothing from the relay peer but its keep-alive.
+3. The relay's place is a spectator's, whose orders `acceptsMessage` refuses anyway.
+
+A spectator's own computer plays the turns with its own local client in the relay's place; its
+orders go only to its `hostLink`, the relay, which drops them.
+
+### The relay cannot change the game
+
+- The players' game does not depend on the relay: the host takes nothing from it, never waits for
+  it, never compares its hashes. A relay that lies, stalls or crashes changes nothing for the
+  players.
+- It never sees the game live (the delay is held by the host).
+- It could show its spectators a different game than the real one. Against that: the host's
+  state hashes go to the relay too (`RELAY 'H'`) and every spectator compares them with its own
+  (`lockstepCheckHostHash`; "LOCKSTEP spectator at step n: m host hashes compared" in its log). A
+  broken or changed stream stops the spectator as "out of sync with the host"; it can join
+  again. A relay that forged the hashes too would not be caught. The answer is for the host to
+  sign each hash with an Ed25519 key it makes per game (libsodium has it) and to show the key's
+  fingerprint in the listing. That is not built yet.
+- Each spectator checks the start's fingerprint against its own (game set, map, Lua, settings), as
+  every guest does, and logs what differs.
+
+### What the relay stores
+
+Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
+turns since. Nothing on disk; a game is dropped once its host left and every held packet went out
+(its spectators are told "the game's host left"). It logs to its console: games registered and
+ended, spectators who come and go with their address, refusals, the spectators' chat, a status
+line a minute.
+
+## Settings
+
+Kept with the save game (the lobby's, `Server::aiSettingsText`): `spectatorMode` (0 direct, 1
+relay), `spectatorDelay` (seconds, 120), `maxSpectators`, `relaySnapshotEvery` (minutes, 5).
+
+Not in the save game, as the players' password is not: the spectators' password. The relay's
+address and key are wkbai settings (Options > Online): they belong to the computer and the relay,
+not the game.
+
+## Matchmaking
+
+A game in relay mode lists the relay's address and the game id (`"relay"`, `"relayGame"` in
+`GameListing`'s JSON) once the game is on the relay, and the spectator count the relay reports.
+Find Games shows "(relay)" beside it and **Watch game** connects to the relay, not to the host.
+On the Multiplayer screen, `relay address/game id` in **Host address** and **Watch (relay)** do
+the same by hand. The places screen's **Watch through the relay** takes a guest of the host there.
+
+## Tests
+
+`tests/test_spectator_relay.py`, in processes of their own over ENet on this machine (the relay,
+a host and a guest, spectators):
+
+- test_watch: the game on the relay with a key, 5 s late (the relay's base no sooner than 4 s after
+  it registered); a spectator with the spectators' password catches up from the relay's snapshot,
+  watches (no player) and compares the host's hashes; a wrong password is refused; the
+  spectators' chat reaches the relay and no player; a guest of the host is sent to the relay by
+  the places screen and catches up; the players' game goes on in step; the host is told of 2
+  spectators;
+- test_wrong_key: a wrong relay key is refused, the game goes on;
+- test_direct_password: direct mode, a guest with the spectators' password gets no place and
+  watches; a wrong password is refused.
+
+Not covered by a test yet: a fresh snapshot after 5 minutes, the end of a game flushed with `'Q'`,
+the relay's connection dropping in the middle of a game, a map download through the relay, a
+relay built on Linux or macOS (the code is portable; only Windows was built).
+
+## Not built yet
+
+- Signed host hashes (above).
+- A host that sends its logic mods (`modPolicy` "the host sends its own"): the relay passes no mods
+  on; a spectator needs the host's logic mods already (its fingerprint differs otherwise).
+- Listing updates to the relay (`'i'`): the relay takes them, the host doesn't send them.

@@ -1,0 +1,785 @@
+// wkbai-relay - the spectator relay: a headless program of its own (Windows, Linux, macOS). It
+// runs no game and needs none of the game's files: it keeps the packets the hosts send it and
+// passes them on to the spectators (RelayProtocol.h, docs/engine/spectator-relay.md).
+// Licensed under the GNU General Public License 3
+//
+// wkbai-relay [--config relay.json] [--port 1235] [--bind 0.0.0.0] [--key <text>]
+// relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
+//   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256 }
+// An empty key takes every host (a LAN or a private relay).
+
+#ifndef NOMINMAX
+#define NOMINMAX // (enet.h brings windows.h on Windows)
+#endif
+#include "RelayProtocol.h"
+#include <enet/enet.h>
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <deque>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+#include <csignal>
+#include <cctype>
+#include <cstdlib>
+#include <ctime>
+
+using namespace Relay;
+
+namespace {
+
+volatile std::sig_atomic_t g_quit = 0;
+void OnSignal(int) { g_quit = 1; }
+
+uint64_t Now()
+{
+	using namespace std::chrono;
+	return (uint64_t)duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+std::string Stamp()
+{
+	char text[32];
+	const std::time_t t = std::time(nullptr);
+	std::tm local{};
+#ifdef _WIN32
+	localtime_s(&local, &t);
+#else
+	localtime_r(&t, &local);
+#endif
+	std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S", &local);
+	return text;
+}
+
+#define LOG(...) do { printf("%s ", Stamp().c_str()); printf(__VA_ARGS__); printf("\n"); fflush(stdout); } while (0)
+
+std::string AddressText(const ENetAddress& a)
+{
+	char ip[64] = "?";
+	enet_address_get_host_ip(&a, ip, sizeof(ip));
+	return std::string(ip) + ":" + std::to_string(a.port);
+}
+
+struct Config {
+	uint16_t port = DEFAULT_PORT;
+	std::string bind;
+	std::string key;
+	size_t maxGames = 50, maxSpectators = 1000, maxSpectatorsPerGame = 200, connectionsPerAddress = 4;
+	uint64_t maxMapBytes = 256ull << 20;
+};
+
+struct Game;
+
+struct Conn {
+	ENetPeer* peer = nullptr;
+	uint32_t ip = 0;
+	std::string address;
+	enum Role { NEW, HOST_CHALLENGED, HOST, SPEC_CHALLENGED, SPEC } role = NEW;
+	std::string nonce;
+	std::string gameId;
+	std::string name;
+	uint64_t since = 0;
+	// a spectator: waiting for the map, streaming (it has had the start and gets the turns)
+	bool mapWait = false, streaming = false;
+	std::deque<uint64_t> chatTimes;
+	void send(const std::string& data)
+	{
+		if (!peer)
+			return;
+		ENetPacket* p = enet_packet_create(data.data(), data.size(), ENET_PACKET_FLAG_RELIABLE);
+		enet_peer_send(peer, 0, p);
+	}
+};
+
+struct Game {
+	std::string id;
+	Conn* host = nullptr;
+	bool hostGone = false;
+	nlohmann::json listing;
+	std::string net, salt, verifier;
+	size_t maxSpectators = 4;
+	uint32_t delay = 0;
+	// from the host, held until their time (RELAY 'Q' at the end)
+	std::deque<std::pair<uint64_t, std::string>> held;
+	uint32_t nextHold = 0;
+	// what every spectator gets first, the map's parts
+	std::vector<std::string> extras, mapParts;
+	uint64_t mapBytes = 0;
+	bool hasMap = false;
+	// the base: a save game's file (or a snapshot's), the start ('B'), its step; the turns since
+	std::string pendingFile, baseFile, baseBegin;
+	bool haveBase = false, snapshotBase = false;
+	uint32_t baseStep = 0, baseYou = 0, stepMs = 20;
+	std::map<uint32_t, std::string> turns;
+	bool snapshots = true;
+	uint64_t askedAt = 0;
+	std::set<Conn*> spectators;
+	uint32_t reportedCount = UINT32_MAX;
+	uint64_t keepAliveAt = 0;
+	uint32_t lastTurn = 0;
+};
+
+struct Failures {
+	uint32_t count = 0;
+	uint64_t windowStart = 0, lockedUntil = 0;
+};
+
+struct RelayServer {
+	Config config;
+	ENetHost* enet = nullptr;
+	std::map<ENetPeer*, std::unique_ptr<Conn>> conns;
+	std::map<std::string, std::unique_ptr<Game>> games;
+	std::map<uint32_t, Failures> failures;
+	uint64_t statusAt = 0;
+
+	bool start()
+	{
+		ENetAddress address;
+		address.host = ENET_HOST_ANY;
+		address.port = config.port;
+		if (!config.bind.empty() && enet_address_set_host(&address, config.bind.c_str()) != 0) {
+			LOG("RELAY can't use the address %s", config.bind.c_str());
+			return false;
+		}
+		const size_t peers = std::min<size_t>(4095, config.maxSpectators + config.maxGames + 64);
+		enet = enet_host_create(&address, peers, 2, 0, 0);
+		if (!enet) {
+			LOG("RELAY can't open port %u (in use?)", (unsigned)config.port);
+			return false;
+		}
+		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
+			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
+			config.maxSpectators, config.maxSpectatorsPerGame);
+		return true;
+	}
+
+	size_t spectatorCount() const
+	{
+		size_t n = 0;
+		for (const auto& [id, g] : games)
+			n += g->spectators.size();
+		return n;
+	}
+
+	void refuse(Conn& c, const std::string& reason)
+	{
+		LOG("RELAY %s refused: %s", c.address.c_str(), reason.c_str());
+		// a host is told in the relay's words, a spectator as a host turns a guest away (its lobby
+		// shows why); before any hello, both
+		if (c.role == Conn::HOST_CHALLENGED || c.role == Conn::NEW)
+			c.send(Head(TO_GUEST, 'r') + reason + std::string(1, '\0'));
+		if (c.role != Conn::HOST_CHALLENGED) {
+			std::string r(1, (char)CLI_JOIN_REFUSED);
+			r += reason.substr(0, 200);
+			r.push_back('\0');
+			c.send(r);
+		}
+		enet_peer_disconnect_later(c.peer, 0);
+	}
+
+	void tellSpectator(Conn& c, const std::string& text)
+	{
+		std::string s(1, (char)CLI_TEST);
+		s += text.substr(0, 240);
+		s.push_back('\0');
+		c.send(s);
+	}
+
+	void run()
+	{
+		while (!g_quit) {
+			ENetEvent ev;
+			int got = enet_host_service(enet, &ev, 5);
+			while (got > 0) {
+				handle(ev);
+				got = enet_host_service(enet, &ev, 0);
+			}
+			tick();
+		}
+		LOG("RELAY stopping");
+		for (auto& [peer, c] : conns) {
+			if (c->role == Conn::SPEC && c->streaming)
+				c->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
+			enet_peer_disconnect_later(peer, 0);
+		}
+		enet_host_flush(enet);
+		const uint64_t until = Now() + 2000;
+		ENetEvent ev;
+		while (Now() < until && enet_host_service(enet, &ev, 50) >= 0)
+			if (ev.type == ENET_EVENT_TYPE_RECEIVE)
+				enet_packet_destroy(ev.packet);
+		enet_host_destroy(enet);
+	}
+
+	void handle(ENetEvent& ev)
+	{
+		switch (ev.type) {
+		case ENET_EVENT_TYPE_CONNECT: {
+			size_t same = 0;
+			for (const auto& [peer, c] : conns)
+				same += c->ip == ev.peer->address.host;
+			auto c = std::make_unique<Conn>();
+			c->peer = ev.peer;
+			c->ip = ev.peer->address.host;
+			c->address = AddressText(ev.peer->address);
+			c->since = Now();
+			enet_peer_timeout(ev.peer, 32, 20000, 60000);
+			Conn& conn = *c;
+			conns[ev.peer] = std::move(c);
+			if (same >= config.connectionsPerAddress) {
+				refuse(conn, "Too many connections from this address");
+				return;
+			}
+			break;
+		}
+		case ENET_EVENT_TYPE_DISCONNECT: {
+			auto it = conns.find(ev.peer);
+			if (it != conns.end()) {
+				gone(*it->second);
+				conns.erase(it);
+			}
+			break;
+		}
+		case ENET_EVENT_TYPE_RECEIVE: {
+			auto it = conns.find(ev.peer);
+			if (it != conns.end() && ev.packet->dataLength > 0)
+				receive(*it->second, std::string((const char*)ev.packet->data, ev.packet->dataLength));
+			enet_packet_destroy(ev.packet);
+			break;
+		}
+		default:
+			break;
+		}
+	}
+
+	Game* gameOf(const Conn& c)
+	{
+		auto it = games.find(c.gameId);
+		return it == games.end() ? nullptr : it->second.get();
+	}
+
+	void gone(Conn& c)
+	{
+		Game* g = gameOf(c);
+		if (!g)
+			return;
+		if (c.role == Conn::HOST && g->host == &c) {
+			g->host = nullptr;
+			g->hostGone = true;
+			LOG("RELAY game %s: the host left (%zu packets still held, %zu spectators)", g->id.c_str(), g->held.size(), g->spectators.size());
+		}
+		else if (g->spectators.erase(&c))
+			LOG("RELAY game %s: %s (%s) stopped watching, %zu left", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
+	}
+
+	bool failedRecently(uint32_t ip)
+	{
+		auto it = failures.find(ip);
+		return it != failures.end() && it->second.lockedUntil > Now();
+	}
+
+	void failed(uint32_t ip)
+	{
+		Failures& f = failures[ip];
+		const uint64_t now = Now();
+		if (now - f.windowStart > 60000) {
+			f.windowStart = now;
+			f.count = 0;
+		}
+		if (++f.count >= 5)
+			f.lockedUntil = now + 60000;
+	}
+
+	void receive(Conn& c, const std::string& data)
+	{
+		const uint8_t type = (uint8_t)data[0];
+		const char kind = data.size() > 1 ? data[1] : 0;
+		if (c.role == Conn::NEW) {
+			if (type == TO_RELAY && kind == 'o') {
+				if (failedRecently(c.ip)) {
+					refuse(c, "Too many failed tries: wait a minute");
+					return;
+				}
+				c.role = Conn::HOST_CHALLENGED;
+				c.nonce = RandomBytes(NONCE_BYTES);
+				c.send(Head(TO_GUEST, 'c') + c.nonce);
+			}
+			else if (type == TO_RELAY && kind == 'v')
+				spectatorHello(c, data.substr(2));
+			// (anything else before a hello: the game's own hello and mods, ignored)
+			return;
+		}
+		if (c.role == Conn::HOST_CHALLENGED) {
+			if (type == TO_RELAY && kind == 'g')
+				hostRegister(c, data);
+			return;
+		}
+		if (c.role == Conn::SPEC_CHALLENGED) {
+			if (type == TO_RELAY && kind == 'p')
+				spectatorProof(c, data.substr(2));
+			return;
+		}
+		Game* g = gameOf(c);
+		if (!g)
+			return;
+		if (c.role == Conn::HOST)
+			fromHost(*g, data);
+		else if (c.role == Conn::SPEC)
+			fromSpectator(*g, c, data);
+	}
+
+	static bool ValidId(const std::string& id)
+	{
+		if (id.empty() || id.size() > 32)
+			return false;
+		return std::all_of(id.begin(), id.end(), [](char ch) { return isalnum((unsigned char)ch) || ch == '-' || ch == '_'; });
+	}
+
+	void hostRegister(Conn& c, const std::string& data)
+	{
+		const std::string proof = data.substr(2, PROOF_BYTES);
+		const nlohmann::json j = nlohmann::json::parse(data.size() > 2 + PROOF_BYTES ? data.substr(2 + PROOF_BYTES) : std::string(), nullptr, false);
+		if (!config.key.empty() && !SameBytes(proof, KeyProof(config.key, c.nonce))) {
+			failed(c.ip);
+			refuse(c, "Wrong relay key");
+			return;
+		}
+		if (!j.is_object()) {
+			refuse(c, "Bad registration");
+			return;
+		}
+		if (games.size() >= config.maxGames) {
+			refuse(c, "The relay is full");
+			return;
+		}
+		std::string id = j.value("game", std::string());
+		if (!id.empty() && !ValidId(id)) {
+			refuse(c, "Bad game id");
+			return;
+		}
+		if (!id.empty() && games.count(id)) {
+			refuse(c, "That game id is in use on this relay");
+			return;
+		}
+		while (id.empty() || games.count(id)) {
+			static const char* const letters = "abcdefghijkmnpqrstuvwxyz23456789";
+			const std::string r = RandomBytes(8);
+			id.clear();
+			for (char ch : r)
+				id.push_back(letters[(uint8_t)ch % 32]);
+		}
+		auto g = std::make_unique<Game>();
+		g->id = id;
+		g->host = &c;
+		g->listing = j.value("listing", nlohmann::json::object());
+		g->net = j.value("net", std::string());
+		g->salt = FromHex(j.value("salt", std::string()));
+		g->verifier = FromHex(j.value("verifier", std::string()));
+		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)std::max(0, j.value("maxSpectators", 4)));
+		g->delay = j.value("delay", 0u);
+		c.role = Conn::HOST;
+		c.gameId = id;
+		LOG("RELAY game %s registered by %s (%s): delay %u s, at most %zu spectators, %s", id.c_str(), c.address.c_str(),
+			g->listing.value("name", std::string("?")).c_str(), g->delay, g->maxSpectators, g->salt.empty() ? "no password" : "a password");
+		nlohmann::json w;
+		w["game"] = id;
+		c.send(Head(TO_GUEST, 'w') + w.dump());
+		games[id] = std::move(g);
+	}
+
+	void fromHost(Game& g, const std::string& data)
+	{
+		const uint8_t type = (uint8_t)data[0];
+		const char kind = data.size() > 1 ? data[1] : 0;
+		if (type == TO_RELAY && kind == 'e') {
+			const std::string packet = data.substr(2);
+			if (packet.empty())
+				return;
+			g.extras.push_back(packet);
+			if ((uint8_t)packet[0] == CLI_MAP_OFFER) {
+				g.hasMap = true;
+				g.mapParts.clear();
+				g.mapBytes = 0;
+			}
+			for (Conn* s : g.spectators)
+				s->send(packet);
+			return;
+		}
+		if (type == TO_RELAY && kind == 'm') {
+			if (g.mapBytes + data.size() > config.maxMapBytes)
+				return;
+			g.mapBytes += data.size();
+			g.mapParts.push_back(data.substr(2));
+			return;
+		}
+		if (type == TO_RELAY && kind == 'i') {
+			const nlohmann::json j = nlohmann::json::parse(data.substr(2), nullptr, false);
+			if (j.is_object())
+				g.listing = j;
+			return;
+		}
+		if (type == TO_RELAY && kind == 'Q') {
+			g.nextHold = std::min<uint32_t>(GetU32(data, 2), 600000);
+			return;
+		}
+		if (type == SRV_LOCKSTEP)
+			return;
+		g.held.emplace_back(Now() + g.nextHold, data);
+		g.nextHold = 0;
+	}
+
+	void sendToStreaming(Game& g, const std::string& data)
+	{
+		for (Conn* s : g.spectators)
+			if (s->streaming)
+				s->send(data);
+	}
+
+	// a packet of the game, at its time
+	void release(Game& g, const std::string& data)
+	{
+		const uint8_t type = (uint8_t)data[0];
+		const char kind = data.size() > 1 ? data[1] : 0;
+		if (type == TO_GUEST && kind == 's') {
+			g.snapshots = data.size() > 2 && data[2] != 0;
+			return;
+		}
+		if (type == TO_GUEST && kind == 'H') {
+			sendToStreaming(g, data);
+			return;
+		}
+		if (type != CLI_LOCKSTEP)
+			return;
+		if (kind == 'F') {
+			g.pendingFile = data;
+			return;
+		}
+		if (kind == 'B') {
+			const nlohmann::json b = nlohmann::json::parse(data.substr(2), nullptr, false);
+			if (!b.is_object())
+				return;
+			const uint32_t you = b.value("you", 0u);
+			if (g.haveBase && you != g.baseYou) {
+				// the host took the relay in again (its connection came back): the spectators
+				// start over
+				LOG("RELAY game %s: the host started the stream again: %zu spectators join again", g.id.c_str(), g.spectators.size());
+				for (Conn* s : g.spectators)
+					if (s->streaming) {
+						s->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay lost the host for a moment: join it again from the Multiplayer menu");
+						s->streaming = false;
+						enet_peer_disconnect_later(s->peer, 0);
+					}
+				g.turns.clear();
+			}
+			g.haveBase = true;
+			g.baseYou = you;
+			g.snapshotBase = b.value("snapshot", false);
+			g.baseStep = g.snapshotBase ? b.value("snapshotStep", 0u) : 0u;
+			g.baseFile = b.value("startFile", false) ? g.pendingFile : std::string();
+			g.pendingFile.clear();
+			g.baseBegin = data;
+			const std::string fp = b.value("fingerprint", std::string());
+			if (const size_t at = fp.find("simStepMs="); at != std::string::npos)
+				g.stepMs = std::max(1, atoi(fp.c_str() + at + 10));
+			for (auto it = g.turns.begin(); it != g.turns.end() && it->first < g.baseStep;)
+				it = g.turns.erase(it);
+			LOG("RELAY game %s: %s at step %u (%zu kB), %zu turns kept", g.id.c_str(), g.snapshotBase ? "a snapshot" : "the start", g.baseStep,
+				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
+			for (Conn* s : g.spectators)
+				if (!s->streaming && !s->mapWait)
+					startStream(g, *s);
+			return;
+		}
+		if (kind == 'T' || kind == 'K') {
+			size_t at = 2, length = 0;
+			uint32_t step = 0;
+			while (at < data.size() && TurnAt(data, at, step, length)) {
+				g.turns[step] = data.substr(at, length);
+				g.lastTurn = std::max(g.lastTurn, step);
+				at += length;
+				if (kind == 'T')
+					break;
+			}
+			if (g.haveBase)
+				sendToStreaming(g, data);
+			return;
+		}
+		// 'W' (waiting), 'D' (the game stopped), 'X' (a line for the spectators' screens)
+		sendToStreaming(g, data);
+	}
+
+	void spectatorHello(Conn& c, const std::string& text)
+	{
+		const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+		if (!j.is_object()) {
+			refuse(c, "Bad request");
+			return;
+		}
+		c.gameId = j.value("game", std::string());
+		c.name = j.value("name", std::string("Spectator")).substr(0, 72);
+		Game* g = gameOf(c);
+		if (!g || g->hostGone) {
+			refuse(c, "No such game on this relay (it may not have started yet)");
+			return;
+		}
+		if (j.value("protocol", std::string()) != PROTOCOL) {
+			refuse(c, "This relay speaks " + std::string(PROTOCOL) + ", the game another version");
+			return;
+		}
+		if (!g->net.empty() && j.value("net", std::string()) != g->net) {
+			refuse(c, "Your game's version (" + j.value("net", std::string()) + ") is not the host's (" + g->net + ")");
+			return;
+		}
+		if (failedRecently(c.ip)) {
+			refuse(c, "Too many wrong passwords: wait a minute");
+			return;
+		}
+		if (g->spectators.size() >= g->maxSpectators || spectatorCount() >= config.maxSpectators) {
+			refuse(c, "No spectator place left");
+			return;
+		}
+		c.role = Conn::SPEC_CHALLENGED;
+		c.nonce = RandomBytes(NONCE_BYTES);
+		c.send(Head(TO_GUEST, 'c') + c.nonce + Hex(g->salt) + std::string(1, '\0'));
+	}
+
+	void spectatorProof(Conn& c, const std::string& proof)
+	{
+		Game* g = gameOf(c);
+		if (!g || g->hostGone) {
+			refuse(c, "The game ended");
+			return;
+		}
+		if (!g->salt.empty() && !SameBytes(proof.substr(0, PROOF_BYTES), PasswordProof(g->verifier, c.nonce, g->id))) {
+			failed(c.ip);
+			refuse(c, "Wrong password");
+			return;
+		}
+		if (g->spectators.size() >= g->maxSpectators || spectatorCount() >= config.maxSpectators) {
+			refuse(c, "No spectator place left");
+			return;
+		}
+		c.role = Conn::SPEC;
+		g->spectators.insert(&c);
+		nlohmann::json w;
+		w["game"] = g->id;
+		w["delay"] = g->delay;
+		c.send(Head(TO_GUEST, 'w') + w.dump());
+		for (const std::string& e : g->extras)
+			c.send(e);
+		c.mapWait = g->hasMap;
+		LOG("RELAY game %s: %s (%s) watches, %zu spectators", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
+		if (!c.mapWait)
+			startStream(*g, c);
+	}
+
+	void startStream(Game& g, Conn& c)
+	{
+		if (!g.haveBase) {
+			char text[160];
+			snprintf(text, sizeof(text), "(The game is shown %u s late: it appears here once that long has passed.)", g.delay);
+			tellSpectator(c, text);
+			return;
+		}
+		c.streaming = true;
+		if (!g.baseFile.empty())
+			c.send(g.baseFile);
+		c.send(g.baseBegin);
+		std::string batch = Head(CLI_LOCKSTEP, 'K');
+		size_t sent = 0;
+		for (const auto& [step, body] : g.turns) {
+			if (step < g.baseStep)
+				continue;
+			if (batch.size() + body.size() > 60000) {
+				c.send(batch);
+				batch = Head(CLI_LOCKSTEP, 'K');
+			}
+			batch += body;
+			sent++;
+		}
+		if (batch.size() > 2)
+			c.send(batch);
+		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
+		// a fresh snapshot when this one is more than 5 minutes of turns old (the host makes one
+		// at most every relaySnapshotEvery minutes whatever is asked)
+		const uint64_t behindMs = (uint64_t)(g.lastTurn > g.baseStep ? g.lastTurn - g.baseStep : 0) * g.stepMs;
+		if (g.host && g.snapshots && behindMs > 5 * 60000 && Now() - g.askedAt > 60000) {
+			g.askedAt = Now();
+			g.host->send(Head(TO_GUEST, 'q'));
+			LOG("RELAY game %s: a fresh snapshot asked of the host (this one is %llu s old)", g.id.c_str(), (unsigned long long)(behindMs / 1000));
+		}
+	}
+
+	void fromSpectator(Game& g, Conn& c, const std::string& data)
+	{
+		const uint8_t type = (uint8_t)data[0];
+		if (type == SRV_MAP_STATE && c.mapWait && data.size() >= 2) {
+			const uint8_t state = (uint8_t)data[1];
+			if (state == MAP_STATE_HAVE) {
+				c.mapWait = false;
+				startStream(g, c);
+			}
+			else if (state == MAP_STATE_WANT) {
+				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
+				for (const std::string& part : g.mapParts)
+					c.send(part);
+			}
+			else if (state == MAP_STATE_DECLINED)
+				enet_peer_disconnect_later(c.peer, 0);
+			return;
+		}
+		// a chat line: in the game ('C' with a NETSRVMSG_TEST), or from the lobby screen
+		std::string text;
+		if (type == SRV_LOCKSTEP && data.size() > 3 && data[1] == 'C' && (uint8_t)data[2] == SRV_TEST)
+			text = data.c_str() + 3;
+		else if (type == SRV_TEST && data.size() > 1)
+			text = data.c_str() + 1;
+		else
+			return; // (orders, 'A', 'R', the lobby's hello: never passed on)
+		if (!text.empty() && text[0] == '\x01')
+			text.erase(0, 1);
+		if (text.empty())
+			return;
+		const uint64_t now = Now();
+		while (!c.chatTimes.empty() && now - c.chatTimes.front() > 10000)
+			c.chatTimes.pop_front();
+		if (c.chatTimes.size() >= 5) {
+			tellSpectator(c, "(Too many lines at once: wait a moment.)");
+			return;
+		}
+		c.chatTimes.push_back(now);
+		if (text.size() > 200)
+			text.resize(200);
+		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), text.c_str());
+		const std::string inGame = Head(CLI_LOCKSTEP, 'X') + text;
+		for (Conn* s : g.spectators) {
+			if (s->streaming)
+				s->send(inGame);
+			else
+				tellSpectator(*s, text);
+		}
+	}
+
+	void tick()
+	{
+		const uint64_t now = Now();
+		// hellos that never came
+		for (auto& [peer, c] : conns)
+			if ((c->role == Conn::NEW || c->role == Conn::HOST_CHALLENGED || c->role == Conn::SPEC_CHALLENGED) && now - c->since > 10000 && c->since) {
+				c->since = 0;
+				LOG("RELAY %s said no hello in 10 s: dropped", c->address.c_str());
+				enet_peer_disconnect_later(peer, 0);
+			}
+		for (auto it = games.begin(); it != games.end();) {
+			Game& g = *it->second;
+			while (!g.held.empty() && g.held.front().first <= now) {
+				const std::string data = std::move(g.held.front().second);
+				g.held.pop_front();
+				release(g, data);
+			}
+			if (g.host && now - g.keepAliveAt >= 1000) {
+				g.keepAliveAt = now;
+				std::string a = Head(SRV_LOCKSTEP, 'A');
+				PutU32(a, g.lastTurn + 1);
+				a.push_back(0);
+				PutU32(a, g.lastTurn);
+				PutU64(a, 0);
+				PutU32(a, g.lastTurn + 1);
+				g.host->send(a);
+			}
+			if (g.host && g.reportedCount != g.spectators.size()) {
+				g.reportedCount = (uint32_t)g.spectators.size();
+				std::string n = Head(TO_GUEST, 'n');
+				PutU32(n, g.reportedCount);
+				g.host->send(n);
+			}
+			if (g.hostGone && g.held.empty()) {
+				LOG("RELAY game %s ended (%zu spectators told)", g.id.c_str(), g.spectators.size());
+				for (Conn* s : g.spectators) {
+					if (s->streaming)
+						s->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the game's host left");
+					else
+						tellSpectator(*s, "The game's host left.");
+					s->gameId.clear();
+					enet_peer_disconnect_later(s->peer, 0);
+				}
+				it = games.erase(it);
+				continue;
+			}
+			++it;
+		}
+		if (now - statusAt >= 60000) {
+			statusAt = now;
+			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %u kB sent, %u kB received", games.size(), spectatorCount(), conns.size(),
+				enet->totalSentData / 1024, enet->totalReceivedData / 1024);
+		}
+	}
+};
+
+bool ReadConfig(const std::string& path, Config& c, bool required)
+{
+	std::ifstream in(path);
+	if (!in)
+		return !required;
+	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+	if (!j.is_object()) {
+		LOG("RELAY %s is not JSON", path.c_str());
+		return false;
+	}
+	c.port = (uint16_t)j.value("port", (int)c.port);
+	c.bind = j.value("bind", c.bind);
+	c.key = j.value("key", c.key);
+	c.maxGames = j.value("maxGames", c.maxGames);
+	c.maxSpectators = j.value("maxSpectators", c.maxSpectators);
+	c.maxSpectatorsPerGame = j.value("maxSpectatorsPerGame", c.maxSpectatorsPerGame);
+	c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
+	c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
+	return true;
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+	Config config;
+	std::string configPath = "relay.json";
+	bool configGiven = false;
+	for (int i = 1; i + 1 < argc; i += 2)
+		if (!strcmp(argv[i], "--config")) {
+			configPath = argv[i + 1];
+			configGiven = true;
+		}
+	if (!ReadConfig(configPath, config, configGiven))
+		return 1;
+	for (int i = 1; i + 1 < argc; i += 2) {
+		const std::string a = argv[i], v = argv[i + 1];
+		if (a == "--port") config.port = (uint16_t)atoi(v.c_str());
+		else if (a == "--bind") config.bind = v;
+		else if (a == "--key") config.key = v;
+	}
+	if (!CryptoInit()) {
+		LOG("RELAY libsodium can't start");
+		return 1;
+	}
+	if (enet_initialize() != 0) {
+		LOG("RELAY ENet can't start");
+		return 1;
+	}
+	std::signal(SIGINT, OnSignal);
+	std::signal(SIGTERM, OnSignal);
+	RelayServer server;
+	server.config = config;
+	if (!server.start()) {
+		enet_deinitialize();
+		return 1;
+	}
+	server.run();
+	enet_deinitialize();
+	return 0;
+}

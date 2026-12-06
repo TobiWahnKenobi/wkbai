@@ -1057,6 +1057,9 @@ std::string Server::aiSettingsText() const
 	text += "allowAgents=" + std::to_string((int)allowAgents) + "\n";
 	text += "allowSpectators=" + std::to_string((int)allowSpectators) + "\n";
 	text += "maxSpectators=" + std::to_string(maxSpectators) + "\n";
+	text += "spectatorMode=" + std::to_string(spectatorMode) + "\n";
+	text += "spectatorDelay=" + std::to_string(spectatorDelay) + "\n";
+	text += "relaySnapshotEvery=" + std::to_string(relaySnapshotEvery) + "\n";
 	text += "clearFogOfWar=" + std::to_string((int)clearFogOfWar) + "\n";
 	text += "teamReconnaissance=" + std::to_string((int)teamReconnaissance) + "\n";
 	if (cheatMode) // (only when on: the text of other games stays as it was)
@@ -1282,6 +1285,9 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "allowAgents") allowAgents = v != 0;
 		else if (name == "allowSpectators") allowSpectators = v != 0;
 		else if (name == "maxSpectators") maxSpectators = (int)v;
+		else if (name == "spectatorMode") spectatorMode = std::clamp((int)v, 0, 1);
+		else if (name == "spectatorDelay") spectatorDelay = std::clamp((int)v, 0, (int)MAX_SPECTATOR_DELAY);
+		else if (name == "relaySnapshotEvery") relaySnapshotEvery = std::clamp((int)v, 1, 60);
 		else if (name == "clearFogOfWar") clearFogOfWar = v != 0;
 		else if (name == "teamReconnaissance") teamReconnaissance = v != 0;
 		else if (name == "aiAdvanced") aiAdvanced = (int)v;
@@ -4147,9 +4153,14 @@ int Server::spectatorCount() const
 
 void Server::offerSeats(int clientIndex)
 {
-	const std::vector<ServerGameObject*> seats = freeSeats();
-	const int watchers = allowSpectators ? std::max(0, maxSpectators - spectatorCount()) : 0;
-	if (seats.empty() && watchers == 0) {
+	// (a guest who gave the spectators' password may only watch)
+	const bool watchOnly = clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].watchOnly;
+	const std::vector<ServerGameObject*> seats = watchOnly ? std::vector<ServerGameObject*>() : freeSeats();
+	// the host's own spectator places (direct mode), or the spectator relay's address and game
+	const int watchers = directSpectatorPlace() ? std::max(0, std::min(maxSpectators, (int)MAX_DIRECT_SPECTATORS) - spectatorCount()) : 0;
+	const RelayInfo relay = relayInfo();
+	const bool viaRelay = allowSpectators && spectatorMode == 1 && relay.registered;
+	if (seats.empty() && watchers == 0 && !viaRelay) {
 		refuseClient(clientIndex, "The game is running and has no free place");
 		return;
 	}
@@ -4163,6 +4174,9 @@ void Server::offerSeats(int clientIndex)
 		text += std::string("\n") + (ai ? "A" : "D") + "|" + name + "|" + std::to_string(p->color) + "|0|" + std::to_string(p->id);
 	}
 	text += "\nS|" + std::to_string(watchers);
+	// "R|<relay address>|<game id>": watch through the spectator relay
+	if (viaRelay)
+		text += "\nR|" + relay.address + "|" + relay.game;
 	const size_t PART = 200;
 	const size_t parts = std::min<size_t>(255, (text.size() + PART - 1) / PART);
 	for (size_t i = 0; i < parts; i++) {
@@ -5415,9 +5429,17 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		refuseClient(clientIndex, "The server is locked");
 		return;
 	}
-	if (clientIndex > 0 && !password.empty() && given != password) {
-		refuseClient(clientIndex, "Wrong password");
-		return;
+	// the players' password, or the spectators' (spectators allowed): that guest may only watch
+	if (clientIndex > 0) {
+		const bool player = password.empty() || given == password;
+		const bool spectator = allowSpectators && (spectatorPassword.empty() ? player : given == spectatorPassword);
+		if (!player && !spectator) {
+			refuseClient(clientIndex, "Wrong password");
+			return;
+		}
+		clientInfos[clientIndex].watchOnly = !player;
+		if (!player)
+			printf("Multiplayer: client %d gave the spectators' password: it may only watch\n", clientIndex);
 	}
 	// its mods: the host's game logic, and what the host's mod policy allows
 	if (clientIndex > 0) {
@@ -5619,10 +5641,15 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				if (clientIndex == 0 || player || info.spectator || !getLevel())
 					break;
 				if (id == 0) {
-					if (allowSpectators && spectatorCount() < maxSpectators)
+					if (directSpectatorPlace())
 						makeSpectator(clientIndex);
 					else
 						offerSeats(clientIndex);
+					break;
+				}
+				// (a guest who gave the spectators' password: no place)
+				if (info.watchOnly) {
+					offerSeats(clientIndex);
 					break;
 				}
 				const std::vector<ServerGameObject*> seats = freeSeats();
@@ -5684,6 +5711,9 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
 				std::string request = br.readStringZ();
+				// (one who gave the spectators' password takes no position, nor says it is ready to play)
+				if (clientInfos[clientIndex].watchOnly && (request.rfind("slot", 0) == 0 || request.rfind("ready", 0) == 0))
+					break;
 				if (requests.size() < 32 && request.size() < NetPacketWriter::NET_MAX_PACKET_SIZE)
 					requests.push_back(std::move(request));
 				break;

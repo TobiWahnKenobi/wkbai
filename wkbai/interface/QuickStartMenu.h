@@ -77,6 +77,8 @@ private:
 	std::set<NetLink*> joinsSent, refusedSent, statesSent;
 	// the password the host asks for (empty: none), the one the guest gives
 	std::string hostPassword, joinPassword;
+	// the spectators' own password (empty: the players'), Server::spectatorPassword
+	std::string spectatorPassword;
 	// the menus' music is playing (draw), stopped when a game starts
 	bool menuMusic = false;
 	void sendGameSetFiles(NetLink* link);
@@ -86,6 +88,9 @@ private:
 	// the game last joined, for "Join again" (a guest the host dropped: leaveAction "rejoin")
 	std::string rejoinTarget;
 	std::unique_ptr<GameListing> rejoinListing;
+	// watching through the spectator relay: the game id there ("" a host's guest; joinTarget
+	// then is the relay's address), the one for "Join again"
+	std::string watchGame, rejoinWatchGame;
 	// Host: the game's listing for the matchmaking services, kept up to date while the network is
 	// up (offered where Matchmaking::offerOn says)
 	bool gameRunning = false;

@@ -128,6 +128,13 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	bool spectator = false;
 	// the host turned it away (NETCLIMSG_JOIN_REFUSED): why
 	std::string refusedReason;
+	// Watching through the spectator relay (relay/RelayProtocol.h; QuickStartMenu): the game asked
+	// for and the password given (its proof answers the relay's challenge, the password itself is
+	// never sent); the relay's welcome came, with how late the game is shown (s)
+	std::string relayGame, relayPassword;
+	bool relayWelcomed = false;
+	uint32_t relayDelay = 0;
+	void sendRelayHello(const std::string& game, const std::string& name);
 	// the host's map regions (NETCLIMSG_HOST_DATA), counted up with each that arrives; the parts
 	// of the ones arriving
 	std::string hostRegions;

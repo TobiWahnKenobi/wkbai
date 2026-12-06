@@ -4,6 +4,7 @@
   "dependencies": [
     "bzip2",
     "enet",
+    "libsodium",
     "lua",
     "lunasvg",
     "md4c",
