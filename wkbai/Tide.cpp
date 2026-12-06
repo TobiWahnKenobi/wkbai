@@ -88,9 +88,48 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 		if (seaCache)
 			*seaCache = seaOwn;
 	}
-	const std::vector<uint8_t>& sea = seaCache ? *seaCache : seaOwn;
-	if (sea.size() != N || std::none_of(sea.begin(), sea.end(), [](uint8_t v) { return v != 0; }))
+	const std::vector<uint8_t>& seaIn = seaCache ? *seaCache : seaOwn;
+	if (seaIn.size() != N || std::none_of(seaIn.begin(), seaIn.end(), [](uint8_t v) { return v != 0; }))
 		return m;
+	// The tide's sea: the open sea's own water, TIDE_SEA_CORE tiles from any land, and the sea
+	// within TIDE_SEA_BAND tiles of it (through the sea); the rest of the open sea, its narrow
+	// channels, only up an estuary (below). The open sea takes in the channels near its wide water
+	// (the flow map's bays): on Tribes Unite a river network 40 m up its valleys, all at the
+	// sea's level, had fallen with the tide to a willow-island pool under a waterfall far inland,
+	// its channels dry, the user's play test 14 of 17.9, 2026-12-06: "When I lowered the tide it
+	// went with it!". (A sea with no such water keeps all of its tiles.)
+	std::vector<uint8_t> sea(seaIn);
+	{
+		const std::vector<uint8_t> coast = BuildCoastDistance(t);
+		std::vector<int> band(N, -1);
+		std::deque<int> front;
+		for (size_t i = 0; i < N; i++)
+			if (seaIn[i] && coast.size() == N && coast[i] >= TIDE_SEA_CORE * 4) {
+				band[i] = 0;
+				front.push_back((int)i);
+			}
+		if (!front.empty()) {
+			while (!front.empty()) {
+				const int i = front.front();
+				front.pop_front();
+				if (band[i] >= TIDE_SEA_BAND)
+					continue;
+				const int x = i % W, z = i / W;
+				const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+				for (const auto& q : nb) {
+					if (q[0] < 0 || q[1] < 0 || q[0] >= W || q[1] >= H)
+						continue;
+					const int j = q[1] * W + q[0];
+					if (seaIn[j] && band[j] < 0) {
+						band[j] = band[i] + 1;
+						front.push_back(j);
+					}
+				}
+			}
+			for (size_t i = 0; i < N; i++)
+				sea[i] = seaIn[i] && band[i] >= 0 ? 1 : 0;
+		}
+	}
 	const WaterDesign* design = t->waterDesign.get();
 	const int designed = design ? std::min((int)design->seas.size(), TIDE_REGIONS) : 1;
 	auto bed = [&](int x, int z) {

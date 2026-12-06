@@ -6297,25 +6297,31 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 				tideMostRange = std::max(tideMostRange, m.springRange((int)x, (int)z));
 		}
 	// The tide up the rivers' mouths: the fresh water joined to the sea falls with it, fading out
-	// over 16 tiles upstream (through the water). The river's tiles had kept their level at low
+	// further upstream (through the water). The river's tiles had kept their level at low
 	// water, and the water's surface ran down from them to the sea in a slope (the user's play
 	// test 7 of 17.9, 2026-11-29: "the blending part of where the river goes into the ocean MUST
 	// ALSO fall in low tide"). Drawn only: the tide's own map (the game's) is the sea's.
 	if (m.width == (int)W && m.height == (int)H) {
-		constexpr int REACH = 16;
+		// (4 tiles past the game's own tide, which runs up an estuary itself (BuildTideMap), each
+		// river tile no lower than TIDE_ESTUARY_KEEP over its bed: over 16 tiles of all the water
+		// within 2 m of the sea's level, a pool and its channels far up a valley on Tribes Unite had
+		// fallen dry with the tide, the user's play test 14 of 17.9, 2026-12-06: "When I lowered the
+		// tide it went with it!")
+		constexpr int REACH = 4;
 		// (across a dry gap of up to 3 tiles too: where the river's water ended on the beach short
 		// of the sea, it had stood at its full level over the fallen sea, a wall of water at low
 		// tide, the user's play test 8 of 17.9, 2026-11-30: "Ocean/Rivermouth 'hole' still there
 		// in low tide")
 		constexpr int GAP = 3;
 		std::vector<int> dist((size_t)W * H, -1), dry((size_t)W * H, 0);
-		std::vector<float> from((size_t)W * H, 0.0f), fromLevel((size_t)W * H, 0.0f);
+		std::vector<float> from((size_t)W * H, 0.0f), fromLevel((size_t)W * H, 0.0f), fromRange((size_t)W * H, 0.0f);
 		std::deque<int> queue;
 		for (uint32_t i = 0; i < W * H; i++)
 			if (data[i * 2] > 0.0f && terrain->getTile((int)(i % W), (int)(i / W))->fullOfWater) {
 				dist[i] = 0;
 				from[i] = data[i * 2];
 				fromLevel[i] = terrain->getTile((int)(i % W), (int)(i / W))->waterLevel;
+				fromRange[i] = m.region[i] < TIDE_REGIONS ? m.range[m.region[i]] : 0.0f;
 				queue.push_back((int)i);
 			}
 		while (!queue.empty()) {
@@ -6341,13 +6347,47 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 						: terrain->getVertex(q[0], q[1]) > fromLevel[i] + 3.0f)
 					continue;
 				fromLevel[j] = fromLevel[i];
+				fromRange[j] = fromRange[i];
 				dry[j] = wet ? 0 : dry[i] + 1;
 				dist[j] = dist[i] + 1;
 				from[j] = from[i];
 				queue.push_back(j);
 				const float f = 1.0f - (float)dist[j] / REACH;
-				data[(size_t)j * 2] = std::max(data[(size_t)j * 2], from[j] * f * f * (3 - 2 * f));
+				float fall = from[j] * f * f * (3 - 2 * f);
+				if (wet) {
+					const float bed = std::min({ terrain->getVertex(q[0], q[1]), terrain->getVertex(q[0] + 1, q[1]), terrain->getVertex(q[0], q[1] + 1), terrain->getVertex(q[0] + 1, q[1] + 1) });
+					const float room = std::max(terrain->getTile(q[0], q[1])->waterLevel - bed - TIDE_ESTUARY_KEEP, 0.0f);
+					fall = std::min(fall, fromRange[j] > 0.0f ? room / fromRange[j] : 0.0f);
+				}
+				data[(size_t)j * 2] = std::max(data[(size_t)j * 2], fall);
 			}
+		}
+	}
+	if (const char* at = std::getenv("WKB_TIDE_AT")) { // (debug: the tide's factors round a world point)
+		float px = 0, pz = 0, r = 30;
+		sscanf(at, "%f %f %f", &px, &pz, &r);
+		for (uint32_t z = 0; z < H; z++)
+			for (uint32_t x = 0; x < W; x++) {
+				const float wx = ((int)x - (int)terrain->edge + 0.5f) * 5.0f, wz = ((int)z - (int)terrain->edge + 0.5f) * 5.0f;
+				const size_t i = (size_t)z * W + x;
+				if (std::fabs(wx - px) <= r && std::fabs(wz - pz) <= r && terrain->getTile(x, z)->fullOfWater)
+					printf("TIDEAT %.0f %.0f level %.2f drawn %.3f game %.3f\n", wx, wz, terrain->getTile(x, z)->waterLevel, data[i * 2],
+						m.width == (int)W ? m.factor[i] : -1.0f);
+			}
+		// (a map of the water round it, 2 tiles a character: S sea, r river share >= 0.5, w other water, . land)
+		std::vector<uint8_t> sea;
+		const std::vector<uint8_t> flow = BuildWaterFlow(terrain, &sea);
+		const int cx = (int)(px / 5.0f) + (int)terrain->edge, cz = (int)(pz / 5.0f) + (int)terrain->edge;
+		for (int z = cz - 80; z <= cz + 80; z += 2) {
+			std::string row = "TIDEMAP ";
+			for (int x = cx - 120; x <= cx + 120; x += 2) {
+				if (x < 0 || z < 0 || x >= (int)W || z >= (int)H) { row += ' '; continue; }
+				const size_t i = (size_t)z * W + x;
+				row += !terrain->getTile(x, z)->fullOfWater ? '.' : (char)('0' + std::min(9, flow[i * 4 + 3] * 10 / 256));
+				if (terrain->getTile(x, z)->fullOfWater && sea[i] && row.back() == '0') row.back() = 'S';
+				if (std::abs(x - cx) <= 1 && std::abs(z - cz) <= 1) row.back() = '#';
+			}
+			printf("%s\n", row.c_str());
 		}
 	}
 	TextureSubResData sub{ data.data(), (Uint64)W * 8 };

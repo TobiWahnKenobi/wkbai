@@ -46,6 +46,10 @@ constexpr float TIDE_ENCLOSED_RANGE = 0.25f;  // an enclosed sea's
 constexpr float TIDE_MOST_RANGE = 3.0f;
 constexpr float TIDE_ESTUARY_TILES = 12.0f;
 constexpr float TIDE_ESTUARY_KEEP = 0.4f;    // the least water an estuary keeps over its bed at low water (m)
+// the tide's own sea (BuildTideMap): open sea at least TIDE_SEA_CORE tiles from land, and the
+// sea within TIDE_SEA_BAND tiles of it; the open sea's narrow channels beyond only as estuaries
+constexpr int TIDE_SEA_CORE = 8;
+constexpr int TIDE_SEA_BAND = 8;
 // the depths that count (m): units wade through 1.5 m (as fords, MovementController), take the
 // flood's harm from 1 m (the undead from 0.5), boats are aground in less than 0.8 m
 constexpr float TIDE_WADE_DEPTH = 1.5f, TIDE_DROWN_DEPTH = 1.0f, TIDE_UNDEAD_DEPTH = 0.5f, TIDE_BOAT_DRAFT = 0.8f;
