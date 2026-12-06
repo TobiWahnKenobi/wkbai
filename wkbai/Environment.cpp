@@ -607,6 +607,10 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 	std::vector<FloodLand> out;
 	if (!t)
 		return out;
+	// (the open sea and the coasts worked out once and kept with the terrain, PrepareSeaIce: the sea
+	// walk and the rising water below had each built the whole flow map again, on every call, the
+	// map's loading with its floods stalled for over 20 minutes on 8 Player Lake District)
+	PrepareSeaIce(const_cast<Terrain*>(t));
 	const auto [w, h] = t->getNumPlayableTiles();
 	if (w <= 0 || h <= 0)
 		return out;
