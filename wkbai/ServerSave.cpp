@@ -609,6 +609,13 @@ bool Server::saveGame(const char* filename)
 					finishing.push_back(order.id);
 			if (!finishing.empty())
 				j["fa"] = finishing;
+			// had orders at its last step (OrderConfiguration::process): "On Idle" when the last
+			// one is gone at the next (a loaded unit whose order ended at the saved step never
+			// went idle); and the dummy it trained at, to step away from at the next step
+			if (obj->orderConfig.busy)
+				j["b"] = true;
+			if (obj->orderConfig.stepAwayFrom)
+				j["sa"] = obj->orderConfig.stepAwayFrom;
 			// a building's rally target's place as last seen (SpawnTask::onUpdate): where a new
 			// unit looks for another tree once the target is felled; the loading took the target's
 			// place then, or the building's with the target gone (a snapshot's guest picked
