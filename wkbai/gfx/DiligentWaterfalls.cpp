@@ -490,6 +490,17 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 			// down a steep stream, the user's play test of 3 Player Fallen City, 2026-11-28)
 			if (!u || !u->fullOfWater || slopeAlong(tx - dx, tz - dz, dx, dz) >= SLOPED_FALL_GENTLE)
 				continue; // within the stretch (its top has the fall), or no water above it
+			// (none within two tiles of a cliff's fall: down the steep tiles below a cliff's ledge
+			// its sheet had stood beside the cliff's, a white wedge rising up the cliff, the user's
+			// play test 13 of 17.9, 2026-12-05: "Waterfall going up???"; rapids there instead)
+			{
+				bool besideCliff = false;
+				for (int oz = -2; oz <= 2 && !besideCliff; oz++)
+					for (int ox = -2; ox <= 2 && !besideCliff; ox++)
+						besideCliff = SlopedStepTile(terrain, tx + ox, tz + oz);
+				if (besideCliff)
+					continue;
+			}
 			// (in the channel: its banks' thin water, a few centimetres over the ground, had drawn
 			// the sheets out over the banks as dark bars)
 			if (terrain->waterDepthAt(tx, tz) < SLOPED_FALL_DEPTH || terrain->waterDepthAt(tx - dx, tz - dz) < SLOPED_FALL_DEPTH)
@@ -856,7 +867,13 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// thinning raggedly at the run's ends, fading in on the upper water
 	float alpha = lerp(0.45, 0.85, aerated) + foam * 0.3;
 	alpha *= saturate(side / input.B.y + (n - 0.5) * 1.4 - 0.1);
-	alpha *= saturate((v - 0.2) / 2.0);
+	// (where the sheet still lies about flat over the cliff's top tile, the water on to the rim:
+	// glassy and faded in over 2 units there, the pool above had seemed to end a tile short of the
+	// fall's edge, bare ground between, the user's play test 13 of 17.9, 2026-12-05: "The
+	// waterfall shader needs to close this gap somehow")
+	const float lying = saturate((abs(normalize(input.Normal).y) - 0.55) * 3.0);
+	alpha = max(alpha, 0.9 * lying * saturate(side / input.B.y * 2));
+	alpha *= saturate((v - 0.2) / lerp(2.0, 0.4, lying));
 	// from High the falling water tears into strands lower down
 	if (q >= 4)
 		alpha *= lerp(1, saturate(fast * 2.4 - 0.1), saturate(aerated * 1.4 - 0.25) * (q >= 5 ? 0.5 : 0.3));
