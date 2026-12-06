@@ -402,10 +402,8 @@ void Server::loadSaveGame(const char * filename)
 					task->failedSearches = t.value("fs", 0);
 					task->loadedArrived = t.value("la", task->loadedArrived);
 					task->nextMoveAttempt = t.value("nm", 0.0f);
-					if (auto ap = t.find("ap"); ap != t.end()) {
-						task->attackPath = (*ap)[0].get<int>();
-						task->attackPathOf = (*ap)[1].get<uint32_t>();
-					}
+					if (auto ap = t.find("ap"); ap != t.end())
+						RestoreAttackPath(task.get(), (*ap)[0].get<int>(), (*ap)[1].get<uint32_t>());
 					if (auto* m = dynamic_cast<MoveTask*>(task.get()))
 						if (auto st = t.find("stop"); st != t.end()) {
 							m->stopAt = v3((*st)[0]);
