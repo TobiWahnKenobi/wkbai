@@ -1508,6 +1508,12 @@ bool Server::startReplay(const std::filesystem::path& folder)
 	// agent control: the recorded players' states only (the viewer's own isn't the game's)
 	for (ClientInfo& info : clientInfos)
 		info.agent = false;
+	// the recorded clients' players (the header), for those not connected now: a client with no
+	// player places and orders nothing (handlePacket, since lockstep), so a replay without them
+	// dropped every recorded order of a guest, or of the host when none watches
+	for (size_t i = 0; i < replay->clientPlayers.size(); i++)
+		if (replay->clientPlayers[i] && (i >= clientPlayerObjects.size() || !clientPlayerObjects[i]))
+			setClientPlayerControl((int)i, replay->clientPlayers[i]);
 	sendAgentPlayers();
 	printf("Replaying %s: %zu events\n", PathToUtf8(folder).c_str(), replay->events.size());
 	return true;

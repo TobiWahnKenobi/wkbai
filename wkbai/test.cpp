@@ -6147,6 +6147,9 @@ void Test_TurnedPlacement()
 		// refuses a build-menu stampdown its command doesn't allow)
 		player->setItem(server.gameSet->items.names.getIndex("Can Build Manor"), 1.0f);
 		const Footprint* fp = manor->footprint;
+		// the messages come from client 0 playing the player (a client with no player, a
+		// spectator, places nothing since lockstep)
+		server.setClientPlayerControl(0, player->id);
 		auto send = [&](const Vector3& at, const Vector3* orientation) -> ServerGameObject* {
 			NetPacketWriter msg(NETSRVMSG_STAMPDOWN);
 			msg.writeUint32(manor->getFullId());
@@ -6238,6 +6241,7 @@ void Test_TurnedPlacement()
 		NetLocalBuffer toServer, toClient;
 		NetLocalLink link(&toServer, &toClient);
 		server.addClient(&link);
+		server.setClientPlayerControl(0, player->id); // the client plays the player (one with none places nothing)
 		player->setItem(Tags::PDITEM_WOOD, 100000.0f);
 		player->setItem(Tags::PDITEM_GOLD, 100000.0f);
 		player->setItem(server.gameSet->items.names.getIndex("Can Build Manor"), 1.0f);
