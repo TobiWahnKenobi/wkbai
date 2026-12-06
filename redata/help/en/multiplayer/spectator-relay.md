@@ -1,6 +1,6 @@
 ---
 title: The spectator relay
-ids: [multiplayer/spectator-relay, mechanic/spectator-relay, ui/frontend/mphost/settings/spectatorMode#watching-through-a-relay, ui/frontend/mphost/settings/spectatorDelay#the-delay, ui/frontend/mpguest/watch-relay#watching, ui/frontend/multiplayer/watch-relay#watching, option/spectatorRelay#the-hosts-settings, option/spectatorRelayKey#the-hosts-settings]
+ids: [multiplayer/spectator-relay, mechanic/spectator-relay, ui/frontend/mphost/settings/spectatorMode#watching-through-a-relay, ui/frontend/mphost/settings/spectatorDelay#the-delay, ui/frontend/mpguest/watch-relay#watching, ui/frontend/multiplayer/watch-relay#watching]
 parent: options
 order: 62
 ---
