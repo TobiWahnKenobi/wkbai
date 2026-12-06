@@ -1061,16 +1061,22 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 	// (before the map's own rules, the preset's rules for a river's bed: a rule bounded by the distance
 	// to a river. A map's rules for a place, the city's cobbles or the shire's meadow, had painted over
 	// the beds of the rivers through it, and the bed under the water was grass; step 17.9's play test.
-	// A map rule that names a "river" condition of its own still comes first.)
+	// A map rule with "first": true still comes before them: a lake's floor painted as one ground,
+	// the river beds' tiles under its clear shallow water had drawn as dark stepped streaks, the
+	// ebb session's retest of play test 13.)
 	auto bedRule = [](const json& r) {
 		const json v = r.value("river", json());
 		return v.is_array() && v.size() >= 2 && v[0].is_null() && v[1].is_number() && r.value("material", json()) == "river bed";
 	};
+	auto firstRule = [](const json& r) { return r.is_object() && r.contains("first") && r["first"].is_boolean() && r["first"].get<bool>(); };
+	const bool mapRules = ground.contains("rules") && ground["rules"].is_array();
+	if (mapRules)
+		for (const json& r : ground["rules"]) if (firstRule(r)) ruleList.push_back(r);
 	if (mode == "before")
 		for (const json& r : preset.value("rules", json::array()))
 			if (r.is_object() && bedRule(r)) ruleList.push_back(r);
-	if (ground.contains("rules") && ground["rules"].is_array())
-		for (const json& r : ground["rules"]) ruleList.push_back(r);
+	if (mapRules)
+		for (const json& r : ground["rules"]) if (!firstRule(r)) ruleList.push_back(r);
 	if (mode != "replace")
 		for (const json& r : preset.value("rules", json::array()))
 			if (!(mode == "before" && r.is_object() && bedRule(r))) ruleList.push_back(r);
@@ -1123,7 +1129,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		r.areaJitter = std::max(0.0f, Num(rj, "areaJitter", 40));
 		for (const auto& [k, v] : rj.items()) {
 			bool known = k == "material" || k == "water" || k == "jitter" || k == "jitterScale" || k == "noiseScale" || k == "mask" || k == "maskRange"
-				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter";
+				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter" || k == "first";
 			for (int c = 0; c < C_COUNT; c++) known = known || k == COND_NAMES[c];
 			if (!known) warnings.push_back("ground rule " + std::to_string(i) + ": unknown key " + k + " (left out)");
 		}
