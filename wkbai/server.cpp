@@ -362,6 +362,8 @@ void Server::loadSaveGame(const char * filename)
 			obj->formationController.loadText(fc->dump());
 		obj->formationPace = j.value("fp", 1.0f);
 		obj->movementController.m_searchFailed = j.value("sf", false);
+		obj->orderConfig.busy = j.value("b", false);
+		obj->orderConfig.stepAwayFrom = j.value("sa", 0u);
 		for (const auto& e : j.value("fa", nlohmann::json::array()))
 			for (Order& order : obj->orderConfig.orders)
 				if (e.is_number_integer() && order.id == e.get<int>())

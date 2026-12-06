@@ -17660,6 +17660,8 @@ void Test_GuestOrders()
 				o.finishAfterTask = true;
 				o.getCurrentTask()->failedSearches = 3;
 				worker->movementController.m_searchFailed = true;
+				worker->orderConfig.busy = true;
+				worker->orderConfig.stepAwayFrom = building->id;
 			}
 			bool workerKept = false;
 			bool markerKept = false, humanKept = false;
@@ -17676,7 +17678,7 @@ void Test_GuestOrders()
 					&& m->second.object == building->id && loaded.objectiveMarkers.size() == 1;
 				humanKept = loaded.humanBlueprints.count(theirPlayer->id) && loaded.humanBlueprints[theirPlayer->id]->getFullId() == humanBp->getFullId();
 				if (ServerGameObject* w = worker ? loaded.findObject(worker->id) : nullptr) {
-					workerKept = w->movementController.m_searchFailed;
+					workerKept = w->movementController.m_searchFailed && w->orderConfig.busy && w->orderConfig.stepAwayFrom == building->id;
 					bool found = false;
 					for (Order& o : w->orderConfig.orders)
 						if (o.id == workerOrder)
@@ -17692,8 +17694,9 @@ void Test_GuestOrders()
 				worker->orderConfig.orders.front().finishAfterTask = false;
 				worker->orderConfig.orders.front().getCurrentTask()->failedSearches = 0;
 				worker->movementController.m_searchFailed = false;
+				worker->orderConfig.stepAwayFrom = 0;
 			}
-			printf("GUESTORDERS loaded: unit %u's order ending with its task, its failed searches and its failed search %d\n", worker ? worker->id : 0, (int)workerKept);
+			printf("GUESTORDERS loaded: unit %u's order ending with its task, its failed searches, its failed search, busy and the dummy to step away from %d\n", worker ? worker->id : 0, (int)workerKept);
 			check("an order ending with its task, a task's failed searches and a failed search saved and loaded", workerKept);
 			server.objectiveMarkers.clear();
 			server.humanBlueprints.clear();
