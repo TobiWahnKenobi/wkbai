@@ -2402,8 +2402,8 @@ Screens.mpguest = {
 				end
 				local n = string.match(lines[i], "^S|(%d+)$")
 				if n then watch = tonumber(n) end
-				local relayAddress, relayGame = string.match(lines[i], "^R|(.-)|(.*)$")
-				if relayAddress then relay = { address = relayAddress, game = relayGame } end
+				local relayAddress, relayGame, relayKey = string.match(lines[i], "^R|(.-)|(.-)|(.*)$")
+				if relayAddress then relay = { address = relayAddress, game = relayGame, key = relayKey } end
 			end
 			if row == 0 then drawText(FONT_LIST, X(32), Y(210), "No place is free.", GREY, S) end
 			if watch > 0 then
@@ -2412,7 +2412,7 @@ Screens.mpguest = {
 			elseif relay then
 				-- the host sends its spectators to a relay: this game's id there, a few minutes late
 				if button("Watch through the relay", X(32), Y(940), L(300), L(28), true, nil, FE_Help.idsFor(nil, "watch-relay")) then
-					request("watch_relay", relay.address .. "\t" .. relay.game)
+					request("watch_relay", relay.address .. "\t" .. relay.game .. "\t" .. relay.key)
 				end
 				drawText(FONT_LIST, X(350), Y(946), "The game is shown some time late (" .. relay.address .. ")", GREY, S)
 			end
@@ -3389,14 +3389,16 @@ Screens.multiplayer = {
 			local canWatch = listed ~= nil and name ~= "" and listed.game.relay ~= "" and listed.game.running and listed.game.versionOk
 			if button("Watch game", X(814), Y(1052), L(210), L(24), canWatch, nil, FE_Help.idsFor(nil, "watch-relay")) and canWatch then
 				remember()
-				request("watch_relay", listed.game.relay .. "\t" .. listed.game.relayGame)
+				request("watch_relay", listed.game.relay .. "\t" .. listed.game.relayGame .. "\t" .. (listed.game.relayKey or ""))
 			end
 		else
-			-- "<relay address>/<game id>" in the address field: watched through that relay
-			local relayAddress, relayGame = string.match(mpAddress.text, "^%s*([^/%s]+)/([%w_%-]+)%s*$")
+			-- "<relay address>/<game id>[/<host key>]" in the address field: watched through that
+			-- relay (the host key's fingerprint, as the host's chat shows it: the game checked
+			-- against the host's)
+			local relayAddress, relayGame, relayKey = string.match(mpAddress.text, "^%s*([^/%s]+)/([%w_%-]+)/?(%x*)%s*$")
 			if button("Watch (relay)", X(1032), Y(1052), L(210), L(24), relayAddress ~= nil and name ~= "", nil, FE_Help.idsFor(nil, "watch-relay")) and relayAddress and name ~= "" then
 				remember()
-				request("watch_relay", relayAddress .. "\t" .. relayGame)
+				request("watch_relay", relayAddress .. "\t" .. relayGame .. "\t" .. relayKey)
 			end
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(1697), Y(1052), L(210), L(24)) then pop() end

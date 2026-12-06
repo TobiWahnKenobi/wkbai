@@ -483,8 +483,12 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// the password a spectator gives: the spectators' own, else the players'
 	const std::string& spectatorsPassword() const { return spectatorPassword.empty() ? password : spectatorPassword; }
 	// The relay's state, for the lobby, the listing and the screen (any thread): its game id once
-	// registered, how many watch, a line saying how it goes ("connecting to ...", "refused: ...")
-	struct RelayInfo { std::string address, game, status; uint32_t spectators = 0; bool registered = false; };
+	// registered, how many watch, a line saying how it goes ("connecting to ...", "refused: ..."),
+	// the fingerprint of the game's own key its hashes are signed with (Relay::HostKeyFingerprint)
+	struct RelayInfo { std::string address, game, status, fingerprint; uint32_t spectators = 0; bool registered = false; };
+	// a spectator through the relay: the host's key's fingerprint it was given outside the relay
+	// (the listing, the host's places screen, typed); "" none (its hashes then can't be trusted)
+	std::string watchHostFingerprint;
 	RelayInfo relayInfo() const { std::lock_guard<std::mutex> lock(relayInfoMutex); return relayInfoData; }
 	void setRelayInfo(const std::function<void(RelayInfo&)>& change) { std::lock_guard<std::mutex> lock(relayInfoMutex); change(relayInfoData); }
 	mutable std::mutex relayInfoMutex;
@@ -934,6 +938,17 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool watch = false;
 		std::map<uint32_t, uint64_t> hostHashes;
 		uint64_t hostHashesCompared = 0;
+		// ... and against the host's signatures of its hashes (RELAY 'S', made with the game's own
+		// key: the start's "hostKey", checked against watchHostFingerprint): each kept until this
+		// computer has its own hashes of the steps; once caught up, one must check out at least
+		// every 3 signatures' steps (signedThrough the last step checked), else the relay holds them
+		// back and the game it shows can't be trusted
+		std::string hostKey;
+		bool badHostKey = false; // (not the key given: stopped once it starts)
+		struct Signature { uint32_t from, to, every; std::string signature; };
+		std::deque<Signature> signatures;
+		uint32_t signedThrough = 0;
+		uint64_t signaturesChecked = 0;
 		std::vector<std::unique_ptr<NetNullLink>> nullLinks;
 		NetLink* nullLink() { nullLinks.push_back(std::make_unique<NetNullLink>()); return nullLinks.back().get(); }
 	};
@@ -1009,6 +1024,12 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	int lockstepSnapshot(uint32_t peerId, nlohmann::json& begin, std::string& snapshot);
 	// a guest who watches: its hash of the step against the host's (both there: compared)
 	void lockstepCheckHostHash(uint32_t step);
+	// a spectator through the relay: the host's signatures it can check now (lockstepCheckHostHash's)
+	void lockstepCheckHostSignatures();
+	// the host: its relay link's signature of its hashes up to this hashed step, when one is due
+	void relaySignHashes(uint32_t step);
+	// the host: its public key for the relay's start ("hostKey", hex), "" none
+	std::string relayHostKey() const;
 	// the spectator relay, the host's side (ServerRelay.cpp): connected once the game starts
 	// (spectatorMode 1), served each tick; it joins the game as a spectator, sent everything
 	// spectatorDelay late; a fresh snapshot when it asks, at most every relaySnapshotEvery minutes

@@ -41,6 +41,7 @@ nlohmann::json GameListing::toJson() const
 	if (!relayAddress.empty()) {
 		j["relay"] = relayAddress;
 		j["relayGame"] = relayGame;
+		j["relayKey"] = relayKey;
 	}
 	return j;
 }
@@ -63,6 +64,7 @@ GameListing GameListing::fromJson(const nlohmann::json& j)
 	l.allowSpectators = flag("allowSpectators");
 	l.relayAddress = str("relay");
 	l.relayGame = str("relayGame");
+	l.relayKey = str("relayKey");
 	l.password = flag("password");
 	l.running = flag("running");
 	l.version = str("version");

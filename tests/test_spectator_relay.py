@@ -5,7 +5,9 @@ watch through the relay.
 
     test_watch          the host puts the game on the relay (its key), 5 s late; a spectator
                         with the spectators' password watches from the relay (a snapshot), its
-                        state checked against the host's hashes; its chat reaches the relay's
+                        state checked against the host's hashes and the host's signatures of
+                        them (the host key's fingerprint given as the host's chat shows it); one
+                        given another fingerprint is stopped; its chat reaches the relay's
                         spectators only; a wrong password is refused; a guest of the host is sent
                         to the relay by the places screen; the players' game goes on unchanged
     test_wrong_key      a host with a wrong relay key is refused, the game goes on without it
@@ -111,8 +113,15 @@ class SpectatorRelayTest(unittest.TestCase):
         based = stamp(r, r'RELAY game testgame: (a snapshot|the start) at step')
         self.assertGreaterEqual((based - registered).total_seconds(), 4, r)
 
-        watcher = self.start('Watcher', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame' % relay_port, 'password': 'peek',
+        # the host key's fingerprint, as the host's chat shows it (relay/game/key)
+        key = re.search(r'watch it as 127\.0\.0\.1:\d+/testgame/([0-9a-f]{20})', host.text())
+        self.assertTrue(key, 'no host key shown' + tail)
+        key = key.group(1)
+        watcher = self.start('Watcher', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame\t%s' % (relay_port, key), 'password': 'peek',
                                                                  'gameChat': 'watching through the relay'}))
+        # another key than the host's: the relay's game isn't trusted
+        forged = 'f' * 20 if key != 'f' * 20 else 'e' * 20
+        other = self.start('Other', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame\t%s' % (relay_port, forged), 'password': 'peek'}))
         wrong = self.start('Wrong', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame' % relay_port, 'password': 'nope'}))
         ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 240)
         w = watcher.text()
@@ -127,6 +136,14 @@ class SpectatorRelayTest(unittest.TestCase):
         # its state checked against the host's (the relay passes the host's hashes on)
         ok = tm.wait_for(lambda: 'host hashes compared, all the same' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 120)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in watcher.text(), 'no host hash compared' + tail)
+        # ... and the host's signatures of them, with the key given
+        self.assertIn("LOCKSTEP spectator: the host's key %s, as given" % key, watcher.text(), tail)
+        ok = tm.wait_for(lambda: 'host signatures checked, all the host' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 120)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in watcher.text(), 'no host signature checked' + tail)
+        # the spectator given another key: stopped
+        ok = tm.wait_for(lambda: 'LOCKSTEP STOP' in other.text(), 240)
+        self.assertTrue(ok, 'a spectator given another key went on\n' + other.text()[-4000:])
+        self.assertIn("names another key than the host's", other.text())
         # the wrong password: refused by the relay
         self.assertTrue(tm.wait_for(lambda: 'Client: the host turned us away: Wrong password' in wrong.text(), 60), wrong.text()[-3000:])
         self.assertIn('refused: Wrong password', relay.text())
@@ -140,14 +157,15 @@ class SpectatorRelayTest(unittest.TestCase):
         ok = tm.wait_for(lambda: 'caught up at step' in seated.text() or 'LOCKSTEP STOP' in seated.text(), 240)
         s = seated.text()
         self.assertTrue(ok and 'LOCKSTEP STOP' not in s, 'the guest sent to the relay did not catch up\n' + s[-5000:] + '\n--- host\n' + host.text()[-3000:])
-        self.assertIn('Lobby test: watching through the spectator relay (127.0.0.1:%d|testgame)' % relay_port, s)
+        self.assertIn('Lobby test: watching through the spectator relay (127.0.0.1:%d|testgame|%s)' % (relay_port, key), s)
+        self.assertIn("LOCKSTEP spectator: the host's key %s, as given" % key, s)
         # the players play on, in step, and the relay never held the game back
         h = host.text()
         at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h))
         ok = tm.wait_for(lambda: any(int(x) >= at + 1500 for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
                          or 'LOCKSTEP STOP' in host.text(), 240)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not go on\n' + host.text()[-4000:])
-        self.assertIn('RELAY host: 2 spectators on the relay', host.text())
+        self.assertTrue(re.search(r'RELAY host: [23] spectators on the relay', host.text()), host.text()[-3000:])
         print('\n  spectators caught up from the relay, host hashes compared: %s' % re.findall(r'(\d+) host hashes compared', watcher.text())[-1])
 
     def test_wrong_key(self):

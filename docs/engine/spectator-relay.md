@@ -281,9 +281,28 @@ orders go only to its `hostLink`, the relay, which drops them.
   state hashes go to the relay too (`RELAY 'H'`) and every spectator compares them with its own
   (`lockstepCheckHostHash`; "LOCKSTEP spectator at step n: m host hashes compared" in its log). A
   broken or changed stream stops the spectator as "out of sync with the host"; it can join
-  again. A relay that forged the hashes too would not be caught. The answer is for the host to
-  sign each hash with an Ed25519 key it makes per game (libsodium has it) and to show the key's
-  fingerprint in the listing. That is not built yet.
+  again.
+- A relay that forged the hashes too is caught by the host's signatures. The host makes an
+  Ed25519 key per game (`Relay::HostKeyPair`, libsodium) and every `Relay::SIGN_EVERY` (25)
+  hashed steps (250 steps, 5 s) sends `RELAY 'S' <from> <to> <every> <signature>`: the signature
+  of `"wkbai-host-hashes\n" + from + to + every + BLAKE2b-256(<step u32> <hash u64> of each hashed
+  step from..to)` (`Relay::HashesMessage`, `Server::relaySignHashes`). The start the relay gets
+  names the public key (`"hostKey"`, hex).
+- The spectator is told the key outside the relay, as its fingerprint (`Relay::HostKeyFingerprint`:
+  the first 10 bytes of BLAKE2b of the public key, 20 hex digits): the listing's `"relayKey"`, the
+  places screen's `R|<address>|<game>|<fingerprint>` line, or typed as `relay/game/fingerprint`
+  (the host's chat shows the whole line). `Server::watchHostFingerprint` holds it; at the start
+  (`lockstepGuestBegin`) a `"hostKey"` with another fingerprint stops the spectator at its first
+  hashed step ("not the host's game: the spectator relay names another key").
+- The spectator checks each `'S'` against its own hashes of those steps, not the host's `'H'`s:
+  a good signature means its own state was the host's at every hashed step of the range
+  (`lockstepCheckHostSignatures`; "LOCKSTEP spectator at step n: m host signatures checked" in its
+  log). A bad one stops it ("not the host's game: the host's signed state hashes ... differ").
+  Signatures of steps before its first hash (a snapshot's) are dropped; ones it isn't at yet wait.
+- Withholding the signatures doesn't help a relay: once caught up, a spectator stops when no
+  signature checked out for 3 ranges (750 steps) plus the turn delay.
+- Typed without the fingerprint, the spectator takes the relay's `"hostKey"` as it is (the relay
+  is then trusted; its chat says so), and still compares the hashes.
 - Each spectator checks the start's fingerprint against its own (game set, map, Lua, settings), as
   every guest does, and logs what differs.
 
@@ -306,10 +325,10 @@ not the game.
 
 ## Matchmaking
 
-A game in relay mode lists the relay's address and the game id (`"relay"`, `"relayGame"` in
-`GameListing`'s JSON) once the game is on the relay, and the spectator count the relay reports.
+A game in relay mode lists the relay's address, the game id and the host key's fingerprint
+(`"relay"`, `"relayGame"`, `"relayKey"` in `GameListing`'s JSON) once the game is on the relay, and the spectator count the relay reports.
 Find Games shows "(relay)" beside it and **Watch game** connects to the relay, not to the host.
-On the Multiplayer screen, `relay address/game id` in **Host address** and **Watch (relay)** do
+On the Multiplayer screen, `relay address/game id/fingerprint` in **Host address** and **Watch (relay)** do
 the same by hand. The places screen's **Watch through the relay** takes a guest of the host there.
 
 ## Tests
@@ -318,8 +337,10 @@ the same by hand. The places screen's **Watch through the relay** takes a guest 
 a host and a guest, spectators):
 
 - test_watch: the game on the relay with a key, 5 s late (the relay's base no sooner than 4 s after
-  it registered); a spectator with the spectators' password catches up from the relay's snapshot,
-  watches (no player) and compares the host's hashes; a wrong password is refused; the
+  it registered); a spectator with the spectators' password and the host key's fingerprint (from
+  the host's chat) catches up from the relay's snapshot, watches (no player), compares the host's
+  hashes and checks the host's signatures; one given another fingerprint is stopped; a wrong
+  password is refused; the
   spectators' chat reaches the relay and no player; a guest of the host is sent to the relay by
   the places screen and catches up; the players' game goes on in step; the host is told of 2
   spectators;
@@ -333,7 +354,6 @@ relay built on Linux or macOS (the code is portable; only Windows was built).
 
 ## Not built yet
 
-- Signed host hashes (above).
 - A host that sends its logic mods (`modPolicy` "the host sends its own"): the relay passes no mods
   on; a spectator needs the host's logic mods already (its fingerprint differs otherwise).
 - Listing updates to the relay (`'i'`): the relay takes them, the host doesn't send them.

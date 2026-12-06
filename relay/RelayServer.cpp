@@ -450,7 +450,7 @@ struct RelayServer {
 			g.snapshots = data.size() > 2 && data[2] != 0;
 			return;
 		}
-		if (type == TO_GUEST && kind == 'H') {
+		if (type == TO_GUEST && (kind == 'H' || kind == 'S')) {
 			sendToStreaming(g, data);
 			return;
 		}

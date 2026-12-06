@@ -4157,9 +4157,9 @@ void Server::offerSeats(int clientIndex)
 		text += std::string("\n") + (ai ? "A" : "D") + "|" + name + "|" + std::to_string(p->color) + "|0|" + std::to_string(p->id);
 	}
 	text += "\nS|" + std::to_string(watchers);
-	// "R|<relay address>|<game id>": watch through the spectator relay
+	// "R|<relay address>|<game id>|<host key's fingerprint>": watch through the spectator relay
 	if (viaRelay)
-		text += "\nR|" + relay.address + "|" + relay.game;
+		text += "\nR|" + relay.address + "|" + relay.game + "|" + relay.fingerprint;
 	const size_t PART = 200;
 	const size_t parts = std::min<size_t>(255, (text.size() + PART - 1) / PART);
 	for (size_t i = 0; i < parts; i++) {

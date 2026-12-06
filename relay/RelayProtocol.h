@@ -24,6 +24,11 @@
 //   then from the host, everything spectatorDelay old (Server::LockNet::RelayLink):
 //         LOCKSTEP 'F' 'B' 'K' 'T' 'W' 'D' 'X'     the game, as a late guest gets it
 //         RELAY 'H' <step u32> <hash u64>          the host's state hash
+//         RELAY 'S' <from u32> <to u32> <every u32> <signature 64>
+//                                                  the host's signature of its hashes of the steps
+//                                                  from..to (each every-th: HashesMessage), with
+//                                                  the game's own key (Ed25519, made per game;
+//                                                  the start's "hostKey" its public key, hex)
 //         RELAY 'Q' <ms u32>                       the next packet may go out ms later (the end)
 //         RELAY 's' <0|1>                          snapshots possible (1) or not (0: a Lua AI)
 //   and at once (not part of the game's time):
@@ -43,7 +48,12 @@
 //   relay 'w' <JSON { "game", "delay" }>  or NETCLIMSG_JOIN_REFUSED <reason z>
 //   then the 'e' packets as they are (the map's offer, AI General files), the map's parts when
 //   it asks (NETSRVMSG_MAP_STATE want), the game once it has the map (or there is none):
-//   LOCKSTEP 'F' 'B' 'K', then 'T' 'W' 'D' 'X' and RELAY 'H' as they come.
+//   LOCKSTEP 'F' 'B' 'K', then 'T' 'W' 'D' 'X' and RELAY 'H' 'S' as they come.
+//
+// The host's key: a spectator checks the start's "hostKey" against the fingerprint it was given
+// outside the relay (the matchmaking listing's "relayKey", the host's places screen, or typed as
+// relay/game/fingerprint), then every 'S' against its own state's hashes: a relay that showed
+// another game, or forged the hashes, or held the signatures back, is caught.
 //   spec  LOCKSTEP 'A' 'R'                         read, never passed on
 //         LOCKSTEP 'C'                             only a chat line (NETSRVMSG_TEST): to every
 //                                                  spectator of the game ('X'); the rest dropped
@@ -73,6 +83,9 @@ constexpr uint8_t TO_RELAY = 32;         // NETSRVMSG_RELAY
 constexpr uint8_t MAP_STATE_HAVE = 0, MAP_STATE_WANT = 1, MAP_STATE_WAITING = 2, MAP_STATE_DECLINED = 3;
 
 constexpr size_t NONCE_BYTES = 32, PROOF_BYTES = 32, SALT_BYTES = 16, VERIFIER_BYTES = 32;
+constexpr size_t HOST_KEY_BYTES = 32, SIGNATURE_BYTES = 64, FINGERPRINT_BYTES = 10;
+// the host signs its hashes every SIGN_EVERY hashed steps (with 10 steps a hash, 5 s of game)
+constexpr uint32_t SIGN_EVERY = 25;
 
 // a packet's head: the type, the kind
 inline std::string Head(uint8_t type, char kind) { std::string s(1, (char)type); s.push_back(kind); return s; }
@@ -98,6 +111,17 @@ std::string PasswordProof(const std::string& verifier, const std::string& nonce,
 std::string KeyProof(const std::string& relayKey, const std::string& nonce);
 // constant time
 bool SameBytes(const std::string& a, const std::string& b);
+
+// The host's key, made per game (Ed25519): false when it can't be made
+bool HostKeyPair(std::string& publicKey, std::string& secretKey);
+// what a spectator is given to check the key with, outside the relay: 20 hex digits (the first
+// 10 bytes of BLAKE2b of the public key)
+std::string HostKeyFingerprint(const std::string& publicKey);
+// what the host signs: "wkbai-host-hashes\n" + from + to + every + BLAKE2b-256 of each step's
+// <step u32> <hash u64>, the steps from, from + every, ... to; "" when hashOf doesn't have one
+std::string HashesMessage(uint32_t from, uint32_t to, uint32_t every, bool (*hashOf)(void* context, uint32_t step, uint64_t& hash), void* context);
+std::string HostSign(const std::string& secretKey, const std::string& message);
+bool HostVerify(const std::string& publicKey, const std::string& message, const std::string& signature);
 
 // A turn's step from its body (<step u32> <count u16> ...), and the length of the whole body;
 // false when the bytes don't hold one
