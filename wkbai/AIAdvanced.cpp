@@ -1073,7 +1073,11 @@ std::vector<ServerGameObject*> AIController::warPool(const Vector3& base, const 
 			// (an enemy soldier: an archer kiting, "Skirmish Fire Arrow", has itself as its target; on 3
 			// Isles seed 7 the ministry's 53 archers kited at their palace for five minutes, none in the
 			// pool, while the aggressive AI's landings killed about 120 peasants)
-			const bool fighting = tg && IsSoldier(tg) && ::IsEnemy(gameObj, tg) && (tg->position - u->position).sqlen2xz() < 60.0f * 60.0f;
+			// (a fighter, not only a soldier with a class: militia at Gibbering Hordes, which have none,
+			// counted as idle and were ordered again every 3 s in the middle of the fight, WKB_FIGHTING_SOLDIERS=1
+			// the old way)
+			static const bool soldiersOnly = getenv("WKB_FIGHTING_SOLDIERS") != nullptr;
+			const bool fighting = tg && (soldiersOnly ? IsSoldier(tg) : IsFighter(tg)) && ::IsEnemy(gameObj, tg) && (tg->position - u->position).sqlen2xz() < 60.0f * 60.0f;
 			if (((idle && d2 < 1000.0f * 1000.0f) || (!fighting && d2 < 300.0f * 300.0f)) && !inWaves.count(u->id))
 				pool.push_back(u);
 		}
@@ -1170,11 +1174,30 @@ void AIController::warUpdate()
 	std::set<ServerGameObject*> seen;
 	struct Threat { Place place; std::vector<ServerGameObject*> enemies; };
 	std::vector<Threat> threats;
+	// (the ministry AI's players: not at the palace an enemy nearer its own palace than this one,
+	// WKB_THEIR_HOME=1 the old way. On Lakes the palaces stand 290 m apart: 10 Gibbering Hordes 120 m
+	// from the Elite's palace were "at" Belisar's, 238 m away; its 30 soldiers went for them into the
+	// Elite's home, where 36 militia were made at once)
+	// OFF by default: on Lakes it cost the ministries 5 of 24 games (WKB_SKIP_HOME_WAR=1 turns it on)
+	static const bool theirHomeToo = getenv("WKB_SKIP_HOME_WAR") == nullptr;
+	std::map<ServerGameObject*, ServerGameObject*> palaces;
+	auto atTheirHome = [&](ServerGameObject* e) {
+		ServerGameObject* owner = e->getPlayer();
+		if (!owner || !palace)
+			return false;
+		auto it = palaces.find(owner);
+		if (it == palaces.end())
+			it = palaces.emplace(owner, AIUtil::Palace(owner)).first;
+		return it->second && (e->position - it->second->position).sqlen2xz() < (e->position - palace->position).sqlen2xz();
+	};
 	for (const Place& p : places) {
 		std::vector<ServerGameObject*> enemies;
-		for (ServerGameObject* e : EnemiesNear(gameObj, p.at, p.radius, false))
+		for (ServerGameObject* e : EnemiesNear(gameObj, p.at, p.radius, false)) {
+			if (p.palace && ministryWaves && !theirHomeToo && atTheirHome(e))
+				continue;
 			if (seen.insert(e).second)
 				enemies.push_back(e);
+		}
 		if (!enemies.empty())
 			threats.push_back({ p, std::move(enemies) });
 	}
@@ -1218,7 +1241,8 @@ void AIController::warUpdate()
 			if (weatherHolds(u->id))
 				continue;
 			ServerGameObject* tg = targetOf(u);
-			if (!enemies.empty() && (!tg || !IsSoldier(tg) || !::IsEnemy(gameObj, tg)))
+			static const bool soldiersOnly = getenv("WKB_FIGHTING_SOLDIERS") != nullptr;
+			if (!enemies.empty() && (!tg || !(soldiersOnly ? IsSoldier(tg) : IsFighter(tg)) || !::IsEnemy(gameObj, tg)))
 				if (ServerGameObject* e = NearestEnemy(enemies, u->position))
 					AIAttack(u, e);
 		}
@@ -1254,11 +1278,66 @@ void AIController::warUpdate()
 		const float enemy = Strength(t.enemies, meeting);
 		if (Strength(meeting, t.enemies) >= 1.5f * enemy)
 			continue;
+		// The muster (the ministry AI's players; WKB_MUSTER=<ratio>, 0 off, default 1): at the palace,
+		// while all that could meet the enemy is weaker than it and no enemy is within 60 m of the
+		// palace, nobody is sent and those out come home; they go together once strong enough. On
+		// Lakes 10 Gibbering Hordes waited at Belisar's doorstep through the night; at dawn each
+		// militia went at them alone as it was made, 30 died for 2 Hordes (10 militia beat 10 Hordes
+		// on open ground with 5 left).
+		// Only those gathered at the palace (80 m) count and go, together; the others come there first:
+		// sent from where they were (militia made at a Village 110 m off), they came one by one, each
+		// killed by three Hordes in a second.
+		bool onlyGathered = false;
+		auto gatheredAt = [&](ServerGameObject* u) { return (u->position - t.place.at).sqlen2xz() < 80.0f * 80.0f; };
+		if (t.place.palace && ministryWaves) {
+			static const float muster = getenv("WKB_MUSTER") ? (float)atof(getenv("WKB_MUSTER")) : 1.0f;
+			if (muster > 0.0f) {
+				std::vector<ServerGameObject*> all = meeting;
+				for (ServerGameObject* u : available)
+					if (gatheredAt(u))
+						all.push_back(u);
+				// (or the enemy already at any of them, 20 m: then all fight at once; sent home every 3 s
+				// they never struck back and the Hordes killed them at home)
+				bool atDoor = false;
+				for (ServerGameObject* e : t.enemies) {
+					if ((e->position - t.place.at).sqlen2xz() < 60.0f * 60.0f)
+						atDoor = true;
+					for (ServerGameObject* u : meeting)
+						if (!atDoor && (e->position - u->position).sqlen2xz() < 20.0f * 20.0f)
+							atDoor = true;
+					for (ServerGameObject* u : available)
+						if (!atDoor && (e->position - u->position).sqlen2xz() < 20.0f * 20.0f)
+							atDoor = true;
+				}
+				if (!atDoor) {
+					onlyGathered = true;
+					// those away that the scripts send at an enemy (not yet fighting, or they would not
+					// be free) come to the palace: each militia was sent alone as it was made, walked
+					// 240 m to the Hordes for 45 s and died in 2
+					for (ServerGameObject* u : available)
+						if (!gatheredAt(u) && !weatherHolds(u->id))
+							if (ServerGameObject* tg = targetOf(u); tg && ::IsEnemy(gameObj, tg))
+								sendHome(u);
+					if (Strength(all, t.enemies) < muster * Strength(t.enemies, all)) {
+						for (ServerGameObject* u : meeting)
+							if (!weatherHolds(u->id))
+								sendHome(u);
+						for (ServerGameObject* u : available)
+							if (gatheredAt(u) && !weatherHolds(u->id))
+								if (ServerGameObject* tg = targetOf(u); tg && ::IsEnemy(gameObj, tg))
+									sendHome(u);
+						if (getenv("WKB_TRACE_WAR"))
+							printf("WAR player %u t=%.0f: %zu enemies at the palace, %zu gathered to meet them: too weak, they muster\n", gameObj->id, now, t.enemies.size(), all.size());
+						continue;
+					}
+				}
+			}
+		}
 		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 			return (a->position - t.place.at).sqlen2xz() < (b->position - t.place.at).sqlen2xz(); });
 		std::vector<ServerGameObject*> sent = meeting;
 		size_t used = 0;
-		while (used < available.size() && (t.place.palace || Strength(sent, t.enemies) < 1.5f * Strength(t.enemies, sent))) {
+		while (used < available.size() && (t.place.palace ? !onlyGathered || gatheredAt(available[used]) : Strength(sent, t.enemies) < 1.5f * Strength(t.enemies, sent))) {
 			// away from the palace, only soldiers that can get there soon (500 m)
 			if (!t.place.palace && (available[used]->position - t.place.at).sqlen2xz() > 500.0f * 500.0f)
 				break;
@@ -1380,7 +1459,8 @@ void AIController::warUpdate()
 				continue;
 			const std::vector<ServerGameObject*> soldiers = EnemiesNear(gameObj, u->position, 30.0f, false);
 			ServerGameObject* tg = targetOf(u);
-			if (!soldiers.empty() && (!tg || !IsSoldier(tg) || !::IsEnemy(gameObj, tg))) {
+			static const bool soldiersOnly = getenv("WKB_FIGHTING_SOLDIERS") != nullptr;
+			if (!soldiers.empty() && (!tg || !(soldiersOnly ? IsSoldier(tg) : IsFighter(tg)) || !::IsEnemy(gameObj, tg))) {
 				if (ServerGameObject* e = NearestEnemy(soldiers, u->position)) {
 					AIAttack(u, e);
 					warEngaged++;

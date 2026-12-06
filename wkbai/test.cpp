@@ -8812,6 +8812,68 @@ void Test_LightningBuildings()
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
+// A duel on open ground (a tool, no checks): WKB_DUEL="<type A>:<count>:<type B>:<count>[:orders]"
+// (default Militia:10:Gibbering Horde:10), A for player 1027, B for 1030, 12 m apart in the middle
+// of 4 Peaks. With "orders" (the default) each side attacks its nearest enemy every 3 s, else they
+// are left to their own aggression. Prints the living and hit points every 10 s for 90 s.
+void Test_Duel()
+{
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 7;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	const GameSet& gs = *server.gameSet;
+	std::string spec = getenv("WKB_DUEL") ? getenv("WKB_DUEL") : "Militia:10:Gibbering Horde:10:orders";
+	std::vector<std::string> parts;
+	for (size_t s = 0, e; s <= spec.size(); s = e + 1) {
+		e = spec.find(':', s);
+		if (e == std::string::npos) e = spec.size();
+		parts.push_back(spec.substr(s, e - s));
+	}
+	if (parts.size() < 4) { printf("DUEL bad spec\n"); return; }
+	const bool orders = parts.size() < 5 || parts[4] == "orders";
+	const GameObjBlueprint* bpA = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, parts[0]);
+	const GameObjBlueprint* bpB = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, parts[2]);
+	ServerGameObject* pa = server.findObject(1027);
+	ServerGameObject* pb = server.findObject(1030);
+	const int attack = gs.commands.names.getIndex("Attack");
+	const int hp = gs.items.names.getIndex("Hit Points");
+	if (!bpA || !bpB || !pa || !pb) { printf("DUEL not set up\n"); return; }
+	const auto area = server.terrain->getPlayableArea();
+	const Vector3 centre(area.first * 0.5f, 0, area.second * 0.5f + 60.0f);
+	auto at = [&](float x, float z) { Vector3 p = centre + Vector3(x, 0, z); p.y = server.terrain->getHeight(p.x, p.z); return p; };
+	std::vector<SrvGORef> a, b;
+	const int na = atoi(parts[1].c_str()), nb = atoi(parts[3].c_str());
+	for (int i = 0; i < na; i++) a.emplace_back(server.spawnObject(bpA, pa, at(-1.5f * na + i * 3.0f, 0.0f), Vector3(0, 0, 0)));
+	for (int i = 0; i < nb; i++) b.emplace_back(server.spawnObject(bpB, pb, at(-1.5f * nb + i * 3.0f, 12.0f), Vector3(0, 3.14159f, 0)));
+	auto alive = [](ServerGameObject* o) { return o && !o->deleted && !(o->flags & ServerGameObject::fTerminated) && o->blueprint->name.rfind("Dead ", 0) != 0; };
+	auto nearest = [&](ServerGameObject* from, std::vector<SrvGORef>& list) -> ServerGameObject* {
+		ServerGameObject* best = nullptr; float bd = 1e30f;
+		for (auto& r : list) if (alive(r.get())) { const float d = (r->position - from->position).sqlen2xz(); if (d < bd) { bd = d; best = r.get(); } }
+		return best;
+	};
+	auto tally = [&](std::vector<SrvGORef>& list, int& n, float& h) { n = 0; h = 0; for (auto& r : list) if (alive(r.get())) { n++; h += r->getItem(hp); } };
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	// (WKB_DUEL_EVERY=<steps of 20 ms>: how often side A's orders come again, default 150)
+	const int everyA = getenv("WKB_DUEL_EVERY") ? std::max(1, atoi(getenv("WKB_DUEL_EVERY"))) : 150;
+	for (int step = 0; step <= 90 * 50; step++) {
+		if (orders && step % everyA == 0 && attack >= 0)
+			for (auto& r : a) if (alive(r.get())) if (auto* t = nearest(r.get(), b)) gs.commands[attack].execute(r.get(), t, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		if (orders && step % 150 == 0 && attack >= 0)
+			for (auto& r : b) if (alive(r.get())) if (auto* t = nearest(r.get(), a)) gs.commands[attack].execute(r.get(), t, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		if (step % 500 == 0) {
+			int ca, cb; float ha, hb;
+			tally(a, ca, ha); tally(b, cb, hb);
+			printf("DUEL t=%3d %s %d alive (hp %.0f) | %s %d alive (hp %.0f)\n", step / 50, parts[0].c_str(), ca, ha, parts[2].c_str(), cb, hb);
+		}
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	printf("DUEL done\n");
+}
+
 // A burning shelter at night (PeasantLodging): 4 Peaks' peasants go in at night; lightning sets
 // every player's shelters alight; the sleepers come out at once and put the fires out (the
 // scripts' "Extinguish", then "Repair"); nobody is inside a burning shelter; once the fires are out
@@ -17979,6 +18041,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored"},
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 {Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
+{Test_Duel, "Duel (a tool): WKB_DUEL=\"<type>:<n>:<type>:<n>[:orders|free]\" on open ground, the living and hit points every 10 s"},
 };
 
 void LaunchTest()
@@ -18007,6 +18070,7 @@ void LaunchTest()
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 		{ "LodgingFire", Test_LodgingFire },
+		{ "Duel", Test_Duel },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)
