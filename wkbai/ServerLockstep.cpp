@@ -305,8 +305,10 @@ void Server::lockstepSendJoins()
 		mine["you"] = p.id;
 		mine["catchUp"] = true;
 		// the spectator relay: its spectators watch (their client has no player)
-		if (p.relay)
+		if (p.relay) {
 			mine["watch"] = true;
+			mine["hostKey"] = relayHostKey();
+		}
 		// the game as it is, when a save of it plays the same game (else every turn so far)
 		std::string snapshot;
 		const uint32_t savingFrom = Ticks();
@@ -437,6 +439,28 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	ln.realtime = begin.value("realtime", true);
 	ln.caughtUp = !begin.value("catchUp", false);
 	ln.watch = begin.value("watch", false);
+	// a spectator through the relay: the host's key, its signatures checked with, if it is the one
+	// this computer was told of outside the relay
+	if (ln.watch) {
+		const std::string key = Relay::FromHex(begin.value("hostKey", std::string()));
+		const std::string fingerprint = Relay::HostKeyFingerprint(key);
+		if (watchHostFingerprint.empty()) {
+			ln.hostKey = key;
+			printf("LOCKSTEP spectator: %s\n", key.empty() ? "the host signs no hashes: the spectator relay's game can't be checked"
+				: ("the host's key " + fingerprint + " (none given to check it with: the spectator relay is trusted)").c_str());
+			tellClient(0, key.empty() ? "Spectators: the host signs no state hashes: this game can't be checked against the host's."
+				: "Spectators: no host key given (relay/game/key): the relay is trusted to show the host's game.");
+		}
+		else if (!Relay::SameBytes(fingerprint, watchHostFingerprint)) {
+			printf("LOCKSTEP spectator: the host's key on the relay is %s, not %s\n", fingerprint.empty() ? "none" : fingerprint.c_str(), watchHostFingerprint.c_str());
+			ln.hostKey.clear();
+			ln.badHostKey = true;
+		}
+		else {
+			ln.hostKey = key;
+			printf("LOCKSTEP spectator: the host's key %s, as given\n", fingerprint.c_str());
+		}
+	}
 	// (a client that came or went while the host loaded: the clients as the start has them)
 	std::vector<uint32_t> peers;
 	for (const auto& id : begin.value("peers", nlohmann::json::array()))
@@ -594,6 +618,63 @@ void Server::lockstepCheckHostHash(uint32_t step)
 	}
 	if (ln.hostHashesCompared % 150 == 0)
 		printf("LOCKSTEP spectator at step %u: %llu host hashes compared, all the same\n", ln.step, (unsigned long long)ln.hostHashesCompared);
+}
+
+void Server::lockstepCheckHostSignatures()
+{
+	LockNet& ln = *lockNet;
+	if (ln.stopped)
+		return;
+	if (ln.badHostKey) {
+		lockstepStop(ln.step, "not the host's game: the spectator relay names another key than the host's (the one this computer was given)", true);
+		return;
+	}
+	if (ln.hostKey.empty())
+		return;
+	auto hashOf = [](void* context, uint32_t s, uint64_t& hash) {
+		const auto& hashes = *(const std::map<uint32_t, uint64_t>*)context;
+		const auto it = hashes.find(s);
+		if (it == hashes.end())
+			return false;
+		hash = it->second;
+		return true;
+	};
+	const uint32_t firstHash = ln.hashes.empty() ? UINT32_MAX : ln.hashes.begin()->first;
+	for (auto it = ln.signatures.begin(); it != ln.signatures.end();) {
+		// (of steps before this computer's first hash, a snapshot's: never to be checked)
+		if (it->from < firstHash || it->every != ln.hashEvery) {
+			it = ln.signatures.erase(it);
+			continue;
+		}
+		// (this computer isn't there yet)
+		if (ln.hashes.find(it->to) == ln.hashes.end()) {
+			++it;
+			continue;
+		}
+		const std::string message = Relay::HashesMessage(it->from, it->to, it->every, hashOf, &ln.hashes);
+		if (!Relay::HostVerify(ln.hostKey, message, it->signature)) {
+			char text[260];
+			snprintf(text, sizeof(text), "not the host's game: the host's signed state hashes of steps %u to %u differ from this computer's (the spectator relay's game is changed, or out of sync)", it->from, it->to);
+			lockstepStop(it->to, text, true);
+			return;
+		}
+		ln.signedThrough = std::max(ln.signedThrough, it->to);
+		ln.signaturesChecked++;
+		if (ln.signaturesChecked == 1 || ln.signaturesChecked % 20 == 0)
+			printf("LOCKSTEP spectator at step %u: %llu host signatures checked, all the host's (steps up to %u)\n", ln.step, (unsigned long long)ln.signaturesChecked, ln.signedThrough);
+		it = ln.signatures.erase(it);
+	}
+	// held back: once caught up, one at least every 3 signatures' steps
+	const uint32_t span = Relay::SIGN_EVERY * ln.hashEvery;
+	if (!ln.caughtUp) {
+		ln.signedThrough = std::max(ln.signedThrough, ln.step);
+		return;
+	}
+	if (ln.step > ln.signedThrough + 3 * span + ln.delay) {
+		char text[260];
+		snprintf(text, sizeof(text), "the spectator relay passes on no signed state hashes of the host's since step %u: the game it shows can't be trusted", ln.signedThrough);
+		lockstepStop(ln.step, text, true);
+	}
 }
 
 void Server::lockstepDropOutOfSync()
@@ -818,6 +899,17 @@ void Server::lockstepGuestNetwork()
 			lockstepCheckHostHash(step);
 			continue;
 		}
+		// the host's signature of its hashes, through the spectator relay
+		if (packet.data.size() >= 14 + Relay::SIGNATURE_BYTES && (uint8_t)packet.data[0] == NETCLIMSG_RELAY && packet.data[1] == 'S' && ln.watch) {
+			LockNet::Signature s{ Relay::GetU32(packet.data, 2), Relay::GetU32(packet.data, 6), Relay::GetU32(packet.data, 10), packet.data.substr(14, Relay::SIGNATURE_BYTES) };
+			if (!ln.hostKey.empty()) {
+				ln.signatures.push_back(std::move(s));
+				while (ln.signatures.size() > 200)
+					ln.signatures.pop_front();
+				lockstepCheckHostSignatures();
+			}
+			continue;
+		}
 		if (packet.data.size() < 2 || (uint8_t)packet.data[0] != NETCLIMSG_LOCKSTEP)
 			continue;
 		const char kind = packet.data[1];
@@ -1021,9 +1113,12 @@ void Server::lockstepPlayTurn()
 			for (const LockNet::Peer& p : ln.peers)
 				if (p.relay && p.begun && !p.gone && p.link)
 					p.link->send(NetPacket(h));
+			relaySignHashes(ln.step);
 		}
-		else if (ln.watch)
+		else if (ln.watch) {
 			lockstepCheckHostHash(ln.step);
+			lockstepCheckHostSignatures();
+		}
 	}
 	// the step, as tick() has it: paused, one without moving the clock; the time locked by the
 	// scripts (LOCK_TIME), none

@@ -934,6 +934,7 @@ struct FrontEnd::Impl {
 					t["allowSpectators"] = l.allowSpectators;
 					t["relay"] = l.relayAddress;
 					t["relayGame"] = l.relayGame;
+					t["relayKey"] = l.relayKey;
 					t["password"] = l.password;
 					t["running"] = l.running;
 					t["versionOk"] = l.version == MatchmakingGameVersion();

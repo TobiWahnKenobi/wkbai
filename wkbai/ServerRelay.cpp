@@ -9,6 +9,11 @@
 // packet that long. So the relay never has the game live. Nothing from it goes into a turn, the
 // game never waits for it, and its hashes are never compared: a relay that lies or stalls
 // changes nothing for the players.
+//
+// The host also signs its state's hashes (RELAY 'S', every Relay::SIGN_EVERY hashed steps) with a
+// key it makes for the game (Ed25519). The start the relay gets names the public key ("hostKey");
+// its fingerprint goes to spectators outside the relay (the listing, the places screen, the
+// host's chat), so a spectator can tell the host's game from one the relay made up.
 
 #ifndef NOMINMAX
 #define NOMINMAX // (enet.h brings windows.h)
@@ -46,6 +51,8 @@ struct RelayHost {
 	std::string address, key, bind, wantedGame;
 	uint32_t delayMs = 0;
 	std::string salt, verifier;
+	// the game's own key, its hashes signed with (made in relayHostStart)
+	std::string publicKey, secretKey;
 	std::unique_ptr<EnetGuestConnection> connection;
 	enum State { RH_CONNECTING, RH_OPENED, RH_CHALLENGED, RH_REGISTERED, RH_REFUSED } state = RH_CONNECTING;
 	uint32_t retryAt = 0, connectingSince = 0;
@@ -110,7 +117,8 @@ struct RelayHost {
 	{
 		state = RH_REGISTERED;
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
-		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as " + address + "/" + game, true);
+		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
+			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
 		NetLink* raw = connection->link();
 		// what every spectator gets first: the AI General files, the map's offer and parts (at once:
 		// they are no part of the game's time)
@@ -239,6 +247,7 @@ struct RelayHost {
 	// the time the relay holds it ('Q'), so that the spectators see the end too
 	~RelayHost()
 	{
+		std::fill(secretKey.begin(), secretKey.end(), '\0');
 		if (!connection || state != RH_REGISTERED || !connection->link())
 			return;
 		NetLink* raw = connection->link();
@@ -312,7 +321,14 @@ void Server::relayHostStart()
 			return;
 		}
 	}
-	setRelayInfo([&](RelayInfo& i) { i = RelayInfo(); i.address = address; });
+	// the game's own key: its hashes signed, its fingerprint shown outside the relay
+	if (!Relay::HostKeyPair(r->publicKey, r->secretKey)) {
+		setRelayInfo([](RelayInfo& i) { i.status = "the game's key can't be made: no spectator relay"; });
+		return;
+	}
+	const std::string fingerprint = Relay::HostKeyFingerprint(r->publicKey);
+	setRelayInfo([&](RelayInfo& i) { i = RelayInfo(); i.address = address; i.fingerprint = fingerprint; });
+	printf("RELAY host: the game's key %s\n", fingerprint.c_str());
 	lockNet->relay = r;
 	r->connect();
 }
@@ -339,6 +355,7 @@ void Server::relaySendJoins()
 		mine["you"] = p.id;
 		mine["catchUp"] = true;
 		mine["watch"] = true;
+		mine["hostKey"] = Relay::Hex(r->publicKey);
 		std::string snapshot;
 		const uint32_t from = Ticks();
 		const int made = lockstepSnapshot(p.id, mine, snapshot);
@@ -361,4 +378,43 @@ void Server::relaySendJoins()
 		printf("RELAY host: a fresh snapshot for the relay at step %u (%zu kB, saved in %u ms)\n", ln.step, snapshot.size() / 1024, Ticks() - from);
 		return;
 	}
+}
+
+std::string Server::relayHostKey() const
+{
+	return lockNet && lockNet->relay ? Relay::Hex(lockNet->relay->publicKey) : std::string();
+}
+
+void Server::relaySignHashes(uint32_t step)
+{
+	LockNet& ln = *lockNet;
+	RelayHost* r = ln.relay.get();
+	const uint32_t span = (Relay::SIGN_EVERY - 1) * ln.hashEvery;
+	if (!r || step % ln.hashEvery || (step / ln.hashEvery) % Relay::SIGN_EVERY || step < span)
+		return;
+	bool any = false;
+	for (const LockNet::Peer& p : ln.peers)
+		any = any || (p.relay && p.begun && !p.gone && p.link);
+	if (!any)
+		return;
+	const uint32_t from = step - span;
+	auto hashOf = [](void* context, uint32_t s, uint64_t& hash) {
+		const auto& hashes = *(const std::map<uint32_t, uint64_t>*)context;
+		const auto it = hashes.find(s);
+		if (it == hashes.end())
+			return false;
+		hash = it->second;
+		return true;
+	};
+	const std::string message = Relay::HashesMessage(from, step, ln.hashEvery, hashOf, &ln.hashes);
+	if (message.empty())
+		return;
+	std::string s = Relay::Head(NETCLIMSG_RELAY, 'S');
+	Relay::PutU32(s, from);
+	Relay::PutU32(s, step);
+	Relay::PutU32(s, ln.hashEvery);
+	s += Relay::HostSign(r->secretKey, message);
+	for (const LockNet::Peer& p : ln.peers)
+		if (p.relay && p.begun && !p.gone && p.link)
+			p.link->send(NetPacket(s));
 }

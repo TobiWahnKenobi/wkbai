@@ -96,6 +96,66 @@ bool SameBytes(const std::string& a, const std::string& b)
 	return sodium_memcmp(a.data(), b.data(), a.size()) == 0;
 }
 
+bool HostKeyPair(std::string& publicKey, std::string& secretKey)
+{
+	if (!CryptoInit())
+		return false;
+	publicKey.assign(crypto_sign_PUBLICKEYBYTES, '\0');
+	secretKey.assign(crypto_sign_SECRETKEYBYTES, '\0');
+	return crypto_sign_keypair((unsigned char*)publicKey.data(), (unsigned char*)secretKey.data()) == 0;
+}
+
+std::string HostKeyFingerprint(const std::string& publicKey)
+{
+	if (!CryptoInit() || publicKey.size() != HOST_KEY_BYTES)
+		return std::string();
+	static const char context[] = "wkbai-host-key";
+	unsigned char out[crypto_generichash_BYTES];
+	crypto_generichash(out, sizeof(out), (const unsigned char*)publicKey.data(), publicKey.size(), (const unsigned char*)context, sizeof(context) - 1);
+	return Hex(std::string((const char*)out, FINGERPRINT_BYTES));
+}
+
+std::string HashesMessage(uint32_t from, uint32_t to, uint32_t every, bool (*hashOf)(void* context, uint32_t step, uint64_t& hash), void* context)
+{
+	if (!CryptoInit() || every == 0 || to < from || (to - from) % every)
+		return std::string();
+	crypto_generichash_state state;
+	crypto_generichash_init(&state, nullptr, 0, 32);
+	for (uint64_t step = from; step <= to; step += every) {
+		uint64_t hash = 0;
+		if (!hashOf(context, (uint32_t)step, hash))
+			return std::string();
+		std::string item;
+		PutU32(item, (uint32_t)step);
+		PutU64(item, hash);
+		crypto_generichash_update(&state, (const unsigned char*)item.data(), item.size());
+	}
+	unsigned char digest[32];
+	crypto_generichash_final(&state, digest, sizeof(digest));
+	std::string message = "wkbai-host-hashes\n";
+	PutU32(message, from);
+	PutU32(message, to);
+	PutU32(message, every);
+	message.append((const char*)digest, sizeof(digest));
+	return message;
+}
+
+std::string HostSign(const std::string& secretKey, const std::string& message)
+{
+	if (!CryptoInit() || secretKey.size() != crypto_sign_SECRETKEYBYTES)
+		return std::string();
+	std::string signature(crypto_sign_BYTES, '\0');
+	crypto_sign_detached((unsigned char*)signature.data(), nullptr, (const unsigned char*)message.data(), message.size(), (const unsigned char*)secretKey.data());
+	return signature;
+}
+
+bool HostVerify(const std::string& publicKey, const std::string& message, const std::string& signature)
+{
+	if (!CryptoInit() || publicKey.size() != crypto_sign_PUBLICKEYBYTES || signature.size() != crypto_sign_BYTES || message.empty())
+		return false;
+	return crypto_sign_verify_detached((const unsigned char*)signature.data(), (const unsigned char*)message.data(), message.size(), (const unsigned char*)publicKey.data()) == 0;
+}
+
 bool TurnAt(const std::string& data, size_t at, uint32_t& step, size_t& length)
 {
 	if (at + 6 > data.size())

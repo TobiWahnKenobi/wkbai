@@ -38,6 +38,7 @@
 #include "../util/FrameStats.h"
 #include <tracy/Tracy.hpp>
 #include <algorithm>
+#include <cctype>
 #include "../util/StriCompare.h"
 #include "CampaignProfile.h"
 #include "../gameset/gameset.h"
@@ -377,17 +378,22 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		joinTarget = request.arg;
 		joinListing.reset();
 		watchGame.clear();
+		watchKey.clear();
 		modeChosen = MODE_MULTIPLAYER_JOIN;
 	}
 	else if (request.action == "watch_relay") {
-		// "<relay address>\t<game id>": watch a game through its spectator relay (the address
-		// without a port: the relay's own, 1235)
+		// "<relay address>\t<game id>[\t<host key's fingerprint>]": watch a game through its
+		// spectator relay (the address without a port: the relay's own, 1235)
 		const size_t tab = request.arg.find('\t');
 		std::string address = request.arg.substr(0, tab);
 		if (address.find(':') == std::string::npos)
 			address += ":" + std::to_string(Relay::DEFAULT_PORT);
 		joinTarget = address;
 		watchGame = tab == std::string::npos ? std::string() : request.arg.substr(tab + 1);
+		const size_t keyTab = watchGame.find('\t');
+		watchKey = keyTab == std::string::npos ? std::string() : watchGame.substr(keyTab + 1);
+		watchGame = watchGame.substr(0, keyTab);
+		std::transform(watchKey.begin(), watchKey.end(), watchKey.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 		joinListing.reset();
 		modeChosen = MODE_MULTIPLAYER_JOIN;
 		printf("Watching the game %s through the spectator relay %s\n", watchGame.c_str(), address.c_str());
@@ -402,6 +408,7 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 					joinListing = std::make_unique<GameListing>(l);
 					joinTarget = l.addresses.empty() ? std::string() : l.addresses[0];
 					watchGame.clear();
+					watchKey.clear();
 					modeChosen = MODE_MULTIPLAYER_JOIN;
 				}
 		if (!joinListing)
@@ -496,6 +503,7 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		joinTarget = rejoinTarget;
 		joinListing = rejoinListing ? std::make_unique<GameListing>(*rejoinListing) : nullptr;
 		watchGame = rejoinWatchGame;
+		watchKey = rejoinWatchKey;
 		modeChosen = MODE_MULTIPLAYER_JOIN;
 		printf("Multiplayer: joining the game again\n");
 	}
@@ -597,6 +605,7 @@ void QuickStartMenu::launchGame()
 		rejoinTarget = joinTarget;
 		rejoinListing = std::move(joinListing);
 		rejoinWatchGame = watchGame;
+		rejoinWatchKey = watchKey;
 		// (a guest who chooses the relay on the places' screen: "<address>\t<game>")
 		std::string watchInstead;
 		std::string status = connection ? "connecting" : "lost";
@@ -752,7 +761,7 @@ void QuickStartMenu::launchGame()
 					fe->close();
 			}
 			// test runs: "lobbyTest": { ..., "watchFromSeats": true } takes the places' screen's
-			// "Watch through the spectator relay" (its "R|<address>|<game>" line)
+			// "Watch through the spectator relay" (its "R|<address>|<game>|<key>" line)
 			if (client->awaitingSeat && client->serverLink && watchInstead.empty()
 				&& g_settings.value("lobbyTest", nlohmann::json::object()).value("watchFromSeats", false))
 				if (const size_t at = client->seats.find("\nR|"); at != std::string::npos) {
@@ -760,7 +769,8 @@ void QuickStartMenu::launchGame()
 					const size_t bar = line.find('|');
 					if (bar != std::string::npos) {
 						printf("Lobby test: watching through the spectator relay (%s)\n", line.c_str());
-						watchInstead = line.substr(0, bar) + "\t" + line.substr(bar + 1);
+						watchInstead = line;
+						std::replace(watchInstead.begin(), watchInstead.end(), '|', '\t');
 						leave = true;
 					}
 				}
@@ -1631,6 +1641,7 @@ void QuickStartMenu::updateListing()
 		if (relay.registered) {
 			l.relayAddress = relay.address;
 			l.relayGame = relay.game;
+			l.relayKey = relay.fingerprint;
 		}
 	}
 	else
@@ -1698,6 +1709,8 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 	NetLink* hostLink = connection.link();
 	client->localServer = true;
 	client->serverLink = cli2srv;
+	// a spectator through the relay: the host's key it checks the relay's game with
+	server->watchHostFingerprint = watchGame.empty() ? std::string() : watchKey;
 	std::mutex srvMutex, netMutex;
 	std::atomic<bool> stopServer = false, serverLoading = true, hostGone = false;
 	LoadingBegin();

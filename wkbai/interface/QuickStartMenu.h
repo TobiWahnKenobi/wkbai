@@ -89,8 +89,9 @@ private:
 	std::string rejoinTarget;
 	std::unique_ptr<GameListing> rejoinListing;
 	// watching through the spectator relay: the game id there ("" a host's guest; joinTarget
-	// then is the relay's address), the one for "Join again"
-	std::string watchGame, rejoinWatchGame;
+	// then is the relay's address), the one for "Join again"; the fingerprint of the host's key
+	// given with it ("" none: Server::watchHostFingerprint)
+	std::string watchGame, rejoinWatchGame, watchKey, rejoinWatchKey;
 	// Host: the game's listing for the matchmaking services, kept up to date while the network is
 	// up (offered where Matchmaking::offerOn says)
 	bool gameRunning = false;

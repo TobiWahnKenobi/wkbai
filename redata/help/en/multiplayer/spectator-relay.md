@@ -32,11 +32,17 @@ A spectator can watch a game on a relay in three ways:
 
 - In **Multiplayer > Find Games**, select a running game that says "(relay)" in its players column, and click **Watch game**.
 - Join the host: the places screen shows **Watch through the relay** instead of **Watch the game**.
-- Type `relay address/game id` into **Host address** (for example `relay.example.org/k7mq2xpa`) and click **Watch (relay)**. The host's computer shows the game id once the game is on the relay.
+- Type `relay address/game id/host key` into **Host address** (for example `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) and click **Watch (relay)**. The host's chat shows the whole line once the game is on the relay ("watch it as ..."): pass it on as it is.
 
 If the game has a spectator password, type it into **Password** first. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
 
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
+
+## The host's key
+
+The host's computer makes a key of its own for each game and signs its checks of the game with it. Only the host has that key, so a relay can't show its spectators another game, or change this one, without their computers noticing. The relay never decides which key is the host's: a spectator's computer is told outside the relay, by Find Games, by the host's places screen, or by the last part of the typed address (`/host key`).
+
+If a spectator's computer finds the game isn't the host's, it stops watching and says so ("not the host's game"). If the relay stops passing the host's signed checks on, it stops too, after about 20 seconds. Typed without the `/host key` part, the address still works, but the game is then only as trustworthy as the relay: the chat says so.
 
 ## Passwords
 
