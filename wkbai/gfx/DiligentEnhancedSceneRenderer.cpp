@@ -73,6 +73,9 @@ Texture2D heightMap;
 // its alpha) or the override packs' <texture>_transmission (in its red: white lets the light
 // through, black none); else a 1x1 white (TeamMaterial.w says which)
 Texture2D transmissionMap;
+// override packs: <texture>_subsurface, skin (SkinShare): red where it is skin, green its thin
+// parts the light comes through (ears, nostrils, fingers); else a 1x1 default (unread)
+Texture2D subsurfaceMap;
 SamplerState inpSampler;
 Texture2D cloudTexture;
 SamplerState cloudSampler;
@@ -724,11 +727,44 @@ void PrepareSurface(VS_OUTPUT input)
 // colour (wkTeam), y 1: the owner's emblem over it (wkEmblem); the light through it (LeafThrough):
 // z the factor (Material::transmission; -1 none), w its map: 0 none, 1 <texture>_transmission
 // (red), 2 glTF's diffuseTransmissionTexture (alpha)
+// SkinMaterial: x 0 not skin, 1 all of it skin (glTF's wkSkin), 2 by its _subsurface map
 cbuffer MaterialBuffer
 {
 	float4 BaseColour;
 	float4 TeamMaterial;
+	float4 SkinMaterial;
 };
+
+// Skin (cheap subsurface light, RenderSettings::leafScattering, Foliage.x): how much of the
+// surface is skin and how thin (x, y); 0 without
+float2 SkinShare()
+{
+	if (SkinMaterial.x < 0.5 || Foliage.x == 0)
+		return float2(0, 0);
+	if (SkinMaterial.x < 1.5)
+		return float2(1, 0);
+	return subsurfaceMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy).rg;
+}
+// The sun's diffuse light on skin: wrapped round the form, further in red than in green and
+// blue, so the edge of the light falls off soft and warm instead of hard and grey (the light
+// scattered under the skin coming out beyond where it went in). nlRaw: n.l, unclamped.
+float3 SkinWrap(float nlRaw, float skin)
+{
+	const float3 w = float3(0.5, 0.2, 0.1) * skin;
+	return saturate((nlRaw + w) / (1 + w));
+}
+// A skin's thin parts against the light (ears, nostrils, fingers): the sun's light through them,
+// blood red; n faces the eye
+float3 SkinThrough(float3 n, float3 v, float3 albedo, float sunShade, float thin)
+{
+	if (thin <= 0)
+		return float3(0, 0, 0);
+	const float3 l = normalize(SunDirection);
+	const float through = saturate(-dot(n, l)) * 0.5 + pow(saturate(dot(-v, l)), 4) * 1.2;
+	const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+	const float3 hue = saturate(albedo * (0.45 / max(lum, 0.03)) * float3(1.3, 0.5, 0.35));
+	return hue * SunColour.rgb * (MeshLighting.y * sunShade * through * 0.6 * thin);
+}
 
 // 1: the surface is a leaf (an alpha-tested material, PS_Alpha), for a tree's light through it
 static float FoliageLeaf = 0;
@@ -798,6 +834,15 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			// (the sun's shadow only halfway: a crown seen against the light lies in its own
 			// shadow, the very leaves the light comes through)
 			lit += LeafThrough(input, ln, lv, albedo, lerp(0.5, 1, rtSun) * input.Tint.a) * input.Tint.rgb;
+			// skin: the sun's light wrapped round it (the vertex light's n.l replaced by the
+			// wrapped one's), its thin parts glowing against the light
+			const float2 skin = SkinShare();
+			if (skin.x > 0) {
+				const float3 sn = normalize(input.Norm);
+				const float nlRaw = dot(sn, normalize(SunDirection));
+				lit += albedo * SunColour.rgb * (MeshLighting.y * rtSun * input.Tint.a) * (SkinWrap(nlRaw, skin.x) - saturate(nlRaw)) * input.Tint.rgb;
+				lit += SkinThrough(ln, lv, albedo, lerp(0.5, 1, rtSun) * input.Tint.a, skin.y) * input.Tint.rgb;
+			}
 		}
 		return lit;
 	}
@@ -893,7 +938,10 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// alone the shadows of a building's own parts had all but vanished under the ambient with
 	// Model highlights on, and showed only with them off or the building hovered, the user's play
 	// test 13 of 17.9, 2026-12-05: "Self shadowing on buildings is only visible on mouse over?")
-	float3 diffuse = min((MeshLighting.x * orm.r * ambientTint + bounce * orm.r) * occ * lerp(0.55, 1, rtSun) + MeshLighting.y * SunColour.rgb * nl * sunShade, 1);
+	// (skin: the sun's light wrapped round it, SkinWrap)
+	const float2 skin = SkinShare();
+	const float3 nlDiffuse = skin.x > 0 ? SkinWrap(dot(n, l), skin.x) : nl.xxx;
+	float3 diffuse = min((MeshLighting.x * orm.r * ambientTint + bounce * orm.r) * occ * lerp(0.55, 1, rtSun) + MeshLighting.y * SunColour.rgb * nlDiffuse * sunShade, 1);
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
 	float k = a / 2;
 	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
@@ -985,6 +1033,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (the sun's shadow only halfway: a crown seen against the light lies in its own shadow, the
 	// very leaves the light comes through)
 	tree += LeafThrough(input, n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1));
+	tree += SkinThrough(n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1), skin.y);
 	// (the light a surface reflects it does not also scatter: the diffuse less the Fresnel)
 	return ((diffuse * albedo * (1 - metal) * (1 - fv) + specular + sky + tree) * allShade + fire * albedo * (1 - metal) + cast) * input.Tint.rgb;
 }
@@ -1846,15 +1895,15 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	struct TextureBinding {
 		RefCntAutoPtr<IShaderResourceBinding> srb;
 		RefCntAutoPtr<IBuffer> colour;
-		texture maps[6] = {};
-		uint32_t gens[6] = {};
+		texture maps[7] = {};
+		uint32_t gens[7] = {};
 		bool mapsKnown = false;
 		uint64_t checked = ~0ull;
 	};
 	// (key: the texture, the colour, the team flags: Material::team, Material::emblem)
-	std::map<std::pair<texture, std::array<float, 6>>, TextureBinding> textureBindings;
-	static std::pair<texture, std::array<float, 6>> bindingKey(texture tex, const Material& mat) {
-		return { tex, { mat.colour[0], mat.colour[1], mat.colour[2], mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission } };
+	std::map<std::pair<texture, std::array<float, 7>>, TextureBinding> textureBindings;
+	static std::pair<texture, std::array<float, 7>> bindingKey(texture tex, const Material& mat) {
+		return { tex, { mat.colour[0], mat.colour[1], mat.colour[2], mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission, mat.skin ? 1.0f : 0.0f } };
 	}
 	// the emblem slots' texture array (TeamEmblems), a slice per slot with its mips, and each
 	// slot's generation on the GPU (uploadEmblems)
@@ -1887,8 +1936,12 @@ struct DiligentEnhancedSceneRenderer::Impl {
 		if (!mat.transmissionTexture.empty() && FileExists((scene->texCache.directory + mat.transmissionTexture).c_str()))
 			e.maps[5] = scene->texCache.getTexture(mat.transmissionTexture.c_str());
 		const float transmissionMode = e.maps[5] ? 2.0f : (e.maps[5] = overrideMap("_transmission")) ? 1.0f : 0.0f;
+		// skin (SkinShare): the override pack's map, else all of it with glTF's wkSkin
+		e.maps[6] = overrideMap("_subsurface");
+		const float skinMode = e.maps[6] ? 2.0f : mat.skin ? 1.0f : 0.0f;
 		anyEmissive |= e.maps[3] != nullptr;
-		const float colour[8] = { mat.colour[0], mat.colour[1], mat.colour[2], 1.0f, mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission, transmissionMode };
+		const float colour[12] = { mat.colour[0], mat.colour[1], mat.colour[2], 1.0f, mat.team ? 1.0f : 0.0f, mat.emblem ? 1.0f : 0.0f, mat.transmission, transmissionMode,
+			skinMode, 0, 0, 0 };
 		BufferDesc bd;
 		bd.Name = "Material colour";
 		bd.Size = sizeof(colour);
@@ -2260,6 +2313,7 @@ void DiligentEnhancedSceneRenderer::init()
 		{ SHADER_TYPE_PIXEL, "emissiveMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "heightMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "transmissionMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "subsurfaceMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "MaterialBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "teamEmblems", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 	};
@@ -2837,7 +2891,7 @@ void DiligentEnhancedSceneRenderer::render()
 		const uint64_t now = dgfx->FrameIndex();
 		if (e.srb && e.checked != now) {
 			e.checked = now;
-			for (int i = 0; i < 6; i++)
+			for (int i = 0; i < 7; i++)
 				if (e.maps[i] && dgfx->TouchTexture(e.maps[i]) != e.gens[i]) {
 					e.srb.Release();
 					break;
@@ -2848,7 +2902,7 @@ void DiligentEnhancedSceneRenderer::render()
 				_impl->resolveMaps(e, tex, mat, device, scene);
 			// (a texture not on the GPU yet, TouchTexture ~0: a stand-in until it is, then the binding
 			// is made again; the draw never waits for an upload)
-			for (int i = 0; i < 6; i++)
+			for (int i = 0; i < 7; i++)
 				e.gens[i] = e.maps[i] ? dgfx->TouchTexture(e.maps[i]) : 0;
 			auto mapOr = [&](int i, texture standIn) { return e.maps[i] && e.gens[i] != ~0u ? e.maps[i] : standIn; };
 			_impl->signature->CreateShaderResourceBinding(&e.srb, true);
@@ -2860,6 +2914,8 @@ void DiligentEnhancedSceneRenderer::render()
 			e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "heightMap")->Set(dgfx->GetTextureView(mapOr(4, _impl->noHeight)));
 			if (auto* t = e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "transmissionMap"))
 				t->Set(dgfx->GetTextureView(mapOr(5, _impl->noTransmission)));
+			if (auto* t = e.srb->GetVariableByName(SHADER_TYPE_PIXEL, "subsurfaceMap"))
+				t->Set(dgfx->GetTextureView(mapOr(6, _impl->noTransmission)));
 			e.checked = now;
 		}
 		return e.srb;

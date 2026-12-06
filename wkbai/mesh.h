@@ -47,6 +47,10 @@ struct Material
 	// <texture>_transmission override map, else the default: a tree's alpha-tested leaves)
 	float transmission = -1.0f;
 	std::string transmissionTexture;
+	// skin (gfx/DiligentEnhancedSceneRenderer.cpp SkinShare): glTF's "extras": { "wkSkin": true },
+	// the whole material skin; or the override pack's <texture>_subsurface map (red skin, green
+	// thin parts the light comes through: ears, nostrils, fingers)
+	bool skin = false;
 };
 
 // A chimney's smoke (gfx/ChimneySmoke.cpp; docs/engine/gltf.md "Chimney smoke"): where it comes

@@ -353,7 +353,7 @@ namespace {
 			o.set = [&rs](float v) { rs.windTrees = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
-		list.push_back(toggle("leafScattering", "terrain", "Light through the leaves", rs.leafScattering));
+		list.push_back(toggle("leafScattering", "terrain", "Light through leaves and skin", rs.leafScattering));
 		list.push_back(toggle("grass", "terrain", "Grass", rs.grass));
 		{
 			// the grass in the wind (Wind.h): Field reads the wind field's texture per blade vertex
