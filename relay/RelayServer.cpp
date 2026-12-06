@@ -3,9 +3,10 @@
 // passes them on to the spectators (RelayProtocol.h, docs/engine/spectator-relay.md).
 // Licensed under the GNU General Public License 3
 //
-// wkbai-relay [--config relay.json] [--port 1235] [--bind 0.0.0.0] [--key <text>]
+// wkbai-relay [--config relay.json] [--port 1235] [--bind 0.0.0.0] [--key <text>] [--snapshot-age <s>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
-//   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256 }
+//   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
+//   "snapshotAgeSeconds": 300 }
 // An empty key takes every host (a LAN or a private relay).
 
 #ifndef NOMINMAX
@@ -72,6 +73,9 @@ struct Config {
 	std::string key;
 	size_t maxGames = 50, maxSpectators = 1000, maxSpectatorsPerGame = 200, connectionsPerAddress = 4;
 	uint64_t maxMapBytes = 256ull << 20, maxModBytes = 256ull << 20;
+	// a spectator who comes when the base is more turns old than this asks the host for a fresh
+	// snapshot (the host makes one at most every relaySnapshotEvery minutes)
+	uint32_t snapshotAgeSeconds = 300;
 };
 
 struct Game;
@@ -131,6 +135,7 @@ struct Game {
 	uint32_t reportedCount = UINT32_MAX;
 	uint64_t keepAliveAt = 0;
 	uint32_t lastTurn = 0;
+	uint64_t endAt = 0; // (the host gone, all played out: when the spectators are told)
 };
 
 // a listing for the log: "name (host), map, players/places, running"
@@ -680,10 +685,10 @@ struct RelayServer {
 		if (batch.size() > 2)
 			c.send(batch);
 		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
-		// a fresh snapshot when this one is more than 5 minutes of turns old (the host makes one
-		// at most every relaySnapshotEvery minutes whatever is asked)
+		// a fresh snapshot when this one is more than snapshotAgeSeconds (5 minutes) of turns old
+		// (the host makes one at most every relaySnapshotEvery minutes whatever is asked)
 		const uint64_t behindMs = (uint64_t)(g.lastTurn > g.baseStep ? g.lastTurn - g.baseStep : 0) * g.stepMs;
-		if (g.host && g.snapshots && behindMs > 5 * 60000 && Now() - g.askedAt > 60000) {
+		if (g.host && g.snapshots && behindMs > (uint64_t)config.snapshotAgeSeconds * 1000 && Now() - g.askedAt > 60000) {
 			g.askedAt = Now();
 			g.host->send(Head(TO_GUEST, 'q'));
 			LOG("RELAY game %s: a fresh snapshot asked of the host (this one is %llu s old)", g.id.c_str(), (unsigned long long)(behindMs / 1000));
@@ -790,11 +795,17 @@ struct RelayServer {
 				PutU32(n, g.reportedCount);
 				g.host->send(n);
 			}
-			if (g.hostGone && g.held.empty()) {
-				LOG("RELAY game %s ended (%zu spectators told)", g.id.c_str(), g.spectators.size());
+			// (a second after the last turn went out: the spectators play it before they stop)
+			if (g.hostGone && g.held.empty() && !g.endAt)
+				g.endAt = now + 1000;
+			if (g.hostGone && g.held.empty() && now >= g.endAt) {
+				LOG("RELAY game %s ended at step %u (%zu spectators told)", g.id.c_str(), g.lastTurn, g.spectators.size());
+				std::string end = Head(CLI_LOCKSTEP, 'D');
+				PutU32(end, g.lastTurn);
+				end += "the game's host left";
 				for (Conn* s : g.spectators) {
 					if (s->streaming)
-						s->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the game's host left");
+						s->send(end);
 					else
 						tellSpectator(*s, "The game's host left.");
 					s->gameId.clear();
@@ -834,6 +845,7 @@ bool ReadConfig(const std::string& path, Config& c, bool required)
 	c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
 	c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
 	c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
+	c.snapshotAgeSeconds = j.value("snapshotAgeSeconds", c.snapshotAgeSeconds);
 	return true;
 }
 
@@ -856,6 +868,7 @@ int main(int argc, char** argv)
 		if (a == "--port") config.port = (uint16_t)atoi(v.c_str());
 		else if (a == "--bind") config.bind = v;
 		else if (a == "--key") config.key = v;
+		else if (a == "--snapshot-age") config.snapshotAgeSeconds = (uint32_t)std::max(1, atoi(v.c_str()));
 	}
 	if (!CryptoInit()) {
 		LOG("RELAY libsodium can't start");

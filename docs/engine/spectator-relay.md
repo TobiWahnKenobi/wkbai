@@ -375,6 +375,23 @@ a host and a guest, spectators):
 - test_direct_password: direct mode, a guest with the spectators' password gets no place and
   watches; a wrong password is refused.
 
-Not covered by a test yet: a fresh snapshot after 5 minutes, the end of a game flushed with `'Q'`,
-the relay's connection dropping in the middle of a game, a map download through the relay, a
-relay built on Linux or macOS (the code is portable; only Windows was built).
+- test_snapshot_refresh: the relay run with `--snapshot-age 20` (its `snapshotAgeSeconds`, 300 by
+  default): a spectator who comes once the base is older asks the host for a fresh snapshot
+  through the relay; the host makes it, the relay keeps it, and a spectator who comes after starts
+  from it; both check the host's signatures;
+- test_end_flush: with a 20 s delay the host leaves at step 7500 (`lobbyTest` `"leaveAtStep"`):
+  what the relay link held goes out at once with `'Q'`, the relay plays it out on time (at least
+  12 s after the host left), and its spectator stops at the last step with "the game's host left".
+
+- test_relay_dropped: the relay killed in the middle of the game: the host notices, its spectator
+  stops ("the spectator relay's connection was lost"); a relay started again on the same port
+  gets the game again from the host (the same id and key, a fresh snapshot) and a new spectator
+  watches it; the players' game never stops.
+
+- test_map_download: the host plays a map folder of its own (made by wkbai's MapFolderNew test, as
+  in tests/test_net_maps.py); the host puts it on the relay, a spectator without it downloads it
+  there before the game comes, and watches on that copy (its `netmaps`).
+
+Not covered by a test yet: the relay staying up while only the host's connection to it drops (the
+relay then starts its spectators over: the start's `"you"` changed), a relay built on Linux or
+macOS (the code is portable; only Windows was built).

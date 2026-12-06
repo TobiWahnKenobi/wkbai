@@ -393,6 +393,19 @@ void Server::relayHostStart()
 	r->connect();
 }
 
+void Server::relayHostEnd()
+{
+	if (!lockNet || !lockNet->relay)
+		return;
+	// (the relay's peer: gone with its link)
+	for (LockNet::Peer& p : lockNet->peers)
+		if (p.relay) {
+			p.gone = true;
+			p.link = nullptr;
+		}
+	lockNet->relay.reset();
+}
+
 void Server::relayHostTick()
 {
 	if (lockNet && lockNet->relay)
