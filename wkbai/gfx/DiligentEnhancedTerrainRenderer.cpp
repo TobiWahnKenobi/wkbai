@@ -2739,6 +2739,22 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// ending in steps along the tiles, the user's play test 15 of 17.9, 2026-12-06: "Flood produces
 	// hard edges/staircases again!")
 	alpha = max(alpha, 0.6 * sloped * saturate(depth / 0.15) * FloodShore(input.Flood, depth, input.World));
+	// (out over the last metre to the waterline, measured across the ground, not down: where a sheet
+	// a metre deep ran into a steep bank or a dune, the waterline was a hard straight line, the play
+	// test 15 of 17.9, 2026-12-07: "a straight hard edge ... at one end of a rapids sheet"; the depth's
+	// slope from the pixel derivatives)
+	{
+		const float2 dx = ddx(input.World.xz), dy = ddy(input.World.xz);
+		const float det = dx.x * dy.y - dx.y * dy.x;
+		// (over the smooth surface, on a river's bank tiles too, outside the rapids' mark)
+		const float sdepth = max(input.World.y - SmoothHeight(base), 0);
+		const float ddd = ddx(sdepth), ddyd = ddy(sdepth);
+		const float2 grad = abs(det) > 1e-8 ? float2(dy.y * ddd - dx.y * ddyd, dx.x * ddyd - dy.x * ddd) / det : float2(0, 0);
+		const float toShore = sdepth / max(length(grad), 1e-3);
+		// (only where the water meets the ground steeply: a shallow stream's depth wavers over its
+		// bed, and read as a shore everywhere it had faded the stream away)
+		alpha *= lerp(1, smoothstep(0.0, 1.0, toShore), max(sloped, river * (1 - sea)) * (abs(input.Flood) < 0.5 ? 1 : 0) * smoothstep(0.2, 0.4, length(grad)));
+	}
 	// Extend map: towards the near ring's end, the far sea's look (no line where they meet)
 	float toFar = NearToFarSea(input.World);
 	if (toFar > 0) {
@@ -6018,6 +6034,26 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 					rapids[((size_t)z * W + x) * 4 + 1] = (uint8_t)((sumG + n / 2) / n);
 				}
 		}
+		// (and a tile onto the land, the most of its sloped neighbours: the stream's water goes on
+		// over its bank tiles there, and without the mark it had been drawn as still water, opaque
+		// to its tiles' sides, a block with straight edges at a rapids' foot beside the softly
+		// ending rapids, the play test 15 of 17.9, 2026-12-07: "overshoot flap")
+		{
+			const std::vector<uint8_t> prev = rapids;
+			for (int z = 0; z < (int)H; z++)
+				for (int x = 0; x < (int)W; x++) {
+					if (terrain->getTile(x, z)->fullOfWater)
+						continue;
+					uint8_t best = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const int ax = x + dx, az = z + dz;
+							if (ax >= 0 && az >= 0 && ax < (int)W && az < (int)H && terrain->getTile(ax, az)->slopedWater)
+								best = std::max(best, prev[((size_t)az * W + ax) * 4]);
+						}
+					rapids[((size_t)z * W + x) * 4] = best;
+				}
+		}
 		// b: the flood's reach (all the water drawn: the rivers, their banks, the flooded land and
 		// its banks), softened by four passes of a 3 x 3 mean so its edge reads as a curve, not
 		// the tiles' squares (FloodShore)
@@ -6425,6 +6461,23 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 							if (edgeCorner)
 								v = std::max(v, sv - terrain->getVertex(x, z) - 0.8f);
 							own[(size_t)z * (W + 1) + x] = v;
+						}
+					// (and a dry corner beside the stream whose bank is drawn smoothed lower than the
+					// ground: the bank tile's water filled that hollow, apart from the stream, a pale
+					// patch on the grass, the play test 15 of 17.9, 2026-12-07: "bank patches". Faded,
+					// not lowered: its plane lowered had ended along the tile in a hard notch.)
+					for (int z = 0; z <= (int)H; z++)
+						for (int x = 0; x <= (int)W; x++) {
+							const size_t c = (size_t)z * (W + 1) + x;
+							const float sag = terrain->getVertex(x, z) - terrain->getDrawnVertex(x, z) - 0.2f;
+							if (wetCorner[c] || sag <= 0 || byLevelWater(x, z))
+								continue;
+							bool beside = false;
+							for (int dz = -1; dz <= 1 && !beside; dz++)
+								for (int dx = -1; dx <= 1 && !beside; dx++)
+									beside = terrain->slopedSurfaceAt(x + dx, z + dz) != Terrain::NO_SLOPED_SURFACE && wetCorner[(size_t)std::clamp(z + dz, 0, (int)H) * (W + 1) + std::clamp(x + dx, 0, (int)W)];
+							if (beside)
+								own[c] = std::max(own[c], sag * 8.0f);
 						}
 					// (the land's corners beside them as well: the rings round the stream, their corners
 					// continued from its own, had hung down from them as dark triangles, the user's play
