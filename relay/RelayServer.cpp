@@ -4,9 +4,10 @@
 // Licensed under the GNU General Public License 3
 //
 // wkbai-relay [--config relay.json] [--port 1235] [--bind 0.0.0.0] [--key <text>] [--snapshot-age <s>]
+//   [--host-return <s>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
 //   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
-//   "snapshotAgeSeconds": 300 }
+//   "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 // An empty key takes every host (a LAN or a private relay).
 
 #ifndef NOMINMAX
@@ -76,6 +77,9 @@ struct Config {
 	// a spectator who comes when the base is more turns old than this asks the host for a fresh
 	// snapshot (the host makes one at most every relaySnapshotEvery minutes)
 	uint32_t snapshotAgeSeconds = 300;
+	// a host whose connection dropped (it didn't end the game, 'x') may take its game back this
+	// long (its spectators wait); then the game ends
+	uint32_t hostReturnSeconds = 60;
 };
 
 struct Game;
@@ -108,6 +112,13 @@ struct Game {
 	std::string id;
 	Conn* host = nullptr;
 	bool hostGone = false;
+	// the host's public key (its registration's "hostKey"): only it may take the game back
+	std::string hostKey;
+	// the host ended the game ('x'); its connection dropped instead: it may come back until then
+	bool hostEnded = false;
+	uint64_t awayUntil = 0;
+	// the host took the game back: the spectators wait for its new start
+	bool awaitNewBase = false;
 	nlohmann::json listing;
 	std::string net, salt, verifier;
 	size_t maxSpectators = 4;
@@ -296,8 +307,15 @@ struct RelayServer {
 			return;
 		if (c.role == Conn::HOST && g->host == &c) {
 			g->host = nullptr;
-			g->hostGone = true;
-			LOG("RELAY game %s: the host left (%zu packets still held, %zu spectators)", g->id.c_str(), g->held.size(), g->spectators.size());
+			if (g->hostEnded || g->hostKey.empty()) {
+				g->hostGone = true;
+				LOG("RELAY game %s: the host left (%zu packets still held, %zu spectators)", g->id.c_str(), g->held.size(), g->spectators.size());
+			}
+			else {
+				g->awayUntil = Now() + (uint64_t)config.hostReturnSeconds * 1000;
+				LOG("RELAY game %s: the host's connection dropped: the game waits %u s for it (%zu spectators)", g->id.c_str(), config.hostReturnSeconds,
+					g->spectators.size());
+			}
 		}
 		else if (g->spectators.erase(&c))
 			LOG("RELAY game %s: %s (%s) stopped watching, %zu left", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
@@ -379,17 +397,18 @@ struct RelayServer {
 			refuse(c, "Bad registration");
 			return;
 		}
-		if (games.size() >= config.maxGames) {
-			refuse(c, "The relay is full");
-			return;
-		}
 		std::string id = j.value("game", std::string());
 		if (!id.empty() && !ValidId(id)) {
 			refuse(c, "Bad game id");
 			return;
 		}
 		if (!id.empty() && games.count(id)) {
-			refuse(c, "That game id is in use on this relay");
+			if (!hostAgain(c, *games[id], j))
+				refuse(c, "That game id is in use on this relay");
+			return;
+		}
+		if (games.size() >= config.maxGames) {
+			refuse(c, "The relay is full");
 			return;
 		}
 		while (id.empty() || games.count(id)) {
@@ -408,6 +427,8 @@ struct RelayServer {
 		g->verifier = FromHex(j.value("verifier", std::string()));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)std::max(0, j.value("maxSpectators", 4)));
 		g->delay = j.value("delay", 0u);
+		if (const std::string k = FromHex(j.value("hostKey", std::string())); k.size() == HOST_KEY_BYTES)
+			g->hostKey = k;
 		if (j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array()) {
 			g->mods = j["mods"];
 			g->hasMods = true;
@@ -420,6 +441,49 @@ struct RelayServer {
 		w["game"] = id;
 		c.send(Head(TO_GUEST, 'w') + w.dump());
 		games[id] = std::move(g);
+	}
+
+	// the game's host again (its connection dropped and came back): the same key, and its
+	// signature of this connection's nonce ("hostAgain"); its old connection, if the relay still
+	// has it, is dropped. What the host sends first again (the map, the mods, the extras) replaces
+	// what the relay kept; its new start ('B', another "you") starts the spectators over
+	bool hostAgain(Conn& c, Game& g, const nlohmann::json& j)
+	{
+		if (g.hostGone || g.hostKey.empty() || FromHex(j.value("hostKey", std::string())) != g.hostKey)
+			return false;
+		const std::string signature = FromHex(j.value("hostAgain", std::string()));
+		if (!HostVerify(g.hostKey, HostAgainMessage(c.nonce, g.id), signature)) {
+			failed(c.ip);
+			return false;
+		}
+		const bool stale = g.host != nullptr;
+		if (Conn* old = g.host) {
+			old->role = Conn::NEW;
+			old->gameId.clear();
+			enet_peer_disconnect_later(old->peer, 0);
+		}
+		g.host = &c;
+		g.awayUntil = 0;
+		g.hostEnded = false;
+		g.awaitNewBase = g.haveBase;
+		g.listing = j.value("listing", g.listing);
+		g.extras.clear();
+		g.mapParts.clear();
+		g.mapBytes = 0;
+		g.hasMap = false;
+		g.modFiles.clear();
+		g.modBytes = 0;
+		g.modsComplete = false;
+		g.nextHold = 0;
+		g.reportedCount = UINT32_MAX;
+		c.role = Conn::HOST;
+		c.gameId = g.id;
+		LOG("RELAY game %s: the host is back (%s)%s, %zu spectators", g.id.c_str(), c.address.c_str(), stale ? ", its old connection dropped" : "",
+			g.spectators.size());
+		nlohmann::json w;
+		w["game"] = g.id;
+		c.send(Head(TO_GUEST, 'w') + w.dump());
+		return true;
 	}
 
 	void fromHost(Game& g, const std::string& data)
@@ -479,6 +543,10 @@ struct RelayServer {
 			g.nextHold = std::min<uint32_t>(GetU32(data, 2), 600000);
 			return;
 		}
+		if (type == TO_RELAY && kind == 'x') {
+			g.hostEnded = true;
+			return;
+		}
 		if (type == SRV_LOCKSTEP)
 			return;
 		g.held.emplace_back(Now() + g.nextHold, data);
@@ -528,6 +596,7 @@ struct RelayServer {
 					}
 				g.turns.clear();
 			}
+			g.awaitNewBase = false;
 			g.haveBase = true;
 			g.baseYou = you;
 			g.snapshotBase = b.value("snapshot", false);
@@ -577,6 +646,10 @@ struct RelayServer {
 		Game* g = gameOf(c);
 		if (!g || g->hostGone) {
 			refuse(c, "No such game on this relay (it may not have started yet)");
+			return;
+		}
+		if (!g->host) {
+			refuse(c, "The game's host is away for a moment: try again in a minute");
 			return;
 		}
 		if (j.value("protocol", std::string()) != PROTOCOL) {
@@ -660,7 +733,7 @@ struct RelayServer {
 
 	void startStream(Game& g, Conn& c)
 	{
-		if (!g.haveBase) {
+		if (!g.haveBase || g.awaitNewBase) {
 			char text[160];
 			snprintf(text, sizeof(text), "(The game is shown %u s late: it appears here once that long has passed.)", g.delay);
 			tellSpectator(c, text);
@@ -795,6 +868,12 @@ struct RelayServer {
 				PutU32(n, g.reportedCount);
 				g.host->send(n);
 			}
+			// (the host away too long: it left)
+			if (!g.host && !g.hostGone && g.awayUntil && now >= g.awayUntil) {
+				g.hostGone = true;
+				g.awayUntil = 0;
+				LOG("RELAY game %s: the host did not come back", g.id.c_str());
+			}
 			// (a second after the last turn went out: the spectators play it before they stop)
 			if (g.hostGone && g.held.empty() && !g.endAt)
 				g.endAt = now + 1000;
@@ -821,7 +900,8 @@ struct RelayServer {
 			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %u kB sent, %u kB received", games.size(), spectatorCount(), conns.size(),
 				enet->totalSentData / 1024, enet->totalReceivedData / 1024);
 			for (const auto& [id, g] : games)
-				LOG("RELAY   game %s: %s, %zu spectators%s", id.c_str(), ListingText(g->listing).c_str(), g->spectators.size(), g->hostGone ? ", the host left" : "");
+				LOG("RELAY   game %s: %s, %zu spectators%s", id.c_str(), ListingText(g->listing).c_str(), g->spectators.size(),
+					g->hostGone ? ", the host left" : !g->host ? ", the host away" : "");
 		}
 	}
 };
@@ -846,6 +926,7 @@ bool ReadConfig(const std::string& path, Config& c, bool required)
 	c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
 	c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
 	c.snapshotAgeSeconds = j.value("snapshotAgeSeconds", c.snapshotAgeSeconds);
+	c.hostReturnSeconds = j.value("hostReturnSeconds", c.hostReturnSeconds);
 	return true;
 }
 
@@ -869,6 +950,7 @@ int main(int argc, char** argv)
 		else if (a == "--bind") config.bind = v;
 		else if (a == "--key") config.key = v;
 		else if (a == "--snapshot-age") config.snapshotAgeSeconds = (uint32_t)std::max(1, atoi(v.c_str()));
+		else if (a == "--host-return") config.hostReturnSeconds = (uint32_t)std::max(0, atoi(v.c_str()));
 	}
 	if (!CryptoInit()) {
 		LOG("RELAY libsodium can't start");

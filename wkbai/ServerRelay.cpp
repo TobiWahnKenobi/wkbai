@@ -30,6 +30,7 @@
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
 #include <deque>
+#include <filesystem>
 
 const char* MatchmakingGameVersion(); // matchmaking/Matchmaking.cpp
 
@@ -97,6 +98,12 @@ struct RelayHost {
 	std::unique_ptr<EnetGuestConnection> connection;
 	enum State { RH_CONNECTING, RH_OPENED, RH_CHALLENGED, RH_REGISTERED, RH_REFUSED } state = RH_CONNECTING;
 	uint32_t retryAt = 0, connectingSince = 0;
+	// the game's id on the relay (asked for again when the connection comes back)
+	std::string gameId;
+	// test runs: "lobbyTest": { "dropRelayFile": path } the connection drops (no word to the
+	// relay) when that file appears
+	std::string dropFile;
+	uint32_t dropCheckAt = 0;
 	// the lockstep game's link to the relay: everything sent is held delayMs, then goes out
 	struct Link : NetLink {
 		std::deque<std::pair<uint32_t, std::string>> held;
@@ -160,6 +167,7 @@ struct RelayHost {
 	void registered(const std::string& game)
 	{
 		state = RH_REGISTERED;
+		gameId = game;
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
 		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
 			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
@@ -227,6 +235,19 @@ struct RelayHost {
 			lost("the spectator relay said nothing for too long");
 			return;
 		}
+		if (!dropFile.empty() && state == RH_REGISTERED && now - dropCheckAt >= 500) {
+			dropCheckAt = now;
+			std::error_code ec;
+			if (std::filesystem::remove(std::filesystem::u8path(dropFile), ec)) {
+				printf("Lobby test: the host's relay connection drops\n");
+				if (ENetHost* h = connection->host())
+					for (size_t i = 0; i < h->peerCount; i++)
+						if (h->peers[i].state != ENET_PEER_STATE_DISCONNECTED)
+							enet_peer_reset(&h->peers[i]);
+				lost("lost the spectator relay");
+				return;
+			}
+		}
 		NetLink* raw = connection->link();
 		if (!raw)
 			return;
@@ -238,7 +259,12 @@ struct RelayHost {
 				if (kind == 'c' && state == RH_OPENED && d.size() >= 2 + Relay::NONCE_BYTES) {
 					nlohmann::json j;
 					j["net"] = MatchmakingGameVersion();
-					j["game"] = wantedGame;
+					// (again: the id it had, its key, its signature of this connection's nonce)
+					const std::string id = gameId.empty() ? wantedGame : gameId;
+					j["game"] = id;
+					j["hostKey"] = Relay::Hex(publicKey);
+					if (!id.empty())
+						j["hostAgain"] = Relay::Hex(Relay::HostSign(secretKey, Relay::HostAgainMessage(d.substr(2, Relay::NONCE_BYTES), id)));
 					sentListing = server.relayInfoListing();
 					listingAt = Ticks();
 					j["listing"] = nlohmann::json::parse(sentListing, nullptr, false);
@@ -324,6 +350,8 @@ struct RelayHost {
 				raw->send(NetPacket(std::move(data)));
 				sent++;
 			}
+		// (the game ended: the relay doesn't wait for this host to come back)
+		raw->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'x')));
 		raw->disconnect(true);
 		ENetEvent event;
 		const uint32_t until = Ticks() + 10000;
@@ -371,6 +399,7 @@ void Server::relayHostStart()
 	r->key = g_settings.value("spectatorRelayKey", std::string());
 	r->bind = g_settings.value("hostBind", std::string());
 	r->wantedGame = g_settings.value("spectatorRelayGame", std::string());
+	r->dropFile = g_settings.value("lobbyTest", nlohmann::json::object()).value("dropRelayFile", std::string());
 	r->delayMs = (uint32_t)std::clamp(spectatorDelay, 0, (int)MAX_SPECTATOR_DELAY) * 1000u;
 	// the spectators' password: the relay gets its verifier only (Argon2id, slow on purpose: once)
 	if (const std::string& pw = spectatorsPassword(); !pw.empty()) {

@@ -21,6 +21,9 @@ watch through the relay.
     test_relay_dropped  the relay killed in the middle of the game and started again on its port:
                         the players play on, the host puts the game on it again (same id and
                         key), the old spectator is told, a new one watches
+    test_host_dropped   only the host's connection to the relay drops (cut, no word to the relay):
+                        the relay keeps the game, the host takes it back (its key's signature),
+                        the old spectator is told to join again, a new one watches
     test_map_download   the host plays a map of its own (made by wkbai's MapFolderNew test): the
                         relay keeps it, a spectator who lacks it downloads it there and watches
     test_direct_password  direct spectators: a guest who gives the spectators' password may only
@@ -334,6 +337,55 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
         self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
         print('\n  the relay gone at step %d; the game on it again, a new spectator watches' % at)
+
+    def test_host_dropped(self):
+        # only the host's connection to the relay drops (lobbyTest "dropRelayFile": cut at once,
+        # no word to the relay, as a lost network): the relay keeps the game (hostReturnSeconds,
+        # its spectators wait); the host connects again in 10 s and takes the game back with its
+        # key's signature of the relay's nonce; its new start (another "you") starts the old
+        # spectator over (told to join again); a new one watches; the players play on
+        relay, relay_port = self.relay('k3y')
+        drop = Path(self.tmp) / 'drop-relay'
+        host, guest, port, common = self.host_and_guest(relay_port, 'k3y', host_test={'dropRelayFile': str(drop)})
+        ok = tm.wait_for(lambda: 'RELAY game testgame: the start at step' in relay.text() or 'RELAY game testgame: a snapshot at step' in relay.text(), 180)
+        tail = '\n--- host\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok, 'the relay got no game' + tail)
+        key = re.search(r'watch it as 127\.0\.0\.1:\d+/testgame/([0-9a-f]{20})', host.text()).group(1)
+        watch = {'watch': '127.0.0.1:%d\ttestgame\t%s' % (relay_port, key), 'password': 'peek'}
+        before = self.start('Before', dict(common, lobbyTest=watch))
+        ok = tm.wait_for(lambda: 'host signatures checked, all the host' in before.text() or 'LOCKSTEP STOP' in before.text(), 300)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in before.text(), 'the first spectator did not watch\n' + before.text()[-4000:] + tail)
+        # the host's connection cut
+        at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+        drop.write_text('drop')
+        ok = tm.wait_for(lambda: "Lobby test: the host's relay connection drops" in host.text(), 30)
+        self.assertTrue(ok, 'the host did not drop its relay connection\n' + host.text()[-4000:])
+        ok = tm.wait_for(lambda: 'RELAY game testgame: the host is back' in relay.text(), 90)
+        tail = '\n--- host\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-4000:] + '\n--- before\n' + before.text()[-2000:]
+        self.assertTrue(ok, 'the host did not take its game back' + tail)
+        h = host.text()
+        self.assertNotIn('refused the game', h, tail)
+        self.assertEqual(len(re.findall(r'RELAY host: the game is on the spectator relay 127\.0\.0\.1:\d+ as "testgame"', h)), 2, tail)
+        self.assertEqual(re.findall(r'watch it as 127\.0\.0\.1:\d+/testgame/([0-9a-f]{20})', h)[-1], key, tail)
+        ok = tm.wait_for(lambda: 'RELAY game testgame: the host started the stream again: 1 spectators join again' in relay.text(), 90)
+        self.assertTrue(ok, "the host's new start did not reach the relay" + tail)
+        ok = tm.wait_for(lambda: 'LOCKSTEP STOP' in before.text(), 60)
+        self.assertTrue(ok, 'the old spectator was not told\n' + before.text()[-4000:] + tail)
+        self.assertIn('lost the host for a moment', before.text(), tail)
+        # the game stayed on the relay: never ended, nothing refused
+        r = relay.text()
+        self.assertNotIn('RELAY game testgame ended', r, tail)
+        self.assertNotIn('the host did not come back', r, tail)
+        stale = 'its old connection dropped' in r
+        after = self.start('After', dict(common, lobbyTest=watch))
+        ok = tm.wait_for(lambda: 'host signatures checked, all the host' in after.text() or 'LOCKSTEP STOP' in after.text(), 300)
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in after.text(), 'a spectator after the host came back did not watch\n' + after.text()[-4000:] + tail)
+        # the players' game went on all along
+        h = host.text()
+        self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
+        self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
+        print("\n  the host's connection cut at step %d; the host took the game back (%s), a new spectator watches"
+              % (at, 'the relay still had the old connection' if stale else 'the relay had noticed the drop'))
 
     def test_map_download(self):
         # the host's own map (a map folder, made by wkbai's MapFolderNew test, as
