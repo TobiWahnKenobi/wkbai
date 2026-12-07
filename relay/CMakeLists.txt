@@ -7,12 +7,17 @@
 #   cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release && cmake --build build-relay
 # (with the system's packages: libenet-dev libsodium-dev nlohmann-json3-dev, or Homebrew's
 # enet libsodium nlohmann-json, or vcpkg's)
+# -DWKBAI_RELAY_STATIC=ON links ENet and libsodium in (and, on Linux, the C++ runtime): a
+# program to copy to a server that lacks those packages (.github/workflows/build-relay.yml)
 cmake_minimum_required(VERSION 3.16)
 if(NOT DEFINED PROJECT_NAME)
   project(wkbai_relay C CXX)
 endif()
 
+option(WKBAI_RELAY_STATIC "Link ENet and libsodium (and on Linux the C++ runtime) into wkbai-relay" OFF)
+
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Threads REQUIRED)
 
 # ENet (vcpkg's has no CMake config: both builds found, chosen per configuration)
 find_path(RELAY_ENET_INCLUDE_DIR enet/enet.h)
@@ -29,6 +34,9 @@ if(DEFINED VCPKG_INSTALLED_DIR)
   include(SelectLibraryConfigurations)
   select_library_configurations(RELAY_ENET)
   select_library_configurations(RELAY_SODIUM)
+elseif(WKBAI_RELAY_STATIC)
+  find_library(RELAY_ENET_LIBRARY NAMES libenet.a)
+  find_library(RELAY_SODIUM_LIBRARY NAMES libsodium.a)
 else()
   find_library(RELAY_ENET_LIBRARY enet)
   find_library(RELAY_SODIUM_LIBRARY NAMES sodium libsodium)
@@ -48,7 +56,10 @@ target_link_libraries(wkbai_relay_protocol PUBLIC ${RELAY_SODIUM_LIBRARY})
 
 add_executable(wkbai-relay RelayServer.cpp)
 target_include_directories(wkbai-relay PRIVATE ${RELAY_ENET_INCLUDE_DIR})
-target_link_libraries(wkbai-relay PRIVATE wkbai_relay_protocol ${RELAY_ENET_LIBRARY} nlohmann_json::nlohmann_json)
+target_link_libraries(wkbai-relay PRIVATE wkbai_relay_protocol ${RELAY_ENET_LIBRARY} nlohmann_json::nlohmann_json Threads::Threads)
+if(WKBAI_RELAY_STATIC AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(wkbai-relay PRIVATE -static-libstdc++ -static-libgcc)
+endif()
 if(WIN32)
   target_link_libraries(wkbai-relay PRIVATE ws2_32 winmm)
 endif()

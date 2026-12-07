@@ -1,5 +1,7 @@
 # The spectator relay (relay/, docs/engine/spectator-relay.md) on its own: it must build on Linux
-# and macOS (arm64 and x86_64) as well as Windows (build-windows.yml builds it with the game)
+# and macOS (arm64 and x86_64) as well as Windows (build-windows.yml builds it with the game).
+# Each build is a program to download (the run's artifacts): ENet and libsodium linked in
+# (WKBAI_RELAY_STATIC), so a server needs none of the packages.
 name: Build the spectator relay
 
 on:
@@ -14,8 +16,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, macos-latest, macos-13 ] # macos-latest: arm64, macos-13: x86_64
+        include:
+          - { os: ubuntu-latest, name: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }
+          - { os: macos-latest, name: macos-arm64 }
+          # (macos-13 is retired: its jobs waited 24 h for a runner and were cancelled)
+          - { os: macos-15-intel, name: macos-x86_64 }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Packages (Linux)
@@ -25,9 +33,15 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install enet libsodium nlohmann-json
       - name: Configure
-        run: cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release -DWKBAI_RELAY_STATIC=ON
       - name: Build
         run: cmake --build build-relay --parallel
+      - name: Linked to the system's libraries only
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then ldd build-relay/wkbai-relay | tee libs.txt; bad='enet|sodium|stdc\+\+'
+          else otool -L build-relay/wkbai-relay | tee libs.txt; bad='enet|sodium|/opt/homebrew|/usr/local'; fi
+          if grep -Eq "$bad" libs.txt; then echo "wkbai-relay still needs a package's library"; exit 1; fi
       - name: It starts and stops
         shell: bash
         run: |
@@ -37,3 +51,27 @@ jobs:
           wait $! || true
           cat relay.log
           grep -q "RELAY wkbai-relay-1 on 127.0.0.1:1235" relay.log
+      - name: The program
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp build-relay/wkbai-relay dist/
+          cp LICENSE THIRD-PARTY-NOTICES.md dist/
+          # (ENet, libsodium and nlohmann/json are inside it: their licences go with it)
+          mkdir -p dist/licenses
+          if [ "$RUNNER_OS" = Linux ]; then
+            cp /usr/share/doc/libenet-dev/copyright dist/licenses/enet.txt
+            cp /usr/share/doc/libsodium-dev/copyright dist/licenses/libsodium.txt
+            cp /usr/share/doc/nlohmann-json3-dev/copyright dist/licenses/nlohmann-json.txt
+          else
+            for f in enet libsodium nlohmann-json; do
+              l=$(find "$(brew --prefix $f)/" -maxdepth 1 \( -iname 'LICENSE*' -o -iname 'COPYING*' \) | head -1)
+              [ -n "$l" ] || { echo "no licence file for $f"; exit 1; }
+              cp "$l" dist/licenses/$f.txt
+            done
+          fi
+          tar -czf wkbai-relay-${{ matrix.name }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wkbai-relay-${{ matrix.name }}
+          path: wkbai-relay-${{ matrix.name }}.tar.gz
