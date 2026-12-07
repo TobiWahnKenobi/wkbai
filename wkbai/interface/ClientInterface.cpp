@@ -122,6 +122,51 @@ static bool ForestModelOk(Model* m)
 	return it->second;
 }
 
+// What casts a shadow though its game set entry declares none (the user's play test 15, item 20,
+// and the list after it). The original's static shadow was only a soft dark square under a
+// building; wkbai draws the shapes from the sun, so every standing thing gets one:
+// - the ruins: the "Ruined <building>" props (Mechanics\Derelict Buildings.cpp, a building's
+//   "Destroyed Version" and the maps' ruins) and "Henge Destroyed";
+// - the rocks, deposits, wrecks, fallen trees, henge stones, stumps and the like;
+// - the Observatory and the Stone Shop (HAS_STATIC_SHADOW 0) and the Rural Tavern (no line).
+// Not the foundations, farms and other flat things, nor the effects.
+static bool CastsShadowAnyway(const GameObjBlueprint* bp)
+{
+	static std::unordered_map<const GameObjBlueprint*, bool> known;
+	auto [it, isNew] = known.try_emplace(bp, false);
+	if (isNew && bp && bp->bpClass != Tags::GAMEOBJCLASS_CHARACTER) {
+		const std::string& n = bp->name;
+		auto starts = [&](const char* p) { return n.rfind(p, 0) == 0; };
+		auto ends = [&](const char* s) { const size_t l = strlen(s); return n.size() >= l && n.compare(n.size() - l, l, s) == 0; };
+		static const char* const exact[] = { "Observatory", "Shop Stone", "Rural Tavern", "Michael Statue Plinth", "Training Dummy",
+			"Broken Supply Wagon", "Tree Stump", "Stone1", "Stone2", "Stone3", "Portal", "Stargate", "Giant Abaddon", "Giant Michael" };
+		bool on = starts("Ruined ") || ends(" Destroyed") || starts("Rock Outcrop") || starts("Gold Deposit") || starts("Shipwreck")
+			|| starts("Dark Portal") || (starts("Henge ") && n.find("Foundation") == std::string::npos)
+			|| (starts("Fallen ") && bp->bpClass == Tags::GAMEOBJCLASS_CONTAINER);
+		for (const char* e : exact)
+			on |= n == e;
+		it->second = on;
+	}
+	return it->second;
+}
+
+// The units whose game set entry declares no HAS_DYNAMIC_SHADOW though they stand and walk about:
+// the chickens and sheep, the cart without its rider, the Peasant Farmer and the campaign's Squire
+// and his son. They take the units' shadow (the shape from the sun's map, or the round blob).
+static bool HasUnitShadow(const GameObjBlueprint* bp)
+{
+	if (bp->hasDynamicShadow)
+		return true;
+	static std::unordered_map<const GameObjBlueprint*, bool> known;
+	auto [it, isNew] = known.try_emplace(bp, false);
+	if (isNew && bp->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+		static const char* const names[] = { "Chicken", "Sheep", "Cart sans Rider", "Peasant Farmer", "Squire", "Squire's Son" };
+		for (const char* e : names)
+			it->second |= bp->name == e;
+	}
+	return it->second;
+}
+
 // the trees and bushes that bend in it (SEFLAG_WIND): by their blueprint's name, as the seasons'
 static bool IsWindTree(const GameObjBlueprint* bp)
 {
@@ -3770,10 +3815,10 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	// culls the forest per pass)
 	// (a unit's shadow: the sun's shadow map's with the real character shadows, else a blob sprite
 	// each frame, which the forest doesn't draw)
-	const bool shapeShadow = obj->blueprint->hasDynamicShadow && g_renderSettings.characterShadows && gpuBlobShadows
+	const bool shapeShadow = HasUnitShadow(obj->blueprint) && g_renderSettings.characterShadows && gpuBlobShadows
 		&& g_renderSettings.realCharacterShadows && g_renderSettings.staticShadows;
 	const bool forestModel = forestCandidate && model == model->getStaticModel() && ForestModelOk(model)
-		&& (!(obj->blueprint->hasDynamicShadow && g_renderSettings.characterShadows) || shapeShadow);
+		&& (!(HasUnitShadow(obj->blueprint) && g_renderSettings.characterShadows) || shapeShadow);
 	if (!onCam && forestModel)
 		onCam = true;
 	if (!onCam) {
@@ -3887,7 +3932,7 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 			return bp->shearModel;
 		}
 	};
-	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)))))
+	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)) || CastsShadowAnyway(obj->blueprint))))
 		obj->sceneEntity.flags |= SceneEntity::SEFLAG_STATIC_SHADOW;
 	// the fields in winter (wkbai's seasons; they give no food then): bare soil
 	if (client->environmentActive && client->environmentSettings.seasons && client->environment.season == 3
@@ -4022,7 +4067,7 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	}
 
 	// shadow
-	bool blobShadow = model && obj->blueprint->hasDynamicShadow && g_renderSettings.characterShadows;
+	bool blobShadow = model && HasUnitShadow(obj->blueprint) && g_renderSettings.characterShadows;
 	// the shadow of the unit's shape from the sun's shadow map, where the renderer draws one
 	if (blobShadow && gpuBlobShadows && g_renderSettings.realCharacterShadows && g_renderSettings.staticShadows) {
 		obj->sceneEntity.flags |= SceneEntity::SEFLAG_DYNAMIC_SHADOW;
