@@ -3116,11 +3116,22 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						const float inc = std::max(incise[i], incise[i + 1]);
 						const float floorM = inc > 0.0f ? std::min(wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f, want - 0.45f)
 							: wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f;
+						// (an incised stretch down a steep fall: each vertex no deeper than 0.6 m under the water
+						// level at its own place along the course; a vertex up the fall had been cut to the water
+						// further down, a slot 4-7 m under the cascade: play test 15 at (1432, 690))
+						const V2 seg = wr.c[i + 1] - wr.c[i];
+						const float segLen = std::max(Len(seg), 0.01f), grad = (sm[i + 1] - sm[i]) / segLen;
 						for (int dz = 0; dz <= 1; dz++)
 							for (int dx = 0; dx <= 1; dx++) {
 								const int x = x0 + dx, z = z0 + dz;
-								if (x >= 0 && z >= 0 && x < m.gw() && z < m.gh())
-									g.at(x, z) = std::max(g.at(x, z) - over * 0.7f, std::min(g.at(x, z), std::max(floorM, rimHold.at(x, z))));
+								if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+								float fl = floorM;
+								if (inc > 0.0f) {
+									const float along = Dot(m.pos(x, z) - p, seg * (1.0f / segLen));
+									const float lv = std::clamp(want + 0.15f + grad * along, std::min(sm[i], sm[i + 1]) - 2.0f, std::max(sm[i], sm[i + 1]) + 2.0f);
+									fl = std::max(fl, lv - 0.6f);
+								}
+								g.at(x, z) = std::max(g.at(x, z) - over * 0.7f, std::min(g.at(x, z), std::max(fl, rimHold.at(x, z))));
 							}
 						lowered++;
 					}
