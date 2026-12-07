@@ -1036,6 +1036,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void relayHostStart();
 	void relayHostTick();
 	void relaySendJoins();
+	// the host left the game (or the program closes): what the relay link holds goes out at once,
+	// each packet with the time the relay holds it ('Q'), and the link is closed
+	void relayHostEnd();
 	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken
 	void applySimSettings(const std::string& list);
 

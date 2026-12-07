@@ -1153,6 +1153,13 @@ void QuickStartMenu::launchGame()
 				Matchmaking::get().tick();
 				netHandle();
 				joinRunningGame();
+				// test runs: "lobbyTest": { ..., "leaveAtStep": n } the host leaves its lockstep game
+				// (Exit to Main Menu) once it is at step n
+				if (static const uint32_t leaveAt = g_settings.value("lobbyTest", nlohmann::json::object()).value("leaveAtStep", 0u);
+					leaveAt && server->lockNet && server->lockNet->host && server->lockNet->step >= leaveAt && cliui.leaveAction.empty()) {
+					printf("Lobby test: the host leaves the game at step %u\n", server->lockNet->step);
+					cliui.leaveAction = "exit_to_menu";
+				}
 			}
 			if (!onServerUi)
 				srvMutex.unlock();
@@ -1188,6 +1195,8 @@ void QuickStartMenu::launchGame()
 		stopServer = true;
 		srvThread.join();
 		gameRunning = false;
+		// the spectator relay gets the rest of the game at once, and is told the host left
+		server->relayHostEnd();
 		server->stopRecording();
 		server->replay.reset();
 		leaveAction = cliui.leaveAction;

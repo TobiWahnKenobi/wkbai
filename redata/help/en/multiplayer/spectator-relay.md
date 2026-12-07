@@ -38,6 +38,8 @@ If the game has a spectator password, type it into **Password** first. If the ho
 
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
 
+If the host's connection to the relay drops, the relay keeps the game for a minute and the host's game puts it back by itself. The spectators are then told to join again ("the spectator relay lost the host for a moment"): watch it again the same way.
+
 ## The host's key
 
 The host's computer makes a key of its own for each game and signs its checks of the game with it. Only the host has that key, so a relay can't show its spectators another game, or change this one, without their computers noticing. The relay never decides which key is the host's: a spectator's computer is told outside the relay, by Find Games, by the host's places screen, or by the last part of the typed address (`/host key`).
@@ -73,7 +75,7 @@ or put the settings into `relay.json` beside it:
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
   "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4,
-  "maxMapMB": 256, "maxModMB": 256 }
+  "maxMapMB": 256, "maxModMB": 256, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 ```
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.

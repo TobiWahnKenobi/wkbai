@@ -20,7 +20,9 @@
 //   host  'g' <proof 32> <JSON>                    registers: proof = KeyProof(relay key, nonce);
 //         JSON { "net", "game" (wanted id, "" any), "listing" {...}, "salt" (hex, "" no password),
 //         "verifier" (hex), "maxSpectators", "delay" (s), "mods" (a host that sends its logic
-//         mods, modPolicy 1: { "customOrder", "list": [{ "index", "name", "logic" }] }) }
+//         mods, modPolicy 1: { "customOrder", "list": [{ "index", "name", "logic" }] }),
+//         "hostKey" (the game's public key, hex), "hostAgain" (hex: HostSign of
+//         HostAgainMessage(nonce, game): a host whose connection dropped takes its game back) }
 //   relay 'w' <JSON { "game" }>                    welcome      'r' <reason z>   refused
 //   then from the host, everything spectatorDelay old (Server::LockNet::RelayLink):
 //         LOCKSTEP 'F' 'B' 'K' 'T' 'W' 'D' 'X'     the game, as a late guest gets it
@@ -31,6 +33,9 @@
 //                                                  the game's own key (Ed25519, made per game;
 //                                                  the start's "hostKey" its public key, hex)
 //         RELAY 'Q' <ms u32>                       the next packet may go out ms later (the end)
+//         RELAY 'x'                                the game ended (the host leaves): without it,
+//                                                  a host whose connection drops may come back
+//                                                  (hostReturnSeconds) with "hostAgain"
 //         RELAY 's' <0|1>                          snapshots possible (1) or not (0: a Lua AI)
 //   and at once (not part of the game's time):
 //         RELAY 'e' <packet>                       a packet every spectator gets first (the AI
@@ -131,6 +136,8 @@ std::string HostKeyFingerprint(const std::string& publicKey);
 std::string HashesMessage(uint32_t from, uint32_t to, uint32_t every, bool (*hashOf)(void* context, uint32_t step, uint64_t& hash), void* context);
 std::string HostSign(const std::string& secretKey, const std::string& message);
 bool HostVerify(const std::string& publicKey, const std::string& message, const std::string& signature);
+// what a host that takes its game back signs: "wkbai-relay-host-again\n" + the relay's nonce + the game's id
+inline std::string HostAgainMessage(const std::string& nonce, const std::string& game) { return "wkbai-relay-host-again\n" + nonce + game; }
 
 // A turn's step from its body (<step u32> <count u16> ...), and the length of the whole body;
 // false when the bytes don't hold one

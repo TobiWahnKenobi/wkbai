@@ -94,6 +94,18 @@ host tries again every 10 s; the new connection joins as a new spectator. (Conce
 the turn the relay had. Built: the relay notices the new start's other `"you"` and tells its
 spectators to join again.) A refused host doesn't try again.
 
+If only the host's connection drops and the relay stays up, the relay keeps the game: a host that
+leaves its game says so first (`RELAY 'x'`), so a host gone without it may come back. Its
+spectators wait (no new ones come meanwhile: "the game's host is away"), up to
+`hostReturnSeconds` (60; `--host-return`), then the game ends as if the host had left. The host
+asks for the same game id again (`RelayHost::gameId`) with its public key (`"hostKey"`) and
+`"hostAgain"`: its signature, with the game's own key, of `HostAgainMessage(nonce, game)` (the
+relay's challenge for this connection). The relay checks it against the key the game registered
+with, so nobody else with the relay key takes the game; a game id in use is refused otherwise. If
+the relay hadn't noticed the drop yet, it drops the old connection then. What the host sends
+first again (its mods, the extras, the map) replaces what the relay kept; its new start, with
+another `"you"`, starts the spectators over.
+
 ### What the host does differently for the relay peer
 
 - **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
@@ -191,7 +203,7 @@ Host to relay:
 | Packet | When | What |
 |---|---|---|
 | `RELAY 'o'` | connecting | protocol name |
-| `RELAY 'g'` | connecting | key proof (32), JSON: net, game, listing, salt, verifier, maxSpectators, delay |
+| `RELAY 'g'` | connecting | key proof (32), JSON: net, game, listing, salt, verifier, maxSpectators, delay, mods, hostKey, hostAgain |
 | `RELAY 'e'` | at once | a packet every spectator gets first (AI General files, the map's offer) |
 | `RELAY 'm'` | at once | a part of the map (`NETCLIMSG_MAP_FILE`) |
 | `RELAY 'i'` | at once | the listing changed (the relay takes it; the host doesn't send it yet) |
@@ -199,6 +211,7 @@ Host to relay:
 | `RELAY 'H'` | delayed | the host's state hash: step, hash (every `hashEvery` steps) |
 | `RELAY 's'` | delayed | snapshots possible (1) or not (0) |
 | `RELAY 'Q'` | the end | the next packet may go out in n ms |
+| `RELAY 'x'` | the end | the game ended: the relay doesn't wait for the host to come back |
 
 Relay to host: `RELAY 'c'` (nonce), `'w'` (JSON: game) or `'r'` (reason), `LOCKSTEP 'A'`
 (keep-alive, every second, no hash), `RELAY 'n'` (how many spectators, when it changes),
@@ -309,8 +322,9 @@ orders go only to its `hostLink`, the relay, which drops them.
 ### What the relay stores
 
 Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
-turns since. Nothing on disk; a game is dropped once its host left and every held packet went out
-(its spectators are told "the game's host left"). It logs to its console: games registered and
+turns since. Nothing on disk; a game is dropped once its host left (or didn't come back within
+`hostReturnSeconds`) and every held packet went out (its spectators are told "the game's host
+left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
 line a minute.
 
@@ -375,6 +389,29 @@ a host and a guest, spectators):
 - test_direct_password: direct mode, a guest with the spectators' password gets no place and
   watches; a wrong password is refused.
 
-Not covered by a test yet: a fresh snapshot after 5 minutes, the end of a game flushed with `'Q'`,
-the relay's connection dropping in the middle of a game, a map download through the relay, a
-relay built on Linux or macOS (the code is portable; only Windows was built).
+- test_snapshot_refresh: the relay run with `--snapshot-age 20` (its `snapshotAgeSeconds`, 300 by
+  default): a spectator who comes once the base is older asks the host for a fresh snapshot
+  through the relay; the host makes it, the relay keeps it, and a spectator who comes after starts
+  from it; both check the host's signatures;
+- test_end_flush: with a 20 s delay the host leaves at step 7500 (`lobbyTest` `"leaveAtStep"`):
+  what the relay link held goes out at once with `'Q'`, the relay plays it out on time (at least
+  12 s after the host left), and its spectator stops at the last step with "the game's host left".
+
+- test_relay_dropped: the relay killed in the middle of the game: the host notices, its spectator
+  stops ("the spectator relay's connection was lost"); a relay started again on the same port
+  gets the game again from the host (the same id and key, a fresh snapshot) and a new spectator
+  watches it; the players' game never stops.
+
+- test_map_download: the host plays a map folder of its own (made by wkbai's MapFolderNew test, as
+  in tests/test_net_maps.py); the host puts it on the relay, a spectator without it downloads it
+  there before the game comes, and watches on that copy (its `netmaps`).
+
+- test_host_dropped: only the host's connection to the relay is cut (`lobbyTest`
+  `"dropRelayFile"`: when that file appears, the host resets its ENet peer without a word to the
+  relay, as a lost network would). The relay keeps the game; the host comes back in 10 s and takes
+  it back (`"hostAgain"`), whether or not the relay had noticed the drop yet. Its new start tells
+  the old spectator to join again ("the spectator relay lost the host for a moment"); a new
+  spectator watches; the players' game never stops, and the relay never ends the game.
+
+Not covered by a test yet: a relay built on Linux or macOS (the code is portable; only Windows was
+built).
