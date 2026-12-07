@@ -1648,6 +1648,23 @@ void Server::deleteObject(ServerGameObject * obj)
 				c->setParent(heir ? heir : player);
 		}
 	}
+	// An army removed hands its formations and units to its player instead of taking them along: an
+	// army only commands them. Valhalla's "Form up my company" forms the mustered company into a Column
+	// (CREATE_FORMATION, run by the army, puts the formation under it) and then REMOVEs the army; the
+	// 48 Mounted Spearmen of two League Of Knights went with it 8 s into the game.
+	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_ARMY) {
+		if (ServerGameObject* player = obj->getPlayer(); player && player != obj) {
+			std::vector<ServerGameObject*> kept;
+			for (auto& st : obj->children)
+				for (CommonGameObject* child : st.second) {
+					auto* c = (ServerGameObject*)child;
+					if (!c->deleted && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION || c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER))
+						kept.push_back(c);
+				}
+			for (ServerGameObject* c : kept)
+				c->setParent(player);
+		}
+	}
 	// delete subordinates first
 	for (auto& st : obj->children) {
 		for (CommonGameObject* child : st.second) {
