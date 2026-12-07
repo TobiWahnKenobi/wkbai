@@ -3203,15 +3203,16 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					// (Terrain::slopedSurface). Within the channel's half width (the centre line's metre and a
 					// half aside) the ground at least 0.3 m under it, at most 1 m lowered: a corner wet by
 					// 0.2 m beside dry ones had drawn as a short side arm (play test 15 at (1125, 730)). Beyond
-					// the half width the ground raised to the water's edge, at most 3 m: the land falling away
+					// the half width the ground raised 0.3 m over the water, at most 3 m (level with it, a whole
+					// tile had drawn as a flat panel on the sand): the land falling away
 					// at the outside of a bend had left a sheet of water standing 1-2 m over the sand, ending
 					// in a straight notch (play test 15 at (1525-1530, 525-535)).
 					if (ngrad[k] >= 0.15f && ngrad[k] < 1.0f) { // (not a fall)
 						if (nd[k] > 1.5f && nd[k] <= nw[k] && g.v[k] > ns[k] - 0.3f && g.v[k] - (ns[k] - 0.3f) <= 1.0f) {
 							g.v[k] = ns[k] - 0.3f;
 							steepCut++;
-						} else if (nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + 0.05f && ns[k] + 0.05f - g.v[k] <= 3.0f) {
-							g.v[k] = ns[k] + 0.05f;
+						} else if (nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + 0.3f && ns[k] + 0.3f - g.v[k] <= 3.0f) {
+							g.v[k] = ns[k] + 0.3f;
 							steepBank++;
 						}
 					}
