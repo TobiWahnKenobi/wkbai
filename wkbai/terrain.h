@@ -271,6 +271,10 @@ struct Terrain
 	// lake's flood stops where a river's surface drops below its level (floodfillWater).
 	static constexpr float NO_SLOPED_SURFACE = -1e30f;
 	std::vector<float> slopedSurface;
+	// per vertex: how far slopedSurface was lowered there to the ground beyond a course's reach
+	// (a stream along a hillside: its corners down the slope; for drawing only, the water fades out
+	// toward them)
+	std::vector<float> slopedCut;
 	void applySlopedWater();
 	// the sloped courses' surface (slopedSurface) and per tile within them its level (the mean of
 	// its corners; NO_SLOPED_SURFACE outside) and the course's half width; toLakes: the courses

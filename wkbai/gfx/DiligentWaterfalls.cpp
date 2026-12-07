@@ -106,6 +106,22 @@ float SlopedRapids(const Terrain* terrain, int x, int z)
 // the cliff, two narrow sheets beside it from halfway down)
 constexpr float SLOPED_STEP_DROP = 6.0f;
 static bool SlopedStepTileAt(const Terrain* terrain, int x, int z, int depth);
+// a sloped river's tile its surface drops over SLOPED_STEP_DROP across
+static bool BigSlopedDrop(const Terrain* terrain, int x, int z)
+{
+	const TerrainTile* t = terrain->getTile(x, z);
+	if (!t || !t->slopedWater)
+		return false;
+	float lo = 1e30f, hi = -1e30f;
+	for (int k = 0; k < 4; k++) {
+		const float v = terrain->slopedSurfaceAt(x + (k & 1), z + (k >> 1));
+		if (v == Terrain::NO_SLOPED_SURFACE)
+			return false;
+		lo = std::min(lo, v);
+		hi = std::max(hi, v);
+	}
+	return hi - lo > SLOPED_STEP_DROP;
+}
 bool SlopedStepTile(const Terrain* terrain, int x, int z)
 {
 	return SlopedStepTileAt(terrain, x, z, 0);
@@ -138,6 +154,33 @@ static bool SlopedStepTileAt(const Terrain* terrain, int x, int z, int depth)
 	// stream's sloped stretches, the steps had drawn several sheets side by side)
 	if (!down || !down->fullOfWater)
 		return false;
+	// (and only with water over its lip: the tile above it the river's, its surface over the ground
+	// on their shared edge; beside the stream, a tile over the cliff with dry rock above had drawn no
+	// sheet and no surface, a hole in the rapids, the user's play test 15 of 17.9, 2026-12-06: "Hole
+	// in rapids"; it is the river's slope there instead)
+	// (a tile further down the same cliff, below another over it, keeps the fall)
+	// (nor where the cliff goes on down into the tile below: down a sea cliff such a tile's surface
+	// had hung down the cliff beside the fall's sheets as dark plates, the sea fall of 3 Player
+	// Fallen City)
+	if ((depth > 0 || !SlopedStepTileAt(terrain, x - dx, z - dz, depth + 1)) && !BigSlopedDrop(terrain, x + dx, z + dz)) {
+		const TerrainTile* up = terrain->getTile(x - dx, z - dz);
+		if (!up || !up->fullOfWater)
+			return false;
+		int c1x, c1z, c2x, c2z;
+		if (dx != 0) {
+			c1x = c2x = x + (dx > 0 ? 0 : 1);
+			c1z = z;
+			c2z = z + 1;
+		}
+		else {
+			c1z = c2z = z + (dz > 0 ? 0 : 1);
+			c1x = x;
+			c2x = x + 1;
+		}
+		const float over = std::max(terrain->slopedSurfaceAt(c1x, c1z) - terrain->getVertex(c1x, c1z), terrain->slopedSurfaceAt(c2x, c2z) - terrain->getVertex(c2x, c2z));
+		if (over < 0.05f)
+			return false;
+	}
 	if (!down->slopedWater)
 		return true;
 	// (a sloped river's own course below, all water, reaching flat water no higher than the drop's
@@ -200,12 +243,27 @@ float WaterLevelAtCorner(const Terrain* terrain, int x, int z, float level)
 	return n ? sum / n : level;
 }
 
+// a sloped river's surface at a corner as drawn: inside it, water all round the corner, never under
+// its bed (where the bed rises to the surface across a steep stream, its water had faded out there
+// in a straight line, the stream cut in two, the user's play test 15 of 17.9, 2026-12-07: "Lots of
+// problems")
+static float SlopedCornerLevel(const Terrain* terrain, int cx, int cz, float s)
+{
+	for (int k = 0; k < 4; k++) {
+		const int ax = cx - 1 + (k & 1), az = cz - 1 + (k >> 1);
+		const TerrainTile* a = terrain->getTile(ax, az);
+		if (!a || !a->fullOfWater || SlopedStepTile(terrain, ax, az))
+			return s;
+	}
+	return std::max(s, terrain->getVertex(cx, cz) + 0.2f);
+}
+
 float TileWaterCorner(const Terrain* terrain, int tx, int tz, int cx, int cz)
 {
 	const TerrainTile* t = terrain->getTile(tx, tz);
 	if (t && t->slopedWater)
 		if (const float s = terrain->slopedSurfaceAt(cx, cz); s != Terrain::NO_SLOPED_SURFACE)
-			return s;
+			return SlopedCornerLevel(terrain, cx, cz, s);
 	return WaterLevelAtCorner(terrain, cx, cz, t ? t->waterLevel : 0.0f);
 }
 
@@ -247,7 +305,7 @@ float DrawnWaterCorners::corner(int tx, int tz, int cx, int cz) const
 		return own;
 	if (sloped)
 		if (const float s = terrain->slopedSurfaceAt(cx, cz); s != Terrain::NO_SLOPED_SURFACE)
-			return s;
+			return SlopedCornerLevel(terrain, cx, cz, s);
 	return sum / n;
 }
 
