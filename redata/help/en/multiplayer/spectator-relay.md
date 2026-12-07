@@ -24,7 +24,7 @@ When the game starts, the host's computer connects to the relay and puts the gam
 
 **Delay: 120 s** (at first): how far behind the players the spectators see the game. Click it to step through 0, 30, 60, 120, 180, 300 and 600 seconds. With 0 a spectator sees the game live, which the lobby warns about.
 
-The host's computer keeps the game back for that long before it sends anything to the relay. So even whoever runs the relay never sees the game live. When the game ends, the host sends the last minutes at once, and the relay holds them back for the rest of the delay: the spectators see the end too.
+The host's computer keeps the game back for that long before it sends anything to the relay. So even whoever runs the relay never sees the game live. When the game ends, or the host leaves it for the menu, the host sends the last minutes at once, and the relay holds them back for the rest of the delay: the spectators see the end too.
 
 ## Watching
 
@@ -77,6 +77,8 @@ or put the settings into `relay.json` beside it:
   "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4,
   "maxMapMB": 256, "maxModMB": 256, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 ```
+
+`snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
 
