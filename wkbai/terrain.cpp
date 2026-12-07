@@ -1120,6 +1120,7 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 {
 	const int VW = width + 1, VH = height + 1;
 	slopedSurface.assign((size_t)VW * VH, NO_SLOPED_SURFACE);
+	slopedCut.assign((size_t)VW * VH, 0.0f);
 	// per vertex: the distance to the nearest sloped course and that waterway's half width
 	std::vector<float> nearest((size_t)VW * VH, 1e30f), halfWidth((size_t)VW * VH, 0.0f);
 	int ways = 0;
@@ -1211,8 +1212,11 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 					for (int dx = -1; dx <= 0 && !byLake; dx++)
 						if (const Tile* t = getTile(vx + dx, vz + dz))
 							byLake = t->fullOfWater && !t->slopedWater;
-				if (!byLake)
+				if (!byLake) {
+					const float was = slopedSurface[k];
 					slopedSurface[k] = std::min(slopedSurface[k], getVertex(vx, vz) - 0.05f);
+					slopedCut[k] = was - slopedSurface[k];
+				}
 			}
 	// the tiles within the half width (and half a tile) of a course: the mean of their corners
 	tileLevel.assign((size_t)width * height, NO_SLOPED_SURFACE);

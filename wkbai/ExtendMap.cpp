@@ -220,12 +220,19 @@ uint64_t MapSeed(const Terrain& map)
 static void CopySlopedSurface(const Terrain& map, Terrain& ext, int n)
 {
 	ext.slopedSurface.clear();
+	ext.slopedCut.clear();
 	if (map.slopedSurface.empty())
 		return;
 	ext.slopedSurface.assign((size_t)(ext.width + 1) * (ext.height + 1), Terrain::NO_SLOPED_SURFACE);
+	// (and how far it was lowered to the ground at each, for drawing: Terrain::slopedCut)
+	if (map.slopedCut.size() == map.slopedSurface.size())
+		ext.slopedCut.assign(ext.slopedSurface.size(), 0.0f);
 	for (int z = 0; z <= map.height; z++)
-		for (int x = 0; x <= map.width; x++)
+		for (int x = 0; x <= map.width; x++) {
 			ext.slopedSurface[(size_t)(z + n) * (ext.width + 1) + (x + n)] = map.slopedSurface[(size_t)z * (map.width + 1) + x];
+			if (!ext.slopedCut.empty())
+				ext.slopedCut[(size_t)(z + n) * (ext.width + 1) + (x + n)] = map.slopedCut[(size_t)z * (map.width + 1) + x];
+		}
 }
 
 std::shared_ptr<WaterDesign> ShiftedDesign(const std::shared_ptr<WaterDesign>& design, int W, int H, int n)
