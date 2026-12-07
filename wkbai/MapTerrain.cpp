@@ -3211,8 +3211,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						if (nd[k] > 1.5f && nd[k] <= nw[k] && g.v[k] > ns[k] - 0.3f && g.v[k] - (ns[k] - 0.3f) <= 1.0f) {
 							g.v[k] = ns[k] - 0.3f;
 							steepCut++;
-						} else if (nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + 0.3f && ns[k] + 0.3f - g.v[k] <= 3.0f) {
-							g.v[k] = ns[k] + 0.3f;
+						} else if (const float up = nw[k] >= 3.0f ? 0.3f : 0.05f; // (a narrow stream, under 6 m: at its edge, else its water between
+							// the corners had shrunk to a chain of blobs, the stream at (1270, 496) 4 m wide)
+							nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + up && ns[k] + up - g.v[k] <= 3.0f) {
+							g.v[k] = ns[k] + up;
 							steepBank++;
 						}
 					}
