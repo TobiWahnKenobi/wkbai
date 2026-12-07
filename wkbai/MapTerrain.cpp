@@ -1607,6 +1607,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	Grid cliffSd, cliffTop, cliffFoot;
 	int cliffEdgeVertices = 0;
 	int coastCliffCut = 0;
+	int basinKept = 0; // (vertices of a lake's basin the erosion had filled, put back)
 	Grid stackTop; // the coasts' sea stacks, kept after the erosion
 	int coastStacks = 0, shoreHeaps = 0;
 	// 1. the base: the imported source layer, blended
@@ -2134,12 +2135,29 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		const float hyd = Num(er, "hydraulic", 1.0f), th = Num(er, "thermal", 1.0f), talus = Num(er, "talusDeg", 38);
 		if (th > 0)
 			Thermal(g, (int)std::lround(12 * th), talus, 0.5f);
+		// a basin with water keeps the floor it was carved to: the droplets settle their load in
+		// any pit (up to maxFillM, 8 m) and had filled the lake's 8 m bowl to its spill height, a
+		// flat pan 0.4 m deep under the water whose shore crossed the tiles in right angles as the
+		// weather moved the level (play test 15 on 3 Player Fallen City, items 2 and 18)
+		const std::vector<float> beforeErosion = g.v;
 		if (hyd > 0) {
 			const int drops = (int)std::min<double>(4e6, gw * (double)gh * Num(er, "dropsPerVertex", 0.9f) * std::min(hyd, 2.0f));
 			Hydraulic(g, drops, seed * 977u + 3, hyd, Num(er, "maxCutM", 10), Num(er, "maxFillM", 8), hasSea ? sea : -1e9f);
 		}
 		if (th > 0)
 			Thermal(g, (int)std::lround(4 * th), talus + 4, 0.4f);
+		for (const Feature& f : feats) {
+			if (f.kind != "basin" || !f.j.contains("water") || !f.j["water"].is_number()) continue;
+			const float level = f.j["water"].get<float>();
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (beforeErosion[i] >= level || g.v[i] <= beforeErosion[i]) continue;
+					if (AreaSd(f.shape, f.warped(m.pos(x, z))) >= 0) continue;
+					g.v[i] = beforeErosion[i];
+					basinKept++;
+				}
+		}
 	}
 	timing["erosion"] = Ms(t1);
 	// the coasts' cliffs again: the erosion had settled them to its talus angle
@@ -2972,6 +2990,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		// 0.3 m; a bank under a lake or the sea: its surface, as the land now floods): the level of a
 		// lake or the sea carried upstream had held rivers 2-12 m above land lower than it but cut
 		// off from it (behind a lake's rim, behind the coast), a raised ribbon; then falling again
+		std::vector<float> incise(n, 0.0f); // (m the channel is cut below its bed, per course point)
 		{
 			const float out = wr.width / 2 + 2;
 			for (size_t i = 0; i < n; i++) {
@@ -2985,7 +3004,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					return std::max(g.sample(m.vx(p.x), m.vz(p.z)), lk);
 				};
 				const float bankLow = std::min(bankAt(a), bankAt(b));
-				sm[i] = std::min(sm[i], std::max(bankLow + 0.3f, bed[i] + 0.12f));
+				// a course across a steep slope (its bed above the land falling away on one side: a
+				// stream down a hillside or along an escarpment's edge): the channel cut down into the
+				// slope (incised) so the water stays within its banks, held 0.3 m over the lower bank at
+				// most. It had stood on its bed 2-5 m over that bank, drawn as slabs hanging over the
+				// edge (play test 15 on 3 Player Fallen City: "Why does the water go over the edge?").
+				// At most 10 m (a short gorge); the lip pass below lowers the ground under the course to the water.
+				// (the land 3 m further out too: on an escarpment's edge the ground falls 10 m within 10 m,
+				// and the bank alone had left the water 3-4 m over it)
+				const V2 a2 = wr.c[i] + Perp(tan) * (out + 3), b2 = wr.c[i] - Perp(tan) * (out + 3);
+				const float target = std::min(bankLow, std::min(bankAt(a2), bankAt(b2)) + 0.5f) + 0.3f;
+				if (target < bed[i] + 0.12f)
+					incise[i] = std::max(incise[i], std::min(bed[i] + 0.12f - target, 10.0f));
+				sm[i] = std::min(sm[i], std::max(target, bed[i] + 0.12f - incise[i]));
 			}
 			for (size_t i = 1; i < n; i++)
 				if (lakeLevel(i) < -1e29f)
@@ -3081,7 +3112,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						const int x0 = (int)std::floor(m.vx(p.x)), z0 = (int)std::floor(m.vz(p.z));
 						// never below half a metre under this river's own carved bed (where rivers share
 						// a course, the lowering had fed on itself: a pit 11 m deep)
-						const float floorM = wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f;
+						// (an incised stretch: its cut, to 0.6 m under the water)
+						const float inc = std::max(incise[i], incise[i + 1]);
+						const float floorM = inc > 0.0f ? std::min(wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f, want - 0.45f)
+							: wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f;
 						for (int dz = 0; dz <= 1; dz++)
 							for (int dx = 0; dx <= 1; dx++) {
 								const int x = x0 + dx, z = z0 + dz;
@@ -3420,6 +3454,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["heightScale"] = scale;
 	out["raisedByM"] = raisedBy;
 	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
+	if (basinKept) out["basinFloorKeptVertices"] = basinKept;
 	if (cliffEdgeVertices) out["coastCliffEdgeVertices"] = cliffEdgeVertices;
 	if (coastStacks) out["coastStacks"] = coastStacks;
 	// the stacks' footprint as a mask, layers/stacks.png, for a ground rule {"mask": "stacks"} to paint
