@@ -55,6 +55,13 @@ game's files: it stores and forwards packets. One relay carries many games, each
 one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
 or `--port`, `--bind`, `--key`, `--config`.
 
+Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own (with the system's
+packages, `-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) on
+Linux x86_64 and arm64 and macOS arm64 and x86_64, checks it links to the system's libraries
+only and starts, and keeps each as a download (the run's artifacts `wkbai-relay-<os>-<arch>`,
+with LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS x86_64 job
+runs on `macos-15-intel`: `macos-13` is retired (its jobs waited 24 h and were cancelled).
+
 **The host** (`ServerRelay.cpp`): with **Allow spectators** on and **Spectators: through the
 relay** (`spectatorMode` 1), the host of a lockstep game connects out to the relay
 (wkconfig.json `spectatorRelay`, Options > Online) when the game starts, so it needs no open port
@@ -413,5 +420,5 @@ a host and a guest, spectators):
   the old spectator to join again ("the spectator relay lost the host for a moment"); a new
   spectator watches; the players' game never stops, and the relay never ends the game.
 
-Not covered by a test yet: a relay built on Linux or macOS (the code is portable; only Windows was
-built).
+Not covered by a test yet: the relay tests on Linux or macOS (they drive wkbai, which is built on
+Windows only); there the relay is only built and started (`build-relay.yml`).
