@@ -23,7 +23,7 @@ With **King Piece** on in the lobby, each player also gets a **king**, who stand
 
 A battle without an economy: armies bought before the game fight for flags.
 
-- **The army:** in the lobby's *Army Enlistment* tab each player spends **Resource Points** (2500 by default) on companies of his alignment ([Army Enlistment](help:ui/frontend/skirmish/army)). At the start everything but your Manor is removed and your companies muster round it.
+- **The army:** in the lobby's *Army Enlistment* tab each player spends **Resource Points** (2500 by default) on companies of his alignment ([Army Enlistment](help:ui/frontend/skirmish/army)). At the start everything but your Manor is removed and your companies muster round it and form up in column.
 - **Food:** you start with *Valhalla Mode Food* (20,000 by default) for your army's upkeep; there are no farms to make more.
 - **Lives:** with *Unit Lives* set, a slain soldier comes back as a reinforcement at your Manor's muster points while he has lives left. *Infinite* (the default) brings everyone back.
 - **Flags:** the map has capturable flags (4 by default). [Capture](../commands/capture.md) one by bringing a unit next to it. Each flag you hold adds its victory points to your score every second.
