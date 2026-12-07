@@ -1493,8 +1493,16 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 		const float drown = floodCoverTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(rw, rh) - 1), 0)).r * saturate((WeatherParams.z - 0.05) * 4);
 		Pos.y = lerp(Pos.y, min(Pos.y, ground - 0.3), drown);
 	}
-	else if (output.Flood == 0) // (the water's own, risen: FloodShore)
+	else if (output.Flood == 0) { // (the water's own, risen: FloodShore)
 		output.Flood = 0.25 * saturate((weatherRise - 0.05) * 4);
+		// (a sloped river's corner beside the flood's land, held under the ground there as beside
+		// dry land until the flood comes: the hold below is never reached by the water's own
+		// corners, and a rapids sheet half a metre to a metre up had ended at its tiles' sides in the
+		// air, steps and tongues at its foot, the play test 15 of 17.9, 2026-12-07: "a straight hard
+		// edge ... at one end of a rapids sheet")
+		if (pin == 2 && slopedShare > 0 && (WeatherParams.z <= 0.05 || weatherRise <= 0.05))
+			Pos.y = lerp(Pos.y, min(Pos.y, ground - 0.05), saturate(slopedShare * 2));
+	}
 	// (and only water that rises: the sea's corners beside flooded land had been let go in the rain,
 	// the sea out to its tiles' sides over the beach, steps along the coast)
 	else if (pin == 2 && (WeatherParams.z <= 0.05 || weatherRise <= 0.05))
@@ -2541,7 +2549,16 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// Not its flat colour bands and cut-out edges: the streaks are the surface's slopes, lit,
 	// reflecting and refracting as the rest of the water (the user: "realistical, not
 	// stylized"), with a finer, faster chop over them.
-	float2 dn = downstream / max(length(downstream), 1e-4);
+	// (the flow map's own way down to where it all but ends: beside dry tiles the filter only
+	// shortens it, it does not turn it. Blended to the channel's way below half its length as the
+	// ripples above, it passed through nothing at a bank, where BuildRiverField's way points up
+	// the stream or across it, and the streaks smeared along it wound into a swirl beside the
+	// bank's straight edge, the play test 15 of 17.9, 2026-12-07: "a straight hard edge with a
+	// swirl beside it at one end of a rapids sheet". The channel's way turned to the flow's side
+	// first, so the blend never passes through nothing.)
+	const float2 fway = fdir / max(fl, 1e-4);
+	float2 dn = lerp(dot(along, fway) < 0 ? -along : along, fway, smoothstep(0.0, 0.05, fl));
+	dn /= max(length(dn), 1e-4);
 	const float RAPID_SPEED = 5.0, RAPID_CYCLE = 2.0, RAPID_SMEAR = 0.6; // (finer and shorter: the user, play test 7: "a bit finer/higher res ... the one very long looks too long") // units a second; seconds; units
 	float rclk = FlowClock() * WaterFlowParams.x;
 	float rp0 = frac(rclk / RAPID_CYCLE), rp1 = frac(rclk / RAPID_CYCLE + 0.5);
@@ -4574,8 +4591,8 @@ static void CornerDbg(const WaterPins& pins, int vx, int vz, float w, char kind,
 	const bool cut = p == 1 && r > g - 0.05f; // (held under the ground the flood stands over)
 	if (p == 1)
 		r = std::min(r, g - 0.05f);
-	char buf[64];
-	snprintf(buf, sizeof(buf), " %c%.2f(p%d s%d%s g%.2f)", kind, r, p, share, cut ? " CUT" : "", g);
+	char buf[96];
+	snprintf(buf, sizeof(buf), " %c%.2f(p%d s%d%s g%.2f d%.2f)", kind, r, p, share, cut ? " CUT" : "", g, pins.terrain->getDrawnVertex(vx, vz));
 	(*g_cornerDbg)[{ vx, vz }] += buf;
 }
 
