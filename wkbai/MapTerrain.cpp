@@ -1935,7 +1935,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
 					cliffSd.at(x, z) = sd;
 					cliffTop.at(x, z) = sea + cliffHeight * hv * cw * (1 - coveLow);
-					cliffFoot.at(x, z) = sea - 0.5f;
+					// (under the lowest water: the ebb of a spring tide in a drought, about 2.5 m; at
+					// 0.5 m a pale ledge stood dry along every cliff at low water, the sea cut straight
+					// round it, and a sea fall landed on it: the user's play test 17, heat 4 and flood 10)
+					cliffFoot.at(x, z) = sea - 3.0f;
 				}
 				if (cliffHeight > 0 && sd <= 0 && -sd < cliffBack) {
 					// behind the cliff: raised to the cliff's height, falling back to the land inland
@@ -1948,7 +1951,9 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					cliffMin.at(x, z) = std::max(cliffMin.at(x, z), lift);
 				}
 				if (sd > 0) {
-					const float floorH = sea - 0.5f - depth * Smooth(0, shelf, sd);
+					// (a cliff's foot 3 m under the sea, the extra 2.5 m gone by the shelf's end: the open
+					// sea's floor as deep as before, so the land isn't raised to keep it above 0)
+					const float floorH = sea - 0.5f - (cliff ? 2.5f * (1.0f - Smooth(0, shelf, sd)) : 0.0f) - depth * Smooth(0, shelf, sd);
 					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd) * endFade);
 					// a cliff's foot kept after the erosion (which had worn the cliffs down to slopes)
 					if (cliff && sd > 2 && endFade > 0.99f) cliffMax.at(x, z) = std::min(cliffMax.at(x, z), floorH);

@@ -1850,7 +1850,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 							const float cx = 0.5f * (x0 + x1), cz = 0.5f * (z0 + z1), half = 0.5f * (x1 - x0) + 0.5f;
 							const float rim = 0.75f + 0.35f * std::clamp(0.5f + 0.5f * Fbm(vx / 3.0f, vz / 3.0f, 2, seed ^ 0x70617463u), 0.0f, 1.0f);
 							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1
-								&& (std::hypot(vx - cx, vz - cz) <= std::max(1.0f, half * rim));
+								&& (dm::hypot(vx - cx, vz - cz) <= std::max(1.0f, half * rim));
 							if (inner) { if (allowed(v, g)) vg[v] = (int16_t)g; }
 							else if (ring && L.dist[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g] > 1) {
 								const int nb = L.next[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g];
