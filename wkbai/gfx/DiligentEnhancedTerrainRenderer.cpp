@@ -85,6 +85,11 @@ Texture2D<float> bankCutTexture;
 Texture2D<float> coastTexture; // per tile: the distance to the land in quarter tiles / 255 (BuildCoastDistance; the sea's ice)
 Texture2D riverTexture; // the rivers' coordinates, 4 texels per tile (BuildRiverField)
 Texture2D<float> riverWidth; // and their half width
+// The rivulets over a lake's bed (BuildRivulets), 4 texels per tile: r the distance to the nearest
+// one / 4 m (1: none within 4 m), g 1 where the tile corner at the texel block's corner is a lake's
+// only (no river, no sea round it: VS_Lake, a dry spell)
+Texture2D<float2> rivuletTexture;
+Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
 Texture2D sceneTexture; // the frame behind the water, for its refraction and reflections (from Low)
 Texture2D<float> depthTexture; // its depth, for the reflections' rays
 Texture2D rtReflectTexture; // the ray-traced reflections of the flat water (WaterMode.w; DiligentRayShadows)
@@ -718,6 +723,7 @@ void RegionsAtTexel(float2 xz, out float4 r0, out float4 r1)
 // the tide's map at a point, bilinear (the high water's level from the nearest tiles that have one;
 // TideMapCover: their share of the four, 0 a tile out from the last, for a fade)
 static float TideMapCover = 0;
+static float TideMapMost = 0; // (and the largest factor of the four)
 float2 TideMapAt(float2 xz)
 {
 	float2 g = xz / 5 + TessParams.w - 0.5;
@@ -727,6 +733,7 @@ float2 TideMapAt(float2 xz)
 	float2 a = tideTexture.Load(int3(clamp(i, 0, last), 0)), b = tideTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0));
 	float2 c = tideTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)), d = tideTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0));
 	float factor = lerp(lerp(a.x, b.x, f.x), lerp(c.x, d.x, f.x), f.y);
+	TideMapMost = max(max(a.x, b.x), max(c.x, d.x));
 	// (none beyond the playable map: fading out over 150 units outside it, so the water out there
 	// stays at the map's level and meets the far sea, drawn at it, without a step, and Extend
 	// map's sea floor, often only a metre or two deep, never falls dry: a rectangular sand bank
@@ -734,6 +741,7 @@ float2 TideMapAt(float2 xz)
 	if (FarArea.x > 0) {
 		float2 outside = max(-xz, xz - FarArea.xy);
 		factor *= 1 - smoothstep(0, 150, max(max(outside.x, outside.y), 0));
+		TideMapMost *= 1 - smoothstep(0, 150, max(max(outside.x, outside.y), 0));
 	}
 	float4 hw = float4(a.y, b.y, c.y, d.y);
 	float4 has = step(-1e29, hw);
@@ -756,6 +764,38 @@ float TideAt(float2 xz)
 	float4 r0, r1;
 	RegionsAtTexel(xz, r0, r1);
 	return TideMapAt(xz).x * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
+}
+
+// The tide at a corner of the water's quads: by the largest share of the tiles round it (reach 1:
+// the four it touches; 2: the sixteen out to a tile beyond, for a ring round the water). Bilinear
+// between the tiles' centres, a corner of the sea beside land had taken half its tide or less, and
+// a ring's corners on the land none: at low water they had stayed up at the high water's mark, a
+// strip of water along the cliffs and a notch in the sea where a fall lands, the user's play test 17
+// of 17.9, 2026-12-08, drought: "the water surface stops in a straight-sided notch")
+// (only the tiles whose high water lies at the corner's own level: a river's lip over a sea fall
+// keeps its level whatever the sea at the foot of the cliff does)
+float TideAtCorner(float3 pos, int reach)
+{
+	if (TideParams.x <= 0)
+		return 0;
+	const float2 xz = pos.xz;
+	const int2 v = (int2)round(xz / 5 + TessParams.w);
+	const int2 last = (int2)TessGrid.xy - 1;
+	float most = 0;
+	for (int dz = -reach; dz < reach; dz++)
+		for (int dx = -reach; dx < reach; dx++)
+		{
+			const float2 t = tideTexture.Load(int3(clamp(v + int2(dx, dz), 0, last), 0));
+			if (abs(t.y - pos.y) < 0.6)
+				most = max(most, t.x);
+		}
+	if (FarArea.x > 0) {
+		float2 outside = max(-xz, xz - FarArea.xy);
+		most *= 1 - smoothstep(0, 150, max(max(outside.x, outside.y), 0));
+	}
+	float4 r0, r1;
+	RegionsAtTexel(xz, r0, r1);
+	return most * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
 }
 
 // the water's level up (flood) or down (drought), and its ice; and the tide (TideAt)
@@ -1462,18 +1502,25 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	}
 	// (a dry spell never takes a river below a trickle, 0.25 m: its shallow streams had broken
 	// into pools and stopped short of a fall's lip, the user's play test 9 of 17.9, 2026-12-01)
-	if (weatherRise < 0)
-		// (over the ground as drawn: the tessellated bed, smoothed, lies higher than the corners'
-		// own, and a stream sunk by its raw depth had stopped short of a sea fall's lip, a dry
-		// gap in it, the user's play test 12 of 17.9, 2026-12-05: "Gap in river")
-		weatherRise = max(weatherRise, -max(min(Depth, Pos.y - ground) - 0.25, 0));
+	// (over the ground as drawn: the tessellated bed, smoothed, lies higher than the corners'
+	// own, and a stream sunk by its raw depth had stopped short of a sea fall's lip, a dry
+	// gap in it, the user's play test 12 of 17.9, 2026-12-05: "Gap in river")
 	// (a river, the flow map's alpha, sinks 0.3 m at most: a full metre down its flat reaches while
 	// its sloped ones kept their level had left a dry stretch of bed just above a sea fall's lip)
+	// (both a river's only, by its share: a lake's level sinks as a whole, its shoals coming out as
+	// islands; held a trickle over each shoal's ground, the lake's surface had bulged up over them
+	// as the rest of it sank, the user's play test 17 of 17.9, 2026-12-08, drought: "mountains of
+	// water")
+	// (a lake's corner: every water tile round it the lake's, rivuletTexture's g; by the flow map's river
+	// share, which fades out over a few tiles into the lake, a stream's last tiles had sunk with the
+	// lake and broken into pools short of it)
 	if (weatherRise < 0) {
 		uint fw, fh;
-		flowTexture.GetDimensions(fw, fh);
-		const float river = flowTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(fw, fh) - 1), 0)).a;
-		weatherRise = max(weatherRise, lerp(weatherRise, -0.3, river));
+		rivuletTexture.GetDimensions(fw, fh);
+		const float lakeCorner = rivuletTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5) * 4, 0, int2(fw, fh) - 1), 0)).g;
+		const float river = max(1 - lakeCorner, saturate(slopedShare * 2));
+		const float trickle = max(max(weatherRise, -max(min(Depth, Pos.y - ground) - 0.25, 0)), -0.3);
+		weatherRise = lerp(weatherRise, trickle, river);
 	}
 	// (and no higher than the ground at the edge of the water drawn round it holds, backwaterTexture's
 	// b: risen over a stream's low banks where no flood land lies beside it, the water had ended at
@@ -1489,7 +1536,7 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// its own; risen by its own rules too it had stood over the flood beside it in steps)
 	if (!ring && floodFloor > -1e29)
 		weatherRise = lerp(max(weatherRise, floodFloor - Pos.y), max(floodFloor - Pos.y, 0), slopedShare);
-	const float rise = weatherRise + TideAt(Pos.xz);
+	const float rise = weatherRise + TideAtCorner(Pos, ring ? 2 : 1);
 	Pos.y += rise;
 	// a pinned corner stays under the ground as the water rises (beside land that floods, only
 	// until the flood rises over it)
@@ -2434,8 +2481,9 @@ float RiverNoise(float2 uv)
 // the waves are there (the regions' heights by the wind, WaveGain); a shore in the lee, or a calm,
 // only a thin lap at the waterline. Without the wind as before (1, 1). The user's play test of
 // 2026-11-28: the shore waves had run in on every shore, whatever the wind.
-float2 ShoreSurf(float2 base, float2 tuv)
+float2 ShoreSurf(float2 base, float2 tuv, out float2 wayOut)
 {
+	wayOut = WindParams.z > 0 ? WindParams.xy : float2(0.8, 0.6);
 	if (WaveRegions[0].w <= 0)
 		return float2(1, 1);
 	float4 r0 = waveRegions0.Sample(inpSampler, tuv), r1 = waveRegions1.Sample(inpSampler, tuv);
@@ -2452,6 +2500,8 @@ float2 ShoreSurf(float2 base, float2 tuv)
 	float2 g = float2(coastTexture.Sample(inpSampler, tuv + float2(du, 0)) - coastTexture.Sample(inpSampler, tuv - float2(du, 0)),
 		coastTexture.Sample(inpSampler, tuv + float2(0, dv)) - coastTexture.Sample(inpSampler, tuv - float2(0, dv)));
 	float facing = dot(g, g) > 1e-8 && dot(way, way) > 1e-6 ? dot(normalize(way), -normalize(g)) : 0;
+	if (dot(way, way) > 1e-6)
+		wayOut = way;
 	float exposed = smoothstep(-0.05, 0.5, facing);
 	float strength = saturate(height) * (0.6 + 0.4 * saturate(height - 1));
 	return float2(exposed * strength * 1.15, lerp(0.25, 1, exposed * saturate(height)));
@@ -2642,7 +2692,13 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
 	// slope they had read as bands across the stream, rings where it widened; the user, play test
 	// 6 of 17.9: "not some indication of flow")
-	float rapidShare = sloped;
+	// (not where the flow turns within a few metres, in the pool at a fall's or a rapid's foot: the
+	// streaks along it had curled into white arcs there, the user's play test 17 of 17.9, 2026-12-08,
+	// flood: "a swirl at the foot of the fall"; the turn per world unit from the pixel derivatives,
+	// out from a radius of 8 units down to 5)
+	const float flowTurn = (length(ddx(dn)) + length(ddy(dn))) / max(length(ddx(base)) + length(ddy(base)), 1e-4);
+	const float unswirled = saturate((0.2 - flowTurn) / 0.075);
+	float rapidShare = sloped * unswirled;
 	riverDetail = lerp(riverDetail, rapidRipple * lerp(0.45, 1.1, rapids), rapidShare); // (gentle water: fainter streaks)
 	float2 seaDetail = detail * 0.3 + fine * 0.22;
 	float2 slope = lerp(seaDetail, riverDetail, river * (1 - sea)); // (the river's carried streaks not out in the sea: the swirl off its mouth)
@@ -2687,7 +2743,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// foam: streaks on the highest crests, broken up by value noise in three octaves, its
 	// coordinates warped by a slower noise and drifting with the wind: nothing repeats (the
 	// ripple map had, every 24 units, and its shapes showed again and again over a wide sea)
-	float2 drift = float2(0.8, 0.6) * GrassParams.z * 0.6;
+	// (downwind, as fast as the wind blows: drifting one way whatever the wind, the foam had not
+	// followed it, the user's play test 17 of 17.9, 2026-12-08: "The coastal foam animation does
+	// not follow the wind or the waves")
+	const float2 windWay = WindParams.z > 0 && dot(WindParams.xy, WindParams.xy) > 1e-6 ? normalize(WindParams.xy) : float2(0.8, 0.6);
+	float2 drift = windWay * GrassParams.z * (WindParams.z > 0 ? 0.25 + 1.6 * WindParams.z : 0.6);
 	float2 wp = base - drift + (ValueNoise2(base / 31 + GrassParams.z * 0.02) - 0.5) * 14;
 	float fbm = ValueNoise2(wp / 7.0).x * 0.55 + ValueNoise2(wp / 3.1 + 5.3).y * 0.3 + ValueNoise2(wp / 1.3 + 9.7).x * 0.15;
 	// lacy edges from two fine layers of the ripple map (too small to show a pattern)
@@ -2695,7 +2755,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		+ saturate(length(normalTexture.Sample(cloudSampler, wp * 0.47 + 0.3).xy - 0.5) * 3) * 0.4;
 	float noise = saturate((fbm - 0.22) * 1.9) * lerp(0.35, 1.25, lace);
 	// (more of it in some stretches than others, by a slow noise: no regular pattern)
-	float foamPatch = smoothstep(0.25, 0.75, ValueNoise2(base / 45 - float2(0.8, 0.6) * GrassParams.z * 0.015 + 9.7).y);
+	float foamPatch = smoothstep(0.25, 0.75, ValueNoise2(base / 45 - windWay * GrassParams.z * 0.015 + 9.7).y);
 	// (the crests foam at a height that varies by region too, so the rows of whitecaps differ)
 	float crestAt = lerp(0.66, 0.82, ValueNoise2(base / 57 + 3.3).x);
 	// (whitecaps and surf at sea only: a lake laps at its shore)
@@ -2703,14 +2763,32 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
 	// (with the lobby's wind: on the shores the waves run onto, as strong as they are, ShoreSurf)
-	float2 surfBy = ShoreSurf(base, tuv);
-	float surf = saturate((sin(depth * 3 + GrassParams.z * 1.6) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * surfBy.x;
+	float2 waveWay;
+	float2 surfBy = ShoreSurf(base, tuv, waveWay);
+	waveWay = normalize(waveWay + 1e-5);
+	// (the bands run in with the waves: along their way too, so where the waves come in at a slant
+	// the bands slant and run along the shore with them, and they break into patches carried with
+	// the waves; bands along the depth's contours alone had stood in place as straight lines, the
+	// user's play test 17 of 17.9, 2026-12-08: "The coastal foam animation does not follow the wind
+	// or the waves")
+	const float surfT = GrassParams.z * 1.6;
+	const float surfPhase = depth * 3 + surfT - dot(base, waveWay) * 0.35;
+	const float surfPatch = smoothstep(0.15, 0.85, ValueNoise2((base - waveWay * GrassParams.z * 1.1) / 9 + 4.1).x * 0.7 + ValueNoise2((base - waveWay * GrassParams.z * 1.4) / 3.3 + 1.7).y * 0.3);
+	float surf = saturate((sin(surfPhase) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * surfBy.x * lerp(0.25, 1, surfPatch);
 	// (on a ring the water fades out by its outline, ShoreMask, often before the ground comes up to
 	// it: the swash and the banks' foam by the depth alone had shown only where the ground did, in
 	// dashes along a bank, the rest of its waterline bare, play test 14: "Staircases of a new
 	// kind". There the foam keeps to the faded edge too, as if the ground rose to it.)
 	const float edgeDepth = input.Flood < -0.5 ? min(depth, max(ShoreMask(input.World) - 0.55, 0) * 1.2) : depth;
-	float swash = smoothstep(0.25, 0.0, edgeDepth) * surfBy.y;
+	// the waterline laps: it runs up and back with the waves, by a noise carried with them, so it is
+	// never the depth's smooth contour (the user's play test 17 of 17.9, 2026-12-08: "Add noisy,
+	// animated blending to the shoreline so it is not a perfect line, for both the foam and the
+	// water"). How far the water draws back from the ground's line, 0 to 0.2 m of depth; the swash
+	// foam rides on the new line.
+	const float lapNoise = ValueNoise2((base - waveWay * GrassParams.z * 0.9) / 2.3 + 3.7).x * 0.6 + ValueNoise2((base + waveWay.yx * GrassParams.z * 0.4) / 0.9 + 8.1).y * 0.4;
+	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * 1.1 - dot(base, waveWay) * 0.35 + lapNoise * 4);
+	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + 0.17 * lapRun * lapNoise) * (1 - sloped) : 0;
+	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y;
 	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
@@ -2756,6 +2834,9 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	}
 	riverCrest *= tight * saturate(rf.y / 0.8);
 	riverCrest *= 1 - sloped; // (not on a sloped river: lone crests read as white stickers on its streaks)
+	// (nor on the risen water of a flood: white flecks scattered over the still brown water, the user's
+	// play test 17 of 17.9, 2026-12-08, flood 5)
+	riverCrest *= 1 - saturate((WeatherParams.z - 0.05) * 2);
 	float riverFoam = max(bankFoam, riverCrest) * river;
 	// rapids: streaks of white water carried down with the current, all white where it is steepest
 	// (the streaks of the rapids' ripples, in the flow's frame: white where they rise)
@@ -2763,7 +2844,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
 	// (in streaks, the clearer water between them even where steepest: all white over a steep
 	// stretch, it had read as a flat milky sheet)
-	riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.68, 0.42, rapids)) * 3.5) * rapids * 0.95 * saturate(depth / 0.15));
+	riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.68, 0.42, rapids)) * 3.5) * rapids * 0.95 * saturate(depth / 0.15) * lerp(0.3, 1, unswirled));
 	// (and white water where the rapids break, their steepness changing sharply over a few metres:
 	// at the lip, the foot and every step between, where the sheet's slope turns at a tile's edge
 	// and had shown a dark seam or a gap, the user's play test 13 of 17.9, 2026-12-05: "Can we have
@@ -2773,7 +2854,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		const float2 rg = float2(rapidsTexture.Sample(inpSampler, ruv + float2(rh.x, 0)).r - rapidsTexture.Sample(inpSampler, ruv - float2(rh.x, 0)).r,
 			rapidsTexture.Sample(inpSampler, ruv + float2(0, rh.y)).r - rapidsTexture.Sample(inpSampler, ruv - float2(0, rh.y)).r);
 		const float breaking = saturate(length(rg) * 3.0 - 0.15) * sloped;
-		riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.62, 0.3, breaking)) * 3.0) * breaking * saturate(depth / 0.1));
+		riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.62, 0.3, breaking)) * 3.0) * breaking * saturate(depth / 0.1) * lerp(0.3, 1, unswirled));
 	}
 	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * saturate(input.Flood * 2 - 1));
 	// what the waves reflect: the frame along the ray (bent by the waves, less by the ripples),
@@ -2798,6 +2879,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// over ground lower than the smooth surface, had kept it opaque in steps along the bank)
 	clear = lerp(clear, max(clear, 0.92 * smoothstep(0.0, 0.4, min(depth, max(input.World.y - SmoothHeight(base), 0)))), WeatherParams2.y * FreshShare(river, input.World));
 	float alpha = saturate(clear + mirror * 0.25 + glint + foam) * FloodShore(input.Flood, depth, input.World);
+	alpha *= smoothstep(lap * 0.6, lap + 0.02, edgeDepth + 0.02 * (1 - step(1e-4, lap)));
 	// a sloped river reads as running water however thin (a stream 0.3 m deep over a grass bed had
 	// been nearly clear: the stream in pieces), soft only right at its waterline
 	// (and out by the flood's fade as all water: past it the risen rapids had stayed, their quads
@@ -3176,7 +3258,12 @@ float3 TideGround(float3 albedo, float3 pos)
 		return albedo;
 	float4 r0, r1;
 	RegionsAtTexel(pos.xz, r0, r1);
-	float level = tm.y + tm.x * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
+	// (the water's level now by the largest share of the tiles round the point, as the water's own
+	// corners take it, TideAtCorner: by the share filtered between the tiles' centres, on a cliff
+	// that falls into the sea it had lain near the high water's mark, and the wet band just above
+	// the water had drawn a dark zigzag line along the cliff there at low water, the user's play test
+	// 17 of 17.9, 2026-12-08, drought)
+	float level = tm.y + TideMapMost * RegionValue(r0, r1, TideLevel[0], TideLevel[1]);
 	float above = pos.y - level;
 	// (the flats on the tidal water's own tiles only: the land beside it gets the wet band)
 	float flats = smoothstep(0.08, -0.05, pos.y - tm.y) * saturate(tm.x * 4);
@@ -3201,6 +3288,43 @@ float3 TideGround(float3 albedo, float3 pos)
 	albedo = lerp(albedo, albedo * float3(0.62, 0.72, 0.78), pool * 0.6);
 	if (TerrainPbr != 0)
 		TerrainOrm.g = lerp(TerrainOrm.g, 0.12, TideWet);
+	return albedo;
+}
+
+// The rivulets over a lake's bed in a dry spell (BuildRivulets): a thin run of water, a little wider
+// and narrower by a noise along it, with damp ground either side, glinting as the tide's wet sand
+// (TideWet). Out as the dry spell eases (WeatherParams.z, the water's fall).
+float3 LakeBedRivulets(float3 albedo, float3 pos)
+{
+	const float dry = saturate(-WeatherParams.z / 0.4);
+	if (dry <= 0)
+		return albedo;
+	// (winding: looked up through a slow noise, the course's straight runs between its points bent
+	// a metre or two either way)
+	const float2 warp = (ValueNoise2(pos.xz / 11 + 5.1) - 0.5) * 3.5 + (ValueNoise2(pos.xz / 4.3 + 1.9) - 0.5) * 1.2;
+	const float d = rivuletTexture.Sample(inpSampler, (pos.xz + warp + BlobParams.w) * BlobParams.yz).r * 4;
+	if (d >= 3.9)
+		return albedo;
+	// (ending at the lake's water as it is now: under it, seen through the clear shallows, the run had
+	// gone on as a dark line in the water; down to 0.3 m under its level, where its edge fades out over
+	// the shallows)
+	uint lw, lh;
+	lakeLevelTexture.GetDimensions(lw, lh);
+	const int2 lt = clamp((int2)floor((pos.xz + BlobParams.w) / 5), 0, int2(lw, lh) - 1);
+	const float lakeAt = lakeLevelTexture.Load(int3(lt, 0));
+	const float overWater = lakeAt > -1e29 ? smoothstep(-0.5, -0.3, pos.y - (lakeAt + WeatherParams.z)) : 1;
+	if (overWater <= 0)
+		return albedo;
+	const float wob = ValueNoise2(pos.xz / 5.5 + 2.7).x;
+	// (at least 0.7 m wide: the map's texels are 1.25 m, and a thinner run had broken into dashes)
+	const float core = 0.7 + 0.45 * wob, damp = core + 0.8 + 0.8 * ValueNoise2(pos.xz / 3.1 + 7.3).y;
+	const float water = smoothstep(core, core * 0.4, d) * dry * overWater;
+	const float wet = smoothstep(damp, core, d) * dry * overWater;
+	albedo = lerp(albedo, albedo * 0.78, wet);
+	albedo = lerp(albedo, float3(0.36, 0.42, 0.44) * (0.85 + 0.3 * ValueNoise2(pos.xz / 1.7 + GrassParams.z * float2(0.4, 0.3)).x), water * 0.75);
+	TideWet = max(TideWet, max(wet * 0.5, water));
+	if (TerrainPbr != 0)
+		TerrainOrm.g = lerp(TerrainOrm.g, 0.08, water);
 	return albedo;
 }
 
@@ -3246,6 +3370,7 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 	// branch below returns early
 	tex.rgb = WeatherGround(tex.rgb, input.FragPos, normalize(input.Norm));
 	tex.rgb = TideGround(tex.rgb, input.FragPos);
+	tex.rgb = LakeBedRivulets(tex.rgb, input.FragPos);
 	tex.rgb = RainGround(tex.rgb);
 
 	// The sky light (RenderSettings::skyGI, DiligentClouds): the sun's light with its shadows
@@ -3641,6 +3766,8 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<ITexture> floodCoverMap; // and the flood's cover at each tile corner (FloodCover)
 	RefCntAutoPtr<ITexture> riverField; // the rivers' coordinates (BuildRiverField)
 	RefCntAutoPtr<ITexture> riverWidth; // and their half width
+	RefCntAutoPtr<ITexture> rivuletMap; // the rivulets over the lakes' beds (BuildRivulets)
+	RefCntAutoPtr<ITexture> lakeLevelMap; // and the lakes' levels
 	RefCntAutoPtr<ITexture> heightMap; // the vertex heights, for the tessellated terrain's surface
 	RefCntAutoPtr<ITexture> cornerCutMap; // the vertices' corner-cut weights (Terrain::cornerCutVertex)
 	// the corner-cut weights and, on wkbai's own maps, the tiles' cuts again (the editor changed
@@ -5326,6 +5453,8 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_VS_PS | tessStages, "tideTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverWidth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "rivuletTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "lakeLevelTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		// the dynamic clouds and the sky light (DiligentClouds)
 		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -6044,6 +6173,99 @@ void DiligentEnhancedTerrainRenderer::init()
 	_impl->waterfalls = std::make_unique<DiligentWaterfalls>(dgfx, terrain);
 }
 
+// The rivulets over a lake's bed, for a dry spell (the user's play test 17 of 17.9, 2026-12-08: the
+// lake sunk as a whole left its streams ending at the old shore, "This would look perfect if you
+// could have small rivulets connecting the puddles and the rest of the stream"): each designed
+// river's own course where it runs over the lake's tiles. Their distance in a map of RIVULET_RES
+// texels per tile (r / 4 m, 1: none within 4 m); g: 1 at the block of the texels whose corner is a
+// tile corner of the lake only (no river or sea tile round it), for VS_Lake.
+constexpr int RIVULET_RES = 4;
+static std::vector<uint8_t> BuildRivulets(Terrain* t, const std::vector<uint8_t>& flow, const std::vector<uint8_t>& sea)
+{
+	const int W = (int)t->width, H = (int)t->height, RW = W * RIVULET_RES, RH = H * RIVULET_RES;
+	const float edge = (float)t->edge;
+	auto at = [&](int x, int z) { return (size_t)z * W + x; };
+	auto inside = [&](int x, int z) { return x >= 0 && z >= 0 && x < W && z < H; };
+	auto lake = [&](int x, int z) {
+		if (!inside(x, z))
+			return false;
+		const TerrainTile* n = t->getTile(x, z);
+		return n->fullOfWater && !n->slopedWater && !sea[at(x, z)] && flow[at(x, z) * 4 + 3] < 128;
+	};
+	std::vector<float> dist((size_t)RW * RH, 4.0f);
+	std::vector<uint8_t> vertexLake((size_t)(W + 1) * (H + 1), 0);
+	for (int vz = 0; vz <= H; vz++)
+		for (int vx = 0; vx <= W; vx++) {
+			bool anyLake = false, other = false;
+			for (int dz = -1; dz <= 0; dz++)
+				for (int dx = -1; dx <= 0; dx++) {
+					const int x = vx + dx, z = vz + dz;
+					if (!inside(x, z) || !t->getTile(x, z)->fullOfWater)
+						continue;
+					if (lake(x, z))
+						anyLake = true;
+					else
+						other = true;
+				}
+			vertexLake[(size_t)vz * (W + 1) + vx] = anyLake && !other;
+		}
+	auto stamp = [&](float ax, float az, float bx, float bz) {
+		const float lo_x = std::min(ax, bx) - 4, hi_x = std::max(ax, bx) + 4, lo_z = std::min(az, bz) - 4, hi_z = std::max(az, bz) + 4;
+		const int tx0 = std::max(0, (int)std::floor((lo_x / 5.0f + edge) * RIVULET_RES)), tx1 = std::min(RW - 1, (int)std::ceil((hi_x / 5.0f + edge) * RIVULET_RES));
+		const int tz0 = std::max(0, (int)std::floor((lo_z / 5.0f + edge) * RIVULET_RES)), tz1 = std::min(RH - 1, (int)std::ceil((hi_z / 5.0f + edge) * RIVULET_RES));
+		const float ux = bx - ax, uz = bz - az, len2 = std::max(ux * ux + uz * uz, 1e-6f);
+		for (int tz = tz0; tz <= tz1; tz++)
+			for (int tx = tx0; tx <= tx1; tx++) {
+				const float px = ((tx + 0.5f) / RIVULET_RES - edge) * 5.0f, pz = ((tz + 0.5f) / RIVULET_RES - edge) * 5.0f;
+				const float f = std::clamp(((px - ax) * ux + (pz - az) * uz) / len2, 0.0f, 1.0f);
+				const float d = std::hypot(px - ax - ux * f, pz - az - uz * f);
+				float& o = dist[(size_t)tz * RW + tx];
+				o = std::min(o, d);
+			}
+	};
+	// the rivers' own courses over the lake's bed: the map's water design runs each stream on to
+	// the lake's middle (the user, play test 17 of 17.9, 2026-12-08: "You already HAVE the flow maps
+	// and path of the real river!! ... Use what you have"; a run traced down the bed had curled into
+	// a loop at a mouth on the flat bed)
+	// (one course from each mouth: where two streams join above the lake and run into it at one
+	// place, their courses part again over the bed, and the rivulet had forked there)
+	int traced = 0;
+	std::vector<Vector3> entries;
+	if (const WaterDesign* design = t->waterDesign.get())
+		for (const auto& way : design->waterways) {
+			bool any = false;
+			for (const Vector3& q : way.points)
+				if (lake((int)std::floor(q.x / 5.0f + edge), (int)std::floor(q.z / 5.0f + edge))) {
+					for (const Vector3& e : entries)
+						any = any || std::hypot(e.x - q.x, e.z - q.z) < 20.0f;
+					if (!any)
+						entries.push_back(q);
+					break;
+				}
+			if (any)
+				continue;
+			for (size_t k = 0; k + 1 < way.points.size(); k++) {
+				const Vector3 &a = way.points[k], &b = way.points[k + 1];
+				const int ax = (int)std::floor(a.x / 5.0f + edge), az = (int)std::floor(a.z / 5.0f + edge);
+				const int bx = (int)std::floor(b.x / 5.0f + edge), bz = (int)std::floor(b.z / 5.0f + edge);
+				if (lake(ax, az) || lake(bx, bz)) {
+					stamp(a.x, a.z, b.x, b.z);
+					any = true;
+				}
+			}
+			traced += any;
+		}
+	std::vector<uint8_t> out((size_t)RW * RH * 2);
+	for (int tz = 0; tz < RH; tz++)
+		for (int tx = 0; tx < RW; tx++) {
+			const size_t i = (size_t)tz * RW + tx;
+			out[i * 2] = (uint8_t)std::lround(std::clamp(dist[i] / 4.0f, 0.0f, 1.0f) * 255.0f);
+			out[i * 2 + 1] = vertexLake[(size_t)(tz / RIVULET_RES) * (W + 1) + tx / RIVULET_RES] ? 255 : 0;
+		}
+	printf("Lake bed rivulets: %d courses over a lake\n", traced);
+	return out;
+}
+
 void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device, IDeviceContext* ctx, Terrain* terrain)
 {
 	const uint64_t buildStart = SDL_GetTicksNS();
@@ -6684,8 +6906,34 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	}
 	put(riverField, "river coordinates", "riverTexture", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_RGBA32_FLOAT, 16, field.data());
 	put(riverWidth, "river half width", "riverWidth", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_R32_FLOAT, 4, halfWidth.data());
+	{
+		const std::vector<uint8_t> rivulets = BuildRivulets(terrain, flow, sea);
+		put(rivuletMap, "lake bed rivulets", "rivuletTexture", W * RIVULET_RES, H * RIVULET_RES, TEX_FORMAT_RG8_UNORM, 2, rivulets.data());
+		std::vector<float> lakeLevel((size_t)W * H, -1e30f);
+		for (uint32_t z = 0; z < H; z++)
+			for (uint32_t x = 0; x < W; x++) {
+				const TerrainTile* n = terrain->getTile(x, z);
+				const size_t i = (size_t)z * W + x;
+				if (n->fullOfWater && !n->slopedWater && !sea[i] && flow[i * 4 + 3] < 128)
+					lakeLevel[i] = n->waterLevel;
+			}
+		put(lakeLevelMap, "lake levels", "lakeLevelTexture", W, H, TEX_FORMAT_R32_FLOAT, 4, lakeLevel.data());
+	}
 
 	writeWaves(device, ctx, terrain);
+}
+
+// The drawn tide map on the CPU too, for the falls into the sea (DiligentWaterfalls: their feet go
+// down with the sea where they land, RenderTideAt)
+static std::vector<float> s_renderTideFactor;
+static std::vector<uint8_t> s_renderTideRegion;
+static int s_renderTideW = 0, s_renderTideH = 0;
+float RenderTideAt(int tx, int tz)
+{
+	if (!g_tide.on || tx < 0 || tz < 0 || tx >= s_renderTideW || tz >= s_renderTideH)
+		return 0.0f;
+	const size_t i = (size_t)tz * s_renderTideW + tx;
+	return s_renderTideFactor[i] * g_tide.level[s_renderTideRegion[i] % TIDE_REGIONS];
 }
 
 void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Terrain* terrain)
@@ -6694,6 +6942,13 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 	tideBuiltFrom = g_tide.map.get();
 	TideMap m = BuildTideMap(terrain, EnvironmentSettings(), g_tide.map.get(), &tideSea);
 	const uint32_t W = terrain->width, H = terrain->height;
+	if (m.width == (int)W && m.height == (int)H) {
+		s_renderTideFactor = m.factor;
+		s_renderTideRegion.assign(m.region.begin(), m.region.end());
+		s_renderTideW = (int)W, s_renderTideH = (int)H;
+	}
+	else
+		s_renderTideW = s_renderTideH = 0;
 	std::vector<float> data((size_t)W * H * 2);
 	tideMostRange = 0.0f;
 	for (uint32_t z = 0; z < H; z++)

@@ -948,7 +948,12 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// fall's edge, bare ground between, the user's play test 13 of 17.9, 2026-12-05: "The
 	// waterfall shader needs to close this gap somehow")
 	const float lying = saturate((abs(normalize(input.Normal).y) - 0.55) * 3.0);
-	alpha = max(alpha, 0.9 * lying * saturate(side / input.B.y * 2));
+	// (in streaks, white where they rise, the water between them clearer: all glassy and at 0.9 there,
+	// the sheet over the rim had read as a dark slab jutting out over the cliff, the user's play test 17
+	// of 17.9, 2026-12-08: "the sheet at its top")
+	const float rimStreak = Fbm(float2(u * 2.1 + 1.3, (v - t * 3.0) * 0.35), octaves);
+	alpha = max(alpha, lerp(0.45, 0.85, saturate((rimStreak - 0.35) * 2.5)) * lying * saturate(side / input.B.y * 2));
+	foam = max(foam, saturate((rimStreak - 0.48) * 3.0) * 0.75 * lying * saturate(v - 0.6));
 	alpha *= saturate((v - 0.2) / lerp(2.0, 0.4, lying));
 	// from High the falling water tears into strands lower down
 	if (q >= 4)
@@ -1164,11 +1169,14 @@ namespace {
 	};
 }
 
+float RenderTideAt(int tx, int tz); // DiligentEnhancedTerrainRenderer.cpp
+
 struct DiligentWaterfalls::Impl {
 	DiligentGfx* gfx;
 	const Terrain* terrain;
 	std::vector<Waterfall> falls;
 	float seaLevel = -1e30f; // the sea's level (the lowest water on the map's border; TideFoot)
+	std::vector<std::pair<int, int>> seaFeet; // the tiles where falls into the sea land (TideFoot by the tide there)
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
 	RefCntAutoPtr<IShaderResourceBinding> binding;
 	RefCntAutoPtr<IPipelineState> fallPipeline, foamPipeline, cascadePipeline, particlePipeline;
@@ -1186,6 +1194,7 @@ std::vector<WaterfallSoundSpot> g_waterfallSoundSpots;
 
 void DiligentWaterfalls::Impl::build()
 {
+	seaFeet.clear();
 	falls = FindWaterfalls(terrain);
 	g_waterfallSoundSpots.clear();
 	// a spot per foot, merged with one within 25 units (a river's cascades run over many tiles)
@@ -1346,6 +1355,11 @@ void DiligentWaterfalls::Impl::build()
 			}
 
 		emitFoot(Vector3(w.x0, 0, w.z0), along, ddx, ddz, length, impactSum / (columns + 1), w.bottom, drop, w.intoWater);
+		if (std::abs(w.bottom - seaLevel) < 0.5f) {
+			const float impact = impactSum / (columns + 1);
+			const float fx = w.x0 + along.x * length * 0.5f + ddx * impact, fz = w.z0 + along.z * length * 0.5f + ddz * impact;
+			seaFeet.push_back({ (int)std::floor(fx / TILE) + (int)terrain->edge, (int)std::floor(fz / TILE) + (int)terrain->edge });
+		}
 		{
 			const float impact = impactSum / (columns + 1);
 			addSound(Vector3(w.x0 + along.x * length * 0.5f + ddx * impact, w.bottom + drop * 0.3f, w.z0 + along.z * length * 0.5f + ddz * impact),
@@ -1939,6 +1953,16 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 	if (g_environment.active)
 		for (int i = 0; i < 3; i++)
 			light[i] = 0.45f * g_environment.sun.ambient[i] + 0.55f * g_environment.sun.colour[i];
+	// the tide where the falls into the sea land: the lowest within two tiles of their feet (the
+	// sea's level there is its region's tide times the tile's share, up to 1.6 times it on a shelf
+	// or in a bay; by the region's alone, the foot had ended over the sea at low water, the user's
+	// play test 17 of 17.9, 2026-12-08: "At ebb tide, the waterfall's foot still ends above the sea")
+	float footTide = g_tide.on ? g_tide.level[0] : 0.0f;
+	if (g_tide.on)
+		for (const auto& f : _impl->seaFeet)
+			for (int dz = -2; dz <= 2; dz++)
+				for (int dx = -2; dx <= 2; dx++)
+					footTide = std::min(footTide, RenderTideAt(f.first + dx, f.second + dz));
 	const float data[32] = {
 		clock, (float)quality, sceneView ? 1.0f : 0.0f, (depthView && !camera->orthoMode) ? 1.0f : 0.0f,
 		sun.x, sun.y, sun.z, 0,
@@ -1946,7 +1970,7 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 		view._12, view._22, view._32, 0,
 		1.0f / target->GetDesc().Width, 1.0f / target->GetDesc().Height, proj._33, proj._43,
 		tint[0], tint[1], tint[2], std::max(flow, 0.05f),
-		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, g_tide.on ? g_tide.level[0] : 0.0f, _impl->seaLevel,
+		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, footTide, _impl->seaLevel,
 		light[0], light[1], light[2], 0,
 	};
 	memcpy(mapped, data, sizeof(data));
