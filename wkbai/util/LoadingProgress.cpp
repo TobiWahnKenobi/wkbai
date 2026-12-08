@@ -1,6 +1,7 @@
 // wkbai - the loading screen's progress (LoadingProgress.h)
 
 #include "LoadingProgress.h"
+#include "../settings.h"
 #include "../file.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
@@ -374,6 +375,12 @@ void LoadingFinish()
 	try {
 		std::ofstream out(historyPath());
 		out << j.dump(1);
+		// (test runs: every load's own, a restart's too: BenchmarkRestartDue)
+		static int loads = 0;
+		if (g_settings.contains("benchmark")) {
+			std::ofstream each(g_userPath / ("loading-times.load" + std::to_string(++loads) + ".json"));
+			each << j.dump(1);
+		}
 	}
 	catch (const std::exception&) {
 	}

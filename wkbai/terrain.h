@@ -55,6 +55,8 @@ struct TerrainTile {
 
 // the lowest terrain vertex of the map last loaded (Terrain::readFromFile)
 extern float g_lowestTerrainHeight;
+// when terrain.cpp was built (MapDataCache.h: the cached water maps' code)
+const char* TerrainBuildTime();
 
 inline uint32_t g_terrainInstances = 0;
 

@@ -55,3 +55,7 @@ const char* BenchmarkScreenshotDue();
 bool BenchmarkPaused();
 const char* BenchmarkSaveGame();
 void BenchmarkFrameEnd(bool worldLoaded);
+// "restarts": n restarts the level n times, "restartFrame" frames (default 60) after each load,
+// before the benchmark proper runs on the last one (a restart's loading time: each load's
+// checkpoints in loading-times.load<k>.json); true once when one is due
+bool BenchmarkRestartDue();

@@ -150,6 +150,8 @@ std::vector<uint8_t> BuildWaveRegions(Terrain* terrain, const std::vector<uint8_
 // get the values of the nearest river texels, a few texels out, so the filtering doesn't mix
 // in nonsense at the shore.
 constexpr int RIVER_FIELD_RES = 4;
+// when this file was built (MapDataCache.h: the cached water maps' code)
+const char* EnhancedTerrainDataBuildTime();
 // halfWidth (if given) gets the river's half width at each texel (world units; the widest
 // bank distance nearby, carried across and along the channel with a slope of 0.15).
 std::vector<float> BuildRiverField(Terrain* terrain, const std::vector<uint8_t>& flow, std::vector<float>* halfWidth = nullptr);
