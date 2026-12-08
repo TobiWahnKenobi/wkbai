@@ -1,7 +1,7 @@
 # wkbai-relay: the spectator relay (docs/engine/spectator-relay.md), a headless program of its
 # own, and the protocol code the game shares with it (wkbai_relay_protocol).
 #
-# Portable: Windows, Linux, macOS (arm64 and x86_64). It needs ENet, libsodium and nlohmann-json
+# Portable: Windows, Linux, macOS (each arm64 and x86_64). It needs ENet, libsodium and nlohmann-json
 # only, none of the game's code or files. Built with the game (the top-level CMakeLists.txt), or
 # on its own, e.g. on a Linux or macOS server:
 #   cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release && cmake --build build-relay

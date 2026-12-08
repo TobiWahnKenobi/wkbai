@@ -63,6 +63,13 @@ only and starts, and keeps each as a download (the run's artifacts `wkbai-relay-
 with LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS x86_64 job
 runs on `macos-15-intel`: `macos-13` is retired (its jobs waited 24 h and were cancelled).
 
+Windows: the same workflow builds it on its own for Windows x64 and ARM64 (`windows-11-arm`), with
+vcpkg at the game's baseline in classic mode, the static triplets (`x64-windows-static`,
+`arm64-windows-static`) and the static C runtime, so `wkbai-relay.exe` needs Windows' own DLLs
+only; dumpbin checks the processor and the DLLs, it starts, and the zip
+(`wkbai-relay-windows-<arch>`) carries the same licences. The game's own build (x64) has the
+relay with it as before.
+
 **The host** (`ServerRelay.cpp`): with **Allow spectators** on and **Spectators: through the
 relay** (`spectatorMode` 1), the host of a lockstep game connects out to the relay
 (wkconfig.json `spectatorRelay`, Options > Online) when the game starts, so it needs no open port
