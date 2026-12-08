@@ -2833,7 +2833,12 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						given++;
 					}
 				}
-				if (!isSea && g.v[k] > cap) { g.v[k] = cap; deepened++; }
+				// (graded up to the shore: 0.1 m under at the shore's ring, 0.2 m at the next, the floor's
+				// 0.3 m beyond. Every vertex under water at 0.3 m had left a flat ledge along the shore,
+				// stepping 0.3-0.4 m up to the land on the tile grid: pale shelves with straight edges
+				// in the shallow water, play test 16 of 17.9 beside the lake's mouth)
+				const float lakeCap = fromShore[k] == 1 ? L - 0.1f : fromShore[k] == 2 ? L - 0.2f : cap;
+				if (!isSea && g.v[k] > lakeCap) { g.v[k] = lakeCap; deepened++; }
 			}
 		// the channels' walls under water rounded into soft gullies: carved in tile steps, under shallow
 		// clear water every step had read as a staircase (the ebb session's retest of play test 13).
