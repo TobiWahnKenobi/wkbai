@@ -18,7 +18,7 @@ Off by default. On: the mouse wheel zooms the other way round.
 
 ## Scroll at the window's edge
 
-Off by default. On: the view scrolls while the mouse rests at an edge of the window, at the [scroll speed](camera.md#scroll-speed).
+Off by default. On: the view scrolls while the mouse rests at an edge of the window, at the [movement speed](camera.md#movement-speed).
 
 ## Single click selects all units
 

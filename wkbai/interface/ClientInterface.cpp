@@ -1942,7 +1942,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::SliderFloat("Tilt-shift", &s.tiltShift, 0.0f, 1.0f, "%.2f");
 	}
 	if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat("Scroll speed", &s.scrollSpeed, 0.1f, 5.0f, "%.2f");
+		ImGui::SliderFloat("Movement speed", &s.scrollSpeed, 0.1f, 5.0f, "%.2f");
+		ImGui::SliderFloat("Wheel speed", &s.wheelSpeed, 0.25f, 4.0f, "%.2f");
 		ImGui::SliderFloat("Shift scroll factor", &s.shiftScrollFactor, 1.0f, 10.0f, "%.1f");
 		ImGui::SliderFloat("Mouse look sensitivity", &s.mouseLookSensitivity, 0.001f, 0.05f, "%.3f");
 		ImGui::SliderFloat("Lowest height above ground", &s.minHeightAboveGround, 0.5f, 50.0f, "%.1f");
@@ -5232,8 +5233,33 @@ void ClientInterface::iter()
 
 	Vector3 forward = client->camera.direction.normal2xz();
 	Vector3 strafe = forward.cross(Vector3(0, 1, 0));
-	// Shift scrolls faster
-	const float camSpeed = g_renderSettings.scrollSpeed * (KeyDown(KeyAction::CameraFast) ? g_renderSettings.shiftScrollFactor : 1.0f) * 2.0f * cliDeltaTime / (1000.0f / 60.0f);
+	// Test runs: "benchmark": { ..., "wheelTest": [ { "wheel": n, "shift": bool }, ... ] } turns
+	// the wheel n notches (Shift held or not), one step every 10 frames after the first 120, and
+	// prints how far each one moved the camera (or the fixed camera's zoom)
+	static bool wheelTestShift = false;
+	int wheelTestStep = -1;
+	if (BenchmarkEnabled() && client->getLevel()) {
+		static const nlohmann::json steps = g_settings.value("benchmark", nlohmann::json::object()).value("wheelTest", nlohmann::json::array());
+		static size_t step = 0;
+		static int frame = 0;
+		if (wheelTestShift) {
+			g_keyDown[SDL_SCANCODE_LSHIFT] = false;
+			wheelTestShift = false;
+		}
+		if (++frame > 120 && step < steps.size() && frame % 10 == 0) {
+			g_mouseWheel = steps[step].value("wheel", 1);
+			wheelTestShift = steps[step].value("shift", false);
+			if (wheelTestShift)
+				g_keyDown[SDL_SCANCODE_LSHIFT] = true;
+			wheelTestStep = (int)step++;
+		}
+	}
+	const float wheelTestY = client->camera.position.y;
+
+	// Shift moves faster (the keys, the window's edge and the wheel)
+	const float fastFactor = KeyDown(KeyAction::CameraFast) ? g_renderSettings.shiftScrollFactor : 1.0f;
+	const float wheelStep = g_renderSettings.wheelSpeed * fastFactor * (g_renderSettings.invertMouseWheel ? -1.0f : 1.0f);
+	const float camSpeed = g_renderSettings.scrollSpeed * fastFactor * 2.0f * cliDeltaTime / (1000.0f / 60.0f);
 	forward *= camSpeed;
 	strafe *= camSpeed;
 
@@ -5398,7 +5424,7 @@ void ClientInterface::iter()
 			fixedZoom = std::clamp((cp.y - ground - 12.0f) / 98.0f, 0.0f, 1.0f);
 		}
 		if (g_mouseWheel)
-			fixedZoom = std::clamp(fixedZoom - g_mouseWheel * (g_renderSettings.invertMouseWheel ? -0.05f : 0.05f), 0.0f, 1.0f);
+			fixedZoom = std::clamp(fixedZoom - g_mouseWheel * 0.05f * wheelStep, 0.0f, 1.0f);
 		const float ease = 1.0f - std::exp(-(float)cliDeltaTime / 250.0f);
 		fixedGround += (ground - fixedGround) * ease;
 		client->camera.position.y = fixedGround + 12.0f + 98.0f * fixedZoom;
@@ -5443,7 +5469,11 @@ void ClientInterface::iter()
 		camroton = false;
 
 	if (g_mouseWheel && !g_renderSettings.fixedCamera)
-		client->camera.position.y += g_mouseWheel * (g_renderSettings.invertMouseWheel ? -2 : 2);
+		client->camera.position.y += g_mouseWheel * 2.0f * wheelStep;
+	if (wheelTestStep >= 0)
+		printf("WHEELTEST step %d wheel %d shift %d wheelSpeed %.2f shiftFactor %.1f: camera y %.2f -> %.2f (%+.2f)\n", wheelTestStep, g_mouseWheel,
+			KeyDown(KeyAction::CameraFast) ? 1 : 0, g_renderSettings.wheelSpeed, g_renderSettings.shiftScrollFactor, wheelTestY, client->camera.position.y,
+			client->camera.position.y - wheelTestY);
 
 	// the clock at the first frame played with it (a new game: its start hour, however long the
 	// load took: Server::localLoadPending), once

@@ -1,6 +1,6 @@
 ---
 title: Camera
-ids: [ui/frontend/options/camera, option/scrollSpeed#scroll-speed, option/shiftScrollFactor#scroll-speed-held-faster-shift, option/minHeight#lowest-height-above-ground, option/cameraMinHeightAboveGround#lowest-height-above-ground, option/maxHeight#highest-camera-height, option/cameraMaxHeight#highest-camera-height, option/fixedCamera#fixed-camera-no-free-look, option/cameraSnapping#camera-snapping-minimap]
+ids: [ui/frontend/options/camera, option/scrollSpeed#movement-speed, option/wheelSpeed#scroll-speed-mouse-wheel, option/shiftScrollFactor#held-faster-shift, option/minHeight#lowest-height-above-ground, option/cameraMinHeightAboveGround#lowest-height-above-ground, option/maxHeight#highest-camera-height, option/cameraMaxHeight#highest-camera-height, option/fixedCamera#fixed-camera-no-free-look, option/cameraSnapping#camera-snapping-minimap]
 order: 30
 ---
 
@@ -10,13 +10,17 @@ How the camera moves over the battlefield. How to steer it is explained in [the 
 
 ![Controls > Camera](shot:options-camera)
 
-## Scroll speed
+## Movement speed
 
-How fast the view scrolls with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
+How fast the view moves over the map with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
 
-## Scroll speed held faster (Shift)
+## Scroll speed (mouse wheel)
 
-How many times faster it scrolls while you hold Shift: 1 to 10, default 3.
+How far one notch of the mouse wheel moves the camera up or down (with the fixed camera: how far it zooms): 0.25 to 4 times the usual 2 metres, default 1.
+
+## Held faster (Shift)
+
+How many times faster the camera moves, and how many times farther a wheel notch takes it, while you hold Shift: 1 to 10, default 3. Each speed above is multiplied by it.
 
 ## Lowest height above ground
 

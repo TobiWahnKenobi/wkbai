@@ -266,8 +266,9 @@ struct RenderSettings {
 	float terrainFresnel = 0.35f;
 
 	// Camera
-	float scrollSpeed = 1.0f;        // WASD/arrows, multiplier
-	float shiftScrollFactor = 3.0f;  // holding Shift
+	float scrollSpeed = 1.0f;        // camera movement: WASD/arrows and the window's edge, multiplier
+	float shiftScrollFactor = 3.0f;  // holding Shift (movement and the wheel)
+	float wheelSpeed = 1.0f;         // the mouse wheel's camera height (or fixed-camera zoom) step, multiplier
 	float mouseLookSensitivity = 0.01f; // radians per pixel, middle mouse button
 	float minHeightAboveGround = 3.0f;
 	float maxHeight = 1000.0f;

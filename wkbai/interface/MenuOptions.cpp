@@ -443,8 +443,10 @@ namespace {
 		list.push_back(slider("cameraRotationSpeed", "mouse", "Camera rotation speed (middle button)", rs.mouseLookSensitivity, 0.001f, 0.05f, "%.3f"));
 		list.push_back(toggle("invertMouseWheel", "mouse", "Invert mouse wheel", rs.invertMouseWheel));
 		list.push_back(toggle("edgeScroll", "mouse", "Scroll at the window's edge", rs.edgeScroll));
-		list.push_back(slider("scrollSpeed", "camera", "Scroll speed", rs.scrollSpeed, 0.1f, 5.0f));
-		list.push_back(slider("shiftScrollFactor", "camera", "Scroll speed held faster (Shift)", rs.shiftScrollFactor, 1.0f, 10.0f, "%.1f"));
+		// the id scrollSpeed stays (users' wkconfig.json have it): the keys' and the edge's movement
+		list.push_back(slider("scrollSpeed", "camera", "Movement speed", rs.scrollSpeed, 0.1f, 5.0f));
+		list.push_back(slider("wheelSpeed", "camera", "Scroll speed (mouse wheel)", rs.wheelSpeed, 0.25f, 4.0f));
+		list.push_back(slider("shiftScrollFactor", "camera", "Held faster (Shift)", rs.shiftScrollFactor, 1.0f, 10.0f, "%.1f"));
 		list.push_back(slider("minHeight", "camera", "Lowest height above ground", rs.minHeightAboveGround, 0.5f, 50.0f, "%.1f"));
 		list.push_back(slider("maxHeight", "camera", "Highest camera height", rs.maxHeight, 100.0f, 3000.0f, "%.0f"));
 		list.push_back(toggle("fixedCamera", "camera", "Fixed camera (no free look)", rs.fixedCamera));
