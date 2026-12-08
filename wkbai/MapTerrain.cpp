@@ -3171,6 +3171,31 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			json& rr = rep(*wr.f);
 			rr["waterLipsLowered"] = lowered;
 		}
+		// Leaving a lake, the water falls no faster than 0.1 m a metre for the first 25 m (a rapid,
+		// not a step at the mouth): the game floods the lake into the river's channel up to where the
+		// river's level is 0.25 m under the lake's (its outlet dam), and the river had dropped 1.85 m
+		// within 4 m of the lake, the lake's water standing 1.9 m over the river in the tile beside the
+		// drop, a straight wall of water at the mouth (play test 16, the user's shot of the lake's
+		// outlet). The ground follows: the channel rules below cut the bed and raise the banks to it.
+		{
+			size_t exit = n;
+			for (size_t i = 0; i + 1 < n; i++)
+				if (lakeLevel(i) > -1e29f && lakeLevel(i + 1) <= -1e29f) exit = i;
+			if (exit < n && !(hasSea && std::abs(lakeLevel(exit) - sea) < 0.01f)) {
+				const float L = lakeLevel(exit);
+				float along = 0.0f;
+				int held = 0;
+				// (each step from the one before: the river had run 15 m at the lake's level, then dropped)
+				sm[exit] = std::min(sm[exit], L);
+				for (size_t i = exit + 1; i < n && along < 25.0f; i++) {
+					const float seg = Len(wr.c[i] - wr.c[i - 1]);
+					along += seg;
+					const float floorLv = sm[i - 1] - 0.1f * seg;
+					if (sm[i] < floorLv) { sm[i] = floorLv; held++; }
+				}
+				rep(*wr.f)["outletRapidHeld"] = held;
+			}
+		}
 		wetWays.push_back({ wr.f, wr.c, sm, wr.width });
 		json& r = rep(*wr.f);
 		r["waterFromM"] = sm.front();
@@ -3431,7 +3456,61 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					shelf++;
 				}
 			}
-		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet } };
+		// The lakes' outlets (the half disc the game dams below where a river leaves a lake: its level
+		// under the lake's by 0.25 m): the river's bed within its half width no deeper than 0.6 m under
+		// the water at its place (raised, at most 3 m), and at the river's edge (half a tile beyond the
+		// half width) the land no higher than 0.3 m over it (lowered, at most 3 m; only a corner every
+		// tile of which the game dams, none the lake's: the lake can't run out through it). The lake had
+		// stood 2-2.7 m deep in the outlet's first row over a bed under the river running out of it,
+		// between 3 m walls inside single tiles (one the shore pass above had raised to the lake's level),
+		// straight water edges at the mouth: the user's shot and the ebb session's corners, play test 16.
+		int outletBed = 0, outletWall = 0;
+		{
+			std::vector<float> levels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(levels.begin(), levels.end(), L) == levels.end()) levels.push_back(L);
+			for (const WetWay& ww : wetWays) {
+				const float hw = ww.width * 0.5f, r = hw * 4.0f + 10.0f;
+				for (float L : levels)
+					for (size_t i = 1; i < ww.c.size() && i < ww.level.size(); i++) {
+						const float a = ww.level[i - 1], b = ww.level[i], below = L - 0.25f;
+						if (!(a >= below && b < below)) continue;
+						const float t = a > b ? (a - below) / (a - b) : 0.0f;
+						const V2 p = ww.c[i - 1] + (ww.c[i] - ww.c[i - 1]) * t, dir = Norm(ww.c[i] - ww.c[i - 1]);
+						auto inDam = [&](int tx, int tz) {
+							if (tx < 0 || tz < 0 || tx >= m.W || tz >= m.H) return false;
+							const V2 o = (m.pos(tx, tz) + m.pos(tx + 1, tz + 1)) * 0.5f - p;
+							return Dot(o, o) <= r * r && Dot(o, dir) >= -2.5f;
+						};
+						const int x0 = std::max(0, (int)m.vx(p.x - r)), x1 = std::min(m.gw() - 1, (int)m.vx(p.x + r) + 1);
+						const int z0 = std::max(0, (int)m.vz(p.z - r)), z1 = std::min(m.gh() - 1, (int)m.vz(p.z + r) + 1);
+						for (int z = z0; z <= z1; z++)
+							for (int x = x0; x <= x1; x++) {
+								const V2 o = m.pos(x, z) - p;
+								if (Dot(o, o) > r * r || Dot(o, dir) < -10.0f) continue; // (the bed from two tiles above the dam: the lake's sill)
+								float best = 1e30f, lv = 0.0f;
+								for (size_t j = 0; j + 1 < ww.c.size() && j + 1 < ww.level.size(); j++) {
+									const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+									const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+									const float d = Len(m.pos(x, z) - (sa + sb * u));
+									if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+								}
+								float& h = g.at(x, z);
+								if (best <= hw) { // (the lake stands over the sill: no deeper than 0.6 m under the river there either)
+									if (h < lv - 0.6f && lv - 0.6f - h <= 3.0f) { h = lv - 0.6f; outletBed++; }
+								} else if (Dot(o, dir) >= -2.5f && best <= hw + 2.5f && h > lv + 0.3f && h - (lv + 0.3f) <= 3.0f) {
+									bool ok = true;
+									for (int c = 0; c < 4 && ok; c++) {
+										const int tx = x - 1 + (c & 1), tz = z - 1 + (c >> 1);
+										ok = inDam(tx, tz) && lakeTiles[(size_t)tz * m.W + tx] < -1e29f;
+									}
+									if (ok) { h = lv + 0.3f; outletWall++; }
+								}
+							}
+					}
+			}
+		}
+		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall } };
 		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
