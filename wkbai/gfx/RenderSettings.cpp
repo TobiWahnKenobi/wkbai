@@ -144,6 +144,7 @@ void RenderSettings::load()
 	}
 	scrollSpeed = g_settings.value<float>("scrollSpeed", def.scrollSpeed);
 	shiftScrollFactor = g_settings.value<float>("shiftScrollFactor", def.shiftScrollFactor);
+	wheelSpeed = g_settings.value<float>("wheelSpeed", def.wheelSpeed);
 	mouseLookSensitivity = g_settings.value<float>("mouseLookSensitivity", def.mouseLookSensitivity);
 	minHeightAboveGround = g_settings.value<float>("cameraMinHeightAboveGround", def.minHeightAboveGround);
 	maxHeight = g_settings.value<float>("cameraMaxHeight", def.maxHeight);
@@ -260,6 +261,7 @@ void RenderSettings::save()
 	g_settings["meshLighting"] = { meshAmbient, meshDiffuse };
 	g_settings["scrollSpeed"] = scrollSpeed;
 	g_settings["shiftScrollFactor"] = shiftScrollFactor;
+	g_settings["wheelSpeed"] = wheelSpeed;
 	g_settings["mouseLookSensitivity"] = mouseLookSensitivity;
 	g_settings["cameraMinHeightAboveGround"] = minHeightAboveGround;
 	g_settings["cameraMaxHeight"] = maxHeight;
