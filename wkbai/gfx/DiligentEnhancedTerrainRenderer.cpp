@@ -4093,6 +4093,7 @@ static void SmoothDrawnBanks(const Terrain* t)
 	}
 	const int VW = (int)t->width + 1, VH = (int)t->height + 1;
 	std::vector<float> h((size_t)VW * VH), level((size_t)VW * VH, 1e30f), weight((size_t)VW * VH, 0.0f);
+	std::vector<float> keepLo((size_t)VW * VH, 1e30f), keepHi((size_t)VW * VH, 1e30f); // (the levels of the waters whose side a vertex keeps: not a flood's)
 	for (int z = 0; z < VH; z++)
 		for (int x = 0; x < VW; x++)
 			h[(size_t)z * VW + x] = t->getVertex(x, z);
@@ -4121,24 +4122,32 @@ static void SmoothDrawnBanks(const Terrain* t)
 		for (int x = 0; x < VW; x++) {
 			int best = 99;
 			float lv = 1e30f;
+			bool flooded = false;
 			for (int dz = -1; dz <= 0; dz++) // (a corner of the flood's land)
 				for (int dx = -1; dx <= 0; dx++) {
 					const int tx = x + dx, tz = z + dz;
 					if (tx >= 0 && tz >= 0 && tx < (int)t->width && tz < (int)t->height && floodLevel[(size_t)tz * t->width + tx] < 1e29f) {
 						best = 0;
+						flooded = true;
 						lv = std::min(lv, floodLevel[(size_t)tz * t->width + tx]);
 					}
 				}
-			for (int dz = -4; dz <= 3 && best > 0; dz++)
+			int own = 99;
+			float ownLv = 1e30f, nearLo = 1e30f, nearHi = -1e30f; // (and the lowest and highest within a tile)
+			for (int dz = -4; dz <= 3; dz++)
 				for (int dx = -4; dx <= 3; dx++) {
 					const TerrainTile* tile = t->getTile(x + dx, z + dz);
 					if (!tile || !tile->fullOfWater || SlopedStepTile(t, x + dx, z + dz) || surface(x + dx, z + dz, tile) > 1e29f)
 						continue;
 					// (the tile's distance from the vertex: 0 when the vertex is its corner)
 					const int d = std::max(std::max(dx < -1 ? -1 - dx : dx > 0 ? dx : 0, 0), std::max(dz < -1 ? -1 - dz : dz > 0 ? dz : 0, 0));
-					if (d < best || (d == best && surface(x + dx, z + dz, tile) < lv))
-						best = d, lv = surface(x + dx, z + dz, tile);
+					if (d < own || (d == own && surface(x + dx, z + dz, tile) < ownLv))
+						own = d, ownLv = surface(x + dx, z + dz, tile);
+					if (d <= 1)
+						nearLo = std::min(nearLo, surface(x + dx, z + dz, tile)), nearHi = std::max(nearHi, surface(x + dx, z + dz, tile));
 				}
+			if (!flooded)
+				best = own, lv = ownLv;
 			const size_t i = (size_t)z * VW + x;
 			// (a sloped stream's bed stays: raised by its banks, it had come up through the water)
 			bool bed = false;
@@ -4149,6 +4158,14 @@ static void SmoothDrawnBanks(const Terrain* t)
 			if (best <= 3 && !bed && h[i] - lv < FLOOD_MAX_RISE && h[i] - lv > -3.5f) {
 				level[i] = lv;
 				weight[i] = best <= 1 ? 1.0f : best == 2 ? 0.6f : 0.3f;
+				// (and on the flood's land too within a tile of the water's own tiles: the lake's shore and its rings)
+				// (each of the waters within a tile: a shore vertex between a lake and the stream
+				// under its dam, kept over the stream's level only, had sagged under the lake's,
+				// whose ring carries it over that tile, the play test 16 of 17.9, 2026-12-08)
+				if (own <= 1)
+					keepLo[i] = nearLo, keepHi[i] = nearHi;
+				else if (!flooded)
+					keepLo[i] = keepHi[i] = ownLv;
 			}
 		}
 	std::vector<float> out = h;
@@ -4177,8 +4194,23 @@ static void SmoothDrawnBanks(const Terrain* t)
 			a = b;
 		}
 		for (size_t i = 0; i < out.size(); i++)
-			if (weight[i] > 0.0f)
+			if (weight[i] > 0.0f) {
 				out[i] = h[i] + (a[i] - h[i]) * weight[i];
+				// (each vertex kept on its side of its water's level: a dry shore corner 0.2 m over a
+				// lake, pulled 0.47 m down by the deep floor beside it, had let the lake show past its
+				// tiles and end along their side in a straight line, Fallen City's lake mouth, play
+				// test 16 of 17.9, 2026-12-08; so the waterline is only smoothed along its tile side.
+				// The flood's land keeps its blur: its terraces had cut the risen flood in straight lines)
+				if (keepLo[i] < 1e29f) {
+					float lo = -1e30f, hi = 1e30f; // (h itself lies within: it keeps every side)
+					for (const float lv : { keepLo[i], keepHi[i] })
+						if (h[i] >= lv)
+							lo = std::max(lo, std::min(h[i], lv + 0.05f));
+						else
+							hi = std::min(hi, std::max(h[i], lv - 0.05f));
+					out[i] = std::clamp(out[i], lo, hi);
+				}
+			}
 	}
 	t->drawnVertices = any ? out : std::vector<float>();
 }
