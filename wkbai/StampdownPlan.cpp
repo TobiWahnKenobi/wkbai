@@ -289,6 +289,25 @@ Vector3 StampdownPlan::quarterTurn(const Vector3& orientation)
 	return Vector3(0.0f, quarters[q], 0.0f);
 }
 
+// The wall family a wall piece belongs to, by its name's start (the longest that fits); empty: none
+static std::string WallSetOf(const GameObjBlueprint* piece)
+{
+	static const char* const wallSets[4] = { "Stockade", "Unaligned Wall", "Technological Wall", "Celestial Wall" };
+	std::string set;
+	for (const char* name : wallSets)
+		if (piece && piece->name.rfind(name, 0) == 0 && std::string_view(name).size() > set.size())
+			set = name;
+	return set;
+}
+
+const GameObjBlueprint* StampdownPlan::wallSetPiece(const GameSet* gameSet, const GameObjBlueprint* piece, const char* suffix)
+{
+	const std::string set = WallSetOf(piece);
+	if (set.empty() || !gameSet)
+		return nullptr;
+	return gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, set + suffix);
+}
+
 // The piece a tile of a city takes on its ring (no blueprint: none, it is inside), from which of
 // its eight neighbours lie outside the city
 static StampdownPlan::StampdownCreateAction RingPiece(const std::function<bool(int, int)>& outside, const GameObjBlueprint* bpWall,
@@ -376,11 +395,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 	// that tile, of the same wall set (the corner where it turns), as the ring's own pieces are
 	if (isWallPiece(blueprint->buildingType) && playerObj && gameState->terrain) {
 		const GameSet* gameSet = gameState->gameSet.get();
-		static const char* const wallSets[4] = { "Stockade", "Unaligned Wall", "Technological Wall", "Celestial Wall" };
-		std::string set;
-		for (const char* name : wallSets)
-			if (blueprint->name.rfind(name, 0) == 0 && std::string_view(name).size() > set.size())
-				set = name;
+		const std::string set = WallSetOf(blueprint);
 		const int tx = (int)(position.x / 5.0f), tz = (int)(position.z / 5.0f);
 		if (!set.empty())
 			for (const auto& [bpid, objlist] : playerObj->children)
