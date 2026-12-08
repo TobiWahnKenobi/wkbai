@@ -789,6 +789,19 @@ float HighNoiseLine(float2 p, float period, float fp, float2 dpx, float2 dpy, fl
 	return cloudNoise.SampleGrad(highNoiseSampler, p / period, axis * (max(len, g) / period), across * (g / period)).a;
 }
 
+// the same, smooth: bilinear between the texels has a kink at every texel's edge, and a warp read
+// that way bends what it warps at sharp corners (the cirrus' ripples ran in zigzags, closed into
+// rings of zigzag contour lines, the user's play test 17 of 17.9, 2026-12-08, in a heatwave's
+// sky); with the texel weights eased (smoothstep), its slope runs on across the edges
+float HighNoiseSmooth(float2 p, float period, float fp)
+{
+	const int level = (int)ceil(log2(max(fp * 256 / period, 1)));
+	const float n = max(256 >> min(level, 8), 1);
+	const float2 q = p / period * n - 0.5;
+	const float2 i = floor(q), f = q - i;
+	return cloudNoise.SampleLevel(cloudNoiseSampler, (i + f * f * (3 - 2 * f) + 0.5) / n, level).a;
+}
+
 // a wave of `cycles` cycles (its change to the next pixel cx, cy in cycles): 0-1, faded to its
 // mean 0.5 as it nears the pixels' own frequency (full up to 1/14 of a cycle a pixel, gone at 1/7)
 float2 HighWave(float cycles, float cx, float cy)
@@ -869,7 +882,18 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		float2 dpx = ddx(p), dpy = ddy(p);
 		float wAng = HighNoise(p + styleShift, 16000, max(fp, 1000));
 		float wFib = HighNoise(p, 14000, max(fp * 4, 440));
-		float wRip = HighNoise(p + 500, 3000, max(fp * 4, 188));
+		float wRip = HighNoiseSmooth(p + 500, 3000, max(fp * 4, 188));
+		// the ripples' bend's slope over the sky (cycles a unit, as the bend below: 2 cycles), from
+		// a texel's distance either side: where it comes near the waves' own (1 / wavelength) the
+		// bend folds the waves round into closed rings, so each wave takes less of it there (rippleK)
+		float2 gRip;
+		{
+			const float e = max(fp * 4, 188) * 0.5;
+			gRip = float2(HighNoiseSmooth(p + 500 + float2(e, 0), 3000, max(fp * 4, 188)) - HighNoiseSmooth(p + 500 - float2(e, 0), 3000, max(fp * 4, 188)),
+				HighNoiseSmooth(p + 500 + float2(0, e), 3000, max(fp * 4, 188)) - HighNoiseSmooth(p + 500 - float2(0, e), 3000, max(fp * 4, 188))) * (2 / (2 * e));
+		}
+		const float gRipLen = length(gRip) + 1e-7;
+		const float3 rippleK = min(1, 0.5 / (float3(140, 230, 320) * gRipLen));
 		float lamN = HighNoise(p + 8100, 20000, fp);
 		float2 dAng = float2(ddx(wAng), ddy(wAng)) * 1.8;
 		float2 dFib = float2(ddx(wFib), ddy(wFib)) * 1000;
@@ -936,9 +960,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			if (types.z > 0.01) {
 				float3 lw = saturate(1 - abs(lamN * 2 - float3(0, 1, 2)));
 				float bend = (wRip - 0.5) * 2;
-				float2 w0 = HighWave(f.x / 140 + bend, fx.x / 140 + dRip.x, fy.x / 140 + dRip.y);
-				float2 w1 = HighWave(f.x / 230 + bend, fx.x / 230 + dRip.x, fy.x / 230 + dRip.y);
-				float2 w2 = HighWave(f.x / 320 + bend, fx.x / 320 + dRip.x, fy.x / 320 + dRip.y);
+				float2 w0 = HighWave(f.x / 140 + bend * rippleK.x, fx.x / 140 + dRip.x * rippleK.x, fy.x / 140 + dRip.y * rippleK.x);
+				float2 w1 = HighWave(f.x / 230 + bend * rippleK.y, fx.x / 230 + dRip.x * rippleK.y, fy.x / 230 + dRip.y * rippleK.y);
+				float2 w2 = HighWave(f.x / 320 + bend * rippleK.z, fx.x / 320 + dRip.x * rippleK.z, fy.x / 320 + dRip.y * rippleK.z);
 				float wave = (w0.x * lw.x + w1.x * lw.y + w2.x * lw.z) / max(dot(lw, 1), 1e-4);
 				float resolved = (w0.y * lw.x + w1.y * lw.y + w2.y * lw.z) / max(dot(lw, 1), 1e-4);
 				float cell = HighCell(p * 1.3, 0.61 + CloudScale.w * 0.0006, fp * 1.3);

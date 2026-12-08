@@ -3087,6 +3087,8 @@ float3 TerrainSpecular(float3 n, float3 v, float roughness, float3 f0)
 // Performance over faithfulness: no real hollows, no reflections of the buildings, only the sky's.
 static float RainWet = 0, RainPuddle = 0;
 static float3 RainTilt = 0;
+// the ground's normal with its bump map (ShadeTerrain), for the rain's and the tide's mirror (PS)
+static float3 TerrainBumpN = float3(0, 1, 0);
 float2 RainRings(float2 xz, float rain)
 {
 	// two offset grids of 0.6 m cells, one drop each, ringing out to 15 cm over its turn (the
@@ -3147,7 +3149,12 @@ float3 RainGround(float3 albedo)
 	albedo = max(lerp(lum.xxx, albedo, 1 + 0.3 * RainWet), 0);
 	albedo = lerp(albedo, albedo * float3(0.36, 0.4, 0.45), RainPuddle * 0.85);
 	if (TerrainPbr != 0) {
-		TerrainOrm.g = lerp(TerrainOrm.g, min(TerrainOrm.g, 0.28), RainWet);
+		// the film of water smooths the ground, the hollows (the ORM map's occlusion) most, but
+		// keeps the texture's own rough and smooth parts: clamped to one roughness (at most 0.28)
+		// the shine lay flat over a whole slope, the user's play test 17 of 17.9, 2026-12-08:
+		// "will the shine of rain on the ground follow the normal/height map and the PBR roughness?"
+		const float hollow = saturate((1 - TerrainOrm.r) * 2.5);
+		TerrainOrm.g = lerp(TerrainOrm.g, TerrainOrm.g * lerp(0.45, 0.3, hollow), RainWet);
 		TerrainOrm.g = lerp(TerrainOrm.g, 0.04, RainPuddle);
 	}
 	return albedo;
@@ -3229,6 +3236,12 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 	// lying snow (wkbai's weather) and the rain's puddles hide the texture's bumps
 	const float puddle = RainGroundShare(input.FragPos, normalize(input.Norm), tex.rgb);
 	nrm = lerp(nrm, float3(0, 1, 0), max(SnowShare(input.FragPos, normalize(input.Norm)), puddle));
+	{
+		const float3 n0 = normalize(input.Norm);
+		const float3 t0 = normalize(tangent - n0 * dot(tangent, n0));
+		const float3 b0 = normalize(bitangent - n0 * dot(bitangent, n0) - t0 * dot(bitangent, t0));
+		TerrainBumpN = (BumpOn & 1) ? normalize(nrm.x * t0 + nrm.y * n0 + nrm.z * b0) : n0;
+	}
 	// the weather's ground colour (snow, wet, dry) before either light path: the sky light's
 	// branch below returns early
 	tex.rgb = WeatherGround(tex.rgb, input.FragPos, normalize(input.Norm));
@@ -3499,10 +3512,13 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// puddle as dark as the soil; a puddle mirrors at least 30 % of the sky, the wet ground 6 %
 	// (the ground with an ORM map too: its own Fresnel is as small)
 	const float sheen = TerrainPbr == 0 ? max(TideWet, max(RainPuddle, RainWet * 0.6)) : 0;
-	const float rainMirror = max(RainPuddle * 0.3, RainWet * 0.06);
+	// (the wet ground's by its roughness: its smoother parts mirror more)
+	const float rainMirror = max(RainPuddle * 0.3, RainWet * 0.06 * (TerrainPbr != 0 ? saturate(1.35 - 1.7 * TerrainOrm.g) : 1));
 	if (max(sheen, rainMirror) > 0.01) {
 		float3 v = normalize(FogCamera.xyz - input.FragPos);
-		float3 wn = normalize(lerp(normalize(input.Norm), float3(0, 1, 0), 0.6) + RainTilt);
+		// (the bump map's normal, the slope's a third levelled: the film lies flatter than the
+		// ground's grain; with the vertex normal alone the sheen had no relief at all, play test 17)
+		float3 wn = normalize(lerp(TerrainBumpN, float3(0, 1, 0), 0.35) + RainTilt);
 		float fres = 0.02 + 0.98 * pow(1 - saturate(dot(wn, v)), 5);
 		float3 r = reflect(-v, wn);
 		float cloud = CloudLight(input.FragPos);

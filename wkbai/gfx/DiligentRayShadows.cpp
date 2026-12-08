@@ -127,6 +127,87 @@ float GroundHeight(float2 xz)
 	return lerp(lerp(h00, h10, f.x), lerp(h01, h11, f.x), f.y);
 }
 
+// The rays' terrain (setTerrain) is the tiles' flat triangles, the drawn ground the smooth
+// surface through the same vertices (Catmull-Rom, tessellated): in a hollow, where a slope
+// levels out (a beach into the sea's floor, a river's bank into its bed), the drawn ground lies
+// a few centimetres under the triangles. A ray from there towards a low sun started under the
+// tile's triangle and, before it came out of it, ran into the next, steeper one: thin dark
+// streaks along the tiles at the foot of every gentle slope, flickering with the sun's jitter
+// (the user's play test 17 of 17.9, 2026-12-08, at 8:30-9:15 am in spring: "Shadows flicker
+// along the coast", dark streaks under shallow water and by a river). The higher of the tile's
+// two cuts at a point (-1e9 off the map): a ray starts no lower than that
+float FlatTop(float2 xz)
+{
+	uint w, h;
+	tHeights.GetDimensions(w, h);
+	float2 g = xz / 5 + (SunDir.w - 1);
+	int2 i = (int2)floor(g);
+	if (any(i < 0) || i.x >= (int)w - 1 || i.y >= (int)h - 1)
+		return -1e9;
+	float2 f = g - i;
+	float a = tHeights.Load(int3(i, 0)), b = tHeights.Load(int3(i + int2(1, 0), 0));
+	float c = tHeights.Load(int3(i + int2(1, 1), 0)), d = tHeights.Load(int3(i + int2(0, 1), 0));
+	float cut02 = f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;
+	float cut13 = f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);
+	return max(cut02, cut13);
+}
+
+// The drawn ground's height (the terrain renderer's GridHeight/CatmullRom: the spline through
+// the vertex heights, kept between its middle points); ok false off the map
+float CatmullRomH(float a, float b, float c, float d, float t)
+{
+	const float s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+	return clamp(s, min(b, c), max(b, c));
+}
+float SmoothGround(float2 xz, out bool ok)
+{
+	uint w, h;
+	tHeights.GetDimensions(w, h);
+	float2 g = xz / 5 + (SunDir.w - 1);
+	int2 i = (int2)floor(g);
+	ok = all(i >= 1) && i.x < (int)w - 2 && i.y < (int)h - 2;
+	if (!ok)
+		return 0;
+	float2 f = g - i;
+	float r[4];
+	[unroll] for (int k = 0; k < 4; k++) {
+		int z = i.y - 1 + k;
+		r[k] = CatmullRomH(tHeights.Load(int3(i.x - 1, z, 0)), tHeights.Load(int3(i.x, z, 0)), tHeights.Load(int3(i.x + 1, z, 0)), tHeights.Load(int3(i.x + 2, z, 0)), f.x);
+	}
+	return CatmullRomH(r[0], r[1], r[2], r[3], f.y);
+}
+
+// Whether the ground blocks a shadow ray. The rays' terrain is the tiles' flat triangles (FlatTop),
+// the ground drawn the smooth surface through the same vertices: by a river's bank or a beach the
+// triangles stand a few centimetres above the drawn ground, and a low sun's ray over the bank
+// hit them where nothing is seen: dark straight-edged patches on the water and the sand beside
+// it, flickering with the sun's jitter (play test 17 of 17.9, 2026-12-08: "Shadows flicker along
+// the coast", "River or shadow textures flicker slightly"). So at each hit of the triangles the
+// drawn ground decides: blocked if over the next few metres the ray runs under it, else the ray
+// goes on from there (four times at most)
+bool TerrainBlocks(RayDesc ray)
+{
+	[loop] for (int it = 0; it < 4; it++) {
+		RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> tq;
+		tq.TraceRayInline(tlas2, RAY_FLAG_NONE, 0x02, ray);
+		tq.Proceed();
+		if (tq.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
+			return false;
+		const float t = tq.CommittedRayT();
+		[loop] for (int k = 0; k <= 8; k++) {
+			const float3 q = ray.Origin + ray.Direction * (t + k);
+			bool ok;
+			const float g = SmoothGround(q.xz, ok);
+			if (!ok || q.y < g - 0.02)
+				return true;
+		}
+		ray.TMin = t + 8;
+		if (ray.TMin >= ray.TMax)
+			return false;
+	}
+	return false;
+}
+
 float PS(VS_OUTPUT input) : SV_Target
 {
 	int2 px = int2(input.Pos.xy);
@@ -191,6 +272,9 @@ float PS(VS_OUTPUT input) : SV_Target
 	float3 dir = normalize(l + (t * cos(a) + b * sin(a)) * rr);
 	RayDesc ray;
 	ray.Origin = p + n * off;
+	// (at least on the rays' own terrain, FlatTop: a point on the ground in a hollow lies under it)
+	if (SunDir.w > 0)
+		ray.Origin.y = max(ray.Origin.y, FlatTop(p.xz) + off);
 	ray.TMin = 0.01;
 	ray.Direction = dir;
 	ray.TMax = 2000; // the terrain's long shadows at a low sun
@@ -200,10 +284,13 @@ float PS(VS_OUTPUT input) : SV_Target
 )---" ALPHA_TEST_LOOP(rq) R"---(
 	if (rq.CommittedStatus() == COMMITTED_TRIANGLE_HIT)
 		return fog;
+	// (with the terrain's heights: the forest here, the terrain by TerrainBlocks)
 	RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq2;
-	rq2.TraceRayInline(tlas2, RAY_FLAG_NONE, 0xFF, ray);
+	rq2.TraceRayInline(tlas2, RAY_FLAG_NONE, SunDir.w > 0 ? 0x01 : 0xFF, ray);
 )---" ALPHA_TEST_LOOP(rq2) R"---(
-	return rq2.CommittedStatus() == COMMITTED_TRIANGLE_HIT ? fog : self;
+	if (rq2.CommittedStatus() == COMMITTED_TRIANGLE_HIT)
+		return fog;
+	return SunDir.w > 0 && TerrainBlocks(ray) ? fog : self;
 }
 )---";
 
