@@ -3464,7 +3464,17 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		// stood 2-2.7 m deep in the outlet's first row over a bed under the river running out of it,
 		// between 3 m walls inside single tiles (one the shore pass above had raised to the lake's level),
 		// straight water edges at the mouth: the user's shot and the ebb session's corners, play test 16.
-		int outletBed = 0, outletWall = 0;
+		int outletBed = 0, outletWall = 0, outletFill = 0, outletGroove = 0;
+		auto nearestOn = [&](const WetWay& ww, int x, int z) {
+			float best = 1e30f, lv = 0.0f;
+			for (size_t j = 0; j + 1 < ww.c.size() && j + 1 < ww.level.size(); j++) {
+				const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+				const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+				const float d = Len(m.pos(x, z) - (sa + sb * u));
+				if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+			}
+			return std::make_pair(best, lv);
+		};
 		{
 			std::vector<float> levels;
 			for (float L : lakeTiles)
@@ -3488,13 +3498,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							for (int x = x0; x <= x1; x++) {
 								const V2 o = m.pos(x, z) - p;
 								if (Dot(o, o) > r * r || Dot(o, dir) < -10.0f) continue; // (the bed from two tiles above the dam: the lake's sill)
-								float best = 1e30f, lv = 0.0f;
-								for (size_t j = 0; j + 1 < ww.c.size() && j + 1 < ww.level.size(); j++) {
-									const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
-									const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
-									const float d = Len(m.pos(x, z) - (sa + sb * u));
-									if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
-								}
+								const auto [best, lv] = nearestOn(ww, x, z);
 								float& h = g.at(x, z);
 								if (best <= hw) { // (the lake stands over the sill: no deeper than 0.6 m under the river there either)
 									if (h < lv - 0.6f && lv - 0.6f - h <= 3.0f) { h = lv - 0.6f; outletBed++; }
@@ -3505,12 +3509,31 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 										ok = inDam(tx, tz) && lakeTiles[(size_t)tz * m.W + tx] < -1e29f;
 									}
 									if (ok) { h = lv + 0.3f; outletWall++; }
+								} else if (best > hw + 2.5f && Dot(o, dir) >= -5.0f && h < L && lakeCorner[(size_t)z * m.gw() + x] > -1e29f) { // (a corner of the lake's tiles: the land past the dam falls with the river)
+									// (beside the river, from a tile above the dam: no pit under the lake's level. The
+									// lake's water had stood 1.2-1.6 m deep in pits past its last row, a notch at a
+									// spit's tip and a straight-sided pocket beside the river: dry land, as the shores)
+									const float dry = L + 0.1f + 0.3f * shoreNoise(x, z);
+									if (dry - h <= 3.0f) { h = dry; outletFill++; }
 								}
+							}
+						// (and no groove beside the river: a corner column more than 0.3 m under both its
+						// neighbours across it, along x or along z, filled to 0.15 m under the lower one; a
+						// straight trench 0.5-0.9 m deep had run along a tile column on the west bank)
+						for (int z = std::max(z0, 1); z <= std::min(z1, m.gh() - 2); z++)
+							for (int x = std::max(x0, 1); x <= std::min(x1, m.gw() - 2); x++) {
+								const V2 o = m.pos(x, z) - p;
+								if (Dot(o, o) > r * r || Dot(o, dir) < -2.5f) continue;
+								if (nearestOn(ww, x, z).first <= hw) continue;
+								float& h = g.at(x, z);
+								const float ax = std::min(g.at(x - 1, z), g.at(x + 1, z)), az = std::min(g.at(x, z - 1), g.at(x, z + 1));
+								const float to = std::max(h < ax - 0.3f ? ax - 0.15f : h, h < az - 0.3f ? az - 0.15f : h);
+								if (to > h && to - h <= 2.0f) { h = to; outletGroove++; }
 							}
 					}
 			}
 		}
-		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall } };
+		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove } };
 		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
