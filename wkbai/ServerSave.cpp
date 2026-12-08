@@ -225,11 +225,41 @@ namespace {
 		if (!obj->name.empty()) {
 			if (w.gs.version >= GameSet::GSVERSION_WKBATTLES && isPlayer) {
 				// the Battles player name: its length and character codes (the name is UTF-8 here)
-				const std::wstring wname = PathFromUtf8(obj->name).wstring();
+				// as UTF-16 code units on every system (wchar_t is 4 bytes on Linux and macOS: a
+				// character past U+FFFF was one code there, two on Windows), at most 255 (the
+				// count is read as a byte), a bad byte as U+FFFD
+				std::vector<uint16_t> units;
+				const std::string& s = obj->name;
+				for (size_t i = 0; i < s.size();) {
+					const uint8_t b = (uint8_t)s[i];
+					const int n = b < 0x80 ? 1 : (b >> 5) == 6 ? 2 : (b >> 4) == 14 ? 3 : (b >> 3) == 30 ? 4 : 0;
+					uint32_t c = n == 1 ? b : n == 2 ? (b & 31) : n == 3 ? (b & 15) : (b & 7);
+					bool ok = n > 0 && i + n <= s.size();
+					for (int k = 1; ok && k < n; k++) {
+						const uint8_t t = (uint8_t)s[i + k];
+						ok = (t >> 6) == 2;
+						c = c << 6 | (t & 63);
+					}
+					if (!ok || c > 0x10FFFF || (c >= 0xD800 && c < 0xE000)) {
+						c = 0xFFFD;
+						i += 1;
+					}
+					else
+						i += n;
+					const size_t need = c >= 0x10000 ? 2 : 1;
+					if (units.size() + need > 255)
+						break;
+					if (c >= 0x10000) {
+						units.push_back((uint16_t)(0xD800 + ((c - 0x10000) >> 10)));
+						units.push_back((uint16_t)(0xDC00 + ((c - 0x10000) & 1023)));
+					}
+					else
+						units.push_back((uint16_t)c);
+				}
 				std::string codes;
-				for (wchar_t c : wname)
-					codes += " " + std::to_string((int)c);
-				w.line("NAME %zu%s", wname.size(), codes.c_str());
+				for (uint16_t u : units)
+					codes += " " + std::to_string((int)u);
+				w.line("NAME %zu%s", units.size(), codes.c_str());
 			}
 			else
 				w.line("NAME %s", inQuotes(obj->name).c_str());

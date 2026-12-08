@@ -25,7 +25,6 @@
 #include "NNSearch.h"
 #include "settings.h"
 #include <nlohmann/json.hpp>
-#include <codecvt>
 #include <atomic>
 #include <locale>
 #include "gameset/finder.h"
@@ -2087,12 +2086,29 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		}
 		case Tags::GAMEOBJ_NAME: {
 			if (gameSet->version >= gameSet->GSVERSION_WKBATTLES && blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER) {
+				// UTF-16 code units, made UTF-8 here (not by wchar_t, 4 bytes on Linux and macOS; a
+				// lone surrogate as U+FFFD, where std::wstring_convert threw and the load stopped)
 				int numChars = gsf.nextInt() & 255;
-				std::wstring wname = std::wstring(numChars, 0);
+				std::vector<uint16_t> units(numChars);
 				for (int i = 0; i < numChars; i++)
-					wname [i] = (wchar_t)gsf.nextInt();
-				std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> cvt;
-				obj->setName(cvt.to_bytes(wname));
+					units[i] = (uint16_t)gsf.nextInt();
+				std::string name;
+				auto put = [&name](uint32_t c) {
+					if (c < 0x80) name += (char)c;
+					else if (c < 0x800) { name += (char)(0xC0 | c >> 6); name += (char)(0x80 | (c & 63)); }
+					else if (c < 0x10000) { name += (char)(0xE0 | c >> 12); name += (char)(0x80 | (c >> 6 & 63)); name += (char)(0x80 | (c & 63)); }
+					else { name += (char)(0xF0 | c >> 18); name += (char)(0x80 | (c >> 12 & 63)); name += (char)(0x80 | (c >> 6 & 63)); name += (char)(0x80 | (c & 63)); }
+				};
+				for (int i = 0; i < numChars; i++) {
+					const uint32_t u = units[i];
+					if (u >= 0xD800 && u < 0xDC00 && i + 1 < numChars && units[i + 1] >= 0xDC00 && units[i + 1] < 0xE000) {
+						put(0x10000 + ((u - 0xD800) << 10) + (units[i + 1] - 0xDC00));
+						i++;
+					}
+					else
+						put(u >= 0xD800 && u < 0xE000 ? 0xFFFD : u);
+				}
+				obj->setName(name);
 			}
 			else {
 				obj->setName(gsf.nextString(true));
