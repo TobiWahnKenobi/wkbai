@@ -66,7 +66,7 @@ In [Options > Online](../options/online.md#spectator-relay):
 
 ## Running a relay
 
-`wkbai-relay` runs on Windows, Linux and macOS and needs none of the game's files. It comes with wkbai on Windows; for Linux (x86_64, arm64) and macOS (Apple silicon, Intel), wkbai's GitHub builds it as a download that needs nothing else installed (a .tar.gz with the relay and its licences). Start it with:
+`wkbai-relay` runs on Windows, Linux and macOS and needs none of the game's files. It comes with wkbai on Windows; for Windows (x64, ARM), Linux (x86_64, arm64) and macOS (Apple silicon, Intel), wkbai's GitHub builds it on its own as a download that needs nothing else installed (a .zip for Windows, a .tar.gz for Linux and macOS, each with the relay and its licences). Start it with:
 
 ```
 wkbai-relay --port 1235 --key <a long random text>

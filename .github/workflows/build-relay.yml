@@ -1,7 +1,8 @@
-# The spectator relay (relay/, docs/engine/spectator-relay.md) on its own: it must build on Linux
-# and macOS (arm64 and x86_64) as well as Windows (build-windows.yml builds it with the game).
+# The spectator relay (relay/, docs/engine/spectator-relay.md) on its own: it must build on Linux,
+# macOS and Windows, each on arm64 and x86_64 (build-windows.yml builds it with the game too, x64).
 # Each build is a program to download (the run's artifacts): ENet and libsodium linked in
-# (WKBAI_RELAY_STATIC), so a server needs none of the packages.
+# (WKBAI_RELAY_STATIC; on Windows vcpkg's static triplet and the static C runtime), so a server
+# needs none of the packages.
 name: Build the spectator relay
 
 on:
@@ -86,3 +87,76 @@ jobs:
         with:
           name: wkbai-relay-${{ matrix.name }}
           path: wkbai-relay-${{ matrix.name }}.tar.gz
+
+  relay-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, arch: x64, machine: x64, name: windows-x86_64 }
+          - { os: windows-11-arm, arch: ARM64, machine: ARM64, name: windows-arm64 }
+    runs-on: ${{ matrix.os }}
+    # (building ENet, libsodium and nlohmann-json took 45 min on a desktop: cached after the first)
+    timeout-minutes: 120
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
+      TRIPLET: ${{ matrix.arch == 'ARM64' && 'arm64-windows-static' || 'x64-windows-static' }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-relay-${{ env.TRIPLET }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-relay-${{ env.TRIPLET }}-
+      # vcpkg at the game's manifest baseline: the same ENet, libsodium and nlohmann-json (classic
+      # mode: the repository's vcpkg.json is the game's, all of it)
+      - name: Packages (vcpkg)
+        run: |
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          $baseline = (Get-Content vcpkg.json | ConvertFrom-Json).'builtin-baseline'
+          git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          git -C $env:VCPKG_ROOT checkout $baseline
+          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:VCPKG_ROOT/vcpkg.exe" install --classic --triplet $env:TRIPLET --x-install-root="$PWD/vcpkg-installed" enet libsodium nlohmann-json
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Configure
+        run: cmake -S relay -B build-relay -A ${{ matrix.arch }} -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET="$env:TRIPLET" -DVCPKG_INSTALLED_DIR="$PWD/vcpkg-installed" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - name: Build
+        run: cmake --build build-relay --config Release --parallel
+      - name: The processor and Windows' own libraries only
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/*/*/dumpbin.exe" | Select-Object -First 1
+          $exe = 'build-relay/Release/wkbai-relay.exe'
+          $headers = & $dumpbin.FullName /headers $exe | Out-String
+          $deps = & $dumpbin.FullName /dependents $exe | Out-String
+          $deps
+          if ($headers -notmatch 'machine \(${{ matrix.machine }}\)') { $headers; throw 'wkbai-relay.exe is not ${{ matrix.machine }}' }
+          $dlls = [regex]::Matches($deps, '(?im)^\s+(\S+\.dll)\s*$') | ForEach-Object { $_.Groups[1].Value }
+          $bad = $dlls | Where-Object { $_ -notmatch '^(KERNEL32|WS2_32|WINMM|ADVAPI32|bcrypt|USER32|api-ms-win-.*)\.dll$' }
+          if ($bad) { throw "wkbai-relay.exe still needs: $($bad -join ', ')" }
+      - name: It starts and stops
+        run: |
+          $p = Start-Process build-relay/Release/wkbai-relay.exe -ArgumentList '--port','1235','--bind','127.0.0.1' -RedirectStandardOutput relay.log -RedirectStandardError relay.err -PassThru -NoNewWindow
+          Start-Sleep -Seconds 3
+          Stop-Process -Id $p.Id -Force
+          Get-Content relay.log, relay.err
+          if (-not (Select-String -Path relay.log -SimpleMatch 'RELAY wkbai-relay-1 on 127.0.0.1:1235' -Quiet)) { throw 'the relay did not start' }
+      - name: The program
+        run: |
+          New-Item -ItemType Directory -Force dist/licenses | Out-Null
+          Copy-Item build-relay/Release/wkbai-relay.exe, LICENSE, THIRD-PARTY-NOTICES.md dist/
+          # (ENet, libsodium and nlohmann/json are inside it: their licences go with it)
+          foreach ($port in 'enet', 'libsodium', 'nlohmann-json') {
+            Copy-Item "vcpkg-installed/$env:TRIPLET/share/$port/copyright" "dist/licenses/$port.txt"
+          }
+          Compress-Archive -Path dist/* -DestinationPath wkbai-relay-${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wkbai-relay-${{ matrix.name }}
+          path: wkbai-relay-${{ matrix.name }}.zip

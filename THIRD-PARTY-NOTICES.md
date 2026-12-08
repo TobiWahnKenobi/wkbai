@@ -73,7 +73,9 @@ The two LGPL libraries stay separate DLLs, so they can be replaced by other buil
 version. Their sources are at the links above (the vcpkg ports name the exact archives).
 
 `wkbai-relay` (the spectator relay, `relay/`) is wkbai's own program under the same GPL-3.0; it
-uses ENet, libsodium and nlohmann/json from the table above and nothing else. Its Linux and macOS
+uses ENet, libsodium and nlohmann/json from the table above and nothing else. Its Windows
+downloads (x64, ARM64) link vcpkg's static builds of the three and the static Microsoft C runtime
+(redistributable under Visual Studio's licence); its Linux and macOS
 downloads (`.github/workflows/build-relay.yml`) have ENet and libsodium linked in, from the build
 machine's packages (Ubuntu's or Homebrew's versions, not vcpkg's; on Linux ENet 1.3.18 built from
 its source, as Ubuntu has no static ENet), and on Linux GCC's C++ runtime
