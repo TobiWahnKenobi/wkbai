@@ -220,6 +220,31 @@ local function goldFrame(x, y, w, h)
 	drawImage(ART.frame .. "Bottom_Right.tga", x + w - c, y + h - c, c, c)
 end
 
+-- A scrollbar for a list showing `rows` of `total` entries from `scroll` (the first in view),
+-- in the track at tx, ty, tw, th: the thumb as long as the share in view; dragged, or a click
+-- on the track jumps there. Returns the scroll position, kept in range. id names the drag.
+-- (a global: the file's main chunk is at Lua's limit of 200 locals)
+function FE_ScrollBar(id, scroll, rows, total, tx, ty, tw, th)
+	local maxScroll = math.max(0, total - rows)
+	if maxScroll == 0 then return 0 end
+	local kh = math.max(L(40), th * rows / total)
+	local function scrollAt(my) return math.floor((my - ty - kh / 2) / (th - kh) * maxScroll + 0.5) end
+	if activeDrag == id then
+		if mouse.down then scroll = scrollAt(mouse.y) else activeDrag = nil end
+	elseif hovered(tx - L(4), ty, tw + L(8), th) and mouse.pressed then
+		activeDrag = id
+		scroll = scrollAt(mouse.y)
+	end
+	scroll = math.max(0, math.min(scroll, maxScroll))
+	local ky = ty + (th - kh) * scroll / maxScroll
+	drawRect(tx, ty, tw, th, PANEL_BORDER)
+	drawRect(tx + L(2), ty + L(2), tw - L(4), th - L(4), DIM)
+	local hot = activeDrag == id or hovered(tx - L(4), ky, tw + L(8), kh)
+	-- (a muted brown, lighter while held or under the mouse; colours are 0xAABBGGRR)
+	drawRect(tx + L(2), ky + L(2), tw - L(4), kh - L(4), hot and 0xFF5A7896 or 0xFF3C5470)
+	return scroll
+end
+
 -- A scrolling list of text rows (a string, or { text, colour }); state = { selected = index,
 -- scroll = first row }. Returns whether a row was double-clicked, and the row under the mouse.
 local function listBox(state, items, x, y, w, h, help)
@@ -229,8 +254,14 @@ local function listBox(state, items, x, y, w, h, help)
 		state.scroll = state.scroll - mouse.wheel * 3
 	end
 	state.scroll = math.max(0, math.min(state.scroll, math.max(0, #items - rows)))
+	-- more rows than fit: a scrollbar inside the box's right edge, the rows narrower by it
+	local fullW = w
+	if #items > rows then
+		w = w - L(22)
+		state.scroll = FE_ScrollBar(state, state.scroll, rows, #items, x + w + L(2), y + L(4), L(16), rows * rowH)
+	end
 	local activated, hoveredRow = false, nil
-	pushClip(x, y, w, h)
+	pushClip(x, y, fullW, h)
 	for r = 1, rows do
 		local i = state.scroll + r
 		local item = items[i]
@@ -3685,23 +3716,8 @@ Screens.options = {
 		if #options > rows then
 			-- a scrollbar along the panel's right edge: the thumb as long as the share of the
 			-- settings in view; dragged, or a click on the track jumps there
-			local maxScroll = #options - rows
-			local tx, ty, tw, th = px + pw - L(34), py + L(20), L(16), rows * rowH - L(8)
-			local kh = math.max(L(40), th * rows / #options)
-			local function scrollAt(my) return math.floor((my - ty - kh / 2) / (th - kh) * maxScroll + 0.5) end
-			if activeDrag == "options/scrollbar" then
-				if mouse.down then optionsState.scroll = scrollAt(mouse.y) else activeDrag = nil end
-			elseif hovered(tx - L(8), ty, tw + L(16), th) and mouse.pressed then
-				activeDrag = "options/scrollbar"
-				optionsState.scroll = scrollAt(mouse.y)
-			end
-			optionsState.scroll = math.max(0, math.min(optionsState.scroll, maxScroll))
-			local ky = ty + (th - kh) * optionsState.scroll / maxScroll
-			drawRect(tx, ty, tw, th, PANEL_BORDER)
-			drawRect(tx + L(2), ty + L(2), tw - L(4), th - L(4), DIM)
-			local hot = activeDrag == "options/scrollbar" or hovered(tx - L(8), ky, tw + L(16), kh)
-			-- (a muted brown, lighter while held or under the mouse; colours are 0xAABBGGRR)
-			drawRect(tx + L(2), ky + L(2), tw - L(4), kh - L(4), hot and 0xFF5A7896 or 0xFF3C5470)
+			optionsState.scroll = FE_ScrollBar("options/scrollbar", optionsState.scroll, rows, #options,
+				px + pw - L(34), py + L(20), L(16), rows * rowH - L(8))
 		end
 		-- the graphics pages: Default puts the page's settings back (Cancel still undoes it)
 		if page and page.group == "Graphics" and not dialog
