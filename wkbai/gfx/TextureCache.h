@@ -33,6 +33,15 @@ struct TextureCache
 	// restart). Every cache; returns how many were reloaded.
 	static int ReloadChangedTextures();
 
+	// Textures made from another file (the terrain's normal maps from its bump maps): that file and
+	// its timestamp (dropChanged)
+	std::map<std::string, std::pair<std::string, uint64_t>> derivedFrom;
+	// Before a cache is used again (the terrain's on a restart of the same map): the textures whose
+	// file changed or went since are freed and forgotten, to be loaded again; returns how many
+	int dropChanged();
+	// every texture freed and forgotten
+	void freeAll();
+
 	TextureCache(IRenderer *gfx, const std::string &directory = "") : gfx(gfx), directory(directory) { allCaches().insert(this); }
 	~TextureCache() { allCaches().erase(this); }
 	TextureCache(const TextureCache&) = delete;

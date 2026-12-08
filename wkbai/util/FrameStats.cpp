@@ -167,6 +167,18 @@ const char* BenchmarkScreenshotDue()
 	return path.c_str();
 }
 
+bool BenchmarkRestartDue()
+{
+	static int done = 0;
+	const auto* bm = BenchmarkSettings();
+	if (!bm || done >= bm->value("restarts", 0) || s_benchmarkFrame < bm->value("restartFrame", 60))
+		return false;
+	done++;
+	s_benchmarkFrame = 0;
+	printf("Benchmark: restart %d of %d\n", done, bm->value("restarts", 0));
+	return true;
+}
+
 void BenchmarkFrameEnd(bool worldLoaded)
 {
 	const auto* bm = BenchmarkSettings();

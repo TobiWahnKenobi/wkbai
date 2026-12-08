@@ -229,6 +229,8 @@ std::vector<uint8_t> FloodRisingWater(const Terrain* t);
 // mouth at its risen level, metres over the sea beside them (the user's flood play test of 17.9,
 // 2026-12-03: "Even flooded I see the ground of the blending area between sea and river").
 std::vector<float> FloodRiseScale(const Terrain* t);
+// when Environment.cpp was built (MapDataCache.h: the cached water maps' code)
+const char* EnvironmentBuildTime();
 
 // The sun worked out from the clock: towards it, how strong, its colour, the sky's
 struct SunState {

@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <string>
 #include <utility>
+#include <chrono>
 
 static constexpr uint32_t Vec3ToR10G10B10A2(const Vector3& vec) {
 	uint32_t res = (uint32_t)(vec.x * 1023.0f);
@@ -33,6 +34,9 @@ static constexpr uint32_t NormalToR10G10B10A2(const Vector3& vec) {
 // / 510: fitted so the terrain is as dark as the original's on 4 Peaks (docs/engine/
 // original-comparison.md in the RE repository); Rock1's normals then average 0.80 up
 static constexpr float BUMP_NORMAL_UP = 0.05f;
+
+// (MapDataCache.h: any rebuild of this file counts as a change of the maps it works out)
+const char* EnhancedTerrainDataBuildTime() { return __DATE__ " " __TIME__; }
 
 std::string TerrainOverrideMap(TextureCache* texcache, const std::string& atlasFile, const char* suffix)
 {
@@ -50,21 +54,47 @@ void LoadEnhancedTerrainTextures(Terrain* terrain, TextureCache* texcache, std::
 {
 	// Load terrain color textures
 	LoadingDetail("tile textures");
+	// (how long each kind took, printed at the end)
+	using Clock = std::chrono::steady_clock;
+	double msMaps[5] = {}; // pictures, material maps, height maps, normal maps, bump maps made into normals
+	int counts[5] = {};
+	auto since = [](Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); };
+	// the override pack's maps of each atlas file, looked for once (the map's tile textures share
+	// their files: every one had looked for the same files again, 3.7 of Tribes Unite's 10 s)
+	std::map<std::pair<std::string, const char*>, std::string> overrides;
+	auto overrideMap = [&](const std::string& file, const char* suffix) -> const std::string& {
+		auto it = overrides.find({ file, suffix });
+		if (it == overrides.end())
+			it = overrides.emplace(std::make_pair(file, suffix), TerrainOverrideMap(texcache, file, suffix)).first;
+		return it->second;
+	};
 	size_t groupsDone = 0;
 	for (const auto &grp : terrain->textures().groups) {
 		LoadingCount(groupsDone++, terrain->textures().groups.size());
 		printf("%s\n", grp.first.c_str());
 		for (const auto &tex : grp.second->textures) {
 			EnhancedTerrainTexture ld;
+			Clock::time_point t0 = Clock::now();
 			ld.diffuseMap = texcache->getTexture(tex.second->file.c_str());
+			msMaps[0] += since(t0); counts[0]++;
 			// the override pack's material maps (docs/engine/terrain-pbr.md in the RE repository)
-			if (std::string f = TerrainOverrideMap(texcache, tex.second->file, "_orm"); !f.empty())
+			t0 = Clock::now();
+			if (const std::string& f = overrideMap(tex.second->file, "_orm"); !f.empty()) {
 				ld.ormMap = texcache->getTexture(f.c_str());
-			if (std::string f = TerrainOverrideMap(texcache, tex.second->file, "_height"); !f.empty())
+				counts[1]++;
+			}
+			msMaps[1] += since(t0);
+			t0 = Clock::now();
+			if (const std::string& f = overrideMap(tex.second->file, "_height"); !f.empty()) {
 				ld.heightMap = texcache->getTexture(f.c_str());
-			if (std::string f = TerrainOverrideMap(texcache, tex.second->file, "_normal"); !f.empty()) {
+				counts[2]++;
+			}
+			msMaps[2] += since(t0);
+			t0 = Clock::now();
+			if (const std::string& f = overrideMap(tex.second->file, "_normal"); !f.empty()) {
 				ld.normalMap = texcache->getTexture(f.c_str());
 				ld.nativeNormal = true;
+				msMaps[3] += since(t0); counts[3]++;
 				textures[tex.second.get()] = ld;
 				continue;
 			}
@@ -82,6 +112,7 @@ void LoadEnhancedTerrainTextures(Terrain* terrain, TextureCache* texcache, std::
 			else {
 				nrm.append("_BumpMap.pcx");
 				ld.normalMap = texcache->getTextureIfCached(nrm.c_str());
+				counts[4]++;
 				if (!ld.normalMap) {
 					Bitmap bmp = Bitmap::loadBitmap((texcache->directory + nrm).c_str());
 					// a bump map as a grey PNG (the generated transitions', TransitionGen.h): its
@@ -139,11 +170,17 @@ void LoadEnhancedTerrainTextures(Terrain* terrain, TextureCache* texcache, std::
 						}
 					}
 					ld.normalMap = texcache->createTexture(nrm.c_str(), 0, nmap);
+					// (kept for a restart of the map: made again when the bump map changed)
+					const std::string from = Bitmap::replacementFile(texcache->directory + nrm);
+					texcache->derivedFrom[nrm] = { from, FileModificationTime(from.c_str()) };
 				}
+				msMaps[4] += since(t0);
 			}
 			textures[tex.second.get()] = ld;
 		}
 	}
+	printf("Tile textures: pictures %.0f ms (%d), material maps %.0f ms (%d), height maps %.0f ms (%d), normal maps %.0f ms (%d), bump maps %.0f ms (%d)\n",
+		msMaps[0], counts[0], msMaps[1], counts[1], msMaps[2], counts[2], msMaps[3], counts[3], msMaps[4], counts[4]);
 }
 
 // The atlas UVs (0..1 over the 256-texel atlas) at a tile's corners (x, z), (x + 1, z),

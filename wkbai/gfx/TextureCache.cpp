@@ -60,6 +60,39 @@ int TextureCache::ReloadChangedTextures()
 	return reloaded;
 }
 
+int TextureCache::dropChanged()
+{
+	int dropped = 0;
+	for (auto* from : { &loadedFrom, &derivedFrom })
+		for (auto it = from->begin(); it != from->end();) {
+			if (FileModificationTime(it->second.first.c_str()) == it->second.second) {
+				++it;
+				continue;
+			}
+			if (auto t = loadedTextures.find(it->first); t != loadedTextures.end()) {
+				if (t->second)
+					gfx->FreeTexture(t->second);
+				loadedTextures.erase(t);
+			}
+			it = from->erase(it);
+			dropped++;
+		}
+	// (the files that were missing: looked for again)
+	for (auto it = loadedTextures.begin(); it != loadedTextures.end();)
+		it = it->second ? std::next(it) : loadedTextures.erase(it);
+	return dropped;
+}
+
+void TextureCache::freeAll()
+{
+	for (auto& [name, t] : loadedTextures)
+		if (t)
+			gfx->FreeTexture(t);
+	loadedTextures.clear();
+	loadedFrom.clear();
+	derivedFrom.clear();
+}
+
 texture TextureCache::getTextureIfCached(const char* filename) const
 {
 	auto it = loadedTextures.find(filename);
