@@ -3497,7 +3497,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						for (int z = z0; z <= z1; z++)
 							for (int x = x0; x <= x1; x++) {
 								const V2 o = m.pos(x, z) - p;
-								if (Dot(o, o) > r * r || Dot(o, dir) < -10.0f) continue; // (the bed from two tiles above the dam: the lake's sill)
+								if (Dot(o, o) > r * r || Dot(o, dir) < -12.0f) continue; // (the bed from two tiles above the dam: the lake's sill; the bank ramp fading out to 12 m)
 								const auto [best, lv] = nearestOn(ww, x, z);
 								float& h = g.at(x, z);
 								if (best <= hw) { // (the lake stands over the sill: no deeper than 0.6 m under the river there either)
@@ -3509,14 +3509,20 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 										ok = inDam(tx, tz) && lakeTiles[(size_t)tz * m.W + tx] < -1e29f;
 									}
 									if (ok) { h = lv + 0.3f; outletWall++; }
-								} else if (best > hw + 2.5f && best <= hw + 17.5f && Dot(o, dir) >= -2.5f && lakeCorner[(size_t)z * m.gw() + x] < -1e29f
+								} else if (best > hw + 2.5f && best <= hw + 27.0f && Dot(o, dir) >= -12.0f && lakeCorner[(size_t)z * m.gw() + x] < -1e29f
 									&& h < lv + 0.3f - 0.12f * (best - hw - 2.5f) && lv + 0.3f - 0.12f * (best - hw - 2.5f) - h <= 3.0f) {
 									// (past the dam, beside the rapid held up out of the lake: the land falling from the
 									// river's edge no faster than 0.6 m a tile. The rapid's water stood over the old valley
 									// beside it, and the crest by the lake's last row fell 1.6 m inside one tile, a dark
 									// fin in the flood: the ebb session's flood shots of play test 16)
-									h = lv + 0.3f - 0.12f * (best - hw - 2.5f);
-									outletRamp++;
+									// Faded out at a wandering reach (12-24 m) and across the dam's line over 9.5 m:
+									// cut off at 17.5 m and at the line, the raised bank's edge had drawn a right angle in
+									// the ground, the user's play test 17, clear 9: "Why is there still an unnatural 90
+									// degree angle?"
+									const float reach = 12.0f + 12.0f * shoreNoise(x, z), d = best - hw - 2.5f;
+									auto smooth01 = [](float s) { s = std::clamp(s, 0.0f, 1.0f); return s * s * (3.0f - 2.0f * s); };
+									const float w = smooth01((Dot(o, dir) + 12.0f) / 9.5f) * (1.0f - smooth01((d - 0.5f * reach) / (0.5f * reach)));
+									if (w > 0.0f) { h += (lv + 0.3f - 0.12f * d - h) * w; outletRamp++; }
 								} else if (best > hw + 2.5f && Dot(o, dir) >= -5.0f && h < L && lakeCorner[(size_t)z * m.gw() + x] > -1e29f) { // (a corner of the lake's tiles: the land past the dam falls with the river)
 									// (beside the river, from a tile above the dam: no pit under the lake's level. The
 									// lake's water had stood 1.2-1.6 m deep in pits past its last row, a notch at a
@@ -3541,7 +3547,116 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 			}
 		}
-		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
+		// Play test 17 (the ebb session's flood 2 and heat 4 spots). (a) A lake's bank graded into a
+		// beach: the land beside a lake (not the sea) no higher than 0.15 m over the level plus 0.2-0.4 m
+		// a metre from its nearest lake corner (a noise). A 4 m bank had stood one tile from the
+		// water, the lake's tiles biting into it tile by tile: "dark square steps" on the lake's south
+		// beach (1300-1390, 775-790), worse in the flood. Not within 4 m of a stream's water.
+		// (b) A stream running down to its lake: the land within 3 m of its water held 0.1 m over the
+		// water's level and its bed 0.2 m under it, over the last 40 m before the lake. Its water had
+		// stood over the beach on both sides, straight cut edges (1336, 767-782). (c) A fall into the
+		// sea: the ledges at its foot (within 10 m of its course where the water is at the sea) under
+		// the lowest tide, 2.2 m under the sea. Left 0-2 m over it, a pale ledge stood dry at low water
+		// with the sea cut straight round it (the sea fall at 320-330, 1600-1640).
+		int beachGraded = 0, mouthBanks = 0, fallFeet = 0;
+		{
+			std::vector<float> lakeLevels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(lakeLevels.begin(), lakeLevels.end(), L) == lakeLevels.end()) lakeLevels.push_back(L);
+			auto nearWay = [&](int x, int z, float pad) {
+				for (const WetWay& ww : wetWays) {
+					const float hw = ww.width * 0.5f;
+					for (size_t j = 0; j + 1 < ww.c.size(); j++) {
+						const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+						const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+						if (Len(m.pos(x, z) - (sa + sb * u)) <= hw + pad) return true;
+					}
+				}
+				return false;
+			};
+			// (a)
+			const int R = 4; // (corners: 20 m)
+			for (int z = 0; z < m.gh(); z++)
+				for (int x = 0; x < m.gw(); x++) {
+					const size_t k = (size_t)z * m.gw() + x;
+					if (lakeCorner[k] > -1e29f) {
+						// (a shore tile's high corners: the lake floods a tile with one corner under its
+						// level, and the bank's 4 m stood inside the flooded tile, the water cutting it on
+						// the tile's lines; such a corner down to 0.4-0.7 m over the level, the land behind
+						// graded to it below)
+						float& h = g.at(x, z);
+						const float cap = lakeCorner[k] + 0.4f + 0.3f * shoreNoise(x, z);
+						if (h > cap && h - cap <= 6.0f && !(!streamBand.empty() && streamBand[k] == 1) && !nearWay(x, z, 4.0f)) { h = cap; beachGraded++; }
+						continue;
+					}
+					float bestD = 1e30f, L = -1e30f;
+					for (int dz = -R; dz <= R; dz++)
+						for (int dx = -R; dx <= R; dx++) {
+							const int xx = x + dx, zz = z + dz;
+							if (xx < 0 || zz < 0 || xx >= m.gw() || zz >= m.gh()) continue;
+							const float l = lakeCorner[(size_t)zz * m.gw() + xx];
+							if (l < -1e29f) continue;
+							const float d = Len(m.pos(x, z) - m.pos(xx, zz));
+							if (d < bestD) bestD = d, L = l;
+						}
+					if (L < -1e29f) continue;
+					float& h = g.at(x, z);
+					const float cap = L + 0.15f + (0.2f + 0.2f * shoreNoise(x, z)) * bestD;
+					if (h <= cap || h - cap > 6.0f) continue;
+					if (!streamBand.empty() && streamBand[k] == 1) continue;
+					if (nearWay(x, z, 4.0f)) continue;
+					h = cap;
+					beachGraded++;
+				}
+			// (b) and (c)
+			for (const WetWay& ww : wetWays) {
+				const size_t n = std::min(ww.c.size(), ww.level.size());
+				if (n < 2) continue;
+				const float hw = ww.width * 0.5f, endLv = ww.level[n - 1];
+				const bool toSea = hasSea && std::abs(endLv - sea) < 0.05f;
+				float L = -1e30f;
+				for (float l : lakeLevels) if (std::abs(endLv - l) < 0.3f) L = l;
+				if (!toSea && L < -1e29f) continue;
+				const float at = toSea ? sea : L;
+				// the first point at the end's level, and 40 m up from it
+				size_t e = n - 1;
+				for (size_t i = 0; i < n; i++) if (ww.level[i] <= at + 0.05f) { e = i; break; }
+				size_t s = e;
+				for (float along = 0; s > 0 && along < 40.0f; s--) along += Len(ww.c[s] - ww.c[s - 1]);
+				if (toSea) { // (a fall only: the water 5 m and more over the sea 30 m up; not a river's mouth)
+					size_t u = e;
+					for (float along = 0; u > 0 && along < 30.0f; u--) along += Len(ww.c[u] - ww.c[u - 1]);
+					if (ww.level[u] < sea + 5.0f) continue;
+				}
+				const size_t j0 = toSea ? (e > 0 ? e - 1 : e) : s, j1 = toSea ? std::min(n - 1, e + 4) : e;
+				const float pad = toSea ? 10.0f : 3.0f;
+				float lo[2] = { 1e30f, 1e30f }, hi[2] = { -1e30f, -1e30f };
+				for (size_t j = j0; j <= j1; j++) { lo[0] = std::min(lo[0], ww.c[j].x); hi[0] = std::max(hi[0], ww.c[j].x); lo[1] = std::min(lo[1], ww.c[j].z); hi[1] = std::max(hi[1], ww.c[j].z); }
+				const int x0 = std::max(0, (int)m.vx(lo[0] - hw - pad)), x1 = std::min(m.gw() - 1, (int)m.vx(hi[0] + hw + pad) + 1);
+				const int z0 = std::max(0, (int)m.vz(lo[1] - hw - pad)), z1 = std::min(m.gh() - 1, (int)m.vz(hi[1] + hw + pad) + 1);
+				for (int z = z0; z <= z1; z++)
+					for (int x = x0; x <= x1; x++) {
+						float best = 1e30f, lv = 0.0f;
+						for (size_t j = j0; j < j1; j++) {
+							const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+							const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+							const float d = Len(m.pos(x, z) - (sa + sb * u));
+							if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+						}
+						if (best > hw + pad) continue;
+						float& h = g.at(x, z);
+						const size_t k = (size_t)z * m.gw() + x;
+						if (toSea) {
+							if (h > sea - 2.2f && h < (best <= hw + 4.0f ? sea + 6.0f : sea + 2.0f)) { h = sea - 2.2f; fallFeet++; }
+						} else if (lakeCorner[k] < -1e29f) {
+							if (best <= hw) { if (h > lv - 0.2f && h - (lv - 0.2f) <= 2.0f) { h = lv - 0.2f; mouthBanks++; } }
+							else if (h < lv + 0.1f && lv + 0.1f - h <= 3.0f) { h = lv + 0.1f; mouthBanks++; }
+						}
+					}
+			}
+		}
+		printf("Terrain: lake beaches %d corners graded, stream mouths %d corners, sea falls' feet %d corners under the low tide\n", beachGraded, mouthBanks, fallFeet);
+		lakeShelvesJ = { { "beachGraded", beachGraded }, { "mouthBanks", mouthBanks }, { "fallFeet", fallFeet }, { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
 		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);

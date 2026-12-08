@@ -332,6 +332,7 @@ bool s_forceAvailable = false;
 namespace {
 	int s_level = ORIGINAL;
 	std::unordered_map<uint32_t, float> s_damage;
+	std::unordered_map<uint32_t, float> s_scale; // (SetScale: a burning tree's flames, by its height)
 	const std::unordered_map<uint32_t, float>* s_shares = nullptr;
 	std::vector<Flame> s_pending;
 
@@ -488,6 +489,8 @@ void BeginFrame(int quality, bool available)
 	// forgotten now and then, for the objects gone)
 	if (s_level == ORIGINAL || s_damage.size() > 4096)
 		s_damage.clear();
+	if (s_level == ORIGINAL || s_scale.size() > 4096)
+		s_scale.clear();
 }
 
 int Level() { return s_level; }
@@ -506,6 +509,18 @@ void SetDamage(uint32_t objid, float integrity)
 {
 	if (objid)
 		s_damage[objid] = Saturate(integrity);
+}
+
+void SetScale(uint32_t objid, float scale)
+{
+	if (objid)
+		s_scale[objid] = std::max(0.0f, scale);
+}
+
+float ScaleOf(uint32_t objid)
+{
+	auto it = s_scale.find(objid);
+	return it == s_scale.end() ? 1.0f : it->second;
 }
 
 float DamageOf(uint32_t objid)
@@ -559,10 +574,11 @@ void Add(const Particle& p, float now, float size, float alpha)
 	f.emitter = p.startPosition;
 	// (a fire the rain is putting out, or snow holding down: smaller and fainter, cooler)
 	const float share = ShareOf(p.objid);
-	f.size = size * ShareSize(share);
+	const float grown = ScaleOf(p.objid);
+	f.size = size * ShareSize(share) * grown;
 	{
 		const auto [s1, s2, si] = const_cast<ParticleSystem*>(p.system)->Particles.Scale_Gradient.getAtTime(0.875f * p.maxAge, size);
-		f.steady = (s1 + (s2 - s1) * si) * ShareSize(share);
+		f.steady = (s1 + (s2 - s1) * si) * ShareSize(share) * grown;
 	}
 	f.alpha = Saturate(alpha * ShareAlpha(share));
 	f.life = p.maxAge > 0 ? Saturate((now - p.startTime) / p.maxAge) : 0.0f;
