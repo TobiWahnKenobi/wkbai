@@ -56,7 +56,8 @@ one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Setting
 or `--port`, `--bind`, `--key`, `--config`.
 
 Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own (with the system's
-packages, `-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) on
+packages, `-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in; on
+Linux ENet 1.3.18 from its source, hash-checked, as Ubuntu's libenet-dev has no static library) on
 Linux x86_64 and arm64 and macOS arm64 and x86_64, checks it links to the system's libraries
 only and starts, and keeps each as a download (the run's artifacts `wkbai-relay-<os>-<arch>`,
 with LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS x86_64 job
@@ -402,7 +403,9 @@ a host and a guest, spectators):
   default): a spectator who comes once the base is older asks the host for a fresh snapshot
   through the relay; the host makes it, the relay keeps it, and a spectator who comes after starts
   from it; both check the host's signatures;
-- test_end_flush: with a 20 s delay the host leaves at step 7500 (`lobbyTest` `"leaveAtStep"`):
+- test_end_flush: with a 20 s delay the host leaves once its spectator watches (`lobbyTest`
+  `"leaveFile"`, written by the test: a fixed step came too early when a first start in a new
+  user folder spent minutes making the ground's transitions):
   what the relay link held goes out at once with `'Q'`, the relay plays it out on time (at least
   12 s after the host left), and its spectator stops at the last step with "the game's host left".
 
