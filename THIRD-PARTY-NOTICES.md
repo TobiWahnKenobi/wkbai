@@ -55,7 +55,7 @@ From vcpkg (`vcpkg.json`, baseline `817892b`); each port's licence is installed 
 | Component | Version | Licence | How wkbai uses it |
 |---|---|---|---|
 | [SDL](https://libsdl.org) | 3.4.18 | Zlib | `SDL3.dll` |
-| [OpenAL Soft](https://github.com/kcat/openal-soft) | 1.25.2 | LGPL-2.0-or-later | `OpenAL32.dll`, dynamically linked |
+| [OpenAL Soft](https://github.com/kcat/openal-soft) | 1.25.2 | LGPL-2.0-or-later | `OpenAL32.dll`, dynamically linked. Built from the overlay port in `vcpkg-overlays/ports/openal-soft`: the vcpkg port plus one patch of ours for MSVC 14.52 (same licence as OpenAL Soft) |
 | [mpg123](https://mpg123.org) | 1.33.7 | LGPL-2.1 | `mpg123.dll`, dynamically linked |
 | [{fmt}](https://github.com/fmtlib/fmt) | 12.2.0 | MIT | `fmt.dll` (OpenAL Soft's dependency) |
 | [Lua](https://www.lua.org) | 5.5.1 | MIT | `lua.dll` |
