@@ -256,7 +256,11 @@ Site FindSite(PlacementState& s, CommonGameObject* player, const GameObjBlueprin
 			score += (Hash((uint32_t)tx, (uint32_t)tz, 7) >> 8) * (1e-3f / 16777216.0f);
 			cands.push_back({ tx, tz, score });
 		}
-	std::sort(cands.begin(), cands.end(), [](const Cand& a, const Cand& b) { return a.score < b.score; });
+	// (ties by the tile: std::sort's order of equal scores differs between MSVC, libstdc++ and libc++,
+	// and the jitter of 1e-3 is rounded away in a score of 100 or more)
+	std::sort(cands.begin(), cands.end(), [](const Cand& a, const Cand& b) {
+		if (a.score != b.score) return a.score < b.score;
+		return a.tz != b.tz ? a.tz < b.tz : a.tx < b.tx; });
 	for (const Cand& c : cands) {
 		const float x = c.tx * 5.0f + 2.5f, z = c.tz * 5.0f + 2.5f;
 		// the quarter facing (faceX, faceZ) first: the model's +z turned by y is (-sin y, cos y)
