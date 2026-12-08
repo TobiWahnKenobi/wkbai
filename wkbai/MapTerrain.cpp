@@ -2837,8 +2837,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				// 0.3 m beyond. Every vertex under water at 0.3 m had left a flat ledge along the shore,
 				// stepping 0.3-0.4 m up to the land on the tile grid: pale shelves with straight edges
 				// in the shallow water, play test 16 of 17.9 beside the lake's mouth)
-				const float lakeCap = fromShore[k] == 1 ? L - 0.1f : fromShore[k] == 2 ? L - 0.2f : cap;
-				if (!isSea && g.v[k] > lakeCap) { g.v[k] = lakeCap; deepened++; }
+				// (the grading, 0.1 / 0.2 m, made it worse: the floor lay within 0.25 m of the level over
+				// 25 m, a pale shallow band outlined by tiny heights along the tile sides, the ebb session's
+				// reshoot. The whole floor 0.3 m under again; the shore pass below lifts the land beside it
+				// over the level, so the waterline crosses each tile side between the two)
+				if (!isSea && g.v[k] > cap) { g.v[k] = cap; deepened++; }
 			}
 		// the channels' walls under water rounded into soft gullies: carved in tile steps, under shallow
 		// clear water every step had read as a staircase (the ebb session's retest of play test 13).
@@ -3371,7 +3374,45 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		std::vector<DamWay> damWays;
 		for (const WetWay& ww : wetWays) damWays.push_back({ ww.c, ww.level, ww.width * 0.5f });
 		floodLakes(&damWays);
-		int shelf = 0;
+		int shelf = 0, lakeDry = 0, lakeWet = 0;
+		// (and the lake's own tiles: a corner over the level lifted to 0.1 m over it, one under it
+		// lowered to 0.3 m under it, never in between. Corners 0.01-0.03 m over the level along a whole
+		// row, and floors 0-0.4 m under it over 25 m, had drawn the waterline dead straight along the
+		// tile sides and the shallow water as pale bands, the ebb session's reshoot of play test 16)
+		std::vector<float> lakeCorner(g.v.size(), -1e30f);
+		for (int z = 0; z < m.H; z++)
+			for (int x = 0; x < m.W; x++) {
+				const float L = lakeTiles[(size_t)z * m.W + x];
+				if (L < -1e29f || (hasSea && std::abs(L - sea) < 0.01f)) continue;
+				for (int c = 0; c < 4; c++) {
+					const size_t k = (size_t)(z + (c >> 1)) * m.gw() + x + (c & 1);
+					lakeCorner[k] = std::max(lakeCorner[k], L);
+				}
+			}
+		// (by a smooth noise over 4 vertices (20 m), 0.1-0.4 m over and 0.6-0.3 m under: where a shore ran
+		// along a tile row, the waterline crossing every tile side at the same fraction had been a ruled
+		// line; so it wanders over about half a tile)
+		auto hashCell = [](int x, int z) {
+			uint32_t h = (uint32_t)x * 374761393u + (uint32_t)z * 668265263u + 1709u;
+			h = (h ^ (h >> 13)) * 1274126177u;
+			return ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
+		};
+		auto shoreNoise = [&](int x, int z) {
+			const int cx = x >> 2, cz = z >> 2;
+			float fx = (x & 3) / 4.0f, fz = (z & 3) / 4.0f;
+			fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+			const float a = hashCell(cx, cz) + (hashCell(cx + 1, cz) - hashCell(cx, cz)) * fx;
+			const float b = hashCell(cx, cz + 1) + (hashCell(cx + 1, cz + 1) - hashCell(cx, cz + 1)) * fx;
+			return a + (b - a) * fz;
+		};
+		for (size_t k = 0; k < g.v.size(); k++) {
+			const float L = lakeCorner[k];
+			if (L < -1e29f || (!streamBand.empty() && streamBand[k] == 1)) continue;
+			const float n = shoreNoise((int)(k % m.gw()), (int)(k / m.gw()));
+			const float dry = L + 0.1f + 0.3f * n, wetTo = L - 0.6f + 0.3f * n;
+			if (g.v[k] >= L && g.v[k] < dry) { g.v[k] = dry; lakeDry++; }
+			else if (g.v[k] < L && g.v[k] > wetTo) { g.v[k] = wetTo; lakeWet++; }
+		}
 		for (int z = 0; z < m.H; z++)
 			for (int x = 0; x < m.W; x++) {
 				if (lakeTiles[(size_t)z * m.W + x] > -1e29f) continue;
@@ -3390,8 +3431,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					shelf++;
 				}
 			}
-		lakeShelvesJ = { { "cornersRaised", shelf } };
-		if (shelf) printf("Terrain: %d corners under a lake's level beside it raised over it\n", shelf);
+		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet } };
+		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
 
