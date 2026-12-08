@@ -1,4 +1,4 @@
-﻿// wkbre2 - WK Engine Reimplementation
+// wkbre2 - WK Engine Reimplementation
 // (C) 2021 AdrienTD
 // Licensed under the GNU General Public License 3
 
@@ -1187,7 +1187,7 @@ static std::vector<ClientGameObject*> s_benchFireBuildings;
 // the trees burning this frame (drawObject; Client::treeBurnStart), for drawBurningTrees: the
 // tree, its bounding sphere (as it stood, green), whether it is charred yet, and its fire's
 // integrity (FireFx::SetDamage: low, a large fire)
-struct BurningTree { uint32_t id; Vector3 centre; float radius; bool charred; float integrity; };
+struct BurningTree { uint32_t id; Vector3 centre; float radius; bool charred; float integrity; float age; };
 static std::vector<BurningTree> s_burningTrees;
 
 // The original's interface creates these markers (table at 0x8B5704, used at 0x64CA40):
@@ -4014,7 +4014,7 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 		}
 		if (burnAge >= 0.0f)
 			s_burningTrees.push_back({ obj->id, sphereCenter, sphereRadius, burnAge >= TREE_CHAR_AT, burnAge < TREE_CHAR_AT ? 0.85f - 0.7f * burnAge / TREE_CHAR_AT
-				: burnAge < 30.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 30.0f) / (TREE_FIRE_END - 30.0f) });
+				: burnAge < 30.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 30.0f) / (TREE_FIRE_END - 30.0f), burnAge });
 		const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
 		const bool tree = name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos;
 		if ((charred && tree) || (broadleaf && TreeBareInWinter(client, obj->id))) {
@@ -4690,8 +4690,20 @@ void ClientInterface::drawBurningTrees()
 		const int count = t.integrity > 0.66f ? 1 : t.integrity > 0.33f ? 2 : 3;
 		const float r = std::clamp(t.radius, 1.0f, 15.0f);
 		const float ground = client->terrain ? client->terrain->getHeight(t.centre.x, t.centre.z) : t.centre.y - r;
-		// (the crown: around the sphere's centre; a charred tree's, lower)
-		const float y = t.charred ? ground + (t.centre.y - ground) * 0.75f : t.centre.y;
+		// the flames' height through the fire (the user's play test 17: "Flames of burning trees
+		// must be much higher! They must start small, then grow until they are higher than the tree,
+		// then blend into the burnt tree while the flame is still higher, then the flame shall
+		// shrink again and go out"): from a sixth of the tree to 1.35 times its height by 10 s (the
+		// tree blackening, charred at 12 s in them), held to 24 s, then down to nothing at 45 s.
+		// The building fire's sprites grown to it (FireFx::SetScale; its flames stand about
+		// FLAME_H high), their emitters half the flames' height over the ground, so that they
+		// stand on it.
+		const float H = std::clamp(t.centre.y + r - ground, 3.0f, 30.0f);
+		auto smooth = [](float a, float b, float x) { const float s = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return s * s * (3 - 2 * s); };
+		const float tall = t.age < 10.0f ? 0.17f + 1.18f * smooth(0.0f, 10.0f, t.age) : 1.35f * (1.0f - smooth(24.0f, 45.0f, t.age));
+		constexpr float FLAME_H = 4.0f;
+		FireFx::SetScale(t.id, std::max(0.05f, tall * H / FLAME_H));
+		const float y = ground + 0.5f * tall * H;
 		for (int k = 0; k < count; k++) {
 			const uint32_t hk = h ^ ((uint32_t)k * 0x9E3779B9u);
 			const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : r * (0.25f + 0.2f * ((hk >> 20) & 255) / 255.0f);

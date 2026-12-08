@@ -55,6 +55,9 @@ namespace FireFx {
 	// this frame's integrity of a burning object (the fires attached to it carry its id)
 	void SetDamage(uint32_t objid, float integrity);
 	float DamageOf(uint32_t objid); // DamageScale of what was set, 1 for an object without
+	// a burning tree's flames, how much bigger than the building fire's (its sprites' size; 1 unset)
+	void SetScale(uint32_t objid, float scale);
+	float ScaleOf(uint32_t objid);
 
 	// the burning buildings' fires the weather is putting out (Client::fireShares: id, the share
 	// of the fire left, 0..1; ServerEnvironment.h): their flames that much smaller and fainter, at

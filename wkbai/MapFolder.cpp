@@ -1861,13 +1861,30 @@ namespace {
 			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(dm::hypot(cx - px, cz - pz) * 10) / 10.0 },
 				{ "quarter", (int)std::lround(centre->orientation.y / 1.5707964f) % 4 }, { "passed", site.found } };
 			// the door's side (the model's +z turned: (-sin y, cos y)) and the half size
-			const float dx = -dm::sin(centre->orientation.y), dz = dm::cos(centre->orientation.y);
+			float dx = -dm::sin(centre->orientation.y), dz = -dm::cos(centre->orientation.y); // (behind: the gate's side, play test 17)
 			float half = 7.5f;
 			if (cbp->footprint && !cbp->footprint->tiles.empty()) {
 				int x0 = 1 << 20, x1 = -(1 << 20), z0 = 1 << 20, z1 = -(1 << 20);
 				for (const auto& to : cbp->footprint->tiles)
 					x0 = std::min(x0, to.offsetX), x1 = std::max(x1, to.offsetX), z0 = std::min(z0, to.offsetZ), z1 = std::max(z1, to.offsetZ);
 				half = std::max(x1 - x0 + 1, z1 - z0 + 1) * 2.5f;
+			}
+			// the way out: toward the ring's gatehouse, the peasants standing outside it (they had
+			// stood inside the ring's far side until the user's play test 17: "Door is now on the
+			// right side, but peasants spawn on the wrong side still")
+			{
+				const CommonGameObject* gate = nullptr;
+				float gateD = 60.0f;
+				for (const CommonGameObject* o : madeObjs)
+					if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && o->blueprint->buildingType == Tags::BUILDINGTYPE_GATEHOUSE) {
+						const float d = dm::hypot(o->position.x - cx, o->position.z - cz);
+						if (d < gateD) gateD = d, gate = o;
+					}
+				if (gate && gateD > 1.0f) {
+					dx = (gate->position.x - cx) / gateD, dz = (gate->position.z - cz) / gateD;
+					half = gateD + 2.5f;
+				}
+				pj["peasantsOutOfGate"] = gate != nullptr;
 			}
 			// the peasants' place before the door: kept free of the base's buildings
 			std::vector<uint8_t> keep((size_t)ptw * pth, 0);
