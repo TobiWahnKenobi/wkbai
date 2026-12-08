@@ -333,6 +333,9 @@ void Terrain::readFromFile(const char* filename)
 	g_lowestTerrainHeight = lowest == std::numeric_limits<float>::max() ? 0.0f : lowest;
 }
 
+// (MapDataCache.h: any rebuild of this file counts as a change of the maps worked out from it)
+const char* TerrainBuildTime() { return __DATE__ " " __TIME__; }
+
 float g_lowestTerrainHeight = 0.0f;
 
 void Terrain::readBCM(const char * filename) {

@@ -26,6 +26,7 @@
 #include "../Environment.h"
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
+#include "../MapDataCache.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -3019,6 +3020,8 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	// the water's maps from the terrain and its water design: made the first time, written again
 	// afterwards (the signature's static variables keep the same textures)
 	void buildWaterMaps(IRenderDevice* device, IDeviceContext* ctx, Terrain* terrain);
+	// the map whose tile textures the renderer has (KeepTileTextures)
+	std::string tileTexturesMap;
 	RefCntAutoPtr<ITexture> waveRegions[2]; // the sea regions' shares (BuildWaveRegions), 4 per texture
 	RefCntAutoPtr<IBuffer> waveBuffer;      // cbuffer WaveBuffer
 	RefCntAutoPtr<IShaderResourceBinding> lakeBinding;
@@ -3296,6 +3299,53 @@ static texture CreateRippleTexture(IRenderer* gfx)
 	return gfx->CreateTexture(bmp, 0);
 }
 
+// The tile textures of the last terrain renderer, kept when it goes (a restart of the map, the map
+// editor's renderer made again, Extend map switched): the next one of the same map and renderer
+// takes them (those whose file changed since are loaded again), another map's frees them. (They
+// were loaded again on every restart, 9 to 45 s, and never freed.)
+namespace {
+struct KeptTileTextures {
+	IRenderer* gfx = nullptr;
+	std::string map;
+	TextureCache* cache = nullptr;
+	void free()
+	{
+		if (cache)
+			cache->freeAll();
+		delete cache;
+		cache = nullptr;
+	}
+};
+KeptTileTextures g_keptTileTextures;
+
+TextureCache* TakeTileTextures(IRenderer* gfx, const std::string& map)
+{
+	KeptTileTextures& k = g_keptTileTextures;
+	TextureCache* cache = nullptr;
+	if (k.cache && k.gfx == gfx && !map.empty() && k.map == map) {
+		cache = k.cache;
+		k.cache = nullptr;
+		const int dropped = cache->dropChanged();
+		printf("Tile textures: %zu kept from the last load of the map, %d changed since\n", cache->loadedTextures.size(), dropped);
+	}
+	else if (k.gfx == gfx)
+		k.free();
+	return cache ? cache : new TextureCache(gfx, "Maps\\Map_Textures\\");
+}
+
+void KeepTileTextures(IRenderer* gfx, const std::string& map, TextureCache* cache)
+{
+	KeptTileTextures& k = g_keptTileTextures;
+	if (k.cache != cache && k.gfx == gfx)
+		k.free();
+	k.gfx = gfx;
+	k.map = map;
+	k.cache = cache;
+	if (map.empty() || !MapDataCache::SettingOn())
+		k.free();
+}
+}
+
 // The static shadow map: 2048² texels over the square drawn by the scene renderer, 4096² with
 // a higher RenderSettings::shadowResolution
 static constexpr Uint32 STATIC_SHADOW_MAP_SIZE = 2048;
@@ -3325,7 +3375,8 @@ void DiligentEnhancedTerrainRenderer::init()
 	DiligentGfx* dgfx = (DiligentGfx*)gfx;
 	IRenderDevice* device = dgfx->device;
 	_impl = new Impl;
-	texcache = new TextureCache(gfx, "Maps\\Map_Textures\\");
+	_impl->tileTexturesMap = mapTerrain ? mapTerrain->mapFile : terrain->mapFile;
+	texcache = TakeTileTextures(gfx, _impl->tileTexturesMap);
 
 	std::map<TerrainTexture*, EnhancedTerrainTexture> textures;
 	LoadEnhancedTerrainTextures(terrain, texcache, textures);
@@ -3344,6 +3395,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		_impl->noHeight = pixel(255, 255, 255);
 	}
 
+	LoadingDetail("tile donors and vertices");
 	_impl->setDonors(terrain, FindTileDonors(terrain));
 	std::vector<EnhancedTerrainVertex> trnVertices = BuildEnhancedTerrainVertices(terrain, &_impl->donors);
 	BufferDesc vbDesc;
@@ -3500,6 +3552,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		env.rtTerrainAll = true;
 	}
 	// Extend map's colour field of the copy's vertices (PS: the near ring's pictures fade into it)
+	LoadingDetail("far land pictures");
 	{
 		const size_t n = (size_t)(terrain->width + 1) * (terrain->height + 1);
 		const bool have = far.nearColour.size() == n;
@@ -3591,6 +3644,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	// The water's flow, sea, wave region and river maps (again when the water changes)
 	LoadingDetail("water maps");
 	_impl->buildWaterMaps(device, dgfx->ctx, terrain);
+	LoadingDetail("shadow maps");
 
 	// Cloud shadows: sky_shadow_map.pcx in the map's sky directory; the original falls back to
 	// a map of full light when it is missing.
@@ -4082,19 +4136,85 @@ void DiligentEnhancedTerrainRenderer::init()
 void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device, IDeviceContext* ctx, Terrain* terrain)
 {
 	const uint64_t buildStart = SDL_GetTicksNS();
-	std::vector<uint8_t> sea;
-	const std::vector<uint8_t> flow = BuildWaterFlow(terrain, &sea);
-	const std::vector<uint8_t> coast = BuildCoastDistance(terrain);
-	// (a sea only with open water some way from its shores: a wide river is none)
-	KeepOpenSea(terrain, sea, coast);
-	const std::vector<uint8_t> regions = BuildWaveRegions(terrain, sea);
-	const uint64_t flowDone = SDL_GetTicksNS();
-	std::vector<float> halfWidth;
-	const std::vector<float> field = BuildRiverField(terrain, flow, &halfWidth);
-	printf("Water maps built in %.0f ms (flow %.0f, river coordinates %.0f)\n", (SDL_GetTicksNS() - buildStart) / 1e6,
-		(flowDone - buildStart) / 1e6, (SDL_GetTicksNS() - flowDone) / 1e6);
+	const uint32_t W = terrain->width, H = terrain->height;
+	const size_t tiles = (size_t)W * H, fieldTexels = tiles * RIVER_FIELD_RES * RIVER_FIELD_RES;
+	// The maps that come from the map alone: from the map data cache (MapDataCache.h) when this
+	// terrain's were made before by the same code, else made and kept
+	std::vector<uint8_t> sea, flow, coast, regions, rapids;
+	std::vector<float> halfWidth, field;
+	MapDataCache::Key cacheKey;
+	bool cached = false;
+	if (MapDataCache::Enabled()) {
+		MapDataCache::Hasher k;
+		k.value(MapDataCache::FORMAT_VERSION);
+		k.text("water maps 1");
+		k.text(__DATE__ " " __TIME__);
+		k.text(EnhancedTerrainDataBuildTime());
+		k.text(EnvironmentBuildTime());
+		k.text(WaterfallsBuildTime());
+		k.text(TerrainBuildTime());
+		k.value(RIVER_FIELD_RES);
+		MapDataCache::HashTerrain(k, terrain);
+		cacheKey = { k.a, k.b };
+		MapDataCache::Entry e;
+		cached = MapDataCache::Load("water maps", cacheKey, e)
+			&& e.get("sea", sea) && sea.size() == tiles && e.get("flow", flow) && flow.size() == tiles * 4
+			&& e.get("coast", coast) && coast.size() == tiles && e.get("regions", regions) && regions.size() == tiles * 8
+			&& e.get("rapids", rapids) && rapids.size() == tiles * 2
+			&& e.get("field", field) && field.size() == fieldTexels * 4 && e.get("halfWidth", halfWidth) && halfWidth.size() == fieldTexels;
+	}
+	// (test runs: made again all the same, and compared: MapDataCache::Verifying)
+	MapDataCache::Entry checkAgainst;
+	if (cached && MapDataCache::Verifying()) {
+		checkAgainst.put("sea", sea);
+		checkAgainst.put("flow", flow);
+		checkAgainst.put("coast", coast);
+		checkAgainst.put("regions", regions);
+		checkAgainst.put("rapids", rapids);
+		checkAgainst.put("field", field);
+		checkAgainst.put("halfWidth", halfWidth);
+		cached = false;
+	}
+	if (cached)
+		printf("Water maps from the cache (%016llx) in %.0f ms\n", (unsigned long long)cacheKey.a, (SDL_GetTicksNS() - buildStart) / 1e6);
+	else {
+		flow = BuildWaterFlow(terrain, &sea);
+		coast = BuildCoastDistance(terrain);
+		// (a sea only with open water some way from its shores: a wide river is none)
+		KeepOpenSea(terrain, sea, coast);
+		regions = BuildWaveRegions(terrain, sea);
+		const uint64_t flowDone = SDL_GetTicksNS();
+		field = BuildRiverField(terrain, flow, &halfWidth);
+		const uint64_t fieldDone = SDL_GetTicksNS();
+		// r the sloped rivers' rapids, g the designed current (BuildDesignedCurrent)
+		rapids.assign(tiles * 2, 0);
+		const std::vector<uint8_t> designed = BuildDesignedCurrent(terrain);
+		for (uint32_t z = 0; z < H; z++)
+			for (uint32_t x = 0; x < W; x++) {
+				const size_t i = (size_t)z * W + x;
+				rapids[i * 2] = terrain->getTile((int)x, (int)z)->slopedWater
+					? (uint8_t)std::lround((0.1f + 0.9f * SlopedRapids(terrain, (int)x, (int)z)) * 255.0f) : 0;
+				rapids[i * 2 + 1] = designed[i];
+			}
+		const double ms = (SDL_GetTicksNS() - buildStart) / 1e6;
+		printf("Water maps built in %.0f ms (flow %.0f, river coordinates %.0f, rapids %.0f)\n", ms,
+			(flowDone - buildStart) / 1e6, (fieldDone - flowDone) / 1e6, (SDL_GetTicksNS() - fieldDone) / 1e6);
+		if (MapDataCache::Enabled()) {
+			MapDataCache::Entry e;
+			e.put("sea", sea);
+			e.put("flow", flow);
+			e.put("coast", coast);
+			e.put("regions", regions);
+			e.put("rapids", rapids);
+			e.put("field", field);
+			e.put("halfWidth", halfWidth);
+			if (!checkAgainst.parts.empty())
+				MapDataCache::Compare("water maps", checkAgainst, e);
+			else
+				MapDataCache::Store("water maps", cacheKey, e, ms);
+		}
+	}
 	// the wave regions' textures: their shares split in two RGBA8 images (regions 0-3, 4-7)
-	const size_t tiles = (size_t)terrain->width * terrain->height;
 	std::vector<uint8_t> regionHalves[2] = { std::vector<uint8_t>(tiles * 4), std::vector<uint8_t>(tiles * 4) };
 	for (size_t t = 0; t < tiles; t++)
 		for (int h = 0; h < 2; h++)
@@ -4122,7 +4242,6 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 			ferr("Diligent: could not create the %s.", name);
 		signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, variable)->Set(tex->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	};
-	const uint32_t W = terrain->width, H = terrain->height;
 	// The open sea's share and the rivers' (the flow map's alpha) softened over a few tiles of
 	// the water: per tile they step from 0 to 1, and the bilinear filter turned a diagonal edge
 	// between a river's mouth and the sea into a sawtooth, the river's ripples ending in it (the
@@ -4154,19 +4273,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	}
 	put(flowMap, "water flow map", "flowTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, flowSoft.data());
 	put(seaMap, "open sea map", "seaTexture", W, H, TEX_FORMAT_R8_UNORM, 1, seaSoft.data());
-	{
-		// r the sloped rivers' rapids, g the designed current (BuildDesignedCurrent)
-		std::vector<uint8_t> rapids((size_t)W * H * 2, 0);
-		const std::vector<uint8_t> designed = BuildDesignedCurrent(terrain);
-		for (uint32_t z = 0; z < H; z++)
-			for (uint32_t x = 0; x < W; x++) {
-				const size_t i = (size_t)z * W + x;
-				rapids[i * 2] = terrain->getTile((int)x, (int)z)->slopedWater
-					? (uint8_t)std::lround((0.1f + 0.9f * SlopedRapids(terrain, (int)x, (int)z)) * 255.0f) : 0;
-				rapids[i * 2 + 1] = designed[i];
-			}
-		put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RG8_UNORM, 2, rapids.data());
-	}
+	put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RG8_UNORM, 2, rapids.data());
 	put(coastMap, "coast distance map", "coastTexture", W, H, TEX_FORMAT_R8_UNORM, 1, coast.data());
 	{
 		// the wind field (neutral until the client's first build, uploaded in render)
@@ -4215,6 +4322,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	put(riverWidth, "river half width", "riverWidth", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_R32_FLOAT, 4, halfWidth.data());
 
 	writeWaves(device, ctx, terrain);
+	printf("Water maps: all in %.0f ms\n", (SDL_GetTicksNS() - buildStart) / 1e6);
 }
 
 void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Terrain* terrain)
@@ -4479,7 +4587,9 @@ DiligentEnhancedTerrainRenderer::~DiligentEnhancedTerrainRenderer()
 			gfx->FreeTexture(_impl->blobSprite);
 		shadows.blobs.clear();
 	}
-	delete texcache;
+	// (kept for the next renderer of the map)
+	if (texcache)
+		KeepTileTextures(gfx, _impl ? _impl->tileTexturesMap : std::string(), texcache);
 	delete _impl;
 }
 

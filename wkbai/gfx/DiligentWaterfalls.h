@@ -37,6 +37,8 @@ float TileWaterCorner(const Terrain* terrain, int tx, int tz, int cx, int cz);
 // A sloped river tile's rapids (Terrain::slopedSurface): 0 where its surface runs gently, up to 1
 // where it is steep (white water; the water's shaders by it, through the renderer's rapids map)
 float SlopedRapids(const Terrain* terrain, int x, int z);
+// when DiligentWaterfalls.cpp was built (MapDataCache.h: the cached water maps' code)
+const char* WaterfallsBuildTime();
 
 // One fall: a run of tile edges along a line, falling the same way
 struct Waterfall {
