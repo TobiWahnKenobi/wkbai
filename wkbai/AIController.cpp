@@ -1,5 +1,6 @@
 #include "AIController.h"
 #include "util/ScriptProfile.h"
+#include "util/DetMath.h"
 #include "server.h"
 #include "gameset/ScriptContext.h"
 #include "gameset/Plan.h"
@@ -513,7 +514,7 @@ void AIController::update()
 				while (ServerGameObject* o = (ServerGameObject*)search.next()) {
 					if (o->deleted || o->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER || counted.count(o))
 						continue;
-					const int type = (int)o->getItem(military);
+					const int type = dm::toInt(o->getItem(military));
 					if (type < 1 || type > 4)
 						continue;
 					ServerGameObject* owner = o->getPlayer();
@@ -995,7 +996,7 @@ void AIController::update()
 			int quantity = 0;
 			switch (asg.quantityType) {
 			case WorkOrder::Assignment::INDIVIDUALS:
-				quantity = (int)asg.quantityValue->eval(&ctx); // round down or up?
+				quantity = dm::toInt(asg.quantityValue->eval(&ctx)); // round down or up?
 				break;
 			case WorkOrder::Assignment::FRACTION_DOWN:
 				quantity = (int)((float)unitsLeft * asg.quantityValue->eval(&ctx)); // round down or up?

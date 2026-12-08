@@ -748,7 +748,7 @@ struct ActionRepeatSequence : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> vdcount;
 	virtual void run(SrvScriptContext* ctx) override {
-		int count = (int)vdcount->eval(ctx);
+		int count = dm::toInt(vdcount->eval(ctx));
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			auto _1 = ctx->change(ctx->sequenceExecutor, ctx->getSelf());
 			auto _2 = ctx->changeSelf(obj);
@@ -851,7 +851,7 @@ struct ActionRepeatSequenceOverPeriod : Action {
 		ops.period = vdperiod->eval(ctx);
 		ops.remainingObjects = std::vector<SrvGORef>(vec.begin(), vec.end());
 		ops.numExecutionsDone = 0;
-		ops.numTotalExecutions = (int)vdcount->eval(ctx);
+		ops.numTotalExecutions = dm::toInt(vdcount->eval(ctx));
 		Server::instance->repeatOverPeriodSequences.push_back(std::move(ops));
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -1369,7 +1369,7 @@ struct ActionSetIndexedItem : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> value;
 	virtual void run(SrvScriptContext* ctx) override {
-		int x = (int)index->eval(ctx);
+		int x = dm::toInt(index->eval(ctx));
 		float val = value->eval(ctx);
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			obj->setIndexedItem(item, x, val);
@@ -1389,7 +1389,7 @@ struct ActionIncreaseIndexedItem : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> value;
 	virtual void run(SrvScriptContext* ctx) override {
-		int x = (int)index->eval(ctx);
+		int x = dm::toInt(index->eval(ctx));
 		float val = value->eval(ctx);
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			obj->setIndexedItem(item, x, obj->getIndexedItem(item, x) + val);
@@ -1409,7 +1409,7 @@ struct ActionDecreaseIndexedItem : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> value;
 	virtual void run(SrvScriptContext* ctx) override {
-		int x = (int)index->eval(ctx);
+		int x = dm::toInt(index->eval(ctx));
 		float val = value->eval(ctx);
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			obj->setIndexedItem(item, x, obj->getIndexedItem(item, x) - val);
@@ -1617,7 +1617,7 @@ struct ActionMinimapAlert : Action {
 				}
 		}
 		const float s = seconds->eval(ctx);
-		const int n = circle && count ? (int)count->eval(ctx) : 1;
+		const int n = circle && count ? dm::toInt(count->eval(ctx)) : 1;
 		for (ServerGameObject* p : players->eval(ctx))
 			if (ServerGameObject* player = p->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER ? p : p->getPlayer())
 				ctx->server->sendMinimapAlert(player, circle, pos, c, s, n);
@@ -2290,7 +2290,7 @@ struct ActionRepeatSequenceAfterDelay : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> vdCount, vdDelay;
 	virtual void run(SrvScriptContext* ctx) override {
-		const int count = (int)vdCount->eval(ctx);
+		const int count = dm::toInt(vdCount->eval(ctx));
 		if (count <= 0)
 			return;
 		auto objs = finder->eval(ctx);

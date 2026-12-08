@@ -40,7 +40,9 @@ namespace detail {
 	inline double reducePio2(double x, int& quadrant)
 	{
 		const double k = std::floor(x * 0.636619772367581343076 + 0.5);
-		quadrant = (int)((int64_t)k & 3);
+		// k mod 4 without converting k to an integer: past int64's range that conversion differs
+		// between x86 and ARM (k is a whole number, so every step here is exact)
+		quadrant = (int)(k - 4.0 * std::floor(k * 0.25));
 		return (x - k * PIO2_HI) - k * PIO2_LO;
 	}
 	// sin and cos on [-pi/4, pi/4]: their Taylor series to the 17th / 18th power (the next term
@@ -235,5 +237,24 @@ template <typename A, typename B, typename = std::enable_if_t<detail::mixed<A, B
 #define WKB_DM_WHOLE(f) template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>> inline double f(T x) { return f((double)x); }
 WKB_DM_WHOLE(sin) WKB_DM_WHOLE(cos) WKB_DM_WHOLE(tan) WKB_DM_WHOLE(atan) WKB_DM_WHOLE(asin) WKB_DM_WHOLE(acos) WKB_DM_WHOLE(exp) WKB_DM_WHOLE(log)
 #undef WKB_DM_WHOLE
+
+// A float to a whole number as x64 Windows converts it, on every processor. C++ leaves a value
+// outside the target's range (or NaN) undefined, and the processors differ: x86 gives int's
+// minimum, ARM saturates to the nearest limit and makes NaN 0. A script's value (a count, an
+// index, an item) can be anything, so the simulation converts those with these.
+inline int toInt(double x)
+{
+	return x > -2147483649.0 && x < 2147483648.0 ? (int)x : std::numeric_limits<int>::min();
+}
+// as MSVC's (size_t)x: through int64 (a negative value wraps around), 2^63 outside that and
+// for NaN
+inline uint64_t toSize(double x)
+{
+	if (x >= -9223372036854775808.0 && x < 9223372036854775808.0)
+		return (uint64_t)(int64_t)x;
+	if (x >= 9223372036854775808.0 && x < 18446744073709551616.0)
+		return (uint64_t)x;
+	return (uint64_t)1 << 63;
+}
 
 } // namespace dm

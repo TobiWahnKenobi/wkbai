@@ -1,5 +1,6 @@
 #include <SDL3/SDL_timer.h>
 #include "../util/ScriptProfile.h"
+#include "../util/DetMath.h"
 #include <map>
 #include <algorithm>
 #include <cstdlib>
@@ -794,7 +795,7 @@ struct FinderFilterFirst : ObjectFinder {
 	std::unique_ptr<ObjectFinder> finder;
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
 		auto vec = finder->eval(ctx);
-		int limit = (int)count->eval(ctx), num = 0;
+		int limit = dm::toInt(count->eval(ctx)), num = 0;
 		decltype(vec) res;
 		for (CommonGameObject *obj : vec) {
 			auto _ = ctx->change(ctx->candidate, obj);
@@ -937,7 +938,7 @@ struct FinderGradeSelect : ObjectFinder {
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
 		int count = 0;
 		if (vdCount)
-			count = (int)vdCount->eval(ctx);
+			count = dm::toInt(vdCount->eval(ctx));
 		auto vec = finder->eval(ctx);
 		g_scriptWork += vec.size();
 		ValueDeterminer *vd = Server::instance->gameSet->equations[equation];
@@ -1037,7 +1038,7 @@ struct FinderRandomSelection : ObjectFinder {
 	std::unique_ptr<ObjectFinder> finder;
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
 		auto vec = finder->eval(ctx);
-		size_t cnt = std::min(vec.size(), (size_t)vCount->eval(ctx));
+		size_t cnt = std::min(vec.size(), dm::toSize(vCount->eval(ctx)));
 		for (size_t i = 0; i < cnt; i++) {
 			size_t s = ScriptRand(ctx) % (vec.size() - i) + i;
 			std::swap(vec[i], vec[s]);
@@ -1086,7 +1087,7 @@ struct FinderGradeSelectCandidates : ObjectFinder {
 	std::unique_ptr<ObjectFinder> finder;
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
 		auto vec = finder->eval(ctx);
-		const int count = vdCount ? (int)vdCount->eval(ctx) : (int)vec.size();
+		const int count = vdCount ? dm::toInt(vdCount->eval(ctx)) : (int)vec.size();
 		g_scriptWork += vec.size();
 		if (count <= 0)
 			return {};

@@ -787,7 +787,7 @@ struct ValueIndexedItemValue : ValueDeterminer {
 	std::unique_ptr<ObjectFinder> finder;
 	virtual float eval(ScriptContext* ctx) override {
 		if (CommonGameObject* obj = finder->getFirst(ctx))
-			return obj->getIndexedItem(item, (int)index->eval(ctx));
+			return obj->getIndexedItem(item, dm::toInt(index->eval(ctx)));
 		return 0.0f;
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -1141,7 +1141,7 @@ std::vector<int> AICharacterNeeds(const GSCommission* commission, SrvScriptConte
 	std::vector<bool> spawnable(n, true);
 	for (size_t i = 0; i < n; i++) {
 		const auto& req = commission->characterRequirements[i];
-		needed[i] = (int)std::ceil(req.vdCountNeeded->eval(hctx));
+		needed[i] = dm::toInt(std::ceil(req.vdCountNeeded->eval(hctx)));
 		having[i] = (int)req.fdAlreadyHaving->eval(hctx).size();
 	}
 	if (!forceBalance)
@@ -1607,7 +1607,7 @@ struct ValueCanAffordCommission : ValueDeterminer {
 		}
 		for (size_t i = 0; i < commission->buildingRequirements.size(); i++) {
 			const auto& req = commission->buildingRequirements[i];
-			int missing = (int)req.vdCountNeeded->eval(&hctx) - (int)req.fdAlreadyHaving->eval(&hctx).size();
+			int missing = dm::toInt(req.vdCountNeeded->eval(&hctx)) - (int)req.fdAlreadyHaving->eval(&hctx).size();
 			if (active && i < active->buildingReqInsts.size())
 				for (const SrvGORef& foundation : active->buildingReqInsts[i].foundations)
 					if (foundation)
@@ -2186,7 +2186,7 @@ struct EnodeMin : BinaryEnode {
 
 struct EnodeRandomInteger : BinaryEnode {
 	virtual float eval(ScriptContext* ctx) override {
-		int x = (int)a->eval(ctx), y = (int)b->eval(ctx);
+		int x = dm::toInt(a->eval(ctx)), y = dm::toInt(b->eval(ctx));
 		return (float)(ScriptRand(ctx) % (y - x + 1) + x);
 	}
 };

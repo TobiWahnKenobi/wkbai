@@ -606,7 +606,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 		// still got palisades. Falls back to the stockade when a set is missing.
 		static const char* const wallSets[4] = { "Stockade", "Unaligned Wall", "Technological Wall", "Celestial Wall" };
 		const int wallIndexItem = gameSet->items.names.getIndex("Wall Index");
-		const int wallSet = wallIndexItem >= 0 ? std::clamp((int)playerObj->getItem(wallIndexItem) / 2, 0, 3) : 0;
+		const int wallSet = wallIndexItem >= 0 ? std::clamp(dm::toInt(playerObj->getItem(wallIndexItem)) / 2, 0, 3) : 0;
 		auto wallPiece = [&](const char* piece) {
 			const std::string name = std::string(wallSets[wallSet]) + piece;
 			const GameObjBlueprint* bp = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name);
@@ -844,7 +844,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 		static const char* const wallSets[4] = { "Stockade", "Unaligned Wall", "Technological Wall", "Celestial Wall" };
 		static const char* const gateSets[4] = { "Stockade", "Unaligned", "Technological", "Celestial" };
 		const int wallIndexItem = gameSet->items.names.getIndex("Wall Index");
-		const int wallSet = wallIndexItem >= 0 ? std::clamp((int)playerObj->getItem(wallIndexItem) / 2, 0, 3) : 0;
+		const int wallSet = wallIndexItem >= 0 ? std::clamp(dm::toInt(playerObj->getItem(wallIndexItem)) / 2, 0, 3) : 0;
 		const GameObjBlueprint* bpWall = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, std::string(wallSets[wallSet]) + " Foundation");
 		const GameObjBlueprint* bpGate = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, std::string(gateSets[wallSet]) + " Gatehouse Foundation");
 		if (!bpWall || !bpGate) {
