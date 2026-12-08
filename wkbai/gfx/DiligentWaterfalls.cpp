@@ -324,6 +324,35 @@ static float GroundTop(const Terrain* terrain, float wx, float wz)
 	return std::max({ diag1, diag2, terrain->getHeight(wx, wz), terrain->getSmoothHeight(wx, wz) });
 }
 
+// The water a fall lands in, when the tile at its foot is a sloped course's: its level part way down
+// to level water a tile or two further out (the sea's or a lake's, or a course's tile lying flat as it
+// runs on out over the sea at its level; not further down rapids), the lower. Held at the course
+// tile's mean level, the sea fall's sheet had ended 2.8 m over the sea, its foot a plate in the air,
+// the user's play test 17 of 17.9, 2026-12-08: "the waterfall's foot still ends above the sea"
+static float LevelWaterBeyond(const Terrain* terrain, int fx, int fz, int dx, int dz, const TerrainTile* foot, float bottom)
+{
+	if (!foot->slopedWater)
+		return bottom;
+	for (int j = 1; j <= 2; j++) {
+		const int mx = fx + dx * j, mz = fz + dz * j;
+		const TerrainTile* m = terrain->getTile(mx, mz);
+		if (!m || !m->fullOfWater)
+			break;
+		if (m->slopedWater) {
+			float lo = 1e30f, hi = -1e30f;
+			for (int c = 0; c < 4; c++) {
+				const float v = terrain->slopedSurfaceAt(mx + (c & 1), mz + (c >> 1));
+				if (v != Terrain::NO_SLOPED_SURFACE)
+					lo = std::min(lo, v), hi = std::max(hi, v);
+			}
+			if (hi - lo > 0.3f)
+				continue;
+		}
+		return m->waterLevel < bottom - 0.3f ? m->waterLevel : bottom;
+	}
+	return bottom;
+}
+
 std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 {
 	// every tile edge that the water falls over: its direction, the line it lies on (the
@@ -431,7 +460,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 						// (a sloped river ending over a dry edge may fall into sloped water too: a
 						// cascade, in line with its flow, as it falls only where it ends)
 						found = m->waterLevel <= level - WATERFALL_MIN_DROP;
-						bottom = m->waterLevel;
+						bottom = LevelWaterBeyond(terrain, tx + dx * (k + 1), tz + dz * (k + 1), dx, dz, m, m->waterLevel);
 						break;
 					}
 					float f1, f2;
@@ -528,11 +557,17 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 			}
 			if (!below || top - below->waterLevel < WATERFALL_MIN_DROP)
 				continue;
+			// (a sloped course's tile at the foot, its level part way down to level water a tile or two
+			// further out, the sea's or a lake's: down to that. Held at the course tile's mean level, the
+			// sea fall's sheet had ended 2.8 m over the sea, its foot a plate in the air, the user's play
+			// test 17 of 17.9, 2026-12-08: "the waterfall's foot still ends above the sea")
+			float bottom = below->waterLevel;
+			bottom = LevelWaterBeyond(terrain, tx + dx * k, tz + dz * k, dx, dz, below, bottom);
 			int dir = 0;
 			for (int d = 0; d < 4; d++)
 				if (DIRS[d][0] == dx && DIRS[d][1] == dz)
 					dir = d;
-			falls.push_back({ dir, line, dx != 0 ? tz : tx, top, below->waterLevel, (k - 1) * TILE, 0.0f });
+			falls.push_back({ dir, line, dx != 0 ? tz : tx, top, bottom, (k - 1) * TILE, 0.0f });
 		}
 	if (std::getenv("WKB_FALLS")) // (shots: where each water's fall lies, in tiles)
 		for (const EdgeFall& f : falls)
