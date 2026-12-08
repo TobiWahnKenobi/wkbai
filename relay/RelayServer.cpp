@@ -99,6 +99,9 @@ struct Conn {
 	bool modWait = false, modsAsked = false, modsSent = false;
 	std::vector<uint32_t> modsWanted;
 	std::deque<uint64_t> chatTimes;
+	// refused (refuse()): heard no more, let go at dropAt
+	bool refused = false;
+	uint64_t dropAt = 0;
 	void send(const std::string& data)
 	{
 		if (!peer)
@@ -216,7 +219,12 @@ struct RelayServer {
 			r.push_back('\0');
 			c.send(r);
 		}
-		enet_peer_disconnect_later(c.peer, 0);
+		// let go in 3 s, not at once: an ENet peer told to disconnect drops the packets it has
+		// received and not yet handed on, so a busy game would lose the refusal (it leaves on
+		// its own once it has read it)
+		c.refused = true;
+		c.since = 0;
+		c.dropAt = Now() + 3000;
 	}
 
 	void tellSpectator(Conn& c, const std::string& text)
@@ -284,7 +292,7 @@ struct RelayServer {
 		}
 		case ENET_EVENT_TYPE_RECEIVE: {
 			auto it = conns.find(ev.peer);
-			if (it != conns.end() && ev.packet->dataLength > 0)
+			if (it != conns.end() && ev.packet->dataLength > 0 && !it->second->refused)
 				receive(*it->second, std::string((const char*)ev.packet->data, ev.packet->dataLength));
 			enet_packet_destroy(ev.packet);
 			break;
@@ -843,6 +851,11 @@ struct RelayServer {
 			if ((c->role == Conn::NEW || c->role == Conn::HOST_CHALLENGED || c->role == Conn::SPEC_CHALLENGED) && now - c->since > 10000 && c->since) {
 				c->since = 0;
 				LOG("RELAY %s said no hello in 10 s: dropped", c->address.c_str());
+				enet_peer_disconnect_later(peer, 0);
+			}
+		for (auto& [peer, c] : conns)
+			if (c->refused && c->dropAt && now >= c->dropAt) {
+				c->dropAt = 0;
 				enet_peer_disconnect_later(peer, 0);
 			}
 		for (auto it = games.begin(); it != games.end();) {

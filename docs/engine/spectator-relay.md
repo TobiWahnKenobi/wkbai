@@ -235,7 +235,9 @@ Spectator to relay:
 | `LOCKSTEP 'C'` / `NETSRVMSG_TEST` | only a chat line is read (in the game / on the lobby screen); everything else is dropped |
 
 Relay to spectator: `RELAY 'c'` (nonce, salt as hex), `'w'` (JSON: game, delay) or
-`NETCLIMSG_JOIN_REFUSED` (the lobby shows why), the `'e'` packets, the map's parts when asked, the
+`NETCLIMSG_JOIN_REFUSED` (the lobby shows why; a refused connection is heard no more and let go 3 s
+later, not at once: an ENet peer told to disconnect drops what it has received and not yet handed
+on, and a busy game lost the refusal), the `'e'` packets, the map's parts when asked, the
 game stream, `RELAY 'H'`, and `'X'` (in the game) or `NETCLIMSG_TEST` (on the lobby screen) for
 the spectators' chat and the relay's notices. When the game has no base yet (the first `delay`
 seconds), the spectator waits on its lobby screen ("The game is shown 120 s late...").
