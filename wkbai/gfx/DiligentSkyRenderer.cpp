@@ -811,14 +811,15 @@ float2 HighWave(float cycles, float cx, float cy)
 }
 
 // a high layer's regions: 0-1, how much of the layer is there (cover 0-1 widens them)
-float HighRegions(float2 p, float fp, float cover, float scale, float2 seed)
+float HighRegions(float2 p, float fp, float cover, float scale, float2 seed, float edge = 0.22)
 {
 	float2 w = float2(HighNoise(p + seed * 9000, 30000 * scale, fp), HighNoise(p.yx + seed * 7000, 30000 * scale, fp)) - 0.5;
 	p += w * 9000 * scale;
 	float n = HighNoise(p + seed * 5000, 21000 * scale, fp) * 0.6 + HighNoise(p + seed * 3000, 8000 * scale, fp) * 0.3
 		+ HighNoise(p + seed * 1000, 2600 * scale, fp) * 0.1;
-	float th = lerp(0.78, 0.3, cover);
-	return smoothstep(th, th + 0.22, n) * saturate(cover * 20); // (none at 0)
+	// (a wider edge centred where the narrow one was: as much of the sky covered)
+	float th = lerp(0.78, 0.3, cover) - (edge - 0.22) * 0.5;
+	return smoothstep(th, th + edge, n) * saturate(cover * 20); // (none at 0)
 }
 
 // an altocumulus cell's density at q (the shape noise's Worley, about 80 units across)
@@ -898,7 +899,12 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		float2 dAng = float2(ddx(wAng), ddy(wAng)) * 1.8;
 		float2 dFib = float2(ddx(wFib), ddy(wFib)) * 1000;
 		float2 dRip = float2(ddx(wRip), ddy(wRip)) * 2;
-		float regions = HighRegions(p + styleShift, fp, cHigh.x, 1, float2(0.31, 0.77));
+		// (the cirrus' fields twice as large, their edges fading out over three times as far: the
+		// fields had been small patches ending abruptly, the user, 2026-12-08: "cirrus cloud
+		// layers should fade out much more slowly at the edges and be larger generally"; the
+		// threshold lowered by half the wider edge, HighRegions, so as much of the sky is covered)
+		float regions = HighRegions(p + styleShift, fp, cHigh.x, 2.2, float2(0.31, 0.77), 0.66);
+		regions *= regions * (3 - 2 * regions); // (eased: the fade's start and end soft as well)
 		if (regions > 0.001) {
 			const int q = (int)SkyFlags.w; // the clouds' quality: Low 0 to Ultra 3
 			float3 types = HighTypes(p, fp, cHigh.w);
@@ -932,11 +938,14 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 				float2 turn = perp * along - dir * hookT;
 				float2 ox = dpx + turn * dAng.x, oy = dpy + turn * dAng.y;
 				float n = HighNoiseLine(o + 1300, 560 * tuftScale, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * tuftScale, fp, ox, oy, dir, L / N) * 0.35;
-				sum += w * smoothstep(0.48 - soft, 0.78 + soft, n);
+				// (the tufts' ends soft: a streak thins out along and across instead of stopping)
+				sum += w * smoothstep(0.4 - soft, 0.86 + soft, n);
 				wsum += w;
 			}
 			float smear = sum / wsum;
-			float d = smoothstep(0.04, lerp(0.85, 0.6, types.y), smear);
+			// (the smear's thick parts reach full density sooner: firmer cores in the wide, soft
+			// fields, the user's reference skies of 2026-12-08)
+			float d = smoothstep(0.03, lerp(0.68, 0.5, types.y), smear);
 			// the fine fibres in it, along the wind
 			// (swayed by up to 500 units, from the sway's broad octaves: by 1300 from its fine ones
 			// the sway's slope passed the fibres' own and folded them into fingerprint loops, and in
@@ -948,8 +957,16 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// (one level blurrier than the pixel: hairlines at two pixels stepped along their length)
 			float fine = HighNoiseD(f * s1 + 0.53, 1, fp / 30, fx * s1 * 2, fy * s1 * 2) * 0.6
 				+ HighNoiseD(f * s2 + 0.21, 1, fp / 95, fx * s2 * 2, fy * s2 * 2) * 0.4;
-			d *= lerp(0.3, 1.25, fine);
-			float opacity = lerp(lerp(0.55, 0.65, types.x), 0.8, types.y);
+			// The dense parts cloudier, the thin ones streaky (the user's reference skies,
+			// 2026-12-08: "the more firm ones are more cloudy in appearance"): where the smear
+			// is thick the fibres give way to soft billows (the altocumulus' cells, larger), a
+			// little shaded in their middles; the thin veil keeps its fibres
+			const float firm = smoothstep(0.45, 0.9, d) * (q <= 0 ? 0.6 : 1);
+			float billow = 0.5;
+			if (firm > 0.01)
+				billow = HighCell(p * 0.55 + 4100, 0.47 + CloudScale.w * 0.0005, fp * 0.55);
+			d *= lerp(lerp(0.3, 1.25, fine), lerp(0.55, 1.2, smoothstep(0.25, 0.75, billow)), firm);
+			float opacity = lerp(lerp(0.55, 0.65, types.x), 0.8, types.y) + 0.12 * firm;
 			// ripples (cirrocumulus, undulatus, billows): waves across the wind (140-320 units
 			// apart, bent), broken along their crests into small cells.
 			// The spacing goes from one of three fixed wavelengths to the next over the sky: a
@@ -986,6 +1003,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			float a = saturate(d * opacity * edgeOn) * exp(-t / 16000);
 			// thin ice: white, lit through towards the sun (a halo's glow), little shade
 			float3 c = sunLight * (0.66 + 0.4 * forward) * lerp(1, 0.9, d) + ambient * 0.6;
+			c *= lerp(1, 0.86 + 0.2 * billow, firm); // (the billows' relief)
 			colour = lerp(colour, c, a);
 		}
 	}
