@@ -683,6 +683,10 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 	}
 
 	// edges next to each other on a line, falling the same way at about the same levels, are one
+	// (the feet within a sixth of the drop, at least a metre: a sea fall's two edges, one landing on
+	// its stream's last tile 1.1 m over the sea, had been two sheets a tile wide, each fading out at
+	// its sides, the cliff showing between them, the user's play test 16 of 17.9, 2026-12-07: "So
+	// much problem!!"; the sheet reaches the lower foot)
 	std::sort(falls.begin(), falls.end(), [](const EdgeFall& a, const EdgeFall& b) {
 		return std::tie(a.dir, a.line, a.along) < std::tie(b.dir, b.line, b.along);
 	});
@@ -691,7 +695,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 		size_t j = i + 1;
 		while (j < falls.size() && falls[j].dir == falls[i].dir && falls[j].line == falls[i].line
 			&& falls[j].along == falls[j - 1].along + 1 && std::abs(falls[j].top - falls[j - 1].top) < 0.5f
-			&& std::abs(falls[j].bottom - falls[j - 1].bottom) < 1.0f)
+			&& std::abs(falls[j].bottom - falls[j - 1].bottom) < std::max(1.0f, 0.15f * (falls[j - 1].top - falls[j - 1].bottom)))
 			j++;
 		Waterfall w;
 		w.dx = DIRS[falls[i].dir][0];
@@ -704,6 +708,8 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 			reach += falls[e].reach;
 		}
 		w.bottom = bottom / w.edges;
+		for (size_t e = i; e < j; e++)
+			w.bottom = std::min(w.bottom, falls[e].bottom);
 		w.reach = reach / w.edges;
 		w.intoWater = falls[i].intoWater;
 		for (int c = 0; c <= w.edges; c++) {
@@ -1202,9 +1208,9 @@ void DiligentWaterfalls::Impl::build()
 	// at the foot of a fall: the foam on the lower water (a patch around the line from start along
 	// 'along' for 'length' units, 'impact' units out in the direction of the fall) and the mist and
 	// spray, more for higher falls
-	auto emitFoot = [&](Vector3 start, Vector3 along, float ddx, float ddz, float length, float impact, float bottom, float drop, bool foam) {
+	auto emitFoot = [&](Vector3 start, Vector3 along, float ddx, float ddz, float length, float impact, float bottom, float drop, bool foam, float maxRadius = 9.0f) {
 		if (foam) {
-			const float radius = std::clamp(2.5f + 0.3f * drop, 3.0f, 9.0f);
+			const float radius = std::min(std::clamp(2.5f + 0.3f * drop, 3.0f, 9.0f), maxRadius);
 			const uint32_t f0 = (uint32_t)verts.size();
 			for (int k = 0; k < 4; k++) {
 				const float s = (k & 1) ? length + radius : -radius, out = (k & 2) ? radius : -1.5f;
@@ -1263,14 +1269,24 @@ void DiligentWaterfalls::Impl::build()
 					crestT = t;
 				}
 			}
-			// the fall from the rim: (distance out, height) every 0.1 units
+			// the fall from the rim: (distance out, height) every 0.1 units, down under its foot's level
+			// (the tide takes the foot down with the sea, TideFoot)
+			const float end = w.bottom - 0.3f;
 			std::vector<std::pair<float, float>> path = { { 0.0f, top } };
 			for (float t = 0.1f;; t += 0.1f) {
 				const float ground = groundAcross(t);
 				const float free = t < crestT ? top + (crestY - top) * t / crestT : crestY - FALL_CURVE * (t - crestT) * (t - crestT);
 				float y = std::max(free, ground + CLEARANCE);
-				if (y <= w.bottom - 0.3f || t > w.reach + 15.0f) {
-					path.push_back({ t, w.bottom - 0.3f });
+				if (y <= end || t > w.reach + 15.0f) {
+					path.push_back({ t, end });
+					break;
+				}
+				// (it ends where it lands on ground that no longer falls away, near the foot: run on
+				// along a ledge at the sea's level under the cliff, it had lain on it as a slab out to
+				// 15 units, the user's play test 16 of 17.9, 2026-12-07: "ledges at the foot, a shadow
+				// slab")
+				if (free < ground + CLEARANCE && t > crestT + 0.5f && y < w.bottom + 2.0f && ground - groundAcross(t + 0.5f) < 0.25f) {
+					path.push_back({ t, std::min(y - 0.3f, ground) });
 					break;
 				}
 				path.push_back({ t, y });
@@ -1655,7 +1671,10 @@ void DiligentWaterfalls::Impl::build()
 				const Vector3 start = dx != 0 ? Vector3(edgeX, 0, (z - terrain->edge) * TILE) : Vector3((x - terrain->edge) * TILE, 0, edgeZ);
 				const Vector3 along = dx != 0 ? Vector3(0, 0, 1) : Vector3(1, 0, 0);
 				const float footY = terrain->waterSurfaceAt(start.x + along.x * TILE * 0.5f + dx * 2.5f, start.z + along.z * TILE * 0.5f + dz * 2.5f, n);
-				emitFoot(start, along, (float)dx, (float)dz, TILE, 0.5f, footY, std::min(drop, 6.0f), true);
+				// (its foam within the stream: 3 units and more out past the tile's sides, it had lain over
+				// the banks beside, cut off by them in straight lines, a white slab across a stream's mouth,
+				// the user's play test 16 of 17.9, 2026-12-07)
+				emitFoot(start, along, (float)dx, (float)dz, TILE, 0.5f, footY, std::min(drop, 6.0f), true, 1.5f);
 				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), std::min(drop, 6.0f) * TILE / 25.0f, true);
 				if (feet++ < 8)
 					printf("  rapids foot at %.0f, %.0f (%.1f high, %.1f below the stretch above)\n", start.x, start.z, footY, drop);
