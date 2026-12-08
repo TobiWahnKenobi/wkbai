@@ -549,6 +549,9 @@ namespace {
 		// by areaJitter metres (default 40) so it isn't a drawn line (the east's fertile shire)
 		std::vector<MapRegion> areas, notAreas;
 		float areaJitter = 40;
+		// (the size of its wander's bends, metres: 150 by default; smaller, a long straight side of
+		// a polygon no longer reads as a line up close, the play test 16 "rectangle" in the delta)
+		float areaJitterScale = 150;
 		int index = 0;
 		json source;
 	};
@@ -937,7 +940,12 @@ namespace {
 				const size_t i = (size_t)z * gw + x;
 				if (moistFromLayer) { moist[i] = moistLayer[i]; continue; }
 				const float px = (x - E) * TILE, pz = (z - E) * TILE;
-				const float near = std::max({ seaWet * dm::exp(-seaDist[i] / waterReach), dm::exp(-freshDist[i] / waterReach), dm::exp(-riverDist[i] / riverReach) });
+				// (the distance to a stream or lake wandering by up to about half, in bends of some 40 m:
+				// a band at one distance from a course of long straight runs had drawn the course's
+				// shape, straight sides meeting in a corner; the user's play test 16, item 13, the mud
+				// beside a stream: "Why is there a rectangle?")
+				const float wander = 1.0f + 0.45f * Fbm(px / 40.0f, pz / 40.0f, 3, seed ^ 0x62616e6bu);
+				const float near = std::max({ seaWet * dm::exp(-seaDist[i] / waterReach), dm::exp(-freshDist[i] * wander / waterReach), dm::exp(-riverDist[i] * wander / riverReach) });
 				const float valley = std::clamp((broad[i] - h[i]) / 12.0f, -1.0f, 1.0f);
 				moist[i] = std::clamp(moistBase + 0.55f * near + drainW * drain[i] + valleyW * valley + moistNoise * Fbm(px / 300, pz / 300, 3, seed ^ 0x6d6f6973u), 0.0f, 1.0f);
 			}
@@ -1127,9 +1135,10 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			}
 		}
 		r.areaJitter = std::max(0.0f, Num(rj, "areaJitter", 40));
+		r.areaJitterScale = std::max(10.0f, Num(rj, "areaJitterScale", 150));
 		for (const auto& [k, v] : rj.items()) {
 			bool known = k == "material" || k == "water" || k == "jitter" || k == "jitterScale" || k == "noiseScale" || k == "mask" || k == "maskRange"
-				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter" || k == "first";
+				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter" || k == "areaJitterScale" || k == "first";
 			for (int c = 0; c < C_COUNT; c++) known = known || k == COND_NAMES[c];
 			if (!known) warnings.push_back("ground rule " + std::to_string(i) + ": unknown key " + k + " (left out)");
 		}
@@ -1178,7 +1187,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 				const Rule& r = rules[ri];
 				if (r.water >= 0 && (int)wet[i] != r.water) continue;
 				if (!r.areas.empty() || !r.notAreas.empty()) {
-					const float aj = r.areaJitter > 0 ? r.areaJitter * 2.5f * Fbm(px / 150.0f, pz / 150.0f, 3, seed * 23u + 211u * (uint32_t)(r.index + 1)) : 0;
+					const float aj = r.areaJitter > 0 ? r.areaJitter * 2.5f * Fbm(px / r.areaJitterScale, pz / r.areaJitterScale, 3, seed * 23u + 211u * (uint32_t)(r.index + 1)) : 0;
 					// (in the edge band beyond the playable area, the area as at the nearest playable
 					// point: an area reaching the playable border runs on to the mesh's edge. A polygon
 					// ending at the border had left the band to the fill, a straight line in the ground
