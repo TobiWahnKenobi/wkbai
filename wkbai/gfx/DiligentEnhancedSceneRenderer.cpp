@@ -795,12 +795,18 @@ float3 LeafThrough(VS_OUTPUT input, float3 n, float3 v, float3 albedo, float sun
 	if (share <= 0)
 		return float3(0, 0, 0);
 	const float3 l = normalize(SunDirection);
-	const float through = saturate(-dot(n, l)) * 0.5 + pow(saturate(dot(-v, l)), 4) * 1.2;
-	// (the albedo's hue at a leaf's brightness against the light: the leaf textures are dark,
-	// and lit through they glow brighter than lit from the front)
-	const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-	const float3 hue = saturate(albedo * (0.4 / max(lum, 0.03)) * float3(1.05, 1.15, 0.7));
-	return hue * SunColour.rgb * (MeshLighting.y * sunShade * through * 0.6 * share);
+	// (looking towards the sun through the crown the most, but each leaf card by its own angle
+	// to the sun: with the view's term alone the whole crown had glowed alike)
+	const float back = saturate(-dot(n, l));
+	const float through = back * 0.6 + pow(saturate(dot(-v, l)), 4) * (0.35 + 0.85 * back);
+	// the light through the leaf in the texture's own colour and brightness, a little greener and
+	// brighter than lit from the front (the leaf textures are dark): its thin, bright parts glow,
+	// its veins and dark parts stay dark. (It had been every texel brought to one brightness,
+	// albedo / its luminance, which flattened a crown into one dark green or red mass, the
+	// user's play test 16 of 17.9, 2026-12-07: "Subsurface/transmissive takes away all contrast.
+	// Why is it so uniform and not dependent on the texture?")
+	const float3 hue = saturate(albedo * 2.6 * float3(1.0, 1.12, 0.7));
+	return hue * SunColour.rgb * (MeshLighting.y * sunShade * through * 1.8 * share);
 }
 
 float3 ModelLight(VS_OUTPUT input, float3 albedo)
@@ -831,9 +837,9 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			const float3 lv = normalize(FogCamera.xyz - input.WorldPos);
 			if (dot(ln, lv) < 0)
 				ln = -ln;
-			// (the sun's shadow only halfway: a crown seen against the light lies in its own
-			// shadow, the very leaves the light comes through)
-			lit += LeafThrough(input, ln, lv, albedo, lerp(0.5, 1, rtSun) * input.Tint.a) * input.Tint.rgb;
+			// (the sun's shadow a quarter left: a crown seen against the light lies in its own
+			// shadow, the very leaves the light comes through; less deep in the crown, occ)
+			lit += LeafThrough(input, ln, lv, albedo, lerp(0.25, 1, rtSun) * occ * input.Tint.a) * input.Tint.rgb;
 			// skin: the sun's light wrapped round it (the vertex light's n.l replaced by the
 			// wrapped one's), its thin parts glowing against the light
 			const float2 skin = SkinShare();
@@ -852,6 +858,11 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// the Blacksmith's hearth tops) and its light came from behind it.
 	if (dot(n, FogCamera.xyz - input.WorldPos) < 0)
 		n = -n;
+	// (the face's own normal, for the light through a leaf: a thin card lets it through as a
+	// whole, as on the vertex-lit path; the relief of the albedo's brightness, the legacy
+	// adapter's, had scattered it to two thirds, the user's play test 16 of 17.9, 2026-12-07:
+	// "Model highlight removes transmissive effect")
+	const float3 nFace = n;
 	// the normal map in a tangent frame from the screen-space derivatives (the meshes have
 	// no tangents)
 	float4 ns = normalMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy);
@@ -1030,9 +1041,9 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	float3 tree = float3(0, 0, 0);
 	if (input.Leaves.z > 0.5 && FireLightCount.w > 0)
 		tree += sharp * (0.05 + 0.95 * pow(1 - nv, 5)) * 0.35 * FireLightCount.w * vis * occ;
-	// (the sun's shadow only halfway: a crown seen against the light lies in its own shadow, the
-	// very leaves the light comes through)
-	tree += LeafThrough(input, n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1));
+	// (the sun's shadow a quarter left: a crown seen against the light lies in its own shadow, the
+	// very leaves the light comes through; less deep in the crown, occ)
+	tree += LeafThrough(input, nFace, v, albedo, lerp(0.25, 1, rtSun) * occ * PomShadow * (gi ? input.Tint.a : 1));
 	tree += SkinThrough(n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1), skin.y);
 	// (the light a surface reflects it does not also scatter: the diffuse less the Fresnel)
 	return ((diffuse * albedo * (1 - metal) * (1 - fv) + specular + sky + tree) * allShade + fire * albedo * (1 - metal) + cast) * input.Tint.rgb;
