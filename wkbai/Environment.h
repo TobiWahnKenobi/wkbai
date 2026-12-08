@@ -212,6 +212,8 @@ std::vector<uint8_t> OpenSeaTiles(Terrain* t);
 // at its lowest corner; in row order.
 struct FloodLand { int x, z; float water, ground, low; };
 std::vector<FloodLand> FindFloodLand(const Terrain* t);
+// when Environment.cpp was built (MapDataCache.h: the cached water maps' code)
+const char* EnvironmentBuildTime();
 
 // The sun worked out from the clock: towards it, how strong, its colour, the sky's
 struct SunState {

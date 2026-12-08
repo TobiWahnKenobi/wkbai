@@ -84,6 +84,9 @@ static bool SlopedGradient(const Terrain* terrain, int x, int z, float& gx, floa
 	return true;
 }
 
+// (MapDataCache.h: any rebuild of this file counts as a change of the maps it works out)
+const char* WaterfallsBuildTime() { return __DATE__ " " __TIME__; }
+
 float SlopedRapids(const Terrain* terrain, int x, int z)
 {
 	float gx, gz;

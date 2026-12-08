@@ -6,6 +6,7 @@
 #include "common.h"
 #include "network.h"
 #include "terrain.h"
+#include "MapDataCache.h"
 #include "gfx/EnhancedTerrainData.h"
 #include "tags.h"
 #include "util/BinaryReader.h"
@@ -16,7 +17,9 @@
 #include <cmath>
 #include <cstring>
 #include <cstdio>
+#include <chrono>
 #include <deque>
+#include <mutex>
 
 namespace {
 	constexpr float PI = 3.14159265358979f;
@@ -468,15 +471,80 @@ void PrepareSeaIce(Terrain* t)
 {
 	if (!t || t->seaTiles.size() == (size_t)t->width * t->height)
 		return;
+	// from the map data cache when this terrain's were made before by the same code (the flow map
+	// under the open sea took 15 s on 3 Player Fallen City's renderer copy); the same bytes as made
+	const auto t0 = std::chrono::steady_clock::now();
+	const size_t n = (size_t)t->width * t->height;
+	MapDataCache::Key key;
+	if (MapDataCache::Enabled()) {
+		MapDataCache::Hasher k;
+		k.value(MapDataCache::FORMAT_VERSION);
+		k.text("sea and coast 1");
+		k.text(EnvironmentBuildTime());
+		k.text(EnhancedTerrainDataBuildTime());
+		k.text(TerrainBuildTime());
+		MapDataCache::HashTerrain(k, t);
+		key = { k.a, k.b };
+		MapDataCache::Entry e;
+		std::vector<uint8_t> sea, coast;
+		if (MapDataCache::Load("sea and coast", key, e) && e.get("sea", sea) && sea.size() == n && e.get("coast", coast) && coast.size() == n) {
+			if (!MapDataCache::Verifying()) {
+				t->seaTiles = std::move(sea);
+				t->coastTiles = std::move(coast);
+				printf("Sea and coast from the cache (%016llx) in %.0f ms\n", (unsigned long long)key.a,
+					std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+				return;
+			}
+			MapDataCache::Entry made;
+			made.put("sea", OpenSeaTiles(t));
+			made.put("coast", BuildCoastDistance(t));
+			MapDataCache::Compare("sea and coast", e, made);
+		}
+	}
 	t->seaTiles = OpenSeaTiles(t);
 	t->coastTiles = BuildCoastDistance(t);
+	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+	printf("Sea and coast worked out in %.0f ms\n", ms);
+	if (MapDataCache::Enabled()) {
+		MapDataCache::Entry e;
+		e.put("sea", t->seaTiles);
+		e.put("coast", t->coastTiles);
+		MapDataCache::Store("sea and coast", key, e, ms);
+	}
 }
 
+static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t);
+
+// (MapDataCache.h: any rebuild of this file counts as a change of the maps it works out)
+const char* EnvironmentBuildTime() { return __DATE__ " " __TIME__; }
+
+// Worked out once per terrain as it stands (its instance, revision and height changes: the server's,
+// the client's and the renderer's copy each asked several times while loading), the last few kept
 std::vector<FloodLand> FindFloodLand(const Terrain* t)
 {
-	std::vector<FloodLand> out;
 	if (!t)
-		return out;
+		return {};
+	struct Kept { uint32_t instance, revision; size_t changed; int w, h; std::vector<FloodLand> land; };
+	static std::mutex lock;
+	static std::deque<Kept> kept;
+	const auto [w, h] = t->getNumPlayableTiles();
+	{
+		std::lock_guard<std::mutex> g(lock);
+		for (const Kept& k : kept)
+			if (k.instance == t->instanceId && k.revision == t->revision && k.changed == t->changedVertices.size() && k.w == w && k.h == h)
+				return k.land;
+	}
+	std::vector<FloodLand> land = WorkOutFloodLand(t);
+	std::lock_guard<std::mutex> g(lock);
+	kept.push_front({ t->instanceId, t->revision, t->changedVertices.size(), w, h, land });
+	if (kept.size() > 4)
+		kept.pop_back();
+	return land;
+}
+
+static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
+{
+	std::vector<FloodLand> out;
 	const auto [w, h] = t->getNumPlayableTiles();
 	if (w <= 0 || h <= 0)
 		return out;

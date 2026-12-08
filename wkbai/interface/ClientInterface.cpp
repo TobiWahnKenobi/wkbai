@@ -308,6 +308,10 @@ namespace {
 
 ClientInterface::~ClientInterface()
 {
+	// the terrain renderer goes with the game (it had stayed, every restart's GPU textures and
+	// buffers with it); its tile textures are kept for a restart of the same map (KeepTileTextures)
+	delete terrainRenderer;
+	terrainRenderer = nullptr;
 	SetKeyCheatGate(nullptr);
 	Help::SetGame(nullptr, nullptr);
 	if (AgentUi::GetWorld() == &agentWorld)
@@ -7804,6 +7808,9 @@ void ClientInterface::iter()
 		}
 	}
 	BenchmarkFrameEnd(client->terrain && client->gameSet);
+	// (test runs: the level restarted, as the menu's Restart does: BenchmarkRestartDue)
+	if (leaveAction.empty() && BenchmarkRestartDue())
+		leaveAction = "restart";
 	LoadingSetInFrame(false);
 	HandleWindow();
 

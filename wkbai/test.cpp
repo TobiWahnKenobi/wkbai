@@ -12634,6 +12634,7 @@ void Test_NightCold()
 }
 void Test_ShaderCache(); // gfx/ShaderCacheTest.cpp
 void Test_FarLandCache(); // FarLandCacheTest.cpp
+void Test_MapDataCache(); // MapDataCacheTest.cpp
 
 // The original's keywords only mods use (RE repo docs/re/keyword-coverage.md): each one read
 // without a warning and doing what WKB.exe's does (or what its name says, where the original
@@ -18457,6 +18458,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 {Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
 {Test_Duel, "Duel (a tool): WKB_DUEL=\"<type>:<n>:<type>:<n>[:orders|free]\" on open ground, the living and hit points every 10 s"},
+{Test_MapDataCache, "Map data cache: an entry's parts byte for byte (zeros packed), damaged or other keys a miss; the open sea and coasts from it the bytes made without it; FindFloodLand once per terrain as it stands"},
 };
 
 void LaunchTest()
