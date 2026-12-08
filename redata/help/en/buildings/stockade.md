@@ -68,5 +68,6 @@ The stockade is the first wall: a wooden fence, cheap (30 wood) and quick to put
 
 ## Tips
 
+- Lay a line of it by right-dragging; drag off the line to turn a corner ([laying a wall](../controls/building-placement.md#laying-a-wall)).
 - Put a [gatehouse](stockade-gatehouse-closed.md) in the line so your own units can get through.
 - It burns easily: research the stone wall before the enemy has flaming arrows.

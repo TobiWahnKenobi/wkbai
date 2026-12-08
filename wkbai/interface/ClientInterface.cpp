@@ -1651,28 +1651,57 @@ void ClientInterface::drawFootprintTiles()
 // The refusal while placing a building, as WKB.exe shows it: "Cannot build here : ..." in its
 // in-game font (Fonts\Drop_Shadow_White) on a dark red box with a lighter red edge, under the
 // cursor (the look from the user's screenshots of the original at 1920 x 1080)
-std::vector<std::pair<Vector3, Vector3>> ClientInterface::wallLine(const Vector3& from, const Vector3& to) const
+std::vector<ClientInterface::WallPiece> ClientInterface::wallLine(const Vector3& from, const Vector3& to) const
 {
-	std::vector<std::pair<Vector3, Vector3>> line;
+	std::vector<WallPiece> line;
+	if (!stampdownBlueprint)
+		return line;
 	const int x0 = (int)std::floor(from.x / 5.0f), z0 = (int)std::floor(from.z / 5.0f);
 	const int x1 = (int)std::floor(to.x / 5.0f), z1 = (int)std::floor(to.z / 5.0f);
-	const bool alongX = std::abs(x1 - x0) >= std::abs(z1 - z0);
-	const int n = alongX ? std::abs(x1 - x0) : std::abs(z1 - z0);
-	const int step = (alongX ? x1 - x0 : z1 - z0) >= 0 ? 1 : -1;
-	// a straight piece runs along its model's x (Stockade*.mesh3): unturned along x, a quarter along z
-	const Vector3 turn = n == 0 ? stampdownOrientation() : Vector3(0.0f, alongX ? 0.0f : 1.5707964f, 0.0f);
-	for (int i = 0; i <= n && i < 200; i++) {
-		const int tx = alongX ? x0 + i * step : x0, tz = alongX ? z0 : z0 + i * step;
+	const int dx = x1 - x0, dz = z1 - z0;
+	const int sx = dx >= 0 ? 1 : -1, sz = dz >= 0 ? 1 : -1;
+	// the first run along the drag's longer axis, the second (if any) along the other
+	const bool alongX = std::abs(dx) >= std::abs(dz);
+	const int n1 = std::min(alongX ? std::abs(dx) : std::abs(dz), 199);
+	const int n2 = std::min(alongX ? std::abs(dz) : std::abs(dx), 199);
+	auto add = [&](const GameObjBlueprint* bp, int tx, int tz, const Vector3& turn) {
 		Vector3 pos(tx * 5.0f + 2.5f, 0.0f, tz * 5.0f + 2.5f);
-		if (stampdownBlueprint && stampdownBlueprint->footprint) {
-			const auto rotOrigin = stampdownBlueprint->footprint->rotateOrigin(turn.y);
+		if (bp->footprint) {
+			const auto rotOrigin = bp->footprint->rotateOrigin(turn.y);
 			pos.x += rotOrigin.first;
 			pos.z += rotOrigin.second;
 		}
 		if (client->terrain)
 			pos.y = client->terrain->getHeightEx(pos.x, pos.z, false);
-		line.emplace_back(pos, turn);
+		line.push_back({ bp, pos, turn });
+	};
+	auto quarters = [](int q) { return StampdownPlan::quarterTurn(Vector3(0.0f, q * 1.5707964f, 0.0f)); };
+	if (n2 == 0) {
+		// one straight run: a straight piece runs along its model's x (Stockade*.mesh3), unturned
+		// along x, a quarter along z
+		const Vector3 turn = n1 == 0 ? stampdownOrientation() : quarters(alongX ? 0 : 1);
+		for (int i = 0; i <= n1; i++)
+			add(stampdownBlueprint, alongX ? x0 + i * sx : x0, alongX ? z0 : z0 + i * sz, turn);
+		return line;
 	}
+	// An L. Its corner's arms point back along the first run and on along the second; the Corner
+	// Out models (Stockade Corner Out.mesh3 and the others) have both arms along -x and -z when
+	// unturned, and each quarter turns them as a city's ring turns its corners (StampdownPlan's
+	// RingPiece). The runs' pieces face as the ring's sides do, the L's inside being the city's.
+	const int armX = alongX ? -sx : sx, armZ = alongX ? sz : -sz;
+	const int cornerQ = armX < 0 ? (armZ < 0 ? 0 : 3) : (armZ < 0 ? 1 : 2);
+	const int runXQ = armZ > 0 ? 0 : 2; // a run along x, the inside towards armZ
+	const int runZQ = armX > 0 ? 3 : 1; // a run along z, the inside towards armX
+	const Vector3 firstTurn = quarters(alongX ? runXQ : runZQ), secondTurn = quarters(alongX ? runZQ : runXQ);
+	for (int i = 0; i < n1; i++)
+		add(stampdownBlueprint, alongX ? x0 + i * sx : x0, alongX ? z0 : z0 + i * sz, firstTurn);
+	const int cx = alongX ? x1 : x0, cz = alongX ? z0 : z1;
+	if (const GameObjBlueprint* corner = StampdownPlan::wallSetPiece(client->gameSet.get(), stampdownBlueprint, " Corner Out Foundation"))
+		add(corner, cx, cz, quarters(cornerQ));
+	else
+		add(stampdownBlueprint, cx, cz, firstTurn);
+	for (int j = 1; j <= n2; j++)
+		add(stampdownBlueprint, alongX ? cx : cx + j * sx, alongX ? cz + j * sz : cz, secondTurn);
 	return line;
 }
 
@@ -5717,15 +5746,16 @@ void ClientInterface::iter()
 		else if (rightClickCommand)
 			sendRightClickCommand(rightClickCommand, cursorTarget, peapos, Vector3(-1, 0, 0));
 	}
-	if (wallDrag.active && !g_mouseDown[SDL_BUTTON_RIGHT]) {
+	if (wallDrag.active && !g_mouseDown[SDL_BUTTON_RIGHT] && !benchWallHeld) {
 		wallDrag.active = false;
 		if (stampdownBlueprint && stampdownPlayer) {
 			const int buildIndex = client->gameSet->commands.names.getIndex("Build");
 			const Command* build = buildIndex >= 0 ? &client->gameSet->commands[buildIndex] : nullptr;
 			bool first = true;
-			for (const auto& [pos, turn] : wallLine(wallDrag.start, peapos)) {
-				client->sendStampdown(stampdownBlueprint, stampdownPlayer, pos, sendStampdownEvent, true, turn);
-				// the builders take the pieces one after the other, in the line's order
+			for (const WallPiece& piece : wallLine(wallDrag.start, peapos)) {
+				client->sendStampdown(piece.blueprint, stampdownPlayer, piece.position, sendStampdownEvent, true, piece.orientation);
+				// the builders take the pieces one after the other, in the line's order (the
+				// corner between the runs)
 				if (build)
 					for (ClientGameObject* obj : selection)
 						if (obj && std::find(obj->blueprint->offeredCommands.begin(), obj->blueprint->offeredCommands.end(), build) != obj->blueprint->offeredCommands.end()) {
@@ -6862,6 +6892,55 @@ void ClientInterface::iter()
 				fflush(stdout);
 			}
 		}
+		// "wallDrag": { "from": [x, z], "to": [x, z], "releaseAt": <game seconds> } with "stampdown"
+		// a wall: the right button held from the ground point "from" (metres), the cursor on "to",
+		// let go at "releaseAt" (absent: held, the preview only); once
+		benchWallHeld = false;
+		if (const nlohmann::json drag = bench.value("wallDrag", nlohmann::json()); drag.is_object() && client->terrain) {
+			static bool started = false, released = false;
+			const nlohmann::json from = drag.value("from", nlohmann::json()), to = drag.value("to", nlohmann::json());
+			// ("relative": true: metres from the ground point the camera looks at, taken once)
+			static Vector3 origin(0.0f, 0.0f, 0.0f);
+			static bool originTaken = false;
+			if (drag.value("relative", false) && !originTaken && client->camera.direction.y < -0.01f) {
+				const Camera& cam = client->camera;
+				const float groundY = client->terrain->getHeight(cam.position.x, cam.position.z);
+				origin = cam.position + cam.direction * ((cam.position.y - groundY) / -cam.direction.y);
+				origin.y = 0.0f;
+				originTaken = true;
+				printf("BENCH wallDrag origin (%.2f, %.2f), camera [%.2f, %.2f, %.2f, %.3f, %.3f]\n", origin.x, origin.z,
+					cam.position.x, cam.position.y, cam.position.z, cam.orientation.x, cam.orientation.y);
+			}
+			if (from.is_array() && from.size() == 2 && to.is_array() && to.size() == 2 && !released
+				&& (originTaken || !drag.value("relative", false))) {
+				const Vector3 a = origin + Vector3(from[0].get<float>(), 0.0f, from[1].get<float>());
+				Vector3 b = origin + Vector3(to[0].get<float>(), 0.0f, to[1].get<float>());
+				b.y = client->terrain->getHeightEx(b.x, b.z, false);
+				const Vector3 ndc = b.transformScreenCoords(client->camera.sceneMatrix);
+				g_mouseX = (int)((ndc.x + 1.0f) * g_windowWidth / 2.0f);
+				g_mouseY = (int)((-ndc.y + 1.0f) * g_windowHeight / 2.0f);
+				if (stampdownBlueprint) {
+					stampdownFromCommand = true;
+					if (!started) {
+						started = true;
+						wallDrag = { true, a };
+						printf("BENCH wallDrag from (%.1f, %.1f) to (%.1f, %.1f)\n", a.x, a.z, b.x, b.z);
+						fflush(stdout);
+					}
+					const bool hold = !drag.contains("releaseAt") || client->timeManager.currentTime < drag.value("releaseAt", 0.0f);
+					benchWallHeld = hold;
+					if (!hold) {
+						released = true;
+						const auto line = wallLine(a, peapos);
+						int corners = 0;
+						for (const WallPiece& wp : line)
+							corners += wp.blueprint != stampdownBlueprint;
+						printf("BENCH wallDrag released: %d pieces, %d corner\n", (int)line.size(), corners);
+						fflush(stdout);
+					}
+				}
+			}
+		}
 	}
 	// Get ray
 	rayDirection = getRay(client->camera).normal();
@@ -7226,31 +7305,57 @@ void ClientInterface::iter()
 					&& StampdownPlan::gatehouseOntoWall(client, client->clientPlayer.get(), stampdownBlueprint,
 						StampdownPlan::wallOnRay(client, client->camera.position, cursorGround), cursorGround, stampdownQuarter, peapos))
 					orientation = stampdownOrientation();
-				test.transform = Matrix::getRotationYMatrix(-orientation.y) * Matrix::getTranslationMatrix(peapos);
+				// a wall being dragged: the line to the cursor (an L with its corner when the cursor
+				// is off the press's row and column); the cursor's piece is the line's last, as it
+				// will be placed
+				const std::vector<WallPiece> line = wallDrag.active ? wallLine(wallDrag.start, peapos) : std::vector<WallPiece>();
+				Vector3 at = peapos;
+				if (!line.empty()) {
+					at = line.back().position;
+					orientation = line.back().orientation;
+				}
+				test.transform = Matrix::getRotationYMatrix(-orientation.y) * Matrix::getTranslationMatrix(at);
 				test.color = stampdownPlayer->color;
 				scene->add(&test);
 
 				static std::vector<SceneEntity> planEntities;
 				planEntities.clear();
-				auto plan = StampdownPlan::getStampdownPlan(client, client->clientPlayer.get(), stampdownBlueprint, peapos, orientation);
+				auto plan = StampdownPlan::getStampdownPlan(client, client->clientPlayer.get(), stampdownBlueprint, at, orientation);
 				// a wall on the ring: the piece the server puts there (a corner where the ring turns)
 				if (plan.placeBlueprint) {
 					test.model = finishedModel(plan.placeBlueprint);
-					const Vector3 at((int)(peapos.x / 5.0f) * 5.0f + 2.5f, peapos.y, (int)(peapos.z / 5.0f) * 5.0f + 2.5f);
-					test.transform = Matrix::getRotationYMatrix(-plan.placeOrientation.y) * Matrix::getTranslationMatrix(at);
+					const Vector3 ringAt((int)(at.x / 5.0f) * 5.0f + 2.5f, at.y, (int)(at.z / 5.0f) * 5.0f + 2.5f);
+					test.transform = Matrix::getRotationYMatrix(-plan.placeOrientation.y) * Matrix::getTranslationMatrix(ringAt);
 				}
 				for (const auto& verdict : plan.tiles)
 					footprintTiles.push_back({ verdict.x, verdict.z, verdict.ok });
-				// a wall being dragged: every piece of the line, green or red as each would be placed
-				if (wallDrag.active) {
-					const auto line = wallLine(wallDrag.start, peapos);
-					for (size_t i = 0; i + 1 < line.size(); i++) {
-						const auto piece = StampdownPlan::getStampdownPlan(client, client->clientPlayer.get(), stampdownBlueprint, line[i].first, line[i].second);
-						for (const auto& verdict : piece.tiles)
-							footprintTiles.push_back({ verdict.x, verdict.z, verdict.ok && piece.status == StampdownPlan::Status::Valid });
+				// the line's other pieces, the corner among them: each its finished model and its
+				// tiles, green or red as each would be placed (the server checks each on its own)
+				static std::vector<SceneEntity> lineEntities;
+				lineEntities.clear();
+				lineEntities.reserve(line.size());
+				for (size_t i = 0; i + 1 < line.size(); i++) {
+					const WallPiece& wp = line[i];
+					const auto piece = StampdownPlan::getStampdownPlan(client, client->clientPlayer.get(), wp.blueprint, wp.position, wp.orientation);
+					const bool valid = piece.status == StampdownPlan::Status::Valid;
+					for (const auto& verdict : piece.tiles)
+						footprintTiles.push_back({ verdict.x, verdict.z, verdict.ok && valid });
+					SceneEntity& entity = lineEntities.emplace_back();
+					entity.model = finishedModel(piece.placeBlueprint ? piece.placeBlueprint : wp.blueprint);
+					Vector3 pieceAt = wp.position;
+					Vector3 pieceTurn = wp.orientation;
+					if (piece.placeBlueprint) {
+						pieceAt = Vector3((int)(wp.position.x / 5.0f) * 5.0f + 2.5f, wp.position.y, (int)(wp.position.z / 5.0f) * 5.0f + 2.5f);
+						pieceTurn = piece.placeOrientation;
 					}
+					entity.transform = Matrix::getRotationYMatrix(-pieceTurn.y) * Matrix::getTranslationMatrix(pieceAt);
+					entity.color = stampdownPlayer->color;
+					entity.flags |= valid ? SceneEntity::SEFLAG_PLACEABLE : SceneEntity::SEFLAG_BLOCKED;
+					for (const auto& removal : piece.toRemove)
+						stampdownHidden.push_back(removal.object.objid);
 				}
-				// red where it can't be placed (the server refuses it too), green where it can, as in
+				for (SceneEntity& entity : lineEntities)
+					scene->add(&entity);				// red where it can't be placed (the server refuses it too), green where it can, as in
 				// the original
 				test.flags |= plan.status != StampdownPlan::Status::Valid ? SceneEntity::SEFLAG_BLOCKED : SceneEntity::SEFLAG_PLACEABLE;
 				// its range circles, the values those of the player ("run on player!" in the game set)
