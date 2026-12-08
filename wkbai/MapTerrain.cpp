@@ -2338,6 +2338,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// water.json's own lakes: those the generator didn't make, at their level less the last
 	// run's raise)
 	std::vector<float> lakeOn;
+	std::vector<float> lakeTiles; // (per tile the level of the lake flooding it, else below -1e29)
 	auto floodLakes = [&]() {
 		lakeOn.assign(g.v.size(), -1e30f);
 		std::vector<std::array<float, 3>> points; // vertex x, z, level
@@ -2400,6 +2401,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (g.v[k] <= L + 0.01f) lakeOn[k] = std::max(lakeOn[k], L);
 				}
 			}
+		lakeTiles = tileLake;
 	};
 	// "headwaters" (step 17.9): a river with water gathers from springs instead of starting at its full
 	// width out of the bare ground (the user: "where does this river come from? out of the ground?"):
@@ -3155,10 +3157,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// of the tile grid (the user's shot, Snowdonia 2026-11-23). Only ever raises; never land under a
 	// lake or the sea, nor within any river's channel (each vertex goes by the nearest course).
 	json riverBanksJ;
+	std::vector<uint8_t> streamBand; // (per vertex: within a river's drawn band, its half width and half a tile)
 	if (!wetWays.empty()) {
 		const float K = 1.0f / 16.0f, R = 8.0f;
 		const int gw = m.gw(), gh = m.gh();
+		streamBand.assign((size_t)gw * gh, 0);
 		std::vector<float> nd((size_t)gw * gh, 1e30f), ns((size_t)gw * gh, 0.0f), nh((size_t)gw * gh, 0.0f);
+		std::vector<float> nTop((size_t)gw * gh, 0.0f), nAlong((size_t)gw * gh, 0.0f); // (the segment's upper level; metres from its upper end)
 		std::vector<float> nw((size_t)gw * gh, 0.0f), ngrad((size_t)gw * gh, 0.0f); // (the channel's half width; the water's fall per metre there)
 		std::vector<uint8_t> onLakeStretch((size_t)gw * gh, 0);
 		for (const WetWay& ww : wetWays) {
@@ -3182,12 +3187,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							nh[k] = hw;
 							nw[k] = ww.width * 0.5f;
 							ngrad[k] = std::abs(ww.level[i + 1] - ww.level[i]) / std::max(Len(ab), 0.01f);
+							nTop[k] = std::max(ww.level[i], ww.level[i + 1]);
+							nAlong[k] = (ww.level[i] >= ww.level[i + 1] ? t : 1.0f - t) * Len(ab);
 							onLakeStretch[k] = lakeHere;
 						}
 					}
 			}
 		}
-		int raised = 0, tooLow = 0, steepCut = 0, steepBank = 0;
+		int raised = 0, tooLow = 0, steepCut = 0, steepBank = 0, chanCut = 0, edgeRaised = 0, lipCut = 0;
 		json lowAt = json::array();
 		float most = 0;
 		for (int z = 0; z < gh; z++)
@@ -3196,6 +3203,32 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				if (nd[k] > 1e29f || onLakeStretch[k]) continue;
 				if (!lakeOn.empty() && lakeOn[k] > -1e29f) continue;
 				if (hasSea && g.v[k] <= sea + 0.01f) continue;
+				// Every corner the game draws the stream's water at (Terrain::slopedCorridor: within the half
+				// width and half a tile of the nearest course, at that course point's level), at any slope
+				// (play test 16 of 17.9, the ebb-and-tide session's rules): in the channel (the half width)
+				// the ground at least 0.2 m under the water, at most 2 m lowered (no ridge across rapids, the
+				// ground between two of the stream's corners never over the line between their levels:
+				// clear 8, 10, 11); beyond it, at the stream's edge, water standing more than 0.3 m over
+				// the ground raised dry, 0.3 m over it (0.05 m for a stream under 6 m), at most 3 m (a
+				// cascade's foot, the land falling away: water 0.9-2.1 m over the sand, ending in a sloping
+				// sheet; clear 7 and 12). A fall's lip (the water dropping 1 m a metre and more): the
+				// channel within 2.5 m of the top carved 0.2 m under the top's level (the sea fall's lip
+				// had stood 0.5-1.9 m over its water, a pale strip beside the sheet: clear 14).
+				if (nd[k] <= nw[k] + 2.5f) {
+					streamBand[k] = 1;
+					if (ngrad[k] < 1.0f) {
+						if (nd[k] <= nw[k]) {
+							const float want = ns[k] - 0.2f;
+							if (g.v[k] > want && g.v[k] - want <= 2.0f) { g.v[k] = want; chanCut++; }
+						} else if (ns[k] - g.v[k] > 0.3f) {
+							const float up = nw[k] >= 3.0f ? 0.3f : 0.05f;
+							if (ns[k] + up - g.v[k] <= 3.0f) { g.v[k] = ns[k] + up; edgeRaised++; }
+						}
+					} else if (nd[k] <= nw[k] && nAlong[k] <= 2.5f) {
+						const float want = nTop[k] - 0.2f;
+						if (g.v[k] > want && g.v[k] - want <= 2.0f) { g.v[k] = want; lipCut++; }
+					}
+				}
 				const float e = nd[k] - nh[k];
 				if (e <= 0) {
 					// A steep stretch (rapids, a cascade: the water falling 0.15 m a metre and more): the game
@@ -3236,7 +3269,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				g.v[k] = levee;
 				raised++;
 			}
-		riverBanksJ = { { "verticesRaised", raised }, { "steepChannelCut", steepCut }, { "steepBankRaised", steepBank }, { "mostM", std::round(most * 100) / 100 }, { "leftLow", tooLow }, { "leftLowAt", lowAt },
+		riverBanksJ = { { "verticesRaised", raised }, { "steepChannelCut", steepCut }, { "steepBankRaised", steepBank }, { "channelCut", chanCut }, { "edgeRaised", edgeRaised }, { "fallLipCut", lipCut }, { "mostM", std::round(most * 100) / 100 }, { "leftLow", tooLow }, { "leftLowAt", lowAt },
 			{ "about", "land beside a river lower than its water raised into a low levee (1 in 16 from the channel's half width, at most 0.5 m over the water, at most 0.75 m raised: leftLow, land lower than that, left as it is; leftLowAt: every 50th of them, [x, z, m short] in playable metres), so the water ends along the course rather than on the tile grid" } };
 		if (raised) printf("Terrain: river banks raised over the water at %d vertices (at most %.2f m)\n", raised, most);
 	}
@@ -3295,6 +3328,37 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				}
 		}
 		rep(*ww.f)["sandBars"] = { { "point", point }, { "midStream", mid } };
+	}
+	// The lakes' shores (not the sea's): a corner under a lake's level on a tile beside the lake that
+	// the lake doesn't flood (the game floods tile to tile across an edge with a corner under the
+	// level) raised 0.05 m over the level, at most 1.5 m; the shore's rings had shown it as pale
+	// shelves with notches beyond the water (play test 16 of 17.9, clear 4, at a lake's mouth).
+	// Never a corner of the lake's own tiles, nor within a river's drawn band (the river meets the
+	// lake there at its level).
+	json lakeShelvesJ;
+	if (!wet.empty()) {
+		floodLakes();
+		int shelf = 0;
+		for (int z = 0; z < m.H; z++)
+			for (int x = 0; x < m.W; x++) {
+				if (lakeTiles[(size_t)z * m.W + x] > -1e29f) continue;
+				float L = -1e30f;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx >= 0 && nz >= 0 && nx < m.W && nz < m.H) L = std::max(L, lakeTiles[(size_t)nz * m.W + nx]);
+					}
+				if (L < -1e29f || (hasSea && std::abs(L - sea) < 0.01f)) continue;
+				for (int c = 0; c < 4; c++) {
+					const size_t k = (size_t)(z + (c >> 1)) * m.gw() + x + (c & 1);
+					if (g.v[k] >= L + 0.02f || lakeOn[k] > -1e29f || (!streamBand.empty() && streamBand[k])) continue;
+					if (L + 0.05f - g.v[k] > 1.5f) continue;
+					g.v[k] = L + 0.05f;
+					shelf++;
+				}
+			}
+		lakeShelvesJ = { { "cornersRaised", shelf } };
+		if (shelf) printf("Terrain: %d corners under a lake's level beside it raised over it\n", shelf);
 	}
 	timing["details"] = Ms(t1);
 
@@ -3361,6 +3425,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	gen["raisedByM"] = raisedBy;
 	if (lakeRimsMended) gen["lakeRimsKept"] = lakeRimsMended;
 	if (!riverBanksJ.is_null()) gen["riverBanks"] = riverBanksJ;
+	if (!lakeShelvesJ.is_null()) gen["lakeShelves"] = lakeShelvesJ;
 	if (!floorsJ.is_null()) gen["floorsUnderWater"] = floorsJ;
 	for (json& rv : riversGen)
 		for (json& pt : rv["course"])
