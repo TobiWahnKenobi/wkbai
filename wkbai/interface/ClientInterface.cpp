@@ -3702,7 +3702,10 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				drawObject(o);
 			for (size_t k = 0; k < g->slots.size(); k++) {
 				const uint32_t slot = g->slots[k];
-				if ((slot & forestDueMask) == forestDuePhase) {
+				// (and a burning tree every frame, Client::treeBurnStart: its flames and charring are
+				// worked out in drawObject; on its share's turn only, the flames had come and gone,
+				// the user's play test 17, heat 3)
+				if ((slot & forestDueMask) == forestDuePhase || (!client->treeBurnStart.empty() && client->treeBurnStart.count(g->objs[k]->id))) {
 					drawObject(g->objs[k]);
 					forestGroupCheck(g->objs[k]);
 				}
@@ -3995,11 +3998,16 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 		// while, then turn/blend into burned tree while still burning, then the fire should abate"):
 		// green and blackening in its flames, charred at TREE_CHAR_AT still burning, the fire dying
 		// down to TREE_FIRE_END
-		constexpr float TREE_CHAR_AT = 12.0f, TREE_FIRE_END = 45.0f;
+		constexpr float TREE_CHAR_AT = 20.0f, TREE_FIRE_END = 90.0f; // (play test 17: "Trees should burn longer", "charred trees should burn a bit longer")
 		float burnAge = -1.0f;
 		if (charred && !client->treeBurnStart.empty())
 			if (auto it = client->treeBurnStart.find(obj->id); it != client->treeBurnStart.end()) {
-				burnAge = std::max(0.0f, client->timeManager.currentTime - it->second);
+				// (sooner out in rain, snow and cold, as the ground's fires: ServerEnvironment::updateFires'
+				// douse, from the weather the server sends)
+				const EnvironmentState& es = client->environment;
+				const float cold = std::clamp((5.0f - es.temperatureC) / 15.0f, 0.0f, 1.0f);
+				const float douse = 1.0f + 1.5f * es.rain + 1.0f * es.snowfall + 0.8f * es.snowCover + 0.8f * cold;
+				burnAge = std::max(0.0f, client->timeManager.currentTime - it->second) * douse;
 				if (burnAge >= TREE_FIRE_END) {
 					client->treeBurnStart.erase(it);
 					burnAge = -1.0f;
@@ -4014,7 +4022,7 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 		}
 		if (burnAge >= 0.0f)
 			s_burningTrees.push_back({ obj->id, sphereCenter, sphereRadius, burnAge >= TREE_CHAR_AT, burnAge < TREE_CHAR_AT ? 0.85f - 0.7f * burnAge / TREE_CHAR_AT
-				: burnAge < 30.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 30.0f) / (TREE_FIRE_END - 30.0f), burnAge });
+				: burnAge < 60.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 60.0f) / (TREE_FIRE_END - 60.0f), burnAge });
 		const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
 		const bool tree = name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos;
 		if ((charred && tree) || (broadleaf && TreeBareInWinter(client, obj->id))) {
@@ -4276,6 +4284,12 @@ bool ClientInterface::forestStill(ClientGameObject* obj, bool remembered)
 	if (!stampdownHidden.empty() && std::find(stampdownHidden.begin(), stampdownHidden.end(), obj->id) != stampdownHidden.end())
 		return false;
 	if (!selection.empty() && selection.count(obj))
+		return false;
+	// burning (Client::treeBurnStart): its flames, its blackening and its charring are worked out
+	// in drawObject every frame. Passed as unchanged, the burn's look came only on the tree's share's
+	// turn: the flames there one frame in 32, the charred tree green again in between (the user's
+	// play test 17, heat 3, filmed at 2 s steps)
+	if (!client->treeBurnStart.empty() && client->treeBurnStart.count(obj->id))
 		return false;
 	obj->forestDirty = false;
 	forestSeen[slot] = forestFrame;
@@ -4687,20 +4701,27 @@ void ClientInterface::drawBurningTrees()
 	for (const BurningTree& t : trees) {
 		const uint32_t h = t.id * 2654435761u;
 		FireFx::SetDamage(t.id, t.integrity);
-		const int count = t.integrity > 0.66f ? 1 : t.integrity > 0.33f ? 2 : 3;
+		// (two at least, their animations apart: the building fire's flames come in bursts over its
+		// loop, and one model alone had flames gone for seconds, the user's play test 17: "fire going
+		// out, starting again, repeat for a few times then gone")
+		const int count = t.integrity > 0.33f ? 2 : 3;
 		const float r = std::clamp(t.radius, 1.0f, 15.0f);
 		const float ground = client->terrain ? client->terrain->getHeight(t.centre.x, t.centre.z) : t.centre.y - r;
 		// the flames' height through the fire (the user's play test 17: "Flames of burning trees
 		// must be much higher! They must start small, then grow until they are higher than the tree,
 		// then blend into the burnt tree while the flame is still higher, then the flame shall
-		// shrink again and go out"): from a sixth of the tree to 1.35 times its height by 10 s (the
-		// tree blackening, charred at 12 s in them), held to 24 s, then down to nothing at 45 s.
+		// shrink again and go out"): from a sixth of the tree to its peak (below), the tree blackening
+		// and charred at 20 s in them, then down to nothing.
 		// The building fire's sprites grown to it (FireFx::SetScale; its flames stand about
 		// FLAME_H high), their emitters half the flames' height over the ground, so that they
 		// stand on it.
 		const float H = std::clamp(t.centre.y + r - ground, 3.0f, 30.0f);
 		auto smooth = [](float a, float b, float x) { const float s = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return s * s * (3 - 2 * s); };
-		const float tall = t.age < 10.0f ? 0.17f + 1.18f * smooth(0.0f, 10.0f, t.age) : 1.35f * (1.0f - smooth(24.0f, 45.0f, t.age));
+		// (each tree its own height of flames, 1.2-1.4 times its own, grown by 12 s, held to 60 s,
+		// out at 90 s: "Trees should burn longer with flames about 1,2-1,4 times the height of the
+		// tree itself", the user's play test 17)
+		const float peak = 1.2f + 0.2f * ((h >> 12) & 1023) / 1023.0f;
+		const float tall = t.age < 12.0f ? 0.17f + (peak - 0.17f) * smooth(0.0f, 12.0f, t.age) : peak * (1.0f - smooth(60.0f, 90.0f, t.age));
 		constexpr float FLAME_H = 4.0f;
 		FireFx::SetScale(t.id, std::max(0.05f, tall * H / FLAME_H));
 		const float y = ground + 0.5f * tall * H;
@@ -4713,7 +4734,7 @@ void ClientInterface::drawBurningTrees()
 			e.transform = Matrix::getTranslationMatrix(at);
 			e.color = 0;
 			e.flags = 0;
-			e.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f);
+			e.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f) + (hk >> 4) % 7919u;
 			if (!e.model)
 				continue;
 			scene->add(&e);

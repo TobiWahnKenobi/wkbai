@@ -158,12 +158,15 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 	for (const Wildfire& f : fires)
 		if ((f.pos - at).sqlen2xz() < 4.0f * 4.0f)
 			return false;
-	if (fuelAt(server, at) < 0.3f)
+	const float fuel = fuelAt(server, at);
+	if (fuel < 0.3f)
 		return false;
 	Wildfire f;
 	f.pos = Vector3(at.x, server.terrain->getHeight(at.x, at.z), at.z);
 	f.born = state.time;
-	f.life = life;
+	// (under trees, up to 1.6 times as long: the burning trees go on burning a while, play test 17:
+	// "charred/burnt trees should burn a bit longer"; fuelAt counts a quarter more a tree, up to 2)
+	f.life = life * (1.0f + 0.6f * std::clamp(fuel - 1.0f, 0.0f, 1.0f));
 	f.gen = gen;
 	burnt.insert(tile);
 	charTrees(server, f.pos);
@@ -279,24 +282,62 @@ void ServerEnvironment::updateFires(Server& server)
 	std::vector<std::pair<Vector3, float>> spreadTo; // where, the generation
 	std::vector<std::pair<SrvGORef, float>> hurt;
 	std::set<uint32_t> buildingsDone;
+	// the weather putting the fires out, slowly: rain, snow falling and lying, and the cold make
+	// them burn out sooner, as the weather comes on (its values rise over time: the oldest patches
+	// go first), and damp air (the ground's wetness, fog, cloud, rain, snow) holds back their
+	// spreading. Both from the weather as it is now: nothing kept, the same on every machine and
+	// after a snapshot. (The user's play test 17: "Rain should slowly put out fires (as would snow
+	// and cold). In humid air fire would also not spread as rapidly." It had been a step: a
+	// patch's life cut to 0.4 above 0.3 of rain.)
+	const float cold = std::clamp((5.0f - state.temperatureC) / 15.0f, 0.0f, 1.0f);
+	const float douse = 1.0f + 1.5f * state.rain + 1.0f * state.snowfall + 0.8f * state.snowCover + 0.8f * cold;
+	const float dryAir = std::clamp(1.0f - 0.6f * state.wetness - 0.5f * state.fog - 0.2f * state.cloudCover - 0.8f * state.rain - 0.5f * state.snowfall, 0.1f, 1.0f);
 	for (size_t i = 0; i < fires.size();) {
 		Wildfire& f = fires[i];
 		const float age = state.time - f.born;
-		if (age > f.life * (state.rain > 0.3f ? 0.4f : 1.0f) / (1.0f + 0.4f * w)) {
+		if (age * douse > f.life / (1.0f + 0.4f * w)) {
 			if (ServerGameObject* v = f.visual.get())
 				server.deleteObject(v);
 			fires.erase(fires.begin() + i);
 			continue;
 		}
 		// to the land around: much in the heat, a little once it is over
-		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w);
+		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w) * dryAir;
 		const int reach = (int)(12.0f * std::max(risk, 0.3f) * (1.0f + 0.5f * w));
 		if (f.gen < reach && Rand01() < spread) {
 			const float a = spreadAngle(), d = 5.0f + 4.0f * Rand01() + 3.0f * w;
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
+		// from a burning tree to the trees near it, in the heat and dry (no rain): the crowns catch
+		// one another 6-14 m off, the more trees burn there the likelier (the user's play test 17:
+		// "when a tree burns and it is hot and not raining there is a higher chance for nearby trees
+		// to burn as well"). The trees in the tiles around in their order there (no new state: the
+		// same on every machine and after a snapshot)
+		if (risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
+			auto isTree = [](const ServerGameObject* o) {
+				return ContainsCI(o->blueprint->name, "tree") && !ContainsCI(o->blueprint->name, "bird");
+			};
+			const int fx = (int)(f.pos.x / 5.0f), fz = (int)(f.pos.z / 5.0f);
+			int burningHere = 0;
+			std::vector<Vector3> near;
+			for (int dz = -3; dz <= 3; dz++)
+				for (int dx = -3; dx <= 3; dx++) {
+					if (fx + dx < 0 || fz + dz < 0 || fx + dx >= tw || fz + dz >= th)
+						continue;
+					for (const auto& ref : server.tiles[(fz + dz) * tw + fx + dx].objList)
+						if (const ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && isTree(o)) {
+							const float d2 = (o->position - f.pos).sqlen2xz();
+							if (d2 < 6.0f * 6.0f) burningHere++;
+							else if (d2 < 14.0f * 14.0f) near.push_back(o->position);
+						}
+				}
+			if (burningHere > 0 && !near.empty() && Rand01() < 0.12f * risk * (1.0f + w) * dryAir * std::min(burningHere, 4) / 4.0f) {
+				const size_t pick = std::min(near.size() - 1, (size_t)(Rand01() * near.size()));
+				spreadTo.push_back({ near[pick], (float)(f.gen + 1) });
+			}
+		}
 		// embers carried 12-30 m downwind (a strong wind and more)
-		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f)) {
+		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
 			const float a = downwind + (Rand01() - 0.5f) * 0.6f, d = 12.0f + 7.0f * w * Rand01();
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
