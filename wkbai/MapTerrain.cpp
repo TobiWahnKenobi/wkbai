@@ -3464,7 +3464,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		// stood 2-2.7 m deep in the outlet's first row over a bed under the river running out of it,
 		// between 3 m walls inside single tiles (one the shore pass above had raised to the lake's level),
 		// straight water edges at the mouth: the user's shot and the ebb session's corners, play test 16.
-		int outletBed = 0, outletWall = 0, outletFill = 0, outletGroove = 0;
+		int outletBed = 0, outletWall = 0, outletFill = 0, outletGroove = 0, outletRamp = 0;
 		auto nearestOn = [&](const WetWay& ww, int x, int z) {
 			float best = 1e30f, lv = 0.0f;
 			for (size_t j = 0; j + 1 < ww.c.size() && j + 1 < ww.level.size(); j++) {
@@ -3509,6 +3509,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 										ok = inDam(tx, tz) && lakeTiles[(size_t)tz * m.W + tx] < -1e29f;
 									}
 									if (ok) { h = lv + 0.3f; outletWall++; }
+								} else if (best > hw + 2.5f && best <= hw + 17.5f && Dot(o, dir) >= -2.5f && lakeCorner[(size_t)z * m.gw() + x] < -1e29f
+									&& h < lv + 0.3f - 0.12f * (best - hw - 2.5f) && lv + 0.3f - 0.12f * (best - hw - 2.5f) - h <= 3.0f) {
+									// (past the dam, beside the rapid held up out of the lake: the land falling from the
+									// river's edge no faster than 0.6 m a tile. The rapid's water stood over the old valley
+									// beside it, and the crest by the lake's last row fell 1.6 m inside one tile, a dark
+									// fin in the flood: the ebb session's flood shots of play test 16)
+									h = lv + 0.3f - 0.12f * (best - hw - 2.5f);
+									outletRamp++;
 								} else if (best > hw + 2.5f && Dot(o, dir) >= -5.0f && h < L && lakeCorner[(size_t)z * m.gw() + x] > -1e29f) { // (a corner of the lake's tiles: the land past the dam falls with the river)
 									// (beside the river, from a tile above the dam: no pit under the lake's level. The
 									// lake's water had stood 1.2-1.6 m deep in pits past its last row, a notch at a
@@ -3533,7 +3541,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 			}
 		}
-		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove } };
+		lakeShelvesJ = { { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
 		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
