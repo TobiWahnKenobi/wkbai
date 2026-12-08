@@ -485,6 +485,8 @@ private:
 	}
 	// test runs: "benchmark": { "burnBuildings": n } sets the n drawn buildings nearest the camera on fire (FireEffects.h)
 	void drawBenchmarkFires();
+	// the trees a fire reached while watched: the buildings' flames in their crowns (Client::treeBurnStart)
+	void drawBurningTrees();
 	std::unordered_map<const AttachmentPoint*, Model*> attachmentModels; // the models of attachment points with a path
 	std::vector<float>* gpuBlobShadows = nullptr; // this frame's blob shadows for the enhanced terrain renderer
 	bool selBoxOn = false;

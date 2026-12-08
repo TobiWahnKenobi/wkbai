@@ -44,6 +44,9 @@ struct SceneEntity {
 		SEFLAG_CHARRED = 256, // a tree or bush a wildfire burned: drawn black (and bare)
 		SEFLAG_BARE = 512, // a tree without its leaves (winter, burnt): the materials other than its bark not drawn
 		SEFLAG_WIND = 1024, // a tree or bush: bends in the wind (Wind.h; RenderSettings::windTrees)
+		// (bits 11-15: the wind group, the renderer's; bits 16-19: how far a burning tree has charred,
+		// 0-15, its colour that far towards SEFLAG_CHARRED's)
+		SEFLAG_SCORCH_SHIFT = 16,
 	};
 };
 

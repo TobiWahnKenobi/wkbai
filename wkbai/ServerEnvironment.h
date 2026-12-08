@@ -405,6 +405,8 @@ private:
 	std::set<uint32_t> charred;
 	std::vector<uint32_t> charredOrder; // the same, in the order they burned
 	size_t charredSent = 0;
+	// how many of charredOrder came with a saved game (sent as burned before, not burning now)
+	size_t charredOld = 0;
 	void sendCharred(Server& server, NetLink* only);
 	// the burning and snowed-on buildings (by id; saved, "roof" lines): the strength their fire
 	// had at most while the weather was on it (0: not burning), the share of the snow cover a fire

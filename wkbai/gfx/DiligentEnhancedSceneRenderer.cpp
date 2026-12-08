@@ -473,7 +473,8 @@ VS_OUTPUT Shade(float3 Pos, float3 Normal, float2 Texcoord, float2 EmblemUV, flo
 		output.Tint.a = cloud;
 	}
 	output.Tint.rgb = float3(1, 1, 1);
-	output.Fallow = float3((EntityFlags & 64) ? 1 : 0, (EntityFlags & 256) ? 1 : 0,
+	// (y: charred 1; a tree still burning, the way there, bits 16-19 / 15)
+	output.Fallow = float3((EntityFlags & 64) ? 1 : 0, (EntityFlags & 256) ? 1 : ((EntityFlags >> 16) & 15) / 15.0,
 		normalize(mul(float4(Normal * 2 - float3(1,1,1), 0), EntityTransform).xyz).y);
 	output.Leaves = float3((EntityFlags & 128) ? 1 : 0, frac(sin(dot(EntityTransform[3].xz, float2(12.9898, 78.233))) * 43758.5453), (EntityFlags & 1024) ? 1 : 0);
 	if (EntityFlags & 8) // SEFLAG_BLOCKED
@@ -1064,9 +1065,10 @@ float3 WeatherAlbedo(VS_OUTPUT input, float3 albedo)
 	if (input.Fallow.x > 0.5)
 		albedo = float3(0.34, 0.27, 0.2) * (0.5 + 0.9 * dot(albedo, float3(0.299, 0.587, 0.114)));
 	// burnt by a wildfire: charcoal, the bark's grain kept, ash-grey where it was light
-	if (input.Fallow.y > 0.5) {
+	// (a tree still burning: its own colour going that way, Fallow.y of the way)
+	if (input.Fallow.y > 0.01) {
 		float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-		albedo = lerp(float3(0.035, 0.03, 0.028), float3(0.3, 0.29, 0.27), saturate(lum * lum * 2.5));
+		albedo = lerp(albedo, lerp(float3(0.035, 0.03, 0.028), float3(0.3, 0.29, 0.27), saturate(lum * lum * 2.5)), saturate(input.Fallow.y));
 	}
 	// a broadleaf tree's green leaves: in autumn yellow, orange, red and brown, each tree its own
 	// mix (and patches of it), the trunk and branches as they are; in heat a little dried

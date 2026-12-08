@@ -1304,11 +1304,22 @@ void Client::tick()
 				break;
 			}
 			case NETCLIMSG_CHARRED_TREES: {
-				if (br.readUint8())
+				// (1: all of them anew, to a client joining; 2: more of those, or the ones of a saved
+				// game, burned before; 0: new ones, burning now)
+				const uint8_t kind = br.readUint8();
+				if (kind == 1) {
 					charredTrees.clear();
+					treeBurnStart.clear();
+				}
 				const uint8_t n = br.readUint8();
-				for (uint8_t i = 0; i < n; i++)
-					charredTrees.insert(br.readUint32());
+				for (uint8_t i = 0; i < n; i++) {
+					const uint32_t id = br.readUint32();
+					if (charredTrees.insert(id).second && kind == 0) {
+						treeBurnStart[id] = timeManager.currentTime;
+						if (ClientGameObject* o = findObject(id))
+							o->markForest();
+					}
+				}
 				break;
 			}
 			case NETCLIMSG_ICE_HOLES: {

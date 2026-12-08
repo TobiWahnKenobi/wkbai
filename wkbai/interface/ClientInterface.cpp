@@ -1184,6 +1184,11 @@ bool UseEnhancedRenderers(IRenderer* gfx)
 
 // the buildings drawn this frame (drawObject), for drawBenchmarkFires
 static std::vector<ClientGameObject*> s_benchFireBuildings;
+// the trees burning this frame (drawObject; Client::treeBurnStart), for drawBurningTrees: the
+// tree, its bounding sphere (as it stood, green), whether it is charred yet, and its fire's
+// integrity (FireFx::SetDamage: low, a large fire)
+struct BurningTree { uint32_t id; Vector3 centre; float radius; bool charred; float integrity; };
+static std::vector<BurningTree> s_burningTrees;
 
 // The original's interface creates these markers (table at 0x8B5704, used at 0x64CA40):
 // Flags\Way_Point1 at the ground target of a unit order, the buoy (Resources\Bouy) when that
@@ -3984,7 +3989,32 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	// the leaves); without it only the bark. A bush that burned is gone.
 	if (client->environmentActive) {
 		const std::string& name = obj->blueprint->name;
-		const bool charred = !client->charredTrees.empty() && client->charredTrees.count(obj->id) != 0;
+		bool charred = !client->charredTrees.empty() && client->charredTrees.count(obj->id) != 0;
+		// a tree the fire reached while watched burns first (the user's play test 16: "dont just turn
+		// them into burned tree in an instant, they should burn the same way as buildings for a short
+		// while, then turn/blend into burned tree while still burning, then the fire should abate"):
+		// green and blackening in its flames, charred at TREE_CHAR_AT still burning, the fire dying
+		// down to TREE_FIRE_END
+		constexpr float TREE_CHAR_AT = 12.0f, TREE_FIRE_END = 45.0f;
+		float burnAge = -1.0f;
+		if (charred && !client->treeBurnStart.empty())
+			if (auto it = client->treeBurnStart.find(obj->id); it != client->treeBurnStart.end()) {
+				burnAge = std::max(0.0f, client->timeManager.currentTime - it->second);
+				if (burnAge >= TREE_FIRE_END) {
+					client->treeBurnStart.erase(it);
+					burnAge = -1.0f;
+				}
+				else
+					obj->markForest(); // (looked at again next frame: its flames, its colour)
+			}
+		if (burnAge >= 0.0f && burnAge < TREE_CHAR_AT) {
+			charred = false;
+			const int scorch = std::clamp((int)(15.0f * (burnAge - 2.0f) / (TREE_CHAR_AT - 2.0f)), 0, 15);
+			obj->sceneEntity.flags |= (uint32_t)scorch << SceneEntity::SEFLAG_SCORCH_SHIFT;
+		}
+		if (burnAge >= 0.0f)
+			s_burningTrees.push_back({ obj->id, sphereCenter, sphereRadius, burnAge >= TREE_CHAR_AT, burnAge < TREE_CHAR_AT ? 0.85f - 0.7f * burnAge / TREE_CHAR_AT
+				: burnAge < 30.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 30.0f) / (TREE_FIRE_END - 30.0f) });
 		const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
 		const bool tree = name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos;
 		if ((charred && tree) || (broadleaf && TreeBareInWinter(client, obj->id))) {
@@ -4638,6 +4668,45 @@ void ClientInterface::drawBenchmarkFires()
 			drawAttachmentPoints(&e, FireFx::Level() > FireFx::ORIGINAL ? obj->id : 0);
 		}
 		burning++;
+	}
+}
+
+// the trees burning (drawObject listed them): the burning buildings' fire models in the crown,
+// three of them while the fire is large, one as it dies down, each tree its own places (by its
+// id); a charred tree's flames lower, as the burnt tree stands 0.7 as high. Their particles carry
+// the tree's id, its fire's size FireFx::SetDamage (as a building's by its damage).
+void ClientInterface::drawBurningTrees()
+{
+	std::vector<BurningTree> trees;
+	trees.swap(s_burningTrees);
+	if (trees.empty() || !client->gameSet || !scene)
+		return;
+	static const char* const fires[4] = { "Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT1.MESH3",
+		"Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT2.MESH3", "Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT3.MESH3",
+		"Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT4.MESH3" };
+	for (const BurningTree& t : trees) {
+		const uint32_t h = t.id * 2654435761u;
+		FireFx::SetDamage(t.id, t.integrity);
+		const int count = t.integrity > 0.66f ? 1 : t.integrity > 0.33f ? 2 : 3;
+		const float r = std::clamp(t.radius, 1.0f, 15.0f);
+		const float ground = client->terrain ? client->terrain->getHeight(t.centre.x, t.centre.z) : t.centre.y - r;
+		// (the crown: around the sphere's centre; a charred tree's, lower)
+		const float y = t.charred ? ground + (t.centre.y - ground) * 0.75f : t.centre.y;
+		for (int k = 0; k < count; k++) {
+			const uint32_t hk = h ^ ((uint32_t)k * 0x9E3779B9u);
+			const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : r * (0.25f + 0.2f * ((hk >> 20) & 255) / 255.0f);
+			const Vector3 at(t.centre.x + std::cos(a) * d, y - (k == 0 ? 0.0f : r * 0.2f), t.centre.z + std::sin(a) * d);
+			SceneEntity& e = attachSceneEntities.emplace_back();
+			e.model = client->gameSet->modelCache.getModel(fires[(h + (uint32_t)k) % 4]);
+			e.transform = Matrix::getTranslationMatrix(at);
+			e.color = 0;
+			e.flags = 0;
+			e.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f);
+			if (!e.model)
+				continue;
+			scene->add(&e);
+			drawAttachmentPoints(&e, FireFx::Level() > FireFx::ORIGINAL ? t.id : 0);
+		}
 	}
 }
 
@@ -7407,6 +7476,7 @@ void ClientInterface::iter()
 			}
 		}
 		drawBenchmarkFires();
+		drawBurningTrees();
 		if (client->terrain) {
 			// a test run's sun ("benchmark": { "sunVector": [x, y, z] }), for comparing with the original
 			if (BenchmarkEnabled()) {

@@ -2485,10 +2485,15 @@ void ServerEnvironment::sendCharred(Server& server, NetLink* only)
 	bool reset = only != nullptr;
 	if (from >= charredOrder.size() && !reset)
 		return;
+	// (the packet's first byte: 1 all of them anew, 2 more of those or a saved game's, burned
+	// before; 0 new ones, burning now: the clients draw those burning, Client::treeBurnStart)
 	do {
-		const size_t n = std::min<size_t>(charredOrder.size() - from, 60);
+		size_t n = std::min<size_t>(charredOrder.size() - from, 60);
+		const bool old = only || from < charredOld;
+		if (!only && from < charredOld)
+			n = std::min(n, charredOld - from);
 		NetPacketWriter msg(NETCLIMSG_CHARRED_TREES);
-		msg.writeUint8(reset ? 1 : 0);
+		msg.writeUint8(reset ? 1 : old ? 2 : 0);
 		msg.writeUint8((uint8_t)n);
 		for (size_t i = 0; i < n; i++)
 			msg.writeUint32(charredOrder[from + i]);
@@ -2627,6 +2632,7 @@ void ServerEnvironment::loadText(const std::string& text)
 			while (l >> id)
 				if (charred.insert(id).second)
 					charredOrder.push_back(id);
+			charredOld = charredOrder.size();
 		}
 		else if (tag == "exposure") {
 			uint32_t id = 0;
