@@ -1211,6 +1211,11 @@ void DiligentWaterfalls::Impl::build()
 	auto emitFoot = [&](Vector3 start, Vector3 along, float ddx, float ddz, float length, float impact, float bottom, float drop, bool foam, float maxRadius = 9.0f) {
 		if (foam) {
 			const float radius = std::min(std::clamp(2.5f + 0.3f * drop, 3.0f, 9.0f), maxRadius);
+			if (const char* fa = std::getenv("WKB_FOAM_AT")) { // (tests: "x0 z0 x1 z1", the foam patches there)
+				float a0, b0, a1, b1;
+				if (sscanf(fa, "%f %f %f %f", &a0, &b0, &a1, &b1) == 4 && start.x >= a0 && start.x <= a1 && start.z >= b0 && start.z <= b1)
+					printf("FOAM at %.1f %.1f along (%.0f %.0f) out (%.0f %.0f) length %.1f impact %.1f radius %.1f y %.2f drop %.1f\n", start.x, start.z, along.x, along.z, ddx, ddz, length, impact, radius, bottom, drop);
+			}
 			const uint32_t f0 = (uint32_t)verts.size();
 			for (int k = 0; k < 4; k++) {
 				const float s = (k & 1) ? length + radius : -radius, out = (k & 2) ? radius : -1.5f;
@@ -1673,8 +1678,24 @@ void DiligentWaterfalls::Impl::build()
 				const float footY = terrain->waterSurfaceAt(start.x + along.x * TILE * 0.5f + dx * 2.5f, start.z + along.z * TILE * 0.5f + dz * 2.5f, n);
 				// (its foam within the stream: 3 units and more out past the tile's sides, it had lain over
 				// the banks beside, cut off by them in straight lines, a white slab across a stream's mouth,
-				// the user's play test 16 of 17.9, 2026-12-07)
-				emitFoot(start, along, (float)dx, (float)dz, TILE, 0.5f, footY, std::min(drop, 6.0f), true, 1.5f);
+				// the user's play test 16 of 17.9, 2026-12-07; and from 0.5 units past the foot's edge: on
+				// it, the rapids' surface above, higher, had cut it off along a straight line)
+				// (half a tile in from an end beside no water across the stream: there it lay over the bank)
+				Vector3 footStart = start;
+				float footLength = TILE;
+				{
+					const int ax = dz != 0 ? 1 : 0, az = dx != 0 ? 1 : 0;
+					const TerrainTile* lo = terrain->getTile(x - ax, z - az);
+					const TerrainTile* hi = terrain->getTile(x + ax, z + az);
+					if (!lo || !lo->fullOfWater) {
+						footStart = Vector3(footStart.x + along.x * TILE * 0.5f, 0, footStart.z + along.z * TILE * 0.5f);
+						footLength -= TILE * 0.5f;
+					}
+					if (!hi || !hi->fullOfWater)
+						footLength -= TILE * 0.5f;
+				}
+				if (footLength > 0.1f)
+					emitFoot(footStart, along, (float)dx, (float)dz, footLength, 2.0f, footY, std::min(drop, 6.0f), true, 1.5f);
 				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), std::min(drop, 6.0f) * TILE / 25.0f, true);
 				if (feet++ < 8)
 					printf("  rapids foot at %.0f, %.0f (%.1f high, %.1f below the stretch above)\n", start.x, start.z, footY, drop);
@@ -1936,21 +1957,23 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 	ctx->SetVertexBuffers(0, 1, &vb, &offset, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
 	ctx->SetIndexBuffer(_impl->indices, 0, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	// the cascades over the ground, then the foam on the lower water (from Medium), under the sheet
-	if (_impl->cascadeIndexCount) {
+	// (tests: WKB_FALLS_SKIP with c, f, s leaves out the cascades, the foam, the sheets)
+	static const std::string skip = std::getenv("WKB_FALLS_SKIP") ? std::getenv("WKB_FALLS_SKIP") : "";
+	if (_impl->cascadeIndexCount && skip.find('c') == std::string::npos) {
 		ctx->SetPipelineState(_impl->cascadePipeline);
 		ctx->CommitShaderResources(_impl->binding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		DrawIndexedAttribs draw{ _impl->cascadeIndexCount, VT_UINT32, DRAW_FLAG_VERIFY_ALL };
 		draw.FirstIndexLocation = _impl->cascadeIndexFirst;
 		ctx->DrawIndexed(draw);
 	}
-	if (quality >= 3 && _impl->foamIndexCount) {
+	if (quality >= 3 && _impl->foamIndexCount && skip.find('f') == std::string::npos) {
 		ctx->SetPipelineState(_impl->foamPipeline);
 		ctx->CommitShaderResources(_impl->binding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		DrawIndexedAttribs draw{ _impl->foamIndexCount, VT_UINT32, DRAW_FLAG_VERIFY_ALL };
 		draw.FirstIndexLocation = _impl->foamIndexFirst;
 		ctx->DrawIndexed(draw);
 	}
-	if (_impl->fallIndexCount) {
+	if (_impl->fallIndexCount && skip.find('s') == std::string::npos) {
 		ctx->SetPipelineState(_impl->fallPipeline);
 		ctx->CommitShaderResources(_impl->binding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		ctx->DrawIndexed(DrawIndexedAttribs{ _impl->fallIndexCount, VT_UINT32, DRAW_FLAG_VERIFY_ALL });
