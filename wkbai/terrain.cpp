@@ -343,16 +343,25 @@ void Terrain::readBCM(const char * filename) {
 	width = *(uint32_t*)fp; fp += 4;
 	height = *(uint32_t*)fp; fp += 4;
 	edge = *(uint32_t*)fp; fp += 4;
+	// the strings: UTF-16 code units, little-endian (as wchar_t only on Windows: its 4 bytes on Linux
+	// and macOS took two units each and read past them)
+	auto utf16 = [&](uint16_t units) {
+		std::wstring s(units, L'\0');
+		for (uint16_t i = 0; i < units; i++)
+			s[i] = (wchar_t)((uint8_t)fp[2 * i] | ((uint8_t)fp[2 * i + 1] << 8));
+		fp += units * 2;
+		return s;
+	};
 	uint16_t strs1 = *(uint16_t*)fp / 2; fp += 2;
-	texDbPath = std::wstring((wchar_t*)fp, strs1);  fp += strs1 * 2;
+	texDbPath = utf16(strs1);
 	scale = *(float*)fp; fp += 4;
 	sunColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
 	sunVector.x = *(float*)fp; sunVector.y = *(float*)(fp + 4); sunVector.z = *(float*)(fp + 8); fp += 12;
 	fogColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
 	uint16_t strs2 = *(uint16_t*)fp / 2; fp += 2;
-	skyTextureDirectory = std::wstring((wchar_t*)fp, strs2); fp += strs2 * 2;
+	skyTextureDirectory = utf16(strs2);
 
-	std::string ctexDbPath((uint16_t*)texDbPath.data(), (uint16_t*)texDbPath.data()+strs1);
+	std::string ctexDbPath(texDbPath.begin(), texDbPath.end()); // (each unit as a char, as before)
 	texDb.load(ctexDbPath.c_str());
 	if (ltttPath != "-")
 		texDb.translate((ltttPath.empty() ? texDb.getLTTTPath(filename) : ltttPath).c_str());
