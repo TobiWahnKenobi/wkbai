@@ -107,6 +107,10 @@ struct StampdownPlan {
 	static bool tileTerrainAllowed(const CommonGameState* gameState, const Footprint::TileOffset& to, int tx, int tz);
 	// WKB.exe's text key for a refused placement (BUILDING_PLACEMENT_...), null if none
 	static const char* statusTextKey(Status status);
+	// The piece of the same wall family as `piece` ("Stockade", "Unaligned Wall", "Technological
+	// Wall", "Celestial Wall") with the given suffix, such as " Corner Out Foundation"; null if
+	// `piece` is of none or the game set has no such piece
+	static const GameObjBlueprint* wallSetPiece(const GameSet* gameSet, const GameObjBlueprint* piece, const char* suffix);
 	// The orientation a building is placed with: a quarter turn about y (0, pi/2, pi, 3pi/2), the
 	// nearest to the given one. WKB.exe turns a footprint by quarters only (0x59a420: within half
 	// a radian of one, else unturned); its interface steps the stampdown's angle by a quarter

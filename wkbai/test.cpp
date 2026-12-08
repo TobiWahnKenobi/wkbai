@@ -1322,6 +1322,32 @@ void Test_Train()
 				u->animationIndex > 0 ? server.gameSet->animations.names.getString(u->animationIndex).c_str() : "-");
 		}
 	}
+	// the trainees' attack paths through a save: each path's count of users as the tasks hold
+	// them, in the saved game and the loaded one (without the counts a loaded game's next
+	// trainee took another path)
+	std::map<std::pair<uint32_t, int>, int> held;
+	for (auto& ref : units)
+		if (ServerGameObject* u = ref.get())
+			for (const Order& o : u->orderConfig.orders)
+				for (const auto& t : o.tasks)
+					if (t->attackPathOf)
+						held[{ t->attackPathOf, t->attackPath }]++;
+	bool countsBefore = !held.empty();
+	for (const auto& [key, n] : held)
+		countsBefore = countsBefore && AttackPathUserCount(key.first, key.second) == n;
+	const std::string saveName = "Save_Games\\wkbai train.sav";
+	const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName)).c_str());
+	bool countsAfter = false;
+	{
+		Server loaded;
+		loaded.loadSaveGame(saveName.c_str());
+		countsAfter = !held.empty();
+		for (const auto& [key, n] : held)
+			countsAfter = countsAfter && AttackPathUserCount(key.first, key.second) == n;
+	}
+	Server::instance = &server;
+	printf("TRAIN attack paths held %zu, counted %d, saved %d, counted after loading %d\n", held.size(), (int)countsBefore, (int)saved, (int)countsAfter);
+	printf(countsBefore && saved && countsAfter ? "TRAIN all ok\n" : "TRAIN FAILED\n");
 	fflush(stdout);
 }
 
@@ -2249,11 +2275,20 @@ void Test_SaveFormat()
 	std::map<uint32_t, std::string> straightState;
 	size_t savedObjects = 0;
 	float savedTime = 0.0f;
+	uint32_t namedPlayer = 0;
+	const std::string playerName = "J\xC3\xB6rg \xF0\x9F\x99\x82"; // "Jörg 🙂"
 	{
 		Server server;
 		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
 		g_settings["simSeed"] = 4242;
 		server.startLevel();
+		// a player named past ASCII and past U+FFFF (a surrogate pair in the save's UTF-16 codes)
+		for (const auto& [type, children] : server.getLevel()->children)
+			for (CommonGameObject* child : children)
+				if (!namedPlayer && child->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && child->blueprint->name != "Neutral") {
+					namedPlayer = child->id;
+					child->dyncast<ServerGameObject>()->setName(playerName);
+				}
 		const int chop = server.gameSet->commands.names.getIndex("Chop Tree");
 		std::vector<ServerGameObject*> peasants, trees;
 		auto find = [&](CommonGameObject* obj, auto& self) -> void {
@@ -2289,6 +2324,7 @@ void Test_SaveFormat()
 	check("world section", text.find("\nSECTION world 1 ") != std::string::npos && text.find("\nEND_SECTION world\n") != std::string::npos);
 	check("settings section", text.find("\nSECTION settings 1 ") != std::string::npos);
 	check("no side files", !exists(file + ".ai.txt") && !exists(file + ".env.txt") && !exists(file + ".paths.txt") && !exists(file + ".history.txt"));
+	check("player name as UTF-16", text.find("NAME 7 74 246 114 103 32 55357 56898\n") != std::string::npos);
 	printf("SAVEFMT file %zu bytes\n", text.size());
 
 	// loaded and played on for the same 30 s
@@ -2299,6 +2335,10 @@ void Test_SaveFormat()
 		WorldHash(server, nullptr, &loadedObjects);
 		check("objects loaded", loadedObjects == savedObjects);
 		check("time loaded", server.timeManager.currentTime == savedTime);
+		{
+			const ServerGameObject* p = server.findObject(namedPlayer);
+			check("player name loaded", namedPlayer && p && p->name == playerName);
+		}
 		StepServer(server, 1500);
 		std::map<uint32_t, Vector3> at;
 		const uint64_t loaded = WorldHash(server, &at);
@@ -6121,6 +6161,9 @@ void Test_TurnedPlacement()
 		// refuses a build-menu stampdown its command doesn't allow)
 		player->setItem(server.gameSet->items.names.getIndex("Can Build Manor"), 1.0f);
 		const Footprint* fp = manor->footprint;
+		// the messages come from client 0 playing the player (a client with no player, a
+		// spectator, places nothing since lockstep)
+		server.setClientPlayerControl(0, player->id);
 		auto send = [&](const Vector3& at, const Vector3* orientation) -> ServerGameObject* {
 			NetPacketWriter msg(NETSRVMSG_STAMPDOWN);
 			msg.writeUint32(manor->getFullId());
@@ -6212,6 +6255,7 @@ void Test_TurnedPlacement()
 		NetLocalBuffer toServer, toClient;
 		NetLocalLink link(&toServer, &toClient);
 		server.addClient(&link);
+		server.setClientPlayerControl(0, player->id); // the client plays the player (one with none places nothing)
 		player->setItem(Tags::PDITEM_WOOD, 100000.0f);
 		player->setItem(Tags::PDITEM_GOLD, 100000.0f);
 		player->setItem(server.gameSet->items.names.getIndex("Can Build Manor"), 1.0f);
@@ -8810,6 +8854,68 @@ void Test_LightningBuildings()
 	check(destroyed == 2, "both burnt down (" + std::to_string(destroyed) + ")");
 	check(credits() == creditedBefore, "nobody credited with what the lightning's fires did");
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
+}
+
+// A duel on open ground (a tool, no checks): WKB_DUEL="<type A>:<count>:<type B>:<count>[:orders]"
+// (default Militia:10:Gibbering Horde:10), A for player 1027, B for 1030, 12 m apart in the middle
+// of 4 Peaks. With "orders" (the default) each side attacks its nearest enemy every 3 s, else they
+// are left to their own aggression. Prints the living and hit points every 10 s for 90 s.
+void Test_Duel()
+{
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 7;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	const GameSet& gs = *server.gameSet;
+	std::string spec = getenv("WKB_DUEL") ? getenv("WKB_DUEL") : "Militia:10:Gibbering Horde:10:orders";
+	std::vector<std::string> parts;
+	for (size_t s = 0, e; s <= spec.size(); s = e + 1) {
+		e = spec.find(':', s);
+		if (e == std::string::npos) e = spec.size();
+		parts.push_back(spec.substr(s, e - s));
+	}
+	if (parts.size() < 4) { printf("DUEL bad spec\n"); return; }
+	const bool orders = parts.size() < 5 || parts[4] == "orders";
+	const GameObjBlueprint* bpA = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, parts[0]);
+	const GameObjBlueprint* bpB = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, parts[2]);
+	ServerGameObject* pa = server.findObject(1027);
+	ServerGameObject* pb = server.findObject(1030);
+	const int attack = gs.commands.names.getIndex("Attack");
+	const int hp = gs.items.names.getIndex("Hit Points");
+	if (!bpA || !bpB || !pa || !pb) { printf("DUEL not set up\n"); return; }
+	const auto area = server.terrain->getPlayableArea();
+	const Vector3 centre(area.first * 0.5f, 0, area.second * 0.5f + 60.0f);
+	auto at = [&](float x, float z) { Vector3 p = centre + Vector3(x, 0, z); p.y = server.terrain->getHeight(p.x, p.z); return p; };
+	std::vector<SrvGORef> a, b;
+	const int na = atoi(parts[1].c_str()), nb = atoi(parts[3].c_str());
+	for (int i = 0; i < na; i++) a.emplace_back(server.spawnObject(bpA, pa, at(-1.5f * na + i * 3.0f, 0.0f), Vector3(0, 0, 0)));
+	for (int i = 0; i < nb; i++) b.emplace_back(server.spawnObject(bpB, pb, at(-1.5f * nb + i * 3.0f, 12.0f), Vector3(0, 3.14159f, 0)));
+	auto alive = [](ServerGameObject* o) { return o && !o->deleted && !(o->flags & ServerGameObject::fTerminated) && o->blueprint->name.rfind("Dead ", 0) != 0; };
+	auto nearest = [&](ServerGameObject* from, std::vector<SrvGORef>& list) -> ServerGameObject* {
+		ServerGameObject* best = nullptr; float bd = 1e30f;
+		for (auto& r : list) if (alive(r.get())) { const float d = (r->position - from->position).sqlen2xz(); if (d < bd) { bd = d; best = r.get(); } }
+		return best;
+	};
+	auto tally = [&](std::vector<SrvGORef>& list, int& n, float& h) { n = 0; h = 0; for (auto& r : list) if (alive(r.get())) { n++; h += r->getItem(hp); } };
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	// (WKB_DUEL_EVERY=<steps of 20 ms>: how often side A's orders come again, default 150)
+	const int everyA = getenv("WKB_DUEL_EVERY") ? std::max(1, atoi(getenv("WKB_DUEL_EVERY"))) : 150;
+	for (int step = 0; step <= 90 * 50; step++) {
+		if (orders && step % everyA == 0 && attack >= 0)
+			for (auto& r : a) if (alive(r.get())) if (auto* t = nearest(r.get(), b)) gs.commands[attack].execute(r.get(), t, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		if (orders && step % 150 == 0 && attack >= 0)
+			for (auto& r : b) if (alive(r.get())) if (auto* t = nearest(r.get(), a)) gs.commands[attack].execute(r.get(), t, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		if (step % 500 == 0) {
+			int ca, cb; float ha, hb;
+			tally(a, ca, ha); tally(b, cb, hb);
+			printf("DUEL t=%3d %s %d alive (hp %.0f) | %s %d alive (hp %.0f)\n", step / 50, parts[0].c_str(), ca, ha, parts[2].c_str(), cb, hb);
+		}
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	printf("DUEL done\n");
 }
 
 // A burning shelter at night (PeasantLodging): 4 Peaks' peasants go in at night; lightning sets
@@ -12127,6 +12233,11 @@ void Test_RunSave()
 	const nlohmann::json cfg = g_settings.value("runSave", nlohmann::json::object());
 	const std::string path = cfg.value("path", std::string());
 	const float seconds = cfg.value("seconds", 120.0f);
+	// (a tool: with no save named it says so, not an abort on the file "")
+	if (path.empty()) {
+		printf("RUNSAVE needs a save: settings \"runSave\": {\"path\": \"Save_Games\\\\<save>.sav\", \"seconds\": 120}\n");
+		return;
+	}
 	Server server;
 	server.loadSaveGame(path.c_str());
 	server.timeManager.unpause();
@@ -16357,6 +16468,55 @@ void Test_LockstepSnapshot()
 			s.simulate();
 		show(s, "after ");
 	};
+	// "formation" (default on; false, or WKB_SNAP_NO_FORMATION=1: off): 15 Men At Arms of the first
+	// player put in a Line beside one of its units 150 steps before the save and sent 60 m towards
+	// the map's middle: saved while they form up and march, the snapshot needs their places, their
+	// paces and the march's track (FormationController::saveText; without them the loaded game
+	// differed 9 steps after the save)
+	const bool withFormation = cfg.value("formation", true) && !getenv("WKB_SNAP_NO_FORMATION");
+	auto addFormation = [&step](Server& s) {
+		const GameSet& gs = *s.gameSet;
+		ServerGameObject* own = s.findObject(1027);
+		const GameObjBlueprint* foot = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Man At Arms");
+		const int lineCmd = gs.commands.names.getIndex("Line"), moveCmd = gs.commands.names.getIndex("Move");
+		ServerGameObject* beside = nullptr;
+		// (its unit or building of the lowest id)
+		if (own)
+			for (const auto& [id, cobj] : s.idmap) {
+				ServerGameObject* c = (ServerGameObject*)cobj;
+				if (c && !c->deleted && c->getPlayer() == own && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
+					|| c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) && (!beside || c->id < beside->id))
+					beside = c;
+			}
+		if (!own || !foot || !beside || lineCmd < 0 || moveCmd < 0 || gs.objBlueprints[Tags::GAMEOBJCLASS_FORMATION].size() == 0) {
+			printf("SNAPSHOT FAILED (no formation set up: player %d, Man At Arms %d, a unit or building of its own %d, Line %d, Move %d)\n",
+				(int)(own != nullptr), (int)(foot != nullptr), (int)(beside != nullptr), lineCmd, moveCmd);
+			return false;
+		}
+		std::vector<ServerGameObject*> men;
+		for (int i = 0; i < 15; i++)
+			men.push_back(s.spawnObject(foot, own, MovementController::nearestValidPosition(foot, beside->position + Vector3(-15.0f + (i % 5) * 4.0f, 0, 12.0f + (i / 5) * 4.0f)), Vector3(0, 0, 0)));
+		ServerGameObject* f = s.spawnObject(&gs.objBlueprints[Tags::GAMEOBJCLASS_FORMATION][0], own, {}, {});
+		Vector3 sum;
+		for (ServerGameObject* u : men) {
+			sum += u->position;
+			u->setParent(f);
+		}
+		f->setPosition(sum / (float)men.size());
+		f->sendEvent(Tags::PDEVENT_ON_SPAWN);
+		gs.commands[lineCmd].execute(f, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		for (int i = 0; i < 5; i++)
+			step(s);
+		ServerGameObject* line = men[0]->getParent();
+		const auto area = s.terrain->getPlayableArea();
+		const Vector3 middle(area.first * 0.5f, 0, area.second * 0.5f);
+		const Vector3 to = MovementController::nearestValidPosition(foot, line->position + (middle - line->position).normal2xz() * 60.0f);
+		if (line->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION)
+			gs.commands[moveCmd].execute(line, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to);
+		printf("SNAPSHOT formation %s %u of %zu at (%.0f, %.0f) to (%.0f, %.0f)\n", line->blueprint->name.c_str(), line->id, men.size(),
+			line->position.x, line->position.z, to.x, to.z);
+		return true;
+	};
 	const char* dump = getenv("WKB_STATE_DUMP");
 	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
 	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
@@ -16366,8 +16526,11 @@ void Test_LockstepSnapshot()
 		a.applyAiSettingsText(aiText);
 		a.timeManager.stepMs = 20;
 		a.timeManager.unpause();
-		for (int i = 0; i < at; i++)
+		for (int i = 0; i < at; i++) {
+			if (withFormation && i == std::max(0, at - 150) && !addFormation(a))
+				return false;
 			step(a);
+		}
 		// (saved the second time too, to another file: as the first, should a save change anything)
 		const bool saved = a.saveGame(hashes ? midSave.c_str() : (midSave + ".again.sav").c_str());
 		for (int i = 0; i <= steps; i++) {
@@ -17728,6 +17891,28 @@ void Test_GuestOrders()
 			server.setObjectiveMarker(me, "Find the Lost Relic", marker);
 			const GameObjBlueprint* humanBp = theirPlayer->blueprint;
 			server.humanBlueprints[theirPlayer->id] = humanBp;
+			// and a unit's order that ends with its running task (another waiting behind an
+			// uninterruptible loop), its task's failed searches in a row, and a search that found
+			// no way at the step's end (its task hears of it at the next step)
+			ServerGameObject* worker = nullptr;
+			for (CommonGameObject* c : server.idArray)
+				if (ServerGameObject* o = (ServerGameObject*)c; o && !o->deleted && !o->orderConfig.orders.empty()
+					&& o->orderConfig.orders.front().getCurrentTask()) {
+					worker = o;
+					break;
+				}
+			int workerOrder = -1, workerTask = -1;
+			if (worker) {
+				Order& o = worker->orderConfig.orders.front();
+				workerOrder = o.id;
+				workerTask = o.getCurrentTask()->id;
+				o.finishAfterTask = true;
+				o.getCurrentTask()->failedSearches = 3;
+				worker->movementController.m_searchFailed = true;
+				worker->orderConfig.busy = true;
+				worker->orderConfig.stepAwayFrom = building->id;
+			}
+			bool workerKept = false;
 			bool markerKept = false, humanKept = false;
 			const std::string saveName = "Save_Games\\wkbai rally";
 			const bool saved = server.saveGame(PathToUtf8(g_userPath / "saved" / PathFromUtf8(saveName + ".sav")).c_str());
@@ -17741,7 +17926,27 @@ void Test_GuestOrders()
 				markerKept = m != loaded.objectiveMarkers.end() && m->second.kind == 2 && m->second.x == marker.x && m->second.z == marker.z
 					&& m->second.object == building->id && loaded.objectiveMarkers.size() == 1;
 				humanKept = loaded.humanBlueprints.count(theirPlayer->id) && loaded.humanBlueprints[theirPlayer->id]->getFullId() == humanBp->getFullId();
+				if (ServerGameObject* w = worker ? loaded.findObject(worker->id) : nullptr) {
+					workerKept = w->movementController.m_searchFailed && w->orderConfig.busy && w->orderConfig.stepAwayFrom == building->id;
+					bool found = false;
+					for (Order& o : w->orderConfig.orders)
+						if (o.id == workerOrder)
+							for (auto& t : o.tasks)
+								if (t->id == workerTask) {
+									found = true;
+									workerKept = workerKept && o.finishAfterTask && t->failedSearches == 3;
+								}
+					workerKept = workerKept && found;
+				}
 			}
+			if (worker) {
+				worker->orderConfig.orders.front().finishAfterTask = false;
+				worker->orderConfig.orders.front().getCurrentTask()->failedSearches = 0;
+				worker->movementController.m_searchFailed = false;
+				worker->orderConfig.stepAwayFrom = 0;
+			}
+			printf("GUESTORDERS loaded: unit %u's order ending with its task, its failed searches, its failed search, busy and the dummy to step away from %d\n", worker ? worker->id : 0, (int)workerKept);
+			check("an order ending with its task, a task's failed searches and a failed search saved and loaded", workerKept);
 			server.objectiveMarkers.clear();
 			server.humanBlueprints.clear();
 			printf("GUESTORDERS loaded: the marker %d, the human blueprint %d\n", markerKept, humanKept);
@@ -18248,7 +18453,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
 {Test_LockstepGuest, "Lockstep multiplayer's guest (the network test's child process: WKB_TEST=LockstepGuest)"},
-{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way, loaded in another server, both played on with the same hash at every step"},
+{Test_LockstepSnapshot, "Lockstep snapshot: an AI game saved half way (a formation of 15 forming up and marching off), loaded in another server, both played on with the same hash at every step"},
 {Test_Tides, "Ebb and tide: two highs a game day, springs at new moon and neaps at the quarters, the high water later by the natural moon, the settings' text; on 3 Isles the tide's map and report, a flat walkable at low water and blocked at high, a spearman cut off by the flood (harmed, swimming out), a cog aground, the save, off again"},
 {Test_WindWaves, "Waves by the wind: the sea state by the wind's speed and the fetch (fully developed, fetch-limited), the original's waves higher and longer in a stronger wind, none in a calm, the sea building and dying down slowly, a new sea on a veer or another length, the fetch off a lee shore"},
 {Test_NetMaps, "Net maps: the host's map folder packed, sent in parts, checked, stored and standing in for the guest's own (NetMaps.h)"},
@@ -18258,6 +18463,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GuestOrders, "Guest orders: a guest orders, deletes and stamps down for its own player only (an opponent's unit and buildings refused, the host any); a game speed from 1/64 to 64; a client with no player sends without a crash; out-of-range window and camera path numbers ignored; a rally target that is not there refused, its place saved; every command for its own unit without a crash"},
 {Test_PauseAllowance, "Pause allowance: a multiplayer game's speed fixed, each player's pause counted (1 minute in every 2 here), refused once used up (the game going on by itself), a new window, the save's text, a pause ending when its player leaves; a single-player game unlimited"},
 {Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
+{Test_Duel, "Duel (a tool): WKB_DUEL=\"<type>:<n>:<type>:<n>[:orders|free]\" on open ground, the living and hit points every 10 s"},
 {Test_MapDataCache, "Map data cache: an entry's parts byte for byte (zeros packed), damaged or other keys a miss; the open sea and coasts from it the bytes made without it; FindFloodLand once per terrain as it stands"},
 };
 
@@ -18287,6 +18493,7 @@ void LaunchTest()
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 		{ "LodgingFire", Test_LodgingFire },
+		{ "Duel", Test_Duel },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

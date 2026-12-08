@@ -1457,6 +1457,25 @@ static std::map<uint32_t, std::map<int, int>>& AttackPathUsers()
 	return s_attackPathUsers;
 }
 
+void RestoreAttackPath(Task* task, int path, uint32_t targetId)
+{
+	task->releaseAttackPath();
+	if (!targetId || path < 0)
+		return;
+	task->attackPath = path;
+	task->attackPathOf = targetId;
+	AttackPathUsers()[targetId][path]++;
+}
+
+int AttackPathUserCount(uint32_t targetId, int path)
+{
+	auto it = AttackPathUsers().find(targetId);
+	if (it == AttackPathUsers().end())
+		return 0;
+	auto p = it->second.find(path);
+	return p == it->second.end() ? 0 : p->second;
+}
+
 void Task::releaseAttackPath()
 {
 	if (!attackPathOf)

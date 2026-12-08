@@ -14,6 +14,8 @@ The sun's shadows, and the other light that falls on the land: from fires, from 
 
 On (the default): buildings and trees cast shadows from the sun. Off: none, and the shadow settings that depend on them are greyed out.
 
+wkbai also gives sun shadows to the standing things the original leaves without: ruins and destroyed buildings (the Henge's too), rock outcrops, gold deposits, shipwrecks, fallen trees, stones, stumps, portals, the Observatory, the Stone Shop, the Rural Tavern, the statue plinth, the training dummy, the broken supply wagon and the giants.
+
 ## Light in building shadows
 
 With Building shadows: how much light is left in the shadows, 0 (black) to 1 (no shadow at all). Default 0.71, the original's.
@@ -34,7 +36,7 @@ The finer shadow map takes effect from the next map. **Cost:** more graphics mem
 
 ## Character shadows
 
-On (the default): units cast shadows.
+On (the default): units cast shadows. In wkbai the chickens, sheep, carts, Peasant Farmers and the Squires cast them too; the original leaves them without.
 
 ## Real character shadows
 

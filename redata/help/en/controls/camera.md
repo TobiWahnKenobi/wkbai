@@ -9,9 +9,9 @@ order: 20
 ## Scrolling
 
 - **Arrow keys** or **W A S D:** move the camera forwards, back, left and right, along the ground the way it looks.
-- **Shift** held: three times as fast (option [Scroll speed held faster](help:option/shiftScrollFactor)).
+- **Shift** held: three times as fast (option [Held faster (Shift)](help:option/shiftScrollFactor)).
 - **The window's edge:** with [Scroll at the window's edge](help:option/edgeScroll) on, the mouse at the edge scrolls too.
-- **Scroll speed** ([option](help:option/scrollSpeed)) sets the speed of both.
+- **Movement speed** ([option](help:option/scrollSpeed)) sets the speed of both.
 
 ## Turning
 
@@ -25,13 +25,15 @@ Its speed is **Camera rotation speed** ([option](help:option/cameraRotationSpeed
 ## Height and zoom
 
 - **Mouse wheel:** up and down, 2 metres a notch.
+- **Shift** held while turning the wheel: three times as far a notch (the same [Held faster (Shift)](help:option/shiftScrollFactor) as for scrolling).
+- **Scroll speed (mouse wheel)** ([option](help:option/wheelSpeed)) sets how far a notch goes, with or without Shift.
 - **Side button held** and the mouse moved up or down: up and down smoothly.
 
 ## The fixed camera
 
 With **Fixed camera** on ([option](help:option/fixedCamera), off at first) the camera behaves like the original's default view:
 
-- the wheel **zooms** between near (12 m over the ground, looking 35° down) and far (110 m, 62° down);
+- the wheel **zooms** (in bigger steps with Shift, and by its own speed option) between near (12 m over the ground, looking 35° down) and far (110 m, 62° down);
 - it keeps its height over hills and valleys as it scrolls, easing smoothly;
 - the middle button only turns it round, never tilts it.
 

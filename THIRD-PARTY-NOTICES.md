@@ -55,12 +55,13 @@ From vcpkg (`vcpkg.json`, baseline `817892b`); each port's licence is installed 
 | Component | Version | Licence | How wkbai uses it |
 |---|---|---|---|
 | [SDL](https://libsdl.org) | 3.4.18 | Zlib | `SDL3.dll` |
-| [OpenAL Soft](https://github.com/kcat/openal-soft) | 1.25.2 | LGPL-2.0-or-later | `OpenAL32.dll`, dynamically linked |
+| [OpenAL Soft](https://github.com/kcat/openal-soft) | 1.25.2 | LGPL-2.0-or-later | `OpenAL32.dll`, dynamically linked. Built from the overlay port in `vcpkg-overlays/ports/openal-soft`: the vcpkg port plus one patch of ours for MSVC 14.52 (same licence as OpenAL Soft) |
 | [mpg123](https://mpg123.org) | 1.33.7 | LGPL-2.1 | `mpg123.dll`, dynamically linked |
 | [{fmt}](https://github.com/fmtlib/fmt) | 12.2.0 | MIT | `fmt.dll` (OpenAL Soft's dependency) |
 | [Lua](https://www.lua.org) | 5.5.1 | MIT | `lua.dll` |
 | [bzip2](https://sourceware.org/bzip2/) | 1.0.8 | bzip2 licence (BSD-style) | `bz2.dll` |
 | [ENet](https://github.com/lsalzman/enet) | 1.3.18 | MIT | static |
+| [libsodium](https://libsodium.org) | 1.0.22 | ISC | `libsodium.dll`: the spectator relay's password checks (Argon2id, BLAKE2b) and random numbers (`relay/RelayCrypto.cpp`), in `wkbai.exe` and `wkbai-relay` |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | header-only |
 | [sol2](https://github.com/ThePhD/sol2) | 3.5.0 | MIT | header-only |
 | [stb](https://github.com/nothings/stb) | 2026-08-02 | Public domain or MIT, at your choice | header-only (`gfx/bitmap.cpp`) |
@@ -70,6 +71,16 @@ From vcpkg (`vcpkg.json`, baseline `817892b`); each port's licence is installed 
 
 The two LGPL libraries stay separate DLLs, so they can be replaced by other builds of the same
 version. Their sources are at the links above (the vcpkg ports name the exact archives).
+
+`wkbai-relay` (the spectator relay, `relay/`) is wkbai's own program under the same GPL-3.0; it
+uses ENet, libsodium and nlohmann/json from the table above and nothing else. Its Windows
+downloads (x64, ARM64) link vcpkg's static builds of the three and the static Microsoft C runtime
+(redistributable under Visual Studio's licence); its Linux and macOS
+downloads (`.github/workflows/build-relay.yml`) have ENet and libsodium linked in, from the build
+machine's packages (Ubuntu's or Homebrew's versions, not vcpkg's; on Linux ENet 1.3.18 built from
+its source, as Ubuntu has no static ENet), and on Linux GCC's C++ runtime
+(under the GCC Runtime Library Exception); each archive carries LICENSE, this file and the three
+libraries' licences in `licenses/`.
 
 ## Not part of wkbai
 

@@ -32,7 +32,7 @@ The menus are everything you see before a game starts and when you press Esc dur
 ## How the menus work
 
 - **Buttons:** a click on a lit button acts. A grey button can't be used yet; its page says what it is waiting for (a map to be chosen, a name to be typed and so on).
-- **Lists:** a click selects a row, a double click is the same as the screen's main button (Load, Edit, Join). The mouse wheel scrolls.
+- **Lists:** a click selects a row, a double click is the same as the screen's main button (Load, Edit, Join). The mouse wheel scrolls. A list with more rows than fit shows a scrollbar on its right edge: drag it, or click the track above or below it.
 - **Text fields:** click one to type in it; the blinking bar shows which field gets your typing. Backspace deletes, Enter confirms where the screen has a confirm button. Characters a file name can't hold (`\ / : * ? " < > |`) are ignored in name fields.
 - **Tabs:** the row of tabs at the top of a screen switches between its pages. A grey tab isn't available yet.
 - **Esc** goes back one screen (on the main menu it does nothing). On Options, Esc is the same as Cancel.

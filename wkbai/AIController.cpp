@@ -51,6 +51,23 @@ bool AIController::moveUnitsTo(const std::vector<ServerGameObject*>& units, Serv
 void AIAttack(ServerGameObject* unit, ServerGameObject* target)
 {
 	const GameSet* gs = Server::instance->gameSet.get();
+	// Already attacking that target with that order: left alone (WKB_REATTACK=1 gives it again).
+	// A new order starts the blow over: 19 militia ordered at 10 Gibbering Hordes every 0.5 s never
+	// struck one and all died (every 3 s: the Hordes all dead, 15 militia left)
+	{
+		static const bool again = getenv("WKB_REATTACK") != nullptr;
+		static const bool trace = getenv("WKB_TRACE_AIATTACK") != nullptr;
+		const Command* cmd = gs->commands.getPointer(unit->blueprint->defaultAttackCommand);
+		const int attackOrder = gs->orders.names.getIndex("Attack");
+		const OrderBlueprint* want = cmd ? cmd->order : attackOrder >= 0 ? &gs->orders[attackOrder] : nullptr;
+		Order* o = unit->orderConfig.getCurrentOrder();
+		Task* t = o ? o->getCurrentTask() : nullptr;
+		const bool same = want && o && o->blueprint == want && t && t->target.get() == target;
+		if (trace)
+			printf("AIATTACK t=%.2f %u %s -> %u%s\n", (float)Server::instance->timeManager.currentTime, unit->id, unit->blueprint->name.c_str(), target ? target->id : 0, same ? " (same)" : "");
+		if (same && !again)
+			return;
+	}
 	if (const Command* cmd = gs->commands.getPointer(unit->blueprint->defaultAttackCommand)) {
 		cmd->execute(unit, target, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 		return;

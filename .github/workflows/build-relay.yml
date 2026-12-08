@@ -1,0 +1,162 @@
+# The spectator relay (relay/, docs/engine/spectator-relay.md) on its own: it must build on Linux,
+# macOS and Windows, each on arm64 and x86_64 (build-windows.yml builds it with the game too, x64).
+# Each build is a program to download (the run's artifacts): ENet and libsodium linked in
+# (WKBAI_RELAY_STATIC; on Windows vcpkg's static triplet and the static C runtime), so a server
+# needs none of the packages.
+name: Build the spectator relay
+
+on:
+  push:
+    paths: [ 'relay/**', '.github/workflows/build-relay.yml' ]
+  pull_request:
+    paths: [ 'relay/**', '.github/workflows/build-relay.yml' ]
+  workflow_dispatch:
+
+jobs:
+  relay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }
+          - { os: macos-latest, name: macos-arm64 }
+          # (macos-13 is retired: its jobs waited 24 h for a runner and were cancelled)
+          - { os: macos-15-intel, name: macos-x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev nlohmann-json3-dev
+      # Ubuntu's libenet-dev has no static library: ENet 1.3.18 (the version vcpkg gives the
+      # Windows build) from its own source, checked against its hash, into enet-prefix
+      - name: ENet (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -sSfL -o enet.tar.gz https://github.com/lsalzman/enet/archive/refs/tags/v1.3.18.tar.gz
+          echo "28603c895f9ed24a846478180ee72c7376b39b4bb1287b73877e5eae7d96b0dd  enet.tar.gz" | sha256sum -c -
+          tar -xzf enet.tar.gz
+          cmake -S enet-1.3.18 -B enet-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX="$PWD/enet-prefix"
+          cmake --build enet-build --parallel
+          cmake --install enet-build
+      - name: Packages (macOS)
+        if: runner.os == 'macOS'
+        run: brew install enet libsodium nlohmann-json
+      - name: Configure
+        run: cmake -S relay -B build-relay -DCMAKE_BUILD_TYPE=Release -DWKBAI_RELAY_STATIC=ON -DCMAKE_PREFIX_PATH="$PWD/enet-prefix"
+      - name: Build
+        run: cmake --build build-relay --parallel
+      - name: Linked to the system's libraries only
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then ldd build-relay/wkbai-relay | tee libs.txt; bad='enet|sodium|stdc\+\+'
+          else otool -L build-relay/wkbai-relay | tee libs.txt; bad='enet|sodium|/opt/homebrew|/usr/local'; fi
+          if grep -Eq "$bad" libs.txt; then echo "wkbai-relay still needs a package's library"; exit 1; fi
+      - name: It starts and stops
+        shell: bash
+        run: |
+          ./build-relay/wkbai-relay --port 1235 --bind 127.0.0.1 > relay.log 2>&1 &
+          sleep 2
+          kill -INT $!
+          wait $! || true
+          cat relay.log
+          grep -q "RELAY wkbai-relay-1 on 127.0.0.1:1235" relay.log
+      - name: The program
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp build-relay/wkbai-relay dist/
+          cp LICENSE THIRD-PARTY-NOTICES.md dist/
+          # (ENet, libsodium and nlohmann/json are inside it: their licences go with it)
+          mkdir -p dist/licenses
+          if [ "$RUNNER_OS" = Linux ]; then
+            cp enet-1.3.18/LICENSE dist/licenses/enet.txt
+            cp /usr/share/doc/libsodium-dev/copyright dist/licenses/libsodium.txt
+            cp /usr/share/doc/nlohmann-json3-dev/copyright dist/licenses/nlohmann-json.txt
+          else
+            for f in enet libsodium nlohmann-json; do
+              l=$(find "$(brew --prefix $f)/" -maxdepth 1 \( -iname 'LICENSE*' -o -iname 'COPYING*' \) | head -1)
+              [ -n "$l" ] || { echo "no licence file for $f"; exit 1; }
+              cp "$l" dist/licenses/$f.txt
+            done
+          fi
+          tar -czf wkbai-relay-${{ matrix.name }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wkbai-relay-${{ matrix.name }}
+          path: wkbai-relay-${{ matrix.name }}.tar.gz
+
+  relay-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, arch: x64, machine: x64, name: windows-x86_64 }
+          - { os: windows-11-arm, arch: ARM64, machine: ARM64, name: windows-arm64 }
+    runs-on: ${{ matrix.os }}
+    # (building ENet, libsodium and nlohmann-json took 45 min on a desktop: cached after the first)
+    timeout-minutes: 120
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
+      TRIPLET: ${{ matrix.arch == 'ARM64' && 'arm64-windows-static' || 'x64-windows-static' }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-relay-${{ env.TRIPLET }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-relay-${{ env.TRIPLET }}-
+      # vcpkg at the game's manifest baseline: the same ENet, libsodium and nlohmann-json (classic
+      # mode: the repository's vcpkg.json is the game's, all of it)
+      - name: Packages (vcpkg)
+        run: |
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          $baseline = (Get-Content vcpkg.json | ConvertFrom-Json).'builtin-baseline'
+          git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          git -C $env:VCPKG_ROOT checkout $baseline
+          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:VCPKG_ROOT/vcpkg.exe" install --classic --triplet $env:TRIPLET --x-install-root="$PWD/vcpkg-installed" enet libsodium nlohmann-json
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Configure
+        run: cmake -S relay -B build-relay -A ${{ matrix.arch }} -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET="$env:TRIPLET" -DVCPKG_INSTALLED_DIR="$PWD/vcpkg-installed" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - name: Build
+        run: cmake --build build-relay --config Release --parallel
+      - name: The processor and Windows' own libraries only
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/*/*/dumpbin.exe" | Select-Object -First 1
+          $exe = 'build-relay/Release/wkbai-relay.exe'
+          $headers = & $dumpbin.FullName /headers $exe | Out-String
+          $deps = & $dumpbin.FullName /dependents $exe | Out-String
+          $deps
+          if ($headers -notmatch 'machine \(${{ matrix.machine }}\)') { $headers; throw 'wkbai-relay.exe is not ${{ matrix.machine }}' }
+          $dlls = [regex]::Matches($deps, '(?im)^\s+(\S+\.dll)\s*$') | ForEach-Object { $_.Groups[1].Value }
+          $bad = $dlls | Where-Object { $_ -notmatch '^(KERNEL32|WS2_32|WINMM|ADVAPI32|bcrypt|USER32|api-ms-win-.*)\.dll$' }
+          if ($bad) { throw "wkbai-relay.exe still needs: $($bad -join ', ')" }
+      - name: It starts and stops
+        run: |
+          $p = Start-Process build-relay/Release/wkbai-relay.exe -ArgumentList '--port','1235','--bind','127.0.0.1' -RedirectStandardOutput relay.log -RedirectStandardError relay.err -PassThru -NoNewWindow
+          Start-Sleep -Seconds 3
+          Stop-Process -Id $p.Id -Force
+          Get-Content relay.log, relay.err
+          if (-not (Select-String -Path relay.log -SimpleMatch 'RELAY wkbai-relay-1 on 127.0.0.1:1235' -Quiet)) { throw 'the relay did not start' }
+      - name: The program
+        run: |
+          New-Item -ItemType Directory -Force dist/licenses | Out-Null
+          Copy-Item build-relay/Release/wkbai-relay.exe, LICENSE, THIRD-PARTY-NOTICES.md dist/
+          # (ENet, libsodium and nlohmann/json are inside it: their licences go with it)
+          foreach ($port in 'enet', 'libsodium', 'nlohmann-json') {
+            Copy-Item "vcpkg-installed/$env:TRIPLET/share/$port/copyright" "dist/licenses/$port.txt"
+          }
+          Compress-Archive -Path dist/* -DestinationPath wkbai-relay-${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wkbai-relay-${{ matrix.name }}
+          path: wkbai-relay-${{ matrix.name }}.zip

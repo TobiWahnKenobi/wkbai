@@ -18,7 +18,7 @@ Opens a saved game, or plays back a recorded one. You reach it from the [main me
 
 ## The list
 
-One row per saved game, by name. Click one to select it; a double click loads it at once. The mouse wheel scrolls.
+One row per saved game, by name. Click one to select it; a double click loads it at once. The mouse wheel scrolls; with more games than fit, so does the scrollbar on the right.
 
 ## Replays
 

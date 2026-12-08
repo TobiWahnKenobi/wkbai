@@ -23,6 +23,8 @@
 #include <atomic>
 #include <string>
 #include "MovementController.h"
+
+struct RelayHost; // the host's spectator relay connection (ServerRelay.cpp)
 #include "AIController.h"
 #include "FormationController.h"
 #include "ServerEnvironment.h"
@@ -217,6 +219,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		std::vector<SrvGORef> unitsForNewFormation;
 		int loadingStage = 0; // NETSRVMSG_LOADING_STAGE, 0: none reported
 		bool spectator = false; // it watches (NETCLIMSG_SPECTATOR): its orders are ignored
+		// it gave the spectators' password, not the players': it may only watch (no place in the
+		// lobby, none in a running game)
+		bool watchOnly = false;
 		bool refused = false; // turned away (NETCLIMSG_JOIN_REFUSED): the host disconnects it
 		bool joinedRunning = false; // it joined the running game: sent its state and the places
 		bool awaitingState = false; // it joined the running game: no broadcasts before its state
@@ -460,6 +465,41 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// guests with no position watch the game (spectators), at most maxSpectators of them
 	bool allowSpectators = false;
 	int maxSpectators = 4;
+	// How spectators watch (docs/engine/spectator-relay.md): 0 as guests of the host (at most
+	// MAX_DIRECT_SPECTATORS), 1 through a spectator relay (wkconfig.json "spectatorRelay", its
+	// "spectatorRelayKey"), which the host sends the game to spectatorDelay seconds late (the
+	// host holds the delay) and which passes it on (at most MAX_RELAY_SPECTATORS). A late
+	// spectator gets a snapshot the host made at most every relaySnapshotEvery minutes. Kept with
+	// the save game (the lobby's settings).
+	int spectatorMode = 0;
+	int spectatorDelay = 120;
+	int relaySnapshotEvery = 5;
+	static constexpr int MAX_DIRECT_SPECTATORS = 12, MAX_RELAY_SPECTATORS = 200, MAX_SPECTATOR_DELAY = 600;
+	// the spectators' password ("" the players' password, if any, is theirs too); not saved, as
+	// the players' password isn't
+	std::string spectatorPassword;
+	// a guest may watch here, as the host's guest: spectators allowed, direct mode, a place left
+	bool directSpectatorPlace() const;
+	// the password a spectator gives: the spectators' own, else the players'
+	const std::string& spectatorsPassword() const { return spectatorPassword.empty() ? password : spectatorPassword; }
+	// The relay's state, for the lobby, the listing and the screen (any thread): its game id once
+	// registered, how many watch, a line saying how it goes ("connecting to ...", "refused: ..."),
+	// the fingerprint of the game's own key its hashes are signed with (Relay::HostKeyFingerprint)
+	struct RelayInfo { std::string address, game, status, fingerprint; uint32_t spectators = 0; bool registered = false; };
+	// a spectator through the relay: the host's key's fingerprint it was given outside the relay
+	// (the listing, the host's places screen, typed); "" none (its hashes then can't be trusted)
+	std::string watchHostFingerprint;
+	RelayInfo relayInfo() const { std::lock_guard<std::mutex> lock(relayInfoMutex); return relayInfoData; }
+	void setRelayInfo(const std::function<void(RelayInfo&)>& change) { std::lock_guard<std::mutex> lock(relayInfoMutex); change(relayInfoData); }
+	mutable std::mutex relayInfoMutex;
+	RelayInfo relayInfoData;
+	// the listing the relay is given (the lobby's: QuickStartMenu::updateListing), JSON; any thread
+	void setRelayListing(const std::string& json) { std::lock_guard<std::mutex> lock(relayInfoMutex); relayListingJson = json; }
+	std::string relayInfoListing() const;
+	std::string relayListingJson;
+	// the packets a spectator gets first, besides the map (the host's AI General files:
+	// QuickStartMenu::sendGameSetFiles), sent into the link given
+	std::function<void(NetLink*)> relayPreamble;
 	// A multiplayer game (a lockstep game, or one where a guest has a player): its speed stays
 	// (the speed keys are refused), and each player may pause for pauseMinutes in every
 	// pauseWindowMinutes of game time (the lobby's "pauseMinutes", "pauseWindowMinutes": 5 in 30;
@@ -841,6 +881,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 			// peer); those past it are dropped here, before any turn, so every peer plays the same
 			float messageTokens = 20000.0f;
 			uint32_t messagesCountedAt = 0, messagesDropped = 0;
+			// the spectator relay (ServerRelay.cpp): never waited for, nothing of it in a turn, its
+			// hashes not compared; everything to it spectatorDelay late
+			bool relay = false;
 		};
 		static constexpr float MESSAGE_BURST = 20000.0f, MESSAGE_RATE = 5000.0f;
 		std::vector<Peer> peers; // the host's guests
@@ -886,6 +929,26 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// tests: called before each step's hash (after its turn's messages), with the step
 		std::function<void(uint32_t)> beforeStep;
 		uint32_t ackedAt = 0;
+		// the host: its connection to the spectator relay (ServerRelay.cpp; shared_ptr: the type
+		// is that file's)
+		std::shared_ptr<RelayHost> relay;
+		// a guest who watches (the start's "watch": a spectator through the relay): no player, its
+		// state checked against the host's hashes the relay passes on (RELAY 'H'), the first
+		// that differs stops it (it can join again); hostHashesCompared for the log
+		bool watch = false;
+		std::map<uint32_t, uint64_t> hostHashes;
+		uint64_t hostHashesCompared = 0;
+		// ... and against the host's signatures of its hashes (RELAY 'S', made with the game's own
+		// key: the start's "hostKey", checked against watchHostFingerprint): each kept until this
+		// computer has its own hashes of the steps; once caught up, one must check out at least
+		// every 3 signatures' steps (signedThrough the last step checked), else the relay holds them
+		// back and the game it shows can't be trusted
+		std::string hostKey;
+		bool badHostKey = false; // (not the key given: stopped once it starts)
+		struct Signature { uint32_t from, to, every; std::string signature; };
+		std::deque<Signature> signatures;
+		uint32_t signedThrough = 0;
+		uint64_t signaturesChecked = 0;
 		std::vector<std::unique_ptr<NetNullLink>> nullLinks;
 		NetLink* nullLink() { nullLinks.push_back(std::make_unique<NetNullLink>()); return nullLinks.back().get(); }
 	};
@@ -956,6 +1019,26 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	void lockstepDropOutOfSync();
 	void lockstepStop(uint32_t step, const std::string& reason, bool rejoinable = false);
 	void lockstepAddClient(NetLink* link);
+	// the host: the game as it is now, for a guest who joins (a save and its start); 1 made, 0
+	// not possible (a Lua AI's state, a replay, snapshots off), -1 not yet (orders being spread)
+	int lockstepSnapshot(uint32_t peerId, nlohmann::json& begin, std::string& snapshot);
+	// a guest who watches: its hash of the step against the host's (both there: compared)
+	void lockstepCheckHostHash(uint32_t step);
+	// a spectator through the relay: the host's signatures it can check now (lockstepCheckHostHash's)
+	void lockstepCheckHostSignatures();
+	// the host: its relay link's signature of its hashes up to this hashed step, when one is due
+	void relaySignHashes(uint32_t step);
+	// the host: its public key for the relay's start ("hostKey", hex), "" none
+	std::string relayHostKey() const;
+	// the spectator relay, the host's side (ServerRelay.cpp): connected once the game starts
+	// (spectatorMode 1), served each tick; it joins the game as a spectator, sent everything
+	// spectatorDelay late; a fresh snapshot when it asks, at most every relaySnapshotEvery minutes
+	void relayHostStart();
+	void relayHostTick();
+	void relaySendJoins();
+	// the host left the game (or the program closes): what the relay link holds goes out at once,
+	// each packet with the time the relay holds it ('Q'), and the link is closed
+	void relayHostEnd();
 	// the simulation's settings line of simFingerprint ("simStepMs=20 commandsPerStep=500 ...") taken
 	void applySimSettings(const std::string& list);
 

@@ -225,11 +225,41 @@ namespace {
 		if (!obj->name.empty()) {
 			if (w.gs.version >= GameSet::GSVERSION_WKBATTLES && isPlayer) {
 				// the Battles player name: its length and character codes (the name is UTF-8 here)
-				const std::wstring wname = PathFromUtf8(obj->name).wstring();
+				// as UTF-16 code units on every system (wchar_t is 4 bytes on Linux and macOS: a
+				// character past U+FFFF was one code there, two on Windows), at most 255 (the
+				// count is read as a byte), a bad byte as U+FFFD
+				std::vector<uint16_t> units;
+				const std::string& s = obj->name;
+				for (size_t i = 0; i < s.size();) {
+					const uint8_t b = (uint8_t)s[i];
+					const int n = b < 0x80 ? 1 : (b >> 5) == 6 ? 2 : (b >> 4) == 14 ? 3 : (b >> 3) == 30 ? 4 : 0;
+					uint32_t c = n == 1 ? b : n == 2 ? (b & 31) : n == 3 ? (b & 15) : (b & 7);
+					bool ok = n > 0 && i + n <= s.size();
+					for (int k = 1; ok && k < n; k++) {
+						const uint8_t t = (uint8_t)s[i + k];
+						ok = (t >> 6) == 2;
+						c = c << 6 | (t & 63);
+					}
+					if (!ok || c > 0x10FFFF || (c >= 0xD800 && c < 0xE000)) {
+						c = 0xFFFD;
+						i += 1;
+					}
+					else
+						i += n;
+					const size_t need = c >= 0x10000 ? 2 : 1;
+					if (units.size() + need > 255)
+						break;
+					if (c >= 0x10000) {
+						units.push_back((uint16_t)(0xD800 + ((c - 0x10000) >> 10)));
+						units.push_back((uint16_t)(0xDC00 + ((c - 0x10000) & 1023)));
+					}
+					else
+						units.push_back((uint16_t)c);
+				}
 				std::string codes;
-				for (wchar_t c : wname)
-					codes += " " + std::to_string((int)c);
-				w.line("NAME %zu%s", wname.size(), codes.c_str());
+				for (uint16_t u : units)
+					codes += " " + std::to_string((int)u);
+				w.line("NAME %zu%s", units.size(), codes.c_str());
 			}
 			else
 				w.line("NAME %s", inQuotes(obj->name).c_str());
@@ -562,6 +592,7 @@ bool Server::saveGame(const char* filename)
 					nlohmann::json t = nlohmann::json::object();
 					if (task->resumedUnchecked) t["ru"] = true;
 					if (task->shortWalks) t["sw"] = task->shortWalks;
+					if (task->failedSearches) t["fs"] = task->failedSearches;
 					if (task->loadedArrived) t["la"] = true;
 					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
 					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
@@ -599,12 +630,44 @@ bool Server::saveGame(const char* filename)
 				}
 			if (!patrols.empty())
 				j["p"] = patrols;
+			// the orders that end with their running task, another order waiting behind an
+			// uninterruptible loop (Order::finishAfterTask; a loaded one cycled on and the order
+			// behind it never came)
+			nlohmann::json finishing = nlohmann::json::array();
+			for (const Order& order : obj->orderConfig.orders)
+				if (order.finishAfterTask)
+					finishing.push_back(order.id);
+			if (!finishing.empty())
+				j["fa"] = finishing;
+			// had orders at its last step (OrderConfiguration::process): "On Idle" when the last
+			// one is gone at the next (a loaded unit whose order ended at the saved step never
+			// went idle); and the dummy it trained at, to step away from at the next step
+			if (obj->orderConfig.busy)
+				j["b"] = true;
+			if (obj->orderConfig.stepAwayFrom)
+				j["sa"] = obj->orderConfig.stepAwayFrom;
 			// a building's rally target's place as last seen (SpawnTask::onUpdate): where a new
 			// unit looks for another tree once the target is felled; the loading took the target's
 			// place then, or the building's with the target gone (a snapshot's guest picked
 			// another tree)
 			if (obj->spawnedUnitCommand >= 0 && obj->spawnedUnitTargetPlace.x >= 0.0f)
 				j["rp"] = v3(obj->spawnedUnitTargetPlace);
+			// a formation's places and form-up (FormationController::saveText), a member's pace
+			// to its place: a loaded formation formed up again from scratch, its members took
+			// other places than the saved game's (a snapshot's guest went out of step)
+			if (obj->blueprint && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION)
+				if (const std::string fc = obj->formationController.saveText(); !fc.empty())
+					j["fc"] = nlohmann::json::parse(fc);
+			if (obj->formationPace != 1.0f)
+				j["fp"] = obj->formationPace;
+			// a search that found no way at the step's end (MovementController::runPathSearches):
+			// the unit's task hears of it at the next step (Order.cpp, takeSearchFailed)
+			if (obj->movementController.m_searchFailed)
+				j["sf"] = true;
+			// a walk stopped under half a second ago (ServerGameObject::stopMovement): a walk
+			// starting again goes on from its phase, not from its first frame
+			if (obj->lastWalkStop >= 0.0f && timeManager.currentTime - obj->lastWalkStop < 0.5f)
+				j["lw"] = nlohmann::json::array({ obj->lastWalkAnim, obj->lastWalkAnimStart, obj->lastWalkAnimSpeed, obj->lastWalkStop });
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
 		}
@@ -1150,7 +1213,12 @@ std::string Server::movementSaveText() const
 	std::vector<const ServerGameObject*> walking;
 	for (const auto& [id, cobj] : idmap) {
 		const ServerGameObject* obj = (const ServerGameObject*)cobj;
-		if (obj && !obj->deleted && (obj->movement.isMoving() || obj->movementController.m_started || obj->movementController.m_pending))
+		// (and those standing with a walk asked for before: a formation member and a task compare
+		// the place asked for with where they want to go, FormationController::update and
+		// Order.cpp; without it a loaded member walked off again where the saved one stood)
+		const Vector3& asked = obj ? obj->movementController.m_requested : Vector3();
+		if (obj && !obj->deleted && (obj->movement.isMoving() || obj->movementController.m_started || obj->movementController.m_pending
+			|| asked.x != 0.0f || asked.y != 0.0f || asked.z != 0.0f))
 			walking.push_back(obj);
 	}
 	std::sort(walking.begin(), walking.end(), [](auto* a, auto* b) { return a->id < b->id; });
@@ -1167,8 +1235,9 @@ std::string Server::movementSaveText() const
 		for (const Vector3& node : mc.m_pathNodes)
 			v3(node);
 		text += m.isMoving() ? " 1" : " 0";
-		v3(m.getSource());
-		v3(m.getDestination());
+		// (a walk not going on: its ends are not read back, so none saved)
+		v3(m.isMoving() ? m.getSource() : Vector3());
+		v3(m.isMoving() ? m.getDestination() : Vector3());
 		snprintf(buf, sizeof(buf), " %.9g %.9g %.9g\n", m.isMoving() ? m.getStartTime() : 0.0f, m.isMoving() ? m.getSpeed() : 0.0f, obj->currentSpeed);
 		text += buf;
 	}
@@ -1207,6 +1276,8 @@ void Server::restoreMovements(const std::string& text)
 			continue; // a line cut short
 		MovementController& mc = obj->movementController;
 		mc.m_requested = requested;
+		if (!started && !pending && !moving && nodes.empty())
+			continue; // standing: only the place it asked for last
 		if (pending) {
 			// (saved between steps a search is never pending; asked again, as when it was)
 			mc.startMovement(requested);

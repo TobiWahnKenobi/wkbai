@@ -270,6 +270,12 @@ struct OrderConfiguration {
 // (points: as saved, else worked out from the target as it is; tried: kept with them, the walk
 // being saved too)
 void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t step, bool tried, const std::vector<Vector3>* points = nullptr);
+// A loaded task's attack path (its "ap" in the save's tasks section): the task holds it again and
+// the target counts it among its paths' users. Without the count a loaded game's next trainee at a
+// training dummy took another path than the saved game's.
+void RestoreAttackPath(Task* task, int path, uint32_t targetId);
+// the units on a target's attack path (tests)
+int AttackPathUserCount(uint32_t targetId, int path);
 
 // The spot nearest to a place where a unit can stand clear of the other characters there or
 // walking there (a rally point's units gather around it)

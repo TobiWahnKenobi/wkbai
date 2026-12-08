@@ -227,6 +227,8 @@ enum NetClientMessages {
 	// file's index and the file count (16 bits each), its name (zero-ended), its size and this
 	// part's offset (64 bits each), then the part's bytes
 	NETCLIMSG_MAP_FILE,
+	// The spectator relay's own messages (relay/RelayProtocol.h): a kind letter, then its fields
+	NETCLIMSG_RELAY,
 };
 
 enum NetServerMessages {
@@ -286,6 +288,8 @@ enum NetServerMessages {
 	// The guest and the host's map (NETCLIMSG_MAP_OFFER): a state (8 bits, NetMaps::State: 0 it
 	// has it, 1 send it, 2 its player is asked, 3 its player said no), the hash (zero-ended)
 	NETSRVMSG_MAP_STATE,
+	// To the spectator relay (relay/RelayProtocol.h): a kind letter, then its fields
+	NETSRVMSG_RELAY,
 };
 
 struct NetPacketWriter {

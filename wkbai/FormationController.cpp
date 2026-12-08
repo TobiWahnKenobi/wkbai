@@ -11,6 +11,7 @@
 
 #include "server.h"
 #include "gameset/GameObjBlueprint.h"
+#include <nlohmann/json.hpp>
 #include "terrain.h"
 #include "gameset/gameset.h"
 #include "GameObjectRef.h"
@@ -273,6 +274,60 @@ bool FormationController::isFormedUp() const
 			if (static_cast<ServerGameObject*>(member)->movementController.isMoving())
 				return false;
 	return true;
+}
+
+std::string FormationController::saveText() const
+{
+	if (slotOf.empty() && !formed && !wasMarching && !reformWanted && trail.empty())
+		return std::string();
+	nlohmann::json j;
+	nlohmann::json slots = nlohmann::json::array();
+	for (const auto& [id, slot] : slotOf)
+		slots.push_back({ id, slot });
+	j["s"] = slots;
+	j["n"] = slotCount;
+	j["h"] = slotHeading;
+	j["off"] = headingOffSince;
+	// the layout's blueprint is only ever compared with the formation's own
+	j["f"] = { formed, holding, wasMarching, released, layoutOf == formation->blueprint, trailActive, reformWanted, distorted, wheelingIn };
+	j["hu"] = holdUntil;
+	j["wh"] = wheelHeading;
+	nlohmann::json tr = nlohmann::json::array();
+	for (const Vector3& p : trail)
+		tr.push_back({ p.x, p.y, p.z });
+	j["tr"] = tr;
+	return j.dump();
+}
+
+void FormationController::loadText(const std::string& text)
+{
+	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	if (!j.is_object())
+		return;
+	slotOf.clear();
+	for (const auto& e : j.value("s", nlohmann::json::array()))
+		if (e.is_array() && e.size() == 2)
+			slotOf[e[0].get<uint32_t>()] = e[1].get<int>();
+	slotCount = j.value("n", 0);
+	slotHeading = j.value("h", 0.0f);
+	headingOffSince = j.value("off", -1.0f);
+	if (auto f = j.find("f"); f != j.end() && f->is_array() && f->size() == 9) {
+		formed = (*f)[0].get<bool>();
+		holding = (*f)[1].get<bool>();
+		wasMarching = (*f)[2].get<bool>();
+		released = (*f)[3].get<bool>();
+		layoutOf = (*f)[4].get<bool>() ? formation->blueprint : nullptr;
+		trailActive = (*f)[5].get<bool>();
+		reformWanted = (*f)[6].get<bool>();
+		distorted = (*f)[7].get<bool>();
+		wheelingIn = (*f)[8].get<bool>();
+	}
+	holdUntil = j.value("hu", 0.0f);
+	wheelHeading = j.value("wh", 0.0f);
+	trail.clear();
+	for (const auto& p : j.value("tr", nlohmann::json::array()))
+		if (p.is_array() && p.size() == 3)
+			trail.push_back(Vector3(p[0].get<float>(), p[1].get<float>(), p[2].get<float>()));
 }
 
 bool FormationController::memberPlace(const ServerGameObject* formation, const ServerGameObject* member, Vector3& place)

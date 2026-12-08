@@ -273,9 +273,18 @@ private:
 		bool active = false;
 		Vector3 start;
 	} wallDrag;
-	// the pieces of a wall line between two points: the tiles along the longer axis, each its
-	// tile's centre and the turn that runs along the line (one tile: the [ ] turn)
-	std::vector<std::pair<Vector3, Vector3>> wallLine(const Vector3& from, const Vector3& to) const;
+	bool benchWallHeld = false; // test runs ("wallDrag"): the right button held
+	// the pieces of a wall line from the press's tile to the cursor's: a run along the longer
+	// axis, then, when the cursor is off that line, the family's Corner Out where it turns and a
+	// second run to the cursor's tile (an L, its corner's arms along both runs and the runs'
+	// outsides away from the L's inside, as a city's ring lays them). In a straight run each
+	// piece runs along the line (one tile: the [ ] turn).
+	struct WallPiece {
+		const GameObjBlueprint* blueprint;
+		Vector3 position;
+		Vector3 orientation;
+	};
+	std::vector<WallPiece> wallLine(const Vector3& from, const Vector3& to) const;
 	// what the player's units see (darker elsewhere, enemy characters hidden there)
 	FogOfWar fogOfWar;
 	// the peasant activity interface over the minimap: -1 closed, 0 the idle bar, 1 all five

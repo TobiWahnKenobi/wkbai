@@ -263,7 +263,12 @@ namespace {
 			// (those whose palace stands: War defends against one alone, MinistryWar.cpp)
 			g.board.report("intel.rivals", (double)std::count_if(enemies.begin(), enemies.end(), [](ServerGameObject* p) { return AIUtil::Palace(p) != nullptr; }));
 			if (myPalace)
-				g.board.report("intel.threat.home", pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f));
+				// (held as a fading peak, WKB_MINTUNE threatHold = the factor per report (every 2 s), 0: off:
+				// on Lakes the Elite's militia at the doorstep read 405, 0, 649, 52, 0, 1850 in a minute, the
+				// cell they stood in going dark between two reports; 72 games: off 50 won, 0.5 52, 0.7 51,
+				// 0.85 52, 0.93 51, 0.97 50, the gain on Heavy Forest, army at minute 40 +5%)
+				g.board.report("intel.threat.home", std::max(pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f),
+					Tune("threatHold", 0.85f) * (float)g.board.get("intel.threat.home")));
 			// the map (improvement 6): how far the nearest enemy starts from the palace (their start
 			// cameras, known from the start as in a skirmish's lobby), and each enemy's
 			if (myPalace && !(MinOff() & 16384)) {

@@ -453,8 +453,10 @@ namespace {
 		list.push_back(slider("cameraRotationSpeed", "mouse", "Camera rotation speed (middle button)", rs.mouseLookSensitivity, 0.001f, 0.05f, "%.3f"));
 		list.push_back(toggle("invertMouseWheel", "mouse", "Invert mouse wheel", rs.invertMouseWheel));
 		list.push_back(toggle("edgeScroll", "mouse", "Scroll at the window's edge", rs.edgeScroll));
-		list.push_back(slider("scrollSpeed", "camera", "Scroll speed", rs.scrollSpeed, 0.1f, 5.0f));
-		list.push_back(slider("shiftScrollFactor", "camera", "Scroll speed held faster (Shift)", rs.shiftScrollFactor, 1.0f, 10.0f, "%.1f"));
+		// the id scrollSpeed stays (users' wkconfig.json have it): the keys' and the edge's movement
+		list.push_back(slider("scrollSpeed", "camera", "Movement speed", rs.scrollSpeed, 0.1f, 5.0f));
+		list.push_back(slider("wheelSpeed", "camera", "Scroll speed (mouse wheel)", rs.wheelSpeed, 0.25f, 4.0f));
+		list.push_back(slider("shiftScrollFactor", "camera", "Held faster (Shift)", rs.shiftScrollFactor, 1.0f, 10.0f, "%.1f"));
 		list.push_back(slider("minHeight", "camera", "Lowest height above ground", rs.minHeightAboveGround, 0.5f, 50.0f, "%.1f"));
 		list.push_back(slider("maxHeight", "camera", "Highest camera height", rs.maxHeight, 100.0f, 3000.0f, "%.0f"));
 		list.push_back(toggle("fixedCamera", "camera", "Fixed camera (no free look)", rs.fixedCamera));
@@ -600,6 +602,28 @@ namespace {
 			o.type = MenuOption::TOGGLE;
 			o.get = []() { return g_settings.value("lockstepMultiplayer", true) ? 1.0f : 0.0f; };
 			o.set = [](float v) { g_settings["lockstepMultiplayer"] = v != 0.0f; };
+			list.push_back(o);
+		}
+		// the spectator relay (relay/, docs/engine/spectator-relay.md) the games this computer hosts
+		// send their spectators to (the lobby's "Spectators: through the relay"), and its key
+		for (const auto& [key, label, hint, maxLength, secret] : {
+			std::tuple<const char*, const char*, const char*, int, bool>{ "spectatorRelay", "Spectator relay (address[:port])", "none (e.g. relay.example.org)", 100, false },
+			std::tuple<const char*, const char*, const char*, int, bool>{ "spectatorRelayKey", "Spectator relay key (from its operator)", "none: the relay takes any host", 100, true } }) {
+			MenuOption o;
+			o.id = key; o.page = "online"; o.label = label;
+			o.type = MenuOption::TEXT;
+			o.hint = hint;
+			o.maxLength = maxLength;
+			o.secret = secret;
+			const std::string k = key;
+			o.getText = [k]() { return g_settings.value(k, std::string()); };
+			o.setText = [k](const std::string& text) {
+				const size_t first = text.find_first_not_of(' '), last = text.find_last_not_of(' ');
+				const std::string t = first == std::string::npos ? std::string() : text.substr(first, last - first + 1);
+				if (t.empty()) g_settings.erase(k); else g_settings[k] = t;
+			};
+			if (k == "spectatorRelayKey")
+				o.enabled = []() { return !g_settings.value("spectatorRelay", std::string()).empty(); };
 			list.push_back(o);
 		}
 		// a lockstep game this computer joins: recorded here (Replays), whether the host records it

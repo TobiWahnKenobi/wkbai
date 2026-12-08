@@ -6,6 +6,9 @@
 #include "AgentInput.h"
 #include "BuildIdentity.h"
 #include "client.h"
+#include "RelayProtocol.h"
+#include "matchmaking/Matchmaking.h"
+#include <nlohmann/json.hpp>
 #include "util/LoadingProgress.h"
 #include "WaterDesign.h"
 #include <filesystem>
@@ -247,6 +250,70 @@ void Client::tick()
 			uint8_t type = br.readUint8();
 			// a lockstep game's start: this computer runs the game (QuickStartMenu); what comes
 			// after it is for its server
+			// the spectator relay: its challenge (the password's proof answers it), its welcome
+			if (type == NETCLIMSG_RELAY) {
+				const char kind = packet.data.size() > 1 ? packet.data[1] : 0;
+				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES) {
+					const std::string nonce = packet.data.substr(2, Relay::NONCE_BYTES);
+					const std::string salt = Relay::FromHex(packet.data.c_str() + 2 + Relay::NONCE_BYTES);
+					std::string proof(Relay::PROOF_BYTES, '\0');
+					if (!salt.empty())
+						proof = Relay::PasswordProof(Relay::PasswordVerifier(relayPassword, salt), nonce, relayGame);
+					serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'p') + proof));
+				}
+				// the host's mods: those this computer lacks asked for, their files, then mounted
+				// (QuickStartMenu: sessionModsReady)
+				else if (kind == 'l') {
+					const nlohmann::json list = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
+					const nlohmann::json own = nlohmann::json::parse(ModManifest(), nullptr, false);
+					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
+					session["customOrder"] = list.is_object() && list.value("customOrder", false);
+					for (const auto& m : list.is_object() ? list.value("list", nlohmann::json::array()) : nlohmann::json::array()) {
+						std::string local;
+						for (const auto& o : own.is_object() ? own.value("mods", nlohmann::json::array()) : nlohmann::json::array())
+							if (o.value("files", 0) > 0 && o.value("logic", std::string()) == m.value("logic", std::string("-")))
+								local = o.value("id", std::string());
+						if (!local.empty())
+							mods.push_back({ { "local", local } });
+						else {
+							mods.push_back({ { "sent", m.value("index", 0) }, { "name", m.value("name", std::string("host mod")) } });
+							wanted.push_back(m.value("index", 0));
+						}
+					}
+					session["mods"] = mods;
+					relayModSession = session.dump();
+					std::error_code ec;
+					std::filesystem::remove_all(g_userPath / "HostMods", ec);
+					printf("Client: the host's %zu logic mods, %zu to fetch from the spectator relay\n", mods.size(), wanted.size());
+					serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'M') + wanted.dump()));
+				}
+				else if (kind == 'f' && packet.data.size() > 14) {
+					const size_t end = packet.data.find('\0', 14);
+					if (end != std::string::npos)
+						writeHostModFile(std::to_string(Relay::GetU32(packet.data, 2)), packet.data.substr(14, end - 14), Relay::GetU64(packet.data, 6),
+							std::string_view(packet.data).substr(end + 1));
+				}
+				else if (kind == 'z') {
+					sessionMods = relayModSession;
+					sessionModsReady = true;
+				}
+				else if (kind == 'w') {
+					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
+					relayWelcomed = true;
+					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
+					printf("Client: watching %s through the spectator relay, %u s late\n", relayGame.c_str(), relayDelay);
+					// the game as its host lists it now
+					const nlohmann::json l = w.is_object() ? w.value("listing", nlohmann::json::object()) : nlohmann::json::object();
+					std::string what;
+					if (l.is_object() && l.value("name", std::string()).size())
+						what = " " + l.value("name", std::string()) + " (" + l.value("host", std::string("?")) + ", " + l.value("map", std::string("?")) + ", "
+							+ std::to_string(l.value("players", 0)) + " players)";
+					if (!what.empty())
+						printf("Client: the relay's game:%s\n", what.c_str());
+					chatMessages.push_back("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+				}
+				continue;
+			}
 			if (type == NETCLIMSG_LOCKSTEP) {
 				if (packet.data.size() > 2 && packet.data[1] == 'B')
 					lockstepBegin = packet.data.substr(2);
@@ -1359,22 +1426,11 @@ void Client::tick()
 					hostRegionsSerial++;
 				}
 				else if (kind == 4) {
-					// one of the host's mod files: under HostMods\<mod index>\, with its timestamp
+					// one of the host's mod files
 					const size_t a = text.find('\n'), b = a == std::string::npos ? a : text.find('\n', a + 1), c = b == std::string::npos ? b : text.find('\n', b + 1);
-					if (c != std::string::npos) {
-						const std::string index = text.substr(0, a), path = text.substr(a + 1, b - a - 1);
-						const uint64_t time = std::strtoull(text.substr(b + 1, c - b - 1).c_str(), nullptr, 10);
-						std::string rel = path;
-						std::replace(rel.begin(), rel.end(), '\\', '/');
-						if (rel.find("..") == std::string::npos && !rel.empty() && rel[0] != '/' && rel.find(':') == std::string::npos
-							&& index.find_first_not_of("0123456789") == std::string::npos) {
-							const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
-							std::error_code ec;
-							std::filesystem::create_directories(file.parent_path(), ec);
-							std::ofstream(file, std::ios::binary).write(text.data() + c + 1, (std::streamsize)(text.size() - c - 1));
-							SetFileTimeOf(file, time);
-						}
-					}
+					if (c != std::string::npos)
+						writeHostModFile(text.substr(0, a), text.substr(a + 1, b - a - 1), std::strtoull(text.substr(b + 1, c - b - 1).c_str(), nullptr, 10),
+							std::string_view(text).substr(c + 1));
 				}
 				else if (kind == 3) {
 					sessionMods = std::move(text);
@@ -1484,6 +1540,31 @@ void Client::tick()
 		}
 		dbgNumMessagesInCurrentSec += dbgNumMessagesPerTick;
 	}
+}
+
+void Client::writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data) {
+	// under HostMods\<mod index>\, with its timestamp; never outside it
+	std::string rel = path;
+	std::replace(rel.begin(), rel.end(), '\\', '/');
+	if (rel.find("..") != std::string::npos || rel.empty() || rel[0] == '/' || rel.find(':') != std::string::npos
+		|| index.empty() || index.find_first_not_of("0123456789") != std::string::npos)
+		return;
+	const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
+	std::error_code ec;
+	std::filesystem::create_directories(file.parent_path(), ec);
+	std::ofstream(file, std::ios::binary).write(data.data(), (std::streamsize)data.size());
+	SetFileTimeOf(file, time);
+}
+
+void Client::sendRelayHello(const std::string& game, const std::string& name) {
+	nlohmann::json j;
+	j["protocol"] = Relay::PROTOCOL;
+	j["net"] = MatchmakingGameVersion();
+	j["game"] = game;
+	j["name"] = name.substr(0, 72);
+	relayGame = game;
+	relayWelcomed = false;
+	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
 
 void Client::sendLobbyHello(const std::string& name, const std::string& password) {

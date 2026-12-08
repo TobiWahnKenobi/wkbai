@@ -6,6 +6,8 @@ cmake_minimum_required (VERSION 3.8)
 project ("wkbai")
 
 # Incluez les sous-projets.
+# the spectator relay (its own program, and the protocol the game shares with it)
+add_subdirectory ("relay")
 add_subdirectory ("wkbai")
 
 # Matchmaking plugins (wkbai/matchmaking/wkbai_mm_plugin.h), built into a "plugins" folder

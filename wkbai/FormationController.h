@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+#include <string>
 #include <vector>
 
 #include "util/vecmat.h"
@@ -59,6 +60,12 @@ public:
 	float maxDimension() const;
 	// IS_FORMED (WKB.exe 0x550ba0): formed up, and no member still walking to its place
 	bool isFormedUp() const;
+	// the members' places and the form-up and march state, as JSON for a save (the "tasks"
+	// section, ServerSave.cpp; "" when there is nothing to keep): without it a loaded formation,
+	// a lockstep snapshot's guest's too, formed up again from scratch and its members took other
+	// places than the host's
+	std::string saveText() const;
+	void loadText(const std::string& text);
 private:
 	// standing without an order: turn to face an attack from the flank or rear
 	void faceAttackers();

@@ -18,7 +18,7 @@ Every key below is a **key action**: it has up to two keys, and both can be chan
 | Scroll back | Down, S | always, *held* | Back |
 | Scroll left | Left, A | always, *held* | Left |
 | Scroll right | Right, D | always, *held* | Right |
-| Scroll faster | Left Shift, Right Shift | always, *held* | Scrolling three times as fast (option) |
+| Scroll faster | Left Shift, Right Shift | always, *held* | Scrolling, and the mouse wheel's steps, three times as fast (option) |
 | Turn the camera | Keypad 0 | always, *held* | Move the mouse to turn, as with the middle button |
 | Jump to the selection | Space | game | Again: the next selected unit; a formation is one stop |
 

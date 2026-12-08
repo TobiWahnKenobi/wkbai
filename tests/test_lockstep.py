@@ -301,8 +301,14 @@ class LockstepTest(unittest.TestCase):
             'aiGeneral': 'Siz the Dead Kingmaker', 'settings': ['recordGame=1']}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'gameChat': 'guest says hi'}))
-        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 4500' in host.text() or 'LOCKSTEP STOP' in host.text(), 300)
-        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not go on\n--- host\n' + host.text()[-3000:])
+        # (600 s: lockstep goes at the slower computer's pace, and a machine busy with other tests
+        # played these 90 s of six players well below real time)
+        began = time.time()
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 4500' in host.text() or 'LOCKSTEP STOP' in host.text(), 600)
+        steps = re.findall(r'LOCKSTEP host at step (\d+)', host.text())
+        print('\n  the game reached step %s in %.0f s' % (steps[-1] if steps else 0, time.time() - began))
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the game did not go on\n--- host\n' + host.text()[-3000:]
+                        + '\n--- guest\n' + guest.text()[-3000:])
         guest.stop()
         host.stop()
         recs = list((Path(self.tmp) / 'Host' / 'user' / 'saved' / 'Recordings').iterdir())

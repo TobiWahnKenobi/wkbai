@@ -25,7 +25,6 @@
 #include "NNSearch.h"
 #include "settings.h"
 #include <nlohmann/json.hpp>
-#include <codecvt>
 #include <atomic>
 #include <locale>
 #include "gameset/finder.h"
@@ -358,6 +357,22 @@ void Server::loadSaveGame(const char * filename)
 		obj->movementController.m_walksStarted = j.value("w", 0u);
 		if (auto rp = j.find("rp"); rp != j.end())
 			obj->spawnedUnitTargetPlace = v3(*rp);
+		if (auto fc = j.find("fc"); fc != j.end())
+			obj->formationController.loadText(fc->dump());
+		obj->formationPace = j.value("fp", 1.0f);
+		obj->movementController.m_searchFailed = j.value("sf", false);
+		obj->orderConfig.busy = j.value("b", false);
+		obj->orderConfig.stepAwayFrom = j.value("sa", 0u);
+		for (const auto& e : j.value("fa", nlohmann::json::array()))
+			for (Order& order : obj->orderConfig.orders)
+				if (e.is_number_integer() && order.id == e.get<int>())
+					order.finishAfterTask = true;
+		if (auto lw = j.find("lw"); lw != j.end() && lw->is_array() && lw->size() == 4) {
+			obj->lastWalkAnim = (*lw)[0].get<int>();
+			obj->lastWalkAnimStart = (*lw)[1].get<float>();
+			obj->lastWalkAnimSpeed = (*lw)[2].get<float>();
+			obj->lastWalkStop = (*lw)[3].get<float>();
+		}
 		for (const auto& e : j.value("p", nlohmann::json::array())) {
 			if (!e.is_array() || e.size() != 3 || !e[2].is_array())
 				continue;
@@ -383,12 +398,11 @@ void Server::loadSaveGame(const char * filename)
 						continue;
 					task->resumedUnchecked = t.value("ru", false);
 					task->shortWalks = t.value("sw", 0);
+					task->failedSearches = t.value("fs", 0);
 					task->loadedArrived = t.value("la", task->loadedArrived);
 					task->nextMoveAttempt = t.value("nm", 0.0f);
-					if (auto ap = t.find("ap"); ap != t.end()) {
-						task->attackPath = (*ap)[0].get<int>();
-						task->attackPathOf = (*ap)[1].get<uint32_t>();
-					}
+					if (auto ap = t.find("ap"); ap != t.end())
+						RestoreAttackPath(task.get(), (*ap)[0].get<int>(), (*ap)[1].get<uint32_t>());
 					if (auto* m = dynamic_cast<MoveTask*>(task.get()))
 						if (auto st = t.find("stop"); st != t.end()) {
 							m->stopAt = v3((*st)[0]);
@@ -1040,6 +1054,9 @@ std::string Server::aiSettingsText() const
 	text += "allowAgents=" + std::to_string((int)allowAgents) + "\n";
 	text += "allowSpectators=" + std::to_string((int)allowSpectators) + "\n";
 	text += "maxSpectators=" + std::to_string(maxSpectators) + "\n";
+	text += "spectatorMode=" + std::to_string(spectatorMode) + "\n";
+	text += "spectatorDelay=" + std::to_string(spectatorDelay) + "\n";
+	text += "relaySnapshotEvery=" + std::to_string(relaySnapshotEvery) + "\n";
 	text += "clearFogOfWar=" + std::to_string((int)clearFogOfWar) + "\n";
 	text += "teamReconnaissance=" + std::to_string((int)teamReconnaissance) + "\n";
 	if (cheatMode) // (only when on: the text of other games stays as it was)
@@ -1265,6 +1282,9 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "allowAgents") allowAgents = v != 0;
 		else if (name == "allowSpectators") allowSpectators = v != 0;
 		else if (name == "maxSpectators") maxSpectators = (int)v;
+		else if (name == "spectatorMode") spectatorMode = std::clamp((int)v, 0, 1);
+		else if (name == "spectatorDelay") spectatorDelay = std::clamp((int)v, 0, (int)MAX_SPECTATOR_DELAY);
+		else if (name == "relaySnapshotEvery") relaySnapshotEvery = std::clamp((int)v, 1, 60);
 		else if (name == "clearFogOfWar") clearFogOfWar = v != 0;
 		else if (name == "teamReconnaissance") teamReconnaissance = v != 0;
 		else if (name == "aiAdvanced") aiAdvanced = (int)v;
@@ -1487,6 +1507,12 @@ bool Server::startReplay(const std::filesystem::path& folder)
 	// agent control: the recorded players' states only (the viewer's own isn't the game's)
 	for (ClientInfo& info : clientInfos)
 		info.agent = false;
+	// the recorded clients' players (the header), for those not connected now: a client with no
+	// player places and orders nothing (handlePacket, since lockstep), so a replay without them
+	// dropped every recorded order of a guest, or of the host when none watches
+	for (size_t i = 0; i < replay->clientPlayers.size(); i++)
+		if (replay->clientPlayers[i] && (i >= clientPlayerObjects.size() || !clientPlayerObjects[i]))
+			setClientPlayerControl((int)i, replay->clientPlayers[i]);
 	sendAgentPlayers();
 	printf("Replaying %s: %zu events\n", PathToUtf8(folder).c_str(), replay->events.size());
 	return true;
@@ -1619,6 +1645,23 @@ void Server::deleteObject(ServerGameObject * obj)
 			std::sort(lodgers.begin(), lodgers.end(), [](const ServerGameObject* x, const ServerGameObject* y) { return x->id < y->id; });
 			for (ServerGameObject* c : lodgers)
 				c->setParent(heir ? heir : player);
+		}
+	}
+	// An army removed hands its formations and units to its player instead of taking them along: an
+	// army only commands them. Valhalla's "Form up my company" forms the mustered company into a Column
+	// (CREATE_FORMATION, run by the army, puts the formation under it) and then REMOVEs the army; the
+	// 48 Mounted Spearmen of two League Of Knights went with it 8 s into the game.
+	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_ARMY) {
+		if (ServerGameObject* player = obj->getPlayer(); player && player != obj) {
+			std::vector<ServerGameObject*> kept;
+			for (auto& st : obj->children)
+				for (CommonGameObject* child : st.second) {
+					auto* c = (ServerGameObject*)child;
+					if (!c->deleted && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION || c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER))
+						kept.push_back(c);
+				}
+			for (ServerGameObject* c : kept)
+				c->setParent(player);
 		}
 	}
 	// delete subordinates first
@@ -2056,12 +2099,29 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		}
 		case Tags::GAMEOBJ_NAME: {
 			if (gameSet->version >= gameSet->GSVERSION_WKBATTLES && blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER) {
+				// UTF-16 code units, made UTF-8 here (not by wchar_t, 4 bytes on Linux and macOS; a
+				// lone surrogate as U+FFFD, where std::wstring_convert threw and the load stopped)
 				int numChars = gsf.nextInt() & 255;
-				std::wstring wname = std::wstring(numChars, 0);
+				std::vector<uint16_t> units(numChars);
 				for (int i = 0; i < numChars; i++)
-					wname [i] = (wchar_t)gsf.nextInt();
-				std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> cvt;
-				obj->setName(cvt.to_bytes(wname));
+					units[i] = (uint16_t)gsf.nextInt();
+				std::string name;
+				auto put = [&name](uint32_t c) {
+					if (c < 0x80) name += (char)c;
+					else if (c < 0x800) { name += (char)(0xC0 | c >> 6); name += (char)(0x80 | (c & 63)); }
+					else if (c < 0x10000) { name += (char)(0xE0 | c >> 12); name += (char)(0x80 | (c >> 6 & 63)); name += (char)(0x80 | (c & 63)); }
+					else { name += (char)(0xF0 | c >> 18); name += (char)(0x80 | (c >> 12 & 63)); name += (char)(0x80 | (c >> 6 & 63)); name += (char)(0x80 | (c & 63)); }
+				};
+				for (int i = 0; i < numChars; i++) {
+					const uint32_t u = units[i];
+					if (u >= 0xD800 && u < 0xDC00 && i + 1 < numChars && units[i + 1] >= 0xDC00 && units[i + 1] < 0xE000) {
+						put(0x10000 + ((u - 0xD800) << 10) + (units[i + 1] - 0xDC00));
+						i++;
+					}
+					else
+						put(u >= 0xD800 && u < 0xE000 ? 0xFFFD : u);
+				}
+				obj->setName(name);
 			}
 			else {
 				obj->setName(gsf.nextString(true));
@@ -4143,9 +4203,14 @@ int Server::spectatorCount() const
 
 void Server::offerSeats(int clientIndex)
 {
-	const std::vector<ServerGameObject*> seats = freeSeats();
-	const int watchers = allowSpectators ? std::max(0, maxSpectators - spectatorCount()) : 0;
-	if (seats.empty() && watchers == 0) {
+	// (a guest who gave the spectators' password may only watch)
+	const bool watchOnly = clientIndex > 0 && (size_t)clientIndex < clientInfos.size() && clientInfos[clientIndex].watchOnly;
+	const std::vector<ServerGameObject*> seats = watchOnly ? std::vector<ServerGameObject*>() : freeSeats();
+	// the host's own spectator places (direct mode), or the spectator relay's address and game
+	const int watchers = directSpectatorPlace() ? std::max(0, std::min(maxSpectators, (int)MAX_DIRECT_SPECTATORS) - spectatorCount()) : 0;
+	const RelayInfo relay = relayInfo();
+	const bool viaRelay = allowSpectators && spectatorMode == 1 && relay.registered;
+	if (seats.empty() && watchers == 0 && !viaRelay) {
 		refuseClient(clientIndex, "The game is running and has no free place");
 		return;
 	}
@@ -4159,6 +4224,9 @@ void Server::offerSeats(int clientIndex)
 		text += std::string("\n") + (ai ? "A" : "D") + "|" + name + "|" + std::to_string(p->color) + "|0|" + std::to_string(p->id);
 	}
 	text += "\nS|" + std::to_string(watchers);
+	// "R|<relay address>|<game id>|<host key's fingerprint>": watch through the spectator relay
+	if (viaRelay)
+		text += "\nR|" + relay.address + "|" + relay.game + "|" + relay.fingerprint;
 	const size_t PART = 200;
 	const size_t parts = std::min<size_t>(255, (text.size() + PART - 1) / PART);
 	for (size_t i = 0; i < parts; i++) {
@@ -5411,9 +5479,17 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		refuseClient(clientIndex, "The server is locked");
 		return;
 	}
-	if (clientIndex > 0 && !password.empty() && given != password) {
-		refuseClient(clientIndex, "Wrong password");
-		return;
+	// the players' password, or the spectators' (spectators allowed): that guest may only watch
+	if (clientIndex > 0) {
+		const bool player = password.empty() || given == password;
+		const bool spectator = allowSpectators && (spectatorPassword.empty() ? player : given == spectatorPassword);
+		if (!player && !spectator) {
+			refuseClient(clientIndex, "Wrong password");
+			return;
+		}
+		clientInfos[clientIndex].watchOnly = !player;
+		if (!player)
+			printf("Multiplayer: client %d gave the spectators' password: it may only watch\n", clientIndex);
 	}
 	// its mods: the host's game logic, and what the host's mod policy allows
 	if (clientIndex > 0) {
@@ -5615,10 +5691,15 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				if (clientIndex == 0 || player || info.spectator || !getLevel())
 					break;
 				if (id == 0) {
-					if (allowSpectators && spectatorCount() < maxSpectators)
+					if (directSpectatorPlace())
 						makeSpectator(clientIndex);
 					else
 						offerSeats(clientIndex);
+					break;
+				}
+				// (a guest who gave the spectators' password: no place)
+				if (info.watchOnly) {
+					offerSeats(clientIndex);
 					break;
 				}
 				const std::vector<ServerGameObject*> seats = freeSeats();
@@ -5680,6 +5761,9 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
 				std::string request = br.readStringZ();
+				// (one who gave the spectators' password takes no position, nor says it is ready to play)
+				if (clientInfos[clientIndex].watchOnly && (request.rfind("slot", 0) == 0 || request.rfind("ready", 0) == 0))
+					break;
 				if (requests.size() < 32 && request.size() < NetPacketWriter::NET_MAX_PACKET_SIZE)
 					requests.push_back(std::move(request));
 				break;

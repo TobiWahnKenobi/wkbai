@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# vcpkg overlay ports: keep the bytes as vcpkg upstream has them (LF), patches apply as written
+vcpkg-overlays/** -text -whitespace
