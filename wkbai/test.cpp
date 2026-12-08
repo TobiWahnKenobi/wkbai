@@ -12219,6 +12219,11 @@ void Test_RunSave()
 	const nlohmann::json cfg = g_settings.value("runSave", nlohmann::json::object());
 	const std::string path = cfg.value("path", std::string());
 	const float seconds = cfg.value("seconds", 120.0f);
+	// (a tool: with no save named it says so, not an abort on the file "")
+	if (path.empty()) {
+		printf("RUNSAVE needs a save: settings \"runSave\": {\"path\": \"Save_Games\\\\<save>.sav\", \"seconds\": 120}\n");
+		return;
+	}
 	Server server;
 	server.loadSaveGame(path.c_str());
 	server.timeManager.unpause();
