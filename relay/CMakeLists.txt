@@ -8,7 +8,8 @@
 # (with the system's packages: libenet-dev libsodium-dev nlohmann-json3-dev, or Homebrew's
 # enet libsodium nlohmann-json, or vcpkg's)
 # -DWKBAI_RELAY_STATIC=ON links ENet and libsodium in (and, on Linux, the C++ runtime): a
-# program to copy to a server that lacks those packages (.github/workflows/build-relay.yml)
+# program to copy to a server that lacks those packages (.github/workflows/build-relay.yml;
+# Ubuntu's libenet-dev has no libenet.a: it builds ENet from source, -DCMAKE_PREFIX_PATH)
 cmake_minimum_required(VERSION 3.16)
 if(NOT DEFINED PROJECT_NAME)
   project(wkbai_relay C CXX)
