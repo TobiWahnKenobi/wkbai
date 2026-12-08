@@ -26,6 +26,7 @@
 #include <cmath>
 #include <iterator>
 #include <string>
+#include <vector>
 
 using namespace Diligent;
 
@@ -1043,16 +1044,46 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 // would show through and disagree with the real ones): single scattering in a planet's
 // atmosphere, Rayleigh and Mie with exponential densities (8 and 1.2 km scale heights), 8 steps
 // along the view and 4 towards the sun, tone-mapped to 0-1; the sun's disc through the air.
-// SkyLightFromPhysical (DiligentSkyRenderer.cpp) is the same on the CPU, for the sky light.
+// The Physical model adds the light scattered more than once (atmMultiScatter) and the eye's
+// adaptation (AtmExposure). PhysicalSkyCpu (below) is the same on the CPU, for the haze's
+// horizon, the reflections and the sky light.
 static const float ATM_EARTH = 6360, ATM_TOP = 6420;
 static const float3 ATM_RAYLEIGH = float3(5.8e-3, 13.5e-3, 33.1e-3);
 static const float ATM_MIE = 21e-3;
 // ozone's absorption (its Chappuis band: orange and red), in a layer round 25 km: the deep blue
-// overhead at sunset and in the twilight
-static const float3 ATM_OZONE = float3(0.65e-3, 1.881e-3, 0.085e-3);
+// overhead at sunset and in the twilight (Hulburt 1953: ozone, not Rayleigh, makes most of the
+// twilight's blue). Red at the screen's red, about 610 nm, near the band's peak at 603 nm, half
+// as much again as at 550 nm (green): at 680 nm, a fifth of that, the twilight sky stood lilac
+// and grey, the play test of 2026-12-08; the Physical model only, as AtmMultiScatterLut's.
+static const float3 ATM_OZONE = float3(3.0e-3, 1.881e-3, 0.085e-3);
 float OzoneDensity(float h)
 {
 	return max(0, 1 - abs(h - 25) / 15);
+}
+
+// The light scattered twice and more (the Physical model), per unit of scattering, for a
+// sun of 1 (AtmMultiScatterLut on the CPU): u the height (0-60 km), v the sun's cosine to the
+// zenith there (-1..1). Paler and bluer than the single scattering; it lights the sky in the
+// earth's shadow after sunset, which single scattering leaves black.
+Texture2D atmMultiScatter;
+
+// The eye's adaptation to the physical sky's brightness by the sun's height (sy, its sine):
+// ln of the sky's mean brightness away from the sun at 60 degrees over that at sy (single and
+// multiple scattering, worked out once offline from this model), 0 at and above 60. Dawn and
+// dusk are 10 to 100 times dimmer than noon and look lit, not dark (the play test of
+// 2026-12-08: a navy sky at sunset); taken in full (ATM_ADAPT) up to 80 times, about 3
+// degrees under the horizon, after which the sky darkens into the night. ATM_DAY: the day's
+// exposure, the multiple scattering's added light taken back (the noon sky as before).
+static const float ATM_DAY = 0.6, ATM_ADAPT = 1.0, ATM_MAX_GAIN = 80;
+static const float ATM_EXP_Y[13] = { -0.0872, -0.0698, -0.0523, -0.0349, -0.0175, 0, 0.0175, 0.0349, 0.0872, 0.1736, 0.342, 0.5, 0.866 };
+static const float ATM_EXP_L[13] = { 6.31, 4.98, 4.07, 3.36, 2.67, 2.157, 1.768, 1.488, 0.993, 0.652, 0.389, 0.255, 0 };
+float AtmExposure(float sy)
+{
+	float l = sy <= ATM_EXP_Y[0] ? ATM_EXP_L[0] : 0;
+	[unroll] for (int i = 0; i < 12; i++)
+		if (sy > ATM_EXP_Y[i] && sy <= ATM_EXP_Y[i + 1])
+			l = lerp(ATM_EXP_L[i], ATM_EXP_L[i + 1], (sy - ATM_EXP_Y[i]) / (ATM_EXP_Y[i + 1] - ATM_EXP_Y[i]));
+	return ATM_DAY * exp(min(l * ATM_ADAPT, log(ATM_MAX_GAIN)));
 }
 
 float AtmTop(float3 o, float3 d)
@@ -1067,9 +1098,9 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	float3 o = float3(0, ATM_EARTH + 0.3, 0);
 	float len = AtmTop(o, rd);
 	float odR = 0, odM = 0, odO = 0;
-	float3 sumR = 0, sumM = 0;
+	float3 sumR = 0, sumM = 0, sumMs = 0;
 	// RenderSettings::skyModel 1 (Physical): ozone, the earth's shadow, the samples denser near
-	// the eye; 0 (Normal) as before: evenly spaced, neither
+	// the eye, the multiple scattering and the exposure; 0 (Normal) as before: evenly spaced, none
 	const bool physical = SkyRight.w != 0;
 	[loop] for (int i = 0; i < 8; i++) {
 		// the samples denser near the eye (squared spacing): the low, dense air along the
@@ -1086,6 +1117,13 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		odR += dR;
 		odM += dM;
 		odO += dO;
+		// the light scattered more than once, here (also in the earth's shadow): by the height and
+		// the sun's height over the horizon here, through the air back to the eye
+		if (physical) {
+			float2 uv = float2(h / (ATM_TOP - ATM_EARTH), dot(p, sun) / (h + ATM_EARTH) * 0.5 + 0.5);
+			float3 psi = atmMultiScatter.SampleLevel(skySampler, uv, 0).rgb;
+			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * dM) * exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
+		}
 		// the earth's shadow: no sunlight where the ground stands between the air and the sun
 		// (after sunset the shadow rises opposite it, the pink band of the lit air above)
 		float b = dot(p, sun), cc = dot(p, p) - ATM_EARTH * ATM_EARTH;
@@ -1109,27 +1147,13 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	float pR = 0.0596831 * (1 + mu * mu);
 	float pM = 0.35 * 0.1193662 * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * pow(1 + g * g - 2 * g * mu, 1.5));
 	float3 c = 20 * (sumR * ATM_RAYLEIGH * pR + sumM * ATM_MIE * pM);
+	// (the Physical model: the light scattered more than once, isotropic, and the eye's
+	// adaptation; they replace the hand-tuned twilight blue and dawn glow of 2026-11-09, which
+	// stood dark navy at sunset)
+	if (physical)
+		c = (c + 20 * sumMs) * AtmExposure(sun.y);
 	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
 	c += trans * 30 * smoothstep(0.99985, 0.99996, mu);
-	// the twilight's blue (the Physical model): the light scattered more than once, which the
-	// single scattering above leaves out (in the earth's shadow the sky went black at once, a night
-	// sky with the sun just under the horizon, the play test of 2026-11-09): azure on the sun's
-	// side, dimmer away from it, from the sun 6 degrees up until it is 11 under the horizon
-	if (physical) {
-		float tw = saturate((sun.y + 0.2) / 0.18) * (1 - smoothstep(-0.02, 0.05, sun.y));
-		float2 hd = rd.xz, hs = sun.xz;
-		float side = (dot(hd, hd) > 1e-8 && dot(hs, hs) > 1e-8) ? dot(normalize(hd), normalize(hs)) * 0.5 + 0.5 : 0.5;
-		// (towards the sun the low sky keeps its warm glow: the blue mostly higher up there; the
-		// grey-lavender sunrise, the play test of 2026-11-09)
-		float up = lerp(1, smoothstep(0.0, 0.45, rd.y), side * side);
-		c += float3(0.1, 0.24, 0.52) * tw * lerp(0.6, 1, side) * up * (1.2 - 0.4 * rd.y);
-		// dawn's and dusk's glow on the horizon round the sun's bearing: the lit high air beyond
-		// the earth's shadow, which the few samples miss (before sunrise the sky towards the sun
-		// stood dark navy, the SUNRISE save of 2026-11-09): from the sun 8 degrees under the
-		// horizon, gone by 7 up
-		float dawn = saturate((sun.y + 0.21) / 0.14) * (1 - smoothstep(0.03, 0.12, sun.y));
-		c += float3(0.9, 0.42, 0.12) * dawn * pow(side, 4) * exp(-rd.y * 9) * 1.1;
-	}
 	return 1 - exp(-c * 1.2);
 }
 
@@ -1353,10 +1377,163 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 }
 )---";
 
+// The physical sky's air (the sky shader's ATM_*): the ozone's red at the screen's red with the
+// Physical model, at 680 nm (as before 2026-12-08) with the Normal one
+static const float ATM_EARTH_KM = 6360, ATM_TOP_KM = 6420, ATM_RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, ATM_MIE_S = 21e-3f;
+static const float ATM_OZONE_PHYSICAL[3] = { 3.0e-3f, 1.881e-3f, 0.085e-3f }, ATM_OZONE_NORMAL[3] = { 0.65e-3f, 1.881e-3f, 0.085e-3f };
+static float AtmOzone(float h) { return std::max(0.0f, 1 - std::abs(h - 25) / 15); }
+// the distance from o (km from the planet's centre) along unit v to the atmosphere's top
+static float AtmTopCpu(const Vector3& o, const Vector3& v)
+{
+	const float b = o.dot(v), c = o.dot(o) - ATM_TOP_KM * ATM_TOP_KM;
+	return -b + std::sqrt(std::max(b * b - c, 0.0f));
+}
+
+// The Physical sky model's light scattered twice and more (the shader's atmMultiScatter): the
+// 32 x 32 table of Hillaire's "A Scalable and Production Ready Sky and Atmosphere Rendering
+// Technique" (EGSR 2020, section 5.5), written here from the paper, by the height (0-60 km, at
+// the texels' middles) and the sun's cosine to the zenith (-1..1). At each point: the second
+// order light from 64 directions over the sphere (the sun's single scattering towards it along
+// each, isotropic, and the ground's light, albedo 0.3, where the direction meets it), times
+// 1 / (1 - f), f the share of light scattered again (the higher orders as a geometric series).
+// The air doesn't change, so once for the run (about 0.1 s, at the first level); rgba, a 0.
+static const int ATM_MS_N = 32;
+static const float* AtmMultiScatterLut()
+{
+	static const std::vector<float> lut = [] {
+		const auto t0 = std::chrono::steady_clock::now();
+		const float* OZONE = ATM_OZONE_PHYSICAL;
+		// (r, m: the Rayleigh and Mie densities there, for the scattering)
+		auto extinction = [&](float h, float e[3], float* r = nullptr, float* m = nullptr) {
+			h = std::max(h, 0.0f);
+			const float dr = std::exp(-h / 8), dm = std::exp(-h / 1.2f), o = AtmOzone(h);
+			for (int c = 0; c < 3; c++)
+				e[c] = ATM_RAY[c] * dr + ATM_MIE_S * 1.1f * dm + OZONE[c] * o;
+			if (r) *r = dr;
+			if (m) *m = dm;
+		};
+		// the sun's light to the top from a height (rows) at a cosine to the zenith (columns,
+		// -1..1), 0 behind the ground
+		const int TN = 64;
+		std::vector<float> trans(TN * TN * 3);
+		for (int i = 0; i < TN; i++)
+			for (int j = 0; j < TN; j++) {
+				const float h = (ATM_TOP_KM - ATM_EARTH_KM) * i / (TN - 1), mu = -1 + 2.0f * j / (TN - 1);
+				const Vector3 p(0, ATM_EARTH_KM + h, 0), s(std::sqrt(std::max(0.0f, 1 - mu * mu)), mu, 0);
+				const float b = p.dot(s), cg = p.dot(p) - ATM_EARTH_KM * ATM_EARTH_KM;
+				float* t = &trans[(i * TN + j) * 3];
+				if (b < 0 && b * b > cg) {
+					t[0] = t[1] = t[2] = 0;
+					continue;
+				}
+				const float len = AtmTopCpu(p, s), dl = len / 40;
+				float od[3] = {}, e[3];
+				for (int k = 0; k < 40; k++) {
+					extinction((p + s * ((k + 0.5f) * dl)).len3() - ATM_EARTH_KM, e);
+					for (int c = 0; c < 3; c++)
+						od[c] += e[c] * dl;
+				}
+				for (int c = 0; c < 3; c++)
+					t[c] = std::exp(-od[c]);
+			}
+		auto sunAt = [&](float h, float mu, float out[3]) {
+			const float x = std::clamp(h / (ATM_TOP_KM - ATM_EARTH_KM), 0.0f, 1.0f) * (TN - 1), y = std::clamp(mu * 0.5f + 0.5f, 0.0f, 1.0f) * (TN - 1);
+			const int x0 = std::min((int)x, TN - 2), y0 = std::min((int)y, TN - 2);
+			const float fx = x - x0, fy = y - y0;
+			for (int c = 0; c < 3; c++) {
+				auto at = [&](int i, int j) { return trans[(i * TN + j) * 3 + c]; };
+				out[c] = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+			}
+		};
+		const int DIRS = 8, STEPS = 20;
+		const float ALBEDO = 0.3f, PI_F = 3.14159265f;
+		std::vector<float> out(ATM_MS_N * ATM_MS_N * 4, 0.0f);
+		for (int i = 0; i < ATM_MS_N; i++) // the height
+			for (int j = 0; j < ATM_MS_N; j++) { // the sun
+				const float h = (i + 0.5f) / ATM_MS_N * (ATM_TOP_KM - ATM_EARTH_KM), mu = (j + 0.5f) / ATM_MS_N * 2 - 1;
+				const Vector3 p(0, ATM_EARTH_KM + h, 0), s(std::sqrt(std::max(0.0f, 1 - mu * mu)), mu, 0);
+				float second[3] = {}, again[3] = {};
+				// (stratified, uniform over the sphere; the sun in the plane z = 0, so the directions
+				// at -ph give the same as at ph: half of them, counted twice)
+				for (int d = 0; d < DIRS * DIRS / 2; d++) {
+					const float cz = 1 - 2 * ((d / (DIRS / 2)) + 0.5f) / DIRS, ph = 2 * PI_F * ((d % (DIRS / 2)) + 0.5f) / DIRS, sz = std::sqrt(1 - cz * cz);
+					const Vector3 w(sz * std::cos(ph), cz, sz * std::sin(ph));
+					const float b = p.dot(w), cg = p.dot(p) - ATM_EARTH_KM * ATM_EARTH_KM, disc = b * b - cg;
+					const float tg = disc > 0 ? -b - std::sqrt(disc) : -1.0f;
+					const bool ground = tg > 0;
+					const float len = ground ? tg : AtmTopCpu(p, w), dt = len / STEPS;
+					float T[3] = { 1, 1, 1 };
+					for (int k = 0; k < STEPS; k++) {
+						const Vector3 q = p + w * ((k + 0.5f) * dt);
+						const float r = q.len3(), hq = r - ATM_EARTH_KM;
+						float e[3], ts[3], sr, sm;
+						extinction(hq, e, &sr, &sm);
+						sunAt(hq, q.dot(s) / r, ts);
+						for (int c = 0; c < 3; c++) {
+							const float sc = ATM_RAY[c] * sr + ATM_MIE_S * sm;
+							const float step = std::exp(-e[c] * dt);
+							const float integ = sc * (1 - step) / std::max(e[c], 1e-9f); // (over the step, exactly)
+							second[c] += T[c] * integ * ts[c] / (4 * PI_F);
+							again[c] += T[c] * integ;
+							T[c] *= step;
+						}
+					}
+					if (ground) {
+						const Vector3 g = p + w * tg, n = g.normal();
+						const float ndl = std::max(n.dot(s), 0.0f);
+						float ts[3];
+						sunAt(0, n.dot(s), ts);
+						for (int c = 0; c < 3; c++)
+							second[c] += T[c] * ts[c] * ndl * ALBEDO / PI_F;
+					}
+				}
+				float* o = &out[(i * ATM_MS_N + j) * 4];
+				for (int c = 0; c < 3; c++) {
+					const float n = (float)(DIRS * DIRS / 2);
+					o[c] = (second[c] / n) / (1 - std::min(again[c] / n, 0.99f));
+				}
+			}
+		const float* g = &out[(ATM_MS_N - 1) * 4]; // (the ground, the sun overhead)
+		printf("Sky: the multiple scattering's table in %.1f ms (at the ground, the sun overhead: %.4f %.4f %.4f)\n",
+			std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count(), g[0], g[1], g[2]);
+		return out;
+	}();
+	return lut.data();
+}
+
+// the table at a height (km) and the sun's cosine to the zenith there, as the shader samples it
+// (bilinear between the texels' middles, clamped at the edges)
+static void AtmMultiScatterAt(float h, float mu, float out[3])
+{
+	const float* lut = AtmMultiScatterLut();
+	const float x = std::clamp(h / (ATM_TOP_KM - ATM_EARTH_KM) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
+	const float y = std::clamp((mu * 0.5f + 0.5f) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
+	const int x0 = std::min((int)x, ATM_MS_N - 2), y0 = std::min((int)y, ATM_MS_N - 2);
+	const float fx = x - x0, fy = y - y0;
+	for (int c = 0; c < 3; c++) {
+		auto at = [&](int i, int j) { return lut[(i * ATM_MS_N + j) * 4 + c]; };
+		out[c] = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+	}
+}
+
+// the sky shader's AtmExposure (the Physical model)
+static float AtmExposureCpu(float sy)
+{
+	static const float Y[13] = { -0.0872f, -0.0698f, -0.0523f, -0.0349f, -0.0175f, 0, 0.0175f, 0.0349f, 0.0872f, 0.1736f, 0.342f, 0.5f, 0.866f };
+	static const float L[13] = { 6.31f, 4.98f, 4.07f, 3.36f, 2.67f, 2.157f, 1.768f, 1.488f, 0.993f, 0.652f, 0.389f, 0.255f, 0 };
+	const float DAY = 0.6f, ADAPT = 1.0f, MAX_GAIN = 80;
+	float l = sy <= Y[0] ? L[0] : 0;
+	for (int i = 0; i < 12; i++)
+		if (sy > Y[i] && sy <= Y[i + 1])
+			l = L[i] + (L[i + 1] - L[i]) * (sy - Y[i]) / (Y[i + 1] - Y[i]);
+	return DAY * std::exp(std::min(l * ADAPT, std::log(MAX_GAIN)));
+}
+
 // The sun's light through the air from the eye towards it (the Physical model's: ozone too)
 static void SunTransmittanceCpu(const Vector3& sun, float out[3])
 {
-	const float EARTH = 6360, TOP = 6420, RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, MIE = 21e-3f, OZONE[3] = { 0.65e-3f, 1.881e-3f, 0.085e-3f };
+	const float EARTH = 6360, TOP = 6420, RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, MIE = 21e-3f;
+	const float* OZONE = g_renderSettings.skyModel >= 1 ? ATM_OZONE_PHYSICAL : ATM_OZONE_NORMAL;
 	const Vector3 d = Vector3(sun.x, std::max(sun.y, 0.0f), sun.z).normal();
 	const Vector3 o(0, EARTH + 0.3f, 0);
 	const float b = o.dot(d), c = o.dot(o) - TOP * TOP;
@@ -1379,16 +1556,13 @@ static void SunTransmittanceCpu(const Vector3& sun, float out[3])
 static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
 {
 	const bool physical = g_renderSettings.skyModel >= 1; // (as the shader's SkyRight.w)
-	const float EARTH = 6360, TOP = 6420, RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, MIE = 21e-3f, OZONE[3] = { 0.65e-3f, 1.881e-3f, 0.085e-3f };
-	auto ozone = [](float h) { return std::max(0.0f, 1 - std::abs(h - 25) / 15); };
+	const float EARTH = ATM_EARTH_KM, MIE = ATM_MIE_S;
+	const float* RAY = ATM_RAY;
+	const float* OZONE = ATM_OZONE_PHYSICAL; // (only with the Physical model)
 	const Vector3 d = Vector3(dIn.x, std::max(dIn.y, 0.0f), dIn.z).normal();
-	auto top = [&](const Vector3& o, const Vector3& v) {
-		const float b = o.dot(v), c = o.dot(o) - TOP * TOP;
-		return -b + std::sqrt(std::max(b * b - c, 0.0f));
-	};
 	const Vector3 o(0, EARTH + 0.3f, 0);
-	const float len = top(o, d);
-	float odR = 0, odM = 0, odO = 0, sumR[3] = {}, sumM[3] = {};
+	const float len = AtmTopCpu(o, d);
+	float odR = 0, odM = 0, odO = 0, sumR[3] = {}, sumM[3] = {}, sumMs[3] = {};
 	for (int i = 0; i < 8; i++) {
 		const float u0 = physical ? i / 8.0f : std::sqrt(i / 8.0f), u1 = physical ? (i + 1) / 8.0f : std::sqrt((i + 1) / 8.0f);
 		const float ds = len * (u1 * u1 - u0 * u0);
@@ -1397,17 +1571,23 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
 		const float dR = std::exp(-h / 8) * ds, dM = std::exp(-h / 1.2f) * ds;
 		odR += dR;
 		odM += dM;
-		odO += physical ? ozone(h) * ds : 0.0f;
+		odO += physical ? AtmOzone(h) * ds : 0.0f;
+		if (physical) { // the light scattered more than once (as the shader's)
+			float psi[3];
+			AtmMultiScatterAt(h, p.dot(sun) / (h + EARTH), psi);
+			for (int c = 0; c < 3; c++)
+				sumMs[c] += psi[c] * (RAY[c] * dR + MIE * dM) * std::exp(-(RAY[c] * odR + MIE * 1.1f * odM + OZONE[c] * odO));
+		}
 		const float b = p.dot(sun), cc = p.dot(p) - EARTH * EARTH;
 		if (physical && b < 0 && b * b > cc)
 			continue; // in the earth's shadow
-		const float dl = top(p, sun) / 4;
+		const float dl = AtmTopCpu(p, sun) / 4;
 		float lR = 0, lM = 0, lO = 0;
 		for (int j = 0; j < 4; j++) {
 			const float hl = (p + sun * ((j + 0.5f) * dl)).len3() - EARTH;
 			lR += std::exp(-hl / 8) * dl;
 			lM += std::exp(-hl / 1.2f) * dl;
-			lO += physical ? ozone(hl) * dl : 0.0f;
+			lO += physical ? AtmOzone(hl) * dl : 0.0f;
 		}
 		for (int c = 0; c < 3; c++) {
 			const float att = std::exp(-(RAY[c] * (odR + lR) + MIE * 1.1f * (odM + lM) + OZONE[c] * (odO + lO)));
@@ -1418,24 +1598,9 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
 	const float mu = d.dot(sun), g = 0.83f; // (as PhysicalSky's)
 	const float pR = 0.0596831f * (1 + mu * mu);
 	const float pM = 0.35f * 0.1193662f * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * std::pow(1 + g * g - 2 * g * mu, 1.5f));
-	// the twilight's blue (as the shader's)
-	float twilight[3] = {};
-	if (physical) {
-		const float rise = std::clamp((sun.y + 0.02f) / 0.07f, 0.0f, 1.0f);
-		const float tw = std::clamp((sun.y + 0.2f) / 0.18f, 0.0f, 1.0f) * (1 - rise * rise * (3 - 2 * rise));
-		const float hd = std::sqrt(d.x * d.x + d.z * d.z), hs = std::sqrt(sun.x * sun.x + sun.z * sun.z);
-		const float side = (hd > 1e-4f && hs > 1e-4f) ? (d.x * sun.x + d.z * sun.z) / (hd * hs) * 0.5f + 0.5f : 0.5f;
-		const float t = std::clamp(d.y / 0.45f, 0.0f, 1.0f), up = 1 + (t * t * (3 - 2 * t) - 1) * side * side;
-		const float k = tw * (0.6f + 0.4f * side) * up * (1.2f - 0.4f * d.y);
-		const float blue[3] = { 0.1f, 0.24f, 0.52f }, warm[3] = { 0.9f, 0.42f, 0.12f };
-		const float r = std::clamp((sun.y - 0.03f) / 0.09f, 0.0f, 1.0f);
-		const float dawn = std::clamp((sun.y + 0.21f) / 0.14f, 0.0f, 1.0f) * (1 - r * r * (3 - 2 * r));
-		const float g = dawn * side * side * side * side * std::exp(-d.y * 9) * 1.1f;
-		for (int c = 0; c < 3; c++)
-			twilight[c] = blue[c] * k + warm[c] * g;
-	}
+	const float exposure = physical ? AtmExposureCpu(sun.y) : 1.0f;
 	for (int c = 0; c < 3; c++)
-		out[c] = 1 - std::exp(-(20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM) + twilight[c]) * 1.2f);
+		out[c] = 1 - std::exp(-20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM + sumMs[c]) * exposure * 1.2f);
 }
 
 struct DiligentSkyRenderer::Impl {
@@ -1468,6 +1633,7 @@ struct DiligentSkyRenderer::Impl {
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
+	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
 	bool loaded = false;
 };
 
@@ -1562,6 +1728,22 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	for (const char* name : texNames)
 		resources.push_back({ SHADER_TYPE_PIXEL, name, 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC });
 	resources.push_back({ SHADER_TYPE_PIXEL, "tClouds", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE });
+	resources.push_back({ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC });
+	{
+		// the Physical sky model's multiple scattering (both pipelines: PS_Clouds' sky behind the clouds too)
+		TextureDesc td;
+		td.Name = "Sky multiple scattering";
+		td.Type = RESOURCE_DIM_TEX_2D;
+		td.Width = td.Height = ATM_MS_N;
+		td.Format = TEX_FORMAT_RGBA32_FLOAT;
+		td.BindFlags = BIND_SHADER_RESOURCE;
+		td.Usage = USAGE_IMMUTABLE;
+		TextureSubResData sub(AtmMultiScatterLut(), ATM_MS_N * 4 * sizeof(float));
+		TextureData data(&sub, 1);
+		device->CreateTexture(td, &data, &_impl->multiScatter);
+		if (!_impl->multiScatter)
+			ferr("Diligent: could not create the sky's multiple scattering table.");
+	}
 	SamplerDesc sampler;
 	sampler.AddressU = sampler.AddressV = sampler.AddressW = TEXTURE_ADDRESS_CLAMP;
 	SamplerDesc noiseSampler;
@@ -1588,6 +1770,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudDetail")->Set(_impl->dgfx->shadows.cloudDetail->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	for (int i = 0; i < 6; i++)
 		_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, texNames[i])->Set(_impl->dgfx->GetTextureView(_impl->faces[i]));
+	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 
 	const std::string source = std::string(g_cloudShaderCode) + skyShaderCode;
 	auto createShader = [&](SHADER_TYPE type, const char* entryPoint) {
@@ -1618,6 +1801,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 			{ SHADER_TYPE_PIXEL, "cloudDetail", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudGround", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "cloudWaterTex", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+			{ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		};
 		PipelineResourceSignatureDesc cs;
 		cs.Name = "Sky clouds";
@@ -1634,6 +1818,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(_impl->dgfx->shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudShape")->Set(_impl->dgfx->shadows.cloudShape->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudDetail")->Set(_impl->dgfx->shadows.cloudDetail->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		RefCntAutoPtr<IShader> cps = createShader(SHADER_TYPE_PIXEL, "PS_Clouds");
 		GraphicsPipelineStateCreateInfo cci;
 		cci.PSODesc.Name = "Sky clouds";
