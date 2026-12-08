@@ -2339,7 +2339,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// run's raise)
 	std::vector<float> lakeOn;
 	std::vector<float> lakeTiles; // (per tile the level of the lake flooding it, else below -1e29)
-	auto floodLakes = [&]() {
+	// dams (optional): the game's outlet dams (Terrain::floodfillWater): a river's course as points
+	// with their water levels and half width; where it drops below a lake's level less 0.25 m, the
+	// tiles in a half disc downstream (radius 4 half widths + 10 m, from 2.5 m upstream) stay dry
+	struct DamWay { std::vector<V2> c; std::vector<float> level; float hw; };
+	auto floodLakes = [&](const std::vector<DamWay>* dams = nullptr) {
 		lakeOn.assign(g.v.size(), -1e30f);
 		std::vector<std::array<float, 3>> points; // vertex x, z, level
 		if (hasSea) {
@@ -2376,6 +2380,24 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			auto q = [&](float v) { return std::round(v / m.scale * 256.0f) / 256.0f * m.scale; };
 			auto lowest = [&](int x, int z) { return std::min({ q(g.at(x, z)), q(g.at(x + 1, z)), q(g.at(x, z + 1)), q(g.at(x + 1, z + 1)) }); };
 			if (lowest(sx, sz) >= L || tileLake[(size_t)sz * m.W + sx] >= L) continue;
+			struct Dam { V2 p, d; float r; };
+			std::vector<Dam> damsL;
+			if (dams)
+				for (const DamWay& dw : *dams)
+					for (size_t i = 1; i < dw.c.size() && i < dw.level.size(); i++) {
+						const float a = dw.level[i - 1], b = dw.level[i], below = L - 0.25f;
+						if (!(a >= below && b < below)) continue;
+						const float t = a > b ? (a - below) / (a - b) : 0.0f;
+						damsL.push_back({ dw.c[i - 1] + (dw.c[i] - dw.c[i - 1]) * t, Norm(dw.c[i] - dw.c[i - 1]), dw.hw * 4.0f + 10.0f });
+					}
+			auto dammed = [&](int tx, int tz) {
+				const V2 c = (m.pos(tx, tz) + m.pos(tx + 1, tz + 1)) * 0.5f;
+				for (const Dam& d : damsL) {
+					const V2 o = c - d.p;
+					if (Dot(o, o) <= d.r * d.r && Dot(o, d.d) >= -2.5f) return true;
+				}
+				return false;
+			};
 			std::vector<int> queue = { sz * m.W + sx };
 			tileLake[queue[0]] = L;
 			for (size_t qi = 0; qi < queue.size(); qi++) {
@@ -2386,6 +2408,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (n[0] < 0 || n[1] < 0 || n[0] >= m.W || n[1] >= m.H) continue;
 					const size_t t = (size_t)n[1] * m.W + n[0];
 					if (tileLake[t] >= L || std::min(q(g.at(n[2], n[3])), q(g.at(n[4], n[5]))) >= L) continue;
+					if (!damsL.empty() && dammed(n[0], n[1])) continue;
 					tileLake[t] = L;
 					queue.push_back((int)t);
 				}
@@ -3200,6 +3223,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		for (int z = 0; z < gh; z++)
 			for (int x = 0; x < gw; x++) {
 				const size_t k = (size_t)z * gw + x;
+				if (nd[k] <= nw[k] + 2.5f) streamBand[k] = nd[k] <= nw[k] ? 1 : 2; // (1 the channel, 2 its edge)
 				if (nd[k] > 1e29f || onLakeStretch[k]) continue;
 				if (!lakeOn.empty() && lakeOn[k] > -1e29f) continue;
 				if (hasSea && g.v[k] <= sea + 0.01f) continue;
@@ -3215,7 +3239,6 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				// channel within 2.5 m of the top carved 0.2 m under the top's level (the sea fall's lip
 				// had stood 0.5-1.9 m over its water, a pale strip beside the sheet: clear 14).
 				if (nd[k] <= nw[k] + 2.5f) {
-					streamBand[k] = 1;
 					if (ngrad[k] < 1.0f) {
 						if (nd[k] <= nw[k]) {
 							const float want = ns[k] - 0.2f;
@@ -3331,13 +3354,18 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	}
 	// The lakes' shores (not the sea's): a corner under a lake's level on a tile beside the lake that
 	// the lake doesn't flood (the game floods tile to tile across an edge with a corner under the
-	// level) raised 0.05 m over the level, at most 1.5 m; the shore's rings had shown it as pale
+	// level) raised 0.05 m over the level, at most 3 m; the shore's rings had shown it as pale
 	// shelves with notches beyond the water (play test 16 of 17.9, clear 4, at a lake's mouth).
-	// Never a corner of the lake's own tiles, nor within a river's drawn band (the river meets the
+	// Never a corner of the lake's own tiles, nor in a river's channel (its half width; the river meets the
 	// lake there at its level).
 	json lakeShelvesJ;
+	// (flooded with the game's outlet dams: at a lake's outlet the game stops the lake in a half disc
+	// below where the river falls under its level, and the sand there under the level, beside the
+	// lake's water, had shown as the shelves; raised, it is the lake's rim round the outlet)
 	if (!wet.empty()) {
-		floodLakes();
+		std::vector<DamWay> damWays;
+		for (const WetWay& ww : wetWays) damWays.push_back({ ww.c, ww.level, ww.width * 0.5f });
+		floodLakes(&damWays);
 		int shelf = 0;
 		for (int z = 0; z < m.H; z++)
 			for (int x = 0; x < m.W; x++) {
@@ -3351,8 +3379,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				if (L < -1e29f || (hasSea && std::abs(L - sea) < 0.01f)) continue;
 				for (int c = 0; c < 4; c++) {
 					const size_t k = (size_t)(z + (c >> 1)) * m.gw() + x + (c & 1);
-					if (g.v[k] >= L + 0.02f || lakeOn[k] > -1e29f || (!streamBand.empty() && streamBand[k])) continue;
-					if (L + 0.05f - g.v[k] > 1.5f) continue;
+					if (g.v[k] >= L + 0.02f || lakeOn[k] > -1e29f || (!streamBand.empty() && streamBand[k] == 1)) continue;
+					if (L + 0.05f - g.v[k] > 3.0f) continue;
 					g.v[k] = L + 0.05f;
 					shelf++;
 				}
