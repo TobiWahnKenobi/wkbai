@@ -18,6 +18,7 @@
 #include "../client.h"
 #include "../network.h"
 #include <SDL3/SDL_timer.h>
+#include <filesystem>
 #include "ClientInterface.h"
 #include "ServerDebugger.h"
 #include "../SoundPlayer.h"
@@ -1154,11 +1155,23 @@ void QuickStartMenu::launchGame()
 				netHandle();
 				joinRunningGame();
 				// test runs: "lobbyTest": { ..., "leaveAtStep": n } the host leaves its lockstep game
-				// (Exit to Main Menu) once it is at step n
-				if (static const uint32_t leaveAt = g_settings.value("lobbyTest", nlohmann::json::object()).value("leaveAtStep", 0u);
-					leaveAt && server->lockNet && server->lockNet->host && server->lockNet->step >= leaveAt && cliui.leaveAction.empty()) {
-					printf("Lobby test: the host leaves the game at step %u\n", server->lockNet->step);
-					cliui.leaveAction = "exit_to_menu";
+				// (Exit to Main Menu) once it is at step n; "leaveFile": path, once that file is there
+				// (a test that waits for something first, as a spectator watching)
+				static const nlohmann::json leaveTest = g_settings.value("lobbyTest", nlohmann::json::object());
+				static const uint32_t leaveAt = leaveTest.value("leaveAtStep", 0u);
+				static const std::string leaveFile = leaveTest.value("leaveFile", std::string());
+				static uint64_t leaveCheckAt = 0;
+				if (server->lockNet && server->lockNet->host && cliui.leaveAction.empty()) {
+					bool leave = leaveAt && server->lockNet->step >= leaveAt;
+					if (!leave && !leaveFile.empty() && SDL_GetTicks() >= leaveCheckAt) {
+						leaveCheckAt = SDL_GetTicks() + 500;
+						std::error_code ec;
+						leave = std::filesystem::exists(std::filesystem::u8path(leaveFile), ec);
+					}
+					if (leave) {
+						printf("Lobby test: the host leaves the game at step %u\n", server->lockNet->step);
+						cliui.leaveAction = "exit_to_menu";
+					}
 				}
 			}
 			if (!onServerUi)

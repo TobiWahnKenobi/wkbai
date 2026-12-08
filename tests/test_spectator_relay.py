@@ -16,7 +16,7 @@ watch through the relay.
     test_snapshot_refresh  the relay's base grown old (20 s of turns here, 5 minutes by default): a
                         spectator who comes gets it and the relay asks the host for a fresh
                         snapshot, which those who come later start from
-    test_end_flush      the host leaves (step 7500) while the relay holds 20 s: the rest goes to the relay at
+    test_end_flush      the host leaves (once watched) while the relay holds 20 s: the rest goes to the relay at
                         once, played out on time; the spectator sees the game to its end
     test_relay_dropped  the relay killed in the middle of the game and started again on its port:
                         the players play on, the host puts the game on it again (same id and
@@ -260,12 +260,13 @@ class SpectatorRelayTest(unittest.TestCase):
         print('\n  the relay started at step %d, a fresh snapshot at step %d' % (first[0], fresh))
 
     def test_end_flush(self):
-        # the host leaves at step 7500 while the relay holds the last 20 s: they go to the relay
-        # at once ('Q'), which plays them out on time; its spectators see the game to its end
-        # (7500: 2.5 minutes, as a spectator's first start in a new user folder takes one)
-        leave = 7500
+        # the host leaves once its spectator watches, while the relay holds the last 20 s: they go
+        # to the relay at once ('Q'), which plays them out on time; its spectators see the game to
+        # its end (the host leaves when the test writes leave_file: not at a fixed step, as a
+        # first start in a new user folder can take minutes, making the ground's transitions)
+        leave_file = Path(self.tmp) / 'host-leaves'
         relay, relay_port = self.relay('k3y')
-        host, guest, port, common = self.host_and_guest(relay_port, 'k3y', delay=20, host_test={'leaveAtStep': leave})
+        host, guest, port, common = self.host_and_guest(relay_port, 'k3y', delay=20, host_test={'leaveFile': str(leave_file)})
         ok = tm.wait_for(lambda: 'RELAY game testgame: the start at step' in relay.text() or 'RELAY game testgame: a snapshot at step' in relay.text(), 180)
         tail = '\n--- host\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
         self.assertTrue(ok, 'the relay got no game' + tail)
@@ -273,12 +274,12 @@ class SpectatorRelayTest(unittest.TestCase):
         watcher = self.start('Watcher', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame\t%s' % (relay_port, key), 'password': 'peek'}))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in watcher.text(), 'the spectator did not watch\n' + watcher.text()[-4000:] + tail)
-        self.assertNotIn('Lobby test: the host leaves', host.text(), 'the host left before its spectator watched: the test needs a later leaveAtStep')
+        leave_file.write_text('')
         ok = tm.wait_for(lambda: "RELAY host: the game's last" in host.text(), 240)
         h = host.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- relay\n' + relay.text()[-3000:] + '\n--- watcher\n' + watcher.text()[-3000:]
         self.assertTrue(ok, 'the host did not leave the relay' + tail)
-        self.assertIn('Lobby test: the host leaves the game at step', h, tail)
+        leave = int(re.search(r'Lobby test: the host leaves the game at step (\d+)', h).group(1))
         held = int(re.search(r"RELAY host: the game's last (\d+) packets sent to the relay", h).group(1))
         self.assertGreater(held, 50, tail)
         self.assertNotIn('the relay did not confirm', h, tail)
