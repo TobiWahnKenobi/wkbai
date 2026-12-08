@@ -917,11 +917,13 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// the smear's form by the kinds there: its length, how one-sided (a mares' tail: the
 			// head downwind, the tail trailing upwind), its hook, the tufts' size
 			float streakW = saturate(1 - types.x - types.y);
-			float L = lerp(lerp(700, 1000, types.x), 1500, types.y); // (a tuft 1-2 km at 8 km up: here 1600)
+			// (twice as long and as large as at first: the user's reference skies of 2026-12-08 show
+			// long bands right across the sky, not tufts; the anisotropic taps keep them smooth)
+			float L = lerp(lerp(1600, 2200, types.x), 3000, types.y); // (a tuft 1-2 km at 8 km up: here 1600)
 			float asym = types.x;
 			float hookSide = HighHash(floor((p + styleShift) / 9000)) > 0.5 ? 1 : -1;
 			float hook = types.x * 0.3 * hookSide;
-			float tuftScale = lerp(1, 2.2, types.y);
+			float tuftScale = lerp(1.8, 3.2, types.y);
 			const int N = q <= 0 ? 3 : q == 1 ? 5 : 8;
 			// the tufts' edge softer with the distance: past a few units a pixel the noise comes
 			// from mips whose texels are a few pixels wide, each a straight ramp, and the edge's
@@ -939,13 +941,14 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 				float2 ox = dpx + turn * dAng.x, oy = dpy + turn * dAng.y;
 				float n = HighNoiseLine(o + 1300, 560 * tuftScale, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * tuftScale, fp, ox, oy, dir, L / N) * 0.35;
 				// (the tufts' ends soft: a streak thins out along and across instead of stopping)
-				sum += w * smoothstep(0.4 - soft, 0.86 + soft, n);
+				// (lower: the bands cover most of a field, as in the reference skies)
+				sum += w * smoothstep(0.3 - soft, 0.8 + soft, n);
 				wsum += w;
 			}
 			float smear = sum / wsum;
 			// (the smear's thick parts reach full density sooner: firmer cores in the wide, soft
 			// fields, the user's reference skies of 2026-12-08)
-			float d = smoothstep(0.03, lerp(0.68, 0.5, types.y), smear);
+			float d = smoothstep(0.03, lerp(0.55, 0.42, types.y), smear);
 			// the fine fibres in it, along the wind
 			// (swayed by up to 500 units, from the sway's broad octaves: by 1300 from its fine ones
 			// the sway's slope passed the fibres' own and folded them into fingerprint loops, and in
@@ -961,12 +964,14 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// 2026-12-08: "the more firm ones are more cloudy in appearance"): where the smear
 			// is thick the fibres give way to soft billows (the altocumulus' cells, larger), a
 			// little shaded in their middles; the thin veil keeps its fibres
-			const float firm = smoothstep(0.45, 0.9, d) * (q <= 0 ? 0.6 : 1);
+			const float firm = smoothstep(0.35, 0.8, d) * (q <= 0 ? 0.6 : 1);
 			float billow = 0.5;
 			if (firm > 0.01)
 				billow = HighCell(p * 0.55 + 4100, 0.47 + CloudScale.w * 0.0005, fp * 0.55);
-			d *= lerp(lerp(0.3, 1.25, fine), lerp(0.55, 1.2, smoothstep(0.25, 0.75, billow)), firm);
-			float opacity = lerp(lerp(0.55, 0.65, types.x), 0.8, types.y) + 0.12 * firm;
+			// (the fibres combed through the thin parts and the edges, the cores smooth and bright,
+			// as in the reference photos: cirrus' cores are near opaque white, 0.9)
+			d *= lerp(lerp(0.4, 1.2, fine), lerp(0.75, 1.1, smoothstep(0.25, 0.75, billow)), firm);
+			float opacity = lerp(lerp(0.72, 0.8, types.x), 0.9, types.y) + 0.08 * firm;
 			// ripples (cirrocumulus, undulatus, billows): waves across the wind (140-320 units
 			// apart, bent), broken along their crests into small cells.
 			// The spacing goes from one of three fixed wavelengths to the next over the sky: a
@@ -999,10 +1004,10 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 				d = lerp(d, rip * smoothstep(0.02, 0.3, smear + 0.15), types.z);
 				opacity = lerp(opacity, 0.7, types.z);
 			}
-			d = saturate(d + 0.08) * regions; // (with the veil)
+			d = saturate(d + 0.12) * regions; // (with the veil)
 			float a = saturate(d * opacity * edgeOn) * exp(-t / 16000);
 			// thin ice: white, lit through towards the sun (a halo's glow), little shade
-			float3 c = sunLight * (0.66 + 0.4 * forward) * lerp(1, 0.9, d) + ambient * 0.6;
+			float3 c = sunLight * (0.84 + 0.4 * forward) * lerp(1, 0.92, d) + ambient * 0.6;
 			c *= lerp(1, 0.86 + 0.2 * billow, firm); // (the billows' relief)
 			colour = lerp(colour, c, a);
 		}
