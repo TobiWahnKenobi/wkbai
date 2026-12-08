@@ -2275,11 +2275,20 @@ void Test_SaveFormat()
 	std::map<uint32_t, std::string> straightState;
 	size_t savedObjects = 0;
 	float savedTime = 0.0f;
+	uint32_t namedPlayer = 0;
+	const std::string playerName = "J\xC3\xB6rg \xF0\x9F\x99\x82"; // "Jörg 🙂"
 	{
 		Server server;
 		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
 		g_settings["simSeed"] = 4242;
 		server.startLevel();
+		// a player named past ASCII and past U+FFFF (a surrogate pair in the save's UTF-16 codes)
+		for (const auto& [type, children] : server.getLevel()->children)
+			for (CommonGameObject* child : children)
+				if (!namedPlayer && child->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && child->blueprint->name != "Neutral") {
+					namedPlayer = child->id;
+					child->dyncast<ServerGameObject>()->setName(playerName);
+				}
 		const int chop = server.gameSet->commands.names.getIndex("Chop Tree");
 		std::vector<ServerGameObject*> peasants, trees;
 		auto find = [&](CommonGameObject* obj, auto& self) -> void {
@@ -2315,6 +2324,7 @@ void Test_SaveFormat()
 	check("world section", text.find("\nSECTION world 1 ") != std::string::npos && text.find("\nEND_SECTION world\n") != std::string::npos);
 	check("settings section", text.find("\nSECTION settings 1 ") != std::string::npos);
 	check("no side files", !exists(file + ".ai.txt") && !exists(file + ".env.txt") && !exists(file + ".paths.txt") && !exists(file + ".history.txt"));
+	check("player name as UTF-16", text.find("NAME 7 74 246 114 103 32 55357 56898\n") != std::string::npos);
 	printf("SAVEFMT file %zu bytes\n", text.size());
 
 	// loaded and played on for the same 30 s
@@ -2325,6 +2335,10 @@ void Test_SaveFormat()
 		WorldHash(server, nullptr, &loadedObjects);
 		check("objects loaded", loadedObjects == savedObjects);
 		check("time loaded", server.timeManager.currentTime == savedTime);
+		{
+			const ServerGameObject* p = server.findObject(namedPlayer);
+			check("player name loaded", namedPlayer && p && p->name == playerName);
+		}
 		StepServer(server, 1500);
 		std::map<uint32_t, Vector3> at;
 		const uint64_t loaded = WorldHash(server, &at);
