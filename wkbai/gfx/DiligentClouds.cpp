@@ -608,7 +608,10 @@ void CreateCloudResources(DiligentGfx* gfx)
 		printf("Cloud 3D noise made in %.0f ms\n", (SDL_GetTicksNS() - start) / 1e6);
 	}
 	constexpr int N = 256;
-	std::vector<uint8_t> pixels((size_t)N * N * 4);
+	// (16 bits a channel: the high clouds' smoothsteps steepen their noise up to 20 times, and
+	// 8 bits drew each of its 256 levels as a ring: concentric contour lines in the cirrus, the
+	// user's play test 17 of 17.9, 2026-12-08, in a heatwave's sky)
+	std::vector<uint16_t> pixels((size_t)N * N * 4);
 	for (int y = 0; y < N; y++)
 		for (int x = 0; x < N; x++) {
 			const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
@@ -619,24 +622,24 @@ void CreateCloudResources(DiligentGfx* gfx)
 			// the high clouds' noise: smooth gradient noise of 6 octaves from 4 cells, its contrast
 			// stretched (a plain Fbm keeps to 0.35-0.65), for their regions, warps and streaks
 			const float high = std::clamp(0.5f + (Fbm(u, v, 4, 6, 123) - 0.5f) * 2.2f, 0.0f, 1.0f);
-			uint8_t* p = &pixels[((size_t)y * N + x) * 4];
-			p[0] = (uint8_t)std::lround(std::clamp(base, 0.0f, 1.0f) * 255);
-			p[1] = (uint8_t)std::lround(detail * 255);
-			p[2] = (uint8_t)std::lround(cells * 255);
-			p[3] = (uint8_t)std::lround(high * 255);
+			uint16_t* p = &pixels[((size_t)y * N + x) * 4];
+			p[0] = (uint16_t)std::lround(std::clamp(base, 0.0f, 1.0f) * 65535);
+			p[1] = (uint16_t)std::lround(std::clamp(detail, 0.0f, 1.0f) * 65535);
+			p[2] = (uint16_t)std::lround(std::clamp(cells, 0.0f, 1.0f) * 65535);
+			p[3] = (uint16_t)std::lround(high * 65535);
 		}
 	TextureDesc desc;
 	desc.Name = "Cloud noise";
 	desc.Type = RESOURCE_DIM_TEX_2D;
 	desc.Width = desc.Height = N;
 	desc.MipLevels = 0;
-	desc.Format = TEX_FORMAT_RGBA8_UNORM;
+	desc.Format = TEX_FORMAT_RGBA16_UNORM;
 	desc.BindFlags = BIND_SHADER_RESOURCE | BIND_RENDER_TARGET;
 	desc.MiscFlags = MISC_TEXTURE_FLAG_GENERATE_MIPS;
 	device->CreateTexture(desc, nullptr, &env.cloudNoise);
 	if (!env.cloudNoise)
 		ferr("Diligent: could not create the cloud noise.");
-	TextureSubResData sub{ pixels.data(), (Uint64)N * 4 };
+	TextureSubResData sub{ pixels.data(), (Uint64)N * 8 };
 	gfx->ctx->UpdateTexture(env.cloudNoise, 0, 0, Box{ 0, (Uint32)N, 0, (Uint32)N }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	gfx->ctx->GenerateMips(env.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 

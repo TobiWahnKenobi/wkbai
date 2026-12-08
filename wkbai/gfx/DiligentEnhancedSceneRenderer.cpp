@@ -830,7 +830,9 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			// of it points down into the ground's dark colour)
 			const float3 wr = reflect(-wv, wn);
 			const float3 wrd = normalize(float3(wr.x, abs(wr.y) * 0.6 + 0.05, wr.z));
-			lit += EnvColour(wrd) * ((0.05 + 0.95 * pow(1 - wnv, 5)) * (input.Leaves.z > 0.5 ? 0.6 : 0.5) * FireLightCount.w * saturate(0.8 + 0.7 * wn.y) * occ) * input.Tint.rgb;
+			// (a tree's leaves half as much as before: "Leaves are a bit too shiny in the rain", the
+			// user's play test 17 of 17.9, 2026-12-08; a leaf's film is broken by its veins and hairs)
+			lit += EnvColour(wrd) * ((0.05 + 0.95 * pow(1 - wnv, 5)) * (input.Leaves.z > 0.5 ? 0.3 : 0.5) * FireLightCount.w * saturate(0.8 + 0.7 * wn.y) * occ) * input.Tint.rgb;
 		}
 		// (a tree's leaves lit from behind: as on the per-pixel path)
 		if (Foliage.x > 0) {
@@ -1041,7 +1043,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// have no wetness"); its leaves lit from behind (LeafThrough)
 	float3 tree = float3(0, 0, 0);
 	if (input.Leaves.z > 0.5 && FireLightCount.w > 0)
-		tree += sharp * (0.05 + 0.95 * pow(1 - nv, 5)) * 0.35 * FireLightCount.w * vis * occ;
+		tree += sharp * (0.05 + 0.95 * pow(1 - nv, 5)) * 0.18 * FireLightCount.w * vis * occ; // (half: play test 17)
 	// (the sun's shadow a quarter left: a crown seen against the light lies in its own shadow, the
 	// very leaves the light comes through; less deep in the crown, occ)
 	tree += LeafThrough(input, nFace, v, albedo, lerp(0.25, 1, rtSun) * occ * PomShadow * (gi ? input.Tint.a : 1));
