@@ -1842,7 +1842,15 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 						for (int vx = rx0; vx <= rx1; vx++) {
 							const size_t v = (size_t)vz * gw + vx;
 							if (fixedV[v]) continue;
-							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1;
+							// (a round patch with a ragged rim: the window's middle out to 0.75-1.1 of
+							// its half size, by a noise; a square patch, up to 17 vertices across after
+							// 8 rounds, had laid sand and rock squares 80 m wide with dead straight
+							// sides on the mountains, the user's play test 17: "you do produce
+							// quadratic patches")
+							const float cx = 0.5f * (x0 + x1), cz = 0.5f * (z0 + z1), half = 0.5f * (x1 - x0) + 0.5f;
+							const float rim = 0.75f + 0.35f * std::clamp(0.5f + 0.5f * Fbm(vx / 3.0f, vz / 3.0f, 2, seed ^ 0x70617463u), 0.0f, 1.0f);
+							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1
+								&& (std::hypot(vx - cx, vz - cz) <= std::max(1.0f, half * rim));
 							if (inner) { if (allowed(v, g)) vg[v] = (int16_t)g; }
 							else if (ring && L.dist[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g] > 1) {
 								const int nb = L.next[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g];
