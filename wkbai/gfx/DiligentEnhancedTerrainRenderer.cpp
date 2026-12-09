@@ -90,7 +90,7 @@ Texture2D<float> riverWidth; // and their half width
 // The rivulets over a lake's bed (BuildRivulets), 4 texels per tile: r the distance to the nearest
 // one / 4 m (1: none within 4 m), g 1 where the tile corner at the texel block's corner is a lake's
 // only (no river, no sea round it: VS_Lake, a dry spell)
-Texture2D<float2> rivuletTexture;
+Texture2D<float4> rivuletTexture; // (b, a: a sloped stream's course, CourseOutside: b * 12 - 4 m outside it, a 1 near one)
 Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
 // per tile corner: how far the water must rise before a flood can reach the flooded land there from
 // its river, over the lowest way across the land between (buildWaterMaps; 0 beside the river, 20
@@ -2948,6 +2948,15 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// ending in steps along the tiles, the user's play test 15 of 17.9, 2026-12-06: "Flood produces
 	// hard edges/staircases again!")
 	alpha = max(alpha, 0.6 * sloped * saturate(depth / 0.15) * FloodShore(input.Flood, depth, input.World));
+	// (a sloped stream only along its designed course, out over 0.75 to 2.25 m past its side: its
+	// tiles are wider than it, and a tile's spur beside a bend had shown as rapids standing out
+	// beside the stream, the user's play test 17 of 17.9, 2026-12-09: "rapids beside the stream";
+	// not under a flood, which drowns it, sloped 0 there)
+	{
+		const float4 cm = rivuletTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz);
+		if (cm.a > 0.5 && sloped > 0.01)
+			alpha *= 1 - sloped * smoothstep(0.75, 2.25, cm.b * 12 - 4);
+	}
 	// (out over the last metre to the waterline, measured across the ground, not down: where a sheet
 	// a metre deep ran into a steep bank or a dune, the waterline was a hard straight line, the play
 	// test 15 of 17.9, 2026-12-07: "a straight hard edge ... at one end of a rapids sheet"; the depth's
@@ -4451,6 +4460,49 @@ static bool FloodableTile(const Terrain* t, int x, int z, float level)
 {
 	return LowestDryCorner(t, x, z, level) > level - 3.0f;
 }
+// How far outside its designed course (the map's sloped waterways, WaterDesign) a point lies: the
+// distance to the nearest course's line less its half width, sampled on a grid of res points per
+// tile (centred: at the cells' middles, else at the tile corners, W * res + 1 of them), 1e30 more
+// than COURSE_NEAR metres from any. The tiles a stream's water stands on are wider than the stream
+// (a 4 m stream on 5 m tiles: two of them where it crosses a tile edge, a spur of one beside a
+// bend): its own course says where the stream is (the user, play test 17 of 17.9, 2026-12-08:
+// "You already HAVE the flow maps and path of the real river!! ... Use what you have").
+constexpr float COURSE_NEAR = 12.0f;
+static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred)
+{
+	const int GW = (int)t->width * res + (centred ? 0 : 1), GH = (int)t->height * res + (centred ? 0 : 1);
+	std::vector<float> out((size_t)GW * GH, 1e30f);
+	const WaterDesign* design = t->waterDesign.get();
+	if (!design)
+		return out;
+	const float edge = (float)t->edge, off = centred ? 0.5f : 0.0f;
+	for (const auto& way : design->waterways) {
+		if (!way.sloped())
+			continue;
+		const float hw = way.width * 0.5f;
+		for (size_t k = 0; k + 1 < way.points.size(); k++) {
+			const Vector3 &a = way.points[k], &b = way.points[k + 1];
+			const float r = hw + COURSE_NEAR;
+			const int x0 = std::max(0, (int)std::floor(((std::min(a.x, b.x) - r) / 5.0f + edge) * res - off));
+			const int x1 = std::min(GW - 1, (int)std::ceil(((std::max(a.x, b.x) + r) / 5.0f + edge) * res - off));
+			const int z0 = std::max(0, (int)std::floor(((std::min(a.z, b.z) - r) / 5.0f + edge) * res - off));
+			const int z1 = std::min(GH - 1, (int)std::ceil(((std::max(a.z, b.z) + r) / 5.0f + edge) * res - off));
+			const float ux = b.x - a.x, uz = b.z - a.z, len2 = std::max(ux * ux + uz * uz, 1e-6f);
+			for (int gz = z0; gz <= z1; gz++)
+				for (int gx = x0; gx <= x1; gx++) {
+					const float px = ((gx + off) / res - edge) * 5.0f, pz = ((gz + off) / res - edge) * 5.0f;
+					const float f = std::clamp(((px - a.x) * ux + (pz - a.z) * uz) / len2, 0.0f, 1.0f);
+					const float d = std::hypot(px - a.x - ux * f, pz - a.z - uz * f) - hw;
+					if (d < COURSE_NEAR) {
+						float& o = out[(size_t)gz * GW + gx];
+						o = std::min(o, d);
+					}
+				}
+		}
+	}
+	return out;
+}
+
 struct WaterPins {
 	const Terrain* terrain;
 	std::vector<uint8_t> drawn; // per tile: 1 water drawn on it (its own, a bank), 2 land that floods
@@ -4463,9 +4515,49 @@ struct WaterPins {
 	// per corner (z * (width + 1) + x): the highest level a water tile's quad gives it
 	// (PushWaterQuad), which the flood's quads take there (AddFloodWater)
 	mutable std::map<size_t, float> waterCorner;
+	// the corners on a fall's lip with water on both sides of them upstream (sorted): never pinned.
+	// Held under the ground beside the dry tile under the sheet, the stream's last tile had faded
+	// out short of the lip, a dry strip between the stream and the sheet's top, the user's play
+	// test 17 of 17.9, 2026-12-09: "gaps in the streams"
+	std::vector<std::pair<int, int>> freeLips;
+	// per corner: how far outside a sloped stream's designed course (CourseOutside). A corner of a
+	// sloped tile within a tile of the course is never pinned: the water's shader fades the stream
+	// out past its course's side, and held under the ground beside a dry tile, such a corner had
+	// pulled the stream's surface down under the ground's triangle from a bank, a dark notch of
+	// ground in the stream, the user's play test 17 of 17.9, 2026-12-09 ("A staircase edge, and
+	// rapids beside the stream")
+	std::vector<float> courseOut;
+	void freeFallLips(const std::vector<Waterfall>& falls)
+	{
+		const int vx0off = (int)terrain->edge;
+		for (const Waterfall& w : falls) {
+			const int vx = (int)std::lround(w.x0 / 5.0f) + vx0off, vz = (int)std::lround(w.z0 / 5.0f) + vx0off;
+			for (int e = 0; e <= w.edges; e++) {
+				const int cx = w.dx != 0 ? vx : vx + e, cz = w.dx != 0 ? vz + e : vz;
+				// the two tiles upstream of the line that touch the corner
+				int ax, az, bx, bz;
+				if (w.dx != 0) {
+					ax = bx = w.dx > 0 ? cx - 1 : cx;
+					az = cz - 1;
+					bz = cz;
+				}
+				else {
+					az = bz = w.dz > 0 ? cz - 1 : cz;
+					ax = cx - 1;
+					bx = cx;
+				}
+				const TerrainTile* a = terrain->getTile(ax, az);
+				const TerrainTile* b = terrain->getTile(bx, bz);
+				if (a && b && a->fullOfWater && b->fullOfWater)
+					freeLips.push_back({ cx, cz });
+			}
+		}
+		std::sort(freeLips.begin(), freeLips.end());
+	}
 	explicit WaterPins(const Terrain* t) : terrain(t), drawn((size_t)t->width * t->height, 0), rises((size_t)t->width * t->height, 1)
 	{
 		rises = FloodRisingWater(t); // (a lake a river runs through too; never the open sea, on any map)
+		courseOut = CourseOutside(t, 1, false);
 		for (int z = 0; z < (int)t->height; z++)
 			for (int x = 0; x < (int)t->width; x++)
 				if (t->getTile(x, z)->fullOfWater && !SlopedStepTile(t, x, z)) // (over a cliff: its fall, no surface)
@@ -4888,6 +4980,13 @@ struct WaterPins {
 	// a corner's pin; flood: for the flood's own quads (flooded land beside it counts as theirs)
 	int pin(int vx, int vz, bool flood) const
 	{
+		if (std::binary_search(freeLips.begin(), freeLips.end(), std::make_pair(vx, vz)))
+			return 0;
+		if (!courseOut.empty() && courseOut[(size_t)vz * (terrain->width + 1) + vx] < 5.0f)
+			for (int dz = -1; dz <= 0; dz++)
+				for (int dx = -1; dx <= 0; dx++)
+					if (const TerrainTile* t = terrain->getTile(vx + dx, vz + dz); t && t->slopedWater)
+						return 0;
 		int p = 0;
 		for (int dz = -1; dz <= 0; dz++)
 			for (int dx = -1; dx <= 0; dx++) {
@@ -6205,7 +6304,9 @@ void DiligentEnhancedTerrainRenderer::init()
 	WaterPins pins(terrain);
 	if (std::getenv("WKB_CORNER_DUMP") && !g_cornerDbg)
 		g_cornerDbg = new std::map<std::pair<int, int>, std::string>();
-	const DrawnWaterCorners ramps(terrain, FindWaterfalls(terrain));
+	const std::vector<Waterfall> fallsHere = FindWaterfalls(terrain);
+	const DrawnWaterCorners ramps(terrain, fallsHere);
+	pins.freeFallLips(fallsHere);
 	if (!std::getenv("WKB_NO_RINGS"))
 		pins.addRings(ramps);
 	for (int cz = 0; cz < (int)terrain->height; cz += CHUNK) {
@@ -6377,12 +6478,17 @@ static std::vector<uint8_t> BuildRivulets(Terrain* t, const std::vector<uint8_t>
 			}
 			traced += any;
 		}
-	std::vector<uint8_t> out((size_t)RW * RH * 2);
+	// (b: how far outside a sloped stream's course, CourseOutside, -4 to 8 m; a: 1 near one)
+	const std::vector<float> course = CourseOutside(t, RIVULET_RES, true);
+	std::vector<uint8_t> out((size_t)RW * RH * 4);
 	for (int tz = 0; tz < RH; tz++)
 		for (int tx = 0; tx < RW; tx++) {
 			const size_t i = (size_t)tz * RW + tx;
-			out[i * 2] = (uint8_t)std::lround(std::clamp(dist[i] / 4.0f, 0.0f, 1.0f) * 255.0f);
-			out[i * 2 + 1] = vertexLake[(size_t)(tz / RIVULET_RES) * (W + 1) + tx / RIVULET_RES] ? 255 : 0;
+			out[i * 4] = (uint8_t)std::lround(std::clamp(dist[i] / 4.0f, 0.0f, 1.0f) * 255.0f);
+			out[i * 4 + 1] = vertexLake[(size_t)(tz / RIVULET_RES) * (W + 1) + tx / RIVULET_RES] ? 255 : 0;
+			const bool near = course[i] < 1e29f;
+			out[i * 4 + 2] = (uint8_t)std::lround(std::clamp(((near ? course[i] : COURSE_NEAR) + 4.0f) / 12.0f, 0.0f, 1.0f) * 255.0f);
+			out[i * 4 + 3] = near ? 255 : 0;
 		}
 	printf("Lake bed rivulets: %d courses over a lake\n", traced);
 	return out;
@@ -7158,7 +7264,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	put(riverWidth, "river half width", "riverWidth", W * RIVER_FIELD_RES, H * RIVER_FIELD_RES, TEX_FORMAT_R32_FLOAT, 4, halfWidth.data());
 	{
 		const std::vector<uint8_t> rivulets = BuildRivulets(terrain, flow, sea);
-		put(rivuletMap, "lake bed rivulets", "rivuletTexture", W * RIVULET_RES, H * RIVULET_RES, TEX_FORMAT_RG8_UNORM, 2, rivulets.data());
+		put(rivuletMap, "lake bed rivulets", "rivuletTexture", W * RIVULET_RES, H * RIVULET_RES, TEX_FORMAT_RGBA8_UNORM, 4, rivulets.data());
 		std::vector<float> lakeLevel((size_t)W * H, -1e30f);
 		for (uint32_t z = 0; z < H; z++)
 			for (uint32_t x = 0; x < W; x++) {
@@ -7788,7 +7894,9 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	WaterPins pins(terrain);
 	if (std::getenv("WKB_CORNER_DUMP") && !g_cornerDbg)
 		g_cornerDbg = new std::map<std::pair<int, int>, std::string>();
-	const DrawnWaterCorners ramps(terrain, FindWaterfalls(terrain));
+	const std::vector<Waterfall> fallsHere = FindWaterfalls(terrain);
+	const DrawnWaterCorners ramps(terrain, fallsHere);
+	pins.freeFallLips(fallsHere);
 	if (!std::getenv("WKB_NO_RINGS"))
 		pins.addRings(ramps);
 	size_t c = 0;

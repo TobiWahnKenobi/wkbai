@@ -360,7 +360,7 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 {
 	// every tile edge that the water falls over: its direction, the line it lies on (the
 	// vertex column or row), its place along the line, the two levels and the reach
-	struct EdgeFall { int dir, line, along; float top, bottom, reach, lip; bool placed = false, intoWater = true; };
+	struct EdgeFall { int dir, line, along; float top, bottom, reach, lip; bool placed = false, intoWater = true, cliff = false; };
 	static const int DIRS[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 	std::vector<EdgeFall> falls;
 	const WaterDesign* design = terrain->waterDesign.get();
@@ -570,8 +570,38 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 			for (int d = 0; d < 4; d++)
 				if (DIRS[d][0] == dx && DIRS[d][1] == dz)
 					dir = d;
-			falls.push_back({ dir, line, dx != 0 ? tz : tx, top, bottom, (k - 1) * TILE, 0.0f });
+			EdgeFall f{ dir, line, dx != 0 ? tz : tx, top, bottom, (k - 1) * TILE, 0.0f };
+			f.cliff = true;
+			falls.push_back(f);
 		}
+	// (one cliff's sheets side by side from one line, the most upstream of them, where the water
+	// stands over the tiles between: where the cliff's edge ran across the stream on a slant, the
+	// sheet of the tile whose upstream neighbour was not over it started a tile lower than its
+	// neighbour's, two narrow sheets staggered, a dry strip of ground between the stream's end and
+	// the lower one, the user's play test 17 of 17.9, 2026-12-09: "gaps in the streams")
+	for (bool moved = true; moved;) {
+		moved = false;
+		for (EdgeFall& a : falls) {
+			if (!a.cliff)
+				continue;
+			const int dx = DIRS[a.dir][0], dz = DIRS[a.dir][1], sign = dx + dz;
+			for (const EdgeFall& b : falls) {
+				if (!b.cliff || &a == &b || b.dir != a.dir || std::abs(b.along - a.along) != 1)
+					continue;
+				const int shift = (a.line - b.line) * sign; // > 0: b's line lies upstream of a's
+				if (shift <= 0 || shift > 2)
+					continue;
+				const int above = sign > 0 ? b.line - 1 : b.line; // the tile over b's line in a's column
+				const TerrainTile* up = dx != 0 ? terrain->getTile(above, a.along) : terrain->getTile(a.along, above);
+				if (!up || !up->fullOfWater)
+					continue;
+				a.line = b.line;
+				a.reach += shift * TILE;
+				a.top = std::max(a.top, b.top);
+				moved = true;
+			}
+		}
+	}
 	if (std::getenv("WKB_FALLS")) // (shots: where each water's fall lies, in tiles)
 		for (const EdgeFall& f : falls)
 			printf("Waterfall edge: dir %d line %d along %d, %.2f -> %.2f over %.0f\n", f.dir, f.line, f.along, f.top, f.bottom, f.reach);
