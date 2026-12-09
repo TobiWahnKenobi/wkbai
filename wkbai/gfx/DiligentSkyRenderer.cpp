@@ -434,6 +434,15 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	if (!detail || c <= 0)
 		return c * 1.6 * cWeather.z;
 	float detailLod = log2(footprint * 32 / DETAIL_PERIOD);
+	if (detailLevel >= 4 && detailLod < 4.5) {
+		// Ultra: the erosion's lookup swirled (after Schneider 2015's curl-noise distortion; here
+		// the shape noise's octave differences at about 900 units, not a divergence-free field:
+		// one sample instead of a curl texture), most at the base: the bases and the edges torn
+		// and curled by the wind instead of the Worley cells' round pits
+		float4 w = cloudShape.SampleLevel(cloud3DSampler, q / 900 + float3(0.53, 0.29, 0.71), max(log2(footprint * 64 / 900), 0) + 1);
+		float3 swirl = float3(w.g - w.b, w.b - w.a, w.a - w.g);
+		q += swirl * (lerp(140, 50, saturate(h * 1.5)) * saturate(4.5 - detailLod));
+	}
 	float3 d = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.3) / DETAIL_PERIOD, max(detailLod, 0)).rgb;
 	float hf = d.r * 0.625 + d.g * 0.25 + d.b * 0.125;
 	float erosion = 0.4 * saturate(2 - detailLod * 0.5) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
@@ -482,6 +491,13 @@ float3 DuskTint(float3 sun, float lift)
 		return lerp(float3(1, 1, 1), pow(tint, 0.45) * 1.15, dusk);
 	return lerp(float3(1, 1, 1), tint * 1.5, dusk);
 }
+
+// the light's cone samples' offsets (MarchClouds, Ultra): six directions spread around the
+// sphere, about unit length (flipped per pixel: the cone's turn)
+static const float3 CONE[7] = {
+	float3(0.62, -0.31, 0.72), float3(-0.55, 0.68, 0.48), float3(0.08, 0.83, -0.55),
+	float3(-0.71, -0.45, -0.54), float3(0.84, 0.36, -0.40), float3(-0.22, -0.77, 0.60), float3(0, 0, 0)
+};
 
 // skyThere: the physical sky's colour along the view (PS_Clouds; 0 without it)
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
@@ -554,6 +570,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// a cumulus' silver lining (a hot white blot overhead)
 	const float sheetiness = cWeather.x;
 	phase = lerp(phase, 1, 0.75 * sheetiness);
+	// Ultra: two more scattering octaves (Wrenninge, "Oz: The Great and Volumetric", 2013, as in
+	// Hillaire 2016 sec. 5.6): each sees half the extinction, half the energy and half the phase's
+	// anisotropy: the sides brighter and softer, the dense cores less grey
+	float phase2 = 1, phase3 = 1;
+	if (dl >= 4) {
+		phase2 = lerp(lerp(HenyeyGreenstein(mu, -0.1), HenyeyGreenstein(mu, 0.3), 0.25) * 12.566371, 1, 0.75 * sheetiness);
+		phase3 = lerp(lerp(HenyeyGreenstein(mu, -0.05), HenyeyGreenstein(mu, 0.15), 0.25) * 12.566371, 1, 0.75 * sheetiness);
+	}
 	float towardSun = saturate(mu * 0.5 + 0.5);
 	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012); // (at dawn and dusk)
 	// at dawn and dusk the sky's light is weak beside the sun's on the clouds: their lit sides glow,
@@ -584,8 +608,18 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float T = 1;
 	const float SIGMA = 0.045;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
-	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
-		float t = t0 + (i + jitter) * dt;
+	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
+	// erosion (which only takes density away: it finds every cloud the full step would), until it
+	// finds cloud, then a step back and the full steps from there; six empty full steps in a row
+	// and it goes coarse again
+	// (the cone's turn: a sign per axis by the pixel's jitter, eight orientations)
+	const float3 coneFlip = float3(jitter < 0.5 ? 1 : -1, frac(jitter * 2) < 0.5 ? 1 : -1, frac(jitter * 4) < 0.5 ? 1 : -1);
+	bool coarse = dl >= 4;
+	int empty = 0;
+	float tNext = t0 + jitter * dt;
+	const int MAX_ITER = steps + (steps >> 2) + 8; // (each step back costs one)
+	[loop] for (int i = 0; i < MAX_ITER && tNext < t1 && T > 0.02; i++) {
+		float t = tNext;
 		float3 p = ro + rd * t;
 		// the noise's mip level by the pixel's footprint there (the detail layer's texels per
 		// unit), so the distant clouds don't alias
@@ -599,9 +633,24 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			if (SkyStarY.w >= 2)
 				cWarp = CloudWarp(p.xz, saturate((p.y - cShape.z) / cShape.w), lod);
 		}
-		float dens = CloudDensity(p, lod, footprint, true);
-		if (dens <= 0.002)
+		if (coarse) {
+			if (CloudDensity(p, lod, footprint, false) <= 0.002) {
+				tNext = t + 2 * dt;
+				continue;
+			}
+			coarse = false;
+			empty = 0;
+			tNext = max(t - dt, t0 + jitter * dt); // (the full step after the last empty coarse one)
 			continue;
+		}
+		tNext = t + dt;
+		float dens = CloudDensity(p, lod, footprint, true);
+		if (dens <= 0.002) {
+			if (dl >= 4 && ++empty >= 6)
+				coarse = true;
+			continue;
+		}
+		empty = 0;
 		// (the light's samples only within the layer: above its highest top or below its lowest base
 		// (the ragged base reaches 15 units under it) there is no cloud. A fog's sheet is 70 units
 		// thick and the light steps over 50 units each: all but the first left it at once, each still
@@ -621,6 +670,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		skyOcc = 1;
 		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
 			float3 lp = p + sun * ((j + 0.5) * lightStep);
+			// Ultra: the samples spread in a cone around the sun's direction (Schneider 2015),
+			// turned per pixel and frame: the light through the billows averaged over a little of
+			// the sun's way rather than along one line (softer shading inside them, no steps)
+			if (dl >= 4)
+				lp += (CONE[min(j, 6)] * coneFlip) * ((j + 0.5) * lightStep * 0.35);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
 			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
@@ -645,6 +699,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// (a sheet's direct light dimmed by the deck around it: the light steps leave a thin sheet
 		// within a few units, which lit an overcast as bright as a fair-weather cloud)
 		float energy = toSun * lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness);
+		// (Ultra: the octaves, energy 1, 0.5, 0.25 for the extinction 1, 0.5, 0.25, normalised to
+		// the first's at the edge (od 0: their sum is the single scattering's there), each with its
+		// own phase: below the phase is applied as phase * energy, so they come in as their ratio)
+		if (dl >= 4)
+			energy = lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness)
+				* (toSun + 0.5 * exp(-SIGMA * 0.5 * od) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * od) * phase3 / phase) / 1.75;
 		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
