@@ -1532,6 +1532,8 @@ bool Server::replayEvent()
 			replay->desyncStep = std::min(replay->desyncStep, replay->steps);
 			return true;
 		}
+		// (as the recording's hash: after the removed objects are freed, Server::simulate)
+		freeDeletedObjects();
 		const uint64_t hash = stateHash();
 		replay->hashesChecked++;
 		if (hash != e.hash && replay->desyncStep == UINT32_MAX) {
@@ -4687,6 +4689,11 @@ void Server::simulate()
 	g_simProfile.steps++;
 	simStepIndex++;
 	g_simSteps++;
+	// the objects removed since the last step (the level's setup, a command between steps) gone
+	// before this one, however the step is driven: a network tick frees them too, but whether one
+	// ran first depended on the timing (a replay's first step began with an object its setup had
+	// removed, which a lockstep guest's had freed: the hashes differed at step 0)
+	freeDeletedObjects();
 	g_simPhase = "sequences";
 	if (recording && recording->file) {
 		// the state as this step starts, every stateHashEvery steps (a replay checks it at the
