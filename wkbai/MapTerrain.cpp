@@ -3638,18 +3638,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							}
 						return false;
 					};
-					size_t shore = n;
-					for (size_t i = 0; i < n; i++) if (nearLake(ww.c[i])) { shore = i; break; }
-					if (shore < n) {
-						for (size_t i = shore; i < n; i++) ww.level[i] = std::min(ww.level[i], L);
-						// (over the last 25 m only: a steep rill near a lake had been held down its whole
-						// length, its water under its bed, dry: test 126's headwaters)
-						float along = 0;
-						for (size_t i = shore; i-- > 0;) {
-							along += Len(ww.c[i + 1] - ww.c[i]);
-							if (along > 25.0f) break;
-							ww.level[i] = std::min(ww.level[i], L + 0.06f * along);
-						}
+					// (only where the ground under the course is already down at the lake, within 0.5 m
+					// of its level, or within 7.5 m of its corners: held 25 m upstream at 6 cm a metre,
+					// the stream had been taken under its own bed where it ran down the bank, 3-5 m
+					// over the lake, and stopped 40 m short of it in a pool; a steep rill near a lake
+					// had dried up, test 126's headwaters)
+					auto groundAt = [&](V2 p) {
+						const int vx = std::clamp((int)std::lround(m.vx(p.x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(p.z)), 0, m.gh() - 1);
+						return g.at(vx, vz);
+					};
+					bool reached = false;
+					for (size_t i = 0; i < n; i++) {
+						reached = reached || nearLake(ww.c[i]) || groundAt(ww.c[i]) < L + 0.5f;
+						if (reached) ww.level[i] = std::min(ww.level[i], L);
 					}
 				}
 				const float at = toSea ? sea : L;
@@ -3663,8 +3664,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					for (float along = 0; u > 0 && along < 30.0f; u--) along += Len(ww.c[u] - ww.c[u - 1]);
 					if (ww.level[u] < sea + 5.0f) continue;
 				}
-				const size_t j0 = toSea ? (e > 0 ? e - 1 : e) : s, j1 = toSea ? std::min(n - 1, e + 4) : e;
-				const float pad = toSea ? 10.0f : 3.0f;
+				const size_t j0 = toSea ? (e > 0 ? e - 1 : e) : s, j1 = std::min(n - 1, e + (toSea ? 4 : 6));
+				const float pad = toSea ? 10.0f : 8.0f;
 				float lo[2] = { 1e30f, 1e30f }, hi[2] = { -1e30f, -1e30f };
 				for (size_t j = j0; j <= j1; j++) { lo[0] = std::min(lo[0], ww.c[j].x); hi[0] = std::max(hi[0], ww.c[j].x); lo[1] = std::min(lo[1], ww.c[j].z); hi[1] = std::max(hi[1], ww.c[j].z); }
 				const int x0 = std::max(0, (int)m.vx(lo[0] - hw - pad)), x1 = std::min(m.gw() - 1, (int)m.vx(hi[0] + hw + pad) + 1);
@@ -3683,7 +3684,17 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						const size_t k = (size_t)z * m.gw() + x;
 						if (toSea) {
 							if (h > sea - 2.2f && h < (best <= hw + 4.0f ? sea + 6.0f : sea + 2.0f)) { h = sea - 2.2f; fallFeet++; }
-						} else if (lakeCorner[k] < -1e29f) {
+						} else if (lv <= L + 0.01f) {
+							// (where the stream is at the lake's level, down to the lake: a channel cut to
+							// 0.3 m under it, its sides sloping up at 0.35 m a metre; the ground there had
+							// stood 1.5-3 m over the water, the stream under it for its last 10 m, the
+							// ebb session's play test 17 shots of the mouth)
+							if (best <= hw) { if (h > L - 0.3f && h - (L - 0.3f) <= 5.0f) { h = L - 0.3f; mouthBanks++; } }
+							else {
+								const float cap = L + 0.1f + 0.35f * (best - hw);
+								if (h > cap && h - cap <= 5.0f) { h = cap; mouthBanks++; }
+							}
+						} else if (lakeCorner[k] < -1e29f && best <= hw + 3.0f) {
 							if (best <= hw) { if (h > lv - 0.2f && h - (lv - 0.2f) <= 2.0f) { h = lv - 0.2f; mouthBanks++; } }
 							else if (h < lv + 0.1f && lv + 0.1f - h <= 3.0f) { h = lv + 0.1f; mouthBanks++; }
 						}
