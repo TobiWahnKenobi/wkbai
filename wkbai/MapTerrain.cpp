@@ -3694,6 +3694,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 								const float cap = L + 0.1f + 0.35f * (best - hw);
 								if (h > cap && h - cap <= 5.0f) { h = cap; mouthBanks++; }
 							}
+						} else if (best > hw && lv <= L + 4.0f && lakeCorner[k] < -1e29f && h > lv + 0.1f + 0.35f * (best - hw)
+							&& h - (lv + 0.1f + 0.35f * (best - hw)) <= 5.0f) {
+							// (beside the step down to the lake's level: sloping up from the water at the
+							// channel's 0.35 m a metre, so the step opens out; a side 3 m high had stood
+							// beside it, a slot with a wall, the ebb session's play test 17 shots)
+							h = lv + 0.1f + 0.35f * (best - hw);
+							mouthBanks++;
 						} else if (lakeCorner[k] < -1e29f && best <= hw + 3.0f) {
 							if (best <= hw) { if (h > lv - 0.2f && h - (lv - 0.2f) <= 2.0f) { h = lv - 0.2f; mouthBanks++; } }
 							else if (h < lv + 0.1f && lv + 0.1f - h <= 3.0f) { h = lv + 0.1f; mouthBanks++; }
