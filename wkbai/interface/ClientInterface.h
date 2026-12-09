@@ -580,5 +580,7 @@ private:
 	const void* prewarmedLevel = nullptr;
 	std::unordered_set<Model*> prewarmedModels;
 	int prewarmCountdown = 0;
-	void drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid = 0);
+	// (emitAlways: its particle points emit all through the model's loop, not only where its
+	// animation turns them on; a burning tree's flames)
+	void drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid = 0, bool emitAlways = false);
 };

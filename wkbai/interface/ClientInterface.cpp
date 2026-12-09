@@ -4041,7 +4041,17 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				const EnvironmentState& es = client->environment;
 				const float cold = std::clamp((5.0f - es.temperatureC) / 15.0f, 0.0f, 1.0f);
 				const float douse = 1.0f + 1.5f * es.rain + 1.0f * es.snowfall + 0.8f * es.snowCover + 0.8f * cold;
-				burnAge = std::max(0.0f, client->timeManager.currentTime - it->second) * douse;
+				// (its age grown frame by frame at the weather's rate: the whole time multiplied by it,
+				// a shower starting or stopping had thrown the fire years ahead or back, its flames
+				// jumping, the user's play test 18)
+				static std::unordered_map<uint32_t, std::pair<float, float>> fireAges; // (id: the time last seen, the age)
+				auto [fa, fresh] = fireAges.try_emplace(obj->id, it->second, 0.0f);
+				const float now = client->timeManager.currentTime;
+				fa->second.second += std::max(now - fa->second.first, 0.0f) * douse;
+				fa->second.first = now;
+				burnAge = fa->second.second;
+				if (burnAge >= TREE_FIRE_END)
+					fireAges.erase(fa);
 				if (burnAge >= TREE_FIRE_END) {
 					client->treeBurnStart.erase(it);
 					burnAge = -1.0f;
@@ -4772,19 +4782,23 @@ void ClientInterface::drawBurningTrees()
 			if (!e.model)
 				continue;
 			scene->add(&e);
-			drawAttachmentPoints(&e, FireFx::Level() > FireFx::ORIGINAL ? t.id : 0);
+			// (its flames all through the fire: the building fire's model turns its flame points
+			// on and off over its loop, and two or three of them at a tree had all been off at times,
+			// the tree's fire going out and lighting up again, the user's play test 18: "Why cant
+			// they just burn like buildings???", whose fires are many such models)
+			drawAttachmentPoints(&e, FireFx::Level() > FireFx::ORIGINAL ? t.id : 0, true);
 		}
 	}
 }
 
-void ClientInterface::drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid)
+void ClientInterface::drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid, bool emitAlways)
 {
 	Model* model = sceneEntity->model;
 	size_t numAPs = model->getNumAPs();
 	for (size_t i = 0; i < numAPs; i++) {
 		const AttachmentPoint& ap = model->getAPInfo(i);
 		auto state = model->getAPState(i, sceneEntity->animTime);
-		if (state.on) {
+		if (state.on || (emitAlways && ap.path.empty() && std::string_view(ap.tag).substr(0, 3) == "PS_")) {
 			// the chimneys' smoke is ChimneySmoke's (by its rules: night and winter, always, by day)
 			if (StrCICompare(ap.tag, "PS_Chimney") == 0) {
 			}
