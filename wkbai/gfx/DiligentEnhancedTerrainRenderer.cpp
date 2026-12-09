@@ -33,6 +33,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <queue>
 #include "../Wind.h"
 #include "../WindWaves.h"
 #include "../Tide.h"
@@ -90,7 +91,11 @@ Texture2D<float> riverWidth; // and their half width
 // one / 4 m (1: none within 4 m), g 1 where the tile corner at the texel block's corner is a lake's
 // only (no river, no sea round it: VS_Lake, a dry spell)
 Texture2D<float2> rivuletTexture;
-Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
+Texture2D<float> lakeLevelTexture;
+// per tile corner: how far the water must rise before a flood can reach the flooded land there from
+// its river, over the lowest way across the land between (floodReachTexture, AddFloodReach; 0 beside
+// the river, 1e30 without flooded land)
+Texture2D<float> floodReachTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
 Texture2D sceneTexture; // the frame behind the water, for its refraction and reflections (from Low)
 Texture2D<float> depthTexture; // its depth, for the reflections' rays
 Texture2D rtReflectTexture; // the ray-traced reflections of the flat water (WaterMode.w; DiligentRayShadows)
@@ -1408,6 +1413,28 @@ float BankCut(float3 world)
 	return 1 - smoothstep(0.25, 1.0, 8 * lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y));
 }
 
+// How far the risen water reaches the flood's land at a point (floodReachTexture, filtered between
+// the corners): 1 where the rise is enough to cross the land between it and its river, out over the
+// last 0.3 m. FindFloodLand spreads the flood's land over ground up to FLOOD_MAX_RISE over the water,
+// ridges too, and a hollow beyond a ridge had filled with the first centimetres of rise: ponds on the
+// high grass the river could not reach, the user's play test 17 of 17.9, 2026-12-08, flood 7: "Water
+// on the far side of a mountain"
+float FloodReach(float3 world)
+{
+	uint w, h;
+	floodReachTexture.GetDimensions(w, h);
+	const float2 g = (world.xz + BlobParams.w) / 5;
+	const int2 i = (int2)floor(g), last = int2(w, h) - 1;
+	const float2 f = g - i;
+	const float a = floodReachTexture.Load(int3(clamp(i, 0, last), 0)), b = floodReachTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0));
+	const float c = floodReachTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)), d = floodReachTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0));
+	const float needed = lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+	uint cw, ch;
+	floodCoverTexture.GetDimensions(cw, ch);
+	const float rise = WeatherParams.z * floodCoverTexture.Load(int3(clamp((int2)round(g), 0, int2(cw, ch) - 1), 0)).g;
+	return saturate((rise - needed) / 0.3 + 1);
+}
+
 float FloodShoreOf(float flood, float depth, float3 world)
 {
 	// (a ring round the water, Flood -1 down to -1.25 as it rises: out by the water's outline, and
@@ -1432,7 +1459,7 @@ float FloodShoreOf(float flood, float depth, float3 world)
 #endif
 	// (and in as the water rises, and out toward its open edge, where its quads end over ground
 	// lying under the water: FloodCover)
-	return FloodFade(depth, world) * saturate((WeatherParams.z - 0.05) * 4) * FloodCover(world);
+	return FloodFade(depth, world) * saturate((WeatherParams.z - 0.05) * 4) * FloodCover(world) * FloodReach(world);
 }
 
 float FloodShore(float flood, float depth, float3 world)
@@ -3769,6 +3796,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<ITexture> riverWidth; // and their half width
 	RefCntAutoPtr<ITexture> rivuletMap; // the rivulets over the lakes' beds (BuildRivulets)
 	RefCntAutoPtr<ITexture> lakeLevelMap; // and the lakes' levels
+	RefCntAutoPtr<ITexture> floodReachMap; // the rise each flooded corner needs to be reached (floodReachTexture)
 	RefCntAutoPtr<ITexture> heightMap; // the vertex heights, for the tessellated terrain's surface
 	RefCntAutoPtr<ITexture> cornerCutMap; // the vertices' corner-cut weights (Terrain::cornerCutVertex)
 	// the corner-cut weights and, on wkbai's own maps, the tiles' cuts again (the editor changed
@@ -5510,6 +5538,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_PIXEL, "riverWidth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "rivuletTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "lakeLevelTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "floodReachTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		// the dynamic clouds and the sky light (DiligentClouds)
 		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -6981,6 +7010,69 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 		}
 	}
 	put(floodCoverMap, "flood cover map", "floodCoverTexture", W + 1, H + 1, TEX_FORMAT_RGBA8_UNORM, 4, floodCover.data());
+	// (the flood reach: worked out on every load, not kept in the map data cache: FindFloodLand is
+	// kept per terrain, the walk is cheap)
+	{
+		// How far the water must rise before the flood reaches each flooded tile from its
+		// river: the least, over the ways across the flooded land, of the highest ground on
+		// the way over its water's level (a minimax walk from the tiles beside the rising
+		// water). FindFloodLand spreads the flood's land over ground up to FLOOD_MAX_RISE over
+		// the water, ridges too, and a hollow beyond a ridge had filled with the first
+		// centimetres of rise, ponds on the high grass the river could not reach, the user's
+		// play test 17 of 17.9, 2026-12-08, flood 7: "Water on the far side of a mountain"
+		std::vector<float> need((size_t)W * H, 1e30f), lvlAt((size_t)W * H, 1e30f), gAt((size_t)W * H, 0.0f);
+		for (const FloodLand& f : FindFloodLand(terrain)) {
+			const int x = f.x + (int)terrain->edge, z = f.z + (int)terrain->edge;
+			if (x >= 0 && z >= 0 && x < (int)W && z < (int)H)
+				lvlAt[(size_t)z * W + x] = f.water, gAt[(size_t)z * W + x] = f.ground;
+		}
+		using Item = std::pair<float, size_t>;
+		std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+		const int ndx[4] = { 1, -1, 0, 0 }, ndz[4] = { 0, 0, 1, -1 };
+		for (size_t i = 0; i < need.size(); i++) {
+			if (lvlAt[i] > 1e29f)
+				continue;
+			const int x = (int)(i % W), z = (int)(i / W);
+			for (int k = 0; k < 4; k++) {
+				const int ax = x + ndx[k], az = z + ndz[k];
+				// (from any water beside it, a sloped stream's too, as FindFloodLand spreads from
+				// them: from the water that rises alone, the floods beside the streams had faded out)
+				if (ax >= 0 && az >= 0 && ax < (int)W && az < (int)H && terrain->getTile(ax, az)->fullOfWater) {
+					need[i] = std::max(0.0f, gAt[i] - lvlAt[i]);
+					open.push({ need[i], i });
+					break;
+				}
+			}
+		}
+		while (!open.empty()) {
+			const auto [d, i] = open.top();
+			open.pop();
+			if (d > need[i])
+				continue;
+			const int x = (int)(i % W), z = (int)(i / W);
+			for (int k = 0; k < 4; k++) {
+				const int ax = x + ndx[k], az = z + ndz[k];
+				if (ax < 0 || az < 0 || ax >= (int)W || az >= (int)H)
+					continue;
+				const size_t j = (size_t)az * W + ax;
+				if (lvlAt[j] > 1e29f)
+					continue;
+				const float nd = std::max(d, gAt[j] - lvlAt[j]);
+				if (nd < need[j])
+					need[j] = nd, open.push({ nd, j });
+			}
+		}
+		// per corner: the least of the flooded tiles round it
+		std::vector<float> corner((size_t)(W + 1) * (H + 1), 20.0f); // (20: none, out of any flood's reach)
+		for (uint32_t z = 0; z < H; z++)
+			for (uint32_t x = 0; x < W; x++)
+				if (const float v = std::getenv("WKB_NO_FLOOD_REACH") ? 0.0f : std::min(need[(size_t)z * W + x], 20.0f); need[(size_t)z * W + x] < 1e29f) // (tests: WKB_NO_FLOOD_REACH, every flooded corner reached)
+					for (int k = 0; k < 4; k++) {
+						float& c = corner[(size_t)(z + (k >> 1)) * (W + 1) + x + (k & 1)];
+						c = std::min(c, v);
+					}
+		put(floodReachMap, "flood reach map", "floodReachTexture", W + 1, H + 1, TEX_FORMAT_R32_FLOAT, 4, corner.data());
+	}
 	put(backwaterMap, "backwater map", "backwaterTexture", W + 1, H + 1, TEX_FORMAT_RGBA32_FLOAT, 16, backwater.data());
 	put(bankCutMap, "bank cut map", "bankCutTexture", W + 1, H + 1, TEX_FORMAT_R8_UNORM, 1, bankCut.data());
 	put(rapidsMap, "rapids map", "rapidsTexture", W, H, TEX_FORMAT_RGBA8_UNORM, 4, rapids.data());
