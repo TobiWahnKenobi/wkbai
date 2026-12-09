@@ -1895,7 +1895,12 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	RegionsAtTexel(pos.xz, r0, r1);
 	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest);
 	o.Flood = p[0].Flood * b.x + p[1].Flood * b.y + p[2].Flood * b.z;
-	pos += offset * (1 - 0.7 * saturate(o.Flood * 2 - 1)) // the shallow flood: hardly any waves
+	// the shallow flood: hardly any waves (by the depth over the ground at the point, which every
+	// patch along an edge agrees on: by the patch's own Flood, the flood's quads had moved less than
+	// the lake's own beside them, and the two had parted along their shared edges, a hairline crack
+	// with the ground showing through, the play test 17 of 17.9, 2026-12-09)
+	const float shallowFlood = WeatherParams.z > 0.05 ? saturate(1 - depth / 1.5) * saturate((WeatherParams.z - 0.05) * 4) : 0;
+	pos += offset * (1 - 0.7 * shallowFlood)
 		* (1 - IceShare(pos, SeaAtTexel(pos.xz), CoastAtTexel(pos.xz))); // (no waves under the ice: the frozen coast had still moved, the user's play test 10 of 17.9, 2026-12-04)
 	o.Pos = mul(float4(pos, 1), Transform);
 	o.World = pos;
