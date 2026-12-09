@@ -38,6 +38,7 @@ The folder you unpacked wkbai into (strictly, the folder wkbai is started from):
 | `crashes` | crash reports ([troubleshooting](troubleshooting.md#when-wkbai-crashes)) |
 | `shadercache` | the shaders prepared for your graphics card; safe to delete, wkbai makes them again |
 | `farlandcache` | the land beyond the map's edge, kept on disk ([Extend map](options/graphics/terrain-grass.md#keep-the-far-land-on-disk)); safe to delete |
+| `mapcache` | each map's water, coasts and flood land, worked out once and kept, so the map loads faster next time; at most 512 MB, maps unplayed for 90 days dropped; safe to delete, wkbai makes it again (`"mapDataCache": false` in `wkconfig.json` turns it off) |
 | `help\shots` | the screenshots this help shows, once they are taken |
 | `HostMods` | mods a multiplayer host sent you, for that game only; wkbai removes them after the game |
 | `chronicles` | timelines you exported as Markdown or web pages ([Export](ui/hud/chronicle.md#export)) |
