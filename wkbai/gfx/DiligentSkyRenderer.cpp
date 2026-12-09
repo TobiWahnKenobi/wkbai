@@ -515,17 +515,25 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		top = max(top, CloudStorm.z + CloudStorm.w * StormStage().x);
 	}
 	CloudAt(ro.xz);
-	if (ro.y > base)
-		return float4(0, 0, 0, 1); // above the base (zoomed out): the shadows only
+	// The camera in the layer (zoomed out): the clouds above it still drawn, those at its height
+	// and below it left out (faded out over the 40 units over it: inside), the haze at the horizon
+	// by the share of the layer still above it (above), so the sky clears smoothly as the camera
+	// rises through the layer, clear over its top. It had been all of the layer gone at once as
+	// the camera passed the base (the user's play test 18 of 17.9, 2026-12-09: "When I scroll up
+	// at one point the clouds suddenly vanish completely"), the sky clear and the sun blazing
+	// over the falling rain (at 09:22 in heavy rain, its base 195 units up: "Extremely bright
+	// sun here"). The clouds are drawn into the sky's pixels alone (tClouds): never over the map
+	const bool inside = ro.y > base;
+	const float above = inside ? saturate((top - ro.y) / max(top - base, 1)) : 1;
 	// beyond the march (at the horizon): the haze the far clouds fade into, as much as the sky is
 	// cloudy (a storm as an overcast), so the clouds blend into the horizon without a line
-	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15);
+	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15) * above;
 	const float4 beyond = float4(FogTintDir(rd) * hazeCover, 1 - hazeCover);
-	if (rd.y <= 0.002)
+	if (rd.y <= 0.002 || above <= 0)
 		return beyond;
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
 	// towers show to their anvils towards the horizon
-	float t0 = (base - ro.y) / rd.y, t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
+	float t0 = max((base - ro.y) / rd.y, 0), t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
 	if (t1 <= t0 || t0 > 9000)
 		return beyond;
 	// Low: a quarter of the size, Medium: half, High and Ultra: the full size
@@ -646,6 +654,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		tNext = t + dt;
 		float dens = CloudDensity(p, lod, footprint, true);
+		if (inside)
+			dens *= saturate((p.y - ro.y) / 40); // (none at the camera's height, all from 40 units over it)
 		if (dens <= 0.002) {
 			if (dl >= 4 && ++empty >= 6)
 				coarse = true;
@@ -1265,6 +1275,19 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	return 1 - exp(-c * 1.2);
 }
 
+// The sun the physical sky is lit by: the true sun (SkySun, with the clock). The ground's
+// light (CloudSun) is held at least 3 degrees up (SunState::direction, for the terrain's
+// shading), and the sky lit by it had its glow 3 degrees over the sun's disc (drawn at the true
+// sun) at sunrise, the low air under it in the earth's shadow: a bright patch above the sun
+// (the user's play test 18 of 17.9, 2026-12-09, 07:29 in spring: "Should this bright spot
+// above the sun be there?")
+float3 SkyLitBy()
+{
+	if (dot(SkySun.xyz, SkySun.xyz) > 0.5)
+		return normalize(SkySun.xyz);
+	return dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3);
+}
+
 // The night sky, added over the graded sky as much as the clouds let it through: the
 // moon's disc (its seas from the cloud noise, its limb darker) and the glow around it, and the
 // stars, a few thousand over the sky, turning about the pole with the clock, the faint ones
@@ -1370,6 +1393,17 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// (fog start beyond any distance).
 	bool sixFaces = SkyFlags.x != 0;
 	float fog = (sixFaces && FogStartDist > 1e8) ? 0 : (c < 0 ? 1 : SkyFog(c / max(horizontal, 1e-6)));
+	// (the physical sky near a low sun: less of the haze's band over it. The band, which has no
+	// aureole of its own, covered the lower half of the sun's glow up to 11 degrees: its upper
+	// half alone showed, a bright patch over the sun's disc, the bloom spreading it (the user's
+	// play test 18 of 17.9, 2026-12-09, at sunrise: "Should this bright spot above the sun be
+	// there?"). Now the glow round the sun is the sky's down to the horizon, centred on the disc)
+	if (SkyRight.w != 0 && SkyFlags.y != 0 && c > 0) {
+		const float3 litBy = SkyLitBy();
+		// (half of it at most, in about 14 degrees round the sun: all of it uncovered the sky's
+		// horizon there, much brighter than the band, a blinding ball round the sun)
+		fog *= 1 - 0.5 * smoothstep(0.97, 0.999, dot(rd, litBy)) * smoothstep(-0.03, 0.02, litBy.y);
+	}
 	float3 colour = FogTintDir(rd);
 	// Extend map's ground beyond its last ring, under the horizon (only where nothing else is
 	// drawn): to the true horizon at eye level, under the scene's fog there
@@ -1387,9 +1421,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		if (SkyFlags.y != 0) { // the volumetric clouds: the physical sky
 			// lit by the sun itself (with the clock: below the horizon at night, the twilight
 			// after it; not by the moon, the night's light), the night's air under it
-			float3 sun = dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3);
-			if (night > 0)
-				sun = SkySun.xyz;
+			float3 sun = SkyLitBy();
 			tex = sun.y > -0.25 ? PhysicalSky(rd, sun) : 0;
 
 			tex = max(tex, NightAir(rd) * night);
@@ -1478,7 +1510,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	// the sky behind the clouds (their colour away from the sun at dawn and dusk; the Physical
 	// model only, the sun near the horizon: 8 x 4 steps of air once per pixel)
 	float3 skyThere = 0;
-	float3 sun = SkySun.w > 0 ? SkySun.xyz : (dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3));
+	float3 sun = SkyLitBy();
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
 	return MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere);
@@ -2305,7 +2337,8 @@ void DiligentSkyRenderer::render()
 		0, 0, 1, 0,
 		1, 0, 0, physicalModel ? 1.0f : 0.0f,
 		_impl->sixFaces ? 1.0f : 0.0f, clouds ? 1.0f : 0.0f, (float)(_impl->dgfx->FrameIndex() % 64), (float)cloudQuality,
-		ev.sunWorld.x, ev.sunWorld.y, ev.sunWorld.z, night,
+		// (the true sun: 0 without the clock, the sky then lit by the ground's sun, CloudSun)
+		ev.active ? ev.sunWorld.x : 0.0f, ev.active ? ev.sunWorld.y : 0.0f, ev.active ? ev.sunWorld.z : 0.0f, night,
 		ev.moonWorld.x, ev.moonWorld.y, ev.moonWorld.z, moonShows,
 		ev.starX.x, ev.starX.y, ev.starX.z, ev.active ? ev.sun.moonLit : 1.0f,
 		ev.starY.x, ev.starY.y, ev.starY.z, (float)std::clamp(g_renderSettings.cloudDetail, 0, 4),

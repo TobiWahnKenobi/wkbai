@@ -99,6 +99,7 @@ Texture2D<float> floodReachTexture;
 Texture2D sceneTexture; // the frame behind the water, for its refraction and reflections (from Low)
 Texture2D<float> depthTexture; // its depth, for the reflections' rays
 Texture2D rtReflectTexture; // the ray-traced reflections of the flat water (WaterMode.w; DiligentRayShadows)
+Texture2D<float> rtWaterSunTexture; // the terrain's shadow on the water's surface, made with them (WaterMode.w 2)
 Texture2D skyFront; // the sky box (ShadowEnvironment::skyFaces), reflected from Low
 Texture2D skyRight;
 Texture2D skyBack;
@@ -2121,6 +2122,21 @@ float4 ScreenReflection(float4 svpos, float3 world, float3 r)
 	return float4(0, 0, 0, 0);
 }
 
+// The water's: with the ray-traced reflections the terrain's shadow on its surface
+// (rtWaterSunTexture), not the mask's, which holds the bed under it (the shallows took the
+// bed's shadow, the rest none: a dark rim along a bank in shadow, the user's play test 18 of
+// 17.9, 2026-12-09); depth: how deep the water is, for the mask's use without them
+float RtWaterSun(float4 pos, float depth)
+{
+	if (WaterMode.w < 1.5)
+		return lerp(RtSunMask(pos), 1, smoothstep(0.1, 0.6, depth));
+	uint w, h;
+	rtWaterSunTexture.GetDimensions(w, h);
+	if (w < 2)
+		return lerp(RtSunMask(pos), 1, smoothstep(0.1, 0.6, depth));
+	return (LightMasks.x != 0 && ScreenMasks > 0 ? lerp(1, rtWaterSunTexture.Load(int3(pos.xy, 0)), ScreenMasks) : 1) * FarShadow;
+}
+
 // What the water reflects along r: with the ray-traced reflections (RenderSettings::rtReflections)
 // the buildings, trees and units the flat water's mirror ray hit (rtReflectTexture, shifted by
 // how far the waves and ripples bend r from the flat mirror's), over the screen-space ray's
@@ -2466,7 +2482,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	if (WaterFlowParams.x != 0 && WaterSkyUp.w != 0)
 		glint += pow(saturate(dot(r, SunDirection)), 600) * 1.5;
 	// the ray-traced shadows on the sun's glint and its light on the water (a third left)
-	const float rtSun = RtSunMask(input.Pos);
+	const float rtSun = WaterMode.w > 1.5 ? RtWaterSun(input.Pos, 0) : RtSunMask(input.Pos);
 	glint *= rtSun * GlintLight();
 	float fresnel = 0.02 + 0.98 * pow(1 - saturate(dot(n, v)), 5);
 	float3 sky = FogColor.rgb;
@@ -2779,7 +2795,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	if (ShadowParams.x != 0)
 		sunSeen = (StaticShadowSample(input.World.xz + float2(0.7, 0.3), input.World.y) + StaticShadowSample(input.World.xz - float2(0.7, 0.3), input.World.y)
 			+ StaticShadowSample(input.World.xz + float2(-0.3, 0.7), input.World.y) + StaticShadowSample(input.World.xz + float2(0.3, -0.7), input.World.y)) * 0.25;
-	sunSeen *= lerp(RtSunMask(input.Pos), 1, smoothstep(0.1, 0.6, depth));
+	sunSeen *= RtWaterSun(input.Pos, depth);
 	float cloud = CloudLight(input.World) * lerp(0.35, 1, sunSeen);
 	// the water's own colour: turquoise in the shallows to a deep blue, a little of the map's
 	// water texture, lit by the sun through the surface
@@ -3897,6 +3913,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<ITexture> sceneCopy; // the frame before the water, for its refraction and reflections
 	bool rtReflections = false; // the ray-traced reflections are drawn this frame
 	ITextureView* boundReflections = nullptr;
+	ITextureView* boundWaterSun = nullptr;
 	RefCntAutoPtr<ITexture> depthCopy; // and its depth
 	static constexpr const char* SKY_NAMES[5] = { "skyFront", "skyRight", "skyBack", "skyLeft", "skyTop" };
 	texture boundSky[5] = {}; // ShadowEnvironment::skyFaces as bound to lakeBinding
@@ -4054,6 +4071,7 @@ IShaderResourceBinding* DiligentEnhancedTerrainRenderer::Impl::binding(DiligentG
 		srb->GetVariableByName(SHADER_TYPE_PIXEL, "sceneTexture")->Set(dgfx->GetTextureView(nullptr));
 		srb->GetVariableByName(SHADER_TYPE_PIXEL, "depthTexture")->Set(dgfx->GetTextureView(nullptr));
 		srb->GetVariableByName(SHADER_TYPE_PIXEL, "rtReflectTexture")->Set(dgfx->GetTextureView(nullptr));
+		srb->GetVariableByName(SHADER_TYPE_PIXEL, "rtWaterSunTexture")->Set(dgfx->GetTextureView(nullptr));
 		for (const char* name : SKY_NAMES)
 			srb->GetVariableByName(SHADER_TYPE_PIXEL, name)->Set(dgfx->GetTextureView(nullptr));
 	}
@@ -5647,6 +5665,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_PIXEL, "sceneTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "depthTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "rtReflectTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "rtWaterSunTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "skyFront", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "skyRight", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "skyBack", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
@@ -6292,6 +6311,8 @@ void DiligentEnhancedTerrainRenderer::init()
 	_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "sceneTexture")->Set(dgfx->GetTextureView(nullptr));
 	_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "depthTexture")->Set(dgfx->GetTextureView(nullptr));
 	_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "rtReflectTexture")->Set(dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+	_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "rtWaterSunTexture")->Set(dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+	_impl->boundWaterSun = nullptr;
 	for (const char* name : Impl::SKY_NAMES)
 		_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, name)->Set(dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 
@@ -8423,7 +8444,8 @@ void DiligentEnhancedTerrainRenderer::render()
 	// ray-tracing scene (built by the scene renderer, drawn before the terrain)
 	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->valid()
 		&& shadows.rayShadows->reflectionsUsable() && dgfx->CurrentDepthTarget();
-	waterMode[3] = _impl->rtReflections ? 1.0f : 0.0f;
+	// (2: with the water surface's own sun, made in the same pass: rtWaterSunTexture)
+	waterMode[3] = _impl->rtReflections ? (shadows.rayShadows->waterSunReady() ? 2.0f : 1.0f) : 0.0f;
 	float* fire = (float*)(sbdata + 224);
 	const std::vector<float>& fireLights = shadows.fireLights;
 	const int numFires = (int)std::min(fireLights.size() / 7, (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS);
@@ -8663,6 +8685,11 @@ void DiligentEnhancedTerrainRenderer::render()
 				if (_impl->boundReflections != refl) {
 					_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "rtReflectTexture")->Set(refl, SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 					_impl->boundReflections = refl;
+				}
+				ITextureView* sunView = shadows.rayShadows->waterSunView();
+				if (sunView && _impl->boundWaterSun != sunView) {
+					_impl->lakeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "rtWaterSunTexture")->Set(sunView, SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->boundWaterSun = sunView;
 				}
 			}
 		}

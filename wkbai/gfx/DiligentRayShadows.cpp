@@ -48,6 +48,90 @@ using namespace Diligent;
 	"			" #rq ".CommitNonOpaqueTriangleHit();\n" \
 	"	}\n"
 
+// The terrain's part of a shadow ray (the shadow mask's, and the water surface's in the
+// reflections' pass): needs tHeights, tlas2 and SunDir (w: the map edge in tiles + 1)
+#define TERRAIN_RAY_CODE \
+	"// The rays' terrain (setTerrain) is the tiles' flat triangles, the drawn ground the smooth\n" \
+	"// surface through the same vertices (Catmull-Rom, tessellated): in a hollow, where a slope\n" \
+	"// levels out (a beach into the sea's floor, a river's bank into its bed), the drawn ground lies\n" \
+	"// a few centimetres under the triangles. A ray from there towards a low sun started under the\n" \
+	"// tile's triangle and, before it came out of it, ran into the next, steeper one: thin dark\n" \
+	"// streaks along the tiles at the foot of every gentle slope, flickering with the sun's jitter\n" \
+	"// (the user's play test 17 of 17.9, 2026-12-08, at 8:30-9:15 am in spring: \"Shadows flicker\n" \
+	"// along the coast\", dark streaks under shallow water and by a river). The higher of the tile's\n" \
+	"// two cuts at a point (-1e9 off the map): a ray starts no lower than that\n" \
+	"float FlatTop(float2 xz)\n" \
+	"{\n" \
+	"	uint w, h;\n" \
+	"	tHeights.GetDimensions(w, h);\n" \
+	"	float2 g = xz / 5 + (SunDir.w - 1);\n" \
+	"	int2 i = (int2)floor(g);\n" \
+	"	if (any(i < 0) || i.x >= (int)w - 1 || i.y >= (int)h - 1)\n" \
+	"		return -1e9;\n" \
+	"	float2 f = g - i;\n" \
+	"	float a = tHeights.Load(int3(i, 0)), b = tHeights.Load(int3(i + int2(1, 0), 0));\n" \
+	"	float c = tHeights.Load(int3(i + int2(1, 1), 0)), d = tHeights.Load(int3(i + int2(0, 1), 0));\n" \
+	"	float cut02 = f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;\n" \
+	"	float cut13 = f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);\n" \
+	"	return max(cut02, cut13);\n" \
+	"}\n" \
+	"\n" \
+	"// The drawn ground's height (the terrain renderer's GridHeight/CatmullRom: the spline through\n" \
+	"// the vertex heights, kept between its middle points); ok false off the map\n" \
+	"float CatmullRomH(float a, float b, float c, float d, float t)\n" \
+	"{\n" \
+	"	const float s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);\n" \
+	"	return clamp(s, min(b, c), max(b, c));\n" \
+	"}\n" \
+	"float SmoothGround(float2 xz, out bool ok)\n" \
+	"{\n" \
+	"	uint w, h;\n" \
+	"	tHeights.GetDimensions(w, h);\n" \
+	"	float2 g = xz / 5 + (SunDir.w - 1);\n" \
+	"	int2 i = (int2)floor(g);\n" \
+	"	ok = all(i >= 1) && i.x < (int)w - 2 && i.y < (int)h - 2;\n" \
+	"	if (!ok)\n" \
+	"		return 0;\n" \
+	"	float2 f = g - i;\n" \
+	"	float r[4];\n" \
+	"	[unroll] for (int k = 0; k < 4; k++) {\n" \
+	"		int z = i.y - 1 + k;\n" \
+	"		r[k] = CatmullRomH(tHeights.Load(int3(i.x - 1, z, 0)), tHeights.Load(int3(i.x, z, 0)), tHeights.Load(int3(i.x + 1, z, 0)), tHeights.Load(int3(i.x + 2, z, 0)), f.x);\n" \
+	"	}\n" \
+	"	return CatmullRomH(r[0], r[1], r[2], r[3], f.y);\n" \
+	"}\n" \
+	"\n" \
+	"// Whether the ground blocks a shadow ray. The rays' terrain is the tiles' flat triangles (FlatTop),\n" \
+	"// the ground drawn the smooth surface through the same vertices: by a river's bank or a beach the\n" \
+	"// triangles stand a few centimetres above the drawn ground, and a low sun's ray over the bank\n" \
+	"// hit them where nothing is seen: dark straight-edged patches on the water and the sand beside\n" \
+	"// it, flickering with the sun's jitter (play test 17 of 17.9, 2026-12-08: \"Shadows flicker along\n" \
+	"// the coast\", \"River or shadow textures flicker slightly\"). So at each hit of the triangles the\n" \
+	"// drawn ground decides: blocked if over the next few metres the ray runs under it, else the ray\n" \
+	"// goes on from there (four times at most)\n" \
+	"bool TerrainBlocks(RayDesc ray)\n" \
+	"{\n" \
+	"	[loop] for (int it = 0; it < 4; it++) {\n" \
+	"		RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> tq;\n" \
+	"		tq.TraceRayInline(tlas2, RAY_FLAG_NONE, 0x02, ray);\n" \
+	"		tq.Proceed();\n" \
+	"		if (tq.CommittedStatus() != COMMITTED_TRIANGLE_HIT)\n" \
+	"			return false;\n" \
+	"		const float t = tq.CommittedRayT();\n" \
+	"		[loop] for (int k = 0; k <= 8; k++) {\n" \
+	"			const float3 q = ray.Origin + ray.Direction * (t + k);\n" \
+	"			bool ok;\n" \
+	"			const float g = SmoothGround(q.xz, ok);\n" \
+	"			if (!ok || q.y < g - 0.02)\n" \
+	"				return true;\n" \
+	"		}\n" \
+	"		ray.TMin = t + 8;\n" \
+	"		if (ray.TMin >= ray.TMax)\n" \
+	"			return false;\n" \
+	"	}\n" \
+	"	return false;\n" \
+	"}\n"
+
 // The shadow mask: per pixel the world position from the depth, its normal from the
 // neighbours' positions, one ray from just off the surface towards a point of the sun's disc
 static const char maskShaderCode[] = ALPHA_TEST_CODE R"---(
@@ -127,87 +211,7 @@ float GroundHeight(float2 xz)
 	return lerp(lerp(h00, h10, f.x), lerp(h01, h11, f.x), f.y);
 }
 
-// The rays' terrain (setTerrain) is the tiles' flat triangles, the drawn ground the smooth
-// surface through the same vertices (Catmull-Rom, tessellated): in a hollow, where a slope
-// levels out (a beach into the sea's floor, a river's bank into its bed), the drawn ground lies
-// a few centimetres under the triangles. A ray from there towards a low sun started under the
-// tile's triangle and, before it came out of it, ran into the next, steeper one: thin dark
-// streaks along the tiles at the foot of every gentle slope, flickering with the sun's jitter
-// (the user's play test 17 of 17.9, 2026-12-08, at 8:30-9:15 am in spring: "Shadows flicker
-// along the coast", dark streaks under shallow water and by a river). The higher of the tile's
-// two cuts at a point (-1e9 off the map): a ray starts no lower than that
-float FlatTop(float2 xz)
-{
-	uint w, h;
-	tHeights.GetDimensions(w, h);
-	float2 g = xz / 5 + (SunDir.w - 1);
-	int2 i = (int2)floor(g);
-	if (any(i < 0) || i.x >= (int)w - 1 || i.y >= (int)h - 1)
-		return -1e9;
-	float2 f = g - i;
-	float a = tHeights.Load(int3(i, 0)), b = tHeights.Load(int3(i + int2(1, 0), 0));
-	float c = tHeights.Load(int3(i + int2(1, 1), 0)), d = tHeights.Load(int3(i + int2(0, 1), 0));
-	float cut02 = f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;
-	float cut13 = f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);
-	return max(cut02, cut13);
-}
-
-// The drawn ground's height (the terrain renderer's GridHeight/CatmullRom: the spline through
-// the vertex heights, kept between its middle points); ok false off the map
-float CatmullRomH(float a, float b, float c, float d, float t)
-{
-	const float s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-	return clamp(s, min(b, c), max(b, c));
-}
-float SmoothGround(float2 xz, out bool ok)
-{
-	uint w, h;
-	tHeights.GetDimensions(w, h);
-	float2 g = xz / 5 + (SunDir.w - 1);
-	int2 i = (int2)floor(g);
-	ok = all(i >= 1) && i.x < (int)w - 2 && i.y < (int)h - 2;
-	if (!ok)
-		return 0;
-	float2 f = g - i;
-	float r[4];
-	[unroll] for (int k = 0; k < 4; k++) {
-		int z = i.y - 1 + k;
-		r[k] = CatmullRomH(tHeights.Load(int3(i.x - 1, z, 0)), tHeights.Load(int3(i.x, z, 0)), tHeights.Load(int3(i.x + 1, z, 0)), tHeights.Load(int3(i.x + 2, z, 0)), f.x);
-	}
-	return CatmullRomH(r[0], r[1], r[2], r[3], f.y);
-}
-
-// Whether the ground blocks a shadow ray. The rays' terrain is the tiles' flat triangles (FlatTop),
-// the ground drawn the smooth surface through the same vertices: by a river's bank or a beach the
-// triangles stand a few centimetres above the drawn ground, and a low sun's ray over the bank
-// hit them where nothing is seen: dark straight-edged patches on the water and the sand beside
-// it, flickering with the sun's jitter (play test 17 of 17.9, 2026-12-08: "Shadows flicker along
-// the coast", "River or shadow textures flicker slightly"). So at each hit of the triangles the
-// drawn ground decides: blocked if over the next few metres the ray runs under it, else the ray
-// goes on from there (four times at most)
-bool TerrainBlocks(RayDesc ray)
-{
-	[loop] for (int it = 0; it < 4; it++) {
-		RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> tq;
-		tq.TraceRayInline(tlas2, RAY_FLAG_NONE, 0x02, ray);
-		tq.Proceed();
-		if (tq.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
-			return false;
-		const float t = tq.CommittedRayT();
-		[loop] for (int k = 0; k <= 8; k++) {
-			const float3 q = ray.Origin + ray.Direction * (t + k);
-			bool ok;
-			const float g = SmoothGround(q.xz, ok);
-			if (!ok || q.y < g - 0.02)
-				return true;
-		}
-		ray.TMin = t + 8;
-		if (ray.TMin >= ray.TMax)
-			return false;
-	}
-	return false;
-}
-
+)---" TERRAIN_RAY_CODE R"---(
 float PS(VS_OUTPUT input) : SV_Target
 {
 	int2 px = int2(input.Pos.xy);
@@ -305,6 +309,7 @@ RaytracingAccelerationStructure tlas;
 RaytracingAccelerationStructure tlas2; // the still casters: the forest, the terrain (DiligentRayShadows::setForest)
 Texture2D tScene;
 Texture2D<float> tDepth;
+Texture2D<float> tHeights; // the terrain's vertex heights (the surface's sun, SurfaceSun)
 SamplerState sLinear;
 
 cbuffer TransformBuffer
@@ -317,6 +322,8 @@ cbuffer ReflectBuffer
 	float4 Camera;   // position; w: the rays' reach
 	float4 ZTerms;   // the projection's m22, m32 (view z = m32 / (depth - m22))
 	float4 Fallback; // the silhouette's colour
+	float4 SunDir;   // towards the sun, w: the map edge in tiles + 1 (0: no terrain heights)
+	float4 SunDisc;  // x: the frame (the jitter), y: the sun's angular radius
 };
 
 struct VS_OUTPUT
@@ -333,8 +340,42 @@ VS_OUTPUT VS(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	return o;
 }
 
-float4 PS(VS_OUTPUT input) : SV_Target
+)---" TERRAIN_RAY_CODE R"---(
+// The terrain's shadow on the water's surface (SV_Target1, the water's own sun mask): the
+// shadow mask is the depth pre-pass's, which holds the bed under the water, so the water
+// had taken the terrain's shadow from its bed only in the shallows, where the bed is the
+// surface: along a bank in shadow a dark rim round still lit water (the user's play test 18
+// of 17.9, 2026-12-09: "Dark frame/line on river banks that are in shadow"). Here the ray
+// starts at the surface itself, towards a point of the sun's disc (jittered as the mask's)
+float SurfaceSun(float4 pos, float3 world)
 {
+	if (SunDir.w <= 0 || SunDir.y <= 0)
+		return 1;
+	float3 l = normalize(SunDir.xyz);
+	float2 q = pos.xy + 5.588238 * SunDisc.x;
+	float r1 = frac(52.9829189 * frac(dot(q, float2(0.06711056, 0.00583715))));
+	float r2 = frac(52.9829189 * frac(dot(q.yx + 17.3, float2(0.06711056, 0.00583715))));
+	float3 t = normalize(cross(l, abs(l.y) < 0.9 ? float3(0, 1, 0) : float3(1, 0, 0)));
+	float3 b = cross(l, t);
+	float a = r1 * 6.2831853, rr = sqrt(r2) * SunDisc.y;
+	RayDesc ray;
+	ray.Origin = world + float3(0, 0.05, 0);
+	ray.TMin = 0.01;
+	ray.Direction = normalize(l + (t * cos(a) + b * sin(a)) * rr);
+	ray.TMax = 2000;
+	return TerrainBlocks(ray) ? 0 : 1;
+}
+
+struct PS_OUTPUT
+{
+	float4 Colour : SV_Target0;
+	float Sun : SV_Target1;
+};
+
+PS_OUTPUT PS(VS_OUTPUT input)
+{
+	PS_OUTPUT o;
+	o.Sun = SurfaceSun(input.Pos, input.World);
 	float3 v = normalize(input.World - Camera.xyz);
 	float3 r = float3(v.x, abs(v.y), v.z);
 	RayDesc ray;
@@ -356,8 +397,10 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		any = true;
 		t = rq2.CommittedRayT();
 	}
-	if (!any)
-		return float4(0, 0, 0, 0);
+	if (!any) {
+		o.Colour = float4(0, 0, 0, 0);
+		return o;
+	}
 	float3 hit = ray.Origin + r * t;
 	float3 colour = Fallback.rgb;
 	float4 clip = mul(float4(hit, 1), Transform);
@@ -372,7 +415,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 			colour = lerp(Fallback.rgb, tScene.SampleLevel(sLinear, uv, 0).rgb, same * saturate(min(edge.x, edge.y) * 16));
 		}
 	}
-	return float4(colour, saturate((Camera.w - t) / (Camera.w * 0.3)));
+	o.Colour = float4(colour, saturate((Camera.w - t) / (Camera.w * 0.3)));
+	return o;
 }
 )---";
 
@@ -526,7 +570,7 @@ DiligentRayShadows::DiligentRayShadows(IRenderDevice* device) : device(device)
 		reflectPs = rshader(SHADER_TYPE_PIXEL, "PS");
 		BufferDesc rcb;
 		rcb.Name = "Ray-traced reflections";
-		rcb.Size = 48;
+		rcb.Size = 80;
 		rcb.BindFlags = BIND_UNIFORM_BUFFER;
 		rcb.Usage = USAGE_DYNAMIC;
 		rcb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1709,6 +1753,11 @@ ITextureView* DiligentRayShadows::renderMask(IDeviceContext* ctx, ITexture* dept
 	void* mapped = nullptr;
 	ctx->MapBuffer(constants, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
 	const Vector3 sun = sunDirection.normal();
+	// (kept for the water's surface sun in the reflections' pass, later in the frame)
+	lastHeights = heights;
+	lastEdge = terrainEdge;
+	lastSun = sun;
+	lastFrame = frameIndex;
 	float* f = (float*)mapped;
 	const float head[12] = {
 		projection[0], projection[1], projection[2], projection[3],
@@ -1740,6 +1789,7 @@ ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBu
 			{ SHADER_TYPE_PIXEL, "ReflectBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "tScene", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "tDepth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+			{ SHADER_TYPE_PIXEL, "tHeights", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "tlas", 1, SHADER_RESOURCE_TYPE_ACCEL_STRUCT, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "tlas2", 1, SHADER_RESOURCE_TYPE_ACCEL_STRUCT, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "rtGeometries", 1, SHADER_RESOURCE_TYPE_BUFFER_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
@@ -1773,8 +1823,9 @@ ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBu
 		ci.PSODesc.Name = "Ray-traced water reflections";
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
-		gp.NumRenderTargets = 1;
+		gp.NumRenderTargets = 2;
 		gp.RTVFormats[0] = TEX_FORMAT_RGBA16_FLOAT;
+		gp.RTVFormats[1] = TEX_FORMAT_R8_UNORM; // (the surface's sun, waterSunView)
 		gp.DSVFormat = dsvFormat;
 		gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 		gp.RasterizerDesc.CullMode = CULL_MODE_NONE;
@@ -1812,11 +1863,28 @@ ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBu
 		if (!reflections)
 			return nullptr;
 	}
-	if (!reflectSrb || reflectBound[0] != scene || reflectBound[1] != sceneDepth || reflectBoundTlas != primary() || reflectBoundTlas2 != secondary() || reflectAlphaVersion != alphaVersion) {
+	if (!waterSun || waterSun->GetDesc().Width != sd.Width || waterSun->GetDesc().Height != sd.Height) {
+		TextureDesc td;
+		td.Name = "Ray-traced water surface sun";
+		td.Type = RESOURCE_DIM_TEX_2D;
+		td.Width = sd.Width;
+		td.Height = sd.Height;
+		td.Format = TEX_FORMAT_R8_UNORM;
+		td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+		waterSun.Release();
+		device->CreateTexture(td, nullptr, &waterSun);
+		if (!waterSun)
+			return nullptr;
+	}
+	if (!reflectSrb || reflectBound[0] != scene || reflectBound[1] != sceneDepth || reflectBoundTlas != primary() || reflectBoundTlas2 != secondary() || reflectAlphaVersion != alphaVersion
+		|| reflectBoundHeights != lastHeights) {
 		reflectSrb.Release();
 		reflectSignature->CreateShaderResourceBinding(&reflectSrb, true);
 		reflectSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tScene")->Set(scene->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		reflectSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tDepth")->Set(sceneDepth->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		// (without the terrain's heights the depth stands in, unread: SunDir.w is 0)
+		reflectSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tHeights")->Set(lastHeights ? lastHeights : sceneDepth->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		reflectBoundHeights = lastHeights;
 		reflectSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tlas")->Set(primary());
 		reflectSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tlas2")->Set(secondary());
 		bindAlpha(reflectSrb);
@@ -1828,18 +1896,21 @@ ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBu
 	}
 	void* mapped = nullptr;
 	ctx->MapBuffer(reflectConstants, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-	const float data[12] = {
+	const float data[20] = {
 		camera.x, camera.y, camera.z, 300.0f,
 		projZ22, projZ32, 0, 0,
 		fallback[0], fallback[1], fallback[2], 0,
+		lastSun.x, lastSun.y, lastSun.z, lastHeights ? lastEdge + 1.0f : 0.0f,
+		(float)(lastFrame % 64), 0.0093f, 0, 0, // (as the shadow mask's sun disc)
 	};
 	memcpy(mapped, data, sizeof(data));
 	ctx->UnmapBuffer(reflectConstants, MAP_WRITE);
-	ITextureView* rtv = reflections->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
-	ctx->SetRenderTargets(1, &rtv, dsv, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	ITextureView* rtvs[2] = { reflections->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET), waterSun->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET) };
+	ctx->SetRenderTargets(2, rtvs, dsv, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->SetViewports(1, nullptr, 0, 0);
-	const float clear[4] = { 0, 0, 0, 0 };
-	ctx->ClearRenderTarget(rtv, clear, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	const float clear[4] = { 0, 0, 0, 0 }, lit[4] = { 1, 1, 1, 1 };
+	ctx->ClearRenderTarget(rtvs[0], clear, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	ctx->ClearRenderTarget(rtvs[1], lit, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->SetPipelineState(reflectPipeline);
 	ctx->CommitShaderResources(reflectSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	return reflections->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE);
