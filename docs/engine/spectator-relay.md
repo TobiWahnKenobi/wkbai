@@ -55,13 +55,17 @@ game's files: it stores and forwards packets. One relay carries many games, each
 one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
 or `--port`, `--bind`, `--key`, `--config`.
 
-Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own (with the system's
-packages, `-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in; on
-Linux ENet 1.3.18 from its source, hash-checked, as Ubuntu's libenet-dev has no static library) on
-Linux x86_64 and arm64 and macOS arm64 and x86_64, checks it links to the system's libraries
-only and starts, and keeps each as a download (the run's artifacts `wkbai-relay-<os>-<arch>`,
-with LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS x86_64 job
-runs on `macos-15-intel`: `macos-13` is retired (its jobs waited 24 h and were cancelled).
+Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own
+(`-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in; ENet 1.3.18
+from its source, hash-checked, as Ubuntu's libenet-dev has no static library) on Linux x86_64 and
+arm64 (with Ubuntu's libsodium) and for macOS as one universal program (arm64 and x86_64, macOS 11
+and later), checks it links to the system's libraries only and starts, and keeps each as a
+download (the run's artifacts `wkbai-relay-linux-<arch>` and `wkbai-relay-macos-universal`, with
+LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS program is built on
+`macos-15-intel`, with libsodium 1.0.22 from its source (vcpkg's hash), once per architecture and
+joined with lipo: GitHub's Apple-silicon runners were often out of capacity (the jobs were
+cancelled after 15 min without a runner, on `macos-latest` and `macos-15` alike), and `macos-13` is
+retired. The job checks both architectures are in it but can start only the x86_64 one.
 
 Windows: the same workflow builds it on its own for Windows x64 and ARM64 (`windows-11-arm`), with
 vcpkg at the game's baseline in classic mode, the static triplets (`x64-windows-static`,

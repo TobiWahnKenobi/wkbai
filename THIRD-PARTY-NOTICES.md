@@ -76,9 +76,10 @@ version. Their sources are at the links above (the vcpkg ports name the exact ar
 uses ENet, libsodium and nlohmann/json from the table above and nothing else. Its Windows
 downloads (x64, ARM64) link vcpkg's static builds of the three and the static Microsoft C runtime
 (redistributable under Visual Studio's licence); its Linux and macOS
-downloads (`.github/workflows/build-relay.yml`) have ENet and libsodium linked in, from the build
-machine's packages (Ubuntu's or Homebrew's versions, not vcpkg's; on Linux ENet 1.3.18 built from
-its source, as Ubuntu has no static ENet), and on Linux GCC's C++ runtime
+downloads (`.github/workflows/build-relay.yml`) have ENet and libsodium linked in: ENet 1.3.18
+built from its source (Ubuntu has no static ENet; the macOS program, one for arm64 and x86_64,
+needs both architectures), on Linux Ubuntu's libsodium, on macOS libsodium 1.0.22 built from its
+source, and on Linux GCC's C++ runtime
 (under the GCC Runtime Library Exception); each archive carries LICENSE, this file and the three
 libraries' licences in `licenses/`.
 
