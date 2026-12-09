@@ -16,6 +16,8 @@
 #define STB_IMAGE_WRITE_STATIC
 #include <stb_image_write.h>
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -23,6 +25,7 @@
 #include <map>
 #include <mutex>
 #include <sstream>
+#include <thread>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -211,49 +214,65 @@ namespace {
 		return out;
 	}
 
-	// makes Generated\<name>.dds (or .png) and _BumpMap.png for the groups; checkOnly: only whether
-	// they are to be made (the progress counts them first)
-	enum class Made { FRESH, STALE, MADE, MISSING };
-	Made Generate(const std::string& name, const std::vector<const TerrainTextureGroup*>& groups, int pairsVersion, const fs::path& dir, bool checkOnly)
+	// a source file's pictures (colour and heights) and its stamp entry, loaded once for every group
+	// that takes it; ok false: missing
+	struct Source { bool ok = false; Atlas atlas; Bitmap bump; json stamp; };
+	using Sources = std::map<std::string, Source>;
+	const Source& SourceOf(Sources& sources, const std::string& file)
 	{
-		const int n = (int)groups.size();
+		auto [it, isNew] = sources.try_emplace(file);
+		Source& src = it->second;
+		if (isNew && LoadAtlas(file, src.atlas) && LoadBump(file, src.bump)) {
+			src.ok = true;
+			src.stamp = { { "file", src.atlas.source }, { "size", src.atlas.bmp.width }, { "pixels", Fingerprint(src.atlas.bmp.pixels, src.bump.pixels) } };
+		}
+		return src;
+	}
+
+	// a group to be made: its sources (loaded, Sources) and stamp; then whether it is FRESH (made
+	// already from the same sources), STALE (to be made) or MISSING (a source picture lacking)
+	enum class Made { FRESH, STALE, MADE, MISSING };
+	struct Plan {
 		std::vector<std::vector<Cell>> cells;
+		std::map<std::string, const Source*> sources;
+		json stamp;
+	};
+	Made Prepare(const std::string& name, const std::vector<const TerrainTextureGroup*>& groups, int pairsVersion, const fs::path& dir, Sources& all, Plan& plan)
+	{
+		json sources = json::array();
 		for (const TerrainTextureGroup* g : groups) {
-			cells.push_back(CellsOf(*g));
-			if (cells.back().empty())
+			plan.cells.push_back(CellsOf(*g));
+			if (plan.cells.back().empty())
 				return Made::MISSING;
 		}
 		// the sources: each variant takes the groups' first and second pictures
-		std::map<std::string, Atlas> atlases;
-		std::map<std::string, Bitmap> bumps;
-		json sources = json::array();
-		for (const std::vector<Cell>& list : cells)
+		for (const std::vector<Cell>& list : plan.cells)
 			for (const Cell& c : list) {
-				if (atlases.count(c.file)) continue;
-				Atlas a;
-				if (!LoadAtlas(c.file, a)) return Made::MISSING;
-				Bitmap bm;
-				if (!LoadBump(c.file, bm)) return Made::MISSING;
-				sources.push_back({ { "file", a.source }, { "size", a.bmp.width }, { "pixels", Fingerprint(a.bmp.pixels, bm.pixels) } });
-				atlases.emplace(c.file, std::move(a));
-				bumps.emplace(c.file, std::move(bm));
+				if (plan.sources.count(c.file)) continue;
+				const Source& src = SourceOf(all, c.file);
+				if (!src.ok) return Made::MISSING;
+				sources.push_back(src.stamp);
+				plan.sources.emplace(c.file, &src);
 			}
-		const fs::path stampPath = dir / (name + ".json");
-		const json stamp = { { "generator", TransitionGen::VERSION }, { "pairs", pairsVersion }, { "sources", sources } };
-		{
-			std::ifstream f(stampPath, std::ios::binary);
-			std::stringstream ss;
-			ss << f.rdbuf();
-			const json old = json::parse(ss.str(), nullptr, false);
-			if (f && !old.is_discarded() && old == stamp && (fs::exists(dir / (name + ".dds")) || fs::exists(dir / (name + ".png")))
-				&& fs::exists(dir / (name + "_BumpMap.png")))
-				return Made::FRESH; // made already from the same sources
-		}
-		if (checkOnly)
-			return Made::STALE;
+		plan.stamp = { { "generator", TransitionGen::VERSION }, { "pairs", pairsVersion }, { "sources", sources } };
+		std::ifstream f(dir / (name + ".json"), std::ios::binary);
+		std::stringstream ss;
+		ss << f.rdbuf();
+		const json old = json::parse(ss.str(), nullptr, false);
+		if (f && !old.is_discarded() && old == plan.stamp && (fs::exists(dir / (name + ".dds")) || fs::exists(dir / (name + ".png")))
+			&& fs::exists(dir / (name + "_BumpMap.png")))
+			return Made::FRESH;
+		return Made::STALE;
+	}
+
+	// makes Generated\<name>.dds (or .png) and _BumpMap.png from a prepared group (reads only its
+	// plan: several are made at once, on their own threads)
+	Made Make(const std::string& name, int n, const Plan& plan, const fs::path& dir)
+	{
+		const auto& cells = plan.cells;
 		// the cell size: the largest source's (an HD pack's 256 pixels, else 64)
 		int cs = 64;
-		for (const auto& [f, a] : atlases) cs = std::max(cs, a.bmp.width / 4);
+		for (const auto& [f, src] : plan.sources) cs = std::max(cs, src->atlas.bmp.width / 4);
 		const int W = cs * 4;
 		std::vector<uint8_t> rgba((size_t)W * W * 4, 255);
 		std::vector<uint8_t> bump(256 * 256, 128);
@@ -261,7 +280,11 @@ namespace {
 		for (int k = 0; k < (int)layouts.size(); k++) {
 			const Layout& l = layouts[k];
 			std::vector<const Cell*> src;
-			for (int g = 0; g < n; g++) src.push_back(&cells[g][l.variant % cells[g].size()]);
+			std::vector<const Source*> from;
+			for (int g = 0; g < n; g++) {
+				src.push_back(&cells[g][l.variant % cells[g].size()]);
+				from.push_back(plan.sources.at(src.back()->file));
+			}
 			const uint32_t seed = Hash(0x7a11u, (uint32_t)k, (uint32_t)std::hash<std::string>()(Lower(name)) & 0xffffffu);
 			const int ox = (k % 4) * cs, oy = (k / 4) * cs;
 			float w[3], px[3][4];
@@ -271,7 +294,7 @@ namespace {
 					Shares(l.corner, n, u, v, seed, w);
 					float o[3] = { 0, 0, 0 };
 					for (int g = 0; g < n; g++) {
-						Sample(atlases[src[g]->file].bmp, *src[g], u, v, px[g]);
+						Sample(from[g]->atlas.bmp, *src[g], u, v, px[g]);
 						for (int c = 0; c < 3; c++) o[c] += px[g][c] * w[g];
 					}
 					uint8_t* d = &rgba[((size_t)(oy + y) * W + ox + x) * 4];
@@ -285,7 +308,7 @@ namespace {
 					Shares(l.corner, n, u, v, seed, w);
 					float h = 0;
 					for (int g = 0; g < n; g++) {
-						const Bitmap& b = bumps[src[g]->file];
+						const Bitmap& b = from[g]->bump;
 						h += b.pixels[(size_t)(src[g]->y + y) * b.width + src[g]->x + x] * w[g];
 					}
 					bump[(size_t)((k / 4) * 64 + y) * 256 + (k % 4) * 64 + x] = (uint8_t)std::clamp(h + 0.5f, 0.0f, 255.0f);
@@ -304,15 +327,15 @@ namespace {
 		}
 		if (!stbi_write_png(PathToUtf8(dir / (name + "_BumpMap.png")).c_str(), 256, 256, 1, bump.data(), 256))
 			return Made::MISSING;
-		WriteStamp(stampPath, stamp);
-		printf("Generated transition %s: %d x %d pixels a picture (from %zu sources)\n", name.c_str(), cs, cs, sources.size());
+		WriteStamp(dir / (name + ".json"), plan.stamp);
+		printf("Generated transition %s: %d x %d pixels a picture (from %zu sources)\n", name.c_str(), cs, cs, plan.sources.size());
 		return Made::MADE;
 	}
 
 	// a generated group to add: its base groups and name (a pair the game has: "<A>-<B>_GEN", its
 	// patterns the game lacks: the solver takes a generated picture only for a corner pattern no
 	// game picture has, a diagonal of GRASS1-MIDHILL1...); false: a group db doesn't have, or added
-	struct Job { std::string name; std::vector<std::string> names; std::vector<const TerrainTextureGroup*> groups; Made state = Made::FRESH; };
+	struct Job { std::string name; std::vector<std::string> names; std::vector<const TerrainTextureGroup*> groups; Made state = Made::FRESH; Plan plan; };
 	bool JobFor(const TerrainTextureDatabase& db, const std::vector<std::string>& names, Job& job)
 	{
 		job.names = names;
@@ -352,26 +375,28 @@ namespace {
 
 	std::function<void(int, int, const std::string&)> g_observer;
 
-	// a group about to be made, done-th of total: the loading screen (when a load is on), the map
-	// compile's window (when this thread compiles), the console, a test's observer
+	// done of total groups made, name the last (empty: none yet): the loading screen (when a load
+	// is on), the map compile's window (when this thread compiles), the console, a test's observer;
+	// called on the thread that loads the database, now and then while the others make them
 	void Report(int done, int total, const std::string& name)
 	{
-		printf("Making ground transitions %d of %d: %s\n", done, total, name.c_str());
-		fflush(stdout);
+		if (!name.empty()) {
+			printf("Making ground transitions %d of %d: %s\n", done, total, name.c_str());
+			fflush(stdout);
+		}
 		const std::string label = "making ground transitions " + std::to_string(done) + " of " + std::to_string(total);
 		if (LoadingActive()) {
 			// (a one-off: made once, then cached; its time kept out of the next load's pacing)
-			if (done == 1)
-				LoadingOneOffBegin("Making the ground transitions (once)");
-			LoadingOneOffCount((size_t)done - 1, (size_t)total); // (pumps a loading frame on the main thread)
+			LoadingOneOffBegin("Making the ground transitions (once)");
+			LoadingOneOffCount((size_t)done, (size_t)total); // (pumps a loading frame on the main thread)
 		}
 		// no load on (the host's lobby looking at a level): its connections kept up all the same
 		// (LoadingSetWorkerPump: the guests would time out in the minute this takes)
 		else
 			LoadingTick();
 		if (MapFolder::CompilingOnThisThread())
-			MapFolder::ReportTransitions("the ground: " + label, done - 1, total);
-		if (g_observer)
+			MapFolder::ReportTransitions("the ground: " + label, done, total);
+		if (g_observer && !name.empty())
 			g_observer(done, total, name);
 	}
 }
@@ -394,6 +419,7 @@ int TransitionGen::Add(TerrainTextureDatabase& db, const std::string& dbFile)
 	const fs::path dir = g_userPath / "saved" / "Maps" / "Map_Textures" / "Generated";
 	// first which groups are to be made (their count for the progress), then each made and added
 	std::vector<Job> jobs;
+	Sources sources;
 	for (const char* list : { "pairs", "triples" }) {
 		const size_t want = list[0] == 'p' ? 2 : 3;
 		for (const json& p : gt.value(list, json::array())) {
@@ -405,20 +431,76 @@ int TransitionGen::Add(TerrainTextureDatabase& db, const std::string& dbFile)
 			Job job;
 			if (names.size() != want || !JobFor(db, names, job))
 				continue;
-			job.state = Generate(job.name, job.groups, pairsVersion, dir, true);
+			job.state = Prepare(job.name, job.groups, pairsVersion, dir, sources, job.plan);
 			if (job.state == Made::MISSING)
 				printf("Generated transition %s: a source picture is missing, left out\n", job.name.c_str());
 			else
 				jobs.push_back(std::move(job));
 		}
 	}
-	int toMake = 0, made = 0, added = 0;
-	for (const Job& job : jobs) toMake += job.state == Made::STALE;
-	for (Job& job : jobs) {
-		if (job.state == Made::STALE) {
-			Report(++made, toMake, job.name);
-			job.state = Generate(job.name, job.groups, pairsVersion, dir, false);
+	std::vector<Job*> stale;
+	for (Job& job : jobs)
+		if (job.state == Made::STALE) stale.push_back(&job);
+	const int toMake = (int)stale.size();
+	if (toMake) {
+		// made on worker threads (each group's pictures its own: the same pixels however many),
+		// this thread reporting their count and pumping its loading frames meanwhile (the window
+		// answers; a host's guests stay connected)
+		const auto start = std::chrono::steady_clock::now();
+		Report(0, toMake, std::string());
+		std::atomic<int> next = 0;
+		std::mutex doneMutex;
+		std::vector<std::string> doneNames;
+		auto work = [&]() {
+			for (int i; (i = next++) < toMake;) {
+				Job& job = *stale[i];
+				try {
+					job.state = Make(job.name, (int)job.names.size(), job.plan, dir);
+				}
+				catch (const std::exception& e) {
+					printf("Generated transition %s: not made (%s), left out\n", job.name.c_str(), e.what());
+					job.state = Made::MISSING;
+				}
+				std::lock_guard<std::mutex> lock(doneMutex);
+				doneNames.push_back(job.name);
+			}
+		};
+		const int threads = std::clamp((int)std::thread::hardware_concurrency() - 1, 1, std::min(toMake, 16));
+		std::vector<std::thread> pool;
+		for (int t = 0; t < threads; t++)
+			pool.emplace_back(work);
+		size_t reported = 0;
+		try {
+			for (;;) {
+				std::vector<std::string> now;
+				{
+					std::lock_guard<std::mutex> lock(doneMutex);
+					now.assign(doneNames.begin() + reported, doneNames.end());
+				}
+				for (const std::string& name : now)
+					Report((int)++reported, toMake, name);
+				if ((int)reported == toMake)
+					break;
+				Report((int)reported, toMake, std::string()); // (the frames go on between)
+				std::this_thread::sleep_for(std::chrono::milliseconds(8));
+			}
 		}
+		catch (...) {
+			// (a background map compile cancelled: MapFolder::ReportProgress throws) the workers
+			// finish the group they are on and take no other
+			next = toMake;
+			for (std::thread& t : pool)
+				t.join();
+			throw;
+		}
+		for (std::thread& t : pool)
+			t.join();
+		printf("Made %d ground transitions in %.1f s on %d threads\n", toMake,
+			std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(), threads);
+		fflush(stdout);
+	}
+	int added = 0;
+	for (Job& job : jobs) {
 		if (job.state == Made::MISSING)
 			continue;
 		AddGroup(db, job);
