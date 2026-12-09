@@ -1514,6 +1514,8 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// flood play test of 17.9, 2026-12-03)
 	// (a sloped river only up to the risen level of the flood it runs into: backwaterTexture)
 	float weatherRise, cap, floodFloor = -1e30;
+	bool atItsWater = false;
+	float backLevel = -1e6; // (tests: MOUTH_DEBUG)
 	{
 		uint cw, ch;
 		floodCoverTexture.GetDimensions(cw, ch);
@@ -1522,6 +1524,12 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 		const float4 back = backwaterTexture.Load(c);
 		weatherRise = levelRise > 0 ? lerp(levelRise, max(clamp(back.x + levelRise - Pos.y, 0, levelRise), levelRise * back.y), slopedShare) : levelRise * (1 - slopedShare);
 		cap = back.z;
+		// (a course's corner lying at the level of the level water it runs into, a stream's tail at a
+		// lake's level: risen with that water, not held by its banks' room, which is none there; held
+		// at its level under the risen lake, it had shown through it as a pale plate at the mouth,
+		// the play test 17 of 17.9, 2026-12-09)
+		atItsWater = slopedShare > 0 && back.x > -1e5 && abs(Pos.y - back.x) < 0.15;
+		backLevel = back.x;
 		// (the risen flood round it, backwaterTexture's w: no water there lower than that)
 		if (back.w > 0.5 && WeatherParams.z > 0.05) {
 			const float q = floor(back.w / 1000);
@@ -1556,7 +1564,19 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// ends where the ground falls away under it sinks toward that ground instead of ending in the
 	// air, the user's play test 11 of 17.9, 2026-12-05: "staistepping en mass")
 	else if (weatherRise > 0) {
-		weatherRise = min(weatherRise, cap);
+		// (a stream's or a river's: a lake's level water rises whole, its edge faded by the flood
+		// round it; held by the room over the low banks of a stream running into it, the lake round
+		// the stream's mouth had stayed at its level under the risen lake beside it, a pale plate in
+		// the flood, the play test 17 of 17.9, 2026-12-09)
+		uint rw2, rh2;
+		flowTexture.GetDimensions(rw2, rh2);
+		const float riverHere = flowTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(rw2, rh2) - 1), 0)).a;
+#ifdef LAKE_CAP // (tests: WKB_LAKE_CAP, the cap on every corner as before)
+		if (!atItsWater)
+#else
+		if (!atItsWater && max(slopedShare, riverHere) > 0.25)
+#endif
+			weatherRise = min(weatherRise, cap);
 		if (output.Flood < 0.5)
 			weatherRise = max(weatherRise, 0);
 	}
@@ -1564,6 +1584,12 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	// its own; risen by its own rules too it had stood over the flood beside it in steps)
 	if (!ring && floodFloor > -1e29)
 		weatherRise = lerp(max(weatherRise, floodFloor - Pos.y), max(floodFloor - Pos.y, 0), slopedShare);
+	// (the course's tail at its water's level: the level water's whole rise, whatever its own rules give)
+	if (atItsWater && WeatherParams.z > 0) {
+		uint aw, ah;
+		floodCoverTexture.GetDimensions(aw, ah);
+		weatherRise = max(weatherRise, WeatherParams.z * floodCoverTexture.Load(int3(clamp((int2)round((Pos.xz + BlobParams.w) / 5), 0, int2(aw, ah) - 1), 0)).g);
+	}
 	const float rise = weatherRise + TideAtCorner(Pos, ring ? 2 : 1);
 	Pos.y += rise;
 	// a pinned corner stays under the ground as the water rises (beside land that floods, only
@@ -1627,6 +1653,9 @@ LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 	output.Depth = Depth;
 	output.Fog = FogAmount(Pos, distance(Pos, FogCamera.xyz));
 	output.Normal = float3(0, 0, 0);
+#ifdef MOUTH_DEBUG // (tests: WKB_WATER_TINT=8, a course's corners: red at its water's level, blue sloped with a water below known, yellow sloped without, green not sloped)
+	output.Flood = atItsWater ? 3 : slopedShare > 0 ? (backLevel > -1e5 ? 4 : 5) : 2;
+#endif
 #ifdef PIN_DEBUG // (tests: WKB_WATER_TINT=6, each corner's pin: red beside the flood's land, blue beside dry land, green none; over the ground by its height there)
 	output.Flood = ring ? 0 : pin == 2 ? 3 : pin == 1 ? 4 : 2;
 	output.Normal = float3(Pos.y - ground, 0, 0);
@@ -5823,7 +5852,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	};
 	const char* tintEnv = std::getenv("WKB_WATER_TINT");
 	const bool tint = tintEnv != nullptr;
-	const std::string source = std::string(!tint ? "" : !strcmp(tintEnv, "0") ? "#define NO_FLOOD_ALPHA 1" + std::string(1, (char)10) : !strcmp(tintEnv, "7") ? "#define TINT_WATER(c, f) float4(FloodShore(input.Flood, input.Depth, input.World), saturate(abs(input.Flood) * 4), (c).a, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "6") ? "#define PIN_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : (f) > 1.5 ? float3(0, 1, 0) : float3(0.3, 0.3, 0.3), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "5") ? "#define TINT_WATER(c, f) float4((f) > 0.5 ? float3(1, 0, 0) : (f) < -0.5 ? float3(0, 0, 1) : float3(0, 1, 0), (c).a)" + std::string(1, (char)10) : !strcmp(tintEnv, "4") ? "#define TINT_WATER(c, f) float4(FloodCover(input.World), (f) > 0.5 ? 1 : 0, floodCoverTexture.Load(int3(0, 0, 0)).g, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "3") ? "#define TINT_WATER(c, f) FloodFactors(input.Flood, input.Depth, input.World)" + std::string(1, (char)10) + MarkTiles() : !strcmp(tintEnv, "2")
+	const std::string source = std::string(std::getenv("WKB_LAKE_CAP") ? "#define LAKE_CAP 1\n" : "") + std::string(!tint ? "" : !strcmp(tintEnv, "0") ? "#define NO_FLOOD_ALPHA 1" + std::string(1, (char)10) : !strcmp(tintEnv, "7") ? "#define TINT_WATER(c, f) float4(FloodShore(input.Flood, input.Depth, input.World), saturate(abs(input.Flood) * 4), (c).a, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "8") ? "#define MOUTH_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 4.5 ? float3(1, 1, 0) : (f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : float3(0, 1, 0), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "6") ? "#define PIN_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : (f) > 1.5 ? float3(0, 1, 0) : float3(0.3, 0.3, 0.3), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "5") ? "#define TINT_WATER(c, f) float4((f) > 0.5 ? float3(1, 0, 0) : (f) < -0.5 ? float3(0, 0, 1) : float3(0, 1, 0), (c).a)" + std::string(1, (char)10) : !strcmp(tintEnv, "4") ? "#define TINT_WATER(c, f) float4(FloodCover(input.World), (f) > 0.5 ? 1 : 0, floodCoverTexture.Load(int3(0, 0, 0)).g, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "3") ? "#define TINT_WATER(c, f) FloodFactors(input.Flood, input.Depth, input.World)" + std::string(1, (char)10) + MarkTiles() : !strcmp(tintEnv, "2")
 		? "#define TINT_WATER(c, f) float4((fmod(floor(input.World.xz / 5 + TessParams.w), 32) + 0.5) * 8 / 255, (f) > 0.5 ? 1 : 0, 1)\n"
 		: "float4 TintWater(float f, float a) { const float3 t = f > 0.5 ? lerp(float3(1, 0, 0), float3(1, 1, 0), saturate(f - 1)) : lerp(float3(0, 1, 0), float3(0, 0.4, 1), saturate(-f)); return float4(t * (0.1 + 0.9 * a), 1); }\n#define TINT_WATER(c, f) TintWater(f, FloodShore(input.Flood, input.Depth, input.World))\n") + g_cloudShaderCode + tshaderCode;
 	auto createShader = [&](SHADER_TYPE type, const char* entryPoint) {
