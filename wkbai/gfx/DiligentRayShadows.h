@@ -145,6 +145,11 @@ public:
 	Diligent::ITextureView* renderModelReflections(Diligent::IDeviceContext* ctx, Diligent::ITexture* depth, const float projection[4],
 		const Matrix& inverseView, const Matrix& viewProj, Diligent::ITexture* prevScene, const Matrix& prevViewProj);
 	bool reflectionsUsable() const { return reflectOk; }
+	// the terrain's shadow on the water's surface, made with the reflections (beginWaterReflections:
+	// R8, 1 lit, 0 in the terrain's shadow; cleared to 1), when the shadow mask had the terrain's
+	// heights this frame; else null
+	Diligent::ITextureView* waterSunView() const { return lastHeights && waterSun ? waterSun->GetDefaultView(Diligent::TEXTURE_VIEW_SHADER_RESOURCE) : nullptr; }
+	bool waterSunReady() const { return lastHeights != nullptr; }
 	bool valid() const { return built; }
 	bool usable() const { return ok; } // the mask's shader and pipeline were made
 	size_t blasCount() const { return blases.size(); }
@@ -265,6 +270,13 @@ private:
 	Diligent::RefCntAutoPtr<Diligent::ITexture> reflections;
 	Diligent::ITexture* reflectBound[2] = {};
 	Diligent::ITopLevelAS* reflectBoundTlas = nullptr, *reflectBoundTlas2 = nullptr;
+	// the water surface's sun (waterSunView) and what it needs of the shadow mask's frame
+	Diligent::RefCntAutoPtr<Diligent::ITexture> waterSun;
+	Diligent::ITextureView* reflectBoundHeights = nullptr;
+	Diligent::ITextureView* lastHeights = nullptr;
+	int lastEdge = 0;
+	Vector3 lastSun{ 0, 1, 0 };
+	uint64_t lastFrame = 0;
 	// the models' reflections (renderModelReflections): made at the first use
 	bool modelReflTried = false;
 	Diligent::RefCntAutoPtr<Diligent::IPipelineResourceSignature> modelReflSignature;
