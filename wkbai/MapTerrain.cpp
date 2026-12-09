@@ -3614,7 +3614,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					beachGraded++;
 				}
 			// (b) and (c)
-			for (const WetWay& ww : wetWays) {
+			for (WetWay& ww : wetWays) {
 				const size_t n = std::min(ww.c.size(), ww.level.size());
 				if (n < 2) continue;
 				const float hw = ww.width * 0.5f, endLv = ww.level[n - 1];
@@ -3622,6 +3622,36 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				float L = -1e30f;
 				for (float l : lakeLevels) if (std::abs(endLv - l) < 0.3f) L = l;
 				if (!toSea && L < -1e29f) continue;
+				// (a stream into its lake at the lake's level from where it meets the lake's corners
+				// (7.5 m), rising from there no faster than 6 cm a metre upstream: its last corners
+				// had stood 0.6-1.6 m over the beach beside them, the water ending at the tiles' side
+				// in a straight edge, a lobe at the mouth; the ebb session, play test 17. Written to
+				// water.json below, the banks and bed rule after it taking these levels.)
+				if (!toSea) {
+					auto nearLake = [&](V2 p) {
+						const int vx = (int)std::lround(m.vx(p.x)), vz = (int)std::lround(m.vz(p.z));
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++) {
+								const int x = vx + dx, z = vz + dz;
+								if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+								if (lakeCorner[(size_t)z * m.gw() + x] > -1e29f && Len(m.pos(x, z) - p) <= 7.5f) return true;
+							}
+						return false;
+					};
+					size_t shore = n;
+					for (size_t i = 0; i < n; i++) if (nearLake(ww.c[i])) { shore = i; break; }
+					if (shore < n) {
+						for (size_t i = shore; i < n; i++) ww.level[i] = std::min(ww.level[i], L);
+						// (over the last 25 m only: a steep rill near a lake had been held down its whole
+						// length, its water under its bed, dry: test 126's headwaters)
+						float along = 0;
+						for (size_t i = shore; i-- > 0;) {
+							along += Len(ww.c[i + 1] - ww.c[i]);
+							if (along > 25.0f) break;
+							ww.level[i] = std::min(ww.level[i], L + 0.06f * along);
+						}
+					}
+				}
 				const float at = toSea ? sea : L;
 				// the first point at the end's level, and 40 m up from it
 				size_t e = n - 1;
