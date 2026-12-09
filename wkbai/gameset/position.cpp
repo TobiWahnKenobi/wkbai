@@ -436,7 +436,7 @@ struct PDFiringAttachmentPoint : PositionDeterminer {
 					// the point where it is in the animation now (as the ATTACHMENT_POINT trigger
 					// reads it); passing animStartTime itself took the frame at that many ms
 					const float now = Server::instance ? Server::instance->timeManager.currentTime : obj->animStartTime;
-					const uint32_t animTime = (uint32_t)(std::max(0.0f, now - obj->animStartTime) * obj->animSpeed * 1000.0f);
+					const uint32_t animTime = dm::toU32(std::max(0.0f, now - obj->animStartTime) * obj->animSpeed * 1000.0f);
 					return model->getAPState(i, animTime).position.transform(mat);
 				}
 			}

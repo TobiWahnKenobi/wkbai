@@ -256,5 +256,11 @@ inline uint64_t toSize(double x)
 		return (uint64_t)x;
 	return (uint64_t)1 << 63;
 }
+// as MSVC's (uint32_t)x: through int64 and its lowest 32 bits (a negative value or one past
+// 2^32 wraps around), 0 outside int64's range and for NaN
+inline uint32_t toU32(double x)
+{
+	return x >= -9223372036854775808.0 && x < 9223372036854775808.0 ? (uint32_t)(uint64_t)(int64_t)x : 0;
+}
 
 } // namespace dm

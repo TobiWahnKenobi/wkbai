@@ -779,8 +779,8 @@ void AttachmentPointTrigger::update()
 		// in the animation's own time (its rate: PLAY_ANIMATION_TO_FIT)
 		const float prevT = std::max(0.0f, Server::instance->timeManager.previousTime - obj->animStartTime);
 		const float nextT = std::max(0.0f, Server::instance->timeManager.currentTime - obj->animStartTime);
-		uint32_t prevTime = (uint32_t)(prevT * obj->animSpeed * 1000.0f);
-		uint32_t nextTime = (uint32_t)(nextT * obj->animSpeed * 1000.0f);
+		uint32_t prevTime = dm::toU32(prevT * obj->animSpeed * 1000.0f);
+		uint32_t nextTime = dm::toU32(nextT * obj->animSpeed * 1000.0f);
 		size_t numAPs = model->getNumAPs();
 		for (size_t i = 0; i < numAPs; i++) {
 			if (model->getAPInfo(i).tag.substr(0, 3) == "SP_") {
@@ -1049,7 +1049,7 @@ void MissileTask::onUpdate()
 		// (0x5cb6f0); a step starting inside counts at once
 		const Matrix toLocal = col->getWorldMatrix().getInverse4x3();
 		const float now = server->timeManager.currentTime;
-		const uint32_t animTime = (uint32_t)std::max(0.0f, (now - col->animStartTime) * col->animSpeed * 1000.0f);
+		const uint32_t animTime = dm::toU32(std::max(0.0f, (now - col->animStartTime) * col->animSpeed * 1000.0f));
 		auto box = model->interpolateBoundingBox(animTime);
 		for (int c = 0; c < 3; c++) {
 			const float lo = std::min(box[0].coord[c], box[1].coord[c]), hi = std::max(box[0].coord[c], box[1].coord[c]);
