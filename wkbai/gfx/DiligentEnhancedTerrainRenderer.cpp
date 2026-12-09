@@ -91,11 +91,11 @@ Texture2D<float> riverWidth; // and their half width
 // one / 4 m (1: none within 4 m), g 1 where the tile corner at the texel block's corner is a lake's
 // only (no river, no sea round it: VS_Lake, a dry spell)
 Texture2D<float2> rivuletTexture;
-Texture2D<float> lakeLevelTexture;
+Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
 // per tile corner: how far the water must rise before a flood can reach the flooded land there from
-// its river, over the lowest way across the land between (floodReachTexture, AddFloodReach; 0 beside
-// the river, 1e30 without flooded land)
-Texture2D<float> floodReachTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
+// its river, over the lowest way across the land between (buildWaterMaps; 0 beside the river, 20
+// without flooded land)
+Texture2D<float> floodReachTexture;
 Texture2D sceneTexture; // the frame behind the water, for its refraction and reflections (from Low)
 Texture2D<float> depthTexture; // its depth, for the reflections' rays
 Texture2D rtReflectTexture; // the ray-traced reflections of the flat water (WaterMode.w; DiligentRayShadows)
