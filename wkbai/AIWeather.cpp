@@ -23,6 +23,7 @@
 // leave it alone, and it is taken out of the scripts' armies (whose muster calls would walk it
 // back out) until it is released, then given back.
 #include "AIController.h"
+#include "AIUtil.h"
 #include "server.h"
 #include "terrain.h"
 #include "gameset/ScriptContext.h"
@@ -502,6 +503,10 @@ void AIController::weatherUpdate()
 			}
 			for (ServerGameObject* b : burning) {
 				int have = working.count(b) ? working[b] : 0;
+				// (not while enemy fighters are at it, 40 m: the raiders who set it alight cut the
+				// fire-fighters down; they go once the raid has left, as the repairs do)
+				if (!AIUtil::EnemiesNear(gameObj, b->position, 40.0f, false).empty())
+					have = 3;
 				std::sort(peasants.begin(), peasants.end(), [&](ServerGameObject* x, ServerGameObject* y) {
 					const float dx = (x->position - b->position).sqlen2xz(), dy = (y->position - b->position).sqlen2xz();
 					return dx != dy ? dx < dy : x->id < y->id; });

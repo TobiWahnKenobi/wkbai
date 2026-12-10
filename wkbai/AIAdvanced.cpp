@@ -1329,8 +1329,34 @@ void AIController::warUpdate()
 							if (gatheredAt(u) && !weatherHolds(u->id))
 								if (ServerGameObject* tg = targetOf(u); tg && ::IsEnemy(gameObj, tg))
 									sendHome(u);
+						// the peasants near the enemy run to the palace meanwhile (WKB_MUSTER_FLEE=0 off): the
+						// muster had no word for them. On Lakes without nights 7 Spearmen within 250 m of
+						// Elinor's palace killed 60 of 68 at their work in 4 minutes (minutes 13-17) while 5
+						// soldiers mustered; at the palace the enemy follows them into everyone at once.
+						// (Those who fled go back to their work, and repair and put out the fires the
+						// raid left, with the scripts, the Builders' Guild and the weather layer.)
+						static const bool flee = !getenv("WKB_MUSTER_FLEE") || atoi(getenv("WKB_MUSTER_FLEE")) != 0;
+						size_t fled = 0;
+						if (flee && g_items.moveHome >= 0)
+							for (const auto& [type, children] : gameObj->children)
+								for (CommonGameObject* c : children) {
+									auto* p = (ServerGameObject*)c;
+									if (p->deleted || !IsPeasant(p) || !p->isInteractable() || (p->position - t.place.at).sqlen2xz() < 60.0f * 60.0f)
+										continue;
+									bool near = false;
+									for (ServerGameObject* e : t.enemies)
+										if ((e->position - p->position).sqlen2xz() < 50.0f * 50.0f) {
+											near = true;
+											break;
+										}
+									if (!near)
+										continue;
+									gs->orderAssignments[g_items.moveHome].assignTo(p, &ctx, gameObj);
+									peasantsFled++;
+									fled++;
+								}
 						if (getenv("WKB_TRACE_WAR"))
-							printf("WAR player %u t=%.0f: %zu enemies at the palace, %zu gathered to meet them: too weak, they muster\n", gameObj->id, now, t.enemies.size(), all.size());
+							printf("WAR player %u t=%.0f: %zu enemies at the palace, %zu gathered to meet them: too weak, they muster; %zu peasants fled\n", gameObj->id, now, t.enemies.size(), all.size(), fled);
 						continue;
 					}
 				}

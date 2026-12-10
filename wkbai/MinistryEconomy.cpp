@@ -10,6 +10,7 @@
 // - Economy asks for gold miners while gold doesn't come in (in the stage-1 baseline Belisar the
 //   Hammer had 200 gold from start to end of 30 minutes).
 // - The Builders' Guild sends a peasant to repair a damaged building (under 70 %) no enemy is at.
+//   Two at a time; after a raid (3 damaged and more, the home clear) up to 5.
 // - Research spends a surplus on the "Research ..." commands the idle buildings offer: military
 //   first for an aggressive General, the economy first for a careful one.
 
@@ -553,6 +554,61 @@ namespace {
 			}
 			return false;
 		}
+		// The first Barracks (2026-12-09, WKB_MINTUNE barracksRescue=0 off): the scripts lay it at the
+		// start, and on some maps nobody builds it (Lakes, Elinor in slot 1: at (445, 245), 0 workers
+		// for 27 minutes; no soldier trained, 140-180 food unspent at minute 9, the peasants cut down
+		// at minute 12; Heavy Forest seed 5, 31 minutes). The site is a city building's under the
+		// players' own rules, inside the ring and reachable: the scripts just never keep builders on it. From minute 2 with no Barracks standing, Builders takes the
+		// foundation as its plan (three builders, the plan's own upkeep): it stood 50 s later.
+		uint32_t rescueId = 0;
+		float rescueSince = 0.0f;
+		void barracksRescue(Government& g) {
+			if (Tune("barracksRescue", 1.0f) <= 0.0f || g.played() < 120.0f)
+				return;
+			Server& srv = g.server;
+			ServerGameObject* me = g.player();
+			const float now = g.now();
+			if (planFoundation && planFoundation != rescueId)
+				return; // (the plan busy with its own)
+			ServerGameObject* found = nullptr;
+			bool standing = false;
+			std::vector<ServerGameObject*> todo{ me };
+			while (!todo.empty()) {
+				ServerGameObject* o = todo.back();
+				todo.pop_back();
+				for (const auto& [t, children] : o->children)
+					for (CommonGameObject* c : children) {
+						auto* b = (ServerGameObject*)c;
+						if (b->deleted || b->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+							continue;
+						todo.push_back(b);
+						if (b->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || b->blueprint->name.rfind("Barracks", 0) != 0)
+							continue;
+						if (b->blueprint->name.find("Foundation") == std::string::npos)
+							standing = true;
+						else if (!found || b->id < found->id)
+							found = b;
+					}
+			}
+			if (standing || !found) {
+				if (rescueId && planFoundation == rescueId && standing) {
+					g.log(BUILDERS, "barracks rescue: %u stands", rescueId);
+					board(g, "builders.barracksRescued");
+				}
+				if (!found || standing)
+					rescueId = 0;
+				return;
+			}
+			if (rescueId != found->id) {
+				rescueId = found->id;
+				rescueSince = now;
+				planFoundation = found->id;
+				planSince = now;
+				g.log(BUILDERS, "barracks rescue: %u at (%.0f, %.0f) taken on", found->id, found->position.x, found->position.z);
+				sendBuilders(g, found, 3 - (int)planBuilders.size());
+			}
+		}
+		static void board(Government& g, const char* key) { g.board.report(key, g.board.get(key) + 1); }
 		void sendBuilders(Government& g, ServerGameObject* f, int want) {
 			if (want <= 0)
 				return;
@@ -592,6 +648,7 @@ namespace {
 			// off): kept back, and so mined for (EconomyNeeds' saving)
 			if (!(MinOff() & 536870912))
 				me->aiController.reserveBuild[2] = std::max({ me->aiController.reserveBuild[2], me->aiController.naval.castleGold, me->aiController.naval.manorGold });
+			barracksRescue(g);
 			planAhead(g);
 			if (g_items.si < 0 || g_items.siCap < 0 || g_items.repair < 0)
 				return;
@@ -611,7 +668,11 @@ namespace {
 				else
 					++it;
 			}
-			if (repairing.size() >= 2)
+			// two repairers at a time; after a raid (3 damaged buildings and more, no threat at home now)
+			// up to "repairAfterRaid" (5; 2: as before), so the town stands again before the next one
+			// (the threat at home is held as a fading peak: under 20 is gone)
+			const int raidRepairs = (int)Tune("repairAfterRaid", 5.0f);
+			if (repairing.size() >= (size_t)std::max(2, raidRepairs))
 				return;
 			std::vector<ServerGameObject*> damaged;
 			std::vector<ServerGameObject*> todo{ me };
@@ -633,8 +694,9 @@ namespace {
 			std::sort(damaged.begin(), damaged.end(), [](auto* a, auto* b) { return a->id < b->id; });
 			const Command& cmd = srv.gameSet->commands[g_items.repair];
 			std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
+			const size_t most = damaged.size() + repairing.size() >= 3 && g.board.get("intel.threat.home") < 20.0 ? (size_t)std::max(2, raidRepairs) : 2;
 			for (ServerGameObject* b : damaged) {
-				if (repairing.size() >= 2)
+				if (repairing.size() >= most)
 					break;
 				if (!AIUtil::EnemiesNear(me, b->position, 40.0f, false).empty())
 					continue;
@@ -663,6 +725,8 @@ namespace {
 			if (const ServerGameObject* me = g.player(); me && (me->aiController.reserveBuild[0] > 0.0f || me->aiController.reserveBuild[2] > 0.0f))
 				lines.push_back("reserve " + Num(me->aiController.reserveBuild[0]) + " " + Num(me->aiController.reserveBuild[1]) + " "
 					+ Num(me->aiController.reserveBuild[2]));
+			if (rescueId)
+				lines.push_back("rescue " + std::to_string(rescueId) + " " + Num(rescueSince));
 			if (planFoundation) {
 				std::string l = "plan " + std::to_string(planFoundation) + " " + Num(planSince);
 				for (uint32_t id : planBuilders)
@@ -676,6 +740,8 @@ namespace {
 			if (sscanf(line.c_str(), "pwait %f %f", &planWaitSince, &planRestUntil) == 2)
 				return;
 			if (sscanf(line.c_str(), "millnosite %f", &millNoSiteUntil) == 1)
+				return;
+			if (sscanf(line.c_str(), "rescue %u %f", &rescueId, &rescueSince) == 2)
 				return;
 			if (float r[3]; sscanf(line.c_str(), "reserve %f %f %f", &r[0], &r[1], &r[2]) == 3) {
 				if (ServerGameObject* me = g.player())
@@ -1030,7 +1096,22 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// 30 peasants against 50 and Elinor's ministry fell in 3 of 3 seeds by minute 40; at 60 it stood
 	// in 2 of 3 (45 and none stood too, seed 2). 72 games of 45 minutes: 30 46 wins, 60 44, 45 41,
 	// none 43, all within noise (the rush answer 520645e in all of them).
-	if (const int hold = (int)Tune("openingPeasants", 60.0f); hold > 0 && OpeningShort(g) > 0
+	// By the map (2026-12-09): with the nearest enemy starting within "openingNearDist" (600) m the hold
+	// is "openingNearPeasants" (35; 0: none): on Battleground the Elite had 10 Gibbering Hordes at
+	// minute 12 while Belisar's ministry, its food all going into peasants (44, food 0), had 2 Spearmen,
+	// and lost 25 peasants in 3 minutes. Held at 35 for everyone, Battleground won 9 of 12 against 6,
+	// Heavy Forest (far apart, no early rush) 4 against 9: so only where the enemy is near.
+	// Only with no nights (the day/night cycle off): Plus 2021, 72 games, nights off 44 won against 40,
+	// nights on 42 against 52; with nights the first rush meets the night, and 60 tested best there.
+	// (With the raid fixes and the first Barracks: nights off 45, nights on 51 against 52.)
+	const double nearestEnemy = g.board.get("map.nearestEnemy", -1.0);
+	const bool nights = srv.environment.enabled() && srv.environment.settings.dayNight;
+	const bool nearMap = !nights && nearestEnemy >= 0.0 && nearestEnemy < Tune("openingNearDist", 600.0f);
+	if (getenv("WKB_TRACE_NEAR") && g.board.get("labour.nearLogged") == 0.0 && nearestEnemy >= 0.0) {
+		g.board.report("labour.nearLogged", 1.0);
+		printf("NEAR player %u: nearest enemy start %.0f m%s\n", me->id, nearestEnemy, nearMap ? " (near)" : "");
+	}
+	if (const int hold = (int)(nearMap ? Tune("openingNearPeasants", 35.0f) : Tune("openingPeasants", 60.0f)); hold > 0 && OpeningShort(g) > 0
 		&& (g.board.get("intel.rivals") <= 1.0 || Tune("ffaHold", 0.0f) != 0.0f))
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max(hold, (int)peasants.size())); // (a hold, no peasant is lost: those over it stay, none comes)
 	// More farms with wood to spare (WKB_MINOFF 262144 off). The Kingmaker scripts want max(10,
