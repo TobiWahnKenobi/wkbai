@@ -5298,48 +5298,6 @@ static void BuildWaterField(const Terrain* terrain, std::vector<V>& vertices, st
 				if (f.base[c] > -1e29f || f.flood[c] > -1e29f)
 					core[(size_t)z * W + x] = 1;
 			}
-	// (round the flood, over all the land lower than its level at the highest rise that joins it: the
-	// flood spreads on there at its level, updateWaterField, and ends where it meets the ground; cut
-	// after a number of tiles, its edge had run in straight diagonals over flat land)
-	{
-		std::vector<float> reach((size_t)W * H, -1e30f);
-		std::vector<int> queue;
-		for (int z = 0; z < H; z++)
-			for (int x = 0; x < W; x++)
-				for (int k = 0; k < 4; k++) {
-					const size_t c = (size_t)(z + (k >> 1)) * VW + x + (k & 1);
-					if (f.flood[c] > -1e29f) {
-						const size_t t = (size_t)z * W + x;
-						if (reach[t] < -1e29f)
-							queue.push_back((int)t);
-						reach[t] = std::max(reach[t], f.flood[c] + 2.5f);
-					}
-				}
-		std::vector<uint8_t> steps((size_t)W * H, 0);
-		for (size_t qi = 0; qi < queue.size(); qi++) {
-			const int t = queue[qi], x = t % W, z = t / W;
-			if (steps[t] >= 12)
-				continue;
-			const int nx[4] = { x - 1, x + 1, x, x }, nz[4] = { z, z, z - 1, z + 1 };
-			for (int s2 = 0; s2 < 4; s2++) {
-				if (nx[s2] < 0 || nz[s2] < 0 || nx[s2] >= W || nz[s2] >= H)
-					continue;
-				const size_t n = (size_t)nz[s2] * W + nx[s2];
-				if (reach[n] > -1e29f || core[n])
-					continue;
-				const float low = std::min({ f.ground[(size_t)nz[s2] * VW + nx[s2]], f.ground[(size_t)nz[s2] * VW + nx[s2] + 1],
-					f.ground[(size_t)(nz[s2] + 1) * VW + nx[s2]], f.ground[(size_t)(nz[s2] + 1) * VW + nx[s2] + 1] });
-				// (not land far under the flood's level: that is the land of a lower water, below a lip, and
-				// the flood had stood over it as a plate down the slope)
-				if (low >= reach[t] || low < reach[t] - 3.0f)
-					continue;
-				reach[n] = reach[t];
-				steps[n] = (uint8_t)(steps[t] + 1);
-				core[n] = 2;
-				queue.push_back((int)n);
-			}
-		}
-	}
 	for (int z = 0; z < H; z++)
 		for (int x = 0; x < W; x++) {
 			bool any = false;
@@ -7722,22 +7680,23 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 	// the flood on at its level over the field's corners without water whose ground lies under it
 	// (BuildWaterField grew the field there): it ends where it meets the ground, not along a tile's
 	// side (the user's play test 18 of 17.9: the flood's edge in straight lines and staircases)
-	// (tapering 0.3 m a tile, give or take 0.1 m by a fixed noise, the highest first: on flat land the
-	// flood thins out to the ground in an uneven line, not a straight one where its data ends; never
-	// over land more than its own rise under its level, the land of a lower water)
+	// (the flood thins out to the ground inside its own land, FindFloodLand's, as the sim's: from the
+	// land round it, 0.3 m a tile up from the ground there, give or take 0.1 m by a fixed noise; where
+	// that land lay lower than the flood, the flood had ended over it along the tiles' sides, a
+	// straight or a diagonal cut; drawn on beyond its land it showed water where units walk dry)
 	if (rise > 0) {
-		std::vector<float> lowest(NC, -1e30f); // the least ground a spread corner may have
-		std::priority_queue<std::pair<float, size_t>> queue;
+		std::vector<float> cap(NC, 1e30f);
+		std::priority_queue<std::pair<float, size_t>, std::vector<std::pair<float, size_t>>, std::greater<>> queue;
 		for (size_t c = 0; c < NC; c++)
-			if (flood[c] >= 1.0f && w[c] > -1e29f) {
-				queue.push({ w[c], c });
-				lowest[c] = w[c] - rise * f.floodShare[c] - 0.5f;
+			if (f.mesh[c] && w[c] <= -1e29f) {
+				cap[c] = f.ground[c] - 0.1f;
+				queue.push({ cap[c], c });
 			}
 		auto noise = [](size_t c) { uint32_t h = (uint32_t)c * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (h & 1023) / 1023.0f * 0.2f - 0.1f; };
 		while (!queue.empty()) {
-			const auto [lv, c] = queue.top();
+			const auto [cv, c] = queue.top();
 			queue.pop();
-			if (lv < w[c] - 1e-4f)
+			if (cv > cap[c] + 1e-4f)
 				continue;
 			const int cx = (int)(c % VW), cz = (int)(c / VW);
 			for (int dz = -1; dz <= 1; dz++)
@@ -7746,15 +7705,18 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 						continue;
 					const size_t n = (size_t)nz * VW + nx;
-					const float nl = lv - (dx && dz ? 0.42f : 0.3f) + noise(n) * 0.5f;
-					if (!f.mesh[n] || f.boundary[n] || f.base[n] > -1e29f || f.flood[n] > -1e29f || nl <= w[n] + 1e-4f || f.ground[n] >= nl - 0.02f || f.ground[n] < lowest[c])
+					if (flood[n] < 1.0f || f.base[n] > -1e29f)
 						continue;
-					w[n] = nl;
-					lowest[n] = lowest[c];
-					flood[n] = 1.0f;
-					queue.push({ nl, n });
+					const float nv = cv + (dx && dz ? 0.42f : 0.3f) + noise(n) * 0.5f;
+					if (nv < cap[n] - 1e-4f && nv < w[n]) {
+						cap[n] = nv;
+						queue.push({ nv, n });
+					}
 				}
 		}
+		for (size_t c = 0; c < NC; c++)
+			if (flood[c] >= 1.0f && f.base[c] <= -1e29f && cap[c] < w[c])
+				w[c] = cap[c];
 	}
 	// (a flood can't stand at the edge of a drop: a flood corner beside one without water whose ground
 	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
@@ -7786,6 +7748,39 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 				flood[c] = 0.0f;
 				tide[c] = 0.0f;
 			}
+		}
+	// (a stream backs up behind risen water beside it: no more than 0.75 m a tile under it, beyond the
+	// fall of the ground between, and no higher than its banks the flood doesn't reach; risen by its
+	// own share only, it had lain metres under the risen lake at its mouth, a step between them)
+	if (rise > 0)
+		for (int pass = 0; pass < 40; pass++) {
+			bool changed = false;
+			for (size_t c = 0; c < NC; c++) {
+				if (f.base[c] <= -1e29f || w[c] <= -1e29f || f.step[c])
+					continue;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				float lv = w[c], bank = 1e30f;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						if (f.base[n] <= -1e29f && f.flood[n] <= -1e29f)
+							bank = std::min(bank, f.ground[n]);
+						if (w[n] <= -1e29f || f.step[n])
+							continue;
+						lv = std::max(lv, w[n] - (dx && dz ? 1.06f : 0.75f) - std::max(0.0f, f.ground[n] - f.ground[c]));
+					}
+				if (bank < 1e29f)
+					lv = std::min(lv, std::max(w[c], bank - 0.05f));
+				if (lv > w[c] + 0.005f) {
+					w[c] = lv;
+					changed = true;
+				}
+			}
+			if (!changed)
+				break;
 		}
 	// (the flood's surface falls at most 0.75 m a tile to the water beside it, beyond the rise of the
 	// ground between: where the flood stood metres over a stream beside it, its flood levels from the
