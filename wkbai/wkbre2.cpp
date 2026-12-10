@@ -7,8 +7,11 @@
 
 #include "AgentServer.h"
 #include "wkbre2.h"
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <thread>
 #include "settings.h"
 #include "interface/KeyBindings.h"
 #include "file.h"
@@ -94,6 +97,7 @@ static LONG WINAPI PrintCrash(EXCEPTION_POINTERS* info)
 			(MINIDUMP_TYPE)(MiniDumpWithThreadInfo | MiniDumpWithIndirectlyReferencedMemory), &mei, nullptr, nullptr);
 		CloseHandle(file);
 		printf("Crash report %s: %s\n", ok ? "written" : "failed", PathToUtf8(dumpPath).c_str());
+		fflush(stdout);
 		const bool scripted = g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")
 			|| g_settings.contains("lobbyTest");
 		if (ok && !scripted) {
@@ -263,11 +267,33 @@ void LaunchQSM() {
 	}
 }
 
+// The log (stdout) kept a whole line at a time, and on the disk within 10 ms. Unbuffered, the C
+// runtime wrote a redirected log a character at a time, and another writer of the same file (a
+// library's stderr: the tests put both in one log) could land in a line's middle: a lockstep
+// test's chat line read 3 letters short. A buffer, emptied every 10 ms by a thread of its own (a
+// test that kills the program loses no more than those), at a crash (PrintCrash) and at the exit.
+static std::atomic<bool> g_logFlushing{ false };
+static void BufferLog()
+{
+	static char buffer[1 << 16];
+	setvbuf(stdout, buffer, _IOFBF, sizeof(buffer));
+	g_logFlushing = true;
+	std::thread([]() {
+		while (g_logFlushing) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+			if (g_logFlushing)
+				fflush(stdout);
+		}
+	}).detach();
+	// (registered first, so the exit's handlers run it last: after their lines, before the C
+	// runtime closes the streams)
+	atexit([]() { g_logFlushing = false; fflush(stdout); });
+}
+
 int main(int argc, char** argv)
 //int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdArgs, int showMode)
 {
-	// Unbuffered so redirected logs keep everything up to a crash
-	setvbuf(stdout, nullptr, _IONBF, 0);
+	BufferLog();
 #ifdef _WIN32
 	// A window that handles no messages for 5 s (a map or the game set loading, shaders being
 	// compiled) is replaced by Windows with a frozen "ghost" copy at its windowed size: a
@@ -334,9 +360,7 @@ int main(int argc, char** argv)
 	printf("Welcome to wkbai ! :)\n\n");
 
 	LoadSettings();
-	// lobby tests stop the program from outside: the log unbuffered, so that nothing is lost
-	if (g_settings.contains("lobbyTest"))
-		setvbuf(stdout, nullptr, _IONBF, 0);
+	// (lobby tests stop the program from outside: the log is on the disk within 10 ms, BufferLog)
 	g_renderSettings.load();
 	LoadKeyBindings();
 	g_gamePath = PathFromUtf8(g_settings.value<std::string>("gamePath", "."));
