@@ -53,7 +53,11 @@ the game or on its own (`cmake -S relay -B build-relay`). It runs no game and ne
 game's files: it stores and forwards packets. One relay carries many games, each under a game id
 (the host may ask for one: wkconfig.json `spectatorRelayGame`; else the relay makes an 8-letter
 one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
-or `--port`, `--bind`, `--key`, `--config`.
+or `--port`, `--bind`, `--key`, `--config` (`--help` lists them). Without `--config` it reads
+`relay.json` from the working folder, or else from its own folder (`ExeDir`: a service or a
+double-click starts it elsewhere); it says which file it read. An unknown option, an option without
+its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
+(`"port": "1235"`) stop it with a message instead of being ignored or ending it with an exception.
 
 Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own
 (`-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) for Linux

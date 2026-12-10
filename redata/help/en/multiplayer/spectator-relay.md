@@ -72,7 +72,7 @@ In [Options > Online](../options/online.md#spectator-relay):
 wkbai-relay --port 1235 --key <a long random text>
 ```
 
-or put the settings into `relay.json` beside it:
+or put the settings into `relay.json`, in the folder you start it from or beside the relay itself (so it finds them as a service, too):
 
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
@@ -81,6 +81,8 @@ or put the settings into `relay.json` beside it:
 ```
 
 `snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
+
+`wkbai-relay --help` lists its options; it refuses an option it doesn't know, a setting of the wrong kind, and a `--config` file it can't read, and says why. On macOS, a relay downloaded with a browser may be stopped as from an unidentified developer: `xattr -d com.apple.quarantine wkbai-relay` lets it run.
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
 
