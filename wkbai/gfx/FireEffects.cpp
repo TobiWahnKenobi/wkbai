@@ -69,8 +69,8 @@ float3 FogTintDir(float3 d)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
 		float disc = smoothstep(0.99985, 0.99996, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
