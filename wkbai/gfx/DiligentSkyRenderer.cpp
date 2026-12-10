@@ -78,8 +78,8 @@ float3 FogTintDir(float3 d)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
 		float disc = smoothstep(0.99985, 0.99996, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
@@ -1261,17 +1261,28 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	// (Mie at g 0.76 and its full weight lit a white aureole some 30 degrees across, which the
 	// grade and the bloom blew out over a quarter of the sky, the play test of 2026-11-08: now a
 	// narrower lobe at a third of the weight, the glow close round the sun)
-	float mu = dot(rd, sun), g = 0.83;
+	// (and that lobe at a third still lit the sky white for 10 degrees round a low sun, the
+	// eye's adaptation raising it 4 to 5 times at sunrise: a white ball as bright as the disc,
+	// which vanished in it, the user's play test 18 of 17.9, 2026-12-09/10, "the glow around the
+	// sun is much too strong", "Should this bright spot above the sun be there?". Now a weak wide
+	// lobe and a narrow one (g 0.97), the glow within a few degrees of the disc, and the
+	// adaptation not raising it more than 1.2 times: the disc the brightest, the low sky's
+	// orange kept)
+	float mu = dot(rd, sun);
 	float pR = 0.0596831 * (1 + mu * mu);
-	float pM = 0.35 * 0.1193662 * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * pow(1 + g * g - 2 * g * mu, 1.5));
-	float3 c = 20 * (sumR * ATM_RAYLEIGH * pR + sumM * ATM_MIE * pM);
+	float pM = 0.1193662 * (1 + mu * mu) * (0.045 * (1 - 0.83 * 0.83) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
+		+ 0.011 * (1 - 0.97 * 0.97) / ((2 + 0.97 * 0.97) * pow(1 + 0.97 * 0.97 - 2 * 0.97 * mu, 1.5)));
+	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * pM;
+	float3 c = cR + cM;
 	// (the Physical model: the light scattered more than once, isotropic, and the eye's
 	// adaptation; they replace the hand-tuned twilight blue and dawn glow of 2026-11-09, which
 	// stood dark navy at sunset)
-	if (physical)
-		c = (c + 20 * sumMs) * AtmExposure(sun.y);
+	if (physical) {
+		const float exposure = AtmExposure(sun.y);
+		c = (cR + 20 * sumMs) * exposure + cM * min(exposure, 1.2);
+	}
 	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
-	c += trans * 30 * smoothstep(0.99985, 0.99996, mu);
+	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
 	return 1 - exp(-c * 1.2);
 }
 
@@ -1393,17 +1404,6 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// (fog start beyond any distance).
 	bool sixFaces = SkyFlags.x != 0;
 	float fog = (sixFaces && FogStartDist > 1e8) ? 0 : (c < 0 ? 1 : SkyFog(c / max(horizontal, 1e-6)));
-	// (the physical sky near a low sun: less of the haze's band over it. The band, which has no
-	// aureole of its own, covered the lower half of the sun's glow up to 11 degrees: its upper
-	// half alone showed, a bright patch over the sun's disc, the bloom spreading it (the user's
-	// play test 18 of 17.9, 2026-12-09, at sunrise: "Should this bright spot above the sun be
-	// there?"). Now the glow round the sun is the sky's down to the horizon, centred on the disc)
-	if (SkyRight.w != 0 && SkyFlags.y != 0 && c > 0) {
-		const float3 litBy = SkyLitBy();
-		// (half of it at most, in about 14 degrees round the sun: all of it uncovered the sky's
-		// horizon there, much brighter than the band, a blinding ball round the sun)
-		fog *= 1 - 0.5 * smoothstep(0.97, 0.999, dot(rd, litBy)) * smoothstep(-0.03, 0.02, litBy.y);
-	}
 	float3 colour = FogTintDir(rd);
 	// Extend map's ground beyond its last ring, under the horizon (only where nothing else is
 	// drawn): to the true horizon at eye level, under the scene's fog there
