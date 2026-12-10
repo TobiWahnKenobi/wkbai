@@ -2837,7 +2837,14 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (the crests foam at a height that varies by region too, so the rows of whitecaps differ)
 	float crestAt = lerp(0.66, 0.82, ValueNoise2(base / 57 + 3.3).x);
 	// (whitecaps and surf at sea only: a lake laps at its shore)
-	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * smoothstep(0.15, 0.7, noise) * lerp(0.35, 1.2, foamPatch) * sea;
+	// (each crest whitens only now and then, by a noise of the size of a whitecap that changes as the
+	// waves run on: on every crest of the few long waves, the whitecaps had stood in rows of the same
+	// blobs over the whole sea, a stamped pattern, the user's play test 18 of 17.9, 2026-12-09: "Wave
+	// foam shader on ocean is equally broken")
+	const float capT = GrassParams.z * 0.09;
+	const float capCell = lerp(ValueNoise2(wp / 11 + float2(floor(capT), 0) * 7.3).x, ValueNoise2(wp / 11 + float2(floor(capT) + 1, 0) * 7.3).x, smoothstep(0, 1, frac(capT)));
+	const float capOn = smoothstep(0.52, 0.78, capCell * 0.75 + ValueNoise2(wp / 4.3 + 2.9).y * 0.25);
+	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * smoothstep(0.15, 0.7, noise) * lerp(0.35, 1.2, foamPatch) * capOn * sea;
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
 	// (with the lobby's wind: on the shores the waves run onto, as strong as they are, ShoreSurf)
@@ -2853,6 +2860,18 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	const float surfPhase = depth * 3 + surfT - dot(base, waveWay) * 0.35;
 	const float surfPatch = smoothstep(0.15, 0.85, ValueNoise2((base - waveWay * GrassParams.z * 1.1) / 9 + 4.1).x * 0.7 + ValueNoise2((base - waveWay * GrassParams.z * 1.4) / 3.3 + 1.7).y * 0.3);
 	float surf = saturate((sin(surfPhase) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * surfBy.x * lerp(0.25, 1, surfPatch);
+	// (only on a shore open to the water the waves come over: 15 m out from it, the water lies 8 m
+	// and more from any land; in a stream's shallow mouth, its far bank that near, the bands had swept
+	// along its length, coming and going, the user's play test 18 of 17.9, 2026-12-09: "What the fuck
+	// is wrong with the lake foam???"; nor on a river's water)
+	{
+		const float du = 2.5 * BlobParams.y, dv = 2.5 * BlobParams.z;
+		const float2 cg = float2(coastTexture.Sample(inpSampler, tuv + float2(du, 0)) - coastTexture.Sample(inpSampler, tuv - float2(du, 0)),
+			coastTexture.Sample(inpSampler, tuv + float2(0, dv)) - coastTexture.Sample(inpSampler, tuv - float2(0, dv)));
+		const float2 out15 = dot(cg, cg) > 1e-10 ? normalize(cg) * 15 : float2(0, 0);
+		const float open = coastTexture.Sample(inpSampler, tuv + out15 * BlobParams.yz) * 255 * 1.25;
+		surf *= smoothstep(5, 9, open) * (1 - river);
+	}
 	// (on a ring the water fades out by its outline, ShoreMask, often before the ground comes up to
 	// it: the swash and the banks' foam by the depth alone had shown only where the ground did, in
 	// dashes along a bank, the rest of its waterline bare, play test 14: "Staircases of a new
@@ -2865,8 +2884,23 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// foam rides on the new line.
 	const float lapNoise = ValueNoise2((base - waveWay * GrassParams.z * 0.9) / 2.3 + 3.7).x * 0.6 + ValueNoise2((base + waveWay.yx * GrassParams.z * 0.4) / 0.9 + 8.1).y * 0.4;
 	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * 1.1 - dot(base, waveWay) * 0.35 + lapNoise * 4);
-	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + 0.17 * lapRun * lapNoise) * (1 - sloped) : 0;
-	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y;
+	// (not on a flood's edge: lapping over the risen water's edge across the land, it had drawn a
+	// scalloped rim along it, the user's play test 18 of 17.9, 2026-12-09: "New wavy pattern on
+	// shore.. UGLY!")
+	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + 0.17 * lapRun * lapNoise) * (1 - sloped) * (1 - saturate((WeatherParams.z - 0.05) * 4)) : 0;
+	// (within a couple of metres of the waterline, measured across the ground: by the depth alone,
+	// over a stream's flat, shallow mouth all of it under 0.25 m, the whole strip had turned white
+	// and gone again as the line lapped, bands along its bank, the user's play test 18 of 17.9,
+	// 2026-12-09: "What the fuck is wrong with the lake foam???")
+	float nearLine;
+	{
+		const float2 wdx = ddx(input.World.xz), wdy = ddy(input.World.xz);
+		const float wdet = wdx.x * wdy.y - wdx.y * wdy.x;
+		const float ex = ddx(edgeDepth), ey = ddy(edgeDepth);
+		const float2 eg = abs(wdet) > 1e-8 ? float2(wdy.y * ex - wdx.y * ey, wdx.x * ey - wdy.x * ex) / wdet : float2(0, 0);
+		nearLine = smoothstep(3.0, 1.2, (edgeDepth - lap) / max(length(eg), 0.03));
+	}
+	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y * nearLine;
 	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
@@ -2875,7 +2909,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// band over the whole flooded strip)
 	// (and always since the rings carry the water past the tiles' edges, where that distance is
 	// 0: the foam had lain inside the water along the old tile edges, stepped, play test 14)
-	float bankEdge = saturate(1 - edgeDepth / 0.5);
+	float bankEdge = saturate(1 - edgeDepth / 0.5) * nearLine;
 	float bankFoam = saturate(bankEdge * 1.4 - bankNoise * 1.2) * 0.55;
 	// (neither on a sloped river: running a few centimetres deep down its bed, its depth and bank
 	// distance dip at every tile row, and the surf's and the banks' foam lay across it in light
@@ -3399,7 +3433,10 @@ float3 LakeBedRivulets(float3 albedo, float3 pos)
 	lakeLevelTexture.GetDimensions(lw, lh);
 	const int2 lt = clamp((int2)floor((pos.xz + BlobParams.w) / 5), 0, int2(lw, lh) - 1);
 	const float lakeAt = lakeLevelTexture.Load(int3(lt, 0));
-	const float overWater = lakeAt > -1e29 ? smoothstep(-0.5, -0.3, pos.y - (lakeAt + WeatherParams.z)) : 1;
+	// (out right at the waterline: running on 0.3 m under it, the run had shown through the clear
+	// shallows as a dark tongue into the lake, the user's play test 18 of 17.9, 2026-12-09: "Why do the
+	// trickle waters protrude darkly into the lake??")
+	const float overWater = lakeAt > -1e29 ? smoothstep(-0.12, 0.05, pos.y - (lakeAt + WeatherParams.z)) : 1;
 	if (overWater <= 0)
 		return albedo;
 	const float wob = ValueNoise2(pos.xz / 5.5 + 2.7).x;
@@ -5000,11 +5037,17 @@ struct WaterPins {
 	{
 		if (std::binary_search(freeLips.begin(), freeLips.end(), std::make_pair(vx, vz)))
 			return 0;
-		if (!courseOut.empty() && courseOut[(size_t)vz * (terrain->width + 1) + vx] < 5.0f)
+		// (only where all the water round it is the stream's: a lake's corners beside a river's sloped
+		// head, let go, had stood over the land in squares, the swash in blocks round its shore)
+		if (!courseOut.empty() && courseOut[(size_t)vz * (terrain->width + 1) + vx] < 5.0f) {
+			bool sloped = false, level = false;
 			for (int dz = -1; dz <= 0; dz++)
 				for (int dx = -1; dx <= 0; dx++)
-					if (const TerrainTile* t = terrain->getTile(vx + dx, vz + dz); t && t->slopedWater)
-						return 0;
+					if (const TerrainTile* t = terrain->getTile(vx + dx, vz + dz); t && t->fullOfWater)
+						(t->slopedWater ? sloped : level) = true;
+			if (sloped && !level)
+				return 0;
+		}
 		int p = 0;
 		for (int dz = -1; dz <= 0; dz++)
 			for (int dx = -1; dx <= 0; dx++) {
@@ -6488,14 +6531,48 @@ static std::vector<uint8_t> BuildRivulets(Terrain* t, const std::vector<uint8_t>
 				}
 			if (any)
 				continue;
+			// (down the bed only: where the course climbs more than half a metre over the lowest it has
+			// run over the bed, onto an island, it stops; a course run on to the lake's middle had drawn
+			// a trickle over every island it crossed, the user's play test 18 of 17.9, 2026-12-09: "WHY???
+			// Why would there be a trickle of water???")
+			float lowest = 1e30f;
+			float lastX = 0, lastZ = 0;
+			bool have = false;
 			for (size_t k = 0; k + 1 < way.points.size(); k++) {
 				const Vector3 &a = way.points[k], &b = way.points[k + 1];
 				const int ax = (int)std::floor(a.x / 5.0f + edge), az = (int)std::floor(a.z / 5.0f + edge);
 				const int bx = (int)std::floor(b.x / 5.0f + edge), bz = (int)std::floor(b.z / 5.0f + edge);
 				if (lake(ax, az) || lake(bx, bz)) {
+					lowest = std::min(lowest, t->getHeight(a.x, a.z));
+					if (t->getHeight(b.x, b.z) > lowest + 0.5f)
+						break;
 					stamp(a.x, a.z, b.x, b.z);
-					any = true;
+					lastX = b.x;
+					lastZ = b.z;
+					have = any = true;
 				}
+			}
+			// (and on from there down the bed, the lowest way in 5 m steps, while it falls and stays on
+			// the lake's bed: the course ends near the old shore, and the trickle had stopped 50 m short
+			// of the water sunk in a dry spell, the user's play test 18 of 17.9, 2026-12-09: "And why is it
+			// not connecting here???"; never on over a flat, where a way down had wandered in a loop)
+			for (int step = 0; have && step < 80; step++) {
+				const float here = t->getHeight(lastX, lastZ);
+				float bestH = here - 0.03f, bestX = 0, bestZ = 0;
+				bool found = false;
+				for (int d = 0; d < 16; d++) {
+					const float ang = d * 0.3926991f, nx = lastX + 5.0f * std::cos(ang), nz = lastZ + 5.0f * std::sin(ang);
+					if (!lake((int)std::floor(nx / 5.0f + edge), (int)std::floor(nz / 5.0f + edge)))
+						continue;
+					const float h = t->getHeight(nx, nz);
+					if (h < bestH)
+						bestH = h, bestX = nx, bestZ = nz, found = true;
+				}
+				if (!found)
+					break;
+				stamp(lastX, lastZ, bestX, bestZ);
+				lastX = bestX;
+				lastZ = bestZ;
 			}
 			traced += any;
 		}
