@@ -1106,7 +1106,11 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// (With the raid fixes and the first Barracks: nights off 45, nights on 51 against 52.)
 	const double nearestEnemy = g.board.get("map.nearestEnemy", -1.0);
 	const bool nights = srv.environment.enabled() && srv.environment.settings.dayNight;
-	const bool nearMap = !nights && nearestEnemy >= 0.0 && nearestEnemy < Tune("openingNearDist", 600.0f);
+	// Not the nearest maps, under "openingNearMin" (400) m: there the peasants' militia (the rush
+	// answer) reach the palace in time and the economy counts more. Lakes (348 m), 24 games each with
+	// nights off, the hold against none: plain WKB 3 won against 9, Plus 2021 5 against 7, Plus v9.5 14
+	// against 14 (Battleground 457 m keeps the hold, Heavy Forest 642 m never had it).
+	const bool nearMap = !nights && nearestEnemy >= Tune("openingNearMin", 400.0f) && nearestEnemy < Tune("openingNearDist", 600.0f);
 	if (getenv("WKB_TRACE_NEAR") && g.board.get("labour.nearLogged") == 0.0 && nearestEnemy >= 0.0) {
 		g.board.report("labour.nearLogged", 1.0);
 		printf("NEAR player %u: nearest enemy start %.0f m%s\n", me->id, nearestEnemy, nearMap ? " (near)" : "");
