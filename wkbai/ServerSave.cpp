@@ -593,7 +593,10 @@ bool Server::saveGame(const char* filename)
 					if (task->resumedUnchecked) t["ru"] = true;
 					if (task->shortWalks) t["sw"] = task->shortWalks;
 					if (task->failedSearches) t["fs"] = task->failedSearches;
-					if (task->loadedArrived) t["la"] = true;
+					// (loading takes it as PROXIMITY_SATISFIED: written where it isn't, either way; a
+					// woodcutter there but not "arrived" came back arrived and chopped on where the
+					// saved one walked to its next tree, test 130 seed 99 at step 24000)
+					if (task->loadedArrived != task->proximitySatisfied) t["la"] = task->loadedArrived;
 					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
 					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
 					if (auto* m = dynamic_cast<const MoveTask*>(task.get()); m && m->stopChosen)
