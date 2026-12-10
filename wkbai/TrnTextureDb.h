@@ -46,6 +46,10 @@ struct TerrainTextureDatabase
 {
 	std::map<std::string, std::unique_ptr<TerrainTextureGroup>> groups;
 	std::vector<std::string> textureFilenames;
+	// false: load() leaves wkbai's generated transitions out (TransitionGen.h), neither made nor
+	// added: a terrain read only for its size (the skirmish lobby's start positions), so their
+	// one-off making waits for the game's load, with its progress bar, and the lobby opens at once
+	bool withGeneratedTransitions = true;
 
 	void load(const char *filename);
 	void translate(const char* ltttFilePath);
