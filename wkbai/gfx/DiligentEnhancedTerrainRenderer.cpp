@@ -4511,9 +4511,13 @@ static float LowestDryCorner(const Terrain* t, int x, int z, float level = -1e30
 	}
 	return low;
 }
+// (land lying more than 1.2 m under its water's level is the land below a lip, beside the rapids
+// running down from a pool: the pool's flood had stood over it as a flat plate in the air, ending in
+// straight dark edges over the slope, the user's play test 18 of 17.9, 2026-12-09: "Flood
+// staircases", "dark triangle shards"; the water below floods it)
 static bool FloodableTile(const Terrain* t, int x, int z, float level)
 {
-	return LowestDryCorner(t, x, z, level) > level - 3.0f;
+	return LowestDryCorner(t, x, z, level) > level - 1.2f;
 }
 // How far outside its designed course (the map's sloped waterways, WaterDesign) a point lies: the
 // distance to the nearest course's line less its half width, sampled on a grid of res points per
