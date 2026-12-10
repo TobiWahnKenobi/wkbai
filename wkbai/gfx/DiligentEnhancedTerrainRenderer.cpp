@@ -96,6 +96,10 @@ Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: non
 // its river, over the lowest way across the land between (buildWaterMaps; 0 beside the river, 20
 // without flooded land)
 Texture2D<float> floodReachTexture;
+// The water as one level field (WKB_WATER_FIELD, BuildWaterField): per tile corner the level at the
+// current rise (x), the flood's share of its water (y, as the quads' Flood), the ground as drawn (z),
+// the tide's weight (w)
+Texture2D<float4> waterFieldTexture;
 Texture2D sceneTexture; // the frame behind the water, for its refraction and reflections (from Low)
 Texture2D<float> depthTexture; // its depth, for the reflections' rays
 Texture2D rtReflectTexture; // the ray-traced reflections of the flat water (WaterMode.w; DiligentRayShadows)
@@ -1488,6 +1492,24 @@ float PlainWaterAlpha(float flood, float depth, float3 world)
 LAKE_OUTPUT VS_Lake(float3 Pos : ATTRIB0, float Depth : ATTRIB1)
 {
 	LAKE_OUTPUT output;
+	// (the water as one field, BuildWaterField: +500000; its level, flood and ground from the field,
+	// computed on the CPU for the rise now; one vertex per corner shared by all the tiles round it)
+	if (Depth > 400000) {
+		uint fw, fh;
+		waterFieldTexture.GetDimensions(fw, fh);
+		const float4 wf = waterFieldTexture.Load(int3(clamp((int2)round(Pos.xz / 5 + TessParams.w), 0, int2(fw, fh) - 1), 0));
+		Pos.y = wf.x;
+		Pos.y += wf.w * TideAtCorner(Pos, 1);
+		output.Flood = wf.y;
+		output.Pos = mul(float4(Pos, 1), Transform);
+		output.World = Pos;
+		output.Depth = Pos.y - wf.z;
+		output.Fog = FogAmount(Pos, distance(Pos, FogCamera.xyz));
+		output.Normal = float3(1, 0, 0); // (the domain shader samples the field between the corners)
+		output.Crest = 0;
+		output.Base = Pos.xz;
+		return output;
+	}
 	// (a ring round the water, WaterPins::addRings: +200000)
 	const bool ring = Depth > 150000;
 	if (ring)
@@ -1886,6 +1908,20 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 {
 	LAKE_OUTPUT o;
 	float3 pos = p[0].World * b.x + p[1].World * b.y + p[2].World * b.z;
+	// (the water field, BuildWaterField: its level by the field's bilinear between the corners, so the
+	// shore where it meets the ground follows a smooth surface, not each triangle's plane: a sawtooth
+	// along the tiles' diagonals)
+	if (p[0].Normal.x > 0.5) {
+		uint fw, fh;
+		waterFieldTexture.GetDimensions(fw, fh);
+		const float2 g = pos.xz / 5 + TessParams.w;
+		const int2 i = clamp((int2)floor(g), 0, int2(fw, fh) - 2);
+		const float2 t = saturate(g - i);
+		const float4 a = waterFieldTexture.Load(int3(i, 0)), bb = waterFieldTexture.Load(int3(i + int2(1, 0), 0));
+		const float4 c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)), d = waterFieldTexture.Load(int3(i + int2(1, 1), 0));
+		const float4 m = lerp(lerp(a, bb, t.x), lerp(c, d, t.x), t.y);
+		pos.y = m.x + m.w * TideAtCorner(pos, 1);
+	}
 	// the depth from the water level and the terrain's smooth surface: from the tiles' corners
 	// it bent at every triangle's edge, and the waves, surf and foam drew a sawtooth along them
 	float depth = max(pos.y - SmoothHeight(pos.xz), 0);
@@ -3878,7 +3914,30 @@ static std::vector<float> CornerCutWeights(const Terrain* terrain, int x0, int z
 	return w;
 }
 
+// The water as one level field (WKB_WATER_FIELD; the user's play test 18 of 17.9, 2026-12-10: seams,
+// straight edges and plates in the air where the water's own quads, its banks, rings and the
+// flood's quads met): one vertex per tile corner, shared by every tile round it, so the surface
+// has no cracks; its level per corner by the rise now (base + rise x share, the flood's level +
+// rise x its share, the higher), on the CPU (updateWaterField); a margin of one tile all round
+// whose corners lie under the ground, so the water never ends in the air: the terrain cuts the
+// shore per pixel. (BuildWaterField; tests: WKB_FIELD_CHECK prints the walls and any boundary over
+// the ground, WKB_FIELD_DUMP writes the field for tools/waterscan.py)
+struct WaterFieldData {
+	uint32_t VW = 0, VH = 0;
+	std::vector<float> base, share, dshare, dryMin, flood, floodShare, ground;
+	std::vector<uint8_t> mesh; // per corner: 1 a corner of the field's tiles
+	std::vector<uint8_t> boundary; // per corner: on the field's outer edge
+	std::vector<uint8_t> step; // per corner: beside a tile over a cliff (its fall's sheet there)
+	std::vector<float> out; // RGBA per corner, as uploaded
+	float builtRise = -1e30f;
+	int edge = 0;
+	bool on = false;
+};
+
 struct DiligentEnhancedTerrainRenderer::Impl {
+	WaterFieldData field;
+	RefCntAutoPtr<ITexture> waterFieldMap; // the field (waterFieldTexture, updateWaterField)
+	void updateWaterField(IDeviceContext* ctx, float rise);
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
 	RefCntAutoPtr<IPipelineState> pipeline;
 	RefCntAutoPtr<ITexture> flowMap; // the water's flow, one texel per tile
@@ -5140,6 +5199,212 @@ static void PushWaterQuad(std::vector<V>& vertices, const WaterPins& pins, int x
 // the water next to them (WaterLevelAtCorner), so the flood meets the river without a step, else
 // the mean of the flooded tiles round them, shared by all of them (each tile's own level had made
 // steps between them: squares over the flooded fields, play test 4 of 17.9); pinned beside dry land.
+// The water as one level field (WaterFieldData): from the water's quads as built (its own tiles,
+// its banks: their levels at the corners; the flood's quads: the flood's level), per corner its
+// base and flood levels and their shares of the rise; then one vertex per corner of every tile with
+// water at any level and a margin of one tile round them, two triangles per tile into its chunk's
+// lakeIndices (the quads' lists cleared: the field draws them all, the flood's too).
+template <class V, class C>
+static void BuildWaterField(const Terrain* terrain, std::vector<V>& vertices, std::vector<C>& chunks, int chunkSize, const WaterPins& pins, WaterFieldData& f)
+{
+	const int W = (int)terrain->width, H = (int)terrain->height, VW = W + 1, VH = H + 1, edge = (int)terrain->edge;
+	const size_t NC = (size_t)VW * VH;
+	f = WaterFieldData();
+	f.VW = VW;
+	f.VH = VH;
+	f.on = true;
+	f.edge = edge;
+	f.base.assign(NC, -1e30f);
+	f.flood.assign(NC, -1e30f);
+	f.share.assign(NC, 0.0f);
+	f.dshare.assign(NC, 0.0f);
+	f.dryMin.assign(NC, -1e30f);
+	f.floodShare.assign(NC, 0.0f);
+	f.ground.assign(NC, 0.0f);
+	f.mesh.assign(NC, 0);
+	f.boundary.assign(NC, 0);
+	f.step.assign(NC, 0);
+	auto cornerOf = [&](const V& v) -> size_t {
+		const int cx = (int)std::lround(v.pos.x / 5.0f) + edge, cz = (int)std::lround(v.pos.z / 5.0f) + edge;
+		if (cx < 0 || cz < 0 || cx >= VW || cz >= VH)
+			return (size_t)-1;
+		return (size_t)cz * VW + cx;
+	};
+	for (C& ch : chunks) {
+		for (const uint32_t i : ch.lakeIndices) {
+			const V& v = vertices[i];
+			if (v.depth > 150000.0f) // (a ring: the margin carries the water on over the land)
+				continue;
+			const size_t c = cornerOf(v);
+			if (c != (size_t)-1)
+				f.base[c] = std::max(f.base[c], v.pos.y);
+		}
+		for (const uint32_t i : ch.floodIndices) {
+			const size_t c = cornerOf(vertices[i]);
+			if (c != (size_t)-1)
+				f.flood[c] = std::max(f.flood[c], vertices[i].pos.y);
+		}
+	}
+	// the shares of the rise: the rising water's (FloodRiseScale: none toward the open sea), less on a
+	// steep stream (its banks hold it); in a dry spell every water but the sea sinks, a stream at most
+	// 0.3 m
+	const std::vector<float> scale = FloodRiseScale(terrain);
+	// (the rivers, the flow map's alpha: in a dry spell they sink 0.3 m at most, a trickle left, as the
+	// quads' water; sunk with the lakes, they had broken into a chain of pools)
+	std::vector<uint8_t> seaTiles;
+	const std::vector<uint8_t> flowMap = BuildWaterFlow(const_cast<Terrain*>(terrain), &seaTiles);
+	for (int cz = 0; cz < VH; cz++)
+		for (int cx = 0; cx < VW; cx++) {
+			const size_t c = (size_t)cz * VW + cx;
+			f.ground[c] = terrain->getDrawnVertex(cx, cz);
+			float rise = 0, sink = 0, land = 0;
+			bool sloped = false;
+			for (int dz = -1; dz <= 0; dz++)
+				for (int dx = -1; dx <= 0; dx++) {
+					const int tx = cx + dx, tz = cz + dz;
+					if (tx < 0 || tz < 0 || tx >= W || tz >= H)
+						continue;
+					const size_t t = (size_t)tz * W + tx;
+					const TerrainTile* tile = terrain->getTile(tx, tz);
+					if (tile->fullOfWater) {
+						rise = std::max(rise, pins.rises[t] ? scale[t] : 0.0f);
+						sink = std::max(sink, scale[t]);
+						sloped = sloped || tile->slopedWater;
+						if (SlopedStepTile(terrain, tx, tz))
+							f.step[c] = 1;
+					}
+					else
+						land = std::max(land, scale[t]);
+				}
+			f.share[c] = rise * (1.0f - 0.75f * pins.slopedSteps(cx, cz) / 8.0f);
+			f.dshare[c] = sink;
+			f.floodShare[c] = std::max(land, rise);
+			bool river = false;
+			for (int dz = -1; dz <= 0; dz++)
+				for (int dx = -1; dx <= 0; dx++) {
+					const int tx = cx + dx, tz = cz + dz;
+					if (tx >= 0 && tz >= 0 && tx < W && tz < H && terrain->getTile(tx, tz)->fullOfWater && flowMap[((size_t)tz * W + tx) * 4 + 3] >= 128)
+						river = true;
+				}
+			if ((sloped || river) && f.base[c] > -1e29f)
+				f.dryMin[c] = f.base[c] - 0.3f;
+		}
+	// the field's tiles: every tile with a corner of water at some level, and a margin of one tile
+	std::vector<uint8_t> core((size_t)W * H, 0), tiles((size_t)W * H, 0);
+	for (int z = 0; z < H; z++)
+		for (int x = 0; x < W; x++)
+			for (int k = 0; k < 4; k++) {
+				const size_t c = (size_t)(z + (k >> 1)) * VW + x + (k & 1);
+				if (f.base[c] > -1e29f || f.flood[c] > -1e29f)
+					core[(size_t)z * W + x] = 1;
+			}
+	// (round the flood, over all the land lower than its level at the highest rise that joins it: the
+	// flood spreads on there at its level, updateWaterField, and ends where it meets the ground; cut
+	// after a number of tiles, its edge had run in straight diagonals over flat land)
+	{
+		std::vector<float> reach((size_t)W * H, -1e30f);
+		std::vector<int> queue;
+		for (int z = 0; z < H; z++)
+			for (int x = 0; x < W; x++)
+				for (int k = 0; k < 4; k++) {
+					const size_t c = (size_t)(z + (k >> 1)) * VW + x + (k & 1);
+					if (f.flood[c] > -1e29f) {
+						const size_t t = (size_t)z * W + x;
+						if (reach[t] < -1e29f)
+							queue.push_back((int)t);
+						reach[t] = std::max(reach[t], f.flood[c] + 2.5f);
+					}
+				}
+		std::vector<uint8_t> steps((size_t)W * H, 0);
+		for (size_t qi = 0; qi < queue.size(); qi++) {
+			const int t = queue[qi], x = t % W, z = t / W;
+			if (steps[t] >= 12)
+				continue;
+			const int nx[4] = { x - 1, x + 1, x, x }, nz[4] = { z, z, z - 1, z + 1 };
+			for (int s2 = 0; s2 < 4; s2++) {
+				if (nx[s2] < 0 || nz[s2] < 0 || nx[s2] >= W || nz[s2] >= H)
+					continue;
+				const size_t n = (size_t)nz[s2] * W + nx[s2];
+				if (reach[n] > -1e29f || core[n])
+					continue;
+				const float low = std::min({ f.ground[(size_t)nz[s2] * VW + nx[s2]], f.ground[(size_t)nz[s2] * VW + nx[s2] + 1],
+					f.ground[(size_t)(nz[s2] + 1) * VW + nx[s2]], f.ground[(size_t)(nz[s2] + 1) * VW + nx[s2] + 1] });
+				// (not land far under the flood's level: that is the land of a lower water, below a lip, and
+				// the flood had stood over it as a plate down the slope)
+				if (low >= reach[t] || low < reach[t] - 3.0f)
+					continue;
+				reach[n] = reach[t];
+				steps[n] = (uint8_t)(steps[t] + 1);
+				core[n] = 2;
+				queue.push_back((int)n);
+			}
+		}
+	}
+	for (int z = 0; z < H; z++)
+		for (int x = 0; x < W; x++) {
+			bool any = false;
+			for (int dz = -1; dz <= 1 && !any; dz++)
+				for (int dx = -1; dx <= 1 && !any; dx++) {
+					const int nx = x + dx, nz = z + dz;
+					any = nx >= 0 && nz >= 0 && nx < W && nz < H && core[(size_t)nz * W + nx];
+				}
+			tiles[(size_t)z * W + x] = any;
+		}
+	for (int z = 0; z < H; z++)
+		for (int x = 0; x < W; x++) {
+			if (!tiles[(size_t)z * W + x])
+				continue;
+			for (int k = 0; k < 4; k++)
+				f.mesh[(size_t)(z + (k >> 1)) * VW + x + (k & 1)] = 1;
+			// (a side beside a tile not in the field, or the map's edge: its corners on the boundary)
+			const int nx[4] = { x - 1, x + 1, x, x }, nz[4] = { z, z, z - 1, z + 1 };
+			const int ca[4][2] = { { 0, 2 }, { 1, 3 }, { 0, 1 }, { 2, 3 } }; // corner k: x + (k & 1), z + (k >> 1)
+			for (int s = 0; s < 4; s++) {
+				const bool outside = nx[s] < 0 || nz[s] < 0 || nx[s] >= W || nz[s] >= H || !tiles[(size_t)nz[s] * W + nx[s]];
+				if (outside)
+					for (const int k : ca[s])
+						f.boundary[(size_t)(z + (k >> 1)) * VW + x + (k & 1)] = 1;
+			}
+		}
+	// one vertex per corner, the triangles into the tiles' chunks
+	for (C& ch : chunks) {
+		ch.lakeIndices.clear();
+		ch.floodIndices.clear();
+	}
+	std::vector<uint32_t> vid(NC, UINT32_MAX);
+	const int chunksX = (W + chunkSize - 1) / chunkSize;
+	for (int z = 0; z < H; z++)
+		for (int x = 0; x < W; x++) {
+			if (!tiles[(size_t)z * W + x])
+				continue;
+			uint32_t v[4];
+			float hi = -1e30f, lo = 1e30f;
+			for (int k = 0; k < 4; k++) {
+				const int cx = x + (k & 1), cz = z + (k >> 1);
+				const size_t c = (size_t)cz * VW + cx;
+				if (vid[c] == UINT32_MAX) {
+					vid[c] = (uint32_t)vertices.size();
+					const float y = f.base[c] > -1e29f ? f.base[c] : f.ground[c] - 1.0f;
+					vertices.push_back(V{ Vector3((cx - edge) * 5.0f, y, (cz - edge) * 5.0f), 500000.0f });
+				}
+				v[k] = vid[c];
+				hi = std::max({ hi, f.base[c], f.flood[c] + 3.0f, f.ground[c] });
+				lo = std::min(lo, f.ground[c] - 3.0f);
+			}
+			const size_t ci = (size_t)(z / chunkSize) * chunksX + x / chunkSize;
+			if (ci >= chunks.size())
+				continue;
+			C& ch = chunks[ci];
+			// corners 0 (x, z), 1 (x + 1, z), 3 (x + 1, z + 1), 2 (x, z + 1) as the quads' 0, 1, 2, 3
+			const uint32_t q[4] = { v[0], v[1], v[3], v[2] };
+			for (const int& c : { 0, 3, 1, 1, 3, 2 })
+				ch.lakeIndices.push_back(q[c]);
+			ch.high.y = std::max(ch.high.y, hi + 3.0f);
+			ch.low.y = std::min(ch.low.y, lo);
+		}
+	printf("Water field: %zu corners, %zu vertices\n", NC, vertices.size());
+}
+
 template <class V, class C>
 static void AddFloodWater(const Terrain* terrain, std::vector<V>& vertices, std::vector<C>& chunks, int chunkSize, const WaterPins& pins)
 {
@@ -5738,6 +6003,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "rivuletTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "lakeLevelTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "floodReachTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "waterFieldTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		// the dynamic clouds and the sky light (DiligentClouds)
 		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -6452,6 +6718,10 @@ void DiligentEnhancedTerrainRenderer::init()
 	LoadingDetail("grass");
 	_impl->buildGrass(device, terrain, TerrainGrassBuilder::BuildDensity(g_renderSettings.grassDensity));
 	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK, pins);
+	// (the water as one field on wkbai's own maps, those with a water design; WKB_WATER_QUADS the tile
+	// quads as before, WKB_WATER_FIELD the field on any map)
+	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
+		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
 	if (!lakeVertices.empty()) {
 		BufferDesc lakeDesc;
 		lakeDesc.Name = "Terrain water vertices";
@@ -7314,6 +7584,12 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 						c = std::min(c, v);
 					}
 		put(floodReachMap, "flood reach map", "floodReachTexture", W + 1, H + 1, TEX_FORMAT_R32_FLOAT, 4, corner.data());
+		{
+			// (the water field: filled per frame, updateWaterField)
+			const std::vector<float> zero((size_t)(W + 1) * (H + 1) * 4, -1e6f);
+			put(waterFieldMap, "water field", "waterFieldTexture", W + 1, H + 1, TEX_FORMAT_RGBA32_FLOAT, 16, zero.data());
+			this->field.builtRise = -1e30f;
+		}
 	}
 	put(backwaterMap, "backwater map", "backwaterTexture", W + 1, H + 1, TEX_FORMAT_RGBA32_FLOAT, 16, backwater.data());
 	put(bankCutMap, "bank cut map", "bankCutTexture", W + 1, H + 1, TEX_FORMAT_R8_UNORM, 1, bankCut.data());
@@ -7393,6 +7669,231 @@ float RenderTideAt(int tx, int tz)
 		return 0.0f;
 	const size_t i = (size_t)tz * s_renderTideW + tx;
 	return s_renderTideFactor[i] * g_tide.level[s_renderTideRegion[i] % TIDE_REGIONS];
+}
+
+// The water field's levels at the rise now (WaterFieldData), uploaded to waterFieldTexture when the
+// rise has moved by a centimetre. A corner without water at this rise takes the mean of its
+// neighbours' with water, held 0.3 m under the ground; the field's outer corners always lie under
+// the ground, so the water never ends in the air.
+void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx, float rise)
+{
+	WaterFieldData& f = field;
+	if (!f.on || !waterFieldMap || std::abs(rise - f.builtRise) < 0.01f)
+		return;
+	f.builtRise = rise;
+	const int VW = (int)f.VW, VH = (int)f.VH;
+	const size_t NC = (size_t)VW * VH;
+	std::vector<float> w(NC, -1e30f), flood(NC, 0.0f), tide(NC, 0.0f);
+	for (size_t c = 0; c < NC; c++) {
+		if (!f.mesh[c])
+			continue;
+		float own = -1e30f;
+		if (f.base[c] > -1e29f) {
+			own = rise >= 0 ? f.base[c] + rise * f.share[c] : std::max(f.base[c] + rise * f.dshare[c], f.dryMin[c]);
+			// (a river in a dry spell keeps a trickle, 0.25 m over its bed as drawn: sunk 0.3 m it had
+			// shown only in the deepest spots of its bed, a chain of beads)
+			if (rise < 0 && f.dryMin[c] > -1e29f)
+				own = std::max(own, std::min(f.base[c], f.ground[c] + 0.25f));
+			// (risen no higher than its lowest bank round the corner: over its banks, where no flood
+			// spreads, it had ended along the tiles' sides in the air, the streams' heads)
+			if (rise > 0) {
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				float bank = 1e30f;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						// (only banks the flood doesn't come over: a lake's shore under the flood had held
+						// its corners at the old shore, a stepped line through the flood)
+						if ((dx || dz) && nx >= 0 && nz >= 0 && nx < VW && nz < VH && f.base[(size_t)nz * VW + nx] <= -1e29f && f.flood[(size_t)nz * VW + nx] <= -1e29f)
+							bank = std::min(bank, f.ground[(size_t)nz * VW + nx]);
+					}
+				if (bank < 1e29f)
+					own = std::min(own, std::max(f.base[c], bank - 0.05f));
+			}
+		}
+		const float fl = f.flood[c] > -1e29f && rise > 0 ? f.flood[c] + rise * f.floodShare[c] : -1e30f;
+		w[c] = std::max(own, fl);
+		if (fl > own + 0.01f)
+			flood[c] = 1.0f;
+		else if (own > -1e29f && rise > 0.05f)
+			flood[c] = 0.25f * std::clamp((rise * f.share[c] - 0.05f) * 4.0f, 0.0f, 1.0f);
+		tide[c] = own > -1e29f ? 1.0f : 0.0f;
+	}
+	// the flood on at its level over the field's corners without water whose ground lies under it
+	// (BuildWaterField grew the field there): it ends where it meets the ground, not along a tile's
+	// side (the user's play test 18 of 17.9: the flood's edge in straight lines and staircases)
+	// (tapering 0.3 m a tile, give or take 0.1 m by a fixed noise, the highest first: on flat land the
+	// flood thins out to the ground in an uneven line, not a straight one where its data ends; never
+	// over land more than its own rise under its level, the land of a lower water)
+	if (rise > 0) {
+		std::vector<float> lowest(NC, -1e30f); // the least ground a spread corner may have
+		std::priority_queue<std::pair<float, size_t>> queue;
+		for (size_t c = 0; c < NC; c++)
+			if (flood[c] >= 1.0f && w[c] > -1e29f) {
+				queue.push({ w[c], c });
+				lowest[c] = w[c] - rise * f.floodShare[c] - 0.5f;
+			}
+		auto noise = [](size_t c) { uint32_t h = (uint32_t)c * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (h & 1023) / 1023.0f * 0.2f - 0.1f; };
+		while (!queue.empty()) {
+			const auto [lv, c] = queue.top();
+			queue.pop();
+			if (lv < w[c] - 1e-4f)
+				continue;
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					const float nl = lv - (dx && dz ? 0.42f : 0.3f) + noise(n) * 0.5f;
+					if (!f.mesh[n] || f.boundary[n] || f.base[n] > -1e29f || f.flood[n] > -1e29f || nl <= w[n] + 1e-4f || f.ground[n] >= nl - 0.02f || f.ground[n] < lowest[c])
+						continue;
+					w[n] = nl;
+					lowest[n] = lowest[c];
+					flood[n] = 1.0f;
+					queue.push({ nl, n });
+				}
+		}
+	}
+	// (a flood can't stand at the edge of a drop: a flood corner beside one without water whose ground
+	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
+	// stream's head on a mountainside had hung there as a plate over the slope, its edge dropping to
+	// the ground along the tiles)
+	if (rise > 0)
+		for (int pass = 0; pass < 12; pass++) {
+			std::vector<size_t> peel;
+			for (size_t c = 0; c < NC; c++) {
+				if (flood[c] < 1.0f || w[c] <= -1e29f || f.base[c] > -1e29f)
+					continue;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				bool hangs = false;
+				for (int dz = -1; dz <= 1 && !hangs; dz++)
+					for (int dx = -1; dx <= 1 && !hangs; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						hangs = w[n] <= -1e29f && f.ground[n] < w[c] - 0.3f;
+					}
+				if (hangs)
+					peel.push_back(c);
+			}
+			if (peel.empty())
+				break;
+			for (const size_t c : peel) {
+				w[c] = -1e30f;
+				flood[c] = 0.0f;
+				tide[c] = 0.0f;
+			}
+		}
+	// (the flood's surface falls at most 0.75 m a tile to the water beside it, beyond the rise of the
+	// ground between: where the flood stood metres over a stream beside it, its flood levels from the
+	// level water above, it had ended over the stream in a wall; eased down to it, under the ground
+	// where it must)
+	if (rise > 0)
+		for (int pass = 0; pass < 40; pass++) {
+			bool changed = false;
+			for (size_t c = 0; c < NC; c++) {
+				if (flood[c] < 1.0f || w[c] <= -1e29f || f.base[c] > -1e29f)
+					continue;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				float lv = w[c];
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						if (w[n] <= -1e29f || w[n] < f.ground[n] + 0.05f)
+							continue;
+						lv = std::min(lv, w[n] + (dx && dz ? 1.06f : 0.75f) + std::max(0.0f, f.ground[c] - f.ground[n]));
+					}
+				if (lv < w[c] - 0.005f) {
+					w[c] = lv;
+					changed = true;
+				}
+			}
+			if (!changed)
+				break;
+		}
+	f.out.assign(NC * 4, 0.0f);
+	for (int cz = 0; cz < VH; cz++)
+		for (int cx = 0; cx < VW; cx++) {
+			const size_t c = (size_t)cz * VW + cx;
+			float lv = w[c];
+			if (f.mesh[c] && lv <= -1e29f) {
+				float sum = 0;
+				int n = 0;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((dx || dz) && nx >= 0 && nz >= 0 && nx < VW && nz < VH && w[(size_t)nz * VW + nx] > -1e29f) {
+							sum += w[(size_t)nz * VW + nx];
+							n++;
+						}
+					}
+				lv = n ? std::min(sum / n, f.ground[c] - 0.3f) : f.ground[c] - 1.0f;
+			}
+			if (f.boundary[c])
+				lv = std::min(lv, f.ground[c] - 0.3f);
+			if (!f.mesh[c])
+				lv = f.ground[c] - 1.0f;
+			f.out[c * 4] = lv;
+			f.out[c * 4 + 1] = flood[c];
+			f.out[c * 4 + 2] = f.ground[c];
+			f.out[c * 4 + 3] = f.boundary[c] ? 0.0f : tide[c];
+		}
+	TextureSubResData sub{ f.out.data(), (Uint64)VW * 16 };
+	ctx->UpdateTexture(waterFieldMap, 0, 0, Box{ 0, (Uint32)VW, 0, (Uint32)VH }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	// (tests: WKB_FIELD_CHECK: the field's faults at this rise. "BOUNDARY" an outer corner over the
+	// ground (the water would end in the air), "WALL" a side of a tile whose two corners both show
+	// over the ground with a step of 1.5 m or more between them, not beside a fall's sheet)
+	if (std::getenv("WKB_FIELD_CHECK")) {
+		int boundary = 0, walls = 0, skirts = 0;
+		for (int cz = 0; cz < VH; cz++)
+			for (int cx = 0; cx < VW; cx++) {
+				const size_t c = (size_t)cz * VW + cx;
+				if (!f.mesh[c])
+					continue;
+				const float d = f.out[c * 4] - f.ground[c];
+				if (f.boundary[c] && d > -0.05f && boundary++ < 400)
+					printf("FIELD BOUNDARY rise %.2f at %d %d (world %.0f %.0f): %.2f over the ground\n", rise, cx, cz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, d);
+				for (int s = 0; s < 2; s++) {
+					const int nx = cx + (s == 0), nz = cz + (s == 1);
+					if (nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					if (!f.mesh[n] || f.step[c] || f.step[n])
+						continue;
+					const float dn = f.out[n * 4] - f.ground[n];
+					// (the water itself stepping, more than the ground under it: a stream down a slope
+					// follows its ground, a lake over a steep bed is level)
+					const float dw = f.out[c * 4] - f.out[n * 4];
+					const float stepH = std::abs(dw) >= 1.5f ? std::abs(dw - (f.ground[c] - f.ground[n])) + 0.5f : 0.0f;
+					// (a skirt: water over the ground at one corner, pulled under it at the next, the
+					// water's edge along the tile's side)
+					if (((d > 0.3f && dn < -0.25f && !f.base.empty() && f.base[n] < -1e29f && f.flood[n] < -1e29f && w[n] <= -1e29f)
+						|| (dn > 0.3f && d < -0.25f && f.base[c] < -1e29f && f.flood[c] < -1e29f && w[c] <= -1e29f)) && skirts++ < 400)
+						printf("FIELD SKIRT rise %.2f at %d %d - %d %d (world %.0f %.0f)\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f);
+					if (d > 0.05f && dn > 0.05f && stepH >= 1.5f && walls++ < 400)
+						printf("FIELD WALL rise %.2f at %d %d - %d %d (world %.0f %.0f): %.2f m\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, stepH);
+				}
+			}
+		printf("FIELD CHECK rise %.2f: %d boundary corners over the ground, %d walls, %d skirts\n", rise, boundary, walls, skirts);
+	}
+	if (const char* dump = std::getenv("WKB_FIELD_DUMP")) {
+		char path[512];
+		snprintf(path, sizeof path, "%s.bin", dump);
+		if (FILE* fp = fopen(path, "wb")) {
+			const uint32_t hdr[2] = { f.VW, f.VH };
+			fwrite(hdr, 4, 2, fp);
+			fwrite(f.out.data(), 4, f.out.size(), fp);
+			fwrite(f.mesh.data(), 1, f.mesh.size(), fp);
+			fclose(fp);
+			printf("Water field dumped: %s\n", path);
+		}
+	}
 }
 
 void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Terrain* terrain)
@@ -8053,6 +8554,10 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 				}
 		}
 	AddFloodWater(terrain, lakeVertices, _impl->chunks, CHUNK, pins);
+	// (the water as one field on wkbai's own maps, those with a water design; WKB_WATER_QUADS the tile
+	// quads as before, WKB_WATER_FIELD the field on any map)
+	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
+		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
 	_impl->indicesDirty = true;
 	_impl->lakeVertexBuffer.Release();
 	if (!lakeVertices.empty()) {
@@ -8396,6 +8901,7 @@ void DiligentEnhancedTerrainRenderer::render()
 	// (the wet look's own wetness with it on: Environment.h wetLook)
 	weather[1] = !g_environment.active ? 0.0f : g_renderSettings.wetSurfaces > 0 ? g_environment.wetLook : g_environment.wetness;
 	weather[2] = g_environment.active ? g_environment.waterRise : 0.0f;
+	_impl->updateWaterField(ctx, weather[2]);
 	weather[3] = g_environment.active ? g_environment.ice : 0.0f;
 	float* weather3 = (float*)(sbdata + 896);
 	weather3[0] = g_environment.active ? SeaIceReach(g_environment.severity, g_environment.ice) : 0.0f;
