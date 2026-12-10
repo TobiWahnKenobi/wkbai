@@ -3256,6 +3256,12 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			}
 		}
 		int raised = 0, tooLow = 0, steepCut = 0, steepBank = 0, chanCut = 0, edgeRaised = 0, lipCut = 0;
+		// (the land beside a stream no longer raised over its water, not at its edge, not beside rapids,
+		// no levee: the game's water is one level field ending per pixel on the ground, its margin under
+		// it (the ebb session's f202832), and needs no dry ground at a stream's edge. The raised crests,
+		// a corner wide on the 5 m grid at the water's level and 0.3 m, had stood out of a flood in
+		// zigzag sand ridges round the lake, play test 18 of 17.9. The cuts in the channel stay.)
+		constexpr bool kRaiseBanks = false;
 		json lowAt = json::array();
 		float most = 0;
 		for (int z = 0; z < gh; z++)
@@ -3281,7 +3287,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						if (nd[k] <= nw[k]) {
 							const float want = ns[k] - 0.2f;
 							if (g.v[k] > want && g.v[k] - want <= 2.0f) { g.v[k] = want; chanCut++; }
-						} else if (ns[k] - g.v[k] > 0.3f) {
+						} else if (kRaiseBanks && ns[k] - g.v[k] > 0.3f) {
 							const float up = nw[k] >= 3.0f ? 0.3f : 0.05f;
 							if (ns[k] + up - g.v[k] <= 3.0f) { g.v[k] = ns[k] + up; edgeRaised++; }
 						}
@@ -3307,13 +3313,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							steepCut++;
 						} else if (const float up = nw[k] >= 3.0f ? 0.3f : 0.05f; // (a narrow stream, under 6 m: at its edge, else its water between
 							// the corners had shrunk to a chain of blobs, the stream at (1270, 496) 4 m wide)
-							nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + up && ns[k] + up - g.v[k] <= 3.0f) {
+							kRaiseBanks && nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + up && ns[k] + up - g.v[k] <= 3.0f) {
 							g.v[k] = ns[k] + up;
 							steepBank++;
 						}
 					}
 					continue;
 				}
+				if (!kRaiseBanks) continue;
 				const float levee = ns[k] + std::min(K * e, K * (2 * R - e));
 				if (levee <= g.v[k]) continue;
 				// (a raise of more than 0.75 m: land falling away beside the river, not a flat it
@@ -3752,7 +3759,9 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							mouthBanks++;
 						} else if (lakeCorner[k] < -1e29f && best <= hw + 3.0f) {
 							if (best <= hw) { if (h > lv - 0.2f && h - (lv - 0.2f) <= 2.0f) { h = lv - 0.2f; mouthBanks++; } }
-							else if (h < lv + 0.1f && lv + 0.1f - h <= 3.0f) { h = lv + 0.1f; mouthBanks++; }
+							// (its banks no longer raised to the water and 0.1 m: the water field ends on the
+							// ground per pixel, and the raised corners had stood out of a flood in zigzags,
+							// play test 18)
 						}
 					}
 			}
