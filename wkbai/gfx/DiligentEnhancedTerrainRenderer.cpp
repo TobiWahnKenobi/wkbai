@@ -7533,10 +7533,13 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 			}
 		}
 		// per corner: the least of the flooded tiles round it
-		std::vector<float> corner((size_t)(W + 1) * (H + 1), 20.0f); // (20: none, out of any flood's reach)
+		const bool fieldWater = std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS"));
+		std::vector<float> corner((size_t)(W + 1) * (H + 1), fieldWater ? 0.0f : 20.0f); // (20: none, out of any flood's reach; the field: 0, reached on the CPU)
 		for (uint32_t z = 0; z < H; z++)
 			for (uint32_t x = 0; x < W; x++)
-				if (const float v = std::getenv("WKB_NO_FLOOD_REACH") ? 0.0f : std::min(need[(size_t)z * W + x], 20.0f); need[(size_t)z * W + x] < 1e29f) // (tests: WKB_NO_FLOOD_REACH, every flooded corner reached)
+				// (the water field reaches its flood on the CPU, updateWaterField: none here, else water it
+				// marks the flood's beyond the flood's land had faded out, the bed showing in blotches)
+				if (const float v = std::getenv("WKB_NO_FLOOD_REACH") || std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")) ? 0.0f : std::min(need[(size_t)z * W + x], 20.0f); need[(size_t)z * W + x] < 1e29f) // (tests: WKB_NO_FLOOD_REACH, every flooded corner reached)
 					for (int k = 0; k < 4; k++) {
 						float& c = corner[(size_t)(z + (k >> 1)) * (W + 1) + x + (k & 1)];
 						c = std::min(c, v);
@@ -7812,6 +7815,52 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 			if (!changed)
 				break;
 		}
+	// (water standing level with the flood beside it is the flood's sheet, its look too; and the
+	// flood's share blurred over the corners round it: by its own water's look inside the flood, a
+	// stream's corridor and a lake's old edge had shown as tile-stepped strips and an L of sand, the
+	// play test 18 of 17.9, 2026-12-11)
+	if (rise > 0) {
+		{
+			const std::vector<float> was = flood; // (one corner on from the flood's own: in place it had run across a whole lake)
+			for (size_t c = 0; c < NC; c++) {
+				if (was[c] >= 1.0f || w[c] <= -1e29f)
+					continue;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				for (int dz = -1; dz <= 1 && flood[c] < 1.0f; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						if (was[n] >= 1.0f && w[n] > -1e29f && std::abs(w[n] - w[c]) < 0.3f) {
+							flood[c] = 1.0f;
+							break;
+						}
+					}
+			}
+		}
+		for (int pass = 0; pass < 2; pass++) {
+			std::vector<float> soft = flood;
+			for (int cz = 1; cz + 1 < VH; cz++)
+				for (int cx = 1; cx + 1 < VW; cx++) {
+					const size_t c = (size_t)cz * VW + cx;
+					if (!f.mesh[c] || w[c] <= -1e29f)
+						continue;
+					float sum = 0;
+					int n = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const size_t k = (size_t)(cz + dz) * VW + cx + dx;
+							if (w[k] > -1e29f) {
+								sum += flood[k];
+								n++;
+							}
+						}
+					soft[c] = sum / n;
+				}
+			flood.swap(soft);
+		}
+	}
 	f.out.assign(NC * 4, 0.0f);
 	for (int cz = 0; cz < VH; cz++)
 		for (int cx = 0; cx < VW; cx++) {
