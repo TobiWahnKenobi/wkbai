@@ -1,4 +1,7 @@
-"""python waterscan.py [presets...] [--shots] [--old]: the water at set levels, checked by machine.
+"""python waterscan.py [presets...] [--shots] [--old] [--map=<map file>]: the water at set levels, checked by machine.
+
+--map: another map (e.g. "6 Player Tribes Unite.lvl"); its results go to scan_<map>/, its views from
+scan_views_<map>.json if there is one (else top-down over the whole map).
 
 Presets (the water level by the weather, for tests): normal, tide_a, tide_b (3 m tides half a cycle apart), drought1 (-1.2 m),
 drought2 (-2.4 m), flood1 (+1.5 m), flood2 (+2.4 m); default all.
@@ -19,7 +22,11 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXE = os.environ.get("EXE", r"C:\Dev\builds\water-17-9-exe5\wkbai.exe")
-OUT = os.path.join(HERE, "scan")
+MAPARG = next((a[6:] for a in sys.argv if a.startswith("--map=")), None)
+TAG = re.sub(r"[^A-Za-z0-9]+", "_", MAPARG.rsplit(".", 1)[0]) if MAPARG else ""
+OUT = os.path.join(HERE, "scan_" + TAG if TAG else "scan")
+if MAPARG:
+    os.environ["MAP"] = MAPARG
 PRESETS = {
     "normal":    dict(hour=10, weather=0, env=[["season", 0.5], ["tides", 0]]),
     "tide_a":    dict(hour=10, weather=0, env=[["season", 0.5], ["tides", 1], ["tideRange", 3], ["tideLag", 0]]),
@@ -28,14 +35,32 @@ PRESETS = {
     "drought2":  dict(hour=14, weather=9, env=[["season", 1.5], ["tides", 0], ["waterRise", -2.4]]),
     "flood1":    dict(hour=11, weather=3, env=[["season", 0.5], ["tides", 0], ["waterRise", 1.5]]),
     "flood2":    dict(hour=11, weather=3, env=[["season", 1.5], ["tides", 0], ["waterRise", 2.4]]),
+    # (not in the default list: the flood under a clear sky, to tell the water's look from the rain's)
+    "flood2_clear": dict(hour=11, weather=0, env=[["season", 1.5], ["tides", 0], ["waterRise", 2.4]]),
 }
+DEFAULT = ["normal", "tide_a", "tide_b", "drought1", "drought2", "flood1", "flood2"]
 OPTS = {"waterSetting": 7, "wetSurfaces": 2, "edgeFog": False, "farLandTextures": False, "leafScattering": True, "hiddenWindow": True, "tiltShift": 0}
 
 
+def want_rise(preset):
+    return dict(PRESETS[preset]["env"]).get("waterRise", 0.0)
+
+
 def run(prefix, preset, cams, extra_env):
+    """one run; again (up to 3 times) if the water was not at the preset's level when it ended"""
+    for attempt in range(3):
+        log = run_once(prefix, preset, cams, dict(extra_env, WKB_FIELD_CHECK="1"))
+        rises = re.findall(r"FIELD CHECK rise ([-\d.]+)", log)
+        if not rises or abs(float(rises[-1]) - want_rise(preset)) < 0.02:  # (no field, no check)
+            return log
+        print("  %s: water at %s, not %.2f; again" % (prefix, rises[-1] if rises else "?", want_rise(preset)))
+    return log
+
+
+def run_once(prefix, preset, cams, extra_env):
     p = PRESETS[preset]
     env = dict(os.environ, EXE=EXE, HOUR=str(p["hour"]), WEATHER=str(p["weather"]), OBLX=json.dumps(OPTS),
-               ENVX=json.dumps(p["env"]), LIMIT=os.environ.get("LIMIT", "2400"), WKB_MUD_NOW="1", **extra_env)
+               ENVX=json.dumps(p["env"]), LIMIT=os.environ.get("LIMIT", "2400"), WKB_MUD_NOW="1", WKB_LEVEL_NOW="1", **extra_env)
     subprocess.run([sys.executable, "-I", os.path.join(HERE, "obl.py"), prefix, json.dumps(cams)], env=env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return open(os.path.join(HERE, prefix + ".log"), errors="replace").read()
@@ -97,20 +122,21 @@ def straight_runs(img, mask_rgb_pred, min_run=40):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    presets = args or list(PRESETS)
+    presets = args or DEFAULT
     shots = "--shots" in sys.argv
     old = "--old" in sys.argv
     os.makedirs(OUT, exist_ok=True)
     report = []
-    views = json.load(open(os.path.join(HERE, "scan_views.json"))) if shots else []
+    vf = os.path.join(HERE, "scan_views_%s.json" % TAG if TAG else "scan_views.json")
+    views = json.load(open(vf)) if shots and os.path.exists(vf) else []
     for pr in presets:
         dump = os.path.join(OUT, pr)
         env = {"WKB_FIELD_CHECK": "1", "WKB_FIELD_DUMP": dump}
         if not old:
             env["WKB_WATER_FIELD"] = "1"
         # (top-down tinted views for the straight-edge detector, natural oblique views to look at)
-        cams = [[1262, 600, 1150, -1.55, 0]] if not shots else [v for v in views]
-        log = run("ws_" + pr, pr, cams, env)
+        cams = [v for v in views] if views else [[1262, 600, 1150, -1.55, 0]]
+        log = run("ws_" + (TAG + "_" if TAG else "") + pr, pr, cams, env)
         checks = re.findall(r"FIELD CHECK rise ([-\d.]+): (\d+) boundary corners over the ground, (\d+) walls, (\d+) skirts", log)
         last = checks[-1] if checks else ("?", "?", "?", "?")
         # (the faults at the last rise checked: the level eases to the preset's over the run)
@@ -122,7 +148,7 @@ def main():
         report += ["    " + l for l in lines[:20]]
         if shots:
             for i, v in enumerate(views):
-                src = os.path.join(HERE, "shots", "ws_%s_%d.bmp" % (pr, i))
+                src = os.path.join(HERE, "shots", "ws_%s%s_%d.bmp" % (TAG + "_" if TAG else "", pr, i))
                 if not os.path.exists(src):
                     continue
                 im = Image.open(src).convert("RGB")

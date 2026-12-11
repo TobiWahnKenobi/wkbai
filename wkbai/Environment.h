@@ -353,13 +353,15 @@ struct EnvironmentView {
 };
 extern EnvironmentView g_environment;
 // how much water the waterfalls carry (their look and their sound): 1 as the map has it (and
-// with the weather off), up to 2 in a flood with heavy rain, down to 0.1 in a drought
+// with the weather off), up to 2 in a flood with heavy rain, down to 0.35 in a drought (the streams
+// keep a trickle in a dry spell, and so do their falls: at 0.1 the fall had gone, the stream running
+// on to the cliff's lip and no further, 3 Player Fallen City at -1.2 m, 2026-12-11)
 inline float WaterfallFlow(const EnvironmentView& v)
 {
 	if (!v.active)
 		return 1.0f;
 	float f = 1.0f + 0.6f * v.waterRise + 0.4f * v.rain;
-	f = f < 0.1f ? 0.1f : f > 2.0f ? 2.0f : f;
+	f = f < 0.35f ? 0.35f : f > 2.0f ? 2.0f : f;
 	return f * (1.0f - v.fallsFrozen); // frozen: no water falls (and none is heard)
 }
 
