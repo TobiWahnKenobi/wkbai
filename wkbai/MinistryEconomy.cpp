@@ -1097,7 +1097,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// in 2 of 3 (45 and none stood too, seed 2). 72 games of 45 minutes: 30 46 wins, 60 44, 45 41,
 	// none 43, all within noise (the rush answer 520645e in all of them).
 	// By the map (2026-12-09): with the nearest enemy starting within "openingNearDist" (600) m the hold
-	// is "openingNearPeasants" (35; 0: none): on Battleground the Elite had 10 Gibbering Hordes at
+	// is "openingNearPeasants" (25; 0: none): on Battleground the Elite had 10 Gibbering Hordes at
 	// minute 12 while Belisar's ministry, its food all going into peasants (44, food 0), had 2 Spearmen,
 	// and lost 25 peasants in 3 minutes. Held at 35 for everyone, Battleground won 9 of 12 against 6,
 	// Heavy Forest (far apart, no early rush) 4 against 9: so only where the enemy is near.
@@ -1110,12 +1110,16 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// answer) reach the palace in time and the economy counts more. Lakes (348 m), 24 games each with
 	// nights off, the hold against none: plain WKB 3 won against 9, Plus 2021 5 against 7, Plus v9.5 14
 	// against 14 (Battleground 457 m keeps the hold, Heavy Forest 642 m never had it).
+	// The near hold 25, not 35 (2026-12-11): at 35 Belisar's ministry put every food into peasants
+	// until minute 11 and had no soldier when plain WKB's rush came at minute 12 (Elinor trained one a
+	// minute from the start). Battleground, 24 games each, nights off: plain WKB 19 against 17 (20: 18),
+	// Plus 2021 21 against 20, Plus v9.5 16 against 15.
 	const bool nearMap = !nights && nearestEnemy >= Tune("openingNearMin", 400.0f) && nearestEnemy < Tune("openingNearDist", 600.0f);
 	if (getenv("WKB_TRACE_NEAR") && g.board.get("labour.nearLogged") == 0.0 && nearestEnemy >= 0.0) {
 		g.board.report("labour.nearLogged", 1.0);
 		printf("NEAR player %u: nearest enemy start %.0f m%s\n", me->id, nearestEnemy, nearMap ? " (near)" : "");
 	}
-	if (const int hold = (int)(nearMap ? Tune("openingNearPeasants", 35.0f) : Tune("openingPeasants", 60.0f)); hold > 0 && OpeningShort(g) > 0
+	if (const int hold = (int)(nearMap ? Tune("openingNearPeasants", 25.0f) : Tune("openingPeasants", 60.0f)); hold > 0 && OpeningShort(g) > 0
 		&& (g.board.get("intel.rivals") <= 1.0 || Tune("ffaHold", 0.0f) != 0.0f))
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max(hold, (int)peasants.size())); // (a hold, no peasant is lost: those over it stay, none comes)
 	// More farms with wood to spare (WKB_MINOFF 262144 off). The Kingmaker scripts want max(10,
