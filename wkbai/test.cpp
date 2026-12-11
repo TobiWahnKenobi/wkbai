@@ -3922,6 +3922,30 @@ void Test_AIvsAI()
 						}
 						printf("AITEST   types player %u:%s\n", player->id, typeList.c_str());
 					}
+					// where the player's dead lie: by type, near home (< 150 m from the own palace), 150-250 m,
+					// and further (towards or at an enemy's)
+					if (ServerGameObject* home = AIUtil::Palace(player)) {
+						std::map<std::string, std::array<int, 3>> dead;
+						std::function<void(const CommonGameObject*)> walk = [&](const CommonGameObject* o) {
+							for (const auto& [t, cs] : o->children)
+								for (const CommonGameObject* c : cs) {
+									const auto* so = (const ServerGameObject*)c;
+									if (so->deleted)
+										continue;
+									if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && c->blueprint->name.rfind("Dead ", 0) == 0) {
+										const float d = (so->position - home->position).len2xz();
+										dead[c->blueprint->name.substr(5)][d < 150.0f ? 0 : d < 250.0f ? 1 : 2]++;
+									}
+									else if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_ARMY)
+										walk(c);
+								}
+						};
+						walk(player);
+						std::string list;
+						for (const auto& [name, n] : dead)
+							list += " " + name + "=" + std::to_string(n[0]) + "/" + std::to_string(n[1]) + "/" + std::to_string(n[2]);
+						printf("AITEST   dead player %u (<150/150-250/>250 m):%s\n", player->id, list.c_str());
+					}
 					// (the militia's and peasants' strength: hit points, hand-to-hand damage, armour and power on
 					// average; the Lakes rush: one side's militia worth 40 each, the other's nearly nothing)
 					{
