@@ -303,6 +303,9 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		v.snowCover = (float)atof(testSnow);
 	ease(v.ice, st.ice);
 	ease(v.waterRise, st.waterRise);
+	static const bool levelNow = getenv("WKB_LEVEL_NOW") != nullptr; // (test runs: the water at its level at once)
+	if (levelNow)
+		v.waterRise = st.waterRise;
 	v.temperatureC = st.temperatureC;
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);

@@ -2886,6 +2886,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (with the lobby's wind: on the shores the waves run onto, as strong as they are, ShoreSurf)
 	float2 waveWay;
 	float2 surfBy = ShoreSurf(base, tuv, waveWay);
+	float openShore = 1;
 	waveWay = normalize(waveWay + 1e-5);
 	// (the bands run in with the waves: along their way too, so where the waves come in at a slant
 	// the bands slant and run along the shore with them, and they break into patches carried with
@@ -2907,6 +2908,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		const float2 out15 = dot(cg, cg) > 1e-10 ? normalize(cg) * 15 : float2(0, 0);
 		const float open = coastTexture.Sample(inpSampler, tuv + out15 * BlobParams.yz) * 255 * 1.25;
 		surf *= smoothstep(5, 9, open) * (1 - river);
+		openShore = smoothstep(2, 6, open);
 	}
 	// (on a ring the water fades out by its outline, ShoreMask, often before the ground comes up to
 	// it: the swash and the banks' foam by the depth alone had shown only where the ground did, in
@@ -2936,7 +2938,9 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		const float2 eg = abs(wdet) > 1e-8 ? float2(wdy.y * ex - wdx.y * ey, wdx.x * ey - wdy.x * ex) / wdet : float2(0, 0);
 		nearLine = smoothstep(3.0, 1.2, (edgeDepth - lap) / max(length(eg), 0.03));
 	}
-	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y * nearLine;
+	// (nor on a small pool of the sea's water left on a beach: its whole rim had foamed, a white ring on
+	// the sand, 17.9's view of 3 Player Fallen City, 2026-12-11)
+	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y * nearLine * lerp(1, openShore, sea);
 	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
@@ -3004,6 +3008,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		const float breaking = saturate(length(rg) * 3.0 - 0.15) * sloped;
 		riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.62, 0.3, breaking)) * 3.0) * breaking * saturate(depth / 0.1) * lerp(0.3, 1, unswirled));
 	}
+	// (rapids drowned by risen water, deeper than any stream runs, foam no more: at a stream's mouth
+	// under the flood at +1.5 m, a patch of white flecks had lain on the still water, 17.9's view of
+	// 3 Player Fallen City, 2026-12-11)
+	riverFoam *= lerp(1, smoothstep(2.2, 1.2, depth), sloped);
 	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * saturate(input.Flood * 2 - 1));
 	// what the waves reflect: the frame along the ray (bent by the waves, less by the ripples),
 	// else the sky
@@ -7645,6 +7653,23 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 	const int VW = (int)f.VW, VH = (int)f.VH;
 	const size_t NC = (size_t)VW * VH;
 	std::vector<float> w(NC, -1e30f), flood(NC, 0.0f), tide(NC, 0.0f);
+	std::vector<float> ownLv(NC, -1e30f); // (each corner's own water, without the flood)
+	// (tests: WKB_FIELD_TRACE="x z", the corner's values after each step, to find which one sets it)
+	int traceX = -1, traceZ = -1;
+	if (const char* t = std::getenv("WKB_FIELD_TRACE"))
+		sscanf(t, "%d %d", &traceX, &traceZ);
+	auto trace = [&](const char* stage) {
+		if (traceX < 1 || traceZ < 1 || traceX + 1 >= VW || traceZ + 1 >= VH)
+			return;
+		for (int dz = 1; dz >= -1; dz--) {
+			printf("FIELD TRACE rise %.2f %-6s z %d:", rise, stage, traceZ + dz);
+			for (int dx = -1; dx <= 1; dx++) {
+				const size_t c = (size_t)(traceZ + dz) * VW + traceX + dx;
+				printf("  [w %.2f g %.2f fl %.2f own %.2f base %.2f flv %.2f]", w[c] < -1e29f ? -99.0f : w[c], f.ground[c], flood[c], ownLv[c] < -1e29f ? -99.0f : ownLv[c], f.base[c] < -1e29f ? -99.0f : f.base[c], f.flood[c] < -1e29f ? -99.0f : f.flood[c] + rise * f.floodShare[c]);
+			}
+			printf("\n");
+		}
+	};
 	for (size_t c = 0; c < NC; c++) {
 		if (!f.mesh[c])
 			continue;
@@ -7665,21 +7690,74 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 						const int nx = cx + dx, nz = cz + dz;
 						// (only banks the flood doesn't come over: a lake's shore under the flood had held
 						// its corners at the old shore, a stepped line through the flood)
-						if ((dx || dz) && nx >= 0 && nz >= 0 && nx < VW && nz < VH && f.base[(size_t)nz * VW + nx] <= -1e29f && f.flood[(size_t)nz * VW + nx] <= -1e29f)
-							bank = std::min(bank, f.ground[(size_t)nz * VW + nx]);
+						// (nor a flood's level that lies under that bank's ground: a stream's spring on a
+						// mountainside beside the valley's flood level 15 m under it had risen with no bank
+						// and stood 3 m over its bed, a wall where it ended)
+						if ((dx || dz) && nx >= 0 && nz >= 0 && nx < VW && nz < VH) {
+							const size_t n = (size_t)nz * VW + nx;
+							if (f.base[n] <= -1e29f && (f.flood[n] <= -1e29f || f.flood[n] + rise * f.floodShare[n] < f.ground[n] - 0.05f))
+								bank = std::min(bank, f.ground[n]);
+						}
 					}
 				if (bank < 1e29f)
 					own = std::min(own, std::max(f.base[c], bank - 0.05f));
 			}
 		}
-		const float fl = f.flood[c] > -1e29f && rise > 0 ? f.flood[c] + rise * f.floodShare[c] : -1e30f;
+		// (no flood on the field's outer corners, pulled under the ground in the end anyway: there the
+		// flood's thinning found no dry corner to start from and the peeling ate on through a flat
+		// flood 2 m deep for its twelve rounds, stopping in a staircase, the flood at +2.4 m on
+		// 3 Player Fallen City)
+		const float fl = f.flood[c] > -1e29f && rise > 0 && !f.boundary[c] ? f.flood[c] + rise * f.floodShare[c] : -1e30f;
+		ownLv[c] = own;
 		w[c] = std::max(own, fl);
 		if (fl > own + 0.01f)
 			flood[c] = 1.0f;
-		else if (own > -1e29f && rise > 0.05f)
-			flood[c] = 0.25f * std::clamp((rise * f.share[c] - 0.05f) * 4.0f, 0.0f, 1.0f);
+		// (no mark of risen water of its own: the quads' fade of a risen stream into the flood's own
+		// quads, FloodShore, by the flood's cover, had faded a mountain stream far from any flood out to
+		// a faint brown film at +2.4 m; the field is one surface)
 		tide[c] = own > -1e29f ? 1.0f : 0.0f;
 	}
+	trace("first");
+	// (a flood can't stand at the edge of a drop: a flood corner beside one without water whose ground
+	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
+	// stream's head on a mountainside had hung there as a plate over the slope, its edge dropping to
+	// the ground along the tiles)
+	if (rise > 0)
+		for (int pass = 0; pass < 12; pass++) {
+			std::vector<size_t> peel;
+			for (size_t c = 0; c < NC; c++) {
+				if (flood[c] < 1.0f || w[c] <= -1e29f || (f.base[c] > -1e29f && w[c] <= ownLv[c] + 0.01f))
+					continue;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				bool hangs = false;
+				for (int dz = -1; dz <= 1 && !hangs; dz++)
+					for (int dx = -1; dx <= 1 && !hangs; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						// (a corner whose own water lies under its ground counts as dry: a stream's corner
+						// sunk in its bed had not, and the flood had hung over it)
+						// (and only where the ground falls away from it: on flat land a deep flood hung over
+						// each corner peeled before it, and the peeling ran on across the plain for all its
+						// rounds, stopping in a staircase, the flood at +2.4 m on 3 Player Fallen City)
+						hangs = (w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f) && f.ground[n] < w[c] - 0.3f && f.ground[n] < f.ground[c] - 0.3f;
+					}
+				if (hangs)
+					peel.push_back(c);
+			}
+			if (peel.empty())
+				break;
+			// (a corner with water of its own keeps that, the flood's level taken off it: a stream's
+			// corner under the sim's flood level had stood 3.6 m over its bed beside a dry bank, a wall)
+			for (const size_t c : peel) {
+				w[c] = ownLv[c];
+				flood[c] = 0.0f;
+				if (w[c] <= -1e29f)
+					tide[c] = 0.0f;
+			}
+		}
+	trace("peel");
 	// the flood on at its level over the field's corners without water whose ground lies under it
 	// (BuildWaterField grew the field there): it ends where it meets the ground, not along a tile's
 	// side (the user's play test 18 of 17.9: the flood's edge in straight lines and staircases)
@@ -7691,7 +7769,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 		std::vector<float> cap(NC, 1e30f);
 		std::priority_queue<std::pair<float, size_t>, std::vector<std::pair<float, size_t>>, std::greater<>> queue;
 		for (size_t c = 0; c < NC; c++)
-			if (f.mesh[c] && w[c] <= -1e29f) {
+			if (f.mesh[c] && (w[c] <= -1e29f || w[c] < f.ground[c] - 0.05f)) { // (dry, or its water, a flood's too, under its ground)
 				cap[c] = f.ground[c] - 0.1f;
 				queue.push({ cap[c], c });
 			}
@@ -7708,7 +7786,10 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 						continue;
 					const size_t n = (size_t)nz * VW + nx;
-					if (flood[n] < 1.0f || f.base[n] > -1e29f)
+					// (also over corners with water of their own under the flood, the sea's shallow edge
+					// dry until the flood came: skipped, the sea's flood had ended over a flat coastal plain
+					// 2.4 m deep in a staircase along the tiles, the flood at +2.4 m on 3 Player Fallen City)
+					if (flood[n] < 1.0f || (f.base[n] > -1e29f && w[n] <= ownLv[n] + 0.01f))
 						continue;
 					const float nv = cv + (dx && dz ? 0.42f : 0.3f) + noise(n) * 0.5f;
 					if (nv < cap[n] - 1e-4f && nv < w[n]) {
@@ -7718,40 +7799,38 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 				}
 		}
 		for (size_t c = 0; c < NC; c++)
-			if (flood[c] >= 1.0f && f.base[c] <= -1e29f && cap[c] < w[c])
-				w[c] = cap[c];
-	}
-	// (a flood can't stand at the edge of a drop: a flood corner beside one without water whose ground
-	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
-	// stream's head on a mountainside had hung there as a plate over the slope, its edge dropping to
-	// the ground along the tiles)
-	if (rise > 0)
-		for (int pass = 0; pass < 12; pass++) {
-			std::vector<size_t> peel;
-			for (size_t c = 0; c < NC; c++) {
-				if (flood[c] < 1.0f || w[c] <= -1e29f || f.base[c] > -1e29f)
-					continue;
-				const int cx = (int)(c % VW), cz = (int)(c / VW);
-				bool hangs = false;
-				for (int dz = -1; dz <= 1 && !hangs; dz++)
-					for (int dx = -1; dx <= 1 && !hangs; dx++) {
-						const int nx = cx + dx, nz = cz + dz;
-						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
-							continue;
-						const size_t n = (size_t)nz * VW + nx;
-						hangs = w[n] <= -1e29f && f.ground[n] < w[c] - 0.3f;
-					}
-				if (hangs)
-					peel.push_back(c);
+			if (flood[c] >= 1.0f && cap[c] < w[c]) {
+				w[c] = f.base[c] > -1e29f ? std::max(cap[c], ownLv[c]) : cap[c];
+				if (w[c] <= ownLv[c] + 0.01f)
+					flood[c] = 0.0f;
 			}
-			if (peel.empty())
-				break;
-			for (const size_t c : peel) {
-				w[c] = -1e30f;
-				flood[c] = 0.0f;
-				tide[c] = 0.0f;
-			}
+		// (the flood's surface smoothed over its own corners: its levels by the sim's tiles and the
+		// thinning's noise had stepped 0.5 to 1 m from corner to corner, and where it lay shallow over a
+		// bank the ground showed through it in blotches with stepped edges, the flood at +1.5 m in
+		// 17.9's view of 3 Player Fallen City, 2026-12-11)
+		for (int pass = 0; pass < 6; pass++) {
+			std::vector<float> soft = w;
+			for (int cz = 1; cz + 1 < VH; cz++)
+				for (int cx = 1; cx + 1 < VW; cx++) {
+					const size_t c = (size_t)cz * VW + cx;
+					if (flood[c] < 1.0f || f.base[c] > -1e29f || w[c] <= -1e29f)
+						continue;
+					float sum = w[c] * 2.0f, wt = 2.0f;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const size_t k = (size_t)(cz + dz) * VW + cx + dx;
+							if ((!dx && !dz) || flood[k] < 1.0f || f.base[k] > -1e29f || w[k] <= -1e29f)
+								continue;
+							const float kw = dx && dz ? 0.7f : 1.0f;
+							sum += w[k] * kw;
+							wt += kw;
+						}
+					soft[c] = sum / wt;
+				}
+			w.swap(soft);
 		}
+	}
+	trace("taper");
 	// (a stream backs up behind risen water beside it: no more than 0.75 m a tile under it, beyond the
 	// fall of the ground between, and no higher than its banks the flood doesn't reach; risen by its
 	// own share only, it had lain metres under the risen lake at its mouth, a step between them)
@@ -7769,7 +7848,10 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 							continue;
 						const size_t n = (size_t)nz * VW + nx;
-						if (f.base[n] <= -1e29f && f.flood[n] <= -1e29f)
+						// (a bank: a corner of no water of its own that stays dry, the flood thinned or peeled
+						// off it too: banks with a flood level had not counted, and a stream on a mountainside
+						// had backed up 4 m over its bed between dry banks, a wall at its edges)
+						if (f.base[n] <= -1e29f && (f.flood[n] <= -1e29f || w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f))
 							bank = std::min(bank, f.ground[n]);
 						if (w[n] <= -1e29f || f.step[n])
 							continue;
@@ -7785,6 +7867,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 			if (!changed)
 				break;
 		}
+	trace("backup");
 	// (the flood's surface falls at most 0.75 m a tile to the water beside it, beyond the rise of the
 	// ground between: where the flood stood metres over a stream beside it, its flood levels from the
 	// level water above, it had ended over the stream in a wall; eased down to it, under the ground
@@ -7793,7 +7876,11 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 		for (int pass = 0; pass < 40; pass++) {
 			bool changed = false;
 			for (size_t c = 0; c < NC; c++) {
-				if (flood[c] < 1.0f || w[c] <= -1e29f || f.base[c] > -1e29f)
+				// (and a stream's or lake's own rise, down to its level as drawn at most, not at a fall's
+				// step: a stream risen 2.4 m by its share had stood 2 m over the lower flood beside it, a
+				// wall along its side, the flood at +2.4 m on 3 Player Fallen City)
+				const bool own = f.base[c] > -1e29f;
+				if (w[c] <= -1e29f || (own ? f.step[c] || w[c] <= f.base[c] + 0.01f : flood[c] < 1.0f))
 					continue;
 				const int cx = (int)(c % VW), cz = (int)(c / VW);
 				float lv = w[c];
@@ -7803,10 +7890,16 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 							continue;
 						const size_t n = (size_t)nz * VW + nx;
-						if (w[n] <= -1e29f || w[n] < f.ground[n] + 0.05f)
+						// (for a stream's or lake's own rise, a stream's corner beside it counts at its ground
+						// where its water lies under it: a spring's pool risen 1.2 m had stood 1.75 m over the
+						// trickle leaving it, its face dropping along the tile's side)
+						const bool sunkOwn = own && f.base[n] > -1e29f && w[n] > -1e29f && w[n] < f.ground[n] + 0.05f;
+						if (w[n] <= -1e29f || (w[n] < f.ground[n] + 0.05f && !sunkOwn) || (own && f.step[n]))
 							continue;
-						lv = std::min(lv, w[n] + (dx && dz ? 1.06f : 0.75f) + std::max(0.0f, f.ground[c] - f.ground[n]));
+						lv = std::min(lv, std::max(w[n], sunkOwn ? f.ground[n] : w[n]) + (dx && dz ? 1.06f : 0.75f) + std::max(0.0f, f.ground[c] - f.ground[n]));
 					}
+				if (own)
+					lv = std::max(lv, f.base[c]);
 				if (lv < w[c] - 0.005f) {
 					w[c] = lv;
 					changed = true;
@@ -7815,6 +7908,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 			if (!changed)
 				break;
 		}
+	trace("ease");
 	// (water standing level with the flood beside it is the flood's sheet, its look too; and the
 	// flood's share blurred over the corners round it: by its own water's look inside the flood, a
 	// stream's corridor and a lake's old edge had shown as tile-stepped strips and an L of sand, the
@@ -7861,6 +7955,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 			flood.swap(soft);
 		}
 	}
+	trace("merge");
 	f.out.assign(NC * 4, 0.0f);
 	for (int cz = 0; cz < VH; cz++)
 		for (int cx = 0; cx < VW; cx++) {
@@ -7878,6 +7973,27 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 						}
 					}
 				lv = n ? std::min(sum / n, f.ground[c] - 0.3f) : f.ground[c] - 1.0f;
+			}
+			// (a corner whose water lies deep under its ground, beside water that shows: up to just under
+			// its ground, so the water meets the ground across the tile; a flood's level 20 m down beside a
+			// stream's spring had pulled its surface into the ground within the tile, the spring ending in
+			// a square box along the tiles' sides, the flood at +2.4 m on 3 Player Fallen City)
+			else if (f.mesh[c] && lv < f.ground[c] - 0.3f) {
+				float sum = 0;
+				int n = 0;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t k = (size_t)nz * VW + nx;
+						if (w[k] > f.ground[k] + 0.02f && !f.step[k]) {
+							sum += w[k];
+							n++;
+						}
+					}
+				if (n && !f.step[c])
+					lv = std::max(lv, std::min(sum / n, f.ground[c] - 0.3f));
 			}
 			if (f.boundary[c])
 				lv = std::min(lv, f.ground[c] - 0.3f);
@@ -7917,8 +8033,14 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 					const float stepH = std::abs(dw) >= 1.5f ? std::abs(dw - (f.ground[c] - f.ground[n])) + 0.5f : 0.0f;
 					// (a skirt: water over the ground at one corner, pulled under it at the next, the
 					// water's edge along the tile's side)
-					if (((d > 0.3f && dn < -0.25f && !f.base.empty() && f.base[n] < -1e29f && f.flood[n] < -1e29f && w[n] <= -1e29f)
-						|| (dn > 0.3f && d < -0.25f && f.base[c] < -1e29f && f.flood[c] < -1e29f && w[c] <= -1e29f)) && skirts++ < 400)
+					// (counted only where the water's face tilts by 0.3 m or more before it meets the ground
+					// along the side: a water falling a little to a bank rising steeply is a shore)
+					const float wetDrop = d * dn < 0.0f ? std::abs(dw) * std::max(d, dn) / (std::abs(d) + std::abs(dn)) : 0.0f;
+					// (any side, whatever the corner under the ground holds: a flood's level deep under it
+					// had not been counted, and a spring had ended in a square box)
+					// (and falling steeper than its ground: a stream running down its slope is no skirt)
+					const bool steeper = std::abs(dw) - std::abs(f.ground[c] - f.ground[n]) >= 1.0f;
+					if (wetDrop >= 0.3f && steeper && !f.boundary[c] && !f.boundary[n] && ((d > 0.3f && dn < -0.25f) || (dn > 0.3f && d < -0.25f)) && skirts++ < 400)
 						printf("FIELD SKIRT rise %.2f at %d %d - %d %d (world %.0f %.0f)\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f);
 					if (d > 0.05f && dn > 0.05f && stepH >= 1.5f && walls++ < 400)
 						printf("FIELD WALL rise %.2f at %d %d - %d %d (world %.0f %.0f): %.2f m\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, stepH);
@@ -9040,6 +9162,11 @@ void DiligentEnhancedTerrainRenderer::render()
 			const bool fromMoon = sun.direction.x * st.x + sun.direction.y * st.y + sun.direction.z * st.z < 0.95f;
 			const float moonGlint = fromMoon ? std::clamp(sun.moonLight, 0.0f, 1.0f) * (1.0f - sunGlint) : 0.0f;
 			strength = std::max(sunGlint, moonGlint);
+			// (under a sky grown over, no disc to mirror: from half cover the glitter fades, gone under
+			// full cloud and in rain; under heavy rain's overcast the sun's glitter had lain on the flood
+			// as a patch of white flecks, 17.9's view of 3 Player Fallen City, 2026-12-11)
+			const float cover = std::clamp((g_environment.cloudCover - 0.5f) / 0.45f, 0.0f, 1.0f);
+			strength *= (1.0f - cover * cover * (3 - 2 * cover)) * (1.0f - 0.8f * std::clamp(g_environment.rain * 2.0f, 0.0f, 1.0f));
 			const float m = std::max({ sun.colour[0], sun.colour[1], sun.colour[2], 1e-3f });
 			const float moon[3] = { 0.78f, 0.86f, 1.0f };
 			for (int i = 0; i < 3; i++)
