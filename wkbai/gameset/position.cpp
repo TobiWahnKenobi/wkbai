@@ -26,6 +26,7 @@
 #include "../MovementController.h"
 #include "../Naval.h"
 #include "../AIUtil.h"
+#include "../MinistryDepartments.h"
 #include <algorithm>
 #include <map>
 #include <numeric>
@@ -554,9 +555,9 @@ struct PDNearestValidStampdownPos : PositionDeterminer {
 				if (p == player || p->deleted || p->blueprint->bpClass != Tags::GAMEOBJCLASS_PLAYER || !AIUtil::IsEnemy(player, p))
 					continue;
 				if (ServerGameObject* palace = AIUtil::Palace(p)) {
-					float r = 275.0f;
+					float r = Ministry::Tune("doorRadius", 275.0f);
 					if (mine)
-						r = std::min(r, 0.75f * std::max(std::abs(mine->position.x - palace->position.x), std::abs(mine->position.z - palace->position.z)));
+						r = std::min(r, Ministry::Tune("doorFactor", 0.75f) * std::max(std::abs(mine->position.x - palace->position.x), std::abs(mine->position.z - palace->position.z)));
 					doorsteps.emplace_back(palace->position, r);
 				}
 			}

@@ -4056,11 +4056,20 @@ void Test_AIvsAI()
 					// Manor", by player and blueprint
 					if (const int fi = server.gameSet->objectFinderDefinitions.names.getIndex("Enemies Within 250m of My Manor"); fi >= 0) {
 						std::map<std::string, int> door;
-						for (ServerGameObject* o : server.gameSet->objectFinderDefinitions[fi]->eval(&pctx))
-							door[std::to_string(o->getPlayer() ? o->getPlayer()->id : 0) + ":" + o->blueprint->name]++;
+						std::map<std::string, std::pair<float, Vector3>> nearest; // (the nearest of each to the own palace, and where)
+						ServerGameObject* home = AIUtil::Palace(player);
+						for (ServerGameObject* o : server.gameSet->objectFinderDefinitions[fi]->eval(&pctx)) {
+							const std::string k = std::to_string(o->getPlayer() ? o->getPlayer()->id : 0) + ":" + o->blueprint->name;
+							door[k]++;
+							const float d = home ? (o->position - home->position).len2xz() : 0.0f;
+							if (!nearest.count(k) || d < nearest[k].first)
+								nearest[k] = { d, o->position };
+						}
 						std::string list;
 						for (const auto& [k, n] : door)
-							list += " " + k + "=" + std::to_string(n);
+							list += " " + k + "=" + std::to_string(n) + (home ? "@" + std::to_string((int)nearest[k].first) + "m(" + std::to_string((int)nearest[k].second.x) + "," + std::to_string((int)nearest[k].second.z) + ")" : "");
+						if (home)
+							list += " | palace (" + std::to_string((int)home->position.x) + "," + std::to_string((int)home->position.z) + ")";
 						printf("AITEST   doorstep player %u:%s\n", player->id, list.c_str());
 					}
 				}
