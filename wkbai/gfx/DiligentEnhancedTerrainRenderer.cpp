@@ -1813,6 +1813,11 @@ void GerstnerSet(float2 xz, float2 dir, float amp, float len, float weight, floa
 	const float lengths[5] = { 34, 21, 13, 8.5, 5.6 };
 	const float share[5] = { 1, 0.55, 0.33, 0.2, 0.12 };
 	const float turn[5] = { 0, 0.5, -0.6, 1.0, -1.3 };
+	// (the crests, where the whitecaps ride, by the long waves: the five sets' sum, crossing at up
+	// to 75 degrees, had peaked only where they met, for a second, and the whitecaps had blinked in
+	// and out in place, the user's play test 18 of 17.9, 2026-12-12: "Ocean waves now blink in and
+	// out of existence"; along the long waves' ridges a cap rides for seconds)
+	const float crestShare[5] = { 1.3, 0.65, 0.2, 0.06, 0 };
 	float t = GrassParams.z;
 	[unroll] for (int i = 0; i < 5; i++) {
 		float cs = cos(turn[i]), sn = sin(turn[i]);
@@ -1828,8 +1833,8 @@ void GerstnerSet(float2 xz, float2 dir, float amp, float len, float weight, floa
 		float sp = sin(phase), cp = cos(phase);
 		offset += weight * float3(q * a * d.x * cp, a * sp, q * a * d.y * cp);
 		n -= weight * float3(d.x * k * a * cp, q * k * a * sp, d.y * k * a * cp);
-		crest += crestWeight * share[i] * sp;
-		cv += crestWeight * share[i] * float3(d * (w / k), 1);
+		crest += crestWeight * crestShare[i] * sp;
+		cv += crestWeight * crestShare[i] * float3(d * (w / k), 1);
 	}
 }
 
@@ -2930,8 +2935,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// nearly still, a whitecap slid forward with it, went out and the next lit up behind it, forward
 	// and back over and over, the user's play test 18 of 17.9, 2026-12-12: "Ever since I asked you to
 	// make the foam move in the direction of the waves you fucked up the foam". Two layers carried
-	// along for a cycle of 3.6 s each, half a cycle apart, each laid out anew where its whitecaps
-	// have died away: no layer is carried far enough to shear, and a whitecap lives a few seconds)
+	// along for a cycle of 12 s each, half a cycle apart, each laid out anew where its whitecaps
+	// have died away: no layer is carried far enough to shear, and a whitecap rides its crest for
+	// several seconds; with a cycle of 3.6 s each cap had lived a second and a half in place, the
+	// user's play test 18 of 17.9, 2026-12-12: "Ocean waves now blink in and out of existence")
 	// (each crest whitens only now and then, by a noise of the size of a whitecap: on every crest of
 	// the few long waves, the whitecaps had stood in rows of the same blobs over the whole sea, the
 	// user's play test 18 of 17.9, 2026-12-09: "Wave foam shader on ocean is equally broken")
@@ -2939,7 +2946,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	const float capMask = smoothstep(crestAt, crestAt + 0.2, crest) * sea;
 	const float2 bdx = ddx(base), bdy = ddy(base);
 	[branch] if (capMask > 0) {
-		const float capCycle = 3.6;
+		const float capCycle = 12.0;
 		[unroll] for (int layer = 0; layer < 2; layer++) {
 			const float ct = GrassParams.z / capCycle + layer * 0.5;
 			const float cyc = floor(ct), ph = ct - cyc;
@@ -2950,8 +2957,9 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 				+ saturate(length(normalTexture.SampleGrad(cloudSampler, q * 0.47 + 0.3, bdx * 0.47, bdy * 0.47).xy - 0.5) * 3) * 0.4;
 			const float cn = saturate((cf - 0.22) * 1.9) * lerp(0.35, 1.25, cl);
 			const float capOn = smoothstep(0.52, 0.78, ValueNoise2(q / 11).x * 0.75 + ValueNoise2(q / 4.3 + 2.9).y * 0.25);
-			// (up quickly, then dying away: a whitecap's life)
-			const float life = smoothstep(0, 0.15, ph) * (1 - smoothstep(0.5, 1, ph));
+			// (rising over a couple of seconds, riding, then dying away slowly: a whitecap's life; the
+			// crest's own height, capMask, makes it come and go as its crest does)
+			const float life = smoothstep(0, 0.25, ph) * (1 - smoothstep(0.55, 1, ph));
 			crestFoam = max(crestFoam, smoothstep(0.15, 0.7, cn) * capOn * life);
 		}
 		crestFoam *= capMask * lerp(0.35, 1.2, foamPatch);
@@ -2968,9 +2976,25 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// the waves; bands along the depth's contours alone had stood in place as straight lines, the
 	// user's play test 17 of 17.9, 2026-12-08: "The coastal foam animation does not follow the wind
 	// or the waves")
-	const float surfT = GrassParams.z * 1.6;
-	const float surfPhase = depth * 3 + surfT - dot(base, waveWay) * 0.35;
-	const float surfPatch = smoothstep(0.15, 0.85, ValueNoise2((base - waveWay * GrassParams.z * 1.1) / 9 + 4.1).x * 0.7 + ValueNoise2((base - waveWay * GrassParams.z * 1.4) / 3.3 + 1.7).y * 0.3);
+	// (toward the shore and nowhere else, slowly: by the distance from the land as well as the depth,
+	// and the waves' way only as far as it runs in; on a flat beach the depth hardly changes, so the
+	// waves' way had set the bands' movement, out to sea or along the shore with the wind, and at
+	// 1.6 rad/s they had swept a sand beach many metres a second, the user's play test 18 of 17.9,
+	// 2026-12-12: "Shore waves still move frentically back and forth". Now a band every 7 s, about
+	// a metre a second.)
+	float2 shoreIn = float2(0, 0);
+	float coastD = 0;
+	{
+		const float du = 2.5 * BlobParams.y, dv = 2.5 * BlobParams.z;
+		const float2 cg = float2(coastTexture.Sample(inpSampler, tuv + float2(du, 0)) - coastTexture.Sample(inpSampler, tuv - float2(du, 0)),
+			coastTexture.Sample(inpSampler, tuv + float2(0, dv)) - coastTexture.Sample(inpSampler, tuv - float2(0, dv)));
+		shoreIn = dot(cg, cg) > 1e-10 ? -normalize(cg) : float2(0, 0);
+		coastD = coastTexture.Sample(inpSampler, tuv) * 255 * 1.25;
+	}
+	const float2 wayIn = waveWay - shoreIn * min(dot(waveWay, shoreIn), 0);
+	const float surfT = GrassParams.z * 0.9;
+	const float surfPhase = depth * 1.5 + coastD * 0.75 + surfT - dot(base, wayIn) * 0.1;
+	const float surfPatch = smoothstep(0.15, 0.85, ValueNoise2((base - wayIn * GrassParams.z * 0.45) / 9 + 4.1).x * 0.7 + ValueNoise2((base - wayIn * GrassParams.z * 0.55) / 3.3 + 1.7).y * 0.3);
 	float surf = saturate((sin(surfPhase) - 0.6) * 2.5) * smoothstep(1.2, 0.5, depth) * smoothstep(0.05, 0.15, depth) * sea * surfBy.x * lerp(0.25, 1, surfPatch);
 	// (only on a shore open to the water the waves come over: 15 m out from it, the water lies 8 m
 	// and more from any land; in a stream's shallow mouth, its far bank that near, the bands had swept
@@ -2995,8 +3019,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// animated blending to the shoreline so it is not a perfect line, for both the foam and the
 	// water"). How far the water draws back from the ground's line, 0 to 0.2 m of depth; the swash
 	// foam rides on the new line.
-	const float lapNoise = ValueNoise2((base - waveWay * GrassParams.z * 0.9) / 2.3 + 3.7).x * 0.6 + ValueNoise2((base + waveWay.yx * GrassParams.z * 0.4) / 0.9 + 8.1).y * 0.4;
-	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * 1.1 - dot(base, waveWay) * 0.35 + lapNoise * 4);
+	// (calmly: a lap every 8 s or so, its noise drifting slowly; at 1.1 rad/s, its noise carried
+	// a metre a second and four radians deep in the phase, the line had flickered up and back,
+	// play test 18 of 17.9, 2026-12-12)
+	const float lapNoise = ValueNoise2((base - wayIn * GrassParams.z * 0.3) / 2.3 + 3.7).x * 0.6 + ValueNoise2((base + wayIn.yx * GrassParams.z * 0.12) / 0.9 + 8.1).y * 0.4;
+	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * 0.8 - dot(base, wayIn) * 0.1 + coastD * 0.3 + lapNoise * 1.5);
 	// (not on a flood's edge: lapping over the risen water's edge across the land, it had drawn a
 	// scalloped rim along it, the user's play test 18 of 17.9, 2026-12-09: "New wavy pattern on
 	// shore.. UGLY!")
