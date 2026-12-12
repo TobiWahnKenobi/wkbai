@@ -26,7 +26,7 @@ extra = {"benchmarkExtra": {"paused": False, "camera": cam, "warmupFrames": WARM
                             "frames": n + 40, "environmentSet": [["dayNight", 1], ["dayLength", 1440], ["seasons", 1], ["season", 1.5],
                                                                  ["hour", float(p["hour"])], ["weather", float(p["weather"])]] + p["env"]}}
 extra.update(ws.OPTS)
-env = dict(os.environ, CFG=r"C:\Dev\wkbre2\build\wkbai\RelWithDebInfo\wkconfig.json", LIMIT="900", WKB_CLOCK_FPS=str(fps),
+env = dict(os.environ, CFG=r"C:\Dev\wkbre2\build\wkbai\RelWithDebInfo\wkconfig.json", LIMIT=os.environ.get("LIMIT","1500"), WKB_CLOCK_FPS=str(fps),
            WKB_LEVEL_NOW="1", WKB_MUD_NOW="1", **p.get("osenv", {}))
 subprocess.run([sys.executable, "-I", os.path.join(HERE, "shot.py"), ws.EXE, "seq_" + name, json.dumps(extra),
                 os.environ.get("MAP", "3 Player Fallen City.wkbai"), "null"], env=env)
