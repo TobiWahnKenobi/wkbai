@@ -3627,7 +3627,9 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		// A river running out of a lake keeps a channel the lake still reaches in a drought: its bed
 		// from 40 m inside the lake down its course while its water stands at the lake's level, within
-		// its half width, no higher than 1.3 m under the lake (the dry spell sinks a lake up to 1.2 m).
+		// its half width, no higher than 2.6 m under the lake (a harsh drought sinks a lake up to 2.4 m,
+		// WEATHER_WATER -1.5 times 1.6; at 1.3 m the outlet had dried again at -2.2 m, "Small river
+		// connection in drought is incomplete").
 		// At the sill's 0.45 m the lake had drawn back from the river's head, 30 m of dry sand between
 		// the lake and the river's first pools: the user's play test 18 of 17.9, 2026-12-12, heatwave
 		// at -0.8 m, river-upper's outlet: "Trickle line is missing here. Why?"
@@ -3642,10 +3644,20 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				for (float lv : levels)
 					if (std::abs(ww.level[0] - lv) < 0.05f) L = lv;
 				if (L <= -1e29f) continue;
-				const float floorL = L - 1.3f, hw = ww.width * 0.5f;
+				const float floorL = L - 2.6f, hw = ww.width * 0.5f;
 				std::vector<V2> path;
 				const V2 back = Norm(ww.c[0] - ww.c[1]);
-				for (int s = 40; s > 0; s -= 2) path.push_back(ww.c[0] + back * (float)s);
+				// (back into the lake until its bed lies under the channel's floor, up to 200 m: at 40 m the
+				// lake sunk 2.2 m had still drawn back past it)
+				{
+					int reach = 40;
+					auto bedAt = [&](V2 q) {
+						const int qx = std::clamp((int)std::lround(m.vx(q.x)), 0, m.gw() - 1), qz = std::clamp((int)std::lround(m.vz(q.z)), 0, m.gh() - 1);
+						return g.at(qx, qz);
+					};
+					while (reach < 200 && bedAt(ww.c[0] + back * (float)reach) > floorL - 0.2f) reach += 5;
+					for (int s = reach; s > 0; s -= 2) path.push_back(ww.c[0] + back * (float)s);
+				}
 				for (size_t i = 0; i < ww.c.size() && i < ww.level.size() && ww.level[i] >= L - 0.3f; i++) path.push_back(ww.c[i]);
 				for (size_t i = 0; i < path.size(); i++) {
 					const V2 at = path[i];
@@ -3656,12 +3668,46 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							const int x = ax + dx, z = az + dz;
 							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh() || Len(m.pos(x, z) - at) > hw) continue;
 							float& h = g.at(x, z);
-							if (h > floorL && h - floorL <= 3.0f) { h = floorL; outletDry++; }
+							if (h > floorL && h - floorL <= 4.0f) { h = floorL; outletDry++; }
 						}
 				}
 			}
 		}
 		if (outletDry) printf("Terrain: lake outlets' drought channels %d corners\n", outletDry);
+		// A fall or a steep run (the water dropping 0.25 m a metre and more) keeps its whole width under
+		// its water and its banks no steeper than 1 in 1 from just beyond it: no corner within 12 m higher
+		// than 0.3 m under the water at its place plus its distance past the edge (lowered, at most 12 m). Cut into a hillside, the bank on the uphill side had
+		// stood up to 3.4 m over the falling water inside the stream's own width, the fall's sheet drawn
+		// through it with holes and ending short of the pool at its foot, the user's play test 18 of
+		// 17.9, 2026-12-12 (stream-3's fall at 1434, 680-715): "Holes in the waterfall and the waterfall
+		// does not hit the ground"
+		int fallBanks = 0;
+		for (const WetWay& ww : wetWays) {
+			// (the banks rising no steeper than 1 in 1 from 0.5 m beyond the water's edge, out to 12 m: the
+			// grid's next corner beside the course, 5-7 m out, was the one that stood 8 m over the water)
+			const float hw = 12.0f, edge = ww.width * 0.5f + 0.5f;
+			for (size_t i = 1; i < ww.c.size() && i < ww.level.size(); i++) {
+				const float seg = std::max(Len(ww.c[i] - ww.c[i - 1]), 0.1f);
+				if ((ww.level[i - 1] - ww.level[i]) / seg < 0.25f) continue;
+				// (the stretch and 10 m below it, the fall's foot)
+				for (size_t k = i - 1; k < ww.c.size() && k <= i + 2; k++) {
+					const V2 at = ww.c[k];
+					const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z)), r0 = (int)std::ceil(hw / 5.0f) + 1;
+					for (int dz = -r0; dz <= r0; dz++)
+						for (int dx = -r0; dx <= r0; dx++) {
+							const int x = ax + dx, z = az + dz;
+							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+							const auto [best, lv] = nearestOn(ww, x, z);
+							if (best > hw) continue;
+							float& h = g.at(x, z);
+							const float want = lv - 0.3f + std::max(0.0f, best - edge);
+							if (h > want && h - want <= 12.0f) { h = want; fallBanks++; }
+						}
+				}
+			}
+		}
+		if (fallBanks) printf("Terrain: falls' banks under their water %d corners\n", fallBanks);
+
 		// Play test 17 (the ebb session's flood 2 and heat 4 spots). (a) A lake's bank graded into a
 		// beach: the land beside a lake (not the sea) no higher than 0.15 m over the level plus 0.2-0.4 m
 		// a metre from its nearest lake corner (a noise). A 4 m bank had stood one tile from the
