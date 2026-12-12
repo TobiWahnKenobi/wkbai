@@ -2482,6 +2482,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					walked += 10;
 				}
 				while (flat-- > 0 && path.size() > 1) path.pop_back();
+				// (its head kept 55 m clear of other water: stopped 25 m from stream-7, the rill's top had
+				// read as a branch of it broken off, a gap between, the user's play test 18 of 17.9,
+				// 2026-12-12: "there are still gaps and overlaps")
+				{
+					auto nearOther = [&](V2 pt) {
+						for (const Feature& o : feats)
+							if (&o != &f && o.kind == "river" && o.shape.kind == Shape::LINE && Nearest(o.shape, pt).d < 55) return true;
+						for (const Feature& o : heads)
+							if (o.index / 10 != 10000 + f.index && Nearest(o.shape, pt).d < 55) return true;
+						return false;
+					};
+					while (path.size() > 1 && nearOther(path.back())) path.pop_back();
+				}
 				if (path.size() < 5) continue;
 				// (a rill whose top lies by a sibling's runs along it: left out)
 				bool twin = false;
@@ -3889,6 +3902,33 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// the sloped waterways, every second point of the course (10 m apart), the last one too, and
 	// every point where the water's fall bends (at a fall's lip and foot: a line over the next
 	// points cut the corner, and the water ran under the ground at the lip)
+	// A headwater rill ("<id>-spring-<k>") ends on its river's course at the river's level there: its
+	// last point moved onto the river's line, its water held to that level and no lower upstream.
+	// Ending 7 m beside the line and 0.12 m under the river, its end had drawn as a round pool over
+	// the river's edge beside a dry notch, the user's play test 18 of 17.9, 2026-12-12, drought
+	// (stream-4's and stream-5's springs): "there are still gaps and overlaps"
+	for (WetWay& s : wetWays) {
+		const std::string sid = s.f->j.value("id", std::string());
+		const size_t at = sid.find("-spring-");
+		if (at == std::string::npos || s.c.size() < 2) continue;
+		const std::string pid = sid.substr(0, at);
+		for (const WetWay& p : wetWays) {
+			if (&p == &s || p.f->j.value("id", std::string()) != pid || p.c.size() < 2) continue;
+			float best = 1e30f, lv = 0.0f;
+			V2 onLine = s.c.back();
+			for (size_t j = 0; j + 1 < p.c.size() && j + 1 < p.level.size(); j++) {
+				const V2 sa = p.c[j], sb = p.c[j + 1] - sa;
+				const float u = std::clamp(Dot(s.c.back() - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+				const float d = Len(s.c.back() - (sa + sb * u));
+				if (d < best) { best = d; lv = Lerp(p.level[j], p.level[j + 1], u); onLine = sa + sb * u; }
+			}
+			if (best > 20.0f) break;
+			s.c.back() = onLine;
+			s.level.back() = lv;
+			for (size_t i = s.level.size() - 1; i-- > 0;) s.level[i] = std::max(s.level[i], s.level[i + 1]);
+			break;
+		}
+	}
 	json riverWays = json::array();
 	for (const WetWay& w : wetWays) {
 		json pts = json::array();
