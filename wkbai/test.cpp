@@ -16362,7 +16362,8 @@ void Test_Lockstep()
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
 // process's) the save loaded as a snapshot (Server::exactPositions) and played on: the same hash
-// at every step. Config "lockstepSnapshot": { "seed", "at", "steps" }. WKB_STATE_DUMP=<file>:
+// at every step. Config "lockstepSnapshot": { "seed", "at", "steps" } ("humans" and "lua" games:
+// "settings" too, the lobby's by name: "dayNight", "weatherSpring", ...). WKB_STATE_DUMP=<file>:
 // both games' states at the first step that differs (the original's, "=== loaded", the loaded's).
 // Prints "SNAPSHOT" lines and "SNAPSHOT all ok" / "SNAPSHOT FAILED".
 void Test_LockstepSnapshot()
@@ -16378,6 +16379,7 @@ void Test_LockstepSnapshot()
 	// "lua": the AI Generals steered by the Lua AI "Advanced" (WKB_SNAP_LUA=1 too): its state by
 	// its saveState and loadState
 	const bool luaAI = cfg.value("lua", false) || getenv("WKB_SNAP_LUA");
+	const nlohmann::json snapSettings = cfg.value("settings", nlohmann::json::object()); // (the lobby's, by name)
 	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
 	std::error_code ec;
 	std::filesystem::create_directories(folder, ec);
@@ -16396,6 +16398,8 @@ void Test_LockstepSnapshot()
 			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
 			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
 			skirmish.setSlots(slots);
+			for (const auto& [name, value] : snapSettings.items())
+				skirmish.setSetting(name, value.get<int>());
 			setup.timeManager.unpause();
 			setup.timeManager.stepMs = 20;
 			skirmish.applySettings(setup);
@@ -16414,6 +16418,8 @@ void Test_LockstepSnapshot()
 			}
 			skirmish.setSlots(slots);
 			skirmish.setSetting("aggressiveAI", 1);
+			for (const auto& [name, value] : snapSettings.items())
+				skirmish.setSetting(name, value.get<int>());
 			setup.timeManager.unpause();
 			setup.timeManager.stepMs = 20;
 			skirmish.applySettings(setup);
