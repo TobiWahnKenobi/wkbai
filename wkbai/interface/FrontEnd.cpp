@@ -492,6 +492,10 @@ struct FrontEnd::Impl {
 		if (map.empty() || !FileExists(map.c_str()))
 			return it->second;
 		Terrain trn;
+		// (only its size: the generated ground transitions not made here, where no progress showed
+		// and the lobby stood still for a minute the first time; the game's load makes them, its
+		// loading screen showing their count)
+		trn.texDb.withGeneratedTransitions = false;
 		trn.readFromFile(map.c_str());
 		const auto [w, d] = trn.getPlayableArea();
 		std::sort(players.begin(), players.end(), [](const Start& a, const Start& b) { return a.id < b.id; });

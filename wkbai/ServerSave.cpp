@@ -593,7 +593,10 @@ bool Server::saveGame(const char* filename)
 					if (task->resumedUnchecked) t["ru"] = true;
 					if (task->shortWalks) t["sw"] = task->shortWalks;
 					if (task->failedSearches) t["fs"] = task->failedSearches;
-					if (task->loadedArrived) t["la"] = true;
+					// (loading takes it as PROXIMITY_SATISFIED: written where it isn't, either way; a
+					// woodcutter there but not "arrived" came back arrived and chopped on where the
+					// saved one walked to its next tree, test 130 seed 99 at step 24000)
+					if (task->loadedArrived != task->proximitySatisfied) t["la"] = task->loadedArrived;
 					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
 					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
 					if (auto* m = dynamic_cast<const MoveTask*>(task.get()); m && m->stopChosen)
@@ -836,6 +839,9 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 	LoadFile(filename, &data, &size);
 	std::string all(data, size);
 	free(data);
+	// (an empty file, a save cut off before its first byte, loaded as an empty world without a word)
+	if (all.find_first_not_of(" \t\r\n") == std::string::npos)
+		printf("Save game %s is empty: there is nothing in it to load\n", filename);
 	if (!SaveFile::IsSaveFile(all)) {
 		// an original save game or level, or a save of wkbai before 2026-11-13 with its side files
 		parts.world = std::move(all);

@@ -2199,7 +2199,10 @@ static uint64_t WorldHash(Server& server, std::map<uint32_t, Vector3>* positions
 		mix(&obj->orientation, sizeof(obj->orientation));
 		if (positions)
 			(*positions)[obj->id] = obj->position;
-		for (const auto& [item, value] : obj->items) { mix(&item, sizeof(item)); mix(&value, sizeof(value)); }
+		// (an item at 0 left out: it reads as a missing one, and a save leaves it out, so a game
+		// loaded had a different hash from the same game played straight on)
+		for (const auto& [item, value] : obj->items)
+			if (value != 0.0f) { mix(&item, sizeof(item)); mix(&value, sizeof(value)); }
 		for (const auto& [type, children] : obj->children)
 			for (CommonGameObject* child : children)
 				self(child, self);
@@ -2367,7 +2370,7 @@ void Test_SaveFormat()
 		}
 		printf("SAVEFMT play on: straight %016llx, loaded %016llx; objects %zu vs %zu, %d missing, %d elsewhere (worst %.2f m)\n",
 			(unsigned long long)straight, (unsigned long long)loaded, straightAt.size(), at.size(), missing, moved, worst);
-		// the same state, object by object (the hash also depends on the order of the lists)
+		// the same state, object by object, and the same hash (which depends on the lists' order too)
 		const std::map<uint32_t, std::string> state = WorldState(server);
 		int differ = 0;
 		for (const auto& [id, s] : straightState) {
@@ -2384,8 +2387,9 @@ void Test_SaveFormat()
 			if (!straightState.count(id) && ++differ <= 10)
 				printf("SAVEFMT differs %u: only after loading: %s\n", id, s.c_str());
 		printf("SAVEFMT play on: %d of %zu objects differ in position, orientation or items; hashes %s\n", differ, straightState.size(),
-			loaded == straight ? "same" : "differ (order of the lists)");
+			loaded == straight ? "same" : "differ");
 		check("play on same", differ == 0);
+		check("play on same hash", loaded == straight);
 	}
 
 	// the original format, with its side files

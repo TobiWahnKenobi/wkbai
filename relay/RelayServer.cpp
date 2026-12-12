@@ -8,7 +8,8 @@
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
 //   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
 //   "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
-// An empty key takes every host (a LAN or a private relay).
+// An empty key takes every host (a LAN or a private relay). Without --config it reads relay.json
+// from the folder it was started in, or else from its own folder (a service, a double-click).
 
 #ifndef NOMINMAX
 #define NOMINMAX // (enet.h brings windows.h on Windows)
@@ -31,6 +32,11 @@
 #include <cctype>
 #include <cstdlib>
 #include <ctime>
+#include <filesystem>
+#include <iterator>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 using namespace Relay;
 
@@ -919,47 +925,119 @@ struct RelayServer {
 	}
 };
 
-bool ReadConfig(const std::string& path, Config& c, bool required)
+// The folder wkbai-relay.exe / wkbai-relay is in (empty if the system won't say)
+std::filesystem::path ExeDir()
+{
+#if defined(_WIN32)
+	wchar_t buf[32768];
+	const DWORD n = GetModuleFileNameW(nullptr, buf, (DWORD)std::size(buf));
+	if (n == 0 || n >= std::size(buf))
+		return {};
+	return std::filesystem::path(std::wstring(buf, n)).parent_path();
+#elif defined(__APPLE__)
+	std::error_code ec;
+	uint32_t size = 0;
+	_NSGetExecutablePath(nullptr, &size);
+	std::string buf(size, '\0');
+	if (_NSGetExecutablePath(buf.data(), &size) != 0)
+		return {};
+	const auto p = std::filesystem::canonical(buf.c_str(), ec);
+	return ec ? std::filesystem::path() : p.parent_path();
+#else
+	std::error_code ec;
+	const auto p = std::filesystem::read_symlink("/proc/self/exe", ec);
+	return ec ? std::filesystem::path() : p.parent_path();
+#endif
+}
+
+bool ReadConfig(const std::filesystem::path& path, Config& c, bool required)
 {
 	std::ifstream in(path);
-	if (!in)
+	if (!in) {
+		if (required)
+			LOG("RELAY can't read %s", path.u8string().c_str());
 		return !required;
+	}
 	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
 	if (!j.is_object()) {
-		LOG("RELAY %s is not JSON", path.c_str());
+		LOG("RELAY %s is not JSON", path.u8string().c_str());
 		return false;
 	}
-	c.port = (uint16_t)j.value("port", (int)c.port);
-	c.bind = j.value("bind", c.bind);
-	c.key = j.value("key", c.key);
-	c.maxGames = j.value("maxGames", c.maxGames);
-	c.maxSpectators = j.value("maxSpectators", c.maxSpectators);
-	c.maxSpectatorsPerGame = j.value("maxSpectatorsPerGame", c.maxSpectatorsPerGame);
-	c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
-	c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
-	c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
-	c.snapshotAgeSeconds = j.value("snapshotAgeSeconds", c.snapshotAgeSeconds);
-	c.hostReturnSeconds = j.value("hostReturnSeconds", c.hostReturnSeconds);
+	try {
+		c.port = (uint16_t)j.value("port", (int)c.port);
+		c.bind = j.value("bind", c.bind);
+		c.key = j.value("key", c.key);
+		c.maxGames = j.value("maxGames", c.maxGames);
+		c.maxSpectators = j.value("maxSpectators", c.maxSpectators);
+		c.maxSpectatorsPerGame = j.value("maxSpectatorsPerGame", c.maxSpectatorsPerGame);
+		c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
+		c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
+		c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
+		c.snapshotAgeSeconds = j.value("snapshotAgeSeconds", c.snapshotAgeSeconds);
+		c.hostReturnSeconds = j.value("hostReturnSeconds", c.hostReturnSeconds);
+	} catch (const nlohmann::json::exception& e) {
+		// (a setting of the wrong type, such as "port": "1235")
+		LOG("RELAY %s: %s", path.u8string().c_str(), e.what());
+		return false;
+	}
+	LOG("RELAY settings from %s", path.u8string().c_str());
 	return true;
 }
+
+const char* const USAGE =
+	"wkbai-relay [--config relay.json] [--port 1235] [--bind <address>] [--key <text>]\n"
+	"            [--snapshot-age <seconds>] [--host-return <seconds>]\n"
+	"Without --config it reads relay.json from the folder it is started in, or else from its own folder.\n";
 
 } // namespace
 
 int main(int argc, char** argv)
 {
-	Config config;
-	std::string configPath = "relay.json";
-	bool configGiven = false;
-	for (int i = 1; i + 1 < argc; i += 2)
-		if (!strcmp(argv[i], "--config")) {
-			configPath = argv[i + 1];
-			configGiven = true;
+	// The options, each with its value; anything else is refused, so that a typing mistake
+	// doesn't go unseen
+	static const char* const OPTIONS[] = { "--config", "--port", "--bind", "--key", "--snapshot-age", "--host-return" };
+	std::vector<std::pair<std::string, std::string>> args;
+	for (int i = 1; i < argc; i++) {
+		const std::string a = argv[i];
+		if (a == "--help" || a == "-h" || a == "/?") {
+			printf("%s", USAGE);
+			return 0;
 		}
-	if (!ReadConfig(configPath, config, configGiven))
-		return 1;
-	for (int i = 1; i + 1 < argc; i += 2) {
-		const std::string a = argv[i], v = argv[i + 1];
-		if (a == "--port") config.port = (uint16_t)atoi(v.c_str());
+		if (std::find_if(std::begin(OPTIONS), std::end(OPTIONS), [&](const char* o) { return a == o; }) == std::end(OPTIONS)) {
+			fprintf(stderr, "wkbai-relay: unknown option %s\n%s", a.c_str(), USAGE);
+			return 2;
+		}
+		if (i + 1 >= argc) {
+			fprintf(stderr, "wkbai-relay: %s needs a value\n%s", a.c_str(), USAGE);
+			return 2;
+		}
+		args.emplace_back(a, argv[++i]);
+	}
+	Config config;
+	std::filesystem::path configPath;
+	for (const auto& [a, v] : args)
+		if (a == "--config")
+			configPath = std::filesystem::u8path(v);
+	if (!configPath.empty()) {
+		if (!ReadConfig(configPath, config, true))
+			return 1;
+	} else {
+		std::error_code ec;
+		configPath = "relay.json";
+		if (!std::filesystem::exists(configPath, ec) && !ExeDir().empty() && std::filesystem::exists(ExeDir() / "relay.json", ec))
+			configPath = ExeDir() / "relay.json";
+		if (!ReadConfig(configPath, config, false))
+			return 1;
+	}
+	for (const auto& [a, v] : args) {
+		if (a == "--port") {
+			const int port = atoi(v.c_str());
+			if (port < 1 || port > 65535) {
+				fprintf(stderr, "wkbai-relay: --port %s is not a port (1-65535)\n", v.c_str());
+				return 2;
+			}
+			config.port = (uint16_t)port;
+		}
 		else if (a == "--bind") config.bind = v;
 		else if (a == "--key") config.key = v;
 		else if (a == "--snapshot-age") config.snapshotAgeSeconds = (uint32_t)std::max(1, atoi(v.c_str()));

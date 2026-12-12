@@ -53,15 +53,27 @@ the game or on its own (`cmake -S relay -B build-relay`). It runs no game and ne
 game's files: it stores and forwards packets. One relay carries many games, each under a game id
 (the host may ask for one: wkconfig.json `spectatorRelayGame`; else the relay makes an 8-letter
 one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
-or `--port`, `--bind`, `--key`, `--config`.
+or `--port`, `--bind`, `--key`, `--config` (`--help` lists them). Without `--config` it reads
+`relay.json` from the working folder, or else from its own folder (`ExeDir`: a service or a
+double-click starts it elsewhere); it says which file it read. An unknown option, an option without
+its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
+(`"port": "1235"`) stop it with a message instead of being ignored or ending it with an exception.
 
-Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own (with the system's
-packages, `-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in; on
-Linux ENet 1.3.18 from its source, hash-checked, as Ubuntu's libenet-dev has no static library) on
-Linux x86_64 and arm64 and macOS arm64 and x86_64, checks it links to the system's libraries
-only and starts, and keeps each as a download (the run's artifacts `wkbai-relay-<os>-<arch>`,
-with LICENSE, THIRD-PARTY-NOTICES.md and the three libraries' licences). The macOS x86_64 job
-runs on `macos-15-intel`: `macos-13` is retired (its jobs waited 24 h and were cancelled).
+Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own
+(`-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) for Linux
+x86_64 and arm64 and for macOS as one universal program (arm64 and x86_64, macOS 11 and later),
+checks it links to the system's libraries only and starts, and keeps each as a download (the run's
+artifacts `wkbai-relay-linux-<arch>` and `wkbai-relay-macos-universal`, with LICENSE,
+THIRD-PARTY-NOTICES.md and the three libraries' licences). ENet 1.3.18 and libsodium 1.0.22, the
+versions vcpkg gives the Windows build, come from their own sources, hash-checked (Ubuntu's
+libenet-dev has no static library, Homebrew's libraries are for one architecture, and every
+download should carry the same versions). Linux is built on Ubuntu 22.04 (`ubuntu-22.04`,
+`ubuntu-22.04-arm`), and the job checks the program needs glibc 2.35 at most, so it runs on Ubuntu
+22.04, Debian 12 and newer (built on 24.04 it would need 2.38). macOS is built on `macos-15-intel`,
+libsodium once per architecture and joined with lipo: GitHub's Apple-silicon runners were often out
+of capacity (the jobs were cancelled after 15 min without a runner, on `macos-latest` and
+`macos-15` alike), and `macos-13` is retired. The job checks both architectures are in it but can
+start only the x86_64 one.
 
 Windows: the same workflow builds it on its own for Windows x64 and ARM64 (`windows-11-arm`), with
 vcpkg at the game's baseline in classic mode, the static triplets (`x64-windows-static`,

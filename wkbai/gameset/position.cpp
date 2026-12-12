@@ -436,7 +436,7 @@ struct PDFiringAttachmentPoint : PositionDeterminer {
 					// the point where it is in the animation now (as the ATTACHMENT_POINT trigger
 					// reads it); passing animStartTime itself took the frame at that many ms
 					const float now = Server::instance ? Server::instance->timeManager.currentTime : obj->animStartTime;
-					const uint32_t animTime = (uint32_t)(std::max(0.0f, now - obj->animStartTime) * obj->animSpeed * 1000.0f);
+					const uint32_t animTime = dm::toU32(std::max(0.0f, now - obj->animStartTime) * obj->animSpeed * 1000.0f);
 					return model->getAPState(i, animTime).position.transform(mat);
 				}
 			}
@@ -780,7 +780,7 @@ struct PDAttachmentPointByIndex : public PositionDeterminer {
 		for (size_t i = model->getNumAPs(); i-- > 0;)
 			if (model->getAPInfo(i).tag.substr(0, sAttachTag.size()) == sAttachTag)
 				aps.push_back(i);
-		const int index = (int)vdIndex->eval(ctx);
+		const int index = dm::toInt(vdIndex->eval(ctx));
 		if (index < 0 || index >= (int)aps.size())
 			return none;
 		return model->getAPInfo(aps[index]).staticState.position.transform(obj->getWorldMatrix());
@@ -831,8 +831,8 @@ struct PDNearestConstructionSite : public PDNearestValidStampdownPos {
 		// for them, and its builders spent the game walking there.
 		if (!objbp->footprint || (po.position.x == 0.0f && po.position.z == 0.0f))
 			return none;
-		const int minSites = (int)val1->eval(ctx);
-		const int join = (int)val2->eval(ctx), range = (int)val3->eval(ctx);
+		const int minSites = dm::toInt(val1->eval(ctx));
+		const int join = dm::toInt(val2->eval(ctx)), range = dm::toInt(val3->eval(ctx));
 		if (minSites <= 0 || join <= 0 || range <= 0)
 			return none;
 		const Vector3 asked = po.position;

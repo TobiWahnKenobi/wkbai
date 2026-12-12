@@ -10,6 +10,7 @@
 #include "finder.h"
 #include "ScriptContext.h"
 #include "../util/SimRandom.h"
+#include "../util/DetMath.h"
 
 struct PFNUnknown : PlanNodeBlueprint {
 	struct State : PlanNodeState {
@@ -173,7 +174,7 @@ struct PFNDeployArmyFrom : PlanNodeBlueprint {
 				ServerGameObject* building = buildingCandidates[SimRand() % buildingCandidates.size()];
 				// create the units
 				auto _ = ctx->changeSelf(army);
-				int numUnits = (int)spawn.count->eval(ctx); // Not sure what should be the SELF
+				int numUnits = dm::toInt(spawn.count->eval(ctx)); // Not sure what should be the SELF
 				numUnits = std::min(numUnits, 7); // prevent formations to be built until they are implemented
 				for (int i = 0; i < numUnits; i++) {
 					ServerGameObject* unit = ctx->server->createObject(spawn.type);

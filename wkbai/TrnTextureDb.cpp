@@ -78,7 +78,8 @@ void TerrainTextureDatabase::load(const char * filename)
 	}
 	// wkbai's generated transitions for pairs the set has none for (made from the game's own
 	// pictures on this machine, TransitionGen.h)
-	TransitionGen::Add(*this, filename);
+	if (withGeneratedTransitions)
+		TransitionGen::Add(*this, filename);
 }
 
 void TerrainTextureDatabase::translate(const char* ltttFilePath)
