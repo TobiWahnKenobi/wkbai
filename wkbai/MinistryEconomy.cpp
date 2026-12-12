@@ -151,7 +151,14 @@ namespace {
 			}
 			if (g.played() >= 300.0f && !(MinOff() & 4194304) && g.now() >= millNoSiteUntil && millAhead(g))
 				return;
-			if (g.played() < 600.0f || (MinOff() & 524288))
+			// (before minute 10 only the Tavern, from "tavernFrom" (120 s; 0 off): its Mercenaries cost
+			// 20 gold and no food, 120 hp and 25 hand-to-hand, while the opening's food all goes into
+			// peasants and the start's 200 gold lay unspent. On Lakes Plus 2021's Gibbering Hordes, 2-7
+			// at a time from minute 8, cut down the ministry's few soldiers and militia at home; the
+			// scripts built a Tavern at minute 18-41 if at all)
+			const float tavernFrom = Tune("tavernFrom", 120.0f);
+			const bool early = g.played() < 600.0f;
+			if ((early && (tavernFrom <= 0.0f || g.played() < tavernFrom)) || (MinOff() & 524288))
 				return;
 			// the General's plan: its building commission running, or the one after the economic
 			// building commission running. (Running, it wants its alignment's buildings by equations
@@ -214,7 +221,11 @@ namespace {
 				const GameObjBlueprint* bp = req.bpBuilding;
 				const GameObjBlueprint* fbp = bp ? gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, bp->name + " Foundation") : nullptr;
 				const int cmd = bp ? gs->commands.names.getIndex("Build " + bp->name) : -1;
-				if (!fbp || cmd < 0 || !unlocks(bp) || req.fdAlreadyHaving->eval(&ctx).size() > 0 || HasFoundation(me, fbp))
+				// (early, the Shop too: the Tavern's command is refused until one stands)
+				const bool shop = early && _stricmp(bp ? bp->name.c_str() : "", "Shop Stone") == 0;
+				if (!fbp || cmd < 0 || !(unlocks(bp) || shop) || req.fdAlreadyHaving->eval(&ctx).size() > 0 || HasFoundation(me, fbp))
+					continue;
+				if (early && !shop && _stricmp(bp->name.c_str(), "Tavern Wood") != 0)
 					continue;
 				// (wanted by the running plan already: the scripts lay it)
 				if (running && req.vdCountNeeded->eval(&ctx) > 0.0f)
@@ -224,8 +235,9 @@ namespace {
 				if (food < fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST) || wood < fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f
 					|| gold < fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST) + 20.0f) {
 					if (thinks % 6 == 0)
-						g.log(BUILDERS, "plan ahead: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f)", bp->name.c_str(), fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST),
-							fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST), food, wood, gold);
+						g.log(BUILDERS, "plan ahead: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f; allowed %d, saving since %.0f)", bp->name.c_str(), fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST),
+							fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST), food, wood, gold,
+							(int)StampdownAllowedByCommand(&srv, gs->commands[cmd].stampdownObject ? gs->commands[cmd].stampdownObject : fbp, me), planWaitSince);
 					// improvement 3 (WKB_MINOFF 67108864 off): its cost kept back, 5 minutes at most, then 3
 					// free (the dear ones were never paid: in 24 games of 90 minutes no Michael Statue, 1000
 					// food, and a Wickerman, 1000 wood, in 8)
