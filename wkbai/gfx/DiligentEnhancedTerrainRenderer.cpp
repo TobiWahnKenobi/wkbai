@@ -4556,6 +4556,12 @@ static void SmoothDrawnBanks(const Terrain* t)
 						else
 							hi = std::min(hi, std::max(h[i], lv - 0.05f));
 					out[i] = std::clamp(out[i], lo, hi);
+					// (a corner under its water raised by the blur no more than 30% of its depth: a
+					// stream's channel one corner wide, 0.8 m deep between banks 0.3 m over its level,
+					// had been filled up to 5 cm under the water, a film fading to wet sand, the stream
+					// ending 35 m short of the sea, 17.9's play test 18 of Fallen City, 2026-12-12)
+					if (h[i] < hi && hi < 1e29f)
+						out[i] = std::min(out[i], h[i] + 0.3f * (hi + 0.05f - h[i]));
 				}
 			}
 	}
