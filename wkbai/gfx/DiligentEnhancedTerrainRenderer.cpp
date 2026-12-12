@@ -690,8 +690,15 @@ float3 WeatherGround(float3 albedo, float3 pos, float3 n)
 	if (WeatherParams2.x > 0) {
 		float green = saturate((albedo.g - max(albedo.r, albedo.b)) * 7 + 0.15) * saturate(albedo.g * 4);
 		float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-		float3 straw = float3(1.32, 1.08, 0.5) * lum * (1.05 + 0.1 * WeatherParams2.x);
-		albedo = lerp(albedo, straw, WeatherParams2.x * green);
+		// (burnt: a saturated straw yellow on the bright texels, a warm brown on the dark ones, in
+		// patches some 30 m across; the one straw tone at the grass's brightness had come out a
+		// greyish olive, red no higher than green, "rather undersaturated instead of burned
+		// brownish/yellowish grass", the user's play test 18 of 17.9, 2026-12-11)
+		const float patch = 0.5 + 0.25 * sin(pos.x * 0.21 + 1.7 * sin(pos.z * 0.17)) + 0.25 * sin(pos.z * 0.23 + 1.3 * sin(pos.x * 0.13));
+		const float tone = saturate(lum * 4.5 - 0.35 + (patch - 0.5) * 0.6);
+		float3 straw = lerp(float3(1.4, 0.86, 0.36), float3(1.58, 1.14, 0.3), tone) * lum * (1.05 + 0.1 * WeatherParams2.x);
+		// (the grass's greens all of it: a blade's olive had counted half green, and stayed olive)
+		albedo = lerp(albedo, straw, WeatherParams2.x * saturate(green * 1.7));
 	}
 	if (WeatherParams.y > 0)
 		albedo *= lerp(float3(1, 1, 1), float3(0.62, 0.64, 0.70), WeatherParams.y * (1 - SnowShare(pos, n)));

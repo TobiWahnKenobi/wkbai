@@ -518,7 +518,10 @@ float WorleyFbm(float u, float v, float w, int f, uint32_t seed)
 // the slices made on all cores
 RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const std::function<void(float, float, float, float*)>& texel)
 {
-	std::vector<uint8_t> level((size_t)n * n * n * 4);
+	// (16 bits a channel: the high clouds' altocumulus cells steepen it in narrow smoothsteps, and
+	// 8 bits drew its levels as rings, contour lines in the drought's sky, the user's play test 18
+	// of 17.9, 2026-12-11: "there is still moire in the cirrus clouds"; as the 2D noise's, play test 17)
+	std::vector<uint16_t> level((size_t)n * n * n * 4);
 	const unsigned threads = std::max(1u, std::min(16u, std::thread::hardware_concurrency()));
 	std::vector<std::thread> pool;
 	for (unsigned t = 0; t < threads; t++)
@@ -528,9 +531,9 @@ RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const 
 					for (int x = 0; x < n; x++) {
 						float out[4];
 						texel((x + 0.5f) / n, (y + 0.5f) / n, (z + 0.5f) / n, out);
-						uint8_t* p = &level[(((size_t)z * n + y) * n + x) * 4];
+						uint16_t* p = &level[(((size_t)z * n + y) * n + x) * 4];
 						for (int c = 0; c < 4; c++)
-							p[c] = (uint8_t)std::lround(std::clamp(out[c], 0.0f, 1.0f) * 255);
+							p[c] = (uint16_t)std::lround(std::clamp(out[c], 0.0f, 1.0f) * 65535);
 					}
 		});
 	for (auto& th : pool)
@@ -543,30 +546,30 @@ RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const 
 	desc.Type = RESOURCE_DIM_TEX_3D;
 	desc.Width = desc.Height = desc.Depth = n;
 	desc.MipLevels = mips;
-	desc.Format = TEX_FORMAT_RGBA8_UNORM;
+	desc.Format = TEX_FORMAT_RGBA16_UNORM;
 	desc.BindFlags = BIND_SHADER_RESOURCE;
 	desc.Usage = USAGE_IMMUTABLE;
-	std::vector<std::vector<uint8_t>> levels;
+	std::vector<std::vector<uint16_t>> levels;
 	levels.push_back(std::move(level));
 	for (int m = 1, s = n / 2; m < mips; m++, s /= 2) {
-		const std::vector<uint8_t>& src = levels.back();
+		const std::vector<uint16_t>& src = levels.back();
 		const int ss = s * 2;
-		std::vector<uint8_t> dst((size_t)s * s * s * 4);
+		std::vector<uint16_t> dst((size_t)s * s * s * 4);
 		for (int z = 0; z < s; z++)
 			for (int y = 0; y < s; y++)
 				for (int x = 0; x < s; x++)
 					for (int c = 0; c < 4; c++) {
-						int sum = 0;
+						uint32_t sum = 0;
 						for (int k = 0; k < 8; k++)
 							sum += src[((((size_t)(2 * z + (k >> 2))) * ss + (2 * y + ((k >> 1) & 1))) * ss + (2 * x + (k & 1))) * 4 + c];
-						dst[(((size_t)z * s + y) * s + x) * 4 + c] = (uint8_t)((sum + 4) / 8);
+						dst[(((size_t)z * s + y) * s + x) * 4 + c] = (uint16_t)((sum + 4) / 8);
 					}
 		levels.push_back(std::move(dst));
 	}
 	std::vector<TextureSubResData> subs(mips);
 	for (int m = 0; m < mips; m++) {
 		const Uint64 s = std::max(1, n >> m);
-		subs[m] = TextureSubResData{ levels[m].data(), s * 4, s * s * 4 };
+		subs[m] = TextureSubResData{ levels[m].data(), s * 8, s * s * 8 };
 	}
 	TextureData init{ subs.data(), (Uint32)mips };
 	RefCntAutoPtr<ITexture> tex;
