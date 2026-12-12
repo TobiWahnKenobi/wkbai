@@ -51,7 +51,8 @@ def test_numbers():
     for l in lines[start + 1:]:
         if l.startswith('};'):
             break
-        m = re.match(r'\s*\{Test_\w+, "(.*)"\},?\s*$', l)
+        # ({Test_X, "name"}, and an entry with a lambda of its own, the crash test)
+        m = re.match(r'\s*\{.*, "(.*)"\},?\s*$', l)
         if m:
             names.append(m.group(1))
     return names
