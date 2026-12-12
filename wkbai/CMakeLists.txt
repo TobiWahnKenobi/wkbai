@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory ("imgui")
 
 find_package (BZip2 REQUIRED)
+find_package (Threads REQUIRED)
 find_package (SDL3 CONFIG REQUIRED)
 find_package (nlohmann_json CONFIG REQUIRED)
 find_package(OpenAL CONFIG REQUIRED)
@@ -54,11 +55,9 @@ FetchContent_MakeAvailable(tracy)
 # interface of the renderer, with only the Direct3D 12 and Vulkan backends.
 # Not in vcpkg, so it is fetched at a pinned commit. To reuse a local clone, configure with
 # -DFETCHCONTENT_SOURCE_DIR_DILIGENTCORE=<path>.
-# The renderer only gets its window from Win32 so far (the old OpenGL renderer, the only one
-# for other systems, was removed).
-if(NOT WIN32)
-  message(FATAL_ERROR "wkbai currently builds on Windows only: the Diligent renderer needs a Linux (X11/Wayland) window path first.")
-endif()
+# Direct3D 12 on Windows only; Vulkan everywhere (on macOS through MoltenVK). Outside Windows the
+# renderer gets its window from SDL (X11 or Wayland, Cocoa); the null renderer ("renderer": "null")
+# draws nothing on any system.
 set(DILIGENT_NO_DIRECT3D11 ON CACHE BOOL "" FORCE)
 set(DILIGENT_NO_OPENGL ON CACHE BOOL "" FORCE)
 set(DILIGENT_NO_METAL ON CACHE BOOL "" FORCE)
@@ -107,6 +106,12 @@ add_executable (wkbai "wkbre2.cpp" "wkbre2.h" "file.cpp" "file.h" "lzrw3.c" "lzr
 "gfx/EnhancedTerrainData.h" "gfx/EnhancedTerrainData.cpp"
 "matchmaking/Matchmaking.h" "matchmaking/Matchmaking.cpp" "matchmaking/Services.h" "matchmaking/EnetTransport.h" "matchmaking/EnetTransport.cpp"
 "matchmaking/LocalService.cpp" "matchmaking/NakamaService.cpp" "matchmaking/PluginService.cpp" "matchmaking/HttpClient.h" "matchmaking/HttpClient.cpp" "matchmaking/wkbai_mm_plugin.h")
+# the exe's icon and version (Windows)
+if(NOT WIN32)
+  get_target_property(WKBAI_SOURCES wkbai SOURCES)
+  list(REMOVE_ITEM WKBAI_SOURCES "resources.rc")
+  set_target_properties(wkbai PROPERTIES SOURCES "${WKBAI_SOURCES}")
+endif()
 # test.cpp (every built-in test) and interface/ClientInterface.cpp have outgrown an object
 # file's 65,536 sections (MSVC C1128)
 if(MSVC)
@@ -132,21 +137,28 @@ target_link_libraries (wkbai
   lunasvg::lunasvg
   ${LUA_LIBRARIES}
   Tracy::TracyClient
-  Diligent-GraphicsEngineD3D12-static
   Diligent-GraphicsEngineVk-static
   Diligent-Common
   Diligent-GraphicsTools
   Vulkan::Headers
-  ws2_32
-  bcrypt
-  winmm
-  winhttp
-  iphlpapi
-  mfplat
-  mfreadwrite
-  mfuuid
-  ole32
 )
+if(WIN32)
+  target_link_libraries(wkbai
+    Diligent-GraphicsEngineD3D12-static
+    ws2_32
+    bcrypt
+    winmm
+    winhttp
+    iphlpapi
+    mfplat
+    mfreadwrite
+    mfuuid
+    ole32
+  )
+else()
+  # (the matchmaking plugins: dlopen)
+  target_link_libraries(wkbai ${CMAKE_DL_LIBS} Threads::Threads)
+endif()
 
 # AMD FidelityFX FSR 3.1's upscaler shaders (FidelityFX/: the SDK 1.1.4's passes and the headers
 # they include, MIT licence), embedded in the exe as byte arrays (FidelityFXShaders.inc), each

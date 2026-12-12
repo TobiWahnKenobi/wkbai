@@ -1,0 +1,79 @@
+# The game (wkbai, with the relay and the plugins) on Linux and macOS, each on x86_64 and arm64,
+# and the checks that need no original game data: lockstep needs the same simulation, to the
+# bit, on every system (CLAUDE.md, util/DetMath.h), so the game must at least build and run its
+# data-free tests on each. Dependencies from vcpkg at the manifest's baseline, as on Windows
+# (build-windows.yml), kept in a binary cache per system after the first run.
+name: Build (Linux, macOS)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, triplet: x64-linux, name: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, triplet: arm64-linux, name: linux-arm64 }
+          - { os: macos-15, triplet: arm64-osx, name: macos-arm64 }
+          - { os: macos-15-intel, triplet: x64-osx, name: macos-x86_64 }
+    runs-on: ${{ matrix.os }}
+    # (vcpkg builds every dependency the first time, Diligent and its shader compilers each time)
+    timeout-minutes: 150
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
+      # (arm64 Linux: vcpkg has no CMake or Ninja of its own for it)
+      VCPKG_FORCE_SYSTEM_BINARIES: ${{ matrix.triplet == 'arm64-linux' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Packages (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          # build tools for vcpkg's ports; SDL's and Diligent's window systems (X11, Wayland),
+          # OpenAL's sound (ALSA, PulseAudio)
+          sudo apt-get install -y ninja-build pkg-config autoconf autoconf-archive automake libtool nasm \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
+            libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev libgl1-mesa-dev \
+            libdrm-dev libgbm-dev libdbus-1-dev libudev-dev libasound2-dev libpulse-dev
+      - name: Packages (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja pkg-config autoconf autoconf-archive automake libtool nasm
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-${{ matrix.triplet }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ matrix.triplet }}-
+
+      - name: Set up vcpkg at the manifest baseline
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          baseline=$(python3 -c "import json; print(json.load(open('vcpkg.json'))['builtin-baseline'])")
+          git clone https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          git -C "$VCPKG_ROOT" checkout "$baseline"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
+
+      - name: Build
+        # (-k 0: every file's errors at once)
+        run: cmake --build build --parallel -- -k 0
+
+      - name: No C library math in the simulation
+        run: python3 tests/test_det_math.py
+
+      - name: Test file system and mod load order
+        env:
+          WKBRE2_EXE: ${{ github.workspace }}/build/wkbai/wkbai
+        run: python3 tests/test_vfs.py -v
