@@ -2835,6 +2835,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 			+ StaticShadowSample(input.World.xz + float2(-0.3, 0.7), input.World.y) + StaticShadowSample(input.World.xz + float2(0.3, -0.7), input.World.y)) * 0.25;
 	sunSeen *= RtWaterSun(input.Pos, depth);
 	float cloud = CloudLight(input.World) * lerp(0.35, 1, sunSeen);
+	// (the clouds' and the scene's shadows by as much sun as comes through, GlintLight: under heavy
+	// rain's overcast the cover's patches had lain on the flood as darker and lighter blotches with
+	// hard edges, 17.9's play test 18 of Fallen City at +2.4 m, 2026-12-12; no sun, no shadows)
+	cloud = lerp(1, cloud, lerp(0.3, 1, saturate(GlintLight())));
 	// the water's own colour: turquoise in the shallows to a deep blue, a little of the map's
 	// water texture, lit by the sun through the surface
 	float2 uv = base * WaterParams.y;
