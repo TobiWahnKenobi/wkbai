@@ -45,8 +45,11 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install ninja pkg-config autoconf autoconf-archive automake libtool nasm
 
+      # (restored here, saved right after the configure step: the packages vcpkg built are kept
+      # even when the game's build fails)
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
         with:
           path: vcpkg-bincache
           key: vcpkg-${{ matrix.triplet }}-${{ hashFiles('vcpkg.json') }}
@@ -65,6 +68,13 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
           -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
+
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-${{ matrix.triplet }}-${{ hashFiles('vcpkg.json') }}
 
       - name: Build
         # (-k 0: every file's errors at once)
