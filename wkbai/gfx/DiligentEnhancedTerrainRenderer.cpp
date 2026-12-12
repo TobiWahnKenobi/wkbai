@@ -1771,6 +1771,21 @@ float2 ValueNoise2(float2 p)
 	return lerp(lerp(Hash2(i), Hash2(i + float2(1, 0)), u.x), lerp(Hash2(i + float2(0, 1)), Hash2(i + float2(1, 1)), u.x), u.y);
 }
 
+// The depth the waves see: the deepest of the point's and the ground's 5 m round it. At a cliff's
+// foot the water's outer ring has its corners on the wall, its depth there 0, and the waves had
+// died out over a metre or two: in a gale the ring stood flat at the sea's level over the troughs
+// beside it, pale plates and a sawtooth along the wall (the diagonal cuts' depth zigzagging), the
+// user's play test 18 of 17.9, 2026-12-12: "Cuts in the ocean water at cliffs". With the deep water
+// a few metres out the waves run on up to the wall, which cuts them. On a beach, a few cm deeper.
+float WaveDepth(float2 xz, float level, float depth)
+{
+	[branch] if (depth >= 6)
+		return depth;
+	const float h = min(min(TileHeight(xz + float2(5, 0)), TileHeight(xz - float2(5, 0))), min(TileHeight(xz + float2(0, 5)), TileHeight(xz - float2(0, 5))));
+	// (the wall's foot: only where the ground round it falls 3 m and more under the point's)
+	return max(depth, (level - h) * smoothstep(3, 6, (level - depth) - h));
+}
+
 // One region's waves, its share of them added: the original five long, smooth waves along its
 // way. By the wind (WindWaves.h): len scales their lengths (a wind sea's own, fixed while it
 // blows: a change starts a new sea, so no phase ever slides) and amp their height
@@ -1950,7 +1965,7 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	o.Base = pos.xz;
 	float4 r0, r1;
 	RegionsAtTexel(pos.xz, r0, r1);
-	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest, crestVel);
+	GerstnerWaves(pos.xz, WaveDepth(pos.xz, pos.y, depth), FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest, crestVel);
 	o.Flood = p[0].Flood * b.x + p[1].Flood * b.y + p[2].Flood * b.z;
 	// the shallow flood: hardly any waves (by the depth over the ground at the point, which every
 	// patch along an edge agrees on: by the patch's own Flood, the flood's quads had moved less than
@@ -2665,7 +2680,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float crest;
 	float2 crestVel;
 	float2 tuv = (base + BlobParams.w) * BlobParams.yz;
-	GerstnerWaves(base, depth, f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest, crestVel);
+	GerstnerWaves(base, WaveDepth(base, input.World.y, depth), f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest, crestVel);
 	// fine ripples on them, carried by the current on rivers: the sparkles and the rivers' look
 	// (not out in the sea: a river's current running out into it and turning towards the shore
 	// carried the ripples at speeds and ways that change from place to place, and they sheared
@@ -2808,11 +2823,20 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	float rp0 = frac(rclk / RAPID_CYCLE), rp1 = frac(rclk / RAPID_CYCLE + 0.5);
 	float rw0 = 1 - abs(2 * rp0 - 1);
 	float2 roffA = -dn * (rp0 * RAPID_CYCLE * RAPID_SPEED), roffB = -dn * (rp1 * RAPID_CYCLE * RAPID_SPEED) + float2(17.3, 5.1);
+	// (the streaks' coordinates warped and their white water clumped by two octaves of noise carried
+	// in the same two phases, at the same speed down the flow: the ripple map repeats every four
+	// units, and down a long stream its streaks had stood in the same chevrons at the same spacing
+	// all the way, the user's play test 18 of 17.9, 2026-12-12: "The rapids foam has too visible a
+	// tiling")
+	const float2 rqA = base + roffA, rqB = base + roffB;
+	const float2 rwarpA = (ValueNoise2(rqA / 6.3 + 1.9) - 0.5) * 2.2, rwarpB = (ValueNoise2(rqB / 6.3 + 1.9) - 0.5) * 2.2;
+	const float rclump = (ValueNoise2(rqA / 9.0 + 4.4).x * 0.65 + ValueNoise2(rqA / 3.4 + 7.7).y * 0.35) * rw0
+		+ (ValueNoise2(rqB / 9.0 + 4.4).x * 0.65 + ValueNoise2(rqB / 3.4 + 7.7).y * 0.35) * (1 - rw0);
 	float2 rs1 = 0, rs2 = 0;
 	[unroll] for (int rk = -3; rk <= 3; rk++) {
 		float2 pk = base + dn * (rk * RAPID_SMEAR);
-		rs1 += (normalTexture.Sample(cloudSampler, (pk + roffA) * 0.24).xy - 0.5) * rw0
-			+ (normalTexture.Sample(cloudSampler, (pk + roffB) * 0.24).xy - 0.5) * (1 - rw0);
+		rs1 += (normalTexture.Sample(cloudSampler, (pk + roffA + rwarpA) * 0.24).xy - 0.5) * rw0
+			+ (normalTexture.Sample(cloudSampler, (pk + roffB + rwarpB) * 0.24).xy - 0.5) * (1 - rw0);
 	}
 	rs1 /= 7;
 	[unroll] for (int rc = -1; rc <= 1; rc++) {
@@ -2823,7 +2847,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	rs2 /= 3;
 	// (averaged samples are flatter than one: stretched back)
 	// (and more relief: the streaks' slopes lit and reflecting, "Normals/height")
-	float2 rapidRipple = rs1 * 3.0 + rs2 * 1.2;
+	float2 rapidRipple = (rs1 * 3.0 + rs2 * 1.2) * lerp(0.6, 1.25, rclump);
 	// (on all sloped water, gentle or steep: the channel's ripples lie across the flow, and down a
 	// slope they had read as bands across the stream, rings where it widened; the user, play test
 	// 6 of 17.9: "not some indication of flow")
@@ -2990,12 +3014,20 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (calmly: a lap every 8 s or so, its noise drifting slowly; at 1.1 rad/s, its noise carried
 	// a metre a second and four radians deep in the phase, the line had flickered up and back,
 	// play test 18 of 17.9, 2026-12-12)
-	const float lapNoise = ValueNoise2((base - wayIn * GrassParams.z * 0.3) / 2.3 + 3.7).x * 0.6 + ValueNoise2((base + wayIn.yx * GrassParams.z * 0.12) / 0.9 + 8.1).y * 0.4;
-	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * 0.8 - dot(base, wayIn) * 0.1 + coastD * 0.3 + lapNoise * 1.5);
+	// (one line, lapping up the beach and back as a whole every few seconds; the wind only a little
+	// faster and higher. Its noise multiplied into the lap's height, fine-grained and carried a third
+	// of a metre a second, and the foam on it broken by the drifting whitecap noise, carried with
+	// the wind at metres a second, the waterline foam had flickered in dashes running sideways along a
+	// lake's shore, the user's play test 18 of 17.9, 2026-12-12: "Lake shore foam has the same
+	// problem... it behaves completely wrong". The lap's phase now slides only slowly along the
+	// shore, by a broad noise standing almost still.)
+	const float windAmt = WindParams.z > 0 ? saturate(WindParams.z) : 0.3;
+	const float lapNoise = ValueNoise2(base / 14 + GrassParams.z * 0.004 + 3.7).x;
+	const float lapRun = 0.5 + 0.5 * sin(GrassParams.z * lerp(0.75, 1.05, windAmt) + coastD * 0.25 + lapNoise * 2.5);
 	// (not on a flood's edge: lapping over the risen water's edge across the land, it had drawn a
 	// scalloped rim along it, the user's play test 18 of 17.9, 2026-12-09: "New wavy pattern on
 	// shore.. UGLY!")
-	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + 0.17 * lapRun * lapNoise) * (1 - sloped) * (1 - saturate((WeatherParams.z - 0.05) * 4)) : 0;
+	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + lerp(0.09, 0.16, windAmt) * lapRun) * (1 - sloped) * (1 - saturate((WeatherParams.z - 0.05) * 4)) : 0;
 	// (within a couple of metres of the waterline, measured across the ground: by the depth alone,
 	// over a stream's flat, shallow mouth all of it under 0.25 m, the whole strip had turned white
 	// and gone again as the line lapped, bands along its bank, the user's play test 18 of 17.9,
@@ -3011,7 +3043,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (nor on a small pool of the sea's water left on a beach: its whole rim had foamed, a white ring on
 	// the sand, 17.9's view of 3 Player Fallen City, 2026-12-11)
 	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * surfBy.y * nearLine * lerp(1, openShore, sea);
-	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.0, 0.6, noise)) * (1 - 0.6 * river);
+	// (the swash's foam broken by its own noise, broad and slow: gaps that stay where they are for
+	// seconds, not the whitecaps' noise that drifts with the wind)
+	const float swashBreak = ValueNoise2(base / 3.5 + GrassParams.z * 0.03 + 6.1).y * 0.7 + ValueNoise2(base / 1.3 + GrassParams.z * 0.05 + 2.3).x * 0.3;
+	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.15, 0.55, swashBreak)) * (1 - 0.6 * river);
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
 	// (in a flood the river has risen over its banks: the river field's distance to them is the
@@ -3066,7 +3101,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (thinning out over the last 15 cm to the waterline: all white, it had drawn a hard edge)
 	// (in streaks, the clearer water between them even where steepest: all white over a steep
 	// stretch, it had read as a flat milky sheet)
-	riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.68, 0.42, rapids)) * 3.5) * rapids * 0.95 * saturate(depth / 0.15) * lerp(0.3, 1, unswirled));
+	// (in clumps of white water and calmer stretches, carried down: rclump)
+	riverFoam = max(riverFoam, saturate((rapidNoise - lerp(0.68, 0.42, rapids) - (0.5 - rclump) * 0.4) * lerp(2.5, 4.5, rclump)) * rapids * lerp(0.55, 1.0, rclump) * saturate(depth / 0.15) * lerp(0.3, 1, unswirled));
 	// (and white water where the rapids break, their steepness changing sharply over a few metres:
 	// at the lip, the foot and every step between, where the sheet's slope turns at a tile's edge
 	// and had shown a dark seam or a gap, the user's play test 13 of 17.9, 2026-12-05: "Can we have
@@ -7962,6 +7998,67 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 		}
 	}
 	trace("taper");
+	// (only the flood that water joins to its river, over the ground: FindFloodLand's land reaches
+	// over ground up to 2 m over the river, so a hollow beside it at the risen level had stood as a
+	// lone sheet with grass between, joined to the river only under the ground, the user's play test
+	// 18 of 17.9, 2026-12-12: "Why is there flood water without a connection of water to the river?".
+	// From the corners with water of their own over the ground, on through flood corners whose water
+	// stands over their ground; a flood corner not reached keeps only its own water, as a dry one.)
+	if (rise > 0) {
+		auto wet = [&](size_t c) { return w[c] > -1e29f && w[c] > f.ground[c] + 0.02f; };
+		std::vector<uint8_t> joined(NC, 0);
+		std::vector<size_t> front;
+		for (size_t c = 0; c < NC; c++)
+			if (ownLv[c] > -1e29f && ownLv[c] > f.ground[c] - 0.05f) {
+				joined[c] = 1;
+				front.push_back(c);
+			}
+		while (!front.empty()) {
+			const size_t c = front.back();
+			front.pop_back();
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					if (!joined[n] && flood[n] >= 1.0f && wet(n)) {
+						joined[n] = 1;
+						front.push_back(n);
+					}
+				}
+		}
+		int cut = 0;
+		for (size_t c = 0; c < NC; c++)
+			if (flood[c] >= 1.0f && !joined[c] && w[c] > ownLv[c] + 0.01f) {
+				// (the edge of a joined flood, its corner under the ground, stays: the shore runs
+				// between it and its wet neighbour)
+				bool besideJoined = false;
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				for (int dz = -1; dz <= 1 && !besideJoined; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if (nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						if (joined[n]) { // (a stream's own corner too: its edge runs down to this one)
+							besideJoined = true;
+							break;
+						}
+					}
+				if (besideJoined && !wet(c))
+					continue;
+				w[c] = ownLv[c];
+				flood[c] = 0.0f;
+				if (w[c] <= -1e29f)
+					tide[c] = 0.0f;
+				cut++;
+			}
+		if (stageTimes)
+			printf("FIELD LONE rise %.2f: %d flood corners not joined to their river by water, dried\n", rise, cut);
+	}
+	trace("joined");
 	// (a stream backs up behind risen water beside it: no more than 0.75 m a tile under it, beyond the
 	// fall of the ground between, and no higher than its banks the flood doesn't reach; risen by its
 	// own share only, it had lain metres under the risen lake at its mouth, a step between them)
