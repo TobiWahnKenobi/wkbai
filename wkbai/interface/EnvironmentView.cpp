@@ -302,6 +302,9 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	if (testSnow)
 		v.snowCover = (float)atof(testSnow);
 	ease(v.ice, st.ice);
+	static const char* testIce = getenv("WKB_TEST_ICE"); // (a test hook: the ice, 0-1)
+	if (testIce)
+		v.ice = (float)atof(testIce);
 	ease(v.waterRise, st.waterRise);
 	static const bool levelNow = getenv("WKB_LEVEL_NOW") != nullptr; // (test runs: the water at its level at once)
 	if (levelNow)

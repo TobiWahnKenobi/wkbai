@@ -35,6 +35,12 @@ PRESETS = {
     "drought2":  dict(hour=14, weather=9, env=[["season", 1.5], ["tides", 0], ["waterRise", -2.4]]),
     "flood1":    dict(hour=11, weather=3, env=[["season", 0.5], ["tides", 0], ["waterRise", 1.5]]),
     "flood2":    dict(hour=11, weather=3, env=[["season", 1.5], ["tides", 0], ["waterRise", 2.4]]),
+    # (more weathers, not in the default list: run them by name or with --all)
+    "night_flood": dict(hour=23, weather=2, env=[["season", 0.5], ["tides", 0], ["waterRise", 1.5]]),
+    "dawn_flood":  dict(hour=6, weather=3, env=[["season", 0.5], ["tides", 0], ["waterRise", 2.4]]),
+    "winter":      dict(hour=12, weather=6, env=[["season", 3.5], ["tides", 0], ["waterRise", 0]], osenv={"WKB_TEST_SNOWCOVER": "0.8", "WKB_TEST_ICE": "0.4"}),
+    "winter_ice":  dict(hour=12, weather=7, env=[["season", 3.6], ["tides", 0], ["waterRise", -1.2]], osenv={"WKB_TEST_SNOWCOVER": "1", "WKB_TEST_ICE": "1"}),
+    "night_tide":  dict(hour=1, weather=0, env=[["season", 1.5], ["tides", 1], ["tideRange", 3], ["tideLag", 0.25]]),
     # (not in the default list: the flood under a clear sky, to tell the water's look from the rain's)
     "flood2_clear": dict(hour=11, weather=0, env=[["season", 1.5], ["tides", 0], ["waterRise", 2.4]]),
 }
@@ -60,7 +66,7 @@ def run(prefix, preset, cams, extra_env):
 def run_once(prefix, preset, cams, extra_env):
     p = PRESETS[preset]
     env = dict(os.environ, EXE=EXE, HOUR=str(p["hour"]), WEATHER=str(p["weather"]), OBLX=json.dumps(OPTS),
-               ENVX=json.dumps(p["env"]), LIMIT=os.environ.get("LIMIT", "2400"), WKB_MUD_NOW="1", WKB_LEVEL_NOW="1", **extra_env)
+               ENVX=json.dumps(p["env"]), LIMIT=os.environ.get("LIMIT", "2400"), WKB_MUD_NOW="1", WKB_LEVEL_NOW="1", **p.get("osenv", {}), **extra_env)
     subprocess.run([sys.executable, "-I", os.path.join(HERE, "obl.py"), prefix, json.dumps(cams)], env=env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return open(os.path.join(HERE, prefix + ".log"), errors="replace").read()
@@ -122,7 +128,7 @@ def straight_runs(img, mask_rgb_pred, min_run=40):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    presets = args or DEFAULT
+    presets = args or (list(PRESETS) if "--all" in sys.argv else DEFAULT)
     shots = "--shots" in sys.argv
     old = "--old" in sys.argv
     os.makedirs(OUT, exist_ok=True)
