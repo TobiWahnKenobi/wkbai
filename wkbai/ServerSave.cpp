@@ -722,6 +722,8 @@ bool Server::saveGame(const char* filename)
 							timing += line;
 						}
 		}
+		// the AI's chases and give-ups (Order.cpp, kiting): "C" and "G" lines
+		timing += ChaseSaveText();
 		// the players' AI controllers' own state (AIController::stateText): "<player id> <JSON>" a line each
 		for (const auto& [id, cobj] : idmap) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;

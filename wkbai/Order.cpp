@@ -1274,7 +1274,8 @@ bool ArmyCannotReach(ServerGameObject* army, ServerGameObject* target)
 // walks after a moving enemy character and hasn't come a metre nearer in 12 s gives up; for 30 s
 // it, its formation and its armies leave that enemy out of their victims (actions.cpp) and the
 // ministries' choices (AIUtil::CanReach). By the clock, every 2 s per unit; kept for this game
-// only (not saved: a loaded game forgets a chase under way and the last 30 s of give-ups).
+// and saved (ChaseSaveText: a loaded game that forgot the last 30 s of give-ups sent an army
+// after a peasant the saved game's had given up on, test 130 seed 8 at 71111).
 namespace {
 	struct Chase { float checkAt = 0.0f, best = 0.0f, since = 0.0f; };
 	std::map<std::pair<uint32_t, uint32_t>, Chase> s_chases;
@@ -1299,6 +1300,48 @@ bool RecentlyGaveUp(const ServerGameObject* holder, const ServerGameObject* targ
 	ChaseTablesForThisGame();
 	auto it = s_gaveUp.find({ holder->id, target->id });
 	return it != s_gaveUp.end() && Server::instance->timeManager.currentTime < it->second + GAVE_UP_FOR;
+}
+
+// the chases under way and the give-ups still in force, for a save's timing section: "C <unit>
+// <target> <next check> <nearest> <since>" and "G <holder> <target> <when>" a line each
+std::string ChaseSaveText()
+{
+	ChaseTablesForThisGame();
+	const float now = Server::instance ? Server::instance->timeManager.currentTime : 0.0f;
+	std::string text;
+	char line[128];
+	for (const auto& [key, c] : s_chases) {
+		snprintf(line, sizeof(line), "C %u %u %.9g %.9g %.9g\n", key.first, key.second, c.checkAt, c.best, c.since);
+		text += line;
+	}
+	for (const auto& [key, when] : s_gaveUp)
+		if (now < when + GAVE_UP_FOR) {
+			snprintf(line, sizeof(line), "G %u %u %.9g\n", key.first, key.second, when);
+			text += line;
+		}
+	return text;
+}
+
+// a loaded game's tables: its timing section's C and G lines (none: empty tables)
+void ChaseLoadText(const std::string& timing)
+{
+	s_chaseGame = Server::instance && Server::instance->gameSet ? Server::instance->gameSet->serial : 0;
+	s_chases.clear();
+	s_gaveUp.clear();
+	for (size_t at = 0; at < timing.size();) {
+		size_t end = timing.find('\n', at);
+		if (end == std::string::npos)
+			end = timing.size();
+		const std::string line = timing.substr(at, end - at);
+		at = end + 1;
+		unsigned a = 0, b = 0;
+		Chase c;
+		float when = 0.0f;
+		if (line.size() > 2 && line[0] == 'C' && sscanf(line.c_str() + 2, "%u %u %f %f %f", &a, &b, &c.checkAt, &c.best, &c.since) == 5)
+			s_chases[{ a, b }] = c;
+		else if (line.size() > 2 && line[0] == 'G' && sscanf(line.c_str() + 2, "%u %u %f", &a, &b, &when) == 3)
+			s_gaveUp[{ a, b }] = when;
+	}
 }
 
 static bool ChaseGivesUp(ServerGameObject* go, ServerGameObject* target)

@@ -343,6 +343,8 @@ void Server::loadSaveGame(const char * filename)
 								}
 		}
 	}
+	// the AI's chases and give-ups as saved (Order.cpp; none in a save from before them)
+	ChaseLoadText(parts.timing);
 	// the indexed items (the "indexed" section, ServerSave.cpp): "<object> <index> <value> <item name>"
 	for (size_t at = 0; at < parts.indexed.size();) {
 		size_t end = parts.indexed.find('\n', at);
