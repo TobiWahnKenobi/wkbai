@@ -1444,6 +1444,13 @@ float FloodReach(float3 world)
 
 float FloodShoreOf(float flood, float depth, float3 world)
 {
+	// (the water as one field, WaterMode.z +2: its levels already end on the ground, the flood's
+	// thinned out to it; the quads' fades below, by the flood maps and the blurred ground, had faded
+	// a lake's shallow edge and every stream round it out to bare beds at a small flood, and drawn the
+	// flood's edge as a pale, blotchy film, the user's play test 18 of 17.9, 2026-12-12: "WHERE THE
+	// FUCK ARE ALL THOSE RIVERS???", "Whats with the coast blend???")
+	if (WaterMode.z >= 2)
+		return 1;
 	// (a ring round the water, Flood -1 down to -1.25 as it rises: out by the water's outline, and
 	// over the flooded land as the flood's own water comes in there)
 	if (flood < -0.5)
@@ -1767,7 +1774,9 @@ float2 ValueNoise2(float2 p)
 // One region's waves, its share of them added: the original five long, smooth waves along its
 // way. By the wind (WindWaves.h): len scales their lengths (a wind sea's own, fixed while it
 // blows: a change starts a new sea, so no phase ever slides) and amp their height
-void GerstnerSet(float2 xz, float2 dir, float amp, float len, float weight, float crestWeight, inout float3 offset, inout float3 n, inout float crest)
+// (cv: the crests' speed along their way, w / k, by each wave's share of them, its weight in z:
+// the whitecaps ride with it)
+void GerstnerSet(float2 xz, float2 dir, float amp, float len, float weight, float crestWeight, inout float3 offset, inout float3 n, inout float crest, inout float3 cv)
 {
 	const float lengths[5] = { 34, 21, 13, 8.5, 5.6 };
 	const float share[5] = { 1, 0.55, 0.33, 0.2, 0.12 };
@@ -1788,10 +1797,11 @@ void GerstnerSet(float2 xz, float2 dir, float amp, float len, float weight, floa
 		offset += weight * float3(q * a * d.x * cp, a * sp, q * a * d.y * cp);
 		n -= weight * float3(d.x * k * a * cp, q * k * a * sp, d.y * k * a * cp);
 		crest += crestWeight * share[i] * sp;
+		cv += crestWeight * share[i] * float3(d * (w / k), 1);
 	}
 }
 
-void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, float4 r1, float lod, out float3 offset, out float3 normal, out float crest)
+void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, float4 r1, float lod, out float3 offset, out float3 normal, out float crest, out float2 crestVel)
 {
 	// seas and lakes only (rivers get flowing ripples), fading in from the shore over 6 units of
 	// depth and out with the distance (lod). Each sea region's waves run along its own way, and
@@ -1811,6 +1821,7 @@ void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, fl
 	offset = float3(0, 0, 0);
 	float3 n = float3(0, 1, 0);
 	crest = 0;
+	float3 cv = float3(0, 0, 0);
 	float height = 0;
 	// The waves no higher than the water is deep allows (a wave breaks at a height of about
 	// three quarters of the depth; here its crests summed over the sets stay under a third of
@@ -1842,9 +1853,9 @@ void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, fl
 					float both = max(g0 + g1, 1e-4);
 					const float wr = weights[r] * share;
 					if (g0 > 1e-3)
-						GerstnerSet(xz, WaveRegions[r].xy, amp * WaveRegions[r].z * g0, l0, wr, wr * g0 / both, offset, n, crest);
+						GerstnerSet(xz, WaveRegions[r].xy, amp * WaveRegions[r].z * g0, l0, wr, wr * g0 / both, offset, n, crest, cv);
 					if (g1 > 1e-3)
-						GerstnerSet(xz, WaveRegionsB[r].xy, amp * WaveRegions[r].z * g1, l1, wr, wr * g1 / both, offset, n, crest);
+						GerstnerSet(xz, WaveRegionsB[r].xy, amp * WaveRegions[r].z * g1, l1, wr, wr * g1 / both, offset, n, crest, cv);
 					// (each sea's crests by its share of the height, as the original's one set's)
 					height += wr * WaveRegions[r].z * max(g0, g1);
 				}
@@ -1856,6 +1867,7 @@ void GerstnerWaves(float2 xz, float depth, float4 flow, float sea, float4 r0, fl
 	// 0 in the troughs, 1 at the highest crests (where the waves add up), none without waves
 	float a = amp * height;
 	crest = a > 1e-3 ? saturate(0.5 + 0.5 * crest / 1.4) * saturate(a / 0.25) : 0;
+	crestVel = cv.z > 1e-4 ? cv.xy / cv.z : float2(0, 0);
 }
 
 // How much of the tessellation's detail is left at a point (as HS_LakeConst's factors): the
@@ -1929,10 +1941,11 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	float depth = max(pos.y - SmoothHeight(pos.xz), 0);
 	float3 offset, n;
 	float crest;
+	float2 crestVel;
 	o.Base = pos.xz;
 	float4 r0, r1;
 	RegionsAtTexel(pos.xz, r0, r1);
-	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest);
+	GerstnerWaves(pos.xz, depth, FlowAtTexel(pos.xz), SeaAtTexel(pos.xz), r0, r1, WaterLod(pos), offset, n, crest, crestVel);
 	o.Flood = p[0].Flood * b.x + p[1].Flood * b.y + p[2].Flood * b.z;
 	// the shallow flood: hardly any waves (by the depth over the ground at the point, which every
 	// patch along an edge agrees on: by the patch's own Flood, the flood's quads had moved less than
@@ -2007,7 +2020,7 @@ float3 SkyAlong(float3 r)
 	// the physical sky: the live sky's colours (the sky box isn't what is drawn)
 	if (FogSky[48].w != 0)
 		return SkyReflect(r);
-	if (WaterMode.z == 0)
+	if (fmod(WaterMode.z, 2) == 0)
 		return WaterSkyUp.w != 0 ? lerp(WaterSkyHorizon.rgb * FogRatioDir(r), WaterSkyUp.rgb, saturate(r.y)) : FogTintDir(r);
 	float a = r.z, b = r.x, c = max(r.y, 0);
 	float horizontal = sqrt(a * a + b * b);
@@ -2645,8 +2658,9 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// they were faceted)
 	float3 offset, wn;
 	float crest;
+	float2 crestVel;
 	float2 tuv = (base + BlobParams.w) * BlobParams.yz;
-	GerstnerWaves(base, depth, f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest);
+	GerstnerWaves(base, depth, f, sea, waveRegions0.Sample(inpSampler, tuv), waveRegions1.Sample(inpSampler, tuv), WaterLod(input.World), offset, wn, crest, crestVel);
 	// fine ripples on them, carried by the current on rivers: the sparkles and the rivers' look
 	// (not out in the sea: a river's current running out into it and turning towards the shore
 	// carried the ripples at speeds and ways that change from place to place, and they sheared
@@ -2879,14 +2893,37 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (the crests foam at a height that varies by region too, so the rows of whitecaps differ)
 	float crestAt = lerp(0.66, 0.82, ValueNoise2(base / 57 + 3.3).x);
 	// (whitecaps and surf at sea only: a lake laps at its shore)
-	// (each crest whitens only now and then, by a noise of the size of a whitecap that changes as the
-	// waves run on: on every crest of the few long waves, the whitecaps had stood in rows of the same
-	// blobs over the whole sea, a stamped pattern, the user's play test 18 of 17.9, 2026-12-09: "Wave
-	// foam shader on ocean is equally broken")
-	const float capT = GrassParams.z * 0.09;
-	const float capCell = lerp(ValueNoise2(wp / 11 + float2(floor(capT), 0) * 7.3).x, ValueNoise2(wp / 11 + float2(floor(capT) + 1, 0) * 7.3).x, smoothstep(0, 1, frac(capT)));
-	const float capOn = smoothstep(0.52, 0.78, capCell * 0.75 + ValueNoise2(wp / 4.3 + 2.9).y * 0.25);
-	float crestFoam = smoothstep(crestAt, crestAt + 0.2, crest) * smoothstep(0.15, 0.7, noise) * lerp(0.35, 1.2, foamPatch) * capOn * sea;
+	// (the whitecaps' pattern rides with the crests, at their speed along their way, w / k: drifting
+	// with the wind at a quarter of the crests' speed, each crest had swept over a pattern that stood
+	// nearly still, a whitecap slid forward with it, went out and the next lit up behind it, forward
+	// and back over and over, the user's play test 18 of 17.9, 2026-12-12: "Ever since I asked you to
+	// make the foam move in the direction of the waves you fucked up the foam". Two layers carried
+	// along for a cycle of 3.6 s each, half a cycle apart, each laid out anew where its whitecaps
+	// have died away: no layer is carried far enough to shear, and a whitecap lives a few seconds)
+	// (each crest whitens only now and then, by a noise of the size of a whitecap: on every crest of
+	// the few long waves, the whitecaps had stood in rows of the same blobs over the whole sea, the
+	// user's play test 18 of 17.9, 2026-12-09: "Wave foam shader on ocean is equally broken")
+	float crestFoam = 0;
+	const float capMask = smoothstep(crestAt, crestAt + 0.2, crest) * sea;
+	const float2 bdx = ddx(base), bdy = ddy(base);
+	[branch] if (capMask > 0) {
+		const float capCycle = 3.6;
+		[unroll] for (int layer = 0; layer < 2; layer++) {
+			const float ct = GrassParams.z / capCycle + layer * 0.5;
+			const float cyc = floor(ct), ph = ct - cyc;
+			float2 q = base - crestVel * (ph * capCycle) + Hash2(float2(cyc, layer * 17.3)) * 97;
+			q += (ValueNoise2(q / 31) - 0.5) * 14;
+			const float cf = ValueNoise2(q / 7.0).x * 0.55 + ValueNoise2(q / 3.1 + 5.3).y * 0.3 + ValueNoise2(q / 1.3 + 9.7).x * 0.15;
+			const float cl = saturate(length(normalTexture.SampleGrad(cloudSampler, q * 0.21, bdx * 0.21, bdy * 0.21).xy - 0.5) * 3) * 0.6
+				+ saturate(length(normalTexture.SampleGrad(cloudSampler, q * 0.47 + 0.3, bdx * 0.47, bdy * 0.47).xy - 0.5) * 3) * 0.4;
+			const float cn = saturate((cf - 0.22) * 1.9) * lerp(0.35, 1.25, cl);
+			const float capOn = smoothstep(0.52, 0.78, ValueNoise2(q / 11).x * 0.75 + ValueNoise2(q / 4.3 + 2.9).y * 0.25);
+			// (up quickly, then dying away: a whitecap's life)
+			const float life = smoothstep(0, 0.15, ph) * (1 - smoothstep(0.5, 1, ph));
+			crestFoam = max(crestFoam, smoothstep(0.15, 0.7, cn) * capOn * life);
+		}
+		crestFoam *= capMask * lerp(0.35, 1.2, foamPatch);
+	}
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
 	// (with the lobby's wind: on the shores the waves run onto, as strong as they are, ShoreSurf)
@@ -7742,6 +7779,24 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 		tide[c] = own > -1e29f ? 1.0f : 0.0f;
 	}
 	trace("first");
+	// (a stream's corner on a slope: its bed falls 0.25 m or more to a stream corner beside it)
+	std::vector<uint8_t> slopedOwn(NC, 0);
+	for (size_t c = 0; c < NC; c++) {
+		if (f.base[c] <= -1e29f)
+			continue;
+		const int cx = (int)(c % VW), cz = (int)(c / VW);
+		for (int dz = -1; dz <= 1 && !slopedOwn[c]; dz++)
+			for (int dx = -1; dx <= 1; dx++) {
+				const int nx = cx + dx, nz = cz + dz;
+				if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+					continue;
+				const size_t n = (size_t)nz * VW + nx;
+				if (f.base[n] > -1e29f && std::abs(f.base[n] - f.base[c]) >= 0.25f) {
+					slopedOwn[c] = 1;
+					break;
+				}
+			}
+	}
 	// (a flood can't stand at the edge of a drop: a flood corner beside one without water whose ground
 	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
 	// stream's head on a mountainside had hung there as a plate over the slope, its edge dropping to
@@ -8072,14 +8127,20 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 				if (n && !f.step[c])
 					lv = std::max(lv, std::min(sum / n, f.ground[c] - 0.3f));
 			}
-			if (f.boundary[c])
+			// (the field's outer corners under the ground, so no water ends in the air at the map's edge;
+			// not the sea's own water 3 m and more deep, which runs on past the edge, the tide with it:
+			// pulled 12 m down to the sea bed, the last tile's surface had stood steep and faded out, the
+			// sand showing through in a dotted line along the edge, the user's play test 18 of 17.9,
+			// 2026-12-12: "During very low tide there is still this rather ugly land border in oceans")
+			const bool seaEdge = f.boundary[c] && f.base[c] > -1e29f && tide[c] > 0 && flood[c] < 0.5f && lv - f.ground[c] >= 3.0f;
+			if (f.boundary[c] && !seaEdge)
 				lv = std::min(lv, f.ground[c] - 0.3f);
 			if (!f.mesh[c])
 				lv = f.ground[c] - 1.0f;
 			out[c * 4] = lv;
 			out[c * 4 + 1] = flood[c];
 			out[c * 4 + 2] = f.ground[c];
-			out[c * 4 + 3] = f.boundary[c] ? 0.0f : tide[c];
+			out[c * 4 + 3] = f.boundary[c] && !seaEdge ? 0.0f : tide[c];
 		}
 	if (std::getenv("WKB_FIELD_CHECK"))
 		printf("FIELD TIME rise %.2f: %.2f ms for %d x %d corners\n", rise, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - fieldStart).count(), VW, VH);
@@ -8087,14 +8148,28 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 	// ground (the water would end in the air), "WALL" a side of a tile whose two corners both show
 	// over the ground with a step of 1.5 m or more between them, not beside a fall's sheet)
 	if (std::getenv("WKB_FIELD_CHECK")) {
-		int boundary = 0, walls = 0, skirts = 0;
+		int boundary = 0, walls = 0, skirts = 0, plates = 0;
 		for (int cz = 0; cz < VH; cz++)
 			for (int cx = 0; cx < VW; cx++) {
 				const size_t c = (size_t)cz * VW + cx;
 				if (!f.mesh[c])
 					continue;
 				const float d = out[c * 4] - f.ground[c];
-				if (f.boundary[c] && d > -0.05f && boundary++ < 400)
+				// ("PLATE": water standing 0.5 m and more, beyond the fall of the ground, over a sloped
+				// stream's corner beside it, both over their ground: a flood's flat plate across a stream's
+				// slope)
+				// (the flood's corners only: a stream's own cascade is its own)
+				if (d > 0.05f && !f.step[c] && out[c * 4 + 1] >= 0.5f && (f.base[c] <= -1e29f || out[c * 4] > ownLv[c] + 0.3f))
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++) {
+							const int nx = cx + dx, nz = cz + dz;
+							if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+								continue;
+							const size_t n = (size_t)nz * VW + nx;
+							if (slopedOwn[n] && !f.step[n] && out[n * 4] > f.ground[n] + 0.05f && out[c * 4] - out[n * 4] >= 0.5f + std::max(0.0f, f.ground[c] - f.ground[n]) && plates++ < 400)
+								printf("FIELD PLATE rise %.2f at %d %d - %d %d (world %.0f %.0f): %.2f m\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, out[c * 4] - out[n * 4]);
+						}
+				if (f.boundary[c] && d > -0.05f && d < 3.0f && boundary++ < 400)
 					printf("FIELD BOUNDARY rise %.2f at %d %d (world %.0f %.0f): %.2f over the ground\n", rise, cx, cz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, d);
 				for (int s = 0; s < 2; s++) {
 					const int nx = cx + (s == 0), nz = cz + (s == 1);
@@ -8123,7 +8198,7 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 						printf("FIELD WALL rise %.2f at %d %d - %d %d (world %.0f %.0f): %.2f m\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, stepH);
 				}
 			}
-		printf("FIELD CHECK rise %.2f: %d boundary corners over the ground, %d walls, %d skirts\n", rise, boundary, walls, skirts);
+		printf("FIELD CHECK rise %.2f: %d boundary corners over the ground, %d walls, %d skirts, %d plates\n", rise, boundary, walls, skirts, plates);
 	}
 	if (const char* dump = std::getenv("WKB_FIELD_DUMP")) {
 		char path[512];
@@ -9102,6 +9177,12 @@ void DiligentEnhancedTerrainRenderer::render()
 	// the waves, the flow and the grass's sway run on the water's steady clock (the game time is
 	// nudged by the server's time sync and stops while paused, which made the waves jump or stand)
 	grassParams[2] = (float)std::fmod(SDL_GetTicks() / 1000.0, 3600.0);
+	// (tests: WKB_CLOCK_FPS=n, the clock a fixed 1/n s a frame, so a run's frames show the water
+	// at known times, tools/water/foamseq.py)
+	static const float clockFps = [] { const char* e = getenv("WKB_CLOCK_FPS"); return e ? (float)atof(e) : 0.0f; }();
+	static uint32_t clockFrames = 0;
+	if (clockFps > 0)
+		grassParams[2] = (float)(clockFrames++ / (double)clockFps);
 	// the waves' height by the lobby's wind (Wind.h; its mean, eased): 1 at the reference speed and
 	// without it, 0.35 in a calm, up to 2.2 in a gale
 	grassParams[3] = g_wind.on ? std::clamp(0.3f + 0.14f * g_wind.speed, 0.35f, 2.2f) : 1.0f;
@@ -9302,7 +9383,8 @@ void DiligentEnhancedTerrainRenderer::render()
 				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
 	}
-	waterMode[2] = skyBox ? 1.0f : 0.0f;
+	// (+2: the water drawn as one field, WaterFieldData: the quads' fades left out, FloodShoreOf)
+	waterMode[2] = (skyBox ? 1.0f : 0.0f) + (_impl->field.on ? 2.0f : 0.0f);
 	// the ray-traced reflections: over the frame copied before the water, with the frame's
 	// ray-tracing scene (built by the scene renderer, drawn before the terrain)
 	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->valid()
