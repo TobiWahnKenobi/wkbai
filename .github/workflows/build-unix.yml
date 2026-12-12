@@ -87,3 +87,8 @@ jobs:
         env:
           WKBRE2_EXE: ${{ github.workspace }}/build/wkbai/wkbai
         run: python3 tests/test_vfs.py -v
+
+      - name: Built-in tests without game data
+        env:
+          WKBRE2_EXE: ${{ github.workspace }}/build/wkbai/wkbai
+        run: python3 tests/test_builtin.py -v
