@@ -40,6 +40,14 @@ PRESETS = {
     "dawn_flood":  dict(hour=6, weather=3, env=[["season", 0.5], ["tides", 0], ["waterRise", 2.4]]),
     "winter":      dict(hour=12, weather=6, env=[["season", 3.5], ["tides", 0], ["waterRise", 0]], osenv={"WKB_TEST_SNOWCOVER": "0.8", "WKB_TEST_ICE": "0.4"}),
     "winter_ice":  dict(hour=12, weather=7, env=[["season", 3.6], ["tides", 0], ["waterRise", -1.2]], osenv={"WKB_TEST_SNOWCOVER": "1", "WKB_TEST_ICE": "1"}),
+    # (17.9's play test 18 game, 07:46 spring, flood +0.8 m, the tide falling)
+    "pt18":        dict(hour=7.77, weather=0, env=[["season", 0.3], ["tides", 1], ["tideRange", 3], ["tideLag", 0.2], ["waterRise", 0.8], ["wind", 1], ["windFrom", 14], ["windStrength", 2]]),
+    # (play test 18 G4: the streams round the 28 m lake at a small flood)
+    "g4_0":  dict(hour=12, weather=0, env=[["season", 0.5], ["tides", 0], ["waterRise", 0.0]]),
+    "g4_05": dict(hour=12, weather=0, env=[["season", 0.5], ["tides", 0], ["waterRise", 0.5]]),
+    # (play test 18: heatwave, low water -0.7 m, the tide near its low)
+    "lowtide": dict(hour=12.75, weather=9, env=[["season", 1.5], ["tides", 1], ["tideRange", 3], ["tideLag", 0.5], ["waterRise", -0.7], ["wind", 1], ["windFrom", 13], ["windStrength", 2]]),
+    "pt18mud": dict(hour=7.77, weather=3, env=[["season", 0.3], ["tides", 1], ["tideRange", 3], ["tideLag", 0.2], ["waterRise", 0.8]]),
     "night_tide":  dict(hour=1, weather=0, env=[["season", 1.5], ["tides", 1], ["tideRange", 3], ["tideLag", 0.25]]),
     # (not in the default list: the flood under a clear sky, to tell the water's look from the rain's)
     "flood2_clear": dict(hour=11, weather=0, env=[["season", 1.5], ["tides", 0], ["waterRise", 2.4]]),
