@@ -2175,6 +2175,27 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			if (g.v[i] > cliffMax.v[i]) { g.v[i] = cliffMax.v[i]; cut++; }
 		}
 		coastCliffCut = cut;
+		// (but no slot of that sea left inside another coast's raised cliff land: where the west coast's
+		// cliffs meet the north coast's sea, its floor had stayed in diagonal slits one or two tiles wide
+		// and 15 m deep through the cliff top, read from the land as a shadow with gaps, the user's play
+		// test 18 of 17.9, 2026-12-12, at (550-850, 2200-2400). A vertex under the sea with land 8 m
+		// over it on both sides within two tiles across, along x, z or a diagonal, takes the raise.)
+		for (int pass = 0; pass < 3; pass++) {
+			const Grid before = g;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (cliffMin.v[i] < sea + 3 || before.v[i] >= cliffMin.v[i]) continue;
+					const float h = before.v[i];
+					bool slot = false;
+					static const int dirs[4][2] = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } };
+					for (const auto& d : dirs)
+						for (int a = 1; a <= 2 && !slot; a++)
+							for (int b = 1; b <= 2 && !slot; b++)
+								slot = before.at(x + d[0] * a, z + d[1] * a) > h + 8 && before.at(x - d[0] * b, z - d[1] * b) > h + 8;
+					if (slot) g.v[i] = cliffMin.v[i];
+				}
+		}
 	}
 	// the cliffs' edges as a ramp by the distance to the line (a high top only: a low one is a bank)
 	if (!cliffSd.v.empty())
