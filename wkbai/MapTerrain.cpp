@@ -2196,6 +2196,34 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (slot) g.v[i] = cliffMin.v[i];
 				}
 		}
+		// (and the land behind the cliffs smoothed: the raise changes from one ray of the coast's line to
+		// the next, so it had stood in straight steps 1-3 m high fanning inland from the coast, a long
+		// wall-sided trench across the grass whose sunny and shaded faces read as a shadow with gaps,
+		// the user's play test 18 of 17.9, 2026-12-12, at (500-750, 2150-2400). Four passes of a 3 x 3
+		// mean over the raised land kept three tiles clear of the sea, the edges and the cliffs left)
+		if (hasSea) {
+			std::vector<uint8_t> nearSea(g.v.size(), 0);
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++)
+					if (g.at(x, z) < sea + 1)
+						for (int dz = -3; dz <= 3; dz++)
+							for (int dx = -3; dx <= 3; dx++) {
+								const int xx = x + dx, zz = z + dz;
+								if (xx >= 0 && zz >= 0 && xx < gw && zz < gh) nearSea[(size_t)zz * gw + xx] = 1;
+							}
+			for (int pass = 0; pass < 4; pass++) {
+				const Grid before = g;
+				for (int z = 1; z + 1 < gh; z++)
+					for (int x = 1; x + 1 < gw; x++) {
+						const size_t i = (size_t)z * gw + x;
+						if (cliffMin.v[i] < sea + 1 || nearSea[i] || (!stackTop.v.empty() && stackTop.v[i] > -1e29f)) continue;
+						float s = 0;
+						for (int dz = -1; dz <= 1; dz++)
+							for (int dx = -1; dx <= 1; dx++) s += before.at(x + dx, z + dz);
+						g.v[i] = s / 9.0f;
+					}
+			}
+		}
 	}
 	// the cliffs' edges as a ramp by the distance to the line (a high top only: a low one is a bank)
 	if (!cliffSd.v.empty())
