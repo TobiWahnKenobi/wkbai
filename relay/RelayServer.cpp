@@ -30,6 +30,7 @@
 #include <vector>
 #include <csignal>
 #include <cctype>
+#include <cerrno>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
@@ -950,37 +951,72 @@ std::filesystem::path ExeDir()
 #endif
 }
 
+// The numbers the relay takes, with their ranges (ENet takes at most 4095 connections)
+struct NumberSetting {
+	const char* name;  // in relay.json
+	const char* option; // on the command line, or nullptr
+	int64_t lo, hi;
+	void (*set)(Config&, int64_t);
+};
+const NumberSetting NUMBER_SETTINGS[] = {
+	{ "port", "--port", 1, 65535, [](Config& c, int64_t v) { c.port = (uint16_t)v; } },
+	{ "maxGames", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGames = (size_t)v; } },
+	{ "maxSpectators", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectators = (size_t)v; } },
+	{ "maxSpectatorsPerGame", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectatorsPerGame = (size_t)v; } },
+	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; } },
+	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; } },
+	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; } },
+	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; } },
+	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; } },
+};
+
+// A whole number, all of the text (so "12x" and "" are not 12 and 0)
+bool ParseNumber(const std::string& text, int64_t& out)
+{
+	if (text.empty())
+		return false;
+	char* end = nullptr;
+	errno = 0;
+	out = strtoll(text.c_str(), &end, 10);
+	return errno == 0 && end && *end == 0;
+}
+
 bool ReadConfig(const std::filesystem::path& path, Config& c, bool required)
 {
+	const std::string name = path.u8string();
 	std::ifstream in(path);
 	if (!in) {
 		if (required)
-			LOG("RELAY can't read %s", path.u8string().c_str());
+			LOG("RELAY can't read %s", name.c_str());
 		return !required;
 	}
 	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
 	if (!j.is_object()) {
-		LOG("RELAY %s is not JSON", path.u8string().c_str());
+		LOG("RELAY %s is not JSON", name.c_str());
 		return false;
 	}
-	try {
-		c.port = (uint16_t)j.value("port", (int)c.port);
-		c.bind = j.value("bind", c.bind);
-		c.key = j.value("key", c.key);
-		c.maxGames = j.value("maxGames", c.maxGames);
-		c.maxSpectators = j.value("maxSpectators", c.maxSpectators);
-		c.maxSpectatorsPerGame = j.value("maxSpectatorsPerGame", c.maxSpectatorsPerGame);
-		c.connectionsPerAddress = j.value("connectionsPerAddress", c.connectionsPerAddress);
-		c.maxMapBytes = (uint64_t)j.value("maxMapMB", (int)(c.maxMapBytes >> 20)) << 20;
-		c.maxModBytes = (uint64_t)j.value("maxModMB", (int)(c.maxModBytes >> 20)) << 20;
-		c.snapshotAgeSeconds = j.value("snapshotAgeSeconds", c.snapshotAgeSeconds);
-		c.hostReturnSeconds = j.value("hostReturnSeconds", c.hostReturnSeconds);
-	} catch (const nlohmann::json::exception& e) {
-		// (a setting of the wrong type, such as "port": "1235")
-		LOG("RELAY %s: %s", path.u8string().c_str(), e.what());
-		return false;
+	for (const auto& [key, value] : j.items()) {
+		if (key == "bind" || key == "key") {
+			if (!value.is_string()) {
+				LOG("RELAY %s: \"%s\" must be a text", name.c_str(), key.c_str());
+				return false;
+			}
+			(key == "bind" ? c.bind : c.key) = value.get<std::string>();
+			continue;
+		}
+		const auto s = std::find_if(std::begin(NUMBER_SETTINGS), std::end(NUMBER_SETTINGS), [&](const NumberSetting& n) { return key == n.name; });
+		if (s == std::end(NUMBER_SETTINGS)) {
+			// (not refused: a relay.json written for a newer relay still starts this one)
+			LOG("RELAY %s: \"%s\" is not a setting of this relay, it is left out", name.c_str(), key.c_str());
+			continue;
+		}
+		if (!value.is_number_integer() || value.get<int64_t>() < s->lo || value.get<int64_t>() > s->hi) {
+			LOG("RELAY %s: \"%s\" must be a whole number from %lld to %lld", name.c_str(), key.c_str(), (long long)s->lo, (long long)s->hi);
+			return false;
+		}
+		s->set(c, value.get<int64_t>());
 	}
-	LOG("RELAY settings from %s", path.u8string().c_str());
+	LOG("RELAY settings from %s", name.c_str());
 	return true;
 }
 
@@ -1030,18 +1066,18 @@ int main(int argc, char** argv)
 			return 1;
 	}
 	for (const auto& [a, v] : args) {
-		if (a == "--port") {
-			const int port = atoi(v.c_str());
-			if (port < 1 || port > 65535) {
-				fprintf(stderr, "wkbai-relay: --port %s is not a port (1-65535)\n", v.c_str());
-				return 2;
-			}
-			config.port = (uint16_t)port;
-		}
-		else if (a == "--bind") config.bind = v;
+		if (a == "--bind") config.bind = v;
 		else if (a == "--key") config.key = v;
-		else if (a == "--snapshot-age") config.snapshotAgeSeconds = (uint32_t)std::max(1, atoi(v.c_str()));
-		else if (a == "--host-return") config.hostReturnSeconds = (uint32_t)std::max(0, atoi(v.c_str()));
+		else
+			for (const NumberSetting& n : NUMBER_SETTINGS)
+				if (n.option && a == n.option) {
+					int64_t number = 0;
+					if (!ParseNumber(v, number) || number < n.lo || number > n.hi) {
+						fprintf(stderr, "wkbai-relay: %s %s must be a whole number from %lld to %lld\n", a.c_str(), v.c_str(), (long long)n.lo, (long long)n.hi);
+						return 2;
+					}
+					n.set(config, number);
+				}
 	}
 	if (!CryptoInit()) {
 		LOG("RELAY libsodium can't start");

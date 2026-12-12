@@ -57,7 +57,11 @@ or `--port`, `--bind`, `--key`, `--config` (`--help` lists them). Without `--con
 `relay.json` from the working folder, or else from its own folder (`ExeDir`: a service or a
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
-(`"port": "1235"`) stop it with a message instead of being ignored or ending it with an exception.
+(`"port": "1235"`) or out of its range (`NUMBER_SETTINGS`: the port 1-65535, the limits 1-4095 as
+ENet takes at most 4095 connections, the MB 1-4096, the seconds up to 86400; a negative `maxGames`
+used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
+ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
+(not refused, so a relay.json for a newer relay still starts it).
 
 Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own
 (`-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) for Linux
