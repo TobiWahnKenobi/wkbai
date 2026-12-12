@@ -43,7 +43,13 @@ jobs:
             libdrm-dev libgbm-dev libdbus-1-dev libudev-dev libasound2-dev libpulse-dev libltdl-dev
       - name: Packages (macOS)
         if: runner.os == 'macOS'
-        run: brew install ninja pkg-config autoconf autoconf-archive automake libtool nasm
+        # (three tries: the GNU mirrors timed out on the Intel runners)
+        run: |
+          for i in 1 2 3; do
+            brew install ninja pkg-config autoconf autoconf-archive automake libtool nasm && exit 0
+            sleep 30
+          done
+          exit 1
 
       # (restored here, saved right after the configure step: the packages vcpkg built are kept
       # even when the game's build fails)
