@@ -71,6 +71,11 @@ Server::Server()
 	parallelSight = g_settings.value("parallelSight", false);
 }
 
+// a wkbai save's items held exactly (its timing section's "H" line): an item held at the value
+// it reads anyway is kept (a conversion keeps the items, and a missing one reads as the new
+// blueprint's start value); a level's or an original save's items are set as before
+static bool s_holdLoadedItems = false;
+
 void Server::loadSaveGame(const char * filename)
 {
 	// a save game's settings and players' Lua AIs (its settings sections, wkbai's own); cheat mode only
@@ -147,6 +152,7 @@ void Server::loadSaveGame(const char * filename)
 	// the ground levelled in the game saved: on the map once it is read (GAMEOBJ_MAP)
 	levelledVertices.clear();
 	groundToLoad = parts.ground;
+	s_holdLoadedItems = parts.timing.rfind("H\n", 0) == 0;
 	GSFileParser gsf(parts.world.c_str());
 	// the random state as saved, set once everything is loaded (creating the objects draws numbers)
 	std::optional<uint32_t> randomSeed;
@@ -243,6 +249,7 @@ void Server::loadSaveGame(const char * filename)
 	if (randomSeed)
 		g_simRandom.seed(*randomSeed);
 
+	s_holdLoadedItems = false;
 	for (auto &t : postAssociations)
 		std::get<0>(t)->associateObject(std::get<1>(t), findObject(std::get<2>(t)));
 	postAssociations.clear();
@@ -1874,8 +1881,14 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_ITEM: {
 			std::string itemstr = gsf.nextString(true);
 			int item = gameSet->items.names.getIndex(itemstr);
-			if (item != -1)
-				obj->setItem(item, gsf.nextFloat());
+			if (item != -1) {
+				// a wkbai save's held even at the value it reads anyway (setItem would skip it)
+				const float value = gsf.nextFloat();
+				if (s_holdLoadedItems && obj->getItem(item) == value)
+					obj->items[item] = value;
+				else
+					obj->setItem(item, value);
+			}
 			else
 				printf("WARNING: Item \"%s\" doesn't exist!\n", itemstr.c_str());
 			break;

@@ -264,17 +264,12 @@ namespace {
 			else
 				w.line("NAME %s", inQuotes(obj->name).c_str());
 		}
-		// (a missing item reads as its blueprint's start value, or 0 without one: an item at 0 is
-		// written when the blueprint starts it at something else, a player's spent FOOD came back
-		// as the start's on loading)
-		for (const auto& [item, value] : obj->items) {
-			bool startsElse = false;
-			if (obj->blueprint)
-				if (auto start = obj->blueprint->startItemValues.find(item); start != obj->blueprint->startItemValues.end())
-					startsElse = start->second != 0.0f;
-			if (value != 0.0f || startsElse)
-				w.line("ITEM %s %.9g", inQuotes(w.gs.items.names.getString(item)).c_str(), value);
-		}
+		// every item the object holds, 0 or its start value included: a missing item reads as the
+		// blueprint's start value, and a conversion (militia back to peasant) swaps the blueprint
+		// but keeps the items, so a held 0 and a missing item read differently after one (a wkbai
+		// save's timing section says "H" for the loader to keep them so)
+		for (const auto& [item, value] : obj->items)
+			w.line("ITEM %s %.9g", inQuotes(w.gs.items.names.getString(item)).c_str(), value);
 		if (obj->disableCount > 0)
 			w.line("DISABLE_COUNT %d", obj->disableCount);
 		if (obj->flags & ServerGameObject::fTerminated)
@@ -818,7 +813,8 @@ bool Server::saveGame(const char* filename)
 	file.add("associators", 1, std::move(associators));
 	file.add("ground", 1, std::move(ground));
 	file.add("aistate", 1, std::move(aiStates));
-	file.add("timing", 1, std::move(timing));
+	// "H": the items as held, to be kept so on loading (server.cpp)
+	file.add("timing", 1, "H\n" + timing);
 	file.add("tasks", 1, std::move(tasksText));
 	file.add("indexed", 1, std::move(indexedText));
 	// the AI Generals the game set was read with (the AI General Editor's, a host's): the game
