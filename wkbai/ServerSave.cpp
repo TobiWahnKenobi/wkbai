@@ -572,7 +572,7 @@ bool Server::saveGame(const char* filename)
 	//   guest joining from a snapshot; test 129): the levelled ground, each AI controller's state
 	//   with its plan's progress, the exact animation and loop times, what the TASK blocks leave
 	//   out (the ground, aistate, timing and tasks sections, below).
-	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText;
+	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText, indexedText;
 	if (!savingLevel) {
 		// what the world's TASK blocks leave out (wkbai's own): "<object> <JSON>" a line each,
 		// the object's walks counted and per task (by order and task id) its retries, its attack
@@ -673,6 +673,23 @@ bool Server::saveGame(const char* filename)
 				j["lw"] = nlohmann::json::array({ obj->lastWalkAnim, obj->lastWalkAnimStart, obj->lastWalkAnimSpeed, obj->lastWalkStop });
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
+		}
+		// the indexed items (SET_INDEXED_ITEM: one player's "Relationship" to another, ...), which the
+		// original's format has no place for: without them a loaded game forgot them all (a ministry
+		// game saved 10 minutes in played another game from its first step, test 130 seed 1)
+		{
+			std::vector<uint32_t> ids;
+			for (const auto& [id, cobj] : idmap)
+				if (cobj && !((const ServerGameObject*)cobj)->deleted && !cobj->indexedItems.empty())
+					ids.push_back(id);
+			std::sort(ids.begin(), ids.end());
+			for (uint32_t id : ids)
+				for (const auto& [key, value] : idmap.at(id)->indexedItems)
+					if (value != 0.0f && key.first >= 0 && (size_t)key.first < gameSet->items.names.size()) {
+						char line[96];
+						snprintf(line, sizeof(line), "%u %d %.9g ", id, key.second, value);
+						indexedText += line + gameSet->items.names.getString(key.first) + "\n";
+					}
 		}
 		// the times the world has in whole milliseconds (the original's format), exactly, and what
 		// its ANIMATION_STATE leaves out: "A <object> <animation start> <clamped> <synchronised
@@ -792,6 +809,7 @@ bool Server::saveGame(const char* filename)
 	file.add("aistate", 1, std::move(aiStates));
 	file.add("timing", 1, std::move(timing));
 	file.add("tasks", 1, std::move(tasksText));
+	file.add("indexed", 1, std::move(indexedText));
 	// the AI Generals the game set was read with (the AI General Editor's, a host's): the game
 	// goes on with them when loaded, whatever this computer's folder has by then
 	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
@@ -865,7 +883,7 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
 		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators },
 		{ "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
-		{ "generals", &parts.generals } };
+		{ "generals", &parts.generals }, { "indexed", &parts.indexed } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)
