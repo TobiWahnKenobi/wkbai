@@ -2937,7 +2937,11 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							if (water(nk) && dBest[nk] >= 1e29f) { s += before[nk]; n++; }
 						}
 					const float cap = lakeOn[k] - 0.3f;
-					const float floor = n ? std::min(s / n, cap) : cap;
+					// (no floor outside the channels within 3 vertices: its own floor kept, not the cap. Seven
+					// streams' tails crossing the lake bed left no such corner between them, and the floor there
+					// had been raised from 23.3 m to the cap, 27.7 m, into islands with 3-4 m cliffs along
+					// the tile lines, dry rectangles at low water; the ebb session's survey of play test 18)
+					const float floor = n ? std::min(s / n, cap) : std::min(before[k], cap);
 					const float depth = fadeAt[k] * std::clamp(floor - depthAt[k], 0.0f, std::min(3.0f, reachAt[k] * 0.08f)); // (sides no steeper than about 1 in 5)
 					const float u = dBest[k] / reachAt[k];
 					g.v[k] = floor - depth * 0.5f * (1.0f + dm::cos(PI * u));
