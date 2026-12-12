@@ -16477,18 +16477,31 @@ void Test_LockstepSnapshot()
 	const bool withFormation = cfg.value("formation", true) && !getenv("WKB_SNAP_NO_FORMATION");
 	auto addFormation = [&step](Server& s) {
 		const GameSet& gs = *s.gameSet;
-		ServerGameObject* own = s.findObject(1027);
 		const GameObjBlueprint* foot = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Man At Arms");
 		const int lineCmd = gs.commands.names.getIndex("Line"), moveCmd = gs.commands.names.getIndex("Move");
+		// player 1027, else the next player by id with a unit or building left (a long game's
+		// player 1027 may have lost everything), beside its unit or building of the lowest id
+		ServerGameObject* own = nullptr;
 		ServerGameObject* beside = nullptr;
-		// (its unit or building of the lowest id)
-		if (own)
+		std::vector<ServerGameObject*> players;
+		if (ServerGameObject* first = s.findObject(1027))
+			players.push_back(first);
+		for (const auto& [id, cobj] : s.idmap)
+			if (ServerGameObject* p = (ServerGameObject*)cobj; p && !p->deleted && p->id != 1027 && p->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER)
+				players.push_back(p);
+		std::sort(players.begin() + (players.empty() || players[0]->id != 1027 ? 0 : 1), players.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+		for (ServerGameObject* p : players) {
 			for (const auto& [id, cobj] : s.idmap) {
 				ServerGameObject* c = (ServerGameObject*)cobj;
-				if (c && !c->deleted && c->getPlayer() == own && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
+				if (c && !c->deleted && c->getPlayer() == p && (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
 					|| c->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) && (!beside || c->id < beside->id))
 					beside = c;
 			}
+			if (beside) {
+				own = p;
+				break;
+			}
+		}
 		if (!own || !foot || !beside || lineCmd < 0 || moveCmd < 0 || gs.objBlueprints[Tags::GAMEOBJCLASS_FORMATION].size() == 0) {
 			printf("SNAPSHOT FAILED (no formation set up: player %d, Man At Arms %d, a unit or building of its own %d, Line %d, Move %d)\n",
 				(int)(own != nullptr), (int)(foot != nullptr), (int)(beside != nullptr), lineCmd, moveCmd);
