@@ -28,6 +28,9 @@ jobs:
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
       # (arm64 Linux: vcpkg has no CMake or Ninja of its own for it)
       VCPKG_FORCE_SYSTEM_BINARIES: ${{ matrix.triplet == 'arm64-linux' && '1' || '' }}
+      # (the Intel Mac runners are virtual machines without an invariant TSC: the Tracy profiler
+      # client would end the program at its start)
+      TRACY_NO_INVARIANT_CHECK: 1
     steps:
       - uses: actions/checkout@v4
 
