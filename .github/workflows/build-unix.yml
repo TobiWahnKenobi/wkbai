@@ -80,6 +80,18 @@ jobs:
         # (-k 0: every file's errors at once)
         run: cmake --build build --parallel -- -k 0
 
+      - name: It starts
+        # (no game folder: it says so and ends with -5)
+        run: |
+          mkdir -p start-test && cd start-test
+          set +e
+          "$GITHUB_WORKSPACE/build/wkbai/wkbai" > out.txt 2>&1
+          code=$?
+          set -e
+          cat out.txt
+          echo "exit code $code"
+          grep -q 'Could not find the file "data.bcp"' out.txt
+
       - name: No C library math in the simulation
         run: python3 tests/test_det_math.py
 

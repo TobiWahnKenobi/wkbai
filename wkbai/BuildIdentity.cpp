@@ -12,6 +12,14 @@
 #define NOMINMAX
 #include <Windows.h>
 #include <bcrypt.h>
+#else
+#include <sodium.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
+#else
+#include <link.h>
+#endif
 #endif
 
 #ifndef WKBAI_OFFICIAL_BUILD
@@ -111,7 +119,58 @@ namespace {
 		return sha256(prefix, copy.data(), copy.size());
 	}
 #else
-	std::string hashCode(const std::string&) { return std::string(); }
+	// the program's code in memory: macOS its __TEXT,__text section, Linux its executable
+	// segment. (Position-independent code: nothing in it is changed by the loader.)
+	struct CodeImage {
+		const uint8_t* text = nullptr;
+		size_t size = 0;
+	};
+	const CodeImage& codeImage()
+	{
+		static const CodeImage image = [] {
+			CodeImage img;
+#ifdef __APPLE__
+			unsigned long size = 0; // (image 0: the program itself)
+			img.text = getsectiondata((const struct mach_header_64*)_dyld_get_image_header(0), "__TEXT", "__text", &size);
+			img.size = img.text ? (size_t)size : 0;
+#else
+			dl_iterate_phdr([](dl_phdr_info* info, size_t, void* data) -> int {
+				CodeImage* img = (CodeImage*)data; // (the first object: the program itself)
+				for (int i = 0; i < info->dlpi_phnum; i++) {
+					const ElfW(Phdr)& ph = info->dlpi_phdr[i];
+					if (ph.p_type == PT_LOAD && (ph.p_flags & PF_X)) {
+						img->text = (const uint8_t*)(info->dlpi_addr + ph.p_vaddr);
+						img->size = (size_t)ph.p_memsz;
+						break;
+					}
+				}
+				return 1;
+			}, &img);
+#endif
+			return img;
+		}();
+		return image;
+	}
+
+	std::string hashCode(const std::string& prefix)
+	{
+		const CodeImage& img = codeImage();
+		if (!img.text || !img.size || sodium_init() < 0)
+			return std::string();
+		crypto_hash_sha256_state state;
+		crypto_hash_sha256_init(&state);
+		crypto_hash_sha256_update(&state, (const unsigned char*)prefix.data(), prefix.size());
+		crypto_hash_sha256_update(&state, img.text, img.size);
+		unsigned char digest[crypto_hash_sha256_BYTES];
+		crypto_hash_sha256_final(&state, digest);
+		static const char* const digits = "0123456789abcdef";
+		std::string hex;
+		for (unsigned char c : digest) {
+			hex += digits[c >> 4];
+			hex += digits[c & 15];
+		}
+		return hex;
+	}
 #endif
 }
 
