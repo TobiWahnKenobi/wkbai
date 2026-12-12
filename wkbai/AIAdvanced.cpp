@@ -1360,6 +1360,44 @@ void AIController::warUpdate()
 						continue;
 					}
 				}
+				// The enemy at the door and stronger than every soldier there is (WKB_MINTUNE doorFlee=0
+				// off): the peasants at their work within 50 m of an enemy run 60 m straight away from it
+				// (not those turning militia). The muster's flight above had no word for this case: on
+				// Lakes Plus 2021's 52 militia stood 40 m from Belisar's palace at minute 19, 48 peasants
+				// became militia and stood, and the other 30, building and repairing among the enemy,
+				// died in 40 s; the economy never came back. Once away they idle, and get work again.
+				else if (Ministry::Tune("doorFlee", 1.0f) > 0.0f) {
+					std::vector<ServerGameObject*> every = meeting;
+					every.insert(every.end(), available.begin(), available.end());
+					static int moveCommand = -2;
+					static uint64_t of = 0;
+					if (of != gs->serial) {
+						of = gs->serial;
+						moveCommand = gs->commands.names.getIndex("Move");
+					}
+					size_t ran = 0;
+					if (moveCommand >= 0 && Strength(every, t.enemies) < Strength(t.enemies, every))
+						for (const auto& [type, children] : gameObj->children)
+							for (CommonGameObject* c : children) {
+								auto* p = (ServerGameObject*)c;
+								if (p->deleted || !IsPeasant(p) || !p->isInteractable())
+									continue;
+								if (Order* o = p->orderConfig.getCurrentOrder(); o && o->blueprint && strstr(gs->orders.getString(o->blueprint->bpid).c_str(), "Militia"))
+									continue;
+								ServerGameObject* e = NearestEnemy(t.enemies, p->position);
+								if (!e || (e->position - p->position).sqlen2xz() >= 50.0f * 50.0f)
+									continue;
+								Vector3 away = (p->position - e->position).normal2xz();
+								if (away.x == 0.0f && away.z == 0.0f)
+									away = Vector3(1, 0, 0);
+								const Vector3 to = p->position + away * 60.0f;
+								gs->commands[moveCommand].execute(p, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to);
+								peasantsFled++;
+								ran++;
+							}
+					if (ran && getenv("WKB_TRACE_WAR"))
+						printf("WAR player %u t=%.0f: %zu enemies at the palace door, stronger: %zu peasants ran\n", gameObj->id, now, t.enemies.size(), ran);
+				}
 			}
 		}
 		std::stable_sort(available.begin(), available.end(), [&](ServerGameObject* a, ServerGameObject* b) {
