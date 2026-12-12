@@ -422,8 +422,12 @@ void Terrain::readBCM(const char * filename) {
 		char *a = new char[n + 1];
 		for (int j = 0; j < n; j++) a[j] = br.readnb(8);
 		a[n] = 0;
-		grptable[i] = texDb.groups[a].get();
-		if(grptable[i] == nullptr)
+		const auto git = texDb.groups.find(a);
+		grptable[i] = git != texDb.groups.end() ? git->second.get() : nullptr;
+		// (a terrain read without wkbai's generated transitions, the skirmish lobby's look at a
+		// level for its size and start markers, meets their groups in a wkbai map's file: its
+		// tiles keep no picture there, play test 18's crash on opening the lobby)
+		if (grptable[i] == nullptr && texDb.withGeneratedTransitions)
 			ferr("BCM file uses unknown texture group.");
 		delete[] a;
 	}
@@ -447,7 +451,7 @@ void Terrain::readBCM(const char * filename) {
 			int tr = br.readnb(2); int tx = br.readbit(); int tz = br.readbit();
 			TerrainTextureGroup *g = grptable[tg];
 			int id = idtable[ti];
-			TerrainTexture *tex = g->textures[id].get();
+			TerrainTexture *tex = g ? g->textures[id].get() : nullptr;
 			t->texture = tex;
 			t->rot = tr; t->xflip = tx; t->zflip = tz;
 			t->x = x; t->z = z;
