@@ -789,6 +789,13 @@ struct DiligentRenderer : DiligentGfx
 		dir = dir.substr(0, dir.find_last_of("\\/") + 1);
 		if (GetFileAttributesA((dir + "dxcompiler.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
 			return dir + "dxcompiler.dll";
+		const char* sdks[] = { "10.0.26100.0", "10.0.22621.0", "10.0.22000.0", "10.0.20348.0", "10.0.19041.0" };
+		for (const char* v : sdks) {
+			const std::string p = std::string("C:\\Program Files (x86)\\Windows Kits\\10\\bin\\") + v + "\\x64\\dxcompiler.dll";
+			if (GetFileAttributesA(p.c_str()) != INVALID_FILE_ATTRIBUTES)
+				return p;
+		}
+		return std::string();
 #else
 		// (beside the program; else Diligent compiles HLSL with glslang)
 		const char* base = SDL_GetBasePath();
@@ -804,13 +811,6 @@ struct DiligentRenderer : DiligentGfx
 		}
 		return std::string();
 #endif
-		const char* sdks[] = { "10.0.26100.0", "10.0.22621.0", "10.0.22000.0", "10.0.20348.0", "10.0.19041.0" };
-		for (const char* v : sdks) {
-			const std::string p = std::string("C:\\Program Files (x86)\\Windows Kits\\10\\bin\\") + v + "\\x64\\dxcompiler.dll";
-			if (GetFileAttributesA(p.c_str()) != INVALID_FILE_ATTRIBUTES)
-				return p;
-		}
-		return std::string();
 	}
 	// the GPU's frame time (g_gpuFrameMs): a timestamp at the start and the end of each frame,
 	// read back GPU_QUERY_FRAMES later, without waiting
