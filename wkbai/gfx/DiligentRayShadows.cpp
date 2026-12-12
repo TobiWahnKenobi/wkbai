@@ -60,6 +60,18 @@ using namespace Diligent;
 	"// (the user's play test 17 of 17.9, 2026-12-08, at 8:30-9:15 am in spring: \"Shadows flicker\n" \
 	"// along the coast\", dark streaks under shallow water and by a river). The higher of the tile's\n" \
 	"// two cuts at a point (-1e9 off the map): a ray starts no lower than that\n" \
+	"// the tile's cut as drawn and as the rays' triangles are (Terrain::tileCut02: on wkbai's own\n" \
+	"// maps, TerrainCuts(), along the diagonal that fits; else 1 3) and its height at f in the tile\n" \
+	"bool CutAlong02(float a, float b, float c, float d)\n" \
+	"{\n" \
+	"	return TerrainCuts() && abs(a - c) + 0.05 < abs(b - d);\n" \
+	"}\n" \
+	"float CutHeight(float a, float b, float c, float d, float2 f)\n" \
+	"{\n" \
+	"	if (CutAlong02(a, b, c, d))\n" \
+	"		return f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;\n" \
+	"	return f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);\n" \
+	"}\n" \
 	"float FlatTop(float2 xz)\n" \
 	"{\n" \
 	"	uint w, h;\n" \
@@ -71,6 +83,11 @@ using namespace Diligent;
 	"	float2 f = g - i;\n" \
 	"	float a = tHeights.Load(int3(i, 0)), b = tHeights.Load(int3(i + int2(1, 0), 0));\n" \
 	"	float c = tHeights.Load(int3(i + int2(1, 1), 0)), d = tHeights.Load(int3(i + int2(0, 1), 0));\n" \
+	"	// (wkbai's own maps: the cut the triangles have; a diagonal cliff's lower half had started its\n" \
+	"	// rays on the higher cut, on the cliff's top: lit teeth along every cut cliff, the user's play\n" \
+	"	// test 18 of 17.9, 2026-12-11)\n" \
+	"	if (TerrainCuts())\n" \
+	"		return CutHeight(a, b, c, d, f);\n" \
 	"	float cut02 = f.x >= f.y ? a + (b - a) * f.x + (c - b) * f.y : a + (d - a) * f.y + (c - d) * f.x;\n" \
 	"	float cut13 = f.x + f.y <= 1 ? a + (b - a) * f.x + (d - a) * f.y : c + (d - c) * (1 - f.x) + (b - c) * (1 - f.y);\n" \
 	"	return max(cut02, cut13);\n" \
@@ -83,6 +100,19 @@ using namespace Diligent;
 	"	const float s = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);\n" \
 	"	return clamp(s, min(b, c), max(b, c));\n" \
 	"}\n" \
+	"// how much the drawn ground keeps to the tiles' flat triangles at a vertex (Terrain::cornerCutVertex):\n" \
+	"// the most twisted of the four tiles round it (v: the vertex in the 4 x 4 block H, 1 or 2 each way)\n" \
+	"float CutWeightAt(float H[4][4], int vx, int vz)\n" \
+	"{\n" \
+	"	float wgt = 0;\n" \
+	"	[unroll] for (int tz = vz - 1; tz <= vz; tz++)\n" \
+	"		[unroll] for (int tx = vx - 1; tx <= vx; tx++) {\n" \
+	"			const float twist = abs(H[tz][tx] + H[tz + 1][tx + 1] - H[tz][tx + 1] - H[tz + 1][tx]);\n" \
+	"			const float t = saturate((twist - 1.5) / 2.5);\n" \
+	"			wgt = max(wgt, t * t * (3 - 2 * t));\n" \
+	"		}\n" \
+	"	return wgt;\n" \
+	"}\n" \
 	"float SmoothGround(float2 xz, out bool ok)\n" \
 	"{\n" \
 	"	uint w, h;\n" \
@@ -93,12 +123,25 @@ using namespace Diligent;
 	"	if (!ok)\n" \
 	"		return 0;\n" \
 	"	float2 f = g - i;\n" \
+	"	float H[4][4];\n" \
+	"	[unroll] for (int z = 0; z < 4; z++)\n" \
+	"		[unroll] for (int x = 0; x < 4; x++)\n" \
+	"			H[z][x] = tHeights.Load(int3(i.x - 1 + x, i.y - 1 + z, 0));\n" \
 	"	float r[4];\n" \
-	"	[unroll] for (int k = 0; k < 4; k++) {\n" \
-	"		int z = i.y - 1 + k;\n" \
-	"		r[k] = CatmullRomH(tHeights.Load(int3(i.x - 1, z, 0)), tHeights.Load(int3(i.x, z, 0)), tHeights.Load(int3(i.x + 1, z, 0)), tHeights.Load(int3(i.x + 2, z, 0)), f.x);\n" \
+	"	[unroll] for (int k = 0; k < 4; k++)\n" \
+	"		r[k] = CatmullRomH(H[k][0], H[k][1], H[k][2], H[k][3], f.x);\n" \
+	"	float s = CatmullRomH(r[0], r[1], r[2], r[3], f.y);\n" \
+	"	// wkbai's own maps: a diagonal cliff drawn as the tiles' flat triangles, not the spline (the\n" \
+	"	// terrain renderer's SmoothHeight): the spline's staircase along the grid had decided the\n" \
+	"	// rays at every cut cliff, its shadow on the ground below in square teeth (the user's play\n" \
+	"	// test 18 of 17.9, 2026-12-11)\n" \
+	"	if (TerrainCuts()) {\n" \
+	"		const float w00 = CutWeightAt(H, 1, 1), w10 = CutWeightAt(H, 2, 1), w01 = CutWeightAt(H, 1, 2), w11 = CutWeightAt(H, 2, 2);\n" \
+	"		const float cw = lerp(lerp(w00, w10, f.x), lerp(w01, w11, f.x), f.y);\n" \
+	"		if (cw > 0)\n" \
+	"			s += (CutHeight(H[1][1], H[1][2], H[2][2], H[2][1], f) - s) * cw;\n" \
 	"	}\n" \
-	"	return CatmullRomH(r[0], r[1], r[2], r[3], f.y);\n" \
+	"	return s;\n" \
 	"}\n" \
 	"\n" \
 	"// Whether the ground blocks a shadow ray. The rays' terrain is the tiles' flat triangles (FlatTop),\n" \
@@ -146,7 +189,9 @@ cbuffer RtBuffer
 	float4 Texel;        // 1 / width, 1 / height, the frame (the jitter), the sun's angular radius
 	float4 SunDir;       // towards the sun, w: the map edge in tiles + 1 (0: no terrain heights)
 	float4x4 InverseView; // view -> world (row vectors)
+	float4 RtTerrain;     // x: wkbai's own map, its tiles cut along the diagonal that fits (Terrain::adaptiveDiagonals)
 };
+bool TerrainCuts() { return RtTerrain.x != 0; }
 
 // the renderers' fog (renderer_diligent.cpp writeFogBuffer): the shadows fade with it, as the
 // composite darkens the fogged colour (the terrain far beyond the map's edge is all fog)
@@ -277,8 +322,8 @@ float PS(VS_OUTPUT input) : SV_Target
 	RayDesc ray;
 	ray.Origin = p + n * off;
 	// (at least on the rays' own terrain, FlatTop: a point on the ground in a hollow lies under it)
-	if (SunDir.w > 0)
-		ray.Origin.y = max(ray.Origin.y, FlatTop(p.xz) + off);
+	// (the rays' terrain is the drawn surface, setTerrain: a point on the ground is on it; the
+	// tiles' flat triangles had needed the start raised to the higher of their two cuts)
 	ray.TMin = 0.01;
 	ray.Direction = dir;
 	ray.TMax = 2000; // the terrain's long shadows at a low sun
@@ -323,8 +368,9 @@ cbuffer ReflectBuffer
 	float4 ZTerms;   // the projection's m22, m32 (view z = m32 / (depth - m22))
 	float4 Fallback; // the silhouette's colour
 	float4 SunDir;   // towards the sun, w: the map edge in tiles + 1 (0: no terrain heights)
-	float4 SunDisc;  // x: the frame (the jitter), y: the sun's angular radius
+	float4 SunDisc;  // x: the frame (the jitter), y: the sun's angular radius, z: the tiles' adaptive cuts (TerrainCuts)
 };
+bool TerrainCuts() { return SunDisc.z != 0; }
 
 struct VS_OUTPUT
 {
@@ -397,12 +443,30 @@ PS_OUTPUT PS(VS_OUTPUT input)
 		any = true;
 		t = rq2.CommittedRayT();
 	}
+	// past the models and trees: the terrain (the tiles' triangles, mask 0x02), out to 3 km. The
+	// screen-space reflections stop a few hundred metres out: a mountain behind a lake had not
+	// shown in it at all, the lake the sky's blue (the user's play test 18 of 17.9, 2026-12-11:
+	// "Why is the mountain not reflected in the water?"). Its colour from the frame where it is
+	// on the screen; off the screen or hidden there, nothing (the screen-space ray and the sky)
+	bool ground = false;
+	if (!any) {
+		RayDesc rg = ray;
+		rg.TMax = 3000;
+		RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> gq;
+		gq.TraceRayInline(tlas2, RAY_FLAG_NONE, 0x02, rg);
+		gq.Proceed();
+		if (gq.CommittedStatus() == COMMITTED_TRIANGLE_HIT) {
+			any = ground = true;
+			t = gq.CommittedRayT();
+		}
+	}
 	if (!any) {
 		o.Colour = float4(0, 0, 0, 0);
 		return o;
 	}
 	float3 hit = ray.Origin + r * t;
 	float3 colour = Fallback.rgb;
+	float seen = 0; // (the terrain's: how much of it the frame shows)
 	float4 clip = mul(float4(hit, 1), Transform);
 	if (clip.w > 0.05) {
 		float2 uv = clip.xy / clip.w * float2(0.5, -0.5) + 0.5;
@@ -413,9 +477,14 @@ PS_OUTPUT PS(VS_OUTPUT input)
 			float same = abs(sceneZ - clip.w) < 1.5 + clip.w * 0.03 ? 1 : 0.35;
 			float2 edge = min(uv, 1 - uv);
 			colour = lerp(Fallback.rgb, tScene.SampleLevel(sLinear, uv, 0).rgb, same * saturate(min(edge.x, edge.y) * 16));
+			// (the terrain: only where the frame shows that point, the far side of a hill hidden;
+			// the depth's test relative, the distances long)
+			seen = (abs(sceneZ - clip.w) < 2 + clip.w * 0.04 ? 1 : 0) * saturate(min(edge.x, edge.y) * 16);
+			if (ground)
+				colour = tScene.SampleLevel(sLinear, uv, 0).rgb;
 		}
 	}
-	o.Colour = float4(colour, saturate((Camera.w - t) / (Camera.w * 0.3)));
+	o.Colour = ground ? float4(colour, seen * saturate((3000 - t) / 900)) : float4(colour, saturate((Camera.w - t) / (Camera.w * 0.3)));
 	return o;
 }
 )---";
@@ -484,7 +553,7 @@ DiligentRayShadows::DiligentRayShadows(IRenderDevice* device) : device(device)
 	maker = new Maker(device);
 	BufferDesc cb;
 	cb.Name = "Ray-traced shadows";
-	cb.Size = 112;
+	cb.Size = 128;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1509,6 +1578,7 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		terrainKey = nullptr;
 		return;
 	}
+	terrainAdaptive = terrain->adaptiveDiagonals;
 	if (terrain == terrainKey && version == terrainVersion && terrainBlas)
 		return;
 	// only the heights changed (a building levelled its ground): the positions copied into the
@@ -1524,10 +1594,18 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 	structuresChanged = true;
 	// (in place it keeps its address: the still structure told to build again with it)
 	stillTerrain = nullptr;
-	// the vertices as the terrain renderer places them: (x - edge, z - edge) tiles of 5 units
+	// The rays' terrain is the surface as drawn (Terrain::getSmoothHeight: the spline through the
+	// vertex heights, held to the tiles' flat triangles at a diagonal cliff), RT_TERRAIN_SUB x
+	// RT_TERRAIN_SUB quads a tile, each cut along the diagonal that fits. The tiles' own flat
+	// triangles had cast the shadows: a cut cliff's top a zigzag of them, its shadow on the sand
+	// and the sea below in square teeth, and where the drawn ground stood over a notch of them
+	// a ray went through, a thin cliff's long shadow broken into pieces (the user's play test 18
+	// of 17.9, 2026-12-11: "Why do the shadows have gaps?", "Lots of shadow problems")
+	const int S = RT_TERRAIN_SUB;
 	const int w = terrain->width, h = terrain->height;
-	const uint32_t vertexCount = (uint32_t)(w + 1) * (h + 1);
-	const uint32_t primitives = (uint32_t)w * h * 2;
+	const int sw = w * S, sh = h * S;
+	const uint32_t vertexCount = (uint32_t)(sw + 1) * (sh + 1);
+	const uint32_t primitives = (uint32_t)sw * sh * 2;
 	auto buildTerrain = [&](bool update) {
 		const Uint64 need = update ? terrainBlas->GetScratchBufferSizes().Update : terrainBlas->GetScratchBufferSizes().Build;
 		if (!scratch || scratch->GetDesc().Size < need) {
@@ -1560,54 +1638,59 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		ba.Update = update;
 		ctx->BuildBLAS(ba);
 	};
-	// a tile's two triangles as the terrain renderer cuts it (Terrain::tileCut02: on wkbai's own
-	// maps along the diagonal that fits, else 0 3 1, 1 3 2), clockwise seen from above
-	auto tileIndices = [&](int x, int z, uint32_t* out) {
-		const uint32_t c0 = z * (w + 1) + x, c1 = c0 + 1, c3 = c0 + (w + 1), c2 = c3 + 1;
-		const bool cut02 = terrain->tileCut02(x, z);
+	// a sub-vertex's place and drawn height (sub-grid units: x / S tiles)
+	auto place = [&](int x, int z, float* p) {
+		p[0] = (x / (float)S - terrain->edge) * 5.0f;
+		p[2] = (z / (float)S - terrain->edge) * 5.0f;
+		p[1] = terrain->getSmoothHeight(p[0], p[2]);
+		terrainHeights[(size_t)z * (sw + 1) + x] = p[1];
+	};
+	// a quad's two triangles, cut along the diagonal that fits its drawn corners (as
+	// Terrain::CutAlong02), clockwise seen from above
+	auto quadIndices = [&](int x, int z, uint32_t* out) {
+		const uint32_t c0 = z * (sw + 1) + x, c1 = c0 + 1, c3 = c0 + (sw + 1), c2 = c3 + 1;
+		const bool cut02 = Terrain::CutAlong02(terrainHeights[c0], terrainHeights[c1], terrainHeights[c2], terrainHeights[c3]);
 		const uint32_t k02[6] = { c0, c3, c2, c0, c2, c1 }, k13[6] = { c0, c3, c1, c1, c3, c2 };
 		for (int k = 0; k < 6; k++)
 			out[k] = cut02 ? k02[k] : k13[k];
 		return cut02;
 	};
-	// the tiles x0-x1, z0-z1 whose cut changed with the heights: their indices written again
-	// (a refit keeps the triangles: with one changed, the structure is built anew)
+	// the quads x0-x1, z0-z1 (sub-grid) whose cut changed with the heights: their indices
+	// written again (a refit keeps the triangles: with one changed, the structure is built anew)
 	auto recut = [&](int x0, int z0, int x1, int z1) {
-		if (!terrain->adaptiveDiagonals || terrainCuts.size() != (size_t)w * h)
+		if (terrainCuts.size() != (size_t)sw * sh)
 			return false;
 		bool any = false;
-		for (int z = std::max(z0, 0); z <= std::min(z1, h - 1); z++)
-			for (int x = std::max(x0, 0); x <= std::min(x1, w - 1); x++) {
-				const size_t t = (size_t)z * w + x;
-				if ((uint8_t)terrain->tileCut02(x, z) == terrainCuts[t])
-					continue;
+		for (int z = std::max(z0, 0); z <= std::min(z1, sh - 1); z++)
+			for (int x = std::max(x0, 0); x <= std::min(x1, sw - 1); x++) {
+				const size_t t = (size_t)z * sw + x;
 				uint32_t idx[6];
-				terrainCuts[t] = (uint8_t)tileIndices(x, z, idx);
+				const bool cut = quadIndices(x, z, idx);
+				if ((uint8_t)cut == terrainCuts[t])
+					continue;
+				terrainCuts[t] = (uint8_t)cut;
 				ctx->UpdateBuffer(terrainIndices, t * 24, 24, idx, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 				any = true;
 			}
 		return any;
 	};
-	// a few tiles levelled: their rows' part copied, the structure refitted (its boxes moved,
+	// a few tiles levelled: the drawn surface over them and two tiles round (the spline reaches
+	// that far) placed again, their rows' part copied, the structure refitted (its boxes moved,
 	// none of its tree made again)
 	if (inPlace && rects && !rects->empty()) {
 		bool recutAny = false;
 		std::vector<float> row;
 		for (const std::array<int, 4>& rect : *rects) {
-			const int x0 = std::max(rect[0], 0), z0 = std::max(rect[1], 0), x1 = std::min(rect[2], w), z1 = std::min(rect[3], h);
+			const int x0 = std::max(rect[0] - 2, 0) * S, z0 = std::max(rect[1] - 2, 0) * S;
+			const int x1 = std::min(rect[2] + 2, w) * S, z1 = std::min(rect[3] + 2, h) * S;
 			if (x1 < x0 || z1 < z0)
 				continue;
 			row.resize((size_t)(x1 - x0 + 1) * 3);
 			for (int z = z0; z <= z1; z++) {
-				for (int x = x0; x <= x1; x++) {
-					float* p = &row[(size_t)(x - x0) * 3];
-					p[0] = (x - terrain->edge) * 5.0f;
-					p[1] = terrain->getVertex(x, z);
-					p[2] = (z - terrain->edge) * 5.0f;
-				}
-				ctx->UpdateBuffer(terrainVertices, ((Uint64)z * (w + 1) + x0) * 12, row.size() * 4, row.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				for (int x = x0; x <= x1; x++)
+					place(x, z, &row[(size_t)(x - x0) * 3]);
+				ctx->UpdateBuffer(terrainVertices, ((Uint64)z * (sw + 1) + x0) * 12, row.size() * 4, row.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			}
-			// (a vertex's height moves the cuts of the four tiles round it)
 			recutAny = recut(x0 - 1, z0 - 1, x1, z1) || recutAny;
 		}
 		if (recutAny)
@@ -1617,33 +1700,35 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 			terrainRefits = 0; // (now and then a full build: a refit's boxes only grow looser)
 		return;
 	}
+	terrainHeights.assign(vertexCount, 0.0f);
 	std::vector<float> positions((size_t)vertexCount * 3);
-	for (int z = 0; z <= h; z++)
-		for (int x = 0; x <= w; x++) {
-			float* p = &positions[((size_t)z * (w + 1) + x) * 3];
-			p[0] = (x - terrain->edge) * 5.0f;
-			p[1] = terrain->getVertex(x, z);
-			p[2] = (z - terrain->edge) * 5.0f;
-		}
+	{
+		// (a million sub-vertices and more on a large map, each a spline of sixteen: in threads)
+		const unsigned threads = std::max(1u, std::min(16u, std::thread::hardware_concurrency()));
+		std::vector<std::thread> pool;
+		for (unsigned t = 0; t < threads; t++)
+			pool.emplace_back([&, t]() {
+				for (int z = (int)t; z <= sh; z += (int)threads)
+					for (int x = 0; x <= sw; x++)
+						place(x, z, &positions[((size_t)z * (sw + 1) + x) * 3]);
+			});
+		for (auto& th : pool)
+			th.join();
+	}
 	if (inPlace) {
 		ctx->UpdateBuffer(terrainVertices, 0, positions.size() * 4, positions.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		recut(0, 0, w - 1, h - 1);
+		recut(0, 0, sw - 1, sh - 1);
 		buildTerrain(false);
 		terrainRefits = 0;
 		return;
 	}
 	terrainW = w;
 	terrainH = h;
-	// per tile its corners 0 (x, z), 1 (x + 1, z), 2 (x + 1, z + 1), 3 (x, z + 1) as the terrain
-	// renderer cuts them (tileIndices): clockwise seen from above, so the upper side is the front
-	std::vector<uint32_t> indices((size_t)w * h * 6);
-	terrainCuts.assign(terrain->adaptiveDiagonals ? (size_t)w * h : 0, 0);
-	for (int z = 0; z < h; z++)
-		for (int x = 0; x < w; x++) {
-			const bool cut02 = tileIndices(x, z, &indices[((size_t)z * w + x) * 6]);
-			if (terrain->adaptiveDiagonals)
-				terrainCuts[(size_t)z * w + x] = (uint8_t)cut02;
-		}
+	std::vector<uint32_t> indices((size_t)sw * sh * 6);
+	terrainCuts.assign((size_t)sw * sh, 0);
+	for (int z = 0; z < sh; z++)
+		for (int x = 0; x < sw; x++)
+			terrainCuts[(size_t)z * sw + x] = (uint8_t)quadIndices(x, z, &indices[((size_t)z * sw + x) * 6]);
 	auto make = [&](const char* name, const void* data, uint64_t bytes, RefCntAutoPtr<IBuffer>& buffer, USAGE usage) {
 		BufferDesc bd;
 		bd.Name = name;
@@ -1654,10 +1739,9 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		buffer.Release();
 		device->CreateBuffer(bd, &init, &buffer);
 	};
-	// (the vertices updatable: the heights change in play)
+	// (both updatable: the heights change in play, and the quads' cuts with them)
 	make("Ray tracing: terrain vertices", positions.data(), positions.size() * 4, terrainVertices, USAGE_DEFAULT);
-	// (wkbai's own maps: the cuts follow the heights, so the indices are written again: recut)
-	make("Ray tracing: terrain indices", indices.data(), indices.size() * 4, terrainIndices, terrain->adaptiveDiagonals ? USAGE_DEFAULT : USAGE_IMMUTABLE);
+	make("Ray tracing: terrain indices", indices.data(), indices.size() * 4, terrainIndices, USAGE_DEFAULT);
 	if (!terrainVertices || !terrainIndices || indices.empty())
 		return;
 	BLASTriangleDesc d;
@@ -1677,7 +1761,7 @@ void DiligentRayShadows::setTerrain(IDeviceContext* ctx, const Terrain* terrain,
 		return;
 	buildTerrain(false);
 	terrainRefits = 0;
-	printf("Ray-traced shadows: terrain %d x %d tiles\n", w, h);
+	printf("Ray-traced shadows: terrain %d x %d tiles, the drawn surface %d x %d a tile\n", w, h, S, S);
 }
 
 void DiligentRayShadows::uploadAlpha(IDeviceContext* ctx)
@@ -1767,6 +1851,8 @@ ITextureView* DiligentRayShadows::renderMask(IDeviceContext* ctx, ITexture* dept
 	memcpy(f, head, sizeof(head));
 	const Matrix t = inverseView.getTranspose();
 	memcpy(f + 12, &t, sizeof(Matrix));
+	f[28] = terrainAdaptive ? 1.0f : 0.0f;
+	f[29] = f[30] = f[31] = 0.0f;
 	ctx->UnmapBuffer(constants, MAP_WRITE);
 	ITextureView* rtv = mask->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
 	ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
@@ -1901,7 +1987,7 @@ ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBu
 		projZ22, projZ32, 0, 0,
 		fallback[0], fallback[1], fallback[2], 0,
 		lastSun.x, lastSun.y, lastSun.z, lastHeights ? lastEdge + 1.0f : 0.0f,
-		(float)(lastFrame % 64), 0.0093f, 0, 0, // (as the shadow mask's sun disc)
+		(float)(lastFrame % 64), 0.0093f, terrainAdaptive ? 1.0f : 0.0f, 0, // (as the shadow mask's sun disc)
 	};
 	memcpy(mapped, data, sizeof(data));
 	ctx->UnmapBuffer(reflectConstants, MAP_WRITE);

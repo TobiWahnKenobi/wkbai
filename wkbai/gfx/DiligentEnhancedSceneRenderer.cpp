@@ -795,6 +795,12 @@ float3 LeafThrough(VS_OUTPUT input, float3 n, float3 v, float3 albedo, float sun
 	const float share = TransmissionShare(input);
 	if (share <= 0)
 		return float3(0, 0, 0);
+	// (from about 50 m out the crown's own shadow, the ray-traced mask's inside it, no longer
+	// resolves: every leaf of a far tree counted as in the sun, and the light through them lit
+	// whole crowns a neon lime and orange from some 60-100 m on, the near trees dark (the user's
+	// play test 18 of 17.9, 2026-12-11: "Overly bright near/far trees"). There a crown's mean:
+	// about a third of its leaves in the sun)
+	sunShade = lerp(sunShade, min(sunShade, 0.35), saturate((distance(input.WorldPos, FogCamera.xyz) - 50) / 60));
 	const float3 l = normalize(SunDirection);
 	// (looking towards the sun through the crown the most, but each leaf card by its own angle
 	// to the sun: with the view's term alone the whole crown had glowed alike)

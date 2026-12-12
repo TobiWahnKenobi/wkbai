@@ -952,8 +952,32 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		// than the sky moved, a texel of the bend at a time: fingerprint stripes in rectangular
 		// patches (the moire), at every distance
 		float2 dpx = ddx(p), dpy = ddy(p);
-		float wAng = HighNoise(p + styleShift, 16000, max(fp, 1000));
-		float wFib = HighNoise(p, 14000, max(fp * 4, 440));
+		float wAng = HighNoiseSmooth(p + styleShift, 16000, max(fp, 1000));
+		// the bend's slope over the sky (radians a unit, as ang below): a smear's taps lie up to
+		// 3 km along the bent wind, and where the bend turns faster than 1 / that the taps far
+		// along swing through the noise faster than the sky moves and the streaks fold into thin
+		// contour lines (the user's play test 18 of 17.9, 2026-12-11, in the drought's sky: "there is
+		// still moire in the cirrus clouds"); there the bend takes less of it (angK, by the smear's
+		// length below). (Smooth texel weights, as the ripples' bend: bilinear's kinks folded too)
+		float gAngLen;
+		{
+			const float e = max(fp, 1000) * 0.5;
+			const float2 g = float2(HighNoiseSmooth(p + styleShift + float2(e, 0), 16000, max(fp, 1000)) - HighNoiseSmooth(p + styleShift - float2(e, 0), 16000, max(fp, 1000)),
+				HighNoiseSmooth(p + styleShift + float2(0, e), 16000, max(fp, 1000)) - HighNoiseSmooth(p + styleShift - float2(0, e), 16000, max(fp, 1000))) * (1.8 / (2 * e));
+			gAngLen = length(g) + 1e-9;
+		}
+		float wFib = HighNoiseSmooth(p, 14000, max(fp * 4, 440));
+		// the sway's slope (units of sway a unit): the fibres run along f.y (across the wind plus
+		// the sway, 1000 units of it), and where the sway's slope passed 1 / 1000 their lines closed
+		// into loops, contour rings in the thin cirrus (the user's play test 18 of 17.9, 2026-12-11,
+		// the drought's sky: "there is still moire in the cirrus clouds"); there less sway (fibK)
+		float fibK;
+		{
+			const float e = max(fp * 4, 440) * 0.5;
+			const float2 g = float2(HighNoiseSmooth(p + float2(e, 0), 14000, max(fp * 4, 440)) - HighNoiseSmooth(p - float2(e, 0), 14000, max(fp * 4, 440)),
+				HighNoiseSmooth(p + float2(0, e), 14000, max(fp * 4, 440)) - HighNoiseSmooth(p - float2(0, e), 14000, max(fp * 4, 440))) * (1000 / (2 * e));
+			fibK = min(1, 0.45 / (length(g) + 1e-6));
+		}
 		float wRip = HighNoiseSmooth(p + 500, 3000, max(fp * 4, 188));
 		// the ripples' bend's slope over the sky (cycles a unit, as the bend below: 2 cycles), from
 		// a texel's distance either side: where it comes near the waves' own (1 / wavelength) the
@@ -968,7 +992,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		const float3 rippleK = min(1, 0.5 / (float3(140, 230, 320) * gRipLen));
 		float lamN = HighNoise(p + 8100, 20000, fp);
 		float2 dAng = float2(ddx(wAng), ddy(wAng)) * 1.8;
-		float2 dFib = float2(ddx(wFib), ddy(wFib)) * 1000;
+		float2 dFib = float2(ddx(wFib), ddy(wFib)) * (1000 * fibK);
 		float2 dRip = float2(ddx(wRip), ddy(wRip)) * 2;
 		// (the cirrus' fields twice as large, their edges fading out over three times as far: the
 		// fields had been small patches ending abruptly, the user, 2026-12-08: "cirrus cloud
@@ -991,6 +1015,11 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// (twice as long and as large as at first: the user's reference skies of 2026-12-08 show
 			// long bands right across the sky, not tufts; the anisotropic taps keep them smooth)
 			float L = lerp(lerp(1600, 2200, types.x), 3000, types.y); // (a tuft 1-2 km at 8 km up: here 1600)
+			// (the bend where it would fold the smear: at most a third of a radian over its length)
+			const float angK = min(1, 0.35 / (L * gAngLen));
+			dir = float2(wind.x * cos(ang * angK) - wind.y * sin(ang * angK), wind.x * sin(ang * angK) + wind.y * cos(ang * angK));
+			perp = float2(-dir.y, dir.x);
+			dAng *= angK;
 			float asym = types.x;
 			float hookSide = HighHash(floor((p + styleShift) / 9000)) > 0.5 ? 1 : -1;
 			float hook = types.x * 0.3 * hookSide;
@@ -1024,7 +1053,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// (swayed by up to 500 units, from the sway's broad octaves: by 1300 from its fine ones
 			// the sway's slope passed the fibres' own and folded them into fingerprint loops, and in
 			// a warp texel they ran several times as dense as the footprint says)
-			float2 f = float2(dot(p, wind), dot(p, across) + (wFib - 0.5) * 1000);
+			float2 f = float2(dot(p, wind), dot(p, across) + (wFib - 0.5) * 1000 * fibK);
 			float2 fx = float2(dot(dpx, wind), dot(dpx, across) + dFib.x);
 			float2 fy = float2(dot(dpy, wind), dot(dpy, across) + dFib.y);
 			const float2 s1 = float2(1.0 / 3000, 1.0 / 60), s2 = float2(1.0 / 9000, 1.0 / 190);
@@ -1194,10 +1223,15 @@ Texture2D atmMultiScatter;
 // exposure, the multiple scattering's added light taken back (the noon sky as before).
 static const float ATM_DAY = 0.6, ATM_ADAPT = 1.0, ATM_MAX_GAIN = 80;
 static const float ATM_EXP_Y[13] = { -0.0872, -0.0698, -0.0523, -0.0349, -0.0175, 0, 0.0175, 0.0349, 0.0872, 0.1736, 0.342, 0.5, 0.866 };
-static const float ATM_EXP_L[13] = { 6.31, 4.98, 4.07, 3.36, 2.67, 2.157, 1.768, 1.488, 0.993, 0.652, 0.389, 0.255, 0 };
+// (by day held at the 5 degrees' exposure, 1.6 instead of falling to 0.6 at noon: the day's
+// sky had stood a deep navy overhead, "compared to a real sky too dark", the user's play test 18
+// of 17.9, 2026-12-11; dawn and dusk, approved, as they were)
+static const float ATM_EXP_L[13] = { 6.31, 4.98, 4.07, 3.36, 2.67, 2.157, 1.768, 1.488, 0.993, 1.0, 1.0, 1.0, 1.0 };
 float AtmExposure(float sy)
 {
-	float l = sy <= ATM_EXP_Y[0] ? ATM_EXP_L[0] : 0;
+	// (over the table's top, 60 degrees: its last value; it had been 0 there, the summer noon's
+	// sky at the old dim exposure whatever the table said)
+	float l = sy <= ATM_EXP_Y[0] ? ATM_EXP_L[0] : ATM_EXP_L[12];
 	[unroll] for (int i = 0; i < 12; i++)
 		if (sy > ATM_EXP_Y[i] && sy <= ATM_EXP_Y[i + 1])
 			l = lerp(ATM_EXP_L[i], ATM_EXP_L[i + 1], (sy - ATM_EXP_Y[i]) / (ATM_EXP_Y[i + 1] - ATM_EXP_Y[i]));
@@ -1283,6 +1317,13 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	}
 	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
 	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
+	// by day a blinding core round the disc and a strong glow a few degrees out (the bloom spreads
+	// it): the sun had been a plain white disc no brighter than the lit cloud tops at noon, "midday
+	// the sun is the brightest thing there is" (the user's play test 18 of 17.9, 2026-12-11); none
+	// with the sun low (dawn and dusk as approved)
+	const float day = smoothstep(0.17, 0.45, sun.y);
+	if (day > 0)
+		c += trans * day * (pow(saturate(mu), 6000) * 6 + pow(saturate(mu), 600) * 0.9 + pow(saturate(mu), 80) * 0.12);
 	return 1 - exp(-c * 1.2);
 }
 
@@ -1660,9 +1701,9 @@ static void AtmMultiScatterAt(float h, float mu, float out[3])
 static float AtmExposureCpu(float sy)
 {
 	static const float Y[13] = { -0.0872f, -0.0698f, -0.0523f, -0.0349f, -0.0175f, 0, 0.0175f, 0.0349f, 0.0872f, 0.1736f, 0.342f, 0.5f, 0.866f };
-	static const float L[13] = { 6.31f, 4.98f, 4.07f, 3.36f, 2.67f, 2.157f, 1.768f, 1.488f, 0.993f, 0.652f, 0.389f, 0.255f, 0 };
+	static const float L[13] = { 6.31f, 4.98f, 4.07f, 3.36f, 2.67f, 2.157f, 1.768f, 1.488f, 0.993f, 1.0f, 1.0f, 1.0f, 1.0f }; // (as ATM_EXP_L)
 	const float DAY = 0.6f, ADAPT = 1.0f, MAX_GAIN = 80;
-	float l = sy <= Y[0] ? L[0] : 0;
+	float l = sy <= Y[0] ? L[0] : L[12]; // (over the top: its last value, as the shader's)
 	for (int i = 0; i < 12; i++)
 		if (sy > Y[i] && sy <= Y[i + 1])
 			l = L[i] + (L[i + 1] - L[i]) * (sy - Y[i]) / (Y[i + 1] - Y[i]);
