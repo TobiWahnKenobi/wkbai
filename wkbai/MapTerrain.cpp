@@ -3563,6 +3563,43 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 			}
 		}
+		// A river running out of a lake keeps a channel the lake still reaches in a drought: its bed
+		// from 40 m inside the lake down its course while its water stands at the lake's level, within
+		// its half width, no higher than 1.3 m under the lake (the dry spell sinks a lake up to 1.2 m).
+		// At the sill's 0.45 m the lake had drawn back from the river's head, 30 m of dry sand between
+		// the lake and the river's first pools: the user's play test 18 of 17.9, 2026-12-12, heatwave
+		// at -0.8 m, river-upper's outlet: "Trickle line is missing here. Why?"
+		int outletDry = 0;
+		{
+			std::vector<float> levels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(levels.begin(), levels.end(), L) == levels.end()) levels.push_back(L);
+			for (const WetWay& ww : wetWays) {
+				if (ww.c.size() < 3 || ww.level.size() < 3) continue;
+				float L = -1e30f;
+				for (float lv : levels)
+					if (std::abs(ww.level[0] - lv) < 0.05f) L = lv;
+				if (L <= -1e29f) continue;
+				const float floorL = L - 1.3f, hw = ww.width * 0.5f;
+				std::vector<V2> path;
+				const V2 back = Norm(ww.c[0] - ww.c[1]);
+				for (int s = 40; s > 0; s -= 2) path.push_back(ww.c[0] + back * (float)s);
+				for (size_t i = 0; i < ww.c.size() && i < ww.level.size() && ww.level[i] >= L - 0.3f; i++) path.push_back(ww.c[i]);
+				for (size_t i = 0; i < path.size(); i++) {
+					const V2 at = path[i];
+					const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z));
+					const int r0 = (int)std::ceil(hw / 5.0f) + 1;
+					for (int dz = -r0; dz <= r0; dz++)
+						for (int dx = -r0; dx <= r0; dx++) {
+							const int x = ax + dx, z = az + dz;
+							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh() || Len(m.pos(x, z) - at) > hw) continue;
+							float& h = g.at(x, z);
+							if (h > floorL && h - floorL <= 3.0f) { h = floorL; outletDry++; }
+						}
+				}
+			}
+		}
+		if (outletDry) printf("Terrain: lake outlets' drought channels %d corners\n", outletDry);
 		// Play test 17 (the ebb session's flood 2 and heat 4 spots). (a) A lake's bank graded into a
 		// beach: the land beside a lake (not the sea) no higher than 0.15 m over the level plus 0.2-0.4 m
 		// a metre from its nearest lake corner (a noise). A 4 m bank had stood one tile from the

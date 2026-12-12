@@ -805,6 +805,30 @@ namespace {
 					for (int ox = -2; ox <= 2; ox++) { s += H_(x + ox, z + oz); n++; }
 				curv[(size_t)z * gw + x] = H_(x, z) - s / n;
 			}
+		// a cliff drawn along a tile's diagonal (Terrain::tileCut02 on wkbai's own maps): its four
+		// corners take its whole steepness, so the tile is a cliff picture all over. By the mean of the
+		// four tiles round them, its corners on the flat ground above and below had stayed grass or
+		// sand, and the tile a transition whose grass lay up the cut face and in triangles at its foot,
+		// saw-toothed along the cliff (the user's play test 18 of 17.9, 2026-12-12, the west sea cliffs)
+		// (the cuts as the game makes them, MapFolder::AdaptiveDiagonalsOf: the compile's terrain
+		// has no adaptiveDiagonals set yet)
+		const json hj = mapJson.value("heights", json::object());
+		const std::string split = hj.is_object() ? hj.value("split", std::string()) : std::string();
+		if (t.adaptiveDiagonals || split == "auto" || (split != "fixed" && !mapJson.contains("source"))) {
+			const float lim = TILE * dm::tan(45.0f * 3.14159265f / 180.0f);
+			for (int z = 0; z < H; z++)
+				for (int x = 0; x < W; x++) {
+					const float a = H_(x, z), b = H_(x + 1, z), c = H_(x + 1, z + 1), d = H_(x, z + 1);
+					const float spread = std::max({ a, b, c, d }) - std::min({ a, b, c, d });
+					if (spread <= lim || Terrain::TileRise(a, b, c, d, true) >= spread * 0.75f)
+						continue; // (not steep, or not cut: its own slope as before)
+					const float deg = dm::atan(spread / TILE) * 180.0f / 3.14159265f;
+					for (int k = 0; k < 4; k++) {
+						float& sl = slope[(size_t)(z + (k >> 1)) * gw + x + (k & 1)];
+						sl = std::max(sl, deg);
+					}
+				}
+		}
 		// water: vertices at a tile full of water
 		wet.assign(NV, 0);
 		for (int z = 0; z < H; z++)
