@@ -45,6 +45,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float FogPadding;
 	float4 FogCamera;
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog;
@@ -168,11 +170,34 @@ float FarGroundShare(float3 world)
 }
 
 
+// The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
+// at 1: a channel over 1 was cut off alone, so a bright colour lost its hue and its saturation
+// (a sunlit roof or a glint went yellow-white, a bright blue cyan-grey). Here the brightest
+// channel rolls off over a shoulder from 0.85 (slope 1 there, towards 1) and the others are
+// scaled with it, so the hue and the saturation stay; only far over white (a fire's heart, the
+// sun's glint) does the colour go on towards white, as on film. Off: the clipping as before.
+// (wkbai's own curve, no outside code.)
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	const float K = 0.85;
+	if (m <= K)
+		return c;
+	const float x = m - K;
+	const float mm = K + x / (1 + x / (1 - K));
+	const float3 r = c * (mm / m);
+	const float w = saturate((m - 1.25) / 2.5);
+	return lerp(r, mm.xxx, w * w * 0.85);
+}
+
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 cbuffer SkyBuffer
@@ -1210,6 +1235,25 @@ float AtmTop(float3 o, float3 d)
 	return -b + sqrt(max(b * b - c, 0));
 }
 
+// The physical sky's tone curve: 1 - exp(-c) for each channel, which bleaches a bright blue
+// towards cyan-grey (the red and green catch up with it). With the HDR look
+// (RenderSettings::hdrLook) the curve runs on the brightest channel and the others are scaled
+// with it, so the noon sky stays a deep blue; the glow round the sun and its disc (far over 1)
+// go back to the old curve, towards white; and the low sun's sky has the old curve all through
+// (sunY: the sun's height, the sine; under 10 degrees none of the hue kept, over 20 all of it,
+// as the eye's adaptation): kept at dawn and dusk the blue and the orange met in a yellow-green
+// band along the horizon, and the sunrise and the sunset keep their approved look.
+// (wkbai's own, no outside code.)
+float3 SkyTone(float3 c, float sunY)
+{
+	const float3 pc = 1 - exp(-c);
+	if (HdrLook <= 0)
+		return pc;
+	const float m = max(c.r, max(c.g, c.b));
+	const float3 hp = c * ((1 - exp(-m)) / max(m, 1e-5));
+	return lerp(hp, pc, max(smoothstep(1.5, 4.0, m), 1 - smoothstep(0.17, 0.34, sunY)));
+}
+
 float3 PhysicalSky(float3 rd, float3 sun)
 {
 	rd = normalize(float3(rd.x, max(rd.y, 0.0), rd.z));
@@ -1283,7 +1327,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	}
 	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
 	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
-	return 1 - exp(-c * 1.2);
+	return SkyTone(c * 1.2, sun.y);
 }
 
 // The sun the physical sky is lit by: the true sun (SkySun, with the clock). The ground's
@@ -1693,7 +1737,7 @@ static void SunTransmittanceCpu(const Vector3& sun, float out[3])
 
 // The physical sky's colour towards d (unit, y up) with the sun towards sun: PhysicalSky of the
 // sky shader on the CPU
-static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
+static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3], bool look = false)
 {
 	const bool physical = g_renderSettings.skyModel >= 1; // (as the shader's SkyRight.w)
 	const float EARTH = ATM_EARTH_KM, MIE = ATM_MIE_S;
@@ -1739,8 +1783,22 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
 	const float pR = 0.0596831f * (1 + mu * mu);
 	const float pM = 0.35f * 0.1193662f * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * std::pow(1 + g * g - 2 * g * mu, 1.5f));
 	const float exposure = physical ? AtmExposureCpu(sun.y) : 1.0f;
-	for (int c = 0; c < 3; c++)
-		out[c] = 1 - std::exp(-20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM + sumMs[c]) * exposure * 1.2f);
+	float lin[3];
+	for (int c = 0; c < 3; c++) {
+		lin[c] = 20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM + sumMs[c]) * exposure * 1.2f;
+		out[c] = 1 - std::exp(-lin[c]);
+	}
+	// the HDR look: the shader's SkyTone (the hue kept; the haze along the horizon and the
+	// reflected sky as the drawn sky)
+	if (look) {
+		const float m = std::max(lin[0], std::max(lin[1], lin[2]));
+		const float t = std::clamp((m - 1.5f) / 2.5f, 0.0f, 1.0f), u = std::clamp((sun.y - 0.17f) / 0.17f, 0.0f, 1.0f);
+		const float back = std::max(t * t * (3 - 2 * t), 1 - u * u * (3 - 2 * u));
+		for (int c = 0; c < 3; c++) {
+			const float hp = lin[c] * (1 - std::exp(-m)) / std::max(m, 1e-5f);
+			out[c] = hp + (out[c] - hp) * back;
+		}
+	}
 }
 
 struct DiligentSkyRenderer::Impl {
@@ -1755,6 +1813,7 @@ struct DiligentSkyRenderer::Impl {
 	// the haze's tint (ShadowEnvironment::fogTint) as worked out for this true sun and cover
 	Vector3 tintSun = Vector3(0, -2, 0);
 	float tintCover = -1, horizon[32][4] = {}, sunColour[3] = {};
+	bool tintLook = false; // (the HDR look's sky: SkyTone)
 	Vector3 reflSun = Vector3(0, -2, 0), reflMoon = Vector3(0, -2, 0);
 	float reflCover = -1, reflNight = -1, reflMoonShows = -1, reflSky[50][4] = {};
 	float reflClouds[8] = {}; // (g_cloudReflect, as worked out with reflSky)
@@ -2117,8 +2176,9 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f) {
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook) {
 				_impl->tintSun = sunTrue;
+				_impl->tintLook = g_renderSettings.hdrLook;
 				_impl->tintCover = cover;
 				// the sky 2 degrees up by bearing (the same model as the sky's), the clouds' grey
 				// over it as the sky light's
@@ -2126,7 +2186,7 @@ void DiligentSkyRenderer::render()
 				for (int k = 0; k < 32; k++) {
 					const float a = k * 6.2831853f / 32;
 					float* v = _impl->horizon[k];
-					PhysicalSkyCpu(Vector3(std::cos(a) * ce, se, std::sin(a) * ce), sunTrue, v);
+					PhysicalSkyCpu(Vector3(std::cos(a) * ce, se, std::sin(a) * ce), sunTrue, v, g_renderSettings.hdrLook);
 					// (greyed less than the sky light: the low sun lights the haze under the cloud
 					// deck, the horizon glows; at 0.8 of the cover's square it read as a grey band)
 					const float l = 0.3f * v[0] + 0.59f * v[1] + 0.11f * v[2];
@@ -2229,14 +2289,14 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel) {
+			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0)) {
 			const auto t0 = std::chrono::steady_clock::now();
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
-			m.reflModel = g_renderSettings.skyModel;
+			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0); // (and the HDR look's sky)
 			const float k = (1.0f - 0.5f * cover * cover) * (1.0f + (std::min(p.light, 1.2f) - 1.0f) * cover);
 			// the clouds' own light: the sun's through the air (reddened at dawn and dusk; the
 			// clouds high up see it a little longer than the ground), brightest towards the sun,
@@ -2263,7 +2323,7 @@ void DiligentSkyRenderer::render()
 			m.reflClouds[6] = sunTrue.z;
 			m.reflClouds[7] = 0.45f * (0.5f + 0.5f * k);
 			auto one = [&](const Vector3& d, float grey, float* v) {
-				PhysicalSkyCpu(d, sunTrue, v);
+				PhysicalSkyCpu(d, sunTrue, v, g_renderSettings.hdrLook);
 				// (the sky's glow round the sun with the same soft knee as the haze's horizon)
 				for (int i = 0; i < 3; i++)
 					if (v[i] > 0.6f)

@@ -74,6 +74,7 @@ cbuffer PostBuffer
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
 	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
+	float4 Look;    // the HDR look (RenderSettings::hdrLook): on, vibrance, filmic contrast
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -543,6 +544,42 @@ float3 RainbowAt(float2 uv, float d)
 	return add * Rainbow.w * far * patchy;
 }
 
+// The HDR look's composite part (RenderSettings::hdrLook; the shoulder is in the scene's own
+// shaders, LookColour): vibrance, the weak colours raised more than the strong ones (the
+// saturation by max - min), and a gentle filmic contrast on the brightness alone, an S about the
+// middle that leaves black and white where they are (Look.z: its strength, by day only), the
+// colour scaled with it so the hue stays. (wkbai's own, no outside code.)
+float3 LookPost(float3 c)
+{
+	c = max(c, 0);
+	const float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+	const float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
+	const float sat = hi > 1e-4 ? (hi - lo) / hi : 0;
+	const float boost = Look.y * (1 - sat) * (1 - sat);
+	c = max(lum + (c - lum) * (1 + boost), 0);
+	const float l = saturate(lum);
+	const float s = l + Look.z * l * (1 - l) * (2 * l - 1);
+	return c * (lum > 1e-4 ? s / lum : 1);
+}
+
+// The eye's adaptation (RenderSettings::eyeAdaptation): the scene's brightness on a grid of
+// 64 x 36 (4 taps in each cell), as the log of the luma, weighted towards the middle of the
+// screen (the sky over a low view counts less); read back on the CPU a few frames later
+// (DiligentPostProcess::sceneLuminance)
+float2 PS_Lum(VS_OUTPUT input) : SV_Target
+{
+	const float2 o = float2(0.25 / 64, 0.25 / 36);
+	float s = 0;
+	[unroll] for (int i = 0; i < 4; i++) {
+		const float2 uv = input.Uv + float2((i & 1) ? o.x : -o.x, (i & 2) ? o.y : -o.y);
+		const float3 c = tColor.SampleLevel(sLinear, uv, 0).rgb;
+		s += log(max(dot(c, float3(0.299, 0.587, 0.114)), 0.02));
+	}
+	const float2 d = input.Uv * 2 - 1;
+	const float w = exp(-dot(d, d) * 0.8);
+	return float2(s * 0.25 * w, w);
+}
+
 float4 PS_Composite(VS_OUTPUT input) : SV_Target
 {
 	float fogged = -1; // the fog of war's darkening, when a blur has already averaged it
@@ -613,6 +650,8 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
 	// fog of war: what none of the player's units sees is darker (not on the sky)
 	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
+	if (Look.x > 0)
+		c = LookPost(c);
 	// a dither of the 8-bit output (triangular, +-1 level): the darkening and the added light
 	// above would band the sky's and the haze's smooth gradients
 	// (interleaved gradient noise, twice)
@@ -803,6 +842,15 @@ struct DiligentPostProcess::Impl {
 	// FSR 3: the motion vectors; the reactive mask after copyOpaque, with copyAfterWater [1] or
 	// without [0]; the result into the back buffer
 	Pass motionPass, reactivePass[2], copyPass;
+	// the eye's adaptation: the scene's log luma on a 64 x 36 grid (PS_Lum), copied into one of
+	// three staging textures each frame and read once its fence says the copy is done
+	Pass lumPass;
+	RefCntAutoPtr<ITexture> lum, lumStaging[3];
+	RefCntAutoPtr<IFence> lumFence;
+	Uint64 lumSignalled = 0, lumAt[3] = {};
+	int lumNext = 0;
+	float lumMean = 0.0f;
+	bool lumFresh = false;
 
 	RefCntAutoPtr<IShader> shader(SHADER_TYPE type, const char* entry)
 	{
@@ -954,7 +1002,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 368;
+	cb.Size = 384;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -978,7 +1026,23 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->makePass(_impl->motionPass, "PS_Motion", { "tObjectMotion", "tDepth" }, TEX_FORMAT_RG16_FLOAT);
 	for (Pass& pass : _impl->reactivePass)
 		_impl->makePass(pass, "PS_Reactive", { "tColor", "tOpaque", "tWater" }, TEX_FORMAT_R8_UNORM);
-	_impl->makePass(_impl->copyPass, "PS_Copy", { "tCopy" }, colorFormat);}
+	_impl->makePass(_impl->copyPass, "PS_Copy", { "tCopy" }, colorFormat);
+	_impl->makePass(_impl->lumPass, "PS_Lum", { "tColor" }, TEX_FORMAT_RG32_FLOAT);
+	_impl->lum = _impl->target("Scene luminance", 64, 36, TEX_FORMAT_RG32_FLOAT, BIND_RENDER_TARGET);
+	for (int i = 0; i < 3; i++) {
+		TextureDesc sd = _impl->lum->GetDesc();
+		sd.Name = "Scene luminance readback";
+		sd.Usage = USAGE_STAGING;
+		sd.BindFlags = BIND_NONE;
+		sd.CPUAccessFlags = CPU_ACCESS_READ;
+		device->CreateTexture(sd, nullptr, &_impl->lumStaging[i]);
+	}
+	{
+		FenceDesc fd;
+		fd.Name = "Scene luminance fence";
+		device->CreateFence(fd, &_impl->lumFence);
+	}
+}
 
 DiligentPostProcess::~DiligentPostProcess()
 {
@@ -1010,6 +1074,7 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->contact = _impl->target("Contact shadows", width, height, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->contactRt = nullptr;
 	_impl->bind(_impl->brightPass, { _impl->color });
+	_impl->bind(_impl->lumPass, { _impl->color });
 	_impl->bind(_impl->blurPass[0], { _impl->bloomA });
 	_impl->bind(_impl->blurPass[1], { _impl->bloomB });
 	_impl->bindComposite();
@@ -1035,6 +1100,15 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->bind(_impl->reactivePass[0], { _impl->color, _impl->opaque, _impl->opaque });
 	_impl->bind(_impl->reactivePass[1], { _impl->color, _impl->opaque, _impl->afterWater });
 	_impl->copySource = nullptr;
+}
+
+bool DiligentPostProcess::sceneLuminance(float& logMean)
+{
+	if (!_impl->lumFresh)
+		return false;
+	_impl->lumFresh = false;
+	logMean = _impl->lumMean;
+	return true;
 }
 
 bool DiligentPostProcess::fsr3Ready()
@@ -1259,6 +1333,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		const float heat[8] = { settings.heatShimmer, settings.clockSeconds, 0, 0,
 			settings.rainbow[0], settings.rainbow[1], settings.rainbow[2], settings.ortho ? 0.0f : settings.rainbow[3] };
 		memcpy((float*)mapped + 84, heat, sizeof(heat));
+		memcpy((float*)mapped + 92, settings.look, sizeof(settings.look));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);
@@ -1304,6 +1379,42 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			ctx->ClearRenderTarget(rtv, black, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		}
+	}
+	// the eye's adaptation: the scene's brightness measured (the 3D scene alone, before the
+	// composite's bloom and fog of war) and read back once the GPU has it, a few frames late
+	if (settings.measureLuminance && _impl->lumFence && _impl->lumStaging[2]) {
+		_impl->run(ctx, _impl->lumPass, _impl->lum);
+		const int slot = _impl->lumNext;
+		_impl->lumNext = (slot + 1) % 3;
+		// (the slot's last copy read first, if done, before it is written again)
+		const Uint64 done = _impl->lumFence->GetCompletedValue();
+		for (int k = 0; k < 3; k++) {
+			const int i = (slot + k) % 3;
+			if (_impl->lumAt[i] == 0 || _impl->lumAt[i] > done)
+				continue;
+			MappedTextureSubresource m;
+			ctx->MapTextureSubresource(_impl->lumStaging[i], 0, 0, MAP_READ, MAP_FLAG_DO_NOT_WAIT, nullptr, m);
+			if (m.pData) {
+				double s = 0, ws = 0;
+				for (int y = 0; y < 36; y++) {
+					const float* row = (const float*)((const uint8_t*)m.pData + (size_t)y * m.Stride);
+					for (int x = 0; x < 64; x++) {
+						s += row[x * 2];
+						ws += row[x * 2 + 1];
+					}
+				}
+				ctx->UnmapTextureSubresource(_impl->lumStaging[i], 0, 0);
+				if (ws > 0 && std::isfinite(s)) {
+					_impl->lumMean = (float)(s / ws);
+					_impl->lumFresh = true;
+				}
+			}
+			_impl->lumAt[i] = 0;
+		}
+		CopyTextureAttribs copy{ _impl->lum, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, _impl->lumStaging[slot], RESOURCE_STATE_TRANSITION_MODE_TRANSITION };
+		ctx->CopyTexture(copy);
+		ctx->EnqueueSignal(_impl->lumFence, ++_impl->lumSignalled);
+		_impl->lumAt[slot] = _impl->lumSignalled;
 	}
 	_impl->historyValid = taaOn;
 	_impl->prevViewProj = viewProj;

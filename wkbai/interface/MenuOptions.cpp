@@ -130,6 +130,10 @@ namespace {
 		list.push_back(slider("brightness", "picture", "Brightness", rs.brightness, -0.5f, 0.5f));
 		list.push_back(slider("contrast", "picture", "Contrast", rs.contrast, 0.25f, 2.0f));
 		list.push_back(slider("saturation", "picture", "Saturation", rs.saturation, 0.0f, 2.0f));
+		// the HDR look for SDR screens (RenderSettings::hdrLook)
+		list.push_back(toggle("hdrLook", "picture", "HDR look", rs.hdrLook));
+		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));

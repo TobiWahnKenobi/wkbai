@@ -806,6 +806,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float FogPadding;
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog;
@@ -913,11 +915,34 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 	return 1 - pow(1 - f, 1 + 6 * level);
 }
 
+// The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
+// at 1: a channel over 1 was cut off alone, so a bright colour lost its hue and its saturation
+// (a sunlit roof or a glint went yellow-white, a bright blue cyan-grey). Here the brightest
+// channel rolls off over a shoulder from 0.85 (slope 1 there, towards 1) and the others are
+// scaled with it, so the hue and the saturation stay; only far over white (a fire's heart, the
+// sun's glint) does the colour go on towards white, as on film. Off: the clipping as before.
+// (wkbai's own curve, no outside code.)
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	const float K = 0.85;
+	if (m <= K)
+		return c;
+	const float x = m - K;
+	const float mm = K + x / (1 + x / (1 - K));
+	const float3 r = c * (mm / m);
+	const float w = saturate((m - 1.25) / 2.5);
+	return lerp(r, mm.xxx, w * w * 0.85);
+}
+
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 float Hash(float2 p)

@@ -63,6 +63,10 @@ struct DiligentPostProcess {
 		// direction opposite the sun and its strength (0: none)
 		float heatShimmer = 0.0f, clockSeconds = 0.0f;
 		float rainbow[4] = { 0, 0, 0, 0 };
+		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
+		// measure the scene's brightness for the eye's adaptation (sceneLuminance)
+		float look[4] = { 0, 0, 0, 0 };
+		bool measureLuminance = false;
 	};
 	// The object motion vectors' clear value: no moving object drawn there (the camera's
 	// motion is computed from the depth instead)
@@ -105,6 +109,10 @@ struct DiligentPostProcess {
 		Diligent::ITextureView* rtMask, float strength = 0.75f);
 	// projection: the camera's (row vectors, D3D style: z_clip = z P33 + P43, w = z)
 	void apply(Diligent::IDeviceContext* ctx, Diligent::ITextureView* backBufferRTV, const Matrix& projection, const Settings& settings);
+	// the eye's adaptation: the latest measured scene brightness (Settings::measureLuminance),
+	// the weighted mean of the log of the graded luma, a few frames old; false when there is
+	// no new one since the last call
+	bool sceneLuminance(float& logMean);
 
 private:
 	struct Impl;

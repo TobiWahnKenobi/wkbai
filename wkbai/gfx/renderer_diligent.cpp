@@ -131,6 +131,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float FogPadding;
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
@@ -190,11 +192,34 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 }
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
+// The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
+// at 1: a channel over 1 was cut off alone, so a bright colour lost its hue and its saturation
+// (a sunlit roof or a glint went yellow-white, a bright blue cyan-grey). Here the brightest
+// channel rolls off over a shoulder from 0.85 (slope 1 there, towards 1) and the others are
+// scaled with it, so the hue and the saturation stay; only far over white (a fire's heart, the
+// sun's glint) does the colour go on towards white, as on film. Off: the clipping as before.
+// (wkbai's own curve, no outside code.)
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	const float K = 0.85;
+	if (m <= K)
+		return c;
+	const float x = m - K;
+	const float mm = K + x / (1 + x / (1 - K));
+	const float3 r = c * (mm / m);
+	const float w = saturate((m - 1.25) / 2.5);
+	return lerp(r, mm.xxx, w * w * 0.85);
+}
+
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 struct VS_OUTPUT
@@ -304,6 +329,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float FogPadding;
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog;
@@ -431,6 +458,54 @@ float4 PS_Decal(DECAL_OUTPUT input) : SV_Target
 	return c;
 }
 )---";
+
+// The eye's adaptation (RenderSettings::eyeAdaptation, with the HDR look): the scene's exposure
+// (FogBuffer's Grade.x) times this, which follows the frame's measured brightness
+// (DiligentPostProcess::sceneLuminance, the weighted mean of the log of its graded luma) towards
+// EYE_KEY over a second and a half, within 0.85 to 1.15 (a narrow range: the grade and the day's
+// light stay the look's own), by day only: none with the true sun under 10 degrees, all of it
+// over 20, so dawn, dusk and the night keep the physical sky's own adaptation (AtmExposure)
+// and the night's grade. A dark rainy day comes up a little, a glaring noon goes down a little.
+static float g_eyeExposure = 1.0f;
+
+static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostProcess* post, bool postEffects)
+{
+	const RenderSettings& rs = g_renderSettings;
+	const EnvironmentView& ev = g_environment;
+	static const float EYE_KEY = g_settings.value<float>("eyeAdaptationKey", 0.33f);
+	static const bool log = g_settings.value<bool>("eyeAdaptationLog", false); // (test runs)
+	auto smooth = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+	const float day = ev.active ? smooth(0.17f, 0.34f, ev.sun.sunTrue.y) : 1.0f;
+	const bool on = rs.hdrLook && postEffects;
+	s.look[0] = on ? 1.0f : 0.0f;
+	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
+	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
+	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
+	s.look[2] = 0.3f * day;
+	s.measureLuminance = on && rs.eyeAdaptation;
+	static float target = 1.0f, logged = 0.0f;
+	static auto last = std::chrono::steady_clock::now();
+	const auto now = std::chrono::steady_clock::now();
+	const float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.25f);
+	last = now;
+	float logMean = 0.0f;
+	if (post && post->sceneLuminance(logMean)) {
+		// (graded with the exposure of a few frames ago, about this one: it changes slowly)
+		const float base = logMean - std::log(g_eyeExposure);
+		const float want = std::clamp(std::log(EYE_KEY) - base, std::log(0.85f), std::log(1.15f));
+		target = std::exp(want * day);
+		logged += dt;
+		if (log && logged > 1.0f) {
+			logged = 0.0f;
+			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), day %.2f, target %.3f, now %.3f\n",
+				std::exp(logMean), std::exp(base), day, target, g_eyeExposure);
+		}
+	}
+	if (!s.measureLuminance)
+		target = 1.0f;
+	const float k = 1.0f - std::exp(-dt / 1.5f);
+	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
+}
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)
 {
@@ -1210,6 +1285,8 @@ struct DiligentRenderer : DiligentGfx
 				}
 			}
 		}
+		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
+		UpdateEyeAdaptation(s, post.get(), postEffects);
 		if (!postEffects) {
 			s.ssao = s.bloom = false;
 			s.motionBlur = 0.0f;
@@ -1441,13 +1518,14 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
 		}
-		cc[6] = cc[7] = 0.0f;
+		cc[6] = g_renderSettings.hdrLook ? 1.0f : 0.0f; // HdrLook (LookColour)
+		cc[7] = 0.0f;
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
 		cc[10] = fogCamera.z;
 		cc[11] = 1.0f;
 		// (wkbai's day and night: darker and paler at night, Environment.h; 1 without)
-		cc[12] = g_renderSettings.exposure * g_environment.exposure;
+		cc[12] = g_renderSettings.exposure * g_environment.exposure * g_eyeExposure;
 		cc[13] = g_renderSettings.brightness;
 		cc[14] = g_renderSettings.contrast;
 		cc[15] = g_renderSettings.saturation * g_environment.saturation;
