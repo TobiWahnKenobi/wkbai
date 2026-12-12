@@ -273,6 +273,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	struct SaveParts {
 		bool saveFile = false;
 		std::string world, settings, environment, paths, history, movement, ai, discovered, intensity, treeMemory, naval, associators, ground, aiState, timing, tasks;
+		// the indexed items (SET_INDEXED_ITEM): "<object> <index> <value> <item name>" a line each
+		std::string indexed;
 		// the AI Generals' files the game was played with (GameSet::aiGeneralFiles):
 		// "<length> <name>" lines, each followed by the file's text
 		std::string generals;

@@ -339,6 +339,25 @@ void Server::loadSaveGame(const char * filename)
 								}
 		}
 	}
+	// the indexed items (the "indexed" section, ServerSave.cpp): "<object> <index> <value> <item name>"
+	for (size_t at = 0; at < parts.indexed.size();) {
+		size_t end = parts.indexed.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.indexed.size();
+		const std::string line = parts.indexed.substr(at, end - at);
+		at = end + 1;
+		unsigned id = 0;
+		int index = 0, nameAt = 0;
+		float value = 0.0f;
+		if (sscanf(line.c_str(), "%u %d %f %n", &id, &index, &value, &nameAt) < 3 || nameAt <= 0)
+			continue;
+		std::string name = line.substr(nameAt);
+		if (!name.empty() && name.back() == '\r')
+			name.pop_back();
+		const int item = gameSet->items.names.getIndex(name);
+		if (ServerGameObject* obj = findObject(id); obj && item >= 0)
+			obj->setIndexedItem(item, index, value);
+	}
 	// what the TASK blocks leave out (the "tasks" section, ServerSave.cpp)
 	for (size_t at = 0; at < parts.tasks.size();) {
 		size_t end = parts.tasks.find('\n', at);
