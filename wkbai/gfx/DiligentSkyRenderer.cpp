@@ -1039,7 +1039,17 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 				// (o turns with the bend: far along the smear a small turn moves it a lot)
 				float2 turn = perp * along - dir * hookT;
 				float2 ox = dpx + turn * dAng.x, oy = dpy + turn * dAng.y;
-				float n = HighNoiseLine(o + 1300, 560 * tuftScale, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * tuftScale, fp, ox, oy, dir, L / N) * 0.35;
+				// (the noise at the two tuft sizes, blended by the bands' share: one period varying
+				// over the sky, o / (560 x tuftScale), had the noise's frequency grow with the distance
+				// from the world's origin times the period's slope, tens of thousands of units out:
+				// the tufts folded into thin contour rings wherever the cloud's kind changed, the
+				// user's play test 18 of 17.9, 2026-12-11, in the drought's sky: "there is still moire
+				// in the cirrus clouds"; as the ripples' three fixed wavelengths)
+				float n = 0;
+				if (types.y < 0.999)
+					n += (1 - types.y) * (HighNoiseLine(o + 1300, 560 * 1.8, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * 1.8, fp, ox, oy, dir, L / N) * 0.35);
+				if (types.y > 0.001)
+					n += types.y * (HighNoiseLine(o + 1300, 560 * 3.2, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * 3.2, fp, ox, oy, dir, L / N) * 0.35);
 				// (the tufts' ends soft: a streak thins out along and across instead of stopping)
 				// (lower: the bands cover most of a field, as in the reference skies)
 				sum += w * smoothstep(0.3 - soft, 0.8 + soft, n);
