@@ -13,7 +13,7 @@ void _sleep(int duration) {std::this_thread::sleep_for(std::chrono::milliseconds
 void Sleep(int duration) {_sleep(duration);}
 void gets_s(char* destination, size_t len) {fgets(destination, len, stdin);}
 void __debugbreak() {}
-char* itoa(int num, char* buffer, int base) {std::to_chars(buffer, buffer+10, num, base);}
+char* itoa(int num, char* buffer, int base) {*std::to_chars(buffer, buffer+33, num, base).ptr = 0; return buffer;}
 #endif
 
 #ifdef _WIN32
@@ -70,6 +70,98 @@ int PcloseHidden(HiddenChild& child)
 	}
 	child = {};
 	return (int)code;
+}
+#endif
+
+#ifdef _WIN32
+unsigned long ProcessId() { return GetCurrentProcessId(); }
+bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::path& to)
+{
+	return MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+}
+#else
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <cstdint>
+#include <string>
+#include "platform.h"
+#include "util/ScriptProfile.h"
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+unsigned long ProcessId() { return (unsigned long)getpid(); }
+
+HiddenChild PopenHidden(const char* exePath)
+{
+	HiddenChild c;
+	int fds[2];
+	if (pipe(fds) != 0)
+		return c;
+	const pid_t pid = fork();
+	if (pid < 0) {
+		close(fds[0]);
+		close(fds[1]);
+		return c;
+	}
+	if (pid == 0) {
+		const int null = open("/dev/null", O_RDWR);
+		dup2(null, 0);
+		dup2(fds[1], 1);
+		dup2(null, 2);
+		close(fds[0]);
+		close(fds[1]);
+		execl(exePath, exePath, (char*)nullptr);
+		_exit(127);
+	}
+	close(fds[1]);
+	c.out = fdopen(fds[0], "r");
+	c.process = (void*)(intptr_t)pid;
+	return c;
+}
+
+int PcloseHidden(HiddenChild& child)
+{
+	if (child.out)
+		fclose(child.out);
+	child.out = nullptr;
+	if (!child.process)
+		return -1;
+	int status = 0;
+	const pid_t pid = (pid_t)(intptr_t)child.process;
+	child.process = nullptr;
+	if (waitpid(pid, &status, 0) != pid)
+		return -1;
+	return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+int _get_pgmptr(char** path)
+{
+	static std::string exe;
+	if (exe.empty()) {
+#ifdef __APPLE__
+		uint32_t size = 0;
+		_NSGetExecutablePath(nullptr, &size);
+		std::string p(size, '\0');
+		if (_NSGetExecutablePath(p.data(), &size) == 0) {
+			char real[4096];
+			exe = realpath(p.c_str(), real) ? real : p.c_str();
+		}
+#else
+		char buf[4096];
+		const ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+		if (n > 0)
+			exe.assign(buf, (size_t)n);
+#endif
+	}
+	*path = exe.data();
+	return exe.empty() ? EINVAL : 0;
+}
+bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::path& to)
+{
+	std::error_code ec; // (rename(2) replaces it at once)
+	std::filesystem::rename(from, to, ec);
+	return !ec;
 }
 #endif
 

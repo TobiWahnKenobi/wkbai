@@ -17,9 +17,7 @@
 #include <fstream>
 #include <mutex>
 
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <Windows.h>
+#include "platform.h"
 
 namespace MapDataCache {
 
@@ -129,7 +127,7 @@ bool WriteAtomic(const std::filesystem::path& p, const void* a, size_t aSize, co
 	std::error_code ec;
 	std::filesystem::create_directories(p.parent_path(), ec);
 	char suffix[64];
-	snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", GetCurrentProcessId(), S().tmpCounter++);
+	snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", ProcessId(), S().tmpCounter++);
 	std::filesystem::path tmp = p;
 	tmp += suffix;
 	{
@@ -146,7 +144,7 @@ bool WriteAtomic(const std::filesystem::path& p, const void* a, size_t aSize, co
 			return false;
 		}
 	}
-	if (!MoveFileExW(tmp.c_str(), p.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+	if (!RenameReplacing(tmp, p)) {
 		std::filesystem::remove(tmp, ec);
 		return false;
 	}

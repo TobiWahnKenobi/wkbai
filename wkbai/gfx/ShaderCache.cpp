@@ -3,6 +3,7 @@
 #include "ShaderCache.h"
 #include "../file.h"
 #include "../util/LoadingProgress.h"
+#include "../platform.h"
 
 #include <algorithm>
 #include <atomic>
@@ -14,14 +15,19 @@
 #include <set>
 #include <vector>
 
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#pragma comment(lib, "version.lib")
+#endif
+#if D3D12_SUPPORTED
 #include <d3d12.h>
 #include <dxgi1_4.h>
+#endif
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
-#pragma comment(lib, "version.lib")
+#include <SDL3/SDL_loadso.h>
 
 #include "RenderDevice.h"
 #include "Shader.h"
@@ -30,7 +36,9 @@
 #include "DataBlob.h"
 #include "APIInfo.h"
 #include "RefCntAutoPtr.hpp"
+#if D3D12_SUPPORTED
 #include "RenderDeviceD3D12.h"
+#endif
 #include "RenderDeviceVk.h"
 
 using namespace Diligent;
@@ -161,6 +169,9 @@ std::string FileVersion(const std::string& path)
 {
 	if (path.empty())
 		return "none";
+#ifndef _WIN32
+	return "unknown"; // (no version resources outside Windows)
+#else
 	DWORD handle = 0;
 	const DWORD size = GetFileVersionInfoSizeA(path.c_str(), &handle);
 	std::vector<char> data(size ? size : 1);
@@ -172,16 +183,22 @@ std::string FileVersion(const std::string& path)
 	snprintf(text, sizeof(text), "%u.%u.%u.%u", HIWORD(info->dwFileVersionMS), LOWORD(info->dwFileVersionMS),
 		HIWORD(info->dwFileVersionLS), LOWORD(info->dwFileVersionLS));
 	return text;
+#endif
 }
 
 std::string ModulePath(const char* dll)
 {
+#ifndef _WIN32
+	(void)dll;
+	return std::string(); // (Windows' DLLs)
+#else
 	HMODULE m = LoadLibraryA(dll);
 	if (!m)
 		return std::string();
 	char path[MAX_PATH] = {};
 	GetModuleFileNameA(m, path, MAX_PATH);
 	return path;
+#endif
 }
 
 // the adapter and driver, as text: a change in any line drops the whole cache
@@ -195,8 +212,17 @@ std::string BuildHeader(IRenderDevice* device, bool vulkan)
 	h += line;
 	if (vulkan) {
 		RefCntAutoPtr<IRenderDeviceVk> vk(device, IID_RenderDeviceVk);
-		HMODULE lib = LoadLibraryA("vulkan-1.dll");
-		auto getProc = lib ? (PFN_vkGetInstanceProcAddr)GetProcAddress(lib, "vkGetInstanceProcAddr") : nullptr;
+#if defined(_WIN32)
+		SDL_SharedObject* lib = SDL_LoadObject("vulkan-1.dll");
+#elif defined(__APPLE__)
+		SDL_SharedObject* lib = SDL_LoadObject("libvulkan.1.dylib");
+		if (!lib)
+			lib = SDL_LoadObject("libMoltenVK.dylib");
+#else
+		SDL_SharedObject* lib = SDL_LoadObject("libvulkan.so.1");
+#endif
+		// (kept loaded: Diligent's device uses the same library)
+		auto getProc = lib ? (PFN_vkGetInstanceProcAddr)SDL_LoadFunction(lib, "vkGetInstanceProcAddr") : nullptr;
 		auto getProps = (vk && getProc) ? (PFN_vkGetPhysicalDeviceProperties)getProc(vk->GetVkInstance(), "vkGetPhysicalDeviceProperties") : nullptr;
 		if (getProps) {
 			VkPhysicalDeviceProperties props{};
@@ -210,6 +236,7 @@ std::string BuildHeader(IRenderDevice* device, bool vulkan)
 		else
 			h += "driver unknown\n";
 	}
+#if D3D12_SUPPORTED
 	else {
 		RefCntAutoPtr<IRenderDeviceD3D12> d3d(device, IID_RenderDeviceD3D12);
 		bool found = false;
@@ -232,6 +259,7 @@ std::string BuildHeader(IRenderDevice* device, bool vulkan)
 		if (!found)
 			h += "driver unknown\n";
 	}
+#endif
 	return h;
 }
 
@@ -251,7 +279,7 @@ bool WriteAtomic(const std::filesystem::path& p, const void* a, size_t aSize, co
 	std::error_code ec;
 	std::filesystem::create_directories(p.parent_path(), ec);
 	char suffix[64];
-	snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", GetCurrentProcessId(), S().tmpCounter++);
+	snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", ProcessId(), S().tmpCounter++);
 	std::filesystem::path tmp = p;
 	tmp += suffix;
 	{
@@ -268,7 +296,7 @@ bool WriteAtomic(const std::filesystem::path& p, const void* a, size_t aSize, co
 			return false;
 		}
 	}
-	if (!MoveFileExW(tmp.c_str(), p.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+	if (!RenameReplacing(tmp, p)) {
 		std::filesystem::remove(tmp, ec);
 		return false;
 	}

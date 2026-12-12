@@ -38,7 +38,9 @@ bool g_rayTracingBuffers = false;
 #include <vector>
 #include <nlohmann/json.hpp>
 
+#if D3D12_SUPPORTED // (Windows: Direct3D 12 and Vulkan; elsewhere Vulkan alone)
 #include "EngineFactoryD3D12.h"
+#endif
 #include <deque>
 #include <atomic>
 #include <condition_variable>
@@ -48,13 +50,19 @@ bool g_rayTracingBuffers = false;
 
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
+#include <SDL3/SDL_loadso.h>
+#include <SDL3/SDL_filesystem.h>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#endif
+#if D3D12_SUPPORTED
 #include <dxgi1_4.h>
 #include <d3d12.h>
 #include "QueryD3D12.h" // (QueryReadable: a query's heap slot; needs d3d12.h first)
 #pragma comment(lib, "dxgi.lib")
+#endif
 
 using namespace Diligent;
 
@@ -65,8 +73,12 @@ bool QueryReadable(IQuery* q)
 {
 	if (!q)
 		return false;
+#if D3D12_SUPPORTED
 	RefCntAutoPtr<IQueryD3D12> q12(q, IID_QueryD3D12);
 	return !q12 || q12->GetQueryHeapIndex(0) != ~Uint32{0}; // (Vulkan: no such interface)
+#else
+	return true;
+#endif
 }
 
 // Picks the Vulkan physical device: discrete over integrated, then the newest API and driver
@@ -76,10 +88,18 @@ bool QueryReadable(IQuery* q)
 // Returns DEFAULT_ADAPTER_ID if Vulkan can't be queried.
 static Uint32 PickVulkanAdapter()
 {
-	HMODULE lib = LoadLibraryA("vulkan-1.dll");
+#if defined(_WIN32)
+	SDL_SharedObject* lib = SDL_LoadObject("vulkan-1.dll");
+#elif defined(__APPLE__)
+	SDL_SharedObject* lib = SDL_LoadObject("libvulkan.1.dylib");
+	if (!lib)
+		lib = SDL_LoadObject("libMoltenVK.dylib");
+#else
+	SDL_SharedObject* lib = SDL_LoadObject("libvulkan.so.1");
+#endif
 	if (!lib)
 		return DEFAULT_ADAPTER_ID;
-	auto getProc = (PFN_vkGetInstanceProcAddr)GetProcAddress(lib, "vkGetInstanceProcAddr");
+	auto getProc = (PFN_vkGetInstanceProcAddr)SDL_LoadFunction(lib, "vkGetInstanceProcAddr");
 	auto createInstance = getProc ? (PFN_vkCreateInstance)getProc(nullptr, "vkCreateInstance") : nullptr;
 	Uint32 best = DEFAULT_ADAPTER_ID;
 	VkInstance instance = VK_NULL_HANDLE;
@@ -113,7 +133,7 @@ static Uint32 PickVulkanAdapter()
 		}
 		destroyInstance(instance, nullptr);
 	}
-	FreeLibrary(lib);
+	SDL_UnloadObject(lib);
 	return best;
 }
 
@@ -734,7 +754,11 @@ struct DiligentRenderer : DiligentGfx
 	std::vector<DiligentTexture*> requests; // asked for by a draw (TouchTexture), not uploaded yet
 	uint64_t frameUploadBytes = 0;
 	uint64_t residentLazyBytes = 0;
+#if D3D12_SUPPORTED
 	IDXGIAdapter3* dxgiAdapter = nullptr;
+#else
+	void* dxgiAdapter = nullptr; // (no DXGI)
+#endif
 	struct {
 		bool queried = false;
 		uint64_t budget = 0, usage = 0, evictedSinceQuery = 0;
@@ -758,12 +782,28 @@ struct DiligentRenderer : DiligentGfx
 	// game, else the newest Windows SDK's
 	static std::string FindDxCompiler()
 	{
+#ifdef _WIN32
 		char exe[MAX_PATH] = {};
 		GetModuleFileNameA(nullptr, exe, MAX_PATH);
 		std::string dir = exe;
 		dir = dir.substr(0, dir.find_last_of("\\/") + 1);
 		if (GetFileAttributesA((dir + "dxcompiler.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
 			return dir + "dxcompiler.dll";
+#else
+		// (beside the program; else Diligent compiles HLSL with glslang)
+		const char* base = SDL_GetBasePath();
+		const std::string dir = base ? base : "";
+#ifdef __APPLE__
+		const std::string lib = dir + "libdxcompiler.dylib";
+#else
+		const std::string lib = dir + "libdxcompiler.so";
+#endif
+		if (FILE* f = fopen(lib.c_str(), "rb")) {
+			fclose(f);
+			return lib;
+		}
+		return std::string();
+#endif
 		const char* sdks[] = { "10.0.26100.0", "10.0.22621.0", "10.0.22000.0", "10.0.20348.0", "10.0.19041.0" };
 		for (const char* v : sdks) {
 			const std::string p = std::string("C:\\Program Files (x86)\\Windows Kits\\10\\bin\\") + v + "\\x64\\dxcompiler.dll";
@@ -1483,7 +1523,11 @@ struct DiligentRenderer : DiligentGfx
 
 	void Init() override
 	{
+#if D3D12_SUPPORTED
 		isVulkan = g_settings.value<std::string>("diligentBackend", "d3d12") == "vulkan";
+#else
+		isVulkan = true; // (the only backend outside Windows)
+#endif
 		const int adapter = g_settings.value<int>("adapterIndex", -1);
 		const bool validation = g_settings.value<bool>("gfxValidation", false);
 
@@ -1493,7 +1537,17 @@ struct DiligentRenderer : DiligentGfx
 		scDesc.ColorBufferFormat = TEX_FORMAT_RGBA8_UNORM;
 		scDesc.DepthBufferFormat = TEX_FORMAT_D32_FLOAT;
 		scDesc.Usage = SWAP_CHAIN_USAGE_RENDER_TARGET | SWAP_CHAIN_USAGE_COPY_SOURCE; // for SaveScreenshot
-		Win32NativeWindow window{ WndGetNativeWindowHandle() };
+		const WndNativeHandles handles = WndGetNativeHandles();
+#if PLATFORM_WIN32
+		Win32NativeWindow window{ handles.hwnd };
+#elif PLATFORM_MACOS
+		MacOSNativeWindow window{ handles.nsView };
+#else
+		LinuxNativeWindow window;
+		window.WindowId = (Uint32)handles.x11Window;
+		window.pDisplay = handles.display;
+		window.pWaylandSurface = handles.waylandSurface;
+#endif
 
 		IDeviceContext* contexts[1] = {};
 		if (isVulkan) {
@@ -1517,6 +1571,7 @@ struct DiligentRenderer : DiligentGfx
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
 			factory->CreateSwapChainVk(device, ctx, scDesc, window, &swapChain);
 		}
+#if D3D12_SUPPORTED
 		else {
 			IEngineFactoryD3D12* factory = GetEngineFactoryD3D12();
 			factory->SetMessageCallback(DiligentMessage);
@@ -1579,6 +1634,7 @@ struct DiligentRenderer : DiligentGfx
 				dxgiFactory->Release();
 			}
 		}
+#endif
 		if (!swapChain)
 			ferr("Diligent: could not create the swap chain.");
 		printf("Diligent renderer: %s, adapter \"%s\"\n", isVulkan ? "Vulkan" : "Direct3D 12", device->GetAdapterInfo().Description);
@@ -1899,6 +1955,7 @@ struct DiligentRenderer : DiligentGfx
 		if (frame % 30 == 0 || !vram.queried) {
 			vram.queried = true;
 			vram.budget = vram.usage = 0;
+#if D3D12_SUPPORTED
 			if (dxgiAdapter) {
 				DXGI_QUERY_VIDEO_MEMORY_INFO info = {};
 				if (SUCCEEDED(dxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info))) {
@@ -1906,6 +1963,7 @@ struct DiligentRenderer : DiligentGfx
 					vram.usage = info.CurrentUsage;
 				}
 			}
+#endif
 			vram.evictedSinceQuery = 0;
 			if (testBudget) {
 				// (without DXGI: the lazy textures alone against it)

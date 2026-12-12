@@ -122,6 +122,11 @@ endif()
 if(NOT MSVC)
   target_compile_options(wkbai PRIVATE -ffp-contract=off)
 endif()
+# Linux and macOS: the Microsoft C runtime's names the code uses (_wfopen, _stricmp, ...), before
+# every C++ file
+if(NOT WIN32)
+  target_compile_options(wkbai PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/util/PosixCompat.h>")
+endif()
 target_link_libraries (wkbai
   imgui
   wkbai_relay_protocol

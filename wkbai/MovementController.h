@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <vector>
 #include "util/vecmat.h"
 #include "Movement.h"

@@ -14,16 +14,21 @@ void __debugbreak();
 char* itoa(int num, char* buffer, int base);
 #endif
 
-#ifdef _WIN32
 #include <cstdio>
 // A program started with no console window: its standard output read from `out`, its input and
-// errors NUL. (_popen runs cmd.exe, which a windowed program opens a console window for, one each
-// time: test 97 flashed 108 of them on the screen.) PcloseHidden waits for it: its exit code, -1
-// if it never started.
+// errors NUL (/dev/null elsewhere). (_popen runs cmd.exe, which a windowed program opens a console
+// window for, one each time: test 97 flashed 108 of them on the screen.) PcloseHidden waits for
+// it: its exit code, -1 if it never started.
 struct HiddenChild { std::FILE* out = nullptr; void* process = nullptr; };
 HiddenChild PopenHidden(const char* exePath);
 int PcloseHidden(HiddenChild& child);
-#endif
+
+// this process's id (a temporary file's name)
+unsigned long ProcessId();
+// renames `from` over `to`, replacing it at once (a reader sees the old file or the new one):
+// false if it could not
+#include <filesystem>
+bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::path& to);
 
 // the calling thread's own CPU cycles (Windows; nanoseconds of its CPU time elsewhere): a cost
 // measured without the time other programs take the core away
