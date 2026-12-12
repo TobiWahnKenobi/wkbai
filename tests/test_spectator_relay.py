@@ -78,6 +78,17 @@ def stamp(text, pattern):
     return None
 
 
+def host_step(host):
+    """the last step the host has logged (it logs one every 1500 steps), 0 before the first"""
+    return max((int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text())), default=0)
+
+
+def host_step_after(host, at, seconds=180):
+    """waits until the host logs a step more than 1500 past at; the last step it logged"""
+    tm.wait_for(lambda: host_step(host) > at + 1500, seconds)
+    return host_step(host)
+
+
 class SpectatorRelayTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='wkbai_relay_')
@@ -314,8 +325,9 @@ class SpectatorRelayTest(unittest.TestCase):
         before = self.start('Before', dict(common, lobbyTest=watch))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in before.text() or 'LOCKSTEP STOP' in before.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in before.text(), 'the first spectator did not watch\n' + before.text()[-4000:] + tail)
-        # the relay gone
-        at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+        # the relay gone (a spectator may watch before the host has logged its first step)
+        tm.wait_for(lambda: host_step(host) > 0, 120)
+        at = host_step(host)
         relay.stop()
         ok = tm.wait_for(lambda: 'RELAY host: lost the spectator relay' in host.text() or "RELAY host: the spectator relay 127.0.0.1:%d said nothing" % relay_port in host.text()
                          or 'RELAY host: the spectator relay said nothing for too long' in host.text(), 120)
@@ -336,7 +348,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # the players' game went on all along
         h = host.text()
         self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
-        self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
+        self.assertGreater(host_step_after(host, at), at + 1500, tail)
         print('\n  the relay gone at step %d; the game on it again, a new spectator watches' % at)
 
     def test_host_dropped(self):
@@ -356,8 +368,9 @@ class SpectatorRelayTest(unittest.TestCase):
         before = self.start('Before', dict(common, lobbyTest=watch))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in before.text() or 'LOCKSTEP STOP' in before.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in before.text(), 'the first spectator did not watch\n' + before.text()[-4000:] + tail)
-        # the host's connection cut
-        at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+        # the host's connection cut (a spectator may watch before the host has logged its first step)
+        tm.wait_for(lambda: host_step(host) > 0, 120)
+        at = host_step(host)
         drop.write_text('drop')
         ok = tm.wait_for(lambda: "Lobby test: the host's relay connection drops" in host.text(), 30)
         self.assertTrue(ok, 'the host did not drop its relay connection\n' + host.text()[-4000:])
@@ -384,7 +397,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # the players' game went on all along
         h = host.text()
         self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
-        self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
+        self.assertGreater(host_step_after(host, at), at + 1500, tail)
         print("\n  the host's connection cut at step %d; the host took the game back (%s), a new spectator watches"
               % (at, 'the relay still had the old connection' if stale else 'the relay had noticed the drop'))
 
