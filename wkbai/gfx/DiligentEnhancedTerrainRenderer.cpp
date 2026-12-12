@@ -24,6 +24,8 @@
 #include "bitmap.h"
 #include "RenderSettings.h"
 #include "../Environment.h"
+#include <chrono>
+#include <future>
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
 #include "../MapDataCache.h"
@@ -3946,6 +3948,12 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	WaterFieldData field;
 	RefCntAutoPtr<ITexture> waterFieldMap; // the field (waterFieldTexture, updateWaterField)
 	void updateWaterField(IDeviceContext* ctx, float rise);
+	// (the field worked out on a worker thread as the water rises and falls, ComputeWaterField: on the
+	// render thread it had stalled every centimetre for 150-350 ms at +2.4 m; the last field drawn
+	// meanwhile. Waited for before the field is rebuilt; its future waits on destruction.)
+	std::vector<float> fieldJobOut;
+	std::future<void> fieldJob;
+	void waitWaterField() { if (fieldJob.valid()) fieldJob.get(); }
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
 	RefCntAutoPtr<IPipelineState> pipeline;
 	RefCntAutoPtr<ITexture> flowMap; // the water's flow, one texel per tile
@@ -6687,6 +6695,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	// (the water as one field on wkbai's own maps, those with a water design; WKB_WATER_QUADS the tile
 	// quads as before, WKB_WATER_FIELD the field on any map)
 	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
+		_impl->waitWaterField();
 		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
 	if (!lakeVertices.empty()) {
 		BufferDesc lakeDesc;
@@ -7557,6 +7566,7 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 			// (the water field: filled per frame, updateWaterField)
 			const std::vector<float> zero((size_t)(W + 1) * (H + 1) * 4, -1e6f);
 			put(waterFieldMap, "water field", "waterFieldTexture", W + 1, H + 1, TEX_FORMAT_RGBA32_FLOAT, 16, zero.data());
+			waitWaterField();
 			this->field.builtRise = -1e30f;
 		}
 	}
@@ -7644,12 +7654,9 @@ float RenderTideAt(int tx, int tz)
 // rise has moved by a centimetre. A corner without water at this rise takes the mean of its
 // neighbours' with water, held 0.3 m under the ground; the field's outer corners always lie under
 // the ground, so the water never ends in the air.
-void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx, float rise)
+static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<float>& out)
 {
-	WaterFieldData& f = field;
-	if (!f.on || !waterFieldMap || std::abs(rise - f.builtRise) < 0.01f)
-		return;
-	f.builtRise = rise;
+	const auto fieldStart = std::chrono::steady_clock::now(); // (tests: the cost, with WKB_FIELD_CHECK)
 	const int VW = (int)f.VW, VH = (int)f.VH;
 	const size_t NC = (size_t)VW * VH;
 	std::vector<float> w(NC, -1e30f), flood(NC, 0.0f), tide(NC, 0.0f);
@@ -7658,7 +7665,14 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 	int traceX = -1, traceZ = -1;
 	if (const char* t = std::getenv("WKB_FIELD_TRACE"))
 		sscanf(t, "%d %d", &traceX, &traceZ);
+	static const bool stageTimes = std::getenv("WKB_FIELD_CHECK") != nullptr;
+	auto stageAt = std::chrono::steady_clock::now();
 	auto trace = [&](const char* stage) {
+		if (stageTimes) {
+			const auto now = std::chrono::steady_clock::now();
+			printf("FIELD STAGE rise %.2f %s: %.1f ms\n", rise, stage, std::chrono::duration<double, std::milli>(now - stageAt).count());
+			stageAt = now;
+		}
 		if (traceX < 1 || traceZ < 1 || traceX + 1 >= VW || traceZ + 1 >= VH)
 			return;
 		for (int dz = 1; dz >= -1; dz--) {
@@ -7722,30 +7736,39 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 	// lies 0.3 m and more under it is peeled off, again until none is left; a strip of flood along a
 	// stream's head on a mountainside had hung there as a plate over the slope, its edge dropping to
 	// the ground along the tiles)
-	if (rise > 0)
-		for (int pass = 0; pass < 12; pass++) {
-			std::vector<size_t> peel;
-			for (size_t c = 0; c < NC; c++) {
-				if (flood[c] < 1.0f || w[c] <= -1e29f || (f.base[c] > -1e29f && w[c] <= ownLv[c] + 0.01f))
-					continue;
-				const int cx = (int)(c % VW), cz = (int)(c / VW);
-				bool hangs = false;
-				for (int dz = -1; dz <= 1 && !hangs; dz++)
-					for (int dx = -1; dx <= 1 && !hangs; dx++) {
-						const int nx = cx + dx, nz = cz + dz;
-						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
-							continue;
-						const size_t n = (size_t)nz * VW + nx;
-						// (a corner whose own water lies under its ground counts as dry: a stream's corner
-						// sunk in its bed had not, and the flood had hung over it)
-						// (and only where the ground falls away from it: on flat land a deep flood hung over
-						// each corner peeled before it, and the peeling ran on across the plain for all its
-						// rounds, stopping in a staircase, the flood at +2.4 m on 3 Player Fallen City)
-						hangs = (w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f) && f.ground[n] < w[c] - 0.3f && f.ground[n] < f.ground[c] - 0.3f;
-					}
-				if (hangs)
+	// (round by round, each one looking only round the corners peeled in the last: twelve sweeps over
+	// every corner had taken 60 ms)
+	if (rise > 0) {
+		auto hangsAt = [&](size_t c) {
+			if (flood[c] < 1.0f || w[c] <= -1e29f || (f.base[c] > -1e29f && w[c] <= ownLv[c] + 0.01f))
+				return false;
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					// (a corner whose own water lies under its ground counts as dry: a stream's corner
+					// sunk in its bed had not, and the flood had hung over it; and only where the ground
+					// falls away from it: on flat land a deep flood hung over each corner peeled before
+					// it, and the peeling ran on across the plain for all its rounds, stopping in a
+					// staircase, the flood at +2.4 m on 3 Player Fallen City)
+					if ((w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f) && f.ground[n] < w[c] - 0.3f && f.ground[n] < f.ground[c] - 0.3f)
+						return true;
+				}
+			return false;
+		};
+		std::vector<size_t> look, peel;
+		for (size_t c = 0; c < NC; c++)
+			if (flood[c] >= 1.0f && w[c] > -1e29f)
+				look.push_back(c);
+		std::vector<uint8_t> seen(NC, 0);
+		for (int pass = 0; pass < 12 && !look.empty(); pass++) {
+			peel.clear();
+			for (const size_t c : look)
+				if (hangsAt(c))
 					peel.push_back(c);
-			}
 			if (peel.empty())
 				break;
 			// (a corner with water of its own keeps that, the flood's level taken off it: a stream's
@@ -7756,7 +7779,23 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 				if (w[c] <= -1e29f)
 					tide[c] = 0.0f;
 			}
+			look.clear();
+			for (const size_t c : peel) {
+				const int cx = (int)(c % VW), cz = (int)(c / VW);
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if (nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t n = (size_t)nz * VW + nx;
+						if (seen[n] != pass + 1) {
+							seen[n] = (uint8_t)(pass + 1);
+							look.push_back(n);
+						}
+					}
+			}
 		}
+	}
 	trace("peel");
 	// the flood on at its level over the field's corners without water whose ground lies under it
 	// (BuildWaterField grew the field there): it ends where it meets the ground, not along a tile's
@@ -7834,39 +7873,67 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 	// (a stream backs up behind risen water beside it: no more than 0.75 m a tile under it, beyond the
 	// fall of the ground between, and no higher than its banks the flood doesn't reach; risen by its
 	// own share only, it had lain metres under the risen lake at its mouth, a step between them)
-	if (rise > 0)
-		for (int pass = 0; pass < 40; pass++) {
-			bool changed = false;
-			for (size_t c = 0; c < NC; c++) {
-				if (f.base[c] <= -1e29f || w[c] <= -1e29f || f.step[c])
-					continue;
-				const int cx = (int)(c % VW), cz = (int)(c / VW);
-				float lv = w[c], bank = 1e30f;
-				for (int dz = -1; dz <= 1; dz++)
-					for (int dx = -1; dx <= 1; dx++) {
-						const int nx = cx + dx, nz = cz + dz;
-						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
-							continue;
-						const size_t n = (size_t)nz * VW + nx;
-						// (a bank: a corner of no water of its own that stays dry, the flood thinned or peeled
-						// off it too: banks with a flood level had not counted, and a stream on a mountainside
-						// had backed up 4 m over its bed between dry banks, a wall at its edges)
-						if (f.base[n] <= -1e29f && (f.flood[n] <= -1e29f || w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f))
-							bank = std::min(bank, f.ground[n]);
-						if (w[n] <= -1e29f || f.step[n])
-							continue;
-						lv = std::max(lv, w[n] - (dx && dz ? 1.06f : 0.75f) - std::max(0.0f, f.ground[n] - f.ground[c]));
-					}
-				if (bank < 1e29f)
-					lv = std::min(lv, std::max(w[c], bank - 0.05f));
-				if (lv > w[c] + 0.005f) {
-					w[c] = lv;
-					changed = true;
+	// (one propagation from the highest water down, each corner raised at most to its cap: forty
+	// sweeps over every corner had taken 200 ms at +2.4 m, a stall each centimetre the flood rose)
+	if (rise > 0) {
+		auto isBank = [&](size_t n) { return f.base[n] <= -1e29f && (f.flood[n] <= -1e29f || w[n] <= -1e29f || w[n] < f.ground[n] - 0.05f); };
+		std::vector<float> capUp(NC, -1e30f);
+		std::priority_queue<std::pair<float, size_t>> up;
+		for (size_t c = 0; c < NC; c++) {
+			if (w[c] <= -1e29f || f.step[c] || f.base[c] <= -1e29f)
+				continue;
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			float bank = 1e30f;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					// (a bank: a corner of no water of its own that stays dry, the flood thinned or peeled
+					// off it too: banks with a flood level had not counted, and a stream on a mountainside
+					// had backed up 4 m over its bed between dry banks, a wall at its edges)
+					if ((dx || dz) && nx >= 0 && nz >= 0 && nx < VW && nz < VH && isBank((size_t)nz * VW + nx))
+						bank = std::min(bank, f.ground[(size_t)nz * VW + nx]);
 				}
-			}
-			if (!changed)
-				break;
+			capUp[c] = bank < 1e29f ? std::max(w[c], bank - 0.05f) : 1e30f;
 		}
+		// (the sources: only water that can raise a stream's corner beside it)
+		for (size_t c = 0; c < NC; c++) {
+			if (w[c] <= -1e29f || f.step[c])
+				continue;
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			bool lifts = false;
+			for (int dz = -1; dz <= 1 && !lifts; dz++)
+				for (int dx = -1; dx <= 1 && !lifts; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					lifts = f.base[n] > -1e29f && w[n] > -1e29f && !f.step[n] && capUp[n] > w[n] + 0.005f && w[c] - 1.06f - std::max(0.0f, f.ground[c] - f.ground[n]) > w[n] + 0.005f;
+				}
+			if (lifts)
+				up.push({ w[c], c });
+		}
+		while (!up.empty()) {
+			const auto [lv, c] = up.top();
+			up.pop();
+			if (lv < w[c] - 1e-4f)
+				continue;
+			const int cx = (int)(c % VW), cz = (int)(c / VW);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = cx + dx, nz = cz + dz;
+					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+						continue;
+					const size_t n = (size_t)nz * VW + nx;
+					if (f.base[n] <= -1e29f || w[n] <= -1e29f || f.step[n])
+						continue;
+					const float cand = std::min(capUp[n], lv - (dx && dz ? 1.06f : 0.75f) - std::max(0.0f, f.ground[c] - f.ground[n]));
+					if (cand > w[n] + 0.005f) {
+						w[n] = cand;
+						up.push({ cand, n });
+					}
+				}
+		}
+	}
 	trace("backup");
 	// (the flood's surface falls at most 0.75 m a tile to the water beside it, beyond the rise of the
 	// ground between: where the flood stood metres over a stream beside it, its flood levels from the
@@ -7956,7 +8023,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 		}
 	}
 	trace("merge");
-	f.out.assign(NC * 4, 0.0f);
+	out.assign(NC * 4, 0.0f);
 	for (int cz = 0; cz < VH; cz++)
 		for (int cx = 0; cx < VW; cx++) {
 			const size_t c = (size_t)cz * VW + cx;
@@ -7999,13 +8066,13 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 				lv = std::min(lv, f.ground[c] - 0.3f);
 			if (!f.mesh[c])
 				lv = f.ground[c] - 1.0f;
-			f.out[c * 4] = lv;
-			f.out[c * 4 + 1] = flood[c];
-			f.out[c * 4 + 2] = f.ground[c];
-			f.out[c * 4 + 3] = f.boundary[c] ? 0.0f : tide[c];
+			out[c * 4] = lv;
+			out[c * 4 + 1] = flood[c];
+			out[c * 4 + 2] = f.ground[c];
+			out[c * 4 + 3] = f.boundary[c] ? 0.0f : tide[c];
 		}
-	TextureSubResData sub{ f.out.data(), (Uint64)VW * 16 };
-	ctx->UpdateTexture(waterFieldMap, 0, 0, Box{ 0, (Uint32)VW, 0, (Uint32)VH }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	if (std::getenv("WKB_FIELD_CHECK"))
+		printf("FIELD TIME rise %.2f: %.2f ms for %d x %d corners\n", rise, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - fieldStart).count(), VW, VH);
 	// (tests: WKB_FIELD_CHECK: the field's faults at this rise. "BOUNDARY" an outer corner over the
 	// ground (the water would end in the air), "WALL" a side of a tile whose two corners both show
 	// over the ground with a step of 1.5 m or more between them, not beside a fall's sheet)
@@ -8016,7 +8083,7 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 				const size_t c = (size_t)cz * VW + cx;
 				if (!f.mesh[c])
 					continue;
-				const float d = f.out[c * 4] - f.ground[c];
+				const float d = out[c * 4] - f.ground[c];
 				if (f.boundary[c] && d > -0.05f && boundary++ < 400)
 					printf("FIELD BOUNDARY rise %.2f at %d %d (world %.0f %.0f): %.2f over the ground\n", rise, cx, cz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, d);
 				for (int s = 0; s < 2; s++) {
@@ -8026,10 +8093,10 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 					const size_t n = (size_t)nz * VW + nx;
 					if (!f.mesh[n] || f.step[c] || f.step[n])
 						continue;
-					const float dn = f.out[n * 4] - f.ground[n];
+					const float dn = out[n * 4] - f.ground[n];
 					// (the water itself stepping, more than the ground under it: a stream down a slope
 					// follows its ground, a lake over a steep bed is level)
-					const float dw = f.out[c * 4] - f.out[n * 4];
+					const float dw = out[c * 4] - out[n * 4];
 					const float stepH = std::abs(dw) >= 1.5f ? std::abs(dw - (f.ground[c] - f.ground[n])) + 0.5f : 0.0f;
 					// (a skirt: water over the ground at one corner, pulled under it at the next, the
 					// water's edge along the tile's side)
@@ -8054,12 +8121,39 @@ void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx
 		if (FILE* fp = fopen(path, "wb")) {
 			const uint32_t hdr[2] = { f.VW, f.VH };
 			fwrite(hdr, 4, 2, fp);
-			fwrite(f.out.data(), 4, f.out.size(), fp);
+			fwrite(out.data(), 4, out.size(), fp);
 			fwrite(f.mesh.data(), 1, f.mesh.size(), fp);
 			fclose(fp);
 			printf("Water field dumped: %s\n", path);
 		}
 	}
+}
+
+void DiligentEnhancedTerrainRenderer::Impl::updateWaterField(IDeviceContext* ctx, float rise)
+{
+	WaterFieldData& f = field;
+	if (!f.on || !waterFieldMap)
+		return;
+	auto upload = [&]() {
+		TextureSubResData sub{ f.out.data(), (Uint64)f.VW * 16 };
+		ctx->UpdateTexture(waterFieldMap, 0, 0, Box{ 0, f.VW, 0, f.VH }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	};
+	if (fieldJob.valid() && fieldJob.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+		fieldJob.get();
+		f.out.swap(fieldJobOut);
+		upload();
+	}
+	if (fieldJob.valid() || std::abs(rise - f.builtRise) < 0.01f)
+		return;
+	f.builtRise = rise;
+	// (at once: the first field, and in tests, whose shots and checks want the field at its level)
+	static const bool atOnce = std::getenv("WKB_FIELD_CHECK") || std::getenv("WKB_LEVEL_NOW") || std::getenv("WKB_FIELD_SYNC");
+	if (atOnce || f.out.empty()) {
+		ComputeWaterField(f, rise, f.out);
+		upload();
+		return;
+	}
+	fieldJob = std::async(std::launch::async, [this, rise]() { ComputeWaterField(field, rise, fieldJobOut); });
 }
 
 void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Terrain* terrain)
@@ -8723,6 +8817,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	// (the water as one field on wkbai's own maps, those with a water design; WKB_WATER_QUADS the tile
 	// quads as before, WKB_WATER_FIELD the field on any map)
 	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
+		_impl->waitWaterField();
 		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
 	_impl->indicesDirty = true;
 	_impl->lakeVertexBuffer.Release();

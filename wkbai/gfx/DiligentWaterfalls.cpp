@@ -1048,7 +1048,10 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	float fresnel = 0.25 + 0.6 * pow(1 - saturate(dot(nn, view)), 3);
 	// (the live sky along the reflected view with the physical sky, else the fog's colour)
 	float3 skySeen = FogSky[48].w != 0 ? SkyReflect(reflect(-view, nn)) : FogColor.rgb;
-	water = lerp(water, skySeen, fresnel * (1 - aerated * 0.7));
+	// (the sky mirrored no darker than the lit water's own 0.7: falling water scatters the light it
+	// gets; mirroring the night's black sky, a flood's fall had stood as a black slab beside the
+	// moonlit cliff, 3 Player Fallen City at night, 2026-12-12; by day the sky is the brighter)
+	water = lerp(water, max(skySeen, water * 0.7), fresnel * (1 - aerated * 0.7));
 	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))) * Light.rgb, Weather.y * 0.85);
 	// the foam: white, lit by the sky and the sun (the sun's side of the sheet brighter)
 	float3 foamLit = FoamColour(nn) * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb * (0.85 + 0.3 * saturate(dot(nn, Sun.xyz) * 0.5 + 0.5));
@@ -2018,9 +2021,16 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 	// the scene's light: the ambient and the direct light (the sun's, or the moon's at night) as
 	// the ground takes them, both 1 by day
 	float light[3] = { 1, 1, 1 };
-	if (g_environment.active)
+	// (the ambient no darker than 0.45, in its own tint: the night's grade darkens the whole frame
+	// already, and the ground keeps about half its daylight under it; the falls, by the night's ambient
+	// too, had kept a sixth and stood as a black slab beside the moonlit cliff, a flood at night on
+	// 3 Player Fallen City, 2026-12-12)
+	if (g_environment.active) {
+		const float* amb = g_environment.sun.ambient;
+		const float lift = std::max(1.0f, 0.45f / std::max({ amb[0], amb[1], amb[2], 1e-3f }));
 		for (int i = 0; i < 3; i++)
-			light[i] = 0.45f * g_environment.sun.ambient[i] + 0.55f * g_environment.sun.colour[i];
+			light[i] = 0.45f * std::min(amb[i] * lift, std::max(amb[i], 1.0f)) + 0.55f * g_environment.sun.colour[i];
+	}
 	// the tide where the falls into the sea land: the lowest within two tiles of their feet (the
 	// sea's level there is its region's tide times the tile's share, up to 1.6 times it on a shelf
 	// or in a bay; by the region's alone, the foot had ended over the sea at low water, the user's
