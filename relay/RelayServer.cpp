@@ -183,6 +183,10 @@ struct RelayServer {
 	std::map<std::string, std::unique_ptr<Game>> games;
 	std::map<uint32_t, Failures> failures;
 	uint64_t statusAt = 0;
+	bool idleReported = false;
+	// what ENet counted, taken into 64 bits at each status (its own counters are 32-bit bytes,
+	// which wrap after 4 GB; ENet leaves resetting them to the program)
+	uint64_t sentBytes = 0, receivedBytes = 0;
 
 	bool start()
 	{
@@ -928,10 +932,17 @@ struct RelayServer {
 			}
 			++it;
 		}
-		if (now - statusAt >= 60000) {
+		// a status every minute while anyone is connected; an empty relay says so once, then
+		// every hour (a server's log doesn't fill up with nothing)
+		const bool idle = games.empty() && conns.empty();
+		if (now - statusAt >= (idle && idleReported ? 3600000u : 60000u)) {
 			statusAt = now;
-			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %u kB sent, %u kB received", games.size(), spectatorCount(), conns.size(),
-				enet->totalSentData / 1024, enet->totalReceivedData / 1024);
+			idleReported = idle;
+			sentBytes += enet->totalSentData;
+			receivedBytes += enet->totalReceivedData;
+			enet->totalSentData = enet->totalReceivedData = 0;
+			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %llu kB sent, %llu kB received%s", games.size(), spectatorCount(), conns.size(),
+				(unsigned long long)(sentBytes / 1024), (unsigned long long)(receivedBytes / 1024), idle ? " (the next in an hour, unless someone comes)" : "");
 			for (const auto& [id, g] : games)
 				LOG("RELAY   game %s: %s, %zu spectators%s", id.c_str(), ListingText(g->listing).c_str(), g->spectators.size(),
 					g->hostGone ? ", the host left" : !g->host ? ", the host away" : "");
