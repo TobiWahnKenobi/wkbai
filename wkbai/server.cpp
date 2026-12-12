@@ -327,6 +327,10 @@ void Server::loadSaveGame(const char * filename)
 				obj->animSynchronizedTask = synchronised;
 			}
 		}
+		else if (Vector3 s; line.size() > 2 && line[0] == 'S' && sscanf(line.c_str() + 2, "%u %f %f %f", &id, &s.x, &s.y, &s.z) == 4) {
+			if (ServerGameObject* obj = findObject(id))
+				obj->scale = s; // (the clients have it from the world's sync)
+		}
 		else if (line.size() > 2 && line[0] == 'T' && sscanf(line.c_str() + 2, "%u %d %d %zu %f %d", &id, &orderId, &taskId, &index, &t, &fired) == 6) {
 			if (ServerGameObject* obj = findObject(id))
 				for (Order& order : obj->orderConfig.orders)
@@ -455,6 +459,10 @@ void Server::loadSaveGame(const char * filename)
 							ms->msPassesThrough.clear();
 							for (const auto& p : (*m)[5])
 								ms->msPassesThrough[p[0].get<uint32_t>()] = p[1].get<bool>();
+							// in flight: on along its path (the object's trajectory isn't saved;
+							// without it a missile in the air at the save hung there)
+							if (!ms->msLanded && ms->state == OTS_PROCESSING)
+								obj->trajectory.start(ms->msInitialPosition, ms->msInitialVelocity, ms->msStartTime);
 						}
 					if (auto* sp = dynamic_cast<SpawnTask*>(task.get()))
 						if (auto s = t.find("sp"); s != t.end()) {

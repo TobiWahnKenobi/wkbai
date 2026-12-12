@@ -705,6 +705,15 @@ bool Server::saveGame(const char* filename)
 				snprintf(line, sizeof(line), "A %u %.9g %d %d\n", obj->id, obj->animStartTime, (int)obj->animClamped, obj->animSynchronizedTask);
 				timing += line;
 			}
+			// "S <object> <scale>": its size, drawn at random when it was made (between the
+			// blueprint's SCALE_VARY bounds) or set by SET_SCALE. The original's format has no
+			// place for it: a loaded unit drew another, and its arrows left from another height
+			// (test 130 seed 3 at 60000)
+			if (const GameObjBlueprint* bp = obj->blueprint; bp && (bp->minScaleVary != bp->maxScaleVary
+				|| obj->scale != bp->scaleAppearance * bp->minScaleVary)) {
+				snprintf(line, sizeof(line), "S %u %.9g %.9g %.9g\n", obj->id, obj->scale.x, obj->scale.y, obj->scale.z);
+				timing += line;
+			}
 			for (const Order& order : obj->orderConfig.orders)
 				for (const auto& task : order.tasks)
 					for (size_t i = 0; i < task->triggers.size(); i++)
