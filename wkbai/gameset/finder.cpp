@@ -1038,7 +1038,7 @@ struct FinderRandomSelection : ObjectFinder {
 	std::unique_ptr<ObjectFinder> finder;
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
 		auto vec = finder->eval(ctx);
-		size_t cnt = std::min(vec.size(), dm::toSize(vCount->eval(ctx)));
+		size_t cnt = (size_t)std::min<uint64_t>(vec.size(), dm::toSize(vCount->eval(ctx)));
 		for (size_t i = 0; i < cnt; i++) {
 			size_t s = ScriptRand(ctx) % (vec.size() - i) + i;
 			std::swap(vec[i], vec[s]);

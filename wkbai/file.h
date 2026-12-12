@@ -108,6 +108,10 @@ void ClearSessionMods();
 bool HasSessionMods();
 // a file's timestamp (FILETIME, as the file sources report it) set
 void SetFileTimeOf(const std::filesystem::path& path, uint64_t fileTime);
+// a file's time as the system clock's and back (std::chrono::clock_cast, which libc++ lacks)
+#include <chrono>
+std::chrono::system_clock::time_point FileTimeToSystem(std::filesystem::file_time_type t);
+std::filesystem::file_time_type SystemToFileTime(std::chrono::system_clock::time_point t);
 
 // The mod format this build supports (mod.json "wkbai"; "wkbre2" before the rename): 1 = folders and archives overriding any
 // game file, mod.json, Lua\FrontEnd\*.lua and Lua\InGame\*.lua extending the UI scripts;
