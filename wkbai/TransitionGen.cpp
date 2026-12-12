@@ -302,7 +302,7 @@ namespace {
 			// the grounds' heights at (u, v): their bump maps (the original's size, 64 a cell), bilinear
 			auto heights = [&](float u, float v) {
 				for (int g = 0; g < n; g++) {
-					const Bitmap& b = bumps[src[g]->file];
+					const Bitmap& b = from[g]->bump;
 					const float fx = std::clamp(u * 64 - 0.5f, 0.0f, 62.999f), fy = std::clamp(v * 64 - 0.5f, 0.0f, 62.999f);
 					const int x0 = (int)fx, y0 = (int)fy;
 					const float tx = fx - x0, ty = fy - y0;

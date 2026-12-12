@@ -3749,6 +3749,10 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							// (at least 3.6 m to each side, the grid's nearest corners on both: a stream 5 m wide
 							// had had almost none within its half-width, its tail 0.4 m deep over 30 m, faded)
 							const float cutW = std::max(hw, 3.6f);
+							// (cut 2.6 m deep where banked, tried for play test 18: the renderer's shore smoothing
+							// had filled the channel one corner wide to 0.05 m under the water; the stream then
+							// reached 25 m further but ended in a dark pool. Left at 0.8 m; the smoothing is the
+							// water's to spare a stream's channel)
 							if (best <= cutW) { if (h > L - 0.8f && h - (L - 0.8f) <= 5.0f) { h = L - 0.8f; mouthBanks++; } }
 							else {
 								const float cap = L + 0.1f + 0.35f * (best - cutW);
