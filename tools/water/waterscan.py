@@ -51,6 +51,8 @@ PRESETS = {
     "pt18rain": dict(hour=10.0, weather=3, env=[["season", 0.3], ["tides", 1], ["tideRange", 3], ["tideLag", 0.2], ["waterRise", 0.8], ["wind", 1], ["windFrom", 14], ["windStrength", 5]]),
     # (play test 18: harsh drought, low water -2.2 m, the 28 m lake's outlet channel)
     "drought22": dict(hour=12, weather=9, env=[["season", 1.5], ["tides", 0], ["waterRise", -2.2]]),
+    # (17.9's cliff-foot check: 10:00, heatwave, flood +0.8 m)
+    "pt18heat": dict(hour=10.0, weather=8, env=[["season", 0.3], ["tides", 1], ["tideRange", 3], ["tideLag", 0.2], ["waterRise", 0.8], ["wind", 1], ["windFrom", 14], ["windStrength", 2]]),
     "pt18mud": dict(hour=7.77, weather=3, env=[["season", 0.3], ["tides", 1], ["tideRange", 3], ["tideLag", 0.2], ["waterRise", 0.8]]),
     "night_tide":  dict(hour=1, weather=0, env=[["season", 1.5], ["tides", 1], ["tideRange", 3], ["tideLag", 0.25]]),
     # (not in the default list: the flood under a clear sky, to tell the water's look from the rain's)

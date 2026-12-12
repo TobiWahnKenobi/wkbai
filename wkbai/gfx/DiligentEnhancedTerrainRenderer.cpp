@@ -8100,7 +8100,7 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 						continue;
 					const size_t n = (size_t)nz * VW + nx;
-					lifts = f.base[n] > -1e29f && w[n] > -1e29f && !f.step[n] && capUp[n] > w[n] + 0.005f && w[c] - 1.06f - std::max(0.0f, f.ground[c] - f.ground[n]) > w[n] + 0.005f;
+					lifts = f.base[n] > -1e29f && w[n] > -1e29f && !f.step[n] && f.share[n] > 0.0f && capUp[n] > w[n] + 0.005f && w[c] - 1.06f - std::max(0.0f, f.ground[c] - f.ground[n]) > w[n] + 0.005f;
 				}
 			if (lifts)
 				up.push({ w[c], c });
@@ -8117,7 +8117,11 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 					if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
 						continue;
 					const size_t n = (size_t)nz * VW + nx;
-					if (f.base[n] <= -1e29f || w[n] <= -1e29f || f.step[n])
+					// (nor water that takes no rise, the sea's: its corners on a cliff's wall beside a sea
+					// fall had been raised toward the flooded river on its top, 4 to 13 m over the sea, and
+					// the slopes down from them cut out of the wall as teal fins, the user's play test 18
+					// of 17.9, 2026-12-13)
+					if (f.base[n] <= -1e29f || w[n] <= -1e29f || f.step[n] || f.share[n] <= 0.0f)
 						continue;
 					const float cand = std::min(capUp[n], lv - (dx && dz ? 1.06f : 0.75f) - std::max(0.0f, f.ground[c] - f.ground[n]));
 					if (cand > w[n] + 0.005f) {
