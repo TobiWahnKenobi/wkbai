@@ -86,4 +86,35 @@ or put the settings into `relay.json`, in the folder you start it from or beside
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
 
+Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
+
+### As a service on Linux
+
+To have it start with the server and come back if it stops, give it a user of its own and a systemd unit, `/etc/systemd/system/wkbai-relay.service` (here the relay and its `relay.json` are in `/opt/wkbai-relay`):
+
+```
+[Unit]
+Description=wkbai spectator relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/wkbai-relay/wkbai-relay
+User=wkbai-relay
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```
+sudo useradd --system --no-create-home wkbai-relay
+sudo chown wkbai-relay /opt/wkbai-relay/relay.json
+sudo chmod 600 /opt/wkbai-relay/relay.json
+sudo systemctl enable --now wkbai-relay
+journalctl -u wkbai-relay -f
+```
+
+It finds `relay.json` beside itself. `systemctl stop` tells the spectators the relay is shutting down and stops it within a few seconds; `journalctl -u wkbai-relay -f` follows what it writes.
+
 > wkbai: the spectator relay is wkbai's own.
