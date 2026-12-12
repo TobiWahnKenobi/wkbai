@@ -155,10 +155,15 @@ namespace {
 			// 20 gold and no food, 120 hp and 25 hand-to-hand, while the opening's food all goes into
 			// peasants and the start's 200 gold lay unspent. On Lakes Plus 2021's Gibbering Hordes, 2-7
 			// at a time from minute 8, cut down the ministry's few soldiers and militia at home; the
-			// scripts built a Tavern at minute 18-41 if at all)
+			// scripts built a Tavern at minute 18-41 if at all. Lakes, 24 games each, nights off: Plus
+			// 2021 14 won against 7 without. Only with the nearest enemy starting within "tavernNear"
+			// (400) m: on Battleground (457 m) its 300 wood cost plain WKB games 14 against 19 and
+			// Plus 2021 17 against 21)
 			const float tavernFrom = Tune("tavernFrom", 120.0f);
+			const double tavernEnemy = g.board.get("map.nearestEnemy", -1.0);
+			const bool tavernMap = tavernEnemy >= 0.0 && tavernEnemy < Tune("tavernNear", 400.0f);
 			const bool early = g.played() < 600.0f;
-			if ((early && (tavernFrom <= 0.0f || g.played() < tavernFrom)) || (MinOff() & 524288))
+			if ((early && (tavernFrom <= 0.0f || !tavernMap || g.played() < tavernFrom)) || (MinOff() & 524288))
 				return;
 			// the General's plan: its building commission running, or the one after the economic
 			// building commission running. (Running, it wants its alignment's buildings by equations
