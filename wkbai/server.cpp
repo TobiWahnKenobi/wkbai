@@ -350,6 +350,51 @@ void Server::loadSaveGame(const char * filename)
 								}
 		}
 	}
+	// the tiles' objects in the order they came onto them (a wkbai save's "O" lines): by id, but
+	// for the tiles saved otherwise. A level's or an original save's stay as they were loaded.
+	if (parts.timing.rfind("H\n", 0) == 0 && tiles && terrain) {
+		const auto [tw, th] = terrain->getNumPlayableTiles();
+		for (int ti = 0; ti < tw * th; ti++) {
+			std::sort(tiles[ti].objList.begin(), tiles[ti].objList.end());
+			std::sort(tiles[ti].objects.begin(), tiles[ti].objects.end(), [](CommonGameObject* a, CommonGameObject* b) { return a->id < b->id; });
+		}
+		for (size_t at = 0; at < parts.timing.size();) {
+			size_t end = parts.timing.find('\n', at);
+			if (end == std::string::npos)
+				end = parts.timing.size();
+			const std::string line = parts.timing.substr(at, end - at);
+			at = end + 1;
+			if (line.size() < 3 || line[0] != 'O' || line[1] != ' ')
+				continue;
+			const char* c = line.c_str() + 2;
+			char* e = nullptr;
+			const long ti = strtol(c, &e, 10);
+			if (e == c || ti < 0 || ti >= (long)tw * th)
+				continue;
+			Tile& tile = tiles[ti];
+			std::vector<CmnGORef> list;
+			std::vector<CommonGameObject*> objects;
+			for (c = e;;) {
+				const unsigned long id = strtoul(c, &e, 10);
+				if (e == c)
+					break;
+				c = e;
+				if (auto it = std::find(tile.objList.begin(), tile.objList.end(), CmnGORef((uint32_t)id)); it != tile.objList.end()) {
+					list.push_back(*it);
+					tile.objList.erase(it);
+				}
+				if (auto it = std::find_if(tile.objects.begin(), tile.objects.end(), [id](CommonGameObject* o) { return o->id == id; }); it != tile.objects.end()) {
+					objects.push_back(*it);
+					tile.objects.erase(it);
+				}
+			}
+			// any not in the line after them, by id
+			list.insert(list.end(), tile.objList.begin(), tile.objList.end());
+			objects.insert(objects.end(), tile.objects.begin(), tile.objects.end());
+			tile.objList = std::move(list);
+			tile.objects = std::move(objects);
+		}
+	}
 	// the AI's chases and give-ups as saved (Order.cpp; none in a save from before them)
 	ChaseLoadText(parts.timing);
 	// the indexed items (the "indexed" section, ServerSave.cpp): "<object> <index> <value> <item name>"

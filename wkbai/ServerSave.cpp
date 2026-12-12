@@ -719,6 +719,25 @@ bool Server::saveGame(const char* filename)
 		}
 		// the AI's chases and give-ups (Order.cpp, kiting): "C" and "G" lines
 		timing += ChaseSaveText();
+		// "O <tile> <object>...": a tile's objects in the order they came onto it, where that isn't
+		// by id (a loaded game's are by id, else). The radius searches walk them in that order, and
+		// what they add up (THE_OTHER_SIDE_OF's centre) came out a bit apart: a loaded skirmish
+		// marker faced another way (test 130 humans seed 64 at 70000)
+		if (tiles && terrain) {
+			const auto [tw, th] = terrain->getNumPlayableTiles();
+			for (int ti = 0; ti < tw * th; ti++) {
+				std::vector<uint32_t> ids;
+				for (const CmnGORef& ref : tiles[ti].objList)
+					if (CommonGameObject* o = findObject(ref.objid); o && !((ServerGameObject*)o)->deleted)
+						ids.push_back(ref.objid);
+				if (std::is_sorted(ids.begin(), ids.end()))
+					continue;
+				std::string line = "O " + std::to_string(ti);
+				for (uint32_t id : ids)
+					line += " " + std::to_string(id);
+				timing += line + "\n";
+			}
+		}
 		// the players' AI controllers' own state (AIController::stateText): "<player id> <JSON>" a line each
 		for (const auto& [id, cobj] : idmap) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
@@ -1111,6 +1130,17 @@ std::string AIController::stateText() const
 		planBlueprint->saveState(&planState, plan);
 		j["plan"] = plan;
 	}
+	// the suspended commissions' since (a suspended building commission works 90 s in every 180 s
+	// from it): "[<commission>, <handler>, <since>]". Without it a loaded one counted from the
+	// load, and its farm came another time (test 130 seed 17 at 95000)
+	if (gs) {
+		nlohmann::json list = nlohmann::json::array();
+		for (const CommissionInstance& ci : commissionInstances)
+			if (ci.suspendedSince >= 0.0f && ci.blueprint && ci.handlerObject.get())
+				list.push_back({ gs->commissions.getIndex(ci.blueprint), ci.handlerObject.objid, ci.suspendedSince });
+		if (!list.empty())
+			j["suspended"] = list;
+	}
 	if (!ministryArmies.empty()) j["ministryArmies"] = ministryArmies;
 	if (!ministryUnits.empty()) j["ministryUnits"] = ministryUnits;
 	if (!ministryHeld.empty()) j["ministryHeld"] = ministryHeld;
@@ -1177,6 +1207,13 @@ void AIController::loadState(const std::string& text)
 	luaPendingState = j.contains("lua") ? j["lua"].dump() : std::string();
 	if (!luaPendingState.empty())
 		luaAI.reset();
+	if (gs)
+		for (const auto& e : j.value("suspended", nlohmann::json::array()))
+			for (CommissionInstance& ci : commissionInstances)
+				if (ci.blueprint && gs->commissions.getIndex(ci.blueprint) == e[0].get<int>() && ci.handlerObject.objid == e[1].get<uint32_t>()) {
+					ci.suspendedSince = e[2].get<float>();
+					break;
+				}
 	ministryArmies = j.value("ministryArmies", std::set<uint32_t>());
 	ministryUnits = j.value("ministryUnits", std::set<uint32_t>());
 	ministryHeld = j.value("ministryHeld", std::set<uint32_t>());
