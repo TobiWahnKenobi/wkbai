@@ -2764,6 +2764,30 @@ void ServerGameObject::convertTo(const GameObjBlueprint * postbp)
 	this->updateFlags((this->flags & ~(fRenderable | fSelectable | fTargetable)) | postbp->getStartingFlags());
 	// wkbai's unit history: conscripted, back to the fields, upgraded
 	Server::instance->unitHistory.converted(*Server::instance, this, prevbp, prevSubtype);
+	// A command given during an uninterruptible loop waits behind it (OrderConfiguration::
+	// assignOrder); when that loop converts the unit, an order the new type offers no command
+	// for is dropped: the Rocket Launcher unlimbering ("Unlimber" converts it to the deployed
+	// "Rocket Launcher", which offers no Move and has no movement band) with a Move clicked
+	// meanwhile finished deploying and then drove off. Limbering keeps its Move ("Rocket
+	// Launcher Limbered" offers it). Orders no command uses (the scripts' own) are kept.
+	if (const Order* front = orderConfig.getCurrentOrder(); front && front->finishAfterTask) {
+		const GameSet* gs = Server::instance->gameSet.get();
+		for (Order& order : orderConfig.orders) {
+			if (&order == front || order.isDone())
+				continue;
+			bool fromCommand = false, offered = false;
+			for (size_t c = 0; c < gs->commands.size(); c++) {
+				const Command* cmd = &gs->commands[c];
+				if (cmd->order != order.blueprint)
+					continue;
+				fromCommand = true;
+				if (std::find(postbp->offeredCommands.begin(), postbp->offeredCommands.end(), cmd) != postbp->offeredCommands.end())
+					offered = true;
+			}
+			if (fromCommand && !offered)
+				order.cancel();
+		}
+	}
 }
 
 void ServerGameObject::setScale(const Vector3& scale)
