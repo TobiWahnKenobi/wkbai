@@ -3658,17 +3658,32 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					while (reach < 200 && bedAt(ww.c[0] + back * (float)reach) > floorL - 0.2f) reach += 5;
 					for (int s = reach; s > 0; s -= 2) path.push_back(ww.c[0] + back * (float)s);
 				}
-				for (size_t i = 0; i < ww.c.size() && i < ww.level.size() && ww.level[i] >= L - 0.3f; i++) path.push_back(ww.c[i]);
+				for (size_t i = 0; i < ww.c.size() && i < ww.level.size() && ww.level[i] >= L - 0.3f; i++) {
+					// (every 2 m, so the cut has no gaps between sparse course points)
+					if (!path.empty()) {
+						const V2 a = path.back(), d = ww.c[i] - a;
+						const int n = (int)(Len(d) / 2.0f);
+						for (int k = 1; k < n; k++) path.push_back(a + d * ((float)k / (float)n));
+					}
+					path.push_back(ww.c[i]);
+				}
+				// The floor runs a corner wider than the stream (at least 5 m from its line) and rises
+				// 0.6 m a metre for 5 m beyond, so the drought trickle's edges follow the course instead of
+				// stepping tile by tile where it crosses the tiles diagonally.
+				const float flat = std::max(hw, 5.0f), bank = 5.0f;
 				for (size_t i = 0; i < path.size(); i++) {
 					const V2 at = path[i];
 					const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z));
-					const int r0 = (int)std::ceil(hw / 5.0f) + 1;
+					const int r0 = (int)std::ceil((flat + bank) / 5.0f) + 1;
 					for (int dz = -r0; dz <= r0; dz++)
 						for (int dx = -r0; dx <= r0; dx++) {
 							const int x = ax + dx, z = az + dz;
-							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh() || Len(m.pos(x, z) - at) > hw) continue;
+							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+							const float d = Len(m.pos(x, z) - at);
+							if (d > flat + bank) continue;
+							const float want = floorL + std::max(0.0f, d - flat) * 0.6f;
 							float& h = g.at(x, z);
-							if (h > floorL && h - floorL <= 4.0f) { h = floorL; outletDry++; }
+							if (h > want && h - want <= 4.0f) { h = want; outletDry++; }
 						}
 				}
 			}
