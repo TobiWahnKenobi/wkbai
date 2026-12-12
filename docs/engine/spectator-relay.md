@@ -61,7 +61,10 @@ its value, a port outside 1-65535, a `--config` file it can't read and a setting
 ENet takes at most 4095 connections, the MB 1-4096, the seconds up to 86400; a negative `maxGames`
 used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
 ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
-(not refused, so a relay.json for a newer relay still starts it).
+(not refused, so a relay.json for a newer relay still starts it). Its start lines show every setting it runs with
+(the spectators a game as at most `maxSpectators`), and say so when `maxGames + maxSpectators + 64`
+passes 4095 (ENet's cap, so fewer may be in at once). A port it can't open below 1024 on Linux and
+macOS adds that it needs root or `CAP_NET_BIND_SERVICE`.
 
 Linux and macOS: `.github/workflows/build-relay.yml` builds it on its own
 (`-DWKBAI_RELAY_STATIC=ON`: ENet, libsodium and on Linux the C++ runtime linked in) for Linux
