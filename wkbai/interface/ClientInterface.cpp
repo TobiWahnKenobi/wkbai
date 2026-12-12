@@ -57,7 +57,7 @@
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
-#include "../Mesh.h"
+#include "../mesh.h"
 #include "../file.h"
 #include "TimelineExport.h"
 

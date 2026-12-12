@@ -396,7 +396,7 @@ uint64_t FileTimeOf(const std::filesystem::path& path)
 	std::error_code ec;
 	auto ft = std::filesystem::last_write_time(path, ec);
 	if (ec) return 0;
-	auto sys = std::chrono::clock_cast<std::chrono::system_clock>(ft);
+	auto sys = FileTimeToSystem(ft);
 	auto ticks = std::chrono::duration_cast<std::chrono::duration<int64_t, std::ratio<1, 10000000>>>(sys.time_since_epoch()).count();
 	return (uint64_t)(ticks + 116444736000000000LL); // FILETIME: 100 ns intervals since 1601
 }
@@ -927,7 +927,25 @@ void SetFileTimeOf(const std::filesystem::path& path, uint64_t fileTime)
 	using ticks = std::chrono::duration<int64_t, std::ratio<1, 10000000>>;
 	const std::chrono::system_clock::time_point sys{ std::chrono::duration_cast<std::chrono::system_clock::duration>(ticks((int64_t)fileTime - 116444736000000000LL)) };
 	std::error_code ec;
-	std::filesystem::last_write_time(path, std::chrono::clock_cast<std::filesystem::file_time_type::clock>(sys), ec);
+	std::filesystem::last_write_time(path, SystemToFileTime(sys), ec);
+}
+
+std::chrono::system_clock::time_point FileTimeToSystem(std::filesystem::file_time_type t)
+{
+#ifdef _LIBCPP_VERSION
+	return std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::filesystem::file_time_type::clock::to_sys(t));
+#else
+	return std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::clock_cast<std::chrono::system_clock>(t));
+#endif
+}
+
+std::filesystem::file_time_type SystemToFileTime(std::chrono::system_clock::time_point t)
+{
+#ifdef _LIBCPP_VERSION
+	return std::chrono::time_point_cast<std::filesystem::file_time_type::duration>(std::filesystem::file_time_type::clock::from_sys(t));
+#else
+	return std::chrono::time_point_cast<std::filesystem::file_time_type::duration>(std::chrono::clock_cast<std::filesystem::file_time_type::clock>(t));
+#endif
 }
 
 void SetSessionMods(const std::vector<SessionMod>& mods, bool customOrder)

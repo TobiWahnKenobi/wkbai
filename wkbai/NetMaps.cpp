@@ -177,7 +177,7 @@ std::string LocalHash(const std::string& gamePath)
 		const fs::path p = folder / PathFromUtf8(name);
 		const auto size = fs::file_size(p, ec);
 		const auto time = fs::last_write_time(p, ec).time_since_epoch().count();
-		stamp += "|" + std::to_string(ec ? 0 : size) + ":" + std::to_string(ec ? 0 : time);
+		stamp += "|" + std::to_string(ec ? 0 : size) + ":" + std::to_string(ec ? 0 : (long long)time); // (libc++: a 128-bit count)
 		ec.clear();
 	}
 	{

@@ -713,7 +713,7 @@ struct FrontEnd::Impl {
 			for (const Found& f : found) {
 				const RecordingInfo info = recordingInfo(root / PathFromUtf8(f.folder));
 				char date[32] = {};
-				const std::time_t t = std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(f.time));
+				const std::time_t t = std::chrono::system_clock::to_time_t(FileTimeToSystem(f.time));
 				if (const std::tm* tm = std::localtime(&t))
 					std::strftime(date, sizeof(date), "%Y-%m-%d %H:%M", tm);
 				list[n++] = lua.create_table_with("folder", f.folder, "name", info.name.empty() ? f.folder : info.name,
