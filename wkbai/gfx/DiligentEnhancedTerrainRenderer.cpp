@@ -4696,8 +4696,12 @@ static void SmoothDrawnBanks(const Terrain* t)
 					// stream's channel one corner wide, 0.8 m deep between banks 0.3 m over its level,
 					// had been filled up to 5 cm under the water, a film fading to wet sand, the stream
 					// ending 35 m short of the sea, 17.9's play test 18 of Fallen City, 2026-12-12)
+					// (and by no more than 10 cm: 30% of a 2.6 m channel out of the lake, 0.8 m, had
+					// raised its bed over the lake sunk 2.2 m in a drought, the lake ending 60 m short of
+					// its river, the user's play test 18 of 17.9, 2026-12-12: "Small river connection in
+					// drought is incomplete")
 					if (h[i] < hi && hi < 1e29f)
-						out[i] = std::min(out[i], h[i] + 0.3f * (hi + 0.05f - h[i]));
+						out[i] = std::min(out[i], h[i] + std::min(0.3f * (hi + 0.05f - h[i]), 0.1f));
 				}
 			}
 	}
