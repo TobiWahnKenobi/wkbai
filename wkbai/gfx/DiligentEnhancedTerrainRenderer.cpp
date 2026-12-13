@@ -382,7 +382,7 @@ cbuffer SunBuffer
 	int BumpOn;
 	matrix ShadowMatrix; // world -> static shadow map clip space
 	float4 CloudParams; // UV offset, UV per world unit, on
-	float4 ShadowParams; // on, light left in the shadow
+	float4 ShadowParams; // on, light left in the shadow, w: the direct light's strength (SunState::directLight; the sky light's paths)
 	float4 LakeColour; // water surface: the map's fog colour, half transparent (as in wkbre2 before)
 	float4 WaterLayers; // UV offsets of the two texture layers
 	float4 WaterRipples; // UV offsets of the two ripple layers
@@ -3426,8 +3426,8 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 		float fill = saturate(normalize(float3(-SunDirection.x, 1.3, -SunDirection.z)).y);
 		float3 skyLight = SkyAmbient(up) * skyVis * (0.25 + 0.85 * fill);
 		float3 bounce = GIRegion.w != 0 ? BounceLight(input.World, up, skyVis)
-			: albedo * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y;
-		sunVis = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun * (1 - SkyOccLight.x) * 1.05;
+			: albedo * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y * ShadowParams.w;
+		sunVis = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun * (1 - SkyOccLight.x) * 1.05 * ShadowParams.w;
 		groundSun = saturate(SunDirection.y);
 		ambient = (SkyOccLight.x * skyLight * lerp(1, blob, 0.5) + bounce) * AoMask(input.Pos);
 	}
@@ -3726,13 +3726,13 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 		// the bounce: the dynamic GI's (RenderSettings::dynamicGI) light of the ground and the
 		// buildings around, in their colours; else the sun's off the ground's own colour
 		float3 bounce = GIRegion.w != 0 ? BounceLight(input.FragPos, n, vis)
-			: tex.rgb * 1.4 * saturate(SunDirection.y) * (1 - vis) * SkyOccLight.y;
+			: tex.rgb * 1.4 * saturate(SunDirection.y) * (1 - vis) * SkyOccLight.y * ShadowParams.w;
 		float share = SkyOccLight.x;
 		// the depth pre-pass's masks: the ray-traced shadow on the sun's light, the occlusion on
 		// the sky's and the bounce
 		// (the parallax relief's own shadow on the sun's, the ORM map's occlusion on the sky's and
 		// the bounce: 1 without them)
-		const float sunVis = CloudLight(input.FragPos) * lerp(SkyOccLight.z, 1, lit) * blob * RtSunMask(input.Pos) * TerrainPomShadow;
+		const float sunVis = CloudLight(input.FragPos) * lerp(SkyOccLight.z, 1, lit) * blob * RtSunMask(input.Pos) * TerrainPomShadow * ShadowParams.w;
 		float3 l3 = (1 - share) * 1.05 * sunLight * sunVis
 			+ (share * sky * lerp(1, blob, 0.5) + bounce) * AoMask(input.Pos) * TerrainOrm.r + FireLight(input.FragPos, n);
 		float4 lc = float4(l3, 1) * input.Color * tex;
@@ -9292,7 +9292,8 @@ void DiligentEnhancedTerrainRenderer::render()
 	shadowParams[0] = shadows.staticShadowValid ? 1.0f : 0.0f;
 	shadowParams[1] = g_renderSettings.staticShadowLight;
 	shadowParams[2] = 4.0f * g_renderSettings.shadowResolution; // sample points per tile side
-	shadowParams[3] = 0.0f;
+	// the direct light's strength (SunState::directLight: none on a moonless night)
+	shadowParams[3] = g_environment.active ? std::clamp(g_environment.sun.directLight, 0.0f, 1.0f) : 1.0f;
 	float* lakeColour = (float*)(sbdata + 112);
 	lakeColour[0] = ((terrain->fogColor >> 16) & 255) / 255.0f;
 	lakeColour[1] = ((terrain->fogColor >> 8) & 255) / 255.0f;

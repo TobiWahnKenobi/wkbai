@@ -246,6 +246,10 @@ struct SunState {
 	// by the moon (0.36 moonless .. 0.92 a full moon high up)
 	float skyLightScale = 1.0f;
 	float shadowFade = 1.0f; // 0 where the light jumps between the sun and the moon (dusk, dawn)
+	// the direct light's strength against the day sun's (the terrain's, the grass's: their shaders
+	// have no light colour, ShadowParams.w): the sun's shadow fade by day, at night the moon's
+	// light (its phase and height) times its fade; 0 on a moonless night
+	float directLight = 1.0f;
 	float sunrise = 6.0f, sunset = 18.0f; // the day's hours (by the season)
 	// the clouds' light: the true sun until it is 4 degrees below the horizon (the clouds stay lit
 	// after the ground; no shadow fade: theirs is the dusk's best light), then the moon; east, up,

@@ -977,6 +977,10 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// I told you about this before!")
 	sun.shadowFade = sunLights ? std::min(Smoothstep(-1.0f, 0.0f, hour - rise), Smoothstep(1.0f, 0.0f, hour - set))
 		: std::min(Smoothstep(-1.0f, -2.0f, fromRise), Smoothstep(1.0f, 2.0f, fromSet));
+	// (the terrain's direct light had been the day's whatever the moon: a moonless night's ground
+	// as lit as a full moon's, the far snow bright, the waterfall casting a long shadow, the
+	// user's play test 18 of 17.9, 2026-12-13: "New moon is extremely bright for no moon present!!!")
+	sun.directLight = sun.shadowFade * (sunLights ? 1.0f : sun.moonLight);
 	for (int c = 0; c < 3; c++) {
 		sun.colour[c] = (moonCol[c] + (dayCol[c] - moonCol[c]) * sun.daylight) * sunDim * sun.shadowFade;
 		sun.ambient[c] = (ambNight[c] + (ambDay[c] - ambNight[c]) * sun.daylight) * ambDim;

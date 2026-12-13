@@ -7840,6 +7840,11 @@ void Test_MoonPhases()
 			full.skyLightScale, none.skyLightScale, noon.skyLightScale, full.ambient[1], none.ambient[1]);
 		check(full.skyLightScale > 0.88f && full.skyLightScale < 0.96f && none.skyLightScale < 0.4f && std::fabs(noon.skyLightScale - 1.0f) < 0.01f
 			&& none.ambient[1] < 0.6f * full.ambient[1], what);
+		// and the terrain's direct light (SunState::directLight): a full moon's as the day's, a
+		// moonless night's none, the noon's whole
+		snprintf(what, sizeof(what), "direct light at midnight: full moon %.2f, new moon %.2f, noon %.2f",
+			full.directLight, none.directLight, noon.directLight);
+		check(full.directLight > 0.95f && none.directLight < 0.01f && noon.directLight > 0.99f, what);
 	}
 	// the natural month: on by 1/29.53 a game day, from moonStart
 	{
