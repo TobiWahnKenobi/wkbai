@@ -35,6 +35,17 @@
 #include <sstream>
 
 namespace {
+	// The objects by id: the idmap's own order is the standard library's (MSVC's, libstdc++'s and
+	// libc++'s hash their buckets apart) and a loaded game's differs from the saved one's, so a
+	// section written in it came out in another order on another computer or saved again after
+	// loading, the same game in another file
+	std::vector<std::pair<uint32_t, CommonGameObject*>> ById(const std::unordered_map<uint32_t, CommonGameObject*>& idmap)
+	{
+		std::vector<std::pair<uint32_t, CommonGameObject*>> v(idmap.begin(), idmap.end());
+		std::sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+		return v;
+	}
+
 	struct SaveWriter {
 		std::string& out;
 		const GameSet& gs;
@@ -569,11 +580,12 @@ bool Server::saveGame(const char* filename)
 	//   out (the ground, aistate, timing and tasks sections, below).
 	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText, indexedText;
 	if (!savingLevel) {
+		const auto byId = ById(idmap); // (every section below in the objects' order by id)
 		// what the world's TASK blocks leave out (wkbai's own): "<object> <JSON>" a line each,
 		// the object's walks counted and per task (by order and task id) its retries, its attack
 		// path, a move's stop, a reference task's walks seen and shore, a turn's point to face, a
 		// missile's flight (without it a loaded unit didn't turn to its right-drag's end)
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (!obj || obj->deleted)
 				continue;
@@ -691,7 +703,7 @@ bool Server::saveGame(const char* filename)
 		// task>" (a wall's construction plays to its task's progress: without it a loaded one
 		// looped on its own and was built at another step) and "T <object> <order id> <task id>
 		// <trigger> <reference time> <fired>" for the animation loops
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (!obj || obj->deleted)
 				continue;
@@ -739,7 +751,7 @@ bool Server::saveGame(const char* filename)
 			}
 		}
 		// the players' AI controllers' own state (AIController::stateText): "<player id> <JSON>" a line each
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (obj && !obj->deleted && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER) {
 				const std::string state = obj->aiController.stateText();
@@ -763,7 +775,19 @@ bool Server::saveGame(const char* filename)
 		const EnvironmentSettings& es = environment.settings;
 		if (environment.enabled() || environment.windOn() || environment.tidesOn() || es.skyWeather != 0 || es.skyCover != 45)
 			environmentText = environment.saveText();
-		for (const auto& [id, cobj] : idmap) {
+		// the night's sight as the last environment update left it (once a second): "nightsight
+		// <factor> <width> <height> <lit blocks>". Without it a loaded game saw at full range until
+		// the next update, and an AI army saw a peasant the saved game's didn't (test 130 seed 8)
+		if (!environmentText.empty() && nightSight.active()) {
+			char head[64];
+			snprintf(head, sizeof(head), "nightsight %.9g %d %d", nightSight.factor, nightSight.width, nightSight.height);
+			environmentText += head;
+			for (size_t i = 0; i < nightSight.lit.size(); i++)
+				if (nightSight.lit[i])
+					environmentText += " " + std::to_string(i);
+			environmentText += "\n";
+		}
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (obj->deleted)
 				continue;
@@ -935,7 +959,8 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 std::string Server::associatorsSaveText() const
 {
 	std::string text;
-	for (const auto& [id, cobj] : idmap) {
+	const auto byId = ById(idmap);
+	for (const auto& [id, cobj] : byId) {
 		const ServerGameObject* obj = (const ServerGameObject*)cobj;
 		if (obj->deleted)
 			continue;

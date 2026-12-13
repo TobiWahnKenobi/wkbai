@@ -1736,8 +1736,17 @@ void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t ste
 	task->pathStepTried = false;
 	ServerGameObject* target = task->target.get();
 	const char* prefix = AttachmentPathPrefix(task->blueprint);
-	if (pathNo < 0 || !target || !prefix || target->id != targetId)
+	if (pathNo < 0) {
+		// none found: its step and whether it was tried as saved (a loaded game saved again had
+		// lost them)
+		task->pathStep = step;
+		task->pathStepTried = tried;
 		return;
+	}
+	if (target && target->id != targetId)
+		return;
+	// the points as saved, also with the target gone (a done order's felled tree: the saved game
+	// kept its path, and a loaded game saved again had lost it)
 	if (savedPoints && !savedPoints->empty()) {
 		task->pathNo = pathNo;
 		task->pathPoints = *savedPoints;
@@ -1745,6 +1754,8 @@ void RestoreAttachmentPath(Task* task, uint32_t targetId, int pathNo, size_t ste
 		task->pathStepTried = tried;
 		return;
 	}
+	if (!target || !prefix)
+		return;
 	for (auto& [no, points] : AttachmentPaths(target, prefix))
 		if (no == pathNo && !points.empty()) {
 			task->pathNo = pathNo;

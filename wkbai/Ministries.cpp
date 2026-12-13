@@ -547,20 +547,35 @@ void Ministries::loadText(Server& server, const std::string& text)
 			}
 		}
 		else if (tag == "REPORT" || tag == "BUDGET") {
-			const std::string key = word(rest, p);
-			const double v = strtod(word(rest, p).c_str(), nullptr);
+			// "<key> <value>": the value the last word, the key all before it (a unit's or a
+			// spell's name has spaces, "war.trained.Gibbering Horde": a loaded game had counted
+			// "war.trained.Gibbering" at 0 and none of its hordes trained, test 130 seed 17)
+			const size_t last = rest.find_last_of(' ');
+			if (last == std::string::npos || last == 0)
+				continue;
+			const std::string key = rest.substr(rest.find_first_not_of(' '), last - rest.find_first_not_of(' '));
+			const double v = strtod(rest.c_str() + last + 1, nullptr);
 			(tag == "REPORT" ? b.reports : b.budgets)[key] = v;
 		}
 		else if (tag == "REQUEST") {
+			// "<id> <dept> <what> <amount> <value> <urgency> <emergency> <since>": what is asked for
+			// may have spaces (a unit's name), the other words not
+			std::vector<std::string> w;
+			for (std::string x = word(rest, p); !x.empty(); x = word(rest, p))
+				w.push_back(x);
+			if (w.size() < 8)
+				continue;
+			const size_t n = w.size();
 			Request r;
-			r.id = (uint32_t)strtoul(word(rest, p).c_str(), nullptr, 10);
-			const int from = DeptFromName(word(rest, p));
-			r.what = word(rest, p);
-			r.amount = (float)atof(word(rest, p).c_str());
-			r.value = (float)atof(word(rest, p).c_str());
-			r.urgency = (float)atof(word(rest, p).c_str());
-			r.emergency = word(rest, p) == "1";
-			r.since = (float)atof(word(rest, p).c_str());
+			r.id = (uint32_t)strtoul(w[0].c_str(), nullptr, 10);
+			const int from = DeptFromName(w[1]);
+			for (size_t i = 2; i + 5 < n; i++)
+				r.what += (i > 2 ? " " : "") + w[i];
+			r.amount = (float)atof(w[n - 5].c_str());
+			r.value = (float)atof(w[n - 4].c_str());
+			r.urgency = (float)atof(w[n - 3].c_str());
+			r.emergency = w[n - 2] == "1";
+			r.since = (float)atof(w[n - 1].c_str());
 			if (from >= 0 && !r.what.empty()) {
 				r.from = (uint8_t)from;
 				b.requests.push_back(r);

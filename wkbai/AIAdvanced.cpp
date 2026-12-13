@@ -1721,6 +1721,10 @@ std::string AIController::luaStateText(bool* saveable)
 {
 	if (saveable)
 		*saveable = true;
+	// a loaded game's state not taken up yet (luaActive, at its first think): as loaded (a game
+	// saved again before its first step had lost its Lua AIs' waves and counts)
+	if (!luaPendingState.empty())
+		return luaPendingState;
 	if (!luaAI || !luaAI->ok)
 		return std::string();
 	sol::state& lua = luaAI->lua;

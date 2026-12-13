@@ -16585,12 +16585,16 @@ void Test_LockstepSnapshot()
 	std::vector<uint64_t> hashes;
 	const bool saved = original(&hashes, -1);
 	int first = -1;
+	bool resaved = false;
 	{
 		Server b;
 		b.exactPositions = true;
 		b.loadSaveGame(midSave.c_str()); // (its settings and players' state as saved: not the set-up's aiText)
 		b.timeManager.stepMs = 20;
 		b.timeManager.unpause();
+		// saved again at once: the same file (what a loaded game holds back to its first step, the
+		// Lua AIs' states, written as loaded; the sections by id, not in the idmap's order)
+		resaved = b.saveGame((midSave + ".resave.sav").c_str());
 		printf("SNAPSHOT saved at step %d: %d; loaded at %.3f s of game time\n", at, (int)saved, b.timeManager.currentTime);
 		for (int i = 0; i <= steps && i < (int)hashes.size(); i++) {
 			if (b.stateHash() != hashes[i]) {
@@ -16622,7 +16626,21 @@ void Test_LockstepSnapshot()
 	}
 	printf("SNAPSHOT %s\n", first < 0 ? ("the loaded game plays the same game for " + std::to_string(steps) + " steps").c_str()
 		: ("the loaded game differs from step " + std::to_string(first) + " after the save").c_str());
-	printf(first < 0 && saved ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	{
+		std::ifstream fa(PathFromUtf8(midSave)), fb(PathFromUtf8(midSave + ".resave.sav"));
+		std::string la, lb;
+		for (int line = 1; resaved; line++) {
+			const bool ga = (bool)std::getline(fa, la), gb = (bool)std::getline(fb, lb);
+			if (!ga && !gb)
+				break;
+			if (ga != gb || !SameSaveLine(la, lb)) {
+				printf("SNAPSHOT saved again after loading differs at line %d:\n  %s\n  %s\n", line, la.c_str(), lb.c_str());
+				resaved = false;
+			}
+		}
+		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
+	}
+	printf(first < 0 && saved && resaved ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
 	fflush(stdout);
 }
 

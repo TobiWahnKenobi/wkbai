@@ -136,6 +136,9 @@ void Server::loadSaveGame(const char * filename)
 			folder[name] = std::move(text);
 		printf("Save game: %zu AI General files as saved\n", folder.size());
 	}
+	// (the game's time before the world's TIME_MANAGER_STATE: the fog reveals' seconds left are
+	// counted from it below, and moved to the saved time once the world has set it)
+	const float timeBeforeWorld = timeManager.currentTime;
 	if (!parts.settings.empty()) {
 		applyAiSettingsText(parts.settings, false);
 		// the game's settings, not the Lua AIs only (aiSettingsText writes aggressiveAI first;
@@ -148,6 +151,27 @@ void Server::loadSaveGame(const char * filename)
 	if (!parts.environment.empty()) {
 		environment.loadText(parts.environment);
 		environment.trace = g_settings.value("environmentTrace", false); // (tests, as a new game's)
+		// the night's sight as saved (ServerSave.cpp): the lit blocks of the last update
+		if (const size_t at = parts.environment.find("\nnightsight "); at != std::string::npos) {
+			const char* p = parts.environment.c_str() + at + 12;
+			NightSight ns;
+			int used = 0;
+			if (sscanf(p, "%f %d %d%n", &ns.factor, &ns.width, &ns.height, &used) == 3
+				&& ns.width > 0 && ns.height > 0 && ns.width <= 4096 && ns.height <= 4096) {
+				ns.lit.assign((size_t)ns.width * ns.height, 0);
+				p += used;
+				for (unsigned long i; *p == ' ';) {
+					char* next = nullptr;
+					i = strtoul(p, &next, 10);
+					if (next == p)
+						break;
+					if (i < ns.lit.size())
+						ns.lit[i] = 1;
+					p = next;
+				}
+				nightSight = std::move(ns);
+			}
+		}
 	}
 	// the ground levelled in the game saved: on the map once it is read (GAMEOBJ_MAP)
 	levelledVertices.clear();
@@ -250,6 +274,11 @@ void Server::loadSaveGame(const char * filename)
 		g_simRandom.seed(*randomSeed);
 
 	s_holdLoadedItems = false;
+	// the fog reveals' ends from the game's time as saved (read with the settings, before the
+	// world set it: a loaded game's reveals of a few seconds more had ended at its first step)
+	for (FogReveal& r : fogReveals)
+		if (r.until >= 0.0f)
+			r.until += timeManager.currentTime - timeBeforeWorld;
 	for (auto &t : postAssociations)
 		std::get<0>(t)->associateObject(std::get<1>(t), findObject(std::get<2>(t)));
 	postAssociations.clear();
@@ -568,11 +597,17 @@ void Server::loadSaveGame(const char * filename)
 
 	// wkbai's own: an object saved below -1000 m is put on the ground (generated saves, such as the
 	// HD model showcase, need not know the terrain's heights). No saved game has such a height.
-	for (auto& [id, obj] : idmap)
-		if (obj && obj->position.y < -1000.0f) {
-			auto* so = (ServerGameObject*)obj;
+	// (by id: each goes onto its tile's list as it is put down, and the idmap's order is the
+	// standard library's, another on Linux or a Mac)
+	{
+		std::vector<ServerGameObject*> low;
+		for (auto& [id, obj] : idmap)
+			if (obj && obj->position.y < -1000.0f)
+				low.push_back((ServerGameObject*)obj);
+		std::sort(low.begin(), low.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+		for (ServerGameObject* so : low)
 			so->updatePosition(Vector3(so->position.x, terrain->getHeight(so->position.x, so->position.z), so->position.z));
-		}
+	}
 
 	// what can be built upon (tree stumps) goes from under every building, as WKB.exe does on
 	// loading: its Marjoria's Keep save loaded and saved again at once had lost the 5 stumps
@@ -702,10 +737,14 @@ bool StampdownAllowedByCommand(Server* server, const GameObjBlueprint* blueprint
 			commands.push_back(&cmd);
 	if (commands.empty())
 		return true;
-	for (const auto& [id, cobj] : server->idmap) {
-		ServerGameObject* obj = (ServerGameObject*)cobj;
-		if (obj->deleted || obj->getPlayer() != player)
-			continue;
+	// the player's objects by id (the idmap's order is the standard library's, another on Linux
+	// or a Mac: the first that offers it ends the search, and its conditions may draw at random)
+	std::vector<ServerGameObject*> own;
+	for (const auto& [id, cobj] : server->idmap)
+		if (ServerGameObject* obj = (ServerGameObject*)cobj; obj && !obj->deleted && obj->getPlayer() == player)
+			own.push_back(obj);
+	std::sort(own.begin(), own.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+	for (ServerGameObject* obj : own) {
 		const auto& offered = obj->blueprint->offeredCommands;
 		for (const Command* cmd : commands) {
 			if (std::find(offered.begin(), offered.end(), cmd) == offered.end())
