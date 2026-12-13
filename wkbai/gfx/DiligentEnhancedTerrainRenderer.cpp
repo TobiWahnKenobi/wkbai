@@ -7108,6 +7108,28 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 					? (uint8_t)std::lround((0.1f + 0.9f * SlopedRapids(terrain, (int)x, (int)z)) * 255.0f) : 0;
 				rapids[i * 4 + 1] = designed[i];
 			}
+		// (a sloped stream quickening into rapids over its last four tiles before a fall's lip: calm
+		// water up to the rim and the white falling sheet straight after it had changed at one hard
+		// line, the user's play test 18 of 17.9, 2026-12-13: "make the river blend into the rapids
+		// texture right before a waterfall and then into the waterfall texture")
+		for (const Waterfall& w : FindWaterfalls(terrain)) {
+			const int L = (int)std::lround((w.dx != 0 ? w.x0 : w.z0) / 5.0f) + (int)terrain->edge;
+			const int first = (int)std::lround((w.dx != 0 ? w.z0 : w.x0) / 5.0f) + (int)terrain->edge;
+			const int d = w.dx != 0 ? w.dx : w.dz;
+			for (int e = 0; e < w.edges; e++)
+				for (int k = 1; k <= 4; k++) {
+					const int across = d > 0 ? L - k : L + k - 1; // the k-th tile upstream of the lip
+					const int tx = w.dx != 0 ? across : first + e, tz = w.dx != 0 ? first + e : across;
+					if (tx < 0 || tz < 0 || tx >= (int)W || tz >= (int)H)
+						continue;
+					const TerrainTile* t = terrain->getTile(tx, tz);
+					if (!t || !t->fullOfWater || !t->slopedWater)
+						continue;
+					const float quicken = 0.75f * (5 - k) / 4.0f;
+					uint8_t& r = rapids[((size_t)tz * W + tx) * 4];
+					r = std::max(r, (uint8_t)std::lround((0.1f + 0.9f * quicken) * 255.0f));
+				}
+		}
 		// softened as the sea mask is (two passes of a 3 x 3 box over the water): read per tile
 		// and cut off sharply, a lone sloped tile in wider water had shown as a lighter, more
 		// opaque octagon with a hard edge (the user's play test 5 of 17.9, 2026-11-29: "triangle

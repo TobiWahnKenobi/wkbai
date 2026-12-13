@@ -61,7 +61,7 @@ namespace {
 	// the water leaves the rim at 2.5 units a second: y = top - g / (2 v^2) t^2
 	constexpr float FALL_CURVE = 9.8f / (2.0f * 2.5f * 2.5f);
 	constexpr float CLEARANCE = 0.25f; // above the ground it runs down
-	constexpr float APPROACH = 2.5f;   // the stretch on the upper water before the rim
+	constexpr float APPROACH = 5.0f;   // the stretch on the upper water before the rim (a tile: fading in over the stream)
 	constexpr int FALL_SEGMENTS = 18;  // the sheet's pieces from the rim down
 	// a painted river tile dropping this much (from its highest to its lowest corner) cascades
 	constexpr float CASCADE_DROP = 2.5f;
@@ -1011,7 +1011,7 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	float n = lerp(slow, fast, aerated);
 	// foam: little on the glassy rim, more as it falls, white at the foot
 	float foam = saturate((n - lerp(0.58, 0.12, aerated)) * 3.0) + saturate((fall - 0.7) * 5.0) * (0.5 + n);
-	foam = saturate(foam * saturate(v - 2.5));
+	foam = saturate(foam * saturate(v - 5.0));
 	// thinning raggedly at the run's ends, fading in on the upper water
 	float alpha = lerp(0.45, 0.85, aerated) + foam * 0.3;
 	alpha *= saturate(side / input.B.y + (n - 0.5) * 1.4 - 0.1);
@@ -1026,7 +1026,16 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	const float rimStreak = Fbm(float2(u * 2.1 + 1.3, (v - t * 3.0) * 0.35), octaves);
 	alpha = max(alpha, lerp(0.45, 0.85, saturate((rimStreak - 0.35) * 2.5)) * lying * saturate(side / input.B.y * 2));
 	foam = max(foam, saturate((rimStreak - 0.48) * 3.0) * 0.75 * lying * saturate(v - 0.6));
-	alpha *= saturate((v - 0.2) / lerp(2.0, 0.4, lying));
+	// (the stream's rapids carried on over the rim: white streaks running down with the water from
+	// the sheet's top, thinning out as it whitens further down, and its top edge ragged along them;
+	// a glassy band with a straight bright top between the stream's white water and the white fall
+	// had changed at one hard line, the user's play test 18 of 17.9, 2026-12-13: "make the river
+	// blend into the rapids texture right before a waterfall and then into the waterfall texture")
+	const float overRim = Fbm(float2(u * 1.6 + 4.2, (v - t * 6.0) * 0.3), octaves);
+	const float rimBand = 1 - smoothstep(6.5, 11.5, v);
+	foam = max(foam, smoothstep(0.36, 0.6, overRim) * 0.9 * rimBand);
+	alpha = max(alpha, lerp(0.55, 0.9, saturate((overRim - 0.4) * 2.5)) * rimBand * saturate(side / input.B.y * 2));
+	alpha *= saturate((v - 0.3 + (overRim - 0.5) * 3.0) / lerp(2.5, 4.0, lying));
 	// from High the falling water tears into strands lower down
 	if (q >= 4)
 		alpha *= lerp(1, saturate(fast * 2.4 - 0.1), saturate(aerated * 1.4 - 0.25) * (q >= 5 ? 0.5 : 0.3));
@@ -1065,14 +1074,15 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	float3 c = lerp(water, foamLit, foam);
 	// the sun's glint on the glassy water near the rim
 	float3 h = normalize(view + Sun.xyz);
-	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2) * Light.rgb;
+	// (not along the rim's bend in its first units: a bright straight line across the sheet's top)
+	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2) * saturate((v - 4.5) / 2.0) * Light.rgb;
 	// an icefall: the frozen sheet pale blue-white, streaked (icicles), solid, a hard glint
 	if (Weather.x > 0) {
 		float icicle = Fbm(float2(u * 2.2, v * 0.12), 2);
 		float3 ice = float3(0.78, 0.88, 0.95) * (0.7 + 0.4 * saturate(dot(nn, Sun.xyz))) * (0.8 + 0.35 * icicle);
 		ice += pow(saturate(dot(nn, h)), 24) * 0.4;
 		c = lerp(c, ice * Light.rgb, Weather.x);
-		alpha = lerp(alpha, saturate(0.75 + icicle * 0.25) * saturate(side / input.B.y + 0.3) * saturate((v - 0.2) / 2.0), Weather.x);
+		alpha = lerp(alpha, saturate(0.75 + icicle * 0.25) * saturate(side / input.B.y + 0.3) * saturate((v - 2.7) / 2.0), Weather.x);
 	}
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(alpha));
@@ -1377,13 +1387,24 @@ void DiligentWaterfalls::Impl::build()
 				// along a ledge at the sea's level under the cliff, it had lain on it as a slab out to
 				// 15 units, the user's play test 16 of 17.9, 2026-12-07: "ledges at the foot, a shadow
 				// slab")
-				if (free < ground + CLEARANCE && t > crestT + 0.5f && y < w.bottom + 2.0f && ground - groundAcross(t + 0.5f) < 0.25f) {
+				// (but not on a dry shelf at the cliff's foot, over the lower water: there it runs on
+				// over the ground as white water until it reaches the pool, else the shelf, 0.6 to 0.9 m
+				// over the pool below the stream's fall in 3 Player Fallen City, had lain bare between
+				// the sheet's foot and the water, the user's play test 18 of 17.9, 2026-12-13: "Why is
+				// there still a gap below the waterfall?")
+				if (free < ground + CLEARANCE && t > crestT + 0.5f && y < w.bottom + 2.0f && ground - groundAcross(t + 0.5f) < 0.25f
+					&& (ground < w.bottom + 0.3f || t > w.reach + 10.0f)) {
 					path.push_back({ t, std::min(y - 0.3f, ground) });
 					break;
 				}
 				path.push_back({ t, y });
 			}
 			impactSum += path.back().first;
+			if (std::getenv("WKB_FALLS")) { // (shots: where each column of a sheet ends)
+				const float te = path.back().first;
+				printf("Waterfall column %.1f %.1f: crest %.1f at %.1f, ends %.1f out at %.2f (ground %.2f, bottom %.2f, reach %.0f)\n",
+					corner.x, corner.z, crestY, crestT, te, path.back().second, groundAcross(te), w.bottom, w.reach);
+			}
 			std::vector<float> arc(path.size(), 0.0f);
 			for (size_t i = 1; i < path.size(); i++)
 				arc[i] = arc[i - 1] + std::hypot(path[i].first - path[i - 1].first, path[i].second - path[i - 1].second);
@@ -1402,13 +1423,24 @@ void DiligentWaterfalls::Impl::build()
 			const float side = std::min(c, columns - c) * TILE * 0.5f;
 			// on the upper water, then the fall
 			FallVertex start;
-			start.pos = Vector3(corner.x - ddx * APPROACH, level + 0.03f, corner.z - ddz * APPROACH);
+			// (level with the rim, over the stream's surface: rising from the water's level to it, the
+			// stream's surface, rapids-rough and over the level near the lip, had cut the sheet's start
+			// at one hard V-shaped line, the user's play test 18 of 17.9, 2026-12-13)
+			// (and over a sloped stream rising away from the lip: at its surface a tile up)
+			float startY = top + 0.05f;
+			{
+				const int lx = (int)std::lround(corner.x / TILE) + (int)terrain->edge, lz = (int)std::lround(corner.z / TILE) + (int)terrain->edge;
+				const float upA = terrain->slopedSurfaceAt(lx - w.dx, lz - w.dz);
+				if (upA != Terrain::NO_SLOPED_SURFACE && upA > top)
+					startY = std::max(startY, upA + 0.15f);
+			}
+			start.pos = Vector3(corner.x - ddx * APPROACH, startY, corner.z - ddz * APPROACH);
 			start.normal = Vector3(0, 1, 0);
 			const float startA[4] = { u, 0.0f, 0.0f, side }, startB[4] = { drop, fadeWidth, ddx, ddz };
 			std::copy_n(startA, 4, start.a);
 			std::copy_n(startB, 4, start.b);
 			verts.push_back(start);
-			const float approachLength = std::hypot(APPROACH, top - level - 0.03f);
+			const float approachLength = APPROACH;
 			for (int i = 0; i <= FALL_SEGMENTS; i++) {
 				const float s = arc.back() * i / FALL_SEGMENTS;
 				float out, y, tdh, ty;
