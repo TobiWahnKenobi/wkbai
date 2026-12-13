@@ -85,6 +85,20 @@ runtime
 (under the GCC Runtime Library Exception); each archive carries LICENSE, this file and the three
 libraries' licences in `licenses/`.
 
+## The Windows installer
+
+The installer (`packaging/wkbai.nsi`, built by `packaging/make_installer.py`) holds the same files
+as a release zip, plus:
+
+- **NSIS** (<https://nsis.sourceforge.io>, version 3): the installer's and uninstaller's own code is
+  NSIS's, under the zlib/libpng licence; its LZMA compression module is under the Common Public
+  License 1.0, whose exception lets other code link to it without coming under the CPL. Licence:
+  `licenses/NSIS.txt` (NSIS's `COPYING`). NSIS is only the installer; wkbai links nothing of it.
+- **Microsoft Visual C++ runtime** (`msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`): copied
+  beside `wkbai.exe` from Visual Studio's redistributable folder, as Visual Studio's licence allows
+  (its `redist.txt`). They are the compiler's runtime library (the GPL-3.0's "System Libraries");
+  they are not wkbai's and not under the GPL.
+
 ## Not part of wkbai
 
 - **Epic Online Services SDK**: closed, not included and not shipped. `plugins/eos/` builds a stub

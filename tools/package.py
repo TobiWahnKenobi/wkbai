@@ -5,6 +5,7 @@ players point wkbai at their own copy of Warrior Kings: Battles (found by itself
 install, else "gamePath" in wkconfig.json). No matchmaking plugins either (plugins/eos/CMakeLists.txt
 says why). The AMD FSR 4 upscaler plugin (plugins/fsr4/wkbai_fsr4.dll, wkbai's own MIT code) goes in,
 but never an AMD DLL: players add AMD's signed DLLs themselves (plugins/fsr4/README.md). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
+packaging/make_installer.py builds the Windows installer from the same files (collect()).
 
 Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo]
 """
@@ -68,8 +69,10 @@ def license_files(build_root):
     return out
 
 
-def main():
-    build = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build' / 'wkbai' / 'RelWithDebInfo'
+def collect(build, tag=None):
+    """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
+    source: SOURCE.txt's text, dirty, pdb}. tag: the git tag the release is made from (v0.9.0),
+    whose source tree SOURCE.txt links first."""
     exe = build / 'wkbai.exe'
     if not exe.exists():
         sys.exit(f'{exe} not found: build wkbai first')
@@ -80,8 +83,6 @@ def main():
     full_commit = git('rev-parse', 'HEAD') or 'unknown'
     dirty = bool(git('status', '--porcelain', '--untracked-files=no'))
     name = f'wkbai-{datetime.date.today():%Y%m%d}-{commit}'
-    dist = ROOT / 'dist'
-    dist.mkdir(exist_ok=True)
 
     files = [(exe, 'wkbai.exe')]
     files += [(dll, dll.name) for dll in sorted(build.glob('*.dll'))]
@@ -115,10 +116,12 @@ def main():
             files.append((path, 'authoring/' + path.relative_to(agent).as_posix()))
     files += [(src, 'licenses/' + arc) for src, arc in license_files(build_root)]
 
+    where = f'  {REPO_URL}/tree/{tag}\n(the tag {tag}, which is commit {full_commit}),\n' if tag else ''
     source = (
         f'wkbai is free software under the GNU General Public License, version 3 (LICENSE).\n\n'
         f'This build was made from commit {full_commit}{" (with local changes)" if dirty else ""}.\n'
         f'Its source code (the Corresponding Source) is at no charge at\n'
+        f'{where}'
         f'  {REPO_URL}/tree/{full_commit}\n'
         f'and as an archive at\n'
         f'  {REPO_URL}/archive/{full_commit}.zip\n\n'
@@ -127,15 +130,24 @@ def main():
     )
     if dirty:
         print('warning: the working tree has uncommitted changes; commit and push before releasing')
+    return {'name': name, 'files': files, 'source': source, 'dirty': dirty, 'pdb': build / 'wkbai.pdb'}
+
+
+def main():
+    build = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build' / 'wkbai' / 'RelWithDebInfo'
+    release = collect(build)
+    name, files = release['name'], release['files']
+    dist = ROOT / 'dist'
+    dist.mkdir(exist_ok=True)
 
     out = dist / f'{name}.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for src, arc in files:
             z.write(src, f'{name}/{arc}')
-        z.writestr(f'{name}/SOURCE.txt', source)
+        z.writestr(f'{name}/SOURCE.txt', release['source'])
     print(f'{out}: {len(files) + 1} files, {out.stat().st_size / 1e6:.1f} MB')
 
-    pdb = build / 'wkbai.pdb'
+    pdb = release['pdb']
     if pdb.exists():
         sym = dist / f'{name}-symbols.zip'
         with zipfile.ZipFile(sym, 'w', zipfile.ZIP_DEFLATED) as z:
