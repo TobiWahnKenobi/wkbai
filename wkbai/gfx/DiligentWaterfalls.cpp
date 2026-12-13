@@ -426,7 +426,11 @@ std::vector<Waterfall> FindWaterfalls(const Terrain* terrain)
 					for (int oz = -1; oz <= 1 && !runsOn; oz++)
 						for (int ox = -1; ox <= 1 && !runsOn; ox++) {
 							const TerrainTile* o = (ox || oz) ? terrain->getTile(tx + ox, tz + oz) : nullptr;
-							runsOn = o && o->fullOfWater && o->waterLevel < level - 0.05f;
+							// (the stream itself running on down, or water a little lower: not the sea far
+							// below a cliff's top beside the lip, which had kept the sea fall's sheet off the
+							// river's last tile at the edge, the user's play test 18 of 17.9, 2026-12-13)
+							runsOn = o && o->fullOfWater && o->waterLevel < level - 0.05f
+								&& (o->slopedWater || o->waterLevel > level - WATERFALL_MIN_DROP);
 						}
 					if (runsOn)
 						continue;
