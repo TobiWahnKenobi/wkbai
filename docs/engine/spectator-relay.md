@@ -115,7 +115,10 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    (`wkbai-net-4`), the game id it wants, the listing (name, host, map, version), the spectator
    password's salt and verifier (hex; none: no password), the spectator limit and the delay.
 4. The relay answers welcome (`'w'`, the game id) or refused (`'r'`, the reason: wrong key, relay
-   full, game id in use). The host's chat shows either ("Spectators: the game is on the spectator
+   full, game id in use). An address with 5 failed tries in a minute (a wrong relay key, a wrong
+   take-back signature, a wrong spectator password) is refused for the next
+   minute ("Too many failed tries"); the relay lets go of the tries that count no more once a
+   minute, so it doesn't keep every address that ever failed. The host's chat shows either ("Spectators: the game is on the spectator
    relay ... as "k7mq2xpa": watch it as relay.example.org:1235/k7mq2xpa").
 
 Then the host sends at once, as they are no part of the game's time: the packets every spectator
@@ -287,6 +290,16 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **The relay's own limits:** games at once (50), connections per IP address (4); a connection
   with no hello in 10 s is dropped; an address that fails a password or the key 5 times in a
   minute waits a minute.
+- **What it can't read ends that connection, not the relay.** The JSON a host or spectator
+  sends is read with `Text`, `Flag` and `Number`, which give the default for a missing key or one
+  of another type (nlohmann's `j.value()` throws then: a spectator's hello `{"game": 5}`, needing
+  no key or password, ended the relay). Each packet is read inside a `try`; an exception is
+  logged ("sent a packet the relay can't read") and that connection refused.
+- **A spectator gets the map once** (`Conn::mapSent`): each copy is up to `maxMapMB` queued in
+  ENet, and a spectator that kept asking (`MAP_STATE_WANT` again and again) made the relay queue
+  it again each time. **Text from others is logged with control characters as `?`**
+  (`Printable`: a spectator's name, its chat, the host's listing), so a newline in a name can't
+  write a line into the relay's log that passes for its own.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
@@ -362,7 +375,9 @@ turns since. Nothing on disk; a game is dropped once its host left (or didn't co
 `hostReturnSeconds`) and every held packet went out (its spectators are told "the game's host
 left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
-line a minute.
+line a minute (an empty relay, no games and no connections, writes one and then one an hour). The
+status's kB sent and received are 64-bit totals: each status adds ENet's `totalSentData` and
+`totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0.
 
 ## The host's mods
 
