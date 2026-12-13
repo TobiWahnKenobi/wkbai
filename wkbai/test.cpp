@@ -11548,6 +11548,21 @@ void Test_SmallerItems()
 		run(12.0f);
 		printf("UNITTEST then: %s, %.1f m from where it limbered\n", rl->blueprint->name.c_str(), (rl->position - at).len2xz());
 		check(rl->blueprint->name == "Rocket Launcher Limbered" && (rl->position - at).len2xz() > 5.0f, "it limbers, then moves");
+		// 7. the other way: a Move clicked during the unlimbering waits behind it too, but the
+		// deployed launcher offers no Move: it is dropped, and the launcher stays where it deployed
+		const int unlimber = gs.commands.names.getIndex("Unlimber");
+		run(3.0f);
+		const Vector3 deployAt = rl->position;
+		gs.commands[unlimber].execute(rl, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, {});
+		run(0.5f);
+		const Vector3 away = MovementController::nearestValidPosition(rlBp, deployAt + Vector3(-30.0f, 0, 0));
+		gs.commands[move].execute(rl, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, away);
+		run(15.0f);
+		const Order* left = rl->orderConfig.getCurrentOrder();
+		printf("UNITTEST unlimbering: then %s, %.1f m from where it deployed, moving %d, order %s\n", rl->blueprint->name.c_str(),
+			(rl->position - deployAt).len2xz(), (int)rl->movementController.isMoving(), left ? gs.orders.getString(left->blueprint).c_str() : "-");
+		check(rl->blueprint->name == "Rocket Launcher" && (rl->position - deployAt).len2xz() < 1.0f && !rl->movementController.isMoving(),
+			"a Move during the unlimbering is dropped: the deployed launcher stays put");
 	}
 	else
 		check(false, "the Rocket Launcher in the game set");
