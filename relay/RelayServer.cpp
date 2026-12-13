@@ -206,12 +206,25 @@ std::string ListingText(const nlohmann::json& l)
 {
 	if (!l.is_object())
 		return "?";
-	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(it->get<std::string>()) : std::string("?"); };
+	// (each text at most 80 characters: a log line, not the whole listing)
+	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(it->get<std::string>().substr(0, 80)) : std::string("?"); };
 	auto n = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_number_integer() ? it->get<int>() : 0; };
 	const auto running = l.find("running");
 	return s("name") + " (" + s("host") + "), " + s("map") + ", " + std::to_string(n("players")) + "/" + std::to_string(n("places")) + " players"
 		+ (running != l.end() && running->is_boolean() && running->get<bool>() ? ", running" : "");
 }
+
+// The host's listing as the relay keeps it (it goes to each spectator, and into the log): an
+// object of at most MAX_LISTING bytes, else the one it had. (Before, its registration's listing
+// had no limit, its 'i' one 8 kB.)
+constexpr size_t MAX_LISTING = 8192;
+nlohmann::json KeptListing(const nlohmann::json& sent, const nlohmann::json& had)
+{
+	return sent.is_object() && sent.dump().size() < MAX_LISTING ? sent : had;
+}
+
+// The host's list of logic mods (RelayModList: an index, a name and a hash each, about 100 bytes)
+constexpr size_t MAX_MOD_LIST = 64 * 1024;
 
 // A value of JSON someone sent: its default when missing or of another type (nlohmann's
 // j.value() throws then, which ended the relay: a spectator's hello {"game": 5} was enough)
@@ -528,10 +541,15 @@ struct RelayServer {
 			for (char ch : r)
 				id.push_back(letters[(uint8_t)ch % 32]);
 		}
+		const bool hasMods = j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array();
+		if (hasMods && j["mods"].dump().size() > MAX_MOD_LIST) {
+			refuse(c, "The host's list of mods is longer than the relay takes (" + std::to_string(MAX_MOD_LIST / 1024) + " kB)");
+			return;
+		}
 		auto g = std::make_unique<Game>();
 		g->id = id;
 		g->host = &c;
-		g->listing = j.value("listing", nlohmann::json::object());
+		g->listing = KeptListing(j.contains("listing") ? j["listing"] : nlohmann::json(), nlohmann::json::object());
 		g->net = Text(j, "net");
 		g->salt = FromHex(Text(j, "salt"));
 		g->verifier = FromHex(Text(j, "verifier"));
@@ -539,7 +557,7 @@ struct RelayServer {
 		g->delay = (uint32_t)Number(j, "delay", 0, 0, UINT32_MAX);
 		if (const std::string k = FromHex(Text(j, "hostKey")); k.size() == HOST_KEY_BYTES)
 			g->hostKey = k;
-		if (j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array()) {
+		if (hasMods) {
 			g->mods = j["mods"];
 			g->hasMods = true;
 		}
@@ -576,7 +594,8 @@ struct RelayServer {
 		g.awayUntil = 0;
 		g.hostEnded = false;
 		g.awaitNewBase = g.haveBase;
-		g.listing = j.value("listing", g.listing);
+		if (j.contains("listing"))
+			g.listing = KeptListing(j["listing"], g.listing);
 		g.extras.clear();
 		g.extrasBytes = 0;
 		g.mapParts.clear();
@@ -648,7 +667,7 @@ struct RelayServer {
 		}
 		if (type == TO_RELAY && kind == 'i') {
 			const nlohmann::json j = nlohmann::json::parse(data.substr(2), nullptr, false);
-			if (j.is_object() && j != g.listing && data.size() < 8192) {
+			if (j.is_object() && j != g.listing && data.size() < MAX_LISTING) {
 				g.listing = j;
 				LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
 			}
