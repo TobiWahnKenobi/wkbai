@@ -3901,6 +3901,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 								const float want = lv - 0.45f + 0.3f * std::max(0.0f, best - flatW);
 								if (h > want && h < lv + 3.0f) { h = want; lipCut++; }
 							}
+						// (the drop from the lip straight out along the tiles' row, its length kept: running
+						// diagonally off, a corner beside the lip took its level from the falling segment,
+						// 2 m under its ground, and a dry strip split the sheet in two; the water session's
+						// trace of f12e1f5, play test 18, H5)
+						const V2 dr = ww.c[lip + 1] - ww.c[lip];
+						const float dl = Len(dr);
+						ww.c[lip + 1] = ww.c[lip] + (std::abs(dr.x) >= std::abs(dr.z) ? V2{ dr.x < 0 ? -dl : dl, 0 } : V2{ 0, dr.z < 0 ? -dl : dl });
 					}
 				}
 				const float at = toSea ? sea : L;
