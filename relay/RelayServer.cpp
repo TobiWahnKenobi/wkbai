@@ -918,7 +918,10 @@ struct RelayServer {
 			c.modsAsked = true;
 			if (wanted.is_array())
 				for (const auto& i : wanted)
-					if (i.is_number_unsigned() && c.modsWanted.size() < 256)
+					// (each once: a list that named one mod again and again had the relay send it
+					// again each time, 256 times a mod of up to maxModMB)
+					if (i.is_number_unsigned() && i.get<uint64_t>() <= UINT32_MAX && c.modsWanted.size() < 256
+						&& std::find(c.modsWanted.begin(), c.modsWanted.end(), i.get<uint32_t>()) == c.modsWanted.end())
 						c.modsWanted.push_back(i.get<uint32_t>());
 			if (g.modsComplete)
 				sendMods(g, c);
