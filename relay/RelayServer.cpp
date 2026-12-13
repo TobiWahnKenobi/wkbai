@@ -100,8 +100,9 @@ struct Conn {
 	std::string gameId;
 	std::string name;
 	uint64_t since = 0;
-	// a spectator: waiting for the map, streaming (it has had the start and gets the turns)
-	bool mapWait = false, streaming = false;
+	// a spectator: waiting for the map, sent the map (once: each copy is up to maxMapMB queued in
+	// ENet), streaming (it has had the start and gets the turns)
+	bool mapWait = false, mapSent = false, streaming = false;
 	// ... waiting for the host's mods: asked for (modsWanted), sent, mounted ('k')
 	bool modWait = false, modsAsked = false, modsSent = false;
 	std::vector<uint32_t> modsWanted;
@@ -159,12 +160,22 @@ struct Game {
 	uint64_t endAt = 0; // (the host gone, all played out: when the spectators are told)
 };
 
+// Text someone sent, for the log: control characters as '?' (a newline in a spectator's name
+// wrote a line of its own into the log, that could pass for the relay's)
+std::string Printable(std::string text)
+{
+	for (char& ch : text)
+		if ((uint8_t)ch < 0x20 || ch == 0x7f)
+			ch = '?';
+	return text;
+}
+
 // a listing for the log: "name (host), map, players/places, running"
 std::string ListingText(const nlohmann::json& l)
 {
 	if (!l.is_object())
 		return "?";
-	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? it->get<std::string>() : std::string("?"); };
+	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(it->get<std::string>()) : std::string("?"); };
 	auto n = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_number_integer() ? it->get<int>() : 0; };
 	const auto running = l.find("running");
 	return s("name") + " (" + s("host") + "), " + s("map") + ", " + std::to_string(n("players")) + "/" + std::to_string(n("places")) + " players"
@@ -708,7 +719,7 @@ struct RelayServer {
 			return;
 		}
 		c.gameId = Text(j, "game");
-		c.name = Text(j, "name", "Spectator").substr(0, 72);
+		c.name = Printable(Text(j, "name", "Spectator").substr(0, 72));
 		Game* g = gameOf(c);
 		if (!g || g->hostGone) {
 			refuse(c, "No such game on this relay (it may not have started yet)");
@@ -860,7 +871,8 @@ struct RelayServer {
 				c.mapWait = false;
 				startStream(g, c);
 			}
-			else if (state == MAP_STATE_WANT) {
+			else if (state == MAP_STATE_WANT && !c.mapSent) {
+				c.mapSent = true;
 				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
 				for (const std::string& part : g.mapParts)
 					c.send(part);
@@ -891,7 +903,7 @@ struct RelayServer {
 		c.chatTimes.push_back(now);
 		if (text.size() > 200)
 			text.resize(200);
-		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), text.c_str());
+		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
 		const std::string inGame = Head(CLI_LOCKSTEP, 'X') + text;
 		for (Conn* s : g.spectators) {
 			if (s->streaming)

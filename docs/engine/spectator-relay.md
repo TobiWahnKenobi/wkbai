@@ -295,6 +295,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   of another type (nlohmann's `j.value()` throws then: a spectator's hello `{"game": 5}`, needing
   no key or password, ended the relay). Each packet is read inside a `try`; an exception is
   logged ("sent a packet the relay can't read") and that connection refused.
+- **A spectator gets the map once** (`Conn::mapSent`): each copy is up to `maxMapMB` queued in
+  ENet, and a spectator that kept asking (`MAP_STATE_WANT` again and again) made the relay queue
+  it again each time. **Text from others is logged with control characters as `?`**
+  (`Printable`: a spectator's name, its chat, the host's listing), so a newline in a name can't
+  write a line into the relay's log that passes for its own.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
