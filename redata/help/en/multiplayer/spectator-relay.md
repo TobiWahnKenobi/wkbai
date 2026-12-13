@@ -86,7 +86,7 @@ or put the settings into `relay.json`, in the folder you start it from or beside
 
 `wkbai-relay --help` lists its options; it refuses an option it doesn't know, a setting of the wrong kind or out of range (the limits at most 4095, the seconds at most 86400), and a `--config` file it can't read, and says why. Its first lines show every setting it runs with, so you can see that `relay.json` was read. A name in `relay.json` it doesn't know is reported and left out. On macOS, a relay downloaded with a browser may be stopped as from an unidentified developer: `xattr -d com.apple.quarantine wkbai-relay` lets it run.
 
-It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
+It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals. Ctrl+C or Ctrl+Break stops it, and on Windows so does closing its window: it first tells the spectators the relay is shutting down.
 
 `wkbai-relay --new-key` prints a good key (32 random letters and digits) to copy into `relay.json`; a key shorter than 16 characters works, but the relay warns that it can be guessed. Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
 

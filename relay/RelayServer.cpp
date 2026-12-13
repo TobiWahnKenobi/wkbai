@@ -47,6 +47,24 @@ namespace {
 volatile std::sig_atomic_t g_quit = 0;
 void OnSignal(int) { g_quit = 1; }
 
+#if defined(_WIN32)
+// The console's other ways to end a program (Ctrl+C is SIGINT's): Ctrl+Break, its window closed,
+// the user logging off, Windows shutting down. Windows ends the program once this returns (and a
+// closed window's within 5 s), so this waits until run() has told the spectators the relay is
+// shutting down and let them go; before, they learned it only from a time-out, a minute later.
+volatile std::sig_atomic_t g_stopped = 0;
+BOOL WINAPI OnConsole(DWORD type)
+{
+	if (type == CTRL_C_EVENT)
+		return FALSE;
+	g_quit = 1;
+	if (type != CTRL_BREAK_EVENT)
+		for (int i = 0; i < 90 && !g_stopped; i++)
+			Sleep(50);
+	return TRUE;
+}
+#endif
+
 uint64_t Now()
 {
 	using namespace std::chrono;
@@ -1273,6 +1291,9 @@ int main(int argc, char** argv)
 	}
 	std::signal(SIGINT, OnSignal);
 	std::signal(SIGTERM, OnSignal);
+#if defined(_WIN32)
+	SetConsoleCtrlHandler(OnConsole, TRUE);
+#endif
 	RelayServer server;
 	server.config = config;
 	if (!server.start()) {
@@ -1281,5 +1302,8 @@ int main(int argc, char** argv)
 	}
 	server.run();
 	enet_deinitialize();
+#if defined(_WIN32)
+	g_stopped = 1;
+#endif
 	return 0;
 }

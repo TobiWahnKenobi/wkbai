@@ -395,6 +395,12 @@ line a minute (an empty relay, no games and no connections, writes one and then 
 status's kB sent and received are 64-bit totals: each status adds ENet's `totalSentData` and
 `totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0.
 
+It stops on SIGINT and SIGTERM (`systemctl stop`), and on Windows also on Ctrl+Break, its console
+window closed, logging off and shutting down (`OnConsole`: those ended it at once, and its
+spectators learned it from a time-out). It tells the streaming spectators "the spectator relay is
+shutting down", lets everyone go and waits 2 s for that to be sent; Windows ends a program whose
+window closed within 5 s of the handler returning, so the handler waits for `main` to finish.
+
 ## The host's mods
 
 A host that sends its logic mods to its guests (`modPolicy` 1, "the host sends its own") sends
