@@ -1133,7 +1133,7 @@ struct FrontEnd::Impl {
 				t["logarithmic"] = o.logarithmic;
 				t["format"] = o.format;
 				t["needsRestart"] = o.needsRestart;
-				t["choices"] = sol::as_table(o.choices);
+				t["choices"] = sol::as_table(o.getChoices ? o.getChoices() : o.choices);
 				list[i++] = t;
 			}
 			return list;

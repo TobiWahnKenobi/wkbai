@@ -22,6 +22,7 @@ struct MenuOption {
 	bool logarithmic = false;                   // sliders over a wide range
 	std::string format = "%.2f";                // how a slider shows its value
 	std::vector<std::string> choices;          // CHOICE: labels, value = index
+	std::function<std::vector<std::string>()> getChoices; // optional: the labels now (else choices)
 	std::function<float()> get;
 	std::function<void(float)> set;
 	std::function<std::string()> getText;     // TEXT

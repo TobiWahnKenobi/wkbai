@@ -44,6 +44,8 @@ struct DiligentPostProcess {
 		// FSR 3.1 instead of the anti-aliasing and FSR 1 (not orthographic): the jitter in render
 		// pixels (+y down), the camera's planes and vertical field of view, the frame's time
 		bool fsr3 = false;
+		// with fsr3: the plugin's upscaler instead of FSR 3.1 (null: FSR 3.1)
+		struct UpscalerPlugin* upscalerPlugin = nullptr;
 		float jitterPixels[2] = {};
 		float cameraNear = 1.0f, cameraFar = 1000.0f, fovY = 0.9f;
 		float frameTimeMs = 16.7f;
