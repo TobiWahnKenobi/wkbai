@@ -1124,6 +1124,21 @@ void Terrain::applySlopedWater()
 			Tile& tile = tiles[i];
 			if (tile.fullOfWater && !tile.slopedWater && tile.waterLevel >= level[i] - 0.02f)
 				continue; // the lake's (or the sea's) own water
+			// (nor where the course drops to that water within the tile: the drop into it, over a
+			// cliff, is its fall; made a ramp of the river's, a sea cliff's face tile had stood
+			// between the river's last tile at the lip and the sea, and no sheet fell, the user's play
+			// test 18 of 17.9, 2026-12-13)
+			if (tile.fullOfWater && !tile.slopedWater) {
+				const int VW = (int)width + 1;
+				// (a fall: the course dropping more than 6 m within the tile, a sloped tile's step, down to
+				// that water; a flat cliff top's tile the sea's for its corners at the foot is the river's,
+				// and a river coming down to a lake's level over a gentle slope is still the river's there)
+				const float c[4] = { slopedSurface[(size_t)z * VW + x], slopedSurface[(size_t)z * VW + x + 1],
+					slopedSurface[(size_t)(z + 1) * VW + x], slopedSurface[(size_t)(z + 1) * VW + x + 1] };
+				const float hi = std::max({ c[0], c[1], c[2], c[3] }), lo = std::min({ c[0], c[1], c[2], c[3] });
+				if (lo != NO_SLOPED_SURFACE && hi - lo > 6.0f && lo <= tile.waterLevel + 1.5f)
+					continue;
+			}
 			tile.fullOfWater = true;
 			tile.slopedWater = true;
 			tile.waterLevel = level[i];
@@ -1180,8 +1195,12 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 					// (out on the lake's open water, over half a metre deep: where the lake only just
 					// floods the river's channel back, the river had been lowered onto its floor there,
 					// the water no depth at all, and the stream broke off short of the lake)
+					// (all of the tile: a sea cliff's face tile is the sea's, its foot corners deep under
+					// it, and a sea fall's lip on it had been lowered to the sea, the river's last tiles
+					// over the cliff top sloping down under their ground, the river ending 10 m short of
+					// the lip, the user's play test 18 of 17.9, 2026-12-13)
 					if (!u || !u->fullOfWater || u->slopedWater || std::abs(u->waterLevel - lake) > 0.01f
-						|| lake - std::min({ getVertex(ux, uz), getVertex(ux + 1, uz), getVertex(ux, uz + 1), getVertex(ux + 1, uz + 1) }) < 0.5f)
+						|| lake - std::max({ getVertex(ux, uz), getVertex(ux + 1, uz), getVertex(ux, uz + 1), getVertex(ux + 1, uz + 1) }) < 0.5f)
 						break;
 					levels[i] = lake;
 				}
