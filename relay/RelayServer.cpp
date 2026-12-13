@@ -332,13 +332,18 @@ struct RelayServer {
 		return n;
 	}
 
-	void refuse(Conn& c, const std::string& reason)
+	// (retrySeconds: a refusal for now, as the relay full; a host tries again that much later)
+	void refuse(Conn& c, const std::string& reason, uint32_t retrySeconds = 0)
 	{
 		LOG("RELAY %s refused: %s", c.address.c_str(), reason.c_str());
 		// a host is told in the relay's words, a spectator as a host turns a guest away (its lobby
 		// shows why); before any hello, both
-		if (c.role == Conn::HOST_CHALLENGED || c.role == Conn::NEW)
-			c.send(Head(TO_GUEST, 'r') + reason + std::string(1, '\0'));
+		if (c.role == Conn::HOST_CHALLENGED || c.role == Conn::NEW) {
+			std::string r = Head(TO_GUEST, 'r') + reason + std::string(1, '\0');
+			if (retrySeconds)
+				PutU32(r, retrySeconds);
+			c.send(r);
+		}
 		if (c.role != Conn::HOST_CHALLENGED) {
 			std::string r(1, (char)CLI_JOIN_REFUSED);
 			r += reason.substr(0, 200);
@@ -403,7 +408,7 @@ struct RelayServer {
 			Conn& conn = *c;
 			conns[ev.peer] = std::move(c);
 			if (same >= config.connectionsPerAddress) {
-				refuse(conn, "Too many connections from this address");
+				refuse(conn, "Too many connections from this address", 60);
 				return;
 			}
 			break;
@@ -487,7 +492,7 @@ struct RelayServer {
 		if (c.role == Conn::NEW) {
 			if (type == TO_RELAY && kind == 'o') {
 				if (failedRecently(c.ip)) {
-					refuse(c, "Too many failed tries: wait a minute");
+					refuse(c, "Too many failed tries: wait a minute", 60);
 					return;
 				}
 				c.role = Conn::HOST_CHALLENGED;
@@ -549,7 +554,7 @@ struct RelayServer {
 			return;
 		}
 		if (games.size() >= config.maxGames) {
-			refuse(c, "The relay is full");
+			refuse(c, "The relay is full", 60);
 			return;
 		}
 		while (id.empty() || games.count(id)) {
