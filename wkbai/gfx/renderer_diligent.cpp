@@ -13,6 +13,7 @@
 #include "../util/LoadingProgress.h"
 #include "DiligentPostProcess.h"
 #include "DiligentFsr3.h"
+#include "UpscalerPlugin.h"
 #include "DiligentClouds.h"
 #include "DiligentGI.h"
 #include "DiligentRayShadows.h"
@@ -688,8 +689,12 @@ struct DiligentRenderer : DiligentGfx
 	// post-processing: made when first used; on in this frame (the 3D scene drawn offscreen)
 	std::unique_ptr<DiligentPostProcess> post;
 	bool postActive = false, postEffects = true;
-	// FSR 3.1 in this frame, its jitter in render pixels, and when the last frame was processed
-	bool fsr3Active = false;
+	// an upscaler from a plugin (FSR 4 through AMD's DLLs; null: none, or none ready); destroyed
+	// before the device
+	std::unique_ptr<UpscalerPlugin> upscalerPlugin;
+	// FSR 3.1 in this frame (or the plugin's upscaler in its place: pluginActive), its jitter in
+	// render pixels, and when the last frame was processed
+	bool fsr3Active = false, pluginActive = false;
 	float jitterPixels[2] = {};
 	std::chrono::steady_clock::time_point lastApply;
 	DiligentPostProcess::FogOfWar fog;
@@ -937,7 +942,7 @@ struct DiligentRenderer : DiligentGfx
 	{
 		postActive = false;
 		postEffects = effects;
-		fsr3Active = false;
+		fsr3Active = pluginActive = false;
 		g_projectionJitter[0] = g_projectionJitter[1] = 0.0f;
 		jitterPixels[0] = jitterPixels[1] = 0.0f;
 		if (!on)
@@ -949,13 +954,23 @@ struct DiligentRenderer : DiligentGfx
 		const float scale = effects ? g_renderSettings.renderScale() : 1.0f;
 		const uint32_t w = std::max(1u, (uint32_t)std::lround(ow * scale)), h = std::max(1u, (uint32_t)std::lround(oh * scale));
 		post->resize(w, h, ow, oh);
-		fsr3Active = effects && g_renderSettings.fsr3() && post->fsr3Ready();
+		// the plugin's upscaler when chosen and working (FSR 3.1's shaders are then not made unless
+		// it fails)
+		const bool wantPlugin = effects && g_renderSettings.upscaling > 0 && g_renderSettings.upscaler == 2 && upscalerPlugin && upscalerPlugin->usable();
+		fsr3Active = effects && g_renderSettings.fsr3() && (wantPlugin || post->fsr3Ready());
+		pluginActive = fsr3Active && wantPlugin;
 		post->beginFrame(ctx, fsr3Active);
-		// FSR 3.1: its Halton sequence, longer the more it upscales; TAA: the camera moved by a
-		// sub-pixel Halton (2, 3) offset, 8 steps
+		// FSR 3.1: its Halton sequence, longer the more it upscales (the plugin's: its own); TAA:
+		// the camera moved by a sub-pixel Halton (2, 3) offset, 8 steps
 		if (fsr3Active) {
-			const int phases = DiligentFsr3::jitterPhaseCount(w, ow);
-			DiligentFsr3::jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			if (pluginActive) {
+				const int phases = upscalerPlugin->jitterPhaseCount(w, ow);
+				upscalerPlugin->jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			}
+			else {
+				const int phases = DiligentFsr3::jitterPhaseCount(w, ow);
+				DiligentFsr3::jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			}
 			g_projectionJitter[0] = 2.0f * jitterPixels[0] / w;
 			g_projectionJitter[1] = -2.0f * jitterPixels[1] / h;
 		}
@@ -1211,6 +1226,7 @@ struct DiligentRenderer : DiligentGfx
 		s.ortho = camera.orthoMode;
 		const auto now = std::chrono::steady_clock::now();
 		s.fsr3 = fsr3Active;
+		s.upscalerPlugin = pluginActive ? upscalerPlugin.get() : nullptr;
 		s.jitterPixels[0] = camera.orthoMode ? 0.0f : jitterPixels[0];
 		s.jitterPixels[1] = camera.orthoMode ? 0.0f : jitterPixels[1];
 		s.cameraNear = camera.nearDist;
@@ -1256,6 +1272,7 @@ struct DiligentRenderer : DiligentGfx
 			s.tiltShift = 0.0f;
 			s.antiAliasing = 0;
 			s.fsr3 = false;
+			s.upscalerPlugin = nullptr;
 		}
 		s.fog = fog;
 		fog.tiles = nullptr;
@@ -1659,6 +1676,9 @@ struct DiligentRenderer : DiligentGfx
 				ProfilerSetGpuSource(&stamps);
 			}
 		}
+		// an upscaler plugin (plugins\<name>\wkbai_<name>.dll), offered in the Upscaler option
+		// when it can run here
+		upscalerPlugin = UpscalerPlugin::load(device);
 
 		// One resource signature for every pipeline: two constant buffers bound once, and the
 		// texture, which changes per draw (one shader resource binding per texture).

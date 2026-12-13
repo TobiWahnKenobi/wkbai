@@ -5,6 +5,7 @@
 #include "MenuOptions.h"
 #include "KeyBindings.h"
 #include "../gfx/RenderSettings.h"
+#include "../gfx/UpscalerPlugin.h"
 #include "../Environment.h"
 #include "../settings.h"
 #include "../SoundPlayer.h"
@@ -370,8 +371,8 @@ namespace {
 			o.choices = { "Off", "FXAA", "TAA", "AMD FSR 3.1" };
 			o.get = [&rs]() { return (float)rs.antiAliasing; };
 			o.set = [&rs](float v) { rs.antiAliasing = std::clamp((int)v, 0, 3); };
-			// FSR 3.1 upscaling anti-aliases by itself
-			list.push_back(withEnabled(o, [&rs]() { return !(rs.upscaling > 0 && rs.upscaler == 1); }));
+			// FSR 3.1 (or 4) upscaling anti-aliases by itself
+			list.push_back(withEnabled(o, [&rs]() { return !(rs.upscaling > 0 && rs.upscaler >= 1); }));
 		}
 		{
 			MenuOption o;
@@ -387,8 +388,17 @@ namespace {
 			o.id = "upscaler"; o.page = "quality"; o.label = "Upscaler";
 			o.type = MenuOption::CHOICE;
 			o.choices = { "FSR 1", "FSR 3.1" };
-			o.get = [&rs]() { return (float)rs.upscaler; };
-			o.set = [&rs](float v) { rs.upscaler = std::clamp((int)v, 0, 1); };
+			// and a plugin's (FSR 4 when AMD's DLLs are in plugins\fsr4 and it runs here); without
+			// it, its saved choice shows (and works) as FSR 3.1
+			o.getChoices = []() {
+				std::vector<std::string> c = { "FSR 1", "FSR 3.1" };
+				const std::string plugin = UpscalerPluginChoice();
+				if (!plugin.empty())
+					c.push_back(plugin);
+				return c;
+			};
+			o.get = [&rs]() { return (float)(rs.upscaler == 2 && UpscalerPluginChoice().empty() ? 1 : rs.upscaler); };
+			o.set = [&rs](float v) { rs.upscaler = std::clamp((int)v, 0, UpscalerPluginChoice().empty() ? 1 : 2); };
 			list.push_back(withEnabled(o, [&rs]() { return rs.upscaling > 0; }));
 		}
 		list.push_back(withEnabled(slider("sharpness", "quality", "Sharpening", rs.sharpness, 0.0f, 1.0f),
