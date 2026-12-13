@@ -115,7 +115,10 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    (`wkbai-net-4`), the game id it wants, the listing (name, host, map, version), the spectator
    password's salt and verifier (hex; none: no password), the spectator limit and the delay.
 4. The relay answers welcome (`'w'`, the game id) or refused (`'r'`, the reason: wrong key, relay
-   full, game id in use). The host's chat shows either ("Spectators: the game is on the spectator
+   full, game id in use). An address with 5 failed tries in a minute (a wrong relay key, a wrong
+   take-back signature, a wrong spectator password) is refused for the next
+   minute ("Too many failed tries"); the relay lets go of the tries that count no more once a
+   minute, so it doesn't keep every address that ever failed. The host's chat shows either ("Spectators: the game is on the spectator
    relay ... as "k7mq2xpa": watch it as relay.example.org:1235/k7mq2xpa").
 
 Then the host sends at once, as they are no part of the game's time: the packets every spectator

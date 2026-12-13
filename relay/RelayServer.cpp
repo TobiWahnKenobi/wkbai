@@ -182,7 +182,7 @@ struct RelayServer {
 	std::map<ENetPeer*, std::unique_ptr<Conn>> conns;
 	std::map<std::string, std::unique_ptr<Game>> games;
 	std::map<uint32_t, Failures> failures;
-	uint64_t statusAt = 0;
+	uint64_t statusAt = 0, pruneAt = 0;
 	bool idleReported = false;
 	// what ENet counted, taken into 64 bits at each status (its own counters are 32-bit bytes,
 	// which wrap after 4 GB; ENet leaves resetting them to the program)
@@ -931,6 +931,16 @@ struct RelayServer {
 				continue;
 			}
 			++it;
+		}
+		// failed tries that count no more (their minute over, not locked) let go once a minute:
+		// a relay running for months would otherwise keep every address that ever failed
+		if (now - pruneAt >= 60000) {
+			pruneAt = now;
+			for (auto f = failures.begin(); f != failures.end();)
+				if (now - f->second.windowStart > 60000 && f->second.lockedUntil <= now)
+					f = failures.erase(f);
+				else
+					++f;
 		}
 		// a status every minute while anyone is connected; an empty relay says so once, then
 		// every hour (a server's log doesn't fill up with nothing)
