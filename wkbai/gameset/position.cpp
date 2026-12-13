@@ -182,7 +182,7 @@ struct PDNearestValidPositionTowards : PositionDeterminer {
 		}
 		const Vector3 start = po.position;
 		const float length = (goal - start).len2xz();
-		const int steps = (int)(length / 2.5f);
+		const int steps = dm::toInt(length / 2.5f); // (a script's far place: out of int's range, no steps on every processor)
 		Vector3 last = start;
 		for (int i = 1; i <= steps; i++) {
 			const Vector3 v = start + (goal - start) * ((float)i / steps);
