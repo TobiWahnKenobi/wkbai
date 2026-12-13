@@ -137,10 +137,11 @@ struct Game {
 	// from the host, held until their time (RELAY 'Q' at the end)
 	std::deque<std::pair<uint64_t, std::string>> held;
 	uint32_t nextHold = 0;
-	// what every spectator gets first, the map's parts
+	// what every spectator gets first (at most maxModBytes kept), the map's parts (at most
+	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
 	std::vector<std::string> extras, mapParts;
-	uint64_t mapBytes = 0;
-	bool hasMap = false;
+	uint64_t extrasBytes = 0, mapBytes = 0;
+	bool hasMap = false, mapTooLarge = false;
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
 	nlohmann::json mods;
 	bool hasMods = false, modsComplete = false;
@@ -547,9 +548,11 @@ struct RelayServer {
 		g.awaitNewBase = g.haveBase;
 		g.listing = j.value("listing", g.listing);
 		g.extras.clear();
+		g.extrasBytes = 0;
 		g.mapParts.clear();
 		g.mapBytes = 0;
 		g.hasMap = false;
+		g.mapTooLarge = false;
 		g.modFiles.clear();
 		g.modBytes = 0;
 		g.modsComplete = false;
@@ -573,21 +576,44 @@ struct RelayServer {
 			const std::string packet = data.substr(2);
 			if (packet.empty())
 				return;
-			g.extras.push_back(packet);
+			if (g.extrasBytes + packet.size() <= config.maxModBytes) {
+				g.extrasBytes += packet.size();
+				g.extras.push_back(packet);
+			}
+			else if (g.extrasBytes <= config.maxModBytes) {
+				LOG("RELAY game %s: what the host sends every spectator first is larger than %llu MB: the rest not kept", g.id.c_str(),
+					(unsigned long long)(config.maxModBytes >> 20));
+				g.extrasBytes = config.maxModBytes + 1;
+			}
 			if ((uint8_t)packet[0] == CLI_MAP_OFFER) {
 				g.hasMap = true;
 				g.mapParts.clear();
 				g.mapBytes = 0;
+				g.mapTooLarge = false;
 			}
 			for (Conn* s : g.spectators)
 				s->send(packet);
 			return;
 		}
 		if (type == TO_RELAY && kind == 'm') {
-			if (g.mapBytes + data.size() > config.maxMapBytes)
+			if (g.mapTooLarge)
 				return;
+			if (g.mapBytes + data.size() > config.maxMapBytes) {
+				LOG("RELAY game %s: the host's map is larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxMapBytes >> 20));
+				g.mapTooLarge = true;
+				g.mapParts.clear();
+				g.mapParts.shrink_to_fit();
+				for (Conn* s : g.spectators)
+					if (s->mapWait && s->mapSent)
+						mapTooLarge(*s);
+				return;
+			}
 			g.mapBytes += data.size();
 			g.mapParts.push_back(data.substr(2));
+			// (a spectator who asked while the host still sent it: the rest as it comes)
+			for (Conn* s : g.spectators)
+				if (s->mapWait && s->mapSent)
+					s->send(g.mapParts.back());
 			return;
 		}
 		if (type == TO_RELAY && kind == 'i') {
@@ -795,6 +821,11 @@ struct RelayServer {
 			startStream(g, c);
 	}
 
+	void mapTooLarge(Conn& c)
+	{
+		refuse(c, "The map is larger than this relay keeps (" + std::to_string(config.maxMapBytes >> 20) + " MB): watch with the map installed");
+	}
+
 	void sendMods(Game& g, Conn& c)
 	{
 		c.modsSent = true;
@@ -875,6 +906,10 @@ struct RelayServer {
 			}
 			else if (state == MAP_STATE_WANT && !c.mapSent) {
 				c.mapSent = true;
+				if (g.mapTooLarge) {
+					mapTooLarge(c);
+					return;
+				}
 				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
 				for (const std::string& part : g.mapParts)
 					c.send(part);

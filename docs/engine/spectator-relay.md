@@ -124,7 +124,12 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
 Then the host sends at once, as they are no part of the game's time: the packets every spectator
 gets first (`'e'`: the host's AI General files, `QuickStartMenu::sendGameSetFiles`, and the map's
 offer) and the map's parts (`'m'`, 96 kB a tick). The relay joins the game in the next turn
-(`'J'`), as a spectator, without a lobby.
+(`'J'`), as a spectator, without a lobby. A spectator who asks for the map while its parts are
+still coming gets those there and then the rest as they come (until then it got only the first
+ones and waited for ever). The relay keeps at most `maxModMB` of `'e'` packets and `maxMapMB` of
+the map: a map larger is let go ("the host's map is larger than 256 MB: not kept"), and a
+spectator who asks for it, or is getting it, is refused "The map is larger than this relay keeps
+(256 MB): watch with the map installed".
 
 A relay that doesn't answer in 20 s, or whose connection drops, leaves the game (`'L'`), and the
 host tries again every 10 s; the new connection joins as a new spectator. (Concept: resume from
