@@ -16586,6 +16586,10 @@ void Test_LockstepSnapshot()
 	const bool saved = original(&hashes, -1);
 	int first = -1;
 	bool resaved = false;
+	// "chain" (default on): the loaded game saved at half the steps, loaded once more
+	const int chainAt = cfg.value("chain", true) ? steps / 2 : -1;
+	const std::string chainSave = midSave + ".chain.sav";
+	bool chainSaved = chainAt < 0;
 	{
 		Server b;
 		b.exactPositions = true;
@@ -16601,8 +16605,29 @@ void Test_LockstepSnapshot()
 				first = i;
 				break;
 			}
+			if (i == chainAt)
+				chainSaved = b.saveGame(chainSave.c_str());
 			step(b);
 		}
+	}
+	// the chain: the loaded game, played on to half way and saved there, loaded a second time; from
+	// there it plays the original's game too (what a loaded game holds once played on, saved again)
+	int chainFirst = -1;
+	if (chainAt >= 0 && chainSaved) {
+		Server c;
+		c.exactPositions = true;
+		c.loadSaveGame(chainSave.c_str());
+		c.timeManager.stepMs = 20;
+		c.timeManager.unpause();
+		for (int i = chainAt; i <= steps && i < (int)hashes.size(); i++) {
+			if (c.stateHash() != hashes[i]) {
+				chainFirst = i;
+				break;
+			}
+			step(c);
+		}
+		printf("SNAPSHOT chain: saved again at step %d after the load, loaded: %s\n", chainAt, chainFirst < 0 ? "the same game"
+			: ("differs from step " + std::to_string(chainFirst) + " after the first save").c_str());
 	}
 	if (first >= 0 && dump) {
 		probing = true;
@@ -16640,7 +16665,7 @@ void Test_LockstepSnapshot()
 		}
 		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
 	}
-	printf(first < 0 && saved && resaved ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
 	fflush(stdout);
 }
 
