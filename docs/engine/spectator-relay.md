@@ -379,7 +379,11 @@ orders go only to its `hostLink`, the relay, which drops them.
 ### What the relay stores
 
 Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
-turns since. Nothing on disk; a game is dropped once its host left (or didn't come back within
+turns since. What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
+the base, the game stream) is one ENet packet shared by all it is queued for (`Shared`: ENet
+counts who holds a packet, as `enet_host_broadcast` shares one, and the relay holds a count of its
+own while it keeps it), not a copy each: ten slow spectators who asked for a 30 MB map took the
+relay 359 MB, now 58 MB. Nothing on disk; a game is dropped once its host left (or didn't come back within
 `hostReturnSeconds`) and every held packet went out (its spectators are told "the game's host
 left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status

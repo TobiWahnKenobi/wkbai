@@ -27,6 +27,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 #include <csignal>
 #include <cctype>
@@ -89,6 +90,28 @@ struct Config {
 	uint32_t hostReturnSeconds = 60;
 };
 
+// A packet the relay keeps to send to many (the map's parts, the host's mods, the base, what goes
+// to every spectator): one ENet packet, its bytes once however many spectators it is queued for.
+// ENet counts who holds a packet and frees it at none (as enet_host_broadcast shares one); the
+// relay holds one count of its own while it keeps it. (A copy each: 200 spectators who asked for
+// a 256 MB map were 51 GB.)
+class Shared {
+	ENetPacket* p = nullptr;
+public:
+	Shared() = default;
+	explicit Shared(const std::string& data)
+	{
+		if (!data.empty() && (p = enet_packet_create(data.data(), data.size(), ENET_PACKET_FLAG_RELIABLE)))
+			p->referenceCount++;
+	}
+	Shared(const Shared& o) : p(o.p) { if (p) p->referenceCount++; }
+	Shared& operator=(Shared o) { std::swap(p, o.p); return *this; }
+	~Shared() { if (p && --p->referenceCount == 0) enet_packet_destroy(p); }
+	ENetPacket* packet() const { return p; }
+	size_t size() const { return p ? p->dataLength : 0; }
+	bool empty() const { return !p; }
+};
+
 struct Game;
 
 struct Conn {
@@ -115,7 +138,13 @@ struct Conn {
 		if (!peer)
 			return;
 		ENetPacket* p = enet_packet_create(data.data(), data.size(), ENET_PACKET_FLAG_RELIABLE);
-		enet_peer_send(peer, 0, p);
+		if (p && enet_peer_send(peer, 0, p) < 0)
+			enet_packet_destroy(p);
+	}
+	void send(const Shared& data)
+	{
+		if (peer && !data.empty())
+			enet_peer_send(peer, 0, data.packet());
 	}
 };
 
@@ -139,16 +168,17 @@ struct Game {
 	uint32_t nextHold = 0;
 	// what every spectator gets first (at most maxModBytes kept), the map's parts (at most
 	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
-	std::vector<std::string> extras, mapParts;
+	std::vector<Shared> extras, mapParts;
 	uint64_t extrasBytes = 0, mapBytes = 0;
 	bool hasMap = false, mapTooLarge = false;
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
 	nlohmann::json mods;
 	bool hasMods = false, modsComplete = false;
-	std::map<uint32_t, std::vector<std::string>> modFiles;
+	std::map<uint32_t, std::vector<Shared>> modFiles; // (each as it goes to a spectator, RELAY 'f')
 	uint64_t modBytes = 0;
 	// the base: a save game's file (or a snapshot's), the start ('B'), its step; the turns since
-	std::string pendingFile, baseFile, baseBegin;
+	std::string pendingFile;
+	Shared baseFile, baseBegin;
 	bool haveBase = false, snapshotBase = false;
 	uint32_t baseStep = 0, baseYou = 0, stepMs = 20;
 	std::map<uint32_t, std::string> turns;
@@ -573,7 +603,7 @@ struct RelayServer {
 		const uint8_t type = (uint8_t)data[0];
 		const char kind = data.size() > 1 ? data[1] : 0;
 		if (type == TO_RELAY && kind == 'e') {
-			const std::string packet = data.substr(2);
+			const Shared packet(data.substr(2));
 			if (packet.empty())
 				return;
 			if (g.extrasBytes + packet.size() <= config.maxModBytes) {
@@ -585,7 +615,7 @@ struct RelayServer {
 					(unsigned long long)(config.maxModBytes >> 20));
 				g.extrasBytes = config.maxModBytes + 1;
 			}
-			if ((uint8_t)packet[0] == CLI_MAP_OFFER) {
+			if ((uint8_t)data[2] == CLI_MAP_OFFER) {
 				g.hasMap = true;
 				g.mapParts.clear();
 				g.mapBytes = 0;
@@ -609,7 +639,7 @@ struct RelayServer {
 				return;
 			}
 			g.mapBytes += data.size();
-			g.mapParts.push_back(data.substr(2));
+			g.mapParts.emplace_back(data.substr(2));
 			// (a spectator who asked while the host still sent it: the rest as it comes)
 			for (Conn* s : g.spectators)
 				if (s->mapWait && s->mapSent)
@@ -633,7 +663,7 @@ struct RelayServer {
 				return;
 			}
 			g.modBytes += data.size();
-			g.modFiles[GetU32(data, 2)].push_back(data.substr(2));
+			g.modFiles[GetU32(data, 2)].emplace_back(Head(TO_GUEST, 'f') + data.substr(2));
 			return;
 		}
 		if (type == TO_RELAY && kind == 'z') {
@@ -660,9 +690,10 @@ struct RelayServer {
 
 	void sendToStreaming(Game& g, const std::string& data)
 	{
+		const Shared packet(data);
 		for (Conn* s : g.spectators)
 			if (s->streaming)
-				s->send(data);
+				s->send(packet);
 	}
 
 	// a packet of the game, at its time
@@ -706,9 +737,9 @@ struct RelayServer {
 			g.baseYou = you;
 			g.snapshotBase = Flag(b, "snapshot");
 			g.baseStep = g.snapshotBase ? (uint32_t)Number(b, "snapshotStep", 0, 0, UINT32_MAX) : 0u;
-			g.baseFile = Flag(b, "startFile") ? g.pendingFile : std::string();
+			g.baseFile = Flag(b, "startFile") ? Shared(g.pendingFile) : Shared();
 			g.pendingFile.clear();
-			g.baseBegin = data;
+			g.baseBegin = Shared(data);
 			const std::string fp = Text(b, "fingerprint");
 			if (const size_t at = fp.find("simStepMs="); at != std::string::npos)
 				g.stepMs = std::max(1, atoi(fp.c_str() + at + 10));
@@ -814,7 +845,7 @@ struct RelayServer {
 	// the AI General files, the map's offer, then the game (once it has the map)
 	void afterMods(Game& g, Conn& c)
 	{
-		for (const std::string& e : g.extras)
+		for (const Shared& e : g.extras)
 			c.send(e);
 		c.mapWait = g.hasMap;
 		if (!c.mapWait)
@@ -832,10 +863,10 @@ struct RelayServer {
 		size_t files = 0, bytes = 0;
 		for (uint32_t index : c.modsWanted)
 			if (auto it = g.modFiles.find(index); it != g.modFiles.end())
-				for (const std::string& body : it->second) {
-					c.send(Head(TO_GUEST, 'f') + body);
+				for (const Shared& file : it->second) {
+					c.send(file);
 					files++;
-					bytes += body.size();
+					bytes += file.size() - 2;
 				}
 		c.send(Head(TO_GUEST, 'z'));
 		LOG("RELAY game %s: the host's mods to %s (%zu mods, %zu files, %zu kB)", g.id.c_str(), c.name.c_str(), c.modsWanted.size(), files, bytes / 1024);
@@ -911,7 +942,7 @@ struct RelayServer {
 					return;
 				}
 				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
-				for (const std::string& part : g.mapParts)
+				for (const Shared& part : g.mapParts)
 					c.send(part);
 			}
 			else if (state == MAP_STATE_DECLINED)
