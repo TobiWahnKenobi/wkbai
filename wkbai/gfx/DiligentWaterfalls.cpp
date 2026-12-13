@@ -1030,6 +1030,9 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	const float flow = Tint.w;
 	if (flow < 1)
 		alpha *= saturate((Fbm(float2(u * 2.7 + 9.1, (v - t * 4.0) * 0.05), 2) - 0.62 + flow * 0.62) * 4.0) * saturate(flow * 2.5);
+	// (and none in a hard drought, the river's own trickle running down the rock alone: the strands
+	// had stood as white lines on the wall beside it, the user's play test 18 of 17.9, 2026-12-13)
+	alpha *= smoothstep(0.36, 0.6, flow);
 	foam = saturate(foam * (0.6 + 0.4 * flow) + saturate(flow - 1) * 0.5 * n);
 	alpha = alpha * (0.85 + 0.15 * flow) + foam * saturate(flow - 1) * 0.3;
 	float3 nn = normalize(input.Normal);
