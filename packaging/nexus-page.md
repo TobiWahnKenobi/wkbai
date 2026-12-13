@@ -2,8 +2,8 @@
 
 Draft of the mod page for the first public prerelease. Nothing here is uploaded: creating the page
 and each upload is the owner's call, on their own Nexus account (see "What only the owner can do" at
-the end). Nexus's description editor takes BBCode; the text below is plain enough to paste and
-format there.
+the end). Nexus's description editor takes BBCode: `packaging/nexus-description.bbcode` is the long
+description below, ready to paste.
 
 ---
 
@@ -98,7 +98,7 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 - The first start takes longer: shaders are compiled and cached, and some maps generate ground
   transitions or the land past the map's edge (cached afterwards).
 - Windows only for now; no Linux or macOS build of the game yet.
-- The HD building models are not part of this download (they are made in a separate project).
+- The HD building models are not part of this download; they may come later as a mod of their own.
 - Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama
   matchmaking work.
 - Lockstep multiplayer is still in development and not in this build.
@@ -173,7 +173,8 @@ Britain maps; no debug overlays, the interface visible on at least the first one
 10. The Options screen (Graphics page) and the in-game help (F1).
 11. Extend map: the land past the map's edge to the horizon.
 
-No HD-model screenshots unless the HD models ship with this download (they don't in 0.9).
+Original buildings only: no HD models in any shot (they are not part of this download; an HD mod
+would get its own page). The README's gallery shows HD models, so don't reuse it.
 
 ---
 
