@@ -290,6 +290,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **The relay's own limits:** games at once (50), connections per IP address (4); a connection
   with no hello in 10 s is dropped; an address that fails a password or the key 5 times in a
   minute waits a minute.
+- **What it can't read ends that connection, not the relay.** The JSON a host or spectator
+  sends is read with `Text`, `Flag` and `Number`, which give the default for a missing key or one
+  of another type (nlohmann's `j.value()` throws then: a spectator's hello `{"game": 5}`, needing
+  no key or password, ended the relay). Each packet is read inside a `try`; an exception is
+  logged ("sent a packet the relay can't read") and that connection refused.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no

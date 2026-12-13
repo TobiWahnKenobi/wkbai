@@ -171,6 +171,33 @@ std::string ListingText(const nlohmann::json& l)
 		+ (running != l.end() && running->is_boolean() && running->get<bool>() ? ", running" : "");
 }
 
+// A value of JSON someone sent: its default when missing or of another type (nlohmann's
+// j.value() throws then, which ended the relay: a spectator's hello {"game": 5} was enough)
+std::string Text(const nlohmann::json& j, const char* key, const std::string& def = std::string())
+{
+	const auto it = j.find(key);
+	return it != j.end() && it->is_string() ? it->get<std::string>() : def;
+}
+
+bool Flag(const nlohmann::json& j, const char* key, bool def = false)
+{
+	const auto it = j.find(key);
+	return it != j.end() && it->is_boolean() ? it->get<bool>() : def;
+}
+
+// a whole number within lo..hi (one outside: the nearer end), else def
+int64_t Number(const nlohmann::json& j, const char* key, int64_t def, int64_t lo, int64_t hi)
+{
+	const auto it = j.find(key);
+	if (it == j.end())
+		return def;
+	if (it->is_number_unsigned())
+		return it->get<uint64_t>() > (uint64_t)hi ? hi : std::max<int64_t>(lo, (int64_t)it->get<uint64_t>());
+	if (it->is_number_integer())
+		return std::clamp<int64_t>(it->get<int64_t>(), lo, hi);
+	return def;
+}
+
 struct Failures {
 	uint32_t count = 0;
 	uint64_t windowStart = 0, lockedUntil = 0;
@@ -316,8 +343,15 @@ struct RelayServer {
 		}
 		case ENET_EVENT_TYPE_RECEIVE: {
 			auto it = conns.find(ev.peer);
-			if (it != conns.end() && ev.packet->dataLength > 0 && !it->second->refused)
-				receive(*it->second, std::string((const char*)ev.packet->data, ev.packet->dataLength));
+			if (it != conns.end() && ev.packet->dataLength > 0 && !it->second->refused) {
+				// (a packet the relay can't read ends that connection, never the relay)
+				try {
+					receive(*it->second, std::string((const char*)ev.packet->data, ev.packet->dataLength));
+				} catch (const std::exception& e) {
+					LOG("RELAY %s sent a packet the relay can't read (%s)", it->second->address.c_str(), e.what());
+					refuse(*it->second, "Bad request");
+				}
+			}
 			enet_packet_destroy(ev.packet);
 			break;
 		}
@@ -429,7 +463,7 @@ struct RelayServer {
 			refuse(c, "Bad registration");
 			return;
 		}
-		std::string id = j.value("game", std::string());
+		std::string id = Text(j, "game");
 		if (!id.empty() && !ValidId(id)) {
 			refuse(c, "Bad game id");
 			return;
@@ -454,12 +488,12 @@ struct RelayServer {
 		g->id = id;
 		g->host = &c;
 		g->listing = j.value("listing", nlohmann::json::object());
-		g->net = j.value("net", std::string());
-		g->salt = FromHex(j.value("salt", std::string()));
-		g->verifier = FromHex(j.value("verifier", std::string()));
-		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)std::max(0, j.value("maxSpectators", 4)));
-		g->delay = j.value("delay", 0u);
-		if (const std::string k = FromHex(j.value("hostKey", std::string())); k.size() == HOST_KEY_BYTES)
+		g->net = Text(j, "net");
+		g->salt = FromHex(Text(j, "salt"));
+		g->verifier = FromHex(Text(j, "verifier"));
+		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)Number(j, "maxSpectators", 4, 0, 4095));
+		g->delay = (uint32_t)Number(j, "delay", 0, 0, UINT32_MAX);
+		if (const std::string k = FromHex(Text(j, "hostKey")); k.size() == HOST_KEY_BYTES)
 			g->hostKey = k;
 		if (j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array()) {
 			g->mods = j["mods"];
@@ -481,9 +515,9 @@ struct RelayServer {
 	// what the relay kept; its new start ('B', another "you") starts the spectators over
 	bool hostAgain(Conn& c, Game& g, const nlohmann::json& j)
 	{
-		if (g.hostGone || g.hostKey.empty() || FromHex(j.value("hostKey", std::string())) != g.hostKey)
+		if (g.hostGone || g.hostKey.empty() || FromHex(Text(j, "hostKey")) != g.hostKey)
 			return false;
-		const std::string signature = FromHex(j.value("hostAgain", std::string()));
+		const std::string signature = FromHex(Text(j, "hostAgain"));
 		if (!HostVerify(g.hostKey, HostAgainMessage(c.nonce, g.id), signature)) {
 			failed(c.ip);
 			return false;
@@ -615,7 +649,7 @@ struct RelayServer {
 			const nlohmann::json b = nlohmann::json::parse(data.substr(2), nullptr, false);
 			if (!b.is_object())
 				return;
-			const uint32_t you = b.value("you", 0u);
+			const uint32_t you = (uint32_t)Number(b, "you", 0, 0, UINT32_MAX);
 			if (g.haveBase && you != g.baseYou) {
 				// the host took the relay in again (its connection came back): the spectators
 				// start over
@@ -631,12 +665,12 @@ struct RelayServer {
 			g.awaitNewBase = false;
 			g.haveBase = true;
 			g.baseYou = you;
-			g.snapshotBase = b.value("snapshot", false);
-			g.baseStep = g.snapshotBase ? b.value("snapshotStep", 0u) : 0u;
-			g.baseFile = b.value("startFile", false) ? g.pendingFile : std::string();
+			g.snapshotBase = Flag(b, "snapshot");
+			g.baseStep = g.snapshotBase ? (uint32_t)Number(b, "snapshotStep", 0, 0, UINT32_MAX) : 0u;
+			g.baseFile = Flag(b, "startFile") ? g.pendingFile : std::string();
 			g.pendingFile.clear();
 			g.baseBegin = data;
-			const std::string fp = b.value("fingerprint", std::string());
+			const std::string fp = Text(b, "fingerprint");
 			if (const size_t at = fp.find("simStepMs="); at != std::string::npos)
 				g.stepMs = std::max(1, atoi(fp.c_str() + at + 10));
 			for (auto it = g.turns.begin(); it != g.turns.end() && it->first < g.baseStep;)
@@ -673,8 +707,8 @@ struct RelayServer {
 			refuse(c, "Bad request");
 			return;
 		}
-		c.gameId = j.value("game", std::string());
-		c.name = j.value("name", std::string("Spectator")).substr(0, 72);
+		c.gameId = Text(j, "game");
+		c.name = Text(j, "name", "Spectator").substr(0, 72);
 		Game* g = gameOf(c);
 		if (!g || g->hostGone) {
 			refuse(c, "No such game on this relay (it may not have started yet)");
@@ -684,12 +718,12 @@ struct RelayServer {
 			refuse(c, "The game's host is away for a moment: try again in a minute");
 			return;
 		}
-		if (j.value("protocol", std::string()) != PROTOCOL) {
+		if (Text(j, "protocol") != PROTOCOL) {
 			refuse(c, "This relay speaks " + std::string(PROTOCOL) + ", the game another version");
 			return;
 		}
-		if (!g->net.empty() && j.value("net", std::string()) != g->net) {
-			refuse(c, "Your game's version (" + j.value("net", std::string()) + ") is not the host's (" + g->net + ")");
+		if (!g->net.empty() && Text(j, "net") != g->net) {
+			refuse(c, "Your game's version (" + Text(j, "net") + ") is not the host's (" + g->net + ")");
 			return;
 		}
 		if (failedRecently(c.ip)) {
