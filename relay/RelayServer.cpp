@@ -257,6 +257,8 @@ struct RelayServer {
 			config.snapshotAgeSeconds, config.hostReturnSeconds);
 		if (wanted > peers)
 			LOG("RELAY takes at most 4095 connections in all, so fewer than maxGames + maxSpectators may be in at once");
+		if (!config.key.empty() && config.key.size() < 16)
+			LOG("RELAY the key is only %zu characters: one that short can be guessed (wkbai-relay --new-key makes a good one)", config.key.size());
 		return true;
 	}
 
@@ -1103,6 +1105,7 @@ bool ReadConfig(const std::filesystem::path& path, Config& c, bool required)
 const char* const USAGE =
 	"wkbai-relay [--config relay.json] [--port 1235] [--bind <address>] [--key <text>]\n"
 	"            [--snapshot-age <seconds>] [--host-return <seconds>]\n"
+	"wkbai-relay --new-key    prints a new random key for relay.json\n"
 	"Without --config it reads relay.json from the folder it is started in, or else from its own folder.\n";
 
 } // namespace
@@ -1117,6 +1120,19 @@ int main(int argc, char** argv)
 		const std::string a = argv[i];
 		if (a == "--help" || a == "-h" || a == "/?") {
 			printf("%s", USAGE);
+			return 0;
+		}
+		if (a == "--new-key") {
+			// 32 characters of 32 kinds: 160 random bits, no look-alikes (l 1, o 0)
+			if (!CryptoInit()) {
+				fprintf(stderr, "wkbai-relay: libsodium can't start\n");
+				return 1;
+			}
+			static const char* const letters = "abcdefghijkmnpqrstuvwxyz23456789";
+			std::string key;
+			for (char ch : RandomBytes(32))
+				key.push_back(letters[(uint8_t)ch % 32]);
+			printf("%s\n", key.c_str());
 			return 0;
 		}
 		if (std::find_if(std::begin(OPTIONS), std::end(OPTIONS), [&](const char* o) { return a == o; }) == std::end(OPTIONS)) {
