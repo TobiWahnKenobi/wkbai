@@ -4172,6 +4172,28 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	}
 	// Attachment points
 	drawAttachmentPoints(&obj->sceneEntity, obj->id);
+	// the burning land (wildfires, the Firestorm): its own "Fire" system lets out a flame only once
+	// in a while, the fire lighting up, going out and lighting up again (the user's play test 18:
+	// "forest fires still do not burn continuously like buildings"). The burning buildings' steady
+	// flames (Fire_Building) under it, at three places of the patch (by its id), twice their size.
+	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER && obj->blueprint->name.find("Burning Object") != std::string::npos) {
+		static ParticleSystem* steady = nullptr;
+		static const PSCache* steadyOf = nullptr;
+		if (steadyOf != psCache) {
+			steadyOf = psCache;
+			steady = psCache ? psCache->getPS("Fire_Building") : nullptr;
+		}
+		if (steady) {
+			const uint32_t h = obj->id * 2654435761u;
+			FireFx::SetScale(obj->id, 2.0f);
+			for (uint32_t k = 0; k < 3; k++) {
+				const uint32_t hk = h ^ (k * 0x9E3779B9u);
+				const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : 1.2f + 1.0f * ((hk >> 20) & 255) / 255.0f;
+				const Vector3 at(obj->position.x + std::cos(a) * d, obj->position.y + 1.5f, obj->position.z + std::sin(a) * d);
+				particlesContainer->generate(steady, at, obj->id, client->timeManager.previousTime, client->timeManager.currentTime);
+			}
+		}
+	}
 	// chimney smoke and drips (drawn in the particle pass)
 	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 		ChimneySmoke::Add(obj->sceneEntity.model, obj->sceneEntity.transform, obj->id);
