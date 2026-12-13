@@ -193,15 +193,28 @@ struct RelayServer {
 			LOG("RELAY can't use the address %s", config.bind.c_str());
 			return false;
 		}
-		const size_t peers = std::min<size_t>(4095, config.maxSpectators + config.maxGames + 64);
+		const size_t wanted = config.maxSpectators + config.maxGames + 64;
+		const size_t peers = std::min<size_t>(4095, wanted);
 		enet = enet_host_create(&address, peers, 2, 0, 0);
 		if (!enet) {
+#if defined(_WIN32)
 			LOG("RELAY can't open port %u (in use?)", (unsigned)config.port);
+#else
+			if (config.port < 1024)
+				LOG("RELAY can't open port %u (in use? A port below 1024 needs root or the CAP_NET_BIND_SERVICE capability)", (unsigned)config.port);
+			else
+				LOG("RELAY can't open port %u (in use?)", (unsigned)config.port);
+#endif
 			return false;
 		}
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
-			config.maxSpectators, config.maxSpectatorsPerGame);
+			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
+		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB; a fresh snapshot after %u s, a host may come back within %u s",
+			config.connectionsPerAddress, (unsigned long long)(config.maxMapBytes >> 20), (unsigned long long)(config.maxModBytes >> 20),
+			config.snapshotAgeSeconds, config.hostReturnSeconds);
+		if (wanted > peers)
+			LOG("RELAY takes at most 4095 connections in all, so fewer than maxGames + maxSpectators may be in at once");
 		return true;
 	}
 
