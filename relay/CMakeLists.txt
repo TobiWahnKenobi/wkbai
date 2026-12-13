@@ -66,6 +66,15 @@ if(WIN32)
   target_link_libraries(wkbai-relay PRIVATE ws2_32 winmm)
 endif()
 
+# wkbai-relay-probe: tests of the relay's protocol without the game, a host and spectators as
+# small ENet clients (tests/test_spectator_relay.py, test_protocol). Not part of a release.
+add_executable(wkbai-relay-probe RelayProbe.cpp)
+target_include_directories(wkbai-relay-probe PRIVATE ${RELAY_ENET_INCLUDE_DIR})
+target_link_libraries(wkbai-relay-probe PRIVATE wkbai_relay_protocol ${RELAY_ENET_LIBRARY} nlohmann_json::nlohmann_json)
+if(WIN32)
+  target_link_libraries(wkbai-relay-probe PRIVATE ws2_32 winmm)
+endif()
+
 # buildinfo.h: the source commit the relay was built from, and whether the source had uncommitted
 # changes (wkbai-relay --version, its first line), written at every build by the game's
 # buildinfo.cmake, and only when it changes. Without git: "unknown".

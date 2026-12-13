@@ -28,6 +28,13 @@ watch through the relay.
                         relay keeps it, a spectator who lacks it downloads it there and watches
     test_direct_password  direct spectators: a guest who gives the spectators' password may only
                         watch (no place), one with the players' password may play
+    test_relay_full     a relay that takes one game: the second host is refused for now and puts
+                        its game on the relay by itself once the first is gone
+    test_protocol       no game: wkbai-relay-probe's host and spectators send the relay what a
+                        changed or broken client might (bad hellos, a map asked for while it
+                        comes or twice, one too large, a mod asked for again and again, a huge
+                        listing and list of mods, a line break in a name, a full relay); the
+                        relay answers each as it should and its log has no forged line
 
 Run: python tests/test_spectator_relay.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKBAI_RELAY_EXE
 the relay (else beside the build's wkbai), WKB_GAME_DATA the game folder)
@@ -48,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_matchmaking as tm  # noqa: E402
 
 RELAY_EXE = Path(os.environ.get('WKBAI_RELAY_EXE', tm.EXE.parents[2] / 'relay' / tm.EXE.parent.name / 'wkbai-relay.exe'))
+PROBE_EXE = RELAY_EXE.with_name('wkbai-relay-probe' + RELAY_EXE.suffix)
 
 
 class Relay:
@@ -210,6 +218,26 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertIn('refused the game: Wrong relay key', h, h[-4000:] + relay.text())
         self.assertIn('Wrong relay key', relay.text())
         self.assertNotIn('registered', relay.text())
+
+    def test_protocol(self):
+        # (seconds: no game, the relay alone)
+        if not PROBE_EXE.exists():
+            self.skipTest('no %s' % PROBE_EXE)
+        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1})
+        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname']
+        run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
+        full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
+        run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
+        out = run.stdout + run.stderr + run2.stdout + run2.stderr
+        tail = '\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:]
+        for check in checks + ['full']:
+            self.assertIn('PROBE %s: ok' % check, out, tail)
+        self.assertEqual(run.returncode + run2.returncode, 0, tail)
+        # (a name's line break written as ?, not a line of its own)
+        self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
+        self.assertIn('Eve?RELAY forged line', relay.text(), tail)
+        self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
+        print('\n  ' + out.strip().replace('\n', '\n  '))
 
     def test_relay_full(self):
         # a relay that takes one game: the second host is refused for now ("The relay is full",

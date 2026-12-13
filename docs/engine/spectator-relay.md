@@ -389,6 +389,14 @@ orders go only to its `hostLink`, the relay, which drops them.
 - Each spectator checks the start's fingerprint against its own (game set, map, Lua, settings), as
   every guest does, and logs what differs.
 
+**Tested without the game:** `wkbai-relay-probe` (`relay/RelayProbe.cpp`, built beside the relay,
+not released) is a host and spectators as small ENet clients that send the relay what a changed or
+broken client might: hellos of the wrong JSON types, a map asked for while it comes and asked for
+twice, a map over `maxMapMB`, one mod asked for again and again, a 100 kB listing and a 100 kB list
+of mods, a line break in a name, a second host on a full relay. `test_protocol`
+(tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
+on a relay from before its fix.
+
 ### What the relay stores
 
 Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
