@@ -3873,13 +3873,16 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					}
 					// (the stream's last 25 m to its lip: its bed cut to 0.45 m under its water. The cliffs'
 					// edge ramp, laid after the rivers, had raised the cliff's top again under them, the
-					// stream 0.3 m deep and less, play test 18, H5)
+					// stream 0.3 m deep and less, play test 18, H5). Flat out to hw + 5 m, then a bank rising
+					// 0.3 m a metre for 4 m: cut to hw only, the water's corners beside the course (the field
+					// runs it a tile wide) had stayed on the cliff's top, 0.1-0.2 m over the stream, and the
+					// tiles before the lip dry, the water session's trace of a07c781e)
 					size_t lip = 0;
 					for (size_t i = 0; i < n; i++) if (ww.level[i] > sea + 5.0f) lip = i;
 					if (lip >= 1 && lip + 1 < n && ww.level[lip + 1] <= sea + 0.05f) {
 						size_t s0 = lip;
 						for (float along = 0; s0 > 0 && along < 25.0f; s0--) along += Len(ww.c[s0] - ww.c[s0 - 1]);
-						const float cutW = std::max(hw, 3.6f);
+						const float flatW = hw + 5.0f, cutW = flatW + 4.0f;
 						float lo2[2] = { 1e30f, 1e30f }, hi2[2] = { -1e30f, -1e30f };
 						for (size_t j = s0; j <= lip; j++) { lo2[0] = std::min(lo2[0], ww.c[j].x); hi2[0] = std::max(hi2[0], ww.c[j].x); lo2[1] = std::min(lo2[1], ww.c[j].z); hi2[1] = std::max(hi2[1], ww.c[j].z); }
 						const int gx0 = std::max(0, (int)m.vx(lo2[0] - cutW - 1)), gx1 = std::min(m.gw() - 1, (int)m.vx(hi2[0] + cutW + 1) + 1);
@@ -3895,8 +3898,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 								}
 								if (best > cutW) continue;
 								float& h = g.at(x, z);
-								const float want = lv - 0.45f;
-								if (h > want && h < lv + 2.0f) { h = want; lipCut++; }
+								const float want = lv - 0.45f + 0.3f * std::max(0.0f, best - flatW);
+								if (h > want && h < lv + 3.0f) { h = want; lipCut++; }
 							}
 					}
 				}
