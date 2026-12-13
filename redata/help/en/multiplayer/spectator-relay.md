@@ -80,6 +80,8 @@ or put the settings into `relay.json`, in the folder you start it from or beside
   "maxMapMB": 256, "maxModMB": 256, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 ```
 
+`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods.
+
 `snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
 
 `wkbai-relay --help` lists its options; it refuses an option it doesn't know, a setting of the wrong kind or out of range (the limits at most 4095, the seconds at most 86400), and a `--config` file it can't read, and says why. Its first lines show every setting it runs with, so you can see that `relay.json` was read. A name in `relay.json` it doesn't know is reported and left out. On macOS, a relay downloaded with a browser may be stopped as from an unidentified developer: `xattr -d com.apple.quarantine wkbai-relay` lets it run.

@@ -124,7 +124,12 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
 Then the host sends at once, as they are no part of the game's time: the packets every spectator
 gets first (`'e'`: the host's AI General files, `QuickStartMenu::sendGameSetFiles`, and the map's
 offer) and the map's parts (`'m'`, 96 kB a tick). The relay joins the game in the next turn
-(`'J'`), as a spectator, without a lobby.
+(`'J'`), as a spectator, without a lobby. A spectator who asks for the map while its parts are
+still coming gets those there and then the rest as they come (until then it got only the first
+ones and waited for ever). The relay keeps at most `maxModMB` of `'e'` packets and `maxMapMB` of
+the map: a map larger is let go ("the host's map is larger than 256 MB: not kept"), and a
+spectator who asks for it, or is getting it, is refused "The map is larger than this relay keeps
+(256 MB): watch with the map installed".
 
 A relay that doesn't answer in 20 s, or whose connection drops, leaves the game (`'L'`), and the
 host tries again every 10 s; the new connection joins as a new spectator. (Concept: resume from
@@ -374,7 +379,11 @@ orders go only to its `hostLink`, the relay, which drops them.
 ### What the relay stores
 
 Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
-turns since. Nothing on disk; a game is dropped once its host left (or didn't come back within
+turns since. What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
+the base, the game stream) is one ENet packet shared by all it is queued for (`Shared`: ENet
+counts who holds a packet, as `enet_host_broadcast` shares one, and the relay holds a count of its
+own while it keeps it), not a copy each: ten slow spectators who asked for a 30 MB map took the
+relay 359 MB, now 58 MB. Nothing on disk; a game is dropped once its host left (or didn't come back within
 `hostReturnSeconds`) and every held packet went out (its spectators are told "the game's host
 left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
