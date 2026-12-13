@@ -2,6 +2,7 @@
 //
 #include <Windows.h>
 #include "resource.h"
+#include "Version.h"
 /////////////////////////////////////////////////////////////////////////////
 // Français (France) resources
 
@@ -50,8 +51,8 @@ IDI_APPICON             ICON                    "icon.ico"
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,0,0,1
- PRODUCTVERSION 0,0,0,1
+ FILEVERSION WKBAI_VERSION_MAJOR,WKBAI_VERSION_MINOR,WKBAI_VERSION_PATCH,0
+ PRODUCTVERSION WKBAI_VERSION_MAJOR,WKBAI_VERSION_MINOR,WKBAI_VERSION_PATCH,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -68,12 +69,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "TobiWahnKenobi, after AdrienTD's wkbre2"
             VALUE "FileDescription", "wkbai - Warrior Kings: Battles engine (a fork of wkbre2)"
-            VALUE "FileVersion", "0.0.0.1"
+            VALUE "FileVersion", WKBAI_VERSION
             VALUE "InternalName", "wkbai"
             VALUE "LegalCopyright", "wkbre2 (C) 2021 AdrienTD; wkbai (C) 2026 TobiWahnKenobi. GPL 3. Not affiliated with Black Cactus or AdrienTD."
             VALUE "OriginalFilename", "wkbai.exe"
             VALUE "ProductName", "wkbai"
-            VALUE "ProductVersion", "0.0.0.1"
+            VALUE "ProductVersion", WKBAI_VERSION_TEXT
         END
     END
     BLOCK "VarFileInfo"
