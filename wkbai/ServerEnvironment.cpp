@@ -2296,7 +2296,8 @@ void ServerEnvironment::update(Server& server)
 	// weather's pull, eased towards (the day's mean); then the day's swing on it, straight from
 	// the clock (DiurnalShape: coldest just before sunrise, warmest at 14:30), not eased: the
 	// easing (up to 90 s) had damped and delayed it, with short days to almost nothing
-	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, 0.5f, settings.latitude);
+	// (the moon by the game's own month, as the tides and the client's sky: the night's sight by it)
+	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, settings.moonAge(now), settings.latitude);
 	{
 		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
 		const float scale = SEVERITY_SCALE[std::clamp(state.severity, 0, 2)];
@@ -2422,7 +2423,13 @@ void ServerEnvironment::update(Server& server)
 
 	// sight and speed, in steps (each change restarts the moving units' walks)
 	{
-		const float night = settings.dayNight ? 0.45f + 0.55f * sun.daylight : 1.0f;
+		// the night's sight by the moon: its lit part, how high it stands (none while it is down)
+		// and how much of it the clouds let through; a moonless or overcast night 0.40 of the day's,
+		// a clear full moon high up 0.70 (it had been 0.45 whatever the moon, the user's play test
+		// 18 of 17.9, 2026-12-13: "Can we bind this to the moon phase and whether the moon is
+		// visible in the sky?"). Fog, rain and snow below cut it further, as by day.
+		const float moonSeen = sun.moonLight * (1.0f - 0.85f * state.cloudCover);
+		const float night = settings.dayNight ? sun.daylight + (1.0f - sun.daylight) * (0.40f + 0.30f * moonSeen) : 1.0f;
 		const float weather = (1.0f - 0.5f * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
 		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), 0.3f, 1.0f);
 		state.speedFactor = std::clamp(Quantize(1.0f - 0.25f * state.wetness - 0.35f * state.snowCover, 0.05f), 0.55f, 1.0f);
