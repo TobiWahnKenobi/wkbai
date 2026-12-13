@@ -36,7 +36,7 @@ A spectator can watch a game on a relay in three ways:
 
 If the game has a spectator password, type it into **Password** first. If the host sends its mods to its guests (**Mods: the host sends its own**), the relay sends them to spectators too, for that game only, as the host does for a guest. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
 
-If the relay turns a spectator away, the spectator's computer always says why before it stops: a wrong password, no such game on the relay (it may not have started yet), the host away for a moment, another game version, or too many tries.
+If the relay turns a spectator away, the spectator's computer always says why before it stops: a wrong password, no such game on the relay (it may not have started yet), the host away for a moment, another game version, a map of the host's own too large for the relay to pass on (install it, then try again), or too many tries.
 
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
 
