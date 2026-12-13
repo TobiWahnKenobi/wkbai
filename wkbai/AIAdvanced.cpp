@@ -1579,8 +1579,9 @@ void AIController::warUpdate()
 // to defend, when to come home. Each AI player has its own Lua state; its "think(ai)" runs every
 // AI_INTERVAL seconds of game time (3 if the script doesn't set it). The state has Lua's base,
 // math, string and table libraries without file access; math.random is the game's random
-// numbers and pairs goes through the keys in order (numbers, then strings, then the rest),
-// so that a game plays the same again from its recording. The "ai" table (LuaAIApi below):
+// numbers, pairs goes through the keys in order (numbers, then strings, then the rest) and
+// table.sort is stable, so that a game plays the same again from its recording and on every
+// peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow). The "ai" table (LuaAIApi below):
 // objects are their ids; a list of them is an array.
 struct LuaAIState {
 	sol::state lua;
@@ -1612,9 +1613,40 @@ namespace {
 		return list;
 	}
 
+	// table.sort as a stable merge sort: Lua's own is a quicksort that picks its pivot for arrays
+	// over 100 from clock() and time(), so the order of equal elements (a comparator's ties) differed
+	// between a game and its replay, and between lockstep peers. Equal elements keep their order.
 	// pairs in key order: numbers ascending, then strings, then other keys as next gives them
 	const char* g_sortedPairs = R"(
-local next, type, tostring, sort = next, type, tostring, table.sort
+local function stableSort(t, lt)
+	local n = #t
+	if n < 2 then return end
+	lt = lt or function(a, b) return a < b end
+	local a, b = {}, {}
+	for i = 1, n do a[i] = t[i] end
+	local width = 1
+	while width < n do
+		local i = 1
+		while i <= n do
+			local mid, hi = i + width, i + 2 * width
+			if mid > n + 1 then mid = n + 1 end
+			if hi > n + 1 then hi = n + 1 end
+			local l, r, k = i, mid, i
+			while l < mid and r < hi do
+				if lt(a[r], a[l]) then b[k] = a[r]; r = r + 1 else b[k] = a[l]; l = l + 1 end
+				k = k + 1
+			end
+			while l < mid do b[k] = a[l]; l = l + 1; k = k + 1 end
+			while r < hi do b[k] = a[r]; r = r + 1; k = k + 1 end
+			i = hi
+		end
+		a, b = b, a
+		width = width * 2
+	end
+	for i = 1, n do t[i] = a[i] end
+end
+table.sort = stableSort
+local next, type, tostring, sort = next, type, tostring, stableSort
 function pairs(t)
 	local keys, others = {}, {}
 	for k in next, t do
@@ -1786,11 +1818,9 @@ bool AIController::luaActive()
 	return luaAI && luaAI->ok;
 }
 
-void AIController::startLuaAI(const std::string& name)
+// a Lua AI's libraries, made the same on every system and in a replay (test.cpp's Test_LuaAISandbox too)
+void LuaAISandbox(sol::state& lua)
 {
-	luaAI = std::make_shared<LuaAIState>();
-	luaAI->name = name;
-	sol::state& lua = luaAI->lua;
 	lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::string, sol::lib::table);
 	for (const char* unsafe : { "dofile", "loadfile", "load", "require", "collectgarbage" })
 		lua[unsafe] = sol::lua_nil;
@@ -1811,7 +1841,30 @@ void AIController::startLuaAI(const std::string& name)
 	lua["math"]["atan"] = [](double y, sol::optional<double> x) { return dm::atan2(y, x.value_or(1.0)); };
 	lua["math"]["exp"] = [](double x) { return dm::exp(x); };
 	lua["math"]["log"] = [](double x, sol::optional<double> base) { return base ? dm::log(x) / dm::log(*base) : dm::log(x); };
+	// (x ^ y can't be changed without Lua's own source: math.pow(x, y) is the same on every system)
+	// (whole powers by squaring and a half by sqrt: exact where they can be, 2 ^ 10 is 1024; the IEEE
+	// operations alone, so the same everywhere. The rest DetMath.h's exp(y log x).)
+	lua["math"]["pow"] = [](double x, double y) {
+		if (y == 0.5 && x >= 0.0)
+			return std::sqrt(x);
+		if (std::floor(y) == y && std::fabs(y) <= 1024.0) {
+			double r = 1.0, b = x;
+			for (unsigned n = (unsigned)std::fabs(y); n; n >>= 1, b *= b)
+				if (n & 1)
+					r *= b;
+			return y < 0.0 ? 1.0 / r : r;
+		}
+		return dm::pow(x, y);
+	};
 	lua.safe_script(g_sortedPairs);
+}
+
+void AIController::startLuaAI(const std::string& name)
+{
+	luaAI = std::make_shared<LuaAIState>();
+	luaAI->name = name;
+	sol::state& lua = luaAI->lua;
+	LuaAISandbox(lua);
 
 	const uint32_t me = gameObj->id;
 	auto player = [me]() { return Server::instance->findObject(me); };

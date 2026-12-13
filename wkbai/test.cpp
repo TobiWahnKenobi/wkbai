@@ -16373,6 +16373,58 @@ void Test_Lockstep()
 	fflush(stdout);
 }
 
+void LuaAISandbox(sol::state& lua); // (AIAdvanced.cpp)
+
+// The Lua AI's sandbox (AIAdvanced.cpp's LuaAISandbox): table.sort stable (Lua's own picked its
+// pivot from the clock for arrays over 100: equal elements in another order in a replay), by a
+// comparator and by <; pairs in key order; math.pow DetMath.h's. Prints "LUASANDBOX" lines and
+// "LUASANDBOX all ok" / "LUASANDBOX FAILED".
+void Test_LuaAISandbox()
+{
+	sol::state lua;
+	LuaAISandbox(lua);
+	bool ok = true;
+	auto check = [&](const char* what, const char* code) {
+		const sol::protected_function_result r = lua.safe_script(code, sol::script_pass_on_error);
+		const bool good = r.valid() && r.get<bool>();
+		printf("LUASANDBOX %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	// 1000 records, 7 keys: sorted by key only, each key's records in the order they came
+	check("stable with ties (1000, comparator)", R"(
+		local t = {}
+		for i = 1, 1000 do t[i] = { k = (i * 37) % 7, i = i } end
+		table.sort(t, function(a, b) return a.k < b.k end)
+		for j = 2, #t do
+			local a, b = t[j - 1], t[j]
+			if a.k > b.k or (a.k == b.k and a.i > b.i) then return false end
+		end
+		return #t == 1000)");
+	check("numbers and strings by <", R"(
+		local t, s = {}, {}
+		for i = 1, 500 do t[i] = (i * 7919) % 501 end
+		table.sort(t)
+		for j = 2, #t do if t[j - 1] > t[j] then return false end end
+		s = { "pear", "apple", "fig", "apple", "kiwi" }
+		table.sort(s)
+		return table.concat(s, ",") == "apple,apple,fig,kiwi,pear")");
+	check("descending by a comparator, short and empty lists", R"(
+		local t = { 3, 1, 2 }
+		table.sort(t, function(a, b) return a > b end)
+		local e, one = {}, { 5 }
+		table.sort(e); table.sort(one)
+		return t[1] == 3 and t[2] == 2 and t[3] == 1 and #e == 0 and one[1] == 5)");
+	check("pairs in key order", R"(
+		local t = { b = 1, a = 2, [3] = 3, [1] = 4, [2.5] = 5 }
+		local keys = {}
+		for k in pairs(t) do keys[#keys + 1] = tostring(k) end
+		return table.concat(keys, ",") == "1,2.5,3,a,b")");
+	check("math.pow", "return math.pow(2, 10) == 1024 and math.pow(9, 0.5) == 3 and math.pow(-3, 3) == -27 and math.pow(2, -2) == 0.25"
+		" and math.abs(math.pow(2, 0.25) - 1.189207115002721) < 1e-12");
+	printf(ok ? "LUASANDBOX all ok\n" : "LUASANDBOX FAILED\n");
+	fflush(stdout);
+}
+
 // A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
@@ -18576,6 +18628,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LodgingFire, "A burning shelter at night: its sleepers come out to put it out and repair it, then back in while it is night"},
 {Test_Duel, "Duel (a tool): WKB_DUEL=\"<type>:<n>:<type>:<n>[:orders|free]\" on open ground, the living and hit points every 10 s"},
 {Test_MapDataCache, "Map data cache: an entry's parts byte for byte (zeros packed), damaged or other keys a miss; the open sea and coasts from it the bytes made without it; FindFloodLand once per terrain as it stands"},
+{Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
 };
 
 void LaunchTest()
@@ -18599,6 +18652,7 @@ void LaunchTest()
 		{ "LockstepNet", Test_LockstepNet },
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
+		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
