@@ -32,6 +32,7 @@ watch through the relay.
 Run: python tests/test_spectator_relay.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKBAI_RELAY_EXE
 the relay (else beside the build's wkbai), WKB_GAME_DATA the game folder)
 """
+import json
 import os
 import re
 import shutil
@@ -50,9 +51,11 @@ RELAY_EXE = Path(os.environ.get('WKBAI_RELAY_EXE', tm.EXE.parents[2] / 'relay' /
 
 
 class Relay:
-    def __init__(self, root, port, key, extra=(), name='Relay'):
+    def __init__(self, root, port, key, extra=(), name='Relay', config=None):
         self.dir = Path(root) / name
         self.dir.mkdir()
+        if config:
+            (self.dir / 'relay.json').write_text(json.dumps(config), encoding='utf-8')
         self.log = open(self.dir / 'log.txt', 'w+', encoding='utf-8', errors='replace')
         args = [str(RELAY_EXE), '--port', str(port), '--bind', '127.0.0.1'] + list(extra)
         if key:
@@ -104,9 +107,9 @@ class SpectatorRelayTest(unittest.TestCase):
         self.instances.append(i)
         return i
 
-    def relay(self, key, extra=(), port=None, name='Relay'):
+    def relay(self, key, extra=(), port=None, name='Relay', config=None):
         port = port or tm.free_port()
-        r = Relay(self.tmp, port, key, extra, name)
+        r = Relay(self.tmp, port, key, extra, name, config)
         self.instances.append(r)
         self.assertTrue(tm.wait_for(lambda: 'RELAY wkbai-relay-1 on' in r.text(), 20), 'the relay did not start\n' + r.text())
         return r, port
@@ -207,6 +210,31 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertIn('refused the game: Wrong relay key', h, h[-4000:] + relay.text())
         self.assertIn('Wrong relay key', relay.text())
         self.assertNotIn('registered', relay.text())
+
+    def test_relay_full(self):
+        # a relay that takes one game: the second host is refused for now ("The relay is full",
+        # 60 s), not for good, and puts its game on the relay once the first game is gone
+        relay, relay_port = self.relay('k3y', ['--host-return', '0'], config={'maxGames': 1})
+        first, first_guest, _, _ = self.host_and_guest(relay_port, 'k3y')
+        self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame registered' in relay.text(), 240), relay.text())
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host2', dict(common, lockstepMultiplayer=True, spectatorRelay='127.0.0.1:%d' % relay_port,
+                                        spectatorRelayKey='k3y', spectatorRelayGame='second', lobbyTest={
+                                            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
+                                            'settings': ['allowSpectators=1', 'spectatorMode=1', 'spectatorDelay=5']}))
+        time.sleep(2)
+        guest = self.start('Guest2', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'refused the game for now: The relay is full; trying again in 60 s' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the second host was not refused for now' + tail)
+        first.stop()
+        first_guest.stop()
+        self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame ended' in relay.text(), 60), tail)
+        ok = tm.wait_for(lambda: 'RELAY game second registered' in relay.text(), 120)
+        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok, 'the second host did not try again' + tail)
+        self.assertIn('the game is on the spectator relay', host.text(), tail)
 
     def test_mods(self):
         # the host's logic mod (a game set file of its own), sent to its guests (modPolicy 1): its

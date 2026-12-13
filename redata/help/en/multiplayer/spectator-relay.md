@@ -18,7 +18,7 @@ In the host's lobby, with **Allow spectators** on, the button beside **at most**
 - **Spectators: as guests** (at first): they join the host as guests do, up to 12. They see the game live.
 - **Spectators: through the relay**: they watch on the relay set in the host's [Options > Online](../options/online.md#spectator-relay), up to 200, and late by **the delay**. Guests of the host can't watch then; the host's places screen sends them to the relay instead.
 
-When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds.
+When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds. If the relay is full, the host tries again a minute later; if it refuses the game for good (a wrong relay key), the host's chat says why and the game goes on without spectators.
 
 ## The delay
 
@@ -36,7 +36,7 @@ A spectator can watch a game on a relay in three ways:
 
 If the game has a spectator password, type it into **Password** first. If the host sends its mods to its guests (**Mods: the host sends its own**), the relay sends them to spectators too, for that game only, as the host does for a guest. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
 
-If the relay turns a spectator away, the spectator's computer always says why before it stops: a wrong password, no such game on the relay (it may not have started yet), the host away for a moment, another game version, or too many tries.
+If the relay turns a spectator away, the spectator's computer always says why before it stops: a wrong password, no such game on the relay (it may not have started yet), the host away for a moment, another game version, no spectator place left, too many tries or connections from one address, or the host's own map larger than the relay keeps (install the map, then watch again).
 
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
 

@@ -118,7 +118,11 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    full, game id in use). An address with 5 failed tries in a minute (a wrong relay key, a wrong
    take-back signature, a wrong spectator password) is refused for the next
    minute ("Too many failed tries"); the relay lets go of the tries that count no more once a
-   minute, so it doesn't keep every address that ever failed. The host's chat shows either ("Spectators: the game is on the spectator
+   minute, so it doesn't keep every address that ever failed. A refusal for now (the relay
+   full, too many tries, too many connections from the address) carries after its reason the
+   seconds until it may pass (60); the host tries again that much later ("refused the game for
+   now: The relay is full; trying again in 60 s"), where before it gave up for the whole game.
+   Other refusals (a wrong key, the id in use) are for good. The host's chat shows either ("Spectators: the game is on the spectator
    relay ... as "k7mq2xpa": watch it as relay.example.org:1235/k7mq2xpa").
 
 Then the host sends at once, as they are no part of the game's time: the packets every spectator
@@ -255,7 +259,8 @@ Host to relay:
 | `RELAY 'Q'` | the end | the next packet may go out in n ms |
 | `RELAY 'x'` | the end | the game ended: the relay doesn't wait for the host to come back |
 
-Relay to host: `RELAY 'c'` (nonce), `'w'` (JSON: game) or `'r'` (reason), `LOCKSTEP 'A'`
+Relay to host: `RELAY 'c'` (nonce), `'w'` (JSON: game) or `'r'` (reason, zero-ended; then, for a refusal for now, the seconds
+until the host may try again as a u32: a game that reads only the reason gives up, as before), `LOCKSTEP 'A'`
 (keep-alive, every second, no hash), `RELAY 'n'` (how many spectators, when it changes),
 `RELAY 'q'` (a fresh snapshot, please).
 
