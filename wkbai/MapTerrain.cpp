@@ -35,6 +35,7 @@
 #include <fstream>
 #include <map>
 
+
 namespace MapTerrain {
 namespace {
 	namespace fs = std::filesystem;
@@ -3734,7 +3735,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		// sea: the ledges at its foot (within 10 m of its course where the water is at the sea) under
 		// the lowest tide, 2.2 m under the sea. Left 0-2 m over it, a pale ledge stood dry at low water
 		// with the sea cut straight round it (the sea fall at 320-330, 1600-1640).
-		int beachGraded = 0, mouthBanks = 0, fallFeet = 0, gullyFilled = 0;
+		int beachGraded = 0, mouthBanks = 0, fallFeet = 0, gullyFilled = 0, lipCut = 0;
 		{
 			std::vector<float> lakeLevels;
 			for (float L : lakeTiles)
@@ -3842,12 +3843,18 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					// its lip out at the cliff's line; the fall had dropped inside a recess 10 m wide
 					// and 5 m deep, its sheet folding against the recess's back and the sea in a pocket
 					// beside its foot, the user's play test 18: "Waterfall problems")
+					// (the lip held at the stream's level first: it had sagged 0.25 m toward the drop, and the
+					// fill and the cut below took the sag. The cliff's top 4 m under the stream beside it, not
+					// 3 m: waterway 13's notch, 5-10 m back into the cliff, had one side 3.4 m under it and
+					// stayed unfilled, the stream ending 5 m short of the cliff's edge, play test 18, H5)
+					if (k >= 2 && ww.level[k - 1] > sea + 5.0f)
+						ww.level[k - 1] = std::max(ww.level[k - 1], ww.level[k - 2] - 0.03f);
 					if (k >= 1 && k < n - 1 && ww.level[k - 1] > sea + 5.0f) {
 						const float top = ww.level[k - 1];
 						size_t e2 = k;
 						while (e2 + 1 < n) {
 							const V2 side = Perp(Norm(ww.c[e2 + 1] - ww.c[e2 - 1])) * (hw + 5.0f);
-							if (groundUnder(ww.c[e2] + side) < top - 3.0f || groundUnder(ww.c[e2] - side) < top - 3.0f)
+							if (groundUnder(ww.c[e2] + side) < top - 4.0f || groundUnder(ww.c[e2] - side) < top - 4.0f)
 								break;
 							const V2 sa = ww.c[e2 - 1], sb = ww.c[e2] - sa;
 							const int gx0 = std::max(0, (int)m.vx(std::min(sa.x, ww.c[e2].x) - hw - 3)), gx1 = std::min(m.gw() - 1, (int)m.vx(std::max(sa.x, ww.c[e2].x) + hw + 3) + 1);
@@ -3863,6 +3870,34 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							ww.level[e2] = top;
 							e2++;
 						}
+					}
+					// (the stream's last 25 m to its lip: its bed cut to 0.45 m under its water. The cliffs'
+					// edge ramp, laid after the rivers, had raised the cliff's top again under them, the
+					// stream 0.3 m deep and less, play test 18, H5)
+					size_t lip = 0;
+					for (size_t i = 0; i < n; i++) if (ww.level[i] > sea + 5.0f) lip = i;
+					if (lip >= 1 && lip + 1 < n && ww.level[lip + 1] <= sea + 0.05f) {
+						size_t s0 = lip;
+						for (float along = 0; s0 > 0 && along < 25.0f; s0--) along += Len(ww.c[s0] - ww.c[s0 - 1]);
+						const float cutW = std::max(hw, 3.6f);
+						float lo2[2] = { 1e30f, 1e30f }, hi2[2] = { -1e30f, -1e30f };
+						for (size_t j = s0; j <= lip; j++) { lo2[0] = std::min(lo2[0], ww.c[j].x); hi2[0] = std::max(hi2[0], ww.c[j].x); lo2[1] = std::min(lo2[1], ww.c[j].z); hi2[1] = std::max(hi2[1], ww.c[j].z); }
+						const int gx0 = std::max(0, (int)m.vx(lo2[0] - cutW - 1)), gx1 = std::min(m.gw() - 1, (int)m.vx(hi2[0] + cutW + 1) + 1);
+						const int gz0 = std::max(0, (int)m.vz(lo2[1] - cutW - 1)), gz1 = std::min(m.gh() - 1, (int)m.vz(hi2[1] + cutW + 1) + 1);
+						for (int z = gz0; z <= gz1; z++)
+							for (int x = gx0; x <= gx1; x++) {
+								float best = 1e30f, lv = 0.0f;
+								for (size_t j = s0; j < lip; j++) {
+									const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+									const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+									const float d = Len(m.pos(x, z) - (sa + sb * u));
+									if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+								}
+								if (best > cutW) continue;
+								float& h = g.at(x, z);
+								const float want = lv - 0.45f;
+								if (h > want && h < lv + 2.0f) { h = want; lipCut++; }
+							}
 					}
 				}
 				const float at = toSea ? sea : L;
@@ -3935,7 +3970,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			}
 		}
 		printf("Terrain: lake beaches %d corners graded, stream mouths %d corners, sea falls' feet %d corners under the low tide\n", beachGraded, mouthBanks, fallFeet);
-		lakeShelvesJ = { { "beachGraded", beachGraded }, { "mouthBanks", mouthBanks }, { "fallFeet", fallFeet }, { "fallGullyFilled", gullyFilled }, { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
+		lakeShelvesJ = { { "beachGraded", beachGraded }, { "mouthBanks", mouthBanks }, { "fallFeet", fallFeet }, { "fallGullyFilled", gullyFilled }, { "fallLipCut", lipCut }, { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
 		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
