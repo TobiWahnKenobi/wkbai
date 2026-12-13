@@ -8307,6 +8307,27 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 				if (above && below)
 					lv = std::min(lv, f.ground[c] - 0.3f);
 			}
+			// (nor water standing over a cliff's edge: a corner with 2 m and more of water over its ground,
+			// beside water 3 m and more lower over ground 3 m and more lower, the cliff falling away there.
+			// A sea fall's river corner beside its sheet, its ground part way down the face, had stood
+			// 3.4 m over it, a flat plate jutting out over the cliff, the user's play test 18 of 17.9,
+			// 2026-12-13, H5; the sheet pours the water down)
+			if (lv > -1e29f && lv - f.ground[c] > 2.0f) {
+				bool cliff = false;
+				for (int dz = -1; dz <= 1 && !cliff; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = cx + dx, nz = cz + dz;
+						if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= VW || nz >= VH)
+							continue;
+						const size_t k = (size_t)nz * VW + nx;
+						if (w[k] > -1e29f && w[k] < lv - 3.0f && f.ground[k] < f.ground[c] - 3.0f) {
+							cliff = true;
+							break;
+						}
+					}
+				if (cliff)
+					lv = std::min(lv, f.ground[c] - 0.3f);
+			}
 			const bool seaEdge = f.boundary[c] && f.base[c] > -1e29f && tide[c] > 0 && flood[c] < 0.5f && lv - f.ground[c] >= 3.0f;
 			if (f.boundary[c] && !seaEdge)
 				lv = std::min(lv, f.ground[c] - 0.3f);
