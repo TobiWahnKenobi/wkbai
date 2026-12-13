@@ -16553,6 +16553,12 @@ void Test_LockstepSnapshot()
 		return true;
 	};
 	const char* dump = getenv("WKB_STATE_DUMP");
+	// "replay" (default on): the original recorded from its save on, and the recording played back
+	// as the menu plays one (start.sav loaded as saved, the clock from start.json): every hash the same
+	const bool withReplay = cfg.value("replay", true);
+	const std::filesystem::path recFolder = folder / "wkbai snapshot replay";
+	bool recorded = false;
+	uint32_t recordedSteps = 0;
 	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
 	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
 		tracingRandom = false;
@@ -16568,6 +16574,10 @@ void Test_LockstepSnapshot()
 		}
 		// (saved the second time too, to another file: as the first, should a save change anything)
 		const bool saved = a.saveGame(hashes ? midSave.c_str() : (midSave + ".again.sav").c_str());
+		// the recording from here (as a game loaded from a save, or a guest who joined the running
+		// game, records: its start.sav the game as it is)
+		if (hashes && withReplay)
+			recorded = a.startRecording(recFolder, std::string());
 		for (int i = 0; i <= steps; i++) {
 			tracingRandom = dumpAt >= 0 && i == dumpAt - 1;
 			if (i == dumpAt) {
@@ -16579,6 +16589,10 @@ void Test_LockstepSnapshot()
 			if (hashes)
 				hashes->push_back(a.stateHash());
 			step(a);
+		}
+		if (a.recording) {
+			recordedSteps = a.recording->steps;
+			a.stopRecording();
 		}
 		return saved;
 	};
@@ -16649,6 +16663,28 @@ void Test_LockstepSnapshot()
 		b.stateHash();
 		printf("SNAPSHOT states written to %s\n", dump);
 	}
+	bool replayed = !withReplay;
+	if (withReplay && recorded) {
+		Server r;
+		nlohmann::json exactStart;
+		if (std::ifstream in(recFolder / "start.json"); in)
+			exactStart = nlohmann::json::parse(in, nullptr, false);
+		const bool exact = exactStart.is_object() && exactStart.value("exact", false);
+		r.exactPositions = exact;
+		r.loadSaveGame(PathToUtf8(recFolder / "start.sav").c_str());
+		r.exactPositions = false;
+		if (exact) {
+			r.timeManager.psCurrentTime = exactStart.value("psTime", r.timeManager.psCurrentTime);
+			r.timeManager.currentTime = (float)r.timeManager.psCurrentTime / 1000.0f;
+		}
+		const bool started = r.startReplay(recFolder);
+		while (started && r.replayEvent())
+			;
+		const uint32_t checked = started ? r.replay->hashesChecked : 0, desync = started ? r.replay->desyncStep : 0;
+		replayed = started && exact && checked > 0 && desync == UINT32_MAX && r.replay->steps == recordedSteps;
+		printf("SNAPSHOT replay of the recording from the save: %u of %u steps, %u hashes checked, %s\n", started ? r.replay->steps : 0,
+			recordedSteps, checked, desync == UINT32_MAX ? "no step differs" : ("differs from step " + std::to_string(desync)).c_str());
+	}
 	printf("SNAPSHOT %s\n", first < 0 ? ("the loaded game plays the same game for " + std::to_string(steps) + " steps").c_str()
 		: ("the loaded game differs from step " + std::to_string(first) + " after the save").c_str());
 	{
@@ -16665,7 +16701,7 @@ void Test_LockstepSnapshot()
 		}
 		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
 	}
-	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
 	fflush(stdout);
 }
 
