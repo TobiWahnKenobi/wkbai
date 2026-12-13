@@ -2416,6 +2416,30 @@ void DiligentSkyRenderer::render()
 		memcpy(env.fogSky, m.reflSky, sizeof(m.reflSky));
 		memcpy(g_cloudReflect, m.reflClouds, sizeof(m.reflClouds));
 		g_cloudReflectOn = true;
+		// The haze (the sky's band over the horizon, the far clouds', the distance fog's): the sky
+		// as drawn 4 degrees up, the mean all round (the reflections' lowest row: the physical sky
+		// with the clouds' light over it, the more cloud the more of it; at night the night's air
+		// with the moon's glow by its phase and height), so the low sky is as bright as the sky
+		// above it and the sea's waterline under it: pale blue-white under fair clouds, a light
+		// grey under an overcast, dark only in a storm and at night. It had been the sky box's
+		// painted horizon light, greyed by the cover and dimmed by the ground's ambient, a darker
+		// grey than the sky around it: the far clouds went into a flat grey band like a coming
+		// storm, and under a clear sky the lowest band stayed grey (the user's play test 18 of
+		// 17.9, 2026-12-13: "Why is every cloud in the distance SOOOO grey? and why is the haze
+		// so grey?"). The user's own fog colour (fogColourOverride) stays as above.
+		if (env.hazeOn && !g_renderSettings.fogColourOverride) {
+			float sky[3] = {};
+			for (int b = 0; b < 16; b++)
+				for (int i = 0; i < 3; i++)
+					sky[i] += m.reflSky[b][i] / 16;
+			// (by day its hue a pale blue-white at the same brightness: the model's sky 4 degrees
+			// up is cyan, green as bright as blue, and the grade turned the band teal; the
+			// haze's dust scatters every colour alike. At night the night air's blue as it is)
+			const float l = 0.3f * sky[0] + 0.59f * sky[1] + 0.11f * sky[2];
+			const float pale[3] = { 0.9f, 0.97f, 1.08f }, w = 0.6f * (1.0f - night);
+			for (int i = 0; i < 3; i++)
+				env.hazeColour[i] = std::clamp(sky[i] + (l * pale[i] - sky[i]) * w, 0.0f, 1.0f);
+		}
 		// the ground below the horizon: the sky light's (the box's below or the horizon's half),
 		// as dark as the night's ambient
 		for (int i = 0; i < 3; i++)
