@@ -9,15 +9,9 @@ format there.
 
 ## Game
 
-Nexus Mods has no game page for **Warrior Kings: Battles** (searched 2026-12-13; nexusmods.com
-itself could not be opened from here, so check once in the browser). A new game is requested while
-uploading: on the upload page's game list choose **"Add new game"**. Nexus's team approves a game
-only when a working mod is submitted with it, the game isn't hosted already, and it is a standalone
-title; if seven business days pass, Nexus asks for an e-mail to support@nexusmods.com.
-(<https://help.nexusmods.com/article/104-how-can-i-add-a-new-game-to-nexus-mods>)
-
-Game details for the request: *Warrior Kings: Battles*, Black Cactus Games, Microids, 2003, real-time
-strategy; Steam app 299070.
+Nexus Mods has a game page for **Warrior Kings: Battles**:
+<https://www.nexusmods.com/games/warriorkingsbattles> (given by the owner on 2026-12-13; Claude's
+browser can't open nexusmods.com). The mod goes there, so no new game has to be requested.
 
 ## Title
 
@@ -187,13 +181,12 @@ No HD-model screenshots unless the HD models ship with this download (they don't
 
 These steps need the owner and their account; Claude does none of them.
 
-1. **Sign in** to nexusmods.com yourself (the browser pane is blocked for nexusmods.com by the
-   current site permissions; either allow it or use your own browser). Never give Claude the
+1. **Sign in** to nexusmods.com yourself, in your own browser (Claude's browser pane can't open
+   nexusmods.com: a fixed block that the site permissions don't override). Never give Claude the
    password.
 2. **Accept Nexus Mods' terms** (and the uploader agreement / file submission guidelines) when Nexus
    asks.
-3. **Request the game** "Warrior Kings: Battles" with the first upload ("Add new game"), and wait
-   for Nexus's approval.
+3. **Choose the game** Warrior Kings: Battles (<https://www.nexusmods.com/games/warriorkingsbattles>) on the upload page.
 4. **Create the mod page** and approve each **upload** of the installer: publishing is your call.
 5. **Push the tag `v0.9.0`** to GitHub on the exact commit the installer was built from (the
    installer and SOURCE.txt link `.../tree/v0.9.0`), before or together with the upload, so the
