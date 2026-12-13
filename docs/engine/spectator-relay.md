@@ -306,7 +306,10 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **A spectator gets the map once** (`Conn::mapSent`): each copy is up to `maxMapMB` queued in
   ENet, and a spectator that kept asking (`MAP_STATE_WANT` again and again) made the relay queue
   it again each time. **And each of the host's mods once**: the list a spectator asks for (`'M'`)
-  is kept without repeats, as a list naming one mod 256 times had the relay send it 256 times. **Text from others is logged with control characters as `?`**
+  is kept without repeats, as a list naming one mod 256 times had the relay send it 256 times. **The host's listing is at most 8 kB** wherever it comes from
+  (`KeptListing`: its registration's had no limit, and went to each spectator in `'w'`; a larger
+  one is left out), **its list of mods at most 64 kB** (`MAX_MOD_LIST`, about 100 bytes a mod: a
+  host with a longer one is refused), and the log shows at most 80 characters of each listing text. **Text from others is logged with control characters as `?`**
   (`Printable`: a spectator's name, its chat, the host's listing), so a newline in a name can't
   write a line into the relay's log that passes for its own.
 
@@ -391,6 +394,12 @@ ended, spectators who come and go with their address, refusals, the spectators' 
 line a minute (an empty relay, no games and no connections, writes one and then one an hour). The
 status's kB sent and received are 64-bit totals: each status adds ENet's `totalSentData` and
 `totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0.
+
+It stops on SIGINT and SIGTERM (`systemctl stop`), and on Windows also on Ctrl+Break, its console
+window closed, logging off and shutting down (`OnConsole`: those ended it at once, and its
+spectators learned it from a time-out). It tells the streaming spectators "the spectator relay is
+shutting down", lets everyone go and waits 2 s for that to be sent; Windows ends a program whose
+window closed within 5 s of the handler returning, so the handler waits for `main` to finish.
 
 ## The host's mods
 
