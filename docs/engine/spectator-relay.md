@@ -276,7 +276,10 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 
 ### Who may connect
 
-- **Hosts: the relay key** (`relay.json` "key" or `--key`, a random text the operator makes).
+- **Hosts: the relay key** (`relay.json` "key" or `--key`, a random text the operator makes;
+  `wkbai-relay --new-key` prints one: 32 of `abcdefghijkmnpqrstuvwxyz23456789`, 160 bits, from
+  libsodium; a key under 16 characters is warned about at the start, as the lockout counts per
+  address and many addresses could guess it).
   Only a host that knows it can register games, so a public relay is not an open forwarder. A
   relay with no key takes any host (a LAN, a private relay). The host keeps the relay's address
   and key in Options > Online (`spectatorRelay`, `spectatorRelayKey`; the key shows as stars).

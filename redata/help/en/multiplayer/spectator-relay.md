@@ -86,7 +86,7 @@ or put the settings into `relay.json`, in the folder you start it from or beside
 
 It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals.
 
-Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
+`wkbai-relay --new-key` prints a good key (32 random letters and digits) to copy into `relay.json`; a key shorter than 16 characters works, but the relay warns that it can be guessed. Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
 
 ### As a service on Linux
 
