@@ -29,6 +29,7 @@
 #include "tags.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <set>
 #include <sol/sol.hpp>
 #include <nlohmann/json.hpp>
@@ -1571,6 +1572,18 @@ void AIController::warUpdate()
 	}
 }
 
+// Lua's own allocator (lauxlib's l_alloc). A state made with it by lua_newstate has the string hash
+// seed 0: luaL_newstate's (luaL_makeseed) comes from the time and memory addresses, so the order
+// next gives a table's string keys in (and the saved state's) differed from run to run and between peers.
+void* LuaAIAlloc(void*, void* ptr, size_t, size_t nsize)
+{
+	if (nsize == 0) {
+		free(ptr);
+		return nullptr;
+	}
+	return realloc(ptr, nsize);
+}
+
 // ---- Lua AIs ----
 // An AI player can be steered by a Lua script, LuaAI\<name>.lua (redata's, or a mod's: a mod's copy
 // replaces redata's, and mods add their own), chosen per AI position in the lobby
@@ -1581,10 +1594,11 @@ void AIController::warUpdate()
 // math, string and table libraries without file access; math.random is the game's random
 // numbers, pairs goes through the keys in order (numbers, then strings, then the rest) and
 // table.sort is stable, so that a game plays the same again from its recording and on every
-// peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow). The "ai" table (LuaAIApi below):
+// peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow);
+// the string hash's seed is fixed and tostring gives no addresses. The "ai" table (LuaAIApi below):
 // objects are their ids; a list of them is an array.
 struct LuaAIState {
-	sol::state lua;
+	sol::state lua{ sol::default_at_panic, LuaAIAlloc };
 	bool ok = false;
 	std::string name;
 };
@@ -1617,6 +1631,7 @@ namespace {
 	// over 100 from clock() and time(), so the order of equal elements (a comparator's ties) differed
 	// between a game and its replay, and between lockstep peers. Equal elements keep their order.
 	// pairs in key order: numbers ascending, then strings, then other keys as next gives them
+// tostring and string.format: no addresses
 	const char* g_sortedPairs = R"(
 local function stableSort(t, lt)
 	local n = #t
@@ -1646,7 +1661,39 @@ local function stableSort(t, lt)
 	for i = 1, n do t[i] = a[i] end
 end
 table.sort = stableSort
-local next, type, tostring, sort = next, type, tostring, stableSort
+-- tostring of a table, function... is its address: "table: #3" instead, numbered as first seen
+-- (with a __tostring or __name, Lua's own). string.format's %s the same; its %p refused
+local rawtostring, getmetatable, rawget, setmetatable, error = tostring, getmetatable, rawget, setmetatable, error
+local ids, idCount = setmetatable({}, { __mode = "k" }), 0
+function tostring(v)
+	local t = type(v)
+	if t == "table" or t == "function" or t == "userdata" or t == "thread" then
+		local mt = getmetatable(v)
+		if not (type(mt) == "table" and (rawget(mt, "__tostring") or rawget(mt, "__name"))) then
+			local id = ids[v]
+			if not id then
+				idCount = idCount + 1
+				id = idCount
+				ids[v] = id
+			end
+			return t .. ": #" .. id
+		end
+	end
+	return rawtostring(v)
+end
+local format, find, gsub, select, pack, unpack = string.format, string.find, string.gsub, select, table.pack, table.unpack
+function string.format(f, ...)
+	if find(gsub(f, "%%%%", ""), "%%[-+ #0]*%d*%.?%d*p") then
+		error("string.format: %p (an address) is not the same on every computer", 2)
+	end
+	local args = pack(...)
+	for i = 1, args.n do
+		local t = type(args[i])
+		if t == "table" or t == "function" or t == "userdata" or t == "thread" then args[i] = tostring(args[i]) end
+	end
+	return format(f, unpack(args, 1, args.n))
+end
+local next, sort = next, stableSort
 function pairs(t)
 	local keys, others = {}, {}
 	for k in next, t do
@@ -1723,6 +1770,21 @@ namespace {
 				}
 				list.push_back({ k, v });
 			}
+			// in key order (next's depends on the table's history: a loaded game's state saved again
+			// had its keys in another order): numbers, strings, booleans, then tables as next gave them
+			auto rank = [](const nlohmann::json& k) { return k.is_number() ? 0 : k.is_string() ? 1 : k.is_boolean() ? 2 : 3; };
+			std::stable_sort(list.begin(), list.end(), [&](const nlohmann::json& a, const nlohmann::json& b) {
+				const nlohmann::json &ka = a[0], &kb = b[0];
+				if (rank(ka) != rank(kb))
+					return rank(ka) < rank(kb);
+				if (ka.is_number())
+					return ka.get<double>() < kb.get<double>();
+				if (ka.is_string())
+					return ka.get_ref<const std::string&>() < kb.get_ref<const std::string&>();
+				if (ka.is_boolean())
+					return !ka.get<bool>() && kb.get<bool>();
+				return false;
+			});
 			out = { { "t", list } };
 			return true;
 		}

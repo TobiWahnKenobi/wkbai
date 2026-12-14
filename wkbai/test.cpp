@@ -16374,14 +16374,16 @@ void Test_Lockstep()
 }
 
 void LuaAISandbox(sol::state& lua); // (AIAdvanced.cpp)
+void* LuaAIAlloc(void*, void* ptr, size_t, size_t nsize); // (AIAdvanced.cpp: the string hash seed 0)
 
 // The Lua AI's sandbox (AIAdvanced.cpp's LuaAISandbox): table.sort stable (Lua's own picked its
 // pivot from the clock for arrays over 100: equal elements in another order in a replay), by a
-// comparator and by <; pairs in key order; math.pow DetMath.h's. Prints "LUASANDBOX" lines and
-// "LUASANDBOX all ok" / "LUASANDBOX FAILED".
+// comparator and by <; pairs in key order; math.pow DetMath.h's; tostring and string.format
+// without addresses; next's order of string keys the same in every run (the hash seed fixed: it came
+// from the time and addresses). Prints "LUASANDBOX" lines and "LUASANDBOX all ok" / "LUASANDBOX FAILED".
 void Test_LuaAISandbox()
 {
-	sol::state lua;
+	sol::state lua(sol::default_at_panic, LuaAIAlloc);
 	LuaAISandbox(lua);
 	bool ok = true;
 	auto check = [&](const char* what, const char* code) {
@@ -16421,6 +16423,41 @@ void Test_LuaAISandbox()
 		return table.concat(keys, ",") == "1,2.5,3,a,b")");
 	check("math.pow", "return math.pow(2, 10) == 1024 and math.pow(9, 0.5) == 3 and math.pow(-3, 3) == -27 and math.pow(2, -2) == 0.25"
 		" and math.abs(math.pow(2, 0.25) - 1.189207115002721) < 1e-12");
+	check("tostring without addresses", R"(
+		local a, b, f = {}, {}, function() end
+		local ta, tb, tf = tostring(a), tostring(b), tostring(f)
+		local named = setmetatable({}, { __tostring = function() return "named" end })
+		return ta:match("^table: #%d+$") ~= nil and tb:match("^table: #%d+$") ~= nil and ta ~= tb
+			and tostring(a) == ta and tf:match("^function: #%d+$") ~= nil and tostring(named) == "named"
+			and tostring(12) == "12" and tostring("x") == "x" and tostring(nil) == "nil" and tostring(true) == "true")");
+	check("string.format without addresses", R"(
+		local a = {}
+		local okp = pcall(string.format, "%p", a)
+		local ok10p = pcall(string.format, "%10p", "s")
+		return string.format("%s|%d|%5.2f|%%p", a, 3, 1.5) == tostring(a) .. "|3| 1.50|%p"
+			and not okp and not ok10p)");
+	// next's order of 40 string keys: the same in two states (one made after others, its memory
+	// elsewhere) and as in every run (seed 0; it changes only with Lua's string hash)
+	const char* nextOrder = R"(
+		local t = {}
+		for i = 1, 40 do t["key" .. i] = i end
+		local order, k = {}, next(t)
+		while k do order[#order + 1] = t[k]; k = next(t, k) end
+		return table.concat(order, ","))";
+	std::vector<std::unique_ptr<sol::state>> others;
+	for (int i = 0; i < 3; i++) {
+		others.push_back(std::make_unique<sol::state>(sol::default_at_panic, LuaAIAlloc));
+		LuaAISandbox(*others.back());
+	}
+	const std::string order1 = lua.safe_script(nextOrder).get<std::string>();
+	const std::string order2 = others.back()->safe_script(nextOrder).get<std::string>();
+	printf("LUASANDBOX next's order: %s\n", order1.c_str());
+	const bool sameOrder = order1 == order2;
+	printf("LUASANDBOX next's order the same in another state %d\n", (int)sameOrder);
+	// (Lua 5.5.1's on Windows; the same bytes and seed give it on any system)
+	const bool asEver = order1 == "16,9,35,7,14,8,31,26,23,39,25,29,4,32,5,1,27,40,38,22,33,3,13,24,6,34,30,15,21,10,19,2,12,37,20,17,18,11,36,28";
+	printf("LUASANDBOX next's order as in every run %d\n", (int)asEver);
+	ok &= sameOrder && asEver;
 	printf(ok ? "LUASANDBOX all ok\n" : "LUASANDBOX FAILED\n");
 	fflush(stdout);
 }
