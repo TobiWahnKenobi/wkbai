@@ -20,6 +20,7 @@
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
 #include "renderer_diligent.h"
+#include "DiligentClouds.h"
 #include "RenderSettings.h"
 #include "../terrain.h"
 #include "../Camera.h"
@@ -94,6 +95,33 @@ static bool SlopedGradient(const Terrain* terrain, int x, int z, float& gx, floa
 
 // (MapDataCache.h: any rebuild of this file counts as a change of the maps it works out)
 const char* WaterfallsBuildTime() { return __DATE__ " " __TIME__; }
+
+void WhiteWaterLight(float out[3])
+{
+	out[0] = out[1] = out[2] = 1.0f;
+	if (!g_environment.active)
+		return;
+	const SunState& sun = g_environment.sun;
+	// the sky's light and the direct light (the sun's, warm low down, or the moon's, cool and by its
+	// phase), as the ground takes them; white water scatters it all round, so not by its facing
+	float c[3];
+	for (int i = 0; i < 3; i++)
+		c[i] = 0.45f * sun.ambient[i] + 0.55f * sun.colour[i];
+	// at night by the moon alone, the night's grade darkening the frame already: under a full moon
+	// as white as the foam had been unlit, a faint blue (the user's pick of 2026-12-14, "almost
+	// good"), under a new moon half that. (By the ground's light, the night's sky light, the foam
+	// had drawn a dark line round the lakes in the moonlight, "much too dark"; unlit, a pale neon
+	// line in a moonless night, "Shore waves at new moon are overly bright", play test 18 of 17.9)
+	const float night = std::clamp(sun.moon, 0.0f, 1.0f), toNight = night * night * (3.0f - 2.0f * night);
+	const float moonLevel = 0.5f + 0.5f * std::clamp(sun.moonLight, 0.0f, 1.0f);
+	const float moonTint[3] = { 0.85f, 0.92f, 1.0f };
+	float top = 0.0f;
+	for (int i = 0; i < 3; i++)
+		top = std::max(top, c[i] = c[i] + (moonLevel * moonTint[i] - c[i]) * toNight);
+	const float scale = top > 1.05f ? 1.05f / top : 1.0f;
+	for (int i = 0; i < 3; i++)
+		out[i] = c[i] * scale;
+}
 
 float SlopedRapids(const Terrain* terrain, int x, int z)
 {
@@ -889,10 +917,18 @@ cbuffer FallBuffer
 	float4 Tint;     // the falling water's own colour; w: how much water (WaterfallFlow, 1 normal)
 	float4 Weather;  // wkbai's weather: x frozen 0..1 (an icefall), y a flood's mud 0..1; z the tide now (m, 0 .. -range), w the sea's level
 	                 // (the falls into the sea go down with it: TideFoot)
-	// the scene's light on the water (wkbai's day and night: the ambient and the sun's or the
-	// moon's colour, 1 by day and without them): at night the foam had glowed white in the dark
-	// (the user's play test of 3 Player Fallen City, 2026-11-28)
+	// the scene's light on the white water (WhiteWaterLight: the sky's and the sun's or the moon's,
+	// about 1 by day, 1 without the weather): at night the foam had glowed white in the dark (the
+	// user's play test of 3 Player Fallen City, 2026-11-28)
 	float4 Light;
+	// the shadows on the white water, as the rivers' rapids take them (the terrain renderer's
+	// water): the static shadow map's (ShadowMatrix, world -> its clip space; Shade.x on), the
+	// terrain's own (traced along the light through the height grid, Shade.z on, Shade.w the map's
+	// edge in tiles, Grid its last vertex indices), the clouds' (CloudShadow), weighed by how much
+	// direct light there is (Shade.y: the glints' light, the sun's or the moon's)
+	matrix ShadowMatrix;
+	float4 Shade;
+	float4 Grid;
 };
 
 // A point at the sea's level (a fall's foot into the sea) lowered with the tide: the falls had
@@ -900,6 +936,9 @@ cbuffer FallBuffer
 // 2026-12-01: "Waterfalls do not adjust for tides"
 float3 TideFoot(float3 p) { return p + float3(0, Weather.z * (1 - saturate(abs(p.y - Weather.w) / 0.5)), 0); }
 
+Texture2D<float> heightTexture; // the terrain's vertex heights (DiligentEnhancedTerrainRenderer's)
+Texture2D shadowTexture;        // the static shadow map
+SamplerComparisonState shadowSampler;
 Texture2D sceneTexture;        // the frame behind the water (refraction, from High)
 Texture2D<float> depthTexture; // its depth (soft particles)
 SamplerState sLinear;
@@ -1015,9 +1054,73 @@ FALL_OUTPUT VS_Foam(float3 Pos : ATTRIB0, float3 Normal : ATTRIB1, float4 A : AT
 	return o;
 }
 
-float3 FoamColour(float3 n)
+float GridH(int2 g)
 {
-	return float3(0.92, 0.95, 0.97) * (0.72 + 0.33 * saturate(dot(n, Sun.xyz)));
+	return heightTexture.Load(int3(clamp(g, int2(0, 0), (int2)Grid.xy), 0));
+}
+
+float GroundAt(float2 xz)
+{
+	float2 g = xz / 5 + Shade.w;
+	int2 i = (int2)floor(g);
+	float2 f = g - i;
+	return lerp(lerp(GridH(i), GridH(i + int2(1, 0)), f.x), lerp(GridH(i + int2(0, 1)), GridH(i + int2(1, 1)), f.x), f.y);
+}
+
+// the light reaching p past the terrain: a ray towards the light through the height grid, in
+// steps growing from 4 m out (to the far hills), soft by the distance. (From a metre out, the
+// grid's straight tiles, metres off the drawn ground down a cliff the sheet hugs, had shadowed
+// every sheet all day: its own cliff in the way)
+float TerrainSun(float3 p)
+{
+	if (Shade.z == 0)
+		return 1;
+	const float3 l = normalize(Sun.xyz);
+	float lit = 1, t = 4.0;
+	[loop] for (int i = 0; i < 28; i++) {
+		const float3 q = p + l * t;
+		lit = min(lit, saturate((q.y - GroundAt(q.xz) + 0.5 + 0.02 * t) / (0.06 * t) + 0.5));
+		t += 0.8 + t * 0.12;
+	}
+	return lit;
+}
+
+// the static shadow map (the buildings' and the trees'), four samples a unit apart as the water's
+float MapSun(float3 p)
+{
+	if (Shade.x == 0)
+		return 1;
+	float lit = 0;
+	const float2 o[4] = { float2(0.7, 0.3), float2(-0.7, -0.3), float2(-0.3, 0.7), float2(0.3, -0.7) };
+	[unroll] for (int k = 0; k < 4; k++) {
+		float4 sp = mul(float4(p.x + o[k].x, p.y, p.z + o[k].y, 1), ShadowMatrix);
+		float2 uv = sp.xy * float2(0.5, -0.5) + 0.5;
+		lit += (all(uv >= 0) && all(uv <= 1) && sp.z <= 1) ? shadowTexture.SampleCmpLevelZero(shadowSampler, uv, sp.z) : 1;
+	}
+	return lit * 0.25;
+}
+
+// The shadows on white water: the same as the rivers' rapids take on the terrain renderer's water
+// (the clouds' times a third of the light left in the scene's shadows, by as much direct light as
+// there is, half of it on the white): the sheet had stayed all white where the stream above it lay
+// in the hill's shadow, the user's play test 18 of 17.9, 2026-12-13: "Rapids take much better
+// influence from shadows while waterfall takes none". x: on the white, y: the direct light seen
+float2 WhiteWaterShade(float3 p)
+{
+	const float sunSeen = TerrainSun(p) * MapSun(p);
+	float cloud = (CloudSun.w > 0 ? CloudShadow(p) : 1) * lerp(0.35, 1, sunSeen);
+	cloud = lerp(1, cloud, lerp(0.3, 1, saturate(Shade.y)));
+	return float2(lerp(1, cloud, 0.5), sunSeen);
+}
+
+// White water's own colour, lit only by Light (WhiteWaterLight: the sky's and the sun's or the
+// moon's light, the same for the sheet, the cascades, the foam at the foot and the rapids on the
+// rivers). Not by the side it faces: a sheet facing the low sun had glowed pink at dusk, black at
+// night, beside the rapids' grey, the user's play test 18 of 17.9, 2026-12-13: "The waterfall
+// white should always match the rapids color"
+float3 FoamColour()
+{
+	return float3(0.92, 0.95, 0.97);
 }
 
 float4 PS_Fall(FALL_OUTPUT input) : SV_Target
@@ -1094,13 +1197,16 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// moonlit cliff, 3 Player Fallen City at night, 2026-12-12; by day the sky is the brighter)
 	water = lerp(water, max(skySeen, water * 0.7), fresnel * (1 - aerated * 0.7));
 	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))) * Light.rgb, Weather.y * 0.85);
-	// the foam: white, lit by the sky and the sun (the sun's side of the sheet brighter)
-	float3 foamLit = FoamColour(nn) * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb * (0.85 + 0.3 * saturate(dot(nn, Sun.xyz) * 0.5 + 0.5));
-	float3 c = lerp(water, foamLit, foam);
+	// the foam: white in the white water's light, as the rapids'
+	float3 foamLit = FoamColour() * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb;
+	const float2 shade = WhiteWaterShade(input.World);
+	float3 c = lerp(water, foamLit, foam) * shade.x;
+	if (Grid.w > 0) // (tests: WKB_FALLS_SHADE: the light seen past the terrain in red, the shade in green, the shadow map's light in blue)
+		return float4(TerrainSun(input.World), shade.x, MapSun(input.World), 1);
 	// the sun's glint on the glassy water near the rim
 	float3 h = normalize(view + Sun.xyz);
 	// (not along the rim's bend in its first units: a bright straight line across the sheet's top)
-	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2) * saturate((v - 4.5) / 2.0) * Light.rgb;
+	c += pow(saturate(dot(nn, h)), 48) * 0.45 * (1 - foam) * saturate(1 - fall * 2) * saturate((v - 4.5) / 2.0) * Light.rgb * shade.y;
 	// an icefall: the frozen sheet pale blue-white, streaked (icicles), solid, a hard glint
 	if (Weather.x > 0) {
 		float icicle = Fbm(float2(u * 2.2, v * 0.12), 2);
@@ -1155,7 +1261,7 @@ float4 PS_Cascade(FALL_OUTPUT input) : SV_Target
 		water = lerp(sceneTexture.Sample(sLinear, suv).rgb * Tint.rgb * 1.8, water, 0.5);
 	}
 	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))), Weather.y * 0.85);
-	float3 c = lerp(water, FoamColour(nn) * lerp(1, float3(0.9, 0.85, 0.72), Weather.y), foam);
+	float3 c = lerp(water, FoamColour() * lerp(1, float3(0.9, 0.85, 0.72), Weather.y), foam);
 	float3 h = normalize(view + Sun.xyz);
 	c += pow(saturate(dot(nn, h)), 48) * 0.3 * (1 - foam);
 	if (Weather.x > 0) { // frozen over: ice on the rocks
@@ -1163,7 +1269,7 @@ float4 PS_Cascade(FALL_OUTPUT input) : SV_Target
 		c = lerp(c, ice, Weather.x);
 		alpha = lerp(alpha, saturate(0.55 + n * 0.4) * saturate(side / input.B.y + 0.2), Weather.x);
 	}
-	c *= Light.rgb;
+	c *= Light.rgb * WhiteWaterShade(input.World).x;
 	c = lerp(c, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(alpha));
 }
@@ -1191,7 +1297,7 @@ float4 PS_Foam(FALL_OUTPUT input) : SV_Target
 	foam *= saturate((1 - r) * 3);
 	// the weather's flow: hardly any foam from a trickle, more from a flood
 	foam *= saturate(Tint.w * 1.2) * (1 + saturate(Tint.w - 1) * 0.5) * (1 - Weather.x);
-	float3 c = lerp(FoamColour(float3(0, 1, 0)) * Light.rgb, FogTint(input.World), input.Fog);
+	float3 c = lerp(FoamColour() * Light.rgb * WhiteWaterShade(input.World).x, FogTint(input.World), input.Fog);
 	return float4(GradeColour(c), saturate(foam * 0.8));
 }
 
@@ -1299,6 +1405,9 @@ struct DiligentWaterfalls::Impl {
 	uint32_t mistCount = 0, sprayCount = 0; // the particles: mist first, then spray
 	ITextureView* boundScene = nullptr;
 	ITextureView* boundDepth = nullptr;
+	ITextureView* boundHeights = nullptr; // (WhiteWaterShade's)
+	ITextureView* boundShadow = nullptr;
+	bool heightsSet = false, shadowSet = false;
 
 	void build();
 };
@@ -1909,7 +2018,7 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 
 	BufferDesc cb;
 	cb.Name = "Waterfalls";
-	cb.Size = 128;
+	cb.Size = 224;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1922,10 +2031,22 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 		{ vsps, "FallBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "sceneTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_PIXEL, "depthTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "heightTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "shadowTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "skyOccTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 	};
 	SamplerDesc linear;
 	linear.AddressU = linear.AddressV = linear.AddressW = TEXTURE_ADDRESS_CLAMP;
-	const ImmutableSamplerDesc samplers[] = { { SHADER_TYPE_PIXEL, "sLinear", linear } };
+	SamplerDesc wrap;
+	wrap.AddressU = wrap.AddressV = wrap.AddressW = TEXTURE_ADDRESS_WRAP;
+	SamplerDesc shadowCmp;
+	shadowCmp.MinFilter = shadowCmp.MagFilter = shadowCmp.MipFilter = FILTER_TYPE_COMPARISON_POINT;
+	shadowCmp.ComparisonFunc = COMPARISON_FUNC_LESS_EQUAL;
+	shadowCmp.AddressU = shadowCmp.AddressV = shadowCmp.AddressW = TEXTURE_ADDRESS_CLAMP;
+	const ImmutableSamplerDesc samplers[] = { { SHADER_TYPE_PIXEL, "sLinear", linear }, { SHADER_TYPE_PIXEL, "shadowSampler", shadowCmp },
+		{ SHADER_TYPE_PIXEL, "cloudNoiseSampler", wrap }, { SHADER_TYPE_PIXEL, "skyOccSampler", linear } };
 	PipelineResourceSignatureDesc sigDesc;
 	sigDesc.Name = "Waterfall resources";
 	sigDesc.Resources = resources;
@@ -1940,13 +2061,18 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 		_impl->signature->GetStaticVariableByName(st, "FogBuffer")->Set(gfx->fogBuffer);
 		_impl->signature->GetStaticVariableByName(st, "FallBuffer")->Set(_impl->buffer);
 	}
+	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(gfx->shadows.cloudBuffer);
+	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(gfx->shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "skyOccTexture")->Set(gfx->shadows.skyOcc->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	_impl->signature->CreateShaderResourceBinding(&_impl->binding, true);
 
+	// (the clouds' code first: CloudShadow, WhiteWaterShade)
+	const std::string source = std::string(g_cloudShaderCode) + fallShaderCode;
 	auto shader = [&](SHADER_TYPE type, const char* entry) {
 		ShaderCreateInfo sci;
 		sci.SourceLanguage = SHADER_SOURCE_LANGUAGE_HLSL;
-		sci.Source = fallShaderCode;
-		sci.SourceLength = sizeof(fallShaderCode) - 1;
+		sci.Source = source.c_str();
+		sci.SourceLength = source.size();
 		sci.EntryPoint = entry;
 		sci.Desc.ShaderType = type;
 		sci.Desc.Name = entry;
@@ -2048,7 +2174,7 @@ size_t DiligentWaterfalls::count() const
 	return _impl->falls.size();
 }
 
-void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, ITextureView* depth)
+void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, ITextureView* depth, float glintLight)
 {
 	// RenderSettings::waterfalls (Off, Low to Ultra) as the water levels the shaders count in
 	// (2 Low to 5 Ultra)
@@ -2070,6 +2196,23 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 		_impl->binding->GetVariableByName(SHADER_TYPE_PIXEL, "depthTexture")->Set(depthView ? depthView : white, SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		_impl->boundDepth = depthView;
 	}
+	// the shadows on the white water (WhiteWaterShade): the terrain's heights from Medium, the
+	// static shadow map when it was drawn in this frame
+	const auto& env = gfx->shadows;
+	ITextureView* heights = quality >= 3 && env.terrainHeights ? env.terrainHeights : nullptr;
+	ITextureView* shadowMap = env.staticShadowValid && env.staticShadowSRV ? env.staticShadowSRV.RawPtr() : nullptr;
+	if (_impl->boundHeights != heights || !_impl->heightsSet) {
+		_impl->binding->GetVariableByName(SHADER_TYPE_PIXEL, "heightTexture")->Set(heights ? heights : white, SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+		_impl->boundHeights = heights;
+		_impl->heightsSet = true;
+	}
+	if (_impl->boundShadow != (env.staticShadowSRV ? env.staticShadowSRV.RawPtr() : nullptr) || !_impl->shadowSet) {
+		// (always the depth map itself when there is one: a colour texture under a comparison sampler is no valid view)
+		ITextureView* sv = env.staticShadowSRV ? env.staticShadowSRV.RawPtr() : white;
+		_impl->binding->GetVariableByName(SHADER_TYPE_PIXEL, "shadowTexture")->Set(sv, SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+		_impl->boundShadow = env.staticShadowSRV ? env.staticShadowSRV.RawPtr() : nullptr;
+		_impl->shadowSet = true;
+	}
 
 	const Matrix& view = camera->viewMatrix;
 	const Matrix& proj = camera->projMatrix;
@@ -2082,19 +2225,9 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 	ctx->MapBuffer(_impl->buffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
 	// the clock: the waterfalls' own with the weather on (it stops when they freeze)
 	const float clock = g_environment.active ? g_environment.fallClock : (float)std::fmod(SDL_GetTicks() / 1000.0, 3600.0);
-	// the scene's light: the ambient and the direct light (the sun's, or the moon's at night) as
-	// the ground takes them, both 1 by day
-	float light[3] = { 1, 1, 1 };
-	// (the ambient no darker than 0.45, in its own tint: the night's grade darkens the whole frame
-	// already, and the ground keeps about half its daylight under it; the falls, by the night's ambient
-	// too, had kept a sixth and stood as a black slab beside the moonlit cliff, a flood at night on
-	// 3 Player Fallen City, 2026-12-12)
-	if (g_environment.active) {
-		const float* amb = g_environment.sun.ambient;
-		const float lift = std::max(1.0f, 0.45f / std::max({ amb[0], amb[1], amb[2], 1e-3f }));
-		for (int i = 0; i < 3; i++)
-			light[i] = 0.45f * std::min(amb[i] * lift, std::max(amb[i], 1.0f)) + 0.55f * g_environment.sun.colour[i];
-	}
+	// the scene's light on the white water, the rivers' rapids' too (WhiteWaterLight)
+	float light[3];
+	WhiteWaterLight(light);
 	// the tide where the falls into the sea land: the lowest within two tiles of their feet (the
 	// sea's level there is its region's tide times the tile's share, up to 1.6 times it on a shelf
 	// or in a bay; by the region's alone, the foot had ended over the sea at low water, the user's
@@ -2115,7 +2248,21 @@ void DiligentWaterfalls::render(const Camera* camera, ITextureView* scene, IText
 		g_environment.active ? g_environment.fallsFrozen : 0.0f, g_environment.active ? g_environment.mud : 0.0f, footTide, _impl->seaLevel,
 		light[0], light[1], light[2], 0,
 	};
+	const Matrix shadowMatrix = env.staticShadowMatrix.getTranspose();
+	if (std::getenv("WKB_FALLS_SHADE")) { // (tests: the light's way and the grid, once a second)
+		static Uint64 last = 0;
+		if (SDL_GetTicks() - last > 1000) {
+			last = SDL_GetTicks();
+			printf("FALLS SHADE sun %.3f %.3f %.3f grid %d x %d edge %d heights %d map %d glint %.2f\n", sun.x, sun.y, sun.z, env.terrainGrid[0], env.terrainGrid[1], env.terrainGrid[2], heights ? 1 : 0, shadowMap ? 1 : 0, glintLight);
+		}
+	}
+	const float shade[8] = {
+		shadowMap ? 1.0f : 0.0f, glintLight, heights ? 1.0f : 0.0f, (float)env.terrainGrid[2], // (the grid's own edge: Extend map's terrain is wider than the map's)
+		(float)std::max(env.terrainGrid[0] - 1, 1), (float)std::max(env.terrainGrid[1] - 1, 1), 0, std::getenv("WKB_FALLS_SHADE") ? 1.0f : 0.0f,
+	};
 	memcpy(mapped, data, sizeof(data));
+	memcpy((char*)mapped + sizeof(data), &shadowMatrix, sizeof(Matrix));
+	memcpy((char*)mapped + sizeof(data) + sizeof(Matrix), shade, sizeof(shade));
 	ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 
 	IBuffer* vb = _impl->vertices;
