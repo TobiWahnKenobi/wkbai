@@ -270,6 +270,22 @@ struct Game {
 	uint32_t lastTurn = 0;
 	uint64_t endAt = 0; // (the host gone, all played out: when the spectators are told)
 	std::string endReason = "the game's host left";
+
+	// what maxGameMB counts: the turns since the base and what is held
+	uint64_t stream() const { return heldBytes + turns.byteSize(); }
+	// all the game keeps (the map, the mods, the base besides)
+	uint64_t kept() const
+	{
+		uint64_t n = stream() + baseFile.size() + baseBegin.size() + pendingFile.size();
+		for (const Shared& p : extras)
+			n += p.size();
+		for (const Shared& p : mapParts)
+			n += p.size();
+		for (const auto& [index, files] : modFiles)
+			for (const Shared& f : files)
+				n += f.size();
+		return n;
+	}
 };
 
 // Text someone sent, for the log: control characters as '?' (a newline in a spectator's name
@@ -801,7 +817,7 @@ struct RelayServer {
 	// broken or hostile host: a real game sends a few MB an hour).
 	void keptTooMuch(Game& g)
 	{
-		const uint64_t kept = g.heldBytes + g.turns.byteSize();
+		const uint64_t kept = g.stream();
 		if (kept > config.maxGameBytes / 2 && g.host && g.snapshots && Now() - g.askedAt > 60000) {
 			g.askedAt = Now();
 			g.host->send(Head(TO_GUEST, 'q'));
@@ -1206,10 +1222,18 @@ struct RelayServer {
 			sentBytes += enet->totalSentData;
 			receivedBytes += enet->totalReceivedData;
 			enet->totalSentData = enet->totalReceivedData = 0;
-			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %llu kB sent, %llu kB received%s", games.size(), spectatorCount(), conns.size(),
-				(unsigned long long)(sentBytes / 1024), (unsigned long long)(receivedBytes / 1024), idle ? " (the next in an hour, unless someone comes)" : "");
+			uint64_t kept = 0;
 			for (const auto& [id, g] : games)
-				LOG("RELAY   game %s: %s, %zu spectators%s", id.c_str(), ListingText(g->listing).c_str(), g->spectators.size(),
+				kept += g->kept();
+			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %llu kB sent, %llu kB received, %llu kB kept%s", games.size(), spectatorCount(),
+				conns.size(), (unsigned long long)(sentBytes / 1024), (unsigned long long)(receivedBytes / 1024), (unsigned long long)(kept / 1024),
+				idle ? " (the next in an hour, unless someone comes)" : "");
+			// (what each keeps: its map, mods and start, and the turns and held packets that may
+			// grow to maxGameMB)
+			for (const auto& [id, g] : games)
+				LOG("RELAY   game %s: %s, %zu spectators, step %u, %llu kB kept (%llu kB of turns and held of %llu MB)%s", id.c_str(),
+					ListingText(g->listing).c_str(), g->spectators.size(), g->lastTurn, (unsigned long long)(g->kept() / 1024),
+					(unsigned long long)(g->stream() / 1024), (unsigned long long)(config.maxGameBytes >> 20),
 					g->hostGone ? ", the host left" : !g->host ? ", the host away" : "");
 		}
 	}

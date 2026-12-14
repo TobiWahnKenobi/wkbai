@@ -421,7 +421,10 @@ left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
 line a minute (an empty relay, no games and no connections, writes one and then one an hour). The
 status's kB sent and received are 64-bit totals: each status adds ENet's `totalSentData` and
-`totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0.
+`totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0. It also says
+what the relay keeps in all, and for each game its step and what it keeps (`Game::kept`: its map,
+mods and base, and of those the turns and held packets, `Game::stream`, that `maxGameMB` counts),
+so an operator sees a game near its limit before it ends.
 
 It stops on SIGINT and SIGTERM (`systemctl stop`), and on Windows also on Ctrl+Break, its console
 window closed, logging off and shutting down (`OnConsole`: those ended it at once, and its
