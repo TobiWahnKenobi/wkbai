@@ -319,14 +319,30 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   (`KeptListing`: its registration's had no limit, and went to each spectator in `'w'`; a larger
   one is left out), **its list of mods at most 64 kB** (`MAX_MOD_LIST`, about 100 bytes a mod: a
   host with a longer one is refused), and the log shows at most 80 characters of each listing text. **Text from others is logged with control characters as `?`**
-  (`Printable`: a spectator's name, its chat, the host's listing), so a newline in a name can't
+  (`Printable`: a spectator's name, its chat, the host's listing, the game version in a hello
+  that the relay refuses as not the host's, at most 64 characters), so a newline in a name can't
   write a line into the relay's log that passes for its own.
+- **JSON from others at most 32 levels deep** (`ParseJson`, for every packet's JSON): nlohmann
+  writes and compares JSON by recursion, and a host's listing nested 100000 deep (`[[[[...`, under
+  a MB) ended the relay with a stack overflow no `try` catches; deeper JSON is read as not JSON.
+- **Each packet the relay keeps counts at least 4 kB** against `maxMapMB` and `maxModMB`
+  (`Kept`), and each held one 64 bytes beside its own (`HELD_OVERHEAD`): a host that sent
+  millions of 1-byte packets for every spectator (`'e'`), map parts or mod files, each counted as
+  its byte, took the relay gigabytes, and each spectator who came a send for each. What every
+  spectator gets first and the mods share one `maxModMB` (each had its own before). The game
+  sends a map as parts of 48 kB in at most 32 files, so the minimum costs a real map nothing.
 - **At most `maxGameMB` (256 MB) of a game besides its map and mods** (`keptTooMuch`): the turns
   since its base and what it holds for the delay. At half of it the relay asks the host for a
   fresh snapshot (the turns before it go); past it the host is refused ("The game sent more than
   this relay keeps of a game") and the game ends, its spectators told why. A real game is a few MB
   an hour; a host that sent large turns, or large packets held 10 minutes each (`'Q'`), had no
   limit but the relay's memory.
+
+The stream's order holds when the host comes back: what every spectator gets first (`'e'`) goes
+at once only to spectators past their mods (one still mounting them gets it once, after); a host
+that takes its game back keeps `hasMap`, so a spectator who comes before the map's offer arrives
+again waits for the map instead of watching without it; and the spectators told to join again
+(the host's new start) are not started on the new one as they leave.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
@@ -400,7 +416,9 @@ not released) is a host and spectators as small ENet clients that send the relay
 broken client might: hellos of the wrong JSON types, a map asked for while it comes and asked for
 twice, a map over `maxMapMB`, one mod asked for again and again, a 100 kB listing and a 100 kB list
 of mods, a line break in a name, 20000 turns for a spectator who comes later (all, in order, a
-turn sent again kept once), a game that sends past `maxGameMB`, a second host on a full relay. `test_protocol`
+turn sent again kept once), a game that sends past `maxGameMB`, JSON nested 100000 deep, a line
+break in a hello's game version, 2000 one-byte packets for every spectator, a second host on a
+full relay. `test_protocol`
 (tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
 on a relay from before its fix.
 

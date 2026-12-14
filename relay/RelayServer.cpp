@@ -146,6 +146,17 @@ public:
 	bool empty() const { return !p; }
 };
 
+// What a packet the relay keeps counts against its limit (maxMapMB, maxModMB): at least KEPT_MIN.
+// Each costs an ENet packet and a place in a list, and each is sent to each spectator who wants
+// it (an ENet command each): a host that sent millions of 1-byte map parts or mod files, each
+// counted as its byte, took the relay gigabytes, and each spectator who joined queued millions.
+// (The game sends a map as parts of 48 kB, a part more for each smaller file, and few extras;
+// the 4 kB minimum only limits a map or mod of very many tiny files: 65536 at the 256 MB default.)
+constexpr uint64_t KEPT_MIN = 4096;
+uint64_t Kept(size_t bytes) { return std::max<uint64_t>(bytes, KEPT_MIN); }
+// what a packet held for the delay costs beside its bytes (its place in the deque, its string)
+constexpr uint64_t HELD_OVERHEAD = 64;
+
 // The turns since a game's base, in step order: their bytes one after another, and each one's
 // step and where it begins. (A string each in a std::map was about 90 bytes for a turn of 6, and
 // the relay keeps every turn of a game that makes no snapshot: 16 MB an hour of a game.)
@@ -249,13 +260,14 @@ struct Game {
 	// what every spectator gets first (at most maxModBytes kept), the map's parts (at most
 	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
 	std::vector<Shared> extras, mapParts;
-	uint64_t extrasBytes = 0, mapBytes = 0;
+	uint64_t extrasBytes = 0, mapBytes = 0; // (each packet at least KEPT_MIN: Kept())
 	bool hasMap = false, mapTooLarge = false;
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
 	nlohmann::json mods;
 	bool hasMods = false, modsComplete = false;
 	std::map<uint32_t, std::vector<Shared>> modFiles; // (each as it goes to a spectator, RELAY 'f')
-	uint64_t modBytes = 0;
+	uint64_t modBytes = 0; // (with extrasBytes at most maxModMB)
+	bool modsFull = false;
 	// the base: a save game's file (or a snapshot's), the start ('B'), its step; the turns since
 	std::string pendingFile;
 	Shared baseFile, baseBegin;
@@ -296,6 +308,35 @@ std::string Printable(std::string text)
 		if ((uint8_t)ch < 0x20 || ch == 0x7f)
 			ch = '?';
 	return text;
+}
+
+// JSON from someone else, nested at most MAX_JSON_DEPTH deep, else a discarded value (as
+// nlohmann's parse gives for text that isn't JSON). nlohmann writes (dump) and compares JSON by
+// recursion: a host's listing nested 100000 deep ([[[[...) ended the relay with a stack overflow
+// no try catches. (The game's JSON is a few levels deep.)
+constexpr int MAX_JSON_DEPTH = 32;
+nlohmann::json ParseJson(const std::string& text)
+{
+	int depth = 0;
+	bool inString = false;
+	for (size_t i = 0; i < text.size(); i++) {
+		const char ch = text[i];
+		if (inString) {
+			if (ch == '\\')
+				i++;
+			else if (ch == '"')
+				inString = false;
+		}
+		else if (ch == '"')
+			inString = true;
+		else if (ch == '[' || ch == '{') {
+			if (++depth > MAX_JSON_DEPTH)
+				return nlohmann::json(nlohmann::json::value_t::discarded);
+		}
+		else if (ch == ']' || ch == '}')
+			depth--;
+	}
+	return nlohmann::json::parse(text, nullptr, false);
 }
 
 // a listing for the log: "name (host), map, players/places, running"
@@ -613,7 +654,7 @@ struct RelayServer {
 	void hostRegister(Conn& c, const std::string& data)
 	{
 		const std::string proof = data.substr(2, PROOF_BYTES);
-		const nlohmann::json j = nlohmann::json::parse(data.size() > 2 + PROOF_BYTES ? data.substr(2 + PROOF_BYTES) : std::string(), nullptr, false);
+		const nlohmann::json j = ParseJson(data.size() > 2 + PROOF_BYTES ? data.substr(2 + PROOF_BYTES) : std::string());
 		if (!config.key.empty() && !SameBytes(proof, KeyProof(config.key, c.nonce))) {
 			failed(c.ip);
 			refuse(c, "Wrong relay key");
@@ -653,7 +694,7 @@ struct RelayServer {
 		g->id = id;
 		g->host = &c;
 		g->listing = KeptListing(j.contains("listing") ? j["listing"] : nlohmann::json(), nlohmann::json::object());
-		g->net = Text(j, "net");
+		g->net = Printable(Text(j, "net").substr(0, 64));
 		g->salt = FromHex(Text(j, "salt"));
 		g->verifier = FromHex(Text(j, "verifier"));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)Number(j, "maxSpectators", 4, 0, 4095));
@@ -703,10 +744,12 @@ struct RelayServer {
 		g.extrasBytes = 0;
 		g.mapParts.clear();
 		g.mapBytes = 0;
-		g.hasMap = false;
+		// (hasMap stays: the same game's host sends its map's offer again, and a spectator who
+		// comes before it arrives still waits for the map, not watch without it)
 		g.mapTooLarge = false;
 		g.modFiles.clear();
 		g.modBytes = 0;
+		g.modsFull = false;
 		g.modsComplete = false;
 		g.nextHold = 0;
 		g.reportedCount = UINT32_MAX;
@@ -728,14 +771,16 @@ struct RelayServer {
 			const Shared packet(data.substr(2));
 			if (packet.empty())
 				return;
-			if (g.extrasBytes + packet.size() <= config.maxModBytes) {
-				g.extrasBytes += packet.size();
+			if (g.modsFull) {
+			}
+			else if (g.extrasBytes + g.modBytes + Kept(packet.size()) <= config.maxModBytes) {
+				g.extrasBytes += Kept(packet.size());
 				g.extras.push_back(packet);
 			}
-			else if (g.extrasBytes <= config.maxModBytes) {
-				LOG("RELAY game %s: what the host sends every spectator first is larger than %llu MB: the rest not kept", g.id.c_str(),
+			else {
+				LOG("RELAY game %s: what the host sends every spectator first, with its mods, is larger than %llu MB: the rest not kept", g.id.c_str(),
 					(unsigned long long)(config.maxModBytes >> 20));
-				g.extrasBytes = config.maxModBytes + 1;
+				g.modsFull = true;
 			}
 			if ((uint8_t)data[2] == CLI_MAP_OFFER) {
 				g.hasMap = true;
@@ -743,14 +788,17 @@ struct RelayServer {
 				g.mapBytes = 0;
 				g.mapTooLarge = false;
 			}
+			// (to those past their mods: one still mounting them gets it from g.extras then, once:
+			// afterMods)
 			for (Conn* s : g.spectators)
-				s->send(packet);
+				if (!s->modWait)
+					s->send(packet);
 			return;
 		}
 		if (type == TO_RELAY && kind == 'm') {
 			if (g.mapTooLarge)
 				return;
-			if (g.mapBytes + data.size() > config.maxMapBytes) {
+			if (g.mapBytes + Kept(data.size()) > config.maxMapBytes) {
 				LOG("RELAY game %s: the host's map is larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxMapBytes >> 20));
 				g.mapTooLarge = true;
 				g.mapParts.clear();
@@ -760,7 +808,7 @@ struct RelayServer {
 						mapTooLarge(*s);
 				return;
 			}
-			g.mapBytes += data.size();
+			g.mapBytes += Kept(data.size());
 			g.mapParts.emplace_back(data.substr(2));
 			// (a spectator who asked while the host still sent it: the rest as it comes)
 			for (Conn* s : g.spectators)
@@ -769,7 +817,7 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'i') {
-			const nlohmann::json j = nlohmann::json::parse(data.substr(2), nullptr, false);
+			const nlohmann::json j = ParseJson(data.substr(2));
 			if (j.is_object() && j != g.listing && data.size() < MAX_LISTING) {
 				g.listing = j;
 				LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
@@ -777,14 +825,14 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'f') {
-			if (data.size() < 14 || g.modBytes + data.size() > config.maxModBytes) {
-				if (g.modBytes <= config.maxModBytes) {
-					LOG("RELAY game %s: the host's mods are larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxModBytes >> 20));
-					g.modBytes = config.maxModBytes + 1;
-				}
+			if (data.size() < 14 || g.modsFull)
+				return;
+			if (g.extrasBytes + g.modBytes + Kept(data.size()) > config.maxModBytes) {
+				LOG("RELAY game %s: the host's mods are larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxModBytes >> 20));
+				g.modsFull = true;
 				return;
 			}
-			g.modBytes += data.size();
+			g.modBytes += Kept(data.size());
 			g.modFiles[GetU32(data, 2)].emplace_back(Head(TO_GUEST, 'f') + data.substr(2));
 			return;
 		}
@@ -807,7 +855,7 @@ struct RelayServer {
 		if (type == SRV_LOCKSTEP)
 			return;
 		g.held.emplace_back(Now() + g.nextHold, data);
-		g.heldBytes += data.size();
+		g.heldBytes += data.size() + HELD_OVERHEAD;
 		g.nextHold = 0;
 		keptTooMuch(g);
 	}
@@ -870,7 +918,7 @@ struct RelayServer {
 			return;
 		}
 		if (kind == 'B') {
-			const nlohmann::json b = nlohmann::json::parse(data.substr(2), nullptr, false);
+			const nlohmann::json b = ParseJson(data.substr(2));
 			if (!b.is_object())
 				return;
 			const uint32_t you = (uint32_t)Number(b, "you", 0, 0, UINT32_MAX);
@@ -900,8 +948,9 @@ struct RelayServer {
 			g.turns.dropBefore(g.baseStep);
 			LOG("RELAY game %s: %s at step %u (%zu kB), %zu turns kept", g.id.c_str(), g.snapshotBase ? "a snapshot" : "the start", g.baseStep,
 				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
+			// (not those just told to join again: they are on their way out)
 			for (Conn* s : g.spectators)
-				if (!s->streaming && !s->mapWait && !s->modWait)
+				if (!s->streaming && !s->mapWait && !s->modWait && s->peer->state == ENET_PEER_STATE_CONNECTED)
 					startStream(g, *s);
 			return;
 		}
@@ -927,7 +976,7 @@ struct RelayServer {
 
 	void spectatorHello(Conn& c, const std::string& text)
 	{
-		const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+		const nlohmann::json j = ParseJson(text);
 		if (!j.is_object()) {
 			refuse(c, "Bad request");
 			return;
@@ -948,7 +997,7 @@ struct RelayServer {
 			return;
 		}
 		if (!g->net.empty() && Text(j, "net") != g->net) {
-			refuse(c, "Your game's version (" + Text(j, "net") + ") is not the host's (" + g->net + ")");
+			refuse(c, "Your game's version (" + Printable(Text(j, "net").substr(0, 64)) + ") is not the host's (" + g->net + ")");
 			return;
 		}
 		if (failedRecently(c.ip)) {
@@ -1067,7 +1116,7 @@ struct RelayServer {
 		const uint8_t type = (uint8_t)data[0];
 		// the host's mods: those it lacks, then mounted
 		if (type == TO_RELAY && data.size() >= 2 && data[1] == 'M' && c.modWait && !c.modsAsked) {
-			const nlohmann::json wanted = nlohmann::json::parse(data.substr(2), nullptr, false);
+			const nlohmann::json wanted = ParseJson(data.substr(2));
 			c.modsAsked = true;
 			if (wanted.is_array())
 				for (const auto& i : wanted)
@@ -1157,7 +1206,7 @@ struct RelayServer {
 			while (!g.held.empty() && g.held.front().first <= now) {
 				const std::string data = std::move(g.held.front().second);
 				g.held.pop_front();
-				g.heldBytes -= data.size();
+				g.heldBytes -= data.size() + HELD_OVERHEAD;
 				release(g, data);
 			}
 			if (g.host && now - g.keepAliveAt >= 1000) {

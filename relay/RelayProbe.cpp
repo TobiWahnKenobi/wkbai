@@ -5,7 +5,7 @@
 // changed or broken client might send (docs/engine/spectator-relay.md, "Security"). Run by
 // tests/test_spectator_relay.py (test_protocol) against relays it starts:
 //   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1,
-//                                          maxGameMB 2
+//                                          maxModMB 1, maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
 // Each check prints "PROBE <check>: ok" or "PROBE <check>: FAILED <why>"; the exit code is the
 // number that failed.
@@ -448,6 +448,84 @@ std::string GameTooLarge()
 	return std::string();
 }
 
+// JSON nested 100000 deep (a host's listing, a spectator's hello, a listing update): ended the
+// relay with a stack overflow (nlohmann writes and compares JSON by recursion)
+std::string DeepJson()
+{
+	const std::string deep = std::string(100000, '[') + std::string(100000, ']');
+	Client host;
+	if (!Connect(host))
+		return "no connection";
+	Send(host, Head(TO_RELAY, 'o') + PROTOCOL);
+	if (Await(host, Kind(TO_GUEST, 'c')).empty())
+		return "no challenge";
+	Send(host, Head(TO_RELAY, 'g') + std::string(PROOF_BYTES, '\0') + "{\"listing\": {\"a\": " + deep + "}}");
+	const std::string w = Await(host, [](const std::string& d) { return Kind(TO_GUEST, 'w')(d) || Kind(TO_GUEST, 'r')(d); });
+	Leave(host);
+	if (w.empty())
+		return "the deep listing had no answer (the relay is gone?)";
+	Client host2, s;
+	const std::string game = Register(host2, nlohmann::json::object());
+	if (game.empty())
+		return "after the deep listing, a host was not registered (the relay is gone?)";
+	Send(host2, Head(TO_RELAY, 'i') + "{\"a\": " + std::string(4000, '[') + std::string(4000, ']') + "}");
+	if (!Connect(s))
+		return "no connection for the deep hello";
+	Send(s, Head(TO_RELAY, 'v') + "{\"game\": \"" + game + "\", \"a\": " + deep + "}");
+	const std::string r = Await(s, IsRefusal);
+	Leave(s);
+	Client s2;
+	const std::string welcome = Watch(s2, game);
+	Leave(s2);
+	Leave(host2);
+	if (r.empty())
+		return "the deep hello was not refused";
+	return welcome.empty() ? "after the deep hello, a spectator was not let in (the relay is gone?)" : std::string();
+}
+
+// the game's version in a spectator's hello, with a line break: the log can't be given a line of
+// its own (the test reads the log)
+std::string LogNet()
+{
+	Client host, s;
+	nlohmann::json j;
+	j["net"] = "1";
+	const std::string game = Register(host, j);
+	if (game.empty())
+		return "the host was not registered";
+	nlohmann::json v;
+	v["game"] = game;
+	v["protocol"] = PROTOCOL;
+	v["net"] = "2\nRELAY forged version";
+	if (!Connect(s))
+		return "no connection";
+	Send(s, Head(TO_RELAY, 'v') + v.dump());
+	const std::string r = Await(s, IsRefusal);
+	Leave(s);
+	Leave(host);
+	return RefusalText(r).find("is not the host's") != std::string::npos ? std::string() : "no refusal for the version (\"" + RefusalText(r) + "\")";
+}
+
+// a relay with maxModMB 1: 2000 one-byte packets for every spectator ('e') are kept as 4 kB each,
+// 256 at most (each a 1-byte one, a host's millions took the relay gigabytes, each spectator who
+// came millions of sends)
+std::string TinyExtras()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 2000; i++)
+		Send(host, Head(TO_RELAY, 'e') + std::string(1, MAP_PART));
+	Pump(500);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	const size_t n = CountParts(s, 2000, 1500);
+	Leave(s);
+	Leave(host);
+	return n <= 256 ? std::string() : "the spectator got " + std::to_string(n) + " of the 2000 tiny packets";
+}
+
 // a relay with maxGames 1: the second host is refused for now, 60 s (b36fec8)
 std::string Full()
 {
@@ -475,7 +553,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge full)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras full)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0) {
@@ -487,7 +565,8 @@ int main(int argc, char** argv)
 	g_relay.port = (enet_uint16)atoi(argv[1]);
 	static const std::map<std::string, std::string (*)()> CHECKS = {
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
-		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge }, { "full", Full },
+		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
+		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "full", Full },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {
