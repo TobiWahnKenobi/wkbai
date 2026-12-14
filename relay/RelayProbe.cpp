@@ -4,7 +4,8 @@
 // A host and spectators as small ENet clients, each check what the relay does with what a
 // changed or broken client might send (docs/engine/spectator-relay.md, "Security"). Run by
 // tests/test_spectator_relay.py (test_protocol) against relays it starts:
-//   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1
+//   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1,
+//                                          maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
 // Each check prints "PROBE <check>: ok" or "PROBE <check>: FAILED <why>"; the exit code is the
 // number that failed.
@@ -334,6 +335,119 @@ std::string LogName()
 	return w.empty() ? "the spectator was not let in" : std::string();
 }
 
+// the game's start ('B') and turns from a host (each turn: its step, its commands)
+void Start(Client& host)
+{
+	Send(host, Head(CLI_LOCKSTEP, 'B') + "{\"you\": 1, \"fingerprint\": \"simStepMs=20\"}");
+}
+
+std::string Turn(uint32_t step, size_t commandBytes = 0)
+{
+	std::string t;
+	PutU32(t, step);
+	t.push_back(commandBytes ? 1 : 0);
+	t.push_back(0);
+	if (commandBytes) {
+		t.push_back(1);
+		t.push_back((char)(commandBytes & 0xff));
+		t.push_back((char)(commandBytes >> 8));
+		t += std::string(commandBytes, 'c');
+	}
+	return t;
+}
+
+// the turns in a spectator's 'K' and 'T' packets (until the step last), in order; false: a turn
+// out of order or missing
+bool ReadTurns(Client& s, uint32_t last, size_t& count, std::string& why)
+{
+	uint32_t next = 0;
+	count = 0;
+	while (next <= last) {
+		const std::string d = Await(s, [](const std::string& d) { return Kind(CLI_LOCKSTEP, 'K')(d) || Kind(CLI_LOCKSTEP, 'T')(d); }, 5000);
+		if (d.empty()) {
+			why = "no turns after step " + std::to_string(next);
+			return false;
+		}
+		size_t at = 2, length = 0;
+		uint32_t step = 0;
+		while (at < d.size() && TurnAt(d, at, step, length)) {
+			if (step != next) {
+				why = "step " + std::to_string(step) + " came where " + std::to_string(next) + " was due";
+				return false;
+			}
+			next++;
+			count++;
+			at += length;
+		}
+	}
+	return true;
+}
+
+// the turns since the start, kept for a spectator who comes later: all, in order, once each
+// (a turn sent again is kept once)
+std::string TurnsKept()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	Start(host);
+	const uint32_t TURNS = 20000;
+	std::string batch = Head(CLI_LOCKSTEP, 'K');
+	for (uint32_t step = 0; step < TURNS; step++) {
+		batch += Turn(step, step % 100 == 0 ? 20 : 0);
+		if (batch.size() > 30000 || step + 1 == TURNS) {
+			Send(host, batch);
+			batch = Head(CLI_LOCKSTEP, 'K');
+		}
+		if (step == 5000)
+			Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(4000));
+	}
+	Pump(300);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	if (Await(s, Kind(CLI_LOCKSTEP, 'B'), 5000).empty())
+		return "the spectator got no start";
+	size_t count = 0;
+	std::string why;
+	const bool ok = ReadTurns(s, TURNS - 1, count, why);
+	Leave(s);
+	Leave(host);
+	if (!ok)
+		return why;
+	return count == TURNS ? std::string() : "the spectator got " + std::to_string(count) + " of " + std::to_string(TURNS) + " turns";
+}
+
+// a relay with maxGameMB 2: a host whose turns grow past 1 MB is asked for a snapshot, past 2 MB
+// the game ends (its spectators are told)
+std::string GameTooLarge()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	Start(host);
+	Pump(200);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	if (Await(s, Kind(CLI_LOCKSTEP, 'B'), 5000).empty())
+		return "the spectator got no start";
+	for (uint32_t step = 0; step < 60; step++)
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(step, 50000));
+	const bool asked = !Await(host, Kind(TO_GUEST, 'q'), 5000).empty();
+	const std::string r = Await(host, Kind(TO_GUEST, 'r'), 5000);
+	const std::string d = Await(s, Kind(CLI_LOCKSTEP, 'D'), 5000);
+	Leave(s);
+	Leave(host);
+	if (!asked)
+		return "the host was not asked for a snapshot";
+	if (r.size() < 3 || std::string(r.c_str() + 2).find("The game sent more than this relay keeps") != 0)
+		return "the host was not refused";
+	if (d.size() < 6 || d.find("the game sent more than the spectator relay keeps") == std::string::npos)
+		return "the spectator was not told the game ended";
+	return std::string();
+}
+
 // a relay with maxGames 1: the second host is refused for now, 60 s (b36fec8)
 std::string Full()
 {
@@ -361,7 +475,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname full)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge full)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0) {
@@ -373,7 +487,7 @@ int main(int argc, char** argv)
 	g_relay.port = (enet_uint16)atoi(argv[1]);
 	static const std::map<std::string, std::string (*)()> CHECKS = {
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
-		{ "limits", Limits }, { "logname", LogName }, { "full", Full },
+		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge }, { "full", Full },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

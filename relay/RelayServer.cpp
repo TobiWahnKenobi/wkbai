@@ -7,7 +7,7 @@
 //   [--host-return <s>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
 //   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
-//   "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
+//   "maxGameMB": 256, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 // An empty key takes every host (a LAN or a private relay). Without --config it reads relay.json
 // from the folder it was started in, or else from its own folder (a service, a double-click).
 
@@ -113,6 +113,9 @@ struct Config {
 	std::string key;
 	size_t maxGames = 50, maxSpectators = 1000, maxSpectatorsPerGame = 200, connectionsPerAddress = 4;
 	uint64_t maxMapBytes = 256ull << 20, maxModBytes = 256ull << 20;
+	// what the relay keeps of a game besides its map and mods: the turns since its base and what
+	// it holds for the delay (a game that sends more ends; a real one is a few MB an hour)
+	uint64_t maxGameBytes = 256ull << 20;
 	// a spectator who comes when the base is more turns old than this asks the host for a fresh
 	// snapshot (the host makes one at most every relaySnapshotEvery minutes)
 	uint32_t snapshotAgeSeconds = 300;
@@ -141,6 +144,51 @@ public:
 	ENetPacket* packet() const { return p; }
 	size_t size() const { return p ? p->dataLength : 0; }
 	bool empty() const { return !p; }
+};
+
+// The turns since a game's base, in step order: their bytes one after another, and each one's
+// step and where it begins. (A string each in a std::map was about 90 bytes for a turn of 6, and
+// the relay keeps every turn of a game that makes no snapshot: 16 MB an hour of a game.)
+class Turns {
+	std::string bytes;
+	std::vector<std::pair<uint32_t, uint32_t>> at; // (step, where its bytes begin: maxGameMB < 4 GB)
+public:
+	// a turn after the last one kept (the host sends them in step order; one sent again is kept
+	// once; none past 4 GB, though maxGameMB ends the game long before)
+	void add(uint32_t step, const char* data, size_t length)
+	{
+		if ((!at.empty() && step <= at.back().first) || bytes.size() + length > UINT32_MAX)
+			return;
+		at.emplace_back(step, (uint32_t)bytes.size());
+		bytes.append(data, length);
+	}
+	// those before step let go
+	void dropBefore(uint32_t step)
+	{
+		const auto first = std::lower_bound(at.begin(), at.end(), step, [](const auto& a, uint32_t s) { return a.first < s; });
+		if (first == at.begin())
+			return;
+		const uint32_t from = first == at.end() ? (uint32_t)bytes.size() : first->second;
+		bytes.erase(0, from);
+		at.erase(at.begin(), first);
+		for (auto& a : at)
+			a.second -= from;
+		bytes.shrink_to_fit();
+		at.shrink_to_fit();
+	}
+	void clear()
+	{
+		std::string().swap(bytes);
+		std::vector<std::pair<uint32_t, uint32_t>>().swap(at);
+	}
+	size_t size() const { return at.size(); }
+	size_t byteSize() const { return bytes.size() + at.size() * sizeof(at[0]); }
+	// each turn's bytes, in step order: f(const char*, size_t)
+	template <class F> void each(F f) const
+	{
+		for (size_t i = 0; i < at.size(); i++)
+			f(bytes.data() + at[i].second, (i + 1 < at.size() ? at[i + 1].second : bytes.size()) - at[i].second);
+	}
 };
 
 struct Game;
@@ -196,6 +244,7 @@ struct Game {
 	uint32_t delay = 0;
 	// from the host, held until their time (RELAY 'Q' at the end)
 	std::deque<std::pair<uint64_t, std::string>> held;
+	uint64_t heldBytes = 0;
 	uint32_t nextHold = 0;
 	// what every spectator gets first (at most maxModBytes kept), the map's parts (at most
 	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
@@ -212,7 +261,7 @@ struct Game {
 	Shared baseFile, baseBegin;
 	bool haveBase = false, snapshotBase = false;
 	uint32_t baseStep = 0, baseYou = 0, stepMs = 20;
-	std::map<uint32_t, std::string> turns;
+	Turns turns;
 	bool snapshots = true;
 	uint64_t askedAt = 0;
 	std::set<Conn*> spectators;
@@ -220,6 +269,7 @@ struct Game {
 	uint64_t keepAliveAt = 0;
 	uint32_t lastTurn = 0;
 	uint64_t endAt = 0; // (the host gone, all played out: when the spectators are told)
+	std::string endReason = "the game's host left";
 };
 
 // Text someone sent, for the log: control characters as '?' (a newline in a spectator's name
@@ -328,9 +378,9 @@ struct RelayServer {
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
 			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
-		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB; a fresh snapshot after %u s, a host may come back within %u s",
+		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB, %llu MB of a game; a fresh snapshot after %u s, a host may come back within %u s",
 			config.connectionsPerAddress, (unsigned long long)(config.maxMapBytes >> 20), (unsigned long long)(config.maxModBytes >> 20),
-			config.snapshotAgeSeconds, config.hostReturnSeconds);
+			(unsigned long long)(config.maxGameBytes >> 20), config.snapshotAgeSeconds, config.hostReturnSeconds);
 		if (wanted > peers)
 			LOG("RELAY takes at most 4095 connections in all, so fewer than maxGames + maxSpectators may be in at once");
 		if (!config.key.empty() && config.key.size() < 16)
@@ -741,7 +791,39 @@ struct RelayServer {
 		if (type == SRV_LOCKSTEP)
 			return;
 		g.held.emplace_back(Now() + g.nextHold, data);
+		g.heldBytes += data.size();
 		g.nextHold = 0;
+		keptTooMuch(g);
+	}
+
+	// More of a game than maxGameMB kept (the turns since its base and what is held): a fresh
+	// snapshot asked for at half of it (the turns before it go); at all of it the game ends (a
+	// broken or hostile host: a real game sends a few MB an hour).
+	void keptTooMuch(Game& g)
+	{
+		const uint64_t kept = g.heldBytes + g.turns.byteSize();
+		if (kept > config.maxGameBytes / 2 && g.host && g.snapshots && Now() - g.askedAt > 60000) {
+			g.askedAt = Now();
+			g.host->send(Head(TO_GUEST, 'q'));
+			LOG("RELAY game %s: a fresh snapshot asked of the host (%llu MB kept of the game)", g.id.c_str(), (unsigned long long)(kept >> 20));
+		}
+		if (kept <= config.maxGameBytes || g.hostGone)
+			return;
+		LOG("RELAY game %s sent more than the relay keeps of a game (%llu MB): it ends", g.id.c_str(), (unsigned long long)(config.maxGameBytes >> 20));
+		if (Conn* h = g.host) {
+			h->role = Conn::NEW;
+			h->gameId.clear();
+			char reason[120];
+			snprintf(reason, sizeof(reason), "The game sent more than this relay keeps of a game (%llu MB)", (unsigned long long)(config.maxGameBytes >> 20));
+			refuse(*h, reason);
+		}
+		g.host = nullptr;
+		g.hostGone = true;
+		g.awayUntil = 0;
+		g.held.clear();
+		g.heldBytes = 0;
+		g.turns.clear();
+		g.endReason = "the game sent more than the spectator relay keeps";
 	}
 
 	void sendToStreaming(Game& g, const std::string& data)
@@ -799,8 +881,7 @@ struct RelayServer {
 			const std::string fp = Text(b, "fingerprint");
 			if (const size_t at = fp.find("simStepMs="); at != std::string::npos)
 				g.stepMs = std::max(1, atoi(fp.c_str() + at + 10));
-			for (auto it = g.turns.begin(); it != g.turns.end() && it->first < g.baseStep;)
-				it = g.turns.erase(it);
+			g.turns.dropBefore(g.baseStep);
 			LOG("RELAY game %s: %s at step %u (%zu kB), %zu turns kept", g.id.c_str(), g.snapshotBase ? "a snapshot" : "the start", g.baseStep,
 				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
 			for (Conn* s : g.spectators)
@@ -812,7 +893,8 @@ struct RelayServer {
 			size_t at = 2, length = 0;
 			uint32_t step = 0;
 			while (at < data.size() && TurnAt(data, at, step, length)) {
-				g.turns[step] = data.substr(at, length);
+				if (step >= g.baseStep)
+					g.turns.add(step, data.data() + at, length);
 				g.lastTurn = std::max(g.lastTurn, step);
 				at += length;
 				if (kind == 'T')
@@ -820,6 +902,7 @@ struct RelayServer {
 			}
 			if (g.haveBase)
 				sendToStreaming(g, data);
+			keptTooMuch(g);
 			return;
 		}
 		// 'W' (waiting), 'D' (the game stopped), 'X' (a line for the spectators' screens)
@@ -942,16 +1025,14 @@ struct RelayServer {
 		c.send(g.baseBegin);
 		std::string batch = Head(CLI_LOCKSTEP, 'K');
 		size_t sent = 0;
-		for (const auto& [step, body] : g.turns) {
-			if (step < g.baseStep)
-				continue;
-			if (batch.size() + body.size() > 60000) {
+		g.turns.each([&](const char* body, size_t length) {
+			if (batch.size() + length > 60000 && batch.size() > 2) {
 				c.send(batch);
 				batch = Head(CLI_LOCKSTEP, 'K');
 			}
-			batch += body;
+			batch.append(body, length);
 			sent++;
-		}
+		});
 		if (batch.size() > 2)
 			c.send(batch);
 		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
@@ -1060,6 +1141,7 @@ struct RelayServer {
 			while (!g.held.empty() && g.held.front().first <= now) {
 				const std::string data = std::move(g.held.front().second);
 				g.held.pop_front();
+				g.heldBytes -= data.size();
 				release(g, data);
 			}
 			if (g.host && now - g.keepAliveAt >= 1000) {
@@ -1091,12 +1173,12 @@ struct RelayServer {
 				LOG("RELAY game %s ended at step %u (%zu spectators told)", g.id.c_str(), g.lastTurn, g.spectators.size());
 				std::string end = Head(CLI_LOCKSTEP, 'D');
 				PutU32(end, g.lastTurn);
-				end += "the game's host left";
+				end += g.endReason;
 				for (Conn* s : g.spectators) {
 					if (s->streaming)
 						s->send(end);
 					else
-						tellSpectator(*s, "The game's host left.");
+						tellSpectator(*s, "The game ended: " + g.endReason + ".");
 					s->gameId.clear();
 					enet_peer_disconnect_later(s->peer, 0);
 				}
@@ -1173,6 +1255,7 @@ const NumberSetting NUMBER_SETTINGS[] = {
 	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; } },
 	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; } },
 	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; } },
+	{ "maxGameMB", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGameBytes = (uint64_t)v << 20; } },
 	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; } },
 	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; } },
 };

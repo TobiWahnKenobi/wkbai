@@ -58,7 +58,7 @@ or `--port`, `--bind`, `--key`, `--config` (`--help` lists them). Without `--con
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
 (`"port": "1235"`) or out of its range (`NUMBER_SETTINGS`: the port 1-65535, the limits 1-4095 as
-ENet takes at most 4095 connections, the MB 1-4096, the seconds up to 86400; a negative `maxGames`
+ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095), the seconds up to 86400; a negative `maxGames`
 used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
 ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
 (not refused, so a relay.json for a newer relay still starts it). Its first line says which relay
@@ -321,6 +321,12 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   host with a longer one is refused), and the log shows at most 80 characters of each listing text. **Text from others is logged with control characters as `?`**
   (`Printable`: a spectator's name, its chat, the host's listing), so a newline in a name can't
   write a line into the relay's log that passes for its own.
+- **At most `maxGameMB` (256 MB) of a game besides its map and mods** (`keptTooMuch`): the turns
+  since its base and what it holds for the delay. At half of it the relay asks the host for a
+  fresh snapshot (the turns before it go); past it the host is refused ("The game sent more than
+  this relay keeps of a game") and the game ends, its spectators told why. A real game is a few MB
+  an hour; a host that sent large turns, or large packets held 10 minutes each (`'Q'`), had no
+  limit but the relay's memory.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
@@ -393,14 +399,19 @@ orders go only to its `hostLink`, the relay, which drops them.
 not released) is a host and spectators as small ENet clients that send the relay what a changed or
 broken client might: hellos of the wrong JSON types, a map asked for while it comes and asked for
 twice, a map over `maxMapMB`, one mod asked for again and again, a 100 kB listing and a 100 kB list
-of mods, a line break in a name, a second host on a full relay. `test_protocol`
+of mods, a line break in a name, 20000 turns for a spectator who comes later (all, in order, a
+turn sent again kept once), a game that sends past `maxGameMB`, a second host on a full relay. `test_protocol`
 (tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
 on a relay from before its fix.
 
 ### What the relay stores
 
 Per game: the listing, the verifier and salt, the `'e'` packets, the map's parts, the base and the
-turns since. What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
+turns since. The turns are one string, one after another, with each one's step and where it
+begins (`Turns`, 8 bytes a turn beside its own 6 or more): a `std::map` of a string each was about
+90 bytes for an empty turn, 16 MB an hour of a game, and a game that asks for no snapshot (no
+spectator came late) keeps every turn from its start. 9 games of 20000 turns took the relay 16 MB,
+now 4 MB. What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
 the base, the game stream) is one ENet packet shared by all it is queued for (`Shared`: ENet
 counts who holds a packet, as `enet_host_broadcast` shares one, and the relay holds a count of its
 own while it keeps it), not a copy each: ten slow spectators who asked for a 30 MB map took the
