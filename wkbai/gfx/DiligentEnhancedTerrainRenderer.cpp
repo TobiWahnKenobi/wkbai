@@ -399,6 +399,8 @@ cbuffer SunBuffer
 	// steps (0: off) and fewest (seen from straight above), the sun ray's steps (0: no relief
 	// shadows), how deep a height map's 0 lies (world units)
 	float4 TerrainPom;
+	// the light on white water (WhiteWaterLight, the falls' too: their whites match the rapids'); w 1
+	float4 WhiteWater;
 };
 
 Texture2D<float> heightTexture; // the terrain's vertex heights, (width + 1) x (height + 1)
@@ -669,6 +671,13 @@ float3 GlintColour(float glint)
 	float warm = saturate(1 - min(t.g, t.b));
 	return t * glint / (1 + glint * warm * 1.5);
 }
+
+// White water in the falls' light (WhiteWater: the sky's and the sun's or the moon's, about 1 by
+// day): all foam, the rapids', the shores' and the sea's. Unlit, the rapids had stayed one white,
+// grey at night and cold at dusk, beside a fall lit pink by the low sun, the user's play test 18
+// of 17.9, 2026-12-13: "Both should depend on sun AND moon and tint themselves realistically";
+// and the shores' foam had glowed at new moon, "Shore waves at new moon are overly bright"
+float3 WhiteWaterLit(float share) { return lerp(float3(1, 1, 1), WhiteWater.w > 0 ? WhiteWater.rgb : float3(1, 1, 1), saturate(share)); }
 
 // the rivers' current (wkbai's floods): how much faster, and the clock that runs with it
 float FloodFlow() { return WeatherParams2.w > 0 ? WeatherParams2.w : 1; }
@@ -1958,6 +1967,12 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 		const float4 c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)), d = waterFieldTexture.Load(int3(i + int2(1, 1), 0));
 		const float4 m = lerp(lerp(a, bb, t.x), lerp(c, d, t.x), t.y);
 		pos.y = m.x + m.w * TideAtCorner(pos, 1);
+		// (a tile all of whose corners lie dry keeps its water under the drawn ground: the field's
+		// bilinear surface between corners held under their ground had stood over the ground's
+		// spline where it sags across a step, a pond at the foot of a rock step in dry weather, the
+		// user's play test 18 of 17.9, 2026-12-13: "Why is there a puddle of water??")
+		if (max(max(a.x - a.z, bb.x - bb.z), max(c.x - c.z, d.x - d.z)) < 0 && a.w + bb.w + c.w + d.w == 0)
+			pos.y = min(pos.y, SmoothHeight(pos.xz) - 0.05);
 	}
 	// the depth from the water level and the terrain's smooth surface: from the tiles' corners
 	// it bent at every triangle's edge, and the waves, surf and foam drew a sawtooth along them
@@ -2586,7 +2601,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	}
 	tex = MuddyWater(tex, FreshShare(river, input.World));
 	float3 glintC = GlintColour(glint);
-	float3 c = lerp(lerp(tex, sky, fresnel * 0.6), float3(0.92, 0.95, 0.96), foam) + glintC;
+	const float3 waterSeen = lerp(tex, sky, fresnel * 0.6);
+	float3 c = lerp(waterSeen, max(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1), waterSeen * 1.35 + 0.01), foam) + glintC; // (never darker than its water: PS_LakeHigh)
 	float alpha = saturate(lerp(0.3, 0.8, saturate(input.Depth / 3)) + fresnel * 0.3 + glint + foam);
 	alpha = lerp(alpha, max(alpha, 0.92 * smoothstep(0.0, 0.4, input.Depth)), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque (as the Ultra water's below)
 	float4 seen = float4(0, 0, 0, 0);
@@ -3140,7 +3156,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// under the flood at +1.5 m, a patch of white flecks had lain on the still water, 17.9's view of
 	// 3 Player Fallen City, 2026-12-11)
 	riverFoam *= lerp(1, smoothstep(2.2, 1.2, depth), sloped);
-	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * 0.9 * (1 - 0.85 * saturate(input.Flood * 2 - 1));
+	// (a sloped river's white water as white as a fall's sheet beside it: capped at 0.9 and a tenth of
+	// the water through it, the rapids' brightest whites had stood at 0.84 of the sheet's in every
+	// light, play test 18 of 17.9, 2026-12-13: "The waterfall white should always match the rapids color")
+	float foam = saturate(max(max(crestFoam, shoreFoam), riverFoam)) * lerp(0.9, 1.0, sloped) * (1 - 0.85 * saturate(input.Flood * 2 - 1));
 	// what the waves reflect: the frame along the ray (bent by the waves, less by the ripples),
 	// else the sky
 	// (the mirror image bent by the ripples nearly fully, the sky's colour less: it had shown the
@@ -3151,9 +3170,16 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	mirror = lerp(mirror, max(mirror, 0.4), seen.a);
 	// (the foam lit by the surface it rides on: its bumps catch the sun, the far sides of them
 	// shade; flat white, the rapids had no relief)
-	float foamLight = lerp(1, 0.72 + 0.45 * saturate(dot(n, l)), sloped);
+	// (its bumps against the smooth surface's: a stream's slope towards the sun or away made the
+	// whole of its white water brighter or darker than a fall's beside it, the play test 18 of 17.9)
+	float foamLight = lerp(1, clamp(1 + 0.45 * (dot(n, l) - dot(wn, l)), 0.6, 1.25), sloped);
 	float3 glintC = GlintColour(glint * (1 - foam) * GlintSeen(seen.a, l));
-	float3 c = lerp(lerp(body, reflected, mirror), float3(0.9, 0.95, 0.96) * lerp(1, cloud, 0.5) * foamLight, foam) + glintC;
+	// (never darker than the water it lies on: the water isn't dimmed by the night's light as the foam
+	// is, and in the moonlight the foam had drawn a dark line round the lakes, the user's play test
+	// of 2026-12-14: "the shore foam does not look good, much too dark")
+	const float3 waterSeen = lerp(body, reflected, mirror);
+	const float3 foamC = max(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1) * lerp(1, 1.06, sloped) * lerp(1, cloud, 0.5) * foamLight, waterSeen * 1.35 + 0.01);
+	float3 c = lerp(waterSeen, foamC, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	// muddy water is opaque, from 0.4 m deep (opaque right to its edge, the stream's water ending at
 	// its tiles' sides a little over the ground, which clear water shows faintly there, had stood
@@ -4157,6 +4183,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	texture boundSky[5] = {}; // ShadowEnvironment::skyFaces as bound to lakeBinding
 	bool refraction = false; // this frame
 	RefCntAutoPtr<IBuffer> sunBuffer;
+	float glintLight = 1.0f; // the glints' light this frame (WeatherParams3.w), for the falls' shadows
 	RefCntAutoPtr<IBuffer> trnVertexBuffer;
 
 	// a tile texture's maps: diffuse, normal map, and the override pack's ORM and height maps
@@ -6060,7 +6087,7 @@ void DiligentEnhancedTerrainRenderer::init()
 
 	BufferDesc cbDesc;
 	cbDesc.Name = "Terrain sun";
-	cbDesc.Size = 960 + 16 + 32 * 16 + 16; // (the ice holes from 960, TerrainPom at 1488)
+	cbDesc.Size = 960 + 16 + 32 * 16 + 16 + 16; // (the ice holes from 960, TerrainPom at 1488, WhiteWater at 1504)
 	cbDesc.BindFlags = BIND_UNIFORM_BUFFER;
 	cbDesc.Usage = USAGE_DYNAMIC;
 	cbDesc.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -8360,6 +8387,19 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 			out[c * 4 + 2] = f.ground[c];
 			out[c * 4 + 3] = f.boundary[c] && !seaEdge ? 0.0f : tide[c];
 		}
+	// (tests: WKB_FIELD_WET="x0 z0 x1 z1", corners: those whose water shows over the ground there)
+	if (const char* fw = std::getenv("WKB_FIELD_WET")) {
+		int b[4];
+		if (sscanf(fw, "%d %d %d %d", &b[0], &b[1], &b[2], &b[3]) == 4)
+			for (int cz = std::max(b[1], 0); cz <= std::min(b[3], VH - 1); cz++)
+				for (int cx = std::max(b[0], 0); cx <= std::min(b[2], VW - 1); cx++) {
+					const size_t c = (size_t)cz * VW + cx;
+					if (f.mesh[c] && out[c * 4] > f.ground[c] + 0.02f)
+						printf("FIELD WET rise %.2f at %d %d (world %.0f %.0f): water %.2f ground %.2f own %.2f base %.2f flood %.2f share %.2f step %d\n", rise, cx, cz,
+							(cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, out[c * 4], f.ground[c], ownLv[c] < -1e29f ? -99.0f : ownLv[c],
+							f.base[c] < -1e29f ? -99.0f : f.base[c], f.flood[c] < -1e29f ? -99.0f : f.flood[c], f.floodShare[c], (int)f.step[c]);
+				}
+	}
 	if (std::getenv("WKB_FIELD_CHECK"))
 		printf("FIELD TIME rise %.2f: %.2f ms for %d x %d corners\n", rise, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - fieldStart).count(), VW, VH);
 	// (tests: WKB_FIELD_CHECK: the field's faults at this rise. "BOUNDARY" an outer corner over the
@@ -9425,6 +9465,9 @@ void DiligentEnhancedTerrainRenderer::render()
 		static constexpr float POM_LEVELS[4][3] = { { 0, 0, 0 }, { 12, 6, 4 }, { 20, 8, 6 }, { 32, 12, 10 } };
 		const float depth = std::clamp(g_renderSettings.pomTerrainDepth, 0.0f, 4.0f);
 		const int level = depth > 0.0f ? std::clamp(g_renderSettings.pomTerrain, 0, 3) : 0;
+		float* white = (float*)(sbdata + 1504);
+		WhiteWaterLight(white);
+		white[3] = 1.0f;
 		float* pom = (float*)(sbdata + 1488); // (after the ice holes)
 		pom[0] = POM_LEVELS[level][0];
 		pom[1] = POM_LEVELS[level][1];
@@ -9581,6 +9624,7 @@ void DiligentEnhancedTerrainRenderer::render()
 		weather4[2] = tint[2];
 		weather4[3] = 1.0f;
 		weather3[3] = strength;
+		_impl->glintLight = strength; // (the falls' shadows by it, as the water's)
 	}
 	float* weather2 = (float*)(sbdata + 880);
 	weather2[0] = g_environment.active ? g_environment.dryness : 0.0f;
@@ -9874,7 +9918,7 @@ void DiligentEnhancedTerrainRenderer::render()
 		PROFILE_SCOPE("Waterfalls");
 		const bool copied = _impl->refraction && _impl->lakeVertexBuffer && !_impl->frameLakeIndices.empty();
 		_impl->waterfalls->render(camera, copied ? _impl->sceneCopy->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr,
-			copied && _impl->depthCopy ? _impl->depthCopy->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr);
+			copied && _impl->depthCopy ? _impl->depthCopy->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr, _impl->glintLight);
 	}
 
 	shadows.staticShadowValid = false;
