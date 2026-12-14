@@ -132,7 +132,7 @@ cbuffer FogBuffer
 	float FogStartDist;
 	float FogEndDist;
 	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
-	float FogPadding;
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
@@ -192,27 +192,39 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 }
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
-// The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
-// at 1: a channel over 1 was cut off alone, so a bright colour lost its hue and its saturation
-// (a sunlit roof or a glint went yellow-white, a bright blue cyan-grey). Here the brightest
-// channel rolls off over a shoulder from 0.85 (slope 1 there, towards 1) and the others are
-// scaled with it, so the hue and the saturation stay; only far over white (a fire's heart, the
-// sun's glint) does the colour go on towards white, as on film. Off: the clipping as before.
-// (wkbai's own curve, no outside code.)
+// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
+// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
+// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1 to 1.12:
+// by day; 1 at night, where the night's grade stays as it was), and from 0.75 an exponential
+// shoulder that reaches white smoothly (1.0 -> 0.94, 1.5 -> 0.995 by day). Near white the colour
+// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
+// clipping as before. (wkbai's own curve, no outside code.)
+float LookCurve(float m, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
 float3 LookColour(float3 c)
 {
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
 	const float m = max(c.r, max(c.g, c.b));
-	const float K = 0.85;
-	if (m <= K)
-		return c;
-	const float x = m - K;
-	const float mm = K + x / (1 + x / (1 - K));
-	const float3 r = c * (mm / m);
-	const float w = saturate((m - 1.25) / 2.5);
-	return lerp(r, mm.xxx, w * w * 0.85);
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurve(m, 1 + 0.12 * HdrContrast);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
 }
 
 float3 GradeColour(float3 c)
@@ -330,7 +342,7 @@ cbuffer FogBuffer
 	float FogStartDist;
 	float FogEndDist;
 	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
-	float FogPadding;
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog;
@@ -467,6 +479,7 @@ float4 PS_Decal(DECAL_OUTPUT input) : SV_Target
 // over 20, so dawn, dusk and the night keep the physical sky's own adaptation (AtmExposure)
 // and the night's grade. A dark rainy day comes up a little, a glaring noon goes down a little.
 static float g_eyeExposure = 1.0f;
+static float g_lookDay = 1.0f; // the HDR look's day weight (FogBuffer's HdrContrast)
 
 static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostProcess* post, bool postEffects)
 {
@@ -481,7 +494,9 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
 	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
-	s.look[2] = 0.3f * day;
+	s.look[2] = 0.0f; // (the filmic contrast is LookCurve's now, in the scene's shaders)
+	static const float contrastScale = g_settings.value<float>("hdrLookContrast", 1.0f); // (prototype: LookCurve's contrast, 1 = slope 1.12)
+	g_lookDay = day * contrastScale;
 	s.measureLuminance = on && rs.eyeAdaptation;
 	static float target = 1.0f, logged = 0.0f;
 	static auto last = std::chrono::steady_clock::now();
@@ -1519,7 +1534,7 @@ struct DiligentRenderer : DiligentGfx
 			cc[5] *= g_environment.fogDistance;
 		}
 		cc[6] = g_renderSettings.hdrLook ? 1.0f : 0.0f; // HdrLook (LookColour)
-		cc[7] = 0.0f;
+		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
 		cc[10] = fogCamera.z;

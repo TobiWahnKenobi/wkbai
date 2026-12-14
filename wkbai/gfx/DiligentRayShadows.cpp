@@ -156,7 +156,7 @@ cbuffer FogBuffer
 	float FogStartDist;
 	float FogEndDist;
 	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
-	float FogPadding;
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
