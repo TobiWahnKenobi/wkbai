@@ -40,9 +40,22 @@
 #include <mach-o/dyld.h>
 #endif
 
+#if WKBAI_RELAY_BUILDINFO
+#include "buildinfo.h"
+#else
+#define WKBAI_COMMIT "unknown"
+#define WKBAI_MODIFIED 0
+#endif
+
 using namespace Relay;
 
 namespace {
+
+// which relay this is: "wkbai-relay 78828e4b1c2d (modified), protocol wkbai-relay-1"
+std::string Version()
+{
+	return std::string("wkbai-relay ") + WKBAI_COMMIT + (WKBAI_MODIFIED ? " (modified)" : "") + ", protocol " + PROTOCOL;
+}
 
 volatile std::sig_atomic_t g_quit = 0;
 void OnSignal(int) { g_quit = 1; }
@@ -311,6 +324,7 @@ struct RelayServer {
 #endif
 			return false;
 		}
+		LOG("RELAY %s", Version().c_str());
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
 			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
@@ -1217,6 +1231,7 @@ const char* const USAGE =
 	"wkbai-relay [--config relay.json] [--port 1235] [--bind <address>] [--key <text>]\n"
 	"            [--snapshot-age <seconds>] [--host-return <seconds>]\n"
 	"wkbai-relay --new-key    prints a new random key for relay.json\n"
+	"wkbai-relay --version    prints the commit it was built from and its protocol\n"
 	"Without --config it reads relay.json from the folder it is started in, or else from its own folder.\n";
 
 } // namespace
@@ -1231,6 +1246,10 @@ int main(int argc, char** argv)
 		const std::string a = argv[i];
 		if (a == "--help" || a == "-h" || a == "/?") {
 			printf("%s", USAGE);
+			return 0;
+		}
+		if (a == "--version") {
+			printf("%s\n", Version().c_str());
 			return 0;
 		}
 		if (a == "--new-key") {

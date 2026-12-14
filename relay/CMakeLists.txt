@@ -65,3 +65,17 @@ endif()
 if(WIN32)
   target_link_libraries(wkbai-relay PRIVATE ws2_32 winmm)
 endif()
+
+# buildinfo.h: the source commit the relay was built from, and whether the source had uncommitted
+# changes (wkbai-relay --version, its first line), written at every build by the game's
+# buildinfo.cmake, and only when it changes. Without git: "unknown".
+set(_relay_buildinfo "${CMAKE_CURRENT_SOURCE_DIR}/../wkbai/cmake/buildinfo.cmake")
+if(EXISTS "${_relay_buildinfo}")
+  add_custom_target(wkbai_relay_buildinfo
+    COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR} -DOUT=${CMAKE_CURRENT_BINARY_DIR}/generated/buildinfo.h -P "${_relay_buildinfo}"
+    BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/generated/buildinfo.h
+    COMMENT "wkbai-relay build info")
+  add_dependencies(wkbai-relay wkbai_relay_buildinfo)
+  target_include_directories(wkbai-relay PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
+  target_compile_definitions(wkbai-relay PRIVATE WKBAI_RELAY_BUILDINFO=1)
+endif()
