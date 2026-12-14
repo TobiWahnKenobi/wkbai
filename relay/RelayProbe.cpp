@@ -526,6 +526,26 @@ std::string TinyExtras()
 	return n <= 256 ? std::string() : "the spectator got " + std::to_string(n) + " of the 2000 tiny packets";
 }
 
+// a relay with maxModMB 1: the map's offer after what fills it (the host sends its mods first, the
+// offer last) is still kept: without it a spectator who came waited for the map for ever
+std::string OfferKept()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 300; i++)
+		Send(host, Head(TO_RELAY, 'e') + std::string(1, MAP_PART));
+	MapOffer(host);
+	Pump(500);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	const bool offered = !Await(s, [](const std::string& d) { return !d.empty() && (uint8_t)d[0] == CLI_MAP_OFFER; }, 3000).empty();
+	Leave(s);
+	Leave(host);
+	return offered ? std::string() : "the spectator got no map offer";
+}
+
 // a relay with maxGames 1: the second host is refused for now, 60 s (b36fec8)
 std::string Full()
 {
@@ -553,7 +573,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras full)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept full)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0) {
@@ -566,7 +586,7 @@ int main(int argc, char** argv)
 	static const std::map<std::string, std::string (*)()> CHECKS = {
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
-		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "full", Full },
+		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "full", Full },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

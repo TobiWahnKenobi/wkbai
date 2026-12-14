@@ -260,6 +260,7 @@ struct Game {
 	// what every spectator gets first (at most maxModBytes kept), the map's parts (at most
 	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
 	std::vector<Shared> extras, mapParts;
+	Shared mapOffer; // (the map's offer, the last 'e' a spectator gets)
 	uint64_t extrasBytes = 0, mapBytes = 0; // (each packet at least KEPT_MIN: Kept())
 	bool hasMap = false, mapTooLarge = false;
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
@@ -291,6 +292,7 @@ struct Game {
 		uint64_t n = stream() + baseFile.size() + baseBegin.size() + pendingFile.size();
 		for (const Shared& p : extras)
 			n += p.size();
+		n += mapOffer.size();
 		for (const Shared& p : mapParts)
 			n += p.size();
 		for (const auto& [index, files] : modFiles)
@@ -742,6 +744,7 @@ struct RelayServer {
 			g.listing = KeptListing(j["listing"], g.listing);
 		g.extras.clear();
 		g.extrasBytes = 0;
+		g.mapOffer = Shared();
 		g.mapParts.clear();
 		g.mapBytes = 0;
 		// (hasMap stays: the same game's host sends its map's offer again, and a spectator who
@@ -771,7 +774,17 @@ struct RelayServer {
 			const Shared packet(data.substr(2));
 			if (packet.empty())
 				return;
-			if (g.modsFull) {
+			if ((uint8_t)data[2] == CLI_MAP_OFFER) {
+				// the map's offer: always kept (the last one alone, not counted): a spectator
+				// waits for the map once there is one, and the host sends its mods first, so
+				// at the limit the offer was the one dropped and spectators waited for ever
+				g.mapOffer = packet;
+				g.hasMap = true;
+				g.mapParts.clear();
+				g.mapBytes = 0;
+				g.mapTooLarge = false;
+			}
+			else if (g.modsFull) {
 			}
 			else if (g.extrasBytes + g.modBytes + Kept(packet.size()) <= config.maxModBytes) {
 				g.extrasBytes += Kept(packet.size());
@@ -781,12 +794,6 @@ struct RelayServer {
 				LOG("RELAY game %s: what the host sends every spectator first, with its mods, is larger than %llu MB: the rest not kept", g.id.c_str(),
 					(unsigned long long)(config.maxModBytes >> 20));
 				g.modsFull = true;
-			}
-			if ((uint8_t)data[2] == CLI_MAP_OFFER) {
-				g.hasMap = true;
-				g.mapParts.clear();
-				g.mapBytes = 0;
-				g.mapTooLarge = false;
 			}
 			// (to those past their mods: one still mounting them gets it from g.extras then, once:
 			// afterMods)
@@ -1051,6 +1058,8 @@ struct RelayServer {
 	{
 		for (const Shared& e : g.extras)
 			c.send(e);
+		if (!g.mapOffer.empty())
+			c.send(g.mapOffer);
 		c.mapWait = g.hasMap;
 		if (!c.mapWait)
 			startStream(g, c);

@@ -329,7 +329,10 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   (`Kept`), and each held one 64 bytes beside its own (`HELD_OVERHEAD`): a host that sent
   millions of 1-byte packets for every spectator (`'e'`), map parts or mod files, each counted as
   its byte, took the relay gigabytes, and each spectator who came a send for each. What every
-  spectator gets first and the mods share one `maxModMB` (each had its own before). The game
+  spectator gets first and the mods share one `maxModMB` (each had its own before); the map's
+  offer is kept apart, always, the last one alone (`Game::mapOffer`): the host sends its mods
+  first and the offer last, so at the limit the offer was dropped and spectators waited for the
+  map for ever. The game
   sends a map as parts of 48 kB in at most 32 files, so the minimum costs a real map nothing.
 - **At most `maxGameMB` (256 MB) of a game besides its map and mods** (`keptTooMuch`): the turns
   since its base and what it holds for the delay. At half of it the relay asks the host for a
@@ -417,8 +420,8 @@ broken client might: hellos of the wrong JSON types, a map asked for while it co
 twice, a map over `maxMapMB`, one mod asked for again and again, a 100 kB listing and a 100 kB list
 of mods, a line break in a name, 20000 turns for a spectator who comes later (all, in order, a
 turn sent again kept once), a game that sends past `maxGameMB`, JSON nested 100000 deep, a line
-break in a hello's game version, 2000 one-byte packets for every spectator, a second host on a
-full relay. `test_protocol`
+break in a hello's game version, 2000 one-byte packets for every spectator, the map's offer
+after they filled `maxModMB`, a second host on a full relay. `test_protocol`
 (tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
 on a relay from before its fix.
 
