@@ -16374,7 +16374,9 @@ void Test_Lockstep()
 }
 
 void LuaAISandbox(sol::state& lua); // (AIAdvanced.cpp)
-void* LuaAIAlloc(void*, void* ptr, size_t, size_t nsize); // (AIAdvanced.cpp: the string hash seed 0)
+void* LuaAIAlloc(void* ud, void* ptr, size_t osize, size_t nsize); // (AIAdvanced.cpp: the string hash seed 0, a 256 MB cap)
+std::string LuaAISaveRoundTrip(lua_State* L); // (AIAdvanced.cpp: as saved and loaded)
+void LuaAIBudget(lua_State* L); // (AIAdvanced.cpp: 20 million instructions a call)
 
 // The Lua AI's sandbox (AIAdvanced.cpp's LuaAISandbox): table.sort stable (Lua's own picked its
 // pivot from the clock for arrays over 100: equal elements in another order in a replay), by a
@@ -16383,7 +16385,8 @@ void* LuaAIAlloc(void*, void* ptr, size_t, size_t nsize); // (AIAdvanced.cpp: th
 // from the time and addresses). Prints "LUASANDBOX" lines and "LUASANDBOX all ok" / "LUASANDBOX FAILED".
 void Test_LuaAISandbox()
 {
-	sol::state lua(sol::default_at_panic, LuaAIAlloc);
+	size_t memory = 0;
+	sol::state lua(sol::default_at_panic, LuaAIAlloc, &memory);
 	LuaAISandbox(lua);
 	bool ok = true;
 	auto check = [&](const char* what, const char* code) {
@@ -16436,6 +16439,68 @@ void Test_LuaAISandbox()
 		local ok10p = pcall(string.format, "%10p", "s")
 		return string.format("%s|%d|%5.2f|%%p", a, 3, 1.5) == tostring(a) .. "|3| 1.50|%p"
 			and not okp and not ok10p)");
+	// a Lua AI's state as saved and loaded: infinities and NaN kept (JSON has none: they were null, then nil),
+	// floats and integers apart, keys in order
+	lua.set_function("saveRoundTrip", [](sol::this_state ts, sol::object v) {
+		lua_State* L = ts;
+		v.push(L);
+		const std::string text = LuaAISaveRoundTrip(L);
+		sol::object back(L, -1);
+		lua_pop(L, 1);
+		return std::make_tuple(back, text);
+	});
+	check("saved and loaded: math.huge, NaN, floats and integers", R"(
+		local t = { far = math.huge, low = -math.huge, bad = 0/0, f = 3.0, i = 3, x = 1.5, [math.huge] = "top", [2] = "two",
+			inner = { best = math.huge } }
+		local b, text = saveRoundTrip(t)
+		return b.far == math.huge and b.low == -math.huge and b.bad ~= b.bad and math.type(b.f) == "float"
+			and math.type(b.i) == "integer" and b.x == 1.5 and b[math.huge] == "top" and b[2] == "two"
+			and b.inner.best == math.huge and select(2, saveRoundTrip(b)) == text)");
+	// a script in an endless loop stops with an error (it froze the game), the next call has its budget again
+	{
+		LuaAIBudget(lua.lua_state());
+		sol::protected_function_result r = lua.safe_script("while true do end", sol::script_pass_on_error);
+		std::string what;
+		if (!r.valid()) {
+			sol::error err = r;
+			what = err.what();
+		}
+		LuaAIBudget(lua.lua_state());
+		const sol::protected_function_result after = lua.safe_script("local n = 0 for i = 1, 1000000 do n = n + 1 end return n == 1000000", sol::script_pass_on_error);
+		const bool good = !r.valid() && what.find("million instructions") != std::string::npos && after.valid() && after.get<bool>();
+		printf("LUASANDBOX endless loop stopped (%s), the next call runs %d\n", what.c_str(), (int)good);
+		ok &= good;
+	}
+	// where a script over its budget stops doesn't depend on the calls before it (a host's extra
+	// saveState): the same count after a short call and after a longer one
+	{
+		auto stopsAt = [&](int before) {
+			LuaAIBudget(lua.lua_state());
+			lua.safe_script("local n = 0 for i = 1, " + std::to_string(before) + " do n = n + i end", sol::script_pass_on_error);
+			LuaAIBudget(lua.lua_state());
+			lua.safe_script("loops = 0 while true do loops = loops + 1 end", sol::script_pass_on_error);
+			return lua["loops"].get<int64_t>();
+		};
+		const int64_t a = stopsAt(1), b = stopsAt(337), c = stopsAt(1);
+		const bool good = a > 0 && a == b && b == c;
+		printf("LUASANDBOX over its budget stopped at the same instruction after other calls (%lld, %lld, %lld) %d\n", (long long)a, (long long)b, (long long)c, (int)good);
+		ok &= good;
+	}
+	// memory over the cap (256 MB) an error in the script, the same on every computer; the state goes on
+	{
+		LuaAIBudget(lua.lua_state());
+		sol::protected_function_result r = lua.safe_script("local s = string.rep('x', 300000000) return #s", sol::script_pass_on_error);
+		std::string what;
+		if (!r.valid()) {
+			sol::error err = r;
+			what = err.what();
+		}
+		LuaAIBudget(lua.lua_state());
+		const sol::protected_function_result after = lua.safe_script("return #string.rep('x', 1000000) == 1000000", sol::script_pass_on_error);
+		const bool good = !r.valid() && what.find("memory") != std::string::npos && after.valid() && after.get<bool>() && memory > 0 && memory < (64u << 20);
+		printf("LUASANDBOX memory over the cap refused (%s, %zu bytes in use), the state goes on %d\n", what.c_str(), memory, (int)good);
+		ok &= good;
+	}
 	// next's order of 40 string keys: the same in two states (one made after others, its memory
 	// elsewhere) and as in every run (seed 0; it changes only with Lua's string hash)
 	const char* nextOrder = R"(
