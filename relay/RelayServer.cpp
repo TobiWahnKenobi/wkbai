@@ -1270,18 +1270,30 @@ struct NumberSetting {
 	const char* option; // on the command line, or nullptr
 	int64_t lo, hi;
 	void (*set)(Config&, int64_t);
+	int64_t (*get)(const Config&); // (the default, for --help)
+	const char* what;
 };
 const NumberSetting NUMBER_SETTINGS[] = {
-	{ "port", "--port", 1, 65535, [](Config& c, int64_t v) { c.port = (uint16_t)v; } },
-	{ "maxGames", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGames = (size_t)v; } },
-	{ "maxSpectators", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectators = (size_t)v; } },
-	{ "maxSpectatorsPerGame", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectatorsPerGame = (size_t)v; } },
-	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; } },
-	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; } },
-	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; } },
-	{ "maxGameMB", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGameBytes = (uint64_t)v << 20; } },
-	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; } },
-	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; } },
+	{ "port", "--port", 1, 65535, [](Config& c, int64_t v) { c.port = (uint16_t)v; }, [](const Config& c) -> int64_t { return c.port; },
+		"the UDP port" },
+	{ "maxGames", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGames = (size_t)v; }, [](const Config& c) -> int64_t { return (int64_t)c.maxGames; },
+		"games at once" },
+	{ "maxSpectators", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectators = (size_t)v; },
+		[](const Config& c) -> int64_t { return (int64_t)c.maxSpectators; }, "spectators in all" },
+	{ "maxSpectatorsPerGame", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectatorsPerGame = (size_t)v; },
+		[](const Config& c) -> int64_t { return (int64_t)c.maxSpectatorsPerGame; }, "spectators of one game (the host may allow fewer)" },
+	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; },
+		[](const Config& c) -> int64_t { return (int64_t)c.connectionsPerAddress; }, "connections from one IP address" },
+	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; },
+		[](const Config& c) -> int64_t { return (int64_t)(c.maxMapBytes >> 20); }, "the largest map of the host's own kept for spectators" },
+	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; },
+		[](const Config& c) -> int64_t { return (int64_t)(c.maxModBytes >> 20); }, "the most of the host's mods kept for spectators" },
+	{ "maxGameMB", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGameBytes = (uint64_t)v << 20; },
+		[](const Config& c) -> int64_t { return (int64_t)(c.maxGameBytes >> 20); }, "the most kept of one game's play (more ends the game)" },
+	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; },
+		[](const Config& c) -> int64_t { return c.snapshotAgeSeconds; }, "a fresh snapshot asked for once the kept one is older" },
+	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; },
+		[](const Config& c) -> int64_t { return c.hostReturnSeconds; }, "how long a game waits for a host whose connection dropped" },
 };
 
 // A whole number, all of the text (so "12x" and "" are not 12 and 0)
@@ -1352,7 +1364,15 @@ int main(int argc, char** argv)
 	for (int i = 1; i < argc; i++) {
 		const std::string a = argv[i];
 		if (a == "--help" || a == "-h" || a == "/?") {
-			printf("%s", USAGE);
+			printf("%s\nrelay.json (an option beside it overrides it):\n", USAGE);
+			printf("  %-24s %s\n", "\"key\"", "the relay key hosts need (--key; empty: any host; --new-key makes one)");
+			printf("  %-24s %s\n", "\"bind\"", "the address to listen on (--bind; empty: all)");
+			const Config defaults;
+			for (const NumberSetting& n : NUMBER_SETTINGS) {
+				const std::string name = "\"" + std::string(n.name) + "\"";
+				printf("  %-24s %s: %lld to %lld, default %lld%s%s%s\n", name.c_str(), n.what, (long long)n.lo, (long long)n.hi, (long long)n.get(defaults),
+					n.option ? " (" : "", n.option ? n.option : "", n.option ? ")" : "");
+			}
 			return 0;
 		}
 		if (a == "--version") {
