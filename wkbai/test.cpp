@@ -16650,6 +16650,9 @@ void Test_LockstepSnapshot()
 	};
 	std::vector<uint64_t> hashes;
 	const bool saved = original(&hashes, -1);
+	// (for comparisons between runs: another number of path threads, "parallelSight", another system)
+	printf("SNAPSHOT the original's hash at the end: %016llx (parallelSight %d, WKB_PATH_THREADS %s)\n", hashes.empty() ? 0ull : (unsigned long long)hashes.back(),
+		(int)g_settings.value("parallelSight", false), getenv("WKB_PATH_THREADS") ? getenv("WKB_PATH_THREADS") : "-");
 	int first = -1;
 	bool resaved = false;
 	// "chain" (default on): the loaded game saved at half the steps, loaded once more
