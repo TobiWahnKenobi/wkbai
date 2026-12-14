@@ -201,6 +201,8 @@ namespace {
 			[&rs]() { return rs.skyGI && rs.dynamicGI > 0; }));
 		list.push_back(withEnabled(slider("emissiveLightStrength", "lighting", "Window light strength (Ultra)", rs.emissiveLightStrength, 0.0f, 3.0f),
 			[&rs]() { return rs.skyGI && rs.dynamicGI >= 3; }));
+		// how far the windows', lamps' and torches' light reaches (faded out towards it)
+		list.push_back(slider("nightLightDistance", "lighting", "Night light distance", rs.nightLightDistance, 100.0f, 600.0f, "%.0f"));
 		list.push_back(withEnabled(toggle("ssReflections", "water", "Screen-space water reflections", rs.ssReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		list.push_back(withEnabled(toggle("rtReflections", "water", "Ray-traced water reflections", rs.rtReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		// the clouds' own shapes in the water's mirror (the volumetric clouds; WaterCloudsAlong)

@@ -87,6 +87,10 @@ With Bounced light on: how strong the bounce is, 0 to 3, default 1.
 
 With Bounced light at Ultra: how strong the light from windows, fires and lamps is, 0 to 3, default 1, on top of the bounce.
 
+## Night light distance
+
+How far from the point you look at the light of windows, lamps, torches and fires reaches, 100 to 600, default 240. The lights shine at full strength out to 70% of it and fade out towards it, so they come and go smoothly as you move. Further costs a little more with Bounced light at Ultra.
+
 ## Ambient occlusion
 
 On (the default): corners, the ground under buildings and the spaces between things are a little darker, as they are in real light. **Cost:** small.

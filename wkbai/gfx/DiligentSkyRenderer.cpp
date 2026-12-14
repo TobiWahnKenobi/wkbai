@@ -525,6 +525,39 @@ static const float3 CONE[7] = {
 	float3(-0.71, -0.45, -0.54), float3(0.84, 0.36, -0.40), float3(-0.22, -0.77, 0.60), float3(0, 0, 0)
 };
 
+// The clouds beyond the march (past its 9000 units: the lowest few degrees of the sky) and the
+// far ones it fades out: the cover map where the view meets the layer's middle, one sample of
+// it at the pixel's footprint there, the clouds' sunlit flanks and greyer bases over the haze,
+// their contrast and the gaps of sky between them lost in the air with the distance. Returns the
+// colour over the sky (premultiplied) and how much of the sky it leaves, at a haze's share
+// (hazeCover). It had been the haze alone, one colour all along the horizon under any sky: a
+// flat grey strip below the clouds (the user's play test 18 of 17.9, 2026-12-14: "Why is it
+// still so completely uniformly grey?"). CloudAt first.
+float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
+{
+	float y = max(rd.y, 0.0015);
+	float t = max(cShape.z + cShape.w * 0.5 - ro.y, 50) / y;
+	float2 xz = ro.xz + rd.xz * t;
+	// (a quarter-size pixel's footprint across the view: along it, stretched by the grazing
+	// view, the mip went to the whole map's mean, one value all along the horizon; the temporal
+	// anti-aliasing smooths the rest)
+	float lod = log2(max(t * 0.004 * CloudScale.x * 256, 1));
+	float cc = CloudCover(xz, lod);
+	float3 sun = normalize(CloudLightDir.xyz);
+	float2 h = rd.xz, sh = sun.xz;
+	float toward = dot(h, h) > 1e-8 && dot(sh, sh) > 1e-8 ? saturate(dot(normalize(h), normalize(sh)) * 0.5 + 0.5) : 0.5;
+	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
+	// seen from far off, more of a cloud's lit side than of its base: brighter than the haze, more
+	// so towards the sun; the thick parts' bases a little greyer
+	float3 lit = haze * 1.1 + sunLight * (0.1 + 0.15 * toward);
+	float3 cloud = lerp(haze * 0.72, lit, 0.6 - 0.25 * cc * cWeather.y);
+	// the air over them: the clouds' relief and the sky's gaps fade with the distance
+	float contrast = exp(-t / 60000);
+	float3 c = lerp(haze, cloud, saturate(cc * 1.3) * contrast);
+	float a = hazeCover * lerp(1, saturate(cc * 1.5), contrast);
+	return float4(c * a, 1 - a);
+}
+
 // skyThere: the physical sky's colour along the view (PS_Clouds; 0 without it)
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 {
@@ -553,7 +586,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// beyond the march (at the horizon): the haze the far clouds fade into, as much as the sky is
 	// cloudy (a storm as an overcast), so the clouds blend into the horizon without a line
 	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15) * above;
-	const float4 beyond = float4(FogTintDir(rd) * hazeCover, 1 - hazeCover);
+	const float4 beyond = FarClouds(ro, rd, FogTintDir(rd), hazeCover);
 	if (rd.y <= 0.002 || above <= 0)
 		return beyond;
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
@@ -813,8 +846,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	fade *= saturate((9000 - t0) / 2500);
 	// and by the elevation too, over the lowest 9 degrees: by the distance alone the change from
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
-	fade = min(fade, smoothstep(0.004, 0.16, rd.y));
-	float far = (1 - fade) * hazeCover;
+	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
+	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
@@ -829,7 +862,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float3 skyTint = clamp(skyThere / max(dot(skyThere, L), 1e-4), 0, 2.5);
 		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y));
 	}
-	return float4(light * fade + haze * far, lerp(1, T, fade) * (1 - far));
+	// (into the far clouds, FarClouds, as the clouds beyond the march are drawn)
+	float4 farC = FarClouds(ro, rd, haze, hazeCover);
+	float far = (1 - fade) * (1 - farC.a);
+	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
+	return float4(light * fade + farRgb * far, lerp(1, T, fade) * (1 - far));
 }
 
 // The high clouds above the cumulus layer, as thin textured layers (cheap: a few dozen samples

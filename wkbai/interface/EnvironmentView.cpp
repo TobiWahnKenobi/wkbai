@@ -1190,30 +1190,55 @@ void UpdateWaterfallSounds(Client* client)
 	}
 }
 
-void AddNightLights(Client* client, const Vector3& camera, std::vector<std::pair<float, std::array<float, 7>>>& list)
+void AddNightLights(Client* client, const Vector3& camera, const Vector3& target, float reach, std::vector<std::pair<float, std::array<float, 7>>>& list)
 {
 	const EnvironmentView& v = g_environment;
 	const float dark = 1.0f - v.sun.daylight;
 	if (!v.active || dark < 0.05f)
 		return;
-	for (const auto& [id, obj] : client->idmap) {
-		if (!obj || obj->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || (obj->flags & CommonGameObject::fTerminated))
+	// The lit buildings (not walls, palisades, gates, towers, farms or foundations), gathered from
+	// every object only when the objects change (their count) or every second (a foundation
+	// finished, a building destroyed), not every frame: buildings don't move. Each frame only
+	// these, by their distance from the point the camera looks at
+	struct Lit { uint32_t id; Vector3 pos; };
+	static std::vector<Lit> lit;
+	static const Client* litClient = nullptr;
+	static size_t litObjects = ~(size_t)0;
+	static uint32_t litAt = 0;
+	const uint32_t now = SDL_GetTicks();
+	if (litClient != client || litObjects != client->idmap.size() || now - litAt > 1000) {
+		litClient = client;
+		litObjects = client->idmap.size();
+		litAt = now;
+		lit.clear();
+		for (const auto& [id, obj] : client->idmap) {
+			if (!obj || obj->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || (obj->flags & CommonGameObject::fTerminated))
+				continue;
+			const std::string& name = obj->blueprint->name;
+			if (name.size() >= 10 && name.compare(name.size() - 10, 10, "Foundation") == 0)
+				continue;
+			// walls and palisades: no windows
+			if (name.find("Stockade") != std::string::npos || name.find("Wall") != std::string::npos || name.find("Paling") != std::string::npos
+				|| name.find("Gate") != std::string::npos || name.find("Tower") != std::string::npos || name.find("Farm") != std::string::npos)
+				continue;
+			lit.push_back({ id, obj->position });
+		}
+	}
+	// (each light out to the night light distance, faded over its last 30% as Ultra's lights;
+	// it had ended at 220 units from the camera at full strength)
+	const float fadeFrom = reach * 0.7f;
+	for (const Lit& b : lit) {
+		const float dx = b.pos.x - target.x, dz = b.pos.z - target.z;
+		const float far = std::sqrt(dx * dx + dz * dz);
+		if (far >= reach)
 			continue;
-		const float d2 = (obj->position - camera).sqlen3();
-		if (d2 > 220.0f * 220.0f)
-			continue;
-		const std::string& name = obj->blueprint->name;
-		if (name.size() >= 10 && name.compare(name.size() - 10, 10, "Foundation") == 0)
-			continue;
-		// walls and palisades: no windows
-		if (name.find("Stockade") != std::string::npos || name.find("Wall") != std::string::npos || name.find("Paling") != std::string::npos
-			|| name.find("Gate") != std::string::npos || name.find("Tower") != std::string::npos || name.find("Farm") != std::string::npos)
-			continue;
-		const float s = 1.4f * dark;
+		const float t = std::clamp((far - fadeFrom) / (reach - fadeFrom), 0.0f, 1.0f);
+		const float fade = 1.0f - t * t * (3.0f - 2.0f * t);
+		const float s = 1.4f * dark * fade;
 		// a little flicker, steady per building
-		const float flicker = 0.9f + 0.1f * std::sin(SDL_GetTicks() / 1000.0f * 3.1f + id * 1.7f);
-		std::array<float, 7> l = { obj->position.x, obj->position.y + 5.0f, obj->position.z, 30.0f,
+		const float flicker = 0.9f + 0.1f * std::sin(now / 1000.0f * 3.1f + b.id * 1.7f);
+		std::array<float, 7> l = { b.pos.x, b.pos.y + 5.0f, b.pos.z, 30.0f,
 			1.0f * s * flicker, 0.68f * s * flicker, 0.34f * s * flicker };
-		list.push_back({ 1e7f + d2, l });
+		list.push_back({ 1e7f + (b.pos - camera).sqlen3(), l });
 	}
 }
