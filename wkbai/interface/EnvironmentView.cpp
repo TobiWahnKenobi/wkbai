@@ -1221,6 +1221,13 @@ void AddNightLights(Client* client, const Vector3& camera, const Vector3& target
 			if (name.find("Stockade") != std::string::npos || name.find("Wall") != std::string::npos || name.find("Paling") != std::string::npos
 				|| name.find("Gate") != std::string::npos || name.find("Tower") != std::string::npos || name.find("Farm") != std::string::npos)
 				continue;
+			// the ruins and an abandoned city's buildings (the Neutral Player's): nobody lives there
+			// (as SceneEntity::SEFLAG_DARK; the user's play test 18 of 17.9, 2026-12-14: "The game
+			// you loaded still had lights for ruined buildings")
+			if (name.rfind("Ruined ", 0) == 0 || (name.size() > 10 && name.compare(name.size() - 10, 10, " Destroyed") == 0))
+				continue;
+			if (const CommonGameObject* owner = obj->getPlayer(); owner && owner->blueprint && owner->blueprint->name == "Neutral Player")
+				continue;
 			lit.push_back({ id, obj->position });
 		}
 	}
