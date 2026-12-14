@@ -819,9 +819,16 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float3 alb = cloudGround.SampleLevel(skyOccSampler, guv, 5).rgb;
 			float wet = cloudWaterTex.SampleLevel(skyOccSampler, guv, 4);
 			float3 refl = lerp(alb * 0.45, float3(0.04, 0.06, 0.08), wet);
+			// (only a faint tint of the ground's colour: the light from below is scattered many
+			// times in the base and mixed with the sky's; the meadows' full green had turned a
+			// whole overcast's underside olive, the user's play test 18 of 17.9, 2026-12-14: "Why
+			// are those clouds green? do they reflect the ground?". A quarter of its saturation,
+			// and never more than the sky's own light on the base)
+			refl = lerp(dot(refl, float3(0.3, 0.59, 0.11)).xxx, refl, 0.25);
 			float sunUp = smoothstep(-0.01, 0.04, sun.y);
 			float3 onGround = sunTint * (saturate(sun.y) * (1 - 0.6 * cShape.x)) + CloudSkyUp.rgb * 0.9;
 			fromBelow = refl * onGround * baseW;
+			fromBelow = min(fromBelow, max(ambient * 0.85, 0.02));
 			float lowSun = max(sun.y, 0.03);
 			float2 quv = (p.xz + sun.xz / lowSun * max(p.y, 0) - SkyGround.xy) * SkyGround.zw;
 			float sea = cloudWaterTex.SampleLevel(skyOccSampler, quv, 4);
