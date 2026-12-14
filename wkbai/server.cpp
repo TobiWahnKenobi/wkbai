@@ -1861,8 +1861,24 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		blueprint = predec[goid];
 	else
 		blueprint = gameSet->findBlueprint(cls, bpname);
-	if (!blueprint)
-		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set\n", goid, bpname.c_str(), clsname.c_str());
+	if (!blueprint) {
+		// A save or map folder from another game set (e.g. a map whose game set has extra ruin
+		// blueprints): skip the object and everything inside it, up to its own END_<class>.
+		// Objects of the same class can nest (a CONTAINER in a CONTAINER), so count the depth.
+		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, skipped with its children\n", goid, bpname.c_str(), clsname.c_str());
+		const std::string skipEnd = "END_" + clsname;
+		int depth = 1;
+		gsf.advanceLine();
+		while (!gsf.eof) {
+			const std::string tag = gsf.nextTag();
+			if (tag == clsname)
+				depth++;
+			else if (tag == skipEnd && --depth == 0)
+				break;
+			gsf.advanceLine();
+		}
+		return nullptr;
+	}
 
 	ServerGameObject *obj = createObject(blueprint, goid);
 	obj->sightFromSave = true;
@@ -2299,8 +2315,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_TERRAIN_ZONE:
 		//case Tags::GAMEOBJ_USER:
 		{
-			ServerGameObject *child = loadObject(gsf, strtag);
-			child->setParent(obj);
+			if (ServerGameObject *child = loadObject(gsf, strtag))
+				child->setParent(obj);
 			break;
 		}
 		}
