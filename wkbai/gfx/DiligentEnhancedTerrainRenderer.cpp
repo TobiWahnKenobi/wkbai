@@ -3062,18 +3062,24 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (not on a flood's edge: lapping over the risen water's edge across the land, it had drawn a
 	// scalloped rim along it, the user's play test 18 of 17.9, 2026-12-09: "New wavy pattern on
 	// shore.. UGLY!")
-	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + lerp(0.09, 0.16, windAmt) * lapRun) * (1 - sloped) * (1 - saturate((WeatherParams.z - 0.05) * 4)) : 0;
+	// (and a fine, still noise of a metre or two in it, so the line wanders at that scale over a beach
+	// rather than in the ground's tile-sized bulges alone, the user's play test 18 of 17.9,
+	// 2026-12-14: "Shore noise is so big scale it looks broken")
+	const float lapFine = 0.035 * ValueNoise2(base / 1.6 + 9.1).x + 0.02 * ValueNoise2(base / 0.7 + 3.3).y;
+	const float lap = (abs(input.Flood) < 0.5 || input.Flood < -0.5) && river < 0.5 ? (0.03 + lapFine + lerp(0.09, 0.16, windAmt) * lapRun) * (1 - sloped) * (1 - saturate((WeatherParams.z - 0.05) * 4)) : 0;
 	// (within a couple of metres of the waterline, measured across the ground: by the depth alone,
 	// over a stream's flat, shallow mouth all of it under 0.25 m, the whole strip had turned white
 	// and gone again as the line lapped, bands along its bank, the user's play test 18 of 17.9,
 	// 2026-12-09: "What the fuck is wrong with the lake foam???")
 	float nearLine;
+	float2 edgeGrad = float2(0, 0); // (the depth's slope across the ground: down into the water)
 	{
 		const float2 wdx = ddx(input.World.xz), wdy = ddy(input.World.xz);
 		const float wdet = wdx.x * wdy.y - wdx.y * wdy.x;
 		const float ex = ddx(edgeDepth), ey = ddy(edgeDepth);
 		const float2 eg = abs(wdet) > 1e-8 ? float2(wdy.y * ex - wdx.y * ey, wdx.x * ey - wdy.x * ex) / wdet : float2(0, 0);
 		nearLine = smoothstep(3.0, 1.2, (edgeDepth - lap) / max(length(eg), 0.03));
+		edgeGrad = eg;
 	}
 	// (nor on a small pool of the sea's water left on a beach: its whole rim had foamed, a white ring on
 	// the sand, 17.9's view of 3 Player Fallen City, 2026-12-11)
@@ -3081,10 +3087,35 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// shore in the lee of a strong wind had kept a quarter of it, the line all but gone, play test 18
 	// of 17.9, 2026-12-13: "on a lake, a gentle swash ... as one continuous line")
 	float swash = smoothstep(0.25 + lap, lap, edgeDepth) * lerp(1, surfBy.y, sea) * nearLine * lerp(1, openShore, sea);
+	// A lake's swash only where the wind blows onto its shore, by the wind's strength and the open
+	// water it has crossed (the fetch: the distance to land 25 m up the wind), none in a calm, and
+	// broken into small patches of lapping waves: all round a lake, an even bright band, it had
+	// drawn every curve of the beach like a neon outline, the user's play test 18 of 17.9,
+	// 2026-12-13: "can we have a bit of noise in the lake foam texture. Also not so white?" and
+	// "it should only appear on the shores that are in the wind's direction". (Without the lobby's
+	// wind, no way to blow from: a faint lap all round.)
+	// (the way up the shore from the depth's slope across the ground: the coast distance is the
+	// sea's, none on a lake)
+	const float lakeSide = (1 - sea) * (1 - river);
+	float lakeBy = 0.15;
+	if (WindParams.z > 0 && dot(edgeGrad, edgeGrad) > 1e-4) {
+		const float2 wway = normalize(WindParams.xy + 1e-5);
+		const float onto = smoothstep(0.15, 0.7, dot(wway, -normalize(edgeGrad)));
+		lakeBy = onto * smoothstep(0.02, 0.2, WindParams.z);
+	}
+	swash *= lerp(1, lakeBy, lakeSide);
 	// (the swash's foam broken by its own noise, broad and slow: gaps that stay where they are for
-	// seconds, not the whitecaps' noise that drifts with the wind)
+	// seconds, not the whitecaps' noise that drifts with the wind; on a lake into patches, grained
+	// finer, thin)
 	const float swashBreak = ValueNoise2(base / 3.5 + GrassParams.z * 0.03 + 6.1).y * 0.7 + ValueNoise2(base / 1.3 + GrassParams.z * 0.05 + 2.3).x * 0.3;
-	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swash * smoothstep(0.15, 0.55, swashBreak)) * (1 - 0.6 * river);
+	const float swashGrain = ValueNoise2(base / 0.55 + GrassParams.z * 0.06 + 8.3).x;
+	const float swashFoam = swash * smoothstep(lerp(0.15, 0.3, lakeSide), lerp(0.55, 0.62, lakeSide), swashBreak) * lerp(1, 0.85 * saturate(0.55 + swashGrain), lakeSide);
+	float shoreFoam = max(surf * smoothstep(0.1, 0.7, noise), swashFoam) * (1 - 0.6 * river);
+#ifdef LAKE_SWASH_DEBUG // (tests: WKB_LAKE_SWASH: red the lake's swash by the wind, green the wind's strength x 5, blue its foam x 4)
+	return float4(lakeBy * lakeSide, WindParams.z * 5, swashFoam * 4, 1);
+#endif
+	// (how much of the foam is a lake's swash: off-white, grey-brown where thin, below)
+	const float lakeSwashShare = lakeSide * saturate(swashFoam * 4) * (1 - saturate(crestFoam * 3));
 	// the rivers' foam: a thin, broken edge along the banks, carried with the current
 	float bankNoise = RiverNoise(float2(s0, rf.y) * 0.3) * v0 + RiverNoise(float2(s1, rf.y) * 0.3 + 0.5) * (1 - v0);
 	// (in a flood the river has risen over its banks: the river field's distance to them is the
@@ -3178,7 +3209,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// is, and in the moonlight the foam had drawn a dark line round the lakes, the user's play test
 	// of 2026-12-14: "the shore foam does not look good, much too dark")
 	const float3 waterSeen = lerp(body, reflected, mirror);
-	const float3 foamC = max(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1) * lerp(1, 1.06, sloped) * lerp(1, cloud, 0.5) * foamLight, waterSeen * 1.35 + 0.01);
+	// (a lake's swash not white: off-white, grey-brown where it is thin, the water and the sand
+	// through it; real loch shores, the user's photos of 2026-12-13)
+	const float3 foamWhite = lerp(float3(0.92, 0.95, 0.97), lerp(float3(0.5, 0.48, 0.42), float3(0.8, 0.79, 0.74), saturate(foam * 2.2)), lakeSwashShare);
+	const float3 foamC = max(foamWhite * WhiteWaterLit(1) * lerp(1, 1.06, sloped) * lerp(1, cloud, 0.5) * foamLight, waterSeen * 1.35 + 0.01);
 	float3 c = lerp(waterSeen, foamC, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	// muddy water is opaque, from 0.4 m deep (opaque right to its edge, the stream's water ending at
@@ -6425,7 +6459,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	};
 	const char* tintEnv = std::getenv("WKB_WATER_TINT");
 	const bool tint = tintEnv != nullptr;
-	const std::string source = std::string(std::getenv("WKB_LAKE_CAP") ? "#define LAKE_CAP 1\n" : "") + std::string(!tint ? "" : !strcmp(tintEnv, "0") ? "#define NO_FLOOD_ALPHA 1" + std::string(1, (char)10) : !strcmp(tintEnv, "7") ? "#define TINT_WATER(c, f) float4(FloodShore(input.Flood, input.Depth, input.World), saturate(abs(input.Flood) * 4), (c).a, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "8") ? "#define MOUTH_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 4.5 ? float3(1, 1, 0) : (f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : float3(0, 1, 0), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "6") ? "#define PIN_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : (f) > 1.5 ? float3(0, 1, 0) : float3(0.3, 0.3, 0.3), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "5") ? "#define TINT_WATER(c, f) float4((f) > 0.5 ? float3(1, 0, 0) : (f) < -0.5 ? float3(0, 0, 1) : float3(0, 1, 0), (c).a)" + std::string(1, (char)10) : !strcmp(tintEnv, "4") ? "#define TINT_WATER(c, f) float4(FloodCover(input.World), (f) > 0.5 ? 1 : 0, floodCoverTexture.Load(int3(0, 0, 0)).g, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "3") ? "#define TINT_WATER(c, f) FloodFactors(input.Flood, input.Depth, input.World)" + std::string(1, (char)10) + MarkTiles() : !strcmp(tintEnv, "2")
+	const std::string source = std::string(std::getenv("WKB_LAKE_CAP") ? "#define LAKE_CAP 1\n" : "") + (std::getenv("WKB_LAKE_SWASH") ? "#define LAKE_SWASH_DEBUG 1\n" : "") + std::string(!tint ? "" : !strcmp(tintEnv, "0") ? "#define NO_FLOOD_ALPHA 1" + std::string(1, (char)10) : !strcmp(tintEnv, "7") ? "#define TINT_WATER(c, f) float4(FloodShore(input.Flood, input.Depth, input.World), saturate(abs(input.Flood) * 4), (c).a, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "8") ? "#define MOUTH_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 4.5 ? float3(1, 1, 0) : (f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : float3(0, 1, 0), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "6") ? "#define PIN_DEBUG 1" + std::string(1, (char)10) + "#define TINT_WATER(c, f) float4((f) > 3.5 ? float3(0, 0, 1) : (f) > 2.5 ? float3(1, 0, 0) : (f) > 1.5 ? float3(0, 1, 0) : float3(0.3, 0.3, 0.3), 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "5") ? "#define TINT_WATER(c, f) float4((f) > 0.5 ? float3(1, 0, 0) : (f) < -0.5 ? float3(0, 0, 1) : float3(0, 1, 0), (c).a)" + std::string(1, (char)10) : !strcmp(tintEnv, "4") ? "#define TINT_WATER(c, f) float4(FloodCover(input.World), (f) > 0.5 ? 1 : 0, floodCoverTexture.Load(int3(0, 0, 0)).g, 1)" + std::string(1, (char)10) : !strcmp(tintEnv, "3") ? "#define TINT_WATER(c, f) FloodFactors(input.Flood, input.Depth, input.World)" + std::string(1, (char)10) + MarkTiles() : !strcmp(tintEnv, "2")
 		? "#define TINT_WATER(c, f) float4((fmod(floor(input.World.xz / 5 + TessParams.w), 32) + 0.5) * 8 / 255, (f) > 0.5 ? 1 : 0, 1)\n"
 		: "float4 TintWater(float f, float a) { const float3 t = f > 0.5 ? lerp(float3(1, 0, 0), float3(1, 1, 0), saturate(f - 1)) : lerp(float3(0, 1, 0), float3(0, 0.4, 1), saturate(-f)); return float4(t * (0.1 + 0.9 * a), 1); }\n#define TINT_WATER(c, f) TintWater(f, FloodShore(input.Flood, input.Depth, input.World))\n") + g_cloudShaderCode + tshaderCode;
 	auto createShader = [&](SHADER_TYPE type, const char* entryPoint) {
