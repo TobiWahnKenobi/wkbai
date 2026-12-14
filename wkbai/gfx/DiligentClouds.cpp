@@ -71,6 +71,11 @@ cbuffer CloudBuffer
 	// colour's share of the sky's own (w); CloudLightColour.w: 1 on
 	float4 CloudReflSun;
 	float4 CloudReflDir;
+	// the night's lights (Ultra's emitter lights, the window pools; RenderSettings::nightLightDistance):
+	// LightRegion the lights' own grid (giLightGrid): its corner x, z, 1 / its size; LightFade the
+	// point the camera looks at (x, z), where the lights begin to fade (z) and are gone (w)
+	float4 LightRegion;
+	float4 LightFade;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -259,6 +264,17 @@ float3 SkyAmbient(float3 n)
 // square of the distance (softened by its size, faded out by its radius), out of the side its
 // texels face (a window into the street, not through its wall) and onto what faces it (a little
 // wrapped round), unshadowed
+// The night's lights by their distance from the point the camera looks at (LightFade): 1 near,
+// easing to 0 over the last 30% of the night light distance (RenderSettings::nightLightDistance).
+// A light came on at full strength when the bounce map's square, snapped in 64 unit steps, moved
+// over it (the user's play test 18 of 17.9, 2026-12-13: "Moving towards a light makes it pop
+// into existance. Please fade in gracefully.")
+float NightLightFade(float2 xz)
+{
+	float2 d = xz - LightFade.xy;
+	return 1 - smoothstep(LightFade.z, LightFade.w, sqrt(dot(d, d)));
+}
+
 float3 EmitterLight(float3 p, float3 n, float2 uv)
 {
 	int2 c = int2(floor(uv * GI_LIGHT_CELLS));
@@ -275,13 +291,18 @@ float3 EmitterLight(float3 p, float3 n, float2 uv)
 		float r2 = at.w * at.w;
 		if (d2 >= r2)
 			continue;
+		// (faded out by its distance from the point the camera looks at: gone before the lights'
+		// grid can drop it, NightLightFade)
+		float far = NightLightFade(at.xz);
+		if (far <= 0)
+			continue;
 		float4 colour = giLights[k + 1];
 		float4 facing = giLights[k + 2];
 		float3 l = d * rsqrt(max(d2, 1e-4));
 		float outward = lerp(1, saturate(0.1 - dot(l, facing.xyz) * 0.9), facing.w);
 		float onto = saturate(dot(n, l)) * 0.75 + 0.25;
 		float fade = 1 - d2 / r2;
-		sum += colour.rgb * (outward * onto * fade * fade / (d2 + colour.w));
+		sum += colour.rgb * (outward * onto * fade * fade * far / (d2 + colour.w));
 	}
 	return sum;
 }
@@ -310,7 +331,9 @@ float3 DirectWindowLight(float3 p, float3 n)
 {
 	if (GIRegion.w < 2.5)
 		return float3(0, 0, 0);
-	return EmitterLight(p, n, (p.xz - GIRegion.xy) * GIRegion.z) * GIParams.x;
+	if (LightRegion.z <= 0)
+		return float3(0, 0, 0);
+	return EmitterLight(p, n, (p.xz - LightRegion.xy) * LightRegion.z) * GIParams.x;
 }
 
 float3 BounceLight(float3 p, float3 n, float vis)
@@ -318,9 +341,12 @@ float3 BounceLight(float3 p, float3 n, float vis)
 	if (GIRegion.w == 0)
 		return float3(0, 0, 0);
 	float2 uv = (p.xz - GIRegion.xy) * GIRegion.z;
-	float3 windows = WindowLight(p, n, uv) * GIParams.x;
 	float2 e2 = abs(uv - 0.5) * 2;
 	float edge = smoothstep(0.8, 1.0, max(e2.x, e2.y));
+	// the windows' pools (below Ultra) and the town's faint glow (Ultra) fade by the night light
+	// distance and towards the square's edge, as the bounce does: they had ended at its edge
+	// and come on as it stepped over them
+	float3 windows = WindowLight(p, n, uv) * (GIParams.x * (1 - edge) * NightLightFade(p.xz));
 	float view = saturate(0.5 - 0.5 * n.y) + (1 - vis) * saturate(0.5 + 0.5 * n.y);
 	float3 mean = giTexture.SampleLevel(skyOccSampler, float2(0.5, 0.5), 8).rgb;
 	float3 b = mean;
@@ -648,7 +674,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 384;
+	cb.Size = 416;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -966,6 +992,20 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		}
 		if (env.giMode == 0)
 			env.giMapMode = 0;
+		// The night's lights (RenderSettings::nightLightDistance): full strength out to 70% of the
+		// distance from the point the camera looks at, gone at it (NightLightFade). Ultra's lights
+		// in their own square around that point, as wide as the distance and a light's reach (24)
+		// and a cell more each way, snapped to its cells: at the default (200) about the bounce
+		// map's 512 and its cells, the same cost; further, wider cells with more lights each.
+		const float reach = std::clamp(rs.nightLightDistance, 100.0f, 600.0f);
+		const float cell = std::ceil(2.0f * (reach + 24.0f) / (Env::GI_LIGHT_CELLS - 2));
+		env.lightExtent = cell * Env::GI_LIGHT_CELLS;
+		env.lightOrigin[0] = std::round((target.x - env.lightExtent * 0.5f) / cell) * cell;
+		env.lightOrigin[1] = std::round((target.z - env.lightExtent * 0.5f) / cell) * cell;
+		env.lightFade[0] = target.x;
+		env.lightFade[1] = target.z;
+		env.lightFade[2] = reach * 0.7f;
+		env.lightFade[3] = reach;
 	}
 	const float* up = env.skyLightValid ? env.skyLight[0] : nullptr;
 	const float* horizon = env.skyLightValid ? env.skyLight[1] : nullptr;
@@ -1048,7 +1088,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	s_cloudTime = time;
 	// (test hook WKBAI_CLOUD_REFLECT_TEST: WaterCloudsAlong draws the clouds' cover it finds in false colours)
 	static const bool cloudReflectTest = getenv("WKBAI_CLOUD_REFLECT_TEST") != nullptr;
-	const float data[96] = {
+	const float data[104] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1073,8 +1113,10 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,
 		g_cloudReflect[0], g_cloudReflect[1], g_cloudReflect[2], g_cloudReflect[3],
 		g_cloudReflect[4], g_cloudReflect[5], g_cloudReflect[6], g_cloudReflect[7],
+		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, 0.0f,
+		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 	};
-	static_assert(sizeof(data) <= 384, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 416, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }

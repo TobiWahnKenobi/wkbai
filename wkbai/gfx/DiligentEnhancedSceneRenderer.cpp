@@ -2180,11 +2180,16 @@ struct DiligentEnhancedSceneRenderer::Impl {
 		return out;
 	}
 	// This frame's lights of the emissive maps around (ShadowEnvironment::giLights): every
-	// drawn entity's emitters over the bounce map's square, the brightest first, binned into
-	// giLightGrid by the square their radius covers
+	// drawn entity's emitters over the lights' own square (lightOrigin, lightExtent), the
+	// brightest first, binned into giLightGrid by the square their radius covers. Unfaded: the
+	// shaders fade them by their distance from the point the camera looks at (NightLightFade),
+	// so a moving camera changes nothing here; all of it is worked out again only when the
+	// signature changes (the square, the entities with emitters there and where they stand, the
+	// light's strengths), else the frame keeps the last (a still town: a walk over its entities)
 	std::vector<float> uploadedLights;
 	std::vector<uint32_t> uploadedGrid;
 	IBuffer* uploadedTo = nullptr;
+	uint64_t placedSignature = 0;
 	void placeEmitterLights(Scene* scene, DiligentGfx::ShadowEnvironment& shadows, IDeviceContext* ctx) {
 		using Env = DiligentGfx::ShadowEnvironment;
 		const float night = g_environment.active ? 1.0f - g_environment.sun.daylight : 0.0f;
@@ -2204,7 +2209,39 @@ struct DiligentEnhancedSceneRenderer::Impl {
 		}
 		const float dayBright = (1.0f - night) * (1.0f - 0.65f * std::clamp(overcast, 0.0f, 1.0f));
 		const float alwaysShare = EMITTER_DAY_SHARE + (1.0f - EMITTER_DAY_SHARE) * (1.0f - dayBright);
-		const float ox = shadows.giMapOrigin[0], oz = shadows.giMapOrigin[1], ext = Env::GI_EXTENT;
+		const float ox = shadows.lightOrigin[0], oz = shadows.lightOrigin[1], ext = shadows.lightExtent;
+		// the signature (FNV-1a over the inputs below)
+		{
+			uint64_t h = 1469598103934665603ull;
+			auto mix = [&h](const void* p, size_t n) {
+				for (size_t i = 0; i < n; i++) {
+					h ^= ((const uint8_t*)p)[i];
+					h *= 1099511628211ull;
+				}
+			};
+			const float head[6] = { ox, oz, ext, alwaysShare, nightShare, strength };
+			mix(head, sizeof(head));
+			const bool refreshNeeded = uploadedTo != shadows.giLights.RawPtr();
+			mix(&refreshNeeded, sizeof(refreshNeeded));
+			for (const auto& it : scene->matInsts) {
+				if (it.second.list.empty())
+					continue;
+				StaticModel* model = it.first.second->getStaticModel();
+				if (emittersOf(model, it.first.first, scene->modelCache->getMaterial(it.first.first), scene).empty())
+					continue;
+				mix(&model, sizeof(model));
+				for (SceneEntity* ent : it.second.list) {
+					const Matrix& m = ent->transform;
+					if (m._41 < ox - 32 || m._41 > ox + ext + 32 || m._43 < oz - 32 || m._43 > oz + ext + 32)
+						continue;
+					const float at[6] = { m._41, m._42, m._43, m._11, m._13, m._22 };
+					mix(at, sizeof(at));
+				}
+			}
+			if (h == placedSignature)
+				return;
+			placedSignature = h;
+		}
 		struct Light { float v[12]; float lum; };
 		std::vector<Light> lights;
 		for (const auto& it : scene->matInsts) {

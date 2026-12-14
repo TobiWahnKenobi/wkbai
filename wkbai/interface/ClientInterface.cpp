@@ -1900,6 +1900,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::SliderFloat("Window light strength (Ultra)", &s.emissiveLightStrength, 0.0f, 3.0f, "%.2f");
 			ImGui::EndDisabled();
 			ImGui::EndDisabled();
+			ImGui::SliderFloat("Night light distance", &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
 		}
 		ImGui::Checkbox("Fires light their surroundings", &s.fireLights);
 		{
@@ -3893,6 +3894,16 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 		&& (!(HasUnitShadow(obj->blueprint) && g_renderSettings.characterShadows) || shapeShadow);
 	if (!onCam && forestModel)
 		onCam = true;
+	// a building just off the view whose windows, lamps or fires light the ground in it (Ultra's
+	// emitter lights reach 24 units at most): drawn, so that its light is there (it came on as the
+	// building entered the view, a pop at the screen's edge)
+	if (!onCam && obj->blueprint->bpClass == GAMEOBJCLASS_BUILDING && g_renderSettings.skyGI && g_renderSettings.dynamicGI >= 3) {
+		Vector3 camdir = client->camera.direction.normal();
+		Vector3 H = client->camera.position + camdir * camdir.dot(sphereCenter - client->camera.position);
+		Vector3 sphereEnd = sphereCenter + (H - sphereCenter).normal() * std::min(sphereRadius + 24.0f, (H - sphereCenter).len3());
+		ttpp = sphereEnd.transformScreenCoords(client->camera.sceneMatrix);
+		onCam = !(ttpp.x < -1 || ttpp.x > 1 || ttpp.y < -1 || ttpp.y > 1 || ttpp.z < -1 || ttpp.z > 1);
+	}
 	if (!onCam) {
 		const Vector3 sun = rtSun;
 		const float flat = std::sqrt(sun.x * sun.x + sun.z * sun.z);
@@ -7199,6 +7210,15 @@ void ClientInterface::iter()
 			std::vector<float>& lights = dgfx->shadows.fireLights;
 			lights.clear();
 			if (g_renderSettings.fireLights) {
+				// the night light distance (RenderSettings::nightLightDistance) around the point the
+				// camera looks at (as the shaders' LightFade): each light faded out over its last 30%
+				const Vector3 target = client->camera.position + client->camera.direction.normal() * (DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS * 0.7f);
+				const float reach = std::clamp(g_renderSettings.nightLightDistance, 100.0f, 600.0f);
+				auto reachFade = [&](const Vector3& at) {
+					const float dx = at.x - target.x, dz = at.z - target.z;
+					const float t = std::clamp((std::sqrt(dx * dx + dz * dz) - reach * 0.7f) / (reach * 0.3f), 0.0f, 1.0f);
+					return 1.0f - t * t * (3.0f - 2.0f * t);
+				};
 				struct Fire { Vector3 sum, emitters; float colour[3] = {}, alpha = 0, lowest = 1e9f; int count = 0; bool standing = false; };
 				std::map<std::pair<void*, uint32_t>, Fire> fires;
 				const float now = client->timeManager.currentTime;
@@ -7244,34 +7264,56 @@ void ClientInterface::iter()
 					float hue[3] = { f.colour[0] / f.alpha, f.colour[1] / f.alpha * (fireFx ? 0.55f : 0.7f), f.colour[2] / f.alpha * (fireFx ? 0.18f : 0.35f) };
 					const float peak = std::max({ hue[0], hue[1], hue[2], 1e-3f });
 					float strength = std::min(1.0f, f.alpha / 3.0f) * (fireFx ? 1.2f : 1.5f);
-					float reach = 12.0f + 12.0f * std::min(1.0f, f.count / 24.0f);
+					float lightReach = 12.0f + 12.0f * std::min(1.0f, f.count / 24.0f);
 					// Low and High fire: flickering with its flames; High: stronger and wider the more its
 					// building is damaged
 					// (a fire the weather is putting out: dimmer and nearer, as its flames shrink)
 					if (const float share = FireFx::ShareOf(key.second); share < 1.0f) {
 						strength *= 0.3f + 0.7f * share;
-						reach *= 0.6f + 0.4f * share;
+						lightReach *= 0.6f + 0.4f * share;
 					}
 					// (and its pool of light breathing with it)
 					if (fireFx) {
 						const float flicker = FireFx::Flicker(now, seed);
 						strength *= flicker;
-						reach *= 0.85f + 0.15f * flicker;
+						lightReach *= 0.85f + 0.15f * flicker;
 					}
 					if (FireFx::Level() >= FireFx::HIGH) {
 						const float damage = (FireFx::DamageOf(key.second) - 1.0f) / 0.6f;
 						strength *= 1.0f + 0.2f * damage;
-						reach *= 1.0f + 0.25f * damage;
+						lightReach *= 1.0f + 0.25f * damage;
 					}
-					std::array<float, 7> l = { at.x, at.y, at.z, reach,
+					strength *= reachFade(at);
+					if (strength <= 0.0f)
+						continue;
+					std::array<float, 7> l = { at.x, at.y, at.z, lightReach,
 						hue[0] / peak * strength, hue[1] / peak * strength, hue[2] / peak * strength };
 					list.push_back({ (at - client->camera.position).sqlen3(), l });
 				}
 				// at night (wkbai's day and night), the buildings' windows and torches, after the fires
-				AddNightLights(client, client->camera.position, list);
+				AddNightLights(client, client->camera.position, target, reach, list);
 				std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-				for (size_t i = 0; i < list.size() && i < (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS; i++)
-					lights.insert(lights.end(), list[i].second.begin(), list[i].second.end());
+				// The nearest MAX_FIRE_LIGHTS are kept: those near the cut fade out towards the
+				// distance of the first one left out (of the same kind: the fires come first), so
+				// that none comes or goes at once as the camera moves and the order changes
+				const size_t keep = (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS;
+				float cut = -1.0f;
+				bool cutNight = false;
+				if (list.size() > keep) {
+					cutNight = list[keep].first >= 1e7f;
+					cut = std::sqrt(list[keep].first - (cutNight ? 1e7f : 0.0f));
+				}
+				for (size_t i = 0; i < list.size() && i < keep; i++) {
+					std::array<float, 7> l = list[i].second;
+					const bool night = list[i].first >= 1e7f;
+					if (cut > 0.0f && night == cutNight) {
+						const float d = std::sqrt(list[i].first - (night ? 1e7f : 0.0f));
+						const float f = std::clamp((cut - d) / std::max(cut * 0.25f, 1.0f), 0.0f, 1.0f);
+						for (int c = 4; c < 7; c++)
+							l[c] *= f;
+					}
+					lights.insert(lights.end(), l.begin(), l.end());
+				}
 			}
 		}
 		// test runs: "benchmark": { ..., "particleTest": "<particle system>" } emits it 25 m in front
