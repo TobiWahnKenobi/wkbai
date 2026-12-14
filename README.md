@@ -46,7 +46,7 @@ The camera is not tied to the RTS view: it can come down to the ground, where th
 
 ### Graphics
 
-wkbai draws with [Diligent Engine](https://github.com/DiligentGraphics/DiligentCore) on **Direct3D 12 or Vulkan**. The *Original* settings look like the original game (its lighting, shadows, sky, fog and water, found by reverse engineering); everything below is optional, with its own setting.
+wkbai draws with [Diligent Engine](https://github.com/DiligentGraphics/DiligentCore) on **Direct3D 12 or Vulkan**. The *Original* settings look like the original game (its lighting, shadows, sky, fog and water, found by reverse engineering); everything below is optional, with its own setting. One **graphics quality** choice (Original, Low, Medium, High, Very high, Ultra) sets them together; the first start picks one for the graphics card, and an in-game **benchmark** suggests the highest that keeps 60 frames a second.
 
 - **HD models:** glTF replacements of the original models, loaded as overrides from a mod or the user folder, with team colours, emblems, smoke and blood-drip points, animation, parallax occlusion mapping and damage states (Damaged, Derelict, Ruined). A set of hand-built HD buildings is in the works (in its own repository). Accepted so far: the Arcanum, Armoury, Bank, Barracks, Black Mass, Blacksmith, Castle, Celestial Castle, Keep, Manor and Palace; the screenshots show only these.
 - **Lighting:** per-pixel PBR lighting of the models with GGX highlights, reflections (screen-space, and ray-traced at Ultra), sky light and **dynamic global illumination**: light bounced from the ground and the buildings, and at Ultra the light of lit windows, fires and lamps from the models' emissive maps.

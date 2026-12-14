@@ -40,6 +40,7 @@ TESTS = [
     'Wind:',
     'Help pages',
     'Waves by the wind',
+    'Graphics presets',
 ]
 
 

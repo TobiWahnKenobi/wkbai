@@ -11,6 +11,7 @@
 #include "../server.h"
 #include "../Environment.h"
 #include "../gfx/RenderSettings.h"
+#include "../gfx/GraphicsPresets.h"
 #include "../platform.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
@@ -98,6 +99,7 @@ static int s_benchmarkFrame = 0; // frames since the map was loaded
 double g_gpuFrameMs = -1.0;
 double g_giGpuMs = -1.0;
 int g_giEmitterLights = 0;
+double g_vramUsedMB = -1.0;
 
 bool BenchmarkCamera(Vector3& position, Vector3& orientation)
 {
@@ -225,6 +227,8 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	}
 	recorded.frameEnd();
 	static std::vector<float> gpuTimes, giTimes;
+	static double vramMax = -1.0;
+	vramMax = std::max(vramMax, g_vramUsedMB);
 	if (g_gpuFrameMs >= 0.0)
 		gpuTimes.push_back((float)g_gpuFrameMs);
 	if (g_giGpuMs >= 0.0)
@@ -243,6 +247,12 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	report["windowWidth"] = g_windowWidth;
 	report["windowHeight"] = g_windowHeight;
 	report["warmupFrames"] = warmup;
+	// the graphics quality the settings are (GraphicsPresets.h), the card, its memory in use
+	report["graphicsPreset"] = GraphicsPresetName(DetectGraphicsPreset(g_renderSettings, g_gpuInfo.rayTracing && bm->value("rayTracing", true)));
+	report["gpu"] = g_gpuInfo.name;
+	report["gpuRayTracing"] = g_gpuInfo.rayTracing;
+	if (vramMax >= 0.0)
+		report["vramMaxMB"] = vramMax;
 	{
 		// the shaders of the start and the map load: from the cache or compiled, and the time
 		const ShaderCache::Stats sc = ShaderCache::GetStats();

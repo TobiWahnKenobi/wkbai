@@ -37,6 +37,7 @@
 #include <thread>
 #include "../platform.h"
 #include "../util/FrameStats.h"
+#include "PlayerBenchmark.h"
 #include <tracy/Tracy.hpp>
 #include <algorithm>
 #include <cctype>
@@ -218,6 +219,9 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 	}
 	else if (request.action == "select_level")
 		selectSaveGame(request.arg);
+	// the Options screen's graphics benchmark (PlayerBenchmark.h): its scene, paused
+	else if (request.action == "graphics_benchmark")
+		PlayerBenchmark::Request();
 	else if (request.action == "slots") {
 		// "H;c1;t1|A:<AI General>;c3|A|E": per position human, an AI General (or a random one) or
 		// empty, then optionally ";c<colour>" and ";t<team>"
@@ -488,6 +492,12 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 	modeChosen = MODE_UNDEFINED;
 	if (FrontEnd* fe = FrontEnd::get())
 		fe->close();
+	// the graphics benchmark: its settings put back if it was left before the end; back to the
+	// Options screen's Quality page when it ended
+	PlayerBenchmark::Abort();
+	if (PlayerBenchmark::TakeReturnToOptions())
+		if (FrontEnd* fe = FrontEnd::get())
+			fe->open("options.preset");
 	if (leaveAction == "restart")
 		modeChosen = MODE_SINGLEPLAYER;
 	else if (leaveAction == "start") {
@@ -558,6 +568,20 @@ void QuickStartMenu::draw()
 			handleRequest({ "slots", "H;c1|A;c2|A;c3|E|E|E|E|E" });
 			handleRequest({ "campaign_play", test.value("profile", std::string()) + "|" + test.value("province", std::string()) });
 			handleRequest({ "start", test.value("level", std::string()) });
+		}
+	}
+
+	// the graphics benchmark asked for (Options > Graphics > Quality): its scene started
+	if (modeChosen == MODE_UNDEFINED && PlayerBenchmark::TakeRequest()) {
+		const std::string level = PlayerBenchmark::SceneLevel(savegames);
+		if (level.empty()) {
+			printf("PLAYERBENCH: no original level found for the scene\n");
+			PlayerBenchmark::Abort();
+		}
+		else {
+			printf("PLAYERBENCH scene: %s\n", level.c_str());
+			handleRequest({ "slots", "H;c1|A;c2" });
+			handleRequest({ "start", level });
 		}
 	}
 
@@ -1021,7 +1045,7 @@ void QuickStartMenu::launchGame()
 			// too (single player as well: the clock must not run from the morning while the
 			// screen loads; a lockstep game's steps go once every player has: Server::lockstepTick)
 			// (not a game held paused on purpose: the benchmark's, the map editor's)
-			if (replay.empty() && !server->lockNet && !(BenchmarkPaused() || editLevel))
+			if (replay.empty() && !server->lockNet && !(BenchmarkPaused() || editLevel || PlayerBenchmark::Active()))
 				server->waitForLoads();
 			else if (!server->lockNet)
 				server->localLoadPending = false;
@@ -1031,7 +1055,7 @@ void QuickStartMenu::launchGame()
 				for (const SrvGORef& ref : server->clientPlayerObjects)
 					if (ServerGameObject* player = ref.get())
 						server->snapCameraPosition(player, player->playerStartCameraPosition, player->playerStartCameraOrientation);
-			if (BenchmarkPaused() || editLevel)
+			if (BenchmarkPaused() || editLevel || PlayerBenchmark::Active())
 				server->timeManager.pause();
 			// a new level's setup is recorded too (a replay sets up the same game); a save game's
 			// recording starts from its snapshot

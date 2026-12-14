@@ -16772,6 +16772,7 @@ void Test_MapWaterObjects();
 void Test_MapWater();
 void Test_Tides();
 void Test_WindWaves();
+void Test_GraphicsPresets();
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -18629,6 +18630,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Duel, "Duel (a tool): WKB_DUEL=\"<type>:<n>:<type>:<n>[:orders|free]\" on open ground, the living and hit points every 10 s"},
 {Test_MapDataCache, "Map data cache: an entry's parts byte for byte (zeros packed), damaged or other keys a miss; the open sea and coasts from it the bytes made without it; FindFloodLand once per terrain as it stands"},
 {Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
+{Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 };
 
 void LaunchTest()

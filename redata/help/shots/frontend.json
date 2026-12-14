@@ -170,6 +170,13 @@
   ]
  },
  {
+  "name": "options-preset",
+  "what": "Options, Graphics > Quality: the graphics quality's buttons and the benchmark (menuTest open: options.preset)",
+  "menu": [
+   "options.preset"
+  ]
+ },
+ {
   "name": "options-view",
   "what": "Options, Graphics > View and fog (menuTest open: options.view)",
   "menu": [
