@@ -53,7 +53,7 @@ the game or on its own (`cmake -S relay -B build-relay`). It runs no game and ne
 game's files: it stores and forwards packets. One relay carries many games, each under a game id
 (the host may ask for one: wkconfig.json `spectatorRelayGame`; else the relay makes an 8-letter
 one). It listens on one UDP port, 1235 by default (the game's 1234 + 1). Settings: `relay.json`
-or `--port`, `--bind`, `--key`, `--config` (`--help` lists them). Without `--config` it reads
+or `--port`, `--bind`, `--key`, `--config` (`--help` lists them, and each relay.json setting with what it is, its range and its default from `NUMBER_SETTINGS`, so the list can't fall behind the settings). Without `--config` it reads
 `relay.json` from the working folder, or else from its own folder (`ExeDir`: a service or a
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
@@ -421,7 +421,10 @@ left"). It logs to its console: games registered and
 ended, spectators who come and go with their address, refusals, the spectators' chat, a status
 line a minute (an empty relay, no games and no connections, writes one and then one an hour). The
 status's kB sent and received are 64-bit totals: each status adds ENet's `totalSentData` and
-`totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0.
+`totalReceivedData` (32-bit bytes, which wrapped after 4 GB) and sets them back to 0. It also says
+what the relay keeps in all, and for each game its step and what it keeps (`Game::kept`: its map,
+mods and base, and of those the turns and held packets, `Game::stream`, that `maxGameMB` counts),
+so an operator sees a game near its limit before it ends.
 
 It stops on SIGINT and SIGTERM (`systemctl stop`), and on Windows also on Ctrl+Break, its console
 window closed, logging off and shutting down (`OnConsole`: those ended it at once, and its

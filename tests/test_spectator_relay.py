@@ -238,6 +238,12 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)
         self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
+        # (--help lists every relay.json setting, with its default)
+        help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
+        for key in ('key', 'bind', 'port', 'maxGames', 'maxSpectators', 'maxSpectatorsPerGame', 'connectionsPerAddress', 'maxMapMB',
+                    'maxModMB', 'maxGameMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
+            self.assertIn('"%s"' % key, help_text)
+        self.assertIn('default 256', help_text)
         print('\n  ' + out.strip().replace('\n', '\n  '))
 
     def test_relay_full(self):
