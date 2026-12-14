@@ -23,6 +23,7 @@ bool g_rayTracingBuffers = false;
 #include "../window.h"
 #include "../settings.h"
 #include "RenderSettings.h"
+#include "GraphicsPresets.h"
 #include "../Environment.h"
 #include "../util/util.h"
 #include "../Camera.h"
@@ -1750,6 +1751,21 @@ struct DiligentRenderer : DiligentGfx
 		CreateGIResources(this);
 		shadows.rayShadowsSupported = DiligentRayShadows::Supported(device);
 		g_rayTracingBuffers = shadows.rayShadowsSupported;
+		{
+			// the graphics card, for the first start's graphics quality (GraphicsPresets.h) and the
+			// Ultra tier's ray tracing
+			const GraphicsAdapterInfo& ai = device->GetAdapterInfo();
+			g_gpuInfo.known = true;
+			g_gpuInfo.name = ai.Description;
+			g_gpuInfo.vendorId = ai.VendorId;
+			g_gpuInfo.deviceId = ai.DeviceId;
+			g_gpuInfo.vramMB = ai.Memory.LocalMemory >> 20;
+			g_gpuInfo.type = ai.Type == ADAPTER_TYPE_DISCRETE ? GpuInfo::DISCRETE : ai.Type == ADAPTER_TYPE_INTEGRATED ? GpuInfo::INTEGRATED
+				: ai.Type == ADAPTER_TYPE_SOFTWARE ? GpuInfo::SOFTWARE : GpuInfo::UNKNOWN;
+			g_gpuInfo.rayTracing = shadows.rayShadowsSupported;
+			g_gpuInfo.tessellation = device->GetDeviceInfo().Features.Tessellation == DEVICE_FEATURE_STATE_ENABLED;
+			g_gpuInfo.backend = isVulkan ? "Vulkan" : "Direct3D 12";
+		}
 	}
 
 	void Reset() override
@@ -1981,6 +1997,7 @@ struct DiligentRenderer : DiligentGfx
 				if (SUCCEEDED(dxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info))) {
 					vram.budget = info.Budget;
 					vram.usage = info.CurrentUsage;
+					g_vramUsedMB = (double)(info.CurrentUsage >> 20);
 				}
 			}
 #endif

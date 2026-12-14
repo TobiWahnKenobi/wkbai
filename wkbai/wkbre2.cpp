@@ -30,6 +30,7 @@
 #include "imguiimpl.h"
 #include "gfx/bitmap.h"
 #include "gfx/RenderSettings.h"
+#include "gfx/GraphicsPresets.h"
 #include "mesh.h"
 #include "util/StriCompare.h"
 #include "MapFolder.h"
@@ -197,6 +198,9 @@ void LaunchQSM() {
 	gfx->Init();
 	SetRenderer(gfx);
 	ImGuiImpl_CreateFontsTexture(gfx);
+	// the first start: the graphics quality for this graphics card (GraphicsPresets.h)
+	ApplyFirstStartPreset();
+	ApplyBenchmarkPreset(); // (test runs: the benchmark's "preset")
 
 	// The menus (redata/FrontEndUI.lua), with the game's cursor
 	FrontEnd frontEnd{ gfx };

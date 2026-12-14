@@ -5,6 +5,7 @@
 #include "MenuOptions.h"
 #include "KeyBindings.h"
 #include "../gfx/RenderSettings.h"
+#include "../gfx/GraphicsPresets.h"
 #include "../gfx/UpscalerPlugin.h"
 #include "../Environment.h"
 #include "../settings.h"
@@ -90,6 +91,28 @@ namespace {
 	{
 		RenderSettings& rs = g_renderSettings;
 		std::vector<MenuOption> list;
+
+		// Graphics quality (GraphicsPresets.h): a tier sets the quality settings of the other
+		// graphics pages; any of them changed afterwards shows "Custom" (the value PRESET_COUNT).
+		// Choosing Custom (the last choice, as a menu button steps through them) is Original.
+		// (FrontEndUI.lua draws the Quality page itself: a button per tier, the benchmark.)
+		{
+			MenuOption o;
+			o.id = "graphicsPreset"; o.page = "preset"; o.label = "Graphics quality";
+			o.type = MenuOption::CHOICE;
+			for (int t = 0; t < PRESET_COUNT; t++)
+				o.choices.push_back(GraphicsPresetName(t));
+			o.choices.push_back(GraphicsPresetName(PRESET_CUSTOM));
+			o.get = [&rs]() {
+				const int t = DetectGraphicsPreset(rs, g_gpuInfo.rayTracing);
+				return (float)(t == PRESET_CUSTOM ? PRESET_COUNT : t);
+			};
+			o.set = [&rs](float v) {
+				const int t = (int)v;
+				ApplyGraphicsPreset(rs, t >= 0 && t < PRESET_COUNT ? t : PRESET_ORIGINAL, g_gpuInfo.rayTracing);
+			};
+			list.push_back(o);
+		}
 
 		// View and fog
 		list.push_back(toggle("wholeMapView", "view", "View distance: whole map", rs.farClipWholeMap));
@@ -698,6 +721,7 @@ const std::vector<MenuPage>& GetMenuPages()
 {
 	// the graphics in pages of their own, a row of tabs under the Graphics tab
 	static const std::vector<MenuPage> pages = {
+		{ "preset", "Quality", "Graphics" },
 		{ "view", "View and fog", "Graphics" },
 		{ "sky", "Sky and weather", "Graphics" },
 		{ "lighting", "Shadows and light", "Graphics" },

@@ -35,6 +35,8 @@ extern FrameStats g_frameStats;
 // Benchmark mode, enabled by the "benchmark" object in wkconfig.json:
 //   "benchmark": { "saveGame": "<file in Save_Games>", "warmupFrames": 120, "frames": 600,
 //                  "report": "benchmark.json" }
+// "preset": "<Original|Low|Medium|High|Very high|Ultra>" sets that graphics quality first (not
+// saved; GraphicsPresets.h ApplyBenchmarkPreset), "rayTracing": false as on a card without it
 // The game loads the save game, skips the warm-up frames (counted once the map is loaded),
 // records the frame times and writes the report, then quits. "frameBudgetMs" (default
 // 16.667) sets the budget the report is checked against. With "paused": true the game clock
@@ -48,6 +50,9 @@ extern double g_gpuFrameMs;
 extern double g_giGpuMs;
 // the Ultra GI's lights from the emissive maps in the last frame (DiligentEnhancedSceneRenderer)
 extern int g_giEmitterLights;
+// the graphics memory in use (DXGI's CurrentUsage, every 30 frames; Direct3D 12 only; < 0 unknown):
+// the report's vramMaxMB
+extern double g_vramUsedMB;
 
 bool BenchmarkEnabled();
 bool BenchmarkCamera(Vector3& position, Vector3& orientation);
