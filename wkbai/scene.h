@@ -47,6 +47,9 @@ struct SceneEntity {
 		// (bits 11-15: the wind group, the renderer's; bits 16-19: how far a burning tree has charred,
 		// 0-15, its colour that far towards SEFLAG_CHARRED's)
 		SEFLAG_SCORCH_SHIFT = 16,
+		// a ruin or an abandoned city's building (the Neutral Player's): no light out of its emissive
+		// maps' windows and fires, though its textures are the standing buildings' (bit 20)
+		SEFLAG_DARK = 1 << 20,
 	};
 };
 

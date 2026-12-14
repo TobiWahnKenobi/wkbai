@@ -443,7 +443,7 @@ struct VS_OUTPUT
 	// z: how much the surface faces up (the world normal's y, for the snow: also on an unlit,
 	// highlighted model, whose Norm is 0)
 	float3 Fallow : TEXCOORD3;
-	float3 Leaves : TEXCOORD4; // x 1: broadleaf (SEFLAG_LEAVES); y: the tree's own seed (from where it stands); z 1: a tree or bush (SEFLAG_WIND)
+	float4 Leaves : TEXCOORD4; // x 1: broadleaf (SEFLAG_LEAVES); y: the tree's own seed (from where it stands); z 1: a tree or bush (SEFLAG_WIND); w 1: dark (SEFLAG_DARK, a ruin: no emission)
 	// the owner's team colour (TeamColours: the instance flags' bits 24-26) and the emblem's UVs
 	// (Mesh::emblemUvs; outside 0..1 none), for the HD models' team materials (MaterialBuffer)
 	nointerpolation uint Team : TEXCOORD5;
@@ -501,7 +501,8 @@ VS_OUTPUT Shade(float3 Pos, float3 Normal, float2 Texcoord, float2 EmblemUV, flo
 	// (y: charred 1; a tree still burning, the way there, bits 16-19 / 15)
 	output.Fallow = float3((EntityFlags & 64) ? 1 : 0, (EntityFlags & 256) ? 1 : ((EntityFlags >> 16) & 15) / 15.0,
 		normalize(mul(float4(Normal * 2 - float3(1,1,1), 0), EntityTransform).xyz).y);
-	output.Leaves = float3((EntityFlags & 128) ? 1 : 0, frac(sin(dot(EntityTransform[3].xz, float2(12.9898, 78.233))) * 43758.5453), (EntityFlags & 1024) ? 1 : 0);
+	output.Leaves = float4((EntityFlags & 128) ? 1 : 0, frac(sin(dot(EntityTransform[3].xz, float2(12.9898, 78.233))) * 43758.5453), (EntityFlags & 1024) ? 1 : 0,
+		(EntityFlags & (1u << 20)) ? 1 : 0);
 	if (EntityFlags & 8) // SEFLAG_BLOCKED
 		output.Tint.rgb *= float3(1.0, 0.25, 0.25);
 	if (EntityFlags & 16) // SEFLAG_PLACEABLE
@@ -1152,6 +1153,9 @@ float3 WeatherAlbedo(VS_OUTPUT input, float3 albedo)
 // candle light stays orange)
 float3 Emission(VS_OUTPUT input)
 {
+	// (a ruin's windows and hearths are dark: SEFLAG_DARK)
+	if (input.Leaves.w > 0.5)
+		return float3(0, 0, 0);
 	float4 e = emissiveMap.SampleGrad(inpSampler, SurfUV, SurfDx, SurfDy);
 	float3 c = e.rgb * lerp(1, Material.w, e.a) / max(Grade.x, 0.35);
 	float lum = dot(c, float3(0.299, 0.587, 0.114));
@@ -2234,6 +2238,8 @@ struct DiligentEnhancedSceneRenderer::Impl {
 					const Matrix& m = ent->transform;
 					if (m._41 < ox - 32 || m._41 > ox + ext + 32 || m._43 < oz - 32 || m._43 > oz + ext + 32)
 						continue;
+					if (ent->flags & SceneEntity::SEFLAG_DARK)
+						continue;
 					const float at[6] = { m._41, m._42, m._43, m._11, m._13, m._22 };
 					mix(at, sizeof(at));
 				}
@@ -2254,6 +2260,8 @@ struct DiligentEnhancedSceneRenderer::Impl {
 			for (SceneEntity* ent : it.second.list) {
 				const Matrix& m = ent->transform;
 				if (m._41 < ox - 32 || m._41 > ox + ext + 32 || m._43 < oz - 32 || m._43 > oz + ext + 32)
+					continue;
+				if (ent->flags & SceneEntity::SEFLAG_DARK) // (a ruin: no light)
 					continue;
 				for (const Emitter& e : list) {
 					Light l;
@@ -3413,6 +3421,9 @@ void DiligentEnhancedSceneRenderer::render()
 			}
 			for (SceneEntity* ent : it.second.list) {
 				if (shadowPass && !(ent->flags & casterFlags))
+					continue;
+				// (a ruin gives off no light: SEFLAG_DARK)
+				if (mode == DRAW_GI_EMIT && (ent->flags & SceneEntity::SEFLAG_DARK))
 					continue;
 				if ((ent->flags & SceneEntity::SEFLAG_BARE) && !barkMaterial && (modelHasBark || (ent->flags & SceneEntity::SEFLAG_CHARRED)))
 					continue;

@@ -4017,6 +4017,18 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	};
 	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)) || CastsShadowAnyway(obj->blueprint))))
 		obj->sceneEntity.flags |= SceneEntity::SEFLAG_STATIC_SHADOW;
+	// the ruins and an abandoned city's buildings give off no light: the "Ruined <building>" props,
+	// the " Destroyed" versions and the Neutral Player's buildings (a fallen city's standing walls and
+	// towers). Their textures are the standing buildings', emissive maps and all (the user's play
+	// test 18 of 17.9, 2026-12-14: "Why do ruins and buildings throw light?")
+	{
+		const std::string& name = obj->blueprint->name;
+		const CommonGameObject* owner = remembered ? nullptr : obj->getPlayer();
+		const bool ruin = name.rfind("Ruined ", 0) == 0 || (name.size() > 10 && name.compare(name.size() - 10, 10, " Destroyed") == 0);
+		const bool abandoned = obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && owner && owner->blueprint && owner->blueprint->name == "Neutral Player";
+		if (ruin || abandoned)
+			obj->sceneEntity.flags |= SceneEntity::SEFLAG_DARK;
+	}
 	// the fields in winter (wkbai's seasons; they give no food then): bare soil
 	if (client->environmentActive && client->environmentSettings.seasons && client->environment.season == 3
 		&& obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
