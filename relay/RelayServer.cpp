@@ -328,8 +328,8 @@ struct Game {
 		n += mapOffer.size();
 		for (const Shared& p : mapParts)
 			n += p.size();
-		for (const auto& [index, files] : modFiles)
-			for (const Shared& f : files)
+		for (const auto& mod : modFiles)
+			for (const Shared& f : mod.second)
 				n += f.size();
 		return n;
 	}
@@ -509,8 +509,8 @@ struct RelayServer {
 	size_t spectatorCount() const
 	{
 		size_t n = 0;
-		for (const auto& [id, g] : games)
-			n += g->spectators.size();
+		for (const auto& game : games)
+			n += game.second->spectators.size();
 		return n;
 	}
 
@@ -560,10 +560,11 @@ struct RelayServer {
 			tick();
 		}
 		LOG("RELAY stopping");
-		for (auto& [peer, c] : conns) {
+		for (auto& conn : conns) {
+			Conn* c = conn.second.get();
 			if (c->role == Conn::SPEC && c->streaming)
 				c->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
-			enet_peer_disconnect_later(peer, 0);
+			enet_peer_disconnect_later(conn.first, 0);
 		}
 		enet_host_flush(enet);
 		const uint64_t until = Now() + 2000;
@@ -579,8 +580,8 @@ struct RelayServer {
 		switch (ev.type) {
 		case ENET_EVENT_TYPE_CONNECT: {
 			size_t same = 0;
-			for (const auto& [peer, c] : conns)
-				same += c->ip == ev.peer->address.host;
+			for (const auto& conn : conns)
+				same += conn.second->ip == ev.peer->address.host;
 			auto c = std::make_unique<Conn>();
 			c->peer = ev.peer;
 			c->ip = ev.peer->address.host;
@@ -1261,17 +1262,21 @@ struct RelayServer {
 	{
 		const uint64_t now = Now();
 		// hellos that never came
-		for (auto& [peer, c] : conns)
+		for (auto& conn : conns) {
+			Conn* c = conn.second.get();
 			if ((c->role == Conn::NEW || c->role == Conn::HOST_CHALLENGED || c->role == Conn::SPEC_CHALLENGED) && now - c->since > 10000 && c->since) {
 				c->since = 0;
 				LOG("RELAY %s said no hello in 10 s: dropped", c->address.c_str());
-				enet_peer_disconnect_later(peer, 0);
+				enet_peer_disconnect_later(conn.first, 0);
 			}
-		for (auto& [peer, c] : conns)
+		}
+		for (auto& conn : conns) {
+			Conn* c = conn.second.get();
 			if (c->refused && c->dropAt && now >= c->dropAt) {
 				c->dropAt = 0;
-				enet_peer_disconnect_later(peer, 0);
+				enet_peer_disconnect_later(conn.first, 0);
 			}
+		}
 		for (auto it = games.begin(); it != games.end();) {
 			Game& g = *it->second;
 			while (!g.held.empty() && g.held.front().first <= now) {
@@ -1343,18 +1348,20 @@ struct RelayServer {
 			receivedBytes += enet->totalReceivedData;
 			enet->totalSentData = enet->totalReceivedData = 0;
 			uint64_t kept = 0;
-			for (const auto& [id, g] : games)
-				kept += g->kept();
+			for (const auto& game : games)
+				kept += game.second->kept();
 			LOG("RELAY status: %zu games, %zu spectators, %zu connections, %llu kB sent, %llu kB received, %llu kB kept%s", games.size(), spectatorCount(),
 				conns.size(), (unsigned long long)(sentBytes / 1024), (unsigned long long)(receivedBytes / 1024), (unsigned long long)(kept / 1024),
 				idle ? " (the next in an hour, unless someone comes)" : "");
 			// (what each keeps: its map, mods and start, and the turns and held packets that may
 			// grow to maxGameMB)
-			for (const auto& [id, g] : games)
-				LOG("RELAY   game %s: %s, %zu spectators, step %u, %llu kB kept (%llu kB of turns and held of %llu MB)%s", id.c_str(),
+			for (const auto& game : games) {
+				const Game* g = game.second.get();
+				LOG("RELAY   game %s: %s, %zu spectators, step %u, %llu kB kept (%llu kB of turns and held of %llu MB)%s", game.first.c_str(),
 					ListingText(g->listing).c_str(), g->spectators.size(), g->lastTurn, (unsigned long long)(g->kept() / 1024),
 					(unsigned long long)(g->stream() / 1024), (unsigned long long)(config.maxGameBytes >> 20),
 					g->hostGone ? ", the host left" : !g->host ? ", the host away" : "");
+			}
 		}
 	}
 };
@@ -1441,7 +1448,9 @@ bool ReadConfig(const std::filesystem::path& path, Config& c, bool required)
 		LOG("RELAY %s is not JSON", name.c_str());
 		return false;
 	}
-	for (const auto& [key, value] : j.items()) {
+	for (const auto& item : j.items()) {
+		const std::string& key = item.key();
+		const nlohmann::json& value = item.value();
 		if (key == "bind" || key == "key") {
 			if (!value.is_string()) {
 				LOG("RELAY %s: \"%s\" must be a text", name.c_str(), key.c_str());
@@ -1524,9 +1533,9 @@ int main(int argc, char** argv)
 	}
 	Config config;
 	std::filesystem::path configPath;
-	for (const auto& [a, v] : args)
-		if (a == "--config")
-			configPath = std::filesystem::u8path(v);
+	for (const auto& arg : args)
+		if (arg.first == "--config")
+			configPath = std::filesystem::u8path(arg.second);
 	if (!configPath.empty()) {
 		if (!ReadConfig(configPath, config, true))
 			return 1;
@@ -1538,7 +1547,9 @@ int main(int argc, char** argv)
 		if (!ReadConfig(configPath, config, false))
 			return 1;
 	}
-	for (const auto& [a, v] : args) {
+	for (const auto& arg : args) {
+		const std::string& a = arg.first;
+		const std::string& v = arg.second;
 		if (a == "--bind") config.bind = v;
 		else if (a == "--key") config.key = v;
 		else
