@@ -45,6 +45,7 @@ void RenderSettings::load()
 	hdrLook = g_settings.value<bool>("hdrLook", def.hdrLook);
 	eyeAdaptation = g_settings.value<bool>("eyeAdaptation", def.eyeAdaptation);
 	vibrance = std::clamp(g_settings.value<float>("vibrance", def.vibrance), 0.0f, 1.0f);
+	filmicContrast = std::clamp(g_settings.value<float>("filmicContrast", def.filmicContrast), 0.0f, 2.0f);
 	sky = g_settings.value<bool>("sky", def.sky);
 	skyModel = std::clamp(g_settings.value<int>("skyModel", def.skyModel), 0, 1);
 	cloudShadows = g_settings.value<bool>("cloudShadows", def.cloudShadows);
@@ -186,6 +187,7 @@ void RenderSettings::save()
 	g_settings["hdrLook"] = hdrLook;
 	g_settings["eyeAdaptation"] = eyeAdaptation;
 	g_settings["vibrance"] = vibrance;
+	g_settings["filmicContrast"] = filmicContrast;
 	g_settings["sky"] = sky;
 	g_settings["skyModel"] = skyModel;
 	g_settings["cloudShadows"] = cloudShadows;

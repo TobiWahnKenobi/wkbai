@@ -123,7 +123,7 @@ cbuffer FogBuffer
 	float FogStartDist;
 	float FogEndDist;
 	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
-	float FogPadding;
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
@@ -317,27 +317,40 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 }
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
-// The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
-// at 1: a channel over 1 was cut off alone, so a bright colour lost its hue and its saturation
-// (a sunlit roof or a glint went yellow-white, a bright blue cyan-grey). Here the brightest
-// channel rolls off over a shoulder from 0.85 (slope 1 there, towards 1) and the others are
-// scaled with it, so the hue and the saturation stay; only far over white (a fire's heart, the
-// sun's glint) does the colour go on towards white, as on film. Off: the clipping as before.
-// (wkbai's own curve, no outside code.)
+// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
+// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
+// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
+// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
+// clipping as before. (wkbai's own curve, no outside code.)
+float LookCurve(float m, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
 float3 LookColour(float3 c)
 {
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
 	const float m = max(c.r, max(c.g, c.b));
-	const float K = 0.85;
-	if (m <= K)
-		return c;
-	const float x = m - K;
-	const float mm = K + x / (1 + x / (1 - K));
-	const float3 r = c * (mm / m);
-	const float w = saturate((m - 1.25) / 2.5);
-	return lerp(r, mm.xxx, w * w * 0.85);
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
 }
 
 float3 GradeColour(float3 c)
