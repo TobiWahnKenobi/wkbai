@@ -354,6 +354,25 @@ struct EnvironmentView {
 	// clocks that run with the water (seconds, wrapped at 3600): the rivers' (faster in a flood)
 	// and the waterfalls' (stopped when frozen), so a change of speed never jumps the patterns
 	float riverClock = 0.0f, fallClock = 0.0f;
+	// The air (EnvironmentView.cpp, the haze-fog-weather concept of 2026-12-14): how much light it
+	// takes on its way to the eye, by the weather, the humidity, the season, the wind, worked out
+	// every frame and eased (the renderers' AirFog, the sky's turbidity). Extinction in 1/m (one
+	// world unit a metre; visibility ~ 3.9 / beta): the haze layer (the air's aerosol, swollen by
+	// the humidity, and the falling rain and snow) with its scale height, and the low layer (the
+	// fog weather's, later the ground fog's) with its own. Look only: the sight ranges keep
+	// their own rule (NightSight, sightFactor).
+	struct Air {
+		bool on = false;
+		float rh = 0.6f;            // relative humidity, 0-1
+		float hazeBeta = 1e-4f;     // the haze layer at the ground (sea level), 1/m
+		float hazeHeight = 1200.0f; // its scale height, m
+		float lowBeta = 0.0f;       // the low layer at the ground, 1/m
+		float lowHeight = 90.0f;    // its scale height, m
+		// the sky's aerosol against the model's own (its Mie scattering and its scale height
+		// follow the haze; absorption: dust and smoke, per channel, of the scattering)
+		float mieScale = 1.0f;
+		float mieAbsorb[3] = { 0.1f, 0.1f, 0.1f };
+	} air;
 };
 extern EnvironmentView g_environment;
 // how much water the waterfalls carry (their look and their sound): 1 as the map has it (and

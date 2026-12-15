@@ -405,6 +405,63 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 1.2f * v.lightningFlash);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
+	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
+	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
+	// snow)? ... research what is needed to make the horizon look as realistically as possible").
+	// Visibility ~ 3.9 / extinction (Koschmieder): a normal clear day 25-40 km, the cleanest air
+	// after rain 60-100 km, summer haze 8-15 km, a heatwave's or a drought's dust less; the
+	// aerosol swells with the humidity, f(RH) = (1 - RH)^-0.45 (Zieger et al. 2013: x2.3 at 85%,
+	// x3.8 at 95%); rain takes 0.16 R^0.74 per km at R mm/h, snow much more for its water; the
+	// fog weather a low layer of 100-300 m visibility at the ground. A strong wind mixes the haze
+	// away. All of it eased: the weather's changes come over a minute or so, as the clouds'.
+	{
+		EnvironmentView::Air& a = v.air;
+		a.on = true;
+		const float rh = std::clamp(0.30f + 0.68f * v.humidity, 0.2f, 0.985f);
+		const int w = v.weather;
+		const float season = es.seasons ? v.yearFraction * 4.0f : 0.5f; // 0 spring .. 4 (a smooth year)
+		// summer's deeper, hazier air (most in midsummer), winter's clearer (cos over the year,
+		// 1 in midsummer: the year fraction's 0.375)
+		const float summer = 0.5f + 0.5f * std::cos((season - 1.5f) * 1.5707963f);
+		float dry = 0.07f + 0.06f * summer; // per km: 0.07 winter .. 0.13 summer
+		if (w == WEATHER_HEATWAVE) dry = 0.35f;
+		else if (w == WEATHER_DROUGHT) dry = 0.5f;
+		// washed air after rain under a clear or broken sky: the cleanest of all
+		if ((w == WEATHER_CLEAR || w == WEATHER_CLOUDY) && v.wetness > 0.2f)
+			dry *= 1.0f - 0.35f * std::clamp((v.wetness - 0.2f) / 0.5f, 0.0f, 1.0f);
+		const float wind = std::max(g_wind.speed, 0.0f);
+		dry /= 1.0f + 0.05f * std::max(wind - 3.0f, 0.0f);
+		const float swell = std::min(std::pow(1.0f - rh, -0.45f), 6.5f);
+		float haze = dry * swell;
+		// the falling rain (mm/h from what is drawn: light ~3, heavy ~25, a cloudburst ~40) and snow
+		// (the plain rain's 6 mm/h, a moderate rain: at the downpour's 30 it had veiled its clouds as
+		// heavily, the weather matrix of 2026-12-15)
+		const float rainRate = (w == WEATHER_HEAVY_RAIN ? 30.0f : w == WEATHER_THUNDERSTORM ? 42.0f : 6.0f) * std::pow(std::clamp(v.rainShown, 0.0f, 1.0f), 1.5f);
+		const float precip = (rainRate > 0.01f ? 0.16f * std::pow(rainRate, 0.74f) : 0.0f)
+			+ std::clamp(v.snowShown, 0.0f, 1.0f) * (w == WEATHER_BLIZZARD ? 14.0f : 2.5f);
+		// the fog weather: the low layer, 12 per km at its full strength (330 m)
+		const float low = std::clamp(v.fog, 0.0f, 1.0f) * 12.0f;
+		// the haze layer's depth: shallower in winter's inversions, deeper on a summer afternoon
+		const float hour = v.dayFraction * 24.0f;
+		const float afternoon = std::clamp(1.0f - std::abs(hour - 15.0f) / 6.0f, 0.0f, 1.0f);
+		const float height = (900.0f + 500.0f * summer) * (1.0f + 0.3f * afternoon * summer);
+		auto ease = [](float& x, float target) { x += (target - x) * 0.02f; };
+		ease(a.rh, rh);
+		ease(a.hazeBeta, (haze + precip) * 1e-3f);
+		ease(a.hazeHeight, height);
+		ease(a.lowBeta, low * 1e-3f);
+		a.lowHeight = 90.0f;
+		// the sky's aerosol: the haze against a normal clear day's (0.1 per km), dust and smoke
+		// absorbing (warm: the blue most), the swollen droplets not
+		ease(a.mieScale, std::clamp(haze / 0.10f, 0.5f, 8.0f));
+		const float dust = w == WEATHER_DROUGHT ? 1.0f : w == WEATHER_HEATWAVE ? 0.5f : 0.0f;
+		// (mineral dust's single-scattering albedo about 0.9, a little lower in the blue: as dark as
+		// 0.5 in the blue, the drought's sky had gone a dark slate with a brown-grey horizon, the
+		// weather matrix of 2026-12-15)
+		const float absorb[3] = { 0.1f + 0.04f * dust, 0.1f + 0.1f * dust, 0.1f + 0.22f * dust };
+		for (int c = 0; c < 3; c++)
+			ease(a.mieAbsorb[c], absorb[c] * (1.0f - 0.5f * std::clamp((rh - 0.7f) / 0.25f, 0.0f, 1.0f)));
+	}
 	// the land's look by the season, the rivers in floods, the frozen falls: slow changes (a few
 	// seconds to a minute), by the real time between frames
 	{
@@ -780,7 +837,11 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			// (three times as fast: its streaks three times as long and far off, at the near drops'
 			// speed they had crawled down the screen, the user's play test 12 of 17.9, 2026-12-05:
 			// "Upper Rain is much slower than lower rain")
-			if (!placeIn(i + 200000, time * 14.0f * 3.2f, 0.0f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 200000) || !inFront(p))
+			// (none within 20 units of the camera: a far drop there, outside the near box when it lies
+			// ahead of the camera, was drawn at its far width and length, a pale bar a few dozen
+			// pixels wide down the screen, the weather matrix of 2026-12-15)
+			if (!placeIn(i + 200000, time * 14.0f * 3.2f, 0.0f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 200000) || !inFront(p)
+				|| (p - camera.position).sqlen3() < 20.0f * 20.0f)
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float width = std::max(0.08f, dist * pixel * 0.75f);
@@ -808,7 +869,8 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const int farFlakes = (int)(2400 * share * farMore * std::min(1.0f, v.snowShown));
 		for (int i = 0; i < farFlakes; i++) {
 			Vector3 p;
-			if (!placeIn(i + 300000, time * 1.4f, 1.2f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 300000) || !inFront(p))
+			if (!placeIn(i + 300000, time * 1.4f, 1.2f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 300000) || !inFront(p)
+				|| (p - camera.position).sqlen3() < 20.0f * 20.0f) // (as the far drops)
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float s = std::max((0.2f + 0.15f * Hash(i + 4321)) * std::clamp(dist / 120.0f, 0.6f, 2.0f) * 0.75f, dist * pixel * 0.8f);

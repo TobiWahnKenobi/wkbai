@@ -6,6 +6,7 @@
 // drawn grouped by texture from one vertex buffer of the whole map, then lakes through
 // IRenderer. The packed normals/tangents are unpacked in the vertex shader.
 
+#include "AirFog.h"
 #include "DiligentEnhancedTerrainRenderer.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
@@ -136,6 +137,7 @@ cbuffer FogBuffer
 	float4 FarLand;   // its land's colour (0-1), the air's length over it (world units)
 	float4 FarArea;   // the playable area's width and depth, how far outside it the near ring ends, the far clip
 	float4 FarSun;    // the sun's direction (unit)
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
@@ -301,20 +303,7 @@ float AoMask(float4 pos)
 // fog follows the signed distance to the playable area's border (negative inside; the larger of x
 // and z, so that it follows the square band of the map's edge): it may start inside the playable
 // area and is opaque before the map mesh ends.
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
 // The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping

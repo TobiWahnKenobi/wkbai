@@ -16,6 +16,7 @@
 // The cascades of painted rivers are drawn first, as a film over the ground (PS_Cascade), with
 // the same foam and particles at their foot.
 
+#include "AirFog.h"
 #include "DiligentWaterfalls.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
@@ -848,6 +849,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
@@ -943,20 +949,7 @@ Texture2D sceneTexture;        // the frame behind the water (refraction, from H
 Texture2D<float> depthTexture; // its depth (soft particles)
 SamplerState sLinear;
 
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
 // each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
