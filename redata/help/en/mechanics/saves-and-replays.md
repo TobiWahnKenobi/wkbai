@@ -20,6 +20,7 @@ wkbai writes saves in the original's text format, and reads the original's saves
 
 - The AI's plan in progress restarts after loading (its towns, armies and orders stay).
 - Game text windows open at the moment of saving don't come back.
+- Units and buildings the game set doesn't have (a save from a map or mod made for another one) are left out, with everything inside them; the rest of the game loads.
 
 ## Recordings
 
