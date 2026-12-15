@@ -36,7 +36,7 @@ watch through the relay.
                         listing and list of mods, a line break in a name, 20000 turns for a
                         late spectator, a game that sends too much, JSON nested 100000 deep, a line break in a
                         version, thousands of 1-byte packets, the map's offer when they filled
-                        maxModMB, a full relay); the relay
+                        maxModMB, the map sent again by a host back from a drop, a full relay); the relay
                         answers each as it should and its log has no forged line
 
 Run: python tests/test_spectator_relay.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKBAI_RELAY_EXE
@@ -227,7 +227,7 @@ class SpectatorRelayTest(unittest.TestCase):
         if not PROBE_EXE.exists():
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
-        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept']
+        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)

@@ -344,8 +344,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 The stream's order holds when the host comes back: what every spectator gets first (`'e'`) goes
 at once only to spectators past their mods (one still mounting them gets it once, after); a host
 that takes its game back keeps `hasMap`, so a spectator who comes before the map's offer arrives
-again waits for the map instead of watching without it; and the spectators told to join again
-(the host's new start) are not started on the new one as they leave.
+again waits for the map instead of watching without it; the host back with the same offer
+(`mapAgain`: byte for byte, so the same map) keeps the parts the relay has and skips as many of
+those it sends again (`mapSkip`), so a spectator getting the map when the host's connection
+dropped gets the rest, not the map again from the start and the offer twice; and the spectators
+told to join again (the host's new start) are not started on the new one as they leave.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
@@ -421,9 +424,24 @@ twice, a map over `maxMapMB`, one mod asked for again and again, a 100 kB listin
 of mods, a line break in a name, 20000 turns for a spectator who comes later (all, in order, a
 turn sent again kept once), a game that sends past `maxGameMB`, JSON nested 100000 deep, a line
 break in a hello's game version, 2000 one-byte packets for every spectator, the map's offer
-after they filled `maxModMB`, a second host on a full relay. `test_protocol`
+after they filled `maxModMB`, the map sent again by a host back from a drop (its key's signature),
+a second host on a full relay. `test_protocol`
 (tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
-on a relay from before its fix.
+on a relay from before its fix. By hand, `wkbai-relay-probe <port> soak <games> <spectators a game>
+<seconds>` runs many games at once: each host sends a turn every 20 ms, the spectators come at
+different times, one a game leaves and comes back every 10 s, and each checks it has every turn
+from the start, in order.
+
+**Under load** (`soak`, 20 games of 20 spectators for 10 minutes, a spectator a game leaving and
+coming back every 10 s, 248 times in all): every spectator had every turn, in order; the relay
+used at most 33 MB and 15-50 % of a core (the relay from before, 22 MB: the shared packets below
+are kept). What failed at first was the soak's own client: one socket for 100 connections, whose
+256 kB buffer overflowed with the bursts to spectators who came back (a datagram dropped is sent
+again only after a round trip's wait, holding back all behind it); it now asks for 8 MB. The relay,
+one socket for all its hosts and spectators, asks for 4 MB each way (on Windows it gets them;
+Linux caps them at `net.core.rmem_max`/`wmem_max`, and the relay logs at start when it got less).
+A spectator who comes gets the turns as shared packets (`Turns::catchUp`), so slow spectators who
+came to a long game don't each hold a copy.
 
 ### What the relay stores
 
@@ -432,7 +450,10 @@ turns since. The turns are one string, one after another, with each one's step a
 begins (`Turns`, 8 bytes a turn beside its own 6 or more): a `std::map` of a string each was about
 90 bytes for an empty turn, 16 MB an hour of a game, and a game that asks for no snapshot (no
 spectator came late) keeps every turn from its start. 9 games of 20000 turns took the relay 16 MB,
-now 4 MB. What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
+now 4 MB. A spectator who comes gets them as `'K'` packets of up to 60000 bytes (`catchUp`): the
+full ones are kept and shared by all who come after, one ENet packet each as the map's parts
+are, and only the last is made for each; they count against `maxGameMB` with the turns. (A copy
+each: 200 slow spectators who came to a long game held 200 copies of its turns until sent.) What goes to many spectators (the `'e'` packets, the map's parts, the mods' files,
 the base, the game stream) is one ENet packet shared by all it is queued for (`Shared`: ENet
 counts who holds a packet, as `enet_host_broadcast` shares one, and the relay holds a count of its
 own while it keeps it), not a copy each: ten slow spectators who asked for a 30 MB map took the

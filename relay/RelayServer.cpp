@@ -39,6 +39,9 @@
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #endif
+#if !defined(_WIN32)
+#include <sys/socket.h>
+#endif
 
 #if WKBAI_RELAY_BUILDINFO
 #include "buildinfo.h"
@@ -163,6 +166,13 @@ constexpr uint64_t HELD_OVERHEAD = 64;
 class Turns {
 	std::string bytes;
 	std::vector<std::pair<uint32_t, uint32_t>> at; // (step, where its bytes begin: maxGameMB < 4 GB)
+	std::vector<Shared> batches; // (catchUp's full 'K' packets: the first batchedTurns turns)
+	size_t batchedTurns = 0, batchBytes = 0;
+	void dropBatches()
+	{
+		std::vector<Shared>().swap(batches);
+		batchedTurns = batchBytes = 0;
+	}
 public:
 	// a turn after the last one kept (the host sends them in step order; one sent again is kept
 	// once; none past 4 GB, though maxGameMB ends the game long before)
@@ -182,6 +192,7 @@ public:
 		const uint32_t from = first == at.end() ? (uint32_t)bytes.size() : first->second;
 		bytes.erase(0, from);
 		at.erase(at.begin(), first);
+		dropBatches();
 		for (auto& a : at)
 			a.second -= from;
 		bytes.shrink_to_fit();
@@ -189,16 +200,34 @@ public:
 	}
 	void clear()
 	{
+		dropBatches();
 		std::string().swap(bytes);
 		std::vector<std::pair<uint32_t, uint32_t>>().swap(at);
 	}
 	size_t size() const { return at.size(); }
-	size_t byteSize() const { return bytes.size() + at.size() * sizeof(at[0]); }
-	// each turn's bytes, in step order: f(const char*, size_t)
-	template <class F> void each(F f) const
+	size_t byteSize() const { return bytes.size() + at.size() * sizeof(at[0]) + batchBytes; }
+	// The turns for a spectator who comes, as 'K' packets of up to 60000 bytes: the full ones are
+	// kept and shared by all who come after (one ENet packet each, as the map's parts are), the
+	// last one is made for each. (A copy each: 200 spectators who came to a long game, the relay
+	// still sending them, held 200 copies of all its turns.) send(const Shared&); the turns sent.
+	template <class F> size_t catchUp(F send)
 	{
-		for (size_t i = 0; i < at.size(); i++)
-			f(bytes.data() + at[i].second, (i + 1 < at.size() ? at[i + 1].second : bytes.size()) - at[i].second);
+		std::string batch = Head(CLI_LOCKSTEP, 'K');
+		for (size_t i = batchedTurns; i < at.size(); i++) {
+			const size_t length = (i + 1 < at.size() ? at[i + 1].second : bytes.size()) - at[i].second;
+			if (batch.size() + length > 60000 && batch.size() > 2) {
+				batches.emplace_back(batch);
+				batchBytes += batch.size();
+				batchedTurns = i;
+				batch = Head(CLI_LOCKSTEP, 'K');
+			}
+			batch.append(bytes.data() + at[i].second, length);
+		}
+		for (const Shared& b : batches)
+			send(b);
+		if (batch.size() > 2)
+			send(Shared(batch));
+		return at.size();
 	}
 };
 
@@ -261,6 +290,10 @@ struct Game {
 	// maxMapBytes: a map larger is not kept, and a spectator who wants it is told so)
 	std::vector<Shared> extras, mapParts;
 	Shared mapOffer; // (the map's offer, the last 'e' a spectator gets)
+	// the host took the game back: its next offer may be the same (mapAgain); the parts it sends
+	// again that the relay has (mapSkip)
+	bool mapAgain = false;
+	size_t mapSkip = 0;
 	uint64_t extrasBytes = 0, mapBytes = 0; // (each packet at least KEPT_MIN: Kept())
 	bool hasMap = false, mapTooLarge = false;
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
@@ -433,7 +466,33 @@ struct RelayServer {
 #endif
 			return false;
 		}
+		// the socket's buffers 4 MB each (ENet's are 256 kB): one socket carries every host and
+		// spectator, and a burst (a map's parts, the turns for spectators who come) overflowed
+		// them; a datagram dropped there (ENet counts a send the full buffer refused as sent) is
+		// sent again only after a round trip's wait, holding back all behind it. (The system may
+		// give less: Linux caps it at net.core.rmem_max / wmem_max.)
+		enet_socket_set_option(enet->socket, ENET_SOCKOPT_RCVBUF, 4 << 20);
+		enet_socket_set_option(enet->socket, ENET_SOCKOPT_SNDBUF, 4 << 20);
+		// (what the system gave: ENet's get_option doesn't read these)
+		auto bufferSize = [&](int option) {
+			int v = 0;
+#if defined(_WIN32)
+			int length = sizeof(v);
+#else
+			socklen_t length = sizeof(v);
+#endif
+			return getsockopt(enet->socket, SOL_SOCKET, option, (char*)&v, &length) == 0 ? v : 0;
+		};
+		const int rcv = bufferSize(SO_RCVBUF), snd = bufferSize(SO_SNDBUF);
 		LOG("RELAY %s", Version().c_str());
+#if defined(__linux__)
+		const char* const allow = " (sysctl net.core.rmem_max=4194304 net.core.wmem_max=4194304 allows 4 MB)";
+#else
+		const char* const allow = "";
+#endif
+		if (rcv < (4 << 20) || snd < (4 << 20))
+			LOG("RELAY the system gave the socket %d kB to receive and %d kB to send, not 4 MB: with many spectators some of what it sends is "
+				"lost and sent again late%s", rcv / 1024, snd / 1024, allow);
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
 			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
@@ -744,12 +803,12 @@ struct RelayServer {
 			g.listing = KeptListing(j["listing"], g.listing);
 		g.extras.clear();
 		g.extrasBytes = 0;
-		g.mapOffer = Shared();
-		g.mapParts.clear();
-		g.mapBytes = 0;
-		// (hasMap stays: the same game's host sends its map's offer again, and a spectator who
-		// comes before it arrives still waits for the map, not watch without it)
-		g.mapTooLarge = false;
+		// (the map stays: the same game's host sends its offer and its parts again, from the
+		// first; the same offer keeps the parts the relay has and skips as many as it sends again,
+		// so a spectator getting the map isn't sent it again from the start. hasMap stays: a
+		// spectator who comes before the offer arrives again waits for the map, not watch
+		// without it)
+		g.mapAgain = true;
 		g.modFiles.clear();
 		g.modBytes = 0;
 		g.modsFull = false;
@@ -778,10 +837,20 @@ struct RelayServer {
 				// the map's offer: always kept (the last one alone, not counted): a spectator
 				// waits for the map once there is one, and the host sends its mods first, so
 				// at the limit the offer was the one dropped and spectators waited for ever
+				const bool same = g.mapAgain && !g.mapOffer.empty() && g.mapOffer.size() == packet.size()
+					&& memcmp(g.mapOffer.packet()->data, packet.packet()->data, packet.size()) == 0;
+				g.mapAgain = false;
+				if (same) {
+					// (the host back with the same map: what the relay has of it stays, the parts
+					// sent again skipped; a spectator has had this offer)
+					g.mapSkip = g.mapParts.size();
+					return;
+				}
 				g.mapOffer = packet;
 				g.hasMap = true;
 				g.mapParts.clear();
 				g.mapBytes = 0;
+				g.mapSkip = 0;
 				g.mapTooLarge = false;
 			}
 			else if (g.modsFull) {
@@ -803,6 +872,10 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'm') {
+			if (g.mapSkip) {
+				g.mapSkip--;
+				return;
+			}
 			if (g.mapTooLarge)
 				return;
 			if (g.mapBytes + Kept(data.size()) > config.maxMapBytes) {
@@ -1097,18 +1170,7 @@ struct RelayServer {
 		if (!g.baseFile.empty())
 			c.send(g.baseFile);
 		c.send(g.baseBegin);
-		std::string batch = Head(CLI_LOCKSTEP, 'K');
-		size_t sent = 0;
-		g.turns.each([&](const char* body, size_t length) {
-			if (batch.size() + length > 60000 && batch.size() > 2) {
-				c.send(batch);
-				batch = Head(CLI_LOCKSTEP, 'K');
-			}
-			batch.append(body, length);
-			sent++;
-		});
-		if (batch.size() > 2)
-			c.send(batch);
+		const size_t sent = g.turns.catchUp([&](const Shared& packet) { c.send(packet); });
 		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
 		// a fresh snapshot when this one is more than snapshotAgeSeconds (5 minutes) of turns old
 		// (the host makes one at most every relaySnapshotEvery minutes whatever is asked)

@@ -120,4 +120,6 @@ journalctl -u wkbai-relay -f
 
 It finds `relay.json` beside itself. `systemctl stop` tells the spectators the relay is shutting down and stops it within a few seconds; `journalctl -u wkbai-relay -f` follows what it writes. As its own user it can't open a port below 1024; for one, add `AmbientCapabilities=CAP_NET_BIND_SERVICE` under `[Service]`.
 
+The relay asks for 4 MB socket buffers, so that bursts to many spectators aren't lost; Linux gives at most `net.core.rmem_max` and `net.core.wmem_max` (often 208 kB), and the relay says so when it starts. To allow it, put `net.core.rmem_max = 4194304` and `net.core.wmem_max = 4194304` in `/etc/sysctl.d/90-wkbai-relay.conf` and run `sudo sysctl --system`.
+
 > wkbai: the spectator relay is wkbai's own.
