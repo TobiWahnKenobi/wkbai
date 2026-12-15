@@ -563,21 +563,23 @@ float3 LookPost(float3 c)
 }
 
 // The eye's adaptation (RenderSettings::eyeAdaptation): the scene's brightness on a grid of
-// 64 x 36 (4 taps in each cell), as the log of the luma, weighted towards the middle of the
-// screen (the sky over a low view counts less); read back on the CPU a few frames later
-// (DiligentPostProcess::sceneLuminance)
+// 64 x 36 (4 taps in each cell) over the whole frame, every cell alike: r the mean log of the
+// luma, g the share of taps near white (the brightest channel over 0.92), so the exposure can
+// hold back where much of the picture would clip; read back on the CPU a few frames later
+// (DiligentPostProcess::sceneLuminance). (Weighted towards the middle of the screen, a low view
+// with a dark forest or the grass in the middle raised the exposure and blew out the cloudy sky
+// above it: the user's play test 18, item L2, 2026-12-15.)
 float2 PS_Lum(VS_OUTPUT input) : SV_Target
 {
 	const float2 o = float2(0.25 / 64, 0.25 / 36);
-	float s = 0;
+	float s = 0, hot = 0;
 	[unroll] for (int i = 0; i < 4; i++) {
 		const float2 uv = input.Uv + float2((i & 1) ? o.x : -o.x, (i & 2) ? o.y : -o.y);
 		const float3 c = tColor.SampleLevel(sLinear, uv, 0).rgb;
 		s += log(max(dot(c, float3(0.299, 0.587, 0.114)), 0.02));
+		hot += max(c.r, max(c.g, c.b)) > 0.92 ? 1 : 0;
 	}
-	const float2 d = input.Uv * 2 - 1;
-	const float w = exp(-dot(d, d) * 0.8);
-	return float2(s * 0.25 * w, w);
+	return float2(s * 0.25, hot * 0.25);
 }
 
 float4 PS_Composite(VS_OUTPUT input) : SV_Target
@@ -849,7 +851,7 @@ struct DiligentPostProcess::Impl {
 	RefCntAutoPtr<IFence> lumFence;
 	Uint64 lumSignalled = 0, lumAt[3] = {};
 	int lumNext = 0;
-	float lumMean = 0.0f;
+	float lumMean = 0.0f, lumHot = 0.0f;
 	bool lumFresh = false;
 
 	RefCntAutoPtr<IShader> shader(SHADER_TYPE type, const char* entry)
@@ -1102,12 +1104,13 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->copySource = nullptr;
 }
 
-bool DiligentPostProcess::sceneLuminance(float& logMean)
+bool DiligentPostProcess::sceneLuminance(float& logMean, float& hotShare)
 {
 	if (!_impl->lumFresh)
 		return false;
 	_impl->lumFresh = false;
 	logMean = _impl->lumMean;
+	hotShare = _impl->lumHot;
 	return true;
 }
 
@@ -1395,17 +1398,18 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 			MappedTextureSubresource m;
 			ctx->MapTextureSubresource(_impl->lumStaging[i], 0, 0, MAP_READ, MAP_FLAG_DO_NOT_WAIT, nullptr, m);
 			if (m.pData) {
-				double s = 0, ws = 0;
+				double s = 0, hot = 0;
 				for (int y = 0; y < 36; y++) {
 					const float* row = (const float*)((const uint8_t*)m.pData + (size_t)y * m.Stride);
 					for (int x = 0; x < 64; x++) {
 						s += row[x * 2];
-						ws += row[x * 2 + 1];
+						hot += row[x * 2 + 1];
 					}
 				}
 				ctx->UnmapTextureSubresource(_impl->lumStaging[i], 0, 0);
-				if (ws > 0 && std::isfinite(s)) {
-					_impl->lumMean = (float)(s / ws);
+				if (std::isfinite(s)) {
+					_impl->lumMean = (float)(s / (64 * 36));
+					_impl->lumHot = (float)(hot / (64 * 36));
 					_impl->lumFresh = true;
 				}
 			}

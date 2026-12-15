@@ -474,9 +474,12 @@ float4 PS_Decal(DECAL_OUTPUT input) : SV_Target
 
 // The eye's adaptation (RenderSettings::eyeAdaptation, with the HDR look): the scene's exposure
 // (FogBuffer's Grade.x) times this, which follows the frame's measured brightness
-// (DiligentPostProcess::sceneLuminance, the weighted mean of the log of its graded luma) towards
-// EYE_KEY over a second and a half, within 0.85 to 1.15 (a narrow range: the grade and the day's
-// light stay the look's own), by day only: none with the true sun under 10 degrees, all of it
+// (DiligentPostProcess::sceneLuminance, the mean of the log of its graded luma over the whole
+// frame) towards EYE_KEY over a second and a half, within 0.85 to 1.15 (a narrow range: the grade
+// and the day's light stay the look's own), and never brighter than the highlights allow: with
+// more than 3% of the frame near white the exposure may rise less, with 20% it goes down to
+// 0.85, whatever the mean says (a low view over dark grass or a forest under a bright cloudy sky
+// had been raised and blew the sky out white: play test 18, item L2), by day only: none with the true sun under 10 degrees, all of it
 // over 20, so dawn, dusk and the night keep the physical sky's own adaptation (AtmExposure)
 // and the night's grade. A dark rainy day comes up a little, a glaring noon goes down a little.
 static float g_eyeExposure = 1.0f;
@@ -507,18 +510,22 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	const auto now = std::chrono::steady_clock::now();
 	const float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.25f);
 	last = now;
-	float logMean = 0.0f;
-	if (post && post->sceneLuminance(logMean)) {
+	float logMean = 0.0f, hot = 0.0f;
+	if (post && post->sceneLuminance(logMean, hot)) {
 		// (graded with the exposure of a few frames ago, about this one: it changes slowly)
 		const float base = logMean - std::log(g_eyeExposure);
-		const float want = std::clamp(std::log(EYE_KEY) - base, std::log(0.85f), std::log(1.15f));
+		// (the highlights' limit: from 1.15 with 3% near white to 0.85 with 20%)
+		const float hotLimit = std::log(1.15f) + (std::log(0.85f) - std::log(1.15f)) * smooth(0.03f, 0.20f, hot);
+		const float want = std::clamp(std::min(std::log(EYE_KEY) - base, hotLimit), std::log(0.85f), std::log(1.15f));
 		target = rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
-		lightTarget = smooth(0.17f, 0.30f, std::exp(base));
+		// (the filmic contrast less where much of the frame is near white: its steeper middle pushed
+		// a bright cloudy sky further into the shoulder)
+		lightTarget = smooth(0.17f, 0.30f, std::exp(base)) * (1.0f - 0.6f * smooth(0.05f, 0.30f, hot));
 		logged += dt;
 		if (log && logged > 1.0f) {
 			logged = 0.0f;
-			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), day %.2f, target %.3f, now %.3f, contrast light %.2f\n",
-				std::exp(logMean), std::exp(base), day, target, g_eyeExposure, g_lookLight);
+			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), near white %.3f, day %.2f, target %.3f, now %.3f, contrast light %.2f\n",
+				std::exp(logMean), std::exp(base), hot, day, target, g_eyeExposure, g_lookLight);
 		}
 	}
 	if (!s.measureLuminance) {

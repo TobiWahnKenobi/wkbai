@@ -110,9 +110,9 @@ struct DiligentPostProcess {
 	// projection: the camera's (row vectors, D3D style: z_clip = z P33 + P43, w = z)
 	void apply(Diligent::IDeviceContext* ctx, Diligent::ITextureView* backBufferRTV, const Matrix& projection, const Settings& settings);
 	// the eye's adaptation: the latest measured scene brightness (Settings::measureLuminance),
-	// the weighted mean of the log of the graded luma, a few frames old; false when there is
-	// no new one since the last call
-	bool sceneLuminance(float& logMean);
+	// the mean of the log of the graded luma over the whole frame and the share of it near white,
+	// a few frames old; false when there is no new one since the last call
+	bool sceneLuminance(float& logMean, float& hotShare);
 
 private:
 	struct Impl;
