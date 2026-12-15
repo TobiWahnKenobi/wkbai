@@ -1,6 +1,6 @@
 ---
 title: Shadows and light
-ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/ssao#ambient-occlusion, option/fireQuality#fire]
+ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/nightLightDistance#night-light-distance, option/airFog#weather-haze-air-fog, option/ssao#ambient-occlusion, option/fireQuality#fire]
 order: 30
 ---
 
@@ -90,6 +90,12 @@ With Bounced light at Ultra: how strong the light from windows, fires and lamps 
 ## Night light distance
 
 How far from the point you look at the light of windows, lamps, torches and fires reaches, 100 to 600, default 240. The lights shine at full strength out to 70% of it and fade out towards it, so they come and go smoothly as you move. Further costs a little more with Bounced light at Ultra.
+
+## Weather haze (air fog)
+
+On (the default): the haze in the distance follows the weather. Dry, clear air after rain lets you see far; a humid or hot summer day is hazier; rain, snow and drizzle close the view in, heavy rain and a blizzard most; a drought's dust makes the air warm and hazy; and on a misty morning the fog lies low in the valleys. The far clouds and the far land fade into the same haze, which takes the sky's colour in each direction, brighter towards the sun. The sky itself gets milkier in hazy air. Off: the fog as before, the same distance in any weather. Has no effect when Fog off or Own fog distances is on.
+
+- **Cost:** very small.
 
 ## Ambient occlusion
 

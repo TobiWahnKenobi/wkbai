@@ -9,6 +9,7 @@
 // the horizon it is all fog. Here the cube is looked up per pixel with the same projection, and
 // the fog follows the rows' values, interpolated in between as the original's vertex fog is.
 
+#include "AirFog.h"
 #include "DiligentSkyRenderer.h"
 #include "ShaderCache.h"
 #include <chrono>
@@ -27,6 +28,7 @@
 #include <iterator>
 #include <string>
 #include <vector>
+#include <future>
 
 using namespace Diligent;
 
@@ -59,7 +61,9 @@ cbuffer FogBuffer
 	float4 FarLand;   // its land's colour (0-1), the air's length over it (world units)
 	float4 FarArea;   // the playable area's width and depth, how far outside it the near ring ends, the far clip
 	float4 FarSun;    // the sun's direction (unit)
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
 // dawn and dusk the physical sky's own horizon there, warm and bright towards the low sun,
@@ -147,6 +151,10 @@ float3 FarGroundColour(float3 rd, float t)
 	}
 	// (the glint through the air's depth as through the fog: a quarter of it taken)
 	float air = 1 - exp(-t / max(FarLand.w, 1));
+	// with the air's fog (AirFog.h) at least its haze over that length: a humid or rainy day's far
+	// land gone in it, a clear day's horizon line as it was
+	if (AirInfo.x != 0)
+		air = 1 - (1 - air) * exp(-AirDepth(FogCamera.xyz, FogCamera.xyz + rd * min(t, 1e7), min(t, 1e7)));
 	sFarGroundGlint *= 1 - 0.25 * air;
 	return lerp(c, hz, air) + sFarGroundGlint;
 }
@@ -226,6 +234,10 @@ cbuffer SkyBuffer
 	// and the water per tile over the map (ShadowEnvironment::giAlbedo, cloudWater): their corner
 	// x, z, 1 / width, 1 / depth in world units
 	float4 SkyGround;
+	// the air's aerosol (EnvironmentView::Air, AtmAir): x its Mie against the model's own, y 1 /
+	// its scale height (km); SkyAirExt: its extinction per channel against its scattering
+	float4 SkyAir;
+	float4 SkyAirExt;
 };
 Texture2D cloudGround;        // the terrain's colour from above, mips (the GI's albedo map)
 Texture2D<float> cloudWaterTex; // how much of a tile is under water, mips
@@ -553,8 +565,20 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 	float3 cloud = lerp(haze * 0.72, lit, 0.6 - 0.25 * cc * cWeather.y);
 	// the air over them: the clouds' relief and the sky's gaps fade with the distance
 	float contrast = exp(-t / 60000);
+	// and with the air's fog (AirFog.h) its depth to them as well: in rain or a humid haze the far
+	// clouds go into the same haze as the far land under them (the far mountains had stood out
+	// paler than the dark deck behind them in rain, the weather matrix of 2026-12-15)
+	const float airT = AirInfo.x != 0 ? exp(-AirDepth(ro, ro + rd * min(t, 1e6), min(t, 1e6))) : 1;
+	contrast *= airT;
 	float3 c = lerp(haze, cloud, saturate(cc * 1.3) * contrast);
 	float a = hazeCover * lerp(1, saturate(cc * 1.5), contrast);
+	// (and the sky's gaps behind them veiled by the same air: the clear blue had shown through
+	// a snowfall's veiled clouds, the weather matrix of 2026-12-15)
+	// (by the weather's share of the air alone, AirInfo.z: the clear sky's own haze is in the
+	// physical sky already)
+	const float veil = (1 - airT) * AirInfo.z;
+	c = (c * a + haze * (1 - a) * veil) / max(a + (1 - a) * veil, 1e-4);
+	a = a + (1 - a) * veil;
 	return float4(c * a, 1 - a);
 }
 
@@ -862,18 +886,38 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / 0.32)) / lum;
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
-	// veiled their pink and blue in grey)
+	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's
+	// noon sun is as low, and the clear sky's blue had veiled a snowfall's deck, the weather
+	// matrix of 2026-12-15)
 	float3 haze = FogTintDir(rd);
 	if (away > 0 && dot(skyThere, 1) > 1e-5) {
 		const float3 L = float3(0.3, 0.59, 0.11);
 		float3 skyTint = clamp(skyThere / max(dot(skyThere, L), 1e-4), 0, 2.5);
-		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y));
+		const float veiled = AirInfo.x != 0 ? AirInfo.z : 0; // (none of it from a third of the full fall: a light snow had still been blue)
+		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y) * (1 - saturate(veiled * 3)));
 	}
 	// (into the far clouds, FarClouds, as the clouds beyond the march are drawn)
 	float4 farC = FarClouds(ro, rd, haze, hazeCover);
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
-	return float4(light * fade + farRgb * far, lerp(1, T, fade) * (1 - far));
+	float3 rgb = light * fade + farRgb * far;
+	float trans = lerp(1, T, fade) * (1 - far);
+	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
+	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
+	// (AirInfo.z: rain, snow, fog; the clear sky's own haze is in the physical sky). Fading the
+	// near clouds out instead had left the clear blue in a snowfall, and the far mountains paler
+	// than the dark deck behind them in rain (the weather matrix of 2026-12-15)
+	if (AirInfo.x != 0) {
+		// (a quarter of the deck's relief kept through a downpour: all of it gone, the sky was one
+		// flat grey; the gaps veiled at least 85% by falling rain or snow overhead too: at half the
+		// clear blue had still shown through a harsh winter's thin snow cloud)
+		const float airT = max(exp(-AirDepth(ro, ro + rd * t0, t0)), 0.25);
+		const float gap = max(1 - airT, 0.85) * AirInfo.z;
+		const float cov = 1 - trans;
+		rgb = rgb * airT + haze * ((1 - airT) * cov + gap * (1 - cov));
+		trans *= 1 - gap;
+	}
+	return float4(rgb, trans);
 }
 
 // The high clouds above the cumulus layer, as thin textured layers (cheap: a few dozen samples
@@ -1276,6 +1320,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 static const float ATM_EARTH = 6360, ATM_TOP = 6420;
 static const float3 ATM_RAYLEIGH = float3(5.8e-3, 13.5e-3, 33.1e-3);
 static const float ATM_MIE = 21e-3;
+// the air's aerosol (SkyAir: its Mie against the model's own, 1 / its scale height in km;
+// SkyAirExt: its extinction per channel against its scattering, 1.1 as before; AtmAir on the CPU)
+float3 MieExt() { return ATM_MIE * SkyAir.x * SkyAirExt.rgb; }
 // ozone's absorption (its Chappuis band: orange and red), in a layer round 25 km: the deep blue
 // overhead at sunset and in the twilight (Hulburt 1953: ozone, not Rayleigh, makes most of the
 // twilight's blue). Red at the screen's red, about 610 nm, near the band's peak at 603 nm, half
@@ -1363,7 +1410,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		float ds = len * (u1 * u1 - u0 * u0);
 		float3 p = o + rd * (len * (u0 * u0 + u1 * u1) * 0.5);
 		float h = length(p) - ATM_EARTH;
-		float dR = exp(-h / 8) * ds, dM = exp(-h / 1.2) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
+		float dR = exp(-h / 8) * ds, dM = exp(-h * SkyAir.y) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
 		odR += dR;
 		odM += dM;
 		odO += dO;
@@ -1372,7 +1419,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		if (physical) {
 			float2 uv = float2(h / (ATM_TOP - ATM_EARTH), dot(p, sun) / (h + ATM_EARTH) * 0.5 + 0.5);
 			float3 psi = atmMultiScatter.SampleLevel(skySampler, uv, 0).rgb;
-			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * dM) * exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
+			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * SkyAir.x * dM) * exp(-(ATM_RAYLEIGH * odR + MieExt() * odM + ATM_OZONE * odO));
 		}
 		// the earth's shadow: no sunlight where the ground stands between the air and the sun
 		// (after sunset the shadow rises opposite it, the pink band of the lit air above)
@@ -1383,10 +1430,10 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		[unroll] for (int j = 0; j < 4; j++) {
 			float hl = length(p + sun * ((j + 0.5) * dl)) - ATM_EARTH;
 			lR += exp(-hl / 8) * dl;
-			lM += exp(-hl / 1.2) * dl;
+			lM += exp(-hl * SkyAir.y) * dl;
 			lO += physical ? OzoneDensity(hl) * dl : 0;
 		}
-		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + ATM_MIE * 1.1 * (odM + lM) + ATM_OZONE * (odO + lO)));
+		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + MieExt() * (odM + lM) + ATM_OZONE * (odO + lO)));
 		sumR += dR * att;
 		sumM += dM * att;
 	}
@@ -1404,7 +1451,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	float pR = 0.0596831 * (1 + mu * mu);
 	float pM = 0.1193662 * (1 + mu * mu) * (0.045 * (1 - 0.83 * 0.83) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
 		+ 0.011 * (1 - 0.97 * 0.97) / ((2 + 0.97 * 0.97) * pow(1 + 0.97 * 0.97 - 2 * 0.97 * mu, 1.5)));
-	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * pM;
+	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * SkyAir.x * pM;
 	float3 c = cR + cM;
 	// (the Physical model: the light scattered more than once, isotropic, and the eye's
 	// adaptation; they replace the hand-tuned twilight blue and dawn glow of 2026-11-09, which
@@ -1413,7 +1460,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		const float exposure = AtmExposure(sun.y);
 		c = (cR + 20 * sumMs) * exposure + cM * min(exposure, 1.2);
 	}
-	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
+	float3 trans = exp(-(ATM_RAYLEIGH * odR + MieExt() * odM + ATM_OZONE * odO));
 	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
 	// by day a blinding core round the disc and a strong glow a few degrees out (the bloom spreads
 	// it): the sun had been a plain white disc no brighter than the lit cloud tops at noon, "midday
@@ -1523,13 +1570,7 @@ float3 NightAir(float3 rd)
 // The scene's fog on the ground beyond at t along rd (as the terrain's FogAmount)
 float GroundFog(float3 rd, float t)
 {
-	float3 p = FogCamera.xyz + rd * min(t, 1e7);
-	float distanceFog = saturate((t - FogStartDist) / (FogEndDist - FogStartDist));
-	float2 outside = max(-p.xz, p.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - p.y) / max(t, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
+	return FogAmount(FogCamera.xyz + rd * min(t, 1e7), min(t, 1e7)); // (AirFog.h: the scene's own)
 }
 
 float4 PS(VS_OUTPUT input) : SV_Target
@@ -1677,17 +1718,26 @@ static float AtmTopCpu(const Vector3& o, const Vector3& v)
 // 1 / (1 - f), f the share of light scattered again (the higher orders as a geometric series).
 // The air doesn't change, so once for the run (about 0.1 s, at the first level); rgba, a 0.
 static const int ATM_MS_N = 32;
-static const float* AtmMultiScatterLut()
+// The air's aerosol for the sky model (EnvironmentView::Air: the haze by the weather, the
+// humidity, the season): its Mie scattering against the model's own, 1 / its scale height (km),
+// its extinction per channel against its scattering (1.1: as the model had it; dust and smoke
+// more, the blue most). The table, the CPU sky and the shader (SkyAir) all take it; s_atmAirGen
+// counts its changes (the CPU caches work out again).
+static float smoothBand(float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); }
+struct AtmAir { float mie = 1.0f, invH = 1.0f / 1.2f, ext[3] = { 1.1f, 1.1f, 1.1f }; };
+static AtmAir s_atmAir;
+static int s_atmAirGen = 0;
+static std::vector<float> BuildAtmMultiScatterLut(AtmAir a)
 {
-	static const std::vector<float> lut = [] {
+	{
 		const auto t0 = std::chrono::steady_clock::now();
 		const float* OZONE = ATM_OZONE_PHYSICAL;
 		// (r, m: the Rayleigh and Mie densities there, for the scattering)
 		auto extinction = [&](float h, float e[3], float* r = nullptr, float* m = nullptr) {
 			h = std::max(h, 0.0f);
-			const float dr = std::exp(-h / 8), dm = std::exp(-h / 1.2f), o = AtmOzone(h);
+			const float dr = std::exp(-h / 8), dm = std::exp(-h * a.invH), o = AtmOzone(h);
 			for (int c = 0; c < 3; c++)
-				e[c] = ATM_RAY[c] * dr + ATM_MIE_S * 1.1f * dm + OZONE[c] * o;
+				e[c] = ATM_RAY[c] * dr + ATM_MIE_S * a.mie * a.ext[c] * dm + OZONE[c] * o;
 			if (r) *r = dr;
 			if (m) *m = dm;
 		};
@@ -1749,7 +1799,7 @@ static const float* AtmMultiScatterLut()
 						extinction(hq, e, &sr, &sm);
 						sunAt(hq, q.dot(s) / r, ts);
 						for (int c = 0; c < 3; c++) {
-							const float sc = ATM_RAY[c] * sr + ATM_MIE_S * sm;
+							const float sc = ATM_RAY[c] * sr + ATM_MIE_S * a.mie * sm;
 							const float step = std::exp(-e[c] * dt);
 							const float integ = sc * (1 - step) / std::max(e[c], 1e-9f); // (over the step, exactly)
 							second[c] += T[c] * integ * ts[c] / (4 * PI_F);
@@ -1773,11 +1823,21 @@ static const float* AtmMultiScatterLut()
 				}
 			}
 		const float* g = &out[(ATM_MS_N - 1) * 4]; // (the ground, the sun overhead)
-		printf("Sky: the multiple scattering's table in %.1f ms (at the ground, the sun overhead: %.4f %.4f %.4f)\n",
-			std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count(), g[0], g[1], g[2]);
+		static int told = 0;
+		if (told++ < 3)
+			printf("Sky: the multiple scattering's table in %.1f ms (Mie x%.2f, its height %.2f km; at the ground, the sun overhead: %.4f %.4f %.4f)\n",
+				std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count(), a.mie, 1.0f / a.invH, g[0], g[1], g[2]);
 		return out;
-	}();
-	return lut.data();
+	}
+}
+// the table in use (the shader's atmMultiScatter; built for the air at first use, then again in
+// the background as the air changes, DiligentSkyRenderer::update)
+static std::vector<float> s_msLut;
+static const float* AtmMultiScatterLut()
+{
+	if (s_msLut.empty())
+		s_msLut = BuildAtmMultiScatterLut(s_atmAir);
+	return s_msLut.data();
 }
 
 // the table at a height (km) and the sun's cosine to the zenith there, as the shader samples it
@@ -1823,11 +1883,11 @@ static void SunTransmittanceCpu(const Vector3& sun, float out[3])
 		const float ds = len * (u1 * u1 - u0 * u0);
 		const float h = (o + d * (len * (u0 * u0 + u1 * u1) * 0.5f)).len3() - EARTH;
 		odR += std::exp(-h / 8) * ds;
-		odM += std::exp(-h / 1.2f) * ds;
+		odM += std::exp(-h * s_atmAir.invH) * ds;
 		odO += std::max(0.0f, 1 - std::abs(h - 25) / 15) * ds;
 	}
 	for (int i = 0; i < 3; i++)
-		out[i] = std::exp(-(RAY[i] * odR + MIE * 1.1f * odM + OZONE[i] * odO));
+		out[i] = std::exp(-(RAY[i] * odR + MIE * s_atmAir.mie * s_atmAir.ext[i] * odM + OZONE[i] * odO));
 }
 
 // The physical sky's colour towards d (unit, y up) with the sun towards sun: PhysicalSky of the
@@ -1847,7 +1907,7 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3],
 		const float ds = len * (u1 * u1 - u0 * u0);
 		const Vector3 p = o + d * (len * (u0 * u0 + u1 * u1) * 0.5f);
 		const float h = p.len3() - EARTH;
-		const float dR = std::exp(-h / 8) * ds, dM = std::exp(-h / 1.2f) * ds;
+		const float dR = std::exp(-h / 8) * ds, dM = std::exp(-h * s_atmAir.invH) * ds;
 		odR += dR;
 		odM += dM;
 		odO += physical ? AtmOzone(h) * ds : 0.0f;
@@ -1855,7 +1915,7 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3],
 			float psi[3];
 			AtmMultiScatterAt(h, p.dot(sun) / (h + EARTH), psi);
 			for (int c = 0; c < 3; c++)
-				sumMs[c] += psi[c] * (RAY[c] * dR + MIE * dM) * std::exp(-(RAY[c] * odR + MIE * 1.1f * odM + OZONE[c] * odO));
+				sumMs[c] += psi[c] * (RAY[c] * dR + MIE * s_atmAir.mie * dM) * std::exp(-(RAY[c] * odR + MIE * s_atmAir.mie * s_atmAir.ext[c] * odM + OZONE[c] * odO));
 		}
 		const float b = p.dot(sun), cc = p.dot(p) - EARTH * EARTH;
 		if (physical && b < 0 && b * b > cc)
@@ -1865,11 +1925,11 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3],
 		for (int j = 0; j < 4; j++) {
 			const float hl = (p + sun * ((j + 0.5f) * dl)).len3() - EARTH;
 			lR += std::exp(-hl / 8) * dl;
-			lM += std::exp(-hl / 1.2f) * dl;
+			lM += std::exp(-hl * s_atmAir.invH) * dl;
 			lO += physical ? AtmOzone(hl) * dl : 0.0f;
 		}
 		for (int c = 0; c < 3; c++) {
-			const float att = std::exp(-(RAY[c] * (odR + lR) + MIE * 1.1f * (odM + lM) + OZONE[c] * (odO + lO)));
+			const float att = std::exp(-(RAY[c] * (odR + lR) + MIE * s_atmAir.mie * s_atmAir.ext[c] * (odM + lM) + OZONE[c] * (odO + lO)));
 			sumR[c] += dR * att;
 			sumM[c] += dM * att;
 		}
@@ -1880,7 +1940,7 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3],
 	const float exposure = physical ? AtmExposureCpu(sun.y) : 1.0f;
 	float lin[3];
 	for (int c = 0; c < 3; c++) {
-		lin[c] = 20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM + sumMs[c]) * exposure * 1.2f;
+		lin[c] = 20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * s_atmAir.mie * pM + sumMs[c]) * exposure * 1.2f;
 		out[c] = 1 - std::exp(-lin[c]);
 	}
 	// the HDR look: the shader's SkyTone (the hue kept; the haze along the horizon and the
@@ -1904,6 +1964,11 @@ struct DiligentSkyRenderer::Impl {
 	bool boxLightValid = false;
 	Vector3 physicalSun = Vector3(0, -2, 0); // the sun the physical sky light was worked out for
 	float physicalCover = -1; // and the cloud cover
+	// the air's generation each CPU cache was worked out for (s_atmAirGen), and the multiple
+	// scattering's table being built in the background for the air (its generation; the uploaded's)
+	int physicalAirGen = -1, tintAirGen = -1, reflAirGen = -1;
+	std::future<std::vector<float>> msJob;
+	int msJobGen = 0, msBuiltGen = 0;
 	int physicalModel = -1; // and RenderSettings::skyModel
 	// the haze's tint (ShadowEnvironment::fogTint) as worked out for this true sun and cover
 	Vector3 tintSun = Vector3(0, -2, 0);
@@ -2004,7 +2069,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 
 	BufferDesc cbDesc;
 	cbDesc.Name = "Sky camera";
-	cbDesc.Size = 208;
+	cbDesc.Size = 240;
 	cbDesc.BindFlags = BIND_UNIFORM_BUFFER;
 	cbDesc.Usage = USAGE_DYNAMIC;
 	cbDesc.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -2031,7 +2096,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		td.Width = td.Height = ATM_MS_N;
 		td.Format = TEX_FORMAT_RGBA32_FLOAT;
 		td.BindFlags = BIND_SHADER_RESOURCE;
-		td.Usage = USAGE_IMMUTABLE;
+		td.Usage = USAGE_DEFAULT; // (built again as the air changes)
 		TextureSubResData sub(AtmMultiScatterLut(), ATM_MS_N * 4 * sizeof(float));
 		TextureData data(&sub, 1);
 		device->CreateTexture(td, &data, &_impl->multiScatter);
@@ -2195,12 +2260,51 @@ void DiligentSkyRenderer::render()
 	// worked out again when the sun moves; else the sky box's
 	auto& env = _impl->dgfx->shadows;
 	env.physicalSky = clouds;
+	// The air's aerosol for the sky (AtmAir) from the weather's (EnvironmentView::Air, with the
+	// air's fog on): the sky as hazy as the fog, milky in humid air, warm in dust; the CPU's
+	// caches work out again when it changes by a few percent, the multiple scattering's table is
+	// built anew in the background (about 0.1 s) and uploaded when ready
+	{
+		AtmAir want;
+		const auto& a = g_environment.air;
+		if (a.on && g_renderSettings.airFog) {
+			want.mie = std::clamp(a.mieScale, 0.5f, 3.5f); // (5: the whole sky a dull grey-teal in a drought's dust)
+			want.invH = 1000.0f / std::max(a.hazeHeight, 300.0f);
+			for (int c = 0; c < 3; c++)
+				want.ext[c] = 1.0f + std::clamp(a.mieAbsorb[c], 0.0f, 1.5f);
+		}
+		bool differs = std::abs(want.mie / s_atmAir.mie - 1.0f) > 0.03f || std::abs(want.invH / s_atmAir.invH - 1.0f) > 0.03f;
+		for (int c = 0; c < 3; c++)
+			differs |= std::abs(want.ext[c] - s_atmAir.ext[c]) > 0.02f;
+		if (differs) {
+			s_atmAir = want;
+			s_atmAirGen++;
+		}
+		if (_impl->msJob.valid() && _impl->msJob.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+			s_msLut = _impl->msJob.get();
+			_impl->msBuiltGen = _impl->msJobGen;
+			TextureSubResData sub(s_msLut.data(), ATM_MS_N * 4 * sizeof(float));
+			ctx->UpdateTexture(_impl->multiScatter, 0, 0, Box{ 0, (Uint32)ATM_MS_N, 0, (Uint32)ATM_MS_N }, sub,
+				RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			// (the CPU's sky with the new table too; built for an air since changed: again)
+			if (_impl->msJobGen == s_atmAirGen) {
+				s_atmAirGen++;
+				_impl->msBuiltGen = s_atmAirGen;
+			}
+		}
+		if (!_impl->msJob.valid() && _impl->msBuiltGen != s_atmAirGen) {
+			_impl->msJobGen = s_atmAirGen;
+			_impl->msJob = std::async(std::launch::async, BuildAtmMultiScatterLut, s_atmAir);
+		}
+	}
 	if (clouds) {
 		Vector3 sun = env.sunDirection;
 		sun = sun.sqlen3() > 0.01f ? sun.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
 		const float cover = std::clamp(std::max(env.cloudPreset.cover, env.cloudPreset.storm * 0.85f), 0.0f, 1.0f); // a storm: as dark as an overcast
-		if ((sun - _impl->physicalSun).sqlen3() > 1e-6f || std::abs(cover - _impl->physicalCover) > 0.01f || _impl->physicalModel != g_renderSettings.skyModel) {
+		if ((sun - _impl->physicalSun).sqlen3() > 1e-6f || std::abs(cover - _impl->physicalCover) > 0.01f || _impl->physicalModel != g_renderSettings.skyModel
+			|| _impl->physicalAirGen != s_atmAirGen) {
 			_impl->physicalModel = g_renderSettings.skyModel;
+			_impl->physicalAirGen = s_atmAirGen;
 			_impl->physicalSun = sun;
 			_impl->physicalCover = cover;
 			float up[3] = {}, horizon[3] = {}, below[3] = {}, c[3];
@@ -2271,7 +2375,9 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook) {
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook
+				|| _impl->tintAirGen != s_atmAirGen) {
+				_impl->tintAirGen = s_atmAirGen;
 				_impl->tintSun = sunTrue;
 				_impl->tintLook = g_renderSettings.hdrLook;
 				_impl->tintCover = cover;
@@ -2384,7 +2490,8 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0)) {
+			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
+			_impl->reflAirGen = s_atmAirGen;
 			const auto t0 = std::chrono::steady_clock::now();
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
@@ -2436,8 +2543,19 @@ void DiligentSkyRenderer::render()
 				// (the haze's darkening only half: the cloud shader's deck stays lit, a red and pink
 				// one away from the low sun too, multiply scattered)
 				const float sd = std::max(d.dot(sunTrue), 0.0f), fwd = 0.6f + 0.4f * sd * sd + 0.3f * std::pow(sd, 8.0f);
+				// under a closed deck the low sky darker than overhead (the CIE standard overcast
+				// sky: (1 + 2 sin(elevation)) / 3 of the zenith's; here toward 0.62 at the horizon,
+				// the haze under the deck lit by it too), brighter again over snow; broken cloud as
+				// it was (with the air's fog on: the haze-fog-weather concept, 2026-12-14). Towards a
+				// low sun a thinner deck stays bright (the watery patch round it, the bright edge of
+				// the deck: the CIE law is a thick deck's, the sun's place unknown); a storm's or a
+				// heavy deck dark all round (the user's point, 2026-12-14)
+				const float thin = 1.0f - std::clamp(std::max(p.storm, p.density - 0.6f), 0.0f, 1.0f);
+				const float towardSun = std::pow(sd, 4.0f) * thin;
+				const float overcastLow = (g_renderSettings.airFog && ev.air.on) ? (1.0f - 0.38f * smoothBand(0.6f, 1.0f, cover) * (1.0f - std::clamp(d.y * 4.0f, 0.0f, 1.0f)) * (1.0f - towardSun))
+					* (1.0f + 0.35f * std::clamp(ev.snowCover, 0.0f, 1.0f) * (1.0f - std::clamp(d.y * 4.0f, 0.0f, 1.0f))) : 1.0f;
 				for (int i = 0; i < 3; i++) {
-					const float cloud = ((l + v[i]) * 0.45f + cloudSun[i] * fwd * 0.8f) * (0.5f + 0.5f * k);
+					const float cloud = ((l + v[i]) * 0.45f + cloudSun[i] * fwd * 0.8f) * (0.5f + 0.5f * k) * overcastLow;
 					v[i] = std::clamp(v[i] + (cloud - v[i]) * grey * cover, 0.0f, 1.0f);
 				}
 				v[3] = 0.0f;
@@ -2483,6 +2601,62 @@ void DiligentSkyRenderer::render()
 			const float pale[3] = { 0.9f, 0.97f, 1.08f }, w = 0.6f * (1.0f - night);
 			for (int i = 0; i < 3; i++)
 				env.hazeColour[i] = std::clamp(sky[i] + (l * pale[i] - sky[i]) * w, 0.0f, 1.0f);
+			// With the air's fog, in rain the haze is the rain's grey under the deck: no blue in it
+			// and darker the heavier the rain (a snowfall's stays light). The low sky's light-blue
+			// grey had turned a downpour into a bright mist, the deck washed out with it (the
+			// weather matrix of 2026-12-15; the user: heavy rain and a storm dark grey)
+			const bool airHaze = g_renderSettings.airFog && g_environment.air.on;
+			// (by how thick the air is: a downpour's full, a moderate rain's about half)
+			const float rainGrey = airHaze ? std::clamp(g_environment.rainShown, 0.0f, 1.0f) * std::clamp(g_environment.air.hazeBeta * 1000.0f / 2.5f, 0.0f, 1.0f) : 0.0f;
+			// (a snowfall's as grey, not darker: the clear sky's blue had shown in it, the low sky's
+			// colour the haze takes, and the falling snow veiled the deck in sky blue)
+			// (the grey by how much rain or snow is falling alone, not by the air's thickness as well:
+			// a light snowfall's thin air had left the haze half sky blue)
+			float grey = 0.0f;
+			if (airHaze) {
+				const float sn = g_environment.snowShown > g_environment.rainShown ? g_environment.snowShown : g_environment.rainShown;
+				grey = sn < 0.0f ? 0.0f : sn > 1.0f ? 1.0f : sn; // (std::max/clamp here: the compiler's C1001)
+			}
+			const float nightNow = night;
+			auto rainy = [grey, rainGrey, nightNow](float* c) {
+				if (grey <= 0.0f)
+					return;
+				const float y = 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2];
+				const float dim = 1.0f - 0.38f * rainGrey * (1.0f - nightNow);
+				for (int i = 0; i < 3; i++)
+					c[i] = (c[i] + (y - c[i]) * 0.9f * grey) * dim;
+			};
+			rainy(env.hazeColour);
+			// With the air's fog (AirFog.h) the haze's colour by the bearing all day (FogTintDir):
+			// the same sky 4 degrees up, by the bearing (brighter towards the sun, the clouds' light
+			// where they are), into the dawn's and dusk's own table (the physical sky 2 degrees up,
+			// the sunrise's orange) as the sun goes low. The haze had been one colour all round by
+			// day (the user's play test 18 of 17.9, 2026-12-14). The sun's disc in it only at dawn
+			// and dusk, as before.
+			if (airHaze) {
+				const float dusk = env.fogTint[3];
+				for (int k = 0; k < 32; k++) {
+					// (the reflections' 16 bearings at 4 degrees, the same angle convention)
+					const int b0 = (k >> 1) & 15, b1 = (b0 + 1) & 15;
+					const float f = (k & 1) ? 0.5f : 0.0f;
+					float* h = env.fogHorizon[k];
+					for (int i = 0; i < 3; i++) {
+						const float v = m.reflSky[b0][i] + (m.reflSky[b1][i] - m.reflSky[b0][i]) * f;
+						const float lv = 0.3f * m.reflSky[b0][0] + 0.59f * m.reflSky[b0][1] + 0.11f * m.reflSky[b0][2];
+						const float day = std::clamp(v + (lv * pale[i] - v) * w, 0.0f, 1.0f);
+						h[i] = day + ((dusk > 0.0f ? _impl->horizon[k][i] : day) - day) * dusk;
+					}
+					rainy(h);
+					h[3] = 0.0f;
+				}
+				for (int i = 0; i < 3; i++)
+					env.fogSunColour[i] *= dusk;
+				const Vector3 st = ev.active ? ev.sunWorld : env.sunDirection.normal();
+				env.fogTint[0] = st.x;
+				env.fogTint[1] = st.y;
+				env.fogTint[2] = st.z;
+				env.fogTint[3] = 1.0f;
+			}
 		}
 		// the ground below the horizon: the sky light's (the box's below or the horizon's half),
 		// as dark as the night's ambient
@@ -2508,7 +2682,7 @@ void DiligentSkyRenderer::render()
 	}
 	const float screenHeight = (float)_impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc().Height;
 	const bool physicalModel = clouds && g_renderSettings.skyModel >= 1;
-	const float data[52] = {
+	const float data[60] = {
 		forward.x, forward.y, forward.z, tanY * cam.aspect,
 		right.x, right.y, right.z, tanY,
 		up.x, up.y, up.z, screenHeight,
@@ -2524,8 +2698,10 @@ void DiligentSkyRenderer::render()
 		ev.starZ.x, ev.starZ.y, ev.starZ.z, 0,
 		overcast[0], overcast[1], overcast[2], overcast[3],
 		env.giAlbedoRegion[0], env.giAlbedoRegion[1], env.giAlbedoRegion[2], env.giAlbedoRegion[3],
+		s_atmAir.mie, s_atmAir.invH, 0, 0,
+		s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0,
 	};
-	static_assert(sizeof(data) == 208, "the sky buffer's size");
+	static_assert(sizeof(data) == 240, "the sky buffer's size");
 	memcpy(f, data, sizeof(data));
 	ctx->UnmapBuffer(_impl->skyBuffer, MAP_WRITE);
 

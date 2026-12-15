@@ -1901,6 +1901,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::EndDisabled();
 			ImGui::EndDisabled();
 			ImGui::SliderFloat("Night light distance", &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
+			ImGui::Checkbox("Weather haze (air fog)", &s.airFog);
 		}
 		ImGui::Checkbox("Fires light their surroundings", &s.fireLights);
 		{

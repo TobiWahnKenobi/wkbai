@@ -2,6 +2,7 @@
 // (C) 2021 AdrienTD
 // Licensed under the GNU General Public License 3
 
+#include "AirFog.h"
 #include "DiligentRayShadows.h"
 #include "Forest.h"
 #include "TreeWind.h"
@@ -205,22 +206,19 @@ cbuffer FogBuffer
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
+	float4 LightMasks;
+	float4 FogSun;
+	float4 FogSunColour;
+	float4 FogHorizon[32];
+	float4 FogSky[50];
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 struct VS_OUTPUT
 {

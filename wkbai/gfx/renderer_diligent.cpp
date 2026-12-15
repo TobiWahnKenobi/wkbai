@@ -8,6 +8,7 @@
 // on first use; every pipeline shares one resource signature, so each texture has its own
 // shader resource binding that works with all of them.
 
+#include "AirFog.h"
 #include "renderer_diligent.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
@@ -141,6 +142,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 float3 FogTintDir(float3 d)
@@ -176,20 +182,7 @@ float3 FogTint(float3 worldPos)
 // fog follows the signed distance to the playable area's border (negative inside; the larger of x
 // and z, so that it follows the square band of the map's edge): it may start inside the playable
 // area and is opaque before the map mesh ends.
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
 // The HDR look (RenderSettings::hdrLook), on the graded colour instead of clipping each channel
@@ -339,6 +332,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
@@ -385,20 +383,7 @@ Texture2D<float> sceneDepth;
 Texture2D bandTexture;
 SamplerState bandSampler;
 
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 struct DECAL_OUTPUT
 {
@@ -1513,8 +1498,15 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] = 1e9f;
 			cc[5] = 2e9f;
 		}
-		// wkbai's weather: fog nearer (Environment.h; 1 without)
-		if (!g_renderSettings.fogOff && g_environment.fogDistance < 1.0f) {
+		// The air's fog (AirFog.h, EnvironmentView::Air): the haze and the weather's fog by their
+		// extinction through height layers; the original's linear fog then only a guard over the
+		// last stretch before the far clip, so nothing is cut off unfogged. Not with the user's own
+		// fog distances or the fog off, nor without wkbai's weather (as before then).
+		const bool air = g_environment.air.on && g_renderSettings.airFog && !g_renderSettings.fogCustom && !g_renderSettings.fogOff;
+		if (air)
+			cc[4] = fogEnd * 0.85f;
+		// wkbai's weather: fog nearer (Environment.h; 1 without; with the air its extinction instead)
+		if (!air && !g_renderSettings.fogOff && g_environment.fogDistance < 1.0f) {
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
 		}
@@ -1554,6 +1546,18 @@ struct DiligentRenderer : DiligentGfx
 		cc[374] = sun.z;
 		// (w: the far land's ground pictures, RenderSettings::farLandTextures)
 		cc[375] = g_renderSettings.farLandTextures ? 1.0f : 0.0f;
+		// the air (AirFog.h's AirHaze, AirInfo)
+		const auto& a = g_environment.air;
+		cc[376] = air ? a.hazeBeta : 0.0f;
+		cc[377] = 1.0f / std::max(a.hazeHeight, 10.0f);
+		cc[378] = air ? a.lowBeta : 0.0f;
+		cc[379] = 1.0f / std::max(a.lowHeight, 1.0f);
+		cc[380] = air ? 1.0f : 0.0f;
+		cc[381] = farGround[3] != 0.0f ? farGround[0] : 0.0f; // the layers' base: the far ground's level (the sea), else 0
+		// (how much of the air is the weather's veil, rain, snow or fog, not the clear sky's haze the
+		// physical sky has itself: the sky's gaps behind the far clouds veiled by that much, FarClouds)
+		cc[382] = air ? std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f) : 0.0f;
+		cc[383] = 0.0f;
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
 	}
 
@@ -1706,7 +1710,7 @@ struct DiligentRenderer : DiligentGfx
 			ferr("Diligent: could not create the resource signature.");
 
 		transformBuffer = createBuffer("Transform", 64, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
-		fogBuffer = createBuffer("Fog", 1504, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
+		fogBuffer = createBuffer("Fog", 1536, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
 		vertexRing.capacity = 2 << 20;
 		vertexRing.buf = createBuffer("Vertex stream", vertexRing.capacity, BIND_VERTEX_BUFFER, USAGE_DYNAMIC);
 		indexRing.capacity = 512 << 10;

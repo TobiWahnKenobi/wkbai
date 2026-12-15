@@ -82,6 +82,7 @@ void RenderSettings::load()
 	dynamicGI = std::clamp(g_settings.value<int>("dynamicGI", def.dynamicGI), 0, 3);
 	dynamicGIStrength = std::clamp(g_settings.value<float>("dynamicGIStrength", def.dynamicGIStrength), 0.0f, 3.0f);
 	emissiveLightStrength = std::clamp(g_settings.value<float>("emissiveLightStrength", def.emissiveLightStrength), 0.0f, 3.0f);
+	airFog = g_settings.value<bool>("airFog", def.airFog);
 	nightLightDistance = std::clamp(g_settings.value<float>("nightLightDistance", def.nightLightDistance), 100.0f, 600.0f);
 	dynamicClouds = std::clamp(g_settings.value<int>("dynamicClouds", def.dynamicClouds), 0, 3);
 	cloudQuality = std::clamp(g_settings.value<int>("cloudQuality", def.cloudQuality), 0, 3);
@@ -211,6 +212,7 @@ void RenderSettings::save()
 	g_settings["dynamicGIStrength"] = dynamicGIStrength;
 	g_settings["emissiveLightStrength"] = emissiveLightStrength;
 	g_settings["nightLightDistance"] = nightLightDistance;
+	g_settings["airFog"] = airFog;
 	g_settings["dynamicClouds"] = dynamicClouds;
 	g_settings["cloudQuality"] = cloudQuality;
 	g_settings["cloudDetail"] = cloudDetail;

@@ -241,6 +241,10 @@ struct RenderSettings {
 	// windows', lamps' and torches' light (Ultra's emitter lights, the window pools, the
 	// buildings' night lights) at full strength out to 70% of it, faded out at it
 	float nightLightDistance = 240.0f;
+	// the air's fog (AirFog.h): the haze, the rain's and snow's veil and the fog weather by their
+	// extinction through height layers, following the weather, the humidity, the season (wkbai's
+	// weather on); off: the original's linear fog, nearer in bad weather, as before
+	bool airFog = true;
 	// dynamic clouds (enhanced renderers on Diligent): 0 the original's (sky_shadow_map.pcx
 	// scrolling over the ground), 1 a cloud field drifting with the wind whose shadows follow the
 	// sun, 2 with light shafts through the air between the shadows, 3 with the clouds themselves
