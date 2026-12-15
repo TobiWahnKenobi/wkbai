@@ -22,7 +22,7 @@ SRC = Path(__file__).resolve().parent.parent / 'wkbai'
 SIM_FILES = [
     'server.cpp', 'ServerLockstep.cpp', 'ServerEnvironment.cpp', 'ServerDiplomacy.cpp', 'ServerChronicle.cpp',
     'ServerSave.cpp', 'Order.cpp', 'MovementController.cpp', 'FormationController.cpp', 'Trajectory.cpp',
-    'Pathfinding.h', 'StampdownPlan.cpp', 'TimeManager.cpp', 'PeasantLodging.cpp', 'Naval.cpp', 'Wind.cpp',
+    'Pathfinding.h', 'NNSearch.cpp', 'StampdownPlan.cpp', 'TimeManager.cpp', 'PeasantLodging.cpp', 'Naval.cpp', 'Wind.cpp',
     'AIController.cpp', 'AIAdvanced.cpp', 'AIWeather.cpp', 'Ministries.cpp', 'MinistryDiplomacy.cpp',
     'MinistryEconomy.cpp', 'MinistryIntelligence.cpp', 'MinistryTactics.cpp', 'MinistryWar.cpp',
     'gameset/actions.cpp', 'gameset/finder.cpp', 'gameset/position.cpp', 'gameset/values.cpp',

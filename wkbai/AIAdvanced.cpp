@@ -1632,6 +1632,20 @@ struct LuaAIState {
 };
 
 namespace {
+	// a place or radius from a script: finite, within a million metres (NaN or a huge number cast to a
+	// tile or cell index differs between x86 and ARM, and indexed outside the grids)
+	bool LuaPlace(float x, float z)
+	{
+		return std::isfinite(x) && std::isfinite(z) && std::fabs(x) < 1e6f && std::fabs(z) < 1e6f;
+	}
+	bool LuaRadius(float& r)
+	{
+		if (!(r >= 0.0f)) // (NaN, negative)
+			return false;
+		r = std::min(r, 4000.0f); // (infinity too)
+		return true;
+	}
+
 	sol::table IdList(sol::state_view lua, const std::vector<ServerGameObject*>& objects)
 	{
 		sol::table t = lua.create_table((int)objects.size(), 0);
@@ -2071,7 +2085,7 @@ void AIController::startLuaAI(const std::string& name)
 		ServerGameObject* p = player();
 		ServerGameObject* o = Server::instance->findObject(id);
 		const int item = Server::instance->gameSet->items.names.getIndex(name);
-		if (p && o && !o->deleted && item >= 0 && (o == p || o->getPlayer() == p))
+		if (p && o && !o->deleted && item >= 0 && (o == p || o->getPlayer() == p) && std::isfinite(value))
 			o->setItem(item, value);
 	});
 	ai.set_function("enemies", [player](sol::this_state ts) {
@@ -2127,12 +2141,14 @@ void AIController::startLuaAI(const std::string& name)
 	});
 	ai.set_function("enemiesNear", [player](sol::this_state ts, float x, float z, float radius, sol::optional<bool> towers) {
 		g_items.update(Server::instance->gameSet.get());
-		ServerGameObject* p = player();
+		ServerGameObject* p = LuaPlace(x, z) && LuaRadius(radius) ? player() : nullptr;
 		return IdList(ts, p ? EnemiesNear(p, Vector3(x, 0, z), radius, towers.value_or(false)) : std::vector<ServerGameObject*>());
 	});
 	ai.set_function("buildingsNear", [player](sol::this_state ts, float x, float z, float radius) {
 		std::vector<ServerGameObject*> list;
 		ServerGameObject* p = player();
+		if (!LuaPlace(x, z) || !LuaRadius(radius))
+			return IdList(ts, list);
 		g_items.update(Server::instance->gameSet.get());
 		NNSearch search;
 		search.start(Server::instance, Vector3(x, 0, z), radius);
@@ -2195,7 +2211,7 @@ void AIController::startLuaAI(const std::string& name)
 		ServerGameObject* p = player();
 		const GameSet* gs = Server::instance->gameSet.get();
 		const GameObjBlueprint* armyBp = gs->findBlueprint(Tags::GAMEOBJCLASS_ARMY, "Kingmaker Attacking Army");
-		if (!p || !armyBp)
+		if (!p || !armyBp || !LuaPlace(x, z))
 			return sol::nullopt;
 		ServerGameObject* army = armyId ? Server::instance->findObject(*armyId) : nullptr;
 		if (!army || army->deleted || army->getPlayer() != p || army->blueprint->bpClass != Tags::GAMEOBJCLASS_ARMY)
@@ -2320,20 +2336,23 @@ void AIController::startLuaAI(const std::string& name)
 	// how many cogs and war boats the layer keeps (negative: its own numbers)
 	ai.set_function("navalShips", [player](int transports, int warships) {
 		if (ServerGameObject* p = player()) {
-			p->aiController.naval.wantTransports = transports;
-			p->aiController.naval.wantWarships = warships;
+			// (negative: the layer's own numbers; at most 50, a count near INT_MAX overflowed the sums)
+			p->aiController.naval.wantTransports = std::clamp(transports, -1, 50);
+			p->aiController.naval.wantWarships = std::clamp(warships, -1, 50);
 		}
 	});
 	// whether the unit can't walk to (x, z) but a ship could take it there
 	ai.set_function("overseas", [player](uint32_t unit, float x, float z) {
 		ServerGameObject* u = Server::instance->findObject(unit);
-		return u && !u->deleted && Naval::Overseas(player(), u, Vector3(x, 0, z));
+		return u && !u->deleted && LuaPlace(x, z) && Naval::Overseas(player(), u, Vector3(x, 0, z));
 	});
 	// the units ferried to the target (0: the place x, z): the ferry's id, nil when no ship is free;
 	// once ashore they are the Lua AI's again (ai.ferryState(id) "ashore", "returning" or "done")
 	ai.set_function("ferry", [player](sol::table units, uint32_t target, sol::optional<float> x, sol::optional<float> z) -> sol::optional<uint32_t> {
 		ServerGameObject* t = target ? Server::instance->findObject(target) : nullptr;
 		const Vector3 place = t ? t->position : Vector3(x.value_or(0.0f), 0, z.value_or(0.0f));
+		if (!LuaPlace(place.x, place.z))
+			return sol::nullopt;
 		const uint32_t id = Naval::SendFerry(player(), Objects(units), t, place, Naval::Ferry::LUA);
 		if (!id)
 			return sol::nullopt;
@@ -2423,7 +2442,7 @@ void AIController::startLuaAI(const std::string& name)
 	ai.set_function("setWeight", [gov](const std::string& dept, float w) {
 		Ministry::Government* g = gov();
 		const int d = Ministry::DeptFromName(dept);
-		if (!g || d < 0)
+		if (!g || d < 0 || !std::isfinite(w))
 			return false;
 		g->board.weights[d] = std::clamp(w, 0.0f, 10.0f);
 		return true;
@@ -2493,7 +2512,7 @@ void AIController::luaThink()
 		return;
 	sol::state& lua = luaAI->lua;
 	const float interval = lua["AI_INTERVAL"].get_or(3.0f);
-	nextLuaThink = now + std::clamp(interval, 0.5f, 60.0f);
+	nextLuaThink = now + (std::isfinite(interval) ? std::clamp(interval, 0.5f, 60.0f) : 3.0f); // (NaN: every step)
 	sol::protected_function think = lua["think"];
 	if (!think.valid())
 		return;

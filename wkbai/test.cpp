@@ -16527,6 +16527,53 @@ void Test_LuaAISandbox()
 	fflush(stdout);
 }
 
+// NNSearch with a NaN place or radius finds nothing, with an infinite radius the whole map, with a
+// place a light year away the map's edge, and as before otherwise (each tile's objects in the
+// square around the place). NaN and huge numbers cast to int overflowed and read tiles outside the
+// map (a Lua AI's ai.enemiesNear(0/0, 0, 100) crashed the game). Prints "NNSEARCH all ok".
+void Test_NNSearchEdges()
+{
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	auto count = [&](const Vector3& c, float r) {
+		NNSearch search;
+		search.start(&server, c, r);
+		int n = 0;
+		while (search.next())
+			n++;
+		return n;
+	};
+	const auto area = server.terrain->getNumPlayableTiles();
+	auto tilesCount = [&](int x0, int x1, int z0, int z1) {
+		int n = 0;
+		for (int z = std::max(z0, 0); z <= std::min(z1, area.second - 1); z++)
+			for (int x = std::max(x0, 0); x <= std::min(x1, area.first - 1); x++)
+				for (const auto& ref : server.tiles[z * area.first + x].objList)
+					n += ref.getFrom(&server) != nullptr;
+		return n;
+	};
+	const float nan = std::numeric_limits<float>::quiet_NaN(), inf = std::numeric_limits<float>::infinity();
+	const Vector3 mid(area.first * 2.5f, 0.0f, area.second * 2.5f);
+	const int all = tilesCount(0, area.first - 1, 0, area.second - 1);
+	const int around = count(mid, 100.0f);
+	const int cx = (int)(mid.x / 5.0f), cz = (int)(mid.z / 5.0f), tr = (int)(100.0f / 5.0f + 1.5f);
+	bool ok = true;
+	auto check = [&](const char* what, bool good) {
+		printf("NNSEARCH %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	printf("NNSEARCH map %dx%d tiles, %d objects, %d within 100 m of the middle\n", area.first, area.second, all, around);
+	check("NaN place: nothing", count(Vector3(nan, 0, mid.z), 100.0f) == 0 && count(Vector3(mid.x, 0, nan), 100.0f) == 0);
+	check("NaN radius: nothing", count(mid, nan) == 0);
+	check("infinite radius: the whole map", count(mid, inf) == all && all > 0);
+	check("a place a light year away: the map's edge", count(Vector3(1e30f, 0, -1e30f), 50.0f) == count(Vector3(1e6f, 0, -1e6f), 50.0f)
+		&& count(Vector3(-inf, 0, inf), 50.0f) == count(Vector3(-1e6f, 0, 1e6f), 50.0f));
+	check("100 m around the middle: as before", around == tilesCount(cx - tr, cx + tr, cz - tr, cz + tr) && around > 0);
+	printf(ok ? "NNSEARCH all ok\n" : "NNSEARCH FAILED\n");
+	fflush(stdout);
+}
+
 // A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
@@ -18745,6 +18792,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapDataCache, "Map data cache: an entry's parts byte for byte (zeros packed), damaged or other keys a miss; the open sea and coasts from it the bytes made without it; FindFloodLand once per terrain as it stands"},
 {Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
+{Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
 };
 
 void LaunchTest()
@@ -18769,6 +18817,7 @@ void LaunchTest()
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "LuaAISandbox", Test_LuaAISandbox },
+		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
