@@ -5,8 +5,9 @@
 // changed or broken client might send (docs/engine/spectator-relay.md, "Security"). Run by
 // tests/test_spectator_relay.py (test_protocol) against relays it starts:
 //   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1,
-//                                          maxGameMB 2
+//                                          maxModMB 1, maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
+//   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>   (by hand: Soak)
 // Each check prints "PROBE <check>: ok" or "PROBE <check>: FAILED <why>"; the exit code is the
 // number that failed.
 
@@ -410,12 +411,32 @@ std::string TurnsKept()
 		return "the spectator got no start";
 	size_t count = 0;
 	std::string why;
-	const bool ok = ReadTurns(s, TURNS - 1, count, why);
+	if (!ReadTurns(s, TURNS - 1, count, why))
+		return why;
+	if (count != TURNS)
+		return "the spectator got " + std::to_string(count) + " of " + std::to_string(TURNS) + " turns";
+	// as many again, and a second spectator: the full packets the first got are kept and shared,
+	// the rest made (Turns::catchUp)
+	for (uint32_t step = TURNS; step < 2 * TURNS; step++) {
+		batch += Turn(step, step % 100 == 0 ? 20 : 0);
+		if (batch.size() > 30000 || step + 1 == 2 * TURNS) {
+			Send(host, batch);
+			batch = Head(CLI_LOCKSTEP, 'K');
+		}
+	}
+	Pump(300);
+	Client s2;
+	if (Watch(s2, game).empty())
+		return "the second spectator was not let in";
+	if (Await(s2, Kind(CLI_LOCKSTEP, 'B'), 5000).empty())
+		return "the second spectator got no start";
+	const bool ok = ReadTurns(s2, 2 * TURNS - 1, count, why);
+	Leave(s2);
 	Leave(s);
 	Leave(host);
 	if (!ok)
-		return why;
-	return count == TURNS ? std::string() : "the spectator got " + std::to_string(count) + " of " + std::to_string(TURNS) + " turns";
+		return "the second spectator: " + why;
+	return count == 2 * TURNS ? std::string() : "the second spectator got " + std::to_string(count) + " of " + std::to_string(2 * TURNS) + " turns";
 }
 
 // a relay with maxGameMB 2: a host whose turns grow past 1 MB is asked for a snapshot, past 2 MB
@@ -448,6 +469,164 @@ std::string GameTooLarge()
 	return std::string();
 }
 
+// JSON nested 100000 deep (a host's listing, a spectator's hello, a listing update): ended the
+// relay with a stack overflow (nlohmann writes and compares JSON by recursion)
+std::string DeepJson()
+{
+	const std::string deep = std::string(100000, '[') + std::string(100000, ']');
+	Client host;
+	if (!Connect(host))
+		return "no connection";
+	Send(host, Head(TO_RELAY, 'o') + PROTOCOL);
+	if (Await(host, Kind(TO_GUEST, 'c')).empty())
+		return "no challenge";
+	Send(host, Head(TO_RELAY, 'g') + std::string(PROOF_BYTES, '\0') + "{\"listing\": {\"a\": " + deep + "}}");
+	const std::string w = Await(host, [](const std::string& d) { return Kind(TO_GUEST, 'w')(d) || Kind(TO_GUEST, 'r')(d); });
+	Leave(host);
+	if (w.empty())
+		return "the deep listing had no answer (the relay is gone?)";
+	Client host2, s;
+	const std::string game = Register(host2, nlohmann::json::object());
+	if (game.empty())
+		return "after the deep listing, a host was not registered (the relay is gone?)";
+	Send(host2, Head(TO_RELAY, 'i') + "{\"a\": " + std::string(4000, '[') + std::string(4000, ']') + "}");
+	if (!Connect(s))
+		return "no connection for the deep hello";
+	Send(s, Head(TO_RELAY, 'v') + "{\"game\": \"" + game + "\", \"a\": " + deep + "}");
+	const std::string r = Await(s, IsRefusal);
+	Leave(s);
+	Client s2;
+	const std::string welcome = Watch(s2, game);
+	Leave(s2);
+	Leave(host2);
+	if (r.empty())
+		return "the deep hello was not refused";
+	return welcome.empty() ? "after the deep hello, a spectator was not let in (the relay is gone?)" : std::string();
+}
+
+// the game's version in a spectator's hello, with a line break: the log can't be given a line of
+// its own (the test reads the log)
+std::string LogNet()
+{
+	Client host, s;
+	nlohmann::json j;
+	j["net"] = "1";
+	const std::string game = Register(host, j);
+	if (game.empty())
+		return "the host was not registered";
+	nlohmann::json v;
+	v["game"] = game;
+	v["protocol"] = PROTOCOL;
+	v["net"] = "2\nRELAY forged version";
+	if (!Connect(s))
+		return "no connection";
+	Send(s, Head(TO_RELAY, 'v') + v.dump());
+	const std::string r = Await(s, IsRefusal);
+	Leave(s);
+	Leave(host);
+	return RefusalText(r).find("is not the host's") != std::string::npos ? std::string() : "no refusal for the version (\"" + RefusalText(r) + "\")";
+}
+
+// a relay with maxModMB 1: 2000 one-byte packets for every spectator ('e') are kept as 4 kB each,
+// 256 at most (each a 1-byte one, a host's millions took the relay gigabytes, each spectator who
+// came millions of sends)
+std::string TinyExtras()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 2000; i++)
+		Send(host, Head(TO_RELAY, 'e') + std::string(1, MAP_PART));
+	Pump(500);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	const size_t n = CountParts(s, 2000, 1500);
+	Leave(s);
+	Leave(host);
+	return n <= 256 ? std::string() : "the spectator got " + std::to_string(n) + " of the 2000 tiny packets";
+}
+
+// a relay with maxModMB 1: the map's offer after what fills it (the host sends its mods first, the
+// offer last) is still kept: without it a spectator who came waited for the map for ever
+std::string OfferKept()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 300; i++)
+		Send(host, Head(TO_RELAY, 'e') + std::string(1, MAP_PART));
+	MapOffer(host);
+	Pump(500);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	const bool offered = !Await(s, [](const std::string& d) { return !d.empty() && (uint8_t)d[0] == CLI_MAP_OFFER; }, 3000).empty();
+	Leave(s);
+	Leave(host);
+	return offered ? std::string() : "the spectator got no map offer";
+}
+
+// the host's connection drops while a spectator gets the map; the host takes its game back (its
+// key's signature) and sends the same offer and parts again, then one more: the spectator gets
+// the one more alone, not the map again from the start
+std::string MapAgain()
+{
+	std::string publicKey, secretKey;
+	if (!HostKeyPair(publicKey, secretKey))
+		return "no key pair";
+	nlohmann::json j;
+	j["hostKey"] = Hex(publicKey);
+	Client host, s;
+	const std::string game = Register(host, j);
+	if (game.empty())
+		return "the host was not registered";
+	MapOffer(host);
+	for (int i = 0; i < 3; i++)
+		Send(host, MapPart(10000));
+	Pump(200);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	if (Await(s, [](const std::string& d) { return !d.empty() && (uint8_t)d[0] == CLI_MAP_OFFER; }).empty())
+		return "no map offer";
+	WantMap(s);
+	size_t n = CountParts(s, 3, 3000);
+	if (n != 3)
+		return "the spectator got " + std::to_string(n) + " of the map's 3 parts";
+	Leave(host); // (its connection drops: no 'x')
+	Client again;
+	if (!Connect(again))
+		return "no connection for the host's return";
+	Send(again, Head(TO_RELAY, 'o') + PROTOCOL);
+	const std::string c = Await(again, Kind(TO_GUEST, 'c'));
+	if (c.size() < 2 + NONCE_BYTES)
+		return "no challenge for the host's return";
+	nlohmann::json k;
+	k["game"] = game;
+	k["hostKey"] = Hex(publicKey);
+	k["hostAgain"] = Hex(HostSign(secretKey, HostAgainMessage(c.substr(2, NONCE_BYTES), game)));
+	Send(again, Head(TO_RELAY, 'g') + std::string(PROOF_BYTES, '\0') + k.dump());
+	if (Await(again, Kind(TO_GUEST, 'w')).empty())
+		return "the host did not take its game back";
+	MapOffer(again);
+	for (int i = 0; i < 4; i++)
+		Send(again, MapPart(10000));
+	Pump(300);
+	size_t offers = 0;
+	n = 0;
+	const uint64_t until = Ms() + 1500;
+	while (Ms() < until) {
+		const std::string d = Await(s, [](const std::string& d) { return !d.empty() && ((uint8_t)d[0] == CLI_MAP_OFFER || d[0] == MAP_PART); }, 100);
+		if (!d.empty())
+			((uint8_t)d[0] == CLI_MAP_OFFER ? offers : n)++;
+	}
+	Leave(s);
+	Leave(again);
+	if (offers || n != 1)
+		return "after the host's return the spectator got " + std::to_string(offers) + " offers and " + std::to_string(n) + " parts (1 part due)";
+	return std::string();
+}
+
 // a relay with maxGames 1: the second host is refused for now, 60 s (b36fec8)
 std::string Full()
 {
@@ -469,25 +648,214 @@ std::string Full()
 	return std::string();
 }
 
+// ---- soak: many games at once, by hand (not a check: minutes long)
+//   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>
+// A relay with no key and connectionsPerAddress, maxSpectators high enough. Each host sends a turn
+// every 20 ms (now and then one with a command); its spectators come at different times, one a
+// game leaves and comes back every 10 s, and each checks it has every turn from the start, in
+// order. Prints a line every 10 s and the result; the exit code is the spectators that failed.
+
+// (each spectator joins step by step as the loop goes round: one that waited for its answers
+// held every host's turns back, and the hosts' bursts after it were what failed)
+struct Watcher {
+	Client c;
+	size_t game = 0;
+	uint32_t next = 0;
+	enum { WAITING, CONNECTING, HELLO, PROOF, WATCHING } state = WAITING;
+	bool started = false, failed = false;
+	uint64_t joinAt = 0, since = 0;
+	std::string why;
+};
+
+void JoinStart(Watcher& w, const std::string& game)
+{
+	w.c.peer = enet_host_connect(g_host, &g_relay, 2, 0);
+	if (!w.c.peer) {
+		w.failed = true;
+		w.why = "no connection";
+		return;
+	}
+	g_clients[w.c.peer] = &w.c;
+	w.state = Watcher::CONNECTING;
+	w.since = Ms();
+	(void)game;
+}
+
+void ReadWatcher(Watcher& w, const std::string& game)
+{
+	if (w.failed || w.state == Watcher::WAITING)
+		return;
+	if (w.state != Watcher::WATCHING && Ms() - w.since > 15000) {
+		w.failed = true;
+		w.why = "not let in within 15 s";
+		return;
+	}
+	if (w.state == Watcher::CONNECTING) {
+		if (!w.c.connected)
+			return;
+		nlohmann::json j;
+		j["game"] = game;
+		j["protocol"] = PROTOCOL;
+		j["name"] = "Soak";
+		Send(w.c, Head(TO_RELAY, 'v') + j.dump());
+		w.state = Watcher::HELLO;
+	}
+	while (!w.c.got.empty()) {
+		const std::string d = std::move(w.c.got.front());
+		w.c.got.pop_front();
+		if (IsRefusal(d)) {
+			w.failed = true;
+			w.why = "refused: " + RefusalText(d);
+			return;
+		}
+		if (w.state == Watcher::HELLO && Kind(TO_GUEST, 'c')(d)) {
+			Send(w.c, Head(TO_RELAY, 'p') + std::string(PROOF_BYTES, '\0'));
+			w.state = Watcher::PROOF;
+		}
+		else if (w.state == Watcher::PROOF && Kind(TO_GUEST, 'w')(d))
+			w.state = Watcher::WATCHING;
+		else if (Kind(CLI_LOCKSTEP, 'B')(d))
+			w.started = true;
+		else if ((Kind(CLI_LOCKSTEP, 'K')(d) || Kind(CLI_LOCKSTEP, 'T')(d)) && !w.failed) {
+			size_t at = 2, length = 0;
+			uint32_t step = 0;
+			while (at < d.size() && TurnAt(d, at, step, length)) {
+				if (!w.started || step != w.next) {
+					w.failed = true;
+					w.why = "step " + std::to_string(step) + " where " + std::to_string(w.next) + " was due";
+					return;
+				}
+				w.next++;
+				at += length;
+			}
+		}
+	}
+}
+
+int Soak(size_t games, size_t perGame, int seconds)
+{
+	std::vector<Client> hosts(games);
+	std::vector<std::string> ids(games);
+	std::vector<uint32_t> sent(games, 0);
+	for (size_t i = 0; i < games; i++) {
+		nlohmann::json j;
+		j["maxSpectators"] = perGame;
+		ids[i] = Register(hosts[i], j);
+		if (ids[i].empty()) {
+			printf("SOAK host %zu was not registered\n", i);
+			return 1;
+		}
+		Start(hosts[i]);
+	}
+	const uint64_t start = Ms();
+	std::vector<Watcher> watchers(games * perGame);
+	for (size_t i = 0; i < watchers.size(); i++) {
+		watchers[i].game = i % games;
+		// (half at once, the rest over the first half of the run)
+		watchers[i].joinAt = start + (i % 2 ? (uint64_t)(i * (seconds * 500ull) / watchers.size()) : 0);
+	}
+	uint64_t reportAt = start + 10000, churnAt = start + 10000;
+	size_t churned = 0, rejoined = 0;
+	for (;;) {
+		const uint64_t now = Ms();
+		if (now - start >= (uint64_t)seconds * 1000)
+			break;
+		// each host: its turns due by now
+		for (size_t g = 0; g < games; g++)
+			while (sent[g] < (uint32_t)((now - start) / 20)) {
+				Send(hosts[g], Head(CLI_LOCKSTEP, 'T') + Turn(sent[g], sent[g] % 50 == 0 ? 30 : 0));
+				sent[g]++;
+			}
+		for (Watcher& w : watchers) {
+			if (w.state == Watcher::WAITING && !w.failed && now >= w.joinAt)
+				JoinStart(w, ids[w.game]);
+			ReadWatcher(w, ids[w.game]);
+		}
+		// one spectator a game leaves and comes back
+		if (now >= churnAt) {
+			churnAt += 10000;
+			for (size_t g = 0; g < games; g++) {
+				Watcher& w = watchers[g + games * (churned % perGame)];
+				if (w.state != Watcher::WATCHING || w.failed)
+					continue;
+				Leave(w.c);
+				w = Watcher();
+				w.game = g;
+				JoinStart(w, ids[g]);
+				rejoined++;
+			}
+			churned++;
+		}
+		if (now >= reportAt) {
+			reportAt += 10000;
+			size_t ok = 0, bad = 0;
+			for (const Watcher& w : watchers)
+				(w.failed ? bad : ok) += w.failed || w.state == Watcher::WATCHING;
+			printf("SOAK %llu s: %zu games at step %u, %zu spectators watching, %zu failed, %zu came back\n", (unsigned long long)((now - start) / 1000), games,
+				sent[0], ok, bad, rejoined);
+		}
+		Pump(2);
+	}
+	// the last turns: 5 s to come
+	const uint64_t until = Ms() + 5000;
+	while (Ms() < until) {
+		Pump(5);
+		for (Watcher& w : watchers)
+			ReadWatcher(w, ids[w.game]);
+	}
+	int failed = 0;
+	for (const Watcher& w : watchers) {
+		const uint32_t due = sent[w.game];
+		if (!w.failed && w.next != due) {
+			printf("SOAK a spectator of game %zu has %u of %u turns\n", w.game, w.next, due);
+			failed++;
+		}
+		else if (w.failed) {
+			printf("SOAK a spectator of game %zu failed: %s\n", w.game, w.why.c_str());
+			failed++;
+		}
+	}
+	printf("SOAK %zu games, %zu spectators, %d s, %u turns a game, %zu came back: %s\n", games, watchers.size(), seconds, sent[0], rejoined,
+		failed ? (std::to_string(failed) + " spectators FAILED").c_str() : "ok");
+	return failed;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge full)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full)\n");
 		return 100;
 	}
-	if (enet_initialize() != 0) {
-		fprintf(stderr, "wkbai-relay-probe: ENet can't start\n");
+	if (enet_initialize() != 0 || !CryptoInit()) {
+		fprintf(stderr, "wkbai-relay-probe: ENet or libsodium can't start\n");
 		return 100;
 	}
-	g_host = enet_host_create(nullptr, 64, 2, 0, 0);
+	const bool soak = std::string(argv[2]) == "soak";
+	g_host = enet_host_create(nullptr, soak ? 4000 : 64, 2, 0, 0);
+	if (soak) {
+		// (one socket for all its hosts and spectators: ENet's 256 kB overflowed)
+		enet_socket_set_option(g_host->socket, ENET_SOCKOPT_RCVBUF, 8 << 20);
+		enet_socket_set_option(g_host->socket, ENET_SOCKOPT_SNDBUF, 8 << 20);
+	}
 	enet_address_set_host(&g_relay, "127.0.0.1");
 	g_relay.port = (enet_uint16)atoi(argv[1]);
+	if (soak) {
+		if (argc < 6 || atoi(argv[3]) < 1 || atoi(argv[4]) < 1 || atoi(argv[5]) < 1) {
+			fprintf(stderr, "wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>\n");
+			return 100;
+		}
+		const int failed = Soak((size_t)atoi(argv[3]), (size_t)atoi(argv[4]), atoi(argv[5]));
+		enet_host_destroy(g_host);
+		enet_deinitialize();
+		return failed;
+	}
 	static const std::map<std::string, std::string (*)()> CHECKS = {
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
-		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge }, { "full", Full },
+		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
+		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

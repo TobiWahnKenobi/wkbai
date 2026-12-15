@@ -34,7 +34,9 @@ watch through the relay.
                         changed or broken client might (bad hellos, a map asked for while it
                         comes or twice, one too large, a mod asked for again and again, a huge
                         listing and list of mods, a line break in a name, 20000 turns for a
-                        late spectator, a game that sends too much, a full relay); the relay
+                        late spectator, a game that sends too much, JSON nested 100000 deep, a line break in a
+                        version, thousands of 1-byte packets, the map's offer when they filled
+                        maxModMB, the map sent again by a host back from a drop, a full relay); the relay
                         answers each as it should and its log has no forged line
 
 Run: python tests/test_spectator_relay.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKBAI_RELAY_EXE
@@ -224,8 +226,8 @@ class SpectatorRelayTest(unittest.TestCase):
         # (seconds: no game, the relay alone)
         if not PROBE_EXE.exists():
             self.skipTest('no %s' % PROBE_EXE)
-        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxGameMB': 2})
-        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge']
+        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
+        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
@@ -237,6 +239,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # (a name's line break written as ?, not a line of its own)
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)
+        self.assertIn('2?RELAY forged version', relay.text(), tail)
         self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
