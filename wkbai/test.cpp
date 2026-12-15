@@ -16881,6 +16881,7 @@ void Test_HostJson()
 	check("a slot a number", !read("{\"level\":\"x\",\"slots\":[5]}"));
 	check("a slot's client a string", !read("{\"level\":\"x\",\"slots\":[{\"client\":\"a\"}]}"));
 	check("not JSON", !read("{\"level\":"));
+	check("slots nested 100000 deep", !read(("{\"level\":\"x\",\"slots\":" + std::string(100000, '[') + std::string(100000, ']') + "}").c_str()));
 	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
 		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
 	printf("HOSTJSON all %d\n", (int)all);
@@ -18269,6 +18270,109 @@ void Test_BarbarianVillage()
 // mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
 // Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
 // food x<a> wood x<b>" (more than 1.15 each: PASSED).
+// JSON from another computer of any shape (a direct game's lobby takes anyone who has its
+// address): a guest's mod manifest of the wrong types or nested 100000 deep, under every mod
+// policy, is turned away and the host goes on; a guest with the host's own manifest still gets
+// in after it. On the guest's side, the spectator relay's mod list and welcome of the wrong types
+// or nested as deep are ignored. Needs no game data. Prints "HOSTILEJSON <what>: ok|FAILED" and
+// "HOSTILEJSON PASSED|FAILED". WKB_HOSTILE_CASE=<n>: that manifest only.
+void Test_HostileGuestJson()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("HOSTILEJSON %s: %s\n", what.c_str(), ok ? "ok" : "FAILED");
+		fflush(stdout);
+	};
+	const std::string deep = std::string(100000, '[') + std::string(100000, ']');
+	const std::string own = ModManifest();
+	const std::vector<std::pair<const char*, std::string>> manifests = {
+		{ "a mod's name a number", R"({"mods":[{"name":5}]})" },
+		{ "a mod a number", R"({"mods":[1]})" },
+		{ "mods an object", R"({"mods":{"a":1}})" },
+		{ "mods a number", R"({"mods":5})" },
+		{ "a mod's files a text", R"({"base":{"logic":"x"},"mods":[{"name":"m","files":"many","logic":5,"id":[]}]})" },
+		{ "base a number", R"({"base":5})" },
+		{ "customOrder a text", R"({"customOrder":"yes","mods":[]})" },
+		{ "build a number", R"({"build":5})" },
+		{ "build's net a number", R"({"build":{"net":5,"commit":[],"modified":"no"}})" },
+		{ "the manifest nested 100000 deep", deep },
+		{ "mods nested 100000 deep", R"({"mods":)" + deep + "}" },
+		{ "build nested 100000 deep", R"({"build":)" + deep + "}" },
+		{ "a mod nested 100000 deep", R"({"mods":[{"name":"m","files":1,"logic":)" + deep + "}]}" },
+		{ "not JSON", "{\"mods\":[" },
+	};
+	const char* only = getenv("WKB_HOSTILE_CASE");
+	// one guest's hello with this manifest, under a mod policy: turned away or in
+	auto join = [&](const std::string& manifest, int modPolicy, std::string& refusal) {
+		NetLocalBuffer h1, h2, g1, g2;
+		NetLocalLink hostSrv(&h1, &h2), hostCli(&h2, &h1), guestSrv(&g1, &g2), guestCli(&g2, &g1);
+		Server server;
+		server.modPolicy = modPolicy;
+		server.buildPolicy = BuildIdentity::SAME_VERSION;
+		server.addClient(&hostSrv);
+		server.addClient(&guestSrv);
+		const size_t PART = 255;
+		const size_t parts = std::max<size_t>(1, (manifest.size() + PART - 1) / PART);
+		for (size_t i = 0; i < parts; i++) {
+			const std::string piece = manifest.substr(i * PART, PART);
+			NetPacketWriter packet(NETSRVMSG_MOD_MANIFEST);
+			packet.writeUint16((uint16_t)i);
+			packet.writeUint16((uint16_t)parts);
+			packet.writeUint8((uint8_t)piece.size());
+			packet.writeString(piece);
+			guestCli.send(NetPacket(packet.getString()));
+		}
+		NetPacketWriter hello(NETSRVMSG_LOBBY_HELLO);
+		hello.writeStringZ("Mallory");
+		guestCli.send(NetPacket(hello.getString()));
+		for (int i = 0; i < 100000 && guestSrv.available(); i++)
+			server.network();
+		refusal.clear();
+		while (guestCli.available()) {
+			const NetPacket p = guestCli.receive();
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_JOIN_REFUSED)
+				refusal = std::string(p.data.c_str() + 1);
+		}
+		return server.clientInfos.size() > 1 && server.clientInfos[1].name == "Mallory" && !server.clientInfos[1].refused;
+	};
+	const int policies[] = { Server::MODS_MATCH, Server::MODS_SEND, Server::MODS_NONE, Server::MODS_ALLOWED };
+	for (size_t c = 0; c < manifests.size(); c++) {
+		if (only && *only && (size_t)atoi(only) != c)
+			continue;
+		for (int policy : policies) {
+			std::string refusal;
+			const bool in = join(manifests[c].second, policy, refusal);
+			check(!in && !refusal.empty(), std::string(manifests[c].first) + ", mod policy " + std::to_string(policy) + ": turned away (" + refusal + ")");
+		}
+	}
+	if (!only || !*only) {
+		for (int policy : policies) {
+			std::string refusal;
+			check(join(own, policy, refusal), "the host's own manifest, mod policy " + std::to_string(policy) + ": in (" + refusal + ")");
+		}
+		// the guest's side: the spectator relay's mod list ('l') and welcome ('w')
+		const std::vector<std::pair<char, std::string>> relayPackets = {
+			{ 'l', R"({"list":[1]})" }, { 'l', R"({"list":[{"logic":5,"index":"x","name":[]}],"customOrder":"yes"})" },
+			{ 'l', R"({"list":5})" }, { 'l', deep }, { 'l', R"({"list":[)" + deep + "]}" },
+			{ 'w', R"({"delay":"x","listing":{"name":5}})" }, { 'w', R"({"listing":{"name":"g","players":"x","host":5}})" },
+			{ 'w', R"({"delay":-5,"listing":5})" }, { 'w', deep }, { 'w', R"({"listing":)" + deep + "}" },
+		};
+		for (const auto& [kind, text] : relayPackets) {
+			NetLocalBuffer b1, b2;
+			NetLocalLink fromRelay(&b1, &b2), toClient(&b2, &b1);
+			Client client;
+			client.serverLink = &fromRelay;
+			toClient.send(NetPacket(std::string(1, (char)NETCLIMSG_RELAY) + kind + text));
+			client.tick();
+			check(!fromRelay.available(), std::string("the relay's '") + kind + "' " + text.substr(0, 60) + ": read without a crash");
+			client.serverLink = nullptr;
+		}
+	}
+	printf(failures ? "HOSTILEJSON FAILED (%d)\n" : "HOSTILEJSON PASSED\n", failures);
+	fflush(stdout);
+}
+
 // A guest's orders reach only its own player's objects (Server::clientControls): guest 1 plays
 // player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
 // an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
@@ -19139,6 +19243,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
+{Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
 };
 
 void LaunchTest()
@@ -19172,6 +19277,7 @@ void LaunchTest()
 		{ "HostJson", Test_HostJson },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
+		{ "HostileGuestJson", Test_HostileGuestJson },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
 		{ "LodgingFire", Test_LodgingFire },

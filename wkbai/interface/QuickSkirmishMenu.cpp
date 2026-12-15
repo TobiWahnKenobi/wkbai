@@ -12,6 +12,7 @@
 #include "../terrain.h"
 #include <cmath>
 #include <nlohmann/json.hpp>
+#include "../util/NetJson.h"
 
 #include <algorithm>
 #include <regex>
@@ -213,9 +214,10 @@ std::string QuickSkirmishMenu::setupJson(const std::string& level, uint32_t seed
 
 bool QuickSkirmishMenu::readSetupJson(const std::string& text, std::string& level, uint32_t& seed,
 	std::vector<std::pair<std::string, int>>& settings, std::vector<Slot>& slots)
-// (a host's or a damaged recording's setup, its values of other types: value() and get() threw)
+// (a host's or a damaged recording's setup, its values of other types: value() and get() threw;
+// nested without end, value()'s copies ran out of stack, which no try catches: NetJson)
 try {
-	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	const nlohmann::json j = NetJson::Parse(text);
 	if (j.is_discarded() || !j.is_object())
 		return false;
 	level = j.value("level", std::string());

@@ -26,6 +26,7 @@
 #include "NNSearch.h"
 #include "settings.h"
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include <atomic>
 #include <locale>
 #include "gameset/finder.h"
@@ -464,7 +465,8 @@ void Server::loadSaveGame(const char * filename)
 		ServerGameObject* obj = space == std::string::npos ? nullptr : findObject((uint32_t)strtoul(line.c_str(), nullptr, 10));
 		if (!obj)
 			continue;
-		const nlohmann::json j = nlohmann::json::parse(line.substr(space + 1), nullptr, false);
+		// (a host's snapshot too, nested at most so deep: copies recurse)
+		const nlohmann::json j = NetJson::Parse(std::string_view(line).substr(space + 1), NetJson::MAX_SAVE_DEPTH);
 		if (!j.is_object())
 			continue;
 		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };
@@ -4181,10 +4183,12 @@ void Server::prepareHostData()
 
 std::string Server::checkGuestMods(int clientIndex)
 {
+	// (the guest's: anyone who has the address sends it, of any shape: NetJson)
 	const std::string& guestText = clientInfos[clientIndex].modManifest;
-	const nlohmann::json guest = nlohmann::json::parse(guestText, nullptr, false);
+	const nlohmann::json guest = NetJson::Parse(guestText);
 	const std::string hostText = ModManifest();
-	const nlohmann::json host = nlohmann::json::parse(hostText, nullptr, false);
+	const nlohmann::json host = NetJson::Parse(hostText);
+	auto modName = [](const nlohmann::json& m) { return NetJson::Text(m, "name", NetJson::Text(m, "id")); };
 	auto names = [](const std::vector<std::string>& list) {
 		std::string text;
 		for (const std::string& n : list)
@@ -4193,22 +4197,22 @@ std::string Server::checkGuestMods(int clientIndex)
 	};
 	if (guest.is_object()) {
 		std::vector<std::string> guestMods, notAllowed;
-		for (const auto& m : guest.value("mods", nlohmann::json::array()))
-			guestMods.push_back(m.value("name", m.value("id", std::string())));
+		for (const auto& m : NetJson::Array(guest, "mods"))
+			guestMods.push_back(modName(m));
 		if (modPolicy == MODS_NONE && !guestMods.empty())
 			return "This game allows no mods; disable " + names(guestMods);
 		if (modPolicy == MODS_ALLOWED) {
 			std::set<std::string> allowed;
-			for (const auto& m : host.value("mods", nlohmann::json::array())) {
-				allowed.insert(m.value("id", std::string()));
-				allowed.insert(m.value("modId", std::string()));
+			for (const auto& m : NetJson::Array(host, "mods")) {
+				allowed.insert(NetJson::Text(m, "id"));
+				allowed.insert(NetJson::Text(m, "modId"));
 			}
 			for (const auto& id : g_settings.value("modAllowList", nlohmann::json::array()))
 				if (id.is_string())
 					allowed.insert(id.get<std::string>());
-			for (const auto& m : guest.value("mods", nlohmann::json::array()))
-				if (!allowed.count(m.value("id", std::string())) && !allowed.count(m.value("modId", std::string())))
-					notAllowed.push_back(m.value("name", m.value("id", std::string())));
+			for (const auto& m : NetJson::Array(guest, "mods"))
+				if (!allowed.count(NetJson::Text(m, "id")) && !allowed.count(NetJson::Text(m, "modId")))
+					notAllowed.push_back(modName(m));
 			if (!notAllowed.empty())
 				return "This game allows only the host's mods; disable " + names(notAllowed);
 		}
@@ -4230,16 +4234,16 @@ std::string Server::checkGuestMods(int clientIndex)
 std::string Server::checkGuestBuild(int clientIndex)
 {
 	ClientInfo& info = clientInfos[clientIndex];
-	const nlohmann::json guest = nlohmann::json::parse(info.modManifest, nullptr, false);
+	const nlohmann::json guest = NetJson::Parse(info.modManifest);
 	const bool answerOk = info.buildAnswered && !info.buildChallenge.empty()
 		&& info.buildAnswer == BuildIdentity::ChallengeAnswer(info.buildChallenge) && !info.buildAnswer.empty();
 	return BuildIdentity::Compare(buildPolicy, BuildIdentity::Json(),
-		guest.is_object() ? guest.value("build", nlohmann::json()) : nlohmann::json(), answerOk);
+		NetJson::Object(guest, "build"), answerOk);
 }
 
 void Server::sendModsTo(int clientIndex)
 {
-	const nlohmann::json guest = nlohmann::json::parse(clientInfos[clientIndex].modManifest, nullptr, false);
+	const nlohmann::json guest = NetJson::Parse(clientInfos[clientIndex].modManifest);
 	nlohmann::json session;
 	session["customOrder"] = IsCustomModLoadOrder();
 	nlohmann::json list = nlohmann::json::array();
@@ -4251,9 +4255,9 @@ void Server::sendModsTo(int clientIndex)
 			continue;
 		// the guest's own copy of it (the same logic files), else the files
 		std::string local;
-		for (const auto& g : guest.value("mods", nlohmann::json::array()))
-			if (g.value("files", 0) > 0 && g.value("logic", std::string()) == m.logicHash)
-				local = g.value("id", std::string());
+		for (const auto& g : NetJson::Array(guest, "mods"))
+			if (NetJson::Number(g, "files", 0, 0, INT32_MAX) > 0 && NetJson::Text(g, "logic") == m.logicHash)
+				local = NetJson::Text(g, "id");
 		if (!local.empty()) {
 			list.push_back({ { "local", local } });
 			continue;
@@ -5751,7 +5755,9 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 		clientInfos.emplace_back();
 	}
 	ServerGameObject* player = clientPlayerObjects[clientIndex];
-	{
+	// (a packet that throws, as a guest's JSON or numbers of the wrong kind: dropped, its guest
+	// turned away, the game goes on; before, nothing caught it and the host's game ended)
+	try {
 		{
 			BinaryReader br(data);
 			uint8_t type = br.readUint8();
@@ -6261,6 +6267,12 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 			}
 			}
 		}
+	}
+	catch (const std::exception& e) {
+		printf("Multiplayer: client %d's packet (type %u, %zu bytes) dropped: %s\n", clientIndex, data.empty() ? 0u : (unsigned)(uint8_t)data[0], data.size(), e.what());
+		// (a lockstep guest's server plays the host's turns: the host decides who goes)
+		if (clientIndex > 0 && (!lockNet || lockNet->host))
+			refuseClient(clientIndex, "Your game sent the host a message it can't read");
 	}
 }
 

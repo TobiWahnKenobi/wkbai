@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <vector>
+#include "util/NetJson.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -193,19 +194,21 @@ nlohmann::json Json()
 		{ "official", Official() }, { "code", CodeHash() } };
 }
 
+// (guest: what a guest sent, of any shape: NetJson's reads, never value(), which throws on a
+// key of another type)
 std::string Compare(int policy, const nlohmann::json& host, const nlohmann::json& guest, bool answerOk)
 {
 	if (!guest.is_object() || !guest.contains("net"))
 		return "Your wkbai is older than the host's (it doesn't say which build it is); the host runs " + host.value("commit", std::string("?"));
-	const std::string guestDesc = guest.value("commit", std::string("?")) + (guest.value("modified", false) ? " (modified)" : "");
+	const std::string guestDesc = NetJson::Text(guest, "commit", "?").substr(0, 64) + (NetJson::Flag(guest, "modified") ? " (modified)" : "");
 	const std::string hostDesc = host.value("commit", std::string("?")) + (host.value("modified", false) ? " (modified)" : "");
-	if (guest.value("net", std::string()) != host.value("net", std::string()))
-		return "Your wkbai can't play with the host's (network version " + guest.value("net", std::string("?")) + ", the host's "
+	if (NetJson::Text(guest, "net") != host.value("net", std::string()))
+		return "Your wkbai can't play with the host's (network version " + NetJson::Text(guest, "net", "?").substr(0, 64) + ", the host's "
 			+ host.value("net", std::string("?")) + ")";
 	if (policy >= SAME_VERSION) {
-		const bool sameCommit = guest.value("commit", std::string()) == host.value("commit", std::string()) && host.value("commit", std::string()) != "unknown";
-		const bool sameCode = !host.value("code", std::string()).empty() && guest.value("code", std::string()) == host.value("code", std::string());
-		const bool clean = !guest.value("modified", true) && !host.value("modified", true);
+		const bool sameCommit = NetJson::Text(guest, "commit") == host.value("commit", std::string()) && host.value("commit", std::string()) != "unknown";
+		const bool sameCode = !host.value("code", std::string()).empty() && NetJson::Text(guest, "code") == host.value("code", std::string());
+		const bool clean = !NetJson::Flag(guest, "modified", true) && !host.value("modified", true);
 		if (!sameCommit)
 			return "This game needs the host's wkbai version: yours is " + guestDesc + ", the host's " + hostDesc;
 		if (!(clean || sameCode))
