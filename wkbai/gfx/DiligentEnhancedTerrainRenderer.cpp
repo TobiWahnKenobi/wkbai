@@ -321,9 +321,10 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 // each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
 // curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
 // display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
-// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1 to 1.12:
-// by day; 1 at night, where the night's grade stays as it was), and from 0.75 an exponential
-// shoulder that reaches white smoothly (1.0 -> 0.94, 1.5 -> 0.995 by day). Near white the colour
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
 // goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
 // clipping as before. (wkbai's own curve, no outside code.)
 float LookCurve(float m, float s)
@@ -346,7 +347,7 @@ float3 LookColour(float3 c)
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
-	const float y = LookCurve(m, 1 + 0.12 * HdrContrast);
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
 	const float3 r = c * (y / m);
 	const float t = saturate((y - 0.88) / 0.12);
 	return lerp(r, y.xxx, t * t * 0.7);

@@ -196,9 +196,10 @@ float FogAmount(float3 worldPos, float distanceToCamera)
 // each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
 // curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
 // display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
-// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1 to 1.12:
-// by day; 1 at night, where the night's grade stays as it was), and from 0.75 an exponential
-// shoulder that reaches white smoothly (1.0 -> 0.94, 1.5 -> 0.995 by day). Near white the colour
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
 // goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
 // clipping as before. (wkbai's own curve, no outside code.)
 float LookCurve(float m, float s)
@@ -221,7 +222,7 @@ float3 LookColour(float3 c)
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
-	const float y = LookCurve(m, 1 + 0.12 * HdrContrast);
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
 	const float3 r = c * (y / m);
 	const float t = saturate((y - 0.88) / 0.12);
 	return lerp(r, y.xxx, t * t * 0.7);
@@ -479,7 +480,12 @@ float4 PS_Decal(DECAL_OUTPUT input) : SV_Target
 // over 20, so dawn, dusk and the night keep the physical sky's own adaptation (AtmExposure)
 // and the night's grade. A dark rainy day comes up a little, a glaring noon goes down a little.
 static float g_eyeExposure = 1.0f;
-static float g_lookDay = 1.0f; // the HDR look's day weight (FogBuffer's HdrContrast)
+// the HDR look's filmic contrast (FogBuffer's HdrContrast, LookCurve): RenderSettings::filmicContrast
+// by day (none under 10 degrees of sun, all over 20) and by the scene's light: full with the
+// measured mean luma (unexposed) over 0.30, none under 0.17, following it like the eye's
+// adaptation (at a steep slope a heavy rain's dim scene had been crushed, its forest near black;
+// a clear noon measures about 0.35, heavy rain 0.16)
+static float g_lookDay = 1.0f, g_lookLight = 1.0f;
 
 static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostProcess* post, bool postEffects)
 {
@@ -495,10 +501,8 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
 	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
 	s.look[2] = 0.0f; // (the filmic contrast is LookCurve's now, in the scene's shaders)
-	static const float contrastScale = g_settings.value<float>("hdrLookContrast", 1.0f); // (prototype: LookCurve's contrast, 1 = slope 1.12)
-	g_lookDay = day * contrastScale;
-	s.measureLuminance = on && rs.eyeAdaptation;
-	static float target = 1.0f, logged = 0.0f;
+	s.measureLuminance = on; // (the eye's adaptation and the filmic contrast's light level)
+	static float target = 1.0f, logged = 0.0f, lightTarget = 1.0f;
 	static auto last = std::chrono::steady_clock::now();
 	const auto now = std::chrono::steady_clock::now();
 	const float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.25f);
@@ -508,18 +512,23 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 		// (graded with the exposure of a few frames ago, about this one: it changes slowly)
 		const float base = logMean - std::log(g_eyeExposure);
 		const float want = std::clamp(std::log(EYE_KEY) - base, std::log(0.85f), std::log(1.15f));
-		target = std::exp(want * day);
+		target = rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
+		lightTarget = smooth(0.17f, 0.30f, std::exp(base));
 		logged += dt;
 		if (log && logged > 1.0f) {
 			logged = 0.0f;
-			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), day %.2f, target %.3f, now %.3f\n",
-				std::exp(logMean), std::exp(base), day, target, g_eyeExposure);
+			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), day %.2f, target %.3f, now %.3f, contrast light %.2f\n",
+				std::exp(logMean), std::exp(base), day, target, g_eyeExposure, g_lookLight);
 		}
 	}
-	if (!s.measureLuminance)
+	if (!s.measureLuminance) {
 		target = 1.0f;
+		lightTarget = 1.0f;
+	}
 	const float k = 1.0f - std::exp(-dt / 1.5f);
 	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
+	g_lookLight += (lightTarget - g_lookLight) * k;
+	g_lookDay = day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f);
 }
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)

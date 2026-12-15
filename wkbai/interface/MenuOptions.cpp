@@ -133,6 +133,7 @@ namespace {
 		// the HDR look for SDR screens (RenderSettings::hdrLook)
 		list.push_back(toggle("hdrLook", "picture", "HDR look", rs.hdrLook));
 		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(slider("filmicContrast", "picture", "Filmic contrast", rs.filmicContrast, 0.0f, 2.0f), [&rs]() { return rs.hdrLook; }));
 		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
 
 		// Lighting and shadows

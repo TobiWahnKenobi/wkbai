@@ -32,16 +32,19 @@ struct RenderSettings {
 
 	// Colour grading of the 3D scene (not the HUD)
 	float exposure = 1.0f, brightness = 0.0f, contrast = 1.0f, saturation = 1.0f;
-	// The HDR look for SDR screens ("hdrLook"): the bright colours roll off over a shoulder
-	// keeping their hue and saturation instead of being clipped channel by channel (the
-	// renderers' LookColour); by day (the sun over 10 to 20 degrees) the physical sky's blue kept
-	// deep (SkyTone), vibrance and a gentle filmic contrast in the composite, and the eye's
+	// The HDR look for SDR screens ("hdrLook"): a filmic curve (toe, contrast, a shoulder to
+	// white, the highlights desaturated towards white) on the brightest channel, keeping the hue,
+	// instead of each channel clipped alone (the renderers' LookColour/LookCurve); by day (the sun
+	// over 10 to 20 degrees) the physical sky's blue kept deep (SkyTone), vibrance in the
+	// composite, and the eye's
 	// adaptation ("eyeAdaptation"): the exposure follows the frame's mean brightness over a second
 	// or two, within 0.85 to 1.15. Dawn, dusk and the night keep their approved look (the physical
 	// sky's own adaptation, AtmExposure, and the night's grade).
 	// vibrance ("vibrance", 0 none to 1): weak colours raised more than strong ones.
+	// filmicContrast ("filmicContrast", 0 none to 2): the HDR look's filmic curve's contrast in
+	// bright daylight (1: slope 1.4 about mid-grey; less under cloud and none at night)
 	bool hdrLook = true, eyeAdaptation = true;
-	float vibrance = 0.35f;
+	float vibrance = 0.35f, filmicContrast = 1.0f;
 
 	// The original's sky, shadows and model lighting
 	bool sky = true, cloudShadows = true, staticShadows = true;
