@@ -284,6 +284,23 @@ float PS(VS_OUTPUT input) : SV_Target
 	// turned away from the sun: in its own shadow, as deep as the shadows it casts (the terrain's
 	// sky light is brightest on the slopes away from the sun, which would otherwise stay lighter
 	// than the shadow falling from them); faded in over the last few degrees before the terminator
+	// (on the terrain its normal as it is lit, the drawn surface's over 0.6 m (the terrain
+	// renderer's DS): the depth's normal, pixel by pixel, had turned away from the sun in each
+	// narrow fold of the ground, a thin dark line along it where the ground was lit, a V on the
+	// sand beside the sea fall's lip and a line down its cliff, the user's play test 18 of 17.9,
+	// 2026-12-14: "Also some shadowing problems")
+	if (SunDir.w > 0) {
+		bool onMap;
+		const float g = SmoothGround(p.xz, onMap);
+		if (onMap && abs(p.y - g) < 0.25) {
+			const float e = 0.6;
+			bool ok0, ok1, ok2, ok3;
+			const float3 sn = normalize(float3(SmoothGround(p.xz - float2(e, 0), ok0) - SmoothGround(p.xz + float2(e, 0), ok1), 2 * e,
+				SmoothGround(p.xz - float2(0, e), ok2) - SmoothGround(p.xz + float2(0, e), ok3)));
+			if (ok0 && ok1 && ok2 && ok3)
+				n = sn;
+		}
+	}
 	float nl = dot(n, l);
 	if (nl < 0.15) {
 		// only on a surface the rays know (the terrain, the models): a short probe into it. The
