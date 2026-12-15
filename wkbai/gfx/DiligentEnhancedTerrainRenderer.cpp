@@ -1997,8 +1997,18 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 		const float2 t = saturate(g - i);
 		const float4 a = waterFieldTexture.Load(int3(i, 0)), bb = waterFieldTexture.Load(int3(i + int2(1, 0), 0));
 		const float4 c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)), d = waterFieldTexture.Load(int3(i + int2(1, 1), 0));
-		const float4 m = lerp(lerp(a, bb, t.x), lerp(c, d, t.x), t.y);
-		pos.y = m.x + m.w * TideAtCorner(pos, 1);
+		// (in a tile with water over its ground at some corners, a dry corner stands no higher than
+		// the highest of them: a cliff's top corners, held 0.3 m under their ground 15 m up, had
+		// pulled the sea's surface at its foot up the face, a slope inside the rock that stood out as
+		// humps wherever the drawn cliff sags, the user's play test 18 of 17.9, 2026-12-14: "Still
+		// some sort of standing waves there". Tiles all dry or all wet as they were)
+		const float tideNow = TideAtCorner(pos, 1);
+		float4 lv = float4(a.x + a.w * tideNow, bb.x + bb.w * tideNow, c.x + c.w * tideNow, d.x + d.w * tideNow);
+		const bool4 wet = lv > float4(a.z, bb.z, c.z, d.z);
+		const float wetTop = max(max(wet.x ? lv.x : -1e30, wet.y ? lv.y : -1e30), max(wet.z ? lv.z : -1e30, wet.w ? lv.w : -1e30));
+		if (wetTop > -1e29)
+			lv = min(lv, wetTop);
+		pos.y = lerp(lerp(lv.x, lv.y, t.x), lerp(lv.z, lv.w, t.x), t.y);
 		// (a tile all of whose corners lie dry keeps its water under the drawn ground: the field's
 		// bilinear surface between corners held under their ground had stood over the ground's
 		// spline where it sags across a step, a pond at the foot of a rock step in dry weather, the
