@@ -16548,6 +16548,15 @@ void Test_LockstepSnapshot()
 	// "lua": the AI Generals steered by the Lua AI "Advanced" (WKB_SNAP_LUA=1 too): its state by
 	// its saveState and loadState
 	const bool luaAI = cfg.value("lua", false) || getenv("WKB_SNAP_LUA");
+	// "luaCode": the Lua AI's script instead of Advanced (saved\LuaAI\WkbaiSnapshotTest.lua): one
+	// without saveState, one that fails (stopped after 10 errors) and the like
+	std::string luaName = "Advanced";
+	if (const std::string code = cfg.value("luaCode", std::string()); luaAI && !code.empty()) {
+		std::error_code mkEc;
+		std::filesystem::create_directories(g_userPath / "saved" / "LuaAI", mkEc);
+		std::ofstream(g_userPath / "saved" / "LuaAI" / "WkbaiSnapshotTest.lua", std::ios::binary) << code;
+		luaName = "WkbaiSnapshotTest";
+	}
 	const nlohmann::json snapSettings = cfg.value("settings", nlohmann::json::object()); // (the lobby's, by name)
 	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
 	std::error_code ec;
@@ -16583,7 +16592,7 @@ void Test_LockstepSnapshot()
 			for (int i = 0; i < 2; i++) {
 				slots[i].type = QuickSkirmishMenu::Slot::AI;
 				slots[i].general = generals[i];
-				slots[i].aiScript = "Advanced";
+				slots[i].aiScript = luaName;
 			}
 			skirmish.setSlots(slots);
 			skirmish.setSetting("aggressiveAI", 1);

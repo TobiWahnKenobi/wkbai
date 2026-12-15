@@ -1600,6 +1600,16 @@ void* LuaAIAlloc(void* ud, void* ptr, size_t osize, size_t nsize)
 
 void LuaAIBudget(lua_State* L); // (below)
 
+// While a Lua AI's saveState, loadState or census runs: on one computer only (a save, a late guest's
+// snapshot made by the host, the guest's load), so they may only read. math.random and the ai
+// functions that change the game stop them with an error (a draw or an order there split the peers).
+static bool g_luaAIReadOnly = false;
+struct LuaAIReadOnly {
+	const bool was = g_luaAIReadOnly;
+	LuaAIReadOnly() { g_luaAIReadOnly = true; }
+	~LuaAIReadOnly() { g_luaAIReadOnly = was; }
+};
+
 // ---- Lua AIs ----
 // An AI player can be steered by a Lua script, LuaAI\<name>.lua (redata's, or a mod's: a mod's copy
 // replaces redata's, and mods add their own), chosen per AI position in the lobby
@@ -1870,17 +1880,28 @@ std::string AIController::luaStateText(bool* saveable)
 	const int top = lua_gettop(L);
 	std::string text;
 	LuaAIBudget(L);
+	const LuaAIReadOnly readOnly;
 	sol::protected_function_result r = save();
 	if (r.valid() && r.return_count() >= 1) {
 		r.get<sol::object>(0).push(L);
 		nlohmann::json j;
 		if (LuaToJson(L, -1, j, 0))
 			text = j.dump();
-		else if (saveable)
+		else {
+			printf("Lua AI %s for player %u: saveState gave a value a save can't keep (numbers, strings, booleans and tables only)\n",
+				luaAI->name.c_str(), gameObj->id);
+			if (saveable)
+				*saveable = false;
+		}
+	}
+	else {
+		if (!r.valid()) {
+			sol::error err = r;
+			printf("Lua AI %s for player %u: saveState: %s\n", luaAI->name.c_str(), gameObj->id, err.what());
+		}
+		if (saveable)
 			*saveable = false;
 	}
-	else if (saveable)
-		*saveable = false;
 	lua_settop(L, top);
 	return text;
 }
@@ -1894,11 +1915,15 @@ bool AIController::luaActive()
 	if (it == srv->aiScripts.end() || it->second.empty())
 		return false;
 	if (!luaAI || luaAI->name != it->second) {
-		// a loaded game's: the script started again, then its state as saved (and its next think)
+		// a loaded game's: the script started again, then its next think as saved (also without
+		// saveState: a loaded game thought at once and its thinks came at other times), stopped if it
+		// had stopped after 10 errors (it came back after a load) and its state as saved
 		const float thinkAt = nextLuaThink;
 		startLuaAI(it->second);
+		nextLuaThink = thinkAt;
+		if (luaAI && luaErrors >= 10)
+			luaAI->ok = false;
 		if (!luaPendingState.empty() && luaAI && luaAI->ok) {
-			nextLuaThink = thinkAt;
 			const nlohmann::json j = nlohmann::json::parse(luaPendingState, nullptr, false);
 			sol::state& lua = luaAI->lua;
 			sol::protected_function load = lua["loadState"];
@@ -1908,6 +1933,7 @@ bool AIController::luaActive()
 				sol::object state(L, -1);
 				lua_pop(L, 1);
 				LuaAIBudget(L);
+				const LuaAIReadOnly readOnly;
 				sol::protected_function_result r = load(state);
 				if (!r.valid()) {
 					sol::error err = r;
@@ -1951,6 +1977,8 @@ void LuaAISandbox(sol::state& lua)
 	for (const char* unsafe : { "dofile", "loadfile", "load", "require", "collectgarbage" })
 		lua[unsafe] = sol::lua_nil;
 	lua["math"]["random"] = [](sol::optional<int> a, sol::optional<int> b) -> double {
+		if (g_luaAIReadOnly)
+			throw sol::error("math.random in saveState, loadState or census (they run on one computer only: they may only read)");
 		if (!a)
 			return (double)SimRand() / (double)SIM_RAND_MAX;
 		const int lo = b ? *a : 1, hi = b ? *b : *a;
@@ -2407,6 +2435,25 @@ void AIController::startLuaAI(const std::string& name)
 		return g->trust(of);
 	});
 
+	// the ai functions that change the game refused in saveState, loadState and census (g_luaAIReadOnly)
+	lua["__wkbReadOnly"] = []() { return g_luaAIReadOnly; };
+	lua.safe_script(R"lua(
+local readOnly, error, ai = __wkbReadOnly, error, ai
+__wkbReadOnly = nil
+for _, name in ipairs({ "setItem", "attack", "sendHome", "hold", "war", "launch", "train", "navalHelm",
+		"navalShips", "ferry", "giveMission", "setWeight" }) do
+	local f = ai[name]
+	if f then
+		ai[name] = function(...)
+			if readOnly() then
+				error("ai." .. name .. " in saveState, loadState or census (they run on one computer only: they may only read)", 2)
+			end
+			return f(...)
+		end
+	end
+end
+)lua");
+
 	// a replay: the copy its recording kept; a lockstep game's guest: the host's (lockstepGuestStart)
 	std::string code, path = LuaAIPath(name);
 	const std::filesystem::path recorded = Server::instance->replayScripts / PathFromUtf8(name + ".lua");
@@ -2473,6 +2520,7 @@ std::string AIController::luaCensus()
 	std::string text;
 	if (census.valid()) {
 		LuaAIBudget(luaAI->lua.lua_state());
+		const LuaAIReadOnly readOnly;
 		sol::protected_function_result r = census();
 		if (r.valid() && r.get_type() == sol::type::string)
 			text = r.get<std::string>();
