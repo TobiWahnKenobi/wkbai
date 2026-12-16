@@ -265,7 +265,10 @@ float4 Flame(FIRE_OUTPUT i)
 	// the flames of one fire move as one; it rises
 	// (across: from the flame's own centre, not the world's: the camera's right from the map's
 	// origin swept the pattern across hundreds of cells as the camera turned)
-	float2 q = float2((i.UV.x - 0.5) * size, i.World.y) / max(size * 0.3, 0.05);
+	// (the cells no bigger than a building fire's largest flame's: a wildfire's, twice as big, had
+	// tongues twice as tall rising at the same cells a second, in slow motion beside a building's,
+	// play test 18 of 17.9: "Wildfire fire animation is really slow")
+	float2 q = float2((i.UV.x - 0.5) * size, i.World.y) / max(min(size, 8.0) * 0.3, 0.05);
 	q.y -= t * 1.1;
 	q.x += seed * 7.3;
 	float n;
