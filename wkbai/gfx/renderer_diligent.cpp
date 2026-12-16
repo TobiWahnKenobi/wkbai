@@ -536,6 +536,7 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
 	g_lookLight += (lightTarget - g_lookLight) * k;
 	g_lookDay = day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f);
+	s.look[3] = rs.hdrLook ? g_lookDay : 0.0f; // (the composite undoes and redoes the same curve)
 }
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)

@@ -74,7 +74,8 @@ cbuffer PostBuffer
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
 	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
-	float4 Look;    // the HDR look (RenderSettings::hdrLook): on, vibrance, filmic contrast
+	float4 Look;    // the HDR look (RenderSettings::hdrLook): on, vibrance, (unused), the filmic curve's
+	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -205,9 +206,67 @@ float4 PS_Contact(VS_OUTPUT input) : SV_Target
 	return float4(c, c, c, 1);
 }
 
+// The scene's filmic curve (the renderers' LookCurve, RenderSettings::hdrLook) and its inverse,
+// on the brightest channel: so the composite can add the bloom and the light shafts to the
+// light as it was before the curve and roll the sum off over the curve's shoulder again, and the
+// bloom take only the light that was over white. (Added after the curve, they were clipped
+// channel by channel: with the look's brighter sky over the bloom's threshold the whole sky
+// bloomed, and a cloudy sky with the sun on the screen went white: the user's play test 18,
+// item L2.) s: the slope through mid-grey.
+float LookCurvePost(float m, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
+float LookCurveInverse(float y, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	y = min(y, 0.995);
+	const float y0 = P + s * (X0 - P), y1 = P + s * (X1 - P);
+	if (y < y0)
+		return X0 * pow(max(y, 0) / y0, y0 / (s * X0));
+	if (y < y1)
+		return P + (y - P) / s;
+	return X1 - (1 - y1) / s * log((1 - y) / (1 - y1));
+}
+// the scene's colour as the light before the curve (the brightest channel undone, the others
+// scaled with it)
+float3 LookUndo(float3 c)
+{
+	const float m = max(c.r, max(c.g, c.b));
+	return m > 1e-5 ? c * (LookCurveInverse(m, 1 + 0.4 * Look.w) / m) : c;
+}
+// and back through the curve, with its highlights going towards white (as LookColour)
+float3 LookRedo(float3 c)
+{
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurvePost(m, 1 + 0.4 * Look.w);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
+}
+
 float4 PS_Bright(VS_OUTPUT input) : SV_Target
 {
 	float3 c = tColor.SampleLevel(sLinear, input.Uv, 0).rgb;
+	// (the HDR look: only the light that was over white before the curve, from 0.35 over the
+	// threshold; a bright blue sky under the curve's shoulder no longer blooms)
+	if (Look.x > 0) {
+		const float3 pre = LookUndo(c);
+		const float over = max(pre.r, max(pre.g, pre.b));
+		const float lw = saturate((over - (Bloom.x + 0.35)) / 0.5);
+		return float4(c * lw, 1);
+	}
 	float bright = max(c.r, max(c.g, c.b));
 	float w = saturate((bright - Bloom.x) / max(1 - Bloom.x, 1e-3));
 	return float4(c * w, 1);
@@ -646,10 +705,15 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	float ao = (tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, -h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, -h.y), 0).r
 		+ tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, h.y), 0).r) * 0.25;
 	c *= lerp(1, ao, Ao.y);
+	// (the HDR look: the added light to the light before the curve, the sum through it again)
+	if (Look.x > 0)
+		c = LookUndo(c);
 	c += tBloom.SampleLevel(sLinear, input.Uv, 0).rgb * Bloom.y;
 	c += tShafts.SampleLevel(sLinear, input.Uv, 0).rgb;
 	if (Rainbow.w > 0)
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
+	if (Look.x > 0)
+		c = LookRedo(c);
 	// fog of war: what none of the player's units sees is darker (not on the sky)
 	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
 	if (Look.x > 0)
