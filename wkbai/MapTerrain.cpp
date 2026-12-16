@@ -785,8 +785,12 @@ namespace {
 				// a floor sunk below minBed (minBedAt: a mouth, the lowland) sinks the channel, not the
 				// land beside it: its banks stay above the sea (cut with the floor they had lain under
 				// the sea's level, and the lower river had spread into a lagoon)
+				// (risen to it from the floor's edge at 0.15 m a metre, by the distance from the course: clamped
+				// from the half width on, the ground had jumped from under the sea to above it within one tile,
+				// and the waterline had followed the tile grid, a staircase along every slanting channel of the
+				// delta, plain under snow and ice; play test 18 of 17.9, "frozen coast is bad")
 				if (minBedAt && bd >= hw && bb < minBed)
-					prof = std::max(prof, minBed);
+					prof = std::max(prof, std::min(minBed, bb + depth * 0.3f + (bd - hw) * 0.15f));
 				// faded out towards the reach (the banks rise at bankDeg out to it: on land steeper than
 				// that, a mountainside next to a glen, the cut had stopped dead at the reach, a cliff)
 				const float fade = 1 - Smooth(reach * 0.6f, reach, bd);
@@ -2932,13 +2936,20 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					for (int x = 2; x + 2 < gw; x++) {
 						const size_t k = (size_t)z * gw + x;
 						if (!nearCut[k] || !water(k)) continue;
+						// (in the sea the land round it counted too, at most 0.4 m over the sea: by the water's
+						// floor alone the ring beside the shore had sunk to the channel's depth beside a dry
+						// vertex at the flats' height, a wall again a tile wide, and the delta's waterline had
+						// stepped along the grid; play test 18 of 17.9. Kept out of the softening instead, the
+						// shallow ridges in the channels had stayed, sand slivers in the water)
+						const bool inSea = hasSea && std::abs(lakeOn[k] - sea) < 0.01f;
 						float s = 0, ws = 0;
 						for (int dz = -2; dz <= 2; dz++)
 							for (int dx = -2; dx <= 2; dx++) {
 								const size_t nk = (size_t)(z + dz) * gw + x + dx;
-								if (!water(nk)) continue;
+								const bool wetN = water(nk);
+								if (!wetN && !inSea) continue;
 								const float w = wt[dz + 2] * wt[dx + 2];
-								s += before[nk] * w;
+								s += (wetN ? before[nk] : std::min(before[nk], sea + 0.4f)) * w;
 								ws += w;
 							}
 						const float mean = s / ws;
@@ -3428,10 +3439,12 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			V2 c;
 			float along, across, lift;
 			bool midBar = false;
+			V2 inward = { 0, 0 }; // (a point bar: from the course towards its bank)
 			if (std::abs(turn) > 0.12f && pick < 0.35f + 0.6f * share) {
 				// the inside of the bend: the side it turns to
 				// (clear of the course's middle, where the water runs deepest: the outer half stays open)
-				c = ww.c[i] + Perp(tan) * (turn > 0 ? 1.0f : -1.0f) * (hw * 1.05f);
+				inward = Perp(tan) * (turn > 0 ? 1.0f : -1.0f);
+				c = ww.c[i] + inward * (hw * 1.05f);
 				along = std::max(hw * 3.0f, 14.0f); across = hw * 0.55f + 2; lift = 0.25f;
 				point++;
 			}
@@ -3454,7 +3467,15 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					const V2 p = m.pos(x, z), d = p - c;
 					// (never within a sixth of the width of either bank: the water round a bar stays one)
 					if (midBar && std::abs(Dot(p - ww.c[i], Perp(tan))) > ww.width * 0.34f) continue;
-					const float u = Dot(d, tan) / along, v = Dot(d, Perp(tan)) / across;
+					const float u = Dot(d, tan) / along;
+					float v = Dot(d, Perp(tan)) / across;
+					// (a point bar filled in behind, towards its bank, over twice its width: the bank beside a delta's
+					// channel sloping down to the water, the hollow behind the crescent had stayed under the sea and
+					// the bar stood alone, a sand sliver in the water; play test 18 of 17.9)
+					if (!midBar) {
+						const float back = Dot(d, inward);
+						if (back > 0 && back < across * 2.0f && g.at(x, z) > top - 1.8f) v = 0; // (a hollow, never a channel's floor, 2.3 m and more under it: at a fork it had filled the other channel)
+					}
 					const float e = std::sqrt(u * u + v * v) + 0.15f * Noise(p.x / 9.0f, p.z / 9.0f, ww.f->seed + 62);
 					const float k = 1 - Smooth(0.55f, 1.0f, e);
 					if (k <= 0) continue;
