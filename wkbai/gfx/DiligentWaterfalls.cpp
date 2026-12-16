@@ -1038,7 +1038,10 @@ FALL_OUTPUT VS_Fall(float3 Pos : ATTRIB0, float3 Normal : ATTRIB1, float4 A : AT
 	if (Params.y >= 5)
 		Pos += Normal * (Noise(float2(A.x * 0.45, A.y * 0.25 - Params.x * 1.8)) - 0.5) * 0.3 * A.z;
 	Pos = TideFoot(Pos);
-	o.Pos = mul(float4(Pos, 1), Transform);
+	// (drawn 0.3 units nearer the eye than it lies: where the sheet lies flat over the rim, the drawn
+	// ground's small bumps between its vertices had stood through it, sand-coloured spots in the
+	// falling water, the user's play test 18 of 17.9, 2026-12-15: "Waterfall artifacts")
+	o.Pos = mul(float4(Pos + normalize(FogCamera.xyz - Pos) * 0.3, 1), Transform);
 	o.World = Pos;
 	o.Normal = Normal;
 	o.A = A;

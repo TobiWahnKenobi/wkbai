@@ -3454,6 +3454,10 @@ GRASS_OUTPUT VS_Grass(float3 Root : ATTRIB0, float4 Colour : ATTRIB1, float2 Yaw
 	float thin = saturate(1 - WeatherParams.x * 1.43);
 	float buried = SnowShare(Root, float3(0, 1, 0));
 	float grow = saturate((reach - dist) / (reach * 0.4)) * step(Colour.a, GrassLook.x * thin) * (thin > 0 ? 1 : 0) * saturate(1 - buried * 1.6);
+	// (none under the water nor at its edge: dry blades on a stream's bed at a fall's lip had stood
+	// in front of the falling sheet, sand-coloured specks in it, the user's play test 18 of 17.9,
+	// 2026-12-15: "Waterfall artifacts")
+	grow *= FieldWaterOver(Root) < -0.1 ? 1 : 0;
 	float height = YawHeight.y * grow * GrassLook.y;
 	float2 dir = float2(cos(YawHeight.x), sin(YawHeight.x));
 	float2 side = float2(-dir.y, dir.x);
