@@ -17,6 +17,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <functional>
 #include <map>
@@ -648,6 +649,127 @@ std::string Full()
 	return std::string();
 }
 
+// the seconds a host's refusal says to try again in (0: none, a refusal for good)
+uint32_t RetrySeconds(const std::string& r)
+{
+	if (r.size() < 3)
+		return 0;
+	const size_t at = 2 + strlen(r.c_str() + 2) + 1;
+	return r.size() >= at + 4 ? GetU32(r, at) : 0;
+}
+
+// a host that keeps its game's id: its rematch, while the last game still plays out here, is
+// refused for now (it was refused for good: the rematch unwatched), then let in. Another host
+// with the id of a game whose host is there: for now too
+std::string IdInUse()
+{
+	const std::string id = "probe-rematch";
+	nlohmann::json j;
+	j["game"] = id;
+	Client first;
+	if (Register(first, j) != id)
+		return "the first host was not registered";
+	Client other;
+	std::string r;
+	Register(other, j, &r);
+	Leave(other);
+	if (RetrySeconds(r) == 0)
+		return "a second host with the id of a game going on was refused for good";
+	Send(first, Head(TO_RELAY, 'x'));
+	Pump(100);
+	Leave(first);
+	Client rematch;
+	r.clear();
+	Register(rematch, j, &r);
+	Leave(rematch);
+	const uint32_t retry = RetrySeconds(r);
+	if (retry == 0 || retry > 10)
+		return "the rematch was refused with \"try again in " + std::to_string(retry) + " s\" (2 to 10 due)";
+	Pump((int)retry * 1000 + 500);
+	Client later;
+	r.clear();
+	const std::string again = Register(later, j, &r);
+	Leave(later);
+	return again == id ? std::string() : "the rematch was not let in once the last game ended (\"" + (r.size() > 2 ? std::string(r.c_str() + 2) : r) + "\")";
+}
+
+// a spectator sending chat lines as fast as it can is told "too many lines" once, not once a line
+// (each a packet the relay queued for it)
+std::string ChatFlood()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	for (int i = 0; i < 200; i++)
+		Send(s, std::string(1, (char)SRV_TEST) + "a" + std::string(1, '\0'));
+	Pump(1000);
+	size_t told = 0;
+	for (const std::string& d : s.got)
+		if (!d.empty() && (uint8_t)d[0] == CLI_TEST && d.find("Too many lines") != std::string::npos)
+			told++;
+	Leave(s);
+	Leave(host);
+	return told == 1 ? std::string() : "200 lines at once, \"too many lines\" told " + std::to_string(told) + " times";
+}
+
+// a host's list of mods: an entry not an object refused (a spectator's game ended on it); the rest
+// of an entry passed on as index, name and logic alone
+std::string BadMods()
+{
+	Client bad;
+	nlohmann::json j;
+	j["mods"] = { { "list", { 1 } } };
+	std::string r;
+	Register(bad, j, &r);
+	Leave(bad);
+	if (r.size() < 3 || std::string(r.c_str() + 2) != "Bad list of mods")
+		return "a list of mods [1] was not refused";
+	Client host, s;
+	j["mods"] = { { "customOrder", "yes" }, { "list", { { { "index", 0 }, { "name", "m" }, { "logic", "0" }, { "extra", { 1, 2 } } } } } };
+	const std::string game = Register(host, j);
+	if (game.empty())
+		return "the host with an extra key in its mods was not registered";
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	const std::string l = Await(s, Kind(TO_GUEST, 'l'));
+	Leave(s);
+	Leave(host);
+	const nlohmann::json got = nlohmann::json::parse(l.size() > 2 ? l.substr(2) : std::string(), nullptr, false);
+	const nlohmann::json due = { { "customOrder", false }, { "list", { { { "index", 0 }, { "name", "m" }, { "logic", "0" } } } } };
+	return got == due ? std::string() : "the spectator's list of mods: " + l.substr(std::min<size_t>(2, l.size()));
+}
+
+// the host's game stopped ('D') before a spectator came: it gets the start, the turns, then that
+// (it waited at the last turn)
+std::string Stopped()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	Start(host);
+	for (uint32_t step = 0; step < 10; step++)
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(step));
+	std::string d = Head(CLI_LOCKSTEP, 'D');
+	PutU32(d, 9);
+	d += "probe stopped";
+	Send(host, d);
+	Pump(300);
+	if (Watch(s, game).empty())
+		return "the spectator was not let in";
+	size_t count = 0;
+	std::string why;
+	if (!ReadTurns(s, 9, count, why))
+		return why;
+	const std::string stop = Await(s, Kind(CLI_LOCKSTEP, 'D'), 3000);
+	Leave(s);
+	Leave(host);
+	return stop.find("probe stopped") != std::string::npos ? std::string() : "the spectator was not told the game stopped";
+}
+
 // ---- soak: many games at once, by hand (not a check: minutes long)
 //   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>
 // A relay with no key and connectionsPerAddress, maxSpectators high enough. Each host sends a turn
@@ -826,7 +948,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -856,6 +978,7 @@ int main(int argc, char** argv)
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
+		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {
