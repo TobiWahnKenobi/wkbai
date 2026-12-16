@@ -227,7 +227,8 @@ class SpectatorRelayTest(unittest.TestCase):
         if not PROBE_EXE.exists():
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
-        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain']
+        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
@@ -240,6 +241,9 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)
         self.assertIn('2?RELAY forged version', relay.text(), tail)
+        # (a spectator told to join again when the host started the stream again: not started
+        # on the new stream on its way out)
+        self.assertEqual(relay.text().count('Restarter gets the start'), 1, tail)
         self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout

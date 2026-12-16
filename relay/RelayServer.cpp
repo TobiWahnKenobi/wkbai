@@ -205,7 +205,12 @@ public:
 		std::vector<std::pair<uint32_t, uint32_t>>().swap(at);
 	}
 	size_t size() const { return at.size(); }
-	size_t byteSize() const { return bytes.size() + at.size() * sizeof(at[0]) + batchBytes; }
+	// the turns (what maxGameMB counts), and with the batches made of them for spectators (what
+	// the relay holds: at most twice that). The batches aren't counted against the limit: they
+	// are the same turns again, and the first spectator who came to a long game doubled the count
+	// and ended the game for all
+	size_t turnBytes() const { return bytes.size() + at.size() * sizeof(at[0]); }
+	size_t byteSize() const { return turnBytes() + batchBytes; }
 	// The turns for a spectator who comes, as 'K' packets of up to 60000 bytes: the full ones are
 	// kept and shared by all who come after (one ENet packet each, as the map's parts are), the
 	// last one is made for each. (A copy each: 200 spectators who came to a long game, the relay
@@ -252,18 +257,34 @@ struct Conn {
 	// refused (refuse()): heard no more, let go at dropAt
 	bool refused = false;
 	uint64_t dropAt = 0;
-	void send(const std::string& data)
-	{
-		if (!peer)
-			return;
-		ENetPacket* p = enet_packet_create(data.data(), data.size(), ENET_PACKET_FLAG_RELIABLE);
-		if (p && enet_peer_send(peer, 0, p) < 0)
-			enet_packet_destroy(p);
-	}
+	// told "too many lines" in this chat window (once a window, not once a line)
+	bool chatWarned = false;
+	// a host's connection beyond connectionsPerAddress: only its game's host coming back is let in
+	bool overLimit = false;
+	// What goes to this connection, in order, handed to ENet as it takes it (RelayServer::pump):
+	// ENet queues all it is given, a command for each 1.4 kB fragment and each connection, so the
+	// map, mods and turns sent at once to 200 spectators were GBs of ENet's queue, and a spectator
+	// that acknowledged slowly made it grow with whatever it was sent. Here each packet is shared
+	// (a place in this queue each); ENet has at most SEND_AHEAD of it at a time.
+	std::deque<Shared> queue;
+	uint64_t queued = 0; // (each packet at least KEPT_MIN: Kept())
+	// let go once all queued went out (close()), or at closeAt whatever is left
+	bool closing = false;
+	uint64_t closeAt = 0;
+	void send(const std::string& data) { send(Shared(data)); }
 	void send(const Shared& data)
 	{
-		if (peer && !data.empty())
-			enet_peer_send(peer, 0, data.packet());
+		if (!peer || data.empty() || closing)
+			return;
+		queue.push_back(data);
+		queued += Kept(data.size());
+	}
+	void close(uint64_t now)
+	{
+		if (closing)
+			return;
+		closing = true;
+		closeAt = now + 60000;
 	}
 };
 
@@ -305,6 +326,7 @@ struct Game {
 	// the base: a save game's file (or a snapshot's), the start ('B'), its step; the turns since
 	std::string pendingFile;
 	Shared baseFile, baseBegin;
+	Shared stopped; // (the host's 'D': its game stopped)
 	bool haveBase = false, snapshotBase = false;
 	uint32_t baseStep = 0, baseYou = 0, stepMs = 20;
 	Turns turns;
@@ -318,11 +340,11 @@ struct Game {
 	std::string endReason = "the game's host left";
 
 	// what maxGameMB counts: the turns since the base and what is held
-	uint64_t stream() const { return heldBytes + turns.byteSize(); }
+	uint64_t stream() const { return heldBytes + turns.turnBytes(); }
 	// all the game keeps (the map, the mods, the base besides)
 	uint64_t kept() const
 	{
-		uint64_t n = stream() + baseFile.size() + baseBegin.size() + pendingFile.size();
+		uint64_t n = heldBytes + turns.byteSize() + baseFile.size() + baseBegin.size() + pendingFile.size() + stopped.size();
 		for (const Shared& p : extras)
 			n += p.size();
 		n += mapOffer.size();
@@ -436,7 +458,9 @@ struct RelayServer {
 	ENetHost* enet = nullptr;
 	std::map<ENetPeer*, std::unique_ptr<Conn>> conns;
 	std::map<std::string, std::unique_ptr<Game>> games;
-	std::map<uint32_t, Failures> failures;
+	// wrong spectator passwords, and wrong relay keys and host signatures, apart: spectators
+	// behind a host's address who mistype a password don't lock its host out
+	std::map<uint32_t, Failures> failures, hostFailures;
 	uint64_t statusAt = 0, pruneAt = 0;
 	bool idleReported = false;
 	// what ENet counted, taken into 64 bits at each status (its own counters are 32-bit bytes,
@@ -520,6 +544,9 @@ struct RelayServer {
 		LOG("RELAY %s refused: %s", c.address.c_str(), reason.c_str());
 		// a host is told in the relay's words, a spectator as a host turns a guest away (its lobby
 		// shows why); before any hello, both
+		// (nothing else it was to get matters now)
+		c.queue.clear();
+		c.queued = 0;
 		if (c.role == Conn::HOST_CHALLENGED || c.role == Conn::NEW) {
 			std::string r = Head(TO_GUEST, 'r') + reason + std::string(1, '\0');
 			if (retrySeconds)
@@ -540,12 +567,46 @@ struct RelayServer {
 		c.dropAt = Now() + 3000;
 	}
 
-	void tellSpectator(Conn& c, const std::string& text)
+	// a line of text for a spectator not in the game (in its lobby): one packet, to share
+	static Shared TellLine(const std::string& text)
 	{
 		std::string s(1, (char)CLI_TEST);
 		s += text.substr(0, 240);
 		s.push_back('\0');
-		c.send(s);
+		return Shared(s);
+	}
+	void tellSpectator(Conn& c, const std::string& text) { c.send(TellLine(text)); }
+
+	// what ENet may have of a connection's queue at a time: 4 of its 64 kB windows (the most it
+	// has unacknowledged), so a fast spectator waits for more a round trip in 5
+	static constexpr size_t SEND_AHEAD = 256 * 1024;
+
+	// Hands each connection's queue to ENet: once ENet has sent and been acknowledged all it had
+	// of it (after a flush, nothing in transit is nothing left in ENet's queue: it sends while the
+	// window allows), up to SEND_AHEAD more. all: everything, at once (the relay stopping).
+	void pump(bool all = false)
+	{
+		enet_host_flush(enet);
+		const uint64_t now = Now();
+		for (auto& conn : conns) {
+			Conn& c = *conn.second;
+			if (!c.queue.empty() && (all || c.peer->reliableDataInTransit == 0)) {
+				size_t n = 0;
+				while (!c.queue.empty() && (all || n < SEND_AHEAD)) {
+					const Shared& p = c.queue.front();
+					enet_peer_send(c.peer, 0, p.packet()); // (refused: no longer connected)
+					n += p.size();
+					c.queued -= Kept(p.size());
+					c.queue.pop_front();
+				}
+			}
+			if (c.closing && c.closeAt && (c.queue.empty() || now >= c.closeAt)) {
+				c.closeAt = 0;
+				c.queue.clear();
+				c.queued = 0;
+				enet_peer_disconnect_later(c.peer, 0);
+			}
+		}
 	}
 
 	void run()
@@ -553,19 +614,30 @@ struct RelayServer {
 		while (!g_quit) {
 			ENetEvent ev;
 			int got = enet_host_service(enet, &ev, 5);
-			while (got > 0) {
+			// (at most 4096 events before the rest of the relay's work: a flood of packets kept
+			// held turns, keep-alives and drops waiting)
+			for (int n = 0; got > 0 && n < 4096; n++) {
 				handle(ev);
 				got = enet_host_service(enet, &ev, 0);
 			}
+			if (got > 0)
+				handle(ev);
 			tick();
+			pump();
 		}
 		LOG("RELAY stopping");
+		const uint64_t now = Now();
+		const Shared stopping(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
 		for (auto& conn : conns) {
 			Conn* c = conn.second.get();
+			c->queue.clear();
+			c->queued = 0;
+			c->closing = false;
 			if (c->role == Conn::SPEC && c->streaming)
-				c->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
-			enet_peer_disconnect_later(conn.first, 0);
+				c->send(stopping);
+			c->close(now);
 		}
+		pump(true);
 		enet_host_flush(enet);
 		const uint64_t until = Now() + 2000;
 		ENetEvent ev;
@@ -590,7 +662,11 @@ struct RelayServer {
 			enet_peer_timeout(ev.peer, 32, 20000, 60000);
 			Conn& conn = *c;
 			conns[ev.peer] = std::move(c);
-			if (same >= config.connectionsPerAddress) {
+			// (a game's host coming back may be one more: its old connection may not have
+			// dropped yet here, and its spectators may share its address. receive, hostRegister)
+			if (same >= config.connectionsPerAddress)
+				conn.overLimit = true;
+			if (same >= config.connectionsPerAddress + 1) {
 				refuse(conn, "Too many connections from this address", 60);
 				return;
 			}
@@ -650,15 +726,17 @@ struct RelayServer {
 			LOG("RELAY game %s: %s (%s) stopped watching, %zu left", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
 	}
 
-	bool failedRecently(uint32_t ip)
+	// (host: a wrong relay key or host signature; else a wrong spectator password)
+	bool failedRecently(uint32_t ip, bool host)
 	{
-		auto it = failures.find(ip);
-		return it != failures.end() && it->second.lockedUntil > Now();
+		const auto& list = host ? hostFailures : failures;
+		auto it = list.find(ip);
+		return it != list.end() && it->second.lockedUntil > Now();
 	}
 
-	void failed(uint32_t ip)
+	void failed(uint32_t ip, bool host)
 	{
-		Failures& f = failures[ip];
+		Failures& f = (host ? hostFailures : failures)[ip];
 		const uint64_t now = Now();
 		if (now - f.windowStart > 60000) {
 			f.windowStart = now;
@@ -673,8 +751,12 @@ struct RelayServer {
 		const uint8_t type = (uint8_t)data[0];
 		const char kind = data.size() > 1 ? data[1] : 0;
 		if (c.role == Conn::NEW) {
+			if (c.overLimit && type == TO_RELAY && kind == 'v') {
+				refuse(c, "Too many connections from this address", 60);
+				return;
+			}
 			if (type == TO_RELAY && kind == 'o') {
-				if (failedRecently(c.ip)) {
+				if (failedRecently(c.ip, true)) {
 					refuse(c, "Too many failed tries: wait a minute", 60);
 					return;
 				}
@@ -713,12 +795,51 @@ struct RelayServer {
 		return std::all_of(id.begin(), id.end(), [](char ch) { return isalnum((unsigned char)ch) || ch == '-' || ch == '_'; });
 	}
 
+	// The host's list of mods as spectators get it: only what their game reads, each of its type
+	// (an index, a name, the logic's hash). It was passed on as the host sent it, and an entry
+	// not an object, or an index not a number, ended each spectator's game. false: not a list
+	static bool KeptMods(const nlohmann::json& in, nlohmann::json& out)
+	{
+		out = nlohmann::json::object();
+		out["customOrder"] = Flag(in, "customOrder");
+		nlohmann::json list = nlohmann::json::array();
+		for (const nlohmann::json& m : in["list"]) {
+			if (!m.is_object() || !m.contains("index") || !m["index"].is_number_unsigned() || m["index"].get<uint64_t>() > INT32_MAX)
+				return false;
+			nlohmann::json e = nlohmann::json::object();
+			e["index"] = m["index"].get<uint64_t>();
+			for (const char* key : { "name", "logic" })
+				if (m.contains(key)) {
+					if (!m[key].is_string())
+						return false;
+					e[key] = m[key].get<std::string>();
+				}
+			list.push_back(std::move(e));
+		}
+		out["list"] = std::move(list);
+		return true;
+	}
+
+	// About when a game's id is free again, in seconds: its host gone, once it has played out
+	// what is held; its host away, when the relay stops waiting for it (then that); its host
+	// there, in half a minute (it may end)
+	uint32_t IdFreeIn(const Game& g) const
+	{
+		const uint64_t now = Now();
+		uint64_t ms = 30000;
+		if (g.hostGone)
+			ms = (g.held.empty() ? (g.endAt > now ? g.endAt - now : 0) : (g.held.back().first > now ? g.held.back().first - now : 0) + 1000) + 1000;
+		else if (!g.host && g.awayUntil)
+			ms = (g.awayUntil > now ? g.awayUntil - now : 0) + 1000;
+		return (uint32_t)std::clamp<uint64_t>(ms / 1000 + 1, 2, 3600);
+	}
+
 	void hostRegister(Conn& c, const std::string& data)
 	{
 		const std::string proof = data.substr(2, PROOF_BYTES);
 		const nlohmann::json j = ParseJson(data.size() > 2 + PROOF_BYTES ? data.substr(2 + PROOF_BYTES) : std::string());
 		if (!config.key.empty() && !SameBytes(proof, KeyProof(config.key, c.nonce))) {
-			failed(c.ip);
+			failed(c.ip, true);
 			refuse(c, "Wrong relay key");
 			return;
 		}
@@ -732,8 +853,20 @@ struct RelayServer {
 			return;
 		}
 		if (!id.empty() && games.count(id)) {
-			if (!hostAgain(c, *games[id], j))
-				refuse(c, "That game id is in use on this relay");
+			Game& g = *games[id];
+			if (hostAgain(c, g, j))
+				return;
+			// (for now: the id is free once that game is over. A host that keeps its id, the
+			// rematch it starts while the last game still plays out its delay here, or the game
+			// started again after a crash, with a new key, while the relay waits for the old
+			// one, got it then: a refusal for good was the rematch unwatched)
+			if (!c.overLimit) {
+				refuse(c, "That game id is in use on this relay", IdFreeIn(g));
+				return;
+			}
+		}
+		if (c.overLimit) {
+			refuse(c, "Too many connections from this address", 60);
 			return;
 		}
 		if (games.size() >= config.maxGames) {
@@ -747,8 +880,13 @@ struct RelayServer {
 			for (char ch : r)
 				id.push_back(letters[(uint8_t)ch % 32]);
 		}
-		const bool hasMods = j.contains("mods") && j["mods"].is_object() && j["mods"].value("list", nlohmann::json()).is_array();
-		if (hasMods && j["mods"].dump().size() > MAX_MOD_LIST) {
+		const bool hasMods = j.contains("mods") && j["mods"].is_object() && j["mods"].contains("list") && j["mods"]["list"].is_array();
+		nlohmann::json mods;
+		if (hasMods && !KeptMods(j["mods"], mods)) {
+			refuse(c, "Bad list of mods");
+			return;
+		}
+		if (hasMods && mods.dump().size() > MAX_MOD_LIST) {
 			refuse(c, "The host's list of mods is longer than the relay takes (" + std::to_string(MAX_MOD_LIST / 1024) + " kB)");
 			return;
 		}
@@ -764,7 +902,7 @@ struct RelayServer {
 		if (const std::string k = FromHex(Text(j, "hostKey")); k.size() == HOST_KEY_BYTES)
 			g->hostKey = k;
 		if (hasMods) {
-			g->mods = j["mods"];
+			g->mods = std::move(mods);
 			g->hasMods = true;
 		}
 		c.role = Conn::HOST;
@@ -787,14 +925,16 @@ struct RelayServer {
 			return false;
 		const std::string signature = FromHex(Text(j, "hostAgain"));
 		if (!HostVerify(g.hostKey, HostAgainMessage(c.nonce, g.id), signature)) {
-			failed(c.ip);
+			failed(c.ip, true);
 			return false;
 		}
 		const bool stale = g.host != nullptr;
 		if (Conn* old = g.host) {
 			old->role = Conn::NEW;
 			old->gameId.clear();
-			enet_peer_disconnect_later(old->peer, 0);
+			old->queue.clear();
+			old->queued = 0;
+			old->close(Now());
 		}
 		g.host = &c;
 		g.awayUntil = 0;
@@ -853,6 +993,13 @@ struct RelayServer {
 				g.mapBytes = 0;
 				g.mapSkip = 0;
 				g.mapTooLarge = false;
+				// (a spectator who came before it, not yet watching, gets it below: it waits for
+				// the map, as one who comes after; one sent an earlier map asks for this one)
+				for (Conn* s : g.spectators)
+					if (!s->modWait && !s->streaming) {
+						s->mapWait = true;
+						s->mapSent = false;
+					}
 			}
 			else if (g.modsFull) {
 			}
@@ -1007,16 +1154,18 @@ struct RelayServer {
 				// the host took the relay in again (its connection came back): the spectators
 				// start over
 				LOG("RELAY game %s: the host started the stream again: %zu spectators join again", g.id.c_str(), g.spectators.size());
+				const Shared again(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay lost the host for a moment: join it again from the Multiplayer menu");
 				for (Conn* s : g.spectators)
 					if (s->streaming) {
-						s->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay lost the host for a moment: join it again from the Multiplayer menu");
+						s->send(again);
 						s->streaming = false;
-						enet_peer_disconnect_later(s->peer, 0);
+						s->close(Now());
 					}
 				g.turns.clear();
 			}
 			g.awaitNewBase = false;
 			g.haveBase = true;
+			g.stopped = Shared();
 			g.baseYou = you;
 			g.snapshotBase = Flag(b, "snapshot");
 			g.baseStep = g.snapshotBase ? (uint32_t)Number(b, "snapshotStep", 0, 0, UINT32_MAX) : 0u;
@@ -1025,13 +1174,13 @@ struct RelayServer {
 			g.baseBegin = Shared(data);
 			const std::string fp = Text(b, "fingerprint");
 			if (const size_t at = fp.find("simStepMs="); at != std::string::npos)
-				g.stepMs = std::max(1, atoi(fp.c_str() + at + 10));
+				g.stepMs = (uint32_t)std::clamp<long>(strtol(fp.c_str() + at + 10, nullptr, 10), 1, 60000); // (atoi of a number too large: undefined)
 			g.turns.dropBefore(g.baseStep);
 			LOG("RELAY game %s: %s at step %u (%zu kB), %zu turns kept", g.id.c_str(), g.snapshotBase ? "a snapshot" : "the start", g.baseStep,
 				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
 			// (not those just told to join again: they are on their way out)
 			for (Conn* s : g.spectators)
-				if (!s->streaming && !s->mapWait && !s->modWait && s->peer->state == ENET_PEER_STATE_CONNECTED)
+				if (!s->streaming && !s->mapWait && !s->modWait && !s->closing)
 					startStream(g, *s);
 			return;
 		}
@@ -1051,7 +1200,10 @@ struct RelayServer {
 			keptTooMuch(g);
 			return;
 		}
-		// 'W' (waiting), 'D' (the game stopped), 'X' (a line for the spectators' screens)
+		// 'W' (waiting), 'D' (the game stopped: kept for who comes after, else it waited at the
+		// last turn till the game left the relay), 'X' (a line for the spectators' screens)
+		if (kind == 'D')
+			g.stopped = Shared(data);
 		sendToStreaming(g, data);
 	}
 
@@ -1081,7 +1233,7 @@ struct RelayServer {
 			refuse(c, "Your game's version (" + Printable(Text(j, "net").substr(0, 64)) + ") is not the host's (" + g->net + ")");
 			return;
 		}
-		if (failedRecently(c.ip)) {
+		if (failedRecently(c.ip, false)) {
 			refuse(c, "Too many wrong passwords: wait a minute");
 			return;
 		}
@@ -1102,7 +1254,7 @@ struct RelayServer {
 			return;
 		}
 		if (!g->salt.empty() && !SameBytes(proof.substr(0, PROOF_BYTES), PasswordProof(g->verifier, c.nonce, g->id))) {
-			failed(c.ip);
+			failed(c.ip, false);
 			refuse(c, "Wrong password");
 			return;
 		}
@@ -1172,6 +1324,7 @@ struct RelayServer {
 			c.send(g.baseFile);
 		c.send(g.baseBegin);
 		const size_t sent = g.turns.catchUp([&](const Shared& packet) { c.send(packet); });
+		c.send(g.stopped);
 		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
 		// a fresh snapshot when this one is more than snapshotAgeSeconds (5 minutes) of turns old
 		// (the host makes one at most every relaySnapshotEvery minutes whatever is asked)
@@ -1223,7 +1376,7 @@ struct RelayServer {
 					c.send(part);
 			}
 			else if (state == MAP_STATE_DECLINED)
-				enet_peer_disconnect_later(c.peer, 0);
+				c.close(Now());
 			return;
 		}
 		// a chat line: in the game ('C' with a NETSRVMSG_TEST), or from the lobby screen
@@ -1242,39 +1395,55 @@ struct RelayServer {
 		while (!c.chatTimes.empty() && now - c.chatTimes.front() > 10000)
 			c.chatTimes.pop_front();
 		if (c.chatTimes.size() >= 5) {
-			tellSpectator(c, "(Too many lines at once: wait a moment.)");
+			// (told once till a line goes through again: a line each told it, a spectator sending
+			// 2-byte lines had the relay queue it a reply for each)
+			if (!c.chatWarned)
+				tellSpectator(c, "(Too many lines at once: wait a moment.)");
+			c.chatWarned = true;
 			return;
 		}
+		c.chatWarned = false;
 		c.chatTimes.push_back(now);
 		if (text.size() > 200)
 			text.resize(200);
 		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
-		const std::string inGame = Head(CLI_LOCKSTEP, 'X') + text;
-		for (Conn* s : g.spectators) {
-			if (s->streaming)
-				s->send(inGame);
-			else
-				tellSpectator(*s, text);
-		}
+		// (one packet each way, shared: a queue holds a line as a place, not a copy, so one
+		// slow to take them can't hold a copy of each line for each spectator)
+		const Shared inGame(Head(CLI_LOCKSTEP, 'X') + text), inLobby = TellLine(text);
+		for (Conn* s : g.spectators)
+			s->send(s->streaming ? inGame : inLobby);
 	}
 
 	void tick()
 	{
 		const uint64_t now = Now();
+		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + (64ull << 20);
 		// hellos that never came
 		for (auto& conn : conns) {
 			Conn* c = conn.second.get();
 			if ((c->role == Conn::NEW || c->role == Conn::HOST_CHALLENGED || c->role == Conn::SPEC_CHALLENGED) && now - c->since > 10000 && c->since) {
 				c->since = 0;
 				LOG("RELAY %s said no hello in 10 s: dropped", c->address.c_str());
-				enet_peer_disconnect_later(conn.first, 0);
+				c->close(now);
 			}
 		}
 		for (auto& conn : conns) {
 			Conn* c = conn.second.get();
 			if (c->refused && c->dropAt && now >= c->dropAt) {
 				c->dropAt = 0;
-				enet_peer_disconnect_later(conn.first, 0);
+				c->close(now);
+			}
+			// (more queued than all a game may keep, its map and mods besides: it takes the game
+			// slower than the game goes. The packets are shared, the queue a place each, but
+			// one that never catches up would hold the game's packets for ever)
+			if (c->queued > tooSlow && !c->closing) {
+				LOG("RELAY %s (%s) takes the game slower than it is sent: dropped (%llu MB waiting)", c->name.c_str(), c->address.c_str(),
+					(unsigned long long)(c->queued >> 20));
+				c->queue.clear();
+				c->queued = 0;
+				if (c->streaming)
+					c->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "your connection to the spectator relay was too slow for this game");
+				c->close(now);
 			}
 		}
 		for (auto it = games.begin(); it != games.end();) {
@@ -1315,13 +1484,11 @@ struct RelayServer {
 				std::string end = Head(CLI_LOCKSTEP, 'D');
 				PutU32(end, g.lastTurn);
 				end += g.endReason;
+				const Shared inGame(end), inLobby = TellLine("The game ended: " + g.endReason + ".");
 				for (Conn* s : g.spectators) {
-					if (s->streaming)
-						s->send(end);
-					else
-						tellSpectator(*s, "The game ended: " + g.endReason + ".");
+					s->send(s->streaming ? inGame : inLobby);
 					s->gameId.clear();
-					enet_peer_disconnect_later(s->peer, 0);
+					s->close(now);
 				}
 				it = games.erase(it);
 				continue;
@@ -1332,11 +1499,12 @@ struct RelayServer {
 		// a relay running for months would otherwise keep every address that ever failed
 		if (now - pruneAt >= 60000) {
 			pruneAt = now;
-			for (auto f = failures.begin(); f != failures.end();)
-				if (now - f->second.windowStart > 60000 && f->second.lockedUntil <= now)
-					f = failures.erase(f);
-				else
-					++f;
+			for (auto* list : { &failures, &hostFailures })
+				for (auto f = list->begin(); f != list->end();)
+					if (now - f->second.windowStart > 60000 && f->second.lockedUntil <= now)
+						f = list->erase(f);
+					else
+						++f;
 		}
 		// a status every minute while anyone is connected; an empty relay says so once, then
 		// every hour (a server's log doesn't fill up with nothing)
@@ -1439,9 +1607,13 @@ bool ReadConfig(const std::filesystem::path& path, Config& c, bool required)
 	const std::string name = path.u8string();
 	std::ifstream in(path);
 	if (!in) {
-		if (required)
-			LOG("RELAY can't read %s", name.c_str());
-		return !required;
+		// (one there that can't be read, as after its owner changed, stops the relay: it ran
+		// with no key and the default limits, and said only "any host may register")
+		std::error_code ec;
+		if (!required && !std::filesystem::exists(path, ec) && !ec)
+			return true;
+		LOG("RELAY can't read %s", name.c_str());
+		return false;
 	}
 	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
 	if (!j.is_object()) {

@@ -119,14 +119,22 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    (`wkbai-net-4`), the game id it wants, the listing (name, host, map, version), the spectator
    password's salt and verifier (hex; none: no password), the spectator limit and the delay.
 4. The relay answers welcome (`'w'`, the game id) or refused (`'r'`, the reason: wrong key, relay
-   full, game id in use). An address with 5 failed tries in a minute (a wrong relay key, a wrong
-   take-back signature, a wrong spectator password) is refused for the next
-   minute ("Too many failed tries"); the relay lets go of the tries that count no more once a
-   minute, so it doesn't keep every address that ever failed. A refusal for now (the relay
-   full, too many tries, too many connections from the address) carries after its reason the
-   seconds until it may pass (60); the host tries again that much later ("refused the game for
-   now: The relay is full; trying again in 60 s"), where before it gave up for the whole game.
-   Other refusals (a wrong key, the id in use) are for good. The host's chat shows either ("Spectators: the game is on the spectator
+   full, game id in use). An address with 5 failed tries in a minute is refused for the next
+   minute ("Too many failed tries"), hosts and spectators apart: a wrong relay key or take-back
+   signature locks out hosts from it, a wrong spectator password its spectators (spectators
+   behind the host's address who mistype a password don't lock the host out). The relay lets
+   go of the tries that count no more once a minute, so it doesn't keep every address that
+   ever failed. A refusal for now (the relay full, too many tries, too many connections from
+   the address, the game id in use) carries after its reason the seconds until it may pass
+   (60; for the id, until that game is over, `IdFreeIn`); the host tries again that much later
+   ("refused the game for now: The relay is full; trying again in 60 s"), where before it gave
+   up for the whole game. (The id in use was for good: a host that keeps its id, its rematch
+   started while the last game still played out its delay on the relay, or the game started
+   again after a crash, with a new key, while the relay waited for the old one, went
+   unwatched.) Other refusals (a wrong key, a bad registration) are for good. A host's
+   connection may be one more than `connectionsPerAddress` when it takes its game back (its
+   old connection may not have dropped on the relay yet, and its spectators may share its
+   address); any other is refused. The host's chat shows either ("Spectators: the game is on the spectator
    relay ... as "k7mq2xpa": watch it as relay.example.org:1235/k7mq2xpa").
 
 Then the host sends at once, as they are no part of the game's time: the packets every spectator
@@ -339,7 +347,33 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   fresh snapshot (the turns before it go); past it the host is refused ("The game sent more than
   this relay keeps of a game") and the game ends, its spectators told why. A real game is a few MB
   an hour; a host that sent large turns, or large packets held 10 minutes each (`'Q'`), had no
-  limit but the relay's memory.
+  limit but the relay's memory. The `'K'` batches made of the turns for spectators who come
+  (`Turns::catchUp`) are the same turns again and aren't counted (`Turns::turnBytes`): counted,
+  the first spectator who came to a long game doubled the count and ended the game for all.
+- **What goes to a connection waits in its own queue** (`Conn::queue`, `RelayServer::pump`):
+  ENet queues everything it is given, a command of about 100 bytes for each 1.4 kB fragment and
+  each connection, so the map, the mods and the turns sent at once to 200 spectators were GBs
+  of ENet's queue (7% of 256 MB of map for each), and a spectator that acknowledged slowly, never
+  timing out, made it grow with all it was sent. Now each connection's packets wait in its queue
+  (shared: a place each; a chat line, the game's end and the relay's notices to all are one
+  packet for all too, so a spectator slow to take them holds a place for each, not a copy:
+  counted 4 kB each against the limit below, a copy each would have been 50 MB a spectator in
+  half an hour of the most chat the relay lets through) and ENet gets up to 256 kB of it (`SEND_AHEAD`, four of its 64 kB
+  windows) once it has sent and been acknowledged all it had. A spectator with more queued than
+  all a game may keep, its map and mods besides (`maxGameMB` + `maxMapMB` + `maxModMB` + 64 MB),
+  takes the game slower than it goes and is let go ("your connection to the spectator relay was
+  too slow for this game"). A connection let go (`Conn::close`) is disconnected once its queue
+  went out, or after a minute.
+- **A spectator who chats too fast is told so once** (until a line of its goes through again):
+  each line over the limit was told it, so a spectator sending 2-byte lines had the relay queue
+  a reply for each.
+- **The host's list of mods is passed on as the spectators' game reads it** (`KeptMods`: each
+  entry an object, its index a number, its name and logic texts; nothing else): it was passed on
+  as the host sent it, and `{"list": [1]}` ended each spectator's game. A list of another shape
+  is refused ("Bad list of mods").
+- **A flood of packets can't hold the rest of the relay's work**: it handles at most 4096 ENet
+  events before its tick (held turns released, keep-alives, drops), and a `relay.json` there that
+  it can't read stops it (it ran with no key and the default limits).
 
 The stream's order holds when the host comes back: what every spectator gets first (`'e'`) goes
 at once only to spectators past their mods (one still mounting them gets it once, after); a host
@@ -348,7 +382,12 @@ again waits for the map instead of watching without it; the host back with the s
 (`mapAgain`: byte for byte, so the same map) keeps the parts the relay has and skips as many of
 those it sends again (`mapSkip`), so a spectator getting the map when the host's connection
 dropped gets the rest, not the map again from the start and the offer twice; and the spectators
-told to join again (the host's new start) are not started on the new one as they leave.
+told to join again (the host's new start) are not started on the new one as they leave. A
+spectator let in before the host's first map offer (it gets it when it comes) waits for the map
+then, as one who comes after (it was started without it); one sent an earlier map asks for the
+new one. And the host's stop (`'D'`, the game stopped while the host stays) is kept
+(`Game::stopped`): a spectator who comes after it gets it after the turns, where it waited at
+the last turn until the game left the relay.
 
 Direct mode (subtask 4): the hello's password is checked against both. The players' password lets
 a guest play; the spectators' password alone lets it only watch (`ClientInfo::watchOnly`): no
@@ -425,7 +464,10 @@ of mods, a line break in a name, 20000 turns for a spectator who comes later (al
 turn sent again kept once), a game that sends past `maxGameMB`, JSON nested 100000 deep, a line
 break in a hello's game version, 2000 one-byte packets for every spectator, the map's offer
 after they filled `maxModMB`, the map sent again by a host back from a drop (its key's signature),
-a second host on a full relay. `test_protocol`
+a second host on a full relay, a rematch under the same game id while the last game plays out its
+delay (refused for now, then let in), 200 chat lines at once (told "too many lines" once), a list
+of mods with an entry not an object and one with a key too many, a game stopped before a spectator
+came. `test_protocol`
 (tests/test_spectator_relay.py) runs it against two relays it starts, in seconds; each check fails
 on a relay from before its fix. By hand, `wkbai-relay-probe <port> soak <games> <spectators a game>
 <seconds>` runs many games at once: each host sends a turn every 20 ms, the spectators come at

@@ -75,6 +75,10 @@ if(WIN32)
   target_link_libraries(wkbai-relay-probe PRIVATE ws2_32 winmm)
 endif()
 
+# C++17 exactly (cxx_std_17 is a minimum: a compiler whose default is C++20 builds it as that,
+# where path::u8string() is no std::string)
+set_target_properties(wkbai_relay_protocol wkbai-relay wkbai-relay-probe PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+
 # buildinfo.h: the source commit the relay was built from, and whether the source had uncommitted
 # changes (wkbai-relay --version, its first line), written at every build by the game's
 # buildinfo.cmake, and only when it changes. Without git: "unknown".
