@@ -83,8 +83,9 @@ How lying snow looks:
 - **Low:** plain white patches.
 - **Medium** (the default): softer patches that keep their cover far into the distance, bluer where the snow is thin.
 - **High:** also the sun glinting in the snow.
+- **Ultra:** also on buildings, trees and units the snow settles by their surfaces' own relief: on the tops of the bricks and stones, the ridges of the bark and the leaves turned up, and as it deepens it fills the hollows of what faces up.
 
-**Cost:** very small.
+**Cost:** very small up to High; Ultra costs a little more on the models in snow (a few more texture reads a pixel).
 
 ## Ice quality
 

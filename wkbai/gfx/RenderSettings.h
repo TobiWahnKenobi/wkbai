@@ -87,7 +87,9 @@ struct RenderSettings {
 	int weatherEffects = 2;
 	// the lying snow's look: 0 Low (the first: one white in patches), 1 Medium (softer patches
 	// that keep their cover out over the near and far land, bluer where thin), 2 High (and the
-	// sun glinting in its crystals)
+	// sun glinting in its crystals), 3 Ultra (and on the models by their surfaces' relief: on the
+	// bricks' and stones' tops, the bark's ridges, the hollows filling as it deepens; the
+	// normal and height maps sampled once more and the albedo four times on the models)
 	int snowQuality = 1;
 	// the wet look in and after rain (Environment::wetness, which rises with the rain and dries
 	// afterwards): 0 Off (the wet ground and models only darker, as before), 1 Low (and glossy:
