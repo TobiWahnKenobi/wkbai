@@ -16424,6 +16424,12 @@ void Test_LuaAISandbox()
 		local keys = {}
 		for k in pairs(t) do keys[#keys + 1] = tostring(k) end
 		return table.concat(keys, ",") == "1,2.5,3,a,b")");
+	check("pairs: false and true after strings, a table as a key refused", R"(
+		local t = { [true] = 1, x = 2, [false] = 3, [1] = 4 }
+		local keys = {}
+		for k in pairs(t) do keys[#keys + 1] = tostring(k) end
+		local ok = pcall(function() for k in pairs({ [{}] = 1 }) do end end)
+		return table.concat(keys, ",") == "1,x,false,true" and not ok)");
 	check("math.pow", "return math.pow(2, 10) == 1024 and math.pow(9, 0.5) == 3 and math.pow(-3, 3) == -27 and math.pow(2, -2) == 0.25"
 		" and math.abs(math.pow(2, 0.25) - 1.189207115002721) < 1e-12");
 	check("tostring without addresses", R"(

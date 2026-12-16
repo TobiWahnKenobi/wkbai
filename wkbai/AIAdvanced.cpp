@@ -1618,9 +1618,9 @@ struct LuaAIReadOnly {
 // to defend, when to come home. Each AI player has its own Lua state; its "think(ai)" runs every
 // AI_INTERVAL seconds of game time (3 if the script doesn't set it). The state has Lua's base,
 // math, string and table libraries without file access; math.random is the game's random
-// numbers, pairs goes through the keys in order (numbers, then strings, then the rest) and
-// table.sort is stable, so that a game plays the same again from its recording and on every
-// peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow);
+// numbers, pairs goes through the keys in order (numbers, then strings, then false and true; a
+// table as a key is refused) and table.sort is stable, so that a game plays the same again from
+// its recording and on every peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow);
 // the string hash's seed is fixed and tostring gives no addresses; each call may run 20 million
 // instructions (LuaAIStepHook), the state may hold 256 MB (LuaAIAlloc). The "ai" table (LuaAIApi below):
 // objects are their ids; a list of them is an array.
@@ -1672,9 +1672,9 @@ namespace {
 	// table.sort as a stable merge sort: Lua's own is a quicksort that picks its pivot for arrays
 	// over 100 from clock() and time(), so the order of equal elements (a comparator's ties) differed
 	// between a game and its replay, and between lockstep peers. Equal elements keep their order.
-	// pairs in key order: numbers ascending, then strings, then other keys as next gives them
+	// pairs in key order: numbers ascending, then strings, then false and true; a table or function as a key an error
 // tostring and string.format: no addresses
-	const char* g_sortedPairs = R"(
+	const char* g_sortedPairs = R"lua(
 local function stableSort(t, lt)
 	local n = #t
 	if n < 2 then return end
@@ -1737,17 +1737,25 @@ function string.format(f, ...)
 end
 local next, sort = next, stableSort
 function pairs(t)
-	local keys, others = {}, {}
+	local keys, hasFalse, hasTrue = {}, false, false
 	for k in next, t do
 		local kt = type(k)
-		if kt == "number" or kt == "string" then keys[#keys + 1] = k else others[#others + 1] = k end
+		if kt == "number" or kt == "string" then keys[#keys + 1] = k
+		elseif k == false then hasFalse = true
+		elseif k == true then hasTrue = true
+		else
+			-- (next gives a table's or a function's keys in the order of their addresses: another
+			-- on every computer and in a replay)
+			error("pairs over a table with a " .. kt .. " as a key: its order isn't the same on every computer (use numbers or strings as keys)", 2)
+		end
 	end
 	sort(keys, function(a, b)
 		local ta, tb = type(a), type(b)
 		if ta ~= tb then return ta == "number" end
 		return a < b
 	end)
-	for _, k in next, others do keys[#keys + 1] = k end
+	if hasFalse then keys[#keys + 1] = false end
+	if hasTrue then keys[#keys + 1] = true end
 	local i = 0
 	return function()
 		i = i + 1
@@ -1755,7 +1763,7 @@ function pairs(t)
 		if k ~= nil then return k, t[k] end
 	end, t, nil
 end
-)";
+)lua";
 }
 
 std::vector<std::string> ListLuaAIs()
