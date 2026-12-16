@@ -288,7 +288,7 @@ cbuffer SunBuffer
 	// brightness, which the ambient is divided by, so it keeps its strength), below
 	float4 SkyUp;
 	float4 SkyHorizon;
-	float4 SkyDown;
+	float4 SkyDown; // (w: the snow on the models by their relief, Snow quality Ultra)
 	// x: the strength of the normals derived from the albedo's brightness, for materials
 	// without a <texture>_normal map (RenderSettings::modelDetailNormals; 0 = flat);
 	// y: the snow lying on roofs and models, z: how wet they are, w: how dark the night is
@@ -639,6 +639,7 @@ float3 EnvColour(float3 d)
 // The surface a pixel shows: its UV (moved by the parallax), the UV derivatives of the triangle
 // itself (for mip selection and the tangent frame, so the relief's steps make no seams), and
 // the relief's own shadow on the sun's light
+static bool SurfReady = false;
 static float2 SurfUV;
 static float2 SurfDx;
 static float2 SurfDy;
@@ -679,6 +680,7 @@ void PrepareSurface(VS_OUTPUT input)
 	SurfDx = ddx(input.Texcoord);
 	SurfDy = ddy(input.Texcoord);
 	PomShadow = 1;
+	SurfReady = true;
 	PomRange = POM_RANGE * FireLightCount.z;
 	if (MeshLighting.z == 0 || Season.w == 0 || PomRange <= 0 || dot(input.Norm, input.Norm) == 0)
 		return;
@@ -1098,6 +1100,81 @@ float3 TeamAlbedo(VS_OUTPUT input, float3 albedo)
 	return albedo;
 }
 
+// Where the snow lies on a model, by its surface's own detail: the normal map's relief (or,
+// without one, the albedo's brightness as a height, bright raised), in a tangent frame from
+// the screen's derivatives, so it settles on whatever faces up in it (the tops of the bricks
+// and the stones, the bark's ridges, the leaves turned up) and, the deeper it lies, fills the
+// low parts of a surface facing up (the height map's, else the albedo's dark): a layer over the
+// relief, not a flat white by the mesh's normal alone. A tree's crown by its leaf cards' own
+// faces (its meshes carry no usable normals: the leafy crowns had stayed fully coloured in a
+// harsh winter's snow while the bare trees and firs went white, the user's play test 18 of
+// 17.9, 2026-12-15: "Why do the orange leave trees never get white from snow?"; and the user:
+// "derive a virtual geometry that accumulates snow from normal maps or height maps"). Works on
+// the vertex-lit path too (Model highlights off): its own normal, not ModelLight's.
+// (below Ultra: by the mesh's normal alone, a tree's leaves also by their cards' faces, which
+// costs nothing: the leafy crowns get their snow at every quality)
+// (a crown: a tree in the wind or a broadleaf one; the bushes and city trees have no wind flag)
+float SnowCheap(VS_OUTPUT input)
+{
+	float up = input.Fallow.z;
+	if ((input.Leaves.z > 0.5 || input.Leaves.x > 0.5)) {
+		float3 fn = cross(ddx(input.WorldPos), ddy(input.WorldPos));
+		up = max(isnan(up) ? 0 : up, dot(fn, fn) > 1e-14 ? abs(normalize(fn).y) * 0.9 : 0);
+	}
+	return saturate((up - 0.14) / 0.3); // (steep thatch holds some too)
+}
+float SnowOn(VS_OUTPUT input, float3 albedo)
+{
+	const float2 uv = SurfReady ? SurfUV : input.Texcoord;
+	const float2 dx = SurfReady ? SurfDx : ddx(input.Texcoord), dy = SurfReady ? SurfDy : ddy(input.Texcoord);
+	const float3 dp1 = ddx(input.WorldPos), dp2 = ddy(input.WorldPos);
+	float3 face = cross(dp1, dp2);
+	face = dot(face, face) > 1e-14 ? normalize(face) : float3(0, 1, 0);
+	if (dot(face, FogCamera.xyz - input.WorldPos) < 0)
+		face = -face;
+	// the base normal: the mesh's, or the face's (a crown, an unlit model's 0)
+	float3 n0 = (input.Leaves.z > 0.5 || input.Leaves.x > 0.5) || dot(input.Norm, input.Norm) == 0 ? face : normalize(input.Norm);
+	if (dot(n0, FogCamera.xyz - input.WorldPos) < 0 && (input.Leaves.z > 0.5 || input.Leaves.x > 0.5))
+		n0 = -n0;
+	// the relief: the normal map's, else the albedo's slope over a texel
+	float4 ns = normalMap.SampleGrad(inpSampler, uv, dx, dy);
+	float3 tn = ns.xyz * 2 - 1;
+	tn.z = sqrt(saturate(1 - dot(tn.xy, tn.xy)));
+	const float3 lw = float3(0.299, 0.587, 0.114);
+	float2 size;
+	inpTexture.GetDimensions(size.x, size.y);
+	const float2 duv = max(max(abs(dx), abs(dy)), 1 / size);
+	if (ns.a < 0.5) {
+		float hx = dot(inpTexture.SampleGrad(inpSampler, uv + float2(duv.x, 0), dx, dy).rgb, lw)
+			- dot(inpTexture.SampleGrad(inpSampler, uv - float2(duv.x, 0), dx, dy).rgb, lw);
+		float hy = dot(inpTexture.SampleGrad(inpSampler, uv + float2(0, duv.y), dx, dy).rgb, lw)
+			- dot(inpTexture.SampleGrad(inpSampler, uv - float2(0, duv.y), dx, dy).rgb, lw);
+		tn = normalize(float3(-hx * 3, -hy * 3, 1));
+	}
+	float3 nd = n0;
+	{
+		float3 dp2perp = cross(dp2, n0), dp1perp = cross(n0, dp1);
+		float3 t = dp2perp * dx.x + dp1perp * dy.x;
+		float3 b = dp2perp * dx.y + dp1perp * dy.y;
+		float invmax = rsqrt(max(max(dot(t, t), dot(b, b)), 1e-12));
+		float3 p = t * invmax * tn.x + b * invmax * tn.y + n0 * tn.z;
+		if (all(isfinite(p)) && dot(p, p) > 1e-8)
+			nd = normalize(p);
+	}
+	// the height: the height map's (the HD models'), else the albedo's brightness
+	float2 hsize;
+	heightMap.GetDimensions(hsize.x, hsize.y);
+	const float h = hsize.x >= 2 ? heightMap.SampleGrad(inpSampler, uv, dx, dy).r
+		: saturate(dot(inpTexture.SampleGrad(inpSampler, uv, dx, dy).rgb, lw) * 1.6);
+	const float cover = saturate(Material.y);
+	// on what faces up in the relief (the deeper, the steeper it holds; steep thatch some too)
+	const float thr = lerp(0.62, 0.12, cover);
+	float s = saturate((nd.y - thr) / 0.28);
+	// and filling the hollows of a surface that faces up as it deepens
+	s = max(s, saturate((cover * 1.25 - h) * 3) * saturate((n0.y - 0.35) / 0.35));
+	return s;
+}
+
 float3 WeatherAlbedo(VS_OUTPUT input, float3 albedo)
 {
 	albedo = TeamAlbedo(input, min(albedo * BaseColour.rgb, 1));
@@ -1126,11 +1203,23 @@ float3 WeatherAlbedo(VS_OUTPUT input, float3 albedo)
 	}
 	if (Material.y + Material.z <= 0)
 		return albedo;
-	float up = input.Fallow.z;
 	float2 cell = floor(input.WorldPos.xz * 1.7);
 	float patch = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
-	float snow = saturate((up - 0.14) / 0.3) * // (steep thatch holds some too)
-		 saturate(Material.y * 1.8 - patch * 0.45);
+	float snow = (SkyDown.w > 0.5 ? SnowOn(input, albedo) : SnowCheap(input)) * saturate(Material.y * 1.8 - patch * 0.45);
+	// a crown: in clumps on its leaves, the brighter (upper, outer) ones first, a card standing on
+	// edge some too (a crown's flat cards had gone white whole, like the snow on the ground under
+	// them, and the upright ones none: the user's play test 18, "Why do the orange leave trees never
+	// get white from snow?")
+	if (input.Leaves.z > 0.5 || input.Leaves.x > 0.5) {
+		// (smooth value noise: a hash per texel cell showed as squares)
+		const float2 q = input.Texcoord * 22 + input.Leaves.y * 7, qi = floor(q), qf = smoothstep(0, 1, frac(q));
+		const float4 h4 = frac(sin(float4(dot(qi, float2(27.13, 61.71)), dot(qi + float2(1, 0), float2(27.13, 61.71)),
+			dot(qi + float2(0, 1), float2(27.13, 61.71)), dot(qi + 1, float2(27.13, 61.71)))) * 5413.7);
+		const float n = lerp(lerp(h4.x, h4.y, qf.x), lerp(h4.z, h4.w, qf.x), qf.y);
+		const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
+		const float base = max(snow * 0.8, 0.35) * saturate(Material.y * 1.8);
+		snow = 0.9 * saturate((base - 0.25 - n * 0.45 + (lum - 0.2) * 1.6) * 3);
+	}
 	albedo *= 1 - 0.3 * Material.z * (1 - snow);
 	return lerp(albedo, float3(0.9, 0.92, 0.97), snow);
 }
@@ -2853,6 +2942,8 @@ void DiligentEnhancedSceneRenderer::render()
 		sky[3] = 1.0f;
 		sky[7] = shadows.skyLightLuminance;
 	}
+	// (SkyDown.w: the snow on the models by their relief, Snow quality Ultra, SnowOn)
+	sky[11] = g_renderSettings.snowQuality >= 3 ? 1.0f : 0.0f;
 	float* material = (float*)mapped + 28;
 	material[0] = g_renderSettings.modelDetailNormals;
 	if (g_environment.active && g_renderSettings.weatherEffects >= 1) {

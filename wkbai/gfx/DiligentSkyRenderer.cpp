@@ -369,6 +369,14 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	float h = saturate((p.y - cShape.z) / cShape.w);
 	// the coverage (CloudCover, as the ground shadows')
 	const float stratus = cWeather.x, storm = cWeather.y;
+	// fair-weather cumulus denser than a sheet or a storm's deck: a crisp edge (clear to opaque
+	// within a few units) and bright tops over shaded bases; at the old density a cumulus a few
+	// kilometres off was a soft grey blob (the user's play test 18 of 17.9, 2026-12-15: "clouds
+	// are too uniformly grey ... so little structure", beside a photo of crisp cumulus)
+	const float puff = lerp(1, 2.2, (1 - stratus) * (1 - saturate(storm * 2)));
+	// (and their thin fringe cut away: denser alone, the fringe went opaque too and a third of the
+	// sky's cumulus grew to an overcast)
+	const float edgeCut = 0.07 * (puff - 1);
 	// High: the map's 2D fields (the cover, the storm cells, the tops) looked up a
 	// little aside, by an offset that changes with the height, more higher up: the 2D cover alone,
 	// the same all up the layer, made the clouds' sides straight walls, seen from below as
@@ -470,7 +478,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	if (detailLevel >= 1 && c > 0)
 		c *= lerp(cRegion, 1, stormCore);
 	if (!detail || c <= 0)
-		return c * 1.6 * cWeather.z;
+		return max(c - edgeCut, 0) * 1.6 * cWeather.z * puff;
 	float detailLod = log2(footprint * 32 / DETAIL_PERIOD);
 	if (detailLevel >= 4 && detailLod < 4.5) {
 		// Ultra: the erosion's lookup swirled (after Schneider 2015's curl-noise distortion; here
@@ -483,7 +491,8 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	}
 	float3 d = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.3) / DETAIL_PERIOD, max(detailLod, 0)).rgb;
 	float hf = d.r * 0.625 + d.g * 0.25 + d.b * 0.125;
-	float erosion = 0.4 * saturate(2 - detailLod * 0.5) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
+	float erosion = 0.4 * saturate(2 - detailLod * 0.5) *
+		 (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
 	if (detailLevel >= 2 && detailLod < 3.5) {
 		// High: a finer octave of billows (about 40 units) on the cumulus' tops and a storm tower's
 		// sides, and the tops' cauliflower relief cut a little deeper
@@ -498,7 +507,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		}
 	}
 	hf = lerp(1 - hf, hf, saturate(h * 3));
-	return saturate(Remap(c, hf * erosion, 1, 0, 1)) * 1.6 * cWeather.z;
+	return max(saturate(Remap(c, hf * erosion, 1, 0, 1)) - edgeCut, 0) * 1.6 * cWeather.z * puff;
 }
 
 float HenyeyGreenstein(float mu, float g)
@@ -684,7 +693,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// their sky light's tint, of mean brightness 1, a little more saturated; the sunlight on them
 	// pinker (its red against the sky's blue), less of it scattered many times; the haze the far
 	// ones go into tinted the same (below)
-	const float away = SkyRight.w != 0 && FogSun.w > 0 ? duskK * smoothstep(0.62, 0.25, towardSun) : 0; // (the half of the sky away from it)
+	// (not under a storm, a full overcast, rain or snow: the clear sky's colour there is not the
+	// light on them; a thunderstorm's cumulonimbus at dawn had gone a saturated blue overhead and
+	// green towards the twilight's cyan, the user's play test 18 of 17.9, 2026-12-15: "Why are
+	// the cumulonimbus green?", "Or extremely blue?")
+	const float clearSky = 1 - saturate(max(max(cWeather.y * 1.5, (cShape.x - 0.6) / 0.3), AirInfo.x != 0 ? AirInfo.z * 2 : 0));
+	const float away = SkyRight.w != 0 && FogSun.w > 0 ? duskK * smoothstep(0.62, 0.25, towardSun) * clearSky : 0; // (the half of the sky away from it)
 	float3 awaySky = 1;
 	float3 sunTintAway = sunTint;
 	if (away > 0) {
@@ -787,8 +801,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		prevOd = od;
 		prevOcc = skyOcc;
 		}
-		float toSun = exp(-SIGMA * od);
-		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
+		// (the light's way through a fair-weather cumulus at most of its old density: its denser
+		// puff, for the crisp edge, had greyed its inside; the user: "the parts that are more dense
+		// are dominating the entire picture")
+		const float odL = od / lerp(1, lerp(1, 2.2, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2))), 0.85);
+		float toSun = exp(-SIGMA * odL);
+		float powder = 1 - exp(-2 * SIGMA * odL - 0.15);
 		// (a sheet's direct light dimmed by the deck around it: the light steps leave a thin sheet
 		// within a few units, which lit an overcast as bright as a fair-weather cloud)
 		float energy = toSun * lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness);
@@ -797,14 +815,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// own phase: below the phase is applied as phase * energy, so they come in as their ratio)
 		if (dl >= 4)
 			energy = lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness)
-				* (toSun + 0.5 * exp(-SIGMA * 0.5 * od) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * od) * phase3 / phase) / 1.75;
+				* (toSun + 0.5 * exp(-SIGMA * 0.5 * odL) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * odL) * phase3 / phase) / 1.75;
 		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
 		// (away from the sun at dawn and dusk less of it: its orange against the sky's blue made grey)
-		float msLight = exp(-SIGMA * 0.2 * od);
+		float msLight = exp(-SIGMA * 0.2 * odL);
 		if (dl >= 4) {
 			// Ultra: the light scattered many times by the cloud's density at the
 			// point, not one flat share (Hillaire 2020, sec. 5.5's local geometric series, with
@@ -820,9 +838,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float rho = saturate(dens / (1.6 * max(cWeather.z, 0.1)));
 			float e = exp(-3 * rho);
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
-			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * od);
+			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * odL);
 		}
-		energy += lerp(0.35, 0.18, away) * msLight;
+		// (a fair-weather cumulus' inside lit more by its many scatterings: bright white, not grey)
+		energy += lerp(0.35, 0.18, away) * msLight * lerp(1, 1.7, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2)));
 		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.4 * (1 - away)) * 1.3;
 		// (away from the sun at dawn and dusk: the sky's own colour there, its pink and violet
 		// belt low and its blue higher up, at the ambient's brightness; their bases darker, their

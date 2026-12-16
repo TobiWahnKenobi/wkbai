@@ -250,11 +250,11 @@ namespace {
 		}
 		{
 			MenuOption o;
-			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting)
+			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting, Ultra on the models' relief)
 			o.type = MenuOption::CHOICE;
-			o.choices = { "Low", "Medium", "High" };
+			o.choices = { "Low", "Medium", "High", "Ultra" };
 			o.get = [&rs]() { return (float)rs.snowQuality; };
-			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 2); };
+			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 3); };
 			list.push_back(o);
 		}
 		{
