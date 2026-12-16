@@ -5707,6 +5707,11 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		clientInfos[clientIndex].joinedRunning = true;
 }
 
+// what a client's packets may pile up (handlePacket): commands waiting for their step, orders
+// queued last on one object, points of one patrol
+static constexpr size_t CLIENT_MAX_PENDING_COMMANDS = 10000;
+static constexpr size_t CLIENT_MAX_QUEUED_ORDERS = 100;
+
 void Server::handlePacket(int clientIndex, const std::string& data)
 {
 	if (clientIndex < 0)
@@ -5949,6 +5954,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				Vector3 faceTo = br.readVector3();
 				if (!clientControls(clientIndex, (uint32_t)objid) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
+				// (a changed client's flood: the commands waiting for their step, and an object's
+				// orders queued last (Shift), at most CLIENT_MAX_*; they grew for ever, in memory and
+				// in the saves. Every peer gets the same packets: every one drops the same)
+				if (pendingCommands.size() >= CLIENT_MAX_PENDING_COMMANDS)
+					break;
+				if (mode == Tags::ORDERASSIGNMODE_DO_LAST)
+					if (ServerGameObject* obj = findObject((uint32_t)objid); obj && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
 			}
@@ -6107,7 +6120,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// one more point of the patrol it walks, or a new patrol between where it stands and there
 				Order* current = obj->orderConfig.getCurrentOrder();
 				if (more && current && current->blueprint == bp && !current->patrolPoints.empty()) {
-					current->patrolPoints.push_back(point);
+					if (current->patrolPoints.size() < CLIENT_MAX_QUEUED_ORDERS)
+						current->patrolPoints.push_back(point);
 					break;
 				}
 				Order* order = obj->orderConfig.addOrder(bp, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr, point, false);
@@ -6143,6 +6157,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					break;
 				if (ServerGameObject* obj = findObject(objid)) {
 					int assignmentMode = br.readUint32();
+					if (assignmentMode == Tags::ORDERASSIGNMODE_DO_LAST && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 					// Shift on a working peasant (farming, chopping: an order that cycles for ever):
 					// put last, the Build never came, and the foundation stood unbuilt (the play
 					// test). Nothing after a cycling order is ever reached, so the Build replaces it.

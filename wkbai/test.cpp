@@ -16598,6 +16598,72 @@ void Test_NNSearchEdges()
 	fflush(stdout);
 }
 
+// A changed client's flood (handlePacket): the commands waiting for their step at most 10000,
+// orders queued last (Shift) on one object at most 100, points of one patrol at most 100. They grew
+// for ever, in memory and in the saves. Prints "CLIENTFLOOD all ok".
+void Test_ClientFlood()
+{
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* unit = nullptr;
+	const auto area = server.terrain->getNumPlayableTiles();
+	for (int t = 0; t < area.first * area.second && !unit; t++)
+		for (const auto& ref : server.tiles[t].objList)
+			if (ServerGameObject* o = (ServerGameObject*)ref.getFrom(&server); o && !unit && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->getPlayer())
+				unit = o;
+	const int move = server.gameSet->commands.names.getIndex("Move");
+	bool ok = unit && move >= 0;
+	auto check = [&](const char* what, bool good) {
+		printf("CLIENTFLOOD %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	if (ok) {
+		server.setClientPlayerControl(0, unit->getPlayer()->id);
+		auto command = [&](int mode, const Vector3& to) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)move);
+			msg.writeUint32(unit->id);
+			msg.writeUint8((uint8_t)mode);
+			msg.writeUint32(0);
+			msg.writeVector3(to);
+			msg.writeVector3(Vector3(-1, 0, 0));
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		};
+		const Vector3 at = unit->position;
+		// one command a step: the rest wait
+		server.commandsPerStep = 1;
+		for (int i = 0; i < 10500; i++)
+			command(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, at + Vector3(5.0f, 0.0f, (float)(i % 7)));
+		printf("CLIENTFLOOD waiting commands after 10500: %zu\n", server.pendingCommands.size());
+		check("the commands waiting at most 10000", server.pendingCommands.size() == 10000);
+		server.pendingCommands.clear();
+		server.commandsPerStep = 0;
+		// queued last, 300 times
+		for (int i = 0; i < 300; i++)
+			command(Tags::ORDERASSIGNMODE_DO_LAST, at + Vector3(5.0f + (float)(i % 9), 0.0f, 5.0f));
+		printf("CLIENTFLOOD orders after 300 queued: %zu\n", unit->orderConfig.orders.size());
+		check("orders queued last at most 100", unit->orderConfig.orders.size() <= 100 && unit->orderConfig.orders.size() >= 50);
+		// a patrol and 300 points more
+		auto patrol = [&](bool more, const Vector3& to) {
+			NetPacketWriter msg(NETSRVMSG_PATROL);
+			msg.writeUint32(unit->id);
+			msg.writeUint8(more ? 1 : 0);
+			msg.writeVector3(to);
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		};
+		patrol(false, at + Vector3(10.0f, 0.0f, 0.0f));
+		for (int i = 0; i < 300; i++)
+			patrol(true, at + Vector3(10.0f, 0.0f, (float)(i % 11)));
+		Order* current = unit->orderConfig.getCurrentOrder();
+		const size_t points = current ? current->patrolPoints.size() : 0;
+		printf("CLIENTFLOOD patrol points after 300 more: %zu\n", points);
+		check("patrol points at most 100", points == 100);
+	}
+	printf(ok ? "CLIENTFLOOD all ok\n" : "CLIENTFLOOD FAILED\n");
+	fflush(stdout);
+}
+
 // A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
@@ -18817,6 +18883,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
+{Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
 };
 
 void LaunchTest()
@@ -18842,6 +18909,7 @@ void LaunchTest()
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
+		{ "ClientFlood", Test_ClientFlood },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
