@@ -355,7 +355,10 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   each connection, so the map, the mods and the turns sent at once to 200 spectators were GBs
   of ENet's queue (7% of 256 MB of map for each), and a spectator that acknowledged slowly, never
   timing out, made it grow with all it was sent. Now each connection's packets wait in its queue
-  (shared: a place each) and ENet gets up to 256 kB of it (`SEND_AHEAD`, four of its 64 kB
+  (shared: a place each; a chat line, the game's end and the relay's notices to all are one
+  packet for all too, so a spectator slow to take them holds a place for each, not a copy:
+  counted 4 kB each against the limit below, a copy each would have been 50 MB a spectator in
+  half an hour of the most chat the relay lets through) and ENet gets up to 256 kB of it (`SEND_AHEAD`, four of its 64 kB
   windows) once it has sent and been acknowledged all it had. A spectator with more queued than
   all a game may keep, its map and mods besides (`maxGameMB` + `maxMapMB` + `maxModMB` + 64 MB),
   takes the game slower than it goes and is let go ("your connection to the spectator relay was

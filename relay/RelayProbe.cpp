@@ -770,6 +770,37 @@ std::string Stopped()
 	return stop.find("probe stopped") != std::string::npos ? std::string() : "the spectator was not told the game stopped";
 }
 
+// the host starts the stream again (its connection came back, a new 'B'): a spectator watching
+// is told to join again and is not started on the new stream on its way out (the test reads the
+// log: "Restarter gets the start" once)
+std::string Restart()
+{
+	Client host, s;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	Start(host);
+	for (uint32_t step = 0; step < 5; step++)
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(step));
+	Pump(200);
+	if (Watch(s, game, "Restarter").empty())
+		return "the spectator was not let in";
+	size_t count = 0;
+	std::string why;
+	if (!ReadTurns(s, 4, count, why))
+		return why;
+	Send(host, Head(CLI_LOCKSTEP, 'B') + "{\"you\": 2, \"fingerprint\": \"simStepMs=20\"}");
+	for (uint32_t step = 0; step < 5; step++)
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(step));
+	const std::string d = Await(s, Kind(CLI_LOCKSTEP, 'D'), 3000);
+	if (d.find("join it again") == std::string::npos)
+		return "the spectator was not told to join again";
+	const std::string again = Await(s, Kind(CLI_LOCKSTEP, 'B'), 500);
+	Leave(s);
+	Leave(host);
+	return again.empty() ? std::string() : "the spectator told to join again was sent the new start";
+}
+
 // ---- soak: many games at once, by hand (not a check: minutes long)
 //   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>
 // A relay with no key and connectionsPerAddress, maxSpectators high enough. Each host sends a turn
@@ -948,7 +979,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -978,7 +1009,7 @@ int main(int argc, char** argv)
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
-		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped },
+		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

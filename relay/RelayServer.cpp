@@ -567,13 +567,15 @@ struct RelayServer {
 		c.dropAt = Now() + 3000;
 	}
 
-	void tellSpectator(Conn& c, const std::string& text)
+	// a line of text for a spectator not in the game (in its lobby): one packet, to share
+	static Shared TellLine(const std::string& text)
 	{
 		std::string s(1, (char)CLI_TEST);
 		s += text.substr(0, 240);
 		s.push_back('\0');
-		c.send(s);
+		return Shared(s);
 	}
+	void tellSpectator(Conn& c, const std::string& text) { c.send(TellLine(text)); }
 
 	// what ENet may have of a connection's queue at a time: 4 of its 64 kB windows (the most it
 	// has unacknowledged), so a fast spectator waits for more a round trip in 5
@@ -625,13 +627,14 @@ struct RelayServer {
 		}
 		LOG("RELAY stopping");
 		const uint64_t now = Now();
+		const Shared stopping(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
 		for (auto& conn : conns) {
 			Conn* c = conn.second.get();
 			c->queue.clear();
 			c->queued = 0;
 			c->closing = false;
 			if (c->role == Conn::SPEC && c->streaming)
-				c->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay is shutting down");
+				c->send(stopping);
 			c->close(now);
 		}
 		pump(true);
@@ -1151,9 +1154,10 @@ struct RelayServer {
 				// the host took the relay in again (its connection came back): the spectators
 				// start over
 				LOG("RELAY game %s: the host started the stream again: %zu spectators join again", g.id.c_str(), g.spectators.size());
+				const Shared again(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay lost the host for a moment: join it again from the Multiplayer menu");
 				for (Conn* s : g.spectators)
 					if (s->streaming) {
-						s->send(Head(CLI_LOCKSTEP, 'D') + std::string(4, '\0') + "the spectator relay lost the host for a moment: join it again from the Multiplayer menu");
+						s->send(again);
 						s->streaming = false;
 						s->close(Now());
 					}
@@ -1176,7 +1180,7 @@ struct RelayServer {
 				(g.baseFile.size() + data.size()) / 1024, g.turns.size());
 			// (not those just told to join again: they are on their way out)
 			for (Conn* s : g.spectators)
-				if (!s->streaming && !s->mapWait && !s->modWait && s->peer->state == ENET_PEER_STATE_CONNECTED)
+				if (!s->streaming && !s->mapWait && !s->modWait && !s->closing)
 					startStream(g, *s);
 			return;
 		}
@@ -1403,13 +1407,11 @@ struct RelayServer {
 		if (text.size() > 200)
 			text.resize(200);
 		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
-		const std::string inGame = Head(CLI_LOCKSTEP, 'X') + text;
-		for (Conn* s : g.spectators) {
-			if (s->streaming)
-				s->send(inGame);
-			else
-				tellSpectator(*s, text);
-		}
+		// (one packet each way, shared: a queue holds a line as a place, not a copy, so one
+		// slow to take them can't hold a copy of each line for each spectator)
+		const Shared inGame(Head(CLI_LOCKSTEP, 'X') + text), inLobby = TellLine(text);
+		for (Conn* s : g.spectators)
+			s->send(s->streaming ? inGame : inLobby);
 	}
 
 	void tick()
@@ -1482,11 +1484,9 @@ struct RelayServer {
 				std::string end = Head(CLI_LOCKSTEP, 'D');
 				PutU32(end, g.lastTurn);
 				end += g.endReason;
+				const Shared inGame(end), inLobby = TellLine("The game ended: " + g.endReason + ".");
 				for (Conn* s : g.spectators) {
-					if (s->streaming)
-						s->send(end);
-					else
-						tellSpectator(*s, "The game ended: " + g.endReason + ".");
+					s->send(s->streaming ? inGame : inLobby);
 					s->gameId.clear();
 					s->close(now);
 				}
