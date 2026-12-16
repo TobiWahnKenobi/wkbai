@@ -827,8 +827,15 @@ struct RelayServer {
 	{
 		const uint64_t now = Now();
 		uint64_t ms = 30000;
-		if (g.hostGone)
-			ms = (g.held.empty() ? (g.endAt > now ? g.endAt - now : 0) : (g.held.back().first > now ? g.held.back().first - now : 0) + 1000) + 1000;
+		if (g.hostGone && g.held.empty())
+			ms = (g.endAt > now ? g.endAt - now : 0) + 1000;
+		else if (g.hostGone) {
+			// (the last held to go: held for different times, not in the order they go)
+			uint64_t last = now;
+			for (const auto& h : g.held)
+				last = std::max(last, h.first);
+			ms = last - now + 2000;
+		}
 		else if (!g.host && g.awayUntil)
 			ms = (g.awayUntil > now ? g.awayUntil - now : 0) + 1000;
 		return (uint32_t)std::clamp<uint64_t>(ms / 1000 + 1, 2, 3600);
@@ -1417,7 +1424,8 @@ struct RelayServer {
 	void tick()
 	{
 		const uint64_t now = Now();
-		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + (64ull << 20);
+		// (+ the start, its file and the map's offer, ENet's 32 MB packets at most, besides)
+		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + 3 * (32ull << 20) + (64ull << 20);
 		// hellos that never came
 		for (auto& conn : conns) {
 			Conn* c = conn.second.get();
