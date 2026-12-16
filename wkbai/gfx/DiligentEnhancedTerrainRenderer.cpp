@@ -658,9 +658,28 @@ float SnowPatches(float3 pos)
 	float broad = lerp(WeatherNoise(pos.xz * 0.023 + 3.7), 0.5, saturate(px * 0.023 * 1.5));
 	return broad * 0.35 + mid * 0.4 + fine * 0.25;
 }
+// how deep the water stands over a point (the water field's level, BuildWaterField; below 0: dry)
+float FieldWaterOver(float3 pos)
+{
+	uint fw, fh;
+	waterFieldTexture.GetDimensions(fw, fh);
+	if (fw < 2 || fh < 2)
+		return -1;
+	const float2 g = pos.xz / 5 + TessParams.w;
+	const int2 i = clamp((int2)floor(g), 0, int2(fw, fh) - 2);
+	const float2 t = saturate(g - i);
+	const float a = waterFieldTexture.Load(int3(i, 0)).x, b = waterFieldTexture.Load(int3(i + int2(1, 0), 0)).x;
+	const float c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)).x, d = waterFieldTexture.Load(int3(i + int2(1, 1), 0)).x;
+	return lerp(lerp(a, b, t.x), lerp(c, d, t.x), t.y) - pos.y;
+}
 float SnowShare(float3 pos, float3 n)
 {
 	if (WeatherParams.x <= 0)
+		return 0;
+	// (none under the water: the snow on a river's bed had shone through the clear shallows, the
+	// dark water's edge following the bed's depth, in the tiles' steps where a channel is cut, the
+	// user's play test 18 of 17.9, 2026-12-15: "Frozen coast is bad as well")
+	if (FieldWaterOver(pos) > 0.02)
 		return 0;
 	if (WeatherParams3.y < 0.5) {
 		// Low: the first look
@@ -1782,11 +1801,25 @@ float CoastAtTexel(float2 xz)
 }
 // the map's (and the near ring's) water: its ice by its kind, and how much of it is fresh (a
 // river's, a lake's: its share of the flow map's river, or not the sea's)
+// the distance to the land for the sea's ice, its tiles' staircase smoothed: the land is whole
+// tiles in it (BuildCoastDistance), and the ice's edge, so far out, had run in their steps, a ragged
+// staircase along the frozen coast, the user's play test 18 of 17.9, 2026-12-15: "Frozen coast is
+// bad as well". The mean of a ring 1.5 tiles round, and the point itself.
+float CoastForIce(float2 xz)
+{
+	float c = CoastAtTexel(xz) * 2;
+	[unroll] for (int k = 0; k < 6; k++) {
+		const float a = k * 1.0471976;
+		c += CoastAtTexel(xz + float2(cos(a), sin(a)) * 7.5);
+	}
+	return c / 8;
+}
 float MapIceShare(float3 world)
 {
 	if (WeatherParams.w <= 0)
 		return 0;
-	return IceShare(world, SeaAtTexel(world.xz), CoastAtTexel(world.xz));
+	const float sea = SeaAtTexel(world.xz);
+	return IceShare(world, sea, sea > 0 && WeatherParams3.x > 0 ? CoastForIce(world.xz) : CoastAtTexel(world.xz));
 }
 float MapCoast(float3 world)
 {
@@ -2035,7 +2068,7 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	// with the ground showing through, the play test 17 of 17.9, 2026-12-09)
 	const float shallowFlood = WeatherParams.z > 0.05 ? saturate(1 - depth / 1.5) * saturate((WeatherParams.z - 0.05) * 4) : 0;
 	pos += offset * (1 - 0.7 * shallowFlood)
-		* (1 - IceShare(pos, SeaAtTexel(pos.xz), CoastAtTexel(pos.xz))); // (no waves under the ice: the frozen coast had still moved, the user's play test 10 of 17.9, 2026-12-04)
+		* (1 - MapIceShare(pos)); // (no waves under the ice: the frozen coast had still moved, the user's play test 10 of 17.9, 2026-12-04)
 	o.Pos = mul(float4(pos, 1), Transform);
 	o.World = pos;
 	o.Depth = depth;
@@ -2305,6 +2338,25 @@ float4 WaterReflection(float4 svpos, float3 world, float3 r)
 // (shore: the flood's fade at its edge, FloodShore: the ice as opaque as the water's own edge
 // allows. Opaque to its last tile, a frozen flood had shown its tiles' steps, the user's play
 // test 10 of 17.9, 2026-12-04: "Frozen staircase flood water")
+// The light on flat open ground at a point, as the ground and the grass take it (their sun, sky,
+// bounce and static shadow terms; PS_Grass): for the ice, so frozen water is lit as the snowy land
+// round it. x < 0: no sky light's map (the original's light)
+float3 FlatGroundLight(float3 world)
+{
+	if (SkyOccRegion.w == 0)
+		return -1;
+	const float3 up = float3(0, 1, 0);
+	const float skyVis = SkyVisibility(world, false);
+	const float stat = StaticShadowLight(world);
+	const float lit = ShadowParams.x != 0 ? saturate((stat - ShadowParams.y) / max(1 - ShadowParams.y, 1e-3)) : 1;
+	const float blob = BlobLight(world);
+	const float fill = saturate(normalize(float3(-SunDirection.x, 1.3, -SunDirection.z)).y);
+	const float3 skyLight = SkyAmbient(up) * skyVis * (0.25 + 0.85 * fill);
+	const float3 bounce = GIRegion.w != 0 ? BounceLight(world, up, skyVis)
+		: 0.8 * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y * ShadowParams.w;
+	const float sunVis = CloudLight(world) * lerp(SkyOccLight.z, 1, lit) * blob * (1 - SkyOccLight.x) * 1.05 * ShadowParams.w;
+	return sunVis * saturate(SunDirection.y) + SkyOccLight.x * skyLight * lerp(1, blob, 0.5) + bounce;
+}
 float4 IceOverAll(float4 c, float3 world, float share, float coast, float4 svpos, float shore)
 {
 	if (share <= 0)
@@ -2337,7 +2389,10 @@ float4 IceOverAll(float4 c, float3 world, float share, float coast, float4 svpos
 	float3 plateN = normalize(float3(-plate.x, 1, -plate.y));
 	// the snow on it: along the shore (over its first tile or so, a wandering edge) and in drifts
 	float edge = coast + (WeatherNoise(world.xz * 0.21) - 0.5) * 1.2;
-	float onIce = WeatherParams.x * max(smoothstep(1.5, 0.3, edge), saturate((WeatherNoise(world.xz * 0.06 + 7.1) - 0.58) * 3) * 0.7);
+	// (the drifts the wider the deeper the snow: in a snowy winter most of the ice lies under it,
+	// as the land does, the user's play test 18 of 17.9, 2026-12-15: "Why is the frozen water so
+	// dark? All is white and bright but the frozen water is dark")
+	float onIce = WeatherParams.x * max(smoothstep(1.5, 0.3, edge), saturate((WeatherNoise(world.xz * 0.06 + 7.1) - lerp(0.62, 0.42, WeatherParams.x)) * 3) * 0.85);
 	onIce *= (1 - max(hole.y, hole.z * 0.5)) * (1 - 0.75 * sunk) * (wallHit ? 0 : 1);
 	// the ice's own colour everywhere (its plates' sides, sunk plates and the new ice too), only
 	// darker: wet towards the water line, the new ice thin (the water showing through)
@@ -2363,7 +2418,7 @@ float4 IceOverAll(float4 c, float3 world, float share, float coast, float4 svpos
 		inner -= v.xz / max(v.y, 0.15) * 0.3;
 	float cn = WeatherNoise(inner * 0.35) * 0.6 + WeatherNoise(inner * 1.1 + 3.3) * 0.4;
 	float crack = (1 - smoothstep(0.0, 0.035, abs(cn - 0.5))) * saturate(1 - dist / 300);
-	float3 albedo = lerp(float3(0.52, 0.64, 0.76), float3(0.70, 0.80, 0.89), WeatherNoise(world.xz * 0.09));
+	float3 albedo = lerp(float3(0.64, 0.74, 0.84), float3(0.80, 0.87, 0.94), WeatherNoise(world.xz * 0.09));
 	albedo *= 1 - 0.35 * crack;
 	// (the new ice of a hole closing: dark, the water showing through; the cracks round a hole)
 	albedo *= wet * (1 - 0.45 * hole.z);
@@ -2375,7 +2430,13 @@ float4 IceOverAll(float4 c, float3 world, float share, float coast, float4 svpos
 	float cloud = CloudLight(world);
 	float3 l = normalize(SunDirection);
 	float sun = saturate(dot(n, l)) * cloud;
-	float3 lit = albedo * (0.42 + 0.75 * sun);
+	// (lit as the open ground round it, FlatGroundLight; without the sky light's map by the white
+	// water's light, its brightness only. A fixed 0.42 of ambient had left it a dark slate under a
+	// snowy sky beside the white land, play test 18 of 17.9, W7/W8; the white water's light, with
+	// a low winter sun's warmth in it, had turned it brown)
+	const float3 ground = FlatGroundLight(world);
+	float3 lit = ground.x >= 0 ? albedo * ground * (0.9 + 0.2 * saturate(dot(n, l)))
+		: albedo * dot(WhiteWaterLit(1), float3(0.299, 0.587, 0.114)) * lerp(1, cloud, 0.5) * (0.8 + 0.45 * sun);
 	// the sky in it and (High) the frame along the mirror ray (smooth ice mirrors; snow does not)
 	float3 r = reflect(-v, n);
 	float fresnel = (0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5)) * (1 - onIce);
@@ -2398,6 +2459,11 @@ float4 IceOverAll(float4 c, float3 world, float share, float coast, float4 svpos
 	}
 	return float4(lerp(c.rgb, GradeColour(lit), share), lerp(c.a, shore, share));
 }
+// the ice's edge: faded out over its last 0.3 m of depth, as the water's own edge fades in the
+// shallows. Opaque to the water mesh's end, the frozen rivers and the sea's frozen coast had shown
+// the tiles' staircase where the mesh ends with the ground a little under the water, the user's
+// play test 18 of 17.9, 2026-12-15: "Frozen coast is bad as well"
+float IceEdge(float depth) { return smoothstep(0.0, 0.3, depth); }
 // (the water wholly faded out drawn not at all: its depth had hidden what is drawn after it, a
 // sea fall's sheet, behind a dark plate of the frame copied under the water, the user's play test
 // 11 of 17.9, 2026-12-05)
@@ -2571,7 +2637,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		float deep = saturate(saturate(input.Depth / 6) * 0.9 + drift * 1.5);
 		otex = lerp(omean, LakeColour.rgb, deep) * grain;
 		float olight = 2.0 * max(SunDirection.y, 1.0 / 3.0) * CloudLight(input.World);
-		return TINT_WATER(IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
+		return TINT_WATER(IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
 	}
 	float3 tex = 0.5 * (inpTexture.Sample(cloudSampler, uv + WaterLayers.xy).rgb + inpTexture.Sample(cloudSampler, uv + WaterLayers.zw).rgb);
 	float2 ruv = input.World.xz * WaterParams.z;
@@ -2665,8 +2731,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	}
 	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
 	if (WaterSkyUp.w != 0)
-		return TINT_WATER(IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
-	return TINT_WATER(IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World)), input.Flood);
+		return TINT_WATER(IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
+	return TINT_WATER(IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
 }
 
 // The rivers' ripples at (s, d): s the distance to the mouth along the channel, d the distance
@@ -3311,7 +3377,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		alpha = lerp(alpha, 1, toFar);
 	}
 	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
-	return TINT_WATER(IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, depth, input.World)), input.Flood);
+	return TINT_WATER(IceOver(WithRefraction(input.Pos, n, depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), MapCoast(input.World), input.Pos, FloodShore(input.Flood, depth, input.World) * IceEdge(depth)), input.Flood);
 }
 
 // The ground's Fresnel (RenderSettings::terrainFresnel; the terrain's textures have no
