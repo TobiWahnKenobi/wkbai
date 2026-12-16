@@ -877,7 +877,10 @@ namespace {
 				// known: with all of it kept, a General facing a big army never attacked at all and lost to
 				// the war layer's waves)
 				const float keep = against * (1.0f - 0.4f * g.personality.aggression);
-				const float share = armies > 1 ? Tune("guardShareMany", 0.75f) : Tune("guardShare", 0.6f);
+				// without nights (no night waves to hold against) 40 %: 72-game checks per opponent, nights off
+				// 163 vs 156 of 216 (Plus 60/57, plain 52/49, v9.5 51/50); with nights 40 % lost (144 vs 154), so 60 % stays
+				const bool nights = g.server.environment.enabled() && g.server.environment.settings.dayNight;
+				const float share = armies > 1 ? Tune("guardShareMany", 0.75f) : (nights ? Tune("guardShare", 0.6f) : Tune("guardShareDay", 0.4f));
 				// the strongest stay home first
 				std::vector<ServerGameObject*> byPower = home;
 				std::stable_sort(byPower.begin(), byPower.end(), [](ServerGameObject* a, ServerGameObject* b) { return AIUtil::UnitPower(a) > AIUtil::UnitPower(b); });
