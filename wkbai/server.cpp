@@ -3050,6 +3050,18 @@ void ServerGameObject::setBuildingSpawnedUnitOrderToDestination(int commandIndex
 
 void ServerGameObject::updatePosition(const Vector3 & newposition, bool events)
 {
+	// a place that isn't finite (a script's value divided by zero, a mod's Lua AI): the object
+	// stays. Cast to a tile it was off the map on x86 and on tile 0 on ARM, the peers apart, and
+	// every search and path after it read it so
+	if (!std::isfinite(newposition.x) || !std::isfinite(newposition.y) || !std::isfinite(newposition.z)) {
+		static bool told = false;
+		if (!told) {
+			told = true;
+			printf("object %u (%s): a place that isn't a number refused (%f %f %f)\n", id, blueprint ? blueprint->name.c_str() : "-",
+				newposition.x, newposition.y, newposition.z);
+		}
+		return;
+	}
 	Server *server = Server::instance;
 	Vector3 oldposition = position;
 	position = newposition;

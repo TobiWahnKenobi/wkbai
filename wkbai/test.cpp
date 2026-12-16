@@ -16530,7 +16530,8 @@ void Test_LuaAISandbox()
 // NNSearch with a NaN place or radius finds nothing, with an infinite radius the whole map, with a
 // place a light year away the map's edge, and as before otherwise (each tile's objects in the
 // square around the place). NaN and huge numbers cast to int overflowed and read tiles outside the
-// map (a Lua AI's ai.enemiesNear(0/0, 0, 100) crashed the game). Prints "NNSEARCH all ok".
+// map (a Lua AI's ai.enemiesNear(0/0, 0, 100) crashed the game). An object given a place that
+// isn't a number stays where it was (updatePosition). Prints "NNSEARCH all ok".
 void Test_NNSearchEdges()
 {
 	LoadBCP("data.bcp");
@@ -16569,6 +16570,23 @@ void Test_NNSearchEdges()
 	check("infinite radius: the whole map", count(mid, inf) == all && all > 0);
 	check("a place a light year away: the map's edge", count(Vector3(1e30f, 0, -1e30f), 50.0f) == count(Vector3(1e6f, 0, -1e6f), 50.0f)
 		&& count(Vector3(-inf, 0, inf), 50.0f) == count(Vector3(-1e6f, 0, 1e6f), 50.0f));
+	// an object given a place that isn't a number stays where it was, on its tile
+	{
+		ServerGameObject* moved = nullptr;
+		for (int z = 0; z < area.second && !moved; z++)
+			for (int x = 0; x < area.first && !moved; x++)
+				for (const auto& ref : server.tiles[z * area.first + x].objList)
+					if (ServerGameObject* o = (ServerGameObject*)ref.getFrom(&server); o && !moved)
+						moved = o;
+		const Vector3 was = moved ? moved->position : Vector3();
+		const int tileWas = moved ? moved->tileIndex : -2;
+		if (moved) {
+			moved->updatePosition(Vector3(nan, 0.0f, 10.0f));
+			moved->updatePosition(Vector3(10.0f, inf, 10.0f));
+		}
+		check("a place that isn't a number refused: the object stays, on its tile", moved && moved->position.x == was.x
+			&& moved->position.z == was.z && moved->tileIndex == tileWas && tileWas >= 0);
+	}
 	check("100 m around the middle: as before", around == tilesCount(cx - tr, cx + tr, cz - tr, cz + tr) && around > 0);
 	printf(ok ? "NNSEARCH all ok\n" : "NNSEARCH FAILED\n");
 	fflush(stdout);
