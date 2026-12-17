@@ -1217,8 +1217,12 @@ float3 WeatherAlbedo(VS_OUTPUT input, float3 albedo)
 			dot(qi + float2(0, 1), float2(27.13, 61.71)), dot(qi + 1, float2(27.13, 61.71)))) * 5413.7);
 		const float n = lerp(lerp(h4.x, h4.y, qf.x), lerp(h4.z, h4.w, qf.x), qf.y);
 		const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-		const float base = max(snow * 0.8, 0.35) * saturate(Material.y * 1.8);
-		snow = 0.9 * saturate((base - 0.25 - n * 0.45 + (lum - 0.2) * 1.6) * 3);
+		// (an upright card at least half: the pines' dark needle cards stayed green beside white
+		// spruces, the user's play test 18, L8: "they need to be snowed on much more")
+		const float base = max(snow * 0.95, 0.5) * saturate(Material.y * 1.8);
+		// (none without the snow cover: the bright leaves alone had gone white in a summer storm's
+		// wet, the user's play test 18, L7)
+		snow = 0.8 * saturate((base - 0.22 - n * 0.45 + (lum - 0.12) * 1.4) * 3) * saturate(Material.y * 4);
 	}
 	albedo *= 1 - 0.3 * Material.z * (1 - snow);
 	return lerp(albedo, float3(0.9, 0.92, 0.97), snow);

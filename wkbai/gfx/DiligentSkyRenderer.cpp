@@ -69,6 +69,15 @@ cbuffer FogBuffer
 // dawn and dusk the physical sky's own horizon there, warm and bright towards the low sun,
 // dimmer away from it, instead of the haze's one grey all round, dimmed with the night's ambient
 // (the sun set in smog, the play test of 2026-11-09); FogColor by day
+// No sky, haze or cloud colour greener than it is red or blue: the dawn's orange band mixed
+// with its blue above went olive-green, the clouds and the horizon green at sunrise (the user's
+// play test 18, L6: "Sunrise clouds look green in the distance", "Horizon also has a greenish
+// tint now"); teal and yellow pass as they are
+float3 NoGreen(float3 c)
+{
+	return float3(c.r, min(c.g, max(c.r, c.b)), c.b);
+}
+
 float3 FogTintDir(float3 d)
 {
 	if (FogSun.w == 0 || dot(d, d) < 1e-10)
@@ -570,8 +579,18 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
 	// seen from far off, more of a cloud's lit side than of its base: brighter than the haze, more
 	// so towards the sun; the thick parts' bases a little greyer
-	float3 lit = haze * 1.1 + sunLight * (0.1 + 0.15 * toward);
-	float3 cloud = lerp(haze * 0.72, lit, 0.6 - 0.25 * cc * cWeather.y);
+	// (a shaded side and a lit side, each its own colour: the sun's orange added onto the dawn
+	// haze's blue had mixed to olive, the far clouds and the horizon green at sunrise, the user's
+	// play test 18, L6: "Horizon also has a greenish tint"; the shade the haze's grey-blue, the lit
+	// side the sun's own hue, by its share towards the sun)
+	const float3 lw = float3(0.3, 0.59, 0.11);
+	const float hazeL = dot(haze, lw), sunL = dot(sunLight, lw);
+	const float3 shadeC = lerp(hazeL.xxx, haze, 0.5);
+	const float3 sunHue = sunLight / max(sunL, 1e-4);
+	const float litL = hazeL * 1.1 + sunL * (0.1 + 0.15 * toward);
+	const float sunShare = saturate(sunL * (0.1 + 0.15 * toward) / max(litL, 1e-4) * 2.5);
+	float3 lit = lerp(shadeC / max(hazeL, 1e-4), sunHue, sunShare) * litL;
+	float3 cloud = lerp(shadeC * 0.72, lit, 0.6 - 0.25 * cc * cWeather.y);
 	// the air over them: the clouds' relief and the sky's gaps fade with the distance
 	float contrast = exp(-t / 60000);
 	// and with the air's fog (AirFog.h) its depth to them as well: in rain or a humid haze the far
@@ -706,7 +725,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// twilight blue higher up; else the haze's horizon there towards the sky's colour above)
 		awaySky = dot(skyThere, 1) > 1e-5 ? skyThere : lerp(FogTintDir(float3(rd.x, 0, rd.z)), CloudSkyUp.rgb, saturate(rd.y * 2.5));
 		awaySky = clamp(awaySky / max(dot(awaySky, float3(0.3, 0.59, 0.11)), 1e-3), 0, 2.2);
-		awaySky = lerp(dot(awaySky, float3(0.3, 0.59, 0.11)).xxx, awaySky, 1.6); // (more saturated)
+		// (less saturated, not more: the dawn sky's teal there had turned the clouds opposite the sun
+		// green and pink, the user's play test 18, L6: "Sunrise clouds look green in the distance")
+		awaySky = lerp(dot(awaySky, float3(0.3, 0.59, 0.11)).xxx, awaySky, 0.6);
 		sunTintAway = lerp(sunTint, dot(sunTint, float3(0.3, 0.59, 0.11)) * float3(1.2, 0.66, 0.9), away * 0.85);
 	}
 	float3 light = float3(0, 0, 0);
@@ -803,8 +824,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		// (the light's way through a fair-weather cumulus at most of its old density: its denser
 		// puff, for the crisp edge, had greyed its inside; the user: "the parts that are more dense
-		// are dominating the entire picture")
-		const float odL = od / lerp(1, lerp(1, 2.2, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2))), 0.85);
+		// are dominating the entire picture"; half of it only: more and the light inside them
+		// went flat, at dawn one salmon colour without a shaded side, the user's play test 18, L6:
+		// "Cumulonimbus clouds render much better regarding lighting")
+		const float odL = od / lerp(1, lerp(1, 2.2, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2))), 0.5);
 		float toSun = exp(-SIGMA * odL);
 		float powder = 1 - exp(-2 * SIGMA * odL - 0.15);
 		// (a sheet's direct light dimmed by the deck around it: the light steps leave a thin sheet
@@ -840,8 +863,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
 			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * odL);
 		}
-		// (a fair-weather cumulus' inside lit more by its many scatterings: bright white, not grey)
-		energy += lerp(0.35, 0.18, away) * msLight * lerp(1, 1.7, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2)));
+		const float msShare = lerp(0.35, 0.18, away) * msLight; // (its colour below)
 		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.4 * (1 - away)) * 1.3;
 		// (away from the sun at dawn and dusk: the sky's own colour there, its pink and violet
 		// belt low and its blue higher up, at the ambient's brightness; their bases darker, their
@@ -884,7 +906,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float shade = cWeather.w * lerp(1, 0.6 + 0.4 * h, cWeather.y)
 			* lerp(1.12, 0.72, saturate(dens / (1.6 * max(cWeather.z, 0.1))));
 		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
-		float3 s = (sunTintAway * (energy * phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		// the light scattered many times inside: at dawn and dusk mostly the sky's grey-blue, not the
+		// sun's orange (it had carried the sun's tint into the shaded side and the inside: a whole
+		// cumulus one salmon colour, the lit rim and the shade alike, the user's play test 18, L6:
+		// "The clouds would be greyish blue on their shadow side and yellow to red on the sun side")
+		const float sunLum = dot(sunTintAway, float3(0.3, 0.59, 0.11));
+		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
+		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * 0.8);
+		float3 s = ((sunTintAway * energy + msTint * msShare) * (phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		T *= dT;
@@ -1242,6 +1271,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 					rip = smoothstep(0.35, 0.95, wave * 0.5 + cell * 0.6) * lerp(0.7, 1, fine);
 					// (where the waves are only a few pixels apart, a soft sheet instead)
 					rip = lerp(0.3, rip, resolved);
+					// (and softer near the sun: its glow through them made white zebra stripes of the waves,
+					// the user's play test 18, L6)
+					rip = lerp(rip, lerp(0.3, rip, 0.35), saturate((forward - 1.5) / 3));
 				}
 				d = lerp(d, rip * smoothstep(0.02, 0.3, smear + 0.15), types.z);
 				opacity = lerp(opacity, 0.7, types.z);
@@ -1249,7 +1281,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			d = saturate(d + 0.12) * regions; // (with the veil)
 			float a = saturate(d * opacity * edgeOn) * exp(-t / 16000);
 			// thin ice: white, lit through towards the sun (a halo's glow), little shade
-			float3 c = sunLight * (0.84 + 0.4 * forward) * lerp(1, 0.92, d) + ambient * 0.6;
+			float3 c = sunLight * (0.84 + 0.4 * min(forward, 3)) * lerp(1, 0.92, d) + ambient * 0.6; // (the glow capped: stripes, above)
 			c *= lerp(1, 0.86 + 0.2 * billow, firm); // (the billows' relief)
 			colour = lerp(colour, c, a);
 		}
@@ -1401,11 +1433,15 @@ float AtmTop(float3 o, float3 d)
 float3 SkyTone(float3 c, float sunY)
 {
 	const float3 pc = 1 - exp(-c);
-	if (HdrLook <= 0)
-		return pc;
 	const float m = max(c.r, max(c.g, c.b));
 	const float3 hp = c * ((1 - exp(-m)) / max(m, 1e-5));
-	return lerp(hp, pc, max(smoothstep(1.5, 4.0, m), 1 - smoothstep(0.17, 0.34, sunY)));
+	// (with the sun low half of it hue-kept: by each channel alone the sunrise's orange band went
+	// yellow, and where it met the blue above green, the clouds in it green too, the user's play
+	// test 18, L6: "Horizon also has a greenish tint now")
+	const float low = (1 - smoothstep(0.17, 0.34, sunY)) * (1 - smoothstep(1.5, 4.0, m));
+	if (HdrLook <= 0)
+		return lerp(pc, hp, 0.5 * low);
+	return lerp(hp, pc, max(smoothstep(1.5, 4.0, m), 0.5 * (1 - smoothstep(0.17, 0.34, sunY))));
 }
 
 float3 PhysicalSky(float3 rd, float3 sun)
@@ -1687,6 +1723,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// 8, in the haze's colours along the horizon: with the night's darkness from the clock, 0.6
 	// with the sun on the horizon, the sunset stood behind a dark wall, the play test of 2026-11-09)
 	const float lowNight = SkyRight.w != 0 ? night * saturate((-SkySun.y - 0.035) / 0.1) : night;
+	if (!ground)
+		colour = NoGreen(colour);
 	float lowHaze = ground ? 0 : lowNight * (1 - smoothstep(0.0, 0.3, rd.y));
 	colour = lerp(colour, SkyRight.w != 0 ? FogTintDir(rd) : FogColor.rgb, lowHaze);
 	float3 outc = GradeColour(colour);
@@ -1962,15 +2000,17 @@ static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3],
 		lin[c] = 20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * s_atmAir.mie * pM + sumMs[c]) * exposure * 1.2f;
 		out[c] = 1 - std::exp(-lin[c]);
 	}
-	// the HDR look: the shader's SkyTone (the hue kept; the haze along the horizon and the
-	// reflected sky as the drawn sky)
-	if (look) {
+	// the shader's SkyTone: the HDR look's hue kept, and with the sun low half of it hue-kept on
+	// both paths (the haze along the horizon and the reflected sky as the drawn sky; play test 18, L6)
+	{
 		const float m = std::max(lin[0], std::max(lin[1], lin[2]));
-		const float t = std::clamp((m - 1.5f) / 2.5f, 0.0f, 1.0f), u = std::clamp((sun.y - 0.17f) / 0.17f, 0.0f, 1.0f);
-		const float back = std::max(t * t * (3 - 2 * t), 1 - u * u * (3 - 2 * u));
+		auto ss = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+		const float hi = ss(1.5f, 4.0f, m), lowSun = 1 - ss(0.17f, 0.34f, sun.y);
 		for (int c = 0; c < 3; c++) {
 			const float hp = lin[c] * (1 - std::exp(-m)) / std::max(m, 1e-5f);
-			out[c] = hp + (out[c] - hp) * back;
+			const float pc = out[c];
+			out[c] = look ? hp + (pc - hp) * std::max(hi, 0.5f * lowSun)
+			             : pc + (hp - pc) * 0.5f * lowSun * (1 - hi);
 		}
 	}
 }
@@ -2416,6 +2456,8 @@ void DiligentSkyRenderer::render()
 						if (v[i] > 0.6f)
 							v[i] = 0.6f + (v[i] - 0.6f) / (1.0f + (v[i] - 0.6f) / 0.25f);
 					}
+					// (never green: no more green than the larger of red and blue, as the sky's NoGreen)
+					v[1] = std::min(v[1], std::max(v[0], v[2]));
 					v[3] = 0.0f;
 				}
 				// the sun's disc through the air towards it, in the sky's tone (its 30 times the
