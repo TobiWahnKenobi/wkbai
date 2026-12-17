@@ -34,7 +34,8 @@ namespace {
 	// weather comes
 	const float SEVERITY_SCALE[3] = { 0.6f, 1.0f, 1.45f };
 	bool IsHarshWeather(int w) {
-		return w == WEATHER_HEAVY_RAIN || w == WEATHER_THUNDERSTORM || w == WEATHER_BLIZZARD || w == WEATHER_HEATWAVE || w == WEATHER_DROUGHT;
+		return w == WEATHER_HEAVY_RAIN || w == WEATHER_THUNDERSTORM || w == WEATHER_BLIZZARD || w == WEATHER_HEATWAVE || w == WEATHER_DROUGHT
+			|| w == WEATHER_GALE;
 	}
 	// each season's weather, by weight (spring, summer, autumn, winter)
 	const float WEATHER_WEIGHTS[4][WEATHER_COUNT] = {
@@ -49,11 +50,24 @@ namespace {
 	const WeatherLook WEATHER_LOOK[WEATHER_COUNT] = {
 		{ 0.05f, 0.0f, 0.0f }, { 0.6f, 0.0f, 0.0f }, { 0.85f, 0.5f, 0.0f }, { 0.95f, 1.0f, 0.1f }, { 1.0f, 0.9f, 0.0f },
 		{ 0.5f, 0.0f, 0.85f }, { 0.85f, 0.6f, 0.1f }, { 1.0f, 1.0f, 0.4f }, { 0.0f, 0.0f, 0.0f }, { 0.05f, 0.0f, 0.0f },
+		// showers (their clouds and rain come and go: update), sleet, a gale
+		{ 0.7f, 0.6f, 0.0f }, { 0.9f, 0.55f, 0.1f }, { 0.55f, 0.0f, 0.0f },
 	};
 	// the weather's pull on the temperature (degrees C)
-	const float WEATHER_TEMPERATURE[WEATHER_COUNT] = { 0.0f, -1.0f, -2.0f, -3.0f, -3.0f, -1.0f, -2.0f, -7.0f, 8.0f, 5.0f };
+	const float WEATHER_TEMPERATURE[WEATHER_COUNT] = { 0.0f, -1.0f, -2.0f, -3.0f, -3.0f, -1.0f, -2.0f, -7.0f, 8.0f, 5.0f, -1.5f, -2.0f, -2.0f };
 	// the water's level, metres: floods in heavy rain, low water in drought
-	const float WEATHER_WATER[WEATHER_COUNT] = { 0.0f, 0.0f, 0.5f, 1.5f, 1.0f, 0.0f, 0.0f, 0.0f, -0.7f, -1.5f };
+	const float WEATHER_WATER[WEATHER_COUNT] = { 0.0f, 0.0f, 0.5f, 1.5f, 1.0f, 0.0f, 0.0f, 0.0f, -0.7f, -1.5f, 0.3f, 0.3f, 0.0f };
+	float Hash01(uint32_t n)
+	{
+		n ^= n >> 16; n *= 0x7feb352du; n ^= n >> 15; n *= 0x846ca68bu; n ^= n >> 16;
+		return (n & 0xFFFFFFu) / 16777216.0f;
+	}
+	uint32_t TimeBits(float t)
+	{
+		uint32_t b;
+		memcpy(&b, &t, 4);
+		return b;
+	}
 
 	bool ContainsCI(const std::string& s, const char* what) {
 		std::string a = s;
@@ -1601,7 +1615,9 @@ void ServerEnvironment::updateWind(Server& server)
 		return;
 	const bool first = nextWindUpdate < 0.0f;
 	nextWindUpdate = now + 1.0f;
-	const WindState target = WindTarget(settings, WindWeather(settings, state, forceWeather), now);
+	// (with a climate or a script's wind: theirs; classic as before)
+	const WindClimate wc = windClimate(now);
+	const WindState target = WindTarget(settings, WindWeather(settings, state, forceWeather), now, wc.climate || wc.scriptFrom >= 0.0f || wc.scriptSpeed >= 0.0f ? &wc : nullptr);
 	wind.dirX = target.dirX;
 	wind.dirZ = target.dirZ;
 	if (first) {
@@ -1733,7 +1749,7 @@ void ServerEnvironment::resolveClimate(Server& server)
 	// alone keeps the classic clock and temperature)
 	if (!settings.seasons || settings.climate == CLIMATE_CLASSIC || settings.climate < 0 || !server.terrain)
 		return;
-	climate = MapClimate(server, settings.latitude, settings.climate);
+	climate = MapClimate(server, settings.latitude, settings.climate, settings.warmCurrent);
 	settings.climateClass = climate.cls;
 	for (int s = 0; s < 4; s++)
 		settings.seasonShare[s] = climate.share[s];
@@ -1741,15 +1757,15 @@ void ServerEnvironment::resolveClimate(Server& server)
 	printf("ENVIRONMENT climate: %s\n", climate.describe().c_str());
 }
 
-ClimateProfile ServerEnvironment::MapClimate(Server& server, float latitude, int climateSetting)
+ClimateProfile ServerEnvironment::MapClimate(Server& server, float latitude, int climateSetting, bool warmCurrent)
 {
 	// (the cells they mark and their count: the idmap's order doesn't matter)
 	std::vector<std::pair<float, float>> trees;
 	for (const auto& [id, cobj] : server.idmap)
 		if (const ServerGameObject* obj = (const ServerGameObject*)cobj; obj && !obj->deleted && obj->blueprint && obj->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER && ContainsCI(obj->blueprint->name, "tree"))
 			trees.emplace_back(obj->position.x, obj->position.z);
-	const ClimateInputs in = MeasureClimate(server.terrain, trees, latitude);
-	return DeriveClimate(in, climateSetting >= 1 && climateSetting < CLIMATE_COUNT ? climateSetting : CLIMATE_AUTO);
+	const ClimateInputs in = MeasureClimate(server.terrain, trees, latitude, warmCurrent);
+	return DeriveClimate(in, climateSetting >= 1 && ClimateIsClass(climateSetting) ? climateSetting : CLIMATE_AUTO);
 }
 
 void ServerEnvironment::setClimate(Server& server, const ClimateProfile& p)
@@ -1774,8 +1790,230 @@ float ServerEnvironment::harvestFactor(const Vector3& pos) const
 	return fertileUntil[(size_t)tz * gridW + tx] > state.time ? FERTILE_HARVEST : 1.0f;
 }
 
+float ServerEnvironment::seasonWeight(int season, int weather) const
+{
+	const float* w = weightsFor(season);
+	if (weather < 0 || weather >= WEATHER_COUNT)
+		return 0.0f;
+	if (!climate.active())
+		return w[weather];
+	float sum = 0.0f;
+	for (int k = 0; k < WEATHER_COUNT; k++)
+		if (ClimateChainState(k) == ClimateChainState(weather))
+			sum += w[k];
+	return sum;
+}
+
+void ServerEnvironment::frontFor(int before, int after, float now)
+{
+	if (!climate.active() || before == after)
+		return;
+	const int a = ClimateChainState(before), b = ClimateChainState(after);
+	const bool wetA = a == WEATHER_RAIN || a == WEATHER_HEAVY_RAIN, wetB = b == WEATHER_RAIN || b == WEATHER_HEAVY_RAIN;
+	// (south of the equator the winds turn the other way round)
+	const float hemi = settings.latitude < 0.0f ? -1.0f : 1.0f;
+	const float r = Hash01(TimeBits(now) ^ 0xF407u);
+	if (wetA && (b == WEATHER_SHOWERS || b == WEATHER_CLEAR || b == WEATHER_CLOUDY || b == WEATHER_GALE)) {
+		// the cold front passes: the wind veers sharply and gusts, squally behind it
+		frontVeer = hemi * (30.0f + 30.0f * r);
+		frontGust = 1.5f;
+		frontGusty = 1.4f;
+	}
+	else if ((a == WEATHER_CLEAR || a == WEATHER_CLOUDY || a == WEATHER_FOG) && wetB) {
+		// a warm front comes: the wind backs, freshens a little, steadier in the warm sector
+		frontVeer = -hemi * (20.0f + 20.0f * r);
+		frontGust = 1.15f;
+		frontGusty = 0.7f;
+	}
+	else if (b == WEATHER_THUNDERSTORM) {
+		// a storm's outflow: from wherever the storm is
+		frontVeer = (r - 0.5f) * 60.0f;
+		frontGust = 1.6f;
+		frontGusty = 1.3f;
+	}
+	else if (b == WEATHER_GALE) {
+		frontVeer = hemi * (15.0f + 20.0f * r);
+		frontGust = 1.2f;
+		frontGusty = 1.2f;
+	}
+	else
+		return;
+	frontAt = now;
+}
+
+WindClimate ServerEnvironment::windClimate(float now) const
+{
+	WindClimate c;
+	c.climate = climate.active() && settings.seasons && !legacyWeather;
+	if (c.climate) {
+		const int s = std::clamp(state.season, 0, 3);
+		c.from = climate.windFrom[s];
+		c.windiness = climate.windiness[s];
+		if (frontAt >= 0.0f && now >= frontAt) {
+			// (the turn eases back over about 4 minutes, the gusts over about 2)
+			const float k = dm::exp(-(now - frontAt) / 240.0f), g = dm::exp(-(now - frontAt) / 120.0f);
+			c.veer = frontVeer * k;
+			c.gust = 1.0f + (frontGust - 1.0f) * g;
+			c.gustiness = 1.0f + (frontGusty - 1.0f) * g;
+		}
+	}
+	if (windScripted(now)) {
+		c.scriptFrom = scriptWindFrom;
+		c.scriptSpeed = scriptWindSpeed;
+	}
+	return c;
+}
+
+void ServerEnvironment::pickClimateWeather(Server& server, float now)
+{
+	const int season = state.season;
+	const float* seasonWeights = weightsFor(season);
+	float weights[WEATHER_COUNT];
+	float total = 0.0f;
+	for (int w = 0; w < WEATHER_COUNT; w++) {
+		float wt = seasonWeights[w];
+		if (!settings.weatherAllowed(w))
+			wt = 0.0f;
+		if (IsHarshWeather(w))
+			wt *= state.severity == 0 ? 0.25f : state.severity == 2 ? 2.0f : 1.0f;
+		weights[w] = wt;
+		total += wt;
+	}
+	// the chain from the weather now (the game's first: as the season's weights have it)
+	float P[WEATHER_COUNT][WEATHER_COUNT];
+	ClimateWeatherChain(weights, climate.fronts, P);
+	float stationary[WEATHER_COUNT] = {};
+	for (int w = 0; w < WEATHER_COUNT; w++)
+		stationary[ClimateChainState(w)] += weights[w];
+	const int from = ClimateChainState(state.weather);
+	int chosen = total <= 0.0f ? WEATHER_CLEAR : ClimateDrawWeather(started ? P[from] : stationary, Rand01());
+	// what falls by the temperature now (rain, sleet, snow)
+	chosen = ClimatePrecipitation(chosen, state.temperatureC, state.weather);
+	if (forceWeather >= 0 && forceWeather < WEATHER_COUNT)
+		chosen = forceWeather;
+	frontFor(state.weather, chosen, now);
+	const int before = state.weather;
+	state.weather = chosen;
+	// the spell's length: the classic's (a share of the season, or the lobby's custom minutes) by
+	// the climate's pace this season, which the lobby's stability scales (frequent 0.4, normal 1,
+	// seldom 2; custom: its own minutes)
+	float lo, hi, length;
+	if (settings.weatherStability == 4 && settings.changeRange(lo, hi))
+		length = lo + (hi - lo) * Rand01();
+	else {
+		static const float STABILITY[5] = { 0.4f, 1.0f, 2.0f, 1.0f, 1.0f };
+		const float base = std::clamp(settings.seasonLengthS() * (0.10f + 0.25f * Rand01()), 45.0f, 600.0f);
+		length = std::clamp(base * climate.pace[std::clamp(season, 0, 3)] * STABILITY[std::clamp(settings.weatherStability, 0, 4)], 20.0f, 1800.0f);
+	}
+	weatherEnds = now + length;
+	if (chosen == WEATHER_THUNDERSTORM)
+		nextLightning = now + 4.0f + 6.0f * Rand01();
+	if (trace)
+		printf("ENVIRONMENT t=%.0f weather %s until %.0f (%s, %.1f C, from %s)\n", now, WeatherName(chosen), weatherEnds, SeasonName(season),
+			state.temperatureC, WeatherName(before));
+}
+
+void ServerEnvironment::scriptWeather(Server& server, int weather, float seconds)
+{
+	if (weather < 0 || weather >= WEATHER_COUNT)
+		return;
+	const float now = server.timeManager.currentTime;
+	scriptWeatherKind = weather;
+	scriptWeatherUntil = seconds > 0.0f ? now + seconds : 1e30f;
+	frontFor(state.weather, weather, now);
+	state.weather = weather;
+	weatherEnds = scriptWeatherUntil;
+	if (weather == WEATHER_THUNDERSTORM)
+		nextLightning = now + 4.0f;
+	printf("ENVIRONMENT script t=%.0f: weather %s for %s\n", now, WeatherName(weather), seconds > 0.0f ? std::to_string((int)seconds).append(" s").c_str() : "good");
+	nextUpdate = now;
+	send(server);
+}
+
+void ServerEnvironment::scriptWind(Server& server, float fromDeg, float speed, float seconds)
+{
+	const float now = server.timeManager.currentTime;
+	if (!windOn()) {
+		settings.wind = 1;
+		if (settings.windSeed == 0)
+			settings.windSeed = 1;
+	}
+	scriptWindFrom = fromDeg < 0.0f ? -1.0f : fromDeg - 360.0f * std::floor(fromDeg / 360.0f);
+	scriptWindSpeed = speed < 0.0f ? -1.0f : std::min(speed, 40.0f);
+	scriptWindUntil = seconds > 0.0f ? now + seconds : 1e30f;
+	printf("ENVIRONMENT script t=%.0f: wind from %.0f at %.1f m/s\n", now, scriptWindFrom, scriptWindSpeed);
+	nextWindUpdate = now;
+	updateWind(server);
+}
+
+void ServerEnvironment::scriptRelease(Server& server, bool weather, bool windToo)
+{
+	const float now = server.timeManager.currentTime;
+	if (weather && scriptWeatherUntil >= 0.0f) {
+		scriptWeatherUntil = -1.0f;
+		scriptWeatherKind = -1;
+		weatherEnds = now; // (the next update draws on from it)
+		nextUpdate = now;
+	}
+	if (windToo && scriptWindUntil >= 0.0f) {
+		scriptWindUntil = scriptWindFrom = scriptWindSpeed = -1.0f;
+		nextWindUpdate = now;
+	}
+}
+
+bool ServerEnvironment::scriptSetting(Server& server, const std::string& name, float value)
+{
+	EnvironmentSettings probe = settings;
+	if (name != "hour" && name != "season" && name != "weather" && name != "sunrise" && name != "sunset" && !probe.apply(name, value))
+		return false;
+	debugSet(server, name, value);
+	if (name == "climate" || name == "latitude" || name == "warmCurrent") {
+		resolveClimate(server);
+		nextUpdate = server.timeManager.currentTime;
+		send(server);
+	}
+	return true;
+}
+
+bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, int season, float value)
+{
+	if (!climate.active())
+		return false;
+	const int s0 = season < 0 ? 0 : std::clamp(season, 0, 3), s1 = season < 0 ? 3 : s0;
+	bool ok = true;
+	for (int s = s0; s <= s1; s++) {
+		if (field == "pace") climate.pace[s] = std::clamp(value, 0.05f, 10.0f);
+		else if (field == "windiness") climate.windiness[s] = std::clamp(value, 0.0f, 4.0f);
+		else if (field == "windFrom") climate.windFrom[s] = value - 360.0f * std::floor(value / 360.0f);
+		else if (field == "meanC") climate.meanC[s] = std::clamp(value, -60.0f, 60.0f);
+		else if (field.compare(0, 7, "weight:") == 0) {
+			const int w = ClimateWeatherFromKey(field.substr(7));
+			if (w < 0)
+				return false;
+			climate.weights[s][w] = std::max(value, 0.0f);
+		}
+		else
+			ok = false;
+	}
+	if (!ok) {
+		if (field == "fronts") climate.fronts = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "maxC") climate.maxC = value;
+		else if (field == "rainFlood") climate.rainFlood = std::max(value, 0.0f);
+		else if (field == "snowmeltM") climate.snowmeltM = std::max(value, 0.0f);
+		else if (field == "annualRiseM") climate.annualRiseM = std::max(value, 0.0f);
+		else return false;
+	}
+	printf("ENVIRONMENT script t=%.0f: climate %s (season %d) = %g\n", server.timeManager.currentTime, field.c_str(), season, value);
+	setClimate(server, climate);
+	return true;
+}
+
 void ServerEnvironment::pickWeather(Server& server, float now)
 {
+	if (climate.active() && settings.seasons && !legacyWeather) {
+		pickClimateWeather(server, now);
+		return;
+	}
 	const int season = state.season;
 	const float* seasonWeights = weightsFor(season);
 	float weights[WEATHER_COUNT];
@@ -2210,11 +2448,16 @@ void ServerEnvironment::update(Server& server)
 	// with a set stability (not random), a weather the new season doesn't have (snow into summer)
 	// gives way at once
 	float lo, hi;
-	const bool outOfSeason = started && settings.seasons && settings.changeRange(lo, hi) && forceWeather < 0
-		&& state.weather >= 0 && state.weather < WEATHER_COUNT && weightsFor(state.season)[state.weather] <= 0.0f;
+	const bool outOfSeason = started && settings.seasons && settings.changeRange(lo, hi) && forceWeather < 0 && !weatherScripted(now)
+		&& state.weather >= 0 && state.weather < WEATHER_COUNT && seasonWeight(state.season, state.weather) <= 0.0f;
 	if (outOfSeason && trace)
 		printf("ENVIRONMENT t=%.0f %s ends with the season (%s)\n", now, WeatherName(state.weather), SeasonName(state.season));
-	if (!started || now >= weatherEnds || outOfSeason) {
+	// (a script's weather ended: forgotten, the weather goes on from it)
+	if (scriptWeatherUntil >= 0.0f && now >= scriptWeatherUntil)
+		scriptWeatherUntil = -1.0f, scriptWeatherKind = -1;
+	if (scriptWindUntil >= 0.0f && now >= scriptWindUntil)
+		scriptWindUntil = scriptWindFrom = scriptWindSpeed = -1.0f;
+	if ((!started || now >= weatherEnds || outOfSeason) && !weatherScripted(now)) {
 		if (settings.seasons)
 			pickWeather(server, now);
 		else {
@@ -2291,18 +2534,37 @@ void ServerEnvironment::update(Server& server)
 	}
 	snapTemperature = false;
 	const float T = state.temperatureC;
+	// with a climate, what falls follows the temperature through the spell (rain turning to sleet
+	// and snow in the evening's cold, back to rain in the thaw), not a held or a script's weather
+	if (climate.active() && settings.seasons && forceWeather < 0 && !weatherScripted(now) && !legacyWeather) {
+		const int w = ClimatePrecipitation(state.weather, T, state.weather);
+		if (w != state.weather) {
+			if (trace)
+				printf("ENVIRONMENT t=%.0f %s turns to %s (%.1f C)\n", now, WeatherName(state.weather), WeatherName(w), T);
+			state.weather = w;
+		}
+	}
 
 	// what is drawn: clouds, rain or snow (by the temperature), fog
 	{
 		const WeatherLook& look = WEATHER_LOOK[state.weather];
 		// (snow and blizzards fall as snow whatever the temperature: a held weather may come
-		// before the cold)
+		// before the cold; sleet half and half)
 		const float snowShare = state.weather == WEATHER_SNOW || state.weather == WEATHER_BLIZZARD ? 1.0f
+			: state.weather == WEATHER_SLEET ? 0.5f
 			: T < 0.5f ? 1.0f : T > 2.5f ? 0.0f : (2.5f - T) / 2.0f;
 		const float step = started ? 0.05f : 1.0f;
-		state.cloudCover = Approach(state.cloudCover, look.cloud, step, step);
-		state.rain = Approach(state.rain, look.precip * (1.0f - snowShare), step, step);
-		state.snowfall = Approach(state.snowfall, look.precip * snowShare, step, step);
+		float cloud = look.cloud, precip = look.precip;
+		if (state.weather == WEATHER_SHOWERS) {
+			// the showers come and go: a shower every minute or two, sunny intervals between
+			const uint32_t seed = (uint32_t)(int64_t)std::min(weatherEnds, 1e9f) * 2654435761u ^ 0x5407u;
+			const float shower = std::clamp((WindNoise(now / 75.0f, seed) - 0.45f) / 0.2f, 0.0f, 1.0f);
+			precip *= shower;
+			cloud = 0.35f + 0.55f * shower;
+		}
+		state.cloudCover = Approach(state.cloudCover, cloud, step, step);
+		state.rain = Approach(state.rain, precip * (1.0f - snowShare), step, step);
+		state.snowfall = Approach(state.snowfall, precip * snowShare, step, step);
 		state.fog = Approach(state.fog, look.fog, step * 0.5f, step * 0.5f);
 	}
 
@@ -2534,6 +2796,11 @@ std::string ServerEnvironment::saveText() const
 			o << '\n';
 		}
 	}
+	// a front's turn of the wind, the scripts' weather and wind (a save from before them: none)
+	if (frontAt >= 0.0f)
+		o << "front " << frontAt << ' ' << frontVeer << ' ' << frontGust << ' ' << frontGusty << '\n';
+	if (scriptWeatherUntil >= 0.0f || scriptWindUntil >= 0.0f)
+		o << "scripted " << scriptWeatherKind << ' ' << scriptWeatherUntil << ' ' << scriptWindFrom << ' ' << scriptWindSpeed << ' ' << scriptWindUntil << '\n';
 	// the tide's swimmers and the boats aground (a save from before the tides: none)
 	if (!tideSwimmers.empty()) {
 		o << "tideswim";
@@ -2654,6 +2921,11 @@ void ServerEnvironment::loadText(const std::string& text)
 		}
 		else if (tag == "climatestate")
 			l >> winterSnow;
+		else if (tag == "front")
+			l >> frontAt >> frontVeer >> frontGust >> frontGusty;
+		else if (tag == "scripted")
+			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
+
 		else if (tag == "fertile") {
 			int w = 0, h = 0;
 			l >> w >> h;

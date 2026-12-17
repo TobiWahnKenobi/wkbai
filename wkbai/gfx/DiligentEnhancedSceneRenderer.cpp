@@ -2578,7 +2578,7 @@ void DiligentEnhancedSceneRenderer::render()
 	// wkbai's seasons and weather, when on, drive the clouds: their preset (EnvWeather in the
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
-		shadows.cloudWeatherKind = g_environment.weather;
+		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
 		shadows.cloudFlashOverride = g_environment.lightningFlash;
 		shadows.cloudFlash[0] = g_environment.lightningPos.x;
 		shadows.cloudFlash[1] = shadows.cloudPreset.base + std::min(shadows.cloudPreset.thickness * 0.35f, 150.0f); // in the low deck

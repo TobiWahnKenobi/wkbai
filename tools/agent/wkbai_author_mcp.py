@@ -96,7 +96,9 @@ TOOLS = [
      "or an object (an RFC 7386 merge patch: null removes a key). The result must still be a wkbai map; compile to check it. "
      "The climate: /environment/latitude (degrees north, negative south) and /environment/climate, a key from describe_map's "
      "environment.climates (\"oceanic\", \"continental\", \"mediterranean\", \"steppe\", \"desert\", \"river oasis\", \"monsoon\", "
-     "\"rainforest\", \"subarctic\"; \"auto\": worked out from the latitude and the tiles; no key: the game's classic seasons). "
+     "\"rainforest\", \"subarctic\", \"maritime subarctic\"; \"auto\": worked out from the latitude and the tiles; a wkbai map without a key: auto). "
+     "Store the class describe_map's climate.derived names (or the user's) so the map keeps it. /environment/warmCurrent true: a warm sea "
+     "current off the coast (the Gulf Stream's: milder winters, maritime further north). "
      "Ask the user for both before building (MAP_AUTHORING.md section 1); describe_map's climate section shows what the map makes of them.",
      obj({"map": MAP, "patch": {"type": ["array", "object"]}}, ["map", "patch"])),
     ("compile", "Compile a map folder into its build\\ cache (heights, tiles, water, the level with the rules' objects) and return the report: sizes, hand vertices and tiles, lakes, tiles under water, objects, warnings with tile coordinates.",

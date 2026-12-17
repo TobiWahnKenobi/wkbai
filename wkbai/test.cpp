@@ -17458,6 +17458,7 @@ void Test_Climate()
 		{ "equator 3", 3, 0.1f, 1.0f, 0, 0, 30, 0.1f, false, CLIMATE_RAINFOREST },
 		{ "Lapland 67", 67, 0, 0.3f, 0, 0.3f, 60, 0.02f, false, CLIMATE_SUBARCTIC },
 		{ "fjords 61", 61, 0.3f, 0.3f, 0, 0, 80, 0.3f, false, CLIMATE_OCEANIC },
+		{ "Iceland 65", 65, 0.3f, 0.1f, 0, 0.05f, 80, 0.3f, false, CLIMATE_MARITIME_SUBARCTIC },
 		{ "south 38 S", -38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
 	};
 	for (const Case& c : cases) {
@@ -17490,6 +17491,8 @@ void Test_Climate()
 	{
 		bool sums = true, middles = true;
 		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			if (!ClimateIsClass(c))
+				continue;
 			const ClimateProfile p = ClimateBase(c);
 			float sum = 0.0f;
 			for (float s : p.share)
@@ -17633,7 +17636,7 @@ void Test_Climate()
 		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 6, true);
 		const ClimateProfile& q = server.environment.climate;
 		float wetDry = 0.0f, wetWet = 0.0f;
-		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM }) {
+		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) {
 			wetDry += m.weather[1][w];
 			wetWet += m.weather[2][w];
 		}
@@ -17707,6 +17710,314 @@ void Test_Climate()
 		check("originals", n >= 31 && n == known, "%d of %d maps: %s", n, known, counts.c_str());
 	}
 	printf("CLIMATE all %d\n", bad == 0 ? 1 : 0);
+}
+
+// The climate's weather (Climate.h ClimateWeatherChain ...; ServerEnvironment::pickClimateWeather):
+// the chain keeps the seasons' shares and runs in fronts, the kind of precipitation by the
+// temperature, the maritime subarctic and the upwind sea, the prevailing wind by the latitude,
+// the scripts' weather, wind and climate, the save; then a few game years of an oceanic, a
+// maritime subarctic and a hot desert climate against their weather from before
+// ("CLIMATELOG" lines: the spells, their order, rain, sleet and snow, the wind).
+void Test_ClimateWeather()
+{
+	int bad = 0;
+	auto check = [&](const char* what, bool ok, const char* fmt, auto... a) {
+		char buf[600];
+		snprintf(buf, sizeof(buf), fmt, a...);
+		printf("CLIMATEWX %s %d %s\n", what, ok ? 1 : 0, buf);
+		fflush(stdout);
+		bad += !ok;
+	};
+	// ---- the chain: its long-run shares are the season's weights (merged), and fronts run one way
+	{
+		float worst = 0.0f;
+		int worstClass = 0, worstSeason = 0;
+		bool rows = true;
+		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			if (!ClimateIsClass(c))
+				continue;
+			const ClimateProfile p = ClimateBase(c);
+			for (int s = 0; s < 4; s++) {
+				float total = 0.0f, want[WEATHER_COUNT] = {};
+				for (int w = 0; w < WEATHER_COUNT; w++) {
+					want[ClimateChainState(w)] += p.weights[s][w];
+					total += p.weights[s][w];
+				}
+				if (total <= 0.0f)
+					continue;
+				float P[WEATHER_COUNT][WEATHER_COUNT];
+				ClimateWeatherChain(p.weights[s], p.fronts, P);
+				double pi[WEATHER_COUNT];
+				for (double& v : pi)
+					v = 1.0 / WEATHER_COUNT;
+				for (int it = 0; it < 3000; it++) {
+					double next[WEATHER_COUNT] = {};
+					for (int i = 0; i < WEATHER_COUNT; i++)
+						for (int j = 0; j < WEATHER_COUNT; j++)
+							next[j] += pi[i] * P[i][j];
+					memcpy(pi, next, sizeof(pi));
+				}
+				for (int i = 0; i < WEATHER_COUNT; i++) {
+					float sum = 0.0f;
+					for (int j = 0; j < WEATHER_COUNT; j++) {
+						sum += P[i][j];
+						rows &= P[i][j] >= 0.0f;
+					}
+					rows &= std::fabs(sum - 1.0f) < 1e-3f;
+					const float d = std::fabs((float)pi[i] - want[i] / total);
+					if (d > worst)
+						worst = d, worstClass = c, worstSeason = s;
+				}
+			}
+		}
+		check("chain shares", worst < 0.01f && rows, "rows are distributions %d, the shares off by %.4f at most (%s, season %d)", (int)rows, worst, ClimateName(worstClass), worstSeason);
+		// the oceanic spring: clear -> cloudy -> rain -> showers -> clear more than the other way
+		const ClimateProfile o = ClimateBase(CLIMATE_OCEANIC);
+		float P[WEATHER_COUNT][WEATHER_COUNT];
+		ClimateWeatherChain(o.weights[0], o.fronts, P);
+		const bool forward = P[WEATHER_CLEAR][WEATHER_CLOUDY] > P[WEATHER_CLEAR][WEATHER_SHOWERS] * 0.5f && P[WEATHER_RAIN][WEATHER_SHOWERS] > P[WEATHER_SHOWERS][WEATHER_RAIN]
+			&& P[WEATHER_FOG][WEATHER_GALE] < 0.05f;
+		check("fronts", forward, "clear->cloudy %.2f, rain->showers %.2f vs showers->rain %.2f, fog->gale %.3f", P[WEATHER_CLEAR][WEATHER_CLOUDY],
+			P[WEATHER_RAIN][WEATHER_SHOWERS], P[WEATHER_SHOWERS][WEATHER_RAIN], P[WEATHER_FOG][WEATHER_GALE]);
+	}
+	// ---- what falls by the temperature
+	{
+		const bool ok = ClimatePrecipitation(WEATHER_RAIN, 5.0f, WEATHER_CLEAR) == WEATHER_RAIN && ClimatePrecipitation(WEATHER_RAIN, 1.0f, WEATHER_CLEAR) == WEATHER_SLEET
+			&& ClimatePrecipitation(WEATHER_RAIN, -2.0f, WEATHER_CLEAR) == WEATHER_SNOW && ClimatePrecipitation(WEATHER_HEAVY_RAIN, -2.0f, WEATHER_CLEAR) == WEATHER_BLIZZARD
+			&& ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_SNOW) == WEATHER_SNOW && ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_RAIN) == WEATHER_SLEET
+			&& ClimatePrecipitation(WEATHER_SHOWERS, 3.0f, WEATHER_CLEAR) == WEATHER_SHOWERS && ClimatePrecipitation(WEATHER_FOG, -5.0f, WEATHER_CLEAR) == WEATHER_FOG;
+		check("precipitation", ok, "rain 5 C %s, 1 C %s, -2 C %s; snow at 0.3 C stays %s", WeatherName(ClimatePrecipitation(WEATHER_RAIN, 5.0f, WEATHER_CLEAR)),
+			WeatherName(ClimatePrecipitation(WEATHER_RAIN, 1.0f, WEATHER_CLEAR)), WeatherName(ClimatePrecipitation(WEATHER_RAIN, -2.0f, WEATHER_CLEAR)),
+			WeatherName(ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_SNOW)));
+	}
+	// ---- the prevailing wind, the maritime north, the upwind sea, a warm current
+	{
+		const float uk = ClimateWindFrom(53), trade = ClimateWindFrom(15), roaring = ClimateWindFrom(-45), polar = ClimateWindFrom(80), ice = ClimateWindFrom(65);
+		check("prevailing wind", uk == 250.0f && trade == 45.0f && roaring == 285.0f && polar == 65.0f && ice > 250.0f && ice < 330.0f,
+			"53 N from %.0f, 15 N %.0f, 45 S %.0f, 80 N %.0f, 65 N %.0f", uk, trade, roaring, polar, ice);
+		ClimateInputs in;
+		in.latitude = 66.0f;
+		in.seaShare = 0.05f;
+		in.upwindSea = 0.5f;
+		in.windFrom = ClimateWindFrom(66.0f);
+		ClimateInputs inland = in;
+		inland.upwindSea = 0.0f;
+		ClimateInputs warm = inland;
+		warm.warmCurrent = true;
+		const int a = ClimateClassFor(in), b = ClimateClassFor(inland), c = ClimateClassFor(warm);
+		const ClimateProfile m = DeriveClimate(in), sub = DeriveClimate(inland);
+		check("maritime north", a == CLIMATE_MARITIME_SUBARCTIC && b == CLIMATE_SUBARCTIC && c == CLIMATE_MARITIME_SUBARCTIC
+			&& m.meanC[3] > -3.0f && m.meanC[3] < 3.0f && sub.meanC[3] < -10.0f && m.pace[3] < 0.4f && m.windiness[3] > 1.5f,
+			"upwind sea %s, none %s, a warm current %s; winter %.1f C (subarctic %.1f), pace %.2f, windiness %.2f",
+			ClimateName(a), ClimateName(b), ClimateName(c), m.meanC[3], sub.meanC[3], m.pace[3], m.windiness[3]);
+		ClimateInputs uk1;
+		uk1.latitude = 53.0f;
+		uk1.windFrom = 250.0f;
+		ClimateInputs uk2 = uk1;
+		uk2.warmCurrent = true;
+		const ClimateProfile p1 = DeriveClimate(uk1, CLIMATE_OCEANIC), p2 = DeriveClimate(uk2, CLIMATE_OCEANIC);
+		check("warm current", p2.meanC[3] > p1.meanC[3] + 1.5f, "winter %.1f -> %.1f C", p1.meanC[3], p2.meanC[3]);
+		// the save line with the dynamics, and one from before them
+		std::string text = m.toText();
+		ClimateProfile back, old;
+		const size_t dyn = text.find(" dyn");
+		const bool ok = back.fromText(text) && back.toText() == text && dyn != std::string::npos && old.fromText(text.substr(0, dyn))
+			&& old.pace[3] == ClimateBase(CLIMATE_MARITIME_SUBARCTIC).pace[3] && old.cls == CLIMATE_MARITIME_SUBARCTIC;
+		check("save line", ok, "%s", text.substr(dyn == std::string::npos ? 0 : dyn, 80).c_str());
+		check("keys", ClimateFromKey("maritime subarctic") == CLIMATE_MARITIME_SUBARCTIC && ClimateFromKey("auto") == CLIMATE_AUTO && !ClimateIsClass(CLIMATE_AUTO)
+			&& ClimateWeatherFromKey("heavy_rain") == WEATHER_HEAVY_RAIN && ClimateWeatherFromKey("gale") == WEATHER_GALE, "%s", ClimateKey(CLIMATE_MARITIME_SUBARCTIC));
+	}
+
+	// ---- games: a few years of three climates, now and as before
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	struct Log {
+		int spells[4] = {}; float spellTime[4] = {};
+		float time[4][WEATHER_COUNT] = {};
+		float windSector[8] = {}; float windSpeed = 0.0f; int windN = 0;
+		int changes = 0, turnsByTemperature = 0;
+		std::string order;
+		float temp[4] = {}; int n[4] = {};
+	};
+	auto play = [&](float latitude, int cls, bool legacy, int years, float seasonMin) {
+		Log log;
+		ServerEnvironment& env = server.environment;
+		env.reset();
+		env.legacyWeather = legacy;
+		server.timeManager.currentTime = 1000.0f;
+		env.settings.seasons = true;
+		env.settings.dayNight = true;
+		env.settings.seasonLengthMin = (int)seasonMin;
+		env.settings.dayLengthMin = 20;
+		env.settings.latitude = latitude;
+		env.settings.climate = cls;
+		env.settings.wind = 1;
+		env.settings.windSeed = 4242;
+		for (int s = 0; s < 4; s++)
+			env.settings.severity[s] = 1;
+		env.update(server);
+		float lastEnds = -1.0f;
+		int lastWeather = -1, orderCount = 0;
+		const int steps = (int)(years * 4.0f * env.settings.seasonLengthS());
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			const int s = std::clamp(env.state.season, 0, 3), w = env.state.weather;
+			if (env.weatherScripted(server.timeManager.currentTime))
+				continue;
+			log.time[s][w] += 1.0f;
+			log.spellTime[s] += 1.0f;
+			log.temp[s] += env.state.temperatureC;
+			log.n[s]++;
+			if (lastEnds != -1.0f && env.weatherEndsAt() != lastEnds) {
+				log.spells[s]++;
+				if (orderCount < 40) {
+					log.order += std::string(orderCount ? " > " : "") + WeatherName(w);
+					orderCount++;
+				}
+			}
+			else if (lastWeather >= 0 && w != lastWeather)
+				log.turnsByTemperature++;
+			lastEnds = env.weatherEndsAt();
+			lastWeather = w;
+			float b = std::atan2(-env.wind.dirX, -env.wind.dirZ) * 180.0f / 3.14159265f;
+			if (b < 0.0f)
+				b += 360.0f;
+			log.windSector[(int)std::floor(b / 45.0f + 0.5f) % 8] += 1.0f;
+			log.windSpeed += env.wind.speed;
+			log.windN++;
+		}
+		return log;
+	};
+	static const char* SECTORS[8] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+	auto report = [&](const char* name, const Log& g) {
+		const ServerEnvironment& env = server.environment;
+		for (int s = 0; s < 4; s++) {
+			if (g.n[s] == 0)
+				continue;
+			float precip = 0.0f;
+			for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS, WEATHER_SLEET, WEATHER_SNOW, WEATHER_BLIZZARD })
+				precip += g.time[s][w];
+			const float rain = g.time[s][WEATHER_RAIN] + g.time[s][WEATHER_HEAVY_RAIN] + g.time[s][WEATHER_THUNDERSTORM] + g.time[s][WEATHER_SHOWERS];
+			const float sleet = g.time[s][WEATHER_SLEET], snow = g.time[s][WEATHER_SNOW] + g.time[s][WEATHER_BLIZZARD];
+			std::string shares;
+			for (int w = 0; w < WEATHER_COUNT; w++)
+				if (g.time[s][w] > 0.0f) {
+					char b[48];
+					snprintf(b, sizeof(b), "%s%s %.0f%%", shares.empty() ? "" : ", ", WeatherName(w), 100.0f * g.time[s][w] / g.n[s]);
+					shares += b;
+				}
+			printf("CLIMATELOG %s %s: %d spells, %.0f s each; %.1f C; precipitation %.0f%% of the time (rain %.0f%%, sleet %.0f%%, snow %.0f%%); %s\n", name,
+				SeasonName(s), g.spells[s], g.spells[s] ? g.spellTime[s] / g.spells[s] : 0.0f, g.temp[s] / g.n[s], 100.0f * precip / g.n[s],
+				precip > 0 ? 100.0f * rain / precip : 0.0f, precip > 0 ? 100.0f * sleet / precip : 0.0f, precip > 0 ? 100.0f * snow / precip : 0.0f, shares.c_str());
+		}
+		std::string wind;
+		for (int k = 0; k < 8; k++) {
+			char b[32];
+			snprintf(b, sizeof(b), "%s%s %.0f%%", k ? ", " : "", SECTORS[k], 100.0f * g.windSector[k] / std::max(1, g.windN));
+			wind += b;
+		}
+		printf("CLIMATELOG %s wind from: %s; mean %.1f m/s; %d turns by the temperature\n", name, wind.c_str(), g.windSpeed / std::max(1, g.windN), g.turnsByTemperature);
+		printf("CLIMATELOG %s order: %s\n", name, g.order.c_str());
+		printf("CLIMATELOG %s climate: %s\n", name, env.climate.describe().c_str());
+		fflush(stdout);
+	};
+	auto meanSpell = [](const Log& g, int s) { return g.spells[s] ? g.spellTime[s] / g.spells[s] : 0.0f; };
+	auto share = [](const Log& g, int s, std::initializer_list<int> ws) {
+		float t = 0.0f;
+		for (int w : ws)
+			t += g.time[s][w];
+		return g.n[s] ? t / g.n[s] : 0.0f;
+	};
+	auto windWithin = [](const Log& g, int centre, int sectors) {
+		float t = 0.0f;
+		for (int k = -sectors; k <= sectors; k++)
+			t += g.windSector[((centre + k) % 8 + 8) % 8];
+		return g.windN ? t / g.windN : 0.0f;
+	};
+	const int YEARS = 3;
+	const Log oceanicBefore = play(53.0f, CLIMATE_OCEANIC, true, YEARS, 30);
+	report("oceanic-before", oceanicBefore);
+	const Log oceanic = play(53.0f, CLIMATE_OCEANIC, false, YEARS, 30);
+	report("oceanic", oceanic);
+	const Log maritimeBefore = play(64.0f, CLIMATE_SUBARCTIC, true, YEARS, 30);
+	report("maritime-before(subarctic)", maritimeBefore);
+	const Log maritime = play(64.0f, CLIMATE_MARITIME_SUBARCTIC, false, YEARS, 30);
+	report("maritime-subarctic", maritime);
+	const Log desertBefore = play(25.0f, CLIMATE_DESERT, true, YEARS, 30);
+	report("desert-before", desertBefore);
+	const Log desert = play(25.0f, CLIMATE_DESERT, false, YEARS, 30);
+	report("desert", desert);
+	{
+		const float winterRain = share(oceanic, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS, WEATHER_THUNDERSTORM }),
+			winterSnow = share(oceanic, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
+		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f,
+			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%",
+			meanSpell(oceanic, 3), meanSpell(oceanicBefore, 3), 100.0f * winterRain, 100.0f * winterSnow,
+			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1));
+		const float r = share(maritime, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS }), sl = share(maritime, 3, { WEATHER_SLEET }),
+			sn = share(maritime, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
+		check("maritime subarctic", meanSpell(maritime, 3) < 0.75f * meanSpell(oceanic, 3) && meanSpell(maritime, 3) < 150.0f && r > 0.03f && sl > 0.03f && sn > 0.03f
+			&& maritime.windSpeed / std::max(1, maritime.windN) > oceanic.windSpeed / std::max(1, oceanic.windN),
+			"winter spells %.0f s, rain %.0f%%, sleet %.0f%%, snow %.0f%% of the time; wind %.1f m/s (oceanic %.1f)", meanSpell(maritime, 3),
+			100.0f * r, 100.0f * sl, 100.0f * sn, maritime.windSpeed / std::max(1, maritime.windN), oceanic.windSpeed / std::max(1, oceanic.windN));
+		check("desert", meanSpell(desert, 1) > 1.5f * meanSpell(desertBefore, 1) && windWithin(desert, 1, 1) > 0.5f
+			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.1f,
+			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1));
+	}
+	// ---- the scripts: a weather, a wind, a climate's number, a setting; saved; classic unchanged
+	{
+		ServerEnvironment& env = server.environment;
+		play(53.0f, CLIMATE_OCEANIC, false, 1, 6);
+		const float t0 = server.timeManager.currentTime;
+		env.scriptWeather(server, WEATHER_HEAVY_RAIN, 120.0f);
+		bool held = true;
+		for (int i = 0; i < 110; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			held &= env.state.weather == WEATHER_HEAVY_RAIN || env.state.weather == WEATHER_BLIZZARD;
+		}
+		const std::string saved = env.saveText();
+		ServerEnvironment loaded;
+		loaded.loadText(saved);
+		for (int i = 0; i < 20; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+		}
+		check("script weather", held && !env.weatherScripted(server.timeManager.currentTime) && saved.find("\nscripted 3 ") != std::string::npos
+			&& loaded.weatherScripted(t0 + 100.0f), "held 110 s %d, over after 120 s %d, saved %d", (int)held, (int)!env.weatherScripted(server.timeManager.currentTime),
+			(int)(saved.find("\nscripted 3 ") != std::string::npos));
+		env.scriptWind(server, 90.0f, 15.0f, 300.0f);
+		for (int i = 0; i < 120; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+		}
+		const bool east = env.wind.dirX < -0.95f && env.wind.speed > 13.0f;
+		env.scriptRelease(server, true, true);
+		check("script wind", east && !env.windScripted(server.timeManager.currentTime), "from %s at %.1f m/s", WindCompass(env.wind.dirX, env.wind.dirZ), env.wind.speed);
+		const float pace = env.climate.pace[3];
+		const bool climateOk = env.scriptClimate(server, "pace", -1, 0.2f) && env.climate.pace[3] == 0.2f && env.scriptClimate(server, "weight:gale", 3, 5.0f)
+			&& env.climate.weights[3][WEATHER_GALE] == 5.0f && !env.scriptClimate(server, "nonsense", 0, 1.0f);
+		const bool settingOk = env.scriptSetting(server, "weatherWinter", 2.0f) && env.settings.severity[3] == 2 && !env.scriptSetting(server, "noSuchSetting", 1.0f);
+		check("script climate", climateOk && settingOk && pace != 0.2f, "pace %.2f -> %.2f, winter gales 5, severity winter %d", pace, env.climate.pace[3], env.settings.severity[3]);
+		// showers: their rain comes and goes
+		env.scriptWeather(server, WEATHER_SHOWERS, 400.0f);
+		float lo = 1.0f, hi = 0.0f;
+		for (int i = 0; i < 400; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			if (i > 30) {
+				lo = std::min(lo, env.state.rain + env.state.snowfall);
+				hi = std::max(hi, env.state.rain + env.state.snowfall);
+			}
+		}
+		check("showers", lo < 0.05f && hi > 0.3f, "rain between %.2f and %.2f", lo, hi);
+		// a classic game: no climate, no front, the old draw (test 27's hash holds the rest)
+		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
+		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));
+	}
+	printf("CLIMATEWX all %d\n", bad == 0 ? 1 : 0);
 }
 
 // Barbarian village (Mechanics\Barbarian Generator.cpp): "Barbarian Generator Creation" stamps a
@@ -18817,6 +19128,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
+{Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
+
 };
 
 void LaunchTest()
@@ -18842,6 +19155,7 @@ void LaunchTest()
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
+		{ "ClimateWeather", Test_ClimateWeather },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

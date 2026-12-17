@@ -2511,7 +2511,7 @@ void ClientInterface::editorClimate()
 			if (ImGui::Selectable("From the latitude and the map", ed.climate == CLIMATE_AUTO))
 				ed.climate = CLIMATE_AUTO;
 			for (int c = 0; c < CLIMATE_COUNT; c++)
-				if (ImGui::Selectable(c == CLIMATE_CLASSIC ? "Classic (the game's own seasons)" : ClimateName(c), ed.climate == c))
+				if (ClimateIsClass(c) && ImGui::Selectable(c == CLIMATE_CLASSIC ? "Classic (the game's own seasons)" : ClimateName(c), ed.climate == c))
 					ed.climate = c;
 			ImGui::EndCombo();
 		}
@@ -2582,7 +2582,8 @@ void ClientInterface::editorClimate()
 		float total = 0.0f;
 		for (int k = 0; k < WEATHER_COUNT; k++)
 			total += wt[k];
-		const float wet = total > 0.0f ? (wt[WEATHER_RAIN] + wt[WEATHER_HEAVY_RAIN] * 1.5f + wt[WEATHER_THUNDERSTORM] + wt[WEATHER_SNOW] + wt[WEATHER_BLIZZARD]) / total : 0.0f;
+		const float wet = total > 0.0f ? (wt[WEATHER_RAIN] + wt[WEATHER_HEAVY_RAIN] * 1.5f + wt[WEATHER_THUNDERSTORM] + wt[WEATHER_SNOW] + wt[WEATHER_BLIZZARD]
+			+ wt[WEATHER_SHOWERS] * 0.6f + wt[WEATHER_SLEET]) / total : 0.0f;
 		dl->AddRectFilled(ImVec2(p0.x + w * yf, p0.y + h - std::min(wet, 1.0f) * h * 0.6f), ImVec2(p0.x + w * yf2 - 1, p0.y + h), IM_COL32(80, 130, 230, 120));
 		dl->AddLine(ImVec2(p0.x + w * yf, yOf(ClimateCurve(p.share, p.anchor, yf, p.meanC))), ImVec2(p0.x + w * yf2, yOf(ClimateCurve(p.share, p.anchor, yf2, p.meanC))),
 			IM_COL32(255, 140, 80, 255), 2.0f);

@@ -3225,7 +3225,7 @@ void ClientInterface::drawEnvironmentDebug()
 		}
 		if (es.weatherStability == 4) {
 			std::string types;
-			for (int w = 0; w < WEATHER_COUNT; w++)
+			for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 				if (es.weatherAllowed(w))
 					types += (types.empty() ? "" : ", ") + std::string(WeatherName(w));
 			ImGui::TextWrapped("allowed: %s", types.empty() ? "none (clear)" : types.c_str());
