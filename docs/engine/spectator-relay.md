@@ -122,7 +122,9 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    full, game id in use). An address with 5 failed tries in a minute is refused for the next
    minute ("Too many failed tries"), hosts and spectators apart: a wrong relay key or take-back
    signature locks out hosts from it, a wrong spectator password its spectators (spectators
-   behind the host's address who mistype a password don't lock the host out). The relay lets
+   behind the host's address who mistype a password don't lock the host out; a spectator's
+   answer to the password of a game that ended, a rematch with its id there now, is told the
+   game ended, not counted: `Game::serial`). The relay lets
    go of the tries that count no more once a minute, so it doesn't keep every address that
    ever failed. A refusal for now (the relay full, too many tries, too many connections from
    the address, the game id in use) carries after its reason the seconds until it may pass
