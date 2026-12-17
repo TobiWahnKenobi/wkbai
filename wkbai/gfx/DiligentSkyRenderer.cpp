@@ -73,9 +73,14 @@ cbuffer FogBuffer
 // with its blue above went olive-green, the clouds and the horizon green at sunrise (the user's
 // play test 18, L6: "Sunrise clouds look green in the distance", "Horizon also has a greenish
 // tint now"); teal and yellow pass as they are
+// (its brightness kept: the green taken off given back to all three alike, so a yellow-to-blue
+// blend passes through a pale near-white as a real sky's; cut alone, the blend went red and
+// violet, a dark band between the yellow and the blue, the user's play test 18: "Why is there a
+// red band in the sky? Separating yellow from blue?")
 float3 NoGreen(float3 c)
 {
-	return float3(c.r, min(c.g, max(c.r, c.b)), c.b);
+	const float excess = max(c.g - max(c.r, c.b), 0);
+	return c + float3(0.59, -0.41, 0.59) * excess;
 }
 
 float3 FogTintDir(float3 d)
@@ -1726,7 +1731,9 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		// the high clouds far behind a cumulus: hidden wherever it has some substance (its
 		// transmittance alone let them show through its thin parts, the play test of 2026-11-07)
 		colour -= highAdded * (1 - cl.a * cl.a * cl.a);
-		colour = colour * cl.a + cl.rgb;
+		// (the clouds never green; the clear sky's own yellow-to-blue blend left as it is: kept off
+		// it, the guard painted a violet band between the yellow and the blue, the user's play test 18)
+		colour = colour * cl.a + NoGreen(cl.rgb);
 		visible = cl.a;
 	}
 	// at night the low sky goes into the fog's colour over its lowest 17 degrees or so, the stars
@@ -1736,8 +1743,6 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// 8, in the haze's colours along the horizon: with the night's darkness from the clock, 0.6
 	// with the sun on the horizon, the sunset stood behind a dark wall, the play test of 2026-11-09)
 	const float lowNight = SkyRight.w != 0 ? night * saturate((-SkySun.y - 0.035) / 0.1) : night;
-	if (!ground)
-		colour = NoGreen(colour);
 	float lowHaze = ground ? 0 : lowNight * (1 - smoothstep(0.0, 0.3, rd.y));
 	colour = lerp(colour, SkyRight.w != 0 ? FogTintDir(rd) : FogColor.rgb, lowHaze);
 	float3 outc = GradeColour(colour);
@@ -2470,7 +2475,12 @@ void DiligentSkyRenderer::render()
 							v[i] = 0.6f + (v[i] - 0.6f) / (1.0f + (v[i] - 0.6f) / 0.25f);
 					}
 					// (never green: no more green than the larger of red and blue, as the sky's NoGreen)
-					v[1] = std::min(v[1], std::max(v[0], v[2]));
+					{
+						const float excess = std::max(v[1] - std::max(v[0], v[2]), 0.0f);
+						v[0] += 0.59f * excess;
+						v[1] -= 0.41f * excess;
+						v[2] += 0.59f * excess;
+					}
 					v[3] = 0.0f;
 				}
 				// the sun's disc through the air towards it, in the sky's tone (its 30 times the
