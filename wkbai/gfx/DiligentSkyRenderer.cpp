@@ -1461,9 +1461,10 @@ float3 SkyTone(float3 c, float sunY)
 // (SkySampleBuffer), so the CPU's sky light, haze and reflections come from this one sky.
 // msRows: the multiple scattering's table read as it is stored (AtmMultiScatterLut: a row per
 // height, a column per the sun's cosine), as the CPU's copy of the sky read it; the drawn sky reads
-// it the other way round (height across, the sun down) unless SkyAir.z is set (wkconfig.json
-// "skyMultiScatterFix", a test switch while its look waits for the user): found when the sample
-// pass took over from the CPU's copy, 2026-12-17.
+// it the same way since the user chose it (2026-12-17: a light blue noon, bluer twilight); before,
+// it read it the other way round (height across, the sun down), found when the sample pass took
+// over from the CPU's copy. SkyAir.z carries it; wkconfig.json "skyMultiScatterFix": false brings
+// the old read back for comparisons.
 struct AtmParams
 {
 	bool physical, msRows;
@@ -2960,8 +2961,9 @@ void DiligentSkyRenderer::render()
 	}
 	const float screenHeight = (float)_impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc().Height;
 	const bool physicalModel = clouds && g_renderSettings.skyModel >= 1;
-	// (the drawn sky's multiple scattering read as stored: AtmParams.msRows; a test switch)
-	static const bool skyMultiScatterFix = g_settings.value<bool>("skyMultiScatterFix", false);
+	// (the drawn sky's multiple scattering read as stored: AtmParams.msRows; on by default,
+	// false only to compare with the old swapped read)
+	static const bool skyMultiScatterFix = g_settings.value<bool>("skyMultiScatterFix", true);
 	const float data[60] = {
 		forward.x, forward.y, forward.z, tanY * cam.aspect,
 		right.x, right.y, right.z, tanY,
