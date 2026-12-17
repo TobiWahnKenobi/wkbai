@@ -662,6 +662,20 @@ float TideAtCorner(float3 pos, int reach);
 float TideOn();
 // how deep the water stands over a point (the water field's level, BuildWaterField, and the tide
 // now; below 0: dry)
+// the slope of the water field's level at a point (its bilinear between the corners; 0 without one)
+float FieldSlope(float2 xz)
+{
+	uint fw, fh;
+	waterFieldTexture.GetDimensions(fw, fh);
+	if (fw < 2 || fh < 2)
+		return 0;
+	const float2 g = xz / 5 + TessParams.w;
+	const int2 i = clamp((int2)floor(g), 0, int2(fw, fh) - 2);
+	const float2 t = saturate(g - i);
+	const float a = waterFieldTexture.Load(int3(i, 0)).x, b = waterFieldTexture.Load(int3(i + int2(1, 0), 0)).x;
+	const float c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)).x, d = waterFieldTexture.Load(int3(i + int2(1, 1), 0)).x;
+	return length(float2(lerp(b - a, d - c, t.y), lerp(c - a, d - b, t.x))) / 5;
+}
 float FieldWaterOver(float3 pos)
 {
 	uint fw, fh;
@@ -1565,8 +1579,18 @@ float FloodShore(float flood, float depth, float3 world)
 	// under a fall's drop, had stood on the cliff's face beside the fall's sheets as a pale plate, the
 	// user's play test 15 of 17.9, 2026-12-07: "Small cut in waterfall"; and a flood's quad between a
 	// corner risen to it and one held under the ground, a mirror standing up in the flood)
-	const float3 n = cross(ddx(world), ddy(world));
-	const float steep = 1 - smoothstep(1.1, 1.6, length(n.xz) / max(abs(n.y), 1e-4));
+	// (on the water field by its own level's slope, smooth between the corners: by the triangle's
+	// plane from the pixel derivatives, the tessellation's thin slivers along the pieces' edges, their
+	// corners moved by the waves, had stood steep and faded out to holes, dashes along the tiles'
+	// sides out in the sea, the user's play test 18 of 17.9, W13)
+	float slope;
+	if (WaterMode.z >= 2)
+		slope = FieldSlope(world.xz);
+	else {
+		const float3 n = cross(ddx(world), ddy(world));
+		slope = length(n.xz) / max(abs(n.y), 1e-4);
+	}
+	const float steep = 1 - smoothstep(1.1, 1.6, slope);
 	if (flood > 0.5)
 		return FloodShoreOf(flood, depth, world) * steep;
 	return FloodShoreOf(flood, depth, world) * BankCut(world) * steep;
@@ -3426,8 +3450,11 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// not under a flood, which drowns it, sloped 0 there)
 	{
 		const float4 cm = rivuletTexture.Sample(inpSampler, (base + BlobParams.w) * BlobParams.yz);
+		// (only in shallow water off the sea: a delta's course runs on out under the sea, 2 m deep, and
+		// there the cut beside it had faded the sea along the course's outline, a V of the ground
+		// through it, the user's play test 18 of 17.9, W13)
 		if (cm.a > 0.5 && sloped > 0.01)
-			alpha *= 1 - sloped * smoothstep(0.75, 2.25, cm.b * 12 - 4);
+			alpha *= 1 - sloped * (1 - sea) * smoothstep(1.5, 0.8, depth) * smoothstep(0.75, 2.25, cm.b * 12 - 4);
 	}
 	// (out over the last metre to the waterline, measured across the ground, not down: where a sheet
 	// a metre deep ran into a steep bank or a dune, the waterline was a hard straight line, the play
@@ -3443,7 +3470,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		const float toShore = sdepth / max(length(grad), 1e-3);
 		// (only where the water meets the ground steeply: a shallow stream's depth wavers over its
 		// bed, and read as a shore everywhere it had faded the stream away)
-		alpha *= lerp(1, smoothstep(0.0, 1.0, toShore), max(sloped, river * (1 - sea)) * (abs(input.Flood) < 0.5 ? 1 : 0) * smoothstep(0.2, 0.4, length(grad)));
+		// (and only in shallow water, under 1.5 m: the depth's slope from the pixel derivatives spikes
+		// along the tessellated pieces' edges, and where a river's course runs on out under the sea, 2 m
+		// deep, it had faded the water along the course's outline, W13)
+		alpha *= lerp(1, smoothstep(0.0, 1.0, toShore), max(sloped, river * (1 - sea)) * (abs(input.Flood) < 0.5 ? 1 : 0) * smoothstep(0.2, 0.4, length(grad)) * smoothstep(1.5, 0.8, sdepth));
 		// (a ring round the water: out over its first 0.12 m over the ground's smooth surface; risen a
 		// little in a flood over a delta's sand, its quads had shown as pale plates and triangles where
 		// the drawn ground dips, reflecting the sky, the user's play test 16 of 17.9, 2026-12-07)
