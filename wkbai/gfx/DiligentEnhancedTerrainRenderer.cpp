@@ -662,9 +662,11 @@ float TideAtCorner(float3 pos, int reach);
 float TideOn();
 // how deep the water stands over a point (the water field's level, BuildWaterField, and the tide
 // now; below 0: dry)
-// the slope of the water field's level at a point (its bilinear between the corners; 0 without one)
-float FieldSlope(float2 xz)
+// the slope of the water field's level at a point (its bilinear between the corners; 0 without one,
+// and on a cliff tile's upper water, flat at its top corner's level, DS_Lake)
+float FieldSlope(float3 world)
 {
+	const float2 xz = world.xz;
 	uint fw, fh;
 	waterFieldTexture.GetDimensions(fw, fh);
 	if (fw < 2 || fh < 2)
@@ -674,6 +676,8 @@ float FieldSlope(float2 xz)
 	const float2 t = saturate(g - i);
 	const float a = waterFieldTexture.Load(int3(i, 0)).x, b = waterFieldTexture.Load(int3(i + int2(1, 0), 0)).x;
 	const float c = waterFieldTexture.Load(int3(i + int2(0, 1), 0)).x, d = waterFieldTexture.Load(int3(i + int2(1, 1), 0)).x;
+	if (max(max(a, b), max(c, d)) - min(min(a, b), min(c, d)) > 3 && world.y > max(max(a, b), max(c, d)) - 0.2)
+		return 0;
 	return length(float2(lerp(b - a, d - c, t.y), lerp(c - a, d - b, t.x))) / 5;
 }
 float FieldWaterOver(float3 pos)
@@ -1585,7 +1589,7 @@ float FloodShore(float flood, float depth, float3 world)
 	// sides out in the sea, the user's play test 18 of 17.9, W13)
 	float slope;
 	if (WaterMode.z >= 2)
-		slope = FieldSlope(world.xz);
+		slope = FieldSlope(world);
 	else {
 		const float3 n = cross(ddx(world), ddy(world));
 		slope = length(n.xz) / max(abs(n.y), 1e-4);
@@ -2088,6 +2092,13 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 		if (wetTop > -1e29)
 			lv = min(lv, wetTop);
 		pos.y = lerp(lerp(lv.x, lv.y, t.x), lerp(lv.z, lv.w, t.x), t.y);
+		// (a tile across a cliff's lip, its corners 3 m and more apart: the upper water flat at its
+		// level as far as the ground holds it up, then down the face. Sloped across the tile from its
+		// last corner, it had faded out as too steep there, a stream ending square metres short of the
+		// edge in a dry spell, its fall's sheet gone, the user's play test 18 of 17.9, W14)
+		const float lipTop = max(max(lv.x, lv.y), max(lv.z, lv.w));
+		if (lipTop - min(min(lv.x, lv.y), min(lv.z, lv.w)) > 3 && SmoothHeight(pos.xz) > lipTop - 1.5)
+			pos.y = lipTop;
 		// (a tile all of whose corners lie dry keeps its water under the drawn ground: the field's
 		// bilinear surface between corners held under their ground had stood over the ground's
 		// spline where it sags across a step, a pond at the foot of a rock step in dry weather, the
@@ -3429,11 +3440,20 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		float dry = saturate((-WeatherParams.z - 0.05) / 0.8) * (1 - sea);
 		if (dry > 0.001) {
 			const float2 suv = (base + BlobParams.w) * BlobParams.yz;
-			float nearSea = 0;
-			[unroll] for (int k = 0; k < 8; k++) {
-				const float2 d = float2(cos(k * 0.7853982), sin(k * 0.7853982)) * BlobParams.yz;
-				nearSea = max(nearSea, max(seaTexture.SampleLevel(inpSampler, suv + d * 30, 0), seaTexture.SampleLevel(inpSampler, suv + d * 60, 0)));
+			// (by the sea's level there too, the water field's: a stream on a cliff over the sea runs on
+			// as a trickle to its fall's lip, W14 on the map regenerated for W13)
+			uint sfw, sfh;
+			waterFieldTexture.GetDimensions(sfw, sfh);
+			float nearSea = 0, seaLv = -1e30;
+			[unroll] for (int k = 0; k < 16; k++) {
+				const float2 dw = float2(cos((k & 7) * 0.7853982), sin((k & 7) * 0.7853982)) * (k < 8 ? 30 : 60);
+				const float sv = seaTexture.SampleLevel(inpSampler, suv + dw * BlobParams.yz, 0);
+				nearSea = max(nearSea, sv);
+				if (sv > 0.5 && sfw > 1)
+					seaLv = max(seaLv, waterFieldTexture.Load(int3(clamp((int2)round((base + dw) / 5 + TessParams.w), 0, int2(sfw, sfh) - 1), 0)).x);
 			}
+			if (seaLv > -1e29)
+				nearSea *= smoothstep(2.5, 1.0, input.World.y - seaLv);
 			// (and not on wide water, a pool or an estuary out of the river's banks, by its width over 6 m
 			// round: its bank distance there is the nearest river texel's. A sloped stream runs on to its
 			// fall's lip however near the sea, W14)
