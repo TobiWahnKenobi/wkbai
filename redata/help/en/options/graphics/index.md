@@ -6,10 +6,11 @@ order: 10
 
 # Graphics
 
-The Graphics tab has nine pages. Together they decide how far you see, how the sky, light, water and ground look, and how the picture is finished.
+The Graphics tab has ten pages. Together they decide how far you see, how the sky, light, water and ground look, and how the picture is finished. The first, Quality, sets most of the others at once.
 
 | Page | What it sets |
 |---|---|
+| [Quality](quality.md) | The graphics quality as a whole (Original, Low, Medium, High, Very high, Ultra), and the benchmark that finds the highest your computer keeps smooth |
 | [View and fog](view-fog.md) | How far you see, the distance fog, the fog at the map's edge, the field of view |
 | [Sky and weather](sky-weather.md) | The sky, the clouds, how much rain and snow is drawn, snow and ice, rainbows |
 | [Shadows and light](shadows-light.md) | Shadows of buildings and units, ray-traced shadows, light from fires and the sky, bounced light, ambient occlusion |
@@ -38,7 +39,7 @@ The frame times below were measured at 1920 x 1080 on a Radeon RX 6900 XT; a slo
 
 ## On a slower computer
 
-Turn these down first, in this order:
+The quickest way: a lower [graphics quality](quality.md#graphics-quality), or let the [benchmark](quality.md#benchmark) choose one. To keep your own mix, turn these down first, in this order:
 
 1. **Upscaling** to Quality or Balanced ([Anti-aliasing](anti-aliasing.md#upscaling-amd-fsr)): the largest gain for the smallest loss.
 2. **Cloud quality** to Low, or **Clouds** to Light shafts ([Sky and weather](sky-weather.md)).

@@ -57,6 +57,10 @@ void InitWindow()
 	// authoring runs, map-authoring step 17.8: drawn and screenshotted, nothing on the screen)
 	if (g_settings.value("hiddenWindow", false))
 		flags |= SDL_WINDOW_HIDDEN;
+#ifdef __APPLE__
+	// (the Vulkan renderer draws through MoltenVK into the window's Metal view)
+	flags |= SDL_WINDOW_METAL;
+#endif
 	// Initial size of the window's drawing area (the render resolution)
 	g_windowWidth = g_settings.value<int>("windowWidth", g_windowWidth);
 	g_windowHeight = g_settings.value<int>("windowHeight", g_windowHeight);
@@ -74,6 +78,33 @@ void *WndGetNativeWindowHandle()
 #else
 	return nullptr;
 #endif
+}
+
+WndNativeHandles WndGetNativeHandles()
+{
+	WndNativeHandles h;
+	if (!g_sdlWindow)
+		return h;
+	const SDL_PropertiesID props = SDL_GetWindowProperties(g_sdlWindow);
+#if defined(_WIN32)
+	h.hwnd = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(__APPLE__)
+	(void)props;
+	static SDL_MetalView view = nullptr; // (one for the window's life)
+	if (!view)
+		view = SDL_Metal_CreateView(g_sdlWindow);
+	h.nsView = view;
+#else
+	if (const char* driver = SDL_GetCurrentVideoDriver(); driver && std::string(driver) == "wayland") {
+		h.display = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+		h.waylandSurface = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+	}
+	else {
+		h.display = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+		h.x11Window = (unsigned long)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+	}
+#endif
+	return h;
 }
 
 static ImGuiKey SdlToImGuiKey(SDL_Keycode code)

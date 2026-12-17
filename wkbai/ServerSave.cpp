@@ -35,6 +35,17 @@
 #include <sstream>
 
 namespace {
+	// The objects by id: the idmap's own order is the standard library's (MSVC's, libstdc++'s and
+	// libc++'s hash their buckets apart) and a loaded game's differs from the saved one's, so a
+	// section written in it came out in another order on another computer or saved again after
+	// loading, the same game in another file
+	std::vector<std::pair<uint32_t, CommonGameObject*>> ById(const std::unordered_map<uint32_t, CommonGameObject*>& idmap)
+	{
+		std::vector<std::pair<uint32_t, CommonGameObject*>> v(idmap.begin(), idmap.end());
+		std::sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+		return v;
+	}
+
 	struct SaveWriter {
 		std::string& out;
 		const GameSet& gs;
@@ -264,17 +275,12 @@ namespace {
 			else
 				w.line("NAME %s", inQuotes(obj->name).c_str());
 		}
-		// (a missing item reads as its blueprint's start value, or 0 without one: an item at 0 is
-		// written when the blueprint starts it at something else, a player's spent FOOD came back
-		// as the start's on loading)
-		for (const auto& [item, value] : obj->items) {
-			bool startsElse = false;
-			if (obj->blueprint)
-				if (auto start = obj->blueprint->startItemValues.find(item); start != obj->blueprint->startItemValues.end())
-					startsElse = start->second != 0.0f;
-			if (value != 0.0f || startsElse)
-				w.line("ITEM %s %.9g", inQuotes(w.gs.items.names.getString(item)).c_str(), value);
-		}
+		// every item the object holds, 0 or its start value included: a missing item reads as the
+		// blueprint's start value, and a conversion (militia back to peasant) swaps the blueprint
+		// but keeps the items, so a held 0 and a missing item read differently after one (a wkbai
+		// save's timing section says "H" for the loader to keep them so)
+		for (const auto& [item, value] : obj->items)
+			w.line("ITEM %s %.9g", inQuotes(w.gs.items.names.getString(item)).c_str(), value);
 		if (obj->disableCount > 0)
 			w.line("DISABLE_COUNT %d", obj->disableCount);
 		if (obj->flags & ServerGameObject::fTerminated)
@@ -572,13 +578,14 @@ bool Server::saveGame(const char* filename)
 	//   guest joining from a snapshot; test 129): the levelled ground, each AI controller's state
 	//   with its plan's progress, the exact animation and loop times, what the TASK blocks leave
 	//   out (the ground, aistate, timing and tasks sections, below).
-	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText;
+	std::string settings, environmentText, paths, history, movements, government, discovered, intensity, trees, naval, associators, ground, aiStates, timing, tasksText, indexedText;
 	if (!savingLevel) {
+		const auto byId = ById(idmap); // (every section below in the objects' order by id)
 		// what the world's TASK blocks leave out (wkbai's own): "<object> <JSON>" a line each,
 		// the object's walks counted and per task (by order and task id) its retries, its attack
 		// path, a move's stop, a reference task's walks seen and shore, a turn's point to face, a
 		// missile's flight (without it a loaded unit didn't turn to its right-drag's end)
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (!obj || obj->deleted)
 				continue;
@@ -593,7 +600,10 @@ bool Server::saveGame(const char* filename)
 					if (task->resumedUnchecked) t["ru"] = true;
 					if (task->shortWalks) t["sw"] = task->shortWalks;
 					if (task->failedSearches) t["fs"] = task->failedSearches;
-					if (task->loadedArrived) t["la"] = true;
+					// (loading takes it as PROXIMITY_SATISFIED: written where it isn't, either way; a
+					// woodcutter there but not "arrived" came back arrived and chopped on where the
+					// saved one walked to its next tree, test 130 seed 99 at step 24000)
+					if (task->loadedArrived != task->proximitySatisfied) t["la"] = task->loadedArrived;
 					if (task->nextMoveAttempt != 0.0f) t["nm"] = task->nextMoveAttempt;
 					if (task->attackPath != -1 || task->attackPathOf) t["ap"] = nlohmann::json::array({ task->attackPath, task->attackPathOf });
 					if (auto* m = dynamic_cast<const MoveTask*>(task.get()); m && m->stopChosen)
@@ -671,18 +681,44 @@ bool Server::saveGame(const char* filename)
 			if (!j.empty())
 				tasksText += std::to_string(obj->id) + " " + j.dump() + "\n";
 		}
+		// the indexed items (SET_INDEXED_ITEM: one player's "Relationship" to another, ...), which the
+		// original's format has no place for: without them a loaded game forgot them all (a ministry
+		// game saved 10 minutes in played another game from its first step, test 130 seed 1)
+		{
+			std::vector<uint32_t> ids;
+			for (const auto& [id, cobj] : idmap)
+				if (cobj && !((const ServerGameObject*)cobj)->deleted && !cobj->indexedItems.empty())
+					ids.push_back(id);
+			std::sort(ids.begin(), ids.end());
+			for (uint32_t id : ids)
+				for (const auto& [key, value] : idmap.at(id)->indexedItems)
+					if (value != 0.0f && key.first >= 0 && (size_t)key.first < gameSet->items.names.size()) {
+						char line[96];
+						snprintf(line, sizeof(line), "%u %d %.9g ", id, key.second, value);
+						indexedText += line + gameSet->items.names.getString(key.first) + "\n";
+					}
+		}
 		// the times the world has in whole milliseconds (the original's format), exactly, and what
 		// its ANIMATION_STATE leaves out: "A <object> <animation start> <clamped> <synchronised
 		// task>" (a wall's construction plays to its task's progress: without it a loaded one
 		// looped on its own and was built at another step) and "T <object> <order id> <task id>
 		// <trigger> <reference time> <fired>" for the animation loops
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (!obj || obj->deleted)
 				continue;
 			char line[128];
 			if (obj->animationIndex > 0) {
 				snprintf(line, sizeof(line), "A %u %.9g %d %d\n", obj->id, obj->animStartTime, (int)obj->animClamped, obj->animSynchronizedTask);
+				timing += line;
+			}
+			// "S <object> <scale>": its size, drawn at random when it was made (between the
+			// blueprint's SCALE_VARY bounds) or set by SET_SCALE. The original's format has no
+			// place for it: a loaded unit drew another, and its arrows left from another height
+			// (test 130 seed 3 at 60000)
+			if (const GameObjBlueprint* bp = obj->blueprint; bp && (bp->minScaleVary != bp->maxScaleVary
+				|| obj->scale != bp->scaleAppearance * bp->minScaleVary)) {
+				snprintf(line, sizeof(line), "S %u %.9g %.9g %.9g\n", obj->id, obj->scale.x, obj->scale.y, obj->scale.z);
 				timing += line;
 			}
 			for (const Order& order : obj->orderConfig.orders)
@@ -693,8 +729,29 @@ bool Server::saveGame(const char* filename)
 							timing += line;
 						}
 		}
+		// the AI's chases and give-ups (Order.cpp, kiting): "C" and "G" lines
+		timing += ChaseSaveText();
+		// "O <tile> <object>...": a tile's objects in the order they came onto it, where that isn't
+		// by id (a loaded game's are by id, else). The radius searches walk them in that order, and
+		// what they add up (THE_OTHER_SIDE_OF's centre) came out a bit apart: a loaded skirmish
+		// marker faced another way (test 130 humans seed 64 at 70000)
+		if (tiles && terrain) {
+			const auto [tw, th] = terrain->getNumPlayableTiles();
+			for (int ti = 0; ti < tw * th; ti++) {
+				std::vector<uint32_t> ids;
+				for (const CmnGORef& ref : tiles[ti].objList)
+					if (CommonGameObject* o = findObject(ref.objid); o && !((ServerGameObject*)o)->deleted)
+						ids.push_back(ref.objid);
+				if (std::is_sorted(ids.begin(), ids.end()))
+					continue;
+				std::string line = "O " + std::to_string(ti);
+				for (uint32_t id : ids)
+					line += " " + std::to_string(id);
+				timing += line + "\n";
+			}
+		}
 		// the players' AI controllers' own state (AIController::stateText): "<player id> <JSON>" a line each
-		for (const auto& [id, cobj] : idmap) {
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (obj && !obj->deleted && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER) {
 				const std::string state = obj->aiController.stateText();
@@ -718,7 +775,19 @@ bool Server::saveGame(const char* filename)
 		const EnvironmentSettings& es = environment.settings;
 		if (environment.enabled() || environment.windOn() || environment.tidesOn() || es.skyWeather != 0 || es.skyCover != 45)
 			environmentText = environment.saveText();
-		for (const auto& [id, cobj] : idmap) {
+		// the night's sight as the last environment update left it (once a second): "nightsight
+		// <factor> <width> <height> <lit blocks>". Without it a loaded game saw at full range until
+		// the next update, and an AI army saw a peasant the saved game's didn't (test 130 seed 8)
+		if (!environmentText.empty() && nightSight.active()) {
+			char head[64];
+			snprintf(head, sizeof(head), "nightsight %.9g %d %d", nightSight.factor, nightSight.width, nightSight.height);
+			environmentText += head;
+			for (size_t i = 0; i < nightSight.lit.size(); i++)
+				if (nightSight.lit[i])
+					environmentText += " " + std::to_string(i);
+			environmentText += "\n";
+		}
+		for (const auto& [id, cobj] : byId) {
 			const ServerGameObject* obj = (const ServerGameObject*)cobj;
 			if (obj->deleted)
 				continue;
@@ -787,8 +856,10 @@ bool Server::saveGame(const char* filename)
 	file.add("associators", 1, std::move(associators));
 	file.add("ground", 1, std::move(ground));
 	file.add("aistate", 1, std::move(aiStates));
-	file.add("timing", 1, std::move(timing));
+	// "H": the items as held, to be kept so on loading (server.cpp)
+	file.add("timing", 1, "H\n" + timing);
 	file.add("tasks", 1, std::move(tasksText));
+	file.add("indexed", 1, std::move(indexedText));
 	// the AI Generals the game set was read with (the AI General Editor's, a host's): the game
 	// goes on with them when loaded, whatever this computer's folder has by then
 	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
@@ -862,7 +933,7 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
 		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators },
 		{ "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
-		{ "generals", &parts.generals } };
+		{ "generals", &parts.generals }, { "indexed", &parts.indexed } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)
@@ -888,7 +959,8 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 std::string Server::associatorsSaveText() const
 {
 	std::string text;
-	for (const auto& [id, cobj] : idmap) {
+	const auto byId = ById(idmap);
+	for (const auto& [id, cobj] : byId) {
 		const ServerGameObject* obj = (const ServerGameObject*)cobj;
 		if (obj->deleted)
 			continue;
@@ -1083,6 +1155,17 @@ std::string AIController::stateText() const
 		planBlueprint->saveState(&planState, plan);
 		j["plan"] = plan;
 	}
+	// the suspended commissions' since (a suspended building commission works 90 s in every 180 s
+	// from it): "[<commission>, <handler>, <since>]". Without it a loaded one counted from the
+	// load, and its farm came another time (test 130 seed 17 at 95000)
+	if (gs) {
+		nlohmann::json list = nlohmann::json::array();
+		for (const CommissionInstance& ci : commissionInstances)
+			if (ci.suspendedSince >= 0.0f && ci.blueprint && ci.handlerObject.get())
+				list.push_back({ gs->commissions.getIndex(ci.blueprint), ci.handlerObject.objid, ci.suspendedSince });
+		if (!list.empty())
+			j["suspended"] = list;
+	}
 	if (!ministryArmies.empty()) j["ministryArmies"] = ministryArmies;
 	if (!ministryUnits.empty()) j["ministryUnits"] = ministryUnits;
 	if (!ministryHeld.empty()) j["ministryHeld"] = ministryHeld;
@@ -1149,6 +1232,13 @@ void AIController::loadState(const std::string& text)
 	luaPendingState = j.contains("lua") ? j["lua"].dump() : std::string();
 	if (!luaPendingState.empty())
 		luaAI.reset();
+	if (gs)
+		for (const auto& e : j.value("suspended", nlohmann::json::array()))
+			for (CommissionInstance& ci : commissionInstances)
+				if (ci.blueprint && gs->commissions.getIndex(ci.blueprint) == e[0].get<int>() && ci.handlerObject.objid == e[1].get<uint32_t>()) {
+					ci.suspendedSince = e[2].get<float>();
+					break;
+				}
 	ministryArmies = j.value("ministryArmies", std::set<uint32_t>());
 	ministryUnits = j.value("ministryUnits", std::set<uint32_t>());
 	ministryHeld = j.value("ministryHeld", std::set<uint32_t>());

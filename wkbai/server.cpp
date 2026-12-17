@@ -71,6 +71,11 @@ Server::Server()
 	parallelSight = g_settings.value("parallelSight", false);
 }
 
+// a wkbai save's items held exactly (its timing section's "H" line): an item held at the value
+// it reads anyway is kept (a conversion keeps the items, and a missing one reads as the new
+// blueprint's start value); a level's or an original save's items are set as before
+static bool s_holdLoadedItems = false;
+
 void Server::loadSaveGame(const char * filename)
 {
 	// a save game's settings and players' Lua AIs (its settings sections, wkbai's own); cheat mode only
@@ -131,6 +136,9 @@ void Server::loadSaveGame(const char * filename)
 			folder[name] = std::move(text);
 		printf("Save game: %zu AI General files as saved\n", folder.size());
 	}
+	// (the game's time before the world's TIME_MANAGER_STATE: the fog reveals' seconds left are
+	// counted from it below, and moved to the saved time once the world has set it)
+	const float timeBeforeWorld = timeManager.currentTime;
 	if (!parts.settings.empty()) {
 		applyAiSettingsText(parts.settings, false);
 		// the game's settings, not the Lua AIs only (aiSettingsText writes aggressiveAI first;
@@ -143,10 +151,32 @@ void Server::loadSaveGame(const char * filename)
 	if (!parts.environment.empty()) {
 		environment.loadText(parts.environment);
 		environment.trace = g_settings.value("environmentTrace", false); // (tests, as a new game's)
+		// the night's sight as saved (ServerSave.cpp): the lit blocks of the last update
+		if (const size_t at = parts.environment.find("\nnightsight "); at != std::string::npos) {
+			const char* p = parts.environment.c_str() + at + 12;
+			NightSight ns;
+			int used = 0;
+			if (sscanf(p, "%f %d %d%n", &ns.factor, &ns.width, &ns.height, &used) == 3
+				&& ns.width > 0 && ns.height > 0 && ns.width <= 4096 && ns.height <= 4096) {
+				ns.lit.assign((size_t)ns.width * ns.height, 0);
+				p += used;
+				for (unsigned long i; *p == ' ';) {
+					char* next = nullptr;
+					i = strtoul(p, &next, 10);
+					if (next == p)
+						break;
+					if (i < ns.lit.size())
+						ns.lit[i] = 1;
+					p = next;
+				}
+				nightSight = std::move(ns);
+			}
+		}
 	}
 	// the ground levelled in the game saved: on the map once it is read (GAMEOBJ_MAP)
 	levelledVertices.clear();
 	groundToLoad = parts.ground;
+	s_holdLoadedItems = parts.timing.rfind("H\n", 0) == 0;
 	GSFileParser gsf(parts.world.c_str());
 	// the random state as saved, set once everything is loaded (creating the objects draws numbers)
 	std::optional<uint32_t> randomSeed;
@@ -243,6 +273,12 @@ void Server::loadSaveGame(const char * filename)
 	if (randomSeed)
 		g_simRandom.seed(*randomSeed);
 
+	s_holdLoadedItems = false;
+	// the fog reveals' ends from the game's time as saved (read with the settings, before the
+	// world set it: a loaded game's reveals of a few seconds more had ended at its first step)
+	for (FogReveal& r : fogReveals)
+		if (r.until >= 0.0f)
+			r.until += timeManager.currentTime - timeBeforeWorld;
 	for (auto &t : postAssociations)
 		std::get<0>(t)->associateObject(std::get<1>(t), findObject(std::get<2>(t)));
 	postAssociations.clear();
@@ -327,6 +363,10 @@ void Server::loadSaveGame(const char * filename)
 				obj->animSynchronizedTask = synchronised;
 			}
 		}
+		else if (Vector3 s; line.size() > 2 && line[0] == 'S' && sscanf(line.c_str() + 2, "%u %f %f %f", &id, &s.x, &s.y, &s.z) == 4) {
+			if (ServerGameObject* obj = findObject(id))
+				obj->scale = s; // (the clients have it from the world's sync)
+		}
 		else if (line.size() > 2 && line[0] == 'T' && sscanf(line.c_str() + 2, "%u %d %d %zu %f %d", &id, &orderId, &taskId, &index, &t, &fired) == 6) {
 			if (ServerGameObject* obj = findObject(id))
 				for (Order& order : obj->orderConfig.orders)
@@ -338,6 +378,72 @@ void Server::loadSaveGame(const char * filename)
 									trigger->synchFired = fired != 0;
 								}
 		}
+	}
+	// the tiles' objects in the order they came onto them (a wkbai save's "O" lines): by id, but
+	// for the tiles saved otherwise. A level's or an original save's stay as they were loaded.
+	if (parts.timing.rfind("H\n", 0) == 0 && tiles && terrain) {
+		const auto [tw, th] = terrain->getNumPlayableTiles();
+		for (int ti = 0; ti < tw * th; ti++) {
+			std::sort(tiles[ti].objList.begin(), tiles[ti].objList.end());
+			std::sort(tiles[ti].objects.begin(), tiles[ti].objects.end(), [](CommonGameObject* a, CommonGameObject* b) { return a->id < b->id; });
+		}
+		for (size_t at = 0; at < parts.timing.size();) {
+			size_t end = parts.timing.find('\n', at);
+			if (end == std::string::npos)
+				end = parts.timing.size();
+			const std::string line = parts.timing.substr(at, end - at);
+			at = end + 1;
+			if (line.size() < 3 || line[0] != 'O' || line[1] != ' ')
+				continue;
+			const char* c = line.c_str() + 2;
+			char* e = nullptr;
+			const long ti = strtol(c, &e, 10);
+			if (e == c || ti < 0 || ti >= (long)tw * th)
+				continue;
+			Tile& tile = tiles[ti];
+			std::vector<CmnGORef> list;
+			std::vector<CommonGameObject*> objects;
+			for (c = e;;) {
+				const unsigned long id = strtoul(c, &e, 10);
+				if (e == c)
+					break;
+				c = e;
+				if (auto it = std::find(tile.objList.begin(), tile.objList.end(), CmnGORef((uint32_t)id)); it != tile.objList.end()) {
+					list.push_back(*it);
+					tile.objList.erase(it);
+				}
+				if (auto it = std::find_if(tile.objects.begin(), tile.objects.end(), [id](CommonGameObject* o) { return o->id == id; }); it != tile.objects.end()) {
+					objects.push_back(*it);
+					tile.objects.erase(it);
+				}
+			}
+			// any not in the line after them, by id
+			list.insert(list.end(), tile.objList.begin(), tile.objList.end());
+			objects.insert(objects.end(), tile.objects.begin(), tile.objects.end());
+			tile.objList = std::move(list);
+			tile.objects = std::move(objects);
+		}
+	}
+	// the AI's chases and give-ups as saved (Order.cpp; none in a save from before them)
+	ChaseLoadText(parts.timing);
+	// the indexed items (the "indexed" section, ServerSave.cpp): "<object> <index> <value> <item name>"
+	for (size_t at = 0; at < parts.indexed.size();) {
+		size_t end = parts.indexed.find('\n', at);
+		if (end == std::string::npos)
+			end = parts.indexed.size();
+		const std::string line = parts.indexed.substr(at, end - at);
+		at = end + 1;
+		unsigned id = 0;
+		int index = 0, nameAt = 0;
+		float value = 0.0f;
+		if (sscanf(line.c_str(), "%u %d %f %n", &id, &index, &value, &nameAt) < 3 || nameAt <= 0)
+			continue;
+		std::string name = line.substr(nameAt);
+		if (!name.empty() && name.back() == '\r')
+			name.pop_back();
+		const int item = gameSet->items.names.getIndex(name);
+		if (ServerGameObject* obj = findObject(id); obj && item >= 0)
+			obj->setIndexedItem(item, index, value);
 	}
 	// what the TASK blocks leave out (the "tasks" section, ServerSave.cpp)
 	for (size_t at = 0; at < parts.tasks.size();) {
@@ -436,6 +542,10 @@ void Server::loadSaveGame(const char * filename)
 							ms->msPassesThrough.clear();
 							for (const auto& p : (*m)[5])
 								ms->msPassesThrough[p[0].get<uint32_t>()] = p[1].get<bool>();
+							// in flight: on along its path (the object's trajectory isn't saved;
+							// without it a missile in the air at the save hung there)
+							if (!ms->msLanded && ms->state == OTS_PROCESSING)
+								obj->trajectory.start(ms->msInitialPosition, ms->msInitialVelocity, ms->msStartTime);
 						}
 					if (auto* sp = dynamic_cast<SpawnTask*>(task.get()))
 						if (auto s = t.find("sp"); s != t.end()) {
@@ -487,11 +597,17 @@ void Server::loadSaveGame(const char * filename)
 
 	// wkbai's own: an object saved below -1000 m is put on the ground (generated saves, such as the
 	// HD model showcase, need not know the terrain's heights). No saved game has such a height.
-	for (auto& [id, obj] : idmap)
-		if (obj && obj->position.y < -1000.0f) {
-			auto* so = (ServerGameObject*)obj;
+	// (by id: each goes onto its tile's list as it is put down, and the idmap's order is the
+	// standard library's, another on Linux or a Mac)
+	{
+		std::vector<ServerGameObject*> low;
+		for (auto& [id, obj] : idmap)
+			if (obj && obj->position.y < -1000.0f)
+				low.push_back((ServerGameObject*)obj);
+		std::sort(low.begin(), low.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+		for (ServerGameObject* so : low)
 			so->updatePosition(Vector3(so->position.x, terrain->getHeight(so->position.x, so->position.z), so->position.z));
-		}
+	}
 
 	// what can be built upon (tree stumps) goes from under every building, as WKB.exe does on
 	// loading: its Marjoria's Keep save loaded and saved again at once had lost the 5 stumps
@@ -621,10 +737,14 @@ bool StampdownAllowedByCommand(Server* server, const GameObjBlueprint* blueprint
 			commands.push_back(&cmd);
 	if (commands.empty())
 		return true;
-	for (const auto& [id, cobj] : server->idmap) {
-		ServerGameObject* obj = (ServerGameObject*)cobj;
-		if (obj->deleted || obj->getPlayer() != player)
-			continue;
+	// the player's objects by id (the idmap's order is the standard library's, another on Linux
+	// or a Mac: the first that offers it ends the search, and its conditions may draw at random)
+	std::vector<ServerGameObject*> own;
+	for (const auto& [id, cobj] : server->idmap)
+		if (ServerGameObject* obj = (ServerGameObject*)cobj; obj && !obj->deleted && obj->getPlayer() == player)
+			own.push_back(obj);
+	std::sort(own.begin(), own.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+	for (ServerGameObject* obj : own) {
 		const auto& offered = obj->blueprint->offeredCommands;
 		for (const Command* cmd : commands) {
 			if (std::find(offered.begin(), offered.end(), cmd) == offered.end())
@@ -1741,8 +1861,24 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		blueprint = predec[goid];
 	else
 		blueprint = gameSet->findBlueprint(cls, bpname);
-	if (!blueprint)
-		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set\n", goid, bpname.c_str(), clsname.c_str());
+	if (!blueprint) {
+		// A save or map folder from another game set (e.g. a map whose game set has extra ruin
+		// blueprints): skip the object and everything inside it, up to its own END_<class>.
+		// Objects of the same class can nest (a CONTAINER in a CONTAINER), so count the depth.
+		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, skipped with its children\n", goid, bpname.c_str(), clsname.c_str());
+		const std::string skipEnd = "END_" + clsname;
+		int depth = 1;
+		gsf.advanceLine();
+		while (!gsf.eof) {
+			const std::string tag = gsf.nextTag();
+			if (tag == clsname)
+				depth++;
+			else if (tag == skipEnd && --depth == 0)
+				break;
+			gsf.advanceLine();
+		}
+		return nullptr;
+	}
 
 	ServerGameObject *obj = createObject(blueprint, goid);
 	obj->sightFromSave = true;
@@ -1845,8 +1981,14 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_ITEM: {
 			std::string itemstr = gsf.nextString(true);
 			int item = gameSet->items.names.getIndex(itemstr);
-			if (item != -1)
-				obj->setItem(item, gsf.nextFloat());
+			if (item != -1) {
+				// a wkbai save's held even at the value it reads anyway (setItem would skip it)
+				const float value = gsf.nextFloat();
+				if (s_holdLoadedItems && obj->getItem(item) == value)
+					obj->items[item] = value;
+				else
+					obj->setItem(item, value);
+			}
 			else
 				printf("WARNING: Item \"%s\" doesn't exist!\n", itemstr.c_str());
 			break;
@@ -2173,8 +2315,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_TERRAIN_ZONE:
 		//case Tags::GAMEOBJ_USER:
 		{
-			ServerGameObject *child = loadObject(gsf, strtag);
-			child->setParent(obj);
+			if (ServerGameObject *child = loadObject(gsf, strtag))
+				child->setParent(obj);
 			break;
 		}
 		}
@@ -2677,6 +2819,30 @@ void ServerGameObject::convertTo(const GameObjBlueprint * postbp)
 	this->updateFlags((this->flags & ~(fRenderable | fSelectable | fTargetable)) | postbp->getStartingFlags());
 	// wkbai's unit history: conscripted, back to the fields, upgraded
 	Server::instance->unitHistory.converted(*Server::instance, this, prevbp, prevSubtype);
+	// A command given during an uninterruptible loop waits behind it (OrderConfiguration::
+	// assignOrder); when that loop converts the unit, an order the new type offers no command
+	// for is dropped: the Rocket Launcher unlimbering ("Unlimber" converts it to the deployed
+	// "Rocket Launcher", which offers no Move and has no movement band) with a Move clicked
+	// meanwhile finished deploying and then drove off. Limbering keeps its Move ("Rocket
+	// Launcher Limbered" offers it). Orders no command uses (the scripts' own) are kept.
+	if (const Order* front = orderConfig.getCurrentOrder(); front && front->finishAfterTask) {
+		const GameSet* gs = Server::instance->gameSet.get();
+		for (Order& order : orderConfig.orders) {
+			if (&order == front || order.isDone())
+				continue;
+			bool fromCommand = false, offered = false;
+			for (size_t c = 0; c < gs->commands.size(); c++) {
+				const Command* cmd = &gs->commands[c];
+				if (cmd->order != order.blueprint)
+					continue;
+				fromCommand = true;
+				if (std::find(postbp->offeredCommands.begin(), postbp->offeredCommands.end(), cmd) != postbp->offeredCommands.end())
+					offered = true;
+			}
+			if (fromCommand && !offered)
+				order.cancel();
+		}
+	}
 }
 
 void ServerGameObject::setScale(const Vector3& scale)
@@ -2884,6 +3050,18 @@ void ServerGameObject::setBuildingSpawnedUnitOrderToDestination(int commandIndex
 
 void ServerGameObject::updatePosition(const Vector3 & newposition, bool events)
 {
+	// a place that isn't finite (a script's value divided by zero, a mod's Lua AI): the object
+	// stays. Cast to a tile it was off the map on x86 and on tile 0 on ARM, the peers apart, and
+	// every search and path after it read it so
+	if (!std::isfinite(newposition.x) || !std::isfinite(newposition.y) || !std::isfinite(newposition.z)) {
+		static bool told = false;
+		if (!told) {
+			told = true;
+			printf("object %u (%s): a place that isn't a number refused (%f %f %f)\n", id, blueprint ? blueprint->name.c_str() : "-",
+				newposition.x, newposition.y, newposition.z);
+		}
+		return;
+	}
 	Server *server = Server::instance;
 	Vector3 oldposition = position;
 	position = newposition;
@@ -5529,6 +5707,11 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		clientInfos[clientIndex].joinedRunning = true;
 }
 
+// what a client's packets may pile up (handlePacket): commands waiting for their step, orders
+// queued last on one object, points of one patrol
+static constexpr size_t CLIENT_MAX_PENDING_COMMANDS = 10000;
+static constexpr size_t CLIENT_MAX_QUEUED_ORDERS = 100;
+
 void Server::handlePacket(int clientIndex, const std::string& data)
 {
 	if (clientIndex < 0)
@@ -5771,6 +5954,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				Vector3 faceTo = br.readVector3();
 				if (!clientControls(clientIndex, (uint32_t)objid) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
+				// (a changed client's flood: the commands waiting for their step, and an object's
+				// orders queued last (Shift), at most CLIENT_MAX_*; they grew for ever, in memory and
+				// in the saves. Every peer gets the same packets: every one drops the same)
+				if (pendingCommands.size() >= CLIENT_MAX_PENDING_COMMANDS)
+					break;
+				if (mode == Tags::ORDERASSIGNMODE_DO_LAST)
+					if (ServerGameObject* obj = findObject((uint32_t)objid); obj && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
 			}
@@ -5929,7 +6120,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// one more point of the patrol it walks, or a new patrol between where it stands and there
 				Order* current = obj->orderConfig.getCurrentOrder();
 				if (more && current && current->blueprint == bp && !current->patrolPoints.empty()) {
-					current->patrolPoints.push_back(point);
+					if (current->patrolPoints.size() < CLIENT_MAX_QUEUED_ORDERS)
+						current->patrolPoints.push_back(point);
 					break;
 				}
 				Order* order = obj->orderConfig.addOrder(bp, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr, point, false);
@@ -5965,6 +6157,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					break;
 				if (ServerGameObject* obj = findObject(objid)) {
 					int assignmentMode = br.readUint32();
+					if (assignmentMode == Tags::ORDERASSIGNMODE_DO_LAST && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 					// Shift on a working peasant (farming, chopping: an order that cycles for ever):
 					// put last, the Build never came, and the foundation stood unbuilt (the play
 					// test). Nothing after a cycling order is ever reached, so the Build replaces it.

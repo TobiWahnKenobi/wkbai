@@ -3595,6 +3595,78 @@ local function keyboardPage(px, py, pw, ph)
 	end
 end
 
+-- The Quality page (Graphics): the tiers of MenuOptions.cpp's "graphicsPreset" (GraphicsPresets.h)
+-- as a row of buttons, what the chosen one does, the graphics card, and the graphics benchmark
+-- (PlayerBenchmark.h; from the main menu only: it starts a scene of its own). A global table: the
+-- file has no room for more top-level locals.
+FE_Quality = {
+	TEXT = {
+		"The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture.",
+		"Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA.",
+		"Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little.",
+		"High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing.",
+		"Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near.",
+		"Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far.",
+	},
+	draw = function(px, py, pw, ph)
+		local current = math.floor(getOption("graphicsPreset") + 0.5)
+		local x, y = px + L(60), py + L(30)
+		FE_Help.context = "option/graphicsPreset"
+		drawText(FONT_BUTTON, x, y, "Graphics quality", WHITE, S)
+		local bw, bh, gap = L(250), L(40), L(16)
+		local by = y + L(44)
+		for t = 0, 5 do
+			local label = ({ "Original", "Low", "Medium", "High", "Very high", "Ultra" })[t + 1]
+			if button(label, x + t * (bw + gap), by, bw, bh, true, current == t, "option/graphicsPreset") then
+				setOption("graphicsPreset", t)
+			end
+		end
+		local ty = by + bh + L(26)
+		if current >= 0 and current <= 5 then
+			for _, line in ipairs(wrapText(FONT_TEXT, FE_Quality.TEXT[current + 1], pw - L(120))) do
+				drawText(FONT_TEXT, x, ty, line, YELLOW, S)
+				ty = ty + L(28)
+			end
+		else
+			drawText(FONT_TEXT, x, ty, "Custom: your own choice of settings on the other graphics pages.", YELLOW, S)
+			ty = ty + L(28)
+		end
+		ty = ty + L(14)
+		local info = getGraphicsInfo()
+		local notes = {
+			"A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them.",
+			"Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK.",
+		}
+		if info.known then
+			notes[#notes + 1] = string.format("Your graphics card: %s, %d MB, ray tracing %s. Suggested for it: %s (%s).", info.name, info.vramMB,
+				info.rayTracing and "yes" or "no (Ultra keeps Very high's shadows and reflections)", info.suggested, info.rule)
+		end
+		for _, note in ipairs(notes) do
+			for _, line in ipairs(wrapText(FONT_LIST, note, pw - L(120))) do
+				drawText(FONT_LIST, x, ty, line, GREY, S)
+				ty = ty + L(22)
+			end
+			ty = ty + L(8)
+		end
+		FE_Help.context = "ui/frontend/options/preset/benchmark"
+		ty = ty + L(20)
+		local inMenu = getPlace() == "menu"
+		if button("Benchmark", x, ty, L(300), bh, inMenu and not dialog, nil, "ui/frontend/options/preset/benchmark") then
+			confirm("Run the graphics benchmark? It plays a short scene for up to a minute, then suggests a quality. Changes on this screen that you have not saved with OK are undone.", function()
+				revertOptions()
+				pop()
+				request("graphics_benchmark")
+			end)
+		end
+		local text = inMenu and "Tries the qualities in turn on a short scene and suggests the highest that keeps 60 frames a second at this resolution. You accept it or keep your settings."
+			or "The benchmark starts from the main menu's Options."
+		for i, line in ipairs(wrapText(FONT_LIST, text, pw - L(480))) do
+			drawText(FONT_LIST, x + L(330), ty + (i - 1) * L(22), line, GREY, S)
+		end
+		FE_Help.context = nil
+	end,
+}
+
 Screens.options = {
 	background = sunsetBackground,
 	open = function() beginEditOptions(); optionsState.scroll = 0; optionsState.texts = {}; keyState.capture = nil end,
@@ -3645,6 +3717,8 @@ Screens.options = {
 		local page = pages[optionsState.page]
 		if page and page.id == "keyboard" then
 			keyboardPage(px, py, pw, ph)
+		elseif page and page.id == "preset" then
+			FE_Quality.draw(px, py, pw, ph)
 		else
 		local options = page and getOptions(page.id) or {}
 		local rowH = L(64)
@@ -3720,7 +3794,7 @@ Screens.options = {
 				px + pw - L(34), py + L(20), L(16), rows * rowH - L(8))
 		end
 		-- the graphics pages: Default puts the page's settings back (Cancel still undoes it)
-		if page and page.group == "Graphics" and not dialog
+		if page and page.group == "Graphics" and page.id ~= "preset" and not dialog
 			and button("Default", X(90), Y(1022), L(210), L(26)) then
 			resetOptionsPage(page.id)
 			optionsState.texts = {}

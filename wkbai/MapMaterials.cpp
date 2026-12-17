@@ -21,6 +21,7 @@
 #include <chrono>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <deque>
 #include <fstream>
@@ -660,12 +661,25 @@ std::string Fingerprint(const std::filesystem::path& folder)
 	const std::string db = j.value("textures", json::object()).value("database", "");
 	ReadGameFile(DataFileOf(db), out);
 	out += "|solver " + std::to_string(SOLVER_VERSION);
-	// the masks the rules may read
+	// the masks the rules may read: by name, each by its FNV-1a (a folder lists its files in the file
+	// system's order, and std::hash is each standard library's own: a cache compiled on one system
+	// stays fresh on another)
 	std::error_code ec;
-	for (const auto& e : fs::directory_iterator(folder / "layers", ec)) {
+	std::vector<fs::path> masks;
+	for (const auto& e : fs::directory_iterator(folder / "layers", ec))
+		if (e.path().extension() == ".png")
+			masks.push_back(e.path());
+	std::sort(masks.begin(), masks.end(), [](const fs::path& a, const fs::path& b) { return PathToUtf8(a.filename()) < PathToUtf8(b.filename()); });
+	for (const fs::path& m : masks) {
 		std::string d;
-		if (e.path().extension() == ".png" && ReadAll(e.path(), d))
-			out += "|" + PathToUtf8(e.path().filename()) + ":" + std::to_string(d.size()) + ":" + std::to_string(std::hash<std::string>()(d));
+		if (!ReadAll(m, d))
+			continue;
+		uint64_t h = 1469598103934665603ull;
+		for (unsigned char c : d)
+			h = (h ^ c) * 1099511628211ull;
+		char hex[17];
+		snprintf(hex, sizeof(hex), "%016llx", (unsigned long long)h);
+		out += "|" + PathToUtf8(m.filename()) + ":" + std::to_string(d.size()) + ":" + hex;
 	}
 	return out;
 }

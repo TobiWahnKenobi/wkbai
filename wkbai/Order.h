@@ -8,6 +8,7 @@
 #include <queue>
 #include <deque>
 #include <map>
+#include <string>
 #include "gameset/actions.h"
 #include "GameObjectRef.h"
 #include "util/vecmat.h"
@@ -296,3 +297,7 @@ private:
 	bool improved = false;
 	std::map<int, ServerGameObject*> kinds;
 };
+
+// the AI's chases and give-ups (kiting, Order.cpp) in a save's timing section: "C" and "G" lines
+std::string ChaseSaveText();
+void ChaseLoadText(const std::string& timing);

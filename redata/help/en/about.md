@@ -41,12 +41,13 @@ wkbai is built with other free software, each under its own licence, all of them
 | Lua | the menus' and interface's scripts, Lua AIs | MIT |
 | Dear ImGui | draws the menus' and windows' shapes and text, and the developer tools | MIT |
 | AMD FidelityFX | FSR upscaling and anti-aliasing | MIT |
+| AMD FSR API headers | let wkbai's FSR 4 plugin talk to AMD's files | MIT |
 | ENet | network play | MIT |
 | MD4C, lunasvg | this help's pages and diagrams | MIT |
 
 The two LGPL libraries are separate DLL files, so they can be replaced by other builds of the same version.
 
-**Not part of wkbai:** the Nakama game server, which you can run for online games, is a separate program by Heroic Labs under the Apache-2.0 licence ([running a Nakama server](multiplayer/nakama-server.md)).
+**Not part of wkbai:** AMD's signed FSR 4 files, which you can add yourself ([AMD FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4)); wkbai's plugin that uses them is wkbai's own code under the MIT licence. The Nakama game server, which you can run for online games, is a separate program by Heroic Labs under the Apache-2.0 licence ([running a Nakama server](multiplayer/nakama-server.md)).
 
 ## Credits
 

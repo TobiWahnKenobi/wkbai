@@ -10,6 +10,7 @@
 #include "../terrain.h"
 #include "LuaScripts.h"
 #include "MenuOptions.h"
+#include "../gfx/GraphicsPresets.h"
 #include "KeyBindings.h"
 #include "CampaignProfile.h"
 #include "../gfx/BitmapFont.h"
@@ -713,7 +714,7 @@ struct FrontEnd::Impl {
 			for (const Found& f : found) {
 				const RecordingInfo info = recordingInfo(root / PathFromUtf8(f.folder));
 				char date[32] = {};
-				const std::time_t t = std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(f.time));
+				const std::time_t t = std::chrono::system_clock::to_time_t(FileTimeToSystem(f.time));
 				if (const std::tm* tm = std::localtime(&t))
 					std::strftime(date, sizeof(date), "%Y-%m-%d %H:%M", tm);
 				list[n++] = lua.create_table_with("folder", f.folder, "name", info.name.empty() ? f.folder : info.name,
@@ -1133,7 +1134,7 @@ struct FrontEnd::Impl {
 				t["logarithmic"] = o.logarithmic;
 				t["format"] = o.format;
 				t["needsRestart"] = o.needsRestart;
-				t["choices"] = sol::as_table(o.choices);
+				t["choices"] = sol::as_table(o.getChoices ? o.getChoices() : o.choices);
 				list[i++] = t;
 			}
 			return list;
@@ -1218,6 +1219,14 @@ struct FrontEnd::Impl {
 		lua.set_function("saveOptions", []() { SaveMenuOptions(); });
 		lua.set_function("revertOptions", []() { RevertMenuOptions(); });
 		lua.set_function("resetOptionsPage", [](const std::string& page) { ResetMenuPage(page); });
+		// the graphics card (GraphicsPresets.h), for the Quality page: { known, name, vramMB,
+		// rayTracing, backend, suggested (the tier its rules give), rule }
+		lua.set_function("getGraphicsInfo", [this]() {
+			std::string rule;
+			const int tier = GpuPresetTier(g_gpuInfo, &rule);
+			return lua.create_table_with("known", g_gpuInfo.known, "name", g_gpuInfo.name, "vramMB", (double)g_gpuInfo.vramMB,
+				"rayTracing", g_gpuInfo.rayTracing, "backend", g_gpuInfo.backend, "suggested", std::string(GraphicsPresetName(tier)), "rule", rule);
+		});
 	}
 
 	template <typename... Args> void call(const char* function, Args&&... args)
