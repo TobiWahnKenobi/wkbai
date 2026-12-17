@@ -3485,6 +3485,61 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		rep(*ww.f)["sandBars"] = { { "point", point }, { "midStream", mid } };
 	}
+	// The sea's floor at the rivers' mouths smoothed: the channels carved on into the sea, their edges
+	// and the point bars' flanks stood as bumps and flat facets a few tenths under the water, and as
+	// the tide went out they surfaced as dashed outlines and the shallow water showed every facet (the
+	// ebb session's look at play test 18's W13, the delta's mouths at low tide). Within 60 m of a
+	// course where it runs at the sea's level, a vertex under the sea (0.05 m under at least) goes to
+	// the 5 x 5 weighted mean of the sea floor round it, three times: up or down, staying under the sea.
+	if (hasSea && !lakeOn.empty()) {
+		const int gw = m.gw(), gh = m.gh();
+		std::vector<uint8_t> mouth(g.v.size(), 0);
+		std::vector<float> mouthD(g.v.size(), 1e30f); // (the distance to the nearest such course point, m)
+		auto seaFloor = [&](size_t k) { return std::abs(lakeOn[k] - sea) < 0.01f && g.v[k] < sea - 0.05f; };
+		for (const WetWay& ww : wetWays)
+			for (size_t i = 0; i < ww.c.size(); i++) {
+				if (std::abs(ww.level[i] - sea) > 0.3f) continue;
+				const int cx = (int)std::lround(m.vx(ww.c[i].x)), cz = (int)std::lround(m.vz(ww.c[i].z));
+				for (int dz = -12; dz <= 12; dz++)
+					for (int dx = -12; dx <= 12; dx++) {
+						const int x = cx + dx, z = cz + dz;
+						if (x < 2 || z < 2 || x + 2 >= gw || z + 2 >= gh || dx * dx + dz * dz > 144) continue;
+						const size_t k = (size_t)z * gw + x;
+						if (seaFloor(k)) { mouth[k] = 1; mouthD[k] = std::min(mouthD[k], std::sqrt((float)(dx * dx + dz * dz)) * 5.0f); }
+					}
+			}
+		// (and held under the lowest low tide, 1.5 m at the largest range, by 0.3 m, out to 40 m, easing
+		// off to 60 m: smoothed alone, the floor had settled into a broad flat at the low tide's level and
+		// at low water its tiles' edges stood out as a dashed grid all over the mouth)
+		const float lowFloor = sea - 1.8f;
+		auto mouthCap = [&](size_t k) { return lowFloor + 1.8f * Smooth(40.0f, 60.0f, mouthD[k]); };
+		for (size_t k = 0; k < g.v.size(); k++)
+			if (mouth[k]) g.v[k] = std::min(g.v[k], mouthCap(k));
+		static const float wt[5] = { 0.25f, 0.6f, 1.0f, 0.6f, 0.25f };
+		int smoothed = 0;
+		for (int pass = 0; pass < 3; pass++) {
+			const std::vector<float> before = g.v;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t k = (size_t)z * gw + x;
+					if (!mouth[k]) continue;
+					float s = 0, ws = 0;
+					for (int dz = -2; dz <= 2; dz++)
+						for (int dx = -2; dx <= 2; dx++) {
+							const size_t nk = (size_t)(z + dz) * gw + x + dx;
+							if (std::abs(lakeOn[nk] - sea) >= 0.01f) continue;
+							const float w = wt[dz + 2] * wt[dx + 2];
+							s += std::min(before[nk], sea - 0.05f) * w;
+							ws += w;
+						}
+					if (ws <= 0) continue;
+					const float to = std::min({ s / ws, sea - 0.05f, mouthCap(k) });
+					if (pass == 0 && std::abs(to - g.v[k]) > 0.01f) smoothed++;
+					g.v[k] = to;
+				}
+		}
+		if (smoothed) printf("Terrain: the sea's floor at the rivers' mouths smoothed at %d vertices\n", smoothed);
+	}
 	// The lakes' shores (not the sea's): a corner under a lake's level on a tile beside the lake that
 	// the lake doesn't flood (the game floods tile to tile across an edge with a corner under the
 	// level) raised 0.05 m over the level, at most 3 m; the shore's rings had shown it as pale
