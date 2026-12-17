@@ -2928,7 +2928,10 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// against the flood's still water, steps along the drowned stream, the user's play test 15 of
 	// 17.9, 2026-12-06: "Flood produces hard edges/staircases again!")
 	{
-		const float drowned = 1 - DrownedRapids(input.World);
+		// (nor out in the sea: a delta's course runs on under it, sloped on the map, and had drawn its
+		// own depth there, a lighter, clearer V with straight edges 200 m out from the mouth, the user's
+		// play test 18 of 17.9, W13)
+		const float drowned = (1 - DrownedRapids(input.World)) * (1 - sea);
 		sloped *= drowned;
 		rapids *= drowned;
 		slopedMark *= drowned;
@@ -7429,6 +7432,34 @@ void DiligentEnhancedTerrainRenderer::Impl::buildWaterMaps(IRenderDevice* device
 	// between a river's mouth and the sea into a sawtooth, the river's ripples ending in it (the
 	// user's play test of 2026-11-28). Three passes of a 3 x 3 mean over the water tiles.
 	std::vector<uint8_t> flowSoft = flow, seaSoft = sea;
+	// (a river's course run on out into the sea, 1.5 tiles and more from the land, at the sea's level
+	// and joined to it, is the sea's in the textures: it had kept the river's look and waves out
+	// there, a lighter, clearer V with straight edges 200 m out from a delta's mouth, the user's play
+	// test 18 of 17.9, W13. The flow map itself, the simulation's too, as it was.)
+	if (sea.size() == tiles && coast.size() == tiles) {
+		std::vector<size_t> open;
+		for (size_t i = 0; i < tiles; i++)
+			if (sea[i])
+				open.push_back(i);
+		while (!open.empty()) {
+			const size_t i = open.back();
+			open.pop_back();
+			const int x = (int)(i % W), z = (int)(i / W);
+			const float lv = terrain->getTile(x, z)->waterLevel;
+			const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+			for (const auto& q : nb) {
+				if (q[0] < 0 || q[1] < 0 || q[0] >= (int)W || q[1] >= (int)H)
+					continue;
+				const size_t j = (size_t)q[1] * W + q[0];
+				const auto* n = terrain->getTile(q[0], q[1]);
+				if (seaSoft[j] || !n->fullOfWater || n->slopedWater || flow[j * 4 + 3] == 0 || coast[j] < 6 || std::abs(n->waterLevel - lv) > 0.3f)
+					continue;
+				seaSoft[j] = seaSoft[i];
+				flowSoft[j * 4 + 3] = 0;
+				open.push_back(j);
+			}
+		}
+	}
 	{
 		auto isWater = [&](int x, int z) { return x >= 0 && z >= 0 && x < (int)W && z < (int)H && terrain->getTile(x, z)->fullOfWater; };
 		auto soften = [&](std::vector<uint8_t>& v, int stride, int channel) {
@@ -8836,6 +8867,36 @@ void DiligentEnhancedTerrainRenderer::Impl::buildTideMap(IDeviceContext* ctx, Te
 	tideBuiltFrom = g_tide.map.get();
 	TideMap m = BuildTideMap(terrain, EnvironmentSettings(), g_tide.map.get(), &tideSea);
 	const uint32_t W = terrain->width, H = terrain->height;
+	// (a river's course run on out into the sea, 1.5 tiles and more from the land, at the sea's level
+	// and joined to it, takes the sea's whole tide, drawn only: up the estuary's four tiles of fading
+	// tide, the course's water 200 m out from a delta's mouth had stood over the fallen sea in a V with
+	// straight edges, lighter and clearer, the user's play test 18 of 17.9, W13)
+	if (m.width == (int)W && m.height == (int)H && m.region.size() == (size_t)W * H) {
+		const std::vector<uint8_t> coast = BuildCoastDistance(terrain);
+		std::vector<int> open;
+		for (uint32_t i = 0; i < W * H; i++)
+			if (m.factor[i] > 0.0f && terrain->getTile((int)(i % W), (int)(i / W))->fullOfWater)
+				open.push_back((int)i);
+		while (!open.empty()) {
+			const int i = open.back();
+			open.pop_back();
+			const int x = i % (int)W, z = i / (int)W;
+			const float lv = terrain->getTile(x, z)->waterLevel;
+			const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+			for (const auto& q : nb) {
+				if (q[0] < 0 || q[1] < 0 || q[0] >= (int)W || q[1] >= (int)H)
+					continue;
+				const int j = q[1] * (int)W + q[0];
+				const TerrainTile* n = terrain->getTile(q[0], q[1]);
+				if (m.factor[j] >= m.factor[i] || !n->fullOfWater || n->slopedWater || coast[j] < 6 || std::fabs(n->waterLevel - lv) > 0.3f)
+					continue;
+				m.factor[j] = m.factor[i];
+				m.high[j] = m.high[i];
+				m.region[j] = m.region[i];
+				open.push_back(j);
+			}
+		}
+	}
 	if (m.width == (int)W && m.height == (int)H) {
 		s_renderTideFactor = m.factor;
 		s_renderTideRegion.assign(m.region.begin(), m.region.end());
