@@ -489,6 +489,10 @@ private:
 	// kick, saved "front" line)
 	void frontFor(int before, int after, float now);
 	float frontAt = -1.0f, frontVeer = 0.0f, frontGust = 1.0f, frontGusty = 1.0f;
+	// the spell's wind direction from the climate's wind rose (degrees it comes from; below 0 none yet)
+	float spellFrom = -1.0f;
+	// the air mass the wind brings: degrees C on the temperature (a winter easterly's cold), eased
+	float airMassOffset() const;
 	// the scripts' weather and wind (below 0: none; 1e30: until released)
 	int scriptWeatherKind = -1;
 	float scriptWeatherUntil = -1.0f, scriptWindFrom = -1.0f, scriptWindSpeed = -1.0f, scriptWindUntil = -1.0f;

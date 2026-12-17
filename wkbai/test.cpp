@@ -17827,6 +17827,38 @@ void Test_ClimateWeather()
 		check("keys", ClimateFromKey("maritime subarctic") == CLIMATE_MARITIME_SUBARCTIC && ClimateFromKey("auto") == CLIMATE_AUTO && !ClimateIsClass(CLIMATE_AUTO)
 			&& ClimateWeatherFromKey("heavy_rain") == WEATHER_HEAVY_RAIN && ClimateWeatherFromKey("gale") == WEATHER_GALE, "%s", ClimateKey(CLIMATE_MARITIME_SUBARCTIC));
 	}
+	// ---- the wind rose: mostly the prevailing wind, any other now and then; the rain on the
+	// prevailing wind, the clear days more often from elsewhere; the trades steady; an easterly's cold
+	{
+		// (the draws at evenly spread r: the rose's own shares)
+		struct Rose { float close = 0, away = 0, sector[8] = {}; };
+		auto rose = [](const ClimateProfile& p, int season, int weather) {
+			Rose r;
+			const int N = 3600;
+			for (int i = 0; i < N; i++) {
+				const float from = ClimateDrawWindFrom(p, season, weather, (i + 0.5f) / N);
+				float d = from - p.windFrom[season];
+				d -= 360.0f * std::floor((d + 180.0f) / 360.0f);
+				if (std::fabs(d) <= 45.0f) r.close += 1.0f / N;
+				if (std::fabs(d) > 90.0f) r.away += 1.0f / N;
+				r.sector[((int)std::floor((d + 202.5f) / 45.0f) % 8 + 8) % 8] += 1.0f / N;
+			}
+			return r;
+		};
+		const ClimateProfile uk = ClimateBase(CLIMATE_OCEANIC), trade = ClimateBase(CLIMATE_DESERT), ice = ClimateBase(CLIMATE_MARITIME_SUBARCTIC);
+		const Rose clear = rose(uk, 3, WEATHER_CLEAR), rain = rose(uk, 3, WEATHER_RAIN), cloudy = rose(uk, 3, WEATHER_CLOUDY),
+			trades = rose(trade, 1, WEATHER_CLEAR), iceland = rose(ice, 3, WEATHER_CLOUDY);
+		float least = 1.0f;
+		for (float v : cloudy.sector)
+			least = std::min(least, v);
+		const float mean = ClimateMeanAway(uk, 3);
+		const float cold = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3] + 180.0f) - mean), mild = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3]) - mean);
+		check("wind rose", rain.close > 0.55f && rain.close > clear.close + 0.1f && clear.away > 0.15f && least > 0.01f && trades.close > 0.75f
+			&& iceland.away > cloudy.away && cold < -3.5f && mild > 0.5f && mild < 3.0f && mean > 0.1f && mean < 0.5f,
+			"oceanic winter: rain %.0f%% within 45 degrees of the prevailing wind, clear %.0f%% (%.0f%% from the far side), cloudy's least of 8 sectors %.1f%%;"
+			" the trades %.0f%% within 45; Iceland %.0f%% from the far side (oceanic %.0f%%); an easterly %+.1f C, a westerly %+.1f C",
+			100.0f * rain.close, 100.0f * clear.close, 100.0f * clear.away, 100.0f * least, 100.0f * trades.close, 100.0f * iceland.away, 100.0f * cloudy.away, cold, mild);
+	}
 
 	// ---- games: a few years of three climates, now and as before
 	LoadBCP("data.bcp");
@@ -17952,10 +17984,11 @@ void Test_ClimateWeather()
 	{
 		const float winterRain = share(oceanic, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS, WEATHER_THUNDERSTORM }),
 			winterSnow = share(oceanic, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
-		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f,
-			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%",
+		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f
+			&& windWithin(oceanic, 2, 1) > 0.03f,
+			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%, NE-SE %.0f%%",
 			meanSpell(oceanic, 3), meanSpell(oceanicBefore, 3), 100.0f * winterRain, 100.0f * winterSnow,
-			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1));
+			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1), 100.0f * windWithin(oceanic, 2, 1));
 		const float r = share(maritime, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS }), sl = share(maritime, 3, { WEATHER_SLEET }),
 			sn = share(maritime, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
 		check("maritime subarctic", meanSpell(maritime, 3) < 0.75f * meanSpell(oceanic, 3) && meanSpell(maritime, 3) < 150.0f && r > 0.03f && sl > 0.03f && sn > 0.03f

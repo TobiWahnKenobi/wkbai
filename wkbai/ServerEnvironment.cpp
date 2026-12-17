@@ -1841,6 +1841,18 @@ void ServerEnvironment::frontFor(int before, int after, float now)
 	frontAt = now;
 }
 
+float ServerEnvironment::airMassOffset() const
+{
+	// (the wind the spell has, or a script's: a campaign's bitter easterly brings its cold)
+	if (!climate.active() || !settings.seasons || legacyWeather || settings.windFrom != 0)
+		return 0.0f;
+	const float from = scriptWindFrom >= 0.0f && scriptWindUntil > state.time ? scriptWindFrom : spellFrom;
+	if (from < 0.0f)
+		return 0.0f;
+	const int s = std::clamp(state.season, 0, 3);
+	return climate.airMassC[s] * (ClimateWindAway(climate, s, from) - ClimateMeanAway(climate, s));
+}
+
 WindClimate ServerEnvironment::windClimate(float now) const
 {
 	WindClimate c;
@@ -1848,6 +1860,7 @@ WindClimate ServerEnvironment::windClimate(float now) const
 	if (c.climate) {
 		const int s = std::clamp(state.season, 0, 3);
 		c.from = climate.windFrom[s];
+		c.spellFrom = spellFrom;
 		c.windiness = climate.windiness[s];
 		if (frontAt >= 0.0f && now >= frontAt) {
 			// (the turn eases back over about 4 minutes, the gusts over about 2)
@@ -1892,6 +1905,21 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 	if (forceWeather >= 0 && forceWeather < WEATHER_COUNT)
 		chosen = forceWeather;
 	frontFor(state.weather, chosen, now);
+	// the spell's wind from the climate's wind rose: often the last spell's again (a little turned)
+	// while the weather stays wet or dry, else a new draw - mostly the prevailing wind, any other
+	// now and then, the rain more on the prevailing one
+	{
+		auto wet = [](int w) {
+			const int c = ClimateChainState(w);
+			return c == WEATHER_RAIN || c == WEATHER_HEAVY_RAIN || c == WEATHER_SHOWERS || c == WEATHER_GALE || c == WEATHER_THUNDERSTORM;
+		};
+		const float keep = Rand01(), draw = Rand01(), turn = Rand01();
+		if (spellFrom >= 0.0f && started && wet(chosen) == wet(state.weather) && keep < 0.4f)
+			spellFrom += (turn - 0.5f) * 30.0f;
+		else
+			spellFrom = ClimateDrawWindFrom(climate, season, ClimateChainState(chosen), draw);
+		spellFrom -= 360.0f * std::floor(spellFrom / 360.0f);
+	}
 	const int before = state.weather;
 	state.weather = chosen;
 	// the spell's length: the classic's (a share of the season, or the lobby's custom minutes) by
@@ -1983,6 +2011,8 @@ bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, 
 	bool ok = true;
 	for (int s = s0; s <= s1; s++) {
 		if (field == "pace") climate.pace[s] = std::clamp(value, 0.05f, 10.0f);
+		else if (field == "windSteady") climate.windSteady[s] = std::clamp(value, 0.05f, 20.0f);
+		else if (field == "airMassC") climate.airMassC[s] = std::clamp(value, -30.0f, 30.0f);
 		else if (field == "windiness") climate.windiness[s] = std::clamp(value, 0.0f, 4.0f);
 		else if (field == "windFrom") climate.windFrom[s] = value - 360.0f * std::floor(value / 360.0f);
 		else if (field == "meanC") climate.meanC[s] = std::clamp(value, -60.0f, 60.0f);
@@ -1997,6 +2027,9 @@ bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, 
 	}
 	if (!ok) {
 		if (field == "fronts") climate.fronts = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windTail") climate.windTail = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windSecond") climate.windSecond = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windSecondAt") climate.windSecondAt = value - 360.0f * std::floor(value / 360.0f);
 		else if (field == "maxC") climate.maxC = value;
 		else if (field == "rainFlood") climate.rainFlood = std::max(value, 0.0f);
 		else if (field == "snowmeltM") climate.snowmeltM = std::max(value, 0.0f);
@@ -2488,6 +2521,7 @@ void ServerEnvironment::update(Server& server)
 			target = ClimateCurve(climate.share, climate.anchor, state.yearFraction, climate.meanC);
 			target = yearMean + (target - yearMean) * scale;
 			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			target += airMassOffset();
 			target = std::min(target, climate.maxC);
 		}
 		else {
@@ -2799,6 +2833,8 @@ std::string ServerEnvironment::saveText() const
 	// a front's turn of the wind, the scripts' weather and wind (a save from before them: none)
 	if (frontAt >= 0.0f)
 		o << "front " << frontAt << ' ' << frontVeer << ' ' << frontGust << ' ' << frontGusty << '\n';
+	if (spellFrom >= 0.0f)
+		o << "spellwind " << spellFrom << '\n';
 	if (scriptWeatherUntil >= 0.0f || scriptWindUntil >= 0.0f)
 		o << "scripted " << scriptWeatherKind << ' ' << scriptWeatherUntil << ' ' << scriptWindFrom << ' ' << scriptWindSpeed << ' ' << scriptWindUntil << '\n';
 	// the tide's swimmers and the boats aground (a save from before the tides: none)
@@ -2923,6 +2959,8 @@ void ServerEnvironment::loadText(const std::string& text)
 			l >> winterSnow;
 		else if (tag == "front")
 			l >> frontAt >> frontVeer >> frontGust >> frontGusty;
+		else if (tag == "spellwind")
+			l >> spellFrom;
 		else if (tag == "scripted")
 			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
 
