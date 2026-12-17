@@ -1452,6 +1452,9 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 	// composite's bloom and fog of war) and read back once the GPU has it, a few frames late
 	if (settings.measureLuminance && _impl->lumFence && _impl->lumStaging[2]) {
 		_impl->run(ctx, _impl->lumPass, _impl->lum);
+		// (unbound before the copy below: else Diligent unbinds it itself and says so in the log,
+		// every frame)
+		ctx->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
 		const int slot = _impl->lumNext;
 		_impl->lumNext = (slot + 1) % 3;
 		// (the slot's last copy read first, if done, before it is written again)

@@ -23,6 +23,8 @@
 #include "../file.h"
 #include "../util/util.h"
 #include "../Environment.h"
+#include "../settings.h"
+#include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -1384,8 +1386,8 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 // atmosphere, Rayleigh and Mie with exponential densities (8 and 1.2 km scale heights), 8 steps
 // along the view and 4 towards the sun, tone-mapped to 0-1; the sun's disc through the air.
 // The Physical model adds the light scattered more than once (atmMultiScatter) and the eye's
-// adaptation (AtmExposure). PhysicalSkyCpu (below) is the same on the CPU, for the haze's
-// horizon, the reflections and the sky light.
+// adaptation (AtmExposure). The haze's horizon, the reflections and the sky light take this same
+// sky through the sample pass (PS_SkySamples), read back on the CPU.
 static const float ATM_EARTH = 6360, ATM_TOP = 6420;
 static const float3 ATM_RAYLEIGH = float3(5.8e-3, 13.5e-3, 33.1e-3);
 static const float ATM_MIE = 21e-3;
@@ -1448,7 +1450,7 @@ float AtmTop(float3 o, float3 d)
 // as the eye's adaptation): kept at dawn and dusk the blue and the orange met in a yellow-green
 // band along the horizon, and the sunrise and the sunset keep their approved look.
 // (wkbai's own, no outside code.)
-float3 SkyTone(float3 c, float sunY)
+float3 SkyToneLook(float3 c, float sunY, bool look)
 {
 	const float3 pc = 1 - exp(-c);
 	const float m = max(c.r, max(c.g, c.b));
@@ -1457,12 +1459,51 @@ float3 SkyTone(float3 c, float sunY)
 	// yellow, and where it met the blue above green, the clouds in it green too, the user's play
 	// test 18, L6: "Horizon also has a greenish tint now")
 	const float low = (1 - smoothstep(0.17, 0.34, sunY)) * (1 - smoothstep(1.5, 4.0, m));
-	if (HdrLook <= 0)
+	if (!look)
 		return lerp(pc, hp, 0.5 * low);
 	return lerp(hp, pc, max(smoothstep(1.5, 4.0, m), 0.5 * (1 - smoothstep(0.17, 0.34, sunY))));
 }
+float3 SkyTone(float3 c, float sunY)
+{
+	return SkyToneLook(c, sunY, HdrLook > 0);
+}
 
-float3 PhysicalSky(float3 rd, float3 sun)
+// The air the physical sky is worked out for: the model (RenderSettings::skyModel 1: Physical),
+// the aerosol's Mie against the model's own, 1 / its scale height (km), its extinction (MieExt).
+// The sky pass takes the sky's own (SkyAtm: SkyBuffer); the sample pass its buffer's
+// (SkySampleBuffer), so the CPU's sky light, haze and reflections come from this one sky.
+// msRows: the multiple scattering's table read as it is stored (AtmMultiScatterLut: a row per
+// height, a column per the sun's cosine), as the CPU's copy of the sky read it; the drawn sky reads
+// it the other way round (height across, the sun down) unless SkyAir.z is set (wkconfig.json
+// "skyMultiScatterFix", a test switch while its look waits for the user): found when the sample
+// pass took over from the CPU's copy, 2026-12-17.
+struct AtmParams
+{
+	bool physical, msRows;
+	float mie, invH;
+	float3 mieExt;
+};
+AtmParams SkyAtm()
+{
+	AtmParams a;
+	a.physical = SkyRight.w != 0;
+	a.msRows = SkyAir.z != 0;
+	a.mie = SkyAir.x;
+	a.invH = SkyAir.y;
+	a.mieExt = MieExt();
+	return a;
+}
+
+// (disc: the sun's disc and the day's glow round it, the drawn sky's; none for the samples: the
+// haze and the reflections took the sky without them; look: the HDR look's SkyTone; hazeGlow:
+// the haze's own glow round the sun for the samples, wider than the drawn sky's and at the
+// eye's full twilight adaptation: one Mie lobe, g 0.83, a third of the weight. The haze along
+// the horizon, the reflected sky and the sky light had it from the CPU's copy of this sky, and
+// the approved dawn and dusk are built on it: a white-gold glow on the horizon and the sea
+// towards the sun, the land's light at dawn. With the drawn sky's own lobe the haze took the
+// low sky's olive band instead and the land went 7% darker, the GPU sky samples' first shots,
+// 2026-12-17.)
+float3 PhysicalSkyAt(float3 rd, float3 sun, AtmParams air, bool disc, bool look, bool hazeGlow)
 {
 	rd = normalize(float3(rd.x, max(rd.y, 0.0), rd.z));
 	float3 o = float3(0, ATM_EARTH + 0.3, 0);
@@ -1471,7 +1512,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	float3 sumR = 0, sumM = 0, sumMs = 0;
 	// RenderSettings::skyModel 1 (Physical): ozone, the earth's shadow, the samples denser near
 	// the eye, the multiple scattering and the exposure; 0 (Normal) as before: evenly spaced, none
-	const bool physical = SkyRight.w != 0;
+	const bool physical = air.physical;
 	[loop] for (int i = 0; i < 8; i++) {
 		// the samples denser near the eye (squared spacing): the low, dense air along the
 		// horizon's long path, where the sunset's colours come from
@@ -1483,7 +1524,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		float ds = len * (u1 * u1 - u0 * u0);
 		float3 p = o + rd * (len * (u0 * u0 + u1 * u1) * 0.5);
 		float h = length(p) - ATM_EARTH;
-		float dR = exp(-h / 8) * ds, dM = exp(-h * SkyAir.y) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
+		float dR = exp(-h / 8) * ds, dM = exp(-h * air.invH) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
 		odR += dR;
 		odM += dM;
 		odO += dO;
@@ -1491,8 +1532,10 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		// the sun's height over the horizon here, through the air back to the eye
 		if (physical) {
 			float2 uv = float2(h / (ATM_TOP - ATM_EARTH), dot(p, sun) / (h + ATM_EARTH) * 0.5 + 0.5);
+			if (air.msRows)
+				uv = uv.yx; // (the table's own layout: the sun across, the height down)
 			float3 psi = atmMultiScatter.SampleLevel(skySampler, uv, 0).rgb;
-			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * SkyAir.x * dM) * exp(-(ATM_RAYLEIGH * odR + MieExt() * odM + ATM_OZONE * odO));
+			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * air.mie * dM) * exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ATM_OZONE * odO));
 		}
 		// the earth's shadow: no sunlight where the ground stands between the air and the sun
 		// (after sunset the shadow rises opposite it, the pink band of the lit air above)
@@ -1503,10 +1546,10 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		[unroll] for (int j = 0; j < 4; j++) {
 			float hl = length(p + sun * ((j + 0.5) * dl)) - ATM_EARTH;
 			lR += exp(-hl / 8) * dl;
-			lM += exp(-hl * SkyAir.y) * dl;
+			lM += exp(-hl * air.invH) * dl;
 			lO += physical ? OzoneDensity(hl) * dl : 0;
 		}
-		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + MieExt() * (odM + lM) + ATM_OZONE * (odO + lO)));
+		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + air.mieExt * (odM + lM) + ATM_OZONE * (odO + lO)));
 		sumR += dR * att;
 		sumM += dM * att;
 	}
@@ -1522,27 +1565,92 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	// orange kept)
 	float mu = dot(rd, sun);
 	float pR = 0.0596831 * (1 + mu * mu);
-	float pM = 0.1193662 * (1 + mu * mu) * (0.045 * (1 - 0.83 * 0.83) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
+	float pM = hazeGlow ? 0.35 * 0.1193662 * ((1 - 0.83 * 0.83) * (1 + mu * mu)) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
+		: 0.1193662 * (1 + mu * mu) * (0.045 * (1 - 0.83 * 0.83) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
 		+ 0.011 * (1 - 0.97 * 0.97) / ((2 + 0.97 * 0.97) * pow(1 + 0.97 * 0.97 - 2 * 0.97 * mu, 1.5)));
-	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * SkyAir.x * pM;
+	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * air.mie * pM;
 	float3 c = cR + cM;
 	// (the Physical model: the light scattered more than once, isotropic, and the eye's
 	// adaptation; they replace the hand-tuned twilight blue and dawn glow of 2026-11-09, which
 	// stood dark navy at sunset)
 	if (physical) {
 		const float exposure = AtmExposure(sun.y);
-		c = (cR + 20 * sumMs) * exposure + cM * min(exposure, 1.2);
+		c = (cR + 20 * sumMs) * exposure + cM * (hazeGlow ? exposure : min(exposure, 1.2));
 	}
-	float3 trans = exp(-(ATM_RAYLEIGH * odR + MieExt() * odM + ATM_OZONE * odO));
+	float3 trans = exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ATM_OZONE * odO));
+	if (disc)
 	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
 	// by day a blinding core round the disc and a strong glow a few degrees out (the bloom spreads
 	// it): the sun had been a plain white disc no brighter than the lit cloud tops at noon, "midday
 	// the sun is the brightest thing there is" (the user's play test 18 of 17.9, 2026-12-11); none
 	// with the sun low (dawn and dusk as approved)
-	const float day = smoothstep(0.17, 0.45, sun.y);
+	const float day = disc ? smoothstep(0.17, 0.45, sun.y) : 0;
 	if (day > 0)
 		c += trans * day * (pow(saturate(mu), 6000) * 6 + pow(saturate(mu), 600) * 0.9 + pow(saturate(mu), 80) * 0.12);
-	return SkyTone(c * 1.2, sun.y);
+	return SkyToneLook(c * 1.2, sun.y, look);
+}
+float3 PhysicalSky(float3 rd, float3 sun)
+{
+	return PhysicalSkyAt(rd, sun, SkyAtm(), true, HdrLook > 0, false);
+}
+
+// The sample pass (DiligentSkyRenderer: SkySamples): the physical sky in the directions the CPU
+// needs for the sky light, the haze's tint along the horizon, the reflected sky and the sun's light
+// through the air, one pixel each, read back a few frames later. They had been worked out by a copy
+// of PhysicalSky in C++ (PhysicalSkyCpu), which had drifted apart from this one (its glow round
+// the sun a wider, older lobe; the sunrise's half hue-kept curve of play test 18, L6, in one copy
+// only): one sky now. SampleDir.w: 0 the sky lit by SampleSunA (the ground's sun) as without the
+// HDR look (the sky light), 1 by SampleSunB (the true sun) with the HDR look as the drawn sky has
+// it (SampleSunB.w), 2 the light through the air towards SampleDir (SunTransmittanceAt).
+cbuffer SkySampleBuffer
+{
+	float4 SampleDir[128];
+	float4 SampleSunA; // w: the physical model (1)
+	float4 SampleSunB; // w: the HDR look (1)
+	float4 SampleAir;  // the aerosol's Mie against the model's, 1 / its scale height (km)
+	float4 SampleAirExt;
+};
+
+// the sun's light through the air from the eye towards d, per unit (16 steps, the samples denser
+// near the eye; ozone by the model: the Physical model's or the Normal's weaker red band)
+float3 SunTransmittanceAt(float3 d, AtmParams air)
+{
+	d = normalize(float3(d.x, max(d.y, 0.0), d.z));
+	const float3 o = float3(0, ATM_EARTH + 0.3, 0);
+	const float len = AtmTop(o, d);
+	float odR = 0, odM = 0, odO = 0;
+	[loop] for (int i = 0; i < 16; i++) {
+		const float u0 = i / 16.0, u1 = (i + 1) / 16.0;
+		const float ds = len * (u1 * u1 - u0 * u0);
+		const float h = length(o + d * (len * (u0 * u0 + u1 * u1) * 0.5)) - ATM_EARTH;
+		odR += exp(-h / 8) * ds;
+		odM += exp(-h * air.invH) * ds;
+		odO += OzoneDensity(h) * ds;
+	}
+	const float3 ozone = air.physical ? ATM_OZONE : float3(0.65e-3, 1.881e-3, 0.085e-3);
+	return exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ozone * odO));
+}
+
+float4 VS_SkySamples(uint id : SV_VertexID) : SV_Position
+{
+	const float2 p = float2((id << 1) & 2, id & 2) * 2 - 1;
+	return float4(p, 0, 1);
+}
+
+float4 PS_SkySamples(float4 pos : SV_Position) : SV_Target
+{
+	const float4 s = SampleDir[min((int)pos.x, 127)];
+	AtmParams air;
+	air.physical = SampleSunA.w != 0;
+	air.msRows = true; // (as the CPU's copy read it: the approved haze and sky light)
+	air.mie = SampleAir.x;
+	air.invH = SampleAir.y;
+	air.mieExt = ATM_MIE * SampleAir.x * SampleAirExt.rgb;
+	if (s.w > 1.5)
+		return float4(SunTransmittanceAt(s.xyz, air), 1);
+	if (s.w > 0.5)
+		return float4(PhysicalSkyAt(s.xyz, SampleSunB.xyz, air, false, SampleSunB.w != 0, true), 1);
+	return float4(PhysicalSkyAt(s.xyz, SampleSunA.xyz, air, false, false, true), 1);
 }
 
 // The sun the physical sky is lit by: the true sun (SkySun, with the clock). The ground's
@@ -1915,124 +2023,6 @@ static const float* AtmMultiScatterLut()
 	return s_msLut.data();
 }
 
-// the table at a height (km) and the sun's cosine to the zenith there, as the shader samples it
-// (bilinear between the texels' middles, clamped at the edges)
-static void AtmMultiScatterAt(float h, float mu, float out[3])
-{
-	const float* lut = AtmMultiScatterLut();
-	const float x = std::clamp(h / (ATM_TOP_KM - ATM_EARTH_KM) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
-	const float y = std::clamp((mu * 0.5f + 0.5f) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
-	const int x0 = std::min((int)x, ATM_MS_N - 2), y0 = std::min((int)y, ATM_MS_N - 2);
-	const float fx = x - x0, fy = y - y0;
-	for (int c = 0; c < 3; c++) {
-		auto at = [&](int i, int j) { return lut[(i * ATM_MS_N + j) * 4 + c]; };
-		out[c] = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
-	}
-}
-
-// the sky shader's AtmExposure (the Physical model)
-static float AtmExposureCpu(float sy)
-{
-	static const float Y[13] = { -0.0872f, -0.0698f, -0.0523f, -0.0349f, -0.0175f, 0, 0.0175f, 0.0349f, 0.0872f, 0.1736f, 0.342f, 0.5f, 0.866f };
-	static const float L[13] = { 6.31f, 4.98f, 4.07f, 3.36f, 2.67f, 2.157f, 1.768f, 1.488f, 0.993f, 1.0f, 1.0f, 1.0f, 1.0f }; // (as ATM_EXP_L)
-	const float DAY = 0.6f, ADAPT = 1.0f, MAX_GAIN = 80;
-	float l = sy <= Y[0] ? L[0] : L[12]; // (over the top: its last value, as the shader's)
-	for (int i = 0; i < 12; i++)
-		if (sy > Y[i] && sy <= Y[i + 1])
-			l = L[i] + (L[i + 1] - L[i]) * (sy - Y[i]) / (Y[i + 1] - Y[i]);
-	return DAY * std::exp(std::min(l * ADAPT, std::log(MAX_GAIN)));
-}
-
-// The sun's light through the air from the eye towards it (the Physical model's: ozone too)
-static void SunTransmittanceCpu(const Vector3& sun, float out[3])
-{
-	const float EARTH = 6360, TOP = 6420, RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, MIE = 21e-3f;
-	const float* OZONE = g_renderSettings.skyModel >= 1 ? ATM_OZONE_PHYSICAL : ATM_OZONE_NORMAL;
-	const Vector3 d = Vector3(sun.x, std::max(sun.y, 0.0f), sun.z).normal();
-	const Vector3 o(0, EARTH + 0.3f, 0);
-	const float b = o.dot(d), c = o.dot(o) - TOP * TOP;
-	const float len = -b + std::sqrt(std::max(b * b - c, 0.0f));
-	float odR = 0, odM = 0, odO = 0;
-	for (int i = 0; i < 16; i++) {
-		const float u0 = i / 16.0f, u1 = (i + 1) / 16.0f;
-		const float ds = len * (u1 * u1 - u0 * u0);
-		const float h = (o + d * (len * (u0 * u0 + u1 * u1) * 0.5f)).len3() - EARTH;
-		odR += std::exp(-h / 8) * ds;
-		odM += std::exp(-h * s_atmAir.invH) * ds;
-		odO += std::max(0.0f, 1 - std::abs(h - 25) / 15) * ds;
-	}
-	for (int i = 0; i < 3; i++)
-		out[i] = std::exp(-(RAY[i] * odR + MIE * s_atmAir.mie * s_atmAir.ext[i] * odM + OZONE[i] * odO));
-}
-
-// The physical sky's colour towards d (unit, y up) with the sun towards sun: PhysicalSky of the
-// sky shader on the CPU
-static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3], bool look = false)
-{
-	const bool physical = g_renderSettings.skyModel >= 1; // (as the shader's SkyRight.w)
-	const float EARTH = ATM_EARTH_KM, MIE = ATM_MIE_S;
-	const float* RAY = ATM_RAY;
-	const float* OZONE = ATM_OZONE_PHYSICAL; // (only with the Physical model)
-	const Vector3 d = Vector3(dIn.x, std::max(dIn.y, 0.0f), dIn.z).normal();
-	const Vector3 o(0, EARTH + 0.3f, 0);
-	const float len = AtmTopCpu(o, d);
-	float odR = 0, odM = 0, odO = 0, sumR[3] = {}, sumM[3] = {}, sumMs[3] = {};
-	for (int i = 0; i < 8; i++) {
-		const float u0 = physical ? i / 8.0f : std::sqrt(i / 8.0f), u1 = physical ? (i + 1) / 8.0f : std::sqrt((i + 1) / 8.0f);
-		const float ds = len * (u1 * u1 - u0 * u0);
-		const Vector3 p = o + d * (len * (u0 * u0 + u1 * u1) * 0.5f);
-		const float h = p.len3() - EARTH;
-		const float dR = std::exp(-h / 8) * ds, dM = std::exp(-h * s_atmAir.invH) * ds;
-		odR += dR;
-		odM += dM;
-		odO += physical ? AtmOzone(h) * ds : 0.0f;
-		if (physical) { // the light scattered more than once (as the shader's)
-			float psi[3];
-			AtmMultiScatterAt(h, p.dot(sun) / (h + EARTH), psi);
-			for (int c = 0; c < 3; c++)
-				sumMs[c] += psi[c] * (RAY[c] * dR + MIE * s_atmAir.mie * dM) * std::exp(-(RAY[c] * odR + MIE * s_atmAir.mie * s_atmAir.ext[c] * odM + OZONE[c] * odO));
-		}
-		const float b = p.dot(sun), cc = p.dot(p) - EARTH * EARTH;
-		if (physical && b < 0 && b * b > cc)
-			continue; // in the earth's shadow
-		const float dl = AtmTopCpu(p, sun) / 4;
-		float lR = 0, lM = 0, lO = 0;
-		for (int j = 0; j < 4; j++) {
-			const float hl = (p + sun * ((j + 0.5f) * dl)).len3() - EARTH;
-			lR += std::exp(-hl / 8) * dl;
-			lM += std::exp(-hl * s_atmAir.invH) * dl;
-			lO += physical ? AtmOzone(hl) * dl : 0.0f;
-		}
-		for (int c = 0; c < 3; c++) {
-			const float att = std::exp(-(RAY[c] * (odR + lR) + MIE * s_atmAir.mie * s_atmAir.ext[c] * (odM + lM) + OZONE[c] * (odO + lO)));
-			sumR[c] += dR * att;
-			sumM[c] += dM * att;
-		}
-	}
-	const float mu = d.dot(sun), g = 0.83f; // (as PhysicalSky's)
-	const float pR = 0.0596831f * (1 + mu * mu);
-	const float pM = 0.35f * 0.1193662f * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * std::pow(1 + g * g - 2 * g * mu, 1.5f));
-	const float exposure = physical ? AtmExposureCpu(sun.y) : 1.0f;
-	float lin[3];
-	for (int c = 0; c < 3; c++) {
-		lin[c] = 20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * s_atmAir.mie * pM + sumMs[c]) * exposure * 1.2f;
-		out[c] = 1 - std::exp(-lin[c]);
-	}
-	// the shader's SkyTone: the HDR look's hue kept, and with the sun low half of it hue-kept on
-	// both paths (the haze along the horizon and the reflected sky as the drawn sky; play test 18, L6)
-	{
-		const float m = std::max(lin[0], std::max(lin[1], lin[2]));
-		auto ss = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
-		const float hi = ss(1.5f, 4.0f, m), lowSun = 1 - ss(0.17f, 0.34f, sun.y);
-		for (int c = 0; c < 3; c++) {
-			const float hp = lin[c] * (1 - std::exp(-m)) / std::max(m, 1e-5f);
-			const float pc = out[c];
-			out[c] = look ? hp + (pc - hp) * std::max(hi, 0.5f * lowSun)
-			             : pc + (hp - pc) * 0.5f * lowSun * (1 - hi);
-		}
-	}
-}
-
 struct DiligentSkyRenderer::Impl {
 	DiligentGfx* dgfx;
 	// the sky box's own light (ShadowEnvironment::skyLight), for when the physical sky is off
@@ -2055,6 +2045,136 @@ struct DiligentSkyRenderer::Impl {
 	float reflCover = -1, reflNight = -1, reflMoonShows = -1, reflSky[50][4] = {};
 	float reflClouds[8] = {}; // (g_cloudReflect, as worked out with reflSky)
 	int reflModel = -1;
+	// The sky samples (the shader's PS_SkySamples): the physical sky in the directions the sky light,
+	// the haze's tint and the reflected sky need, and the sun's light through the air, one pixel each
+	// of a 128 x 1 target, copied into one of three staging textures and read once the fence says the
+	// copy is done. Each of those three works itself out again when a request made after its inputs
+	// changed has come back (lightNeed, tintNeed, reflNeed: that request's number), a few frames
+	// later; the very first request waits for the GPU (no frame without them). Layout (SkySamples):
+	// 0-23 the sky light above (8 bearings x 30, 60, 90 degrees), 24-31 at 4 degrees, by the
+	// ground's sun, without the HDR look; 32-63 the haze 2 degrees up by bearing; 64 the light
+	// through the air towards the true sun, 65 towards it 0.015 higher (the clouds'); 66-113 the
+	// reflected sky (16 bearings x 4, 22, 50 degrees), 114 the zenith; by the true sun.
+	RefCntAutoPtr<IPipelineResourceSignature> sampleSignature;
+	RefCntAutoPtr<IPipelineState> samplePipeline;
+	RefCntAutoPtr<IShaderResourceBinding> sampleSrb;
+	RefCntAutoPtr<IBuffer> sampleBuffer;
+	RefCntAutoPtr<ITexture> sampleTarget, sampleStaging[3];
+	RefCntAutoPtr<IFence> sampleFence;
+	Uint64 sampleSignalled = 0, sampleAt[3] = {};
+	int sampleReq[3] = {};
+	int nextReq = 1, resultReq = 0, issuedThisFrame = 0;
+	bool needIssue = false;
+	float samples[128][4] = {};
+	int lightNeed = 0, tintNeed = 0, reflNeed = 0;
+	bool lightPending = false, tintPending = false, reflPending = false, tintHave = false, reflHave = false;
+	// the request that will bring a block's samples (the one made this frame, else the next)
+	int need()
+	{
+		if (issuedThisFrame)
+			return issuedThisFrame;
+		needIssue = true;
+		return nextReq;
+	}
+	bool ready(int n) const { return n > 0 && resultReq >= n; }
+	void sample(int i, float* out) const
+	{
+		for (int c = 0; c < 3; c++)
+			out[c] = samples[i][c];
+	}
+	// the finished copies read (the newest request's kept)
+	void pollSamples(IDeviceContext* ctx)
+	{
+		if (!sampleFence)
+			return;
+		const Uint64 done = sampleFence->GetCompletedValue();
+		for (int s = 0; s < 3; s++) {
+			if (sampleAt[s] == 0 || sampleAt[s] > done)
+				continue;
+			MappedTextureSubresource m;
+			ctx->MapTextureSubresource(sampleStaging[s], 0, 0, MAP_READ, MAP_FLAG_DO_NOT_WAIT, nullptr, m);
+			if (m.pData) {
+				if (sampleReq[s] > resultReq) {
+					memcpy(samples, m.pData, sizeof(samples));
+					resultReq = sampleReq[s];
+				}
+				ctx->UnmapTextureSubresource(sampleStaging[s], 0, 0);
+			}
+			sampleAt[s] = 0;
+		}
+	}
+	// a request: the directions, the suns (a: the ground's, b: the true one), the air; false while
+	// all three copies are still on their way
+	bool issueSamples(IDeviceContext* ctx, bool wait, const Vector3& sunA, const Vector3& sunB)
+	{
+		int slot = -1;
+		for (int s = 0; s < 3 && slot < 0; s++)
+			if (sampleAt[s] == 0)
+				slot = s;
+		if (slot < 0 || !samplePipeline)
+			return false;
+		float d[132][4] = {};
+		for (int i = 0; i < 128; i++)
+			d[i][1] = 1.0f;
+		for (int k = 0; k < 8; k++) {
+			const float a = k * 0.785398f, e[3] = { 0.5236f, 1.0472f, 1.5708f };
+			for (int j = 0; j < 3; j++) {
+				float* v = d[k * 3 + j];
+				v[0] = std::cos(a) * std::cos(e[j]); v[1] = std::sin(e[j]); v[2] = std::sin(a) * std::cos(e[j]); v[3] = 0.0f;
+			}
+			float* h = d[24 + k];
+			h[0] = std::cos(a) * 0.9976f; h[1] = 0.0698f; h[2] = std::sin(a) * 0.9976f; h[3] = 0.0f;
+		}
+		for (int k = 0; k < 32; k++) {
+			const float a = k * 6.2831853f / 32;
+			float* v = d[32 + k];
+			v[0] = std::cos(a) * 0.99939f; v[1] = 0.0349f; v[2] = std::sin(a) * 0.99939f; v[3] = 1.0f;
+		}
+		Vector3 up = sunB;
+		up.y += 0.015f;
+		up = up.normal();
+		const float trans[2][4] = { { sunB.x, sunB.y, sunB.z, 2.0f }, { up.x, up.y, up.z, 2.0f } };
+		memcpy(d[64], trans, sizeof(trans));
+		const float ce[3] = { 0.99756f, 0.92718f, 0.64279f }, se[3] = { 0.06976f, 0.37461f, 0.76604f };
+		for (int r = 0; r < 3; r++)
+			for (int b = 0; b < 16; b++) {
+				const float a = b * 6.2831853f / 16;
+				float* v = d[66 + r * 16 + b];
+				v[0] = std::cos(a) * ce[r]; v[1] = se[r]; v[2] = std::sin(a) * ce[r]; v[3] = 1.0f;
+			}
+		d[114][0] = 0.0f; d[114][1] = 1.0f; d[114][2] = 0.0f; d[114][3] = 1.0f;
+		const float tail[4][4] = {
+			{ sunA.x, sunA.y, sunA.z, g_renderSettings.skyModel >= 1 ? 1.0f : 0.0f },
+			{ sunB.x, sunB.y, sunB.z, g_renderSettings.hdrLook ? 1.0f : 0.0f },
+			{ s_atmAir.mie, s_atmAir.invH, 0.0f, 0.0f },
+			{ s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0.0f } };
+		memcpy(d[128], tail, sizeof(tail));
+		void* mapped = nullptr;
+		ctx->MapBuffer(sampleBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+		memcpy(mapped, d, sizeof(d));
+		ctx->UnmapBuffer(sampleBuffer, MAP_WRITE);
+		ITextureView* rtv = sampleTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
+		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->SetViewports(1, nullptr, 0, 0);
+		ctx->SetPipelineState(samplePipeline);
+		ctx->CommitShaderResources(sampleSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+		// (unbound before the copy: else Diligent unbinds it itself and says so in the log each time)
+		ctx->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
+		CopyTextureAttribs copy{ sampleTarget, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, sampleStaging[slot], RESOURCE_STATE_TRANSITION_MODE_TRANSITION };
+		ctx->CopyTexture(copy);
+		ctx->EnqueueSignal(sampleFence, ++sampleSignalled);
+		sampleAt[slot] = sampleSignalled;
+		sampleReq[slot] = nextReq;
+		issuedThisFrame = nextReq++;
+		needIssue = false;
+		dgfx->RestoreRenderTargets();
+		if (wait) {
+			ctx->WaitForIdle();
+			pollSamples(ctx);
+		}
+		return true;
+	}
 	const Camera* camera;
 	texture faces[6] = {};
 	bool sixFaces = false;
@@ -2300,6 +2420,72 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	if (!_impl->pipeline)
 		ferr("Diligent: could not create the sky pipeline.");
 	_impl->signature->CreateShaderResourceBinding(&_impl->srb, true);
+	// the sky samples (Impl::issueSamples): their own buffer and the multiple scattering's table
+	{
+		BufferDesc bd;
+		bd.Name = "Sky samples";
+		bd.Size = 132 * 16;
+		bd.BindFlags = BIND_UNIFORM_BUFFER;
+		bd.Usage = USAGE_DYNAMIC;
+		bd.CPUAccessFlags = CPU_ACCESS_WRITE;
+		device->CreateBuffer(bd, nullptr, &_impl->sampleBuffer);
+		const PipelineResourceDesc sres[] = {
+			{ SHADER_TYPE_PIXEL, "SkySampleBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC } };
+		const ImmutableSamplerDesc ssam[] = { { SHADER_TYPE_PIXEL, "skySampler", sampler } };
+		PipelineResourceSignatureDesc sd;
+		sd.Name = "Sky samples";
+		sd.Resources = sres;
+		sd.NumResources = (Uint32)std::size(sres);
+		sd.ImmutableSamplers = ssam;
+		sd.NumImmutableSamplers = (Uint32)std::size(ssam);
+		device->CreatePipelineResourceSignature(sd, &_impl->sampleSignature);
+		if (!_impl->sampleSignature || !_impl->sampleBuffer)
+			ferr("Diligent: could not create the sky samples' signature.");
+		_impl->sampleSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "SkySampleBuffer")->Set(_impl->sampleBuffer);
+		_impl->sampleSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		GraphicsPipelineStateCreateInfo si;
+		si.PSODesc.Name = "Sky samples";
+		si.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
+		auto& sg = si.GraphicsPipeline;
+		sg.NumRenderTargets = 1;
+		sg.RTVFormats[0] = TEX_FORMAT_RGBA32_FLOAT;
+		sg.DSVFormat = TEX_FORMAT_UNKNOWN;
+		sg.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		sg.RasterizerDesc.CullMode = CULL_MODE_NONE;
+		sg.DepthStencilDesc.DepthEnable = False;
+		sg.DepthStencilDesc.DepthWriteEnable = False;
+		RefCntAutoPtr<IShader> svs = createShader(SHADER_TYPE_VERTEX, "VS_SkySamples");
+		RefCntAutoPtr<IShader> sps = createShader(SHADER_TYPE_PIXEL, "PS_SkySamples");
+		si.pVS = svs;
+		si.pPS = sps;
+		IPipelineResourceSignature* ssigs[] = { _impl->sampleSignature };
+		si.ppResourceSignatures = ssigs;
+		si.ResourceSignaturesCount = 1;
+		ShaderCache::CreateGraphicsPipeline(device, si, &_impl->samplePipeline);
+		if (!_impl->samplePipeline)
+			ferr("Diligent: could not create the sky samples' pipeline.");
+		_impl->sampleSignature->CreateShaderResourceBinding(&_impl->sampleSrb, true);
+		TextureDesc td;
+		td.Name = "Sky samples";
+		td.Type = RESOURCE_DIM_TEX_2D;
+		td.Width = 128;
+		td.Height = 1;
+		td.Format = TEX_FORMAT_RGBA32_FLOAT;
+		td.BindFlags = BIND_RENDER_TARGET;
+		device->CreateTexture(td, nullptr, &_impl->sampleTarget);
+		td.Name = "Sky samples readback";
+		td.BindFlags = BIND_NONE;
+		td.Usage = USAGE_STAGING;
+		td.CPUAccessFlags = CPU_ACCESS_READ;
+		for (auto& s : _impl->sampleStaging)
+			device->CreateTexture(td, nullptr, &s);
+		FenceDesc fd;
+		fd.Name = "Sky samples fence";
+		device->CreateFence(fd, &_impl->sampleFence);
+		if (!_impl->sampleTarget || !_impl->sampleStaging[2] || !_impl->sampleFence)
+			ferr("Diligent: could not create the sky samples' targets.");
+	}
 	for (int i = 0; i < 5; i++) // the water reflects them
 		_impl->dgfx->shadows.skyFaces[i] = _impl->loaded ? _impl->faces[i] : nullptr;
 }
@@ -2325,9 +2511,6 @@ void DiligentSkyRenderer::render()
 	const Vector3 right = Vector3(0, 1, 0).cross(forward).normal();
 	const Vector3 up = forward.cross(right);
 	const float tanY = std::tan(cam.fovY * 0.5f);
-	void* mapped = nullptr;
-	ctx->MapBuffer(_impl->skyBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-	float* f = (float*)mapped;
 	// the clouds' layer, a quarter, half or the full scene's size (RenderSettings::cloudQuality)
 	const int cloudQuality = std::clamp(g_renderSettings.cloudQuality, 0, 3);
 	const Uint32 cloudDivisor = cloudQuality == 0 ? 4 : cloudQuality == 1 ? 2 : 1;
@@ -2374,6 +2557,15 @@ void DiligentSkyRenderer::render()
 			_impl->msJob = std::async(std::launch::async, BuildAtmMultiScatterLut, s_atmAir);
 		}
 	}
+	// the sky samples (Impl::issueSamples): the copies the GPU has finished read; the first time at
+	// once, so no frame goes without the sky light, the haze's tint and the reflected sky
+	_impl->pollSamples(ctx);
+	_impl->issuedThisFrame = 0;
+	const Vector3 sampleSunA = env.sunDirection.sqlen3() > 0.01f ? env.sunDirection.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
+	Vector3 sampleSunB = g_environment.active ? g_environment.sunWorld : env.sunDirection;
+	sampleSunB = sampleSunB.sqlen3() > 0.01f ? sampleSunB.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
+	if (clouds && _impl->resultReq == 0)
+		_impl->issueSamples(ctx, true, sampleSunA, sampleSunB);
 	if (clouds) {
 		Vector3 sun = env.sunDirection;
 		sun = sun.sqlen3() > 0.01f ? sun.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
@@ -2384,10 +2576,16 @@ void DiligentSkyRenderer::render()
 			_impl->physicalAirGen = s_atmAirGen;
 			_impl->physicalSun = sun;
 			_impl->physicalCover = cover;
+			// (the physical sky's from the sky samples: once a request made since has come back)
+			_impl->lightPending = true;
+			_impl->lightNeed = _impl->boxLightValid ? 0 : _impl->need();
+		}
+		if (_impl->lightPending && (_impl->boxLightValid || _impl->ready(_impl->lightNeed))) {
+			_impl->lightPending = false;
 			float up[3] = {}, horizon[3] = {}, below[3] = {}, c[3];
 			// The light: the sky box's own (from its painted faces, as the original's lighting: a
 			// clear day's ground as in the original), only greyed by the clouds below; the physical
-			// sky's from the CPU model only without a sky box.
+			// sky's from the sky samples only without a sky box.
 			const bool box = _impl->boxLightValid;
 			if (box) {
 				memcpy(up, _impl->boxLight[0], sizeof(up));
@@ -2395,13 +2593,12 @@ void DiligentSkyRenderer::render()
 				memcpy(below, _impl->boxLight[2], sizeof(below));
 			}
 			else for (int k = 0; k < 8; k++) {
-				const float a = k * 0.785398f;
-				for (float e : { 0.5236f, 1.0472f, 1.5708f }) {
-					PhysicalSkyCpu(Vector3(std::cos(a) * std::cos(e), std::sin(e), std::sin(a) * std::cos(e)), sun, c);
+				for (int e = 0; e < 3; e++) {
+					_impl->sample(k * 3 + e, c); // (30, 60 and 90 degrees up)
 					for (int i = 0; i < 3; i++)
 						up[i] += c[i] / 24;
 				}
-				PhysicalSkyCpu(Vector3(std::cos(a) * 0.9976f, 0.0698f, std::sin(a) * 0.9976f), sun, c);
+				_impl->sample(24 + k, c); // (4 degrees up)
 				for (int i = 0; i < 3; i++)
 					horizon[i] += c[i] / 8;
 			}
@@ -2458,13 +2655,17 @@ void DiligentSkyRenderer::render()
 				_impl->tintSun = sunTrue;
 				_impl->tintLook = g_renderSettings.hdrLook;
 				_impl->tintCover = cover;
-				// the sky 2 degrees up by bearing (the same model as the sky's), the clouds' grey
+				_impl->tintPending = true;
+				_impl->tintNeed = _impl->need();
+			}
+			if (_impl->tintPending && _impl->ready(_impl->tintNeed)) {
+				_impl->tintPending = false;
+				_impl->tintHave = true;
+				// the sky 2 degrees up by bearing (the sky's own, the sky samples), the clouds' grey
 				// over it as the sky light's
-				const float ce = 0.99939f, se = 0.0349f;
 				for (int k = 0; k < 32; k++) {
-					const float a = k * 6.2831853f / 32;
 					float* v = _impl->horizon[k];
-					PhysicalSkyCpu(Vector3(std::cos(a) * ce, se, std::sin(a) * ce), sunTrue, v, g_renderSettings.hdrLook);
+					_impl->sample(32 + k, v);
 					// (greyed less than the sky light: the low sun lights the haze under the cloud
 					// deck, the horizon glows; at 0.8 of the cover's square it read as a grey band)
 					const float l = 0.3f * v[0] + 0.59f * v[1] + 0.11f * v[2];
@@ -2486,7 +2687,7 @@ void DiligentSkyRenderer::render()
 				// the sun's disc through the air towards it, in the sky's tone (its 30 times the
 				// transmittance, mapped as PhysicalSky maps it)
 				float trans[3];
-				SunTransmittanceCpu(sunTrue, trans);
+				_impl->sample(64, trans);
 				for (int i = 0; i < 3; i++)
 					_impl->sunColour[i] = 1.0f - std::exp(-30.0f * trans[i] * 1.2f);
 			}
@@ -2505,6 +2706,8 @@ void DiligentSkyRenderer::render()
 				env.fogSunColour[i] = _impl->sunColour[i] * clear;
 			env.fogSunColour[3] = 1.0f;
 			memcpy(env.fogHorizon, _impl->horizon, sizeof(env.fogHorizon));
+			if (!_impl->tintHave)
+				env.fogTint[3] = 0.0f; // (none until its sky samples have come)
 		}
 		else
 			env.fogTint[3] = 0.0f;
@@ -2576,13 +2779,19 @@ void DiligentSkyRenderer::render()
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
 			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
 			_impl->reflAirGen = s_atmAirGen;
-			const auto t0 = std::chrono::steady_clock::now();
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
 			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0); // (and the HDR look's sky)
+			m.reflPending = true;
+			m.reflNeed = m.need();
+		}
+		if (m.reflPending && m.ready(m.reflNeed)) {
+			m.reflPending = false;
+			m.reflHave = true;
+			const auto t0 = std::chrono::steady_clock::now();
 			const float k = (1.0f - 0.5f * cover * cover) * (1.0f + (std::min(p.light, 1.2f) - 1.0f) * cover);
 			// the clouds' own light: the sun's through the air (reddened at dawn and dusk; the
 			// clouds high up see it a little longer than the ground), brightest towards the sun,
@@ -2590,10 +2799,8 @@ void DiligentSkyRenderer::render()
 			// is what the water mirrors then, not a grey.
 			float cloudSun[3];
 			{
-				Vector3 up = sunTrue;
-				up.y += 0.015f;
 				float trans[3];
-				SunTransmittanceCpu(up.normal(), trans);
+				m.sample(65, trans); // (towards the sun 0.015 higher)
 				const float lit = std::clamp((sunTrue.y + 0.09f) / 0.08f, 0.0f, 1.0f);
 				for (int i = 0; i < 3; i++)
 					// (mapped softer than the sun's disc: the deck salmon and red at sunset, not yellow)
@@ -2608,8 +2815,8 @@ void DiligentSkyRenderer::render()
 			m.reflClouds[5] = sunTrue.y;
 			m.reflClouds[6] = sunTrue.z;
 			m.reflClouds[7] = 0.45f * (0.5f + 0.5f * k);
-			auto one = [&](const Vector3& d, float grey, float* v) {
-				PhysicalSkyCpu(d, sunTrue, v, g_renderSettings.hdrLook);
+			auto one = [&](const Vector3& d, int index, float grey, float* v) {
+				m.sample(index, v); // (the sky towards d: the sky samples)
 				// (the sky's glow round the sun with the same soft knee as the haze's horizon)
 				for (int i = 0; i < 3; i++)
 					if (v[i] > 0.6f)
@@ -2648,20 +2855,20 @@ void DiligentSkyRenderer::render()
 			for (int r = 0; r < 3; r++)
 				for (int b = 0; b < 16; b++) {
 					const float a = b * 6.2831853f / 16;
-					one(Vector3(std::cos(a) * ce[r], se[r], std::sin(a) * ce[r]), grey[r], m.reflSky[r * 16 + b]);
+					one(Vector3(std::cos(a) * ce[r], se[r], std::sin(a) * ce[r]), 66 + r * 16 + b, grey[r], m.reflSky[r * 16 + b]);
 				}
-			one(Vector3(0, 1, 0), 0.8f, m.reflSky[48]);
+			one(Vector3(0, 1, 0), 114, 0.8f, m.reflSky[48]);
 			static int told = 0;
 			if (told < 3) {
 				told++;
 				const float us = std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - t0).count();
-				printf("Sky reflections: 49 directions in %.0f us; zenith %.2f %.2f %.2f, horizon %.2f %.2f %.2f (sun %.3f up, cover %.2f, night %.2f)\n",
+				printf("Sky reflections: 49 directions (sky samples) in %.0f us; zenith %.2f %.2f %.2f, horizon %.2f %.2f %.2f (sun %.3f up, cover %.2f, night %.2f)\n",
 					us, m.reflSky[48][0], m.reflSky[48][1], m.reflSky[48][2], m.reflSky[0][0], m.reflSky[0][1], m.reflSky[0][2], sunTrue.y, cover, night);
 			}
 		}
 		memcpy(env.fogSky, m.reflSky, sizeof(m.reflSky));
 		memcpy(g_cloudReflect, m.reflClouds, sizeof(m.reflClouds));
-		g_cloudReflectOn = true;
+		g_cloudReflectOn = m.reflHave;
 		// The haze (the sky's band over the horizon, the far clouds', the distance fog's): the sky
 		// as drawn 4 degrees up, the mean all round (the reflections' lowest row: the physical sky
 		// with the clouds' light over it, the more cloud the more of it; at night the night's air
@@ -2673,7 +2880,7 @@ void DiligentSkyRenderer::render()
 		// storm, and under a clear sky the lowest band stayed grey (the user's play test 18 of
 		// 17.9, 2026-12-13: "Why is every cloud in the distance SOOOO grey? and why is the haze
 		// so grey?"). The user's own fog colour (fogColourOverride) stays as above.
-		if (env.hazeOn && !g_renderSettings.fogColourOverride) {
+		if (env.hazeOn && !g_renderSettings.fogColourOverride && m.reflHave) {
 			float sky[3] = {};
 			for (int b = 0; b < 16; b++)
 				for (int i = 0; i < 3; i++)
@@ -2746,7 +2953,7 @@ void DiligentSkyRenderer::render()
 		// as dark as the night's ambient
 		for (int i = 0; i < 3; i++)
 			env.fogSky[49][i] = env.skyLightValid ? env.skyLight[2][i] * (ev.active ? ev.sun.ambient[i] : 1.0f) : m.reflSky[0][i] * 0.5f;
-		env.fogSky[48][3] = 1.0f;
+		env.fogSky[48][3] = m.reflHave ? 1.0f : 0.0f; // (none until its sky samples have come)
 	}
 	// the overcast: with the weather's clouds (the seasons' or the cloudWeather setting's), when
 	// there are no volumetric ones in the sky (dynamicClouds below 3; the shader takes how much
@@ -2766,6 +2973,8 @@ void DiligentSkyRenderer::render()
 	}
 	const float screenHeight = (float)_impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc().Height;
 	const bool physicalModel = clouds && g_renderSettings.skyModel >= 1;
+	// (the drawn sky's multiple scattering read as stored: AtmParams.msRows; a test switch)
+	static const bool skyMultiScatterFix = g_settings.value<bool>("skyMultiScatterFix", false);
 	const float data[60] = {
 		forward.x, forward.y, forward.z, tanY * cam.aspect,
 		right.x, right.y, right.z, tanY,
@@ -2782,12 +2991,18 @@ void DiligentSkyRenderer::render()
 		ev.starZ.x, ev.starZ.y, ev.starZ.z, 0,
 		overcast[0], overcast[1], overcast[2], overcast[3],
 		env.giAlbedoRegion[0], env.giAlbedoRegion[1], env.giAlbedoRegion[2], env.giAlbedoRegion[3],
-		s_atmAir.mie, s_atmAir.invH, 0, 0,
+		s_atmAir.mie, s_atmAir.invH, skyMultiScatterFix ? 1.0f : 0.0f, 0,
 		s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0,
 	};
 	static_assert(sizeof(data) == 240, "the sky buffer's size");
-	memcpy(f, data, sizeof(data));
+	// (mapped only now: the sky samples' pass may run above, at the first request)
+	void* mapped = nullptr;
+	ctx->MapBuffer(_impl->skyBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+	memcpy(mapped, data, sizeof(data));
 	ctx->UnmapBuffer(_impl->skyBuffer, MAP_WRITE);
+	// a request for the sky samples a block is waiting for (Impl::issueSamples)
+	if (_impl->needIssue && !_impl->issuedThisFrame)
+		_impl->issueSamples(ctx, false, sampleSunA, sampleSunB);
 
 	if (clouds) {
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
