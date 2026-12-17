@@ -436,6 +436,8 @@ end
 -- tables only), loadState(s) puts it back in a new copy of this script. A script without both is
 -- started again from nothing in a loaded game, and a guest joining a game with it plays every
 -- turn so far instead. Keep everything this script changes as it plays in here.
+-- Both run on one computer only (the one saving, a guest loading), so they may only read:
+-- math.random and the ai functions that give orders or change items stop them with an error.
 function saveState()
 	return { defenders = defenders, waves = waves, nextWaveCheck = nextWaveCheck, counts = counts,
 		muster = muster, rallied = rallied, nextType = nextType, nextWaveManage = nextWaveManage }

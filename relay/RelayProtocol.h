@@ -24,6 +24,8 @@
 //         "hostKey" (the game's public key, hex), "hostAgain" (hex: HostSign of
 //         HostAgainMessage(nonce, game): a host whose connection dropped takes its game back) }
 //   relay 'w' <JSON { "game" }>                    welcome      'r' <reason z>   refused
+//         ('r' <reason z> <seconds u32>: refused for now, as the relay full; a host may try again
+//         that much later. A game that reads the reason only, as before, doesn't.)
 //   then from the host, everything spectatorDelay old (Server::LockNet::RelayLink):
 //         LOCKSTEP 'F' 'B' 'K' 'T' 'W' 'D' 'X'     the game, as a late guest gets it
 //         RELAY 'H' <step u32> <hash u64>          the host's state hash

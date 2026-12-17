@@ -19,6 +19,8 @@ struct BinaryReader;
 struct CommonGameState;
 struct Terrain;
 
+inline int WeatherTypeBit(int w); // (below: the lobby's custom bit of a weather)
+
 // The skirmish settings ("dayNight", "dayLength", ... QuickSkirmishMenu::setSetting)
 struct EnvironmentSettings {
 	bool dayNight = false;
@@ -68,10 +70,13 @@ struct EnvironmentSettings {
 	// the map's climate (Climate.h, "climate"): -1 the map's (the lobby's default: map.json's, or
 	// the original maps' table, else classic; resolved before the game starts), 0 classic (the
 	// game's own seasons and weather, as before: the default here, so a save or recording without
-	// it plays as it did), 1-9 a class adjusted by the map's tiles, 10 worked out from the
+	// it plays as it did), 1-9 and 11 a class adjusted by the map's tiles (11 maritime subarctic), 10 worked out from the
 	// latitude and the tiles. The server works it out when the game starts (ServerEnvironment::
 	// climate, saved in env.txt)
 	int climate = 0;
+	// map.json's "warmCurrent" ("warmCurrent"): a warm sea current off the map's coast (the Gulf
+	// Stream's) for the climate worked out (Climate.h ClimateInputs::warmCurrent). In the text only on
+	bool warmCurrent = false;
 	// the climate worked out (the server's; sent to the clients, not in text()): its class (0
 	// classic: the even year, the old code), the seasons' shares of the year and the year fraction
 	// spring starts at (Climate.h ClimateSeasonAt)
@@ -115,7 +120,7 @@ struct EnvironmentSettings {
 	float moonAge(float time) const;
 	// the time between changes in seconds (lo, hi); false: random, the season's length has it
 	bool changeRange(float& lo, float& hi) const;
-	bool weatherAllowed(int w) const { return weatherStability != 4 || ((weatherTypes >> w) & 1) != 0; }
+	bool weatherAllowed(int w) const { return weatherStability != 4 || ((weatherTypes >> WeatherTypeBit(w)) & 1) != 0; }
 	bool active() const { return dayNight || seasons; }
 	float dayLengthS() const { return dayLengthMin * 60.0f; }
 	// the seasons since the game began (with the shift), as a count: its floor + startSeason is
@@ -134,8 +139,22 @@ struct EnvironmentSettings {
 
 enum EnvWeather : uint8_t {
 	WEATHER_CLEAR, WEATHER_CLOUDY, WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_FOG,
-	WEATHER_SNOW, WEATHER_BLIZZARD, WEATHER_HEATWAVE, WEATHER_DROUGHT, WEATHER_COUNT
+	WEATHER_SNOW, WEATHER_BLIZZARD, WEATHER_HEATWAVE, WEATHER_DROUGHT,
+	// the climates' own (Climate.h; classic never picks them): showers with sunny intervals, sleet
+	// (rain and snow together, near 0 C), a gale (a dry storm of wind)
+	WEATHER_SHOWERS, WEATHER_SLEET, WEATHER_GALE,
+	WEATHER_COUNT
 };
+// the game's own ten (the lobby's custom weathers, its sky, the clouds' presets)
+constexpr int WEATHER_CLASSIC_COUNT = 10;
+// a climate weather's nearest of the ten (the clouds' preset, the lobby's custom bits): showers
+// rain, sleet snow, a gale cloudy; the ten themselves
+inline int WeatherLookAlike(int w)
+{
+	return w == WEATHER_SHOWERS ? WEATHER_RAIN : w == WEATHER_SLEET ? WEATHER_SNOW : w == WEATHER_GALE ? WEATHER_CLOUDY : w;
+}
+// the lobby's custom bit a weather counts under (a gale: the thunderstorm's)
+inline int WeatherTypeBit(int w) { return w == WEATHER_GALE ? WEATHER_THUNDERSTORM : WeatherLookAlike(w); }
 const char* WeatherName(int weather);
 // a spell of weather's cloud cover (0-1), random around its kind's within the kind's range (a
 // cloudy day from a few broken clouds to nearly overcast), the same on every client: from the

@@ -422,6 +422,12 @@ std::string Ministries::saveText() const
 			w += " " + Num(x);
 		out += w + "\n";
 		out += "NEXT_REQUEST " + std::to_string(b.nextRequestId) + "\n";
+		// the character as read at the start (ReadPersonality, from the player's items then): a
+		// loaded game read it again from the items as they had become, or not before War had asked
+		// for the army's size with the defaults (test 130 seed 9001 at 105000)
+		if (const Personality& c = g->personality; c.read)
+			out += "PERSONALITY " + Num(c.aggression) + " " + Num(c.impatience) + " " + Num(c.treachery) + " " + Num(c.sneakiness) + " " + Num(c.raiding)
+				+ " " + Num(c.siege) + " " + Num(c.combined) + " " + Num(c.pride) + " " + Num(c.greed) + " " + Num(c.friendliness) + "\n";
 		for (const auto& [key, v] : b.reports) {
 			char buf[64];
 			snprintf(buf, sizeof(buf), " %.17g\n", v);
@@ -531,21 +537,45 @@ void Ministries::loadText(Server& server, const std::string& text)
 		}
 		else if (tag == "NEXT_REQUEST")
 			b.nextRequestId = (uint32_t)strtoul(rest.c_str(), nullptr, 10);
+		else if (tag == "PERSONALITY") {
+			Personality& c = g->personality;
+			float v[10];
+			if (sscanf(rest.c_str(), "%f %f %f %f %f %f %f %f %f %f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9]) == 10) {
+				c.aggression = v[0]; c.impatience = v[1]; c.treachery = v[2]; c.sneakiness = v[3]; c.raiding = v[4];
+				c.siege = v[5]; c.combined = v[6]; c.pride = v[7]; c.greed = v[8]; c.friendliness = v[9];
+				c.read = true;
+			}
+		}
 		else if (tag == "REPORT" || tag == "BUDGET") {
-			const std::string key = word(rest, p);
-			const double v = strtod(word(rest, p).c_str(), nullptr);
+			// "<key> <value>": the value the last word, the key all before it (a unit's or a
+			// spell's name has spaces, "war.trained.Gibbering Horde": a loaded game had counted
+			// "war.trained.Gibbering" at 0 and none of its hordes trained, test 130 seed 17)
+			const size_t last = rest.find_last_of(' ');
+			if (last == std::string::npos || last == 0)
+				continue;
+			const std::string key = rest.substr(rest.find_first_not_of(' '), last - rest.find_first_not_of(' '));
+			const double v = strtod(rest.c_str() + last + 1, nullptr);
 			(tag == "REPORT" ? b.reports : b.budgets)[key] = v;
 		}
 		else if (tag == "REQUEST") {
+			// "<id> <dept> <what> <amount> <value> <urgency> <emergency> <since>": what is asked for
+			// may have spaces (a unit's name), the other words not
+			std::vector<std::string> w;
+			for (std::string x = word(rest, p); !x.empty(); x = word(rest, p))
+				w.push_back(x);
+			if (w.size() < 8)
+				continue;
+			const size_t n = w.size();
 			Request r;
-			r.id = (uint32_t)strtoul(word(rest, p).c_str(), nullptr, 10);
-			const int from = DeptFromName(word(rest, p));
-			r.what = word(rest, p);
-			r.amount = (float)atof(word(rest, p).c_str());
-			r.value = (float)atof(word(rest, p).c_str());
-			r.urgency = (float)atof(word(rest, p).c_str());
-			r.emergency = word(rest, p) == "1";
-			r.since = (float)atof(word(rest, p).c_str());
+			r.id = (uint32_t)strtoul(w[0].c_str(), nullptr, 10);
+			const int from = DeptFromName(w[1]);
+			for (size_t i = 2; i + 5 < n; i++)
+				r.what += (i > 2 ? " " : "") + w[i];
+			r.amount = (float)atof(w[n - 5].c_str());
+			r.value = (float)atof(w[n - 4].c_str());
+			r.urgency = (float)atof(w[n - 3].c_str());
+			r.emergency = w[n - 2] == "1";
+			r.since = (float)atof(w[n - 1].c_str());
 			if (from >= 0 && !r.what.empty()) {
 				r.from = (uint8_t)from;
 				b.requests.push_back(r);

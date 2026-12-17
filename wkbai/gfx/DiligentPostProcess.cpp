@@ -37,6 +37,7 @@
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
 #include "DiligentFsr3.h"
+#include "UpscalerPlugin.h"
 #include "GpuProfiler.h"
 #include "DiligentClouds.h"
 #include <memory>
@@ -1489,11 +1490,9 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 	_impl->prevValid = !settings.ortho;
 	// FSR 3.1: the composite with its motion vectors and reactive mask, anti-aliased and
 	// upscaled, copied into the back buffer
-	if (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && _impl->fsr3) {
+	if (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) {
 		_impl->run(ctx, _impl->compositePass, _impl->resolved);
 		_impl->run(ctx, _impl->motionPass, _impl->motion);
-		if (!_impl->fsr3)
-			_impl->fsr3 = std::make_unique<DiligentFsr3>(_impl->device);
 		DiligentFsr3::Frame f;
 		if (_impl->opaqueCopied) {
 			_impl->run(ctx, _impl->reactivePass[_impl->waterCopied ? 1 : 0], _impl->reactive);
@@ -1515,10 +1514,17 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		f.sharpness = settings.sharpness;
 		f.reset = !_impl->fsr3LastFrame;
 		ITexture* out = nullptr;
-		{
+		if (settings.upscalerPlugin) {
+			PROFILE_SCOPE("FSR 4");
+			out = settings.upscalerPlugin->dispatch(ctx, f);
+		}
+		// (the plugin failed: FSR 3.1 when made, else this frame's scene just stretched)
+		if (!out && _impl->fsr3) {
 			PROFILE_SCOPE("FSR 3");
 			out = _impl->fsr3->dispatch(ctx, f);
 		}
+		if (!out)
+			out = _impl->resolved;
 		if (out != _impl->copySource) {
 			_impl->bind(_impl->copyPass, { out });
 			_impl->copySource = out;

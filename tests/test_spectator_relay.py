@@ -28,10 +28,21 @@ watch through the relay.
                         relay keeps it, a spectator who lacks it downloads it there and watches
     test_direct_password  direct spectators: a guest who gives the spectators' password may only
                         watch (no place), one with the players' password may play
+    test_relay_full     a relay that takes one game: the second host is refused for now and puts
+                        its game on the relay by itself once the first is gone
+    test_protocol       no game: wkbai-relay-probe's host and spectators send the relay what a
+                        changed or broken client might (bad hellos, a map asked for while it
+                        comes or twice, one too large, a mod asked for again and again, a huge
+                        listing and list of mods, a line break in a name, 20000 turns for a
+                        late spectator, a game that sends too much, JSON nested 100000 deep, a line break in a
+                        version, thousands of 1-byte packets, the map's offer when they filled
+                        maxModMB, the map sent again by a host back from a drop, a full relay); the relay
+                        answers each as it should and its log has no forged line
 
 Run: python tests/test_spectator_relay.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKBAI_RELAY_EXE
 the relay (else beside the build's wkbai), WKB_GAME_DATA the game folder)
 """
+import json
 import os
 import re
 import shutil
@@ -47,12 +58,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_matchmaking as tm  # noqa: E402
 
 RELAY_EXE = Path(os.environ.get('WKBAI_RELAY_EXE', tm.EXE.parents[2] / 'relay' / tm.EXE.parent.name / 'wkbai-relay.exe'))
+PROBE_EXE = RELAY_EXE.with_name('wkbai-relay-probe' + RELAY_EXE.suffix)
 
 
 class Relay:
-    def __init__(self, root, port, key, extra=(), name='Relay'):
+    def __init__(self, root, port, key, extra=(), name='Relay', config=None):
         self.dir = Path(root) / name
         self.dir.mkdir()
+        if config:
+            (self.dir / 'relay.json').write_text(json.dumps(config), encoding='utf-8')
         self.log = open(self.dir / 'log.txt', 'w+', encoding='utf-8', errors='replace')
         args = [str(RELAY_EXE), '--port', str(port), '--bind', '127.0.0.1'] + list(extra)
         if key:
@@ -78,6 +92,17 @@ def stamp(text, pattern):
     return None
 
 
+def host_step(host):
+    """the last step the host has logged (it logs one every 1500 steps), 0 before the first"""
+    return max((int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text())), default=0)
+
+
+def host_step_after(host, at, seconds=180):
+    """waits until the host logs a step more than 1500 past at; the last step it logged"""
+    tm.wait_for(lambda: host_step(host) > at + 1500, seconds)
+    return host_step(host)
+
+
 class SpectatorRelayTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='wkbai_relay_')
@@ -93,9 +118,9 @@ class SpectatorRelayTest(unittest.TestCase):
         self.instances.append(i)
         return i
 
-    def relay(self, key, extra=(), port=None, name='Relay'):
+    def relay(self, key, extra=(), port=None, name='Relay', config=None):
         port = port or tm.free_port()
-        r = Relay(self.tmp, port, key, extra, name)
+        r = Relay(self.tmp, port, key, extra, name, config)
         self.instances.append(r)
         self.assertTrue(tm.wait_for(lambda: 'RELAY wkbai-relay-1 on' in r.text(), 20), 'the relay did not start\n' + r.text())
         return r, port
@@ -196,6 +221,62 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertIn('refused the game: Wrong relay key', h, h[-4000:] + relay.text())
         self.assertIn('Wrong relay key', relay.text())
         self.assertNotIn('registered', relay.text())
+
+    def test_protocol(self):
+        # (seconds: no game, the relay alone)
+        if not PROBE_EXE.exists():
+            self.skipTest('no %s' % PROBE_EXE)
+        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
+        checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart']
+        run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
+        full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
+        run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
+        out = run.stdout + run.stderr + run2.stdout + run2.stderr
+        tail = '\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:]
+        for check in checks + ['full']:
+            self.assertIn('PROBE %s: ok' % check, out, tail)
+        self.assertEqual(run.returncode + run2.returncode, 0, tail)
+        # (a name's line break written as ?, not a line of its own)
+        self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
+        self.assertIn('Eve?RELAY forged line', relay.text(), tail)
+        self.assertIn('2?RELAY forged version', relay.text(), tail)
+        # (a spectator told to join again when the host started the stream again: not started
+        # on the new stream on its way out)
+        self.assertEqual(relay.text().count('Restarter gets the start'), 1, tail)
+        self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
+        # (--help lists every relay.json setting, with its default)
+        help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
+        for key in ('key', 'bind', 'port', 'maxGames', 'maxSpectators', 'maxSpectatorsPerGame', 'connectionsPerAddress', 'maxMapMB',
+                    'maxModMB', 'maxGameMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
+            self.assertIn('"%s"' % key, help_text)
+        self.assertIn('default 256', help_text)
+        print('\n  ' + out.strip().replace('\n', '\n  '))
+
+    def test_relay_full(self):
+        # a relay that takes one game: the second host is refused for now ("The relay is full",
+        # 60 s), not for good, and puts its game on the relay once the first game is gone
+        relay, relay_port = self.relay('k3y', ['--host-return', '0'], config={'maxGames': 1})
+        first, first_guest, _, _ = self.host_and_guest(relay_port, 'k3y')
+        self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame registered' in relay.text(), 240), relay.text())
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host2', dict(common, lockstepMultiplayer=True, spectatorRelay='127.0.0.1:%d' % relay_port,
+                                        spectatorRelayKey='k3y', spectatorRelayGame='second', lobbyTest={
+                                            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
+                                            'settings': ['allowSpectators=1', 'spectatorMode=1', 'spectatorDelay=5']}))
+        time.sleep(2)
+        guest = self.start('Guest2', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'refused the game for now: The relay is full; trying again in 60 s' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the second host was not refused for now' + tail)
+        first.stop()
+        first_guest.stop()
+        self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame ended' in relay.text(), 60), tail)
+        ok = tm.wait_for(lambda: 'RELAY game second registered' in relay.text(), 120)
+        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        self.assertTrue(ok, 'the second host did not try again' + tail)
+        self.assertIn('the game is on the spectator relay', host.text(), tail)
 
     def test_mods(self):
         # the host's logic mod (a game set file of its own), sent to its guests (modPolicy 1): its
@@ -314,8 +395,9 @@ class SpectatorRelayTest(unittest.TestCase):
         before = self.start('Before', dict(common, lobbyTest=watch))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in before.text() or 'LOCKSTEP STOP' in before.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in before.text(), 'the first spectator did not watch\n' + before.text()[-4000:] + tail)
-        # the relay gone
-        at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+        # the relay gone (a spectator may watch before the host has logged its first step)
+        tm.wait_for(lambda: host_step(host) > 0, 120)
+        at = host_step(host)
         relay.stop()
         ok = tm.wait_for(lambda: 'RELAY host: lost the spectator relay' in host.text() or "RELAY host: the spectator relay 127.0.0.1:%d said nothing" % relay_port in host.text()
                          or 'RELAY host: the spectator relay said nothing for too long' in host.text(), 120)
@@ -336,7 +418,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # the players' game went on all along
         h = host.text()
         self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
-        self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
+        self.assertGreater(host_step_after(host, at), at + 1500, tail)
         print('\n  the relay gone at step %d; the game on it again, a new spectator watches' % at)
 
     def test_host_dropped(self):
@@ -356,8 +438,9 @@ class SpectatorRelayTest(unittest.TestCase):
         before = self.start('Before', dict(common, lobbyTest=watch))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in before.text() or 'LOCKSTEP STOP' in before.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in before.text(), 'the first spectator did not watch\n' + before.text()[-4000:] + tail)
-        # the host's connection cut
-        at = max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+        # the host's connection cut (a spectator may watch before the host has logged its first step)
+        tm.wait_for(lambda: host_step(host) > 0, 120)
+        at = host_step(host)
         drop.write_text('drop')
         ok = tm.wait_for(lambda: "Lobby test: the host's relay connection drops" in host.text(), 30)
         self.assertTrue(ok, 'the host did not drop its relay connection\n' + host.text()[-4000:])
@@ -384,7 +467,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # the players' game went on all along
         h = host.text()
         self.assertNotIn('LOCKSTEP STOP', h + guest.text(), tail)
-        self.assertGreater(max(int(x) for x in re.findall(r'LOCKSTEP host at step (\d+)', h)), at + 1500, tail)
+        self.assertGreater(host_step_after(host, at), at + 1500, tail)
         print("\n  the host's connection cut at step %d; the host took the game back (%s), a new spectator watches"
               % (at, 'the relay still had the old connection' if stale else 'the relay had noticed the drop'))
 

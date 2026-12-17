@@ -65,3 +65,30 @@ endif()
 if(WIN32)
   target_link_libraries(wkbai-relay PRIVATE ws2_32 winmm)
 endif()
+
+# wkbai-relay-probe: tests of the relay's protocol without the game, a host and spectators as
+# small ENet clients (tests/test_spectator_relay.py, test_protocol). Not part of a release.
+add_executable(wkbai-relay-probe RelayProbe.cpp)
+target_include_directories(wkbai-relay-probe PRIVATE ${RELAY_ENET_INCLUDE_DIR})
+target_link_libraries(wkbai-relay-probe PRIVATE wkbai_relay_protocol ${RELAY_ENET_LIBRARY} nlohmann_json::nlohmann_json)
+if(WIN32)
+  target_link_libraries(wkbai-relay-probe PRIVATE ws2_32 winmm)
+endif()
+
+# C++17 exactly (cxx_std_17 is a minimum: a compiler whose default is C++20 builds it as that,
+# where path::u8string() is no std::string)
+set_target_properties(wkbai_relay_protocol wkbai-relay wkbai-relay-probe PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+
+# buildinfo.h: the source commit the relay was built from, and whether the source had uncommitted
+# changes (wkbai-relay --version, its first line), written at every build by the game's
+# buildinfo.cmake, and only when it changes. Without git: "unknown".
+set(_relay_buildinfo "${CMAKE_CURRENT_SOURCE_DIR}/../wkbai/cmake/buildinfo.cmake")
+if(EXISTS "${_relay_buildinfo}")
+  add_custom_target(wkbai_relay_buildinfo
+    COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR} -DOUT=${CMAKE_CURRENT_BINARY_DIR}/generated/buildinfo.h -P "${_relay_buildinfo}"
+    BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/generated/buildinfo.h
+    COMMENT "wkbai-relay build info")
+  add_dependencies(wkbai-relay wkbai_relay_buildinfo)
+  target_include_directories(wkbai-relay PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
+  target_compile_definitions(wkbai-relay PRIVATE WKBAI_RELAY_BUILDINFO=1)
+endif()

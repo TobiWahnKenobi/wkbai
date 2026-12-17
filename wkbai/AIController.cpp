@@ -999,7 +999,7 @@ void AIController::update()
 				quantity = dm::toInt(asg.quantityValue->eval(&ctx)); // round down or up?
 				break;
 			case WorkOrder::Assignment::FRACTION_DOWN:
-				quantity = (int)((float)unitsLeft * asg.quantityValue->eval(&ctx)); // round down or up?
+				quantity = dm::toInt((float)unitsLeft * asg.quantityValue->eval(&ctx)); // round down or up?
 				break;
 			case WorkOrder::Assignment::REMAINING_WORKERS:
 				quantity = (int)unitsLeft;
@@ -1368,7 +1368,7 @@ void AIController::update()
 			// peasants / 2.5) farms, 34.8 for its 87 peasants, and placed a 35th foundation for its
 			// 34 farms (test 36, wood 1027 -> 972 by 1805.42); cut to 34, wkbai placed none
 			const float wanted = gsreq.vdCountNeeded->eval(&ctx);
-			size_t fullCount = wanted > 0.0f ? (size_t)std::ceil(wanted - 1e-4f) : 0;
+			size_t fullCount = wanted > 0.0f ? (size_t)dm::toSize(std::ceil(wanted - 1e-4f)) : 0;
 			// The aggressive AI's surplus (not in WKB.exe): at 25 minutes the AIs had 1,100-2,300 food
 			// and 1,000-1,400 wood unspent while their one barracks trained one unit at a time. A
 			// fighter building already wanted is wanted once more per aiSurplusPerBuilding of food and
@@ -1382,7 +1382,9 @@ void AIController::update()
 					woodItem = itemsOf->items.names.getIndex("Wood");
 				}
 				ServerGameObject* player = obj->getPlayer();
-				const float stock = (foodItem >= 0 ? player->getItem(foodItem) : 0.0f) + (woodItem >= 0 ? player->getItem(woodItem) : 0.0f);
+				// (none below 0: a script may take an item under it, and a negative float made size_t
+				// is undefined: MSVC wraps it around, ARM makes it 0)
+				const float stock = std::max(0.0f, (foodItem >= 0 ? player->getItem(foodItem) : 0.0f) + (woodItem >= 0 ? player->getItem(woodItem) : 0.0f));
 				fullCount += std::min((size_t)Server::instance->aiSurplusBuildings, (size_t)(stock / std::max(1.0f, Server::instance->aiSurplusPerBuilding)));
 			}
 			size_t requiredCount = std::min(fullCount, cap);

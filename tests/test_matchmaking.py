@@ -17,6 +17,7 @@ Run: python tests/test_matchmaking.py [-v]   (WKB_NAKAMA=http://127.0.0.1:7350 u
 """
 import json
 import os
+import random
 import shutil
 import socket
 import subprocess
@@ -35,23 +36,30 @@ LEVEL = '2 Player 4 Peaks.lvl'
 _ports_given = set()
 
 
+def _port_free(port):
+    """free on UDP and on TCP (the host's ENet listens on UDP; a TCP-only check gave ports another
+    test run held over UDP, "Hosting: could not open port")"""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u, socket.socket() as t:
+            u.bind(('127.0.0.1', port))
+            t.bind(('127.0.0.1', port))
+        return True
+    except OSError:
+        return False
+
+
 def free_port():
-    # the host's ENet listens on UDP: a port free for both (a TCP-only check gave ports another
-    # test run held over UDP, "Hosting: could not open port"), never one this run gave already
-    for _ in range(100):
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
-            u.bind(('127.0.0.1', 0))
-            port = u.getsockname()[1]
-            if port in _ports_given:
-                continue
-            try:
-                with socket.socket() as t:
-                    t.bind(('127.0.0.1', port))
-            except OSError:
-                continue
-        _ports_given.add(port)
-        return port
-    raise RuntimeError('no free port')
+    # a random port from 20000-31999, below every system's dynamic range (Linux 32768-, Windows
+    # and macOS 49152-): the system's own picks came from that range, where outgoing connections
+    # and the TIME_WAITs of other sessions' test runs hold so many TCP ports that 100 tries could
+    # all miss ("no free port"); never one this run gave already
+    rng = random.SystemRandom()
+    for _ in range(2000):
+        port = rng.randrange(20000, 32000)
+        if port not in _ports_given and _port_free(port):
+            _ports_given.add(port)
+            return port
+    raise RuntimeError('no free port in 20000-31999 (2000 tries)')
 
 
 class Instance:

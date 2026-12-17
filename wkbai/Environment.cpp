@@ -82,6 +82,8 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "climate=%d\n", climate);
 		out += buf;
 	}
+	if (warmCurrent)
+		out += "warmCurrent=1\n";
 	// (only with the wind on: the text of a game without it stays as it was)
 	if (wind != 0) {
 		snprintf(buf, sizeof(buf), "wind=%d\nwindFrom=%d\nwindStrength=%d\nwindVeers=%d\nwindEffects=%d\nwindSeed=%d\n",
@@ -139,6 +141,9 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre)
 		{ 0.88f, 0.97f }, // blizzard
 		{ 0.0f, 0.0f },   // heatwave
 		{ 0.0f, 0.0f },   // drought
+		{ 0.40f, 0.70f }, // showers: towering cumulus and blue between
+		{ 0.80f, 0.94f }, // sleet
+		{ 0.35f, 0.75f }, // gale: torn, racing cloud
 	};
 	if (weather < 0 || weather >= WEATHER_COUNT)
 		return 0.0f;
@@ -166,13 +171,13 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "weatherSummer") severity[1] = std::clamp(i, 0, 3);
 	else if (name == "weatherAutumn") severity[2] = std::clamp(i, 0, 3);
 	else if (name == "weatherWinter") severity[3] = std::clamp(i, 0, 3);
-	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, (int)WEATHER_COUNT);
+	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, WEATHER_CLASSIC_COUNT);
 	else if (name == "cloudCover") skyCover = std::clamp(i, 0, 100);
 	else if (name == "weatherCover") weatherCover = v < 0.0f ? -1 : std::clamp(i, 0, 100);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);
-	else if (name == "weatherTypes") weatherTypes = i & ((1 << WEATHER_COUNT) - 1);
+	else if (name == "weatherTypes") weatherTypes = i & ((1 << WEATHER_CLASSIC_COUNT) - 1);
 	else if (name == "moonPhase") moonPhase = std::clamp(i, 0, 8);
 	else if (name == "moonStart") moonStart = v < 0.0f ? -1.0f : Frac(v);
 	else if (name == "moonDay") moonStart = Frac(std::clamp(v, 0.0f, 29.53f) / 29.530589f);
@@ -182,7 +187,8 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 		if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f), latitudeChosen = true;
 		else latitude = EnvironmentSettings().latitude, latitudeChosen = false;
 	}
-	else if (name == "climate") climate = std::clamp(i, -1, 10);
+	else if (name == "climate") climate = std::clamp(i, -1, 11);
+	else if (name == "warmCurrent") warmCurrent = i != 0;
 	else if (name == "peasantsSleep") peasantsSleep = i != 0;
 	else if (name == "farmersWinter") farmersWinter = i != 0;
 	else if (name == "riverCurrents") riverCurrents = i != 0;
@@ -265,7 +271,7 @@ const char* WeatherStabilityName(int s)
 const char* WeatherName(int w)
 {
 	static const char* names[WEATHER_COUNT] = { "Clear", "Cloudy", "Rain", "Heavy rain", "Thunderstorm", "Fog",
-		"Snow", "Blizzard", "Heatwave", "Drought" };
+		"Snow", "Blizzard", "Heatwave", "Drought", "Showers", "Sleet", "Gale" };
 	return (w >= 0 && w < WEATHER_COUNT) ? names[w] : "?";
 }
 

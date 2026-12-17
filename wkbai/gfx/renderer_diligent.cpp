@@ -14,6 +14,7 @@
 #include "../util/LoadingProgress.h"
 #include "DiligentPostProcess.h"
 #include "DiligentFsr3.h"
+#include "UpscalerPlugin.h"
 #include "DiligentClouds.h"
 #include "DiligentGI.h"
 #include "DiligentRayShadows.h"
@@ -23,6 +24,7 @@ bool g_rayTracingBuffers = false;
 #include "../window.h"
 #include "../settings.h"
 #include "RenderSettings.h"
+#include "GraphicsPresets.h"
 #include "../Environment.h"
 #include "../util/util.h"
 #include "../Camera.h"
@@ -39,7 +41,9 @@ bool g_rayTracingBuffers = false;
 #include <vector>
 #include <nlohmann/json.hpp>
 
+#if D3D12_SUPPORTED // (Windows: Direct3D 12 and Vulkan; elsewhere Vulkan alone)
 #include "EngineFactoryD3D12.h"
+#endif
 #include <deque>
 #include <atomic>
 #include <condition_variable>
@@ -49,13 +53,19 @@ bool g_rayTracingBuffers = false;
 
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
+#include <SDL3/SDL_loadso.h>
+#include <SDL3/SDL_filesystem.h>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#endif
+#if D3D12_SUPPORTED
 #include <dxgi1_4.h>
 #include <d3d12.h>
 #include "QueryD3D12.h" // (QueryReadable: a query's heap slot; needs d3d12.h first)
 #pragma comment(lib, "dxgi.lib")
+#endif
 
 using namespace Diligent;
 
@@ -66,8 +76,12 @@ bool QueryReadable(IQuery* q)
 {
 	if (!q)
 		return false;
+#if D3D12_SUPPORTED
 	RefCntAutoPtr<IQueryD3D12> q12(q, IID_QueryD3D12);
 	return !q12 || q12->GetQueryHeapIndex(0) != ~Uint32{0}; // (Vulkan: no such interface)
+#else
+	return true;
+#endif
 }
 
 // Picks the Vulkan physical device: discrete over integrated, then the newest API and driver
@@ -77,10 +91,18 @@ bool QueryReadable(IQuery* q)
 // Returns DEFAULT_ADAPTER_ID if Vulkan can't be queried.
 static Uint32 PickVulkanAdapter()
 {
-	HMODULE lib = LoadLibraryA("vulkan-1.dll");
+#if defined(_WIN32)
+	SDL_SharedObject* lib = SDL_LoadObject("vulkan-1.dll");
+#elif defined(__APPLE__)
+	SDL_SharedObject* lib = SDL_LoadObject("libvulkan.1.dylib");
+	if (!lib)
+		lib = SDL_LoadObject("libMoltenVK.dylib");
+#else
+	SDL_SharedObject* lib = SDL_LoadObject("libvulkan.so.1");
+#endif
 	if (!lib)
 		return DEFAULT_ADAPTER_ID;
-	auto getProc = (PFN_vkGetInstanceProcAddr)GetProcAddress(lib, "vkGetInstanceProcAddr");
+	auto getProc = (PFN_vkGetInstanceProcAddr)SDL_LoadFunction(lib, "vkGetInstanceProcAddr");
 	auto createInstance = getProc ? (PFN_vkCreateInstance)getProc(nullptr, "vkCreateInstance") : nullptr;
 	Uint32 best = DEFAULT_ADAPTER_ID;
 	VkInstance instance = VK_NULL_HANDLE;
@@ -114,7 +136,7 @@ static Uint32 PickVulkanAdapter()
 		}
 		destroyInstance(instance, nullptr);
 	}
-	FreeLibrary(lib);
+	SDL_UnloadObject(lib);
 	return best;
 }
 
@@ -760,8 +782,12 @@ struct DiligentRenderer : DiligentGfx
 	// post-processing: made when first used; on in this frame (the 3D scene drawn offscreen)
 	std::unique_ptr<DiligentPostProcess> post;
 	bool postActive = false, postEffects = true;
-	// FSR 3.1 in this frame, its jitter in render pixels, and when the last frame was processed
-	bool fsr3Active = false;
+	// an upscaler from a plugin (FSR 4 through AMD's DLLs; null: none, or none ready); destroyed
+	// before the device
+	std::unique_ptr<UpscalerPlugin> upscalerPlugin;
+	// FSR 3.1 in this frame (or the plugin's upscaler in its place: pluginActive), its jitter in
+	// render pixels, and when the last frame was processed
+	bool fsr3Active = false, pluginActive = false;
 	float jitterPixels[2] = {};
 	std::chrono::steady_clock::time_point lastApply;
 	DiligentPostProcess::FogOfWar fog;
@@ -826,7 +852,11 @@ struct DiligentRenderer : DiligentGfx
 	std::vector<DiligentTexture*> requests; // asked for by a draw (TouchTexture), not uploaded yet
 	uint64_t frameUploadBytes = 0;
 	uint64_t residentLazyBytes = 0;
+#if D3D12_SUPPORTED
 	IDXGIAdapter3* dxgiAdapter = nullptr;
+#else
+	void* dxgiAdapter = nullptr; // (no DXGI)
+#endif
 	struct {
 		bool queried = false;
 		uint64_t budget = 0, usage = 0, evictedSinceQuery = 0;
@@ -850,6 +880,7 @@ struct DiligentRenderer : DiligentGfx
 	// game, else the newest Windows SDK's
 	static std::string FindDxCompiler()
 	{
+#ifdef _WIN32
 		char exe[MAX_PATH] = {};
 		GetModuleFileNameA(nullptr, exe, MAX_PATH);
 		std::string dir = exe;
@@ -863,6 +894,21 @@ struct DiligentRenderer : DiligentGfx
 				return p;
 		}
 		return std::string();
+#else
+		// (beside the program; else Diligent compiles HLSL with glslang)
+		const char* base = SDL_GetBasePath();
+		const std::string dir = base ? base : "";
+#ifdef __APPLE__
+		const std::string lib = dir + "libdxcompiler.dylib";
+#else
+		const std::string lib = dir + "libdxcompiler.so";
+#endif
+		if (FILE* f = fopen(lib.c_str(), "rb")) {
+			fclose(f);
+			return lib;
+		}
+		return std::string();
+#endif
 	}
 	// the GPU's frame time (g_gpuFrameMs): a timestamp at the start and the end of each frame,
 	// read back GPU_QUERY_FRAMES later, without waiting
@@ -989,7 +1035,7 @@ struct DiligentRenderer : DiligentGfx
 	{
 		postActive = false;
 		postEffects = effects;
-		fsr3Active = false;
+		fsr3Active = pluginActive = false;
 		g_projectionJitter[0] = g_projectionJitter[1] = 0.0f;
 		jitterPixels[0] = jitterPixels[1] = 0.0f;
 		if (!on)
@@ -1001,13 +1047,23 @@ struct DiligentRenderer : DiligentGfx
 		const float scale = effects ? g_renderSettings.renderScale() : 1.0f;
 		const uint32_t w = std::max(1u, (uint32_t)std::lround(ow * scale)), h = std::max(1u, (uint32_t)std::lround(oh * scale));
 		post->resize(w, h, ow, oh);
-		fsr3Active = effects && g_renderSettings.fsr3() && post->fsr3Ready();
+		// the plugin's upscaler when chosen and working (FSR 3.1's shaders are then not made unless
+		// it fails)
+		const bool wantPlugin = effects && g_renderSettings.upscaling > 0 && g_renderSettings.upscaler == 2 && upscalerPlugin && upscalerPlugin->usable();
+		fsr3Active = effects && g_renderSettings.fsr3() && (wantPlugin || post->fsr3Ready());
+		pluginActive = fsr3Active && wantPlugin;
 		post->beginFrame(ctx, fsr3Active);
-		// FSR 3.1: its Halton sequence, longer the more it upscales; TAA: the camera moved by a
-		// sub-pixel Halton (2, 3) offset, 8 steps
+		// FSR 3.1: its Halton sequence, longer the more it upscales (the plugin's: its own); TAA:
+		// the camera moved by a sub-pixel Halton (2, 3) offset, 8 steps
 		if (fsr3Active) {
-			const int phases = DiligentFsr3::jitterPhaseCount(w, ow);
-			DiligentFsr3::jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			if (pluginActive) {
+				const int phases = upscalerPlugin->jitterPhaseCount(w, ow);
+				upscalerPlugin->jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			}
+			else {
+				const int phases = DiligentFsr3::jitterPhaseCount(w, ow);
+				DiligentFsr3::jitterOffset((int)(frame % (uint64_t)phases), phases, jitterPixels[0], jitterPixels[1]);
+			}
 			g_projectionJitter[0] = 2.0f * jitterPixels[0] / w;
 			g_projectionJitter[1] = -2.0f * jitterPixels[1] / h;
 		}
@@ -1263,6 +1319,7 @@ struct DiligentRenderer : DiligentGfx
 		s.ortho = camera.orthoMode;
 		const auto now = std::chrono::steady_clock::now();
 		s.fsr3 = fsr3Active;
+		s.upscalerPlugin = pluginActive ? upscalerPlugin.get() : nullptr;
 		s.jitterPixels[0] = camera.orthoMode ? 0.0f : jitterPixels[0];
 		s.jitterPixels[1] = camera.orthoMode ? 0.0f : jitterPixels[1];
 		s.cameraNear = camera.nearDist;
@@ -1310,6 +1367,7 @@ struct DiligentRenderer : DiligentGfx
 			s.tiltShift = 0.0f;
 			s.antiAliasing = 0;
 			s.fsr3 = false;
+			s.upscalerPlugin = nullptr;
 		}
 		s.fog = fog;
 		fog.tiles = nullptr;
@@ -1597,7 +1655,11 @@ struct DiligentRenderer : DiligentGfx
 
 	void Init() override
 	{
+#if D3D12_SUPPORTED
 		isVulkan = g_settings.value<std::string>("diligentBackend", "d3d12") == "vulkan";
+#else
+		isVulkan = true; // (the only backend outside Windows)
+#endif
 		const int adapter = g_settings.value<int>("adapterIndex", -1);
 		const bool validation = g_settings.value<bool>("gfxValidation", false);
 
@@ -1607,7 +1669,17 @@ struct DiligentRenderer : DiligentGfx
 		scDesc.ColorBufferFormat = TEX_FORMAT_RGBA8_UNORM;
 		scDesc.DepthBufferFormat = TEX_FORMAT_D32_FLOAT;
 		scDesc.Usage = SWAP_CHAIN_USAGE_RENDER_TARGET | SWAP_CHAIN_USAGE_COPY_SOURCE; // for SaveScreenshot
-		Win32NativeWindow window{ WndGetNativeWindowHandle() };
+		const WndNativeHandles handles = WndGetNativeHandles();
+#if PLATFORM_WIN32
+		Win32NativeWindow window{ handles.hwnd };
+#elif PLATFORM_MACOS
+		MacOSNativeWindow window{ handles.nsView };
+#else
+		LinuxNativeWindow window;
+		window.WindowId = (Uint32)handles.x11Window;
+		window.pDisplay = handles.display;
+		window.pWaylandSurface = handles.waylandSurface;
+#endif
 
 		IDeviceContext* contexts[1] = {};
 		if (isVulkan) {
@@ -1631,6 +1703,7 @@ struct DiligentRenderer : DiligentGfx
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
 			factory->CreateSwapChainVk(device, ctx, scDesc, window, &swapChain);
 		}
+#if D3D12_SUPPORTED
 		else {
 			IEngineFactoryD3D12* factory = GetEngineFactoryD3D12();
 			factory->SetMessageCallback(DiligentMessage);
@@ -1693,6 +1766,7 @@ struct DiligentRenderer : DiligentGfx
 				dxgiFactory->Release();
 			}
 		}
+#endif
 		if (!swapChain)
 			ferr("Diligent: could not create the swap chain.");
 		printf("Diligent renderer: %s, adapter \"%s\"\n", isVulkan ? "Vulkan" : "Direct3D 12", device->GetAdapterInfo().Description);
@@ -1717,6 +1791,9 @@ struct DiligentRenderer : DiligentGfx
 				ProfilerSetGpuSource(&stamps);
 			}
 		}
+		// an upscaler plugin (plugins\<name>\wkbai_<name>.dll), offered in the Upscaler option
+		// when it can run here
+		upscalerPlugin = UpscalerPlugin::load(device);
 
 		// One resource signature for every pipeline: two constant buffers bound once, and the
 		// texture, which changes per draw (one shader resource binding per texture).
@@ -1788,6 +1865,21 @@ struct DiligentRenderer : DiligentGfx
 		CreateGIResources(this);
 		shadows.rayShadowsSupported = DiligentRayShadows::Supported(device);
 		g_rayTracingBuffers = shadows.rayShadowsSupported;
+		{
+			// the graphics card, for the first start's graphics quality (GraphicsPresets.h) and the
+			// Ultra tier's ray tracing
+			const GraphicsAdapterInfo& ai = device->GetAdapterInfo();
+			g_gpuInfo.known = true;
+			g_gpuInfo.name = ai.Description;
+			g_gpuInfo.vendorId = ai.VendorId;
+			g_gpuInfo.deviceId = ai.DeviceId;
+			g_gpuInfo.vramMB = ai.Memory.LocalMemory >> 20;
+			g_gpuInfo.type = ai.Type == ADAPTER_TYPE_DISCRETE ? GpuInfo::DISCRETE : ai.Type == ADAPTER_TYPE_INTEGRATED ? GpuInfo::INTEGRATED
+				: ai.Type == ADAPTER_TYPE_SOFTWARE ? GpuInfo::SOFTWARE : GpuInfo::UNKNOWN;
+			g_gpuInfo.rayTracing = shadows.rayShadowsSupported;
+			g_gpuInfo.tessellation = device->GetDeviceInfo().Features.Tessellation == DEVICE_FEATURE_STATE_ENABLED;
+			g_gpuInfo.backend = isVulkan ? "Vulkan" : "Direct3D 12";
+		}
 	}
 
 	void Reset() override
@@ -2013,13 +2105,16 @@ struct DiligentRenderer : DiligentGfx
 		if (frame % 30 == 0 || !vram.queried) {
 			vram.queried = true;
 			vram.budget = vram.usage = 0;
+#if D3D12_SUPPORTED
 			if (dxgiAdapter) {
 				DXGI_QUERY_VIDEO_MEMORY_INFO info = {};
 				if (SUCCEEDED(dxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info))) {
 					vram.budget = info.Budget;
 					vram.usage = info.CurrentUsage;
+					g_vramUsedMB = (double)(info.CurrentUsage >> 20);
 				}
 			}
+#endif
 			vram.evictedSinceQuery = 0;
 			if (testBudget) {
 				// (without DXGI: the lazy textures alone against it)

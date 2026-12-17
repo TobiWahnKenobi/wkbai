@@ -3205,11 +3205,15 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 		if (e.contains("climate")) {
 			const json& c = e["climate"];
 			const int cls = c.is_number() ? c.get<int>() : c.is_string() ? ClimateFromKey(c.get<std::string>()) : -1;
-			if (cls >= 0 && cls <= CLIMATE_AUTO)
+			if (cls >= 0 && cls < CLIMATE_COUNT)
 				out.emplace_back("climate", (float)cls);
 			else
 				printf("Map folder: %s: map.json's environment.climate is no climate (%s); classic\n", mapPath.c_str(), c.dump().c_str());
 		}
+		// a warm sea current off the coast (the Gulf Stream's): milder winters, a maritime climate
+		// further north (Climate.h ClimateInputs::warmCurrent)
+		if (e.contains("warmCurrent") && e["warmCurrent"].is_boolean())
+			out.emplace_back("warmCurrent", e["warmCurrent"].get<bool>() ? 1.0f : 0.0f);
 		TideDefaults(e, out);
 		if (const json s = e.value("seasons", json::object()); s.is_object()) {
 			if (s.contains("on"))
@@ -3248,7 +3252,7 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 			// the weathers allowed (EnvironmentSettings::weatherTypes; today the weather keeps to
 			// them with the custom stability only, as the lobby's)
 			if (w.contains("allowed") && w["allowed"].is_array()) {
-				static const char* weathers[WEATHER_COUNT] = { "clear", "cloudy", "rain", "heavy rain", "thunderstorm", "fog", "snow", "blizzard", "heatwave", "drought" };
+				static const char* weathers[WEATHER_CLASSIC_COUNT] = { "clear", "cloudy", "rain", "heavy rain", "thunderstorm", "fog", "snow", "blizzard", "heatwave", "drought" };
 				int bits = 0;
 				for (const json& a : w["allowed"]) {
 					if (!a.is_string())
@@ -3256,7 +3260,7 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 					std::string n = lower(a.get<std::string>());
 					if (n == "heavyrain" || n == "heavy_rain")
 						n = "heavy rain";
-					for (int k = 0; k < WEATHER_COUNT; k++)
+					for (int k = 0; k < WEATHER_CLASSIC_COUNT; k++)
 						if (n == weathers[k])
 							bits |= 1 << k;
 				}
@@ -3341,8 +3345,16 @@ void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& sett
 	// (the map's terrain names it too: Maps\320_Great_River\320_Great_River.bcm)
 	if (original && !settings.latitudeChosen)
 		settings.latitude = latitude;
+	// wkbai's own maps (a map folder with its map.json: the map tools', the MCP agent's) without a
+	// climate: worked out from their latitude and tiles too, not classic
+	bool ownMap = false;
+	if (IsMapPath(mapPath)) {
+		const fs::path folder = Resolve(mapPath);
+		std::error_code ec;
+		ownMap = !folder.empty() && fs::exists(folder / "map.json", ec);
+	}
 	if (settings.climate == CLIMATE_MAPS)
-		settings.climate = mapClimate >= 0 ? mapClimate : original ? CLIMATE_AUTO : CLIMATE_CLASSIC;
+		settings.climate = mapClimate >= 0 ? mapClimate : original || ownMap ? CLIMATE_AUTO : CLIMATE_CLASSIC;
 }
 
 bool SetClimate(const fs::path& folder, int cls)

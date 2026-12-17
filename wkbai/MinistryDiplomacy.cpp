@@ -78,6 +78,8 @@ void Ministries::onGift(ServerGameObject* from, ServerGameObject* to, float amou
 }
 
 namespace {
+	// a float as saved: exactly the same float read back (std::to_string kept 6 decimals)
+	std::string Num(double v) { char b[40]; snprintf(b, sizeof(b), "%.9g", v); return b; }
 	struct Diplomacy : Department {
 		uint8_t id() const override { return DIPLOMACY; }
 		float period() const override { return 10.0f; }
@@ -187,9 +189,9 @@ namespace {
 
 		void save(const Government& g, std::vector<std::string>& lines) const override {
 			for (const auto& [id, at] : offerSeen)
-				lines.push_back("offer " + std::to_string(id) + " " + std::to_string(at));
+				lines.push_back("offer " + std::to_string(id) + " " + Num(at));
 			for (const auto& [id, at] : lastAct)
-				lines.push_back("act " + std::to_string(id) + " " + std::to_string(at));
+				lines.push_back("act " + std::to_string(id) + " " + Num(at));
 			for (const auto& [id, l] : g.ledger) {
 				char buf[160];
 				snprintf(buf, sizeof(buf), "ledger %u %.17g %.17g %.9g %d %d", id, l.lost, l.received, l.at, l.betrayals, l.kills);

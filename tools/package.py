@@ -3,7 +3,8 @@ redata folder, the licence, the README, THIRD-PARTY-NOTICES.md, the licence text
 component in licenses/ and SOURCE.txt (where the Corresponding Source is). Never any game file:
 players point wkbai at their own copy of Warrior Kings: Battles (found by itself in a Steam
 install, else "gamePath" in wkconfig.json). No matchmaking plugins either (plugins/eos/CMakeLists.txt
-says why). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
+says why). The AMD FSR 4 upscaler plugin (plugins/fsr4/wkbai_fsr4.dll, wkbai's own MIT code) goes in,
+but never an AMD DLL: players add AMD's signed DLLs themselves (plugins/fsr4/README.md). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
 
 Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo]
 """
@@ -50,6 +51,7 @@ def license_files(build_root):
     out = [
         (ROOT / 'wkbai' / 'imgui' / 'LICENSE.txt', 'DearImGui.txt'),
         (ROOT / 'wkbai' / 'FidelityFX' / 'LICENSE.txt', 'AMD-FidelityFX.txt'),
+        (ROOT / 'plugins' / 'fsr4' / 'LICENSE.txt', 'wkbai-fsr4-plugin.txt'),
     ]
     cache = cmake_cache(build_root)
     deps = build_root / '_deps'
@@ -87,6 +89,12 @@ def main():
     relay = build_root / 'relay' / build.name / 'wkbai-relay.exe'
     if relay.exists():
         files.append((relay, 'wkbai-relay.exe'))
+    # the FSR 4 plugin alone, with its README: AMD's DLLs (amd_*.dll) are never packaged
+    fsr4 = build / 'plugins' / 'fsr4' / 'wkbai_fsr4.dll'
+    if fsr4.exists():
+        files.append((fsr4, 'plugins/fsr4/wkbai_fsr4.dll'))
+        files.append((ROOT / 'plugins' / 'fsr4' / 'README.md', 'plugins/fsr4/README.md'))
+    assert not any(arc.lower().rsplit('/', 1)[-1].startswith('amd_') for _, arc in files), 'an AMD DLL in the package'
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))

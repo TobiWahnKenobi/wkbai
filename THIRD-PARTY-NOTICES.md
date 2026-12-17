@@ -30,6 +30,8 @@ files named here, and a release zip carries them in its `licenses/` folder (`too
 | `wkbai/util/bcdec.h` | bcdec (BC1-BC7 decoder), (c) 2022 Sergii Kudlai | MIT or the Unlicense, at your choice | at the end of the file |
 | `wkbai/lzrw3.c`, `wkbai/lzrw_headers.h` | LZRW3, Ross Williams (1991) | Public domain | in the files |
 | `wkbai/matchmaking/wkbai_mm_plugin.h`, `plugins/eos/` | wkbai's matchmaking plugin interface and its EOS plugin (wkbai's own code) | MIT (so a plugin may use a closed SDK) | in the files |
+| `wkbai/gfx/wkbai_upscaler_plugin.h`, `plugins/fsr4/fsr4_plugin.cpp` | wkbai's upscaler plugin interface and its AMD FSR 4 plugin (wkbai's own code) | MIT (so a plugin may drive AMD's closed DLLs) | `plugins/fsr4/LICENSE.txt` |
+| `plugins/fsr4/ffx/` | AMD FSR API headers from the AMD FSR SDK 2.4.0 (`ffx_api.h`, `ffx_api_types.h`, `ffx_api_dx12.h`, `ffx_api_vk.h`, `ffx_upscale.h`), (c) 2026 Advanced Micro Devices, Inc. | MIT | in each file, and `plugins/fsr4/LICENSE.txt` |
 
 ## Libraries built into or shipped with wkbai.exe
 
@@ -87,6 +89,17 @@ libraries' licences in `licenses/`.
 
 - **Epic Online Services SDK**: closed, not included and not shipped. `plugins/eos/` builds a stub
   without it; a build with the SDK is for the builder's own use (see the note in `plugins/eos/`).
+- **AMD's signed FSR DLLs** (`amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll`,
+  `amd_fidelityfx_loader_vk.dll`, `amd_fidelityfx_upscaler_vk.dll`, from the AMD FSR SDK's
+  `Kits/FidelityFX/signedbin`): not included and not shipped. FSR Upscaling 4 runs only through
+  them: AMD requires applications to use its signed DLLs, and the AMD driver's upgrades work only
+  with them. Players who want FSR 4 copy them into `plugins/fsr4/` themselves
+  (`plugins/fsr4/README.md`), where `wkbai_fsr4.dll` loads them at run time after checking AMD's
+  signature. The SDK 2.4.0's `Kits/FidelityFX/docs/license.md` lists these DLLs among the files
+  under MIT, but AMD publishes no source for them, and the files it does not list fall under an
+  AMD licence for binaries only that forbids reverse engineering. wkbai is GPL-3 and must offer the
+  source of what it ships, so it ships none of them. Release packages (`tools/package.py`) carry
+  `plugins/fsr4/wkbai_fsr4.dll` and never an `amd_*` file.
 - **Nakama** (`server/`): a separate server program (Apache-2.0) run from its own Docker image; the
   repository holds only its configuration.
 - **Warrior Kings: Battles** game data and executable: never included. Players need their own copy.

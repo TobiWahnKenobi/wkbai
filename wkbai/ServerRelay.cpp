@@ -144,8 +144,9 @@ struct RelayHost {
 		status("connecting to the spectator relay " + address);
 	}
 
-	// the connection gone (or never made): the relay's peer leaves the game, again in 10 s
-	void lost(const std::string& why)
+	// the connection gone (or never made): the relay's peer leaves the game, again in 10 s (or
+	// retryMs: as long as a relay that refused the game for now said)
+	void lost(const std::string& why, uint32_t retryMs = 10000)
 	{
 		if (link) {
 			if (server.lockNet)
@@ -159,9 +160,9 @@ struct RelayHost {
 		if (state == RH_REFUSED)
 			return;
 		state = RH_CONNECTING;
-		retryAt = Ticks() + 10000;
+		retryAt = Ticks() + retryMs;
 		server.setRelayInfo([](Server::RelayInfo& i) { i.registered = false; i.spectators = 0; });
-		status(why + "; trying again in 10 s", true);
+		status(why + "; trying again in " + std::to_string(retryMs / 1000) + " s", true);
 	}
 
 	void registered(const std::string& game)
@@ -285,10 +286,19 @@ struct RelayHost {
 					registered(w.is_object() ? w.value("game", std::string()) : std::string());
 				}
 				else if (kind == 'r') {
-					state = RH_REFUSED;
-					status("the spectator relay " + address + " refused the game: " + std::string(d.c_str() + 2), true);
+					// (after the reason, the seconds until the relay may take it, as when it is full:
+					// then again that much later; none, as a wrong key: never)
+					const std::string reason = d.c_str() + 2;
+					const size_t at = 2 + reason.size() + 1;
+					const uint32_t retry = d.size() >= at + 4 ? std::min<uint32_t>(Relay::GetU32(d, at), 3600) : 0;
 					connection->close();
 					connection.reset();
+					if (retry) {
+						lost("the spectator relay " + address + " refused the game for now: " + reason, retry * 1000);
+						return;
+					}
+					state = RH_REFUSED;
+					status("the spectator relay " + address + " refused the game: " + reason, true);
 					return;
 				}
 				else if (kind == 'n' && d.size() >= 6) {

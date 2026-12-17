@@ -263,7 +263,8 @@ namespace {
 		// a mod adds in Environment\climates\*.json (a built-in's file changes its numbers)
 		json climates = json::array();
 		for (int c = 0; c < CLIMATE_COUNT; c++)
-			climates.push_back(ClimateKey(c));
+			if (ClimateIsClass(c))
+				climates.push_back(ClimateKey(c));
 		climates.push_back("auto");
 		if (std::unique_ptr<std::vector<std::string>> files(ListFiles("Environment\\climates")); files)
 			for (const std::string& f : *files)
@@ -894,8 +895,8 @@ bool Describe(const std::string& map, const std::string& png, json& out, std::st
 		if (MapFolder::IsMapPath(map))
 			MapFolder::ApplyEnvironmentDefaults(map, es);
 		MapFolder::ResolveMapEnvironment(map, es);
-		const ClimateProfile derived = ServerEnvironment::MapClimate(server, es.latitude, CLIMATE_AUTO);
-		const ClimateProfile played = es.climate == CLIMATE_CLASSIC ? ClimateProfile() : ServerEnvironment::MapClimate(server, es.latitude, es.climate);
+		const ClimateProfile derived = ServerEnvironment::MapClimate(server, es.latitude, CLIMATE_AUTO, es.warmCurrent);
+		const ClimateProfile played = es.climate == CLIMATE_CLASSIC ? ClimateProfile() : ServerEnvironment::MapClimate(server, es.latitude, es.climate, es.warmCurrent);
 		const ClimateInputs& in = derived.inputs;
 		json seasons = json::object();
 		static const char* keys[4] = { "spring", "summer", "autumn", "winter" };
@@ -906,9 +907,13 @@ bool Describe(const std::string& map, const std::string& png, json& out, std::st
 			{ "derivedMountain", derived.mountain }, { "played", ClimateKey(played.cls) }, { "description", derived.describe() },
 			{ "inputs", { { "seaShare", in.seaShare }, { "waterShare", in.waterShare }, { "forest", in.forest }, { "trees", in.trees },
 				{ "desertShare", in.desertShare }, { "snowShare", in.snowShare }, { "reliefM", in.reliefM }, { "meanHeightM", in.meanHeightM },
-				{ "steepShare", in.steepShare }, { "riverFromEdge", in.riverFromEdge } } },
+				{ "steepShare", in.steepShare }, { "riverFromEdge", in.riverFromEdge }, { "windFrom", in.windFrom },
+				{ "upwindSea", in.upwindSea }, { "warmCurrent", in.warmCurrent } } },
+			{ "weather", { { "pace", std::vector<float>(played.pace, played.pace + 4) }, { "windiness", std::vector<float>(played.windiness, played.windiness + 4) },
+				{ "windFrom", std::vector<float>(played.windFrom, played.windFrom + 4) }, { "fronts", played.fronts } } },
 			{ "seasons", seasons }, { "annualFloodM", played.annualRiseM }, { "snowmeltM", played.snowmeltM }, { "floodDamp", played.floodDamp },
-			{ "note", "map.json environment.climate: a class key, \"auto\" or none (classic: the game's own seasons); seasons only with the lobby's seasons on" } };
+			{ "note", "map.json environment.climate: a class key or \"auto\" (a wkbai map without one: auto; store the derived key to keep it); "
+				"environment.warmCurrent true: a warm sea current off the coast; seasons only with the lobby's seasons on" } };
 	}
 	return true;
 }

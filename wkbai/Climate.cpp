@@ -21,10 +21,11 @@ namespace {
 	std::string Lower(std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; }
 	bool Has(const std::string& lower, const char* what) { return lower.find(what) != std::string::npos; }
 
+	// (10 is CLIMATE_AUTO, no class: its names)
 	const char* NAMES[CLIMATE_COUNT] = { "Classic", "Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert",
-		"River oasis", "Monsoon", "Tropical rainforest", "Subarctic" };
+		"River oasis", "Monsoon", "Tropical rainforest", "Subarctic", "From the map", "Maritime subarctic" };
 	const char* KEYS[CLIMATE_COUNT] = { "classic", "oceanic", "continental", "mediterranean", "steppe", "desert",
-		"river oasis", "monsoon", "rainforest", "subarctic" };
+		"river oasis", "monsoon", "rainforest", "subarctic", "auto", "maritime subarctic" };
 
 	struct Base {
 		float share[4];
@@ -79,9 +80,37 @@ namespace {
 		{ { 0.15f, 0.15f, 0.15f, 0.55f }, -1, { 0, 13, 0, -18 }, 32,
 		  { { 3, 3, 1, 0.2f, 0.1f, 1.5f, 2, 0.5f, 0, 0 }, { 4, 3, 2, 0.5f, 1, 1.2f, 0.2f, 0, 0.3f, 0 },
 		    { 2, 4, 2.5f, 0.8f, 0.1f, 2, 1.5f, 0.3f, 0, 0 }, { 3, 2.5f, 0, 0, 0, 1.2f, 4, 2, 0, 0 } }, 1, 0, 1.5f },
+		// (10: CLIMATE_AUTO, no class; the oceanic's numbers, never used)
+		{ { 0.25f, 0.25f, 0.25f, 0.25f }, -1, { 9, 16, 10, 4 }, 34,
+		  { { 3, 4, 4, 1.2f, 0.5f, 2, 0.3f, 0, 0, 0 }, { 4, 4, 2.5f, 0.6f, 0.8f, 0.8f, 0, 0, 0.4f, 0.2f },
+		    { 2, 4, 4, 2, 0.6f, 3, 0.1f, 0, 0, 0 }, { 2, 4, 3.5f, 1.2f, 0.2f, 2.5f, 1.2f, 0.3f, 0, 0 } }, 1, 0, 0.3f },
+		// maritime subarctic (Reykjavik, Torshavn, northern Norway's coast): cool summers, winters about
+		// 0 C (rain, sleet and snow by turns), overcast, wet and windy all year, the weather changing by
+		// the hour; the sea already in its numbers (DeriveClimate doesn't mild it again)
+		{ { 0.2f, 0.2f, 0.25f, 0.35f }, -1, { 2, 10.5f, 5, 0.5f }, 24,
+		  { { 2, 4, 3.5f, 1.2f, 0.1f, 2, 1, 0.3f, 0, 0 }, { 3, 4, 3, 0.8f, 0.2f, 2.5f, 0, 0, 0, 0 },
+		    { 1.5f, 4, 4, 2, 0.2f, 2, 0.6f, 0.3f, 0, 0 }, { 1.5f, 3.5f, 4, 2, 0.3f, 1.5f, 2.5f, 1.2f, 0, 0 } }, 1, 0, 0.5f },
+	};
+	// the weather's dynamics by class (ClimateProfile::pace, windiness, fronts), the share of the
+	// rain that comes as showers, and the gales' weights by season
+	struct Dynamics { float pace[4], windy[4], fronts, showers, gale[4]; };
+	const Dynamics DYNAMICS[CLIMATE_COUNT] = {
+		{ { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, 0.0f, 0.0f, { 0, 0, 0, 0 } },                                          // classic (unused)
+		{ { 0.5f, 0.6f, 0.5f, 0.45f }, { 1.2f, 1.0f, 1.25f, 1.4f }, 0.75f, 0.45f, { 0.4f, 0.1f, 0.6f, 0.9f } },     // oceanic
+		{ { 0.9f, 1.0f, 1.0f, 2.2f }, { 1.0f, 0.85f, 0.95f, 1.0f }, 0.45f, 0.35f, { 0.15f, 0.05f, 0.2f, 0.25f } },  // continental
+		{ { 0.9f, 1.8f, 0.8f, 0.7f }, { 1.0f, 0.9f, 0.95f, 1.1f }, 0.5f, 0.35f, { 0.1f, 0.02f, 0.15f, 0.3f } },     // Mediterranean
+		{ { 1.0f, 1.6f, 1.2f, 2.0f }, { 1.2f, 1.0f, 1.1f, 1.2f }, 0.35f, 0.4f, { 0.3f, 0.1f, 0.25f, 0.3f } },       // steppe
+		{ { 2.2f, 2.8f, 2.2f, 2.0f }, { 1.0f, 1.0f, 0.9f, 0.9f }, 0.2f, 0.3f, { 0.2f, 0.15f, 0.2f, 0.2f } },        // hot desert (dust gales)
+		{ { 2.2f, 2.8f, 2.2f, 2.0f }, { 0.8f, 0.8f, 0.8f, 0.8f }, 0.2f, 0.3f, { 0.2f, 0.15f, 0.2f, 0.2f } },        // river oasis
+		{ { 1.0f, 1.6f, 1.2f, 1.0f }, { 1.0f, 0.8f, 1.2f, 1.0f }, 0.3f, 0.4f, { 0, 0.1f, 0.3f, 0 } },               // monsoon
+		{ { 0.6f, 0.7f, 0.6f, 0.6f }, { 0.6f, 0.6f, 0.6f, 0.6f }, 0.2f, 0.5f, { 0, 0.05f, 0.05f, 0 } },             // rainforest
+		{ { 0.8f, 0.8f, 0.8f, 1.6f }, { 1.0f, 0.9f, 1.1f, 1.1f }, 0.5f, 0.35f, { 0.2f, 0.1f, 0.3f, 0.4f } },        // subarctic
+		{ { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, 0.5f, 0.4f, { 0, 0, 0, 0 } },                                          // (auto: none)
+		{ { 0.3f, 0.35f, 0.3f, 0.25f }, { 1.5f, 1.25f, 1.6f, 1.8f }, 0.85f, 0.5f, { 0.8f, 0.3f, 1.0f, 1.4f } },      // maritime subarctic
 	};
 	const char* SEASON_KEYS[4] = { "spring", "summer", "autumn", "winter" };
-	const char* WEATHER_KEYS[WEATHER_COUNT] = { "clear", "cloudy", "rain", "heavy rain", "thunderstorm", "fog", "snow", "blizzard", "heatwave", "drought" };
+	const char* WEATHER_KEYS[WEATHER_COUNT] = { "clear", "cloudy", "rain", "heavy rain", "thunderstorm", "fog", "snow", "blizzard", "heatwave", "drought",
+		"showers", "sleet", "gale" };
 
 	float WinterCentredAnchor(const float share[4]) { return Frac(0.875f + share[3] * 0.5f); }
 
@@ -114,6 +143,9 @@ namespace {
 		};
 		const bool shares = four("share", p.share);
 		four("meanC", p.meanC);
+		four("pace", p.pace);
+		four("windiness", p.windiness);
+		p.fronts = std::clamp(j.value("fronts", p.fronts), 0.0f, 1.0f);
 		if (j.contains("anchor") && j["anchor"].is_number())
 			p.anchor = Frac(j["anchor"].get<float>());
 		else if (shares)
@@ -140,8 +172,8 @@ namespace {
 	}
 }
 
-const char* ClimateName(int cls) { return cls >= 0 && cls < CLIMATE_COUNT ? NAMES[cls] : cls == CLIMATE_AUTO ? "From the map" : "The map's"; }
-const char* ClimateKey(int cls) { return cls >= 0 && cls < CLIMATE_COUNT ? KEYS[cls] : cls == CLIMATE_AUTO ? "auto" : "map"; }
+const char* ClimateName(int cls) { return cls >= 0 && cls < CLIMATE_COUNT ? NAMES[cls] : "The map's"; }
+const char* ClimateKey(int cls) { return cls >= 0 && cls < CLIMATE_COUNT ? KEYS[cls] : "map"; }
 
 int ClimateFromKey(const std::string& key)
 {
@@ -159,8 +191,10 @@ int ClimateFromKey(const std::string& key)
 		return CLIMATE_RIVER_OASIS;
 	if (k == "tropical rainforest" || k == "tropical")
 		return CLIMATE_RAINFOREST;
+	if (k == "maritime" || k == "subpolar oceanic" || k == "subarctic maritime" || k == "maritimesubarctic")
+		return CLIMATE_MARITIME_SUBARCTIC;
 	for (int c = 0; c < CLIMATE_COUNT; c++)
-		if (k == KEYS[c] || k == Lower(NAMES[c]))
+		if (ClimateIsClass(c) && (k == KEYS[c] || k == Lower(NAMES[c])))
 			return c;
 	return -1;
 }
@@ -179,7 +213,8 @@ const char* ClimateSeasonName(int cls, int season)
 ClimateProfile ClimateBase(int cls)
 {
 	ClimateProfile p;
-	cls = std::clamp(cls, 0, CLIMATE_COUNT - 1);
+	if (!ClimateIsClass(cls))
+		cls = CLIMATE_CLASSIC;
 	const Base& b = BASES[cls];
 	p.cls = cls;
 	memcpy(p.share, b.share, sizeof(p.share));
@@ -190,16 +225,59 @@ ClimateProfile ClimateBase(int cls)
 	p.rainFlood = b.rainFlood;
 	p.annualRiseM = b.annualRiseM;
 	p.snowmeltM = b.snowmeltM;
-	if (cls != CLIMATE_CLASSIC)
+	if (cls != CLIMATE_CLASSIC) {
+		// the dynamics: the spells' pace, the wind, the fronts; part of the rain as showers, the gales
+		const Dynamics& d = DYNAMICS[cls];
+		for (int s = 0; s < 4; s++) {
+			p.pace[s] = d.pace[s];
+			p.windiness[s] = d.windy[s];
+			float* w = p.weights[s];
+			w[WEATHER_SHOWERS] = w[WEATHER_RAIN] * d.showers;
+			w[WEATHER_RAIN] -= w[WEATHER_SHOWERS];
+			w[WEATHER_GALE] = d.gale[s];
+		}
+		p.fronts = d.fronts;
 		ApplyDataFile(cls, p);
+	}
 	return p;
 }
 
-ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float, float>>& trees, float latitude)
+float ClimateInputs::maritime() const
+{
+	return std::max(seaShare, 0.6f * upwindSea);
+}
+
+float ClimateWindFrom(float latitude)
+{
+	const float a = std::fabs(latitude);
+	const bool south = latitude < 0.0f;
+	const float trade = south ? 135.0f : 45.0f, west = south ? 285.0f : 250.0f, polar = south ? 115.0f : 65.0f;
+	// (the shorter way round between two bearings, eased)
+	auto blend = [](float from, float to, float t) {
+		t = t * t * (3.0f - 2.0f * t);
+		float d = to - from;
+		d -= 360.0f * std::floor((d + 180.0f) / 360.0f);
+		const float b = from + d * t;
+		return b - 360.0f * std::floor(b / 360.0f);
+	};
+	if (a <= 25.0f)
+		return trade;
+	if (a < 35.0f)
+		return blend(trade, west, (a - 25.0f) / 10.0f);
+	if (a <= 63.0f)
+		return west;
+	if (a < 73.0f)
+		return blend(west, polar, (a - 63.0f) / 10.0f);
+	return polar;
+}
+
+ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float, float>>& trees, float latitude, bool warmCurrent)
 {
 	ClimateInputs in;
 	in.latitude = latitude;
 	in.trees = (int)trees.size();
+	in.windFrom = ClimateWindFrom(latitude);
+	in.warmCurrent = warmCurrent;
 	if (!t)
 		return in;
 	const auto [w, h] = t->getNumPlayableTiles();
@@ -207,6 +285,11 @@ ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float
 		return in;
 	std::vector<uint8_t> sea = t->seaTiles.size() == (size_t)w * h ? t->seaTiles : OpenSeaTiles(const_cast<Terrain*>(t));
 	int water = 0, seaCount = 0, land = 0, desert = 0, snow = 0, steep = 0;
+	// the upwind part: each tile's place along the way the wind comes from (0 the middle, 1 the
+	// upwind edge; east +x, north +z as Wind.h), its sea weighted by it
+	const float fa = in.windFrom * 3.14159265f / 180.0f, fx = dm::sin(fa), fz = dm::cos(fa);
+	const float reach = std::max(0.5f * w * std::fabs(fx) + 0.5f * h * std::fabs(fz), 1.0f);
+	double upWeight = 0.0, upSea = 0.0;
 	float lowestWater = 1e30f;
 	std::vector<float> heights;
 	heights.reserve((size_t)w * h);
@@ -217,6 +300,11 @@ ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float
 			if (!tile)
 				continue;
 			const bool isSea = (size_t)z * w + x < sea.size() && sea[(size_t)z * w + x];
+			if (const float u = ((x + 0.5f - 0.5f * w) * fx + (z + 0.5f - 0.5f * h) * fz) / reach; u > 0.0f) {
+				upWeight += u;
+				if (isSea && tile->fullOfWater)
+					upSea += u;
+			}
 			if (tile->fullOfWater) {
 				water++;
 				seaCount += isSea;
@@ -244,6 +332,7 @@ ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float
 	const int all = std::max(1, w * h);
 	in.seaShare = (float)seaCount / all;
 	in.waterShare = (float)water / all;
+	in.upwindSea = upWeight > 0.0 ? (float)(upSea / upWeight) : 0.0f;
 	if (land > 0) {
 		in.desertShare = (float)desert / land;
 		in.snowShare = (float)snow / land;
@@ -281,7 +370,9 @@ ClimateInputs MeasureClimate(const Terrain* t, const std::vector<std::pair<float
 int ClimateClassFor(const ClimateInputs& in, bool* mountain)
 {
 	const float lat = std::fabs(in.latitude);
-	const float sea = in.seaShare, d = in.desertShare, snow = in.snowShare, f = in.forest;
+	const float d = in.desertShare, snow = in.snowShare, f = in.forest;
+	// (the sea as the climate feels it: the upwind sea counts; a warm current makes a coast of it)
+	const float sea = in.warmCurrent ? std::max(in.maritime(), 0.25f) : in.maritime();
 	int c;
 	if (lat < 10.0f)
 		c = d > 0.4f ? CLIMATE_DESERT : CLIMATE_RAINFOREST;
@@ -300,8 +391,12 @@ int ClimateClassFor(const ClimateInputs& in, bool* mountain)
 		else if (d > 0.25f && sea < 0.05f) c = CLIMATE_STEPPE;
 		else c = CLIMATE_OCEANIC;
 	}
-	else
-		c = sea >= 0.2f && snow < 0.1f && lat < 64.0f ? CLIMATE_OCEANIC : CLIMATE_SUBARCTIC;
+	else {
+		// the far north: oceanic below 64 on a coast without snow; a maritime subarctic on the
+		// coasts further north or with some snow (Iceland, the Faroes, the fjords); inland subarctic
+		const bool maritime = sea >= 0.2f;
+		c = maritime && snow < 0.1f && lat < 64.0f ? CLIMATE_OCEANIC : maritime && snow < 0.35f ? CLIMATE_MARITIME_SUBARCTIC : CLIMATE_SUBARCTIC;
+	}
 	// a dry land with a river from beyond the map: the annual flood
 	if ((c == CLIMATE_DESERT || c == CLIMATE_STEPPE) && in.riverFromEdge && in.waterShare - sea > 0.02f)
 		c = CLIMATE_RIVER_OASIS;
@@ -314,13 +409,15 @@ ClimateProfile DeriveClimate(const ClimateInputs& in, int forced)
 {
 	bool mountain = false;
 	int cls = ClimateClassFor(in, &mountain);
-	if (forced >= 0 && forced < CLIMATE_COUNT)
+	if (ClimateIsClass(forced))
 		cls = forced;
 	ClimateProfile p = ClimateBase(cls);
 	p.inputs = in;
 	if (cls == CLIMATE_CLASSIC)
 		return p;
-	const float o = std::clamp(in.seaShare / 0.25f, 0.0f, 1.0f);
+	// (the upwind sea counts as the sea; a warm current half a coast more)
+	const float o = std::clamp(in.maritime() / 0.25f + (in.warmCurrent ? 0.5f : 0.0f), 0.0f, 1.0f);
+	const bool builtInSea = cls == CLIMATE_MARITIME_SUBARCTIC;
 	const float f = std::clamp(in.forest, 0.0f, 1.0f);
 	const float d = std::clamp(in.desertShare, 0.0f, 1.0f);
 	// the sea: milder (the seasons nearer the year's mean), foggier
@@ -331,11 +428,29 @@ ClimateProfile DeriveClimate(const ClimateInputs& in, int forced)
 	}
 	mean = total > 0.0f ? mean / total : 11.0f;
 	for (int s = 0; s < 4; s++)
-		p.meanC[s] = mean + (p.meanC[s] - mean) * (1.0f - 0.4f * o) - 0.0065f * in.meanHeightM;
+		p.meanC[s] = mean + (p.meanC[s] - mean) * (builtInSea ? 1.0f : 1.0f - 0.4f * o) - 0.0065f * in.meanHeightM;
+	// a warm current (the Gulf Stream's): milder autumns and winters, more so the further north
+	if (in.warmCurrent && std::fabs(in.latitude) > 40.0f) {
+		const float k = std::clamp((std::fabs(in.latitude) - 40.0f) / 20.0f, 0.0f, 1.0f);
+		p.meanC[0] += 1.0f * k;
+		p.meanC[2] += 1.5f * k;
+		p.meanC[3] += 3.0f * k;
+	}
+	// the wind: from where the latitude has it prevail (the monsoon's dry season the trade wind,
+	// its wet season the onshore wind from the other side); windier by the sea; the weather more
+	// changeable by the sea
+	for (int s = 0; s < 4; s++) {
+		p.windFrom[s] = in.windFrom;
+		p.windiness[s] *= 1.0f + 0.25f * o;
+		if (!builtInSea)
+			p.pace[s] *= 1.0f - 0.25f * o;
+	}
+	if (cls == CLIMATE_MONSOON)
+		p.windFrom[2] = in.latitude < 0.0f ? 315.0f : 225.0f;
 	for (int s = 0; s < 4; s++) {
 		float* w = p.weights[s];
 		w[WEATHER_FOG] *= (1.0f + o) * (1.0f + 0.5f * f);
-		for (int k : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM })
+		for (int k : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS })
 			w[k] *= (1.0f + 0.2f * f) * (1.0f - 0.6f * d);
 		w[WEATHER_SNOW] *= 1.0f - 0.6f * d;
 		w[WEATHER_CLEAR] *= 1.0f + d;
@@ -454,11 +569,20 @@ std::string ClimateProfile::toText() const
 	for (float v : meanC) o << ' ' << v;
 	o << ' ' << maxC << ' ' << rainFlood << ' ' << floodDamp << ' ' << annualRiseM << ' ' << annualStart << ' ' << annualPeak << ' ' << annualEnd << ' ' << snowmeltM;
 	for (int s = 0; s < 4; s++)
-		for (int w = 0; w < WEATHER_COUNT; w++)
+		for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 			o << ' ' << weights[s][w];
 	const ClimateInputs& i = inputs;
 	o << ' ' << i.latitude << ' ' << i.seaShare << ' ' << i.waterShare << ' ' << i.forest << ' ' << i.desertShare << ' ' << i.snowShare << ' '
 		<< i.reliefM << ' ' << i.meanHeightM << ' ' << i.steepShare << ' ' << (i.riverFromEdge ? 1 : 0) << ' ' << i.trees;
+	// (the weather's dynamics after it: a save from before them reads without, ClimateBase's then)
+	o << " dyn";
+	for (int s = 0; s < 4; s++)
+		o << ' ' << pace[s] << ' ' << windiness[s] << ' ' << windFrom[s];
+	o << ' ' << fronts;
+	for (int s = 0; s < 4; s++)
+		for (int w = WEATHER_CLASSIC_COUNT; w < WEATHER_COUNT; w++)
+			o << ' ' << weights[s][w];
+	o << ' ' << i.windFrom << ' ' << i.upwindSea << ' ' << (i.warmCurrent ? 1 : 0);
 	return o.str();
 }
 
@@ -473,16 +597,201 @@ bool ClimateProfile::fromText(const std::string& line)
 	for (float& v : p.meanC) l >> v;
 	l >> p.maxC >> p.rainFlood >> p.floodDamp >> p.annualRiseM >> p.annualStart >> p.annualPeak >> p.annualEnd >> p.snowmeltM;
 	for (int s = 0; s < 4; s++)
-		for (int w = 0; w < WEATHER_COUNT; w++)
+		for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 			l >> p.weights[s][w];
 	ClimateInputs& i = p.inputs;
 	l >> i.latitude >> i.seaShare >> i.waterShare >> i.forest >> i.desertShare >> i.snowShare >> i.reliefM >> i.meanHeightM >> i.steepShare >> river >> i.trees;
-	if (l.fail() || p.cls < 0 || p.cls >= CLIMATE_COUNT)
+	if (l.fail() || !ClimateIsClass(p.cls))
 		return false;
 	p.mountain = m != 0;
 	i.riverFromEdge = river != 0;
+	std::string tag;
+	if (l >> tag && tag == "dyn") {
+		int warm = 0;
+		for (int s = 0; s < 4; s++)
+			l >> p.pace[s] >> p.windiness[s] >> p.windFrom[s];
+		l >> p.fronts;
+		for (int s = 0; s < 4; s++)
+			for (int w = WEATHER_CLASSIC_COUNT; w < WEATHER_COUNT; w++)
+				l >> p.weights[s][w];
+		l >> i.windFrom >> i.upwindSea >> warm;
+		i.warmCurrent = warm != 0;
+		if (l.fail())
+			return false;
+	}
+	else {
+		// (a save from before the dynamics: the class's own, the rain as it was, no gales; the wind
+		// by the latitude)
+		const ClimateProfile b = ClimateBase(p.cls);
+		for (int s = 0; s < 4; s++) {
+			p.pace[s] = b.pace[s];
+			p.windiness[s] = b.windiness[s];
+			p.windFrom[s] = ClimateWindFrom(i.latitude);
+		}
+		p.fronts = b.fronts;
+		i.windFrom = ClimateWindFrom(i.latitude);
+	}
+
 	*this = p;
 	return true;
+}
+
+int ClimateWeatherFromKey(const std::string& key)
+{
+	std::string k = Lower(key);
+	for (char& c : k)
+		if (c == '_' || c == '-')
+			c = ' ';
+	if (k == "heavyrain")
+		k = "heavy rain";
+	for (int w = 0; w < WEATHER_COUNT; w++)
+		if (k == WEATHER_KEYS[w])
+			return w;
+	return -1;
+}
+
+int ClimateChainState(int w)
+{
+	return w == WEATHER_SNOW || w == WEATHER_SLEET ? WEATHER_RAIN : w == WEATHER_BLIZZARD ? WEATHER_HEAVY_RAIN : w;
+}
+
+namespace {
+	// how near two weathers are (one spell to the next; symmetric): the rain's kinds to each
+	// other, clouds before and after everything, heat to a thunderstorm and drought, showers to
+	// clearing; fog and gales seldom meet
+	float Nearness(int a, int b)
+	{
+		enum { C = WEATHER_CLEAR, O = WEATHER_CLOUDY, R = WEATHER_RAIN, H = WEATHER_HEAVY_RAIN, T = WEATHER_THUNDERSTORM,
+			F = WEATHER_FOG, X = WEATHER_HEATWAVE, D = WEATHER_DROUGHT, S = WEATHER_SHOWERS, G = WEATHER_GALE };
+		struct Pair { int a, b; float v; };
+		static const Pair pairs[] = {
+			{ C, O, 1.0f }, { C, R, 0.25f }, { C, H, 0.1f }, { C, T, 0.3f }, { C, F, 0.8f }, { C, X, 1.0f }, { C, D, 0.8f }, { C, S, 0.8f }, { C, G, 0.3f },
+			{ O, R, 1.0f }, { O, H, 0.5f }, { O, T, 0.4f }, { O, F, 0.8f }, { O, X, 0.2f }, { O, D, 0.3f }, { O, S, 0.7f }, { O, G, 0.6f },
+			{ R, H, 1.0f }, { R, T, 0.4f }, { R, F, 0.5f }, { R, X, 0.05f }, { R, D, 0.05f }, { R, S, 1.0f }, { R, G, 0.7f },
+			{ H, T, 0.6f }, { H, F, 0.2f }, { H, X, 0.05f }, { H, D, 0.05f }, { H, S, 0.8f }, { H, G, 1.0f },
+			{ T, F, 0.2f }, { T, X, 1.0f }, { T, D, 0.3f }, { T, S, 0.8f }, { T, G, 0.6f },
+			{ F, X, 0.1f }, { F, D, 0.1f }, { F, S, 0.2f }, { F, G, 0.05f },
+			{ X, D, 1.0f }, { X, S, 0.2f }, { X, G, 0.1f },
+			{ D, S, 0.1f }, { D, G, 0.4f },
+			{ S, G, 0.6f },
+		};
+		if (a == b) // (another spell of the same: the calm ones more readily than the storms)
+			return a == C || a == O || a == F || a == D || a == X ? 0.5f : 0.2f;
+		for (const Pair& p : pairs)
+			if ((p.a == a && p.b == b) || (p.a == b && p.b == a))
+				return p.v;
+		return 0.05f;
+	}
+}
+
+void ClimateWeatherChain(const float weightsIn[WEATHER_COUNT], float fronts, float P[WEATHER_COUNT][WEATHER_COUNT])
+{
+	constexpr int N = WEATHER_COUNT;
+	// the chain's states: snow and sleet with the rain, the blizzard with the heavy rain
+	double w[N] = {}, total = 0.0;
+	for (int i = 0; i < N; i++) {
+		w[ClimateChainState(i)] += std::max(weightsIn[i], 0.0f);
+		total += std::max(weightsIn[i], 0.0f);
+	}
+	for (int i = 0; i < N; i++)
+		for (int j = 0; j < N; j++)
+			P[i][j] = 0.0f;
+	if (total <= 0.0)
+		return;
+	for (double& v : w)
+		v /= total;
+	// a symmetric flow M[i][j] = s_i w_i A_ij s_j w_j whose rows sum to w_i (so the chain stays in
+	// each weather w_i of the time): s by symmetric scaling (Sinkhorn's), in doubles, a fixed count
+	double A[N][N], s[N];
+	for (int i = 0; i < N; i++) {
+		s[i] = 1.0;
+		for (int j = 0; j < N; j++)
+			A[i][j] = Nearness(i, j);
+	}
+	for (int it = 0; it < 200; it++)
+		for (int i = 0; i < N; i++) {
+			if (w[i] <= 0.0)
+				continue;
+			double r = 0.0;
+			for (int j = 0; j < N; j++)
+				r += A[i][j] * s[j] * w[j];
+			r *= s[i];
+			if (r > 0.0)
+				s[i] /= std::sqrt(r);
+		}
+	double M[N][N];
+	for (int i = 0; i < N; i++)
+		for (int j = 0; j < N; j++)
+			M[i][j] = s[i] * w[i] * A[i][j] * s[j] * w[j];
+	// the fronts: a circulation along clear, clouding over, rain, showers, clearing (and heat
+	// breaking in a thunderstorm, then clearing): added one way and taken the other, every
+	// weather's in and out flows stay equal, so the shares stay theirs
+	auto cycle = [&](std::initializer_list<int> order, float strength) {
+		const std::vector<int> c(order);
+		double least = 1e30;
+		for (size_t k = 0; k < c.size(); k++) {
+			const int a = c[k], b = c[(k + 1) % c.size()];
+			if (w[a] <= 0.0)
+				return;
+			least = std::min(least, std::min(M[a][b], M[b][a]));
+		}
+		const double f = 0.9 * strength * least;
+		for (size_t k = 0; k < c.size(); k++) {
+			const int a = c[k], b = c[(k + 1) % c.size()];
+			M[a][b] += f;
+			M[b][a] -= f;
+		}
+	};
+	cycle({ WEATHER_CLEAR, WEATHER_CLOUDY, WEATHER_RAIN, WEATHER_SHOWERS }, std::clamp(fronts, 0.0f, 1.0f));
+	cycle({ WEATHER_HEATWAVE, WEATHER_THUNDERSTORM, WEATHER_CLEAR }, 0.6f);
+	for (int i = 0; i < N; i++) {
+		double row = 0.0;
+		for (int j = 0; j < N; j++)
+			row += std::max(M[i][j], 0.0);
+		for (int j = 0; j < N; j++)
+			P[i][j] = w[i] > 0.0 && row > 0.0 ? (float)(std::max(M[i][j], 0.0) / row) : (float)w[j];
+	}
+}
+
+int ClimateDrawWeather(const float row[WEATHER_COUNT], float r)
+{
+	float total = 0.0f;
+	for (int w = 0; w < WEATHER_COUNT; w++)
+		total += row[w];
+	if (total <= 0.0f)
+		return WEATHER_CLEAR;
+	r *= total;
+	int last = WEATHER_CLEAR;
+	for (int w = 0; w < WEATHER_COUNT; w++) {
+		if (row[w] <= 0.0f)
+			continue;
+		last = w;
+		if (r < row[w])
+			return w;
+		r -= row[w];
+	}
+	return last;
+}
+
+int ClimatePrecipitation(int state, float T, int previous)
+{
+	// (a little hysteresis: the kind falling now holds on half a degree past its line)
+	const bool wasSnow = previous == WEATHER_SNOW || previous == WEATHER_BLIZZARD;
+	const bool wasSleet = previous == WEATHER_SLEET;
+	const float snowLine = wasSnow ? 0.5f : 0.0f, rainLine = wasSleet || wasSnow ? 2.5f : 2.0f;
+	switch (state) {
+	case WEATHER_RAIN:
+	case WEATHER_SNOW:
+	case WEATHER_SLEET:
+		return T <= snowLine ? WEATHER_SNOW : T <= rainLine ? WEATHER_SLEET : WEATHER_RAIN;
+	case WEATHER_HEAVY_RAIN:
+	case WEATHER_BLIZZARD:
+		return T <= snowLine ? WEATHER_BLIZZARD : T <= rainLine ? WEATHER_SLEET : WEATHER_HEAVY_RAIN;
+	case WEATHER_SHOWERS:
+		return T <= snowLine ? WEATHER_SNOW : WEATHER_SHOWERS; // (snow showers fall as snow)
+	default:
+		return state;
+	}
 }
 
 bool OriginalMapLatitude(const std::string& mapPath, float& latitude)

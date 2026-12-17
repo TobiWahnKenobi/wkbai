@@ -36,6 +36,17 @@ int InputModState();
 void SetRenderer(IRenderer *gfx);
 // Native handle of the game window (HWND on Windows, nullptr elsewhere)
 void *WndGetNativeWindowHandle();
+// The game window's native handles for a Vulkan or Direct3D surface: Windows its HWND; X11 the
+// Display* and the window's number; Wayland the wl_display* and wl_surface*; macOS an NSView with
+// a Metal layer (SDL's Metal view). Those of other systems stay null.
+struct WndNativeHandles {
+	void* hwnd = nullptr;
+	void* display = nullptr; // X11 Display* or Wayland wl_display*
+	unsigned long x11Window = 0;
+	void* waylandSurface = nullptr;
+	void* nsView = nullptr;
+};
+WndNativeHandles WndGetNativeHandles();
 
 struct WndCursor;
 

@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory ("imgui")
 
 find_package (BZip2 REQUIRED)
+find_package (Threads REQUIRED)
 find_package (SDL3 CONFIG REQUIRED)
 find_package (nlohmann_json CONFIG REQUIRED)
 find_package(OpenAL CONFIG REQUIRED)
@@ -54,11 +55,9 @@ FetchContent_MakeAvailable(tracy)
 # interface of the renderer, with only the Direct3D 12 and Vulkan backends.
 # Not in vcpkg, so it is fetched at a pinned commit. To reuse a local clone, configure with
 # -DFETCHCONTENT_SOURCE_DIR_DILIGENTCORE=<path>.
-# The renderer only gets its window from Win32 so far (the old OpenGL renderer, the only one
-# for other systems, was removed).
-if(NOT WIN32)
-  message(FATAL_ERROR "wkbai currently builds on Windows only: the Diligent renderer needs a Linux (X11/Wayland) window path first.")
-endif()
+# Direct3D 12 on Windows only; Vulkan everywhere (on macOS through MoltenVK). Outside Windows the
+# renderer gets its window from SDL (X11 or Wayland, Cocoa); the null renderer ("renderer": "null")
+# draws nothing on any system.
 set(DILIGENT_NO_DIRECT3D11 ON CACHE BOOL "" FORCE)
 set(DILIGENT_NO_OPENGL ON CACHE BOOL "" FORCE)
 set(DILIGENT_NO_METAL ON CACHE BOOL "" FORCE)
@@ -103,10 +102,16 @@ add_executable (wkbai "wkbre2.cpp" "wkbre2.h" "file.cpp" "file.h" "lzrw3.c" "lzr
 "gameset/ArmyCreationSchedule.h" "gameset/ArmyCreationSchedule.cpp" "gameset/WorkOrder.h" "gameset/WorkOrder.cpp" "common.cpp" "gameset/Commission.h" "gameset/Commission.cpp"
 "FormationController.h" "FormationController.cpp" "StampdownPlan.h" "StampdownPlan.cpp" "BreakpointManager.h" "BreakpointManager.cpp" "interface/QuickSkirmishMenu.h" "interface/QuickSkirmishMenu.cpp" "interface/ModMenu.h" "interface/ModMenu.cpp" "interface/MapEditor.cpp" "interface/MapEditorState.h" "interface/MapEditorAuthor.cpp" "interface/FogOfWar.h" "interface/FogOfWar.cpp"
 "Climate.h" "Climate.cpp" "platform.cpp" "gfx/TerrainSpriteContainer.cpp" "gfx/TerrainSpriteContainer.h" "gfx/TerrainSpriteRenderer.h" "gfx/TerrainSpriteRenderer.cpp" "util/FrameStats.h" "util/FrameStats.cpp" "util/ScriptProfile.h" "util/ScriptProfile.cpp" "util/LoadingProgress.h" "util/LoadingProgress.cpp" "WaterDesign.h" "WaterDesign.cpp" "MapWater.h" "MapWater.cpp" "MapWaterTest.cpp" "MapFolder.h" "MapFolder.cpp" "NetMaps.h" "NetMaps.cpp" "Wind.h" "Wind.cpp" "Tide.h" "Tide.cpp" "TideTest.cpp" "WindWaves.h" "WindWaves.cpp" "MapAuthoring.h" "MapAuthoring.cpp" "MapTerrain.h" "MapTerrain.cpp" "DiagonalCliffsTest.cpp" "MapTerrainTest.cpp" "MapMaterials.h" "MapMaterials.cpp" "MapMaterialsTest.cpp" "TiltedWaterTest.cpp" "MapWaterObjectsTest.cpp" "MapObjects.h" "MapObjects.cpp" "MapObjectsTest.cpp" "MapChecks.h" "MapChecks.cpp" "MapRegion.h" "MapChecksTest.cpp" "MapReferenceTest.cpp" "Environment.h" "Environment.cpp" "ServerEnvironment.h" "ServerEnvironment.cpp" "PeasantLodging.h" "PeasantLodging.cpp" "UnitHistory.h" "UnitHistory.cpp" "IntensityMaps.h" "IntensityMaps.cpp" "ServerChronicle.h" "ServerChronicle.cpp" "interface/EnvironmentView.h" "interface/EnvironmentView.cpp" "gfx/renderer_diligent.cpp" "gfx/renderer_diligent.h" "gfx/GpuProfiler.h" "gfx/GpuProfiler.cpp" "gfx/ShaderCache.h" "gfx/ShaderCache.cpp" "gfx/ShaderCacheTest.cpp"
-"gfx/DiligentEnhancedSceneRenderer.h" "gfx/DiligentEnhancedSceneRenderer.cpp" "gfx/DiligentEnhancedTerrainRenderer.h" "gfx/DiligentEnhancedTerrainRenderer.cpp" "gfx/DiligentSkyRenderer.h" "gfx/DiligentSkyRenderer.cpp" "gfx/DiligentPostProcess.h" "gfx/DiligentPostProcess.cpp" "gfx/DiligentFsr3.h" "gfx/DiligentFsr3.cpp" "gfx/DiligentWaterfalls.h" "gfx/DiligentWaterfalls.cpp" "gfx/DiligentClouds.h" "gfx/DiligentClouds.cpp" "gfx/DiligentGI.h" "gfx/DiligentGI.cpp" "gfx/DiligentRayShadows.h" "gfx/DiligentRayShadows.cpp" "gfx/RenderSettings.h" "gfx/RenderSettings.cpp" "gfx/BitmapFont.h" "gfx/BitmapFont.cpp" "interface/FrontEnd.h" "interface/FrontEnd.cpp" "interface/MenuOptions.h" "interface/MenuOptions.cpp" "interface/KeyBindings.h" "interface/KeyBindings.cpp" "ServerSave.cpp" "SaveFile.h" "SaveFile.cpp" "Ministries.h" "Ministries.cpp" "MinistryDepartments.h" "MinistryIntelligence.cpp" "MinistryWar.cpp" "MinistryTactics.cpp" "MinistryDiplomacy.cpp" "MinistryEconomy.cpp" "AIUtil.h" "ServerDiplomacy.cpp" "interface/CampaignProfile.h" "interface/CampaignProfile.cpp" "interface/IntroVideo.h" "interface/IntroVideo.cpp"
+"gfx/DiligentEnhancedSceneRenderer.h" "gfx/DiligentEnhancedSceneRenderer.cpp" "gfx/DiligentEnhancedTerrainRenderer.h" "gfx/DiligentEnhancedTerrainRenderer.cpp" "gfx/DiligentSkyRenderer.h" "gfx/DiligentSkyRenderer.cpp" "gfx/DiligentPostProcess.h" "gfx/DiligentPostProcess.cpp" "gfx/DiligentFsr3.h" "gfx/DiligentFsr3.cpp" "gfx/UpscalerPlugin.h" "gfx/UpscalerPlugin.cpp" "gfx/wkbai_upscaler_plugin.h" "gfx/DiligentWaterfalls.h" "gfx/DiligentWaterfalls.cpp" "gfx/DiligentClouds.h" "gfx/DiligentClouds.cpp" "gfx/DiligentGI.h" "gfx/DiligentGI.cpp" "gfx/DiligentRayShadows.h" "gfx/DiligentRayShadows.cpp" "gfx/RenderSettings.h" "gfx/RenderSettings.cpp" "gfx/GraphicsPresets.h" "gfx/GraphicsPresets.cpp" "gfx/GraphicsPresetsTest.cpp" "interface/PlayerBenchmark.h" "interface/PlayerBenchmark.cpp" "gfx/BitmapFont.h" "gfx/BitmapFont.cpp" "interface/FrontEnd.h" "interface/FrontEnd.cpp" "interface/MenuOptions.h" "interface/MenuOptions.cpp" "interface/KeyBindings.h" "interface/KeyBindings.cpp" "ServerSave.cpp" "SaveFile.h" "SaveFile.cpp" "Ministries.h" "Ministries.cpp" "MinistryDepartments.h" "MinistryIntelligence.cpp" "MinistryWar.cpp" "MinistryTactics.cpp" "MinistryDiplomacy.cpp" "MinistryEconomy.cpp" "AIUtil.h" "ServerDiplomacy.cpp" "interface/CampaignProfile.h" "interface/CampaignProfile.cpp" "interface/IntroVideo.h" "interface/IntroVideo.cpp"
 "gfx/EnhancedTerrainData.h" "gfx/EnhancedTerrainData.cpp"
 "matchmaking/Matchmaking.h" "matchmaking/Matchmaking.cpp" "matchmaking/Services.h" "matchmaking/EnetTransport.h" "matchmaking/EnetTransport.cpp"
 "matchmaking/LocalService.cpp" "matchmaking/NakamaService.cpp" "matchmaking/PluginService.cpp" "matchmaking/HttpClient.h" "matchmaking/HttpClient.cpp" "matchmaking/wkbai_mm_plugin.h")
+# the exe's icon and version (Windows)
+if(NOT WIN32)
+  get_target_property(WKBAI_SOURCES wkbai SOURCES)
+  list(REMOVE_ITEM WKBAI_SOURCES "resources.rc")
+  set_target_properties(wkbai PROPERTIES SOURCES "${WKBAI_SOURCES}")
+endif()
 # test.cpp (every built-in test) and interface/ClientInterface.cpp have outgrown an object
 # file's 65,536 sections (MSVC C1128)
 if(MSVC)
@@ -116,6 +121,11 @@ endif()
 # fused into one operation (MSVC's /fp:precise does not fuse; GCC and Clang do unless told)
 if(NOT MSVC)
   target_compile_options(wkbai PRIVATE -ffp-contract=off)
+endif()
+# Linux and macOS: the Microsoft C runtime's names the code uses (_wfopen, _stricmp, ...), before
+# every C++ file
+if(NOT WIN32)
+  target_compile_options(wkbai PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/util/PosixCompat.h>")
 endif()
 target_link_libraries (wkbai
   imgui
@@ -132,21 +142,28 @@ target_link_libraries (wkbai
   lunasvg::lunasvg
   ${LUA_LIBRARIES}
   Tracy::TracyClient
-  Diligent-GraphicsEngineD3D12-static
   Diligent-GraphicsEngineVk-static
   Diligent-Common
   Diligent-GraphicsTools
   Vulkan::Headers
-  ws2_32
-  bcrypt
-  winmm
-  winhttp
-  iphlpapi
-  mfplat
-  mfreadwrite
-  mfuuid
-  ole32
 )
+if(WIN32)
+  target_link_libraries(wkbai
+    Diligent-GraphicsEngineD3D12-static
+    ws2_32
+    bcrypt
+    winmm
+    winhttp
+    iphlpapi
+    mfplat
+    mfreadwrite
+    mfuuid
+    ole32
+  )
+else()
+  # (the matchmaking plugins: dlopen)
+  target_link_libraries(wkbai ${CMAKE_DL_LIBS} Threads::Threads)
+endif()
 
 # AMD FidelityFX FSR 3.1's upscaler shaders (FidelityFX/: the SDK 1.1.4's passes and the headers
 # they include, MIT licence), embedded in the exe as byte arrays (FidelityFXShaders.inc), each

@@ -256,7 +256,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	// the air's humidity: the weather's, the season's shift, dew from night to mid-morning, the
 	// wet ground; eased like the rest
 	{
-		static const float byWeather[WEATHER_COUNT] = { 0.40f, 0.55f, 0.85f, 0.95f, 0.80f, 1.0f, 0.70f, 0.75f, 0.15f, 0.10f };
+		static const float byWeather[WEATHER_COUNT] = { 0.40f, 0.55f, 0.85f, 0.95f, 0.80f, 1.0f, 0.70f, 0.75f, 0.15f, 0.10f, 0.75f, 0.90f, 0.45f };
 		static const float bySeason[4] = { 0.05f, -0.10f, 0.10f, 0.0f }; // spring, summer, autumn, winter
 		float h = v.weather >= 0 ? byWeather[v.weather] : 0.45f;
 		// while a weather front passes (the volumetric clouds' front, g_cloudFrontArrival below

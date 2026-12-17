@@ -56,7 +56,18 @@ const char* WindCompass(float dirX, float dirZ);
 // The wind's target at a game time (before the server eases its speed towards it): the way it
 // blows (the prevailing direction, veering slowly when the settings let it), its speed and
 // gustiness for the weather (an EnvWeather) now
-WindState WindTarget(const EnvironmentSettings& s, int weather, float time);
+// With a climate (ServerEnvironment, Climate.h) the wind blows by it: from where the climate has
+// it prevail this season (the lobby's "random" spreads 25 degrees about it, not 90), as windy as
+// the climate is, and a front passing turns and gusts it (veer: degrees added to where it comes
+// from, + clockwise; gust: its speed's factor; gustiness: the gustiness' factor), easing back
+// after. A script's wind (ServerEnvironment::scriptWind) holds a direction or a speed.
+struct WindClimate {
+	bool climate = false; // (the climate's part: from, windiness, veer, gust, gustiness)
+	float from = 250.0f, windiness = 1.0f;
+	float veer = 0.0f, gust = 1.0f, gustiness = 1.0f;
+	float scriptFrom = -1.0f, scriptSpeed = -1.0f; // (below 0: none)
+};
+WindState WindTarget(const EnvironmentSettings& s, int weather, float time, const WindClimate* climate = nullptr);
 // the gusts: the speed's factor at a time (seconds, any clock), 1 on average; smooth, from about
 // 0.5 in a lull to 1.6-2.2 in a squall by the gustiness; seed: the game's wind seed
 float WindGust(float time, float gustiness, uint32_t seed);

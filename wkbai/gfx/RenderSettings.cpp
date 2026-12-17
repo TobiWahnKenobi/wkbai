@@ -135,7 +135,7 @@ void RenderSettings::load()
 	bloomIntensity = g_settings.value<float>("bloomIntensity", def.bloomIntensity);
 	antiAliasing = std::clamp(g_settings.value<int>("antiAliasing", def.antiAliasing), 0, 3);
 	upscaling = std::clamp(g_settings.value<int>("upscaling", def.upscaling), 0, 4);
-	upscaler = std::clamp(g_settings.value<int>("upscaler", def.upscaler), 0, 1);
+	upscaler = std::clamp(g_settings.value<int>("upscaler", def.upscaler), 0, 2);
 	sharpness = std::clamp(g_settings.value<float>("sharpness", def.sharpness), 0.0f, 1.0f);
 	displayMode = std::clamp(g_settings.value<int>("displayMode", def.displayMode), 0, 2);
 	anisotropy = std::clamp(g_settings.value<int>("anisotropy", def.anisotropy), 1, 16);

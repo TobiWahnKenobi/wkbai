@@ -43,7 +43,7 @@ The folder you unpacked wkbai into (strictly, the folder wkbai is started from):
 | `HostMods` | mods a multiplayer host sent you, for that game only; wkbai removes them after the game |
 | `chronicles` | timelines you exported as Markdown or web pages ([Export](ui/hud/chronicle.md#export)) |
 | `exported` | models exported for modding ([mods](mechanics/mods.md#replacing-models-and-textures)) |
-| `plugins` | matchmaking plugins, if you have any |
+| `plugins` | matchmaking and upscaler plugins of your own, if you have any (AMD's files for [FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4) go into `plugins\fsr4` in wkbai's folder instead) |
 | `agent` | pictures taken by a program playing through [agent control](options/agent-control.md) |
 | `matchmaking.json` | this computer's id for online matchmaking |
 

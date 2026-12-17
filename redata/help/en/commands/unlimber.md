@@ -12,7 +12,7 @@ order: 10
 
 ## Role
 
-Sets up a packed [Rocket Launcher](../units/rocket-launcher.md) so it can fire again. Set up, it can't move until you [Limber](limber.md) it.
+Sets up a packed [Rocket Launcher](../units/rocket-launcher.md) so it can fire again. Set up, it can't move until you [Limber](limber.md) it; a Move given while it is setting up is dropped, and it stays where it set up.
 
 ## How it works
 

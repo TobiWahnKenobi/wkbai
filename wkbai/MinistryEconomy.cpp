@@ -41,6 +41,8 @@ bool StampdownAllowedByCommand(Server* server, const GameObjBlueprint* blueprint
 namespace Ministry {
 
 namespace {
+	// a float as saved: exactly the same float read back (std::to_string kept 6 decimals)
+	std::string Num(double v) { char b[40]; snprintf(b, sizeof(b), "%.9g", v); return b; }
 	struct Items {
 		const GameSet* of = nullptr;
 		int popLimit = -1, popCount = -1, si = -1, siCap = -1;
@@ -650,19 +652,19 @@ namespace {
 		}
 		void save(const Government& g, std::vector<std::string>& lines) const override {
 			for (const auto& [b, r] : repairing)
-				lines.push_back("repair " + std::to_string(b) + " " + std::to_string(r.first) + " " + std::to_string(r.second));
+				lines.push_back("repair " + std::to_string(b) + " " + std::to_string(r.first) + " " + Num(r.second));
 			if (millWaitSince >= 0.0f || millRestUntil > 0.0f)
-				lines.push_back("mill " + std::to_string(millWaitSince) + " " + std::to_string(millRestUntil) + " "
-					+ std::to_string(g.player() ? g.player()->aiController.reserveBuild[1] : 0.0f));
+				lines.push_back("mill " + Num(millWaitSince) + " " + Num(millRestUntil) + " "
+					+ Num(g.player() ? g.player()->aiController.reserveBuild[1] : 0.0f));
 			if (planWaitSince >= 0.0f || planRestUntil > 0.0f)
-				lines.push_back("pwait " + std::to_string(planWaitSince) + " " + std::to_string(planRestUntil));
+				lines.push_back("pwait " + Num(planWaitSince) + " " + Num(planRestUntil));
 			if (millNoSiteUntil > 0.0f)
-				lines.push_back("millnosite " + std::to_string(millNoSiteUntil));
+				lines.push_back("millnosite " + Num(millNoSiteUntil));
 			if (const ServerGameObject* me = g.player(); me && (me->aiController.reserveBuild[0] > 0.0f || me->aiController.reserveBuild[2] > 0.0f))
-				lines.push_back("reserve " + std::to_string(me->aiController.reserveBuild[0]) + " " + std::to_string(me->aiController.reserveBuild[1]) + " "
-					+ std::to_string(me->aiController.reserveBuild[2]));
+				lines.push_back("reserve " + Num(me->aiController.reserveBuild[0]) + " " + Num(me->aiController.reserveBuild[1]) + " "
+					+ Num(me->aiController.reserveBuild[2]));
 			if (planFoundation) {
-				std::string l = "plan " + std::to_string(planFoundation) + " " + std::to_string(planSince);
+				std::string l = "plan " + std::to_string(planFoundation) + " " + Num(planSince);
 				for (uint32_t id : planBuilders)
 					l += " " + std::to_string(id);
 				lines.push_back(l);
@@ -795,10 +797,10 @@ namespace {
 		void save(const Government& g, std::vector<std::string>& lines) const override {
 			const ServerGameObject* me = g.player();
 			if (topWaitSince >= 0.0f || topRestUntil > 0.0f || (me && (me->aiController.reserveResearch[0] > 0.0f || me->aiController.reserveResearch[1] > 0.0f || me->aiController.reserveResearch[2] > 0.0f)))
-				lines.push_back("top " + std::to_string(topWaitSince) + " " + std::to_string(topRestUntil) + " " + std::to_string(me ? me->aiController.reserveResearch[0] : 0.0f) + " "
-					+ std::to_string(me ? me->aiController.reserveResearch[1] : 0.0f) + " " + std::to_string(me ? me->aiController.reserveResearch[2] : 0.0f));
+				lines.push_back("top " + Num(topWaitSince) + " " + Num(topRestUntil) + " " + Num(me ? me->aiController.reserveResearch[0] : 0.0f) + " "
+					+ Num(me ? me->aiController.reserveResearch[1] : 0.0f) + " " + Num(me ? me->aiController.reserveResearch[2] : 0.0f));
 			for (const auto& [ci, at] : topOrdered)
-				lines.push_back("topordered " + std::to_string(ci) + " " + std::to_string(at));
+				lines.push_back("topordered " + std::to_string(ci) + " " + Num(at));
 		}
 		void load(Government& g, const std::string& line) override {
 			float r[3] = {};

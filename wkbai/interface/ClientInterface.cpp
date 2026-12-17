@@ -57,7 +57,7 @@
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
-#include "../Mesh.h"
+#include "../mesh.h"
 #include "../file.h"
 #include "TimelineExport.h"
 
@@ -73,6 +73,7 @@
 #include <tracy/Tracy.hpp>
 #include <tracy/TracyC.h>
 #include "../util/FrameStats.h"
+#include "PlayerBenchmark.h"
 #include "../util/LoadingProgress.h"
 #include "../Wind.h"
 #include "../Tide.h"
@@ -3261,7 +3262,7 @@ void ClientInterface::drawEnvironmentDebug()
 		}
 		if (es.weatherStability == 4) {
 			std::string types;
-			for (int w = 0; w < WEATHER_COUNT; w++)
+			for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 				if (es.weatherAllowed(w))
 					types += (types.empty() ? "" : ", ") + std::string(WeatherName(w));
 			ImGui::TextWrapped("allowed: %s", types.empty() ? "none (clear)" : types.c_str());
@@ -6236,6 +6237,7 @@ void ClientInterface::iter()
 	}
 	if (settingsOn)
 		drawSettingsWindow(&settingsOn);
+	PlayerBenchmark::DrawUi(leaveAction);
 	if (g_renderSettings.showFps) {
 		const FrameStats::Summary ft = g_frameStats.summarize();
 		char text[96];
@@ -6924,7 +6926,13 @@ void ClientInterface::iter()
 	gfx->BeginDrawing();
 
 	Vector3 benchmarkPosition, benchmarkOrientation;
-	const bool benchmarkCamera = BenchmarkCamera(benchmarkPosition, benchmarkOrientation);
+	bool benchmarkCamera = BenchmarkCamera(benchmarkPosition, benchmarkOrientation);
+	// the player's graphics benchmark (PlayerBenchmark.h): turning round the level's start view
+	if (!benchmarkCamera) {
+		benchmarkPosition = client->camera.position;
+		benchmarkOrientation = client->camera.orientation;
+		benchmarkCamera = PlayerBenchmark::Camera(benchmarkPosition, benchmarkOrientation);
+	}
 	if (benchmarkCamera) {
 		client->camera.position = benchmarkPosition;
 		client->camera.orientation = benchmarkOrientation;
@@ -8032,6 +8040,7 @@ void ClientInterface::iter()
 		}
 	}
 	BenchmarkFrameEnd(client->terrain && client->gameSet);
+	PlayerBenchmark::FrameEnd(client->terrain && client->gameSet && client->getLevel());
 	// (test runs: the level restarted, as the menu's Restart does: BenchmarkRestartDue)
 	if (leaveAction.empty() && BenchmarkRestartDue())
 		leaveAction = "restart";

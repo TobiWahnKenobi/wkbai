@@ -196,13 +196,15 @@ struct RenderSettings {
 	// 1 Ultra quality (77%), 2 Quality (67%), 3 Balanced (59%), 4 Performance (50% of the width
 	// and height); the HUD stays sharp at the window's size. By upscaler: 0 AMD FSR 1 (spatial,
 	// after the anti-aliasing), 1 AMD FSR 3.1 (temporal: anti-aliases and upscales together,
-	// replacing the anti-aliasing setting; sharper and steadier)
+	// replacing the anti-aliasing setting; sharper and steadier), 2 an upscaler plugin's (AMD
+	// FSR 4 through AMD's own DLLs, UpscalerPlugin; FSR 3.1 where none is ready)
 	int upscaling = 0;
 	int upscaler = 1;
 	float sharpness = 0.8f;          // FSR's sharpening (and TAA's): 0 soft to 1 sharpest
 	float renderScale() const;       // the scene's size by the upscaling, of the window's
 	// whether FSR 3.1 renders the scene: as the anti-aliasing, or as the upscaler
-	bool fsr3() const { return antiAliasing == 3 || (upscaling > 0 && upscaler == 1); }
+	// (or the plugin's in its place)
+	bool fsr3() const { return antiAliasing == 3 || (upscaling > 0 && upscaler >= 1); }
 	// the window: 0 windowed, 1 borderless fullscreen (the desktop's resolution), 2 fullscreen
 	// (the display switched to the desktop's mode); applied at once (window.cpp)
 	int displayMode = 0;

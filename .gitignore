@@ -47,3 +47,7 @@ wkconfig.json
 dist/
 # the help's buildings pages (build*/ above would hide them)
 !redata/help/*/buildings/
+
+# Python bytecode (written whenever a test runs; tracked, it made every build "modified")
+__pycache__/
+*.pyc

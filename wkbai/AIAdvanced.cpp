@@ -29,6 +29,8 @@
 #include "tags.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <limits>
 #include <set>
 #include <sol/sol.hpp>
 #include <nlohmann/json.hpp>
@@ -1571,6 +1573,43 @@ void AIController::warUpdate()
 	}
 }
 
+// A Lua AI's allocator: Lua's own (lauxlib's l_alloc) with a cap. A state made with it by
+// lua_newstate has the string hash seed 0: luaL_newstate's (luaL_makeseed) comes from the time and
+// memory addresses, so the order next gives a table's string keys in (and the saved state's)
+// differed from run to run and between peers. ud: the state's bytes in use (a size_t), or null.
+// Over LUA_AI_MEMORY a growth fails ("not enough memory", an error in the script): the same on
+// every peer, where a computer's own memory running out was not.
+static constexpr size_t LUA_AI_MEMORY = 256u << 20;
+void* LuaAIAlloc(void* ud, void* ptr, size_t osize, size_t nsize)
+{
+	size_t* used = (size_t*)ud;
+	const size_t old = ptr ? osize : 0; // (without ptr, osize is the new object's type)
+	if (nsize == 0) {
+		free(ptr);
+		if (used)
+			*used -= old;
+		return nullptr;
+	}
+	if (used && nsize > old && *used - old + nsize > LUA_AI_MEMORY)
+		return nullptr;
+	void* p = realloc(ptr, nsize);
+	if (p && used)
+		*used = *used - old + nsize;
+	return p;
+}
+
+void LuaAIBudget(lua_State* L); // (below)
+
+// While a Lua AI's saveState, loadState or census runs: on one computer only (a save, a late guest's
+// snapshot made by the host, the guest's load), so they may only read. math.random and the ai
+// functions that change the game stop them with an error (a draw or an order there split the peers).
+static bool g_luaAIReadOnly = false;
+struct LuaAIReadOnly {
+	const bool was = g_luaAIReadOnly;
+	LuaAIReadOnly() { g_luaAIReadOnly = true; }
+	~LuaAIReadOnly() { g_luaAIReadOnly = was; }
+};
+
 // ---- Lua AIs ----
 // An AI player can be steered by a Lua script, LuaAI\<name>.lua (redata's, or a mod's: a mod's copy
 // replaces redata's, and mods add their own), chosen per AI position in the lobby
@@ -1579,16 +1618,34 @@ void AIController::warUpdate()
 // to defend, when to come home. Each AI player has its own Lua state; its "think(ai)" runs every
 // AI_INTERVAL seconds of game time (3 if the script doesn't set it). The state has Lua's base,
 // math, string and table libraries without file access; math.random is the game's random
-// numbers and pairs goes through the keys in order (numbers, then strings, then the rest),
-// so that a game plays the same again from its recording. The "ai" table (LuaAIApi below):
+// numbers, pairs goes through the keys in order (numbers, then strings, then false and true; a
+// table as a key is refused) and table.sort is stable, so that a game plays the same again from
+// its recording and on every peer. math.sin, cos, exp, log... and math.pow are DetMath.h's (x ^ y is the C library's pow);
+// the string hash's seed is fixed and tostring gives no addresses; each call may run 20 million
+// instructions (LuaAIStepHook), the state may hold 256 MB (LuaAIAlloc). The "ai" table (LuaAIApi below):
 // objects are their ids; a list of them is an array.
 struct LuaAIState {
-	sol::state lua;
+	size_t memory = 0; // (LuaAIAlloc's count, before the state it counts)
+	sol::state lua{ sol::default_at_panic, LuaAIAlloc, &memory };
 	bool ok = false;
 	std::string name;
 };
 
 namespace {
+	// a place or radius from a script: finite, within a million metres (NaN or a huge number cast to a
+	// tile or cell index differs between x86 and ARM, and indexed outside the grids)
+	bool LuaPlace(float x, float z)
+	{
+		return std::isfinite(x) && std::isfinite(z) && std::fabs(x) < 1e6f && std::fabs(z) < 1e6f;
+	}
+	bool LuaRadius(float& r)
+	{
+		if (!(r >= 0.0f)) // (NaN, negative)
+			return false;
+		r = std::min(r, 4000.0f); // (infinity too)
+		return true;
+	}
+
 	sol::table IdList(sol::state_view lua, const std::vector<ServerGameObject*>& objects)
 	{
 		sol::table t = lua.create_table((int)objects.size(), 0);
@@ -1612,21 +1669,93 @@ namespace {
 		return list;
 	}
 
-	// pairs in key order: numbers ascending, then strings, then other keys as next gives them
-	const char* g_sortedPairs = R"(
-local next, type, tostring, sort = next, type, tostring, table.sort
+	// table.sort as a stable merge sort: Lua's own is a quicksort that picks its pivot for arrays
+	// over 100 from clock() and time(), so the order of equal elements (a comparator's ties) differed
+	// between a game and its replay, and between lockstep peers. Equal elements keep their order.
+	// pairs in key order: numbers ascending, then strings, then false and true; a table or function as a key an error
+// tostring and string.format: no addresses
+	const char* g_sortedPairs = R"lua(
+local function stableSort(t, lt)
+	local n = #t
+	if n < 2 then return end
+	lt = lt or function(a, b) return a < b end
+	local a, b = {}, {}
+	for i = 1, n do a[i] = t[i] end
+	local width = 1
+	while width < n do
+		local i = 1
+		while i <= n do
+			local mid, hi = i + width, i + 2 * width
+			if mid > n + 1 then mid = n + 1 end
+			if hi > n + 1 then hi = n + 1 end
+			local l, r, k = i, mid, i
+			while l < mid and r < hi do
+				if lt(a[r], a[l]) then b[k] = a[r]; r = r + 1 else b[k] = a[l]; l = l + 1 end
+				k = k + 1
+			end
+			while l < mid do b[k] = a[l]; l = l + 1; k = k + 1 end
+			while r < hi do b[k] = a[r]; r = r + 1; k = k + 1 end
+			i = hi
+		end
+		a, b = b, a
+		width = width * 2
+	end
+	for i = 1, n do t[i] = a[i] end
+end
+table.sort = stableSort
+-- tostring of a table, function... is its address: "table: #3" instead, numbered as first seen
+-- (with a __tostring or __name, Lua's own). string.format's %s the same; its %p refused
+local rawtostring, getmetatable, rawget, setmetatable, error = tostring, getmetatable, rawget, setmetatable, error
+local ids, idCount = setmetatable({}, { __mode = "k" }), 0
+function tostring(v)
+	local t = type(v)
+	if t == "table" or t == "function" or t == "userdata" or t == "thread" then
+		local mt = getmetatable(v)
+		if not (type(mt) == "table" and (rawget(mt, "__tostring") or rawget(mt, "__name"))) then
+			local id = ids[v]
+			if not id then
+				idCount = idCount + 1
+				id = idCount
+				ids[v] = id
+			end
+			return t .. ": #" .. id
+		end
+	end
+	return rawtostring(v)
+end
+local format, find, gsub, select, pack, unpack = string.format, string.find, string.gsub, select, table.pack, table.unpack
+function string.format(f, ...)
+	if find(gsub(f, "%%%%", ""), "%%[-+ #0]*%d*%.?%d*p") then
+		error("string.format: %p (an address) is not the same on every computer", 2)
+	end
+	local args = pack(...)
+	for i = 1, args.n do
+		local t = type(args[i])
+		if t == "table" or t == "function" or t == "userdata" or t == "thread" then args[i] = tostring(args[i]) end
+	end
+	return format(f, unpack(args, 1, args.n))
+end
+local next, sort = next, stableSort
 function pairs(t)
-	local keys, others = {}, {}
+	local keys, hasFalse, hasTrue = {}, false, false
 	for k in next, t do
 		local kt = type(k)
-		if kt == "number" or kt == "string" then keys[#keys + 1] = k else others[#others + 1] = k end
+		if kt == "number" or kt == "string" then keys[#keys + 1] = k
+		elseif k == false then hasFalse = true
+		elseif k == true then hasTrue = true
+		else
+			-- (next gives a table's or a function's keys in the order of their addresses: another
+			-- on every computer and in a replay)
+			error("pairs over a table with a " .. kt .. " as a key: its order isn't the same on every computer (use numbers or strings as keys)", 2)
+		end
 	end
 	sort(keys, function(a, b)
 		local ta, tb = type(a), type(b)
 		if ta ~= tb then return ta == "number" end
 		return a < b
 	end)
-	for _, k in next, others do keys[#keys + 1] = k end
+	if hasFalse then keys[#keys + 1] = false end
+	if hasTrue then keys[#keys + 1] = true end
 	local i = 0
 	return function()
 		i = i + 1
@@ -1634,7 +1763,7 @@ function pairs(t)
 		if k ~= nil then return k, t[k] end
 	end, t, nil
 end
-)";
+)lua";
 }
 
 std::vector<std::string> ListLuaAIs()
@@ -1662,7 +1791,7 @@ std::string LuaAIPath(const std::string& name)
 }
 
 namespace {
-	// a Lua value as JSON: booleans, integers and floats (apart), strings; a table as
+	// a Lua value as JSON: booleans, integers and floats (apart; an infinity or NaN {"n": "inf"}), strings; a table as
 	// {"t": [[key, value]...]} (its keys of any of those kinds). Anything else: false
 	bool LuaToJson(lua_State* L, int index, nlohmann::json& out, int depth)
 	{
@@ -1672,8 +1801,10 @@ namespace {
 		case LUA_TNUMBER:
 			if (lua_isinteger(L, index))
 				out = (int64_t)lua_tointeger(L, index);
-			else
-				out = (double)lua_tonumber(L, index);
+			else if (const double d = (double)lua_tonumber(L, index); std::isfinite(d))
+				out = d;
+			else // (JSON has no infinity or NaN: dump wrote null, and math.huge came back nil)
+				out = { { "n", std::isnan(d) ? "nan" : d > 0.0 ? "inf" : "-inf" } };
 			return true;
 		case LUA_TSTRING: { size_t n = 0; const char* s = lua_tolstring(L, index, &n); out = std::string(s, n); return true; }
 		case LUA_TTABLE: {
@@ -1691,6 +1822,23 @@ namespace {
 				}
 				list.push_back({ k, v });
 			}
+			// in key order (next's depends on the table's history: a loaded game's state saved again
+			// had its keys in another order): numbers, strings, booleans, then tables as next gave them
+			auto nonFinite = [](const nlohmann::json& k) { return k.is_object() && k.contains("n"); };
+			auto number = [&](const nlohmann::json& k) { return nonFinite(k) ? (k["n"] == "-inf" ? -HUGE_VAL : HUGE_VAL) : k.get<double>(); };
+			auto rank = [&](const nlohmann::json& k) { return k.is_number() || nonFinite(k) ? 0 : k.is_string() ? 1 : k.is_boolean() ? 2 : 3; };
+			std::stable_sort(list.begin(), list.end(), [&](const nlohmann::json& a, const nlohmann::json& b) {
+				const nlohmann::json &ka = a[0], &kb = b[0];
+				if (rank(ka) != rank(kb))
+					return rank(ka) < rank(kb);
+				if (rank(ka) == 0)
+					return number(ka) < number(kb);
+				if (ka.is_string())
+					return ka.get_ref<const std::string&>() < kb.get_ref<const std::string&>();
+				if (ka.is_boolean())
+					return !ka.get<bool>() && kb.get<bool>();
+				return false;
+			});
 			out = { { "t", list } };
 			return true;
 		}
@@ -1703,6 +1851,10 @@ namespace {
 		else if (j.is_number_integer()) lua_pushinteger(L, (lua_Integer)j.get<int64_t>());
 		else if (j.is_number()) lua_pushnumber(L, j.get<double>());
 		else if (j.is_string()) { const std::string s = j.get<std::string>(); lua_pushlstring(L, s.data(), s.size()); }
+		else if (j.is_object() && j.contains("n") && j["n"].is_string()) {
+			const std::string& n = j["n"].get_ref<const std::string&>();
+			lua_pushnumber(L, n == "inf" ? HUGE_VAL : n == "-inf" ? -HUGE_VAL : std::numeric_limits<double>::quiet_NaN());
+		}
 		else if (j.is_object() && j.contains("t") && j["t"].is_array()) {
 			lua_createtable(L, 0, (int)j["t"].size());
 			for (const auto& kv : j["t"]) {
@@ -1717,10 +1869,26 @@ namespace {
 	}
 }
 
+// the value at the top of L as a save writes it and back (a load's), in its place; the JSON text (test 142's)
+std::string LuaAISaveRoundTrip(lua_State* L)
+{
+	nlohmann::json j;
+	if (!LuaToJson(L, -1, j, 0))
+		return std::string();
+	const std::string text = j.dump();
+	lua_pop(L, 1);
+	JsonToLua(L, nlohmann::json::parse(text));
+	return text;
+}
+
 std::string AIController::luaStateText(bool* saveable)
 {
 	if (saveable)
 		*saveable = true;
+	// a loaded game's state not taken up yet (luaActive, at its first think): as loaded (a game
+	// saved again before its first step had lost its Lua AIs' waves and counts)
+	if (!luaPendingState.empty())
+		return luaPendingState;
 	if (!luaAI || !luaAI->ok)
 		return std::string();
 	sol::state& lua = luaAI->lua;
@@ -1733,17 +1901,29 @@ std::string AIController::luaStateText(bool* saveable)
 	lua_State* L = lua.lua_state();
 	const int top = lua_gettop(L);
 	std::string text;
+	LuaAIBudget(L);
+	const LuaAIReadOnly readOnly;
 	sol::protected_function_result r = save();
 	if (r.valid() && r.return_count() >= 1) {
 		r.get<sol::object>(0).push(L);
 		nlohmann::json j;
 		if (LuaToJson(L, -1, j, 0))
 			text = j.dump();
-		else if (saveable)
+		else {
+			printf("Lua AI %s for player %u: saveState gave a value a save can't keep (numbers, strings, booleans and tables only)\n",
+				luaAI->name.c_str(), gameObj->id);
+			if (saveable)
+				*saveable = false;
+		}
+	}
+	else {
+		if (!r.valid()) {
+			sol::error err = r;
+			printf("Lua AI %s for player %u: saveState: %s\n", luaAI->name.c_str(), gameObj->id, err.what());
+		}
+		if (saveable)
 			*saveable = false;
 	}
-	else if (saveable)
-		*saveable = false;
 	lua_settop(L, top);
 	return text;
 }
@@ -1757,11 +1937,15 @@ bool AIController::luaActive()
 	if (it == srv->aiScripts.end() || it->second.empty())
 		return false;
 	if (!luaAI || luaAI->name != it->second) {
-		// a loaded game's: the script started again, then its state as saved (and its next think)
+		// a loaded game's: the script started again, then its next think as saved (also without
+		// saveState: a loaded game thought at once and its thinks came at other times), stopped if it
+		// had stopped after 10 errors (it came back after a load) and its state as saved
 		const float thinkAt = nextLuaThink;
 		startLuaAI(it->second);
+		nextLuaThink = thinkAt;
+		if (luaAI && luaErrors >= 10)
+			luaAI->ok = false;
 		if (!luaPendingState.empty() && luaAI && luaAI->ok) {
-			nextLuaThink = thinkAt;
 			const nlohmann::json j = nlohmann::json::parse(luaPendingState, nullptr, false);
 			sol::state& lua = luaAI->lua;
 			sol::protected_function load = lua["loadState"];
@@ -1770,6 +1954,8 @@ bool AIController::luaActive()
 				JsonToLua(L, j);
 				sol::object state(L, -1);
 				lua_pop(L, 1);
+				LuaAIBudget(L);
+				const LuaAIReadOnly readOnly;
 				sol::protected_function_result r = load(state);
 				if (!r.valid()) {
 					sol::error err = r;
@@ -1782,15 +1968,39 @@ bool AIController::luaActive()
 	return luaAI && luaAI->ok;
 }
 
-void AIController::startLuaAI(const std::string& name)
+// A Lua AI's call into its script (loading it, think, saveState, loadState, census) may run
+// LUA_AI_STEPS VM instructions; then it stops with an error (a script stuck in a loop froze the
+// game). Counted in thousands in the state's extra space by a count hook: the same count on every
+// system, so every peer stops it at the same instruction.
+static constexpr uintptr_t LUA_AI_STEPS = 20000000;
+static void LuaAIStepHook(lua_State* L, lua_Debug*)
 {
-	luaAI = std::make_shared<LuaAIState>();
-	luaAI->name = name;
-	sol::state& lua = luaAI->lua;
+	uintptr_t& thousands = *(uintptr_t*)lua_getextraspace(L);
+	if (++thousands > LUA_AI_STEPS / 1000) {
+		thousands = 0;
+		luaL_error(L, "ran %d million instructions without returning (stopped)", (int)(LUA_AI_STEPS / 1000000));
+	}
+}
+
+// before each call into a Lua AI's script: its whole budget again. The hook set again too: that
+// starts Lua's count to the next hook over (it went on from the last call, which a host's extra
+// saveState had moved: a script over its budget stopped a few instructions apart on the peers)
+void LuaAIBudget(lua_State* L)
+{
+	*(uintptr_t*)lua_getextraspace(L) = 0;
+	lua_sethook(L, LuaAIStepHook, LUA_MASKCOUNT, 1000);
+}
+
+// a Lua AI's libraries, made the same on every system and in a replay (test.cpp's Test_LuaAISandbox too)
+void LuaAISandbox(sol::state& lua)
+{
+	LuaAIBudget(lua.lua_state());
 	lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::string, sol::lib::table);
 	for (const char* unsafe : { "dofile", "loadfile", "load", "require", "collectgarbage" })
 		lua[unsafe] = sol::lua_nil;
 	lua["math"]["random"] = [](sol::optional<int> a, sol::optional<int> b) -> double {
+		if (g_luaAIReadOnly)
+			throw sol::error("math.random in saveState, loadState or census (they run on one computer only: they may only read)");
 		if (!a)
 			return (double)SimRand() / (double)SIM_RAND_MAX;
 		const int lo = b ? *a : 1, hi = b ? *b : *a;
@@ -1807,7 +2017,30 @@ void AIController::startLuaAI(const std::string& name)
 	lua["math"]["atan"] = [](double y, sol::optional<double> x) { return dm::atan2(y, x.value_or(1.0)); };
 	lua["math"]["exp"] = [](double x) { return dm::exp(x); };
 	lua["math"]["log"] = [](double x, sol::optional<double> base) { return base ? dm::log(x) / dm::log(*base) : dm::log(x); };
+	// (x ^ y can't be changed without Lua's own source: math.pow(x, y) is the same on every system)
+	// (whole powers by squaring and a half by sqrt: exact where they can be, 2 ^ 10 is 1024; the IEEE
+	// operations alone, so the same everywhere. The rest DetMath.h's exp(y log x).)
+	lua["math"]["pow"] = [](double x, double y) {
+		if (y == 0.5 && x >= 0.0)
+			return std::sqrt(x);
+		if (std::floor(y) == y && std::fabs(y) <= 1024.0) {
+			double r = 1.0, b = x;
+			for (unsigned n = (unsigned)std::fabs(y); n; n >>= 1, b *= b)
+				if (n & 1)
+					r *= b;
+			return y < 0.0 ? 1.0 / r : r;
+		}
+		return dm::pow(x, y);
+	};
 	lua.safe_script(g_sortedPairs);
+}
+
+void AIController::startLuaAI(const std::string& name)
+{
+	luaAI = std::make_shared<LuaAIState>();
+	luaAI->name = name;
+	sol::state& lua = luaAI->lua;
+	LuaAISandbox(lua);
 
 	const uint32_t me = gameObj->id;
 	auto player = [me]() { return Server::instance->findObject(me); };
@@ -1860,7 +2093,7 @@ void AIController::startLuaAI(const std::string& name)
 		ServerGameObject* p = player();
 		ServerGameObject* o = Server::instance->findObject(id);
 		const int item = Server::instance->gameSet->items.names.getIndex(name);
-		if (p && o && !o->deleted && item >= 0 && (o == p || o->getPlayer() == p))
+		if (p && o && !o->deleted && item >= 0 && (o == p || o->getPlayer() == p) && std::isfinite(value))
 			o->setItem(item, value);
 	});
 	ai.set_function("enemies", [player](sol::this_state ts) {
@@ -1916,12 +2149,14 @@ void AIController::startLuaAI(const std::string& name)
 	});
 	ai.set_function("enemiesNear", [player](sol::this_state ts, float x, float z, float radius, sol::optional<bool> towers) {
 		g_items.update(Server::instance->gameSet.get());
-		ServerGameObject* p = player();
+		ServerGameObject* p = LuaPlace(x, z) && LuaRadius(radius) ? player() : nullptr;
 		return IdList(ts, p ? EnemiesNear(p, Vector3(x, 0, z), radius, towers.value_or(false)) : std::vector<ServerGameObject*>());
 	});
 	ai.set_function("buildingsNear", [player](sol::this_state ts, float x, float z, float radius) {
 		std::vector<ServerGameObject*> list;
 		ServerGameObject* p = player();
+		if (!LuaPlace(x, z) || !LuaRadius(radius))
+			return IdList(ts, list);
 		g_items.update(Server::instance->gameSet.get());
 		NNSearch search;
 		search.start(Server::instance, Vector3(x, 0, z), radius);
@@ -1984,7 +2219,7 @@ void AIController::startLuaAI(const std::string& name)
 		ServerGameObject* p = player();
 		const GameSet* gs = Server::instance->gameSet.get();
 		const GameObjBlueprint* armyBp = gs->findBlueprint(Tags::GAMEOBJCLASS_ARMY, "Kingmaker Attacking Army");
-		if (!p || !armyBp)
+		if (!p || !armyBp || !LuaPlace(x, z))
 			return sol::nullopt;
 		ServerGameObject* army = armyId ? Server::instance->findObject(*armyId) : nullptr;
 		if (!army || army->deleted || army->getPlayer() != p || army->blueprint->bpClass != Tags::GAMEOBJCLASS_ARMY)
@@ -2109,20 +2344,23 @@ void AIController::startLuaAI(const std::string& name)
 	// how many cogs and war boats the layer keeps (negative: its own numbers)
 	ai.set_function("navalShips", [player](int transports, int warships) {
 		if (ServerGameObject* p = player()) {
-			p->aiController.naval.wantTransports = transports;
-			p->aiController.naval.wantWarships = warships;
+			// (negative: the layer's own numbers; at most 50, a count near INT_MAX overflowed the sums)
+			p->aiController.naval.wantTransports = std::clamp(transports, -1, 50);
+			p->aiController.naval.wantWarships = std::clamp(warships, -1, 50);
 		}
 	});
 	// whether the unit can't walk to (x, z) but a ship could take it there
 	ai.set_function("overseas", [player](uint32_t unit, float x, float z) {
 		ServerGameObject* u = Server::instance->findObject(unit);
-		return u && !u->deleted && Naval::Overseas(player(), u, Vector3(x, 0, z));
+		return u && !u->deleted && LuaPlace(x, z) && Naval::Overseas(player(), u, Vector3(x, 0, z));
 	});
 	// the units ferried to the target (0: the place x, z): the ferry's id, nil when no ship is free;
 	// once ashore they are the Lua AI's again (ai.ferryState(id) "ashore", "returning" or "done")
 	ai.set_function("ferry", [player](sol::table units, uint32_t target, sol::optional<float> x, sol::optional<float> z) -> sol::optional<uint32_t> {
 		ServerGameObject* t = target ? Server::instance->findObject(target) : nullptr;
 		const Vector3 place = t ? t->position : Vector3(x.value_or(0.0f), 0, z.value_or(0.0f));
+		if (!LuaPlace(place.x, place.z))
+			return sol::nullopt;
 		const uint32_t id = Naval::SendFerry(player(), Objects(units), t, place, Naval::Ferry::LUA);
 		if (!id)
 			return sol::nullopt;
@@ -2212,7 +2450,7 @@ void AIController::startLuaAI(const std::string& name)
 	ai.set_function("setWeight", [gov](const std::string& dept, float w) {
 		Ministry::Government* g = gov();
 		const int d = Ministry::DeptFromName(dept);
-		if (!g || d < 0)
+		if (!g || d < 0 || !std::isfinite(w))
 			return false;
 		g->board.weights[d] = std::clamp(w, 0.0f, 10.0f);
 		return true;
@@ -2223,6 +2461,25 @@ void AIController::startLuaAI(const std::string& name)
 			return sol::nullopt;
 		return g->trust(of);
 	});
+
+	// the ai functions that change the game refused in saveState, loadState and census (g_luaAIReadOnly)
+	lua["__wkbReadOnly"] = []() { return g_luaAIReadOnly; };
+	lua.safe_script(R"lua(
+local readOnly, error, ai = __wkbReadOnly, error, ai
+__wkbReadOnly = nil
+for _, name in ipairs({ "setItem", "attack", "sendHome", "hold", "war", "launch", "train", "navalHelm",
+		"navalShips", "ferry", "giveMission", "setWeight" }) do
+	local f = ai[name]
+	if f then
+		ai[name] = function(...)
+			if readOnly() then
+				error("ai." .. name .. " in saveState, loadState or census (they run on one computer only: they may only read)", 2)
+			end
+			return f(...)
+		end
+	end
+end
+)lua");
 
 	// a replay: the copy its recording kept; a lockstep game's guest: the host's (lockstepGuestStart)
 	std::string code, path = LuaAIPath(name);
@@ -2244,6 +2501,7 @@ void AIController::startLuaAI(const std::string& name)
 		code.assign(text, size);
 		free(text);
 	}
+	LuaAIBudget(lua.lua_state());
 	sol::protected_function_result r = lua.safe_script(code, sol::script_pass_on_error, "@" + path);
 	if (!r.valid()) {
 		sol::error err = r;
@@ -2262,11 +2520,14 @@ void AIController::luaThink()
 		return;
 	sol::state& lua = luaAI->lua;
 	const float interval = lua["AI_INTERVAL"].get_or(3.0f);
-	nextLuaThink = now + std::clamp(interval, 0.5f, 60.0f);
+	nextLuaThink = now + (std::isfinite(interval) ? std::clamp(interval, 0.5f, 60.0f) : 3.0f); // (NaN: every step)
 	sol::protected_function think = lua["think"];
 	if (!think.valid())
 		return;
+	LuaAIBudget(lua.lua_state());
 	sol::protected_function_result r = think(lua["ai"]);
+	if (getenv("WKB_TRACE_LUAAI"))
+		printf("LUAAI player %u t=%.0f: think ran %zu thousand instructions\n", gameObj->id, now, (size_t)*(uintptr_t*)lua_getextraspace(lua.lua_state()));
 	if (!r.valid()) {
 		sol::error err = r;
 		printf("Lua AI %s for player %u: %s\n", luaAI->name.c_str(), gameObj->id, err.what());
@@ -2285,6 +2546,8 @@ std::string AIController::luaCensus()
 	sol::protected_function census = luaAI->lua["census"];
 	std::string text;
 	if (census.valid()) {
+		LuaAIBudget(luaAI->lua.lua_state());
+		const LuaAIReadOnly readOnly;
 		sol::protected_function_result r = census();
 		if (r.valid() && r.get_type() == sol::type::string)
 			text = r.get<std::string>();
