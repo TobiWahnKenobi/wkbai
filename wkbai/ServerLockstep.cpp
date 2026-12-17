@@ -774,7 +774,7 @@ void Server::lockstepHostNetwork()
 			// it goes into a turn, it is never waited for, its hashes are never compared
 			if (p.relay) {
 				if (kind == 'A')
-					p.played = std::max(p.played, r.u32());
+					p.played = std::max(p.played, std::min(r.u32(), ln.closed)); // (not past the turns sent)
 				continue;
 			}
 			if (kind == 'C') {
@@ -825,12 +825,19 @@ void Server::lockstepHostNetwork()
 				printf("LOCKSTEP host: guest %u is ready (at step %u)\n", p.id, p.played);
 			}
 			else if (kind == 'A') {
-				p.played = std::max(p.played, r.u32());
+				// (a changed guest's: no step past the turns sent, which wrapped the lead's sum)
+				p.played = std::max(p.played, std::min(r.u32(), ln.closed));
 				const uint8_t hashed = r.u8();
 				const uint32_t step = r.u32();
 				const uint64_t hash = r.u64();
-				if (r.ok && hashed) {
+				// (only a hashed step of the turns sent, not one the host has let go: a changed guest's
+				// others stayed uncompared, kept for ever)
+				const bool hashStep = step % ln.hashEvery == 0 && step <= ln.closed
+					&& (ln.hashes.empty() || step >= ln.hashes.begin()->first);
+				if (r.ok && hashed && hashStep) {
 					p.hashes[step] = hash;
+					if (p.hashes.size() > 4000)
+						p.hashes.erase(p.hashes.begin());
 					lockstepCompare((uint32_t)k, step);
 				}
 				// the turns it has (all before this step): the round trip since the last was sent

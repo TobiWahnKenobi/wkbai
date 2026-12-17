@@ -349,6 +349,11 @@ void Test_LockstepGuest()
 				break;
 			}
 	};
+	// WKB_LS_BOGUS_ACKS=1: 300 steps after it caught up, a changed client's acknowledgements: a
+	// step played far past the turns sent, hashes of steps never sent nor hashed (the host neither
+	// waits for it nor keeps them)
+	const bool bogusAcks = getenv("WKB_LS_BOGUS_ACKS") && *getenv("WKB_LS_BOGUS_ACKS");
+	uint32_t bogusAt = 0;
 	uint64_t goneAt = 0;
 	uint32_t paceFrom = 0, paceSteps = 0, hitches = 0, worstGap = 0;
 	uint64_t lastStepAt = 0;
@@ -407,6 +412,24 @@ void Test_LockstepGuest()
 			paceReported = true;
 			printf("LSGUEST %s: pace steps %u-%u: %u hitches over 60 ms, the longest gap %u ms; ran out of turns %u times, keeps %u in hand\n",
 				name.c_str(), paceFrom, ln.step, hitches, worstGap, ln.starvations, ln.bufferTarget);
+		}
+		if (bogusAcks && ln.caughtUp && !bogusAt)
+			bogusAt = ln.step + 300;
+		if (bogusAt && ln.step >= bogusAt && bogusAt != UINT32_MAX) {
+			bogusAt = UINT32_MAX;
+			for (uint32_t i = 0; i < 3000; i++) {
+				std::string packet(1, (char)NETSRVMSG_LOCKSTEP);
+				packet += 'A';
+				auto put = [&packet](uint64_t v, int bytes) { for (int k = 0; k < bytes; k++) packet += (char)(v >> (8 * k)); };
+				put(i % 2 ? UINT32_MAX - 5 : ln.step + 1000000, 4);
+				put(1, 1);
+				put(i % 3 == 0 ? (ln.step + 100000 + i) / 10 * 10 : i % 3 == 1 ? ln.step / 10 * 10 + 3 : (uint64_t)(UINT32_MAX / 10 - i) * 10, 4);
+				put(0x1234567800000000ull + i, 8);
+				put(0, 4);
+				(slow ? (NetLink*)slow.get() : link)->send(NetPacket(packet));
+			}
+			// (none of a step played: a wrong hash of one is out of sync, as it should be)
+			printf("LSGUEST %s: sent 3000 changed acknowledgements at step %u\n", name.c_str(), ln.step);
 		}
 		// its own units moved now and then (once it plays: caught up)
 		if (ln.caughtUp && ln.step / 120 != lastMove / 120) {
@@ -467,6 +490,7 @@ void Test_LockstepNet()
 		_putenv_s("WKB_LS_PORT", std::to_string(port).c_str());
 		_putenv_s("WKB_LS_NAME", name);
 		_putenv_s("WKB_LS_LATE", late ? "1" : "");
+		_putenv_s("WKB_LS_BOGUS_ACKS", std::string(name) == "C" ? "1" : "");
 		_putenv_s("WKB_LS_QUIT_AT", quit == UINT32_MAX ? "" : std::to_string(quit).c_str());
 		_putenv_s("WKB_LS_NUDGE_AT", nudge == UINT32_MAX ? "" : std::to_string(nudge).c_str());
 		c.start(exe, name);
@@ -681,6 +705,17 @@ void Test_LockstepNet()
 			break;
 		SDL_Delay(0);
 	}
+	// C's changed acknowledgements: nothing kept of them, C not waited for
+	size_t cHashes = SIZE_MAX;
+	bool cStayed = false;
+	for (const auto& p : ln.peers)
+		if (p.id >= 3 && !p.relay) {
+			cHashes = p.hashes.size();
+			cStayed = !p.gone && !p.tooSlow && p.played <= ln.closed;
+		}
+	printf("LSNET C's hashes kept at the end: %zu\n", cHashes);
+	check("C's changed acknowledgements kept nothing", cHashes < 50);
+	check("C stayed in the game", cStayed);
 	printf("LSNET host end at step %u: %llu hashes compared, stopped %d (%s)\n", ln.step, (unsigned long long)ln.hashesCompared, (int)ln.stopped, ln.stopReason.c_str());
 	check("guests' hashes compared before A left", comparedBeforeQuit >= quitAt / ln.hashEvery / 2);
 	check("an AI General took A's player over", aiTookOver);
