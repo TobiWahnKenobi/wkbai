@@ -245,6 +245,9 @@ struct Conn {
 	enum Role { NEW, HOST_CHALLENGED, HOST, SPEC_CHALLENGED, SPEC } role = NEW;
 	std::string nonce;
 	std::string gameId;
+	// a spectator asked for its password: of which game (Game::serial; one with the same id
+	// that came after it, a rematch, is not the one it was asked for)
+	uint64_t challenged = 0;
 	std::string name;
 	uint64_t since = 0;
 	// a spectator: waiting for the map, sent the map (once: each copy is up to maxMapMB queued in
@@ -290,6 +293,7 @@ struct Conn {
 
 struct Game {
 	std::string id;
+	uint64_t serial = 0; // (each game its own, from 1)
 	Conn* host = nullptr;
 	bool hostGone = false;
 	// the host's public key (its registration's "hostKey"): only it may take the game back
@@ -458,6 +462,7 @@ struct RelayServer {
 	ENetHost* enet = nullptr;
 	std::map<ENetPeer*, std::unique_ptr<Conn>> conns;
 	std::map<std::string, std::unique_ptr<Game>> games;
+	uint64_t gameSerial = 0;
 	// wrong spectator passwords, and wrong relay keys and host signatures, apart: spectators
 	// behind a host's address who mistype a password don't lock its host out
 	std::map<uint32_t, Failures> failures, hostFailures;
@@ -898,6 +903,7 @@ struct RelayServer {
 			return;
 		}
 		auto g = std::make_unique<Game>();
+		g->serial = ++gameSerial;
 		g->id = id;
 		g->host = &c;
 		g->listing = KeptListing(j.contains("listing") ? j["listing"] : nlohmann::json(), nlohmann::json::object());
@@ -1249,6 +1255,7 @@ struct RelayServer {
 			return;
 		}
 		c.role = Conn::SPEC_CHALLENGED;
+		c.challenged = g->serial;
 		c.nonce = RandomBytes(NONCE_BYTES);
 		c.send(Head(TO_GUEST, 'c') + c.nonce + Hex(g->salt) + std::string(1, '\0'));
 	}
@@ -1256,7 +1263,9 @@ struct RelayServer {
 	void spectatorProof(Conn& c, const std::string& proof)
 	{
 		Game* g = gameOf(c);
-		if (!g || g->hostGone) {
+		// (a game with its id that came after the one it was asked the password of: its answer
+		// was for the other's salt, not a wrong password to count against its address)
+		if (!g || g->hostGone || g->serial != c.challenged) {
 			refuse(c, "The game ended");
 			return;
 		}

@@ -17259,6 +17259,7 @@ void Test_LockstepSnapshot()
 
 // lockstep multiplayer's tests: LockstepNetTest.cpp
 void Test_LockstepNet();
+void Test_HostileRelay(); // RelayGuestTest.cpp
 void Test_LockstepGuest();
 // Step 17.4's test: MapTerrainTest.cpp
 void Test_MapTerrain();
@@ -19133,6 +19134,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
 {Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
+{Test_HostileRelay, "Hostile relay: a spectator reads only a relay's packets before the start and answers its challenge once, writes the host's Lua AIs by file name only, keeps no turn 2^31 steps on, reads a short stop"},
 {Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
@@ -19163,6 +19165,7 @@ void LaunchTest()
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },
+		{ "HostileRelay", Test_HostileRelay },
 		{ "SaveFuzz", Test_SaveFuzz },
 		{ "ReplayFuzz", Test_ReplayFuzz },
 		{ "MapFuzz", Test_MapFuzz },
