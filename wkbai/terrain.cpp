@@ -343,13 +343,26 @@ void Terrain::readBCM(const char * filename) {
 	char *fcnt, *fp; int fsize;
 
 	LoadFile(filename, &fcnt, &fsize);
+	// A map from another computer (a host's, NetMaps.h) may be damaged or made to harm: every size
+	// and index checked, a file that fails refused (as a damaged save game) rather than read past
+	const char* fend = fcnt + fsize;
+	auto need = [&](size_t bytes) {
+		if (!fcnt || fp < fcnt || (size_t)(fend - fp) < bytes)
+			ferr("The terrain file \"%s\" is damaged: it ends too soon.", filename);
+	};
+	fp = fcnt;
+	need(12 + 12 + 2);
 	fp = fcnt + 12;
-	width = *(uint32_t*)fp; fp += 4;
-	height = *(uint32_t*)fp; fp += 4;
-	edge = *(uint32_t*)fp; fp += 4;
+	width = *(int32_t*)fp; fp += 4;
+	height = *(int32_t*)fp; fp += 4;
+	edge = *(int32_t*)fp; fp += 4;
+	// (the originals: up to 512 tiles a side, an edge of a few)
+	if (width < 1 || height < 1 || width > 4096 || height > 4096 || edge < 0 || 2 * edge >= width || 2 * edge >= height)
+		ferr("The terrain file \"%s\" is damaged: a size of %d x %d tiles with an edge of %d.", filename, width, height, edge);
 	// the strings: UTF-16 code units, little-endian (as wchar_t only on Windows: its 4 bytes on Linux
 	// and macOS took two units each and read past them)
 	auto utf16 = [&](uint16_t units) {
+		need((size_t)units * 2 + 2);
 		std::wstring s(units, L'\0');
 		for (uint16_t i = 0; i < units; i++)
 			s[i] = (wchar_t)((uint8_t)fp[2 * i] | ((uint8_t)fp[2 * i + 1] << 8));
@@ -358,7 +371,10 @@ void Terrain::readBCM(const char * filename) {
 	};
 	uint16_t strs1 = *(uint16_t*)fp / 2; fp += 2;
 	texDbPath = utf16(strs1);
+	need(4 + 12 + 12 + 12 + 2);
 	scale = *(float*)fp; fp += 4;
+	if (!(scale > 0.0f && scale < 1000.0f))
+		ferr("The terrain file \"%s\" is damaged: a height step of %f.", filename, scale);
 	sunColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
 	sunVector.x = *(float*)fp; sunVector.y = *(float*)(fp + 4); sunVector.z = *(float*)(fp + 8); fp += 12;
 	fogColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
@@ -374,6 +390,7 @@ void Terrain::readBCM(const char * filename) {
 	vertices.resize(numVerts);
 
 	// 128x128 RGB minimap of the playable area
+	need(0xC000);
 	bcmMinimapOffset = (size_t)((const char*)fp - (const char*)fcnt);
 	minimapWidth = minimapHeight = 128;
 	minimapRGBA.resize(128 * 128 * 4);
@@ -384,7 +401,7 @@ void Terrain::readBCM(const char * filename) {
 		minimapRGBA[i * 4 + 3] = 255;
 	}
 
-	BitReader br(fp + 0xC000);
+	BitReader br(fp + 0xC000, fend);
 
 	// Lakes
 	bcmLakesBitOffset = (uint64_t)(br.bytepos - (uint8_t*)fcnt) * 8 + br.bitpos;
@@ -396,7 +413,11 @@ void Terrain::readBCM(const char * filename) {
 		j = br.readnb(32); v.x = *(float*)&j;
 		j = br.readnb(32); v.y = *(float*)&j;
 		j = br.readnb(32); v.z = *(float*)&j;
-		lakeExtraBits.push_back((uint8_t)br.readnb(2));
+		const uint8_t extra = (uint8_t)br.readnb(2);
+		// (a lake at no place: none)
+		if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z))
+			continue;
+		lakeExtraBits.push_back(extra);
 		lakes.push_back(std::move(v));
 	}
 
@@ -433,9 +454,14 @@ void Terrain::readBCM(const char * filename) {
 		{
 			int tg = br.readnb(ngrpbits); int ti = br.readnb(nidbits);
 			int tr = br.readnb(2); int tx = br.readbit(); int tz = br.readbit();
+			if (tg >= nnames || ti >= nids || br.overrun)
+				ferr("The terrain file \"%s\" is damaged: its tiles don't match its texture tables.", filename);
 			TerrainTextureGroup *g = grptable[tg];
 			int id = idtable[ti];
-			TerrainTexture *tex = g->textures[id].get();
+			auto found = g->textures.find(id);
+			if (found == g->textures.end() || !found->second)
+				ferr("The terrain file \"%s\" uses a texture its group \"%s\" doesn't have (%d).", filename, g->name.c_str(), id);
+			TerrainTexture *tex = found->second.get();
 			t->texture = tex;
 			t->rot = tr; t->xflip = tx; t->zflip = tz;
 			t->x = x; t->z = z;
@@ -446,7 +472,10 @@ void Terrain::readBCM(const char * filename) {
 	bcmIds.assign(idtable, idtable + nids);
 
 	// ?
+	// (a count read past the end: the loop below would run for ever)
 	int nunk = br.readnb(32);
+	if (nunk < 0 || br.overrun || (uint64_t)nunk * (ngrpbits + nidbits) > (uint64_t)(fend - (const char*)br.bytepos) * 8)
+		ferr("The terrain file \"%s\" is damaged: %d tile kinds listed after its tiles.", filename, nunk);
 	bcmExtraConstant = br.readnb(32); // this should return 0x62
 	bcmExtra.clear();
 	for (int i = 0; i < nunk; i++)
@@ -462,6 +491,8 @@ void Terrain::readBCM(const char * filename) {
 	for (int y = 0; y <= height; y++)
 		for (int x = 0; x <= width; x++)
 			vertices[(height - y) * (width + 1) + x] = (uint8_t)br.readnb(8);
+	if (br.overrun)
+		ferr("The terrain file \"%s\" is damaged: it ends too soon.", filename);
 
 	free(fcnt);
 
@@ -588,6 +619,8 @@ void Terrain::readMapExtras(const char* filename)
 					memcpy(&v.x, l, 4);
 					memcpy(&v.y, l + 4, 4);
 					memcpy(&v.z, l + 8, 4);
+					if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z))
+						continue; // (a damaged file's: no place)
 					lakes.push_back(v);
 					lakeExtraBits.push_back(l[12]);
 				}
