@@ -378,6 +378,25 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   events before its tick (held turns released, keep-alives, drops), and a `relay.json` there that
   it can't read stops it (it ran with no key and the default limits).
 
+The game's side takes the relay as anyone's program, as it is (a relay of its own a host or
+spectator didn't run could send it anything):
+
+- **A spectator reads only a relay's packets from it** until its own server runs the game
+  (`Client::relayLink`): its lobby text, a refusal, the AI General files, the map, the relay's
+  own and the stream. The host's game messages from it (an object of a blueprint it lacks, a
+  terrain file the relay names) were read as from a host. It answers the relay's challenge once
+  (each answer is a password hash of 64 MB).
+- **The host's Lua AIs a spectator writes have file names only** (`lockstepGuestClients`): a
+  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI`.
+- **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
+  had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
+  name (`'N'`) too short to hold what it says is read as far as it goes.
+- **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
+- **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
+  takes the relay's peer out of the game and the listing no longer sends spectators there: the
+  peer stayed, holding every turn for the rest of the game. A connection lost stops holding
+  what the game still sends it (`Link::gone`), and a relay's "try again in" is 5 s at least.
+
 The stream's order holds when the host comes back: what every spectator gets first (`'e'`) goes
 at once only to spectators past their mods (one still mounting them gets it once, after); a host
 that takes its game back keeps `hasMap`, so a spectator who comes before the map's offer arrives
