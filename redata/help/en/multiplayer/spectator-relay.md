@@ -18,7 +18,7 @@ In the host's lobby, with **Allow spectators** on, the button beside **at most**
 - **Spectators: as guests** (at first): they join the host as guests do, up to 12. They see the game live.
 - **Spectators: through the relay**: they watch on the relay set in the host's [Options > Online](../options/online.md#spectator-relay), up to 200, and late by **the delay**. Guests of the host can't watch then; the host's places screen sends them to the relay instead.
 
-When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds. If the relay is full, the host tries again a minute later; if the game id it asks for is still in use there (a rematch under the same id while the last game still plays out its delay), once that game is over; if it refuses the game for good (a wrong relay key), the host's chat says why and the game goes on without spectators.
+When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds. If the relay is full, the host tries again a minute later; if the game id it asks for is still in use there (a rematch under the same id while the last game still plays out its delay), the host tries again once that game is over; if it refuses the game for good (a wrong relay key), the host's chat says why and the game goes on without spectators.
 
 ## The delay
 
@@ -41,6 +41,8 @@ If the relay turns a spectator away, the spectator's computer always says why be
 A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
 
 If the host's connection to the relay drops, the relay keeps the game for a minute and the host's game puts it back by itself. The spectators are then told to join again ("the spectator relay lost the host for a moment"): watch it again the same way.
+
+A spectator whose connection is too slow to keep up with the game is dropped, and told so ("your connection to the spectator relay was too slow for this game").
 
 ## The host's key
 

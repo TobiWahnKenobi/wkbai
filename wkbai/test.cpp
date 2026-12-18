@@ -16659,8 +16659,257 @@ void Test_ClientFlood()
 		const size_t points = current ? current->patrolPoints.size() : 0;
 		printf("CLIENTFLOOD patrol points after 300 more: %zu\n", points);
 		check("patrol points at most 100", points == 100);
+		// every command for an object there is none of (a changed client's id): skipped (one whose
+		// script found the object's controller crashed the host)
+		server.commandsPerStep = 0;
+		server.pendingCommands.clear();
+		for (size_t c = 0; c < server.gameSet->commands.size(); c++) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)c);
+			msg.writeUint32(0x7ffffff0u);
+			msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(unit->id);
+			msg.writeVector3(at);
+			msg.writeVector3(Vector3(-1, 0, 0));
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		}
+		check("commands for no object skipped", true);
 	}
 	printf(ok ? "CLIENTFLOOD all ok\n" : "CLIENTFLOOD FAILED\n");
+	fflush(stdout);
+}
+
+// A damaged save game (tests/test_save_fuzz.py): with no WKB_FUZZ_FILE it makes the base, a skirmish
+// with a Lua AI after 60 s ("SAVEFUZZ base <path>"); with WKB_FUZZ_FILE=<file in Save_Games> it
+// loads that, plays 5 s and saves it again ("SAVEFUZZ loaded <objects>"). A refused file ends
+// with the game's own "Error:"; anything else (an access violation) is a crash to fix.
+void Test_SaveFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	if (const char* file = getenv("WKB_FUZZ_FILE"); file && *file) {
+		Server server;
+		server.addClient(&own);
+		server.loadSaveGame((std::string("Save_Games\\") + file).c_str());
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ read %zu objects\n", objects);
+		fflush(stdout);
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		const std::string again = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz again.sav");
+		const bool saved = server.saveGame(again.c_str());
+		printf("SAVEFUZZ loaded %zu objects, saved again %d\n", objects, (int)saved);
+		fflush(stdout);
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	g_settings["simSeed"] = 4242u;
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+	std::vector<QuickSkirmishMenu::Slot> slots(2);
+	slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+	slots[1].type = QuickSkirmishMenu::Slot::AI;
+	slots[1].aiScript = "Advanced";
+	skirmish.setSlots(slots);
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	server.timeManager.unpause();
+	for (int i = 0; i < 3000; i++) {
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz base.sav");
+	std::filesystem::create_directories(PathFromUtf8(path).parent_path());
+	printf("SAVEFUZZ base %s %d\n", path.c_str(), (int)server.saveGame(path.c_str()));
+	fflush(stdout);
+	// the base recording: 20 s more, the human's characters ordered to move and patrol every 2 s (recorded messages)
+	const std::filesystem::path rec = g_userPath / "saved" / "Recordings" / "wkbai fuzz rec";
+	std::error_code ec;
+	std::filesystem::remove_all(rec, ec);
+	const int move = server.gameSet->commands.names.getIndex("Move");
+	// client 0's player, or the first player with characters (given to client 0)
+	ServerGameObject* human = nullptr;
+	if (!server.clientPlayerObjects.empty())
+		human = server.clientPlayerObjects[0];
+	std::vector<uint32_t> units;
+	for (int pass = 0; pass < 2 && units.empty(); pass++)
+		for (CommonGameObject* c : server.idArray)
+			if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !((ServerGameObject*)c)->deleted)
+				if (ServerGameObject* p = ((ServerGameObject*)c)->getPlayer(); p && (p == human || (pass == 1 && (!human || units.empty())))) {
+					if (pass == 1 && p != human) {
+						human = p;
+						server.setClientPlayerControl(0, p->id);
+					}
+					units.push_back(c->id);
+				}
+	bool recorded = server.startRecording(rec, std::string());
+	size_t sent = 0;
+	for (int i = 0; i < 1000; i++) {
+		if (i % 100 == 0 && move >= 0)
+			for (size_t u = 0; u < units.size() && u < 12; u++)
+				if (ServerGameObject* c = server.findObject(units[u])) {
+					NetPacketWriter msg(NETSRVMSG_COMMAND);
+					msg.writeUint32((uint32_t)move);
+					msg.writeUint32(c->id);
+					msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+					msg.writeUint32(0);
+					msg.writeVector3(c->position + Vector3((float)(i % 300) / 20.0f - 7.0f, 0.0f, 6.0f));
+					msg.writeVector3(Vector3(-1, 0, 0));
+					server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+					// a patrol from there, and a line of chat (messages of other kinds)
+					NetPacketWriter patrol(NETSRVMSG_PATROL);
+					patrol.writeUint32(c->id);
+					patrol.writeUint8(1);
+					patrol.writeVector3(c->position + Vector3(0.0f, 0.0f, -6.0f));
+					server.applyClientMessage(0, std::string((const char*)patrol.data, patrol.size()));
+					sent += 2;
+				}
+		if (i % 250 == 0) {
+			NetPacketWriter chat(NETSRVMSG_TEST);
+			chat.writeStringZ("fuzz chat");
+			server.applyClientMessage(0, std::string((const char*)chat.data, chat.size()));
+		}
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	recorded &= server.recording != nullptr;
+	server.stopRecording();
+	printf("SAVEFUZZ recorded %zu orders\n", sent);
+	printf("SAVEFUZZ recording %s %d\n", PathToUtf8(rec).c_str(), (int)recorded);
+	fflush(stdout);
+}
+
+// A damaged map from a host (tests/test_save_fuzz.py --map): with no WKB_FUZZ_MAP, the base, 2 Player 4
+// Peaks imported into a map folder and its package (NetMaps::Read) written to <user>\mapfuzz base
+// ("SAVEFUZZ map <dir> 1"); with WKB_FUZZ_MAP=<dir> those files (changed) taken as a guest takes the
+// host's (NetMaps::Store, Use), the map loaded and played 5 s ("SAVEFUZZ map played <objects>")
+void Test_MapFuzz()
+{
+	namespace fs = std::filesystem;
+	LoadBCP("data.bcp");
+	const std::string gamePath = "Maps\\wkbai fuzz map.wkbai";
+	std::error_code ec;
+	if (const char* dir = getenv("WKB_FUZZ_MAP"); dir && *dir) {
+		NetMaps::Package package;
+		package.gamePath = gamePath;
+		package.title = "wkbai fuzz map";
+		for (const auto& e : fs::recursive_directory_iterator(PathFromUtf8(dir), ec))
+			if (e.is_regular_file()) {
+				std::string name = PathToUtf8(fs::relative(e.path(), PathFromUtf8(dir), ec));
+				std::replace(name.begin(), name.end(), '\\', '/');
+				std::ifstream f(e.path(), std::ios::binary);
+				package.files.push_back({ name, std::string(std::istreambuf_iterator<char>(f), {}) });
+			}
+		std::sort(package.files.begin(), package.files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+		package.hash = NetMaps::HashOf(package.files);
+		std::filesystem::remove_all(g_userPath / "netmaps", ec); // (the cases before)
+		std::string error;
+		const fs::path stored = NetMaps::Store(package, error);
+		if (stored.empty() || !NetMaps::Use(gamePath, package.hash)) {
+			printf("SAVEFUZZ map refused: %s\n", error.c_str());
+			fflush(stdout);
+			return;
+		}
+		Server server;
+		NetNullLink own;
+		server.addClient(&own);
+		server.loadSaveGame(gamePath.c_str());
+		server.startLevel();
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ map played %zu objects\n", objects);
+		fflush(stdout);
+		return;
+	}
+	const fs::path folder = g_userPath / "saved" / "Maps" / "wkbai fuzz map.wkbai";
+	fs::remove_all(folder, ec);
+	const MapFolder::Result r = MapFolder::Import("2 Player 4 Peaks.lvl", folder);
+	NetMaps::Package package;
+	const bool read = r.ok && NetMaps::Read(gamePath, package);
+	const fs::path out = g_userPath / "mapfuzz base";
+	fs::remove_all(out, ec);
+	for (const NetMaps::File& f : package.files) {
+		fs::create_directories((out / PathFromUtf8(f.name)).parent_path(), ec);
+		std::ofstream(out / PathFromUtf8(f.name), std::ios::binary).write(f.data.data(), (std::streamsize)f.data.size());
+	}
+	// the guest has none of its own (the host's copy is what it plays)
+	fs::remove_all(folder, ec);
+	printf("SAVEFUZZ map %s %d\n", PathToUtf8(out).c_str(), (int)(read && !package.files.empty()));
+	if (!r.ok)
+		printf("SAVEFUZZ import failed: %s\n", r.error.c_str());
+	fflush(stdout);
+}
+
+// A changed host's or a damaged recording's setup (QuickSkirmishMenu::readSetupJson): values of other
+// types refused, never thrown out of it (that ended the guest's game); a slot's client beyond 255 and its
+// colour beyond a byte kept in range. "HOSTJSON <check> <0|1>" and "HOSTJSON all <0|1>"
+void Test_HostJson()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("HOSTJSON %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	auto read = [&](const char* text) { return QuickSkirmishMenu::readSetupJson(text, level, seed, settings, slots); };
+	check("a good one", read("{\"level\":\"2 Player 4 Peaks.lvl\",\"seed\":5,\"settings\":[[\"startFood\",100]],\"slots\":[{\"type\":1,\"client\":1}]}")
+		&& seed == 5 && settings.size() == 1 && slots.size() == 1 && slots[0].client == 1);
+	check("a setting's name a number", !read("{\"level\":\"x\",\"settings\":[[1,2]]}"));
+	check("the seed a string", !read("{\"level\":\"x\",\"seed\":\"five\"}"));
+	check("a slot a number", !read("{\"level\":\"x\",\"slots\":[5]}"));
+	check("a slot's client a string", !read("{\"level\":\"x\",\"slots\":[{\"client\":\"a\"}]}"));
+	check("not JSON", !read("{\"level\":"));
+	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
+		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	printf("HOSTJSON all %d\n", (int)all);
+	fflush(stdout);
+}
+
+// A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
+// start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
+void Test_ReplayFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	const char* folder = getenv("WKB_FUZZ_REPLAY");
+	if (!folder || !*folder) {
+		printf("SAVEFUZZ no WKB_FUZZ_REPLAY\n");
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame(PathToUtf8(PathFromUtf8(folder) / "start.sav").c_str());
+	if (!server.startReplay(PathFromUtf8(folder))) {
+		printf("SAVEFUZZ replay refused\n");
+		fflush(stdout);
+		return;
+	}
+	const size_t events = server.replay->events.size();
+	while (server.replay->steps < 5000 && server.replayEvent()) {}
+	printf("SAVEFUZZ replayed %u steps, %zu events, desync at %d\n", server.replay->steps, events,
+		server.replay->desyncStep == UINT32_MAX ? -1 : (int)server.replay->desyncStep);
 	fflush(stdout);
 }
 
@@ -18886,6 +19135,10 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
 {Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
 {Test_HostileRelay, "Hostile relay: a spectator reads only a relay's packets before the start and answers its challenge once, writes the host's Lua AIs by file name only, keeps no turn 2^31 steps on, reads a short stop"},
+{Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
+{Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
+{Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
+{Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 };
 
 void LaunchTest()
@@ -18913,6 +19166,10 @@ void LaunchTest()
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },
 		{ "HostileRelay", Test_HostileRelay },
+		{ "SaveFuzz", Test_SaveFuzz },
+		{ "ReplayFuzz", Test_ReplayFuzz },
+		{ "MapFuzz", Test_MapFuzz },
+		{ "HostJson", Test_HostJson },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

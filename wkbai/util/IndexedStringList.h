@@ -52,6 +52,11 @@ struct IndexedStringList
 
 	const std::string &getString(int id) const
 	{
+		// (an index that names nothing, -1 from getIndex, a damaged save's: "")
+		if ((size_t)id >= id2strVector.size()) {
+			static const std::string none;
+			return none;
+		}
 		return id2strVector[id]->first;
 	}
 

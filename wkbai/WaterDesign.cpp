@@ -186,10 +186,20 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 		error = "not a wkbai water file";
 		return false;
 	}
+	// (a host's map, NetMaps.h, may be damaged or made to harm: sizes and places in range, else
+	// the file refused as any other bad one; a place at infinity made the tile loops' int casts undefined)
+	auto place = [](const nlohmann::json& v) {
+		const float f = v.get<float>();
+		if (!std::isfinite(f) || std::fabs(f) > 1e6f)
+			throw std::runtime_error("a place or level out of range");
+		return f;
+	};
 	try {
 		const auto tiles = j.at("tiles");
 		width = tiles.at(0).get<int>();
 		height = tiles.at(1).get<int>();
+		if (width < 0 || height < 0 || width > 4096 || height > 4096)
+			throw std::runtime_error("a size of " + std::to_string(width) + " x " + std::to_string(height) + " tiles");
 		surface.assign((size_t)width * height, AUTO);
 		if (j.contains("surface")) {
 			const auto& rows = j.at("surface");
@@ -208,6 +218,8 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 			SeaRegion r;
 			r.name = s.value("name", "");
 			r.windDegrees = s.value("wind", r.windDegrees);
+			if (!std::isfinite(r.windDegrees) || std::fabs(r.windDegrees) > 1e6f)
+				r.windDegrees = SeaRegion().windDegrees;
 			r.waves = std::clamp(s.value("waves", 1.0f), 0.0f, 3.0f);
 			seas.push_back(r);
 		}
@@ -223,9 +235,9 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 				ww.speeds.push_back(std::clamp(v.is_number() ? v.get<float>() : 0.0f, 0.0f, 20.0f));
 			bool allLevels = true;
 			for (const auto& p : w.at("points")) {
-				ww.points.emplace_back(p.at(0).get<float>(), 0.0f, p.at(1).get<float>());
+				ww.points.emplace_back(place(p.at(0)), 0.0f, place(p.at(1)));
 				if (p.size() >= 3 && p[2].is_number())
-					ww.levels.push_back(p[2].get<float>());
+					ww.levels.push_back(place(p[2]));
 				else
 					allLevels = false;
 			}
@@ -241,8 +253,8 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 		}
 		waterfalls.clear();
 		for (const auto& f : j.value("waterfalls", nlohmann::json::array()))
-			waterfalls.push_back({ Vector3(f.at("from").at(0).get<float>(), 0, f.at("from").at(1).get<float>()),
-				Vector3(f.at("to").at(0).get<float>(), 0, f.at("to").at(1).get<float>()) });
+			waterfalls.push_back({ Vector3(place(f.at("from").at(0)), 0, place(f.at("from").at(1))),
+				Vector3(place(f.at("to").at(0)), 0, place(f.at("to").at(1))) });
 		autoWaterfalls = j.value("autoWaterfalls", true);
 		farland.clear();
 		for (const auto& f : j.value("farland", nlohmann::json::array())) {
@@ -251,7 +263,7 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 				throw std::runtime_error("farland: unknown kind " + f.value("kind", ""));
 			const auto& toward = f.contains("toward") ? f.at("toward") : nlohmann::json();
 			if (toward.is_number())
-				hint.degrees = toward.get<float>();
+				hint.degrees = place(toward);
 			else if (!toward.is_string() || !directionFrom(toward.get<std::string>(), hint.degrees))
 				throw std::runtime_error("farland: \"toward\" must be a compass name or degrees");
 			hint.spread = std::clamp(f.value("spread", hint.spread), 5.0f, 360.0f);
@@ -259,10 +271,10 @@ bool WaterDesign::fromText(const std::string& text, std::string& error)
 			hint.weight = std::clamp(f.value("weight", hint.weight), 0.0f, 1.0f);
 			if (f.contains("at")) {
 				hint.hasAt = true;
-				hint.at = Vector3(f.at("at").at(0).get<float>(), 0, f.at("at").at(1).get<float>());
+				hint.at = Vector3(place(f.at("at").at(0)), 0, place(f.at("at").at(1)));
 			}
 			if (f.contains("level"))
-				hint.level = f.at("level").get<float>();
+				hint.level = place(f.at("level"));
 			farland.push_back(hint);
 		}
 	}
