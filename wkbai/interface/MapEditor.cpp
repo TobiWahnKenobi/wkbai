@@ -141,6 +141,9 @@ static uint64_t MapTerrainHash(const Terrain* t)
 
 TerrainRenderer* ClientInterface::makeTerrainRenderer()
 {
+	// (the last renderer's Extend map trees gone with it, out of the forest too; a new list may
+	// come at the old one's address)
+	dropExtendedTrees();
 	if (UseEnhancedRenderers(gfx)) {
 		const bool check = BenchmarkEnabled() && client->terrain;
 		const uint64_t before = check ? MapTerrainHash(client->terrain) : 0;

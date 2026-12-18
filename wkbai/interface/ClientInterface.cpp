@@ -5060,6 +5060,38 @@ void ClientInterface::iter()
 		waterDesignChanged = false;
 		applyWaterDesign();
 	}
+	// Test runs: "benchmark": { ..., "extendMapAt": [[seconds, setting], ...] } switches Extend
+	// map (0 Off ... 3 Horizon) in the running game, as the options do; each time, 2 s after, the
+	// forest slots its trees hold (none with the extension off)
+	if (BenchmarkEnabled()) {
+		static size_t extAt = 0;
+		static uint32_t countAt = 0, startAt = 0;
+		const nlohmann::json at = g_settings.value("benchmark", nlohmann::json::object()).value("extendMapAt", nlohmann::json());
+		const uint32_t now = SDL_GetTicks();
+		if (!startAt)
+			startAt = now;
+		// (seconds of real time from the first frame: the renderer's rebuilds take their own)
+		if (at.is_array() && extAt < at.size() && at[extAt].is_array() && at[extAt].size() == 2
+			&& (now - startAt) / 1000.0f > at[extAt][0].get<float>()) {
+			g_renderSettings.extendMap = std::clamp(at[extAt][1].get<int>(), 0, 3);
+			g_renderSettings.applyExtendMap();
+			printf("EXTENDMAPAT %zu: Extend map %d\n", extAt, g_renderSettings.extendMap);
+			extAt++;
+			countAt = now + 2000;
+		}
+		if (countAt && now > countAt) {
+			countAt = 0;
+			size_t owned = 0;
+			for (size_t s = 0; s < forestOwner.size() && s < forest.trees.size(); s++)
+				owned += forestOwner[s] >= EXT_TREE_ID_BASE && !forest.trees[s].hidden;
+			size_t shown = 0;
+			for (const ForestTree& t : forest.trees)
+				shown += !t.hidden;
+			printf("EXTENDMAPAT trees: %zu of the extension's in the forest (%zu entities), %zu shown in all, extension %d tiles %d rings\n",
+				owned, extTreeEntities.size(), shown, terrainRenderer ? terrainRenderer->extendedTiles() : -1,
+				terrainRenderer ? terrainRenderer->extendedFarRings() : -1);
+		}
+	}
 	// Extend map switched on or off, or the map editor opened or closed (it has none): the
 	// terrain renderer made again
 	if (terrainRenderer && client->terrain && UseEnhancedRenderers(gfx)
@@ -7832,6 +7864,32 @@ void ClientInterface::iter()
 	}
 }
 
+// Extend map's trees' forest slots freed (hidden), if they are of the forest as it is
+void ClientInterface::freeExtendedTreeSlots()
+{
+	if (extForestGen == forestGen)
+		for (uint32_t slot : extForestSlots)
+			if (slot < forest.trees.size() && slot < forestOwner.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
+				forest.trees[slot].hidden = true;
+				forest.markChanged(slot);
+				forestOwner[slot] = 0;
+				forestFree.push_back(slot);
+			}
+	extForestSlots.clear();
+}
+
+// Extend map's trees gone (the extension switched off, or made again with the far rings or its
+// detail changed): their entities and their forest slots. The slots had stayed, the trees
+// standing in the air over the sea and the map's edge once the near land was switched off
+// (the user's report, 2026-12-18)
+void ClientInterface::dropExtendedTrees()
+{
+	freeExtendedTreeSlots();
+	extTreeEntities.clear();
+	extTreeLooks.clear();
+	extTreesFor = nullptr;
+}
+
 // Extend map's trees: an entity per tree with one of the level's tree models (by the tree's
 // number), drawn within the view distance and roughly in front of the camera
 void ClientInterface::drawExtendedTrees()
@@ -7842,8 +7900,7 @@ void ClientInterface::drawExtendedTrees()
 	if (noExtTrees)
 		trees = nullptr;
 	if (!trees || trees->empty()) {
-		extTreeEntities.clear();
-		extTreesFor = nullptr;
+		dropExtendedTrees();
 		if (!trees) {
 			extTreeModels.clear();
 			extTreeSamples.clear();
@@ -7953,15 +8010,7 @@ void ClientInterface::drawExtendedTrees()
 	if (forestOn && n > 0 && n < EXT_TREE_ID_LIMIT) {
 		if (extForestGen != forestGen || extForestFor != extTreesFor || extForestModels != extTreesModels) {
 			// (the old slots freed: a new list of trees in the same forest)
-			if (extForestGen == forestGen)
-				for (uint32_t slot : extForestSlots)
-					if (slot < forest.trees.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
-						forest.trees[slot].hidden = true;
-						forest.markChanged(slot);
-						forestOwner[slot] = 0;
-						forestFree.push_back(slot);
-					}
-			extForestSlots.clear();
+			freeExtendedTreeSlots();
 			extForestGen = forestGen;
 			extForestFor = extTreesFor;
 			extForestModels = extTreesModels;
