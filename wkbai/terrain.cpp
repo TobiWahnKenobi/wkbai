@@ -27,8 +27,9 @@ float Terrain::getHeight(float ipx, float ipy) const {
 	//	return 0.0f;
 	//return getVertex(tx, tz);
 	float x = edge + ipx / 5.0f, y = edge + ipy / 5.0f;
-	if (x < 0) x = 0; if (x >= width) x = width - 0.001f;
-	if (y < 0) y = 0; if (y >= height) y = height - 0.001f;
+	// (a NaN to the edge too: a damaged save's read the heights' far outside)
+	if (!(x >= 0)) x = 0; if (x >= width) x = width - 0.001f;
+	if (!(y >= 0)) y = 0; if (y >= height) y = height - 0.001f;
 	float h1 = getVertex((int)x, (int)y), h2 = getVertex((int)x + 1, (int)y);
 	float h3 = getVertex((int)x, (int)y + 1), h4 = getVertex((int)x + 1, (int)y + 1);
 	int rx = (int)x; int ry = (int)y;

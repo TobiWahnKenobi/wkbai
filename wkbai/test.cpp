@@ -16664,6 +16664,61 @@ void Test_ClientFlood()
 	fflush(stdout);
 }
 
+// A damaged save game (tests/test_save_fuzz.py): with no WKB_FUZZ_FILE it makes the base, a skirmish
+// with a Lua AI after 60 s ("SAVEFUZZ base <path>"); with WKB_FUZZ_FILE=<file in Save_Games> it
+// loads that, plays 5 s and saves it again ("SAVEFUZZ loaded <objects>"). A refused file ends
+// with the game's own "Error:"; anything else (an access violation) is a crash to fix.
+void Test_SaveFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	if (const char* file = getenv("WKB_FUZZ_FILE"); file && *file) {
+		Server server;
+		server.addClient(&own);
+		server.loadSaveGame((std::string("Save_Games\\") + file).c_str());
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ read %zu objects\n", objects);
+		fflush(stdout);
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		const std::string again = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz again.sav");
+		const bool saved = server.saveGame(again.c_str());
+		printf("SAVEFUZZ loaded %zu objects, saved again %d\n", objects, (int)saved);
+		fflush(stdout);
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	g_settings["simSeed"] = 4242u;
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+	std::vector<QuickSkirmishMenu::Slot> slots(2);
+	slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+	slots[1].type = QuickSkirmishMenu::Slot::AI;
+	slots[1].aiScript = "Advanced";
+	skirmish.setSlots(slots);
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	server.timeManager.unpause();
+	for (int i = 0; i < 3000; i++) {
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz base.sav");
+	std::filesystem::create_directories(PathFromUtf8(path).parent_path());
+	printf("SAVEFUZZ base %s %d\n", path.c_str(), (int)server.saveGame(path.c_str()));
+	fflush(stdout);
+}
+
 // A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
@@ -18884,6 +18939,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
 {Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
+{Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
 };
 
 void LaunchTest()
@@ -18910,6 +18966,7 @@ void LaunchTest()
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },
+		{ "SaveFuzz", Test_SaveFuzz },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
