@@ -5000,7 +5000,7 @@ void ClientInterface::iter()
 		auto& loops = client->loopedSounds;
 		loops.erase(std::remove_if(loops.begin(), loops.end(), [this](const Client::LoopedSound& l) {
 			return !client->findObject(l.source) || !client->findObject(l.target); }), loops.end());
-		for (int k = 0; k < SoundPlayer::MAX_LOOPS - SoundPlayer::WATERFALL_LOOPS; k++) {
+		for (int k = 0; k < SoundPlayer::MAX_LOOPS; k++) {
 			const int slot = SoundPlayer::MAX_LOOPS - 1 - k;
 			bool playing = false;
 			if (k < (int)loops.size()) {
@@ -7537,8 +7537,7 @@ void ClientInterface::iter()
 		}
 		// wkbai's day and night, seasons and weather: the sun, fog and grade (none: the map's)
 		UpdateEnvironmentView(client, scene);
-		UpdateWaterfallSounds(client);
-		UpdateAmbientAudio(client); // (the wind, the thunder: AmbientAudio.cpp)
+		UpdateAmbientAudio(client); // (the wind, the thunder, the waterfalls: AmbientAudio.cpp)
 		if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx)) {
 			dgfx->shadows.time = client->timeManager.currentTime;
 			dgfx->shadows.cloudShadows = g_renderSettings.cloudShadows;

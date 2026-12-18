@@ -12,7 +12,7 @@ Music, the sound effects, and how the world's sounds are placed around you.
 
 ## Music
 
-The **Music** switch at the top of the page: **On** (the default) plays music in the menus and in the game; **Off** plays none.
+The **Music** switch at the top of the page: **On** (the default) plays music in the menus and in the game; **Off** plays none, and stops the music playing when you press OK. Turned on again, the last music starts over.
 
 ## Music volume
 

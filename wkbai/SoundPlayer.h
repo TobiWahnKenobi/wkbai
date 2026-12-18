@@ -36,10 +36,9 @@ struct SoundPlayer {
 	// Applies the music and effects volumes of g_renderSettings to what is playing
 	virtual void applyVolumes() {}
 	// A looping sound in one of MAX_LOOPS slots, set every frame: that file at that place, its
-	// gain (0 stops it) and pitch. The waterfalls' slots (0 .. WATERFALL_LOOPS-1, ambience: times
-	// the ambience volume), then PLAY_LOOPED_SOUND's (times the effects volume)
-	static constexpr int MAX_LOOPS = 12;
-	static constexpr int WATERFALL_LOOPS = 8;
+	// gain (0 stops it) and pitch: PLAY_LOOPED_SOUND's, times the effects volume (the waterfalls
+	// are the ambience's: setAmbientLoop)
+	static constexpr int MAX_LOOPS = 4;
 	virtual void setLoop(int slot, const std::string& filePath, const Vector3& pos, float refDist, float gain, float pitch) {}
 
 	// The ambience (interface/AmbientAudio.cpp): voices of its own, never taken from the units'
@@ -48,6 +47,10 @@ struct SoundPlayer {
 	// the listener, without direction (pos ignored; a stereo file stays stereo); else at pos in
 	// the world. lowpass: the high notes' gain, 1 clear .. 0 all muffled (EFX; ignored without it)
 	static constexpr int AMBIENT_LOOPS = 24;
+	// the ambience at 100 %: this much louder than its voices' gains (the original's ambient
+	// recordings are quiet); a voice's gain may go above 1, up to AMBIENT_MAX_GAIN in all (the
+	// thunder; OpenAL Soft's output limiter keeps it from clipping)
+	static constexpr float AMBIENCE_LEVEL = 1.6f, AMBIENT_MAX_GAIN = 12.0f;
 	struct AmbientVoice {
 		Vector3 pos;
 		bool atListener = false;
@@ -55,7 +58,7 @@ struct SoundPlayer {
 		float gain = 0.0f, pitch = 1.0f, lowpass = 1.0f;
 	};
 	virtual void setAmbientLoop(int slot, const std::string& filePath, const AmbientVoice& v) {}
-	// A one-off ambient sound (a thunder clap, a bird's call) in one of AMBIENT_SHOTS voices of its
+	// A one-off ambient sound (a thunder clap, a bird's call; "file.wav#a-b": seconds a to b of it) in one of AMBIENT_SHOTS voices of its
 	// own (all busy: the quietest replaced, if quieter than this one)
 	static constexpr int AMBIENT_SHOTS = 12;
 	virtual void playAmbientSound(const std::string& filePath, const AmbientVoice& v) {}

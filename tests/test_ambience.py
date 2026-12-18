@@ -9,6 +9,7 @@ which prints what the ambience plays (AMBIENCE lines):
     2. the same with the ambience's Wind and Thunder switched off: no wind layer plays, no
        thunder.
     3. a light wind (3 m/s): the calm layer, none of the storm's.
+    Each run prints the map's waterfalls and those heard (roar and splash), where it has any.
 
 What it cannot check: how it sounds. Listen in the game.
 
@@ -32,7 +33,9 @@ THUNDERSTORM = 4  # EnvWeather
 
 SOUND = re.compile(r'Sound: (\d+) mono and (\d+) stereo sources, low-pass filter (on|off)')
 WIND = re.compile(r'AMBIENCE wind ([\d.]+) m/s \(gust ([\d.]+)\): low ([\d.]+) med ([\d.]+) high ([\d.]+) howl ([\d.]+) eerie ([\d.]+); weather (-?\d+)')
-THUNDER = re.compile(r'AMBIENCE thunder (\S+) at (\d+) m: gain ([\d.]+), lowpass ([\d.]+)')
+THUNDER = re.compile(r'AMBIENCE thunder (\S+) at (\d+) m: crack ([\d.]+), peal ([\d.]+), low ([\d.]+), lowpass ([\d.]+)')
+FALLS = re.compile(r'AMBIENCE waterfalls: (\d+) on the map, flow ([\d.]+)')
+FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow ([\d.]+)\): roar ([\d.]+), light ([\d.]+)')
 
 
 def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000):
@@ -78,7 +81,16 @@ class Ambience(unittest.TestCase):
             self.assertGreater(speed, 10.0, 'not a gale')
             self.assertGreater(max(high, howl), 0.1, 'a gale without its strong wind')
             self.assertLess(low, 0.05, 'the calm layer in a gale')
-            self.assertTrue(THUNDER.search(out), 'no thunder in a thunderstorm')
+            thunder = [tuple(float(x) for x in m.groups()[1:]) for m in THUNDER.finditer(out)]
+            self.assertTrue(thunder, 'no thunder in a thunderstorm')
+            for d, crack, peal, low, lowpass in thunder:
+                # every strike has its peal and its low rumble; the crack only near; nearer, louder
+                self.assertGreater(peal, 0.0)
+                self.assertGreater(low, 0.0)
+                self.assertEqual(crack > 0.0, d < 1800.0, f'crack {crack} at {d} m')
+            # the original's thunder files and our own layers are found (none missing)
+            missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
+            self.assertFalse([l for l in missing if 'Ambient' in l or 'thunder' in l], missing)
 
     def test_switched_off(self):
         with tempfile.TemporaryDirectory() as tmp:

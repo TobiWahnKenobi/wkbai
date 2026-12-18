@@ -1108,41 +1108,6 @@ int MinimapTreeSnow()
 	return (int)std::lround(std::min(1.0f, v.snowCover * 1.3f) * 16.0f);
 }
 
-void UpdateWaterfallSounds(Client* client)
-{
-	SoundPlayer* player = SoundPlayer::getSoundPlayer();
-	if (!player)
-		return;
-	const Vector3 ear = client->camera.position;
-	// the nearest (by how loud they are there)
-	std::vector<std::pair<float, const WaterfallSoundSpot*>> heard;
-	for (const WaterfallSoundSpot& s : g_waterfallSoundSpots) {
-		const float d = std::sqrt((s.pos - ear).sqlen3());
-		if (d < 320.0f)
-			heard.push_back({ std::min(1.5f, s.strength) / (1.0f + d / 30.0f), &s });
-	}
-	std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-	const float flow = WaterfallFlow(g_environment);
-	// (switched off in the options' Ambience page: none)
-	const bool on = AmbienceOn("ambienceWaterfalls");
-	for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++) {
-		if (!on || slot >= (int)heard.size() || flow < 0.12f || g_environment.fallsFrozen > 0.9f) {
-			player->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
-			continue;
-		}
-		const WaterfallSoundSpot& s = *heard[slot].second;
-		// falls: the river's rush, the deeper and louder the more water; cascades and trickles: the
-		// stream's
-		const bool small = s.cascade || flow < 0.5f || s.strength < 0.4f;
-		static const char* const river = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_river_1.wav";
-		static const char* const stream = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_stream_2.wav";
-		const float size = std::clamp(s.strength, 0.2f, 1.5f);
-		const float gain = std::clamp(0.35f + 0.45f * size, 0.3f, 1.0f) * std::clamp(flow, 0.15f, 1.6f) * 0.8f;
-		const float pitch = std::clamp(1.15f - 0.12f * flow - 0.05f * size, 0.8f, 1.2f);
-		player->setLoop(slot, small ? stream : river, s.pos, 8.0f + 10.0f * size * std::min(flow, 1.5f), gain, pitch);
-	}
-}
-
 void AddNightLights(Client* client, const Vector3& camera, std::vector<std::pair<float, std::array<float, 7>>>& list)
 {
 	const EnvironmentView& v = g_environment;

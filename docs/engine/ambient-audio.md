@@ -1,6 +1,6 @@
 # Ambient audio — concept
 
-Status: phase 1 built (branch claude/ambient-audio): 128 sources, the ambience's own voices and volume, the Ambience options page, wind and thunder. Phases 2-6 are the concept.
+Status: phase 1 built (branch claude/ambient-audio): 128 sources, the ambience's own voices and volume, the Ambience options page, wind, layered thunder and the waterfalls' roar. Phases 2-6 are the concept.
 Scope: what the world sounds like around the camera. It covers water, weather, fire, landscapes and animals, and leaves room for the decorative models (gulls, flocks, spray) that come later.
 
 ## 1. Ground rules
@@ -15,7 +15,7 @@ Scope: what the world sounds like around the camera. It covers water, weather, f
 |---|---|---|
 | OpenAL player, 64 one-shot sources, 8 loop slots (6 used by waterfalls, 2 by script loops) | `SoundPlayer.cpp/.h` | base; too few loop slots |
 | Listener = camera position and direction | `client.cpp:218` | beds must sample the **ground point the camera looks at**, not the camera position (the RTS camera sits high up) |
-| Waterfall loops, flow-scaled | `EnvironmentView.cpp:1109` `UpdateWaterfallSounds` | keep; model for rapids |
+| Waterfall loops, flow-scaled | `EnvironmentView.cpp:1109` `UpdateWaterfallSounds` (phase 1: moved into `AmbientAudio.cpp`) | model for rapids |
 | `SlopedRapids()` 0..1 white water per tile | `gfx/DiligentWaterfalls.h:39` | rapids spots |
 | Weather `EnvWeather`, rain, snow, fog, `lightningCount`/`lightningPos` | `Environment.h:135-159`, `EnvironmentView.cpp:369` | rain, thunder, muffling |
 | Wind dir/speed/gust, per-tile `g_windShelter` | `Wind.h:77-134` | wind bed, forest shelter |
@@ -79,8 +79,9 @@ New client module `interface/AmbientAudio.{h,cpp}`, updated from the client fram
   - Priority when the pool is full: unit voices and combat first, then ambient one-shots. Ambient loops never steal from the pool, because they have their own slots.
   - **Built in phase 1:**
     - 128 sources for the game's own sounds.
-    - 12 loop slots: 8 for waterfalls, 4 for scripts.
-    - The ambience's own voices: 24 loop slots and 12 one-shot voices.
+    - 4 loop slots for scripts (PLAY_LOOPED_SOUND).
+    - The ambience's own voices: 24 loop slots (10 wind, 8 waterfalls: 4 falls × roar and splash) and 12 one-shot voices.
+    - The ambience's gains may go above 1 (up to 12 in all, the thunder); it is 1.6× louder at 100 % than its voices' gains, and OpenAL Soft's output limiter is on so that loud thunder squashes instead of clipping.
     - The context asks for 240 mono and 16 stereo sources. The game logs `Sound: 240 mono and 16 stereo sources` at start.
 
 **Hardware audio.**
@@ -126,7 +127,7 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
 ## 6. Soundscapes in detail
 
 ### Water
-- **Waterfalls:** as today. Silent when `fallsFrozen`.
+- **Waterfalls (built in phase 1):** the original's `ambient_river_1` and `ambient_stream_2` were too thin (river_1 is 1–4 kHz babble at −35 dBFS; stream_2 is the same recording as the gentle lapping water, so falls sounded like a shore). Now two of our own loops (`tools/sounds/make_ambient_sounds.py`): `waterfall_roar` (deep, dense, churning noise, 30 Hz–5 kHz) and `waterfall_light` (bright splashing with drops). Power = strength (≤ 4, cascades × 0.45) × `WaterfallFlow` (drought 0.1 .. flood 2); the roar takes over from the splash between power 0.3 and 1.3; loudness 0.45 + 0.75 √power; heard to a reference distance of 12 + 28 √power m. The 4 loudest falls keep their slots while heard, fading in and out. Silent when frozen.
 - **Rapids:** cluster tiles with `SlopedRapids > 0.3` into spots (merge within 30 m), with strength = sum of white water × flow. Same voice selection as waterfalls (shared 6-voice pool, loudest first). Sounds: `ambient_river_2/3` for big rapids, `ambient_stream_2` for small ones. Pitch and gain follow seasonal flow. Silent when frozen.
 - **Calm rivers:** `RiverBank` bed, `ambient_river_1` quietly, gain by flow.
 - **Sea coast:** `SeaCoast` bed. Strength `s = hs[r] × (0.4 + 0.6 × max(0, dot(wind, −shoreNormal)))`, so an onshore wind brings full surf and an offshore wind leaves calm water at the beach.
@@ -149,7 +150,11 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
     - rainforest, monsoon: calm wind, more rain and insects;
     - mediterranean: light, with cicadas by day in summer (new).
 - **Rain** (new, the game has none): light/heavy loops by `rain` and `HEAVY_RAIN`. A variant on leaves in forest cells, and a variant on water when over water. It suppresses birds and insects.
-- **Thunder:** hooked where `EnvironmentView` sees a new `lightningCount`. Distance d = |lightningPos − focus|, delay = d / 343 m/s. Up to ~1 km: sharp crack, `ambient_thunder_1/2` (choose by listening). Farther: rolling rumble, low-pass rising with d. During `THUNDERSTORM`, distant rumbles also come every 20–60 s without a visible strike.
+- **Thunder (built in phase 1):** hooked where `EnvironmentView` sees a new `lightningCount`. Distance d = |lightningPos − camera|, delay = d / 343 m/s. The original's thunder files each hold two or three peals with silence between, and have nothing below 80 Hz or above 1 kHz (no crack, no low end), so a strike plays three layers:
+  - **crack** (our `thunder_crack_1..3`: the rip, the bang, a falling sub thump), up to 1.8 km, gain 2.6 × 1/(1 + d/800);
+  - **peal**, one cut out of the original's files (`file.wav#from-to`, seconds): the sudden one near (< 700 m), else a swelling or rolling one; gain 4.5 × 1/(1 + d/800), at least 0.3;
+  - **low rumble** (our `thunder_low_1..3`, 30–120 Hz), gain 2.8 × 1/(1 + d/3000): it carries furthest, so far thunder is mostly rumble.
+  - Low-pass 1 − d/4500 (at least 0.1) on the crack and peal. During `THUNDERSTORM`, distant rumbles also come every 20–60 s without a visible strike.
 - **Snow / blizzard:** snowfall muffles everything (low-pass, −3 dB). A blizzard is howling wind plus `spooky` variants. Snow cover silences insects and most birds.
 - **Fog:** slight low-pass and fewer one-shots. Fog horn style sounds don't fit the period.
 
@@ -240,8 +245,8 @@ They all read the same `AmbientMap`, so audio and visuals agree on where things 
    - `AmbientAudio` module, focus point, Ambience volume slider.
    - 128 sources and 32 loop slots, requested from OpenAL at context creation.
    - Stereo WAV, low-pass filter.
-   - Wind (WKB sounds) and thunder (WKB sounds, distance delay).
-   - All with existing files only.
+   - Wind (WKB sounds) and thunder (WKB peals with our own crack and rumble, distance delay).
+   - Waterfalls: our own roar and splash loops, by size and the weather's flow.
 2. **Water:**
    - `AmbientMap` with the Shore split and shore normals.
    - Rapids spots.

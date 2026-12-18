@@ -213,7 +213,7 @@ struct OALSoundPlayer : SoundPlayer {
 		const int hrtf = g_settings.value("soundHRTF", false) ? 1 : 0;
 		if (hrtf != hrtfApplied && alcResetDeviceSOFT_) {
 			const ALCint attrs[] = { ALC_HRTF_SOFT, hrtf ? ALC_TRUE : ALC_FALSE,
-				ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, 0 };
+				ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, ALC_OUTPUT_LIMITER_SOFT, ALC_TRUE, 0 };
 			alcResetDeviceSOFT_(device, attrs);
 			ALCint status = 0;
 			alcGetIntegerv(device, ALC_HRTF_STATUS_SOFT, 1, &status);
@@ -244,17 +244,32 @@ struct OALSoundPlayer : SoundPlayer {
 
 	// stereo: a two-channel file kept in stereo (for a sound around the listener; a stereo buffer
 	// is never placed in the world), else its first channel
-	std::optional<ALuint> getSoundBuf(const std::string& filePath, bool stereo = false) {
-		const std::string key = stereo ? filePath + "|stereo" : filePath;
+	// A sound's buffer, loaded once. "file.wav#a-b": only the seconds a to b of it (one peal out of
+	// a recording of several), faded in and out over 10 ms
+	std::optional<ALuint> getSoundBuf(const std::string& fileSpec, bool stereo = false) {
+		const std::string key = stereo ? fileSpec + "|stereo" : fileSpec;
+		std::string filePath = fileSpec;
+		float sliceFrom = 0.0f, sliceTo = -1.0f;
+		if (const size_t hash = fileSpec.rfind('#'); hash != std::string::npos) {
+			filePath = fileSpec.substr(0, hash);
+			if (sscanf(fileSpec.c_str() + hash + 1, "%f-%f", &sliceFrom, &sliceTo) != 2)
+				sliceFrom = 0.0f, sliceTo = -1.0f;
+		}
 		auto it = sndBufCache.find(key);
 		ALuint buf;
 		if (it != sndBufCache.end()) {
+			if (!it->second)
+				return std::nullopt;
 			buf = it->second;
 		}
 		else {
 			char* wavdata; int wavsize;
-			if (!FileExists(filePath.c_str()))
+			if (!FileExists(filePath.c_str())) {
+				// (said once: the missing file is cached as missing)
+				printf("Sound: %s not found\n", filePath.c_str());
+				sndBufCache[key] = 0;
 				return std::nullopt;
+			}
 			LoadFile(filePath.c_str(), &wavdata, &wavsize);
 
 			WavDocument wav;
@@ -272,6 +287,21 @@ struct OALSoundPlayer : SoundPlayer {
 					samples.push_back((int16_t)(wsr.secondChannel() * 32767.0f));
 			}
 
+			if (sliceTo > sliceFrom) {
+				const size_t ch = two ? 2 : 1, frames = samples.size() / ch;
+				const size_t a = std::min(frames, (size_t)(sliceFrom * wav.samplesPerSec));
+				const size_t b = std::min(frames, (size_t)(sliceTo * wav.samplesPerSec));
+				samples = std::vector<int16_t>(samples.begin() + a * ch, samples.begin() + std::max(a, b) * ch);
+				const size_t n = samples.size() / ch, ramp = std::min(n / 2, (size_t)(wav.samplesPerSec / 100));
+				for (size_t i = 0; i < ramp; i++)
+					for (size_t c = 0; c < ch; c++) {
+						const float g = (float)i / (float)ramp;
+						samples[i * ch + c] = (int16_t)(samples[i * ch + c] * g);
+						samples[(n - 1 - i) * ch + c] = (int16_t)(samples[(n - 1 - i) * ch + c] * g);
+					}
+			}
+			if (samples.empty())
+				return std::nullopt;
 			alGenBuffers(1, &buf);
 			alBufferData(buf, two ? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16, samples.data(), samples.size() * 2, wav.samplesPerSec);
 			sndBufCache[key] = buf;
@@ -289,8 +319,9 @@ struct OALSoundPlayer : SoundPlayer {
 		if (initialised) return;
 		device = alcOpenDevice(nullptr);
 		assert(device);
-		// enough sources for every voice (OpenAL Soft's own default: 256 together)
-		const ALCint attrs[] = { ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, 0 };
+		// enough sources for every voice (OpenAL Soft's own default: 256 together); the output
+		// limiter on, so that a loud thunder clap on top of a battle is squashed, not clipped
+		const ALCint attrs[] = { ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, ALC_OUTPUT_LIMITER_SOFT, ALC_TRUE, 0 };
 		context = alcCreateContext(device, attrs);
 		if (!context)
 			context = alcCreateContext(device, nullptr);
@@ -493,9 +524,7 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourcef(src, AL_MIN_GAIN, 0.0f);
 		alSourcef(src, AL_REFERENCE_DISTANCE, refDist);
 		alSourcef(src, AL_ROLLOFF_FACTOR, 1.5f);
-		// (the waterfalls': ambience)
-		const float volume = slot < WATERFALL_LOOPS ? g_renderSettings.ambienceVolume : g_renderSettings.effectsVolume;
-		alSourcef(src, AL_GAIN, gain * volume);
+		alSourcef(src, AL_GAIN, gain * g_renderSettings.effectsVolume);
 		alSourcef(src, AL_PITCH, pitch);
 		Vector3 fpos = pos * Vector3(1, 1, -1);
 		alSourcefv(src, AL_POSITION, &fpos.x);
@@ -508,7 +537,8 @@ struct OALSoundPlayer : SoundPlayer {
 	// a voice of the ambience set as v asks (its buffer already on it)
 	void placeAmbient(ALuint src, const AmbientVoice& v) {
 		alSourcef(src, AL_MIN_GAIN, 0.0f);
-		alSourcef(src, AL_GAIN, std::max(0.0f, v.gain) * g_renderSettings.ambienceVolume);
+		alSourcef(src, AL_MAX_GAIN, AMBIENT_MAX_GAIN);
+		alSourcef(src, AL_GAIN, std::max(0.0f, v.gain) * g_renderSettings.ambienceVolume * AMBIENCE_LEVEL);
 		alSourcef(src, AL_PITCH, std::clamp(v.pitch, 0.5f, 2.0f));
 		setLowpass(src, v.lowpass);
 		if (v.atListener) {
@@ -689,7 +719,12 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourcePlay(musicSource);
 	}
 
+	// the Music switch (Options > Sound): off, the music playing stops at once and none starts;
+	// on again, the last track asked for (by the menus or the game's scripts) plays from its start
+	std::string lastMusicPath;
+	bool musicWasEnabled = true;
 	virtual void playMusic(const std::string& filePath) override {
+		lastMusicPath = filePath;
 		if (!g_settings.value<bool>("musicEnabled", true))
 			return;
 		if (musicLoadingThread.joinable())
@@ -705,6 +740,14 @@ struct OALSoundPlayer : SoundPlayer {
 	virtual void applyVolumes() override {
 		if (!initialised)
 			return;
+		const bool musicEnabled = g_settings.value<bool>("musicEnabled", true);
+		if (!musicEnabled && musicWasEnabled)
+			stopMusic(0.0f);
+		else if (musicEnabled && !musicWasEnabled && !lastMusicPath.empty() && !isMusicPlaying()) {
+			musicWasEnabled = true;
+			playMusic(lastMusicPath);
+		}
+		musicWasEnabled = musicEnabled;
 		alSourcef(musicSource, AL_GAIN, g_renderSettings.musicVolume);
 		for (auto src : sources)
 			alSourcef(src, AL_GAIN, g_renderSettings.effectsVolume);

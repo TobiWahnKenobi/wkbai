@@ -18,10 +18,10 @@ On by default. The wind as strong as it blows: a breeze in a calm, a rush in a s
 
 ## Thunder
 
-On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre. Nearby it cracks loud and clear; far off it rumbles, deeper and muffled. In a thunderstorm, distant thunder rolls now and then even without a strike in sight.
+On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre. Nearby it rips and bangs with a deep boom under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
 
 ## Waterfalls
 
-On by default. The rush of the waterfalls and cascades, louder the more water they carry. Silent when they freeze.
+On by default. A big waterfall roars, deep and loud, heard from far off; a small one, or a cascade, splashes more lightly. The weather changes them: in a flood a fall roars louder and wider, in a drought it thins to a splash. Silent when they freeze.
 
-> wkbai: the ambience is wkbai's own. It uses the original game's sounds.
+> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's crack and rumble and the waterfalls' roar.

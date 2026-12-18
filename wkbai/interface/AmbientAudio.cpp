@@ -11,6 +11,7 @@
 #include "../SoundPlayer.h"
 #include "../settings.h"
 #include "../gfx/RenderSettings.h"
+#include "../gfx/DiligentWaterfalls.h"
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -24,12 +25,18 @@
 namespace {
 
 const std::string BACKGROUND = "Warrior Kings Game Set\\Sounds\\Background Sounds\\";
+// wkbai's own (redata; tools/sounds/make_ambient_sounds.py, CC0)
+const std::string AMBIENT = "Warrior Kings Game Set\\Sounds\\Ambient\\";
 
-// the ambience's loop slots (SoundPlayer::AMBIENT_LOOPS): two for each of the wind's layers
+// the ambience's loop slots (SoundPlayer::AMBIENT_LOOPS): two for each of the wind's layers, two
+// for each waterfall heard (its roar and its lighter splashing)
 enum : int {
 	SLOT_WIND_LOW = 0, SLOT_WIND_MED = 2, SLOT_WIND_HIGH = 4, SLOT_WIND_HOWL = 6, SLOT_WIND_EERIE = 8,
 	SLOTS_WIND_END = 10,
+	SLOT_FALLS = 10, FALLS_HEARD = 4,
+	SLOTS_FALLS_END = SLOT_FALLS + 2 * FALLS_HEARD,
 };
+static_assert(SLOTS_FALLS_END <= SoundPlayer::AMBIENT_LOOPS, "the ambience's loops");
 
 std::mt19937 g_rng{ 0x5EEDu };
 float Random(float a, float b) { return std::uniform_real_distribution<float>(a, b)(g_rng); }
@@ -229,7 +236,8 @@ void UpdateWind(SoundPlayer* sp, Client* client, float dt, float zoomOut)
 	// from upwind and above (heard from that side, not hard to one ear)
 	const Vector3 up(0.0f, 1.0f, 0.0f);
 	const Vector3 dir = (up - Vector3(g_wind.dir.x, 0.0f, g_wind.dir.z) * 0.8f).normal();
-	const float base = 0.55f;
+	// (as loud as it was before the ambience got louder: AMBIENCE_LEVEL)
+	const float base = 0.55f / SoundPlayer::AMBIENCE_LEVEL * 1.15f;
 	for (int i = 0; i < 5; i++) {
 		SoundPlayer::AmbientVoice v = FromDirection(dir, 1.0f, lowpass);
 		v.pitch = pitch;
@@ -262,19 +270,124 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 	for (size_t i = 0; i < g_thunder.size();) {
 		const Thunder& t = g_thunder[i];
 		if (now < t.at) { i++; continue; }
-		// near: the crack and its roll, loud and clear; far: quieter, deeper, its highs gone
-		static const char* const nearFiles[] = { "ambient_thunder_1.wav", "ambient_thunder_2.wav" };
-		static const char* const farFiles[] = { "ambient_thunder_3.wav", "ambient_thunder_9.wav" };
-		const bool nearby = t.distance < 900.0f;
-		const char* file = (nearby ? nearFiles : farFiles)[(int)Random(0.0f, 1.999f)];
-		const float gain = std::clamp(1.3f / (1.0f + t.distance / 700.0f), 0.08f, 1.0f);
-		const float lowpass = std::clamp(1.0f - t.distance / 5000.0f, 0.12f, 1.0f);
-		SoundPlayer::AmbientVoice v = FromDirection(t.dir, gain, lowpass);
-		v.pitch = std::clamp(1.0f - t.distance / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
-		sp->playAmbientSound(BACKGROUND + file, v);
+		// Three layers. The crack and boom (near: the bolt's rip and bang, a sub thump under it),
+		// one of the original's peals rolling on (its recordings hold several each, with nothing
+		// below 80 Hz and above 1 kHz), and a deep rumble that carries furthest of all. Near: loud
+		// and clear; far: quieter, muffled, mostly the rumble.
+		static const char* const peals[] = {
+			"ambient_thunder_1.wav#0-12.5",  // sudden
+			"ambient_thunder_1.wav#16-31.5", // swelling
+			"ambient_thunder_2.wav#0-16",    // swelling
+			"ambient_thunder_2.wav#18-38",   // long rolling
+		};
+		const float d = t.distance;
+		const float near = 1.0f / (1.0f + d / 800.0f);
+		const float lowpass = std::clamp(1.0f - d / 4500.0f, 0.1f, 1.0f);
+		const float pitch = std::clamp(1.0f - d / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
+		const float crack = d < 1800.0f ? 2.6f * near * (1.0f - Smoothstep(500.0f, 1800.0f, d)) : 0.0f;
+		const float peal = std::max(0.3f, 4.5f * near);
+		const float low = 2.8f / (1.0f + d / 3000.0f);
+		const int which = d < 700.0f ? 0 : (int)Random(d < 2000.0f ? 0.0f : 1.0f, 3.999f);
+		const int variant = (int)Random(1.0f, 3.999f);
+		auto play = [&](const std::string& file, float gain, float lp) {
+			SoundPlayer::AmbientVoice v = FromDirection(t.dir, gain, lp);
+			v.pitch = pitch;
+			sp->playAmbientSound(file, v);
+		};
+		if (crack > 0.01f)
+			play(AMBIENT + "thunder_crack_" + std::to_string(variant) + ".wav", crack, lowpass);
+		play(BACKGROUND + peals[which], peal, lowpass);
+		play(AMBIENT + "thunder_low_" + std::to_string(variant) + ".wav", low, 1.0f);
 		if (g_testPrint)
-			printf("AMBIENCE thunder %s at %.0f m: gain %.2f, lowpass %.2f\n", file, t.distance, gain, lowpass);
+			printf("AMBIENCE thunder %s at %.0f m: crack %.2f, peal %.2f, low %.2f, lowpass %.2f\n", peals[which], d, crack, peal, low, lowpass);
 		g_thunder.erase(g_thunder.begin() + i);
+	}
+}
+
+// The waterfalls heard: the nearest few (by how loud they are here), each keeping its slots while
+// heard. A big fall in a flood roars, deep and loud, heard far off; a small one, or one thinned by
+// a drought, splashes lightly; frozen, none. Their gains ease, so that none starts or stops with a
+// jump.
+struct FallVoice {
+	int spot = -1;       // g_waterfallSoundSpots (-1: the slots free)
+	bool fading = false; // no longer heard: fading out, then free
+	float roar = 0.0f, light = 0.0f;
+};
+FallVoice g_falls[FALLS_HEARD];
+size_t g_fallSpotCount = 0;
+
+void UpdateWaterfalls(SoundPlayer* sp, float dt)
+{
+	const bool on = AmbienceOn("ambienceWaterfalls");
+	const float flow = WaterfallFlow(g_environment); // 1 normal, 2 a flood, 0.1 a drought, 0 frozen
+	// the map changed: none kept
+	if (g_fallSpotCount != g_waterfallSoundSpots.size()) {
+		g_fallSpotCount = g_waterfallSoundSpots.size();
+		for (FallVoice& f : g_falls)
+			f = FallVoice();
+	}
+	// how much water falls (1: a fall 5 m high and wide at the normal flow), how far it carries
+	auto power = [&](const WaterfallSoundSpot& s) {
+		return std::min(s.strength, 4.0f) * (s.cascade ? 0.45f : 1.0f) * flow;
+	};
+	auto reach = [](float p) { return 12.0f + 28.0f * std::sqrt(p); };
+	std::vector<std::pair<float, int>> heard;
+	if (on && flow > 0.02f)
+		for (int i = 0; i < (int)g_waterfallSoundSpots.size(); i++) {
+			const WaterfallSoundSpot& s = g_waterfallSoundSpots[i];
+			const float p = power(s), d = std::sqrt((s.pos - g_ear).sqlen3());
+			if (p > 0.02f && d < 900.0f)
+				heard.push_back({ p * reach(p) / (reach(p) + d), i });
+		}
+	std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+	if (heard.size() > FALLS_HEARD)
+		heard.resize(FALLS_HEARD);
+	// still heard: kept in their slots; the new ones in the free slots
+	for (FallVoice& f : g_falls)
+		if (f.spot >= 0 && std::none_of(heard.begin(), heard.end(), [&](const auto& h) { return h.second == f.spot; }))
+			f.fading = true;
+	for (const auto& h : heard) {
+		bool has = false;
+		for (FallVoice& f : g_falls)
+			if (f.spot == h.second) { f.fading = false; has = true; break; }
+		if (has)
+			continue;
+		for (FallVoice& f : g_falls)
+			if (f.spot == -1) { f.spot = h.second; break; }
+	}
+	for (int k = 0; k < FALLS_HEARD; k++) {
+		FallVoice& f = g_falls[k];
+		const bool fadingOut = f.fading;
+		const int spot = f.spot;
+		float roar = 0.0f, light = 0.0f, p = 0.0f;
+		if (!fadingOut && spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
+			p = power(g_waterfallSoundSpots[spot]);
+			// the roar takes over from the splashing as the water grows
+			const float big = Smoothstep(0.3f, 1.3f, p);
+			const float loud = std::clamp(0.45f + 0.75f * std::sqrt(p), 0.3f, 2.4f);
+			roar = 1.9f * loud * big;
+			light = 1.4f * loud * (1.0f - big) + 0.25f * loud * big; // (spray over the roar)
+		}
+		const float ease = std::min(1.0f, dt / 1.5f);
+		f.roar += (roar - f.roar) * ease;
+		f.light += (light - f.light) * ease;
+		if (roar == 0.0f && f.roar < 0.005f) f.roar = 0.0f;
+		if (light == 0.0f && f.light < 0.005f) f.light = 0.0f;
+		if ((fadingOut || spot < 0) && f.roar == 0.0f && f.light == 0.0f)
+			f = FallVoice();
+		SoundPlayer::AmbientVoice v;
+		if (spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
+			const WaterfallSoundSpot& s = g_waterfallSoundSpots[spot];
+			v.pos = s.pos + Vector3(0.0f, 2.0f, 0.0f);
+			v.refDist = reach(std::max(p, power(s)));
+			v.rolloff = 1.0f;
+			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
+		}
+		v.gain = f.roar;
+		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + "waterfall_roar.wav" : std::string(), v);
+		v.gain = f.light;
+		v.pitch = std::clamp(v.pitch + 0.06f, 0.9f, 1.15f);
+		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "waterfall_light.wav" : std::string(), v);
 	}
 }
 
@@ -315,8 +428,15 @@ void UpdateAmbientAudio(Client* client)
 	const float zoomOut = Smoothstep(25.0f, 220.0f, height);
 	UpdateWind(sp, client, dt, zoomOut);
 	UpdateThunder(sp, client);
+	UpdateWaterfalls(sp, dt);
 	if (g_testPrint && now >= g_nextPrint) {
 		g_nextPrint = now + 2.0;
+		printf("AMBIENCE waterfalls: %d on the map, flow %.2f\n", (int)g_waterfallSoundSpots.size(), WaterfallFlow(g_environment));
+		for (const FallVoice& f : g_falls)
+			if (f.spot >= 0 && f.spot < (int)g_waterfallSoundSpots.size() && !f.fading)
+				printf("AMBIENCE waterfall %d at %.0f m (strength %.2f, flow %.2f): roar %.2f, light %.2f\n", f.spot,
+					std::sqrt((g_waterfallSoundSpots[f.spot].pos - g_ear).sqlen3()), g_waterfallSoundSpots[f.spot].strength,
+					WaterfallFlow(g_environment), f.roar, f.light);
 		printf("AMBIENCE wind %.1f m/s (gust %.2f): low %.2f med %.2f high %.2f howl %.2f eerie %.2f; weather %d, zoom out %.2f, thunder waiting %d\n",
 			g_wind.speed, g_wind.gust, g_windLow.gain, g_windMed.gain, g_windHigh.gain, g_windHowl.gain, g_windEerie.gain,
 			g_environment.weather, zoomOut, (int)g_thunder.size());
