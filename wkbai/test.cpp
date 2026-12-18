@@ -16859,6 +16859,34 @@ void Test_MapFuzz()
 	fflush(stdout);
 }
 
+// A changed host's or a damaged recording's setup (QuickSkirmishMenu::readSetupJson): values of other
+// types refused, never thrown out of it (that ended the guest's game); a slot's client beyond 255 and its
+// colour beyond a byte kept in range. "HOSTJSON <check> <0|1>" and "HOSTJSON all <0|1>"
+void Test_HostJson()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("HOSTJSON %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	auto read = [&](const char* text) { return QuickSkirmishMenu::readSetupJson(text, level, seed, settings, slots); };
+	check("a good one", read("{\"level\":\"2 Player 4 Peaks.lvl\",\"seed\":5,\"settings\":[[\"startFood\",100]],\"slots\":[{\"type\":1,\"client\":1}]}")
+		&& seed == 5 && settings.size() == 1 && slots.size() == 1 && slots[0].client == 1);
+	check("a setting's name a number", !read("{\"level\":\"x\",\"settings\":[[1,2]]}"));
+	check("the seed a string", !read("{\"level\":\"x\",\"seed\":\"five\"}"));
+	check("a slot a number", !read("{\"level\":\"x\",\"slots\":[5]}"));
+	check("a slot's client a string", !read("{\"level\":\"x\",\"slots\":[{\"client\":\"a\"}]}"));
+	check("not JSON", !read("{\"level\":"));
+	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
+		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	printf("HOSTJSON all %d\n", (int)all);
+	fflush(stdout);
+}
+
 // A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
 // start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
 void Test_ReplayFuzz()
@@ -19108,6 +19136,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
+{Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 };
 
 void LaunchTest()
@@ -19137,6 +19166,7 @@ void LaunchTest()
 		{ "SaveFuzz", Test_SaveFuzz },
 		{ "ReplayFuzz", Test_ReplayFuzz },
 		{ "MapFuzz", Test_MapFuzz },
+		{ "HostJson", Test_HostJson },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

@@ -936,7 +936,8 @@ void Server::lockstepGuestNetwork()
 		else if (kind == 'D') {
 			const uint32_t step = r.u32();
 			// (the host dropped this computer, out of sync or too slow, and plays on: lockstepDropOutOfSync)
-			const std::string reason = packet.data.substr(6);
+			// (a changed host's short packet: substr past the end threw, ending the game)
+			const std::string reason = packet.data.size() > 6 ? packet.data.substr(6) : std::string();
 			lockstepStop(step, reason, reason.find("join it again") != std::string::npos);
 		}
 		else if (kind == 'W')
@@ -1087,7 +1088,7 @@ void Server::lockstepPlayTurn()
 		}
 		else if (control == 'N') {
 			const uint8_t index = r.u8();
-			if (index < clientInfos.size())
+			if (index < clientInfos.size() && m.data.size() >= 2)
 				clientInfos[index].name = m.data.substr(2);
 		}
 	}

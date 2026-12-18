@@ -263,7 +263,8 @@ void Client::tick()
 				}
 				// the host's mods: those this computer lacks asked for, their files, then mounted
 				// (QuickStartMenu: sessionModsReady)
-				else if (kind == 'l') {
+				// (the relay's JSON: a changed relay's of other types made value() throw, ending the game)
+				else if (kind == 'l') try {
 					const nlohmann::json list = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					const nlohmann::json own = nlohmann::json::parse(ModManifest(), nullptr, false);
 					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
@@ -287,6 +288,9 @@ void Client::tick()
 					printf("Client: the host's %zu logic mods, %zu to fetch from the spectator relay\n", mods.size(), wanted.size());
 					serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'M') + wanted.dump()));
 				}
+				catch (const nlohmann::json::exception& e) {
+					printf("Client: the relay's list of the host's mods can't be read: %s\n", e.what());
+				}
 				else if (kind == 'f' && packet.data.size() > 14) {
 					const size_t end = packet.data.find('\0', 14);
 					if (end != std::string::npos)
@@ -297,7 +301,7 @@ void Client::tick()
 					sessionMods = relayModSession;
 					sessionModsReady = true;
 				}
-				else if (kind == 'w') {
+				else if (kind == 'w') try {
 					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					relayWelcomed = true;
 					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
@@ -311,6 +315,10 @@ void Client::tick()
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());
 					chatMessages.push_back("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+				}
+				catch (const nlohmann::json::exception& e) {
+					relayWelcomed = true;
+					printf("Client: the relay's welcome can't be read: %s\n", e.what());
 				}
 				continue;
 			}

@@ -1791,7 +1791,15 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			}
 			return false;
 		};
-		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
+		// (the host's JSON: a changed host's of other types made value() throw on this thread, ending
+		// the program; refused as a start that can't be read)
+		bool ok = false;
+		try {
+			ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
+		}
+		catch (const nlohmann::json::exception& e) {
+			printf("Lockstep: the host's start: %s\n", e.what());
+		}
 		if (ok) {
 			std::lock_guard<std::mutex> net(netMutex);
 			server->lockstepGuestConnect(hostLink);
