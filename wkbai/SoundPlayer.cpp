@@ -35,7 +35,10 @@
 #include <nlohmann/json.hpp>
 
 struct OALSoundPlayer : SoundPlayer {
-	static constexpr size_t MAX_SOURCES = 64;
+	// the units', the buildings' and the battle's sounds (OpenAL Soft mixes them in software: a
+	// hundred cost little); the context is asked for enough (init: MONO_SOURCES, STEREO_SOURCES)
+	static constexpr size_t MAX_SOURCES = 128;
+	static constexpr ALCint MONO_SOURCES = 240, STEREO_SOURCES = 16;
 
 	bool initialised = false;
 	ALCdevice* device;
@@ -51,6 +54,12 @@ struct OALSoundPlayer : SoundPlayer {
 	ALuint musicSource; ALuint musicBuffer = 0;
 	std::array<ALuint, MAX_LOOPS> loopSources;
 	std::array<std::string, MAX_LOOPS> loopFiles;
+	// the ambience's own voices (setAmbientLoop, playAmbientSound)
+	std::array<ALuint, AMBIENT_LOOPS> ambientLoopSources;
+	std::array<std::string, AMBIENT_LOOPS> ambientLoopFiles;
+	std::array<bool, AMBIENT_LOOPS> ambientLoopAtListener{};
+	std::array<ALuint, AMBIENT_SHOTS> ambientShotSources;
+	std::array<float, AMBIENT_SHOTS> ambientShotGain{}; // how loud each started (to replace the quietest)
 
 	Vector3 listenerPosition{ 0.0f, 0.0f, 0.0f };
 
@@ -80,6 +89,43 @@ struct OALSoundPlayer : SoundPlayer {
 	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti_ = nullptr;
 	ALuint reverbEffect = 0, reverbSlot = 0;
 	bool reverbOn = false;
+	// a low-pass filter (the ambience's muffling: distance, snow, fog), its settings copied into a
+	// source when set on it
+	LPALGENFILTERS alGenFilters_ = nullptr;
+	LPALDELETEFILTERS alDeleteFilters_ = nullptr;
+	LPALFILTERI alFilteri_ = nullptr;
+	LPALFILTERF alFilterf_ = nullptr;
+	ALuint lowpassFilter = 0;
+
+	void initFilter() {
+		if (!alcIsExtensionPresent(device, ALC_EXT_EFX_NAME))
+			return;
+		alGenFilters_ = (LPALGENFILTERS)alGetProcAddress("alGenFilters");
+		alDeleteFilters_ = (LPALDELETEFILTERS)alGetProcAddress("alDeleteFilters");
+		alFilteri_ = (LPALFILTERI)alGetProcAddress("alFilteri");
+		alFilterf_ = (LPALFILTERF)alGetProcAddress("alFilterf");
+		if (!alGenFilters_ || !alDeleteFilters_ || !alFilteri_ || !alFilterf_)
+			return;
+		alGetError();
+		alGenFilters_(1, &lowpassFilter);
+		alFilteri_(lowpassFilter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+		if (alGetError() != AL_NO_ERROR) {
+			alDeleteFilters_(1, &lowpassFilter);
+			lowpassFilter = 0;
+		}
+	}
+	// the source's direct path: muffled to hf (1: no filter)
+	void setLowpass(ALuint src, float hf) {
+		if (!lowpassFilter)
+			return;
+		if (hf >= 0.999f) {
+			alSourcei(src, AL_DIRECT_FILTER, AL_FILTER_NULL);
+			return;
+		}
+		alFilterf_(lowpassFilter, AL_LOWPASS_GAIN, 1.0f);
+		alFilterf_(lowpassFilter, AL_LOWPASS_GAINHF, std::clamp(hf, 0.0f, 1.0f));
+		alSourcei(src, AL_DIRECT_FILTER, (ALint)lowpassFilter);
+	}
 
 	void initEfx() {
 		if (!alcIsExtensionPresent(device, ALC_EXT_EFX_NAME))
@@ -166,7 +212,8 @@ struct OALSoundPlayer : SoundPlayer {
 			return;
 		const int hrtf = g_settings.value("soundHRTF", false) ? 1 : 0;
 		if (hrtf != hrtfApplied && alcResetDeviceSOFT_) {
-			const ALCint attrs[] = { ALC_HRTF_SOFT, hrtf ? ALC_TRUE : ALC_FALSE, 0 };
+			const ALCint attrs[] = { ALC_HRTF_SOFT, hrtf ? ALC_TRUE : ALC_FALSE,
+				ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, 0 };
 			alcResetDeviceSOFT_(device, attrs);
 			ALCint status = 0;
 			alcGetIntegerv(device, ALC_HRTF_STATUS_SOFT, 1, &status);
@@ -185,11 +232,21 @@ struct OALSoundPlayer : SoundPlayer {
 			}
 			for (auto src : loopSources)
 				setReverbSend(src, true);
+			for (int i = 0; i < AMBIENT_LOOPS; i++)
+				setReverbSend(ambientLoopSources[i], !ambientLoopAtListener[i]);
+			for (auto src : ambientShotSources) {
+				ALint rel = AL_TRUE;
+				alGetSourcei(src, AL_SOURCE_RELATIVE, &rel);
+				setReverbSend(src, rel == AL_FALSE);
+			}
 		}
 	}
 
-	std::optional<ALuint> getSoundBuf(const std::string& filePath) {
-		auto it = sndBufCache.find(filePath);
+	// stereo: a two-channel file kept in stereo (for a sound around the listener; a stereo buffer
+	// is never placed in the world), else its first channel
+	std::optional<ALuint> getSoundBuf(const std::string& filePath, bool stereo = false) {
+		const std::string key = stereo ? filePath + "|stereo" : filePath;
+		auto it = sndBufCache.find(key);
 		ALuint buf;
 		if (it != sndBufCache.end()) {
 			buf = it->second;
@@ -202,17 +259,22 @@ struct OALSoundPlayer : SoundPlayer {
 
 			WavDocument wav;
 			BinaryReader br(wavdata);
+			br.end = wavdata + wavsize;
 			wav.read(br);
 			free(wavdata);
 
 			std::vector<int16_t> samples;
 			WavSampleReader wsr(&wav);
-			while (wsr.available())
+			const bool two = stereo && wav.numChannels == 2;
+			while (wsr.available()) {
 				samples.push_back((int16_t)(wsr.nextSample() * 32767.0f));
+				if (two)
+					samples.push_back((int16_t)(wsr.secondChannel() * 32767.0f));
+			}
 
 			alGenBuffers(1, &buf);
-			alBufferData(buf, AL_FORMAT_MONO16, samples.data(), samples.size() * 2, wav.samplesPerSec);
-			sndBufCache[filePath] = buf;
+			alBufferData(buf, two ? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16, samples.data(), samples.size() * 2, wav.samplesPerSec);
+			sndBufCache[key] = buf;
 		}
 		return buf;
 	}
@@ -227,17 +289,30 @@ struct OALSoundPlayer : SoundPlayer {
 		if (initialised) return;
 		device = alcOpenDevice(nullptr);
 		assert(device);
-		context = alcCreateContext(device, nullptr);
+		// enough sources for every voice (OpenAL Soft's own default: 256 together)
+		const ALCint attrs[] = { ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, 0 };
+		context = alcCreateContext(device, attrs);
+		if (!context)
+			context = alcCreateContext(device, nullptr);
 		alcMakeContextCurrent(context);
 		alGenSources(MAX_SOURCES, sources.data());
 		alGenSources(1, &musicSource);
 		alGenSources(MAX_LOOPS, loopSources.data());
+		alGenSources(AMBIENT_LOOPS, ambientLoopSources.data());
+		alGenSources(AMBIENT_SHOTS, ambientShotSources.data());
 		// the music as it is, without HRTF's virtual speakers
 		alSourcei(musicSource, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
 		if (alcIsExtensionPresent(device, "ALC_SOFT_HRTF"))
 			alcResetDeviceSOFT_ = (LPALCRESETDEVICESOFT)alcGetProcAddress(device, "alcResetDeviceSOFT");
 		initEfx();
+		initFilter();
 		initialised = true;
+		{
+			ALCint mono = 0, stereo = 0;
+			alcGetIntegerv(device, ALC_MONO_SOURCES, 1, &mono);
+			alcGetIntegerv(device, ALC_STEREO_SOURCES, 1, &stereo);
+			printf("Sound: %d mono and %d stereo sources, low-pass filter %s\n", mono, stereo, lowpassFilter ? "on" : "off");
+		}
 		// (HRTF off at the start: the device left as OpenAL Soft opened it)
 		hrtfApplied = 0;
 		applySpatialSettings();
@@ -249,6 +324,14 @@ struct OALSoundPlayer : SoundPlayer {
 		alDeleteSources(MAX_LOOPS, loopSources.data());
 		for (auto& f : loopFiles)
 			f.clear();
+		alDeleteSources(AMBIENT_LOOPS, ambientLoopSources.data());
+		alDeleteSources(AMBIENT_SHOTS, ambientShotSources.data());
+		for (auto& f : ambientLoopFiles)
+			f.clear();
+		if (lowpassFilter) {
+			alDeleteFilters_(1, &lowpassFilter);
+			lowpassFilter = 0;
+		}
 		for (auto& e : sndBufCache) {
 			alDeleteBuffers(1, &e.second);
 		}
@@ -410,7 +493,9 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourcef(src, AL_MIN_GAIN, 0.0f);
 		alSourcef(src, AL_REFERENCE_DISTANCE, refDist);
 		alSourcef(src, AL_ROLLOFF_FACTOR, 1.5f);
-		alSourcef(src, AL_GAIN, gain * g_renderSettings.effectsVolume);
+		// (the waterfalls': ambience)
+		const float volume = slot < WATERFALL_LOOPS ? g_renderSettings.ambienceVolume : g_renderSettings.effectsVolume;
+		alSourcef(src, AL_GAIN, gain * volume);
 		alSourcef(src, AL_PITCH, pitch);
 		Vector3 fpos = pos * Vector3(1, 1, -1);
 		alSourcefv(src, AL_POSITION, &fpos.x);
@@ -418,6 +503,110 @@ struct OALSoundPlayer : SoundPlayer {
 		alGetSourcei(src, AL_SOURCE_STATE, &state);
 		if (state != AL_PLAYING)
 			alSourcePlay(src);
+	}
+
+	// a voice of the ambience set as v asks (its buffer already on it)
+	void placeAmbient(ALuint src, const AmbientVoice& v) {
+		alSourcef(src, AL_MIN_GAIN, 0.0f);
+		alSourcef(src, AL_GAIN, std::max(0.0f, v.gain) * g_renderSettings.ambienceVolume);
+		alSourcef(src, AL_PITCH, std::clamp(v.pitch, 0.5f, 2.0f));
+		setLowpass(src, v.lowpass);
+		if (v.atListener) {
+			alSourcei(src, AL_SOURCE_RELATIVE, AL_TRUE);
+			alSource3f(src, AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alSourcef(src, AL_ROLLOFF_FACTOR, 0.0f);
+		}
+		else {
+			alSourcei(src, AL_SOURCE_RELATIVE, AL_FALSE);
+			alSourcef(src, AL_REFERENCE_DISTANCE, std::max(v.refDist, 0.1f));
+			alSourcef(src, AL_ROLLOFF_FACTOR, v.rolloff);
+			Vector3 fpos = v.pos * Vector3(1, 1, -1);
+			alSourcefv(src, AL_POSITION, &fpos.x);
+		}
+	}
+
+	void setAmbientLoop(int slot, const std::string& filePath, const AmbientVoice& v) override {
+		if (!initialised || slot < 0 || slot >= AMBIENT_LOOPS)
+			return;
+		const ALuint src = ambientLoopSources[slot];
+		if (v.gain <= 0.0f || filePath.empty()) {
+			ALint state;
+			alGetSourcei(src, AL_SOURCE_STATE, &state);
+			if (state == AL_PLAYING)
+				alSourceStop(src);
+			return;
+		}
+		if (ambientLoopFiles[slot] != filePath || ambientLoopAtListener[slot] != v.atListener) {
+			const auto buf = getSoundBuf(filePath, v.atListener);
+			if (!buf)
+				return;
+			alSourceStop(src);
+			alSourcei(src, AL_BUFFER, *buf);
+			alSourcei(src, AL_LOOPING, AL_TRUE);
+			ambientLoopFiles[slot] = filePath;
+			ambientLoopAtListener[slot] = v.atListener;
+			setReverbSend(src, !v.atListener);
+		}
+		placeAmbient(src, v);
+		ALint state;
+		alGetSourcei(src, AL_SOURCE_STATE, &state);
+		if (state != AL_PLAYING) {
+			// (a loop started anywhere in it, so that two of the same file never play in step)
+			alSourcePlay(src);
+			ALint size = 0, bits = 16, channels = 1;
+			ALint buf = 0;
+			alGetSourcei(src, AL_BUFFER, &buf);
+			alGetBufferi((ALuint)buf, AL_SIZE, &size);
+			alGetBufferi((ALuint)buf, AL_BITS, &bits);
+			alGetBufferi((ALuint)buf, AL_CHANNELS, &channels);
+			const ALint frames = size / std::max(1, bits / 8 * channels);
+			if (frames > 1)
+				alSourcei(src, AL_SAMPLE_OFFSET, (ALint)((uint32_t)(src * 2654435761u + SDL_GetTicks() * 40503u) % (uint32_t)frames));
+		}
+	}
+
+	void playAmbientSound(const std::string& filePath, const AmbientVoice& v) override {
+		if (!initialised || v.gain <= 0.0f || g_renderSettings.ambienceVolume <= 0.0f)
+			return;
+		// how loud it is at the listener (to choose which to replace)
+		float heard = v.gain;
+		if (!v.atListener) {
+			const float d = std::sqrt((v.pos - listenerPosition).sqlen3());
+			const float ref = std::max(v.refDist, 0.1f);
+			heard *= ref / (ref + v.rolloff * std::max(0.0f, d - ref));
+		}
+		int slot = -1;
+		for (int i = 0; i < AMBIENT_SHOTS; i++) {
+			ALint state;
+			alGetSourcei(ambientShotSources[i], AL_SOURCE_STATE, &state);
+			if (state != AL_PLAYING) { slot = i; break; }
+			if (ambientShotGain[i] < heard && (slot < 0 || ambientShotGain[i] < ambientShotGain[slot]))
+				slot = i;
+		}
+		if (slot < 0)
+			return;
+		const auto buf = getSoundBuf(filePath, v.atListener);
+		if (!buf) {
+			printf("WARNING: Sound \"%s\" not found\n", filePath.c_str());
+			return;
+		}
+		const ALuint src = ambientShotSources[slot];
+		alSourceStop(src);
+		alSourcei(src, AL_BUFFER, *buf);
+		alSourcei(src, AL_LOOPING, AL_FALSE);
+		placeAmbient(src, v);
+		setReverbSend(src, !v.atListener);
+		ambientShotGain[slot] = heard;
+		alSourcePlay(src);
+	}
+
+	void stopAmbience() override {
+		if (!initialised)
+			return;
+		for (auto src : ambientLoopSources)
+			alSourceStop(src);
+		for (auto src : ambientShotSources)
+			alSourceStop(src);
 	}
 
 	virtual void setListenerPosition(const Vector3& pos, const Vector3& at) override {

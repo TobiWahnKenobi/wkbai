@@ -32,6 +32,9 @@ struct WavSampleReader {
 
 	WavSampleReader(WavDocument* wav) { _wav = wav; _pnt = wav->data.data(); }
 
+	// the next frame's first channel
 	float nextSample();
+	// the frame nextSample just read: its second channel (0 in a mono file)
+	float secondChannel();
 	bool available();
 };

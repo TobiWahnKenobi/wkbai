@@ -1,0 +1,262 @@
+# Ambient audio — concept
+
+Status: phase 1 built (branch claude/ambient-audio): 128 sources, the ambience's own voices and volume, the Ambience options page, wind and thunder. Phases 2-6 are the concept.
+Scope: what the world sounds like around the camera. It covers water, weather, fire, landscapes and animals, and leaves room for the decorative models (gulls, flocks, spray) that come later.
+
+## 1. Ground rules
+
+- **Client only.** Ambient audio reads the simulation's state (environment updates, wind, fires, regions) and never writes to it. So it is not simulation code: `std::` math and any RNG are fine, and none of it goes into `SIM_FILES`. It must not feed anything back into orders or the AI.
+- **Sources.** Sounds from the original Warrior Kings Battles data (`data.bcp`) can be used freely. Every new sound must be CC0, or made by us. A CC0 recording can also replace an original sound (e.g. wind, waves) where it sounds better. CC0 needs no credit, but we give it anyway: every new file gets an entry in `redata/Warrior Kings Game Set/Sounds/Ambient/CREDITS.md` (file, source URL, author, licence, edits). "Royalty-free" packs (Sonniss GDC bundles, BBC Sound Effects, Zapsplat and the like) are **not** CC0 and are not used.
+- **Multi-platform.** OpenAL Soft is already the backend on every platform. Any new decoder (OGG) must come from vcpkg and build on Windows, Linux and macOS.
+
+## 2. What exists today
+
+| Piece | Where | Use for ambience |
+|---|---|---|
+| OpenAL player, 64 one-shot sources, 8 loop slots (6 used by waterfalls, 2 by script loops) | `SoundPlayer.cpp/.h` | base; too few loop slots |
+| Listener = camera position and direction | `client.cpp:218` | beds must sample the **ground point the camera looks at**, not the camera position (the RTS camera sits high up) |
+| Waterfall loops, flow-scaled | `EnvironmentView.cpp:1109` `UpdateWaterfallSounds` | keep; model for rapids |
+| `SlopedRapids()` 0..1 white water per tile | `gfx/DiligentWaterfalls.h:39` | rapids spots |
+| Weather `EnvWeather`, rain, snow, fog, `lightningCount`/`lightningPos` | `Environment.h:135-159`, `EnvironmentView.cpp:369` | rain, thunder, muffling |
+| Wind dir/speed/gust, per-tile `g_windShelter` | `Wind.h:77-134` | wind bed, forest shelter |
+| Climate class (10 classes) | `Climate.h:22` | wind/animal palette |
+| Waves per sea region `hs[0..7]`, lakes `hs[8]`; `WaveWaters` tile kind | `WindWaves.h:50-82` | surf strength, lake vs sea |
+| `seaTiles`, `coastTiles`, `BuildCoastDistance`, tides | `terrain.h:186`, `Environment.h:190`, `Tide.h` | coast cells, shore direction |
+| Wildfires → "Burning Object" with the game set's flame sound | `ServerEnvironment.h:393` | fire is already audible per patch; needs aggregation |
+| Map regions: Plains, Meadows, Forest, Hills, Mountains, Marsh, Desert, Shore, Water, Sea at 40 m cells | `interface/MapRegions.h:30`, client `chronicle.regions` | landscape beds (needs the extensions in §5) |
+| Day/night, season, year fraction | `EnvironmentView` (`sun.daylight`, `season`) | dawn chorus, night insects, winter quiet |
+| Volumes: music and effects only | `gfx/RenderSettings.h:288` | add an ambience slider |
+
+Not there: wind, rain, sea/shore or thunder audio, landscape beds, gulls.
+
+## 3. Original WKB sounds we can reuse
+
+Found in `data.bcp` (`Sounds\Background Sounds\` and others):
+
+| Use | Files |
+|---|---|
+| Wind | `ambient_wind_low_1..3`, `ambient_wind_med_1_1/1_2/2_1/2_2`, `ambient_wind_high_1_1/1_2`, `ambient_wind_general_1/2`, `ambient_wind_howling_1`, `ambient_wind_spooky_1..5`, `wind_low_1_5` |
+| Thunder | `ambient_thunder_1/2/3/9` |
+| Sea / lake | `ambient_waves_1`, `ambient_gentle_lapping_water` |
+| Rivers, rapids | `ambient_river_1..3`, `ambient_stream_2` (river_1 and stream_2 are already used by the waterfalls) |
+| Birds, forest, fields | `ambient_background_birds_1..4`, `ambient_bird_1/2/3/5/8/9/12/20`, `ambient_country_1` |
+| Ravens, mountains | `crow_1..10` |
+| Fire | `burn`, `burn_big_1..10` |
+| Settlements (check first whether the game set already plays these from buildings) | `ambient_village`, `ambient_forge_1`, `ambient_sawmill`, `ambient_dock_2`, `ambient_church_1/2`, `ambient_cathedral_chant_1`, `ambient_temple_1`, `ambient_henge`, `ambient_alchemist` |
+
+That covers wind, thunder, rivers, birds, crows and fire with no new recordings. The gaps are listed in §7. Where a CC0 sample is clearly better (longer, cleaner loops, stereo), it takes the original's place. The original stays as the fallback.
+
+## 4. Architecture
+
+New client module `interface/AmbientAudio.{h,cpp}`, updated from the client frame next to `UpdateWaterfallSounds` and taking it over. It has four kinds of voices:
+
+1. **Point emitters**: positioned looping sources at a place: waterfalls, rapids, fire fronts, later gull colonies. There is a candidate list, and the N loudest within range get a voice (like the waterfalls today).
+2. **Area beds**: one looping layer per soundscape (forest, fields, sea coast, lake shore, marsh, mountain wind ...). The gain comes from how much of that soundscape lies around the focus point. The source sits at the weighted centre of those cells, so a coast on the left is heard on the left.
+3. **Global beds**: wind and rain. Non-positional (stereo, relative to the listener), driven by weather and modified locally (shelter, altitude).
+4. **One-shot scheduler**: random calls such as a bird, gull, raven, owl, a distant thunder roll or a wave crash. Each soundscape has a rate per minute and a list of sounds. Each call plays at a random point in a matching cell near the focus point through `playSound3D`.
+
+### Focus point and hearing radius
+- The focus point is where the view ray meets the terrain (the camera's ground target). The radius is about 120 m when close and about 300 m when zoomed out.
+- Zoom changes the mix: zoomed in gives detail (birds, lapping water, crackle), zoomed out gives broad beds (wind, surf rumble) and fewer one-shots.
+- Cells are sampled every 0.2 s (5 Hz), not every frame. Gains follow their targets with 1–3 s smoothing, so panning the camera crossfades softly.
+
+### Mixing
+- A new **Ambience** volume in the options, next to Music and Effects. All ambient voices go through it.
+- **Ducking:** when combat one-shots are loud (many sources busy near the listener), ambience drops by up to -6 dB and recovers over 2 s.
+- **Muffling:** an EFX low-pass on the beds for distance, heavy snow, fog and blizzard. EFX is already initialised for reverb.
+- **Voice budget:** see §4a. 32 loop slots, 128 one-shot sources, ambient one-shots capped at 12 and stolen first.
+
+### 4a. Channels, hardware audio, 3D sound
+
+**Channel counts are our own constants, not a hardware limit.**
+- `MAX_SOURCES = 64` and `MAX_LOOPS = 8` (`SoundPlayer.cpp:38`, `SoundPlayer.h:40`).
+- OpenAL Soft 1.25.2 (our vcpkg overlay) gives 256 sources by default. We use 73 (64 + music + 8 loops).
+- It mixes in software. A hundred or more playing voices cost a few percent of one CPU core.
+- Plan:
+  - 128 one-shot sources.
+  - 32 loop slots: 8 waterfall/rapids, 4 script, 6 point emitters (fire fronts, gulls, settlements), 10 area beds, 2 wind, 2 rain.
+  - Ask for it explicitly at context creation with `ALC_MONO_SOURCES = 224` and `ALC_STEREO_SOURCES = 16` (stereo beds and music), instead of `alcCreateContext(device, nullptr)`.
+  - Priority when the pool is full: unit voices and combat first, then ambient one-shots. Ambient loops never steal from the pool, because they have their own slots.
+  - **Built in phase 1:**
+    - 128 sources for the game's own sounds.
+    - 12 loop slots: 8 for waterfalls, 4 for scripts.
+    - The ambience's own voices: 24 loop slots and 12 one-shot voices.
+    - The context asks for 240 mono and 16 stereo sources. The game logs `Sound: 240 mono and 16 stereo sources` at start.
+
+**Hardware audio.**
+- Hardware 3D mixing (DirectSound3D/EAX on sound cards) was removed from Windows with Vista and never existed in that form on Linux or macOS. Every current engine mixes on the CPU, as OpenAL Soft does.
+- What "hardware" still means today is the **output format**. OpenAL Soft already outputs real 5.1 / 7.1 surround when the system is set to it, with no work on our side.
+- Recent OpenAL Soft versions can also hand the mix to **Windows Spatial Audio** (Windows Sonic / Dolby Atmos for headphones) through its WASAPI backend. To verify on 1.25.2: it is a config option, so we would add it to the sound options and leave it off by default.
+- AMD TrueAudio Next (GPU convolution) is effectively abandoned and Windows-only, so it is not worth it.
+
+**Our 3D sound today.** It came in with `9430a6d` *Sound options: headphone 3D sound (HRTF) and reverb*.
+- Positional OpenAL sources with distance rolloff.
+- The **Headphone 3D sound (HRTF)** option (`soundHRTF`, `ALC_SOFT_HRTF`).
+- An EFX open-plain **reverb** (`soundReverb`).
+- Both are off by default.
+- Ambience builds on it:
+  - With HRTF, the positioned beds (coast on the left, forest behind) are clearly located on headphones.
+  - The EFX setup is where the low-pass filters (distance, snow, fog) and per-soundscape reverb come from: forest denser, mountains with a long echo tail, open plain dry.
+
+**Later, optional: Steam Audio** (Apache 2.0, Windows, Linux and macOS). It adds occlusion (sound behind a hill or a castle wall is muffled), terrain reflections and better HRTF. It plugs in as an effect between our sources and OpenAL. It is a separate project after the ambience works; nothing here depends on it.
+
+### Engine work
+- Stereo WAV loading (`AL_FORMAT_STEREO16`) for non-positional beds. Today everything is uploaded mono.
+- Optional OGG (libvorbis or stb_vorbis via vcpkg), so long loops stay small. WAV is fine to start.
+- Loop-slot API with a per-voice low-pass filter and the relative flag (`AL_SOURCE_RELATIVE`) for global beds.
+- Seamless loops: crossfade between two variants (e.g. `ambient_wind_med_1_1` ↔ `_1_2`) every 20–40 s, so the loop doesn't become obvious.
+
+## 5. Map data extensions (regions)
+
+`MapRegions` is the right base, but audio needs more than the timeline keeps. Add an `AmbientMap` (client, built at map load and cached next to `saved\Regions\<map>.json`) with one record per 40 m cell:
+
+| Field | From | Why |
+|---|---|---|
+| kind weights (share of tiles per kind, not just the winner) | per-tile `KindOfTerrain`, which `MapRegions` currently discards | mixed cells sound mixed |
+| **Shore split:** `SeaCoast`, `LakeShore`, `RiverBank` | `coastTiles` + `WaveWaters` kind (1 = lake/river, 2+r = sea region r) + river flow | sea surf vs lake lapping vs river murmur |
+| sea region index | `WaveWaters` | picks `hs[r]` |
+| shore normal (direction towards open water) | gradient of `BuildCoastDistance` | wind-driven surf: onshore vs offshore |
+| forest density 0..1 | tree count per cell | rustle strength, bird density |
+| height, slope | terrain | mountain wind, ravens |
+| burnt 0..1 (runtime) | burnt trees (`client.h:184`) / wildfire history | silent, ash-wind cells after a fire |
+| rapids / waterfall spots | `SlopedRapids`, `g_waterfallSoundSpots` | point emitters |
+
+These new kinds can also go back into the timeline's regions later (e.g. "the battle at the sea coast" vs "at the lake shore").
+
+## 6. Soundscapes in detail
+
+### Water
+- **Waterfalls:** as today. Silent when `fallsFrozen`.
+- **Rapids:** cluster tiles with `SlopedRapids > 0.3` into spots (merge within 30 m), with strength = sum of white water × flow. Same voice selection as waterfalls (shared 6-voice pool, loudest first). Sounds: `ambient_river_2/3` for big rapids, `ambient_stream_2` for small ones. Pitch and gain follow seasonal flow. Silent when frozen.
+- **Calm rivers:** `RiverBank` bed, `ambient_river_1` quietly, gain by flow.
+- **Sea coast:** `SeaCoast` bed. Strength `s = hs[r] × (0.4 + 0.6 × max(0, dot(wind, −shoreNormal)))`, so an onshore wind brings full surf and an offshore wind leaves calm water at the beach.
+  - s small: `ambient_gentle_lapping_water`.
+  - s medium: `ambient_waves_1`.
+  - s large: heavy surf loop (new) plus wave-crash one-shots, timed by the wave period from `WindWaves` (crash every T_p seconds with jitter).
+  - Tide: a rising tide adds a little gain.
+  - Zoomed out, the sea coast becomes a low surf rumble bed.
+- **Lake shore:** `LakeShore` bed from `hs[8]`. Lapping only, shorter range, never surf. Ice cover means silence, with an optional rare ice creak (new).
+- **Open water under the camera** (camera over the sea): a low, wide swell bed; gain by `hs`.
+
+### Weather
+- **Wind:** a global bed with three tiers crossfaded by `g_wind.speed`: low → `ambient_wind_low_*`, med → `ambient_wind_med_*`, high → `ambient_wind_high_*`, gale/storm → plus `ambient_wind_howling_1`. Gusts (`WindGust`) modulate gain ±30% with 2–6 s swells. Local modifiers:
+  - Shelter (`g_windShelter`) and forest cut wind gain and add **leaf rustle** (new), scaled by wind × forest density. In autumn and winter, leafless trees give less rustle and more whistle.
+  - Mountains and high camera: +wind, more howling.
+  - Climate:
+    - desert, steppe: dry, with sand hiss in strong wind (new);
+    - subarctic, continental winter: howling and `spooky` variants in blizzards;
+    - oceanic: steady and gusty;
+    - rainforest, monsoon: calm wind, more rain and insects;
+    - mediterranean: light, with cicadas by day in summer (new).
+- **Rain** (new, the game has none): light/heavy loops by `rain` and `HEAVY_RAIN`. A variant on leaves in forest cells, and a variant on water when over water. It suppresses birds and insects.
+- **Thunder:** hooked where `EnvironmentView` sees a new `lightningCount`. Distance d = |lightningPos − focus|, delay = d / 343 m/s. Up to ~1 km: sharp crack, `ambient_thunder_1/2` (choose by listening). Farther: rolling rumble, low-pass rising with d. During `THUNDERSTORM`, distant rumbles also come every 20–60 s without a visible strike.
+- **Snow / blizzard:** snowfall muffles everything (low-pass, −3 dB). A blizzard is howling wind plus `spooky` variants. Snow cover silences insects and most birds.
+- **Fog:** slight low-pass and fewer one-shots. Fog horn style sounds don't fit the period.
+
+### Fire
+- Each wildfire patch already spawns a Burning Object with its own sound. With many patches this floods the 64-source pool and sounds like many small fires instead of one front.
+- Plan: cluster nearby `Wildfire` patches (client side, from the Burning Objects) into **fire fronts**. Each front gets one looping `burn_big_*` voice at its centroid, with gain from patch count, plus random crackle/pop one-shots (`burn`, new crackles). The Burning Objects' own sound is limited to the nearest 2–3.
+- Burnt cells afterwards: no birds or insects for a while, just wind. Optionally, single crows.
+
+### Landscapes (area beds + one-shots), by daylight and season
+| Soundscape | Day | Dusk/night | Season notes |
+|---|---|---|---|
+| Forest | `ambient_background_birds_*` bed, `ambient_bird_*` one-shots, woodpecker (new) | owls, crickets (new), occasional wolf in subarctic/continental (new) | spring dawn chorus loudest; winter few birds |
+| Fields, Meadows, Plains | `ambient_country_1`, skylark (new), insects in summer (new) | crickets (new) | winter: wind only |
+| Hills | mix of fields and mountains | crickets | |
+| Mountains | stronger wind, ravens `crow_*` one-shots, eagle/buzzard cry (new), distant rock trickle (optional) | wind, owl rare | |
+| Marsh | frogs (new), insects, reed rustle (new) | frogs louder | silent when frozen |
+| Desert | wind and sand hiss, rare bird | insects (new) | heatwave: cicadas in mediterranean/steppe |
+| Sea coast | **seagull** bed and one-shots (new), waves | waves only | gulls fewer in storms |
+| Lake shore | lapping, ducks/coots (new), reed rustle | frogs | |
+
+- **Settlements:** a bed around building clusters. Clusters are found from the buildings near the focus point (count weighted by size), from any player, including neutral villages.
+  - It plays **only when nothing else already plays a settlement sound there**: not when the buildings' own game-set sounds (`ambient_forge_1`, `ambient_sawmill`, ...) are audible, and not when a script runs `PLAY_LOOPED_SOUND`. It fills the silence; it never layers on top.
+  - Day: `ambient_village`, with occasional forge, sawmill, dock or church one-shots, but only when such a building is in the cluster.
+  - Dusk: quieter village, church bell or chant at a monastery or church.
+  - Night: almost silent; a dog bark or a door now and then (new CC0).
+  - Season:
+    - Summer: busiest, open windows, with insects mixed in.
+    - Autumn: harvest (carts, threshing, new CC0).
+    - Winter: muffled, fewer people, more wood chopping.
+    - Spring: livestock (sheep, cows, new CC0).
+  - Battle quieting applies too: during an attack on the settlement the bed fades out.
+- **Dawn and dusk:** a dawn chorus swell near sunrise and a short quiet transition at dusk, driven by `sun.daylight`.
+- **Ravens:** today they are tied to the game set's Bird objects (animation sound triggers) and keep working. The ambient crow one-shots are for mountains and burnt land without visible birds. Once ambient bird models exist (§8), calls should come from them.
+- **Battle quieting:** when many units fight nearby, birds stop (wildlife scared), and they come back after about 30 s of calm.
+
+## 7. New sounds needed (CC0 or made by us)
+
+| Sound | Type | Make or find |
+|---|---|---|
+| Seagull calls (5–8 one-shots) + distant colony loop | recording | CC0 search |
+| Heavy surf loop + 4–6 wave crashes | recording or synthesis | CC0 search; synth possible |
+| Rain light / heavy, on leaves, on water | recording or synthesis | synth works well |
+| Leaf rustle (summer and winter branch creak) | recording | CC0 |
+| Crickets, summer insects, cicadas | recording | CC0 |
+| Owls (tawny, eagle owl) | recording | CC0 |
+| Frogs, marsh insects, reed rustle | recording | CC0 |
+| Skylark, woodpecker, ducks/coots, buzzard/eagle | recording | CC0 |
+| Wolves (distant) | recording | CC0 |
+| Sand hiss | synthesis | make |
+| Fire crackles / pops | recording | CC0 |
+| Ice creak (optional) | recording | CC0 |
+| Settlement: dog bark, doors, carts, threshing, wood chopping, sheep, cows | recording | CC0 |
+| Better wind / waves loops (stereo, long) if CC0 ones beat the originals | recording or synthesis | CC0 or make |
+
+**Where to look:**
+- **freesound.org**: filter licence = *Creative Commons 0* and use only those. Check the licence on each sound's page, since a pack can mix licences.
+- **OpenGameArt.org**: filter CC0.
+- Wildlife collections that are explicitly CC0.
+
+Record each file in the credits file at the time it is added.
+
+**Tools to install** for editing, looping and making our own:
+- **Audacity** (free, cross-platform): trimming, loop crossfades, mono/stereo conversion, export as 16-bit WAV (or OGG). This is the one tool that's really needed.
+- **ffmpeg** (command line, installed 2026-12-18 via winget `Gyan.FFmpeg`): batch loudness normalisation (`loudnorm`), resampling and format conversion, scripted in `tools/`.
+- **Python packages `numpy scipy soundfile`** (`pip install numpy scipy soundfile`): to synthesise rain, surf, wind, sand hiss and to process sounds in a script (filtered noise with gust envelopes). These are our own work, so licensing is clear. Animals can't be synthesised convincingly; those need CC0 recordings.
+
+**Target format:** 44.1 kHz, 16-bit.
+- Positional one-shots and point loops: mono.
+- Global beds: stereo.
+- Loops 20–60 s, seamless.
+- Loudness normalised so that the beds sit around −30 LUFS relative to unit sounds. This is a starting point to tune by ear.
+
+## 8. Models later
+
+These are decorative, client-only and non-interactive. Sound attaches to them once they exist:
+- **Seagulls:** small flocks circling over `SeaCoast` cells, with boid-style movement, landing on beaches and docks. Gull calls then come from the birds.
+- **Forest birds** flushed out by marching armies (a small flock and a burst of wing flaps), coming back later.
+- **Ducks** on lakes, **fish jumps** with a splash one-shot.
+- **Eagles/buzzards** circling over mountains.
+- **Surf spray and foam** on windward coasts, **mist** at rapids (in addition to the waterfalls' mist).
+- **Fireflies** on summer nights at meadows and forest edges.
+
+They all read the same `AmbientMap`, so audio and visuals agree on where things are.
+
+## 9. Phases
+
+1. **Base:**
+   - `AmbientAudio` module, focus point, Ambience volume slider.
+   - 128 sources and 32 loop slots, requested from OpenAL at context creation.
+   - Stereo WAV, low-pass filter.
+   - Wind (WKB sounds) and thunder (WKB sounds, distance delay).
+   - All with existing files only.
+2. **Water:**
+   - `AmbientMap` with the Shore split and shore normals.
+   - Rapids spots.
+   - Sea coast surf driven by waves and wind direction, lake lapping, river banks.
+   - WKB files first, heavy surf when available.
+3. **Landscapes:** forest, fields, mountains, marsh and desert beds plus one-shots, day/night, seasons, ravens on mountains, battle quieting. WKB birds, country and crows first.
+4. **Fire:** fire fronts, crackles, burnt-land silence.
+5. **New sounds:** gulls, rain, surf, insects, owls, frogs and the rest of §7, with the credits file.
+6. **Models:** §8, with sound moved onto the models.
+
+Each phase is playable alone and has an option to turn it off (Ambience 0 = today's behaviour apart from the waterfalls).
+
+## 10. Open questions
+
+- Which game-set buildings already play `ambient_village` / `forge` / `sawmill` / `dock` / `church` (decides when the settlement bed stays silent)?
+- Windows Spatial Audio through OpenAL Soft 1.25.2: confirm the option exists and works with our device setup.
+- Ambience in the map editor: probably on, so map makers hear their coasts and rapids.
+- Spectators and replays: they use the same client path, so no extra work is needed.

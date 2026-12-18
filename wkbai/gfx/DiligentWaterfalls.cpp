@@ -1407,10 +1407,13 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 DiligentWaterfalls::~DiligentWaterfalls()
 {
 	g_waterfallSoundSpots.clear();
-	// the waterfalls' sounds stop with them (the map left)
-	if (SoundPlayer::s_soundPlayer)
+	// the waterfalls' sounds stop with them (the map left), and the rest of the ambience
+	// (interface/AmbientAudio.cpp: it starts again with the next frame of a map)
+	if (SoundPlayer::s_soundPlayer) {
 		for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++)
 			SoundPlayer::s_soundPlayer->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
+		SoundPlayer::s_soundPlayer->stopAmbience();
+	}
 	delete _impl;
 }
 

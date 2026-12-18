@@ -524,6 +524,17 @@ namespace {
 		settingToggle("soundHRTF", "sound", "Headphone 3D sound (HRTF)", false);
 		settingToggle("soundReverb", "sound", "Reverb", false);
 
+		// Ambience (wkbai's own, interface/AmbientAudio.cpp): its volume, and each of its sounds on
+		// or off on its own (a quieter world for those who like it so); greyed out at volume 0
+		list.push_back(slider("ambienceVolume", "ambience", "Ambience volume", rs.ambienceVolume, 0.0f, 1.0f, "%.0f%%"));
+		auto ambienceToggle = [&](const char* key, const char* label) {
+			settingToggle(key, "ambience", label, true);
+			list.back().enabled = []() { return g_renderSettings.ambienceVolume > 0.0f; };
+		};
+		ambienceToggle("ambienceWind", "Wind");
+		ambienceToggle("ambienceThunder", "Thunder");
+		ambienceToggle("ambienceWaterfalls", "Waterfalls");
+
 		// System
 		{
 			MenuOption o;
@@ -735,7 +746,8 @@ const std::vector<MenuPage>& GetMenuPages()
 		{ "mouse", "Mouse", "Controls" },
 		{ "camera", "Camera", "Controls" },
 		{ "interface", "Interface", "" },
-		{ "sound", "Sound", "" },
+		{ "sound", "General", "Sound" },
+		{ "ambience", "Ambience", "Sound" },
 		{ "system", "System", "" },
 		{ "online", "Online", "" },
 		{ "agent", "Agent control", "" },

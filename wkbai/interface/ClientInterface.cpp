@@ -43,6 +43,7 @@
 #include "../gfx/ChimneySmoke.h"
 #include "../gfx/BloodDrip.h"
 #include "EnvironmentView.h"
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../TreeModels.h"
 #include "../settings.h"
@@ -4993,8 +4994,8 @@ void ClientInterface::iter()
 			}
 		}
 	}
-	// PLAY_LOOPED_SOUND (mods): the two latest looped sounds, at their targets, in the sound
-	// player's last two loop slots
+	// PLAY_LOOPED_SOUND (mods): the latest looped sounds (up to four), at their targets, in the
+	// sound player's last loop slots
 	if (SoundPlayer* sp = SoundPlayer::getSoundPlayer()) {
 		auto& loops = client->loopedSounds;
 		loops.erase(std::remove_if(loops.begin(), loops.end(), [this](const Client::LoopedSound& l) {
@@ -7537,6 +7538,7 @@ void ClientInterface::iter()
 		// wkbai's day and night, seasons and weather: the sun, fog and grade (none: the map's)
 		UpdateEnvironmentView(client, scene);
 		UpdateWaterfallSounds(client);
+		UpdateAmbientAudio(client); // (the wind, the thunder: AmbientAudio.cpp)
 		if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx)) {
 			dgfx->shadows.time = client->timeManager.currentTime;
 			dgfx->shadows.cloudShadows = g_renderSettings.cloudShadows;

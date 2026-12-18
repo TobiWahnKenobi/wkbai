@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
@@ -376,6 +377,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		g_flashStart = SDL_GetTicks();
 		g_boltPos = st.lightningPos;
 		g_boltSeed = st.lightningCount * 7919u;
+		AmbientThunder(st.lightningPos); // (its thunder, AmbientAudio.cpp)
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
 	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
@@ -1121,8 +1123,10 @@ void UpdateWaterfallSounds(Client* client)
 	}
 	std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
 	const float flow = WaterfallFlow(g_environment);
+	// (switched off in the options' Ambience page: none)
+	const bool on = AmbienceOn("ambienceWaterfalls");
 	for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++) {
-		if (slot >= (int)heard.size() || flow < 0.12f) {
+		if (!on || slot >= (int)heard.size() || flow < 0.12f || g_environment.fallsFrozen > 0.9f) {
 			player->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
 			continue;
 		}

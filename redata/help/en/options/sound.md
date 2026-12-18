@@ -20,7 +20,7 @@ How loud the music is, 0 to 100 %, default 100 %. Applied when you press OK.
 
 ## Effects volume
 
-How loud everything else is (units, buildings, battle, weather, the interface), 0 to 100 %, default 100 %. Applied when you press OK.
+How loud the units, buildings, battle and interface are (the wind, thunder and waterfalls have their own volume: see [Ambience](ambience.md)), 0 to 100 %, default 100 %. Applied when you press OK.
 
 ## 3D Sound
 
