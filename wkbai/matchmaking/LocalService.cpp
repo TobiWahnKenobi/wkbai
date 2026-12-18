@@ -174,7 +174,8 @@ struct LocalService : MatchmakingService {
 			l.seen = SDL_GetTicks();
 			// one host answers through several addresses (broadcast, this machine): kept once,
 			// at the first address it answered from
-			const std::string key = j.value("hostId", address);
+			// (fromJson's: any machine on the network may answer, its "hostId" a number: value() threw)
+			const std::string key = l.hostId.empty() ? address : l.hostId;
 			auto it = found.find(key);
 			if (it != found.end() && it->second.addresses.size() == 1 && it->second.addresses[0] != address && it->second.seen + 3000 > l.seen) {
 				it->second.seen = l.seen;
