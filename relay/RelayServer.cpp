@@ -307,6 +307,8 @@ struct Game {
 	std::string net, salt, verifier;
 	size_t maxSpectators = 4;
 	uint32_t delay = 0;
+	// the address that registered it (or took it back): its games, still here, count against it
+	uint32_t hostIp = 0;
 	// from the host, held until their time (RELAY 'Q' at the end)
 	std::deque<std::pair<uint64_t, std::string>> held;
 	uint64_t heldBytes = 0;
@@ -885,6 +887,19 @@ struct RelayServer {
 			refuse(c, "The relay is full", 60);
 			return;
 		}
+		// (games whose host left, still playing out what is held, count too: a host that
+		// registered and left again and again held every place on the relay)
+		size_t own = 0;
+		uint32_t freeIn = UINT32_MAX;
+		for (const auto& game : games)
+			if (game.second->hostIp == c.ip) {
+				own++;
+				freeIn = std::min(freeIn, IdFreeIn(*game.second));
+			}
+		if (own >= config.connectionsPerAddress) {
+			refuse(c, "Too many games from this address", freeIn);
+			return;
+		}
 		while (id.empty() || games.count(id)) {
 			static const char* const letters = "abcdefghijkmnpqrstuvwxyz23456789";
 			const std::string r = RandomBytes(8);
@@ -911,7 +926,8 @@ struct RelayServer {
 		g->salt = FromHex(Text(j, "salt"));
 		g->verifier = FromHex(Text(j, "verifier"));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)Number(j, "maxSpectators", 4, 0, 4095));
-		g->delay = (uint32_t)Number(j, "delay", 0, 0, UINT32_MAX);
+		g->delay = (uint32_t)Number(j, "delay", 0, 0, MAX_DELAY_SECONDS);
+		g->hostIp = c.ip;
 		if (const std::string k = FromHex(Text(j, "hostKey")); k.size() == HOST_KEY_BYTES)
 			g->hostKey = k;
 		if (hasMods) {
@@ -950,6 +966,7 @@ struct RelayServer {
 			old->close(Now());
 		}
 		g.host = &c;
+		g.hostIp = c.ip;
 		g.awayUntil = 0;
 		g.hostEnded = false;
 		g.awaitNewBase = g.haveBase;
@@ -1086,7 +1103,8 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'Q') {
-			g.nextHold = std::min<uint32_t>(GetU32(data, 2), 600000);
+			// (at most the game's delay: what the host still held of it when it left)
+			g.nextHold = std::min<uint32_t>(GetU32(data, 2), g.delay * 1000);
 			return;
 		}
 		if (type == TO_RELAY && kind == 'x') {
@@ -1595,7 +1613,7 @@ const NumberSetting NUMBER_SETTINGS[] = {
 	{ "maxSpectatorsPerGame", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectatorsPerGame = (size_t)v; },
 		[](const Config& c) -> int64_t { return (int64_t)c.maxSpectatorsPerGame; }, "spectators of one game (the host may allow fewer)" },
 	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; },
-		[](const Config& c) -> int64_t { return (int64_t)c.connectionsPerAddress; }, "connections from one IP address" },
+		[](const Config& c) -> int64_t { return (int64_t)c.connectionsPerAddress; }, "connections, and games still on the relay, from one IP address" },
 	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; },
 		[](const Config& c) -> int64_t { return (int64_t)(c.maxMapBytes >> 20); }, "the largest map of the host's own kept for spectators" },
 	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; },

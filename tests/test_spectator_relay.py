@@ -232,11 +232,19 @@ class SpectatorRelayTest(unittest.TestCase):
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
-        out = run.stdout + run.stderr + run2.stdout + run2.stderr
-        tail = '\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:]
-        for check in checks + ['full']:
+        few, few_port = self.relay('', name='RelayFew', config={'connectionsPerAddress': 2})
+        run3 = subprocess.run([str(PROBE_EXE), str(few_port), 'gamesperaddress'], capture_output=True, text=True, timeout=60)
+        # (random packets for 20 s: the seed in the output, WKB_FUZZ_SEED to run it again)
+        fuzz, fuzz_port = self.relay('', name='RelayFuzz', config={'connectionsPerAddress': 200, 'maxGames': 4095, 'maxMapMB': 1, 'maxModMB': 1,
+                                                                    'maxGameMB': 2})
+        run4 = subprocess.run([str(PROBE_EXE), str(fuzz_port), 'fuzz'], capture_output=True, text=True, timeout=120)
+        out = run.stdout + run.stderr + run2.stdout + run2.stderr + run3.stdout + run3.stderr + run4.stdout + run4.stderr
+        tail = ('\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:] + '\n--- few relay\n' +
+                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:])
+        for check in checks + ['full', 'gamesperaddress', 'fuzz']:
             self.assertIn('PROBE %s: ok' % check, out, tail)
-        self.assertEqual(run.returncode + run2.returncode, 0, tail)
+        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode, 0, tail)
+        self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
         # (a name's line break written as ?, not a line of its own)
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)

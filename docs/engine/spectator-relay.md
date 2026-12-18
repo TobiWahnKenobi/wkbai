@@ -377,6 +377,16 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **A flood of packets can't hold the rest of the relay's work**: it handles at most 4096 ENet
   events before its tick (held turns released, keep-alives, drops), and a `relay.json` there that
   it can't read stops it (it ran with no key and the default limits).
+- **The games one address registered count against it while still on the relay**: at most
+  `connectionsPerAddress`, its games whose host left and that play out what is held too ("Too
+  many games from this address", with the seconds until the first is over). A host that
+  registered, held a packet back 10 minutes (`'Q'`) and left, again and again, held every place on
+  a relay with no key. What a host holds back as it leaves is at most its game's delay, which is at
+  most 600 s (`MAX_DELAY_SECONDS`, the game's `MAX_SPECTATOR_DELAY`).
+- **Fuzzed** (`wkbai-relay-probe <port> fuzz`, 20 s in test_protocol): hosts, spectators and
+  strangers send random packets and packets near the real ones with bytes changed, cut or added,
+  leave and come back in another role; then a new host is let in and a spectator gets its turns.
+  It prints its seed; `WKB_FUZZ_SEED` and `WKB_FUZZ_SECONDS` run one again or longer.
 
 The game's side takes the relay as anyone's program, as it is (a relay of its own a host or
 spectator didn't run could send it anything):

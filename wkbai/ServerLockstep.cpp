@@ -24,6 +24,8 @@ static_assert(Relay::CLI_TEST == NETCLIMSG_TEST && Relay::CLI_GAME_SET_FILE == N
 	&& Relay::CLI_MAP_OFFER == NETCLIMSG_MAP_OFFER && Relay::CLI_MAP_FILE == NETCLIMSG_MAP_FILE && Relay::TO_GUEST == NETCLIMSG_RELAY
 	&& Relay::SRV_TEST == NETSRVMSG_TEST && Relay::SRV_LOCKSTEP == NETSRVMSG_LOCKSTEP && Relay::SRV_MAP_STATE == NETSRVMSG_MAP_STATE
 	&& Relay::TO_RELAY == NETSRVMSG_RELAY, "relay/RelayProtocol.h's message types differ from network.h's");
+// (a host's delay past the relay's longest: its last packets' 'Q' cut short there)
+static_assert(Relay::MAX_DELAY_SECONDS == Server::MAX_SPECTATOR_DELAY, "relay/RelayProtocol.h's longest delay differs from the game's");
 
 namespace {
 
