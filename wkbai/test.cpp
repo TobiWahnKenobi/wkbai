@@ -16659,6 +16659,21 @@ void Test_ClientFlood()
 		const size_t points = current ? current->patrolPoints.size() : 0;
 		printf("CLIENTFLOOD patrol points after 300 more: %zu\n", points);
 		check("patrol points at most 100", points == 100);
+		// every command for an object there is none of (a changed client's id): skipped (one whose
+		// script found the object's controller crashed the host)
+		server.commandsPerStep = 0;
+		server.pendingCommands.clear();
+		for (size_t c = 0; c < server.gameSet->commands.size(); c++) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)c);
+			msg.writeUint32(0x7ffffff0u);
+			msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(unit->id);
+			msg.writeVector3(at);
+			msg.writeVector3(Vector3(-1, 0, 0));
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		}
+		check("commands for no object skipped", true);
 	}
 	printf(ok ? "CLIENTFLOOD all ok\n" : "CLIENTFLOOD FAILED\n");
 	fflush(stdout);
@@ -16716,6 +16731,88 @@ void Test_SaveFuzz()
 	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz base.sav");
 	std::filesystem::create_directories(PathFromUtf8(path).parent_path());
 	printf("SAVEFUZZ base %s %d\n", path.c_str(), (int)server.saveGame(path.c_str()));
+	fflush(stdout);
+	// the base recording: 20 s more, the human's characters ordered to move and patrol every 2 s (recorded messages)
+	const std::filesystem::path rec = g_userPath / "saved" / "Recordings" / "wkbai fuzz rec";
+	std::error_code ec;
+	std::filesystem::remove_all(rec, ec);
+	const int move = server.gameSet->commands.names.getIndex("Move");
+	// client 0's player, or the first player with characters (given to client 0)
+	ServerGameObject* human = nullptr;
+	if (!server.clientPlayerObjects.empty())
+		human = server.clientPlayerObjects[0];
+	std::vector<uint32_t> units;
+	for (int pass = 0; pass < 2 && units.empty(); pass++)
+		for (CommonGameObject* c : server.idArray)
+			if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !((ServerGameObject*)c)->deleted)
+				if (ServerGameObject* p = ((ServerGameObject*)c)->getPlayer(); p && (p == human || (pass == 1 && (!human || units.empty())))) {
+					if (pass == 1 && p != human) {
+						human = p;
+						server.setClientPlayerControl(0, p->id);
+					}
+					units.push_back(c->id);
+				}
+	bool recorded = server.startRecording(rec, std::string());
+	size_t sent = 0;
+	for (int i = 0; i < 1000; i++) {
+		if (i % 100 == 0 && move >= 0)
+			for (size_t u = 0; u < units.size() && u < 12; u++)
+				if (ServerGameObject* c = server.findObject(units[u])) {
+					NetPacketWriter msg(NETSRVMSG_COMMAND);
+					msg.writeUint32((uint32_t)move);
+					msg.writeUint32(c->id);
+					msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+					msg.writeUint32(0);
+					msg.writeVector3(c->position + Vector3((float)(i % 300) / 20.0f - 7.0f, 0.0f, 6.0f));
+					msg.writeVector3(Vector3(-1, 0, 0));
+					server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+					// a patrol from there, and a line of chat (messages of other kinds)
+					NetPacketWriter patrol(NETSRVMSG_PATROL);
+					patrol.writeUint32(c->id);
+					patrol.writeUint8(1);
+					patrol.writeVector3(c->position + Vector3(0.0f, 0.0f, -6.0f));
+					server.applyClientMessage(0, std::string((const char*)patrol.data, patrol.size()));
+					sent += 2;
+				}
+		if (i % 250 == 0) {
+			NetPacketWriter chat(NETSRVMSG_TEST);
+			chat.writeStringZ("fuzz chat");
+			server.applyClientMessage(0, std::string((const char*)chat.data, chat.size()));
+		}
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	recorded &= server.recording != nullptr;
+	server.stopRecording();
+	printf("SAVEFUZZ recorded %zu orders\n", sent);
+	printf("SAVEFUZZ recording %s %d\n", PathToUtf8(rec).c_str(), (int)recorded);
+	fflush(stdout);
+}
+
+// A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
+// start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
+void Test_ReplayFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	const char* folder = getenv("WKB_FUZZ_REPLAY");
+	if (!folder || !*folder) {
+		printf("SAVEFUZZ no WKB_FUZZ_REPLAY\n");
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame(PathToUtf8(PathFromUtf8(folder) / "start.sav").c_str());
+	if (!server.startReplay(PathFromUtf8(folder))) {
+		printf("SAVEFUZZ replay refused\n");
+		fflush(stdout);
+		return;
+	}
+	const size_t events = server.replay->events.size();
+	while (server.replay->steps < 5000 && server.replayEvent()) {}
+	printf("SAVEFUZZ replayed %u steps, %zu events, desync at %d\n", server.replay->steps, events,
+		server.replay->desyncStep == UINT32_MAX ? -1 : (int)server.replay->desyncStep);
 	fflush(stdout);
 }
 
@@ -18940,6 +19037,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
 {Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
 {Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
+{Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 };
 
 void LaunchTest()
@@ -18967,6 +19065,7 @@ void LaunchTest()
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },
 		{ "SaveFuzz", Test_SaveFuzz },
+		{ "ReplayFuzz", Test_ReplayFuzz },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
