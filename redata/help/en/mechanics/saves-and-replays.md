@@ -39,5 +39,6 @@ Open **Load Game → Replays** ([replay controls](../ui/hud/replay-controls.md))
 - **Controls:** pause and play (P), speeds from 0.5× to 16× (keypad + and −), and a jump forward. A replay can't go back.
 - **The progress bar** marks the game's battles (red) and new settlements (white); click one to jump there.
 - **Announcements** at the top: battles and sieges, buildings finished, destroyed or captured, players defeated and units trained, with markers on the minimap. **L** opens the log of them all; click an entry to move the camera.
+- A damaged recording plays without what can't be read (an order for a unit that isn't there is left out). One that can't be read at all is refused with an "Error:" message, and wkbai closes.
 
 ![A replay with its controls, the progress bar and a battle announced](shot:mech-replay-viewer)
