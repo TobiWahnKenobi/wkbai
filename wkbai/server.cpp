@@ -1591,6 +1591,9 @@ bool Server::startReplay(const std::filesystem::path& folder)
 			if (fread(&e.ms, 4, 1, f) != 1 || fread(&paused, 1, 1, f) != 1 || fread(&e.count, 4, 1, f) != 1)
 				break;
 			e.paused = paused != 0;
+			// (none written; a damaged file's: replayEvent's run count would wrap to 4 billion steps)
+			if (e.count == 0)
+				continue;
 		}
 		else if (type == 'M') {
 			uint8_t client = 0;
@@ -5339,8 +5342,11 @@ void Server::runCommand(int command, uint32_t object, uint32_t target, int mode,
 	const uint64_t work = g_scriptWork;
 	commandsThisStep++;
 	commandsRun++;
-	// (a unit gone meanwhile: as a command for a gone unit was)
-	gameSet->commands[command].execute(findObject(object), findObject(target), mode, destination, faceTo);
+	// (a unit gone meanwhile, or none such: a changed client's or a damaged recording's id. The
+	// commands' scripts take their object as there (a "controller" finder of none crashed); every
+	// peer skips it alike)
+	if (ServerGameObject* self = findObject(object))
+		gameSet->commands[command].execute(self, findObject(target), mode, destination, faceTo);
 	commandWorkThisStep += g_scriptWork - work;
 	commandWorkTotal += g_scriptWork - work;
 }

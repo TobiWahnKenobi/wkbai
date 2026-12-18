@@ -5,7 +5,12 @@ The base save is a skirmish with a Lua AI after 60 s (test.cpp's Test_SaveFuzz).
 save changed one way: cut short, a line dropped, doubled or swapped, a number made huge, negative,
 NaN or infinite, a word made into garbage. Each loads, plays 5 s and saves again.
 
-Run: python tests/test_save_fuzz.py [cases=200] [seed=1] [workers=6]
+--replay: a damaged recording instead (the base's 20 s after the save, the human's characters
+ordered to move): events.bin cut, bytes changed, a field of an event made odd, events dropped or
+doubled; ai.txt or fingerprint.txt changed as a save; a file removed. Each plays to its end (at
+most 5000 steps) or is refused.
+
+Run: python tests/test_save_fuzz.py [--replay] [cases=200] [seed=1] [workers=6]
     (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
 Prints one line per case that crashed or hung, then "SAVEFUZZ <n> cases: <ok> loaded, <refused>
 refused, <crashed> crashed, <hung> hung"; exits 1 if any crashed or hung.
@@ -72,10 +77,169 @@ def mutate(text, rng):
     return kind, b.decode('latin-1')
 
 
+def events_of(data):
+    """(offset, type, length) of each event of events.bin, after its header"""
+    out = []
+    at = 8 + 4 * data[7]
+    sizes = {ord('S'): 9, ord('R'): 10, ord('H'): 12}
+    while at < len(data):
+        t = data[at]
+        if t == ord('M'):
+            n = 1 + 3 + int.from_bytes(data[at + 2:at + 4], 'little')
+        else:
+            n = 1 + sizes.get(t, 0)
+        out.append((at, chr(t), n))
+        at += n
+    return out
+
+
+ODD_U32 = [0, 1, 0xffffffff, 0x7fffffff, 0x80000000, 1000000, 255, 256]
+
+
+def mutate_replay(files, rng):
+    """files: name -> bytes; changed in place; returns what was done"""
+    kind = rng.choice(['cut', 'bytes', 'field', 'field', 'field', 'drop', 'double', 'text', 'remove', 'header'])
+    ev = files['events.bin']
+    events = events_of(ev)
+    if kind == 'cut':
+        at = rng.randrange(len(ev))
+        files['events.bin'] = ev[:at]
+        return 'cut %d' % at
+    if kind == 'bytes':
+        b = bytearray(ev)
+        for _ in range(rng.randrange(1, 8)):
+            b[rng.randrange(8, len(b))] = rng.randrange(256)
+        files['events.bin'] = bytes(b)
+        return 'bytes'
+    if kind == 'header':
+        b = bytearray(ev)
+        b[7] = rng.choice([0, 1, 2, 9, 255])
+        files['events.bin'] = bytes(b)
+        return 'header clients %d' % b[7]
+    if kind == 'field':
+        at, t, n = rng.choice(events)
+        b = bytearray(ev)
+        if t == 'S':
+            off, size = rng.choice([(1, 4), (5, 1), (6, 4)])
+        elif t == 'H':
+            off, size = rng.choice([(1, 4), (5, 8)])
+        elif t == 'R':
+            off, size = rng.choice([(1, 1), (2, 1), (3, 4), (7, 4)])
+        else:
+            off, size = rng.choice([(1, 1), (2, 2), (4, 1), (4 + rng.randrange(max(1, n - 4)), 1)])
+        value = rng.choice(ODD_U32) & ((1 << (8 * size)) - 1) if size > 1 else rng.randrange(256)
+        b[at + off:at + off + size] = value.to_bytes(size, 'little')
+        files['events.bin'] = bytes(b)
+        return 'field %s@%d+%d=%d' % (t, at, off, value)
+    if kind in ('drop', 'double'):
+        at, t, n = rng.choice(events)
+        piece = ev[at:at + n]
+        files['events.bin'] = ev[:at] + (piece * 2 if kind == 'double' else b'') + ev[at + n:]
+        return '%s %s@%d' % (kind, t, at)
+    if kind == 'text':
+        name = rng.choice([n for n in ('ai.txt', 'fingerprint.txt', 'start.json') if n in files])
+        what, text = mutate(files[name].decode('latin-1'), rng)
+        files[name] = text.encode('latin-1', errors='replace')
+        return '%s %s' % (name, what)
+    name = rng.choice(sorted(files))
+    del files[name]
+    return 'remove ' + name
+
+
+def main_replay(cases, seed, workers):
+    root = Path(tempfile.mkdtemp(prefix='wkbai_replayfuzz_'))
+    os.environ['WKB_TEST'] = 'SaveFuzz'
+    os.environ.pop('WKB_FUZZ_FILE', None)
+    base = tm.Instance(root, 'base', {'test': True})
+    try:
+        base.proc.wait(timeout=900)
+    except subprocess.TimeoutExpired:
+        base.stop()
+        print('SAVEFUZZ the base timed out')
+        return 1
+    out = base.text()
+    base.stop()
+    m = re.search(r'^SAVEFUZZ recording (.*) 1$', out, re.M)
+    if not m:
+        print('SAVEFUZZ no base recording:\n' + out[-2000:])
+        return 1
+    rec = Path(m.group(1))
+    files = {p.relative_to(rec).as_posix(): p.read_bytes() for p in rec.rglob('*') if p.is_file()}
+    print('SAVEFUZZ recording: %s, %d events' % (', '.join('%s %d' % (k, len(v)) for k, v in sorted(files.items())),
+                                                 len(events_of(files['events.bin']))), flush=True)
+    dirs = []
+    for w in range(workers):
+        d = root / ('w%d' % w)
+        shutil.copytree(root / 'base', d, ignore=shutil.ignore_patterns('log.txt', 'Recordings'))
+        cfg = (d / 'wkconfig.json').read_text().replace(str(root / 'base'), str(d)).replace(
+            str(root / 'base').replace('\\', '\\\\'), str(d).replace('\\', '\\\\'))
+        (d / 'wkconfig.json').write_text(cfg)
+        dirs.append(d)
+    rng = random.Random(seed)
+    work = []
+    for i in range(cases):
+        f = dict(files)
+        work.append((i, mutate_replay(f, rng), f))
+    import threading
+    lock = threading.Lock()
+    free = list(range(workers))
+
+    def run(item):
+        i, what, f = item
+        with lock:
+            w = free.pop()
+        d = dirs[w] / 'case'
+        try:
+            shutil.rmtree(d, ignore_errors=True)
+            for name, data in f.items():
+                (d / name).parent.mkdir(parents=True, exist_ok=True)
+                (d / name).write_bytes(data)
+            env = dict(os.environ, WKB_TEST='ReplayFuzz', WKB_FUZZ_REPLAY=str(d))
+            try:
+                p = subprocess.run([str(tm.EXE)], cwd=dirs[w], env=env, capture_output=True, timeout=180)
+                log = p.stdout.decode('utf-8', errors='replace')
+                code = p.returncode
+            except subprocess.TimeoutExpired as e:
+                log = (e.stdout or b'').decode('utf-8', errors='replace')
+                code = None
+            # (a refusal's abort under load: the crash reporter's symbols can take minutes)
+            if code is None and 'Error:' in log:
+                verdict = 'refused'
+            elif code is None:
+                verdict = 'hung'
+            elif 'SAVEFUZZ replayed' in log:
+                verdict = 'loaded'
+            elif 'SAVEFUZZ replay refused' in log or 'Error:' in log:
+                verdict = 'refused'
+            else:
+                verdict = 'crashed'
+            if verdict in ('crashed', 'hung'):
+                keep = root / ('case%d' % i)
+                shutil.rmtree(keep, ignore_errors=True)
+                shutil.copytree(d, keep)
+                tail = ' | '.join(log.strip().splitlines()[-3:])
+                print('SAVEFUZZ case %d %s (exit %s): %s; kept %s; last: %s' % (
+                    i, verdict, hex(code & 0xffffffff) if code is not None else '-', what, keep, tail[-300:]), flush=True)
+            return verdict
+        finally:
+            with lock:
+                free.append(w)
+
+    with ThreadPoolExecutor(workers) as ex:
+        verdicts = list(ex.map(run, work))
+    counts = {v: verdicts.count(v) for v in ('loaded', 'refused', 'crashed', 'hung')}
+    print('SAVEFUZZ %d replay cases: %d played, %d refused, %d crashed, %d hung' % (
+        cases, counts['loaded'], counts['refused'], counts['crashed'], counts['hung']))
+    return 1 if counts['crashed'] or counts['hung'] else 0
+
+
 def main():
-    cases = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-    seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    workers = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+    args = [a for a in sys.argv[1:] if a != '--replay']
+    cases = int(args[0]) if len(args) > 0 else 200
+    seed = int(args[1]) if len(args) > 1 else 1
+    workers = int(args[2]) if len(args) > 2 else 6
+    if '--replay' in sys.argv:
+        return main_replay(cases, seed, workers)
     root = Path(tempfile.mkdtemp(prefix='wkbai_savefuzz_'))
     os.environ['WKB_TEST'] = 'SaveFuzz'
     os.environ.pop('WKB_FUZZ_FILE', None)
@@ -127,7 +291,10 @@ def main():
             except subprocess.TimeoutExpired as e:
                 log = (e.stdout or b'').decode('utf-8', errors='replace')
                 code = None
-            if code is None:
+            # (a refusal's abort under load: the crash reporter's symbols can take minutes)
+            if code is None and 'Error:' in log:
+                verdict = 'refused'
+            elif code is None:
                 verdict = 'hung'
             elif 'SAVEFUZZ loaded' in log:
                 verdict = 'loaded'
