@@ -10,7 +10,12 @@ ordered to move): events.bin cut, bytes changed, a field of an event made odd, e
 doubled; ai.txt or fingerprint.txt changed as a save; a file removed. Each plays to its end (at
 most 5000 steps) or is refused.
 
-Run: python tests/test_save_fuzz.py [--replay] [cases=200] [seed=1] [workers=6]
+--map: a damaged map from a host instead (2 Player 4 Peaks imported into a map folder, its
+package as NetMaps sends it): a binary file (map.bcm, map.wkbmap, map.water) cut, bytes changed or a
+4-byte value made odd; map.json or level.txt changed as a save; a file removed. Each is stored and
+used as a guest's copy, loaded and played 5 s, or refused.
+
+Run: python tests/test_save_fuzz.py [--replay | --map] [cases=200] [seed=1] [workers=6]
     (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
 Prints one line per case that crashed or hung, then "SAVEFUZZ <n> cases: <ok> loaded, <refused>
 refused, <crashed> crashed, <hung> hung"; exits 1 if any crashed or hung.
@@ -233,7 +238,134 @@ def main_replay(cases, seed, workers):
     return 1 if counts['crashed'] or counts['hung'] else 0
 
 
+ODD_F32 = [b'\x00\x00\xc0\x7f', b'\x00\x00\x80\x7f', b'\x00\x00\x80\xff', b'\xff\xff\x7f\x7f', b'\x00\x00\x80\xbf']
+
+
+def mutate_map(files, rng):
+    """files: name -> bytes; changed in place; returns what was done"""
+    binary = [n for n in files if not n.endswith(('.json', '.txt'))]
+    text = [n for n in files if n.endswith(('.json', '.txt'))]
+    kind = rng.choice(['cut', 'bytes', 'value', 'value', 'value', 'text', 'text', 'remove'])
+    if kind in ('cut', 'bytes', 'value') and binary:
+        name = rng.choice(binary)
+        data = bytearray(files[name])
+        if not data:
+            return 'empty ' + name
+        if kind == 'cut':
+            at = rng.randrange(len(data))
+            files[name] = bytes(data[:at])
+            return 'cut %s %d' % (name, at)
+        if kind == 'bytes':
+            for _ in range(rng.randrange(1, 8)):
+                data[rng.randrange(len(data))] = rng.randrange(256)
+            files[name] = bytes(data)
+            return 'bytes ' + name
+        # a 4-byte value near the start (the headers, counts, sizes) or anywhere
+        at = rng.randrange(min(len(data), 256)) if rng.random() < 0.6 else rng.randrange(len(data))
+        at -= at % 4
+        v = rng.choice(ODD_F32) if rng.random() < 0.3 else (rng.choice(ODD_U32) & 0xffffffff).to_bytes(4, 'little')
+        data[at:at + 4] = v
+        files[name] = bytes(data[:len(files[name])])
+        return 'value %s@%d=%s' % (name, at, v.hex())
+    if kind == 'remove':
+        name = rng.choice(sorted(files))
+        del files[name]
+        return 'remove ' + name
+    name = rng.choice(text)
+    what, t = mutate(files[name].decode('latin-1'), rng)
+    files[name] = t.encode('latin-1', errors='replace')
+    return '%s %s' % (name, what)
+
+
+def main_map(cases, seed, workers):
+    root = Path(tempfile.mkdtemp(prefix='wkbai_mapfuzz_'))
+    os.environ['WKB_TEST'] = 'MapFuzz'
+    os.environ.pop('WKB_FUZZ_MAP', None)
+    base = tm.Instance(root, 'base', {'test': True})
+    try:
+        base.proc.wait(timeout=900)
+    except subprocess.TimeoutExpired:
+        base.stop()
+        print('SAVEFUZZ the base timed out')
+        return 1
+    out = base.text()
+    base.stop()
+    m = re.search(r'^SAVEFUZZ map (.*) 1$', out, re.M)
+    if not m:
+        print('SAVEFUZZ no base map:\n' + out[-2000:])
+        return 1
+    src = Path(m.group(1))
+    files = {p.relative_to(src).as_posix(): p.read_bytes() for p in src.rglob('*') if p.is_file()}
+    print('SAVEFUZZ map: %s' % ', '.join('%s %d' % (k, len(v)) for k, v in sorted(files.items())), flush=True)
+    dirs = []
+    for w in range(workers):
+        d = root / ('w%d' % w)
+        shutil.copytree(root / 'base', d, ignore=shutil.ignore_patterns('log.txt', 'mapfuzz base', 'netmaps'))
+        cfg = (d / 'wkconfig.json').read_text().replace(str(root / 'base'), str(d)).replace(
+            str(root / 'base').replace('\\', '\\\\'), str(d).replace('\\', '\\\\'))
+        (d / 'wkconfig.json').write_text(cfg)
+        dirs.append(d)
+    rng = random.Random(seed)
+    work = []
+    for i in range(cases):
+        f = dict(files)
+        work.append((i, mutate_map(f, rng), f))
+    import threading
+    lock = threading.Lock()
+    free = list(range(workers))
+
+    def run(item):
+        i, what, f = item
+        with lock:
+            w = free.pop()
+        d = dirs[w] / 'case'
+        try:
+            shutil.rmtree(d, ignore_errors=True)
+            for name, data in f.items():
+                (d / name).parent.mkdir(parents=True, exist_ok=True)
+                (d / name).write_bytes(data)
+            env = dict(os.environ, WKB_TEST='MapFuzz', WKB_FUZZ_MAP=str(d))
+            try:
+                p = subprocess.run([str(tm.EXE)], cwd=dirs[w], env=env, capture_output=True, timeout=180)
+                log = p.stdout.decode('utf-8', errors='replace')
+                code = p.returncode
+            except subprocess.TimeoutExpired as e:
+                log = (e.stdout or b'').decode('utf-8', errors='replace')
+                code = None
+            if code is None and 'Error:' in log:
+                verdict = 'refused'
+            elif code is None:
+                verdict = 'hung'
+            elif 'SAVEFUZZ map played' in log:
+                verdict = 'loaded'
+            elif 'SAVEFUZZ map refused' in log or 'Error:' in log:
+                verdict = 'refused'
+            else:
+                verdict = 'crashed'
+            if verdict in ('crashed', 'hung'):
+                keep = root / ('case%d' % i)
+                shutil.rmtree(keep, ignore_errors=True)
+                shutil.copytree(d, keep)
+                tail = ' | '.join(log.strip().splitlines()[-3:])
+                print('SAVEFUZZ case %d %s (exit %s): %s; kept %s; last: %s' % (
+                    i, verdict, hex(code & 0xffffffff) if code is not None else '-', what, keep, tail[-300:]), flush=True)
+            return verdict
+        finally:
+            with lock:
+                free.append(w)
+
+    with ThreadPoolExecutor(workers) as ex:
+        verdicts = list(ex.map(run, work))
+    counts = {v: verdicts.count(v) for v in ('loaded', 'refused', 'crashed', 'hung')}
+    print('SAVEFUZZ %d map cases: %d played, %d refused, %d crashed, %d hung' % (
+        cases, counts['loaded'], counts['refused'], counts['crashed'], counts['hung']))
+    return 1 if counts['crashed'] or counts['hung'] else 0
+
+
 def main():
+    if '--map' in sys.argv:
+        args = [a for a in sys.argv[1:] if a != '--map']
+        return main_map(int(args[0]) if args else 200, int(args[1]) if len(args) > 1 else 1, int(args[2]) if len(args) > 2 else 6)
     args = [a for a in sys.argv[1:] if a != '--replay']
     cases = int(args[0]) if len(args) > 0 else 200
     seed = int(args[1]) if len(args) > 1 else 1

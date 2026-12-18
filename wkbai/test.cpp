@@ -16790,6 +16790,75 @@ void Test_SaveFuzz()
 	fflush(stdout);
 }
 
+// A damaged map from a host (tests/test_save_fuzz.py --map): with no WKB_FUZZ_MAP, the base, 2 Player 4
+// Peaks imported into a map folder and its package (NetMaps::Read) written to <user>\mapfuzz base
+// ("SAVEFUZZ map <dir> 1"); with WKB_FUZZ_MAP=<dir> those files (changed) taken as a guest takes the
+// host's (NetMaps::Store, Use), the map loaded and played 5 s ("SAVEFUZZ map played <objects>")
+void Test_MapFuzz()
+{
+	namespace fs = std::filesystem;
+	LoadBCP("data.bcp");
+	const std::string gamePath = "Maps\\wkbai fuzz map.wkbai";
+	std::error_code ec;
+	if (const char* dir = getenv("WKB_FUZZ_MAP"); dir && *dir) {
+		NetMaps::Package package;
+		package.gamePath = gamePath;
+		package.title = "wkbai fuzz map";
+		for (const auto& e : fs::recursive_directory_iterator(PathFromUtf8(dir), ec))
+			if (e.is_regular_file()) {
+				std::string name = PathToUtf8(fs::relative(e.path(), PathFromUtf8(dir), ec));
+				std::replace(name.begin(), name.end(), '\\', '/');
+				std::ifstream f(e.path(), std::ios::binary);
+				package.files.push_back({ name, std::string(std::istreambuf_iterator<char>(f), {}) });
+			}
+		std::sort(package.files.begin(), package.files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+		package.hash = NetMaps::HashOf(package.files);
+		std::filesystem::remove_all(g_userPath / "netmaps", ec); // (the cases before)
+		std::string error;
+		const fs::path stored = NetMaps::Store(package, error);
+		if (stored.empty() || !NetMaps::Use(gamePath, package.hash)) {
+			printf("SAVEFUZZ map refused: %s\n", error.c_str());
+			fflush(stdout);
+			return;
+		}
+		Server server;
+		NetNullLink own;
+		server.addClient(&own);
+		server.loadSaveGame(gamePath.c_str());
+		server.startLevel();
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ map played %zu objects\n", objects);
+		fflush(stdout);
+		return;
+	}
+	const fs::path folder = g_userPath / "saved" / "Maps" / "wkbai fuzz map.wkbai";
+	fs::remove_all(folder, ec);
+	const MapFolder::Result r = MapFolder::Import("2 Player 4 Peaks.lvl", folder);
+	NetMaps::Package package;
+	const bool read = r.ok && NetMaps::Read(gamePath, package);
+	const fs::path out = g_userPath / "mapfuzz base";
+	fs::remove_all(out, ec);
+	for (const NetMaps::File& f : package.files) {
+		fs::create_directories((out / PathFromUtf8(f.name)).parent_path(), ec);
+		std::ofstream(out / PathFromUtf8(f.name), std::ios::binary).write(f.data.data(), (std::streamsize)f.data.size());
+	}
+	// the guest has none of its own (the host's copy is what it plays)
+	fs::remove_all(folder, ec);
+	printf("SAVEFUZZ map %s %d\n", PathToUtf8(out).c_str(), (int)(read && !package.files.empty()));
+	if (!r.ok)
+		printf("SAVEFUZZ import failed: %s\n", r.error.c_str());
+	fflush(stdout);
+}
+
 // A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
 // start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
 void Test_ReplayFuzz()
@@ -19038,6 +19107,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
 {Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
+{Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 };
 
 void LaunchTest()
@@ -19066,6 +19136,7 @@ void LaunchTest()
 		{ "ClientFlood", Test_ClientFlood },
 		{ "SaveFuzz", Test_SaveFuzz },
 		{ "ReplayFuzz", Test_ReplayFuzz },
+		{ "MapFuzz", Test_MapFuzz },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

@@ -19,11 +19,15 @@ struct BitReader
 {
 	uint8_t *bytepos;
 	unsigned int bitpos;
+	// the data's end (nullptr: none): past it reads 0 and sets overrun (a damaged file's counts)
+	const uint8_t* end = nullptr;
+	bool overrun = false;
 
 	int readbit()
 	{
 		int a;
 		if(bitpos >= 8) {bitpos = 0; bytepos++;}
+		if (end && bytepos >= end) { overrun = true; bitpos++; return 0; }
 		a = ((*bytepos) & (1<<bitpos))?1:0;
 		bitpos++;
 		return a;
@@ -36,7 +40,7 @@ struct BitReader
 		return a;
 	}
 
-	BitReader(void *data) : bytepos((uint8_t*)data), bitpos(0) {}
+	BitReader(void *data, const void* end = nullptr) : bytepos((uint8_t*)data), bitpos(0), end((const uint8_t*)end) {}
 };
 
 struct TerrainTexture;
