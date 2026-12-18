@@ -243,8 +243,8 @@ ODD_F32 = [b'\x00\x00\xc0\x7f', b'\x00\x00\x80\x7f', b'\x00\x00\x80\xff', b'\xff
 
 def mutate_map(files, rng):
     """files: name -> bytes; changed in place; returns what was done"""
-    binary = [n for n in files if not n.endswith(('.json', '.txt'))]
-    text = [n for n in files if n.endswith(('.json', '.txt'))]
+    binary = [n for n in files if not n.endswith(('.json', '.txt', '.water'))] + (['build/map.water'] if 'build/map.water' in files and rng.random() < 0.15 else [])
+    text = [n for n in files if n.endswith(('.json', '.txt', '.water'))]
     kind = rng.choice(['cut', 'bytes', 'value', 'value', 'value', 'text', 'text', 'remove'])
     if kind in ('cut', 'bytes', 'value') and binary:
         name = rng.choice(binary)
@@ -296,6 +296,32 @@ def main_map(cases, seed, workers):
         return 1
     src = Path(m.group(1))
     files = {p.relative_to(src).as_posix(): p.read_bytes() for p in src.rglob('*') if p.is_file()}
+    # 4 Peaks has neither: a water design (a sloped river, a waterfall, far land) and the map
+    # extras (height fractions, lakes) made here, so that their readers are tried too
+    import json
+    import struct
+    bcm = files['build/map.bcm']
+    w, h = struct.unpack_from('<ii', bcm, 12)
+    rows = []
+    for z in range(h):
+        rows.append(''.join('R' if abs(x - w // 2) <= 1 and z < h // 2 else ('L' if (x - 20) ** 2 + (z - 20) ** 2 < 25 else '.')
+                            for x in range(w)))
+    files.setdefault('build/map.water', json.dumps({
+        'format': 'wkbai water', 'version': 2, 'tiles': [w, h], 'surface': rows,
+        'seas': [{'name': 'Sea', 'wind': 30, 'waves': 1.5}],
+        'waterways': [{'points': [[w * 2.5, 10.0, 30.0], [w * 2.5, h * 1.2, 25.0], [w * 2.5, h * 2.4, 20.0]],
+                       'width': 12, 'speed': 2, 'speeds': [1, 2, 3]}],
+        'waterfalls': [{'from': [w * 2.5, h * 1.2], 'to': [w * 2.5, h * 1.3]}],
+        'autoWaterfalls': True,
+        'farland': [{'kind': 'sea', 'toward': 'east', 'spread': 90, 'from': 100, 'weight': 0.5,
+                     'at': [10, 10], 'level': 5}]}, indent=1).encode())
+    verts = (w + 1) * (h + 1)
+    lakes = [(100.0, 12.0, 100.0, 1), (w * 2.5, 8.0, h * 2.5, 0)]
+    extras = b'WKBMAP\0\0' + struct.pack('<I', 1)
+    extras += b'HFRC' + struct.pack('<I', verts) + bytes((i * 37) % 256 for i in range(verts))
+    extras += b'LAKE' + struct.pack('<II', 4 + 13 * len(lakes), len(lakes)) + b''.join(
+        struct.pack('<fffB', *l) for l in lakes)
+    files.setdefault('build/map.wkbmap', extras)
     print('SAVEFUZZ map: %s' % ', '.join('%s %d' % (k, len(v)) for k, v in sorted(files.items())), flush=True)
     dirs = []
     for w in range(workers):
