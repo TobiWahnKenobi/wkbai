@@ -283,6 +283,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		else
 			v.humidity += (h - v.humidity) * 0.01f;
 		humidityKnown = true;
+		v.humidityShift = std::clamp(v.humidity - (v.weather >= 0 ? byWeather[v.weather] : 0.45f), -0.3f, 0.3f);
 	}
 	if (!g_lightningKnown) {
 		v.cloudCover = stCloud; v.rain = st.rain; v.snowfall = st.snowfall; v.fog = st.fog;

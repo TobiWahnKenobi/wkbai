@@ -77,7 +77,9 @@ float3 FogTintDir(float3 d)
 	// out of the sky (the band hid it high above the horizon, the play test of 2026-11-09)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
-		float disc = smoothstep(0.99985, 0.99996, mu);
+		// (the moon illusion: the disc up to half as wide again near the horizon, as the eye sees it)
+		const float ill = lerp(2.25, 1, smoothstep(0, 0.3, FogSun.y));
+		float disc = smoothstep(1 - 1.5e-4 * ill, 1 - 4e-5 * ill, mu);
 		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
 		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
@@ -436,7 +438,9 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	float detailLod = log2(footprint * 32 / DETAIL_PERIOD);
 	float3 d = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.3) / DETAIL_PERIOD, max(detailLod, 0)).rgb;
 	float hf = d.r * 0.625 + d.g * 0.25 + d.b * 0.125;
-	float erosion = 0.4 * saturate(2 - detailLod * 0.5) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
+	// (0.4, gone 4 mips out: soft, blurred billows beside the references' crisp cauliflower edges,
+	// the user's of 2026-12-17; now cut a little deeper and kept further out, no samples more)
+	float erosion = 0.5 * saturate(2.4 - detailLod * 0.45) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
 	if (detailLevel >= 2 && detailLod < 3.5) {
 		// High: a finer octave of billows (about 40 units) on the cumulus' tops and a storm tower's
 		// sides, and the tops' cauliflower relief cut a little deeper
@@ -451,7 +455,11 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		}
 	}
 	hf = lerp(1 - hf, hf, saturate(h * 3));
-	return saturate(Remap(c, hf * erosion, 1, 0, 1)) * 1.6 * cWeather.z;
+	float e = saturate(Remap(c, hf * erosion, 1, 0, 1));
+	// a cumulus' edge firm: its thin fringe thinner, the body denser just inside it (a sharp
+	// outline instead of a wide soft ramp); sheets as they were
+	e = lerp(e, smoothstep(0, 0.6, e), 0.5 * (1 - stratus));
+	return e * 1.6 * cWeather.z;
 }
 
 float HenyeyGreenstein(float mu, float g)
@@ -479,7 +487,9 @@ float3 DuskTint(float3 sun, float lift)
 	// clouds' many scatterings and the sky's light soften it; under the day's grade at sunset the
 	// pure air-mass colour read as red paint, the play test of 2026-11-09)
 	if (SkyRight.w != 0)
-		return lerp(float3(1, 1, 1), pow(tint, 0.45) * 1.15, dusk);
+		// (0.45 at first: a pale beige-brown, the clouds at dawn dull grey-brown against the real
+		// skies' vivid orange and pink, the user's shots and photos of 2026-12-18; now 0.7)
+		return lerp(float3(1, 1, 1), pow(tint, 0.7) * 1.2, dusk);
 	return lerp(float3(1, 1, 1), tint * 1.5, dusk);
 }
 
@@ -559,11 +569,15 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// at dawn and dusk the sky's light is weak beside the sun's on the clouds: their lit sides glow,
 	// their shaded ones are blue-grey
 	const float duskK = smoothstep(0.55, 0.05, sun.y) * smoothstep(-0.08, -0.01, sun.y);
+	// at dawn and dusk a narrow forward lobe besides: the thin edges of a cloud before the low sun
+	// light up gold (its silver lining) against its dark body, the strongest contrast of the day
+	// (the user's shots of 2026-12-18: towards the sun a flat low-contrast grey-beige)
+	phase += duskK * (1 - 0.6 * sheetiness) * HenyeyGreenstein(mu, 0.85) * 12.566371 * 0.15;
 	float duskSun = lerp(1, SkyRight.w != 0 ? 1.25 : 1.7, duskK), duskSky = lerp(1, SkyRight.w != 0 ? 0.7 : 0.55, duskK);
-	// (the Physical model: at dusk the clouds towards the sun glow, those opposite it are darker,
-	// lit by the low sun's light from behind them)
-	if (SkyRight.w != 0)
-		duskSun *= lerp(1, lerp(0.45, 1.15, towardSun), duskK);
+	// (at dusk the sunlight is the same on both halves of the sky: away from the sun we see the
+	// clouds' sunlit faces, warm gold and pink; towards it their shaded sides, dark with golden rims.
+	// It was 0.45 away and 1.15 towards it: grey clouds on the lit side, red ones towards the sun,
+	// the user's shots of 2026-12-17 against references of GPU cloud renderers)
 	// Away from the sun at dawn and dusk the clouds take the sky's colour there (the play test of
 	// 2026-11-09: mostly a structureless grey): the sky's own colour along the view (skyThere) as
 	// their sky light's tint, of mean brightness 1, a little more saturated; the sunlight on them
@@ -578,7 +592,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		awaySky = dot(skyThere, 1) > 1e-5 ? skyThere : lerp(FogTintDir(float3(rd.x, 0, rd.z)), CloudSkyUp.rgb, saturate(rd.y * 2.5));
 		awaySky = clamp(awaySky / max(dot(awaySky, float3(0.3, 0.59, 0.11)), 1e-3), 0, 2.2);
 		awaySky = lerp(dot(awaySky, float3(0.3, 0.59, 0.11)).xxx, awaySky, 1.6); // (more saturated)
-		sunTintAway = lerp(sunTint, dot(sunTint, float3(0.3, 0.59, 0.11)) * float3(1.2, 0.66, 0.9), away * 0.85);
+		// (but never green: the twilight sky's teal, the ozone's blue through the grade, against the
+		// sun's orange on the clouds made olive and green clouds, the user's shots of 2026-12-18. A
+		// cloud's shade at dawn is the zenith's blue turned violet by the belt's pink: green at most
+		// the mean of red and blue, the rest to blue-violet)
+		awaySky.g = min(awaySky.g, 0.5 * (awaySky.r + awaySky.b));
+		awaySky = lerp(awaySky, float3(0.82, 0.8, 1.3) * dot(awaySky, float3(0.3, 0.59, 0.11)), 0.45);
+		// (the low sun's colour kept on the sunlit faces, a little pinker: not greyed out)
+		sunTintAway = lerp(sunTint, sunTint * float3(1.04, 0.93, 0.98), away);
 	}
 	float3 light = float3(0, 0, 0);
 	float T = 1;
@@ -644,14 +665,19 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
 		// (a sheet's direct light dimmed by the deck around it: the light steps leave a thin sheet
 		// within a few units, which lit an overcast as bright as a fair-weather cloud)
-		float energy = toSun * lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness);
+		// (the powder term darkens the faces lit from behind the eye; at dawn and dusk the low sun's lit
+		// faces away from it are the brightest, pinkest of the sky: mostly kept there)
+		float energy = toSun * lerp(powder * 1.6, 1, max(towardSun, 0.7 * duskK)) * lerp(1, 0.5, sheetiness);
+		// (at dawn and dusk the light scattered many times inside dies faster towards the sun: a
+		// backlit cloud's core dark, only its thin edges glowing; by day as it was)
+		const float msFade = lerp(0.2, 0.45, duskK * towardSun);
 		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
 		// (away from the sun at dawn and dusk less of it: its orange against the sky's blue made grey)
-		float msLight = exp(-SIGMA * 0.2 * od);
+		float msLight = exp(-SIGMA * msFade * od);
 		if (dl >= 4) {
 			// Ultra: the light scattered many times by the cloud's density at the
 			// point, not one flat share (Hillaire 2020, sec. 5.5's local geometric series, with
@@ -667,15 +693,23 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float rho = saturate(dens / (1.6 * max(cWeather.z, 0.1)));
 			float e = exp(-3 * rho);
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
-			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * od);
+			msLight = gain / 1.85 * exp(-SIGMA * msFade * 0.6 * od);
 		}
-		energy += lerp(0.35, 0.18, away) * msLight;
+		// the light scattered many times: nearly even in all directions, not through the forward
+		// lobe (at dawn and dusk; by day as it was): the lobe times it made a backlit cloud's whole
+		// body glow orange-red. The same share on the sunlit faces away from the sun (was 0.18 there)
+		const float ms = 0.35 * msLight;
+		const float msPhase = lerp(phase, lerp(1, phase, 0.3), duskK);
 		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.4 * (1 - away)) * 1.3;
 		// (away from the sun at dawn and dusk: the sky's own colour there, its pink and violet
 		// belt low and its blue higher up, at the ambient's brightness; their bases darker, their
 		// tops lit: relief instead of one grey)
 		ambient = lerp(ambient, awaySky * dot(ambient, float3(0.3, 0.59, 0.11)) * lerp(0.6, 1.25, h), away);
 		ambient *= skyOcc;
+		// (towards the low sun the clouds' shaded sides face the darker sky away from it: a deep
+		// blue-grey, so their lit rims and undersides stand out against them; by day as it was)
+		const float toward = duskK * smoothstep(0.55, 0.95, towardSun);
+		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)) * float3(0.45, 0.5, 0.72), toward);
 		// Very high and Ultra: the light coming up from below onto the bases. The ground's: its
 		// colour (a wide patch of it, a coarse mip) in the sun's and the sky's light, dark over
 		// open water (about 6% of it comes back: the bases over the sea darker and bluer than
@@ -705,7 +739,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float shade = cWeather.w * lerp(1, 0.6 + 0.4 * h, cWeather.y)
 			* lerp(1.12, 0.72, saturate(dens / (1.6 * max(cWeather.z, 0.1))));
 		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
-		float3 s = (sunTintAway * (energy * phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		float3 s = (sunTintAway * ((energy * phase + ms * msPhase) * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		// (at dawn and dusk no green: the orange sunlight and the sky's teal summed to olive, which
+		// no real twilight cloud shows; green at most a little over the mean of red and blue)
+		s.g = min(s.g, lerp(s.g, 0.56 * (s.r + s.b), duskK));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		T *= dT;
@@ -1055,7 +1092,10 @@ static const float ATM_MIE = 21e-3;
 // twilight's blue). Red at the screen's red, about 610 nm, near the band's peak at 603 nm, half
 // as much again as at 550 nm (green): at 680 nm, a fifth of that, the twilight sky stood lilac
 // and grey, the play test of 2026-12-08; the Physical model only, as AtmMultiScatterLut's.
-static const float3 ATM_OZONE = float3(3.0e-3, 1.881e-3, 0.085e-3);
+// (3.0e-3 at the red: more than the green, the low sky's warm light turned yellow-green, its
+// horizon 0.86 1.00 0.38 away from a sun 5 degrees up and olive clouds against it, the user's shots
+// of 2026-12-18; as much as the green now: yellow there, the twilight's zenith still deep blue)
+static const float3 ATM_OZONE = float3(1.9e-3, 1.881e-3, 0.085e-3);
 float OzoneDensity(float h)
 {
 	return max(0, 1 - abs(h - 25) / 15);
@@ -1153,7 +1193,9 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	if (physical)
 		c = (c + 20 * sumMs) * AtmExposure(sun.y);
 	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
-	c += trans * 30 * smoothstep(0.99985, 0.99996, mu);
+	// (the moon illusion: the disc up to half as wide again near the horizon, as the eye sees it)
+	const float ill = lerp(2.25, 1, smoothstep(0, 0.3, sun.y));
+	c += trans * 30 * smoothstep(1 - 1.5e-4 * ill, 1 - 4e-5 * ill, mu);
 	return 1 - exp(-c * 1.2);
 }
 
@@ -1167,7 +1209,8 @@ float3 NightSky(float3 rd, float px)
 	// the moon: 1.5 degrees across (three times the real one's, as games draw it)
 	float mu = dot(rd, SkyMoon.xyz);
 	float ang = acos(clamp(mu, -1, 1));
-	float radius = max(0.0130, px * 2.5);
+	// (the moon illusion: up to half as wide again near the horizon)
+	float radius = max(0.0130 * lerp(1.5, 1, smoothstep(0, 0.3, SkyMoon.y)), px * 2.5);
 	float disc = 0; // how much the disc covers (the stars behind it hidden)
 	if (SkyMoon.w > 0) {
 		const float3 moonCol = float3(0.93, 0.95, 1.0);
@@ -1380,7 +1423,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 // The physical sky's air (the sky shader's ATM_*): the ozone's red at the screen's red with the
 // Physical model, at 680 nm (as before 2026-12-08) with the Normal one
 static const float ATM_EARTH_KM = 6360, ATM_TOP_KM = 6420, ATM_RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, ATM_MIE_S = 21e-3f;
-static const float ATM_OZONE_PHYSICAL[3] = { 3.0e-3f, 1.881e-3f, 0.085e-3f }, ATM_OZONE_NORMAL[3] = { 0.65e-3f, 1.881e-3f, 0.085e-3f };
+static const float ATM_OZONE_PHYSICAL[3] = { 1.9e-3f, 1.881e-3f, 0.085e-3f }, ATM_OZONE_NORMAL[3] = { 0.65e-3f, 1.881e-3f, 0.085e-3f };
 static float AtmOzone(float h) { return std::max(0.0f, 1 - std::abs(h - 25) / 15); }
 // the distance from o (km from the planet's centre) along unit v to the atmosphere's top
 static float AtmTopCpu(const Vector3& o, const Vector3& v)

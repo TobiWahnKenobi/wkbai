@@ -4508,8 +4508,8 @@ void Test_AIvsAI()
 				printf("AITEST environment flood tiles %zu, flooded now %zu; burning buildings: %zu; on the ice: at most %d units, %d unit-seconds; harvests lost to fallow fields %d; wildfires %d (%d from missiles, %d from buildings, %d out of nowhere), %d patches (at most %d at once), %d buildings set alight, %d killed, %zu trees charred\n", st.floodTiles, st.floodedTiles,
 					burningAlias >= 0 ? server.aliases[burningAlias].size() : (size_t)0, st.onIceMost, st.onIceSeconds, st.fallowHarvests,
 					st.wildfires, st.fromMissiles, st.fromBuildings, st.spontaneous, st.fireCells, st.fireCellsMost, st.buildingsFired, st.fireDeaths, server.environment.charredCount());
-				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
-					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningGround, st.floodedBuildings, st.floodDamage);
+				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d trees, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
+					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningTrees, st.lightningGround, st.floodedBuildings, st.floodDamage);
 				// the peasants' lodging (PeasantLodging): who is in, and each player's farmers counted
 				// while in, their "Number of Farmers" and crafts bonus
 				{
@@ -17996,8 +17996,9 @@ void Test_ClimateWeather()
 			"winter spells %.0f s, rain %.0f%%, sleet %.0f%%, snow %.0f%% of the time; wind %.1f m/s (oceanic %.1f)", meanSpell(maritime, 3),
 			100.0f * r, 100.0f * sl, 100.0f * sn, maritime.windSpeed / std::max(1, maritime.windN), oceanic.windSpeed / std::max(1, oceanic.windN));
 		check("desert", meanSpell(desert, 1) > 1.5f * meanSpell(desertBefore, 1) && windWithin(desert, 1, 1) > 0.5f
-			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.1f,
-			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1));
+			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.15f, // (8 summer spells: one storm is 12%)
+			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%, summer rain %.1f%% of the time", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1),
+			100.0f * share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }));
 	}
 	// ---- the scripts: a weather, a wind, a climate's number, a setting; saved; classic unchanged
 	{
@@ -18046,6 +18047,17 @@ void Test_ClimateWeather()
 			}
 		}
 		check("showers", lo < 0.05f && hi > 0.3f, "rain between %.2f and %.2f", lo, hi);
+		// lightning: anywhere, mostly the ground; the trees, buildings and units only within their reach
+		// (the user, 2026-12-18: it "almost always" hit a unit or building)
+		{
+			const auto st0 = env.stats;
+			for (int i = 0; i < 600; i++)
+				env.testStrike(server);
+			const int ground = env.stats.lightningGround - st0.lightningGround, trees = env.stats.lightningTrees - st0.lightningTrees,
+				buildings = env.stats.lightningBuildings - st0.lightningBuildings, units = env.stats.lightningUnits - st0.lightningUnits;
+			check("lightning targets", ground + trees + buildings + units == 600 && ground > 330 && ground < 590 && trees > 0 && buildings + units > 0 && buildings + units < 120,
+				"of 600: ground %d, trees %d, buildings %d, units %d", ground, trees, buildings, units);
+		}
 		// a classic game: no climate, no front, the old draw (test 27's hash holds the rest)
 		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
 		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));
