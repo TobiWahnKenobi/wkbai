@@ -287,6 +287,16 @@ void PlaceFarTrees(const FarTerrain& far, float mapW, float mapH, float reach,
 			if (Unit(h) < expected - count)
 				count++;
 			count = std::min(count, 4096);
+			// the ground's slope here (the triangle's plane), 4 bits a way for -0.6 to 0.6: the
+			// trees' ground shadows lie on it
+			uint32_t slope = 0;
+			{
+				const float ux = B.x - A.x, uy = B.y - A.y, uz = B.z - A.z, vx = C.x - A.x, vy = C.y - A.y, vz = C.z - A.z;
+				const float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+				const float gx = std::abs(ny) > 1e-6f ? -nx / ny : 0.0f, gz = std::abs(ny) > 1e-6f ? -nz / ny : 0.0f;
+				auto q = [](float g) { return (uint32_t)std::clamp((int)std::lround(g / 0.6f * 7.0f) + 8, 0, 15); };
+				slope = q(gx) | q(gz) << 4;
+			}
 			for (int k = 0; k < count && trees.size() < LIMIT; k++) {
 				h = Mix64(h + 0x9E3779B97F4A7C15ull);
 				float u = Unit(h), v = Unit(Mix64(h ^ 0x51));
@@ -307,7 +317,7 @@ void PlaceFarTrees(const FarTerrain& far, float mapW, float mapH, float reach,
 				t.horizon[0] = nearest.horizon[0];
 				t.horizon[1] = nearest.horizon[1];
 				const uint64_t r = Mix64(h ^ 0xABCD);
-				t.packed = (uint32_t)(r & 0xFFFFFF);
+				t.packed = (uint32_t)(r & 0xFFFFFF) | slope << 24;
 				trees.push_back(t);
 			}
 		}

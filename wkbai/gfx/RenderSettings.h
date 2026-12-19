@@ -118,6 +118,10 @@ struct RenderSettings {
 	// per tree, from 8 sides, lit as the far land (no cast shadows: the woods' ground is darker);
 	// out to about 4 km beyond the near ring, thinning out with the distance. Switched at once.
 	bool farLandTrees = false;
+	// and their ground shadows: under each a soft dark patch, at its foot and cast away from the
+	// sun (as long as the sun is low; fading under clouds, at night and in the terrain's shadow),
+	// which sets the trees on the ground (a quad per tree darkening what is drawn, no shadow maps)
+	bool farLandTreeShadows = false;
 	void applyExtendMap() { appliedExtendMap = extendMap; appliedExtendMapDetail = extendMapDetail; appliedExtendMapShadows = extendMapShadows; }
 	bool grass = true;
 	// the trees and bushes in the wind (Wind.h): 0 Off (standing still), 1 Sway (the whole tree

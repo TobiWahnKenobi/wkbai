@@ -355,6 +355,15 @@ namespace {
 			o.set = [&rs](float v) { rs.farLandTrees = v != 0.0f; };
 			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
 		}
+		{
+			// their soft ground shadows (at the foot and away from the sun)
+			MenuOption o;
+			o.id = "farLandTreeShadows"; o.page = "terrain"; o.label = "Far land tree shadows";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTreeShadows ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTreeShadows = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2 && rs.farLandTrees; }));
+		}
 		// the far land kept on disk (FarLandCache.h), and its folder's size
 		list.push_back(withEnabled(toggle("farLandCache", "terrain", "Keep the far land on disk", rs.farLandCache), [&rs]() { return rs.extendMap >= 2; }));
 		{

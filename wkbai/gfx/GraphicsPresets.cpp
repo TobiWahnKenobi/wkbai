@@ -25,7 +25,7 @@ GpuInfo g_gpuInfo;
 	X(skyGI, "skyGI") X(dynamicGI, "dynamicGI") X(skyLight, "skyLight") X(modelLighting, "modelLighting") \
 	X(modelReflections, "modelReflections") X(pomModels, "pomModels") X(pomTerrain, "pomTerrain") \
 	X(terrainTessellation, "terrainTessellation") X(extendMap, "extendMap") X(extendMapDetail, "extendMapDetail") \
-	X(extendMapShadows, "extendMapShadows") X(farLandTextures, "farLandTextures") X(farLandTrees, "farLandTrees") \
+	X(extendMapShadows, "extendMapShadows") X(farLandTextures, "farLandTextures") X(farLandTrees, "farLandTrees") X(farLandTreeShadows, "farLandTreeShadows") \
 	X(grass, "grass") X(grassDensity, "grassDensity") X(grassDistance, "grassDistance") X(grassWind, "grassWind") X(windTrees, "windTrees") \
 	X(ssao, "ssao") X(bloom, "bloom") X(contactShadows, "contactShadows") X(antiAliasing, "antiAliasing") \
 	X(staticShadows, "staticShadows") X(wallShadows, "wallShadows") X(realCharacterShadows, "realCharacterShadows") \
@@ -114,6 +114,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	rs.extendMapShadows = true;
 	rs.farLandTextures = farLandTextures[t];
 	rs.farLandTrees = farLandTextures[t]; // (Ultra's, with the far land)
+	rs.farLandTreeShadows = farLandTextures[t];
 	rs.grass = grass[t];
 	rs.grassDensity = grassDensity[t];
 	rs.grassDistance = grassDistance[t];

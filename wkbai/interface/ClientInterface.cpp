@@ -1907,6 +1907,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
 			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
 			ImGui::Checkbox("Far land trees (the far woods as pictures of the level's trees)", &s.farLandTrees);
+			ImGui::Checkbox("Far land tree shadows (soft patches at their feet and away from the sun)", &s.farLandTreeShadows);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail

@@ -32,8 +32,8 @@ struct FarTreePictures {
 FarTreePictures BakeFarTreePictures(const std::vector<Model*>& models);
 
 // A far tree: its root (world units), and packed its turn (8 bits), size (8 bits, 0.75-1.35 of the
-// model's), a random number (8 bits: its model by the level's mix, its share as it thins out) and
-// 8 spare; its far vertex's horizon (FarVertex::horizon), for the far land's terrain shadow
+// model's), a random number (8 bits: its model by the level's mix) and the ground's slope (4
+// bits along x, 4 along z, -0.6 to 0.6); its far vertex's horizon (FarVertex::horizon), for the far land's terrain shadow
 struct FarTreeInstance { float x, y, z; uint32_t packed; uint32_t horizon[2]; };
 // the trees of each of the far land's blocks (FarTerrain::blocks), for culling
 struct FarTreeRange { uint32_t first, count; };

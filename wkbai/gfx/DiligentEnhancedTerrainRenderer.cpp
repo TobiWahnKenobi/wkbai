@@ -2848,28 +2848,99 @@ Texture2DArray farTreeColour;
 Texture2DArray farTreeNormal;
 SamplerState farTreeSampler;
 
+// A far tree's model (its layer), its size (times the model's) and whether it is drawn (thinned
+// out with the distance: the ones left bigger), the same for the tree and its shadow
+bool FarTreeShape(float3 Root, uint Packed, out int layer, out float s)
+{
+	float size = 0.75 + ((Packed >> 8) & 255) / 255.0 * 0.6;
+	float pick = ((Packed >> 16) & 255) / 255.0;
+	layer = 0;
+	[unroll] for (int i = 0; i < 15; i++)
+		layer += pick > FarTreeMix[i / 4][i % 4] ? 1 : 0;
+	layer = min(layer, (int)FarTreeParams.x - 1);
+	float dist = length((FogCamera.xyz - Root).xz);
+	float keep = saturate(FarTreeParams.y / max(dist, 1));
+	float thin = frac(sin(dot(Root.xz, float2(12.9898, 78.233))) * 43758.5453);
+	s = size * min(rsqrt(max(keep, 1e-3)), 1.6);
+	return thin <= keep;
+}
+
+// The trees' ground shadows (RenderSettings::farLandTreeShadows): a quad on the ground per tree,
+// darkening what is drawn (multiplied in): a soft blob at its foot, and its crown's shadow cast
+// away from the sun, the longer the lower the sun (up to 2.5 times the tree's height), its ellipse
+// stretched along it. Fading as the sun goes down, under clouds, in the terrain's shadow, in the
+// haze. Tangent: the pixel along and across the shadow; Bitangent: the crown shadow's centre and
+// radii along and across.
+VS_OUTPUT VS_FarTreeShadow(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
+{
+	static const float2 corner[6] = { float2(0, -1), float2(1, -1), float2(1, 1), float2(0, -1), float2(1, 1), float2(0, 1) };
+	VS_OUTPUT o = (VS_OUTPUT)0;
+	int layer;
+	float s;
+	float3 l = normalize(SunDirection);
+	if (!FarTreeShape(Root, Packed, layer, s) || l.y <= 0.02) {
+		o.Pos = float4(0, 0, -1, 1);
+		return o;
+	}
+	float4 sz = FarTreeSize[layer];
+	float h = (sz.z + sz.y) * s;          // the top
+	float r = 0.4 * sz.x * s;             // the crown's radius
+	float hc = 0.62 * h;                  // its centre's height
+	float tanE = max(l.y / max(length(l.xz), 1e-3), 0.25);
+	float2 away = length(l.xz) > 1e-3 ? -normalize(l.xz) : float2(1, 0);
+	float2 side = float2(-away.y, away.x);
+	float d = min(hc / tanE, 2.5 * h);    // the crown shadow's centre along the ground
+	float a = min(r / max(l.y, 0.25), 2.5 * r) ; // its radius along (stretched as the sun gets low)
+	float2 c = corner[VertexId];
+	float u = lerp(-0.8 * r, d + a, c.x), v = c.y * r;
+	// (on the ground's slope under the tree, a little above it: more the farther, for the depth's
+	// precision)
+	float2 off = away * u + side * v;
+	float2 slope = (float2((Packed >> 24) & 15, (Packed >> 28) & 15) - 8) / 7 * 0.6;
+	float lift = 0.4 + 0.0008 * length((FogCamera.xyz - Root).xz);
+	float3 p = Root + float3(off.x, dot(slope, off) + lift, off.y);
+	o.Pos = mul(float4(p, 1), Transform);
+	o.FragPos = p;
+	o.Norm = float3(0, 1, 0);
+	o.Color = float4(1, 1, 1, 1);
+	o.Texcoord = float2(saturate(l.y * 5), FarSunLight(Horizon0, Horizon1));
+	o.Fog = FogAmount(p, distance(p, FogCamera.xyz));
+	o.Tangent = float3(u, v, 0);
+	o.Bitangent = float3(d, a, r);
+	return o;
+}
+float4 PS_FarTreeShadow(VS_OUTPUT input) : SV_Target
+{
+	float u = input.Tangent.x, v = input.Tangent.y;
+	float d = input.Bitangent.x, a = input.Bitangent.y, r = input.Bitangent.z;
+	float2 q = float2((u - d) / a, v / r);
+	float crown = saturate(1 - dot(q, q));
+	float2 f = float2(u, v) / (0.75 * r);
+	float foot = saturate(1 - dot(f, f));
+	// (test runs: "WKB_FARTREE_SHADOWTEST": the whole quad red, as drawn)
+	if (FarTreeParams.w != 0)
+		return float4(1, 0, 0, 1);
+	// the foot's patch in any light (the crown hides the sky there: as occlusion), the crown's
+	// shadow with the sun alone
+	float sun = input.Texcoord.x * saturate(input.Texcoord.y) * CloudLight(input.FragPos);
+	float dark = max(crown * crown * 0.55 * sun, foot * foot * 0.55);
+	dark *= 1 - input.Fog;
+	return float4((1 - dark).xxx, 1);
+}
+
 VS_OUTPUT VS_FarTree(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
 {
 	static const float2 corner[6] = { float2(-1, 0), float2(1, 0), float2(1, 1), float2(-1, 0), float2(1, 1), float2(-1, 1) };
 	VS_OUTPUT o = (VS_OUTPUT)0;
 	float yaw = (Packed & 255) / 256.0 * 6.2831853;
-	float size = 0.75 + ((Packed >> 8) & 255) / 255.0 * 0.6;
-	float pick = ((Packed >> 16) & 255) / 255.0;
-	int layer = 0;
-	[unroll] for (int i = 0; i < 15; i++)
-		layer += pick > FarTreeMix[i / 4][i % 4] ? 1 : 0;
-	layer = min(layer, (int)FarTreeParams.x - 1);
-	float3 toCam = FogCamera.xyz - Root;
-	float dist = length(toCam.xz);
-	float keep = saturate(FarTreeParams.y / max(dist, 1));
-	float thin = frac(sin(dot(Root.xz, float2(12.9898, 78.233))) * 43758.5453);
-	if (thin > keep) {
+	int layer;
+	float s;
+	if (!FarTreeShape(Root, Packed, layer, s)) {
 		o.Pos = float4(0, 0, -1, 1); // (all six corners in one point: nothing drawn)
 		return o;
 	}
-	float grow = min(rsqrt(max(keep, 1e-3)), 1.6);
+	float3 toCam = FogCamera.xyz - Root;
 	float4 sz = FarTreeSize[layer];
-	float s = size * grow;
 	float2 d = normalize(toCam.xz + float2(1e-4, 0));
 	float3 right = float3(-d.y, 0, d.x);
 	float2 c = corner[VertexId];
@@ -3054,7 +3125,7 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	size_t farTreeTotal = 0;
 	RefCntAutoPtr<IPipelineResourceSignature> farTreeSignature;
 	RefCntAutoPtr<IShaderResourceBinding> farTreeBinding;
-	RefCntAutoPtr<IPipelineState> farTreePipeline;
+	RefCntAutoPtr<IPipelineState> farTreePipeline, farTreeShadowPipeline;
 	RefCntAutoPtr<ITexture> farTreeColour, farTreeNormal;
 	bool farTreesReady = false; // the pictures are in
 	RefCntAutoPtr<IBuffer> grassBuffer; // GrassBlade instances, chunk after chunk
@@ -3560,6 +3631,7 @@ void DiligentEnhancedTerrainRenderer::setFarTreePictures(const FarTreePictures& 
 	consts[80] = (float)layers;
 	consts[81] = 1200.0f; // (the trees all there out to this distance, then thinning out)
 	consts[82] = 4000.0f;
+	consts[83] = getenv("WKB_FARTREE_SHADOWTEST") ? 1.0f : 0.0f;
 	ctx->UpdateBuffer(_impl->farTreeConstants, 0, sizeof(consts), consts, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	_impl->farTreeBinding.Release();
 	_impl->farTreeSignature->CreateShaderResourceBinding(&_impl->farTreeBinding, true);
@@ -4086,6 +4158,25 @@ void DiligentEnhancedTerrainRenderer::init()
 					ShaderCache::CreateGraphicsPipeline(device, tci, &_impl->farTreePipeline);
 					if (!_impl->farTreePipeline)
 						printf("Diligent: no far land trees (pipeline failed)\n");
+					// their ground shadows: multiplied into what is drawn, no depth written
+					GraphicsPipelineStateCreateInfo sci2 = tci;
+					sci2.PSODesc.Name = "Extend map far tree shadows";
+					sci2.GraphicsPipeline.DepthStencilDesc.DepthWriteEnable = False;
+					auto& sb = sci2.GraphicsPipeline.BlendDesc.RenderTargets[0];
+					sb.BlendEnable = True;
+					sb.SrcBlend = BLEND_FACTOR_ZERO;
+					sb.DestBlend = BLEND_FACTOR_SRC_COLOR;
+					sb.BlendOp = BLEND_OPERATION_ADD;
+					sb.SrcBlendAlpha = BLEND_FACTOR_ZERO;
+					sb.DestBlendAlpha = BLEND_FACTOR_ONE;
+					sb.BlendOpAlpha = BLEND_OPERATION_ADD;
+					RefCntAutoPtr<IShader> svs = createShader(SHADER_TYPE_VERTEX, "VS_FarTreeShadow");
+					RefCntAutoPtr<IShader> sps = createShader(SHADER_TYPE_PIXEL, "PS_FarTreeShadow");
+					sci2.pVS = svs;
+					sci2.pPS = sps;
+					ShaderCache::CreateGraphicsPipeline(device, sci2, &_impl->farTreeShadowPipeline);
+					if (!_impl->farTreeShadowPipeline)
+						printf("Diligent: no far land tree shadows (pipeline failed)\n");
 				}
 			}
 		}
@@ -5770,25 +5861,36 @@ void DiligentEnhancedTerrainRenderer::render()
 		PROFILE_SCOPE("Far trees");
 		IBuffer* tvb = _impl->farTreeBuffer;
 		ctx->SetVertexBuffers(0, 1, &tvb, &vbOffset, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
-		ctx->SetPipelineState(_impl->farTreePipeline);
-		ctx->CommitShaderResources(withMasks(_impl->binding(dgfx, 0)), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->CommitShaderResources(_impl->farTreeBinding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		// (the visible blocks' trees: their ranges, gathered once for both passes)
+		std::vector<const FarTreeRange*> shown;
 		const size_t nb = std::min(_impl->farBlocks.size(), _impl->farTreeRanges.size());
 		for (size_t b = 0; b < nb; b++) {
 			const FarTreeRange& r = _impl->farTreeRanges[b];
 			if (!r.count)
 				continue;
 			const FarBlock& fb = _impl->farBlocks[b];
-			// (the trees stand up to 40 units above the ground)
-			if (!visible(Vector3(fb.lo[0], fb.lo[1], fb.lo[2]), Vector3(fb.hi[0], fb.hi[1] + 40.0f, fb.hi[2])))
+			// (the trees stand up to 40 units above the ground, their shadows up to 100 units off)
+			if (!visible(Vector3(fb.lo[0] - 100.0f, fb.lo[1], fb.lo[2] - 100.0f), Vector3(fb.hi[0] + 100.0f, fb.hi[1] + 40.0f, fb.hi[2] + 100.0f)))
 				continue;
-			DrawAttribs da;
-			da.NumVertices = 6;
-			da.NumInstances = r.count;
-			da.FirstInstanceLocation = r.first;
-			da.Flags = DRAW_FLAG_VERIFY_ALL;
-			ctx->Draw(da);
+			shown.push_back(&r);
 		}
+		auto drawTrees = [&](IPipelineState* pso) {
+			ctx->SetPipelineState(pso);
+			ctx->CommitShaderResources(withMasks(_impl->binding(dgfx, 0)), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			ctx->CommitShaderResources(_impl->farTreeBinding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			for (const FarTreeRange* r : shown) {
+				DrawAttribs da;
+				da.NumVertices = 6;
+				da.NumInstances = r->count;
+				da.FirstInstanceLocation = r->first;
+				da.Flags = DRAW_FLAG_VERIFY_ALL;
+				ctx->Draw(da);
+			}
+		};
+		// their ground shadows first (on the ground alone), then the trees over them
+		if (g_renderSettings.farLandTreeShadows && _impl->farTreeShadowPipeline)
+			drawTrees(_impl->farTreeShadowPipeline);
+		drawTrees(_impl->farTreePipeline);
 	}
 	withMasks(_impl->lakeBinding);
 
