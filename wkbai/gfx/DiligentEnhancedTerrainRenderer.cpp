@@ -2666,7 +2666,9 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	sFarGlint = GlintColour(glint);
 	// (a flood's mud on the rivers out there too: they had stayed blue, the play test of 2026-11-12)
 	body = MuddyWater(body, fresh);
-	return lerp(body, sky, fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh)) + sFarGlint;
+	// (linear lighting: the sea's own light and the sky's it mirrors summed in linear light, as the
+	// near water's, which fades into this)
+	return Unlin(lerp(Lin(body), Lin(sky), fresnel * lerp(0.8, 1.0, far) * (1 - 0.6 * WeatherParams2.y * fresh))) + sFarGlint;
 }
 // Extend map: how far into the near ring's last part a world position is (its water goes over
 // into the far sea's look there, its ground into the far rings' plain colours, so they meet
@@ -2796,7 +2798,8 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	}
 	tex = MuddyWater(tex, FreshShare(river, input.World));
 	float3 glintC = GlintColour(glint);
-	const float3 waterSeen = lerp(tex, sky, fresnel * 0.6);
+	// (linear lighting: the water's own light and the sky's it mirrors summed in linear light)
+	const float3 waterSeen = Unlin(lerp(Lin(tex), Lin(sky), fresnel * 0.6));
 	float3 c = lerp(waterSeen, max(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1), waterSeen * 1.35 + 0.01), foam) + glintC; // (never darker than its water: PS_LakeHigh)
 	float alpha = saturate(lerp(0.3, 0.8, saturate(input.Depth / 3)) + fresnel * 0.3 + glint + foam);
 	alpha = lerp(alpha, max(alpha, 0.92 * smoothstep(0.0, 0.4, input.Depth)), WeatherParams2.y * FreshShare(river, input.World)); // muddy water is opaque (as the Ultra water's below)
@@ -2804,7 +2807,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	if (WaterSkyUp.w != 0) {
 		seen = WaterReflection(input.Pos, input.World, r);
 		float share = seen.a * max(fresnel * 0.6, 0.3) * (1 - foam);
-		c = lerp(c, seen.rgb, share);
+		c = Unlin(lerp(Lin(c), Lin(seen.rgb), share));
 		alpha = max(alpha, share);
 	}
 	alpha *= FloodShore(input.Flood, input.Depth, input.World);
@@ -3132,7 +3135,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	body *= (0.6 + 0.4 * saturate(dot(wn, l))) * cloud;
 	// light through the waves' faces: they glow turquoise as they rise, most against the sun
 	float through = crest * saturate(dot(-v, l) * 0.4 + 0.7);
-	body += float3(0.04, 0.32, 0.28) * through * 0.55 * cloud;
+	body = Unlin(Lin(body) + Lin(float3(0.04, 0.32, 0.28) * through * 0.55 * cloud));
 	body = MuddyWater(body, FreshShare(river, input.World));
 	float3 rr = reflect(-v, normalize(wn + (n - wn) * 0.35));
 	float3 sky = SkyAlongAt(input.World, rr) * lerp(1, cloud, 0.5);
@@ -3427,7 +3430,8 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// (never darker than the water it lies on: the water isn't dimmed by the night's light as the foam
 	// is, and in the moonlight the foam had drawn a dark line round the lakes, the user's play test
 	// of 2026-12-14: "the shore foam does not look good, much too dark")
-	const float3 waterSeen = lerp(body, reflected, mirror);
+	// (linear lighting: the water's own light and what it mirrors summed in linear light)
+	const float3 waterSeen = Unlin(lerp(Lin(body), Lin(reflected), mirror));
 	// (a lake's swash not white: off-white, grey-brown where it is thin, the water and the sand
 	// through it; real loch shores, the user's photos of 2026-12-13)
 	const float3 foamWhite = lerp(float3(0.92, 0.95, 0.97), lerp(float3(0.5, 0.48, 0.42), float3(0.8, 0.79, 0.74), saturate(foam * 2.2)), lakeSwashShare);

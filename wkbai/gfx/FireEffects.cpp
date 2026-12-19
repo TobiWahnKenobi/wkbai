@@ -163,6 +163,22 @@ float3 GradeColour(float3 c)
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models'
+// (DiligentEnhancedSceneRenderer): Lin a display value to linear light, Unlin back; both nothing
+// without it
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+}
+
 float Hash(float2 p)
 {
 	p = frac(p * float2(123.34, 456.21));
@@ -331,7 +347,8 @@ float4 Smoke(FIRE_OUTPUT i)
 	float n = Fbm(i.UV * 2.4 + seed * 7.3 + float2(0, -Params.x * 0.07), 2);
 	float a = i.Look.x * (1 - r2) * (1 - r2) * saturate(0.25 + n * 1.3) * SoftEdge(i, i.More.y * 0.4);
 	float grey = i.Look.w;
-	float3 col = grey * Light.rgb + Blackbody(1200) * i.More.z * 0.45 * saturate(1 - i.UV.y * 0.8);
+	// (linear lighting: the sky's light and the fire's from below summed in linear light)
+	float3 col = Unlin(Lin(grey * Light.rgb) + Lin(Blackbody(1200) * i.More.z * 0.45 * saturate(1 - i.UV.y * 0.8)));
 	col = lerp(col, FogTint(i.World), i.Fog);
 	return float4(GradeColour(col) * a, a);
 }
