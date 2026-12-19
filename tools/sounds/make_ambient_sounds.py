@@ -468,5 +468,5 @@ if __name__ == "__main__":
     save("rain_heavy.wav", rain(601, True), peak=0.9)
     save("crickets.wav", crickets(700), peak=0.8)
     save("insects_summer.wav", insects_summer(710), peak=0.8)
-    save("cicadas.wav", cicadas(720), peak=0.8)
+    # (cicadas.wav: a CC0 recording now, tools/sounds/cut_recordings.py; cicadas() kept as a fallback)
     save("sand_hiss.wav", sand_hiss(800), peak=0.85)

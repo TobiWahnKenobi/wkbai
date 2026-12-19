@@ -28,6 +28,7 @@ SOURCES = {
     "fire": "770108__vrymaa__fire-chimney-stove.wav",
     "owl": "454842__thegoosington__hoot.wav",
     "woodpecker": "102972__djangoaltona__fx-woodpecker.wav",
+    "cicadas": "320113__laughatlantic__cicadas.wav",
     "frogs": "645706__meliaroger__ambrurl_br-serrinha-do-alambari-night-frogs-chorus-with-close-crickets_melia-roger_ortf-schoeps.wav",
 }
 
@@ -152,6 +153,10 @@ def main(folder):
     spans = events(d, -38, pad=0.15, gap=0.3, shortest=0.8)
     for i, (a, b) in enumerate(spans[:6]):
         save(f"woodpecker_{i + 1}.wav", cut(d, a, b, 0.08))
+
+    # cicadas: a hot summer's day in Provence, a seamless 36 s loop
+    c = filt(load(folder, "cicadas"), "highpass", 1200, 4)
+    save("cicadas.wav", seamless(c, 1.0, 39.0, 2.0), peak=0.8)
 
     # frogs: a night chorus at the water (the recording's close crickets turned down, our own
     # crickets play apart), a seamless 40 s loop from a steady stretch

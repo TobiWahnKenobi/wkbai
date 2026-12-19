@@ -11,7 +11,7 @@ wkbai's own ambient sounds. The ambience also uses the original game's recording
 | `waterfall_light.wav` | wkbai, synthesised (same script) | CC0 |
 | `surf_heavy.wav`, `wave_crash_1..4.wav` | wkbai, synthesised (same script) | CC0 |
 | `rain_light.wav`, `rain_heavy.wav` | wkbai, synthesised (same script) | CC0 |
-| `crickets.wav`, `insects_summer.wav`, `cicadas.wav` | wkbai, synthesised (same script) | CC0 |
+| `crickets.wav`, `insects_summer.wav` | wkbai, synthesised (same script) | CC0 |
 | `sand_hiss.wav` | wkbai, synthesised (same script) | CC0 |
 
 Cut from CC0 field recordings on Freesound (`tools/sounds/cut_recordings.py`: filtered, the hiss
@@ -28,3 +28,4 @@ between calls lowered, mono). CC0 asks for no credit; we give it anyway.
 | `frogs.wav` | [Serrinha do Alambari night frogs chorus with close crickets](https://freesound.org/people/MeliaRoger/sounds/645706/) | MeliaRoger (Melia Roger) | CC0 |
 | `owl_1..4.wav` | [HOOT.wav](https://freesound.org/people/thegoosington/sounds/454842/) (a tawny owl) | thegoosington | CC0 |
 | `woodpecker_1..6.wav` | [FX WOODPECKER.wav](https://freesound.org/people/DjangoAltona/sounds/102972/) | DjangoAltona | CC0 |
+| `cicadas.wav` | [cicadas.wav](https://freesound.org/people/laughatlantic/sounds/320113/) (Provence) | laughatlantic | CC0 |
