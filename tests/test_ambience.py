@@ -38,7 +38,10 @@ FALLS = re.compile(r'AMBIENCE waterfalls: (\d+) on the map, flow ([\d.]+)')
 FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow ([\d.]+)\): roar ([\d.]+), light ([\d.]+)')
 
 
-def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000):
+SPOT = re.compile(r'fall sound at -?\d+, -?\d+: foot ([\d.-]+), ground ([\d.-]+), heard at ([\d.-]+), ([\d.]+) out \((fall|cascade)')
+
+
+def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEVEL):
     config = {
         'gamePath': GAME,
         'gameVersion': 2,
@@ -46,7 +49,7 @@ def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000):
         'musicEnabled': False,
         'tiltShift': 0,
         'benchmark': {'warmupFrames': warmup, 'frames': 30, 'report': str(Path(tmp) / 'benchmark.json'),
-                      'saveGame': LEVEL, 'skirmishSettings': skirmish, 'environmentSet': list(environment_set)},
+                      'saveGame': level, 'skirmishSettings': skirmish, 'environmentSet': list(environment_set)},
     }
     config.update(settings or {})
     (Path(tmp) / 'wkconfig.json').write_text(json.dumps(config, indent=1))
@@ -79,7 +82,8 @@ class Ambience(unittest.TestCase):
             speed, gust, low, med, high, howl, eerie, weather = last
             self.assertEqual(int(weather), THUNDERSTORM)
             self.assertGreater(speed, 10.0, 'not a gale')
-            self.assertGreater(max(high, howl), 0.1, 'a gale without its strong wind')
+            # (the layers cross-fade with the gusts: a lull may dip the strong ones for a moment)
+            self.assertGreater(max(max(x[4], x[5]) for x in w[-6:]), 0.1, 'a gale without its strong wind')
             self.assertLess(low, 0.05, 'the calm layer in a gale')
             thunder = [tuple(float(x) for x in m.groups()[1:]) for m in THUNDER.finditer(out)]
             self.assertTrue(thunder, 'no thunder in a thunderstorm')
@@ -112,6 +116,24 @@ class Ambience(unittest.TestCase):
             self.assertGreater(low + med, 0.05, 'a breeze with no sound')
             self.assertLess(high + howl, 0.02, 'a calm with the gale\'s layers')
             self.assertFalse(THUNDER.search(out), 'thunder on a calm day')
+
+    def test_waterfall(self):
+        # Tribes Unite's big fall (drawn only with the enhanced graphics): heard at its foot, in the
+        # open: above the ground and the pool, not up at the lip
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run(tmp, {'dayNight': 1, 'seasons': 1}, settings={'enhancedGraphics': True, 'waterfalls': 3},
+                      warmup=600, level='6 Player Tribes Unite.lvl')
+            spots = [tuple(m.groups()) for m in SPOT.finditer(out)]
+            self.assertTrue(spots, 'no fall sound spots\n' + out[-2000:])
+            for foot, ground, heard, _, kind in spots:
+                foot, ground, heard = float(foot), float(ground), float(heard)
+                print(f'  {kind}: foot {foot}, ground {ground}, heard at {heard}')
+                self.assertGreaterEqual(heard, ground + 1.4, 'under the ground')
+                self.assertGreaterEqual(heard, foot + 1.4, 'under the pool')
+                self.assertLessEqual(heard, max(foot, ground) + 1.6, 'not at the foot')
+            m = list(FALL.finditer(out))
+            self.assertTrue(m, 'no AMBIENCE waterfall lines')
+            self.assertGreater(float(m[-1].group(4)), 0.5, 'the big fall does not roar')
 
 
 if __name__ == '__main__':
