@@ -228,12 +228,12 @@ class SpectatorRelayTest(unittest.TestCase):
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
         checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
-                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8']
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8', 'largepacket']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
         few, few_port = self.relay('', name='RelayFew', config={'connectionsPerAddress': 2})
-        run3 = subprocess.run([str(PROBE_EXE), str(few_port), 'gamesperaddress'], capture_output=True, text=True, timeout=60)
+        run3 = subprocess.run([str(PROBE_EXE), str(few_port), 'gamesperaddress', 'peersperaddress'], capture_output=True, text=True, timeout=60)
         # (random packets for 20 s: the seed in the output, WKB_FUZZ_SEED to run it again)
         fuzz, fuzz_port = self.relay('', name='RelayFuzz', config={'connectionsPerAddress': 200, 'maxGames': 4095, 'maxMapMB': 1, 'maxModMB': 1,
                                                                     'maxGameMB': 2})
@@ -246,7 +246,7 @@ class SpectatorRelayTest(unittest.TestCase):
                run5.stderr)
         tail = ('\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:] + '\n--- few relay\n' +
                 few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:] + '\n--- total relay\n' + total.text()[-2000:])
-        for check in checks + ['full', 'gamesperaddress', 'fuzz', 'totalmemory']:
+        for check in checks + ['full', 'gamesperaddress', 'peersperaddress', 'fuzz', 'totalmemory']:
             self.assertIn('PROBE %s: ok' % check, out, tail)
         self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode + run5.returncode, 0, tail)
         self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)

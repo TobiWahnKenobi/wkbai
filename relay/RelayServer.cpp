@@ -554,6 +554,11 @@ struct RelayServer {
 		// them; a datagram dropped there (ENet counts a send the full buffer refused as sent) is
 		// sent again only after a round trip's wait, holding back all behind it. (The system may
 		// give less: Linux caps it at net.core.rmem_max / wmem_max.)
+		// at most a few connections an address in ENet itself (the relay refuses one past
+		// connectionsPerAddress + 1 in its own words; two more for those still on their way
+		// out): each may hold up to 64 MB of packets ENet puts together from their parts, and
+		// ENet took 4095 from one address
+		enet->duplicatePeers = std::min<size_t>(ENET_PROTOCOL_MAXIMUM_PEER_ID, config.connectionsPerAddress + 3);
 		enet_socket_set_option(enet->socket, ENET_SOCKOPT_RCVBUF, 4 << 20);
 		enet_socket_set_option(enet->socket, ENET_SOCKOPT_SNDBUF, 4 << 20);
 		// (what the system gave: ENet's get_option doesn't read these)
@@ -1201,6 +1206,28 @@ struct RelayServer {
 		keptTooMuch(g);
 	}
 
+	// Only a game's host sends large packets (a snapshot, up to ENet's 32 MB); ENet keeps a
+	// packet whole from its first part, so one not yet a host that sent the first parts of
+	// large packets held up to 64 MB a connection (and the relay took thousands). One that
+	// has more than MAX_GUEST_WAITING on its way in is let go now, its memory with it.
+	static constexpr size_t MAX_GUEST_WAITING = 1 << 20;
+	void dropLargeSenders()
+	{
+		std::vector<ENetPeer*> drop;
+		for (const auto& conn : conns)
+			if (conn.second->role != Conn::HOST && conn.first->totalWaitingData > MAX_GUEST_WAITING)
+				drop.push_back(conn.first);
+		for (ENetPeer* peer : drop) {
+			auto it = conns.find(peer);
+			LOG("RELAY %s sent a packet larger than one not a host sends (%zu kB on its way): dropped", it->second->address.c_str(),
+				peer->totalWaitingData / 1024);
+			gone(*it->second);
+			conns.erase(it);
+			// (no DISCONNECT event for it: ENet lets it go here)
+			enet_peer_disconnect_now(peer, 0);
+		}
+	}
+
 	// What all the games keep, as last added up (tick, every 250 ms) and with what came since
 	// (each map part, mod file and packet held adds itself): maxTotalMB
 	uint64_t totalKept = 0, totalAt = 0;
@@ -1575,6 +1602,7 @@ struct RelayServer {
 	{
 		const uint64_t now = Now();
 		addUpKept(now);
+		dropLargeSenders();
 		// (+ the start, its file and the map's offer, ENet's 32 MB packets at most, besides)
 		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + 3 * (32ull << 20) + (64ull << 20);
 		// hellos that never came

@@ -344,6 +344,14 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   first and the offer last, so at the limit the offer was dropped and spectators waited for the
   map for ever. The game
   sends a map as parts of 48 kB in at most 32 files, so the minimum costs a real map nothing.
+- **ENet's memory for packets on their way in** (`dropLargeSenders`, `duplicatePeers`): ENet
+  keeps a packet whole from its first part, up to 32 MB, and a connection may have 32 MB waiting
+  and one more: 64 MB a connection, of a few bytes sent. Only a game's host sends large packets
+  (a snapshot); any other connection with more than 1 MB on its way in is let go at once
+  (`enet_peer_disconnect_now`; before, a bad hello of 4 MB was refused once all of it had come).
+  And ENet itself takes `connectionsPerAddress` + 3 from one address (the relay refuses the one
+  past + 1 in its words; two more for those on their way out): it took 4095. Probe checks
+  `largepacket` (dropped within 1.5 s) and `peersperaddress`.
 - **At most `maxTotalMB` (4096 MB) of all games together** (`totalKept`, `room`, `addUpKept`):
   each game's limits alone were 38 GB at the 50 games of the default, so a few hosts could take a
   small server's memory. What every game keeps is added up every 250 ms, and what comes in between
