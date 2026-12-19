@@ -42,5 +42,6 @@ The AI knows the tide: it brings its units off the flats before the water comes 
 
 - The sea's surface sinks with the tide, and the sea bed and the flats show.
 - The ground the water has left is dark and wet with pools in its hollows, with a sheen of sky and sun on it; the band just above the falling water is the wettest.
+- When snow lies, it lies down to the water as the tide stands: the flats the ebb leaves are white like the land, not dark.
 
 > wkbai: the original game has no tides. With Ebb and tide off, or on a map without open sea, the sea stays at the map's line. Saves and recordings keep the tide's settings; the level itself follows from the game's clock, so every computer sees the same tide.

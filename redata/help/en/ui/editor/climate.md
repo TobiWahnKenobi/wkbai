@@ -11,8 +11,8 @@ The **Climate** section sets the map's [climate](../../mechanics/climate.md): th
 ## Class
 
 - **From the latitude and the map:** the game works the climate out from the latitude and the map's tiles each time the map is played, so it follows your changes.
-- **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather, as maps without a climate play.
-- **One of the nine climates** (Temperate oceanic to Subarctic): that climate, whatever the map says.
+- **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather.
+- **One of the ten climates** (Temperate oceanic to Subarctic, and Maritime subarctic): that climate, whatever the map says.
 
 **The map says** names the climate the latitude and the tiles give, and why: for example "Mediterranean (from 38° N, 31% sea, 4% forest, coastal)", with ", mountain" on a map of high relief.
 
