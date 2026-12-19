@@ -208,7 +208,7 @@ std::string QuickSkirmishMenu::setupJson(const std::string& level, uint32_t seed
 	for (const Slot& s : slots)
 		list.push_back({ { "type", (int)s.type }, { "general", s.general }, { "client", s.client }, { "name", s.name }, { "colour", s.colour }, { "team", s.team }, { "aiScript", s.aiScript }, { "army", s.army } });
 	j["slots"] = list;
-	return j.dump(1);
+	return j.dump(1, ' ', false, nlohmann::json::error_handler_t::replace); // (a guest's name: invalid UTF-8 replaced, never thrown)
 }
 
 bool QuickSkirmishMenu::readSetupJson(const std::string& text, std::string& level, uint32_t& seed,

@@ -68,6 +68,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "interface/QuickStartMenu.h"
 #include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
@@ -16891,7 +16892,238 @@ void Test_HostJson()
 	check("not JSON", !read("{\"level\":"));
 	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
 		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	// a changed guest's name and chat line of invalid UTF-8 (0xff, a cut sequence, an overlong form, a
+	// surrogate): made valid as they come, so the start's JSON (lockstepClientsJson, setupJson) and the
+	// chat's dump don't throw (nlohmann type_error 316 ended the host's game)
+	check("validUtf8", NetPacketWriter::validUtf8("ab\xff" "c\xe2\x82") == "ab?c??" && NetPacketWriter::validUtf8("\xc0\xaf" "x") == "??x"
+		&& NetPacketWriter::validUtf8("\xed\xa0\x80") == "???" && NetPacketWriter::validUtf8("\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80") == "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80");
+	{
+		LoadBCP("data.bcp");
+		Server server;
+		NetNullLink own, guest;
+		server.addClient(&own);
+		server.addClient(&guest);
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		auto send = [&](int client, uint8_t type, const std::string& text) {
+			std::string packet(1, (char)type);
+			packet += text;
+			packet.push_back('\0');
+			server.handlePacket(client, packet);
+		};
+		// (the name as CleanClientName keeps it: a guest's hello waits for its mods and build first,
+		// which this guest doesn't answer; the host's own goes straight to it)
+		send(0, NETSRVMSG_LOBBY_HELLO, "Bad\xff" "Name\xe2\x82");
+		const std::string name = server.clientInfos.empty() ? std::string() : server.clientInfos[0].name;
+		send(1, NETSRVMSG_TEST, "hello \xff\xfe there \xc0\xaf");
+		send(1, NETSRVMSG_LOBBY_REQUEST, "slot 2 \xff");
+		bool dumped = true;
+		try {
+			nlohmann::json j;
+			j["name"] = name;
+			j["chat"] = server.chatMessages;
+			if (server.clientInfos.size() > 1)
+				j["requests"] = server.clientInfos[1].lobbyRequests;
+			j.dump();
+			QuickSkirmishMenu menu;
+			std::vector<QuickSkirmishMenu::Slot> slots(1);
+			slots[0].name = name;
+			menu.setSlots(slots);
+			menu.setupJson("x", 1);
+		}
+		catch (const std::exception& e) {
+			printf("HOSTJSON dump threw: %s\n", e.what());
+			dumped = false;
+		}
+		printf("HOSTJSON guest's name \"%s\", %zu chat lines\n", name.c_str(), server.chatMessages.size());
+		check("a guest's invalid UTF-8 name and chat dump as JSON", dumped && name == "Bad?Name??");
+	}
 	printf("HOSTJSON all %d\n", (int)all);
+	fflush(stdout);
+}
+
+// A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
+// skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
+// its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
+// and this process's memory; at the end "LONGGAME done".
+void Test_LongGame()
+{
+	LoadBCP("data.bcp");
+	const std::string map = getenv("WKB_LONG_MAP") ? getenv("WKB_LONG_MAP") : "4 Player Fields Of Blood.lvl";
+	const int minutes = getenv("WKB_LONG_MINUTES") ? atoi(getenv("WKB_LONG_MINUTES")) : 120;
+	const uint32_t seed = getenv("WKB_LONG_SEED") ? (uint32_t)atoi(getenv("WKB_LONG_SEED")) : 7u;
+	Server server;
+	server.loadSaveGame(("Save_Games\\" + map).c_str());
+	g_settings["simSeed"] = seed;
+	int places = 0;
+	for (const auto& [type, children] : server.getLevel()->children)
+		for (CommonGameObject* c : children)
+			places += c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name == "Human Player";
+	const int players = std::min(places, getenv("WKB_LONG_PLAYERS") ? atoi(getenv("WKB_LONG_PLAYERS")) : 4);
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel(map);
+	std::vector<QuickSkirmishMenu::Slot> slots(places);
+	const char* generals[4] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker", "Kolvas The Great Kingmaker", "Belisar The Hammer Kingmaker" };
+	for (int i = 0; i < places; i++) {
+		slots[i].type = i < players ? QuickSkirmishMenu::Slot::AI : QuickSkirmishMenu::Slot::EMPTY;
+		slots[i].general = generals[i % 4];
+	}
+	skirmish.setSlots(slots);
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
+	fflush(stdout);
+	g_simProfileQuiet = true;
+	const int window = 5 * 60 * 50;
+	std::vector<double> ms;
+	ms.reserve(window);
+	SimProfileTotals before = GetSimProfileTotals();
+	const auto started = std::chrono::steady_clock::now();
+	// WKB_LONG_SPIKE_MS (200): a step that long printed with where its time went (the sampler's
+	// samples of that step: Windows), the first WKB_LONG_SPIKES (40)
+	const double spikeMs = getenv("WKB_LONG_SPIKE_MS") ? atof(getenv("WKB_LONG_SPIKE_MS")) : 200.0;
+	int spikesLeft = getenv("WKB_LONG_SPIKES") ? atoi(getenv("WKB_LONG_SPIKES")) : 40;
+	if (spikesLeft > 0)
+		SamplerStart(true);
+	for (int step = 1; step <= minutes * 60 * 50; step++) {
+		const SimProfileTotals s0 = spikesLeft > 0 ? GetSimProfileTotals() : SimProfileTotals();
+		SamplerTag((unsigned)step);
+		const auto t0 = std::chrono::steady_clock::now();
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+		ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+		SamplerTag(0);
+		if (spikesLeft > 0 && ms.back() >= spikeMs) {
+			spikesLeft--;
+			const SimProfileTotals s1 = GetSimProfileTotals();
+			SamplerHalt();
+			printf("LONGGAME SPIKE at %.1f min (step %d): %.0f ms | seq %.0f tree %.0f ai %.0f orders %.0f move %.0f sight %.0f | %s\n",
+				step / 3000.0, step, ms.back(), s1.sequences - s0.sequences, s1.tree - s0.tree, s1.ai - s0.ai, s1.orders - s0.orders,
+				s1.movement - s0.movement, s1.sight - s0.sight, SamplerSummary((unsigned)step, 25).c_str());
+			fflush(stdout);
+			if (spikesLeft > 0)
+				SamplerStart(true);
+		}
+		if (step % window)
+			continue;
+		const SimProfileTotals now = GetSimProfileTotals();
+		const double n = (double)ms.size();
+		double sum = 0;
+		for (double m : ms)
+			sum += m;
+		std::vector<double> sorted = ms;
+		std::sort(sorted.begin(), sorted.end());
+		size_t objects = 0, characters = 0, buildings = 0;
+		for (CommonGameObject* o : server.idArray)
+			if (o && !((ServerGameObject*)o)->deleted) {
+				objects++;
+				characters += o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER;
+				buildings += o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+			}
+		printf("LONGGAME %3d min: ms per step avg %.2f p95 %.2f max %.1f | seq %.2f tree %.2f ai %.2f orders %.2f move %.2f sight %.2f"
+			" | objects %zu (characters %zu, buildings %zu), ids %zu, pending %zu | memory %.0f MB | hash %016llx\n",
+			step / 3000, sum / n, sorted[(size_t)(n * 0.95)], sorted.back(),
+			(now.sequences - before.sequences) / n, (now.tree - before.tree) / n, (now.ai - before.ai) / n,
+			(now.orders - before.orders) / n, (now.movement - before.movement) / n, (now.sight - before.sight) / n,
+			objects, characters, buildings, server.idArray.size(), server.pendingCommands.size(), ProcessMemoryBytes() / 1048576.0, (unsigned long long)server.stateHash());
+		fflush(stdout);
+		before = now;
+		ms.clear();
+	}
+	SamplerHalt();
+	g_simProfileQuiet = false;
+	printf("LONGGAME done in %.0f s wall\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count());
+	fflush(stdout);
+}
+
+// The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
+// AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
+// the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
+// send refused by name. "GSFILES <check> <0|1>" and "GSFILES all <0|1>"
+void Test_GameSetFiles()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GSFILES %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::vector<std::pair<std::string, std::string>> files;
+	{
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		size_t largest = 0, total = 0;
+		std::string largestName;
+		for (const auto& [name, text] : server.gameSet->aiGeneralFiles) {
+			files.emplace_back(name, text);
+			total += text.size();
+			if (text.size() > largest) { largest = text.size(); largestName = name; }
+		}
+		printf("GSFILES the game set read %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		// the folder, as the lobby sends it before a game (QuickStartMenu::sendGameSetFiles)
+		if (files.empty())
+			if (std::unique_ptr<std::vector<std::string>> names(ListFiles("Warrior Kings Game Set\\AI Generals")); names)
+				for (const std::string& n : *names)
+					if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {
+						char* data = nullptr;
+						int size = 0;
+						LoadFile(("Warrior Kings Game Set\\AI Generals\\" + n).c_str(), &data, &size, 1);
+						files.emplace_back(n, std::string(data, size));
+						free(data);
+						total += size;
+						if ((size_t)size > largest) { largest = size; largestName = n; }
+					}
+		printf("GSFILES the folder: %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		const std::string save = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai gsfiles.sav");
+		std::error_code ec;
+		std::filesystem::create_directories(PathFromUtf8(save).parent_path(), ec);
+		server.saveGame(save.c_str());
+		const Server::SaveParts parts = Server::ReadSaveParts("Save_Games\\wkbai gsfiles.sav");
+		size_t saveLargest = 0;
+		const auto generals = Server::ReadGeneralFiles(parts.generals);
+		for (const auto& [name, text] : generals)
+			saveLargest = std::max(saveLargest, text.size());
+		printf("GSFILES a save's generals: %zu files, the largest %zu bytes\n", generals.size(), saveLargest);
+	}
+	// (the original game set has none there: the folder holds the AI General Editor's own, in the
+	// user's saved\; a stock install sends nothing, an edited general a few kB)
+	std::string big;
+	for (int i = 0; big.size() < 100000; i++)
+		big += "// line " + std::to_string(i) + " of a long AI General file\n";
+	files.emplace_back("wkbai big general.gsf", big);
+	std::vector<std::string> refused;
+	std::vector<NetPacket> packets = QuickStartMenu::GameSetFilePackets(files, &refused);
+	check("nothing refused", refused.empty());
+	size_t largestPacket = 0;
+	for (const NetPacket& p : packets)
+		largestPacket = std::max(largestPacket, p.data.size());
+	printf("GSFILES %zu packets, the largest %zu bytes\n", packets.size(), largestPacket);
+	{
+		Client client(true);
+		NetLocalBuffer a, b;
+		NetLocalLink host(&a, &b), guest(&b, &a);
+		client.serverLink = &guest;
+		for (const NetPacket& p : packets)
+			host.send(p);
+		g_gameSetFolderOverrides.clear();
+		client.tick();
+		const auto it = g_gameSetFolderOverrides.find("Warrior Kings Game Set\\AI Generals");
+		bool whole = it != g_gameSetFolderOverrides.end() && it->second.size() == files.size();
+		if (whole)
+			for (const auto& [name, text] : files) {
+				auto f = it->second.find(name);
+				whole = whole && f != it->second.end() && f->second == text;
+			}
+		check("every file whole at the client, the 100 kB one too", whole);
+		g_gameSetFolderOverrides.clear();
+	}
+	refused.clear();
+	QuickStartMenu::GameSetFilePackets({ { "too large.gsf", std::string(255 * QuickStartMenu::GAME_SET_FILE_PART + 1, 'x') }, { "small.gsf", "x" } }, &refused);
+	check("a file too large to send refused by name", refused.size() == 1 && refused[0] == "too large.gsf");
+	printf("GSFILES all %d\n", (int)all);
 	fflush(stdout);
 }
 
@@ -19462,6 +19694,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 {Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
+{Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
+{Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
 
 void LaunchTest()
@@ -19494,6 +19728,8 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "LongGame", Test_LongGame },
+		{ "GameSetFiles", Test_GameSetFiles },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

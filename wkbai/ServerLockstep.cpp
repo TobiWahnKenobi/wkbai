@@ -203,7 +203,7 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 		if (save)
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		pj["you"] = p.id;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.prepared = true;
 	}
 	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
@@ -256,7 +256,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		ln.startFile.assign(text ? text : "", text ? size : 0);
 		free(text);
 	}
-	ln.beginJson = b.dump();
+	// (invalid UTF-8 replaced, never thrown: the names are checked as they come, this is the backstop)
+	ln.beginJson = b.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
@@ -265,7 +266,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		nlohmann::json mine = b;
 		mine["you"] = p.id;
 		mine["catchUp"] = false;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.begun = true;
 		p.heardAt = Ticks();
 	}
@@ -325,7 +326,7 @@ void Server::lockstepSendJoins()
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
 		else if (mine.value("startFile", false))
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		// the turns from there (all: from the start), in packets of about 60 kB
 		std::string batch;
 		size_t sent = 0;
@@ -804,7 +805,7 @@ void Server::lockstepHostNetwork()
 					continue;
 				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
 				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
-					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
+					std::string text = NetPacketWriter::validUtf8(packet.data.substr(3).c_str()); // (zero-ended)
 					if (!text.empty() && text[0] == '\x01') // (no allies to a spectator)
 						text.erase(0, 1);
 					spectatorChat(text);
