@@ -50,6 +50,13 @@ struct RenderSettings {
 	// instead of at the end of each renderer's shader (stage 1 of the HDR10 concept; the same
 	// display-referred shading)
 	bool hdrPipeline = false;
+	// The HDR10 output ("hdrOutput", a restart; Direct3D 12, on a screen Windows runs in HDR): the
+	// picture sent as HDR10 (PQ, BT.2020), the scene's highlights above the paper white up to the
+	// peak (stage 2 of the HDR10 concept; the HDR pipeline with it). paperWhite ("paperWhite",
+	// 80-500 nits): the HUD's white and the scene's diffuse white; hdrPeak ("hdrPeak", nits; 0: the
+	// screen's own)
+	bool hdrOutput = false;
+	float paperWhite = 200.0f, hdrPeak = 0.0f;
 	float vibrance = 0.35f, filmicContrast = 1.0f;
 
 	// The original's sky, shadows and model lighting

@@ -32,10 +32,16 @@ struct DiligentGfx : IRenderer
 	// models' unit portraits, the legacy pipeline's 2D and old 3D) for both, chosen by
 	// CurrentColorFormat.
 	Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN;
+	// The format the frame (the processed scene and the HUD over it) is drawn in: the swap
+	// chain's, or RGBA16F with the HDR10 output (RenderSettings::hdrOutput), whose own target
+	// stands in for the back buffer and is encoded to PQ just before Present. scenePipeline: the
+	// HDR pipeline is on (sceneFormat a float target, the curve once in the composite).
+	Diligent::TEXTURE_FORMAT backFormat = Diligent::TEX_FORMAT_UNKNOWN;
+	bool scenePipeline = false;
 	Diligent::TEXTURE_FORMAT CurrentColorFormat()
 	{
 		Diligent::ITextureView* v = CurrentColorTarget();
-		return v ? v->GetDesc().Format : swapChain->GetDesc().ColorBufferFormat;
+		return v ? v->GetDesc().Format : backFormat;
 	}
 
 	// Dynamic constant buffers kept up to date by SetTransformMatrix and SetFog:

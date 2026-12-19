@@ -76,7 +76,8 @@ cbuffer PostBuffer
 	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
 	float4 Look;    // the HDR look (RenderSettings::hdrLook): on (2: the HDR pipeline, the scene's
-	                // light before the curve in tColor), vibrance, (unused), the filmic curve's
+	                // light before the curve in tColor), vibrance, the output's top (the HDR10
+	                // output: the peak over the paper white in display values; 0: 1), the filmic curve's
 	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
 };
 Texture2D tColor;
@@ -215,7 +216,9 @@ float4 PS_Contact(VS_OUTPUT input) : SV_Target
 // channel by channel: with the look's brighter sky over the bloom's threshold the whole sky
 // bloomed, and a cloudy sky with the sun on the screen went white: the user's play test 18,
 // item L2.) s: the slope through mid-grey.
-float LookCurvePost(float m, float s)
+// (top: the white the shoulder runs to, 1; the HDR10 output's peak above the paper white, the
+// same toe and middle)
+float LookCurvePost(float m, float s, float top)
 {
 	const float P = 0.46, X0 = 0.2, X1 = 0.75;
 	if (m < X0) {
@@ -225,7 +228,12 @@ float LookCurvePost(float m, float s)
 	if (m < X1)
 		return P + s * (m - P);
 	const float y1 = P + s * (X1 - P);
-	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+	return top - (top - y1) * exp(-(m - X1) * s / (top - y1));
+}
+// the composite's top: 1, or the HDR10 output's (Look.z)
+float OutWhite()
+{
+	return Look.z > 1 ? Look.z : 1;
 }
 float LookCurveInverse(float y, float s)
 {
@@ -245,17 +253,21 @@ float3 LookUndo(float3 c)
 	const float m = max(c.r, max(c.g, c.b));
 	return m > 1e-5 ? c * (LookCurveInverse(m, 1 + 0.4 * Look.w) / m) : c;
 }
-// and back through the curve, with its highlights going towards white (as LookColour)
-float3 LookRedo(float3 c)
+// and back through the curve, with its highlights going towards white (as LookColour), up to top
+float3 LookRedoTo(float3 c, float top)
 {
 	c = max(c, 0);
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
-	const float y = LookCurvePost(m, 1 + 0.4 * Look.w);
+	const float y = LookCurvePost(m, 1 + 0.4 * Look.w, top);
 	const float3 r = c * (y / m);
-	const float t = saturate((y - 0.88) / 0.12);
+	const float t = saturate((y - 0.88 * top) / (0.12 * top));
 	return lerp(r, y.xxx, t * t * 0.7);
+}
+float3 LookRedo(float3 c)
+{
+	return LookRedoTo(c, 1);
 }
 // the scene's colour as shown: with the HDR pipeline (Look.x 2) tColor holds the light before the
 // curve, so through it, for what was measured on the curved colour (the eye's adaptation, the
@@ -406,7 +418,7 @@ float4 PS_Taa(VS_OUTPUT input) : SV_Target
 	// more of the current frame where the picture moves fast (less smearing)
 	float speed = length(motion * Sizes.xy);
 	float w = lerp(Taa.y, 0.35, saturate(speed / 24));
-	return float4(saturate(FromYCoCg(lerp(hist, cur, w))), 1);
+	return float4(clamp(FromYCoCg(lerp(hist, cur, w)), 0, OutWhite()), 1);
 }
 
 // The EASU and RCAS functions below (EasuLoad .. PS_Rcas) are a port of AMD FidelityFX FSR 1
@@ -626,10 +638,7 @@ float3 LookPost(float3 c)
 	const float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
 	const float sat = hi > 1e-4 ? (hi - lo) / hi : 0;
 	const float boost = Look.y * (1 - sat) * (1 - sat);
-	c = max(lum + (c - lum) * (1 + boost), 0);
-	const float l = saturate(lum);
-	const float s = l + Look.z * l * (1 - l) * (2 * l - 1);
-	return c * (lum > 1e-4 ? s / lum : 1);
+	return max(lum + (c - lum) * (1 + boost), 0);
 }
 
 // The eye's adaptation (RenderSettings::eyeAdaptation): the scene's brightness on a grid of
@@ -724,7 +733,7 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	if (Rainbow.w > 0)
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
 	if (Look.x > 0)
-		c = LookRedo(c);
+		c = LookRedoTo(c, OutWhite());
 	// fog of war: what none of the player's units sees is darker (not on the sky)
 	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
 	if (Look.x > 0)
@@ -735,7 +744,7 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	float n1 = frac(52.9829189 * frac(dot(input.Pos.xy, float2(0.06711056, 0.00583715))));
 	float n2 = frac(52.9829189 * frac(dot(input.Pos.xy + float2(47.3, 19.1), float2(0.00583715, 0.06711056))));
 	c += (n1 + n2 - 1) / 255;
-	return float4(saturate(c), 1);
+	return float4(clamp(c, 0, OutWhite()), 1);
 }
 
 // The light shafts (RenderSettings::dynamicClouds 2 and up): the sunlight scattered towards the
@@ -840,7 +849,7 @@ float2 PS_Motion(VS_OUTPUT input) : SV_Target
 
 float4 PS_Copy(VS_OUTPUT input) : SV_Target
 {
-	return float4(saturate(tCopy.Load(int3(input.Pos.xy, 0)).rgb), 1);
+	return float4(clamp(tCopy.Load(int3(input.Pos.xy, 0)).rgb, 0, OutWhite()), 1);
 }
 
 // FSR 3's reactive mask (after the SDK's generated one: the tone-mapped colours' largest

@@ -2687,7 +2687,7 @@ void DiligentEnhancedSceneRenderer::init()
 				}
 				else {
 					gp.NumRenderTargets = 1;
-					gp.RTVFormats[0] = dgfx->swapChain->GetDesc().ColorBufferFormat;
+					gp.RTVFormats[0] = dgfx->backFormat; // (the swap chain's, or the HDR10 output's frame)
 					gp.DSVFormat = dgfx->swapChain->GetDesc().DepthBufferFormat;
 					// As after IRenderer::BeginMeshDrawing() on D3D11: no blending, depth test
 					// LESS_EQUAL with writes, default rasterizer (back faces culled).

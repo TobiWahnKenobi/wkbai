@@ -166,6 +166,15 @@ namespace {
 			o.needsRestart = true;
 			list.push_back(o);
 		}
+		{
+			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak
+			// (0: the screen's)
+			MenuOption o = toggle("hdrOutput", "picture", "HDR output (HDR10)", rs.hdrOutput);
+			o.needsRestart = true;
+			list.push_back(o);
+			list.push_back(withEnabled(slider("paperWhite", "picture", "HDR paper white (nits)", rs.paperWhite, 80.0f, 500.0f), [&rs]() { return rs.hdrOutput; }));
+			list.push_back(withEnabled(slider("hdrPeak", "picture", "HDR peak (nits, 0: the screen's)", rs.hdrPeak, 0.0f, 4000.0f), [&rs]() { return rs.hdrOutput; }));
+		}
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));
