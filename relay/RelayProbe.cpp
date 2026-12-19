@@ -846,6 +846,41 @@ std::string Restart()
 	return again.empty() ? std::string() : "the spectator told to join again was sent the new start";
 }
 
+// a spectator's chat line goes on to the others as UTF-8: a byte that begins no whole, shortest,
+// valid character as '?' (a surrogate, an overlong form, one cut short), a line of more than 200
+// bytes cut where a character begins. The relay passed the bytes on as they came, cut at 200
+// inside a character; the game's JSON (nlohmann's dump) throws on them
+std::string ChatUtf8()
+{
+	Client host, from, to;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	if (Watch(from, game).empty() || Watch(to, game).empty())
+		return "the spectators were not let in";
+	const std::pair<std::string, std::string> lines[] = {
+		{ "x\xffy\xc3", "x?y?" },
+		{ std::string(199, 'a') + "\xc3\xbc", std::string(199, 'a') },
+		{ "\xed\xa0\x80z", "???z" },
+		{ "\xc0\xafq \xe2\x82\xac", "??q \xe2\x82\xac" },
+	};
+	for (const auto& line : lines)
+		Send(from, std::string(1, (char)SRV_TEST) + line.first + std::string(1, '\0'));
+	std::string why;
+	for (const auto& line : lines) {
+		// (not the relay's own notices, in brackets)
+		const std::string d = Await(to, [](const std::string& d) { return d.size() > 1 && (uint8_t)d[0] == CLI_TEST && d[1] != '('; });
+		const std::string got = d.empty() ? std::string("(none)") : std::string(d.c_str() + 1);
+		if (got != line.second && why.empty())
+			why = "\"" + got.substr(0, 20) + "\" (" + std::to_string(got.size()) + " bytes) where \"" + line.second.substr(0, 20) + "\" (" +
+				std::to_string(line.second.size()) + " bytes) was due";
+	}
+	Leave(to);
+	Leave(from);
+	Leave(host);
+	return why;
+}
+
 // games whose host left, still playing out what is held, count against the address that
 // registered them (a relay with connectionsPerAddress 2): a host that registered and left again
 // and again held every place on the relay. And what a host holds back as it leaves ('Q') is at
@@ -1287,7 +1322,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof fuzz gamesperaddress)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 fuzz gamesperaddress)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1317,7 +1352,7 @@ int main(int argc, char** argv)
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
-		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof },
+		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
 		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress },
 	};
 	int failed = 0;

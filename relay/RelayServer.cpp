@@ -363,14 +363,62 @@ struct Game {
 	}
 };
 
+// Text someone sent as UTF-8: each byte that doesn't begin a whole, shortest, valid character
+// (U+10FFFF at most, no surrogate) as '?'. A chat line's bytes went on to every spectator and
+// into the log as they came, and the game's JSON (nlohmann's dump) throws on them.
+std::string ValidUtf8(const std::string& text)
+{
+	std::string out;
+	out.reserve(text.size());
+	for (size_t i = 0; i < text.size();) {
+		const uint8_t b = (uint8_t)text[i];
+		size_t more = 0;
+		uint32_t cp = 0, least = 0;
+		if (b < 0x80) {
+			out.push_back((char)b);
+			i++;
+			continue;
+		}
+		if ((b & 0xE0) == 0xC0) { more = 1; cp = b & 0x1F; least = 0x80; }
+		else if ((b & 0xF0) == 0xE0) { more = 2; cp = b & 0x0F; least = 0x800; }
+		else if ((b & 0xF8) == 0xF0) { more = 3; cp = b & 0x07; least = 0x10000; }
+		bool whole = more && i + more < text.size();
+		for (size_t k = 1; whole && k <= more; k++) {
+			const uint8_t c = (uint8_t)text[i + k];
+			whole = (c & 0xC0) == 0x80;
+			cp = cp << 6 | (c & 0x3F);
+		}
+		if (whole && cp >= least && cp <= 0x10FFFF && (cp < 0xD800 || cp >= 0xE000)) {
+			out.append(text, i, more + 1);
+			i += more + 1;
+		}
+		else {
+			out.push_back('?');
+			i++;
+		}
+	}
+	return out;
+}
+
+// text's first bytes, at most max, ending where a character begins (as the game's cutUtf8)
+std::string CutUtf8(const std::string& text, size_t max)
+{
+	if (text.size() <= max)
+		return text;
+	size_t end = max;
+	while (end > 0 && ((uint8_t)text[end] & 0xC0) == 0x80)
+		end--;
+	return text.substr(0, end);
+}
+
 // Text someone sent, for the log: control characters as '?' (a newline in a spectator's name
-// wrote a line of its own into the log, that could pass for the relay's)
+// wrote a line of its own into the log, that could pass for the relay's), and valid UTF-8
 std::string Printable(std::string text)
 {
 	for (char& ch : text)
 		if ((uint8_t)ch < 0x20 || ch == 0x7f)
 			ch = '?';
-	return text;
+	return ValidUtf8(text);
 }
 
 // JSON from someone else, nested at most MAX_JSON_DEPTH deep, else a discarded value (as
@@ -408,7 +456,7 @@ std::string ListingText(const nlohmann::json& l)
 	if (!l.is_object())
 		return "?";
 	// (each text at most 80 characters: a log line, not the whole listing)
-	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(it->get<std::string>().substr(0, 80)) : std::string("?"); };
+	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(CutUtf8(it->get<std::string>(), 80)) : std::string("?"); };
 	auto n = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_number_integer() ? it->get<int>() : 0; };
 	const auto running = l.find("running");
 	return s("name") + " (" + s("host") + "), " + s("map") + ", " + std::to_string(n("players")) + "/" + std::to_string(n("places")) + " players"
@@ -562,7 +610,7 @@ struct RelayServer {
 		}
 		if (c.role != Conn::HOST_CHALLENGED) {
 			std::string r(1, (char)CLI_JOIN_REFUSED);
-			r += reason.substr(0, 200);
+			r += ValidUtf8(CutUtf8(reason, 200));
 			r.push_back('\0');
 			c.send(r);
 		}
@@ -578,7 +626,7 @@ struct RelayServer {
 	static Shared TellLine(const std::string& text)
 	{
 		std::string s(1, (char)CLI_TEST);
-		s += text.substr(0, 240);
+		s += ValidUtf8(CutUtf8(text, 240));
 		s.push_back('\0');
 		return Shared(s);
 	}
@@ -922,7 +970,7 @@ struct RelayServer {
 		g->id = id;
 		g->host = &c;
 		g->listing = KeptListing(j.contains("listing") ? j["listing"] : nlohmann::json(), nlohmann::json::object());
-		g->net = Printable(Text(j, "net").substr(0, 64));
+		g->net = Printable(CutUtf8(Text(j, "net"), 64));
 		g->salt = FromHex(Text(j, "salt"));
 		g->verifier = FromHex(Text(j, "verifier"));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)Number(j, "maxSpectators", 4, 0, 4095));
@@ -1246,7 +1294,7 @@ struct RelayServer {
 			return;
 		}
 		c.gameId = Text(j, "game");
-		c.name = Printable(Text(j, "name", "Spectator").substr(0, 72));
+		c.name = Printable(CutUtf8(Text(j, "name", "Spectator"), 72));
 		Game* g = gameOf(c);
 		if (!g || g->hostGone) {
 			refuse(c, "No such game on this relay (it may not have started yet)");
@@ -1261,7 +1309,7 @@ struct RelayServer {
 			return;
 		}
 		if (!g->net.empty() && Text(j, "net") != g->net) {
-			refuse(c, "Your game's version (" + Printable(Text(j, "net").substr(0, 64)) + ") is not the host's (" + g->net + ")");
+			refuse(c, "Your game's version (" + Printable(CutUtf8(Text(j, "net"), 64)) + ") is not the host's (" + g->net + ")");
 			return;
 		}
 		if (failedRecently(c.ip, false)) {
@@ -1438,8 +1486,8 @@ struct RelayServer {
 		}
 		c.chatWarned = false;
 		c.chatTimes.push_back(now);
-		if (text.size() > 200)
-			text.resize(200);
+		// (200 bytes at most, cut where a character begins; what isn't UTF-8 as '?')
+		text = ValidUtf8(CutUtf8(text, 200));
 		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
 		// (one packet each way, shared: a queue holds a line as a place, not a copy, so one
 		// slow to take them can't hold a copy of each line for each spectator)

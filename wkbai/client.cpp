@@ -1573,7 +1573,8 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	j["protocol"] = Relay::PROTOCOL;
 	j["net"] = MatchmakingGameVersion();
 	j["game"] = game;
-	j["name"] = name.substr(0, 72);
+	// (cut where a letter begins: a long name cut inside one was not UTF-8, and dump threw)
+	j["name"] = NetPacketWriter::cutUtf8(name, 72);
 	relayGame = game;
 	relayWelcomed = false;
 	relayAnswered = false;
@@ -1586,7 +1587,7 @@ void Client::sendLobbyHello(const std::string& name, const std::string& password
 	relayLink = nullptr;
 	hostModBytes = 0;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
-	packet.writeStringZ(name.substr(0, 100));
+	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));
 	if (!password.empty())
 		packet.writeStringZ(password.substr(0, 100));
 	serverLink->send(packet);

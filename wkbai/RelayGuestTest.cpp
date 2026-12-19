@@ -57,6 +57,30 @@ void Test_HostileRelay()
 		check(true, "a host's game messages from the relay before the start not read");
 	}
 
+	// a long name, cut inside a letter (71 bytes and a 2-byte one): the hello cut before it, as
+	// UTF-8 (the cut name made nlohmann's dump throw and ended the program)
+	{
+		NetLocalBuffer b1, b2;
+		NetLocalLink toRelay(&b1, &b2), relay(&b2, &b1);
+		Client client;
+		client.serverLink = &toRelay;
+		bool threw = false;
+		try {
+			client.sendRelayHello("game", std::string(71, 'a') + "\xc3\xbc");
+		}
+		catch (const std::exception&) {
+			threw = true;
+		}
+		std::string name;
+		while (relay.available()) {
+			const NetPacket p = relay.receive();
+			const nlohmann::json j = nlohmann::json::parse(p.data.size() > 2 ? p.data.substr(2) : std::string(), nullptr, false);
+			if (j.is_object() && j.contains("name") && j["name"].is_string())
+				name = j["name"].get<std::string>();
+		}
+		check(!threw && name == std::string(71, 'a'), "a name of 73 bytes cut at 71, where its last letter begins");
+	}
+
 	// the game's start: the host's Lua AIs under their folder, file names only
 	const std::filesystem::path scripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
 	std::error_code ec;

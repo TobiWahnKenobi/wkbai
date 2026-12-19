@@ -383,6 +383,12 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   registered, held a packet back 10 minutes (`'Q'`) and left, again and again, held every place on
   a relay with no key. What a host holds back as it leaves is at most its game's delay, which is at
   most 600 s (`MAX_DELAY_SECONDS`, the game's `MAX_SPECTATOR_DELAY`).
+- **What spectators and hosts send goes on and into the log as UTF-8** (`ValidUtf8`, `CutUtf8`):
+  a byte that begins no whole, shortest, valid character is '?', and a chat line of more than 200
+  bytes, a name, a version or a listing's text is cut where a character begins. The bytes went on
+  as they came, cut inside a character; the game's JSON (nlohmann's `dump`) throws on them. The
+  spectator's own hello cuts its name the same way (a long name cut inside a letter made its
+  `dump` throw).
 - **Fuzzed** (`wkbai-relay-probe <port> fuzz`, 20 s in test_protocol): hosts, spectators and
   strangers send random packets and packets near the real ones with bytes changed, cut or added,
   leave and come back in another role; then a new host is let in and a spectator gets its turns.

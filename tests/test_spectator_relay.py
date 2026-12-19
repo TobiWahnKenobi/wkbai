@@ -228,7 +228,7 @@ class SpectatorRelayTest(unittest.TestCase):
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
         checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
-                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof']
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
@@ -245,6 +245,13 @@ class SpectatorRelayTest(unittest.TestCase):
             self.assertIn('PROBE %s: ok' % check, out, tail)
         self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode, 0, tail)
         self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
+        # (the logs are UTF-8: what spectators and hosts sent that isn't, '?')
+        for r in (relay, fuzz):
+            r.log.flush()
+            try:
+                (r.dir / 'log.txt').read_bytes().decode('utf-8')
+            except UnicodeDecodeError as e:
+                self.fail('%s: the log is not UTF-8: %s%s' % (r.dir.name, e, tail))
         # (a name's line break written as ?, not a line of its own)
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)
