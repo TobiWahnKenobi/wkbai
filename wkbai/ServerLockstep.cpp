@@ -83,6 +83,15 @@ bool ReadTurn(Reader& r, uint32_t& step, std::vector<Server::LockNet::Msg>& msgs
 
 uint32_t Ticks() { return (uint32_t)SDL_GetTicks(); }
 
+// about the memory a turn kept takes (LockNet::heldBytes): the map's node, each message's
+uint64_t TurnHeldBytes(const std::vector<Server::LockNet::Msg>& msgs)
+{
+	uint64_t bytes = 64;
+	for (const Server::LockNet::Msg& m : msgs)
+		bytes += sizeof(Server::LockNet::Msg) + m.data.size();
+	return bytes;
+}
+
 } // namespace
 
 void Server::setupPlayerControl(int client, uint32_t playerId, const std::string& name)
@@ -951,8 +960,18 @@ void Server::lockstepGuestNetwork()
 				// computer catch up for ever)
 				if (step < ln.step || step - ln.step >= MAX_TURNS_AHEAD)
 					continue;
+				std::vector<LockNet::Msg>& kept = ln.turns[step];
+				ln.heldBytes -= std::min(ln.heldBytes, TurnHeldBytes(kept));
+				const uint64_t bytes = TurnHeldBytes(msgs);
+				if (ln.heldBytes + bytes > ln.maxHeldBytes) {
+					ln.turns.erase(step);
+					lockstepStop(ln.step, "the turns sent ahead are past " + std::to_string(ln.maxHeldBytes >> 20)
+						+ " MB, more than a game holds (a relay or host not the game's)");
+					break;
+				}
+				ln.heldBytes += bytes;
 				ln.received = std::max(ln.received, step + 1);
-				ln.turns[step] = std::move(msgs);
+				kept = std::move(msgs);
 				if (kind == 'T')
 					break;
 			}
@@ -1017,6 +1036,7 @@ void Server::lockstepCloseTurn()
 	}
 	ln.pending.clear();
 	const std::string body = TurnBody(ln.closed, msgs);
+	ln.heldBytes += TurnHeldBytes(msgs);
 	ln.turns[ln.closed] = std::move(msgs);
 	ln.log.push_back(body);
 	const std::string packet = Head(NETCLIMSG_LOCKSTEP, 'T') + body;
@@ -1057,6 +1077,7 @@ void Server::lockstepPlayTurn()
 	// start, here between two steps, as a save game is made
 	if (ln.host)
 		lockstepSendJoins();
+	ln.heldBytes -= std::min(ln.heldBytes, TurnHeldBytes(it->second));
 	const std::vector<LockNet::Msg> msgs = std::move(it->second);
 	ln.turns.erase(it);
 	for (const LockNet::Msg& m : msgs) {

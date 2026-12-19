@@ -407,6 +407,10 @@ spectator didn't run could send it anything):
 - **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
   had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
   name (`'N'`) too short to hold what it says is read as far as it goes.
+- **The turns a spectator holds ahead are 1 GB at most** (`LockNet::heldBytes`, `maxHeldBytes`):
+  past it the game stops. A turn of 65535 empty messages is 196 kB sent and 2.6 MB kept; millions
+  of them were all kept. (A game's own: a few MB for hours.) A turn sent again replaces the one
+  held, counted once.
 - **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
 - **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
   no end were kept in memory until it ran out.

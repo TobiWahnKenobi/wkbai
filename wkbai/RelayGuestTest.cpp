@@ -118,6 +118,42 @@ void Test_HostileRelay()
 		check(ln.stopped, "a stop of 2 bytes read");
 	}
 
+	// turns ahead from a relay: the memory they take counted once a step (one sent again
+	// replaces it), and past maxHeldBytes the game stops (millions of turns of 65535 empty
+	// messages, 3 bytes sent and 40 kept each, were all kept)
+	{
+		Server held;
+		nlohmann::json begin;
+		begin["you"] = 1;
+		held.lockstepGuestClients(begin, nullptr);
+		held.lockstepGuestBegin(begin);
+		NetLocalBuffer h1, h2;
+		NetLocalLink toHost(&h1, &h2), host(&h2, &h1);
+		held.lockstepGuestConnect(&toHost);
+		Server::LockNet& ln = *held.lockNet;
+		ln.maxHeldBytes = 16u << 20;
+		const uint64_t start = ln.heldBytes;
+		auto turn = [](char kind, uint32_t step, uint16_t messages) {
+			std::string t = Relay::Head(NETCLIMSG_LOCKSTEP, kind);
+			Relay::PutU32(t, step);
+			t.append((const char*)&messages, 2);
+			for (uint16_t i = 0; i < messages; i++)
+				t.append(3, '\0'); // (client 0, no bytes)
+			return t;
+		};
+		host.send(NetPacket(turn('T', ln.step + 1, 10)));
+		host.send(NetPacket(turn('T', ln.step + 1, 10)));
+		held.lockstepGuestNetwork();
+		const uint64_t once = ln.heldBytes - start;
+		check(!ln.stopped && once > 0 && once < 1000, "a turn sent twice counted once (" + std::to_string(once) + " bytes)");
+		for (uint32_t i = 0; i < 20 && !ln.stopped; i++) {
+			host.send(NetPacket(turn('K', ln.step + 10 + i, 65535)));
+			held.lockstepGuestNetwork();
+		}
+		check(ln.stopped && ln.stopReason.find("turns sent ahead") != std::string::npos && ln.heldBytes <= ln.maxHeldBytes,
+			"turns of 65535 empty messages: the game stops past 16 MB held (" + std::to_string(ln.heldBytes >> 20) + " MB, " + ln.stopReason + ")");
+	}
+
 	// a path from text that isn't UTF-8 (a host mod file's or a map's name from a relay): its bad
 	// bytes as U+FFFD, no exception (on Windows the path threw, ending the program)
 	{
