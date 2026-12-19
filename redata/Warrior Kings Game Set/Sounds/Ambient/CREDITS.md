@@ -26,3 +26,5 @@ between calls lowered, mono). CC0 asks for no credit; we give it anyway.
 | `skylarks.wav` | [Skylarks Over Windy Dunes](https://freesound.org/people/Kinoton/sounds/635912/) | Kinoton | CC0 |
 | `fire_crackle_1..4.wav` | [Fire - Chimney / Stove](https://freesound.org/people/Vrymaa/sounds/770108/) | Vrymaa | CC0 |
 | `frogs.wav` | [Serrinha do Alambari night frogs chorus with close crickets](https://freesound.org/people/MeliaRoger/sounds/645706/) | MeliaRoger (Melia Roger) | CC0 |
+| `owl_1..4.wav` | [HOOT.wav](https://freesound.org/people/thegoosington/sounds/454842/) (a tawny owl) | thegoosington | CC0 |
+| `woodpecker_1..6.wav` | [FX WOODPECKER.wav](https://freesound.org/people/DjangoAltona/sounds/102972/) | DjangoAltona | CC0 |

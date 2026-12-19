@@ -456,7 +456,8 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 //   fields' country sound (spring to autumn), the summer's insects, cicadas in the heat, crickets
 //   on warm nights, ravens over mountains, blown sand in a desert's strong wind; skylarks over
 //   spring fields, gulls over a sea's shore by day, a wolf howling far off at night (CC0
-//   recordings); frogs at marshes and still water from dusk through warm nights.
+//   recordings); frogs at marshes and still water from dusk through warm nights, an owl in the woods at night, a
+//   woodpecker drumming in the woods by day.
 // - rain at the listener (light, heavy).
 // - the settlement: the village's murmur round buildings, by day and season, only where none of
 //   the buildings plays a sound of its own; wood chopping, a church's bell at dusk, sheep bleating
@@ -899,13 +900,13 @@ bool FightNear(const Client* client, const GameChronicle* chronicle)
 
 // one-shots: when each kind may call again
 double g_nextBird = 0.0, g_nextCrow = 0.0, g_nextCrash = 0.0, g_nextCrackle = 0.0, g_nextChop = 0.0;
-double g_nextGull = 0.0, g_nextWolf = 0.0, g_nextSheep = 0.0;
+double g_nextGull = 0.0, g_nextWolf = 0.0, g_nextSheep = 0.0, g_nextOwl = 0.0, g_nextWoodpecker = 0.0;
 int g_bellDay = -1;
 
 void PlayAt(SoundPlayer* sp, const std::string& file, const Vector3& at, float gain, float refDist, float lowpass)
 {
 	if (g_testPrint && file.find("Ambient\\") != std::string::npos &&
-		(file.find("gull") != std::string::npos || file.find("wolf") != std::string::npos || file.find("sheep") != std::string::npos))
+		(file.find("gull") != std::string::npos || file.find("wolf") != std::string::npos || file.find("sheep") != std::string::npos || file.find("owl_") != std::string::npos || file.find("woodpecker") != std::string::npos))
 		printf("AMBIENCE call %s at %.0f m, gain %.2f\n", file.substr(file.rfind('\\') + 1).c_str(), std::sqrt((at - g_ear).sqlen3()), gain);
 	SoundPlayer::AmbientVoice v;
 	v.pos = at;
@@ -1116,6 +1117,21 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 				PlayAt(sp, AMBIENT + file, AroundBed(client, sea >= lake ? BED_SEA_SHORE : BED_LAKE_SHORE) + Vector3(0, Random(8.0f, 30.0f), 0),
 					0.8f * g_wildlife, 30.0f, muffle);
 			}
+		}
+		// a woodpecker drumming in the woods by day, most in spring (its drumming season), not in rain
+		if (wildlife && now >= g_nextWoodpecker) {
+			g_nextWoodpecker = now + Random(15.0f, 45.0f) / ((0.3f + season.spring + 0.4f * season.summer + 0.2f * season.autumn) * std::max(0.3f, detail));
+			if (birds > 0.15f && sv.share[BED_FOREST] > 0.2f && Random(0.0f, 1.0f) < std::min(1.0f, 1.5f * sv.share[BED_FOREST]))
+				PlayAt(sp, AMBIENT + "woodpecker_" + std::to_string(1 + (int)Random(0.0f, 5.999f)) + ".wav",
+					AroundBed(client, BED_FOREST) + Vector3(0, Random(3.0f, 10.0f), 0), 0.55f, 25.0f, muffle);
+		}
+		// an owl hooting in the woods at night, all year (most in autumn and winter), not in rain
+		if (wildlife && now >= g_nextOwl) {
+			g_nextOwl = now + Random(12.0f, 40.0f) / ((0.7f + 0.3f * (season.autumn + season.winter)) * std::max(0.3f, detail));
+			const float woods = sv.share[BED_FOREST] + 0.3f * sv.share[BED_FIELDS];
+			if (night > 0.6f && rain < 0.3f && woods > 0.15f && g_wildlife > 0.5f && Random(0.0f, 1.0f) < std::min(1.0f, 2.0f * woods))
+				PlayAt(sp, AMBIENT + "owl_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav",
+					AroundBed(client, sv.share[BED_FOREST] > 0.05f ? BED_FOREST : BED_FIELDS) + Vector3(0, Random(4.0f, 12.0f), 0), 0.6f, 25.0f, muffle);
 		}
 		// a wolf howling far off in the woods or hills at night, more in winter; not in hot lands
 		const bool wolfLand = !(climate == CLIMATE_DESERT || climate == CLIMATE_RIVER_OASIS || climate == CLIMATE_RAINFOREST ||

@@ -26,6 +26,8 @@ SOURCES = {
     "sheep": "210511__yuval__sheep-bleat-outdoors.wav",
     "skylark": "635912__kinoton__skylarks-over-windy-dunes.wav",
     "fire": "770108__vrymaa__fire-chimney-stove.wav",
+    "owl": "454842__thegoosington__hoot.wav",
+    "woodpecker": "102972__djangoaltona__fx-woodpecker.wav",
     "frogs": "645706__meliaroger__ambrurl_br-serrinha-do-alambari-night-frogs-chorus-with-close-crickets_melia-roger_ortf-schoeps.wav",
 }
 
@@ -136,6 +138,20 @@ def main(folder):
     f = filt(load(folder, "fire"), "highpass", 90, 2)
     for i, a in enumerate([1.5, 8.0, 14.0, 20.0]):
         save(f"fire_crackle_{i + 1}.wav", cut(f, a, a + 4.5, 0.25))
+
+    # owl: a tawny owl's hoots at night (the recording's hiss filtered and gated off): each hoot,
+    # the short call, and the whole exchange (hoot, call, hoot)
+    o = filt(filt(load(folder, "owl"), "highpass", 450, 4), "lowpass", 2800, 4)
+    o = gate_floor(o, -40, 24.0)
+    for i, (a, b) in enumerate([(2.45, 4.1), (8.05, 8.75), (8.85, 10.9), (2.45, 10.9)]):
+        save(f"owl_{i + 1}.wav", cut(o, a, b, 0.06))
+
+    # woodpecker: its drum rolls on a trunk, each on its own (the wood round it kept, lowered)
+    d = filt(load(folder, "woodpecker"), "highpass", 300, 4)
+    d = gate_floor(d, -42, 12.0)
+    spans = events(d, -38, pad=0.15, gap=0.3, shortest=0.8)
+    for i, (a, b) in enumerate(spans[:6]):
+        save(f"woodpecker_{i + 1}.wav", cut(d, a, b, 0.08))
 
     # frogs: a night chorus at the water (the recording's close crickets turned down, our own
     # crickets play apart), a seamless 40 s loop from a steady stretch
