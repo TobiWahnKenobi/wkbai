@@ -45,6 +45,13 @@ set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE)
 set(TRACY_ONLY_LOCALHOST ON CACHE BOOL "" FORCE)
 set(TRACY_NO_BROADCAST ON CACHE BOOL "" FORCE)
 set(TRACY_NO_CRASH_HANDLER ON CACHE BOOL "" FORCE)
+# No symbols read in the game: at every start Tracy's thread read them all (dbghelp's
+# SymInitialize, which lists the process's modules) while the game loaded its DLLs, and failed
+# now and then with "ERROR: SymInitialize FAILED with code ... (0xc0000004)" (the list changed
+# under it), the more so on a busy computer; and dbghelp isn't safe on two threads, with the
+# sampler's and DebugCallers' (platform.cpp). Sampled call stacks keep each frame's module and
+# offset; Tracy's update tool names them afterwards (tracy-update -r).
+set(TRACY_SYMBOL_OFFLINE_RESOLVE ON CACHE BOOL "" FORCE)
 FetchContent_Declare(tracy
   URL https://github.com/wolfpld/tracy/archive/refs/tags/v0.14.1.tar.gz
   URL_HASH SHA256=bf4af567e9c7524d07f3caa745fad02fb33bd5694f11910750382d1efbb251c1
