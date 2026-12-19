@@ -16940,6 +16940,94 @@ void Test_HostJson()
 	printf("HOSTJSON all %d\n", (int)all);
 	fflush(stdout);
 }
+// COULD_REACH's flood fill (CouldReachTiles, a grid of stamps) against the hash set it had before,
+// on maps with buildings, walls and water: random starts and ends, and starts on and off the edge.
+// Prints "COULDREACH same 1" and how long each took.
+void Test_CouldReach()
+{
+	LoadBCP("data.bcp");
+	auto before = [](const GameObjBlueprint* type, int sx, int sz, int ex, int ez) {
+		constexpr int CLOSE = 4, LIMIT = 40000;
+		std::unordered_set<int64_t> seen;
+		std::vector<std::pair<int, int>> open = { { sx, sz } };
+		seen.insert(((int64_t)sx << 32) | (uint32_t)sz);
+		while (!open.empty()) {
+			const auto [x, z] = open.back();
+			open.pop_back();
+			if (std::abs(x - ex) <= CLOSE && std::abs(z - ez) <= CLOSE)
+				return true;
+			if ((int)seen.size() > LIMIT)
+				return true;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = x + dx, nz = z + dz;
+					if ((dx == 0 && dz == 0) || !seen.insert(((int64_t)nx << 32) | (uint32_t)nz).second)
+						continue;
+					if (!MovementController::isTileBlocked(type, nx, nz))
+						open.push_back({ nx, nz });
+				}
+		}
+		return false;
+	};
+	bool allSame = true;
+	int total = 0, reached = 0;
+	double msBefore = 0, msNow = 0;
+	for (const char* level : { "Save_Games\\2 Player 4 Peaks.lvl", "Save_Games\\8 Player Continent.lvl", "Save_Games\\CH2_Angland.lvl", "Save_Games\\6 Player Great River.lvl" }) {
+		Server server;
+		server.loadSaveGame(level);
+		const GameObjBlueprint* type = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Peasant");
+		if (!type || !server.terrain) {
+			printf("COULDREACH %s: no Peasant or terrain\n", level);
+			allSame = false;
+			continue;
+		}
+		const auto [w, h] = server.terrain->getNumPlayableTiles();
+		uint32_t rnd = 12345;
+		auto next = [&](int n) { rnd = rnd * 1664525u + 1013904223u; return (int)((rnd >> 8) % (uint32_t)n); };
+		std::vector<std::array<int, 4>> queries;
+		for (int i = 0; i < 300; i++)
+			queries.push_back({ next(w), next(h), next(w), next(h) });
+		// on the edge, the ring around the map, further off it, and an end off the map
+		for (int i = 0; i < 20; i++) {
+			queries.push_back({ -1, next(h), next(w), next(h) });
+			queries.push_back({ w, next(h), next(w), next(h) });
+			queries.push_back({ next(w), -1, next(w), next(h) });
+			queries.push_back({ 0, next(h), next(w), next(h) });
+			queries.push_back({ -2 - next(5), next(h), next(w), next(h) });
+			queries.push_back({ next(w), next(h), w + 2, next(h) });
+			queries.push_back({ -3, 2, -1, 1 });
+		}
+		int same = 0, yes = 0;
+		std::vector<char> was;
+		auto t0 = std::chrono::steady_clock::now();
+		for (const auto& q : queries)
+			was.push_back(before(type, q[0], q[1], q[2], q[3]));
+		auto t1 = std::chrono::steady_clock::now();
+		for (size_t i = 0; i < queries.size(); i++) {
+			const auto& q = queries[i];
+			const bool now = CouldReachTiles(type, q[0], q[1], q[2], q[3]);
+			if (now == (bool)was[i])
+				same++;
+			else if (allSame) {
+				printf("COULDREACH %s: (%d,%d) to (%d,%d) was %d, now %d\n", level, q[0], q[1], q[2], q[3], was[i], now);
+				allSame = false;
+			}
+			yes += now;
+		}
+		auto t2 = std::chrono::steady_clock::now();
+		const double b = std::chrono::duration<double, std::milli>(t1 - t0).count(), n = std::chrono::duration<double, std::milli>(t2 - t1).count();
+		printf("COULDREACH %s (%dx%d): %d of %zu the same, %d reached; %.1f ms before, %.1f ms now\n", level, w, h, same, queries.size(), yes, b, n);
+		allSame = allSame && same == (int)queries.size();
+		total += (int)queries.size();
+		reached += yes;
+		msBefore += b;
+		msNow += n;
+	}
+	printf("COULDREACH %d queries, %d reached and %d not (both answers tried), %.0f ms before, %.0f ms now\n", total, reached, total - reached, msBefore, msNow);
+	printf("COULDREACH same %d\n", allSame && reached > 0 && reached < total ? 1 : 0);
+	fflush(stdout);
+}
+
 
 // A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
 // skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
@@ -19730,6 +19818,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 {Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
 {Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
+{Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
 
@@ -19765,6 +19854,7 @@ void LaunchTest()
 		{ "ClimateWeather", Test_ClimateWeather },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
+		{ "CouldReach", Test_CouldReach },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

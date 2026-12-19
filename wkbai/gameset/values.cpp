@@ -943,6 +943,59 @@ struct ValueIsVisible : ValueDeterminer {
 		fPlayer.reset(ReadFinder(gsf, gs));
 	}
 };
+// COULD_REACH's flood fill, from tile (sx, sz) to within 4 tiles of (ex, ez); see ValueCouldReach
+bool CouldReachTiles(const GameObjBlueprint* objtype, int sx, int sz, int ex, int ez) {
+	constexpr int NEAR = 4, LIMIT = 40000;
+	if (std::abs(sx - ex) <= NEAR && std::abs(sz - ez) <= NEAR)
+		return true;
+	// the tiles seen, in a grid over the map and the ring of tiles around it (off the map
+	// every tile is blocked, so the fill never goes further): stamped with this search's
+	// number, so the grid is cleared only when the map's size changes. A hash set of the
+	// tiles took up to a second at a game's start, when every AI asks it for many units.
+	if (!Server::instance || !Server::instance->terrain || !Server::instance->tiles)
+		return true;	// no tile is blocked: the fill would reach its limit
+	const auto [mw, mh] = Server::instance->terrain->getNumPlayableTiles();
+	const int gw = mw + 2, gh = mh + 2;
+	if (!(sx >= -1 && sx <= mw && sz >= -1 && sz <= mh))
+		return false;	// further off the map: its neighbours are all off it, and blocked
+	static std::vector<uint32_t> seenAt;
+	static uint32_t search = 0;
+	if (seenAt.size() != (size_t)gw * gh || ++search == 0) {
+		seenAt.assign((size_t)gw * gh, 0);
+		search = 1;
+	}
+	auto see = [&](int x, int z) {	// whether the tile is new to this search
+		if (!(x >= -1 && x <= mw && z >= -1 && z <= mh))
+			return true;	// a neighbour of a start off the map: seen once, as that start is
+		uint32_t& s = seenAt[(size_t)(z + 1) * gw + (x + 1)];
+		if (s == search)
+			return false;
+		s = search;
+		return true;
+	};
+	int seen = 1;
+	see(sx, sz);
+	std::vector<std::pair<int, int>> open = { { sx, sz } };
+	while (!open.empty()) {
+		const auto [x, z] = open.back();
+		open.pop_back();
+		if (std::abs(x - ex) <= NEAR && std::abs(z - ez) <= NEAR)
+			return true;
+		if (seen > LIMIT)
+			return true;
+		for (int dz = -1; dz <= 1; dz++)
+			for (int dx = -1; dx <= 1; dx++) {
+				const int nx = x + dx, nz = z + dz;
+				if ((dx == 0 && dz == 0) || !see(nx, nz))
+					continue;
+				seen++;
+				if (!MovementController::isTileBlocked(objtype, nx, nz))
+					open.push_back({ nx, nz });
+			}
+	}
+	return false;
+}
+
 // COULD_REACH <character type> <from> <to>: whether that type could walk from one place to near
 // the other (within 4 tiles, as the place is often a building's): a flood fill over the tiles it
 // can stand on (MovementController::isTileBlocked). Up to 40000 tiles; beyond, reachable. The AI
@@ -958,27 +1011,7 @@ struct ValueCouldReach : ValueDeterminer {
 		const Vector3 to = MovementController::nearestValidPosition(objtype, pEnd->eval(ctx).position, 16);
 		const int sx = (int)(from.x / 5.0f), sz = (int)(from.z / 5.0f);
 		const int ex = (int)(to.x / 5.0f), ez = (int)(to.z / 5.0f);
-		constexpr int NEAR = 4, LIMIT = 40000;
-		std::unordered_set<int64_t> seen;
-		std::vector<std::pair<int, int>> open = { { sx, sz } };
-		seen.insert(((int64_t)sx << 32) | (uint32_t)sz);
-		while (!open.empty()) {
-			const auto [x, z] = open.back();
-			open.pop_back();
-			if (std::abs(x - ex) <= NEAR && std::abs(z - ez) <= NEAR)
-				return 1.0f;
-			if ((int)seen.size() > LIMIT)
-				return 1.0f;
-			for (int dz = -1; dz <= 1; dz++)
-				for (int dx = -1; dx <= 1; dx++) {
-					const int nx = x + dx, nz = z + dz;
-					if ((dx == 0 && dz == 0) || !seen.insert(((int64_t)nx << 32) | (uint32_t)nz).second)
-						continue;
-					if (!MovementController::isTileBlocked(objtype, nx, nz))
-						open.push_back({ nx, nz });
-				}
-		}
-		return 0.0f;
+		return CouldReachTiles(objtype, sx, sz, ex, ez) ? 1.0f : 0.0f;
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		objtype = gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER].readPtr(gsf);
