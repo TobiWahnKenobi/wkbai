@@ -18,7 +18,7 @@ On by default. The wind as strong as it blows: a breeze in a calm, a rush in a s
 
 ## Thunder
 
-On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre. Nearby it rips and bangs with a deep boom under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
+On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre. Nearby it crashes, tearing, with a deep boom swelling under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
 
 ## Waterfalls
 

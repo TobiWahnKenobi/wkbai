@@ -364,9 +364,9 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 			p = power(g_waterfallSoundSpots[spot]);
 			// the roar takes over from the splashing as the water grows
 			const float big = Smoothstep(0.3f, 1.3f, p);
-			const float loud = std::clamp(0.45f + 0.75f * std::sqrt(p), 0.3f, 2.4f);
-			roar = 1.9f * loud * big;
-			light = 1.4f * loud * (1.0f - big) + 0.25f * loud * big; // (spray over the roar)
+			const float loud = std::clamp(0.45f + 0.75f * std::sqrt(p), 0.3f, 1.6f);
+			roar = 0.95f * loud * big;
+			light = 0.8f * loud * (1.0f - big) + 0.15f * loud * big; // (spray over the roar)
 		}
 		const float ease = std::min(1.0f, dt / 1.5f);
 		f.roar += (roar - f.roar) * ease;

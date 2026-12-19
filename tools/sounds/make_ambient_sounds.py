@@ -61,42 +61,47 @@ def outdoor_tail(rng, x, seconds, mix, cutoff):
 # ---- thunder ---------------------------------------------------------------------------------
 
 def thunder_crack(seed):
-    """A near strike: the ripping crack, the bang, the boom underneath."""
+    """A near strike: a ragged tearing crash (not one snap), then the boom swelling under it.
+
+    A single sharp bang decaying in 0.1 s sounds like a whip; a real near strike is several
+    return strokes in a fraction of a second, each a dense crackle, and the air's boom
+    builds over a few tenths of a second and rolls for seconds."""
     rng = np.random.default_rng(seed)
-    n = int(4.0 * SR)
+    n = int(6.0 * SR)
     t = np.arange(n) / SR
     x = np.zeros(n)
-    # the rip: clicks crowding in over the first ~0.15 s, every branch of the bolt
-    rip = np.zeros(n)
-    tc = 0.0
-    while tc < 0.18:
-        i = int(tc * SR)
-        ln = int(rng.uniform(0.001, 0.005) * SR)
-        burst = rng.standard_normal(ln) * np.exp(-np.arange(ln) / (ln / 3))
-        rip[i:i + ln] += burst * rng.uniform(0.3, 1.0) * (1.0 - tc / 0.25)
-        tc += rng.exponential(0.004)
-    rip = filt(rip, "highpass", 400)
-    x += 0.8 * rip / (np.abs(rip).max() + 1e-12)
-    # the bang: broadband, sharp attack
-    t0 = 0.03
-    env = np.where(t >= t0, np.exp(-(t - t0) / 0.09), 0.0) * np.clip((t - t0) / 0.002, 0, 1)
-    bang = filt(rng.standard_normal(n), "lowpass", 5000) * env
-    x += 1.0 * bang / (np.abs(bang).max() + 1e-12)
-    # its roll right after: darker noise, slower
-    env = np.where(t >= t0, np.exp(-(t - t0) / 0.7), 0.0) * np.clip((t - t0) / 0.04, 0, 1)
-    roll = filt(rng.standard_normal(n), "lowpass", 1400) * env
-    x += 0.55 * roll / (np.abs(roll).max() + 1e-12)
-    # the boom: a falling sub thump and a low rumble of noise
-    f = 75.0 * np.exp(-t / 0.6) + 32.0
+    # the tear: dense crackle (noise gated by crowded random impulses), 3-4 return strokes
+    t0 = 0.02
+    strokes = [t0] + sorted(t0 + rng.uniform(0.04, 0.35, rng.integers(2, 4)))
+    tear = np.zeros(n)
+    for k, ts in enumerate(strokes):
+        dur = rng.uniform(0.25, 0.5)
+        m = (t >= ts) & (t < ts + dur * 4)
+        tt = t[m] - ts
+        env = np.clip(tt / 0.008, 0, 1) * np.exp(-tt / dur)
+        gate = np.abs(filt(rng.standard_normal(m.sum()), "lowpass", 90, 2))  # crackle density
+        gate = gate / (gate.max() + 1e-12)
+        gate = 0.35 + 0.65 * gate ** 1.5
+        tear[m] += rng.standard_normal(m.sum()) * env * gate * (1.0 if k == 0 else rng.uniform(0.5, 0.85))
+    tear = filt(filt(tear, "highpass", 120, 2), "lowpass", 3800, 2)
+    x += 1.0 * tear / (np.abs(tear).max() + 1e-12)
+    # body of the crash: mid noise under the tear, slower
+    env = np.where(t >= t0, np.exp(-(t - t0) / 0.9), 0.0) * np.clip((t - t0) / 0.03, 0, 1)
+    body = filt(filt(rng.standard_normal(n), "lowpass", 900), "highpass", 60, 2) * env
+    x += 0.7 * body / (np.abs(body).max() + 1e-12)
+    # the boom: swells over ~0.25 s, then rolls for seconds; a falling sub tone in it
+    tb = t0 + 0.05
+    swell = np.clip((t - tb) / 0.25, 0, 1) ** 1.5
+    env = swell * np.where(t >= tb, np.exp(-np.maximum(t - tb - 0.25, 0) / 1.6), 0.0)
+    low = filt(brown(rng, n), "lowpass", 220) * env
+    x += 1.3 * low / (np.abs(low).max() + 1e-12)
+    f = 60.0 * np.exp(-t / 1.2) + 30.0
     ph = 2 * np.pi * np.cumsum(f) / SR
-    env = np.where(t >= t0, np.exp(-(t - t0) / 0.45), 0.0) * np.clip((t - t0) / 0.012, 0, 1)
-    x += 1.1 * np.sin(ph) * env
-    env = np.where(t >= t0, np.exp(-(t - t0) / 1.1), 0.0) * np.clip((t - t0) / 0.05, 0, 1)
-    low = filt(brown(rng, n), "lowpass", 160) * env
-    x += 0.9 * low / (np.abs(low).max() + 1e-12)
-    x = outdoor_tail(rng, x, 2.5, 0.35, 1800)
-    x = soft_clip(x, 2.2)
-    x *= np.clip((t[-1] - t) / 0.4, 0, 1)  # (no click at the end)
+    env = np.clip((t - tb) / 0.12, 0, 1) * np.where(t >= tb, np.exp(-np.maximum(t - tb, 0) / 0.9), 0.0)
+    x += 0.8 * np.sin(ph) * env
+    x = outdoor_tail(rng, x, 4.0, 0.5, 1200)
+    x = soft_clip(x, 1.8)
+    x *= np.clip((t[-1] - t) / 0.6, 0, 1)  # (no click at the end)
     return x
 
 
