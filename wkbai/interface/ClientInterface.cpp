@@ -6090,6 +6090,10 @@ void ClientInterface::iter()
 	if (KeyPressed(KeyAction::HideInterface) && !ImGui::GetIO().WantTextInput) {
 		uiScriptOn = !uiScriptOn;
 	}
+	// Test runs: "benchmark": { ..., "hideInterface": true }: the shots without the interface, as F3
+	// (the map-authoring previews: the panels and the minimap had covered a third of every shot)
+	if (BenchmarkEnabled() && g_settings.value("benchmark", nlohmann::json::object()).value("hideInterface", false))
+		uiScriptOn = false;
 
 	static int elevatorMouseStart = 0;
 	static float elevatorCamStart = 0.0f;

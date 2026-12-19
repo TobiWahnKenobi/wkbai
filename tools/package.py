@@ -104,8 +104,12 @@ def main():
     # tools it uses, its README, the rules (MAP_AUTHORING.md, also sent to the agent when it
     # connects) and a Claude Code skill (authoring/skills); the server finds ..\wkbai.exe by itself
     agent = ROOT / 'tools' / 'agent'
-    for kit in ('wkbai_author_mcp.py', 'wkbai_agent.py', 'README.md', 'MAP_AUTHORING.md'):
+    for kit in ('wkbai_author_mcp.py', 'wkbai_agent.py', 'README.md', 'MAP_AUTHORING.md', 'run_recipe.py'):
         files.append((agent / kit, 'authoring/' + kit))
+    # (the worked examples: whole maps as recipes of tool calls, run by run_recipe.py)
+    for path in sorted((agent / 'examples').glob('*')):
+        if path.is_file():
+            files.append((path, 'authoring/examples/' + path.name))
     for path in sorted((agent / 'skills').rglob('*')):
         if path.is_file():
             files.append((path, 'authoring/' + path.relative_to(agent).as_posix()))
