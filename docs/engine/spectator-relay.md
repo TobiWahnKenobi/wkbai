@@ -408,6 +408,15 @@ spectator didn't run could send it anything):
   had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
   name (`'N'`) too short to hold what it says is read as far as it goes.
 - **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
+- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
+  no end were kept in memory until it ran out.
+- **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
+  `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
+  ended the program.
+- **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
+  may send with fields random, cut short or added to, to the client before the start, and 4000
+  turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
+  HostMods. (It found the path above on its second seed.)
 - **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
   takes the relay's peer out of the game and the listing no longer sends spectators there: the
   peer stayed, holding every turn for the rest of the game. A connection lost stops holding

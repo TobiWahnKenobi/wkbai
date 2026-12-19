@@ -15,6 +15,8 @@
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <cstdio>
+#include <cstdlib>
+#include <random>
 
 void Test_HostileRelay()
 {
@@ -114,6 +116,187 @@ void Test_HostileRelay()
 		const Server::LockNet& ln = *server.lockNet;
 		check(ln.received == 4 && !ln.turns.count(0x80000000u), "a turn 2^31 steps on not kept (" + std::to_string(ln.received) + " received, 4 due)");
 		check(ln.stopped, "a stop of 2 bytes read");
+	}
+
+	// a path from text that isn't UTF-8 (a host mod file's or a map's name from a relay): its bad
+	// bytes as U+FFFD, no exception (on Windows the path threw, ending the program)
+	{
+		const std::string bad[] = { "a\xff.txt", "cut\xc3", "\xed\xa0\x80surrogate", "\xc0\xafoverlong", "\xf4\x90\x80\x80past" };
+		bool threw = false;
+		for (const std::string& b : bad)
+			try {
+				(void)PathFromUtf8(b).u8string();
+			}
+			catch (const std::exception&) {
+				threw = true;
+			}
+		const bool repaired = Utf8Repaired("a\xff.txt") == "a\xEF\xBF\xBD.txt" && Utf8Repaired("\xc0\xafq") == "\xEF\xBF\xBD\xEF\xBF\xBDq"
+			&& Utf8Repaired("ok \xc3\xbc \xe2\x82\xac \xf0\x9f\x98\x80") == "ok \xc3\xbc \xe2\x82\xac \xf0\x9f\x98\x80";
+		check(!threw && repaired, "paths from text that isn't UTF-8: its bad bytes as U+FFFD, no exception");
+	}
+
+	// the AI General files a relay sends: parts with no end kept 64 MB at most (a host's are a few
+	// kB; a relay's of 1100 parts of 64 kB each were all kept)
+	{
+		NetLocalBuffer b1, b2;
+		NetLocalLink fromRelay(&b1, &b2), relay(&b2, &b1);
+		Client client;
+		client.serverLink = &fromRelay;
+		client.sendRelayHello("game", "Probe");
+		auto filePart = [](uint8_t part, const std::string& name, size_t bytes) {
+			std::string p(1, (char)NETCLIMSG_GAME_SET_FILE);
+			p += std::string("\0\0\x01\0", 4); // (file 0 of 1)
+			p.push_back((char)part);
+			p.push_back((char)255); // (of 255 parts: never the last)
+			return p + name + std::string(1, '\0') + std::string(bytes, 'g') + std::string(1, '\0');
+		};
+		relay.send(NetPacket(filePart(0, "endless.gsf", 1000)));
+		for (int i = 0; i < 1100; i++) {
+			relay.send(NetPacket(filePart(1, "endless.gsf", 64 * 1024)));
+			if (i % 100 == 99)
+				client.tick();
+		}
+		client.tick();
+		size_t kept = 0;
+		for (const auto& [name, text] : client.hostFiles)
+			kept += text.size();
+		check(kept <= (64u << 20) && client.hostFilesOver, "AI General file parts with no end: " + std::to_string(kept >> 20) + " MB kept (64 at most)");
+	}
+
+	// fuzz: packets a relay may send, with fields random, cut short or added to (WKB_FUZZ_SEED,
+	// else 1), to the client before the start and to the game's guest after it: no end of the
+	// program, no file outside HostMods
+	{
+		const char* seedText = getenv("WKB_FUZZ_SEED");
+		const uint32_t seed = seedText ? (uint32_t)strtoul(seedText, nullptr, 10) : 1u;
+		std::mt19937 rng(seed);
+		auto below = [&rng](size_t n) { return n ? (size_t)(rng() % n) : (size_t)0; };
+		auto bytes = [&](size_t n) {
+			std::string s(n, '\0');
+			for (char& ch : s)
+				ch = (char)rng();
+			return s;
+		};
+		auto json = [&]() -> std::string {
+			static const char* const SAMPLES[] = { "{}", "[]", "null", "5", "\"x\"", "{\"delay\": -1}", "{\"delay\": \"x\", \"listing\": []}",
+				"{\"listing\": {\"name\": 5, \"players\": \"x\"}}", "{\"listing\": {\"name\": \"n\", \"host\": [1], \"players\": 1e300}}",
+				"{\"customOrder\": 1, \"list\": [1, \"x\", {\"index\": \"y\", \"logic\": 5}]}", "{\"list\": {\"a\": 1}}",
+				"{\"list\": [{\"index\": 4294967296, \"name\": null}]}", "{\"delay\": 1e30}" };
+			return SAMPLES[below(sizeof(SAMPLES) / sizeof(SAMPLES[0]))];
+		};
+		auto changed = [&](std::string p) {
+			switch (below(5)) {
+			case 0: if (!p.empty()) p[below(p.size())] = (char)rng(); break;
+			case 1: p.resize(below(p.size() + 1)); break;
+			case 2: p += bytes(below(20)); break;
+			}
+			return p;
+		};
+		static const char* const PATHS[] = { "a.gsf", "dir/b.txt", "../fuzz-escaped.txt", "../../fuzz-escaped.txt", "/fuzz-escaped.txt",
+			"C:/fuzz-escaped.txt", "a\\..\\..\\fuzz-escaped.txt", "", "dir/", "x:y" };
+		std::error_code ec;
+		std::filesystem::remove(g_userPath / "fuzz-escaped.txt", ec);
+		std::filesystem::remove(g_userPath / "HostMods" / "fuzz-escaped.txt", ec);
+		NetLocalBuffer b1, b2;
+		NetLocalLink fromRelay(&b1, &b2), relay(&b2, &b1);
+		Client client;
+		client.serverLink = &fromRelay;
+		client.sendRelayHello("game", "Fuzz");
+		static const char RELAY_KINDS[] = "clfzwHSqnx";
+		for (int i = 0; i < 4000; i++) {
+			std::string p;
+			switch (below(8)) {
+			case 0: case 1: { // the relay's own
+				const char kind = RELAY_KINDS[below(sizeof(RELAY_KINDS) - 1)];
+				p = Relay::Head(Relay::TO_GUEST, kind);
+				if (kind == 'c')
+					p += bytes(Relay::NONCE_BYTES) + (below(2) ? std::string("00ff") : bytes(below(40)));
+				else if (kind == 'f') {
+					Relay::PutU32(p, below(3) ? (uint32_t)below(4) : (uint32_t)rng());
+					Relay::PutU64(p, ((uint64_t)rng() << 32) | rng());
+					p += std::string(PATHS[below(sizeof(PATHS) / sizeof(PATHS[0]))]) + std::string(1, '\0') + bytes(below(200));
+				}
+				else
+					p += below(3) ? json() : bytes(below(60));
+				break;
+			}
+			case 2: // a chat line, a refusal
+				p = std::string(1, (char)(below(2) ? NETCLIMSG_TEST : NETCLIMSG_JOIN_REFUSED)) + bytes(below(300));
+				break;
+			case 3: { // an AI General file's part
+				p = std::string(1, (char)NETCLIMSG_GAME_SET_FILE);
+				for (int k = 0; k < 6; k++)
+					p.push_back(k < 4 ? (char)below(3) : (char)below(4));
+				p += std::string(below(2) ? "g.gsf" : "..\\h.gsf") + std::string(1, '\0') + bytes(below(100)) + std::string(1, '\0');
+				break;
+			}
+			case 4: // the map's offer, a part
+				p = std::string(1, (char)(below(2) ? NETCLIMSG_MAP_OFFER : NETCLIMSG_MAP_FILE)) + bytes(below(120));
+				break;
+			case 5: { // the game's start and what a host's game sends (not read from a relay)
+				static const char LOCKSTEP_KINDS[] = "BPFTKDWX";
+				p = Relay::Head(NETCLIMSG_LOCKSTEP, LOCKSTEP_KINDS[below(sizeof(LOCKSTEP_KINDS) - 1)]) + (below(2) ? json() : bytes(below(40)));
+				break;
+			}
+			default:
+				p = bytes(1 + below(80));
+				break;
+			}
+			relay.send(NetPacket(changed(p)));
+			if (i % 16 == 15) {
+				client.tick();
+				// (the start goes to QuickStartMenu, which isn't here: the client reads on)
+				client.lockstepBegin.clear();
+				client.lockstepPrepare.clear();
+				while (relay.available())
+					relay.receive();
+			}
+		}
+		client.tick();
+		check(!std::filesystem::exists(g_userPath / "fuzz-escaped.txt", ec) && !std::filesystem::exists(g_userPath / "HostMods" / "fuzz-escaped.txt", ec),
+			"fuzz (seed " + std::to_string(seed) + "), the client before the start: no host mod file outside its folder");
+		std::filesystem::remove_all(g_userPath / "HostMods", ec);
+
+		// the game's guest: turns of random messages and steps, stops, waits, lines
+		NetLocalBuffer h1, h2;
+		NetLocalLink toHost(&h1, &h2), host(&h2, &h1);
+		server.lockstepGuestConnect(&toHost);
+		for (int i = 0; i < 4000; i++) {
+			std::string p;
+			const size_t what = below(6);
+			if (what < 3) {
+				p = Relay::Head(NETCLIMSG_LOCKSTEP, below(2) ? 'T' : 'K');
+				for (size_t t = 1 + below(3); t > 0; t--) {
+					Relay::PutU32(p, below(4) ? server.lockNet->step + (uint32_t)below(50) : (uint32_t)rng());
+					const size_t count = below(4);
+					p.push_back((char)count);
+					p.push_back(below(8) ? 0 : (char)rng());
+					for (size_t m = 0; m < count; m++) {
+						p.push_back((char)(below(2) ? 0xFF : below(4)));
+						const size_t length = below(30);
+						p.push_back((char)length);
+						p.push_back(0);
+						p += (below(2) ? std::string(1, "JLNP"[below(4)]) : std::string()) + bytes(length);
+					}
+				}
+			}
+			else if (what == 3)
+				p = Relay::Head(NETCLIMSG_LOCKSTEP, "DWX"[below(3)]) + bytes(below(30));
+			else if (what == 4) {
+				p = Relay::Head(Relay::TO_GUEST, below(2) ? 'H' : 'S');
+				p += bytes(below(100));
+			}
+			else
+				p = bytes(below(40));
+			host.send(NetPacket(changed(p)));
+			if (i % 16 == 15) {
+				server.lockstepGuestNetwork();
+				while (host.available())
+					host.receive();
+			}
+		}
+		server.lockstepGuestNetwork();
+		check(true, "fuzz (seed " + std::to_string(seed) + "), the game's guest: read to the end");
 	}
 
 	printf("HOSTILERELAY %s\n", failures ? "FAILED" : "PASSED");

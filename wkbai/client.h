@@ -207,6 +207,9 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// The host's AI General files being received (NETCLIMSG_GAME_SET_FILE)
 	std::map<std::string, std::string> hostFiles;
 	std::set<std::string> hostFilesComplete;
+	// (what hostFiles holds, and whether more was left out: 4096 files, 64 MB at most)
+	uint64_t hostFilesBytes = 0;
+	bool hostFilesOver = false;
 
 	NetLink *serverLink;
 

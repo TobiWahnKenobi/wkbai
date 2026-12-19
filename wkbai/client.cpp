@@ -1276,11 +1276,27 @@ void Client::tick()
 				if (file == 0 && part == 0) {
 					hostFiles.clear();
 					hostFilesComplete.clear();
+					hostFilesOver = false;
+				}
+				// (at most 4096 files and 64 MB in all, a few kB each from a real host: a changed host's,
+				// or a relay anyone may run, sent parts with no end, kept in memory until it ran out)
+				if (hostFiles.empty())
+					hostFilesBytes = 0;
+				const auto had = hostFiles.find(name);
+				const size_t kept = had == hostFiles.end() ? 0 : had->second.size();
+				if (files > 0 && ((had == hostFiles.end() && hostFiles.size() >= 4096) || hostFilesBytes - (part == 0 ? kept : 0) + text.size() > (64u << 20))) {
+					if (!hostFilesOver)
+						printf("Client: the host's AI General files left out: more than 4096 files or 64 MB\n");
+					hostFilesOver = true;
+					break;
 				}
 				if (files > 0) {
-					if (part == 0)
+					if (part == 0) {
+						hostFilesBytes -= kept;
 						hostFiles[name].clear();
+					}
 					hostFiles[name] += text;
+					hostFilesBytes += text.size();
 					if (part + 1 == parts)
 						hostFilesComplete.insert(name);
 				}
