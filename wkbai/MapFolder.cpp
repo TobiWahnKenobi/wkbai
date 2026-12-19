@@ -3367,8 +3367,10 @@ bool SetClimate(const fs::path& folder, int cls)
 		return false;
 	if (!j.contains("environment") || !j["environment"].is_object())
 		j["environment"] = json::object();
-	// (classic: the key gone, as a map without a climate)
-	if (cls == CLIMATE_CLASSIC || cls < 0)
+	// (classic written out: a map folder without the key is worked out from its latitude and tiles
+	// since 3bcb566, so a classic map saved without it had come back as "auto"; the key gone only
+	// for none, -1)
+	if (cls < 0)
 		j["environment"].erase("climate");
 	else
 		j["environment"]["climate"] = ClimateKey(cls);
