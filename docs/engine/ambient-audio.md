@@ -267,6 +267,16 @@ They all read the same `AmbientMap`, so audio and visuals agree on where things 
 
 Each phase is playable alone and has an option to turn it off (Ambience 0 = today's behaviour apart from the waterfalls).
 
+## 9b. Testing it (built)
+
+- **F2 debugger, "Ambience tests"** (cheat keys on; the host's, as the F9 panel):
+  - Click tools: pick one, then left-click the map. A small wildfire, a big one (a front of a dozen or more patches: it roars), or a lightning strike on the ground there (its flash and thunder after the sound's travel time; nothing hit). Right click or Esc puts the tool down. The server's `ServerEnvironment::debugAt`, sent as `NETSRVMSG_ENVIRONMENT_DEBUG` with a place after the name; fires start whatever the weather, but only where the land burns (not water, rock, sand).
+  - Thunder ahead of the camera at 0.3, 1, 2.5 and 6 km (no strike): the near strike, the rolling peal, the far rumble.
+  - The calls near the camera's focus: gull, owl, wolf (far), woodpecker, duck, sheep, wave crash, fire crackle, chopping, church bell.
+  - What plays now: the wind's layers, the beds and their gains, the voices (the test runs' AMBIENCE lines).
+- **F9** sets the weather, the hour and the season.
+- **Test runs** (`tests/test_ambience.py`): the benchmark's `"environmentAt": [[frame, "fire" | "bigFire" | "lightning", x, z], ...]` uses the same tools (`test_fire_and_strike`).
+
 ## 10. Open questions
 
 - Which game-set buildings already play `ambient_village` / `forge` / `sawmill` / `dock` / `church` (decides when the settlement bed stays silent)?

@@ -15,6 +15,7 @@
 #pragma once
 
 #include "../util/vecmat.h"
+#include <string>
 
 struct Client;
 struct GameChronicle;
@@ -26,3 +27,11 @@ void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle);
 void AmbientThunder(const Vector3& strike);
 // whether one of the ambience's sounds is on (its options switch; the volume not counted)
 bool AmbienceOn(const char* key);
+
+// The F2 debugger's ambience tests (ClientInterface): what plays now, a few lines (the test runs'
+// AMBIENCE lines); thunder from that far off ahead of the camera (no strike, no flash); one of the
+// calls near the camera's focus: "gull", "owl", "wolf", "woodpecker", "duck", "sheep", "crash"
+// (a wave), "crackle" (a fire's), "chop" (wood), "bell" (a church's)
+std::string AmbientDebugText();
+void AmbientDebugThunder(float distance);
+void AmbientDebugCall(const std::string& kind);

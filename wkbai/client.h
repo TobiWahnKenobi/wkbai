@@ -374,6 +374,8 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	void sendCancelCommand(ClientGameObject* obj, const Command* cmd);
 	// the environment's debug panel (F9): "name" = value (ServerEnvironment::debugSet)
 	void sendEnvironmentDebug(const std::string& name, float value);
+	// the F2 debugger's test tools at a place (ServerEnvironment::debugAt): "fire", "bigFire", "lightning"
+	void sendEnvironmentDebugAt(const std::string& name, const Vector3& at);
 	void sendPutUnitIntoNewFormation(ClientGameObject* obj);
 	void sendCreateNewFormation();
 	void sendSetBuildingSpawnedUnitOrderToTarget(ClientGameObject* obj, int commandIndex, ClientGameObject* target);

@@ -2672,6 +2672,37 @@ void ServerEnvironment::loadText(const std::string& text)
 		climateKnown = true;
 }
 
+void ServerEnvironment::debugAt(Server& server, const std::string& name, const Vector3& at)
+{
+	if (!server.terrain)
+		return;
+	const float now = server.timeManager.currentTime;
+	if (name == "fire" || name == "bigFire") {
+		// rings of patches round the place (igniteAt keeps them 4 m apart and off what can't burn)
+		int lit = igniteAt(server, at, 60.0f) ? 1 : 0;
+		const int rings = name == "bigFire" ? 3 : 1;
+		for (int r = 1; r <= rings; r++) {
+			const int n = 4 + 5 * (r - 1);
+			for (int i = 0; i < n; i++) {
+				const float a = 6.2831853f * (i + 0.5f * (r & 1)) / n, d = 6.0f * r;
+				lit += igniteAt(server, at + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), 50.0f + 10.0f * r) ? 1 : 0;
+			}
+		}
+		if (lit)
+			stats.wildfires++;
+		printf("ENVIRONMENT debug t=%.0f: %s at (%.0f, %.0f): %d patches alight%s\n", now, name.c_str(), at.x, at.z, lit,
+			lit ? "" : fires.size() >= 60 ? " (60 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
+	}
+	else if (name == "lightning") {
+		// the strike seen there (the clients flash and hear it when the count changes), nothing hit
+		state.lightningCount++;
+		state.lightningPos = Vector3(at.x, server.terrain->getHeight(at.x, at.z), at.z);
+		stats.lightningGround++;
+		printf("ENVIRONMENT debug t=%.0f: lightning at (%.0f, %.0f)\n", now, at.x, at.z);
+		send(server);
+	}
+}
+
 void ServerEnvironment::debugSet(Server& server, const std::string& name, float value)
 {
 	const float now = server.timeManager.currentTime;

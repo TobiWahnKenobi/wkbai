@@ -314,6 +314,10 @@ private:
 	// the environment's debug panel (F9, single player): day and night, seasons, weather by hand
 	bool environmentDebugOpen = false;
 	void drawEnvironmentDebug();
+	// the F2 debugger's ambience tests: their tool (0 none, 1 a small wildfire, 2 a big one, 3 a
+	// lightning strike) acts where the map is clicked
+	int ambienceTool = 0;
+	void drawAmbienceDebug();
 	bool frameTimingsOpen = false; // the frame-time window (Ctrl+F12)
 	void drawFrameTimings();
 	int statisticsShown = 0; // the graph: food, wood, gold, peasants, soldiers, buildings

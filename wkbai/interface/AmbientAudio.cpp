@@ -1326,6 +1326,78 @@ void AmbientThunder(const Vector3& strike)
 		g_thunder.push_back({ NowSeconds() + distance / 343.0f, d, distance });
 }
 
+std::string AmbientDebugText()
+{
+	std::string s;
+	char line[512];
+	auto add = [&](const char* fmt, auto... args) { snprintf(line, sizeof(line), fmt, args...); s += line; };
+	add("wind %.1f m/s (gust %.2f): low %.2f med %.2f high %.2f howl %.2f eerie %.2f\n", g_wind.speed, g_wind.gust,
+		g_windLow.gain, g_windMed.gain, g_windHigh.gain, g_windHowl.gain, g_windEerie.gain);
+	add("heard round %.0f m (regions %s):", g_survey.radius, g_survey.regions ? "yes" : "no");
+	for (int b = 0; b < BED_COUNT; b++)
+		if (g_survey.share[b] > 0.005f)
+			add(" %s %.2f", BED_NAMES[b], g_survey.share[b]);
+	add("; sea state %.2f\nbeds:", g_mix.seaS);
+	static const char* const names[] = { "sea lap", "sea waves", "surf", "open sea", "lake", "river", "forest birds", "country", "crickets", "insects", "cicadas", "sand", "rain light", "rain heavy", "village", "skylarks", "frogs", "storm surf" };
+	static_assert(std::size(names) == std::size(g_worldLayers), "a name for each bed");
+	bool any = false;
+	for (size_t i = 0; i < std::size(g_worldLayers); i++)
+		if (g_worldLayers[i]->gain > 0.005f) {
+			add(" %s %.2f", names[i], g_worldLayers[i]->gain);
+			any = true;
+		}
+	if (!any)
+		s += " none";
+	add("\nwaterfalls %d, rapids %d of %zu, fires %d (%zu patches), buildings' own %d of %zu, wildlife %.2f, thunder waiting %d",
+		(int)std::count_if(std::begin(g_falls), std::end(g_falls), [](const FallVoice& f) { return f.roar > 0.0f || f.light > 0.0f; }),
+		g_rapidVoices.heard(), g_rapids.size(), g_fireVoices.heard(), g_scan.fires.size(), g_idleVoices.heard(), g_scan.idle.size(), g_wildlife,
+		(int)g_thunder.size());
+	return s;
+}
+
+void AmbientDebugThunder(float distance)
+{
+	// straight ahead of the camera, level
+	Vector3 ahead = g_focus - g_ear;
+	ahead.y = 0.0f;
+	const float len = std::sqrt(ahead.sqlen3());
+	ahead = len > 1.0f ? ahead * (1.0f / len) : Vector3(0, 0, 1);
+	AmbientThunder(g_ear + ahead * distance);
+}
+
+void AmbientDebugCall(const std::string& kind)
+{
+	SoundPlayer* sp = SoundPlayer::getSoundPlayer();
+	if (!sp || !g_focusKnown)
+		return;
+	const float a = Random(0.0f, 6.2831853f), d = Random(10.0f, 30.0f);
+	const Vector3 near = g_focus + Vector3(std::cos(a) * d, Random(2.0f, 10.0f), std::sin(a) * d);
+	auto pick = [](int n) { return std::to_string(1 + (int)Random(0.0f, n - 0.001f)); };
+	if (kind == "gull")
+		PlayAt(sp, AMBIENT + (Random(0.0f, 1.0f) < 0.3f ? "gulls_" + pick(2) : std::string("gull_call")) + ".wav", near + Vector3(0, 15, 0), 0.8f, 30.0f, 1.0f);
+	else if (kind == "owl")
+		PlayAt(sp, AMBIENT + "owl_" + pick(4) + ".wav", near, 0.6f, 25.0f, 1.0f);
+	else if (kind == "wolf") {
+		// (as the night's: a few hundred metres off)
+		const Vector3 far = g_focus + Vector3(std::cos(a) * 300.0f, 0.0f, std::sin(a) * 300.0f);
+		PlayAt(sp, AMBIENT + "wolf_" + pick(3) + ".wav", far, 1.0f, 90.0f, 0.75f);
+	}
+	else if (kind == "woodpecker")
+		PlayAt(sp, AMBIENT + "woodpecker_" + pick(6) + ".wav", near, 0.55f, 25.0f, 1.0f);
+	else if (kind == "duck")
+		PlayAt(sp, AMBIENT + "duck_" + pick(9) + ".wav", Vector3(near.x, g_focus.y + 0.5f, near.z), 0.5f, 20.0f, 1.0f);
+	else if (kind == "sheep")
+		PlayAt(sp, AMBIENT + "sheep_" + pick(6) + ".wav", Vector3(near.x, g_focus.y + 1.0f, near.z), 0.6f, 15.0f, 1.0f);
+	else if (kind == "crash")
+		PlayAt(sp, AMBIENT + "wave_crash_" + pick(8) + ".wav", Vector3(near.x, g_focus.y + 1.0f, near.z), 1.2f, 40.0f, 1.0f);
+	else if (kind == "crackle")
+		PlayAt(sp, AMBIENT + "fire_crackle_" + pick(4) + ".wav", Vector3(near.x, g_focus.y + 1.0f, near.z), 0.9f, 15.0f, 1.0f);
+	else if (kind == "chop")
+		PlayAt(sp, SOUNDS + "Peasants\\peasant_chopwood_" + pick(3) + ".wav", Vector3(near.x, g_focus.y + 2.0f, near.z), 0.6f, 20.0f, 1.0f);
+	else if (kind == "bell")
+		PlayAt(sp, SOUNDS + "Building Identifiers\\church_bell_1.wav", near + Vector3(0, 10, 0), 1.0f, 60.0f, 1.0f);
+}
+
 void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle)
 {
 	SoundPlayer* sp = SoundPlayer::getSoundPlayer();

@@ -41,7 +41,7 @@ FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow 
 SPOT = re.compile(r'fall sound at -?\d+, -?\d+: foot ([\d.-]+), ground ([\d.-]+), heard at ([\d.-]+), ([\d.]+) out \((fall|cascade)')
 
 
-def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEVEL, camera=None):
+def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEVEL, camera=None, bench_extra=None):
     config = {
         'gamePath': GAME,
         'gameVersion': 2,
@@ -54,6 +54,7 @@ def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEV
     if camera:
         config['benchmark']['camera'] = camera
         config['benchmark']['paused'] = False
+    config['benchmark'].update(bench_extra or {})
     config.update(settings or {})
     (Path(tmp) / 'wkconfig.json').write_text(json.dumps(config, indent=1))
     if not (Path(tmp) / 'redata').exists():
@@ -175,6 +176,30 @@ class Ambience(unittest.TestCase):
                         self.assertNotIn(bird, heard, f'{bird} heard in heavy rain')
                 missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
                 self.assertFalse(missing, missing)
+
+    def test_fire_and_strike(self):
+        # the F2 debugger's tools (benchmark "environmentAt"): a big wildfire in the grass ahead of
+        # the camera on Tribes Unite, then a lightning strike beside it: the fire front heard (a
+        # big one: many patches), the strike's thunder near
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run(tmp, {'dayNight': 1, 'seasons': 1, 'wind': 1, 'windStrength': 1},
+                      [['hour', 12.0], ['weather', 0], ['season', 1.5]],
+                      warmup=3000, level='6 Player Tribes Unite.lvl',
+                      camera=[200, 90, 400, -0.7, 0.0],
+                      bench_extra={'environmentAt': [[1500, 'bigFire', 200, 500], [2400, 'lightning', 215, 490]]})
+            lit = re.findall(r'ENVIRONMENT debug t=\d+: bigFire at \([^)]*\): (\d+) patches', out)
+            self.assertTrue(lit, 'the big fire not started\n' + out[-1500:])
+            print('  big fire:', lit[-1], 'patches alight')
+            self.assertGreaterEqual(int(lit[-1]), 6, 'too few patches for a big front')
+            fires = re.findall(r'fires (\d+) \((\d+) patches\)', out)
+            self.assertTrue(fires and max(int(f) for f, _ in fires) >= 1, 'no fire front heard')
+            print('  fire fronts heard:', max(int(f) for f, _ in fires), 'patches', max(int(p) for _, p in fires))
+            thunder = [(float(m.group(2)), m.group(3)) for m in THUNDER.finditer(out)]
+            self.assertTrue(thunder, 'no thunder from the strike')
+            print('  thunder:', ', '.join(f'{k} at {d:.0f} m' for d, k in thunder))
+            self.assertEqual(thunder[0][1], 'near')
+            missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
+            self.assertFalse(missing, missing)
 
     def test_waterfall(self):
         # Tribes Unite's big fall (drawn only with the enhanced graphics): heard at its foot, in the
