@@ -26,11 +26,15 @@ SOURCES = {
     "sheep": "210511__yuval__sheep-bleat-outdoors.wav",
     "skylark": "635912__kinoton__skylarks-over-windy-dunes.wav",
     "fire": "770108__vrymaa__fire-chimney-stove.wav",
+    "frogs": "645706__meliaroger__ambrurl_br-serrinha-do-alambari-night-frogs-chorus-with-close-crickets_melia-roger_ortf-schoeps.wav",
 }
 
 
-def load(folder, key):
-    x, sr = sf.read(os.path.join(folder, SOURCES[key]), always_2d=True)
+def load(folder, key, start=None, stop=None):
+    info = sf.info(os.path.join(folder, SOURCES[key]))
+    a = int(start * info.samplerate) if start is not None else 0
+    b = int(stop * info.samplerate) if stop is not None else None
+    x, sr = sf.read(os.path.join(folder, SOURCES[key]), start=a, stop=b, always_2d=True)
     x = x.mean(axis=1)
     if sr != SR:
         g = np.gcd(sr, SR)
@@ -132,6 +136,14 @@ def main(folder):
     f = filt(load(folder, "fire"), "highpass", 90, 2)
     for i, a in enumerate([1.5, 8.0, 14.0, 20.0]):
         save(f"fire_crackle_{i + 1}.wav", cut(f, a, a + 4.5, 0.25))
+
+    # frogs: a night chorus at the water (the recording's close crickets turned down, our own
+    # crickets play apart), a seamless 40 s loop from a steady stretch
+    r = load(folder, "frogs", 8.0, 56.0)
+    r = filt(filt(r, "highpass", 180, 2), "lowpass", 7000, 2)
+    crickets = signal.sosfiltfilt(signal.butter(4, [2600, 6500], "bandpass", fs=SR, output="sos"), r)  # (zero phase)
+    r = r - 0.75 * crickets
+    save("frogs.wav", seamless(r, 2.0, 46.0, 3.0), peak=0.85)
 
 
 if __name__ == "__main__":

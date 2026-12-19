@@ -47,7 +47,7 @@ struct SoundPlayer {
 	// A loop in one of AMBIENT_LOOPS slots, set every frame (gain 0 stops it). atListener: around
 	// the listener, without direction (pos ignored; a stereo file stays stereo); else at pos in
 	// the world. lowpass: the high notes' gain, 1 clear .. 0 all muffled (EFX; ignored without it)
-	static constexpr int AMBIENT_LOOPS = 66;
+	static constexpr int AMBIENT_LOOPS = 68;
 	// the ambience at 100 %: this much louder than its voices' gains (the original's ambient
 	// recordings are quiet); a voice's gain may go above 1, up to AMBIENT_MAX_GAIN in all (the
 	// thunder; OpenAL Soft's output limiter keeps it from clipping)

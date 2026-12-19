@@ -25,3 +25,4 @@ between calls lowered, mono). CC0 asks for no credit; we give it anyway.
 | `sheep_1..6.wav` | [sheep bleat outdoors](https://freesound.org/people/Yuval/sounds/210511/) | Yuval | CC0 |
 | `skylarks.wav` | [Skylarks Over Windy Dunes](https://freesound.org/people/Kinoton/sounds/635912/) | Kinoton | CC0 |
 | `fire_crackle_1..4.wav` | [Fire - Chimney / Stove](https://freesound.org/people/Vrymaa/sounds/770108/) | Vrymaa | CC0 |
+| `frogs.wav` | [Serrinha do Alambari night frogs chorus with close crickets](https://freesound.org/people/MeliaRoger/sounds/645706/) | MeliaRoger (Melia Roger) | CC0 |
