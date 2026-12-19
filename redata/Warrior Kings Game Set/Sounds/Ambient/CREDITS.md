@@ -7,9 +7,9 @@ wkbai's own ambient sounds. The ambience also uses the original game's recording
 |------|---------|---------|
 | `thunder_crack_1..3.wav` | wkbai, synthesised (`tools/sounds/make_ambient_sounds.py`) | CC0 |
 | `thunder_low_1..3.wav` | wkbai, synthesised (same script) | CC0 |
-| `waterfall_roar.wav` | wkbai, synthesised (same script) | CC0 |
-| `waterfall_light.wav` | wkbai, synthesised (same script) | CC0 |
-| `surf_heavy.wav`, `wave_crash_1..4.wav` | wkbai, synthesised (same script) | CC0 |
+| `waterfall_roar.wav` (unused: the recordings below took its place) | wkbai, synthesised (same script) | CC0 |
+| `waterfall_light.wav` (unused, as above) | wkbai, synthesised (same script) | CC0 |
+| `wave_crash_1..4.wav`; `surf_heavy.wav` (unused: the recording below took its place) | wkbai, synthesised (same script) | CC0 |
 | `rain_light.wav`, `rain_heavy.wav` | wkbai, synthesised (same script) | CC0 |
 | `crickets.wav`, `insects_summer.wav` | wkbai, synthesised (same script) | CC0 |
 | `sand_hiss.wav` | wkbai, synthesised (same script) | CC0 |
@@ -29,3 +29,19 @@ between calls lowered, mono). CC0 asks for no credit; we give it anyway.
 | `owl_1..4.wav` | [HOOT.wav](https://freesound.org/people/thegoosington/sounds/454842/) (a tawny owl) | thegoosington | CC0 |
 | `woodpecker_1..6.wav` | [FX WOODPECKER.wav](https://freesound.org/people/DjangoAltona/sounds/102972/) | DjangoAltona | CC0 |
 | `cicadas.wav` | [cicadas.wav](https://freesound.org/people/laughatlantic/sounds/320113/) (Provence) | laughatlantic | CC0 |
+| `duck_1..6.wav` | [Screaming Duck](https://freesound.org/people/D4XX/sounds/607225/) | D4XX | CC0 |
+| `duck_7.wav` | [quack](https://freesound.org/people/Mari0411/sounds/791152/) | Mari0411 | CC0 |
+| `duck_8.wav`, `duck_9.wav` | [Ente, Duck](https://freesound.org/people/noetzli/sounds/579416/) | noetzli | CC0 |
+| `rapids.wav` (the rapids, and the waterfalls' lighter splashing) | [Wilkies Pools Waterfalls](https://freesound.org/people/laughatlantic/sounds/565737/) | laughatlantic | CC0 |
+| `waterfall_big.wav` | [Medium waterfall distant](https://freesound.org/people/smjosephrn/sounds/699478/) (Mesa Falls, Idaho) | smjosephrn | CC0 |
+| `waterfall_hill.wav` | [Hill Waterfall](https://freesound.org/people/soroar42/sounds/696495/) | soroar42 | CC0 |
+| `waterfall_mid.wav` | [WATERFALL - 2](https://freesound.org/people/SamuelGremaud/sounds/437014/) (south of France) | SamuelGremaud | CC0 |
+| `waterfall_heavy.wav` | [Waterfall](https://freesound.org/people/dankri2/sounds/588495/) (western Sweden) | dankri2 | CC0 |
+| `surf_waves.wav`, `wave_crash_5..8.wav` | [Big waves hit land](https://freesound.org/people/straget/sounds/412308/) (the Baltic) | straget | CC0 |
+| `surf_storm.wav` | [Short Sand Beach: Waves 4](https://freesound.org/people/ghosttropic/sounds/717147/) | ghosttropic | CC0 |
+| `waves_gentle.wav` | [Waves on the Rocks](https://freesound.org/people/nathanaellentz/sounds/342155/) | nathanaellentz | CC0 |
+| `lake_waves.wav` | [Gentle waves on a lake](https://freesound.org/people/TheFlyFishingFilmmaker/sounds/614299/) | TheFlyFishingFilmmaker | CC0 |
+| `sea_calm.wav` | [Calm ocean waves](https://freesound.org/people/SamsterBirdies/sounds/578524/) | SamsterBirdies | CC0 |
+| `sea_sandbar.wav` | [Waves on a sand bar](https://freesound.org/people/plantmonkey/sounds/459813/) | plantmonkey | CC0 |
+| `sea_close.wav` | [Ocean-Close-Up](https://freesound.org/people/NapierFreesound/sounds/710860/) | NapierFreesound | CC0 |
+| `surf_rough.wav` | [Waves](https://freesound.org/people/Sinforia/sounds/395391/) | Sinforia | CC0 |

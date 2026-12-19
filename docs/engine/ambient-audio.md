@@ -1,6 +1,6 @@
 # Ambient audio — concept
 
-Status (branch claude/ambient-audio): phases 1-4 built, phase 5 built with our own synthesised sounds (heavy surf, wave crashes, rain, crickets, insects, sand hiss); CC0 recordings (Freesound, credited in Sounds/Ambient/CREDITS.md, cut by tools/sounds/cut_recordings.py) give gulls at sea shores, skylarks over spring fields, a wolf howling far off at night, frogs at marshes and still water from dusk, a tawny owl in the woods at night, a woodpecker drumming in the woods by day, cicadas in the summer's heat, sheep round settlements and a fire's crackles; ducks, cows and dogs still wait for CC0 files. Phase 6 (models) is the concept. Every sound placed in the world is muffled by the terrain between it and the listener (§4b).
+Status (branch claude/ambient-audio): phases 1-4 built, phase 5 built with our own synthesised sounds (wave crashes, rain, crickets, insects, sand hiss); CC0 recordings (Freesound, credited in Sounds/Ambient/CREDITS.md, cut by tools/sounds/cut_recordings.py) give gulls at sea shores, skylarks over spring fields, a wolf howling far off at night, frogs at marshes and still water from dusk, a tawny owl in the woods at night, a woodpecker drumming in the woods by day, cicadas in the summer's heat, ducks on lakes, marshes and slow rivers by day, the rapids' tumbling water (the strongest keep the original's ambient_river_3), the waterfalls (by size: a Swedish fall in flood, Mesa Falls' roar, two smaller falls, the pools' splashing; in place of the synthesised roar and splash), the surf and four wave crashes (Baltic waves), a stormy beach's roar in a gale, for each shore and weather several loops a bed cross-fades between (calm sea, lake, sand bar, the water's edge, rough surf; matched in loudness to the original's lapping and waves), sheep round settlements and a fire's crackles; cows and dogs still wait for CC0 files. Phase 6 (models) is the concept. Every sound placed in the world is muffled by the terrain between it and the listener (§4b).
 Scope: what the world sounds like around the camera. It covers water, weather, fire, landscapes and animals, and leaves room for the decorative models (gulls, flocks, spray) that come later.
 
 ## 1. Ground rules
@@ -262,7 +262,7 @@ They all read the same `AmbientMap`, so audio and visuals agree on where things 
    - WKB files first, heavy surf when available.
 3. **Landscapes (built):** forest, fields, mountains, marsh and desert beds plus one-shots, day/night, seasons, ravens on mountains, battle quieting. WKB birds, country and crows first.
 4. **Fire (built):** fire fronts, crackles, burnt-land silence.
-5. **New sounds (built: our own synthesis, and CC0 recordings of gulls, skylarks, frogs, owl, woodpecker, wolf, sheep, fire; ducks, cows and dogs still to come):** gulls, rain, surf, insects, owls, frogs and the rest of §7, with the credits file.
+5. **New sounds (built: our own synthesis, and CC0 recordings of gulls, skylarks, frogs, owl, woodpecker, ducks, wolf, sheep, fire; cows and dogs still to come):** gulls, rain, surf, insects, owls, frogs and the rest of §7, with the credits file.
 6. **Models:** §8, with sound moved onto the models.
 
 Each phase is playable alone and has an option to turn it off (Ambience 0 = today's behaviour apart from the waterfalls).

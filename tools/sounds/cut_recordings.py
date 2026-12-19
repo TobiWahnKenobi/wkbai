@@ -29,15 +29,37 @@ SOURCES = {
     "owl": "454842__thegoosington__hoot.wav",
     "woodpecker": "102972__djangoaltona__fx-woodpecker.wav",
     "cicadas": "320113__laughatlantic__cicadas.wav",
+    "duck": "607225__d4xx__screaming-duck.wav",
+    "quack": "791152__mari0411__quack.mp3",
+    "ente": "579416__noetzli__ente-duck.wav",
+    "rapids": "565737__laughatlantic__wilkies-pools-waterfalls.mp3",
+    "fall_big": "699478__smjosephrn__medium-waterfall-distant.m4a",
+    "fall_hill": "696495__soroar42__hill-waterfall.wav",
+    "fall_mid": "437014__samuelgremaud__waterfall-2.wav",
+    "fall_heavy": "588495__dankri2__waterfall.wav",
+    "waves": "412308__straget__big-waves-hit-land.wav",
+    "storm_beach": "717147__ghosttropic__short-sand-beach-waves-4.wav",
+    "gentle_waves": "342155__nathanaellentz__waves-on-the-rocks.wav",
+    "lake_waves": "614299__theflyfishingfilmmaker__gentle-waves-on-a-lake.wav",
+    "calm_ocean": "578524__samsterbirdies__calm-ocean-waves.flac",
+    "sand_bar": "459813__plantmonkey__waves-on-a-sand-bar.wav",
+    "ocean_close": "710860__napierfreesound__ocean-close-up.wav",
+    "rough_waves": "395391__sinforia__waves.wav",
     "frogs": "645706__meliaroger__ambrurl_br-serrinha-do-alambari-night-frogs-chorus-with-close-crickets_melia-roger_ortf-schoeps.wav",
 }
 
 
 def load(folder, key, start=None, stop=None):
-    info = sf.info(os.path.join(folder, SOURCES[key]))
+    path = os.path.join(folder, SOURCES[key])
+    if path.endswith(".m4a"):  # (libsndfile reads no AAC: ffmpeg decodes it to a wav beside the script's output)
+        import subprocess, tempfile
+        wav = os.path.join(tempfile.mkdtemp(), "decoded.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, wav], check=True)
+        path = wav
+    info = sf.info(path)
     a = int(start * info.samplerate) if start is not None else 0
     b = int(stop * info.samplerate) if stop is not None else None
-    x, sr = sf.read(os.path.join(folder, SOURCES[key]), start=a, stop=b, always_2d=True)
+    x, sr = sf.read(path, start=a, stop=b, always_2d=True)
     x = x.mean(axis=1)
     if sr != SR:
         g = np.gcd(sr, SR)
@@ -63,6 +85,15 @@ def save(name, x, peak=0.89):
     sf.write(os.path.join(OUT, name), x.astype(np.float32), SR, subtype="PCM_16")
     rms = 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
     print(f"{name:24s} {len(x) / SR:5.1f} s  rms {rms:6.1f} dBFS")
+
+
+def save_level(name, x, rms_db, ceiling=0.95):
+    """Saved at a loudness (rms in dBFS), not a peak: the files a bed cross-fades between match.
+    Peaks above the ceiling are rounded off softly."""
+    x = x * 10 ** (rms_db / 20) / (np.sqrt(np.mean(x ** 2)) + 1e-12)
+    over = np.abs(x) > ceiling * 0.8
+    x[over] = np.sign(x[over]) * (ceiling * 0.8 + ceiling * 0.2 * np.tanh((np.abs(x[over]) - ceiling * 0.8) / (ceiling * 0.2)))
+    save(name, x, peak=np.abs(x).max())
 
 
 def events(x, threshold_db, pad=0.15, gap=0.35, shortest=0.3):
@@ -157,6 +188,61 @@ def main(folder):
     # cicadas: a hot summer's day in Provence, a seamless 36 s loop
     c = filt(load(folder, "cicadas"), "highpass", 1200, 4)
     save("cicadas.wav", seamless(c, 1.0, 39.0, 2.0), peak=0.8)
+
+    # ducks: a duck quacking, cut between its quacks into groups of one to three (the recording
+    # rises to a scream: its loudest quacks left out)
+    q = filt(load(folder, "duck"), "highpass", 300, 4)
+    for i, (a, b) in enumerate([(0.0, 1.4), (1.4, 2.95), (2.95, 4.55), (0.0, 2.2), (2.2, 2.95), (3.75, 4.55)]):
+        save(f"duck_{i + 1}.wav", cut(q, a, b, 0.03))
+    save("duck_7.wav", cut(filt(load(folder, "quack"), "highpass", 300, 4), 0.0, 1.0, 0.02))  # (another duck, one quack)
+    e = gate_floor(filt(load(folder, "ente"), "highpass", 250, 4), -40, 12.0)  # (a small duck, quick quacks)
+    save("duck_8.wav", cut(e, 0.0, 2.65, 0.03))
+    save("duck_9.wav", cut(e, 0.35, 1.25, 0.03))
+
+    # rapids: water tumbling over rocks between pools (a gentle fall), a seamless 25 s loop
+    r = filt(load(folder, "rapids"), "highpass", 90, 2)
+    save("rapids.wav", seamless(r, 1.0, 28.0, 2.0), peak=0.85)
+
+    # waterfalls: the heaviest, close (a Swedish fall in full flood), a big fall's deep roar heard
+    # from a little way off (Mesa Falls), two smaller
+    # falls close by (a hill's, one in the south of France); their level evened out (no swell at the loop's seam), seamless loops
+    def even(x):
+        env = filt(np.abs(x), "lowpass", 0.5, 2)
+        return x / np.maximum(env, 1e-6) * np.median(env)
+    save("waterfall_big.wav", seamless(even(filt(load(folder, "fall_big"), "highpass", 30, 2)), 0.3, 15.4, 2.5), peak=0.9)
+    save("waterfall_hill.wav", seamless(even(filt(load(folder, "fall_hill"), "highpass", 40, 2)), 0.2, 8.7, 1.5), peak=0.9)
+    save("waterfall_heavy.wav", seamless(even(filt(load(folder, "fall_heavy", 5.0, 55.0), "highpass", 30, 2)), 1.0, 48.0, 3.0), peak=0.9)
+    save("waterfall_mid.wav", seamless(even(filt(load(folder, "fall_mid"), "highpass", 40, 2)), 1.0, 33.5, 2.5), peak=0.9)
+
+    # the sea: big Baltic waves breaking on the shore. The surf loop from the roughest minute, and
+    # the four biggest waves on their own (each from its swell to its foam), layered with ours
+    w = filt(load(folder, "waves"), "highpass", 35, 2)
+    save("surf_waves.wav", seamless(w, 195.0, 257.0, 3.0), peak=0.9)
+    level = filt(np.abs(w), "lowpass", 1.0, 2)
+    peaks, _ = signal.find_peaks(level, distance=int(5.0 * SR))
+    peaks = [p for p in peaks if 4.0 * SR < p < len(w) - 6.0 * SR]
+    for i, p in enumerate(sorted(sorted(peaks, key=lambda p: -level[p])[:4])):
+        save(f"wave_crash_{5 + i}.wav", cut(w, p / SR - 2.5, p / SR + 4.5, 0.4))
+
+    # a stormy beach heard from further back: the continuous roar under the surf in a gale
+    b = filt(load(folder, "storm_beach"), "highpass", 30, 2)
+    save("surf_storm.wav", seamless(b, 1.0, 34.5, 3.0), peak=0.9)
+
+    # slow gentle waves washing on rocks: a calm sea's or a lake's shore (the boat engine heard in
+    # the recording's low end filtered off), its swells evened a little, a seamless loop
+    g = filt(load(folder, "gentle_waves"), "highpass", 200, 4)
+    env = filt(np.abs(g), "lowpass", 0.15, 2)
+    g = g / np.maximum(env, 1e-6) * np.median(env) * 0.5 + g * 0.5 / np.median(env) * np.median(env)
+    save_level("waves_gentle.wav", seamless(g, 0.5, 34.5, 3.0), -36.0)  # (the original's lapping: -37.5 dBFS)
+
+    # more shores, by kind and weather, each at the loudness of its bed (they cross-fade): a lake's
+    # gentle waves; a calm sea's slow swells; moderate waves on a sand bar and close up at the
+    # water's edge; rough waves for the surf
+    save_level("lake_waves.wav", seamless(filt(load(folder, "lake_waves", 20.0, 68.0), "highpass", 120, 4), 0.0, 48.0, 3.0), -36.0)
+    save_level("sea_calm.wav", seamless(filt(load(folder, "calm_ocean", 10.0, 58.0), "highpass", 60, 2), 0.0, 48.0, 3.0), -36.0)
+    save_level("sea_sandbar.wav", seamless(filt(load(folder, "sand_bar", 2.0, 58.0), "highpass", 60, 2), 0.0, 56.0, 3.0), -20.8)  # (the original's waves)
+    save_level("sea_close.wav", seamless(filt(load(folder, "ocean_close", 2.0, 50.0), "highpass", 60, 2), 0.0, 48.0, 3.0), -20.8)
+    save_level("surf_rough.wav", seamless(filt(load(folder, "rough_waves", 0.0, 56.0), "highpass", 70, 2), 0.0, 56.0, 3.0), -18.7)
 
     # frogs: a night chorus at the water (the recording's close crickets turned down, our own
     # crickets play apart), a seamless 40 s loop from a steady stretch

@@ -52,8 +52,8 @@ enum : int {
 	SLOT_FOREST = 32, SLOT_FIELDS = 34, SLOT_CRICKETS = 36, SLOT_INSECTS = 38, SLOT_CICADAS = 40,
 	SLOT_SAND = 42, SLOT_RAIN_LIGHT = 44, SLOT_RAIN_HEAVY = 46, SLOT_SETTLEMENT = 48, SLOT_OPEN_SEA = 50,
 	SLOT_FIRE = 52, FIRES_HEARD = 3,
-	SLOT_SKYLARKS = 55, SLOT_FROGS = 57,
-	SLOT_IDLE = 59, IDLE_HEARD = 9,
+	SLOT_SKYLARKS = 55, SLOT_FROGS = 57, SLOT_SEA_STORM = 59,
+	SLOT_IDLE = 61, IDLE_HEARD = 9,
 	SLOTS_END = SLOT_IDLE + IDLE_HEARD,
 };
 static_assert(SLOTS_END <= SoundPlayer::AMBIENT_LOOPS, "the ambience's loops");
@@ -425,19 +425,25 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 		if ((fadingOut || spot < 0) && f.roar == 0.0f && f.light == 0.0f)
 			f = FallVoice();
 		SoundPlayer::AmbientVoice v;
+		// CC0 recordings by the fall's size: the heaviest a Swedish fall in flood, a big one Mesa Falls'
+		// deep roar, a smaller one of two others
+		// (not by the weather's flow: no file swapped as it changes), and water tumbling between
+		// pools for the lighter splashing. They are less dense than a synthesised roar: x2 (6 dB)
+		float size = 0.0f;
 		if (spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
 			const WaterfallSoundSpot& s = g_waterfallSoundSpots[spot];
+			size = std::min(s.strength, 4.0f) * (s.cascade ? 0.45f : 1.0f);
 			// (behind a mountain quieter and dull: the sound player's blocking)
 			v.pos = s.pos; // (the foot, in the open: DiligentWaterfalls)
 			v.refDist = reach(std::max(p, power(s)));
 			v.rolloff = 1.0f;
 			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
 		}
-		v.gain = f.roar;
-		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + "waterfall_roar.wav" : std::string(), v);
-		v.gain = f.light;
+		v.gain = 2.0f * f.roar;
+		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + (size >= 2.5f ? "waterfall_heavy.wav" : size >= 1.5f ? "waterfall_big.wav" : spot % 2 ? "waterfall_mid.wav" : "waterfall_hill.wav") : std::string(), v);
+		v.gain = 2.1f * f.light;
 		v.pitch = std::clamp(v.pitch + 0.06f, 0.9f, 1.15f);
-		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "waterfall_light.wav" : std::string(), v);
+		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "rapids.wav" : std::string(), v);
 	}
 }
 
@@ -448,16 +454,17 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 // regions: forest, fields, mountains, marsh, desert; water: sea, lake, river; frozen). From them
 // beds, each one voice placed at the weighted middle of its samples (a coast on the left heard
 // on the left; behind a hill muffled by the sound player's blocking):
-// - the sea's shore: gentle lapping, the original's waves, our heavy surf (+ crashing waves), by
+// - the sea's shore: gentle lapping, the original's waves, heavy surf (a CC0 recording of Baltic waves; + crashing waves, ours and the recording's), by
 //   the sea's height (the wind's sea over open water, WindSeaState) and whether the wind blows
-//   onshore there; over open water a low swell. A lake's shore: lapping, never surf. Rivers: the
+//   onshore there; in a gale a stormy beach's roar under it; over open water a low swell. A lake's shore: lapping
+//   (the original's, and slow waves on rocks), never surf. Rivers: the
 //   original's river loops by the flow. Frozen water: silent.
 // - the land: the forest's birds by day (a dawn chorus, fewer in winter, none in rain), the
 //   fields' country sound (spring to autumn), the summer's insects, cicadas in the heat, crickets
 //   on warm nights, ravens over mountains, blown sand in a desert's strong wind; skylarks over
 //   spring fields, gulls over a sea's shore by day, a wolf howling far off at night (CC0
 //   recordings); frogs at marshes and still water from dusk through warm nights, an owl in the woods at night, a
-//   woodpecker drumming in the woods by day.
+//   woodpecker drumming in the woods by day, ducks on lakes, marshes and slow rivers.
 // - rain at the listener (light, heavy).
 // - the settlement: the village's murmur round buildings, by day and season, only where none of
 //   the buildings plays a sound of its own; wood chopping, a church's bell at dusk, sheep bleating
@@ -485,11 +492,11 @@ double g_nextSurvey = 0.0;
 // how much a sound of a bed scared off by fighting is heard (1 none .. 0.15)
 float g_wildlife = 1.0f;
 
-LoopLayer g_seaLap(SLOT_SEA_LAP, { "ambient_gentle_lapping_water.wav" });
-LoopLayer g_seaWaves(SLOT_SEA_WAVES, { "Ambient\\ambient_waves_1.wav" });
-LoopLayer g_seaSurf(SLOT_SEA_SURF, { AMBIENT + "surf_heavy.wav" });
+LoopLayer g_seaLap(SLOT_SEA_LAP, { "ambient_gentle_lapping_water.wav", AMBIENT + "waves_gentle.wav", AMBIENT + "sea_calm.wav" });
+LoopLayer g_seaWaves(SLOT_SEA_WAVES, { "Ambient\\ambient_waves_1.wav", AMBIENT + "sea_sandbar.wav", AMBIENT + "sea_close.wav" });
+LoopLayer g_seaSurf(SLOT_SEA_SURF, { AMBIENT + "surf_waves.wav", AMBIENT + "surf_rough.wav" }); // (CC0 recordings)
 LoopLayer g_openSea(SLOT_OPEN_SEA, { "Ambient\\ambient_waves_1.wav" });
-LoopLayer g_lake(SLOT_LAKE, { "ambient_gentle_lapping_water.wav" });
+LoopLayer g_lake(SLOT_LAKE, { "ambient_gentle_lapping_water.wav", AMBIENT + "waves_gentle.wav", AMBIENT + "lake_waves.wav" });
 LoopLayer g_river(SLOT_RIVER, { "ambient_river_1.wav", "ambient_river_2.wav", "ambient_river_3.wav" });
 LoopLayer g_forest(SLOT_FOREST, { "ambient_background_birds_1.wav", "ambient_background_birds_2.wav", "ambient_background_birds_3.wav", "ambient_background_birds_4.wav" });
 LoopLayer g_fields(SLOT_FIELDS, { "ambient_country_1.wav" });
@@ -502,8 +509,9 @@ LoopLayer g_rainHeavy(SLOT_RAIN_HEAVY, { AMBIENT + "rain_heavy.wav" });
 LoopLayer g_settlement(SLOT_SETTLEMENT, { "Ambient\\ambient_village.wav" });
 LoopLayer g_skylarks(SLOT_SKYLARKS, { AMBIENT + "skylarks.wav" });
 LoopLayer g_frogs(SLOT_FROGS, { AMBIENT + "frogs.wav" });
+LoopLayer g_seaStorm(SLOT_SEA_STORM, { AMBIENT + "surf_storm.wav" }); // (CC0: a stormy beach heard from further back)
 LoopLayer* const g_worldLayers[] = { &g_seaLap, &g_seaWaves, &g_seaSurf, &g_openSea, &g_lake, &g_river, &g_forest, &g_fields,
-	&g_crickets, &g_insects, &g_cicadas, &g_sand, &g_rainLight, &g_rainHeavy, &g_settlement, &g_skylarks, &g_frogs };
+	&g_crickets, &g_insects, &g_cicadas, &g_sand, &g_rainLight, &g_rainHeavy, &g_settlement, &g_skylarks, &g_frogs, &g_seaStorm };
 
 // the full tile at a place (x, z in metres), or nullptr
 const Terrain::Tile* TileAt(const Terrain* terrain, float x, float z, int* tx = nullptr, int* tz = nullptr)
@@ -900,13 +908,13 @@ bool FightNear(const Client* client, const GameChronicle* chronicle)
 
 // one-shots: when each kind may call again
 double g_nextBird = 0.0, g_nextCrow = 0.0, g_nextCrash = 0.0, g_nextCrackle = 0.0, g_nextChop = 0.0;
-double g_nextGull = 0.0, g_nextWolf = 0.0, g_nextSheep = 0.0, g_nextOwl = 0.0, g_nextWoodpecker = 0.0;
+double g_nextGull = 0.0, g_nextWolf = 0.0, g_nextSheep = 0.0, g_nextOwl = 0.0, g_nextWoodpecker = 0.0, g_nextDuck = 0.0;
 int g_bellDay = -1;
 
 void PlayAt(SoundPlayer* sp, const std::string& file, const Vector3& at, float gain, float refDist, float lowpass)
 {
 	if (g_testPrint && file.find("Ambient\\") != std::string::npos &&
-		(file.find("gull") != std::string::npos || file.find("wolf") != std::string::npos || file.find("sheep") != std::string::npos || file.find("owl_") != std::string::npos || file.find("woodpecker") != std::string::npos))
+		(file.find("gull") != std::string::npos || file.find("wolf") != std::string::npos || file.find("sheep") != std::string::npos || file.find("owl_") != std::string::npos || file.find("woodpecker") != std::string::npos || file.find("duck_") != std::string::npos))
 		printf("AMBIENCE call %s at %.0f m, gain %.2f\n", file.substr(file.rfind('\\') + 1).c_str(), std::sqrt((at - g_ear).sqlen3()), gain);
 	SoundPlayer::AmbientVoice v;
 	v.pos = at;
@@ -1010,7 +1018,9 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 		const float surf = shore * Smoothstep(1.0f, 2.5f, seaS);
 		g_seaLap.update(sp, dt, 0.9f * lap, BedVoice(BED_SEA_SHORE, muffle));
 		g_seaWaves.update(sp, dt, 1.1f * waves, BedVoice(BED_SEA_SHORE, muffle));
-		g_seaSurf.update(sp, dt, 1.4f * surf * (0.7f + 0.3f * zoomOut), BedVoice(BED_SEA_SHORE, muffle));
+		g_seaSurf.update(sp, dt, 2.3f * surf * (0.7f + 0.3f * zoomOut), BedVoice(BED_SEA_SHORE, muffle));
+		// in a gale: the storm's continuous roar under the breakers
+		g_seaStorm.update(sp, dt, 1.4f * shore * Smoothstep(2.2f, 4.0f, seaS), BedVoice(BED_SEA_SHORE, muffle));
 		// over open water: a low swell
 		SoundPlayer::AmbientVoice open = BedVoice(BED_OPEN_SEA, muffle * 0.5f);
 		open.pitch = 0.8f;
@@ -1018,7 +1028,7 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 		// waves crashing on a rough shore, one a wave's period or so
 		if (surf > 0.2f && now >= g_nextCrash) {
 			g_nextCrash = now + std::max(tp, 4.0f) * Random(0.6f, 1.3f) / std::max(0.5f, detail);
-			PlayAt(sp, AMBIENT + "wave_crash_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav",
+			PlayAt(sp, AMBIENT + "wave_crash_" + std::to_string(1 + (int)Random(0.0f, 7.999f)) + ".wav",
 				AroundBed(client, BED_SEA_SHORE), 1.2f * surf, 40.0f, muffle);
 		}
 		// a lake: lapping by its own small sea, never surf
@@ -1042,7 +1052,7 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 				const float d = std::sqrt((r.pos - g_ear).sqlen3());
 				if (d > 700.0f)
 					continue;
-				c.push_back({ (uint64_t)i, BACKGROUND + (p > 2.0f ? "ambient_river_3.wav" : "ambient_river_2.wav"), r.pos,
+				c.push_back({ (uint64_t)i, (p > 2.5f ? BACKGROUND + "ambient_river_3.wav" : AMBIENT + "rapids.wav"), r.pos,
 					std::clamp(0.5f + 0.35f * std::sqrt(p), 0.4f, 1.6f), reach, p * reach / (reach + d), std::clamp(1.04f - 0.02f * p, 0.92f, 1.04f) });
 			}
 		g_rapidVoices.choose(std::move(c));
@@ -1116,6 +1126,19 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 				const std::string file = r < 0.15f ? "gulls_1.wav" : r < 0.3f ? "gulls_2.wav" : "gull_call.wav";
 				PlayAt(sp, AMBIENT + file, AroundBed(client, sea >= lake ? BED_SEA_SHORE : BED_LAKE_SHORE) + Vector3(0, Random(8.0f, 30.0f), 0),
 					0.8f * g_wildlife, 30.0f, muffle);
+			}
+		}
+		// ducks on lakes, marshes and slow rivers by day, spring to autumn (not on ice, not in a storm)
+		if (wildlife && now >= g_nextDuck) {
+			g_nextDuck = now + Random(15.0f, 40.0f) / std::max(0.3f, detail);
+			const float pond = water ? sv.share[BED_LAKE_SHORE] + sv.share[BED_MARSH] + 0.4f * sv.share[BED_RIVER] : 0.0f;
+			const float duckSeason = season.spring + season.summer + 0.7f * season.autumn + 0.2f * season.winter;
+			if ((1.0f - night) > 0.4f && rain < 0.7f && windSpeed < 15.0f && pond > 0.1f &&
+				Random(0.0f, 1.0f) < std::min(1.0f, 1.5f * pond) * duckSeason * g_wildlife) {
+				const int bed = sv.share[BED_LAKE_SHORE] >= sv.share[BED_MARSH] ? (sv.share[BED_LAKE_SHORE] >= 0.4f * sv.share[BED_RIVER] ? BED_LAKE_SHORE : BED_RIVER) : BED_MARSH;
+				Vector3 at = AroundBed(client, bed);
+				at.y = std::max(client->terrain->getHeight(at.x, at.z), g_survey.centre[bed].y) + 0.5f; // (on the water)
+				PlayAt(sp, AMBIENT + "duck_" + std::to_string(1 + (int)Random(0.0f, 8.999f)) + ".wav", at, 0.5f, 20.0f, muffle);
 			}
 		}
 		// a woodpecker drumming in the woods by day, most in spring (its drumming season), not in rain
@@ -1255,7 +1278,7 @@ void PrintWorld()
 			printf(" %s %.2f", BED_NAMES[b], g_survey.share[b]);
 	printf("; sea state %.2f\n", g_mix.seaS);
 	printf("AMBIENCE beds:");
-	const char* names[] = { "sea lap", "sea waves", "surf", "open sea", "lake", "river", "forest birds", "country", "crickets", "insects", "cicadas", "sand", "rain light", "rain heavy", "village", "skylarks", "frogs" };
+	const char* names[] = { "sea lap", "sea waves", "surf", "open sea", "lake", "river", "forest birds", "country", "crickets", "insects", "cicadas", "sand", "rain light", "rain heavy", "village", "skylarks", "frogs", "storm surf" };
 	static_assert(std::size(names) == std::size(g_worldLayers), "a name for each bed");
 	for (size_t i = 0; i < std::size(g_worldLayers); i++)
 		if (g_worldLayers[i]->gain > 0.005f)
