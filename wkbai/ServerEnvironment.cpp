@@ -2253,11 +2253,19 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 			printf("ENVIRONMENT t=%.0f lightning hits (%s) %s %u at (%.0f, %.0f)\n", state.time, seq >= 0 ? "the scripts' strike" : "own damage", target->blueprint->name.c_str(), target->id, target->position.x, target->position.z);
 	}
 	else if (struckTree) {
-		// a tree: split and scorched (drawn charred; a storm's rain keeps it from burning)
+		// a tree: split, scorched (drawn charred) and set alight (the user, 2026-12-19: "Struck trees
+		// should also burn, with the chance of the fire to spread as usual"): a burning patch at its
+		// foot, which spreads, burns out and sets buildings alight as any other (updateFires: in a
+		// storm's rain it burns out sooner and spreads little; in the heat a wildfire)
 		state.lightningPos = struckTree->position;
 		stats.lightningTrees++;
 		if (charred.insert(struckTree->id).second)
 			charredOrder.push_back(struckTree->id);
+		const Vector3 foot = struckTree->position;
+		if (igniteAt(server, foot, 25.0f + 15.0f * Rand01())) {
+			stats.wildfires++;
+			stats.fromLightning++;
+		}
 		if (trace)
 			printf("ENVIRONMENT t=%.0f lightning hits a tree %u at (%.0f, %.0f)\n", state.time, struckTree->id, struckTree->position.x, struckTree->position.z);
 	}

@@ -330,7 +330,7 @@ struct ServerEnvironment {
 	// for the tests: what happened ("AITEST environment" lines)
 	struct Stats { int carriedSeconds = 0, carriedMost = 0, sweptAway = 0, rainedOut = 0, firesShrunk = 0, frozen = 0, thirst = 0, drowned = 0, lightningUnits = 0, lightningBuildings = 0, lightningGround = 0, lightningTrees = 0, floodedBuildings = 0; float floodDamage = 0;
 		size_t floodTiles = 0, floodedTiles = 0; int onIceMost = 0, onIceSeconds = 0, fallowHarvests = 0, fertileHarvests = 0, fertileTiles = 0;
-		int wildfires = 0, fireCells = 0, fireCellsMost = 0, fireDeaths = 0, buildingsFired = 0, fromMissiles = 0, fromBuildings = 0, spontaneous = 0;
+		int wildfires = 0, fireCells = 0, fireCellsMost = 0, fireDeaths = 0, buildingsFired = 0, fromMissiles = 0, fromBuildings = 0, spontaneous = 0, fromLightning = 0;
 		int iceHolesBroken = 0, iceFallen = 0, iceDrowned = 0, iceSwamOut = 0, iceSwimSeconds = 0;
 		// the deaths by player id: 0 frozen, 1 thirst, 2 drowned (floods and the ice), 3 fire, 4 lightning
 		std::map<uint32_t, std::array<int, 5>> deathsBy; } stats;

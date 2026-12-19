@@ -18057,6 +18057,15 @@ void Test_ClimateWeather()
 				buildings = env.stats.lightningBuildings - st0.lightningBuildings, units = env.stats.lightningUnits - st0.lightningUnits;
 			check("lightning targets", ground + trees + buildings + units == 600 && ground > 330 && ground < 590 && trees > 0 && buildings + units > 0 && buildings + units < 120,
 				"of 600: ground %d, trees %d, buildings %d, units %d", ground, trees, buildings, units);
+			// struck trees and buildings burn (the user, 2026-12-19), the fire spreading as any other
+			const int treeFires = env.stats.fromLightning - st0.fromLightning;
+			size_t burningNow = 0;
+			if (const int alias = server.gameSet->aliases.names.getIndex("Burning Buildings"); alias >= 0)
+				if (auto it = server.aliases.find(alias); it != server.aliases.end())
+					burningNow = it->second.size();
+			const size_t patches = env.firePositions().size();
+			check("lightning fires", treeFires > 0 && patches > 0 && (buildings == 0 || burningNow > 0),
+				"%d tree hits set the land alight (%zu patches burning), %zu buildings burning", treeFires, patches, burningNow);
 		}
 		// a classic game: no climate, no front, the old draw (test 27's hash holds the rest)
 		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);

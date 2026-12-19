@@ -605,6 +605,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float T = 1;
 	const float SIGMA = 0.045;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
+	float rimThrough = 0; // (the dawn and dusk rims, after the march)
 	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
 		float t = t0 + (i + jitter) * dt;
 		float3 p = ro + rd * t;
@@ -745,7 +746,31 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		s.g = min(s.g, lerp(s.g, 0.56 * (s.r + s.b), duskK));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
+		// (the rims below: how much of the low sun's light gets through the cloud where the view
+		// ray meets it; forward-scattered light gets further in than the single scattering's: a
+		// quarter of the absorption)
+		rimThrough += T * (1 - dT) * exp(-SIGMA * 0.25 * od);
 		T *= dT;
+	}
+	// At dawn and dusk the edges of the clouds towards the low sun, lit through, glow a saturated
+	// gold-orange against their dark blue-grey bodies, the strongest contrast of the day (the user,
+	// 2026-12-19: "NO orange/yellow edge lighting anywhere ... Where the clouds are thin there should
+	// be more noticeable high contrast bright orange/yellow edge light"). The edge where the view ray
+	// is only partly covered (a cloud's silhouette, its ragged base, a thin cloud), as much as the
+	// sunlight gets through there; through a broad forward lobe (g 0.5: 6 times the side's light at
+	// the sun, 3 at 30 degrees, 1 at 60), so a whole sky of clouds towards the sun has its rims, not
+	// just the ones beside the disc. (Within the march a thin edge holds too little cloud for any
+	// glow of its own to show: tried, barely a difference)
+	if (duskK > 0 && T < 0.98) {
+		const float alpha = 1 - T;
+		const float edge = sqrt(saturate(4 * alpha * (1 - alpha))); // (a wider band than the partial cover alone)
+		const float thr = sqrt(saturate(rimThrough / max(alpha, 1e-3)));
+		const float rimLobe = HenyeyGreenstein(mu, 0.5) * 12.566371;
+		// (its colour: the low sun's brightness, gold-yellow near the disc, orange further out; the
+		// sun's own tint at the horizon is a deep red that drew the rims pink, not the photos' gold)
+		const float3 gold = dot(sunTint, float3(0.3, 0.59, 0.11))
+			* lerp(float3(1.25, 0.62, 0.22), float3(1.25, 0.82, 0.34), smoothstep(0.85, 0.99, towardSun));
+		light += gold * (duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.5 * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
