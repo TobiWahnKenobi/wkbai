@@ -334,7 +334,7 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 		const float pitch = std::clamp(1.0f - d / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
 		const float crack = d < 1800.0f ? 2.6f * near * (1.0f - Smoothstep(500.0f, 1800.0f, d)) : 0.0f;
 		const float peal = std::max(0.3f, 4.5f * near);
-		const float low = 2.8f / (1.0f + d / 3000.0f);
+		const float low = 4.0f / (1.0f + d / 3000.0f);
 		const int which = d < 700.0f ? 0 : (int)Random(d < 2000.0f ? 0.0f : 1.0f, 3.999f);
 		const int variant = (int)Random(1.0f, 3.999f);
 		auto play = [&](const std::string& file, float gain, float lp) {
@@ -1054,7 +1054,7 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 		const float warm = Smoothstep(14.0f, 22.0f, temperature), hot = Smoothstep(25.0f, 31.0f, temperature);
 		const float green = sv.share[BED_FIELDS] + sv.share[BED_FOREST] * 0.6f + sv.share[BED_MARSH];
 		const float insects = wildlife ? (1.0f - night) * warm * (season.summer + 0.4f * season.spring + 0.4f * season.autumn) * quiet : 0.0f;
-		g_insects.update(sp, dt, 0.45f * insects * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
+		g_insects.update(sp, dt, 0.8f * insects * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
 		const int climate = client->environmentActive ? client->environmentSettings.climateClass : CLIMATE_CLASSIC;
 		const bool hotClimate = climate == CLIMATE_MEDITERRANEAN || climate == CLIMATE_STEPPE || climate == CLIMATE_DESERT ||
 			climate == CLIMATE_RIVER_OASIS || climate == CLIMATE_MONSOON || climate == CLIMATE_RAINFOREST;

@@ -47,6 +47,15 @@ def soft_clip(x, drive):
     return np.tanh(x / (np.abs(x).max() + 1e-12) * drive)
 
 
+def audible_bass(x, amount, drive=4.0):
+    """Bass heard on any speaker: deep sound below ~80 Hz is barely reproduced by laptops,
+    headphones or small speakers, so saturate it and add the harmonics it makes (90-400 Hz):
+    the ear hears the deep fundamental from them (the "missing fundamental")."""
+    xn = x / (np.abs(x).max() + 1e-12)
+    h = filt(filt(np.tanh(xn * drive), "highpass", 90, 2), "lowpass", 400, 2)
+    return xn + amount * h / (np.abs(h).max() + 1e-12)
+
+
 def outdoor_tail(rng, x, seconds, mix, cutoff):
     # the echo off hills and forest: noise decaying, darker than the source
     n = int(seconds * SR)
@@ -85,23 +94,26 @@ def thunder_crack(seed):
         gate = 0.35 + 0.65 * gate ** 1.5
         tear[m] += rng.standard_normal(m.sum()) * env * gate * (1.0 if k == 0 else rng.uniform(0.5, 0.85))
     tear = filt(filt(tear, "highpass", 120, 2), "lowpass", 3800, 2)
-    x += 1.0 * tear / (np.abs(tear).max() + 1e-12)
+    tear = soft_clip(tear, 2.5)  # (its peaks tamed on their own, so they don't set the level)
+    x += 0.75 * tear
     # body of the crash: mid noise under the tear, slower
     env = np.where(t >= t0, np.exp(-(t - t0) / 0.9), 0.0) * np.clip((t - t0) / 0.03, 0, 1)
     body = filt(filt(rng.standard_normal(n), "lowpass", 900), "highpass", 60, 2) * env
-    x += 0.7 * body / (np.abs(body).max() + 1e-12)
-    # the boom: swells over ~0.25 s, then rolls for seconds; a falling sub tone in it
+    x += 0.6 * body / (np.abs(body).max() + 1e-12)
+    # the boom: swells over ~0.25 s, then rolls for seconds; a falling deep tone in it. Weighted
+    # to 50-150 Hz (heard), not below 50 (felt only on big speakers), with its harmonics added
     tb = t0 + 0.05
     swell = np.clip((t - tb) / 0.25, 0, 1) ** 1.5
-    env = swell * np.where(t >= tb, np.exp(-np.maximum(t - tb - 0.25, 0) / 1.6), 0.0)
-    low = filt(brown(rng, n), "lowpass", 220) * env
-    x += 1.3 * low / (np.abs(low).max() + 1e-12)
-    f = 60.0 * np.exp(-t / 1.2) + 30.0
+    env = swell * np.where(t >= tb, np.exp(-np.maximum(t - tb - 0.25, 0) / 1.8), 0.0)
+    low = filt(filt(brown(rng, n), "lowpass", 180), "highpass", 40, 2)
+    low = low * (1 + 0.5 * periodic_mod(rng, n, 2.0, 7.0)) * env  # (rumbling, not a steady hum)
+    f = 75.0 * np.exp(-t / 1.2) + 40.0
     ph = 2 * np.pi * np.cumsum(f) / SR
-    env = np.clip((t - tb) / 0.12, 0, 1) * np.where(t >= tb, np.exp(-np.maximum(t - tb, 0) / 0.9), 0.0)
-    x += 0.8 * np.sin(ph) * env
+    env = np.clip((t - tb) / 0.08, 0, 1) * np.where(t >= tb, np.exp(-np.maximum(t - tb, 0) / 1.0), 0.0)
+    low = low / (np.abs(low).max() + 1e-12) + 0.7 * np.sin(ph) * env
+    x += 2.2 * audible_bass(low, 0.9, 5.0)
     x = outdoor_tail(rng, x, 4.0, 0.5, 1200)
-    x = soft_clip(x, 1.8)
+    x = soft_clip(x, 2.2)
     x *= np.clip((t[-1] - t) / 0.6, 0, 1)  # (no click at the end)
     return x
 
@@ -111,7 +123,8 @@ def thunder_low(seed, seconds=11.0):
     rng = np.random.default_rng(seed)
     n = int(seconds * SR)
     t = np.arange(n) / SR
-    x = filt(filt(brown(rng, n), "lowpass", 120), "highpass", 30, 2)
+    x = filt(filt(brown(rng, n), "lowpass", 160), "highpass", 38, 2)
+    x *= 1 + 0.5 * periodic_mod(rng, n, 1.5, 6.0)  # (grumbling, not a steady hum)
     env = np.zeros(n)
     for k in range(rng.integers(5, 8)):
         c = rng.uniform(0.2, seconds * 0.65) if k else 0.25
@@ -119,8 +132,8 @@ def thunder_low(seed, seconds=11.0):
         a = rng.uniform(0.5, 1.0) * np.exp(-c / (seconds * 0.4))
         env += a * np.exp(-0.5 * ((t - c) / w) ** 2)
     env *= np.clip(t / 0.03, 0, 1) * np.clip((t[-1] - t) / 1.0, 0, 1)
-    x = x * env
-    return soft_clip(x, 1.6)
+    x = audible_bass(x * env, 1.0, 5.0)
+    return soft_clip(x, 2.0)
 
 
 # ---- waterfalls ------------------------------------------------------------------------------
@@ -243,23 +256,77 @@ def surf_heavy(seed, seconds=24.0):
     return soft_clip(x, 1.4)
 
 
-def wave_crash(seed):
-    """One wave breaking on rocks or a beach: a swelling roar, the crash, the foam fizzing out."""
+def wave_crash(seed, kind):
+    """One wave breaking, four kinds clearly unlike each other:
+
+    plunge: a big breaker; a long swelling roar, a deep heavy boom, foam washing out for seconds.
+    slap:   a small wave on rocks; little warning, a sharp bright smack and spray, over quickly.
+    double: a wave breaking twice, a smaller break and a bigger one after it.
+    drag:   a spilling wave on shingle; a rolling roar with no single crash, then the backwash
+            dragging the pebbles, a rattle of clicks fading."""
     rng = np.random.default_rng(seed)
-    n = int(5.0 * SR)
+    secs = {"plunge": 7.0, "slap": 3.5, "double": 6.0, "drag": 7.0}[kind]
+    n = int(secs * SR)
     t = np.arange(n) / SR
-    tc = rng.uniform(0.5, 0.8)
-    swell = np.clip(t / tc, 0, 1) ** 3 * (t < tc)
-    body = filt(filt(rng.standard_normal(n), "lowpass", 900), "highpass", 40, 2)
-    x = 0.5 * body / np.abs(body).max() * swell
-    env = np.where(t >= tc, np.exp(-(t - tc) / rng.uniform(0.5, 0.9)), 0.0) * np.clip((t - tc) / 0.03, 0, 1)
-    crash = filt(rng.standard_normal(n), "lowpass", 7000)
-    x += 1.0 * crash / np.abs(crash).max() * env
-    low = filt(brown(rng, n), "lowpass", 150) * env
-    x += 0.7 * low / np.abs(low).max()
-    env = np.where(t >= tc + 0.2, np.exp(-(t - tc - 0.2) / 1.4), 0.0) * np.clip((t - tc - 0.2) / 0.3, 0, 1)
-    fizz = filt(rng.standard_normal(n), "highpass", 2500) + droplets(rng, n, 120, 2500, 6000)
-    x += 0.35 * fizz / np.abs(fizz).max() * env
+    x = np.zeros(n)
+
+    def crash_at(tc, size, attack, decay, dark, boom):
+        env = np.where(t >= tc, np.exp(-(t - tc) / decay), 0.0) * np.clip((t - tc) / attack, 0, 1)
+        c = filt(filt(rng.standard_normal(n), "lowpass", dark), "highpass", 80, 2)
+        out = size * c / np.abs(c).max() * env
+        if boom:
+            lo = filt(filt(brown(rng, n), "lowpass", 160), "highpass", 35, 2) * env
+            out += boom * size * lo / np.abs(lo).max()
+        return out
+
+    def swell(t0, t1, level, dark=700):
+        b = filt(filt(rng.standard_normal(n), "lowpass", dark), "highpass", 50, 2)
+        e = np.clip((t - t0) / (t1 - t0), 0, 1) ** 3 * (t < t1 + 0.05)
+        return level * b / np.abs(b).max() * e
+
+    def foam(t0, decay, level, lo=2500, hi=6000, rate=120):
+        e = np.where(t >= t0, np.exp(-(t - t0) / decay), 0.0) * np.clip((t - t0) / 0.3, 0, 1)
+        f = filt(rng.standard_normal(n), "highpass", lo) + droplets(rng, n, rate, lo, hi)
+        return level * f / np.abs(f).max() * e
+
+    if kind == "plunge":
+        tc = 1.4
+        x += swell(0.0, tc, 0.55, 500)
+        x += crash_at(tc, 1.0, 0.06, 1.1, 2500, 1.3)
+        x += foam(tc + 0.4, 2.2, 0.3, 1800, 5000, 90)
+    elif kind == "slap":
+        tc = 0.35
+        x += swell(0.05, tc, 0.2, 1500)
+        x += crash_at(tc, 1.0, 0.004, 0.22, 11000, 0.25)
+        x += foam(tc + 0.05, 0.8, 0.45, 3500, 9000, 400)  # spray falling back
+        x = filt(x, "highpass", 150, 2)
+    elif kind == "double":
+        t1, t2 = 0.8, 1.75
+        x += swell(0.0, t1, 0.35, 800)
+        x += crash_at(t1, 0.55, 0.03, 0.45, 5000, 0.5)
+        x += crash_at(t2, 1.0, 0.03, 0.9, 6500, 0.9)
+        x += foam(t2 + 0.3, 1.6, 0.35)
+    else:  # drag
+        # the roar rising and rolling without a single crash
+        tc = 1.0
+        e = np.clip(t / tc, 0, 1) ** 2 * np.where(t > tc, np.exp(-(t - tc) / 1.0), 1.0)
+        r = filt(filt(rng.standard_normal(n), "lowpass", 3500), "highpass", 60, 2)
+        r *= 1 + 0.5 * filt(rng.standard_normal(n), "lowpass", 6, 2) / 0.05  # (rolling, uneven)
+        x += 0.8 * r / np.abs(r).max() * e
+        # the backwash: pebbles clicking and rattling as the water draws back, thinning out
+        tb = 2.2
+        clicks = np.zeros(n)
+        k = int(rng.uniform(500, 700))
+        at = tb + rng.exponential(0.9, k)
+        for a in at[at < secs - 0.3]:
+            i = int(a * SR)
+            ln = int(rng.uniform(0.002, 0.006) * SR)
+            fr = rng.uniform(1500, 5000)
+            tt = np.arange(ln) / SR
+            clicks[i:i + ln] += np.sin(2 * np.pi * fr * tt) * np.exp(-tt / (ln / SR / 3)) * rng.uniform(0.2, 1.0)
+        hiss = filt(rng.standard_normal(n), "bandpass", [1500, 7000], 2)
+        e2 = np.where(t >= tb, np.exp(-(t - tb) / 1.4), 0.0) * np.clip((t - tb) / 0.4, 0, 1)
+        x += 0.5 * clicks / np.abs(clicks).max() + 0.25 * hiss / np.abs(hiss).max() * e2
     x *= np.clip((t[-1] - t) / 0.3, 0, 1)
     return soft_clip(x, 1.3)
 
@@ -308,22 +375,55 @@ def crickets(seed, seconds=12.0):
     return x
 
 
-def insects_summer(seed, seconds=12.0):
-    """A summer meadow's hum by day: many small insects buzzing, rising and fading."""
+def insects_summer(seed, seconds=16.0):
+    """A summer meadow by day: grasshoppers rasping in the grass, each its own rhythm and pauses,
+    a fly or bee now and then buzzing past, a faint shimmer of far ones. Nothing steady and low:
+    a constant drone of low tones is a road or a machine, not insects. Seamless."""
     rng = np.random.default_rng(seed)
     n = int(seconds * SR)
     t = np.arange(n) / SR
     x = np.zeros(n)
-    for _ in range(9):
-        f0 = round(rng.uniform(170, 420) * seconds) / seconds
-        vib = round(rng.uniform(3, 8) * seconds) / seconds
-        ph = 2 * np.pi * np.cumsum(f0 * (1 + 0.02 * np.sin(2 * np.pi * vib * t + rng.uniform(0, 6)))) / SR
-        tone = sum(np.sin(k * ph) / k for k in range(1, 7))
-        x += tone * (0.5 + 0.5 * periodic_mod(rng, n, 0.08, 0.4)).clip(0) ** 2 * rng.uniform(0.3, 1.0)
-    x = filt(x, "lowpass", 3000)
-    bed = periodic_noise(rng, n, lambda f: ((f > 150) & (f < 2000)).astype(float))
-    x = x / np.abs(x).max() + 0.25 * bed / np.abs(bed).max()
-    return x
+
+    def put(sig, at):  # add wrapped round (a seamless loop)
+        idx = (at + np.arange(len(sig))) % n
+        np.add.at(x, idx, sig)
+
+    # grasshoppers: bursts of high rasping noise ("tsk-tsk-tsk"), each a pulse train, then a pause
+    for _ in range(6):
+        centre = rng.uniform(5500, 10000)
+        pulse_rate = rng.uniform(8, 22)          # rasps a second in a burst
+        level = rng.uniform(0.25, 1.0)
+        at = rng.uniform(0, seconds)
+        while at < seconds * 2:
+            burst = rng.uniform(0.6, 2.5)
+            m = int(burst * SR)
+            tt = np.arange(m) / SR
+            rasp = (0.5 - 0.5 * np.cos(2 * np.pi * pulse_rate * tt)) ** 3
+            noise = filt(rng.standard_normal(m), "bandpass", [centre * 0.7, min(centre * 1.35, 20000)], 2)
+            env = np.clip(tt / 0.15, 0, 1) * np.clip((burst - tt) / 0.2, 0, 1)
+            put(noise * rasp * env * level, int(at * SR))
+            at += burst + rng.uniform(1.0, 5.0)
+            if at > seconds:
+                break
+    # flies and bees passing: a rough buzz (wing beat 150-250 Hz, heard by its harmonics),
+    # rising and falling in pitch as it comes and goes, swelling and fading
+    for _ in range(4):
+        dur = rng.uniform(1.2, 3.0)
+        m = int(dur * SR)
+        tt = np.arange(m) / SR
+        f0 = rng.uniform(150, 260) * (1 + 0.06 * np.tanh((dur / 2 - tt) * 3))  # (the Doppler)
+        f0 *= 1 + 0.03 * np.sin(2 * np.pi * rng.uniform(4, 9) * tt)
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        saw = sum(np.sin(k * ph) / k for k in range(1, 30))
+        saw *= 1 + 0.4 * rng.standard_normal(m).clip(-2, 2) * 0.3           # (rough, not a pure tone)
+        buzz = filt(filt(saw, "highpass", 450, 2), "lowpass", 5000, 2)
+        env = np.exp(-0.5 * ((tt - dur / 2) / (dur / 5)) ** 2)
+        put(buzz * env * rng.uniform(0.15, 0.35), int(rng.uniform(0, seconds) * SR))
+    x = x / (np.abs(x).max() + 1e-12)
+    shimmer = periodic_noise(rng, n, lambda f: np.exp(-0.5 * (np.log(f / 7000.0) / 0.25) ** 2))
+    shimmer *= 0.6 + 0.4 * periodic_mod(rng, n, 0.1, 0.5)
+    x += 0.12 * shimmer / np.abs(shimmer).max()
+    return filt(x, "highpass", 400, 2)
 
 
 def cicadas(seed, seconds=10.0):
@@ -362,8 +462,8 @@ if __name__ == "__main__":
     save("waterfall_roar.wav", waterfall_roar(300), peak=0.95)
     save("waterfall_light.wav", waterfall_light(400), peak=0.95)
     save("surf_heavy.wav", surf_heavy(500), peak=0.92)
-    for i in range(4):
-        save(f"wave_crash_{i + 1}.wav", wave_crash(510 + i))
+    for i, kind in enumerate(["plunge", "slap", "double", "drag"]):
+        save(f"wave_crash_{i + 1}.wav", wave_crash(510 + i, kind))
     save("rain_light.wav", rain(600, False), peak=0.85)
     save("rain_heavy.wav", rain(601, True), peak=0.9)
     save("crickets.wav", crickets(700), peak=0.8)
