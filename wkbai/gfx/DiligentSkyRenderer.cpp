@@ -522,9 +522,9 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	}
 	float3 d = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.3) / DETAIL_PERIOD, max(detailLod, 0)).rgb;
 	float hf = d.r * 0.625 + d.g * 0.25 + d.b * 0.125;
-	// (0.4, gone 4 mips out: soft, blurred billows beside the references' crisp cauliflower edges,
-	// the user's of 2026-12-17; now cut a little deeper and kept further out, no samples more)
-	float erosion = 0.5 * saturate(2.4 - detailLod * 0.45) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
+	// (the deeper cut of 2026-12-17 left out with the puff and the edge cut above: together they
+	// cut the edges hard and broke thin cloud into white flecks)
+	float erosion = 0.4 * saturate(2 - detailLod * 0.5) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
 	if (detailLevel >= 2 && detailLod < 3.5) {
 		// High: a finer octave of billows (about 40 units) on the cumulus' tops and a storm tower's
 		// sides, and the tops' cauliflower relief cut a little deeper
@@ -539,11 +539,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		}
 	}
 	hf = lerp(1 - hf, hf, saturate(h * 3));
-	float e = saturate(Remap(c, hf * erosion, 1, 0, 1));
-	// a cumulus' edge firm: its thin fringe thinner, the body denser just inside it (a sharp
-	// outline instead of a wide soft ramp); sheets as they were
-	e = lerp(e, smoothstep(0, 0.6, e), 0.5 * (1 - stratus));
-	return max(e - edgeCut, 0) * 1.6 * cWeather.z * puff;
+	return max(saturate(Remap(c, hf * erosion, 1, 0, 1)) - edgeCut, 0) * 1.6 * cWeather.z * puff;
 }
 
 float HenyeyGreenstein(float mu, float g)
@@ -991,7 +987,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// sun's own tint at the horizon is a deep red that drew the rims pink, not the photos' gold; yellower since the HDR look, whose highlights go towards white: the orange had gone peach-pink there)
 		const float3 gold = dot(sunTint, float3(0.3, 0.59, 0.11))
 			* lerp(float3(1.2, 0.74, 0.26), float3(1.15, 0.95, 0.5), smoothstep(0.85, 0.99, towardSun));
-		light += gold * (duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2 * duskSun * cWeather.w);
+		// (rolled off softly towards the gold's own brightness: near the sun the lobe drove small
+		// thin clouds and sharp edges to white outlines and flecks)
+		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
+		rim = rim / (1 + rim);
+		light += gold * (rim * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
