@@ -68,6 +68,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "interface/QuickStartMenu.h"
 #include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
@@ -17030,6 +17031,94 @@ void Test_LongGame()
 	fflush(stdout);
 }
 
+// The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
+// AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
+// the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
+// send refused by name. "GSFILES <check> <0|1>" and "GSFILES all <0|1>"
+void Test_GameSetFiles()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GSFILES %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::vector<std::pair<std::string, std::string>> files;
+	{
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		size_t largest = 0, total = 0;
+		std::string largestName;
+		for (const auto& [name, text] : server.gameSet->aiGeneralFiles) {
+			files.emplace_back(name, text);
+			total += text.size();
+			if (text.size() > largest) { largest = text.size(); largestName = name; }
+		}
+		printf("GSFILES the game set read %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		// the folder, as the lobby sends it before a game (QuickStartMenu::sendGameSetFiles)
+		if (files.empty())
+			if (std::unique_ptr<std::vector<std::string>> names(ListFiles("Warrior Kings Game Set\\AI Generals")); names)
+				for (const std::string& n : *names)
+					if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {
+						char* data = nullptr;
+						int size = 0;
+						LoadFile(("Warrior Kings Game Set\\AI Generals\\" + n).c_str(), &data, &size, 1);
+						files.emplace_back(n, std::string(data, size));
+						free(data);
+						total += size;
+						if ((size_t)size > largest) { largest = size; largestName = n; }
+					}
+		printf("GSFILES the folder: %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		const std::string save = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai gsfiles.sav");
+		std::error_code ec;
+		std::filesystem::create_directories(PathFromUtf8(save).parent_path(), ec);
+		server.saveGame(save.c_str());
+		const Server::SaveParts parts = Server::ReadSaveParts("Save_Games\\wkbai gsfiles.sav");
+		size_t saveLargest = 0;
+		const auto generals = Server::ReadGeneralFiles(parts.generals);
+		for (const auto& [name, text] : generals)
+			saveLargest = std::max(saveLargest, text.size());
+		printf("GSFILES a save's generals: %zu files, the largest %zu bytes\n", generals.size(), saveLargest);
+	}
+	// (the original game set has none there: the folder holds the AI General Editor's own, in the
+	// user's saved\; a stock install sends nothing, an edited general a few kB)
+	std::string big;
+	for (int i = 0; big.size() < 100000; i++)
+		big += "// line " + std::to_string(i) + " of a long AI General file\n";
+	files.emplace_back("wkbai big general.gsf", big);
+	std::vector<std::string> refused;
+	std::vector<NetPacket> packets = QuickStartMenu::GameSetFilePackets(files, &refused);
+	check("nothing refused", refused.empty());
+	size_t largestPacket = 0;
+	for (const NetPacket& p : packets)
+		largestPacket = std::max(largestPacket, p.data.size());
+	printf("GSFILES %zu packets, the largest %zu bytes\n", packets.size(), largestPacket);
+	{
+		Client client(true);
+		NetLocalBuffer a, b;
+		NetLocalLink host(&a, &b), guest(&b, &a);
+		client.serverLink = &guest;
+		for (const NetPacket& p : packets)
+			host.send(p);
+		g_gameSetFolderOverrides.clear();
+		client.tick();
+		const auto it = g_gameSetFolderOverrides.find("Warrior Kings Game Set\\AI Generals");
+		bool whole = it != g_gameSetFolderOverrides.end() && it->second.size() == files.size();
+		if (whole)
+			for (const auto& [name, text] : files) {
+				auto f = it->second.find(name);
+				whole = whole && f != it->second.end() && f->second == text;
+			}
+		check("every file whole at the client, the 100 kB one too", whole);
+		g_gameSetFolderOverrides.clear();
+	}
+	refused.clear();
+	QuickStartMenu::GameSetFilePackets({ { "too large.gsf", std::string(255 * QuickStartMenu::GAME_SET_FILE_PART + 1, 'x') }, { "small.gsf", "x" } }, &refused);
+	check("a file too large to send refused by name", refused.size() == 1 && refused[0] == "too large.gsf");
+	printf("GSFILES all %d\n", (int)all);
+	fflush(stdout);
+}
+
 // A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
 // start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
 void Test_ReplayFuzz()
@@ -19282,6 +19371,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
+{Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
 
@@ -19315,6 +19405,7 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "LongGame", Test_LongGame },
+		{ "GameSetFiles", Test_GameSetFiles },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
