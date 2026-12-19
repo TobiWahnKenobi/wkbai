@@ -7,7 +7,7 @@
 //   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1,
 //                                          maxModMB 1, maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
-//   wkbai-relay-probe <port> gamesperaddress   a relay with no key and connectionsPerAddress 2
+//   wkbai-relay-probe <port> gamesperaddress peersperaddress   a relay with no key and connectionsPerAddress 2
 //   wkbai-relay-probe <port> totalmemory   a relay with no key, connectionsPerAddress 64, maxTotalMB 3,
 //                                          maxMapMB 2, hostReturnSeconds 0
 //   wkbai-relay-probe <port> fuzz          a relay with no key, connectionsPerAddress 200, maxGames 4095
@@ -934,6 +934,47 @@ std::string GamesPerAddress()
 	return std::string();
 }
 
+// a packet of 4 MB from one not a host: let go within 1.5 s, as soon as ENet holds its first parts (ENet keeps
+// a packet whole from its first part: up to 64 MB a connection); the relay serves on
+std::string LargePacket()
+{
+	Client big;
+	if (!Connect(big))
+		return "no connection";
+	Send(big, Head(TO_RELAY, 'v') + std::string(4 << 20, 'x'));
+	for (int i = 0; i < 150 && !big.gone; i++)
+		Pump(10);
+	const bool dropped = big.gone;
+	Leave(big);
+	if (!dropped)
+		return "a spectator's 4 MB packet: still connected after 1.5 s (refused only once all of it came: 3 s later)";
+	Client s;
+	std::string why;
+	Watch(s, "nosuchgame", "Probe", &why);
+	Leave(s);
+	return why.find("No such game") == 0 ? std::string() : "after the large packet, a spectator got \"" + why + "\"";
+}
+
+// connections from one address in ENet itself (connectionsPerAddress 2 here: the relay takes 3,
+// refuses the 4th in its words, ENet takes 5): the 6th not connected; once they leave, one is
+std::string PeersPerAddress()
+{
+	Client c[6];
+	int connected = 0;
+	for (Client& one : c)
+		connected += Connect(one) ? 1 : 0;
+	const bool sixth = c[5].connected;
+	for (Client& one : c)
+		Leave(one);
+	if (sixth || connected != 5)
+		return std::to_string(connected) + " of 6 connections from one address connected, not 5";
+	Pump(1000);
+	Client later;
+	const bool again = Connect(later);
+	Leave(later);
+	return again ? std::string() : "no connection once the others left";
+}
+
 // all games together, maxTotalMB (3 here, maps 2): at 7/8 of it a new game is refused; a map
 // past it not kept (its spectator told the relay had no room); play past it ends the game that
 // keeps the most of its play (each game's limits alone were 38 GB at 50 games)
@@ -1381,7 +1422,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 fuzz gamesperaddress totalmemory)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket fuzz gamesperaddress peersperaddress totalmemory)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1412,7 +1453,8 @@ int main(int argc, char** argv)
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
 		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
-		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory },
+		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket },
+		{ "peersperaddress", PeersPerAddress },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {
