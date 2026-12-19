@@ -422,7 +422,11 @@ void drawWindow(IRenderer* gfx)
 	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(110, 78, 44, 255));
 	ImGui::PushFont(Font(F_BODY), Font(F_BODY) ? Font(F_BODY)->LegacySize : 0.0f);
 	const std::string title = Lib().ui("windowTitle") + "###wkbaiHelp";
-	if (ImGui::Begin(title.c_str(), &s_open, ImGuiWindowFlags_NoCollapse)) {
+	const bool shown = ImGui::Begin(title.c_str(), &s_open, ImGuiWindowFlags_NoCollapse);
+	// over the in-game menu's layer and any window brought to the front this frame (Help::Frame
+	// runs last): it had opened behind the options and the game menu (play test 13)
+	ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+	if (shown) {
 		s_helpHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 		s_helpFocused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
 		// the bar: back, forward, start, search, language
@@ -698,6 +702,7 @@ void Help::Frame(IRenderer* gfx)
 	if (now < s_noteUntil) {
 		ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.12f), ImGuiCond_Always, ImVec2(0.5f, 0));
 		ImGui::Begin("##helpnote", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing);
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 		ImGui::TextUnformatted(s_note.c_str());
 		ImGui::End();
 	}

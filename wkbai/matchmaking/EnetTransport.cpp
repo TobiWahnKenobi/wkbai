@@ -8,7 +8,19 @@
 #include <algorithm>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <random>
+
+namespace {
+	// ENet started (on Windows, Winsock) before the first socket, whoever opens it: a guest or a
+	// relay's connection made before the matchmaking's start (Matchmaking::init) failed at once,
+	// or worked only once something else had started Winsock
+	void EnsureEnet()
+	{
+		static std::once_flag once;
+		std::call_once(once, [] { enet_initialize(); });
+	}
+}
 
 namespace EnetRaw {
 	const char QUERY[7] = { '\xFF', 'W', 'K', 'B', 'A', 'I', '?' };
@@ -168,6 +180,7 @@ bool EnetHostTransport::open(const std::string& bind, uint16_t port)
 {
 	if (enet)
 		return true;
+	EnsureEnet();
 	ENetAddress address;
 	address.host = ENET_HOST_ANY;
 	address.port = port;
@@ -234,6 +247,7 @@ void EnetHostTransport::poll(std::vector<Event>& events)
 EnetGuestConnection::EnetGuestConnection(const std::vector<std::string>& addresses, const std::string& bind)
 {
 	startTime = SDL_GetTicks();
+	EnsureEnet();
 	ENetAddress local;
 	local.host = ENET_HOST_ANY;
 	local.port = 0;

@@ -287,9 +287,40 @@ struct ServerEnvironment {
 	void resolveClimate(Server& server);
 	// the climate of the map a server has loaded: its tiles and trees measured at a latitude, the
 	// class worked out (climateSetting CLIMATE_AUTO) or the one named adjusted by them
-	static ClimateProfile MapClimate(Server& server, float latitude, int climateSetting);
+	static ClimateProfile MapClimate(Server& server, float latitude, int climateSetting, bool warmCurrent = false);
 	// a climate put in place now (the map editor's preview): its calendar on the settings, sent
 	void setClimate(Server& server, const ClimateProfile& p);
+	// ---- scripted weather, wind and climate (for campaign triggers to come: a unit's death, a
+	// building's fall, a timer; the debug panel and the tests use the same) ----
+	// The server's, deterministic (no random numbers drawn), saved ("scripted" line), sent to the
+	// clients as any change. They need the seasons (the weather) or the wind on; a script's wind
+	// switches the wind on if it was off.
+	//  - scriptWeather: that weather (an EnvWeather) from now for `seconds` (0 or less: until
+	//    released), then the climate's chain (or the classic draw) goes on from it; a front's
+	//    turn and gust of the wind as if it had come by itself
+	//  - scriptWind: the wind from that bearing (degrees clockwise from north; below 0: as it
+	//    blows) at that speed (m/s; below 0: as the weather has it) for `seconds` (0: until
+	//    released); the speed eases there as any change of weather's does
+	//  - scriptRelease: the weather, the wind or both back to the climate's
+	//  - scriptSetting: any EnvironmentSettings::apply name (and the debug panel's "hour",
+	//    "season", "weather"); "climate", "latitude" and "warmCurrent" work the climate out again
+	//  - scriptClimate: a number of the climate worked out: "pace", "windiness", "windFrom",
+	//    "meanC" (a season's, 0-3, or all with season -1), "fronts", "maxC", "rainFlood",
+	//    "snowmeltM", "annualRiseM", "weight:<weather key>" (Climate.cpp's keys: "heavy rain",
+	//    "gale" ...; a season's or all); false: no climate (classic) or no such number
+	void scriptWeather(Server& server, int weather, float seconds);
+	void scriptWind(Server& server, float fromDeg, float speed, float seconds);
+	void scriptRelease(Server& server, bool weather, bool wind);
+	bool scriptSetting(Server& server, const std::string& name, float value);
+	bool scriptClimate(Server& server, const std::string& field, int season, float value);
+	bool weatherScripted(float now) const { return scriptWeatherUntil > now; }
+	// when the spell of weather now ends (game time; the tests' log of spells)
+	float weatherEndsAt() const { return weatherEnds; }
+	bool windScripted(float now) const { return scriptWindUntil > now; }
+	// the wind's climate now (the prevailing way this season, the windiness, a front's turn and
+	// gusts easing out, a script's wind): what updateWind passes WindTarget (tests)
+	WindClimate windClimate(float now) const;
+
 	// the farmland the annual flood covered (river oasis): its harvest x1.25 for a year after
 	// ("the black land"); 1 elsewhere and without a climate
 	float harvestFactor(const Vector3& pos) const;
@@ -308,6 +339,9 @@ struct ServerEnvironment {
 	// tests ("environmentForce": { "weather": <EnvWeather>, "waterRise": <m> }): that weather
 	// always, the water's level heading there; -1 / a NaN: none
 	int forceWeather = -1;
+	// tests (the weather log's "before"): a climate's weather as before its dynamics (the classic
+	// draw on its weights, no chain, no pace, the kind of precipitation as drawn, the wind classic)
+	bool legacyWeather = false;
 	float forceWaterRise = -1000.0f;
 	bool forceWaterRiseNow = false; // (the forced level at once, not risen to)
 	float forceSnowCover = -1.0f, forceIce = -1.0f; // test runs: held (below 0: not)
@@ -370,7 +404,8 @@ private:
 	struct Exposure { float cold = 0.0f, heat = 0.0f; };
 	std::map<uint32_t, Exposure> exposure;
 	// the land tiles near water that can flood: playable tile index, the water's level, the ground's
-	struct FloodTile { int tile; float water, ground; };
+	// (scale: the share of the rise it takes, FloodRiseScale)
+	struct FloodTile { int tile; float water, ground, scale; };
 	std::vector<FloodTile> floodTiles;
 	// the water too deep to wade (MovementController::isTerrainBlocked): who is on it when the
 	// ice breaks goes under
@@ -379,6 +414,8 @@ private:
 	int gridW = 0, gridH = 0;
 	std::vector<uint8_t> deepGrid;
 	std::vector<int> floodIndex;
+	// each playable tile's share of the rise (FloodRiseScale: none at the open sea), empty before prepareFloods
+	std::vector<float> riseScale;
 	std::vector<ShelterSpot> shelters;
 	void countDeath(ServerGameObject* unit, int cause);
 	bool floodPrepared = false;
@@ -402,6 +439,8 @@ private:
 	std::set<uint32_t> charred;
 	std::vector<uint32_t> charredOrder; // the same, in the order they burned
 	size_t charredSent = 0;
+	// how many of charredOrder came with a saved game (sent as burned before, not burning now)
+	size_t charredOld = 0;
 	void sendCharred(Server& server, NetLink* only);
 	// the burning and snowed-on buildings (by id; saved, "roof" lines): the strength their fire
 	// had at most while the weather was on it (0: not burning), the share of the snow cover a fire
@@ -446,6 +485,18 @@ private:
 	bool igniteAt(Server& server, const Vector3& pos, float life, int gen = 0);
 	float fuelAt(Server& server, const Vector3& pos);
 	void pickWeather(Server& server, float now);
+	// with a climate: the next weather from the chain (Climate.h ClimateWeatherChain), its kind of
+	// precipitation by the temperature, the spell's length by the climate's pace
+	void pickClimateWeather(Server& server, float now);
+	// a season's weight of a weather (with a climate: of its chain state, snow with the rain ...)
+	float seasonWeight(int season, int weather) const;
+	// a change of weather's front: the wind turned and gusting from now, easing out (fronts: the
+	// kick, saved "front" line)
+	void frontFor(int before, int after, float now);
+	float frontAt = -1.0f, frontVeer = 0.0f, frontGust = 1.0f, frontGusty = 1.0f;
+	// the scripts' weather and wind (below 0: none; 1e30: until released)
+	int scriptWeatherKind = -1;
+	float scriptWeatherUntil = -1.0f, scriptWindFrom = -1.0f, scriptWindSpeed = -1.0f, scriptWindUntil = -1.0f;
 	// a thunderstorm's strike (near: the building nearest that spot, the tests' hook)
 	void strikeLightning(Server& server, const Vector3* near = nullptr);
 	void applyExposure(Server& server);

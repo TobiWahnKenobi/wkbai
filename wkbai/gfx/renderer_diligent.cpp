@@ -8,6 +8,7 @@
 // on first use; every pipeline shares one resource signature, so each texture has its own
 // shader resource binding that works with all of them.
 
+#include "AirFog.h"
 #include "renderer_diligent.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
@@ -153,6 +154,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog; // playable area width and depth, edge fog start and opaque distance outside it
@@ -161,6 +164,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 float3 FogTintDir(float3 d)
@@ -178,8 +186,8 @@ float3 FogTintDir(float3 d)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
 		float disc = smoothstep(0.99985, 0.99996, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
@@ -196,27 +204,50 @@ float3 FogTint(float3 worldPos)
 // fog follows the signed distance to the playable area's border (negative inside; the larger of x
 // and z, so that it follows the square band of the map's edge): it may start inside the playable
 // area and is opaque before the map mesh ends.
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
+// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
+// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
+// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
+// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
+// clipping as before. (wkbai's own curve, no outside code.)
+float LookCurve(float m, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
+}
+
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 struct VS_OUTPUT
@@ -326,6 +357,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog;
@@ -334,6 +367,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
@@ -355,8 +393,8 @@ float3 FogTintDir(float3 d)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
 		float disc = smoothstep(0.99985, 0.99996, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
@@ -380,20 +418,7 @@ Texture2D<float> sceneDepth;
 Texture2D bandTexture;
 SamplerState bandSampler;
 
-float FogAmount(float3 worldPos, float distanceToCamera)
-{
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
-}
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 struct DECAL_OUTPUT
 {
@@ -453,6 +478,73 @@ float4 PS_Decal(DECAL_OUTPUT input) : SV_Target
 	return c;
 }
 )---";
+
+// The eye's adaptation (RenderSettings::eyeAdaptation, with the HDR look): the scene's exposure
+// (FogBuffer's Grade.x) times this, which follows the frame's measured brightness
+// (DiligentPostProcess::sceneLuminance, the mean of the log of its graded luma over the whole
+// frame) towards EYE_KEY over a second and a half, within 0.85 to 1.15 (a narrow range: the grade
+// and the day's light stay the look's own), and never brighter than the highlights allow: with
+// more than 3% of the frame near white the exposure may rise less, with 20% it goes down to
+// 0.85, whatever the mean says (a low view over dark grass or a forest under a bright cloudy sky
+// had been raised and blew the sky out white: play test 18, item L2), by day only: none with the true sun under 10 degrees, all of it
+// over 20, so dawn, dusk and the night keep the physical sky's own adaptation (AtmExposure)
+// and the night's grade. A dark rainy day comes up a little, a glaring noon goes down a little.
+static float g_eyeExposure = 1.0f;
+// the HDR look's filmic contrast (FogBuffer's HdrContrast, LookCurve): RenderSettings::filmicContrast
+// by day (none under 10 degrees of sun, all over 20) and by the scene's light: full with the
+// measured mean luma (unexposed) over 0.30, none under 0.17, following it like the eye's
+// adaptation (at a steep slope a heavy rain's dim scene had been crushed, its forest near black;
+// a clear noon measures about 0.35, heavy rain 0.16)
+static float g_lookDay = 1.0f, g_lookLight = 1.0f;
+
+static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostProcess* post, bool postEffects)
+{
+	const RenderSettings& rs = g_renderSettings;
+	const EnvironmentView& ev = g_environment;
+	static const float EYE_KEY = g_settings.value<float>("eyeAdaptationKey", 0.33f);
+	static const bool log = g_settings.value<bool>("eyeAdaptationLog", false); // (test runs)
+	auto smooth = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+	const float day = ev.active ? smooth(0.17f, 0.34f, ev.sun.sunTrue.y) : 1.0f;
+	const bool on = rs.hdrLook && postEffects;
+	s.look[0] = on ? 1.0f : 0.0f;
+	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
+	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
+	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
+	s.look[2] = 0.0f; // (the filmic contrast is LookCurve's now, in the scene's shaders)
+	s.measureLuminance = on; // (the eye's adaptation and the filmic contrast's light level)
+	static float target = 1.0f, logged = 0.0f, lightTarget = 1.0f;
+	static auto last = std::chrono::steady_clock::now();
+	const auto now = std::chrono::steady_clock::now();
+	const float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.25f);
+	last = now;
+	float logMean = 0.0f, hot = 0.0f;
+	if (post && post->sceneLuminance(logMean, hot)) {
+		// (graded with the exposure of a few frames ago, about this one: it changes slowly)
+		const float base = logMean - std::log(g_eyeExposure);
+		// (the highlights' limit: from 1.15 with 3% near white to 0.85 with 20%)
+		const float hotLimit = std::log(1.15f) + (std::log(0.85f) - std::log(1.15f)) * smooth(0.03f, 0.20f, hot);
+		const float want = std::clamp(std::min(std::log(EYE_KEY) - base, hotLimit), std::log(0.85f), std::log(1.15f));
+		target = rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
+		// (the filmic contrast less where much of the frame is near white: its steeper middle pushed
+		// a bright cloudy sky further into the shoulder)
+		lightTarget = smooth(0.17f, 0.30f, std::exp(base)) * (1.0f - 0.6f * smooth(0.05f, 0.30f, hot));
+		logged += dt;
+		if (log && logged > 1.0f) {
+			logged = 0.0f;
+			printf("Eye adaptation: mean luma %.3f (unexposed %.3f), near white %.3f, day %.2f, target %.3f, now %.3f, contrast light %.2f\n",
+				std::exp(logMean), std::exp(base), hot, day, target, g_eyeExposure, g_lookLight);
+		}
+	}
+	if (!s.measureLuminance) {
+		target = 1.0f;
+		lightTarget = 1.0f;
+	}
+	const float k = 1.0f - std::exp(-dt / 1.5f);
+	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
+	g_lookLight += (lightTarget - g_lookLight) * k;
+	g_lookDay = day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f);
+	s.look[3] = rs.hdrLook ? g_lookDay : 0.0f; // (the composite undoes and redoes the same curve)
+}
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)
 {
@@ -1267,6 +1359,8 @@ struct DiligentRenderer : DiligentGfx
 				}
 			}
 		}
+		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
+		UpdateEyeAdaptation(s, post.get(), postEffects);
 		if (!postEffects) {
 			s.ssao = s.bloom = false;
 			s.motionBlur = 0.0f;
@@ -1494,18 +1588,26 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] = 1e9f;
 			cc[5] = 2e9f;
 		}
-		// wkbai's weather: fog nearer (Environment.h; 1 without)
-		if (!g_renderSettings.fogOff && g_environment.fogDistance < 1.0f) {
+		// The air's fog (AirFog.h, EnvironmentView::Air): the haze and the weather's fog by their
+		// extinction through height layers; the original's linear fog then only a guard over the
+		// last stretch before the far clip, so nothing is cut off unfogged. Not with the user's own
+		// fog distances or the fog off, nor without wkbai's weather (as before then).
+		const bool air = g_environment.air.on && g_renderSettings.airFog && !g_renderSettings.fogCustom && !g_renderSettings.fogOff;
+		if (air)
+			cc[4] = fogEnd * 0.85f;
+		// wkbai's weather: fog nearer (Environment.h; 1 without; with the air its extinction instead)
+		if (!air && !g_renderSettings.fogOff && g_environment.fogDistance < 1.0f) {
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
 		}
-		cc[6] = cc[7] = 0.0f;
+		cc[6] = g_renderSettings.hdrLook ? 1.0f : 0.0f; // HdrLook (LookColour)
+		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
 		cc[10] = fogCamera.z;
 		cc[11] = 1.0f;
 		// (wkbai's day and night: darker and paler at night, Environment.h; 1 without)
-		cc[12] = g_renderSettings.exposure * g_environment.exposure;
+		cc[12] = g_renderSettings.exposure * g_environment.exposure * g_eyeExposure;
 		cc[13] = g_renderSettings.brightness;
 		cc[14] = g_renderSettings.contrast;
 		cc[15] = g_renderSettings.saturation * g_environment.saturation;
@@ -1534,6 +1636,18 @@ struct DiligentRenderer : DiligentGfx
 		cc[374] = sun.z;
 		// (w: the far land's ground pictures, RenderSettings::farLandTextures)
 		cc[375] = g_renderSettings.farLandTextures ? 1.0f : 0.0f;
+		// the air (AirFog.h's AirHaze, AirInfo)
+		const auto& a = g_environment.air;
+		cc[376] = air ? a.hazeBeta : 0.0f;
+		cc[377] = 1.0f / std::max(a.hazeHeight, 10.0f);
+		cc[378] = air ? a.lowBeta : 0.0f;
+		cc[379] = 1.0f / std::max(a.lowHeight, 1.0f);
+		cc[380] = air ? 1.0f : 0.0f;
+		cc[381] = farGround[3] != 0.0f ? farGround[0] : 0.0f; // the layers' base: the far ground's level (the sea), else 0
+		// (how much of the air is the weather's veil, rain, snow or fog, not the clear sky's haze the
+		// physical sky has itself: the sky's gaps behind the far clouds veiled by that much, FarClouds)
+		cc[382] = air ? std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f) : 0.0f;
+		cc[383] = 0.0f;
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
 	}
 
@@ -1705,7 +1819,7 @@ struct DiligentRenderer : DiligentGfx
 			ferr("Diligent: could not create the resource signature.");
 
 		transformBuffer = createBuffer("Transform", 64, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
-		fogBuffer = createBuffer("Fog", 1504, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
+		fogBuffer = createBuffer("Fog", 1536, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
 		vertexRing.capacity = 2 << 20;
 		vertexRing.buf = createBuffer("Vertex stream", vertexRing.capacity, BIND_VERTEX_BUFFER, USAGE_DYNAMIC);
 		indexRing.capacity = 512 << 10;

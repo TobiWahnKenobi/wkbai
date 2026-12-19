@@ -423,7 +423,8 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::narrate(const GameChron
 	if (weatherKnown) {
 		static const std::vector<std::vector<std::string>> byWeather = {
 			{ "clear" }, { "cloudy" }, { "rain" }, { "heavyrain", "rain" }, { "storm", "rain" }, { "fog" },
-			{ "snow" }, { "blizzard", "snow" }, { "heat" }, { "drought", "heat" } };
+			{ "snow" }, { "blizzard", "snow" }, { "heat" }, { "drought", "heat" },
+			{ "showers", "rain" }, { "sleet", "snow", "rain" }, { "gale", "storm" } };
 		if (night && e.weather == WEATHER_CLEAR)
 			t.tags.push_back("clearnight");
 		if (night && (e.weather == WEATHER_HEATWAVE || e.weather == WEATHER_DROUGHT))

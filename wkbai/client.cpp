@@ -253,7 +253,8 @@ void Client::tick()
 			// the spectator relay: its challenge (the password's proof answers it), its welcome
 			if (type == NETCLIMSG_RELAY) {
 				const char kind = packet.data.size() > 1 ? packet.data[1] : 0;
-				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES) {
+				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES && !relayWelcomed && !relayAnswered) {
+					relayAnswered = true;
 					const std::string nonce = packet.data.substr(2, Relay::NONCE_BYTES);
 					const std::string salt = Relay::FromHex(packet.data.c_str() + 2 + Relay::NONCE_BYTES);
 					std::string proof(Relay::PROOF_BYTES, '\0');
@@ -331,6 +332,13 @@ void Client::tick()
 					lockstepFile = packet.data.substr(2);
 				continue;
 			}
+			// the spectator relay, which anyone may run: only what a relay sends (its lobby text,
+			// a refusal, the AI General files, the map), not the host's game messages (an object
+			// of a blueprint this computer lacks, a terrain file the relay names, ...); the game
+			// itself comes in lockstep, to this computer's own server
+			if (relayLink && serverLink == relayLink && type != NETCLIMSG_TEST && type != NETCLIMSG_JOIN_REFUSED && type != NETCLIMSG_GAME_SET_FILE
+				&& type != NETCLIMSG_MAP_OFFER && type != NETCLIMSG_MAP_FILE)
+				continue;
 			++dbgNumMessagesPerTick;
 
 			switch (type) {
@@ -1379,11 +1387,22 @@ void Client::tick()
 				break;
 			}
 			case NETCLIMSG_CHARRED_TREES: {
-				if (br.readUint8())
+				// (1: all of them anew, to a client joining; 2: more of those, or the ones of a saved
+				// game, burned before; 0: new ones, burning now)
+				const uint8_t kind = br.readUint8();
+				if (kind == 1) {
 					charredTrees.clear();
+					treeBurnStart.clear();
+				}
 				const uint8_t n = br.readUint8();
-				for (uint8_t i = 0; i < n; i++)
-					charredTrees.insert(br.readUint32());
+				for (uint8_t i = 0; i < n; i++) {
+					const uint32_t id = br.readUint32();
+					if (charredTrees.insert(id).second && kind == 0) {
+						treeBurnStart[id] = timeManager.currentTime;
+						if (ClientGameObject* o = findObject(id))
+							o->markForest();
+					}
+				}
 				break;
 			}
 			case NETCLIMSG_ICE_HOLES: {
@@ -1546,6 +1565,13 @@ void Client::writeHostModFile(const std::string& index, const std::string& path,
 	if (rel.find("..") != std::string::npos || rel.empty() || rel[0] == '/' || rel.find(':') != std::string::npos
 		|| index.empty() || index.find_first_not_of("0123456789") != std::string::npos)
 		return;
+	// (4 GB in all, the most a relay keeps of a host's mods (maxModMB): no more of a host, or a
+	// relay anyone may run, filling this computer's disk)
+	if (hostModBytes + data.size() > (4096ull << 20)) {
+		printf("Client: the host's mod file %s left out: over 4 GB of the host's mods\n", rel.c_str());
+		return;
+	}
+	hostModBytes += data.size();
 	const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
 	std::error_code ec;
 	std::filesystem::create_directories(file.parent_path(), ec);
@@ -1561,10 +1587,15 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	j["name"] = name.substr(0, 72);
 	relayGame = game;
 	relayWelcomed = false;
+	relayAnswered = false;
+	relayLink = serverLink;
+	hostModBytes = 0;
 	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
 
 void Client::sendLobbyHello(const std::string& name, const std::string& password) {
+	relayLink = nullptr;
+	hostModBytes = 0;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
 	packet.writeStringZ(name.substr(0, 100));
 	if (!password.empty())

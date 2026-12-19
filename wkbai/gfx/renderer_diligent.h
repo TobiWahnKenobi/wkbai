@@ -218,6 +218,11 @@ struct DiligentGfx : IRenderer
 		static constexpr int MAX_GI_LIGHTS = 2048, GI_LIGHT_CELLS = 32, GI_CELL_SLOTS = 32;
 		Diligent::RefCntAutoPtr<Diligent::IBuffer> giLights, giLightGrid;
 		int giLightCount = 0; // this frame's
+		// the lights' own square (UpdateCloudBuffer; the shaders' LightRegion): around the point
+		// the camera looks at, wide enough for the night light distance and the lights' reach,
+		// snapped to its cells (the grid is built again only when it steps or the lights change);
+		// lightFade: that point (x, z), where the lights begin to fade and where they are gone
+		float lightOrigin[2] = {}, lightExtent = GI_EXTENT, lightFade[4] = {};
 		// the map is drawn again every GI_REFRESH_LOW / _HIGH frames (the light changes slowly),
 		// and at once when its square moves or the mode changes (giRefresh: this frame);
 		// giMapOrigin: where the map in giRadiance lies (the shaders' GIRegion)

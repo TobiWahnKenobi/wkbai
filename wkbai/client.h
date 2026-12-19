@@ -138,6 +138,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	void writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data);
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;
+	// the link to the relay (sendRelayHello; none on a host's): until the game starts on this
+	// computer's own server, only the relay's packets are read from it. Its challenge answered
+	// (once: each answer is a password hash of 64 MB and a tenth of a second)
+	NetLink* relayLink = nullptr;
+	bool relayAnswered = false;
+	uint64_t hostModBytes = 0; // (written under HostMods this session: writeHostModFile)
 	void sendRelayHello(const std::string& game, const std::string& name);
 	// the host's map regions (NETCLIMSG_HOST_DATA), counted up with each that arrives; the parts
 	// of the ones arriving
@@ -183,6 +189,10 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	std::string chronicleParts;
 	// the trees and bushes a wildfire burned (their ids): drawn charred, bare of leaves
 	std::set<uint32_t> charredTrees;
+	// those a fire reached while this client watched (not the ones of a save or a game joined): the
+	// game time it did, for their burning (ClientInterface: the tree burns, chars while burning,
+	// then the fire dies down); dropped when it has
+	std::unordered_map<uint32_t, float> treeBurnStart;
 	// the burning buildings' fires the weather is putting out (NETCLIMSG_FIRE_SHARES): id, the
 	// share left (0..1); the flames drawn that much smaller (FireFx::SetShares)
 	std::unordered_map<uint32_t, float> fireShares;

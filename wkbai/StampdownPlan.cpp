@@ -829,9 +829,12 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 	}
 
 	// CREATE_GATEHOUSE_WHEN_AUTOWALLING (Manor, towns): a gatehouse in place of four straight wall
-	// pieces in the middle of the side the building's door faces (the model's +z, turned with the
-	// building; the Manor's door faces its palisade's opening on 4 Peaks), so that the ring has a
-	// way out. That the original takes the door's side is from playing it, not traced.
+	// pieces in the middle of the side behind the building (the model's -z, turned with the
+	// building), so that the ring has a way out. Measured on the original's 2 Player 4 Peaks: both
+	// Manors (yaw 0 and pi) stand in the middle of their rings with the Stockade Gatehouse 25 m
+	// behind them, at the model's -z (2.4 m aside). This took the +z side until the user's play
+	// test 16 ("Why is the gate on the wrong side of the manor??"). Where the original picks the
+	// side is not traced.
 	// A gatehouse the city grew over is laid again in the new run of wall nearest to where it
 	// stood, so that the ring keeps its way out (not traced either).
 	const CommonGameObject* lostGate = nullptr;
@@ -851,7 +854,7 @@ StampdownPlan StampdownPlan::getStampdownPlan(
 			bpWall = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Stockade Foundation");
 			bpGate = gameSet->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, "Stockade Gatehouse Foundation");
 		}
-		const Vector3 door(dm::sin(orientation.y), 0, dm::cos(orientation.y));
+		const Vector3 door(-dm::sin(orientation.y), 0, -dm::cos(orientation.y)); // (the gate's way: behind)
 		// the new straight pieces by side (their angle and the line they stand on), then split
 		// into unbroken runs: where the city grew, a side's new pieces can be several runs
 		std::map<std::pair<int, int>, std::vector<size_t>> lines;

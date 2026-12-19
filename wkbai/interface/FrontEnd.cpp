@@ -1310,7 +1310,22 @@ void FrontEnd::frame(Place place)
 	impl->place = place;
 	impl->lastFrameTicks = SDL_GetTicks();
 	// The main menu is the background; the in-game menu covers the game and its HUD
-	impl->drawList = place == Place::MAIN_MENU ? ImGui::GetBackgroundDrawList() : ImGui::GetForegroundDrawList();
+	// The in-game menu is drawn in a window of its own, brought to the front each frame, not on
+	// ImGui's foreground list: that list lies over every window, so the help window and its
+	// right-click menu opened behind the options and the game menu (play test 13). It takes no
+	// input (the menu reads the mouse itself; isMouseOverOtherUi stays true only over real windows).
+	if (place == Place::MAIN_MENU)
+		impl->drawList = ImGui::GetBackgroundDrawList();
+	else {
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(vp->Pos);
+		ImGui::SetNextWindowSize(vp->Size);
+		ImGui::Begin("##menulayer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground
+			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus);
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+		impl->drawList = ImGui::GetWindowDrawList();
+		ImGui::End();
+	}
 	impl->nextWindowAreas.clear();
 	impl->nextModalWindow = false;
 	impl->call("FE_Frame", place == Place::IN_GAME ? "game" : "menu");

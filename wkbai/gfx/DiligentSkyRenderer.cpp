@@ -9,6 +9,7 @@
 // the horizon it is all fog. Here the cube is looked up per pixel with the same projection, and
 // the fog follows the rows' values, interpolated in between as the original's vertex fog is.
 
+#include "AirFog.h"
 #include "DiligentSkyRenderer.h"
 #include "ShaderCache.h"
 #include <chrono>
@@ -22,11 +23,14 @@
 #include "../file.h"
 #include "../util/util.h"
 #include "../Environment.h"
+#include "../settings.h"
+#include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <string>
 #include <vector>
+#include <future>
 
 using namespace Diligent;
 
@@ -45,6 +49,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade; // exposure, brightness, contrast, saturation
 	float4 EdgeFog;
@@ -57,12 +63,28 @@ cbuffer FogBuffer
 	float4 FarLand;   // its land's colour (0-1), the air's length over it (world units)
 	float4 FarArea;   // the playable area's width and depth, how far outside it the near ring ends, the far clip
 	float4 FarSun;    // the sun's direction (unit)
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
 // dawn and dusk the physical sky's own horizon there, warm and bright towards the low sun,
 // dimmer away from it, instead of the haze's one grey all round, dimmed with the night's ambient
 // (the sun set in smog, the play test of 2026-11-09); FogColor by day
+// No sky, haze or cloud colour greener than it is red or blue: the dawn's orange band mixed
+// with its blue above went olive-green, the clouds and the horizon green at sunrise (the user's
+// play test 18, L6: "Sunrise clouds look green in the distance", "Horizon also has a greenish
+// tint now"); teal and yellow pass as they are
+// (its brightness kept: the green taken off given back to all three alike, so a yellow-to-blue
+// blend passes through a pale near-white as a real sky's; cut alone, the blend went red and
+// violet, a dark band between the yellow and the blue, the user's play test 18: "Why is there a
+// red band in the sky? Separating yellow from blue?")
+float3 NoGreen(float3 c)
+{
+	const float excess = max(c.g - max(c.r, c.b), 0);
+	return c + float3(0.59, -0.41, 0.59) * excess;
+}
+
 float3 FogTintDir(float3 d)
 {
 	if (FogSun.w == 0 || dot(d, d) < 1e-10)
@@ -78,8 +100,8 @@ float3 FogTintDir(float3 d)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
 		float disc = smoothstep(0.99985, 0.99996, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
@@ -136,7 +158,8 @@ float3 FarGroundColour(float3 rd, float t)
 		float3 tint = FogSunColour.rgb / max(max(FogSunColour.r, FogSunColour.g), max(FogSunColour.b, 1e-3));
 		float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, FarSunPath(-rd, l)) * smoothstep(-0.01, 0.05, l.y);
 		c = lerp(body, hz, fresnel);
-		sFarGroundGlint = glint * (dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1);
+		float3 gt = dot(FogSunColour.rgb, FogSunColour.rgb) > 1e-6 ? tint : 1;
+		sFarGroundGlint = gt * glint / (1 + glint * saturate(1 - min(gt.g, gt.b)) * 1.5); // (golden, as GlintColour)
 	}
 	else {
 		c = FarLand.rgb * (hz * 0.45 + saturate(l.y) * 0.55 * saturate(l.y * 6)); // (as dark as the rings' land under ShadeTerrain)
@@ -144,6 +167,10 @@ float3 FarGroundColour(float3 rd, float t)
 	}
 	// (the glint through the air's depth as through the fog: a quarter of it taken)
 	float air = 1 - exp(-t / max(FarLand.w, 1));
+	// with the air's fog (AirFog.h) at least its haze over that length: a humid or rainy day's far
+	// land gone in it, a clear day's horizon line as it was
+	if (AirInfo.x != 0)
+		air = 1 - (1 - air) * exp(-AirDepth(FogCamera.xyz, FogCamera.xyz + rd * min(t, 1e7), min(t, 1e7)));
 	sFarGroundGlint *= 1 - 0.25 * air;
 	return lerp(c, hz, air) + sFarGroundGlint;
 }
@@ -167,11 +194,47 @@ float FarGroundShare(float3 world)
 }
 
 
+// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
+// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
+// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
+// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
+// clipping as before. (wkbai's own curve, no outside code.)
+float LookCurve(float m, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
+}
+
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 cbuffer SkyBuffer
@@ -200,6 +263,10 @@ cbuffer SkyBuffer
 	// and the water per tile over the map (ShadowEnvironment::giAlbedo, cloudWater): their corner
 	// x, z, 1 / width, 1 / depth in world units
 	float4 SkyGround;
+	// the air's aerosol (EnvironmentView::Air, AtmAir): x its Mie against the model's own, y 1 /
+	// its scale height (km); SkyAirExt: its extinction per channel against its scattering
+	float4 SkyAir;
+	float4 SkyAirExt;
 };
 Texture2D cloudGround;        // the terrain's colour from above, mips (the GI's albedo map)
 Texture2D<float> cloudWaterTex; // how much of a tile is under water, mips
@@ -331,6 +398,14 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	float h = saturate((p.y - cShape.z) / cShape.w);
 	// the coverage (CloudCover, as the ground shadows')
 	const float stratus = cWeather.x, storm = cWeather.y;
+	// fair-weather cumulus denser than a sheet or a storm's deck: a crisp edge (clear to opaque
+	// within a few units) and bright tops over shaded bases; at the old density a cumulus a few
+	// kilometres off was a soft grey blob (the user's play test 18 of 17.9, 2026-12-15: "clouds
+	// are too uniformly grey ... so little structure", beside a photo of crisp cumulus)
+	const float puff = lerp(1, 2.2, (1 - stratus) * (1 - saturate(storm * 2)));
+	// (and their thin fringe cut away: denser alone, the fringe went opaque too and a third of the
+	// sky's cumulus grew to an overcast)
+	const float edgeCut = 0.07 * (puff - 1);
 	// High: the map's 2D fields (the cover, the storm cells, the tops) looked up a
 	// little aside, by an offset that changes with the height, more higher up: the 2D cover alone,
 	// the same all up the layer, made the clouds' sides straight walls, seen from below as
@@ -432,11 +507,21 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	if (detailLevel >= 1 && c > 0)
 		c *= lerp(cRegion, 1, stormCore);
 	if (!detail || c <= 0)
-		return c * 1.6 * cWeather.z;
+		return max(c - edgeCut, 0) * 1.6 * cWeather.z * puff;
 	float detailLod = log2(footprint * 32 / DETAIL_PERIOD);
+	if (detailLevel >= 4 && detailLod < 4.5) {
+		// Ultra: the erosion's lookup swirled (after Schneider 2015's curl-noise distortion; here
+		// the shape noise's octave differences at about 900 units, not a divergence-free field:
+		// one sample instead of a curl texture), most at the base: the bases and the edges torn
+		// and curled by the wind instead of the Worley cells' round pits
+		float4 w = cloudShape.SampleLevel(cloud3DSampler, q / 900 + float3(0.53, 0.29, 0.71), max(log2(footprint * 64 / 900), 0) + 1);
+		float3 swirl = float3(w.g - w.b, w.b - w.a, w.a - w.g);
+		q += swirl * (lerp(140, 50, saturate(h * 1.5)) * saturate(4.5 - detailLod));
+	}
 	float3 d = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.3) / DETAIL_PERIOD, max(detailLod, 0)).rgb;
 	float hf = d.r * 0.625 + d.g * 0.25 + d.b * 0.125;
-	float erosion = 0.4 * saturate(2 - detailLod * 0.5) * (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
+	float erosion = 0.4 * saturate(2 - detailLod * 0.5) *
+		 (1 - 0.6 * stratus) * (1 + 1.5 * dissolve); // (a melting tower's edges frayed into wisps)
 	if (detailLevel >= 2 && detailLod < 3.5) {
 		// High: a finer octave of billows (about 40 units) on the cumulus' tops and a storm tower's
 		// sides, and the tops' cauliflower relief cut a little deeper
@@ -451,7 +536,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		}
 	}
 	hf = lerp(1 - hf, hf, saturate(h * 3));
-	return saturate(Remap(c, hf * erosion, 1, 0, 1)) * 1.6 * cWeather.z;
+	return max(saturate(Remap(c, hf * erosion, 1, 0, 1)) - edgeCut, 0) * 1.6 * cWeather.z * puff;
 }
 
 float HenyeyGreenstein(float mu, float g)
@@ -483,6 +568,68 @@ float3 DuskTint(float3 sun, float lift)
 	return lerp(float3(1, 1, 1), tint * 1.5, dusk);
 }
 
+// the light's cone samples' offsets (MarchClouds, Ultra): six directions spread around the
+// sphere, about unit length (flipped per pixel: the cone's turn)
+static const float3 CONE[7] = {
+	float3(0.62, -0.31, 0.72), float3(-0.55, 0.68, 0.48), float3(0.08, 0.83, -0.55),
+	float3(-0.71, -0.45, -0.54), float3(0.84, 0.36, -0.40), float3(-0.22, -0.77, 0.60), float3(0, 0, 0)
+};
+
+// The clouds beyond the march (past its 9000 units: the lowest few degrees of the sky) and the
+// far ones it fades out: the cover map where the view meets the layer's middle, one sample of
+// it at the pixel's footprint there, the clouds' sunlit flanks and greyer bases over the haze,
+// their contrast and the gaps of sky between them lost in the air with the distance. Returns the
+// colour over the sky (premultiplied) and how much of the sky it leaves, at a haze's share
+// (hazeCover). It had been the haze alone, one colour all along the horizon under any sky: a
+// flat grey strip below the clouds (the user's play test 18 of 17.9, 2026-12-14: "Why is it
+// still so completely uniformly grey?"). CloudAt first.
+float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
+{
+	float y = max(rd.y, 0.0015);
+	float t = max(cShape.z + cShape.w * 0.5 - ro.y, 50) / y;
+	float2 xz = ro.xz + rd.xz * t;
+	// (a quarter-size pixel's footprint across the view: along it, stretched by the grazing
+	// view, the mip went to the whole map's mean, one value all along the horizon; the temporal
+	// anti-aliasing smooths the rest)
+	float lod = log2(max(t * 0.004 * CloudScale.x * 256, 1));
+	float cc = CloudCover(xz, lod);
+	float3 sun = normalize(CloudLightDir.xyz);
+	float2 h = rd.xz, sh = sun.xz;
+	float toward = dot(h, h) > 1e-8 && dot(sh, sh) > 1e-8 ? saturate(dot(normalize(h), normalize(sh)) * 0.5 + 0.5) : 0.5;
+	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
+	// seen from far off, more of a cloud's lit side than of its base: brighter than the haze, more
+	// so towards the sun; the thick parts' bases a little greyer
+	// (a shaded side and a lit side, each its own colour: the sun's orange added onto the dawn
+	// haze's blue had mixed to olive, the far clouds and the horizon green at sunrise, the user's
+	// play test 18, L6: "Horizon also has a greenish tint"; the shade the haze's grey-blue, the lit
+	// side the sun's own hue, by its share towards the sun)
+	const float3 lw = float3(0.3, 0.59, 0.11);
+	const float hazeL = dot(haze, lw), sunL = dot(sunLight, lw);
+	const float3 shadeC = lerp(hazeL.xxx, haze, 0.5);
+	const float3 sunHue = sunLight / max(sunL, 1e-4);
+	const float litL = hazeL * 1.1 + sunL * (0.1 + 0.15 * toward);
+	const float sunShare = saturate(sunL * (0.1 + 0.15 * toward) / max(litL, 1e-4) * 2.5);
+	float3 lit = lerp(shadeC / max(hazeL, 1e-4), sunHue, sunShare) * litL;
+	float3 cloud = lerp(shadeC * 0.72, lit, 0.6 - 0.25 * cc * cWeather.y);
+	// the air over them: the clouds' relief and the sky's gaps fade with the distance
+	float contrast = exp(-t / 60000);
+	// and with the air's fog (AirFog.h) its depth to them as well: in rain or a humid haze the far
+	// clouds go into the same haze as the far land under them (the far mountains had stood out
+	// paler than the dark deck behind them in rain, the weather matrix of 2026-12-15)
+	const float airT = AirInfo.x != 0 ? exp(-AirDepth(ro, ro + rd * min(t, 1e6), min(t, 1e6))) : 1;
+	contrast *= airT;
+	float3 c = lerp(haze, cloud, saturate(cc * 1.3) * contrast);
+	float a = hazeCover * lerp(1, saturate(cc * 1.5), contrast);
+	// (and the sky's gaps behind them veiled by the same air: the clear blue had shown through
+	// a snowfall's veiled clouds, the weather matrix of 2026-12-15)
+	// (by the weather's share of the air alone, AirInfo.z: the clear sky's own haze is in the
+	// physical sky already)
+	const float veil = (1 - airT) * AirInfo.z;
+	c = (c * a + haze * (1 - a) * veil) / max(a + (1 - a) * veil, 1e-4);
+	a = a + (1 - a) * veil;
+	return float4(c * a, 1 - a);
+}
+
 // skyThere: the physical sky's colour along the view (PS_Clouds; 0 without it)
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 {
@@ -498,17 +645,25 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		top = max(top, CloudStorm.z + CloudStorm.w * StormStage().x);
 	}
 	CloudAt(ro.xz);
-	if (ro.y > base)
-		return float4(0, 0, 0, 1); // above the base (zoomed out): the shadows only
+	// The camera in the layer (zoomed out): the clouds above it still drawn, those at its height
+	// and below it left out (faded out over the 40 units over it: inside), the haze at the horizon
+	// by the share of the layer still above it (above), so the sky clears smoothly as the camera
+	// rises through the layer, clear over its top. It had been all of the layer gone at once as
+	// the camera passed the base (the user's play test 18 of 17.9, 2026-12-09: "When I scroll up
+	// at one point the clouds suddenly vanish completely"), the sky clear and the sun blazing
+	// over the falling rain (at 09:22 in heavy rain, its base 195 units up: "Extremely bright
+	// sun here"). The clouds are drawn into the sky's pixels alone (tClouds): never over the map
+	const bool inside = ro.y > base;
+	const float above = inside ? saturate((top - ro.y) / max(top - base, 1)) : 1;
 	// beyond the march (at the horizon): the haze the far clouds fade into, as much as the sky is
 	// cloudy (a storm as an overcast), so the clouds blend into the horizon without a line
-	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15);
-	const float4 beyond = float4(FogTintDir(rd) * hazeCover, 1 - hazeCover);
-	if (rd.y <= 0.002)
+	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15) * above;
+	const float4 beyond = FarClouds(ro, rd, FogTintDir(rd), hazeCover);
+	if (rd.y <= 0.002 || above <= 0)
 		return beyond;
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
 	// towers show to their anvils towards the horizon
-	float t0 = (base - ro.y) / rd.y, t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
+	float t0 = max((base - ro.y) / rd.y, 0), t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
 	if (t1 <= t0 || t0 > 9000)
 		return beyond;
 	// Low: a quarter of the size, Medium: half, High and Ultra: the full size
@@ -554,6 +709,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// a cumulus' silver lining (a hot white blot overhead)
 	const float sheetiness = cWeather.x;
 	phase = lerp(phase, 1, 0.75 * sheetiness);
+	// Ultra: two more scattering octaves (Wrenninge, "Oz: The Great and Volumetric", 2013, as in
+	// Hillaire 2016 sec. 5.6): each sees half the extinction, half the energy and half the phase's
+	// anisotropy: the sides brighter and softer, the dense cores less grey
+	float phase2 = 1, phase3 = 1;
+	if (dl >= 4) {
+		phase2 = lerp(lerp(HenyeyGreenstein(mu, -0.1), HenyeyGreenstein(mu, 0.3), 0.25) * 12.566371, 1, 0.75 * sheetiness);
+		phase3 = lerp(lerp(HenyeyGreenstein(mu, -0.05), HenyeyGreenstein(mu, 0.15), 0.25) * 12.566371, 1, 0.75 * sheetiness);
+	}
 	float towardSun = saturate(mu * 0.5 + 0.5);
 	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012); // (at dawn and dusk)
 	// at dawn and dusk the sky's light is weak beside the sun's on the clouds: their lit sides glow,
@@ -569,7 +732,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// their sky light's tint, of mean brightness 1, a little more saturated; the sunlight on them
 	// pinker (its red against the sky's blue), less of it scattered many times; the haze the far
 	// ones go into tinted the same (below)
-	const float away = SkyRight.w != 0 && FogSun.w > 0 ? duskK * smoothstep(0.62, 0.25, towardSun) : 0; // (the half of the sky away from it)
+	// (not under a storm, a full overcast, rain or snow: the clear sky's colour there is not the
+	// light on them; a thunderstorm's cumulonimbus at dawn had gone a saturated blue overhead and
+	// green towards the twilight's cyan, the user's play test 18 of 17.9, 2026-12-15: "Why are
+	// the cumulonimbus green?", "Or extremely blue?")
+	const float clearSky = 1 - saturate(max(max(cWeather.y * 1.5, (cShape.x - 0.6) / 0.3), AirInfo.x != 0 ? AirInfo.z * 2 : 0));
+	const float away = SkyRight.w != 0 && FogSun.w > 0 ? duskK * smoothstep(0.62, 0.25, towardSun) * clearSky : 0; // (the half of the sky away from it)
 	float3 awaySky = 1;
 	float3 sunTintAway = sunTint;
 	if (away > 0) {
@@ -577,15 +745,27 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// twilight blue higher up; else the haze's horizon there towards the sky's colour above)
 		awaySky = dot(skyThere, 1) > 1e-5 ? skyThere : lerp(FogTintDir(float3(rd.x, 0, rd.z)), CloudSkyUp.rgb, saturate(rd.y * 2.5));
 		awaySky = clamp(awaySky / max(dot(awaySky, float3(0.3, 0.59, 0.11)), 1e-3), 0, 2.2);
-		awaySky = lerp(dot(awaySky, float3(0.3, 0.59, 0.11)).xxx, awaySky, 1.6); // (more saturated)
+		// (less saturated, not more: the dawn sky's teal there had turned the clouds opposite the sun
+		// green and pink, the user's play test 18, L6: "Sunrise clouds look green in the distance")
+		awaySky = lerp(dot(awaySky, float3(0.3, 0.59, 0.11)).xxx, awaySky, 0.6);
 		sunTintAway = lerp(sunTint, dot(sunTint, float3(0.3, 0.59, 0.11)) * float3(1.2, 0.66, 0.9), away * 0.85);
 	}
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
-	[loop] for (int i = 0; i < steps && T > 0.02; i++) {
-		float t = t0 + (i + jitter) * dt;
+	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
+	// erosion (which only takes density away: it finds every cloud the full step would), until it
+	// finds cloud, then a step back and the full steps from there; six empty full steps in a row
+	// and it goes coarse again
+	// (the cone's turn: a sign per axis by the pixel's jitter, eight orientations)
+	const float3 coneFlip = float3(jitter < 0.5 ? 1 : -1, frac(jitter * 2) < 0.5 ? 1 : -1, frac(jitter * 4) < 0.5 ? 1 : -1);
+	bool coarse = dl >= 4;
+	int empty = 0;
+	float tNext = t0 + jitter * dt;
+	const int MAX_ITER = steps + (steps >> 2) + 8; // (each step back costs one)
+	[loop] for (int i = 0; i < MAX_ITER && tNext < t1 && T > 0.02; i++) {
+		float t = tNext;
 		float3 p = ro + rd * t;
 		// the noise's mip level by the pixel's footprint there (the detail layer's texels per
 		// unit), so the distant clouds don't alias
@@ -599,9 +779,26 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			if (SkyStarY.w >= 2)
 				cWarp = CloudWarp(p.xz, saturate((p.y - cShape.z) / cShape.w), lod);
 		}
-		float dens = CloudDensity(p, lod, footprint, true);
-		if (dens <= 0.002)
+		if (coarse) {
+			if (CloudDensity(p, lod, footprint, false) <= 0.002) {
+				tNext = t + 2 * dt;
+				continue;
+			}
+			coarse = false;
+			empty = 0;
+			tNext = max(t - dt, t0 + jitter * dt); // (the full step after the last empty coarse one)
 			continue;
+		}
+		tNext = t + dt;
+		float dens = CloudDensity(p, lod, footprint, true);
+		if (inside)
+			dens *= saturate((p.y - ro.y) / 40); // (none at the camera's height, all from 40 units over it)
+		if (dens <= 0.002) {
+			if (dl >= 4 && ++empty >= 6)
+				coarse = true;
+			continue;
+		}
+		empty = 0;
 		// (the light's samples only within the layer: above its highest top or below its lowest base
 		// (the ragged base reaches 15 units under it) there is no cloud. A fog's sheet is 70 units
 		// thick and the light steps over 50 units each: all but the first left it at once, each still
@@ -621,6 +818,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		skyOcc = 1;
 		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
 			float3 lp = p + sun * ((j + 0.5) * lightStep);
+			// Ultra: the samples spread in a cone around the sun's direction (Schneider 2015),
+			// turned per pixel and frame: the light through the billows averaged over a little of
+			// the sun's way rather than along one line (softer shading inside them, no steps)
+			if (dl >= 4)
+				lp += (CONE[min(j, 6)] * coneFlip) * ((j + 0.5) * lightStep * 0.35);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
 			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
@@ -640,18 +842,30 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		prevOd = od;
 		prevOcc = skyOcc;
 		}
-		float toSun = exp(-SIGMA * od);
-		float powder = 1 - exp(-2 * SIGMA * od - 0.15);
+		// (the light's way through a fair-weather cumulus at most of its old density: its denser
+		// puff, for the crisp edge, had greyed its inside; the user: "the parts that are more dense
+		// are dominating the entire picture"; half of it only: more and the light inside them
+		// went flat, at dawn one salmon colour without a shaded side, the user's play test 18, L6:
+		// "Cumulonimbus clouds render much better regarding lighting")
+		const float odL = od / lerp(1, lerp(1, 2.2, (1 - cWeather.x) * (1 - saturate(cWeather.y * 2))), 0.5);
+		float toSun = exp(-SIGMA * odL);
+		float powder = 1 - exp(-2 * SIGMA * odL - 0.15);
 		// (a sheet's direct light dimmed by the deck around it: the light steps leave a thin sheet
 		// within a few units, which lit an overcast as bright as a fair-weather cloud)
 		float energy = toSun * lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness);
+		// (Ultra: the octaves, energy 1, 0.5, 0.25 for the extinction 1, 0.5, 0.25, normalised to
+		// the first's at the edge (od 0: their sum is the single scattering's there), each with its
+		// own phase: below the phase is applied as phase * energy, so they come in as their ratio)
+		if (dl >= 4)
+			energy = lerp(powder * 1.6, 1, towardSun) * lerp(1, 0.5, sheetiness)
+				* (toSun + 0.5 * exp(-SIGMA * 0.5 * odL) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * odL) * phase3 / phase) / 1.75;
 		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
 		// (away from the sun at dawn and dusk less of it: its orange against the sky's blue made grey)
-		float msLight = exp(-SIGMA * 0.2 * od);
+		float msLight = exp(-SIGMA * 0.2 * odL);
 		if (dl >= 4) {
 			// Ultra: the light scattered many times by the cloud's density at the
 			// point, not one flat share (Hillaire 2020, sec. 5.5's local geometric series, with
@@ -667,9 +881,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float rho = saturate(dens / (1.6 * max(cWeather.z, 0.1)));
 			float e = exp(-3 * rho);
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
-			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * od);
+			msLight = gain / 1.85 * exp(-SIGMA * 0.12 * odL);
 		}
-		energy += lerp(0.35, 0.18, away) * msLight;
+		const float msShare = lerp(0.35, 0.18, away) * msLight; // (its colour below)
 		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.4 * (1 - away)) * 1.3;
 		// (away from the sun at dawn and dusk: the sky's own colour there, its pink and violet
 		// belt low and its blue higher up, at the ambient's brightness; their bases darker, their
@@ -690,9 +904,16 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float3 alb = cloudGround.SampleLevel(skyOccSampler, guv, 5).rgb;
 			float wet = cloudWaterTex.SampleLevel(skyOccSampler, guv, 4);
 			float3 refl = lerp(alb * 0.45, float3(0.04, 0.06, 0.08), wet);
+			// (only a faint tint of the ground's colour: the light from below is scattered many
+			// times in the base and mixed with the sky's; the meadows' full green had turned a
+			// whole overcast's underside olive, the user's play test 18 of 17.9, 2026-12-14: "Why
+			// are those clouds green? do they reflect the ground?". A quarter of its saturation,
+			// and never more than the sky's own light on the base)
+			refl = lerp(dot(refl, float3(0.3, 0.59, 0.11)).xxx, refl, 0.25);
 			float sunUp = smoothstep(-0.01, 0.04, sun.y);
 			float3 onGround = sunTint * (saturate(sun.y) * (1 - 0.6 * cShape.x)) + CloudSkyUp.rgb * 0.9;
 			fromBelow = refl * onGround * baseW;
+			fromBelow = min(fromBelow, max(ambient * 0.85, 0.02));
 			float lowSun = max(sun.y, 0.03);
 			float2 quv = (p.xz + sun.xz / lowSun * max(p.y, 0) - SkyGround.xy) * SkyGround.zw;
 			float sea = cloudWaterTex.SampleLevel(skyOccSampler, quv, 4);
@@ -705,7 +926,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float shade = cWeather.w * lerp(1, 0.6 + 0.4 * h, cWeather.y)
 			* lerp(1.12, 0.72, saturate(dens / (1.6 * max(cWeather.z, 0.1))));
 		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
-		float3 s = (sunTintAway * (energy * phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		// the light scattered many times inside: at dawn and dusk mostly the sky's grey-blue, not the
+		// sun's orange (it had carried the sun's tint into the shaded side and the inside: a whole
+		// cumulus one salmon colour, the lit rim and the shade alike, the user's play test 18, L6:
+		// "The clouds would be greyish blue on their shadow side and yellow to red on the sun side")
+		const float sunLum = dot(sunTintAway, float3(0.3, 0.59, 0.11));
+		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
+		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * 0.8);
+		float3 s = ((sunTintAway * energy + msTint * msShare) * (phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		T *= dT;
@@ -717,8 +945,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	fade *= saturate((9000 - t0) / 2500);
 	// and by the elevation too, over the lowest 9 degrees: by the distance alone the change from
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
-	fade = min(fade, smoothstep(0.004, 0.16, rd.y));
-	float far = (1 - fade) * hazeCover;
+	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
+	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
@@ -726,14 +954,38 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / 0.32)) / lum;
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
-	// veiled their pink and blue in grey)
+	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's
+	// noon sun is as low, and the clear sky's blue had veiled a snowfall's deck, the weather
+	// matrix of 2026-12-15)
 	float3 haze = FogTintDir(rd);
 	if (away > 0 && dot(skyThere, 1) > 1e-5) {
 		const float3 L = float3(0.3, 0.59, 0.11);
 		float3 skyTint = clamp(skyThere / max(dot(skyThere, L), 1e-4), 0, 2.5);
-		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y));
+		const float veiled = AirInfo.x != 0 ? AirInfo.z : 0; // (none of it from a third of the full fall: a light snow had still been blue)
+		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y) * (1 - saturate(veiled * 3)));
 	}
-	return float4(light * fade + haze * far, lerp(1, T, fade) * (1 - far));
+	// (into the far clouds, FarClouds, as the clouds beyond the march are drawn)
+	float4 farC = FarClouds(ro, rd, haze, hazeCover);
+	float far = (1 - fade) * (1 - farC.a);
+	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
+	float3 rgb = light * fade + farRgb * far;
+	float trans = lerp(1, T, fade) * (1 - far);
+	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
+	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
+	// (AirInfo.z: rain, snow, fog; the clear sky's own haze is in the physical sky). Fading the
+	// near clouds out instead had left the clear blue in a snowfall, and the far mountains paler
+	// than the dark deck behind them in rain (the weather matrix of 2026-12-15)
+	if (AirInfo.x != 0) {
+		// (a quarter of the deck's relief kept through a downpour: all of it gone, the sky was one
+		// flat grey; the gaps veiled at least 85% by falling rain or snow overhead too: at half the
+		// clear blue had still shown through a harsh winter's thin snow cloud)
+		const float airT = max(exp(-AirDepth(ro, ro + rd * t0, t0)), 0.25);
+		const float gap = max(1 - airT, 0.85) * AirInfo.z;
+		const float cov = 1 - trans;
+		rgb = rgb * airT + haze * ((1 - airT) * cov + gap * (1 - cov));
+		trans *= 1 - gap;
+	}
+	return float4(rgb, trans);
 }
 
 // The high clouds above the cumulus layer, as thin textured layers (cheap: a few dozen samples
@@ -789,6 +1041,19 @@ float HighNoiseLine(float2 p, float period, float fp, float2 dpx, float2 dpy, fl
 	return cloudNoise.SampleGrad(highNoiseSampler, p / period, axis * (max(len, g) / period), across * (g / period)).a;
 }
 
+// the same, smooth: bilinear between the texels has a kink at every texel's edge, and a warp read
+// that way bends what it warps at sharp corners (the cirrus' ripples ran in zigzags, closed into
+// rings of zigzag contour lines, the user's play test 17 of 17.9, 2026-12-08, in a heatwave's
+// sky); with the texel weights eased (smoothstep), its slope runs on across the edges
+float HighNoiseSmooth(float2 p, float period, float fp)
+{
+	const int level = (int)ceil(log2(max(fp * 256 / period, 1)));
+	const float n = max(256 >> min(level, 8), 1);
+	const float2 q = p / period * n - 0.5;
+	const float2 i = floor(q), f = q - i;
+	return cloudNoise.SampleLevel(cloudNoiseSampler, (i + f * f * (3 - 2 * f) + 0.5) / n, level).a;
+}
+
 // a wave of `cycles` cycles (its change to the next pixel cx, cy in cycles): 0-1, faded to its
 // mean 0.5 as it nears the pixels' own frequency (full up to 1/14 of a cycle a pixel, gone at 1/7)
 float2 HighWave(float cycles, float cx, float cy)
@@ -798,14 +1063,15 @@ float2 HighWave(float cycles, float cx, float cy)
 }
 
 // a high layer's regions: 0-1, how much of the layer is there (cover 0-1 widens them)
-float HighRegions(float2 p, float fp, float cover, float scale, float2 seed)
+float HighRegions(float2 p, float fp, float cover, float scale, float2 seed, float edge = 0.22)
 {
 	float2 w = float2(HighNoise(p + seed * 9000, 30000 * scale, fp), HighNoise(p.yx + seed * 7000, 30000 * scale, fp)) - 0.5;
 	p += w * 9000 * scale;
 	float n = HighNoise(p + seed * 5000, 21000 * scale, fp) * 0.6 + HighNoise(p + seed * 3000, 8000 * scale, fp) * 0.3
 		+ HighNoise(p + seed * 1000, 2600 * scale, fp) * 0.1;
-	float th = lerp(0.78, 0.3, cover);
-	return smoothstep(th, th + 0.22, n) * saturate(cover * 20); // (none at 0)
+	// (a wider edge centred where the narrow one was: as much of the sky covered)
+	float th = lerp(0.78, 0.3, cover) - (edge - 0.22) * 0.5;
+	return smoothstep(th, th + edge, n) * saturate(cover * 20); // (none at 0)
 }
 
 // an altocumulus cell's density at q (the shape noise's Worley, about 80 units across)
@@ -867,14 +1133,54 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		// than the sky moved, a texel of the bend at a time: fingerprint stripes in rectangular
 		// patches (the moire), at every distance
 		float2 dpx = ddx(p), dpy = ddy(p);
-		float wAng = HighNoise(p + styleShift, 16000, max(fp, 1000));
-		float wFib = HighNoise(p, 14000, max(fp * 4, 440));
-		float wRip = HighNoise(p + 500, 3000, max(fp * 4, 188));
+		float wAng = HighNoiseSmooth(p + styleShift, 16000, max(fp, 1000));
+		// the bend's slope over the sky (radians a unit, as ang below): a smear's taps lie up to
+		// 3 km along the bent wind, and where the bend turns faster than 1 / that the taps far
+		// along swing through the noise faster than the sky moves and the streaks fold into thin
+		// contour lines (the user's play test 18 of 17.9, 2026-12-11, in the drought's sky: "there is
+		// still moire in the cirrus clouds"); there the bend takes less of it (angK, by the smear's
+		// length below). (Smooth texel weights, as the ripples' bend: bilinear's kinks folded too)
+		float gAngLen;
+		{
+			const float e = max(fp, 1000) * 0.5;
+			const float2 g = float2(HighNoiseSmooth(p + styleShift + float2(e, 0), 16000, max(fp, 1000)) - HighNoiseSmooth(p + styleShift - float2(e, 0), 16000, max(fp, 1000)),
+				HighNoiseSmooth(p + styleShift + float2(0, e), 16000, max(fp, 1000)) - HighNoiseSmooth(p + styleShift - float2(0, e), 16000, max(fp, 1000))) * (1.8 / (2 * e));
+			gAngLen = length(g) + 1e-9;
+		}
+		float wFib = HighNoiseSmooth(p, 14000, max(fp * 4, 440));
+		// the sway's slope (units of sway a unit): the fibres run along f.y (across the wind plus
+		// the sway, 1000 units of it), and where the sway's slope passed 1 / 1000 their lines closed
+		// into loops, contour rings in the thin cirrus (the user's play test 18 of 17.9, 2026-12-11,
+		// the drought's sky: "there is still moire in the cirrus clouds"); there less sway (fibK)
+		float fibK;
+		{
+			const float e = max(fp * 4, 440) * 0.5;
+			const float2 g = float2(HighNoiseSmooth(p + float2(e, 0), 14000, max(fp * 4, 440)) - HighNoiseSmooth(p - float2(e, 0), 14000, max(fp * 4, 440)),
+				HighNoiseSmooth(p + float2(0, e), 14000, max(fp * 4, 440)) - HighNoiseSmooth(p - float2(0, e), 14000, max(fp * 4, 440))) * (1000 / (2 * e));
+			fibK = min(1, 0.45 / (length(g) + 1e-6));
+		}
+		float wRip = HighNoiseSmooth(p + 500, 3000, max(fp * 4, 188));
+		// the ripples' bend's slope over the sky (cycles a unit, as the bend below: 2 cycles), from
+		// a texel's distance either side: where it comes near the waves' own (1 / wavelength) the
+		// bend folds the waves round into closed rings, so each wave takes less of it there (rippleK)
+		float2 gRip;
+		{
+			const float e = max(fp * 4, 188) * 0.5;
+			gRip = float2(HighNoiseSmooth(p + 500 + float2(e, 0), 3000, max(fp * 4, 188)) - HighNoiseSmooth(p + 500 - float2(e, 0), 3000, max(fp * 4, 188)),
+				HighNoiseSmooth(p + 500 + float2(0, e), 3000, max(fp * 4, 188)) - HighNoiseSmooth(p + 500 - float2(0, e), 3000, max(fp * 4, 188))) * (2 / (2 * e));
+		}
+		const float gRipLen = length(gRip) + 1e-7;
+		const float3 rippleK = min(1, 0.5 / (float3(140, 230, 320) * gRipLen));
 		float lamN = HighNoise(p + 8100, 20000, fp);
 		float2 dAng = float2(ddx(wAng), ddy(wAng)) * 1.8;
-		float2 dFib = float2(ddx(wFib), ddy(wFib)) * 1000;
+		float2 dFib = float2(ddx(wFib), ddy(wFib)) * (1000 * fibK);
 		float2 dRip = float2(ddx(wRip), ddy(wRip)) * 2;
-		float regions = HighRegions(p + styleShift, fp, cHigh.x, 1, float2(0.31, 0.77));
+		// (the cirrus' fields twice as large, their edges fading out over three times as far: the
+		// fields had been small patches ending abruptly, the user, 2026-12-08: "cirrus cloud
+		// layers should fade out much more slowly at the edges and be larger generally"; the
+		// threshold lowered by half the wider edge, HighRegions, so as much of the sky is covered)
+		float regions = HighRegions(p + styleShift, fp, cHigh.x, 2.2, float2(0.31, 0.77), 0.66);
+		regions *= regions * (3 - 2 * regions); // (eased: the fade's start and end soft as well)
 		if (regions > 0.001) {
 			const int q = (int)SkyFlags.w; // the clouds' quality: Low 0 to Ultra 3
 			float3 types = HighTypes(p, fp, cHigh.w);
@@ -887,11 +1193,18 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			// the smear's form by the kinds there: its length, how one-sided (a mares' tail: the
 			// head downwind, the tail trailing upwind), its hook, the tufts' size
 			float streakW = saturate(1 - types.x - types.y);
-			float L = lerp(lerp(700, 1000, types.x), 1500, types.y); // (a tuft 1-2 km at 8 km up: here 1600)
+			// (twice as long and as large as at first: the user's reference skies of 2026-12-08 show
+			// long bands right across the sky, not tufts; the anisotropic taps keep them smooth)
+			float L = lerp(lerp(1600, 2200, types.x), 3000, types.y); // (a tuft 1-2 km at 8 km up: here 1600)
+			// (the bend where it would fold the smear: at most a third of a radian over its length)
+			const float angK = min(1, 0.35 / (L * gAngLen));
+			dir = float2(wind.x * cos(ang * angK) - wind.y * sin(ang * angK), wind.x * sin(ang * angK) + wind.y * cos(ang * angK));
+			perp = float2(-dir.y, dir.x);
+			dAng *= angK;
 			float asym = types.x;
 			float hookSide = HighHash(floor((p + styleShift) / 9000)) > 0.5 ? 1 : -1;
 			float hook = types.x * 0.3 * hookSide;
-			float tuftScale = lerp(1, 2.2, types.y);
+			float tuftScale = lerp(1.8, 3.2, types.y);
 			const int N = q <= 0 ? 3 : q == 1 ? 5 : 8;
 			// the tufts' edge softer with the distance: past a few units a pixel the noise comes
 			// from mips whose texels are a few pixels wide, each a straight ramp, and the edge's
@@ -907,25 +1220,49 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 				// (o turns with the bend: far along the smear a small turn moves it a lot)
 				float2 turn = perp * along - dir * hookT;
 				float2 ox = dpx + turn * dAng.x, oy = dpy + turn * dAng.y;
-				float n = HighNoiseLine(o + 1300, 560 * tuftScale, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * tuftScale, fp, ox, oy, dir, L / N) * 0.35;
-				sum += w * smoothstep(0.48 - soft, 0.78 + soft, n);
+				// (the noise at the two tuft sizes, blended by the bands' share: one period varying
+				// over the sky, o / (560 x tuftScale), had the noise's frequency grow with the distance
+				// from the world's origin times the period's slope, tens of thousands of units out:
+				// the tufts folded into thin contour rings wherever the cloud's kind changed, the
+				// user's play test 18 of 17.9, 2026-12-11, in the drought's sky: "there is still moire
+				// in the cirrus clouds"; as the ripples' three fixed wavelengths)
+				float n = 0;
+				if (types.y < 0.999)
+					n += (1 - types.y) * (HighNoiseLine(o + 1300, 560 * 1.8, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * 1.8, fp, ox, oy, dir, L / N) * 0.35);
+				if (types.y > 0.001)
+					n += types.y * (HighNoiseLine(o + 1300, 560 * 3.2, fp, ox, oy, dir, L / N) * 0.65 + HighNoiseLine(o + 700, 200 * 3.2, fp, ox, oy, dir, L / N) * 0.35);
+				// (the tufts' ends soft: a streak thins out along and across instead of stopping)
+				// (lower: the bands cover most of a field, as in the reference skies)
+				sum += w * smoothstep(0.3 - soft, 0.8 + soft, n);
 				wsum += w;
 			}
 			float smear = sum / wsum;
-			float d = smoothstep(0.04, lerp(0.85, 0.6, types.y), smear);
+			// (the smear's thick parts reach full density sooner: firmer cores in the wide, soft
+			// fields, the user's reference skies of 2026-12-08)
+			float d = smoothstep(0.03, lerp(0.55, 0.42, types.y), smear);
 			// the fine fibres in it, along the wind
 			// (swayed by up to 500 units, from the sway's broad octaves: by 1300 from its fine ones
 			// the sway's slope passed the fibres' own and folded them into fingerprint loops, and in
 			// a warp texel they ran several times as dense as the footprint says)
-			float2 f = float2(dot(p, wind), dot(p, across) + (wFib - 0.5) * 1000);
+			float2 f = float2(dot(p, wind), dot(p, across) + (wFib - 0.5) * 1000 * fibK);
 			float2 fx = float2(dot(dpx, wind), dot(dpx, across) + dFib.x);
 			float2 fy = float2(dot(dpy, wind), dot(dpy, across) + dFib.y);
 			const float2 s1 = float2(1.0 / 3000, 1.0 / 60), s2 = float2(1.0 / 9000, 1.0 / 190);
 			// (one level blurrier than the pixel: hairlines at two pixels stepped along their length)
 			float fine = HighNoiseD(f * s1 + 0.53, 1, fp / 30, fx * s1 * 2, fy * s1 * 2) * 0.6
 				+ HighNoiseD(f * s2 + 0.21, 1, fp / 95, fx * s2 * 2, fy * s2 * 2) * 0.4;
-			d *= lerp(0.3, 1.25, fine);
-			float opacity = lerp(lerp(0.55, 0.65, types.x), 0.8, types.y);
+			// The dense parts cloudier, the thin ones streaky (the user's reference skies,
+			// 2026-12-08: "the more firm ones are more cloudy in appearance"): where the smear
+			// is thick the fibres give way to soft billows (the altocumulus' cells, larger), a
+			// little shaded in their middles; the thin veil keeps its fibres
+			const float firm = smoothstep(0.35, 0.8, d) * (q <= 0 ? 0.6 : 1);
+			float billow = 0.5;
+			if (firm > 0.01)
+				billow = HighCell(p * 0.55 + 4100, 0.47 + CloudScale.w * 0.0005, fp * 0.55);
+			// (the fibres combed through the thin parts and the edges, the cores smooth and bright,
+			// as in the reference photos: cirrus' cores are near opaque white, 0.9)
+			d *= lerp(lerp(0.4, 1.2, fine), lerp(0.75, 1.1, smoothstep(0.25, 0.75, billow)), firm);
+			float opacity = lerp(lerp(0.72, 0.8, types.x), 0.9, types.y) + 0.08 * firm;
 			// ripples (cirrocumulus, undulatus, billows): waves across the wind (140-320 units
 			// apart, bent), broken along their crests into small cells.
 			// The spacing goes from one of three fixed wavelengths to the next over the sky: a
@@ -936,9 +1273,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			if (types.z > 0.01) {
 				float3 lw = saturate(1 - abs(lamN * 2 - float3(0, 1, 2)));
 				float bend = (wRip - 0.5) * 2;
-				float2 w0 = HighWave(f.x / 140 + bend, fx.x / 140 + dRip.x, fy.x / 140 + dRip.y);
-				float2 w1 = HighWave(f.x / 230 + bend, fx.x / 230 + dRip.x, fy.x / 230 + dRip.y);
-				float2 w2 = HighWave(f.x / 320 + bend, fx.x / 320 + dRip.x, fy.x / 320 + dRip.y);
+				float2 w0 = HighWave(f.x / 140 + bend * rippleK.x, fx.x / 140 + dRip.x * rippleK.x, fy.x / 140 + dRip.y * rippleK.x);
+				float2 w1 = HighWave(f.x / 230 + bend * rippleK.y, fx.x / 230 + dRip.x * rippleK.y, fy.x / 230 + dRip.y * rippleK.y);
+				float2 w2 = HighWave(f.x / 320 + bend * rippleK.z, fx.x / 320 + dRip.x * rippleK.z, fy.x / 320 + dRip.y * rippleK.z);
 				float wave = (w0.x * lw.x + w1.x * lw.y + w2.x * lw.z) / max(dot(lw, 1), 1e-4);
 				float resolved = (w0.y * lw.x + w1.y * lw.y + w2.y * lw.z) / max(dot(lw, 1), 1e-4);
 				float cell = HighCell(p * 1.3, 0.61 + CloudScale.w * 0.0006, fp * 1.3);
@@ -954,14 +1291,18 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 					rip = smoothstep(0.35, 0.95, wave * 0.5 + cell * 0.6) * lerp(0.7, 1, fine);
 					// (where the waves are only a few pixels apart, a soft sheet instead)
 					rip = lerp(0.3, rip, resolved);
+					// (and softer near the sun: its glow through them made white zebra stripes of the waves,
+					// the user's play test 18, L6)
+					rip = lerp(rip, lerp(0.3, rip, 0.35), saturate((forward - 1.5) / 3));
 				}
 				d = lerp(d, rip * smoothstep(0.02, 0.3, smear + 0.15), types.z);
 				opacity = lerp(opacity, 0.7, types.z);
 			}
-			d = saturate(d + 0.08) * regions; // (with the veil)
+			d = saturate(d + 0.12) * regions; // (with the veil)
 			float a = saturate(d * opacity * edgeOn) * exp(-t / 16000);
 			// thin ice: white, lit through towards the sun (a halo's glow), little shade
-			float3 c = sunLight * (0.66 + 0.4 * forward) * lerp(1, 0.9, d) + ambient * 0.6;
+			float3 c = sunLight * (0.84 + 0.4 * min(forward, 3)) * lerp(1, 0.92, d) + ambient * 0.6; // (the glow capped: stripes, above)
+			c *= lerp(1, 0.86 + 0.2 * billow, firm); // (the billows' relief)
 			colour = lerp(colour, c, a);
 		}
 	}
@@ -1045,11 +1386,14 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 // atmosphere, Rayleigh and Mie with exponential densities (8 and 1.2 km scale heights), 8 steps
 // along the view and 4 towards the sun, tone-mapped to 0-1; the sun's disc through the air.
 // The Physical model adds the light scattered more than once (atmMultiScatter) and the eye's
-// adaptation (AtmExposure). PhysicalSkyCpu (below) is the same on the CPU, for the haze's
-// horizon, the reflections and the sky light.
+// adaptation (AtmExposure). The haze's horizon, the reflections and the sky light take this same
+// sky through the sample pass (PS_SkySamples), read back on the CPU.
 static const float ATM_EARTH = 6360, ATM_TOP = 6420;
 static const float3 ATM_RAYLEIGH = float3(5.8e-3, 13.5e-3, 33.1e-3);
 static const float ATM_MIE = 21e-3;
+// the air's aerosol (SkyAir: its Mie against the model's own, 1 / its scale height in km;
+// SkyAirExt: its extinction per channel against its scattering, 1.1 as before; AtmAir on the CPU)
+float3 MieExt() { return ATM_MIE * SkyAir.x * SkyAirExt.rgb; }
 // ozone's absorption (its Chappuis band: orange and red), in a layer round 25 km: the deep blue
 // overhead at sunset and in the twilight (Hulburt 1953: ozone, not Rayleigh, makes most of the
 // twilight's blue). Red at the screen's red, about 610 nm, near the band's peak at 603 nm, half
@@ -1076,10 +1420,15 @@ Texture2D atmMultiScatter;
 // exposure, the multiple scattering's added light taken back (the noon sky as before).
 static const float ATM_DAY = 0.6, ATM_ADAPT = 1.0, ATM_MAX_GAIN = 80;
 static const float ATM_EXP_Y[13] = { -0.0872, -0.0698, -0.0523, -0.0349, -0.0175, 0, 0.0175, 0.0349, 0.0872, 0.1736, 0.342, 0.5, 0.866 };
-static const float ATM_EXP_L[13] = { 6.31, 4.98, 4.07, 3.36, 2.67, 2.157, 1.768, 1.488, 0.993, 0.652, 0.389, 0.255, 0 };
+// (by day held at the 5 degrees' exposure, 1.6 instead of falling to 0.6 at noon: the day's
+// sky had stood a deep navy overhead, "compared to a real sky too dark", the user's play test 18
+// of 17.9, 2026-12-11; dawn and dusk, approved, as they were)
+static const float ATM_EXP_L[13] = { 6.31, 4.98, 4.07, 3.36, 2.67, 2.157, 1.768, 1.488, 0.993, 1.0, 1.0, 1.0, 1.0 };
 float AtmExposure(float sy)
 {
-	float l = sy <= ATM_EXP_Y[0] ? ATM_EXP_L[0] : 0;
+	// (over the table's top, 60 degrees: its last value; it had been 0 there, the summer noon's
+	// sky at the old dim exposure whatever the table said)
+	float l = sy <= ATM_EXP_Y[0] ? ATM_EXP_L[0] : ATM_EXP_L[12];
 	[unroll] for (int i = 0; i < 12; i++)
 		if (sy > ATM_EXP_Y[i] && sy <= ATM_EXP_Y[i + 1])
 			l = lerp(ATM_EXP_L[i], ATM_EXP_L[i + 1], (sy - ATM_EXP_Y[i]) / (ATM_EXP_Y[i + 1] - ATM_EXP_Y[i]));
@@ -1092,7 +1441,70 @@ float AtmTop(float3 o, float3 d)
 	return -b + sqrt(max(b * b - c, 0));
 }
 
-float3 PhysicalSky(float3 rd, float3 sun)
+// The physical sky's tone curve: 1 - exp(-c) for each channel, which bleaches a bright blue
+// towards cyan-grey (the red and green catch up with it). With the HDR look
+// (RenderSettings::hdrLook) the curve runs on the brightest channel and the others are scaled
+// with it, so the noon sky stays a deep blue; the glow round the sun and its disc (far over 1)
+// go back to the old curve, towards white; and the low sun's sky has the old curve all through
+// (sunY: the sun's height, the sine; under 10 degrees none of the hue kept, over 20 all of it,
+// as the eye's adaptation): kept at dawn and dusk the blue and the orange met in a yellow-green
+// band along the horizon, and the sunrise and the sunset keep their approved look.
+// (wkbai's own, no outside code.)
+float3 SkyToneLook(float3 c, float sunY, bool look)
+{
+	const float3 pc = 1 - exp(-c);
+	const float m = max(c.r, max(c.g, c.b));
+	const float3 hp = c * ((1 - exp(-m)) / max(m, 1e-5));
+	// (with the sun low half of it hue-kept: by each channel alone the sunrise's orange band went
+	// yellow, and where it met the blue above green, the clouds in it green too, the user's play
+	// test 18, L6: "Horizon also has a greenish tint now")
+	const float low = (1 - smoothstep(0.17, 0.34, sunY)) * (1 - smoothstep(1.5, 4.0, m));
+	if (!look)
+		return lerp(pc, hp, 0.5 * low);
+	return lerp(hp, pc, max(smoothstep(1.5, 4.0, m), 0.5 * (1 - smoothstep(0.17, 0.34, sunY))));
+}
+float3 SkyTone(float3 c, float sunY)
+{
+	return SkyToneLook(c, sunY, HdrLook > 0);
+}
+
+// The air the physical sky is worked out for: the model (RenderSettings::skyModel 1: Physical),
+// the aerosol's Mie against the model's own, 1 / its scale height (km), its extinction (MieExt).
+// The sky pass takes the sky's own (SkyAtm: SkyBuffer); the sample pass its buffer's
+// (SkySampleBuffer), so the CPU's sky light, haze and reflections come from this one sky.
+// msRows: the multiple scattering's table read as it is stored (AtmMultiScatterLut: a row per
+// height, a column per the sun's cosine), as the CPU's copy of the sky read it; the drawn sky reads
+// it the same way since the user chose it (2026-12-17: a light blue noon, bluer twilight); before,
+// it read it the other way round (height across, the sun down), found when the sample pass took
+// over from the CPU's copy. SkyAir.z carries it; wkconfig.json "skyMultiScatterFix": false brings
+// the old read back for comparisons.
+struct AtmParams
+{
+	bool physical, msRows;
+	float mie, invH;
+	float3 mieExt;
+};
+AtmParams SkyAtm()
+{
+	AtmParams a;
+	a.physical = SkyRight.w != 0;
+	a.msRows = SkyAir.z != 0;
+	a.mie = SkyAir.x;
+	a.invH = SkyAir.y;
+	a.mieExt = MieExt();
+	return a;
+}
+
+// (disc: the sun's disc and the day's glow round it, the drawn sky's; none for the samples: the
+// haze and the reflections took the sky without them; look: the HDR look's SkyTone; hazeGlow:
+// the haze's own glow round the sun for the samples, wider than the drawn sky's and at the
+// eye's full twilight adaptation: one Mie lobe, g 0.83, a third of the weight. The haze along
+// the horizon, the reflected sky and the sky light had it from the CPU's copy of this sky, and
+// the approved dawn and dusk are built on it: a white-gold glow on the horizon and the sea
+// towards the sun, the land's light at dawn. With the drawn sky's own lobe the haze took the
+// low sky's olive band instead and the land went 7% darker, the GPU sky samples' first shots,
+// 2026-12-17.)
+float3 PhysicalSkyAt(float3 rd, float3 sun, AtmParams air, bool disc, bool look, bool hazeGlow)
 {
 	rd = normalize(float3(rd.x, max(rd.y, 0.0), rd.z));
 	float3 o = float3(0, ATM_EARTH + 0.3, 0);
@@ -1101,7 +1513,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 	float3 sumR = 0, sumM = 0, sumMs = 0;
 	// RenderSettings::skyModel 1 (Physical): ozone, the earth's shadow, the samples denser near
 	// the eye, the multiple scattering and the exposure; 0 (Normal) as before: evenly spaced, none
-	const bool physical = SkyRight.w != 0;
+	const bool physical = air.physical;
 	[loop] for (int i = 0; i < 8; i++) {
 		// the samples denser near the eye (squared spacing): the low, dense air along the
 		// horizon's long path, where the sunset's colours come from
@@ -1113,7 +1525,7 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		float ds = len * (u1 * u1 - u0 * u0);
 		float3 p = o + rd * (len * (u0 * u0 + u1 * u1) * 0.5);
 		float h = length(p) - ATM_EARTH;
-		float dR = exp(-h / 8) * ds, dM = exp(-h / 1.2) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
+		float dR = exp(-h / 8) * ds, dM = exp(-h * air.invH) * ds, dO = physical ? OzoneDensity(h) * ds : 0;
 		odR += dR;
 		odM += dM;
 		odO += dO;
@@ -1121,8 +1533,10 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		// the sun's height over the horizon here, through the air back to the eye
 		if (physical) {
 			float2 uv = float2(h / (ATM_TOP - ATM_EARTH), dot(p, sun) / (h + ATM_EARTH) * 0.5 + 0.5);
+			if (air.msRows)
+				uv = uv.yx; // (the table's own layout: the sun across, the height down)
 			float3 psi = atmMultiScatter.SampleLevel(skySampler, uv, 0).rgb;
-			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * dM) * exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
+			sumMs += psi * (ATM_RAYLEIGH * dR + ATM_MIE * air.mie * dM) * exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ATM_OZONE * odO));
 		}
 		// the earth's shadow: no sunlight where the ground stands between the air and the sun
 		// (after sunset the shadow rises opposite it, the pink band of the lit air above)
@@ -1133,28 +1547,124 @@ float3 PhysicalSky(float3 rd, float3 sun)
 		[unroll] for (int j = 0; j < 4; j++) {
 			float hl = length(p + sun * ((j + 0.5) * dl)) - ATM_EARTH;
 			lR += exp(-hl / 8) * dl;
-			lM += exp(-hl / 1.2) * dl;
+			lM += exp(-hl * air.invH) * dl;
 			lO += physical ? OzoneDensity(hl) * dl : 0;
 		}
-		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + ATM_MIE * 1.1 * (odM + lM) + ATM_OZONE * (odO + lO)));
+		float3 att = exp(-(ATM_RAYLEIGH * (odR + lR) + air.mieExt * (odM + lM) + ATM_OZONE * (odO + lO)));
 		sumR += dR * att;
 		sumM += dM * att;
 	}
 	// (Mie at g 0.76 and its full weight lit a white aureole some 30 degrees across, which the
 	// grade and the bloom blew out over a quarter of the sky, the play test of 2026-11-08: now a
 	// narrower lobe at a third of the weight, the glow close round the sun)
-	float mu = dot(rd, sun), g = 0.83;
+	// (and that lobe at a third still lit the sky white for 10 degrees round a low sun, the
+	// eye's adaptation raising it 4 to 5 times at sunrise: a white ball as bright as the disc,
+	// which vanished in it, the user's play test 18 of 17.9, 2026-12-09/10, "the glow around the
+	// sun is much too strong", "Should this bright spot above the sun be there?". Now a weak wide
+	// lobe and a narrow one (g 0.97), the glow within a few degrees of the disc, and the
+	// adaptation not raising it more than 1.2 times: the disc the brightest, the low sky's
+	// orange kept)
+	float mu = dot(rd, sun);
 	float pR = 0.0596831 * (1 + mu * mu);
-	float pM = 0.35 * 0.1193662 * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * pow(1 + g * g - 2 * g * mu, 1.5));
-	float3 c = 20 * (sumR * ATM_RAYLEIGH * pR + sumM * ATM_MIE * pM);
+	float pM = hazeGlow ? 0.35 * 0.1193662 * ((1 - 0.83 * 0.83) * (1 + mu * mu)) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
+		: 0.1193662 * (1 + mu * mu) * (0.045 * (1 - 0.83 * 0.83) / ((2 + 0.83 * 0.83) * pow(1 + 0.83 * 0.83 - 2 * 0.83 * mu, 1.5))
+		+ 0.011 * (1 - 0.97 * 0.97) / ((2 + 0.97 * 0.97) * pow(1 + 0.97 * 0.97 - 2 * 0.97 * mu, 1.5)));
+	float3 cR = 20 * sumR * ATM_RAYLEIGH * pR, cM = 20 * sumM * ATM_MIE * air.mie * pM;
+	float3 c = cR + cM;
 	// (the Physical model: the light scattered more than once, isotropic, and the eye's
 	// adaptation; they replace the hand-tuned twilight blue and dawn glow of 2026-11-09, which
 	// stood dark navy at sunset)
-	if (physical)
-		c = (c + 20 * sumMs) * AtmExposure(sun.y);
-	float3 trans = exp(-(ATM_RAYLEIGH * odR + ATM_MIE * 1.1 * odM + ATM_OZONE * odO));
-	c += trans * 30 * smoothstep(0.99985, 0.99996, mu);
-	return 1 - exp(-c * 1.2);
+	if (physical) {
+		const float exposure = AtmExposure(sun.y);
+		c = (cR + 20 * sumMs) * exposure + cM * (hazeGlow ? exposure : min(exposure, 1.2));
+	}
+	float3 trans = exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ATM_OZONE * odO));
+	if (disc)
+	c += trans * 45 * smoothstep(0.99985, 0.99996, mu); // (the disc half again as bright: play test 18)
+	// by day a blinding core round the disc and a strong glow a few degrees out (the bloom spreads
+	// it): the sun had been a plain white disc no brighter than the lit cloud tops at noon, "midday
+	// the sun is the brightest thing there is" (the user's play test 18 of 17.9, 2026-12-11); none
+	// with the sun low (dawn and dusk as approved)
+	const float day = disc ? smoothstep(0.17, 0.45, sun.y) : 0;
+	if (day > 0)
+		c += trans * day * (pow(saturate(mu), 6000) * 6 + pow(saturate(mu), 600) * 0.9 + pow(saturate(mu), 80) * 0.12);
+	return SkyToneLook(c * 1.2, sun.y, look);
+}
+float3 PhysicalSky(float3 rd, float3 sun)
+{
+	return PhysicalSkyAt(rd, sun, SkyAtm(), true, HdrLook > 0, false);
+}
+
+// The sample pass (DiligentSkyRenderer: SkySamples): the physical sky in the directions the CPU
+// needs for the sky light, the haze's tint along the horizon, the reflected sky and the sun's light
+// through the air, one pixel each, read back a few frames later. They had been worked out by a copy
+// of PhysicalSky in C++ (PhysicalSkyCpu), which had drifted apart from this one (its glow round
+// the sun a wider, older lobe; the sunrise's half hue-kept curve of play test 18, L6, in one copy
+// only): one sky now. SampleDir.w: 0 the sky lit by SampleSunA (the ground's sun) as without the
+// HDR look (the sky light), 1 by SampleSunB (the true sun) with the HDR look as the drawn sky has
+// it (SampleSunB.w), 2 the light through the air towards SampleDir (SunTransmittanceAt).
+cbuffer SkySampleBuffer
+{
+	float4 SampleDir[128];
+	float4 SampleSunA; // w: the physical model (1)
+	float4 SampleSunB; // w: the HDR look (1)
+	float4 SampleAir;  // the aerosol's Mie against the model's, 1 / its scale height (km)
+	float4 SampleAirExt;
+};
+
+// the sun's light through the air from the eye towards d, per unit (16 steps, the samples denser
+// near the eye; ozone by the model: the Physical model's or the Normal's weaker red band)
+float3 SunTransmittanceAt(float3 d, AtmParams air)
+{
+	d = normalize(float3(d.x, max(d.y, 0.0), d.z));
+	const float3 o = float3(0, ATM_EARTH + 0.3, 0);
+	const float len = AtmTop(o, d);
+	float odR = 0, odM = 0, odO = 0;
+	[loop] for (int i = 0; i < 16; i++) {
+		const float u0 = i / 16.0, u1 = (i + 1) / 16.0;
+		const float ds = len * (u1 * u1 - u0 * u0);
+		const float h = length(o + d * (len * (u0 * u0 + u1 * u1) * 0.5)) - ATM_EARTH;
+		odR += exp(-h / 8) * ds;
+		odM += exp(-h * air.invH) * ds;
+		odO += OzoneDensity(h) * ds;
+	}
+	const float3 ozone = air.physical ? ATM_OZONE : float3(0.65e-3, 1.881e-3, 0.085e-3);
+	return exp(-(ATM_RAYLEIGH * odR + air.mieExt * odM + ozone * odO));
+}
+
+float4 VS_SkySamples(uint id : SV_VertexID) : SV_Position
+{
+	const float2 p = float2((id << 1) & 2, id & 2) * 2 - 1;
+	return float4(p, 0, 1);
+}
+
+float4 PS_SkySamples(float4 pos : SV_Position) : SV_Target
+{
+	const float4 s = SampleDir[min((int)pos.x, 127)];
+	AtmParams air;
+	air.physical = SampleSunA.w != 0;
+	air.msRows = true; // (as the CPU's copy read it: the approved haze and sky light)
+	air.mie = SampleAir.x;
+	air.invH = SampleAir.y;
+	air.mieExt = ATM_MIE * SampleAir.x * SampleAirExt.rgb;
+	if (s.w > 1.5)
+		return float4(SunTransmittanceAt(s.xyz, air), 1);
+	if (s.w > 0.5)
+		return float4(PhysicalSkyAt(s.xyz, SampleSunB.xyz, air, false, SampleSunB.w != 0, true), 1);
+	return float4(PhysicalSkyAt(s.xyz, SampleSunA.xyz, air, false, false, true), 1);
+}
+
+// The sun the physical sky is lit by: the true sun (SkySun, with the clock). The ground's
+// light (CloudSun) is held at least 3 degrees up (SunState::direction, for the terrain's
+// shading), and the sky lit by it had its glow 3 degrees over the sun's disc (drawn at the true
+// sun) at sunrise, the low air under it in the earth's shadow: a bright patch above the sun
+// (the user's play test 18 of 17.9, 2026-12-09, 07:29 in spring: "Should this bright spot
+// above the sun be there?")
+float3 SkyLitBy()
+{
+	if (dot(SkySun.xyz, SkySun.xyz) > 0.5)
+		return normalize(SkySun.xyz);
+	return dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3);
 }
 
 // The night sky, added over the graded sky as much as the clouds let it through: the
@@ -1242,13 +1752,7 @@ float3 NightAir(float3 rd)
 // The scene's fog on the ground beyond at t along rd (as the terrain's FogAmount)
 float GroundFog(float3 rd, float t)
 {
-	float3 p = FogCamera.xyz + rd * min(t, 1e7);
-	float distanceFog = saturate((t - FogStartDist) / (FogEndDist - FogStartDist));
-	float2 outside = max(-p.xz, p.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - p.y) / max(t, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
+	return FogAmount(FogCamera.xyz + rd * min(t, 1e7), min(t, 1e7)); // (AirFog.h: the scene's own)
 }
 
 float4 PS(VS_OUTPUT input) : SV_Target
@@ -1279,9 +1783,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		if (SkyFlags.y != 0) { // the volumetric clouds: the physical sky
 			// lit by the sun itself (with the clock: below the horizon at night, the twilight
 			// after it; not by the moon, the night's light), the night's air under it
-			float3 sun = dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3);
-			if (night > 0)
-				sun = SkySun.xyz;
+			float3 sun = SkyLitBy();
 			tex = sun.y > -0.25 ? PhysicalSky(rd, sun) : 0;
 
 			tex = max(tex, NightAir(rd) * night);
@@ -1338,7 +1840,9 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		// the high clouds far behind a cumulus: hidden wherever it has some substance (its
 		// transmittance alone let them show through its thin parts, the play test of 2026-11-07)
 		colour -= highAdded * (1 - cl.a * cl.a * cl.a);
-		colour = colour * cl.a + cl.rgb;
+		// (the clouds never green; the clear sky's own yellow-to-blue blend left as it is: kept off
+		// it, the guard painted a violet band between the yellow and the blue, the user's play test 18)
+		colour = colour * cl.a + NoGreen(cl.rgb);
 		visible = cl.a;
 	}
 	// at night the low sky goes into the fog's colour over its lowest 17 degrees or so, the stars
@@ -1370,7 +1874,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	// the sky behind the clouds (their colour away from the sun at dawn and dusk; the Physical
 	// model only, the sun near the horizon: 8 x 4 steps of air once per pixel)
 	float3 skyThere = 0;
-	float3 sun = SkySun.w > 0 ? SkySun.xyz : (dot(CloudSun.xyz, CloudSun.xyz) > 0.01 ? normalize(CloudSun.xyz) : float3(0.5, 0.8, 0.3));
+	float3 sun = SkyLitBy();
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
 	return MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere);
@@ -1398,17 +1902,26 @@ static float AtmTopCpu(const Vector3& o, const Vector3& v)
 // 1 / (1 - f), f the share of light scattered again (the higher orders as a geometric series).
 // The air doesn't change, so once for the run (about 0.1 s, at the first level); rgba, a 0.
 static const int ATM_MS_N = 32;
-static const float* AtmMultiScatterLut()
+// The air's aerosol for the sky model (EnvironmentView::Air: the haze by the weather, the
+// humidity, the season): its Mie scattering against the model's own, 1 / its scale height (km),
+// its extinction per channel against its scattering (1.1: as the model had it; dust and smoke
+// more, the blue most). The table, the CPU sky and the shader (SkyAir) all take it; s_atmAirGen
+// counts its changes (the CPU caches work out again).
+static float smoothBand(float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); }
+struct AtmAir { float mie = 1.0f, invH = 1.0f / 1.2f, ext[3] = { 1.1f, 1.1f, 1.1f }; };
+static AtmAir s_atmAir;
+static int s_atmAirGen = 0;
+static std::vector<float> BuildAtmMultiScatterLut(AtmAir a)
 {
-	static const std::vector<float> lut = [] {
+	{
 		const auto t0 = std::chrono::steady_clock::now();
 		const float* OZONE = ATM_OZONE_PHYSICAL;
 		// (r, m: the Rayleigh and Mie densities there, for the scattering)
 		auto extinction = [&](float h, float e[3], float* r = nullptr, float* m = nullptr) {
 			h = std::max(h, 0.0f);
-			const float dr = std::exp(-h / 8), dm = std::exp(-h / 1.2f), o = AtmOzone(h);
+			const float dr = std::exp(-h / 8), dm = std::exp(-h * a.invH), o = AtmOzone(h);
 			for (int c = 0; c < 3; c++)
-				e[c] = ATM_RAY[c] * dr + ATM_MIE_S * 1.1f * dm + OZONE[c] * o;
+				e[c] = ATM_RAY[c] * dr + ATM_MIE_S * a.mie * a.ext[c] * dm + OZONE[c] * o;
 			if (r) *r = dr;
 			if (m) *m = dm;
 		};
@@ -1470,7 +1983,7 @@ static const float* AtmMultiScatterLut()
 						extinction(hq, e, &sr, &sm);
 						sunAt(hq, q.dot(s) / r, ts);
 						for (int c = 0; c < 3; c++) {
-							const float sc = ATM_RAY[c] * sr + ATM_MIE_S * sm;
+							const float sc = ATM_RAY[c] * sr + ATM_MIE_S * a.mie * sm;
 							const float step = std::exp(-e[c] * dt);
 							const float integ = sc * (1 - step) / std::max(e[c], 1e-9f); // (over the step, exactly)
 							second[c] += T[c] * integ * ts[c] / (4 * PI_F);
@@ -1494,113 +2007,21 @@ static const float* AtmMultiScatterLut()
 				}
 			}
 		const float* g = &out[(ATM_MS_N - 1) * 4]; // (the ground, the sun overhead)
-		printf("Sky: the multiple scattering's table in %.1f ms (at the ground, the sun overhead: %.4f %.4f %.4f)\n",
-			std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count(), g[0], g[1], g[2]);
+		static int told = 0;
+		if (told++ < 3)
+			printf("Sky: the multiple scattering's table in %.1f ms (Mie x%.2f, its height %.2f km; at the ground, the sun overhead: %.4f %.4f %.4f)\n",
+				std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count(), a.mie, 1.0f / a.invH, g[0], g[1], g[2]);
 		return out;
-	}();
-	return lut.data();
-}
-
-// the table at a height (km) and the sun's cosine to the zenith there, as the shader samples it
-// (bilinear between the texels' middles, clamped at the edges)
-static void AtmMultiScatterAt(float h, float mu, float out[3])
-{
-	const float* lut = AtmMultiScatterLut();
-	const float x = std::clamp(h / (ATM_TOP_KM - ATM_EARTH_KM) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
-	const float y = std::clamp((mu * 0.5f + 0.5f) * ATM_MS_N - 0.5f, 0.0f, ATM_MS_N - 1.0f);
-	const int x0 = std::min((int)x, ATM_MS_N - 2), y0 = std::min((int)y, ATM_MS_N - 2);
-	const float fx = x - x0, fy = y - y0;
-	for (int c = 0; c < 3; c++) {
-		auto at = [&](int i, int j) { return lut[(i * ATM_MS_N + j) * 4 + c]; };
-		out[c] = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
 	}
 }
-
-// the sky shader's AtmExposure (the Physical model)
-static float AtmExposureCpu(float sy)
+// the table in use (the shader's atmMultiScatter; built for the air at first use, then again in
+// the background as the air changes, DiligentSkyRenderer::update)
+static std::vector<float> s_msLut;
+static const float* AtmMultiScatterLut()
 {
-	static const float Y[13] = { -0.0872f, -0.0698f, -0.0523f, -0.0349f, -0.0175f, 0, 0.0175f, 0.0349f, 0.0872f, 0.1736f, 0.342f, 0.5f, 0.866f };
-	static const float L[13] = { 6.31f, 4.98f, 4.07f, 3.36f, 2.67f, 2.157f, 1.768f, 1.488f, 0.993f, 0.652f, 0.389f, 0.255f, 0 };
-	const float DAY = 0.6f, ADAPT = 1.0f, MAX_GAIN = 80;
-	float l = sy <= Y[0] ? L[0] : 0;
-	for (int i = 0; i < 12; i++)
-		if (sy > Y[i] && sy <= Y[i + 1])
-			l = L[i] + (L[i + 1] - L[i]) * (sy - Y[i]) / (Y[i + 1] - Y[i]);
-	return DAY * std::exp(std::min(l * ADAPT, std::log(MAX_GAIN)));
-}
-
-// The sun's light through the air from the eye towards it (the Physical model's: ozone too)
-static void SunTransmittanceCpu(const Vector3& sun, float out[3])
-{
-	const float EARTH = 6360, TOP = 6420, RAY[3] = { 5.8e-3f, 13.5e-3f, 33.1e-3f }, MIE = 21e-3f;
-	const float* OZONE = g_renderSettings.skyModel >= 1 ? ATM_OZONE_PHYSICAL : ATM_OZONE_NORMAL;
-	const Vector3 d = Vector3(sun.x, std::max(sun.y, 0.0f), sun.z).normal();
-	const Vector3 o(0, EARTH + 0.3f, 0);
-	const float b = o.dot(d), c = o.dot(o) - TOP * TOP;
-	const float len = -b + std::sqrt(std::max(b * b - c, 0.0f));
-	float odR = 0, odM = 0, odO = 0;
-	for (int i = 0; i < 16; i++) {
-		const float u0 = i / 16.0f, u1 = (i + 1) / 16.0f;
-		const float ds = len * (u1 * u1 - u0 * u0);
-		const float h = (o + d * (len * (u0 * u0 + u1 * u1) * 0.5f)).len3() - EARTH;
-		odR += std::exp(-h / 8) * ds;
-		odM += std::exp(-h / 1.2f) * ds;
-		odO += std::max(0.0f, 1 - std::abs(h - 25) / 15) * ds;
-	}
-	for (int i = 0; i < 3; i++)
-		out[i] = std::exp(-(RAY[i] * odR + MIE * 1.1f * odM + OZONE[i] * odO));
-}
-
-// The physical sky's colour towards d (unit, y up) with the sun towards sun: PhysicalSky of the
-// sky shader on the CPU
-static void PhysicalSkyCpu(const Vector3& dIn, const Vector3& sun, float out[3])
-{
-	const bool physical = g_renderSettings.skyModel >= 1; // (as the shader's SkyRight.w)
-	const float EARTH = ATM_EARTH_KM, MIE = ATM_MIE_S;
-	const float* RAY = ATM_RAY;
-	const float* OZONE = ATM_OZONE_PHYSICAL; // (only with the Physical model)
-	const Vector3 d = Vector3(dIn.x, std::max(dIn.y, 0.0f), dIn.z).normal();
-	const Vector3 o(0, EARTH + 0.3f, 0);
-	const float len = AtmTopCpu(o, d);
-	float odR = 0, odM = 0, odO = 0, sumR[3] = {}, sumM[3] = {}, sumMs[3] = {};
-	for (int i = 0; i < 8; i++) {
-		const float u0 = physical ? i / 8.0f : std::sqrt(i / 8.0f), u1 = physical ? (i + 1) / 8.0f : std::sqrt((i + 1) / 8.0f);
-		const float ds = len * (u1 * u1 - u0 * u0);
-		const Vector3 p = o + d * (len * (u0 * u0 + u1 * u1) * 0.5f);
-		const float h = p.len3() - EARTH;
-		const float dR = std::exp(-h / 8) * ds, dM = std::exp(-h / 1.2f) * ds;
-		odR += dR;
-		odM += dM;
-		odO += physical ? AtmOzone(h) * ds : 0.0f;
-		if (physical) { // the light scattered more than once (as the shader's)
-			float psi[3];
-			AtmMultiScatterAt(h, p.dot(sun) / (h + EARTH), psi);
-			for (int c = 0; c < 3; c++)
-				sumMs[c] += psi[c] * (RAY[c] * dR + MIE * dM) * std::exp(-(RAY[c] * odR + MIE * 1.1f * odM + OZONE[c] * odO));
-		}
-		const float b = p.dot(sun), cc = p.dot(p) - EARTH * EARTH;
-		if (physical && b < 0 && b * b > cc)
-			continue; // in the earth's shadow
-		const float dl = AtmTopCpu(p, sun) / 4;
-		float lR = 0, lM = 0, lO = 0;
-		for (int j = 0; j < 4; j++) {
-			const float hl = (p + sun * ((j + 0.5f) * dl)).len3() - EARTH;
-			lR += std::exp(-hl / 8) * dl;
-			lM += std::exp(-hl / 1.2f) * dl;
-			lO += physical ? AtmOzone(hl) * dl : 0.0f;
-		}
-		for (int c = 0; c < 3; c++) {
-			const float att = std::exp(-(RAY[c] * (odR + lR) + MIE * 1.1f * (odM + lM) + OZONE[c] * (odO + lO)));
-			sumR[c] += dR * att;
-			sumM[c] += dM * att;
-		}
-	}
-	const float mu = d.dot(sun), g = 0.83f; // (as PhysicalSky's)
-	const float pR = 0.0596831f * (1 + mu * mu);
-	const float pM = 0.35f * 0.1193662f * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * std::pow(1 + g * g - 2 * g * mu, 1.5f));
-	const float exposure = physical ? AtmExposureCpu(sun.y) : 1.0f;
-	for (int c = 0; c < 3; c++)
-		out[c] = 1 - std::exp(-20 * (sumR[c] * RAY[c] * pR + sumM[c] * MIE * pM + sumMs[c]) * exposure * 1.2f);
+	if (s_msLut.empty())
+		s_msLut = BuildAtmMultiScatterLut(s_atmAir);
+	return s_msLut.data();
 }
 
 struct DiligentSkyRenderer::Impl {
@@ -1611,14 +2032,150 @@ struct DiligentSkyRenderer::Impl {
 	bool boxLightValid = false;
 	Vector3 physicalSun = Vector3(0, -2, 0); // the sun the physical sky light was worked out for
 	float physicalCover = -1; // and the cloud cover
+	// the air's generation each CPU cache was worked out for (s_atmAirGen), and the multiple
+	// scattering's table being built in the background for the air (its generation; the uploaded's)
+	int physicalAirGen = -1, tintAirGen = -1, reflAirGen = -1;
+	std::future<std::vector<float>> msJob;
+	int msJobGen = 0, msBuiltGen = 0;
 	int physicalModel = -1; // and RenderSettings::skyModel
 	// the haze's tint (ShadowEnvironment::fogTint) as worked out for this true sun and cover
 	Vector3 tintSun = Vector3(0, -2, 0);
 	float tintCover = -1, horizon[32][4] = {}, sunColour[3] = {};
+	bool tintLook = false; // (the HDR look's sky: SkyTone)
 	Vector3 reflSun = Vector3(0, -2, 0), reflMoon = Vector3(0, -2, 0);
 	float reflCover = -1, reflNight = -1, reflMoonShows = -1, reflSky[50][4] = {};
 	float reflClouds[8] = {}; // (g_cloudReflect, as worked out with reflSky)
 	int reflModel = -1;
+	// The sky samples (the shader's PS_SkySamples): the physical sky in the directions the sky light,
+	// the haze's tint and the reflected sky need, and the sun's light through the air, one pixel each
+	// of a 128 x 1 target, copied into one of three staging textures and read once the fence says the
+	// copy is done. Each of those three works itself out again when a request made after its inputs
+	// changed has come back (lightNeed, tintNeed, reflNeed: that request's number), a few frames
+	// later; the very first request waits for the GPU (no frame without them). Layout (SkySamples):
+	// 0-23 the sky light above (8 bearings x 30, 60, 90 degrees), 24-31 at 4 degrees, by the
+	// ground's sun, without the HDR look; 32-63 the haze 2 degrees up by bearing; 64 the light
+	// through the air towards the true sun, 65 towards it 0.015 higher (the clouds'); 66-113 the
+	// reflected sky (16 bearings x 4, 22, 50 degrees), 114 the zenith; by the true sun.
+	RefCntAutoPtr<IPipelineResourceSignature> sampleSignature;
+	RefCntAutoPtr<IPipelineState> samplePipeline;
+	RefCntAutoPtr<IShaderResourceBinding> sampleSrb;
+	RefCntAutoPtr<IBuffer> sampleBuffer;
+	RefCntAutoPtr<ITexture> sampleTarget, sampleStaging[3];
+	RefCntAutoPtr<IFence> sampleFence;
+	Uint64 sampleSignalled = 0, sampleAt[3] = {};
+	int sampleReq[3] = {};
+	int nextReq = 1, resultReq = 0, issuedThisFrame = 0;
+	bool needIssue = false;
+	float samples[128][4] = {};
+	int lightNeed = 0, tintNeed = 0, reflNeed = 0;
+	bool lightPending = false, tintPending = false, reflPending = false, tintHave = false, reflHave = false;
+	// the request that will bring a block's samples (the one made this frame, else the next)
+	int need()
+	{
+		if (issuedThisFrame)
+			return issuedThisFrame;
+		needIssue = true;
+		return nextReq;
+	}
+	bool ready(int n) const { return n > 0 && resultReq >= n; }
+	void sample(int i, float* out) const
+	{
+		for (int c = 0; c < 3; c++)
+			out[c] = samples[i][c];
+	}
+	// the finished copies read (the newest request's kept)
+	void pollSamples(IDeviceContext* ctx)
+	{
+		if (!sampleFence)
+			return;
+		const Uint64 done = sampleFence->GetCompletedValue();
+		for (int s = 0; s < 3; s++) {
+			if (sampleAt[s] == 0 || sampleAt[s] > done)
+				continue;
+			MappedTextureSubresource m;
+			ctx->MapTextureSubresource(sampleStaging[s], 0, 0, MAP_READ, MAP_FLAG_DO_NOT_WAIT, nullptr, m);
+			if (m.pData) {
+				if (sampleReq[s] > resultReq) {
+					memcpy(samples, m.pData, sizeof(samples));
+					resultReq = sampleReq[s];
+				}
+				ctx->UnmapTextureSubresource(sampleStaging[s], 0, 0);
+			}
+			sampleAt[s] = 0;
+		}
+	}
+	// a request: the directions, the suns (a: the ground's, b: the true one), the air; false while
+	// all three copies are still on their way
+	bool issueSamples(IDeviceContext* ctx, bool wait, const Vector3& sunA, const Vector3& sunB)
+	{
+		int slot = -1;
+		for (int s = 0; s < 3 && slot < 0; s++)
+			if (sampleAt[s] == 0)
+				slot = s;
+		if (slot < 0 || !samplePipeline)
+			return false;
+		float d[132][4] = {};
+		for (int i = 0; i < 128; i++)
+			d[i][1] = 1.0f;
+		for (int k = 0; k < 8; k++) {
+			const float a = k * 0.785398f, e[3] = { 0.5236f, 1.0472f, 1.5708f };
+			for (int j = 0; j < 3; j++) {
+				float* v = d[k * 3 + j];
+				v[0] = std::cos(a) * std::cos(e[j]); v[1] = std::sin(e[j]); v[2] = std::sin(a) * std::cos(e[j]); v[3] = 0.0f;
+			}
+			float* h = d[24 + k];
+			h[0] = std::cos(a) * 0.9976f; h[1] = 0.0698f; h[2] = std::sin(a) * 0.9976f; h[3] = 0.0f;
+		}
+		for (int k = 0; k < 32; k++) {
+			const float a = k * 6.2831853f / 32;
+			float* v = d[32 + k];
+			v[0] = std::cos(a) * 0.99939f; v[1] = 0.0349f; v[2] = std::sin(a) * 0.99939f; v[3] = 1.0f;
+		}
+		Vector3 up = sunB;
+		up.y += 0.015f;
+		up = up.normal();
+		const float trans[2][4] = { { sunB.x, sunB.y, sunB.z, 2.0f }, { up.x, up.y, up.z, 2.0f } };
+		memcpy(d[64], trans, sizeof(trans));
+		const float ce[3] = { 0.99756f, 0.92718f, 0.64279f }, se[3] = { 0.06976f, 0.37461f, 0.76604f };
+		for (int r = 0; r < 3; r++)
+			for (int b = 0; b < 16; b++) {
+				const float a = b * 6.2831853f / 16;
+				float* v = d[66 + r * 16 + b];
+				v[0] = std::cos(a) * ce[r]; v[1] = se[r]; v[2] = std::sin(a) * ce[r]; v[3] = 1.0f;
+			}
+		d[114][0] = 0.0f; d[114][1] = 1.0f; d[114][2] = 0.0f; d[114][3] = 1.0f;
+		const float tail[4][4] = {
+			{ sunA.x, sunA.y, sunA.z, g_renderSettings.skyModel >= 1 ? 1.0f : 0.0f },
+			{ sunB.x, sunB.y, sunB.z, g_renderSettings.hdrLook ? 1.0f : 0.0f },
+			{ s_atmAir.mie, s_atmAir.invH, 0.0f, 0.0f },
+			{ s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0.0f } };
+		memcpy(d[128], tail, sizeof(tail));
+		void* mapped = nullptr;
+		ctx->MapBuffer(sampleBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+		memcpy(mapped, d, sizeof(d));
+		ctx->UnmapBuffer(sampleBuffer, MAP_WRITE);
+		ITextureView* rtv = sampleTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
+		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->SetViewports(1, nullptr, 0, 0);
+		ctx->SetPipelineState(samplePipeline);
+		ctx->CommitShaderResources(sampleSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+		// (unbound before the copy: else Diligent unbinds it itself and says so in the log each time)
+		ctx->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
+		CopyTextureAttribs copy{ sampleTarget, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, sampleStaging[slot], RESOURCE_STATE_TRANSITION_MODE_TRANSITION };
+		ctx->CopyTexture(copy);
+		ctx->EnqueueSignal(sampleFence, ++sampleSignalled);
+		sampleAt[slot] = sampleSignalled;
+		sampleReq[slot] = nextReq;
+		issuedThisFrame = nextReq++;
+		needIssue = false;
+		dgfx->RestoreRenderTargets();
+		if (wait) {
+			ctx->WaitForIdle();
+			pollSamples(ctx);
+		}
+		return true;
+	}
 	const Camera* camera;
 	texture faces[6] = {};
 	bool sixFaces = false;
@@ -1710,7 +2267,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 
 	BufferDesc cbDesc;
 	cbDesc.Name = "Sky camera";
-	cbDesc.Size = 208;
+	cbDesc.Size = 240;
 	cbDesc.BindFlags = BIND_UNIFORM_BUFFER;
 	cbDesc.Usage = USAGE_DYNAMIC;
 	cbDesc.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1737,7 +2294,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		td.Width = td.Height = ATM_MS_N;
 		td.Format = TEX_FORMAT_RGBA32_FLOAT;
 		td.BindFlags = BIND_SHADER_RESOURCE;
-		td.Usage = USAGE_IMMUTABLE;
+		td.Usage = USAGE_DEFAULT; // (built again as the air changes)
 		TextureSubResData sub(AtmMultiScatterLut(), ATM_MS_N * 4 * sizeof(float));
 		TextureData data(&sub, 1);
 		device->CreateTexture(td, &data, &_impl->multiScatter);
@@ -1864,6 +2421,72 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	if (!_impl->pipeline)
 		ferr("Diligent: could not create the sky pipeline.");
 	_impl->signature->CreateShaderResourceBinding(&_impl->srb, true);
+	// the sky samples (Impl::issueSamples): their own buffer and the multiple scattering's table
+	{
+		BufferDesc bd;
+		bd.Name = "Sky samples";
+		bd.Size = 132 * 16;
+		bd.BindFlags = BIND_UNIFORM_BUFFER;
+		bd.Usage = USAGE_DYNAMIC;
+		bd.CPUAccessFlags = CPU_ACCESS_WRITE;
+		device->CreateBuffer(bd, nullptr, &_impl->sampleBuffer);
+		const PipelineResourceDesc sres[] = {
+			{ SHADER_TYPE_PIXEL, "SkySampleBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC } };
+		const ImmutableSamplerDesc ssam[] = { { SHADER_TYPE_PIXEL, "skySampler", sampler } };
+		PipelineResourceSignatureDesc sd;
+		sd.Name = "Sky samples";
+		sd.Resources = sres;
+		sd.NumResources = (Uint32)std::size(sres);
+		sd.ImmutableSamplers = ssam;
+		sd.NumImmutableSamplers = (Uint32)std::size(ssam);
+		device->CreatePipelineResourceSignature(sd, &_impl->sampleSignature);
+		if (!_impl->sampleSignature || !_impl->sampleBuffer)
+			ferr("Diligent: could not create the sky samples' signature.");
+		_impl->sampleSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "SkySampleBuffer")->Set(_impl->sampleBuffer);
+		_impl->sampleSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		GraphicsPipelineStateCreateInfo si;
+		si.PSODesc.Name = "Sky samples";
+		si.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
+		auto& sg = si.GraphicsPipeline;
+		sg.NumRenderTargets = 1;
+		sg.RTVFormats[0] = TEX_FORMAT_RGBA32_FLOAT;
+		sg.DSVFormat = TEX_FORMAT_UNKNOWN;
+		sg.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		sg.RasterizerDesc.CullMode = CULL_MODE_NONE;
+		sg.DepthStencilDesc.DepthEnable = False;
+		sg.DepthStencilDesc.DepthWriteEnable = False;
+		RefCntAutoPtr<IShader> svs = createShader(SHADER_TYPE_VERTEX, "VS_SkySamples");
+		RefCntAutoPtr<IShader> sps = createShader(SHADER_TYPE_PIXEL, "PS_SkySamples");
+		si.pVS = svs;
+		si.pPS = sps;
+		IPipelineResourceSignature* ssigs[] = { _impl->sampleSignature };
+		si.ppResourceSignatures = ssigs;
+		si.ResourceSignaturesCount = 1;
+		ShaderCache::CreateGraphicsPipeline(device, si, &_impl->samplePipeline);
+		if (!_impl->samplePipeline)
+			ferr("Diligent: could not create the sky samples' pipeline.");
+		_impl->sampleSignature->CreateShaderResourceBinding(&_impl->sampleSrb, true);
+		TextureDesc td;
+		td.Name = "Sky samples";
+		td.Type = RESOURCE_DIM_TEX_2D;
+		td.Width = 128;
+		td.Height = 1;
+		td.Format = TEX_FORMAT_RGBA32_FLOAT;
+		td.BindFlags = BIND_RENDER_TARGET;
+		device->CreateTexture(td, nullptr, &_impl->sampleTarget);
+		td.Name = "Sky samples readback";
+		td.BindFlags = BIND_NONE;
+		td.Usage = USAGE_STAGING;
+		td.CPUAccessFlags = CPU_ACCESS_READ;
+		for (auto& s : _impl->sampleStaging)
+			device->CreateTexture(td, nullptr, &s);
+		FenceDesc fd;
+		fd.Name = "Sky samples fence";
+		device->CreateFence(fd, &_impl->sampleFence);
+		if (!_impl->sampleTarget || !_impl->sampleStaging[2] || !_impl->sampleFence)
+			ferr("Diligent: could not create the sky samples' targets.");
+	}
 	for (int i = 0; i < 5; i++) // the water reflects them
 		_impl->dgfx->shadows.skyFaces[i] = _impl->loaded ? _impl->faces[i] : nullptr;
 }
@@ -1889,9 +2512,6 @@ void DiligentSkyRenderer::render()
 	const Vector3 right = Vector3(0, 1, 0).cross(forward).normal();
 	const Vector3 up = forward.cross(right);
 	const float tanY = std::tan(cam.fovY * 0.5f);
-	void* mapped = nullptr;
-	ctx->MapBuffer(_impl->skyBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-	float* f = (float*)mapped;
 	// the clouds' layer, a quarter, half or the full scene's size (RenderSettings::cloudQuality)
 	const int cloudQuality = std::clamp(g_renderSettings.cloudQuality, 0, 3);
 	const Uint32 cloudDivisor = cloudQuality == 0 ? 4 : cloudQuality == 1 ? 2 : 1;
@@ -1901,18 +2521,72 @@ void DiligentSkyRenderer::render()
 	// worked out again when the sun moves; else the sky box's
 	auto& env = _impl->dgfx->shadows;
 	env.physicalSky = clouds;
+	// The air's aerosol for the sky (AtmAir) from the weather's (EnvironmentView::Air, with the
+	// air's fog on): the sky as hazy as the fog, milky in humid air, warm in dust; the CPU's
+	// caches work out again when it changes by a few percent, the multiple scattering's table is
+	// built anew in the background (about 0.1 s) and uploaded when ready
+	{
+		AtmAir want;
+		const auto& a = g_environment.air;
+		if (a.on && g_renderSettings.airFog) {
+			want.mie = std::clamp(a.mieScale, 0.5f, 3.5f); // (5: the whole sky a dull grey-teal in a drought's dust)
+			want.invH = 1000.0f / std::max(a.hazeHeight, 300.0f);
+			for (int c = 0; c < 3; c++)
+				want.ext[c] = 1.0f + std::clamp(a.mieAbsorb[c], 0.0f, 1.5f);
+		}
+		bool differs = std::abs(want.mie / s_atmAir.mie - 1.0f) > 0.03f || std::abs(want.invH / s_atmAir.invH - 1.0f) > 0.03f;
+		for (int c = 0; c < 3; c++)
+			differs |= std::abs(want.ext[c] - s_atmAir.ext[c]) > 0.02f;
+		if (differs) {
+			s_atmAir = want;
+			s_atmAirGen++;
+		}
+		if (_impl->msJob.valid() && _impl->msJob.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+			s_msLut = _impl->msJob.get();
+			_impl->msBuiltGen = _impl->msJobGen;
+			TextureSubResData sub(s_msLut.data(), ATM_MS_N * 4 * sizeof(float));
+			ctx->UpdateTexture(_impl->multiScatter, 0, 0, Box{ 0, (Uint32)ATM_MS_N, 0, (Uint32)ATM_MS_N }, sub,
+				RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			// (the CPU's sky with the new table too; built for an air since changed: again)
+			if (_impl->msJobGen == s_atmAirGen) {
+				s_atmAirGen++;
+				_impl->msBuiltGen = s_atmAirGen;
+			}
+		}
+		if (!_impl->msJob.valid() && _impl->msBuiltGen != s_atmAirGen) {
+			_impl->msJobGen = s_atmAirGen;
+			_impl->msJob = std::async(std::launch::async, BuildAtmMultiScatterLut, s_atmAir);
+		}
+	}
+	// the sky samples (Impl::issueSamples): the copies the GPU has finished read; the first time at
+	// once, so no frame goes without the sky light, the haze's tint and the reflected sky
+	_impl->pollSamples(ctx);
+	_impl->issuedThisFrame = 0;
+	const Vector3 sampleSunA = env.sunDirection.sqlen3() > 0.01f ? env.sunDirection.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
+	Vector3 sampleSunB = g_environment.active ? g_environment.sunWorld : env.sunDirection;
+	sampleSunB = sampleSunB.sqlen3() > 0.01f ? sampleSunB.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
+	if (clouds && _impl->resultReq == 0)
+		_impl->issueSamples(ctx, true, sampleSunA, sampleSunB);
 	if (clouds) {
 		Vector3 sun = env.sunDirection;
 		sun = sun.sqlen3() > 0.01f ? sun.normal() : Vector3(0.5f, 0.8f, 0.3f).normal();
 		const float cover = std::clamp(std::max(env.cloudPreset.cover, env.cloudPreset.storm * 0.85f), 0.0f, 1.0f); // a storm: as dark as an overcast
-		if ((sun - _impl->physicalSun).sqlen3() > 1e-6f || std::abs(cover - _impl->physicalCover) > 0.01f || _impl->physicalModel != g_renderSettings.skyModel) {
+		if ((sun - _impl->physicalSun).sqlen3() > 1e-6f || std::abs(cover - _impl->physicalCover) > 0.01f || _impl->physicalModel != g_renderSettings.skyModel
+			|| _impl->physicalAirGen != s_atmAirGen) {
 			_impl->physicalModel = g_renderSettings.skyModel;
+			_impl->physicalAirGen = s_atmAirGen;
 			_impl->physicalSun = sun;
 			_impl->physicalCover = cover;
+			// (the physical sky's from the sky samples: once a request made since has come back)
+			_impl->lightPending = true;
+			_impl->lightNeed = _impl->boxLightValid ? 0 : _impl->need();
+		}
+		if (_impl->lightPending && (_impl->boxLightValid || _impl->ready(_impl->lightNeed))) {
+			_impl->lightPending = false;
 			float up[3] = {}, horizon[3] = {}, below[3] = {}, c[3];
 			// The light: the sky box's own (from its painted faces, as the original's lighting: a
 			// clear day's ground as in the original), only greyed by the clouds below; the physical
-			// sky's from the CPU model only without a sky box.
+			// sky's from the sky samples only without a sky box.
 			const bool box = _impl->boxLightValid;
 			if (box) {
 				memcpy(up, _impl->boxLight[0], sizeof(up));
@@ -1920,13 +2594,12 @@ void DiligentSkyRenderer::render()
 				memcpy(below, _impl->boxLight[2], sizeof(below));
 			}
 			else for (int k = 0; k < 8; k++) {
-				const float a = k * 0.785398f;
-				for (float e : { 0.5236f, 1.0472f, 1.5708f }) {
-					PhysicalSkyCpu(Vector3(std::cos(a) * std::cos(e), std::sin(e), std::sin(a) * std::cos(e)), sun, c);
+				for (int e = 0; e < 3; e++) {
+					_impl->sample(k * 3 + e, c); // (30, 60 and 90 degrees up)
 					for (int i = 0; i < 3; i++)
 						up[i] += c[i] / 24;
 				}
-				PhysicalSkyCpu(Vector3(std::cos(a) * 0.9976f, 0.0698f, std::sin(a) * 0.9976f), sun, c);
+				_impl->sample(24 + k, c); // (4 degrees up)
 				for (int i = 0; i < 3; i++)
 					horizon[i] += c[i] / 8;
 			}
@@ -1977,16 +2650,23 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f) {
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook
+				|| _impl->tintAirGen != s_atmAirGen) {
+				_impl->tintAirGen = s_atmAirGen;
 				_impl->tintSun = sunTrue;
+				_impl->tintLook = g_renderSettings.hdrLook;
 				_impl->tintCover = cover;
-				// the sky 2 degrees up by bearing (the same model as the sky's), the clouds' grey
+				_impl->tintPending = true;
+				_impl->tintNeed = _impl->need();
+			}
+			if (_impl->tintPending && _impl->ready(_impl->tintNeed)) {
+				_impl->tintPending = false;
+				_impl->tintHave = true;
+				// the sky 2 degrees up by bearing (the sky's own, the sky samples), the clouds' grey
 				// over it as the sky light's
-				const float ce = 0.99939f, se = 0.0349f;
 				for (int k = 0; k < 32; k++) {
-					const float a = k * 6.2831853f / 32;
 					float* v = _impl->horizon[k];
-					PhysicalSkyCpu(Vector3(std::cos(a) * ce, se, std::sin(a) * ce), sunTrue, v);
+					_impl->sample(32 + k, v);
 					// (greyed less than the sky light: the low sun lights the haze under the cloud
 					// deck, the horizon glows; at 0.8 of the cover's square it read as a grey band)
 					const float l = 0.3f * v[0] + 0.59f * v[1] + 0.11f * v[2];
@@ -1996,12 +2676,19 @@ void DiligentSkyRenderer::render()
 						if (v[i] > 0.6f)
 							v[i] = 0.6f + (v[i] - 0.6f) / (1.0f + (v[i] - 0.6f) / 0.25f);
 					}
+					// (never green: no more green than the larger of red and blue, as the sky's NoGreen)
+					{
+						const float excess = std::max(v[1] - std::max(v[0], v[2]), 0.0f);
+						v[0] += 0.59f * excess;
+						v[1] -= 0.41f * excess;
+						v[2] += 0.59f * excess;
+					}
 					v[3] = 0.0f;
 				}
 				// the sun's disc through the air towards it, in the sky's tone (its 30 times the
 				// transmittance, mapped as PhysicalSky maps it)
 				float trans[3];
-				SunTransmittanceCpu(sunTrue, trans);
+				_impl->sample(64, trans);
 				for (int i = 0; i < 3; i++)
 					_impl->sunColour[i] = 1.0f - std::exp(-30.0f * trans[i] * 1.2f);
 			}
@@ -2020,6 +2707,8 @@ void DiligentSkyRenderer::render()
 				env.fogSunColour[i] = _impl->sunColour[i] * clear;
 			env.fogSunColour[3] = 1.0f;
 			memcpy(env.fogHorizon, _impl->horizon, sizeof(env.fogHorizon));
+			if (!_impl->tintHave)
+				env.fogTint[3] = 0.0f; // (none until its sky samples have come)
 		}
 		else
 			env.fogTint[3] = 0.0f;
@@ -2089,14 +2778,21 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel) {
-			const auto t0 = std::chrono::steady_clock::now();
+			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
+			_impl->reflAirGen = s_atmAirGen;
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
-			m.reflModel = g_renderSettings.skyModel;
+			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0); // (and the HDR look's sky)
+			m.reflPending = true;
+			m.reflNeed = m.need();
+		}
+		if (m.reflPending && m.ready(m.reflNeed)) {
+			m.reflPending = false;
+			m.reflHave = true;
+			const auto t0 = std::chrono::steady_clock::now();
 			const float k = (1.0f - 0.5f * cover * cover) * (1.0f + (std::min(p.light, 1.2f) - 1.0f) * cover);
 			// the clouds' own light: the sun's through the air (reddened at dawn and dusk; the
 			// clouds high up see it a little longer than the ground), brightest towards the sun,
@@ -2104,10 +2800,8 @@ void DiligentSkyRenderer::render()
 			// is what the water mirrors then, not a grey.
 			float cloudSun[3];
 			{
-				Vector3 up = sunTrue;
-				up.y += 0.015f;
 				float trans[3];
-				SunTransmittanceCpu(up.normal(), trans);
+				m.sample(65, trans); // (towards the sun 0.015 higher)
 				const float lit = std::clamp((sunTrue.y + 0.09f) / 0.08f, 0.0f, 1.0f);
 				for (int i = 0; i < 3; i++)
 					// (mapped softer than the sun's disc: the deck salmon and red at sunset, not yellow)
@@ -2122,8 +2816,8 @@ void DiligentSkyRenderer::render()
 			m.reflClouds[5] = sunTrue.y;
 			m.reflClouds[6] = sunTrue.z;
 			m.reflClouds[7] = 0.45f * (0.5f + 0.5f * k);
-			auto one = [&](const Vector3& d, float grey, float* v) {
-				PhysicalSkyCpu(d, sunTrue, v);
+			auto one = [&](const Vector3& d, int index, float grey, float* v) {
+				m.sample(index, v); // (the sky towards d: the sky samples)
 				// (the sky's glow round the sun with the same soft knee as the haze's horizon)
 				for (int i = 0; i < 3; i++)
 					if (v[i] > 0.6f)
@@ -2141,8 +2835,19 @@ void DiligentSkyRenderer::render()
 				// (the haze's darkening only half: the cloud shader's deck stays lit, a red and pink
 				// one away from the low sun too, multiply scattered)
 				const float sd = std::max(d.dot(sunTrue), 0.0f), fwd = 0.6f + 0.4f * sd * sd + 0.3f * std::pow(sd, 8.0f);
+				// under a closed deck the low sky darker than overhead (the CIE standard overcast
+				// sky: (1 + 2 sin(elevation)) / 3 of the zenith's; here toward 0.62 at the horizon,
+				// the haze under the deck lit by it too), brighter again over snow; broken cloud as
+				// it was (with the air's fog on: the haze-fog-weather concept, 2026-12-14). Towards a
+				// low sun a thinner deck stays bright (the watery patch round it, the bright edge of
+				// the deck: the CIE law is a thick deck's, the sun's place unknown); a storm's or a
+				// heavy deck dark all round (the user's point, 2026-12-14)
+				const float thin = 1.0f - std::clamp(std::max(p.storm, p.density - 0.6f), 0.0f, 1.0f);
+				const float towardSun = std::pow(sd, 4.0f) * thin;
+				const float overcastLow = (g_renderSettings.airFog && ev.air.on) ? (1.0f - 0.38f * smoothBand(0.6f, 1.0f, cover) * (1.0f - std::clamp(d.y * 4.0f, 0.0f, 1.0f)) * (1.0f - towardSun))
+					* (1.0f + 0.35f * std::clamp(ev.snowCover, 0.0f, 1.0f) * (1.0f - std::clamp(d.y * 4.0f, 0.0f, 1.0f))) : 1.0f;
 				for (int i = 0; i < 3; i++) {
-					const float cloud = ((l + v[i]) * 0.45f + cloudSun[i] * fwd * 0.8f) * (0.5f + 0.5f * k);
+					const float cloud = ((l + v[i]) * 0.45f + cloudSun[i] * fwd * 0.8f) * (0.5f + 0.5f * k) * overcastLow;
 					v[i] = std::clamp(v[i] + (cloud - v[i]) * grey * cover, 0.0f, 1.0f);
 				}
 				v[3] = 0.0f;
@@ -2151,25 +2856,105 @@ void DiligentSkyRenderer::render()
 			for (int r = 0; r < 3; r++)
 				for (int b = 0; b < 16; b++) {
 					const float a = b * 6.2831853f / 16;
-					one(Vector3(std::cos(a) * ce[r], se[r], std::sin(a) * ce[r]), grey[r], m.reflSky[r * 16 + b]);
+					one(Vector3(std::cos(a) * ce[r], se[r], std::sin(a) * ce[r]), 66 + r * 16 + b, grey[r], m.reflSky[r * 16 + b]);
 				}
-			one(Vector3(0, 1, 0), 0.8f, m.reflSky[48]);
+			one(Vector3(0, 1, 0), 114, 0.8f, m.reflSky[48]);
 			static int told = 0;
 			if (told < 3) {
 				told++;
 				const float us = std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - t0).count();
-				printf("Sky reflections: 49 directions in %.0f us; zenith %.2f %.2f %.2f, horizon %.2f %.2f %.2f (sun %.3f up, cover %.2f, night %.2f)\n",
+				printf("Sky reflections: 49 directions (sky samples) in %.0f us; zenith %.2f %.2f %.2f, horizon %.2f %.2f %.2f (sun %.3f up, cover %.2f, night %.2f)\n",
 					us, m.reflSky[48][0], m.reflSky[48][1], m.reflSky[48][2], m.reflSky[0][0], m.reflSky[0][1], m.reflSky[0][2], sunTrue.y, cover, night);
 			}
 		}
 		memcpy(env.fogSky, m.reflSky, sizeof(m.reflSky));
 		memcpy(g_cloudReflect, m.reflClouds, sizeof(m.reflClouds));
-		g_cloudReflectOn = true;
+		g_cloudReflectOn = m.reflHave;
+		// The haze (the sky's band over the horizon, the far clouds', the distance fog's): the sky
+		// as drawn 4 degrees up, the mean all round (the reflections' lowest row: the physical sky
+		// with the clouds' light over it, the more cloud the more of it; at night the night's air
+		// with the moon's glow by its phase and height), so the low sky is as bright as the sky
+		// above it and the sea's waterline under it: pale blue-white under fair clouds, a light
+		// grey under an overcast, dark only in a storm and at night. It had been the sky box's
+		// painted horizon light, greyed by the cover and dimmed by the ground's ambient, a darker
+		// grey than the sky around it: the far clouds went into a flat grey band like a coming
+		// storm, and under a clear sky the lowest band stayed grey (the user's play test 18 of
+		// 17.9, 2026-12-13: "Why is every cloud in the distance SOOOO grey? and why is the haze
+		// so grey?"). The user's own fog colour (fogColourOverride) stays as above.
+		if (env.hazeOn && !g_renderSettings.fogColourOverride && m.reflHave) {
+			float sky[3] = {};
+			for (int b = 0; b < 16; b++)
+				for (int i = 0; i < 3; i++)
+					sky[i] += m.reflSky[b][i] / 16;
+			// (by day its hue a pale blue-white at the same brightness: the model's sky 4 degrees
+			// up is cyan, green as bright as blue, and the grade turned the band teal; the
+			// haze's dust scatters every colour alike. At night the night air's blue as it is)
+			const float l = 0.3f * sky[0] + 0.59f * sky[1] + 0.11f * sky[2];
+			const float pale[3] = { 0.9f, 0.97f, 1.08f }, w = 0.6f * (1.0f - night);
+			for (int i = 0; i < 3; i++)
+				env.hazeColour[i] = std::clamp(sky[i] + (l * pale[i] - sky[i]) * w, 0.0f, 1.0f);
+			// With the air's fog, in rain the haze is the rain's grey under the deck: no blue in it
+			// and darker the heavier the rain (a snowfall's stays light). The low sky's light-blue
+			// grey had turned a downpour into a bright mist, the deck washed out with it (the
+			// weather matrix of 2026-12-15; the user: heavy rain and a storm dark grey)
+			const bool airHaze = g_renderSettings.airFog && g_environment.air.on;
+			// (by how thick the air is: a downpour's full, a moderate rain's about half)
+			const float rainGrey = airHaze ? std::clamp(g_environment.rainShown, 0.0f, 1.0f) * std::clamp(g_environment.air.hazeBeta * 1000.0f / 2.5f, 0.0f, 1.0f) : 0.0f;
+			// (a snowfall's as grey, not darker: the clear sky's blue had shown in it, the low sky's
+			// colour the haze takes, and the falling snow veiled the deck in sky blue)
+			// (the grey by how much rain or snow is falling alone, not by the air's thickness as well:
+			// a light snowfall's thin air had left the haze half sky blue)
+			float grey = 0.0f;
+			if (airHaze) {
+				const float sn = g_environment.snowShown > g_environment.rainShown ? g_environment.snowShown : g_environment.rainShown;
+				grey = sn < 0.0f ? 0.0f : sn > 1.0f ? 1.0f : sn; // (std::max/clamp here: the compiler's C1001)
+			}
+			const float nightNow = night;
+			auto rainy = [grey, rainGrey, nightNow](float* c) {
+				if (grey <= 0.0f)
+					return;
+				const float y = 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2];
+				const float dim = 1.0f - 0.38f * rainGrey * (1.0f - nightNow);
+				for (int i = 0; i < 3; i++)
+					c[i] = (c[i] + (y - c[i]) * 0.9f * grey) * dim;
+			};
+			rainy(env.hazeColour);
+			// With the air's fog (AirFog.h) the haze's colour by the bearing all day (FogTintDir):
+			// the same sky 4 degrees up, by the bearing (brighter towards the sun, the clouds' light
+			// where they are), into the dawn's and dusk's own table (the physical sky 2 degrees up,
+			// the sunrise's orange) as the sun goes low. The haze had been one colour all round by
+			// day (the user's play test 18 of 17.9, 2026-12-14). The sun's disc in it only at dawn
+			// and dusk, as before.
+			if (airHaze) {
+				const float dusk = env.fogTint[3];
+				for (int k = 0; k < 32; k++) {
+					// (the reflections' 16 bearings at 4 degrees, the same angle convention)
+					const int b0 = (k >> 1) & 15, b1 = (b0 + 1) & 15;
+					const float f = (k & 1) ? 0.5f : 0.0f;
+					float* h = env.fogHorizon[k];
+					for (int i = 0; i < 3; i++) {
+						const float v = m.reflSky[b0][i] + (m.reflSky[b1][i] - m.reflSky[b0][i]) * f;
+						const float lv = 0.3f * m.reflSky[b0][0] + 0.59f * m.reflSky[b0][1] + 0.11f * m.reflSky[b0][2];
+						const float day = std::clamp(v + (lv * pale[i] - v) * w, 0.0f, 1.0f);
+						h[i] = day + ((dusk > 0.0f ? _impl->horizon[k][i] : day) - day) * dusk;
+					}
+					rainy(h);
+					h[3] = 0.0f;
+				}
+				for (int i = 0; i < 3; i++)
+					env.fogSunColour[i] *= dusk;
+				const Vector3 st = ev.active ? ev.sunWorld : env.sunDirection.normal();
+				env.fogTint[0] = st.x;
+				env.fogTint[1] = st.y;
+				env.fogTint[2] = st.z;
+				env.fogTint[3] = 1.0f;
+			}
+		}
 		// the ground below the horizon: the sky light's (the box's below or the horizon's half),
 		// as dark as the night's ambient
 		for (int i = 0; i < 3; i++)
 			env.fogSky[49][i] = env.skyLightValid ? env.skyLight[2][i] * (ev.active ? ev.sun.ambient[i] : 1.0f) : m.reflSky[0][i] * 0.5f;
-		env.fogSky[48][3] = 1.0f;
+		env.fogSky[48][3] = m.reflHave ? 1.0f : 0.0f; // (none until its sky samples have come)
 	}
 	// the overcast: with the weather's clouds (the seasons' or the cloudWeather setting's), when
 	// there are no volumetric ones in the sky (dynamicClouds below 3; the shader takes how much
@@ -2189,7 +2974,10 @@ void DiligentSkyRenderer::render()
 	}
 	const float screenHeight = (float)_impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc().Height;
 	const bool physicalModel = clouds && g_renderSettings.skyModel >= 1;
-	const float data[52] = {
+	// (the drawn sky's multiple scattering read as stored: AtmParams.msRows; on by default,
+	// false only to compare with the old swapped read)
+	static const bool skyMultiScatterFix = g_settings.value<bool>("skyMultiScatterFix", true);
+	const float data[60] = {
 		forward.x, forward.y, forward.z, tanY * cam.aspect,
 		right.x, right.y, right.z, tanY,
 		up.x, up.y, up.z, screenHeight,
@@ -2197,17 +2985,26 @@ void DiligentSkyRenderer::render()
 		0, 0, 1, 0,
 		1, 0, 0, physicalModel ? 1.0f : 0.0f,
 		_impl->sixFaces ? 1.0f : 0.0f, clouds ? 1.0f : 0.0f, (float)(_impl->dgfx->FrameIndex() % 64), (float)cloudQuality,
-		ev.sunWorld.x, ev.sunWorld.y, ev.sunWorld.z, night,
+		// (the true sun: 0 without the clock, the sky then lit by the ground's sun, CloudSun)
+		ev.active ? ev.sunWorld.x : 0.0f, ev.active ? ev.sunWorld.y : 0.0f, ev.active ? ev.sunWorld.z : 0.0f, night,
 		ev.moonWorld.x, ev.moonWorld.y, ev.moonWorld.z, moonShows,
 		ev.starX.x, ev.starX.y, ev.starX.z, ev.active ? ev.sun.moonLit : 1.0f,
 		ev.starY.x, ev.starY.y, ev.starY.z, (float)std::clamp(g_renderSettings.cloudDetail, 0, 4),
 		ev.starZ.x, ev.starZ.y, ev.starZ.z, 0,
 		overcast[0], overcast[1], overcast[2], overcast[3],
 		env.giAlbedoRegion[0], env.giAlbedoRegion[1], env.giAlbedoRegion[2], env.giAlbedoRegion[3],
+		s_atmAir.mie, s_atmAir.invH, skyMultiScatterFix ? 1.0f : 0.0f, 0,
+		s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0,
 	};
-	static_assert(sizeof(data) == 208, "the sky buffer's size");
-	memcpy(f, data, sizeof(data));
+	static_assert(sizeof(data) == 240, "the sky buffer's size");
+	// (mapped only now: the sky samples' pass may run above, at the first request)
+	void* mapped = nullptr;
+	ctx->MapBuffer(_impl->skyBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+	memcpy(mapped, data, sizeof(data));
 	ctx->UnmapBuffer(_impl->skyBuffer, MAP_WRITE);
+	// a request for the sky samples a block is waiting for (Impl::issueSamples)
+	if (_impl->needIssue && !_impl->issuedThisFrame)
+		_impl->issueSamples(ctx, false, sampleSunA, sampleSunB);
 
 	if (clouds) {
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();

@@ -1720,10 +1720,10 @@ local function weatherTab()
 	-- the climate and the latitude (Climate.h): the seasons' lengths, temperatures and weather
 	-- from where the map lies and what is on it
 	do
-		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }
+		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 }
 		local names = { [-1] = "The map's", [10] = "From the latitude and the map", [0] = "Classic (the game's own)",
 			"Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert", "River oasis (annual flood)",
-			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic" }
+			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic", [11] = "Maritime subarctic" }
 		local on = s.seasons ~= 0
 		local y = Y(496)
 		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)

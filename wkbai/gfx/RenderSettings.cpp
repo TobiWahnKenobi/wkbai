@@ -42,6 +42,10 @@ void RenderSettings::load()
 	brightness = g_settings.value<float>("brightness", def.brightness);
 	contrast = g_settings.value<float>("contrast", def.contrast);
 	saturation = g_settings.value<float>("saturation", def.saturation);
+	hdrLook = g_settings.value<bool>("hdrLook", def.hdrLook);
+	eyeAdaptation = g_settings.value<bool>("eyeAdaptation", def.eyeAdaptation);
+	vibrance = std::clamp(g_settings.value<float>("vibrance", def.vibrance), 0.0f, 1.0f);
+	filmicContrast = std::clamp(g_settings.value<float>("filmicContrast", def.filmicContrast), 0.0f, 2.0f);
 	sky = g_settings.value<bool>("sky", def.sky);
 	skyModel = std::clamp(g_settings.value<int>("skyModel", def.skyModel), 0, 1);
 	cloudShadows = g_settings.value<bool>("cloudShadows", def.cloudShadows);
@@ -68,7 +72,8 @@ void RenderSettings::load()
 	fireLights = g_settings.value<bool>("fireLights", def.fireLights);
 	fireQuality = std::clamp(g_settings.value<int>("fireQuality", def.fireQuality), 0, 2);
 	weatherEffects = std::clamp(g_settings.value<int>("weatherEffects", def.weatherEffects), 0, 3);
-	snowQuality = std::clamp(g_settings.value<int>("snowQuality", def.snowQuality), 0, 2);
+	wetSurfaces = std::clamp(g_settings.value<int>("wetSurfaces", def.wetSurfaces), 0, 2);
+	snowQuality = std::clamp(g_settings.value<int>("snowQuality", def.snowQuality), 0, 3);
 	farLandCache = g_settings.value<bool>("farLandCache", def.farLandCache);
 	farLandCacheMB = std::clamp(g_settings.value<int>("farLandCacheMB", def.farLandCacheMB), 64, 65536);
 	iceQuality = std::clamp(g_settings.value<int>("iceQuality", def.iceQuality), 0, 2);
@@ -78,6 +83,8 @@ void RenderSettings::load()
 	dynamicGI = std::clamp(g_settings.value<int>("dynamicGI", def.dynamicGI), 0, 3);
 	dynamicGIStrength = std::clamp(g_settings.value<float>("dynamicGIStrength", def.dynamicGIStrength), 0.0f, 3.0f);
 	emissiveLightStrength = std::clamp(g_settings.value<float>("emissiveLightStrength", def.emissiveLightStrength), 0.0f, 3.0f);
+	airFog = g_settings.value<bool>("airFog", def.airFog);
+	nightLightDistance = std::clamp(g_settings.value<float>("nightLightDistance", def.nightLightDistance), 100.0f, 600.0f);
 	dynamicClouds = std::clamp(g_settings.value<int>("dynamicClouds", def.dynamicClouds), 0, 3);
 	cloudQuality = std::clamp(g_settings.value<int>("cloudQuality", def.cloudQuality), 0, 3);
 	cloudDetail = std::clamp(g_settings.value<int>("cloudDetail", def.cloudDetail), 0, 4);
@@ -93,6 +100,7 @@ void RenderSettings::load()
 	terrainFresnel = g_settings.value<float>("terrainFresnel", def.terrainFresnel);
 	grass = g_settings.value<bool>("grass", def.grass);
 	windTrees = std::clamp(g_settings.value<int>("windTrees", def.windTrees), 0, 2);
+	leafScattering = g_settings.value<bool>("leafScattering", def.leafScattering);
 	grassWind = std::clamp(g_settings.value<int>("grassWind", def.grassWind), 0, 2);
 	terrainTessellation = std::clamp(g_settings.value<int>("terrainTessellation", def.terrainTessellation), 0, 3);
 	extendMap = std::clamp(g_settings.value<int>("extendMap", def.extendMap), 0, 3);
@@ -180,6 +188,10 @@ void RenderSettings::save()
 	g_settings["brightness"] = brightness;
 	g_settings["contrast"] = contrast;
 	g_settings["saturation"] = saturation;
+	g_settings["hdrLook"] = hdrLook;
+	g_settings["eyeAdaptation"] = eyeAdaptation;
+	g_settings["vibrance"] = vibrance;
+	g_settings["filmicContrast"] = filmicContrast;
 	g_settings["sky"] = sky;
 	g_settings["skyModel"] = skyModel;
 	g_settings["cloudShadows"] = cloudShadows;
@@ -193,6 +205,7 @@ void RenderSettings::save()
 	g_settings["fireLights"] = fireLights;
 	g_settings["fireQuality"] = fireQuality;
 	g_settings["weatherEffects"] = weatherEffects;
+	g_settings["wetSurfaces"] = wetSurfaces;
 	g_settings["snowQuality"] = snowQuality;
 	g_settings["farLandCache"] = farLandCache;
 	g_settings["farLandCacheMB"] = farLandCacheMB;
@@ -203,6 +216,8 @@ void RenderSettings::save()
 	g_settings["dynamicGI"] = dynamicGI;
 	g_settings["dynamicGIStrength"] = dynamicGIStrength;
 	g_settings["emissiveLightStrength"] = emissiveLightStrength;
+	g_settings["nightLightDistance"] = nightLightDistance;
+	g_settings["airFog"] = airFog;
 	g_settings["dynamicClouds"] = dynamicClouds;
 	g_settings["cloudQuality"] = cloudQuality;
 	g_settings["cloudDetail"] = cloudDetail;
@@ -218,6 +233,7 @@ void RenderSettings::save()
 	g_settings["terrainFresnel"] = terrainFresnel;
 	g_settings["grass"] = grass;
 	g_settings["windTrees"] = windTrees;
+	g_settings["leafScattering"] = leafScattering;
 	g_settings["grassWind"] = grassWind;
 	g_settings["terrainTessellation"] = terrainTessellation;
 	g_settings["extendMap"] = extendMap;

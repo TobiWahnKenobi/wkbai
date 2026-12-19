@@ -1872,19 +1872,16 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 	else
 		blueprint = gameSet->findBlueprint(cls, bpname);
 	if (!blueprint) {
-		// A save or map folder from another game set (e.g. a map whose game set has extra ruin
-		// blueprints): skip the object and everything inside it, up to its own END_<class>.
-		// Objects of the same class can nest (a CONTAINER in a CONTAINER), so count the depth.
-		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, skipped with its children\n", goid, bpname.c_str(), clsname.c_str());
-		const std::string skipEnd = "END_" + clsname;
+		// left out, up to its END_ tag: an object without a blueprint crashed the load (a map
+		// compiled by an older compiler wrote props as containers of the same name; step 17.9)
+		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, left out\n", goid, bpname.c_str(), clsname.c_str());
+		const std::string endtag = "END_" + clsname;
 		int depth = 1;
 		gsf.advanceLine();
 		while (!gsf.eof) {
 			const std::string tag = gsf.nextTag();
-			if (tag == clsname)
-				depth++;
-			else if (tag == skipEnd && --depth == 0)
-				break;
+			if (tag == clsname) depth++;
+			else if (tag == endtag && --depth == 0) return nullptr; // (on its END_ line, as a loaded object returns)
 			gsf.advanceLine();
 		}
 		return nullptr;
@@ -2333,8 +2330,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_TERRAIN_ZONE:
 		//case Tags::GAMEOBJ_USER:
 		{
-			if (ServerGameObject *child = loadObject(gsf, strtag))
-				child->setParent(obj);
+			ServerGameObject *child = loadObject(gsf, strtag);
+			if (child) child->setParent(obj);
 			break;
 		}
 		}
@@ -5662,7 +5659,7 @@ static std::string CleanClientName(const std::string& sent)
 			name.push_back(c);
 	const size_t first = name.find_first_not_of(' '), last = name.find_last_not_of(' ');
 	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
-	return NetPacketWriter::cutUtf8(name, 72);
+	return NetPacketWriter::cutUtf8(NetPacketWriter::validUtf8(name), 72);
 }
 
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
@@ -5768,7 +5765,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					msg.erase(0, 1);
 				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
 				// client's could fill the screens and the recordings; the chat line takes 199 and the name)
-				msg = NetPacketWriter::cutUtf8(msg, 250);
+				msg = NetPacketWriter::cutUtf8(NetPacketWriter::validUtf8(msg), 250);
 				// a guest's line starts with its own name as the host has it ("Name: ", "Name (to
 				// allies): ", "Name (spectators): ", as its client writes it); a changed client's spoke
 				// as another player ("Host: ..."): its own name is put first. (Every lockstep peer has
@@ -5963,7 +5960,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// (32 waiting at most, each one packet's worth: the client writes one into a
 				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
-				std::string request = br.readStringZ();
+				std::string request = NetPacketWriter::validUtf8(br.readStringZ());
 				// (one who gave the spectators' password takes no position, nor says it is ready to play)
 				if (clientInfos[clientIndex].watchOnly && (request.rfind("slot", 0) == 0 || request.rfind("ready", 0) == 0))
 					break;

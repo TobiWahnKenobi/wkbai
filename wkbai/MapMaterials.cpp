@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "MapMaterials.h"
+#include "MapRegion.h"
 #include "util/DetMath.h"
 #include "MapFolder.h"
 #include "terrain.h"
@@ -544,6 +545,14 @@ namespace {
 		bool keepThin = false; // a line (a stream's bed, a track): kept by the clean-ups that remove slivers
 		float noiseScale = 350, jitterScale = 60;
 		std::string mask;
+		// "area" / "notArea" (step 17.9): a region as the live ops name one (MapRegion.h), or a list:
+		// the rule holds only inside one of the areas and outside every notArea, its border wandering
+		// by areaJitter metres (default 40) so it isn't a drawn line (the east's fertile shire)
+		std::vector<MapRegion> areas, notAreas;
+		float areaJitter = 40;
+		// (the size of its wander's bends, metres: 150 by default; smaller, a long straight side of
+		// a polygon no longer reads as a line up close, the play test 16 "rectangle" in the delta)
+		float areaJitterScale = 150;
 		int index = 0;
 		json source;
 	};
@@ -810,6 +819,30 @@ namespace {
 					for (int ox = -2; ox <= 2; ox++) { s += H_(x + ox, z + oz); n++; }
 				curv[(size_t)z * gw + x] = H_(x, z) - s / n;
 			}
+		// a cliff drawn along a tile's diagonal (Terrain::tileCut02 on wkbai's own maps): its four
+		// corners take its whole steepness, so the tile is a cliff picture all over. By the mean of the
+		// four tiles round them, its corners on the flat ground above and below had stayed grass or
+		// sand, and the tile a transition whose grass lay up the cut face and in triangles at its foot,
+		// saw-toothed along the cliff (the user's play test 18 of 17.9, 2026-12-12, the west sea cliffs)
+		// (the cuts as the game makes them, MapFolder::AdaptiveDiagonalsOf: the compile's terrain
+		// has no adaptiveDiagonals set yet)
+		const json hj = mapJson.value("heights", json::object());
+		const std::string split = hj.is_object() ? hj.value("split", std::string()) : std::string();
+		if (t.adaptiveDiagonals || split == "auto" || (split != "fixed" && !mapJson.contains("source"))) {
+			const float lim = TILE * dm::tan(45.0f * 3.14159265f / 180.0f);
+			for (int z = 0; z < H; z++)
+				for (int x = 0; x < W; x++) {
+					const float a = H_(x, z), b = H_(x + 1, z), c = H_(x + 1, z + 1), d = H_(x, z + 1);
+					const float spread = std::max({ a, b, c, d }) - std::min({ a, b, c, d });
+					if (spread <= lim || Terrain::TileRise(a, b, c, d, true) >= spread * 0.75f)
+						continue; // (not steep, or not cut: its own slope as before)
+					const float deg = dm::atan(spread / TILE) * 180.0f / 3.14159265f;
+					for (int k = 0; k < 4; k++) {
+						float& sl = slope[(size_t)(z + (k >> 1)) * gw + x + (k & 1)];
+						sl = std::max(sl, deg);
+					}
+				}
+		}
 		// water: vertices at a tile full of water
 		wet.assign(NV, 0);
 		for (int z = 0; z < H; z++)
@@ -850,7 +883,11 @@ namespace {
 		riverCount = 0;
 		if (terrainJ.contains("generated") && terrainJ["generated"].contains("rivers") && terrainJ["generated"]["rivers"].is_array())
 			for (const json& rv : terrainJ["generated"]["rivers"]) {
-				const float hw = std::max(2.0f, Num(rv, "width", 20) / 2);
+				// (at least 3.6 m, half a tile's diagonal: the tiles a narrow stream crosses get its bed.
+				// The presets' river-bed band is 1.0 of this, the water itself: at 1.8 it reached onto
+				// the dry banks, and river-bed ground counts as painted river, drawn full of water: flat
+				// sheets over the banks; step 17.9's second play test)
+				const float hw = std::max(3.6f, Num(rv, "width", 20) / 2);
 				const json& c = rv.value("course", json::array());
 				if (c.size() < 2) continue;
 				riverCount++;
@@ -941,7 +978,12 @@ namespace {
 				const size_t i = (size_t)z * gw + x;
 				if (moistFromLayer) { moist[i] = moistLayer[i]; continue; }
 				const float px = (x - E) * TILE, pz = (z - E) * TILE;
-				const float near = std::max({ seaWet * dm::exp(-seaDist[i] / waterReach), dm::exp(-freshDist[i] / waterReach), dm::exp(-riverDist[i] / riverReach) });
+				// (the distance to a stream or lake wandering by up to about half, in bends of some 40 m:
+				// a band at one distance from a course of long straight runs had drawn the course's
+				// shape, straight sides meeting in a corner; the user's play test 16, item 13, the mud
+				// beside a stream: "Why is there a rectangle?")
+				const float wander = 1.0f + 0.45f * Fbm(px / 40.0f, pz / 40.0f, 3, seed ^ 0x62616e6bu);
+				const float near = std::max({ seaWet * dm::exp(-seaDist[i] / waterReach), dm::exp(-freshDist[i] * wander / waterReach), dm::exp(-riverDist[i] * wander / riverReach) });
 				const float valley = std::clamp((broad[i] - h[i]) / 12.0f, -1.0f, 1.0f);
 				moist[i] = std::clamp(moistBase + 0.55f * near + drainW * drain[i] + valleyW * valley + moistNoise * Fbm(px / 300, pz / 300, 3, seed ^ 0x6d6f6973u), 0.0f, 1.0f);
 			}
@@ -1062,10 +1104,28 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 	}
 	json ruleList = json::array();
 	const std::string mode = ground.value("rulesMode", "before");
-	if (ground.contains("rules") && ground["rules"].is_array())
-		for (const json& r : ground["rules"]) ruleList.push_back(r);
+	// (before the map's own rules, the preset's rules for a river's bed: a rule bounded by the distance
+	// to a river. A map's rules for a place, the city's cobbles or the shire's meadow, had painted over
+	// the beds of the rivers through it, and the bed under the water was grass; step 17.9's play test.
+	// A map rule with "first": true still comes before them: a lake's floor painted as one ground,
+	// the river beds' tiles under its clear shallow water had drawn as dark stepped streaks, the
+	// ebb session's retest of play test 13.)
+	auto bedRule = [](const json& r) {
+		const json v = r.value("river", json());
+		return v.is_array() && v.size() >= 2 && v[0].is_null() && v[1].is_number() && r.value("material", json()) == "river bed";
+	};
+	auto firstRule = [](const json& r) { return r.is_object() && r.contains("first") && r["first"].is_boolean() && r["first"].get<bool>(); };
+	const bool mapRules = ground.contains("rules") && ground["rules"].is_array();
+	if (mapRules)
+		for (const json& r : ground["rules"]) if (firstRule(r)) ruleList.push_back(r);
+	if (mode == "before")
+		for (const json& r : preset.value("rules", json::array()))
+			if (r.is_object() && bedRule(r)) ruleList.push_back(r);
+	if (mapRules)
+		for (const json& r : ground["rules"]) if (!firstRule(r)) ruleList.push_back(r);
 	if (mode != "replace")
-		for (const json& r : preset.value("rules", json::array())) ruleList.push_back(r);
+		for (const json& r : preset.value("rules", json::array()))
+			if (!(mode == "before" && r.is_object() && bedRule(r))) ruleList.push_back(r);
 	int defaultMat = -1;
 	if (ground.contains("default")) defaultMat = materialOf(ground["default"], "ground.default");
 	if (defaultMat < 0 && preset.contains("default")) defaultMat = materialOf(preset["default"], "preset " + presetName + " default");
@@ -1102,9 +1162,21 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		}
 		if (rj.contains("water") && rj["water"].is_boolean()) r.water = rj["water"].get<bool>() ? 1 : 0;
 		r.keepThin = rj.value("keepThin", false);
+		for (const char* key : { "area", "notArea" }) {
+			if (!rj.contains(key)) continue;
+			const json& a = rj[key];
+			for (const json& one : a.is_array() ? a : json::array({ a })) {
+				MapRegion rg;
+				std::string error;
+				if (one.is_object() && rg.read(one, error)) (key[0] == 'a' ? r.areas : r.notAreas).push_back(rg);
+				else warnings.push_back("ground rule " + std::to_string(i) + ": " + key + ": " + (error.empty() ? "a region is an object" : error) + " (left out)");
+			}
+		}
+		r.areaJitter = std::max(0.0f, Num(rj, "areaJitter", 40));
+		r.areaJitterScale = std::max(10.0f, Num(rj, "areaJitterScale", 150));
 		for (const auto& [k, v] : rj.items()) {
 			bool known = k == "material" || k == "water" || k == "jitter" || k == "jitterScale" || k == "noiseScale" || k == "mask" || k == "maskRange"
-				|| k == "id" || k == "note" || k == "role" || k == "keepThin";
+				|| k == "id" || k == "note" || k == "role" || k == "keepThin" || k == "area" || k == "notArea" || k == "areaJitter" || k == "areaJitterScale" || k == "first";
 			for (int c = 0; c < C_COUNT; c++) known = known || k == COND_NAMES[c];
 			if (!known) warnings.push_back("ground rule " + std::to_string(i) + ": unknown key " + k + " (left out)");
 		}
@@ -1152,6 +1224,18 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			for (size_t ri = 0; ri < rules.size(); ri++) {
 				const Rule& r = rules[ri];
 				if (r.water >= 0 && (int)wet[i] != r.water) continue;
+				if (!r.areas.empty() || !r.notAreas.empty()) {
+					const float aj = r.areaJitter > 0 ? r.areaJitter * 2.5f * Fbm(px / r.areaJitterScale, pz / r.areaJitterScale, 3, seed * 23u + 211u * (uint32_t)(r.index + 1)) : 0;
+					// (in the edge band beyond the playable area, the area as at the nearest playable
+					// point: an area reaching the playable border runs on to the mesh's edge. A polygon
+					// ending at the border had left the band to the fill, a straight line in the ground
+					// where the map meets the far land; the far-land session's finding, step 17.9)
+					const float qx = std::clamp(px, 0.0f, (float)(W - 2 * E) * TILE), qz = std::clamp(pz, 0.0f, (float)(H - 2 * E) * TILE);
+					bool in = r.areas.empty();
+					for (const MapRegion& a : r.areas) in = in || a.inside(qx, qz) + aj >= 0;
+					for (const MapRegion& a : r.notAreas) in = in && a.inside(qx, qz) + aj < 0;
+					if (!in) continue;
+				}
 				bool ok = true;
 				for (const Cond& c : r.conds) {
 					float v;
@@ -1255,6 +1339,59 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			for (int v : members) vm[v] = (int16_t)best;
 			absorbed += (int)members.size();
 		}
+	}
+	// Ground under drawn water. The water materials: those of the rules for water ("water": true,
+	// the beach under a lake or the sea) and of the rules for a river's bed. A vertex under water
+	// (a corner of a tile full of water: the lakes, the sea and the streams' own water) whose
+	// material is a dry one after the opening and the despeckle takes the water material nearest
+	// it under the same water; a cliff stays (a sea cliff's foot). Those vertices, and every vertex
+	// of a river's bed, are held to the water materials' groups below: where a stream meets a lake's
+	// shore, bed, sand and the banks' grass met in a few metres, no picture joins the three, and
+	// the solver had made the bed grass rather than the bank sand ("There are still many spots where
+	// the riverbed is grass!!! Why?", the user's play test 7 of 17.9: every stream mouth on 3
+	// Player Fallen City, the water's fan over grass)
+	std::vector<uint8_t> waterMat(mats.size(), 0);
+	for (const Rule& r : rules)
+		if (r.water == 1 || bedRule(r.source)) waterMat[r.material] = 1;
+	std::vector<uint8_t> holdWater(NV, 0);
+	int wetMadeWater = 0;
+	{
+		auto blocking = [&](int mi) {
+			const json gj = data["groups"].value(L.groups[mats[mi].groups[0].first], json::object());
+			return gj.contains("landPassable") && gj["landPassable"].is_boolean() && !gj["landPassable"].get<bool>();
+		};
+		// a wave out from the water materials through the vertices under water
+		std::vector<uint32_t> wave;
+		std::vector<uint8_t> reached(NV, 0);
+		for (size_t i = 0; i < NV; i++)
+			if (waterMat[vm[i]] && (wet[i] || thin[i])) { wave.push_back((uint32_t)i); reached[i] = 1; }
+		for (size_t head = 0; head < wave.size(); head++) {
+			const uint32_t v = wave[head];
+			const int x = v % gw, z = v / gw;
+			const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+			for (auto& q : nb) {
+				if (q[0] < 0 || q[1] < 0 || q[0] >= gw || q[1] >= gh) continue;
+				const size_t u = (size_t)q[1] * gw + q[0];
+				if (reached[u] || !wet[u]) continue;
+				reached[u] = 1;
+				if (!waterMat[vm[u]] && !blocking(vm[u])) { vm[u] = vm[v]; wetMadeWater++; }
+				if (waterMat[vm[u]]) wave.push_back((uint32_t)u);
+			}
+		}
+		// water the wave doesn't reach (a stream's pool in the hills, no water material round it):
+		// the river bed's material (the first rule's for a bed), else the first water material
+		int bedMat = -1, anyWater = -1;
+		for (const Rule& r : rules) {
+			if (bedMat < 0 && bedRule(r.source)) bedMat = r.material;
+			if (anyWater < 0 && waterMat[r.material]) anyWater = r.material;
+		}
+		if (bedMat < 0) bedMat = anyWater;
+		if (bedMat >= 0)
+			for (size_t i = 0; i < NV; i++)
+				if (wet[i] && !reached[i] && !waterMat[vm[i]] && !blocking(vm[i])) { vm[i] = (int16_t)bedMat; wetMadeWater++; }
+		// held: every vertex under water (a cliff's too: its own groups or water's, so a sea cliff
+		// meets the sand under the sea, not through a grass bridge), and a river's bed
+		for (size_t i = 0; i < NV; i++) holdWater[i] = wet[i] || (waterMat[vm[i]] && thin[i]);
 	}
 	// A material's group per vertex, by its weights, in patches at three scales at once: its patch
 	// scale, a third and an eighth of it (the noise of each summed), so a plain is a few large
@@ -1393,6 +1530,16 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		const json gj = data["groups"].value(L.groups[g], json::object());
 		blocks[g] = gj.contains("landPassable") && gj["landPassable"].is_boolean() && !gj["landPassable"].get<bool>();
 	}
+	// the water materials' groups: what a vertex held to water (holdWater, above) may take
+	std::vector<uint8_t> waterGroup(G, 0);
+	for (size_t mi = 0; mi < mats.size(); mi++)
+		if (waterMat[mi])
+			for (auto& g : mats[mi].groups) waterGroup[g.first] = 1;
+	auto allowed = [&](size_t v, int g) {
+		if (!holdWater[v] || waterGroup[g]) return true;
+		for (auto& own : mats[vm[v]].groups) if (own.first == g) return true;
+		return false;
+	};
 	// A constructive pass first: the vertices in the rules' order (the first rule's material first,
 	// the default last; within one, row by row), each taking the group nearest its wish (by
 	// transitions; a blocking bridge costs more) that fits every vertex already placed in the
@@ -1517,13 +1664,13 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 				int pick = -1;
 				for (auto& [c, g] : byCost) {
 					if (c >= 90) break;
-					if (fits((int)v, g)) { pick = g; break; }
+					if (allowed(v, g) && fits((int)v, g)) { pick = g; break; }
 				}
 				if (pick < 0)
 					// no room for every bridge: the nearest group that fits the windows round it as placed
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
-						if (fits((int)v, g, false)) { pick = g; break; }
+						if (allowed(v, g) && fits((int)v, g, false)) { pick = g; break; }
 					}
 				if (pick < 0) {
 					// nothing fits: the group that breaks the fewest windows round it (the search below
@@ -1531,6 +1678,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 					int bestV = 1 << 30;
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
+						if (!allowed(v, g)) continue;
 						const int16_t keep = vg[v];
 						vg[v] = (int16_t)g;
 						const int viol = around((int)v % gw, (int)v / gw);
@@ -1595,7 +1743,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 						const int nx = x + ox, nz = z + oz;
 						if (nx < 0 || nz < 0 || nx >= gw || nz >= gh) continue;
 						const size_t u = (size_t)nz * gw + nx;
-						if (placed[u]) near[vg[u]] += 4 - std::max(std::abs(ox), std::abs(oz));
+						if (placed[u] && allowed(v, vg[u])) near[vg[u]] += 4 - std::max(std::abs(ox), std::abs(oz));
 					}
 				int w = want[v], bn = -1;
 				for (auto& [g, n] : near) if (n > bn) { bn = n; w = g; }
@@ -1606,7 +1754,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 					std::sort(byCost.begin(), byCost.end());
 					for (auto& [c, g] : byCost) {
 						if (c >= 90) break;
-						if (fits((int)v, g, pass == 0)) { pick = g; break; }
+						if (allowed(v, g) && fits((int)v, g, pass == 0)) { pick = g; break; }
 					}
 				}
 				vg[v] = (int16_t)(pick >= 0 ? pick : w);
@@ -1662,7 +1810,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			int best = vg[v], bestC = now;
 			uint32_t bestH = 0;
 			for (int g : cands) {
-				if (g == vg[v]) continue;
+				if (g == vg[v] || !allowed(v, g)) continue;
 				const int c = cost(g);
 				const uint32_t hh = Hash(seed, (uint32_t)v, (uint32_t)g, (uint32_t)pass);
 				if (c < bestC || (c == bestC && c < now && hh > bestH)) { bestC = c; best = g; bestH = hh; }
@@ -1670,7 +1818,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 			// a sideways move now and then (as good as staying), so two vertices don't hold each other
 			if (best == vg[v] && pass > 6 && (Hash(seed ^ 0xabcu, (uint32_t)v, (uint32_t)pass) % 3) == 0) {
 				for (int g : cands)
-					if (g != vg[v] && cost(g) == now) { best = g; break; }
+					if (g != vg[v] && allowed(v, g) && cost(g) == now) { best = g; break; }
 			}
 			if (best != vg[v]) { vg[v] = (int16_t)best; changed++; }
 		}
@@ -1732,11 +1880,19 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 						for (int vx = rx0; vx <= rx1; vx++) {
 							const size_t v = (size_t)vz * gw + vx;
 							if (fixedV[v]) continue;
-							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1;
-							if (inner) vg[v] = (int16_t)g;
+							// (a round patch with a ragged rim: the window's middle out to 0.75-1.1 of
+							// its half size, by a noise; a square patch, up to 17 vertices across after
+							// 8 rounds, had laid sand and rock squares 80 m wide with dead straight
+							// sides on the mountains, the user's play test 17: "you do produce
+							// quadratic patches")
+							const float cx = 0.5f * (x0 + x1), cz = 0.5f * (z0 + z1), half = 0.5f * (x1 - x0) + 0.5f;
+							const float rim = 0.75f + 0.35f * std::clamp(0.5f + 0.5f * Fbm(vx / 3.0f, vz / 3.0f, 2, seed ^ 0x70617463u), 0.0f, 1.0f);
+							const bool inner = vx >= x0 && vx <= x1 && vz >= z0 && vz <= z1
+								&& (dm::hypot(vx - cx, vz - cz) <= std::max(1.0f, half * rim));
+							if (inner) { if (allowed(v, g)) vg[v] = (int16_t)g; }
 							else if (ring && L.dist[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g] > 1) {
 								const int nb = L.next[keep[(size_t)(vz - rz0) * (rx1 - rx0 + 1) + (vx - rx0)]][g];
-								if (nb >= 0 && !L.pure[nb].empty()) vg[v] = (int16_t)nb;
+								if (nb >= 0 && !L.pure[nb].empty() && allowed(v, nb)) vg[v] = (int16_t)nb;
 							}
 							wdist += std::min(L.dist[vg[v]][want[v]], 6);
 						}
@@ -1775,6 +1931,14 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		for (size_t i = 0; i < NV; i++) c.push_back(constructed[i]);
 		d["constructed"] = c;
 		d["got"] = g;
+		// the rules' material per vertex, whether it is under water, its distance to a river in half widths
+		json mv = json::array(), wv = json::array(), rv = json::array(), mn = json::array();
+		for (size_t i = 0; i < NV; i++) { mv.push_back(vm[i]); wv.push_back(wet[i]); rv.push_back(std::round(std::min(river[i], 99.0f) * 100) / 100); }
+		for (const Material& m : mats) mn.push_back(m.name);
+		d["materials"] = mn;
+		d["material"] = mv;
+		d["wet"] = wv;
+		d["river"] = rv;
 		WriteAll(PathFromUtf8(std::string(dump) + "." + PathToUtf8(folder.filename()) + ".json"), d.dump());
 	}
 	const auto tLegal = clock::now();
@@ -2126,7 +2290,7 @@ bool Paint(const std::filesystem::path& folder, const json& mapJson, uint32_t se
 		mr["moistureAbout"] = "the moisture rules read, over the playable land (water left out): set moisture limits against these";
 	}
 	mr["solver"] = { { "groups", G }, { "transitions", L.fits.size() }, { "edgeRules", L.ruleCount }, { "picturesWithCorners", L.corners.size() },
-		{ "legalisePasses", legalPasses }, { "localRepairs", localFixed }, { "localBlocksTried", localTried }, { "verticesAbsorbed", absorbed }, { "verticesOpened", opened }, { "verticesChanged", changedTotal }, { "patches", patched }, { "patchRounds", patchRounds }, { "badBeforePatches", badBeforePatches }, { "badLastRound", badAfterPatches }, { "repairPasses", repairPasses }, { "rivers", riverCount },
+		{ "legalisePasses", legalPasses }, { "localRepairs", localFixed }, { "localBlocksTried", localTried }, { "verticesAbsorbed", absorbed }, { "verticesOpened", opened }, { "wetMadeWater", wetMadeWater }, { "verticesChanged", changedTotal }, { "patches", patched }, { "patchRounds", patchRounds }, { "badBeforePatches", badBeforePatches }, { "badLastRound", badAfterPatches }, { "repairPasses", repairPasses }, { "rivers", riverCount },
 		{ "moisture", moistFromLayer ? "layers/moisture.png" : "made: distance to water and rivers, drainage, hollows" } };
 	mr["timeMs"] = { { "library", std::round(std::chrono::duration<double, std::milli>(tLib - t0).count()) },
 		{ "land", std::round(std::chrono::duration<double, std::milli>(tLand - tLib).count()) },
@@ -2399,7 +2563,7 @@ int RunCommandLine(const std::vector<std::string>& args)
 		const std::string db = opt("--database").empty() ? "Maps\\Map_Textures\\All_Textures.dat" : opt("--database");
 		json d = LoadMaterials(db, json::object(), w);
 		json out = { { "database", db }, { "source", d.value("source", std::string()) }, { "materials", d["materials"] }, { "presets", d["presets"] },
-			{ "conditions", { "height", "heightRel", "aboveSea", "slope", "curvature", "moisture", "drainage", "river", "seaDistance", "noise", "mask", "water" } } };
+			{ "conditions", { "height", "heightRel", "aboveSea", "slope", "curvature", "moisture", "drainage", "river", "seaDistance", "noise", "mask", "water", "area", "notArea" } } };
 		const std::string text = out.dump(1);
 		if (!opt("--out").empty()) WriteAll(PathFromUtf8(opt("--out")), text + "\n");
 		else printf("AUTHOR-JSON-BEGIN\n%s\nAUTHOR-JSON-END\n", text.c_str());
