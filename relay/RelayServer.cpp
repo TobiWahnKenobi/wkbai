@@ -7,7 +7,7 @@
 //   [--host-return <s>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
 //   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
-//   "maxGameMB": 256, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
+//   "maxGameMB": 256, "maxTotalMB": 4096, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 // An empty key takes every host (a LAN or a private relay). Without --config it reads relay.json
 // from the folder it was started in, or else from its own folder (a service, a double-click).
 
@@ -119,6 +119,9 @@ struct Config {
 	// what the relay keeps of a game besides its map and mods: the turns since its base and what
 	// it holds for the delay (a game that sends more ends; a real one is a few MB an hour)
 	uint64_t maxGameBytes = 256ull << 20;
+	// all the games keep together (maps, mods, play): at 7/8 of it no new game; past it a map or
+	// mods not kept, a game's play ends (each game's limits alone were 38 GB at 50 games)
+	uint64_t maxTotalBytes = 4096ull << 20;
 	// a spectator who comes when the base is more turns old than this asks the host for a fresh
 	// snapshot (the host makes one at most every relaySnapshotEvery minutes)
 	uint32_t snapshotAgeSeconds = 300;
@@ -307,6 +310,8 @@ struct Game {
 	std::string net, salt, verifier;
 	size_t maxSpectators = 4;
 	uint32_t delay = 0;
+	// the address that registered it (or took it back): its games, still here, count against it
+	uint32_t hostIp = 0;
 	// from the host, held until their time (RELAY 'Q' at the end)
 	std::deque<std::pair<uint64_t, std::string>> held;
 	uint64_t heldBytes = 0;
@@ -321,6 +326,7 @@ struct Game {
 	size_t mapSkip = 0;
 	uint64_t extrasBytes = 0, mapBytes = 0; // (each packet at least KEPT_MIN: Kept())
 	bool hasMap = false, mapTooLarge = false;
+	bool mapNoRoom = false; // (not kept: the relay's maxTotalMB, not the map's size)
 	// the host's logic mods (modPolicy 1): the list, each one's files ('f' bodies), all there
 	nlohmann::json mods;
 	bool hasMods = false, modsComplete = false;
@@ -361,14 +367,62 @@ struct Game {
 	}
 };
 
+// Text someone sent as UTF-8: each byte that doesn't begin a whole, shortest, valid character
+// (U+10FFFF at most, no surrogate) as '?'. A chat line's bytes went on to every spectator and
+// into the log as they came, and the game's JSON (nlohmann's dump) throws on them.
+std::string ValidUtf8(const std::string& text)
+{
+	std::string out;
+	out.reserve(text.size());
+	for (size_t i = 0; i < text.size();) {
+		const uint8_t b = (uint8_t)text[i];
+		size_t more = 0;
+		uint32_t cp = 0, least = 0;
+		if (b < 0x80) {
+			out.push_back((char)b);
+			i++;
+			continue;
+		}
+		if ((b & 0xE0) == 0xC0) { more = 1; cp = b & 0x1F; least = 0x80; }
+		else if ((b & 0xF0) == 0xE0) { more = 2; cp = b & 0x0F; least = 0x800; }
+		else if ((b & 0xF8) == 0xF0) { more = 3; cp = b & 0x07; least = 0x10000; }
+		bool whole = more && i + more < text.size();
+		for (size_t k = 1; whole && k <= more; k++) {
+			const uint8_t c = (uint8_t)text[i + k];
+			whole = (c & 0xC0) == 0x80;
+			cp = cp << 6 | (c & 0x3F);
+		}
+		if (whole && cp >= least && cp <= 0x10FFFF && (cp < 0xD800 || cp >= 0xE000)) {
+			out.append(text, i, more + 1);
+			i += more + 1;
+		}
+		else {
+			out.push_back('?');
+			i++;
+		}
+	}
+	return out;
+}
+
+// text's first bytes, at most max, ending where a character begins (as the game's cutUtf8)
+std::string CutUtf8(const std::string& text, size_t max)
+{
+	if (text.size() <= max)
+		return text;
+	size_t end = max;
+	while (end > 0 && ((uint8_t)text[end] & 0xC0) == 0x80)
+		end--;
+	return text.substr(0, end);
+}
+
 // Text someone sent, for the log: control characters as '?' (a newline in a spectator's name
-// wrote a line of its own into the log, that could pass for the relay's)
+// wrote a line of its own into the log, that could pass for the relay's), and valid UTF-8
 std::string Printable(std::string text)
 {
 	for (char& ch : text)
 		if ((uint8_t)ch < 0x20 || ch == 0x7f)
 			ch = '?';
-	return text;
+	return ValidUtf8(text);
 }
 
 // JSON from someone else, nested at most MAX_JSON_DEPTH deep, else a discarded value (as
@@ -406,7 +460,7 @@ std::string ListingText(const nlohmann::json& l)
 	if (!l.is_object())
 		return "?";
 	// (each text at most 80 characters: a log line, not the whole listing)
-	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(it->get<std::string>().substr(0, 80)) : std::string("?"); };
+	auto s = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_string() ? Printable(CutUtf8(it->get<std::string>(), 80)) : std::string("?"); };
 	auto n = [&](const char* key) { const auto it = l.find(key); return it != l.end() && it->is_number_integer() ? it->get<int>() : 0; };
 	const auto running = l.find("running");
 	return s("name") + " (" + s("host") + "), " + s("map") + ", " + std::to_string(n("players")) + "/" + std::to_string(n("places")) + " players"
@@ -525,9 +579,9 @@ struct RelayServer {
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
 			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
-		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB, %llu MB of a game; a fresh snapshot after %u s, a host may come back within %u s",
+		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB, %llu MB of a game, %llu MB of all games; a fresh snapshot after %u s, a host may come back within %u s",
 			config.connectionsPerAddress, (unsigned long long)(config.maxMapBytes >> 20), (unsigned long long)(config.maxModBytes >> 20),
-			(unsigned long long)(config.maxGameBytes >> 20), config.snapshotAgeSeconds, config.hostReturnSeconds);
+			(unsigned long long)(config.maxGameBytes >> 20), (unsigned long long)(config.maxTotalBytes >> 20), config.snapshotAgeSeconds, config.hostReturnSeconds);
 		if (wanted > peers)
 			LOG("RELAY takes at most 4095 connections in all, so fewer than maxGames + maxSpectators may be in at once");
 		if (!config.key.empty() && config.key.size() < 16)
@@ -560,7 +614,7 @@ struct RelayServer {
 		}
 		if (c.role != Conn::HOST_CHALLENGED) {
 			std::string r(1, (char)CLI_JOIN_REFUSED);
-			r += reason.substr(0, 200);
+			r += ValidUtf8(CutUtf8(reason, 200));
 			r.push_back('\0');
 			c.send(r);
 		}
@@ -576,7 +630,7 @@ struct RelayServer {
 	static Shared TellLine(const std::string& text)
 	{
 		std::string s(1, (char)CLI_TEST);
-		s += text.substr(0, 240);
+		s += ValidUtf8(CutUtf8(text, 240));
 		s.push_back('\0');
 		return Shared(s);
 	}
@@ -885,6 +939,26 @@ struct RelayServer {
 			refuse(c, "The relay is full", 60);
 			return;
 		}
+		// (most of maxTotalMB held: a new game would have no room for its map or its play)
+		if (totalKept >= config.maxTotalBytes / 8 * 7) {
+			LOG("RELAY %s refused: the relay holds %.1f of %llu MB of all games (maxTotalMB)", c.address.c_str(), totalKept / 1048576.0,
+				(unsigned long long)(config.maxTotalBytes >> 20));
+			refuse(c, "The relay is full", 60);
+			return;
+		}
+		// (games whose host left, still playing out what is held, count too: a host that
+		// registered and left again and again held every place on the relay)
+		size_t own = 0;
+		uint32_t freeIn = UINT32_MAX;
+		for (const auto& game : games)
+			if (game.second->hostIp == c.ip) {
+				own++;
+				freeIn = std::min(freeIn, IdFreeIn(*game.second));
+			}
+		if (own >= config.connectionsPerAddress) {
+			refuse(c, "Too many games from this address", freeIn);
+			return;
+		}
 		while (id.empty() || games.count(id)) {
 			static const char* const letters = "abcdefghijkmnpqrstuvwxyz23456789";
 			const std::string r = RandomBytes(8);
@@ -907,11 +981,12 @@ struct RelayServer {
 		g->id = id;
 		g->host = &c;
 		g->listing = KeptListing(j.contains("listing") ? j["listing"] : nlohmann::json(), nlohmann::json::object());
-		g->net = Printable(Text(j, "net").substr(0, 64));
+		g->net = Printable(CutUtf8(Text(j, "net"), 64));
 		g->salt = FromHex(Text(j, "salt"));
 		g->verifier = FromHex(Text(j, "verifier"));
 		g->maxSpectators = std::min<size_t>(config.maxSpectatorsPerGame, (size_t)Number(j, "maxSpectators", 4, 0, 4095));
-		g->delay = (uint32_t)Number(j, "delay", 0, 0, UINT32_MAX);
+		g->delay = (uint32_t)Number(j, "delay", 0, 0, MAX_DELAY_SECONDS);
+		g->hostIp = c.ip;
 		if (const std::string k = FromHex(Text(j, "hostKey")); k.size() == HOST_KEY_BYTES)
 			g->hostKey = k;
 		if (hasMods) {
@@ -950,6 +1025,7 @@ struct RelayServer {
 			old->close(Now());
 		}
 		g.host = &c;
+		g.hostIp = c.ip;
 		g.awayUntil = 0;
 		g.hostEnded = false;
 		g.awaitNewBase = g.haveBase;
@@ -1006,6 +1082,7 @@ struct RelayServer {
 				g.mapBytes = 0;
 				g.mapSkip = 0;
 				g.mapTooLarge = false;
+				g.mapNoRoom = false;
 				// (a spectator who came before it, not yet watching, gets it below: it waits for
 				// the map, as one who comes after; one sent an earlier map asks for this one)
 				for (Conn* s : g.spectators)
@@ -1016,14 +1093,20 @@ struct RelayServer {
 			}
 			else if (g.modsFull) {
 			}
-			else if (g.extrasBytes + g.modBytes + Kept(packet.size()) <= config.maxModBytes) {
-				g.extrasBytes += Kept(packet.size());
-				g.extras.push_back(packet);
-			}
-			else {
+			else if (g.extrasBytes + g.modBytes + Kept(packet.size()) > config.maxModBytes) {
 				LOG("RELAY game %s: what the host sends every spectator first, with its mods, is larger than %llu MB: the rest not kept", g.id.c_str(),
 					(unsigned long long)(config.maxModBytes >> 20));
 				g.modsFull = true;
+			}
+			else if (!room(Kept(packet.size()))) {
+				LOG("RELAY game %s: what the host sends every spectator first: the rest not kept, the relay holds %llu MB of all games (maxTotalMB)",
+					g.id.c_str(), (unsigned long long)(config.maxTotalBytes >> 20));
+				g.modsFull = true;
+			}
+			else {
+				g.extrasBytes += Kept(packet.size());
+				totalKept += Kept(packet.size());
+				g.extras.push_back(packet);
 			}
 			// (to those past their mods: one still mounting them gets it from g.extras then, once:
 			// afterMods)
@@ -1039,17 +1122,25 @@ struct RelayServer {
 			}
 			if (g.mapTooLarge)
 				return;
-			if (g.mapBytes + Kept(data.size()) > config.maxMapBytes) {
-				LOG("RELAY game %s: the host's map is larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxMapBytes >> 20));
+			const bool tooLarge = g.mapBytes + Kept(data.size()) > config.maxMapBytes;
+			if (tooLarge || !room(Kept(data.size()))) {
+				if (tooLarge)
+					LOG("RELAY game %s: the host's map is larger than %llu MB: not kept", g.id.c_str(), (unsigned long long)(config.maxMapBytes >> 20));
+				else
+					LOG("RELAY game %s: the host's map not kept: the relay holds %llu MB of all games (maxTotalMB)", g.id.c_str(),
+						(unsigned long long)(config.maxTotalBytes >> 20));
 				g.mapTooLarge = true;
+				g.mapNoRoom = !tooLarge;
 				g.mapParts.clear();
 				g.mapParts.shrink_to_fit();
+				g.mapBytes = 0;
 				for (Conn* s : g.spectators)
 					if (s->mapWait && s->mapSent)
-						mapTooLarge(*s);
+						mapTooLarge(g, *s);
 				return;
 			}
 			g.mapBytes += Kept(data.size());
+			totalKept += Kept(data.size());
 			g.mapParts.emplace_back(data.substr(2));
 			// (a spectator who asked while the host still sent it: the rest as it comes)
 			for (Conn* s : g.spectators)
@@ -1073,7 +1164,14 @@ struct RelayServer {
 				g.modsFull = true;
 				return;
 			}
+			if (!room(Kept(data.size()))) {
+				LOG("RELAY game %s: the host's mods not kept: the relay holds %llu MB of all games (maxTotalMB)", g.id.c_str(),
+					(unsigned long long)(config.maxTotalBytes >> 20));
+				g.modsFull = true;
+				return;
+			}
 			g.modBytes += Kept(data.size());
+			totalKept += Kept(data.size());
 			g.modFiles[GetU32(data, 2)].emplace_back(Head(TO_GUEST, 'f') + data.substr(2));
 			return;
 		}
@@ -1086,7 +1184,8 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'Q') {
-			g.nextHold = std::min<uint32_t>(GetU32(data, 2), 600000);
+			// (at most the game's delay: what the host still held of it when it left)
+			g.nextHold = std::min<uint32_t>(GetU32(data, 2), g.delay * 1000);
 			return;
 		}
 		if (type == TO_RELAY && kind == 'x') {
@@ -1097,8 +1196,23 @@ struct RelayServer {
 			return;
 		g.held.emplace_back(Now() + g.nextHold, data);
 		g.heldBytes += data.size() + HELD_OVERHEAD;
+		totalKept += data.size() + HELD_OVERHEAD;
 		g.nextHold = 0;
 		keptTooMuch(g);
+	}
+
+	// What all the games keep, as last added up (tick, every 250 ms) and with what came since
+	// (each map part, mod file and packet held adds itself): maxTotalMB
+	uint64_t totalKept = 0, totalAt = 0;
+	bool room(uint64_t bytes) const { return totalKept + bytes <= config.maxTotalBytes; }
+	void addUpKept(uint64_t now)
+	{
+		if (now - totalAt < 250)
+			return;
+		totalAt = now;
+		totalKept = 0;
+		for (const auto& game : games)
+			totalKept += game.second->kept();
 	}
 
 	// More of a game than maxGameMB kept (the turns since its base and what is held): a fresh
@@ -1112,16 +1226,40 @@ struct RelayServer {
 			g.host->send(Head(TO_GUEST, 'q'));
 			LOG("RELAY game %s: a fresh snapshot asked of the host (%llu MB kept of the game)", g.id.c_str(), (unsigned long long)(kept >> 20));
 		}
-		if (kept <= config.maxGameBytes || g.hostGone)
+		if (kept > config.maxGameBytes && !g.hostGone) {
+			LOG("RELAY game %s sent more than the relay keeps of a game (%llu MB): it ends", g.id.c_str(), (unsigned long long)(config.maxGameBytes >> 20));
+			char reason[120];
+			snprintf(reason, sizeof(reason), "The game sent more than this relay keeps of a game (%llu MB)", (unsigned long long)(config.maxGameBytes >> 20));
+			endPlay(g, reason);
 			return;
-		LOG("RELAY game %s sent more than the relay keeps of a game (%llu MB): it ends", g.id.c_str(), (unsigned long long)(config.maxGameBytes >> 20));
+		}
+		// all games together past maxTotalMB: the one that keeps the most of its play ends (maps
+		// and mods past it are not kept: only play grows it)
+		if (totalKept <= config.maxTotalBytes)
+			return;
+		Game* most = nullptr;
+		for (const auto& game : games)
+			if (!game.second->hostGone && (!most || game.second->stream() > most->stream()))
+				most = game.second.get();
+		if (!most || !most->stream())
+			return;
+		LOG("RELAY game %s: the relay holds %llu MB of all games (maxTotalMB), this one keeps the most of its play (%llu MB): it ends", most->id.c_str(),
+			(unsigned long long)(config.maxTotalBytes >> 20), (unsigned long long)(most->stream() >> 20));
+		char reason[160];
+		snprintf(reason, sizeof(reason), "The game sent more than this relay keeps (it holds %llu MB of all games)", (unsigned long long)(config.maxTotalBytes >> 20));
+		endPlay(*most, reason);
+	}
+
+	// a game's play not kept any more: its host refused, its spectators told it ended once what
+	// they have is played out
+	void endPlay(Game& g, const char* reason)
+	{
 		if (Conn* h = g.host) {
 			h->role = Conn::NEW;
 			h->gameId.clear();
-			char reason[120];
-			snprintf(reason, sizeof(reason), "The game sent more than this relay keeps of a game (%llu MB)", (unsigned long long)(config.maxGameBytes >> 20));
 			refuse(*h, reason);
 		}
+		totalKept -= std::min<uint64_t>(totalKept, g.heldBytes + g.turns.byteSize());
 		g.host = nullptr;
 		g.hostGone = true;
 		g.awayUntil = 0;
@@ -1228,7 +1366,7 @@ struct RelayServer {
 			return;
 		}
 		c.gameId = Text(j, "game");
-		c.name = Printable(Text(j, "name", "Spectator").substr(0, 72));
+		c.name = Printable(CutUtf8(Text(j, "name", "Spectator"), 72));
 		Game* g = gameOf(c);
 		if (!g || g->hostGone) {
 			refuse(c, "No such game on this relay (it may not have started yet)");
@@ -1243,7 +1381,7 @@ struct RelayServer {
 			return;
 		}
 		if (!g->net.empty() && Text(j, "net") != g->net) {
-			refuse(c, "Your game's version (" + Printable(Text(j, "net").substr(0, 64)) + ") is not the host's (" + g->net + ")");
+			refuse(c, "Your game's version (" + Printable(CutUtf8(Text(j, "net"), 64)) + ") is not the host's (" + g->net + ")");
 			return;
 		}
 		if (failedRecently(c.ip, false)) {
@@ -1307,9 +1445,12 @@ struct RelayServer {
 			startStream(g, c);
 	}
 
-	void mapTooLarge(Conn& c)
+	void mapTooLarge(const Game& g, Conn& c)
 	{
-		refuse(c, "The map is larger than this relay keeps (" + std::to_string(config.maxMapBytes >> 20) + " MB): watch with the map installed");
+		if (g.mapNoRoom)
+			refuse(c, "The relay had no room for the map (it holds " + std::to_string(config.maxTotalBytes >> 20) + " MB of all games): watch with the map installed");
+		else
+			refuse(c, "The map is larger than this relay keeps (" + std::to_string(config.maxMapBytes >> 20) + " MB): watch with the map installed");
 	}
 
 	void sendMods(Game& g, Conn& c)
@@ -1384,7 +1525,7 @@ struct RelayServer {
 			else if (state == MAP_STATE_WANT && !c.mapSent) {
 				c.mapSent = true;
 				if (g.mapTooLarge) {
-					mapTooLarge(c);
+					mapTooLarge(g, c);
 					return;
 				}
 				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
@@ -1420,8 +1561,8 @@ struct RelayServer {
 		}
 		c.chatWarned = false;
 		c.chatTimes.push_back(now);
-		if (text.size() > 200)
-			text.resize(200);
+		// (200 bytes at most, cut where a character begins; what isn't UTF-8 as '?')
+		text = ValidUtf8(CutUtf8(text, 200));
 		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
 		// (one packet each way, shared: a queue holds a line as a place, not a copy, so one
 		// slow to take them can't hold a copy of each line for each spectator)
@@ -1433,6 +1574,7 @@ struct RelayServer {
 	void tick()
 	{
 		const uint64_t now = Now();
+		addUpKept(now);
 		// (+ the start, its file and the map's offer, ENet's 32 MB packets at most, besides)
 		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + 3 * (32ull << 20) + (64ull << 20);
 		// hellos that never came
@@ -1595,13 +1737,16 @@ const NumberSetting NUMBER_SETTINGS[] = {
 	{ "maxSpectatorsPerGame", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxSpectatorsPerGame = (size_t)v; },
 		[](const Config& c) -> int64_t { return (int64_t)c.maxSpectatorsPerGame; }, "spectators of one game (the host may allow fewer)" },
 	{ "connectionsPerAddress", nullptr, 1, 4095, [](Config& c, int64_t v) { c.connectionsPerAddress = (size_t)v; },
-		[](const Config& c) -> int64_t { return (int64_t)c.connectionsPerAddress; }, "connections from one IP address" },
+		[](const Config& c) -> int64_t { return (int64_t)c.connectionsPerAddress; }, "connections, and games still on the relay, from one IP address" },
 	{ "maxMapMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxMapBytes = (uint64_t)v << 20; },
 		[](const Config& c) -> int64_t { return (int64_t)(c.maxMapBytes >> 20); }, "the largest map of the host's own kept for spectators" },
 	{ "maxModMB", nullptr, 1, 4096, [](Config& c, int64_t v) { c.maxModBytes = (uint64_t)v << 20; },
 		[](const Config& c) -> int64_t { return (int64_t)(c.maxModBytes >> 20); }, "the most of the host's mods kept for spectators" },
 	{ "maxGameMB", nullptr, 1, 4095, [](Config& c, int64_t v) { c.maxGameBytes = (uint64_t)v << 20; },
 		[](const Config& c) -> int64_t { return (int64_t)(c.maxGameBytes >> 20); }, "the most kept of one game's play (more ends the game)" },
+	{ "maxTotalMB", nullptr, 1, 1048576, [](Config& c, int64_t v) { c.maxTotalBytes = (uint64_t)v << 20; },
+		[](const Config& c) -> int64_t { return (int64_t)(c.maxTotalBytes >> 20); },
+		"the most kept of all games together (at 7/8 of it no new game; past it a map or mods not kept, a game's play ends)" },
 	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; },
 		[](const Config& c) -> int64_t { return c.snapshotAgeSeconds; }, "a fresh snapshot asked for once the kept one is older" },
 	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; },

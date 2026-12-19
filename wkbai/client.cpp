@@ -1276,11 +1276,27 @@ void Client::tick()
 				if (file == 0 && part == 0) {
 					hostFiles.clear();
 					hostFilesComplete.clear();
+					hostFilesOver = false;
+				}
+				// (at most 4096 files and 64 MB in all, a few kB each from a real host: a changed host's,
+				// or a relay anyone may run, sent parts with no end, kept in memory until it ran out)
+				if (hostFiles.empty())
+					hostFilesBytes = 0;
+				const auto had = hostFiles.find(name);
+				const size_t kept = had == hostFiles.end() ? 0 : had->second.size();
+				if (files > 0 && ((had == hostFiles.end() && hostFiles.size() >= 4096) || hostFilesBytes - (part == 0 ? kept : 0) + text.size() > (64u << 20))) {
+					if (!hostFilesOver)
+						printf("Client: the host's AI General files left out: more than 4096 files or 64 MB\n");
+					hostFilesOver = true;
+					break;
 				}
 				if (files > 0) {
-					if (part == 0)
+					if (part == 0) {
+						hostFilesBytes -= kept;
 						hostFiles[name].clear();
+					}
 					hostFiles[name] += text;
+					hostFilesBytes += text.size();
 					if (part + 1 == parts)
 						hostFilesComplete.insert(name);
 				}
@@ -1584,7 +1600,8 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	j["protocol"] = Relay::PROTOCOL;
 	j["net"] = MatchmakingGameVersion();
 	j["game"] = game;
-	j["name"] = name.substr(0, 72);
+	// (cut where a letter begins: a long name cut inside one was not UTF-8, and dump threw)
+	j["name"] = NetPacketWriter::cutUtf8(name, 72);
 	relayGame = game;
 	relayWelcomed = false;
 	relayAnswered = false;
@@ -1597,7 +1614,7 @@ void Client::sendLobbyHello(const std::string& name, const std::string& password
 	relayLink = nullptr;
 	hostModBytes = 0;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
-	packet.writeStringZ(name.substr(0, 100));
+	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));
 	if (!password.empty())
 		packet.writeStringZ(password.substr(0, 100));
 	serverLink->send(packet);

@@ -922,6 +922,42 @@ bool LoadModFile(const std::string& modSourceId, const std::string& path, std::s
 	return false;
 }
 
+std::string Utf8Repaired(const std::string& str)
+{
+	std::string out;
+	size_t i = 0, copied = 0;
+	while (i < str.size()) {
+		const uint8_t b = (uint8_t)str[i];
+		if (b < 0x80) {
+			i++;
+			continue;
+		}
+		size_t more = 0;
+		uint32_t cp = 0, least = 0;
+		if ((b & 0xE0) == 0xC0) { more = 1; cp = b & 0x1F; least = 0x80; }
+		else if ((b & 0xF0) == 0xE0) { more = 2; cp = b & 0x0F; least = 0x800; }
+		else if ((b & 0xF8) == 0xF0) { more = 3; cp = b & 0x07; least = 0x10000; }
+		bool whole = more && i + more < str.size();
+		for (size_t k = 1; whole && k <= more; k++) {
+			const uint8_t c = (uint8_t)str[i + k];
+			whole = (c & 0xC0) == 0x80;
+			cp = cp << 6 | (c & 0x3F);
+		}
+		if (whole && cp >= least && cp <= 0x10FFFF && (cp < 0xD800 || cp >= 0xE000)) {
+			i += more + 1;
+			continue;
+		}
+		// (only text with a bad byte is copied)
+		out.append(str, copied, i - copied);
+		out += "\xEF\xBF\xBD";
+		copied = ++i;
+	}
+	if (!copied)
+		return str;
+	out.append(str, copied, std::string::npos);
+	return out;
+}
+
 void SetFileTimeOf(const std::filesystem::path& path, uint64_t fileTime)
 {
 	using ticks = std::chrono::duration<int64_t, std::ratio<1, 10000000>>;
