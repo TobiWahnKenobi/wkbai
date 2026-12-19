@@ -36,14 +36,14 @@ On by default. Rain falling around you, light or heavy. Rain also quiets the bir
 
 ## Birds and insects
 
-On by default. Birds in the woods by day, loudest in the spring's dawn chorus and few in winter; the fields' sounds from spring to autumn; insects humming on warm summer days and cicadas in the heat; crickets on mild nights; ravens over the mountains. They fall silent in rain and snow, and a fight nearby scares them off for half a minute.
+On by default. Birds in the woods by day, loudest in the spring's dawn chorus and few in winter; the fields' sounds from spring to autumn, with skylarks singing high above them in spring and early summer; grasshoppers and flies on warm summer days and cicadas in the heat; crickets on mild nights; ravens over the mountains; gulls over the sea's shore by day; and now and then at night a wolf howling far off in the woods or the mountains, more often in winter (not in hot lands). They fall silent in rain and snow, and a fight nearby scares them off for half a minute.
 
 ## Wildfires
 
-On by default. A wildfire roars and crackles. Its burning patches are heard together as one fire front, not as many small fires.
+On by default. A wildfire roars, crackles and pops. Its burning patches are heard together as one fire front, not as many small fires.
 
 ## Buildings and villages
 
-On by default. The buildings' own sounds: the forge's hammering, the sawmill, the dock, church bells and chant, the temple, the henge, the village's bustle. Quieter at night. Where many buildings stand and none of them has a sound of its own, a village murmur fills in by day, busiest in summer; wood is chopped now and then, most in winter, and a church bell rings at dusk.
+On by default. The buildings' own sounds: the forge's hammering, the sawmill, the dock, church bells and chant, the temple, the henge, the village's bustle. Quieter at night. Where many buildings stand and none of them has a sound of its own, a village murmur fills in by day, busiest in summer; wood is chopped now and then, most in winter, and a church bell rings at dusk. Sheep bleat in the pastures round a village by day, spring to autumn.
 
-> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's crack and rumble, the waterfalls' roar, the heavy surf, the rain, the insects and the blown sand. The buildings' sounds are the original game's: its game set names them but never plays them.
+> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's crack and rumble, the waterfalls' roar, the heavy surf, the rain, the insects and the blown sand, and CC0 recordings of gulls, skylarks, a wolf, sheep and a fire's crackling (their authors are credited in the game's files). The buildings' sounds are the original game's: its game set names them but never plays them.

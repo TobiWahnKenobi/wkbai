@@ -141,6 +141,10 @@ class Ambience(unittest.TestCase):
             print('  beds:', last.strip(), '; buildings heard', heard, 'of', candidates)
             self.assertRegex(last, r'sea (lap|waves)|surf', 'the sea not heard at its shore')
             self.assertGreater(int(heard), 0, 'no building heard')
+            # the animals' calls (CC0 recordings): gulls by day at the sea's shore
+            calls = re.findall(r'AMBIENCE call (\S+) at (\d+) m', out)
+            print('  calls:', ', '.join(f'{f} {d} m' for f, d in calls) or 'none')
+            self.assertTrue([f for f, _ in calls if f.startswith('gull')], 'no gull heard at the sea shore')
             missing = [l for l in out.splitlines() if (l.startswith('Sound: ') and l.endswith(' not found')) or l.startswith('WARNING: Sound')]
             self.assertFalse(missing, missing)
 
