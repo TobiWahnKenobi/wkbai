@@ -154,6 +154,33 @@ void Test_HostileRelay()
 			"turns of 65535 empty messages: the game stops past 16 MB held (" + std::to_string(ln.heldBytes >> 20) + " MB, " + ln.stopReason + ")");
 	}
 
+	// what a host takes from a relay: a game id only as the relay makes or takes one (in the
+	// "R|<relay>|<game>|<key>" line of a guest's places, a '|' or a line break made places of
+	// the relay's own), a refusal's reason cut, UTF-8 and on one line
+	{
+		const bool ids = Relay::ValidGameId("ab3x9kzq") && Relay::ValidGameId("My_Game-2") && !Relay::ValidGameId("")
+			&& !Relay::ValidGameId("a|b") && !Relay::ValidGameId("a\nD|x|1|0|5") && !Relay::ValidGameId(std::string(33, 'a'))
+			&& !Relay::ValidGameId("\xc3\xbc");
+		check(ids, "game ids from a relay: letters, digits, - and _, 32 at most");
+		auto refusal = [](const std::string& reason, uint32_t seconds, bool withSeconds) {
+			std::string r = Relay::Head(NETCLIMSG_RELAY, 'r') + reason + std::string(1, '\0');
+			if (withSeconds)
+				Relay::PutU32(r, seconds);
+			return r;
+		};
+		uint32_t retry = 99;
+		const std::string a = Server::relayRefusalReason(refusal("The relay is full", 60, true), retry);
+		const bool full = a == "The relay is full" && retry == 60;
+		const std::string b = Server::relayRefusalReason(refusal("line\nRELAY forged\x01 \xff" + std::string(1000000, 'x'), 1, true), retry);
+		const bool cleaned = b.size() <= 202 && b.find('\n') == std::string::npos && b.find('\x01') == std::string::npos
+			&& Utf8Repaired(b) == b && b.rfind("line RELAY forged  ", 0) == 0 && retry == 5;
+		const std::string c = Server::relayRefusalReason(Relay::Head(NETCLIMSG_RELAY, 'r'), retry);
+		const bool empty = c == "(no reason given)" && retry == 0;
+		const std::string e = Server::relayRefusalReason(refusal("Wrong relay key", 0, false) + "\x05", retry);
+		const bool cut = e == "Wrong relay key" && retry == 0;
+		check(full && cleaned && empty && cut, "a relay's refusal: its reason cut to 200 bytes of UTF-8 on one line, its seconds 5-3600 (\"" + b.substr(0, 40) + "\")");
+	}
+
 	// a path from text that isn't UTF-8 (a host mod file's or a map's name from a relay): its bad
 	// bytes as U+FFFD, no exception (on Windows the path threw, ending the program)
 	{

@@ -852,13 +852,6 @@ struct RelayServer {
 			fromSpectator(*g, c, data);
 	}
 
-	static bool ValidId(const std::string& id)
-	{
-		if (id.empty() || id.size() > 32)
-			return false;
-		return std::all_of(id.begin(), id.end(), [](char ch) { return isalnum((unsigned char)ch) || ch == '-' || ch == '_'; });
-	}
-
 	// The host's list of mods as spectators get it: only what their game reads, each of its type
 	// (an index, a name, the logic's hash). It was passed on as the host sent it, and an entry
 	// not an object, or an index not a number, ended each spectator's game. false: not a list
@@ -919,7 +912,7 @@ struct RelayServer {
 			return;
 		}
 		std::string id = Text(j, "game");
-		if (!id.empty() && !ValidId(id)) {
+		if (!id.empty() && !ValidGameId(id)) {
 			refuse(c, "Bad game id");
 			return;
 		}

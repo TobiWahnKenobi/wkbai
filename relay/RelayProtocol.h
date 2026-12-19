@@ -84,6 +84,19 @@ namespace Relay {
 constexpr const char* PROTOCOL = "wkbai-relay-1";
 constexpr uint16_t DEFAULT_PORT = 1235;
 
+// a game id: 1-32 letters, digits, '-' and '_' (the relay takes no other from a host; the host
+// takes no other from a relay: it goes in the "R|<relay>|<game>|<key>" line of the places a guest
+// is offered, where a '|' or a line break of a relay's made places of its own)
+inline bool ValidGameId(const std::string& id)
+{
+	if (id.empty() || id.size() > 32)
+		return false;
+	for (char ch : id)
+		if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_'))
+			return false;
+	return true;
+}
+
 // the game's message types (network.h; ServerLockstep.cpp checks they match)
 constexpr uint8_t CLI_TEST = 2;          // NETCLIMSG_TEST (a chat line on the screen)
 constexpr uint8_t CLI_GAME_SET_FILE = 53; // NETCLIMSG_GAME_SET_FILE

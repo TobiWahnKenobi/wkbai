@@ -432,6 +432,12 @@ spectator didn't run could send it anything):
 - **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
   `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
   ended the program.
+- **The host takes a game id from a relay only as the relay makes them** (`Relay::ValidGameId`:
+  1-32 letters, digits, `-` and `_`), else it leaves that relay ("not a wkbai relay?"): the id
+  went into the `R|relay|game|key` line guests looking for a place read, and one with `|` or a
+  line break added seats of its own. **A relay's refusal is one line of 200 bytes at most**
+  (`relayRefusalReason`), UTF-8, its seconds 5-3600: its reason went to the chat as sent. Its
+  count of spectators (`'n'`) is 200 at most: 2^31 and more were negative in the listing.
 - **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside

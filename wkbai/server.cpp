@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include "server.h"
+#include "RelayProtocol.h"
 #include "MapFolder.h"
 #include "Naval.h"
 #include "util/util.h"
@@ -4415,7 +4416,7 @@ void Server::offerSeats(int clientIndex)
 	}
 	text += "\nS|" + std::to_string(watchers);
 	// "R|<relay address>|<game id>|<host key's fingerprint>": watch through the spectator relay
-	if (viaRelay)
+	if (viaRelay && Relay::ValidGameId(relay.game))
 		text += "\nR|" + relay.address + "|" + relay.game + "|" + relay.fingerprint;
 	const size_t PART = 200;
 	const size_t parts = std::min<size_t>(255, (text.size() + PART - 1) / PART);
