@@ -49,7 +49,12 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # wkbai_agent (the live tools)
 REPO = os.path.dirname(os.path.dirname(HERE))
-DEFAULT_EXE = os.path.join(REPO, "build", "wkbai", "RelWithDebInfo", "wkbai.exe")
+# the release's wkbai.exe (the kit in its authoring\ folder, beside the exe), else a source build's
+DEFAULT_EXE = next((p for p in (os.path.join(os.path.dirname(HERE), "wkbai.exe"),) if os.path.isfile(p)),
+                   os.path.join(REPO, "build", "wkbai", "RelWithDebInfo", "wkbai.exe"))
+# the map-authoring guide: the rules every map made with these tools follows, sent to the agent as the
+# server's instructions when it connects (MCP initialize), so any agent knows them
+GUIDE = os.path.join(HERE, "MAP_AUTHORING.md")
 PROTOCOL = "2024-11-05"
 
 
@@ -112,8 +117,8 @@ TOOLS = [
      "hill {at, radius, height (peak), shape: dome|peak}; range {line [[x,z],...], width, height (peak, or [start, end]), passes (a count or points [[x,z]] or [{at, height}]), passHeight, passWidth, passMaxSlopeDeg}; "
      "plateau {at (point + radius, or a polygon [[x,z],...]), height, cliffs 0-1, ramps (count), rampsAt [[x,z]], rampDeg, rampWidth}; "
      "valley {line, width, depth (below base) or floorHeight [from, to], fall, floor (flat share 0-0.9)}; basin {at, radius, depth, water (a lake level)}; "
-     "coast {side north|south|east|west (or line + seaSide [x,z]), sea (m of sea from the side), seaDepth, shelf, beach, cliffs 0-1}; "
-     "island {at, radius or polygon, height, seaDepth, shelf}; river {line or from/to, width, depth, meander 0-1, fords (count), valleyWidth, valleyDepth, bank, bankDeg, water (true: water in it, a sloped waterway down its course from source to mouth, never rising, its falls where the bed drops; false or left out: a dry channel painted as river bed), speed (m/s: its current, for the renderer and the gameplay; left out: found from the land)}; "
+     "coast {side north|south|east|west (or a line [[x,z],...] + seaHand left|right: the sea on that hand of the line's direction, right however the line bends; seaSide [x,z], a point at sea, only for a nearly straight line), sea (m of sea from the side), seaDepth, shelf, beach, cliffs 0-1, cliffHeight (m above the sea: the land behind the cliffs raised to it, falling back inland over cliffBackM, default 250; its height wandering by cliffVary 0-1, default 0.5; the cliffs are cut again after the erosion; detail 0-1.5: a ragged rocky shoreline at the scales between the bays and the grid; coves [{at, radius 90, depth, beach 25}]: the shore recedes into a round bay with a beach at its back, cliffs on its sides; stacks {count 6, radius [10,18], offshore [15,70], height [m above the sea]}: sea stacks off the cliffed stretches, clear of coves and rivers)}; "
+     "island {at, radius or polygon, height, seaDepth, shelf}; river {line or from/to, width, depth, meander 0-1, fords (count), valleyWidth, valleyDepth, bank, bankDeg, water (true: water in it, a sloped waterway down its course from source to mouth, never rising, its falls where the bed drops; false or left out: a dry channel painted as river bed), speed (m/s: its current, for the renderer and the gameplay; left out: found from the land), bars 0-1 (sand banks: point bars inside its bends, long bars beside the middle of a wide straight reach), headwaters {count 2, lengthM 180, width, spread 35, meander 0.1} (spring rills traced uphill from its source, joining it, so it gathers from springs instead of starting at full width out of the ground), followLand (m, 25-40: the course keeps to the lowest ground within this reach across it, so a meandering stream stays in its valley and both banks stand above its water)}; "
      "pass {at, height (saddle), width, direction (deg, the way across), maxSlopeDeg}; terraces {at? (none: everywhere), step m, strength 0-1}; flat {at, radius, height? (default the mean)}. "
      "features replaces the list; add appends; remove takes ids or indices; patch is a merge patch on terrain. Returns the stats as generate_terrain.",
      obj({"map": MAP, "terrain": {"type": "object"}, "patch": {"type": "object"}, "features": {"type": "array", "items": {"type": "object"}},
@@ -147,7 +152,7 @@ TOOLS = [
      "rules: an ordered list, the first rule that holds wins, each {material, and conditions as [min, max] (null open): height m, heightRel 0-1 over the playable land, "
      "aboveSea m, slope deg, curvature m (+ a crest, - a hollow, against the 5 x 5 vertices round it), moisture 0-1 (from water, rivers, drainage, hollows; "
      "or layers/moisture.png), drainage 0-1, river (distance to a carved river's middle in half-widths: [null, 0.9] is its bed), seaDistance m, "
-     "noise 0-1 (a patch noise of the rule's own, noiseScale m), mask (layers/<name>.png) with maskRange (default [0.5, null]), water true|false; "
+     "noise 0-1 (a patch noise of the rule's own, noiseScale m), mask (layers/<name>.png) with maskRange (default [0.5, null]), water true|false, area / notArea (a region as the live ops take one, or a list: the rule holds only there, its border wandering by areaJitter m, default 40); "
      "jitter (a factor, or per condition) and jitterScale m (how the limits wander; borders are organic by default)}. "
      "rulesMode: before (the map's rules first, then the preset's; default) or replace. add: rules put first; remove: rule indices. "
      "materials: {name: {groups: [[GROUP, weight], ...], patchScale m, description}} adds or changes materials (null removes). "
@@ -221,7 +226,10 @@ TOOLS = [
      "moisture [from, to] (density by moisture alone; draws contour lines round water, prefer habitat), densityMask (layers/<name>.png, 0-1), "
      "objectsHigh with highFrom/highTo m and highMin/highMax (the share of the second list rising with height) or highMask (a layer); "
      "or (in groups) near: bases with groups (per base), size (objects a group), spread m, distance [min, max] m, fair (default true: every base gets its groups "
-     "at the same distances with the same objects, each nearer its own base than any other), and count (groups over the map). "
+     "at the same distances with the same objects, each nearer its own base than any other), and count (groups over the map; gap m: the room each group needs from the nearest object, spread + 30 by default, small to pack a city's ruins). "
+     "or (in a row) along: {line: [[x, z], ...], closed} with spacing m (5: a wall piece is a 5 m tile, so they meet end to end), gaps (the share fallen), breach (pieces that fall together, 3: breaches, not lone blocks), corners (objects at the line's points: towers, gatehouses), axisAligned (on by default for walls: the game's walls stand only along x or z, so the points go onto the 5 m grid and a slanted leg becomes two straight ones with a corner between; never draw diagonal walls), "
+     "yawOffset degrees (90 by default: the game's ruined wall pieces run along their own x), yawOffsets {blueprint: degrees} per model (the standing Unaligned Wall runs along its x too: leave it at 90): pieces laid along the line, each turned to it (a fallen city's broken walls). yawGrid degrees (with yawBase): turns in steps of it, a city's buildings on its streets' lines. fallback: a prop put instead where the server's rules refuse a building (standing wall pieces on a track: their ruin). "
+     "area: where the rule may put its objects, a region as the live ops take one ({circle: {at, radius}} | {rect: [x0, z0, x1, z1]} | {polygon: [[x, z], ...]} | {line: [[x, z], ...], width}) or a list of them (any); notArea: likewise, nowhere there; their borders wander by areaJitter m (default 40; 0: exact); count groups are drawn within the areas. objects may be containers (trees, deposits), props (e.g. Ruined Castle, Ruined Cathedral: a fallen city) or buildings (the Ruins), each of the Neutral Player; class (container | prop | building) when a name is in more than one. "
      "Objects never go on water, steep ground, a building or its neighbours, or a town (its city rectangles and two tiles round). "
      "rules replaces the list; add appends; remove takes ids; patch: {id: merge patch}.",
      obj({"map": MAP, "rules": {"type": "array", "items": {"type": "object"}}, "add": {"type": "array", "items": {"type": "object"}},
@@ -248,8 +256,9 @@ TOOLS = [
      "holds it), materials (a folder with ground rules). pictures: which (default relief, passability, problems). cameras: known-good cameras worked out "
      "from the map's heights (each start, the first faults, a wide shot per side towards the far land; every one above the highest ground within 150 m). "
      "shots: true renders those cameras in the game (a hidden window, nothing on the screen; the settings of the work folder's wkconfig.json, "
-     "settings: more), or shots: a list of camera labels or indices; cameras_extra: [[x, y, z, pitch, yaw], ...] of your own (y is not checked: keep it above the ground).",
-     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}}, ["map"])),
+     "settings: more), or shots: a list of camera labels or indices; cameras_extra: [[x, y, z, pitch, yaw], ...] of your own (y is not checked: keep it above the ground). "
+     "environment: [[name, value], ...] as the F9 panel sets them, e.g. [[\"season\", 2.5], [\"hour\", 23]] or [[\"weatherWinter\", 2]]: shots in autumn, at night, in a harsh winter.",
+     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}, "environment": {"type": "array"}}, ["map"])),
     ("live_open", "Open a map in a running wkbai for live editing (step 17.8): the game loads it (a hidden window unless show: true, paused, cheats on, "
      "agent control on a port of its own) and the live_op tool changes it in place, one undo step each, with no recompile. editor: true opens the map editor too. "
      "One live game at a time; live_close ends it (author.save first to keep the edits in the folder).",
@@ -928,8 +937,8 @@ class Author:
         return r
 
     # --- the objects ---
-    SCATTER_KEYS = {"id", "note", "role", "objects", "objectsHigh", "highFrom", "highTo", "highMin", "highMax", "highMask", "on", "density", "spacing",
-                    "clump", "max", "maxPerKm2", "maxSlopeDeg", "awayFromBases", "moisture", "habitat", "densityMask", "near", "groups", "size", "spread", "distance", "fair", "count"}
+    SCATTER_KEYS = {"id", "note", "role", "along", "corners", "gaps", "yawOffset", "cornerClearM", "breach", "axisAligned", "yawGrid", "yawBase", "gap", "fallback", "yawOffsets", "objects", "objectsHigh", "highFrom", "highTo", "highMin", "highMax", "highMask", "on", "density", "spacing",
+                    "clump", "max", "maxPerKm2", "maxSlopeDeg", "awayFromBases", "moisture", "habitat", "densityMask", "near", "groups", "size", "spread", "distance", "fair", "count", "area", "notArea", "areaJitter", "class"}
     PLAYER_KEYS = {"name", "colour", "start", "base", "peasants", "buildings"}
     BASES_KEYS = {"auto", "edgeM", "waterM", "maxRiseM", "room", "minApartM", "searchM", "fairnessRadiusM", "buildings"}
 
@@ -1158,12 +1167,22 @@ class Author:
                 for ext in (".bmp", ".png"):
                     if os.path.exists("%s_%d%s" % (stem, i, ext)):
                         os.remove("%s_%d%s" % (stem, i, ext))
+            if os.path.exists(stem + ".bmp"):
+                os.remove(stem + ".bmp")
             hold = 40
             cfg = self._game_config(a.get("settings"))
             cfg["benchmark"] = {"saveGame": self._bench_name(a["map"]), "warmupFrames": 150, "frames": 150 + hold * len(cam_list) + 10, "paused": True,
                                 "cameras": cam_list, "cameraHold": hold, "screenshot": (stem + ".bmp").replace("\\", "/"),
                                 "report": os.path.join(d, "bench.json")}
+            # "environment": [[name, value], ...] as the F9 panel sets them (season, hour, weather,
+            # weatherWinter, ...): shots in autumn, at night, in a harsh winter (step 17.9)
+            if a.get("environment"):
+                cfg["benchmark"]["environmentSet"] = a["environment"]
+                cfg["benchmark"]["paused"] = False
             self._with_game(cfg, 600)
+            # (with one camera the game writes the screenshot's own name, shot.bmp, not shot_0.bmp)
+            if len(cam_list) == 1 and os.path.isfile(stem + ".bmp") and not os.path.isfile(stem + "_0.bmp"):
+                os.replace(stem + ".bmp", stem + "_0.bmp")
             shot_info = []
             for i, label in enumerate(labels):
                 bmp, png = "%s_%d.bmp" % (stem, i), "%s_%d.png" % (stem, i)
@@ -1327,8 +1346,13 @@ def main():
             continue
         mid, method = msg.get("id"), msg.get("method")
         if method == "initialize":
-            send({"jsonrpc": "2.0", "id": mid, "result": {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "wkbai-author", "version": "1"}}})
+            result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}}, "serverInfo": {"name": "wkbai-author", "version": "1"}}
+            try:
+                with open(GUIDE, encoding="utf-8") as g:
+                    result["instructions"] = g.read()
+            except OSError:
+                pass
+            send({"jsonrpc": "2.0", "id": mid, "result": result})
         elif method == "tools/list":
             send({"jsonrpc": "2.0", "id": mid, "result": {"tools": [{"name": n, "description": d, "inputSchema": s} for n, d, s in TOOLS]}})
         elif method == "tools/call":

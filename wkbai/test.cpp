@@ -68,6 +68,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "interface/QuickStartMenu.h"
 #include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
@@ -7840,6 +7841,11 @@ void Test_MoonPhases()
 			full.skyLightScale, none.skyLightScale, noon.skyLightScale, full.ambient[1], none.ambient[1]);
 		check(full.skyLightScale > 0.88f && full.skyLightScale < 0.96f && none.skyLightScale < 0.4f && std::fabs(noon.skyLightScale - 1.0f) < 0.01f
 			&& none.ambient[1] < 0.6f * full.ambient[1], what);
+		// and the terrain's direct light (SunState::directLight): a full moon's as the day's, a
+		// moonless night's none, the noon's whole
+		snprintf(what, sizeof(what), "direct light at midnight: full moon %.2f, new moon %.2f, noon %.2f",
+			full.directLight, none.directLight, noon.directLight);
+		check(full.directLight > 0.95f && none.directLight < 0.01f && noon.directLight > 0.99f, what);
 	}
 	// the natural month: on by 1/29.53 a game day, from moonStart
 	{
@@ -14457,10 +14463,13 @@ void Test_RiverCurrents()
 			const std::string orderName = order ? gs.orders.getString(order->blueprint->bpid) : std::string("none");
 			snprintf(what, sizeof(what), "%s (kind %d) in the flood (drag %.1f m/s): health %.1f%%, moved %.2f m, carried %d s; walking on its own %d, order %s", name, hardy, c.drag,
 				health * 100.0f, moved, carried, alive(u) ? (int)(u->movementController.isMoving() || u->movement.isMoving()) : -1, orderName.c_str());
+			// (at most 70% and 97% left: in a stronger current, carried out a second sooner, they end
+			// on those exactly; the open sea no longer rises, 2026-12-03, and the flood picked here
+			// lies in faster water)
 			if (hardy == ServerEnvironment::WATER_MACHINE)
-				check(health < 0.7f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
+				check(health <= 0.701f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
 			else if (hardy == ServerEnvironment::WATER_HUGE)
-				check(alive(u) && health < 0.97f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
+				check(alive(u) && health <= 0.971f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
 			else
 				// (not carried, not hurt; moved only by an order of its own: another copy of the game's
 				// data has an enemy in its sight there, and it goes for it)
@@ -16598,6 +16607,640 @@ void Test_NNSearchEdges()
 	fflush(stdout);
 }
 
+// A changed client's flood (handlePacket): the commands waiting for their step at most 10000,
+// orders queued last (Shift) on one object at most 100, points of one patrol at most 100. They grew
+// for ever, in memory and in the saves. Prints "CLIENTFLOOD all ok".
+void Test_ClientFlood()
+{
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	ServerGameObject* unit = nullptr;
+	const auto area = server.terrain->getNumPlayableTiles();
+	for (int t = 0; t < area.first * area.second && !unit; t++)
+		for (const auto& ref : server.tiles[t].objList)
+			if (ServerGameObject* o = (ServerGameObject*)ref.getFrom(&server); o && !unit && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->getPlayer())
+				unit = o;
+	const int move = server.gameSet->commands.names.getIndex("Move");
+	bool ok = unit && move >= 0;
+	auto check = [&](const char* what, bool good) {
+		printf("CLIENTFLOOD %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	if (ok) {
+		server.setClientPlayerControl(0, unit->getPlayer()->id);
+		auto command = [&](int mode, const Vector3& to) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)move);
+			msg.writeUint32(unit->id);
+			msg.writeUint8((uint8_t)mode);
+			msg.writeUint32(0);
+			msg.writeVector3(to);
+			msg.writeVector3(Vector3(-1, 0, 0));
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		};
+		const Vector3 at = unit->position;
+		// one command a step: the rest wait
+		server.commandsPerStep = 1;
+		for (int i = 0; i < 10500; i++)
+			command(Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, at + Vector3(5.0f, 0.0f, (float)(i % 7)));
+		printf("CLIENTFLOOD waiting commands after 10500: %zu\n", server.pendingCommands.size());
+		check("the commands waiting at most 10000", server.pendingCommands.size() == 10000);
+		server.pendingCommands.clear();
+		server.commandsPerStep = 0;
+		// queued last, 300 times
+		for (int i = 0; i < 300; i++)
+			command(Tags::ORDERASSIGNMODE_DO_LAST, at + Vector3(5.0f + (float)(i % 9), 0.0f, 5.0f));
+		printf("CLIENTFLOOD orders after 300 queued: %zu\n", unit->orderConfig.orders.size());
+		check("orders queued last at most 100", unit->orderConfig.orders.size() <= 100 && unit->orderConfig.orders.size() >= 50);
+		// a patrol and 300 points more
+		auto patrol = [&](bool more, const Vector3& to) {
+			NetPacketWriter msg(NETSRVMSG_PATROL);
+			msg.writeUint32(unit->id);
+			msg.writeUint8(more ? 1 : 0);
+			msg.writeVector3(to);
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		};
+		patrol(false, at + Vector3(10.0f, 0.0f, 0.0f));
+		for (int i = 0; i < 300; i++)
+			patrol(true, at + Vector3(10.0f, 0.0f, (float)(i % 11)));
+		Order* current = unit->orderConfig.getCurrentOrder();
+		const size_t points = current ? current->patrolPoints.size() : 0;
+		printf("CLIENTFLOOD patrol points after 300 more: %zu\n", points);
+		check("patrol points at most 100", points == 100);
+		// every command for an object there is none of (a changed client's id): skipped (one whose
+		// script found the object's controller crashed the host)
+		server.commandsPerStep = 0;
+		server.pendingCommands.clear();
+		for (size_t c = 0; c < server.gameSet->commands.size(); c++) {
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)c);
+			msg.writeUint32(0x7ffffff0u);
+			msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(unit->id);
+			msg.writeVector3(at);
+			msg.writeVector3(Vector3(-1, 0, 0));
+			server.handlePacket(0, std::string((const char*)msg.data, msg.size()));
+		}
+		check("commands for no object skipped", true);
+	}
+	printf(ok ? "CLIENTFLOOD all ok\n" : "CLIENTFLOOD FAILED\n");
+	fflush(stdout);
+}
+
+// A damaged save game (tests/test_save_fuzz.py): with no WKB_FUZZ_FILE it makes the base, a skirmish
+// with a Lua AI after 60 s ("SAVEFUZZ base <path>"); with WKB_FUZZ_FILE=<file in Save_Games> it
+// loads that, plays 5 s and saves it again ("SAVEFUZZ loaded <objects>"). A refused file ends
+// with the game's own "Error:"; anything else (an access violation) is a crash to fix.
+void Test_SaveFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	if (const char* file = getenv("WKB_FUZZ_FILE"); file && *file) {
+		Server server;
+		server.addClient(&own);
+		server.loadSaveGame((std::string("Save_Games\\") + file).c_str());
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ read %zu objects\n", objects);
+		fflush(stdout);
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		const std::string again = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz again.sav");
+		const bool saved = server.saveGame(again.c_str());
+		printf("SAVEFUZZ loaded %zu objects, saved again %d\n", objects, (int)saved);
+		fflush(stdout);
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	g_settings["simSeed"] = 4242u;
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
+	std::vector<QuickSkirmishMenu::Slot> slots(2);
+	slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+	slots[1].type = QuickSkirmishMenu::Slot::AI;
+	slots[1].aiScript = "Advanced";
+	skirmish.setSlots(slots);
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	server.timeManager.unpause();
+	for (int i = 0; i < 3000; i++) {
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai fuzz base.sav");
+	std::filesystem::create_directories(PathFromUtf8(path).parent_path());
+	printf("SAVEFUZZ base %s %d\n", path.c_str(), (int)server.saveGame(path.c_str()));
+	fflush(stdout);
+	// the base recording: 20 s more, the human's characters ordered to move and patrol every 2 s (recorded messages)
+	const std::filesystem::path rec = g_userPath / "saved" / "Recordings" / "wkbai fuzz rec";
+	std::error_code ec;
+	std::filesystem::remove_all(rec, ec);
+	const int move = server.gameSet->commands.names.getIndex("Move");
+	// client 0's player, or the first player with characters (given to client 0)
+	ServerGameObject* human = nullptr;
+	if (!server.clientPlayerObjects.empty())
+		human = server.clientPlayerObjects[0];
+	std::vector<uint32_t> units;
+	for (int pass = 0; pass < 2 && units.empty(); pass++)
+		for (CommonGameObject* c : server.idArray)
+			if (c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !((ServerGameObject*)c)->deleted)
+				if (ServerGameObject* p = ((ServerGameObject*)c)->getPlayer(); p && (p == human || (pass == 1 && (!human || units.empty())))) {
+					if (pass == 1 && p != human) {
+						human = p;
+						server.setClientPlayerControl(0, p->id);
+					}
+					units.push_back(c->id);
+				}
+	bool recorded = server.startRecording(rec, std::string());
+	size_t sent = 0;
+	for (int i = 0; i < 1000; i++) {
+		if (i % 100 == 0 && move >= 0)
+			for (size_t u = 0; u < units.size() && u < 12; u++)
+				if (ServerGameObject* c = server.findObject(units[u])) {
+					NetPacketWriter msg(NETSRVMSG_COMMAND);
+					msg.writeUint32((uint32_t)move);
+					msg.writeUint32(c->id);
+					msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+					msg.writeUint32(0);
+					msg.writeVector3(c->position + Vector3((float)(i % 300) / 20.0f - 7.0f, 0.0f, 6.0f));
+					msg.writeVector3(Vector3(-1, 0, 0));
+					server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+					// a patrol from there, and a line of chat (messages of other kinds)
+					NetPacketWriter patrol(NETSRVMSG_PATROL);
+					patrol.writeUint32(c->id);
+					patrol.writeUint8(1);
+					patrol.writeVector3(c->position + Vector3(0.0f, 0.0f, -6.0f));
+					server.applyClientMessage(0, std::string((const char*)patrol.data, patrol.size()));
+					sent += 2;
+				}
+		if (i % 250 == 0) {
+			NetPacketWriter chat(NETSRVMSG_TEST);
+			chat.writeStringZ("fuzz chat");
+			server.applyClientMessage(0, std::string((const char*)chat.data, chat.size()));
+		}
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+	}
+	recorded &= server.recording != nullptr;
+	server.stopRecording();
+	printf("SAVEFUZZ recorded %zu orders\n", sent);
+	printf("SAVEFUZZ recording %s %d\n", PathToUtf8(rec).c_str(), (int)recorded);
+	fflush(stdout);
+}
+
+// A damaged map from a host (tests/test_save_fuzz.py --map): with no WKB_FUZZ_MAP, the base, 2 Player 4
+// Peaks imported into a map folder and its package (NetMaps::Read) written to <user>\mapfuzz base
+// ("SAVEFUZZ map <dir> 1"); with WKB_FUZZ_MAP=<dir> those files (changed) taken as a guest takes the
+// host's (NetMaps::Store, Use), the map loaded and played 5 s ("SAVEFUZZ map played <objects>")
+void Test_MapFuzz()
+{
+	namespace fs = std::filesystem;
+	LoadBCP("data.bcp");
+	const std::string gamePath = "Maps\\wkbai fuzz map.wkbai";
+	std::error_code ec;
+	if (const char* dir = getenv("WKB_FUZZ_MAP"); dir && *dir) {
+		NetMaps::Package package;
+		package.gamePath = gamePath;
+		package.title = "wkbai fuzz map";
+		for (const auto& e : fs::recursive_directory_iterator(PathFromUtf8(dir), ec))
+			if (e.is_regular_file()) {
+				std::string name = PathToUtf8(fs::relative(e.path(), PathFromUtf8(dir), ec));
+				std::replace(name.begin(), name.end(), '\\', '/');
+				std::ifstream f(e.path(), std::ios::binary);
+				package.files.push_back({ name, std::string(std::istreambuf_iterator<char>(f), {}) });
+			}
+		std::sort(package.files.begin(), package.files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+		package.hash = NetMaps::HashOf(package.files);
+		std::filesystem::remove_all(g_userPath / "netmaps", ec); // (the cases before)
+		std::string error;
+		const fs::path stored = NetMaps::Store(package, error);
+		if (stored.empty() || !NetMaps::Use(gamePath, package.hash)) {
+			printf("SAVEFUZZ map refused: %s\n", error.c_str());
+			fflush(stdout);
+			return;
+		}
+		Server server;
+		NetNullLink own;
+		server.addClient(&own);
+		server.loadSaveGame(gamePath.c_str());
+		server.startLevel();
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		for (int i = 0; i < 250; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+		size_t objects = 0;
+		for (CommonGameObject* o : server.idArray)
+			objects += o != nullptr;
+		printf("SAVEFUZZ map played %zu objects\n", objects);
+		fflush(stdout);
+		return;
+	}
+	const fs::path folder = g_userPath / "saved" / "Maps" / "wkbai fuzz map.wkbai";
+	fs::remove_all(folder, ec);
+	const MapFolder::Result r = MapFolder::Import("2 Player 4 Peaks.lvl", folder);
+	NetMaps::Package package;
+	const bool read = r.ok && NetMaps::Read(gamePath, package);
+	const fs::path out = g_userPath / "mapfuzz base";
+	fs::remove_all(out, ec);
+	for (const NetMaps::File& f : package.files) {
+		fs::create_directories((out / PathFromUtf8(f.name)).parent_path(), ec);
+		std::ofstream(out / PathFromUtf8(f.name), std::ios::binary).write(f.data.data(), (std::streamsize)f.data.size());
+	}
+	// the guest has none of its own (the host's copy is what it plays)
+	fs::remove_all(folder, ec);
+	printf("SAVEFUZZ map %s %d\n", PathToUtf8(out).c_str(), (int)(read && !package.files.empty()));
+	if (!r.ok)
+		printf("SAVEFUZZ import failed: %s\n", r.error.c_str());
+	fflush(stdout);
+}
+
+// A changed host's or a damaged recording's setup (QuickSkirmishMenu::readSetupJson): values of other
+// types refused, never thrown out of it (that ended the guest's game); a slot's client beyond 255 and its
+// colour beyond a byte kept in range. "HOSTJSON <check> <0|1>" and "HOSTJSON all <0|1>"
+void Test_HostJson()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("HOSTJSON %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::string level;
+	uint32_t seed = 0;
+	std::vector<std::pair<std::string, int>> settings;
+	std::vector<QuickSkirmishMenu::Slot> slots;
+	auto read = [&](const char* text) { return QuickSkirmishMenu::readSetupJson(text, level, seed, settings, slots); };
+	check("a good one", read("{\"level\":\"2 Player 4 Peaks.lvl\",\"seed\":5,\"settings\":[[\"startFood\",100]],\"slots\":[{\"type\":1,\"client\":1}]}")
+		&& seed == 5 && settings.size() == 1 && slots.size() == 1 && slots[0].client == 1);
+	check("a setting's name a number", !read("{\"level\":\"x\",\"settings\":[[1,2]]}"));
+	check("the seed a string", !read("{\"level\":\"x\",\"seed\":\"five\"}"));
+	check("a slot a number", !read("{\"level\":\"x\",\"slots\":[5]}"));
+	check("a slot's client a string", !read("{\"level\":\"x\",\"slots\":[{\"client\":\"a\"}]}"));
+	check("not JSON", !read("{\"level\":"));
+	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
+		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	// a changed guest's name and chat line of invalid UTF-8 (0xff, a cut sequence, an overlong form, a
+	// surrogate): made valid as they come, so the start's JSON (lockstepClientsJson, setupJson) and the
+	// chat's dump don't throw (nlohmann type_error 316 ended the host's game)
+	check("validUtf8", NetPacketWriter::validUtf8("ab\xff" "c\xe2\x82") == "ab?c??" && NetPacketWriter::validUtf8("\xc0\xaf" "x") == "??x"
+		&& NetPacketWriter::validUtf8("\xed\xa0\x80") == "???" && NetPacketWriter::validUtf8("\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80") == "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80");
+	{
+		LoadBCP("data.bcp");
+		Server server;
+		NetNullLink own, guest;
+		server.addClient(&own);
+		server.addClient(&guest);
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		auto send = [&](int client, uint8_t type, const std::string& text) {
+			std::string packet(1, (char)type);
+			packet += text;
+			packet.push_back('\0');
+			server.handlePacket(client, packet);
+		};
+		// (the name as CleanClientName keeps it: a guest's hello waits for its mods and build first,
+		// which this guest doesn't answer; the host's own goes straight to it)
+		send(0, NETSRVMSG_LOBBY_HELLO, "Bad\xff" "Name\xe2\x82");
+		const std::string name = server.clientInfos.empty() ? std::string() : server.clientInfos[0].name;
+		send(1, NETSRVMSG_TEST, "hello \xff\xfe there \xc0\xaf");
+		send(1, NETSRVMSG_LOBBY_REQUEST, "slot 2 \xff");
+		bool dumped = true;
+		try {
+			nlohmann::json j;
+			j["name"] = name;
+			j["chat"] = server.chatMessages;
+			if (server.clientInfos.size() > 1)
+				j["requests"] = server.clientInfos[1].lobbyRequests;
+			j.dump();
+			QuickSkirmishMenu menu;
+			std::vector<QuickSkirmishMenu::Slot> slots(1);
+			slots[0].name = name;
+			menu.setSlots(slots);
+			menu.setupJson("x", 1);
+		}
+		catch (const std::exception& e) {
+			printf("HOSTJSON dump threw: %s\n", e.what());
+			dumped = false;
+		}
+		printf("HOSTJSON guest's name \"%s\", %zu chat lines\n", name.c_str(), server.chatMessages.size());
+		check("a guest's invalid UTF-8 name and chat dump as JSON", dumped && name == "Bad?Name??");
+	}
+	printf("HOSTJSON all %d\n", (int)all);
+	fflush(stdout);
+}
+// COULD_REACH's flood fill (CouldReachTiles, a grid of stamps) against the hash set it had before,
+// on maps with buildings, walls and water: random starts and ends, and starts on and off the edge.
+// Prints "COULDREACH same 1" and how long each took.
+void Test_CouldReach()
+{
+	LoadBCP("data.bcp");
+	auto before = [](const GameObjBlueprint* type, int sx, int sz, int ex, int ez) {
+		constexpr int CLOSE = 4, LIMIT = 40000;
+		std::unordered_set<int64_t> seen;
+		std::vector<std::pair<int, int>> open = { { sx, sz } };
+		seen.insert(((int64_t)sx << 32) | (uint32_t)sz);
+		while (!open.empty()) {
+			const auto [x, z] = open.back();
+			open.pop_back();
+			if (std::abs(x - ex) <= CLOSE && std::abs(z - ez) <= CLOSE)
+				return true;
+			if ((int)seen.size() > LIMIT)
+				return true;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = x + dx, nz = z + dz;
+					if ((dx == 0 && dz == 0) || !seen.insert(((int64_t)nx << 32) | (uint32_t)nz).second)
+						continue;
+					if (!MovementController::isTileBlocked(type, nx, nz))
+						open.push_back({ nx, nz });
+				}
+		}
+		return false;
+	};
+	bool allSame = true;
+	int total = 0, reached = 0;
+	double msBefore = 0, msNow = 0;
+	for (const char* level : { "Save_Games\\2 Player 4 Peaks.lvl", "Save_Games\\8 Player Continent.lvl", "Save_Games\\CH2_Angland.lvl", "Save_Games\\6 Player Great River.lvl" }) {
+		Server server;
+		server.loadSaveGame(level);
+		const GameObjBlueprint* type = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Peasant");
+		if (!type || !server.terrain) {
+			printf("COULDREACH %s: no Peasant or terrain\n", level);
+			allSame = false;
+			continue;
+		}
+		const auto [w, h] = server.terrain->getNumPlayableTiles();
+		uint32_t rnd = 12345;
+		auto next = [&](int n) { rnd = rnd * 1664525u + 1013904223u; return (int)((rnd >> 8) % (uint32_t)n); };
+		std::vector<std::array<int, 4>> queries;
+		for (int i = 0; i < 300; i++)
+			queries.push_back({ next(w), next(h), next(w), next(h) });
+		// on the edge, the ring around the map, further off it, and an end off the map
+		for (int i = 0; i < 20; i++) {
+			queries.push_back({ -1, next(h), next(w), next(h) });
+			queries.push_back({ w, next(h), next(w), next(h) });
+			queries.push_back({ next(w), -1, next(w), next(h) });
+			queries.push_back({ 0, next(h), next(w), next(h) });
+			queries.push_back({ -2 - next(5), next(h), next(w), next(h) });
+			queries.push_back({ next(w), next(h), w + 2, next(h) });
+			queries.push_back({ -3, 2, -1, 1 });
+		}
+		int same = 0, yes = 0;
+		std::vector<char> was;
+		auto t0 = std::chrono::steady_clock::now();
+		for (const auto& q : queries)
+			was.push_back(before(type, q[0], q[1], q[2], q[3]));
+		auto t1 = std::chrono::steady_clock::now();
+		for (size_t i = 0; i < queries.size(); i++) {
+			const auto& q = queries[i];
+			const bool now = CouldReachTiles(type, q[0], q[1], q[2], q[3]);
+			if (now == (bool)was[i])
+				same++;
+			else if (allSame) {
+				printf("COULDREACH %s: (%d,%d) to (%d,%d) was %d, now %d\n", level, q[0], q[1], q[2], q[3], was[i], now);
+				allSame = false;
+			}
+			yes += now;
+		}
+		auto t2 = std::chrono::steady_clock::now();
+		const double b = std::chrono::duration<double, std::milli>(t1 - t0).count(), n = std::chrono::duration<double, std::milli>(t2 - t1).count();
+		printf("COULDREACH %s (%dx%d): %d of %zu the same, %d reached; %.1f ms before, %.1f ms now\n", level, w, h, same, queries.size(), yes, b, n);
+		allSame = allSame && same == (int)queries.size();
+		total += (int)queries.size();
+		reached += yes;
+		msBefore += b;
+		msNow += n;
+	}
+	printf("COULDREACH %d queries, %d reached and %d not (both answers tried), %.0f ms before, %.0f ms now\n", total, reached, total - reached, msBefore, msNow);
+	printf("COULDREACH same %d\n", allSame && reached > 0 && reached < total ? 1 : 0);
+	fflush(stdout);
+}
+
+
+// A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
+// skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
+// its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
+// and this process's memory; at the end "LONGGAME done".
+void Test_LongGame()
+{
+	LoadBCP("data.bcp");
+	const std::string map = getenv("WKB_LONG_MAP") ? getenv("WKB_LONG_MAP") : "4 Player Fields Of Blood.lvl";
+	const int minutes = getenv("WKB_LONG_MINUTES") ? atoi(getenv("WKB_LONG_MINUTES")) : 120;
+	const uint32_t seed = getenv("WKB_LONG_SEED") ? (uint32_t)atoi(getenv("WKB_LONG_SEED")) : 7u;
+	Server server;
+	server.loadSaveGame(("Save_Games\\" + map).c_str());
+	g_settings["simSeed"] = seed;
+	int places = 0;
+	for (const auto& [type, children] : server.getLevel()->children)
+		for (CommonGameObject* c : children)
+			places += c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name == "Human Player";
+	const int players = std::min(places, getenv("WKB_LONG_PLAYERS") ? atoi(getenv("WKB_LONG_PLAYERS")) : 4);
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel(map);
+	std::vector<QuickSkirmishMenu::Slot> slots(places);
+	const char* generals[4] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker", "Kolvas The Great Kingmaker", "Belisar The Hammer Kingmaker" };
+	for (int i = 0; i < places; i++) {
+		slots[i].type = i < players ? QuickSkirmishMenu::Slot::AI : QuickSkirmishMenu::Slot::EMPTY;
+		slots[i].general = generals[i % 4];
+	}
+	skirmish.setSlots(slots);
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
+	fflush(stdout);
+	g_simProfileQuiet = true;
+	const int window = 5 * 60 * 50;
+	std::vector<double> ms;
+	ms.reserve(window);
+	SimProfileTotals before = GetSimProfileTotals();
+	const auto started = std::chrono::steady_clock::now();
+	// WKB_LONG_SPIKE_MS (200): a step that long printed with where its time went (the sampler's
+	// samples of that step: Windows), the first WKB_LONG_SPIKES (40)
+	const double spikeMs = getenv("WKB_LONG_SPIKE_MS") ? atof(getenv("WKB_LONG_SPIKE_MS")) : 200.0;
+	int spikesLeft = getenv("WKB_LONG_SPIKES") ? atoi(getenv("WKB_LONG_SPIKES")) : 40;
+	if (spikesLeft > 0)
+		SamplerStart(true);
+	for (int step = 1; step <= minutes * 60 * 50; step++) {
+		const SimProfileTotals s0 = spikesLeft > 0 ? GetSimProfileTotals() : SimProfileTotals();
+		SamplerTag((unsigned)step);
+		const auto t0 = std::chrono::steady_clock::now();
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+		ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+		SamplerTag(0);
+		if (spikesLeft > 0 && ms.back() >= spikeMs) {
+			spikesLeft--;
+			const SimProfileTotals s1 = GetSimProfileTotals();
+			SamplerHalt();
+			printf("LONGGAME SPIKE at %.1f min (step %d): %.0f ms | seq %.0f tree %.0f ai %.0f orders %.0f move %.0f sight %.0f | %s\n",
+				step / 3000.0, step, ms.back(), s1.sequences - s0.sequences, s1.tree - s0.tree, s1.ai - s0.ai, s1.orders - s0.orders,
+				s1.movement - s0.movement, s1.sight - s0.sight, SamplerSummary((unsigned)step, 25).c_str());
+			fflush(stdout);
+			if (spikesLeft > 0)
+				SamplerStart(true);
+		}
+		if (step % window)
+			continue;
+		const SimProfileTotals now = GetSimProfileTotals();
+		const double n = (double)ms.size();
+		double sum = 0;
+		for (double m : ms)
+			sum += m;
+		std::vector<double> sorted = ms;
+		std::sort(sorted.begin(), sorted.end());
+		size_t objects = 0, characters = 0, buildings = 0;
+		for (CommonGameObject* o : server.idArray)
+			if (o && !((ServerGameObject*)o)->deleted) {
+				objects++;
+				characters += o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER;
+				buildings += o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+			}
+		printf("LONGGAME %3d min: ms per step avg %.2f p95 %.2f max %.1f | seq %.2f tree %.2f ai %.2f orders %.2f move %.2f sight %.2f"
+			" | objects %zu (characters %zu, buildings %zu), ids %zu, pending %zu | memory %.0f MB | hash %016llx\n",
+			step / 3000, sum / n, sorted[(size_t)(n * 0.95)], sorted.back(),
+			(now.sequences - before.sequences) / n, (now.tree - before.tree) / n, (now.ai - before.ai) / n,
+			(now.orders - before.orders) / n, (now.movement - before.movement) / n, (now.sight - before.sight) / n,
+			objects, characters, buildings, server.idArray.size(), server.pendingCommands.size(), ProcessMemoryBytes() / 1048576.0, (unsigned long long)server.stateHash());
+		fflush(stdout);
+		before = now;
+		ms.clear();
+	}
+	SamplerHalt();
+	g_simProfileQuiet = false;
+	printf("LONGGAME done in %.0f s wall\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count());
+	fflush(stdout);
+}
+
+// The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
+// AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
+// the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
+// send refused by name. "GSFILES <check> <0|1>" and "GSFILES all <0|1>"
+void Test_GameSetFiles()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GSFILES %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::vector<std::pair<std::string, std::string>> files;
+	{
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		size_t largest = 0, total = 0;
+		std::string largestName;
+		for (const auto& [name, text] : server.gameSet->aiGeneralFiles) {
+			files.emplace_back(name, text);
+			total += text.size();
+			if (text.size() > largest) { largest = text.size(); largestName = name; }
+		}
+		printf("GSFILES the game set read %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		// the folder, as the lobby sends it before a game (QuickStartMenu::sendGameSetFiles)
+		if (files.empty())
+			if (std::unique_ptr<std::vector<std::string>> names(ListFiles("Warrior Kings Game Set\\AI Generals")); names)
+				for (const std::string& n : *names)
+					if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {
+						char* data = nullptr;
+						int size = 0;
+						LoadFile(("Warrior Kings Game Set\\AI Generals\\" + n).c_str(), &data, &size, 1);
+						files.emplace_back(n, std::string(data, size));
+						free(data);
+						total += size;
+						if ((size_t)size > largest) { largest = size; largestName = n; }
+					}
+		printf("GSFILES the folder: %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		const std::string save = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai gsfiles.sav");
+		std::error_code ec;
+		std::filesystem::create_directories(PathFromUtf8(save).parent_path(), ec);
+		server.saveGame(save.c_str());
+		const Server::SaveParts parts = Server::ReadSaveParts("Save_Games\\wkbai gsfiles.sav");
+		size_t saveLargest = 0;
+		const auto generals = Server::ReadGeneralFiles(parts.generals);
+		for (const auto& [name, text] : generals)
+			saveLargest = std::max(saveLargest, text.size());
+		printf("GSFILES a save's generals: %zu files, the largest %zu bytes\n", generals.size(), saveLargest);
+	}
+	// (the original game set has none there: the folder holds the AI General Editor's own, in the
+	// user's saved\; a stock install sends nothing, an edited general a few kB)
+	std::string big;
+	for (int i = 0; big.size() < 100000; i++)
+		big += "// line " + std::to_string(i) + " of a long AI General file\n";
+	files.emplace_back("wkbai big general.gsf", big);
+	std::vector<std::string> refused;
+	std::vector<NetPacket> packets = QuickStartMenu::GameSetFilePackets(files, &refused);
+	check("nothing refused", refused.empty());
+	size_t largestPacket = 0;
+	for (const NetPacket& p : packets)
+		largestPacket = std::max(largestPacket, p.data.size());
+	printf("GSFILES %zu packets, the largest %zu bytes\n", packets.size(), largestPacket);
+	{
+		Client client(true);
+		NetLocalBuffer a, b;
+		NetLocalLink host(&a, &b), guest(&b, &a);
+		client.serverLink = &guest;
+		for (const NetPacket& p : packets)
+			host.send(p);
+		g_gameSetFolderOverrides.clear();
+		client.tick();
+		const auto it = g_gameSetFolderOverrides.find("Warrior Kings Game Set\\AI Generals");
+		bool whole = it != g_gameSetFolderOverrides.end() && it->second.size() == files.size();
+		if (whole)
+			for (const auto& [name, text] : files) {
+				auto f = it->second.find(name);
+				whole = whole && f != it->second.end() && f->second == text;
+			}
+		check("every file whole at the client, the 100 kB one too", whole);
+		g_gameSetFolderOverrides.clear();
+	}
+	refused.clear();
+	QuickStartMenu::GameSetFilePackets({ { "too large.gsf", std::string(255 * QuickStartMenu::GAME_SET_FILE_PART + 1, 'x') }, { "small.gsf", "x" } }, &refused);
+	check("a file too large to send refused by name", refused.size() == 1 && refused[0] == "too large.gsf");
+	printf("GSFILES all %d\n", (int)all);
+	fflush(stdout);
+}
+
+// A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
+// start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
+void Test_ReplayFuzz()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	const char* folder = getenv("WKB_FUZZ_REPLAY");
+	if (!folder || !*folder) {
+		printf("SAVEFUZZ no WKB_FUZZ_REPLAY\n");
+		return;
+	}
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame(PathToUtf8(PathFromUtf8(folder) / "start.sav").c_str());
+	if (!server.startReplay(PathFromUtf8(folder))) {
+		printf("SAVEFUZZ replay refused\n");
+		fflush(stdout);
+		return;
+	}
+	const size_t events = server.replay->events.size();
+	while (server.replay->steps < 5000 && server.replayEvent()) {}
+	printf("SAVEFUZZ replayed %u steps, %zu events, desync at %d\n", server.replay->steps, events,
+		server.replay->desyncStep == UINT32_MAX ? -1 : (int)server.replay->desyncStep);
+	fflush(stdout);
+}
+
 // A late lockstep guest from a snapshot: an AI game on 4 Peaks (as test 126's) played "at"
 // steps, saved, played on "steps" steps with the state's hash (Server::stateHash) before each;
 // then (one server at a time: Server::instance and the simulation's random numbers are the
@@ -16944,6 +17587,7 @@ void Test_LockstepSnapshot()
 
 // lockstep multiplayer's tests: LockstepNetTest.cpp
 void Test_LockstepNet();
+void Test_HostileRelay(); // RelayGuestTest.cpp
 void Test_LockstepGuest();
 // Step 17.4's test: MapTerrainTest.cpp
 void Test_MapTerrain();
@@ -16962,6 +17606,8 @@ void Test_GraphicsPresets();
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
 void Test_MapChecks();
+// The tool fixes of step 17.9 (a whole map from a reference): MapReferenceTest.cpp
+void Test_MapReference();
 void Test_GeneratedTransitions();
 
 // Artillery breaks the ice (ServerEnvironment::iceStruck, the game setting "breakingIce"): on
@@ -18071,6 +18717,41 @@ void Test_ClimateWeather()
 		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
 		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));
 	}
+	// ---- the map editor's climate in map.json, read back as the lobby's "the map's": classic stays
+	// classic (it had been saved as no key, which an own map folder reads as "auto"), a class and
+	// "auto" as saved, and an own map without the key from its latitude and tiles (auto)
+	{
+		const std::filesystem::path folder = g_userPath / "saved" / "Maps" / "Climate Save Test.wkbai";
+		std::error_code ec;
+		std::filesystem::remove_all(folder, ec);
+		std::filesystem::create_directories(folder, ec);
+		{
+			std::ofstream f(folder / "map.json", std::ios::binary);
+			f << "{\"format\": \"wkbai map\", \"version\": 1, \"name\": \"Climate Save Test\", \"environment\": {\"dayNight\": {\"on\": true}}}\n";
+		}
+		auto resolved = [&]() {
+			EnvironmentSettings s;
+			s.climate = CLIMATE_MAPS;
+			MapFolder::ResolveMapEnvironment("Maps\\Climate Save Test.wkbai", s);
+			return s.climate;
+		};
+		const int none = resolved();
+		const bool w1 = MapFolder::SetClimate(folder, CLIMATE_CLASSIC);
+		const int classic = resolved();
+		const bool w2 = MapFolder::SetClimate(folder, CLIMATE_OCEANIC);
+		const int oceanic = resolved();
+		const bool w3 = MapFolder::SetClimate(folder, CLIMATE_AUTO);
+		const int autoCls = resolved();
+		const bool w4 = MapFolder::SetClimate(folder, CLIMATE_MAPS);
+		const int removed = resolved();
+		bool dayNightKept = false;
+		for (const auto& [name, value] : MapFolder::EnvironmentDefaults("Maps\\Climate Save Test.wkbai"))
+			if (name == "dayNight") dayNightKept = value == 1.0f;
+		check("map.json climate", w1 && w2 && w3 && w4 && none == CLIMATE_AUTO && classic == CLIMATE_CLASSIC && oceanic == CLIMATE_OCEANIC
+			&& autoCls == CLIMATE_AUTO && removed == CLIMATE_AUTO && dayNightKept,
+			"no key %d, classic %d, oceanic %d, auto %d, removed %d, dayNight kept %d", none, classic, oceanic, autoCls, removed, (int)dayNightKept);
+		std::filesystem::remove_all(folder, ec);
+	}
 	printf("CLIMATEWX all %d\n", bad == 0 ? 1 : 0);
 }
 
@@ -19163,6 +19844,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapObjects, "Map objects: four bases (two starts chosen) laid out by intent, every building by the server's placement rules, fair gold, stone and wood near each, forests by habitat (patches, a tree budget), the checks in the report and describe_map, a refused hand building reported, the same twice, a house fits by each Manor in the game, played"},
 {Test_MapChecks, "Map checks: a deliberately broken map (an unreachable start, land no unit reaches with gold on it, a house over a cliff, a puddle, a seam, unfair gold, a player with no base) with every fault reported by one check pass with its place and a fix; the same map without the faults clean; a paint mends the seam; previews and cameras above ground; 4 Peaks checked"},
 {Test_Latitude, "Latitude: the sun's path and the day's length by the map's latitude (47 north as before, Britain, the equator, the Arctic, the south), the setting saved and clamped, map.json's environment.latitude written and read"},
+{Test_MapReference, "Map tools for 17.9: a basin lake with a river out (the rim kept, the river falling from the lake) and a stream in (no bar at its mouth), coast cliffs standing after the erosion, a coast drawn as a bending line (seaHand, no crease beyond its end), a ground rule kept to an area"},
 {Test_BarbarianVillage, "Barbarian village: the barbarians a Barbarian Generator creates stand on free tiles and walk out of the ring of huts to attack enemies 25 m away on every side"},
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
@@ -19182,8 +19864,16 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LuaAISandbox, "Lua AI sandbox: table.sort stable (ties in their order, by a comparator and by <), pairs in key order, math.pow deterministic"},
 {Test_GraphicsPresets, "Graphics presets: each quality tier's settings and detection, Custom, Ultra without ray tracing, the Options option, the first start's tier by graphics card, the player benchmark's rules"},
 {Test_NNSearchEdges, "NNSearch: a NaN place or radius finds nothing, an infinite radius the whole map, a far place the map's edge, the rest as before"},
+{Test_ClientFlood, "A changed client's flood: commands waiting at most 10000, orders queued last on one object at most 100, patrol points at most 100"},
+{Test_HostileRelay, "Hostile relay: a spectator reads only a relay's packets before the start and answers its challenge once, writes the host's Lua AIs by file name only, keeps no turn 2^31 steps on, reads a short stop"},
+{Test_SaveFuzz, "Damaged save games (tests/test_save_fuzz.py): the base save, or WKB_FUZZ_FILE loaded, played 5 s and saved again"},
+{Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
+{Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
+{Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 {Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
-
+{Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
+{Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
+{Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
 
 void LaunchTest()
@@ -19209,7 +19899,16 @@ void LaunchTest()
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
+		{ "ClientFlood", Test_ClientFlood },
+		{ "HostileRelay", Test_HostileRelay },
+		{ "SaveFuzz", Test_SaveFuzz },
+		{ "ReplayFuzz", Test_ReplayFuzz },
+		{ "MapFuzz", Test_MapFuzz },
+		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "LongGame", Test_LongGame },
+		{ "GameSetFiles", Test_GameSetFiles },
+		{ "CouldReach", Test_CouldReach },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },

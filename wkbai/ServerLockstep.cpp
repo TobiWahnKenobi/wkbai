@@ -11,6 +11,7 @@
 #include "RelayProtocol.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
+#include <algorithm>
 #include <fstream>
 #include <ctime>
 #include <filesystem>
@@ -25,6 +26,10 @@ static_assert(Relay::CLI_TEST == NETCLIMSG_TEST && Relay::CLI_GAME_SET_FILE == N
 	&& Relay::TO_RELAY == NETSRVMSG_RELAY, "relay/RelayProtocol.h's message types differ from network.h's");
 
 namespace {
+
+// the furthest past the step being played a guest keeps a turn: 2^22 steps, 23 hours of 20 ms
+// steps (the most a game ahead of a guest catching up could be)
+constexpr uint32_t MAX_TURNS_AHEAD = 1u << 22;
 
 void PutU8(std::string& s, uint8_t v) { s.push_back((char)v); }
 void PutU16(std::string& s, uint16_t v) { s.append((const char*)&v, 2); }
@@ -198,7 +203,7 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 		if (save)
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		pj["you"] = p.id;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.prepared = true;
 	}
 	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
@@ -251,7 +256,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		ln.startFile.assign(text ? text : "", text ? size : 0);
 		free(text);
 	}
-	ln.beginJson = b.dump();
+	// (invalid UTF-8 replaced, never thrown: the names are checked as they come, this is the backstop)
+	ln.beginJson = b.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
@@ -260,7 +266,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		nlohmann::json mine = b;
 		mine["you"] = p.id;
 		mine["catchUp"] = false;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.begun = true;
 		p.heardAt = Ticks();
 	}
@@ -320,7 +326,7 @@ void Server::lockstepSendJoins()
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
 		else if (mine.value("startFile", false))
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		// the turns from there (all: from the start), in packets of about 60 kB
 		std::string batch;
 		size_t sent = 0;
@@ -493,9 +499,21 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	std::error_code ec;
 	std::filesystem::remove_all(replayScripts, ec);
 	std::filesystem::create_directories(replayScripts, ec);
-	for (const auto& [name, text] : begin.value("luaScripts", nlohmann::json::object()).items()) {
+	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a name
+	// as "../../x" or an absolute one wrote outside this folder)
+	const auto fileName = [](const std::string& n) {
+		return !n.empty() && n.size() < 128 && n.find_first_of("\\/:*?\"<>|") == std::string::npos && n.find("..") == std::string::npos
+			&& std::all_of(n.begin(), n.end(), [](char ch) { return (unsigned char)ch >= 32; });
+	};
+	const nlohmann::json none = nlohmann::json::object();
+	const nlohmann::json& scripts = begin.contains("luaScripts") && begin["luaScripts"].is_object() ? begin["luaScripts"] : none;
+	for (const auto& [name, text] : scripts.items()) {
+		if (!fileName(name) || !text.is_string()) {
+			printf("Lockstep: the host's Lua AI \"%.60s\" left out (not a file name)\n", name.c_str());
+			continue;
+		}
 		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
-		const std::string code = text.get<std::string>();
+		const std::string& code = text.get_ref<const std::string&>();
 		out.write(code.data(), code.size());
 	}
 }
@@ -774,7 +792,7 @@ void Server::lockstepHostNetwork()
 			// it goes into a turn, it is never waited for, its hashes are never compared
 			if (p.relay) {
 				if (kind == 'A')
-					p.played = std::max(p.played, r.u32());
+					p.played = std::max(p.played, std::min(r.u32(), ln.closed)); // (not past the turns sent)
 				continue;
 			}
 			if (kind == 'C') {
@@ -787,7 +805,7 @@ void Server::lockstepHostNetwork()
 					continue;
 				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
 				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
-					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
+					std::string text = NetPacketWriter::validUtf8(packet.data.substr(3).c_str()); // (zero-ended)
 					if (!text.empty() && text[0] == '\x01') // (no allies to a spectator)
 						text.erase(0, 1);
 					spectatorChat(text);
@@ -825,12 +843,19 @@ void Server::lockstepHostNetwork()
 				printf("LOCKSTEP host: guest %u is ready (at step %u)\n", p.id, p.played);
 			}
 			else if (kind == 'A') {
-				p.played = std::max(p.played, r.u32());
+				// (a changed guest's: no step past the turns sent, which wrapped the lead's sum)
+				p.played = std::max(p.played, std::min(r.u32(), ln.closed));
 				const uint8_t hashed = r.u8();
 				const uint32_t step = r.u32();
 				const uint64_t hash = r.u64();
-				if (r.ok && hashed) {
+				// (only a hashed step of the turns sent, not one the host has let go: a changed guest's
+				// others stayed uncompared, kept for ever)
+				const bool hashStep = step % ln.hashEvery == 0 && step <= ln.closed
+					&& (ln.hashes.empty() || step >= ln.hashes.begin()->first);
+				if (r.ok && hashed && hashStep) {
 					p.hashes[step] = hash;
+					if (p.hashes.size() > 4000)
+						p.hashes.erase(p.hashes.begin());
 					lockstepCompare((uint32_t)k, step);
 				}
 				// the turns it has (all before this step): the round trip since the last was sent
@@ -920,6 +945,11 @@ void Server::lockstepGuestNetwork()
 				std::vector<LockNet::Msg> msgs;
 				if (!ReadTurn(r, step, msgs))
 					break;
+				// (a step played already, or one no game reaches, as a relay anyone may run could
+				// send: kept, it was never played nor let go, and one 2^31 steps on had this
+				// computer catch up for ever)
+				if (step < ln.step || step - ln.step >= MAX_TURNS_AHEAD)
+					continue;
 				ln.received = std::max(ln.received, step + 1);
 				ln.turns[step] = std::move(msgs);
 				if (kind == 'T')
@@ -929,7 +959,8 @@ void Server::lockstepGuestNetwork()
 		else if (kind == 'D') {
 			const uint32_t step = r.u32();
 			// (the host dropped this computer, out of sync or too slow, and plays on: lockstepDropOutOfSync)
-			const std::string reason = packet.data.substr(6);
+			// (a changed host's short packet: substr past the end threw, ending the game)
+			const std::string reason = packet.data.size() > 6 ? packet.data.substr(6) : std::string();
 			lockstepStop(step, reason, reason.find("join it again") != std::string::npos);
 		}
 		else if (kind == 'W')
@@ -1080,7 +1111,7 @@ void Server::lockstepPlayTurn()
 		}
 		else if (control == 'N') {
 			const uint8_t index = r.u8();
-			if (index < clientInfos.size())
+			if (index < clientInfos.size() && m.data.size() >= 2)
 				clientInfos[index].name = m.data.substr(2);
 		}
 	}

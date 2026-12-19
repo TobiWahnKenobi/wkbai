@@ -9,6 +9,7 @@
 // buildings has no frame time for that, so its idea used here is the colour ramp along the
 // reaction (here: the temperature), with the noise standing in for the advection.
 
+#include "AirFog.h"
 #include "FireEffects.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
@@ -40,6 +41,8 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
+	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade;
 	float4 EdgeFog;
@@ -48,6 +51,11 @@ cbuffer FogBuffer
 	float4 FogSunColour;  // the sun's disc through the air (rgb, the sky's tone), its glow's strength
 	float4 FogHorizon[32]; // the sky's colour 2 degrees up, by the bearing (atan2(z, x), 32 steps from 0)
 	float4 FogSky[50];     // the live sky for reflections (SkyReflect): 16 bearings at 4, 22, 50 degrees up, the zenith (w: 1 on), the ground below
+	float4 FarGround;
+	float4 FarLand;
+	float4 FarArea;
+	float4 FarSun;
+)---" WKB_AIR_FOG_FIELDS R"---(
 };
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
@@ -71,8 +79,8 @@ float3 FogTintDir(float3 d)
 		// (the moon illusion: the disc up to half as wide again near the horizon, as the eye sees it)
 		const float ill = lerp(2.25, 1, smoothstep(0, 0.3, FogSun.y));
 		float disc = smoothstep(1 - 1.5e-4 * ill, 1 - 4e-5 * ill, mu);
-		float glow = pow(saturate(mu), 2500) * 0.5 + pow(saturate(mu), 300) * 0.04;
-		c += FogSunColour.rgb * (disc + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
+		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
+		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}
 	return c;
 }
@@ -109,26 +117,49 @@ float3 SkyReflect(float3 d)
 	return lerp(SkyRing(2, b), FogSky[48].rgb, (e - 50) / 40);
 }
 
-float FogAmount(float3 worldPos, float distanceToCamera)
+)---" WKB_FOG_AMOUNT_HLSL R"---(
+
+// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
+// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
+// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
+// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
+// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
+// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
+// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
+// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
+// clipping as before. (wkbai's own curve, no outside code.)
+float LookCurve(float m, float s)
 {
-	float distanceFog = clamp((distanceToCamera - FogStartDist) / (FogEndDist - FogStartDist), 0, 1);
-	float2 outside = max(-worldPos.xz, worldPos.xz - EdgeFog.xy);
-	float edgeFog = saturate((max(outside.x, outside.y) - EdgeFog.z) / max(EdgeFog.w - EdgeFog.z, 1e-3));
-	// the haze thickening towards the horizon (the play test of 2026-11-09: with a long view the far
-	// sea and land went from the edge fog's full haze to hardly any within a few pixels, its ramp
-	// squeezed together at the grazing view, a line under the sky): what is fogged at all fogs
-	// faster the nearer its direction lies to the horizontal (within about 2 degrees); the views
-	// down onto the map keep their fog
-	float f = max(distanceFog, edgeFog);
-	float level = 1 - smoothstep(0, 0.035, abs(FogCamera.y - worldPos.y) / max(distanceToCamera, 1));
-	return 1 - pow(1 - f, 1 + 6 * level);
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
+}
+float3 LookColour(float3 c)
+{
+	if (HdrLook <= 0)
+		return saturate(c);
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88) / 0.12);
+	return lerp(r, y.xxx, t * t * 0.7);
 }
 
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return saturate((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
 float Hash(float2 p)
@@ -236,7 +267,10 @@ float4 Flame(FIRE_OUTPUT i)
 	// the flames of one fire move as one; it rises
 	// (across: from the flame's own centre, not the world's: the camera's right from the map's
 	// origin swept the pattern across hundreds of cells as the camera turned)
-	float2 q = float2((i.UV.x - 0.5) * size, i.World.y) / max(size * 0.3, 0.05);
+	// (the cells no bigger than a building fire's largest flame's: a wildfire's, twice as big, had
+	// tongues twice as tall rising at the same cells a second, in slow motion beside a building's,
+	// play test 18 of 17.9: "Wildfire fire animation is really slow")
+	float2 q = float2((i.UV.x - 0.5) * size, i.World.y) / max(min(size, 8.0) * 0.3, 0.05);
 	q.y -= t * 1.1;
 	q.x += seed * 7.3;
 	float n;
@@ -334,6 +368,7 @@ bool s_forceAvailable = false;
 namespace {
 	int s_level = ORIGINAL;
 	std::unordered_map<uint32_t, float> s_damage;
+	std::unordered_map<uint32_t, float> s_scale; // (SetScale: a burning tree's flames, by its height)
 	const std::unordered_map<uint32_t, float>* s_shares = nullptr;
 	std::vector<Flame> s_pending;
 
@@ -490,6 +525,8 @@ void BeginFrame(int quality, bool available)
 	// forgotten now and then, for the objects gone)
 	if (s_level == ORIGINAL || s_damage.size() > 4096)
 		s_damage.clear();
+	if (s_level == ORIGINAL || s_scale.size() > 4096)
+		s_scale.clear();
 }
 
 int Level() { return s_level; }
@@ -508,6 +545,18 @@ void SetDamage(uint32_t objid, float integrity)
 {
 	if (objid)
 		s_damage[objid] = Saturate(integrity);
+}
+
+void SetScale(uint32_t objid, float scale)
+{
+	if (objid)
+		s_scale[objid] = std::max(0.0f, scale);
+}
+
+float ScaleOf(uint32_t objid)
+{
+	auto it = s_scale.find(objid);
+	return it == s_scale.end() ? 1.0f : it->second;
 }
 
 float DamageOf(uint32_t objid)
@@ -561,10 +610,11 @@ void Add(const Particle& p, float now, float size, float alpha)
 	f.emitter = p.startPosition;
 	// (a fire the rain is putting out, or snow holding down: smaller and fainter, cooler)
 	const float share = ShareOf(p.objid);
-	f.size = size * ShareSize(share);
+	const float grown = ScaleOf(p.objid);
+	f.size = size * ShareSize(share) * grown;
 	{
 		const auto [s1, s2, si] = const_cast<ParticleSystem*>(p.system)->Particles.Scale_Gradient.getAtTime(0.875f * p.maxAge, size);
-		f.steady = (s1 + (s2 - s1) * si) * ShareSize(share);
+		f.steady = (s1 + (s2 - s1) * si) * ShareSize(share) * grown;
 	}
 	f.alpha = Saturate(alpha * ShareAlpha(share));
 	f.life = p.maxAge > 0 ? Saturate((now - p.startTime) / p.maxAge) : 0.0f;

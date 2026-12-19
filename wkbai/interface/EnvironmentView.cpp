@@ -303,7 +303,13 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	if (testSnow)
 		v.snowCover = (float)atof(testSnow);
 	ease(v.ice, st.ice);
+	static const char* testIce = getenv("WKB_TEST_ICE"); // (a test hook: the ice, 0-1)
+	if (testIce)
+		v.ice = (float)atof(testIce);
 	ease(v.waterRise, st.waterRise);
+	static const bool levelNow = getenv("WKB_LEVEL_NOW") != nullptr; // (test runs: the water at its level at once)
+	if (levelNow)
+		v.waterRise = st.waterRise;
 	v.temperatureC = st.temperatureC;
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
@@ -400,6 +406,63 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 1.2f * v.lightningFlash);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
+	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
+	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
+	// snow)? ... research what is needed to make the horizon look as realistically as possible").
+	// Visibility ~ 3.9 / extinction (Koschmieder): a normal clear day 25-40 km, the cleanest air
+	// after rain 60-100 km, summer haze 8-15 km, a heatwave's or a drought's dust less; the
+	// aerosol swells with the humidity, f(RH) = (1 - RH)^-0.45 (Zieger et al. 2013: x2.3 at 85%,
+	// x3.8 at 95%); rain takes 0.16 R^0.74 per km at R mm/h, snow much more for its water; the
+	// fog weather a low layer of 100-300 m visibility at the ground. A strong wind mixes the haze
+	// away. All of it eased: the weather's changes come over a minute or so, as the clouds'.
+	{
+		EnvironmentView::Air& a = v.air;
+		a.on = true;
+		const float rh = std::clamp(0.30f + 0.68f * v.humidity, 0.2f, 0.985f);
+		const int w = v.weather;
+		const float season = es.seasons ? v.yearFraction * 4.0f : 0.5f; // 0 spring .. 4 (a smooth year)
+		// summer's deeper, hazier air (most in midsummer), winter's clearer (cos over the year,
+		// 1 in midsummer: the year fraction's 0.375)
+		const float summer = 0.5f + 0.5f * std::cos((season - 1.5f) * 1.5707963f);
+		float dry = 0.07f + 0.06f * summer; // per km: 0.07 winter .. 0.13 summer
+		if (w == WEATHER_HEATWAVE) dry = 0.35f;
+		else if (w == WEATHER_DROUGHT) dry = 0.5f;
+		// washed air after rain under a clear or broken sky: the cleanest of all
+		if ((w == WEATHER_CLEAR || w == WEATHER_CLOUDY) && v.wetness > 0.2f)
+			dry *= 1.0f - 0.35f * std::clamp((v.wetness - 0.2f) / 0.5f, 0.0f, 1.0f);
+		const float wind = std::max(g_wind.speed, 0.0f);
+		dry /= 1.0f + 0.05f * std::max(wind - 3.0f, 0.0f);
+		const float swell = std::min(std::pow(1.0f - rh, -0.45f), 6.5f);
+		float haze = dry * swell;
+		// the falling rain (mm/h from what is drawn: light ~3, heavy ~25, a cloudburst ~40) and snow
+		// (the plain rain's 6 mm/h, a moderate rain: at the downpour's 30 it had veiled its clouds as
+		// heavily, the weather matrix of 2026-12-15)
+		const float rainRate = (w == WEATHER_HEAVY_RAIN ? 30.0f : w == WEATHER_THUNDERSTORM ? 42.0f : 6.0f) * std::pow(std::clamp(v.rainShown, 0.0f, 1.0f), 1.5f);
+		const float precip = (rainRate > 0.01f ? 0.16f * std::pow(rainRate, 0.74f) : 0.0f)
+			+ std::clamp(v.snowShown, 0.0f, 1.0f) * (w == WEATHER_BLIZZARD ? 14.0f : 2.5f);
+		// the fog weather: the low layer, 12 per km at its full strength (330 m)
+		const float low = std::clamp(v.fog, 0.0f, 1.0f) * 12.0f;
+		// the haze layer's depth: shallower in winter's inversions, deeper on a summer afternoon
+		const float hour = v.dayFraction * 24.0f;
+		const float afternoon = std::clamp(1.0f - std::abs(hour - 15.0f) / 6.0f, 0.0f, 1.0f);
+		const float height = (900.0f + 500.0f * summer) * (1.0f + 0.3f * afternoon * summer);
+		auto ease = [](float& x, float target) { x += (target - x) * 0.02f; };
+		ease(a.rh, rh);
+		ease(a.hazeBeta, (haze + precip) * 1e-3f);
+		ease(a.hazeHeight, height);
+		ease(a.lowBeta, low * 1e-3f);
+		a.lowHeight = 90.0f;
+		// the sky's aerosol: the haze against a normal clear day's (0.1 per km), dust and smoke
+		// absorbing (warm: the blue most), the swollen droplets not
+		ease(a.mieScale, std::clamp(haze / 0.10f, 0.5f, 8.0f));
+		const float dust = w == WEATHER_DROUGHT ? 1.0f : w == WEATHER_HEATWAVE ? 0.5f : 0.0f;
+		// (mineral dust's single-scattering albedo about 0.9, a little lower in the blue: as dark as
+		// 0.5 in the blue, the drought's sky had gone a dark slate with a brown-grey horizon, the
+		// weather matrix of 2026-12-15)
+		const float absorb[3] = { 0.1f + 0.04f * dust, 0.1f + 0.1f * dust, 0.1f + 0.22f * dust };
+		for (int c = 0; c < 3; c++)
+			ease(a.mieAbsorb[c], absorb[c] * (1.0f - 0.5f * std::clamp((rh - 0.7f) / 0.25f, 0.0f, 1.0f)));
+	}
 	// the land's look by the season, the rivers in floods, the frozen falls: slow changes (a few
 	// seconds to a minute), by the real time between frames
 	{
@@ -435,9 +498,17 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		if (mudNow)
 			v.mud = std::clamp(st.waterRise / 1.2f, 0.0f, 1.0f) * 0.85f;
 		approach(v.flow, EnvWaterFlowFactor(st.waterRise, st.rain), 0.05f);
+		if (st.rain > 0.02f)
+			approach(v.wetLook, 1.0f, std::min(st.rain, 1.0f) / 40.0f);
+		else
+			approach(v.wetLook, 0.0f, 1.0f / 150.0f);
+		v.wetLook = std::max(v.wetLook, st.wetness);
 		// the falls freeze in a harsh winter's hard cold (below -5 degrees), and thaw above -1
-		const bool freezing = es.seasons && st.season == 3 && st.severity >= 2 && st.temperatureC < -5.0f;
-		const bool thawing = st.temperatureC > -1.0f || st.season != 3;
+		// and whenever the water itself is frozen (Terrain::waterFrozen, the server's: a falling
+		// sheet over ice had kept flowing, the user's play test of 3 Player Fallen City, 2026-11-28)
+		const bool waterIced = terrain && terrain->waterFrozen;
+		const bool freezing = waterIced || (es.seasons && st.season == 3 && st.severity >= 2 && st.temperatureC < -5.0f);
+		const bool thawing = !waterIced && (st.temperatureC > -1.0f || st.season != 3);
 		if (freezing)
 			approach(v.fallsFrozen, 1.0f, 0.03f);
 		else if (thawing || snap)
@@ -648,9 +719,11 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			indices[i] = (uint16_t)(first + order[i]);
 	};
 	auto wrap = [](float x, float origin, float size) { return origin + x - std::floor((x) / size) * size; };
-	auto placeIn = [&](int i, float fallSpeed, float sway, const Vector3& centre, float box, float height, Vector3& out) {
+	// (fallen: how far the drops have fallen, metres: time x a fixed speed, or the near rain's own
+	// clock, whose speed follows the camera's height without a jump)
+	auto placeIn = [&](int i, float fallen, float sway, const Vector3& centre, float box, float height, Vector3& out) {
 		const float hx = Hash(i * 3 + 1) * box, hz = Hash(i * 3 + 2) * box, hy = Hash(i * 3 + 3);
-		const float fall = std::fmod(hy * height + time * fallSpeed, height);
+		const float fall = std::fmod(hy * height + fallen, height);
 		// (drifting with the wind: its way integrated, so a change of the wind never jumps them)
 		const float x = hx + (float)g_wind.particleX - (centre.x - box * 0.5f);
 		const float z = hz + (float)g_wind.particleZ - (centre.z - box * 0.5f);
@@ -660,7 +733,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		out.y = ground + height - fall;
 		return out.y > ground;
 	};
-	auto place = [&](int i, float fallSpeed, float sway, Vector3& out) { return placeIn(i, fallSpeed, sway, centre, box, height, out); };
+	auto place = [&](int i, float fallen, float sway, Vector3& out) { return placeIn(i, fallen, sway, centre, box, height, out); };
 	// The far layer: over the ground the camera sees beyond the near box (from the RTS camera's
 	// height the near box is a small patch in the middle of the screen), sparser and larger so
 	// that it reads at that distance: about as many again for the whole view
@@ -679,7 +752,18 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 	}
 	const float farBox = 900.0f + (std::max(aboveGround * 2.6f, 260.0f) - 900.0f) * lookDown;
 	const float farHeight = std::max(aboveGround + 80.0f, 120.0f);
-	auto inNear = [&](const Vector3& p) { return std::abs(p.x - centre.x) < box * 0.5f && std::abs(p.z - centre.z) < box * 0.5f; };
+	// The near box and the far layer cross-fade over the box's outer third: a far drop inside the
+	// box is kept by its hash as the near ones thin out towards the edge, so the two meet with no
+	// line between them (a far layer cut off at the box had left a hard edge round a patch of
+	// rain-less ground, the user's play test 13 of 17.9, 2026-12-05: "Lower rain has a distinct
+	// very visible border when scrolling up")
+	auto edgeShare = [&](const Vector3& p) {
+		const float r = std::max(std::abs(p.x - centre.x), std::abs(p.z - centre.z)) / (box * 0.5f);
+		const float t = std::clamp((r - 0.6f) / 0.4f, 0.0f, 1.0f);
+		return t * t * (3.0f - 2.0f * t);
+	};
+	// (drop i at p is the near box's: a near drop is drawn, a far one left out)
+	auto nearOwns = [&](const Vector3& p, int i) { return Hash(i * 7 + 5) >= edgeShare(p); };
 	auto inFront = [&](const Vector3& p) { return (p - camera.position).dot(dir) > 0.0f; };
 	// how much of it, by the graphics setting (RenderSettings::weatherEffects)
 	static const float amount[4] = { 0.35f, 0.65f, 1.0f, 1.5f };
@@ -708,29 +792,57 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		return streak + radial * ((minPx - px) * dist * pixel);
 	};
 	if (raining) {
-		// (the near box lies on the ground: from high up a dense patch around the point looked at,
-		// so thinner the higher the camera; the far layer fills the view)
-		const float nearShare = std::clamp(1.0f - (aboveGround - 60.0f) / 140.0f, 0.2f, 1.0f);
-		const int drops = (int)(2600 * share * nearShare * std::min(1.0f, v.rainShown));
-		const Vector3 vel = Vector3(v.wind.x, -14.0f, v.wind.z);
-		const Vector3 along = vel.normal() * 1.1f;
-		const uint32_t colour = (uint32_t)(70 + 60 * v.sun.daylight) << 24 | 0xB4BED2;
-		for (int i = 0; i < drops; i++) {
-			Vector3 p;
-			if (!place(i, 14.0f, 0.0f, p) || (p - camera.position).sqlen3() < 8.0f * 8.0f)
-				continue;
-			const Vector3 streak = lengthen(p, along, 12.0f * down);
-			Vector3 across = streak.cross(p - camera.position);
-			across = across.sqlen3() > 1e-8f ? across.normal() * 0.025f : camside * 0.025f;
-			quad(p + across, p - across, p - streak - across, p - streak + across, colour);
-		}
 		// far: longer, fainter streaks
 		const int farDrops = (int)(1800 * share * farMore * std::min(1.0f, v.rainShown));
+		const Vector3 vel = Vector3(v.wind.x, -14.0f, v.wind.z);
+		const Vector3 along = vel.normal() * 1.1f;
 		const Vector3 farAlong = along * 3.0f;
-		const uint32_t farColour = (uint32_t)(40 + 40 * v.sun.daylight + 35 * down) << 24 | 0xB4BED2;
+		const uint32_t farAlpha = (uint32_t)(40 + 40 * v.sun.daylight + 35 * down);
+		const uint32_t farColour = farAlpha << 24 | 0xB4BED2;
+		// The near box from high up: as far off as the far layer's drops, so drawn as they are (their
+		// width, at least about a pixel, their length, speed and brightness) and as dense as they
+		// are: its 2.5 cm streaks, a fifth of a pixel there, had all but vanished, a patch of dry
+		// ground in the middle of the far layer's rain (play test 13). Low down, as before: a dense
+		// patch of fine streaks around the point looked at.
+		const float high = std::clamp((aboveGround - 30.0f) / 90.0f, 0.0f, 1.0f);
+		const float nearShare = std::clamp(1.0f - (aboveGround - 60.0f) / 140.0f, 0.2f, 1.0f);
+		const float nearLow = 2600 * share * nearShare * std::min(1.0f, v.rainShown);
+		const float nearHigh = farDrops * (box * box) / (farBox * farBox);
+		const int drops = (int)(nearLow + (nearHigh - nearLow) * high);
+		// (its own clock: the speed by the height, 14 m/s low down, the far layer's 3.2 times as
+		// fast from high up)
+		static float nearFallen = 0.0f, nearClock = -1.0f;
+		const float nearSpeed = 14.0f * (1.0f + 2.2f * high);
+		if (nearClock >= 0.0f)
+			nearFallen = std::fmod(nearFallen + std::clamp(time - nearClock, 0.0f, 0.25f) * nearSpeed, height);
+		nearClock = time;
+		const uint32_t nearAlpha = (uint32_t)(70 + 60 * v.sun.daylight);
+		const uint32_t colour = (uint32_t)(nearAlpha + ((float)farAlpha - (float)nearAlpha) * high) << 24 | 0xB4BED2;
+		const float nearLong = 1.0f + 2.0f * high;
+		for (int i = 0; i < drops; i++) {
+			Vector3 p;
+			if (!place(i, nearFallen, 0.0f, p) || (p - camera.position).sqlen3() < 8.0f * 8.0f || !nearOwns(p, i))
+				continue;
+			const float dist = std::sqrt((p - camera.position).sqlen3());
+			const float width = std::max(0.025f, dist * pixel * 0.75f * high);
+			const Vector3 streak = lengthen(p, along * nearLong * std::max(1.0f, width / 0.08f * 0.35f), (12.0f - 3.0f * high) * down);
+			Vector3 across = streak.cross(p - camera.position);
+			across = across.sqlen3() > 1e-8f ? across.normal() * width : camside * width;
+			quad(p + across, p - across, p - streak - across, p - streak + across, colour);
+		}
+		// (three times as fast: its streaks three times as long and far off, at the near drops'
+		// speed they had crawled down the screen, the user's play test 12 of 17.9, 2026-12-05:
+		// "Upper Rain is much slower than lower rain"; as f883e6e on claude/water-17-9)
 		for (int i = 0; i < farDrops; i++) {
 			Vector3 p;
-			if (!placeIn(i + 200000, 14.0f, 0.0f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
+			// (three times as fast: its streaks three times as long and far off, at the near drops'
+			// speed they had crawled down the screen, the user's play test 12 of 17.9, 2026-12-05:
+			// "Upper Rain is much slower than lower rain")
+			// (none within 20 units of the camera: a far drop there, outside the near box when it lies
+			// ahead of the camera, was drawn at its far width and length, a pale bar a few dozen
+			// pixels wide down the screen, the weather matrix of 2026-12-15)
+			if (!placeIn(i + 200000, time * 14.0f * 3.2f, 0.0f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 200000) || !inFront(p)
+				|| (p - camera.position).sqlen3() < 20.0f * 20.0f)
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float width = std::max(0.08f, dist * pixel * 0.75f);
@@ -749,7 +861,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const uint32_t colour = (uint32_t)(150 + 80 * v.sun.daylight) << 24 | 0xF2F4FA;
 		for (int i = 0; i < flakes; i++) {
 			Vector3 p;
-			if (!place(i + 50000, 1.4f, 0.6f, p) || (p - camera.position).sqlen3() < 15.0f * 15.0f)
+			if (!place(i + 50000, time * 1.4f, 0.6f, p) || (p - camera.position).sqlen3() < 15.0f * 15.0f || !nearOwns(p, i + 50000))
 				continue;
 			const float s = (0.06f + 0.05f * Hash(i + 777)) * 0.9f;
 			quad(p + (camside + up) * s, p + (camside - up) * s, p + (-camside - up) * s, p + (-camside + up) * s, colour);
@@ -758,7 +870,8 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const int farFlakes = (int)(2400 * share * farMore * std::min(1.0f, v.snowShown));
 		for (int i = 0; i < farFlakes; i++) {
 			Vector3 p;
-			if (!placeIn(i + 300000, 1.4f, 1.2f, farCentre, farBox, farHeight, p) || inNear(p) || !inFront(p))
+			if (!placeIn(i + 300000, time * 1.4f, 1.2f, farCentre, farBox, farHeight, p) || nearOwns(p, i + 300000) || !inFront(p)
+				|| (p - camera.position).sqlen3() < 20.0f * 20.0f) // (as the far drops)
 				continue;
 			const float dist = std::sqrt((p - camera.position).sqlen3());
 			const float s = std::max((0.2f + 0.15f * Hash(i + 4321)) * std::clamp(dist / 120.0f, 0.6f, 2.0f) * 0.75f, dist * pixel * 0.8f);
@@ -939,7 +1052,7 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const float range = std::max(160.0f, reach * 1.4f);
 		const float light = 0.35f + 0.65f * v.sun.daylight;
 		for (const FloodLand& f : g_floodMap.tiles) {
-			const float level = f.water + v.waterRise;
+			const float level = f.water + v.waterRise * f.riseScale;
 			if (level <= f.low + 0.02f)
 				continue;
 			const float cx = f.x * 5.0f + 2.5f, cz = f.z * 5.0f + 2.5f;
@@ -1140,30 +1253,62 @@ void UpdateWaterfallSounds(Client* client)
 	}
 }
 
-void AddNightLights(Client* client, const Vector3& camera, std::vector<std::pair<float, std::array<float, 7>>>& list)
+void AddNightLights(Client* client, const Vector3& camera, const Vector3& target, float reach, std::vector<std::pair<float, std::array<float, 7>>>& list)
 {
 	const EnvironmentView& v = g_environment;
 	const float dark = 1.0f - v.sun.daylight;
 	if (!v.active || dark < 0.05f)
 		return;
-	for (const auto& [id, obj] : client->idmap) {
-		if (!obj || obj->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || (obj->flags & CommonGameObject::fTerminated))
+	// The lit buildings (not walls, palisades, gates, towers, farms or foundations), gathered from
+	// every object only when the objects change (their count) or every second (a foundation
+	// finished, a building destroyed), not every frame: buildings don't move. Each frame only
+	// these, by their distance from the point the camera looks at
+	struct Lit { uint32_t id; Vector3 pos; };
+	static std::vector<Lit> lit;
+	static const Client* litClient = nullptr;
+	static size_t litObjects = ~(size_t)0;
+	static uint32_t litAt = 0;
+	const uint32_t now = SDL_GetTicks();
+	if (litClient != client || litObjects != client->idmap.size() || now - litAt > 1000) {
+		litClient = client;
+		litObjects = client->idmap.size();
+		litAt = now;
+		lit.clear();
+		for (const auto& [id, obj] : client->idmap) {
+			if (!obj || obj->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || (obj->flags & CommonGameObject::fTerminated))
+				continue;
+			const std::string& name = obj->blueprint->name;
+			if (name.size() >= 10 && name.compare(name.size() - 10, 10, "Foundation") == 0)
+				continue;
+			// walls and palisades: no windows
+			if (name.find("Stockade") != std::string::npos || name.find("Wall") != std::string::npos || name.find("Paling") != std::string::npos
+				|| name.find("Gate") != std::string::npos || name.find("Tower") != std::string::npos || name.find("Farm") != std::string::npos)
+				continue;
+			// the ruins and an abandoned city's buildings (the Neutral Player's): nobody lives there
+			// (as SceneEntity::SEFLAG_DARK; the user's play test 18 of 17.9, 2026-12-14: "The game
+			// you loaded still had lights for ruined buildings")
+			if (name.rfind("Ruined ", 0) == 0 || (name.size() > 10 && name.compare(name.size() - 10, 10, " Destroyed") == 0))
+				continue;
+			if (const CommonGameObject* owner = obj->getPlayer(); owner && owner->blueprint && owner->blueprint->name == "Neutral Player")
+				continue;
+			lit.push_back({ id, obj->position });
+		}
+	}
+	// (each light out to the night light distance, faded over its last 30% as Ultra's lights;
+	// it had ended at 220 units from the camera at full strength)
+	const float fadeFrom = reach * 0.7f;
+	for (const Lit& b : lit) {
+		const float dx = b.pos.x - target.x, dz = b.pos.z - target.z;
+		const float far = std::sqrt(dx * dx + dz * dz);
+		if (far >= reach)
 			continue;
-		const float d2 = (obj->position - camera).sqlen3();
-		if (d2 > 220.0f * 220.0f)
-			continue;
-		const std::string& name = obj->blueprint->name;
-		if (name.size() >= 10 && name.compare(name.size() - 10, 10, "Foundation") == 0)
-			continue;
-		// walls and palisades: no windows
-		if (name.find("Stockade") != std::string::npos || name.find("Wall") != std::string::npos || name.find("Paling") != std::string::npos
-			|| name.find("Gate") != std::string::npos || name.find("Tower") != std::string::npos || name.find("Farm") != std::string::npos)
-			continue;
-		const float s = 1.4f * dark;
+		const float t = std::clamp((far - fadeFrom) / (reach - fadeFrom), 0.0f, 1.0f);
+		const float fade = 1.0f - t * t * (3.0f - 2.0f * t);
+		const float s = 1.4f * dark * fade;
 		// a little flicker, steady per building
-		const float flicker = 0.9f + 0.1f * std::sin(SDL_GetTicks() / 1000.0f * 3.1f + id * 1.7f);
-		std::array<float, 7> l = { obj->position.x, obj->position.y + 5.0f, obj->position.z, 30.0f,
+		const float flicker = 0.9f + 0.1f * std::sin(now / 1000.0f * 3.1f + b.id * 1.7f);
+		std::array<float, 7> l = { b.pos.x, b.pos.y + 5.0f, b.pos.z, 30.0f,
 			1.0f * s * flicker, 0.68f * s * flicker, 0.34f * s * flicker };
-		list.push_back({ 1e7f + d2, l });
+		list.push_back({ 1e7f + (b.pos - camera).sqlen3(), l });
 	}
 }

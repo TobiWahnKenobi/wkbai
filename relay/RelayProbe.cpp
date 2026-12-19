@@ -693,6 +693,47 @@ std::string IdInUse()
 	return again == id ? std::string() : "the rematch was not let in once the last game ended (\"" + (r.size() > 2 ? std::string(r.c_str() + 2) : r) + "\")";
 }
 
+// a spectator asked its password by a game that ended, answering once a rematch took the id (with a
+// password): told the game ended, not counted a wrong password against its address
+std::string RematchProof()
+{
+	const std::string id = "probe-rematch-proof";
+	nlohmann::json j;
+	j["game"] = id;
+	Client first, s;
+	if (Register(first, j) != id)
+		return "the first host was not registered";
+	if (!Connect(s))
+		return "the spectator could not connect";
+	nlohmann::json v;
+	v["game"] = id;
+	v["protocol"] = PROTOCOL;
+	v["name"] = "Probe";
+	Send(s, Head(TO_RELAY, 'v') + v.dump());
+	if (Await(s, Kind(TO_GUEST, 'c')).empty())
+		return "the spectator was not asked its password";
+	Send(first, Head(TO_RELAY, 'x'));
+	Pump(100);
+	Leave(first);
+	Client rematch;
+	std::string r;
+	Register(rematch, j, &r);
+	Leave(rematch);
+	Pump((int)RetrySeconds(r) * 1000 + 500);
+	j["salt"] = "00112233445566778899aabbccddeeff";
+	j["verifier"] = std::string(64, '7');
+	Client second;
+	if (Register(second, j) != id)
+		return "the rematch was not registered";
+	Send(s, Head(TO_RELAY, 'p') + std::string(PROOF_BYTES, '\0'));
+	const std::string a = Await(s, [](const std::string& d) { return Kind(TO_GUEST, 'w')(d) || IsRefusal(d); });
+	Leave(s);
+	Leave(second);
+	if (!IsRefusal(a))
+		return "the answer for the game that ended let the spectator into the rematch";
+	return RefusalText(a).find("ended") != std::string::npos ? std::string() : "the answer for the game that ended was told \"" + RefusalText(a) + "\"";
+}
+
 // a spectator sending chat lines as fast as it can is told "too many lines" once, not once a line
 // (each a packet the relay queued for it)
 std::string ChatFlood()
@@ -979,7 +1020,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1009,7 +1050,7 @@ int main(int argc, char** argv)
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
-		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart },
+		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

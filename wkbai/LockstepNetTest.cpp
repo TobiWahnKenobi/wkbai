@@ -17,6 +17,10 @@
 #include "gameset/gameset.h"
 #include "interface/QuickSkirmishMenu.h"
 #include "matchmaking/EnetTransport.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <enet/enet.h>
 #include "util/LoadingProgress.h"
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
@@ -141,7 +145,7 @@ struct Child {
 			while (hc.out && fgets(buf, sizeof(buf), hc.out)) {
 				std::lock_guard<std::mutex> lock(m);
 				lines.push_back(buf);
-				if (strncmp(buf, "LSGUEST", 7) == 0 || strncmp(buf, "LOCKSTEP", 8) == 0)
+				if (strncmp(buf, "LSGUEST", 7) == 0 || strncmp(buf, "LOCKSTEP", 8) == 0 || strncmp(buf, "Joining", 7) == 0)
 					printf("  [%s] %s", name.c_str(), buf);
 			}
 		});
@@ -217,7 +221,10 @@ void Test_LockstepGuest()
 		printf("LSGUEST %s: no WKB_LS_PORT\n", name.c_str());
 		return;
 	}
-	EnetGuestConnection conn({ std::string("127.0.0.1:") + portText }, "127.0.0.1");
+	const std::string hostAddress = std::string("127.0.0.1:") + portText;
+	// WKB_LS_FIRST_PORT: the first try goes there (a port that doesn't answer), the next ones to the host
+	const char* firstPort = getenv("WKB_LS_FIRST_PORT");
+	auto connp = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ firstPort && *firstPort ? std::string("127.0.0.1:") + firstPort : hostAddress }, "127.0.0.1");
 	NetLink* link = nullptr;
 	const uint64_t start = SDL_GetTicks();
 	nlohmann::json begin;
@@ -225,9 +232,9 @@ void Test_LockstepGuest()
 	bool seatAsked = false;
 	nlohmann::json prepare;
 	while (SDL_GetTicks() - start < 60000 && begin.is_null() && prepare.is_null()) {
-		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;) {
+		for (GuestConnection::Event e; (e = connp->poll()) != GuestConnection::NONE;) {
 			if (e == GuestConnection::CONNECTED) {
-				link = conn.link();
+				link = connp->link();
 				printf("LSGUEST %s: connected\n", name.c_str());
 				// as a Client does: its mods, its hello
 				const std::string text = ModManifest();
@@ -244,6 +251,16 @@ void Test_LockstepGuest()
 				NetPacketWriter hello(NETSRVMSG_LOBBY_HELLO);
 				hello.writeStringZ(name);
 				link->send(hello);
+			}
+			else if (e == GuestConnection::DISCONNECTED && !link) {
+				// no answer (a busy computer's host can miss the 5-10 s ENet gives an address):
+				// tried again, as a player would, while the minute lasts
+				// (at once: no socket, as before ENet started itself, EnsureEnet)
+				if (connp->trying() < 1000)
+					printf("LSGUEST %s: the connection failed at once\n", name.c_str());
+				printf("LSGUEST %s: no answer from the host after %.1f s, tries again\n", name.c_str(), (SDL_GetTicks() - start) / 1000.0);
+				connp = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ hostAddress }, "127.0.0.1");
+				break;
 			}
 			else if (e == GuestConnection::DISCONNECTED) {
 				printf("LSGUEST %s: disconnected before the start\n", name.c_str());
@@ -304,7 +321,7 @@ void Test_LockstepGuest()
 	// ran) lost the host, and the test failed at step 0
 	bool lostWhileLoading = false;
 	LoadingSetWorkerPump([&]() {
-		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
+		for (GuestConnection::Event e; (e = connp->poll()) != GuestConnection::NONE;)
 			if (e == GuestConnection::DISCONNECTED)
 				lostWhileLoading = true;
 	});
@@ -314,7 +331,7 @@ void Test_LockstepGuest()
 		for (uint64_t since = SDL_GetTicks(); SDL_GetTicks() - since < 300000;) {
 			if (lostWhileLoading)
 				return false;
-			for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
+			for (GuestConnection::Event e; (e = connp->poll()) != GuestConnection::NONE;)
 				if (e == GuestConnection::DISCONNECTED)
 					return false;
 			while (link->available()) {
@@ -349,12 +366,17 @@ void Test_LockstepGuest()
 				break;
 			}
 	};
+	// WKB_LS_BOGUS_ACKS=1: 300 steps after it caught up, a changed client's acknowledgements: a
+	// step played far past the turns sent, hashes of steps never sent nor hashed (the host neither
+	// waits for it nor keeps them)
+	const bool bogusAcks = getenv("WKB_LS_BOGUS_ACKS") && *getenv("WKB_LS_BOGUS_ACKS");
+	uint32_t bogusAt = 0;
 	uint64_t goneAt = 0;
 	uint32_t paceFrom = 0, paceSteps = 0, hitches = 0, worstGap = 0;
 	uint64_t lastStepAt = 0;
 	bool paceReported = false;
 	while (SDL_GetTicks() - start < 600000) {
-		for (GuestConnection::Event e; (e = conn.poll()) != GuestConnection::NONE;)
+		for (GuestConnection::Event e; (e = connp->poll()) != GuestConnection::NONE;)
 			if (e == GuestConnection::DISCONNECTED && !goneAt)
 				goneAt = SDL_GetTicks();
 		// (the connection's end after the packets before it, which the lag holds)
@@ -408,6 +430,24 @@ void Test_LockstepGuest()
 			printf("LSGUEST %s: pace steps %u-%u: %u hitches over 60 ms, the longest gap %u ms; ran out of turns %u times, keeps %u in hand\n",
 				name.c_str(), paceFrom, ln.step, hitches, worstGap, ln.starvations, ln.bufferTarget);
 		}
+		if (bogusAcks && ln.caughtUp && !bogusAt)
+			bogusAt = ln.step + 300;
+		if (bogusAt && ln.step >= bogusAt && bogusAt != UINT32_MAX) {
+			bogusAt = UINT32_MAX;
+			for (uint32_t i = 0; i < 3000; i++) {
+				std::string packet(1, (char)NETSRVMSG_LOCKSTEP);
+				packet += 'A';
+				auto put = [&packet](uint64_t v, int bytes) { for (int k = 0; k < bytes; k++) packet += (char)(v >> (8 * k)); };
+				put(i % 2 ? UINT32_MAX - 5 : ln.step + 1000000, 4);
+				put(1, 1);
+				put(i % 3 == 0 ? (ln.step + 100000 + i) / 10 * 10 : i % 3 == 1 ? ln.step / 10 * 10 + 3 : (uint64_t)(UINT32_MAX / 10 - i) * 10, 4);
+				put(0x1234567800000000ull + i, 8);
+				put(0, 4);
+				(slow ? (NetLink*)slow.get() : link)->send(NetPacket(packet));
+			}
+			// (none of a step played: a wrong hash of one is out of sync, as it should be)
+			printf("LSGUEST %s: sent 3000 changed acknowledgements at step %u\n", name.c_str(), ln.step);
+		}
 		// its own units moved now and then (once it plays: caught up)
 		if (ln.caughtUp && ln.step / 120 != lastMove / 120) {
 			lastMove = ln.step;
@@ -421,7 +461,7 @@ void Test_LockstepGuest()
 	}
 	printf("LSGUEST %s: end at step %u, %llu hashes, client %d\n", name.c_str(), server.lockNet->step,
 		(unsigned long long)server.lockNet->hashes.size(), OwnIndex(server));
-	conn.close();
+	connp->close();
 	fflush(stdout);
 }
 
@@ -455,6 +495,15 @@ void Test_LockstepNet()
 		check("the port opens", false);
 		return;
 	}
+	// a port that never answers (bound, never read): guest C tries it first, as a host too busy
+	// to answer in time, and must try the host again
+	ENetSocket deaf = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+	ENetAddress deafAddress{};
+	enet_address_set_host(&deafAddress, "127.0.0.1");
+	deafAddress.port = 0;
+	uint16_t deafPort = 0;
+	if (deaf != ENET_SOCKET_NULL && enet_socket_bind(deaf, &deafAddress) == 0 && enet_socket_get_address(deaf, &deafAddress) == 0)
+		deafPort = deafAddress.port;
 	char* program = nullptr;
 	_get_pgmptr(&program);
 	const std::string exe = program ? program : "wkbai.exe";
@@ -465,8 +514,10 @@ void Test_LockstepNet()
 		_putenv_s("WKB_LS_LAG_MS", lag ? std::to_string(lag).c_str() : "");
 		_putenv_s("WKB_LS_JITTER_MS", std::string(name) == "A" ? std::to_string(getenv("WKB_LS_JITTER_A") ? atoi(getenv("WKB_LS_JITTER_A")) : cfg.value("jitterMs", 0)).c_str() : "");
 		_putenv_s("WKB_LS_PORT", std::to_string(port).c_str());
+		_putenv_s("WKB_LS_FIRST_PORT", std::string(name) == "C" && deafPort ? std::to_string(deafPort).c_str() : "");
 		_putenv_s("WKB_LS_NAME", name);
 		_putenv_s("WKB_LS_LATE", late ? "1" : "");
+		_putenv_s("WKB_LS_BOGUS_ACKS", std::string(name) == "C" ? "1" : "");
 		_putenv_s("WKB_LS_QUIT_AT", quit == UINT32_MAX ? "" : std::to_string(quit).c_str());
 		_putenv_s("WKB_LS_NUDGE_AT", nudge == UINT32_MAX ? "" : std::to_string(nudge).c_str());
 		c.start(exe, name);
@@ -560,6 +611,8 @@ void Test_LockstepNet()
 	bool spawnedB = false;
 	uint64_t comparedBeforeQuit = 0, comparedAtRejoin = 0;
 	bool aiTookOver = false, bReady = false, spawnedC = false, cReady = false;
+	uint32_t endAt = total;
+	uint64_t lateWaitFrom = 0;
 	uint64_t comparedAtC = 0;
 	bool waitedForA = false, aOnAfterStall = false;
 	std::set<NetLink*> offered;
@@ -665,6 +718,8 @@ void Test_LockstepNet()
 				if (p.id >= 3 && p.ready) {
 					cReady = true;
 					comparedAtC = ln.hashesCompared;
+					// time for C's hashes, however late it came in
+					endAt = std::max(endAt, ln.step + 500);
 					printf("LSNET guest C ready at host step %u\n", ln.step);
 				}
 		// while B or C starts and joins, the host goes at the game's pace (flat out it would be done before)
@@ -677,10 +732,26 @@ void Test_LockstepNet()
 					comparedAtRejoin = ln.hashesCompared;
 					printf("LSNET guest B ready at host step %u\n", ln.step);
 				}
-		if (ln.stopped || ln.step >= total)
+		// at the end, a guest still joining is waited for (a busy computer starts it slowly), up to a minute
+		if (ln.step >= endAt && spawnedC && !cReady && !lateWaitFrom) {
+			lateWaitFrom = SDL_GetTicks();
+			printf("LSNET host at its end step %u: C still joining, waits up to a minute\n", ln.step);
+		}
+		if (ln.stopped || (ln.step >= endAt && !(spawnedC && !cReady && SDL_GetTicks() - lateWaitFrom < 60000)))
 			break;
 		SDL_Delay(0);
 	}
+	// C's changed acknowledgements: nothing kept of them, C not waited for
+	size_t cHashes = SIZE_MAX;
+	bool cStayed = false;
+	for (const auto& p : ln.peers)
+		if (p.id >= 3 && !p.relay) {
+			cHashes = p.hashes.size();
+			cStayed = !p.gone && !p.tooSlow && p.played <= ln.closed;
+		}
+	printf("LSNET C's hashes kept at the end: %zu\n", cHashes);
+	check("C's changed acknowledgements kept nothing", cHashes < 50);
+	check("C stayed in the game", cStayed);
 	printf("LSNET host end at step %u: %llu hashes compared, stopped %d (%s)\n", ln.step, (unsigned long long)ln.hashesCompared, (int)ln.stopped, ln.stopReason.c_str());
 	check("guests' hashes compared before A left", comparedBeforeQuit >= quitAt / ln.hashEvery / 2);
 	check("an AI General took A's player over", aiTookOver);
@@ -706,6 +777,10 @@ void Test_LockstepNet()
 	check("A played on after its first stall", aOnAfterStall);
 	check("A held the game back too long and left it", a.saw("held the game back too long") && a.saw("join it again"));
 	check("guest B played and stopped out of sync", b.saw("out of sync") && b.saw("join it again"));
+	check("no guest's connection failed at once", !a.saw("failed at once") && !b.saw("failed at once") && !c.saw("failed at once"));
+	check("guest C tried again when the first address didn't answer", !deafPort || c.saw("no answer from the host"));
+	if (deaf != ENET_SOCKET_NULL)
+		enet_socket_destroy(deaf);
 	check("guest C started from a snapshot", !snapshotJoin || c.saw("from the host's snapshot"));
 	// the host gone, C saved the game (any player can host it to play on)
 	check("guest C saved the game when the host left", c.saw("the game saved to "));

@@ -255,9 +255,10 @@ void Server::loadSaveGame(const char * filename)
 		}
 		case Tags::SAVEGAME_NUM_HUMAN_PLAYERS: {
 			// the players humans can take, all kept (a level saved again lists them all)
-			const size_t listed = gsf.nextInt();
+			// (a damaged save's negative count was 2^64 players)
+			const int listed = gsf.nextInt();
 			humanPlayerIds.clear();
-			for (size_t i = 0; i < listed; i++)
+			for (int i = 0; i < listed && !gsf.eof; i++)
 				humanPlayerIds.push_back((uint32_t)gsf.nextInt());
 			for (size_t i = 0; i < clientLinks.size(); i++)
 				setClientPlayerControl(i, i < humanPlayerIds.size() ? humanPlayerIds[i] : 0);
@@ -266,6 +267,10 @@ void Server::loadSaveGame(const char * filename)
 		}
 		gsf.advanceLine();
 	}
+	// (a damaged file, or no save game at all: refused as the game's other unreadable files are,
+	// not played as an empty world)
+	if (!gameSet || !level)
+		ferr("The save game \"%s\" is damaged or not a save game: it has no %s.", filename, gameSet ? "level" : "game set");
 	// the landscape's id, if the file had none (a level, a scenario): given now, once, so that saving
 	// later doesn't take an id from the game (Server::saveGame)
 	if (!landscapeId && !mapFile.empty())
@@ -279,8 +284,10 @@ void Server::loadSaveGame(const char * filename)
 	for (FogReveal& r : fogReveals)
 		if (r.until >= 0.0f)
 			r.until += timeManager.currentTime - timeBeforeWorld;
+	// (one with an object that isn't there, a damaged save's: left out)
 	for (auto &t : postAssociations)
-		std::get<0>(t)->associateObject(std::get<1>(t), findObject(std::get<2>(t)));
+		if (ServerGameObject* associated = findObject(std::get<2>(t)))
+			std::get<0>(t)->associateObject(std::get<1>(t), associated);
 	postAssociations.clear();
 	// the associators' order as saved (wkbai's save file), else as loaded
 	if (!parts.associators.empty())
@@ -1584,6 +1591,9 @@ bool Server::startReplay(const std::filesystem::path& folder)
 			if (fread(&e.ms, 4, 1, f) != 1 || fread(&paused, 1, 1, f) != 1 || fread(&e.count, 4, 1, f) != 1)
 				break;
 			e.paused = paused != 0;
+			// (none written; a damaged file's: replayEvent's run count would wrap to 4 billion steps)
+			if (e.count == 0)
+				continue;
 		}
 		else if (type == 'M') {
 			uint8_t client = 0;
@@ -1862,19 +1872,16 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 	else
 		blueprint = gameSet->findBlueprint(cls, bpname);
 	if (!blueprint) {
-		// A save or map folder from another game set (e.g. a map whose game set has extra ruin
-		// blueprints): skip the object and everything inside it, up to its own END_<class>.
-		// Objects of the same class can nest (a CONTAINER in a CONTAINER), so count the depth.
-		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, skipped with its children\n", goid, bpname.c_str(), clsname.c_str());
-		const std::string skipEnd = "END_" + clsname;
+		// left out, up to its END_ tag: an object without a blueprint crashed the load (a map
+		// compiled by an older compiler wrote props as containers of the same name; step 17.9)
+		printf("Save: object %d \"%s\" (%s): no such blueprint in the game set, left out\n", goid, bpname.c_str(), clsname.c_str());
+		const std::string endtag = "END_" + clsname;
 		int depth = 1;
 		gsf.advanceLine();
 		while (!gsf.eof) {
 			const std::string tag = gsf.nextTag();
-			if (tag == clsname)
-				depth++;
-			else if (tag == skipEnd && --depth == 0)
-				break;
+			if (tag == clsname) depth++;
+			else if (tag == endtag && --depth == 0) return nullptr; // (on its END_ line, as a loaded object returns)
 			gsf.advanceLine();
 		}
 		return nullptr;
@@ -2173,6 +2180,12 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 						}
 						gsf.advanceLine();
 					}
+					// (a damaged save's: an order with no task left out, a task index it hasn't the first)
+					if (order.tasks.empty())
+						obj->orderConfig.orders.pop_back();
+					else if (order.currentTask < -1 || order.currentTask >= (int)order.tasks.size()
+						|| (order.currentTask == -1 && (order.state == OTS_PROCESSING || order.state == OTS_SUSPENDED)))
+						order.currentTask = 0;
 				}
 				else if (strtag == "END_ORDER_CONFIGURATION")
 					break;
@@ -2183,13 +2196,15 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_ALIAS: {
 			int aliasIndex = gameSet->aliases.readIndex(gsf);
 			int count = gsf.nextInt();
-			for (int i = 0; i < count; i++) {
-				assignAlias(aliasIndex, findObject(gsf.nextInt()));
-			}
+			// (an alias the game set hasn't, or an object that isn't there, a damaged save's: left out)
+			for (int i = 0; i < count; i++)
+				if (ServerGameObject* aliased = findObject(gsf.nextInt()); aliased && aliasIndex >= 0)
+					assignAlias(aliasIndex, aliased);
 			break;
 		}
 		case Tags::GAMEOBJ_INDIVIDUAL_REACTION: {
-			obj->individualReactions.insert(gameSet->reactions.readPtr(gsf));
+			if (const Reaction* r = gameSet->reactions.readPtr(gsf))
+				obj->individualReactions.insert(r);
 			break;
 		}
 		case Tags::GAMEOBJ_ASSOCIATE: {
@@ -2315,8 +2330,8 @@ ServerGameObject* Server::loadObject(GSFileParser & gsf, const std::string &clsn
 		case Tags::GAMEOBJ_TERRAIN_ZONE:
 		//case Tags::GAMEOBJ_USER:
 		{
-			if (ServerGameObject *child = loadObject(gsf, strtag))
-				child->setParent(obj);
+			ServerGameObject *child = loadObject(gsf, strtag);
+			if (child) child->setParent(obj);
 			break;
 		}
 		}
@@ -2342,7 +2357,8 @@ void Server::loadSavePredec(GSFileParser & gsf)
 			const GameObjBlueprint *bp = gameSet->findBlueprint(cls, bpname);
 			int numObjs = gsf.nextInt();
 			int i = 0;
-			while (i < numObjs) {
+			// (to the file's end at most: a damaged save's id read as 0 went on there for ever)
+			while (i < numObjs && !gsf.eof) {
 				int soi = gsf.nextInt();
 				if (!soi) {
 					gsf.advanceLine(); continue;
@@ -2456,7 +2472,8 @@ void ServerGameObject::setPosition(const Vector3 & position)
 	updatePosition(position);
 	if (Server::instance->terrain)
 		if (blueprint->bpClass != Tags::GAMEOBJCLASS_MISSILE)
-			this->position.y = Server::instance->terrain->getHeightEx(position.x, position.z, blueprint->canWalkOnWater());
+			// (at the place kept: a NaN given is refused, updatePosition)
+			this->position.y = Server::instance->terrain->getHeightEx(this->position.x, this->position.z, blueprint->canWalkOnWater());
 
 	NetPacketWriter msg(NETCLIMSG_OBJECT_POSITION_SET);
 	msg.writeUint32(this->id);
@@ -2498,6 +2515,9 @@ void ServerGameObject::removeBuiltUponUnderFootprint(bool propsOnly)
 
 void ServerGameObject::setSubtypeAndAppearance(int new_subtype, int new_appearance)
 {
+	// (a subtype the type hasn't, a damaged save's name: its first)
+	if (new_subtype < 0 || (size_t)new_subtype >= std::max<size_t>(1, blueprint->subtypeNames.size()))
+		new_subtype = 0;
 	auto bpSubtype = blueprint->subtypes.find(new_subtype);
 	if (bpSubtype == blueprint->subtypes.end()) {
 		// To keep pre-refactor behavior, but might not really make sense
@@ -5319,8 +5339,11 @@ void Server::runCommand(int command, uint32_t object, uint32_t target, int mode,
 	const uint64_t work = g_scriptWork;
 	commandsThisStep++;
 	commandsRun++;
-	// (a unit gone meanwhile: as a command for a gone unit was)
-	gameSet->commands[command].execute(findObject(object), findObject(target), mode, destination, faceTo);
+	// (a unit gone meanwhile, or none such: a changed client's or a damaged recording's id. The
+	// commands' scripts take their object as there (a "controller" finder of none crashed); every
+	// peer skips it alike)
+	if (ServerGameObject* self = findObject(object))
+		gameSet->commands[command].execute(self, findObject(target), mode, destination, faceTo);
 	commandWorkThisStep += g_scriptWork - work;
 	commandWorkTotal += g_scriptWork - work;
 }
@@ -5636,7 +5659,7 @@ static std::string CleanClientName(const std::string& sent)
 			name.push_back(c);
 	const size_t first = name.find_first_not_of(' '), last = name.find_last_not_of(' ');
 	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
-	return NetPacketWriter::cutUtf8(name, 72);
+	return NetPacketWriter::cutUtf8(NetPacketWriter::validUtf8(name), 72);
 }
 
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
@@ -5707,6 +5730,11 @@ void Server::lobbyHello(int clientIndex, const std::string& data)
 		clientInfos[clientIndex].joinedRunning = true;
 }
 
+// what a client's packets may pile up (handlePacket): commands waiting for their step, orders
+// queued last on one object, points of one patrol
+static constexpr size_t CLIENT_MAX_PENDING_COMMANDS = 10000;
+static constexpr size_t CLIENT_MAX_QUEUED_ORDERS = 100;
+
 void Server::handlePacket(int clientIndex, const std::string& data)
 {
 	if (clientIndex < 0)
@@ -5737,7 +5765,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					msg.erase(0, 1);
 				// (at most 250 bytes, not in a character's middle, so that its echo fits a packet: a changed
 				// client's could fill the screens and the recordings; the chat line takes 199 and the name)
-				msg = NetPacketWriter::cutUtf8(msg, 250);
+				msg = NetPacketWriter::cutUtf8(NetPacketWriter::validUtf8(msg), 250);
 				// a guest's line starts with its own name as the host has it ("Name: ", "Name (to
 				// allies): ", "Name (spectators): ", as its client writes it); a changed client's spoke
 				// as another player ("Host: ..."): its own name is put first. (Every lockstep peer has
@@ -5932,7 +5960,7 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// (32 waiting at most, each one packet's worth: the client writes one into a
 				// NetPacketWriter; a changed client's megabytes are dropped)
 				auto& requests = clientInfos[clientIndex].lobbyRequests;
-				std::string request = br.readStringZ();
+				std::string request = NetPacketWriter::validUtf8(br.readStringZ());
 				// (one who gave the spectators' password takes no position, nor says it is ready to play)
 				if (clientInfos[clientIndex].watchOnly && (request.rfind("slot", 0) == 0 || request.rfind("ready", 0) == 0))
 					break;
@@ -5949,6 +5977,14 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				Vector3 faceTo = br.readVector3();
 				if (!clientControls(clientIndex, (uint32_t)objid) || !clientPlaceOk(destination) || !clientPlaceOk(faceTo))
 					break;
+				// (a changed client's flood: the commands waiting for their step, and an object's
+				// orders queued last (Shift), at most CLIENT_MAX_*; they grew for ever, in memory and
+				// in the saves. Every peer gets the same packets: every one drops the same)
+				if (pendingCommands.size() >= CLIENT_MAX_PENDING_COMMANDS)
+					break;
+				if (mode == Tags::ORDERASSIGNMODE_DO_LAST)
+					if (ServerGameObject* obj = findObject((uint32_t)objid); obj && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 				issueCommand(cmdid, objid, mode, targetid, destination, faceTo);
 				break;
 			}
@@ -6107,7 +6143,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// one more point of the patrol it walks, or a new patrol between where it stands and there
 				Order* current = obj->orderConfig.getCurrentOrder();
 				if (more && current && current->blueprint == bp && !current->patrolPoints.empty()) {
-					current->patrolPoints.push_back(point);
+					if (current->patrolPoints.size() < CLIENT_MAX_QUEUED_ORDERS)
+						current->patrolPoints.push_back(point);
 					break;
 				}
 				Order* order = obj->orderConfig.addOrder(bp, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr, point, false);
@@ -6143,6 +6180,8 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 					break;
 				if (ServerGameObject* obj = findObject(objid)) {
 					int assignmentMode = br.readUint32();
+					if (assignmentMode == Tags::ORDERASSIGNMODE_DO_LAST && obj->orderConfig.orders.size() >= CLIENT_MAX_QUEUED_ORDERS)
+						break;
 					// Shift on a working peasant (farming, chopping: an order that cycles for ever):
 					// put last, the Build never came, and the foundation stood unbuilt (the play
 					// test). Nothing after a cycling order is ever reached, so the Build replaces it.

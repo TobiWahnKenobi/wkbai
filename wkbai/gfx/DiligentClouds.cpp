@@ -71,6 +71,11 @@ cbuffer CloudBuffer
 	// colour's share of the sky's own (w); CloudLightColour.w: 1 on
 	float4 CloudReflSun;
 	float4 CloudReflDir;
+	// the night's lights (Ultra's emitter lights, the window pools; RenderSettings::nightLightDistance):
+	// LightRegion the lights' own grid (giLightGrid): its corner x, z, 1 / its size; LightFade the
+	// point the camera looks at (x, z), where the lights begin to fade (z) and are gone (w)
+	float4 LightRegion;
+	float4 LightFade;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -259,6 +264,17 @@ float3 SkyAmbient(float3 n)
 // square of the distance (softened by its size, faded out by its radius), out of the side its
 // texels face (a window into the street, not through its wall) and onto what faces it (a little
 // wrapped round), unshadowed
+// The night's lights by their distance from the point the camera looks at (LightFade): 1 near,
+// easing to 0 over the last 30% of the night light distance (RenderSettings::nightLightDistance).
+// A light came on at full strength when the bounce map's square, snapped in 64 unit steps, moved
+// over it (the user's play test 18 of 17.9, 2026-12-13: "Moving towards a light makes it pop
+// into existance. Please fade in gracefully.")
+float NightLightFade(float2 xz)
+{
+	float2 d = xz - LightFade.xy;
+	return 1 - smoothstep(LightFade.z, LightFade.w, sqrt(dot(d, d)));
+}
+
 float3 EmitterLight(float3 p, float3 n, float2 uv)
 {
 	int2 c = int2(floor(uv * GI_LIGHT_CELLS));
@@ -275,13 +291,18 @@ float3 EmitterLight(float3 p, float3 n, float2 uv)
 		float r2 = at.w * at.w;
 		if (d2 >= r2)
 			continue;
+		// (faded out by its distance from the point the camera looks at: gone before the lights'
+		// grid can drop it, NightLightFade)
+		float far = NightLightFade(at.xz);
+		if (far <= 0)
+			continue;
 		float4 colour = giLights[k + 1];
 		float4 facing = giLights[k + 2];
 		float3 l = d * rsqrt(max(d2, 1e-4));
 		float outward = lerp(1, saturate(0.1 - dot(l, facing.xyz) * 0.9), facing.w);
 		float onto = saturate(dot(n, l)) * 0.75 + 0.25;
 		float fade = 1 - d2 / r2;
-		sum += colour.rgb * (outward * onto * fade * fade / (d2 + colour.w));
+		sum += colour.rgb * (outward * onto * fade * fade * far / (d2 + colour.w));
 	}
 	return sum;
 }
@@ -310,7 +331,9 @@ float3 DirectWindowLight(float3 p, float3 n)
 {
 	if (GIRegion.w < 2.5)
 		return float3(0, 0, 0);
-	return EmitterLight(p, n, (p.xz - GIRegion.xy) * GIRegion.z) * GIParams.x;
+	if (LightRegion.z <= 0)
+		return float3(0, 0, 0);
+	return EmitterLight(p, n, (p.xz - LightRegion.xy) * LightRegion.z) * GIParams.x;
 }
 
 float3 BounceLight(float3 p, float3 n, float vis)
@@ -318,9 +341,12 @@ float3 BounceLight(float3 p, float3 n, float vis)
 	if (GIRegion.w == 0)
 		return float3(0, 0, 0);
 	float2 uv = (p.xz - GIRegion.xy) * GIRegion.z;
-	float3 windows = WindowLight(p, n, uv) * GIParams.x;
 	float2 e2 = abs(uv - 0.5) * 2;
 	float edge = smoothstep(0.8, 1.0, max(e2.x, e2.y));
+	// the windows' pools (below Ultra) and the town's faint glow (Ultra) fade by the night light
+	// distance and towards the square's edge, as the bounce does: they had ended at its edge
+	// and come on as it stepped over them
+	float3 windows = WindowLight(p, n, uv) * (GIParams.x * (1 - edge) * NightLightFade(p.xz));
 	float view = saturate(0.5 - 0.5 * n.y) + (1 - vis) * saturate(0.5 + 0.5 * n.y);
 	float3 mean = giTexture.SampleLevel(skyOccSampler, float2(0.5, 0.5), 8).rgb;
 	float3 b = mean;
@@ -518,7 +544,10 @@ float WorleyFbm(float u, float v, float w, int f, uint32_t seed)
 // the slices made on all cores
 RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const std::function<void(float, float, float, float*)>& texel)
 {
-	std::vector<uint8_t> level((size_t)n * n * n * 4);
+	// (16 bits a channel: the high clouds' altocumulus cells steepen it in narrow smoothsteps, and
+	// 8 bits drew its levels as rings, contour lines in the drought's sky, the user's play test 18
+	// of 17.9, 2026-12-11: "there is still moire in the cirrus clouds"; as the 2D noise's, play test 17)
+	std::vector<uint16_t> level((size_t)n * n * n * 4);
 	const unsigned threads = std::max(1u, std::min(16u, std::thread::hardware_concurrency()));
 	std::vector<std::thread> pool;
 	for (unsigned t = 0; t < threads; t++)
@@ -528,9 +557,9 @@ RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const 
 					for (int x = 0; x < n; x++) {
 						float out[4];
 						texel((x + 0.5f) / n, (y + 0.5f) / n, (z + 0.5f) / n, out);
-						uint8_t* p = &level[(((size_t)z * n + y) * n + x) * 4];
+						uint16_t* p = &level[(((size_t)z * n + y) * n + x) * 4];
 						for (int c = 0; c < 4; c++)
-							p[c] = (uint8_t)std::lround(std::clamp(out[c], 0.0f, 1.0f) * 255);
+							p[c] = (uint16_t)std::lround(std::clamp(out[c], 0.0f, 1.0f) * 65535);
 					}
 		});
 	for (auto& th : pool)
@@ -543,30 +572,30 @@ RefCntAutoPtr<ITexture> Make3D(DiligentGfx* gfx, const char* name, int n, const 
 	desc.Type = RESOURCE_DIM_TEX_3D;
 	desc.Width = desc.Height = desc.Depth = n;
 	desc.MipLevels = mips;
-	desc.Format = TEX_FORMAT_RGBA8_UNORM;
+	desc.Format = TEX_FORMAT_RGBA16_UNORM;
 	desc.BindFlags = BIND_SHADER_RESOURCE;
 	desc.Usage = USAGE_IMMUTABLE;
-	std::vector<std::vector<uint8_t>> levels;
+	std::vector<std::vector<uint16_t>> levels;
 	levels.push_back(std::move(level));
 	for (int m = 1, s = n / 2; m < mips; m++, s /= 2) {
-		const std::vector<uint8_t>& src = levels.back();
+		const std::vector<uint16_t>& src = levels.back();
 		const int ss = s * 2;
-		std::vector<uint8_t> dst((size_t)s * s * s * 4);
+		std::vector<uint16_t> dst((size_t)s * s * s * 4);
 		for (int z = 0; z < s; z++)
 			for (int y = 0; y < s; y++)
 				for (int x = 0; x < s; x++)
 					for (int c = 0; c < 4; c++) {
-						int sum = 0;
+						uint32_t sum = 0;
 						for (int k = 0; k < 8; k++)
 							sum += src[((((size_t)(2 * z + (k >> 2))) * ss + (2 * y + ((k >> 1) & 1))) * ss + (2 * x + (k & 1))) * 4 + c];
-						dst[(((size_t)z * s + y) * s + x) * 4 + c] = (uint8_t)((sum + 4) / 8);
+						dst[(((size_t)z * s + y) * s + x) * 4 + c] = (uint16_t)((sum + 4) / 8);
 					}
 		levels.push_back(std::move(dst));
 	}
 	std::vector<TextureSubResData> subs(mips);
 	for (int m = 0; m < mips; m++) {
 		const Uint64 s = std::max(1, n >> m);
-		subs[m] = TextureSubResData{ levels[m].data(), s * 4, s * s * 4 };
+		subs[m] = TextureSubResData{ levels[m].data(), s * 8, s * s * 8 };
 	}
 	TextureData init{ subs.data(), (Uint32)mips };
 	RefCntAutoPtr<ITexture> tex;
@@ -608,7 +637,10 @@ void CreateCloudResources(DiligentGfx* gfx)
 		printf("Cloud 3D noise made in %.0f ms\n", (SDL_GetTicksNS() - start) / 1e6);
 	}
 	constexpr int N = 256;
-	std::vector<uint8_t> pixels((size_t)N * N * 4);
+	// (16 bits a channel: the high clouds' smoothsteps steepen their noise up to 20 times, and
+	// 8 bits drew each of its 256 levels as a ring: concentric contour lines in the cirrus, the
+	// user's play test 17 of 17.9, 2026-12-08, in a heatwave's sky)
+	std::vector<uint16_t> pixels((size_t)N * N * 4);
 	for (int y = 0; y < N; y++)
 		for (int x = 0; x < N; x++) {
 			const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
@@ -619,30 +651,30 @@ void CreateCloudResources(DiligentGfx* gfx)
 			// the high clouds' noise: smooth gradient noise of 6 octaves from 4 cells, its contrast
 			// stretched (a plain Fbm keeps to 0.35-0.65), for their regions, warps and streaks
 			const float high = std::clamp(0.5f + (Fbm(u, v, 4, 6, 123) - 0.5f) * 2.2f, 0.0f, 1.0f);
-			uint8_t* p = &pixels[((size_t)y * N + x) * 4];
-			p[0] = (uint8_t)std::lround(std::clamp(base, 0.0f, 1.0f) * 255);
-			p[1] = (uint8_t)std::lround(detail * 255);
-			p[2] = (uint8_t)std::lround(cells * 255);
-			p[3] = (uint8_t)std::lround(high * 255);
+			uint16_t* p = &pixels[((size_t)y * N + x) * 4];
+			p[0] = (uint16_t)std::lround(std::clamp(base, 0.0f, 1.0f) * 65535);
+			p[1] = (uint16_t)std::lround(std::clamp(detail, 0.0f, 1.0f) * 65535);
+			p[2] = (uint16_t)std::lround(std::clamp(cells, 0.0f, 1.0f) * 65535);
+			p[3] = (uint16_t)std::lround(high * 65535);
 		}
 	TextureDesc desc;
 	desc.Name = "Cloud noise";
 	desc.Type = RESOURCE_DIM_TEX_2D;
 	desc.Width = desc.Height = N;
 	desc.MipLevels = 0;
-	desc.Format = TEX_FORMAT_RGBA8_UNORM;
+	desc.Format = TEX_FORMAT_RGBA16_UNORM;
 	desc.BindFlags = BIND_SHADER_RESOURCE | BIND_RENDER_TARGET;
 	desc.MiscFlags = MISC_TEXTURE_FLAG_GENERATE_MIPS;
 	device->CreateTexture(desc, nullptr, &env.cloudNoise);
 	if (!env.cloudNoise)
 		ferr("Diligent: could not create the cloud noise.");
-	TextureSubResData sub{ pixels.data(), (Uint64)N * 4 };
+	TextureSubResData sub{ pixels.data(), (Uint64)N * 8 };
 	gfx->ctx->UpdateTexture(env.cloudNoise, 0, 0, Box{ 0, (Uint32)N, 0, (Uint32)N }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	gfx->ctx->GenerateMips(env.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 384;
+	cb.Size = 416;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -973,6 +1005,20 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		}
 		if (env.giMode == 0)
 			env.giMapMode = 0;
+		// The night's lights (RenderSettings::nightLightDistance): full strength out to 70% of the
+		// distance from the point the camera looks at, gone at it (NightLightFade). Ultra's lights
+		// in their own square around that point, as wide as the distance and a light's reach (24)
+		// and a cell more each way, snapped to its cells: at the default (200) about the bounce
+		// map's 512 and its cells, the same cost; further, wider cells with more lights each.
+		const float reach = std::clamp(rs.nightLightDistance, 100.0f, 600.0f);
+		const float cell = std::ceil(2.0f * (reach + 24.0f) / (Env::GI_LIGHT_CELLS - 2));
+		env.lightExtent = cell * Env::GI_LIGHT_CELLS;
+		env.lightOrigin[0] = std::round((target.x - env.lightExtent * 0.5f) / cell) * cell;
+		env.lightOrigin[1] = std::round((target.z - env.lightExtent * 0.5f) / cell) * cell;
+		env.lightFade[0] = target.x;
+		env.lightFade[1] = target.z;
+		env.lightFade[2] = reach * 0.7f;
+		env.lightFade[3] = reach;
 	}
 	const float* up = env.skyLightValid ? env.skyLight[0] : nullptr;
 	const float* horizon = env.skyLightValid ? env.skyLight[1] : nullptr;
@@ -1055,7 +1101,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	s_cloudTime = time;
 	// (test hook WKBAI_CLOUD_REFLECT_TEST: WaterCloudsAlong draws the clouds' cover it finds in false colours)
 	static const bool cloudReflectTest = getenv("WKBAI_CLOUD_REFLECT_TEST") != nullptr;
-	const float data[96] = {
+	const float data[104] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1080,8 +1126,10 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,
 		g_cloudReflect[0], g_cloudReflect[1], g_cloudReflect[2], g_cloudReflect[3],
 		g_cloudReflect[4], g_cloudReflect[5], g_cloudReflect[6], g_cloudReflect[7],
+		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, 0.0f,
+		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 	};
-	static_assert(sizeof(data) <= 384, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 416, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }

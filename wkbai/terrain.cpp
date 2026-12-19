@@ -27,8 +27,9 @@ float Terrain::getHeight(float ipx, float ipy) const {
 	//	return 0.0f;
 	//return getVertex(tx, tz);
 	float x = edge + ipx / 5.0f, y = edge + ipy / 5.0f;
-	if (x < 0) x = 0; if (x >= width) x = width - 0.001f;
-	if (y < 0) y = 0; if (y >= height) y = height - 0.001f;
+	// (a NaN to the edge too: a damaged save's read the heights' far outside)
+	if (!(x >= 0)) x = 0; if (x >= width) x = width - 0.001f;
+	if (!(y >= 0)) y = 0; if (y >= height) y = height - 0.001f;
 	float h1 = getVertex((int)x, (int)y), h2 = getVertex((int)x + 1, (int)y);
 	float h3 = getVertex((int)x, (int)y + 1), h4 = getVertex((int)x + 1, (int)y + 1);
 	int rx = (int)x; int ry = (int)y;
@@ -106,10 +107,13 @@ float Terrain::getSmoothHeight(float ipx, float ipz) const
 	const int ix = (int)std::floor(gx), iz = (int)std::floor(gz);
 	const float fx = gx - ix, fz = gz - iz;
 	auto at = [&](int x, int z) {
-		return getVertex(std::clamp(x, 0, (int)width), std::clamp(z, 0, (int)height));
+		return getDrawnVertex(std::clamp(x, 0, (int)width), std::clamp(z, 0, (int)height));
 	};
+	// (kept between its two middle points, as the tessellated terrain's shader: no overshoot at a
+	// cliff's edge, the bumps along every cliff top; step 17.9)
 	auto spline = [](float a, float b, float c, float d, float t) {
-		return 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+		const float s = 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+		return std::clamp(s, std::min(b, c), std::max(b, c));
 	};
 	float row[4];
 	for (int k = -1; k <= 2; k++)
@@ -156,6 +160,16 @@ float Terrain::cornerCutVertex(int x, int z) const
 			const float t = std::clamp((twist - 1.5f) / 2.5f, 0.0f, 1.0f);
 			w = std::max(w, t * t * (3 - 2 * t));
 		}
+	// Extend map's copy: the map's cliffs only, going over to none over its first 4 tiles beyond
+	// the map. Its generated land twists past the threshold on every steep slope (no drawn cliffs
+	// there): held to the tiles' flat triangles, the tessellated slopes beyond the map had stood
+	// as sawtooth terraces, a staircase on every mountain (the user's play test 10 of 17.9,
+	// 2026-12-04). (The game's own map has none: its heights as they were.)
+	if (extendedTiles > 0) {
+		const int n = extendedTiles;
+		const int out = std::max({ n - x, x - ((int)width - n), n - z, z - ((int)height - n), 0 });
+		w *= std::clamp(1.0f - out / 4.0f, 0.0f, 1.0f);
+	}
 	return w;
 }
 
@@ -342,13 +356,26 @@ void Terrain::readBCM(const char * filename) {
 	char *fcnt, *fp; int fsize;
 
 	LoadFile(filename, &fcnt, &fsize);
+	// A map from another computer (a host's, NetMaps.h) may be damaged or made to harm: every size
+	// and index checked, a file that fails refused (as a damaged save game) rather than read past
+	const char* fend = fcnt + fsize;
+	auto need = [&](size_t bytes) {
+		if (!fcnt || fp < fcnt || (size_t)(fend - fp) < bytes)
+			ferr("The terrain file \"%s\" is damaged: it ends too soon.", filename);
+	};
+	fp = fcnt;
+	need(12 + 12 + 2);
 	fp = fcnt + 12;
-	width = *(uint32_t*)fp; fp += 4;
-	height = *(uint32_t*)fp; fp += 4;
-	edge = *(uint32_t*)fp; fp += 4;
+	width = *(int32_t*)fp; fp += 4;
+	height = *(int32_t*)fp; fp += 4;
+	edge = *(int32_t*)fp; fp += 4;
+	// (the originals: up to 512 tiles a side, an edge of a few)
+	if (width < 1 || height < 1 || width > 4096 || height > 4096 || edge < 0 || 2 * edge >= width || 2 * edge >= height)
+		ferr("The terrain file \"%s\" is damaged: a size of %d x %d tiles with an edge of %d.", filename, width, height, edge);
 	// the strings: UTF-16 code units, little-endian (as wchar_t only on Windows: its 4 bytes on Linux
 	// and macOS took two units each and read past them)
 	auto utf16 = [&](uint16_t units) {
+		need((size_t)units * 2 + 2);
 		std::wstring s(units, L'\0');
 		for (uint16_t i = 0; i < units; i++)
 			s[i] = (wchar_t)((uint8_t)fp[2 * i] | ((uint8_t)fp[2 * i + 1] << 8));
@@ -357,7 +384,10 @@ void Terrain::readBCM(const char * filename) {
 	};
 	uint16_t strs1 = *(uint16_t*)fp / 2; fp += 2;
 	texDbPath = utf16(strs1);
+	need(4 + 12 + 12 + 12 + 2);
 	scale = *(float*)fp; fp += 4;
+	if (!(scale > 0.0f && scale < 1000.0f))
+		ferr("The terrain file \"%s\" is damaged: a height step of %f.", filename, scale);
 	sunColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
 	sunVector.x = *(float*)fp; sunVector.y = *(float*)(fp + 4); sunVector.z = *(float*)(fp + 8); fp += 12;
 	fogColor = (*(uint8_t*)fp << 16) | ((*(uint8_t*)(fp + 4)) << 8) | (*(uint8_t*)(fp + 8)); fp += 12;
@@ -373,6 +403,7 @@ void Terrain::readBCM(const char * filename) {
 	vertices.resize(numVerts);
 
 	// 128x128 RGB minimap of the playable area
+	need(0xC000);
 	bcmMinimapOffset = (size_t)((const char*)fp - (const char*)fcnt);
 	minimapWidth = minimapHeight = 128;
 	minimapRGBA.resize(128 * 128 * 4);
@@ -383,7 +414,7 @@ void Terrain::readBCM(const char * filename) {
 		minimapRGBA[i * 4 + 3] = 255;
 	}
 
-	BitReader br(fp + 0xC000);
+	BitReader br(fp + 0xC000, fend);
 
 	// Lakes
 	bcmLakesBitOffset = (uint64_t)(br.bytepos - (uint8_t*)fcnt) * 8 + br.bitpos;
@@ -395,7 +426,11 @@ void Terrain::readBCM(const char * filename) {
 		j = br.readnb(32); v.x = *(float*)&j;
 		j = br.readnb(32); v.y = *(float*)&j;
 		j = br.readnb(32); v.z = *(float*)&j;
-		lakeExtraBits.push_back((uint8_t)br.readnb(2));
+		const uint8_t extra = (uint8_t)br.readnb(2);
+		// (a lake at no place: none)
+		if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z))
+			continue;
+		lakeExtraBits.push_back(extra);
 		lakes.push_back(std::move(v));
 	}
 
@@ -409,8 +444,12 @@ void Terrain::readBCM(const char * filename) {
 		char *a = new char[n + 1];
 		for (int j = 0; j < n; j++) a[j] = br.readnb(8);
 		a[n] = 0;
-		grptable[i] = texDb.groups[a].get();
-		if(grptable[i] == nullptr)
+		const auto git = texDb.groups.find(a);
+		grptable[i] = git != texDb.groups.end() ? git->second.get() : nullptr;
+		// (a terrain read without wkbai's generated transitions, the skirmish lobby's look at a
+		// level for its size and start markers, meets their groups in a wkbai map's file: its
+		// tiles keep no picture there, play test 18's crash on opening the lobby)
+		if (grptable[i] == nullptr && texDb.withGeneratedTransitions)
 			ferr("BCM file uses unknown texture group.");
 		delete[] a;
 	}
@@ -432,9 +471,18 @@ void Terrain::readBCM(const char * filename) {
 		{
 			int tg = br.readnb(ngrpbits); int ti = br.readnb(nidbits);
 			int tr = br.readnb(2); int tx = br.readbit(); int tz = br.readbit();
+			if (tg >= nnames || ti >= nids || br.overrun)
+				ferr("The terrain file \"%s\" is damaged: its tiles don't match its texture tables.", filename);
 			TerrainTextureGroup *g = grptable[tg];
 			int id = idtable[ti];
-			TerrainTexture *tex = g->textures[id].get();
+			// (no group: the lobby's read without wkbai's generated transitions, 107dccb; the tile keeps no picture)
+			TerrainTexture *tex = nullptr;
+			if (g) {
+				auto found = g->textures.find(id);
+				if (found == g->textures.end() || !found->second)
+					ferr("The terrain file \"%s\" uses a texture its group \"%s\" doesn't have (%d).", filename, g->name.c_str(), id);
+				tex = found->second.get();
+			}
 			t->texture = tex;
 			t->rot = tr; t->xflip = tx; t->zflip = tz;
 			t->x = x; t->z = z;
@@ -445,7 +493,10 @@ void Terrain::readBCM(const char * filename) {
 	bcmIds.assign(idtable, idtable + nids);
 
 	// ?
+	// (a count read past the end: the loop below would run for ever)
 	int nunk = br.readnb(32);
+	if (nunk < 0 || br.overrun || (uint64_t)nunk * (ngrpbits + nidbits) > (uint64_t)(fend - (const char*)br.bytepos) * 8)
+		ferr("The terrain file \"%s\" is damaged: %d tile kinds listed after its tiles.", filename, nunk);
 	bcmExtraConstant = br.readnb(32); // this should return 0x62
 	bcmExtra.clear();
 	for (int i = 0; i < nunk; i++)
@@ -461,6 +512,8 @@ void Terrain::readBCM(const char * filename) {
 	for (int y = 0; y <= height; y++)
 		for (int x = 0; x <= width; x++)
 			vertices[(height - y) * (width + 1) + x] = (uint8_t)br.readnb(8);
+	if (br.overrun)
+		ferr("The terrain file \"%s\" is damaged: it ends too soon.", filename);
 
 	free(fcnt);
 
@@ -587,6 +640,8 @@ void Terrain::readMapExtras(const char* filename)
 					memcpy(&v.x, l, 4);
 					memcpy(&v.y, l + 4, 4);
 					memcpy(&v.z, l + 8, 4);
+					if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z))
+						continue; // (a damaged file's: no place)
 					lakes.push_back(v);
 					lakeExtraBits.push_back(l[12]);
 				}
@@ -1107,6 +1162,21 @@ void Terrain::applySlopedWater()
 			Tile& tile = tiles[i];
 			if (tile.fullOfWater && !tile.slopedWater && tile.waterLevel >= level[i] - 0.02f)
 				continue; // the lake's (or the sea's) own water
+			// (nor where the course drops to that water within the tile: the drop into it, over a
+			// cliff, is its fall; made a ramp of the river's, a sea cliff's face tile had stood
+			// between the river's last tile at the lip and the sea, and no sheet fell, the user's play
+			// test 18 of 17.9, 2026-12-13)
+			if (tile.fullOfWater && !tile.slopedWater) {
+				const int VW = (int)width + 1;
+				// (a fall: the course dropping more than 6 m within the tile, a sloped tile's step, down to
+				// that water; a flat cliff top's tile the sea's for its corners at the foot is the river's,
+				// and a river coming down to a lake's level over a gentle slope is still the river's there)
+				const float c[4] = { slopedSurface[(size_t)z * VW + x], slopedSurface[(size_t)z * VW + x + 1],
+					slopedSurface[(size_t)(z + 1) * VW + x], slopedSurface[(size_t)(z + 1) * VW + x + 1] };
+				const float hi = std::max({ c[0], c[1], c[2], c[3] }), lo = std::min({ c[0], c[1], c[2], c[3] });
+				if (lo != NO_SLOPED_SURFACE && hi - lo > 6.0f && lo <= tile.waterLevel + 1.5f)
+					continue;
+			}
 			tile.fullOfWater = true;
 			tile.slopedWater = true;
 			tile.waterLevel = level[i];
@@ -1119,6 +1189,7 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 {
 	const int VW = width + 1, VH = height + 1;
 	slopedSurface.assign((size_t)VW * VH, NO_SLOPED_SURFACE);
+	slopedCut.assign((size_t)VW * VH, 0.0f);
 	// per vertex: the distance to the nearest sloped course and that waterway's half width
 	std::vector<float> nearest((size_t)VW * VH, 1e30f), halfWidth((size_t)VW * VH, 0.0f);
 	int ways = 0;
@@ -1133,6 +1204,18 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 			const Tile* u = getTile(edge + (int)std::floor(p.x / 5.0f), edge + (int)std::floor(p.z / 5.0f));
 			if (u && u->fullOfWater && !u->slopedWater && u->waterLevel > levels[i])
 				levels[i] = u->waterLevel;
+		}
+		// and off the lake's water down from its level at most OUTLET_SLOPE a metre, until it
+		// meets its own levels: a course leaving a lake below the lake's level had dropped up to a
+		// metre within a tile at its rim, its first stretch a flat patch apart from the lake (the
+		// user's play test of 3 Player Fallen City, 2026-11-28: "Something wrong with the lake
+		// draining river connection"). (Only up to its own levels: never higher than the lake.)
+		constexpr float OUTLET_SLOPE = 0.08f;
+		for (size_t i = 1; toLakes && i < levels.size(); i++) {
+			const float dx = way.points[i].x - way.points[i - 1].x, dz = way.points[i].z - way.points[i - 1].z;
+			const float eased = levels[i - 1] - OUTLET_SLOPE * std::sqrt(dx * dx + dz * dz);
+			if (eased > levels[i] && i < way.levels.size() && levels[i - 1] > way.levels[i - 1])
+				levels[i] = eased; // (the previous point raised to a lake's level, or eased from one)
 		}
 		// into a lake or the sea: at its level, never below it, and its points out on the lake's
 		// water at the lake's level (the river runs down into it, no ledge over it)
@@ -1150,8 +1233,12 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 					// (out on the lake's open water, over half a metre deep: where the lake only just
 					// floods the river's channel back, the river had been lowered onto its floor there,
 					// the water no depth at all, and the stream broke off short of the lake)
+					// (all of the tile: a sea cliff's face tile is the sea's, its foot corners deep under
+					// it, and a sea fall's lip on it had been lowered to the sea, the river's last tiles
+					// over the cliff top sloping down under their ground, the river ending 10 m short of
+					// the lip, the user's play test 18 of 17.9, 2026-12-13)
 					if (!u || !u->fullOfWater || u->slopedWater || std::abs(u->waterLevel - lake) > 0.01f
-						|| lake - std::min({ getVertex(ux, uz), getVertex(ux + 1, uz), getVertex(ux, uz + 1), getVertex(ux + 1, uz + 1) }) < 0.5f)
+						|| lake - std::max({ getVertex(ux, uz), getVertex(ux + 1, uz), getVertex(ux, uz + 1), getVertex(ux + 1, uz + 1) }) < 0.5f)
 						break;
 					levels[i] = lake;
 				}
@@ -1198,8 +1285,11 @@ int Terrain::slopedCorridor(bool toLakes, std::vector<float>& tileLevel, std::ve
 					for (int dx = -1; dx <= 0 && !byLake; dx++)
 						if (const Tile* t = getTile(vx + dx, vz + dz))
 							byLake = t->fullOfWater && !t->slopedWater;
-				if (!byLake)
+				if (!byLake) {
+					const float was = slopedSurface[k];
 					slopedSurface[k] = std::min(slopedSurface[k], getVertex(vx, vz) - 0.05f);
+					slopedCut[k] = was - slopedSurface[k];
+				}
 			}
 	// the tiles within the half width (and half a tile) of a course: the mean of their corners
 	tileLevel.assign((size_t)width * height, NO_SLOPED_SURFACE);

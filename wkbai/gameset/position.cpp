@@ -840,18 +840,35 @@ struct PDNearestConstructionSite : public PDNearestValidStampdownPos {
 		const int ox = (int)((po.position.x - objbp->footprint->originX) / 5.0f);
 		const int oz = (int)((po.position.z - objbp->footprint->originZ) / 5.0f);
 		const int r = range / 5, jr = join / 5;
-		// the sites, and their index by tile
+		// the sites, and their index by tile: a grid over the search's square (a std::map of the
+		// tiles cost a long game's AI up to 1.3 s in one step, every 8 s: the clusters looked each
+		// site's neighbours up in it, millions of times for a wide search)
 		std::vector<std::pair<int, int>> sites;
-		std::map<std::pair<int, int>, int> siteAt;
+		const int side = 2 * r + 1;
+		std::vector<int> siteGrid((size_t)side * side, -1);
+		int gx0 = 0, gz0 = 0; // the grid's first tile
+		auto siteAt = [&](int x, int z) {
+			const int gx = x - gx0, gz = z - gz0;
+			return gx < 0 || gz < 0 || gx >= side || gz >= side ? -1 : siteGrid[(size_t)gz * side + gx];
+		};
 		auto collect = [&](int cx, int cz) {
+			gx0 = cx - r;
+			gz0 = cz - r;
+			std::fill(siteGrid.begin(), siteGrid.end(), -1);
 			for (int dz = -r; dz <= r; dz++)
 				for (int dx = -r; dx <= r; dx++)
 					if ((dx * dx + dz * dz) * 25 <= range * range && canBuildOn(ctx->gameState, cx + dx, cz + dz)) {
-						siteAt[{ cx + dx, cz + dz }] = (int)sites.size();
+						siteGrid[(size_t)(dz + r) * side + (dx + r)] = (int)sites.size();
 						sites.push_back({ cx + dx, cz + dz });
 					}
 		};
 		collect(ox, oz);
+		// the neighbours' offsets within the cluster distance, in the order they were looked at
+		std::vector<std::pair<int, int>> near;
+		for (int dz = -jr; dz <= jr; dz++)
+			for (int dx = -jr; dx <= jr; dx++)
+				if ((dx * dx + dz * dz) * 25 <= join * join)
+					near.push_back({ dx, dz });
 		// clusters: sites within the cluster distance joined (union-find); the biggest with
 		// minSites or more
 		std::map<int, std::pair<int, std::pair<double, double>>> clusters; // root: count, sum of x and z
@@ -861,14 +878,9 @@ struct PDNearestConstructionSite : public PDNearestValidStampdownPos {
 			std::iota(parent.begin(), parent.end(), 0);
 			auto root = [&](int i) { while (parent[i] != i) i = parent[i] = parent[parent[i]]; return i; };
 			for (size_t i = 0; i < sites.size(); i++)
-				for (int dz = -jr; dz <= jr; dz++)
-					for (int dx = -jr; dx <= jr; dx++) {
-						if ((dx * dx + dz * dz) * 25 > join * join)
-							continue;
-						auto it = siteAt.find({ sites[i].first + dx, sites[i].second + dz });
-						if (it != siteAt.end())
-							parent[root((int)i)] = root(it->second);
-					}
+				for (const auto& [dx, dz] : near)
+					if (const int j = siteAt(sites[i].first + dx, sites[i].second + dz); j >= 0)
+						parent[root((int)i)] = root(j);
 			for (size_t i = 0; i < sites.size(); i++) {
 				auto& c = clusters[root((int)i)];
 				c.first++;
@@ -888,7 +900,6 @@ struct PDNearestConstructionSite : public PDNearestValidStampdownPos {
 		if (!best && reachRegion >= 0) {
 			reachRegion = -1;
 			sites.clear();
-			siteAt.clear();
 			collect((int)((asked.x - objbp->footprint->originX) / 5.0f), (int)((asked.z - objbp->footprint->originZ) / 5.0f));
 			best = biggest();
 			if (getenv("WKB_TRACE_REACH"))

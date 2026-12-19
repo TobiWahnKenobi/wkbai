@@ -154,6 +154,11 @@ namespace {
 		list.push_back(slider("brightness", "picture", "Brightness", rs.brightness, -0.5f, 0.5f));
 		list.push_back(slider("contrast", "picture", "Contrast", rs.contrast, 0.25f, 2.0f));
 		list.push_back(slider("saturation", "picture", "Saturation", rs.saturation, 0.0f, 2.0f));
+		// the HDR look for SDR screens (RenderSettings::hdrLook)
+		list.push_back(toggle("hdrLook", "picture", "HDR look", rs.hdrLook));
+		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(slider("filmicContrast", "picture", "Filmic contrast", rs.filmicContrast, 0.0f, 2.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));
@@ -221,6 +226,10 @@ namespace {
 			[&rs]() { return rs.skyGI && rs.dynamicGI > 0; }));
 		list.push_back(withEnabled(slider("emissiveLightStrength", "lighting", "Window light strength (Ultra)", rs.emissiveLightStrength, 0.0f, 3.0f),
 			[&rs]() { return rs.skyGI && rs.dynamicGI >= 3; }));
+		// how far the windows', lamps' and torches' light reaches (faded out towards it)
+		list.push_back(slider("nightLightDistance", "lighting", "Night light distance", rs.nightLightDistance, 100.0f, 600.0f, "%.0f"));
+		// the haze and the weather's fog by the air (AirFog.h); off: the original's fog
+		list.push_back(toggle("airFog", "lighting", "Weather haze (air fog)", rs.airFog));
 		list.push_back(withEnabled(toggle("ssReflections", "water", "Screen-space water reflections", rs.ssReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		list.push_back(withEnabled(toggle("rtReflections", "water", "Ray-traced water reflections", rs.rtReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		// the clouds' own shapes in the water's mirror (the volumetric clouds; WaterCloudsAlong)
@@ -266,11 +275,11 @@ namespace {
 		}
 		{
 			MenuOption o;
-			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting)
+			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting, Ultra on the models' relief)
 			o.type = MenuOption::CHOICE;
-			o.choices = { "Low", "Medium", "High" };
+			o.choices = { "Low", "Medium", "High", "Ultra" };
 			o.get = [&rs]() { return (float)rs.snowQuality; };
-			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 2); };
+			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 3); };
 			list.push_back(o);
 		}
 		{
@@ -280,6 +289,15 @@ namespace {
 			o.choices = { "Low", "Medium", "High" };
 			o.get = [&rs]() { return (float)rs.iceQuality; };
 			o.set = [&rs](float v) { rs.iceQuality = std::clamp((int)v, 0, 2); };
+			list.push_back(o);
+		}
+		{
+			MenuOption o;
+			o.id = "wetSurfaces"; o.page = "sky"; o.label = "Wet surfaces in rain"; // (Low glossy, High and puddles)
+			o.type = MenuOption::CHOICE;
+			o.choices = { "Off", "Low", "High" };
+			o.get = [&rs]() { return (float)rs.wetSurfaces; };
+			o.set = [&rs](float v) { rs.wetSurfaces = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
 		list.push_back(toggle("rainbows", "sky", "Rainbows", rs.rainbows));
@@ -368,6 +386,7 @@ namespace {
 			o.set = [&rs](float v) { rs.windTrees = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
+		list.push_back(toggle("leafScattering", "terrain", "Light through leaves and skin", rs.leafScattering));
 		list.push_back(toggle("grass", "terrain", "Grass", rs.grass));
 		{
 			// the grass in the wind (Wind.h): Field reads the wind field's texture per blade vertex

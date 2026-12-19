@@ -208,12 +208,13 @@ std::string QuickSkirmishMenu::setupJson(const std::string& level, uint32_t seed
 	for (const Slot& s : slots)
 		list.push_back({ { "type", (int)s.type }, { "general", s.general }, { "client", s.client }, { "name", s.name }, { "colour", s.colour }, { "team", s.team }, { "aiScript", s.aiScript }, { "army", s.army } });
 	j["slots"] = list;
-	return j.dump(1);
+	return j.dump(1, ' ', false, nlohmann::json::error_handler_t::replace); // (a guest's name: invalid UTF-8 replaced, never thrown)
 }
 
 bool QuickSkirmishMenu::readSetupJson(const std::string& text, std::string& level, uint32_t& seed,
 	std::vector<std::pair<std::string, int>>& settings, std::vector<Slot>& slots)
-{
+// (a host's or a damaged recording's setup, its values of other types: value() and get() threw)
+try {
 	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
 	if (j.is_discarded() || !j.is_object())
 		return false;
@@ -233,12 +234,21 @@ bool QuickSkirmishMenu::readSetupJson(const std::string& text, std::string& leve
 		slot.name = s.value("name", std::string());
 		slot.colour = s.value("colour", 0);
 		slot.team = s.value("team", 0);
+		// (a host's or a recording's: a client beyond the 255 a turn names grew the client lists to
+		// it, billions; a colour is a byte on the network)
+		if (slot.client < 0 || slot.client > 255)
+			slot.client = 0;
+		slot.colour = std::clamp(slot.colour, 0, 255);
 		for (const auto& company : s.value("army", nlohmann::json::array()))
 			if (company.is_string())
 				slot.army.push_back(company.get<std::string>());
 		slots.push_back(std::move(slot));
 	}
 	return !level.empty();
+}
+catch (const nlohmann::json::exception& e) {
+	printf("Skirmish: the setup can't be read: %s\n", e.what());
+	return false;
 }
 
 void QuickSkirmishMenu::setSetting(const std::string& name, int value)

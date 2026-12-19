@@ -46,4 +46,5 @@ bool TreeSnowLaden(Client* client, uint32_t id);
 void AddLeafTree(Client* client, const Vector3& centre, float radius, uint32_t id);
 // at night, a warm light at each built building near the camera (the fire lights' list: distance
 // squared, then x y z radius r g b; ranked after every fire)
-void AddNightLights(Client* client, const Vector3& camera, std::vector<std::pair<float, std::array<float, 7>>>& list);
+// (camera: the sort's distance; target, reach: the night light distance's fade, NightLightFade)
+void AddNightLights(Client* client, const Vector3& camera, const Vector3& target, float reach, std::vector<std::pair<float, std::array<float, 7>>>& list);

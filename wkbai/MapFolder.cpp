@@ -1,6 +1,7 @@
 // wkbai - wkbai's own map format, its compiler and the import of original maps (MapFolder.h)
 
 #include "MapFolder.h"
+#include "MapRegion.h"
 #include "Climate.h"
 #include "util/DetMath.h"
 #include "MapAuthoring.h"
@@ -27,6 +28,7 @@
 #define STB_IMAGE_WRITE_STATIC
 #include <stb_image_write.h>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <fstream>
@@ -1122,8 +1124,23 @@ namespace {
 			const float a = terrain.getVertex(tx, tz), b = terrain.getVertex(tx + 1, tz), c = terrain.getVertex(tx, tz + 1), d = terrain.getVertex(tx + 1, tz + 1);
 			return dm::atan((std::max({ a, b, c, d }) - std::min({ a, b, c, d })) / 5.0f) * 57.2958f;
 		};
+		// the rule's "area" (a region or a list: any of them) and "notArea" (none of them), as the live
+		// ops name a region (MapRegion.h): the south's gold, a fallen city's ruins in the middle
+		// Their borders wander by "areaJitter" m (default 40), as the ground rules' do: a straight
+		// edge of a forest along an area's side had shown
+		std::vector<MapRegion> areas, notAreas;
+		float areaJitter = 40;
+		uint32_t areaSeed = 0;
+		auto inAreaSet = [&](float x, float z) {
+			if (areas.empty() && notAreas.empty()) return true;
+			const float j = areaJitter * 2.0f * (ScatterNoise(x / 150.0f, z / 150.0f, areaSeed) - 0.5f);
+			if (!areas.empty() && std::none_of(areas.begin(), areas.end(), [&](const MapRegion& a) { return a.inside(x, z) + j >= 0; })) return false;
+			for (const MapRegion& a : notAreas) if (a.inside(x, z) + j >= 0) return false;
+			return true;
+		};
 		auto ok = [&](float x, float z, float maxSlope) {
 			if (x < 2 || z < 2 || x > pw - 2 || z > ph - 2) return false;
+			if (!inAreaSet(x, z)) return false;
 			const TerrainTile* t = tileAt(x, z);
 			if (!t || t->fullOfWater) return false;
 			if (!blockedTile.empty() && blockedTile[(size_t)(int)(z / 5) * ptw + (int)(x / 5)]) return false;
@@ -1161,6 +1178,21 @@ namespace {
 			const std::string id = r.value("id", "scatter" + std::to_string(ri));
 			const std::string rule = "scatter:" + id;
 			if (auth.suppressed.count(rule)) continue;
+			auto readAreas = [&](const char* key, std::vector<MapRegion>& out) {
+				out.clear();
+				if (!r.contains(key)) return;
+				const json& a = r[key];
+				for (const json& one : a.is_array() ? a : json::array({ a })) {
+					MapRegion rg;
+					std::string error;
+					if (one.is_object() && rg.read(one, error)) out.push_back(rg);
+					else warnings.push_back(rule + ": " + key + ": " + (error.empty() ? "a region is an object" : error) + " (left out)");
+				}
+			};
+			readAreas("area", areas);
+			readAreas("notArea", notAreas);
+			areaJitter = std::max(0.0f, r.value("areaJitter", 40.0f));
+			areaSeed = ScatterHash(m.seed, (uint32_t)ri, 0xa7ea, 3);
 			// the objects: [blueprint, [subtypes]]
 			auto readObjects = [&](const char* key) {
 				std::vector<std::pair<std::string, std::vector<std::string>>> list;
@@ -1260,12 +1292,19 @@ namespace {
 				};
 				// the soil's patches: a warped noise, ranked over the land so it runs evenly from 0
 				// to 1 (a noise's own spread is narrow; ranked, the weights below mean what they say)
+				// with "area" / "notArea" (step 17.9) the land is the areas' own: the cover share and the
+				// budget are of it (ranked over the whole map, a forest asked for the east alone had
+				// got a fifth of its cover)
+				auto inAreas = [&](float px, float pz) { return inAreaSet(px, pz); };
 				std::vector<float> soilN(NV, 0.0f), soilSorted;
+				int areaVertices = 0;
 				for (int z = E; z <= H - E; z++)
 					for (int x = E; x <= W - E; x++) {
 						const size_t i = (size_t)z * gw + x;
-						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
+						if (!inAreas(px, pz)) continue;
+						areaVertices++;
+						if (wet[i]) continue;
 						const float wx = (ScatterNoise(px / soilScale * 0.7f, pz / soilScale * 0.7f, rs ^ 0x51a1u) - 0.5f) * 1.6f;
 						const float wz = (ScatterNoise(px / soilScale * 0.7f + 17.3f, pz / soilScale * 0.7f, rs ^ 0x51a2u) - 0.5f) * 1.6f;
 						soilN[i] = fbm(px / soilScale + wx, pz / soilScale + wz, rs ^ 0x5011u);
@@ -1282,11 +1321,14 @@ namespace {
 						const size_t i = (size_t)z * gw + x;
 						if (wet[i]) continue;
 						const float px = (x - E) * 5.0f, pz = (z - E) * 5.0f;
+						if (!inAreas(px, pz)) continue;
 						const float gx = (Hv(x + 1, z) - Hv(x - 1, z)) / 10.0f, gz = (Hv(x, z + 1) - Hv(x, z - 1)) / 10.0f;
 						const float glen = std::sqrt(gx * gx + gz * gz), slope = dm::atan(glen) * 57.2958f;
+						// convexity over 45 m (9 x 9 vertices): over 25 m it had followed the erosion's
+						// parallel rills on gentle slopes, and the woods came out in stripes (step 17.9)
 						float mean = 0;
-						for (int oz = -2; oz <= 2; oz++) for (int ox = -2; ox <= 2; ox++) mean += Hv(x + ox, z + oz);
-						const float curv = hv[i] - mean / 25.0f;
+						for (int oz = -4; oz <= 4; oz++) for (int ox = -4; ox <= 4; ox++) mean += Hv(x + ox, z + oz);
+						const float curv = hv[i] - mean / 81.0f;
 						// the soil: its patch (ranked), thinner on steep and convex ground
 						float soil = soilRank(soilN[i]);
 						soil *= 1.0f - smooth(12.0f, 35.0f, slope);
@@ -1302,7 +1344,7 @@ namespace {
 						landS.push_back(s);
 					}
 				const float landHa = landS.size() * 25.0f / 10000.0f;
-				const float km2 = pw * ph / 1e6f;
+				const float km2 = areas.empty() && notAreas.empty() ? pw * ph / 1e6f : areaVertices * 25.0f / 1e6f;
 				budget = (int)(perKm2 * km2);
 				// the cover the budget allows at the rule's density (85 % of the cells fill)
 				const float coverEff = std::min(cover, landHa > 0 ? budget / (density * 0.85f * landHa) : cover);
@@ -1344,9 +1386,10 @@ namespace {
 					{ "coverMade", landS.empty() ? 0.0 : std::lround(forested * 1000.0 / landS.size()) / 1000.0 }, { "budget", budget },
 					{ "patches", patches }, { "largestPatchHa", std::lround(largest * 25 / 1000.0) / 10.0 } };
 			}
-			int n = 0;
+			int n = 0, refusedHere = 0, fellBack = 0;
 			double moistSum = 0;
-			auto place = [&](float x, float z, uint32_t h) {
+			// (forced: this object, not one of the rule's; yawSet: its turn, not a random one; for "along")
+			auto place = [&](float x, float z, uint32_t h, const std::pair<std::string, std::vector<std::string>>* forced = nullptr, float yawSet = NAN) {
 				bool high = false;
 				if (!objectsHigh.empty()) {
 					float share, standAmp = 0.66f;
@@ -1365,26 +1408,79 @@ namespace {
 					high = ScatterUnit(ScatterHash(h, 17, 17, 17)) < std::clamp(share + stand, 0.0f, 1.0f);
 				}
 				const auto& list = high ? objectsHigh : objects;
-				const auto& [bp, sub] = list[h % list.size()];
+				const auto& picked = forced ? *forced : list[h % list.size()];
+				std::string bp = picked.first;
+				std::vector<std::string> sub = picked.second;
 				uint32_t oid;
 				if (!reuse.empty()) { oid = reuse.front(); reuse.erase(reuse.begin()); }
 				else oid = next++;
-				const float yaw = ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f;
+				// "yawGrid" (degrees, step 17.9): turns in steps of it from "yawBase", a city's buildings
+				// on its streets' lines instead of every way
+				float yaw = std::isnan(yawSet) ? ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f : yawSet;
+				// "along": the line's turn plus the piece's own: "yawOffsets" {blueprint: degrees}, else
+				// "yawOffset" (90). Both the ruined and the standing wall run along their own x, so 90 for
+				// both: with 0 the standing pieces had stood across their line, a row of separate blocks
+				// ("Walls are built all with the same direction instead of a continuous wall", the user's
+				// play test 7 of 17.9)
+				auto alongTurn = [&](const std::string& name) {
+					const json& per = r.value("yawOffsets", json::object());
+					const float deg = per.is_object() && per.contains(name) && per[name].is_number() ? per[name].get<float>() : r.value("yawOffset", 90.0f);
+					return deg * 3.14159265f / 180;
+				};
+				const bool alongPiece = !std::isnan(yawSet) && r.contains("along");
+				if (alongPiece)
+					yaw = yawSet + alongTurn(bp);
+				if (std::isnan(yawSet) && r.value("yawGrid", 0.0f) > 0) {
+					const float grid = r.value("yawGrid", 90.0f) * 3.14159265f / 180;
+					yaw = r.value("yawBase", 0.0f) * 3.14159265f / 180 + grid * std::floor(ScatterUnit(ScatterHash(h, 3, 3, 3)) * 6.283f / grid);
+				}
 				const float y = terrain.getHeight(x, z);
-				block.push_back("\t\tCONTAINER " + std::to_string(oid) + " \"" + bp + "\" \n");
+				// the object's class: a container (trees, deposits), else a prop (a fallen city's ruined
+				// buildings, step 17.9), else a building of the Neutral Player (the Ruins); a rule's
+				// "class" (container, prop, building) names it
+				const GameObjBlueprint* b = nullptr;
+				const char* cls = "CONTAINER";
+				if (ps) {
+					const std::string want = r.value("class", "");
+					const std::pair<int, const char*> kinds[] = { { Tags::GAMEOBJCLASS_CONTAINER, "CONTAINER" }, { Tags::GAMEOBJCLASS_PROP, "PROP" },
+						{ Tags::GAMEOBJCLASS_BUILDING, "BUILDING" } };
+					for (const auto& [k, name] : kinds) {
+						std::string lower = name;
+						std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+						if (!want.empty() && want != lower) continue;
+						if ((b = ps->gameSet->findBlueprint(k, bp))) { cls = name; break; }
+					}
+					// a building where the server's rules refuse it (its ground, its slope, taken
+					// tiles): the rule's "fallback" (a prop: a standing wall piece's ruin) or none.
+					// Standing wall pieces on the city's tracks had failed the placement check, the
+					// user's play test 4 of 17.9
+					if (b && cls == std::string("BUILDING")) {
+						const StampdownPlan plan = StampdownPlan::getStampdownPlan(ps, neutralObj, b, Vector3(x, terrain.getHeight(x, z), z), Vector3(0, yaw, 0));
+						if (plan.status != StampdownPlan::Status::Valid) {
+							const std::string fb = r.value("fallback", "");
+							const GameObjBlueprint* fbb = fb.empty() ? nullptr : ps->gameSet->findBlueprint(Tags::GAMEOBJCLASS_PROP, fb);
+							if (!fbb) { refusedHere++; return; }
+							b = fbb, cls = "PROP", bp = fb, sub.clear();
+							if (alongPiece)
+								yaw = yawSet + alongTurn(bp);
+							fellBack++;
+						}
+					}
+				}
+				block.push_back("\t\t" + std::string(cls) + " " + std::to_string(oid) + " \"" + bp + "\" \n");
 				block.push_back("\t\t\tPOSITION " + Num(x) + " " + Num(y) + " " + Num(z) + " \n");
 				block.push_back("\t\t\tORIENTATION 0.00 " + Num(yaw) + " 0.00 \n");
 				if (!sub.empty())
 					block.push_back("\t\t\tSUBTYPE \"" + sub[(h >> 12) % sub.size()] + "\" \n");
-				block.push_back("\t\tEND_CONTAINER \n");
+				block.push_back("\t\tEND_" + std::string(cls) + " \n");
 				block.push_back("\n");
 				auth.objects[oid] = rule;
 				auth.positions[oid] = { x, z };
 				if (ps) {
-					if (const GameObjBlueprint* b = ps->gameSet->findBlueprint(Tags::GAMEOBJCLASS_CONTAINER, bp))
+					if (b)
 						ps->add(oid, b, neutralObj, Vector3(x, y, z), Vector3(0, yaw, 0));
 					else if (unknownBp.insert(bp).second)
-						warnings.push_back(rule + ": the game set has no container \"" + bp + "\" (written as asked)");
+						warnings.push_back(rule + ": the game set has no container, prop or building \"" + bp + "\" (written as a container)");
 				}
 				if (byMoisture) moistSum += moistureAt(x, z);
 				if (byHabitat) {
@@ -1399,7 +1495,84 @@ namespace {
 				for (auto& [bx, bz] : bases) if ((x - bx) * (x - bx) + (z - bz) * (z - bz) < away * away) return true;
 				return false;
 			};
-			if (r.contains("on") || byMoisture || byHabitat || !densityMask.empty()) {
+			if (r.contains("along") && r["along"].is_object()) {
+				// "along" (step 17.9): pieces laid in a row along a line, each turned to it: a fallen
+				// city's broken walls. {"line": [[x, z], ...], "closed": false}; "spacing" m between
+				// pieces (10), "gaps" the share of them fallen (0), "corners": objects at the line's
+				// points (towers), "yawOffset" degrees (the pieces' own turn against the line), maxSlopeDeg
+				const json& aj = r["along"];
+				std::vector<std::pair<float, float>> P;
+				for (const json& p : aj.value("line", json::array()))
+					if (p.is_array() && p.size() >= 2 && p[0].is_number() && p[1].is_number()) P.push_back({ p[0].get<float>(), p[1].get<float>() });
+				if (aj.value("closed", false) && P.size() >= 3) P.push_back(P.front());
+				if (P.size() < 2) { warnings.push_back(rule + ": along: a \"line\" of two points or more"); continue; }
+				const auto corners = readObjects("corners");
+				// "axisAligned" (on by default when a piece is a wall): the game's walls stand only
+				// along x or z (the user's play test 5 of 17.9, 2026-11-29: "since the engine does
+				// not support it - dont build diagonal walls!"; diagonal pieces had stood as a comb of
+				// lone blocks). The points go onto the tile grid's corners, and a slanted leg
+				// becomes two straight ones with a corner between them: for a closed line the one
+				// farther from its middle (the ring keeps its outside), else along x first.
+				bool wallish = false;
+				for (const json& o : r.value("objects", json::array()))
+					wallish = wallish || (o.is_string() && o.get<std::string>().find("Wall") != std::string::npos);
+				if (r.value("axisAligned", wallish)) {
+					for (auto& p : P)
+						p = { std::round(p.first / 5.0f) * 5.0f, std::round(p.second / 5.0f) * 5.0f };
+					float mx = 0, mz = 0;
+					for (const auto& p : P) { mx += p.first; mz += p.second; }
+					mx /= P.size(); mz /= P.size();
+					const bool closed = aj.value("closed", false);
+					auto far2 = [&](const std::pair<float, float>& q) { return (q.first - mx) * (q.first - mx) + (q.second - mz) * (q.second - mz); };
+					std::vector<std::pair<float, float>> Q = { P.front() };
+					for (size_t k = 1; k < P.size(); k++) {
+						const auto a = Q.back(), b = P[k];
+						if (a.first != b.first && a.second != b.second) {
+							const std::pair<float, float> k1 = { b.first, a.second }, k2 = { a.first, b.second };
+							Q.push_back(!closed || far2(k1) >= far2(k2) ? k1 : k2);
+						}
+						if (b != Q.back())
+							Q.push_back(b);
+					}
+					P = Q;
+				}
+				// (a wall piece is a tile, 5 m long: at the default spacing the pieces meet end to end,
+				// spread evenly between the corners; "breach" pieces fall together, so "gaps" makes
+				// breaches in a standing wall, not a row of lone blocks: the user's play test 4 of 17.9)
+				const float spacing = std::max(2.0f, r.value("spacing", 5.0f)), gaps = std::clamp(r.value("gaps", 0.0f), 0.0f, 0.95f);
+				const int breach = std::max(1, r.value("breach", 3));
+				int breachLeft = 0;
+				const float maxSlope = r.value("maxSlopeDeg", 25.0f); // (the pieces' own turn: place's alongTurn)
+				const float clear = corners.empty() ? spacing * 0.5f : std::max(spacing * 0.5f, r.value("cornerClearM", 6.0f));
+				uint32_t h = rs;
+				int pieces = 0, fallen = 0, cornersMade = 0;
+				for (size_t k = 0; k + 1 < P.size(); k++) {
+					const float ax = P[k].first, az = P[k].second, dx = P[k + 1].first - ax, dz = P[k + 1].second - az;
+					const float len = std::sqrt(dx * dx + dz * dz);
+					if (len < 1) continue;
+					const float yaw = dm::atan2(dx, dz);
+					h = ScatterHash(h, (uint32_t)k, 41, 7);
+					if (!corners.empty() && ok(ax, az, maxSlope)) { place(ax, az, h, &corners[h % corners.size()], yaw); cornersMade++; }
+					const float run = len - 2 * clear;
+					const int n = run < spacing * 0.5f ? 0 : std::max(1, (int)std::lround(run / spacing));
+					const float step = n > 0 ? run / n : spacing;
+					for (int i = 0; i < n; i++) {
+						const float t = clear + step * (i + 0.5f);
+						h = ScatterHash(h, (uint32_t)(t * 10), 43, 9);
+						// a breach starts with the chance that keeps the fallen share near "gaps"
+						if (breachLeft == 0 && ScatterUnit(h) < gaps / (breach * (1 - gaps) + gaps))
+							breachLeft = 1 + (int)(ScatterUnit(ScatterHash(h, 5, 5, 5)) * (2 * breach - 1));
+						if (breachLeft > 0) { breachLeft--; fallen++; continue; }
+						const float x = ax + dx / len * t, z = az + dz / len * t;
+						if (!ok(x, z, maxSlope)) { fallen++; continue; }
+						place(x, z, h, nullptr, yaw);
+						pieces++;
+					}
+				}
+				if (fallen || cornersMade || pieces) printf("Scatter %s: %d pieces along, %d corners, %d fallen, %d ruined where the ground refused a standing one, %d left out\n",
+					rule.c_str(), pieces, cornersMade, fallen, fellBack, refusedHere);
+			}
+			else if (r.contains("on") || byMoisture || byHabitat || !densityMask.empty()) {
 				// by ground: the groups of the materials (or the groups) named, a transition counting
 				// half; without "on" any ground. The density times the moisture's ramp and the mask
 				std::set<std::string> groups;
@@ -1547,10 +1720,19 @@ namespace {
 						}
 					nearBases[id] = per;
 				}
+				// over the map, or within the rule's areas (their bounds, each in turn)
 				for (int gI = 0, tries = 0; gI < count && tries < count * 60; tries++) {
 					h = ScatterHash(rs, (uint32_t)tries, 31, 31);
-					const float cx = 30 + ScatterUnit(h) * (pw - 60), cz = 30 + ScatterUnit(ScatterHash(h, 6, 6, 6)) * (ph - 60);
-					if (nearBase(cx, cz) || !ok(cx, cz, maxSlope) || !free(cx, cz, spread + 30)) continue;
+					float bx0 = 30, bz0 = 30, bx1 = pw - 30, bz1 = ph - 30;
+					if (!areas.empty()) {
+						areas[tries % areas.size()].bounds(bx0, bz0, bx1, bz1);
+						bx0 = std::max(bx0, 30.0f), bz0 = std::max(bz0, 30.0f), bx1 = std::min(bx1, pw - 30), bz1 = std::min(bz1, ph - 30);
+						if (bx1 <= bx0 || bz1 <= bz0) continue;
+					}
+					const float cx = bx0 + ScatterUnit(h) * (bx1 - bx0), cz = bz0 + ScatterUnit(ScatterHash(h, 6, 6, 6)) * (bz1 - bz0);
+					// "gap" (m): the room a group needs round it, from the nearest object (spread + 30 by
+					// default: deposits far apart; a city's ruins packed close, step 17.9)
+					if (nearBase(cx, cz) || !ok(cx, cz, maxSlope) || !free(cx, cz, r.value("gap", spread + 30))) continue;
 					if (groupAt(cx, cz) > 0) gI++;
 				}
 			}
@@ -1674,18 +1856,35 @@ namespace {
 				site.pos = Vector3(px, terrain.getHeight(px, pz), pz);
 				site.plan = StampdownPlan::getStampdownPlan(&ps, player, cbp, site.pos, site.ori);
 			}
-			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs);
+			CommonGameObject* centre = MapObjects::PutBuilding(ps, player, cbp, site, takeId, madeObjs, true);
 			const float cx = centre->position.x, cz = centre->position.z;
 			pj["centre"] = { { "blueprint", p.base }, { "at", { cx, cz } }, { "movedM", std::lround(dm::hypot(cx - px, cz - pz) * 10) / 10.0 },
 				{ "quarter", (int)std::lround(centre->orientation.y / 1.5707964f) % 4 }, { "passed", site.found } };
 			// the door's side (the model's +z turned: (-sin y, cos y)) and the half size
-			const float dx = -dm::sin(centre->orientation.y), dz = dm::cos(centre->orientation.y);
+			float dx = -dm::sin(centre->orientation.y), dz = -dm::cos(centre->orientation.y); // (behind: the gate's side, play test 17)
 			float half = 7.5f;
 			if (cbp->footprint && !cbp->footprint->tiles.empty()) {
 				int x0 = 1 << 20, x1 = -(1 << 20), z0 = 1 << 20, z1 = -(1 << 20);
 				for (const auto& to : cbp->footprint->tiles)
 					x0 = std::min(x0, to.offsetX), x1 = std::max(x1, to.offsetX), z0 = std::min(z0, to.offsetZ), z1 = std::max(z1, to.offsetZ);
 				half = std::max(x1 - x0 + 1, z1 - z0 + 1) * 2.5f;
+			}
+			// the way out: toward the ring's gatehouse, the peasants standing outside it (they had
+			// stood inside the ring's far side until the user's play test 17: "Door is now on the
+			// right side, but peasants spawn on the wrong side still")
+			{
+				const CommonGameObject* gate = nullptr;
+				float gateD = 60.0f;
+				for (const CommonGameObject* o : madeObjs)
+					if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && o->blueprint->buildingType == Tags::BUILDINGTYPE_GATEHOUSE) {
+						const float d = dm::hypot(o->position.x - cx, o->position.z - cz);
+						if (d < gateD) gateD = d, gate = o;
+					}
+				if (gate && gateD > 1.0f) {
+					dx = (gate->position.x - cx) / gateD, dz = (gate->position.z - cz) / gateD;
+					half = gateD + 2.5f;
+				}
+				pj["peasantsOutOfGate"] = gate != nullptr;
 			}
 			// the peasants' place before the door: kept free of the base's buildings
 			std::vector<uint8_t> keep((size_t)ptw * pth, 0);
@@ -1734,7 +1933,7 @@ namespace {
 							+ " passes the server's rules (the first refusal: " + MapObjects::StatusName(s2.firstRefusal) + ", " + std::to_string(s2.tried) + " tried)");
 						continue;
 					}
-					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs);
+					const CommonGameObject* b = MapObjects::PutBuilding(ps, player, bp, s2, takeId, madeObjs, true);
 					placedJ.push_back({ { "blueprint", name }, { "id", b->id }, { "at", { b->position.x, b->position.z } },
 						{ "fromCentreM", std::lround(dm::hypot(b->position.x - cx, b->position.z - cz)) } });
 					placedN++;
@@ -1791,6 +1990,14 @@ namespace {
 			SetStartCamera(lines, auth.players[i], Vector3(cx, terrain.getHeight(cx, cz) + 45.0f, cz + 70.0f), -0.67f, 3.15f);
 			basesAt.push_back({ cx, cz });
 			pj["buildings"] = placedJ;
+			{
+				int wallPieces = 0, gates = 0;
+				for (const CommonGameObject* o : madeObjs)
+					if (o->parent && o->parent->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY && o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING
+						&& (o->blueprint->name.find("Stockade") != std::string::npos || o->blueprint->name.find("Wall") != std::string::npos))
+						(o->blueprint->buildingType == Tags::BUILDINGTYPE_GATEHOUSE ? gates : wallPieces)++;
+				pj["walls"] = { { "pieces", wallPieces }, { "gatehouses", gates } };
+			}
 			pj["asked"] = asked;
 			pj["placed"] = placedN;
 			pj["peasants"] = peasantsPlaced;
@@ -3160,8 +3367,10 @@ bool SetClimate(const fs::path& folder, int cls)
 		return false;
 	if (!j.contains("environment") || !j["environment"].is_object())
 		j["environment"] = json::object();
-	// (classic: the key gone, as a map without a climate)
-	if (cls == CLIMATE_CLASSIC || cls < 0)
+	// (classic written out: a map folder without the key is worked out from its latitude and tiles
+	// since 3bcb566, so a classic map saved without it had come back as "auto"; the key gone only
+	// for none, -1)
+	if (cls < 0)
 		j["environment"].erase("climate");
 	else
 		j["environment"]["climate"] = ClimateKey(cls);

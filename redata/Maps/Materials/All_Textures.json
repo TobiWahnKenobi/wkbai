@@ -751,7 +751,7 @@
      "material": "river bed",
      "river": [
       null,
-      1.8
+      1.0
      ],
      "keepThin": true
     },
@@ -901,7 +901,7 @@
      "material": "river bed",
      "river": [
       null,
-      1.8
+      1.0
      ],
      "keepThin": true
     },
@@ -1045,7 +1045,7 @@
      "material": "river bed",
      "river": [
       null,
-      1.8
+      1.0
      ],
      "keepThin": true
     },

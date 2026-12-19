@@ -19,11 +19,15 @@ struct BitReader
 {
 	uint8_t *bytepos;
 	unsigned int bitpos;
+	// the data's end (nullptr: none): past it reads 0 and sets overrun (a damaged file's counts)
+	const uint8_t* end = nullptr;
+	bool overrun = false;
 
 	int readbit()
 	{
 		int a;
 		if(bitpos >= 8) {bitpos = 0; bytepos++;}
+		if (end && bytepos >= end) { overrun = true; bitpos++; return 0; }
 		a = ((*bytepos) & (1<<bitpos))?1:0;
 		bitpos++;
 		return a;
@@ -36,7 +40,7 @@ struct BitReader
 		return a;
 	}
 
-	BitReader(void *data) : bytepos((uint8_t*)data), bitpos(0) {}
+	BitReader(void *data, const void* end = nullptr) : bytepos((uint8_t*)data), bitpos(0), end((const uint8_t*)end) {}
 };
 
 struct TerrainTexture;
@@ -121,6 +125,14 @@ struct Terrain
 	{
 		return heightSteps(z * (width + 1) + x) * scale;
 	}
+	// The heights the terrain is drawn with where it is tessellated (getSmoothHeight, the
+	// renderer's height texture): the vertices, smoothed along the water's banks by the renderer
+	// (SmoothDrawnBanks), only to be drawn; the game's own stay getVertex. Empty: as they are.
+	mutable std::vector<float> drawnVertices;
+	inline float getDrawnVertex(int x, int z) const
+	{
+		return drawnVertices.size() == (size_t)(width + 1) * (height + 1) ? drawnVertices[(size_t)z * (width + 1) + x] : getVertex(x, z);
+	}
 	// a vertex's height in steps, with its fraction (wkbai maps: finer than the BCM's whole steps)
 	inline float heightSteps(int i) const
 	{
@@ -142,7 +154,7 @@ struct Terrain
 
 	float getHeight(float x, float z) const;
 	// the smooth surface the tessellated terrain is drawn with: a Catmull-Rom spline through the
-	// vertex heights (exact at the vertices), as the terrain renderer's SmoothHeight; with
+	// drawn vertex heights (getDrawnVertex; exact at them), as the terrain renderer's SmoothHeight; with
 	// adaptiveDiagonals, drawn towards the tiles' flat triangles where a tile has a corner cut
 	// (cornerCutWeight)
 	float getSmoothHeight(float x, float z) const;
@@ -265,6 +277,10 @@ struct Terrain
 	// lake's flood stops where a river's surface drops below its level (floodfillWater).
 	static constexpr float NO_SLOPED_SURFACE = -1e30f;
 	std::vector<float> slopedSurface;
+	// per vertex: how far slopedSurface was lowered there to the ground beyond a course's reach
+	// (a stream along a hillside: its corners down the slope; for drawing only, the water fades out
+	// toward them)
+	std::vector<float> slopedCut;
 	void applySlopedWater();
 	// the sloped courses' surface (slopedSurface) and per tile within them its level (the mean of
 	// its corners; NO_SLOPED_SURFACE outside) and the course's half width; toLakes: the courses

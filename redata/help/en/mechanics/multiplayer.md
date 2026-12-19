@@ -17,7 +17,7 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 - **Up to 8 players**, humans and AI Generals together.
 - **Each player commands only their own side:** a guest can't order, delete or build with another player's units and buildings.
 - **The host saves** (and the guests when the host leaves). Loading a saved multiplayer game opens its lobby: each saved player is taken by the guest of the same name, or given out by the host; players nobody takes are played by AI Generals.
-- **The host's AI Generals:** the Generals the host made in the [AI General Editor](help:ui/frontend/generaleditor) are sent to every guest for the game (the guest's own files stay as they are). A saved game keeps them, so a loaded game plays with the Generals it started with, even on a computer that doesn't have them.
+- **The host's AI Generals:** the Generals the host made in the [AI General Editor](help:ui/frontend/generaleditor) are sent to every guest for the game (the guest's own files stay as they are). A saved game keeps them, so a loaded game plays with the Generals it started with, even on a computer that doesn't have them. A General's file over 4 MB (an edited one is a few kB) isn't sent; the host's log names it, and the guests play their own.
 - **Cheat mode** is never available with guests.
 
 ## Before the start

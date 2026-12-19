@@ -32,6 +32,19 @@ struct RenderSettings {
 
 	// Colour grading of the 3D scene (not the HUD)
 	float exposure = 1.0f, brightness = 0.0f, contrast = 1.0f, saturation = 1.0f;
+	// The HDR look for SDR screens ("hdrLook"): a filmic curve (toe, contrast, a shoulder to
+	// white, the highlights desaturated towards white) on the brightest channel, keeping the hue,
+	// instead of each channel clipped alone (the renderers' LookColour/LookCurve); by day (the sun
+	// over 10 to 20 degrees) the physical sky's blue kept deep (SkyTone), vibrance in the
+	// composite, and the eye's
+	// adaptation ("eyeAdaptation"): the exposure follows the frame's mean brightness over a second
+	// or two, within 0.85 to 1.15. Dawn, dusk and the night keep their approved look (the physical
+	// sky's own adaptation, AtmExposure, and the night's grade).
+	// vibrance ("vibrance", 0 none to 1): weak colours raised more than strong ones.
+	// filmicContrast ("filmicContrast", 0 none to 2): the HDR look's filmic curve's contrast in
+	// bright daylight (1: slope 1.4 about mid-grey; less under cloud and none at night)
+	bool hdrLook = true, eyeAdaptation = true;
+	float vibrance = 0.35f, filmicContrast = 1.0f;
 
 	// The original's sky, shadows and model lighting
 	bool sky = true, cloudShadows = true, staticShadows = true;
@@ -74,8 +87,15 @@ struct RenderSettings {
 	int weatherEffects = 2;
 	// the lying snow's look: 0 Low (the first: one white in patches), 1 Medium (softer patches
 	// that keep their cover out over the near and far land, bluer where thin), 2 High (and the
-	// sun glinting in its crystals)
+	// sun glinting in its crystals), 3 Ultra (and on the models by their surfaces' relief: on the
+	// bricks' and stones' tops, the bark's ridges, the hollows filling as it deepens; the
+	// normal and height maps sampled once more and the albedo four times on the models)
 	int snowQuality = 1;
+	// the wet look in and after rain (Environment::wetness, which rises with the rain and dries
+	// afterwards): 0 Off (the wet ground and models only darker, as before), 1 Low (and glossy:
+	// the ground, the models and the grass blades mirror the sky and the sun), 2 High (and
+	// puddles on the flatter ground, the rain's drops ringing in them)
+	int wetSurfaces = 2;
 	// Extend map's far land kept on disk (FarLandCache.h; the user folder's farlandcache): made
 	// again only when the map, the generator or a setting that changes it changed; at most this
 	// many MB (every quality setting of the maps played, least recently used dropped first)
@@ -120,6 +140,11 @@ struct RenderSettings {
 	// bends from its foot downwind, swinging; a few instructions a vertex of the trees only),
 	// 2 Sway and leaves (also the crowns' twigs and leaves fluttering, faster in the gusts)
 	int windTrees = 2;
+	// the subsurface light: the sun's light through the leaves (a leaf lit from behind glows
+	// yellow-green, brightest looking towards the sun through the crown) and in skin (the light
+	// wrapping softly and warm round the form, ears glowing red against it; the materials marked
+	// as skin); a few instructions a leaf or skin pixel
+	bool leafScattering = true;
 	// the grass in the wind (Wind.h): 0 Off (still), 1 Waves (it leans downwind in waves of gusts
 	// running with the air), 2 Field (the wind near the ground: calmer in the lee of hills, woods
 	// and buildings, faster on crests, gust cells drifting with the air, its way swirling, the
@@ -219,6 +244,14 @@ struct RenderSettings {
 	// Ultra's lights from the emissive maps (windows, fires, lamps): their strength (0-3), on top
 	// of dynamicGIStrength
 	float emissiveLightStrength = 1.0f;
+	// how far the night's lights reach from the point the camera looks at (100-600 units): the
+	// windows', lamps' and torches' light (Ultra's emitter lights, the window pools, the
+	// buildings' night lights) at full strength out to 70% of it, faded out at it
+	float nightLightDistance = 240.0f;
+	// the air's fog (AirFog.h): the haze, the rain's and snow's veil and the fog weather by their
+	// extinction through height layers, following the weather, the humidity, the season (wkbai's
+	// weather on); off: the original's linear fog, nearer in bad weather, as before
+	bool airFog = true;
 	// dynamic clouds (enhanced renderers on Diligent): 0 the original's (sky_shadow_map.pcx
 	// scrolling over the ground), 1 a cloud field drifting with the wind whose shadows follow the
 	// sun, 2 with light shafts through the air between the shadows, 3 with the clouds themselves

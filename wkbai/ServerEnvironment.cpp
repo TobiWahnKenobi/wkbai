@@ -172,12 +172,15 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 	for (const Wildfire& f : fires)
 		if ((f.pos - at).sqlen2xz() < 4.0f * 4.0f)
 			return false;
-	if (fuelAt(server, at) < 0.3f)
+	const float fuel = fuelAt(server, at);
+	if (fuel < 0.3f)
 		return false;
 	Wildfire f;
 	f.pos = Vector3(at.x, server.terrain->getHeight(at.x, at.z), at.z);
 	f.born = state.time;
-	f.life = life;
+	// (under trees, up to 1.6 times as long: the burning trees go on burning a while, play test 17:
+	// "charred/burnt trees should burn a bit longer"; fuelAt counts a quarter more a tree, up to 2)
+	f.life = life * (1.0f + 0.6f * std::clamp(fuel - 1.0f, 0.0f, 1.0f));
 	f.gen = gen;
 	burnt.insert(tile);
 	charTrees(server, f.pos);
@@ -293,24 +296,62 @@ void ServerEnvironment::updateFires(Server& server)
 	std::vector<std::pair<Vector3, float>> spreadTo; // where, the generation
 	std::vector<std::pair<SrvGORef, float>> hurt;
 	std::set<uint32_t> buildingsDone;
+	// the weather putting the fires out, slowly: rain, snow falling and lying, and the cold make
+	// them burn out sooner, as the weather comes on (its values rise over time: the oldest patches
+	// go first), and damp air (the ground's wetness, fog, cloud, rain, snow) holds back their
+	// spreading. Both from the weather as it is now: nothing kept, the same on every machine and
+	// after a snapshot. (The user's play test 17: "Rain should slowly put out fires (as would snow
+	// and cold). In humid air fire would also not spread as rapidly." It had been a step: a
+	// patch's life cut to 0.4 above 0.3 of rain.)
+	const float cold = std::clamp((5.0f - state.temperatureC) / 15.0f, 0.0f, 1.0f);
+	const float douse = 1.0f + 1.5f * state.rain + 1.0f * state.snowfall + 0.8f * state.snowCover + 0.8f * cold;
+	const float dryAir = std::clamp(1.0f - 0.6f * state.wetness - 0.5f * state.fog - 0.2f * state.cloudCover - 0.8f * state.rain - 0.5f * state.snowfall, 0.1f, 1.0f);
 	for (size_t i = 0; i < fires.size();) {
 		Wildfire& f = fires[i];
 		const float age = state.time - f.born;
-		if (age > f.life * (state.rain > 0.3f ? 0.4f : 1.0f) / (1.0f + 0.4f * w)) {
+		if (age * douse > f.life / (1.0f + 0.4f * w)) {
 			if (ServerGameObject* v = f.visual.get())
 				server.deleteObject(v);
 			fires.erase(fires.begin() + i);
 			continue;
 		}
 		// to the land around: much in the heat, a little once it is over
-		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w);
+		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w) * dryAir;
 		const int reach = (int)(12.0f * std::max(risk, 0.3f) * (1.0f + 0.5f * w));
 		if (f.gen < reach && Rand01() < spread) {
 			const float a = spreadAngle(), d = 5.0f + 4.0f * Rand01() + 3.0f * w;
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
+		// from a burning tree to the trees near it, in the heat and dry (no rain): the crowns catch
+		// one another 6-14 m off, the more trees burn there the likelier (the user's play test 17:
+		// "when a tree burns and it is hot and not raining there is a higher chance for nearby trees
+		// to burn as well"). The trees in the tiles around in their order there (no new state: the
+		// same on every machine and after a snapshot)
+		if (risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
+			auto isTree = [](const ServerGameObject* o) {
+				return ContainsCI(o->blueprint->name, "tree") && !ContainsCI(o->blueprint->name, "bird");
+			};
+			const int fx = (int)(f.pos.x / 5.0f), fz = (int)(f.pos.z / 5.0f);
+			int burningHere = 0;
+			std::vector<Vector3> near;
+			for (int dz = -3; dz <= 3; dz++)
+				for (int dx = -3; dx <= 3; dx++) {
+					if (fx + dx < 0 || fz + dz < 0 || fx + dx >= tw || fz + dz >= th)
+						continue;
+					for (const auto& ref : server.tiles[(fz + dz) * tw + fx + dx].objList)
+						if (const ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && isTree(o)) {
+							const float d2 = (o->position - f.pos).sqlen2xz();
+							if (d2 < 6.0f * 6.0f) burningHere++;
+							else if (d2 < 14.0f * 14.0f) near.push_back(o->position);
+						}
+				}
+			if (burningHere > 0 && !near.empty() && Rand01() < 0.12f * risk * (1.0f + w) * dryAir * std::min(burningHere, 4) / 4.0f) {
+				const size_t pick = std::min(near.size() - 1, (size_t)(Rand01() * near.size()));
+				spreadTo.push_back({ near[pick], (float)(f.gen + 1) });
+			}
+		}
 		// embers carried 12-30 m downwind (a strong wind and more)
-		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f)) {
+		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
 			const float a = downwind + (Rand01() - 0.5f) * 0.6f, d = 12.0f + 7.0f * w * Rand01();
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
@@ -499,7 +540,7 @@ ServerEnvironment::CurrentAt ServerEnvironment::currentAtTile(int ti) const
 	const bool flood = rise >= FLOOD_RISE;
 	if (f.water) {
 		c.water = true;
-		c.metres = f.depth * 0.02f + std::max(rise, 0.0f);
+		c.metres = f.depth * 0.02f + std::max(rise, 0.0f) * (ti < (int)riseScale.size() ? riseScale[ti] : 1.0f);
 		// (the tide's water lower: Tide.h; a flat the ebb has left is no water)
 		if (const Terrain* t = Server::instance ? Server::instance->terrain : nullptr; t && t->tide && gridW > 0) {
 			c.metres += t->tideOffset(t->edge + ti % gridW, t->edge + ti / gridW);
@@ -512,7 +553,7 @@ ServerEnvironment::CurrentAt ServerEnvironment::currentAtTile(int ti) const
 		const int fi = ti < (int)floodIndex.size() ? floodIndex[ti] : -1;
 		if (fi < 0 || !flood)
 			return c;
-		c.metres = floodTiles[fi].water + rise - floodTiles[fi].ground;
+		c.metres = floodTiles[fi].water + rise * floodTiles[fi].scale - floodTiles[fi].ground;
 		if (c.metres <= 0.3f)
 			return c;
 		c.depth = DEPTH_FLOOD;
@@ -703,10 +744,21 @@ void ServerEnvironment::applyCurrents(Server& server)
 		const CurrentAt c = currentAtTile(ti);
 		if (c.depth == DEPTH_NONE || (c.drag <= 0.0f && c.harm <= 0.0f))
 			return;
+		// (on flooded land, the water where each stands: by the tile's middle, a unit swum ashore
+		// up the dry side of a shore tile had been dragged and hurt on, the user's flood play
+		// test of 17.9, 2026-12-02: "lose health even after they are back on shore walking")
+		const int fi = !c.water && ti < (int)floodIndex.size() ? floodIndex[ti] : -1;
 		for (const auto& ref : server.tiles[ti].objList)
 			if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && !(o->flags & CommonGameObject::fTerminated)
-				&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !o->blueprint->canWalkOnWater() && (hp < 0 || o->getItem(hp) > 0.0f))
-				inWater.emplace(o->id, std::make_pair(SrvGORef(o), c));
+				&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !o->blueprint->canWalkOnWater() && (hp < 0 || o->getItem(hp) > 0.0f)) {
+				CurrentAt here = c;
+				if (fi >= 0) {
+					here.metres = floodTiles[fi].water + state.waterRise * floodTiles[fi].scale - server.terrain->getHeight(o->position.x, o->position.z);
+					if (here.metres <= 0.3f)
+						continue;
+				}
+				inWater.emplace(o->id, std::make_pair(SrvGORef(o), here));
+			}
 	};
 	if (on) {
 		for (int ti : currentTiles)
@@ -1676,6 +1728,7 @@ float ServerEnvironment::waterTarget() const
 	}
 	else if (state.ice > 0.5f)
 		target = std::min(target, 0.0f);
+	target = std::min(target, FLOOD_MAX_RISE);
 	if (forceWaterRise > -999.0f)
 		target = forceWaterRise;
 	return target;
@@ -1684,7 +1737,7 @@ float ServerEnvironment::waterTarget() const
 bool ServerEnvironment::onDeepWater(const Vector3& p) const
 {
 	const int tx = (int)(p.x / 5.0f), tz = (int)(p.z / 5.0f);
-	return p.x >= 0 && p.z >= 0 && tx < gridW && tz < gridH && deepGrid[tz * gridW + tx];
+	return p.x >= 0 && p.z >= 0 && tx < gridW && tz < gridH && (size_t)tz * gridW + tx < deepGrid.size() && deepGrid[tz * gridW + tx];
 }
 
 float ServerEnvironment::floodDepthAt(const Vector3& p, float rise) const
@@ -1692,8 +1745,12 @@ float ServerEnvironment::floodDepthAt(const Vector3& p, float rise) const
 	const int tx = (int)(p.x / 5.0f), tz = (int)(p.z / 5.0f);
 	if (p.x < 0 || p.z < 0 || tx >= gridW || tz >= gridH)
 		return 0.0f;
+	// (none before the flood's tiles are found: the AI's weather look had read the empty index, a
+	// crash in heavy rain at the start of a game, 2026-12-05)
+	if ((size_t)tz * gridW + tx >= floodIndex.size())
+		return 0.0f;
 	const int i = floodIndex[tz * gridW + tx];
-	return i < 0 ? 0.0f : std::max(0.0f, floodTiles[i].water + rise - floodTiles[i].ground);
+	return i < 0 || i >= (int)floodTiles.size() ? 0.0f : std::max(0.0f, floodTiles[i].water + rise * floodTiles[i].scale - floodTiles[i].ground);
 }
 
 std::vector<Vector3> ServerEnvironment::firePositions() const
@@ -2396,9 +2453,16 @@ void ServerEnvironment::prepareFloods(Server& server)
 				}
 			}
 		}
+	{
+		const std::vector<float> all = FloodRiseScale(t);
+		riseScale.assign((size_t)w * h, 1.0f);
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++)
+				riseScale[(size_t)z * w + x] = all[(size_t)(z + (int)t->edge) * t->width + x + (int)t->edge];
+	}
 	for (const FloodLand& f : FindFloodLand(t)) {
 		floodIndex[f.z * w + f.x] = (int)floodTiles.size();
-		floodTiles.push_back({ f.z * w + f.x, f.water, f.ground });
+		floodTiles.push_back({ f.z * w + f.x, f.water, f.ground, f.riseScale });
 	}
 }
 
@@ -2446,7 +2510,7 @@ void ServerEnvironment::applyFloods(Server& server)
 		return;
 	static const std::vector<FloodTile> none;
 	for (const FloodTile& ft : state.waterRise < 0.1f ? none : floodTiles) {
-		const float depth = ft.water + state.waterRise - ft.ground;
+		const float depth = ft.water + state.waterRise * ft.scale - ft.ground;
 		if (depth <= 0.1f)
 			continue;
 		stats.floodedTiles++;
@@ -2462,14 +2526,18 @@ void ServerEnvironment::applyFloods(Server& server)
 		if (ServerGameObject* b = tile.building.getFrom<Server>(); b && !b->deleted && buildingsDone.insert(b->id).second)
 			hits.push_back({ b, 0.0015f * std::min(depth, 2.0f), nullptr });
 		// drowning: in more than 1 m of water, the undead in more than 0.5 m and twice as fast
+		// (the depth where each stands: at the tile's middle, a unit gone ashore up the dry side
+		// of a shore tile had drowned on, the user's flood play test of 17.9, 2026-12-02: "lose
+		// health even after they are back on shore walking")
 		if (depth > 0.5f && state.ice < 0.6f)
 			for (const auto& ref : tile.objList)
 				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER
 					&& !o->blueprint->canWalkOnWater() && waterHardiness(o->blueprint) != WATER_UNHARMED) {
+					const float here = ft.water + state.waterRise * ft.scale - server.terrain->getHeight(o->position.x, o->position.z);
 					const uint8_t k = kindOf(o->blueprint);
-					if (k == K_UNDEAD)
+					if (k == K_UNDEAD && here > 0.5f)
 						hits.push_back({ o, 0.1f, "drowned" });
-					else if (depth > 1.0f && (k == K_LIVING || k == K_MACHINE))
+					else if (here > 1.0f && (k == K_LIVING || k == K_MACHINE))
 						hits.push_back({ o, 0.05f, "drowned" });
 				}
 	}
@@ -2477,7 +2545,7 @@ void ServerEnvironment::applyFloods(Server& server)
 		simTraceCountdown = 30;
 		size_t withBuilding = 0, withObjects = 0;
 		for (const FloodTile& ft : floodTiles)
-			if (ft.water + state.waterRise - ft.ground > 0.1f) {
+			if (ft.water + state.waterRise * ft.scale - ft.ground > 0.1f) {
 				withBuilding += server.tiles[ft.tile].building.objid != 0;
 				withObjects += !server.tiles[ft.tile].objList.empty();
 			}
@@ -2592,7 +2660,8 @@ void ServerEnvironment::update(Server& server)
 	// weather's pull, eased towards (the day's mean); then the day's swing on it, straight from
 	// the clock (DiurnalShape: coldest just before sunrise, warmest at 14:30), not eased: the
 	// easing (up to 90 s) had damped and delayed it, with short days to almost nothing
-	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, 0.5f, settings.latitude);
+	// (the moon by the game's own month, as the tides and the client's sky: the night's sight by it)
+	const SunState sun = ComputeSun(state.dayFraction, state.yearFraction, settings.seasons, state.cloudCover, settings.moonAge(now), settings.latitude);
 	{
 		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
 		const float scale = SEVERITY_SCALE[std::clamp(state.severity, 0, 2)];
@@ -2738,7 +2807,13 @@ void ServerEnvironment::update(Server& server)
 
 	// sight and speed, in steps (each change restarts the moving units' walks)
 	{
-		const float night = settings.dayNight ? 0.45f + 0.55f * sun.daylight : 1.0f;
+		// the night's sight by the moon: its lit part, how high it stands (none while it is down)
+		// and how much of it the clouds let through; a moonless or overcast night 0.40 of the day's,
+		// a clear full moon high up 0.70 (it had been 0.45 whatever the moon, the user's play test
+		// 18 of 17.9, 2026-12-13: "Can we bind this to the moon phase and whether the moon is
+		// visible in the sky?"). Fog, rain and snow below cut it further, as by day.
+		const float moonSeen = sun.moonLight * (1.0f - 0.85f * state.cloudCover);
+		const float night = settings.dayNight ? sun.daylight + (1.0f - sun.daylight) * (0.40f + 0.30f * moonSeen) : 1.0f;
 		const float weather = (1.0f - 0.5f * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
 		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), 0.3f, 1.0f);
 		state.speedFactor = std::clamp(Quantize(1.0f - 0.25f * state.wetness - 0.35f * state.snowCover, 0.05f), 0.55f, 1.0f);
@@ -2842,10 +2917,15 @@ void ServerEnvironment::sendCharred(Server& server, NetLink* only)
 	bool reset = only != nullptr;
 	if (from >= charredOrder.size() && !reset)
 		return;
+	// (the packet's first byte: 1 all of them anew, 2 more of those or a saved game's, burned
+	// before; 0 new ones, burning now: the clients draw those burning, Client::treeBurnStart)
 	do {
-		const size_t n = std::min<size_t>(charredOrder.size() - from, 60);
+		size_t n = std::min<size_t>(charredOrder.size() - from, 60);
+		const bool old = only || from < charredOld;
+		if (!only && from < charredOld)
+			n = std::min(n, charredOld - from);
 		NetPacketWriter msg(NETCLIMSG_CHARRED_TREES);
-		msg.writeUint8(reset ? 1 : 0);
+		msg.writeUint8(reset ? 1 : old ? 2 : 0);
 		msg.writeUint8((uint8_t)n);
 		for (size_t i = 0; i < n; i++)
 			msg.writeUint32(charredOrder[from + i]);
@@ -2991,6 +3071,7 @@ void ServerEnvironment::loadText(const std::string& text)
 			while (l >> id)
 				if (charred.insert(id).second)
 					charredOrder.push_back(id);
+			charredOld = charredOrder.size();
 		}
 		else if (tag == "exposure") {
 			uint32_t id = 0;
@@ -3107,6 +3188,14 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		forceWeather = value >= 0.0f && value < WEATHER_COUNT ? (int)value : -1;
 		weatherEnds = 0.0f; // chosen again at the next update: the held one, or a new one
 	}
+	else if (name == "waterRise") { // (shots and tests: the rivers' level set at once, metres; below -999 back to the weather's)
+		forceWaterRise = value;
+		forceWaterRiseNow = value > -999.0f;
+	}
+	else if (name == "ice") // (shots and tests: the ice held, 0 to 1; below 0 back to the weather's)
+		forceIce = value;
+	else if (name == "snowCover") // (and the snow on the ground)
+		forceSnowCover = value;
 	else if (!settings.apply(name, value))
 		return;
 	// a season's severity set (the F9 panel): this year's too, not only from the next year on.

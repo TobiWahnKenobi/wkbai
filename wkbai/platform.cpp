@@ -208,7 +208,9 @@ namespace {
 	DWORD g_samplerThreadId = 0;
 	// the samples' frames (by the unwind tables; 128 deep: a script's tree nests deep)
 	constexpr int SAMPLER_FRAMES = 128;
+	std::atomic<unsigned> g_samplerTag{ 0 };
 }
+void SamplerTag(unsigned tag) { g_samplerTag = tag; }
 ScriptMarks g_scriptMarks;
 bool g_scriptMarksOn = false;
 bool ScriptMarksThisThread() { return GetCurrentThreadId() == g_samplerThreadId; }
@@ -237,6 +239,7 @@ void SamplerStart(bool scripts)
 			ScriptMarks::Entry marks[ScriptMarks::MAX];
 			int n = 0, m = 0;
 			const char* phase = nullptr;
+			const unsigned tag = g_samplerTag.load(std::memory_order_relaxed);
 			if (GetThreadContext(target, &c)) {
 				for (; n < SAMPLER_FRAMES && c.Rip; n++) {
 					frames[n] = c.Rip;
@@ -257,6 +260,7 @@ void SamplerStart(bool scripts)
 				SamplerSample s;
 				s.frames.assign(frames, frames + n);
 				s.phase = phase;
+				s.tag = tag;
 				s.marks.resize(m);
 				for (int i = 0; i < m; i++) s.marks[i] = { marks[i].p, marks[i].kind };
 				g_samples.push_back(std::move(s));
@@ -321,6 +325,57 @@ std::string SamplerStop(int top)
 	snprintf(head, sizeof(head), "%zu samples\n", g_samples.size());
 	return head + list(incl, "on the stack") + list(excl, "on top");
 }
+std::string SamplerSummary(unsigned tag, int top)
+{
+	if (g_samplerRun)
+		return {};
+	HANDLE process = GetCurrentProcess();
+	static bool symbols = false;
+	if (!symbols) {
+		SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
+		SymInitialize(process, nullptr, TRUE);
+		symbols = true;
+	}
+	static std::map<DWORD64, std::string> names;
+	auto nameOf = [&](DWORD64 a) -> const std::string& {
+		auto it = names.find(a);
+		if (it != names.end()) return it->second;
+		char buf[sizeof(SYMBOL_INFO) + 512] = {};
+		SYMBOL_INFO* sym = (SYMBOL_INFO*)buf;
+		sym->SizeOfStruct = sizeof(SYMBOL_INFO);
+		sym->MaxNameLen = 511;
+		DWORD64 disp = 0;
+		std::string n = SymFromAddr(process, a, &disp, sym) ? std::string(sym->Name) : "?";
+		return names[a] = n;
+	};
+	std::map<std::string, int> incl, excl, phases;
+	int count = 0;
+	for (const auto& sample : g_samples) {
+		if (sample.tag != tag)
+			continue;
+		count++;
+		phases[sample.phase ? sample.phase : "?"]++;
+		std::vector<const std::string*> seen;
+		for (size_t i = 0; i < sample.frames.size(); i++) {
+			const std::string& n = nameOf(sample.frames[i]);
+			if (i == 0) excl[n]++;
+			if (std::find(seen.begin(), seen.end(), &n) == seen.end()) { seen.push_back(&n); incl[n]++; }
+		}
+	}
+	auto list = [&](std::map<std::string, int>& m, const char* title, int most) {
+		std::vector<std::pair<int, std::string>> v;
+		for (auto& [n, c] : m) v.emplace_back(c, n);
+		std::sort(v.rbegin(), v.rend());
+		std::string s = std::string(title) + ":";
+		char buf[600];
+		for (int i = 0; i < most && i < (int)v.size(); i++) {
+			snprintf(buf, sizeof(buf), " %.0f%% %s;", 100.0 * v[i].first / std::max(1, count), v[i].second.c_str());
+			s += buf;
+		}
+		return s;
+	};
+	return std::to_string(count) + " samples; " + list(phases, "phases", 6) + " " + list(incl, "on the stack", top) + " " + list(excl, "on top", 8);
+}
 #else
 ScriptMarks g_scriptMarks;
 bool g_scriptMarksOn = false;
@@ -330,6 +385,8 @@ const std::vector<SamplerSample>& SamplerSamples() { return g_samples; }
 void SamplerStart(bool) {}
 void SamplerHalt() {}
 std::string SamplerStop(int) { return {}; }
+void SamplerTag(unsigned) {}
+std::string SamplerSummary(unsigned, int) { return {}; }
 #endif
 
 // debugging: the functions on the stack, by the debugger's symbols (RelWithDebInfo's PDB): "f < g < ..."
@@ -363,4 +420,39 @@ std::string DebugCallers(int skip, int count)
 }
 #else
 std::string DebugCallers(int, int) { return std::string(); }
+#endif
+
+#ifdef _WIN32
+#include <psapi.h>
+unsigned long long ProcessMemoryBytes()
+{
+	// (through kernel32's K32 name: no psapi.lib to link)
+	using Fn = BOOL(WINAPI*)(HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
+	static const Fn get = (Fn)(void*)GetProcAddress(GetModuleHandleA("kernel32.dll"), "K32GetProcessMemoryInfo");
+	PROCESS_MEMORY_COUNTERS_EX pmc = {};
+	if (!get || !get(GetCurrentProcess(), (PPROCESS_MEMORY_COUNTERS)&pmc, sizeof(pmc)))
+		return 0;
+	return pmc.PrivateUsage;
+}
+#elif defined(__APPLE__)
+#include <mach/mach.h>
+unsigned long long ProcessMemoryBytes()
+{
+	task_vm_info_data_t info = {};
+	mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+	if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&info, &count) != KERN_SUCCESS)
+		return 0;
+	return info.phys_footprint;
+}
+#else
+unsigned long long ProcessMemoryBytes()
+{
+	unsigned long long pages = 0, resident = 0;
+	if (FILE* f = fopen("/proc/self/statm", "r")) {
+		if (fscanf(f, "%llu %llu", &pages, &resident) != 2)
+			resident = 0;
+		fclose(f);
+	}
+	return resident * (unsigned long long)sysconf(_SC_PAGESIZE);
+}
 #endif

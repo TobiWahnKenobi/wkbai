@@ -35,6 +35,7 @@
 #include <fstream>
 #include <map>
 
+
 namespace MapTerrain {
 namespace {
 	namespace fs = std::filesystem;
@@ -576,7 +577,8 @@ namespace {
 	// floor, and falls on from that beyond it (a river through a lake no longer cuts a trench
 	// through its rim at the floor's depth, which drained it)
 	std::vector<float> CarveChannel(const Map& m, Grid& g, const std::vector<V2>& c, float width, float depth, float bank, float bankDeg,
-		const std::vector<float>& fordWeight, uint32_t seed, float minBed = -1e30f, const std::vector<float>* lakeAt = nullptr, float gradeM = 0)
+		const std::vector<float>& fordWeight, uint32_t seed, float minBed = -1e30f, const std::vector<float>* lakeAt = nullptr, float gradeM = 0,
+		const std::vector<float>* minBedAt = nullptr)
 	{
 		std::vector<float> bed(c.size());
 		float prev = 1e30f;
@@ -598,13 +600,44 @@ namespace {
 				b = std::min(b, prev - 0.01f);
 			bed[i] = prev = b;
 		}
+		// a fall into the sea (a drop of more than 3 m in one step onto the sea's bed): the
+		// smoothing below never reaches across it, and the banks beside it and below it stand
+		// steep. Smoothed across the drop, the bed had sunk long before the lip, and its banks
+		// (bankDeg, 32 degrees) had cut a funnel into the cliff: the fall ran down a grass slope
+		// (step 17.9, the user's play test 8: "the cliff is now a grass dune")
+		std::vector<int> seg(c.size(), 0);
+		std::vector<uint8_t> steep(c.size(), 0);
+		std::vector<size_t> lips; // each fall's lip (the point above its one step)
+		if (minBed > -1e29f)
+			for (size_t i = 1; i < bed.size(); i++) {
+				seg[i] = seg[i - 1];
+				// (the first point at the sea's level, more than 6 m below the bed 20 m before it: a
+				// cliff's face spreads its drop over a few steps)
+				const size_t back = i >= 4 ? i - 4 : 0;
+				if (bed[i] <= minBed + 1.0f && bed[i - 1] > minBed + 1.0f && bed[back] - bed[i] > 6.0f && !onLake(i - 1)) {
+					// the whole drop in one step, at the lip (the first step down by more than a
+					// metre): below it the bed at the sea's. Spread over the cliff face's 20 m, the
+					// bed had been a ramp, and the stream ran down it beside the fall (the user's
+					// play test 8: "a waterfall texture AND a running stream")
+					size_t lip = back;
+					for (size_t j = back; j < i; j++)
+						if (bed[j] - bed[j + 1] > 1.0f) { lip = j; break; }
+					for (size_t q = lip + 1; q < i; q++)
+						bed[q] = bed[i] + 0.01f * (float)(i - q);
+					seg[i]++;
+					for (size_t q = lip + 1; q < i; q++) seg[q] = seg[i];
+					lips.push_back(lip);
+					// the steep banks: the cliff's face and 60 m beyond it
+					for (size_t j = back; j < c.size() && j < i + 12; j++) steep[j] = 1;
+				}
+			}
 		// a gentle smoothing of the bed, kept falling
 		std::vector<float> sm = bed;
 		for (size_t i = 0; i < bed.size(); i++) {
 			float s = 0; int n = 0;
 			for (int k = -3; k <= 3; k++) {
 				const long j = (long)i + k;
-				if (j >= 0 && j < (long)bed.size()) { s += bed[j]; n++; }
+				if (j >= 0 && j < (long)bed.size() && seg[j] == seg[i]) { s += bed[j]; n++; }
 			}
 			sm[i] = s / n;
 		}
@@ -629,7 +662,7 @@ namespace {
 					const int kk = std::min({ k, (int)i, (int)(sm.size() - 1 - i) });
 					for (int j = -kk; j <= kk; j++) {
 						const long q = (long)i + j;
-						if (q >= 0 && q < (long)sm.size() && !onLake((size_t)q)) { s += sm[q]; n++; }
+						if (q >= 0 && q < (long)sm.size() && !onLake((size_t)q) && seg[q] == seg[i]) { s += sm[q]; n++; }
 					}
 					gs[i] = s / n;
 				}
@@ -640,7 +673,28 @@ namespace {
 		}
 		// never below minBed (a river reaching the sea: its bed stays above the sea, which would
 		// otherwise run up the channel into the valley)
-		for (float& b : sm) b = std::max(b, minBed);
+		// minBedAt (per point): lower toward a mouth, below the sea at low tide. The bed there is
+		// also cut down to it: from where the floor starts to sink, an even fall to its lowest at
+		// the mouth (the bed had followed the shore's flats, 0.5 m under the sea at most: dry at ebb)
+		// (not a river falling into the sea: its fall reaches the sea already, and the cut had dug
+		// a gorge through the cliff in its place)
+		if (minBedAt && minBedAt->size() == sm.size() && std::find(steep.begin(), steep.end(), 1) == steep.end()) {
+			const std::vector<float>& mb = *minBedAt;
+			const float low = *std::min_element(mb.begin(), mb.end());
+			size_t K = sm.size(), M = sm.size();
+			for (size_t i = 0; i < sm.size(); i++) {
+				if (K == sm.size() && mb[i] < minBed - 0.01f) K = i > 0 ? i - 1 : 0;
+				if (M == sm.size() && mb[i] <= low + 0.01f) M = i;
+			}
+			if (K < M && M < sm.size() && low < minBed)
+				for (size_t i = K; i < sm.size(); i++) {
+					// (a "lake" at the sea's level is the sea itself: cut there too)
+					if (onLake(i) && (*lakeAt)[i] > minBed) continue;
+					const float target = i >= M ? low : Lerp(sm[K], low, (float)(i - K) / (float)(M - K));
+					sm[i] = std::min(sm[i], target);
+				}
+		}
+		for (size_t i = 0; i < sm.size(); i++) sm[i] = std::max(sm[i], minBedAt && i < minBedAt->size() ? (*minBedAt)[i] : minBed);
 		bed = sm;
 
 		float x0 = 1e30f, x1 = -1e30f, z0 = 1e30f, z1 = -1e30f;
@@ -654,6 +708,9 @@ namespace {
 		// times thousands of pieces otherwise)
 		const int bw = vx1 - vx0 + 1, bh = vz1 - vz0 + 1;
 		std::vector<float> nearD((size_t)bw * bh, 1e30f), nearB((size_t)bw * bh, 0), nearF((size_t)bw * bh, 0);
+		std::vector<uint8_t> nearS((size_t)bw * bh, 0);
+		std::vector<int> nearI((size_t)bw * bh, -1); // the nearest piece's index
+		std::vector<float> nearK((size_t)bw * bh, 1.0f); // |dx| + |dz| of the nearest piece's direction (1 to 1.41)
 		for (size_t i = 0; i + 1 < c.size(); i++) {
 			const V2 a = c[i], ab = c[i + 1] - a;
 			const int sx0 = std::max(vx0, (int)m.vx(std::min(a.x, c[i + 1].x) - reach)), sx1 = std::min(vx1, (int)m.vx(std::max(a.x, c[i + 1].x) + reach) + 1);
@@ -668,6 +725,10 @@ namespace {
 						nearD[k] = d;
 						nearB[k] = Lerp(bed[i], bed[i + 1], t);
 						nearF[k] = fordWeight.empty() ? 0 : Lerp(fordWeight[i], fordWeight[i + 1], t);
+						nearS[k] = steep[i];
+						nearI[k] = (int)i;
+						const float abl = std::max(Len(ab), 1e-6f);
+						nearK[k] = (std::abs(ab.x) + std::abs(ab.z)) / abl;
 					}
 				}
 		}
@@ -676,16 +737,39 @@ namespace {
 				const V2 p = m.pos(x, z);
 				const size_t k = (size_t)(z - vz0) * bw + (x - vx0);
 				if (nearD[k] > reach) continue;
-				const float bd = nearD[k], bb = nearB[k], bf = nearF[k];
+				const float bd = nearD[k], bf = nearF[k];
+				float bb = nearB[k];
+				// at a fall's lip, the step on one line of vertices across the slot (the line nearest
+				// the step's middle, square to the course's main axis): above it the lip's bed, below
+				// it the foot's. Interpolated along a slanting course, the step had run diagonally
+				// over the tiles, and the fall was drawn as sheets one tile apart (the ebb-and-tide
+				// session's finding, after play test 8)
+				for (size_t L : lips) {
+					if (L + 1 >= c.size() || nearI[k] < (int)L - 3 || nearI[k] > (int)L + 3) continue;
+					const V2 dir = c[L + 1] - c[L], mid = (c[L] + c[L + 1]) * 0.5f;
+					const bool alongX = std::abs(dir.x) >= std::abs(dir.z);
+					const float pc = alongX ? p.x : p.z, mc = alongX ? mid.x : mid.z, dc = alongX ? dir.x : dir.z;
+					const float line = std::round(mc / 5.0f) * 5.0f;
+					bb = (pc - line) * (dc >= 0 ? 1.0f : -1.0f) <= 0.01f ? bed[L] : bed[L + 1];
+					break;
+				}
 				float hw = width / 2 * (1 + 0.2f * Noise(p.x / 60.0f, p.z / 60.0f, seed + 9) + 0.35f * Noise(p.x / 170.0f, p.z / 170.0f, seed + 10));
 				// a river with water (lakeAt given): its floor at least a tile wide, so that a row of
 				// vertices always lies under its water (narrow stretches, the width's noise down to
 				// half, had left the drawn ground closing over the water: the stream in pieces)
+				// Running diagonally, a tile wide was not enough: the wet tiles met only at their
+				// corners, the water pinched to nothing between them, a chain of blobs (step 17.9,
+				// the user's play test 8: "holes in the rapids", "a blocky mess"). The floor then
+				// widens with the course's slant (5 m along the grid, 7.2 m on the diagonal), so the
+				// tiles beside the line lie under water too: a staircase of tiles sharing edges
 				if (lakeAt)
-					hw = std::max(hw, 5.0f);
+					hw = std::max(hw, 5.0f * nearK[k] + 0.12f);
 				float prof;
 				if (bd < hw)
 					prof = bb + depth * 0.3f * (bd / hw) * (bd / hw);
+				else if (nearS[k])
+					// at a fall into the sea: a slot in the cliff, its sides near upright
+					prof = bb + depth + (bd - hw) * 4.0f;
 				else {
 					// the banks rough: their width and height wander
 					const float bk = bank * (0.7f + 0.6f * std::clamp(0.5f + Noise(p.x / 45.0f, p.z / 45.0f, seed + 11), 0.0f, 1.0f));
@@ -698,6 +782,15 @@ namespace {
 					const float pf = bb + 0.8f * std::min(1.0f, bd / fw) + std::max(0.0f, bd - fw) * tanFord;
 					prof = Lerp(prof, std::min(prof, pf), bf * (1 - Smooth(fw + 15, fw + 60, bd)));
 				}
+				// a floor sunk below minBed (minBedAt: a mouth, the lowland) sinks the channel, not the
+				// land beside it: its banks stay above the sea (cut with the floor they had lain under
+				// the sea's level, and the lower river had spread into a lagoon)
+				// (risen to it from the floor's edge at 0.15 m a metre, by the distance from the course: clamped
+				// from the half width on, the ground had jumped from under the sea to above it within one tile,
+				// and the waterline had followed the tile grid, a staircase along every slanting channel of the
+				// delta, plain under snow and ice; play test 18 of 17.9, "frozen coast is bad")
+				if (minBedAt && bd >= hw && bb < minBed)
+					prof = std::max(prof, std::min(minBed, bb + depth * 0.3f + (bd - hw) * 0.15f));
 				// faded out towards the reach (the banks rise at bankDeg out to it: on land steeper than
 				// that, a mountainside next to a glen, the cut had stopped dead at the reach, a cliff)
 				const float fade = 1 - Smooth(reach * 0.6f, reach, bd);
@@ -1509,6 +1602,19 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	const int gw = m.gw(), gh = m.gh();
 	Grid g;
 	g.init(gw, gh, base);
+	Grid cliffMax, cliffMin; // the coasts' cliffs, kept after the erosion
+	// the cliffs' edges, anti-aliased: per vertex near a cliff line its signed distance to the line
+	// (m, + seaward), the cliff's top and its foot there; set again after the erosion as a ramp by the
+	// distance, so a cliff at any angle to the grid stands as one straight face instead of a saw-tooth
+	// of whole tiles (the user's play test 7 of 17.9: "Can you interpolate those blocky cliff edges so
+	// that they build diagonal lines instead?"; the drawing's diagonal cut, claude/diagonal-cliffs,
+	// needs heights like these for angles off the grid's eight directions)
+	Grid cliffSd, cliffTop, cliffFoot;
+	int cliffEdgeVertices = 0;
+	int coastCliffCut = 0;
+	int basinKept = 0; // (vertices of a lake's basin the erosion had filled, put back)
+	Grid stackTop; // the coasts' sea stacks, kept after the erosion
+	int coastStacks = 0, shoreHeaps = 0;
 	// 1. the base: the imported source layer, blended
 	if (terrain.contains("source") && terrain["source"].is_object()) {
 		Grid src;
@@ -1723,6 +1829,13 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		else if (f.kind == "coast") {
 			const float seaWidth = Num(f.j, "sea", 0), depth = Num(f.j, "seaDepth", 8), shelf = Num(f.j, "shelf", 200);
 			const float beach = Num(f.j, "beach", 40), cliffs = std::clamp(Num(f.j, "cliffs", 0.2f), 0.0f, 1.0f);
+			// "cliffHeight" (m above the sea, step 17.9): the land behind a cliff raised to at least
+			// this at its edge, falling back to the land over cliffBackM (250 m), so a rough coast stands above the sea
+			const float cliffHeight = Num(f.j, "cliffHeight", 0), cliffBack = std::max(10.0f, Num(f.j, "cliffBackM", 250));
+			if (cliffMax.v.empty()) { cliffMax.init(m.gw(), m.gh(), 1e30f); cliffMin.init(m.gw(), m.gh(), -1e30f); }
+			if (cliffSd.v.empty()) { cliffSd.init(m.gw(), m.gh(), 1e30f); cliffTop.init(m.gw(), m.gh(), 0); cliffFoot.init(m.gw(), m.gh(), 0); }
+			// "cliffEdgeM" (m, default 4; 0: off): half the width of the ramp from a cliff's top to its foot
+			const float cliffEdge = std::max(0.0f, Num(f.j, "cliffEdgeM", 4));
 			V2 dir;
 			const std::string side = Lower(f.j.value("side", ""));
 			const bool bySide = SideDir(side, dir);
@@ -1730,11 +1843,48 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			V2 seaPt;
 			const bool hasSeaPt = ReadPoint(f.j.value("seaSide", json()), seaPt);
 			const float span = bySide ? (dir.x != 0 ? m.playW() : m.playH()) : 0;
-			const float sw = seaWidth > 0 ? seaWidth : span * 0.25f;
+			// (a coast along a line: 200 m for the bays' and headlands' noise, when no "sea" is given)
+			const float sw = seaWidth > 0 ? seaWidth : bySide ? span * 0.25f : 200.0f;
+			const std::string handS = Lower(f.j.value("seaHand", ""));
+			const int seaHand = handS == "left" ? 1 : handS == "right" ? -1 : 0;
 			const float irr = std::clamp(Num(f.j, "irregularity", 0.5f), 0.0f, 1.5f);
+			// "detail" (0-1.5, step 17.9): a rocky coast's ragged shoreline, its small coves and points
+			// at the scales between the bays' (420 m) and the grid's; 0, as before, a smooth shore
+			const float detail = std::clamp(Num(f.j, "detail", 0.0f), 0.0f, 1.5f);
+			// "coves" (step 17.9): [{"at", "radius" 90, "depth", "beach" 25}]: the shore recedes into a
+			// round bay with a beach at its back and the coast's cliffs on its sides
+			struct Cove { V2 at; float r, depth, beach; };
+			std::vector<Cove> coves;
+			if (f.j.contains("coves") && f.j["coves"].is_array())
+				for (const json& cj : f.j["coves"]) {
+					Cove c;
+					if (!cj.is_object() || !ReadPoint(cj.value("at", json()), c.at)) { warnings.push_back("coast: a cove needs \"at\""); continue; }
+					c.r = std::max(20.0f, Num(cj, "radius", 90));
+					c.depth = Num(cj, "depth", c.r * 0.8f);
+					c.beach = std::max(0.0f, Num(cj, "beach", 25));
+					coves.push_back(c);
+				}
+			// k: 1 in the cove's beach, 0 on its cliffed sides; lowK: the cliffs' lift fading towards the
+			// cove, over a wider round, so the land behind its beach rises gently as a valley, no wall
+			auto coveAt = [&](V2 p, float& push, float& beachW, float& lowK) {
+				float k = 0;
+				push = 0;
+				beachW = 0;
+				lowK = 0;
+				for (const Cove& c : coves) {
+					const float d = Len(p - c.at) + c.r * 0.12f * Fbm(p.x / 40.0f, p.z / 40.0f, 2, f.seed + 25);
+					if (d >= c.r * 2.2f) continue;
+					push += c.depth * (1 - Smooth(0, c.r, d));
+					const float kc = 1 - Smooth(c.r * 0.5f, c.r * 0.85f, d);
+					if (kc > k) { k = kc; beachW = c.beach; }
+					lowK = std::max(lowK, 1 - Smooth(c.r * 0.55f, c.r * 2.2f, d));
+				}
+				return k;
+			};
 			forEach([&](int x, int z, V2 p) {
 				float sd; // > 0 at sea
 				float along;
+				float endFade = 1; // a line's coast fading out beyond its ends
 				if (bySide) {
 					// the coast line sw metres in from the side
 					const float centre = dir.x != 0 ? m.playW() * 0.5f : m.playH() * 0.5f;
@@ -1746,26 +1896,174 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				else {
 					const LineHit hit = Nearest(f.shape, p);
 					along = hit.t;
-					const V2 n = Perp(hit.tangent);
+					V2 n = Perp(hit.tangent);
+					// at a corner of the line (the nearest point one of its points), the two segments'
+					// normals together: with one segment's alone the side flipped in a wedge outside
+					// every bend (step 17.9)
+					for (size_t k = 1; k + 1 < f.shape.pts.size(); k++)
+						if (Len(f.shape.pts[k] - hit.point) < 1e-3f) {
+							n = Perp(Norm(f.shape.pts[k] - f.shape.pts[k - 1])) + Perp(Norm(f.shape.pts[k + 1] - f.shape.pts[k]));
+							break;
+						}
 					float sgn = Dot(p - hit.point, n) >= 0 ? 1.0f : -1.0f;
-					if (hasSeaPt && Dot(seaPt - hit.point, n) < 0) sgn = -sgn;
+					// "seaHand": the sea on the left or the right of the line's direction (holds
+					// however the line curves); "seaSide", a point at sea, is right only for a
+					// nearly straight line: round a bend that point can lie along the line itself
+					if (seaHand != 0) sgn *= (float)seaHand;
+					else if (hasSeaPt && Dot(seaPt - hit.point, n) < 0) sgn = -sgn;
 					sd = hit.d * sgn;
+					// beyond the line's ends the coast fades out over 80 m: it had cut a beach along
+					// the line's straight extension inland, a crease across the land (step 17.9)
+					const auto& P = f.shape.pts;
+					if (P.size() >= 2) {
+						float beyond = 0;
+						if (Len(hit.point - P.front()) < 1e-3f) beyond = std::max(beyond, Dot(P.front() - p, Norm(P[1] - P[0])));
+						if (Len(hit.point - P.back()) < 1e-3f) beyond = std::max(beyond, Dot(p - P.back(), Norm(P.back() - P[P.size() - 2])));
+						endFade = 1 - Smooth(0, 80, beyond);
+					}
 				}
 				// bays and headlands
 				sd += irr * sw * 0.55f * Fbm(along / 420.0f, 1.9f, 4, f.seed + 4) + irr * 25.0f * Fbm(p.x / 60.0f, p.z / 60.0f, 3, f.seed + 6);
-				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs;
+				if (detail > 0)
+					sd += detail * (std::min(sw, 200.0f) * 0.22f * Fbm(along / 130.0f, 5.7f, 3, f.seed + 21) + 9.0f * Fbm(p.x / 55.0f, p.z / 55.0f, 2, f.seed + 23));
+				// (the finest scale 55 m: at 26 m the shore zigzagged on the 5 m grid and a cliff's top
+				// stood in teeth)
+				float push = 0, coveBeach = 0, coveLow = 0;
+				const float coveK = coves.empty() ? 0.0f : coveAt(p, push, coveBeach, coveLow);
+				sd += push;
+				const bool cliff = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs && coveK < 0.5f;
 				float h = g.at(x, z);
+				// (the cliff's edge: within twice the ramp of the line, the nearest coast's)
+				if (cliff && cliffHeight > 0 && cliffEdge > 0 && endFade > 0.99f && sd > -cliffEdge * 2 && sd < cliffEdge && std::abs(sd) < std::abs(cliffSd.at(x, z))) {
+					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
+					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
+					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
+					cliffSd.at(x, z) = sd;
+					cliffTop.at(x, z) = sea + cliffHeight * hv * cw * (1 - coveLow);
+					// (under the lowest water: the ebb of a spring tide in a drought, about 2.5 m; at
+					// 0.5 m a pale ledge stood dry along every cliff at low water, the sea cut straight
+					// round it, and a sea fall landed on it: the user's play test 17, heat 4 and flood 10)
+					cliffFoot.at(x, z) = sea - 3.0f;
+				}
+				if (cliffHeight > 0 && sd <= 0 && -sd < cliffBack) {
+					// behind the cliff: raised to the cliff's height, falling back to the land inland
+					const float fb = Fbm(along / 300.0f, 8.3f, 2, f.seed + 8), cw = Smooth(1 - 2 * cliffs - 0.06f, 1 - 2 * cliffs + 0.06f, fb);
+					// (its height wandering along the coast by cliffVary, 0-1, default 0.5: a rough coast, not a wall)
+					const float vary = std::clamp(Num(f.j, "cliffVary", 0.5f), 0.0f, 1.0f);
+					const float hv = std::max(0.3f, 1.0f + vary * 2.2f * Fbm(along / 160.0f, 3.1f, 3, f.seed + 11));
+					const float lift = sea + cliffHeight * hv * cw * endFade * (1 - coveLow) * (1 - Smooth(cliffBack * 0.15f, cliffBack, -sd));
+					h = std::max(h, lift);
+					cliffMin.at(x, z) = std::max(cliffMin.at(x, z), lift);
+				}
 				if (sd > 0) {
-					const float floorH = sea - 0.5f - depth * Smooth(0, shelf, sd);
-					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd));
+					// (a cliff's foot 3 m under the sea, the extra 2.5 m gone by the shelf's end: the open
+					// sea's floor as deep as before, so the land isn't raised to keep it above 0)
+					const float floorH = sea - 0.5f - (cliff ? 2.5f * (1.0f - Smooth(0, shelf, sd)) : 0.0f) - depth * Smooth(0, shelf, sd);
+					h = Lerp(h, std::min(h, floorH), Smooth(0, cliff ? 6.0f : 30.0f, sd) * endFade);
+					// a cliff's foot kept after the erosion (which had worn the cliffs down to slopes)
+					if (cliff && sd > 2 && endFade > 0.99f) cliffMax.at(x, z) = std::min(cliffMax.at(x, z), floorH);
 				}
 				else if (!cliff) {
 					// the land comes down to a beach
-					const float k = 1 - Smooth(0, beach * 3, -sd);
+					// (in a cove, its own beach: a cliffed coast has none)
+					const float bw = std::max(beach, coveBeach * coveK);
+					const float k = (1 - Smooth(0, bw * 3, -sd)) * endFade;
 					h = Lerp(h, std::min(h, sea + 0.8f + (-sd) * 0.03f), k);
 				}
 				g.at(x, z) = h;
 			});
+			// "stacks" (step 17.9): {"count" 6, "radius" [10, 18], "offshore" [15, 70], "height" [m above
+			// the sea]}: pillars of rock left standing offshore as a cliffed coast wore back, off its
+			// cliffed stretches only (a drawn coast with seaHand, or a side coast), none in a cove
+			if (f.j.contains("stacks") && f.j["stacks"].is_object() && hasSea) {
+				const json& sj = f.j["stacks"];
+				auto range = [&](const char* k, float a, float b, float& lo, float& hi) {
+					lo = a; hi = b;
+					const json v = sj.value(k, json());
+					if (v.is_number()) lo = hi = v.get<float>();
+					else if (v.is_array() && v.size() >= 2 && v[0].is_number() && v[1].is_number()) { lo = v[0].get<float>(); hi = v[1].get<float>(); }
+					if (hi < lo) std::swap(lo, hi);
+				};
+				const int count = std::clamp((int)Num(sj, "count", 6), 0, 64);
+				float rLo, rHi, oLo, oHi, hLo, hHi;
+				const float ch = cliffHeight > 0 ? cliffHeight : 20.0f;
+				range("radius", 10, 18, rLo, rHi);
+				range("offshore", 15, 70, oLo, oHi);
+				range("height", ch * 0.5f, ch * 1.05f, hLo, hHi);
+				rLo = std::max(rLo, 6.0f); rHi = std::max(rHi, rLo);
+				const bool lineOk = f.shape.kind == Shape::LINE && seaHand != 0;
+				if (!lineOk && !bySide) warnings.push_back("coast: \"stacks\" need a side coast or a drawn coast with \"seaHand\"");
+				else {
+					if (stackTop.v.empty()) stackTop.init(m.gw(), m.gh(), -1e30f);
+					const float L = bySide ? span : f.shape.length;
+					XorShift rng(f.seed + 31);
+					std::vector<V2> placed;
+					std::vector<float> placedRf;
+					json sr = json::array();
+					for (int tries = 0; (int)placed.size() < count && tries < count * 80; tries++) {
+						const float t = 80 + rng.unit() * std::max(1.0f, L - 160);
+						const float u1 = rng.unit(), u2 = rng.unit(), u3 = rng.unit();
+						if (!(Fbm(t / 300.0f, 8.3f, 2, f.seed + 8) > 1 - 2 * cliffs)) continue;
+						V2 q, seaDir;
+						if (bySide) {
+							seaDir = dir;
+							const float centre = dir.x != 0 ? m.playW() * 0.5f : m.playH() * 0.5f;
+							const float line = (dir.x + dir.z > 0) ? 2 * centre - sw : sw;
+							q = dir.x != 0 ? V2{ line, t } : V2{ t, line };
+						}
+						else {
+							V2 tan;
+							q = LineAt(f.shape, t, &tan);
+							seaDir = Perp(tan) * (float)seaHand;
+						}
+						// the shore: from far out, inwards to the first land
+						auto hAt = [&](V2 a) { return g.sample(m.vx(a.x), m.vz(a.z)); };
+						float s = 450;
+						while (s > -250 && hAt(q + seaDir * s) < sea) s -= 5;
+						if (s >= 450 || s <= -250) continue;
+						const V2 c = q + seaDir * (s + Lerp(oLo, oHi, u1));
+						const float R = Lerp(rLo, rHi, u2);
+						// a rounded rock over several tiles with sloping sides (the ebb session's survey of
+						// play test 13: sheer pillars on the 5 m grid read as square tile columns): its foot
+						// on the sea floor wide enough for sides of about 40 degrees on the mean
+						const float top = sea + std::max(9.0f, Lerp(hLo, hHi, u3));
+						const float Rf = std::max(R * 1.5f, (top - std::min(hAt(c), sea)) * 1.25f);
+						if (m.vx(c.x - Rf - 15) < 1 || m.vz(c.z - Rf - 15) < 1 || m.vx(c.x + Rf + 15) > m.gw() - 2 || m.vz(c.z + Rf + 15) > m.gh() - 2) continue;
+						// in open water (the whole foot), off the coves, apart from the others
+						bool ok = hAt(c) < sea - 1;
+						for (int a = 0; a < 8 && ok; a++) ok = hAt(c + V2{ dm::cos(a * PI / 4), dm::sin(a * PI / 4) } * (Rf + 15.0f)) < sea - 0.3f;
+						for (const Cove& cv : coves) ok = ok && Len(c - cv.at) > cv.r * 1.3f;
+						for (size_t o = 0; o < placed.size(); o++) ok = ok && Len(c - placed[o]) > std::max(rHi * 4 + 10, Rf + placedRf[o] + 15);
+						// (clear of the plan's rivers: a stream falling into the sea keeps its pool open)
+						for (const Feature& rf : feats)
+							if (ok && rf.kind == "river" && rf.shape.kind == Shape::LINE) ok = Nearest(rf.shape, c).d > Rf + 60;
+						if (!ok) continue;
+						const int x0 = std::max(0, (int)m.vx(c.x - Rf * 1.3f)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + Rf * 1.3f) + 1);
+						const int z0 = std::max(0, (int)m.vz(c.z - Rf * 1.3f)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + Rf * 1.3f) + 1);
+						const uint32_t ss = f.seed + 40 + (uint32_t)placed.size() * 7;
+						for (int z = z0; z <= z1; z++)
+							for (int x = x0; x <= x1; x++) {
+								const V2 p = m.pos(x, z);
+								// a ragged outline, a dome falling to the sea floor, a rough rocky skin
+								const float d = Len(p - c) + Rf * 0.18f * Fbm(p.x / 14.0f, p.z / 14.0f, 2, ss);
+								if (d >= Rf) continue;
+								const float q = 1 - Smooth(0, Rf, d);
+								const float base = g.at(x, z);
+								const float dome = base + (top - base) * q + 1.4f * q * Fbm(p.x / 11.0f, p.z / 11.0f, 2, ss + 1);
+								// (raised after the erosion only: its drops run on in sequence, so a rock in
+								// their way would change the whole map's wear, a lake's rim far inland included)
+								stackTop.at(x, z) = std::max(stackTop.at(x, z), std::max(base, dome));
+							}
+						placed.push_back(c);
+						placedRf.push_back(Rf);
+						sr.push_back({ { "at", { std::lround(c.x), std::lround(c.z) } }, { "radiusM", std::lround(Rf) }, { "topM", std::lround(top) } });
+					}
+					coastStacks += (int)placed.size();
+					rep(f)["stacks"] = sr;
+					if ((int)placed.size() < count)
+						warnings.push_back("coast " + f.id + ": " + std::to_string(placed.size()) + " of " + std::to_string(count) + " stacks found open water off a cliff");
+				}
+			}
 		}
 		else if (f.kind == "pass") {
 			V2 at = f.shape.centre();
@@ -1847,14 +2145,169 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		const float hyd = Num(er, "hydraulic", 1.0f), th = Num(er, "thermal", 1.0f), talus = Num(er, "talusDeg", 38);
 		if (th > 0)
 			Thermal(g, (int)std::lround(12 * th), talus, 0.5f);
+		// a basin with water keeps the floor it was carved to: the droplets settle their load in
+		// any pit (up to maxFillM, 8 m) and had filled the lake's 8 m bowl to its spill height, a
+		// flat pan 0.4 m deep under the water whose shore crossed the tiles in right angles as the
+		// weather moved the level (play test 15 on 3 Player Fallen City, items 2 and 18)
+		const std::vector<float> beforeErosion = g.v;
 		if (hyd > 0) {
 			const int drops = (int)std::min<double>(4e6, gw * (double)gh * Num(er, "dropsPerVertex", 0.9f) * std::min(hyd, 2.0f));
 			Hydraulic(g, drops, seed * 977u + 3, hyd, Num(er, "maxCutM", 10), Num(er, "maxFillM", 8), hasSea ? sea : -1e9f);
 		}
 		if (th > 0)
 			Thermal(g, (int)std::lround(4 * th), talus + 4, 0.4f);
+		for (const Feature& f : feats) {
+			if (f.kind != "basin" || !f.j.contains("water") || !f.j["water"].is_number()) continue;
+			const float level = f.j["water"].get<float>();
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (beforeErosion[i] >= level || g.v[i] <= beforeErosion[i]) continue;
+					if (AreaSd(f.shape, f.warped(m.pos(x, z))) >= 0) continue;
+					g.v[i] = beforeErosion[i];
+					basinKept++;
+				}
+		}
 	}
 	timing["erosion"] = Ms(t1);
+	// the coasts' cliffs again: the erosion had settled them to its talus angle
+	if (!cliffMax.v.empty()) {
+		int cut = 0;
+		for (size_t i = 0; i < g.v.size(); i++) {
+			// (only land still above the sea: a later coast's sea, e.g. the north coast at the corner
+			// a west coast's cliffs reach, stays sea)
+			if (g.v[i] < cliffMin.v[i] && (!hasSea || g.v[i] > sea)) g.v[i] = cliffMin.v[i];
+			if (g.v[i] > cliffMax.v[i]) { g.v[i] = cliffMax.v[i]; cut++; }
+		}
+		coastCliffCut = cut;
+		// (but no slot of that sea left inside another coast's raised cliff land: where the west coast's
+		// cliffs meet the north coast's sea, its floor had stayed in diagonal slits one or two tiles wide
+		// and 15 m deep through the cliff top, read from the land as a shadow with gaps, the user's play
+		// test 18 of 17.9, 2026-12-12, at (550-850, 2200-2400). A vertex under the sea with land 8 m
+		// over it on both sides within two tiles across, along x, z or a diagonal, takes the raise.)
+		for (int pass = 0; pass < 3; pass++) {
+			const Grid before = g;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (cliffMin.v[i] < sea + 3 || before.v[i] >= cliffMin.v[i]) continue;
+					const float h = before.v[i];
+					bool slot = false;
+					static const int dirs[4][2] = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } };
+					for (const auto& d : dirs)
+						for (int a = 1; a <= 2 && !slot; a++)
+							for (int b = 1; b <= 2 && !slot; b++)
+								slot = before.at(x + d[0] * a, z + d[1] * a) > h + 8 && before.at(x - d[0] * b, z - d[1] * b) > h + 8;
+					if (slot) g.v[i] = cliffMin.v[i];
+				}
+		}
+		// (and the land behind the cliffs smoothed: the raise changes from one ray of the coast's line to
+		// the next, so it had stood in straight steps 1-3 m high fanning inland from the coast, a long
+		// wall-sided trench across the grass whose sunny and shaded faces read as a shadow with gaps,
+		// the user's play test 18 of 17.9, 2026-12-12, at (500-750, 2150-2400). Four passes of a 3 x 3
+		// mean over the raised land kept three tiles clear of the sea, the edges and the cliffs left)
+		if (hasSea) {
+			std::vector<uint8_t> nearSea(g.v.size(), 0);
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++)
+					if (g.at(x, z) < sea + 1)
+						for (int dz = -3; dz <= 3; dz++)
+							for (int dx = -3; dx <= 3; dx++) {
+								const int xx = x + dx, zz = z + dz;
+								if (xx >= 0 && zz >= 0 && xx < gw && zz < gh) nearSea[(size_t)zz * gw + xx] = 1;
+							}
+			for (int pass = 0; pass < 4; pass++) {
+				const Grid before = g;
+				for (int z = 1; z + 1 < gh; z++)
+					for (int x = 1; x + 1 < gw; x++) {
+						const size_t i = (size_t)z * gw + x;
+						if (cliffMin.v[i] < sea + 1 || nearSea[i] || (!stackTop.v.empty() && stackTop.v[i] > -1e29f)) continue;
+						float s = 0;
+						for (int dz = -1; dz <= 1; dz++)
+							for (int dx = -1; dx <= 1; dx++) s += before.at(x + dx, z + dz);
+						g.v[i] = s / 9.0f;
+					}
+			}
+		}
+	}
+	// the cliffs' edges as a ramp by the distance to the line (a high top only: a low one is a bank)
+	if (!cliffSd.v.empty())
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t i = (size_t)z * gw + x;
+				const float sd = cliffSd.v[i];
+				if (sd > 1e29f || cliffTop.v[i] < sea + 3) continue;
+				if (!stackTop.v.empty() && stackTop.v[i] > -1e29f) continue; // (a sea stack stands as it is)
+				// (the ramp over 8 m landward of the line, so the sea stays where the coast put it)
+				const float r = 8.0f;
+				// (seaward of the line the foot goes on down, 1.5 m per metre, into the sea: held at the
+				// foot it was a flat shelf one tile wide just under the sea along the whole cliff, a hard
+				// straight rim in the water and a dry ledge at low tide; the ebb session's survey of play
+				// test 13)
+				const float want = sd > 0 ? std::max(cliffFoot.v[i] - 1.5f * sd, std::min(cliffFoot.v[i], sea - 6.0f)) :Lerp(cliffTop.v[i], cliffFoot.v[i], Smooth(-r, 0.0f, sd));
+				// (inland of the ramp the land may stand higher; seaward of it no higher than the foot)
+				if (sd <= -r) continue;
+				g.v[i] = sd >= 0 ? std::min(g.v[i], want) : want;
+				cliffEdgeVertices++;
+			}
+	// the cliffs' teeth: where the shore crosses the grid on a slant, single land vertices stood out on
+	// the cliff line with sea round them on five sides or more, drawn as a row of spikes along the
+	// cliff top (the user's play test, step 17.9). Such a vertex goes down with its lower neighbours.
+	int coastTeeth = 0;
+	if (!cliffMax.v.empty())
+		for (int pass = 0; pass < 2; pass++) {
+			const Grid before = g;
+			for (int z = 1; z + 1 < gh; z++)
+				for (int x = 1; x + 1 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					if (cliffMin.v[i] < sea + 1 || (!stackTop.v.empty() && stackTop.v[i] > -1e29f)) continue;
+					const float h = before.v[i];
+					float n[8];
+					int k = 0;
+					for (int dz = -1; dz <= 1; dz++)
+						for (int dx = -1; dx <= 1; dx++)
+							if (dx || dz) n[k++] = before.at(x + dx, z + dz);
+					std::sort(n, n + 8);
+					// five of the eight neighbours 6 m and more below it
+					if (n[4] < h - 6) { g.v[i] = n[4]; coastTeeth++; }
+				}
+		}
+	// the shore's heaps: the erosion drops its sediment where the water reaches the sea, a row of
+	// mounds 4-5 m high along a beach coast, drawn as spikes on its edge (the user's third play test,
+	// step 17.9). Within 20 m of the sea a vertex standing 2 m and more over its 5 x 5 window's land
+	// (above the sea) is brought down to 1 m over it; the stacks are put back after.
+	shoreHeaps = 0;
+	if (hasSea) {
+		std::vector<uint8_t> nearSea(g.v.size(), 0);
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++)
+				if (g.at(x, z) < sea)
+					for (int dz = -4; dz <= 4; dz++)
+						for (int dx = -4; dx <= 4; dx++)
+							if (x + dx >= 0 && z + dz >= 0 && x + dx < gw && z + dz < gh) nearSea[(size_t)(z + dz) * gw + x + dx] = 1;
+		for (int pass = 0; pass < 3; pass++) {
+			const Grid before = g;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t i = (size_t)z * gw + x;
+					const float v = before.v[i];
+					if (!nearSea[i] || v < sea + 1) continue;
+					float win[25];
+					int k = 0;
+					for (int dz = -2; dz <= 2; dz++)
+						for (int dx = -2; dx <= 2; dx++)
+							if ((dx || dz) && before.at(x + dx, z + dz) > sea + 1) win[k++] = before.at(x + dx, z + dz);
+					if (k < 8) continue;
+					std::nth_element(win, win + k / 2, win + k);
+					const float med = win[k / 2];
+					if (v > med + 2) { g.v[i] = med + 1; shoreHeaps++; }
+				}
+		}
+	}
+	// the sea stacks, raised after the erosion (see the coast's "stacks")
+	if (!stackTop.v.empty())
+		for (size_t i = 0; i < g.v.size(); i++)
+			g.v[i] = std::max(g.v[i], stackTop.v[i]);
 
 	// 6. the plan's details, carved last
 	t1 = std::chrono::steady_clock::now();
@@ -1944,7 +2397,12 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// water.json's own lakes: those the generator didn't make, at their level less the last
 	// run's raise)
 	std::vector<float> lakeOn;
-	auto floodLakes = [&]() {
+	std::vector<float> lakeTiles; // (per tile the level of the lake flooding it, else below -1e29)
+	// dams (optional): the game's outlet dams (Terrain::floodfillWater): a river's course as points
+	// with their water levels and half width; where it drops below a lake's level less 0.25 m, the
+	// tiles in a half disc downstream (radius 4 half widths + 10 m, from 2.5 m upstream) stay dry
+	struct DamWay { std::vector<V2> c; std::vector<float> level; float hw; };
+	auto floodLakes = [&](const std::vector<DamWay>* dams = nullptr) {
 		lakeOn.assign(g.v.size(), -1e30f);
 		std::vector<std::array<float, 3>> points; // vertex x, z, level
 		if (hasSea) {
@@ -1981,6 +2439,24 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			auto q = [&](float v) { return std::round(v / m.scale * 256.0f) / 256.0f * m.scale; };
 			auto lowest = [&](int x, int z) { return std::min({ q(g.at(x, z)), q(g.at(x + 1, z)), q(g.at(x, z + 1)), q(g.at(x + 1, z + 1)) }); };
 			if (lowest(sx, sz) >= L || tileLake[(size_t)sz * m.W + sx] >= L) continue;
+			struct Dam { V2 p, d; float r; };
+			std::vector<Dam> damsL;
+			if (dams)
+				for (const DamWay& dw : *dams)
+					for (size_t i = 1; i < dw.c.size() && i < dw.level.size(); i++) {
+						const float a = dw.level[i - 1], b = dw.level[i], below = L - 0.25f;
+						if (!(a >= below && b < below)) continue;
+						const float t = a > b ? (a - below) / (a - b) : 0.0f;
+						damsL.push_back({ dw.c[i - 1] + (dw.c[i] - dw.c[i - 1]) * t, Norm(dw.c[i] - dw.c[i - 1]), dw.hw * 4.0f + 10.0f });
+					}
+			auto dammed = [&](int tx, int tz) {
+				const V2 c = (m.pos(tx, tz) + m.pos(tx + 1, tz + 1)) * 0.5f;
+				for (const Dam& d : damsL) {
+					const V2 o = c - d.p;
+					if (Dot(o, o) <= d.r * d.r && Dot(o, d.d) >= -2.5f) return true;
+				}
+				return false;
+			};
 			std::vector<int> queue = { sz * m.W + sx };
 			tileLake[queue[0]] = L;
 			for (size_t qi = 0; qi < queue.size(); qi++) {
@@ -1991,6 +2467,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (n[0] < 0 || n[1] < 0 || n[0] >= m.W || n[1] >= m.H) continue;
 					const size_t t = (size_t)n[1] * m.W + n[0];
 					if (tileLake[t] >= L || std::min(q(g.at(n[2], n[3])), q(g.at(n[4], n[5]))) >= L) continue;
+					if (!damsL.empty() && dammed(n[0], n[1])) continue;
 					tileLake[t] = L;
 					queue.push_back((int)t);
 				}
@@ -2006,12 +2483,155 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					if (g.v[k] <= L + 0.01f) lakeOn[k] = std::max(lakeOn[k], L);
 				}
 			}
+		lakeTiles = tileLake;
 	};
+	// "headwaters" (step 17.9): a river with water gathers from springs instead of starting at its full
+	// width out of the bare ground (the user: "where does this river come from? out of the ground?"):
+	// {"count" 2, "lengthM" 180, "width" (half the river's, at least 2.5), "spread" 35 degrees}: narrow
+	// rills traced uphill from its source, fanning out, following the land's rise, joining it just
+	// below its source. Each becomes a river of its own ("<id>-spring-<k>", water, no trough).
+	{
+		std::vector<Feature> heads;
+		for (const Feature& f : feats) {
+			if (f.kind != "river" || !f.j.value("water", false) || !f.j.contains("headwaters") || f.shape.pts.size() < 2) continue;
+			const json hj = f.j["headwaters"].is_object() ? f.j["headwaters"] : json::object();
+			const int count = std::clamp((int)Num(hj, "count", 2), 1, 4);
+			const float len = std::clamp(Num(hj, "lengthM", 180), 40.0f, 600.0f);
+			const float hwid = std::max(2.5f, Num(hj, "width", Num(f.j, "width", 6) * 0.5f));
+			const float spread = Num(hj, "spread", 35) * PI / 180;
+			const V2 s = f.shape.pts[0], down = Norm(f.shape.pts[1] - s);
+			auto hAt = [&](V2 p) { return g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)); };
+			json made = json::array();
+			for (int k = 0; k < count; k++) {
+				const float a = count == 1 ? 0.0f : spread * (2.0f * k / (count - 1) - 1.0f);
+				V2 dir{ -down.x * dm::cos(a) + down.z * dm::sin(a), -down.z * dm::cos(a) - down.x * dm::sin(a) };
+				std::vector<V2> path = { s };
+				float h = hAt(s), walked = 0;
+				int flat = 0;
+				while (walked < len) {
+					const V2 p = path.back();
+					const V2 grad{ hAt(p + V2{ 5, 0 }) - hAt(p - V2{ 5, 0 }), hAt(p + V2{ 0, 5 }) - hAt(p - V2{ 0, 5 }) };
+					if (Len(grad) > 0.05f) dir = Norm(dir * 0.35f + Norm(grad) * 0.65f);
+					const V2 q = p + dir * 10.0f;
+					if (m.vx(q.x) < 2 || m.vz(q.z) < 2 || m.vx(q.x) > m.gw() - 3 || m.vz(q.z) > m.gh() - 3) break;
+					const float hq = hAt(q);
+					// (it stops near a top, where the land no longer rises, and never steps across a dip:
+					// downstream that had been a rise)
+					if (hq <= h + 0.05f) break;
+					// (nor into another river's course or rill: their water had stood across it)
+					bool clash = false;
+					for (const Feature& o : feats)
+						if (!clash && &o != &f && o.kind == "river" && o.shape.kind == Shape::LINE) clash = Nearest(o.shape, q).d < 30;
+					for (const Feature& o : heads)
+						if (!clash && o.index / 10 != 10000 + f.index) clash = Nearest(o.shape, q).d < 30;
+					// (nor onto a rill of its own river, once clear of their shared source: climbing the
+					// steepest way, two rills had met on one line and run as one, two waterways on top
+					// of each other; the ebb-and-tide session's finding, step 17.9)
+					for (const Feature& o : heads)
+						if (!clash && o.index / 10 == 10000 + f.index && walked >= 30) clash = Nearest(o.shape, q).d < 25;
+					if (clash) break;
+					if (hq < h + 0.3f) { if (++flat >= 2) break; } else flat = 0;
+					h = std::max(h, hq);
+					path.push_back(q);
+					walked += 10;
+				}
+				while (flat-- > 0 && path.size() > 1) path.pop_back();
+				// (its head kept 55 m clear of other water: stopped 25 m from stream-7, the rill's top had
+				// read as a branch of it broken off, a gap between, the user's play test 18 of 17.9,
+				// 2026-12-12: "there are still gaps and overlaps")
+				{
+					auto nearOther = [&](V2 pt) {
+						for (const Feature& o : feats)
+							if (&o != &f && o.kind == "river" && o.shape.kind == Shape::LINE && Nearest(o.shape, pt).d < 55) return true;
+						for (const Feature& o : heads)
+							if (o.index / 10 != 10000 + f.index && Nearest(o.shape, pt).d < 55) return true;
+						return false;
+					};
+					while (path.size() > 1 && nearOther(path.back())) path.pop_back();
+				}
+				if (path.size() < 5) continue;
+				// (a rill whose top lies by a sibling's runs along it: left out)
+				bool twin = false;
+				for (const Feature& o : heads)
+					if (o.index / 10 == 10000 + f.index && !o.shape.pts.empty()) twin = twin || Len(o.shape.pts.front() - path.back()) < 30;
+				if (twin) continue;
+				// (smoothed: on a steep face the trace could fold back on itself, a hairpin the water
+				// check read as a rise)
+				for (int pass = 0; pass < 3; pass++) {
+					const std::vector<V2> o = path;
+					for (size_t i = 1; i + 1 < o.size(); i++) path[i] = (o[i - 1] + o[i] * 2.0f + o[i + 1]) * 0.25f;
+				}
+				std::reverse(path.begin(), path.end());
+				// (joining the river 15 m below its source)
+				path.back() = s + down * std::min(15.0f, Len(f.shape.pts[1] - s) * 0.5f);
+				Feature hf;
+				hf.index = 100000 + f.index * 10 + k;
+				hf.kind = "river";
+				hf.id = (f.id.empty() ? "river" + std::to_string(f.index) : f.id) + "-spring-" + std::to_string(k + 1);
+				json line = json::array();
+				for (V2 p : path) line.push_back({ std::round(p.x), std::round(p.z) });
+				hf.j = { { "id", hf.id }, { "kind", "river" }, { "line", line }, { "width", hwid }, { "depth", 0.6 }, { "meander", Num(hj, "meander", 0.1f) },
+					{ "water", true }, { "trough", false }, { "speed", Num(f.j, "speed", 1.2f) } };
+				hf.seed = f.seed + 97u * (uint32_t)(k + 1);
+				hf.shape = ShapeOf(hf.j, m);
+				hf.warpAmp = 0;
+				heads.push_back(hf);
+				made.push_back({ { "id", hf.id }, { "lengthM", (path.size() - 1) * 10 }, { "fromM", std::round(hAt(path.front()) * 10) / 10 } });
+			}
+			rep(f)["headwaters"] = made;
+		}
+		for (Feature& hf : heads) {
+			featRep.push_back({ { "index", hf.index }, { "kind", hf.kind }, { "id", hf.id }, { "headwaterOf", true } });
+			feats.push_back(hf);
+		}
+	}
 	bool lakesFlooded = false;
 	for (const Feature& f : feats) {
 		if (f.kind != "river") continue;
 		const float width = Num(f.j, "width", 20), depth = Num(f.j, "depth", 3);
-		const std::vector<V2> c = Course(f, width);
+		std::vector<V2> c = Course(f, width);
+		// "followLand" (m, step 17.9): the course keeps to the lowest ground within this reach across
+		// it, as a stream finds its valley. Its meander had swung streams up onto the hills' flanks, their
+		// two banks up to 12 m apart in height, the water drawn as a row of triangles across the slope
+		// (the user's play test). The ends stay where the plan puts them.
+		if (const float reach = Num(f.j, "followLand", 0); reach > 0 && c.size() > 4) {
+			const size_t n = c.size();
+			const float L = (n - 1) * 5.0f;
+			std::vector<float> off(n, 0.0f);
+			for (size_t i = 1; i + 1 < n; i++) {
+				const V2 nrm = Perp(Norm(c[i + 1] - c[i - 1]));
+				float best = 1e30f, bo = 0;
+				for (float o = -reach; o <= reach + 0.01f; o += 2.5f) {
+					const V2 p = c[i] + nrm * o;
+					const float hh = g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)) + 0.03f * std::abs(o);
+					if (hh < best) { best = hh; bo = o; }
+				}
+				const float t = i * 5.0f;
+				off[i] = bo * Smooth(0, 60, t) * Smooth(0, 60, L - t);
+			}
+			for (int pass = 0; pass < 4; pass++) {
+				const std::vector<float> o = off;
+				for (size_t i = 3; i + 3 < n; i++) off[i] = (o[i - 3] + o[i - 2] + o[i - 1] + o[i] + o[i + 1] + o[i + 2] + o[i + 3]) / 7.0f;
+			}
+			const std::vector<V2> c0 = c;
+			for (size_t i = 1; i + 1 < n; i++) c[i] = c0[i] + Perp(Norm(c0[i + 1] - c0[i - 1])) * off[i];
+		}
+		// over a steep coast into the sea, the last 40 m straight on across it (step 17.9): the
+		// meander and followLand had bent the west coast's stream along the cliff's top, and it fell
+		// diagonally, over two tile edges at once: two falls side by side, grass between them (the
+		// user's play test 4: "Waterfall besides the waterfall"). A low mouth (a delta) keeps its line
+		if (hasSea && c.size() > 12) {
+			auto groundAt = [&](V2 p) { return g.sample(std::clamp(m.vx(p.x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(p.z), 0.0f, (float)m.gh() - 1)); };
+			size_t mouth = 0;
+			for (size_t i = 1; i < c.size() && !mouth; i++)
+				if (groundAt(c[i]) <= sea) mouth = i;
+			if (mouth > 10 && groundAt(c[mouth - 8]) > sea + 4.0f) {
+				const size_t i0 = mouth - 8;
+				const V2 dir = Norm(c.back() - c[i0]);
+				for (size_t i = i0 + 1; i < c.size(); i++) c[i] = c[i0] + dir * ((float)(i - i0) * 5.0f);
+				rep(f)["mouthStraightFromM"] = i0 * 5.0f;
+			}
+		}
 		// a river with water: the lake under each point of its course (else none)
 		std::vector<float> lakeAt;
 		if (f.j.value("water", false)) {
@@ -2037,9 +2657,61 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 			fr.push_back({ c[at].x, c[at].z });
 		}
 		const float minBed = f.j.contains("minBed") && f.j["minBed"].is_number() ? f.j["minBed"].get<float>() : hasSea ? sea + 0.4f : -1e30f; // (above the sea: it never runs up the channel)
+		// toward the sea, the bed's floor lowered over the last 200 m to the mouth, to 0.6 m below the
+		// sea at the lowest spring tide (map.json environment.tides: an open coast's range, 1.5 m
+		// unless set, the most of any region's): at ebb the river still reaches the sea (step 17.9,
+		// the user's play test 8: "at ebb the river can not reach the sea")
+		std::vector<float> minBedAt;
+		if (hasSea && !f.j.contains("minBed") && f.j.value("water", false)) {
+			float range = 1.5f;
+			const json env = m.raw.value("environment", json::object());
+			if (env.contains("tides") && env["tides"].is_object()) {
+				const json& t = env["tides"];
+				if (t.contains("on") && t["on"].is_boolean() && !t["on"].get<bool>()) range = 0;
+				else {
+					if (t.contains("range") && t["range"].is_number()) range = t["range"].get<float>();
+					for (const json& r : t.value("regions", json::array()))
+						if (r.is_object() && r.contains("range") && r["range"].is_number()) range = std::max(range, r["range"].get<float>());
+				}
+			}
+			size_t mouth = 0;
+			std::vector<float> land(c.size());
+			for (size_t i = 0; i < c.size(); i++) {
+				land[i] = g.sample(std::clamp(m.vx(c[i].x), 0.0f, (float)m.gw() - 1), std::clamp(m.vz(c[i].z), 0.0f, (float)m.gh() - 1));
+				if (i > 0 && !mouth && land[i] <= sea) mouth = i;
+			}
+			const float low = sea - range - 0.6f;
+			if (mouth && range > 0) {
+				minBedAt.assign(c.size(), minBed);
+				for (size_t i = 0; i < c.size(); i++) {
+					const float d = i >= mouth ? 0.0f : (float)(mouth - i) * 5.0f;
+					minBedAt[i] = d >= 200.0f ? minBed : Lerp(low, minBed, d / 200.0f);
+				}
+				rep(f)["mouthLowBedM"] = low;
+			}
+			// the lowland: where the land the river runs through lies within LOWLAND m of the sea
+			// (an estuary's reach, or a river toward a delta that never meets the sea itself), the
+			// floor too sinks toward the low tide's, by how low the land is (the same at a fork, so
+			// the rivers meeting there agree), never rising downstream. With its floor at the sea's
+			// level + 0.4 the lower river had held 0.3 m of water, dry at the first drought or ebb
+			// (the user's play test 9 of 17.9, 2026-12-01: "unconnected rivers")
+			constexpr float LOWLAND = 3.0f;
+			std::vector<float> lm(c.size(), minBed);
+			bool lowland = false;
+			for (size_t i = 0; i < c.size(); i++) {
+				lm[i] = Lerp(low, minBed, Smooth(sea + 0.5f, sea + LOWLAND, land[i]));
+				if (i > 0) lm[i] = std::min(lm[i], lm[i - 1]);
+				lowland |= lm[i] < minBed - 0.05f;
+			}
+			if (lowland) {
+				if (minBedAt.empty()) minBedAt.assign(c.size(), minBed);
+				for (size_t i = 0; i < c.size(); i++) minBedAt[i] = std::min(minBedAt[i], lm[i]);
+				rep(f)["lowlandBedM"] = *std::min_element(lm.begin(), lm.end());
+			}
+		}
 		const Grid beforeChannel = g;
 		const std::vector<float> bed = CarveChannel(m, g, c, width, depth, Num(f.j, "bank", width * 1.5f), Num(f.j, "bankDeg", 32), fw, f.seed + 41, minBed,
-			lakeAt.empty() ? nullptr : &lakeAt, Num(f.j, "grade", 0));
+			lakeAt.empty() ? nullptr : &lakeAt, Num(f.j, "grade", 0), minBedAt.empty() ? nullptr : &minBedAt);
 		for (size_t i = 0; i < g.v.size(); i++) riverCut.v[i] += beforeChannel.v[i] - g.v[i];
 		float maxRise = -1e30f;
 		for (size_t i = 1; i < bed.size(); i++) maxRise = std::max(maxRise, bed[i] - bed[i - 1]);
@@ -2077,9 +2749,37 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				if (!mine && (!hasSea || std::abs(l[1].get<float>() - raised0 - sea) > 0.01f))
 					own.push_back({ l[0].get<float>() / TILE, l[2].get<float>() / TILE, l[1].get<float>() - raised0 });
 			}
-		int mended = 0;
+		// the plan's own basin lakes too (step 17.9): a basin with water and a river flowing out of it
+		// had drained down the river's channel to the sea, and the river's water had stood at the
+		// lake's level the whole way, metres above the delta below (a flooded bay). Only the rivers
+		// leaving a basin are closed by its rim: the channels of streams ending in it (their last
+		// point within 1.3 radii of its middle) stay open, or each would get a bar at its mouth
+		const size_t ownFromWater = own.size();
 		const int gw2 = m.gw(), gh2 = m.gh();
-		for (const auto& p : own) {
+		std::vector<uint8_t> inflow;
+		for (const Feature& f : feats)
+			if (f.kind == "basin" && f.j.contains("water") && f.j["water"].is_number()) {
+				const V2 c = f.shape.centre();
+				own.push_back({ m.vx(c.x), m.vz(c.z), f.j["water"].get<float>() });
+				const float rad = f.shape.kind == Shape::ELLIPSE ? std::max(f.shape.rx, f.shape.rz) : f.shape.size();
+				for (const WetRiver& wr : wet) {
+					if (wr.c.empty() || Len(wr.c.back() - c) > rad * 1.3f) continue;
+					if (inflow.empty()) inflow.assign(g.v.size(), 0);
+					const float reach = wr.width / 2 + 10;
+					for (const V2& pt : wr.c) {
+						const int r = (int)std::ceil(reach / TILE) + 1, vx = (int)std::lround(m.vx(pt.x)), vz = (int)std::lround(m.vz(pt.z));
+						for (int dz = -r; dz <= r; dz++)
+							for (int dx = -r; dx <= r; dx++) {
+								const int x = vx + dx, z = vz + dz;
+								if (x >= 0 && z >= 0 && x < gw2 && z < gh2 && Len(V2{ (float)dx, (float)dz }) * TILE <= reach) inflow[(size_t)z * gw2 + x] = 1;
+							}
+					}
+				}
+			}
+		int mended = 0;
+		for (size_t pi = 0; pi < own.size(); pi++) {
+			const auto& p = own[pi];
+			const bool basin = pi >= ownFromWater;
 			const float L = p[2];
 			// (in the heights as heights.png keeps them, as the game floods: a rim a hair above the
 			// level could round below it; a rim the river took within 5 cm of the level is put back
@@ -2108,7 +2808,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							const int nk = nz * gw2 + nx;
 							if (seen[nk] || q(g.v[nk]) >= L) continue;
 							seen[nk] = 1;
-							if (riverCut.v[nk] > 0 && g.v[nk] + riverCut.v[nk] >= L - 0.05f) breach.push_back(nk);
+							if (riverCut.v[nk] > 0 && g.v[nk] + riverCut.v[nk] >= L - 0.05f && !(basin && !inflow.empty() && inflow[nk])) breach.push_back(nk);
 							else stack.push_back(nk);
 						}
 				}
@@ -2123,6 +2823,226 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		}
 		if (mended) printf("Terrain: lake rims kept, %d vertices given back\n", mended);
 		lakeRimsMended = mended;
+	}
+	// Under the lakes and the sea, the floor the rivers' channels cut given back (play test 13):
+	// a stream carved on into a basin, and the delta's channels out under the bay, had left
+	// trenches 0.5-3 m deep in the floor, dark stripes of tile steps through the shallow, clear
+	// water. Each vertex under water gets back what the channels took, blended in over its first
+	// three tiles from the shore (the channel still meets the water), never above the lake's level
+	// less 0.3 m, nor, in the sea, above the bed a river keeps at the lowest tide (its channel still
+	// reaches the water at ebb). And a lake's floor lies at least 0.3 m under its level: single
+	// tiles of floor at the level, or one vertex standing above it, had shown as sand squares in
+	// the lake.
+	json floorsJ;
+	if (!wet.empty()) {
+		floodLakes();
+		float lowTide = -1e30f;
+		if (hasSea) {
+			float range = 1.5f;
+			const json env = m.raw.value("environment", json::object());
+			if (env.contains("tides") && env["tides"].is_object()) {
+				const json& t = env["tides"];
+				if (t.contains("on") && t["on"].is_boolean() && !t["on"].get<bool>()) range = 0;
+				else {
+					if (t.contains("range") && t["range"].is_number()) range = t["range"].get<float>();
+					for (const json& r : t.value("regions", json::array()))
+						if (r.is_object() && r.contains("range") && r["range"].is_number()) range = std::max(range, r["range"].get<float>());
+				}
+			}
+			lowTide = sea - range - 0.6f;
+		}
+		const int gw = m.gw(), gh = m.gh();
+		// under water: below the level, and not a lake's kept rim (held a hair above its level; the
+		// flood above counts it in, and lowered it had let the lake out into the sea)
+		auto water = [&](size_t k) { return lakeOn[k] > -1e29f && g.v[k] < lakeOn[k] && rimHold.v[k] <= -1e29f; };
+		// the tiles from the shore (1: beside the land), 8-connected, up to 4
+		std::vector<uint8_t> fromShore(g.v.size(), 0);
+		std::vector<int> ring;
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (!water(k)) continue;
+				bool shore = false;
+				for (int dz = -1; dz <= 1 && !shore; dz++)
+					for (int dx = -1; dx <= 1 && !shore; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx >= 0 && nz >= 0 && nx < gw && nz < gh && !water((size_t)nz * gw + nx)) shore = true;
+					}
+				if (shore) { fromShore[k] = 1; ring.push_back((int)k); }
+			}
+		for (uint8_t step = 2; step <= 4 && !ring.empty(); step++) {
+			std::vector<int> next;
+			for (int k : ring) {
+				const int x = k % gw, z = k / gw;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx < 0 || nz < 0 || nx >= gw || nz >= gh) continue;
+						const size_t nk = (size_t)nz * gw + nx;
+						if (!water(nk) || fromShore[nk]) continue;
+						fromShore[nk] = step;
+						next.push_back((int)nk);
+					}
+			}
+			ring.swap(next);
+		}
+		int given = 0, deepened = 0, islands = 0;
+		float most = 0;
+		for (int z = 0; z < gh; z++)
+			for (int x = 0; x < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (!water(k)) continue;
+				const float L = lakeOn[k];
+				const bool isSea = hasSea && std::abs(L - sea) < 0.01f;
+				const float cap = isSea ? lowTide : L - 0.3f;
+				if (riverCut.v[k] > 0) {
+					const float w = fromShore[k] ? std::min(1.0f, (fromShore[k] - 1) / 3.0f) : 1.0f;
+					const float to = std::min(g.v[k] + riverCut.v[k] * w, cap);
+					if (to > g.v[k] + 0.01f) {
+						most = std::max(most, to - g.v[k]);
+						riverCut.v[k] -= to - g.v[k];
+						g.v[k] = to;
+						given++;
+					}
+				}
+				// (graded up to the shore: 0.1 m under at the shore's ring, 0.2 m at the next, the floor's
+				// 0.3 m beyond. Every vertex under water at 0.3 m had left a flat ledge along the shore,
+				// stepping 0.3-0.4 m up to the land on the tile grid: pale shelves with straight edges
+				// in the shallow water, play test 16 of 17.9 beside the lake's mouth)
+				// (the grading, 0.1 / 0.2 m, made it worse: the floor lay within 0.25 m of the level over
+				// 25 m, a pale shallow band outlined by tiny heights along the tile sides, the ebb session's
+				// reshoot. The whole floor 0.3 m under again; the shore pass below lifts the land beside it
+				// over the level, so the waterline crosses each tile side between the two)
+				if (!isSea && g.v[k] > cap) { g.v[k] = cap; deepened++; }
+			}
+		// the channels' walls under water rounded into soft gullies: carved in tile steps, under shallow
+		// clear water every step had read as a staircase (the ebb session's retest of play test 13).
+		// Near a channel still cut (within 2 vertices), a vertex under water goes down to the 5 x 5
+		// weighted mean of the water's floor round it, never up: the bottoms keep their depth, the
+		// walls lean back over about 2 tiles on each side. Twice.
+		int softened = 0;
+		{
+			std::vector<uint8_t> nearCut(g.v.size(), 0);
+			for (int z = 0; z < gh; z++)
+				for (int x = 0; x < gw; x++)
+					if (riverCut.v[(size_t)z * gw + x] > 0.05f && water((size_t)z * gw + x))
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++)
+								if (x + dx >= 0 && z + dz >= 0 && x + dx < gw && z + dz < gh) nearCut[(size_t)(z + dz) * gw + x + dx] = 1;
+			static const float wt[5] = { 0.25f, 0.6f, 1.0f, 0.6f, 0.25f };
+			for (int pass = 0; pass < 2; pass++) {
+				const std::vector<float> before = g.v;
+				for (int z = 2; z + 2 < gh; z++)
+					for (int x = 2; x + 2 < gw; x++) {
+						const size_t k = (size_t)z * gw + x;
+						if (!nearCut[k] || !water(k)) continue;
+						// (in the sea the land round it counted too, at most 0.4 m over the sea: by the water's
+						// floor alone the ring beside the shore had sunk to the channel's depth beside a dry
+						// vertex at the flats' height, a wall again a tile wide, and the delta's waterline had
+						// stepped along the grid; play test 18 of 17.9. Kept out of the softening instead, the
+						// shallow ridges in the channels had stayed, sand slivers in the water)
+						const bool inSea = hasSea && std::abs(lakeOn[k] - sea) < 0.01f;
+						float s = 0, ws = 0;
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++) {
+								const size_t nk = (size_t)(z + dz) * gw + x + dx;
+								const bool wetN = water(nk);
+								if (!wetN && !inSea) continue;
+								const float w = wt[dz + 2] * wt[dx + 2];
+								s += (wetN ? before[nk] : std::min(before[nk], sea + 0.4f)) * w;
+								ws += w;
+							}
+						const float mean = s / ws;
+						if (mean < g.v[k] - 0.01f) { g.v[k] = mean; if (pass == 0) softened++; }
+					}
+			}
+		}
+		// Under a lake the channels rebuilt from their courses: carved tile by tile, their sides showed
+		// through the clear shallow water as tile steps however the walls were softened (the ebb
+		// session's retest of play test 13). Within 1.5 half-widths of a course under a lake (not the
+		// sea: the delta's channels keep their low-tide beds), the floor is the mean of the lake's floor
+		// round it outside the channels (7 x 7), and the channel a cosine U under it, full depth on the
+		// course (the floor down to its bed, at most 3 m), none at 1.5 half-widths: curves, whatever
+		// the grid.
+		int reshaped = 0;
+		{
+			std::vector<float> dBest(g.v.size(), 1e30f), depthAt(g.v.size(), 0.0f), reachAt(g.v.size(), 0.0f), fadeAt(g.v.size(), 1.0f);
+			for (const WetRiver& wr : wet) {
+				const float hw = std::max(wr.width * 0.5f, 2.5f), reach = std::max(1.5f * hw, 15.0f); // (3 tiles at least: narrower, the U was one vertex)
+				const int r0 = (int)std::ceil(reach / 5.0f) + 1;
+				// (how far each point lies along the course inside the lake: the channel fades out over its
+				// first 60 m in it, as a stream's mouth fans out and silts up)
+				std::vector<float> inside(wr.c.size(), 0.0f);
+				for (size_t i = 0; i < wr.c.size(); i++) {
+					const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, gw - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, gh - 1);
+					const bool in = water((size_t)vz * gw + vx);
+					inside[i] = in ? (i > 0 ? inside[i - 1] + Len(wr.c[i] - wr.c[i - 1]) : 0.0f) : 0.0f;
+				}
+				for (size_t i = 0; i + 1 < wr.c.size(); i++) {
+					const V2 a = wr.c[i], ab = wr.c[i + 1] - a;
+					const float ll = std::max(Dot(ab, ab), 1e-6f);
+					const int xa = (int)std::floor(m.vx(std::min(a.x, wr.c[i + 1].x))) - r0, xb = (int)std::ceil(m.vx(std::max(a.x, wr.c[i + 1].x))) + r0;
+					const int za = (int)std::floor(m.vz(std::min(a.z, wr.c[i + 1].z))) - r0, zb = (int)std::ceil(m.vz(std::max(a.z, wr.c[i + 1].z))) + r0;
+					for (int z = std::max(0, za); z <= std::min(gh - 1, zb); z++)
+						for (int x = std::max(0, xa); x <= std::min(gw - 1, xb); x++) {
+							const size_t k = (size_t)z * gw + x;
+							if (!water(k) || (hasSea && std::abs(lakeOn[k] - sea) < 0.01f)) continue;
+							const V2 p = m.pos(x, z);
+							const float t = std::clamp(Dot(p - a, ab) / ll, 0.0f, 1.0f);
+							const float d = Len(p - (a + ab * t));
+							if (d >= reach || d >= dBest[k]) continue;
+							dBest[k] = d;
+							depthAt[k] = Lerp(wr.bed[i], wr.bed[i + 1], t); // (the bed; made a depth below)
+							reachAt[k] = reach;
+							fadeAt[k] = std::clamp(1.0f - Lerp(inside[i], inside[i + 1], t) / 60.0f, 0.0f, 1.0f);
+						}
+				}
+			}
+			const std::vector<float> before = g.v;
+			for (int z = 3; z + 3 < gh; z++)
+				for (int x = 3; x + 3 < gw; x++) {
+					const size_t k = (size_t)z * gw + x;
+					if (dBest[k] >= 1e29f) continue;
+					float s = 0;
+					int n = 0;
+					for (int dz = -3; dz <= 3; dz++)
+						for (int dx = -3; dx <= 3; dx++) {
+							const size_t nk = (size_t)(z + dz) * gw + x + dx;
+							if (water(nk) && dBest[nk] >= 1e29f) { s += before[nk]; n++; }
+						}
+					const float cap = lakeOn[k] - 0.3f;
+					// (no floor outside the channels within 3 vertices: its own floor kept, not the cap. Seven
+					// streams' tails crossing the lake bed left no such corner between them, and the floor there
+					// had been raised from 23.3 m to the cap, 27.7 m, into islands with 3-4 m cliffs along
+					// the tile lines, dry rectangles at low water; the ebb session's survey of play test 18)
+					const float floor = n ? std::min(s / n, cap) : std::min(before[k], cap);
+					const float depth = fadeAt[k] * std::clamp(floor - depthAt[k], 0.0f, std::min(3.0f, reachAt[k] * 0.08f)); // (sides no steeper than about 1 in 5)
+					const float u = dBest[k] / reachAt[k];
+					g.v[k] = floor - depth * 0.5f * (1.0f + dm::cos(PI * u));
+					riverCut.v[k] = 0;
+					reshaped++;
+				}
+		}
+		// one vertex of a lake's floor standing above its level, water all round it: lowered with it
+		for (int z = 1; z + 1 < gh; z++)
+			for (int x = 1; x + 1 < gw; x++) {
+				const size_t k = (size_t)z * gw + x;
+				if (water(k) || rimHold.v[k] > -1e29f) continue;
+				float level = 1e30f;
+				bool ringed = true;
+				for (int dz = -1; dz <= 1 && ringed; dz++)
+					for (int dx = -1; dx <= 1 && ringed; dx++) {
+						if (!dx && !dz) continue;
+						const size_t nk = (size_t)(z + dz) * gw + x + dx;
+						const float l = lakeOn[nk];
+						if (!water(nk) || (hasSea && std::abs(l - sea) < 0.01f)) ringed = false;
+						else level = std::min(level, l);
+					}
+				if (ringed && g.v[k] > level - 0.3f) { g.v[k] = level - 0.3f; islands++; }
+			}
+		floorsJ = { { "verticesGivenBack", given }, { "mostM", std::round(most * 100) / 100 }, { "shallowDeepened", deepened }, { "islandsLowered", islands }, { "channelWallsSoftened", softened }, { "lakeChannelsReshaped", reshaped } };
+		if (given || deepened || islands)
+			printf("Terrain: floors under water: %d vertices given back what the channels took (%.2f m at most), %d lake shallows to 0.3 m, %d islands lowered\n", given, most, deepened, islands);
 	}
 	// Their water: a sloped surface along the course (the game's sloped rivers), its height at
 	// each point the bed there (as carved, or lower where a later channel cut it) plus the water's
@@ -2186,6 +3106,7 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		// 0.3 m; a bank under a lake or the sea: its surface, as the land now floods): the level of a
 		// lake or the sea carried upstream had held rivers 2-12 m above land lower than it but cut
 		// off from it (behind a lake's rim, behind the coast), a raised ribbon; then falling again
+		std::vector<float> incise(n, 0.0f); // (m the channel is cut below its bed, per course point)
 		{
 			const float out = wr.width / 2 + 2;
 			for (size_t i = 0; i < n; i++) {
@@ -2199,11 +3120,82 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 					return std::max(g.sample(m.vx(p.x), m.vz(p.z)), lk);
 				};
 				const float bankLow = std::min(bankAt(a), bankAt(b));
-				sm[i] = std::min(sm[i], std::max(bankLow + 0.3f, bed[i] + 0.12f));
+				// a course across a steep slope (its bed above the land falling away on one side: a
+				// stream down a hillside or along an escarpment's edge): the channel cut down into the
+				// slope (incised) so the water stays within its banks, held 0.3 m over the lower bank at
+				// most. It had stood on its bed 2-5 m over that bank, drawn as slabs hanging over the
+				// edge (play test 15 on 3 Player Fallen City: "Why does the water go over the edge?").
+				// At most 10 m (a short gorge); the lip pass below lowers the ground under the course to the water.
+				// (the land 3 m further out too: on an escarpment's edge the ground falls 10 m within 10 m,
+				// and the bank alone had left the water 3-4 m over it)
+				const V2 a2 = wr.c[i] + Perp(tan) * (out + 3), b2 = wr.c[i] - Perp(tan) * (out + 3);
+				const float target = std::min(bankLow, std::min(bankAt(a2), bankAt(b2)) + 0.5f) + 0.3f;
+				if (target < bed[i] + 0.12f)
+					incise[i] = std::max(incise[i], std::min(bed[i] + 0.12f - target, 10.0f));
+				sm[i] = std::min(sm[i], std::max(target, bed[i] + 0.12f - incise[i]));
 			}
 			for (size_t i = 1; i < n; i++)
 				if (lakeLevel(i) < -1e29f)
 					sm[i] = std::min(sm[i], sm[i - 1]);
+		}
+		// over a lake's kept rim (the bar at its outlet), the water just covers the bar, so the lake
+		// spills into its river instead of ending at a dry bar a few millimetres above both (step 17.9)
+		std::vector<float> rims(n, -1e30f); // (read first: the cut below lowers the kept rim it reads)
+		for (size_t i = 0; i < n; i++) {
+			if (lakeLevel(i) > -1e29f) continue;
+			const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, m.gh() - 1);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int x = std::clamp(vx + dx, 0, m.gw() - 1), z = std::clamp(vz + dz, 0, m.gh() - 1);
+					rims[i] = std::max(rims[i], rimHold.at(x, z));
+				}
+		}
+		// a river leaving a lake whose source stops short of the lake's kept rim (the erosion had worn
+		// the basin's side so the lake's edge stood back from it, a dry strip of 20 m between: the
+		// "hole in the lake outlet" of play test 13): the nearest kept rim within 30 m of its source,
+		// the channel cut on to it below
+		V2 rimFar{ 0, 0 };
+		bool farRim = false;
+		if (n > 1 && rims[0] <= -1e29f && lakeLevel(0) <= -1e29f) {
+			const int vx = (int)std::lround(m.vx(wr.c[0].x)), vz = (int)std::lround(m.vz(wr.c[0].z));
+			float best = 1e30f;
+			for (int dz = -6; dz <= 6; dz++)
+				for (int dx = -6; dx <= 6; dx++) {
+					const int x = vx + dx, z = vz + dz;
+					if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh() || rimHold.at(x, z) <= -1e29f) continue;
+					const float d = Len(m.pos(x, z) - wr.c[0]);
+					// (upstream of the source only, not beside the river's course)
+					if (d > 30.0f || Dot(m.pos(x, z) - wr.c[0], wr.c[1] - wr.c[0]) > 0) continue;
+					if (d < best) { best = d; rimFar = m.pos(x, z); rims[0] = rimHold.at(x, z); farRim = true; }
+				}
+		}
+		for (size_t i = 0; i < n; i++) {
+			const float rim = rims[i];
+			if (rim <= -1e29f) continue;
+			const int vx = std::clamp((int)std::lround(m.vx(wr.c[i].x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(wr.c[i].z)), 0, m.gh() - 1);
+			// the outlet channel cut through the rim 0.45 m below it, the river's water there at the
+			// lake's level: covered by 6 cm, the rim had drawn as a near-clear strip between lake and
+			// river (water that shallow fades out), the river a surface apart below it; the
+			// ebb-and-tide session's finding, step 17.9's play test
+			const float hw = wr.width * 0.5f + 2.5f, floorRim = rim - 0.45f;
+			const int r0 = (int)std::ceil(hw / 5.0f) + 1;
+			// (from the far rim to the source in steps of 2.5 m, else at the point alone)
+			const V2 from = (i == 0 && farRim) ? rimFar : wr.c[i];
+			const int steps = (int)std::ceil(Len(wr.c[i] - from) / 2.5f);
+			for (int st = 0; st <= steps; st++) {
+				const V2 at = steps ? from + (wr.c[i] - from) * (st / (float)steps) : wr.c[i];
+				const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z));
+				for (int dz = -r0; dz <= r0; dz++)
+					for (int dx = -r0; dx <= r0; dx++) {
+						const int x = ax + dx, z = az + dz;
+						if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+						if (Len(m.pos(x, z) - at) > hw) continue;
+						if (g.at(x, z) > floorRim) g.at(x, z) = floorRim;
+						if (rimHold.at(x, z) > -1e29f) rimHold.at(x, z) = std::min(rimHold.at(x, z), floorRim);
+					}
+			}
+			(void)vx; (void)vz;
+			sm[i] = std::max(sm[i], rim - 0.03f);
 		}
 		// The ground as the game draws it (Terrain::getSmoothHeight, a Catmull-Rom spline through the
 		// vertices) bulges above the vertices where the land bends, most at a fall's lip, and rose
@@ -2212,7 +3204,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 		{
 			auto vert = [&](int x, int z) { return g.at(std::clamp(x, 0, m.gw() - 1), std::clamp(z, 0, m.gh() - 1)); };
 			auto spline = [](float a, float b, float c, float d, float t) {
-				return 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+				// (clamped between b and c, as the game draws it since step 17.9: Terrain::getSmoothHeight)
+				return std::clamp(0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), std::min(b, c), std::max(b, c));
 			};
 			auto smoothAt = [&](float px, float pz) {
 				const float gx = m.vx(px), gz = m.vz(pz);
@@ -2235,17 +3228,56 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 						const int x0 = (int)std::floor(m.vx(p.x)), z0 = (int)std::floor(m.vz(p.z));
 						// never below half a metre under this river's own carved bed (where rivers share
 						// a course, the lowering had fed on itself: a pit 11 m deep)
-						const float floorM = wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f;
+						// (an incised stretch: its cut, to 0.6 m under the water)
+						const float inc = std::max(incise[i], incise[i + 1]);
+						const float floorM = inc > 0.0f ? std::min(wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f, want - 0.45f)
+							: wr.bed[i] + (wr.bed[i + 1] - wr.bed[i]) * t - 0.5f;
+						// (an incised stretch down a steep fall: each vertex no deeper than 0.6 m under the water
+						// level at its own place along the course; a vertex up the fall had been cut to the water
+						// further down, a slot 4-7 m under the cascade: play test 15 at (1432, 690))
+						const V2 seg = wr.c[i + 1] - wr.c[i];
+						const float segLen = std::max(Len(seg), 0.01f), grad = (sm[i + 1] - sm[i]) / segLen;
 						for (int dz = 0; dz <= 1; dz++)
 							for (int dx = 0; dx <= 1; dx++) {
 								const int x = x0 + dx, z = z0 + dz;
-								if (x >= 0 && z >= 0 && x < m.gw() && z < m.gh())
-									g.at(x, z) = std::max(g.at(x, z) - over * 0.7f, std::min(g.at(x, z), std::max(floorM, rimHold.at(x, z))));
+								if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+								float fl = floorM;
+								if (inc > 0.0f) {
+									const float along = Dot(m.pos(x, z) - p, seg * (1.0f / segLen));
+									const float lv = std::clamp(want + 0.15f + grad * along, std::min(sm[i], sm[i + 1]) - 2.0f, std::max(sm[i], sm[i + 1]) + 2.0f);
+									fl = std::max(fl, lv - 0.6f);
+								}
+								g.at(x, z) = std::max(g.at(x, z) - over * 0.7f, std::min(g.at(x, z), std::max(fl, rimHold.at(x, z))));
 							}
 						lowered++;
 					}
 			json& rr = rep(*wr.f);
 			rr["waterLipsLowered"] = lowered;
+		}
+		// Leaving a lake, the water falls no faster than 0.1 m a metre for the first 25 m (a rapid,
+		// not a step at the mouth): the game floods the lake into the river's channel up to where the
+		// river's level is 0.25 m under the lake's (its outlet dam), and the river had dropped 1.85 m
+		// within 4 m of the lake, the lake's water standing 1.9 m over the river in the tile beside the
+		// drop, a straight wall of water at the mouth (play test 16, the user's shot of the lake's
+		// outlet). The ground follows: the channel rules below cut the bed and raise the banks to it.
+		{
+			size_t exit = n;
+			for (size_t i = 0; i + 1 < n; i++)
+				if (lakeLevel(i) > -1e29f && lakeLevel(i + 1) <= -1e29f) exit = i;
+			if (exit < n && !(hasSea && std::abs(lakeLevel(exit) - sea) < 0.01f)) {
+				const float L = lakeLevel(exit);
+				float along = 0.0f;
+				int held = 0;
+				// (each step from the one before: the river had run 15 m at the lake's level, then dropped)
+				sm[exit] = std::min(sm[exit], L);
+				for (size_t i = exit + 1; i < n && along < 25.0f; i++) {
+					const float seg = Len(wr.c[i] - wr.c[i - 1]);
+					along += seg;
+					const float floorLv = sm[i - 1] - 0.1f * seg;
+					if (sm[i] < floorLv) { sm[i] = floorLv; held++; }
+				}
+				rep(*wr.f)["outletRapidHeld"] = held;
+			}
 		}
 		wetWays.push_back({ wr.f, wr.c, sm, wr.width });
 		json& r = rep(*wr.f);
@@ -2264,10 +3296,14 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// of the tile grid (the user's shot, Snowdonia 2026-11-23). Only ever raises; never land under a
 	// lake or the sea, nor within any river's channel (each vertex goes by the nearest course).
 	json riverBanksJ;
+	std::vector<uint8_t> streamBand; // (per vertex: within a river's drawn band, its half width and half a tile)
 	if (!wetWays.empty()) {
 		const float K = 1.0f / 16.0f, R = 8.0f;
 		const int gw = m.gw(), gh = m.gh();
+		streamBand.assign((size_t)gw * gh, 0);
 		std::vector<float> nd((size_t)gw * gh, 1e30f), ns((size_t)gw * gh, 0.0f), nh((size_t)gw * gh, 0.0f);
+		std::vector<float> nTop((size_t)gw * gh, 0.0f), nAlong((size_t)gw * gh, 0.0f); // (the segment's upper level; metres from its upper end)
+		std::vector<float> nw((size_t)gw * gh, 0.0f), ngrad((size_t)gw * gh, 0.0f); // (the channel's half width; the water's fall per metre there)
 		std::vector<uint8_t> onLakeStretch((size_t)gw * gh, 0);
 		for (const WetWay& ww : wetWays) {
 			const float hw = std::max(ww.width * 0.5f, 5.0f) + 1.0f, reach = hw + 2 * R + 12.0f;
@@ -2288,22 +3324,81 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 							nd[k] = d;
 							ns[k] = Lerp(ww.level[i], ww.level[i + 1], t);
 							nh[k] = hw;
+							nw[k] = ww.width * 0.5f;
+							ngrad[k] = std::abs(ww.level[i + 1] - ww.level[i]) / std::max(Len(ab), 0.01f);
+							nTop[k] = std::max(ww.level[i], ww.level[i + 1]);
+							nAlong[k] = (ww.level[i] >= ww.level[i + 1] ? t : 1.0f - t) * Len(ab);
 							onLakeStretch[k] = lakeHere;
 						}
 					}
 			}
 		}
-		int raised = 0, tooLow = 0;
+		int raised = 0, tooLow = 0, steepCut = 0, steepBank = 0, chanCut = 0, edgeRaised = 0, lipCut = 0;
+		// (the land beside a stream no longer raised over its water, not at its edge, not beside rapids,
+		// no levee: the game's water is one level field ending per pixel on the ground, its margin under
+		// it (the ebb session's f202832), and needs no dry ground at a stream's edge. The raised crests,
+		// a corner wide on the 5 m grid at the water's level and 0.3 m, had stood out of a flood in
+		// zigzag sand ridges round the lake, play test 18 of 17.9. The cuts in the channel stay.)
+		constexpr bool kRaiseBanks = false;
 		json lowAt = json::array();
 		float most = 0;
 		for (int z = 0; z < gh; z++)
 			for (int x = 0; x < gw; x++) {
 				const size_t k = (size_t)z * gw + x;
+				if (nd[k] <= nw[k] + 2.5f) streamBand[k] = nd[k] <= nw[k] ? 1 : 2; // (1 the channel, 2 its edge)
 				if (nd[k] > 1e29f || onLakeStretch[k]) continue;
 				if (!lakeOn.empty() && lakeOn[k] > -1e29f) continue;
 				if (hasSea && g.v[k] <= sea + 0.01f) continue;
+				// Every corner the game draws the stream's water at (Terrain::slopedCorridor: within the half
+				// width and half a tile of the nearest course, at that course point's level), at any slope
+				// (play test 16 of 17.9, the ebb-and-tide session's rules): in the channel (the half width)
+				// the ground at least 0.2 m under the water, at most 2 m lowered (no ridge across rapids, the
+				// ground between two of the stream's corners never over the line between their levels:
+				// clear 8, 10, 11); beyond it, at the stream's edge, water standing more than 0.3 m over
+				// the ground raised dry, 0.3 m over it (0.05 m for a stream under 6 m), at most 3 m (a
+				// cascade's foot, the land falling away: water 0.9-2.1 m over the sand, ending in a sloping
+				// sheet; clear 7 and 12). A fall's lip (the water dropping 1 m a metre and more): the
+				// channel within 2.5 m of the top carved 0.2 m under the top's level (the sea fall's lip
+				// had stood 0.5-1.9 m over its water, a pale strip beside the sheet: clear 14).
+				if (nd[k] <= nw[k] + 2.5f) {
+					if (ngrad[k] < 1.0f) {
+						if (nd[k] <= nw[k]) {
+							const float want = ns[k] - 0.2f;
+							if (g.v[k] > want && g.v[k] - want <= 2.0f) { g.v[k] = want; chanCut++; }
+						} else if (kRaiseBanks && ns[k] - g.v[k] > 0.3f) {
+							const float up = nw[k] >= 3.0f ? 0.3f : 0.05f;
+							if (ns[k] + up - g.v[k] <= 3.0f) { g.v[k] = ns[k] + up; edgeRaised++; }
+						}
+					} else if (nd[k] <= nw[k] && nAlong[k] <= 2.5f) {
+						const float want = nTop[k] - 0.2f;
+						if (g.v[k] > want && g.v[k] - want <= 2.0f) { g.v[k] = want; lipCut++; }
+					}
+				}
 				const float e = nd[k] - nh[k];
-				if (e <= 0) continue;
+				if (e <= 0) {
+					// A steep stretch (rapids, a cascade: the water falling 0.15 m a metre and more): the game
+					// draws its water out to the half width and half a tile at the nearest course point's level
+					// (Terrain::slopedSurface). Within the channel's half width (the centre line's metre and a
+					// half aside) the ground at least 0.3 m under it, at most 1 m lowered: a corner wet by
+					// 0.2 m beside dry ones had drawn as a short side arm (play test 15 at (1125, 730)). Beyond
+					// the half width the ground raised 0.3 m over the water, at most 3 m (level with it, a whole
+					// tile had drawn as a flat panel on the sand): the land falling away
+					// at the outside of a bend had left a sheet of water standing 1-2 m over the sand, ending
+					// in a straight notch (play test 15 at (1525-1530, 525-535)).
+					if (ngrad[k] >= 0.15f && ngrad[k] < 1.0f) { // (not a fall)
+						if (nd[k] > 1.5f && nd[k] <= nw[k] && g.v[k] > ns[k] - 0.3f && g.v[k] - (ns[k] - 0.3f) <= 1.0f) {
+							g.v[k] = ns[k] - 0.3f;
+							steepCut++;
+						} else if (const float up = nw[k] >= 3.0f ? 0.3f : 0.05f; // (a narrow stream, under 6 m: at its edge, else its water between
+							// the corners had shrunk to a chain of blobs, the stream at (1270, 496) 4 m wide)
+							kRaiseBanks && nd[k] > nw[k] && nd[k] <= nw[k] + 2.5f && g.v[k] < ns[k] + up && ns[k] + up - g.v[k] <= 3.0f) {
+							g.v[k] = ns[k] + up;
+							steepBank++;
+						}
+					}
+					continue;
+				}
+				if (!kRaiseBanks) continue;
 				const float levee = ns[k] + std::min(K * e, K * (2 * R - e));
 				if (levee <= g.v[k]) continue;
 				// (a raise of more than 0.75 m: land falling away beside the river, not a flat it
@@ -2320,9 +3415,649 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 				g.v[k] = levee;
 				raised++;
 			}
-		riverBanksJ = { { "verticesRaised", raised }, { "mostM", std::round(most * 100) / 100 }, { "leftLow", tooLow }, { "leftLowAt", lowAt },
+		riverBanksJ = { { "verticesRaised", raised }, { "steepChannelCut", steepCut }, { "steepBankRaised", steepBank }, { "channelCut", chanCut }, { "edgeRaised", edgeRaised }, { "fallLipCut", lipCut }, { "mostM", std::round(most * 100) / 100 }, { "leftLow", tooLow }, { "leftLowAt", lowAt },
 			{ "about", "land beside a river lower than its water raised into a low levee (1 in 16 from the channel's half width, at most 0.5 m over the water, at most 0.75 m raised: leftLow, land lower than that, left as it is; leftLowAt: every 50th of them, [x, z, m short] in playable metres), so the water ends along the course rather than on the tile grid" } };
 		if (raised) printf("Terrain: river banks raised over the water at %d vertices (at most %.2f m)\n", raised, most);
+	}
+	// "bars" (0-1, step 17.9): sand banks in a river with water, a share of its bends: point bars, low
+	// crescents just above the water on the inside of a bend, and in a wide river (18 m and more)
+	// long bars in mid-stream where it runs straight. Only ever raises the channel's floor.
+	for (const WetWay& ww : wetWays) {
+		const float share = std::clamp(Num(ww.f->j, "bars", 0.0f), 0.0f, 1.0f);
+		const size_t n = ww.c.size();
+		if (share <= 0 || n < 9) continue;
+		const float hw = std::max(ww.width * 0.5f, 2.5f);
+		int point = 0, mid = 0;
+		size_t last = 0;
+		for (size_t i = 4; i + 4 < n; i++) {
+			if (last && i < last + (size_t)std::max(8.0f, ww.width * 1.6f)) continue;
+			if (ww.level[i - 4] - ww.level[i + 4] > 1.0f) continue; // (not on a fall or a cascade)
+			const V2 t0 = Norm(ww.c[i] - ww.c[i - 4]), t1 = Norm(ww.c[i + 4] - ww.c[i]);
+			const float turn = t0.x * t1.z - t0.z * t1.x; // the sine of the turn over 40 m
+			const float pick = 0.5f + 0.5f * Noise(i * 0.37f, 2.3f, ww.f->seed + 61);
+			const V2 tan = Norm(t0 + t1);
+			V2 c;
+			float along, across, lift;
+			bool midBar = false;
+			V2 inward = { 0, 0 }; // (a point bar: from the course towards its bank)
+			if (std::abs(turn) > 0.12f && pick < 0.35f + 0.6f * share) {
+				// the inside of the bend: the side it turns to
+				// (clear of the course's middle, where the water runs deepest: the outer half stays open)
+				inward = Perp(tan) * (turn > 0 ? 1.0f : -1.0f);
+				c = ww.c[i] + inward * (hw * 1.05f);
+				along = std::max(hw * 3.0f, 14.0f); across = hw * 0.55f + 2; lift = 0.25f;
+				point++;
+			}
+			else if (ww.width >= 18 && std::abs(turn) < 0.05f && pick > 1.0f - 0.25f * share) {
+				// (to one side of the middle, which stays open, and clear of the bank: the channel behind
+				// it must stay open too. At 0.27 of the width its ends had reached the bank and cut the
+				// side channel off, a pool on its own: "River not connected", play test 7 of 17.9)
+				c = ww.c[i] + Perp(tan) * ((pick > 0.93f ? 1.0f : -1.0f) * ww.width * 0.2f);
+				along = ww.width * 2.2f; across = ww.width * 0.15f; lift = 0.18f;
+				midBar = true;
+				mid++;
+			}
+			else continue;
+			last = i;
+			const float top = ww.level[i] + lift, reach = along + 6;
+			const int x0 = std::max(0, (int)m.vx(c.x - reach)), x1 = std::min(m.gw() - 1, (int)m.vx(c.x + reach) + 1);
+			const int z0 = std::max(0, (int)m.vz(c.z - reach)), z1 = std::min(m.gh() - 1, (int)m.vz(c.z + reach) + 1);
+			for (int z = z0; z <= z1; z++)
+				for (int x = x0; x <= x1; x++) {
+					const V2 p = m.pos(x, z), d = p - c;
+					// (never within a sixth of the width of either bank: the water round a bar stays one)
+					if (midBar && std::abs(Dot(p - ww.c[i], Perp(tan))) > ww.width * 0.34f) continue;
+					const float u = Dot(d, tan) / along;
+					float v = Dot(d, Perp(tan)) / across;
+					// (a point bar filled in behind, towards its bank, over twice its width: the bank beside a delta's
+					// channel sloping down to the water, the hollow behind the crescent had stayed under the sea and
+					// the bar stood alone, a sand sliver in the water; play test 18 of 17.9)
+					if (!midBar) {
+						const float back = Dot(d, inward);
+						if (back > 0 && back < across * 2.0f && g.at(x, z) > top - 1.8f) v = 0; // (a hollow, never a channel's floor, 2.3 m and more under it: at a fork it had filled the other channel)
+					}
+					const float e = std::sqrt(u * u + v * v) + 0.15f * Noise(p.x / 9.0f, p.z / 9.0f, ww.f->seed + 62);
+					const float k = 1 - Smooth(0.55f, 1.0f, e);
+					if (k <= 0) continue;
+					const float want = top - 0.6f * Smooth(0.0f, 1.0f, e) + 0.1f * Noise(p.x / 6.0f, p.z / 6.0f, ww.f->seed + 63);
+					if (want > g.at(x, z)) g.at(x, z) = Lerp(g.at(x, z), want, k);
+				}
+		}
+		rep(*ww.f)["sandBars"] = { { "point", point }, { "midStream", mid } };
+	}
+	// The sea's floor at the rivers' mouths smoothed: the channels carved on into the sea, their edges
+	// and the point bars' flanks stood as bumps and flat facets a few tenths under the water, and as
+	// the tide went out they surfaced as dashed outlines and the shallow water showed every facet (the
+	// ebb session's look at play test 18's W13, the delta's mouths at low tide). Within 60 m of a
+	// course where it runs at the sea's level, a vertex under the sea (0.05 m under at least) goes to
+	// the 5 x 5 weighted mean of the sea floor round it, three times: up or down, staying under the sea.
+	if (hasSea && !lakeOn.empty()) {
+		const int gw = m.gw(), gh = m.gh();
+		std::vector<uint8_t> mouth(g.v.size(), 0);
+		std::vector<float> mouthD(g.v.size(), 1e30f); // (the distance to the nearest such course point, m)
+		auto seaFloor = [&](size_t k) { return std::abs(lakeOn[k] - sea) < 0.01f && g.v[k] < sea - 0.05f; };
+		for (const WetWay& ww : wetWays)
+			for (size_t i = 0; i < ww.c.size(); i++) {
+				if (std::abs(ww.level[i] - sea) > 0.3f) continue;
+				const int cx = (int)std::lround(m.vx(ww.c[i].x)), cz = (int)std::lround(m.vz(ww.c[i].z));
+				for (int dz = -12; dz <= 12; dz++)
+					for (int dx = -12; dx <= 12; dx++) {
+						const int x = cx + dx, z = cz + dz;
+						if (x < 2 || z < 2 || x + 2 >= gw || z + 2 >= gh || dx * dx + dz * dz > 144) continue;
+						const size_t k = (size_t)z * gw + x;
+						if (seaFloor(k)) { mouth[k] = 1; mouthD[k] = std::min(mouthD[k], std::sqrt((float)(dx * dx + dz * dz)) * 5.0f); }
+					}
+			}
+		// (and held under the lowest low tide, 1.5 m at the largest range, by 0.3 m, out to 40 m, easing
+		// off to 60 m: smoothed alone, the floor had settled into a broad flat at the low tide's level and
+		// at low water its tiles' edges stood out as a dashed grid all over the mouth)
+		const float lowFloor = sea - 1.8f;
+		auto mouthCap = [&](size_t k) { return lowFloor + 1.8f * Smooth(40.0f, 60.0f, mouthD[k]); };
+		for (size_t k = 0; k < g.v.size(); k++)
+			if (mouth[k]) g.v[k] = std::min(g.v[k], mouthCap(k));
+		static const float wt[5] = { 0.25f, 0.6f, 1.0f, 0.6f, 0.25f };
+		int smoothed = 0;
+		for (int pass = 0; pass < 3; pass++) {
+			const std::vector<float> before = g.v;
+			for (int z = 2; z + 2 < gh; z++)
+				for (int x = 2; x + 2 < gw; x++) {
+					const size_t k = (size_t)z * gw + x;
+					if (!mouth[k]) continue;
+					float s = 0, ws = 0;
+					for (int dz = -2; dz <= 2; dz++)
+						for (int dx = -2; dx <= 2; dx++) {
+							const size_t nk = (size_t)(z + dz) * gw + x + dx;
+							if (std::abs(lakeOn[nk] - sea) >= 0.01f) continue;
+							const float w = wt[dz + 2] * wt[dx + 2];
+							s += std::min(before[nk], sea - 0.05f) * w;
+							ws += w;
+						}
+					if (ws <= 0) continue;
+					const float to = std::min({ s / ws, sea - 0.05f, mouthCap(k) });
+					if (pass == 0 && std::abs(to - g.v[k]) > 0.01f) smoothed++;
+					g.v[k] = to;
+				}
+		}
+		if (smoothed) printf("Terrain: the sea's floor at the rivers' mouths smoothed at %d vertices\n", smoothed);
+	}
+	// The lakes' shores (not the sea's): a corner under a lake's level on a tile beside the lake that
+	// the lake doesn't flood (the game floods tile to tile across an edge with a corner under the
+	// level) raised 0.05 m over the level, at most 3 m; the shore's rings had shown it as pale
+	// shelves with notches beyond the water (play test 16 of 17.9, clear 4, at a lake's mouth).
+	// Never a corner of the lake's own tiles, nor in a river's channel (its half width; the river meets the
+	// lake there at its level).
+	json lakeShelvesJ;
+	// (flooded with the game's outlet dams: at a lake's outlet the game stops the lake in a half disc
+	// below where the river falls under its level, and the sand there under the level, beside the
+	// lake's water, had shown as the shelves; raised, it is the lake's rim round the outlet)
+	if (!wet.empty()) {
+		std::vector<DamWay> damWays;
+		for (const WetWay& ww : wetWays) damWays.push_back({ ww.c, ww.level, ww.width * 0.5f });
+		floodLakes(&damWays);
+		int shelf = 0, lakeDry = 0, lakeWet = 0;
+		// (and the lake's own tiles: a corner over the level lifted to 0.1 m over it, one under it
+		// lowered to 0.3 m under it, never in between. Corners 0.01-0.03 m over the level along a whole
+		// row, and floors 0-0.4 m under it over 25 m, had drawn the waterline dead straight along the
+		// tile sides and the shallow water as pale bands, the ebb session's reshoot of play test 16)
+		std::vector<float> lakeCorner(g.v.size(), -1e30f);
+		for (int z = 0; z < m.H; z++)
+			for (int x = 0; x < m.W; x++) {
+				const float L = lakeTiles[(size_t)z * m.W + x];
+				if (L < -1e29f || (hasSea && std::abs(L - sea) < 0.01f)) continue;
+				for (int c = 0; c < 4; c++) {
+					const size_t k = (size_t)(z + (c >> 1)) * m.gw() + x + (c & 1);
+					lakeCorner[k] = std::max(lakeCorner[k], L);
+				}
+			}
+		// (by a smooth noise over 4 vertices (20 m), 0.1-0.4 m over and 0.6-0.3 m under: where a shore ran
+		// along a tile row, the waterline crossing every tile side at the same fraction had been a ruled
+		// line; so it wanders over about half a tile)
+		auto hashCell = [](int x, int z) {
+			uint32_t h = (uint32_t)x * 374761393u + (uint32_t)z * 668265263u + 1709u;
+			h = (h ^ (h >> 13)) * 1274126177u;
+			return ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
+		};
+		auto shoreNoise = [&](int x, int z) {
+			const int cx = x >> 2, cz = z >> 2;
+			float fx = (x & 3) / 4.0f, fz = (z & 3) / 4.0f;
+			fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+			const float a = hashCell(cx, cz) + (hashCell(cx + 1, cz) - hashCell(cx, cz)) * fx;
+			const float b = hashCell(cx, cz + 1) + (hashCell(cx + 1, cz + 1) - hashCell(cx, cz + 1)) * fx;
+			return a + (b - a) * fz;
+		};
+		for (size_t k = 0; k < g.v.size(); k++) {
+			const float L = lakeCorner[k];
+			if (L < -1e29f || (!streamBand.empty() && streamBand[k] == 1)) continue;
+			const float n = shoreNoise((int)(k % m.gw()), (int)(k / m.gw()));
+			const float dry = L + 0.1f + 0.3f * n, wetTo = L - 0.6f + 0.3f * n;
+			if (g.v[k] >= L && g.v[k] < dry) { g.v[k] = dry; lakeDry++; }
+			else if (g.v[k] < L && g.v[k] > wetTo) { g.v[k] = wetTo; lakeWet++; }
+		}
+		for (int z = 0; z < m.H; z++)
+			for (int x = 0; x < m.W; x++) {
+				if (lakeTiles[(size_t)z * m.W + x] > -1e29f) continue;
+				float L = -1e30f;
+				for (int dz = -1; dz <= 1; dz++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = x + dx, nz = z + dz;
+						if (nx >= 0 && nz >= 0 && nx < m.W && nz < m.H) L = std::max(L, lakeTiles[(size_t)nz * m.W + nx]);
+					}
+				if (L < -1e29f || (hasSea && std::abs(L - sea) < 0.01f)) continue;
+				for (int c = 0; c < 4; c++) {
+					const size_t k = (size_t)(z + (c >> 1)) * m.gw() + x + (c & 1);
+					if (g.v[k] >= L + 0.02f || lakeOn[k] > -1e29f || (!streamBand.empty() && streamBand[k] == 1)) continue;
+					if (L + 0.05f - g.v[k] > 3.0f) continue;
+					g.v[k] = L + 0.05f;
+					shelf++;
+				}
+			}
+		// The lakes' outlets (the half disc the game dams below where a river leaves a lake: its level
+		// under the lake's by 0.25 m): the river's bed within its half width no deeper than 0.6 m under
+		// the water at its place (raised, at most 3 m), and at the river's edge (half a tile beyond the
+		// half width) the land no higher than 0.3 m over it (lowered, at most 3 m; only a corner every
+		// tile of which the game dams, none the lake's: the lake can't run out through it). The lake had
+		// stood 2-2.7 m deep in the outlet's first row over a bed under the river running out of it,
+		// between 3 m walls inside single tiles (one the shore pass above had raised to the lake's level),
+		// straight water edges at the mouth: the user's shot and the ebb session's corners, play test 16.
+		int outletBed = 0, outletWall = 0, outletFill = 0, outletGroove = 0, outletRamp = 0;
+		auto nearestOn = [&](const WetWay& ww, int x, int z) {
+			float best = 1e30f, lv = 0.0f;
+			for (size_t j = 0; j + 1 < ww.c.size() && j + 1 < ww.level.size(); j++) {
+				const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+				const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+				const float d = Len(m.pos(x, z) - (sa + sb * u));
+				if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+			}
+			return std::make_pair(best, lv);
+		};
+		{
+			std::vector<float> levels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(levels.begin(), levels.end(), L) == levels.end()) levels.push_back(L);
+			for (const WetWay& ww : wetWays) {
+				const float hw = ww.width * 0.5f, r = hw * 4.0f + 10.0f;
+				for (float L : levels)
+					for (size_t i = 1; i < ww.c.size() && i < ww.level.size(); i++) {
+						const float a = ww.level[i - 1], b = ww.level[i], below = L - 0.25f;
+						if (!(a >= below && b < below)) continue;
+						const float t = a > b ? (a - below) / (a - b) : 0.0f;
+						const V2 p = ww.c[i - 1] + (ww.c[i] - ww.c[i - 1]) * t, dir = Norm(ww.c[i] - ww.c[i - 1]);
+						auto inDam = [&](int tx, int tz) {
+							if (tx < 0 || tz < 0 || tx >= m.W || tz >= m.H) return false;
+							const V2 o = (m.pos(tx, tz) + m.pos(tx + 1, tz + 1)) * 0.5f - p;
+							return Dot(o, o) <= r * r && Dot(o, dir) >= -2.5f;
+						};
+						const int x0 = std::max(0, (int)m.vx(p.x - r)), x1 = std::min(m.gw() - 1, (int)m.vx(p.x + r) + 1);
+						const int z0 = std::max(0, (int)m.vz(p.z - r)), z1 = std::min(m.gh() - 1, (int)m.vz(p.z + r) + 1);
+						for (int z = z0; z <= z1; z++)
+							for (int x = x0; x <= x1; x++) {
+								const V2 o = m.pos(x, z) - p;
+								if (Dot(o, o) > r * r || Dot(o, dir) < -12.0f) continue; // (the bed from two tiles above the dam: the lake's sill; the bank ramp fading out to 12 m)
+								const auto [best, lv] = nearestOn(ww, x, z);
+								float& h = g.at(x, z);
+								if (best <= hw) { // (the lake stands over the sill: no deeper than 0.6 m under the river there either)
+									if (h < lv - 0.6f && lv - 0.6f - h <= 3.0f) { h = lv - 0.6f; outletBed++; }
+								} else if (Dot(o, dir) >= -2.5f && best <= hw + 2.5f && h > lv + 0.3f && h - (lv + 0.3f) <= 3.0f) {
+									bool ok = true;
+									for (int c = 0; c < 4 && ok; c++) {
+										const int tx = x - 1 + (c & 1), tz = z - 1 + (c >> 1);
+										ok = inDam(tx, tz) && lakeTiles[(size_t)tz * m.W + tx] < -1e29f;
+									}
+									if (ok) { h = lv + 0.3f; outletWall++; }
+								} else if (best > hw + 2.5f && best <= hw + 27.0f && Dot(o, dir) >= -12.0f && lakeCorner[(size_t)z * m.gw() + x] < -1e29f
+									&& h < lv + 0.3f - 0.12f * (best - hw - 2.5f) && lv + 0.3f - 0.12f * (best - hw - 2.5f) - h <= 3.0f) {
+									// (past the dam, beside the rapid held up out of the lake: the land falling from the
+									// river's edge no faster than 0.6 m a tile. The rapid's water stood over the old valley
+									// beside it, and the crest by the lake's last row fell 1.6 m inside one tile, a dark
+									// fin in the flood: the ebb session's flood shots of play test 16)
+									// Faded out at a wandering reach (12-24 m) and across the dam's line over 9.5 m:
+									// cut off at 17.5 m and at the line, the raised bank's edge had drawn a right angle in
+									// the ground, the user's play test 17, clear 9: "Why is there still an unnatural 90
+									// degree angle?"
+									const float reach = 12.0f + 12.0f * shoreNoise(x, z), d = best - hw - 2.5f;
+									auto smooth01 = [](float s) { s = std::clamp(s, 0.0f, 1.0f); return s * s * (3.0f - 2.0f * s); };
+									const float w = smooth01((Dot(o, dir) + 12.0f) / 9.5f) * (1.0f - smooth01((d - 0.5f * reach) / (0.5f * reach)));
+									if (w > 0.0f) { h += (lv + 0.3f - 0.12f * d - h) * w; outletRamp++; }
+								} else if (best > hw + 2.5f && Dot(o, dir) >= -5.0f && h < L && lakeCorner[(size_t)z * m.gw() + x] > -1e29f) { // (a corner of the lake's tiles: the land past the dam falls with the river)
+									// (beside the river, from a tile above the dam: no pit under the lake's level. The
+									// lake's water had stood 1.2-1.6 m deep in pits past its last row, a notch at a
+									// spit's tip and a straight-sided pocket beside the river: dry land, as the shores)
+									const float dry = L + 0.1f + 0.3f * shoreNoise(x, z);
+									if (dry - h <= 3.0f) { h = dry; outletFill++; }
+								}
+							}
+						// (and no groove beside the river: a corner column more than 0.3 m under both its
+						// neighbours across it, along x or along z, filled to 0.15 m under the lower one; a
+						// straight trench 0.5-0.9 m deep had run along a tile column on the west bank)
+						for (int z = std::max(z0, 1); z <= std::min(z1, m.gh() - 2); z++)
+							for (int x = std::max(x0, 1); x <= std::min(x1, m.gw() - 2); x++) {
+								const V2 o = m.pos(x, z) - p;
+								if (Dot(o, o) > r * r || Dot(o, dir) < -2.5f) continue;
+								if (nearestOn(ww, x, z).first <= hw) continue;
+								float& h = g.at(x, z);
+								const float ax = std::min(g.at(x - 1, z), g.at(x + 1, z)), az = std::min(g.at(x, z - 1), g.at(x, z + 1));
+								const float to = std::max(h < ax - 0.3f ? ax - 0.15f : h, h < az - 0.3f ? az - 0.15f : h);
+								if (to > h && to - h <= 2.0f) { h = to; outletGroove++; }
+							}
+					}
+			}
+		}
+		// A river running out of a lake keeps a channel the lake still reaches in a drought: its bed
+		// from 40 m inside the lake down its course while its water stands at the lake's level, within
+		// its half width, no higher than 2.6 m under the lake (a harsh drought sinks a lake up to 2.4 m,
+		// WEATHER_WATER -1.5 times 1.6; at 1.3 m the outlet had dried again at -2.2 m, "Small river
+		// connection in drought is incomplete").
+		// At the sill's 0.45 m the lake had drawn back from the river's head, 30 m of dry sand between
+		// the lake and the river's first pools: the user's play test 18 of 17.9, 2026-12-12, heatwave
+		// at -0.8 m, river-upper's outlet: "Trickle line is missing here. Why?"
+		int outletDry = 0;
+		{
+			std::vector<float> levels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(levels.begin(), levels.end(), L) == levels.end()) levels.push_back(L);
+			for (const WetWay& ww : wetWays) {
+				if (ww.c.size() < 3 || ww.level.size() < 3) continue;
+				float L = -1e30f;
+				for (float lv : levels)
+					if (std::abs(ww.level[0] - lv) < 0.05f) L = lv;
+				if (L <= -1e29f) continue;
+				const float floorL = L - 2.6f, hw = ww.width * 0.5f;
+				std::vector<V2> path;
+				const V2 back = Norm(ww.c[0] - ww.c[1]);
+				// (back into the lake until its bed lies under the channel's floor, up to 200 m: at 40 m the
+				// lake sunk 2.2 m had still drawn back past it)
+				{
+					int reach = 40;
+					auto bedAt = [&](V2 q) {
+						const int qx = std::clamp((int)std::lround(m.vx(q.x)), 0, m.gw() - 1), qz = std::clamp((int)std::lround(m.vz(q.z)), 0, m.gh() - 1);
+						return g.at(qx, qz);
+					};
+					while (reach < 200 && bedAt(ww.c[0] + back * (float)reach) > floorL - 0.2f) reach += 5;
+					for (int s = reach; s > 0; s -= 2) path.push_back(ww.c[0] + back * (float)s);
+				}
+				for (size_t i = 0; i < ww.c.size() && i < ww.level.size() && ww.level[i] >= L - 0.3f; i++) {
+					// (every 2 m, so the cut has no gaps between sparse course points)
+					if (!path.empty()) {
+						const V2 a = path.back(), d = ww.c[i] - a;
+						const int n = (int)(Len(d) / 2.0f);
+						for (int k = 1; k < n; k++) path.push_back(a + d * ((float)k / (float)n));
+					}
+					path.push_back(ww.c[i]);
+				}
+				// The floor runs a corner wider than the stream (at least 5 m from its line) and rises
+				// 0.6 m a metre for 5 m beyond, so the drought trickle's edges follow the course instead of
+				// stepping tile by tile where it crosses the tiles diagonally.
+				const float flat = std::max(hw, 5.0f), bank = 5.0f;
+				for (size_t i = 0; i < path.size(); i++) {
+					const V2 at = path[i];
+					const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z));
+					const int r0 = (int)std::ceil((flat + bank) / 5.0f) + 1;
+					for (int dz = -r0; dz <= r0; dz++)
+						for (int dx = -r0; dx <= r0; dx++) {
+							const int x = ax + dx, z = az + dz;
+							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+							const float d = Len(m.pos(x, z) - at);
+							if (d > flat + bank) continue;
+							const float want = floorL + std::max(0.0f, d - flat) * 0.6f;
+							float& h = g.at(x, z);
+							if (h > want && h - want <= 4.0f) { h = want; outletDry++; }
+						}
+				}
+			}
+		}
+		if (outletDry) printf("Terrain: lake outlets' drought channels %d corners\n", outletDry);
+		// A fall or a steep run (the water dropping 0.25 m a metre and more) keeps its whole width under
+		// its water and its banks no steeper than 1 in 1 from just beyond it: no corner within 12 m higher
+		// than 0.3 m under the water at its place plus its distance past the edge (lowered, at most 12 m). Cut into a hillside, the bank on the uphill side had
+		// stood up to 3.4 m over the falling water inside the stream's own width, the fall's sheet drawn
+		// through it with holes and ending short of the pool at its foot, the user's play test 18 of
+		// 17.9, 2026-12-12 (stream-3's fall at 1434, 680-715): "Holes in the waterfall and the waterfall
+		// does not hit the ground"
+		int fallBanks = 0;
+		for (const WetWay& ww : wetWays) {
+			// (the banks rising no steeper than 1 in 1 from 0.5 m beyond the water's edge, out to 12 m: the
+			// grid's next corner beside the course, 5-7 m out, was the one that stood 8 m over the water)
+			const float hw = 12.0f, edge = ww.width * 0.5f + 0.5f;
+			for (size_t i = 1; i < ww.c.size() && i < ww.level.size(); i++) {
+				const float seg = std::max(Len(ww.c[i] - ww.c[i - 1]), 0.1f);
+				if ((ww.level[i - 1] - ww.level[i]) / seg < 0.25f) continue;
+				// (the stretch and 10 m below it, the fall's foot)
+				for (size_t k = i - 1; k < ww.c.size() && k <= i + 2; k++) {
+					const V2 at = ww.c[k];
+					const int ax = (int)std::lround(m.vx(at.x)), az = (int)std::lround(m.vz(at.z)), r0 = (int)std::ceil(hw / 5.0f) + 1;
+					for (int dz = -r0; dz <= r0; dz++)
+						for (int dx = -r0; dx <= r0; dx++) {
+							const int x = ax + dx, z = az + dz;
+							if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+							const auto [best, lv] = nearestOn(ww, x, z);
+							if (best > hw) continue;
+							float& h = g.at(x, z);
+							const float want = lv - 0.3f + std::max(0.0f, best - edge);
+							if (h > want && h - want <= 12.0f) { h = want; fallBanks++; }
+						}
+				}
+			}
+		}
+		if (fallBanks) printf("Terrain: falls' banks under their water %d corners\n", fallBanks);
+
+		// Play test 17 (the ebb session's flood 2 and heat 4 spots). (a) A lake's bank graded into a
+		// beach: the land beside a lake (not the sea) no higher than 0.15 m over the level plus 0.2-0.4 m
+		// a metre from its nearest lake corner (a noise). A 4 m bank had stood one tile from the
+		// water, the lake's tiles biting into it tile by tile: "dark square steps" on the lake's south
+		// beach (1300-1390, 775-790), worse in the flood. Not within 4 m of a stream's water.
+		// (b) A stream running down to its lake: the land within 3 m of its water held 0.1 m over the
+		// water's level and its bed 0.2 m under it, over the last 40 m before the lake. Its water had
+		// stood over the beach on both sides, straight cut edges (1336, 767-782). (c) A fall into the
+		// sea: the ledges at its foot (within 10 m of its course where the water is at the sea) under
+		// the lowest tide, 2.2 m under the sea. Left 0-2 m over it, a pale ledge stood dry at low water
+		// with the sea cut straight round it (the sea fall at 320-330, 1600-1640).
+		int beachGraded = 0, mouthBanks = 0, fallFeet = 0, gullyFilled = 0, lipCut = 0;
+		{
+			std::vector<float> lakeLevels;
+			for (float L : lakeTiles)
+				if (L > -1e29f && !(hasSea && std::abs(L - sea) < 0.01f) && std::find(lakeLevels.begin(), lakeLevels.end(), L) == lakeLevels.end()) lakeLevels.push_back(L);
+			auto nearWay = [&](int x, int z, float pad) {
+				for (const WetWay& ww : wetWays) {
+					const float hw = ww.width * 0.5f;
+					for (size_t j = 0; j + 1 < ww.c.size(); j++) {
+						const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+						const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+						if (Len(m.pos(x, z) - (sa + sb * u)) <= hw + pad) return true;
+					}
+				}
+				return false;
+			};
+			// (a)
+			const int R = 4; // (corners: 20 m)
+			for (int z = 0; z < m.gh(); z++)
+				for (int x = 0; x < m.gw(); x++) {
+					const size_t k = (size_t)z * m.gw() + x;
+					if (lakeCorner[k] > -1e29f) {
+						// (a shore tile's high corners: the lake floods a tile with one corner under its
+						// level, and the bank's 4 m stood inside the flooded tile, the water cutting it on
+						// the tile's lines; such a corner down to 0.4-0.7 m over the level, the land behind
+						// graded to it below)
+						float& h = g.at(x, z);
+						const float cap = lakeCorner[k] + 0.4f + 0.3f * shoreNoise(x, z);
+						if (h > cap && h - cap <= 6.0f && !(!streamBand.empty() && streamBand[k] == 1) && !nearWay(x, z, 4.0f)) { h = cap; beachGraded++; }
+						continue;
+					}
+					float bestD = 1e30f, L = -1e30f;
+					for (int dz = -R; dz <= R; dz++)
+						for (int dx = -R; dx <= R; dx++) {
+							const int xx = x + dx, zz = z + dz;
+							if (xx < 0 || zz < 0 || xx >= m.gw() || zz >= m.gh()) continue;
+							const float l = lakeCorner[(size_t)zz * m.gw() + xx];
+							if (l < -1e29f) continue;
+							const float d = Len(m.pos(x, z) - m.pos(xx, zz));
+							if (d < bestD) bestD = d, L = l;
+						}
+					if (L < -1e29f) continue;
+					float& h = g.at(x, z);
+					const float cap = L + 0.15f + (0.2f + 0.2f * shoreNoise(x, z)) * bestD;
+					if (h <= cap || h - cap > 6.0f) continue;
+					if (!streamBand.empty() && streamBand[k] == 1) continue;
+					if (nearWay(x, z, 4.0f)) continue;
+					h = cap;
+					beachGraded++;
+				}
+			// (b) and (c)
+			for (WetWay& ww : wetWays) {
+				const size_t n = std::min(ww.c.size(), ww.level.size());
+				if (n < 2) continue;
+				const float hw = ww.width * 0.5f, endLv = ww.level[n - 1];
+				const bool toSea = hasSea && std::abs(endLv - sea) < 0.05f;
+				float L = -1e30f;
+				for (float l : lakeLevels) if (std::abs(endLv - l) < 0.3f) L = l;
+				if (!toSea && L < -1e29f) continue;
+				// (a stream into its lake at the lake's level from where it meets the lake's corners
+				// (7.5 m), rising from there no faster than 6 cm a metre upstream: its last corners
+				// had stood 0.6-1.6 m over the beach beside them, the water ending at the tiles' side
+				// in a straight edge, a lobe at the mouth; the ebb session, play test 17. Written to
+				// water.json below, the banks and bed rule after it taking these levels.)
+				if (!toSea) {
+					auto nearLake = [&](V2 p) {
+						const int vx = (int)std::lround(m.vx(p.x)), vz = (int)std::lround(m.vz(p.z));
+						for (int dz = -2; dz <= 2; dz++)
+							for (int dx = -2; dx <= 2; dx++) {
+								const int x = vx + dx, z = vz + dz;
+								if (x < 0 || z < 0 || x >= m.gw() || z >= m.gh()) continue;
+								if (lakeCorner[(size_t)z * m.gw() + x] > -1e29f && Len(m.pos(x, z) - p) <= 7.5f) return true;
+							}
+						return false;
+					};
+					// (only where the ground under the course is already down at the lake, within 0.5 m
+					// of its level, or within 7.5 m of its corners: held 25 m upstream at 6 cm a metre,
+					// the stream had been taken under its own bed where it ran down the bank, 3-5 m
+					// over the lake, and stopped 40 m short of it in a pool; a steep rill near a lake
+					// had dried up, test 126's headwaters)
+					auto groundAt = [&](V2 p) {
+						const int vx = std::clamp((int)std::lround(m.vx(p.x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(p.z)), 0, m.gh() - 1);
+						return g.at(vx, vz);
+					};
+					bool reached = false;
+					for (size_t i = 0; i < n; i++) {
+						reached = reached || nearLake(ww.c[i]) || groundAt(ww.c[i]) < L + 0.5f;
+						if (reached) ww.level[i] = std::min(ww.level[i], L);
+					}
+				}
+				// (a fall into the sea drops at its lip: its last points held at the stream's level with
+				// the ground 2 m and more under them taken down to the sea's; held to the point before the
+				// sea's, the stream had run on 5 m past the cliff's edge in the air, a hard straight edge
+				// over the drop, and the foot's cut below it had made a slot in the cliff the sheet bent
+				// into; the user's play test 18 of 17.9, 2026-12-09)
+				if (toSea) {
+					auto groundUnder = [&](V2 p) {
+						const int vx = std::clamp((int)std::lround(m.vx(p.x)), 0, m.gw() - 1), vz = std::clamp((int)std::lround(m.vz(p.z)), 0, m.gh() - 1);
+						return g.at(vx, vz);
+					};
+					size_t k = n;
+					while (k > 0 && ww.level[k - 1] <= sea + 5.0f) k--;
+					while (k > 1 && groundUnder(ww.c[k - 1]) < ww.level[k - 1] - 2.0f) { ww.level[k - 1] = sea; k--; }
+					// (a gully the course had cut back into the cliff, the cliff's top standing on both
+					// sides of it within 3 m of the stream's level hw + 5 m out: filled to the stream,
+					// its lip out at the cliff's line; the fall had dropped inside a recess 10 m wide
+					// and 5 m deep, its sheet folding against the recess's back and the sea in a pocket
+					// beside its foot, the user's play test 18: "Waterfall problems")
+					// (the lip held at the stream's level first: it had sagged 0.25 m toward the drop, and the
+					// fill and the cut below took the sag. The cliff's top 4 m under the stream beside it, not
+					// 3 m: waterway 13's notch, 5-10 m back into the cliff, had one side 3.4 m under it and
+					// stayed unfilled, the stream ending 5 m short of the cliff's edge, play test 18, H5)
+					if (k >= 2 && ww.level[k - 1] > sea + 5.0f)
+						ww.level[k - 1] = std::max(ww.level[k - 1], ww.level[k - 2] - 0.03f);
+					if (k >= 1 && k < n - 1 && ww.level[k - 1] > sea + 5.0f) {
+						const float top = ww.level[k - 1];
+						size_t e2 = k;
+						while (e2 + 1 < n) {
+							const V2 side = Perp(Norm(ww.c[e2 + 1] - ww.c[e2 - 1])) * (hw + 5.0f);
+							if (groundUnder(ww.c[e2] + side) < top - 4.0f || groundUnder(ww.c[e2] - side) < top - 4.0f)
+								break;
+							const V2 sa = ww.c[e2 - 1], sb = ww.c[e2] - sa;
+							const int gx0 = std::max(0, (int)m.vx(std::min(sa.x, ww.c[e2].x) - hw - 3)), gx1 = std::min(m.gw() - 1, (int)m.vx(std::max(sa.x, ww.c[e2].x) + hw + 3) + 1);
+							const int gz0 = std::max(0, (int)m.vz(std::min(sa.z, ww.c[e2].z) - hw - 3)), gz1 = std::min(m.gh() - 1, (int)m.vz(std::max(sa.z, ww.c[e2].z) + hw + 3) + 1);
+							for (int z = gz0; z <= gz1; z++)
+								for (int x = gx0; x <= gx1; x++) {
+									const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+									const float d = Len(m.pos(x, z) - (sa + sb * u));
+									float& h = g.at(x, z);
+									const float want = d <= hw ? top - 0.5f : d <= hw + 3.0f ? top + 0.1f : -1e30f;
+									if (h < want) { h = want; gullyFilled++; }
+								}
+							ww.level[e2] = top;
+							e2++;
+						}
+					}
+					// (the stream's last 25 m to its lip: its bed cut to 0.45 m under its water. The cliffs'
+					// edge ramp, laid after the rivers, had raised the cliff's top again under them, the
+					// stream 0.3 m deep and less, play test 18, H5). Flat out to hw + 5 m, then a bank rising
+					// 0.3 m a metre for 4 m: cut to hw only, the water's corners beside the course (the field
+					// runs it a tile wide) had stayed on the cliff's top, 0.1-0.2 m over the stream, and the
+					// tiles before the lip dry, the water session's trace of a07c781e)
+					size_t lip = 0;
+					for (size_t i = 0; i < n; i++) if (ww.level[i] > sea + 5.0f) lip = i;
+					if (lip >= 1 && lip + 1 < n && ww.level[lip + 1] <= sea + 0.05f) {
+						size_t s0 = lip;
+						for (float along = 0; s0 > 0 && along < 25.0f; s0--) along += Len(ww.c[s0] - ww.c[s0 - 1]);
+						const float flatW = hw + 5.0f, cutW = flatW + 4.0f;
+						float lo2[2] = { 1e30f, 1e30f }, hi2[2] = { -1e30f, -1e30f };
+						for (size_t j = s0; j <= lip; j++) { lo2[0] = std::min(lo2[0], ww.c[j].x); hi2[0] = std::max(hi2[0], ww.c[j].x); lo2[1] = std::min(lo2[1], ww.c[j].z); hi2[1] = std::max(hi2[1], ww.c[j].z); }
+						const int gx0 = std::max(0, (int)m.vx(lo2[0] - cutW - 1)), gx1 = std::min(m.gw() - 1, (int)m.vx(hi2[0] + cutW + 1) + 1);
+						const int gz0 = std::max(0, (int)m.vz(lo2[1] - cutW - 1)), gz1 = std::min(m.gh() - 1, (int)m.vz(hi2[1] + cutW + 1) + 1);
+						for (int z = gz0; z <= gz1; z++)
+							for (int x = gx0; x <= gx1; x++) {
+								float best = 1e30f, lv = 0.0f;
+								for (size_t j = s0; j < lip; j++) {
+									const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+									const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+									const float d = Len(m.pos(x, z) - (sa + sb * u));
+									if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+								}
+								if (best > cutW) continue;
+								float& h = g.at(x, z);
+								const float want = lv - 0.45f + 0.3f * std::max(0.0f, best - flatW);
+								if (h > want && h < lv + 3.0f) { h = want; lipCut++; }
+							}
+						// (the drop from the lip straight out along the tiles' row, its length kept: running
+						// diagonally off, a corner beside the lip took its level from the falling segment,
+						// 2 m under its ground, and a dry strip split the sheet in two; the water session's
+						// trace of f12e1f5, play test 18, H5)
+						const V2 dr = ww.c[lip + 1] - ww.c[lip];
+						const float dl = Len(dr);
+						ww.c[lip + 1] = ww.c[lip] + (std::abs(dr.x) >= std::abs(dr.z) ? V2{ dr.x < 0 ? -dl : dl, 0 } : V2{ 0, dr.z < 0 ? -dl : dl });
+					}
+				}
+				const float at = toSea ? sea : L;
+				// the first point at the end's level, and 40 m up from it
+				size_t e = n - 1;
+				for (size_t i = 0; i < n; i++) if (ww.level[i] <= at + 0.05f) { e = i; break; }
+				size_t s = e;
+				for (float along = 0; s > 0 && along < 40.0f; s--) along += Len(ww.c[s] - ww.c[s - 1]);
+				if (toSea) { // (a fall only: the water 5 m and more over the sea 30 m up; not a river's mouth)
+					size_t u = e;
+					for (float along = 0; u > 0 && along < 30.0f; u--) along += Len(ww.c[u] - ww.c[u - 1]);
+					if (ww.level[u] < sea + 5.0f) continue;
+				}
+				// (into a lake: to the course's end, its last stretch at the lake's level as well; only 6
+				// points past where it reached the level, a stream's tail 0.3 m deep had faded to the wet
+				// bed, the stream seeming to stop short of the lake, the user's play test 18)
+				const size_t j0 = toSea ? e : s, j1 = toSea ? std::min(n - 1, e + 4) : n - 1;
+				const float pad = toSea ? 10.0f : 8.0f;
+				float lo[2] = { 1e30f, 1e30f }, hi[2] = { -1e30f, -1e30f };
+				for (size_t j = j0; j <= j1; j++) { lo[0] = std::min(lo[0], ww.c[j].x); hi[0] = std::max(hi[0], ww.c[j].x); lo[1] = std::min(lo[1], ww.c[j].z); hi[1] = std::max(hi[1], ww.c[j].z); }
+				const int x0 = std::max(0, (int)m.vx(lo[0] - hw - pad)), x1 = std::min(m.gw() - 1, (int)m.vx(hi[0] + hw + pad) + 1);
+				const int z0 = std::max(0, (int)m.vz(lo[1] - hw - pad)), z1 = std::min(m.gh() - 1, (int)m.vz(hi[1] + hw + pad) + 1);
+				for (int z = z0; z <= z1; z++)
+					for (int x = x0; x <= x1; x++) {
+						float best = 1e30f, lv = 0.0f;
+						for (size_t j = j0; j < j1; j++) {
+							const V2 sa = ww.c[j], sb = ww.c[j + 1] - sa;
+							const float u = std::clamp(Dot(m.pos(x, z) - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+							const float d = Len(m.pos(x, z) - (sa + sb * u));
+							if (d < best) { best = d; lv = Lerp(ww.level[j], ww.level[j + 1], u); }
+						}
+						if (best > hw + pad) continue;
+						float& h = g.at(x, z);
+						const size_t k = (size_t)z * m.gw() + x;
+						if (toSea) {
+							if (h > sea - 2.2f && h < (best <= hw + 4.0f ? sea + 6.0f : sea + 2.0f)) { h = sea - 2.2f; fallFeet++; }
+						} else if (lv <= L + 0.01f) {
+							// (where the stream is at the lake's level, down to the lake: a channel cut to
+							// 0.3 m under it, its sides sloping up at 0.35 m a metre; the ground there had
+							// stood 1.5-3 m over the water, the stream under it for its last 10 m, the
+							// ebb session's play test 17 shots of the mouth; 0.8 m under it since the user's
+							// play test 18: 0.3 m of water faded to the wet bed, the stream seeming to stop
+							// 15-50 m short of the lake)
+							// (at least 3.6 m to each side, the grid's nearest corners on both: a stream 5 m wide
+							// had had almost none within its half-width, its tail 0.4 m deep over 30 m, faded)
+							const float cutW = std::max(hw, 3.6f);
+							// (cut 2.6 m deep where banked, tried for play test 18: the renderer's shore smoothing
+							// had filled the channel one corner wide to 0.05 m under the water; the stream then
+							// reached 25 m further but ended in a dark pool. Left at 0.8 m; the smoothing is the
+							// water's to spare a stream's channel)
+							if (best <= cutW) { if (h > L - 0.8f && h - (L - 0.8f) <= 5.0f) { h = L - 0.8f; mouthBanks++; } }
+							else {
+								const float cap = L + 0.1f + 0.35f * (best - cutW);
+								if (h > cap && h - cap <= 5.0f) { h = cap; mouthBanks++; }
+							}
+						} else if (best > hw && lv <= L + 4.0f && lakeCorner[k] < -1e29f && h > lv + 0.1f + 0.35f * (best - hw)
+							&& h - (lv + 0.1f + 0.35f * (best - hw)) <= 5.0f) {
+							// (beside the step down to the lake's level: sloping up from the water at the
+							// channel's 0.35 m a metre, so the step opens out; a side 3 m high had stood
+							// beside it, a slot with a wall, the ebb session's play test 17 shots)
+							h = lv + 0.1f + 0.35f * (best - hw);
+							mouthBanks++;
+						} else if (lakeCorner[k] < -1e29f && best <= hw + 3.0f) {
+							if (best <= hw) { if (h > lv - 0.2f && h - (lv - 0.2f) <= 2.0f) { h = lv - 0.2f; mouthBanks++; } }
+							// (its banks no longer raised to the water and 0.1 m: the water field ends on the
+							// ground per pixel, and the raised corners had stood out of a flood in zigzags,
+							// play test 18)
+						}
+					}
+			}
+		}
+		printf("Terrain: lake beaches %d corners graded, stream mouths %d corners, sea falls' feet %d corners under the low tide\n", beachGraded, mouthBanks, fallFeet);
+		lakeShelvesJ = { { "beachGraded", beachGraded }, { "mouthBanks", mouthBanks }, { "fallFeet", fallFeet }, { "fallGullyFilled", gullyFilled }, { "fallLipCut", lipCut }, { "cornersRaised", shelf }, { "lakeCornersLifted", lakeDry }, { "lakeCornersLowered", lakeWet }, { "outletBedRaised", outletBed }, { "outletWallLowered", outletWall }, { "outletPitsFilled", outletFill }, { "outletGroovesFilled", outletGroove }, { "outletBanksRamped", outletRamp } };
+		printf("Terrain: %d corners under a lake's level beside it raised over it; the lakes' own corners %d lifted, %d lowered\n", shelf, lakeDry, lakeWet);
 	}
 	timing["details"] = Ms(t1);
 
@@ -2389,6 +4124,8 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	gen["raisedByM"] = raisedBy;
 	if (lakeRimsMended) gen["lakeRimsKept"] = lakeRimsMended;
 	if (!riverBanksJ.is_null()) gen["riverBanks"] = riverBanksJ;
+	if (!lakeShelvesJ.is_null()) gen["lakeShelves"] = lakeShelvesJ;
+	if (!floorsJ.is_null()) gen["floorsUnderWater"] = floorsJ;
 	for (json& rv : riversGen)
 		for (json& pt : rv["course"])
 			pt[2] = pt[2].get<float>() + raisedBy;
@@ -2396,6 +4133,33 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	// the sloped waterways, every second point of the course (10 m apart), the last one too, and
 	// every point where the water's fall bends (at a fall's lip and foot: a line over the next
 	// points cut the corner, and the water ran under the ground at the lip)
+	// A headwater rill ("<id>-spring-<k>") ends on its river's course at the river's level there: its
+	// last point moved onto the river's line, its water held to that level and no lower upstream.
+	// Ending 7 m beside the line and 0.12 m under the river, its end had drawn as a round pool over
+	// the river's edge beside a dry notch, the user's play test 18 of 17.9, 2026-12-12, drought
+	// (stream-4's and stream-5's springs): "there are still gaps and overlaps"
+	for (WetWay& s : wetWays) {
+		const std::string sid = s.f->j.value("id", std::string());
+		const size_t at = sid.find("-spring-");
+		if (at == std::string::npos || s.c.size() < 2) continue;
+		const std::string pid = sid.substr(0, at);
+		for (const WetWay& p : wetWays) {
+			if (&p == &s || p.f->j.value("id", std::string()) != pid || p.c.size() < 2) continue;
+			float best = 1e30f, lv = 0.0f;
+			V2 onLine = s.c.back();
+			for (size_t j = 0; j + 1 < p.c.size() && j + 1 < p.level.size(); j++) {
+				const V2 sa = p.c[j], sb = p.c[j + 1] - sa;
+				const float u = std::clamp(Dot(s.c.back() - sa, sb) / std::max(Dot(sb, sb), 1e-9f), 0.0f, 1.0f);
+				const float d = Len(s.c.back() - (sa + sb * u));
+				if (d < best) { best = d; lv = Lerp(p.level[j], p.level[j + 1], u); onLine = sa + sb * u; }
+			}
+			if (best > 20.0f) break;
+			s.c.back() = onLine;
+			s.level.back() = lv;
+			for (size_t i = s.level.size() - 1; i-- > 0;) s.level[i] = std::max(s.level[i], s.level[i + 1]);
+			break;
+		}
+	}
 	json riverWays = json::array();
 	for (const WetWay& w : wetWays) {
 		json pts = json::array();
@@ -2516,6 +4280,28 @@ bool Generate(const fs::path& folder, json& out, std::string& error, uint32_t se
 	out["plan"] = { { "features", (int)feats.size() }, { "seed", seed }, { "base", base }, { "seaLevel", hasSea ? json(sea) : json() } };
 	out["heightScale"] = scale;
 	out["raisedByM"] = raisedBy;
+	if (coastCliffCut) out["coastCliffVertices"] = coastCliffCut;
+	if (basinKept) out["basinFloorKeptVertices"] = basinKept;
+	if (cliffEdgeVertices) out["coastCliffEdgeVertices"] = cliffEdgeVertices;
+	if (coastStacks) out["coastStacks"] = coastStacks;
+	// the stacks' footprint as a mask, layers/stacks.png, for a ground rule {"mask": "stacks"} to paint
+	// them as rock (the beach and sea-cliff rules had painted them sand)
+	{
+		std::error_code ec;
+		const fs::path sp = folder / "layers" / "stacks.png";
+		if (!stackTop.v.empty()) {
+			std::vector<uint16_t> px((size_t)m.gw() * m.gh(), 0);
+			for (int r = 0; r < m.gh(); r++)
+				for (int x = 0; x < m.gw(); x++)
+					if (stackTop.at(x, m.H - r) > -1e29f) px[(size_t)r * m.gw() + x] = 65535;
+			fs::create_directories(folder / "layers", ec);
+			if (MapFolder::WritePng16(sp, m.gw(), m.gh(), px)) out["stacksMask"] = "layers/stacks.png";
+		}
+		else if (fs::exists(sp, ec))
+			fs::remove(sp, ec);
+	}
+	if (coastTeeth) out["coastCliffTeeth"] = coastTeeth;
+	if (shoreHeaps) out["shoreHeapsLowered"] = shoreHeaps;
 	out["lakes"] = lakesJ;
 	out["handLayer"] = handAny ? "kept: heights.hand.png has edits, untouched" : "empty";
 	out["warnings"] = warnings;
