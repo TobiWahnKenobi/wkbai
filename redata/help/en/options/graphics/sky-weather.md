@@ -19,7 +19,7 @@ On (the default): the sky is drawn. Off: no sky is drawn behind the landscape, a
 How the sky behind the volumetric clouds is drawn:
 
 - **Normal:** the original's painted sky.
-- **Physical** (the default): a sky worked out from the sun's place: the deep blue overhead, the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it.
+- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it.
 
 Needs Sky on and Clouds set to Volumetric. **Cost:** none to speak of.
 
@@ -94,6 +94,8 @@ How frozen water looks:
 - **Low:** a plain grey-blue.
 - **Medium** (the default): lit, mirroring the sky, with cracks.
 - **High:** also a glossy highlight, glittering frost and bubbles frozen in.
+
+At Medium and High the ice is a pale grey-white, lit like the open land round it. When snow lies, a dusting covers the ice with broader drifts, and the shallow ice along the shores lies under the snow.
 
 Holes that artillery breaks into the ice ([breaking the ice](../../mechanics/seasons-weather.md#breaking-the-ice)) show as broken plates and floes at every level, lit flat at Low.
 

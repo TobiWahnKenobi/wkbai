@@ -20,21 +20,21 @@ The settings below appear when it is on.
 
 Where the wind comes from. A click takes the next choice, round the compass.
 
-- **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe.
+- **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe. With the seasons and a [climate](../../../mechanics/climate.md), it is chosen within 25 degrees of the wind that prevails at the map's latitude instead: the trade winds, the westerlies or the polar easterlies ([wind](../../../mechanics/seasons-weather.md#wind)).
 - **North**, **North-north-east**, **North-east**, **East-north-east**, **East** and so on round the compass, the 16 points to **North-north-west**: from that side all game. North is the top of the minimap.
 
 ## Strength
 
 How strong the wind blows. A click takes the next choice.
 
-- **By the weather** (at first): the weather sets it. Calm in fog, light in a heatwave, a breeze in clear or cloudy weather, fresh in rain and droughts, strong in heavy rain, a gale in thunderstorms and blizzards. When the weather changes, the wind rises or falls to match over about 40 seconds, faster when a storm comes in. Without the seasons, the sky chosen on the [Seasons & Weather tab](weather.md#clouds) sets it.
+- **By the weather** (at first): the weather sets it. Calm in fog, light in a heatwave, a breeze in clear or cloudy weather, fresh in rain, sleet, showers and droughts, strong in heavy rain, a gale in thunderstorms, blizzards and gales. A climate makes it windier or calmer, and fronts gust it. When the weather changes, the wind rises or falls to match over about 40 seconds, faster when a storm comes in. Without the seasons, the sky chosen on the [Seasons & Weather tab](weather.md#clouds) sets it.
 - **Calm**, **Light**, **Breeze**, **Strong**, **Gale**: about that strength all game.
 
 Either way it rises and falls a little as it goes, and it gusts.
 
 ## Changes direction
 
-On at first. The wind veers slowly, up to 35 degrees either way of where it comes from, and faster in storms. Off: it keeps its direction all game.
+On at first. The wind veers slowly, up to 35 degrees either way of where it comes from, and faster in storms. Off: it keeps its direction all game, except that with a climate a passing front still turns it for a few minutes.
 
 ## Effects on the game
 
