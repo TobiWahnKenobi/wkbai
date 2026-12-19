@@ -130,6 +130,7 @@ double g_nextRumble = 0.0;
 Vector3 g_focus;      // the ground the camera looks at
 Vector3 g_ear;        // the listener (the camera)
 bool g_focusKnown = false;
+const Terrain* g_terrain = nullptr; // (this frame's map)
 double g_lastUpdate = 0.0;
 // tests (environment variable WKB_TEST_AMBIENCE): what plays, printed (AMBIENCE lines)
 const bool g_testPrint = getenv("WKB_TEST_AMBIENCE") != nullptr;
@@ -163,6 +164,31 @@ Vector3 FocusPoint(const Client* client)
 	}
 	const Vector3 p = cam.position + dir * hi;
 	return Vector3(p.x, terrain->getHeight(p.x, p.z), p.z);
+}
+
+// How much the ground stands between a sound and the listener: 0 the line between them is clear,
+// 1 a mountain in the way. Sampled along the line (at most 160 samples, the 4 m at either end
+// skipped: the ground the sound and the listener stand on); by how far the line passes under the
+// ground at its deepest: a shallow ridge only shades it (sound bends round an edge), 25 m under
+// it is fully blocked. Through the air above water only the ground counts.
+float TerrainBlocking(const Terrain* terrain, const Vector3& from, const Vector3& to)
+{
+	if (!terrain)
+		return 0.0f;
+	const Vector3 d = to - from;
+	const float len = std::sqrt(d.sqlen3());
+	if (len < 10.0f)
+		return 0.0f;
+	const int n = std::clamp((int)(len / 4.0f), 4, 160);
+	float deepest = 0.0f;
+	for (int i = 1; i < n; i++) {
+		const float t = (float)i / n;
+		if (t * len < 4.0f || (1.0f - t) * len < 4.0f)
+			continue;
+		const Vector3 p = from + d * t;
+		deepest = std::max(deepest, terrain->getHeight(p.x, p.z) - p.y);
+	}
+	return Smoothstep(0.5f, 25.0f, deepest);
 }
 
 // a sound from a direction (unit) around the listener: placed a little way off in it without
@@ -312,6 +338,7 @@ struct FallVoice {
 	int spot = -1;       // g_waterfallSoundSpots (-1: the slots free)
 	bool fading = false; // no longer heard: fading out, then free
 	float roar = 0.0f, light = 0.0f;
+	float blocked = 0.0f; // TerrainBlocking, eased
 };
 FallVoice g_falls[FALLS_HEARD];
 size_t g_fallSpotCount = 0;
@@ -364,9 +391,9 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 			p = power(g_waterfallSoundSpots[spot]);
 			// the roar takes over from the splashing as the water grows
 			const float big = Smoothstep(0.3f, 1.3f, p);
-			const float loud = std::clamp(0.45f + 0.75f * std::sqrt(p), 0.3f, 1.6f);
-			roar = 0.95f * loud * big;
-			light = 0.8f * loud * (1.0f - big) + 0.15f * loud * big; // (spray over the roar)
+			const float loud = std::clamp(0.45f + 0.75f * std::sqrt(p), 0.3f, 2.0f);
+			roar = 1.4f * loud * big;
+			light = 1.1f * loud * (1.0f - big) + 0.2f * loud * big; // (spray over the roar)
 		}
 		const float ease = std::min(1.0f, dt / 1.5f);
 		f.roar += (roar - f.roar) * ease;
@@ -378,14 +405,18 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 		SoundPlayer::AmbientVoice v;
 		if (spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
 			const WaterfallSoundSpot& s = g_waterfallSoundSpots[spot];
+			// behind a mountain: quieter (-14 dB fully blocked) and dull (the high splashing lost
+			// first); eased, so that moving the camera over a ridge doesn't switch it
+			f.blocked += (TerrainBlocking(g_terrain, s.pos, g_ear) - f.blocked) * std::min(1.0f, dt / 0.4f);
+			v.lowpass = 1.0f - 0.85f * f.blocked;
 			v.pos = s.pos; // (the foot, in the open: DiligentWaterfalls)
 			v.refDist = reach(std::max(p, power(s)));
 			v.rolloff = 1.0f;
 			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
 		}
-		v.gain = f.roar;
+		v.gain = f.roar * (1.0f - 0.8f * f.blocked);
 		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + "waterfall_roar.wav" : std::string(), v);
-		v.gain = f.light;
+		v.gain = f.light * (1.0f - 0.8f * f.blocked);
 		v.pitch = std::clamp(v.pitch + 0.06f, 0.9f, 1.15f);
 		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "waterfall_light.wav" : std::string(), v);
 	}
@@ -421,6 +452,7 @@ void UpdateAmbientAudio(Client* client)
 	if (!client->terrain)
 		return;
 	g_ear = client->camera.position;
+	g_terrain = client->terrain;
 	g_focus = FocusPoint(client);
 	g_focusKnown = true;
 	// 0 close to the ground .. 1 high above it
@@ -432,11 +464,23 @@ void UpdateAmbientAudio(Client* client)
 	if (g_testPrint && now >= g_nextPrint) {
 		g_nextPrint = now + 2.0;
 		printf("AMBIENCE waterfalls: %d on the map, flow %.2f\n", (int)g_waterfallSoundSpots.size(), WaterfallFlow(g_environment));
+		// the blocking on real ground: from the first fall to 16 points round it, 150 m off, 8 m above the ground
+		if (!g_waterfallSoundSpots.empty()) {
+			const Vector3 at = g_waterfallSoundSpots[0].pos;
+			printf("AMBIENCE blocking round fall 0:");
+			for (int i = 0; i < 16; i++) {
+				const float a = i * 6.2831853f / 16.0f;
+				Vector3 ear(at.x + 150.0f * std::cos(a), 0.0f, at.z + 150.0f * std::sin(a));
+				ear.y = client->terrain->getHeight(ear.x, ear.z) + 8.0f;
+				printf(" %.2f", TerrainBlocking(client->terrain, at, ear));
+			}
+			printf("\n");
+		}
 		for (const FallVoice& f : g_falls)
 			if (f.spot >= 0 && f.spot < (int)g_waterfallSoundSpots.size() && !f.fading)
-				printf("AMBIENCE waterfall %d at %.0f m (strength %.2f, flow %.2f): roar %.2f, light %.2f\n", f.spot,
+				printf("AMBIENCE waterfall %d at %.0f m (strength %.2f, flow %.2f): roar %.2f, light %.2f, blocked %.2f\n", f.spot,
 					std::sqrt((g_waterfallSoundSpots[f.spot].pos - g_ear).sqlen3()), g_waterfallSoundSpots[f.spot].strength,
-					WaterfallFlow(g_environment), f.roar, f.light);
+					WaterfallFlow(g_environment), f.roar, f.light, f.blocked);
 		printf("AMBIENCE wind %.1f m/s (gust %.2f): low %.2f med %.2f high %.2f howl %.2f eerie %.2f; weather %d, zoom out %.2f, thunder waiting %d\n",
 			g_wind.speed, g_wind.gust, g_windLow.gain, g_windMed.gain, g_windHigh.gain, g_windHowl.gain, g_windEerie.gain,
 			g_environment.weather, zoomOut, (int)g_thunder.size());

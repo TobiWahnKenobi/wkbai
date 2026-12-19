@@ -35,7 +35,7 @@ SOUND = re.compile(r'Sound: (\d+) mono and (\d+) stereo sources, low-pass filter
 WIND = re.compile(r'AMBIENCE wind ([\d.]+) m/s \(gust ([\d.]+)\): low ([\d.]+) med ([\d.]+) high ([\d.]+) howl ([\d.]+) eerie ([\d.]+); weather (-?\d+)')
 THUNDER = re.compile(r'AMBIENCE thunder (\S+) at (\d+) m: crack ([\d.]+), peal ([\d.]+), low ([\d.]+), lowpass ([\d.]+)')
 FALLS = re.compile(r'AMBIENCE waterfalls: (\d+) on the map, flow ([\d.]+)')
-FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow ([\d.]+)\): roar ([\d.]+), light ([\d.]+)')
+FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow ([\d.]+)\): roar ([\d.]+), light ([\d.]+), blocked ([\d.]+)')
 
 
 SPOT = re.compile(r'fall sound at -?\d+, -?\d+: foot ([\d.-]+), ground ([\d.-]+), heard at ([\d.-]+), ([\d.]+) out \((fall|cascade)')
@@ -134,6 +134,15 @@ class Ambience(unittest.TestCase):
             m = list(FALL.finditer(out))
             self.assertTrue(m, 'no AMBIENCE waterfall lines')
             self.assertGreater(float(m[-1].group(4)), 0.5, 'the big fall does not roar')
+            ring = re.search(r'AMBIENCE blocking round fall 0:((?: [\d.]+)+)', out)
+            self.assertIsNotNone(ring, 'no blocking probe')
+            ring = [float(x) for x in ring.group(1).split()]
+            print('  blocking round the fall:', ring)
+            # behind its own cliff the fall is blocked, out over the water below it is not
+            self.assertGreater(max(ring), 0.5, 'nothing blocks the fall from behind its cliff')
+            self.assertLess(min(ring), 0.05, 'the fall blocked from every side')
+            for x in m:
+                self.assertTrue(0.0 <= float(x.group(6)) <= 1.0, x.group(0))
 
 
 if __name__ == '__main__':
