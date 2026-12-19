@@ -2539,7 +2539,7 @@ void ClientInterface::editorClimate()
 		ImGui::TextWrapped("The map says: %s", derived.describe().c_str());
 	}
 	if (ed.climate == CLIMATE_CLASSIC) {
-		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as maps without a climate play.");
+		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as the original game played; saved as \"classic\" in the map.");
 		return;
 	}
 	ImGui::TextWrapped("The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another.");

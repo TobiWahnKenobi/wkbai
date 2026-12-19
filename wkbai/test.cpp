@@ -18575,6 +18575,41 @@ void Test_ClimateWeather()
 		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
 		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));
 	}
+	// ---- the map editor's climate in map.json, read back as the lobby's "the map's": classic stays
+	// classic (it had been saved as no key, which an own map folder reads as "auto"), a class and
+	// "auto" as saved, and an own map without the key from its latitude and tiles (auto)
+	{
+		const std::filesystem::path folder = g_userPath / "saved" / "Maps" / "Climate Save Test.wkbai";
+		std::error_code ec;
+		std::filesystem::remove_all(folder, ec);
+		std::filesystem::create_directories(folder, ec);
+		{
+			std::ofstream f(folder / "map.json", std::ios::binary);
+			f << "{\"format\": \"wkbai map\", \"version\": 1, \"name\": \"Climate Save Test\", \"environment\": {\"dayNight\": {\"on\": true}}}\n";
+		}
+		auto resolved = [&]() {
+			EnvironmentSettings s;
+			s.climate = CLIMATE_MAPS;
+			MapFolder::ResolveMapEnvironment("Maps\\Climate Save Test.wkbai", s);
+			return s.climate;
+		};
+		const int none = resolved();
+		const bool w1 = MapFolder::SetClimate(folder, CLIMATE_CLASSIC);
+		const int classic = resolved();
+		const bool w2 = MapFolder::SetClimate(folder, CLIMATE_OCEANIC);
+		const int oceanic = resolved();
+		const bool w3 = MapFolder::SetClimate(folder, CLIMATE_AUTO);
+		const int autoCls = resolved();
+		const bool w4 = MapFolder::SetClimate(folder, CLIMATE_MAPS);
+		const int removed = resolved();
+		bool dayNightKept = false;
+		for (const auto& [name, value] : MapFolder::EnvironmentDefaults("Maps\\Climate Save Test.wkbai"))
+			if (name == "dayNight") dayNightKept = value == 1.0f;
+		check("map.json climate", w1 && w2 && w3 && w4 && none == CLIMATE_AUTO && classic == CLIMATE_CLASSIC && oceanic == CLIMATE_OCEANIC
+			&& autoCls == CLIMATE_AUTO && removed == CLIMATE_AUTO && dayNightKept,
+			"no key %d, classic %d, oceanic %d, auto %d, removed %d, dayNight kept %d", none, classic, oceanic, autoCls, removed, (int)dayNightKept);
+		std::filesystem::remove_all(folder, ec);
+	}
 	printf("CLIMATEWX all %d\n", bad == 0 ? 1 : 0);
 }
 

@@ -142,9 +142,10 @@ namespace MapFolder {
 	// after ApplyEnvironmentDefaults, for every map (a level too): an original map's latitude
 	// from the table (Climate.h OriginalMapLatitude) where neither the lobby nor map.json set one;
 	// the lobby's "the map's" climate (-1) resolved: map.json's, an original map's worked out
-	// from its tiles (CLIMATE_AUTO), else classic
+	// from its tiles (CLIMATE_AUTO), an own map folder's without one too, else classic
 	void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& settings);
-	// map.json's environment.climate set in a map folder (a class's key or "auto"; classic: none)
+	// map.json's environment.climate set in a map folder (a class's key, "classic" included, or
+	// "auto"; -1: the key removed, the map's climate then worked out like "auto")
 	bool SetClimate(const std::filesystem::path& folder, int cls);
 
 	// headless: "wkbai --author <folder>", "wkbai --author import <level> [<folder>]", and "catalog" and
