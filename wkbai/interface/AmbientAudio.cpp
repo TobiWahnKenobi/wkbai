@@ -378,7 +378,7 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 		SoundPlayer::AmbientVoice v;
 		if (spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
 			const WaterfallSoundSpot& s = g_waterfallSoundSpots[spot];
-			v.pos = s.pos + Vector3(0.0f, 2.0f, 0.0f);
+			v.pos = s.pos; // (the foot, in the open: DiligentWaterfalls)
 			v.refDist = reach(std::max(p, power(s)));
 			v.rolloff = 1.0f;
 			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
