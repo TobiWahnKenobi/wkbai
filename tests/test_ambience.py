@@ -33,7 +33,7 @@ THUNDERSTORM = 4  # EnvWeather
 
 SOUND = re.compile(r'Sound: (\d+) mono and (\d+) stereo sources, low-pass filter (on|off)')
 WIND = re.compile(r'AMBIENCE wind ([\d.]+) m/s \(gust ([\d.]+)\): low ([\d.]+) med ([\d.]+) high ([\d.]+) howl ([\d.]+) eerie ([\d.]+); weather (-?\d+)')
-THUNDER = re.compile(r'AMBIENCE thunder (\S+) at (\d+) m: crack ([\d.]+), peal ([\d.]+), low ([\d.]+), lowpass ([\d.]+)')
+THUNDER = re.compile(r'AMBIENCE thunder (\S+) at (\d+) m: (near|mid|far) ([\d.]+), low ([\d.]+), lowpass ([\d.]+)')
 FALLS = re.compile(r'AMBIENCE waterfalls: (\d+) on the map, flow ([\d.]+)')
 FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow ([\d.]+)\): roar ([\d.]+), light ([\d.]+), blocked ([\d.]+)')
 
@@ -88,13 +88,15 @@ class Ambience(unittest.TestCase):
             # (the layers cross-fade with the gusts: a lull may dip the strong ones for a moment)
             self.assertGreater(max(max(x[4], x[5]) for x in w[-6:]), 0.1, 'a gale without its strong wind')
             self.assertLess(low, 0.05, 'the calm layer in a gale')
-            thunder = [tuple(float(x) for x in m.groups()[1:]) for m in THUNDER.finditer(out)]
+            thunder = [(float(m.group(2)), m.group(3), float(m.group(4)), float(m.group(5))) for m in THUNDER.finditer(out)]
             self.assertTrue(thunder, 'no thunder in a thunderstorm')
-            for d, crack, peal, low, lowpass in thunder:
-                # every strike has its peal and its low rumble; the crack only near; nearer, louder
-                self.assertGreater(peal, 0.0)
+            print('  thunder:', ', '.join(f'{k} at {d:.0f} m' for d, k, _, _ in thunder))
+            for d, kind, gain, low in thunder:
+                # every strike its recording by distance (near a strike, then a peal, far a rumble)
+                # and our low rumble under it
+                self.assertEqual(kind, 'near' if d < 1500 else 'mid' if d < 4000 else 'far', f'{kind} at {d} m')
+                self.assertGreater(gain, 0.0)
                 self.assertGreater(low, 0.0)
-                self.assertEqual(crack > 0.0, d < 1800.0, f'crack {crack} at {d} m')
             # the original's thunder files and our own layers are found (none missing)
             missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
             self.assertFalse([l for l in missing if 'Ambient' in l or 'thunder' in l], missing)
@@ -147,6 +149,32 @@ class Ambience(unittest.TestCase):
             self.assertTrue([f for f, _ in calls if f.startswith('gull')], 'no gull heard at the sea shore')
             missing = [l for l in out.splitlines() if (l.startswith('Sound: ') and l.endswith(' not found')) or l.startswith('WARNING: Sound')]
             self.assertFalse(missing, missing)
+
+    def test_rain(self):
+        # rain on Tribes Unite's coast by day: the rain heard; no insects in any rain, some birds in
+        # light rain, none in heavy rain
+        for weather, name in [(2, 'rain'), (3, 'heavy rain')]:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = run(tmp, {'dayNight': 1, 'seasons': 1, 'wind': 1, 'windStrength': 1},
+                          [['hour', 12.0], ['weather', weather], ['season', 1.5]],
+                          warmup=3000, level='6 Player Tribes Unite.lvl',
+                          camera=[325, 90, 690, -0.7, 0.0])
+                beds = re.findall(r'AMBIENCE beds:([^;]*);', out)
+                self.assertTrue(beds, 'no beds lines')
+                last = beds[-1]
+                print(f'  {name}:', last.strip())
+                heard = dict((k.strip(), float(v)) for k, v in re.findall(r'([a-z ]+?) (\d+\.\d+)', last))
+                for bug in ('insects', 'cicadas', 'crickets'):
+                    self.assertNotIn(bug, heard, f'{bug} heard in {name}')
+                if weather == 2:
+                    self.assertGreater(heard.get('rain light', 0), 0.1, 'light rain not heard')
+                    self.assertGreater(heard.get('forest birds', 0), 0.0, 'no birds at all in light rain')
+                else:
+                    self.assertGreater(heard.get('rain heavy', 0), 0.5, 'heavy rain not heard')
+                    for bird in ('forest birds', 'skylarks', 'country'):
+                        self.assertNotIn(bird, heard, f'{bird} heard in heavy rain')
+                missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
+                self.assertFalse(missing, missing)
 
     def test_waterfall(self):
         # Tribes Unite's big fall (drawn only with the enhanced graphics): heard at its foot, in the

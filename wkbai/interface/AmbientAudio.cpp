@@ -319,10 +319,10 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 	for (size_t i = 0; i < g_thunder.size();) {
 		const Thunder& t = g_thunder[i];
 		if (now < t.at) { i++; continue; }
-		// Three layers. The crack and boom (near: the bolt's rip and bang, a sub thump under it),
-		// one of the original's peals rolling on (its recordings hold several each, with nothing
-		// below 80 Hz and above 1 kHz), and a deep rumble that carries furthest of all. Near: loud
-		// and clear; far: quieter, muffled, mostly the rumble.
+		// By distance, one of the CC0 recordings (Sounds/Ambient/CREDITS.md): near (under 1.5 km) a
+		// sharp, loud strike; in the middle (to 4 km) a rolling peal, or one of the original's
+		// peals (nothing below 80 Hz and above 1 kHz in them); far only a low rumble. Our own deep
+		// rumble under it (the sub-bass most recordings lack). Further: quieter, more muffled.
 		static const char* const peals[] = {
 			"ambient_thunder_1.wav#0-12.5",  // sudden
 			"ambient_thunder_1.wav#16-31.5", // swelling
@@ -333,22 +333,33 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 		const float near = 1.0f / (1.0f + d / 800.0f);
 		const float lowpass = std::clamp(1.0f - d / 4500.0f, 0.1f, 1.0f);
 		const float pitch = std::clamp(1.0f - d / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
-		const float crack = d < 1800.0f ? 2.6f * near * (1.0f - Smoothstep(500.0f, 1800.0f, d)) : 0.0f;
-		const float peal = std::max(0.3f, 4.5f * near);
-		const float low = 4.0f / (1.0f + d / 3000.0f);
-		const int which = d < 700.0f ? 0 : (int)Random(d < 2000.0f ? 0.0f : 1.0f, 3.999f);
+		const char* const kind = d < 1500.0f ? "near" : d < 4000.0f ? "mid" : "far";
+		std::string file;
+		float gain = 0.0f;
+		if (d < 1500.0f) {
+			file = AMBIENT + "thunder_near_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav";
+			gain = 3.2f * near;
+		}
+		else if (d < 4000.0f) {
+			const int k = (int)Random(0.0f, 6.999f); // three recordings, the original's four peals
+			file = k < 3 ? AMBIENT + "thunder_mid_" + std::to_string(1 + k) + ".wav" : BACKGROUND + peals[k - 3];
+			gain = std::max(0.4f, 4.5f * near);
+		}
+		else {
+			file = AMBIENT + "thunder_far_" + std::to_string(1 + (int)Random(0.0f, 1.999f)) + ".wav";
+			gain = 2.4f / (1.0f + d / 3000.0f);
+		}
+		const float low = 2.0f / (1.0f + d / 3000.0f);
 		const int variant = (int)Random(1.0f, 3.999f);
-		auto play = [&](const std::string& file, float gain, float lp) {
-			SoundPlayer::AmbientVoice v = FromDirection(t.dir, gain, lp);
+		auto play = [&](const std::string& f, float g, float lp) {
+			SoundPlayer::AmbientVoice v = FromDirection(t.dir, g, lp);
 			v.pitch = pitch;
-			sp->playAmbientSound(file, v);
+			sp->playAmbientSound(f, v);
 		};
-		if (crack > 0.01f)
-			play(AMBIENT + "thunder_crack_" + std::to_string(variant) + ".wav", crack, lowpass);
-		play(BACKGROUND + peals[which], peal, lowpass);
+		play(file, gain, lowpass);
 		play(AMBIENT + "thunder_low_" + std::to_string(variant) + ".wav", low, 1.0f);
 		if (g_testPrint)
-			printf("AMBIENCE thunder %s at %.0f m: crack %.2f, peal %.2f, low %.2f, lowpass %.2f\n", peals[which], d, crack, peal, low, lowpass);
+			printf("AMBIENCE thunder %s at %.0f m: %s %.2f, low %.2f, lowpass %.2f\n", file.substr(file.rfind('\\') + 1).c_str(), d, kind, gain, low, lowpass);
 		g_thunder.erase(g_thunder.begin() + i);
 	}
 }
@@ -459,7 +470,8 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 //   onshore there; in a gale a stormy beach's roar under it; over open water a low swell. A lake's shore: lapping
 //   (the original's, and slow waves on rocks), never surf. Rivers: the
 //   original's river loops by the flow. Frozen water: silent.
-// - the land: the forest's birds by day (a dawn chorus, fewer in winter, none in rain), the
+// - the land: the forest's birds by day (a dawn chorus, fewer in winter, half in light rain, none
+//   in heavy rain; insects silent in any rain), the
 //   fields' country sound (spring to autumn), the summer's insects, cicadas in the heat, crickets
 //   on warm nights, ravens over mountains, blown sand in a desert's strong wind; skylarks over
 //   spring fields, gulls over a sea's shore by day, a wolf howling far off at night (CC0
@@ -504,8 +516,8 @@ LoopLayer g_crickets(SLOT_CRICKETS, { AMBIENT + "crickets.wav" });
 LoopLayer g_insects(SLOT_INSECTS, { AMBIENT + "insects_summer.wav" });
 LoopLayer g_cicadas(SLOT_CICADAS, { AMBIENT + "cicadas.wav" });
 LoopLayer g_sand(SLOT_SAND, { AMBIENT + "sand_hiss.wav" });
-LoopLayer g_rainLight(SLOT_RAIN_LIGHT, { AMBIENT + "rain_light.wav" });
-LoopLayer g_rainHeavy(SLOT_RAIN_HEAVY, { AMBIENT + "rain_heavy.wav" });
+LoopLayer g_rainLight(SLOT_RAIN_LIGHT, { AMBIENT + "rain_trees.wav" });                                 // (CC0 recordings)
+LoopLayer g_rainHeavy(SLOT_RAIN_HEAVY, { AMBIENT + "rain_shower.wav", AMBIENT + "rain_downpour.wav" }); // (CC0 recordings)
 LoopLayer g_settlement(SLOT_SETTLEMENT, { "Ambient\\ambient_village.wav" });
 LoopLayer g_skylarks(SLOT_SKYLARKS, { AMBIENT + "skylarks.wav" });
 LoopLayer g_frogs(SLOT_FROGS, { AMBIENT + "frogs.wav" });
@@ -1060,7 +1072,9 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 	}
 
 	// ---- the land
-	const float quiet = g_wildlife * (1.0f - 0.85f * rain) * (1.0f - 0.7f * Smoothstep(0.2f, 0.6f, snowGround));
+	// rain: in light rain about half the birds still call, in heavy rain or a thunderstorm none
+	const float wetQuiet = (1.0f - 0.5f * Smoothstep(0.05f, 0.4f, rain)) * (1.0f - heavy);
+	const float quiet = g_wildlife * wetQuiet * (1.0f - 0.7f * Smoothstep(0.2f, 0.6f, snowGround));
 	{
 		// the forest's birds by day, the dawn chorus, few in winter
 		const float dawn = 1.0f + 0.7f * std::exp(-((hour - (env.active ? env.sun.sunrise : 6.0f)) * (hour - (env.active ? env.sun.sunrise : 6.0f))) / 1.2f);
@@ -1074,16 +1088,18 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 		// the summer's insects by day (warm), cicadas in the heat, crickets on warm nights
 		const float warm = Smoothstep(14.0f, 22.0f, temperature), hot = Smoothstep(25.0f, 31.0f, temperature);
 		const float green = sv.share[BED_FIELDS] + sv.share[BED_FOREST] * 0.6f + sv.share[BED_MARSH];
-		const float insects = wildlife ? (1.0f - night) * warm * (season.summer + 0.4f * season.spring + 0.4f * season.autumn) * quiet : 0.0f;
+		// (insects fall silent as soon as it rains: no chirping or buzzing in the rain)
+		const float dry = 1.0f - Smoothstep(0.03f, 0.2f, rain);
+		const float insects = wildlife ? (1.0f - night) * warm * (season.summer + 0.4f * season.spring + 0.4f * season.autumn) * quiet * dry : 0.0f;
 		g_insects.update(sp, dt, 0.8f * insects * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
 		const int climate = client->environmentActive ? client->environmentSettings.climateClass : CLIMATE_CLASSIC;
 		const bool hotClimate = climate == CLIMATE_MEDITERRANEAN || climate == CLIMATE_STEPPE || climate == CLIMATE_DESERT ||
 			climate == CLIMATE_RIVER_OASIS || climate == CLIMATE_MONSOON || climate == CLIMATE_RAINFOREST;
 		const float heat = std::max(hot, env.active && env.weather == WEATHER_HEATWAVE ? 1.0f : 0.0f) * (hotClimate ? 1.0f : 0.5f);
-		const float cicadas = wildlife ? (1.0f - night) * heat * season.summer * quiet : 0.0f;
+		const float cicadas = wildlife ? (1.0f - night) * heat * season.summer * quiet * dry : 0.0f;
 		g_cicadas.update(sp, dt, 0.5f * cicadas * std::min(1.0f, (sv.share[BED_FOREST] + sv.share[BED_FIELDS]) * 1.5f) * detail, BedVoice(BED_FOREST, muffle));
 		const float mild = Smoothstep(9.0f, 16.0f, temperature);
-		const float crickets = wildlife ? night * mild * (1.0f - season.winter) * quiet : 0.0f;
+		const float crickets = wildlife ? night * mild * (1.0f - season.winter) * quiet * dry : 0.0f;
 		g_crickets.update(sp, dt, 0.5f * crickets * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
 		// blown sand in a desert's strong wind
 		g_sand.update(sp, dt, windOn ? 0.7f * sv.share[BED_DESERT] * Smoothstep(7.0f, 16.0f, windSpeed) * (1.0f - rain) : 0.0f, BedVoice(BED_DESERT, muffle));
@@ -1121,7 +1137,7 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 			g_nextGull = now + Random(5.0f, 16.0f) / std::max(0.2f, detail);
 			const float sea = water ? sv.share[BED_SEA_SHORE] + 0.4f * sv.share[BED_OPEN_SEA] : 0.0f;
 			const float lake = water ? 0.3f * sv.share[BED_LAKE_SHORE] : 0.0f;
-			if ((1.0f - night) > 0.3f && rain < 0.6f && windSpeed < 18.0f && Random(0.0f, 1.0f) < std::min(1.0f, 2.0f * (sea + lake))) {
+			if ((1.0f - night) > 0.3f && rain < 0.6f && heavy < 0.5f && windSpeed < 18.0f && Random(0.0f, 1.0f) < std::min(1.0f, 2.0f * (sea + lake))) {
 				const float r = Random(0.0f, 1.0f);
 				const std::string file = r < 0.15f ? "gulls_1.wav" : r < 0.3f ? "gulls_2.wav" : "gull_call.wav";
 				PlayAt(sp, AMBIENT + file, AroundBed(client, sea >= lake ? BED_SEA_SHORE : BED_LAKE_SHORE) + Vector3(0, Random(8.0f, 30.0f), 0),
@@ -1133,7 +1149,7 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 			g_nextDuck = now + Random(15.0f, 40.0f) / std::max(0.3f, detail);
 			const float pond = water ? sv.share[BED_LAKE_SHORE] + sv.share[BED_MARSH] + 0.4f * sv.share[BED_RIVER] : 0.0f;
 			const float duckSeason = season.spring + season.summer + 0.7f * season.autumn + 0.2f * season.winter;
-			if ((1.0f - night) > 0.4f && rain < 0.7f && windSpeed < 15.0f && pond > 0.1f &&
+			if ((1.0f - night) > 0.4f && rain < 0.7f && heavy < 0.5f && windSpeed < 15.0f && pond > 0.1f &&
 				Random(0.0f, 1.0f) < std::min(1.0f, 1.5f * pond) * duckSeason * g_wildlife) {
 				const int bed = sv.share[BED_LAKE_SHORE] >= sv.share[BED_MARSH] ? (sv.share[BED_LAKE_SHORE] >= 0.4f * sv.share[BED_RIVER] ? BED_LAKE_SHORE : BED_RIVER) : BED_MARSH;
 				Vector3 at = AroundBed(client, bed);
@@ -1203,9 +1219,12 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 			const float reach = 25.0f + 6.0f * std::sqrt((float)fronts[i].count);
 			// (a front keeps its fire while it moves: its key from where it is, coarsely)
 			const uint64_t key = ((uint64_t)(uint32_t)(int)std::floor(at.x / 80.0f) << 32) | (uint32_t)(int)std::floor(at.z / 80.0f);
+			// (a big front, many patches burning together, roars: a CC0 recording of a house fire,
+			// ~6 dB louder than the original's fire loops, so a little lower)
 			static const int big[] = { 1, 3, 4, 5, 7, 8, 9, 10 };
-			c.push_back({ key, SOUNDS + "Burning\\burn_big_" + std::to_string(big[key % 8]) + ".wav", at,
-				std::clamp(0.6f + 0.2f * std::sqrt((float)fronts[i].count), 0.6f, 2.2f), reach, reach / (reach + d) * fronts[i].count });
+			const bool roaring = fronts[i].count >= 6;
+			c.push_back({ key, roaring ? AMBIENT + "fire_roar_" + std::to_string(1 + key % 2) + ".wav" : SOUNDS + "Burning\\burn_big_" + std::to_string(big[key % 8]) + ".wav", at,
+				std::clamp(0.6f + 0.2f * std::sqrt((float)fronts[i].count), 0.6f, 2.2f) * (roaring ? 0.7f : 1.0f), reach, reach / (reach + d) * fronts[i].count });
 		}
 		if (!fireOn)
 			c.clear();

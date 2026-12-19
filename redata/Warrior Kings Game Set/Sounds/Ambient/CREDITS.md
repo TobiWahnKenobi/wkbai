@@ -5,12 +5,12 @@ wkbai's own ambient sounds. The ambience also uses the original game's recording
 
 | File | Made by | Licence |
 |------|---------|---------|
-| `thunder_crack_1..3.wav` | wkbai, synthesised (`tools/sounds/make_ambient_sounds.py`) | CC0 |
+| `thunder_crack_1..3.wav` (unused: the recordings below took their place) | wkbai, synthesised (`tools/sounds/make_ambient_sounds.py`) | CC0 |
 | `thunder_low_1..3.wav` | wkbai, synthesised (same script) | CC0 |
 | `waterfall_roar.wav` (unused: the recordings below took its place) | wkbai, synthesised (same script) | CC0 |
 | `waterfall_light.wav` (unused, as above) | wkbai, synthesised (same script) | CC0 |
 | `wave_crash_1..4.wav`; `surf_heavy.wav` (unused: the recording below took its place) | wkbai, synthesised (same script) | CC0 |
-| `rain_light.wav`, `rain_heavy.wav` | wkbai, synthesised (same script) | CC0 |
+| `rain_light.wav`, `rain_heavy.wav` (unused: the recordings below took their place) | wkbai, synthesised (same script) | CC0 |
 | `crickets.wav`, `insects_summer.wav` | wkbai, synthesised (same script) | CC0 |
 | `sand_hiss.wav` | wkbai, synthesised (same script) | CC0 |
 
@@ -45,3 +45,15 @@ between calls lowered, mono). CC0 asks for no credit; we give it anyway.
 | `sea_sandbar.wav` | [Waves on a sand bar](https://freesound.org/people/plantmonkey/sounds/459813/) | plantmonkey | CC0 |
 | `sea_close.wav` | [Ocean-Close-Up](https://freesound.org/people/NapierFreesound/sounds/710860/) | NapierFreesound | CC0 |
 | `surf_rough.wav` | [Waves](https://freesound.org/people/Sinforia/sounds/395391/) | Sinforia | CC0 |
+| `rain_trees.wav` | [Rain Fall Through Trees](https://freesound.org/people/acollier123/sounds/242956/) | acollier123 | CC0 |
+| `rain_shower.wav` | [Passing rain shower Kauai](https://freesound.org/people/tec_studio/sounds/222637/) | tec_studio | CC0 |
+| `rain_downpour.wav` | [Heavy Rain Long](https://freesound.org/people/presidentevil4zombie/sounds/241196/) | presidentevil4zombie | CC0 |
+| `thunder_near_1.wav` | [Thunder Clap OWB KY](https://freesound.org/people/Dave%20Welsh/sounds/194364/) | Dave Welsh | CC0 |
+| `thunder_near_2.wav` | [Thunder](https://freesound.org/people/Aidref/sounds/195259/) | Aidref | CC0 |
+| `thunder_near_3.wav` | [sfx_thunder blast](https://freesound.org/people/bajko/sounds/399656/) | bajko | CC0 |
+| `thunder_near_4.wav`, `thunder_far_2.wav` | [Thunder Johor Bahru Triple Layer](https://freesound.org/people/AppleCorey/sounds/652325/) | AppleCorey | CC0 |
+| `thunder_mid_1.wav` | [thunder long tail](https://freesound.org/people/elmoustachio/sounds/476738/) | elmoustachio | CC0 |
+| `thunder_mid_2.wav` | [Thunder](https://freesound.org/people/DiArchangeli/sounds/128307/) | DiArchangeli | CC0 |
+| `thunder_mid_3.wav` | [Thunder 07](https://freesound.org/people/Emulius/sounds/744722/) | Emulius | CC0 |
+| `thunder_far_1.wav` | [Thunder strike](https://freesound.org/people/AyaDrevis/sounds/652690/) | AyaDrevis | CC0 |
+| `fire_roar_1.wav`, `fire_roar_2.wav` | [Roaring House Fire Wall Fall In](https://freesound.org/people/7778/sounds/196619/) | 7778 | CC0 |

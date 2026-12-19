@@ -45,11 +45,23 @@ SOURCES = {
     "sand_bar": "459813__plantmonkey__waves-on-a-sand-bar.wav",
     "ocean_close": "710860__napierfreesound__ocean-close-up.wav",
     "rough_waves": "395391__sinforia__waves.wav",
+    "rain_trees": "242956__acollier123__rain-fall-through-trees.wav",
+    "rain_shower": "222637__tec_studio__passing-rain-shower-kauai.wav",
+    "rain_heavy": "241196__presidentevil4zombie__heavy-rain-long.wav",
+    "thunder_welsh": "194364__dave-welsh__thunder-clap-owb-ky-441x16.wav",
+    "thunder_tail": "476738__elmoustachio__thunder-long-tail.wav",
+    "thunder_johor": "652325__applecorey__thunder-johor-bahru-triple-layer.wav",
+    "thunder_diarch": "128307__diarchangeli__thunder.wav",
+    "thunder_aidref": "195259__aidref__thunder.wav",
+    "thunder_blast": "399656__bajko__sfx_thunder-blast.wav",
+    "thunder_emulius": "744722__emulius__thunder-07.wav",
+    "thunder_strike": "652690__ayadrevis__thunder-strike.ogg",
+    "house_fire": "196619__7778__roaring-house-fire-wall-fall-in.wav",
     "frogs": "645706__meliaroger__ambrurl_br-serrinha-do-alambari-night-frogs-chorus-with-close-crickets_melia-roger_ortf-schoeps.wav",
 }
 
 
-def load(folder, key, start=None, stop=None):
+def load(folder, key, start=None, stop=None, stereo=False):
     path = os.path.join(folder, SOURCES[key])
     if path.endswith(".m4a"):  # (libsndfile reads no AAC: ffmpeg decodes it to a wav beside the script's output)
         import subprocess, tempfile
@@ -60,15 +72,15 @@ def load(folder, key, start=None, stop=None):
     a = int(start * info.samplerate) if start is not None else 0
     b = int(stop * info.samplerate) if stop is not None else None
     x, sr = sf.read(path, start=a, stop=b, always_2d=True)
-    x = x.mean(axis=1)
+    x = (x if x.shape[1] == 2 else np.repeat(x[:, :1], 2, axis=1)) if stereo else x.mean(axis=1)
     if sr != SR:
         g = np.gcd(sr, SR)
-        x = signal.resample_poly(x, SR // g, sr // g)
+        x = signal.resample_poly(x, SR // g, sr // g, axis=0)
     return x
 
 
 def filt(x, kind, f, order=4):
-    return signal.sosfilt(signal.butter(order, f, kind, fs=SR, output="sos"), x)
+    return signal.sosfilt(signal.butter(order, f, kind, fs=SR, output="sos"), x, axis=0)
 
 
 def cut(x, a, b, fade=0.08):
@@ -85,6 +97,25 @@ def save(name, x, peak=0.89):
     sf.write(os.path.join(OUT, name), x.astype(np.float32), SR, subtype="PCM_16")
     rms = 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
     print(f"{name:24s} {len(x) / SR:5.1f} s  rms {rms:6.1f} dBFS")
+
+
+def soften_rain(x, rings=(), dips=()):
+    """Rain with less of the hard surfaces' sound (drops splatting on stone or concrete), gently:
+    the ringing tones notched out (narrow), and only the sharpest splats above 2 kHz softened a
+    little. No broad cuts: they made it dull and unnatural. Zero-phase, so the bands add back up."""
+    for f0 in rings:
+        b, a = signal.iirnotch(f0, 15.0, fs=SR)
+        x = signal.filtfilt(b, a, x, axis=0)
+    for lo_f, hi_f, amount in dips:  # (a broad ringing: its band lowered)
+        x = x - amount * signal.sosfiltfilt(signal.butter(2, [lo_f, hi_f], "bandpass", fs=SR, output="sos"), x, axis=0)
+    hi = signal.sosfiltfilt(signal.butter(4, 2000, "highpass", fs=SR, output="sos"), x, axis=0)
+    lo = x - hi
+    env = np.abs(hi)
+    fast = signal.sosfiltfilt(signal.butter(1, 150, "lowpass", fs=SR, output="sos"), env, axis=0)
+    slow = signal.sosfiltfilt(signal.butter(1, 6, "lowpass", fs=SR, output="sos"), env, axis=0)
+    g = np.clip(3.0 * np.maximum(slow, 0.0) / np.maximum(fast, 1e-9), 0.0, 1.0) ** 0.5  # (only peaks 3x over their surroundings)
+    g = signal.sosfiltfilt(signal.butter(1, 200, "lowpass", fs=SR, output="sos"), g, axis=0)
+    return lo + hi * g
 
 
 def save_level(name, x, rms_db, ceiling=0.95):
@@ -131,6 +162,8 @@ def seamless(x, a, b, cross=2.0):
     y = x[int(a * SR):int(b * SR)]
     c = int(cross * SR)
     t = np.linspace(0, np.pi / 2, c)
+    if y.ndim == 2:
+        t = t[:, None]
     head, tail = y[:c], y[-c:]
     body = y[c:-c] if len(y) > 2 * c else y[c:c]
     return np.concatenate([tail * np.cos(t) + head * np.sin(t), body])
@@ -243,6 +276,45 @@ def main(folder):
     save_level("sea_sandbar.wav", seamless(filt(load(folder, "sand_bar", 2.0, 58.0), "highpass", 60, 2), 0.0, 56.0, 3.0), -20.8)  # (the original's waves)
     save_level("sea_close.wav", seamless(filt(load(folder, "ocean_close", 2.0, 50.0), "highpass", 60, 2), 0.0, 48.0, 3.0), -20.8)
     save_level("surf_rough.wav", seamless(filt(load(folder, "rough_waves", 0.0, 56.0), "highpass", 70, 2), 0.0, 56.0, 3.0), -18.7)
+
+    # rain, heard all round the listener (stereo; a mono recording made stereo from two stretches
+    # of itself that don't overlap), matched to the levels the game's rain was tuned for (light -17,
+    # heavy -16.5 dBFS). Light: rain dripping through trees, a field's rain; heavy: a downpour's
+    # steady middle (Kauai), a long heavy rain after its first seconds' bang
+    def pair(x, a, b, shift):
+        return np.stack([x[int(a * SR):int(b * SR)], x[int((a + shift) * SR):int((b + shift) * SR)]], axis=1)
+    # (the field recording, Opticreep's, left out: mostly drops splatting on a hard surface)
+    t = soften_rain(filt(load(folder, "rain_trees", stereo=True), "highpass", 150, 4), rings=(7820, 8320))
+    save_level("rain_trees.wav", seamless(t, 2.0, 76.0, 3.0), -19.0)  # (its drips peaky)
+    k = soften_rain(filt(load(folder, "rain_shower", 28.0, 100.0), "highpass", 120, 4))
+    # (its two sides from stretches that don't overlap: overlapping ones were heard as an echo,
+    # the same drops again on the other side seconds later)
+    save_level("rain_shower.wav", seamless(pair(k, 0.0, 34.0, 36.0), 0.0, 34.0, 3.0), -16.5)
+    d = soften_rain(filt(load(folder, "rain_heavy", 6.0, 45.5, stereo=True), "highpass", 90, 4), rings=(1704, 2750))
+    save_level("rain_downpour.wav", seamless(d, 0.0, 39.5, 3.0), -16.5)
+
+    # thunder by distance (each strike plays one): near, a sharp loud strike; middle, a rolling
+    # peal; far, only a low rumble. Each from its first sound (its quiet lead-in cut) to its tail
+    def thunder(key, a, b, fade_out=1.5):
+        x = filt(load(folder, key), "highpass", 25, 2)
+        y = cut(x, a, b, 0.02)
+        k = int(fade_out * SR)
+        y[-k:] *= np.linspace(1, 0, k) ** 2
+        return y
+    for i, (key, a, b) in enumerate([("thunder_welsh", 13.2, 34.0), ("thunder_aidref", 1.4, 22.0),
+                                     ("thunder_blast", 0.0, 16.0), ("thunder_johor", 24.4, 36.0)]):
+        save(f"thunder_near_{i + 1}.wav", thunder(key, a, b))
+    for i, (key, a, b) in enumerate([("thunder_tail", 0.8, 30.0), ("thunder_diarch", 0.0, 25.0),
+                                     ("thunder_emulius", 0.5, 8.6)]):
+        save(f"thunder_mid_{i + 1}.wav", thunder(key, a, b, 1.0))
+    for i, (key, a, b) in enumerate([("thunder_strike", 0.3, 22.0), ("thunder_johor", 18.0, 23.8)]):
+        save(f"thunder_far_{i + 1}.wav", thunder(key, a, b, 1.5))
+
+    # a big fire's roar (a house burning; the wall falling in at 15 s left out): two loops, for
+    # the wildfires' big fronts
+    h = filt(load(folder, "house_fire"), "highpass", 35, 2)
+    save("fire_roar_1.wav", seamless(h, 0.5, 14.3, 2.0), peak=0.9)
+    save("fire_roar_2.wav", seamless(h, 19.5, 30.0, 2.0), peak=0.9)
 
     # frogs: a night chorus at the water (the recording's close crickets turned down, our own
     # crickets play apart), a seamless 40 s loop from a steady stretch

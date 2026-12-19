@@ -464,8 +464,7 @@ if __name__ == "__main__":
     save("surf_heavy.wav", surf_heavy(500), peak=0.92)
     for i, kind in enumerate(["plunge", "slap", "double", "drag"]):
         save(f"wave_crash_{i + 1}.wav", wave_crash(510 + i, kind))
-    save("rain_light.wav", rain(600, False), peak=0.85)
-    save("rain_heavy.wav", rain(601, True), peak=0.9)
+    # (the rain: CC0 recordings now, tools/sounds/cut_recordings.py; rain() kept as a fallback)
     save("crickets.wav", crickets(700), peak=0.8)
     save("insects_summer.wav", insects_summer(710), peak=0.8)
     # (cicadas.wav: a CC0 recording now, tools/sounds/cut_recordings.py; cicadas() kept as a fallback)
