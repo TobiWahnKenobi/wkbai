@@ -176,6 +176,8 @@ namespace {
 			[&rs]() { return rs.characterShadows && rs.staticShadows; }));
 		list.push_back(withEnabled(toggle("rtShadows", "lighting", "Ray-traced shadows", rs.rtShadows), [&rs]() { return rs.staticShadows; }));
 		list.push_back(toggle("contactShadows", "lighting", "Contact shadows", rs.contactShadows));
+		// the trees beyond the shadow map's reach: soft patches at their feet and away from the sun
+		list.push_back(toggle("treeGroundShadows", "lighting", "Tree ground shadows", rs.treeGroundShadows));
 		{
 			MenuOption o;
 			o.id = "waterQuality"; o.page = "water"; o.label = "Water";

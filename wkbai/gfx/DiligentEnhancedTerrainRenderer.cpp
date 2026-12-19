@@ -27,6 +27,7 @@
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
 #include "FarTrees.h"
+#include "Forest.h"
 #include "../MapDataCache.h"
 #include <algorithm>
 #include <array>
@@ -2871,61 +2872,111 @@ bool FarTreeShape(float3 Root, uint Packed, out int layer, out float s)
 // stretched along it. Fading as the sun goes down, under clouds, in the terrain's shadow, in the
 // haze. Tangent: the pixel along and across the shadow; Bitangent: the crown shadow's centre and
 // radii along and across.
-VS_OUTPUT VS_FarTreeShadow(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
+// A tree's ground shadow quad (the far trees' and the near ones'): corner VertexId of the quad
+// under a tree standing at Root, h high with a crown of radius r, on a ground of the given slope
+// (height per unit along x and z). The foot's patch is at least a fifth of the height across and
+// two pixels or so, so that thin trees (pines, cedars) keep one too, lighter (Tangent.z: its
+// radius; Norm.x: its strength, 1 for a patch as wide as the crown). Returns false when the sun
+// is down.
+bool TreeShadowCorner(float3 Root, float h, float r, float2 slope, uint VertexId, inout VS_OUTPUT o)
 {
 	static const float2 corner[6] = { float2(0, -1), float2(1, -1), float2(1, 1), float2(0, -1), float2(1, 1), float2(0, 1) };
-	VS_OUTPUT o = (VS_OUTPUT)0;
-	int layer;
-	float s;
 	float3 l = normalize(SunDirection);
-	if (!FarTreeShape(Root, Packed, layer, s) || l.y <= 0.02) {
-		o.Pos = float4(0, 0, -1, 1);
-		return o;
-	}
-	float4 sz = FarTreeSize[layer];
-	float h = (sz.z + sz.y) * s;          // the top
-	float r = 0.4 * sz.x * s;             // the crown's radius
-	float hc = 0.62 * h;                  // its centre's height
+	float dist = length((FogCamera.xyz - Root).xz);
+	float hc = 0.62 * h;                  // the crown centre's height
 	float tanE = max(l.y / max(length(l.xz), 1e-3), 0.25);
 	float2 away = length(l.xz) > 1e-3 ? -normalize(l.xz) : float2(1, 0);
 	float2 side = float2(-away.y, away.x);
 	float d = min(hc / tanE, 2.5 * h);    // the crown shadow's centre along the ground
 	float a = min(r / max(l.y, 0.25), 2.5 * r) ; // its radius along (stretched as the sun gets low)
+	float footN = 0.75 * r;               // the foot's patch as the crown is wide
+	float footR = max(footN, max(0.1 * h, 0.0022 * dist));
+	float w = max(r, footR);
 	float2 c = corner[VertexId];
-	float u = lerp(-0.8 * r, d + a, c.x), v = c.y * r;
+	float u = lerp(-1.07 * footR, d + a, c.x), v = c.y * w;
 	// (on the ground's slope under the tree, a little above it: more the farther, for the depth's
 	// precision)
 	float2 off = away * u + side * v;
-	float2 slope = (float2((Packed >> 24) & 15, (Packed >> 28) & 15) - 8) / 7 * 0.6;
-	float lift = 0.4 + 0.0008 * length((FogCamera.xyz - Root).xz);
+	float lift = 0.4 + 0.0008 * dist;
 	float3 p = Root + float3(off.x, dot(slope, off) + lift, off.y);
 	o.Pos = mul(float4(p, 1), Transform);
 	o.FragPos = p;
-	o.Norm = float3(0, 1, 0);
+	o.Norm = float3(lerp(0.45, 1, saturate(footN / footR)), 0, 0);
 	o.Color = float4(1, 1, 1, 1);
-	o.Texcoord = float2(saturate(l.y * 5), FarSunLight(Horizon0, Horizon1));
 	o.Fog = FogAmount(p, distance(p, FogCamera.xyz));
-	o.Tangent = float3(u, v, 0);
+	o.Tangent = float3(u, v, footR);
 	o.Bitangent = float3(d, a, r);
-	return o;
+	return l.y > 0.02;
 }
-float4 PS_FarTreeShadow(VS_OUTPUT input) : SV_Target
+// How much a tree's ground shadow darkens this pixel: the foot's patch in any light (the crown
+// hides the sky there: as occlusion, footDark at most), the crown's shadow with the sun alone
+// (crownDark at most, times sun)
+float TreeShadowDark(VS_OUTPUT input, float sun, float crownDark, float footDark)
 {
 	float u = input.Tangent.x, v = input.Tangent.y;
 	float d = input.Bitangent.x, a = input.Bitangent.y, r = input.Bitangent.z;
 	float2 q = float2((u - d) / a, v / r);
 	float crown = saturate(1 - dot(q, q));
-	float2 f = float2(u, v) / (0.75 * r);
+	float2 f = float2(u, v) / input.Tangent.z;
 	float foot = saturate(1 - dot(f, f));
+	float dark = max(crown * crown * crownDark * sun, foot * foot * footDark * input.Norm.x);
+	return dark * (1 - input.Fog);
+}
+
+VS_OUTPUT VS_FarTreeShadow(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
+{
+	VS_OUTPUT o = (VS_OUTPUT)0;
+	int layer;
+	float s;
+	if (!FarTreeShape(Root, Packed, layer, s)) {
+		o.Pos = float4(0, 0, -1, 1);
+		return o;
+	}
+	float4 sz = FarTreeSize[layer];
+	float2 slope = (float2((Packed >> 24) & 15, (Packed >> 28) & 15) - 8) / 7 * 0.6;
+	if (!TreeShadowCorner(Root, (sz.z + sz.y) * s, 0.4 * sz.x * s, slope, VertexId, o)) {
+		o.Pos = float4(0, 0, -1, 1);
+		return o;
+	}
+	o.Texcoord = float2(saturate(normalize(SunDirection).y * 5), FarSunLight(Horizon0, Horizon1));
+	return o;
+}
+float4 PS_FarTreeShadow(VS_OUTPUT input) : SV_Target
+{
 	// (test runs: "WKB_FARTREE_SHADOWTEST": the whole quad red, as drawn)
 	if (FarTreeParams.w != 0)
 		return float4(1, 0, 0, 1);
-	// the foot's patch in any light (the crown hides the sky there: as occlusion), the crown's
-	// shadow with the sun alone
 	float sun = input.Texcoord.x * saturate(input.Texcoord.y) * CloudLight(input.FragPos);
-	float dark = max(crown * crown * 0.55 * sun, foot * foot * 0.55);
-	dark *= 1 - input.Fog;
-	return float4((1 - dark).xxx, 1);
+	return float4((1 - TreeShadowDark(input, sun, 0.55, 0.55)).xxx, 1);
+}
+
+// The near trees' ground shadows (RenderSettings::treeGroundShadows): the forest's trees (Forest.h)
+// where the sun's shadow map doesn't reach (it covers a square in front of the camera) and no
+// ray-traced shadows are on: the same quads as the far trees' (TreeShadowCorner), as dark as the
+// shadow map's shadows, fading in at the map's edge. Per tree: its foot, height, crown radius and
+// the ground's slope (x and z, 16 bits each, 1/4096 steps).
+VS_OUTPUT VS_NearTreeShadow(float3 Root : ATTRIB0, float2 Size : ATTRIB1, uint Slope : ATTRIB2, uint VertexId : SV_VertexID)
+{
+	VS_OUTPUT o = (VS_OUTPUT)0;
+	// (in the shadow map's square: its own shadows there, the patch fading in over its edge)
+	float inMap = 0;
+	if (ShadowParams.x != 0) {
+		float4 sp = mul(float4(Root, 1), ShadowMatrix);
+		inMap = 1 - saturate((max(abs(sp.x), abs(sp.y)) - 0.8) / 0.2);
+	}
+	float2 slope = (float2(Slope & 0xFFFF, Slope >> 16) - 32768) / 4096;
+	if (Size.x <= 0 || inMap >= 1 || !TreeShadowCorner(Root, Size.x, Size.y, slope, VertexId, o)) {
+		o.Pos = float4(0, 0, -1, 1);
+		return o;
+	}
+	o.Texcoord = float2(saturate(normalize(SunDirection).y * 5), 1 - inMap);
+	return o;
+}
+float4 PS_NearTreeShadow(VS_OUTPUT input) : SV_Target
+{
+	float sun = input.Texcoord.x * CloudLight(input.FragPos);
+	float shade = 1 - ShadowParams.y; // the shadow map's darkness (staticShadowLight)
+	return float4((1 - TreeShadowDark(input, sun, shade, 0.4) * input.Texcoord.y).xxx, 1);
 }
 
 VS_OUTPUT VS_FarTree(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
@@ -2998,6 +3049,16 @@ static std::vector<float> CornerCutWeights(const Terrain* terrain, int x0, int z
 			w[i++] = terrain->cornerCutVertex(x, z);
 	return w;
 }
+
+// A near tree's ground shadow (VS_NearTreeShadow): its foot, height and crown radius (0: none,
+// the slot is free or the tree gone), the ground's slope under it (x, z: 16 bits each, 1/4096
+// steps around 32768)
+struct NearTreeShadow {
+	float x, y, z;
+	float height, radius;
+	uint32_t slope;
+};
+static_assert(sizeof(NearTreeShadow) == 24);
 
 struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
@@ -3128,6 +3189,16 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<IPipelineState> farTreePipeline, farTreeShadowPipeline;
 	RefCntAutoPtr<ITexture> farTreeColour, farTreeNormal;
 	bool farTreesReady = false; // the pictures are in
+	// the near trees' ground shadows (RenderSettings::treeGroundShadows): one per forest slot,
+	// rebuilt when the forest changed (at most twice a second)
+	RefCntAutoPtr<IBuffer> nearTreeBuffer;
+	RefCntAutoPtr<IPipelineState> nearTreeShadowPipeline;
+	size_t nearTreeCount = 0, nearTreeCapacity = 0;
+	const void* nearTreeForest = nullptr;
+	uint64_t nearTreeVersion = 0;
+	uint32_t nearTreeBuiltAt = 0;
+	std::vector<NearTreeShadow> nearTrees;
+	void buildNearTreeShadows(IRenderDevice* device, IDeviceContext* ctx, const Forest& forest, const Terrain* terrain);
 	RefCntAutoPtr<IBuffer> grassBuffer; // GrassBlade instances, chunk after chunk
 	float grassBuiltDensity = 0; // the blades per square unit in grassBuffer (TerrainGrassBuilder::BuildDensity)
 	void buildGrass(IRenderDevice* device, Terrain* terrain, float density);
@@ -4185,6 +4256,35 @@ void DiligentEnhancedTerrainRenderer::init()
 		far.indices = {};
 	}
 	{
+		// the near trees' ground shadows (RenderSettings::treeGroundShadows): NearTreeShadow per
+		// instance, multiplied into the ground drawn, no depth written
+		static const LayoutElement nearLayout[] = {
+			LayoutElement{ 0, 0, 3, VT_FLOAT32, False, 0, sizeof(NearTreeShadow), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 },
+			LayoutElement{ 1, 0, 2, VT_FLOAT32, False, 12, sizeof(NearTreeShadow), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 },
+			LayoutElement{ 2, 0, 1, VT_UINT32, False, 20, sizeof(NearTreeShadow), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 } };
+		GraphicsPipelineStateCreateInfo nci = ci;
+		nci.PSODesc.Name = "Near tree ground shadows";
+		nci.GraphicsPipeline.InputLayout.LayoutElements = nearLayout;
+		nci.GraphicsPipeline.InputLayout.NumElements = (Uint32)std::size(nearLayout);
+		nci.GraphicsPipeline.RasterizerDesc.CullMode = CULL_MODE_NONE;
+		nci.GraphicsPipeline.DepthStencilDesc.DepthWriteEnable = False;
+		auto& nb = nci.GraphicsPipeline.BlendDesc.RenderTargets[0];
+		nb.BlendEnable = True;
+		nb.SrcBlend = BLEND_FACTOR_ZERO;
+		nb.DestBlend = BLEND_FACTOR_SRC_COLOR;
+		nb.BlendOp = BLEND_OPERATION_ADD;
+		nb.SrcBlendAlpha = BLEND_FACTOR_ZERO;
+		nb.DestBlendAlpha = BLEND_FACTOR_ONE;
+		nb.BlendOpAlpha = BLEND_OPERATION_ADD;
+		RefCntAutoPtr<IShader> nvs = createShader(SHADER_TYPE_VERTEX, "VS_NearTreeShadow");
+		RefCntAutoPtr<IShader> nps = createShader(SHADER_TYPE_PIXEL, "PS_NearTreeShadow");
+		nci.pVS = nvs;
+		nci.pPS = nps;
+		ShaderCache::CreateGraphicsPipeline(device, nci, &_impl->nearTreeShadowPipeline);
+		if (!_impl->nearTreeShadowPipeline)
+			printf("Diligent: no tree ground shadows (pipeline failed)\n");
+	}
+	{
 		// the depth pre-pass's (renderDepth): the untessellated ground into the lighting depth
 		GraphicsPipelineStateCreateInfo dci = ci;
 		dci.PSODesc.Name = "Enhanced terrain depth pre-pass";
@@ -4856,6 +4956,46 @@ void DiligentEnhancedTerrainRenderer::Impl::streamGrass(IDeviceContext* ctx, std
 		grassSlotUsed[slot] = grassFrame;
 		built++;
 	}
+}
+
+// The near trees' ground shadows from the forest's slots (free ones and gone trees: size 0)
+void DiligentEnhancedTerrainRenderer::Impl::buildNearTreeShadows(IRenderDevice* device, IDeviceContext* ctx, const Forest& forest, const Terrain* terrain)
+{
+	nearTrees.resize(forest.trees.size());
+	for (size_t i = 0; i < forest.trees.size(); i++) {
+		const ForestTree& t = forest.trees[i];
+		NearTreeShadow& s = nearTrees[i];
+		s = {};
+		if ((t.hidden && !t.lifted) || !t.model || t.radius <= 0.0f)
+			continue;
+		s.x = t.transform._41;
+		s.y = t.transform._42;
+		s.z = t.transform._43;
+		// (the bounding sphere's top as the height; the crown a third of its radius wide, so that
+		// thin trees don't cast round blobs)
+		s.height = std::max(t.centre.y + t.radius - s.y, 0.5f);
+		s.radius = std::max(0.35f * t.radius, 0.3f);
+		float gx = 0.0f, gz = 0.0f;
+		if (terrain) {
+			gx = (terrain->getHeight(s.x + 2.0f, s.z) - terrain->getHeight(s.x - 2.0f, s.z)) / 4.0f;
+			gz = (terrain->getHeight(s.x, s.z + 2.0f) - terrain->getHeight(s.x, s.z - 2.0f)) / 4.0f;
+		}
+		auto q = [](float g) { return (uint32_t)std::clamp((int)std::lround(g * 4096.0f) + 32768, 0, 65535); };
+		s.slope = q(gx) | (q(gz) << 16);
+	}
+	nearTreeCount = nearTrees.size();
+	if (nearTreeCount > nearTreeCapacity || !nearTreeBuffer) {
+		nearTreeBuffer.Release();
+		nearTreeCapacity = std::max<size_t>(nearTreeCount + nearTreeCount / 4, 1024);
+		BufferDesc bd;
+		bd.Name = "Near tree ground shadows";
+		bd.Size = nearTreeCapacity * sizeof(NearTreeShadow);
+		bd.BindFlags = BIND_VERTEX_BUFFER;
+		bd.Usage = USAGE_DEFAULT;
+		device->CreateBuffer(bd, nullptr, &nearTreeBuffer);
+	}
+	if (nearTreeBuffer && nearTreeCount)
+		ctx->UpdateBuffer(nearTreeBuffer, 0, (Uint64)(nearTreeCount * sizeof(NearTreeShadow)), nearTrees.data(), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 }
 
 void DiligentEnhancedTerrainRenderer::Impl::buildGrass(IRenderDevice* device, Terrain* terrain, float density)
@@ -5891,6 +6031,32 @@ void DiligentEnhancedTerrainRenderer::render()
 		if (g_renderSettings.farLandTreeShadows && _impl->farTreeShadowPipeline)
 			drawTrees(_impl->farTreeShadowPipeline);
 		drawTrees(_impl->farTreePipeline);
+	}
+	// the near trees' ground shadows (RenderSettings::treeGroundShadows): where the sun's shadow
+	// map doesn't reach, without ray-traced shadows (theirs reach every tree)
+	const bool rtShadowsNow = shadows.rayShadowsOn && shadows.rayShadows && shadows.rayShadows->valid();
+	if (g_renderSettings.treeGroundShadows && !rtShadowsNow && shadows.forest && _impl->nearTreeShadowPipeline
+		&& !_impl->texturePairs.empty()) {
+		PROFILE_SCOPE("Tree ground shadows");
+		const Forest& forest = *shadows.forest;
+		const uint32_t now = SDL_GetTicks();
+		if (_impl->nearTreeForest != &forest || (_impl->nearTreeVersion != forest.version && now - _impl->nearTreeBuiltAt >= 500)) {
+			_impl->buildNearTreeShadows(dgfx->device, ctx, forest, terrain);
+			_impl->nearTreeForest = &forest;
+			_impl->nearTreeVersion = forest.version;
+			_impl->nearTreeBuiltAt = now;
+		}
+		if (_impl->nearTreeBuffer && _impl->nearTreeCount) {
+			IBuffer* nvb = _impl->nearTreeBuffer;
+			ctx->SetVertexBuffers(0, 1, &nvb, &vbOffset, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
+			ctx->SetPipelineState(_impl->nearTreeShadowPipeline);
+			ctx->CommitShaderResources(withMasks(_impl->binding(dgfx, 0)), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			DrawAttribs da;
+			da.NumVertices = 6;
+			da.NumInstances = (Uint32)_impl->nearTreeCount;
+			da.Flags = DRAW_FLAG_VERIFY_ALL;
+			ctx->Draw(da);
+		}
 	}
 	withMasks(_impl->lakeBinding);
 

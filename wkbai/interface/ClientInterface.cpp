@@ -1861,6 +1861,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::Checkbox("Character shadows", &s.characterShadows);
 		ImGui::Checkbox("Real character shadows (shadow map)", &s.realCharacterShadows);
 		ImGui::Checkbox("Contact shadows (where feet, fences and walls meet the ground)", &s.contactShadows);
+		ImGui::Checkbox("Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)", &s.treeGroundShadows);
 		ImGui::SeparatorText("Light");
 		ImGui::Checkbox("Light from the sky (sky occlusion, bounce)", &s.skyGI);
 		{

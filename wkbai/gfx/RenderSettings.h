@@ -122,6 +122,10 @@ struct RenderSettings {
 	// sun (as long as the sun is low; fading under clouds, at night and in the terrain's shadow),
 	// which sets the trees on the ground (a quad per tree darkening what is drawn, no shadow maps)
 	bool farLandTreeShadows = false;
+	// the map's trees' ground shadows where the sun's shadow map doesn't reach (it covers a square
+	// in front of the camera; the trees farther off stood without shadows): the same soft patches
+	// as the far land trees', as dark as the shadow map's; none with ray-traced shadows on
+	bool treeGroundShadows = true;
 	void applyExtendMap() { appliedExtendMap = extendMap; appliedExtendMapDetail = extendMapDetail; appliedExtendMapShadows = extendMapShadows; }
 	bool grass = true;
 	// the trees and bushes in the wind (Wind.h): 0 Off (standing still), 1 Sway (the whole tree
