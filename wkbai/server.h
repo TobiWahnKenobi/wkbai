@@ -840,6 +840,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool realtime = true;     // false (tests): the host goes as fast as the guests follow
 		struct Msg { uint8_t client; std::string data; };
 		std::map<uint32_t, std::vector<Msg>> turns; // received, not played yet (by step)
+		// the memory those turns take, about (LockNet's TurnHeldBytes); a guest stops the game
+		// past maxHeldBytes: a relay anyone may run could send millions of turns ahead, each of
+		// 65535 empty messages (3 bytes sent, 40 kept), until this computer ran out
+		uint64_t heldBytes = 0;
+		uint64_t maxHeldBytes = 1ull << 30;
 		uint32_t step = 0;        // the next step to play (turns played so far)
 		uint32_t received = 0;    // a guest: the turns received so far (all before this step)
 		bool started = false;     // the steps go (the host: every guest of the start has set it up)
