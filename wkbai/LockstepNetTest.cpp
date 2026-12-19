@@ -179,12 +179,32 @@ void Test_LockstepGuest()
 		server.addClient(&other);
 		QuickSkirmishMenu skirmish;
 		SetUpSkirmish(server, skirmish);
-		for (int i = 0; i < 600; i++) {
+		// WKB_LS_SAVE_STEPS=<n> (600 by default): a longer game, both players played by AI Generals
+		// until the save and humans' again in it (a guest who joins late gets a game of that size)
+		const int saveSteps = getenv("WKB_LS_SAVE_STEPS") && *getenv("WKB_LS_SAVE_STEPS") ? atoi(getenv("WKB_LS_SAVE_STEPS")) : 600;
+		const bool byAI = saveSteps > 600;
+		const GameObjBlueprint* generals[2] = {
+			server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_PLAYER, "Belisar The Hammer Kingmaker"),
+			server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_PLAYER, "Lady Elinor Kingmaker") };
+		const uint32_t humans[2] = { 1027, 1030 };
+		if (byAI)
+			for (int i = 0; i < 2; i++)
+				if (ServerGameObject* p = server.findObject(humans[i]); p && generals[i])
+					server.takeOverByAI(p, generals[i]);
+		for (int i = 0; i < saveSteps; i++) {
 			server.timeManager.pendingMs = server.timeManager.stepMs;
 			if (server.timeManager.step())
 				server.simulate();
 			Drain(b);
 		}
+		// (as a guest taking an AI's place: the human's blueprint, the AI stopped)
+		if (byAI)
+			for (uint32_t id : humans)
+				if (ServerGameObject* p = server.findObject(id); p && server.humanBlueprints.count(id)) {
+					p->convertTo(server.humanBlueprints[id]);
+					p->aiController = AIController(p);
+					server.humanBlueprints.erase(id);
+				}
 		// the humans' names, as a lobby's save has them (a save game's lobby finds its players by them)
 		if (ServerGameObject* p = server.findObject(1027)) p->setName("Host");
 		if (ServerGameObject* p = server.findObject(1030)) p->setName("Guest");
