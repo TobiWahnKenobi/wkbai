@@ -16883,6 +16883,51 @@ void Test_HostJson()
 	check("not JSON", !read("{\"level\":"));
 	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
 		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	// a changed guest's name and chat line of invalid UTF-8 (0xff, a cut sequence, an overlong form, a
+	// surrogate): made valid as they come, so the start's JSON (lockstepClientsJson, setupJson) and the
+	// chat's dump don't throw (nlohmann type_error 316 ended the host's game)
+	check("validUtf8", NetPacketWriter::validUtf8("ab\xff" "c\xe2\x82") == "ab?c??" && NetPacketWriter::validUtf8("\xc0\xaf" "x") == "??x"
+		&& NetPacketWriter::validUtf8("\xed\xa0\x80") == "???" && NetPacketWriter::validUtf8("\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80") == "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80");
+	{
+		LoadBCP("data.bcp");
+		Server server;
+		NetNullLink own, guest;
+		server.addClient(&own);
+		server.addClient(&guest);
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		auto send = [&](int client, uint8_t type, const std::string& text) {
+			std::string packet(1, (char)type);
+			packet += text;
+			packet.push_back('\0');
+			server.handlePacket(client, packet);
+		};
+		// (the name as CleanClientName keeps it: a guest's hello waits for its mods and build first,
+		// which this guest doesn't answer; the host's own goes straight to it)
+		send(0, NETSRVMSG_LOBBY_HELLO, "Bad\xff" "Name\xe2\x82");
+		const std::string name = server.clientInfos.empty() ? std::string() : server.clientInfos[0].name;
+		send(1, NETSRVMSG_TEST, "hello \xff\xfe there \xc0\xaf");
+		send(1, NETSRVMSG_LOBBY_REQUEST, "slot 2 \xff");
+		bool dumped = true;
+		try {
+			nlohmann::json j;
+			j["name"] = name;
+			j["chat"] = server.chatMessages;
+			if (server.clientInfos.size() > 1)
+				j["requests"] = server.clientInfos[1].lobbyRequests;
+			j.dump();
+			QuickSkirmishMenu menu;
+			std::vector<QuickSkirmishMenu::Slot> slots(1);
+			slots[0].name = name;
+			menu.setSlots(slots);
+			menu.setupJson("x", 1);
+		}
+		catch (const std::exception& e) {
+			printf("HOSTJSON dump threw: %s\n", e.what());
+			dumped = false;
+		}
+		printf("HOSTJSON guest's name \"%s\", %zu chat lines\n", name.c_str(), server.chatMessages.size());
+		check("a guest's invalid UTF-8 name and chat dump as JSON", dumped && name == "Bad?Name??");
+	}
 	printf("HOSTJSON all %d\n", (int)all);
 	fflush(stdout);
 }

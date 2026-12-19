@@ -502,7 +502,7 @@ void Server::relaySendJoins()
 		}
 		r->lastSnapshotAt = Ticks();
 		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
-		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		printf("RELAY host: a fresh snapshot for the relay at step %u (%zu kB, saved in %u ms)\n", ln.step, snapshot.size() / 1024, Ticks() - from);
 		return;
 	}
