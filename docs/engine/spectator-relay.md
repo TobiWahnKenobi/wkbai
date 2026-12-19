@@ -122,7 +122,9 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    full, game id in use). An address with 5 failed tries in a minute is refused for the next
    minute ("Too many failed tries"), hosts and spectators apart: a wrong relay key or take-back
    signature locks out hosts from it, a wrong spectator password its spectators (spectators
-   behind the host's address who mistype a password don't lock the host out). The relay lets
+   behind the host's address who mistype a password don't lock the host out; a spectator's
+   answer to the password of a game that ended, a rematch with its id there now, is told the
+   game ended, not counted: `Game::serial`). The relay lets
    go of the tries that count no more once a minute, so it doesn't keep every address that
    ever failed. A refusal for now (the relay full, too many tries, too many connections from
    the address, the game id in use) carries after its reason the seconds until it may pass
@@ -352,18 +354,19 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   the first spectator who came to a long game doubled the count and ended the game for all.
 - **What goes to a connection waits in its own queue** (`Conn::queue`, `RelayServer::pump`):
   ENet queues everything it is given, a command of about 100 bytes for each 1.4 kB fragment and
-  each connection, so the map, the mods and the turns sent at once to 200 spectators were GBs
-  of ENet's queue (7% of 256 MB of map for each), and a spectator that acknowledged slowly, never
+  each connection, so the map, the mods and the turns sent at once to 200 spectators were GBs of
+  ENet's queue (7% of 256 MB of map for each), and a spectator that acknowledged slowly, never
   timing out, made it grow with all it was sent. Now each connection's packets wait in its queue
   (shared: a place each; a chat line, the game's end and the relay's notices to all are one
   packet for all too, so a spectator slow to take them holds a place for each, not a copy:
   counted 4 kB each against the limit below, a copy each would have been 50 MB a spectator in
-  half an hour of the most chat the relay lets through) and ENet gets up to 256 kB of it (`SEND_AHEAD`, four of its 64 kB
-  windows) once it has sent and been acknowledged all it had. A spectator with more queued than
-  all a game may keep, its map and mods besides (`maxGameMB` + `maxMapMB` + `maxModMB` + 64 MB),
-  takes the game slower than it goes and is let go ("your connection to the spectator relay was
-  too slow for this game"). A connection let go (`Conn::close`) is disconnected once its queue
-  went out, or after a minute.
+  half an hour of the most chat the relay lets through) and ENet gets up to 256 kB of it
+  (`SEND_AHEAD`, four of its 64 kB windows) once it has sent and been acknowledged all it had. A
+  spectator with more queued than all a game may keep, its map and mods besides (`maxGameMB` +
+  `maxMapMB` + `maxModMB`, the start, its file and the map's offer, 32 MB each at most, + 64
+  MB), takes the game slower than it goes and is let go ("your connection to the spectator relay
+  was too slow for this game"). A connection let go (`Conn::close`) is disconnected once its
+  queue went out, or after a minute.
 - **A spectator who chats too fast is told so once** (until a line of its goes through again):
   each line over the limit was told it, so a spectator sending 2-byte lines had the relay queue
   a reply for each.
@@ -374,6 +377,25 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **A flood of packets can't hold the rest of the relay's work**: it handles at most 4096 ENet
   events before its tick (held turns released, keep-alives, drops), and a `relay.json` there that
   it can't read stops it (it ran with no key and the default limits).
+
+The game's side takes the relay as anyone's program, as it is (a relay of its own a host or
+spectator didn't run could send it anything):
+
+- **A spectator reads only a relay's packets from it** until its own server runs the game
+  (`Client::relayLink`): its lobby text, a refusal, the AI General files, the map, the relay's
+  own and the stream. The host's game messages from it (an object of a blueprint it lacks, a
+  terrain file the relay names) were read as from a host. It answers the relay's challenge once
+  (each answer is a password hash of 64 MB).
+- **The host's Lua AIs a spectator writes have file names only** (`lockstepGuestClients`): a
+  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI`.
+- **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
+  had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
+  name (`'N'`) too short to hold what it says is read as far as it goes.
+- **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
+- **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
+  takes the relay's peer out of the game and the listing no longer sends spectators there: the
+  peer stayed, holding every turn for the rest of the game. A connection lost stops holding
+  what the game still sends it (`Link::gone`), and a relay's "try again in" is 5 s at least.
 
 The stream's order holds when the host comes back: what every spectator gets first (`'e'`) goes
 at once only to spectators past their mods (one still mounting them gets it once, after); a host

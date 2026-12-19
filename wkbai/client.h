@@ -138,6 +138,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	void writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data);
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;
+	// the link to the relay (sendRelayHello; none on a host's): until the game starts on this
+	// computer's own server, only the relay's packets are read from it. Its challenge answered
+	// (once: each answer is a password hash of 64 MB and a tenth of a second)
+	NetLink* relayLink = nullptr;
+	bool relayAnswered = false;
+	uint64_t hostModBytes = 0; // (written under HostMods this session: writeHostModFile)
 	void sendRelayHello(const std::string& game, const std::string& name);
 	// the host's map regions (NETCLIMSG_HOST_DATA), counted up with each that arrives; the parts
 	// of the ones arriving
