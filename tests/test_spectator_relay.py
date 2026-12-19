@@ -238,12 +238,17 @@ class SpectatorRelayTest(unittest.TestCase):
         fuzz, fuzz_port = self.relay('', name='RelayFuzz', config={'connectionsPerAddress': 200, 'maxGames': 4095, 'maxMapMB': 1, 'maxModMB': 1,
                                                                     'maxGameMB': 2})
         run4 = subprocess.run([str(PROBE_EXE), str(fuzz_port), 'fuzz'], capture_output=True, text=True, timeout=120)
-        out = run.stdout + run.stderr + run2.stdout + run2.stderr + run3.stdout + run3.stderr + run4.stdout + run4.stderr
+        # (all games together, maxTotalMB: 3 MB)
+        total, total_port = self.relay('', ['--host-return', '0'], name='RelayTotal', config={'connectionsPerAddress': 64, 'maxTotalMB': 3,
+                                                                                            'maxMapMB': 2})
+        run5 = subprocess.run([str(PROBE_EXE), str(total_port), 'totalmemory'], capture_output=True, text=True, timeout=60)
+        out = (run.stdout + run.stderr + run2.stdout + run2.stderr + run3.stdout + run3.stderr + run4.stdout + run4.stderr + run5.stdout +
+               run5.stderr)
         tail = ('\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:] + '\n--- few relay\n' +
-                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:])
-        for check in checks + ['full', 'gamesperaddress', 'fuzz']:
+                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:] + '\n--- total relay\n' + total.text()[-2000:])
+        for check in checks + ['full', 'gamesperaddress', 'fuzz', 'totalmemory']:
             self.assertIn('PROBE %s: ok' % check, out, tail)
-        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode, 0, tail)
+        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode + run5.returncode, 0, tail)
         self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
         # (the logs are UTF-8: what spectators and hosts sent that isn't, '?')
         for r in (relay, fuzz):
@@ -263,7 +268,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
         for key in ('key', 'bind', 'port', 'maxGames', 'maxSpectators', 'maxSpectatorsPerGame', 'connectionsPerAddress', 'maxMapMB',
-                    'maxModMB', 'maxGameMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
+                    'maxModMB', 'maxGameMB', 'maxTotalMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
             self.assertIn('"%s"' % key, help_text)
         self.assertIn('default 256', help_text)
         print('\n  ' + out.strip().replace('\n', '\n  '))

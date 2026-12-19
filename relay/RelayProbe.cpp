@@ -8,6 +8,8 @@
 //                                          maxModMB 1, maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
 //   wkbai-relay-probe <port> gamesperaddress   a relay with no key and connectionsPerAddress 2
+//   wkbai-relay-probe <port> totalmemory   a relay with no key, connectionsPerAddress 64, maxTotalMB 3,
+//                                          maxMapMB 2, hostReturnSeconds 0
 //   wkbai-relay-probe <port> fuzz          a relay with no key, connectionsPerAddress 200, maxGames 4095
 //   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>   (by hand: Soak)
 // Each check prints "PROBE <check>: ok" or "PROBE <check>: FAILED <why>"; the exit code is the
@@ -39,8 +41,18 @@ struct Client {
 	ENetPeer* peer = nullptr;
 	bool connected = false, gone = false;
 	std::deque<std::string> got;
+	// (one a check left in, as on its way out when it failed, gone with it: the packets that came
+	// for it later were written to the freed Client)
+	~Client();
 };
 std::map<ENetPeer*, Client*> g_clients;
+Client::~Client()
+{
+	if (peer) {
+		enet_peer_disconnect_now(peer, 0);
+		g_clients.erase(peer);
+	}
+}
 
 uint64_t Ms()
 {
@@ -922,6 +934,53 @@ std::string GamesPerAddress()
 	return std::string();
 }
 
+// all games together, maxTotalMB (3 here, maps 2): at 7/8 of it a new game is refused; a map
+// past it not kept (its spectator told the relay had no room); play past it ends the game that
+// keeps the most of its play (each game's limits alone were 38 GB at 50 games)
+std::string TotalMemory()
+{
+	Client a, b, c, s;
+	const std::string gameA = Register(a, nlohmann::json::object());
+	if (gameA.empty())
+		return "the first host was not registered";
+	MapOffer(a);
+	Send(a, MapPart(1000000));
+	Send(a, MapPart(1000000));
+	Pump(1500);
+	const std::string gameB = Register(b, nlohmann::json::object());
+	if (gameB.empty())
+		return "the second host was not registered (2 of 3 MB held)";
+	MapOffer(b);
+	Send(b, MapPart(1000000));
+	Pump(1500);
+	std::string r;
+	if (!Register(c, nlohmann::json::object(), &r).empty())
+		return "a third host was let in with 2.9 of 3 MB held";
+	Leave(c);
+	const std::string reason = r.size() > 2 ? std::string(r.c_str() + 2) : std::string();
+	if (reason != "The relay is full")
+		return "the third host refused: \"" + reason + "\"";
+	if (Watch(s, gameB).empty())
+		return "the spectator was not let in";
+	WantMap(s);
+	Pump(300);
+	Send(b, MapPart(1000000));
+	const std::string no = Await(s, IsRefusal, 5000);
+	Leave(s);
+	if (RefusalText(no).find("The relay had no room for the map") != 0)
+		return "the spectator of a map past 3 MB held: \"" + RefusalText(no) + "\"";
+	Pump(1500);
+	Start(a);
+	for (uint32_t step = 0; step < 30; step++)
+		Send(a, Head(CLI_LOCKSTEP, 'T') + Turn(step, 50000));
+	const std::string end = Await(a, Kind(TO_GUEST, 'r'), 5000);
+	Leave(a);
+	Leave(b);
+	if (end.size() < 3 || std::string(end.c_str() + 2).find("it holds 3 MB of all games") == std::string::npos)
+		return "the game whose play passed 3 MB held was not ended (\"" + (end.size() > 2 ? std::string(end.c_str() + 2) : std::string()) + "\")";
+	return std::string();
+}
+
 // ---- fuzz: hosts, spectators and strangers sending random packets, and packets near the real
 // ones with bytes changed, cut or added, for a while (WKB_FUZZ_SECONDS, 20; WKB_FUZZ_SEED, the
 // time); then a new host is let in and a spectator gets its turns. No passwords and no
@@ -1322,7 +1381,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 fuzz gamesperaddress)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 fuzz gamesperaddress totalmemory)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1353,7 +1412,7 @@ int main(int argc, char** argv)
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
 		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
-		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress },
+		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {

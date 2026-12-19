@@ -79,11 +79,11 @@ or put the settings into `relay.json`, in the folder you start it from or beside
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
   "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4,
-  "maxMapMB": 256, "maxModMB": 256, "maxGameMB": 256, "snapshotAgeSeconds": 300,
-  "hostReturnSeconds": 60 }
+  "maxMapMB": 256, "maxModMB": 256, "maxGameMB": 256, "maxTotalMB": 4096,
+  "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
 ```
 
-`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods. `maxGameMB`: the most the relay keeps of one game's play (a real game needs a few MB an hour); a game that sends more ends on the relay, and its spectators are told why.
+`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods. `maxGameMB`: the most the relay keeps of one game's play (a real game needs a few MB an hour); a game that sends more ends on the relay, and its spectators are told why. `maxTotalMB`: the most the relay keeps of all its games together, so that it fits the computer's memory: when 7/8 of it is used, new games are turned away ("The relay is full") until some end; past it a new map or mods are not kept (their spectators are told to install them), and the game that keeps the most of its play ends.
 
 `snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
 

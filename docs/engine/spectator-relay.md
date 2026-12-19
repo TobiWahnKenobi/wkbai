@@ -58,7 +58,7 @@ or `--port`, `--bind`, `--key`, `--config` (`--help` lists them, and each relay.
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
 (`"port": "1235"`) or out of its range (`NUMBER_SETTINGS`: the port 1-65535, the limits 1-4095 as
-ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095), the seconds up to 86400; a negative `maxGames`
+ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095, `maxTotalMB` 1-1048576), the seconds up to 86400; a negative `maxGames`
 used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
 ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
 (not refused, so a relay.json for a newer relay still starts it). Its first line says which relay
@@ -344,6 +344,13 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   first and the offer last, so at the limit the offer was dropped and spectators waited for the
   map for ever. The game
   sends a map as parts of 48 kB in at most 32 files, so the minimum costs a real map nothing.
+- **At most `maxTotalMB` (4096 MB) of all games together** (`totalKept`, `room`, `addUpKept`):
+  each game's limits alone were 38 GB at the 50 games of the default, so a few hosts could take a
+  small server's memory. What every game keeps is added up every 250 ms, and what comes in between
+  adds itself. At 7/8 of it a new host is refused ("The relay is full", 60 s); past it a map or
+  mods are not kept (the spectator who asks for the map is told the relay had no room), and the
+  game that keeps the most of its play ends (`endPlay`: only play grows it past the limit, as maps
+  and mods stop at it). Probe check `totalmemory` (a relay of 3 MB).
 - **At most `maxGameMB` (256 MB) of a game besides its map and mods** (`keptTooMuch`): the turns
   since its base and what it holds for the delay. At half of it the relay asks the host for a
   fresh snapshot (the turns before it go); past it the host is refused ("The game sent more than
