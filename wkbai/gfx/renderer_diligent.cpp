@@ -515,6 +515,24 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
 	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
 	s.look[2] = 0.0f; // (the HDR10 output's top, set in ApplyPostProcessing; 0: 1, SDR)
+	// the picture's tuning (RenderSettings::lookTemperature ... filmGrain; with the post effects)
+	{
+		const float t = postEffects ? std::clamp(rs.lookTemperature, -1.0f, 1.0f) : 0.0f;
+		const float g = postEffects ? std::clamp(rs.lookTint, -1.0f, 1.0f) : 0.0f;
+		// warm: more red, less blue; magenta: less green; the brightness (Rec. 709 luma) kept
+		float wb[3] = { 1.0f + 0.18f * t, 1.0f - 0.12f * g, 1.0f - 0.22f * t };
+		const float luma = 0.2126f * wb[0] + 0.7152f * wb[1] + 0.0722f * wb[2];
+		for (float& v : wb)
+			v /= luma;
+		s.tune[0] = wb[0];
+		s.tune[1] = wb[1];
+		s.tune[2] = wb[2];
+		s.tune[3] = postEffects ? 0.08f * std::clamp(rs.lookShadows, -1.0f, 1.0f) : 0.0f;
+		s.tune[4] = postEffects ? std::exp2(-0.6f * std::clamp(rs.lookMidtones, -1.0f, 1.0f)) : 1.0f;
+		s.tune[5] = postEffects ? 1.0f + 0.3f * std::clamp(rs.lookHighlights, -1.0f, 1.0f) : 1.0f;
+		s.tune[6] = postEffects ? std::clamp(rs.vignette, 0.0f, 1.0f) : 0.0f;
+		s.tune[7] = postEffects ? std::clamp(rs.filmGrain, 0.0f, 1.0f) : 0.0f;
+	}
 	s.measureLuminance = on; // (the eye's adaptation and the filmic contrast's light level)
 	static float target = 1.0f, logged = 0.0f, lightTarget = 1.0f;
 	static auto last = std::chrono::steady_clock::now();

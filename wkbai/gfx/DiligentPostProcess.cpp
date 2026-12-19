@@ -79,6 +79,11 @@ cbuffer PostBuffer
 	                // light before the curve in tColor), vibrance, the output's top (the HDR10
 	                // output: the peak over the paper white in display values; 0: 1), the filmic curve's
 	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
+	float4 Tune;    // the picture's tuning (RenderSettings::lookTemperature ...): the white
+	                // balance's gains (rgb), the shadows' lift (w)
+	float4 Tune2;   // the midtones' gamma, the highlights' gain, the vignette, the film grain
+	float4 Tune3;   // 1: the vignette and the grain in the last pass (after TAA or FSR 3, which
+	                // would smear the grain: RCAS, the copy), 0: in the composite
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -234,6 +239,27 @@ float LookCurvePost(float m, float s, float top)
 float OutWhite()
 {
 	return Look.z > 1 ? Look.z : 1;
+}
+// The picture's finish (RenderSettings::vignette, filmGrain), in the last pass that draws the
+// picture: the vignette (the corners darker, by the distance from the middle, the screen's shape
+// kept) and the film grain (a hash per pixel and frame, most in the middle tones, none in black).
+// Nothing at their defaults. (wkbai's own, no outside code.)
+float3 FinishPicture(float3 c, float2 uv, float2 pos)
+{
+	const float top = OutWhite();
+	if (Tune2.z > 0) {
+		const float aspect = Sizes.z / max(Sizes.w, 1);
+		const float r = length((uv - 0.5) * float2(aspect, 1)) / length(float2(aspect, 1) * 0.5); // 1 in the corners
+		c *= 1 - Tune2.z * 0.65 * smoothstep(0.35, 1.05, r);
+	}
+	if (Tune2.w > 0) {
+		const float t = frac(Heat.y * 23.17) * 97.3;
+		const float g = frac(sin(dot(pos + t, float2(12.9898, 78.233))) * 43758.5453)
+			+ frac(sin(dot(pos + t + 17.1, float2(39.3467, 11.135))) * 24634.6345) - 1;
+		const float l = saturate(dot(max(c, 0) / top, float3(0.2126, 0.7152, 0.0722)));
+		c += g * Tune2.w * 0.09 * sqrt(l) * (1.15 - l) * top;
+	}
+	return c;
 }
 float LookCurveInverse(float y, float s)
 {
@@ -561,6 +587,8 @@ float4 PS_Rcas(VS_OUTPUT input) : SV_Target
 	float lobe = max(-(0.25 - 1.0 / 16.0), min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0)) * Rcas.x;
 	lobe *= nz;
 	float3 c = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
+	if (Tune3.x > 0.5)
+		c = FinishPicture(c, input.Uv, input.Pos.xy);
 	return float4(saturate(c), 1);
 }
 
@@ -639,6 +667,26 @@ float3 LookPost(float3 c)
 	const float sat = hi > 1e-4 ? (hi - lo) / hi : 0;
 	const float boost = Look.y * (1 - sat) * (1 - sat);
 	return max(lum + (c - lum) * (1 + boost), 0);
+}
+
+// The picture's tuning on the shown colour (RenderSettings::lookShadows, lookMidtones,
+// lookHighlights): the midtones' gamma, the highlights' gain, the shadows' lift (the darks only,
+// fading out by the middle), on the colour over the output's white (the HDR10 output's highlights
+// above the paper white scaled with it); then the finish (FinishPicture) when the composite is
+// the last pass that matters. All of them nothing at their defaults. (wkbai's own, no outside code.)
+float3 TunePicture(float3 c, float2 uv, float2 pos)
+{
+	const float top = OutWhite();
+	float3 x = max(c, 0) / top;
+	if (Tune2.x != 1)
+		x = pow(x, Tune2.x);
+	x *= Tune2.y;
+	if (Tune.w != 0) {
+		const float3 dark = saturate(1 - x * 2);
+		x += Tune.w * dark * dark;
+	}
+	c = max(x, 0) * top;
+	return Tune3.x > 0.5 ? c : FinishPicture(c, uv, pos);
 }
 
 // The eye's adaptation (RenderSettings::eyeAdaptation): the scene's brightness on a grid of
@@ -732,12 +780,15 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	c += tShafts.SampleLevel(sLinear, input.Uv, 0).rgb;
 	if (Rainbow.w > 0)
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
+	// the white balance (RenderSettings::lookTemperature, lookTint): on the light, before the curve
+	c *= Tune.rgb;
 	if (Look.x > 0)
 		c = LookRedoTo(c, OutWhite());
 	// fog of war: what none of the player's units sees is darker (not on the sky)
 	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
 	if (Look.x > 0)
 		c = LookPost(c);
+	c = TunePicture(c, input.Uv, input.Pos.xy);
 	// a dither of the 8-bit output (triangular, +-1 level): the darkening and the added light
 	// above would band the sky's and the haze's smooth gradients
 	// (interleaved gradient noise, twice)
@@ -849,7 +900,10 @@ float2 PS_Motion(VS_OUTPUT input) : SV_Target
 
 float4 PS_Copy(VS_OUTPUT input) : SV_Target
 {
-	return float4(clamp(tCopy.Load(int3(input.Pos.xy, 0)).rgb, 0, OutWhite()), 1);
+	float3 c = tCopy.Load(int3(input.Pos.xy, 0)).rgb;
+	if (Tune3.x > 0.5)
+		c = FinishPicture(c, input.Uv, input.Pos.xy);
+	return float4(clamp(c, 0, OutWhite()), 1);
 }
 
 // FSR 3's reactive mask (after the SDK's generated one: the tone-mapped colours' largest
@@ -1090,7 +1144,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 384;
+	cb.Size = 432;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1423,6 +1477,10 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 			settings.rainbow[0], settings.rainbow[1], settings.rainbow[2], settings.ortho ? 0.0f : settings.rainbow[3] };
 		memcpy((float*)mapped + 84, heat, sizeof(heat));
 		memcpy((float*)mapped + 92, settings.look, sizeof(settings.look));
+		memcpy((float*)mapped + 96, settings.tune, sizeof(settings.tune));
+		// (the vignette and the grain after the temporal passes: TAA's, FSR 3's)
+		const float late[4] = { taaOn || (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) ? 1.0f : 0.0f, 0, 0, 0 };
+		memcpy((float*)mapped + 104, late, sizeof(late));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);

@@ -65,6 +65,17 @@ struct RenderSettings {
 	bool hdrOutput = false;
 	float paperWhite = 200.0f, hdrPeak = 0.0f;
 	float vibrance = 0.35f, filmicContrast = 1.0f;
+	// The picture's own tuning, in the composite (DiligentPostProcess, PS_Composite; with any
+	// pipeline, the HDR look on or off; all 0: as before):
+	// lookTemperature ("lookTemperature", -1 cool to 1 warm) and lookTint ("lookTint", -1 green
+	// to 1 magenta): the white balance, on the light before the HDR look's curve, the brightness
+	// kept; lookShadows, lookMidtones, lookHighlights ("lookShadows" ..., -1 to 1): the darks
+	// lifted or deepened, the middle brighter or darker (a gamma), the highlights brighter or
+	// dimmer (a gain), on the shown colour; vignette ("vignette", 0 to 1): the corners darker;
+	// filmGrain ("filmGrain", 0 to 1): a fine moving grain, most in the middle tones
+	float lookTemperature = 0.0f, lookTint = 0.0f;
+	float lookShadows = 0.0f, lookMidtones = 0.0f, lookHighlights = 0.0f;
+	float vignette = 0.0f, filmGrain = 0.0f;
 
 	// The original's sky, shadows and model lighting
 	bool sky = true, cloudShadows = true, staticShadows = true;

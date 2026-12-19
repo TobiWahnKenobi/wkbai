@@ -68,6 +68,10 @@ struct DiligentPostProcess {
 		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
 		// measure the scene's brightness for the eye's adaptation (sceneLuminance)
 		float look[4] = { 0, 0, 0, 0 };
+		// the picture's tuning (RenderSettings::lookTemperature ... filmGrain): the white balance's
+		// red, green and blue gains (1: none), the shadows' lift; the midtones' gamma (1: none), the
+		// highlights' gain (1: none), the vignette, the film grain
+		float tune[8] = { 1, 1, 1, 0, 1, 1, 0, 0 };
 		bool measureLuminance = false;
 	};
 	// The object motion vectors' clear value: no moving object drawn there (the camera's
