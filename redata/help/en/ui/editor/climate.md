@@ -11,7 +11,7 @@ The **Climate** section sets the map's [climate](../../mechanics/climate.md): th
 ## Class
 
 - **From the latitude and the map:** the game works the climate out from the latitude and the map's tiles each time the map is played, so it follows your changes.
-- **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather.
+- **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather, as the original game played. It stays Classic in the saved map.
 - **One of the ten climates** (Temperate oceanic to Subarctic, and Maritime subarctic): that climate, whatever the map says.
 
 **The map says** names the climate the latitude and the tiles give, and why: for example "Mediterranean (from 38° N, 31% sea, 4% forest, coastal)", with ", mountain" on a map of high relief.
@@ -38,7 +38,7 @@ Under the chart, what the climate does to the water:
 
 ## Saving
 
-[Save](saving.md#save-map) writes the climate into the map's `map.json`, as `environment.climate` ([wkbai's map format](map-format.md)).
+[Save](saving.md#save-map) writes the climate into the map's `map.json`, as `environment.climate` ([wkbai's map format](map-format.md)): Classic as `classic`, **From the latitude and the map** as `auto`. A map folder without the key plays as `auto` too.
 
 On an original map, the editor takes the map's latitude from wkbai's table of the originals ([the original maps](../../mechanics/climate.md#the-original-maps)).
 
