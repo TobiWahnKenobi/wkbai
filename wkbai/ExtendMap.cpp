@@ -71,7 +71,9 @@ uint64_t Mix(uint64_t x)
 }
 // The generator's version: raised with every change to what BuildExtendedTerrain's far part makes
 // (FarLandCache: entries of another version are misses)
-constexpr uint32_t EXTEND_MAP_ALGORITHM = 6;
+// (7: the far vertices' forest share in their colour's alpha, the far land's trees; 5 and 6 are
+// claude/farland-fixes' and map-from-reference's)
+constexpr uint32_t EXTEND_MAP_ALGORITHM = 7;
 
 // A river's valley: its sides rising from the water, steeper farther out, until they meet the
 // land. Out to RIVER_VALLEY_REACH tiles, fading out over the last 10 (cut off at 20 tiles, a river
@@ -3326,7 +3328,14 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						}
 					}
 					const float fp = Fbm(seed, px, pz, 38.0f, 4, 140);
-					c = mix3(c, cForest, std::clamp((fp - 0.14f) * 8.0f, 0.0f, 1.0f) * (rise < 0.45f ? 1.0f : 0.0f));
+					// (the forest's share here, as the grounds over it leave it: the far land's trees, in
+					// the colour's alpha)
+					float wood = std::clamp((fp - 0.14f) * 8.0f, 0.0f, 1.0f) * (rise < 0.45f ? 1.0f : 0.0f);
+					c = mix3(c, cForest, wood);
+					// and the open land's copses, as the near ring grows them on its meadows (in its
+					// groves' noise, up to 60% as dense as a wood; a lone tree here and there between)
+					const float groves = Fbm(seed, px, pz, 16.0f, 3, 120);
+					wood = std::max(wood, (groves > 0.3f ? 0.6f * std::clamp((groves - 0.3f) * 8.0f, 0.0f, 1.0f) : 0.015f) * (rise < 0.45f ? 1.0f : 0.0f));
 					const float jitter = Fbm(seed, px, pz, 9.0f, 3, 33);
 					// sand along the water (the sea's and the rivers' shores): only where this point or
 					// a neighbour is under water (low land anywhere near the sea's level had turned
@@ -3338,18 +3347,27 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						if (ii >= 0 && jj >= 0 && ii < NX && jj < NZ && R.water[(size_t)jj * NX + ii])
 							shore = true;
 					}
-					if (wl > -1e29f && shore)
-						c = mix3(c, cSand, std::clamp(1.0f - (v - wl) / 2.0f, 0.0f, 1.0f) * std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f));
+					if (wl > -1e29f && shore) {
+						const float sand = std::clamp(1.0f - (v - wl) / 2.0f, 0.0f, 1.0f) * std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f);
+						c = mix3(c, cSand, sand);
+						wood *= 1.0f - sand;
+					}
+					if (R.water[gi])
+						wood = 0;
 					// (the land's rock: by its height and slope, or the near ring's share for its kind)
 					const float mb = std::clamp(R.mtn[gi] * 10.0f, 0.0f, 10.0f);
 					const int m0 = std::min((int)mb, 9);
 					const float share = rockShare[m0] + (rockShare[m0 + 1] - rockShare[m0]) * (mb - m0);
-					c = mix3(c, cRock, std::max(rockAt(v, rise, jitter), share) * (1.0f - R.flat[gi]));
+					const float rock = std::max(rockAt(v, rise, jitter), share) * (1.0f - R.flat[gi]);
+					c = mix3(c, cRock, rock);
+					wood *= 1.0f - rock;
 					if (snowLine < 1e29f) {
 						const float ox = std::max({ n - px, px - (n + w), 0.0f }), oz = std::max({ n - pz, pz - (n + h), 0.0f });
 						const float dOut = std::sqrt(ox * ox + oz * oz);
 						// (the massifs' snow only on their tops)
-						c = mix3(c, cSnow, snowAt(v, rise, jitter, wildAt(dOut) * 0.45f * wildRelief + std::clamp((dOut - 250.0f) / 350.0f, 0.0f, 1.0f) * 0.55f * massifHeight));
+						const float snow = snowAt(v, rise, jitter, wildAt(dOut) * 0.45f * wildRelief + std::clamp((dOut - 250.0f) / 350.0f, 0.0f, 1.0f) * 0.55f * massifHeight);
+						c = mix3(c, cSnow, snow);
+						wood *= 1.0f - snow;
 					}
 					// near the near ring, the colours of its own edge (its materials along the nearest
 					// stretch of its border), going over to the far rings' own over 30 tiles: the two
@@ -3375,6 +3393,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 								for (int q = 0; q < 3; q++)
 									edge[q] /= cnt;
 								c = mix3(c, edge, t * t * (3 - 2 * t));
+								wood *= 1.0f - t * t * (3 - 2 * t);
 							}
 						}
 					}
@@ -3400,7 +3419,8 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					fv.y = v;
 					fv.normal = pk(nrm.x) | (pk(nrm.y) << 10) | (pk(nrm.z) << 20) | (3u << 30);
 					auto b8 = [&](float f) { return (uint32_t)std::clamp((int)std::lround(f * shade), 0, 255); };
-					fv.colour = b8(c[0]) | (b8(c[1]) << 8) | (b8(c[2]) << 16) | (255u << 24);
+					// (alpha: 128 + the forest's share in 127ths; under 128 water)
+					fv.colour = b8(c[0]) | (b8(c[1]) << 8) | (b8(c[2]) << 16) | ((128u + (uint32_t)std::lround(std::clamp(wood, 0.0f, 1.0f) * 127.0f)) << 24);
 					made[gi] = fv;
 				}
 			});

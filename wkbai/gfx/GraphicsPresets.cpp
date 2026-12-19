@@ -25,7 +25,7 @@ GpuInfo g_gpuInfo;
 	X(skyGI, "skyGI") X(dynamicGI, "dynamicGI") X(skyLight, "skyLight") X(modelLighting, "modelLighting") \
 	X(modelReflections, "modelReflections") X(pomModels, "pomModels") X(pomTerrain, "pomTerrain") \
 	X(terrainTessellation, "terrainTessellation") X(extendMap, "extendMap") X(extendMapDetail, "extendMapDetail") \
-	X(extendMapShadows, "extendMapShadows") X(farLandTextures, "farLandTextures") \
+	X(extendMapShadows, "extendMapShadows") X(farLandTextures, "farLandTextures") X(farLandTrees, "farLandTrees") X(farLandTreeShadows, "farLandTreeShadows") X(treeGroundShadows, "treeGroundShadows") \
 	X(grass, "grass") X(grassDensity, "grassDensity") X(grassDistance, "grassDistance") X(grassWind, "grassWind") X(windTrees, "windTrees") \
 	X(ssao, "ssao") X(bloom, "bloom") X(contactShadows, "contactShadows") X(antiAliasing, "antiAliasing") \
 	X(staticShadows, "staticShadows") X(wallShadows, "wallShadows") X(realCharacterShadows, "realCharacterShadows") \
@@ -78,6 +78,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	static const bool ssao[] =             { false, false, true, true, true, true };
 	static const bool bloom[] =            { false, false, true, true, true, true };
 	static const bool contactShadows[] =   { false, false, false, true, true, true };
+	static const bool treeGround[] =       { false, true, true, true, true, true };
 	static const int antiAliasing[] =      { 0, 1, 2, 3, 3, 3 }; // off, FXAA, TAA, AMD FSR 3.1
 	static const bool wallShadows[] =      { false, true, true, true, true, true };
 	static const bool realCharacter[] =    { false, false, true, true, true, true };
@@ -113,6 +114,9 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	rs.extendMapDetail = 1;
 	rs.extendMapShadows = true;
 	rs.farLandTextures = farLandTextures[t];
+	rs.farLandTrees = farLandTextures[t]; // (Ultra's, with the far land)
+	rs.farLandTreeShadows = farLandTextures[t];
+	rs.treeGroundShadows = treeGround[t];
 	rs.grass = grass[t];
 	rs.grassDensity = grassDensity[t];
 	rs.grassDistance = grassDistance[t];
