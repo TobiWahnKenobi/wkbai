@@ -41,6 +41,7 @@ TESTS = [
     'Help pages',
     'Waves by the wind',
     'Graphics presets',
+    'Hostile relay',
 ]
 
 

@@ -11,6 +11,7 @@
 #include "RelayProtocol.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
+#include <algorithm>
 #include <fstream>
 #include <ctime>
 #include <filesystem>
@@ -25,6 +26,10 @@ static_assert(Relay::CLI_TEST == NETCLIMSG_TEST && Relay::CLI_GAME_SET_FILE == N
 	&& Relay::TO_RELAY == NETSRVMSG_RELAY, "relay/RelayProtocol.h's message types differ from network.h's");
 
 namespace {
+
+// the furthest past the step being played a guest keeps a turn: 2^22 steps, 23 hours of 20 ms
+// steps (the most a game ahead of a guest catching up could be)
+constexpr uint32_t MAX_TURNS_AHEAD = 1u << 22;
 
 void PutU8(std::string& s, uint8_t v) { s.push_back((char)v); }
 void PutU16(std::string& s, uint16_t v) { s.append((const char*)&v, 2); }
@@ -493,9 +498,21 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	std::error_code ec;
 	std::filesystem::remove_all(replayScripts, ec);
 	std::filesystem::create_directories(replayScripts, ec);
-	for (const auto& [name, text] : begin.value("luaScripts", nlohmann::json::object()).items()) {
+	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a name
+	// as "../../x" or an absolute one wrote outside this folder)
+	const auto fileName = [](const std::string& n) {
+		return !n.empty() && n.size() < 128 && n.find_first_of("\\/:*?\"<>|") == std::string::npos && n.find("..") == std::string::npos
+			&& std::all_of(n.begin(), n.end(), [](char ch) { return (unsigned char)ch >= 32; });
+	};
+	const nlohmann::json none = nlohmann::json::object();
+	const nlohmann::json& scripts = begin.contains("luaScripts") && begin["luaScripts"].is_object() ? begin["luaScripts"] : none;
+	for (const auto& [name, text] : scripts.items()) {
+		if (!fileName(name) || !text.is_string()) {
+			printf("Lockstep: the host's Lua AI \"%.60s\" left out (not a file name)\n", name.c_str());
+			continue;
+		}
 		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
-		const std::string code = text.get<std::string>();
+		const std::string& code = text.get_ref<const std::string&>();
 		out.write(code.data(), code.size());
 	}
 }
@@ -927,6 +944,11 @@ void Server::lockstepGuestNetwork()
 				std::vector<LockNet::Msg> msgs;
 				if (!ReadTurn(r, step, msgs))
 					break;
+				// (a step played already, or one no game reaches, as a relay anyone may run could
+				// send: kept, it was never played nor let go, and one 2^31 steps on had this
+				// computer catch up for ever)
+				if (step < ln.step || step - ln.step >= MAX_TURNS_AHEAD)
+					continue;
 				ln.received = std::max(ln.received, step + 1);
 				ln.turns[step] = std::move(msgs);
 				if (kind == 'T')
