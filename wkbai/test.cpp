@@ -16887,6 +16887,104 @@ void Test_HostJson()
 	fflush(stdout);
 }
 
+// A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
+// skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
+// its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
+// and this process's memory; at the end "LONGGAME done".
+void Test_LongGame()
+{
+	LoadBCP("data.bcp");
+	const std::string map = getenv("WKB_LONG_MAP") ? getenv("WKB_LONG_MAP") : "4 Player Fields Of Blood.lvl";
+	const int minutes = getenv("WKB_LONG_MINUTES") ? atoi(getenv("WKB_LONG_MINUTES")) : 120;
+	const uint32_t seed = getenv("WKB_LONG_SEED") ? (uint32_t)atoi(getenv("WKB_LONG_SEED")) : 7u;
+	Server server;
+	server.loadSaveGame(("Save_Games\\" + map).c_str());
+	g_settings["simSeed"] = seed;
+	int places = 0;
+	for (const auto& [type, children] : server.getLevel()->children)
+		for (CommonGameObject* c : children)
+			places += c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name == "Human Player";
+	const int players = std::min(places, getenv("WKB_LONG_PLAYERS") ? atoi(getenv("WKB_LONG_PLAYERS")) : 4);
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel(map);
+	std::vector<QuickSkirmishMenu::Slot> slots(places);
+	const char* generals[4] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker", "Kolvas The Great Kingmaker", "Belisar The Hammer Kingmaker" };
+	for (int i = 0; i < places; i++) {
+		slots[i].type = i < players ? QuickSkirmishMenu::Slot::AI : QuickSkirmishMenu::Slot::EMPTY;
+		slots[i].general = generals[i % 4];
+	}
+	skirmish.setSlots(slots);
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
+	fflush(stdout);
+	g_simProfileQuiet = true;
+	const int window = 5 * 60 * 50;
+	std::vector<double> ms;
+	ms.reserve(window);
+	SimProfileTotals before = GetSimProfileTotals();
+	const auto started = std::chrono::steady_clock::now();
+	// WKB_LONG_SPIKE_MS (200): a step that long printed with where its time went (the sampler's
+	// samples of that step: Windows), the first WKB_LONG_SPIKES (40)
+	const double spikeMs = getenv("WKB_LONG_SPIKE_MS") ? atof(getenv("WKB_LONG_SPIKE_MS")) : 200.0;
+	int spikesLeft = getenv("WKB_LONG_SPIKES") ? atoi(getenv("WKB_LONG_SPIKES")) : 40;
+	if (spikesLeft > 0)
+		SamplerStart(true);
+	for (int step = 1; step <= minutes * 60 * 50; step++) {
+		const SimProfileTotals s0 = spikesLeft > 0 ? GetSimProfileTotals() : SimProfileTotals();
+		SamplerTag((unsigned)step);
+		const auto t0 = std::chrono::steady_clock::now();
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+		ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+		SamplerTag(0);
+		if (spikesLeft > 0 && ms.back() >= spikeMs) {
+			spikesLeft--;
+			const SimProfileTotals s1 = GetSimProfileTotals();
+			SamplerHalt();
+			printf("LONGGAME SPIKE at %.1f min (step %d): %.0f ms | seq %.0f tree %.0f ai %.0f orders %.0f move %.0f sight %.0f | %s\n",
+				step / 3000.0, step, ms.back(), s1.sequences - s0.sequences, s1.tree - s0.tree, s1.ai - s0.ai, s1.orders - s0.orders,
+				s1.movement - s0.movement, s1.sight - s0.sight, SamplerSummary((unsigned)step, 25).c_str());
+			fflush(stdout);
+			if (spikesLeft > 0)
+				SamplerStart(true);
+		}
+		if (step % window)
+			continue;
+		const SimProfileTotals now = GetSimProfileTotals();
+		const double n = (double)ms.size();
+		double sum = 0;
+		for (double m : ms)
+			sum += m;
+		std::vector<double> sorted = ms;
+		std::sort(sorted.begin(), sorted.end());
+		size_t objects = 0, characters = 0, buildings = 0;
+		for (CommonGameObject* o : server.idArray)
+			if (o && !((ServerGameObject*)o)->deleted) {
+				objects++;
+				characters += o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER;
+				buildings += o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+			}
+		printf("LONGGAME %3d min: ms per step avg %.2f p95 %.2f max %.1f | seq %.2f tree %.2f ai %.2f orders %.2f move %.2f sight %.2f"
+			" | objects %zu (characters %zu, buildings %zu), ids %zu, pending %zu | memory %.0f MB | hash %016llx\n",
+			step / 3000, sum / n, sorted[(size_t)(n * 0.95)], sorted.back(),
+			(now.sequences - before.sequences) / n, (now.tree - before.tree) / n, (now.ai - before.ai) / n,
+			(now.orders - before.orders) / n, (now.movement - before.movement) / n, (now.sight - before.sight) / n,
+			objects, characters, buildings, server.idArray.size(), server.pendingCommands.size(), ProcessMemoryBytes() / 1048576.0, (unsigned long long)server.stateHash());
+		fflush(stdout);
+		before = now;
+		ms.clear();
+	}
+	SamplerHalt();
+	g_simProfileQuiet = false;
+	printf("LONGGAME done in %.0f s wall\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count());
+	fflush(stdout);
+}
+
 // A damaged recording (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY=<folder> played from its
 // start.sav to its end, at most 5000 steps ("SAVEFUZZ replayed <steps> <events>"); refused: not started
 void Test_ReplayFuzz()
@@ -19137,6 +19235,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
+{Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
 
 void LaunchTest()
@@ -19167,6 +19266,7 @@ void LaunchTest()
 		{ "ReplayFuzz", Test_ReplayFuzz },
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
+		{ "LongGame", Test_LongGame },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
