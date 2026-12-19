@@ -234,6 +234,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -749,7 +752,8 @@ struct DiligentRenderer : DiligentGfx
 		DepthKind depth = DEPTH_DEFAULT;
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
-		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8); }
+		bool floatTarget = false; // (the HDR pipeline's scene target, sceneFormat; else the back buffer's)
+		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9); }
 	};
 
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
@@ -961,7 +965,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
 		gp.NumRenderTargets = 1;
-		gp.RTVFormats[0] = swapChain->GetDesc().ColorBufferFormat;
+		gp.RTVFormats[0] = st.floatTarget ? sceneFormat : swapChain->GetDesc().ColorBufferFormat;
 		gp.DSVFormat = swapChain->GetDesc().DepthBufferFormat;
 		gp.PrimitiveTopology = (st.topology == TOPO_LINES) ? PRIMITIVE_TOPOLOGY_LINE_LIST : PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 
@@ -1014,6 +1018,7 @@ struct DiligentRenderer : DiligentGfx
 	{
 		State st = state;
 		st.topology = topology;
+		st.floatTarget = postActive && sceneFormat != swapChain->GetDesc().ColorBufferFormat;
 		ctx->SetPipelineState(getPipeline(st));
 		DiligentTexture* t = (DiligentTexture*)(currentTexture ? currentTexture : whiteTexture);
 		ensureResident(t);
@@ -1022,6 +1027,8 @@ struct DiligentRenderer : DiligentGfx
 			ctx->CommitShaderResources(softSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
+	// the scene drawn into the HDR pipeline's float target now (sceneFormat, the post-processing on)
+	bool floatScene() const { return postActive && post && sceneFormat != swapChain->GetDesc().ColorBufferFormat; }
 	ITextureView* currentColorTarget() { return postActive ? post->colorRTV() : swapChain->GetCurrentBackBufferRTV(); }
 	ITextureView* currentDepthTarget() { return postActive ? post->depthDSV() : swapChain->GetDepthBufferDSV(); }
 
@@ -1041,7 +1048,7 @@ struct DiligentRenderer : DiligentGfx
 		if (!on)
 			return;
 		if (!post)
-			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat);
+			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat, sceneFormat);
 		// FSR: the scene smaller, scaled up to the back buffer in ApplyPostProcessing
 		const uint32_t ow = swapChain->GetDesc().Width, oh = swapChain->GetDesc().Height;
 		const float scale = effects ? g_renderSettings.renderScale() : 1.0f;
@@ -1086,7 +1093,7 @@ struct DiligentRenderer : DiligentGfx
 	void PreparePostProcessing() override
 	{
 		if (!post)
-			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat);
+			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat, sceneFormat);
 	}
 
 	bool LightingPrepassWanted() override
@@ -1146,7 +1153,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
 		gp.NumRenderTargets = 1;
-		gp.RTVFormats[0] = swapChain->GetDesc().ColorBufferFormat;
+		gp.RTVFormats[0] = sceneFormat; // (drawn into the post-processing's scene target only)
 		gp.DSVFormat = swapChain->GetDesc().DepthBufferFormat;
 		gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 		// the box's far faces (its triangles wound outwards): each pixel once, the camera inside too
@@ -1361,6 +1368,9 @@ struct DiligentRenderer : DiligentGfx
 		}
 		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
 		UpdateEyeAdaptation(s, post.get(), postEffects);
+		// (the HDR pipeline: the composite applies the curve, also without the effects)
+		if (g_renderSettings.hdrLook && sceneFormat != swapChain->GetDesc().ColorBufferFormat)
+			s.look[0] = 2.0f;
 		if (!postEffects) {
 			s.ssao = s.bloom = false;
 			s.motionBlur = 0.0f;
@@ -1385,7 +1395,9 @@ struct DiligentRenderer : DiligentGfx
 		s.aoInShading = shadows.lightPrepass && shadows.lightAo;
 		shadows.lightPrepass = false;
 		shadows.lightRtMask = shadows.lightAo = nullptr;
-		if (lightMasks[0] != 0.0f || lightMasks[1] != 0.0f) {
+		// (and with the HDR pipeline: what is drawn after this, a unit's portrait, goes into the
+		// back buffer, so the curve at its shaders' end again, HdrLook 1)
+		if (lightMasks[0] != 0.0f || lightMasks[1] != 0.0f || sceneFormat != swapChain->GetDesc().ColorBufferFormat) {
 			std::fill(lightMasks, lightMasks + 4, 0.0f);
 			writeFogBuffer();
 		}
@@ -1600,7 +1612,9 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
 		}
-		cc[6] = g_renderSettings.hdrLook ? 1.0f : 0.0f; // HdrLook (LookColour)
+		// HdrLook (LookColour): 2 with the HDR pipeline's float scene target (the curve then in the
+		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
+		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? 2.0f : 1.0f) : 0.0f;
 		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
@@ -1669,6 +1683,11 @@ struct DiligentRenderer : DiligentGfx
 		scDesc.ColorBufferFormat = TEX_FORMAT_RGBA8_UNORM;
 		scDesc.DepthBufferFormat = TEX_FORMAT_D32_FLOAT;
 		scDesc.Usage = SWAP_CHAIN_USAGE_RENDER_TARGET | SWAP_CHAIN_USAGE_COPY_SOURCE; // for SaveScreenshot
+		// the HDR pipeline (RenderSettings::hdrPipeline): the scene's targets in RGBA16F (read here,
+		// before the renderers make their pipelines: a restart)
+		sceneFormat = g_settings.value<bool>("hdrPipeline", false) ? TEX_FORMAT_RGBA16_FLOAT : scDesc.ColorBufferFormat;
+		if (sceneFormat != scDesc.ColorBufferFormat)
+			printf("HDR pipeline: the scene in RGBA16F\n");
 		const WndNativeHandles handles = WndGetNativeHandles();
 #if PLATFORM_WIN32
 		Win32NativeWindow window{ handles.hwnd };

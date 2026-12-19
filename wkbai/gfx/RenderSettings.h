@@ -44,6 +44,12 @@ struct RenderSettings {
 	// filmicContrast ("filmicContrast", 0 none to 2): the HDR look's filmic curve's contrast in
 	// bright daylight (1: slope 1.4 about mid-grey; less under cloud and none at night)
 	bool hdrLook = true, eyeAdaptation = true;
+	// The HDR pipeline ("hdrPipeline", a restart: the targets' formats): the 3D scene drawn into a
+	// float (RGBA16F) target with its light over white kept, and the HDR look's curve applied once
+	// at the end, in the composite, after the bloom, the light shafts and the transparent things,
+	// instead of at the end of each renderer's shader (stage 1 of the HDR10 concept; the same
+	// display-referred shading)
+	bool hdrPipeline = false;
 	float vibrance = 0.35f, filmicContrast = 1.0f;
 
 	// The original's sky, shadows and model lighting

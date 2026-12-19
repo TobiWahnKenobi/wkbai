@@ -159,6 +159,13 @@ namespace {
 		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
 		list.push_back(withEnabled(slider("filmicContrast", "picture", "Filmic contrast", rs.filmicContrast, 0.0f, 2.0f), [&rs]() { return rs.hdrLook; }));
 		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
+		{
+			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
+			// once at the end (the targets' formats: a restart)
+			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
+			o.needsRestart = true;
+			list.push_back(o);
+		}
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));

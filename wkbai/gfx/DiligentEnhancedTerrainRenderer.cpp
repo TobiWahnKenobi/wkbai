@@ -333,6 +333,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -6793,7 +6796,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 	auto& gp = ci.GraphicsPipeline;
 	gp.NumRenderTargets = 1;
-	gp.RTVFormats[0] = dgfx->swapChain->GetDesc().ColorBufferFormat;
+	gp.RTVFormats[0] = dgfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
 	gp.DSVFormat = dgfx->swapChain->GetDesc().DepthBufferFormat;
 	gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 	// As on D3D11, where the terrain is drawn after the scene: depth state of mesh drawing

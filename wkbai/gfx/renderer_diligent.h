@@ -26,6 +26,17 @@ struct DiligentGfx : IRenderer
 	Diligent::RefCntAutoPtr<Diligent::IRenderDevice> device;
 	Diligent::RefCntAutoPtr<Diligent::IDeviceContext> ctx;
 	Diligent::RefCntAutoPtr<Diligent::ISwapChain> swapChain;
+	// The 3D scene's colour format while the post-processing draws it offscreen: the swap chain's,
+	// or RGBA16F with the HDR pipeline (RenderSettings::hdrPipeline, read at the start). The world's
+	// renderers make their pipelines for it; the ones that also draw into the back buffer (the
+	// models' unit portraits, the legacy pipeline's 2D and old 3D) for both, chosen by
+	// CurrentColorFormat.
+	Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN;
+	Diligent::TEXTURE_FORMAT CurrentColorFormat()
+	{
+		Diligent::ITextureView* v = CurrentColorTarget();
+		return v ? v->GetDesc().Format : swapChain->GetDesc().ColorBufferFormat;
+	}
 
 	// Dynamic constant buffers kept up to date by SetTransformMatrix and SetFog:
 	// cbuffer TransformBuffer { matrix Transform; } and

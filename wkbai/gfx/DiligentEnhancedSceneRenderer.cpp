@@ -274,6 +274,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -561,8 +564,9 @@ Texture2D reflRt;
 // GradeColour undone (without its clipping): the frame before's colour as the light it was
 float3 UngradeColour(float3 c)
 {
-	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel)
-	if (HdrLook > 0) {
+	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel; with the HDR
+	// pipeline, HdrLook 2, the frame before holds the light before the curve already)
+	if (HdrLook > 0 && HdrLook < 1.5) {
 		const float y = min(max(c.r, max(c.g, c.b)), 0.995);
 		if (y > 1e-5) {
 			const float s = 1 + 0.4 * HdrContrast, P = 0.46, X0 = 0.2, X1 = 0.75;
@@ -2034,6 +2038,14 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	RefCntAutoPtr<IPipelineResourceSignature> signature, envSignature, animSignature;
 	// [animated][alpha test]
 	RefCntAutoPtr<IPipelineState> pipelines[2][2], shadowPipelines[2][2], motionPipelines[2][2];
+	// the HDR pipeline's (DiligentGfx::sceneFormat, RGBA16F): the world's models into the float
+	// scene target; pipelines then for the back buffer (a unit's portrait over the HUD)
+	RefCntAutoPtr<IPipelineState> floatPipelines[2][2];
+	using PsoTable = RefCntAutoPtr<IPipelineState>[2][2];
+	PsoTable& colourPipelines(DiligentGfx* g)
+	{
+		return floatPipelines[0][0] && g->CurrentColorFormat() == g->sceneFormat ? floatPipelines : pipelines;
+	}
 	// the depth pre-pass's (renderDepth): depthOnly while it draws; prepared after it, until the
 	// shading's render()
 	RefCntAutoPtr<IPipelineState> depthPipelines[2][2];
@@ -2697,6 +2709,13 @@ void DiligentEnhancedSceneRenderer::init()
 				ShaderCache::CreateGraphicsPipeline(device, ci, &pso);
 				if (!pso)
 					ferr("Diligent: could not create the enhanced scene pipeline.");
+				if (!shadow && dgfx->sceneFormat != gp.RTVFormats[0]) {
+					ci.PSODesc.Name = "Enhanced scene (float target)";
+					gp.RTVFormats[0] = dgfx->sceneFormat;
+					ShaderCache::CreateGraphicsPipeline(device, ci, &_impl->floatPipelines[anim][alpha]);
+					if (!_impl->floatPipelines[anim][alpha])
+						ferr("Diligent: could not create the enhanced scene pipeline for the float target.");
+				}
 				if (!shadow) {
 					// the depth pre-pass's: into the lighting depth alone, the same vertex shader and
 					// alpha test (the same depth as the shading's)
@@ -3369,7 +3388,7 @@ void DiligentEnhancedSceneRenderer::render()
 		dispatch(2, (uint32_t)fg.draws.size());
 		uavBarrier(fg.args);
 		const auto& table = pipelineKind == DRAW_GI_EMIT ? _impl->giEmitPipelines : pipelineKind == DRAW_GI ? _impl->giPipelines
-			: pipelineKind == DRAW_SHADOWS ? _impl->shadowPipelines : pipelineKind == DRAW_DEPTH ? _impl->depthPipelines : _impl->pipelines;
+			: pipelineKind == DRAW_SHADOWS ? _impl->shadowPipelines : pipelineKind == DRAW_DEPTH ? _impl->depthPipelines : _impl->colourPipelines(dgfx);
 		for (ForestGpu::Group& gr : fg.groups) {
 			if (gr.members == 0)
 				continue;
@@ -3453,7 +3472,7 @@ void DiligentEnhancedSceneRenderer::render()
 					: dgfx->StreamVertexData(instances.data(), count * sizeof(Instance), instanceOffset);
 
 				ctx->SetPipelineState((mode == DRAW_GI_EMIT ? _impl->giEmitPipelines : giPass ? _impl->giPipelines : shadowPass ? _impl->shadowPipelines
-					: motionPass ? _impl->motionPipelines : mode == DRAW_DEPTH ? _impl->depthPipelines : _impl->pipelines)[enhAnim ? 1 : 0][alpha]);
+					: motionPass ? _impl->motionPipelines : mode == DRAW_DEPTH ? _impl->depthPipelines : _impl->colourPipelines(dgfx))[enhAnim ? 1 : 0][alpha]);
 				drawn = true;
 				ctx->CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 				if (!envCommitted) {

@@ -44,6 +44,7 @@ void RenderSettings::load()
 	saturation = g_settings.value<float>("saturation", def.saturation);
 	hdrLook = g_settings.value<bool>("hdrLook", def.hdrLook);
 	eyeAdaptation = g_settings.value<bool>("eyeAdaptation", def.eyeAdaptation);
+	hdrPipeline = g_settings.value<bool>("hdrPipeline", def.hdrPipeline);
 	vibrance = std::clamp(g_settings.value<float>("vibrance", def.vibrance), 0.0f, 1.0f);
 	filmicContrast = std::clamp(g_settings.value<float>("filmicContrast", def.filmicContrast), 0.0f, 2.0f);
 	sky = g_settings.value<bool>("sky", def.sky);
@@ -187,6 +188,7 @@ void RenderSettings::save()
 	g_settings["saturation"] = saturation;
 	g_settings["hdrLook"] = hdrLook;
 	g_settings["eyeAdaptation"] = eyeAdaptation;
+	g_settings["hdrPipeline"] = hdrPipeline;
 	g_settings["vibrance"] = vibrance;
 	g_settings["filmicContrast"] = filmicContrast;
 	g_settings["sky"] = sky;

@@ -75,7 +75,8 @@ cbuffer PostBuffer
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
 	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
-	float4 Look;    // the HDR look (RenderSettings::hdrLook): on, vibrance, (unused), the filmic curve's
+	float4 Look;    // the HDR look (RenderSettings::hdrLook): on (2: the HDR pipeline, the scene's
+	                // light before the curve in tColor), vibrance, (unused), the filmic curve's
 	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
 };
 Texture2D tColor;
@@ -256,6 +257,13 @@ float3 LookRedo(float3 c)
 	const float t = saturate((y - 0.88) / 0.12);
 	return lerp(r, y.xxx, t * t * 0.7);
 }
+// the scene's colour as shown: with the HDR pipeline (Look.x 2) tColor holds the light before the
+// curve, so through it, for what was measured on the curved colour (the eye's adaptation, the
+// crepuscular rays' bright sky)
+float3 SceneCurved(float3 c)
+{
+	return Look.x > 1.5 ? LookRedo(c) : c;
+}
 
 float4 PS_Bright(VS_OUTPUT input) : SV_Target
 {
@@ -263,10 +271,12 @@ float4 PS_Bright(VS_OUTPUT input) : SV_Target
 	// (the HDR look: only the light that was over white before the curve, from 0.35 over the
 	// threshold; a bright blue sky under the curve's shoulder no longer blooms)
 	if (Look.x > 0) {
-		const float3 pre = LookUndo(c);
+		// (the HDR pipeline: the scene holds the light before the curve already; the bloom
+		// target is 8-bit, so the curved colour as before)
+		const float3 pre = Look.x > 1.5 ? max(c, 0) : LookUndo(c);
 		const float over = max(pre.r, max(pre.g, pre.b));
 		const float lw = saturate((over - (Bloom.x + 0.35)) / 0.5);
-		return float4(c * lw, 1);
+		return float4((Look.x > 1.5 ? LookRedo(pre) : c) * lw, 1);
 	}
 	float bright = max(c.r, max(c.g, c.b));
 	float w = saturate((bright - Bloom.x) / max(1 - Bloom.x, 1e-3));
@@ -635,7 +645,7 @@ float2 PS_Lum(VS_OUTPUT input) : SV_Target
 	float s = 0, hot = 0;
 	[unroll] for (int i = 0; i < 4; i++) {
 		const float2 uv = input.Uv + float2((i & 1) ? o.x : -o.x, (i & 2) ? o.y : -o.y);
-		const float3 c = tColor.SampleLevel(sLinear, uv, 0).rgb;
+		const float3 c = SceneCurved(tColor.SampleLevel(sLinear, uv, 0).rgb);
 		s += log(max(dot(c, float3(0.299, 0.587, 0.114)), 0.02));
 		hot += max(c.r, max(c.g, c.b)) > 0.92 ? 1 : 0;
 	}
@@ -707,7 +717,7 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 		+ tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, h.y), 0).r) * 0.25;
 	c *= lerp(1, ao, Ao.y);
 	// (the HDR look: the added light to the light before the curve, the sum through it again)
-	if (Look.x > 0)
+	if (Look.x > 0 && Look.x < 1.5)
 		c = LookUndo(c);
 	c += tBloom.SampleLevel(sLinear, input.Uv, 0).rgb * Bloom.y;
 	c += tShafts.SampleLevel(sLinear, input.Uv, 0).rgb;
@@ -797,7 +807,7 @@ float4 PS_Shafts(VS_OUTPUT input) : SV_Target
 				if (all(uv > 0) && all(uv < 1) && tDepth.SampleLevel(sPoint, uv, 0).r >= 0.99999) {
 					// the light sources: only the brightest sky, close to the sun (all of the lit
 					// cloud deck washed the view white instead of drawing beams)
-					float l = dot(tColor.SampleLevel(sLinear, uv, 0).rgb, float3(0.3, 0.59, 0.11));
+					float l = dot(SceneCurved(tColor.SampleLevel(sLinear, uv, 0).rgb), float3(0.3, 0.59, 0.11));
 					float near = exp(-2.2 * length((uv - sunUv) * float2(Sizes.x / Sizes.y, 1)));
 					acc += saturate((l - 0.78) * 4.5) * near * illum;
 				}
@@ -866,6 +876,7 @@ namespace {
 struct DiligentPostProcess::Impl {
 	IRenderDevice* device;
 	TEXTURE_FORMAT colorFormat, depthFormat;
+	TEXTURE_FORMAT sceneFormat; // (the scene's targets: colorFormat, or RGBA16F with the HDR pipeline)
 	uint32_t width = 0, height = 0;             // the scene's
 	uint32_t outputWidth = 0, outputHeight = 0; // the back buffer's
 	RefCntAutoPtr<ITexture> color, depth, ao, bloomA, bloomB, resolved;
@@ -1061,11 +1072,12 @@ struct DiligentPostProcess::Impl {
 	}
 };
 
-DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT colorFormat, TEXTURE_FORMAT depthFormat)
+DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT colorFormat, TEXTURE_FORMAT depthFormat, TEXTURE_FORMAT sceneFormat)
 {
 	_impl = new Impl;
 	_impl->device = device;
 	_impl->colorFormat = colorFormat;
+	_impl->sceneFormat = sceneFormat != TEX_FORMAT_UNKNOWN ? sceneFormat : colorFormat;
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
@@ -1126,7 +1138,7 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->outputHeight = outputHeight;
 	_impl->historyValid = false;
 	const uint32_t hw = (width + 1) / 2, hh = (height + 1) / 2;
-	_impl->color = _impl->target("Scene colour", width, height, _impl->colorFormat, BIND_RENDER_TARGET);
+	_impl->color = _impl->target("Scene colour", width, height, _impl->sceneFormat, BIND_RENDER_TARGET);
 	_impl->depth = _impl->target("Scene depth", width, height, _impl->depthFormat, BIND_DEPTH_STENCIL);
 	_impl->ao = _impl->target("Ambient occlusion", hw, hh, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->bloomA = _impl->target("Bloom A", hw, hh, TEX_FORMAT_RGBA8_UNORM, BIND_RENDER_TARGET);
@@ -1160,8 +1172,8 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 		_impl->bind(_impl->rcasPass[i], { rcasSources[i] });
 	_impl->objectMotion = _impl->target("Object motion vectors", width, height, TEX_FORMAT_RG16_FLOAT, BIND_RENDER_TARGET);
 	_impl->motion = _impl->target("Motion vectors", width, height, TEX_FORMAT_RG16_FLOAT, BIND_RENDER_TARGET);
-	_impl->opaque = _impl->target("Scene before water", width, height, _impl->colorFormat, BIND_NONE);
-	_impl->afterWater = _impl->target("Scene before transparency", width, height, _impl->colorFormat, BIND_NONE);
+	_impl->opaque = _impl->target("Scene before water", width, height, _impl->sceneFormat, BIND_NONE);
+	_impl->afterWater = _impl->target("Scene before transparency", width, height, _impl->sceneFormat, BIND_NONE);
 	_impl->reactive = _impl->target("Reactive mask", width, height, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->bind(_impl->motionPass, { _impl->objectMotion, _impl->depth });
 	_impl->bind(_impl->reactivePass[0], { _impl->color, _impl->opaque, _impl->opaque });
