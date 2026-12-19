@@ -26,6 +26,7 @@
 #include "../Environment.h"
 #include "DiligentWaterfalls.h"
 #include "DiligentRayShadows.h"
+#include "FarTrees.h"
 #include "../MapDataCache.h"
 #include <algorithm>
 #include <array>
@@ -2830,6 +2831,78 @@ float4 PS_FarSea(VS_OUTPUT input) : SV_Target
 	// its ice: the rivers' and lakes' whole, the sea's out from the coasts
 	return IceOver(o + float4(groundGlint * input.Fog * 0.75, 0), world, IceShare(world, 1 - fresh, input.Tangent.y) * (1 - k), input.Tangent.y, input.Pos);
 }
+
+// Extend map's far land trees (RenderSettings::farLandTrees, FarTrees.h): a quad per tree facing
+// the camera (turning about the upright), the picture of its model from the side nearest the
+// camera's, lit as the far land (ShadeTerrain with the picture's crown normal: the sun, its
+// terrain shadow at the tree's far vertex, the sky, the weather's snow, the haze). Beyond
+// FarTreeParams.y they thin out, the ones left bigger (as much of the wood covered at any
+// distance, fewer and fewer of them).
+cbuffer FarTreeBuffer
+{
+	float4 FarTreeSize[16]; // per model: the picture's width, height and foot (world units)
+	float4 FarTreeMix[4];   // the models' shares, summed up (16)
+	float4 FarTreeParams;   // x the models, y the distance all trees stand to, z their reach
+};
+Texture2DArray farTreeColour;
+Texture2DArray farTreeNormal;
+SamplerState farTreeSampler;
+
+VS_OUTPUT VS_FarTree(float3 Root : ATTRIB0, uint Packed : ATTRIB1, uint Horizon0 : ATTRIB2, uint Horizon1 : ATTRIB3, uint VertexId : SV_VertexID)
+{
+	static const float2 corner[6] = { float2(-1, 0), float2(1, 0), float2(1, 1), float2(-1, 0), float2(1, 1), float2(-1, 1) };
+	VS_OUTPUT o = (VS_OUTPUT)0;
+	float yaw = (Packed & 255) / 256.0 * 6.2831853;
+	float size = 0.75 + ((Packed >> 8) & 255) / 255.0 * 0.6;
+	float pick = ((Packed >> 16) & 255) / 255.0;
+	int layer = 0;
+	[unroll] for (int i = 0; i < 15; i++)
+		layer += pick > FarTreeMix[i / 4][i % 4] ? 1 : 0;
+	layer = min(layer, (int)FarTreeParams.x - 1);
+	float3 toCam = FogCamera.xyz - Root;
+	float dist = length(toCam.xz);
+	float keep = saturate(FarTreeParams.y / max(dist, 1));
+	float thin = frac(sin(dot(Root.xz, float2(12.9898, 78.233))) * 43758.5453);
+	if (thin > keep) {
+		o.Pos = float4(0, 0, -1, 1); // (all six corners in one point: nothing drawn)
+		return o;
+	}
+	float grow = min(rsqrt(max(keep, 1e-3)), 1.6);
+	float4 sz = FarTreeSize[layer];
+	float s = size * grow;
+	float2 d = normalize(toCam.xz + float2(1e-4, 0));
+	float3 right = float3(-d.y, 0, d.x);
+	float2 c = corner[VertexId];
+	float3 p = Root + right * (c.x * 0.5 * sz.x * s) + float3(0, (sz.z + c.y * sz.y) * s, 0);
+	// the side nearest the camera's (the world's angle plus the tree's turn: the model's angle)
+	float th = atan2(d.y, d.x) + yaw;
+	float view = fmod(round(th / (6.2831853 / 8)) + 64, 8);
+	o.Pos = mul(float4(p, 1), Transform);
+	o.FragPos = p;
+	o.Norm = float3(d.x, 0, d.y);
+	o.Color = float4(1, 1, 1, 1);
+	o.Texcoord = float2(0, FarSunLight(Horizon0, Horizon1));
+	o.Fog = FogAmount(p, distance(p, FogCamera.xyz));
+	o.Tangent = float3((view + c.x * 0.5 + 0.5) / 8, 1 - c.y, layer);
+	o.Bitangent = right;
+	return o;
+}
+float4 PS_FarTree(VS_OUTPUT input) : SV_Target
+{
+	float4 tex = farTreeColour.Sample(farTreeSampler, input.Tangent);
+	if (tex.a < 0.5)
+		discard;
+	float3 nv = farTreeNormal.Sample(farTreeSampler, input.Tangent).xyz * 2 - 1;
+	float3 toCam = normalize(input.Norm);
+	float3 right = normalize(input.Bitangent);
+	float3 n = normalize(right * nv.x + float3(0, 1, 0) * nv.y + toCam * nv.z);
+	ScreenMasks = 0;
+	FresnelShare = 0;
+	FarShadow = saturate(input.Texcoord.y);
+	input.Norm = n;
+	float3 t = normalize(cross(n, abs(n.z) < 0.9 ? float3(0, 0, 1) : float3(1, 0, 0)));
+	return ShadeTerrain(input, float4(tex.rgb, 1), float3(0, 1, 0), t, cross(t, n));
+}
 )---";
 
 // A tile's two triangles as corners of its four vertices (0 (x, z), 1 (x + 1, z), 2 (x + 1, z + 1),
@@ -2975,6 +3048,15 @@ struct DiligentEnhancedTerrainRenderer::Impl {
 	RefCntAutoPtr<IBuffer> farVertexBuffer, farIndexBuffer;
 	std::vector<FarBlock> farBlocks;
 	RefCntAutoPtr<IPipelineState> farPipeline, farDepthPipeline, farSeaPipeline;
+	// the far land's trees (FarTrees.h): their instances (per far block a range), pictures, sizes
+	RefCntAutoPtr<IBuffer> farTreeBuffer, farTreeConstants;
+	std::vector<FarTreeRange> farTreeRanges;
+	size_t farTreeTotal = 0;
+	RefCntAutoPtr<IPipelineResourceSignature> farTreeSignature;
+	RefCntAutoPtr<IShaderResourceBinding> farTreeBinding;
+	RefCntAutoPtr<IPipelineState> farTreePipeline;
+	RefCntAutoPtr<ITexture> farTreeColour, farTreeNormal;
+	bool farTreesReady = false; // the pictures are in
 	RefCntAutoPtr<IBuffer> grassBuffer; // GrassBlade instances, chunk after chunk
 	float grassBuiltDensity = 0; // the blades per square unit in grassBuffer (TerrainGrassBuilder::BuildDensity)
 	void buildGrass(IRenderDevice* device, Terrain* terrain, float density);
@@ -3363,6 +3445,130 @@ DiligentEnhancedTerrainRenderer::DiligentEnhancedTerrainRenderer(IRenderer* gfx,
 		printf("Extend map: built in %u ms\n", (unsigned)(SDL_GetTicks() - t0));
 	}
 	init();
+}
+
+size_t DiligentEnhancedTerrainRenderer::farTreeCount() const
+{
+	return _impl && _impl->farTreePipeline ? _impl->farTreeTotal : 0;
+}
+
+void DiligentEnhancedTerrainRenderer::setFarTreePictures(const FarTreePictures& p, const std::vector<float>& shares)
+{
+	if (!_impl || !_impl->farTreePipeline || !_impl->farTreeSignature || p.layers <= 0)
+		return;
+	IRenderDevice* device = ((DiligentGfx*)gfx)->device;
+	IDeviceContext* ctx = ((DiligentGfx*)gfx)->ctx;
+	constexpr int CW = FarTreePictures::CELL_W, CH = FarTreePictures::CELL_H;
+	const int w = CW * FarTreePictures::VIEWS, h = CH;
+	const int layers = std::min(p.layers, 16);
+	// the mips: 2 x 2 boxes; the coverage's alpha scaled at each level so that as much of the
+	// picture stays over the shader's 0.5 as at the full size (the trees don't thin into
+	// nothing as they get smaller)
+	int levels = 1;
+	while ((CW >> levels) >= 2)
+		levels++;
+	std::vector<std::vector<uint32_t>> mipsC((size_t)layers * levels), mipsN((size_t)layers * levels);
+	std::vector<TextureSubResData> subsC, subsN;
+	for (int l = 0; l < layers; l++) {
+		const size_t off = (size_t)l * w * h;
+		mipsC[(size_t)l * levels].assign(p.colour.begin() + off, p.colour.begin() + off + (size_t)w * h);
+		mipsN[(size_t)l * levels].assign(p.normal.begin() + off, p.normal.begin() + off + (size_t)w * h);
+		auto coverage = [](const std::vector<uint32_t>& px, float s) {
+			size_t n = 0;
+			for (uint32_t c : px)
+				n += (c >> 24) * s >= 127.5f;
+			return (double)n / std::max<size_t>(px.size(), 1);
+		};
+		const double c0 = coverage(mipsC[(size_t)l * levels], 1.0f);
+		for (int m = 1; m < levels; m++) {
+			const int pw = std::max(w >> (m - 1), 1), ph = std::max(h >> (m - 1), 1), mw = std::max(w >> m, 1), mh = std::max(h >> m, 1);
+			const std::vector<uint32_t>& upC = mipsC[(size_t)l * levels + m - 1];
+			const std::vector<uint32_t>& upN = mipsN[(size_t)l * levels + m - 1];
+			std::vector<uint32_t>& dnC = mipsC[(size_t)l * levels + m];
+			std::vector<uint32_t>& dnN = mipsN[(size_t)l * levels + m];
+			dnC.resize((size_t)mw * mh);
+			dnN.resize((size_t)mw * mh);
+			std::vector<float> alpha((size_t)mw * mh);
+			for (int y = 0; y < mh; y++)
+				for (int x = 0; x < mw; x++) {
+					uint32_t c[4] = { 0, 0, 0, 0 }, n[4] = { 0, 0, 0, 0 };
+					for (int k = 0; k < 4; k++) {
+						const size_t s = (size_t)std::min(y * 2 + k / 2, ph - 1) * pw + std::min(x * 2 + (k & 1), pw - 1);
+						for (int q = 0; q < 4; q++) {
+							c[q] += (upC[s] >> (8 * q)) & 255;
+							n[q] += (upN[s] >> (8 * q)) & 255;
+						}
+					}
+					dnC[(size_t)y * mw + x] = ((c[0] + 2) / 4) | (((c[1] + 2) / 4) << 8) | (((c[2] + 2) / 4) << 16);
+					dnN[(size_t)y * mw + x] = ((n[0] + 2) / 4) | (((n[1] + 2) / 4) << 8) | (((n[2] + 2) / 4) << 16) | (255u << 24);
+					alpha[(size_t)y * mw + x] = c[3] / 4.0f;
+				}
+			// (the scale that keeps the full size's coverage, found by halving)
+			float lo = 1.0f, hi = 4.0f;
+			for (int it = 0; it < 16; it++) {
+				const float s = 0.5f * (lo + hi);
+				size_t n = 0;
+				for (float a : alpha)
+					n += a * s >= 127.5f;
+				if ((double)n / alpha.size() < c0)
+					lo = s;
+				else
+					hi = s;
+			}
+			for (size_t i = 0; i < alpha.size(); i++)
+				dnC[i] |= (uint32_t)std::clamp((int)std::lround(alpha[i] * hi), 0, 255) << 24;
+		}
+		for (int m = 0; m < levels; m++) {
+			subsC.push_back(TextureSubResData{ mipsC[(size_t)l * levels + m].data(), (Uint64)std::max(w >> m, 1) * 4 });
+			subsN.push_back(TextureSubResData{ mipsN[(size_t)l * levels + m].data(), (Uint64)std::max(w >> m, 1) * 4 });
+		}
+	}
+	TextureDesc td;
+	td.Type = RESOURCE_DIM_TEX_2D_ARRAY;
+	td.Width = w;
+	td.Height = h;
+	td.ArraySize = layers;
+	td.MipLevels = levels;
+	td.BindFlags = BIND_SHADER_RESOURCE;
+	td.Usage = USAGE_IMMUTABLE;
+	td.Name = "Extend map far tree pictures";
+	td.Format = TEX_FORMAT_RGBA8_UNORM; // (in the shaders' gamma space, as the far land's pictures)
+	TextureData dc{ subsC.data(), (Uint32)subsC.size() };
+	_impl->farTreeColour.Release();
+	device->CreateTexture(td, &dc, &_impl->farTreeColour);
+	td.Name = "Extend map far tree normals";
+	td.Format = TEX_FORMAT_RGBA8_UNORM;
+	TextureData dn{ subsN.data(), (Uint32)subsN.size() };
+	_impl->farTreeNormal.Release();
+	device->CreateTexture(td, &dn, &_impl->farTreeNormal);
+	if (!_impl->farTreeColour || !_impl->farTreeNormal)
+		return;
+	// the sizes, the models' shares (summed up) and the distances
+	float consts[16 * 4 + 4 * 4 + 4] = {};
+	for (int l = 0; l < layers; l++) {
+		consts[l * 4] = p.sizes[l].width;
+		consts[l * 4 + 1] = p.sizes[l].height;
+		consts[l * 4 + 2] = p.sizes[l].bottom;
+	}
+	float sum = 0, total = 0;
+	for (int l = 0; l < layers; l++)
+		total += l < (int)shares.size() ? shares[l] : 0.0f;
+	for (int l = 0; l < 16; l++) {
+		sum += l < layers && l < (int)shares.size() && total > 0 ? shares[l] / total : 0.0f;
+		consts[64 + l] = l < layers - 1 ? sum : 2.0f;
+	}
+	consts[80] = (float)layers;
+	consts[81] = 1200.0f; // (the trees all there out to this distance, then thinning out)
+	consts[82] = 4000.0f;
+	ctx->UpdateBuffer(_impl->farTreeConstants, 0, sizeof(consts), consts, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	_impl->farTreeBinding.Release();
+	_impl->farTreeSignature->CreateShaderResourceBinding(&_impl->farTreeBinding, true);
+	if (!_impl->farTreeBinding)
+		return;
+	_impl->farTreeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "farTreeColour")->Set(_impl->farTreeColour->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	_impl->farTreeBinding->GetVariableByName(SHADER_TYPE_PIXEL, "farTreeNormal")->Set(_impl->farTreeNormal->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	_impl->farTreesReady = true;
+	printf("Extend map: far tree pictures of %d models, %zu trees\n", layers, _impl->farTreeTotal);
 }
 
 int DiligentEnhancedTerrainRenderer::extendedTiles() const
@@ -3816,6 +4022,73 @@ void DiligentEnhancedTerrainRenderer::init()
 		BufferData fid{ far.indices.data(), fib.Size };
 		device->CreateBuffer(fib, &fid, &_impl->farIndexBuffer);
 		_impl->farBlocks = far.blocks;
+		// the far land's trees (FarTrees.h): placed now, drawn once their pictures are in
+		// (setFarTreePictures) and RenderSettings::farLandTrees is on
+		{
+			const uint32_t t0 = SDL_GetTicks();
+			std::vector<FarTreeInstance> farTrees;
+			const float mapW = mapTerrain ? (mapTerrain->width - mapTerrain->edge) * 5.0f : 0.0f;
+			const float mapH = mapTerrain ? (mapTerrain->height - mapTerrain->edge) * 5.0f : 0.0f;
+			PlaceFarTrees(far, mapW, mapH, 4000.0f, farTrees, _impl->farTreeRanges);
+			_impl->farTreeTotal = farTrees.size();
+			printf("Extend map: %zu far trees placed in %u ms\n", farTrees.size(), (unsigned)(SDL_GetTicks() - t0));
+			if (!farTrees.empty()) {
+				BufferDesc tb;
+				tb.Name = "Extend map far trees";
+				tb.Size = farTrees.size() * sizeof(FarTreeInstance);
+				tb.BindFlags = BIND_VERTEX_BUFFER;
+				tb.Usage = USAGE_IMMUTABLE;
+				BufferData td{ farTrees.data(), tb.Size };
+				device->CreateBuffer(tb, &td, &_impl->farTreeBuffer);
+				// their own resources: the pictures (mutable, set when they come) and the sizes
+				const PipelineResourceDesc treeResources[] = {
+					{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "FarTreeBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+					{ SHADER_TYPE_PIXEL, "farTreeColour", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+					{ SHADER_TYPE_PIXEL, "farTreeNormal", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+				};
+				SamplerDesc treeSampler; // trilinear, clamped
+				treeSampler.AddressU = treeSampler.AddressV = treeSampler.AddressW = TEXTURE_ADDRESS_CLAMP;
+				const ImmutableSamplerDesc treeSamplers[] = { { SHADER_TYPE_PIXEL, "farTreeSampler", treeSampler } };
+				PipelineResourceSignatureDesc tsd;
+				tsd.Name = "Extend map far trees resources";
+				tsd.Resources = treeResources;
+				tsd.NumResources = (Uint32)std::size(treeResources);
+				tsd.ImmutableSamplers = treeSamplers;
+				tsd.NumImmutableSamplers = (Uint32)std::size(treeSamplers);
+				tsd.BindingIndex = 1;
+				device->CreatePipelineResourceSignature(tsd, &_impl->farTreeSignature);
+				BufferDesc cb;
+				cb.Name = "Extend map far tree constants";
+				cb.Size = 16 * 16 + 4 * 16 + 16;
+				cb.BindFlags = BIND_UNIFORM_BUFFER;
+				cb.Usage = USAGE_DEFAULT;
+				device->CreateBuffer(cb, nullptr, &_impl->farTreeConstants);
+				if (_impl->farTreeSignature && _impl->farTreeConstants) {
+					_impl->farTreeSignature->GetStaticVariableByName(SHADER_TYPE_VERTEX, "FarTreeBuffer")->Set(_impl->farTreeConstants);
+					_impl->farTreeSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "FarTreeBuffer")->Set(_impl->farTreeConstants);
+					static const LayoutElement treeLayout[] = {
+						LayoutElement{ 0, 0, 3, VT_FLOAT32, False, 0, sizeof(FarTreeInstance), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 },
+						LayoutElement{ 1, 0, 1, VT_UINT32, False, 12, sizeof(FarTreeInstance), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 },
+						LayoutElement{ 2, 0, 1, VT_UINT32, False, 16, sizeof(FarTreeInstance), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 },
+						LayoutElement{ 3, 0, 1, VT_UINT32, False, 20, sizeof(FarTreeInstance), INPUT_ELEMENT_FREQUENCY_PER_INSTANCE, 1 } };
+					GraphicsPipelineStateCreateInfo tci = fci;
+					tci.PSODesc.Name = "Extend map far trees";
+					tci.GraphicsPipeline.InputLayout.LayoutElements = treeLayout;
+					tci.GraphicsPipeline.InputLayout.NumElements = (Uint32)std::size(treeLayout);
+					tci.GraphicsPipeline.RasterizerDesc.CullMode = CULL_MODE_NONE;
+					IPipelineResourceSignature* treeSigs[] = { _impl->signature, _impl->farTreeSignature };
+					tci.ppResourceSignatures = treeSigs;
+					tci.ResourceSignaturesCount = 2;
+					RefCntAutoPtr<IShader> tvs = createShader(SHADER_TYPE_VERTEX, "VS_FarTree");
+					RefCntAutoPtr<IShader> tps = createShader(SHADER_TYPE_PIXEL, "PS_FarTree");
+					tci.pVS = tvs;
+					tci.pPS = tps;
+					ShaderCache::CreateGraphicsPipeline(device, tci, &_impl->farTreePipeline);
+					if (!_impl->farTreePipeline)
+						printf("Diligent: no far land trees (pipeline failed)\n");
+				}
+			}
+		}
 		// the CPU copy isn't needed any more (the blocks are kept)
 		far.vertices = {};
 		far.indices = {};
@@ -5490,6 +5763,32 @@ void DiligentEnhancedTerrainRenderer::render()
 	{
 		PROFILE_SCOPE("Far rings");
 		drawFar(false);
+	}
+	// the far land's trees (RenderSettings::farLandTrees): the visible blocks' trees, a quad each
+	if (g_renderSettings.farLandTrees && _impl->farTreesReady && _impl->farTreePipeline && _impl->farTreeBinding
+		&& _impl->farTreeBuffer && !_impl->texturePairs.empty()) {
+		PROFILE_SCOPE("Far trees");
+		IBuffer* tvb = _impl->farTreeBuffer;
+		ctx->SetVertexBuffers(0, 1, &tvb, &vbOffset, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
+		ctx->SetPipelineState(_impl->farTreePipeline);
+		ctx->CommitShaderResources(withMasks(_impl->binding(dgfx, 0)), RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->CommitShaderResources(_impl->farTreeBinding, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		const size_t nb = std::min(_impl->farBlocks.size(), _impl->farTreeRanges.size());
+		for (size_t b = 0; b < nb; b++) {
+			const FarTreeRange& r = _impl->farTreeRanges[b];
+			if (!r.count)
+				continue;
+			const FarBlock& fb = _impl->farBlocks[b];
+			// (the trees stand up to 40 units above the ground)
+			if (!visible(Vector3(fb.lo[0], fb.lo[1], fb.lo[2]), Vector3(fb.hi[0], fb.hi[1] + 40.0f, fb.hi[2])))
+				continue;
+			DrawAttribs da;
+			da.NumVertices = 6;
+			da.NumInstances = r.count;
+			da.FirstInstanceLocation = r.first;
+			da.Flags = DRAW_FLAG_VERIFY_ALL;
+			ctx->Draw(da);
+		}
 	}
 	withMasks(_impl->lakeBinding);
 

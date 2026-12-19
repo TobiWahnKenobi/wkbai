@@ -14,6 +14,7 @@
 #include "ChronicleNarrator.h"
 #include "../gfx/GpuProfiler.h"
 #include "../gfx/TerrainRenderer.h"
+#include "../gfx/FarTrees.h"
 #include "../gfx/DefaultTerrainRenderer.h"
 #include "../client.h"
 #include "../gfx/renderer.h"
@@ -1905,6 +1906,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
 			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
+			ImGui::Checkbox("Far land trees (the far woods as pictures of the level's trees)", &s.farLandTrees);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
@@ -7988,6 +7990,38 @@ void ClientInterface::drawExtendedTrees()
 				look.snowy = SnowyFirModel(client->gameSet->modelCache, m.model);
 			extTreeEntities.push_back(e);
 			extTreeLooks.push_back(look);
+		}
+		// the far land's trees (FarTrees.h): the level's most grown tree models (up to 16) drawn
+		// as pictures from 8 sides, each taking the share of the far trees the map's own trees
+		// give it
+		if (terrainRenderer->farTreeCount() > 0) {
+			const uint32_t t0 = SDL_GetTicks();
+			std::vector<uint32_t> counts(extTreeModels.size(), 0);
+			for (const ExtTreeSample& s : extTreeSamples)
+				counts[s.model]++;
+			std::vector<size_t> order(extTreeModels.size());
+			for (size_t i = 0; i < order.size(); i++)
+				order[i] = i;
+			std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return counts[a] > counts[b]; });
+			order.resize(std::min<size_t>(order.size(), 16));
+			std::vector<Model*> models;
+			std::vector<float> scales, shares;
+			for (size_t i : order)
+				if (counts[i] > 0 && extTreeModels[i].model && extTreeModels[i].model->getStaticModel()) {
+					models.push_back(extTreeModels[i].model);
+					scales.push_back(extTreeModels[i].scale);
+					shares.push_back((float)counts[i]);
+				}
+			FarTreePictures pictures = BakeFarTreePictures(models);
+			if (pictures.layers == (int)models.size()) {
+				for (int l = 0; l < pictures.layers; l++) {
+					pictures.sizes[l].width *= scales[l];
+					pictures.sizes[l].height *= scales[l];
+					pictures.sizes[l].bottom *= scales[l];
+				}
+				terrainRenderer->setFarTreePictures(pictures, shares);
+				printf("Extend map: far tree pictures of %d models drawn in %u ms\n", pictures.layers, (unsigned)(SDL_GetTicks() - t0));
+			}
 		}
 	}
 	const bool winterLooks = client->environmentActive && client->environmentSettings.seasons;

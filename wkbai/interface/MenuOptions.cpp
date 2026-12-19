@@ -346,6 +346,15 @@ namespace {
 			o.set = [&rs](float v) { rs.farLandTextures = v != 0.0f; };
 			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
 		}
+		{
+			// the far land's woods: pictures of the level's trees, from 8 sides (FarTrees.h)
+			MenuOption o;
+			o.id = "farLandTrees"; o.page = "terrain"; o.label = "Far land trees";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTrees ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTrees = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
+		}
 		// the far land kept on disk (FarLandCache.h), and its folder's size
 		list.push_back(withEnabled(toggle("farLandCache", "terrain", "Keep the far land on disk", rs.farLandCache), [&rs]() { return rs.extendMap >= 2; }));
 		{
