@@ -352,6 +352,22 @@ float3 GradeColour(float3 c)
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models'
+// (DiligentEnhancedSceneRenderer): Lin a display value to linear light (gamma 2.2), Unlin back at
+// the shader's end; both nothing without it. (The sign kept: the grade's pushes, CastLightOn.)
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+}
+
 // Ultra's cast light from the lamps, fires and windows (DirectWindowLight) under the night's
 // grade. CastLightOn: a surface's share of it (its colour times the light, the light with a soft
 // shoulder, so a strong lamp rolls off instead of clipping flat yellow where it adds to the sun or
@@ -3694,6 +3710,8 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	// play test of 2026-11-28).
 	const float3 up = float3(0, 1, 0);
 	float sunVis, groundSun;
+	// (linear lighting: the sun's strength in sunVis to linear light, Lin, for the sum)
+	float sunLin = 1;
 	float3 ambient = 0;
 	float skyVis = 1;
 	if (SkyOccRegion.w != 0) {
@@ -3705,9 +3723,14 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 		float3 skyLight = SkyAmbient(up) * skyVis * (0.25 + 0.85 * fill);
 		float3 bounce = GIRegion.w != 0 ? BounceLight(input.World, up, skyVis)
 			: albedo * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y * ShadowParams.w;
+		// (linear lighting: the sun's and the sky's strengths and the sky's and the bounce's
+		// colours to linear light, Lin, as the ground's in ShadeTerrain; the shadows and the
+		// visibility on that)
 		sunVis = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun * (1 - SkyOccLight.x) * 1.05 * ShadowParams.w;
+		const float sunK = (1 - SkyOccLight.x) * 1.05;
+		sunLin = sunK > 1e-4 ? Lin(sunK).x / sunK : 1;
 		groundSun = saturate(SunDirection.y);
-		ambient = (SkyOccLight.x * skyLight * lerp(1, blob, 0.5) + bounce) * AoMask(input.Pos);
+		ambient = (Lin(SkyOccLight.x * SkyAmbient(up)) * (skyVis * (0.25 + 0.85 * fill) * lerp(1, blob, 0.5)) + Lin(bounce)) * AoMask(input.Pos);
 	}
 	else {
 		// the original's light: no ambient, faces away from the sun keep a third (BumpOn & 2)
@@ -3728,8 +3751,9 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
 	float f = 0.04 + 0.96 * pow(1 - vh, 5);
 	float specular = d * gvis * f * nl / 4 * lerp(0.5, 1, wet);
-	float3 c = albedo * (sunVis * groundSun * sunShape + ambient * ambShape) + specular * sunVis
-		+ albedo * FireLight(input.World, n);
+	const float3 albedoL = Lin(albedo);
+	float3 c = Unlin(albedoL * (sunVis * sunLin * groundSun * sunShape + ambient * ambShape)
+		+ albedoL * Lin(FireLight(input.World, n))) + specular * sunVis;
 	c = TerrainFresnel(c, input.World, up, skyVis);
 	// wet: the sky's sheen off the blade itself (its own normal, so the meadow glistens blade by
 	// blade; the sky box alone, without the clouds' march: cheap enough for every blade)
@@ -3948,16 +3972,21 @@ float3 TerrainPbrLight(float3 light, float3 albedo, float3 pos, float3 n, float 
 	const float roughness = clamp(TerrainOrm.g, 0.05, 1), metal = TerrainOrm.b, a = roughness * roughness;
 	const float3 v = normalize(FogCamera.xyz - pos);
 	const float nv = max(dot(n, v), 1e-3);
-	const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-	const float3 metalF0 = saturate(albedo * clamp(0.62 / max(lum, 1e-3), 1, 6));
+	// (light and albedo in linear light with linear lighting, Lin; the metal's hue from the
+	// albedo's display value, as tuned)
+	const float3 albedoD = Unlin(albedo);
+	const float lum = dot(albedoD, float3(0.299, 0.587, 0.114));
+	const float3 metalF0 = saturate(albedoD * clamp(0.62 / max(lum, 1e-3), 1, 6));
 	const float3 f0 = lerp((0.04).xxx, metalF0, metal);
 	const float3 fv = f0 + (max(1 - roughness, f0) - f0) * pow(1 - nv, 5);
 	const float3 r = reflect(-v, n);
 	const float3 rd = normalize(lerp(r, n, a) + n * 1e-3);
-	const float3 sky = FogSky[48].w != 0 ? SkyReflect(rd) : lerp(CloudSkyHorizon.rgb, CloudSkyUp.rgb, saturate(rd.y));
+	const float3 sky = Lin(FogSky[48].w != 0 ? SkyReflect(rd) : lerp(CloudSkyHorizon.rgb, CloudSkyUp.rgb, saturate(rd.y)));
 	const float blur = saturate(a * 1.6);
 	const float3 reflected = lerp(sky * vis * TerrainOrm.r, light, blur);
-	return light * albedo * (1 - metal) * (1 - fv) + 1.05 * TerrainSpecular(n, v, roughness, f0) * sunVis + reflected * fv;
+	// (display values out: the diffuse part from linear light, Unlin; the highlight and the
+	// reflection's share on display values, as tuned, as the models' ModelLight)
+	return Unlin(light * albedo * (1 - metal) * (1 - fv)) + 1.05 * TerrainSpecular(n, v, roughness, f0) * sunVis + Unlin(reflected) * fv;
 }
 
 // The original lights the terrain with a Dot3 bump-mapping pass and no ambient term: the
@@ -4015,16 +4044,21 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 		// (the parallax relief's own shadow on the sun's, the ORM map's occlusion on the sky's and
 		// the bounce: 1 without them)
 		const float sunVis = CloudLight(input.FragPos) * lerp(SkyOccLight.z, 1, lit) * blob * RtSunMask(input.Pos) * TerrainPomShadow * ShadowParams.w;
-		float3 l3 = (1 - share) * 1.05 * sunLight * sunVis
-			+ (share * sky * lerp(1, blob, 0.5) + bounce) * AoMask(input.Pos) * TerrainOrm.r + FireLight(input.FragPos, n);
-		float4 lc = float4(l3, 1) * input.Color * tex;
+		// (linear lighting: each light's colour with the vertex colour, the sun's, the sky's, the
+		// bounce's and the fires', to linear light, Lin, the shadows, the visibility and the
+		// occlusion on that, the sum times the texture's linear colour; back at the end, Unlin)
+		const float3 l3 = Lin((1 - share) * 1.05 * input.Color.rgb) * (sunLight * sunVis)
+			+ (Lin(share * SkyAmbient(n) * input.Color.rgb) * (vis * (0.25 + 0.85 * fill) * lerp(1, blob, 0.5)) + Lin(bounce * input.Color.rgb)) * AoMask(input.Pos) * TerrainOrm.r
+			+ Lin(FireLight(input.FragPos, n) * input.Color.rgb);
+		float4 lc = float4(l3 * Lin(tex.rgb), input.Color.a * tex.a);
 		// an ORM map: the models' PBR terms in place of the plain Fresnel (the light already holds
 		// the occlusion; the sun's highlight under the same shadows as its light)
+		lc.rgb = Unlin(lc.rgb);
 		if (TerrainPbr != 0)
-			lc.rgb = TerrainPbrLight(l3 * input.Color.rgb, tex.rgb, input.FragPos, normalize(wn), (1 - share) * sunVis, vis * AoMask(input.Pos));
+			lc.rgb = TerrainPbrLight(l3, Lin(tex.rgb), input.FragPos, normalize(wn), (1 - share) * sunVis, vis * AoMask(input.Pos));
 		// Ultra's lamps and windows (DirectWindowLight): direct light, past the occlusion
 		if (GIRegion.w != 0)
-			lc.rgb += CastLightOn(input.Color.rgb * tex.rgb * (1 - TerrainOrm.b * TerrainPbr), DirectWindowLight(input.FragPos, n));
+			lc.rgb = Unlin(Lin(lc.rgb) + Lin(CastLightOn(input.Color.rgb * tex.rgb * (1 - TerrainOrm.b * TerrainPbr), DirectWindowLight(input.FragPos, n))));
 		if (TerrainPbr == 0)
 			lc.rgb = TerrainFresnel(lc.rgb, input.FragPos, normalize(wn), vis);
 		lc.rgb += SnowGlint(input.FragPos, n) * GlintTint() * CloudLight(input.FragPos) * RtSunMask(input.Pos) * lerp(SkyOccLight.z, 1, lit) * FarShadow;
@@ -4073,7 +4107,7 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 			float3 b = normalize(bitangent - n * dot(bitangent, n) - t * dot(bitangent, t));
 			n = normalize(nrm.x * t + nrm.y * n + nrm.z * b);
 		}
-		lc.rgb = TerrainPbrLight(light * input.Color.rgb, tex.rgb, input.FragPos, n, sunVis, 1);
+		lc.rgb = TerrainPbrLight(Lin(light * input.Color.rgb), Lin(tex.rgb), input.FragPos, n, sunVis, 1);
 	}
 	else
 		lc.rgb = TerrainFresnel(lc.rgb, input.FragPos, normalize(input.Norm), 1);

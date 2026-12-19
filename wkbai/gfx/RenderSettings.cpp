@@ -45,6 +45,7 @@ void RenderSettings::load()
 	hdrLook = g_settings.value<bool>("hdrLook", def.hdrLook);
 	eyeAdaptation = g_settings.value<bool>("eyeAdaptation", def.eyeAdaptation);
 	hdrPipeline = g_settings.value<bool>("hdrPipeline", def.hdrPipeline);
+	linearLighting = g_settings.value<bool>("linearLighting", def.linearLighting);
 	hdrOutput = g_settings.value<bool>("hdrOutput", def.hdrOutput);
 	paperWhite = std::clamp(g_settings.value<float>("paperWhite", def.paperWhite), 80.0f, 500.0f);
 	hdrPeak = std::clamp(g_settings.value<float>("hdrPeak", def.hdrPeak), 0.0f, 10000.0f);
@@ -192,6 +193,7 @@ void RenderSettings::save()
 	g_settings["hdrLook"] = hdrLook;
 	g_settings["eyeAdaptation"] = eyeAdaptation;
 	g_settings["hdrPipeline"] = hdrPipeline;
+	g_settings["linearLighting"] = linearLighting;
 	g_settings["hdrOutput"] = hdrOutput;
 	g_settings["paperWhite"] = paperWhite;
 	g_settings["hdrPeak"] = hdrPeak;

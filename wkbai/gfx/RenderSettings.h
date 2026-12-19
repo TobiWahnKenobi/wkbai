@@ -50,6 +50,13 @@ struct RenderSettings {
 	// instead of at the end of each renderer's shader (stage 1 of the HDR10 concept; the same
 	// display-referred shading)
 	bool hdrPipeline = false;
+	// Linear lighting ("linearLighting"; with the HDR pipeline and the HDR look): the converted
+	// renderers sum their light in linear light (their textures' and light colours' display values
+	// to linear, gamma 2.2, the factors such as n.l, the shadows and the occlusion on that), and
+	// turn the sum back into display values at their end (stage 3 of the HDR10 concept; the scene
+	// target keeps display values, so the renderers not yet converted and the blending stay as
+	// they were)
+	bool linearLighting = false;
 	// The HDR10 output ("hdrOutput", a restart; Direct3D 12, on a screen Windows runs in HDR): the
 	// picture sent as HDR10 (PQ, BT.2020), the scene's highlights above the paper white up to the
 	// peak (stage 2 of the HDR10 concept; the HDR pipeline with it). paperWhite ("paperWhite",

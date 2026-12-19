@@ -1696,7 +1696,9 @@ struct DiligentRenderer : DiligentGfx
 		}
 		// HdrLook (LookColour): 2 with the HDR pipeline's float scene target (the curve then in the
 		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
-		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? 2.0f : 1.0f) : 0.0f;
+		// (3: and linear lighting, RenderSettings::linearLighting: the converted renderers sum
+		// their light in linear light, LinearLight)
+		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? (g_renderSettings.linearLighting ? 3.0f : 2.0f) : 1.0f) : 0.0f;
 		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
