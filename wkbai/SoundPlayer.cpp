@@ -97,6 +97,86 @@ struct OALSoundPlayer : SoundPlayer {
 	LPALFILTERF alFilterf_ = nullptr;
 	ALuint lowpassFilter = 0;
 
+	// Sounds behind the ground (setBlocking): per source, where it plays in the world and its own
+	// gain and muffling, to which the blocking is applied (world false: at the listener, none)
+	struct Placed {
+		Vector3 pos;
+		float gain = 1.0f, hf = 1.0f;
+		float blocked = 0.0f, target = 0.0f;
+		bool world = false;
+	};
+	std::unordered_map<ALuint, Placed> placed;
+	std::vector<ALuint> allSources; // the sources the blocking looks at, in turn
+	size_t blockingNext = 0;
+	uint32_t blockingTicks = 0;
+	Blocking blocking;
+	static constexpr float BLOCKED_GAIN = 0.8f, BLOCKED_HF = 0.85f; // fully blocked: -14 dB, dull
+	static constexpr size_t BLOCKING_PER_FRAME = 24;
+
+	void applyPlaced(ALuint src) {
+		const Placed& p = placed[src];
+		const float b = p.world ? p.blocked : 0.0f;
+		alSourcef(src, AL_GAIN, p.gain * (1.0f - BLOCKED_GAIN * b));
+		setLowpass(src, p.hf * (1.0f - BLOCKED_HF * b));
+	}
+	// a source placed in the world at pos (fresh: a sound starting: its blocking now, not eased in)
+	void placeWorld(ALuint src, const Vector3& pos, float gain, float hf, bool fresh) {
+		Placed& p = placed[src];
+		p.world = true;
+		p.pos = pos;
+		p.gain = gain;
+		p.hf = hf;
+		if (fresh || !blocking) {
+			p.target = blocking ? blocking(pos, listenerPosition) : 0.0f;
+			p.blocked = p.target;
+		}
+		applyPlaced(src);
+	}
+	// a source at the listener: never blocked
+	void placeDry(ALuint src, float gain, float hf) {
+		Placed& p = placed[src];
+		p.world = false;
+		p.gain = gain;
+		p.hf = hf;
+		p.blocked = p.target = 0.0f;
+		applyPlaced(src);
+	}
+	// a few of the playing sources' blocking worked out anew, all eased toward theirs
+	void updateBlocking() {
+		const uint32_t now = SDL_GetTicks();
+		const float dt = blockingTicks ? std::min((now - blockingTicks) / 1000.0f, 0.25f) : 0.0f;
+		blockingTicks = now;
+		if (!blocking || allSources.empty())
+			return;
+		for (size_t n = 0; n < std::min(BLOCKING_PER_FRAME, allSources.size()); n++) {
+			const ALuint src = allSources[blockingNext++ % allSources.size()];
+			auto it = placed.find(src);
+			if (it == placed.end() || !it->second.world)
+				continue;
+			ALint state;
+			alGetSourcei(src, AL_SOURCE_STATE, &state);
+			if (state == AL_PLAYING)
+				it->second.target = blocking(it->second.pos, listenerPosition);
+		}
+		const float ease = std::min(1.0f, dt / 0.3f);
+		for (auto& [src, p] : placed) {
+			if (!p.world || std::abs(p.target - p.blocked) < 0.002f)
+				continue;
+			p.blocked += (p.target - p.blocked) * ease;
+			if (std::abs(p.target - p.blocked) < 0.01f)
+				p.blocked = p.target;
+			applyPlaced(src);
+		}
+	}
+
+	void setBlocking(Blocking b) override { blocking = std::move(b); }
+	float ambientLoopBlocked(int slot) override {
+		if (slot < 0 || slot >= AMBIENT_LOOPS)
+			return 0.0f;
+		auto it = placed.find(ambientLoopSources[slot]);
+		return it != placed.end() && it->second.world ? it->second.blocked : 0.0f;
+	}
+
 	void initFilter() {
 		if (!alcIsExtensionPresent(device, ALC_EXT_EFX_NAME))
 			return;
@@ -331,6 +411,14 @@ struct OALSoundPlayer : SoundPlayer {
 		alGenSources(MAX_LOOPS, loopSources.data());
 		alGenSources(AMBIENT_LOOPS, ambientLoopSources.data());
 		alGenSources(AMBIENT_SHOTS, ambientShotSources.data());
+		// the world's sources the blocking looks at in turn: the ambience's and the scripts' loops
+		// first (always heard), then the rest
+		allSources.clear();
+		allSources.insert(allSources.end(), ambientLoopSources.begin(), ambientLoopSources.end());
+		allSources.insert(allSources.end(), loopSources.begin(), loopSources.end());
+		allSources.insert(allSources.end(), ambientShotSources.begin(), ambientShotSources.end());
+		allSources.insert(allSources.end(), sources.begin(), sources.end());
+		placed.clear();
 		// the music as it is, without HRTF's virtual speakers
 		alSourcei(musicSource, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
 		if (alcIsExtensionPresent(device, "ALC_SOFT_HRTF"))
@@ -433,7 +521,7 @@ struct OALSoundPlayer : SoundPlayer {
 				auto src = sources[i];
 				alSourcei(src, AL_BUFFER, *optBuffer);
 				alSourcef(src, AL_MIN_GAIN, 1.0f);
-				alSourcef(src, AL_GAIN, g_renderSettings.effectsVolume);
+				placeDry(src, g_renderSettings.effectsVolume, 1.0f);
 				alSourcei(src, AL_SOURCE_RELATIVE, AL_TRUE);
 				alSource3f(src, AL_POSITION, 0.0f, 0.0f, 0.0f);
 				setReverbSend(src, false);
@@ -484,7 +572,7 @@ struct OALSoundPlayer : SoundPlayer {
 					const float gain = d <= nearDist ? 1.0f : std::clamp(nearDist / d, 0.0f, 1.0f);
 					alSourcei(src, AL_SOURCE_RELATIVE, AL_TRUE);
 					alSource3f(src, AL_POSITION, 0.0f, 0.0f, 0.0f);
-					alSourcef(src, AL_GAIN, g_renderSettings.effectsVolume * gain);
+					placeWorld(src, pos, g_renderSettings.effectsVolume * gain, 1.0f, true);
 					setReverbSend(src, false);
 					sourceOwners[i] = soundOwner;
 					alSourcePlay(src);
@@ -494,6 +582,7 @@ struct OALSoundPlayer : SoundPlayer {
 				//alSourcef(src, AL_MAX_DISTANCE, maxDist);
 				Vector3 fpos = pos * Vector3(1, 1, -1);
 				alSourcefv(src, AL_POSITION, &fpos.x);
+				placeWorld(src, pos, g_renderSettings.effectsVolume, 1.0f, true);
 				setReverbSend(src, true);
 				alSourcePlay(src);
 				sourceOwners[i] = soundOwner;
@@ -510,7 +599,8 @@ struct OALSoundPlayer : SoundPlayer {
 			alSourceStop(src);
 			return;
 		}
-		if (loopFiles[slot] != filePath) {
+		const bool fresh = loopFiles[slot] != filePath;
+		if (fresh) {
 			const auto buf = getSoundBuf(filePath);
 			if (!buf)
 				return;
@@ -524,7 +614,7 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourcef(src, AL_MIN_GAIN, 0.0f);
 		alSourcef(src, AL_REFERENCE_DISTANCE, refDist);
 		alSourcef(src, AL_ROLLOFF_FACTOR, 1.5f);
-		alSourcef(src, AL_GAIN, gain * g_renderSettings.effectsVolume);
+		placeWorld(src, pos, gain * g_renderSettings.effectsVolume, 1.0f, fresh);
 		alSourcef(src, AL_PITCH, pitch);
 		Vector3 fpos = pos * Vector3(1, 1, -1);
 		alSourcefv(src, AL_POSITION, &fpos.x);
@@ -535,12 +625,15 @@ struct OALSoundPlayer : SoundPlayer {
 	}
 
 	// a voice of the ambience set as v asks (its buffer already on it)
-	void placeAmbient(ALuint src, const AmbientVoice& v) {
+	void placeAmbient(ALuint src, const AmbientVoice& v, bool fresh) {
 		alSourcef(src, AL_MIN_GAIN, 0.0f);
 		alSourcef(src, AL_MAX_GAIN, AMBIENT_MAX_GAIN);
-		alSourcef(src, AL_GAIN, std::max(0.0f, v.gain) * g_renderSettings.ambienceVolume * AMBIENCE_LEVEL);
+		const float gain = std::max(0.0f, v.gain) * g_renderSettings.ambienceVolume * AMBIENCE_LEVEL;
 		alSourcef(src, AL_PITCH, std::clamp(v.pitch, 0.5f, 2.0f));
-		setLowpass(src, v.lowpass);
+		if (v.atListener || !v.blockable)
+			placeDry(src, gain, v.lowpass);
+		else
+			placeWorld(src, v.pos, gain, v.lowpass, fresh);
 		if (v.atListener) {
 			alSourcei(src, AL_SOURCE_RELATIVE, AL_TRUE);
 			alSource3f(src, AL_POSITION, 0.0f, 0.0f, 0.0f);
@@ -566,6 +659,9 @@ struct OALSoundPlayer : SoundPlayer {
 				alSourceStop(src);
 			return;
 		}
+		ALint playing;
+		alGetSourcei(src, AL_SOURCE_STATE, &playing);
+		const bool fresh = ambientLoopFiles[slot] != filePath || ambientLoopAtListener[slot] != v.atListener || playing != AL_PLAYING;
 		if (ambientLoopFiles[slot] != filePath || ambientLoopAtListener[slot] != v.atListener) {
 			const auto buf = getSoundBuf(filePath, v.atListener);
 			if (!buf)
@@ -577,7 +673,7 @@ struct OALSoundPlayer : SoundPlayer {
 			ambientLoopAtListener[slot] = v.atListener;
 			setReverbSend(src, !v.atListener);
 		}
-		placeAmbient(src, v);
+		placeAmbient(src, v, fresh);
 		ALint state;
 		alGetSourcei(src, AL_SOURCE_STATE, &state);
 		if (state != AL_PLAYING) {
@@ -624,7 +720,7 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourceStop(src);
 		alSourcei(src, AL_BUFFER, *buf);
 		alSourcei(src, AL_LOOPING, AL_FALSE);
-		placeAmbient(src, v);
+		placeAmbient(src, v, true);
 		setReverbSend(src, !v.atListener);
 		ambientShotGain[slot] = heard;
 		alSourcePlay(src);
@@ -749,8 +845,10 @@ struct OALSoundPlayer : SoundPlayer {
 		}
 		musicWasEnabled = musicEnabled;
 		alSourcef(musicSource, AL_GAIN, g_renderSettings.musicVolume);
-		for (auto src : sources)
-			alSourcef(src, AL_GAIN, g_renderSettings.effectsVolume);
+		for (auto src : sources) {
+			placed[src].gain = g_renderSettings.effectsVolume;
+			applyPlaced(src);
+		}
 		applySpatialSettings();
 	}
 
@@ -770,7 +868,10 @@ struct OALSoundPlayer : SoundPlayer {
 		fadeEnd = fadeStart + (uint32_t)(fadeSeconds * 1000.0f);
 	}
 	virtual void update() override {
-		if (!initialised || !fadeEnd)
+		if (!initialised)
+			return;
+		updateBlocking();
+		if (!fadeEnd)
 			return;
 		const uint32_t now = SDL_GetTicks();
 		if (now >= fadeEnd) {

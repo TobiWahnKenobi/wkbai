@@ -5,20 +5,23 @@
 // The concept: docs/engine/ambient-audio.md. Each of its sounds can be switched off in the
 // options' Ambience page (g_settings "ambienceWind", ...), all of it by its volume.
 //
-// Phase 1: the wind (the original's wind loops, in tiers by the wind's speed, swelling with
-// its gusts, calmer in a wood's lee, a blizzard's howl) and the thunder (each lightning strike
-// heard after the time its sound takes to come, a crack near, a muffled rumble far; distant
-// rumbles in a thunderstorm). The waterfalls (EnvironmentView: UpdateWaterfallSounds) are
-// switched with it.
+// The wind (the original's wind loops by the wind's speed, its gusts, the shelter, a blizzard's
+// howl), the thunder (each strike after its sound's travel time: crack, peal, rumble), the
+// waterfalls and rapids, the sea's shore by the waves and the wind, lakes and rivers, the land's
+// birds and insects by day, night and season, rain, wildfire fronts, the buildings' own sounds and
+// the village round them. Every sound in the world is muffled by the ground between it and the
+// listener (SoundPlayer::setBlocking with TerrainBlocking).
 
 #pragma once
 
 #include "../util/vecmat.h"
 
 struct Client;
+struct GameChronicle;
 
-// every frame, after the environment's view (UpdateEnvironmentView)
-void UpdateAmbientAudio(Client* client);
+// every frame, after the environment's view (UpdateEnvironmentView); the chronicle: the map's
+// regions (forest, fields, mountains ...) and the fights going on (nullptr: none known)
+void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle);
 // a lightning strike the client has just seen (EnvironmentView), for its thunder
 void AmbientThunder(const Vector3& strike);
 // whether one of the ambience's sounds is on (its options switch; the volume not counted)

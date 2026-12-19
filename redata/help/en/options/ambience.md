@@ -1,12 +1,14 @@
 ---
 title: Ambience
-ids: [ui/frontend/options/ambience, option/ambienceVolume#ambience-volume, option/ambienceWind#wind, option/ambienceThunder#thunder, option/ambienceWaterfalls#waterfalls]
+ids: [ui/frontend/options/ambience, option/ambienceVolume#ambience-volume, option/ambienceWind#wind, option/ambienceThunder#thunder, option/ambienceWaterfalls#waterfalls, option/ambienceWater#sea-lakes-and-rivers, option/ambienceRain#rain, option/ambienceWildlife#birds-and-insects, option/ambienceFire#wildfires, option/ambienceSettlements#buildings-and-villages]
 order: 41
 ---
 
 # Ambience
 
-The sounds of the world around the camera: the wind, the thunder, the waterfalls. Each can be switched off on its own, for a quieter game. The page sits under the Sound tab, next to General.
+The sounds of the world around the camera: the wind and the weather, the water, the land's birds and insects, fires and villages. Each can be switched off on its own, for a quieter game. The page sits under the Sound tab, next to General.
+
+What you hear is what lies around the place the camera looks at, and where it lies: a coast on the left is heard on the left. Sounds behind a hill or a mountain are quieter and muffled, as they would be outdoors; this holds for every sound in the world, the units' and the buildings' too. Snow and fog muffle the world a little.
 
 ## Ambience volume
 
@@ -22,6 +24,26 @@ On by default. Each lightning strike is heard after the time its sound takes to 
 
 ## Waterfalls
 
-On by default. A big waterfall roars, deep and loud, heard from far off; a small one, or a cascade, splashes more lightly. The weather changes them: in a flood a fall roars louder and wider, in a drought it thins to a splash. Silent when they freeze.
+On by default. A big waterfall roars, deep and loud, heard from far off; a small one, or a cascade, splashes more lightly. The weather changes them: in a flood a fall roars louder and wider, in a drought it thins to a splash. Silent when they freeze. A fall behind a mountain is only heard faintly.
 
-> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's crack and rumble and the waterfalls' roar.
+## Sea, lakes and rivers
+
+On by default. The sea at its shore by the wind and the waves: gentle lapping in a calm, waves breaking in a fresh wind, heavy surf crashing on the beach in a gale, most when the wind blows onshore. Over open water a low swell. A lake only laps, louder in a wind; rivers murmur by how much water they carry, and their rapids rush. Frozen water is silent.
+
+## Rain
+
+On by default. Rain falling around you, light or heavy. Rain also quiets the birds and the insects.
+
+## Birds and insects
+
+On by default. Birds in the woods by day, loudest in the spring's dawn chorus and few in winter; the fields' sounds from spring to autumn; insects humming on warm summer days and cicadas in the heat; crickets on mild nights; ravens over the mountains. They fall silent in rain and snow, and a fight nearby scares them off for half a minute.
+
+## Wildfires
+
+On by default. A wildfire roars and crackles. Its burning patches are heard together as one fire front, not as many small fires.
+
+## Buildings and villages
+
+On by default. The buildings' own sounds: the forge's hammering, the sawmill, the dock, church bells and chant, the temple, the henge, the village's bustle. Quieter at night. Where many buildings stand and none of them has a sound of its own, a village murmur fills in by day, busiest in summer; wood is chopped now and then, most in winter, and a church bell rings at dusk.
+
+> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's crack and rumble, the waterfalls' roar, the heavy surf, the rain, the insects and the blown sand. The buildings' sounds are the original game's: its game set names them but never plays them.

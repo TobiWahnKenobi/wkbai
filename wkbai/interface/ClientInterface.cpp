@@ -7537,7 +7537,7 @@ void ClientInterface::iter()
 		}
 		// wkbai's day and night, seasons and weather: the sun, fog and grade (none: the map's)
 		UpdateEnvironmentView(client, scene);
-		UpdateAmbientAudio(client); // (the wind, the thunder, the waterfalls: AmbientAudio.cpp)
+		UpdateAmbientAudio(client, &chronicle); // (the wind, the thunder, the water, the land ...: AmbientAudio.cpp)
 		if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx)) {
 			dgfx->shadows.time = client->timeManager.currentTime;
 			dgfx->shadows.cloudShadows = g_renderSettings.cloudShadows;

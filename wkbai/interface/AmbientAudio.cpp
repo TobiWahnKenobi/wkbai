@@ -12,6 +12,15 @@
 #include "../settings.h"
 #include "../gfx/RenderSettings.h"
 #include "../gfx/DiligentWaterfalls.h"
+#include "../WindWaves.h"
+#include "../Tide.h"
+#include "../WaterDesign.h"
+#include "../gameset/gameset.h"
+#include "../gameset/GameObjBlueprint.h"
+#include "../tags.h"
+#include "GameChronicle.h"
+#include <map>
+#include <unordered_map>
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -27,6 +36,7 @@ namespace {
 const std::string BACKGROUND = "Warrior Kings Game Set\\Sounds\\Background Sounds\\";
 // wkbai's own (redata; tools/sounds/make_ambient_sounds.py, CC0)
 const std::string AMBIENT = "Warrior Kings Game Set\\Sounds\\Ambient\\";
+const std::string SOUNDS = "Warrior Kings Game Set\\Sounds\\";
 
 // the ambience's loop slots (SoundPlayer::AMBIENT_LOOPS): two for each of the wind's layers, two
 // for each waterfall heard (its roar and its lighter splashing)
@@ -35,8 +45,17 @@ enum : int {
 	SLOTS_WIND_END = 10,
 	SLOT_FALLS = 10, FALLS_HEARD = 4,
 	SLOTS_FALLS_END = SLOT_FALLS + 2 * FALLS_HEARD,
+	// the world's (phases 2-5): a point voice each for the rapids, the fire fronts and the
+	// buildings' and markers' own sounds heard; two (a LoopLayer) for each bed
+	SLOT_RAPIDS = 18, RAPIDS_HEARD = 4,
+	SLOT_SEA_LAP = 22, SLOT_SEA_WAVES = 24, SLOT_SEA_SURF = 26, SLOT_LAKE = 28, SLOT_RIVER = 30,
+	SLOT_FOREST = 32, SLOT_FIELDS = 34, SLOT_CRICKETS = 36, SLOT_INSECTS = 38, SLOT_CICADAS = 40,
+	SLOT_SAND = 42, SLOT_RAIN_LIGHT = 44, SLOT_RAIN_HEAVY = 46, SLOT_SETTLEMENT = 48, SLOT_OPEN_SEA = 50,
+	SLOT_FIRE = 52, FIRES_HEARD = 3,
+	SLOT_IDLE = 55, IDLE_HEARD = 9,
+	SLOTS_END = SLOT_IDLE + IDLE_HEARD,
 };
-static_assert(SLOTS_FALLS_END <= SoundPlayer::AMBIENT_LOOPS, "the ambience's loops");
+static_assert(SLOTS_END <= SoundPlayer::AMBIENT_LOOPS, "the ambience's loops");
 
 std::mt19937 g_rng{ 0x5EEDu };
 float Random(float a, float b) { return std::uniform_real_distribution<float>(a, b)(g_rng); }
@@ -61,8 +80,9 @@ struct LoopLayer {
 	double nextSwap = 0.0;
 
 	LoopLayer(int slot, std::vector<std::string> names) : slot(slot) {
+		// (a bare name: the original's Background Sounds; else a path under Sounds\, or ours: AMBIENT + ...)
 		for (auto& n : names)
-			files.push_back(BACKGROUND + n);
+			files.push_back(n.rfind("Warrior Kings", 0) == 0 ? n : n.find('\\') != std::string::npos ? SOUNDS + n : BACKGROUND + n);
 		file[0] = 0;
 		file[1] = files.size() > 1 ? 1 : 0;
 	}
@@ -167,10 +187,11 @@ Vector3 FocusPoint(const Client* client)
 }
 
 // How much the ground stands between a sound and the listener: 0 the line between them is clear,
-// 1 a mountain in the way. Sampled along the line (at most 160 samples, the 4 m at either end
+// 1 a mountain in the way. Sampled along the line (at most 64 samples, the 4 m at either end
 // skipped: the ground the sound and the listener stand on); by how far the line passes under the
 // ground at its deepest: a shallow ridge only shades it (sound bends round an edge), 25 m under
-// it is fully blocked. Through the air above water only the ground counts.
+// it is fully blocked. Through the air above water only the ground counts. Every sound placed in
+// the world is checked so (SoundPlayer::setBlocking), a few dozen a frame.
 float TerrainBlocking(const Terrain* terrain, const Vector3& from, const Vector3& to)
 {
 	if (!terrain)
@@ -179,7 +200,7 @@ float TerrainBlocking(const Terrain* terrain, const Vector3& from, const Vector3
 	const float len = std::sqrt(d.sqlen3());
 	if (len < 10.0f)
 		return 0.0f;
-	const int n = std::clamp((int)(len / 4.0f), 4, 160);
+	const int n = std::clamp((int)(len / 4.0f), 4, 64);
 	float deepest = 0.0f;
 	for (int i = 1; i < n; i++) {
 		const float t = (float)i / n;
@@ -205,6 +226,7 @@ SoundPlayer::AmbientVoice FromDirection(const Vector3& dir, float gain, float lo
 	v.pos = g_ear + dir * 30.0f;
 	v.refDist = 30.0f;
 	v.rolloff = 0.0f;
+	v.blockable = false;
 	return v;
 }
 
@@ -338,7 +360,6 @@ struct FallVoice {
 	int spot = -1;       // g_waterfallSoundSpots (-1: the slots free)
 	bool fading = false; // no longer heard: fading out, then free
 	float roar = 0.0f, light = 0.0f;
-	float blocked = 0.0f; // TerrainBlocking, eased
 };
 FallVoice g_falls[FALLS_HEARD];
 size_t g_fallSpotCount = 0;
@@ -405,21 +426,765 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 		SoundPlayer::AmbientVoice v;
 		if (spot >= 0 && spot < (int)g_waterfallSoundSpots.size()) {
 			const WaterfallSoundSpot& s = g_waterfallSoundSpots[spot];
-			// behind a mountain: quieter (-14 dB fully blocked) and dull (the high splashing lost
-			// first); eased, so that moving the camera over a ridge doesn't switch it
-			f.blocked += (TerrainBlocking(g_terrain, s.pos, g_ear) - f.blocked) * std::min(1.0f, dt / 0.4f);
-			v.lowpass = 1.0f - 0.85f * f.blocked;
+			// (behind a mountain quieter and dull: the sound player's blocking)
 			v.pos = s.pos; // (the foot, in the open: DiligentWaterfalls)
 			v.refDist = reach(std::max(p, power(s)));
 			v.rolloff = 1.0f;
 			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
 		}
-		v.gain = f.roar * (1.0f - 0.8f * f.blocked);
+		v.gain = f.roar;
 		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + "waterfall_roar.wav" : std::string(), v);
-		v.gain = f.light * (1.0f - 0.8f * f.blocked);
+		v.gain = f.light;
 		v.pitch = std::clamp(v.pitch + 0.06f, 0.9f, 1.15f);
 		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "waterfall_light.wav" : std::string(), v);
 	}
+}
+
+// ---- the world's sounds (phases 2-5) ----------------------------------------------------------
+//
+// Around the focus point (the ground the camera looks at), a grid of samples over the hearing
+// radius (120 m close .. 300 m zoomed out), five times a second: each sample's kind (the map's
+// regions: forest, fields, mountains, marsh, desert; water: sea, lake, river; frozen). From them
+// beds, each one voice placed at the weighted middle of its samples (a coast on the left heard
+// on the left; behind a hill muffled by the sound player's blocking):
+// - the sea's shore: gentle lapping, the original's waves, our heavy surf (+ crashing waves), by
+//   the sea's height (the wind's sea over open water, WindSeaState) and whether the wind blows
+//   onshore there; over open water a low swell. A lake's shore: lapping, never surf. Rivers: the
+//   original's river loops by the flow. Frozen water: silent.
+// - the land: the forest's birds by day (a dawn chorus, fewer in winter, none in rain), the
+//   fields' country sound (spring to autumn), the summer's insects, cicadas in the heat, crickets
+//   on warm nights, ravens over mountains, blown sand in a desert's strong wind.
+// - rain at the listener (light, heavy).
+// - the settlement: the village's murmur round buildings, by day and season, only where none of
+//   the buildings plays a sound of its own; wood chopping, a church's bell at dusk.
+// Point voices: the rapids (sloped rivers' white water), the fire fronts (the wildfires'
+// burning patches clustered: one fire each, and crackles), and the buildings' and markers' own
+// sounds (their On_Idle sound tag, which the original plays and the engine didn't: the forge,
+// the sawmill, the church, the village, the game set's ambient sound markers).
+// A fight near the focus scares the wildlife off for half a minute.
+
+enum Bed { BED_SEA_SHORE, BED_LAKE_SHORE, BED_RIVER, BED_OPEN_SEA, BED_FOREST, BED_FIELDS, BED_MOUNTAINS, BED_MARSH, BED_DESERT, BED_COUNT };
+const char* const BED_NAMES[BED_COUNT] = { "sea shore", "lake shore", "river", "open sea", "forest", "fields", "mountains", "marsh", "desert" };
+
+struct Survey {
+	float share[BED_COUNT] = {};   // 0..1: how much of the hearing radius is so
+	Vector3 centre[BED_COUNT];     // where (its samples' middle, on the ground or water)
+	Vector3 landward{ 0, 0, 1 };   // at the sea's shore: from the water to the land (unit)
+	int seaRegion = 0;
+	float radius = 120.0f;
+	bool ready = false, regions = false;
+};
+Survey g_survey;
+double g_nextSurvey = 0.0;
+
+// how much a sound of a bed scared off by fighting is heard (1 none .. 0.15)
+float g_wildlife = 1.0f;
+
+LoopLayer g_seaLap(SLOT_SEA_LAP, { "ambient_gentle_lapping_water.wav" });
+LoopLayer g_seaWaves(SLOT_SEA_WAVES, { "Ambient\\ambient_waves_1.wav" });
+LoopLayer g_seaSurf(SLOT_SEA_SURF, { AMBIENT + "surf_heavy.wav" });
+LoopLayer g_openSea(SLOT_OPEN_SEA, { "Ambient\\ambient_waves_1.wav" });
+LoopLayer g_lake(SLOT_LAKE, { "ambient_gentle_lapping_water.wav" });
+LoopLayer g_river(SLOT_RIVER, { "ambient_river_1.wav", "ambient_river_2.wav", "ambient_river_3.wav" });
+LoopLayer g_forest(SLOT_FOREST, { "ambient_background_birds_1.wav", "ambient_background_birds_2.wav", "ambient_background_birds_3.wav", "ambient_background_birds_4.wav" });
+LoopLayer g_fields(SLOT_FIELDS, { "ambient_country_1.wav" });
+LoopLayer g_crickets(SLOT_CRICKETS, { AMBIENT + "crickets.wav" });
+LoopLayer g_insects(SLOT_INSECTS, { AMBIENT + "insects_summer.wav" });
+LoopLayer g_cicadas(SLOT_CICADAS, { AMBIENT + "cicadas.wav" });
+LoopLayer g_sand(SLOT_SAND, { AMBIENT + "sand_hiss.wav" });
+LoopLayer g_rainLight(SLOT_RAIN_LIGHT, { AMBIENT + "rain_light.wav" });
+LoopLayer g_rainHeavy(SLOT_RAIN_HEAVY, { AMBIENT + "rain_heavy.wav" });
+LoopLayer g_settlement(SLOT_SETTLEMENT, { "Ambient\\ambient_village.wav" });
+LoopLayer* const g_worldLayers[] = { &g_seaLap, &g_seaWaves, &g_seaSurf, &g_openSea, &g_lake, &g_river, &g_forest, &g_fields,
+	&g_crickets, &g_insects, &g_cicadas, &g_sand, &g_rainLight, &g_rainHeavy, &g_settlement };
+
+// the full tile at a place (x, z in metres), or nullptr
+const Terrain::Tile* TileAt(const Terrain* terrain, float x, float z, int* tx = nullptr, int* tz = nullptr)
+{
+	const int ix = (int)std::floor(x / 5.0f) + terrain->edge, iz = (int)std::floor(z / 5.0f) + terrain->edge;
+	if (tx) *tx = ix;
+	if (tz) *tz = iz;
+	return terrain->getTile(ix, iz);
+}
+
+void SurveyAround(Client* client, const MapRegions* regions, float zoomOut)
+{
+	const Terrain* terrain = client->terrain;
+	Survey sv;
+	sv.radius = 120.0f + 180.0f * zoomOut;
+	constexpr int N = 13; // samples a side
+	struct Sample { int bed = -1; bool water = false, sea = false; Vector3 pos; };
+	Sample grid[N][N];
+	double sum[BED_COUNT] = {}, x[BED_COUNT] = {}, y[BED_COUNT] = {}, z[BED_COUNT] = {};
+	int inside = 0;
+	auto add = [&](int bed, const Vector3& p, float w) {
+		sum[bed] += w; x[bed] += p.x * w; y[bed] += p.y * w; z[bed] += p.z * w;
+	};
+	const WaterDesign* design = terrain->waterDesign.get();
+	for (int j = 0; j < N; j++)
+		for (int i = 0; i < N; i++) {
+			const float ox = (i - (N - 1) * 0.5f) / ((N - 1) * 0.5f), oz = (j - (N - 1) * 0.5f) / ((N - 1) * 0.5f);
+			if (ox * ox + oz * oz > 1.0f)
+				continue;
+			Sample& s = grid[j][i];
+			s.pos = Vector3(g_focus.x + ox * sv.radius, 0.0f, g_focus.z + oz * sv.radius);
+			int tx, tz;
+			const Terrain::Tile* tile = TileAt(terrain, s.pos.x, s.pos.z, &tx, &tz);
+			if (!tile)
+				continue;
+			inside++;
+			const float ground = terrain->getHeight(s.pos.x, s.pos.z);
+			const MapRegions::Region* r = regions && regions->ready() ? regions->at(s.pos) : nullptr;
+			const bool waterTile = tile->fullOfWater && tile->waterLevel > ground - 0.05f;
+			s.water = waterTile || (r && (r->kind == MapRegions::Water || r->kind == MapRegions::Sea) && tile->fullOfWater);
+			s.pos.y = s.water ? std::max(ground, tile->waterLevel) : ground;
+			if (s.water) {
+				const bool frozen = terrain->frozenAt(tx, tz);
+				const char d = design ? design->at(tx, tz) : (char)WaterDesign::AUTO;
+				s.sea = (r && r->kind == MapRegions::Sea) || d >= 'A';
+				if (d >= 'A' && d < 'A' + 8)
+					sv.seaRegion = d - 'A';
+				const bool river = !s.sea && (tile->slopedWater || d == WaterDesign::RIVER);
+				s.bed = frozen ? -1 : river ? BED_RIVER : s.sea ? BED_OPEN_SEA : -2; // (-2: lake water, its shore counts)
+				if (s.bed == BED_RIVER)
+					add(BED_RIVER, s.pos, 1.0f);
+				continue;
+			}
+			int bed = BED_FIELDS;
+			if (r)
+				switch (r->kind) {
+				case MapRegions::Forest: bed = BED_FOREST; break;
+				case MapRegions::Mountains: bed = BED_MOUNTAINS; break;
+				case MapRegions::Marsh: bed = BED_MARSH; break;
+				case MapRegions::Desert: bed = BED_DESERT; break;
+				default: bed = BED_FIELDS; break;
+				}
+			s.bed = bed;
+			add(bed, s.pos, 1.0f);
+		}
+	// the shores: water samples beside land ones (and how the land lies from the sea's water)
+	Vector3 seaSide, landSide;
+	double seaShore = 0, lakeShore = 0, openSea = 0;
+	for (int j = 0; j < N; j++)
+		for (int i = 0; i < N; i++) {
+			const Sample& s = grid[j][i];
+			if (!s.water || s.bed == -1)
+				continue;
+			bool shore = false;
+			Vector3 land;
+			int lands = 0;
+			for (int dj = -1; dj <= 1; dj++)
+				for (int di = -1; di <= 1; di++) {
+					const int a = i + di, b = j + dj;
+					if ((di || dj) && a >= 0 && b >= 0 && a < N && b < N && !grid[b][a].water && grid[b][a].bed >= 0) {
+						shore = true;
+						land = land + grid[b][a].pos;
+						lands++;
+					}
+				}
+			if (s.sea) {
+				if (shore) {
+					add(BED_SEA_SHORE, s.pos, 1.0f);
+					seaShore += 1;
+					seaSide = seaSide + s.pos;
+					landSide = landSide + land * (1.0f / lands);
+				}
+				else {
+					add(BED_OPEN_SEA, s.pos, 1.0f);
+					openSea += 1;
+				}
+			}
+			else if (shore && s.bed == -2) {
+				add(BED_LAKE_SHORE, s.pos, 1.0f);
+				lakeShore += 1;
+			}
+		}
+	if (seaShore > 0) {
+		Vector3 d = landSide - seaSide;
+		d.y = 0.0f;
+		if (d.sqlen3() > 1e-4f)
+			sv.landward = d.normal();
+	}
+	// shares: of the samples inside the map; a shore's by its length (a third of the circle's
+	// width of shore is a full coast)
+	const float n = (float)std::max(inside, 1);
+	for (int b = 0; b < BED_COUNT; b++) {
+		if (sum[b] > 0) {
+			sv.centre[b] = Vector3((float)(x[b] / sum[b]), (float)(y[b] / sum[b]), (float)(z[b] / sum[b]));
+		}
+		else
+			sv.centre[b] = g_focus;
+		sv.share[b] = (float)sum[b] / n;
+	}
+	sv.share[BED_SEA_SHORE] = std::min(1.0f, (float)seaShore / (N * 0.35f));
+	sv.share[BED_LAKE_SHORE] = std::min(1.0f, (float)lakeShore / (N * 0.35f));
+	sv.share[BED_RIVER] = std::min(1.0f, sv.share[BED_RIVER] * 4.0f);
+	sv.share[BED_OPEN_SEA] = (float)openSea / n;
+	sv.ready = true;
+	sv.regions = regions && regions->ready();
+	g_survey = sv;
+}
+
+// a bed's voice at its samples' middle, lifted off the ground; heard over the hearing radius
+SoundPlayer::AmbientVoice BedVoice(int bed, float lowpass)
+{
+	SoundPlayer::AmbientVoice v;
+	v.pos = g_survey.centre[bed] + Vector3(0.0f, 3.0f, 0.0f);
+	// not right under the ear: a bed all round comes from its middle, at least a little way off
+	v.refDist = std::max(20.0f, g_survey.radius * 0.45f);
+	v.rolloff = 0.6f;
+	v.lowpass = lowpass;
+	if (!g_settings.value("sound3D", true)) {
+		v.atListener = true;
+	}
+	return v;
+}
+
+// the season's weights from the year's fraction (0 the start of spring)
+struct SeasonWeights { float spring, summer, autumn, winter; };
+SeasonWeights Seasons(float year)
+{
+	auto bump = [&](float centre) {
+		float d = std::fabs(year - centre);
+		d = std::min(d, 1.0f - d);
+		return std::clamp(1.0f - (d - 0.08f) / 0.17f, 0.0f, 1.0f);
+	};
+	return { bump(0.125f), bump(0.375f), bump(0.625f), bump(0.875f) };
+}
+
+// ---- point voices (the rapids, the fire fronts, the buildings' own sounds) ---------------------
+
+struct PointCandidate {
+	uint64_t key;
+	std::string file;
+	Vector3 pos;
+	float gain, refDist, score, pitch = 1.0f;
+};
+// the loudest few candidates heard in their slots; one keeps its slot while heard, its gain
+// eased in and out
+template<int COUNT> struct PointVoices {
+	struct Voice { uint64_t key = 0; bool used = false, fading = false; std::string file; Vector3 pos; float gain = 0.0f, target = 0.0f, refDist = 20.0f, pitch = 1.0f; };
+	Voice voices[COUNT];
+	int slot0;
+	explicit PointVoices(int slot0) : slot0(slot0) {}
+
+	// candidates: this time's (empty: all fade out); every frame with the same list is fine
+	void choose(std::vector<PointCandidate> candidates) {
+		std::sort(candidates.begin(), candidates.end(), [](const PointCandidate& a, const PointCandidate& b) { return a.score > b.score; });
+		if ((int)candidates.size() > COUNT)
+			candidates.resize(COUNT);
+		for (Voice& v : voices)
+			if (v.used && std::none_of(candidates.begin(), candidates.end(), [&](const PointCandidate& c) { return c.key == v.key; }))
+				v.fading = true;
+		for (const PointCandidate& c : candidates) {
+			Voice* into = nullptr;
+			for (Voice& v : voices)
+				if (v.used && v.key == c.key) { into = &v; break; }
+			if (!into)
+				for (Voice& v : voices)
+					if (!v.used) { into = &v; v = Voice(); v.used = true; v.key = c.key; break; }
+			if (!into)
+				continue;
+			into->fading = false;
+			into->file = c.file;
+			into->pos = c.pos;
+			into->target = c.gain;
+			into->refDist = c.refDist;
+			into->pitch = c.pitch;
+		}
+	}
+	void update(SoundPlayer* sp, float dt, float lowpass, float ease = 1.5f) {
+		for (int k = 0; k < COUNT; k++) {
+			Voice& v = voices[k];
+			const float target = v.used && !v.fading ? v.target : 0.0f;
+			v.gain += (target - v.gain) * std::min(1.0f, dt / ease);
+			if (target == 0.0f && v.gain < 0.004f) {
+				v.gain = 0.0f;
+				if (v.used && v.fading)
+					v = Voice();
+			}
+			SoundPlayer::AmbientVoice a;
+			a.pos = v.pos;
+			a.refDist = v.refDist;
+			a.rolloff = 1.0f;
+			a.gain = v.gain;
+			a.pitch = v.pitch;
+			a.lowpass = lowpass;
+			sp->setAmbientLoop(slot0 + k, v.gain > 0.0f ? v.file : std::string(), a);
+		}
+	}
+	int heard() const {
+		int n = 0;
+		for (const Voice& v : voices)
+			n += v.used && !v.fading && v.gain > 0.01f;
+		return n;
+	}
+	void stop(SoundPlayer* sp) {
+		for (int k = 0; k < COUNT; k++) {
+			voices[k] = Voice();
+			sp->setAmbientLoop(slot0 + k, std::string(), SoundPlayer::AmbientVoice());
+		}
+	}
+};
+PointVoices<RAPIDS_HEARD> g_rapidVoices(SLOT_RAPIDS);
+PointVoices<FIRES_HEARD> g_fireVoices(SLOT_FIRE);
+PointVoices<IDLE_HEARD> g_idleVoices(SLOT_IDLE);
+
+// the rapids: the sloped rivers' white water (SlopedRapids over 0.3), merged within 30 m
+struct RapidSpot { Vector3 pos; float strength; };
+std::vector<RapidSpot> g_rapids;
+const Terrain* g_rapidsTerrain = nullptr;
+
+void FindRapids(const Terrain* terrain)
+{
+	g_rapids.clear();
+	g_rapidsTerrain = terrain;
+	for (int tz = 0; tz < terrain->height; tz++)
+		for (int tx = 0; tx < terrain->width; tx++) {
+			const Terrain::Tile* t = terrain->getTile(tx, tz);
+			if (!t || !t->slopedWater)
+				continue;
+			const float white = SlopedRapids(terrain, tx, tz);
+			if (white < 0.3f)
+				continue;
+			const float x = (tx - terrain->edge + 0.5f) * 5.0f, z = (tz - terrain->edge + 0.5f) * 5.0f;
+			const Vector3 at(x, terrain->waterSurfaceAt(x, z, t) + 1.0f, z);
+			bool merged = false;
+			for (RapidSpot& r : g_rapids)
+				if ((r.pos - at).sqlen3() < 30.0f * 30.0f) {
+					const float total = r.strength + white;
+					r.pos = r.pos + (at - r.pos) * (white / total);
+					r.strength = total;
+					merged = true;
+					break;
+				}
+			if (!merged)
+				g_rapids.push_back({ at, white });
+		}
+	if (!g_rapids.empty())
+		printf("Ambience: %zu rapids\n", g_rapids.size());
+}
+
+// ---- the objects round the listener (fires, buildings, markers), twice a second -----------------
+
+struct IdleSound { std::string file; float refDist, maxDist; };
+
+// The buildings' and the sound markers' own sounds: the game set's scripts give them as an
+// "On_Idle" sound tag (the forge's, the church's ...), but the game set never declares that tag,
+// so the lines come to nothing (the original most likely never played them). The same files by
+// the blueprint's name instead (a game set declaring On_Idle has its own used first). Paths under
+// Sounds\; refDist m.
+struct NamedSound { const char* name; const char* file; float refDist; };
+const NamedSound IDLE_BY_NAME[] = {
+	{ "Blacksmith", "Ambient\\ambient_forge_1.wav", 15 }, { "Saw Mill", "Ambient\\ambient_sawmill.wav", 15 },
+	{ "Dock", "Background Sounds\\ambient_dock_2.wav", 20 }, { "Cathedral", "Ambient\\ambient_church_1.wav", 30 },
+	{ "Church", "Ambient\\ambient_church_2.wav", 25 }, { "Scriptorium", "Ambient\\ambient_church_2.wav", 15 },
+	{ "Monastery", "Ambient\\ambient_cathedral_chant_1.wav", 20 }, { "Holy Chapter", "Ambient\\ambient_cathedral_chant_1.wav", 20 },
+	{ "Temple", "Ambient\\ambient_temple_1.wav", 20 }, { "Henge", "Ambient\\ambient_henge.wav", 20 },
+	{ "Alchemist", "Ambient\\ambient_alchemist.wav", 15 }, { "Village", "Ambient\\ambient_village.wav", 25 },
+	// the game set's ambient sound markers (Sounds\Ambient Sound Markers.cpp), placed by map makers
+	{ "Ambient Birds", "Background Sounds\\ambient_background_birds_1.wav", 25 }, { "Ambient River", "Background Sounds\\ambient_river_1.wav", 20 },
+	{ "Ambient Country", "Background Sounds\\ambient_country_1.wav", 25 }, { "Ambient Dock", "Background Sounds\\ambient_dock_2.wav", 20 },
+	{ "Ambient Fire", "Burning\\burn_big_1.wav", 20 }, { "lapping water", "Background Sounds\\ambient_gentle_lapping_water.wav", 20 },
+};
+IdleSound IdleByName(const GameObjBlueprint* bp)
+{
+	const std::string& n = bp->name;
+	if (n.find("Foundation") != std::string::npos || n.find("Ruin") != std::string::npos)
+		return {};
+	for (const NamedSound& ns : IDLE_BY_NAME)
+		if (n.find(ns.name) != std::string::npos)
+			return { ns.file, ns.refDist, 0.0f };
+	return {};
+}
+std::unordered_map<uint64_t, IdleSound> g_idleCache; // per blueprint and subtype ("" none)
+struct ObjectScan {
+	std::vector<Vector3> fires;           // the wildfires' burning patches
+	std::vector<PointCandidate> idle;     // the buildings' and markers' own sounds
+	int buildings = 0;                    // buildings near the focus
+	Vector3 buildingsCentre;
+	bool church = false;                  // a church, cathedral, monastery or chapter among them
+	bool idleNearSettlement = false;      // one of their own sounds heard there
+	int withIdle = 0;                     // (tests) objects round with a sound of their own, heard or not
+	float nearestIdle = -1.0f, nearestReach = 0.0f;
+};
+ObjectScan g_scan;
+double g_nextScan = 0.0;
+
+void ScanObjects(Client* client)
+{
+	ObjectScan sc;
+	const GameSet* gs = client->gameSet.get();
+	const int onIdle = gs ? gs->soundTags.names.getIndex("On_Idle") : -1;
+	const float near2 = 600.0f * 600.0f;
+	const float settleR = std::max(150.0f, g_survey.radius);
+	Vector3 bsum;
+	for (const auto& [id, o] : client->idmap) {
+		if (!o || !o->blueprint || (o->flags & CommonGameObject::fTerminated))
+			continue;
+		const Vector3 d = o->position - g_ear;
+		if (d.x * d.x + d.z * d.z > near2)
+			continue;
+		const GameObjBlueprint* bp = o->blueprint;
+		if (bp->bpClass == Tags::GAMEOBJCLASS_CONTAINER && bp->name.find("Burning Object") != std::string::npos) {
+			sc.fires.push_back(o->position);
+			continue;
+		}
+		if (bp->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
+			const Vector3 f = o->position - g_focus;
+			if (f.x * f.x + f.z * f.z < settleR * settleR) {
+				sc.buildings++;
+				bsum = bsum + o->position;
+				const std::string& n = bp->name;
+				if (n.find("Church") != std::string::npos || n.find("Cathedral") != std::string::npos ||
+					n.find("Monastery") != std::string::npos || n.find("Chapter") != std::string::npos)
+					sc.church = true;
+			}
+		}
+		const uint64_t ck = ((uint64_t)(uintptr_t)bp << 8) ^ (uint64_t)(o->subtype & 0xFF);
+		auto it = g_idleCache.find(ck);
+		if (it == g_idleCache.end()) {
+			std::string path; float refDist = 0, maxDist = 0;
+			if (onIdle >= 0)
+				std::tie(path, refDist, maxDist) = bp->getSound(onIdle, o->subtype);
+			IdleSound is = path.empty() ? IdleByName(bp) : IdleSound{ path, refDist, maxDist };
+			if (is.maxDist <= 0.0f)
+				is.maxDist = 12.0f * is.refDist; // (heard to a twelfth)
+			it = g_idleCache.emplace(ck, is).first;
+		}
+		const IdleSound& is = it->second;
+		if (is.file.empty())
+			continue;
+		const float reach = is.maxDist > 0.0f ? is.maxDist : 150.0f;
+		const float dist = std::sqrt(d.sqlen3());
+		sc.withIdle++;
+		if (sc.nearestIdle < 0.0f || dist < sc.nearestIdle) {
+			sc.nearestIdle = dist;
+			sc.nearestReach = reach;
+		}
+		if (dist > reach * 1.2f)
+			continue;
+		const float ref = std::max(is.refDist, 8.0f);
+		sc.idle.push_back({ (uint64_t)id, SOUNDS + is.file, o->position + Vector3(0, 2, 0), 0.9f, ref, ref / (ref + dist) });
+	}
+	if (sc.buildings > 0)
+		sc.buildingsCentre = bsum * (1.0f / sc.buildings);
+	for (const PointCandidate& c : sc.idle)
+		if (sc.buildings > 0 && (c.pos - sc.buildingsCentre).sqlen3() < 90.0f * 90.0f)
+			sc.idleNearSettlement = true;
+	g_scan = std::move(sc);
+}
+
+// a fight near the focus (the chronicle's battles, sieges and raids going on)
+bool FightNear(const Client* client, const GameChronicle* chronicle)
+{
+	if (!chronicle)
+		return false;
+	const float now = (float)client->timeManager.currentTime;
+	for (const GameChronicle::Event& e : chronicle->events) {
+		if (!e.fight() || e.endTime < now - 3.0f)
+			continue;
+		const Vector3 d = e.lastPosition - g_focus;
+		if (d.x * d.x + d.z * d.z < (g_survey.radius + 150.0f) * (g_survey.radius + 150.0f))
+			return true;
+	}
+	return false;
+}
+
+// one-shots: when each kind may call again
+double g_nextBird = 0.0, g_nextCrow = 0.0, g_nextCrash = 0.0, g_nextCrackle = 0.0, g_nextChop = 0.0;
+int g_bellDay = -1;
+
+void PlayAt(SoundPlayer* sp, const std::string& file, const Vector3& at, float gain, float refDist, float lowpass)
+{
+	SoundPlayer::AmbientVoice v;
+	v.pos = at;
+	v.refDist = refDist;
+	v.rolloff = 1.0f;
+	v.gain = gain;
+	v.lowpass = lowpass;
+	v.pitch = Random(0.94f, 1.06f);
+	if (!g_settings.value("sound3D", true))
+		v.atListener = true;
+	sp->playAmbientSound(file, v);
+}
+
+// somewhere among a bed's samples: near its middle, spread over the radius
+Vector3 AroundBed(const Client* client, int bed)
+{
+	const float r = g_survey.radius * 0.5f;
+	Vector3 p = g_survey.centre[bed] + Vector3(Random(-r, r), 0.0f, Random(-r, r));
+	p.y = client->terrain->getHeight(p.x, p.z) + Random(2.0f, 12.0f);
+	return p;
+}
+
+struct WorldMix { float sea, seaS, lake, river, forest, fields, crickets, insects, cicadas, sand, rain, settlement; };
+WorldMix g_mix{};
+
+// the map's regions: the chronicle's (the timeline's), else our own copy (the chronicle is
+// worked out only while its panel is drawn): the host's, or made from the map once
+MapRegions g_ownRegions;
+const Terrain* g_ownRegionsTerrain = nullptr;
+int g_ownRegionsSerial = -1;
+bool g_ownRegionsTried = false; // (made once a map, whatever came of it)
+const MapRegions* Regions(Client* client, const GameChronicle* chronicle)
+{
+	if (chronicle && chronicle->regions.ready())
+		return &chronicle->regions;
+	if (g_ownRegionsTerrain != client->terrain || g_ownRegionsSerial != client->hostRegionsSerial) {
+		g_ownRegions = MapRegions();
+		g_ownRegionsTerrain = client->terrain;
+		g_ownRegionsSerial = client->hostRegionsSerial;
+		g_ownRegionsTried = false;
+		if (!client->hostRegions.empty())
+			g_ownRegions.fromText(client->hostRegions);
+	}
+	if (!g_ownRegions.ready() && !g_ownRegionsTried && client->timeManager.currentTime > 5.0) {
+		g_ownRegionsTried = true;
+		g_ownRegions.build(client);
+	}
+	return g_ownRegions.ready() ? &g_ownRegions : nullptr;
+}
+
+void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle, float dt, float zoomOut)
+{
+	const double now = NowSeconds();
+	const EnvironmentView& env = g_environment;
+	const bool water = AmbienceOn("ambienceWater"), wildlife = AmbienceOn("ambienceWildlife"),
+		rainOn = AmbienceOn("ambienceRain"), fireOn = AmbienceOn("ambienceFire"), settlements = AmbienceOn("ambienceSettlements"),
+		windOn = AmbienceOn("ambienceWind");
+	if (now >= g_nextSurvey) {
+		g_nextSurvey = now + 0.2;
+		SurveyAround(client, Regions(client, chronicle), zoomOut);
+	}
+	if (now >= g_nextScan) {
+		g_nextScan = now + 0.5;
+		ScanObjects(client);
+	}
+	if (g_rapidsTerrain != client->terrain) {
+		FindRapids(client->terrain);
+		g_idleCache.clear(); // (a new map: perhaps another game set)
+	}
+	const Survey& sv = g_survey;
+	// snow and fog muffle everything a little (as the wind)
+	const float muffle = env.active ? std::clamp(1.0f - 0.35f * env.snowShown - 0.2f * env.fog, 0.35f, 1.0f) : 1.0f;
+	const float daylight = env.active ? env.sun.daylight : 1.0f;
+	const float night = 1.0f - Smoothstep(0.05f, 0.35f, daylight);
+	const float hour = env.active ? env.dayFraction * 24.0f : 12.0f;
+	const SeasonWeights season = env.active ? Seasons(env.yearFraction) : SeasonWeights{ 0.5f, 0.5f, 0.0f, 0.0f };
+	const float temperature = env.active ? env.temperatureC : 15.0f;
+	const float rain = env.active ? std::max(env.rainShown, env.rain) : 0.0f;
+	const float heavy = env.active && (env.weather == WEATHER_HEAVY_RAIN || env.weather == WEATHER_THUNDERSTORM) ? 1.0f : Smoothstep(0.55f, 0.9f, rain);
+	const float snowGround = env.active ? env.snowCover : 0.0f;
+	const float flow = WaterfallFlow(env) > 0.0f ? std::clamp(env.flow, 0.3f, 2.0f) : 0.0f;
+	const float windSpeed = g_wind.on ? g_wind.speed * std::max(g_wind.gust, 0.3f) : 3.0f;
+	// fighting near: the wildlife quiet within seconds, back after half a minute of calm
+	const bool fight = FightNear(client, chronicle);
+	g_wildlife += ((fight ? 0.15f : 1.0f) - g_wildlife) * std::min(1.0f, dt / (fight ? 3.0f : 30.0f));
+	// zoomed out: the broad beds, fewer one-shots
+	const float detail = 1.0f - 0.6f * zoomOut;
+
+	// ---- water
+	float seaS = 0.0f;
+	{
+		float hs = 0.0f, tp = 0.0f;
+		WindSeaState(std::max(windSpeed, 0.5f), OFFSHORE_FETCH, hs, tp);
+		const float onshore = std::max(0.0f, g_wind.on ? g_wind.dir.x * sv.landward.x + g_wind.dir.z * sv.landward.z : 0.5f);
+		seaS = hs * (0.4f + 0.6f * onshore);
+		if (g_tide.on && g_tide.rate[std::clamp(sv.seaRegion, 0, 7)] > 0.0f)
+			seaS *= 1.1f; // (the flood tide: a little more surf)
+		const float shore = water ? sv.share[BED_SEA_SHORE] : 0.0f;
+		const float lap = shore * (1.0f - Smoothstep(0.3f, 1.0f, seaS)) * (0.6f + 0.4f * (1.0f - zoomOut));
+		const float waves = shore * Smoothstep(0.15f, 0.8f, seaS) * (1.0f - 0.5f * Smoothstep(1.5f, 3.0f, seaS));
+		const float surf = shore * Smoothstep(1.0f, 2.5f, seaS);
+		g_seaLap.update(sp, dt, 0.9f * lap, BedVoice(BED_SEA_SHORE, muffle));
+		g_seaWaves.update(sp, dt, 1.1f * waves, BedVoice(BED_SEA_SHORE, muffle));
+		g_seaSurf.update(sp, dt, 1.4f * surf * (0.7f + 0.3f * zoomOut), BedVoice(BED_SEA_SHORE, muffle));
+		// over open water: a low swell
+		SoundPlayer::AmbientVoice open = BedVoice(BED_OPEN_SEA, muffle * 0.5f);
+		open.pitch = 0.8f;
+		g_openSea.update(sp, dt, water ? 0.5f * sv.share[BED_OPEN_SEA] * (0.3f + Smoothstep(0.3f, 2.0f, hs)) : 0.0f, open);
+		// waves crashing on a rough shore, one a wave's period or so
+		if (surf > 0.2f && now >= g_nextCrash) {
+			g_nextCrash = now + std::max(tp, 4.0f) * Random(0.6f, 1.3f) / std::max(0.5f, detail);
+			PlayAt(sp, AMBIENT + "wave_crash_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav",
+				AroundBed(client, BED_SEA_SHORE), 1.2f * surf, 40.0f, muffle);
+		}
+		// a lake: lapping by its own small sea, never surf
+		float lhs = 0.0f, ltp = 0.0f;
+		WindSeaState(std::max(windSpeed, 0.5f), LAKE_EDGE_FETCH, lhs, ltp);
+		g_lake.update(sp, dt, water ? 0.8f * sv.share[BED_LAKE_SHORE] * (0.5f + 0.5f * Smoothstep(0.05f, 0.4f, lhs)) : 0.0f, BedVoice(BED_LAKE_SHORE, muffle));
+		// rivers by their flow
+		SoundPlayer::AmbientVoice rv = BedVoice(BED_RIVER, muffle);
+		rv.pitch = std::clamp(0.92f + 0.06f * flow, 0.9f, 1.05f);
+		g_river.update(sp, dt, water ? 0.9f * sv.share[BED_RIVER] * std::sqrt(flow) : 0.0f, rv);
+		g_mix.sea = shore; g_mix.seaS = seaS; g_mix.lake = sv.share[BED_LAKE_SHORE]; g_mix.river = sv.share[BED_RIVER];
+	}
+	// the rapids
+	{
+		std::vector<PointCandidate> c;
+		if (water && flow > 0.0f)
+			for (size_t i = 0; i < g_rapids.size(); i++) {
+				const RapidSpot& r = g_rapids[i];
+				const float p = std::min(r.strength, 6.0f) * flow;
+				const float reach = 15.0f + 12.0f * std::sqrt(p);
+				const float d = std::sqrt((r.pos - g_ear).sqlen3());
+				if (d > 700.0f)
+					continue;
+				c.push_back({ (uint64_t)i, BACKGROUND + (p > 2.0f ? "ambient_river_3.wav" : "ambient_river_2.wav"), r.pos,
+					std::clamp(0.5f + 0.35f * std::sqrt(p), 0.4f, 1.6f), reach, p * reach / (reach + d), std::clamp(1.04f - 0.02f * p, 0.92f, 1.04f) });
+			}
+		g_rapidVoices.choose(std::move(c));
+		g_rapidVoices.update(sp, dt, muffle);
+	}
+
+	// ---- the land
+	const float quiet = g_wildlife * (1.0f - 0.85f * rain) * (1.0f - 0.7f * Smoothstep(0.2f, 0.6f, snowGround));
+	{
+		// the forest's birds by day, the dawn chorus, few in winter
+		const float dawn = 1.0f + 0.7f * std::exp(-((hour - (env.active ? env.sun.sunrise : 6.0f)) * (hour - (env.active ? env.sun.sunrise : 6.0f))) / 1.2f);
+		const float birdSeason = 1.0f * season.spring + 0.8f * season.summer + 0.5f * season.autumn + 0.15f * season.winter;
+		const float birds = wildlife ? (1.0f - night) * birdSeason * dawn * quiet : 0.0f;
+		const float forest = sv.share[BED_FOREST] + 0.3f * sv.share[BED_MARSH] + 0.2f * sv.share[BED_FIELDS];
+		g_forest.update(sp, dt, 0.9f * birds * std::min(1.0f, forest * 1.6f), BedVoice(BED_FOREST, muffle));
+		// the fields' country sound, spring to autumn by day
+		const float country = wildlife ? (1.0f - night) * (season.spring + season.summer + 0.6f * season.autumn) * quiet : 0.0f;
+		g_fields.update(sp, dt, 0.8f * country * std::min(1.0f, (sv.share[BED_FIELDS] + 0.5f * sv.share[BED_MARSH]) * 1.5f), BedVoice(BED_FIELDS, muffle));
+		// the summer's insects by day (warm), cicadas in the heat, crickets on warm nights
+		const float warm = Smoothstep(14.0f, 22.0f, temperature), hot = Smoothstep(25.0f, 31.0f, temperature);
+		const float green = sv.share[BED_FIELDS] + sv.share[BED_FOREST] * 0.6f + sv.share[BED_MARSH];
+		const float insects = wildlife ? (1.0f - night) * warm * (season.summer + 0.4f * season.spring + 0.4f * season.autumn) * quiet : 0.0f;
+		g_insects.update(sp, dt, 0.45f * insects * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
+		const int climate = client->environmentActive ? client->environmentSettings.climateClass : CLIMATE_CLASSIC;
+		const bool hotClimate = climate == CLIMATE_MEDITERRANEAN || climate == CLIMATE_STEPPE || climate == CLIMATE_DESERT ||
+			climate == CLIMATE_RIVER_OASIS || climate == CLIMATE_MONSOON || climate == CLIMATE_RAINFOREST;
+		const float heat = std::max(hot, env.active && env.weather == WEATHER_HEATWAVE ? 1.0f : 0.0f) * (hotClimate ? 1.0f : 0.5f);
+		const float cicadas = wildlife ? (1.0f - night) * heat * season.summer * quiet : 0.0f;
+		g_cicadas.update(sp, dt, 0.5f * cicadas * std::min(1.0f, (sv.share[BED_FOREST] + sv.share[BED_FIELDS]) * 1.5f) * detail, BedVoice(BED_FOREST, muffle));
+		const float mild = Smoothstep(9.0f, 16.0f, temperature);
+		const float crickets = wildlife ? night * mild * (1.0f - season.winter) * quiet : 0.0f;
+		g_crickets.update(sp, dt, 0.5f * crickets * std::min(1.0f, green * 1.5f) * detail, BedVoice(BED_FIELDS, muffle));
+		// blown sand in a desert's strong wind
+		g_sand.update(sp, dt, windOn ? 0.7f * sv.share[BED_DESERT] * Smoothstep(7.0f, 16.0f, windSpeed) * (1.0f - rain) : 0.0f, BedVoice(BED_DESERT, muffle));
+		g_mix.forest = birds; g_mix.fields = country; g_mix.insects = insects; g_mix.cicadas = cicadas; g_mix.crickets = crickets;
+		g_mix.sand = sv.share[BED_DESERT];
+		// one-shots: a bird calling in the woods, a raven over the mountains
+		if (wildlife && now >= g_nextBird) {
+			g_nextBird = now + Random(4.0f, 12.0f) / std::max(0.2f, detail);
+			if (birds > 0.1f && forest > 0.15f) {
+				static const int calls[] = { 1, 2, 3, 5, 8, 9, 12, 20 };
+				PlayAt(sp, BACKGROUND + "ambient_bird_" + std::to_string(calls[(int)Random(0.0f, 7.999f)]) + ".wav",
+					AroundBed(client, BED_FOREST), 0.8f * birds, 25.0f, muffle);
+			}
+		}
+		if (wildlife && now >= g_nextCrow) {
+			g_nextCrow = now + Random(8.0f, 25.0f) / std::max(0.2f, detail);
+			const float ravens = sv.share[BED_MOUNTAINS];
+			if (ravens > 0.15f && (1.0f - night) > 0.3f && rain < 0.5f)
+				PlayAt(sp, AMBIENT + "crow_" + std::to_string(1 + (int)Random(0.0f, 9.999f)) + ".wav", AroundBed(client, BED_MOUNTAINS) + Vector3(0, 20, 0),
+					0.7f * g_wildlife, 40.0f, muffle);
+		}
+	}
+
+	// ---- rain at the listener
+	{
+		SoundPlayer::AmbientVoice v;
+		v.atListener = true;
+		v.lowpass = muffle;
+		g_rainLight.update(sp, dt, rainOn ? 0.8f * rain * (1.0f - heavy) * (0.7f + 0.3f * (1.0f - zoomOut)) : 0.0f, v);
+		g_rainHeavy.update(sp, dt, rainOn ? 1.0f * rain * heavy : 0.0f, v);
+		g_mix.rain = rain;
+	}
+
+	// ---- fire fronts: the burning patches clustered within 40 m, one fire each, and crackles
+	{
+		struct Front { Vector3 sum; int count = 0; };
+		std::vector<Front> fronts;
+		for (const Vector3& f : g_scan.fires) {
+			Front* into = nullptr;
+			for (Front& fr : fronts)
+				if ((fr.sum * (1.0f / fr.count) - f).sqlen3() < 40.0f * 40.0f) { into = &fr; break; }
+			if (!into) { fronts.emplace_back(); into = &fronts.back(); }
+			into->sum = into->sum + f;
+			into->count++;
+		}
+		std::vector<PointCandidate> c;
+		for (size_t i = 0; i < fronts.size(); i++) {
+			const Vector3 at = fronts[i].sum * (1.0f / fronts[i].count) + Vector3(0, 2, 0);
+			const float d = std::sqrt((at - g_ear).sqlen3());
+			const float reach = 25.0f + 6.0f * std::sqrt((float)fronts[i].count);
+			// (a front keeps its fire while it moves: its key from where it is, coarsely)
+			const uint64_t key = ((uint64_t)(uint32_t)(int)std::floor(at.x / 80.0f) << 32) | (uint32_t)(int)std::floor(at.z / 80.0f);
+			static const int big[] = { 1, 3, 4, 5, 7, 8, 9, 10 };
+			c.push_back({ key, SOUNDS + "Burning\\burn_big_" + std::to_string(big[key % 8]) + ".wav", at,
+				std::clamp(0.6f + 0.2f * std::sqrt((float)fronts[i].count), 0.6f, 2.2f), reach, reach / (reach + d) * fronts[i].count });
+		}
+		if (!fireOn)
+			c.clear();
+		g_fireVoices.choose(std::move(c));
+		g_fireVoices.update(sp, dt, muffle, 1.0f);
+		if (fireOn && !g_scan.fires.empty() && now >= g_nextCrackle) {
+			g_nextCrackle = now + Random(0.6f, 2.5f) / std::clamp(std::sqrt((float)g_scan.fires.size()) * 0.5f, 0.5f, 3.0f);
+			const Vector3 at = g_scan.fires[(size_t)Random(0.0f, (float)g_scan.fires.size() - 0.001f)];
+			if ((at - g_ear).sqlen3() < 350.0f * 350.0f)
+				PlayAt(sp, SOUNDS + "Burning\\burn.wav", at + Vector3(0, 1, 0), 0.9f, 15.0f, muffle);
+		}
+	}
+
+	// ---- the buildings' and markers' own sounds, and the settlement round them
+	{
+		std::vector<PointCandidate> c = settlements ? g_scan.idle : std::vector<PointCandidate>();
+		// (their own loops by the time of day too: the forge and the sawmill quiet at night)
+		for (PointCandidate& p : c)
+			p.gain *= 0.35f + 0.65f * (1.0f - night);
+		g_idleVoices.choose(std::move(c));
+		g_idleVoices.update(sp, dt, muffle);
+		// the village's murmur where none of the buildings plays its own: by day, in season
+		const float busy = (1.0f - 0.9f * night) * (0.6f + 0.4f * season.summer + 0.2f * season.spring - 0.35f * season.winter) * (1.0f - 0.5f * rain);
+		const float many = Smoothstep(2.0f, 10.0f, (float)g_scan.buildings);
+		const bool fillIn = !g_scan.idleNearSettlement && !fight;
+		SoundPlayer::AmbientVoice v;
+		v.pos = g_scan.buildingsCentre + Vector3(0, 3, 0);
+		v.refDist = 60.0f;
+		v.rolloff = 0.8f;
+		v.lowpass = muffle * (1.0f - 0.3f * season.winter);
+		if (!g_settings.value("sound3D", true))
+			v.atListener = true;
+		const float settle = settlements && fillIn ? 0.7f * many * busy : 0.0f;
+		g_settlement.update(sp, dt, settle, v);
+		g_mix.settlement = settle;
+		// wood being chopped (more in winter, by day), a church's bell at dusk once a day
+		if (settlements && g_scan.buildings > 0 && now >= g_nextChop) {
+			g_nextChop = now + Random(15.0f, 40.0f) / (0.5f + season.winter + 0.3f * season.autumn);
+			if (night < 0.5f && rain < 0.6f) {
+				const Vector3 at = g_scan.buildingsCentre + Vector3(Random(-50.0f, 50.0f), 2.0f, Random(-50.0f, 50.0f));
+				PlayAt(sp, SOUNDS + "Peasants\\peasant_chopwood_" + std::to_string(1 + (int)Random(0.0f, 2.999f)) + ".wav", at, 0.6f, 20.0f, muffle);
+			}
+		}
+		const float sunset = env.active ? env.sun.sunset : 18.0f;
+		const int dayKey = env.active ? (int)std::floor(env.yearFraction * 1000.0f) : -1;
+		if (settlements && g_scan.church && env.active && std::fabs(hour - (sunset - 0.5f)) < 0.25f && g_bellDay != dayKey) {
+			g_bellDay = dayKey;
+			PlayAt(sp, SOUNDS + "Building Identifiers\\church_bell_1.wav", g_scan.buildingsCentre + Vector3(0, 10, 0), 1.0f, 60.0f, muffle);
+		}
+	}
+}
+
+void PrintWorld()
+{
+	printf("AMBIENCE survey r %.0f m (regions %s; ear %.0f m above the focus):", g_survey.radius, g_survey.regions ? "yes" : "no", g_ear.y - g_focus.y);
+	for (int b = 0; b < BED_COUNT; b++)
+		if (g_survey.share[b] > 0.005f)
+			printf(" %s %.2f", BED_NAMES[b], g_survey.share[b]);
+	printf("; sea state %.2f\n", g_mix.seaS);
+	printf("AMBIENCE beds:");
+	const char* names[] = { "sea lap", "sea waves", "surf", "open sea", "lake", "river", "forest birds", "country", "crickets", "insects", "cicadas", "sand", "rain light", "rain heavy", "village" };
+	for (size_t i = 0; i < std::size(g_worldLayers); i++)
+		if (g_worldLayers[i]->gain > 0.005f)
+			printf(" %s %.2f", names[i], g_worldLayers[i]->gain);
+	printf("; with sounds of their own %d (nearest %.0f m, reach %.0f m)", g_scan.withIdle, g_scan.nearestIdle, g_scan.nearestReach);
+	printf("; rapids %d of %zu, fires %d (%zu patches), buildings' own %d of %zu, buildings %d, wildlife %.2f\n",
+		g_rapidVoices.heard(), g_rapids.size(), g_fireVoices.heard(), g_scan.fires.size(), g_idleVoices.heard(), g_scan.idle.size(), g_scan.buildings, g_wildlife);
 }
 
 } // namespace
@@ -441,7 +1206,7 @@ void AmbientThunder(const Vector3& strike)
 		g_thunder.push_back({ NowSeconds() + distance / 343.0f, d, distance });
 }
 
-void UpdateAmbientAudio(Client* client)
+void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle)
 {
 	SoundPlayer* sp = SoundPlayer::getSoundPlayer();
 	if (!sp || !client)
@@ -452,7 +1217,11 @@ void UpdateAmbientAudio(Client* client)
 	if (!client->terrain)
 		return;
 	g_ear = client->camera.position;
-	g_terrain = client->terrain;
+	if (g_terrain != client->terrain) {
+		g_terrain = client->terrain;
+		const Terrain* terrain = g_terrain;
+		sp->setBlocking([terrain](const Vector3& from, const Vector3& to) { return TerrainBlocking(terrain, from, to); });
+	}
 	g_focus = FocusPoint(client);
 	g_focusKnown = true;
 	// 0 close to the ground .. 1 high above it
@@ -461,7 +1230,9 @@ void UpdateAmbientAudio(Client* client)
 	UpdateWind(sp, client, dt, zoomOut);
 	UpdateThunder(sp, client);
 	UpdateWaterfalls(sp, dt);
+	UpdateWorld(sp, client, chronicle, dt, zoomOut);
 	if (g_testPrint && now >= g_nextPrint) {
+		PrintWorld();
 		g_nextPrint = now + 2.0;
 		printf("AMBIENCE waterfalls: %d on the map, flow %.2f\n", (int)g_waterfallSoundSpots.size(), WaterfallFlow(g_environment));
 		// the blocking on real ground: from the first fall to 16 points round it, 150 m off, 8 m above the ground
@@ -480,7 +1251,7 @@ void UpdateAmbientAudio(Client* client)
 			if (f.spot >= 0 && f.spot < (int)g_waterfallSoundSpots.size() && !f.fading)
 				printf("AMBIENCE waterfall %d at %.0f m (strength %.2f, flow %.2f): roar %.2f, light %.2f, blocked %.2f\n", f.spot,
 					std::sqrt((g_waterfallSoundSpots[f.spot].pos - g_ear).sqlen3()), g_waterfallSoundSpots[f.spot].strength,
-					WaterfallFlow(g_environment), f.roar, f.light, f.blocked);
+					WaterfallFlow(g_environment), f.roar, f.light, sp->ambientLoopBlocked(SLOT_FALLS + 2 * (int)(&f - g_falls)));
 		printf("AMBIENCE wind %.1f m/s (gust %.2f): low %.2f med %.2f high %.2f howl %.2f eerie %.2f; weather %d, zoom out %.2f, thunder waiting %d\n",
 			g_wind.speed, g_wind.gust, g_windLow.gain, g_windMed.gain, g_windHigh.gain, g_windHowl.gain, g_windEerie.gain,
 			g_environment.weather, zoomOut, (int)g_thunder.size());

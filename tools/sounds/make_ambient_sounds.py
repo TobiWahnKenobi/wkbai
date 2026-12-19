@@ -2,8 +2,9 @@
 
 Synthesised from noise, no recordings: the thunder's crack and boom and its low rumble (layered
 over the original game's thunder recordings, which have nothing below 80 Hz and above 1 kHz), and
-the waterfalls' roar and lighter fall (seamless loops: the noise is made periodic in the
-frequency domain, so the end runs into the start without a seam).
+the waterfalls' roar and lighter fall, heavy surf and wave crashes, rain (light, heavy), crickets,
+a summer meadow's insects, cicadas and blown sand (the loops seamless: the noise is made periodic
+in the frequency domain, so the end runs into the start without a seam).
 
     pip install numpy scipy soundfile
     python tools/sounds/make_ambient_sounds.py
@@ -203,9 +204,169 @@ def waterfall_light(seed, seconds=12.0):
     return soft_clip(x, 1.5)
 
 
+# ---- coast -----------------------------------------------------------------------------------
+
+def periodic_env(n, cycles, shape):
+    """An envelope repeating `cycles` times in n samples: shape(phase 0..1)."""
+    ph = (np.arange(n) * cycles / n) % 1.0
+    return shape(ph)
+
+
+def surf_heavy(seed, seconds=24.0):
+    """Heavy surf on a beach: the low rumble of the breakers, three waves a loop, each building,
+    crashing (broadband) and washing back up the sand (a fizzing hiss). Seamless."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    rumble = periodic_noise(rng, n, lambda f: 1 / np.sqrt(f) * np.exp(-f / 500) * (f > 25))
+    crash = periodic_noise(rng, n, lambda f: 1 / np.sqrt(f) * (f > 120) * np.exp(-f / 6000))
+    hiss = periodic_noise(rng, n, lambda f: (f > 1500) * np.exp(-f / 9000))
+    def wave(ph):  # build 0..0.35, crash at 0.35, washing to 1
+        build = np.clip(ph / 0.35, 0, 1) ** 2
+        after = np.where(ph >= 0.35, np.exp(-(ph - 0.35) / 0.12), 0.0)
+        return np.where(ph < 0.35, 0.25 * build, after)
+    def wash(ph):
+        x = np.clip((ph - 0.4) / 0.15, 0, 1) * np.exp(-np.maximum(ph - 0.55, 0) / 0.2)
+        return x
+    # the three waves of a loop not all alike: a phase shift and a strength each
+    e_crash = np.zeros(n); e_wash = np.zeros(n)
+    for k, (shift, amp) in enumerate([(0.0, 1.0), (0.05, 0.7), (-0.04, 0.85)]):
+        seg = np.zeros(n)
+        a, b = int(k * n / 3), int((k + 1) * n / 3)
+        ph = ((np.arange(b - a) / (b - a)) + shift) % 1.0
+        e_crash[a:b] = amp * wave(ph)
+        e_wash[a:b] = amp * wash(ph)
+    e_crash = np.convolve(e_crash, np.ones(441) / 441, mode="same")
+    e_wash = np.convolve(e_wash, np.ones(441) / 441, mode="same")
+    x = 0.8 * rumble / np.abs(rumble).max() * (0.6 + 0.4 * periodic_mod(rng, n, 0.05, 0.2))
+    x += 1.0 * crash / np.abs(crash).max() * e_crash
+    x += 0.45 * hiss / np.abs(hiss).max() * e_wash
+    return soft_clip(x, 1.4)
+
+
+def wave_crash(seed):
+    """One wave breaking on rocks or a beach: a swelling roar, the crash, the foam fizzing out."""
+    rng = np.random.default_rng(seed)
+    n = int(5.0 * SR)
+    t = np.arange(n) / SR
+    tc = rng.uniform(0.5, 0.8)
+    swell = np.clip(t / tc, 0, 1) ** 3 * (t < tc)
+    body = filt(filt(rng.standard_normal(n), "lowpass", 900), "highpass", 40, 2)
+    x = 0.5 * body / np.abs(body).max() * swell
+    env = np.where(t >= tc, np.exp(-(t - tc) / rng.uniform(0.5, 0.9)), 0.0) * np.clip((t - tc) / 0.03, 0, 1)
+    crash = filt(rng.standard_normal(n), "lowpass", 7000)
+    x += 1.0 * crash / np.abs(crash).max() * env
+    low = filt(brown(rng, n), "lowpass", 150) * env
+    x += 0.7 * low / np.abs(low).max()
+    env = np.where(t >= tc + 0.2, np.exp(-(t - tc - 0.2) / 1.4), 0.0) * np.clip((t - tc - 0.2) / 0.3, 0, 1)
+    fizz = filt(rng.standard_normal(n), "highpass", 2500) + droplets(rng, n, 120, 2500, 6000)
+    x += 0.35 * fizz / np.abs(fizz).max() * env
+    x *= np.clip((t[-1] - t) / 0.3, 0, 1)
+    return soft_clip(x, 1.3)
+
+
+# ---- rain ------------------------------------------------------------------------------------
+
+def rain(seed, heavy, seconds=20.0):
+    """Rain at the listener (stereo): a wash of fine drops and single ones ticking, heavy rain
+    denser and lower, with a drumming patter under it. Seamless."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    out = []
+    for ch in range(2):
+        wash = periodic_noise(rng, n, lambda f: (f > 300) * np.exp(-f / (9000 if heavy else 12000)) / (1 + 400 / f))
+        x = wash / np.abs(wash).max() * (1.0 if heavy else 0.55)
+        x *= 1.0 + 0.15 * periodic_mod(rng, n, 0.05, 0.3)
+        drops = droplets(rng, n, 900 if heavy else 260, 1800, 5500)
+        x += (0.5 if heavy else 0.7) * drops / np.abs(drops).max()
+        if heavy:
+            patter = periodic_noise(rng, n, lambda f: ((f > 80) & (f < 700)).astype(float))
+            x += 0.45 * patter / np.abs(patter).max() * (1.0 + 0.3 * periodic_mod(rng, n, 0.1, 0.6))
+        out.append(x)
+    return np.stack(out, axis=1)
+
+
+# ---- insects, sand ---------------------------------------------------------------------------
+
+def crickets(seed, seconds=12.0):
+    """Field crickets at night: several, each chirping its own pulse trains at its own pitch."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for _ in range(7):
+        f0 = rng.uniform(3900, 5200)
+        rate = rng.uniform(1.5, 3.0) * seconds / seconds   # chirps a second
+        rate = round(rate * seconds) / seconds           # (whole chirps a loop: seamless)
+        pulses = rng.integers(3, 5)
+        ph = (t * rate + rng.uniform(0, 1)) % 1.0
+        # each chirp: `pulses` short pulses in the first 25 % of its period
+        pp = ph / 0.25
+        gate = (pp < 1.0) * (0.5 - 0.5 * np.cos(2 * np.pi * (pp * pulses % 1.0)))
+        x += np.sin(2 * np.pi * f0 * t) * gate * rng.uniform(0.2, 1.0)
+    bed = periodic_noise(rng, n, lambda f: ((f > 3500) & (f < 6000)).astype(float))
+    x += 0.08 * bed / np.abs(bed).max() * np.abs(x).max()
+    return x
+
+
+def insects_summer(seed, seconds=12.0):
+    """A summer meadow's hum by day: many small insects buzzing, rising and fading."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for _ in range(9):
+        f0 = round(rng.uniform(170, 420) * seconds) / seconds
+        vib = round(rng.uniform(3, 8) * seconds) / seconds
+        ph = 2 * np.pi * np.cumsum(f0 * (1 + 0.02 * np.sin(2 * np.pi * vib * t + rng.uniform(0, 6)))) / SR
+        tone = sum(np.sin(k * ph) / k for k in range(1, 7))
+        x += tone * (0.5 + 0.5 * periodic_mod(rng, n, 0.08, 0.4)).clip(0) ** 2 * rng.uniform(0.3, 1.0)
+    x = filt(x, "lowpass", 3000)
+    bed = periodic_noise(rng, n, lambda f: ((f > 150) & (f < 2000)).astype(float))
+    x = x / np.abs(x).max() + 0.25 * bed / np.abs(bed).max()
+    return x
+
+
+def cicadas(seed, seconds=10.0):
+    """Cicadas in a hot summer's day: a shrill pulsing buzz, swelling in waves."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for _ in range(4):
+        band = periodic_noise(rng, n, lambda f, c=rng.uniform(4500, 6500): np.exp(-((f - c) / 700) ** 2))
+        pulse = round(rng.uniform(90, 140) * seconds) / seconds
+        am = 0.5 + 0.5 * np.sin(2 * np.pi * pulse * t)
+        swell = (0.5 + 0.5 * periodic_mod(rng, n, 0.1, 0.35)).clip(0)
+        x += band / np.abs(band).max() * am * swell
+    return x
+
+
+def sand_hiss(seed, seconds=12.0):
+    """Sand blown over the ground in a strong desert wind (stereo): a fine hiss in gusts."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    out = []
+    gust = 0.55 + 0.45 * periodic_mod(rng, n, 0.08, 0.5)
+    for ch in range(2):
+        h = periodic_noise(rng, n, lambda f: (f > 1800) * np.exp(-f / 10000))
+        grains = droplets(rng, n, 1500, 6000, 11000)
+        x = h / np.abs(h).max() + 0.3 * grains / np.abs(grains).max()
+        out.append(x * gust)
+    return np.stack(out, axis=1)
+
+
 if __name__ == "__main__":
     for i in range(3):
         save(f"thunder_crack_{i + 1}.wav", thunder_crack(100 + i))
         save(f"thunder_low_{i + 1}.wav", thunder_low(200 + i))
     save("waterfall_roar.wav", waterfall_roar(300), peak=0.95)
     save("waterfall_light.wav", waterfall_light(400), peak=0.95)
+    save("surf_heavy.wav", surf_heavy(500), peak=0.92)
+    for i in range(4):
+        save(f"wave_crash_{i + 1}.wav", wave_crash(510 + i))
+    save("rain_light.wav", rain(600, False), peak=0.85)
+    save("rain_heavy.wav", rain(601, True), peak=0.9)
+    save("crickets.wav", crickets(700), peak=0.8)
+    save("insects_summer.wav", insects_summer(710), peak=0.8)
+    save("cicadas.wav", cicadas(720), peak=0.8)
+    save("sand_hiss.wav", sand_hiss(800), peak=0.85)

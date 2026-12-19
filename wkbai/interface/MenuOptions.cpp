@@ -534,6 +534,11 @@ namespace {
 		ambienceToggle("ambienceWind", "Wind");
 		ambienceToggle("ambienceThunder", "Thunder");
 		ambienceToggle("ambienceWaterfalls", "Waterfalls");
+		ambienceToggle("ambienceWater", "Sea, lakes and rivers");
+		ambienceToggle("ambienceRain", "Rain");
+		ambienceToggle("ambienceWildlife", "Birds and insects");
+		ambienceToggle("ambienceFire", "Wildfires");
+		ambienceToggle("ambienceSettlements", "Buildings and villages");
 
 		// System
 		{

@@ -41,7 +41,7 @@ FALL = re.compile(r'AMBIENCE waterfall \d+ at (\d+) m \(strength ([\d.]+), flow 
 SPOT = re.compile(r'fall sound at -?\d+, -?\d+: foot ([\d.-]+), ground ([\d.-]+), heard at ([\d.-]+), ([\d.]+) out \((fall|cascade)')
 
 
-def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEVEL):
+def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEVEL, camera=None):
     config = {
         'gamePath': GAME,
         'gameVersion': 2,
@@ -51,6 +51,9 @@ def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEV
         'benchmark': {'warmupFrames': warmup, 'frames': 30, 'report': str(Path(tmp) / 'benchmark.json'),
                       'saveGame': level, 'skirmishSettings': skirmish, 'environmentSet': list(environment_set)},
     }
+    if camera:
+        config['benchmark']['camera'] = camera
+        config['benchmark']['paused'] = False
     config.update(settings or {})
     (Path(tmp) / 'wkconfig.json').write_text(json.dumps(config, indent=1))
     if not (Path(tmp) / 'redata').exists():
@@ -116,6 +119,30 @@ class Ambience(unittest.TestCase):
             self.assertGreater(low + med, 0.05, 'a breeze with no sound')
             self.assertLess(high + howl, 0.02, 'a calm with the gale\'s layers')
             self.assertFalse(THUNDER.search(out), 'thunder on a calm day')
+
+
+    def test_world(self):
+        # Tribes Unite's coast by the big fall in a gale, by day: the sea's shore heard, the
+        # buildings' own sounds (the forge, the church ...), the land's beds; no file missing
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run(tmp, {'dayNight': 1, 'seasons': 1, 'wind': 1, 'windStrength': 5},
+                      [['hour', 11.0], ['weather', 0]],
+                      warmup=1500, level='6 Player Tribes Unite.lvl',
+                      camera=[325, 90, 690, -0.7, 0.0])
+            surveys = re.findall(r'AMBIENCE survey r \d+ m \(regions (\w+);[^)]*\):([^;]*);', out)
+            self.assertTrue(surveys, 'no survey lines\n' + out[-2000:])
+            regions, shares = surveys[-1]
+            print('  survey:', regions, shares.strip())
+            self.assertEqual(regions, 'yes', 'the map regions not found')
+            self.assertIn('sea shore', shares)
+            beds = re.findall(r'AMBIENCE beds:([^;]*);.*buildings\' own (\d+) of (\d+)', out)
+            self.assertTrue(beds)
+            last, heard, candidates = beds[-1]
+            print('  beds:', last.strip(), '; buildings heard', heard, 'of', candidates)
+            self.assertRegex(last, r'sea (lap|waves)|surf', 'the sea not heard at its shore')
+            self.assertGreater(int(heard), 0, 'no building heard')
+            missing = [l for l in out.splitlines() if (l.startswith('Sound: ') and l.endswith(' not found')) or l.startswith('WARNING: Sound')]
+            self.assertFalse(missing, missing)
 
     def test_waterfall(self):
         # Tribes Unite's big fall (drawn only with the enhanced graphics): heard at its foot, in the

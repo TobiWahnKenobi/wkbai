@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -46,7 +47,7 @@ struct SoundPlayer {
 	// A loop in one of AMBIENT_LOOPS slots, set every frame (gain 0 stops it). atListener: around
 	// the listener, without direction (pos ignored; a stereo file stays stereo); else at pos in
 	// the world. lowpass: the high notes' gain, 1 clear .. 0 all muffled (EFX; ignored without it)
-	static constexpr int AMBIENT_LOOPS = 24;
+	static constexpr int AMBIENT_LOOPS = 64;
 	// the ambience at 100 %: this much louder than its voices' gains (the original's ambient
 	// recordings are quiet); a voice's gain may go above 1, up to AMBIENT_MAX_GAIN in all (the
 	// thunder; OpenAL Soft's output limiter keeps it from clipping)
@@ -56,6 +57,9 @@ struct SoundPlayer {
 		bool atListener = false;
 		float refDist = 20.0f, rolloff = 1.0f;
 		float gain = 0.0f, pitch = 1.0f, lowpass = 1.0f;
+		// behind the ground quieter and muffled (setBlocking); false: a sound only placed in a
+		// direction round the listener (the wind), never blocked
+		bool blockable = true;
 	};
 	virtual void setAmbientLoop(int slot, const std::string& filePath, const AmbientVoice& v) {}
 	// A one-off ambient sound (a thunder clap, a bird's call; "file.wav#a-b": seconds a to b of it) in one of AMBIENT_SHOTS voices of its
@@ -64,6 +68,15 @@ struct SoundPlayer {
 	virtual void playAmbientSound(const std::string& filePath, const AmbientVoice& v) {}
 	// every ambient voice stopped (the map left)
 	virtual void stopAmbience() {}
+
+	// Sounds behind the ground: every sound placed in the world (the units', the buildings', the
+	// scripts' loops, the ambience's) quieter and muffled by how much the ground stands between it
+	// and the listener: blocking(from, to) gives 0 (clear) .. 1 (a mountain in the way); unset,
+	// none. Worked out when a sound starts and for a few dozen playing ones a frame, eased.
+	using Blocking = std::function<float(const Vector3& from, const Vector3& to)>;
+	virtual void setBlocking(Blocking blocking) {}
+	// how blocked an ambience loop is now (tests)
+	virtual float ambientLoopBlocked(int slot) { return 0.0f; }
 
 	static std::unique_ptr<SoundPlayer> s_soundPlayer;
 	static SoundPlayer* getSoundPlayer();

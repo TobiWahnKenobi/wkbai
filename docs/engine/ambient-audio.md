@@ -1,6 +1,6 @@
 # Ambient audio — concept
 
-Status: phase 1 built (branch claude/ambient-audio): 128 sources, the ambience's own voices and volume, the Ambience options page, wind, layered thunder and the waterfalls' roar. Phases 2-6 are the concept.
+Status (branch claude/ambient-audio): phases 1-4 built, phase 5 built with our own synthesised sounds (heavy surf, wave crashes, rain, crickets, insects, cicadas, sand hiss); the animal recordings of §7 (gulls, owls, frogs, woodpecker, skylark, ducks, wolves, farm animals, dogs) wait for CC0 files. Phase 6 (models) is the concept. Every sound placed in the world is muffled by the terrain between it and the listener (§4b).
 Scope: what the world sounds like around the camera. It covers water, weather, fire, landscapes and animals, and leaves room for the decorative models (gulls, flocks, spray) that come later.
 
 ## 1. Ground rules
@@ -101,6 +101,10 @@ New client module `interface/AmbientAudio.{h,cpp}`, updated from the client fram
 
 **Later, optional: Steam Audio** (Apache 2.0, Windows, Linux and macOS). It adds occlusion (sound behind a hill or a castle wall is muffled), terrain reflections and better HRTF. It plugs in as an effect between our sources and OpenAL. It is a separate project after the ambience works; nothing here depends on it.
 
+### 4b. Sounds behind the ground (built)
+
+`SoundPlayer::setBlocking`: every source placed in the world (the units', the buildings', the scripts' loops, the ambience's voices) remembers where it plays and its own gain and low-pass; the blocking scales them: gain × (1 − 0.8 b), low-pass × (1 − 0.85 b), b = `TerrainBlocking(terrain, source, listener)`: the line between them sampled every 4 m (at most 64 samples, the 4 m at either end skipped), by how deep it passes under the ground at its deepest, 0.5 m (a ridge only shades it) to 25 m (fully blocked). Worked out when a sound starts (no fading in from clear) and for 24 playing sources a frame in turn (loops first), eased over 0.3 s. Voices placed only in a direction round the listener (the wind: `AmbientVoice::blockable = false`) and the interface's sounds are never blocked. No library: Steam Audio has no OpenAL path and Embree only pays for meshes; a heightfield's line check costs microseconds.
+
 ### Engine work
 - Stereo WAV loading (`AL_FORMAT_STEREO16`) for non-positional beds. Today everything is uploaded mono.
 - Optional OGG (libvorbis or stb_vorbis via vcpkg), so long loops stay small. WAV is fine to start.
@@ -128,7 +132,8 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
 
 ### Water
 - **Waterfalls (built in phase 1):** the original's `ambient_river_1` and `ambient_stream_2` were too thin (river_1 is 1–4 kHz babble at −35 dBFS; stream_2 is the same recording as the gentle lapping water, so falls sounded like a shore). Now two of our own loops (`tools/sounds/make_ambient_sounds.py`): `waterfall_roar` (deep, dense, churning noise, 30 Hz–5 kHz) and `waterfall_light` (bright splashing with drops). Power = strength (≤ 4, cascades × 0.45) × `WaterfallFlow` (drought 0.1 .. flood 2); the roar takes over from the splash between power 0.3 and 1.3; loudness 0.45 + 0.75 √power (at most 2), the roar 1.4 × that, the splash 1.1 ×; **blocked by the terrain** (`TerrainBlocking`): the line from the fall to the listener sampled every 4 m (at most 160 samples), by how deep it passes under the ground at its deepest, 0.5 m (a ridge only shades it) to 25 m (fully blocked): gain × (1 − 0.8 blocked), low-pass 1 − 0.85 blocked, eased over 0.4 s, so a fall behind a mountain is quiet and dull while one in sight may be loud; placed at the fall's foot (the strongest foot of a merged group), stepped out from the cliff until the ground is no higher than the pool, 1.5 m above ground or water; heard to a reference distance of 12 + 28 √power m. The 4 loudest falls keep their slots while heard, fading in and out. Silent when frozen.
-- **Rapids:** cluster tiles with `SlopedRapids > 0.3` into spots (merge within 30 m), with strength = sum of white water × flow. Same voice selection as waterfalls (shared 6-voice pool, loudest first). Sounds: `ambient_river_2/3` for big rapids, `ambient_stream_2` for small ones. Pitch and gain follow seasonal flow. Silent when frozen.
+- **Built (phases 2-5):** a 13 × 13 grid of samples over the hearing radius (120 m close .. 300 m zoomed out) round the focus, five times a second, each sample's kind from the map's regions (the chronicle's; it is worked out only while its panel is drawn, so the ambience keeps its own copy: the host's regions, else built once after 5 game seconds) and its tile's water (sea: the regions' Sea or the water design's sea; rivers: sloped or designed river tiles; frozen: silent). Each bed one voice (a cross-fading pair) at its samples' middle (refDist 0.45 r, rolloff 0.6), so beds are placed and blocked like any sound. Shores are water samples beside land ones; `landward` from the sea's shore samples to their land neighbours decides onshore wind. Sea state `WindSeaState(wind, OFFSHORE_FETCH)` × (0.4 + 0.6 onshore), +10 % on a flood tide; lapping fades out between 0.3 and 1 m, the original's `ambient_waves_1` between 0.15 and 0.8 m, our `surf_heavy` from 1 to 2.5 m with `wave_crash_1..4` one a wave period (at least 4 s). Lakes by `WindSeaState(wind, LAKE_EDGE_FETCH)`, lapping only. Rapids: sloped tiles with `SlopedRapids` ≥ 0.3, merged within 30 m, 4 voices, `ambient_river_2/3` by strength × flow.
+- **Rapids (concept):** cluster tiles with `SlopedRapids > 0.3` into spots (merge within 30 m), with strength = sum of white water × flow. Same voice selection as waterfalls (shared 6-voice pool, loudest first). Sounds: `ambient_river_2/3` for big rapids, `ambient_stream_2` for small ones. Pitch and gain follow seasonal flow. Silent when frozen.
 - **Calm rivers:** `RiverBank` bed, `ambient_river_1` quietly, gain by flow.
 - **Sea coast:** `SeaCoast` bed. Strength `s = hs[r] × (0.4 + 0.6 × max(0, dot(wind, −shoreNormal)))`, so an onshore wind brings full surf and an offshore wind leaves calm water at the beach.
   - s small: `ambient_gentle_lapping_water`.
@@ -160,6 +165,7 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
 
 ### Fire
 - Each wildfire patch already spawns a Burning Object with its own sound. With many patches this floods the 64-source pool and sounds like many small fires instead of one front.
+- **Built:** the client's "Burning Object" / "Big Burning Object" containers (the wildfires' patches; their own "Burning" sound tag is never played) clustered within 40 m into fronts, the 3 loudest each a `burn_big_*` loop (gain by patches), `burn.wav` crackles at random patches.
 - Plan: cluster nearby `Wildfire` patches (client side, from the Burning Objects) into **fire fronts**. Each front gets one looping `burn_big_*` voice at its centroid, with gain from patch count, plus random crackle/pop one-shots (`burn`, new crackles). The Burning Objects' own sound is limited to the nearest 2–3.
 - Burnt cells afterwards: no birds or insects for a while, just wind. Optionally, single crows.
 
@@ -175,6 +181,8 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
 | Sea coast | **seagull** bed and one-shots (new), waves | waves only | gulls fewer in storms |
 | Lake shore | lapping, ducks/coots (new), reed rustle | frogs | |
 
+- **Built (landscapes):** the forest's `ambient_background_birds_*` by day (a dawn chorus round sunrise, by season: spring 1, summer 0.8, autumn 0.5, winter 0.15) with `ambient_bird_*` calls; the fields' `ambient_country_1` spring to autumn; our `insects_summer` on warm days (14-22 °C), `cicadas` in the heat (25-31 °C or a heatwave, louder in hot climates), `crickets` on mild nights (9-16 °C, not winter); `crow_*` over mountains by day; our `sand_hiss` over deserts in a strong wind (with the Wind switch). All of it quiet in rain (−85 %) and on snow, and scared off by a fight near the focus (the chronicle's battles, sieges and raids: to 15 % in 3 s, back over 30 s); fewer one-shots zoomed out. Rain at the listener: our `rain_light` / `rain_heavy` (stereo).
+- **Built (buildings):** the game set's scripts give buildings and the ambient sound markers an `On_Idle` sound tag, but the game set never declares that tag (its `MAP_SOUND_TAG` lines come to nothing, so the original most likely never played them; `Wild Animals.cpp`'s sea bird points at missing files too). The same files by the blueprint's name instead (`IDLE_BY_NAME`; a game set that declares `On_Idle` has its own used first): forge, sawmill, dock, church, scriptorium, cathedral, monastery and chapter chant, temple, henge, alchemist, village; the markers' birds, river, country, dock, fire, lapping water. The 9 loudest within reach (12 × refDist), at 35 % by night. The settlement bed (`ambient_village`) where 2-10+ buildings stand round the focus and none of their own sounds is heard within 90 m of their middle; by day, busiest in summer, quiet in winter and rain, none in a fight; `peasant_chopwood_*` now and then (most in winter), `church_bell_1` half an hour before sunset where a church, cathedral, monastery or chapter stands.
 - **Settlements:** a bed around building clusters. Clusters are found from the buildings near the focus point (count weighted by size), from any player, including neutral villages.
   - It plays **only when nothing else already plays a settlement sound there**: not when the buildings' own game-set sounds (`ambient_forge_1`, `ambient_sawmill`, ...) are audible, and not when a script runs `PLAY_LOOPED_SOUND`. It fills the silence; it never layers on top.
   - Day: `ambient_village`, with occasional forge, sawmill, dock or church one-shots, but only when such a building is in the cluster.
@@ -247,14 +255,14 @@ They all read the same `AmbientMap`, so audio and visuals agree on where things 
    - Stereo WAV, low-pass filter.
    - Wind (WKB sounds) and thunder (WKB peals with our own crack and rumble, distance delay).
    - Waterfalls: our own roar and splash loops, by size and the weather's flow.
-2. **Water:**
+2. **Water (built):**
    - `AmbientMap` with the Shore split and shore normals.
    - Rapids spots.
    - Sea coast surf driven by waves and wind direction, lake lapping, river banks.
    - WKB files first, heavy surf when available.
-3. **Landscapes:** forest, fields, mountains, marsh and desert beds plus one-shots, day/night, seasons, ravens on mountains, battle quieting. WKB birds, country and crows first.
-4. **Fire:** fire fronts, crackles, burnt-land silence.
-5. **New sounds:** gulls, rain, surf, insects, owls, frogs and the rest of §7, with the credits file.
+3. **Landscapes (built):** forest, fields, mountains, marsh and desert beds plus one-shots, day/night, seasons, ravens on mountains, battle quieting. WKB birds, country and crows first.
+4. **Fire (built):** fire fronts, crackles, burnt-land silence.
+5. **New sounds (built with our own synthesis; the animal recordings wait for CC0 files):** gulls, rain, surf, insects, owls, frogs and the rest of §7, with the credits file.
 6. **Models:** §8, with sound moved onto the models.
 
 Each phase is playable alone and has an option to turn it off (Ambience 0 = today's behaviour apart from the waterfalls).
