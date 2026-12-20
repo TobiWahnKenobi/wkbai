@@ -159,6 +159,34 @@ namespace {
 		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
 		list.push_back(withEnabled(slider("filmicContrast", "picture", "Filmic contrast", rs.filmicContrast, 0.0f, 2.0f), [&rs]() { return rs.hdrLook; }));
 		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
+		// the picture's tuning in the composite (RenderSettings::lookTemperature ... filmGrain)
+		list.push_back(slider("lookTemperature", "picture", "Colour temperature (cool - warm)", rs.lookTemperature, -1.0f, 1.0f));
+		list.push_back(slider("lookTint", "picture", "Tint (green - magenta)", rs.lookTint, -1.0f, 1.0f));
+		list.push_back(slider("lookShadows", "picture", "Shadows", rs.lookShadows, -1.0f, 1.0f));
+		list.push_back(slider("lookMidtones", "picture", "Midtones", rs.lookMidtones, -1.0f, 1.0f));
+		list.push_back(slider("lookHighlights", "picture", "Highlights", rs.lookHighlights, -1.0f, 1.0f));
+		list.push_back(slider("vignette", "picture", "Vignette", rs.vignette, 0.0f, 1.0f));
+		list.push_back(slider("filmGrain", "picture", "Film grain", rs.filmGrain, 0.0f, 1.0f));
+		list.push_back(slider("lightShaftStrength", "picture", "Light shafts", rs.lightShaftStrength, 0.0f, 4.0f));
+		{
+			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
+			// once at the end (the targets' formats: a restart)
+			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
+			o.needsRestart = true;
+			list.push_back(o);
+			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline and the HDR look
+			list.push_back(withEnabled(toggle("linearLighting", "picture", "Linear lighting", rs.linearLighting),
+				[&rs]() { return rs.hdrPipeline && rs.hdrLook; }));
+		}
+		{
+			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak
+			// (0: the screen's)
+			MenuOption o = toggle("hdrOutput", "picture", "HDR output (HDR10)", rs.hdrOutput);
+			o.needsRestart = true;
+			list.push_back(o);
+			list.push_back(withEnabled(slider("paperWhite", "picture", "HDR paper white (nits)", rs.paperWhite, 80.0f, 500.0f), [&rs]() { return rs.hdrOutput; }));
+			list.push_back(withEnabled(slider("hdrPeak", "picture", "HDR peak (nits, 0: the screen's)", rs.hdrPeak, 0.0f, 4000.0f), [&rs]() { return rs.hdrOutput; }));
+		}
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));
@@ -426,6 +454,9 @@ namespace {
 			[&rs]() { return rs.grass; }));
 		list.push_back(toggle("ssao", "lighting", "Ambient occlusion", rs.ssao));
 		list.push_back(toggle("bloom", "effects", "Bloom", rs.bloom));
+		list.push_back(withEnabled(slider("bloomThreshold", "effects", "Bloom threshold", rs.bloomThreshold, 0.3f, 1.0f), [&rs]() { return rs.bloom; }));
+		list.push_back(withEnabled(slider("bloomIntensity", "effects", "Bloom intensity", rs.bloomIntensity, 0.0f, 1.5f), [&rs]() { return rs.bloom; }));
+		list.push_back(withEnabled(slider("ssaoStrength", "lighting", "Ambient occlusion strength", rs.ssaoStrength, 0.0f, 1.0f), [&rs]() { return rs.ssao; }));
 		{
 			MenuOption o;
 			o.id = "antiAliasing"; o.page = "quality"; o.label = "Anti-aliasing";

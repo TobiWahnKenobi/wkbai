@@ -1840,6 +1840,30 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::SliderFloat("Brightness", &s.brightness, -0.5f, 0.5f, "%.2f");
 		ImGui::SliderFloat("Contrast", &s.contrast, 0.25f, 2.0f, "%.2f");
 		ImGui::SliderFloat("Saturation", &s.saturation, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox("HDR look", &s.hdrLook);
+		ImGui::BeginDisabled(!s.hdrLook);
+		ImGui::SliderFloat("Vibrance", &s.vibrance, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Filmic contrast", &s.filmicContrast, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox("Eye adaptation", &s.eyeAdaptation);
+		ImGui::EndDisabled();
+		// the picture's tuning in the composite (RenderSettings::lookTemperature ... filmGrain)
+		ImGui::SliderFloat("Colour temperature (cool - warm)", &s.lookTemperature, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Tint (green - magenta)", &s.lookTint, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Shadows", &s.lookShadows, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Midtones", &s.lookMidtones, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Highlights", &s.lookHighlights, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Vignette", &s.vignette, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Film grain", &s.filmGrain, 0.0f, 1.0f, "%.2f");
+		if (ImGui::Button("Reset picture")) {
+			const RenderSettings def;
+			s.exposure = def.exposure; s.brightness = def.brightness; s.contrast = def.contrast; s.saturation = def.saturation;
+			s.vibrance = def.vibrance; s.filmicContrast = def.filmicContrast;
+			s.lookTemperature = def.lookTemperature; s.lookTint = def.lookTint;
+			s.lookShadows = def.lookShadows; s.lookMidtones = def.lookMidtones; s.lookHighlights = def.lookHighlights;
+			s.vignette = def.vignette; s.filmGrain = def.filmGrain;
+			s.bloomThreshold = def.bloomThreshold; s.bloomIntensity = def.bloomIntensity;
+			s.lightShaftStrength = def.lightShaftStrength;
+		}
 		ImGui::TextDisabled("Applies to the 3D scene, not the HUD");
 	}
 	// (grouped as the Options menu's graphics pages, MenuOptions.cpp)
@@ -6960,7 +6984,9 @@ void ClientInterface::iter()
 	fogOfWar.update(client);
 	if (postGfx) {
 		const bool effects = UseEnhancedRenderers(gfx) && (g_renderSettings.ssao || g_renderSettings.bloom || g_renderSettings.antiAliasing > 0 || g_renderSettings.upscaling > 0);
-		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn), UseEnhancedRenderers(gfx));
+		// (the HDR pipeline: always, the world's renderers draw into its float target only)
+		const bool floatScene = postGfx->scenePipeline;
+		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn || floatScene), UseEnhancedRenderers(gfx));
 	}
 	gfx->ClearFrame(true, true, fogColour);
 	gfx->BeginDrawing();

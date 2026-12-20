@@ -61,8 +61,9 @@ bool g_rayTracingBuffers = false;
 #include <Windows.h>
 #endif
 #if D3D12_SUPPORTED
-#include <dxgi1_4.h>
+#include <dxgi1_6.h>
 #include <d3d12.h>
+#include "SwapChainD3D12.h" // (the HDR10 output's colour space)
 #include "QueryD3D12.h" // (QueryReadable: a query's heap slot; needs d3d12.h first)
 #pragma comment(lib, "dxgi.lib")
 #endif
@@ -234,6 +235,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -510,7 +514,25 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
 	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
-	s.look[2] = 0.0f; // (the filmic contrast is LookCurve's now, in the scene's shaders)
+	s.look[2] = 0.0f; // (the HDR10 output's top, set in ApplyPostProcessing; 0: 1, SDR)
+	// the picture's tuning (RenderSettings::lookTemperature ... filmGrain; with the post effects)
+	{
+		const float t = postEffects ? std::clamp(rs.lookTemperature, -1.0f, 1.0f) : 0.0f;
+		const float g = postEffects ? std::clamp(rs.lookTint, -1.0f, 1.0f) : 0.0f;
+		// warm: more red, less blue; magenta: less green; the brightness (Rec. 709 luma) kept
+		float wb[3] = { 1.0f + 0.18f * t, 1.0f - 0.12f * g, 1.0f - 0.22f * t };
+		const float luma = 0.2126f * wb[0] + 0.7152f * wb[1] + 0.0722f * wb[2];
+		for (float& v : wb)
+			v /= luma;
+		s.tune[0] = wb[0];
+		s.tune[1] = wb[1];
+		s.tune[2] = wb[2];
+		s.tune[3] = postEffects ? 0.08f * std::clamp(rs.lookShadows, -1.0f, 1.0f) : 0.0f;
+		s.tune[4] = postEffects ? std::exp2(-0.6f * std::clamp(rs.lookMidtones, -1.0f, 1.0f)) : 1.0f;
+		s.tune[5] = postEffects ? 1.0f + 0.3f * std::clamp(rs.lookHighlights, -1.0f, 1.0f) : 1.0f;
+		s.tune[6] = postEffects ? std::clamp(rs.vignette, 0.0f, 1.0f) : 0.0f;
+		s.tune[7] = postEffects ? std::clamp(rs.filmGrain, 0.0f, 1.0f) : 0.0f;
+	}
 	s.measureLuminance = on; // (the eye's adaptation and the filmic contrast's light level)
 	static float target = 1.0f, logged = 0.0f, lightTarget = 1.0f;
 	static auto last = std::chrono::steady_clock::now();
@@ -709,6 +731,59 @@ struct RIndexBufferDiligent : public RIndexBuffer
 	void unlock() override { stream.upload(); }
 };
 
+// The HDR10 output (RenderSettings::hdrOutput): the frame, drawn in display values (the HUD's
+// white 1, the scene's highlights above it up to the composite's top), as light: gamma 2.2 to
+// linear, times the paper white, BT.709's primaries to BT.2020's, then the SMPTE ST 2084 (PQ)
+// curve, into the RGB10A2 swap chain set to the HDR10 colour space. (The standards' published
+// constants; wkbai's own code.)
+static const char hdrEncodeCode[] = R"---(
+cbuffer HdrBuffer
+{
+	float4 Hdr; // paper white / 10000 nits, the peak / 10000 nits
+};
+Texture2D frameTex;
+
+struct VSO_Hdr
+{
+	float4 Pos : SV_POSITION;
+};
+
+VSO_Hdr VS_Hdr(uint id : SV_VertexID)
+{
+	VSO_Hdr o;
+	float2 p = float2((id << 1) & 2, id & 2) * 2 - 1;
+	o.Pos = float4(p, 0, 1);
+	return o;
+}
+
+float4 PS_Hdr(VSO_Hdr input) : SV_Target
+{
+	float3 c = max(frameTex.Load(int3(input.Pos.xy, 0)).rgb, 0);
+	float3 l = pow(c, 2.2) * Hdr.x;
+	l = mul(float3x3(0.6274040, 0.3292820, 0.0433136,
+		0.0690970, 0.9195400, 0.0113612,
+		0.0163916, 0.0880132, 0.8955950), l);
+	l = clamp(l, 0, Hdr.y);
+	const float m1 = 0.1593017578125, m2 = 78.84375, c1 = 0.8359375, c2 = 18.8515625, c3 = 18.6875;
+	float3 p = pow(l, m1);
+	return float4(pow((c1 + c2 * p) / (1 + c3 * p), m2), 1);
+}
+)---";
+
+// a half float's value (the HDR10 output's frame, for screenshots)
+static float HalfToFloat(uint16_t h)
+{
+	const uint32_t s = (h >> 15) & 1, e = (h >> 10) & 31, m = h & 1023;
+	float v;
+	if (e == 0)
+		v = std::ldexp((float)m, -24);
+	else if (e == 31)
+		v = m ? 0.0f : 65504.0f;
+	else
+		v = std::ldexp((float)(m | 1024), (int)e - 25);
+	return s ? -v : v;
+}
+
 struct DiligentRenderer;
 
 // Batches are filled on the CPU and copied into the renderer's stream buffers when flushed, so
@@ -749,7 +824,8 @@ struct DiligentRenderer : DiligentGfx
 		DepthKind depth = DEPTH_DEFAULT;
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
-		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8); }
+		bool floatTarget = false; // (the HDR pipeline's scene target, sceneFormat; else the back buffer's)
+		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9); }
 	};
 
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
@@ -874,6 +950,32 @@ struct DiligentRenderer : DiligentGfx
 	float lightMasks[4] = {}; // FogBuffer.LightMasks (FinishLightingPrepass)
 	bool fogEnabled = false;
 	bool isVulkan = false;
+	// The HDR10 output (RenderSettings::hdrOutput; Direct3D 12 on a screen Windows runs in HDR):
+	// the frame drawn into frameTex (RGBA16F, backFormat) and encoded to PQ into the RGB10A2 swap
+	// chain before Present (hdrEncode); displayPeak: the screen's peak brightness in nits (its
+	// MaxLuminance), 0 unknown
+	bool hdrOutput = false;
+	float displayPeak = 0.0f;
+	RefCntAutoPtr<ITexture> frameTex;
+	RefCntAutoPtr<IPipelineState> hdrPso;
+	RefCntAutoPtr<IShaderResourceBinding> hdrSrb;
+	RefCntAutoPtr<IBuffer> hdrBuffer;
+	ITextureView* backBufferRTV() { return hdrOutput ? frameTex->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET) : swapChain->GetCurrentBackBufferRTV(); }
+	// the peak brightness the picture may reach (RenderSettings::hdrPeak, else the screen's)
+	float hdrPeakNits() const
+	{
+		const float set = g_renderSettings.hdrPeak;
+		return std::max(set > 0.0f ? set : displayPeak > 0.0f ? displayPeak : 1000.0f, 100.0f);
+	}
+	// the composite's top in display values: the peak over the paper white, back through gamma 2.2
+	// (1000 nits over 200: 2.08); 1 without the HDR10 output
+	float outputWhite() const
+	{
+		if (!hdrOutput)
+			return 1.0f;
+		const float paper = std::clamp(g_renderSettings.paperWhite, 80.0f, 500.0f);
+		return std::pow(std::max(hdrPeakNits() / paper, 1.0f), 1.0f / 2.2f);
+	}
 	uint64_t frame = 0; // presented frames, for buffers whose dynamic memory expires
 
 	// DXC for shader model 6 (the ray-traced shadows' ray queries): dxcompiler.dll beside the
@@ -961,7 +1063,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
 		gp.NumRenderTargets = 1;
-		gp.RTVFormats[0] = swapChain->GetDesc().ColorBufferFormat;
+		gp.RTVFormats[0] = st.floatTarget ? sceneFormat : backFormat;
 		gp.DSVFormat = swapChain->GetDesc().DepthBufferFormat;
 		gp.PrimitiveTopology = (st.topology == TOPO_LINES) ? PRIMITIVE_TOPOLOGY_LINE_LIST : PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 
@@ -1014,6 +1116,7 @@ struct DiligentRenderer : DiligentGfx
 	{
 		State st = state;
 		st.topology = topology;
+		st.floatTarget = postActive && sceneFormat != backFormat;
 		ctx->SetPipelineState(getPipeline(st));
 		DiligentTexture* t = (DiligentTexture*)(currentTexture ? currentTexture : whiteTexture);
 		ensureResident(t);
@@ -1022,7 +1125,9 @@ struct DiligentRenderer : DiligentGfx
 			ctx->CommitShaderResources(softSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
-	ITextureView* currentColorTarget() { return postActive ? post->colorRTV() : swapChain->GetCurrentBackBufferRTV(); }
+	// the scene drawn into the HDR pipeline's float target now (sceneFormat, the post-processing on)
+	bool floatScene() const { return postActive && post && scenePipeline; }
+	ITextureView* currentColorTarget() { return postActive ? post->colorRTV() : backBufferRTV(); }
 	ITextureView* currentDepthTarget() { return postActive ? post->depthDSV() : swapChain->GetDepthBufferDSV(); }
 
 	void setRenderTargets()
@@ -1041,7 +1146,7 @@ struct DiligentRenderer : DiligentGfx
 		if (!on)
 			return;
 		if (!post)
-			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat);
+			post = std::make_unique<DiligentPostProcess>(device, backFormat, swapChain->GetDesc().DepthBufferFormat, sceneFormat);
 		// FSR: the scene smaller, scaled up to the back buffer in ApplyPostProcessing
 		const uint32_t ow = swapChain->GetDesc().Width, oh = swapChain->GetDesc().Height;
 		const float scale = effects ? g_renderSettings.renderScale() : 1.0f;
@@ -1086,7 +1191,7 @@ struct DiligentRenderer : DiligentGfx
 	void PreparePostProcessing() override
 	{
 		if (!post)
-			post = std::make_unique<DiligentPostProcess>(device, swapChain->GetDesc().ColorBufferFormat, swapChain->GetDesc().DepthBufferFormat);
+			post = std::make_unique<DiligentPostProcess>(device, backFormat, swapChain->GetDesc().DepthBufferFormat, sceneFormat);
 	}
 
 	bool LightingPrepassWanted() override
@@ -1146,7 +1251,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
 		gp.NumRenderTargets = 1;
-		gp.RTVFormats[0] = swapChain->GetDesc().ColorBufferFormat;
+		gp.RTVFormats[0] = sceneFormat; // (drawn into the post-processing's scene target only)
 		gp.DSVFormat = swapChain->GetDesc().DepthBufferFormat;
 		gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 		// the box's far faces (its triangles wound outwards): each pixel once, the camera inside too
@@ -1361,6 +1466,11 @@ struct DiligentRenderer : DiligentGfx
 		}
 		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
 		UpdateEyeAdaptation(s, post.get(), postEffects);
+		// (the HDR pipeline: the composite applies the curve, also without the effects)
+		if (g_renderSettings.hdrLook && scenePipeline)
+			s.look[0] = 2.0f;
+		// (the HDR10 output: the curve's shoulder up to the peak, not to the paper white)
+		s.look[2] = hdrOutput ? outputWhite() : 0.0f;
 		if (!postEffects) {
 			s.ssao = s.bloom = false;
 			s.motionBlur = 0.0f;
@@ -1385,11 +1495,13 @@ struct DiligentRenderer : DiligentGfx
 		s.aoInShading = shadows.lightPrepass && shadows.lightAo;
 		shadows.lightPrepass = false;
 		shadows.lightRtMask = shadows.lightAo = nullptr;
-		if (lightMasks[0] != 0.0f || lightMasks[1] != 0.0f) {
+		// (and with the HDR pipeline: what is drawn after this, a unit's portrait, goes into the
+		// back buffer, so the curve at its shaders' end again, HdrLook 1)
+		if (lightMasks[0] != 0.0f || lightMasks[1] != 0.0f || scenePipeline) {
 			std::fill(lightMasks, lightMasks + 4, 0.0f);
 			writeFogBuffer();
 		}
-		post->apply(ctx, swapChain->GetCurrentBackBufferRTV(), projection, s);
+		post->apply(ctx, backBufferRTV(), projection, s);
 		setRenderTargets();
 		ctx->SetViewports(1, nullptr, 0, 0);
 	}
@@ -1600,7 +1712,11 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
 		}
-		cc[6] = g_renderSettings.hdrLook ? 1.0f : 0.0f; // HdrLook (LookColour)
+		// HdrLook (LookColour): 2 with the HDR pipeline's float scene target (the curve then in the
+		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
+		// (3: and linear lighting, RenderSettings::linearLighting: the converted renderers sum
+		// their light in linear light, LinearLight)
+		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? (g_renderSettings.linearLighting ? 3.0f : 2.0f) : 1.0f) : 0.0f;
 		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
@@ -1669,6 +1785,11 @@ struct DiligentRenderer : DiligentGfx
 		scDesc.ColorBufferFormat = TEX_FORMAT_RGBA8_UNORM;
 		scDesc.DepthBufferFormat = TEX_FORMAT_D32_FLOAT;
 		scDesc.Usage = SWAP_CHAIN_USAGE_RENDER_TARGET | SWAP_CHAIN_USAGE_COPY_SOURCE; // for SaveScreenshot
+		// the HDR pipeline (RenderSettings::hdrPipeline): the scene's targets in RGBA16F (read here,
+		// before the renderers make their pipelines: a restart)
+		sceneFormat = g_settings.value<bool>("hdrPipeline", false) ? TEX_FORMAT_RGBA16_FLOAT : scDesc.ColorBufferFormat;
+		if (sceneFormat != scDesc.ColorBufferFormat)
+			printf("HDR pipeline: the scene in RGBA16F\n");
 		const WndNativeHandles handles = WndGetNativeHandles();
 #if PLATFORM_WIN32
 		Win32NativeWindow window{ handles.hwnd };
@@ -1743,7 +1864,25 @@ struct DiligentRenderer : DiligentGfx
 			if (!device)
 				ferr("Diligent: could not create the Direct3D 12 device.");
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
+			// the HDR10 output (RenderSettings::hdrOutput, a restart): only on a screen Windows
+			// runs in HDR ("hdrOutputForce": without, for test runs; the screenshots read the
+			// frame, not the swap chain); the scene's targets in RGBA16F with it
+			if (g_settings.value<bool>("hdrOutput", false)) {
+				const bool force = g_settings.value<bool>("hdrOutputForce", false);
+				const bool hdrScreen = findHdrScreen(handles.hwnd);
+				if (hdrScreen || force) {
+					hdrOutput = true;
+					scDesc.ColorBufferFormat = TEX_FORMAT_RGB10A2_UNORM;
+					sceneFormat = backFormat = TEX_FORMAT_RGBA16_FLOAT;
+					printf("HDR10 output: on (%s; peak %.0f nits, paper white %.0f), the scene and the frame in RGBA16F\n",
+						hdrScreen ? "the screen is in HDR" : "forced", hdrPeakNits(), g_renderSettings.paperWhite);
+				}
+				else
+					printf("HDR10 output: off, the screen is not in HDR (Windows' display settings: Use HDR)\n");
+			}
 			factory->CreateSwapChainD3D12(device, ctx, scDesc, FullScreenModeDesc{}, window, &swapChain);
+			if (hdrOutput && swapChain)
+				setHdrColourSpace();
 			// the adapter's memory budget (QueryVideoMemoryInfo): the DXGI adapter with the device's
 			// vendor and device IDs (the one with the most memory of those)
 			IDXGIFactory4* dxgiFactory = nullptr;
@@ -1769,6 +1908,13 @@ struct DiligentRenderer : DiligentGfx
 #endif
 		if (!swapChain)
 			ferr("Diligent: could not create the swap chain.");
+		if (backFormat == TEX_FORMAT_UNKNOWN)
+			backFormat = swapChain->GetDesc().ColorBufferFormat;
+		scenePipeline = sceneFormat == TEX_FORMAT_RGBA16_FLOAT;
+		if (hdrOutput) {
+			makeFrameTarget();
+			makeHdrEncoder();
+		}
 		printf("Diligent renderer: %s, adapter \"%s\"\n", isVulkan ? "Vulkan" : "Direct3D 12", device->GetAdapterInfo().Description);
 		{
 			const auto& info = device->GetDeviceInfo();
@@ -1885,6 +2031,130 @@ struct DiligentRenderer : DiligentGfx
 	void Reset() override
 	{
 		swapChain->Resize(g_windowWidth, g_windowHeight);
+		if (hdrOutput) {
+			makeFrameTarget();
+			setHdrColourSpace();
+		}
+	}
+
+	// The HDR10 output's parts (hdrOutput)
+#if D3D12_SUPPORTED
+	// whether the screen showing the window runs in HDR (an HDR10 colour space); its peak
+	static bool screenIsHdr(HWND hwnd, float& peak)
+	{
+		bool hdr = false;
+		IDXGIFactory1* f = nullptr;
+		if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void**)&f)))
+			return false;
+		const HMONITOR mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
+		IDXGIAdapter1* a = nullptr;
+		for (UINT i = 0; f->EnumAdapters1(i, &a) != DXGI_ERROR_NOT_FOUND; i++) {
+			IDXGIOutput* o = nullptr;
+			for (UINT j = 0; a->EnumOutputs(j, &o) != DXGI_ERROR_NOT_FOUND; j++) {
+				IDXGIOutput6* o6 = nullptr;
+				DXGI_OUTPUT_DESC1 d = {};
+				if (SUCCEEDED(o->QueryInterface(__uuidof(IDXGIOutput6), (void**)&o6)) && SUCCEEDED(o6->GetDesc1(&d)) && d.Monitor == mon) {
+					hdr = d.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
+					peak = d.MaxLuminance;
+					printf("HDR10 output: the screen's colour space %d, peak %.0f nits, full frame %.0f\n", (int)d.ColorSpace, d.MaxLuminance, d.MaxFullFrameLuminance);
+				}
+				if (o6)
+					o6->Release();
+				o->Release();
+			}
+			a->Release();
+		}
+		f->Release();
+		return hdr;
+	}
+#endif
+	bool findHdrScreen(void* hwnd)
+	{
+#if D3D12_SUPPORTED
+		return screenIsHdr((HWND)hwnd, displayPeak);
+#else
+		return false;
+#endif
+	}
+	void setHdrColourSpace()
+	{
+#if D3D12_SUPPORTED
+		RefCntAutoPtr<ISwapChainD3D12> sc(swapChain, IID_SwapChainD3D12);
+		IDXGISwapChain3* sc3 = nullptr;
+		if (!sc || FAILED(sc->GetDXGISwapChain()->QueryInterface(__uuidof(IDXGISwapChain3), (void**)&sc3)))
+			return;
+		UINT support = 0;
+		const DXGI_COLOR_SPACE_TYPE cs = DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
+		const bool ok = SUCCEEDED(sc3->CheckColorSpaceSupport(cs, &support)) && (support & DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT)
+			&& SUCCEEDED(sc3->SetColorSpace1(cs));
+		static bool logged = false;
+		if (!logged || !ok)
+			printf("HDR10 output: the swap chain's colour space %s\n", ok ? "set to HDR10 (PQ, BT.2020)" : "could not be set");
+		logged = true;
+		sc3->Release();
+#endif
+	}
+	void makeFrameTarget()
+	{
+		TextureDesc d;
+		d.Name = "HDR10 output's frame";
+		d.Type = RESOURCE_DIM_TEX_2D;
+		d.Width = swapChain->GetDesc().Width;
+		d.Height = swapChain->GetDesc().Height;
+		d.Format = backFormat;
+		d.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+		frameTex.Release();
+		device->CreateTexture(d, nullptr, &frameTex);
+		if (!frameTex)
+			ferr("Diligent: could not create the HDR10 output's frame.");
+	}
+	void makeHdrEncoder()
+	{
+		RefCntAutoPtr<IShader> vs = createShader(SHADER_TYPE_VERTEX, "VS_Hdr", hdrEncodeCode, sizeof(hdrEncodeCode) - 1);
+		RefCntAutoPtr<IShader> ps = createShader(SHADER_TYPE_PIXEL, "PS_Hdr", hdrEncodeCode, sizeof(hdrEncodeCode) - 1);
+		hdrBuffer = createBuffer("HDR10 output", 16, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
+		GraphicsPipelineStateCreateInfo ci;
+		ci.PSODesc.Name = "HDR10 output";
+		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
+		const ShaderResourceVariableDesc vars[] = { { SHADER_TYPE_PIXEL, "frameTex", SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC } };
+		ci.PSODesc.ResourceLayout.Variables = vars;
+		ci.PSODesc.ResourceLayout.NumVariables = (Uint32)std::size(vars);
+		auto& gp = ci.GraphicsPipeline;
+		gp.NumRenderTargets = 1;
+		gp.RTVFormats[0] = swapChain->GetDesc().ColorBufferFormat;
+		gp.DSVFormat = TEX_FORMAT_UNKNOWN;
+		gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		gp.RasterizerDesc.CullMode = CULL_MODE_NONE;
+		gp.DepthStencilDesc.DepthEnable = False;
+		gp.DepthStencilDesc.DepthWriteEnable = False;
+		ci.pVS = vs;
+		ci.pPS = ps;
+		ShaderCache::CreateGraphicsPipeline(device, ci, &hdrPso);
+		if (!hdrPso)
+			ferr("Diligent: could not create the HDR10 output's pipeline.");
+		hdrPso->GetStaticVariableByName(SHADER_TYPE_PIXEL, "HdrBuffer")->Set(hdrBuffer);
+		hdrPso->CreateShaderResourceBinding(&hdrSrb, true);
+	}
+	// the frame into the swap chain, encoded (before Present)
+	void hdrEncode()
+	{
+		void* mapped = nullptr;
+		ctx->MapBuffer(hdrBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+		float* m = (float*)mapped;
+		m[0] = std::clamp(g_renderSettings.paperWhite, 80.0f, 500.0f) / 10000.0f;
+		m[1] = hdrPeakNits() / 10000.0f;
+		m[2] = m[3] = 0.0f;
+		ctx->UnmapBuffer(hdrBuffer, MAP_WRITE);
+		ITextureView* rtv = swapChain->GetCurrentBackBufferRTV();
+		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->SetViewports(1, nullptr, 0, 0);
+		ctx->SetPipelineState(hdrPso);
+		hdrSrb->GetVariableByName(SHADER_TYPE_PIXEL, "frameTex")->Set(frameTex->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		ctx->CommitShaderResources(hdrSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		DrawAttribs draw(3, DRAW_FLAG_VERIFY_ALL);
+		ctx->Draw(draw);
+		// (the frame free to be drawn into again: not bound while the next frame clears it)
+		ctx->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
 	}
 
 	// Frame begin/end
@@ -1933,6 +2203,8 @@ struct DiligentRenderer : DiligentGfx
 			ctx->EndQuery(gpuEnd[q]);
 			gpuQueryIssued[q] = true;
 		}
+		if (hdrOutput)
+			hdrEncode();
 		swapChain->Present(g_renderSettings.vsync ? 1 : 0);
 		ShaderCache::OnFrame(); // (a line after each burst of compiling; the pipeline cache saved)
 		frame++;
@@ -1951,7 +2223,8 @@ struct DiligentRenderer : DiligentGfx
 
 	bool SaveScreenshot(const char* path) override
 	{
-		ITexture* backBuffer = swapChain->GetCurrentBackBufferRTV()->GetTexture();
+		// (the HDR10 output: its frame, the light above the paper white clipped, the hue kept)
+		ITexture* backBuffer = hdrOutput ? frameTex.RawPtr() : swapChain->GetCurrentBackBufferRTV()->GetTexture();
 		TextureDesc desc = backBuffer->GetDesc();
 		desc.Name = "Screenshot readback";
 		desc.Usage = USAGE_STAGING;
@@ -1981,6 +2254,18 @@ struct DiligentRenderer : DiligentGfx
 		for (uint32_t y = 0; y < h; y++) {
 			const uint8_t* src = (const uint8_t*)mapped.pData + (size_t)(h - 1 - y) * mapped.Stride; // BMP rows go bottom-up
 			uint8_t* dst = &file[54 + (size_t)y * rowSize];
+			if (desc.Format == TEX_FORMAT_RGBA16_FLOAT) {
+				const uint16_t* hs = (const uint16_t*)src;
+				for (uint32_t x = 0; x < w; x++) {
+					float c[3];
+					for (int k = 0; k < 3; k++)
+						c[k] = std::max(HalfToFloat(hs[x * 4 + k]), 0.0f);
+					const float m = std::max({ c[0], c[1], c[2], 1.0f });
+					for (int k = 0; k < 3; k++)
+						dst[x * 3 + 2 - k] = (uint8_t)std::lround(c[k] / m * 255.0f);
+				}
+				continue;
+			}
 			for (uint32_t x = 0; x < w; x++) {
 				dst[x * 3 + 0] = src[x * 4 + (bgra ? 0 : 2)];
 				dst[x * 3 + 1] = src[x * 4 + 1];
