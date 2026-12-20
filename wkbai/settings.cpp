@@ -8,6 +8,7 @@
 #include <codecvt>
 #include <locale>
 #include <filesystem>
+#include "platform.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -32,10 +33,10 @@ static void ResetDefaultSettings()
 
 static void WriteSettings()
 {
-	std::ofstream file(configPath);
-	if (file.good()) {
-		file << g_settings.dump(4);
-	}
+	// whole or not at all: a crash or a power cut while it is written keeps the settings there were
+	// (a cut-off wkconfig.json is a parsing error at every start, every setting lost)
+	const std::string text = g_settings.dump(4);
+	WriteFileWhole(configPath, text.data(), text.size());
 }
 
 void SaveSettings() {
