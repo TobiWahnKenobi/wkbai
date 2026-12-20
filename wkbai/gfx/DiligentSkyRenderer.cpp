@@ -893,7 +893,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 				* (toSun + 0.5 * exp(-SIGMA * 0.5 * odL) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * odL) * phase3 / phase) / 1.75;
 		// (at dawn and dusk the light scattered many times inside dies faster towards the sun: a
 		// backlit cloud's core dark, only its thin edges glowing; by day as it was)
-		const float msFade = lerp(0.2, 0.45, duskK * towardSun);
+		// (0.45 at first: towards the low sun the light inside still lit a whole cumulus one salmon
+		// colour, the user's L6 of play test 18 again on 2026-12-20, "All clouds are salmon patches
+		// again"; with the light scattered many times off, the bodies were grey-blue and the rims
+		// orange, as the photos: now it dies twice as fast there)
+		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
+		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
 		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
@@ -918,7 +923,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
 			msLight = gain / 1.85 * exp(-SIGMA * msFade * 0.6 * odL);
 		}
-		const float msShare = lerp(0.35, 0.18, away) * msLight; // (its colour below)
+		const float msShare = lerp(0.35, 0.18, away) * msLight * lerp(1, 0.55, towardK); // (its colour below)
 		// (nearly even in all directions at dawn and dusk, not through the forward lobe: the lobe
 		// times it made a backlit cloud's whole body glow; by day as it was)
 		const float msPhase = lerp(phase, lerp(1, phase, 0.3), duskK);
@@ -974,8 +979,15 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// "The clouds would be greyish blue on their shadow side and yellow to red on the sun side")
 		const float sunLum = dot(sunTintAway, float3(0.3, 0.59, 0.11));
 		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
-		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * 0.8);
-		float3 s = ((sunTintAway * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		// (and towards the low sun all the sky's grey-blue: a fifth of the sun's orange left in it made
+		// the shaded bodies salmon)
+		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * lerp(0.8, 1, towardK));
+		// (the low sun's light on the clouds' lit sides gold-orange, by its brightest channel, outside the
+		// pink half of the sky away from it: its own air-mass tint, a coral red, with the blue sky light
+		// over it made the lit undersides towards the sun salmon, the user's L6 again on 2026-12-20)
+		const float sunMax = max(sunTintAway.r, max(sunTintAway.g, sunTintAway.b));
+		const float3 sunLit = lerp(sunTintAway, sunMax * float3(1, 0.62, 0.3), (1 - away) * duskK * 0.8);
+		float3 s = ((sunLit * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
 		// (at dawn and dusk no green: green at most the mean of red and blue. It was 0.56, a little
 		// over: with the pink gone after sunrise the warm sun and the blue sky light summed to a
 		// faint mint on the clouds opposite the sun, 2026-12-20)
