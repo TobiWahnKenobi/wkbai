@@ -20,7 +20,7 @@ The settings below appear when it is on.
 
 Where the wind comes from. A click takes the next choice, round the compass.
 
-- **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe. With the seasons and a [climate](../../../mechanics/climate.md), it is chosen within 25 degrees of the wind that prevails at the map's latitude instead: the trade winds, the westerlies or the polar easterlies ([wind](../../../mechanics/seasons-weather.md#wind)).
+- **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe. With the seasons and a [climate](../../../mechanics/climate.md), each spell of weather brings its own wind instead, mostly the one that prevails at the map's latitude (the trade winds, the westerlies or the polar easterlies), now and then from anywhere ([wind](../../../mechanics/seasons-weather.md#wind)).
 - **North**, **North-north-east**, **North-east**, **East-north-east**, **East** and so on round the compass, the 16 points to **North-north-west**: from that side all game. North is the top of the minimap.
 
 ## Strength

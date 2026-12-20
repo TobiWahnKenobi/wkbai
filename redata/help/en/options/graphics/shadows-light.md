@@ -1,6 +1,6 @@
 ---
 title: Shadows and light
-ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/nightLightDistance#night-light-distance, option/airFog#weather-haze-air-fog, option/ssao#ambient-occlusion, option/fireQuality#fire]
+ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/treeGroundShadows#tree-ground-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/nightLightDistance#night-light-distance, option/airFog#weather-haze-air-fog, option/ssao#ambient-occlusion, option/fireQuality#fire]
 order: 30
 ---
 
@@ -49,6 +49,10 @@ With Building shadows; off by default. The sun's shadows of buildings, trees and
 ## Contact shadows
 
 On (the default): the small shadows where units' feet, fences and walls meet the ground, which the ordinary shadows are too coarse to show. **Cost:** small.
+
+## Tree ground shadows
+
+On from Low up (off with Original). The sun's shadow map only reaches a stretch in front of the camera, so trees further off stood without shadows. With this on each of them gets a soft shadow on the ground, its foot and its crown's shadow away from the sun, as dark as the ordinary shadows, fading in where those end. Not used with [ray-traced shadows](#ray-traced-shadows), which shade every tree already. **Cost:** small.
 
 ## Light from fires
 
