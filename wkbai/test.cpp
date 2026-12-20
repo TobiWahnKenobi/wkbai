@@ -17127,6 +17127,74 @@ void Test_LongGame()
 	fflush(stdout);
 }
 
+// Saving over a save (ServerSave.cpp's writeFile): written beside it and put in its place once
+// whole, so a game stopped half way through a save keeps the older one. "SAVEATOMIC <check> <0|1>"
+// and "SAVEATOMIC all <0|1>"
+void Test_SaveAtomic()
+{
+	LoadBCP("data.bcp");
+	bool ok = true;
+	auto check = [&](const char* what, bool good) {
+		printf("SAVEATOMIC %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	const std::filesystem::path folder = g_userPath / "saved" / "Save_Games" / "wkbai atomic";
+	std::error_code ec;
+	std::filesystem::remove_all(folder, ec);
+	std::filesystem::create_directories(folder, ec);
+	const std::filesystem::path save = folder / "atomic.sav";
+	auto readAll = [](const std::filesystem::path& p) {
+		std::ifstream in(p, std::ios::binary);
+		return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	};
+	auto leftovers = [&]() {
+		int n = 0;
+		for (const auto& e : std::filesystem::directory_iterator(folder, ec))
+			if (e.path().extension() == ".tmp")
+				n++;
+		return n;
+	};
+	Server a;
+	MinistryGame(a, true, 31);
+	a.timeManager.stepMs = 20;
+	a.timeManager.unpause();
+	auto play = [&](int steps) {
+		for (int i = 0; i < steps; i++) {
+			a.timeManager.pendingMs = a.timeManager.stepMs;
+			if (a.timeManager.step())
+				a.simulate();
+		}
+	};
+	play(200);
+	check("the first save", a.saveGame(PathToUtf8(save).c_str()));
+	const std::string first = readAll(save);
+	play(200);
+	const bool second = a.saveGame(PathToUtf8(save).c_str());
+	const uint64_t hash = a.stateHash();
+	const std::string again = readAll(save);
+	check("a second save over it", second && !again.empty() && again != first);
+	check("nothing left beside it", leftovers() == 0);
+	{
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(PathToUtf8(save).c_str());
+		check("the second save loads as the game was", b.stateHash() == hash);
+	}
+	Server::instance = &a; // (b took its place as the server)
+	// a save that can't be put in place (the older one read-only): refused, the older one as it was
+	std::filesystem::permissions(save, std::filesystem::perms::owner_write | std::filesystem::perms::group_write | std::filesystem::perms::others_write,
+		std::filesystem::perm_options::remove, ec);
+	play(100);
+	const bool third = a.saveGame(PathToUtf8(save).c_str());
+	check("a save over a read-only one refused, the older one kept", !third && readAll(save) == again && leftovers() == 0);
+	std::filesystem::permissions(save, std::filesystem::perms::owner_write, std::filesystem::perm_options::add, ec);
+	// a folder where the save would go: refused, nothing left
+	const std::filesystem::path dirSave = folder / "a folder.sav";
+	std::filesystem::create_directories(dirSave, ec);
+	check("a save onto a folder refused", !a.saveGame(PathToUtf8(dirSave).c_str()) && std::filesystem::is_directory(dirSave) && leftovers() == 0);
+	printf("SAVEATOMIC all %d\n", (int)ok);
+}
+
 // The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
 // AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
 // the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
@@ -19872,6 +19940,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
 {Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
 {Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
+{Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
 {Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 };
@@ -19909,6 +19978,7 @@ void LaunchTest()
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
 		{ "CouldReach", Test_CouldReach },
+		{ "SaveAtomic", Test_SaveAtomic },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
