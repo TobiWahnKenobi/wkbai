@@ -125,8 +125,8 @@ function drawSelectionInformation(obj)
 			local why = getShelteredWhy()
 			local text = sleepers .. (sleepers == 1 and " peasant" or " peasants")
 			if why % 2 == 1 then text = text .. " asleep inside" else text = text .. " inside for the winter" end
-			-- (with a shadow over the glass, as the unit names)
-			shadowed(px + 60, py + 150, text, 0xFF96E1F5)
+			-- (centred under the hit points, with a shadow over the glass, as the unit names)
+			shadowed(cx - getTextWidth(text) / 2, py + 150, text, 0xFF96E1F5)
 		end
 		return
 	end
