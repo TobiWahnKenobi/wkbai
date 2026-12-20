@@ -63,6 +63,8 @@ struct OALSoundPlayer : SoundPlayer {
 	std::array<float, AMBIENT_SHOTS> ambientShotGain{}; // how loud each started (to replace the quietest)
 
 	Vector3 listenerPosition{ 0.0f, 0.0f, 0.0f };
+	Vector3 listenerForward{ 0.0f, 0.0f, 1.0f }; // flat, unit
+	bool sound3D = true; // (the "sound3D" setting, read when the options are applied)
 
 	char* streamBytes; int streamSize;
 	char* streamPtr;
@@ -191,13 +193,28 @@ struct OALSoundPlayer : SoundPlayer {
 	uint32_t blockingTicks = 0;
 	Blocking blocking;
 	static constexpr float BLOCKED_GAIN = 0.8f, BLOCKED_HF = 0.85f; // fully blocked: -14 dB, dull
+	static constexpr float BEHIND_GAIN = 0.3f, BEHIND_HF = 0.55f; // right behind: -3 dB, the highs down
 	static constexpr size_t BLOCKING_PER_FRAME = 24;
 
+	// how far behind the listener a place is: 0 ahead or beside .. 1 right behind (flat; a
+	// place within a few metres counts less: heard all round)
+	float behind(const Vector3& pos) const {
+		Vector3 d = pos - listenerPosition;
+		d.y = 0.0f;
+		const float l = std::sqrt(d.sqlen3());
+		if (l < 1e-3f)
+			return 0.0f;
+		const float c = (d.x * listenerForward.x + d.z * listenerForward.z) / l;
+		return std::clamp(-c, 0.0f, 1.0f) * std::clamp((l - 3.0f) / 12.0f, 0.0f, 1.0f);
+	}
 	void applyPlaced(ALuint src) {
 		const Placed& p = placed[src];
 		const float b = p.world ? p.blocked : 0.0f;
-		alSourcef(src, AL_GAIN, p.gain * (1.0f - BLOCKED_GAIN * b));
-		setLowpass(src, p.hf * (1.0f - BLOCKED_HF * b));
+		// with 3D sound, what is behind is a little quieter and duller, as the ears hear it (the
+		// more so the further round), so that turning away fades a sound rather than only moving it
+		const float back = p.world && sound3D ? behind(p.pos) : 0.0f;
+		alSourcef(src, AL_GAIN, p.gain * (1.0f - BLOCKED_GAIN * b) * (1.0f - BEHIND_GAIN * back));
+		setLowpass(src, p.hf * (1.0f - BLOCKED_HF * b) * (1.0f - BEHIND_HF * back));
 	}
 	// a source placed in the world at pos (fresh: a sound starting: its blocking now, not eased in)
 	void placeWorld(ALuint src, const Vector3& pos, float gain, float hf, bool fresh) {
@@ -380,6 +397,7 @@ struct OALSoundPlayer : SoundPlayer {
 				name ? ", " : "", name ? name : "");
 		}
 		hrtfApplied = hrtf;
+		sound3D = g_settings.value("sound3D", true);
 		const bool reverb = g_settings.value("soundReverb", false);
 		if (reverb != reverbOn) {
 			reverbOn = reverb;
@@ -849,6 +867,9 @@ struct OALSoundPlayer : SoundPlayer {
 		float orient[6] = { at.x, at.y, -at.z, 0.0f, 1.0f, 0.0f };
 		alListenerfv(AL_ORIENTATION, orient);
 		listenerPosition = pos;
+		Vector3 f(at.x, 0.0f, at.z);
+		if (f.sqlen3() > 1e-6f)
+			listenerForward = f.normal();
 	}
 
 	void playMusicImp(const std::string& filePath) {

@@ -69,6 +69,29 @@ float Smoothstep(float a, float b, float x)
 
 double NowSeconds() { return SDL_GetTicks() / 1000.0; }
 
+// the switch (Options > Sound > Ambience) a loop slot's sounds belong to, its volume beside it
+const char* SlotGroup(int slot)
+{
+	if (slot < SLOT_FALLS) return "ambienceWind";
+	if (slot < SLOT_RAPIDS) return "ambienceWaterfalls";
+	if (slot < SLOT_FOREST) return "ambienceWater"; // (the rapids, the sea, the lake, the river)
+	if (slot < SLOT_SAND) return "ambienceWildlife";
+	if (slot < SLOT_RAIN_LIGHT) return "ambienceWind"; // (blown sand)
+	if (slot < SLOT_SETTLEMENT) return "ambienceRain";
+	if (slot < SLOT_OPEN_SEA) return "ambienceSettlements";
+	if (slot < SLOT_FIRE) return "ambienceWater";
+	if (slot < SLOT_SKYLARKS) return "ambienceFire";
+	if (slot < SLOT_SEA_STORM) return "ambienceWildlife"; // (skylarks, frogs)
+	if (slot < SLOT_IDLE) return "ambienceWater";
+	return "ambienceSettlements"; // (the buildings' own sounds)
+}
+// every ambience loop set through here: times its group's own volume
+void SetLoop(SoundPlayer* sp, int slot, const std::string& file, SoundPlayer::AmbientVoice v)
+{
+	v.gain *= AmbienceVolume(SlotGroup(slot));
+	sp->setAmbientLoop(slot, file, v);
+}
+
 // A layer of looping sounds: its files, played in two slots that cross-fade from one file to
 // another every half minute or so, so that a loop of a few seconds never repeats audibly
 struct LoopLayer {
@@ -95,8 +118,8 @@ struct LoopLayer {
 		if (gain < 0.004f) {
 			gain = target < 0.004f ? 0.0f : gain;
 			v.gain = 0.0f;
-			sp->setAmbientLoop(slot, "", v);
-			sp->setAmbientLoop(slot + 1, "", v);
+			SetLoop(sp, slot, "", v);
+			SetLoop(sp, slot + 1, "", v);
 			nextSwap = 0.0;
 			return;
 		}
@@ -120,14 +143,14 @@ struct LoopLayer {
 		for (int k = 0; k < 2; k++) {
 			SoundPlayer::AmbientVoice vk = v;
 			vk.gain = g[k];
-			sp->setAmbientLoop(slot + k, g[k] > 0.002f ? files[file[k]] : std::string(), vk);
+			SetLoop(sp, slot + k, g[k] > 0.002f ? files[file[k]] : std::string(), vk);
 		}
 	}
 	void stop(SoundPlayer* sp) {
 		gain = 0.0f;
 		SoundPlayer::AmbientVoice v;
-		sp->setAmbientLoop(slot, "", v);
-		sp->setAmbientLoop(slot + 1, "", v);
+		SetLoop(sp, slot, "", v);
+		SetLoop(sp, slot + 1, "", v);
 		nextSwap = 0.0;
 	}
 };
@@ -150,6 +173,11 @@ std::vector<Thunder> g_thunder;
 double g_nextRumble = 0.0;
 Vector3 g_focus;      // the ground the camera looks at
 Vector3 g_ear;        // the listener (the camera)
+// where the world is heard round: the ground under the camera, leaning a third of the way to the
+// focus (at most 120 m). Not the focus itself: turning the camera swings the focus round a wide
+// circle, and what was heard behind would stop at once; round the camera, turning only turns
+// where each sound comes from
+Vector3 g_hearAt;
 bool g_focusKnown = false;
 const Terrain* g_terrain = nullptr; // (this frame's map)
 double g_lastUpdate = 0.0;
@@ -277,7 +305,7 @@ void UpdateWind(SoundPlayer* sp, Client* client, float dt, float zoomOut)
 	loud *= 1.0f + gustSwell * std::clamp(g_wind.gust - 1.0f, -0.5f, 1.0f);
 	// near the ground: calmer in a wood's or a hill's lee, harder on a crest (less so from high up),
 	// and more of it the higher the camera is
-	const float shelter = std::clamp(g_windShelter.at(g_focus.x, g_focus.z), 0.25f, 1.35f);
+	const float shelter = std::clamp(g_windShelter.at(g_hearAt.x, g_hearAt.z), 0.25f, 1.35f);
 	const float local = shelter + (1.0f - shelter) * 0.6f * zoomOut;
 	loud *= (0.45f + 0.55f * local) * (1.0f + 0.3f * zoomOut);
 	// snow and fog muffle it
@@ -352,7 +380,7 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 		const float low = 2.0f / (1.0f + d / 3000.0f);
 		const int variant = (int)Random(1.0f, 3.999f);
 		auto play = [&](const std::string& f, float g, float lp) {
-			SoundPlayer::AmbientVoice v = FromDirection(t.dir, g, lp);
+			SoundPlayer::AmbientVoice v = FromDirection(t.dir, g * AmbienceVolume("ambienceThunder"), lp);
 			v.pitch = pitch;
 			sp->playAmbientSound(f, v);
 		};
@@ -451,10 +479,10 @@ void UpdateWaterfalls(SoundPlayer* sp, float dt)
 			v.pitch = std::clamp(1.06f - 0.05f * std::max(p, 0.1f), 0.86f, 1.06f);
 		}
 		v.gain = 2.0f * f.roar;
-		sp->setAmbientLoop(SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + (size >= 2.5f ? "waterfall_heavy.wav" : size >= 1.5f ? "waterfall_big.wav" : spot % 2 ? "waterfall_mid.wav" : "waterfall_hill.wav") : std::string(), v);
+		SetLoop(sp, SLOT_FALLS + 2 * k, v.gain > 0.0f ? AMBIENT + (size >= 2.5f ? "waterfall_heavy.wav" : size >= 1.5f ? "waterfall_big.wav" : spot % 2 ? "waterfall_mid.wav" : "waterfall_hill.wav") : std::string(), v);
 		v.gain = 2.1f * f.light;
 		v.pitch = std::clamp(v.pitch + 0.06f, 0.9f, 1.15f);
-		sp->setAmbientLoop(SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "rapids.wav" : std::string(), v);
+		SetLoop(sp, SLOT_FALLS + 2 * k + 1, v.gain > 0.0f ? AMBIENT + "rapids.wav" : std::string(), v);
 	}
 }
 
@@ -554,7 +582,7 @@ void SurveyAround(Client* client, const MapRegions* regions, float zoomOut)
 			if (ox * ox + oz * oz > 1.0f)
 				continue;
 			Sample& s = grid[j][i];
-			s.pos = Vector3(g_focus.x + ox * sv.radius, 0.0f, g_focus.z + oz * sv.radius);
+			s.pos = Vector3(g_hearAt.x + ox * sv.radius, 0.0f, g_hearAt.z + oz * sv.radius);
 			int tx, tz;
 			const Terrain::Tile* tile = TileAt(terrain, s.pos.x, s.pos.z, &tx, &tz);
 			if (!tile)
@@ -640,7 +668,7 @@ void SurveyAround(Client* client, const MapRegions* regions, float zoomOut)
 			sv.centre[b] = Vector3((float)(x[b] / sum[b]), (float)(y[b] / sum[b]), (float)(z[b] / sum[b]));
 		}
 		else
-			sv.centre[b] = g_focus;
+			sv.centre[b] = g_survey.ready ? g_survey.centre[b] : g_hearAt; // (none: where it was, as it fades)
 		sv.share[b] = (float)sum[b] / n;
 	}
 	sv.share[BED_SEA_SHORE] = std::min(1.0f, (float)seaShore / (N * 0.35f));
@@ -652,11 +680,23 @@ void SurveyAround(Client* client, const MapRegions* regions, float zoomOut)
 	g_survey = sv;
 }
 
+// where each bed is heard from: its samples' middle, glided to as the survey moves (a second or
+// so: walking or turning never makes a bed jump across)
+Vector3 g_bedAt[BED_COUNT];
+bool g_bedAtSet = false;
+void GlideBeds(float dt)
+{
+	const float k = g_bedAtSet ? std::min(1.0f, dt / 1.2f) : 1.0f;
+	for (int b = 0; b < BED_COUNT; b++)
+		g_bedAt[b] = g_bedAt[b] + (g_survey.centre[b] - g_bedAt[b]) * k;
+	g_bedAtSet = true;
+}
+
 // a bed's voice at its samples' middle, lifted off the ground; heard over the hearing radius
 SoundPlayer::AmbientVoice BedVoice(int bed, float lowpass)
 {
 	SoundPlayer::AmbientVoice v;
-	v.pos = g_survey.centre[bed] + Vector3(0.0f, 3.0f, 0.0f);
+	v.pos = g_bedAt[bed] + Vector3(0.0f, 3.0f, 0.0f);
 	// not right under the ear: a bed all round comes from its middle, at least a little way off
 	v.refDist = std::max(20.0f, g_survey.radius * 0.45f);
 	v.rolloff = 0.6f;
@@ -737,7 +777,7 @@ template<int COUNT> struct PointVoices {
 			a.gain = v.gain;
 			a.pitch = v.pitch;
 			a.lowpass = lowpass;
-			sp->setAmbientLoop(slot0 + k, v.gain > 0.0f ? v.file : std::string(), a);
+			SetLoop(sp, slot0 + k, v.gain > 0.0f ? v.file : std::string(), a);
 		}
 	}
 	int heard() const {
@@ -749,7 +789,7 @@ template<int COUNT> struct PointVoices {
 	void stop(SoundPlayer* sp) {
 		for (int k = 0; k < COUNT; k++) {
 			voices[k] = Voice();
-			sp->setAmbientLoop(slot0 + k, std::string(), SoundPlayer::AmbientVoice());
+			SetLoop(sp, slot0 + k, std::string(), SoundPlayer::AmbientVoice());
 		}
 	}
 };
@@ -858,7 +898,7 @@ void ScanObjects(Client* client)
 			continue;
 		}
 		if (bp->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
-			const Vector3 f = o->position - g_focus;
+			const Vector3 f = o->position - g_hearAt;
 			if (f.x * f.x + f.z * f.z < settleR * settleR) {
 				sc.buildings++;
 				bsum = bsum + o->position;
@@ -911,7 +951,7 @@ bool FightNear(const Client* client, const GameChronicle* chronicle)
 	for (const GameChronicle::Event& e : chronicle->events) {
 		if (!e.fight() || e.endTime < now - 3.0f)
 			continue;
-		const Vector3 d = e.lastPosition - g_focus;
+		const Vector3 d = e.lastPosition - g_hearAt;
 		if (d.x * d.x + d.z * d.z < (g_survey.radius + 150.0f) * (g_survey.radius + 150.0f))
 			return true;
 	}
@@ -932,7 +972,11 @@ void PlayAt(SoundPlayer* sp, const std::string& file, const Vector3& at, float g
 	v.pos = at;
 	v.refDist = refDist;
 	v.rolloff = 1.0f;
-	v.gain = gain;
+	// its group's own volume, by what it is
+	auto has = [&](const char* n) { return file.find(n) != std::string::npos; };
+	const char* group = has("wave_crash") ? "ambienceWater" : has("fire_crackle") || has("Burning\\") ? "ambienceFire"
+		: has("sheep") || has("Peasants\\") || has("bell") ? "ambienceSettlements" : "ambienceWildlife";
+	v.gain = gain * AmbienceVolume(group);
 	v.lowpass = lowpass;
 	v.pitch = Random(0.94f, 1.06f);
 	if (!g_settings.value("sound3D", true))
@@ -997,6 +1041,8 @@ void UpdateWorld(SoundPlayer* sp, Client* client, const GameChronicle* chronicle
 		g_idleCache.clear(); // (a new map: perhaps another game set)
 	}
 	const Survey& sv = g_survey;
+	if (sv.ready)
+		GlideBeds(dt);
 	// snow and fog muffle everything a little (as the wind)
 	const float muffle = env.active ? std::clamp(1.0f - 0.35f * env.snowShown - 0.2f * env.fog, 0.35f, 1.0f) : 1.0f;
 	const float daylight = env.active ? env.sun.daylight : 1.0f;
@@ -1314,6 +1360,11 @@ bool AmbienceOn(const char* key)
 	return g_renderSettings.ambienceVolume > 0.0f && g_settings.value(key, true);
 }
 
+float AmbienceVolume(const char* key)
+{
+	return std::clamp(g_settings.value(std::string(key) + "Volume", 1.0f), 0.0f, 2.0f);
+}
+
 void AmbientThunder(const Vector3& strike)
 {
 	if (!AmbienceOn("ambienceThunder") || !g_focusKnown)
@@ -1416,6 +1467,15 @@ void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle)
 	}
 	g_focus = FocusPoint(client);
 	g_focusKnown = true;
+	{
+		const Vector3 under(g_ear.x, client->terrain->getHeight(g_ear.x, g_ear.z), g_ear.z);
+		Vector3 lean = g_focus - under;
+		lean.y = 0.0f;
+		const float l = std::sqrt(lean.sqlen3());
+		const float by = std::min(l / 3.0f, 120.0f);
+		g_hearAt = l > 1e-3f ? under + lean * (by / l) : under;
+		g_hearAt.y = client->terrain->getHeight(g_hearAt.x, g_hearAt.z);
+	}
 	// 0 close to the ground .. 1 high above it
 	const float height = g_ear.y - client->terrain->getHeight(g_ear.x, g_ear.z);
 	const float zoomOut = Smoothstep(25.0f, 220.0f, height);

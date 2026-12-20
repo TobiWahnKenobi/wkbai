@@ -1118,9 +1118,7 @@ struct FrontEnd::Impl {
 		lua.set_function("getOptions", [this](const std::string& page) {
 			sol::table list = lua.create_table();
 			int i = 1;
-			for (const MenuOption& o : GetMenuOptions()) {
-				if (o.page != page)
-					continue;
+			auto describe = [this](const MenuOption& o) {
 				sol::table t = lua.create_table();
 				t["id"] = o.id;
 				t["label"] = o.label;
@@ -1135,6 +1133,16 @@ struct FrontEnd::Impl {
 				t["format"] = o.format;
 				t["needsRestart"] = o.needsRestart;
 				t["choices"] = sol::as_table(o.getChoices ? o.getChoices() : o.choices);
+				return t;
+			};
+			for (const MenuOption& o : GetMenuOptions()) {
+				if (o.page != page || o.inRow)
+					continue;
+				sol::table t = describe(o);
+				// a slider drawn in this option's row, to the right of its control
+				if (!o.beside.empty())
+					if (const MenuOption* b = FindMenuOption(o.beside))
+						t["beside"] = describe(*b);
 				list[i++] = t;
 			}
 			return list;

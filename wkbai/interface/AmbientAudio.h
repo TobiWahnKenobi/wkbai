@@ -27,6 +27,9 @@ void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle);
 void AmbientThunder(const Vector3& strike);
 // whether one of the ambience's sounds is on (its options switch; the volume not counted)
 bool AmbienceOn(const char* key);
+// one of those groups' own volume (setting key + "Volume": 0..2, 1 by default), times the
+// ambience volume as all are
+float AmbienceVolume(const char* key);
 
 // The F2 debugger's ambience tests (ClientInterface): what plays now, a few lines (the test runs'
 // AMBIENCE lines); thunder from that far off ahead of the camera (no strike, no flash); one of the

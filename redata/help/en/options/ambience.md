@@ -1,6 +1,6 @@
 ---
 title: Ambience
-ids: [ui/frontend/options/ambience, option/ambienceVolume#ambience-volume, option/ambienceWind#wind, option/ambienceThunder#thunder, option/ambienceWaterfalls#waterfalls, option/ambienceWater#sea-lakes-and-rivers, option/ambienceRain#rain, option/ambienceWildlife#birds-and-insects, option/ambienceFire#wildfires, option/ambienceSettlements#buildings-and-villages]
+ids: [ui/frontend/options/ambience, option/ambienceVolume#ambience-volume, option/ambienceWind#wind, option/ambienceThunder#thunder, option/ambienceWaterfalls#waterfalls, option/ambienceWater#sea-lakes-and-rivers, option/ambienceRain#rain, option/ambienceWildlife#birds-and-insects, option/ambienceFire#wildfires, option/ambienceSettlements#buildings-and-villages, option/ambienceWindVolume#volume-of-each-sound, option/ambienceThunderVolume#volume-of-each-sound, option/ambienceWaterfallsVolume#volume-of-each-sound, option/ambienceWaterVolume#volume-of-each-sound, option/ambienceRainVolume#volume-of-each-sound, option/ambienceWildlifeVolume#volume-of-each-sound, option/ambienceFireVolume#volume-of-each-sound, option/ambienceSettlementsVolume#volume-of-each-sound]
 order: 41
 ---
 
@@ -8,11 +8,15 @@ order: 41
 
 The sounds of the world around the camera: the wind and the weather, the water, the land's birds and insects, fires and villages. Each can be switched off on its own, for a quieter game. The page sits under the Sound tab, next to General.
 
-What you hear is what lies around the place the camera looks at, and where it lies: a coast on the left is heard on the left. Sounds behind a hill or a mountain are quieter and muffled, as they would be outdoors; this holds for every sound in the world, the units' and the buildings' too. Snow and fog muffle the world a little.
+What you hear is what lies around the camera, a little more of what lies ahead, and where it lies: a coast on the left is heard on the left. Turning the camera turns the sounds round you rather than switching them on and off; with 3D Sound on, what is behind you is a little quieter and duller, so a coast fades as you turn away from it. Sounds behind a hill or a mountain are quieter and muffled, as they would be outdoors; this holds for every sound in the world, the units' and the buildings' too. Snow and fog muffle the world a little.
 
 ## Ambience volume
 
-How loud the ambience is, 0 to 100 %, default 80 %. It has its own volume, apart from the effects. At 0 % there is no ambience at all, and the switches below are greyed out. Applied when you press OK.
+How loud the ambience is, 0 to 100 %, default 25 %. It has its own volume, apart from the effects. At 0 % there is no ambience at all, and the switches below are greyed out. Applied when you press OK.
+
+## Volume of each sound
+
+Beside each switch below is a slider: that sound's own volume, 0 to 200 %, default 100 %, on top of the Ambience volume. Turn the waves up and the birds down, say, to your liking. Greyed out while its sound is switched off. It changes at once as you drag it.
 
 ## Wind
 

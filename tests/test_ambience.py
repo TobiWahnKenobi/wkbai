@@ -151,6 +151,26 @@ class Ambience(unittest.TestCase):
             missing = [l for l in out.splitlines() if (l.startswith('Sound: ') and l.endswith(' not found')) or l.startswith('WARNING: Sound')]
             self.assertFalse(missing, missing)
 
+    def test_turning(self):
+        # the same place on Tribes Unite's coast looked at from the camera facing one way, then the
+        # other: what is heard round the camera hardly changes (the survey round the camera, not
+        # round where it looks; turning turns the sounds, it does not switch them on and off)
+        shares = []
+        for yaw in (0.0, 3.1416):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = run(tmp, {'dayNight': 1, 'seasons': 1, 'wind': 1, 'windStrength': 3},
+                          [['hour', 11.0], ['weather', 0]],
+                          warmup=600, level='6 Player Tribes Unite.lvl',
+                          camera=[325, 60, 690, -0.6, yaw])
+                surveys = re.findall(r'AMBIENCE survey r \d+ m \(regions \w+;[^)]*\):([^;]*);', out)
+                self.assertTrue(surveys, 'no survey lines\n' + out[-2000:])
+                got = dict((k.strip(), float(v)) for k, v in re.findall(r'([a-z ]+?) (\d+\.\d+)', surveys[-1]))
+                print(f'  facing {yaw:.1f}:', surveys[-1].strip())
+                shares.append(got)
+        for bed in ('sea shore', 'open sea', 'fields', 'forest'):
+            a, b = shares[0].get(bed, 0.0), shares[1].get(bed, 0.0)
+            self.assertLess(abs(a - b), 0.25, f'{bed}: {a:.2f} facing one way, {b:.2f} the other')
+
     def test_rain(self):
         # rain on Tribes Unite's coast by day: the rain heard; no insects in any rain, some birds in
         # light rain, none in heavy rain

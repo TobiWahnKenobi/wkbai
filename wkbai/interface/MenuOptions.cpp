@@ -582,9 +582,22 @@ namespace {
 		// Ambience (wkbai's own, interface/AmbientAudio.cpp): its volume, and each of its sounds on
 		// or off on its own (a quieter world for those who like it so); greyed out at volume 0
 		list.push_back(slider("ambienceVolume", "ambience", "Ambience volume", rs.ambienceVolume, 0.0f, 1.0f, "%.0f%%"));
+		// beside each switch its own volume (key + "Volume", 0..200 %, 100 % by default: times the
+		// ambience volume; AmbientAudio.cpp AmbienceVolume), greyed out with the switch off
 		auto ambienceToggle = [&](const char* key, const char* label) {
 			settingToggle(key, "ambience", label, true);
 			list.back().enabled = []() { return g_renderSettings.ambienceVolume > 0.0f; };
+			const std::string k = key, vk = k + "Volume";
+			list.back().beside = vk;
+			MenuOption o;
+			o.id = vk; o.page = "ambience"; o.label = std::string(label) + " volume";
+			o.type = MenuOption::SLIDER;
+			o.min = 0.0f; o.max = 2.0f; o.format = "%.0f%%";
+			o.inRow = true;
+			o.get = [vk]() { return std::clamp(g_settings.value(vk, 1.0f), 0.0f, 2.0f); };
+			o.set = [vk](float v) { g_settings[vk] = std::clamp(v, 0.0f, 2.0f); };
+			o.enabled = [k]() { return g_renderSettings.ambienceVolume > 0.0f && g_settings.value(k, true); };
+			list.push_back(o);
 		};
 		ambienceToggle("ambienceWind", "Wind");
 		ambienceToggle("ambienceThunder", "Thunder");

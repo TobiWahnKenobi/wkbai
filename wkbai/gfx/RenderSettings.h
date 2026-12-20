@@ -288,7 +288,7 @@ struct RenderSettings {
 	float musicVolume = 1.0f, effectsVolume = 1.0f;
 	// the ambience (interface/AmbientAudio.cpp: wind, thunder, waterfalls, ...), its own volume;
 	// each of its sounds switched on or off in g_settings ("ambienceWind", ...)
-	float ambienceVolume = 0.8f;
+	float ambienceVolume = 0.25f;
 
 	bool showFps = false;            // FPS counter in the top-left corner
 
