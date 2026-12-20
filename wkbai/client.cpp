@@ -1563,13 +1563,40 @@ void Client::tick()
 	}
 }
 
+bool Client::HostModPathOk(const std::string& path) {
+	std::string rel = path;
+	std::replace(rel.begin(), rel.end(), '\\', '/');
+	if (rel.empty() || rel.size() > 1024 || rel.find("..") != std::string::npos)
+		return false;
+	// (each part a name Windows takes as a file's: FileNameOk)
+	size_t from = 0;
+	while (from <= rel.size()) {
+		const size_t to = std::min(rel.find('/', from), rel.size());
+		if (!FileNameOk(rel.substr(from, to - from)))
+			return false;
+		from = to + 1;
+	}
+	return true;
+}
+
 void Client::writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data) {
 	// under HostMods\<mod index>\, with its timestamp; never outside it
 	std::string rel = path;
 	std::replace(rel.begin(), rel.end(), '\\', '/');
-	if (rel.find("..") != std::string::npos || rel.empty() || rel[0] == '/' || rel.find(':') != std::string::npos
-		|| index.empty() || index.find_first_not_of("0123456789") != std::string::npos)
+	if (!HostModPathOk(rel) || index.empty() || index.size() > 10 || index.find_first_not_of("0123456789") != std::string::npos) {
+		if (!hostModNamesBad)
+			printf("Client: a host's mod file left out: its name is not one a mod's file may have (the log says so once)\n");
+		hostModNamesBad = true;
 		return;
+	}
+	// (each file a write and a folder perhaps: a relay sending a million files of a byte each)
+	if (hostModFiles >= MAX_HOST_MOD_FILES) {
+		if (hostModFiles == MAX_HOST_MOD_FILES)
+			printf("Client: the host's mod files past %u left out\n", MAX_HOST_MOD_FILES);
+		hostModFiles = MAX_HOST_MOD_FILES + 1;
+		return;
+	}
+	hostModFiles++;
 	// (4 GB in all, the most a relay keeps of a host's mods (maxModMB): no more of a host, or a
 	// relay anyone may run, filling this computer's disk)
 	if (hostModBytes + data.size() > (4096ull << 20)) {
@@ -1596,12 +1623,16 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	relayAnswered = false;
 	relayLink = serverLink;
 	hostModBytes = 0;
+	hostModFiles = 0;
+	hostModNamesBad = false;
 	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
 
 void Client::sendLobbyHello(const std::string& name, const std::string& password) {
 	relayLink = nullptr;
 	hostModBytes = 0;
+	hostModFiles = 0;
+	hostModNamesBad = false;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
 	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));
 	if (!password.empty())

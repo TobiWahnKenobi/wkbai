@@ -136,6 +136,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	std::string relayModSession;
 	// one of the host's mod files, under HostMods\<index>\ (from the host or the relay)
 	void writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data);
+	// a path of a host's mod file as it may be written: folders and a name, each one Windows takes
+	// as a file's (no device as CON or COM1, nothing it refuses or drops: writeHostModFile)
+	static bool HostModPathOk(const std::string& path);
+	static constexpr uint32_t MAX_HOST_MOD_FILES = 100000;
+	uint32_t hostModFiles = 0; // (written under HostMods this session)
+	bool hostModNamesBad = false; // (one left out for its name: logged once)
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;
 	// the link to the relay (sendRelayHello; none on a host's): until the game starts on this
