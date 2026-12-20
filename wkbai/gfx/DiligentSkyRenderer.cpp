@@ -386,7 +386,7 @@ float DensityRegions(float2 xz, float footprint)
 static float cRegion = 1;
 // and the 2D fields' offset there (CloudWarp; its light steps reuse it, the noise is broad)
 static float2 cWarp = 0;
-// and how far off the view's step is (0 within 1000 units, 1 from 4000): the cumulus' edges by
+// and how far off the view's step is (0 within 600 units, 1 from 2500): the cumulus' edges by
 // distance. Near, soft (modernization's erosion, no firm edge: close up the firm one cut hard white
 // outlines and flecks); far, firm (8187cc4's deeper erosion and its sharp outline: a soft edge
 // kilometres off blurred the clouds into grey blobs). The user, 2026-12-20: "the more outlinish
@@ -757,7 +757,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// green towards the twilight's cyan, the user's play test 18 of 17.9, 2026-12-15: "Why are
 	// the cumulonimbus green?", "Or extremely blue?")
 	const float clearSky = 1 - saturate(max(max(cWeather.y * 1.5, (cShape.x - 0.6) / 0.3), AirInfo.x != 0 ? AirInfo.z * 2 : 0));
-	const float away = SkyRight.w != 0 && FogSun.w > 0 ? duskK * smoothstep(0.62, 0.25, towardSun) * clearSky : 0; // (the half of the sky away from it)
+	// (the pink and violet only while the sun is low, within about 6 degrees: duskK, for the gold of
+	// the golden hour, is still half at 17 degrees, and at 07:36 in spring, the sun 10-15 degrees up,
+	// the clouds opposite it had gone pink-lilac, which real ones are only around sunrise and
+	// sunset: by then they are warm white; the user, 2026-12-20)
+	const float pinkK = duskK * smoothstep(0.12, 0.03, sun.y);
+	const float away = SkyRight.w != 0 && FogSun.w > 0 ? pinkK * smoothstep(0.62, 0.25, towardSun) * clearSky : 0; // (the half of the sky away from it)
 	float3 awaySky = 1;
 	float3 sunTintAway = sunTint;
 	if (away > 0) {
@@ -796,7 +801,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		float footprint = t * 0.0035 * pixelScale;
 		cRegion = 1;
 		cWarp = 0;
-		cFar = smoothstep(1000, 4000, t);
+		cFar = smoothstep(600, 2500, t);
 		if (SkyStarY.w >= 1) {
 			CloudAt(p.xz);
 			cRegion = DensityRegions(p.xz, footprint);
@@ -971,8 +976,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
 		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * 0.8);
 		float3 s = ((sunTintAway * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
-		// (at dawn and dusk no green: green at most a little over the mean of red and blue)
-		s.g = min(s.g, lerp(s.g, 0.56 * (s.r + s.b), duskK));
+		// (at dawn and dusk no green: green at most the mean of red and blue. It was 0.56, a little
+		// over: with the pink gone after sunrise the warm sun and the blue sky light summed to a
+		// faint mint on the clouds opposite the sun, 2026-12-20)
+		s.g = min(s.g, lerp(s.g, 0.5 * (s.r + s.b), duskK));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
