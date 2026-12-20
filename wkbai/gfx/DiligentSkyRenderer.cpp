@@ -678,8 +678,14 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 }
 
 // skyThere: the physical sky's colour along the view (PS_Clouds; 0 without it)
+// (linear lighting: the dawn and dusk rims' light, kept apart from the clouds' own (PS_Clouds adds it
+// in linear light): added to it, the rims' light over a cover of a few percent became a bright
+// colour under that cover, which the conversion to linear light raised to the power 2.2, a wide peach
+// halo with a hard edge round every gap in a cloudy dusk sky)
+static float3 cRim = 0;
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 {
+	cRim = 0;
 	// (during a front the layer between both weathers' lowest base and highest top)
 	float base = CloudShape.z, top = CloudShape.z + CloudShape.w;
 	if (CloudFront.w > 0) {
@@ -1063,7 +1069,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
 		rim = rim / (1 + rim);
-		light += gold * (rim * duskSun * cWeather.w);
+		if (LinearLight())
+			cRim = gold * (rim * duskSun * cWeather.w);
+		else
+			light += gold * (rim * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
@@ -1096,6 +1105,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
+	cRim *= fade;
 	float trans = lerp(1, T, fade) * (1 - far);
 	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
 	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
@@ -1110,6 +1120,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float gap = max(1 - airT, 0.85) * AirInfo.z;
 		const float cov = 1 - trans;
 		rgb = rgb * airT + haze * ((1 - airT) * cov + gap * (1 - cov));
+		cRim *= airT;
 		trans *= 1 - gap;
 	}
 	return float4(rgb, trans);
@@ -2015,7 +2026,12 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
 	// (linear lighting: into tClouds in linear light, laid over the sky there, PS)
-	return LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
+	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
+	// (the rims added as in the display values over a sky and cloud of about 0.3 there: what they add
+	// there in linear light, bounded and none without them)
+	if (LinearLight())
+		c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
+	return c;
 }
 )---";
 
