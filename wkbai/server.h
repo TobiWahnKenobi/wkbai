@@ -267,6 +267,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// save with saveOriginalFormat (or the setting "saveFormat": "original"), in the original's
 	// format, with the side files
 	bool saveGame(const char* filename);
+	// the same save as wkbai's file (never the original's format: its side files), into `out`, not
+	// on the disk (a lockstep host's snapshot for a joining guest: no wait for the disk while the
+	// game is held)
+	bool saveGameToMemory(std::string& out);
+	bool saveGameTo(const char* filename, std::string* memory); // (the two above)
 	bool saveOriginalFormat = false;
 	// a save game's parts as loadSaveGame applies them: from a wkbai save file's sections, or an
 	// original-format file and its side files (ServerSave.cpp)

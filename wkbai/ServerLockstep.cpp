@@ -385,15 +385,9 @@ int Server::lockstepSnapshot(uint32_t peerId, nlohmann::json& mine, std::string&
 		}
 		return 0;
 	}
-	const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
-	std::error_code ec;
-	std::filesystem::create_directories(dir, ec);
-	const std::filesystem::path file = dir / "join.sav";
-	if (!saveGame(PathToUtf8(file).c_str()))
-		return 0;
-	std::ifstream in(file, std::ios::binary);
-	snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-	if (snapshot.empty())
+	// (in memory: no wait for the disk while every peer is held, and all of the game whatever the
+	// "saveFormat" setting, whose original format would leave the AI and the rest in side files)
+	if (!saveGameToMemory(snapshot) || snapshot.empty())
 		return 0;
 	ln.snapshotAt = ln.step;
 	mine["snapshot"] = true;
@@ -881,9 +875,11 @@ void Server::lockstepHostNetwork()
 				}
 			}
 		}
-		// a guest that says nothing for 20 seconds is gone (the transport then reports it: removeClient)
-		if (p.begun && now - p.heardAt > (p.ready ? 20000u : 180000u) && !p.gone) {
-			printf("LOCKSTEP host: guest %u says nothing for %d s: disconnected\n", p.id, p.ready ? 20 : 180);
+		// a guest that says nothing for 15 seconds is gone (the transport then reports it: removeClient).
+		// (Before ENet's own timeout of 20 s (EnetTransport: enet_peer_timeout) drops it: at 20 s the
+		// two raced, a frozen guest's link dropped as lost as often as let go as silent)
+		if (p.begun && now - p.heardAt > (p.ready ? 15000u : 180000u) && !p.gone) {
+			printf("LOCKSTEP host: guest %u says nothing for %d s: disconnected\n", p.id, p.ready ? 15 : 180);
 			p.link->disconnect(false);
 			p.heardAt = now;
 		}
@@ -912,7 +908,7 @@ void Server::lockstepGuestNetwork()
 		ln.hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
 	}
 	// with no turn to play (the host waits for another guest, or pauses) it says how far it is
-	// every second anyway: the host lets a guest that says nothing for 20 s go
+	// every second anyway: the host lets a guest that says nothing for 15 s go
 	if (ln.started && !ln.stopped && Ticks() - ln.reportedAt >= 1000) {
 		std::string packet = Head(NETSRVMSG_LOCKSTEP, 'A');
 		PutU32(packet, ln.step);
