@@ -201,6 +201,25 @@ class Ambience(unittest.TestCase):
             missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
             self.assertFalse(missing, missing)
 
+    def test_output_device(self):
+        # the sound output (SoundPlayer.cpp): an output set that is not there (headphones
+        # unplugged since) plays on the system's default, which is followed
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run(tmp, {'dayNight': 1}, settings={'soundDevice': 'No such output'}, warmup=100)
+            m = re.search(r'Sound: output (.*)', out)
+            self.assertIsNotNone(m, 'no Sound: output line\n' + out[-1500:])
+            print('  ' + m.group(0))
+            self.assertIn("the system's default, followed", m.group(1))
+            # one chosen (another than the default, where there is one): played on it
+            there = re.findall(r'Sound: an output there: (.*)', out)
+            others = [n for n in there if not m.group(1).startswith(n + ' (')]
+            if not others:
+                return
+            out = run(tmp, {'dayNight': 1}, settings={'soundDevice': others[0]}, warmup=100)
+            m = re.search(r'Sound: output (.*)', out)
+            print('  ' + m.group(0))
+            self.assertEqual(m.group(1), others[0])
+
     def test_waterfall(self):
         # Tribes Unite's big fall (drawn only with the enhanced graphics): heard at its foot, in the
         # open: above the ground and the pool, not up at the lip

@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <cmath>
 #include <tuple>
+#include <memory>
+#include <SDL3/SDL_timer.h>
 
 namespace {
 	MenuOption toggle(std::string id, std::string page, std::string label, bool& value)
@@ -515,6 +517,59 @@ namespace {
 		}
 		list.push_back(slider("musicVolume", "sound", "Music volume", rs.musicVolume, 0.0f, 1.0f, "%.0f%%"));
 		list.push_back(slider("effectsVolume", "sound", "Effects volume", rs.effectsVolume, 0.0f, 1.0f, "%.0f%%"));
+		{
+			// the output (SoundPlayer.cpp followOutput): the system's default, followed when it
+			// changes (headphones plugged in), or one of the outputs there are, kept while it is
+			// there (back on the default when it goes). The list asked for again every 2 s while
+			// the page shows (a device plugged in appears), the one set kept in it while it is gone
+			struct Outputs {
+				std::vector<std::string> names; // "" first: the default
+				uint64_t at = 0;
+			};
+			auto outputs = std::make_shared<Outputs>();
+			auto current = [outputs]() -> const std::vector<std::string>& {
+				const uint64_t now = SDL_GetTicks();
+				if (outputs->names.empty() || now - outputs->at > 2000) {
+					outputs->at = now;
+					outputs->names = { std::string() };
+					for (auto& n : SoundPlayer::getSoundPlayer()->outputDevices())
+						outputs->names.push_back(n);
+					const std::string set = g_settings.value("soundDevice", std::string());
+					if (!set.empty() && std::find(outputs->names.begin(), outputs->names.end(), set) == outputs->names.end())
+						outputs->names.push_back(set);
+				}
+				return outputs->names;
+			};
+			MenuOption o;
+			o.id = "soundDevice"; o.page = "sound"; o.label = "Output";
+			o.type = MenuOption::CHOICE;
+			o.getChoices = [current]() {
+				std::vector<std::string> labels;
+				const auto there = SoundPlayer::getSoundPlayer()->outputDevices();
+				for (const std::string& n : current()) {
+					if (n.empty()) {
+						labels.push_back("System default");
+						continue;
+					}
+					std::string l = n.rfind("OpenAL Soft on ", 0) == 0 ? n.substr(15) : n;
+					if (std::find(there.begin(), there.end(), n) == there.end())
+						l += " (not connected)";
+					labels.push_back(l);
+				}
+				return labels;
+			};
+			o.get = [current]() {
+				const auto& names = current();
+				const auto it = std::find(names.begin(), names.end(), g_settings.value("soundDevice", std::string()));
+				return it == names.end() ? 0.0f : (float)(it - names.begin());
+			};
+			o.set = [current](float v) {
+				const auto& names = current();
+				const int i = std::clamp((int)v, 0, (int)names.size() - 1);
+				g_settings["soundDevice"] = names[i];
+			};
+			list.push_back(o);
+		}
 		// the original's 3D Sound: off, the sounds of the world play without direction (louder
 		// nearer, as before)
 		settingToggle("sound3D", "sound", "3D Sound", true);

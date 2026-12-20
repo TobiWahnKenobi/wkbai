@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "util/vecmat.h"
 
@@ -34,8 +35,13 @@ struct SoundPlayer {
 	// playSound/playSound3D calls belong to (0: none, set back after them)
 	uint32_t soundOwner = 0;
 	virtual void stopSoundsOf(uint32_t owner) {}
-	// Applies the music and effects volumes of g_renderSettings to what is playing
+	// Applies the music and effects volumes of g_renderSettings to what is playing (and the
+	// "soundDevice" setting: the output switched to it)
 	virtual void applyVolumes() {}
+	// The sound outputs there are now (OpenAL Soft's names, as "soundDevice" holds them; empty
+	// without sound), and the one playing
+	virtual std::vector<std::string> outputDevices() { return {}; }
+	virtual std::string currentOutputDevice() { return {}; }
 	// A looping sound in one of MAX_LOOPS slots, set every frame: that file at that place, its
 	// gain (0 stops it) and pitch: PLAY_LOOPED_SOUND's, times the effects volume (the waterfalls
 	// are the ambience's: setAmbientLoop)

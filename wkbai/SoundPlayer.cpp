@@ -12,6 +12,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include <cassert>
+#include <cstring>
 #include <map>
 #include <string>
 #include <vector>
@@ -41,8 +42,8 @@ struct OALSoundPlayer : SoundPlayer {
 	static constexpr ALCint MONO_SOURCES = 240, STEREO_SOURCES = 16;
 
 	bool initialised = false;
-	ALCdevice* device;
-	ALCcontext* context;
+	ALCdevice* device = nullptr;
+	ALCcontext* context = nullptr;
 
 	std::map<std::string, ALuint> sndBufCache;
 	std::array<ALuint, MAX_SOURCES> sources;
@@ -78,6 +79,85 @@ struct OALSoundPlayer : SoundPlayer {
 	//   world's sounds (send 0); the interface's sounds and the music stay dry
 	LPALCRESETDEVICESOFT alcResetDeviceSOFT_ = nullptr;
 	int hrtfApplied = -1; // (-1: not set yet)
+
+	// The output (setting "soundDevice": an OpenAL Soft device name; empty, the system's default).
+	// The default followed: when the system's default changes (headphones plugged in) or the
+	// device playing goes (unplugged), the device is reopened on the one wanted now, with
+	// alcReopenDeviceSOFT, which keeps the sources, buffers and what is playing. OpenAL Soft says
+	// so with its system events (WASAPI, CoreAudio, PipeWire/PulseAudio; on another thread: only a
+	// flag set there); without them, the device's ALC_CONNECTED looked at now and then.
+	LPALCREOPENDEVICESOFT alcReopenDeviceSOFT_ = nullptr;
+	std::string openedAs = "-"; // the "soundDevice" the device was opened for ("": the default)
+	std::atomic<bool> devicesChanged{ false }, defaultChanged{ false };
+	uint64_t nextConnectedCheck = 0;
+	static void ALC_APIENTRY onSystemEvent(ALCenum eventType, ALCenum deviceType, ALCdevice*, ALCsizei, const ALCchar*, void* user) noexcept {
+		auto* self = (OALSoundPlayer*)user;
+		if (deviceType != ALC_PLAYBACK_DEVICE_SOFT)
+			return;
+		if (eventType == ALC_EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT)
+			self->defaultChanged = true;
+		self->devicesChanged = true;
+	}
+	static std::vector<std::string> listDevices() {
+		std::vector<std::string> names;
+		const bool all = alcIsExtensionPresent(nullptr, "ALC_ENUMERATE_ALL_EXT");
+		const ALCchar* list = alcGetString(nullptr, all ? ALC_ALL_DEVICES_SPECIFIER : ALC_DEVICE_SPECIFIER);
+		for (const ALCchar* p = list; p && *p; p += strlen(p) + 1)
+			names.emplace_back(p);
+		return names;
+	}
+	std::vector<std::string> outputDevices() override { return listDevices(); }
+	std::string currentOutputDevice() override {
+		if (!device)
+			return {};
+		const bool all = alcIsExtensionPresent(nullptr, "ALC_ENUMERATE_ALL_EXT");
+		const ALCchar* name = alcGetString(device, all ? ALC_ALL_DEVICES_SPECIFIER : ALC_DEVICE_SPECIFIER);
+		return name ? name : "";
+	}
+	std::vector<ALCint> deviceAttributes(int hrtf) const {
+		std::vector<ALCint> a = { ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, ALC_OUTPUT_LIMITER_SOFT, ALC_TRUE };
+		if (hrtf >= 0)
+			a.insert(a.end(), { ALC_HRTF_SOFT, hrtf ? ALC_TRUE : ALC_FALSE });
+		a.push_back(0);
+		return a;
+	}
+	// the "soundDevice" wanted now: the one set if it is there, else the default
+	std::string wantedDevice(bool lookItUp) {
+		std::string want = g_settings.value("soundDevice", std::string());
+		if (!want.empty() && lookItUp) {
+			const auto names = listDevices();
+			if (std::find(names.begin(), names.end(), want) == names.end())
+				want.clear();
+		}
+		return want;
+	}
+	// the device reopened on the output wanted, when it is another, the default moved, or the
+	// device playing is gone
+	void followOutput(bool force) {
+		if (!initialised || !alcReopenDeviceSOFT_)
+			return;
+		const bool changed = devicesChanged.exchange(false), moved = defaultChanged.exchange(false);
+		ALCint connected = ALC_TRUE;
+		const uint64_t now = SDL_GetTicks();
+		if (now >= nextConnectedCheck || changed) {
+			nextConnectedCheck = now + 2000;
+			if (alcIsExtensionPresent(device, "ALC_EXT_disconnect"))
+				alcGetIntegerv(device, ALC_CONNECTED, 1, &connected);
+		}
+		if (!force && !changed && !moved && connected)
+			return;
+		const std::string want = wantedDevice(true);
+		if (!force && connected && want == openedAs && !(moved && want.empty()))
+			return;
+		const auto attrs = deviceAttributes(hrtfApplied < 0 ? 0 : hrtfApplied);
+		const bool ok = alcReopenDeviceSOFT_(device, want.empty() ? nullptr : want.c_str(), attrs.data());
+		const char* why = !connected ? "the output playing gone" : moved && want.empty() ? "the system's default changed" : "another output chosen";
+		printf("Sound: output %s (%s)%s\n", currentOutputDevice().c_str(), why, ok ? "" : ", reopening failed");
+		if (ok)
+			openedAs = want;
+		else if (!want.empty() && alcReopenDeviceSOFT_(device, nullptr, attrs.data()))
+			openedAs.clear();
+	}
 	bool efx = false;
 	LPALGENEFFECTS alGenEffects_ = nullptr;
 	LPALDELETEEFFECTS alDeleteEffects_ = nullptr;
@@ -292,9 +372,7 @@ struct OALSoundPlayer : SoundPlayer {
 			return;
 		const int hrtf = g_settings.value("soundHRTF", false) ? 1 : 0;
 		if (hrtf != hrtfApplied && alcResetDeviceSOFT_) {
-			const ALCint attrs[] = { ALC_HRTF_SOFT, hrtf ? ALC_TRUE : ALC_FALSE,
-				ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, ALC_OUTPUT_LIMITER_SOFT, ALC_TRUE, 0 };
-			alcResetDeviceSOFT_(device, attrs);
+			alcResetDeviceSOFT_(device, deviceAttributes(hrtf).data());
 			ALCint status = 0;
 			alcGetIntegerv(device, ALC_HRTF_STATUS_SOFT, 1, &status);
 			const char* name = status == ALC_HRTF_ENABLED_SOFT ? alcGetString(device, ALC_HRTF_SPECIFIER_SOFT) : nullptr;
@@ -397,8 +475,17 @@ struct OALSoundPlayer : SoundPlayer {
 
 	void init() override {
 		if (initialised) return;
-		device = alcOpenDevice(nullptr);
-		assert(device);
+		const std::string want = wantedDevice(true);
+		device = alcOpenDevice(want.empty() ? nullptr : want.c_str());
+		openedAs = want;
+		if (!device && !want.empty()) {
+			device = alcOpenDevice(nullptr);
+			openedAs.clear();
+		}
+		if (!device) {
+			printf("Sound: no output to play on\n");
+			return;
+		}
 		// enough sources for every voice (OpenAL Soft's own default: 256 together); the output
 		// limiter on, so that a loud thunder clap on top of a battle is squashed, not clipped
 		const ALCint attrs[] = { ALC_MONO_SOURCES, MONO_SOURCES, ALC_STEREO_SOURCES, STEREO_SOURCES, ALC_OUTPUT_LIMITER_SOFT, ALC_TRUE, 0 };
@@ -423,6 +510,21 @@ struct OALSoundPlayer : SoundPlayer {
 		alSourcei(musicSource, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
 		if (alcIsExtensionPresent(device, "ALC_SOFT_HRTF"))
 			alcResetDeviceSOFT_ = (LPALCRESETDEVICESOFT)alcGetProcAddress(device, "alcResetDeviceSOFT");
+		if (alcIsExtensionPresent(device, "ALC_SOFT_reopen_device"))
+			alcReopenDeviceSOFT_ = (LPALCREOPENDEVICESOFT)alcGetProcAddress(device, "alcReopenDeviceSOFT");
+		if (alcIsExtensionPresent(nullptr, "ALC_SOFT_system_events")) {
+			auto control = (LPALCEVENTCONTROLSOFT)alcGetProcAddress(nullptr, "alcEventControlSOFT");
+			auto callback = (LPALCEVENTCALLBACKSOFT)alcGetProcAddress(nullptr, "alcEventCallbackSOFT");
+			if (control && callback) {
+				const ALCenum events[] = { ALC_EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT, ALC_EVENT_TYPE_DEVICE_ADDED_SOFT, ALC_EVENT_TYPE_DEVICE_REMOVED_SOFT };
+				callback(&OALSoundPlayer::onSystemEvent, this);
+				control(3, events, ALC_TRUE);
+			}
+		}
+		printf("Sound: output %s%s%s\n", currentOutputDevice().c_str(), openedAs.empty() ? " (the system's default, followed)" : "",
+			alcReopenDeviceSOFT_ ? "" : " (switching outputs needs a restart: no ALC_SOFT_reopen_device)");
+		for (const std::string& n : listDevices())
+			printf("Sound: an output there: %s\n", n.c_str());
 		initEfx();
 		initFilter();
 		initialised = true;
@@ -464,8 +566,14 @@ struct OALSoundPlayer : SoundPlayer {
 		}
 		reverbOn = false;
 		hrtfApplied = -1;
+		if (alcIsExtensionPresent(nullptr, "ALC_SOFT_system_events"))
+			if (auto callback = (LPALCEVENTCALLBACKSOFT)alcGetProcAddress(nullptr, "alcEventCallbackSOFT"))
+				callback(nullptr, nullptr);
+		alcReopenDeviceSOFT_ = nullptr;
+		openedAs = "-";
 		alcDestroyContext(context);
 		alcCloseDevice(device);
+		device = nullptr;
 		initialised = false;
 	}
 
@@ -850,6 +958,9 @@ struct OALSoundPlayer : SoundPlayer {
 			applyPlaced(src);
 		}
 		applySpatialSettings();
+		followOutput(false);
+		if (wantedDevice(false) != openedAs)
+			followOutput(true);
 	}
 
 	// the music's fade-out (stopMusic): from its volume to nothing between these SDL ticks
@@ -870,6 +981,7 @@ struct OALSoundPlayer : SoundPlayer {
 	virtual void update() override {
 		if (!initialised)
 			return;
+		followOutput(false);
 		updateBlocking();
 		if (!fadeEnd)
 			return;
