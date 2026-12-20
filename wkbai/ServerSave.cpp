@@ -33,6 +33,9 @@
 #include <algorithm>
 #include "util/SimRandom.h"
 #include <sstream>
+#include <fstream>
+#include <atomic>
+#include "platform.h"
 
 namespace {
 	// The objects by id: the idmap's own order is the standard library's (MSVC's, libstdc++'s and
@@ -99,13 +102,37 @@ namespace {
 		return all;
 	}
 
+	bool writeTo(const std::filesystem::path& path, const std::string& text, bool textMode)
+	{
+		std::ofstream out(path, textMode ? std::ios::out | std::ios::trunc : std::ios::out | std::ios::trunc | std::ios::binary);
+		if (!out)
+			return false;
+		out.write(text.data(), (std::streamsize)text.size());
+		out.flush();
+		const bool ok = (bool)out;
+		out.close();
+		return ok && !out.fail();
+	}
+
+	// written beside it first and put in its place once whole: a save written over an older one
+	// keeps the older one should the game stop half way (a crash, a full disk)
 	bool writeFile(const std::filesystem::path& path, const std::string& text, bool textMode)
 	{
-		FILE* f = _wfopen(path.c_str(), textMode ? L"w" : L"wb");
-		if (!f)
+		static std::atomic<unsigned> counter{ 0 };
+		char suffix[64];
+		snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", ProcessId(), counter++);
+		std::filesystem::path tmp = path;
+		tmp += suffix;
+		std::error_code ec;
+		if (!writeTo(tmp, text, textMode)) {
+			std::filesystem::remove(tmp, ec);
 			return false;
-		const bool ok = fwrite(text.data(), 1, text.size(), f) == text.size() && !ferror(f);
-		return fclose(f) == 0 && ok;
+		}
+		if (RenameReplacing(tmp, path))
+			return true;
+		// (the place not to be replaced, e.g. a file another program holds open: as before, written there)
+		std::filesystem::remove(tmp, ec);
+		return writeTo(path, text, textMode);
 	}
 
 	// The side files of an original-format save, or of an older wkbai save
