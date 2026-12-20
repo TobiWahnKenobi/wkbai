@@ -29,6 +29,14 @@ unsigned long ProcessId();
 // false if it could not
 #include <filesystem>
 bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::path& to);
+// writes `size` bytes to `path` whole or not at all: beside it first (<path>.<pid>.<n>.tmp), on the
+// disk itself (not only in the system's cache: a power cut after this keeps it), then put in its
+// place. A file held open elsewhere (no rename over it) is written in place instead. False if the
+// data could not be written; the file there before is then unchanged.
+bool WriteFileWhole(const std::filesystem::path& path, const void* data, size_t size);
+// the leftovers of WriteFileWhole in `folder` (<name>.<pid>.<n>.tmp) of a program that stopped half
+// way, older than a minute (another program's write in progress stays): how many were removed
+int RemoveStaleTemporaries(const std::filesystem::path& folder);
 
 // the calling thread's own CPU cycles (Windows; nanoseconds of its CPU time elsewhere): a cost
 // measured without the time other programs take the core away

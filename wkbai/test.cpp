@@ -7,6 +7,7 @@
 #include "help/Help.h"
 #include "wkbre2.h"
 #include "platform.h"
+#include "interface/CampaignProfile.h"
 #include "Environment.h"
 
 #include <map>
@@ -17169,7 +17170,10 @@ void Test_SaveAtomic()
 	check("the first save", a.saveGame(PathToUtf8(save).c_str()));
 	const std::string first = readAll(save);
 	play(200);
+	const auto t0 = std::chrono::steady_clock::now();
 	const bool second = a.saveGame(PathToUtf8(save).c_str());
+	printf("SAVEATOMIC the second save took %.1f ms (on the disk itself)\n",
+		std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
 	const uint64_t hash = a.stateHash();
 	const std::string again = readAll(save);
 	check("a second save over it", second && !again.empty() && again != first);
@@ -17192,6 +17196,63 @@ void Test_SaveAtomic()
 	const std::filesystem::path dirSave = folder / "a folder.sav";
 	std::filesystem::create_directories(dirSave, ec);
 	check("a save onto a folder refused", !a.saveGame(PathToUtf8(dirSave).c_str()) && std::filesystem::is_directory(dirSave) && leftovers() == 0);
+	// the original's format: its line breaks as its text files have them (Windows: CR LF, none alone)
+	{
+		a.saveOriginalFormat = true;
+		const std::filesystem::path orig = folder / "original.sav";
+		const bool saved = a.saveGame(PathToUtf8(orig).c_str());
+		a.saveOriginalFormat = false;
+		const std::string text = readAll(orig);
+		size_t lf = 0, crlf = 0;
+		for (size_t i = 0; i < text.size(); i++)
+			if (text[i] == '\n') {
+				lf++;
+				if (i > 0 && text[i - 1] == '\r')
+					crlf++;
+			}
+#ifdef _WIN32
+		const bool breaks = lf > 0 && crlf == lf;
+#else
+		const bool breaks = lf > 0;
+#endif
+		check("the original's format with its line breaks", saved && breaks && leftovers() == 0);
+	}
+	// a game that stopped half way through a save: its temporary file, once a minute old, removed
+	// (RemoveStaleTemporaries); a fresh one (another game saving now) and other .tmp files kept
+	{
+		auto make = [&](const char* name, bool old) {
+			const std::filesystem::path p = folder / name;
+			std::ofstream(p, std::ios::binary) << "x";
+			if (old)
+				std::filesystem::last_write_time(p, std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5), ec);
+			return p;
+		};
+		const auto stale = make("atomic.sav.4242.7.tmp", true);
+		const auto fresh = make("atomic.sav.4242.8.tmp", false);
+		const auto notOurs1 = make("notes.tmp", true);
+		const auto notOurs2 = make("notes.7.tmp", true);
+		const int removed = RemoveStaleTemporaries(folder);
+		check("a stopped save's temporary file removed, the others kept", removed == 1 && !std::filesystem::exists(stale)
+			&& std::filesystem::exists(fresh) && std::filesystem::exists(notOurs1) && std::filesystem::exists(notOurs2));
+		std::filesystem::remove(fresh, ec);
+		std::filesystem::remove(notOurs1, ec);
+		std::filesystem::remove(notOurs2, ec);
+	}
+	// a campaign's progress (CampaignProfile::save, WriteFileWhole): saved over, read back as saved
+	{
+		CampaignProfile p;
+		p.name = "wkbai atomic test";
+		p.conquered = { "Angland" };
+		p.seed = 12345;
+		bool saved = p.save();
+		p.conquered.push_back("Bretony");
+		p.seed = 777;
+		saved = saved && p.save();
+		CampaignProfile back;
+		const bool loaded = CampaignProfile::load(p.name, back);
+		check("a campaign saved over and read back", saved && loaded && back.seed == 777 && back.conquered.size() == 2);
+		CampaignProfile::remove(p.name);
+	}
 	printf("SAVEATOMIC all %d\n", (int)ok);
 }
 
