@@ -461,6 +461,9 @@ spectator didn't run could send it anything):
 - **A host's or relay's lines for the screen are one line of UTF-8** (`HostLine`): what the game
   waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`) 500. A
   megabyte of either was measured and drawn every frame.
+- **The client keeps the last 1000 chat lines** (`Client::addChat`, `MAX_CHAT`; past it the
+  oldest 500 go, counted in `chatTrimmed` so the game screen's place stays right): a host or relay
+  sending lines without end had each kept, and the lobby copied them all every time one came.
 - **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
@@ -510,6 +513,9 @@ accepted: it is already `delay` old and meant to be watched.
 
 1. The relay never sends anything from a spectator to the host. Of a spectator's packets it reads
    only chat and passes it to that game's spectators (at most 5 lines in 10 s, 200 bytes each).
+   A line starts with its spectator's own name, as the game writes it (`Name (spectators): `,
+   `Name: ` from the lobby screen); one signed with another's (`Host: I give up`) gets the
+   sender's put first, as a host does for its guests.
 2. The host takes nothing from the relay peer but its keep-alive.
 3. The relay's place is a spectator's, whose orders `acceptsMessage` refuses anyway.
 

@@ -1619,6 +1619,14 @@ struct RelayServer {
 		}
 		c.chatWarned = false;
 		c.chatTimes.push_back(now);
+		// a line starts with its spectator's own name, as the game writes it ("Name (spectators): ",
+		// "Name: " from the lobby screen); one signed with another's ("Host: I give up") gets the
+		// sender's put first, as a host does for its guests
+		bool signedOwn = false;
+		for (const char* after : { ": ", " (spectators): " })
+			signedOwn = signedOwn || text.compare(0, c.name.size() + strlen(after), c.name + after) == 0;
+		if (!signedOwn)
+			text = c.name + " (spectators): " + text;
 		// (200 bytes at most, cut where a character begins; what isn't UTF-8 as '?')
 		text = ValidUtf8(CutUtf8(text, 200));
 		LOG("RELAY game %s: spectators' chat: %s", g.id.c_str(), Printable(text).c_str());
