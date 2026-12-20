@@ -337,8 +337,11 @@ struct RelayHost {
 					}
 				}
 				else if (kind == 'q') {
+					// (logged when it is a new wish: the relay asks once a minute at most, one that
+					// asked with every packet filled the host's log)
+					if (!wantSnapshot && !snapshotsImpossible)
+						printf("RELAY host: the relay asks for a fresh snapshot\n");
 					wantSnapshot = !snapshotsImpossible;
-					printf("RELAY host: the relay asks for a fresh snapshot\n");
 				}
 				continue;
 			}
