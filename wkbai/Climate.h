@@ -107,6 +107,16 @@ struct ClimateProfile {
 	// how strongly the weather runs in fronts (0-1): clear, clouding over, rain, showers, clearing
 	// (and heat breaking in a thunderstorm) rather than either way round (ClimateWeatherChain)
 	float fronts = 0.5f;
+	// the wind rose: where each spell's wind comes from, drawn about windFrom - how steady about it
+	// (the peak's concentration per season: 4 the trade winds, 1.5 Britain's westerlies, 1 the
+	// changeable north), the tail any direction may come from (a share), a second peak (degrees from
+	// windFrom, and its share: Iceland's easterlies, Britain's winter easterlies); and the air mass
+	// a wind from the other side brings (degrees C at the opposite side, per season: Britain's
+	// easterly -6 in winter, a hot continental wind +3 in summer)
+	float windSteady[4] = { 2, 2, 2, 2 };
+	float windTail = 0.1f;
+	float windSecondAt = 180.0f, windSecond = 0.0f;
+	float airMassC[4] = { 0, 0, 0, 0 };
 	ClimateInputs inputs;
 	bool active() const { return cls != CLIMATE_CLASSIC; }
 	// "Mediterranean (from 38 N, 31% sea, 4% forest)": for the editor and the logs
@@ -134,6 +144,16 @@ int ClimateWeatherFromKey(const std::string& key);
 // rain above ~2 C, sleet near 0, snow below; heavy rain and the blizzard, showers and snow
 // (snow showers) alike; the rest as they are
 int ClimatePrecipitation(int state, float temperatureC, int previous);
+// A spell's wind direction (degrees it comes from) drawn from the climate's wind rose this season;
+// chainState: the spell's weather as ClimateChainState has it (rain, showers and gales hold nearer
+// the prevailing wind; clear, fog, heat and drought spells come more often from elsewhere); r in
+// [0, 1). dm:: math: the same on every machine.
+float ClimateDrawWindFrom(const ClimateProfile& p, int season, int chainState, float r);
+// how far a wind from fromDeg is from the season's prevailing one: 0 the same, 1 the opposite side
+float ClimateWindAway(const ClimateProfile& p, int season, float fromDeg);
+// its mean over the season's wind rose (the air mass is reckoned from it: the season's mean temperature
+// stays the climate's, a westerly a little milder, an easterly colder)
+float ClimateMeanAway(const ClimateProfile& p, int season);
 
 // the class's own numbers (built in; Environment\climates\<key>.json changes or adds them)
 ClimateProfile ClimateBase(int cls);

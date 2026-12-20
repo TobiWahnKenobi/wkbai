@@ -4509,8 +4509,8 @@ void Test_AIvsAI()
 				printf("AITEST environment flood tiles %zu, flooded now %zu; burning buildings: %zu; on the ice: at most %d units, %d unit-seconds; harvests lost to fallow fields %d; wildfires %d (%d from missiles, %d from buildings, %d out of nowhere), %d patches (at most %d at once), %d buildings set alight, %d killed, %zu trees charred\n", st.floodTiles, st.floodedTiles,
 					burningAlias >= 0 ? server.aliases[burningAlias].size() : (size_t)0, st.onIceMost, st.onIceSeconds, st.fallowHarvests,
 					st.wildfires, st.fromMissiles, st.fromBuildings, st.spontaneous, st.fireCells, st.fireCellsMost, st.buildingsFired, st.fireDeaths, server.environment.charredCount());
-				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
-					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningGround, st.floodedBuildings, st.floodDamage);
+				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d trees, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
+					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningTrees, st.lightningGround, st.floodedBuildings, st.floodDamage);
 				// the peasants' lodging (PeasantLodging): who is in, and each player's farmers counted
 				// while in, their "Number of Farmers" and crafts bonus
 				{
@@ -18473,6 +18473,38 @@ void Test_ClimateWeather()
 		check("keys", ClimateFromKey("maritime subarctic") == CLIMATE_MARITIME_SUBARCTIC && ClimateFromKey("auto") == CLIMATE_AUTO && !ClimateIsClass(CLIMATE_AUTO)
 			&& ClimateWeatherFromKey("heavy_rain") == WEATHER_HEAVY_RAIN && ClimateWeatherFromKey("gale") == WEATHER_GALE, "%s", ClimateKey(CLIMATE_MARITIME_SUBARCTIC));
 	}
+	// ---- the wind rose: mostly the prevailing wind, any other now and then; the rain on the
+	// prevailing wind, the clear days more often from elsewhere; the trades steady; an easterly's cold
+	{
+		// (the draws at evenly spread r: the rose's own shares)
+		struct Rose { float close = 0, away = 0, sector[8] = {}; };
+		auto rose = [](const ClimateProfile& p, int season, int weather) {
+			Rose r;
+			const int N = 3600;
+			for (int i = 0; i < N; i++) {
+				const float from = ClimateDrawWindFrom(p, season, weather, (i + 0.5f) / N);
+				float d = from - p.windFrom[season];
+				d -= 360.0f * std::floor((d + 180.0f) / 360.0f);
+				if (std::fabs(d) <= 45.0f) r.close += 1.0f / N;
+				if (std::fabs(d) > 90.0f) r.away += 1.0f / N;
+				r.sector[((int)std::floor((d + 202.5f) / 45.0f) % 8 + 8) % 8] += 1.0f / N;
+			}
+			return r;
+		};
+		const ClimateProfile uk = ClimateBase(CLIMATE_OCEANIC), trade = ClimateBase(CLIMATE_DESERT), ice = ClimateBase(CLIMATE_MARITIME_SUBARCTIC);
+		const Rose clear = rose(uk, 3, WEATHER_CLEAR), rain = rose(uk, 3, WEATHER_RAIN), cloudy = rose(uk, 3, WEATHER_CLOUDY),
+			trades = rose(trade, 1, WEATHER_CLEAR), iceland = rose(ice, 3, WEATHER_CLOUDY);
+		float least = 1.0f;
+		for (float v : cloudy.sector)
+			least = std::min(least, v);
+		const float mean = ClimateMeanAway(uk, 3);
+		const float cold = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3] + 180.0f) - mean), mild = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3]) - mean);
+		check("wind rose", rain.close > 0.55f && rain.close > clear.close + 0.1f && clear.away > 0.15f && least > 0.01f && trades.close > 0.75f
+			&& iceland.away > cloudy.away && cold < -3.5f && mild > 0.5f && mild < 3.0f && mean > 0.1f && mean < 0.5f,
+			"oceanic winter: rain %.0f%% within 45 degrees of the prevailing wind, clear %.0f%% (%.0f%% from the far side), cloudy's least of 8 sectors %.1f%%;"
+			" the trades %.0f%% within 45; Iceland %.0f%% from the far side (oceanic %.0f%%); an easterly %+.1f C, a westerly %+.1f C",
+			100.0f * rain.close, 100.0f * clear.close, 100.0f * clear.away, 100.0f * least, 100.0f * trades.close, 100.0f * iceland.away, 100.0f * cloudy.away, cold, mild);
+	}
 
 	// ---- games: a few years of three climates, now and as before
 	LoadBCP("data.bcp");
@@ -18598,10 +18630,11 @@ void Test_ClimateWeather()
 	{
 		const float winterRain = share(oceanic, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS, WEATHER_THUNDERSTORM }),
 			winterSnow = share(oceanic, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
-		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f,
-			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%",
+		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f
+			&& windWithin(oceanic, 2, 1) > 0.03f,
+			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%, NE-SE %.0f%%",
 			meanSpell(oceanic, 3), meanSpell(oceanicBefore, 3), 100.0f * winterRain, 100.0f * winterSnow,
-			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1));
+			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1), 100.0f * windWithin(oceanic, 2, 1));
 		const float r = share(maritime, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS }), sl = share(maritime, 3, { WEATHER_SLEET }),
 			sn = share(maritime, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
 		check("maritime subarctic", meanSpell(maritime, 3) < 0.75f * meanSpell(oceanic, 3) && meanSpell(maritime, 3) < 150.0f && r > 0.03f && sl > 0.03f && sn > 0.03f
@@ -18609,8 +18642,9 @@ void Test_ClimateWeather()
 			"winter spells %.0f s, rain %.0f%%, sleet %.0f%%, snow %.0f%% of the time; wind %.1f m/s (oceanic %.1f)", meanSpell(maritime, 3),
 			100.0f * r, 100.0f * sl, 100.0f * sn, maritime.windSpeed / std::max(1, maritime.windN), oceanic.windSpeed / std::max(1, oceanic.windN));
 		check("desert", meanSpell(desert, 1) > 1.5f * meanSpell(desertBefore, 1) && windWithin(desert, 1, 1) > 0.5f
-			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.1f,
-			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1));
+			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.15f, // (8 summer spells: one storm is 12%)
+			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%, summer rain %.1f%% of the time", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1),
+			100.0f * share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }));
 	}
 	// ---- the scripts: a weather, a wind, a climate's number, a setting; saved; classic unchanged
 	{
@@ -18659,6 +18693,26 @@ void Test_ClimateWeather()
 			}
 		}
 		check("showers", lo < 0.05f && hi > 0.3f, "rain between %.2f and %.2f", lo, hi);
+		// lightning: anywhere, mostly the ground; the trees, buildings and units only within their reach
+		// (the user, 2026-12-18: it "almost always" hit a unit or building)
+		{
+			const auto st0 = env.stats;
+			for (int i = 0; i < 600; i++)
+				env.testStrike(server);
+			const int ground = env.stats.lightningGround - st0.lightningGround, trees = env.stats.lightningTrees - st0.lightningTrees,
+				buildings = env.stats.lightningBuildings - st0.lightningBuildings, units = env.stats.lightningUnits - st0.lightningUnits;
+			check("lightning targets", ground + trees + buildings + units == 600 && ground > 330 && ground < 590 && trees > 0 && buildings + units > 0 && buildings + units < 120,
+				"of 600: ground %d, trees %d, buildings %d, units %d", ground, trees, buildings, units);
+			// struck trees and buildings burn (the user, 2026-12-19), the fire spreading as any other
+			const int treeFires = env.stats.fromLightning - st0.fromLightning;
+			size_t burningNow = 0;
+			if (const int alias = server.gameSet->aliases.names.getIndex("Burning Buildings"); alias >= 0)
+				if (auto it = server.aliases.find(alias); it != server.aliases.end())
+					burningNow = it->second.size();
+			const size_t patches = env.firePositions().size();
+			check("lightning fires", treeFires > 0 && patches > 0 && (buildings == 0 || burningNow > 0),
+				"%d tree hits set the land alight (%zu patches burning), %zu buildings burning", treeFires, patches, burningNow);
+		}
 		// a classic game: no climate, no front, the old draw (test 27's hash holds the rest)
 		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
 		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));

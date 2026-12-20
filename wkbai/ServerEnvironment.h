@@ -328,9 +328,9 @@ struct ServerEnvironment {
 	void reset() { *this = ServerEnvironment(); }
 
 	// for the tests: what happened ("AITEST environment" lines)
-	struct Stats { int carriedSeconds = 0, carriedMost = 0, sweptAway = 0, rainedOut = 0, firesShrunk = 0, frozen = 0, thirst = 0, drowned = 0, lightningUnits = 0, lightningBuildings = 0, lightningGround = 0, floodedBuildings = 0; float floodDamage = 0;
+	struct Stats { int carriedSeconds = 0, carriedMost = 0, sweptAway = 0, rainedOut = 0, firesShrunk = 0, frozen = 0, thirst = 0, drowned = 0, lightningUnits = 0, lightningBuildings = 0, lightningGround = 0, lightningTrees = 0, floodedBuildings = 0; float floodDamage = 0;
 		size_t floodTiles = 0, floodedTiles = 0; int onIceMost = 0, onIceSeconds = 0, fallowHarvests = 0, fertileHarvests = 0, fertileTiles = 0;
-		int wildfires = 0, fireCells = 0, fireCellsMost = 0, fireDeaths = 0, buildingsFired = 0, fromMissiles = 0, fromBuildings = 0, spontaneous = 0;
+		int wildfires = 0, fireCells = 0, fireCellsMost = 0, fireDeaths = 0, buildingsFired = 0, fromMissiles = 0, fromBuildings = 0, spontaneous = 0, fromLightning = 0;
 		int iceHolesBroken = 0, iceFallen = 0, iceDrowned = 0, iceSwamOut = 0, iceSwimSeconds = 0;
 		// the deaths by player id: 0 frozen, 1 thirst, 2 drowned (floods and the ice), 3 fire, 4 lightning
 		std::map<uint32_t, std::array<int, 5>> deathsBy; } stats;
@@ -351,6 +351,8 @@ struct ServerEnvironment {
 	// tests ("environmentForce": { "lightningAt": [x, z, after s] }): a bolt strikes the building
 	// nearest there once that many seconds in (the screenshot of a building struck)
 	float forceLightningX = -1, forceLightningZ = -1, forceLightningAt = -1;
+	// (the tests: one storm's strike where it falls, as a storm draws it)
+	void testStrike(Server& server) { strikeLightning(server); }
 	size_t charredCount() const { return charred.size(); }
 	// the debug panel (F9, NETSRVMSG_ENVIRONMENT_DEBUG): a setting (EnvironmentSettings::apply's
 	// names), or "hour" (0-24: the clock jumps there), "season" (0-4, spring 0: the year jumps
@@ -494,6 +496,10 @@ private:
 	// kick, saved "front" line)
 	void frontFor(int before, int after, float now);
 	float frontAt = -1.0f, frontVeer = 0.0f, frontGust = 1.0f, frontGusty = 1.0f;
+	// the spell's wind direction from the climate's wind rose (degrees it comes from; below 0 none yet)
+	float spellFrom = -1.0f;
+	// the air mass the wind brings: degrees C on the temperature (a winter easterly's cold), eased
+	float airMassOffset() const;
 	// the scripts' weather and wind (below 0: none; 1e30: until released)
 	int scriptWeatherKind = -1;
 	float scriptWeatherUntil = -1.0f, scriptWindFrom = -1.0f, scriptWindSpeed = -1.0f, scriptWindUntil = -1.0f;

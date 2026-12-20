@@ -963,8 +963,21 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			env.cloudFlash[3] = 0.0f;
 	}
 	// the buffer's weather: the new one (the old one in the front's fields)
-	const DiligentGfx::ShadowEnvironment::CloudPresetState& preset = env.cloudTo;
-	const DiligentGfx::ShadowEnvironment::CloudPresetState& old = env.cloudFrom;
+	DiligentGfx::ShadowEnvironment::CloudPresetState preset = env.cloudTo, old = env.cloudFrom;
+	// The air's humidity within the weather's range (Environment::humidityShift: the season, the
+	// dew of the morning, the wet ground against the weather's usual): moist air's clouds denser
+	// (less translucent), their base lower (the condensation level), a little more of them; dry
+	// air's thinner, higher and fewer. A clear sky stays clear (the user, 2026-12-17: the
+	// humidity to drive the clouds' density)
+	if (g_environment.active) {
+		const float hs = std::clamp(g_environment.humidityShift, -0.3f, 0.3f);
+		for (auto* p : { &preset, &old }) {
+			p->density *= 1.0f + 0.8f * hs;
+			p->base -= 80.0f * hs;
+			if (p->cover > 0.0f)
+				p->cover = std::clamp(p->cover + 0.35f * hs, 0.0f, 1.0f);
+		}
+	}
 	// the sky light's map: around the point the camera looks at, snapped to its texels
 	const float size = 2.0f * DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS;
 	const float texel = size / DiligentGfx::ShadowEnvironment::SKY_OCC_SIZE;
