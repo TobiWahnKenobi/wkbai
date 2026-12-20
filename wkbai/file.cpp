@@ -8,6 +8,7 @@
 #include <functional>
 #include "util/util.h"
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstring>
 #include <fstream>
@@ -956,6 +957,27 @@ std::string Utf8Repaired(const std::string& str)
 		return str;
 	out.append(str, copied, std::string::npos);
 	return out;
+}
+
+bool FileNameOk(const std::string& name)
+{
+	if (name.empty() || name == "." || name == ".." || name.back() == '.' || name.back() == ' ')
+		return false;
+	for (unsigned char ch : name)
+		if (ch < 32 || strchr("<>:\"/\\|?*", ch))
+			return false;
+	std::string stem = name.substr(0, name.find('.'));
+	while (!stem.empty() && stem.back() == ' ')
+		stem.pop_back();
+	for (char& ch : stem)
+		ch = (char)toupper((unsigned char)ch);
+	for (const char* device : { "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$" })
+		if (stem == device)
+			return false;
+	// (COM0-9 and LPT0-9, and with a superscript 1, 2 or 3: UTF-8 C2 B9, C2 B2, C2 B3)
+	const bool port = stem.rfind("COM", 0) == 0 || stem.rfind("LPT", 0) == 0;
+	return !(port && ((stem.size() == 4 && isdigit((unsigned char)stem[3]))
+		|| (stem.size() == 5 && stem[3] == '\xC2' && (stem[4] == '\xB9' || stem[4] == '\xB2' || stem[4] == '\xB3'))));
 }
 
 void SetFileTimeOf(const std::filesystem::path& path, uint64_t fileTime)
