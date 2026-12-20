@@ -17198,10 +17198,18 @@ void Test_SaveAtomic()
 	check("a save onto a folder refused", !a.saveGame(PathToUtf8(dirSave).c_str()) && std::filesystem::is_directory(dirSave) && leftovers() == 0);
 	// the original's format: its line breaks as its text files have them (Windows: CR LF, none alone)
 	{
+		std::string memory, memoryOriginal;
+		const bool inMemory = a.saveGameToMemory(memory);
+		const std::filesystem::path same = folder / "same.sav";
+		const bool onDisk = a.saveGame(PathToUtf8(same).c_str());
+		check("a save in memory (a lockstep join's) the same as on the disk, nothing written",
+			inMemory && onDisk && !memory.empty() && memory == readAll(same) && leftovers() == 0);
 		a.saveOriginalFormat = true;
 		const std::filesystem::path orig = folder / "original.sav";
 		const bool saved = a.saveGame(PathToUtf8(orig).c_str());
+		a.saveGameToMemory(memoryOriginal);
 		a.saveOriginalFormat = false;
+		check("a save in memory wkbai's file whatever the format setting (the original's has side files)", memoryOriginal == memory);
 		const std::string text = readAll(orig);
 		size_t lf = 0, crlf = 0;
 		for (size_t i = 0; i < text.size(); i++)
