@@ -112,7 +112,13 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	//ClientGameObject *level;
 	//std::map<uint32_t, ClientGameObject*> idmap;
 
+	// the chat and the game's lines, the last MAX_CHAT at most: past it the oldest half goes
+	// (chatTrimmed counts them, so a reader's place stays right). A host or a relay anyone may run
+	// that sent lines without end had each kept, and the lobby copied all of them every time
 	std::vector<std::string> chatMessages;
+	size_t chatTrimmed = 0;
+	static constexpr size_t MAX_CHAT = 1000;
+	void addChat(std::string line);
 	// Multiplayer guests: the lobby as the host shows it (NETCLIMSG_LOBBY_STATE), and its parts so far
 	std::string lobbyState, lobbyStateParts;
 	// Agent control: the players an agent plays, by name (NETCLIMSG_AGENT_PLAYERS); and what this

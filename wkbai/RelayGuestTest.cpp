@@ -154,6 +154,26 @@ void Test_HostileRelay()
 			"turns of 65535 empty messages: the game stops past 16 MB held (" + std::to_string(ln.heldBytes >> 20) + " MB, " + ln.stopReason + ")");
 	}
 
+	// chat lines from a relay before the start: the last MAX_CHAT kept, each counted (a relay
+	// sending lines without end had all kept, the lobby copying them every time)
+	{
+		NetLocalBuffer b1, b2;
+		NetLocalLink fromRelay(&b1, &b2), relay(&b2, &b1);
+		Client client;
+		client.serverLink = &fromRelay;
+		client.sendRelayHello("game", "Chat");
+		for (int i = 0; i < 3000; i++) {
+			NetPacketWriter line(NETCLIMSG_TEST);
+			line.writeStringZ("line " + std::to_string(i));
+			relay.send(NetPacket(line.getString()));
+		}
+		client.tick();
+		check(client.chatMessages.size() <= Client::MAX_CHAT && client.chatTrimmed + client.chatMessages.size() == 3000
+				&& client.chatMessages.back() == "line 2999",
+			"3000 chat lines from a relay: the last " + std::to_string(client.chatMessages.size()) + " kept, " + std::to_string(client.chatTrimmed)
+				+ " let go");
+	}
+
 	// lines for the screen from a relay or host: what it waits for ('W') 1000 bytes at most, a
 	// stop's reason ('D') 500, UTF-8 on one line (a megabyte of either was drawn every frame)
 	{
