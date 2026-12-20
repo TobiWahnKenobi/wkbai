@@ -117,6 +117,19 @@ function drawSelectionInformation(obj)
 	if best ~= "" then over = (over ~= "" and (over .. "    ") or "") .. best end
 	if over ~= "" then drawText(px + 12, py - 20, over) end
 
+	-- a shelter's peasants asleep inside (wkbai's lodging: in at night, the farmers in winter),
+	-- where a unit's first stat row goes
+	if isBuilding then
+		local sleepers = getShelteredCount(obj)
+		if sleepers > 0 then
+			local why = getShelteredWhy()
+			local text = sleepers .. (sleepers == 1 and " peasant" or " peasants")
+			if why % 2 == 1 then text = text .. " asleep inside" else text = text .. " inside for the winter" end
+			-- (with a shadow over the glass, as the unit names)
+			shadowed(px + 60, py + 150, text, 0xFF96E1F5)
+		end
+		return
+	end
 	if not isCharacter then return end
 
 	-- the rows on the left: an icon and its value

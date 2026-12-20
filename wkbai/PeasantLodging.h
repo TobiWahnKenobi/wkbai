@@ -54,6 +54,18 @@ struct PeasantLodging {
 	bool active() const { return night || winter || !lodgers.empty(); }
 	int lodgedCount() const { int n = 0; for (const auto& [id, l] : lodgers) n += l.state == LODGE_INSIDE; return n; }
 	size_t count() const { return lodgers.size(); }
+	// the sleepers inside each shelter, by shelter id in order (the clients' indicator by the
+	// building's health bar and in its selection panel: NETCLIMSG_SHELTERED); why: 1 the night,
+	// 2 the winter (both: 3)
+	std::map<uint32_t, uint16_t> sheltered() const
+	{
+		std::map<uint32_t, uint16_t> m;
+		for (const auto& [id, l] : lodgers)
+			if (l.state == LODGE_INSIDE && l.shelter)
+				m[l.shelter]++;
+		return m;
+	}
+	uint8_t why() const { return (uint8_t)((night ? 1 : 0) | (winter ? 2 : 0)); }
 
 	// the save file's environment section: "lodging ..." and "lodger ..." lines
 	std::string saveText(Server& server) const;
