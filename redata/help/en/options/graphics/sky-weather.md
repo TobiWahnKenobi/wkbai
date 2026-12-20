@@ -34,7 +34,7 @@ How the clouds are made. Needs Cloud shadows.
 - **Original:** the original's cloud shadows, a pattern scrolling over the ground.
 - **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
 - **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. At dawn and dusk their edges towards the low sun glow gold and orange against their dark sides. They form, drift and change with the weather.
+- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. At dawn and dusk their sides lit by the low sun glow gold and orange against grey-blue bodies; only right at sunrise do the clouds away from the sun take a pink tinge. They form, drift and change with the weather.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
 

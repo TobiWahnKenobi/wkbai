@@ -518,7 +518,7 @@ namespace {
 			MenuOption o;
 			o.id = "modelReflections"; o.page = "models"; o.label = "Reflections on buildings and units";
 			o.type = MenuOption::CHOICE;
-			o.choices = { "Low", "High (screen-space)", "Ultra (screen-space + ray-traced)" };
+			o.choices = { "Low", "High (screen-space)", "Ultra (+ ray-traced)" };
 			o.get = [&rs]() { return (float)rs.modelReflections; };
 			o.set = [&rs](float v) { rs.modelReflections = std::clamp((int)v, 0, 2); };
 			list.push_back(withEnabled(o, [&rs]() { return rs.modelLighting; }));

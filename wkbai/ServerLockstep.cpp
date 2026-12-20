@@ -511,10 +511,10 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	std::filesystem::remove_all(replayScripts, ec);
 	std::filesystem::create_directories(replayScripts, ec);
 	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a name
-	// as "../../x" or an absolute one wrote outside this folder)
+	// as "../../x" or an absolute one wrote outside this folder; a device's, as CON, to the
+	// console: FileNameOk)
 	const auto fileName = [](const std::string& n) {
-		return !n.empty() && n.size() < 128 && n.find_first_of("\\/:*?\"<>|") == std::string::npos && n.find("..") == std::string::npos
-			&& std::all_of(n.begin(), n.end(), [](char ch) { return (unsigned char)ch >= 32; });
+		return n.size() < 128 && n.find("..") == std::string::npos && FileNameOk(n) && FileNameOk(n + ".lua");
 	};
 	const nlohmann::json none = nlohmann::json::object();
 	const nlohmann::json& scripts = begin.contains("luaScripts") && begin["luaScripts"].is_object() ? begin["luaScripts"] : none;

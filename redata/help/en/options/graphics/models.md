@@ -20,7 +20,7 @@ With Model highlights: what shiny surfaces reflect.
 
 - **Low** (the default): the sky and the ground.
 - **High (screen-space):** also what is on the screen around them.
-- **Ultra (screen-space + ray-traced):** also what is off the screen, by tracing rays. Needs a graphics card with ray tracing; without one it looks as High.
+- **Ultra (+ ray-traced):** screen-space as High, and also what is off the screen, by tracing rays. Needs a graphics card with ray tracing; without one it looks as High.
 
 **Cost:** small at Low; High and Ultra add a pass over the screen, Ultra also rays.
 

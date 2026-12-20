@@ -48,11 +48,10 @@ namespace {
 		const size_t slash = p.find_last_of("\\/");
 		return slash == std::string::npos ? p : p.substr(slash + 1);
 	}
-	// a folder name from the host: no path, nothing Windows refuses
+	// a folder name from the host: no path, nothing Windows refuses (FileNameOk)
 	bool SafeName(const std::string& n)
 	{
-		return !n.empty() && n.size() < 200 && n.find_first_of("\\/:*?\"<>|") == std::string::npos && n != "." && n != ".."
-			&& n.find("..") == std::string::npos && (unsigned char)n[0] >= 32;
+		return n.size() < 200 && n.find("..") == std::string::npos && FileNameOk(n);
 	}
 	fs::path Root() { return g_userPath / "netmaps"; }
 
