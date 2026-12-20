@@ -43,6 +43,7 @@
 #include <cctype>
 #include "../util/StriCompare.h"
 #include "CampaignProfile.h"
+#include "../Campaign.h"
 #include "../gameset/gameset.h"
 #include <atomic>
 #include <fstream>
@@ -360,6 +361,22 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		const bool loaded = CampaignProfile::load(campaignProfile, profile);
 		skirmishMenu.campaignProfile = true;
 		skirmishMenu.campaignUserItems = loaded ? profile.items : std::map<std::string, float>();
+		// the campaign's node (campaign.json, Campaign.h): its level, and the environment the
+		// campaign gives it (its blocks and the calendar's season; none for Kingmaker)
+		skirmishMenu.campaignLevel.clear();
+		skirmishMenu.campaignEnvironment.clear();
+		nlohmann::json def;
+		if (Campaigns::Load(loaded ? profile.campaign : std::string("Kingmaker"), def)) {
+			if (const nlohmann::json* node = Campaigns::FindNode(def, campaignProvince)) {
+				skirmishMenu.campaignLevel = (*node)["level"].get<std::string>();
+				if (const size_t slash = skirmishMenu.campaignLevel.find_last_of("\\/"); slash != std::string::npos)
+					skirmishMenu.campaignLevel = skirmishMenu.campaignLevel.substr(slash + 1);
+			}
+			int year = profile.year, season = profile.season;
+			if (season < 0 && !Campaigns::StartDate(def, year, season))
+				season = -1;
+			skirmishMenu.campaignEnvironment = Campaigns::NodeEnvironment(def, campaignProvince, season);
+		}
 	}
 	else if (request.action == "mp_saved_players") {
 		// "<player id>=<H|G<id>|AI>|...", before "start_multiplayer" of a save game
@@ -468,12 +485,38 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		const bool replay = std::find(profile.conquered.begin(), profile.conquered.end(), campaignProvince) != profile.conquered.end();
 		if (!replay)
 			profile.conquered.push_back(campaignProvince);
-		if (server->userProfileUpdated)
-			profile.items = server->userProfileItems;
+		// what the campaign carries over (campaign.json "carry.items": all, none or the ones named;
+		// Kingmaker: all) and its calendar moved on
+		nlohmann::json def;
+		const bool hasDef = Campaigns::Load(profile.campaign, def);
+		const nlohmann::json carry = hasDef ? def["carry"]["items"] : nlohmann::json("all");
+		auto carried = [&](const std::map<std::string, float>& items) {
+			if (carry.is_array()) {
+				std::map<std::string, float> kept;
+				// (item names as the game set's: any case)
+				for (const auto& [item, value] : items)
+					if (std::any_of(carry.begin(), carry.end(), [&](const nlohmann::json& c) { return c.is_string() && StrCICompare(c.get<std::string>(), item) == 0; }))
+						kept[item] = value;
+				return kept;
+			}
+			return items;
+		};
+		if (carry == "none") {
+			// (the items stay as the campaign started them)
+		}
+		else if (server->userProfileUpdated)
+			profile.items = carried(server->userProfileItems);
 		else if (ServerGameObject* user = replay ? nullptr : server->findUser()) {
-			profile.items.clear();
+			std::map<std::string, float> items;
 			for (const auto& [item, value] : user->items)
-				profile.items[server->gameSet->items.names.getString(item)] = value;
+				items[server->gameSet->items.names.getString(item)] = value;
+			profile.items = carried(items);
+		}
+		if (hasDef && !replay) {
+			if (profile.season < 0 && !Campaigns::StartDate(def, profile.year, profile.season))
+				profile.season = -1;
+			if (profile.season >= 0)
+				Campaigns::AdvanceDate(def, profile.year, profile.season);
 		}
 		printf("Campaign: %s conquered %s (%zu provinces): %s\n", campaignProfile.c_str(), campaignProvince.c_str(),
 			profile.conquered.size(), profile.save() ? "saved" : "not saved");
@@ -486,6 +529,8 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		campaignProvince.clear();
 		skirmishMenu.campaignProfile = false;
 		skirmishMenu.campaignUserItems.clear();
+		skirmishMenu.campaignLevel.clear();
+		skirmishMenu.campaignEnvironment.clear();
 	}
 	newSession();
 	hosting = false;
@@ -1160,10 +1205,14 @@ void QuickStartMenu::launchGame()
 				cliui.leaveArg = server->bootLevel;
 			}
 			// test runs: "campaignTest": { ..., "conquerAfter": seconds } runs the province's ending
-			// actions through the script chat ("!<action>")
+			// actions through the script chat ("!<action>"), that many real seconds after the level
+			// is there (the intros' LOCK_TIME holds the game time)
 			if (static bool conquerSent = false; !conquerSent && !campaignProvince.empty() && client->getLevel()) {
 				const float after = g_settings.value("campaignTest", nlohmann::json::object()).value("conquerAfter", 0.0f);
-				if (after > 0.0f && client->timeManager.currentTime > after) {
+				static uint64_t levelSince = 0;
+				if (!levelSince)
+					levelSince = SDL_GetTicks();
+				if (after > 0.0f && (SDL_GetTicks() - levelSince) / 1000.0f > after) {
 					conquerSent = true;
 					client->sendMessage("!UPDATE_USER_PROFILE");
 					client->sendMessage("!CONQUER_LEVEL");

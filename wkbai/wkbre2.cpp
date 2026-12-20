@@ -34,6 +34,7 @@
 #include "mesh.h"
 #include "util/StriCompare.h"
 #include "MapFolder.h"
+#include "Campaign.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -419,6 +420,12 @@ int main(int argc, char** argv)
 		if (argc >= 2 && std::string(argv[1]) == "--author") {
 			std::vector<std::string> args(argv + 2, argv + argc);
 			return MapFolder::RunCommandLine(args);
+		}
+		// campaigns as data (Campaign.h), headless: "--campaign convert [<id> [<file>]]" writes the
+		// original's .cam (Kingmaker) as campaign.json, "--campaign check <id>", "--campaign list"
+		if (argc >= 2 && std::string(argv[1]) == "--campaign") {
+			std::vector<std::string> args(argv + 2, argv + argc);
+			return Campaigns::RunCommandLine(args);
 		}
 		if (g_settings.contains("exportGltf"))
 			ExportGltfModels(g_settings.at("exportGltf"));

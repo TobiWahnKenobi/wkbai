@@ -13,6 +13,7 @@
 #include "../gfx/GraphicsPresets.h"
 #include "KeyBindings.h"
 #include "CampaignProfile.h"
+#include "../Campaign.h"
 #include "../gfx/BitmapFont.h"
 #include "../gfx/bitmap.h"
 #include "../gfx/renderer.h"
@@ -45,6 +46,32 @@
 
 namespace {
 	FrontEnd* g_frontEnd = nullptr;
+
+	// JSON as a Lua value: objects as tables by key, arrays as tables from 1, null as nil
+	sol::object JsonToLua(sol::state& lua, const nlohmann::json& j)
+	{
+		switch (j.type()) {
+		case nlohmann::json::value_t::object: {
+			sol::table t = lua.create_table();
+			for (const auto& [k, v] : j.items())
+				t[k] = JsonToLua(lua, v);
+			return t;
+		}
+		case nlohmann::json::value_t::array: {
+			sol::table t = lua.create_table();
+			int i = 1;
+			for (const auto& v : j)
+				t[i++] = JsonToLua(lua, v);
+			return t;
+		}
+		case nlohmann::json::value_t::string: return sol::make_object(lua, j.get<std::string>());
+		case nlohmann::json::value_t::boolean: return sol::make_object(lua, j.get<bool>());
+		case nlohmann::json::value_t::number_integer:
+		case nlohmann::json::value_t::number_unsigned: return sol::make_object(lua, j.get<int64_t>());
+		case nlohmann::json::value_t::number_float: return sol::make_object(lua, j.get<double>());
+		default: return sol::lua_nil;
+		}
+	}
 
 	struct Image {
 		texture tex = nullptr;
@@ -826,6 +853,11 @@ struct FrontEnd::Impl {
 			sol::table t = lua.create_table();
 			t["name"] = p.name;
 			t["seed"] = p.seed;
+			t["campaign"] = p.campaign;
+			if (p.season >= 0) {
+				t["year"] = p.year;
+				t["season"] = p.season;
+			}
 			t["conquered"] = sol::as_table(p.conquered);
 			sol::table items = lua.create_table();
 			for (const auto& [item, value] : p.items)
@@ -835,12 +867,23 @@ struct FrontEnd::Impl {
 		});
 		// a new campaign; start: the original's start options (Starting Food/Materials/Gold, the
 		// Pagan/Imperial/Renaissance Advance), kept as the USER object's first items
-		lua.set_function("createCampaignProfile", [](const std::string& name, sol::optional<sol::table> start) {
+		lua.set_function("createCampaignProfile", [](const std::string& name, sol::optional<sol::table> start, sol::optional<std::string> campaignId) {
 			CampaignProfile p;
 			if (CampaignProfile::load(name, p))
 				return false; // exists
 			p.name = name;
 			p.seed = std::random_device()() | 1u;
+			p.campaign = campaignId.value_or("Kingmaker");
+			// the campaign's own start (campaign.json "start.items") and calendar
+			nlohmann::json def;
+			if (Campaigns::Load(p.campaign, def)) {
+				if (const nlohmann::json items = def["start"].value("items", nlohmann::json::object()); items.is_object())
+					for (const auto& [item, value] : items.items())
+						if (value.is_number())
+							p.items[item] = value.get<float>();
+				if (!Campaigns::StartDate(def, p.year, p.season))
+					p.season = -1;
+			}
 			if (start) {
 				static const std::pair<const char*, const char*> fields[] = {
 					{ "food", "Food" }, { "wood", "Wood" }, { "gold", "Gold" }, { "population", "Total Population Count" },
@@ -852,6 +895,17 @@ struct FrontEnd::Impl {
 			return p.save();
 		});
 		lua.set_function("deleteCampaignProfile", [](const std::string& name) { return CampaignProfile::remove(name); });
+		// Campaigns as data (Campaign.h): the ids that can be played (Kingmaker first), and one
+		// campaign.json as a table (its arrays from 1), or nil and why
+		lua.set_function("getCampaigns", []() { return sol::as_table(Campaigns::List()); });
+		lua.set_function("getCampaign", [this](const std::string& id) -> std::tuple<sol::object, std::string> {
+			nlohmann::json def;
+			std::string error;
+			if (!Campaigns::Load(id, def, &error))
+				return { sol::lua_nil, error };
+			def["source"] = Campaigns::SourceOf(id);
+			return { JsonToLua(lua, def), "" };
+		});
 		// The menus' mouse cursor: a cursor image ("Interface\\C_Attack.tga", the campaign map's
 		// attack cursor), or "" for the arrow. Only a change is applied, and "" does nothing until
 		// the menus have set another one, so the game's own cursors are left alone.
@@ -1084,9 +1138,13 @@ struct FrontEnd::Impl {
 		lua.set_function("getMods", [this]() {
 			sol::table list = lua.create_table();
 			int i = 1;
-			for (const ModInfo& m : GetMods())
+			for (const ModInfo& m : GetMods()) {
+				std::string campaigns;
+				for (const std::string& c : m.campaigns)
+					campaigns += (campaigns.empty() ? "" : ", ") + c;
 				list[i++] = lua.create_table_with("id", m.id, "name", m.name, "description", m.description, "kind", m.kind,
-					"version", m.version, "enabled", m.enabled, "problem", m.problem);
+					"version", m.version, "enabled", m.enabled, "problem", m.problem, "campaigns", campaigns);
+			}
 			return list;
 		});
 		lua.set_function("isCustomModOrder", []() { return IsCustomModLoadOrder(); });

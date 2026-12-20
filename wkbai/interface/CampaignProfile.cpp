@@ -43,6 +43,11 @@ bool CampaignProfile::load(const std::string& name, CampaignProfile& out)
 		return false;
 	out = {};
 	out.name = name;
+	out.campaign = j.value("campaign", std::string("Kingmaker"));
+	if (const nlohmann::json date = j.value("date", nlohmann::json()); date.is_object()) {
+		out.year = date.value("year", 0);
+		out.season = std::clamp(date.value("season", 0), 0, 3);
+	}
 	const nlohmann::json conquered = j.value("conquered", nlohmann::json::array());
 	for (const auto& p : conquered)
 		if (p.is_string())
@@ -66,7 +71,9 @@ bool CampaignProfile::save() const
 		return false;
 	std::error_code ec;
 	std::filesystem::create_directories(folder(), ec);
-	nlohmann::json j = { { "campaign", "Kingmaker" }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
+	nlohmann::json j = { { "campaign", campaign }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
+	if (season >= 0)
+		j["date"] = { { "year", year }, { "season", season } };
 	std::ofstream out(fileOf(name));
 	out << j.dump(1);
 	return (bool)out;

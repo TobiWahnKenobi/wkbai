@@ -42,9 +42,13 @@ public:
 		std::vector<std::string> army;
 	};
 	void setSlots(std::vector<Slot> newSlots) { slots = std::move(newSlots); }
-	// Kingmaker campaign: the USER object's items from the player's profile (none: a new one)
+	// A campaign (Campaign.h; Kingmaker or a mod's): the USER object's items from the player's
+	// profile (none: a new one), the node's level (played in campaign mode), and the environment
+	// settings the campaign gives it (Campaigns::NodeEnvironment; none for Kingmaker)
 	bool campaignProfile = false;
 	std::map<std::string, float> campaignUserItems;
+	std::string campaignLevel;
+	std::vector<std::pair<std::string, float>> campaignEnvironment;
 	// A game setting by name, as the skirmish menu sends them ("startFood", "mode", ...)
 	void setSetting(const std::string& name, int value);
 

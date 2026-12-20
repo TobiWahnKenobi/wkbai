@@ -606,6 +606,7 @@ Screens.mods = {
 			local name = m.name .. ((m.version ~= "") and ("  " .. m.version) or "")
 			drawText(FONT_BUTTON, px + L(380), ry + L(2), name, m.enabled and WHITE or GREY, S)
 			local detail = (m.problem ~= "" and m.enabled) and m.problem or (m.description ~= "" and m.description or m.kind)
+			if (m.campaigns or "") ~= "" and not (m.problem ~= "" and m.enabled) then detail = detail .. "  (campaigns: " .. m.campaigns .. ")" end
 			drawText(FONT_LIST, px + L(380), ry + L(30), detail, (m.problem ~= "" and m.enabled) and 0xFF6060FF or GREY, S)
 		end
 		if #list == 0 then
@@ -2518,62 +2519,46 @@ Screens.mpguest = {
 	onEscape = function() request("leave_lobby") end,
 }
 
--- Kingmaker campaign -------------------------------------------------------------------
--- The provinces of the original's campaign map (its table at 0x8c0268 in WKB.exe): the region
--- image's place on Orbis_Map.tga (1600 x 1236; the exe gives them x 1.875), the place of the
--- marker, and the neighbouring provinces (indices here).
-local PROVINCES = {
-	{ key = "Akaia", level = "CH2_Akaia.lvl", x = 1011.7, y = 902.4, mx = 1145.6, my = 958.9, neighbours = { 19, 20 } },
-	{ key = "Amboise", level = "CH2_Amboise.lvl", x = 619.7, y = 517.9, mx = 684.3, my = 633.6, neighbours = { 17, 5, 8, 21, 12 } },
-	{ key = "Andalus", level = "CH2_Andalus.lvl", x = 125.9, y = 882.7, mx = 164.8, my = 1002.1, neighbours = { 11 } },
-	{ key = "Angland", level = "CH2_Angland.lvl", x = 243.7, y = 255.5, mx = 337.6, my = 404.8, neighbours = { 5 } },
-	{ key = "Aquilos", level = "CH2_Aquilos.lvl", x = 369.1, y = 475.7, mx = 560.0, my = 619.7, neighbours = { 16, 4, 17, 2 } },
-	{ key = "Bohemundia", level = "CH2_Bohemundia.lvl", x = 1072.5, y = 392.5, mx = 1188.3, my = 580.3, neighbours = { 14, 18, 22, 15, 9 } },
-	{ key = "Burgosia", level = "CH2_Burgosia.lvl", x = 392.0, y = 946.1, mx = 490.1, my = 969.6, neighbours = { 10, 11, 20 } },
-	{ key = "Cravant", level = "CH2_Cravant.lvl", x = 716.3, y = 467.7, mx = 857.1, my = 526.4, neighbours = { 2, 21 } },
-	{ key = "Dacianus", level = "CH2_Dacianus.lvl", x = 926.4, y = 653.3, mx = 1110.9, my = 737.6, neighbours = { 14, 6, 15, 19 } },
-	{ key = "Etruscia", level = "CH2_Etruscia.lvl", x = 747.7, y = 883.7, mx = 814.4, my = 929.6, neighbours = { 7, 13, 20 } },
-	{ key = "Ibericus", level = "CH2_Ibericus.lvl", x = 161.6, y = 567.5, mx = 289.1, my = 759.5, neighbours = { 3, 7, 16 } },
-	{ key = "Illyricus", level = "CH2_Illyricus.lvl", x = 734.9, y = 630.9, mx = 772.8, my = 725.9, neighbours = { 2, 21, 14, 19 } },
-	{ key = "Liguriensis", level = "CH2_Liguriensis.lvl", x = 604.3, y = 810.7, mx = 676.8, my = 930.7, neighbours = { 17, 10 } },
-	{ key = "Losatia", level = "CH2_Losatia.lvl", x = 910.4, y = 402.7, mx = 1082.7, my = 584.5, neighbours = { 21, 6, 9, 12 } },
-	{ key = "Magiaria", level = "CH2_Magiaria.lvl", x = 1112.0, y = 694.9, mx = 1249.1, my = 733.9, neighbours = { 19, 9, 6, 22, 18 } },
-	{ key = "Occitania", level = "CH2_Occitania.lvl", x = 401.6, y = 698.1, mx = 489.6, my = 747.7, neighbours = { 11, 17, 5 } },
-	{ key = "Ostrovir", level = "CH2_Ostrovir.lvl", x = 586.1, y = 645.3, mx = 626.1, my = 714.1, neighbours = { 16, 5, 2, 13 } },
-	{ key = "Rusland", level = "CH2_Rusland.lvl", x = 1220.3, y = 227.2, mx = 1393.6, my = 459.7, neighbours = { 6, 15, 22 } },
-	{ key = "Ryetia", level = "CH2_Ryetia.lvl", x = 920.5, y = 759.5, mx = 1039.5, my = 779.2, neighbours = { 12, 9, 15, 1 } },
-	{ key = "Samnos", level = "CH2_Samnos.lvl", x = 884.8, y = 917.9, mx = 924.8, my = 1027.2, neighbours = { 1, 7, 10 } },
-	{ key = "Tharingia", level = "CH2_Tharingia.lvl", x = 800.0, y = 258.1, mx = 973.9, my = 498.1, neighbours = { 2, 8, 14, 12 } },
-	{ key = "Valakia", level = "CH2_Valakia.lvl", x = 1270.4, y = 527.5, mx = 1329.6, my = 601.6, neighbours = { 6, 18, 15 } },
-}
-
--- Campaigns\Kingmaker.cam: the first province's level and the AI Generals of each level (tiers)
-local campaignDef = nil
-local function campaignDefinition()
-	if campaignDef then return campaignDef end
-	campaignDef = { first = "", levels = {} }
-	local current = nil
-	for line in string.gmatch((readDataFile("Campaigns\\Kingmaker.cam") or "") .. "\n", "(.-)\n") do
-		local word, rest = string.match(line, "^%s*(%S+)%s*(.-)%s*$")
-		if word == "FIRST_LEVEL" then
-			campaignDef.first = string.lower(string.match(rest, '"(.-)"') or "")
-		elseif word == "LEVEL" then
-			current = { tiers = {} }
-			campaignDef.levels[string.lower(string.match(rest, '"(.-)"') or "")] = current
-		elseif word == "CHOOSE_FROM" and current then
-			current.tiers[#current.tiers + 1] = rest
-		elseif word == "END_LEVEL" then
-			current = nil
+-- Campaigns ----------------------------------------------------------------------------
+-- A campaign is a campaign.json (Campaign.h; the RE repo's docs/engine/campaign-json.md):
+-- Kingmaker, converted from the original's Campaigns\Kingmaker.cam and WKB.exe's province table
+-- (0x8c0268), or a mod's Campaigns\<id>\campaign.json. Its nodes are the provinces (missions):
+-- the level, the region image and its top-left corner on the map image, the marker's place, the
+-- neighbours, the AI Generals' tiers and the text keys. getCampaign gives it as a table; here
+-- each node also gets key (its id), x, y (the region's corner) and mx, my (the marker).
+local campaign = { id = "Kingmaker", defs = {}, profile = nil, data = nil, selected = nil, list = { selected = 0, scroll = 0 }, name = { text = "" } }
+function campaign.definition(id)
+	id = id or campaign.id
+	if campaign.defs[id] == nil then
+		local def = getCampaign(id)
+		if def then
+			def.byId = {}
+			def.map = def.map or {}
+			local mw, mh = (def.map.size or {})[1] or 1600, (def.map.size or {})[2] or 1236
+			def.map.w, def.map.h = mw, mh
+			for i, n in ipairs(def.nodes) do
+				n.key, n.index = n.id, i
+				-- (a node with no place on the map: one under the other, down its middle)
+				local at = (n.region and n.region.at) or n.label or { mw / 2, (i - 0.5) * mh / #def.nodes }
+				local label = n.label or at
+				n.x, n.y, n.mx, n.my = at[1], at[2], label[1], label[2]
+				def.byId[n.id] = n
+			end
+			def.start = def.start or {}
 		end
+		campaign.defs[id] = def or false
 	end
-	return campaignDef
+	return campaign.defs[id] or nil
 end
-
-local campaign = { profile = nil, data = nil, selected = nil, list = { selected = 0, scroll = 0 }, name = { text = "" } }
--- a new campaign's start options (the original's Starting Resources and Advances, at most 3 each)
-local CAMPAIGN_START = { food = 500, wood = 500, gold = 200, pagan = 0, imperial = 0, renaissance = 0 }
+-- a new campaign's start options (the original's Starting Resources and Advances, at most 3
+-- each), from the campaign's "start.defaults"
 campaign.start = {}
-for k, v in pairs(CAMPAIGN_START) do campaign.start[k] = v end
+function campaign.resetStart()
+	local def = campaign.definition()
+	local d = (def and def.start.defaults) or {}
+	campaign.start = {}
+	for _, k in ipairs({ "food", "wood", "gold", "pagan", "imperial", "renaissance" }) do campaign.start[k] = d[k] or 0 end
+end
 
 -- the start options' panel: a row per option with its stepper
 local function campaignStartOptions(x, y, w)
@@ -2600,79 +2585,85 @@ local function campaignStartOptions(x, y, w)
 	end
 end
 
--- The provinces that can be attacked: the first one, then the neighbours of the conquered ones
+-- The nodes that can be attacked. Conquest (Kingmaker): the first one, then the neighbours of
+-- the conquered ones and the nodes they unlock; chapters: the first node not yet won, in order.
+-- Either way a node's "requires" must all be won.
 local function campaignState()
+	local def = campaign.definition()
 	local conquered, attackable = {}, {}
+	if not def then return conquered, attackable end
 	for _, key in ipairs((campaign.data and campaign.data.conquered) or {}) do conquered[key] = true end
+	local function met(n)
+		for _, r in ipairs(n.requires or {}) do
+			if not conquered[r] then return false end
+		end
+		return true
+	end
+	if def.kind == "chapters" then
+		for _, n in ipairs(def.nodes) do
+			if not conquered[n.id] then
+				if met(n) then attackable[n.id] = true end
+				break
+			end
+		end
+		return conquered, attackable
+	end
 	local any = false
-	for i, prov in ipairs(PROVINCES) do
-		if conquered[prov.key] then
+	for _, n in ipairs(def.nodes) do
+		if conquered[n.id] then
 			any = true
-			for _, n in ipairs(prov.neighbours) do
-				if PROVINCES[n] and not conquered[PROVINCES[n].key] then attackable[PROVINCES[n].key] = true end
+			for _, list in ipairs({ n.neighbours or {}, n.unlocks or {} }) do
+				for _, k in ipairs(list) do
+					local m = def.byId[k]
+					if m and not conquered[k] and met(m) then attackable[k] = true end
+				end
 			end
 		end
 	end
-	if not any then
-		local first = campaignDefinition().first
-		for _, prov in ipairs(PROVINCES) do
-			if string.lower(prov.level) == first then attackable[prov.key] = true end
-		end
-	end
+	if not any then attackable[def.first] = true end
 	return conquered, attackable
 end
 
-function campaign.provinceByLevel(level)
-	for _, prov in ipairs(PROVINCES) do
-		if string.lower(prov.level) == string.lower(level) then return prov end
-	end
-	return nil
-end
-
--- The AI Generals of every province, fixed for the whole campaign by the profile's seed, as
--- WKB.exe's 0x63a870 deals them (RE repo docs/re/campaign-comparison.md): the nine story
--- generals first, on their provinces (Grayhame in Angland, Roland in Aquilos, Ignis in
--- Liguriensis, Marjoria in Rusland, Wendlyna in Valakia, Alexandros in Akaia or Ryetia,
--- Zinerva, Sir Piter and Vlad each on one of a few provinces), then every other place a
--- general of its tier drawn from the rest, no general twice while there are others.
--- Returns level (lower case) -> { blueprint or false per place }.
-campaign.STORY_GENERALS = {
-	"Grayhame, Prince of Pies Kingmaker", "Roland the Weaver Kingmaker", "Ignis the Lord Protector Kingmaker",
-	"Marjoria, War Queen of the Dawn Kingmaker", "The Countess Wendlyna Kingmaker", "Alexandros the Dowdey Kingmaker",
-	"High Queen Zinerva Kingmaker", "Sir Piter Von Hovart Kingmaker", "Vlad Komar the Sorceror-Priest Kingmaker",
-}
-campaign.dealt = { seed = nil, levels = nil }
+-- The AI Generals of every node, fixed for the whole campaign by the profile's seed, as
+-- WKB.exe's 0x63a870 deals them (RE repo docs/re/campaign-comparison.md): the campaign's story
+-- generals first ("generals.story", in order: Kingmaker's nine - Grayhame in Angland, Roland in
+-- Aquilos, Ignis in Liguriensis, Marjoria in Rusland, Wendlyna in Valakia, Alexandros in Akaia
+-- or Ryetia, Zinerva, Sir Piter and Vlad each on one of a few provinces), each on its node (one
+-- of its nodes drawn when it names several) at its place or a free one, then every other place
+-- a general of its tier drawn from the rest, no general twice while there are others.
+-- Returns node id -> { blueprint or false per place }.
+campaign.dealt = { seed = nil, id = nil, levels = nil }
 function campaign.campaignGenerals()
 	local seed = (campaign.data and campaign.data.seed) or 1
-	if campaign.dealt.seed == seed and campaign.dealt.levels then return campaign.dealt.levels end
+	if campaign.dealt.seed == seed and campaign.dealt.id == campaign.id and campaign.dealt.levels then return campaign.dealt.levels end
 	-- a small generator of its own, so the deal doesn't depend on Lua's math.random
 	local state = math.floor(seed) % 2147483648
 	local function rand(n)
 		state = (state * 1103515245 + 12345) % 2147483648
 		return math.floor(state / 65536) % math.max(1, n)
 	end
-	local def = campaignDefinition()
+	local def = campaign.definition()
 	local levels = {}
-	for _, prov in ipairs(PROVINCES) do
-		local d = def.levels[string.lower(prov.level)]
+	if not def then return levels end
+	for _, n in ipairs(def.nodes) do
 		local places = {}
-		for k = 1, #((d and d.tiers) or {}) do places[k] = false end
-		levels[string.lower(prov.level)] = places
+		for k = 1, #(n.generals or {}) do places[k] = false end
+		levels[n.id] = places
 	end
 	local story, byBlueprint = {}, {}
-	for _, b in ipairs(campaign.STORY_GENERALS) do story[b] = true end
+	local storyList = (def.generals and def.generals.story) or {}
+	for _, s in ipairs(storyList) do story[s.general] = true end
 	for _, g in ipairs(generals()) do byBlueprint[g.blueprint] = g end
-	local function tiersOf(level) return (def.levels[string.lower(level)] or { tiers = {} }).tiers end
-	-- a story general on a place of its province: a given place, or a free one at random
-	-- (one of the general's tier first)
-	local function place(blueprint, level, at)
-		local places = levels[string.lower(level)]
+	-- a story general on a place of its node: a given place, or a free one at random (one of the
+	-- general's tier first)
+	local function place(blueprint, id, at)
+		local places = levels[id]
 		if not places or not byBlueprint[blueprint] or #places == 0 then return end
 		if at then
 			if not places[at] then places[at] = blueprint end
 			return
 		end
-		local tiers, free, fitting = tiersOf(level), {}, {}
+		local tiers, free, fitting = def.byId[id].generals or {}, {}, {}
 		for k = 1, #places do
 			if not places[k] then
 				free[#free + 1] = k
@@ -2682,15 +2673,10 @@ function campaign.campaignGenerals()
 		local from = #fitting > 0 and fitting or free
 		if #from > 0 then places[from[rand(#from) + 1]] = blueprint end
 	end
-	place(campaign.STORY_GENERALS[1], "CH2_Angland.lvl", 1)
-	place(campaign.STORY_GENERALS[2], "CH2_Aquilos.lvl", 1)
-	place(campaign.STORY_GENERALS[3], "CH2_Liguriensis.lvl", 1)
-	place(campaign.STORY_GENERALS[4], "CH2_Rusland.lvl")
-	place(campaign.STORY_GENERALS[5], "CH2_Valakia.lvl")
-	place(campaign.STORY_GENERALS[6], rand(2) == 0 and "CH2_Akaia.lvl" or "CH2_Ryetia.lvl")
-	place(campaign.STORY_GENERALS[7], ({ "CH2_Amboise.lvl", "CH2_Bohemundia.lvl", "CH2_Tharingia.lvl" })[rand(3) + 1])
-	place(campaign.STORY_GENERALS[8], ({ "CH2_Bohemundia.lvl", "CH2_Dacianus.lvl", "CH2_Illyricus.lvl", "CH2_Tharingia.lvl" })[rand(4) + 1])
-	place(campaign.STORY_GENERALS[9], ({ "CH2_Bohemundia.lvl", "CH2_Dacianus.lvl", "CH2_Magiaria.lvl", "CH2_Rusland.lvl" })[rand(4) + 1])
+	for _, s in ipairs(storyList) do
+		local nodes = s.nodes
+		place(s.general, #nodes > 1 and nodes[rand(#nodes) + 1] or nodes[1], s.place)
+	end
 	-- the rest: by tier, each general once while the tier has unused ones
 	local pools = {}
 	for _, g in ipairs(generals()) do
@@ -2700,10 +2686,9 @@ function campaign.campaignGenerals()
 		end
 	end
 	local used = {}
-	for _, prov in ipairs(PROVINCES) do
-		local level = string.lower(prov.level)
-		local tiers = tiersOf(level)
-		for k, b in ipairs(levels[level]) do
+	for _, n in ipairs(def.nodes) do
+		local tiers = n.generals or {}
+		for k, b in ipairs(levels[n.id]) do
 			if not b then
 				local pool = pools[tiers[k]] or {}
 				local unused = {}
@@ -2712,62 +2697,97 @@ function campaign.campaignGenerals()
 				if #from > 0 then
 					local g = from[rand(#from) + 1]
 					used[g] = true
-					levels[level][k] = g
+					levels[n.id][k] = g
 				end
 			end
 		end
 	end
-	campaign.dealt = { seed = seed, levels = levels }
+	campaign.dealt = { seed = seed, id = campaign.id, levels = levels }
 	return levels
 end
 
--- Starts a province: the player at the first position, the level's AI Generals (the campaign's
--- deal) after, the other positions empty
+-- Starts a node: the player at the first position, the node's AI Generals (the campaign's deal)
+-- after, the other positions empty
 local function startProvince(prov)
-	local deal = campaign.campaignGenerals()[string.lower(prov.level)] or {}
+	local deal = campaign.campaignGenerals()[prov.id] or {}
 	local parts = { "H;c1" }
-	local tiers = (campaignDefinition().levels[string.lower(prov.level)] or { tiers = { "VETERAN" } }).tiers
+	local tiers = prov.generals or { "VETERAN" }
 	for i = 1, math.max(#tiers, 1) do
 		local b = deal[i]
 		parts[#parts + 1] = (b and ("A:" .. b) or "A") .. ";c" .. (i + 1)
 	end
 	for _ = 1, 8 do parts[#parts + 1] = "E" end
 	request("slots", table.concat(parts, "|"))
-	request("campaign_play", campaign.profile .. "|" .. prov.key)
+	request("campaign_play", campaign.profile .. "|" .. prov.id)
 	request("start", prov.level)
+end
+
+-- The profiles of the chosen campaign (profiles from before campaign.json are Kingmaker's), kept
+-- until one is made or deleted
+function campaign.profiles()
+	if not campaign.profileList or campaign.profileListId ~= campaign.id then
+		local list = {}
+		for _, name in ipairs(getCampaignProfiles()) do
+			local p = getCampaignProfile(name)
+			if p and (p.campaign or "Kingmaker") == campaign.id then list[#list + 1] = name end
+		end
+		campaign.profileList, campaign.profileListId = list, campaign.id
+	end
+	return campaign.profileList
 end
 
 Screens.campaign = {
 	background = sunsetBackground,
-	open = function() campaign.list.selected = 0; campaign.name.text = "" end,
+	open = function()
+		campaign.list.selected = 0; campaign.name.text = ""; campaign.profileList = nil
+		campaign.resetStart()
+	end,
 	draw = function()
-		title(T("FRONT_END_CAMPAIGN_TITLE"))
-		local profiles = getCampaignProfiles()
+		local def = campaign.definition()
+		title(T("FRONT_END_CAMPAIGN_TITLE") .. ((def and campaign.id ~= "Kingmaker") and (": " .. campaign.nodeText(def, "name")) or ""))
+		-- the campaign: Kingmaker, or one a mod brings (shown when there are several)
+		local ids = getCampaigns()
+		if #ids > 1 then
+			local at = 1
+			for i, id in ipairs(ids) do if id == campaign.id then at = i end end
+			local d = campaign.definition(ids[at])
+			if button("< " .. (d and campaign.nodeText(d, "name") or ids[at]) .. " >", X(20), Y(570), L(520), L(30)) then
+				campaign.id = ids[at % #ids + 1]
+				campaign.list.selected, campaign.profileList = 0, nil
+				campaign.resetStart()
+			end
+		end
+		local profiles = campaign.profiles()
 		local x, w = X(560), L(800)
 		panel(x, Y(90), w, L(600))
 		local activated = listBox(campaign.list, profiles, x + L(2), Y(92), w - L(4), L(596), FE_Help.idsFor(nil, "list"))
 		local chosen = profiles[campaign.list.selected]
 		drawText(FONT_TEXT, x, Y(710), T("FRONT_END_CAMPAIGN_ENTER_CAMPAIGN_NAME"), WHITE, S)
 		local entered = textField(campaign.name, x, Y(740), w, L(32), FILE_NAME_REFUSED, 40)
-		-- a new campaign's start options (the original's), left of the list
-		campaignStartOptions(X(20), Y(90), L(520))
-		local start = { population = skirmish.settings.populationLimit }
-		for k, v in pairs(campaign.start) do start[k] = v end
+		-- a new campaign's start options (the original's), left of the list, where the campaign has them
+		local options = def and def.start.options
+		if options then campaignStartOptions(X(20), Y(90), L(520)) end
+		local start = nil
+		if options then
+			start = { population = skirmish.settings.populationLimit }
+			for k, v in pairs(campaign.start) do start[k] = v end
+		end
+		local function begin(name)
+			campaign.profile, campaign.profileList = name, nil
+			campaign.brief = def ~= nil and def.brief ~= nil
+			push("campaignmap")
+		end
 		local name = string.match(campaign.name.text, "^%s*(.-)%s*$")
-		if (button(T("FRONT_END_CAMPAIGN_NEW"), x, Y(800), L(250), L(30), name ~= "") or entered) and name ~= "" then
-			if createCampaignProfile(name, start) then
-				campaign.profile = name
-				campaign.brief = true
-				push("campaignmap")
+		if (button(T("FRONT_END_CAMPAIGN_NEW"), x, Y(800), L(250), L(30), name ~= "" and def ~= nil) or entered) and name ~= "" and def then
+			if createCampaignProfile(name, start, campaign.id) then
+				begin(name)
 			else
 				dialog = { text = string.format(T("FRONT_END_CAMPAIGN_OVERWRITE_PROFILE"), name), buttons = {
 					{ T("FRONT_END_DIALOG_BUTTON_YES"), function()
 						dialog = nil
 						deleteCampaignProfile(name)
-						createCampaignProfile(name, start)
-						campaign.profile = name
-						campaign.brief = true
-						push("campaignmap")
+						createCampaignProfile(name, start, campaign.id)
+						begin(name)
 					end },
 					{ T("FRONT_END_DIALOG_BUTTON_NO"), function() dialog = nil end },
 				} }
@@ -2778,7 +2798,7 @@ Screens.campaign = {
 			push("campaignmap")
 		end
 		if button(T("DIALOG_BUTTON_DELETE"), x + L(550), Y(800), L(250), L(30), chosen ~= nil) then
-			confirm(T("DIALOG_BUTTON_DELETE") .. " '" .. chosen .. "'?", function() deleteCampaignProfile(chosen) end)
+			confirm(T("DIALOG_BUTTON_DELETE") .. " '" .. chosen .. "'?", function() deleteCampaignProfile(chosen); campaign.profileList = nil end)
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then pop() end
 	end,
@@ -2790,12 +2810,18 @@ local TIER_TEXT = { CONSCRIPT = "FRONT_END_CHAT_AI_CONSCRIPT", VETERAN = "FRONT_
 function campaign.text(key)
 	return (string.gsub(T(key), "\\n", "\n"))
 end
+-- A campaign's or a node's text: its "<field>Key" from Language.txt, else its own "<field>"
+-- (a mod's campaign may write its text in campaign.json), else the node's id for a name
+function campaign.nodeText(n, field)
+	if n[field .. "Key"] then return campaign.text(n[field .. "Key"]) end
+	return n[field] or (field == "name" and n.id) or ""
+end
 
 -- A province's AI Generals as the panel lists them: { name, tier, alignment }
 function campaign.provinceGenerals(prov)
 	local list = {}
-	local tiers = (campaignDefinition().levels[string.lower(prov.level)] or { tiers = {} }).tiers
-	local deal = campaign.campaignGenerals()[string.lower(prov.level)] or {}
+	local tiers = prov.generals or {}
+	local deal = campaign.campaignGenerals()[prov.id] or {}
 	generals()
 	for k, tier in ipairs(tiers) do
 		local g = deal[k] and generalsByBlueprint[deal[k]]
@@ -2828,44 +2854,58 @@ Screens.campaignmap = {
 	open = function()
 		campaign.data = campaign.profile and getCampaignProfile(campaign.profile) or nil
 		campaign.selected, campaign.selectedAt = nil, 0
+		if campaign.data then campaign.id = campaign.data.campaign or "Kingmaker" end
+		local def = campaign.definition()
+		if not def then campaign.data = nil end
 		if campaign.data and #(campaign.data.conquered or {}) == 0 then
-			campaign.selected = campaign.provinceByLevel(campaignDefinition().first)
+			campaign.selected = def.byId[def.first]
 			campaign.selectedAt = getTime()
 		end
 	end,
 	draw = function()
 		if not campaign.data then pop(); return end
+		local def = campaign.definition()
 		local conquered, attackable = campaignState()
 		local modal = campaign.brief
 		local savedBlocked = mouse.blocked
 		if modal then mouse.blocked = true end
 		-- the map, as large as it fits left of the panel
+		-- (the campaign's map image: Kingmaker's Orbis_Map.tga, 1600 x 1236; without one, a panel
+		-- with the nodes' markers and names)
+		local mapW, mapH = def.map.w, def.map.h
 		local boxW, boxH = L(1300), H - Y(70) - L(20)
-		local k = math.min(boxW / 1600, boxH / 1236)
-		local mx, my = X(20) + (boxW - 1600 * k) / 2, Y(70)
-		drawImage("Interface\\FrontEnd\\Orbis_Map.tga", mx, my, 1600 * k, 1236 * k)
-		drawFrame(mx, my, 1600 * k, 1236 * k, PANEL_BORDER, L(2))
-		-- the province under the mouse
+		local k = math.min(boxW / mapW, boxH / mapH)
+		local mx, my = X(20) + (boxW - mapW * k) / 2, Y(70)
+		if def.map.image then drawImage(def.map.image, mx, my, mapW * k, mapH * k)
+		else panel(mx, my, mapW * k, mapH * k) end
+		drawFrame(mx, my, mapW * k, mapH * k, PANEL_BORDER, L(2))
+		-- the province under the mouse: by its region image's alpha, or near its marker
 		local hoveredProv = nil
-		if hovered(mx, my, 1600 * k, 1236 * k) then
+		if hovered(mx, my, mapW * k, mapH * k) then
 			local ux, uy = (mouse.x - mx) / k, (mouse.y - my) / k
-			for _, prov in ipairs(PROVINCES) do
-				local img = "Interface\\FrontEnd\\Regions\\" .. prov.key .. ".tga"
-				if imageAlpha(img, math.floor(ux - prov.x), math.floor(uy - prov.y)) > 128 then hoveredProv = prov end
+			for _, prov in ipairs(def.nodes) do
+				local img = prov.region and prov.region.image
+				if img then
+					if imageAlpha(img, math.floor(ux - prov.x), math.floor(uy - prov.y)) > 128 then hoveredProv = prov end
+				elseif (ux - prov.mx) ^ 2 + (uy - prov.my) ^ 2 < (L(32) / k) ^ 2 then hoveredProv = prov end
 			end
 		end
 		if hoveredProv and mouse.released then
 			if campaign.selected ~= hoveredProv then campaign.selectedAt = getTime() end
 			campaign.selected = hoveredProv
 		end
-		for _, prov in ipairs(PROVINCES) do
-			if conquered[prov.key] then
-				local img = "Interface\\FrontEnd\\Regions\\" .. prov.key .. ".tga"
+		for _, prov in ipairs(def.nodes) do
+			local img = prov.region and prov.region.image
+			if conquered[prov.key] and img then
 				local w, h = imageSize(img)
 				drawImage(img, mx + prov.x * k, my + prov.y * k, w * k, h * k)
 			end
+			if not def.map.image then
+				drawText(FONT_LIST, mx + prov.mx * k + L(34), my + prov.my * k - fontHeight(FONT_LIST, S) / 2, campaign.nodeText(prov, "name"),
+					conquered[prov.key] and 0xFF80FF80 or 0xFF9CE6F0, S)
+			end
 		end
-		for _, prov in ipairs(PROVINCES) do
+		for _, prov in ipairs(def.nodes) do
 			if attackable[prov.key] then
 				local size = L(56)
 				drawImage("Interface\\FrontEnd\\Campaign_Target.tga", mx + prov.mx * k - size / 2, my + prov.my * k - size / 2, size, size * 0.89)
@@ -2894,7 +2934,7 @@ Screens.campaignmap = {
 		end
 		local count = 0
 		for _ in pairs(conquered) do count = count + 1 end
-		line(FONT_LIST, count .. " / " .. #PROVINCES, YELLOW)
+		line(FONT_LIST, count .. " / " .. #def.nodes, YELLOW)
 		-- the carried-over resources, population and Advances (the original's panel)
 		local function item(...)
 			for _, name in ipairs({ ... }) do if items[name] then return math.floor(items[name]) end end
@@ -2912,21 +2952,23 @@ Screens.campaignmap = {
 		y = y + L(16)
 		local prov = (not modal and hoveredProv) or campaign.selected
 		if prov then
-			line(FONT_BUTTON, T("FRONT_END_CAMPAIGN_" .. prov.key), 0xFF9CE6F0)
+			line(FONT_BUTTON, campaign.nodeText(prov, "name"), 0xFF9CE6F0)
 			y = y + L(6)
 			if conquered[prov.key] then line(FONT_LIST, "Conquered", 0xFF80FF80) end
 			for _, g in ipairs(campaign.provinceGenerals(prov)) do
 				line(FONT_LIST, g.name .. " (" .. g.tier .. (g.alignment ~= "" and (", " .. g.alignment) or "") .. ")", YELLOW)
 			end
 			y = y + L(10)
-			line(FONT_LIST, T("FRONT_END_CAMPAIGN_CONQUER_THIS_PROVINCE"), WHITE)
-			line(FONT_LIST, campaign.text("Province_Bonus_" .. prov.key), 0xFF80FF80)
-			y = y + L(10)
-			line(FONT_LIST, campaign.text("Province_" .. prov.key), 0xFFE6E6E6)
+			if prov.bonusKey or prov.bonus then
+				line(FONT_LIST, T("FRONT_END_CAMPAIGN_CONQUER_THIS_PROVINCE"), WHITE)
+				line(FONT_LIST, campaign.nodeText(prov, "bonus"), 0xFF80FF80)
+				y = y + L(10)
+			end
+			line(FONT_LIST, campaign.nodeText(prov, "description"), 0xFFE6E6E6)
 		end
 		-- what Start plays, so it is clear while the panel shows another province
 		if sel then
-			drawText(FONT_LIST, px + L(20), H - L(102), T("FRONT_END_CAMPAIGN_START") .. ": " .. T("FRONT_END_CAMPAIGN_" .. sel.key), 0xFF9CE6F0, S)
+			drawText(FONT_LIST, px + L(20), H - L(102), T("FRONT_END_CAMPAIGN_START") .. ": " .. campaign.nodeText(sel, "name"), 0xFF9CE6F0, S)
 		end
 		local canStart = sel ~= nil and (attackable[sel.key] == true or conquered[sel.key] == true)
 		if button(T("FRONT_END_CAMPAIGN_START"), px + L(20), H - L(56), L(250), L(30), canStart) then
@@ -2937,7 +2979,7 @@ Screens.campaignmap = {
 
 		-- the province's name at the mouse, and the attack cursor over one that can be attacked
 		if hoveredProv and not modal then
-			local text = T("FRONT_END_CAMPAIGN_" .. hoveredProv.key)
+			local text = campaign.nodeText(hoveredProv, "name")
 			local tw, th = textWidth(FONT_LIST, text, S), fontHeight(FONT_LIST, S)
 			local tx = math.min(mouse.x + L(16), W - tw - L(12))
 			local ty = math.min(mouse.y + L(24), H - th - L(8))
@@ -2951,7 +2993,7 @@ Screens.campaignmap = {
 		if campaign.brief then
 			if campaign.campaignBox(math.floor(W * 0.75), math.floor(H * 0.75), function(x, by, w, h)
 				local ty = by + L(30)
-				for _, l in ipairs(wrapText(FONT_TEXT, campaign.text("Campaign_Story_Brief"), w - L(128))) do
+				for _, l in ipairs(wrapText(FONT_TEXT, campaign.nodeText(def.brief or {}, "text"), w - L(128))) do
 					if ty + fontHeight(FONT_TEXT, S) > by + h - L(70) then break end
 					drawText(FONT_TEXT, x + L(64), ty, l, 0xFFE6E6E6, S)
 					ty = ty + fontHeight(FONT_TEXT, S)

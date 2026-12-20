@@ -9,12 +9,17 @@
 #include <string>
 #include <vector>
 
-// A player's progress through the Kingmaker campaign: the provinces conquered and the items of
-// the USER object (resources, population, tech levels, "<Province> Completed", ...) that carry
-// over from one province to the next. Kept as JSON in the user folder
-// (saved\Campaigns\<name>.json), not the original's .usr profiles.
+// A player's progress through a campaign (Campaign.h; Kingmaker, the original's, or a mod's): the
+// nodes (provinces) conquered and the items of the USER object (resources, population, tech
+// levels, "<Province> Completed", ...) that carry over from one node to the next. Kept as JSON in
+// the user folder (saved\Campaigns\<name>.json), not the original's .usr profiles.
 struct CampaignProfile {
 	std::string name;
+	// the campaign's id (campaign.json "id"); profiles from before campaign.json are Kingmaker's
+	std::string campaign = "Kingmaker";
+	// the campaign's calendar (campaign.json "calendar"): the date of the next node; season -1:
+	// the campaign has no calendar
+	int year = 0, season = -1;
 	std::vector<std::string> conquered; // province keys ("Angland")
 	std::map<std::string, float> items;
 	// the campaign's seed: it fixes which AI General plays on which province for the whole

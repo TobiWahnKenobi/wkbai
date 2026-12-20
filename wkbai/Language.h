@@ -10,7 +10,10 @@
 struct Language {
 	std::unordered_map<std::string, std::string> text;
 
+	// a text file ("Languages\\Language.txt": also the mods' Languages\\Add\\*.txt, merged by key)
 	void load(const char* path);
+	// one file; added: a mod's addition (UTF-8 when valid, else Latin-1 like the game's)
+	void loadFile(const char* path, bool added);
 	std::string getText(const std::string& key) const;
 
 	// Language.txt writes a line break as a backslash and n: made a real one at load, so every
