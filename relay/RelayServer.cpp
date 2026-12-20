@@ -307,6 +307,7 @@ struct Game {
 	// the host took the game back: the spectators wait for its new start
 	bool awaitNewBase = false;
 	nlohmann::json listing;
+	uint64_t listingLoggedAt = 0; // (a host's listing changes logged every 5 s at most)
 	std::string net, salt, verifier;
 	size_t maxSpectators = 4;
 	uint32_t delay = 0;
@@ -852,13 +853,6 @@ struct RelayServer {
 			fromSpectator(*g, c, data);
 	}
 
-	static bool ValidId(const std::string& id)
-	{
-		if (id.empty() || id.size() > 32)
-			return false;
-		return std::all_of(id.begin(), id.end(), [](char ch) { return isalnum((unsigned char)ch) || ch == '-' || ch == '_'; });
-	}
-
 	// The host's list of mods as spectators get it: only what their game reads, each of its type
 	// (an index, a name, the logic's hash). It was passed on as the host sent it, and an entry
 	// not an object, or an index not a number, ended each spectator's game. false: not a list
@@ -919,7 +913,7 @@ struct RelayServer {
 			return;
 		}
 		std::string id = Text(j, "game");
-		if (!id.empty() && !ValidId(id)) {
+		if (!id.empty() && !ValidGameId(id)) {
 			refuse(c, "Bad game id");
 			return;
 		}
@@ -1154,10 +1148,16 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'i') {
+			if (data.size() >= MAX_LISTING)
+				return;
 			const nlohmann::json j = ParseJson(data.substr(2));
-			if (j.is_object() && j != g.listing && data.size() < MAX_LISTING) {
+			if (j.is_object() && j != g.listing) {
 				g.listing = j;
-				LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
+				// (the game sends one every 5 s at most: one sent with every packet filled the log)
+				if (const uint64_t now = Now(); now - g.listingLoggedAt >= 5000) {
+					g.listingLoggedAt = now;
+					LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
+				}
 			}
 			return;
 		}
@@ -1181,6 +1181,9 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'z') {
+			// (logged once: a host may send it again and again)
+			if (g.modsComplete)
+				return;
 			g.modsComplete = true;
 			LOG("RELAY game %s: the host's mods are here (%zu mods with files, %llu kB)", g.id.c_str(), g.modFiles.size(), (unsigned long long)(g.modBytes / 1024));
 			for (Conn* s : g.spectators)

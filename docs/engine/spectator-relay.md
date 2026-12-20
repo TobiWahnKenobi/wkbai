@@ -404,6 +404,9 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   as they came, cut inside a character; the game's JSON (nlohmann's `dump`) throws on them. The
   spectator's own hello cuts its name the same way (a long name cut inside a letter made its
   `dump` throw).
+- **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
+  `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
+  of `MAX_LISTING` or more is not read at all (it was parsed, then left).
 - **Fuzzed** (`wkbai-relay-probe <port> fuzz`, 20 s in test_protocol): hosts, spectators and
   strangers send random packets and packets near the real ones with bytes changed, cut or added,
   leave and come back in another role; then a new host is let in and a spectator gets its turns.
@@ -432,6 +435,12 @@ spectator didn't run could send it anything):
 - **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
   `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
   ended the program.
+- **The host takes a game id from a relay only as the relay makes them** (`Relay::ValidGameId`:
+  1-32 letters, digits, `-` and `_`), else it leaves that relay ("not a wkbai relay?"): the id
+  went into the `R|relay|game|key` line guests looking for a place read, and one with `|` or a
+  line break added seats of its own. **A relay's refusal is one line of 200 bytes at most**
+  (`relayRefusalReason`), UTF-8, its seconds 5-3600: its reason went to the chat as sent. Its
+  count of spectators (`'n'`) is 200 at most: 2^31 and more were negative in the listing.
 - **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside

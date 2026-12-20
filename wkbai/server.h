@@ -1041,6 +1041,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// (spectatorMode 1), served each tick; it joins the game as a spectator, sent everything
 	// spectatorDelay late; a fresh snapshot when it asks, at most every relaySnapshotEvery minutes
 	void relayHostStart();
+	// a relay's refusal ('r'): its reason as the host's chat shows it (200 bytes at most, UTF-8,
+	// no control characters: a relay anyone may run sent megabytes, or lines of its own), and
+	// the seconds until it may take the game (0: never; else 5-3600)
+	static std::string relayRefusalReason(const std::string& packet, uint32_t& retrySeconds);
 	void relayHostTick();
 	void relaySendJoins();
 	// the host left the game (or the program closes): what the relay link holds goes out at once,

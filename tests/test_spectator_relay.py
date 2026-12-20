@@ -228,7 +228,8 @@ class SpectatorRelayTest(unittest.TestCase):
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
         checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
-                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8', 'largepacket']
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8', 'largepacket',
+                  'logflood']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
@@ -264,6 +265,11 @@ class SpectatorRelayTest(unittest.TestCase):
         # (a spectator told to join again when the host started the stream again: not started
         # on the new stream on its way out)
         self.assertEqual(relay.text().count('Restarter gets the start'), 1, tail)
+        # (a host sending its listing and 'mods done' 300 times: the first of each in the log, a
+        # listing more each 5 s)
+        self.assertLessEqual(relay.text().count('the listing: LogFlood'), 2, tail)
+        self.assertGreaterEqual(relay.text().count('the listing: LogFlood'), 1, tail)
+        self.assertLess(relay.text().count("the host's mods are here"), 50, tail)
         self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
