@@ -58,7 +58,7 @@ or `--port`, `--bind`, `--key`, `--config` (`--help` lists them, and each relay.
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
 (`"port": "1235"`) or out of its range (`NUMBER_SETTINGS`: the port 1-65535, the limits 1-4095 as
-ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095, `maxTotalMB` 1-1048576), the seconds up to 86400; a negative `maxGames`
+ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095, `maxTotalMB` 1-1048576, `logLinesPerMinute` 1-1000000), the seconds up to 86400; a negative `maxGames`
 used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
 ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
 (not refused, so a relay.json for a newer relay still starts it). Its first line says which relay
@@ -351,7 +351,8 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   (`enet_peer_disconnect_now`; before, a bad hello of 4 MB was refused once all of it had come).
   And ENet itself takes `connectionsPerAddress` + 3 from one address (the relay refuses the one
   past + 1 in its words; two more for those on their way out): it took 4095. Probe checks
-  `largepacket` (dropped within 1.5 s) and `peersperaddress`.
+  `largepacket` (dropped within 1.5 s) and `peersperaddress` (the sixth waits 1.5 s: the relay lets
+  the refused go after 3 s, and ENet keeps asking, so at 3 s it got in as often as not).
 - **At most `maxTotalMB` (4096 MB) of all games together** (`totalKept`, `room`, `addUpKept`):
   each game's limits alone were 38 GB at the 50 games of the default, so a few hosts could take a
   small server's memory. What every game keeps is added up every 250 ms, and what comes in between
@@ -404,6 +405,13 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   as they came, cut inside a character; the game's JSON (nlohmann's `dump`) throws on them. The
   spectator's own hello cuts its name the same way (a long name cut inside a letter made its
   `dump` throw).
+- **What one address's connections do goes into the log `logLinesPerMinute` (30) lines a minute at
+  most** (`LOG_OF`, `mayLog`, `logMinute`; probe `logbudget`): refusals, watching and leaving, a
+  start or a map sent, no hello, too slow, a game registered. The rest is counted, one line an
+  address a minute. One address that connected, was refused and came again, or watched and left
+  again and again, wrote a line each time, without end. The relay's own lines, games' lines and
+  chat (5 lines in 10 s a spectator) are not counted. (test_protocol's main relay: 1000000, as
+  all its checks come from 127.0.0.1.)
 - **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
   `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
   of `MAX_LISTING` or more is not read at all (it was parsed, then left).
