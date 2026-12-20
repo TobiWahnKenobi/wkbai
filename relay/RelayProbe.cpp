@@ -82,13 +82,13 @@ void Pump(int ms)
 	} while (Ms() < until);
 }
 
-bool Connect(Client& c)
+bool Connect(Client& c, int waitMs = 3000)
 {
 	c.peer = enet_host_connect(g_host, &g_relay, 2, 0);
 	if (!c.peer)
 		return false;
 	g_clients[c.peer] = &c;
-	for (int i = 0; i < 300 && !c.connected; i++)
+	for (int i = 0; i < waitMs / 10 && !c.connected; i++)
 		Pump(10);
 	return c.connected;
 }
@@ -367,6 +367,21 @@ std::string LogFlood()
 	}
 	Pump(500);
 	Leave(host);
+	return std::string();
+}
+
+// 60 spectators one after another asking for a game that isn't there: each refused, the log
+// writes logLinesPerMinute of them (the test: 10, then a line with the rest counted)
+std::string LogBudget()
+{
+	for (int i = 0; i < 60; i++) {
+		Client s;
+		std::string why;
+		Watch(s, "nosuchgame", "Budget", &why);
+		Leave(s);
+		if (why.find("No such game") != 0)
+			return "spectator " + std::to_string(i) + " got \"" + why + "\"";
+	}
 	return std::string();
 }
 
@@ -978,8 +993,10 @@ std::string PeersPerAddress()
 {
 	Client c[6];
 	int connected = 0;
-	for (Client& one : c)
-		connected += Connect(one) ? 1 : 0;
+	// (the sixth: 1.5 s, not 3. The relay lets the refused fourth and fifth go 3 s after it
+	// refused them, and ENet keeps asking: at 3 s the sixth got in as often as not)
+	for (int i = 0; i < 6; i++)
+		connected += Connect(c[i], i == 5 ? 1500 : 3000) ? 1 : 0;
 	const bool sixth = c[5].connected;
 	for (Client& one : c)
 		Leave(one);
@@ -1439,7 +1456,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket logflood fuzz gamesperaddress peersperaddress totalmemory)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket logflood logbudget fuzz gamesperaddress peersperaddress totalmemory)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1470,7 +1487,7 @@ int main(int argc, char** argv)
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
 		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
-		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket }, { "logflood", LogFlood },
+		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket }, { "logflood", LogFlood }, { "logbudget", LogBudget },
 		{ "peersperaddress", PeersPerAddress },
 	};
 	int failed = 0;
