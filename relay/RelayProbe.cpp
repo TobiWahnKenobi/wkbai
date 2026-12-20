@@ -353,6 +353,23 @@ std::string LogName()
 	return w.empty() ? "the spectator was not let in" : std::string();
 }
 
+// a host that sends its listing changed and its mods done ('z') with every packet: a few lines
+// in the log, not one each (the test counts the log's "LogFlood" lines)
+std::string LogFlood()
+{
+	Client host;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 300; i++) {
+		Send(host, Head(TO_RELAY, 'i') + "{\"name\": \"LogFlood " + std::to_string(i) + "\"}");
+		Send(host, Head(TO_RELAY, 'z'));
+	}
+	Pump(500);
+	Leave(host);
+	return std::string();
+}
+
 // the game's start ('B') and turns from a host (each turn: its step, its commands)
 void Start(Client& host)
 {
@@ -1422,7 +1439,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket fuzz gamesperaddress peersperaddress totalmemory)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket logflood fuzz gamesperaddress peersperaddress totalmemory)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1453,7 +1470,7 @@ int main(int argc, char** argv)
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
 		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
-		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket },
+		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket }, { "logflood", LogFlood },
 		{ "peersperaddress", PeersPerAddress },
 	};
 	int failed = 0;

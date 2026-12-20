@@ -404,6 +404,9 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   as they came, cut inside a character; the game's JSON (nlohmann's `dump`) throws on them. The
   spectator's own hello cuts its name the same way (a long name cut inside a letter made its
   `dump` throw).
+- **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
+  `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
+  of `MAX_LISTING` or more is not read at all (it was parsed, then left).
 - **Fuzzed** (`wkbai-relay-probe <port> fuzz`, 20 s in test_protocol): hosts, spectators and
   strangers send random packets and packets near the real ones with bytes changed, cut or added,
   leave and come back in another role; then a new host is let in and a spectator gets its turns.

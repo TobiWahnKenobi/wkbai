@@ -307,6 +307,7 @@ struct Game {
 	// the host took the game back: the spectators wait for its new start
 	bool awaitNewBase = false;
 	nlohmann::json listing;
+	uint64_t listingLoggedAt = 0; // (a host's listing changes logged every 5 s at most)
 	std::string net, salt, verifier;
 	size_t maxSpectators = 4;
 	uint32_t delay = 0;
@@ -1147,10 +1148,16 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'i') {
+			if (data.size() >= MAX_LISTING)
+				return;
 			const nlohmann::json j = ParseJson(data.substr(2));
-			if (j.is_object() && j != g.listing && data.size() < MAX_LISTING) {
+			if (j.is_object() && j != g.listing) {
 				g.listing = j;
-				LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
+				// (the game sends one every 5 s at most: one sent with every packet filled the log)
+				if (const uint64_t now = Now(); now - g.listingLoggedAt >= 5000) {
+					g.listingLoggedAt = now;
+					LOG("RELAY game %s: the listing: %s", g.id.c_str(), ListingText(g.listing).c_str());
+				}
 			}
 			return;
 		}
@@ -1174,6 +1181,9 @@ struct RelayServer {
 			return;
 		}
 		if (type == TO_RELAY && kind == 'z') {
+			// (logged once: a host may send it again and again)
+			if (g.modsComplete)
+				return;
 			g.modsComplete = true;
 			LOG("RELAY game %s: the host's mods are here (%zu mods with files, %llu kB)", g.id.c_str(), g.modFiles.size(), (unsigned long long)(g.modBytes / 1024));
 			for (Conn* s : g.spectators)
