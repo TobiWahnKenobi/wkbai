@@ -102,6 +102,9 @@ constexpr size_t NONCE_BYTES = 32, PROOF_BYTES = 32, SALT_BYTES = 16, VERIFIER_B
 constexpr size_t HOST_KEY_BYTES = 32, SIGNATURE_BYTES = 64, FINGERPRINT_BYTES = 10;
 // the host signs its hashes every SIGN_EVERY hashed steps (with 10 steps a hash, 5 s of game)
 constexpr uint32_t SIGN_EVERY = 25;
+// the longest spectator delay a host may register (the game's MAX_SPECTATOR_DELAY): what a host
+// that left holds back ('Q') is at most its delay
+constexpr uint32_t MAX_DELAY_SECONDS = 600;
 
 // a packet's head: the type, the kind
 inline std::string Head(uint8_t type, char kind) { std::string s(1, (char)type); s.push_back(kind); return s; }

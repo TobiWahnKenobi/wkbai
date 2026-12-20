@@ -145,7 +145,7 @@ WindState WindTarget(const EnvironmentSettings& s, int weather, float time, cons
 	// (the climate's prevailing wind for the lobby's random one; a front's turn on either)
 	if (c && c->climate) {
 		if (s.windFrom == 0)
-			from = c->from + (Hash01(seed) - 0.5f) * 50.0f;
+			from = c->spellFrom >= 0.0f ? c->spellFrom : c->from + (Hash01(seed) - 0.5f) * 50.0f;
 		from += c->veer;
 	}
 	if (c && c->scriptFrom >= 0.0f)

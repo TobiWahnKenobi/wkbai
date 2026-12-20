@@ -134,6 +134,18 @@ struct RenderSettings {
 	// forest, sand, rock and snow pictures over the far rings' colours, ever coarser mips with the
 	// distance until only the colours are left (a few texture reads a far pixel; off: the colours alone)
 	bool farLandTextures = false;
+	// the far land's trees (FarTrees.h): its woods as pictures of the level's own tree models, one
+	// per tree, from 8 sides, lit as the far land (no cast shadows: the woods' ground is darker);
+	// out to about 4 km beyond the near ring, thinning out with the distance. Switched at once.
+	bool farLandTrees = false;
+	// and their ground shadows: under each a soft dark patch, at its foot and cast away from the
+	// sun (as long as the sun is low; fading under clouds, at night and in the terrain's shadow),
+	// which sets the trees on the ground (a quad per tree darkening what is drawn, no shadow maps)
+	bool farLandTreeShadows = false;
+	// the map's trees' ground shadows where the sun's shadow map doesn't reach (it covers a square
+	// in front of the camera; the trees farther off stood without shadows): the same soft patches
+	// as the far land trees', as dark as the shadow map's; none with ray-traced shadows on
+	bool treeGroundShadows = true;
 	void applyExtendMap() { appliedExtendMap = extendMap; appliedExtendMapDetail = extendMapDetail; appliedExtendMapShadows = extendMapShadows; }
 	bool grass = true;
 	// the trees and bushes in the wind (Wind.h): 0 Off (standing still), 1 Sway (the whole tree

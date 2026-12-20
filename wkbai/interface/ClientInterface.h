@@ -410,6 +410,8 @@ private:
 	size_t extForestModels = 0;
 	bool extTreesCounted = false;
 	void drawExtendedTrees();
+	void dropExtendedTrees();
+	void freeExtendedTreeSlots();
 	// The forest (gfx/Forest.h): the still trees, their look worked out once and checked each
 	// frame, drawn by the enhanced renderer from GPU buffers (it gets it in its ShadowEnvironment).
 	// On with the enhanced renderers on Diligent, off in dev mode.
