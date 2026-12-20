@@ -458,6 +458,9 @@ spectator didn't run could send it anything):
   count of spectators (`'n'`) is 200 at most: 2^31 and more were negative in the listing. Its
   count and its wish for a fresh snapshot (`'q'`) are logged when they change: a relay sending
   them with every packet filled the host's log.
+- **A host's or relay's lines for the screen are one line of UTF-8** (`HostLine`): what the game
+  waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`) 500. A
+  megabyte of either was measured and drawn every frame.
 - **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside

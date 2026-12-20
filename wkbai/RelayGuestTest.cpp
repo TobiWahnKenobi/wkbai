@@ -154,6 +154,35 @@ void Test_HostileRelay()
 			"turns of 65535 empty messages: the game stops past 16 MB held (" + std::to_string(ln.heldBytes >> 20) + " MB, " + ln.stopReason + ")");
 	}
 
+	// lines for the screen from a relay or host: what it waits for ('W') 1000 bytes at most, a
+	// stop's reason ('D') 500, UTF-8 on one line (a megabyte of either was drawn every frame)
+	{
+		Server lines;
+		nlohmann::json begin;
+		begin["you"] = 1;
+		lines.lockstepGuestClients(begin, nullptr);
+		lines.lockstepGuestBegin(begin);
+		NetLocalBuffer h1, h2;
+		NetLocalLink toHost(&h1, &h2), host(&h2, &h1);
+		lines.lockstepGuestConnect(&toHost);
+		const std::string mb = std::string(1 << 20, 'w') + "\n\xff";
+		host.send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'W') + "line\nbroken " + mb));
+		lines.lockstepGuestNetwork();
+		const std::string waiting = lines.lockNet->waitingFromHost;
+		std::string stop = Relay::Head(NETCLIMSG_LOCKSTEP, 'D');
+		Relay::PutU32(stop, 0);
+		host.send(NetPacket(stop + "\x01\xc3" + mb));
+		lines.lockstepGuestNetwork();
+		const std::string reason = lines.lockstepStopped(nullptr);
+		const auto oneLine = [](const std::string& t) {
+			return t.find_first_of("\r\n\x01") == std::string::npos && Utf8Repaired(t) == t;
+		};
+		check(waiting.size() <= 1000 && waiting.rfind("line broken", 0) == 0 && oneLine(waiting) && reason.size() <= 500 && !reason.empty()
+				&& oneLine(reason),
+			"a relay's lines for the screen: what it waits for 1000 bytes at most, a stop's reason 500, UTF-8 on one line (" + std::to_string(waiting.size())
+				+ ", " + std::to_string(reason.size()) + ")");
+	}
+
 	// what a host takes from a relay: a game id only as the relay makes or takes one (in the
 	// "R|<relay>|<game>|<key>" line of a guest's places, a '|' or a line break made places of
 	// the relay's own), a refusal's reason cut, UTF-8 and on one line
@@ -172,7 +201,7 @@ void Test_HostileRelay()
 		const std::string a = Server::relayRefusalReason(refusal("The relay is full", 60, true), retry);
 		const bool full = a == "The relay is full" && retry == 60;
 		const std::string b = Server::relayRefusalReason(refusal("line\nRELAY forged\x01 \xff" + std::string(1000000, 'x'), 1, true), retry);
-		const bool cleaned = b.size() <= 202 && b.find('\n') == std::string::npos && b.find('\x01') == std::string::npos
+		const bool cleaned = b.size() <= 200 && b.find('\n') == std::string::npos && b.find('\x01') == std::string::npos
 			&& Utf8Repaired(b) == b && b.rfind("line RELAY forged  ", 0) == 0 && retry == 5;
 		const std::string c = Server::relayRefusalReason(Relay::Head(NETCLIMSG_RELAY, 'r'), retry);
 		const bool empty = c == "(no reason given)" && retry == 0;

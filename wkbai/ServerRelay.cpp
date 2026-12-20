@@ -427,7 +427,8 @@ std::string Server::relayRefusalReason(const std::string& packet, uint32_t& retr
 	const std::string sent = packet.size() > 2 ? std::string(packet.c_str() + 2) : std::string();
 	const size_t at = 2 + sent.size() + 1;
 	retrySeconds = packet.size() >= at + 4 && Relay::GetU32(packet, at) ? std::clamp<uint32_t>(Relay::GetU32(packet, at), 5, 3600) : 0;
-	std::string reason = Utf8Repaired(NetPacketWriter::cutUtf8(sent, 200));
+	// (cut again once repaired: a bad byte is 3 as U+FFFD)
+	std::string reason = NetPacketWriter::cutUtf8(Utf8Repaired(NetPacketWriter::cutUtf8(sent, 200)), 200);
 	for (char& ch : reason)
 		if ((unsigned char)ch < 0x20 || ch == 0x7f)
 			ch = ' ';
