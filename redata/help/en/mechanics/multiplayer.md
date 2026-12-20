@@ -43,7 +43,7 @@ The rules of a multiplayer game are those of a skirmish. This page covers what i
 
 - Everyone must run a compatible wkbai. The host chooses how strict: the same network version, the same build (default), or an identical copy.
 - **The map**: a guest who lacks the host's map (one of wkbai's own map folders), or has a different one of that name, downloads the host's copy in the lobby; every computer then plays the same map. See [joining a game](../ui/frontend/multiplayer/guest.md#the-hosts-map). The first time a computer loads a game, it makes the [ground transitions](../ui/editor/map-format.md#generated-transitions), which can take a while, with a count on the loading screen; the guests stay connected to the host meanwhile.
-- **Mods that change the rules** (the game set, maps, levels) must match the host's, unless the host sends its own to guests for the game. Mods that only change looks or sounds are free. The host can also allow no mods, or only its own. See [mods](mods.md#mods-in-multiplayer).
+- **Mods that change the rules** (the game set, maps, levels) must match the host's, unless the host sends its own to guests for the game. Mods that only change looks or sounds are free. The host can also allow no mods, or only its own. See [mods](mods.md#mods-in-multiplayer). A sent mod file, AI or map named as Windows names a device (`CON`, `NUL`, `COM1.lua` and the like) is left out, and a host's mods are 100000 files at most.
 
 > **wkbai.** The original's GameSpy service is long gone; wkbai has its own matchmaking and its own network protocol, so it can't play against the original game. Lockstep, joining running games, spectators, AI takeover and the build check are wkbai's own.
 

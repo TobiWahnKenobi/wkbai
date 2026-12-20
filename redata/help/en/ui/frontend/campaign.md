@@ -48,4 +48,4 @@ Returns to the [main menu](main.md).
 - The population limit of a new campaign is the one set in the skirmish lobby's [Settings tab](skirmish/settings.md#population-limit).
 - Your campaigns are kept in your user folder (`%APPDATA%\wkbai\saved\Campaigns`).
 
-> wkbai: campaigns are kept in wkbai's own files, not in the original's profile files, so the original's campaigns can't be carried over.
+> wkbai: campaigns are kept in wkbai's own files, not in the original's profile files, so the original's campaigns can't be carried over. A campaign's file is written whole or not at all, so a crash or a power cut while it is saved keeps the campaign as it was.

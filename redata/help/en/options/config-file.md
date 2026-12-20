@@ -6,7 +6,7 @@ order: 90
 
 # Settings without a menu
 
-All settings are kept in one file, `wkconfig.json` in wkbai's folder ([files and folders](../files.md#wkbais-folder)), which wkbai reads at start and writes when you press OK in the Options. A few settings have no place in the menus: they are for unusual setups, or are kept by the menus themselves. You can change them in the file with a text editor while wkbai is closed. A setting left out of the file has its default.
+All settings are kept in one file, `wkconfig.json` in wkbai's folder ([files and folders](../files.md#wkbais-folder)), which wkbai reads at start and writes when you press OK in the Options. It is written whole or not at all, so a crash or a power cut while it is written keeps the settings as they were. A few settings have no place in the menus: they are for unusual setups, or are kept by the menus themselves. You can change them in the file with a text editor while wkbai is closed. A setting left out of the file has its default.
 
 The file is JSON: names in quotes, then a colon and the value, separated by commas, for example `"introVideo": false,`.
 
