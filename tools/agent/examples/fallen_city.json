@@ -1,0 +1,2412 @@
+{
+ "name": "3 Player Fallen City (example)",
+ "about": "Step 17.9's map, made by the tools alone from the user's description and 18 play tests: west cliffs with a cove and sea stacks, north beaches, a southern mountain whose spring-fed streams and falls fill a lake, the lake's river widening into a sandy delta, eastern shire, gold and stone in the south, a walled ruined city in the middle. Oceanic at 52 N with a warm current. See fallen_city.md for why each call looks as it does.",
+ "calls": [
+  [
+   "new_map",
+   {
+    "name": "{map}",
+    "playable": [
+     512,
+     512
+    ],
+    "edge": 30,
+    "replace": true,
+    "seed": 1709,
+    "players": [
+     {
+      "name": "West",
+      "colour": 1,
+      "start": [
+       470,
+       880
+      ]
+     },
+     {
+      "name": "North",
+      "colour": 2,
+      "start": [
+       860,
+       2010
+      ]
+     },
+     {
+      "name": "East",
+      "colour": 3,
+      "start": [
+       2100,
+       1200
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "set_map",
+   {
+    "map": "{map}",
+    "patch": {
+     "description": "Three kingdoms round a fallen city. Rough cliffs on the west coast, sandy beaches on the flatter north coast, a great mountain in the south with hills round it whose streams and falls fill a lake; the river out of the lake widens northwards into a broad sandy delta. The east is fertile shire country with woods. Gold and stone in the southern hills, the ruins of a great city in the middle.",
+     "environment": {
+      "latitude": 52,
+      "climate": "oceanic",
+      "warmCurrent": true
+     },
+     "references": [
+      {
+       "kind": "description",
+       "source": "the user's description (2026-11-28)",
+       "licence": "the user's own; no outside data",
+       "text": "3 Player map. Coast on the west (rough, cliffs), flatter coast to the north with sandy beaches. Huge mountain in the south with hills around it. Lots of waterfalls and little streams culminate in a lake there from which a river spawns that grows in width until it ends in a sandy flat big river delta in the north. The east is a fair shire kind of place with lots of fertile land and forests. One player starts east, one north and one west. In the south lots of gold and stone deposits. Ruins of a big fallen city in the centre of the map."
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "plan_terrain",
+   {
+    "map": "{map}",
+    "terrain": {
+     "base": 30,
+     "seaLevel": 15,
+     "beach": 2.5,
+     "noise": {
+      "amplitude": 7,
+      "scale": 420,
+      "octaves": 5,
+      "ridged": 0.12,
+      "warp": 0.5
+     },
+     "erosion": {
+      "hydraulic": 1.0,
+      "thermal": 1.0
+     }
+    },
+    "features": [
+     {
+      "id": "west-coast",
+      "kind": "coast",
+      "line": [
+       [
+        150,
+        -120
+       ],
+       [
+        320,
+        180
+       ],
+       [
+        230,
+        400
+       ],
+       [
+        80,
+        520
+       ],
+       [
+        190,
+        650
+       ],
+       [
+        320,
+        760
+       ],
+       [
+        290,
+        930
+       ],
+       [
+        180,
+        1060
+       ],
+       [
+        320,
+        1170
+       ],
+       [
+        270,
+        1290
+       ],
+       [
+        80,
+        1400
+       ],
+       [
+        130,
+        1510
+       ],
+       [
+        330,
+        1600
+       ],
+       [
+        270,
+        1740
+       ],
+       [
+        130,
+        1870
+       ],
+       [
+        280,
+        1990
+       ],
+       [
+        420,
+        2140
+       ],
+       [
+        560,
+        2330
+       ],
+       [
+        760,
+        2420
+       ]
+      ],
+      "seaHand": "left",
+      "seaDepth": 12,
+      "shelf": 20,
+      "beach": 0,
+      "cliffs": 1.0,
+      "cliffHeight": 26,
+      "cliffBackM": 300,
+      "cliffVary": 0.7,
+      "irregularity": 0.5,
+      "detail": 0.9,
+      "coves": [
+       {
+        "at": [
+         355,
+         1175
+        ],
+        "radius": 85,
+        "depth": 75,
+        "beach": 25
+       }
+      ],
+      "stacks": {
+       "count": 10,
+       "radius": [
+        9,
+        16
+       ],
+       "offshore": [
+        12,
+        90
+       ],
+       "height": [
+        9,
+        16
+       ]
+      }
+     },
+     {
+      "id": "north-coast",
+      "kind": "coast",
+      "line": [
+       [
+        560,
+        2330
+       ],
+       [
+        760,
+        2420
+       ],
+       [
+        900,
+        2340
+       ],
+       [
+        1010,
+        2400
+       ],
+       [
+        1110,
+        2430
+       ],
+       [
+        1220,
+        2490
+       ],
+       [
+        1300,
+        2515
+       ],
+       [
+        1400,
+        2490
+       ],
+       [
+        1520,
+        2430
+       ],
+       [
+        1690,
+        2330
+       ],
+       [
+        1810,
+        2190
+       ],
+       [
+        1980,
+        2090
+       ],
+       [
+        2140,
+        2150
+       ],
+       [
+        2230,
+        2300
+       ],
+       [
+        2330,
+        2430
+       ],
+       [
+        2470,
+        2390
+       ],
+       [
+        2560,
+        2240
+       ],
+       [
+        2720,
+        2130
+       ]
+      ],
+      "seaHand": "left",
+      "seaDepth": 9,
+      "shelf": 160,
+      "beach": 80,
+      "cliffs": 0.0,
+      "irregularity": 0.5,
+      "detail": 0.35
+     },
+     {
+      "id": "mountain",
+      "kind": "hill",
+      "at": [
+       1300,
+       280
+      ],
+      "radius": [
+       720,
+       520
+      ],
+      "angle": 0,
+      "height": 270,
+      "shape": "peak",
+      "irregularity": 1.0
+     },
+     {
+      "id": "hill-sw",
+      "kind": "hill",
+      "at": [
+       640,
+       420
+      ],
+      "radius": 230,
+      "height": 85,
+      "shape": "peak"
+     },
+     {
+      "id": "hill-ssw",
+      "kind": "hill",
+      "at": [
+       880,
+       760
+      ],
+      "radius": 150,
+      "height": 58,
+      "shape": "dome"
+     },
+     {
+      "id": "hill-se",
+      "kind": "hill",
+      "at": [
+       1960,
+       470
+      ],
+      "radius": 260,
+      "height": 95,
+      "shape": "peak"
+     },
+     {
+      "id": "hill-sse",
+      "kind": "hill",
+      "at": [
+       1720,
+       800
+      ],
+      "radius": 160,
+      "height": 60,
+      "shape": "dome"
+     },
+     {
+      "id": "hill-far-se",
+      "kind": "hill",
+      "at": [
+       2330,
+       300
+      ],
+      "radius": 200,
+      "height": 70,
+      "shape": "dome"
+     },
+     {
+      "id": "lake",
+      "kind": "basin",
+      "at": [
+       1290,
+       930
+      ],
+      "radius": 180,
+      "depth": 8,
+      "water": 28
+     },
+     {
+      "id": "stream-1",
+      "kind": "river",
+      "line": [
+       [
+        1150,
+        560
+       ],
+       [
+        1165,
+        680
+       ],
+       [
+        1190,
+        790
+       ],
+       [
+        1235,
+        880
+       ],
+       [
+        1310,
+        966
+       ]
+      ],
+      "width": 6,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.6,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "stream-2",
+      "kind": "river",
+      "line": [
+       [
+        1300,
+        520
+       ],
+       [
+        1305,
+        690
+       ],
+       [
+        1295,
+        850
+       ],
+       [
+        1327,
+        957
+       ]
+      ],
+      "width": 6,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.8,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "stream-3",
+      "kind": "river",
+      "line": [
+       [
+        1530,
+        480
+       ],
+       [
+        1470,
+        640
+       ],
+       [
+        1400,
+        770
+       ],
+       [
+        1345,
+        880
+       ],
+       [
+        1342,
+        955
+       ]
+      ],
+      "width": 6,
+      "depth": 2.0,
+      "meander": 0.8,
+      "water": true,
+      "speed": 1.6,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "stream-4",
+      "kind": "river",
+      "line": [
+       [
+        760,
+        620
+       ],
+       [
+        930,
+        820
+       ],
+       [
+        1120,
+        965
+       ],
+       [
+        1296,
+        993
+       ]
+      ],
+      "width": 5,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.2,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "stream-5",
+      "kind": "river",
+      "line": [
+       [
+        1820,
+        620
+       ],
+       [
+        1640,
+        800
+       ],
+       [
+        1450,
+        935
+       ],
+       [
+        1379,
+        977
+       ]
+      ],
+      "width": 5,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.2,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "river-upper",
+      "kind": "river",
+      "line": [
+       [
+        1290,
+        1095
+       ],
+       [
+        1283,
+        1104
+       ],
+       [
+        1271,
+        1115
+       ],
+       [
+        1258,
+        1129
+       ],
+       [
+        1246,
+        1145
+       ],
+       [
+        1238,
+        1160
+       ],
+       [
+        1235,
+        1175
+       ],
+       [
+        1240,
+        1189
+       ],
+       [
+        1253,
+        1204
+       ],
+       [
+        1268,
+        1220
+       ],
+       [
+        1284,
+        1235
+       ],
+       [
+        1296,
+        1250
+       ],
+       [
+        1300,
+        1265
+       ],
+       [
+        1295,
+        1280
+       ],
+       [
+        1283,
+        1294
+       ],
+       [
+        1267,
+        1309
+       ],
+       [
+        1250,
+        1323
+       ],
+       [
+        1237,
+        1337
+       ],
+       [
+        1230,
+        1350
+       ],
+       [
+        1231,
+        1363
+       ],
+       [
+        1237,
+        1377
+       ],
+       [
+        1246,
+        1390
+       ],
+       [
+        1256,
+        1402
+       ],
+       [
+        1264,
+        1413
+       ],
+       [
+        1270,
+        1420
+       ]
+      ],
+      "width": 12,
+      "depth": 3.0,
+      "meander": 0.5,
+      "fords": 1,
+      "water": true,
+      "speed": 1.0,
+      "trough": false,
+      "bankDeg": 30,
+      "bars": 0.6,
+      "followLand": 25,
+      "waterDepth": 1.8
+     },
+     {
+      "id": "river-middle",
+      "kind": "river",
+      "line": [
+       [
+        1270,
+        1420
+       ],
+       [
+        1281,
+        1428
+       ],
+       [
+        1299,
+        1440
+       ],
+       [
+        1319,
+        1454
+       ],
+       [
+        1337,
+        1469
+       ],
+       [
+        1351,
+        1485
+       ],
+       [
+        1355,
+        1500
+       ],
+       [
+        1347,
+        1516
+       ],
+       [
+        1328,
+        1532
+       ],
+       [
+        1303,
+        1549
+       ],
+       [
+        1280,
+        1566
+       ],
+       [
+        1262,
+        1583
+       ],
+       [
+        1255,
+        1600
+       ],
+       [
+        1263,
+        1616
+       ],
+       [
+        1282,
+        1632
+       ],
+       [
+        1307,
+        1648
+       ],
+       [
+        1333,
+        1664
+       ],
+       [
+        1354,
+        1680
+       ],
+       [
+        1365,
+        1695
+       ],
+       [
+        1365,
+        1711
+       ],
+       [
+        1357,
+        1727
+       ],
+       [
+        1344,
+        1743
+       ],
+       [
+        1330,
+        1758
+       ],
+       [
+        1318,
+        1771
+       ],
+       [
+        1310,
+        1780
+       ]
+      ],
+      "width": 18,
+      "depth": 3.5,
+      "meander": 0.5,
+      "fords": 1,
+      "water": true,
+      "speed": 0.8,
+      "trough": false,
+      "bankDeg": 30,
+      "bars": 0.7,
+      "followLand": 25,
+      "waterDepth": 2.0
+     },
+     {
+      "id": "river-lower",
+      "kind": "river",
+      "line": [
+       [
+        1310,
+        1780
+       ],
+       [
+        1297,
+        1789
+       ],
+       [
+        1277,
+        1800
+       ],
+       [
+        1255,
+        1814
+       ],
+       [
+        1234,
+        1829
+       ],
+       [
+        1219,
+        1845
+       ],
+       [
+        1215,
+        1860
+       ],
+       [
+        1225,
+        1875
+       ],
+       [
+        1246,
+        1891
+       ],
+       [
+        1274,
+        1907
+       ],
+       [
+        1302,
+        1924
+       ],
+       [
+        1324,
+        1940
+       ],
+       [
+        1335,
+        1955
+       ],
+       [
+        1332,
+        1970
+       ],
+       [
+        1319,
+        1985
+       ],
+       [
+        1300,
+        1999
+       ],
+       [
+        1280,
+        2013
+       ],
+       [
+        1263,
+        2027
+       ],
+       [
+        1255,
+        2040
+       ],
+       [
+        1256,
+        2053
+       ],
+       [
+        1262,
+        2067
+       ],
+       [
+        1272,
+        2080
+       ],
+       [
+        1284,
+        2092
+       ],
+       [
+        1294,
+        2103
+       ],
+       [
+        1300,
+        2110
+       ]
+      ],
+      "width": 26,
+      "depth": 3.5,
+      "meander": 0.5,
+      "fords": 1,
+      "water": true,
+      "speed": 0.6,
+      "trough": false,
+      "bankDeg": 30,
+      "bars": 0.8,
+      "followLand": 25,
+      "waterDepth": 2.0
+     },
+     {
+      "id": "delta",
+      "kind": "flat",
+      "at": [
+       1300,
+       2120
+      ],
+      "radius": 230,
+      "height": 15.8
+     },
+     {
+      "id": "delta-west",
+      "kind": "river",
+      "line": [
+       [
+        1300,
+        2110
+       ],
+       [
+        1150,
+        2300
+       ],
+       [
+        1020,
+        2560
+       ]
+      ],
+      "width": 22,
+      "depth": 1.8,
+      "meander": 0.6,
+      "water": true,
+      "speed": 0.4,
+      "trough": false,
+      "bars": 0.5,
+      "followLand": 25,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "delta-mid",
+      "kind": "river",
+      "line": [
+       [
+        1300,
+        2110
+       ],
+       [
+        1310,
+        2330
+       ],
+       [
+        1300,
+        2560
+       ]
+      ],
+      "width": 30,
+      "depth": 1.8,
+      "meander": 0.6,
+      "water": true,
+      "speed": 0.5,
+      "trough": false,
+      "bars": 0.5,
+      "followLand": 25,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "delta-east",
+      "kind": "river",
+      "line": [
+       [
+        1300,
+        2110
+       ],
+       [
+        1470,
+        2320
+       ],
+       [
+        1600,
+        2560
+       ]
+      ],
+      "width": 22,
+      "depth": 1.8,
+      "meander": 0.6,
+      "water": true,
+      "speed": 0.4,
+      "trough": false,
+      "bars": 0.5,
+      "followLand": 25,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "shire-1",
+      "kind": "hill",
+      "at": [
+       2050,
+       1200
+      ],
+      "radius": 280,
+      "height": 44,
+      "shape": "dome",
+      "irregularity": 1.0
+     },
+     {
+      "id": "shire-2",
+      "kind": "hill",
+      "at": [
+       1900,
+       1750
+      ],
+      "radius": 220,
+      "height": 41,
+      "shape": "dome",
+      "irregularity": 1.0
+     },
+     {
+      "id": "shire-3",
+      "kind": "hill",
+      "at": [
+       2300,
+       1850
+      ],
+      "radius": 200,
+      "height": 40,
+      "shape": "dome",
+      "irregularity": 1.0
+     },
+     {
+      "id": "west-down",
+      "kind": "hill",
+      "at": [
+       620,
+       1600
+      ],
+      "radius": 260,
+      "height": 42,
+      "shape": "dome",
+      "irregularity": 1.0
+     },
+     {
+      "id": "west-base",
+      "kind": "flat",
+      "at": [
+       470,
+       880
+      ],
+      "radius": 110
+     },
+     {
+      "id": "north-base",
+      "kind": "flat",
+      "at": [
+       860,
+       2010
+      ],
+      "radius": 110
+     },
+     {
+      "id": "east-base",
+      "kind": "flat",
+      "at": [
+       2100,
+       1200
+      ],
+      "radius": 110
+     },
+     {
+      "id": "city",
+      "kind": "flat",
+      "at": [
+       1300,
+       1520
+      ],
+      "radius": 220,
+      "role": "the fallen city",
+      "height": 33
+     },
+     {
+      "id": "stream-6",
+      "kind": "river",
+      "line": [
+       [
+        1660,
+        455
+       ],
+       [
+        1600,
+        600
+       ],
+       [
+        1520,
+        700
+       ],
+       [
+        1430,
+        800
+       ],
+       [
+        1358,
+        959
+       ]
+      ],
+      "width": 5,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.8,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "stream-7",
+      "kind": "river",
+      "line": [
+       [
+        930,
+        450
+       ],
+       [
+        985,
+        620
+       ],
+       [
+        1050,
+        770
+       ],
+       [
+        1118,
+        878
+       ],
+       [
+        1301,
+        978
+       ]
+      ],
+      "width": 5,
+      "depth": 2.0,
+      "meander": 1.1,
+      "water": true,
+      "speed": 1.8,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 200,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     },
+     {
+      "id": "ledge-w",
+      "kind": "plateau",
+      "at": [
+       1110,
+       640
+      ],
+      "radius": 90,
+      "height": 85,
+      "cliffs": 0.9,
+      "ramps": 1
+     },
+     {
+      "id": "ledge-e",
+      "kind": "plateau",
+      "at": [
+       1500,
+       640
+      ],
+      "radius": 90,
+      "height": 80,
+      "cliffs": 0.9,
+      "ramps": 1
+     },
+     {
+      "id": "coast-hill",
+      "kind": "hill",
+      "at": [
+       790,
+       1630
+      ],
+      "radius": 240,
+      "height": 84
+     },
+     {
+      "id": "cliff-fall",
+      "kind": "river",
+      "line": [
+       [
+        625,
+        1612
+       ],
+       [
+        520,
+        1590
+       ],
+       [
+        380,
+        1605
+       ],
+       [
+        240,
+        1600
+       ]
+      ],
+      "width": 5,
+      "depth": 2.0,
+      "meander": 0.6,
+      "water": true,
+      "speed": 1.6,
+      "trough": false,
+      "headwaters": {
+       "count": 2,
+       "lengthM": 170,
+       "width": 4
+      },
+      "followLand": 40,
+      "waterDepth": 1.2
+     }
+    ]
+   }
+  ],
+  [
+   "set_material_rules",
+   {
+    "map": "{map}",
+    "preset": "temperate",
+    "rulesMode": "before",
+    "rules": [
+     {
+      "id": "stack rock",
+      "material": "sea cliff",
+      "mask": "stacks"
+     },
+     {
+      "id": "lake floor",
+      "first": true,
+      "material": "SAND1",
+      "water": true,
+      "aboveSea": [
+       5,
+       12.95
+      ],
+      "areaJitter": 0,
+      "area": {
+       "circle": {
+        "at": [
+         1290,
+         930
+        ],
+        "radius": 260
+       }
+      }
+     },
+     {
+      "id": "lake shore",
+      "first": true,
+      "material": "SAND1",
+      "water": false,
+      "aboveSea": [
+       12.9,
+       13.3
+      ],
+      "slope": [
+       null,
+       14
+      ],
+      "area": {
+       "circle": {
+        "at": [
+         1290,
+         930
+        ],
+        "radius": 300
+       }
+      }
+     },
+     {
+      "id": "lake banks",
+      "first": true,
+      "material": "grass",
+      "water": false,
+      "aboveSea": [
+       13.3,
+       17
+      ],
+      "slope": [
+       null,
+       20
+      ],
+      "area": {
+       "circle": {
+        "at": [
+         1290,
+         930
+        ],
+        "radius": 300
+       }
+      }
+     },
+     {
+      "id": "delta bed",
+      "material": "river bed",
+      "water": true,
+      "aboveSea": [
+       0.3,
+       null
+      ],
+      "areaJitter": 60,
+      "areaJitterScale": 45,
+      "area": {
+       "rect": [
+        900,
+        1950,
+        1750,
+        2650
+       ]
+      }
+     },
+     {
+      "id": "sand bars",
+      "areaJitter": 70,
+      "areaJitterScale": 45,
+      "material": "sand",
+      "river": [
+       null,
+       1.15
+      ],
+      "water": false,
+      "slope": [
+       null,
+       9
+      ],
+      "area": {
+       "polygon": [
+        [
+         1100,
+         1050
+        ],
+        [
+         1500,
+         1050
+        ],
+        [
+         1500,
+         1950
+        ],
+        [
+         1750,
+         2600
+        ],
+        [
+         850,
+         2600
+        ],
+        [
+         1100,
+         1950
+        ]
+       ]
+      }
+     },
+     {
+      "id": "delta sand",
+      "areaJitter": 60,
+      "areaJitterScale": 45,
+      "material": "sand",
+      "jitter": {
+       "aboveSea": 3.0,
+       "slope": 8.0
+      },
+      "jitterScale": 40,
+      "aboveSea": [
+       null,
+       4.5
+      ],
+      "slope": [
+       null,
+       10
+      ],
+      "area": {
+       "rect": [
+        700,
+        1950,
+        1900,
+        2560
+       ]
+      }
+     },
+     {
+      "id": "west cliffs",
+      "material": "sea cliff",
+      "seaDistance": [
+       null,
+       60
+      ],
+      "areaJitter": 0,
+      "area": {
+       "polygon": [
+        [
+         -100,
+         -100
+        ],
+        [
+         650,
+         -100
+        ],
+        [
+         650,
+         2000
+        ],
+        [
+         900,
+         2300
+        ],
+        [
+         900,
+         2600
+        ],
+        [
+         -100,
+         2600
+        ]
+       ]
+      },
+      "slope": [
+       30,
+       null
+      ]
+     },
+     {
+      "id": "north beach",
+      "material": "beach",
+      "aboveSea": [
+       null,
+       3.0
+      ],
+      "slope": [
+       null,
+       10
+      ],
+      "seaDistance": [
+       null,
+       90
+      ]
+     },
+     {
+      "id": "city cobbles",
+      "material": "road",
+      "noise": [
+       0.7,
+       null
+      ],
+      "noiseScale": 45,
+      "slope": [
+       null,
+       10
+      ],
+      "area": {
+       "circle": {
+        "at": [
+         1300,
+         1520
+        ],
+        "radius": 200
+       }
+      },
+      "areaJitter": 25
+     },
+     {
+      "id": "city earth",
+      "material": "track",
+      "noise": [
+       0.64,
+       null
+      ],
+      "noiseScale": 70,
+      "slope": [
+       null,
+       12
+      ],
+      "area": {
+       "circle": {
+        "at": [
+         1300,
+         1520
+        ],
+        "radius": 240
+       }
+      },
+      "areaJitter": 30
+     },
+     {
+      "id": "shire farmland",
+      "areaJitter": 60,
+      "areaJitterScale": 45,
+      "material": "farmland",
+      "slope": [
+       null,
+       7
+      ],
+      "noise": [
+       0.55,
+       null
+      ],
+      "noiseScale": 300,
+      "area": {
+       "polygon": [
+        [
+         1650,
+         900
+        ],
+        [
+         2560,
+         900
+        ],
+        [
+         2560,
+         2400
+        ],
+        [
+         1600,
+         2400
+        ],
+        [
+         1500,
+         1900
+        ]
+       ]
+      }
+     },
+     {
+      "id": "shire meadow",
+      "areaJitter": 60,
+      "areaJitterScale": 45,
+      "material": "meadow",
+      "slope": [
+       null,
+       12
+      ],
+      "area": {
+       "polygon": [
+        [
+         1650,
+         900
+        ],
+        [
+         2560,
+         900
+        ],
+        [
+         2560,
+         2400
+        ],
+        [
+         1600,
+         2400
+        ],
+        [
+         1500,
+         1900
+        ]
+       ]
+      }
+     },
+     {
+      "id": "city grass",
+      "material": "grass",
+      "river": [
+       2.4,
+       null
+      ],
+      "water": false,
+      "area": {
+       "circle": {
+        "at": [
+         1300,
+         1520
+        ],
+        "radius": 330
+       }
+      }
+     },
+     {
+      "id": "south scree",
+      "material": "scree",
+      "slope": [
+       14,
+       30
+      ],
+      "height": [
+       70,
+       null
+      ]
+     }
+    ],
+    "picture": true
+   }
+  ],
+  [
+   "set_water",
+   {
+    "map": "{map}",
+    "seas": [
+     {
+      "name": "western sea",
+      "wind": 0,
+      "waves": 1.4
+     }
+    ],
+    "paint": [
+     {
+      "surface": "A",
+      "rect": [
+       -200,
+       -200,
+       300,
+       2800
+      ]
+     }
+    ],
+    "farland": [
+     {
+      "kind": "sea",
+      "toward": "west",
+      "spread": 120
+     },
+     {
+      "kind": "sea",
+      "toward": "north",
+      "spread": 100
+     },
+     {
+      "kind": "mountains",
+      "toward": "south",
+      "spread": 120
+     },
+     {
+      "kind": "lowland",
+      "toward": "east",
+      "spread": 100
+     }
+    ]
+   }
+  ],
+  [
+   "set_bases",
+   {
+    "map": "{map}",
+    "players": [
+     {
+      "index": 0,
+      "peasants": 6,
+      "start": [
+       470,
+       880
+      ]
+     },
+     {
+      "index": 1,
+      "peasants": 6,
+      "start": [
+       860,
+       2010
+      ]
+     },
+     {
+      "index": 2,
+      "peasants": 6,
+      "start": [
+       2100,
+       1200
+      ]
+     }
+    ],
+    "bases": {
+     "searchM": 60,
+     "fairnessRadiusM": 200
+    }
+   }
+  ],
+  [
+   "set_scatter",
+   {
+    "map": "{map}",
+    "rules": [
+     {
+      "id": "city walls",
+      "objects": [
+       "Unaligned Wall",
+       "Unaligned Wall",
+       "Unaligned Wall",
+       "Ruined Unaligned Wall"
+      ],
+      "corners": [
+       "Unaligned Tower Stone",
+       "Unaligned Tower Stone",
+       "Ruined Unaligned Tower",
+       "Ruined Unaligned Gatehouse"
+      ],
+      "along": {
+       "line": [
+        [
+         1160,
+         1215
+        ],
+        [
+         1440,
+         1215
+        ],
+        [
+         1440,
+         1290
+        ],
+        [
+         1530,
+         1290
+        ],
+        [
+         1530,
+         1380
+        ],
+        [
+         1605,
+         1380
+        ],
+        [
+         1605,
+         1660
+        ],
+        [
+         1530,
+         1660
+        ],
+        [
+         1530,
+         1750
+        ],
+        [
+         1440,
+         1750
+        ],
+        [
+         1440,
+         1825
+        ],
+        [
+         1160,
+         1825
+        ],
+        [
+         1160,
+         1750
+        ],
+        [
+         1070,
+         1750
+        ],
+        [
+         1070,
+         1660
+        ],
+        [
+         995,
+         1660
+        ],
+        [
+         995,
+         1380
+        ],
+        [
+         1070,
+         1380
+        ],
+        [
+         1070,
+         1290
+        ],
+        [
+         1160,
+         1290
+        ]
+       ],
+       "closed": true
+      },
+      "spacing": 5,
+      "gaps": 0.05,
+      "maxSlopeDeg": 20,
+      "breach": 3,
+      "fallback": "Ruined Unaligned Wall",
+      "yawOffset": 90
+     },
+     {
+      "id": "base gold",
+      "near": "bases",
+      "objects": [
+       "Gold Deposit Medium"
+      ],
+      "groups": 1,
+      "size": 3,
+      "distance": [
+       80,
+       140
+      ]
+     },
+     {
+      "id": "base stone",
+      "near": "bases",
+      "objects": [
+       "Rock Outcrop Medium"
+      ],
+      "groups": 1,
+      "size": 3,
+      "distance": [
+       80,
+       140
+      ]
+     },
+     {
+      "id": "base wood",
+      "near": "bases",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02",
+         "Oak03"
+        ]
+       ]
+      ],
+      "groups": 2,
+      "size": 30,
+      "spread": 18,
+      "distance": [
+       90,
+       170
+      ]
+     },
+     {
+      "id": "south gold",
+      "objects": [
+       "Gold Deposit Big",
+       "Gold Deposit Medium",
+       "Gold Deposit Biggest"
+      ],
+      "count": 14,
+      "size": 3,
+      "spread": 10,
+      "maxSlopeDeg": 22,
+      "area": {
+       "polygon": [
+        [
+         0,
+         0
+        ],
+        [
+         2560,
+         0
+        ],
+        [
+         2560,
+         950
+        ],
+        [
+         1900,
+         1050
+        ],
+        [
+         700,
+         1050
+        ],
+        [
+         0,
+         950
+        ]
+       ]
+      },
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          470,
+          880
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          860,
+          2010
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          2100,
+          1200
+         ],
+         "radius": 280
+        }
+       }
+      ]
+     },
+     {
+      "id": "south stone",
+      "objects": [
+       "Rock Outcrop Big",
+       "Rock Outcrop Medium",
+       "Rock Outcrop Biggest"
+      ],
+      "count": 16,
+      "size": 3,
+      "spread": 10,
+      "maxSlopeDeg": 22,
+      "area": {
+       "polygon": [
+        [
+         0,
+         0
+        ],
+        [
+         2560,
+         0
+        ],
+        [
+         2560,
+         950
+        ],
+        [
+         1900,
+         1050
+        ],
+        [
+         700,
+         1050
+        ],
+        [
+         0,
+         950
+        ]
+       ]
+      },
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          470,
+          880
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          860,
+          2010
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          2100,
+          1200
+         ],
+         "radius": 280
+        }
+       }
+      ]
+     },
+     {
+      "id": "shire woods",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02",
+         "Oak03"
+        ]
+       ]
+      ],
+      "objectsHigh": [
+       [
+        "Coniferous Tree",
+        [
+         "Pine01",
+         "Pine02",
+         "Pine03",
+         "Pine04"
+        ]
+       ]
+      ],
+      "highFrom": 45,
+      "highTo": 70,
+      "highMin": 0.05,
+      "highMax": 0.6,
+      "habitat": {
+       "cover": 0.26,
+       "aspect": 0.04,
+       "soilScaleM": 450,
+       "clearings": 0.25
+      },
+      "density": 85,
+      "spacing": 5,
+      "clump": 0.3,
+      "awayFromBases": 210,
+      "maxPerKm2": 1500,
+      "area": {
+       "polygon": [
+        [
+         1650,
+         900
+        ],
+        [
+         2560,
+         900
+        ],
+        [
+         2560,
+         2400
+        ],
+        [
+         1600,
+         2400
+        ],
+        [
+         1500,
+         1900
+        ]
+       ]
+      }
+     },
+     {
+      "id": "woods",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02",
+         "Oak03"
+        ]
+       ]
+      ],
+      "objectsHigh": [
+       [
+        "Coniferous Tree",
+        [
+         "Pine01",
+         "Pine02",
+         "Pine03",
+         "Pine04"
+        ]
+       ]
+      ],
+      "highFrom": 50,
+      "highTo": 110,
+      "highMin": 0.1,
+      "highMax": 0.95,
+      "habitat": {
+       "cover": 0.08,
+       "aspect": 0.04,
+       "soilScaleM": 550
+      },
+      "density": 80,
+      "spacing": 6,
+      "clump": 0.3,
+      "awayFromBases": 210,
+      "maxPerKm2": 550,
+      "notArea": [
+       {
+        "polygon": [
+         [
+          1650,
+          900
+         ],
+         [
+          2560,
+          900
+         ],
+         [
+          2560,
+          2400
+         ],
+         [
+          1600,
+          2400
+         ],
+         [
+          1500,
+          1900
+         ]
+        ]
+       },
+       {
+        "circle": {
+         "at": [
+          1300,
+          1520
+         ],
+         "radius": 240
+        }
+       }
+      ]
+     },
+     {
+      "id": "mountain pines",
+      "objects": [
+       [
+        "Coniferous Tree",
+        [
+         "Pine01",
+         "Pine02",
+         "Pine03",
+         "Pine04"
+        ]
+       ]
+      ],
+      "habitat": {
+       "cover": 0.22,
+       "aspect": 0.1,
+       "treelineRel": 0.6,
+       "soilScaleM": 300
+      },
+      "density": 70,
+      "spacing": 6,
+      "clump": 0.4,
+      "awayFromBases": 210,
+      "maxPerKm2": 450,
+      "area": {
+       "polygon": [
+        [
+         0,
+         0
+        ],
+        [
+         2560,
+         0
+        ],
+        [
+         2560,
+         950
+        ],
+        [
+         1900,
+         1050
+        ],
+        [
+         700,
+         1050
+        ],
+        [
+         0,
+         950
+        ]
+       ]
+      },
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          470,
+          880
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          860,
+          2010
+         ],
+         "radius": 280
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          2100,
+          1200
+         ],
+         "radius": 280
+        }
+       }
+      ]
+     },
+     {
+      "id": "willows",
+      "objects": [
+       "Willow Tree"
+      ],
+      "on": [
+       "sand",
+       "meadow",
+       "mud"
+      ],
+      "density": 1.2,
+      "spacing": 12,
+      "area": {
+       "rect": [
+        800,
+        1900,
+        1800,
+        2500
+       ]
+      },
+      "awayFromBases": 210
+     },
+     {
+      "id": "city ruins",
+      "objects": [
+       "Ruined Castle",
+       "Ruined Cathedral",
+       "Ruined Keep",
+       "Ruined Manor",
+       "Ruined Church",
+       "Ruined Guildhall",
+       "Ruined Tavern",
+       "Ruined Shop",
+       "Ruined Warehouse",
+       "Ruined Monastery",
+       "Ruined Watchtower",
+       "Ruined Stables",
+       "Ruined University",
+       "Ruined Palace",
+       "Ruined Barracks",
+       "Ruined Blacksmith",
+       "Ruined Bank",
+       "Ruined Armoury",
+       "Ruined Prison",
+       "Ruined Sawmill",
+       "Ruined Scriptorium",
+       "Ruined Trading Post",
+       "Ruined Forge",
+       "Ruined Hut",
+       "Ruined Village",
+       "Ruined Alchemist",
+       "Ruined Castle",
+       "Ruined Cathedral",
+       "Ruined Keep",
+       "Ruined Palace",
+       "Ruined Monastery",
+       "Ruined University",
+       "Ruined Guildhall",
+       "Ruined Manor"
+      ],
+      "class": "prop",
+      "count": 165,
+      "size": 1,
+      "spread": 1,
+      "maxSlopeDeg": 12,
+      "awayFromBases": 0,
+      "area": {
+       "circle": {
+        "at": [
+         1300,
+         1520
+        ],
+        "radius": 235
+       }
+      },
+      "yawGrid": 90,
+      "yawBase": 12,
+      "gap": 8
+     },
+     {
+      "id": "city rubble",
+      "objects": [
+       [
+        "Ruins",
+        [
+         "Ruins01",
+         "Ruins02",
+         "Ruins03",
+         "Ruins04",
+         "Ruins05",
+         "Ruins06",
+         "Ruins07",
+         "Ruins08",
+         "Ruins09",
+         "Ruins10"
+        ]
+       ]
+      ],
+      "count": 120,
+      "size": 2,
+      "spread": 12,
+      "maxSlopeDeg": 14,
+      "area": {
+       "circle": {
+        "at": [
+         1300,
+         1520
+        ],
+        "radius": 240
+       }
+      },
+      "gap": 4
+     },
+     {
+      "id": "forest floor woods",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02",
+         "Oak03"
+        ]
+       ]
+      ],
+      "objectsHigh": [
+       [
+        "Coniferous Tree",
+        [
+         "Pine01",
+         "Pine02",
+         "Pine03",
+         "Pine04"
+        ]
+       ]
+      ],
+      "highFrom": 50,
+      "highTo": 110,
+      "highMin": 0.1,
+      "highMax": 0.95,
+      "on": [
+       "forest floor"
+      ],
+      "density": 14,
+      "spacing": 5,
+      "clump": 0.3,
+      "awayFromBases": 210,
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          1300,
+          1520
+         ],
+         "radius": 300
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "check",
+   {
+    "map": "{map}",
+    "severity": "info",
+    "picture": true,
+    "limit": 80
+   }
+  ],
+  [
+   "describe_map",
+   {
+    "map": "{map}"
+   }
+  ],
+  [
+   "water_report",
+   {
+    "map": "{map}"
+   }
+  ],
+  [
+   "objects_report",
+   {
+    "map": "{map}"
+   }
+  ],
+  [
+   "preview",
+   {
+    "map": "{map}",
+    "pictures": [
+     "relief",
+     "passability",
+     "water",
+     "problems"
+    ],
+    "shots": true,
+    "settings": {
+     "tiltShift": 0
+    }
+   }
+  ]
+ ]
+}
