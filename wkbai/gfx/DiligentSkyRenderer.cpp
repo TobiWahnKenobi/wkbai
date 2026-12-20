@@ -240,6 +240,34 @@ float3 GradeColour(float3 c)
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models' and the water's: the
+// clouds' light summed and the clouds laid over the sky in linear light (gamma 2.2), the sky's own
+// colours, the haze and the fog as they were (display values). Nothing without it.
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+}
+// premultiplied clouds (rgb: their light, a: the sky's transmittance) to and from linear light:
+// the colour under the cover converted, the cover kept
+float4 LinPremul(float4 v)
+{
+	const float cov = 1 - v.a;
+	return LinearLight() ? float4(cov > 1e-4 ? Lin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+}
+float4 UnlinPremul(float4 v)
+{
+	const float cov = 1 - v.a;
+	return LinearLight() ? float4(cov > 1e-4 ? Unlin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+}
+
 cbuffer SkyBuffer
 {
 	float4 CamForward; // w: tan(fov y / 2) * aspect
@@ -937,6 +965,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
 		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * 0.8);
 		float3 s = ((sunTintAway * energy + msTint * msShare) * (phase * 1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
+		// (linear lighting: the lights' colours, with their tuning, in linear light; the phase, the
+		// light's way through the cloud and the share scattered many times as the physical weights
+		// they are)
+		if (LinearLight())
+			s = (Lin(sunTintAway * (1.3 * duskSun * shade)) * energy + Lin(msTint * (1.3 * duskSun * shade)) * msShare) * phase
+				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		T *= dT;
@@ -950,6 +984,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
 	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
 	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
+	// (linear lighting: the light under the cover back to display values: the shoulder, the haze
+	// and the far clouds as they were; the whole to linear light again for the sky, PS_Clouds)
+	light = UnlinPremul(float4(light, T)).rgb;
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
@@ -1119,6 +1156,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 	const float2 wind = CloudFront.xy; // as the cumulus' drift (Wind.h; (6, 2) without the lobby's wind)
 	const float2 across = float2(-wind.y, wind.x);
 	float grazing = 1 / max(rd.y, 0.08); // the pixel's footprint stretched towards the horizon
+	// (linear lighting: the layers laid over the sky in linear light, their sun and sky light
+	// summed in it; Unlin at the end)
+	colour = Lin(colour);
 	// towards the horizon the layers are seen edge on: denser, then lost in the haze
 	float edgeOn = lerp(1.5, 1, saturate(rd.y * 3)) * saturate(rd.y * 8);
 	{
@@ -1304,9 +1344,9 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			d = saturate(d + 0.12) * regions; // (with the veil)
 			float a = saturate(d * opacity * edgeOn) * exp(-t / 16000);
 			// thin ice: white, lit through towards the sun (a halo's glow), little shade
-			float3 c = sunLight * (0.84 + 0.4 * min(forward, 3)) * lerp(1, 0.92, d) + ambient * 0.6; // (the glow capped: stripes, above)
+			float3 c = Unlin(Lin(sunLight * (0.84 + 0.4 * min(forward, 3)) * lerp(1, 0.92, d)) + Lin(ambient * 0.6)); // (the glow capped: stripes, above)
 			c *= lerp(1, 0.86 + 0.2 * billow, firm); // (the billows' relief)
-			colour = lerp(colour, c, a);
+			colour = lerp(colour, Lin(c), a);
 		}
 	}
 	{
@@ -1345,8 +1385,8 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			float a = saturate(d * lerp(0.8, 1.15, sheet) * edgeOn) * 0.88 * exp(-t / 9000);
 			// the shaded parts are lit by the sky (blue-grey), the sunlit ones by the sun
 			float3 shadowed = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.5) * 1.05;
-			float3 sunlit = sunLight * (0.62 + 0.4 * (1 - d) * forward) + ambient * 0.45;
-			float3 c = lerp(shadowed, sunlit, lit);
+			float3 sunlit = Unlin(Lin(sunLight * (0.62 + 0.4 * (1 - d) * forward)) + Lin(ambient * 0.45));
+			float3 c = lerp(Lin(shadowed), Lin(sunlit), lit);
 			colour = lerp(colour, c, a);
 		}
 	}
@@ -1377,11 +1417,11 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			}
 			float d = lens * present * place;
 			float a = saturate(d * 0.85 * edgeOn) * exp(-t / 12000);
-			float3 c = sunLight * (0.7 + 0.45 * forward) * lerp(1.05, 0.85, d) + ambient * 0.55;
+			float3 c = Lin(sunLight * (0.7 + 0.45 * forward) * lerp(1.05, 0.85, d)) + Lin(ambient * 0.55);
 			colour = lerp(colour, c, a);
 		}
 	}
-	return colour;
+	return Unlin(colour);
 }
 
 // A physical sky (with the volumetric clouds, instead of the sky box, whose painted clouds
@@ -1824,7 +1864,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 				float k = SkyOvercast.w * amount * lerp(smoothstep(0.25, 0.75, cc), lerp(0.75, 1.0, cc), amount);
 				float3 deck = SkyOvercast.rgb * lerp(1.12, 0.78, cc) * lerp(1.0, 1.15, saturate(1 - rd.y * 3));
 				deck = lerp(deck, FogTintDir(rd), saturate(1 - rd.y * 5) * 0.7); // into the haze at the horizon
-				tex = lerp(tex, deck, k);
+				tex = Unlin(lerp(Lin(tex), Lin(deck), k)); // (linear lighting: laid over in linear light)
 				overcast = k;
 			}
 		}
@@ -1845,7 +1885,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		colour -= highAdded * (1 - cl.a * cl.a * cl.a);
 		// (the clouds never green; the clear sky's own yellow-to-blue blend left as it is: kept off
 		// it, the guard painted a violet band between the yellow and the blue, the user's play test 18)
-		colour = colour * cl.a + NoGreen(cl.rgb);
+		// (linear lighting: tClouds in linear light, laid over the sky's in linear light)
+		colour = Unlin(Lin(colour) * cl.a + NoGreen(cl.rgb));
 		visible = cl.a;
 	}
 	// at night the low sky goes into the fog's colour over its lowest 17 degrees or so, the stars
@@ -1880,7 +1921,8 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	float3 sun = SkyLitBy();
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
-	return MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere);
+	// (linear lighting: into tClouds in linear light, laid over the sky there, PS)
+	return LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
 }
 )---";
 
