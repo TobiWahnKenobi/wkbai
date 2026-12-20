@@ -7,7 +7,8 @@
 //   [--host-return <s>]
 // relay.json: { "port": 1235, "bind": "", "key": "", "maxGames": 50, "maxSpectators": 1000,
 //   "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4, "maxMapMB": 256, "maxModMB": 256,
-//   "maxGameMB": 256, "maxTotalMB": 4096, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60 }
+//   "maxGameMB": 256, "maxTotalMB": 4096, "snapshotAgeSeconds": 300, "hostReturnSeconds": 60,
+//   "logLinesPerMinute": 30 }
 // An empty key takes every host (a LAN or a private relay). Without --config it reads relay.json
 // from the folder it was started in, or else from its own folder (a service, a double-click).
 
@@ -102,6 +103,8 @@ std::string Stamp()
 }
 
 #define LOG(...) do { printf("%s ", Stamp().c_str()); printf(__VA_ARGS__); printf("\n"); fflush(stdout); } while (0)
+// a line of what one connection did: logLinesPerMinute an address at most (mayLog)
+#define LOG_OF(ip, ...) do { if (mayLog(ip)) LOG(__VA_ARGS__); } while (0)
 
 std::string AddressText(const ENetAddress& a)
 {
@@ -122,6 +125,7 @@ struct Config {
 	// all the games keep together (maps, mods, play): at 7/8 of it no new game; past it a map or
 	// mods not kept, a game's play ends (each game's limits alone were 38 GB at 50 games)
 	uint64_t maxTotalBytes = 4096ull << 20;
+	uint32_t logLinesPerMinute = 30;
 	// a spectator who comes when the base is more turns old than this asks the host for a fresh
 	// snapshot (the host makes one at most every relaySnapshotEvery minutes)
 	uint32_t snapshotAgeSeconds = 300;
@@ -585,9 +589,10 @@ struct RelayServer {
 		LOG("RELAY %s on %s:%u, %s, at most %zu games, %zu spectators (%zu a game)", PROTOCOL, config.bind.empty() ? "*" : config.bind.c_str(),
 			(unsigned)config.port, config.key.empty() ? "any host may register (no key)" : "hosts need the relay key", config.maxGames,
 			config.maxSpectators, std::min(config.maxSpectatorsPerGame, config.maxSpectators));
-		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB, %llu MB of a game, %llu MB of all games; a fresh snapshot after %u s, a host may come back within %u s",
+		LOG("RELAY %zu connections an address, maps up to %llu MB, mods up to %llu MB, %llu MB of a game, %llu MB of all games; a fresh snapshot after %u s, a host may come back within %u s, %u log lines an address a minute",
 			config.connectionsPerAddress, (unsigned long long)(config.maxMapBytes >> 20), (unsigned long long)(config.maxModBytes >> 20),
-			(unsigned long long)(config.maxGameBytes >> 20), (unsigned long long)(config.maxTotalBytes >> 20), config.snapshotAgeSeconds, config.hostReturnSeconds);
+			(unsigned long long)(config.maxGameBytes >> 20), (unsigned long long)(config.maxTotalBytes >> 20), config.snapshotAgeSeconds, config.hostReturnSeconds,
+			config.logLinesPerMinute);
 		if (wanted > peers)
 			LOG("RELAY takes at most 4095 connections in all, so fewer than maxGames + maxSpectators may be in at once");
 		if (!config.key.empty() && config.key.size() < 16)
@@ -604,9 +609,32 @@ struct RelayServer {
 	}
 
 	// (retrySeconds: a refusal for now, as the relay full; a host tries again that much later)
+	// What connections do goes into the log logLinesPerMinute lines an address at most (LOG_OF);
+	// the rest is counted, a line an address each minute. (One address that connected, was refused
+	// and connected again, or watched and left again and again, wrote a line each time, without end.)
+	std::map<uint32_t, uint32_t> logLines; // this minute's lines, by address
+	uint64_t logMinuteAt = Now();
+	bool mayLog(uint32_t ip) { return ++logLines[ip] <= config.logLinesPerMinute; }
+	void logMinute(uint64_t now)
+	{
+		if (now - logMinuteAt < 60000)
+			return;
+		logMinuteAt = now;
+		for (const auto& [ip, lines] : logLines)
+			if (lines > config.logLinesPerMinute) {
+				ENetAddress a = {};
+				a.host = ip;
+				char text[64] = "?";
+				enet_address_get_host_ip(&a, text, sizeof(text));
+				LOG("RELAY %s: %u lines more of what its connections did not logged (%u a minute at most: logLinesPerMinute)", text,
+					lines - config.logLinesPerMinute, config.logLinesPerMinute);
+			}
+		logLines.clear();
+	}
+
 	void refuse(Conn& c, const std::string& reason, uint32_t retrySeconds = 0)
 	{
-		LOG("RELAY %s refused: %s", c.address.c_str(), reason.c_str());
+		LOG_OF(c.ip, "RELAY %s refused: %s", c.address.c_str(), reason.c_str());
 		// a host is told in the relay's words, a spectator as a host turns a guest away (its lobby
 		// shows why); before any hello, both
 		// (nothing else it was to get matters now)
@@ -752,7 +780,7 @@ struct RelayServer {
 				try {
 					receive(*it->second, std::string((const char*)ev.packet->data, ev.packet->dataLength));
 				} catch (const std::exception& e) {
-					LOG("RELAY %s sent a packet the relay can't read (%s)", it->second->address.c_str(), e.what());
+					LOG_OF(it->second->ip, "RELAY %s sent a packet the relay can't read (%s)", it->second->address.c_str(), e.what());
 					refuse(*it->second, "Bad request");
 				}
 			}
@@ -788,7 +816,7 @@ struct RelayServer {
 			}
 		}
 		else if (g->spectators.erase(&c))
-			LOG("RELAY game %s: %s (%s) stopped watching, %zu left", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
+			LOG_OF(c.ip, "RELAY game %s: %s (%s) stopped watching, %zu left", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
 	}
 
 	// (host: a wrong relay key or host signature; else a wrong spectator password)
@@ -940,7 +968,7 @@ struct RelayServer {
 		}
 		// (most of maxTotalMB held: a new game would have no room for its map or its play)
 		if (totalKept >= config.maxTotalBytes / 8 * 7) {
-			LOG("RELAY %s refused: the relay holds %.1f of %llu MB of all games (maxTotalMB)", c.address.c_str(), totalKept / 1048576.0,
+			LOG_OF(c.ip, "RELAY %s refused: the relay holds %.1f of %llu MB of all games (maxTotalMB)", c.address.c_str(), totalKept / 1048576.0,
 				(unsigned long long)(config.maxTotalBytes >> 20));
 			refuse(c, "The relay is full", 60);
 			return;
@@ -994,7 +1022,7 @@ struct RelayServer {
 		}
 		c.role = Conn::HOST;
 		c.gameId = id;
-		LOG("RELAY game %s registered by %s (%s): delay %u s, at most %zu spectators, %s", id.c_str(), c.address.c_str(),
+		LOG_OF(c.ip, "RELAY game %s registered by %s (%s): delay %u s, at most %zu spectators, %s", id.c_str(), c.address.c_str(),
 			ListingText(g->listing).c_str(), g->delay, g->maxSpectators, g->salt.empty() ? "no password" : "a password");
 		nlohmann::json w;
 		w["game"] = id;
@@ -1222,7 +1250,7 @@ struct RelayServer {
 				drop.push_back(conn.first);
 		for (ENetPeer* peer : drop) {
 			auto it = conns.find(peer);
-			LOG("RELAY %s sent a packet larger than one not a host sends (%zu kB on its way): dropped", it->second->address.c_str(),
+			LOG_OF(it->second->ip, "RELAY %s sent a packet larger than one not a host sends (%zu kB on its way): dropped", it->second->address.c_str(),
 				peer->totalWaitingData / 1024);
 			gone(*it->second);
 			conns.erase(it);
@@ -1453,7 +1481,7 @@ struct RelayServer {
 		w["delay"] = g->delay;
 		w["listing"] = g->listing;
 		c.send(Head(TO_GUEST, 'w') + w.dump());
-		LOG("RELAY game %s: %s (%s) watches, %zu spectators", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
+		LOG_OF(c.ip, "RELAY game %s: %s (%s) watches, %zu spectators", g->id.c_str(), c.name.c_str(), c.address.c_str(), g->spectators.size());
 		// the host's mods first: the spectator mounts them before anything of the game
 		if (g->hasMods) {
 			c.modWait = true;
@@ -1512,7 +1540,7 @@ struct RelayServer {
 		c.send(g.baseBegin);
 		const size_t sent = g.turns.catchUp([&](const Shared& packet) { c.send(packet); });
 		c.send(g.stopped);
-		LOG("RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
+		LOG_OF(c.ip, "RELAY game %s: %s gets %s at step %u and %zu turns", g.id.c_str(), c.name.c_str(), g.snapshotBase ? "the snapshot" : "the start", g.baseStep, sent);
 		// a fresh snapshot when this one is more than snapshotAgeSeconds (5 minutes) of turns old
 		// (the host makes one at most every relaySnapshotEvery minutes whatever is asked)
 		const uint64_t behindMs = (uint64_t)(g.lastTurn > g.baseStep ? g.lastTurn - g.baseStep : 0) * g.stepMs;
@@ -1558,7 +1586,7 @@ struct RelayServer {
 					mapTooLarge(g, c);
 					return;
 				}
-				LOG("RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
+				LOG_OF(c.ip, "RELAY game %s: the map to %s (%llu kB)", g.id.c_str(), c.name.c_str(), (unsigned long long)(g.mapBytes / 1024));
 				for (const Shared& part : g.mapParts)
 					c.send(part);
 			}
@@ -1605,6 +1633,7 @@ struct RelayServer {
 	{
 		const uint64_t now = Now();
 		addUpKept(now);
+		logMinute(now);
 		dropLargeSenders();
 		// (+ the start, its file and the map's offer, ENet's 32 MB packets at most, besides)
 		const uint64_t tooSlow = config.maxGameBytes + config.maxMapBytes + config.maxModBytes + 3 * (32ull << 20) + (64ull << 20);
@@ -1613,7 +1642,7 @@ struct RelayServer {
 			Conn* c = conn.second.get();
 			if ((c->role == Conn::NEW || c->role == Conn::HOST_CHALLENGED || c->role == Conn::SPEC_CHALLENGED) && now - c->since > 10000 && c->since) {
 				c->since = 0;
-				LOG("RELAY %s said no hello in 10 s: dropped", c->address.c_str());
+				LOG_OF(c->ip, "RELAY %s said no hello in 10 s: dropped", c->address.c_str());
 				c->close(now);
 			}
 		}
@@ -1627,7 +1656,7 @@ struct RelayServer {
 			// slower than the game goes. The packets are shared, the queue a place each, but
 			// one that never catches up would hold the game's packets for ever)
 			if (c->queued > tooSlow && !c->closing) {
-				LOG("RELAY %s (%s) takes the game slower than it is sent: dropped (%llu MB waiting)", c->name.c_str(), c->address.c_str(),
+				LOG_OF(c->ip, "RELAY %s (%s) takes the game slower than it is sent: dropped (%llu MB waiting)", c->name.c_str(), c->address.c_str(),
 					(unsigned long long)(c->queued >> 20));
 				c->queue.clear();
 				c->queued = 0;
@@ -1780,6 +1809,9 @@ const NumberSetting NUMBER_SETTINGS[] = {
 		"the most kept of all games together (at 7/8 of it no new game; past it a map or mods not kept, a game's play ends)" },
 	{ "snapshotAgeSeconds", "--snapshot-age", 1, 86400, [](Config& c, int64_t v) { c.snapshotAgeSeconds = (uint32_t)v; },
 		[](const Config& c) -> int64_t { return c.snapshotAgeSeconds; }, "a fresh snapshot asked for once the kept one is older" },
+	{ "logLinesPerMinute", nullptr, 1, 1000000, [](Config& c, int64_t v) { c.logLinesPerMinute = (uint32_t)v; },
+		[](const Config& c) -> int64_t { return c.logLinesPerMinute; },
+		"lines of what connections do logged a minute for one IP address (refused, watching, leaving; the rest counted)" },
 	{ "hostReturnSeconds", "--host-return", 0, 86400, [](Config& c, int64_t v) { c.hostReturnSeconds = (uint32_t)v; },
 		[](const Config& c) -> int64_t { return c.hostReturnSeconds; }, "how long a game waits for a host whose connection dropped" },
 };

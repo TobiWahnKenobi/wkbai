@@ -226,7 +226,12 @@ class SpectatorRelayTest(unittest.TestCase):
         # (seconds: no game, the relay alone)
         if not PROBE_EXE.exists():
             self.skipTest('no %s' % PROBE_EXE)
-        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
+        # (10 log lines an address a minute: started first, so its minute is over when the rest is)
+        budget, budget_port = self.relay('', name='RelayBudget', config={'logLinesPerMinute': 10})
+        run6 = subprocess.run([str(PROBE_EXE), str(budget_port), 'logbudget'], capture_output=True, text=True, timeout=60)
+        # (the checks' lines all in the log: they all come from this address)
+        relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2,
+                                                                'logLinesPerMinute': 1000000})
         checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
                   'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8', 'largepacket',
                   'logflood']
@@ -244,12 +249,17 @@ class SpectatorRelayTest(unittest.TestCase):
                                                                                             'maxMapMB': 2})
         run5 = subprocess.run([str(PROBE_EXE), str(total_port), 'totalmemory'], capture_output=True, text=True, timeout=60)
         out = (run.stdout + run.stderr + run2.stdout + run2.stderr + run3.stdout + run3.stderr + run4.stdout + run4.stderr + run5.stdout +
-               run5.stderr)
+               run5.stderr + run6.stdout + run6.stderr)
         tail = ('\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:] + '\n--- few relay\n' +
-                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:] + '\n--- total relay\n' + total.text()[-2000:])
-        for check in checks + ['full', 'gamesperaddress', 'peersperaddress', 'fuzz', 'totalmemory']:
+                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:] + '\n--- total relay\n' + total.text()[-2000:] +
+                '\n--- budget relay\n' + budget.text()[-2000:])
+        for check in checks + ['full', 'gamesperaddress', 'peersperaddress', 'fuzz', 'totalmemory', 'logbudget']:
             self.assertIn('PROBE %s: ok' % check, out, tail)
-        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode + run5.returncode, 0, tail)
+        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode + run5.returncode + run6.returncode, 0, tail)
+        # (60 refused from one address: 10 lines, then one with the other 50 counted)
+        self.assertTrue(tm.wait_for(lambda: 'lines more of what its connections did not logged' in budget.text(), 75), tail)
+        self.assertEqual(budget.text().count('refused: No such game'), 10, tail)
+        self.assertRegex(budget.text(), r'RELAY 127\.0\.0\.1: 50 lines more of what its connections did not logged', tail)
         self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
         # (the logs are UTF-8: what spectators and hosts sent that isn't, '?')
         for r in (relay, fuzz):
@@ -274,7 +284,7 @@ class SpectatorRelayTest(unittest.TestCase):
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
         for key in ('key', 'bind', 'port', 'maxGames', 'maxSpectators', 'maxSpectatorsPerGame', 'connectionsPerAddress', 'maxMapMB',
-                    'maxModMB', 'maxGameMB', 'maxTotalMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
+                    'maxModMB', 'maxGameMB', 'maxTotalMB', 'snapshotAgeSeconds', 'hostReturnSeconds', 'logLinesPerMinute'):
             self.assertIn('"%s"' % key, help_text)
         self.assertIn('default 256', help_text)
         print('\n  ' + out.strip().replace('\n', '\n  '))
