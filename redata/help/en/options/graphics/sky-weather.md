@@ -19,7 +19,7 @@ On (the default): the sky is drawn. Off: no sky is drawn behind the landscape, a
 How the sky behind the volumetric clouds is drawn:
 
 - **Normal:** the original's painted sky.
-- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it.
+- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it. Near the horizon the sun and the moon look up to half as wide again.
 
 Needs Sky on and Clouds set to Volumetric. **Cost:** none to speak of.
 
@@ -34,7 +34,7 @@ How the clouds are made. Needs Cloud shadows.
 - **Original:** the original's cloud shadows, a pattern scrolling over the ground.
 - **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
 - **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. They form, drift and change with the weather.
+- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. At dawn and dusk their edges towards the low sun glow gold and orange against their dark sides. They form, drift and change with the weather.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
 
