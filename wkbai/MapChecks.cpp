@@ -800,6 +800,48 @@ json Cameras(const Terrain& t, const Grids& g, const json& report)
 			const float d = std::max(1.0f, std::hypot(cx - x, cz - z));
 			add("problem " + std::to_string(p.value("id", 0)) + " (" + p.value("check", std::string()) + ")", x + (cx - x) / d * 140, z + (cz - z) / d * 140, x, z, 45);
 		}
+	// the water (a river map's whole point had no camera on it: the starts, the faults and the wide
+	// shots all missed the Nile example's river): the falls (at most 4, 100 m apart), the lakes'
+	// points (at most 3), and the water nearest the map's middle (a river's crossing), each from
+	// 140 m towards the map's middle, or from the south where it is the middle
+	if (report.contains("water") && report["water"].is_object()) {
+		const json& w = report["water"];
+		std::vector<std::pair<float, float>> wseen;
+		auto look = [&](const std::string& label, float x, float z) {
+			for (auto& [sx, sz] : wseen)
+				if (std::hypot(sx - x, sz - z) < 100) return;
+			wseen.push_back({ x, z });
+			const float d = std::hypot(cx - x, cz - z);
+			const float ex = d > 50 ? x + (cx - x) / d * 140 : x, ez = d > 50 ? z + (cz - z) / d * 140 : z - 140;
+			add(label, ex, ez, x, z, 45);
+		};
+		int nf = 0;
+		for (const json& f : w.value("waterfalls", json::array()))
+			if (f.contains("at") && f["at"].is_array() && nf < 4) {
+				look("fall " + std::to_string(nf), f["at"][0].get<float>(), f["at"][1].get<float>());
+				nf++;
+			}
+		int nl = 0;
+		for (const json& l : w.value("lakes", json::array())) {
+			const json at = l.contains("at") ? l["at"] : l.value("point", json());
+			if (at.is_array() && at.size() >= 2 && nl < 3) {
+				look("lake " + std::to_string(nl), at[0].get<float>(), at[at.size() - 1].get<float>());
+				nl++;
+			}
+		}
+		if (w.value("waterways", json::array()).size() > 0) {
+			float best = 1e30f, bx = 0, bz = 0;
+			for (int z = 0; z < g.ph; z += 2)
+				for (int x = 0; x < g.pw; x += 2) {
+					const TerrainTile* tile = t.getPlayableTile(x, z);
+					if (!tile || !tile->fullOfWater) continue;
+					const float px = x * TILE + 2.5f, pz = z * TILE + 2.5f, dd = std::hypot(px - cx, pz - cz);
+					if (dd < best) best = dd, bx = px, bz = pz;
+				}
+			if (best < 1e29f)
+				look("river", bx, bz);
+		}
+	}
 	// one wide shot per side towards the far land: from a third of the way in, over the edge
 	add("wide north", cx, phM * 0.62f, cx, phM + 300, 140);
 	add("wide south", cx, phM * 0.38f, cx, -300, 140);

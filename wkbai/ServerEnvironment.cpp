@@ -1898,6 +1898,18 @@ void ServerEnvironment::frontFor(int before, int after, float now)
 	frontAt = now;
 }
 
+float ServerEnvironment::airMassOffset() const
+{
+	// (the wind the spell has, or a script's: a campaign's bitter easterly brings its cold)
+	if (!climate.active() || !settings.seasons || legacyWeather || settings.windFrom != 0)
+		return 0.0f;
+	const float from = scriptWindFrom >= 0.0f && scriptWindUntil > state.time ? scriptWindFrom : spellFrom;
+	if (from < 0.0f)
+		return 0.0f;
+	const int s = std::clamp(state.season, 0, 3);
+	return climate.airMassC[s] * (ClimateWindAway(climate, s, from) - ClimateMeanAway(climate, s));
+}
+
 WindClimate ServerEnvironment::windClimate(float now) const
 {
 	WindClimate c;
@@ -1905,6 +1917,7 @@ WindClimate ServerEnvironment::windClimate(float now) const
 	if (c.climate) {
 		const int s = std::clamp(state.season, 0, 3);
 		c.from = climate.windFrom[s];
+		c.spellFrom = spellFrom;
 		c.windiness = climate.windiness[s];
 		if (frontAt >= 0.0f && now >= frontAt) {
 			// (the turn eases back over about 4 minutes, the gusts over about 2)
@@ -1949,6 +1962,21 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 	if (forceWeather >= 0 && forceWeather < WEATHER_COUNT)
 		chosen = forceWeather;
 	frontFor(state.weather, chosen, now);
+	// the spell's wind from the climate's wind rose: often the last spell's again (a little turned)
+	// while the weather stays wet or dry, else a new draw - mostly the prevailing wind, any other
+	// now and then, the rain more on the prevailing one
+	{
+		auto wet = [](int w) {
+			const int c = ClimateChainState(w);
+			return c == WEATHER_RAIN || c == WEATHER_HEAVY_RAIN || c == WEATHER_SHOWERS || c == WEATHER_GALE || c == WEATHER_THUNDERSTORM;
+		};
+		const float keep = Rand01(), draw = Rand01(), turn = Rand01();
+		if (spellFrom >= 0.0f && started && wet(chosen) == wet(state.weather) && keep < 0.4f)
+			spellFrom += (turn - 0.5f) * 30.0f;
+		else
+			spellFrom = ClimateDrawWindFrom(climate, season, ClimateChainState(chosen), draw);
+		spellFrom -= 360.0f * std::floor(spellFrom / 360.0f);
+	}
 	const int before = state.weather;
 	state.weather = chosen;
 	// the spell's length: the classic's (a share of the season, or the lobby's custom minutes) by
@@ -2040,6 +2068,8 @@ bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, 
 	bool ok = true;
 	for (int s = s0; s <= s1; s++) {
 		if (field == "pace") climate.pace[s] = std::clamp(value, 0.05f, 10.0f);
+		else if (field == "windSteady") climate.windSteady[s] = std::clamp(value, 0.05f, 20.0f);
+		else if (field == "airMassC") climate.airMassC[s] = std::clamp(value, -30.0f, 30.0f);
 		else if (field == "windiness") climate.windiness[s] = std::clamp(value, 0.0f, 4.0f);
 		else if (field == "windFrom") climate.windFrom[s] = value - 360.0f * std::floor(value / 360.0f);
 		else if (field == "meanC") climate.meanC[s] = std::clamp(value, -60.0f, 60.0f);
@@ -2054,6 +2084,9 @@ bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, 
 	}
 	if (!ok) {
 		if (field == "fronts") climate.fronts = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windTail") climate.windTail = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windSecond") climate.windSecond = std::clamp(value, 0.0f, 1.0f);
+		else if (field == "windSecondAt") climate.windSecondAt = value - 360.0f * std::floor(value / 360.0f);
 		else if (field == "maxC") climate.maxC = value;
 		else if (field == "rainFlood") climate.rainFlood = std::max(value, 0.0f);
 		else if (field == "snowmeltM") climate.snowmeltM = std::max(value, 0.0f);
@@ -2144,7 +2177,8 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 	};
 	walk(server.getLevel(), walk);
 	ServerGameObject* target = nullptr;
-	const int r = near ? -1 : SimRand() % 100;
+	const ServerGameObject* struckTree = nullptr;
+	Vector3 groundAt;
 	if (near) {
 		// (the tests' hook: no random numbers drawn)
 		float best = 1e30f;
@@ -2155,12 +2189,84 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 					target = b;
 				}
 	}
-	else if (r < 20 && !buildings.empty())
-		target = buildings[SimRand() % buildings.size()];
-	else if (r >= 20 && r < 24 && !walls.empty())
-		target = walls[SimRand() % walls.size()];
-	else if (r >= 24 && r < 44 && !characters.empty())
-		target = characters[SimRand() % characters.size()];
+	else {
+		// Where it strikes, as real lightning does (the user, 2026-12-18: "the lightning can hit
+		// anywhere ... it also CAN just hit the ground"): the leader comes down over a point of the
+		// map, anywhere, the open sea a third more often than the land; whatever stands within its
+		// reach of that point takes the strike, else the ground (or the sea) there. The reach is the
+		// attractive radius of the electro-geometric model (Eriksson 1987): 0.84 I^0.74 h^0.6 metres
+		// for a strike of I kA onto a thing h metres tall, here at half of it (the game's land is
+		// more crowded than the real one: at 0.6, with trees 10 m tall, 4 Peaks' woods took 47% of the
+		// strikes); I from the measured spread of first strokes (Berger:
+		// median about 31 kA). So the taller and the more of them, the likelier: a forest more than
+		// a lone tree, a town more than a house, a house more than a man, a tower most
+		const auto [aw, ah] = server.terrain->getPlayableArea();
+		const auto [tw, th] = server.terrain->getNumPlayableTiles();
+		auto waterAt = [&](float x, float z) {
+			const int tx = std::clamp((int)(x / 5.0f), 0, tw - 1), tz = std::clamp((int)(z / 5.0f), 0, th - 1);
+			const TerrainTile* tile = server.terrain->getPlayableTile(tx, tz);
+			return tile && tile->fullOfWater;
+		};
+		float x = Rand01() * aw, z = Rand01() * ah;
+		if (!waterAt(x, z) && Rand01() < 0.25f) {
+			x = Rand01() * aw;
+			z = Rand01() * ah;
+		}
+		static const float CURRENT_KA[8] = { 8, 14, 20, 26, 31, 38, 48, 70 };
+		const float reachK = 0.5f * 0.84f * dm::pow(CURRENT_KA[SimRand() % 8], 0.74f);
+		// how tall each is (metres; the walls apart, the buildings by their kind)
+		auto heightOf = [&](const ServerGameObject* o) -> float {
+			const std::string& n = o->blueprint->name;
+			if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
+				if (ContainsCI(n, "stockade") || ContainsCI(n, "wall") || ContainsCI(n, "paling") || ContainsCI(n, "gate"))
+					return ContainsCI(n, "tower") ? 12.0f : 5.0f;
+				if (ContainsCI(n, "palace") || ContainsCI(n, "castle") || ContainsCI(n, "cathedral"))
+					return 25.0f;
+				if (ContainsCI(n, "tower") || ContainsCI(n, "church") || ContainsCI(n, "mill") || ContainsCI(n, "keep") || ContainsCI(n, "spire"))
+					return 18.0f;
+				if (ContainsCI(n, "manor") || ContainsCI(n, "village") || ContainsCI(n, "barracks") || ContainsCI(n, "abbey"))
+					return 12.0f;
+				return 8.0f;
+			}
+			if (ContainsCI(n, "tree"))
+				return 7.0f; // (a wood's trees shield each other: less than their full height)
+			const uint8_t k = kindOf(o->blueprint);
+			return k == K_MACHINE ? (ContainsCI(n, "tower") ? 10.0f : 3.5f) : 2.0f;
+		};
+		float bestMargin = 0.0f;
+		const Vector3 at(x, 0, z);
+		auto consider = [&](const ServerGameObject* o) {
+			const float reach = reachK * dm::pow(heightOf(o), 0.6f);
+			const float d2 = (o->position - at).sqlen2xz();
+			if (d2 >= reach * reach)
+				return false;
+			const float margin = reach - std::sqrt(d2);
+			if (margin <= bestMargin)
+				return false;
+			bestMargin = margin;
+			return true;
+		};
+		for (auto* list : { &buildings, &walls, &characters })
+			for (ServerGameObject* o : *list)
+				if (consider(o)) {
+					target = o;
+					struckTree = nullptr;
+				}
+		// the trees (in the tiles' lists, which hold every one) within the tallest reach
+		if (server.tiles) {
+			const int span = (int)(reachK * dm::pow(7.0f, 0.6f) / 5.0f) + 1;
+			const int cx = (int)(x / 5.0f), cz = (int)(z / 5.0f);
+			for (int tz = std::max(cz - span, 0); tz <= std::min(cz + span, th - 1); tz++)
+				for (int tx = std::max(cx - span, 0); tx <= std::min(cx + span, tw - 1); tx++)
+					for (const auto& ref : server.tiles[tz * tw + tx].objList)
+						if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER
+							&& ContainsCI(o->blueprint->name, "tree") && consider(o)) {
+							target = nullptr;
+							struckTree = o;
+						}
+		}
+		groundAt = Vector3(x, server.terrain->getHeight(x, z), z);
+	}
 	state.lightningCount++;
 	if (target) {
 		state.lightningPos = target->position;
@@ -2203,10 +2309,25 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 		if (trace)
 			printf("ENVIRONMENT t=%.0f lightning hits (%s) %s %u at (%.0f, %.0f)\n", state.time, seq >= 0 ? "the scripts' strike" : "own damage", target->blueprint->name.c_str(), target->id, target->position.x, target->position.z);
 	}
+	else if (struckTree) {
+		// a tree: split, scorched (drawn charred) and set alight (the user, 2026-12-19: "Struck trees
+		// should also burn, with the chance of the fire to spread as usual"): a burning patch at its
+		// foot, which spreads, burns out and sets buildings alight as any other (updateFires: in a
+		// storm's rain it burns out sooner and spreads little; in the heat a wildfire)
+		state.lightningPos = struckTree->position;
+		stats.lightningTrees++;
+		if (charred.insert(struckTree->id).second)
+			charredOrder.push_back(struckTree->id);
+		const Vector3 foot = struckTree->position;
+		if (igniteAt(server, foot, 25.0f + 15.0f * Rand01())) {
+			stats.wildfires++;
+			stats.fromLightning++;
+		}
+		if (trace)
+			printf("ENVIRONMENT t=%.0f lightning hits a tree %u at (%.0f, %.0f)\n", state.time, struckTree->id, struckTree->position.x, struckTree->position.z);
+	}
 	else {
-		const auto [w, h] = server.terrain->getPlayableArea();
-		const float x = Rand01() * w, z = Rand01() * h;
-		state.lightningPos = Vector3(x, server.terrain->getHeight(x, z), z);
+		state.lightningPos = groundAt;
 		stats.lightningGround++;
 	}
 	const float spacing = state.severity == 0 ? 1.8f : state.severity == 2 ? 0.6f : 1.0f;
@@ -2557,6 +2678,7 @@ void ServerEnvironment::update(Server& server)
 			target = ClimateCurve(climate.share, climate.anchor, state.yearFraction, climate.meanC);
 			target = yearMean + (target - yearMean) * scale;
 			target += WEATHER_TEMPERATURE[state.weather] * (WEATHER_TEMPERATURE[state.weather] > 0 ? scale : 1.0f);
+			target += airMassOffset();
 			target = std::min(target, climate.maxC);
 		}
 		else {
@@ -2879,6 +3001,8 @@ std::string ServerEnvironment::saveText() const
 	// a front's turn of the wind, the scripts' weather and wind (a save from before them: none)
 	if (frontAt >= 0.0f)
 		o << "front " << frontAt << ' ' << frontVeer << ' ' << frontGust << ' ' << frontGusty << '\n';
+	if (spellFrom >= 0.0f)
+		o << "spellwind " << spellFrom << '\n';
 	if (scriptWeatherUntil >= 0.0f || scriptWindUntil >= 0.0f)
 		o << "scripted " << scriptWeatherKind << ' ' << scriptWeatherUntil << ' ' << scriptWindFrom << ' ' << scriptWindSpeed << ' ' << scriptWindUntil << '\n';
 	// the tide's swimmers and the boats aground (a save from before the tides: none)
@@ -3004,6 +3128,8 @@ void ServerEnvironment::loadText(const std::string& text)
 			l >> winterSnow;
 		else if (tag == "front")
 			l >> frontAt >> frontVeer >> frontGust >> frontGusty;
+		else if (tag == "spellwind")
+			l >> spellFrom;
 		else if (tag == "scripted")
 			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
 

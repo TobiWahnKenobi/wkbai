@@ -874,7 +874,9 @@ float3 FogTintDir(float3 d)
 	// out of the sky (the band hid it high above the horizon, the play test of 2026-11-09)
 	float mu = dot(d, FogSun.xyz);
 	if (mu > 0.99 && d.y > -0.004) {
-		float disc = smoothstep(0.99985, 0.99996, mu);
+		// (the moon illusion: the disc up to half as wide again near the horizon, as the eye sees it)
+		const float ill = lerp(2.25, 1, smoothstep(0, 0.3, FogSun.y));
+		float disc = smoothstep(1 - 1.5e-4 * ill, 1 - 4e-5 * ill, mu);
 		float glow = pow(saturate(mu), 2500) * 0.38 + pow(saturate(mu), 300) * 0.03; // (a quarter less, the disc half again: the user, play test 18 of 17.9)
 		c += FogSunColour.rgb * (disc * 1.5 + glow * FogSunColour.w) * FogSun.w * saturate((d.y + 0.004) / 0.002);
 	}

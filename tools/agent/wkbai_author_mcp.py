@@ -257,8 +257,12 @@ TOOLS = [
      "from the map's heights (each start, the first faults, a wide shot per side towards the far land; every one above the highest ground within 150 m). "
      "shots: true renders those cameras in the game (a hidden window, nothing on the screen; the settings of the work folder's wkconfig.json, "
      "settings: more), or shots: a list of camera labels or indices; cameras_extra: [[x, y, z, pitch, yaw], ...] of your own (y is not checked: keep it above the ground). "
-     "environment: [[name, value], ...] as the F9 panel sets them, e.g. [[\"season\", 2.5], [\"hour\", 23]] or [[\"weatherWinter\", 2]]: shots in autumn, at night, in a harsh winter.",
-     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}, "environment": {"type": "array"}}, ["map"])),
+     "environment: [[name, value], ...] as the F9 panel sets them, e.g. [[\"season\", 2.5], [\"hour\", 23]] or [[\"weatherWinter\", 2]]: shots in autumn, at night, in a harsh winter "
+     "(the day, the seasons and clear weather are switched on and the clock held unless the list sets them: [\"weather\", n] for rain, snow, a drought). "
+     "The shots have no tilt-shift and no interface (interface: true keeps the panels; settings can set tiltShift), at the graphics quality "
+     "quality (default Ultra, the view distance the whole map: the far land beyond the edges and the best water; Original, Low, Medium, High, Very high, or none for the config's own).",
+     obj({"map": STR, "pictures": {"type": "array", "items": STR}, "shots": {}, "cameras_extra": {"type": "array"}, "settings": {"type": "object"}, "environment": {"type": "array"},
+          "interface": BOOL, "quality": {"type": "string"}}, ["map"])),
     ("live_open", "Open a map in a running wkbai for live editing (step 17.8): the game loads it (a hidden window unless show: true, paused, cheats on, "
      "agent control on a port of its own) and the live_op tool changes it in place, one undo step each, with no recompile. editor: true opens the map editor too. "
      "One live game at a time; live_close ends it (author.save first to keep the edits in the folder).",
@@ -1170,16 +1174,49 @@ class Author:
             if os.path.exists(stem + ".bmp"):
                 os.remove(stem + ".bmp")
             hold = 40
-            cfg = self._game_config(a.get("settings"))
+            # (no tilt-shift in a preview: the player's config may blur the top and bottom of every
+            # shot, which hides the very edges the agent has to judge; settings can still set it)
+            quality = a.get("quality", "Ultra")
+            # (and the view distance of the whole map, as players set it: at the original's 350 m
+            # every longer view faded into fog, and the far land, not clipped with it, hung over
+            # the horizon as a band)
+            graphics = {"enhancedGraphics": True, "farClip": 0} if quality and quality != "none" else {}
+            cfg = self._game_config(dict({"tiltShift": 0}, **graphics, **(a.get("settings") or {})))
             cfg["benchmark"] = {"saveGame": self._bench_name(a["map"]), "warmupFrames": 150, "frames": 150 + hold * len(cam_list) + 10, "paused": True,
                                 "cameras": cam_list, "cameraHold": hold, "screenshot": (stem + ".bmp").replace("\\", "/"),
-                                "report": os.path.join(d, "bench.json")}
+                                "report": os.path.join(d, "bench.json"),
+                                # (the map only: the interface's panels had covered a third of
+                                # every shot; interface: true keeps them)
+                                "hideInterface": not a.get("interface", False)}
+            # the graphics quality the shots are taken at: the work folder's config has no graphics
+            # keys, so they had been taken at the defaults, without the far land beyond the edges
+            # (the wide shots looked into an empty sky) and with the plainest water; Ultra draws
+            # what a player with a good card sees (with enhancedGraphics, off by default, which
+            # switches every effect of wkbai's own off); "none" keeps the config's (and settings') own
+            if quality and quality != "none":
+                cfg["benchmark"]["preset"] = quality
+                cfg["benchmark"]["rayTracing"] = False
+                # (the far land is built after the map loads)
+                cfg["benchmark"]["warmupFrames"] = 300
+                cfg["benchmark"]["frames"] = 300 + hold * len(cam_list) + 10
             # "environment": [[name, value], ...] as the F9 panel sets them (season, hour, weather,
             # weatherWinter, ...): shots in autumn, at night, in a harsh winter (step 17.9)
+            # The day, the seasons and the weather on first, and the clock all but stopped
+            # (dayLength 100000 minutes), so the asked hour and season hold for every camera;
+            # the list's own values win
             if a.get("environment"):
-                cfg["benchmark"]["environmentSet"] = a["environment"]
+                env = [list(p) for p in a["environment"]]
+                given = {p[0] for p in env if p}
+                # (and clear weather unless asked: a judging shot in a random shower hid the land)
+                base = [[k, v] for k, v in (("dayNight", 1), ("seasons", 1), ("dayLength", 100000), ("weather", 0)) if k not in given]
+                cfg["benchmark"]["environmentSet"] = base + env
                 cfg["benchmark"]["paused"] = False
-            self._with_game(cfg, 600)
+                # (a longer warm-up: the weather's water level and the snow settle first)
+                cfg["benchmark"]["warmupFrames"] = 300
+                cfg["benchmark"]["frames"] = 300 + hold * len(cam_list) + 10
+            # (the first run at a quality compiles its shaders and builds the far land: well over
+            # ten minutes on a busy machine; later runs take a few)
+            self._with_game(cfg, 1800 if graphics else 600)
             # (with one camera the game writes the screenshot's own name, shot.bmp, not shot_0.bmp)
             if len(cam_list) == 1 and os.path.isfile(stem + ".bmp") and not os.path.isfile(stem + "_0.bmp"):
                 os.replace(stem + ".bmp", stem + "_0.bmp")

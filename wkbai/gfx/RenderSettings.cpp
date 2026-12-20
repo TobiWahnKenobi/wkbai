@@ -119,6 +119,9 @@ void RenderSettings::load()
 	extendMapDetail = std::clamp(g_settings.value<int>("extendMapDetail", def.extendMapDetail), 0, 3);
 	extendMapShadows = g_settings.value<bool>("extendMapShadows", def.extendMapShadows);
 	farLandTextures = g_settings.value<bool>("farLandTextures", def.farLandTextures);
+	farLandTrees = g_settings.value<bool>("farLandTrees", def.farLandTrees);
+	farLandTreeShadows = g_settings.value<bool>("farLandTreeShadows", def.farLandTreeShadows);
+	treeGroundShadows = g_settings.value<bool>("treeGroundShadows", def.treeGroundShadows);
 	grassDensity = g_settings.value<float>("grassDensity", def.grassDensity);
 	grassHeight = g_settings.value<float>("grassHeight", def.grassHeight);
 	motionBlur = std::clamp(g_settings.value<float>("motionBlur", def.motionBlur), 0.0f, 1.0f);
@@ -261,6 +264,9 @@ void RenderSettings::save()
 	g_settings["extendMapDetail"] = extendMapDetail;
 	g_settings["extendMapShadows"] = extendMapShadows;
 	g_settings["farLandTextures"] = farLandTextures;
+	g_settings["farLandTrees"] = farLandTrees;
+	g_settings["farLandTreeShadows"] = farLandTreeShadows;
+	g_settings["treeGroundShadows"] = treeGroundShadows;
 	g_settings["grassDensity"] = grassDensity;
 	g_settings["grassHeight"] = grassHeight;
 	g_settings["motionBlur"] = motionBlur;

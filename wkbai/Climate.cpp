@@ -108,6 +108,23 @@ namespace {
 		{ { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, 0.5f, 0.4f, { 0, 0, 0, 0 } },                                          // (auto: none)
 		{ { 0.3f, 0.35f, 0.3f, 0.25f }, { 1.5f, 1.25f, 1.6f, 1.8f }, 0.85f, 0.5f, { 0.8f, 0.3f, 1.0f, 1.4f } },      // maritime subarctic
 	};
+	// the wind roses (ClimateProfile::windSteady ...): steadiness per season, the tail, a second
+	// peak (degrees from the prevailing wind, share), the air mass from the other side per season
+	struct Rose { float steady[4], tail, secondAt, second, airMass[4]; };
+	const Rose ROSES[CLIMATE_COUNT] = {
+		{ { 2, 2, 2, 2 }, 0.1f, 180, 0, { 0, 0, 0, 0 } },                                   // classic (unused)
+		{ { 1.8f, 2.0f, 1.8f, 1.5f }, 0.12f, 165, 0.08f, { -2.5f, 3.0f, -1.5f, -6.0f } },      // oceanic: winter easterlies
+		{ { 1.3f, 1.4f, 1.3f, 1.2f }, 0.18f, 180, 0.10f, { -1.5f, 2.5f, -1.5f, -4.0f } },      // continental
+		{ { 1.5f, 1.8f, 1.5f, 1.4f }, 0.15f, 160, 0.10f, { 2.0f, 4.0f, 2.0f, 1.0f } },         // Mediterranean: the sirocco
+		{ { 1.5f, 1.6f, 1.5f, 1.4f }, 0.15f, 180, 0.10f, { -2.0f, 3.0f, -2.0f, -5.0f } },      // steppe
+		{ { 5.0f, 5.5f, 5.0f, 4.5f }, 0.04f, 180, 0.03f, { 0, 0, 0, 0 } },                     // hot desert: the steady trades
+		{ { 5.0f, 5.5f, 5.0f, 4.5f }, 0.04f, 180, 0.03f, { 0, 0, 0, 0 } },                     // river oasis
+		{ { 2.5f, 2.5f, 2.5f, 2.5f }, 0.08f, 180, 0.0f, { 0, 0, 0, 0 } },                      // monsoon (its seasons turn it)
+		{ { 1.0f, 1.0f, 1.0f, 1.0f }, 0.25f, 180, 0.0f, { 0, 0, 0, 0 } },                      // rainforest: light, from anywhere
+		{ { 1.2f, 1.3f, 1.2f, 1.1f }, 0.20f, 180, 0.10f, { -2.0f, 2.0f, -2.0f, -6.0f } },      // subarctic
+		{ { 2, 2, 2, 2 }, 0.1f, 180, 0, { 0, 0, 0, 0 } },                                   // (auto: none)
+		{ { 1.3f, 1.5f, 1.3f, 1.1f }, 0.12f, 170, 0.22f, { -2.0f, 1.0f, -2.0f, -4.0f } },      // maritime subarctic: Iceland's easterlies
+	};
 	const char* SEASON_KEYS[4] = { "spring", "summer", "autumn", "winter" };
 	const char* WEATHER_KEYS[WEATHER_COUNT] = { "clear", "cloudy", "rain", "heavy rain", "thunderstorm", "fog", "snow", "blizzard", "heatwave", "drought",
 		"showers", "sleet", "gale" };
@@ -237,6 +254,14 @@ ClimateProfile ClimateBase(int cls)
 			w[WEATHER_GALE] = d.gale[s];
 		}
 		p.fronts = d.fronts;
+		const Rose& r = ROSES[cls];
+		for (int s = 0; s < 4; s++) {
+			p.windSteady[s] = r.steady[s];
+			p.airMassC[s] = r.airMass[s];
+		}
+		p.windTail = r.tail;
+		p.windSecondAt = r.secondAt;
+		p.windSecond = r.second;
 		ApplyDataFile(cls, p);
 	}
 	return p;
@@ -583,7 +608,24 @@ std::string ClimateProfile::toText() const
 		for (int w = WEATHER_CLASSIC_COUNT; w < WEATHER_COUNT; w++)
 			o << ' ' << weights[s][w];
 	o << ' ' << i.windFrom << ' ' << i.upwindSea << ' ' << (i.warmCurrent ? 1 : 0);
+	o << " rose";
+	for (int s = 0; s < 4; s++)
+		o << ' ' << windSteady[s] << ' ' << airMassC[s];
+	o << ' ' << windTail << ' ' << windSecondAt << ' ' << windSecond;
 	return o.str();
+}
+
+// (a save line without a wind rose: the class's own)
+static void RoseFromBase(ClimateProfile& p)
+{
+	const ClimateProfile b = ClimateBase(p.cls);
+	for (int s = 0; s < 4; s++) {
+		p.windSteady[s] = b.windSteady[s];
+		p.airMassC[s] = b.airMassC[s];
+	}
+	p.windTail = b.windTail;
+	p.windSecondAt = b.windSecondAt;
+	p.windSecond = b.windSecond;
 }
 
 bool ClimateProfile::fromText(const std::string& line)
@@ -618,6 +660,16 @@ bool ClimateProfile::fromText(const std::string& line)
 		i.warmCurrent = warm != 0;
 		if (l.fail())
 			return false;
+		std::string rose;
+		if (l >> rose && rose == "rose") {
+			for (int s = 0; s < 4; s++)
+				l >> p.windSteady[s] >> p.airMassC[s];
+			l >> p.windTail >> p.windSecondAt >> p.windSecond;
+			if (l.fail())
+				return false;
+		}
+		else
+			RoseFromBase(p);
 	}
 	else {
 		// (a save from before the dynamics: the class's own, the rain as it was, no gales; the wind
@@ -630,6 +682,7 @@ bool ClimateProfile::fromText(const std::string& line)
 		}
 		p.fronts = b.fronts;
 		i.windFrom = ClimateWindFrom(i.latitude);
+		RoseFromBase(p);
 	}
 
 	*this = p;
@@ -751,6 +804,80 @@ void ClimateWeatherChain(const float weightsIn[WEATHER_COUNT], float fronts, flo
 		for (int j = 0; j < N; j++)
 			P[i][j] = w[i] > 0.0 && row > 0.0 ? (float)(std::max(M[i][j], 0.0) / row) : (float)w[j];
 	}
+}
+
+float ClimateWindAway(const ClimateProfile& p, int season, float fromDeg)
+{
+	const float d = (fromDeg - p.windFrom[std::clamp(season, 0, 3)]) * 3.14159265f / 180.0f;
+	return 0.5f * (1.0f - dm::cos(d));
+}
+
+float ClimateMeanAway(const ClimateProfile& p, int season)
+{
+	// (the rose's own mean of ClimateWindAway, by its 72 bins: the tail at 1/2, the peaks by their curves)
+	season = std::clamp(season, 0, 3);
+	const float k = std::max(p.windSteady[season], 0.05f), tail = std::clamp(p.windTail, 0.0f, 1.0f);
+	const float second = std::min(std::clamp(p.windSecond, 0.0f, 1.0f), 1.0f - tail), main = 1.0f - tail - second;
+	const float off = p.windSecondAt * 3.14159265f / 180.0f;
+	float sa = 0.0f, sb = 0.0f, ma = 0.0f, mb = 0.0f;
+	for (int i = 0; i < 72; i++) {
+		const float d = (i + 0.5f) * (2.0f * 3.14159265f / 72);
+		const float a = dm::exp(k * (dm::cos(d) - 1.0f)), b = dm::exp(k * (dm::cos(d - off) - 1.0f));
+		sa += a;
+		sb += b;
+		ma += a * 0.5f * (1.0f - dm::cos(d));
+		mb += b * 0.5f * (1.0f - dm::cos(d));
+	}
+	return 0.5f * tail + main * ma / sa + second * mb / sb;
+}
+
+float ClimateDrawWindFrom(const ClimateProfile& p, int season, int chainState, float r)
+{
+	// 72 bins of 5 degrees: the tail even, the peak and the second peak as von Mises curves
+	// (exp(k (cos d - 1)), each scaled to its share)
+	season = std::clamp(season, 0, 3);
+	float k = std::max(p.windSteady[season], 0.05f), tail = std::clamp(p.windTail, 0.0f, 1.0f), second = std::clamp(p.windSecond, 0.0f, 1.0f);
+	// (the rain comes on the prevailing wind; the clear, still, hot or foggy spells more often
+	// from elsewhere: an easterly's cold clear winter days)
+	if (chainState == WEATHER_RAIN || chainState == WEATHER_HEAVY_RAIN || chainState == WEATHER_SHOWERS || chainState == WEATHER_GALE) {
+		k *= 1.4f;
+		tail *= 0.6f;
+		second *= 0.5f;
+	}
+	else if (chainState == WEATHER_CLEAR || chainState == WEATHER_FOG || chainState == WEATHER_HEATWAVE || chainState == WEATHER_DROUGHT) {
+		k *= 0.75f;
+		tail *= 1.4f;
+		second *= 1.6f;
+	}
+	tail = std::min(tail, 1.0f);
+	second = std::min(second, 1.0f - tail);
+	const float main = 1.0f - tail - second;
+	const int N = 72;
+	float a[N], b[N], sa = 0.0f, sb = 0.0f;
+	for (int i = 0; i < N; i++) {
+		const float d = (i + 0.5f) * (2.0f * 3.14159265f / N);
+		a[i] = dm::exp(k * (dm::cos(d) - 1.0f));
+		b[i] = dm::exp(k * (dm::cos(d - p.windSecondAt * 3.14159265f / 180.0f) - 1.0f));
+		sa += a[i];
+		sb += b[i];
+	}
+	float total = 0.0f, w[N];
+	for (int i = 0; i < N; i++) {
+		w[i] = tail / N + main * a[i] / sa + second * b[i] / sb;
+		total += w[i];
+	}
+	float x = std::clamp(r, 0.0f, 0.999999f) * total;
+	int i = 0;
+	for (; i < N - 1; i++) {
+		if (x < w[i])
+			break;
+		x -= w[i];
+	}
+	// (the bins are centred on the prevailing wind: bin 0 from -2.5 to +2.5 degrees)
+	const float within = w[i] > 0.0f ? std::clamp(x / w[i], 0.0f, 1.0f) : 0.5f;
+	float from = p.windFrom[season] + (i + within) * (360.0f / N) - 180.0f / N;
+	from -= 360.0f * std::floor(from / 360.0f);
+	return from;
 }
 
 int ClimateDrawWeather(const float row[WEATHER_COUNT], float r)

@@ -141,6 +141,9 @@ static uint64_t MapTerrainHash(const Terrain* t)
 
 TerrainRenderer* ClientInterface::makeTerrainRenderer()
 {
+	// (the last renderer's Extend map trees gone with it, out of the forest too; a new list may
+	// come at the old one's address)
+	dropExtendedTrees();
 	if (UseEnhancedRenderers(gfx)) {
 		const bool check = BenchmarkEnabled() && client->terrain;
 		const uint64_t before = check ? MapTerrainHash(client->terrain) : 0;
@@ -2539,7 +2542,7 @@ void ClientInterface::editorClimate()
 		ImGui::TextWrapped("The map says: %s", derived.describe().c_str());
 	}
 	if (ed.climate == CLIMATE_CLASSIC) {
-		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as maps without a climate play.");
+		ImGui::TextWrapped("Classic: the game's own four even seasons (12, 24, 11 and -3 \xC2\xB0" "C) and its weather, as the original game played; saved as \"classic\" in the map.");
 		return;
 	}
 	ImGui::TextWrapped("The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another.");

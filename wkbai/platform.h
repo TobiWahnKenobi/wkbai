@@ -47,5 +47,14 @@ struct SamplerSample {
 	const char* phase = nullptr;
 	struct Mark { const void* p; int kind; };
 	std::vector<Mark> marks; // outermost first
+	unsigned tag = 0; // SamplerTag's value when it was taken
 };
 const std::vector<SamplerSample>& SamplerSamples();
+// a number the next samples carry (the long-game profile: its step), and after SamplerHalt the
+// samples with one tag summed up: their phases and their top functions (Windows; "" elsewhere)
+void SamplerTag(unsigned tag);
+std::string SamplerSummary(unsigned tag, int top);
+
+// the process's own memory now, in bytes (Windows: its private bytes; Linux: its resident set;
+// macOS: its physical footprint); 0 where it can't be read. For the long-game profile.
+unsigned long long ProcessMemoryBytes();

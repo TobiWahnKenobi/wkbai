@@ -14,6 +14,7 @@
 #include "ChronicleNarrator.h"
 #include "../gfx/GpuProfiler.h"
 #include "../gfx/TerrainRenderer.h"
+#include "../gfx/FarTrees.h"
 #include "../gfx/DefaultTerrainRenderer.h"
 #include "../client.h"
 #include "../gfx/renderer.h"
@@ -1914,6 +1915,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::Checkbox("Character shadows", &s.characterShadows);
 		ImGui::Checkbox("Real character shadows (shadow map)", &s.realCharacterShadows);
 		ImGui::Checkbox("Contact shadows (where feet, fences and walls meet the ground)", &s.contactShadows);
+		ImGui::Checkbox("Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)", &s.treeGroundShadows);
 		ImGui::SeparatorText("Light");
 		ImGui::Checkbox("Light from the sky (sky occlusion, bounce)", &s.skyGI);
 		{
@@ -1961,6 +1963,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
 			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
+			ImGui::Checkbox("Far land trees (the far woods as pictures of the level's trees)", &s.farLandTrees);
+			ImGui::Checkbox("Far land tree shadows (soft patches at their feet and away from the sun)", &s.farLandTreeShadows);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
@@ -5276,6 +5280,38 @@ void ClientInterface::iter()
 		waterDesignChanged = false;
 		applyWaterDesign();
 	}
+	// Test runs: "benchmark": { ..., "extendMapAt": [[seconds, setting], ...] } switches Extend
+	// map (0 Off ... 3 Horizon) in the running game, as the options do; each time, 2 s after, the
+	// forest slots its trees hold (none with the extension off)
+	if (BenchmarkEnabled()) {
+		static size_t extAt = 0;
+		static uint32_t countAt = 0, startAt = 0;
+		const nlohmann::json at = g_settings.value("benchmark", nlohmann::json::object()).value("extendMapAt", nlohmann::json());
+		const uint32_t now = SDL_GetTicks();
+		if (!startAt)
+			startAt = now;
+		// (seconds of real time from the first frame: the renderer's rebuilds take their own)
+		if (at.is_array() && extAt < at.size() && at[extAt].is_array() && at[extAt].size() == 2
+			&& (now - startAt) / 1000.0f > at[extAt][0].get<float>()) {
+			g_renderSettings.extendMap = std::clamp(at[extAt][1].get<int>(), 0, 3);
+			g_renderSettings.applyExtendMap();
+			printf("EXTENDMAPAT %zu: Extend map %d\n", extAt, g_renderSettings.extendMap);
+			extAt++;
+			countAt = now + 2000;
+		}
+		if (countAt && now > countAt) {
+			countAt = 0;
+			size_t owned = 0;
+			for (size_t s = 0; s < forestOwner.size() && s < forest.trees.size(); s++)
+				owned += forestOwner[s] >= EXT_TREE_ID_BASE && !forest.trees[s].hidden;
+			size_t shown = 0;
+			for (const ForestTree& t : forest.trees)
+				shown += !t.hidden;
+			printf("EXTENDMAPAT trees: %zu of the extension's in the forest (%zu entities), %zu shown in all, extension %d tiles %d rings\n",
+				owned, extTreeEntities.size(), shown, terrainRenderer ? terrainRenderer->extendedTiles() : -1,
+				terrainRenderer ? terrainRenderer->extendedFarRings() : -1);
+		}
+	}
 	// Extend map switched on or off, or the map editor opened or closed (it has none): the
 	// terrain renderer made again
 	if (terrainRenderer && client->terrain && UseEnhancedRenderers(gfx)
@@ -6114,6 +6150,10 @@ void ClientInterface::iter()
 	if (KeyPressed(KeyAction::HideInterface) && !ImGui::GetIO().WantTextInput) {
 		uiScriptOn = !uiScriptOn;
 	}
+	// Test runs: "benchmark": { ..., "hideInterface": true }: the shots without the interface, as F3
+	// (the map-authoring previews: the panels and the minimap had covered a third of every shot)
+	if (BenchmarkEnabled() && g_settings.value("benchmark", nlohmann::json::object()).value("hideInterface", false))
+		uiScriptOn = false;
 
 	static int elevatorMouseStart = 0;
 	static float elevatorCamStart = 0.0f;
@@ -8082,6 +8122,32 @@ void ClientInterface::iter()
 	}
 }
 
+// Extend map's trees' forest slots freed (hidden), if they are of the forest as it is
+void ClientInterface::freeExtendedTreeSlots()
+{
+	if (extForestGen == forestGen)
+		for (uint32_t slot : extForestSlots)
+			if (slot < forest.trees.size() && slot < forestOwner.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
+				forest.trees[slot].hidden = true;
+				forest.markChanged(slot);
+				forestOwner[slot] = 0;
+				forestFree.push_back(slot);
+			}
+	extForestSlots.clear();
+}
+
+// Extend map's trees gone (the extension switched off, or made again with the far rings or its
+// detail changed): their entities and their forest slots. The slots had stayed, the trees
+// standing in the air over the sea and the map's edge once the near land was switched off
+// (the user's report, 2026-12-18)
+void ClientInterface::dropExtendedTrees()
+{
+	freeExtendedTreeSlots();
+	extTreeEntities.clear();
+	extTreeLooks.clear();
+	extTreesFor = nullptr;
+}
+
 // Extend map's trees: an entity per tree with one of the level's tree models (by the tree's
 // number), drawn within the view distance and roughly in front of the camera
 void ClientInterface::drawExtendedTrees()
@@ -8092,8 +8158,7 @@ void ClientInterface::drawExtendedTrees()
 	if (noExtTrees)
 		trees = nullptr;
 	if (!trees || trees->empty()) {
-		extTreeEntities.clear();
-		extTreesFor = nullptr;
+		dropExtendedTrees();
 		if (!trees) {
 			extTreeModels.clear();
 			extTreeSamples.clear();
@@ -8182,6 +8247,38 @@ void ClientInterface::drawExtendedTrees()
 			extTreeEntities.push_back(e);
 			extTreeLooks.push_back(look);
 		}
+		// the far land's trees (FarTrees.h): the level's most grown tree models (up to 16) drawn
+		// as pictures from 8 sides, each taking the share of the far trees the map's own trees
+		// give it
+		if (terrainRenderer->farTreeCount() > 0) {
+			const uint32_t t0 = SDL_GetTicks();
+			std::vector<uint32_t> counts(extTreeModels.size(), 0);
+			for (const ExtTreeSample& s : extTreeSamples)
+				counts[s.model]++;
+			std::vector<size_t> order(extTreeModels.size());
+			for (size_t i = 0; i < order.size(); i++)
+				order[i] = i;
+			std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return counts[a] > counts[b]; });
+			order.resize(std::min<size_t>(order.size(), 16));
+			std::vector<Model*> models;
+			std::vector<float> scales, shares;
+			for (size_t i : order)
+				if (counts[i] > 0 && extTreeModels[i].model && extTreeModels[i].model->getStaticModel()) {
+					models.push_back(extTreeModels[i].model);
+					scales.push_back(extTreeModels[i].scale);
+					shares.push_back((float)counts[i]);
+				}
+			FarTreePictures pictures = BakeFarTreePictures(models);
+			if (pictures.layers == (int)models.size()) {
+				for (int l = 0; l < pictures.layers; l++) {
+					pictures.sizes[l].width *= scales[l];
+					pictures.sizes[l].height *= scales[l];
+					pictures.sizes[l].bottom *= scales[l];
+				}
+				terrainRenderer->setFarTreePictures(pictures, shares);
+				printf("Extend map: far tree pictures of %d models drawn in %u ms\n", pictures.layers, (unsigned)(SDL_GetTicks() - t0));
+			}
+		}
 	}
 	const bool winterLooks = client->environmentActive && client->environmentSettings.seasons;
 	auto lookOf = [&](size_t i) {
@@ -8203,15 +8300,7 @@ void ClientInterface::drawExtendedTrees()
 	if (forestOn && n > 0 && n < EXT_TREE_ID_LIMIT) {
 		if (extForestGen != forestGen || extForestFor != extTreesFor || extForestModels != extTreesModels) {
 			// (the old slots freed: a new list of trees in the same forest)
-			if (extForestGen == forestGen)
-				for (uint32_t slot : extForestSlots)
-					if (slot < forest.trees.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
-						forest.trees[slot].hidden = true;
-						forest.markChanged(slot);
-						forestOwner[slot] = 0;
-						forestFree.push_back(slot);
-					}
-			extForestSlots.clear();
+			freeExtendedTreeSlots();
 			extForestGen = forestGen;
 			extForestFor = extTreesFor;
 			extForestModels = extTreesModels;

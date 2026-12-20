@@ -209,6 +209,8 @@ namespace {
 			[&rs]() { return rs.characterShadows && rs.staticShadows; }));
 		list.push_back(withEnabled(toggle("rtShadows", "lighting", "Ray-traced shadows", rs.rtShadows), [&rs]() { return rs.staticShadows; }));
 		list.push_back(toggle("contactShadows", "lighting", "Contact shadows", rs.contactShadows));
+		// the trees beyond the shadow map's reach: soft patches at their feet and away from the sun
+		list.push_back(toggle("treeGroundShadows", "lighting", "Tree ground shadows", rs.treeGroundShadows));
 		{
 			MenuOption o;
 			o.id = "waterQuality"; o.page = "water"; o.label = "Water";
@@ -391,6 +393,24 @@ namespace {
 			o.get = [&rs]() { return rs.farLandTextures ? 1.0f : 0.0f; };
 			o.set = [&rs](float v) { rs.farLandTextures = v != 0.0f; };
 			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
+		}
+		{
+			// the far land's woods: pictures of the level's trees, from 8 sides (FarTrees.h)
+			MenuOption o;
+			o.id = "farLandTrees"; o.page = "terrain"; o.label = "Far land trees";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTrees ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTrees = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
+		}
+		{
+			// their soft ground shadows (at the foot and away from the sun)
+			MenuOption o;
+			o.id = "farLandTreeShadows"; o.page = "terrain"; o.label = "Far land tree shadows";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTreeShadows ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTreeShadows = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2 && rs.farLandTrees; }));
 		}
 		// the far land kept on disk (FarLandCache.h), and its folder's size
 		list.push_back(withEnabled(toggle("farLandCache", "terrain", "Keep the far land on disk", rs.farLandCache), [&rs]() { return rs.extendMap >= 2; }));

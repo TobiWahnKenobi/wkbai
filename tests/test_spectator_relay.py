@@ -228,15 +228,36 @@ class SpectatorRelayTest(unittest.TestCase):
             self.skipTest('no %s' % PROBE_EXE)
         relay, port = self.relay('', name='RelayProbe', config={'connectionsPerAddress': 64, 'maxMapMB': 1, 'maxModMB': 1, 'maxGameMB': 2})
         checks = ['badhello', 'maplate', 'maptoolarge', 'modsonce', 'limits', 'logname', 'turns', 'gametoolarge', 'deepjson', 'lognet', 'tinyextras', 'offerkept', 'mapagain',
-                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof']
+                  'idinuse', 'chatflood', 'badmods', 'stopped', 'restart', 'rematchproof', 'chatutf8', 'largepacket',
+                  'logflood']
         run = subprocess.run([str(PROBE_EXE), str(port)] + checks, capture_output=True, text=True, timeout=120)
         full, full_port = self.relay('', name='RelayFull', config={'maxGames': 1})
         run2 = subprocess.run([str(PROBE_EXE), str(full_port), 'full'], capture_output=True, text=True, timeout=60)
-        out = run.stdout + run.stderr + run2.stdout + run2.stderr
-        tail = '\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:]
-        for check in checks + ['full']:
+        few, few_port = self.relay('', name='RelayFew', config={'connectionsPerAddress': 2})
+        run3 = subprocess.run([str(PROBE_EXE), str(few_port), 'gamesperaddress', 'peersperaddress'], capture_output=True, text=True, timeout=60)
+        # (random packets for 20 s: the seed in the output, WKB_FUZZ_SEED to run it again)
+        fuzz, fuzz_port = self.relay('', name='RelayFuzz', config={'connectionsPerAddress': 200, 'maxGames': 4095, 'maxMapMB': 1, 'maxModMB': 1,
+                                                                    'maxGameMB': 2})
+        run4 = subprocess.run([str(PROBE_EXE), str(fuzz_port), 'fuzz'], capture_output=True, text=True, timeout=120)
+        # (all games together, maxTotalMB: 3 MB)
+        total, total_port = self.relay('', ['--host-return', '0'], name='RelayTotal', config={'connectionsPerAddress': 64, 'maxTotalMB': 3,
+                                                                                            'maxMapMB': 2})
+        run5 = subprocess.run([str(PROBE_EXE), str(total_port), 'totalmemory'], capture_output=True, text=True, timeout=60)
+        out = (run.stdout + run.stderr + run2.stdout + run2.stderr + run3.stdout + run3.stderr + run4.stdout + run4.stderr + run5.stdout +
+               run5.stderr)
+        tail = ('\n--- probe\n' + out + '\n--- relay\n' + relay.text()[-4000:] + '\n--- full relay\n' + full.text()[-2000:] + '\n--- few relay\n' +
+                few.text()[-2000:] + '\n--- fuzz relay\n' + fuzz.text()[-3000:] + '\n--- total relay\n' + total.text()[-2000:])
+        for check in checks + ['full', 'gamesperaddress', 'peersperaddress', 'fuzz', 'totalmemory']:
             self.assertIn('PROBE %s: ok' % check, out, tail)
-        self.assertEqual(run.returncode + run2.returncode, 0, tail)
+        self.assertEqual(run.returncode + run2.returncode + run3.returncode + run4.returncode + run5.returncode, 0, tail)
+        self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
+        # (the logs are UTF-8: what spectators and hosts sent that isn't, '?')
+        for r in (relay, fuzz):
+            r.log.flush()
+            try:
+                (r.dir / 'log.txt').read_bytes().decode('utf-8')
+            except UnicodeDecodeError as e:
+                self.fail('%s: the log is not UTF-8: %s%s' % (r.dir.name, e, tail))
         # (a name's line break written as ?, not a line of its own)
         self.assertNotRegex(relay.text(), r'(?m)^RELAY forged', tail)
         self.assertIn('Eve?RELAY forged line', relay.text(), tail)
@@ -244,11 +265,16 @@ class SpectatorRelayTest(unittest.TestCase):
         # (a spectator told to join again when the host started the stream again: not started
         # on the new stream on its way out)
         self.assertEqual(relay.text().count('Restarter gets the start'), 1, tail)
+        # (a host sending its listing and 'mods done' 300 times: the first of each in the log, a
+        # listing more each 5 s)
+        self.assertLessEqual(relay.text().count('the listing: LogFlood'), 2, tail)
+        self.assertGreaterEqual(relay.text().count('the listing: LogFlood'), 1, tail)
+        self.assertLess(relay.text().count("the host's mods are here"), 50, tail)
         self.assertIsNone(relay.proc.poll(), 'the relay ended' + tail)
         # (--help lists every relay.json setting, with its default)
         help_text = subprocess.run([str(RELAY_EXE), '--help'], capture_output=True, text=True, timeout=10).stdout
         for key in ('key', 'bind', 'port', 'maxGames', 'maxSpectators', 'maxSpectatorsPerGame', 'connectionsPerAddress', 'maxMapMB',
-                    'maxModMB', 'maxGameMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
+                    'maxModMB', 'maxGameMB', 'maxTotalMB', 'snapshotAgeSeconds', 'hostReturnSeconds'):
             self.assertIn('"%s"' % key, help_text)
         self.assertIn('default 256', help_text)
         print('\n  ' + out.strip().replace('\n', '\n  '))

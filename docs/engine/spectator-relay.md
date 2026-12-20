@@ -58,7 +58,7 @@ or `--port`, `--bind`, `--key`, `--config` (`--help` lists them, and each relay.
 double-click starts it elsewhere); it says which file it read. An unknown option, an option without
 its value, a port outside 1-65535, a `--config` file it can't read and a setting of the wrong type
 (`"port": "1235"`) or out of its range (`NUMBER_SETTINGS`: the port 1-65535, the limits 1-4095 as
-ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095), the seconds up to 86400; a negative `maxGames`
+ENet takes at most 4095 connections, the MB 1-4096 (`maxGameMB` 1-4095, `maxTotalMB` 1-1048576), the seconds up to 86400; a negative `maxGames`
 used to wrap to a huge number, `"port": 70000` to 4464) stop it with a message instead of being
 ignored or ending it with an exception. A name in relay.json it doesn't know is logged and left out
 (not refused, so a relay.json for a newer relay still starts it). Its first line says which relay
@@ -344,6 +344,21 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   first and the offer last, so at the limit the offer was dropped and spectators waited for the
   map for ever. The game
   sends a map as parts of 48 kB in at most 32 files, so the minimum costs a real map nothing.
+- **ENet's memory for packets on their way in** (`dropLargeSenders`, `duplicatePeers`): ENet
+  keeps a packet whole from its first part, up to 32 MB, and a connection may have 32 MB waiting
+  and one more: 64 MB a connection, of a few bytes sent. Only a game's host sends large packets
+  (a snapshot); any other connection with more than 1 MB on its way in is let go at once
+  (`enet_peer_disconnect_now`; before, a bad hello of 4 MB was refused once all of it had come).
+  And ENet itself takes `connectionsPerAddress` + 3 from one address (the relay refuses the one
+  past + 1 in its words; two more for those on their way out): it took 4095. Probe checks
+  `largepacket` (dropped within 1.5 s) and `peersperaddress`.
+- **At most `maxTotalMB` (4096 MB) of all games together** (`totalKept`, `room`, `addUpKept`):
+  each game's limits alone were 38 GB at the 50 games of the default, so a few hosts could take a
+  small server's memory. What every game keeps is added up every 250 ms, and what comes in between
+  adds itself. At 7/8 of it a new host is refused ("The relay is full", 60 s); past it a map or
+  mods are not kept (the spectator who asks for the map is told the relay had no room), and the
+  game that keeps the most of its play ends (`endPlay`: only play grows it past the limit, as maps
+  and mods stop at it). Probe check `totalmemory` (a relay of 3 MB).
 - **At most `maxGameMB` (256 MB) of a game besides its map and mods** (`keptTooMuch`): the turns
   since its base and what it holds for the delay. At half of it the relay asks the host for a
   fresh snapshot (the turns before it go); past it the host is refused ("The game sent more than
@@ -377,6 +392,25 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
 - **A flood of packets can't hold the rest of the relay's work**: it handles at most 4096 ENet
   events before its tick (held turns released, keep-alives, drops), and a `relay.json` there that
   it can't read stops it (it ran with no key and the default limits).
+- **The games one address registered count against it while still on the relay**: at most
+  `connectionsPerAddress`, its games whose host left and that play out what is held too ("Too
+  many games from this address", with the seconds until the first is over). A host that
+  registered, held a packet back 10 minutes (`'Q'`) and left, again and again, held every place on
+  a relay with no key. What a host holds back as it leaves is at most its game's delay, which is at
+  most 600 s (`MAX_DELAY_SECONDS`, the game's `MAX_SPECTATOR_DELAY`).
+- **What spectators and hosts send goes on and into the log as UTF-8** (`ValidUtf8`, `CutUtf8`):
+  a byte that begins no whole, shortest, valid character is '?', and a chat line of more than 200
+  bytes, a name, a version or a listing's text is cut where a character begins. The bytes went on
+  as they came, cut inside a character; the game's JSON (nlohmann's `dump`) throws on them. The
+  spectator's own hello cuts its name the same way (a long name cut inside a letter made its
+  `dump` throw).
+- **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
+  `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
+  of `MAX_LISTING` or more is not read at all (it was parsed, then left).
+- **Fuzzed** (`wkbai-relay-probe <port> fuzz`, 20 s in test_protocol): hosts, spectators and
+  strangers send random packets and packets near the real ones with bytes changed, cut or added,
+  leave and come back in another role; then a new host is let in and a spectator gets its turns.
+  It prints its seed; `WKB_FUZZ_SEED` and `WKB_FUZZ_SECONDS` run one again or longer.
 
 The game's side takes the relay as anyone's program, as it is (a relay of its own a host or
 spectator didn't run could send it anything):
@@ -391,7 +425,26 @@ spectator didn't run could send it anything):
 - **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
   had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
   name (`'N'`) too short to hold what it says is read as far as it goes.
+- **The turns a spectator holds ahead are 1 GB at most** (`LockNet::heldBytes`, `maxHeldBytes`):
+  past it the game stops. A turn of 65535 empty messages is 196 kB sent and 2.6 MB kept; millions
+  of them were all kept. (A game's own: a few MB for hours.) A turn sent again replaces the one
+  held, counted once.
 - **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
+- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
+  no end were kept in memory until it ran out.
+- **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
+  `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
+  ended the program.
+- **The host takes a game id from a relay only as the relay makes them** (`Relay::ValidGameId`:
+  1-32 letters, digits, `-` and `_`), else it leaves that relay ("not a wkbai relay?"): the id
+  went into the `R|relay|game|key` line guests looking for a place read, and one with `|` or a
+  line break added seats of its own. **A relay's refusal is one line of 200 bytes at most**
+  (`relayRefusalReason`), UTF-8, its seconds 5-3600: its reason went to the chat as sent. Its
+  count of spectators (`'n'`) is 200 at most: 2^31 and more were negative in the listing.
+- **Fuzzed** (`Test_HostileRelay`, test_builtin: `WKB_FUZZ_SEED`, else 1): 4000 packets a relay
+  may send with fields random, cut short or added to, to the client before the start, and 4000
+  turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
+  HostMods. (It found the path above on its second seed.)
 - **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
   takes the relay's peer out of the game and the listing no longer sends spectators there: the
   peer stayed, holding every turn for the rest of the game. A connection lost stops holding

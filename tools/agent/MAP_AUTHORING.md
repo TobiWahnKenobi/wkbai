@@ -26,8 +26,14 @@ Before `new_map`, ask the user these questions, each with sensible choices:
    - "Scotland" (57°)
    - "Norway's coast" (63°)
    - "the Sahara's edge" (25°)
-5. **The climate.** Temperate, Mediterranean, dry, cold/alpine or wet. Use the map-climate tools where the
-   build has them; otherwise set what `set_map` offers and say what is left out.
+5. **The climate.** Offer the classes in words: oceanic (Britain: mild, changeable), continental (cold
+   winters), Mediterranean (dry summers), steppe, desert, river oasis (a desert with a great river and its
+   annual flood, the Nile's), monsoon, rainforest, subarctic, maritime subarctic (Iceland, the fjords), or
+   "from the latitude and the land" (auto). Store it with `set_map` (`/environment/climate`,
+   `/environment/warmCurrent` for a Gulf-Stream coast) and read back `describe_map`'s `climate`: `derived` is
+   what the land itself makes of it, `played` what the game will use. If they differ, say so and ask.
+6. **The water's character**, if the reference doesn't say: streams from the hills, a great river from
+   beyond the map (section 3's exception), lakes, the sea and its tides.
 
 ## 2. Land
 
@@ -47,6 +53,23 @@ Before `new_map`, ask the user these questions, each with sensible choices:
 
 - **Every stream and river starts from springs.** Give it `headwaters` (spring rills traced uphill), or
   start it at a lake or the outlet of another water. Never start it at full width on a bare slope.
+- **The one exception: a great river from beyond the map** (the Nile, the Euphrates, the Indus). It
+  enters at full width over the map's edge and may leave over another; its springs lie far outside.
+  Build it only when the user asks for such a river or the reference has one, and then build all of it:
+  - a dry climate: desert or steppe land (the latitude about 15-35 degrees, or a dry interior to 45) with
+    `/environment/climate` "river oasis" (or auto, which derives it from the land below);
+  - the river's line drawn from beyond one edge to beyond another (start and end 100-150 m outside the
+    playable square, in the edge band), `water: true`, wide (40 m or more) and deep (`depth` 4-5,
+    `waterDepth` 2.5-3), with `fords` so the banks are joined, in a broad `valley` whose floor is the
+    flood plain;
+  - more than 2% of the map under the river's water (the climate test: `describe_map` climate.inputs
+    `waterShare` minus `seaShare`; `riverFromEdge` true);
+  - `farland` river hints at both ends with `at` on the river's exits (`water_report` riverExits: the
+    points on the map's outer border, not the playable edge);
+  - a flood plain worth flooding: farmland and grass within a few river half-widths, desert beyond.
+  Then `describe_map`'s climate must read `derived` "river oasis" with `annualFloodM` above 0: the river
+  rises over its plain once a year and leaves the land fertile. `examples/nile_valley.json` is a whole map
+  built this way.
 - **Every stream ends in water:** a lake, the sea, or another river. Run its line into the water,
   not to the shore.
   - A lake's water need not be centred on its basin. Read where it stands (`water_report`, the
@@ -60,7 +83,21 @@ Before `new_map`, ask the user these questions, each with sensible choices:
 - **A delta lies 0.5-1 m above the sea**, its arms shallow. Higher, its arms fall into the sea at the beach.
 - **Sand banks:** `bars` on wide, slow rivers.
 - **Falls are drawn where the water drops.** Put a ledge or a cliff where you want one, and look at
-  it in a shot.
+  it in a shot. A fall pours from a channel into level water or over a cliff; water never falls
+  sideways out of a sloped stream, and a flood never spills over a steep slope.
+- **Deep enough for a dry spell.** The weather lowers rivers and streams (a drought by metres), so
+  shallow water leaves pools and dry stretches. Give streams `depth` 2 with `waterDepth` 1.2, rivers
+  `depth` 3-3.5 with `waterDepth` 1.8-2, a delta `depth` 1.8 with `waterDepth` 1.2 (it still reaches the
+  sea at low tide).
+- **Narrow water is coarse.** The land's grid is 5 m: a 5-6 m stream is one vertex wide, so its banks
+  are blocky. Make streams 6 m or more where they show, and keep their courses smooth.
+- **Rivers out of the map** carry on into the far land (Extend map). Point a `farland` river hint at
+  each exit so the far land turns with it; `water_report` lists the exits and warns about a hint with
+  no river. Put the hint's `at` on the exit point `water_report` gives (on the map's outer border, not
+  the playable edge), or it finds no river.
+- **The far land carries on the map's ground.** A map whose land is more than about 30% sand gets a
+  desert beyond its edges (sand in big patches, few trees; all sand from 60%); below that it is green
+  with woods. A desert map with green far land has too little sand painted on it.
 
 ## 4. Ground
 
@@ -97,9 +134,17 @@ Before `new_map`, ask the user these questions, each with sensible choices:
 
 ## 6. Look before you hand over
 
-1. `check`: 0 errors and 0 water faults. Read every warning and fix what can be fixed.
-2. `preview`: the top-down pictures, then in-game shots with the player's own graphics settings
-   (`settings`) of every feature:
+1. `check`: 0 errors and 0 water faults, every fairness ratio met (section 5). Read every warning and
+   fix what can be fixed. What may stay, said in the hand-over note:
+   - a few `edges` warnings where three grounds meet on a cliff or an escarpment corner ("no picture
+     joins them"): the tile solver's limit; repaint only if one shows in a shot;
+   - a choke point (`info`): often wanted (a ford, a pass); widen it if armies should cross in formation.
+2. `preview`: the top-down pictures, then in-game shots at the graphics quality `quality` (default
+   Ultra with the view distance of the whole map, so the far land and the best water show; `settings`
+   adds wkconfig keys). The first shots at a quality take long (shaders, the far land), later ones a
+   few minutes. The automatic cameras look at each start, the first faults, the falls, the lakes, the
+   river at the map's middle and the far land on each side; add `cameras_extra` for the rest. Shots have
+   no interface and no tilt-shift. Look at every feature:
    - each base;
    - the coast seen from the sea;
    - every fall and the lake's inflows and outlet;
@@ -117,7 +162,29 @@ Before `new_map`, ask the user these questions, each with sensible choices:
    - anything that starts out of nothing.
 
    Fix each in the plan or the rules, or in the tools when they can't do it, and look again.
+   Look in more than one season and weather, with `environment`: `[["season", 3.5]]` (winter: snow,
+   ice), `[["season", 1.5], ["hour", 6]]` (a summer dawn), `[["weather", 9]]` (a drought: low water;
+   do the streams still reach their lakes?), `[["weather", 3]]` (heavy rain: high water). The weathers'
+   numbers: 0 clear, 1 cloudy, 2 rain, 3 heavy rain, 4 thunderstorm, 5 fog, 6 snow, 7 blizzard,
+   8 heatwave, 9 drought, 10 showers, 11 sleet, 12 gale. A river oasis: also at the flood's peak (summer).
 4. **Hand over:** the map in the player's saved Maps, the pictures, and a short note listing what
    the user asked for, where it is on the map, and what to look at.
 
    Then fix everything the user reports, all of it, and say what you couldn't fix and why.
+
+## 7. Worked examples
+
+`examples\` beside this file holds whole maps as recipes: the exact tool calls, in order, that made
+them. Read the one nearest the user's map before you start; reuse its shapes and numbers, not its
+places. `run_recipe.py` builds one (`python run_recipe.py examples\nile_valley.json --game-path
+"<Warrior Kings Battles folder>" --name "<a new name>"`).
+- `fallen_city.json`: 3 players, 512 tiles, oceanic at 52 N. A cliffed west coast with a cove and sea
+  stacks, beaches in the north, a mountain whose spring-fed streams and falls fill a lake, the lake's
+  river widening into a sandy delta, shire country, a walled ruined city. The map of 18 play tests:
+  `fallen_city.md` says why each number is what it is.
+- `nile_valley.json`: 2 players, 256 tiles, river oasis at 26 N. The great river from beyond the map
+  (section 3's exception), its flood plain, sandstone escarpments with ramps. `nile_valley.md`.
+Build your own map with your own calls, in this order: `new_map`, `set_map` (description, climate),
+`plan_terrain`, `set_material_rules`, `set_water`, `set_bases`, `set_scatter`, `check`, `describe_map`,
+`water_report`, `preview`. Keep your calls as a recipe too: it lets you build the map again after a
+fix, and the user can rebuild it.

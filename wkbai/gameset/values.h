@@ -26,5 +26,9 @@ struct ValueDeterminer {
 
 ValueDeterminer *ReadValueDeterminer(::GSFileParser &gsf, const ::GameSet &gs);
 ValueDeterminer *ReadEquationNode(::GSFileParser &gsf, const ::GameSet &gs);
+// COULD_REACH's flood fill over the tiles a type can stand on: from tile (sx, sz) to within 4
+// tiles of (ex, ez); true beyond 40000 tiles seen. On the server only.
+struct GameObjBlueprint;
+bool CouldReachTiles(const GameObjBlueprint* type, int sx, int sz, int ex, int ez);
 
 //}

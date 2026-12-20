@@ -38,6 +38,8 @@ struct DiligentEnhancedTerrainRenderer : TerrainRenderer {
 	float extendedFarReach() const override { return extended ? far.reach : 0.0f; }
 	const FarTerrain* extendedFar() const override { return extended && farRingCount > 0 && far.reach > 0 ? &far : nullptr; }
 	const std::vector<ExtendedTree>* extendedTrees() const override { return extended ? &trees : nullptr; }
+	size_t farTreeCount() const override;
+	void setFarTreePictures(const FarTreePictures& pictures, const std::vector<float>& shares) override;
 
 	bool m_bumpOn = true;
 private:

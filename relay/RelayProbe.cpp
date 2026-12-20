@@ -7,6 +7,10 @@
 //   wkbai-relay-probe <port> <check>...    a relay with no key, connectionsPerAddress 64, maxMapMB 1,
 //                                          maxModMB 1, maxGameMB 2
 //   wkbai-relay-probe <port> full          a relay with no key and maxGames 1
+//   wkbai-relay-probe <port> gamesperaddress peersperaddress   a relay with no key and connectionsPerAddress 2
+//   wkbai-relay-probe <port> totalmemory   a relay with no key, connectionsPerAddress 64, maxTotalMB 3,
+//                                          maxMapMB 2, hostReturnSeconds 0
+//   wkbai-relay-probe <port> fuzz          a relay with no key, connectionsPerAddress 200, maxGames 4095
 //   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>   (by hand: Soak)
 // Each check prints "PROBE <check>: ok" or "PROBE <check>: FAILED <why>"; the exit code is the
 // number that failed.
@@ -21,6 +25,8 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -35,8 +41,18 @@ struct Client {
 	ENetPeer* peer = nullptr;
 	bool connected = false, gone = false;
 	std::deque<std::string> got;
+	// (one a check left in, as on its way out when it failed, gone with it: the packets that came
+	// for it later were written to the freed Client)
+	~Client();
 };
 std::map<ENetPeer*, Client*> g_clients;
+Client::~Client()
+{
+	if (peer) {
+		enet_peer_disconnect_now(peer, 0);
+		g_clients.erase(peer);
+	}
+}
 
 uint64_t Ms()
 {
@@ -335,6 +351,23 @@ std::string LogName()
 	Leave(s);
 	Leave(host);
 	return w.empty() ? "the spectator was not let in" : std::string();
+}
+
+// a host that sends its listing changed and its mods done ('z') with every packet: a few lines
+// in the log, not one each (the test counts the log's "LogFlood" lines)
+std::string LogFlood()
+{
+	Client host;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	for (int i = 0; i < 300; i++) {
+		Send(host, Head(TO_RELAY, 'i') + "{\"name\": \"LogFlood " + std::to_string(i) + "\"}");
+		Send(host, Head(TO_RELAY, 'z'));
+	}
+	Pump(500);
+	Leave(host);
+	return std::string();
 }
 
 // the game's start ('B') and turns from a host (each turn: its step, its commands)
@@ -842,6 +875,392 @@ std::string Restart()
 	return again.empty() ? std::string() : "the spectator told to join again was sent the new start";
 }
 
+// a spectator's chat line goes on to the others as UTF-8: a byte that begins no whole, shortest,
+// valid character as '?' (a surrogate, an overlong form, one cut short), a line of more than 200
+// bytes cut where a character begins. The relay passed the bytes on as they came, cut at 200
+// inside a character; the game's JSON (nlohmann's dump) throws on them
+std::string ChatUtf8()
+{
+	Client host, from, to;
+	const std::string game = Register(host, nlohmann::json::object());
+	if (game.empty())
+		return "the host was not registered";
+	if (Watch(from, game).empty() || Watch(to, game).empty())
+		return "the spectators were not let in";
+	const std::pair<std::string, std::string> lines[] = {
+		{ "x\xffy\xc3", "x?y?" },
+		{ std::string(199, 'a') + "\xc3\xbc", std::string(199, 'a') },
+		{ "\xed\xa0\x80z", "???z" },
+		{ "\xc0\xafq \xe2\x82\xac", "??q \xe2\x82\xac" },
+	};
+	for (const auto& line : lines)
+		Send(from, std::string(1, (char)SRV_TEST) + line.first + std::string(1, '\0'));
+	std::string why;
+	for (const auto& line : lines) {
+		// (not the relay's own notices, in brackets)
+		const std::string d = Await(to, [](const std::string& d) { return d.size() > 1 && (uint8_t)d[0] == CLI_TEST && d[1] != '('; });
+		const std::string got = d.empty() ? std::string("(none)") : std::string(d.c_str() + 1);
+		if (got != line.second && why.empty())
+			why = "\"" + got.substr(0, 20) + "\" (" + std::to_string(got.size()) + " bytes) where \"" + line.second.substr(0, 20) + "\" (" +
+				std::to_string(line.second.size()) + " bytes) was due";
+	}
+	Leave(to);
+	Leave(from);
+	Leave(host);
+	return why;
+}
+
+// games whose host left, still playing out what is held, count against the address that
+// registered them (a relay with connectionsPerAddress 2): a host that registered and left again
+// and again held every place on the relay. And what a host holds back as it leaves ('Q') is at
+// most its game's delay: here 3 s, not the 4000 s asked
+std::string GamesPerAddress()
+{
+	for (int i = 0; i < 2; i++) {
+		Client host;
+		nlohmann::json j;
+		j["delay"] = 3;
+		if (Register(host, j).empty())
+			return "game " + std::to_string(i + 1) + " was not registered";
+		Start(host);
+		std::string q = Head(TO_RELAY, 'Q');
+		PutU32(q, 4000000);
+		Send(host, q);
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(0));
+		Pump(200);
+		Leave(host);
+	}
+	Pump(300);
+	Client third;
+	std::string r;
+	const std::string id = Register(third, nlohmann::json::object(), &r);
+	Leave(third);
+	if (!id.empty())
+		return "a third game from the address was let in";
+	const std::string reason = r.size() > 2 ? std::string(r.c_str() + 2) : std::string();
+	if (reason != "Too many games from this address")
+		return "refused: \"" + reason + "\"";
+	const uint32_t retry = RetrySeconds(r);
+	if (retry < 2 || retry > 8)
+		return "try again in " + std::to_string(retry) + " s, not the delay's 3 s and a little";
+	Pump((int)retry * 1000 + 1000);
+	Client later;
+	if (Register(later, nlohmann::json::object(), &r).empty())
+		return "not let in " + std::to_string(retry) + " s later: \"" + (r.size() > 2 ? std::string(r.c_str() + 2) : std::string()) + "\"";
+	Leave(later);
+	return std::string();
+}
+
+// a packet of 4 MB from one not a host: let go within 1.5 s, as soon as ENet holds its first parts (ENet keeps
+// a packet whole from its first part: up to 64 MB a connection); the relay serves on
+std::string LargePacket()
+{
+	Client big;
+	if (!Connect(big))
+		return "no connection";
+	Send(big, Head(TO_RELAY, 'v') + std::string(4 << 20, 'x'));
+	for (int i = 0; i < 150 && !big.gone; i++)
+		Pump(10);
+	const bool dropped = big.gone;
+	Leave(big);
+	if (!dropped)
+		return "a spectator's 4 MB packet: still connected after 1.5 s (refused only once all of it came: 3 s later)";
+	Client s;
+	std::string why;
+	Watch(s, "nosuchgame", "Probe", &why);
+	Leave(s);
+	return why.find("No such game") == 0 ? std::string() : "after the large packet, a spectator got \"" + why + "\"";
+}
+
+// connections from one address in ENet itself (connectionsPerAddress 2 here: the relay takes 3,
+// refuses the 4th in its words, ENet takes 5): the 6th not connected; once they leave, one is
+std::string PeersPerAddress()
+{
+	Client c[6];
+	int connected = 0;
+	for (Client& one : c)
+		connected += Connect(one) ? 1 : 0;
+	const bool sixth = c[5].connected;
+	for (Client& one : c)
+		Leave(one);
+	if (sixth || connected != 5)
+		return std::to_string(connected) + " of 6 connections from one address connected, not 5";
+	Pump(1000);
+	Client later;
+	const bool again = Connect(later);
+	Leave(later);
+	return again ? std::string() : "no connection once the others left";
+}
+
+// all games together, maxTotalMB (3 here, maps 2): at 7/8 of it a new game is refused; a map
+// past it not kept (its spectator told the relay had no room); play past it ends the game that
+// keeps the most of its play (each game's limits alone were 38 GB at 50 games)
+std::string TotalMemory()
+{
+	Client a, b, c, s;
+	const std::string gameA = Register(a, nlohmann::json::object());
+	if (gameA.empty())
+		return "the first host was not registered";
+	MapOffer(a);
+	Send(a, MapPart(1000000));
+	Send(a, MapPart(1000000));
+	Pump(1500);
+	const std::string gameB = Register(b, nlohmann::json::object());
+	if (gameB.empty())
+		return "the second host was not registered (2 of 3 MB held)";
+	MapOffer(b);
+	Send(b, MapPart(1000000));
+	Pump(1500);
+	std::string r;
+	if (!Register(c, nlohmann::json::object(), &r).empty())
+		return "a third host was let in with 2.9 of 3 MB held";
+	Leave(c);
+	const std::string reason = r.size() > 2 ? std::string(r.c_str() + 2) : std::string();
+	if (reason != "The relay is full")
+		return "the third host refused: \"" + reason + "\"";
+	if (Watch(s, gameB).empty())
+		return "the spectator was not let in";
+	WantMap(s);
+	Pump(300);
+	Send(b, MapPart(1000000));
+	const std::string no = Await(s, IsRefusal, 5000);
+	Leave(s);
+	if (RefusalText(no).find("The relay had no room for the map") != 0)
+		return "the spectator of a map past 3 MB held: \"" + RefusalText(no) + "\"";
+	Pump(1500);
+	Start(a);
+	for (uint32_t step = 0; step < 30; step++)
+		Send(a, Head(CLI_LOCKSTEP, 'T') + Turn(step, 50000));
+	const std::string end = Await(a, Kind(TO_GUEST, 'r'), 5000);
+	Leave(a);
+	Leave(b);
+	if (end.size() < 3 || std::string(end.c_str() + 2).find("it holds 3 MB of all games") == std::string::npos)
+		return "the game whose play passed 3 MB held was not ended (\"" + (end.size() > 2 ? std::string(end.c_str() + 2) : std::string()) + "\")";
+	return std::string();
+}
+
+// ---- fuzz: hosts, spectators and strangers sending random packets, and packets near the real
+// ones with bytes changed, cut or added, for a while (WKB_FUZZ_SECONDS, 20; WKB_FUZZ_SEED, the
+// time); then a new host is let in and a spectator gets its turns. No passwords and no
+// "hostAgain": a lockout of the address would end the check, not show a fault.
+
+struct Fuzzer {
+	Client c;
+	enum { HOST, SPECTATOR, STRANGER } role = STRANGER;
+	std::string game;
+	uint32_t step = 0;
+};
+
+using Rng = std::mt19937_64;
+
+size_t Below(Rng& rng, size_t n) { return n ? (size_t)(rng() % n) : 0; }
+
+std::string RandomBytesOf(Rng& rng, size_t n)
+{
+	std::string s(n, '\0');
+	for (char& ch : s)
+		ch = (char)rng();
+	return s;
+}
+
+nlohmann::json RandomJson(Rng& rng, int depth)
+{
+	static const char* const KEYS[] = { "net", "game", "listing", "salt", "verifier", "maxSpectators", "delay", "mods", "hostKey", "protocol", "name",
+		"customOrder", "list", "index", "logic", "host", "map", "version", "players", "places", "running", "you", "fingerprint", "x" };
+	switch (Below(rng, depth > 3 ? 6 : 8)) {
+	case 0: return nullptr;
+	case 1: return (bool)(rng() & 1);
+	case 2: return (int64_t)rng() >> Below(rng, 64);
+	case 3: return (double)(int64_t)rng() / (double)(1 + Below(rng, 1000));
+	case 4: return std::string(PROTOCOL);
+	case 5: return RandomBytesOf(rng, Below(rng, 3)) + "abc";
+	case 6: {
+		nlohmann::json a = nlohmann::json::array();
+		for (size_t i = Below(rng, 4); i > 0; i--)
+			a.push_back(RandomJson(rng, depth + 1));
+		return a;
+	}
+	default: {
+		nlohmann::json o = nlohmann::json::object();
+		for (size_t i = Below(rng, 6); i > 0; i--)
+			o[KEYS[Below(rng, sizeof(KEYS) / sizeof(KEYS[0]))]] = RandomJson(rng, depth + 1);
+		return o;
+	}
+	}
+}
+
+// a packet near one a host or spectator sends (its kind and fields), or random bytes
+// (its strings may not be UTF-8: written as they are, not refused by dump)
+std::string Dump(const nlohmann::json& j) { return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::ignore); }
+
+std::string FuzzPacket(Rng& rng, Fuzzer& f)
+{
+	static const char RELAY_KINDS[] = "ogvpMkHSQxseimfzlnqcw";
+	static const char LOCKSTEP_KINDS[] = "FBKTWDXACR";
+	std::string p;
+	switch (Below(rng, 10)) {
+	case 0:
+		return RandomBytesOf(rng, Below(rng, 64));
+	case 1: case 2: { // the relay's own
+		const char kind = RELAY_KINDS[Below(rng, sizeof(RELAY_KINDS) - 1)];
+		p = Head(TO_RELAY, kind);
+		if (kind == 'g')
+			p += std::string(PROOF_BYTES, '\0');
+		if (kind == 'H' || kind == 'S' || kind == 'Q' || kind == 'f')
+			for (int i = 0; i < 3; i++)
+				PutU32(p, Below(rng, 3) ? f.step + (uint32_t)Below(rng, 4) : (uint32_t)rng());
+		if (kind == 'e' || kind == 'm')
+			p.push_back((char)(Below(rng, 2) ? CLI_MAP_OFFER : rng()));
+		if (kind == 'f')
+			p += "mods/x" + std::string(Below(rng, 2) ? "/../../y" : "") + std::string(1, '\0');
+		if (Below(rng, 2))
+			p += Dump(RandomJson(rng, 0));
+		else
+			p += RandomBytesOf(rng, Below(rng, kind == 'm' || kind == 'f' ? 5000 : 80));
+		break;
+	}
+	case 3: case 4: case 5: { // the game's lockstep packets
+		const char kind = LOCKSTEP_KINDS[Below(rng, sizeof(LOCKSTEP_KINDS) - 1)];
+		p = Head(Below(rng, 4) ? CLI_LOCKSTEP : SRV_LOCKSTEP, kind);
+		if (kind == 'T' || kind == 'K') {
+			for (size_t i = 1 + Below(rng, 3); i > 0; i--) {
+				const uint32_t step = Below(rng, 4) ? f.step++ : (uint32_t)rng();
+				p += Turn(step, Below(rng, 3) ? 0 : Below(rng, 300));
+			}
+		}
+		else if (kind == 'B' || kind == 'F')
+			p += Below(rng, 2) ? Dump(RandomJson(rng, 0)) : std::string("{\"you\": 1}");
+		else
+			p += RandomBytesOf(rng, Below(rng, 40));
+		break;
+	}
+	case 6: // the map's state, a chat line
+		p = Below(rng, 2) ? std::string(1, (char)SRV_MAP_STATE) + std::string(1, (char)Below(rng, 5)) : std::string(1, (char)SRV_TEST) + RandomBytesOf(rng, Below(rng, 300));
+		break;
+	default: // a hello or registration of random JSON
+		p = Below(rng, 2) ? Head(TO_RELAY, 'v') + Dump(RandomJson(rng, 0)) : Head(TO_RELAY, 'g') + std::string(PROOF_BYTES, '\0') + Dump(RandomJson(rng, 0));
+		break;
+	}
+	// changed: a byte, cut short, more after
+	switch (Below(rng, 6)) {
+	case 0: if (!p.empty()) p[Below(rng, p.size())] = (char)rng(); break;
+	case 1: p.resize(Below(rng, p.size() + 1)); break;
+	case 2: p += RandomBytesOf(rng, Below(rng, 16)); break;
+	}
+	return p;
+}
+
+// connects and says hello as its role, without waiting for the answer
+void FuzzJoin(Rng& rng, Fuzzer& f, const std::vector<std::string>& games)
+{
+	f.c = Client();
+	f.c.peer = enet_host_connect(g_host, &g_relay, 2, 0);
+	if (!f.c.peer)
+		return;
+	g_clients[f.c.peer] = &f.c;
+	f.step = 0;
+	for (int i = 0; i < 100 && !f.c.connected && !f.c.gone; i++)
+		Pump(5);
+	if (f.role == Fuzzer::HOST)
+		Send(f.c, Head(TO_RELAY, 'o') + PROTOCOL);
+	else if (f.role == Fuzzer::SPECTATOR && !games.empty()) {
+		nlohmann::json j;
+		j["game"] = games[Below(rng, games.size())];
+		j["protocol"] = PROTOCOL;
+		j["name"] = "Fuzz";
+		Send(f.c, Head(TO_RELAY, 'v') + j.dump());
+	}
+}
+
+// what the relay sent: a host answers its challenge and starts, a spectator answers its own
+void FuzzRead(Rng& rng, Fuzzer& f, std::vector<std::string>& games)
+{
+	while (!f.c.got.empty()) {
+		const std::string d = std::move(f.c.got.front());
+		f.c.got.pop_front();
+		if (f.role == Fuzzer::HOST && Kind(TO_GUEST, 'c')(d)) {
+			nlohmann::json j = Below(rng, 4) ? nlohmann::json::object() : RandomJson(rng, 1);
+			if (!j.is_object())
+				j = nlohmann::json::object();
+			j.erase("salt");
+			j.erase("verifier");
+			Send(f.c, Head(TO_RELAY, 'g') + std::string(PROOF_BYTES, '\0') + Dump(j));
+		}
+		else if (f.role == Fuzzer::HOST && Kind(TO_GUEST, 'w')(d)) {
+			const nlohmann::json w = nlohmann::json::parse(d.substr(2), nullptr, false);
+			if (w.is_object() && w.contains("game") && w["game"].is_string())
+				games.push_back(w["game"].get<std::string>());
+			MapOffer(f.c);
+			Start(f.c);
+		}
+		else if (f.role == Fuzzer::SPECTATOR && Kind(TO_GUEST, 'c')(d))
+			Send(f.c, Head(TO_RELAY, 'p') + std::string(PROOF_BYTES, '\0'));
+		else if (f.role == Fuzzer::SPECTATOR && Kind(TO_GUEST, 'w')(d))
+			WantMap(f.c);
+	}
+}
+
+std::string Fuzz()
+{
+	const char* seedText = getenv("WKB_FUZZ_SEED");
+	const char* secondsText = getenv("WKB_FUZZ_SECONDS");
+	const uint64_t seed = seedText ? strtoull(seedText, nullptr, 10) : Ms();
+	const int seconds = secondsText && atoi(secondsText) > 0 ? atoi(secondsText) : 20;
+	printf("PROBE fuzz: seed %llu, %d s (WKB_FUZZ_SEED, WKB_FUZZ_SECONDS)\n", (unsigned long long)seed, seconds);
+	Rng rng(seed);
+	std::vector<std::unique_ptr<Fuzzer>> fuzzers;
+	std::vector<std::string> games;
+	for (int i = 0; i < 30; i++) {
+		fuzzers.push_back(std::make_unique<Fuzzer>());
+		fuzzers.back()->role = i < 6 ? Fuzzer::HOST : i < 24 ? Fuzzer::SPECTATOR : Fuzzer::STRANGER;
+	}
+	for (auto& f : fuzzers)
+		FuzzJoin(rng, *f, games);
+	size_t sent = 0, rejoined = 0;
+	const uint64_t until = Ms() + (uint64_t)seconds * 1000;
+	while (Ms() < until) {
+		for (auto& f : fuzzers) {
+			FuzzRead(rng, *f, games);
+			if (f->c.gone || !f->c.peer || Below(rng, 2000) == 0) {
+				// (gone, or leaves now and then: in a different role)
+				Leave(f->c);
+				f->role = (decltype(f->role))Below(rng, 3);
+				FuzzJoin(rng, *f, games);
+				rejoined++;
+				continue;
+			}
+			if (Below(rng, 4) == 0) {
+				Send(f->c, FuzzPacket(rng, *f));
+				sent++;
+			}
+		}
+		if (games.size() > 64)
+			games.erase(games.begin(), games.begin() + 32);
+		Pump(1);
+	}
+	for (auto& f : fuzzers)
+		Leave(f->c);
+	printf("PROBE fuzz: %zu packets, %zu games, %zu came back in another role\n", sent, games.size(), rejoined);
+	Pump(1000);
+	// the relay after it: a new host's game, watched
+	Client host, spectator;
+	const std::string id = Register(host, nlohmann::json::object());
+	if (id.empty())
+		return "a host was not let in after the fuzz";
+	Start(host);
+	for (uint32_t step = 0; step < 10; step++)
+		Send(host, Head(CLI_LOCKSTEP, 'T') + Turn(step, step % 3 ? 0 : 20));
+	const std::string w = Watch(spectator, id);
+	size_t count = 0;
+	std::string why;
+	const bool turns = !w.empty() && !IsRefusal(w) && ReadTurns(spectator, 9, count, why);
+	Leave(spectator);
+	Leave(host);
+	if (w.empty() || IsRefusal(w))
+		return "a spectator was not let in after the fuzz" + (IsRefusal(w) ? ": " + RefusalText(w) : std::string());
+	return turns ? std::string() : "the spectator's turns after the fuzz: " + why;
+}
+
 // ---- soak: many games at once, by hand (not a check: minutes long)
 //   wkbai-relay-probe <port> soak <games> <spectators a game> <seconds>
 // A relay with no key and connectionsPerAddress, maxSpectators high enough. Each host sends a turn
@@ -1020,7 +1439,7 @@ int main(int argc, char** argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if (argc < 3) {
-		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof)\n");
+		fprintf(stderr, "wkbai-relay-probe <port> <check>... (badhello maplate maptoolarge modsonce limits logname turns gametoolarge deepjson lognet tinyextras offerkept mapagain full idinuse chatflood badmods stopped restart rematchproof chatutf8 largepacket logflood fuzz gamesperaddress peersperaddress totalmemory)\n");
 		return 100;
 	}
 	if (enet_initialize() != 0 || !CryptoInit()) {
@@ -1050,12 +1469,20 @@ int main(int argc, char** argv)
 		{ "badhello", BadHello }, { "maplate", MapLate }, { "maptoolarge", MapTooLarge }, { "modsonce", ModsOnce },
 		{ "limits", Limits }, { "logname", LogName }, { "turns", TurnsKept }, { "gametoolarge", GameTooLarge },
 		{ "deepjson", DeepJson }, { "lognet", LogNet }, { "tinyextras", TinyExtras }, { "offerkept", OfferKept }, { "mapagain", MapAgain }, { "full", Full },
-		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof },
+		{ "idinuse", IdInUse }, { "chatflood", ChatFlood }, { "badmods", BadMods }, { "stopped", Stopped }, { "restart", Restart }, { "rematchproof", RematchProof }, { "chatutf8", ChatUtf8 },
+		{ "fuzz", Fuzz }, { "gamesperaddress", GamesPerAddress }, { "totalmemory", TotalMemory }, { "largepacket", LargePacket }, { "logflood", LogFlood },
+		{ "peersperaddress", PeersPerAddress },
 	};
 	int failed = 0;
 	for (int i = 2; i < argc; i++) {
 		const auto it = CHECKS.find(argv[i]);
-		const std::string why = it == CHECKS.end() ? std::string("no such check") : it->second();
+		std::string why;
+		try {
+			why = it == CHECKS.end() ? std::string("no such check") : it->second();
+		}
+		catch (const std::exception& e) {
+			why = std::string("the probe threw: ") + e.what();
+		}
 		printf("PROBE %s: %s\n", argv[i], why.empty() ? "ok" : ("FAILED " + why).c_str());
 		failed += !why.empty();
 	}
