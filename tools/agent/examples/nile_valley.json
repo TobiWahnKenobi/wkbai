@@ -1,0 +1,674 @@
+{
+ "name": "2 Player Nile Valley (example)",
+ "about": "The one deliberate exception to 'every stream from a spring': a great river from beyond the map through a desert, with a Nile-like annual flood. It needs a dry climate (desert or steppe: about 15-35 degrees from the equator with desert ground, or a dry interior to 45), a river (not open sea) crossing the map's edge, more than 2% of the map under river water, and far-land river hints where it comes in and leaves. The climate then derives as 'river oasis' (describe_map's climate.derived); it is stored explicitly here too. See nile_valley.md.",
+ "calls": [
+  [
+   "new_map",
+   {
+    "name": "{map}",
+    "playable": [
+     256,
+     256
+    ],
+    "edge": 30,
+    "replace": true,
+    "seed": 2601,
+    "players": [
+     {
+      "name": "West bank",
+      "colour": 1,
+      "start": [
+       300,
+       640
+      ]
+     },
+     {
+      "name": "East bank",
+      "colour": 2,
+      "start": [
+       980,
+       640
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "set_map",
+   {
+    "map": "{map}",
+    "patch": {
+     "description": "Two kingdoms facing each other across a great river in the desert. The river comes from far beyond the southern edge and leaves to the north; every summer it rises over its green floodplain and leaves the fields fertile. Sandstone escarpments close the valley to east and west.",
+     "environment": {
+      "latitude": 26,
+      "climate": "river oasis"
+     },
+     "references": [
+      {
+       "kind": "description",
+       "source": "wkbai's map-authoring examples",
+       "licence": "GPL-3 (as wkbai)",
+       "text": "A 2 player desert river valley with a Nile-like flood."
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "plan_terrain",
+   {
+    "map": "{map}",
+    "terrain": {
+     "base": 34,
+     "seaLevel": 0,
+     "noise": {
+      "amplitude": 5,
+      "scale": 380,
+      "octaves": 5,
+      "ridged": 0.1,
+      "warp": 0.4
+     },
+     "erosion": {
+      "hydraulic": 0.6,
+      "thermal": 1.0
+     }
+    },
+    "features": [
+     {
+      "id": "valley",
+      "kind": "valley",
+      "line": [
+       [
+        640,
+        -140
+       ],
+       [
+        610,
+        300
+       ],
+       [
+        670,
+        700
+       ],
+       [
+        630,
+        1100
+       ],
+       [
+        650,
+        1420
+       ]
+      ],
+      "width": 620,
+      "floorHeight": [
+       24,
+       20
+      ],
+      "floor": 0.75,
+      "irregularity": 0.6
+     },
+     {
+      "id": "nile",
+      "kind": "river",
+      "line": [
+       [
+        640,
+        -140
+       ],
+       [
+        612,
+        120
+       ],
+       [
+        606,
+        300
+       ],
+       [
+        628,
+        480
+       ],
+       [
+        668,
+        680
+       ],
+       [
+        672,
+        860
+       ],
+       [
+        646,
+        1040
+       ],
+       [
+        628,
+        1200
+       ],
+       [
+        650,
+        1420
+       ]
+      ],
+      "width": 46,
+      "depth": 4.5,
+      "waterDepth": 2.8,
+      "meander": 0.25,
+      "water": true,
+      "speed": 0.7,
+      "bars": 0.7,
+      "followLand": 30,
+      "bankDeg": 25,
+      "fords": 2
+     },
+     {
+      "id": "west-escarpment",
+      "kind": "plateau",
+      "at": [
+       [
+        -150,
+        -150
+       ],
+       [
+        230,
+        -150
+       ],
+       [
+        210,
+        500
+       ],
+       [
+        250,
+        1000
+       ],
+       [
+        220,
+        1430
+       ],
+       [
+        -150,
+        1430
+       ]
+      ],
+      "height": 52,
+      "cliffs": 0.85,
+      "ramps": 2,
+      "rampsAt": [
+       [
+        250,
+        300
+       ],
+       [
+        255,
+        1050
+       ]
+      ],
+      "rampWidth": 30,
+      "irregularity": 0.8
+     },
+     {
+      "id": "east-escarpment",
+      "kind": "plateau",
+      "at": [
+       [
+        1060,
+        -150
+       ],
+       [
+        1430,
+        -150
+       ],
+       [
+        1430,
+        1430
+       ],
+       [
+        1040,
+        1430
+       ],
+       [
+        1080,
+        900
+       ],
+       [
+        1040,
+        420
+       ]
+      ],
+      "height": 55,
+      "cliffs": 0.85,
+      "ramps": 2,
+      "rampsAt": [
+       [
+        1030,
+        250
+       ],
+       [
+        1045,
+        1150
+       ]
+      ],
+      "rampWidth": 30,
+      "irregularity": 0.8
+     },
+     {
+      "id": "west-base",
+      "kind": "flat",
+      "at": [
+       300,
+       640
+      ],
+      "radius": 100
+     },
+     {
+      "id": "east-base",
+      "kind": "flat",
+      "at": [
+       980,
+       640
+      ],
+      "radius": 100
+     }
+    ]
+   }
+  ],
+  [
+   "set_material_rules",
+   {
+    "map": "{map}",
+    "preset": "dry",
+    "rulesMode": "before",
+    "rules": [
+     {
+      "id": "base fields",
+      "material": "grass",
+      "slope": [
+       null,
+       10
+      ],
+      "water": false,
+      "area": [
+       {
+        "circle": {
+         "at": [
+          300,
+          640
+         ],
+         "radius": 190
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          980,
+          640
+         ],
+         "radius": 190
+        }
+       }
+      ],
+      "areaJitter": 30
+     },
+     {
+      "id": "flood plain fields",
+      "material": "farmland",
+      "river": [
+       1.2,
+       5
+      ],
+      "slope": [
+       null,
+       6
+      ],
+      "water": false,
+      "noise": [
+       0.45,
+       null
+      ],
+      "noiseScale": 160,
+      "areaJitter": 40
+     },
+     {
+      "id": "flood plain grass",
+      "material": "grass",
+      "river": [
+       1.0,
+       7
+      ],
+      "slope": [
+       null,
+       10
+      ],
+      "water": false
+     },
+     {
+      "id": "river banks",
+      "material": "meadow",
+      "river": [
+       0.9,
+       1.3
+      ],
+      "water": false
+     },
+     {
+      "id": "escarpment faces",
+      "material": "sandstone",
+      "slope": [
+       32,
+       null
+      ]
+     },
+     {
+      "id": "desert",
+      "material": "sand",
+      "river": [
+       9,
+       null
+      ],
+      "slope": [
+       null,
+       12
+      ],
+      "noise": [
+       0.35,
+       null
+      ],
+      "noiseScale": 260
+     }
+    ]
+   }
+  ],
+  [
+   "set_water",
+   {
+    "map": "{map}",
+    "farland": [
+     {
+      "kind": "river",
+      "toward": "south",
+      "spread": 50,
+      "at": [
+       640,
+       -150
+      ]
+     },
+     {
+      "kind": "river",
+      "toward": "north",
+      "spread": 50,
+      "at": [
+       650,
+       1430
+      ]
+     },
+     {
+      "kind": "land",
+      "toward": "west",
+      "spread": 120
+     },
+     {
+      "kind": "land",
+      "toward": "east",
+      "spread": 120
+     }
+    ]
+   }
+  ],
+  [
+   "set_bases",
+   {
+    "map": "{map}",
+    "players": [
+     {
+      "index": 0,
+      "peasants": 6,
+      "start": [
+       300,
+       640
+      ]
+     },
+     {
+      "index": 1,
+      "peasants": 6,
+      "start": [
+       980,
+       640
+      ]
+     }
+    ],
+    "bases": {
+     "searchM": 60,
+     "fairnessRadiusM": 200
+    }
+   }
+  ],
+  [
+   "set_scatter",
+   {
+    "map": "{map}",
+    "rules": [
+     {
+      "id": "base gold",
+      "near": "bases",
+      "objects": [
+       "Gold Deposit Medium"
+      ],
+      "groups": 1,
+      "size": 3,
+      "distance": [
+       80,
+       140
+      ]
+     },
+     {
+      "id": "base stone",
+      "near": "bases",
+      "objects": [
+       "Rock Outcrop Medium"
+      ],
+      "groups": 1,
+      "size": 3,
+      "distance": [
+       80,
+       140
+      ]
+     },
+     {
+      "id": "base wood",
+      "near": "bases",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02",
+         "Oak03"
+        ]
+       ]
+      ],
+      "groups": 2,
+      "size": 24,
+      "spread": 16,
+      "distance": [
+       90,
+       170
+      ],
+      "fair": true
+     },
+     {
+      "id": "escarpment gold",
+      "objects": [
+       "Gold Deposit Big",
+       "Gold Deposit Medium"
+      ],
+      "count": 6,
+      "size": 3,
+      "spread": 10,
+      "maxSlopeDeg": 20,
+      "area": [
+       {
+        "rect": [
+         -100,
+         -100,
+         240,
+         1380
+        ]
+       },
+       {
+        "rect": [
+         1040,
+         -100,
+         1380,
+         1380
+        ]
+       }
+      ],
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          300,
+          640
+         ],
+         "radius": 260
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          980,
+          640
+         ],
+         "radius": 260
+        }
+       }
+      ]
+     },
+     {
+      "id": "escarpment stone",
+      "objects": [
+       "Rock Outcrop Big",
+       "Rock Outcrop Medium"
+      ],
+      "count": 6,
+      "size": 3,
+      "spread": 10,
+      "maxSlopeDeg": 20,
+      "area": [
+       {
+        "rect": [
+         -100,
+         -100,
+         240,
+         1380
+        ]
+       },
+       {
+        "rect": [
+         1040,
+         -100,
+         1380,
+         1380
+        ]
+       }
+      ],
+      "notArea": [
+       {
+        "circle": {
+         "at": [
+          300,
+          640
+         ],
+         "radius": 260
+        }
+       },
+       {
+        "circle": {
+         "at": [
+          980,
+          640
+         ],
+         "radius": 260
+        }
+       }
+      ]
+     },
+     {
+      "id": "river palms",
+      "objects": [
+       [
+        "Deciduous Tree",
+        [
+         "Oak01",
+         "Oak02"
+        ]
+       ]
+      ],
+      "habitat": {
+       "cover": 0.12,
+       "clearings": 0.4
+      },
+      "density": 60,
+      "spacing": 6,
+      "clump": 0.4,
+      "awayFromBases": 260,
+      "maxPerKm2": 900,
+      "area": {
+       "rect": [
+        300,
+        -100,
+        1000,
+        1380
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  [
+   "check",
+   {
+    "map": "{map}",
+    "severity": "info",
+    "picture": true,
+    "limit": 60
+   }
+  ],
+  [
+   "describe_map",
+   {
+    "map": "{map}"
+   }
+  ],
+  [
+   "water_report",
+   {
+    "map": "{map}"
+   }
+  ],
+  [
+   "preview",
+   {
+    "map": "{map}",
+    "pictures": [
+     "relief",
+     "passability",
+     "water",
+     "problems"
+    ],
+    "shots": true,
+    "settings": {
+     "tiltShift": 0
+    },
+    "environment": [
+     [
+      "season",
+      1.5
+     ],
+     [
+      "hour",
+      10
+     ]
+    ]
+   }
+  ]
+ ]
+}

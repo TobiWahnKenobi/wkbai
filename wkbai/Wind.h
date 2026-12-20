@@ -66,6 +66,7 @@ struct WindClimate {
 	float from = 250.0f, windiness = 1.0f;
 	float veer = 0.0f, gust = 1.0f, gustiness = 1.0f;
 	float scriptFrom = -1.0f, scriptSpeed = -1.0f; // (below 0: none)
+	float spellFrom = -1.0f; // (the spell's draw from the climate's wind rose; below 0: none, from and a spread then)
 };
 WindState WindTarget(const EnvironmentSettings& s, int weather, float time, const WindClimate* climate = nullptr);
 // the gusts: the speed's factor at a time (seconds, any clock), 1 on average; smooth, from about

@@ -344,6 +344,9 @@ struct EnvironmentView {
 	// morning) and the wet ground: the light shafts of the sun and the moon are stronger in moist
 	// air (1 without the seasons' weather: the plain strength)
 	float humidity = 0.5f;
+	// how much moister or drier the air is than its weather's usual (about -0.3..0.3): the clouds
+	// within their weather's range, thicker and denser, lower and more of them in moist air
+	float humidityShift = 0.0f;
 	// the game's sky without the seasons (EnvironmentSettings::skyWeather, its cover 0..1): -1
 	// outside a game (the menus, the editor, a game from before): the lighting options' clouds
 	int skyWeather = -1;
