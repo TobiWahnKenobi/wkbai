@@ -169,6 +169,16 @@ namespace {
 		list.push_back(slider("filmGrain", "picture", "Film grain", rs.filmGrain, 0.0f, 1.0f));
 		list.push_back(slider("lightShaftStrength", "picture", "Light shafts", rs.lightShaftStrength, 0.0f, 4.0f));
 		{
+			// the tuning above back to neutral, the HDR switches below kept (the page's Default puts
+			// those back too); Cancel still undoes it
+			MenuOption o;
+			o.id = "resetPicture"; o.page = "picture"; o.label = "Reset picture";
+			o.type = MenuOption::BUTTON;
+			o.get = []() { return 0.0f; };
+			o.set = [&rs](float v) { if (v != 0) rs.resetPicture(); };
+			list.push_back(o);
+		}
+		{
 			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
 			// once at the end (the targets' formats: a restart)
 			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
@@ -855,7 +865,7 @@ void ResetMenuPage(const std::string& page)
 	const RenderSettings current = g_renderSettings;
 	g_renderSettings = RenderSettings();
 	for (const MenuOption& o : GetMenuOptions())
-		if (o.page == page && o.get && o.set && o.type != MenuOption::TEXT)
+		if (o.page == page && o.get && o.set && o.type != MenuOption::TEXT && o.type != MenuOption::BUTTON)
 			defaults.emplace_back(&o, o.get());
 	g_renderSettings = current;
 	for (const auto& [o, v] : defaults)

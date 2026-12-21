@@ -1124,7 +1124,7 @@ struct FrontEnd::Impl {
 				sol::table t = lua.create_table();
 				t["id"] = o.id;
 				t["label"] = o.label;
-				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : "choice";
+				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : o.type == MenuOption::BUTTON ? "button" : "choice";
 				t["hint"] = o.hint;
 				t["maxLength"] = o.maxLength;
 				t["secret"] = o.secret;
