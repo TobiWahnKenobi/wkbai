@@ -1,6 +1,6 @@
 ---
 title: Picture
-ids: [ui/frontend/options/picture, option/exposure#exposure, option/brightness#brightness, option/contrast#contrast, option/saturation#saturation, option/hdrLook#hdr-look, option/vibrance#vibrance, option/filmicContrast#filmic-contrast, option/eyeAdaptation#eye-adaptation, option/lookTemperature#colour-temperature-and-tint, option/lookTint#colour-temperature-and-tint, option/lookShadows#shadows-midtones-and-highlights, option/lookMidtones#shadows-midtones-and-highlights, option/lookHighlights#shadows-midtones-and-highlights, option/vignette#vignette, option/filmGrain#film-grain, option/lightShaftStrength#light-shafts, option/hdrPipeline#hdr-pipeline, option/linearLighting#linear-lighting, option/hdrOutput#hdr-output-hdr10, option/paperWhite#hdr-paper-white-and-hdr-peak, option/hdrPeak#hdr-paper-white-and-hdr-peak]
+ids: [ui/frontend/options/picture, option/exposure#exposure, option/brightness#brightness, option/contrast#contrast, option/saturation#saturation, option/hdrLook#hdr-look, option/vibrance#vibrance, option/filmicContrast#filmic-contrast, option/eyeAdaptation#eye-adaptation, option/lookTemperature#colour-temperature-and-tint, option/lookTint#colour-temperature-and-tint, option/lookShadows#shadows-midtones-and-highlights, option/lookMidtones#shadows-midtones-and-highlights, option/lookHighlights#shadows-midtones-and-highlights, option/vignette#vignette, option/filmGrain#film-grain, option/lightShaftStrength#light-shafts, option/resetPicture#reset-picture, option/hdrPipeline#hdr-pipeline, option/linearLighting#linear-lighting, option/hdrOutput#hdr-output-hdr10, option/paperWhite#hdr-paper-white-and-hdr-peak, option/hdrPeak#hdr-paper-white-and-hdr-peak]
 order: 70
 ---
 
@@ -61,6 +61,10 @@ A fine grain moving over the picture, most in its middle tones, as on film: 0 (n
 ## Light shafts
 
 How bright the shafts of sunlight between the cloud shadows are, with [Clouds](sky-weather.md#clouds) at Light shafts or Volumetric: 0 (none) to 4, default 1.
+
+## Reset picture
+
+Puts the picture's tuning back to its defaults: Exposure, Brightness, Contrast, Saturation, Vibrance, Filmic contrast, Colour temperature and tint, Shadows, midtones and highlights, Vignette, Film grain and Light shafts, and the [Bloom threshold and intensity](effects.md#bloom-threshold). The switches (HDR look, Eye adaptation, HDR pipeline, Linear lighting, HDR output) stay as they are; the page's [Default](../index.md#default) button puts those back too. Cancel undoes it, as any change.
 
 ## HDR pipeline
 
