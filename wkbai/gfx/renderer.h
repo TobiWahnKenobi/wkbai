@@ -127,6 +127,9 @@ struct IRenderer
 
 	// Particles
 	virtual void BeginParticles() {}
+	// (with the alpha blend) light added to what is behind, unfogged: a lightning bolt; off again
+	// after it. Without it (the other renderers), blended as usual
+	virtual void SetAdditiveBlend(bool on) {}
 	virtual void SetLineTopology() {}
 	virtual void SetTriangleTopology() {}
 

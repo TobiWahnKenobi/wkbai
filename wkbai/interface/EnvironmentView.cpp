@@ -406,7 +406,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	const bool physicalSky = g_renderSettings.skyModel >= 1 && g_renderSettings.sky && g_renderSettings.dynamicClouds >= 3;
 	const float gradeT = std::clamp((v.sun.sunTrue.y + 0.14f) / 0.16f, 0.0f, 1.0f);
 	const float gradeLight = physicalSky ? gradeT * gradeT * (3.0f - 2.0f * gradeT) : v.sun.daylight;
-	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 1.2f * v.lightningFlash);
+	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 0.6f * v.lightningFlash); // (less than the bolt: DrawWeather)
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// the land's look by the season, the rivers in floods, the frozen falls: slow changes (a few
@@ -840,7 +840,11 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		// in a faint glow, wider near the top. Most strikes fork: a few branches off the channel,
 		// reaching down and out and ending in the air, thinner and fainter, some forking again.
 		// All from the strike's seed, so a bolt keeps its shape while it flickers.
-		const float flash = std::min(1.0f, v.lightningFlash * 1.5f);
+		// (at full strength through the flicker's dips, until the flash fades)
+		const float flash = std::min(1.0f, v.lightningFlash * 3.0f);
+		// light added to the scene, unfogged (SetAdditiveBlend): the brightest thing in the sky
+		batch->flush();
+		gfx->SetAdditiveBlend(true);
 		const Vector3 ground = v.lightningPos;
 		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
 		uint32_t next = g_boltSeed * 2654435761u + 17u;
@@ -922,6 +926,8 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		const bool forks = rnd() > 0.25f;
 		const Vector3 start(ground.x + (rnd() - 0.5f) * 40.0f, top, ground.z + (rnd() - 0.5f) * 40.0f);
 		channel(start, ground, 1.8f, 0.9f, 1.0f, forks ? 0 : 2);
+		batch->flush();
+		gfx->SetAdditiveBlend(false);
 	}
 	batch->flush();
 }

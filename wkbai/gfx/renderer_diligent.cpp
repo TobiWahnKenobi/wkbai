@@ -657,7 +657,8 @@ struct DiligentRenderer : DiligentGfx
 		DepthKind depth = DEPTH_DEFAULT;
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
-		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8); }
+		bool additive = false; // (SetAdditiveBlend)
+		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (additive << 12); }
 	};
 
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
@@ -890,7 +891,7 @@ struct DiligentRenderer : DiligentGfx
 		auto& rt = gp.BlendDesc.RenderTargets[0];
 		rt.BlendEnable = st.alphaBlend;
 		rt.SrcBlend = BLEND_FACTOR_SRC_ALPHA;
-		rt.DestBlend = BLEND_FACTOR_INV_SRC_ALPHA;
+		rt.DestBlend = st.additive ? BLEND_FACTOR_ONE : BLEND_FACTOR_INV_SRC_ALPHA;
 		rt.BlendOp = BLEND_OPERATION_ADD;
 		rt.SrcBlendAlpha = BLEND_FACTOR_SRC_ALPHA;
 		rt.DestBlendAlpha = BLEND_FACTOR_INV_SRC_ALPHA;
@@ -2238,6 +2239,12 @@ struct DiligentRenderer : DiligentGfx
 	{
 		state.vs = VS_PLAIN;
 		fogEnabled = false;
+	}
+
+	void SetAdditiveBlend(bool on) override
+	{
+		state.additive = on;
+		state.vs = !on && fogEnabled ? VS_FOG : VS_PLAIN;
 	}
 
 	void EnableAlphaTest() override { state.ps = PS_ALPHATEST; }
