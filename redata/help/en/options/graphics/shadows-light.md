@@ -1,6 +1,6 @@
 ---
 title: Shadows and light
-ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/treeGroundShadows#tree-ground-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/nightLightDistance#night-light-distance, option/airFog#weather-haze-air-fog, option/ssao#ambient-occlusion, option/fireQuality#fire]
+ids: [ui/frontend/options/lighting, option/buildingShadows#building-shadows, option/staticShadows#building-shadows, option/staticShadowLight#light-in-building-shadows, option/wallShadows#wall-shadows, option/shadowResolution#building-shadow-detail, option/characterShadows#character-shadows, option/realCharacterShadows#real-character-shadows, option/rtShadows#ray-traced-shadows, option/contactShadows#contact-shadows, option/treeGroundShadows#tree-ground-shadows, option/fireLights#light-from-fires, option/skyGI#light-from-the-sky, option/dynamicGI#bounced-light-dynamic-gi, option/dynamicGIStrength#bounced-light-strength, option/emissiveLightStrength#window-light-strength-ultra, option/nightLightDistance#night-light-distance, option/airFog#weather-haze-air-fog, option/ssao#ambient-occlusion, option/fireQuality#fire, option/ssaoStrength#ambient-occlusion-strength]
 order: 30
 ---
 
@@ -104,5 +104,9 @@ On (the default): the haze in the distance follows the weather. Dry, clear air a
 ## Ambient occlusion
 
 On (the default): corners, the ground under buildings and the spaces between things are a little darker, as they are in real light. **Cost:** small.
+
+## Ambient occlusion strength
+
+With Ambient occlusion on: how much darker those places get, 0 (not at all) to 1, default 0.7. How far it reaches is set in the [settings file](../config-file.md#ssaoradius).
 
 > wkbai: the original has the building shadows (at Original detail, without walls), the round unit shadows and its own simple lighting. The rest of this page is wkbai's own.
