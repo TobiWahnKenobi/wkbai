@@ -171,14 +171,72 @@ namespace {
 		}
 		return true;
 	}
+
+	bool NumberPair(const json& v) { return v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number(); }
+
+	// what the campaign screen reads as tables and numbers (FrontEndUI.lua): "" or what is wrong
+	std::string CheckShapes(const json& c)
+	{
+		for (const char* key : { "map", "brief", "generals" })
+			if (c.contains(key) && !c[key].is_object())
+				return std::string("\"") + key + "\" is not an object";
+		if (c.contains("map")) {
+			const json& m = c["map"];
+			if (m.contains("image") && !m["image"].is_string())
+				return "\"map.image\" is not a file name";
+			if (m.contains("size") && !(NumberPair(m["size"]) && m["size"][0] > 0 && m["size"][1] > 0))
+				return "\"map.size\" is not [width, height]";
+		}
+		if (c.contains("start") && c["start"].is_object())
+			for (const char* key : { "defaults", "items" }) {
+				if (!c["start"].contains(key))
+					continue;
+				const json& values = c["start"][key];
+				if (!values.is_object() || !std::all_of(values.begin(), values.end(), [](const json& v) { return v.is_number(); }))
+					return std::string("\"start.") + key + "\" is not an object of numbers";
+			}
+		for (const json& n : c["nodes"]) {
+			const std::string of = " of node \"" + n["id"].get<std::string>() + "\"";
+			if (n.contains("region")) {
+				const json& r = n["region"];
+				if (!r.is_object() || (r.contains("image") && !r["image"].is_string()) || (r.contains("at") && !NumberPair(r["at"])))
+					return "\"region\"" + of + " is not { \"image\", \"at\": [x, y] }";
+			}
+			if (n.contains("label") && !NumberPair(n["label"]))
+				return "\"label\"" + of + " is not [x, y]";
+		}
+		return "";
+	}
+
+	std::string CheckFields(json& c);
 }
 
 namespace Campaigns {
 
 std::string Check(json& c)
 {
+	// a value of another type than the field's throws in nlohmann: refused, as a mod's file may
+	// hold anything
+	try {
+		return CheckFields(c);
+	}
+	catch (const json::exception& e) {
+		return std::string("a value of the wrong type: ") + e.what();
+	}
+}
+
+}
+
+namespace {
+std::string CheckFields(json& c)
+{
+	using namespace Campaigns;
 	if (!c.is_object())
 		return "not a JSON object";
+	if (c.contains("format") && !c["format"].is_string())
+		return "\"format\" is not a text";
+	if (c.contains("kind") && !c["kind"].is_string())
+		return "\"kind\" is not a text";
 	if (c.value("format", std::string()) != FORMAT)
 		return std::string("\"format\" is not \"") + FORMAT + "\"";
 	const json version = c.value("version", json(1));
@@ -337,8 +395,11 @@ std::string Check(json& c)
 				return "\"calendar.advance\" is not none, season, year or a number of seasons";
 		}
 	}
-	return "";
+	return CheckShapes(c);
 }
+}
+
+namespace Campaigns {
 
 ojson ConvertCam(const std::string& camText, const std::string& id)
 {

@@ -868,7 +868,8 @@ std::string SaveText()
 bool ActivateSaveText(const std::string& text)
 {
 	const json j = json::parse(text, nullptr, false);
-	if (!j.is_object() || !j.contains("script") || !j["script"].is_string())
+	if (!j.is_object() || !j.contains("script") || !j["script"].is_string()
+		|| (j.contains("id") && !j["id"].is_string()) || (j.contains("level") && !j["level"].is_string()))
 		return false;
 	Compiled c;
 	c.id = j.value("id", std::string("mission"));

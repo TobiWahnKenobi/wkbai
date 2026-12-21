@@ -127,6 +127,15 @@ void Test_CampaignJson()
 		refused("a bad calendar", [](json& b) { b["calendar"] = { { "advance", "fortnight" } }; });
 		refused("carry by a number", [](json& b) { b["carry"] = { { "items", 3 } }; });
 		refused("an id that is no folder name", [](json& b) { b["id"] = "a/b"; });
+		// values of another type than the field's: refused in words, no exception
+		refused("a format that is a number", [](json& b) { b["format"] = 5; });
+		refused("a kind that is a number", [](json& b) { b["kind"] = 3; });
+		refused("a map that is a text", [](json& b) { b["map"] = "map.tga"; });
+		refused("a map size in words", [](json& b) { b["map"] = { { "size", { "a", "b" } } }; });
+		refused("a brief that is a text", [](json& b) { b["brief"] = "hello"; });
+		refused("a region that is a text", [](json& b) { b["nodes"][0]["region"] = "a.tga"; });
+		refused("a label of one number", [](json& b) { b["nodes"][0]["label"] = json::array({ 1 }); });
+		refused("start defaults that are a number", [](json& b) { b["start"] = { { "defaults", 3 } }; });
 	}
 
 	// ---- the calendar and the environment ----

@@ -43,12 +43,15 @@ bool CampaignProfile::load(const std::string& name, CampaignProfile& out)
 	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
 	if (!j.is_object())
 		return false;
+	// (a file edited by hand: value() throws on another type)
+	if ((j.contains("campaign") && !j["campaign"].is_string()) || (j.contains("seed") && !j["seed"].is_number()))
+		return false;
 	out = {};
 	out.name = name;
 	out.campaign = j.value("campaign", std::string("Kingmaker"));
 	if (const nlohmann::json date = j.value("date", nlohmann::json()); date.is_object()) {
-		out.year = date.value("year", 0);
-		out.season = std::clamp(date.value("season", 0), 0, 3);
+		out.year = date.contains("year") && date["year"].is_number() ? date["year"].get<int>() : 0;
+		out.season = date.contains("season") && date["season"].is_number() ? std::clamp(date["season"].get<int>(), 0, 3) : 0;
 	}
 	const nlohmann::json conquered = j.value("conquered", nlohmann::json::array());
 	for (const auto& p : conquered)
