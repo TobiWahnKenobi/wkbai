@@ -119,10 +119,10 @@ void Test_CampaignJson()
 			check(!problem.empty(), std::string("refused: ") + what + " (" + problem + ")");
 		};
 		refused("another format", [](json& b) { b["format"] = "wkbai map"; });
-		refused("a newer version", [](json& b) { b["version"] = 2; });
+		refused("a newer version", [](json& b) { b["version"] = Campaigns::VERSION + 1; });
 		refused("a node twice", [](json& b) { b["nodes"][1]["id"] = "a"; });
 		refused("an unknown neighbour", [](json& b) { b["nodes"][0]["neighbours"] = { "z" }; });
-		refused("a branching campaign", [](json& b) { b["kind"] = "branching"; });
+		refused("a branching campaign in version 1 (step 17.11: version 2)", [](json& b) { b["kind"] = "branching"; });
 		refused("a node without a level", [](json& b) { b["nodes"][0].erase("level"); });
 		refused("a bad calendar", [](json& b) { b["calendar"] = { { "advance", "fortnight" } }; });
 		refused("carry by a number", [](json& b) { b["carry"] = { { "items", 3 } }; });

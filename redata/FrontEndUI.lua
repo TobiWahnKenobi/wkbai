@@ -2593,6 +2593,11 @@ local function campaignState()
 	local conquered, attackable = {}, {}
 	if not def then return conquered, attackable end
 	for _, key in ipairs((campaign.data and campaign.data.conquered) or {}) do conquered[key] = true end
+	-- branching (step 17.11): the nodes the outcomes won with lead to, with their flags (Campaign.h)
+	if def.kind == "branching" then
+		for _, id in ipairs(campaign.profile and getCampaignAvailable(campaign.profile) or {}) do attackable[id] = true end
+		return conquered, attackable
+	end
 	local function met(n)
 		for _, r in ipairs(n.requires or {}) do
 			if not conquered[r] then return false end
@@ -2708,7 +2713,7 @@ end
 
 -- Starts a node: the player at the first position, the node's AI Generals (the campaign's deal)
 -- after, the other positions empty
-local function startProvince(prov)
+function campaign.startNode(prov)
 	local deal = campaign.campaignGenerals()[prov.id] or {}
 	local parts = { "H;c1" }
 	local tiers = prov.generals or { "VETERAN" }
@@ -2720,6 +2725,62 @@ local function startProvince(prov)
 	request("slots", table.concat(parts, "|"))
 	request("campaign_play", campaign.profile .. "|" .. prov.id)
 	request("start", prov.level)
+end
+
+-- Step 17.11: a node's intro and outro, and a new campaign's intro, as steps played one after
+-- the other (campaign.json "intro"/"outro", Campaign.h): a text in a box with OK, a video, or a
+-- cinematic level (played in campaign mode with its mission; it wins nothing, and the campaign
+-- map goes on when it ends). Plays the node after its intro; after a win, the outcome's outro.
+campaign.steps = {}
+function campaign.play(prov)
+	local steps = {}
+	for _, s in ipairs(prov.intro or {}) do steps[#steps + 1] = s end
+	steps[#steps + 1] = { node = prov }
+	campaign.playing, campaign.wasWon = prov.id, false
+	for _, k in ipairs((campaign.data and campaign.data.conquered) or {}) do
+		if k == prov.id then campaign.wasWon = true end
+	end
+	campaign.steps = steps
+	campaign.nextStep()
+end
+function campaign.nextStep()
+	local s = table.remove(campaign.steps, 1)
+	if not s then return end
+	print("Campaign step: " .. (s.node and ("node " .. s.node.id) or s.video and ("video " .. s.video) or s.level and ("level " .. s.level .. " " .. (s.mission or ""))
+		or ("text " .. campaign.nodeText(s, "title"))))
+	if s.node then
+		campaign.startNode(s.node)
+	elseif s.video then
+		request("campaign_video", s.video)
+		campaign.nextStep()
+	elseif s.level then
+		request("slots", "H;c1|E|E|E|E|E|E|E")
+		request("campaign_cinematic", campaign.profile .. "|" .. (campaign.playing or "") .. "|" .. s.level .. "|" .. (s.mission or ""))
+		request("start", s.level)
+	else
+		campaign.story = s
+	end
+end
+-- the campaign map opened again: after a cinematic level the steps go on; after a node won for the
+-- first time, its outro (the outcome's own, else the node's)
+function campaign.resume()
+	local def = campaign.definition()
+	if not def or not campaign.data then campaign.steps, campaign.playing = {}, nil; return end
+	if #campaign.steps > 0 then campaign.nextStep(); return end
+	local id = campaign.playing
+	campaign.playing = nil
+	local node = id and def.byId[id]
+	if not node or campaign.wasWon then return end
+	local won = false
+	for _, k in ipairs(campaign.data.conquered or {}) do if k == id then won = true end end
+	if not won then return end
+	local outcome = (campaign.data.outcomes or {})[id] or ""
+	local o = node.outcomes and (node.outcomes[outcome] or node.outcomes["*"])
+	local outro = (o and o.outro) or node.outro
+	if outro then
+		for _, s in ipairs(outro) do campaign.steps[#campaign.steps + 1] = s end
+		campaign.nextStep()
+	end
 end
 
 -- The profiles of the chosen campaign (profiles from before campaign.json are Kingmaker's), kept
@@ -2775,6 +2836,9 @@ Screens.campaign = {
 		local function begin(name)
 			campaign.profile, campaign.profileList = name, nil
 			campaign.brief = def ~= nil and def.brief ~= nil
+			-- the campaign's own intro (step 17.11), before the brief
+			campaign.steps, campaign.playing, campaign.story = {}, nil, nil
+			for _, s in ipairs((def and def.intro) or {}) do campaign.steps[#campaign.steps + 1] = s end
 			push("campaignmap")
 		end
 		local name = string.match(campaign.name.text, "^%s*(.-)%s*$")
@@ -2795,6 +2859,7 @@ Screens.campaign = {
 		end
 		if (button(T("FRONT_END_CAMPAIGN_LOAD"), x + L(275), Y(800), L(250), L(30), chosen ~= nil) or activated) and chosen then
 			campaign.profile = chosen
+			campaign.steps, campaign.playing, campaign.story = {}, nil, nil
 			push("campaignmap")
 		end
 		if button(T("DIALOG_BUTTON_DELETE"), x + L(550), Y(800), L(250), L(30), chosen ~= nil) then
@@ -2861,12 +2926,19 @@ Screens.campaignmap = {
 			campaign.selected = def.byId[def.first]
 			campaign.selectedAt = getTime()
 		end
+		-- (step 17.11) the steps going on, or a won node's outro; a node to play (test runs)
+		campaign.resume()
+		if campaign.pendingPlay and def and campaign.data then
+			local n = def.byId[campaign.pendingPlay]
+			campaign.pendingPlay = nil
+			if n then campaign.play(n) end
+		end
 	end,
 	draw = function()
 		if not campaign.data then pop(); return end
 		local def = campaign.definition()
 		local conquered, attackable = campaignState()
-		local modal = campaign.brief
+		local modal = campaign.brief or campaign.story ~= nil
 		local savedBlocked = mouse.blocked
 		if modal then mouse.blocked = true end
 		-- the map, as large as it fits left of the panel
@@ -2935,6 +3007,10 @@ Screens.campaignmap = {
 		local count = 0
 		for _ in pairs(conquered) do count = count + 1 end
 		line(FONT_LIST, count .. " / " .. #def.nodes, YELLOW)
+		-- a branching campaign whose branch has come to its end (step 17.11)
+		if def.kind == "branching" and count > 0 and next(attackable) == nil then
+			line(FONT_LIST, T("FRONT_END_CAMPAIGN_TITLE") .. ": " .. campaign.nodeText(def, "name") .. " - the end", 0xFF80FF80)
+		end
 		-- the carried-over resources, population and Advances (the original's panel)
 		local function item(...)
 			for _, name in ipairs({ ... }) do if items[name] then return math.floor(items[name]) end end
@@ -2972,7 +3048,7 @@ Screens.campaignmap = {
 		end
 		local canStart = sel ~= nil and (attackable[sel.key] == true or conquered[sel.key] == true)
 		if button(T("FRONT_END_CAMPAIGN_START"), px + L(20), H - L(56), L(250), L(30), canStart) then
-			startProvince(sel)
+			campaign.play(sel)
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), px + pw - L(270), H - L(56), L(250), L(30)) then pop() end
 		mouse.blocked = savedBlocked
@@ -2989,8 +3065,44 @@ Screens.campaignmap = {
 			if attackable[hoveredProv.key] then menuCursor = "Interface\\C_Attack.tga" end
 		end
 
+		-- a text step of an intro or outro (step 17.11): its title, its picture and its text in the
+		-- box; OK goes on with the next step
+		-- (test runs: a text step goes on by itself after a second)
+		if campaign.story and isCampaignTest() then
+			campaign.storyAt = campaign.storyAt or getTime()
+			if getTime() - campaign.storyAt > 1 then
+				campaign.story, campaign.storyAt = nil, nil
+				campaign.nextStep()
+			end
+		end
+		if campaign.story then
+			local st = campaign.story
+			if campaign.campaignBox(math.floor(W * 0.75), math.floor(H * 0.75), function(x, by, w, h)
+				local ty = by + L(30)
+				local heading = campaign.nodeText(st, "title")
+				if heading ~= "" then
+					centredText(FONT_BUTTON, heading, x, ty, w, L(40), 0xFF9CE6F0)
+					ty = ty + L(56)
+				end
+				if st.image then
+					local iw, ih = imageSize(st.image)
+					if iw and iw > 0 then
+						local k = math.min((w - L(128)) / iw, (h * 0.4) / ih, 1)
+						drawImage(st.image, x + (w - iw * k) / 2, ty, iw * k, ih * k)
+						ty = ty + ih * k + L(16)
+					end
+				end
+				for _, l in ipairs(wrapText(FONT_TEXT, campaign.nodeText(st, "text"), w - L(128))) do
+					if ty + fontHeight(FONT_TEXT, S) > by + h - L(70) then break end
+					drawText(FONT_TEXT, x + L(64), ty, l, 0xFFE6E6E6, S)
+					ty = ty + fontHeight(FONT_TEXT, S)
+				end
+			end) then
+				campaign.story = nil
+				campaign.nextStep()
+			end
 		-- a new campaign: the story brief, in a box three quarters of the screen
-		if campaign.brief then
+		elseif campaign.brief then
 			if campaign.campaignBox(math.floor(W * 0.75), math.floor(H * 0.75), function(x, by, w, h)
 				local ty = by + L(30)
 				for _, l in ipairs(wrapText(FONT_TEXT, campaign.nodeText(def.brief or {}, "text"), w - L(128))) do
@@ -3001,9 +3113,10 @@ Screens.campaignmap = {
 			end) then campaign.brief = false end
 		end
 	end,
-	-- Esc closes the brief first
+	-- Esc closes the brief first (and an intro's or outro's text: the next step)
 	onEscape = function()
-		if campaign.brief then campaign.brief = false
+		if campaign.story then campaign.story = nil; campaign.nextStep()
+		elseif campaign.brief then campaign.brief = false
 		else pop() end
 	end,
 }
@@ -4464,10 +4577,17 @@ function FE_Open(name)
 		local how, newName = string.match(tab, "^(rename%a*)=(.*)$")
 		if how then loadState.testRename = { newName, how == "renamed" } end
 	end
-	-- "campaignmap.<profile>": the campaign map of a profile
+	-- "campaignmap.<profile>": the campaign map of a profile; "campaignplay.<profile>|<node>" (test
+	-- runs) the map, then the node played with its intro steps
 	if screenName == "campaignmap" then
 		name = screenName
 		campaign.profile = tab
+	end
+	if screenName == "campaignplay" then
+		name = "campaignmap"
+		local profile, node = string.match(tab, "^(.*)|(.-)$")
+		campaign.profile, campaign.pendingPlay = profile or tab, node
+		campaign.steps, campaign.playing, campaign.story = {}, nil, nil
 	end
 	-- "options.<page id>": the Options screen at that page; then (tests) "options.set=<id>=<text>"
 	-- types a text option's value, "options.save" presses OK without closing

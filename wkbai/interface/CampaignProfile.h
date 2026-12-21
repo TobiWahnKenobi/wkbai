@@ -22,6 +22,12 @@ struct CampaignProfile {
 	int year = 0, season = -1;
 	std::vector<std::string> conquered; // province keys ("Angland")
 	std::map<std::string, float> items;
+	// a branching campaign (campaign.json "kind": "branching", step 17.11): the outcome each node
+	// was won with (CONQUER_LEVEL "<outcome>"; "" without one), by node id
+	std::map<std::string, std::string> outcomes;
+	// the named flags carried from one mission to the next (SET_CAMPAIGN_FLAG, campaign.json
+	// "flags" and an outcome's "flags"), read by the missions' scripts (CAMPAIGN_FLAG)
+	std::map<std::string, float> flags;
 	// the campaign's seed: it fixes which AI General plays on which province for the whole
 	// campaign (WKB.exe keeps one in the .usr profile, 0x63a870 draws the generals from it)
 	uint32_t seed = 0;

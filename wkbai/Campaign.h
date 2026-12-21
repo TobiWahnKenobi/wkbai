@@ -11,13 +11,16 @@
 // is never copied; "wkbai --campaign convert" writes the conversion out as a file.
 
 #include <nlohmann/json.hpp>
+#include <map>
 #include <string>
 #include <vector>
 
 namespace Campaigns {
 	// campaign.json's "format" and the newest "version" this build reads
 	inline constexpr const char* FORMAT = "wkbai campaign";
-	inline constexpr int VERSION = 1;
+	// (2, step 17.11: the "branching" kind, outcomes, flags, intro and outro, a node's mission;
+	// a version 1 file reads as before)
+	inline constexpr int VERSION = 2;
 
 	// A campaign.json read and checked: "" when it can be played, else what is wrong (the first
 	// problem). Fills in the defaults (kind "conquest", carry "all", replay true, ...) in `campaign`.
@@ -42,6 +45,20 @@ namespace Campaigns {
 
 	// A node (mission) of a loaded campaign by id, or nullptr
 	const nlohmann::json* FindNode(const nlohmann::json& campaign, const std::string& nodeId);
+
+	// Step 17.11. The nodes that can be played next, in the file's order, from what was won: the
+	// node ids won, the outcome each was won with (CONQUER_LEVEL "<outcome>"), the flags. Branching:
+	// the first node while nothing is won, then the nodes each won node's outcome leads to (its
+	// "outcomes", whose "next" may ask for flags) that aren't won and whose "requires" are. The
+	// other kinds as the campaign screen works them out (conquest: neighbours and unlocks;
+	// chapters: the first not won).
+	std::vector<std::string> Available(const nlohmann::json& campaign, const std::vector<std::string>& won,
+		const std::map<std::string, std::string>& outcomes, const std::map<std::string, float>& flags);
+	// A node's outcome as campaign.json gives it (its "outcomes" entry, else "*", else null)
+	const nlohmann::json* OutcomeOf(const nlohmann::json& node, const std::string& outcome);
+	// Where a node's mission.json is (its "mission": a name alone is in the campaign's folder,
+	// Campaigns\<id>\<name>); "" without one
+	std::string MissionPath(const nlohmann::json& campaign, const nlohmann::json& node);
 
 	// The environment settings a campaign gives a node's game (the campaign's "environment" block,
 	// then the calendar's season, then the node's own block), as EnvironmentSettings::apply names

@@ -49,6 +49,8 @@ public:
 	std::map<std::string, float> campaignUserItems;
 	std::string campaignLevel;
 	std::vector<std::pair<std::string, float>> campaignEnvironment;
+	// the campaign's named flags (the profile's; step 17.11), given to the server's campaignFlags
+	std::map<std::string, float> campaignFlags;
 	// A game setting by name, as the skirmish menu sends them ("startFood", "mode", ...)
 	void setSetting(const std::string& name, int value);
 

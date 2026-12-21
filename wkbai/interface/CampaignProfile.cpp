@@ -56,6 +56,15 @@ bool CampaignProfile::load(const std::string& name, CampaignProfile& out)
 	for (const auto& [item, value] : items.items())
 		if (value.is_number())
 			out.items[item] = value.get<float>();
+	// (the values kept in locals: items() of a temporary would outlive it)
+	const nlohmann::json outcomes = j.value("outcomes", nlohmann::json::object());
+	for (const auto& [node, outcome] : outcomes.items())
+		if (outcome.is_string())
+			out.outcomes[node] = outcome.get<std::string>();
+	const nlohmann::json flags = j.value("flags", nlohmann::json::object());
+	for (const auto& [flag, value] : flags.items())
+		if (value.is_number())
+			out.flags[flag] = value.get<float>();
 	// profiles made before the seed get one now, kept from then on
 	out.seed = j.value("seed", 0u);
 	if (out.seed == 0) {
@@ -72,6 +81,10 @@ bool CampaignProfile::save() const
 	std::error_code ec;
 	std::filesystem::create_directories(folder(), ec);
 	nlohmann::json j = { { "campaign", campaign }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
+	if (!outcomes.empty())
+		j["outcomes"] = outcomes;
+	if (!flags.empty())
+		j["flags"] = flags;
 	if (season >= 0)
 		j["date"] = { { "year", year }, { "season", season } };
 	std::ofstream out(fileOf(name));

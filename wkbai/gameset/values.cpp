@@ -223,6 +223,56 @@ struct ValueNumObjects : ValueDeterminer {
 	}
 };
 
+// CAMPAIGN_FLAG "<name>" (wkbai, step 17.11): a named flag of the campaign (SET_CAMPAIGN_FLAG,
+// carried from the missions won before), 0 when it was never set. The server's only.
+struct ValueCampaignFlag : ValueDeterminer {
+	std::string name;
+	virtual float eval(ScriptContext* ctx) override {
+		if (!ctx->isServer()) return fail(ctx);
+		const auto& flags = ((SrvScriptContext*)ctx)->server->campaignFlags;
+		auto it = flags.find(name);
+		return it == flags.end() ? 0.0f : it->second;
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override { name = gsf.nextString(true); }
+};
+
+// UNITS_NEAR_POSITION <players> <position> <radius> (wkbai, step 17.11; mission.json's "near"):
+// the characters of the players found that stand within radius metres of the position, measured
+// on the ground (x and z). The server's only; the objects visited in the tree's order.
+struct ValueUnitsNearPosition : ValueDeterminer {
+	std::unique_ptr<ObjectFinder> players;
+	std::unique_ptr<PositionDeterminer> position;
+	std::unique_ptr<ValueDeterminer> radius;
+	virtual float eval(ScriptContext* ctx) override {
+		if (!ctx->isServer()) return fail(ctx);
+		const Vector3 at = position->eval(ctx).position;
+		const float r = radius->eval(ctx);
+		const float r2 = r * r;
+		int count = 0;
+		auto walk = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, list] : obj->children)
+				for (CommonGameObject* child : list) {
+					if (child->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !(child->flags & CommonGameObject::fTerminated)) {
+						const float dx = child->position.x - at.x, dz = child->position.z - at.z;
+						const float d2 = dx * dx + dz * dz;
+						if (d2 <= r2)
+							count++;
+					}
+					self(child, self);
+				}
+		};
+		for (CommonGameObject* p : players->eval(ctx))
+			if (CommonGameObject* player = p->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER ? p : p->getPlayer())
+				walk(player, walk);
+		return (float)count;
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
+		players.reset(ReadFinder(gsf, gs));
+		position.reset(PositionDeterminer::createFrom(gsf, gs));
+		radius.reset(ReadValueDeterminer(gsf, gs));
+	}
+};
+
 struct ValueCanReach : ValueDeterminer {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<PositionDeterminer> source;
@@ -2073,6 +2123,8 @@ ValueDeterminer *ReadValueDeterminer(::GSFileParser &gsf, const ::GameSet &gs)
 	default:
 		// keywords of the original without a tag in wkbre2's list
 		if (strtag == "IS_BEHIND") { vd = new ValueIsInFrontOf(true); break; }
+		if (strtag == "CAMPAIGN_FLAG") { vd = new ValueCampaignFlag; break; }
+		if (strtag == "UNITS_NEAR_POSITION") { vd = new ValueUnitsNearPosition; break; }
 		if (strtag == "NUM_ORDERS") { vd = new ValueNumOrders; break; }
 		if (strtag == "DOING_SAME_ORDER") { vd = new ValueDoingSameOrder; break; }
 		if (strtag == "CAN_TRAVERSE_TILE") { vd = new ValueCanTraverseTile(false); break; }

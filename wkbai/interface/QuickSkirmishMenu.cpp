@@ -441,6 +441,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		const GameObjBlueprint* userBlueprint = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_USER, "Default");
 		ServerGameObject* firstPlayerObject = server.findObject(1027);
 
+		// the campaign's named flags (step 17.11), read and set by the mission's scripts
+		if (campaignProfile)
+			server.campaignFlags = campaignFlags;
 		if (userBlueprint && firstPlayerObject) {
 			ServerGameObject* userObject = server.createObject(userBlueprint);
 			userObject->setParent(firstPlayerObject);

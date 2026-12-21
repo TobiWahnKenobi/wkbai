@@ -859,6 +859,15 @@ struct FrontEnd::Impl {
 				t["season"] = p.season;
 			}
 			t["conquered"] = sol::as_table(p.conquered);
+			// step 17.11: the outcome each node was won with, the flags
+			sol::table outcomes = lua.create_table();
+			for (const auto& [node, outcome] : p.outcomes)
+				outcomes[node] = outcome;
+			t["outcomes"] = outcomes;
+			sol::table flags = lua.create_table();
+			for (const auto& [flag, value] : p.flags)
+				flags[flag] = value;
+			t["flags"] = flags;
 			sol::table items = lua.create_table();
 			for (const auto& [item, value] : p.items)
 				items[item] = value;
@@ -883,6 +892,10 @@ struct FrontEnd::Impl {
 							p.items[item] = value.get<float>();
 				if (!Campaigns::StartDate(def, p.year, p.season))
 					p.season = -1;
+				// the campaign's flags as it starts (step 17.11)
+				if (def.contains("flags"))
+					for (const auto& [flag, value] : def["flags"].items())
+						p.flags[flag] = value.get<float>();
 			}
 			if (start) {
 				static const std::pair<const char*, const char*> fields[] = {
@@ -905,6 +918,16 @@ struct FrontEnd::Impl {
 				return { sol::lua_nil, error };
 			def["source"] = Campaigns::SourceOf(id);
 			return { JsonToLua(lua, def), "" };
+		});
+		// step 17.11: the nodes a profile can play next (Campaigns::Available: by outcome and flags in
+		// a branching campaign), by id in the file's order
+		lua.set_function("getCampaignAvailable", [](const std::string& profileName) {
+			std::vector<std::string> ids;
+			CampaignProfile p;
+			nlohmann::json def;
+			if (CampaignProfile::load(profileName, p) && Campaigns::Load(p.campaign, def))
+				ids = Campaigns::Available(def, p.conquered, p.outcomes, p.flags);
+			return sol::as_table(ids);
 		});
 		// The menus' mouse cursor: a cursor image ("Interface\\C_Attack.tga", the campaign map's
 		// attack cursor), or "" for the arrow. Only a change is applied, and "" does nothing until
@@ -948,6 +971,8 @@ struct FrontEnd::Impl {
 		// the host: why the start waits for a guest's map ("" it doesn't)
 		lua.set_function("getMapWaiting", [this]() { return mapWaiting; });
 		lua.set_function("getPlayerName", []() { return g_settings.value("playerName", std::string("Player")); });
+		// a test run of the campaign ("campaignTest"): the campaign map's text steps go on by themselves
+		lua.set_function("isCampaignTest", []() { return g_settings.contains("campaignTest"); });
 		lua.set_function("getJoinAddress", []() { return g_settings.value("joinAddress", std::string("localhost")); });
 
 		// Matchmaking: the games every service found, a group per service (the local network

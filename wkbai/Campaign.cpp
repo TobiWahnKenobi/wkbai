@@ -127,6 +127,50 @@ namespace {
 	{
 		return !id.empty() && id.size() <= 64 && id.find_first_of("\\/:*?\"<>|") == std::string::npos && id.find_first_not_of(" .") != std::string::npos;
 	}
+
+	// An intro or outro (step 17.11): one step or a list of them, each { "text" | "textKey" (with
+	// "title"/"titleKey", "image") }, { "video": game path } or { "level": file (with "mission") };
+	// made a list. "" or the problem.
+	std::string CheckSteps(json& steps, const std::string& what)
+	{
+		if (steps.is_object())
+			steps = json::array({ steps });
+		if (!steps.is_array())
+			return what + " is not a step or a list of steps";
+		for (const json& s : steps) {
+			if (!s.is_object())
+				return what + ": a step is not an object";
+			const int kinds = (s.contains("text") || s.contains("textKey") ? 1 : 0) + (s.contains("video") ? 1 : 0) + (s.contains("level") ? 1 : 0);
+			if (kinds != 1)
+				return what + ": a step is not one of text, video or level";
+			for (const char* k : { "text", "textKey", "title", "titleKey", "video", "level", "mission", "image" })
+				if (s.contains(k) && !s[k].is_string())
+					return what + ": \"" + k + "\" is not text";
+		}
+		return "";
+	}
+	std::string CheckFlags(const json& flags, const std::string& what)
+	{
+		if (!flags.is_object())
+			return what + " is not an object of flags";
+		for (const auto& [name, value] : flags.items())
+			if (name.empty() || name.find_first_of("=\"\r\n") != std::string::npos || !value.is_number())
+				return what + ": \"" + name + "\" is not a flag name with a number";
+		return "";
+	}
+	// a "next" entry's flag conditions: every flag named has that value (a flag never set is 0)
+	bool FlagsMatch(const json& want, const std::map<std::string, float>& flags)
+	{
+		if (!want.is_object())
+			return true;
+		for (const auto& [name, value] : want.items()) {
+			auto it = flags.find(name);
+			const float have = it == flags.end() ? 0.0f : it->second;
+			if (!value.is_number() || have != value.get<float>())
+				return false;
+		}
+		return true;
+	}
 }
 
 namespace Campaigns {
@@ -145,8 +189,10 @@ std::string Check(json& c)
 	if (!c.contains("id") || !c["id"].is_string() || !ValidId(c["id"].get<std::string>()))
 		return "\"id\" is missing or not a folder name";
 	const std::string kind = c.value("kind", std::string("conquest"));
-	if (kind != "conquest" && kind != "chapters")
-		return "\"kind\" is \"" + kind + "\" (conquest or chapters; branching comes later)";
+	if (kind != "conquest" && kind != "chapters" && kind != "branching")
+		return "\"kind\" is \"" + kind + "\" (conquest, chapters or branching)";
+	if (kind == "branching" && version.get<int>() < 2)
+		return "\"kind\": \"branching\" needs \"version\": 2";
 	c["kind"] = kind;
 	if (!c.contains("nodes") || !c["nodes"].is_array() || c["nodes"].empty())
 		return "no \"nodes\"";
@@ -187,7 +233,61 @@ std::string Check(json& c)
 		}
 		if (n.contains("environment") && !n["environment"].is_object())
 			return "\"environment\" of node \"" + n["id"].get<std::string>() + "\" is not an object";
+		// step 17.11: the intro and outro, the mission, the outcomes ("next" a shorthand for "*")
+		const std::string nid = n["id"].get<std::string>();
+		for (const char* k : { "intro", "outro" })
+			if (n.contains(k))
+				if (std::string e = CheckSteps(n[k], std::string("\"") + k + "\" of node \"" + nid + "\""); !e.empty())
+					return e;
+		if (n.contains("mission") && (!n["mission"].is_string() || n["mission"].get<std::string>().empty()))
+			return "\"mission\" of node \"" + nid + "\" is not a file name";
+		if (n.contains("next")) {
+			if (!n.contains("outcomes"))
+				n["outcomes"] = json::object();
+			if (!n["outcomes"].is_object())
+				return "\"outcomes\" of node \"" + nid + "\" is not an object";
+			if (!n["outcomes"].contains("*"))
+				n["outcomes"]["*"] = json::object();
+			n["outcomes"]["*"]["next"] = n["next"];
+			n.erase("next");
+		}
+		if (n.contains("outcomes")) {
+			if (!n["outcomes"].is_object())
+				return "\"outcomes\" of node \"" + nid + "\" is not an object";
+			for (auto& [outcome, o] : n["outcomes"].items()) {
+				const std::string what = "outcome \"" + outcome + "\" of node \"" + nid + "\"";
+				if (outcome.find_first_of("\"\r\n") != std::string::npos || !o.is_object())
+					return what + " is not an object";
+				if (o.contains("next")) {
+					if (o["next"].is_string() || o["next"].is_object())
+						o["next"] = json::array({ o["next"] });
+					if (!o["next"].is_array())
+						return what + ": \"next\" is not a node or a list";
+					for (json& e : o["next"]) {
+						if (e.is_string())
+							e = json{ { "node", e } };
+						if (!e.is_object() || !e.contains("node") || !e["node"].is_string() || !ids.count(e["node"].get<std::string>()))
+							return what + ": \"next\" names no node: " + e.dump();
+						if (e.contains("if"))
+							if (std::string f = CheckFlags(e["if"], what + " \"if\""); !f.empty())
+								return f;
+					}
+				}
+				if (o.contains("flags"))
+					if (std::string f = CheckFlags(o["flags"], what + " \"flags\""); !f.empty())
+						return f;
+				if (o.contains("outro"))
+					if (std::string e = CheckSteps(o["outro"], what + " \"outro\""); !e.empty())
+						return e;
+			}
+		}
 	}
+	if (c.contains("flags"))
+		if (std::string f = CheckFlags(c["flags"], "\"flags\""); !f.empty())
+			return f;
+	if (c.contains("intro"))
+		if (std::string e = CheckSteps(c["intro"], "the campaign's \"intro\""); !e.empty())
+			return e;
 	if (!c.contains("first"))
 		c["first"] = c["nodes"][0]["id"];
 	if (!c["first"].is_string() || !ids.count(c["first"].get<std::string>()))
@@ -292,7 +392,7 @@ ojson ConvertCam(const std::string& camText, const std::string& id)
 
 	ojson c;
 	c["format"] = FORMAT;
-	c["version"] = VERSION;
+	c["version"] = 1; // (a conversion uses nothing of version 2: older builds read it)
 	c["id"] = id;
 	c["converted"] = { { "from", CamPath(id) }, { "tool", "wkbai --campaign convert" } };
 	if (id == "Kingmaker") {
@@ -435,6 +535,81 @@ const json* FindNode(const json& campaign, const std::string& nodeId)
 		if (n.is_object() && n.value("id", std::string()) == nodeId)
 			return &n;
 	return nullptr;
+}
+
+const json* OutcomeOf(const json& node, const std::string& outcome)
+{
+	if (!node.contains("outcomes") || !node["outcomes"].is_object())
+		return nullptr;
+	const json& o = node["outcomes"];
+	if (o.contains(outcome))
+		return &o[outcome];
+	if (o.contains("*"))
+		return &o["*"];
+	return nullptr;
+}
+
+std::vector<std::string> Available(const json& c, const std::vector<std::string>& won,
+	const std::map<std::string, std::string>& outcomes, const std::map<std::string, float>& flags)
+{
+	std::vector<std::string> out;
+	if (!c.contains("nodes") || !c["nodes"].is_array())
+		return out;
+	const std::set<std::string> done(won.begin(), won.end());
+	auto met = [&](const json& n) {
+		for (const json& r : n.value("requires", json::array()))
+			if (r.is_string() && !done.count(r.get<std::string>()))
+				return false;
+		return true;
+	};
+	std::set<std::string> open;
+	const std::string kind = c.value("kind", std::string("conquest"));
+	if (kind == "chapters") {
+		for (const json& n : c["nodes"])
+			if (!done.count(n["id"].get<std::string>())) {
+				if (met(n))
+					open.insert(n["id"].get<std::string>());
+				break;
+			}
+	}
+	else {
+		for (const json& n : c["nodes"]) {
+			const std::string id = n["id"].get<std::string>();
+			if (!done.count(id))
+				continue;
+			std::vector<std::string> next;
+			if (kind == "branching") {
+				auto it = outcomes.find(id);
+				if (const json* o = OutcomeOf(n, it == outcomes.end() ? std::string() : it->second); o && o->contains("next"))
+					for (const json& e : (*o)["next"])
+						if (FlagsMatch(e.value("if", json()), flags))
+							next.push_back(e["node"].get<std::string>());
+			}
+			else
+				for (const char* list : { "neighbours", "unlocks" })
+					for (const json& k : n.value(list, json::array()))
+						next.push_back(k.get<std::string>());
+			for (const std::string& k : next)
+				if (const json* m = FindNode(c, k); m && !done.count(k) && met(*m))
+					open.insert(k);
+		}
+		if (done.empty() && c.contains("first"))
+			open.insert(c["first"].get<std::string>());
+	}
+	for (const json& n : c["nodes"])
+		if (open.count(n["id"].get<std::string>()))
+			out.push_back(n["id"].get<std::string>());
+	return out;
+}
+
+std::string MissionPath(const json& c, const json& node)
+{
+	if (!node.contains("mission") || !node["mission"].is_string())
+		return "";
+	const std::string m = node["mission"].get<std::string>();
+	if (m.find_first_of("\\/") != std::string::npos)
+		return m;
+	return "Campaigns\\" + c.value("id", std::string()) + "\\" + m;
 }
 
 std::vector<std::pair<std::string, float>> NodeEnvironment(const json& campaign, const std::string& nodeId, int season)

@@ -94,8 +94,18 @@ std::string Language::decodeLineBreaks(const std::string& str)
 	return out;
 }
 
+static std::unordered_map<std::string, std::string> s_missionText;
+
+void Language::SetMissionText(const std::unordered_map<std::string, std::string>& missionText)
+{
+	s_missionText = missionText;
+}
+
 std::string Language::getText(const std::string& key) const
 {
+	if (!s_missionText.empty())
+		if (auto m = s_missionText.find(key); m != s_missionText.end())
+			return m->second;
 	auto it = text.find(key);
 	if (it != text.end())
 		return it->second;

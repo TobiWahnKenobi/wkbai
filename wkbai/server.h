@@ -278,6 +278,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// the AI Generals' files the game was played with (GameSet::aiGeneralFiles):
 		// "<length> <name>" lines, each followed by the file's text
 		std::string generals;
+		// the mission played (mission.json compiled, Mission.h): Missions::SaveText's JSON
+		std::string mission;
 	};
 	// the generals section's text, and back (name -> text)
 	static std::string GeneralFilesText(const std::map<std::string, std::string>& files);
@@ -311,6 +313,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// The Kingmaker campaign: CONQUER_LEVEL (the province is won, the game ends) and
 	// UPDATE_USER_PROFILE (the USER object's items, kept in the campaign profile)
 	std::atomic<bool> levelConquered = false;
+	// CONQUER_LEVEL "<outcome>" (step 17.11): the outcome the level was won with ("" none), set
+	// before levelConquered
+	std::string levelOutcome;
+	// the campaign's named flags (SET_CAMPAIGN_FLAG, CAMPAIGN_FLAG; step 17.11): the profile's at
+	// the start of a campaign mission (QuickSkirmishMenu::applySettings), changed by the scripts;
+	// saved with the game (its settings, "campaignFlag.<name>=<value>")
+	std::map<std::string, float> campaignFlags;
 	// EXIT_TO_MAIN_MENU and BOOT_LEVEL "<level>" (the game endings, the tutorials' next lesson):
 	// the game ends; bootLevel is set before the flag
 	std::string bootLevel;
