@@ -387,16 +387,16 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
-	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance", both optional): a bolt held
-	// that far (75 m) in front of the camera, its shape from the seed (12345)
+	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance,flash", each optional): a bolt
+	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35)
 	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
 		unsigned seed = 12345;
-		float distance = 75.0f;
-		sscanf(testBolt, "%u,%f", &seed, &distance);
+		float distance = 75.0f, flash = 0.35f;
+		sscanf(testBolt, "%u,%f,%f", &seed, &distance, &flash);
 		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
-		v.lightningFlash = 0.35f;
+		v.lightningFlash = flash;
 		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
@@ -855,17 +855,47 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			jag(pts, a, m, disp * 0.55f);
 			jag(pts, m, b, disp * 0.55f);
 		};
+		// A path as one ribbon facing the camera: each joint's sides shared by the steps either side
+		// of it (along the bend's mean direction: no notches or overlaps at the kinks), bright along
+		// the middle and fading to nothing at the edges (the vertex colours: a soft edge without a
+		// texture).
 		auto draw = [&](const std::vector<Vector3>& pts, float w0, float w1, float alpha) {
-			const uint32_t core = (uint32_t)(255 * flash * alpha) << 24 | 0xF0F4FF;
-			const uint32_t glow = (uint32_t)(70 * flash * alpha) << 24 | 0xB8C8FF;
-			for (size_t i = 1; i < pts.size(); i++) {
-				const Vector3 &p = pts[i - 1], &q = pts[i];
-				Vector3 across = (q - p).cross(camera.direction);
-				const float w = w0 + (w1 - w0) * (float)i / (float)(pts.size() - 1);
-				across = across.sqlen3() > 1e-8f ? across.normal() : camside;
-				quad(q + across * (w * 2.2f), q - across * (w * 2.2f), p - across * (w * 2.2f), p + across * (w * 2.2f), glow);
-				quad(q + across * w, q - across * w, p - across * w, p + across * w, core);
+			const size_t n = pts.size();
+			if (n < 2)
+				return;
+			std::vector<Vector3> side(n);
+			for (size_t i = 0; i < n; i++) {
+				Vector3 t = pts[std::min(i + 1, n - 1)] - pts[i > 0 ? i - 1 : 0];
+				Vector3 c = t.cross(camera.direction);
+				side[i] = c.sqlen3() > 1e-8f ? c.normal() : camside;
 			}
+			auto ribbon = [&](float scale, float mid, float edge, uint32_t rgbMid, uint32_t rgbEdge) {
+				const uint32_t m = (uint32_t)(255 * std::clamp(flash * alpha * mid, 0.0f, 1.0f)) << 24 | rgbMid;
+				const uint32_t e = (uint32_t)(255 * std::clamp(flash * alpha * edge, 0.0f, 1.0f)) << 24 | rgbEdge;
+				for (size_t i = 1; i < n; i++) {
+					const float wp = (w0 + (w1 - w0) * (float)(i - 1) / (float)(n - 1)) * scale;
+					const float wq = (w0 + (w1 - w0) * (float)i / (float)(n - 1)) * scale;
+					const Vector3 &p = pts[i - 1], &q = pts[i];
+					for (const float sgn : { 1.0f, -1.0f }) {
+						batchVertex* verts; uint16_t* indices; uint32_t first;
+						batch->next(4, 6, &verts, &indices, &first);
+						const Vector3 at[4] = { p, p + side[i - 1] * (wp * sgn), q + side[i] * (wq * sgn), q };
+						const uint32_t col[4] = { m, e, e, m };
+						for (int k = 0; k < 4; k++) {
+							verts[k].x = at[k].x; verts[k].y = at[k].y; verts[k].z = at[k].z;
+							verts[k].color = col[k]; verts[k].u = 0.0f; verts[k].v = 0.0f;
+						}
+						const uint16_t order[6] = { 0, 1, 2, 0, 2, 3 };
+						for (int k = 0; k < 6; k++)
+							indices[k] = (uint16_t)(first + order[k]);
+					}
+				}
+			};
+			// three layers, each fading to nothing at its edge (together a steep falloff, as a
+			// bright line's light): a wide faint blue glow, a blue-white sheath, a thin white core
+			ribbon(7.0f, 0.22f, 0.0f, 0x6670F2, 0x6670F2);
+			ribbon(2.2f, 0.55f, 0.0f, 0xA6D8FF, 0xA6D8FF);
+			ribbon(0.6f, 1.0f, 0.8f, 0xFFFFFF, 0xF0F6FF);
 		};
 		std::function<void(const Vector3&, const Vector3&, float, float, float, int)> channel;
 		channel = [&](const Vector3& a, const Vector3& b, float w0, float w1, float alpha, int depth) {
