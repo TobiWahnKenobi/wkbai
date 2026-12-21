@@ -1854,16 +1854,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::SliderFloat("Highlights", &s.lookHighlights, -1.0f, 1.0f, "%.2f");
 		ImGui::SliderFloat("Vignette", &s.vignette, 0.0f, 1.0f, "%.2f");
 		ImGui::SliderFloat("Film grain", &s.filmGrain, 0.0f, 1.0f, "%.2f");
-		if (ImGui::Button("Reset picture")) {
-			const RenderSettings def;
-			s.exposure = def.exposure; s.brightness = def.brightness; s.contrast = def.contrast; s.saturation = def.saturation;
-			s.vibrance = def.vibrance; s.filmicContrast = def.filmicContrast;
-			s.lookTemperature = def.lookTemperature; s.lookTint = def.lookTint;
-			s.lookShadows = def.lookShadows; s.lookMidtones = def.lookMidtones; s.lookHighlights = def.lookHighlights;
-			s.vignette = def.vignette; s.filmGrain = def.filmGrain;
-			s.bloomThreshold = def.bloomThreshold; s.bloomIntensity = def.bloomIntensity;
-			s.lightShaftStrength = def.lightShaftStrength;
-		}
+		if (ImGui::Button("Reset picture"))
+			s.resetPicture();
 		ImGui::TextDisabled("Applies to the 3D scene, not the HUD");
 	}
 	// (grouped as the Options menu's graphics pages, MenuOptions.cpp)
