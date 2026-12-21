@@ -1025,16 +1025,23 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float sunMax = max(sunTintAway.r, max(sunTintAway.g, sunTintAway.b));
 		const float3 sunLit = lerp(sunTintAway, sunMax * float3(1, 0.62, 0.3), (1 - away) * duskK * 0.8);
 		float3 s = ((sunLit * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
-		// (linear lighting: the lights' colours, with their tuning, in linear light; the phase, the
-		// light's way through the cloud and the share scattered many times as the physical weights
-		// they are)
-		if (LinearLight())
-			s = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
-				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
 		// (at dawn and dusk no green: green at most the mean of red and blue. It was 0.56, a little
 		// over: with the pink gone after sunrise the warm sun and the blue sky light summed to a
 		// faint mint on the clouds opposite the sun, 2026-12-20)
 		s.g = min(s.g, lerp(s.g, 0.5 * (s.r + s.b), duskK));
+		// (linear lighting: the lights summed in linear light, the phase, the light's way through the
+		// cloud and the share scattered many times as the physical weights they are, for the
+		// brightness; the colour the display-value sum's above. The colours summed in linear light
+		// themselves let the low sun's orange, saturated by the 2.2 power and the brightest term,
+		// outweigh the blue sky light: salmon bodies towards the sun, a salmon wash under cover and
+		// peach clouds away from it at 07:00, the L6 look back, 2026-12-21)
+		if (LinearLight()) {
+			const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
+				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
+			const float3 hue = Lin(max(s, 0));
+			const float3 lumW = float3(0.2126, 0.7152, 0.0722);
+			s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
+		}
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
