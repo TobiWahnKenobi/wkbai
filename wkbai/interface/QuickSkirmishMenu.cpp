@@ -10,6 +10,7 @@
 #include "../settings.h"
 #include "../file.h"
 #include "../terrain.h"
+#include "../platform.h"
 #include <cmath>
 #include <nlohmann/json.hpp>
 
@@ -113,6 +114,47 @@ static void RecordLockstepGame(Server& server, const nlohmann::json& begin, std:
 		printf("Can't record the game to %s\n", name.c_str());
 }
 
+// The host's game for loadSaveGame: saved\Lockstep\<kind>.<this process>.sav, its path for
+// loadSaveGame in `gamePath`. Each wkbai its own file: two on one computer (a test's guests, a
+// player's second window) joining at once read their own, not one the other writes. Written whole
+// or not at all (a full disk: false, not a cut-off game loaded). A file of a wkbai that stopped
+// before removing its own (RemoveHostFile), over a minute old, removed.
+static bool WriteHostFile(const std::string& data, const char* kind, std::string& gamePath, std::filesystem::path& file)
+{
+	const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
+	std::error_code ec;
+	std::filesystem::create_directories(dir, ec);
+	const std::string prefix = std::string(kind) + ".";
+	const auto now = std::filesystem::file_time_type::clock::now();
+	for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+		const std::string name = PathToUtf8(it->path().filename());
+		std::error_code fec;
+		if (name.size() > prefix.size() + 4 && name.compare(0, prefix.size(), prefix) == 0 && name.compare(name.size() - 4, 4, ".sav") == 0
+			&& name.find_first_not_of("0123456789", prefix.size()) == name.size() - 4 && it->is_regular_file(fec)
+			&& now - it->last_write_time(fec) > std::chrono::minutes(1) && !fec)
+			std::filesystem::remove(it->path(), fec);
+	}
+	const std::string name = prefix + std::to_string(ProcessId()) + ".sav";
+	file = dir / PathFromUtf8(name);
+	gamePath = "Lockstep\\" + name;
+	FILE* f = _wfopen(file.wstring().c_str(), L"wb");
+	if (!f)
+		return false;
+	const bool written = fwrite(data.data(), 1, data.size(), f) == data.size();
+	if (fclose(f) != 0 || !written) {
+		std::filesystem::remove(file, ec);
+		printf("LOCKSTEP guest: the host's game can't be written to %s\n", PathToUtf8(file).c_str());
+		return false;
+	}
+	return true;
+}
+
+static void RemoveHostFile(const std::filesystem::path& file)
+{
+	std::error_code ec;
+	std::filesystem::remove(file, ec);
+}
+
 bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::string& startFile, NetLink* localLink, NetLink* hostLink,
 	const std::function<bool(nlohmann::json&)>& waitBegin)
 {
@@ -131,18 +173,15 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::s
 	// a guest who joins the running game: the game as it is on the host (a save made between two
 	// steps, loaded as it was: Server::exactPositions), then the turns from there
 	if (first.value("snapshot", false)) {
-		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
-		std::error_code ec;
-		std::filesystem::create_directories(dir, ec);
-		FILE* f = _wfopen((dir / "join.sav").wstring().c_str(), L"wb");
-		if (!f)
+		std::string gamePath;
+		std::filesystem::path file;
+		if (!WriteHostFile(startFile, "join", gamePath, file))
 			return false;
-		fwrite(startFile.data(), 1, startFile.size(), f);
-		fclose(f);
 		server.lockstepGuestBegin(first);
 		server.exactPositions = true;
-		server.loadSaveGame("Lockstep\\join.sav");
+		server.loadSaveGame(gamePath.c_str());
 		server.exactPositions = false;
+		RemoveHostFile(file);
 		server.lockstepGuestSnapshot(first);
 		printf("LOCKSTEP guest: the game from the host's snapshot at step %u (%zu kB)\n", server.lockNet->step, startFile.size() / 1024);
 		server.lockstepGuestStart(first, hostLink);
@@ -151,18 +190,13 @@ bool SetUpLockstepGame(Server& server, const nlohmann::json& first, const std::s
 	}
 	// a save game: the host's file (Lockstep\start.sav in the user's saved folder)
 	std::string start = first.value("level", std::string());
-	if (first.value("startFile", false)) {
-		const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
-		std::error_code ec;
-		std::filesystem::create_directories(dir, ec);
-		FILE* f = _wfopen((dir / "start.sav").wstring().c_str(), L"wb");
-		if (!f)
+	std::filesystem::path startCopy;
+	if (first.value("startFile", false))
+		if (!WriteHostFile(startFile, "start", start, startCopy))
 			return false;
-		fwrite(startFile.data(), 1, startFile.size(), f);
-		fclose(f);
-		start = "Lockstep\\start.sav";
-	}
 	server.loadSaveGame(start.c_str());
+	if (!startCopy.empty())
+		RemoveHostFile(startCopy);
 	nlohmann::json waited;
 	if (prepared && !waitBegin(waited))
 		return false;
