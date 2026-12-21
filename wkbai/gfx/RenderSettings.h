@@ -366,6 +366,9 @@ struct RenderSettings {
 	bool showFps = false;            // FPS counter in the top-left corner
 
 	void load();  // from g_settings
+	// the picture's tuning back to neutral (exposure ... film grain, bloom, light shafts; not the
+	// HDR pipeline, linear lighting or HDR output): Options > Picture's Reset picture
+	void resetPicture();
 	void save();  // into g_settings and wkconfig.json
 	float fovY() const { return fovYDegrees * 3.14159265f / 180.0f; }
 };

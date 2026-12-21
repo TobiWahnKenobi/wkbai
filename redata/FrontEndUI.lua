@@ -3921,6 +3921,9 @@ Screens.options = {
 				elseif not enabled then
 					drawText(FONT_TEXT, fx + L(8), ty, o.secret and string.gsub(state.text, "[%z\1-\127\194-\244][\128-\191]*", "*") or state.text, GREY, S)
 				end
+			elseif o.type == "button" then
+				-- an action (Reset picture): runs once a click
+				if button("Reset", cx, ry + L(6), L(172), L(38), enabled) then setOption(o.id, 1) end
 			elseif o.type == "choice" then
 				local index = math.floor(v + 0.5)
 				local text = o.choices[index + 1] or "?"
