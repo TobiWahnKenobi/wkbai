@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include <functional>
 #include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../client.h"
@@ -58,6 +59,9 @@ namespace {
 		}
 		return out;
 	}
+	// the thunderstorm's cloud base (DiligentClouds.cpp's g_cloudPresets), absolute height
+	constexpr float STORM_CLOUD_BASE = 170.0f;
+
 	float Hash(uint32_t n) {
 		n = (n << 13) ^ n;
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
@@ -383,13 +387,17 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
-	// tests (environment variable WKB_TEST_LIGHTNING): a bolt held 40 m in front of the camera
-	static const bool testBolt = getenv("WKB_TEST_LIGHTNING") != nullptr;
+	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance", both optional): a bolt held
+	// that far (75 m) in front of the camera, its shape from the seed (12345)
+	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
-		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * 75.0f;
+		unsigned seed = 12345;
+		float distance = 75.0f;
+		sscanf(testBolt, "%u,%f", &seed, &distance);
+		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
 		v.lightningFlash = 0.35f;
-		g_boltSeed = 12345;
+		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
 	// Physical sky model by the true sun: the day's grade until it reaches the horizon, the night's
@@ -826,19 +834,64 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 	}
 	if (bolt) {
-		// a jagged bolt from the clouds to the strike, a little wider near the top
-		const uint32_t colour = (uint32_t)(255 * std::min(1.0f, v.lightningFlash * 1.5f)) << 24 | 0xE8EEFF;
-		Vector3 prev = v.lightningPos + Vector3((Hash(g_boltSeed) - 0.5f) * 30.0f, 90.0f, (Hash(g_boltSeed + 1) - 0.5f) * 30.0f);
-		for (int s = 1; s <= 14; s++) {
-			const float f = s / 14.0f;
-			Vector3 next = prev + (v.lightningPos - prev) * (1.0f / (15 - s));
-			if (s < 14)
-				next += Vector3((Hash(g_boltSeed + s * 2) - 0.5f) * 14.0f, 0.0f, (Hash(g_boltSeed + s * 2 + 1) - 0.5f) * 14.0f);
-			Vector3 across = (next - prev).cross(camera.direction);
-			across = across.sqlen3() > 1e-8f ? across.normal() * (1.3f - 0.8f * f) : camside * 0.8f;
-			quad(next + across, next - across, prev - across, prev + across, colour);
-			prev = next;
-		}
+		// A jagged bolt from inside the storm's cloud base (DiligentClouds' thunderstorm preset: its
+		// base at 170, absolute) to the strike: its path by midpoint displacement (each half's
+		// middle moved aside by a share of its length: big bends and small kinks), a bright core
+		// in a faint glow, wider near the top. Most strikes fork: a few branches off the channel,
+		// reaching down and out and ending in the air, thinner and fainter, some forking again.
+		// All from the strike's seed, so a bolt keeps its shape while it flickers.
+		const float flash = std::min(1.0f, v.lightningFlash * 1.5f);
+		const Vector3 ground = v.lightningPos;
+		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
+		uint32_t next = g_boltSeed * 2654435761u + 17u;
+		auto rnd = [&]() { return Hash(next++); };
+		std::function<void(std::vector<Vector3>&, const Vector3&, const Vector3&, float)> jag;
+		jag = [&](std::vector<Vector3>& pts, const Vector3& a, const Vector3& b, float disp) {
+			if ((b - a).sqlen3() < 36.0f) { // (6 m steps)
+				pts.push_back(b);
+				return;
+			}
+			const Vector3 m = (a + b) * 0.5f + Vector3((rnd() - 0.5f) * disp, (rnd() - 0.5f) * disp * 0.3f, (rnd() - 0.5f) * disp);
+			jag(pts, a, m, disp * 0.55f);
+			jag(pts, m, b, disp * 0.55f);
+		};
+		auto draw = [&](const std::vector<Vector3>& pts, float w0, float w1, float alpha) {
+			const uint32_t core = (uint32_t)(255 * flash * alpha) << 24 | 0xF0F4FF;
+			const uint32_t glow = (uint32_t)(70 * flash * alpha) << 24 | 0xB8C8FF;
+			for (size_t i = 1; i < pts.size(); i++) {
+				const Vector3 &p = pts[i - 1], &q = pts[i];
+				Vector3 across = (q - p).cross(camera.direction);
+				const float w = w0 + (w1 - w0) * (float)i / (float)(pts.size() - 1);
+				across = across.sqlen3() > 1e-8f ? across.normal() : camside;
+				quad(q + across * (w * 2.2f), q - across * (w * 2.2f), p - across * (w * 2.2f), p + across * (w * 2.2f), glow);
+				quad(q + across * w, q - across * w, p - across * w, p + across * w, core);
+			}
+		};
+		std::function<void(const Vector3&, const Vector3&, float, float, float, int)> channel;
+		channel = [&](const Vector3& a, const Vector3& b, float w0, float w1, float alpha, int depth) {
+			const float length = (b - a).len3();
+			std::vector<Vector3> pts{ a };
+			jag(pts, a, b, length * (depth == 0 ? 0.3f : 0.4f));
+			draw(pts, w0, w1, alpha);
+			// branches: from the upper three quarters, more often higher up
+			if (depth >= 2)
+				return;
+			for (size_t i = 1; i + 2 < pts.size(); i++) {
+				const float f = (float)i / (float)pts.size();
+				if (f > 0.75f || rnd() > (depth == 0 ? 0.12f : 0.06f) * (1.3f - f))
+					continue;
+				const float len = length * (1.0f - f) * (0.25f + 0.4f * rnd()) * (depth == 0 ? 1.0f : 0.6f);
+				const float ang = rnd() * 6.2831853f;
+				// down and out: between about 30 and 60 degrees from straight down
+				const Vector3 dir = (Vector3(0, -1, 0) + Vector3(std::cos(ang), 0.0f, std::sin(ang)) * (0.6f + 1.1f * rnd())).normal();
+				const float w = w0 + (w1 - w0) * f;
+				channel(pts[i], pts[i] + dir * len, w * 0.7f, 0.35f, alpha * 0.8f, depth + 1);
+			}
+		};
+		// (one strike in four doesn't fork: it starts as deep as branches go)
+		const bool forks = rnd() > 0.25f;
+		const Vector3 start(ground.x + (rnd() - 0.5f) * 40.0f, top, ground.z + (rnd() - 0.5f) * 40.0f);
+		channel(start, ground, 1.8f, 0.9f, 1.0f, forks ? 0 : 2);
 	}
 	batch->flush();
 }

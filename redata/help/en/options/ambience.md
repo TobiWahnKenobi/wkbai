@@ -20,11 +20,11 @@ Beside each switch below is a slider: that sound's own volume, 0 to 200 %, defau
 
 ## Wind
 
-On by default. The wind as strong as it blows: a breeze in a calm, a rush in a strong wind, a howl in a gale, swelling with the gusts. It is quieter in the lee of woods and hills, stronger on crests and higher up, eerie in a blizzard and muffled in snow and fog. The climate changes its character too: drier and harder in deserts and steppes, a winter's howl in subarctic and continental lands.
+On by default. The wind as strong as it blows: a breeze in a calm, a rush in a strong wind, a loud howl in a gale, swelling with the gusts. It is quieter in the lee of woods and hills (less so in a gale), stronger on crests and higher up, eerie in a blizzard and muffled in snow and fog. The climate changes its character too: drier and harder in deserts and steppes, a winter's howl in subarctic and continental lands.
 
 ## Thunder
 
-On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre. Nearby it crashes, tearing, with a deep boom swelling under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
+On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre, its clap arriving with it: a strike close by cracks almost as it flashes. Nearby it crashes, tearing, with a deep boom swelling under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
 
 ## Waterfalls
 

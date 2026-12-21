@@ -66,12 +66,16 @@ struct SoundPlayer {
 		// behind the ground quieter and muffled (setBlocking); false: a sound only placed in a
 		// direction round the listener (the wind), never blocked
 		bool blockable = true;
+		float offset = 0.0f; // a one-off's: started this far into it (seconds of the file)
 	};
 	virtual void setAmbientLoop(int slot, const std::string& filePath, const AmbientVoice& v) {}
 	// A one-off ambient sound (a thunder clap, a bird's call; "file.wav#a-b": seconds a to b of it) in one of AMBIENT_SHOTS voices of its
 	// own (all busy: the quietest replaced, if quieter than this one)
 	static constexpr int AMBIENT_SHOTS = 12;
 	virtual void playAmbientSound(const std::string& filePath, const AmbientVoice& v) {}
+	// when a sound's first loud moment begins (a thunder's clap after its lead-in): seconds into
+	// the file ("file.wav#a-b": into that slice), found when it is loaded; 0 if unknown
+	virtual float soundOnset(const std::string& filePath) { return 0.0f; }
 	// every ambient voice stopped (the map left)
 	virtual void stopAmbience() {}
 

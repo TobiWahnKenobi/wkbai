@@ -12,6 +12,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include <cassert>
+#include <cmath>
 #include <cstring>
 #include <map>
 #include <string>
@@ -46,6 +47,7 @@ struct OALSoundPlayer : SoundPlayer {
 	ALCcontext* context = nullptr;
 
 	std::map<std::string, ALuint> sndBufCache;
+	std::map<std::string, float> sndOnset; // (soundOnset)
 	std::array<ALuint, MAX_SOURCES> sources;
 	std::array<uint32_t, MAX_SOURCES> sourceOwners{}; // the object each played for (STOP_SOUND)
 	// where each plays (its distance to the listener when started; -1 at the listener): with every
@@ -418,6 +420,33 @@ struct OALSoundPlayer : SoundPlayer {
 		}
 	}
 
+	// When a sound's first loud moment begins (a thunder's clap after its quiet lead-in), seconds:
+	// in 10 ms steps, the first within 10 dB of its loudest, back to where it rose (15 dB below
+	// that, at most 0.3 s before)
+	static float FindOnset(const std::vector<int16_t>& samples, size_t ch, uint32_t rate) {
+		const size_t step = std::max<size_t>(1, rate / 100), frames = samples.size() / ch, n = frames / step;
+		if (n == 0)
+			return 0.0f;
+		std::vector<float> db(n);
+		float top = -200.0f;
+		for (size_t k = 0; k < n; k++) {
+			double sum = 0.0;
+			for (size_t f = k * step; f < (k + 1) * step; f++) {
+				const double v = samples[f * ch] / 32768.0;
+				sum += v * v;
+			}
+			db[k] = 10.0f * std::log10((float)(sum / step) + 1e-10f);
+			top = std::max(top, db[k]);
+		}
+		size_t i = 0;
+		while (i < n && db[i] < top - 10.0f)
+			i++;
+		size_t j = i;
+		while (j > 0 && i - j < 30 && db[j - 1] > db[i] - 15.0f)
+			j--;
+		return (float)(j * step) / (float)rate;
+	}
+
 	// stereo: a two-channel file kept in stereo (for a sound around the listener; a stereo buffer
 	// is never placed in the world), else its first channel
 	// A sound's buffer, loaded once. "file.wav#a-b": only the seconds a to b of it (one peal out of
@@ -478,6 +507,7 @@ struct OALSoundPlayer : SoundPlayer {
 			}
 			if (samples.empty())
 				return std::nullopt;
+			sndOnset[fileSpec] = FindOnset(samples, two ? 2 : 1, wav.samplesPerSec);
 			alGenBuffers(1, &buf);
 			alBufferData(buf, two ? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16, samples.data(), samples.size() * 2, wav.samplesPerSec);
 			sndBufCache[key] = buf;
@@ -850,6 +880,15 @@ struct OALSoundPlayer : SoundPlayer {
 		setReverbSend(src, !v.atListener);
 		ambientShotGain[slot] = heard;
 		alSourcePlay(src);
+		if (v.offset > 0.0f)
+			alSourcef(src, AL_SEC_OFFSET, v.offset);
+	}
+
+	float soundOnset(const std::string& filePath) override {
+		if (!initialised || !getSoundBuf(filePath))
+			return 0.0f;
+		const auto it = sndOnset.find(filePath);
+		return it != sndOnset.end() ? it->second : 0.0f;
 	}
 
 	void stopAmbience() override {

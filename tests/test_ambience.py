@@ -218,6 +218,13 @@ class Ambience(unittest.TestCase):
             self.assertTrue(thunder, 'no thunder from the strike')
             print('  thunder:', ', '.join(f'{k} at {d:.0f} m' for d, k in thunder))
             self.assertEqual(thunder[0][1], 'near')
+            # its clap heard when the sound arrives (3 s a kilometre), not after the recording's
+            # lead-in: started that far in, less the time the sound took (a frame's leeway)
+            m = re.search(r'AMBIENCE thunder .*?; clap ([\d.]+) s in, started ([\d.]+) s in, heard ([\d.]+) s after', out)
+            self.assertIsNotNone(m, 'no clap timing\n' + out[-1500:])
+            clap, started, heard = (float(x) for x in m.groups())
+            print(f'  clap {clap:.2f} s into the recording, started {started:.2f} s in, the sound {heard:.2f} s on its way')
+            self.assertAlmostEqual(started, max(0.0, clap - heard), delta=0.12)
             missing = [l for l in out.splitlines() if l.startswith('Sound: ') and l.endswith(' not found')]
             self.assertFalse(missing, missing)
 

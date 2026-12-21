@@ -163,11 +163,18 @@ LoopLayer g_windHowl(SLOT_WIND_HOWL, { "ambient_wind_howling_1.wav" });
 LoopLayer g_windEerie(SLOT_WIND_EERIE, { "ambient_wind_spooky_1.wav", "ambient_wind_spooky_2.wav", "ambient_wind_spooky_3.wav", "ambient_wind_spooky_4.wav", "ambient_wind_spooky_5.wav" });
 LoopLayer* const g_windLayers[] = { &g_windLow, &g_windMed, &g_windHigh, &g_windHowl, &g_windEerie };
 
-// the thunder still on its way: where it struck, when it is heard
+// the thunder still on its way: where it struck, when its clap is heard; once chosen, its
+// recording and our deep rumble under it, each started so that its clap lands then
 struct Thunder {
 	double at;
-	Vector3 dir;    // from the listener, unit
-	float distance; // m
+	Vector3 dir;        // from the listener, unit
+	float distance;     // m
+	bool clap = true;   // a strike's (its clap lined up); false: a distant grumble, as it comes
+	bool chosen = false;
+	std::string file, low;
+	float gain = 0.0f, lowGain = 0.0f, lowpass = 1.0f, pitch = 1.0f;
+	double fileAt = 0.0, lowAt = 0.0; // when each starts (earlier than at by its lead-in)
+	bool filePlayed = false, lowPlayed = false;
 };
 std::vector<Thunder> g_thunder;
 double g_nextRumble = 0.0;
@@ -300,13 +307,16 @@ void UpdateWind(SoundPlayer* sp, Client* client, float dt, float zoomOut)
 		std::max(Smoothstep(16.0f, 22.0f, speed), 0.5f * eerie),
 		eerie * Smoothstep(3.0f, 9.0f, speed + 4.0f),
 	};
-	// louder the stronger it blows, swelling with the gusts
-	float loud = (0.35f + 0.65f * std::clamp(speed / 18.0f, 0.0f, 1.0f)) * gainScale;
+	// louder the stronger it blows, swelling with the gusts; a gale's much louder still (about
+	// 5 dB more at 20 m/s, 7 dB at 25: the play test of 2026-12-21 found a gale very faint)
+	const float gale = Smoothstep(12.0f, 24.0f, speed);
+	float loud = (0.35f + 0.65f * std::clamp(speed / 18.0f, 0.0f, 1.0f) + 1.2f * gale) * gainScale;
 	loud *= 1.0f + gustSwell * std::clamp(g_wind.gust - 1.0f, -0.5f, 1.0f);
 	// near the ground: calmer in a wood's or a hill's lee, harder on a crest (less so from high up),
 	// and more of it the higher the camera is
 	const float shelter = std::clamp(g_windShelter.at(g_hearAt.x, g_hearAt.z), 0.25f, 1.35f);
-	const float local = shelter + (1.0f - shelter) * 0.6f * zoomOut;
+	// (a gale roars in a wood too: the shelter counts for half as much)
+	const float local = shelter + (1.0f - shelter) * std::max(0.6f * zoomOut, shelter < 1.0f ? 0.5f * gale : 0.0f);
 	loud *= (0.45f + 0.55f * local) * (1.0f + 0.3f * zoomOut);
 	// snow and fog muffle it
 	const float lowpass = env.active ? std::clamp(1.0f - 0.35f * env.snowShown - 0.2f * env.fog, 0.35f, 1.0f) : 1.0f;
@@ -320,6 +330,43 @@ void UpdateWind(SoundPlayer* sp, Client* client, float dt, float zoomOut)
 		v.pitch = pitch;
 		g_windLayers[i]->update(sp, dt, base * loud * w[i], v);
 	}
+}
+
+// A thunder's sounds, by distance: one of the CC0 recordings (Sounds/Ambient/CREDITS.md): near
+// (under 1.5 km) a sharp, loud strike; in the middle (to 4 km) a rolling peal, or one of the
+// original's peals (nothing below 80 Hz and above 1 kHz in them); far only a low rumble. Our own
+// deep rumble under it (the sub-bass most recordings lack). Further: quieter, more muffled.
+// A strike's are started early by their lead-in (SoundPlayer::soundOnset: where the clap begins
+// in the recording), so the clap is heard at t.at, not a second or more after it.
+void ChooseThunder(SoundPlayer* sp, Thunder& t)
+{
+	static const char* const peals[] = {
+		"ambient_thunder_1.wav#0-12.5",  // sudden
+		"ambient_thunder_1.wav#16-31.5", // swelling
+		"ambient_thunder_2.wav#0-16",    // swelling
+		"ambient_thunder_2.wav#18-38",   // long rolling
+	};
+	const float d = t.distance;
+	const float near = 1.0f / (1.0f + d / 800.0f);
+	t.lowpass = std::clamp(1.0f - d / 4500.0f, 0.1f, 1.0f);
+	t.pitch = std::clamp(1.0f - d / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
+	if (d < 1500.0f) {
+		t.file = AMBIENT + "thunder_near_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav";
+		t.gain = 3.2f * near;
+	}
+	else if (d < 4000.0f) {
+		const int k = (int)Random(0.0f, 6.999f); // three recordings, the original's four peals
+		t.file = k < 3 ? AMBIENT + "thunder_mid_" + std::to_string(1 + k) + ".wav" : BACKGROUND + peals[k - 3];
+		t.gain = std::max(0.4f, 4.5f * near);
+	}
+	else {
+		t.file = AMBIENT + "thunder_far_" + std::to_string(1 + (int)Random(0.0f, 1.999f)) + ".wav";
+		t.gain = 2.4f / (1.0f + d / 3000.0f);
+	}
+	t.lowGain = 2.0f / (1.0f + d / 3000.0f);
+	t.low = AMBIENT + "thunder_low_" + std::to_string((int)Random(1.0f, 3.999f)) + ".wav";
+	t.fileAt = t.at - (t.clap ? sp->soundOnset(t.file) / t.pitch : 0.0f);
+	t.lowAt = t.at - (t.clap ? sp->soundOnset(t.low) / t.pitch : 0.0f);
 }
 
 void UpdateThunder(SoundPlayer* sp, Client* client)
@@ -338,57 +385,48 @@ void UpdateThunder(SoundPlayer* sp, Client* client)
 			g_nextRumble = now + Random(8.0f, 30.0f);
 		else if (now >= g_nextRumble) {
 			const float a = Random(0.0f, 6.2831853f);
-			g_thunder.push_back({ now, Vector3(std::cos(a), 0.15f, std::sin(a)).normal(), Random(2500.0f, 6000.0f) });
+			Thunder t{ now, Vector3(std::cos(a), 0.15f, std::sin(a)).normal(), Random(2500.0f, 6000.0f) };
+			t.clap = false;
+			g_thunder.push_back(t);
 			g_nextRumble = now + Random(20.0f, 60.0f);
 		}
 	}
 	else
 		g_nextRumble = 0.0;
 	for (size_t i = 0; i < g_thunder.size();) {
-		const Thunder& t = g_thunder[i];
-		if (now < t.at) { i++; continue; }
-		// By distance, one of the CC0 recordings (Sounds/Ambient/CREDITS.md): near (under 1.5 km) a
-		// sharp, loud strike; in the middle (to 4 km) a rolling peal, or one of the original's
-		// peals (nothing below 80 Hz and above 1 kHz in them); far only a low rumble. Our own deep
-		// rumble under it (the sub-bass most recordings lack). Further: quieter, more muffled.
-		static const char* const peals[] = {
-			"ambient_thunder_1.wav#0-12.5",  // sudden
-			"ambient_thunder_1.wav#16-31.5", // swelling
-			"ambient_thunder_2.wav#0-16",    // swelling
-			"ambient_thunder_2.wav#18-38",   // long rolling
-		};
-		const float d = t.distance;
-		const float near = 1.0f / (1.0f + d / 800.0f);
-		const float lowpass = std::clamp(1.0f - d / 4500.0f, 0.1f, 1.0f);
-		const float pitch = std::clamp(1.0f - d / 30000.0f, 0.85f, 1.0f) * Random(0.96f, 1.04f);
-		const char* const kind = d < 1500.0f ? "near" : d < 4000.0f ? "mid" : "far";
-		std::string file;
-		float gain = 0.0f;
-		if (d < 1500.0f) {
-			file = AMBIENT + "thunder_near_" + std::to_string(1 + (int)Random(0.0f, 3.999f)) + ".wav";
-			gain = 3.2f * near;
+		Thunder& t = g_thunder[i];
+		if (!t.chosen) {
+			ChooseThunder(sp, t);
+			t.chosen = true;
 		}
-		else if (d < 4000.0f) {
-			const int k = (int)Random(0.0f, 6.999f); // three recordings, the original's four peals
-			file = k < 3 ? AMBIENT + "thunder_mid_" + std::to_string(1 + k) + ".wav" : BACKGROUND + peals[k - 3];
-			gain = std::max(0.4f, 4.5f * near);
-		}
-		else {
-			file = AMBIENT + "thunder_far_" + std::to_string(1 + (int)Random(0.0f, 1.999f)) + ".wav";
-			gain = 2.4f / (1.0f + d / 3000.0f);
-		}
-		const float low = 2.0f / (1.0f + d / 3000.0f);
-		const int variant = (int)Random(1.0f, 3.999f);
-		auto play = [&](const std::string& f, float g, float lp) {
+		// each started when its time comes: a clap closer than its recording's lead-in is long
+		// starts that far into the recording (its quiet lead-in skipped), so it still lands with
+		// the strike (and as late as the sound takes to come from there: 3 s a kilometre)
+		auto play = [&](const std::string& f, double startAt, float g, float lp) {
 			SoundPlayer::AmbientVoice v = FromDirection(t.dir, g * AmbienceVolume("ambienceThunder"), lp);
-			v.pitch = pitch;
+			v.pitch = t.pitch;
+			const float late = (float)(now - startAt) * t.pitch;
+			v.offset = late > 0.03f ? late : 0.0f;
 			sp->playAmbientSound(f, v);
 		};
-		play(file, gain, lowpass);
-		play(AMBIENT + "thunder_low_" + std::to_string(variant) + ".wav", low, 1.0f);
-		if (g_testPrint)
-			printf("AMBIENCE thunder %s at %.0f m: %s %.2f, low %.2f, lowpass %.2f\n", file.substr(file.rfind('\\') + 1).c_str(), d, kind, gain, low, lowpass);
-		g_thunder.erase(g_thunder.begin() + i);
+		if (!t.filePlayed && now >= t.fileAt) {
+			play(t.file, t.fileAt, t.gain, t.lowpass);
+			t.filePlayed = true;
+			if (g_testPrint) {
+				const char* const kind = t.distance < 1500.0f ? "near" : t.distance < 4000.0f ? "mid" : "far";
+				printf("AMBIENCE thunder %s at %.0f m: %s %.2f, low %.2f, lowpass %.2f; clap %.2f s in, started %.2f s in, heard %.2f s after the strike\n",
+					t.file.substr(t.file.rfind('\\') + 1).c_str(), t.distance, kind, t.gain, t.lowGain, t.lowpass,
+					sp->soundOnset(t.file), std::max(0.0, now - t.fileAt) * t.pitch, t.distance / 343.0f);
+			}
+		}
+		if (!t.lowPlayed && now >= t.lowAt) {
+			play(t.low, t.lowAt, t.lowGain, 1.0f);
+			t.lowPlayed = true;
+		}
+		if (t.filePlayed && t.lowPlayed)
+			g_thunder.erase(g_thunder.begin() + i);
+		else
+			i++;
 	}
 }
 
