@@ -68,13 +68,20 @@ struct DiligentPostProcess {
 		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
 		// measure the scene's brightness for the eye's adaptation (sceneLuminance)
 		float look[4] = { 0, 0, 0, 0 };
+		// the picture's tuning (RenderSettings::lookTemperature ... filmGrain): the white balance's
+		// red, green and blue gains (1: none), the shadows' lift; the midtones' gamma (1: none), the
+		// highlights' gain (1: none), the vignette, the film grain
+		float tune[8] = { 1, 1, 1, 0, 1, 1, 0, 0 };
 		bool measureLuminance = false;
 	};
 	// The object motion vectors' clear value: no moving object drawn there (the camera's
 	// motion is computed from the depth instead)
 	static constexpr float NO_OBJECT_MOTION = 32768.0f;
 
-	DiligentPostProcess(Diligent::IRenderDevice* device, Diligent::TEXTURE_FORMAT colorFormat, Diligent::TEXTURE_FORMAT depthFormat);
+	// colorFormat: the composite's and the anti-aliasing's (the back buffer's); sceneFormat: the
+	// scene's colour target and its copies (RGBA16F with the HDR pipeline; unknown: colorFormat)
+	DiligentPostProcess(Diligent::IRenderDevice* device, Diligent::TEXTURE_FORMAT colorFormat, Diligent::TEXTURE_FORMAT depthFormat,
+		Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN);
 	~DiligentPostProcess();
 	// the scene's targets at this size, the back buffer's size (larger: FSR upscales to it)
 	void resize(uint32_t width, uint32_t height, uint32_t outputWidth, uint32_t outputHeight);

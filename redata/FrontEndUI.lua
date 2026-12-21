@@ -134,6 +134,8 @@ local function button(text, x, y, w, h, enabled, selected, help)
 	if selected or (hot and mouse.down) then suffix = "_Dep" elseif hot then suffix = "_High" end
 	threeSlice(ART.button, suffix, BUTTON_RIM, x, y, w, h)
 	local font = (h < L(30)) and FONT_SMALL_BUTTON or FONT_BUTTON
+	-- a label wider than the space inside the rims (an option's longer choice) takes the small font
+	if font == FONT_BUTTON and textWidth(font, text, S) > w - L(40) then font = FONT_SMALL_BUTTON end
 	centredText(font, text, x, y, w, h, enabled and WHITE or GREY)
 	return hot and mouse.released
 end

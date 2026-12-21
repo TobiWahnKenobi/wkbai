@@ -276,6 +276,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -290,6 +293,24 @@ float3 GradeColour(float3 c)
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+}
+
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3): the light summed in linear light.
+// Lin: a display value (a texture's colour, a light's colour as tuned) to linear light, gamma 2.2;
+// Unlin: back, at the shader's end (the scene target keeps display values). Both nothing without
+// it, so the same code is the display-referred shading as before. (The sign kept: the grade's
+// pushes may go below 0 in a channel, CastLightOn.)
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
 
 cbuffer SunBuffer
@@ -563,8 +584,9 @@ Texture2D reflRt;
 // GradeColour undone (without its clipping): the frame before's colour as the light it was
 float3 UngradeColour(float3 c)
 {
-	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel)
-	if (HdrLook > 0) {
+	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel; with the HDR
+	// pipeline, HdrLook 2, the frame before holds the light before the curve already)
+	if (HdrLook > 0 && HdrLook < 1.5) {
 		const float y = min(max(c.r, max(c.g, c.b)), 0.995);
 		if (y > 1e-5) {
 			const float s = 1 + 0.4 * HdrContrast, P = 0.46, X0 = 0.2, X1 = 0.75;
@@ -865,9 +887,17 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// ambient (the vertex-lit paths, sun and ambient in one colour: the shadow keeps 55%)
 	const float rtSun = RtSunMask(input.Pos) * TerrainHorizonShadow(input.WorldPos), occ = AoMask(input.Pos);
 	if (dot(input.Norm, input.Norm) == 0)
-		return input.Color.rgb * albedo * lerp(0.55, 1, rtSun) * occ;
+		return Unlin(Lin(input.Color.rgb * albedo) * lerp(0.55, 1, rtSun) * occ);
 	if (MeshLighting.z == 0) {
-		float3 lit = (input.Color.rgb * lerp(0.55, 1, rtSun) * occ + FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb) * albedo;
+		// (linear lighting: the vertex light, the fires' and the albedo to linear light, Lin, the
+		// shadow and the occlusion on that, the sum back at the end)
+		// (the wet sheen and the light through leaves and skin as tuned, added as display values
+		// after the sum, extra: on the original's dark leaves a sheen summed in linear light
+		// outweighed their colour, the crowns grey)
+		const float3 albedoV = albedo;
+		albedo = Lin(albedo);
+		float3 lit = (Lin(input.Color.rgb) * lerp(0.55, 1, rtSun) * occ + Lin(FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb)) * albedo;
+		float3 extra = float3(0, 0, 0);
 		// the wet look on the vertex-lit models (Model highlights off): the film of water's sky
 		// sheen, by the Fresnel with a floor, less on faces turned down out of the rain (without
 		// it a house stayed matte in heavy rain, the user's play test 13 of 17.9, 2026-12-05:
@@ -881,7 +911,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			const float3 wrd = normalize(float3(wr.x, abs(wr.y) * 0.6 + 0.05, wr.z));
 			// (a tree's leaves half as much as before: "Leaves are a bit too shiny in the rain", the
 			// user's play test 17 of 17.9, 2026-12-08; a leaf's film is broken by its veins and hairs)
-			lit += EnvColour(wrd) * ((0.05 + 0.95 * pow(1 - wnv, 5)) * (input.Leaves.z > 0.5 ? 0.3 : 0.5) * FireLightCount.w * saturate(0.8 + 0.7 * wn.y) * occ) * input.Tint.rgb;
+			extra += EnvColour(wrd) * ((0.05 + 0.95 * pow(1 - wnv, 5)) * (input.Leaves.z > 0.5 ? 0.3 : 0.5) * FireLightCount.w * saturate(0.8 + 0.7 * wn.y) * occ) * input.Tint.rgb;
 		}
 		// (a tree's leaves lit from behind: as on the per-pixel path)
 		if (Foliage.x > 0) {
@@ -891,18 +921,18 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 				ln = -ln;
 			// (the sun's shadow a quarter left: a crown seen against the light lies in its own
 			// shadow, the very leaves the light comes through; less deep in the crown, occ)
-			lit += LeafThrough(input, ln, lv, albedo, lerp(0.25, 1, rtSun) * occ * input.Tint.a) * input.Tint.rgb;
+			extra += LeafThrough(input, ln, lv, albedoV, lerp(0.25, 1, rtSun) * occ * input.Tint.a) * input.Tint.rgb;
 			// skin: the sun's light wrapped round it (the vertex light's n.l replaced by the
 			// wrapped one's), its thin parts glowing against the light
 			const float2 skin = SkinShare();
 			if (skin.x > 0) {
 				const float3 sn = normalize(input.Norm);
 				const float nlRaw = dot(sn, normalize(SunDirection));
-				lit += albedo * SunColour.rgb * (MeshLighting.y * rtSun * input.Tint.a) * (SkinWrap(nlRaw, skin.x) - saturate(nlRaw)) * input.Tint.rgb;
-				lit += SkinThrough(ln, lv, albedo, lerp(0.5, 1, rtSun) * input.Tint.a, skin.y) * input.Tint.rgb;
+				lit += albedo * Lin(SunColour.rgb * MeshLighting.y * input.Tint.rgb) * (rtSun * input.Tint.a) * (SkinWrap(nlRaw, skin.x) - saturate(nlRaw));
+				extra += SkinThrough(ln, lv, albedoV, lerp(0.5, 1, rtSun) * input.Tint.a, skin.y) * input.Tint.rgb;
 			}
 		}
-		return lit;
+		return Unlin(lit) + extra;
 	}
 	float3 n = normalize(input.Norm);
 	// a face seen from its back (the HD models' double-sided materials, a face turned the wrong
@@ -974,12 +1004,15 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	const float lift = saturate(1 - roughness * 2) * 0.75;
 	if (rd.y < 0)
 		rd = normalize(float3(rd.x, lerp(rd.y, -0.6 * rd.y, lift), rd.z));
-	const float3 sharp = EnvColour(rd);
+	const float3 sharp = Lin(EnvColour(rd));
 	const float3 hemi = 0.5 * EnvColour(n) + 0.25 * EnvColour(normalize(n + float3(0, 1, 0))) + 0.25 * EnvColour(normalize(float3(n.x, 0.05, n.z) + 1e-4));
 	float3 sharpFound = sharp;
 	// the sky light (RenderSettings::skyGI): the ambient and the sky's reflection as much as the
 	// point sees of the sky, the sun's light bounced off the ground onto faces turned down, the
 	// clouds' shadow on the sun's light only
+	// (linear lighting: the ambient's colour and strength, the reflected sky and ground to linear
+	// light, Lin; the visibility, occlusion and shadow factors on that)
+	ambientTint = Lin(ambientTint * MeshLighting.x);
 	const bool gi = SkyOccRegion.w != 0;
 	float vis = 1, sunShade = 1, allShade = input.Tint.a;
 	float3 bounce = float3(0, 0, 0);
@@ -1004,7 +1037,11 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (skin: the sun's light wrapped round it, SkinWrap)
 	const float2 skin = SkinShare();
 	const float3 nlDiffuse = skin.x > 0 ? SkinWrap(dot(n, l), skin.x) : nl.xxx;
-	float3 diffuse = min((MeshLighting.x * orm.r * ambientTint + bounce * orm.r) * occ * lerp(0.55, 1, rtSun) + MeshLighting.y * SunColour.rgb * nlDiffuse * sunShade, 1);
+	// (linear lighting: the sum not clamped at 1, the light over white kept for the HDR pipeline)
+	const float3 sunL = Lin(MeshLighting.y * SunColour.rgb);
+	float3 diffuse = min((orm.r * ambientTint + Lin(bounce) * orm.r) * occ * lerp(0.55, 1, rtSun) + sunL * nlDiffuse * sunShade, LinearLight() ? 1e4 : 1);
+	const float3 albedoD = albedo;
+	albedo = Lin(albedo);
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
 	float k = a / 2;
 	float gvis = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k));
@@ -1013,8 +1050,8 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// 0.11, the Blacksmith's 0.3), while real metals reflect 50-95%: taken as it was, f0 0.11
 	// made every metal a black mirror of the sky.
 	const float METAL_F0 = 0.62;
-	const float lum = dot(albedo, float3(0.299, 0.587, 0.114));
-	const float3 metalF0 = saturate(albedo * clamp(METAL_F0 / max(lum, 1e-3), 1, 6));
+	const float lum = dot(albedoD, float3(0.299, 0.587, 0.114));
+	const float3 metalF0 = saturate(albedoD * clamp(METAL_F0 / max(lum, 1e-3), 1, 6));
 	// glossy non-metals (glass, polish, glaze: roughness under 0.35) a clear-coat's reflectance,
 	// up to 0.14 (glass's 0.04 left a pane over its baked albedo with no visible reflection)
 	const float gloss = saturate((0.35 - roughness) / 0.25);
@@ -1037,14 +1074,14 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		float3 rr = normalize(lerp(r, n, a) + jit * a * 0.8);
 		rr = normalize(rr + n * max(0.02 - dot(rr, n), 0));
 		const float4 ssr = ScreenReflection(input.WorldPos + n * (0.02 + 0.0005 * distance(input.WorldPos, FogCamera.xyz)), rr, pixel);
-		float3 found = ssr.a < 0 ? float3(0, 0, 0) : ssr.rgb;
+		float3 found = ssr.a < 0 ? float3(0, 0, 0) : Lin(ssr.rgb);
 		float trust = max(ssr.a, 0);
 		dbgFound = ssr.a < 0 ? ssr.rgb : float3(1, 1, 1);
 		if (Reflect.x > 1.5 && trust < 0.99) {
 			const float4 rt = reflRt.SampleLevel(lightMaskSampler, pixel * LightMasks.zw, 0);
 			if (rt.a > 0.5) {
 				// a model in the way: its colour as the frame before showed it, else a shaded wall
-				const float3 wall = lerp(diffuse * 0.5, UngradeColour(rt.rgb), saturate(rt.a - 1));
+				const float3 wall = lerp(diffuse * 0.5, Lin(UngradeColour(rt.rgb)), saturate(rt.a - 1));
 				found = lerp(wall, found, trust);
 				trust = 1;
 			}
@@ -1059,12 +1096,14 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// whatever its albedo; now a rough metal is lit like a diffuse surface of its F0's colour,
 	// and only the smooth part mirrors the sky, the ground and the screen.
 	const float3 skyReflected = lerp(sharpFound * orm.r * vis * occ, diffuse, blur);
-	float3 sky = skyReflected * fv;
-	float3 fire = FireLight(input.WorldPos, n) * orm.r;
+	// (linear lighting: the reflection worked out in linear light, its share fv on its display
+	// value, as tuned; added after the diffuse sum, below)
+	float3 sky = Unlin(skyReflected) * fv;
+	float3 fire = Lin(FireLight(input.WorldPos, n)) * orm.r;
 	// Ultra's lamps and windows: direct light, without the occlusion (DirectWindowLight)
 	float3 cast = float3(0, 0, 0);
 	if (gi && GIRegion.w != 0)
-		cast = CastLightOn(albedo * (1 - metal), DirectWindowLight(input.WorldPos, n));
+		cast = Lin(CastLightOn(albedoD * (1 - metal), DirectWindowLight(input.WorldPos, n)));
 	// WKBAI_MODEL_DEBUG (Season.z): 1 the ORM map, 2 metalness, 3 the sky's reflection x4,
 	// 4 the reflected sky's colour, 5 the sun's highlight, 6 the albedo, 7 f0, 8 NaN finder (sharp,
 	// hemi, specular), 9 sky visibility / occlusion / sun shadow, 10 roughness, metal, NaN,
@@ -1077,7 +1116,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		if (m == 3) return sky * 4;
 		if (m == 4) return skyReflected;
 		if (m == 5) return specular;
-		if (m == 6) return albedo;
+		if (m == 6) return albedoD;
 		if (m == 7) return f0;
 		if (m == 8) return float3(any(isnan(sharp)) ? 1 : 0, any(isnan(hemi)) ? 1 : 0, any(isnan(specular)) ? 1 : 0);
 		if (m == 9) return float3(vis, occ, PomShadow * rtSun);
@@ -1095,10 +1134,15 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 		tree += sharp * (0.05 + 0.95 * pow(1 - nv, 5)) * 0.18 * FireLightCount.w * vis * occ; // (half: play test 17)
 	// (the sun's shadow a quarter left: a crown seen against the light lies in its own shadow, the
 	// very leaves the light comes through; less deep in the crown, occ)
-	tree += LeafThrough(input, nFace, v, albedo, lerp(0.25, 1, rtSun) * occ * PomShadow * (gi ? input.Tint.a : 1));
-	tree += SkinThrough(n, v, albedo, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1), skin.y);
+	tree += LeafThrough(input, nFace, v, albedoD, lerp(0.25, 1, rtSun) * occ * PomShadow * (gi ? input.Tint.a : 1));
+	tree += SkinThrough(n, v, albedoD, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1), skin.y);
 	// (the light a surface reflects it does not also scatter: the diffuse less the Fresnel)
-	return ((diffuse * albedo * (1 - metal) * (1 - fv) + specular + sky + tree) * allShade + fire * albedo * (1 - metal) + cast) * input.Tint.rgb;
+	// (linear lighting: the diffuse sum, the fires' and the lamps' in linear light, back to display
+	// values; the sun's highlight, the reflection and the light through leaves and skin added to
+	// that as tuned: summed in linear light, a 4 % sheen outweighed the original's dark leaves, the
+	// crowns went grey)
+	return Unlin((diffuse * albedo * (1 - metal) * (1 - fv) * allShade + fire * albedo * (1 - metal) + cast) * Lin(input.Tint.rgb))
+		+ (specular + sky + tree) * allShade * input.Tint.rgb;
 }
 
 // wkbai's weather on a model: snow lying where the surface faces up (roofs, ledges, the tops of
@@ -2036,6 +2080,14 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	RefCntAutoPtr<IPipelineResourceSignature> signature, envSignature, animSignature;
 	// [animated][alpha test]
 	RefCntAutoPtr<IPipelineState> pipelines[2][2], shadowPipelines[2][2], motionPipelines[2][2];
+	// the HDR pipeline's (DiligentGfx::sceneFormat, RGBA16F): the world's models into the float
+	// scene target; pipelines then for the back buffer (a unit's portrait over the HUD)
+	RefCntAutoPtr<IPipelineState> floatPipelines[2][2];
+	using PsoTable = RefCntAutoPtr<IPipelineState>[2][2];
+	PsoTable& colourPipelines(DiligentGfx* g)
+	{
+		return floatPipelines[0][0] && g->CurrentColorFormat() == g->sceneFormat ? floatPipelines : pipelines;
+	}
 	// the depth pre-pass's (renderDepth): depthOnly while it draws; prepared after it, until the
 	// shading's render()
 	RefCntAutoPtr<IPipelineState> depthPipelines[2][2];
@@ -2677,7 +2729,7 @@ void DiligentEnhancedSceneRenderer::init()
 				}
 				else {
 					gp.NumRenderTargets = 1;
-					gp.RTVFormats[0] = dgfx->swapChain->GetDesc().ColorBufferFormat;
+					gp.RTVFormats[0] = dgfx->backFormat; // (the swap chain's, or the HDR10 output's frame)
 					gp.DSVFormat = dgfx->swapChain->GetDesc().DepthBufferFormat;
 					// As after IRenderer::BeginMeshDrawing() on D3D11: no blending, depth test
 					// LESS_EQUAL with writes, default rasterizer (back faces culled).
@@ -2699,6 +2751,13 @@ void DiligentEnhancedSceneRenderer::init()
 				ShaderCache::CreateGraphicsPipeline(device, ci, &pso);
 				if (!pso)
 					ferr("Diligent: could not create the enhanced scene pipeline.");
+				if (!shadow && dgfx->sceneFormat != gp.RTVFormats[0]) {
+					ci.PSODesc.Name = "Enhanced scene (float target)";
+					gp.RTVFormats[0] = dgfx->sceneFormat;
+					ShaderCache::CreateGraphicsPipeline(device, ci, &_impl->floatPipelines[anim][alpha]);
+					if (!_impl->floatPipelines[anim][alpha])
+						ferr("Diligent: could not create the enhanced scene pipeline for the float target.");
+				}
 				if (!shadow) {
 					// the depth pre-pass's: into the lighting depth alone, the same vertex shader and
 					// alpha test (the same depth as the shading's)
@@ -3371,7 +3430,7 @@ void DiligentEnhancedSceneRenderer::render()
 		dispatch(2, (uint32_t)fg.draws.size());
 		uavBarrier(fg.args);
 		const auto& table = pipelineKind == DRAW_GI_EMIT ? _impl->giEmitPipelines : pipelineKind == DRAW_GI ? _impl->giPipelines
-			: pipelineKind == DRAW_SHADOWS ? _impl->shadowPipelines : pipelineKind == DRAW_DEPTH ? _impl->depthPipelines : _impl->pipelines;
+			: pipelineKind == DRAW_SHADOWS ? _impl->shadowPipelines : pipelineKind == DRAW_DEPTH ? _impl->depthPipelines : _impl->colourPipelines(dgfx);
 		for (ForestGpu::Group& gr : fg.groups) {
 			if (gr.members == 0)
 				continue;
@@ -3455,7 +3514,7 @@ void DiligentEnhancedSceneRenderer::render()
 					: dgfx->StreamVertexData(instances.data(), count * sizeof(Instance), instanceOffset);
 
 				ctx->SetPipelineState((mode == DRAW_GI_EMIT ? _impl->giEmitPipelines : giPass ? _impl->giPipelines : shadowPass ? _impl->shadowPipelines
-					: motionPass ? _impl->motionPipelines : mode == DRAW_DEPTH ? _impl->depthPipelines : _impl->pipelines)[enhAnim ? 1 : 0][alpha]);
+					: motionPass ? _impl->motionPipelines : mode == DRAW_DEPTH ? _impl->depthPipelines : _impl->colourPipelines(dgfx))[enhAnim ? 1 : 0][alpha]);
 				drawn = true;
 				ctx->CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 				if (!envCommitted) {

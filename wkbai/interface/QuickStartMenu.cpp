@@ -172,6 +172,8 @@ void QuickStartMenu::newSession()
 void QuickStartMenu::refreshSaveGames(bool keepSelection)
 {
 	const std::string selected = (keepSelection && savselected < savegames.size()) ? savegames[savselected] : std::string();
+	// a save's half-written copy of a game that stopped while saving (WriteFileWhole) not listed
+	RemoveStaleTemporaries(g_userPath / "saved" / "Save_Games");
 	auto* gsl = ListFiles("Save_Games");
 	savegames = std::move(*gsl);
 	delete gsl;

@@ -146,6 +146,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -160,6 +163,22 @@ float3 GradeColour(float3 c)
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+}
+
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models'
+// (DiligentEnhancedSceneRenderer): Lin a display value to linear light, Unlin back; both nothing
+// without it
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
 
 float Hash(float2 p)
@@ -330,7 +349,8 @@ float4 Smoke(FIRE_OUTPUT i)
 	float n = Fbm(i.UV * 2.4 + seed * 7.3 + float2(0, -Params.x * 0.07), 2);
 	float a = i.Look.x * (1 - r2) * (1 - r2) * saturate(0.25 + n * 1.3) * SoftEdge(i, i.More.y * 0.4);
 	float grey = i.Look.w;
-	float3 col = grey * Light.rgb + Blackbody(1200) * i.More.z * 0.45 * saturate(1 - i.UV.y * 0.8);
+	// (linear lighting: the sky's light and the fire's from below summed in linear light)
+	float3 col = Unlin(Lin(grey * Light.rgb) + Lin(Blackbody(1200) * i.More.z * 0.45 * saturate(1 - i.UV.y * 0.8)));
 	col = lerp(col, FogTint(i.World), i.Fog);
 	return float4(GradeColour(col) * a, a);
 }
@@ -460,7 +480,7 @@ namespace {
 		ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 		auto& gp = ci.GraphicsPipeline;
 		gp.NumRenderTargets = 1;
-		gp.RTVFormats[0] = gfx->swapChain->GetDesc().ColorBufferFormat;
+		gp.RTVFormats[0] = gfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
 		gp.DSVFormat = gfx->swapChain->GetDesc().DepthBufferFormat;
 		gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP;
 		gp.RasterizerDesc.CullMode = CULL_MODE_NONE;

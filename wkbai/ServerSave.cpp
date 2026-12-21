@@ -34,8 +34,6 @@
 #include <algorithm>
 #include "util/SimRandom.h"
 #include <sstream>
-#include <fstream>
-#include <atomic>
 #include "platform.h"
 
 namespace {
@@ -103,37 +101,25 @@ namespace {
 		return all;
 	}
 
-	bool writeTo(const std::filesystem::path& path, const std::string& text, bool textMode)
-	{
-		std::ofstream out(path, textMode ? std::ios::out | std::ios::trunc : std::ios::out | std::ios::trunc | std::ios::binary);
-		if (!out)
-			return false;
-		out.write(text.data(), (std::streamsize)text.size());
-		out.flush();
-		const bool ok = (bool)out;
-		out.close();
-		return ok && !out.fail();
-	}
-
-	// written beside it first and put in its place once whole: a save written over an older one
-	// keeps the older one should the game stop half way (a crash, a full disk)
+	// written whole or not at all, on the disk itself (WriteFileWhole): a save written over an older
+	// one keeps the older one should the game stop half way (a crash, a full disk, a power cut).
+	// Text mode: the line breaks the original's text files have on Windows (as a text stream wrote them)
 	bool writeFile(const std::filesystem::path& path, const std::string& text, bool textMode)
 	{
-		static std::atomic<unsigned> counter{ 0 };
-		char suffix[64];
-		snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", ProcessId(), counter++);
-		std::filesystem::path tmp = path;
-		tmp += suffix;
-		std::error_code ec;
-		if (!writeTo(tmp, text, textMode)) {
-			std::filesystem::remove(tmp, ec);
-			return false;
+#ifdef _WIN32
+		if (textMode) {
+			std::string crlf;
+			crlf.reserve(text.size() + text.size() / 16);
+			for (const char c : text) {
+				if (c == '\n')
+					crlf += '\r';
+				crlf += c;
+			}
+			return WriteFileWhole(path, crlf.data(), crlf.size());
 		}
-		if (RenameReplacing(tmp, path))
-			return true;
-		// (the place not to be replaced, e.g. a file another program holds open: as before, written there)
-		std::filesystem::remove(tmp, ec);
-		return writeTo(path, text, textMode);
+#endif
+		(void)textMode;
+		return WriteFileWhole(path, text.data(), text.size());
 	}
 
 	// The side files of an original-format save, or of an older wkbai save
@@ -446,11 +432,22 @@ namespace {
 
 bool Server::saveGame(const char* filename)
 {
+	return saveGameTo(filename, nullptr);
+}
+
+bool Server::saveGameToMemory(std::string& out)
+{
+	return saveGameTo(nullptr, &out);
+}
+
+bool Server::saveGameTo(const char* filename, std::string* memory)
+{
 	if (!level || !gameSet)
 		return false;
-	const std::filesystem::path path = PathFromUtf8(filename);
+	const std::filesystem::path path = filename ? PathFromUtf8(filename) : std::filesystem::path();
 	std::error_code ec;
-	std::filesystem::create_directories(path.parent_path(), ec);
+	if (filename)
+		std::filesystem::create_directories(path.parent_path(), ec);
 	std::string world;
 	world.reserve(4 << 20);
 	SaveWriter w{ world, *gameSet };
@@ -839,7 +836,8 @@ bool Server::saveGame(const char* filename)
 	}
 
 	auto sidePath = [&](const char* ext) { std::filesystem::path side = path; side += ext; return side; };
-	const bool original = savingLevel || saveOriginalFormat || g_settings.value("saveFormat", std::string()) == "original";
+	// (in memory: wkbai's file, everything in it, whatever the setting)
+	const bool original = !memory && (savingLevel || saveOriginalFormat || g_settings.value("saveFormat", std::string()) == "original");
 	if (original) {
 		// the original's format (text mode: its line breaks), with wkbai's state beside it in
 		// <save>.ai.txt, .env.txt, .paths.txt, .history.txt, .movement.txt, .ministries.txt,
@@ -896,6 +894,10 @@ bool Server::saveGame(const char* filename)
 	// when loaded (a saved campaign mission, a recording's start)
 	if (!savingLevel && Missions::Active())
 		file.add("mission", 1, Missions::SaveText());
+	if (memory) {
+		*memory = file.write();
+		return true;
+	}
 	const bool ok = writeFile(path, file.write(), false);
 	// an older save's side files of the same name would be stale: everything is in the file now
 	if (ok)

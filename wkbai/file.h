@@ -151,6 +151,11 @@ inline std::string PathToUtf8(const std::filesystem::path& path) {
 	std::u8string u8 = path.u8string();
 	return std::string(u8.begin(), u8.end());
 }
+// name (one part of a path, no folder) is one Windows takes as a file's or a folder's: not
+// empty, ".", "..", ending in a dot or a space, with <>:"/\|?* or a control character, or a
+// device's name (CON, NUL, COM1, LPT9, CONIN$, with an extension too, or a superscript 1-3). A
+// file from a host or a relay anyone may run named COM1.lua went to the serial port on Windows 10
+bool FileNameOk(const std::string& name);
 
 void LoadBCP(const char *fn); // kept for existing callers; mounts everything via InitFileSystem()
 void LoadFile(const char *fn, char **out, int *outsize, int extraBytes = 0);

@@ -79,6 +79,30 @@ bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::p
 {
 	return MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
 }
+// (MOVEFILE_WRITE_THROUGH: the rename itself on the disk before it returns)
+static bool RenameToDisk(const std::filesystem::path& from, const std::filesystem::path& to)
+{
+	return MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+}
+static bool WriteToDisk(const std::filesystem::path& path, const void* data, size_t size)
+{
+	HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (h == INVALID_HANDLE_VALUE)
+		return false;
+	bool ok = true;
+	const char* p = (const char*)data;
+	size_t left = size;
+	while (ok && left > 0) {
+		const DWORD chunk = left > (1u << 30) ? (DWORD)(1u << 30) : (DWORD)left;
+		DWORD written = 0;
+		ok = WriteFile(h, p, chunk, &written, nullptr) && written == chunk;
+		p += chunk;
+		left -= chunk;
+	}
+	ok = ok && FlushFileBuffers(h);
+	return CloseHandle(h) && ok;
+}
+static void SyncFolderOf(const std::filesystem::path&) {} // (RenameToDisk's MOVEFILE_WRITE_THROUGH)
 #else
 #include <unistd.h>
 #include <fcntl.h>
@@ -163,7 +187,103 @@ bool RenameReplacing(const std::filesystem::path& from, const std::filesystem::p
 	std::filesystem::rename(from, to, ec);
 	return !ec;
 }
+#include <cerrno>
+static bool WriteToDisk(const std::filesystem::path& path, const void* data, size_t size)
+{
+	const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	if (fd < 0)
+		return false;
+	bool ok = true;
+	const char* p = (const char*)data;
+	size_t left = size;
+	while (ok && left > 0) {
+		const ssize_t n = write(fd, p, left);
+		if (n < 0 && errno == EINTR)
+			continue;
+		ok = n > 0;
+		if (ok) {
+			p += n;
+			left -= (size_t)n;
+		}
+	}
+#ifdef __APPLE__
+	// (macOS's fsync leaves it in the drive's cache: F_FULLFSYNC empties that too)
+	ok = ok && (fcntl(fd, F_FULLFSYNC) == 0 || fsync(fd) == 0);
+#else
+	ok = ok && fsync(fd) == 0;
 #endif
+	return close(fd) == 0 && ok;
+}
+static bool RenameToDisk(const std::filesystem::path& from, const std::filesystem::path& to) { return RenameReplacing(from, to); }
+// the folder's entry of the renamed file on the disk too
+static void SyncFolderOf(const std::filesystem::path& path)
+{
+	std::filesystem::path folder = path.parent_path();
+	if (folder.empty())
+		folder = ".";
+	const int fd = open(folder.c_str(), O_RDONLY | O_CLOEXEC);
+	if (fd >= 0) {
+		fsync(fd);
+		close(fd);
+	}
+}
+#endif
+
+#include <atomic>
+bool WriteFileWhole(const std::filesystem::path& path, const void* data, size_t size)
+{
+	static std::atomic<unsigned> counter{ 0 };
+	char suffix[64];
+	snprintf(suffix, sizeof(suffix), ".%lu.%u.tmp", ProcessId(), counter++);
+	std::filesystem::path tmp = path;
+	tmp += suffix;
+	std::error_code ec;
+	if (!WriteToDisk(tmp, data, size)) {
+		std::filesystem::remove(tmp, ec);
+		return false;
+	}
+	if (RenameToDisk(tmp, path)) {
+		SyncFolderOf(path);
+		return true;
+	}
+	// (the place not to be replaced, e.g. a file another program holds open: written there)
+	std::filesystem::remove(tmp, ec);
+	return WriteToDisk(path, data, size);
+}
+
+int RemoveStaleTemporaries(const std::filesystem::path& folder)
+{
+	// <anything>.<digits>.<digits>.tmp (wide characters on Windows)
+	const auto ours = [](const std::filesystem::path::string_type& name) {
+		if (name.size() < 9 || name[name.size() - 4] != '.' || name[name.size() - 3] != 't' || name[name.size() - 2] != 'm'
+			|| name[name.size() - 1] != 'p')
+			return false;
+		size_t end = name.size() - 4;
+		for (int part = 0; part < 2; part++) {
+			size_t start = end;
+			while (start > 0 && name[start - 1] >= '0' && name[start - 1] <= '9')
+				start--;
+			if (start == end || start == 0 || name[start - 1] != '.')
+				return false;
+			end = start - 1;
+		}
+		return end > 0;
+	};
+	int removed = 0;
+	std::error_code ec;
+	const auto now = std::filesystem::file_time_type::clock::now();
+	for (std::filesystem::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+		std::error_code fec;
+		if (!it->is_regular_file(fec) || !ours(it->path().filename().native()))
+			continue;
+		const auto when = it->last_write_time(fec);
+		if (fec || now - when < std::chrono::minutes(1))
+			continue;
+		if (std::filesystem::remove(it->path(), fec))
+			removed++;
+	}
+	return removed;
+}
 
 #ifdef _WIN32
 unsigned long long ThreadCycles()

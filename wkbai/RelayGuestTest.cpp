@@ -198,6 +198,37 @@ void Test_HostileRelay()
 		check(!threw && repaired, "paths from text that isn't UTF-8: its bad bytes as U+FFFD, no exception");
 	}
 
+	// a host's mod files from a relay: no name Windows takes as a device (CON, COM1.txt: the
+	// console, a serial port) or won't make; no more than MAX_HOST_MOD_FILES of them
+	{
+		const char* const bad[] = { "CON", "dir/nul.txt", "Com1.lua", "lpt9", "AUX .txt", "COM\xC2\xB9", "conin$", "a.", "dir /b", "q?x", "dir//b",
+			"./a", "a\x01b", "x:y", "", "../a" };
+		const char* const good[] = { "a.lua", "dir/b.txt", "console.lua", "com10.txt", "nul2", "CONX/a", "lpt", "data/aux_a.gsf", "\xC3\xBC.lua" };
+		bool badOk = true, goodOk = true;
+		for (const char* p : bad)
+			if (Client::HostModPathOk(p)) {
+				badOk = false;
+				printf("RelayGuestTest: taken: %s\n", p);
+			}
+		for (const char* p : good)
+			if (!Client::HostModPathOk(p)) {
+				goodOk = false;
+				printf("RelayGuestTest: refused: %s\n", p);
+			}
+		// (one part, for the host's Lua AIs and its map's folder: no folder in it)
+		const bool parts = !FileNameOk("a/b") && !FileNameOk("a\\b") && !FileNameOk("..") && !FileNameOk("Nul.lua") && FileNameOk("ai.lua");
+		check(badOk && goodOk && parts, "a host's file names: devices (CON, COM1.txt, ...) and what Windows won't make refused, others taken");
+		std::error_code ec;
+		std::filesystem::remove_all(g_userPath / "HostMods", ec);
+		Client client;
+		client.hostModFiles = Client::MAX_HOST_MOD_FILES - 1;
+		client.writeHostModFile("0", "last.txt", 0, "x");
+		client.writeHostModFile("0", "past.txt", 0, "x");
+		check(std::filesystem::exists(g_userPath / "HostMods" / "0" / "last.txt", ec) && !std::filesystem::exists(g_userPath / "HostMods" / "0" / "past.txt", ec),
+			"a host's mod files: " + std::to_string(Client::MAX_HOST_MOD_FILES) + " at most");
+		std::filesystem::remove_all(g_userPath / "HostMods", ec);
+	}
+
 	// the AI General files a relay sends: parts with no end kept 64 MB at most (a host's are a few
 	// kB; a relay's of 1100 parts of 64 kB each were all kept)
 	{

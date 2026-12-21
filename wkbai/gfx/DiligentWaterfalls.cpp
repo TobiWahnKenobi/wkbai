@@ -980,6 +980,9 @@ float3 LookColour(float3 c)
 	if (HdrLook <= 0)
 		return saturate(c);
 	c = max(c, 0);
+	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	if (HdrLook > 1.5)
+		return c;
 	const float m = max(c.r, max(c.g, c.b));
 	if (m < 1e-5)
 		return 0;
@@ -994,6 +997,22 @@ float3 GradeColour(float3 c)
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+}
+
+// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models'
+// (DiligentEnhancedSceneRenderer): Lin a display value to linear light, Unlin back; both nothing
+// without it
+bool LinearLight()
+{
+	return HdrLook > 2.5;
+}
+float3 Lin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+}
+float3 Unlin(float3 c)
+{
+	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
 
 float Hash(float2 p)
@@ -1206,7 +1225,8 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// (the sky mirrored no darker than the lit water's own 0.7: falling water scatters the light it
 	// gets; mirroring the night's black sky, a flood's fall had stood as a black slab beside the
 	// moonlit cliff, 3 Player Fallen City at night, 2026-12-12; by day the sky is the brighter)
-	water = lerp(water, max(skySeen, water * 0.7), fresnel * (1 - aerated * 0.7));
+	// (linear lighting: the water's light and the sky's it mirrors summed in linear light)
+	water = Unlin(lerp(Lin(water), Lin(max(skySeen, water * 0.7)), fresnel * (1 - aerated * 0.7)));
 	water = lerp(water, float3(0.42, 0.38, 0.24) * (0.6 + 0.45 * saturate(dot(nn, Sun.xyz))) * Light.rgb, Weather.y * 0.85);
 	// the foam: white in the white water's light, as the rapids'
 	float3 foamLit = FoamColour() * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb;
@@ -2098,7 +2118,7 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 	ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 	auto& gp = ci.GraphicsPipeline;
 	gp.NumRenderTargets = 1;
-	gp.RTVFormats[0] = gfx->swapChain->GetDesc().ColorBufferFormat;
+	gp.RTVFormats[0] = gfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
 	gp.DSVFormat = gfx->swapChain->GetDesc().DepthBufferFormat;
 	gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 	gp.RasterizerDesc.CullMode = CULL_MODE_NONE;

@@ -437,7 +437,14 @@ spectator didn't run could send it anything):
   past it the game stops. A turn of 65535 empty messages is 196 kB sent and 2.6 MB kept; millions
   of them were all kept. (A game's own: a few MB for hours.) A turn sent again replaces the one
   held, counted once.
-- **The host's mods written under HostMods are 4 GB at most a session** (`hostModBytes`).
+- **The host's mods written under HostMods are 4 GB and 100000 files at most a session**
+  (`hostModBytes`, `hostModFiles`): a relay's million files of a byte each were a million writes.
+- **A host's file names are ones Windows takes as a file's** (`FileNameOk`; its mod files'
+  each part, `Client::HostModPathOk`; its Lua AIs' and its map's folder too): no part
+  a device's name (`CON`, `NUL`, `COM1`, `LPT9`, with an extension or a superscript digit too),
+  none empty, `.`, ending in a dot or a space, or with `<>:"|?*` or a control character. On Windows
+  10 a file a relay named `COM1.lua` went to the serial port, one named `CON` to the console. A mod
+  made on Windows has no such name (one made elsewhere with one couldn't be used on Windows).
 - **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
   no end were kept in memory until it ran out.
 - **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
