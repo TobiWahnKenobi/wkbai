@@ -1615,7 +1615,8 @@ void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = text;
 void FrontEnd::setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status)
 {
 	impl->guests = std::move(guests);
-	if (chat.size() != impl->chat.size())
+	// (another size, or the same once the oldest went: Client::addChat)
+	if (chat.size() != impl->chat.size() || (!chat.empty() && chat.back() != impl->chat.back()))
 		impl->chat = chat;
 	impl->lobbyState = state;
 	impl->lobbyStatus = status;
