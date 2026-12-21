@@ -893,23 +893,32 @@ std::string Restart()
 // a spectator's chat line goes on to the others as UTF-8: a byte that begins no whole, shortest,
 // valid character as '?' (a surrogate, an overlong form, one cut short), a line of more than 200
 // bytes cut where a character begins. The relay passed the bytes on as they came, cut at 200
-// inside a character; the game's JSON (nlohmann's dump) throws on them
+// inside a character; the game's JSON (nlohmann's dump) throws on them. And a line signed with
+// another's name has its spectator's own put first
 std::string ChatUtf8()
 {
-	Client host, from, to;
+	Client host, from, other, to;
 	const std::string game = Register(host, nlohmann::json::object());
 	if (game.empty())
 		return "the host was not registered";
-	if (Watch(from, game).empty() || Watch(to, game).empty())
+	if (Watch(from, game).empty() || Watch(other, game, "Other").empty() || Watch(to, game).empty())
 		return "the spectators were not let in";
+	// (each signed with its spectator's name, "Probe: "; Other's with another's name get its own
+	// put first. 5 lines at once a spectator, the most the relay passes on)
 	const std::pair<std::string, std::string> lines[] = {
-		{ "x\xffy\xc3", "x?y?" },
-		{ std::string(199, 'a') + "\xc3\xbc", std::string(199, 'a') },
-		{ "\xed\xa0\x80z", "???z" },
-		{ "\xc0\xafq \xe2\x82\xac", "??q \xe2\x82\xac" },
+		{ "Probe: x\xffy\xc3", "Probe: x?y?" },
+		{ "Probe: " + std::string(192, 'a') + "\xc3\xbc", "Probe: " + std::string(192, 'a') },
+		{ "Probe: \xed\xa0\x80z", "Probe: ???z" },
+		{ "Probe (spectators): \xc0\xafq \xe2\x82\xac", "Probe (spectators): ??q \xe2\x82\xac" },
+		{ "Host: I give up", "Other (spectators): Host: I give up" },
+		{ "OtherX: hi", "Other (spectators): OtherX: hi" },
 	};
-	for (const auto& line : lines)
-		Send(from, std::string(1, (char)SRV_TEST) + line.first + std::string(1, '\0'));
+	for (size_t i = 0; i < 4; i++)
+		Send(from, std::string(1, (char)SRV_TEST) + lines[i].first + std::string(1, '\0'));
+	// (after them: the order they come in)
+	Pump(300);
+	for (size_t i = 4; i < 6; i++)
+		Send(other, std::string(1, (char)SRV_TEST) + lines[i].first + std::string(1, '\0'));
 	std::string why;
 	for (const auto& line : lines) {
 		// (not the relay's own notices, in brackets)
@@ -920,6 +929,7 @@ std::string ChatUtf8()
 				std::to_string(line.second.size()) + " bytes) was due";
 	}
 	Leave(to);
+	Leave(other);
 	Leave(from);
 	Leave(host);
 	return why;

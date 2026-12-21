@@ -29,6 +29,19 @@ static_assert(Relay::MAX_DELAY_SECONDS == Server::MAX_SPECTATOR_DELAY, "relay/Re
 
 namespace {
 
+// a line the host (or a relay anyone may run) sends the screen ('D', 'W'): max bytes at most, cut
+// where a character begins, valid UTF-8, control characters as spaces. One of megabytes was
+// measured and drawn every frame
+std::string HostLine(const std::string& text, size_t max)
+{
+	// (cut again once repaired: a bad byte is 3 as U+FFFD)
+	std::string line = NetPacketWriter::cutUtf8(Utf8Repaired(NetPacketWriter::cutUtf8(text, max)), max);
+	for (char& ch : line)
+		if ((unsigned char)ch < 0x20 || ch == 0x7f)
+			ch = ' ';
+	return line;
+}
+
 // the furthest past the step being played a guest keeps a turn: 2^22 steps, 23 hours of 20 ms
 // steps (the most a game ahead of a guest catching up could be)
 constexpr uint32_t MAX_TURNS_AHEAD = 1u << 22;
@@ -977,11 +990,11 @@ void Server::lockstepGuestNetwork()
 			const uint32_t step = r.u32();
 			// (the host dropped this computer, out of sync or too slow, and plays on: lockstepDropOutOfSync)
 			// (a changed host's short packet: substr past the end threw, ending the game)
-			const std::string reason = packet.data.size() > 6 ? packet.data.substr(6) : std::string();
+			const std::string reason = HostLine(packet.data.size() > 6 ? packet.data.substr(6) : std::string(), 500);
 			lockstepStop(step, reason, reason.find("join it again") != std::string::npos);
 		}
 		else if (kind == 'W')
-			ln.waitingFromHost = packet.data.substr(2);
+			ln.waitingFromHost = HostLine(packet.data.substr(2), 1000);
 		// a line for this computer's screen only, from the host (the spectators' chat, or that its
 		// chat lines come too fast: Server::tellClient)
 		else if (kind == 'X') {
@@ -989,7 +1002,7 @@ void Server::lockstepGuestNetwork()
 			if (!ln.localLink)
 				continue;
 			NetPacketWriter chat(NETCLIMSG_TEST);
-			chat.writeStringZ(packet.data.substr(2).c_str());
+			chat.writeStringZ(HostLine(std::string(packet.data.c_str() + 2), 500));
 			ln.localLink->send(chat);
 		}
 	}

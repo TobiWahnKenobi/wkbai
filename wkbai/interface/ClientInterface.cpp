@@ -4934,10 +4934,13 @@ namespace {
 void ClientInterface::chatFrame()
 {
 	const uint32_t now = SDL_GetTicks();
+	// (chatSeen counts every line, those the client let go too: chatTrimmed)
+	const size_t trimmed = client->chatTrimmed;
 	if (chatSeen == (size_t)-1)
-		chatSeen = client->chatMessages.size();
-	for (; chatSeen < client->chatMessages.size(); chatSeen++) {
-		const std::string& msg = client->chatMessages[chatSeen];
+		chatSeen = trimmed + client->chatMessages.size();
+	chatSeen = std::max(chatSeen, trimmed);
+	for (; chatSeen < trimmed + client->chatMessages.size(); chatSeen++) {
+		const std::string& msg = client->chatMessages[chatSeen - trimmed];
 		if (!msg.empty() && msg[0] != '!') // script lines (tests, the debugger)
 			chatLines.push_back({ msg, now });
 	}
