@@ -32,6 +32,7 @@
 #include "StampdownPlan.h"
 #include <tracy/Tracy.hpp>
 #include "util/SimRandom.h"
+#include "platform.h"
 #include "util/FrameStats.h"
 #include <SDL3/SDL_timer.h>
 #if defined(_MSC_VER) && defined(_M_X64)
@@ -1453,34 +1454,27 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 	std::filesystem::create_directories(folder, ec);
 	if (!saveGame(PathToUtf8(folder / "start.sav").c_str()))
 		return false;
+	// The files the replay sets its game up from, each written whole or the recording not started
+	// (a full disk: no recording, not one whose replay goes its own way from a cut-off ai.txt).
+	auto writeWhole = [&](const std::filesystem::path& path, const std::string& text) {
+		if (WriteFileWhole(path, text.data(), text.size()))
+			return true;
+		printf("Can't write %s\n", PathToUtf8(path).c_str());
+		return false;
+	};
 	// a replay from start.sav (no new level's setup) loads it as it was saved (the heights as
 	// saved, the clock to the millisecond: a lockstep guest who joined the running game records
 	// from the game as the host's snapshot gave it)
-	if (FILE* sj = _wfopen((folder / "start.json").wstring().c_str(), L"wb")) {
-		const std::string text = nlohmann::json{ { "exact", true }, { "psTime", timeManager.psCurrentTime } }.dump();
-		fwrite(text.data(), 1, text.size(), sj);
-		fclose(sj);
-	}
-	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"wb");
-	if (!f)
+	if (!writeWhole(folder / "start.json", nlohmann::json{ { "exact", true }, { "psTime", timeManager.psCurrentTime } }.dump()))
 		return false;
-	if (!setupJson.empty())
-		if (FILE* sf = _wfopen((folder / "setup.json").wstring().c_str(), L"wb")) {
-			fwrite(setupJson.data(), 1, setupJson.size(), sf);
-			fclose(sf);
-		}
-	if (FILE* ai = _wfopen((folder / "ai.txt").wstring().c_str(), L"wb")) {
-		const std::string text = aiSettingsText();
-		fwrite(text.data(), 1, text.size(), ai);
-		fclose(ai);
-	}
+	if (!setupJson.empty() && !writeWhole(folder / "setup.json", setupJson))
+		return false;
+	if (!writeWhole(folder / "ai.txt", aiSettingsText()))
+		return false;
 	// a host's map this computer plays its copy of (NetMaps.h): the replay uses it again
 	NetMaps::WriteInUse(folder);
-	if (FILE* fp = _wfopen((folder / "fingerprint.txt").wstring().c_str(), L"wb")) {
-		const std::string text = simFingerprint();
-		fwrite(text.data(), 1, text.size(), fp);
-		fclose(fp);
-	}
+	if (!writeWhole(folder / "fingerprint.txt", simFingerprint()))
+		return false;
 	// the Lua AIs as they are now, so that the replay plays them though they change later
 	for (const auto& [id, name] : aiScripts) {
 		const std::string path = LuaAIPath(name);
@@ -1489,13 +1483,17 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 		char* text = nullptr;
 		int size = 0;
 		LoadFile(path.c_str(), &text, &size);
-		std::filesystem::create_directories(folder / "LuaAI", ec);
-		if (FILE* lf = _wfopen((folder / "LuaAI" / PathFromUtf8(name + ".lua")).wstring().c_str(), L"wb")) {
-			fwrite(text, 1, size, lf);
-			fclose(lf);
-		}
+		if (!text)
+			continue;
+		const std::string script(text, size);
 		free(text);
+		std::filesystem::create_directories(folder / "LuaAI", ec);
+		if (!writeWhole(folder / "LuaAI" / PathFromUtf8(name + ".lua"), script))
+			return false;
 	}
+	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"wb");
+	if (!f)
+		return false;
 	recording = std::make_unique<Recording>();
 	recording->file = f;
 	recording->lastTime = timeManager.psCurrentTime;
