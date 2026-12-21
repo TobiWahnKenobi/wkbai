@@ -100,6 +100,19 @@ def main():
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
     for doc in ('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md'):
         files.append((ROOT / doc, doc))
+    # the map-authoring kit, so any AI agent can make maps with the release: the MCP server, the live
+    # tools it uses, its README, the rules (MAP_AUTHORING.md, also sent to the agent when it
+    # connects) and a Claude Code skill (authoring/skills); the server finds ..\wkbai.exe by itself
+    agent = ROOT / 'tools' / 'agent'
+    for kit in ('wkbai_author_mcp.py', 'wkbai_agent.py', 'README.md', 'MAP_AUTHORING.md', 'run_recipe.py'):
+        files.append((agent / kit, 'authoring/' + kit))
+    # (the worked examples: whole maps as recipes of tool calls, run by run_recipe.py)
+    for path in sorted((agent / 'examples').glob('*')):
+        if path.is_file():
+            files.append((path, 'authoring/examples/' + path.name))
+    for path in sorted((agent / 'skills').rglob('*')):
+        if path.is_file():
+            files.append((path, 'authoring/' + path.relative_to(agent).as_posix()))
     files += [(src, 'licenses/' + arc) for src, arc in license_files(build_root)]
 
     source = (

@@ -134,6 +134,8 @@ local function button(text, x, y, w, h, enabled, selected, help)
 	if selected or (hot and mouse.down) then suffix = "_Dep" elseif hot then suffix = "_High" end
 	threeSlice(ART.button, suffix, BUTTON_RIM, x, y, w, h)
 	local font = (h < L(30)) and FONT_SMALL_BUTTON or FONT_BUTTON
+	-- a label wider than the space inside the rims (an option's longer choice) takes the small font
+	if font == FONT_BUTTON and textWidth(font, text, S) > w - L(40) then font = FONT_SMALL_BUTTON end
 	centredText(font, text, x, y, w, h, enabled and WHITE or GREY)
 	return hot and mouse.released
 end
@@ -1720,10 +1722,10 @@ local function weatherTab()
 	-- the climate and the latitude (Climate.h): the seasons' lengths, temperatures and weather
 	-- from where the map lies and what is on it
 	do
-		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }
+		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 }
 		local names = { [-1] = "The map's", [10] = "From the latitude and the map", [0] = "Classic (the game's own)",
 			"Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert", "River oasis (annual flood)",
-			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic" }
+			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic", [11] = "Maritime subarctic" }
 		local on = s.seasons ~= 0
 		local y = Y(496)
 		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)
@@ -3775,6 +3777,9 @@ Screens.options = {
 				elseif not enabled then
 					drawText(FONT_TEXT, fx + L(8), ty, o.secret and string.gsub(state.text, "[%z\1-\127\194-\244][\128-\191]*", "*") or state.text, GREY, S)
 				end
+			elseif o.type == "button" then
+				-- an action (Reset picture): runs once a click
+				if button("Reset", cx, ry + L(6), L(172), L(38), enabled) then setOption(o.id, 1) end
 			elseif o.type == "choice" then
 				local index = math.floor(v + 0.5)
 				local text = o.choices[index + 1] or "?"

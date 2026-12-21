@@ -153,21 +153,32 @@ namespace {
 	// inside (the border kept), so the middle shows one ground rather than a mix of three.
 	// (Version 1: a hard ramp 0.4-0.6 and the noise faded over a fifth of the picture: the borders
 	// followed the tile grid in rounded squares.)
-	void Shares(const int corner[4], int n, float u, float v, uint32_t seed, float out[3])
+	// (Version 3: the ramp twice as wide, 0.12-0.88 for 0.30-0.70, the edge's wander by the noise
+	// a third more (0.85 for 0.65), and the grounds' own relief in
+	// it, h their bump maps' heights 0-1 here: the higher ground shows through the lower one first,
+	// rock's stones through the grass, in a ragged fringe as the game's own transitions have. The
+	// ramp over two fifths of a tile had drawn a hard line between grass and rock seen from the
+	// usual height, the user's play test 17 of 17.9, 2026-12-08: "Sand and stone blend, and snow
+	// and stone blend, but grass and stone do not". At the border both fade out as before, so a
+	// side is still the same function of its corners on every picture.)
+	void Shares(const int corner[4], int n, float u, float v, uint32_t seed, const float h[3], float out[3])
 	{
 		const float bw[4] = { (1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v };
 		const float border = std::min({ u, 1 - u, v, 1 - v });
 		const float e = SmoothStep(0.0f, 0.10f, border);
+		const float lo = 0.12f, hi = 0.88f;
 		if (n == 2) {
-			// (the pair's form, version 2's pictures unchanged: B's share by one noise)
+			// (the pair's form: B's share by one noise and the two heights)
 			float f = 0;
 			for (int k = 0; k < 4; k++) f += corner[k] == 1 ? bw[k] : 0;
 			const float nz = Fbm(u * 3.1f + 11.0f, v * 3.1f + 5.0f, seed) - 0.5f;
 			const float grain = Noise(u * 22.0f + 3.0f, v * 22.0f + 7.0f, seed ^ 0x9e37u) - 0.5f;
-			out[1] = SmoothStep(0.30f, 0.70f, f + e * (0.65f * nz + 0.22f * grain));
+			out[1] = SmoothStep(lo, hi, f + e * (0.85f * nz + 0.22f * grain + 0.6f * (h[1] - h[0])));
 			out[0] = 1 - out[1];
 			return;
 		}
+		float mean = 0;
+		for (int g = 0; g < n; g++) mean += h[g] / n;
 		float sum = 0;
 		const float p = 1 + 2.0f * e;
 		for (int g = 0; g < n; g++) {
@@ -176,7 +187,7 @@ namespace {
 			const uint32_t sg = seed + (uint32_t)g * 0x51ed27u;
 			const float nz = Fbm(u * 3.1f + 11.0f, v * 3.1f + 5.0f, sg) - 0.5f;
 			const float grain = Noise(u * 22.0f + 3.0f, v * 22.0f + 7.0f, sg ^ 0x9e37u) - 0.5f;
-			const float w = SmoothStep(0.30f, 0.70f, f + e * (0.65f * nz + 0.22f * grain)) + 1e-4f * f;
+			const float w = SmoothStep(lo, hi, f + e * (0.85f * nz + 0.22f * grain + 0.6f * (h[g] - mean))) + 1e-4f * f;
 			out[g] = std::pow(w, p);
 			sum += out[g];
 		}
@@ -287,11 +298,25 @@ namespace {
 			}
 			const uint32_t seed = Hash(0x7a11u, (uint32_t)k, (uint32_t)std::hash<std::string>()(Lower(name)) & 0xffffffu);
 			const int ox = (k % 4) * cs, oy = (k / 4) * cs;
-			float w[3], px[3][4];
+			float w[3], px[3][4], hs[3] = { 0, 0, 0 };
+			// the grounds' heights at (u, v): their bump maps (the original's size, 64 a cell), bilinear
+			auto heights = [&](float u, float v) {
+				for (int g = 0; g < n; g++) {
+					const Bitmap& b = from[g]->bump;
+					const float fx = std::clamp(u * 64 - 0.5f, 0.0f, 62.999f), fy = std::clamp(v * 64 - 0.5f, 0.0f, 62.999f);
+					const int x0 = (int)fx, y0 = (int)fy;
+					const float tx = fx - x0, ty = fy - y0;
+					auto at = [&](int x, int y) { return (float)b.pixels[(size_t)(src[g]->y + y) * b.width + src[g]->x + x]; };
+					const float a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx;
+					const float d = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx;
+					hs[g] = (a + (d - a) * ty) / 255.0f;
+				}
+			};
 			for (int y = 0; y < cs; y++)
 				for (int x = 0; x < cs; x++) {
 					const float u = (x + 0.5f) / cs, v = (y + 0.5f) / cs;
-					Shares(l.corner, n, u, v, seed, w);
+					heights(u, v);
+					Shares(l.corner, n, u, v, seed, hs, w);
 					float o[3] = { 0, 0, 0 };
 					for (int g = 0; g < n; g++) {
 						Sample(from[g]->atlas.bmp, *src[g], u, v, px[g]);
@@ -305,7 +330,8 @@ namespace {
 			for (int y = 0; y < 64; y++)
 				for (int x = 0; x < 64; x++) {
 					const float u = (x + 0.5f) / 64, v = (y + 0.5f) / 64;
-					Shares(l.corner, n, u, v, seed, w);
+					heights(u, v);
+					Shares(l.corner, n, u, v, seed, hs, w);
 					float h = 0;
 					for (int g = 0; g < n; g++) {
 						const Bitmap& b = from[g]->bump;

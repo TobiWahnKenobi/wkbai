@@ -88,9 +88,48 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 		if (seaCache)
 			*seaCache = seaOwn;
 	}
-	const std::vector<uint8_t>& sea = seaCache ? *seaCache : seaOwn;
-	if (sea.size() != N || std::none_of(sea.begin(), sea.end(), [](uint8_t v) { return v != 0; }))
+	const std::vector<uint8_t>& seaIn = seaCache ? *seaCache : seaOwn;
+	if (seaIn.size() != N || std::none_of(seaIn.begin(), seaIn.end(), [](uint8_t v) { return v != 0; }))
 		return m;
+	// The tide's sea: the open sea's own water, TIDE_SEA_CORE tiles from any land, and the sea
+	// within TIDE_SEA_BAND tiles of it (through the sea); the rest of the open sea, its narrow
+	// channels, only up an estuary (below). The open sea takes in the channels near its wide water
+	// (the flow map's bays): on Tribes Unite a river network 40 m up its valleys, all at the
+	// sea's level, had fallen with the tide to a willow-island pool under a waterfall far inland,
+	// its channels dry, the user's play test 14 of 17.9, 2026-12-06: "When I lowered the tide it
+	// went with it!". (A sea with no such water keeps all of its tiles.)
+	std::vector<uint8_t> sea(seaIn);
+	{
+		const std::vector<uint8_t> coast = BuildCoastDistance(t);
+		std::vector<int> band(N, -1);
+		std::deque<int> front;
+		for (size_t i = 0; i < N; i++)
+			if (seaIn[i] && coast.size() == N && coast[i] >= TIDE_SEA_CORE * 4) {
+				band[i] = 0;
+				front.push_back((int)i);
+			}
+		if (!front.empty()) {
+			while (!front.empty()) {
+				const int i = front.front();
+				front.pop_front();
+				if (band[i] >= TIDE_SEA_BAND)
+					continue;
+				const int x = i % W, z = i / W;
+				const int nb[4][2] = { { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } };
+				for (const auto& q : nb) {
+					if (q[0] < 0 || q[1] < 0 || q[0] >= W || q[1] >= H)
+						continue;
+					const int j = q[1] * W + q[0];
+					if (seaIn[j] && band[j] < 0) {
+						band[j] = band[i] + 1;
+						front.push_back(j);
+					}
+				}
+			}
+			for (size_t i = 0; i < N; i++)
+				sea[i] = seaIn[i] && band[i] >= 0 ? 1 : 0;
+		}
+	}
 	const WaterDesign* design = t->waterDesign.get();
 	const int designed = design ? std::min((int)design->seas.size(), TIDE_REGIONS) : 1;
 	auto bed = [&](int x, int z) {
@@ -243,12 +282,20 @@ TideMap BuildTideMap(Terrain* t, const EnvironmentSettings& s, const TideMap* ra
 			const Terrain::Tile* tile = t->getTile(q[0], q[1]);
 			if (steps[j] >= 0 || !tile->fullOfWater || tile->slopedWater || std::abs(tile->waterLevel - m.high[i]) > 0.05f)
 				continue;
+			// (no lower than TIDE_ESTUARY_KEEP over its bed, nor more than the tile it is reached
+			// from: up the channel the fall only lessens; where the bed allows none, the tide stops)
+			const float range = m.range[m.region[i]];
+			const float room = std::max(m.high[i] - bed(q[0], q[1]) - TIDE_ESTUARY_KEEP, 0.0f);
+			const float fade = (steps[i] == 0 ? m.factor[i] : source[i]) * (1.0f - (steps[i] + 1) / (TIDE_ESTUARY_TILES + 1.0f));
+			const float f = std::min({ fade, m.factor[i], range > 0.0f ? room / range : 0.0f });
+			if (f <= 0.0f)
+				continue;
 			steps[j] = steps[i] + 1;
 			m.region[j] = m.region[i];
 			m.high[j] = m.high[i];
 			// (the factor of the sea tile it was reached from, fading by the steps)
 			source[j] = steps[i] == 0 ? m.factor[i] : source[i];
-			m.factor[j] = source[j] * (1.0f - steps[j] / (TIDE_ESTUARY_TILES + 1.0f));
+			m.factor[j] = f;
 			queue.push_back(j);
 		}
 	}

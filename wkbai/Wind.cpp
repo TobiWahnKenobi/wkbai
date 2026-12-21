@@ -25,8 +25,9 @@ namespace {
 	}
 	// by EnvWeather: the mean speed (m/s) and the gustiness. Fog comes with still air, a storm's
 	// and a blizzard's with gales; a drought's dry wind is fresh and gusty, a heatwave's air light
-	const float WEATHER_SPEED[WEATHER_COUNT] = { 3.5f, 5.5f, 7.0f, 10.0f, 14.0f, 1.2f, 5.0f, 17.0f, 3.0f, 7.5f };
-	const float WEATHER_GUSTS[WEATHER_COUNT] = { 0.3f, 0.3f, 0.35f, 0.45f, 0.65f, 0.1f, 0.3f, 0.6f, 0.35f, 0.5f };
+	// (showers: squally, fresh; sleet: a raw breeze; a gale: a gale)
+	const float WEATHER_SPEED[WEATHER_COUNT] = { 3.5f, 5.5f, 7.0f, 10.0f, 14.0f, 1.2f, 5.0f, 17.0f, 3.0f, 7.5f, 8.0f, 7.0f, 19.0f };
+	const float WEATHER_GUSTS[WEATHER_COUNT] = { 0.3f, 0.3f, 0.35f, 0.45f, 0.65f, 0.1f, 0.3f, 0.6f, 0.35f, 0.5f, 0.55f, 0.4f, 0.6f };
 	// the lobby's fixed strengths (windStrength 1-5): calm, light, breeze, strong, gale
 	const float FIXED_SPEED[5] = { 0.8f, 3.0f, 6.0f, 11.0f, 18.0f };
 	const float FIXED_GUSTS[5] = { 0.1f, 0.25f, 0.3f, 0.4f, 0.55f };
@@ -135,13 +136,21 @@ Vector3 WindPrevailing(const EnvironmentSettings& s)
 	return Vector3(-dm::sin(a), 0.0f, -dm::cos(a));
 }
 
-WindState WindTarget(const EnvironmentSettings& s, int weather, float time)
+WindState WindTarget(const EnvironmentSettings& s, int weather, float time, const WindClimate* c)
 {
 	WindState w;
 	const uint32_t seed = (uint32_t)s.windSeed * 2654435761u + 0x1234567u;
 	weather = std::clamp(weather, 0, (int)WEATHER_COUNT - 1);
 	float from = PrevailingFrom(s, seed);
-	if (s.windVeers) {
+	// (the climate's prevailing wind for the lobby's random one; a front's turn on either)
+	if (c && c->climate) {
+		if (s.windFrom == 0)
+			from = c->spellFrom >= 0.0f ? c->spellFrom : c->from + (Hash01(seed) - 0.5f) * 50.0f;
+		from += c->veer;
+	}
+	if (c && c->scriptFrom >= 0.0f)
+		from = c->scriptFrom;
+	if (s.windVeers && !(c && c->scriptFrom >= 0.0f)) {
 		// veering slowly, up to 35 degrees either way over several minutes; storms swing it faster
 		from += (WindNoise(time / 420.0f, seed ^ 0xBEEFu) - 0.5f) * 70.0f;
 		from += (WindNoise(time / 45.0f, seed ^ 0xCAFEu) - 0.5f) * 24.0f * WEATHER_GUSTS[weather];
@@ -156,7 +165,13 @@ WindState WindTarget(const EnvironmentSettings& s, int weather, float time)
 	else {
 		w.speed = WEATHER_SPEED[weather] * (0.7f + 0.6f * WindNoise(time / 150.0f, seed ^ 0x5EEDu));
 		w.gustiness = WEATHER_GUSTS[weather];
+		if (c && c->climate) {
+			w.speed *= c->windiness * c->gust;
+			w.gustiness = std::clamp(w.gustiness * c->gustiness, 0.05f, 0.9f);
+		}
 	}
+	if (c && c->scriptSpeed >= 0.0f)
+		w.speed = c->scriptSpeed;
 	return w;
 }
 

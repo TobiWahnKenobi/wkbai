@@ -18,6 +18,18 @@ float RenderSettings::renderScale() const
 	return scales[std::clamp(upscaling, 0, 4)];
 }
 
+void RenderSettings::resetPicture()
+{
+	const RenderSettings def;
+	exposure = def.exposure; brightness = def.brightness; contrast = def.contrast; saturation = def.saturation;
+	vibrance = def.vibrance; filmicContrast = def.filmicContrast;
+	lookTemperature = def.lookTemperature; lookTint = def.lookTint;
+	lookShadows = def.lookShadows; lookMidtones = def.lookMidtones; lookHighlights = def.lookHighlights;
+	vignette = def.vignette; filmGrain = def.filmGrain;
+	bloomThreshold = def.bloomThreshold; bloomIntensity = def.bloomIntensity;
+	lightShaftStrength = def.lightShaftStrength;
+}
+
 void RenderSettings::load()
 {
 	const RenderSettings def;
@@ -42,6 +54,22 @@ void RenderSettings::load()
 	brightness = g_settings.value<float>("brightness", def.brightness);
 	contrast = g_settings.value<float>("contrast", def.contrast);
 	saturation = g_settings.value<float>("saturation", def.saturation);
+	hdrLook = g_settings.value<bool>("hdrLook", def.hdrLook);
+	eyeAdaptation = g_settings.value<bool>("eyeAdaptation", def.eyeAdaptation);
+	hdrPipeline = g_settings.value<bool>("hdrPipeline", def.hdrPipeline);
+	linearLighting = g_settings.value<bool>("linearLighting", def.linearLighting);
+	hdrOutput = g_settings.value<bool>("hdrOutput", def.hdrOutput);
+	paperWhite = std::clamp(g_settings.value<float>("paperWhite", def.paperWhite), 80.0f, 500.0f);
+	hdrPeak = std::clamp(g_settings.value<float>("hdrPeak", def.hdrPeak), 0.0f, 10000.0f);
+	vibrance = std::clamp(g_settings.value<float>("vibrance", def.vibrance), 0.0f, 1.0f);
+	filmicContrast = std::clamp(g_settings.value<float>("filmicContrast", def.filmicContrast), 0.0f, 2.0f);
+	lookTemperature = std::clamp(g_settings.value<float>("lookTemperature", def.lookTemperature), -1.0f, 1.0f);
+	lookTint = std::clamp(g_settings.value<float>("lookTint", def.lookTint), -1.0f, 1.0f);
+	lookShadows = std::clamp(g_settings.value<float>("lookShadows", def.lookShadows), -1.0f, 1.0f);
+	lookMidtones = std::clamp(g_settings.value<float>("lookMidtones", def.lookMidtones), -1.0f, 1.0f);
+	lookHighlights = std::clamp(g_settings.value<float>("lookHighlights", def.lookHighlights), -1.0f, 1.0f);
+	vignette = std::clamp(g_settings.value<float>("vignette", def.vignette), 0.0f, 1.0f);
+	filmGrain = std::clamp(g_settings.value<float>("filmGrain", def.filmGrain), 0.0f, 1.0f);
 	sky = g_settings.value<bool>("sky", def.sky);
 	skyModel = std::clamp(g_settings.value<int>("skyModel", def.skyModel), 0, 1);
 	cloudShadows = g_settings.value<bool>("cloudShadows", def.cloudShadows);
@@ -68,7 +96,8 @@ void RenderSettings::load()
 	fireLights = g_settings.value<bool>("fireLights", def.fireLights);
 	fireQuality = std::clamp(g_settings.value<int>("fireQuality", def.fireQuality), 0, 2);
 	weatherEffects = std::clamp(g_settings.value<int>("weatherEffects", def.weatherEffects), 0, 3);
-	snowQuality = std::clamp(g_settings.value<int>("snowQuality", def.snowQuality), 0, 2);
+	wetSurfaces = std::clamp(g_settings.value<int>("wetSurfaces", def.wetSurfaces), 0, 2);
+	snowQuality = std::clamp(g_settings.value<int>("snowQuality", def.snowQuality), 0, 3);
 	farLandCache = g_settings.value<bool>("farLandCache", def.farLandCache);
 	farLandCacheMB = std::clamp(g_settings.value<int>("farLandCacheMB", def.farLandCacheMB), 64, 65536);
 	iceQuality = std::clamp(g_settings.value<int>("iceQuality", def.iceQuality), 0, 2);
@@ -78,6 +107,8 @@ void RenderSettings::load()
 	dynamicGI = std::clamp(g_settings.value<int>("dynamicGI", def.dynamicGI), 0, 3);
 	dynamicGIStrength = std::clamp(g_settings.value<float>("dynamicGIStrength", def.dynamicGIStrength), 0.0f, 3.0f);
 	emissiveLightStrength = std::clamp(g_settings.value<float>("emissiveLightStrength", def.emissiveLightStrength), 0.0f, 3.0f);
+	airFog = g_settings.value<bool>("airFog", def.airFog);
+	nightLightDistance = std::clamp(g_settings.value<float>("nightLightDistance", def.nightLightDistance), 100.0f, 600.0f);
 	dynamicClouds = std::clamp(g_settings.value<int>("dynamicClouds", def.dynamicClouds), 0, 3);
 	cloudQuality = std::clamp(g_settings.value<int>("cloudQuality", def.cloudQuality), 0, 3);
 	cloudDetail = std::clamp(g_settings.value<int>("cloudDetail", def.cloudDetail), 0, 4);
@@ -93,12 +124,16 @@ void RenderSettings::load()
 	terrainFresnel = g_settings.value<float>("terrainFresnel", def.terrainFresnel);
 	grass = g_settings.value<bool>("grass", def.grass);
 	windTrees = std::clamp(g_settings.value<int>("windTrees", def.windTrees), 0, 2);
+	leafScattering = g_settings.value<bool>("leafScattering", def.leafScattering);
 	grassWind = std::clamp(g_settings.value<int>("grassWind", def.grassWind), 0, 2);
 	terrainTessellation = std::clamp(g_settings.value<int>("terrainTessellation", def.terrainTessellation), 0, 3);
 	extendMap = std::clamp(g_settings.value<int>("extendMap", def.extendMap), 0, 3);
 	extendMapDetail = std::clamp(g_settings.value<int>("extendMapDetail", def.extendMapDetail), 0, 3);
 	extendMapShadows = g_settings.value<bool>("extendMapShadows", def.extendMapShadows);
 	farLandTextures = g_settings.value<bool>("farLandTextures", def.farLandTextures);
+	farLandTrees = g_settings.value<bool>("farLandTrees", def.farLandTrees);
+	farLandTreeShadows = g_settings.value<bool>("farLandTreeShadows", def.farLandTreeShadows);
+	treeGroundShadows = g_settings.value<bool>("treeGroundShadows", def.treeGroundShadows);
 	grassDensity = g_settings.value<float>("grassDensity", def.grassDensity);
 	grassHeight = g_settings.value<float>("grassHeight", def.grassHeight);
 	motionBlur = std::clamp(g_settings.value<float>("motionBlur", def.motionBlur), 0.0f, 1.0f);
@@ -178,6 +213,22 @@ void RenderSettings::save()
 	g_settings["brightness"] = brightness;
 	g_settings["contrast"] = contrast;
 	g_settings["saturation"] = saturation;
+	g_settings["hdrLook"] = hdrLook;
+	g_settings["eyeAdaptation"] = eyeAdaptation;
+	g_settings["hdrPipeline"] = hdrPipeline;
+	g_settings["linearLighting"] = linearLighting;
+	g_settings["hdrOutput"] = hdrOutput;
+	g_settings["paperWhite"] = paperWhite;
+	g_settings["hdrPeak"] = hdrPeak;
+	g_settings["vibrance"] = vibrance;
+	g_settings["filmicContrast"] = filmicContrast;
+	g_settings["lookTemperature"] = lookTemperature;
+	g_settings["lookTint"] = lookTint;
+	g_settings["lookShadows"] = lookShadows;
+	g_settings["lookMidtones"] = lookMidtones;
+	g_settings["lookHighlights"] = lookHighlights;
+	g_settings["vignette"] = vignette;
+	g_settings["filmGrain"] = filmGrain;
 	g_settings["sky"] = sky;
 	g_settings["skyModel"] = skyModel;
 	g_settings["cloudShadows"] = cloudShadows;
@@ -191,6 +242,7 @@ void RenderSettings::save()
 	g_settings["fireLights"] = fireLights;
 	g_settings["fireQuality"] = fireQuality;
 	g_settings["weatherEffects"] = weatherEffects;
+	g_settings["wetSurfaces"] = wetSurfaces;
 	g_settings["snowQuality"] = snowQuality;
 	g_settings["farLandCache"] = farLandCache;
 	g_settings["farLandCacheMB"] = farLandCacheMB;
@@ -201,6 +253,8 @@ void RenderSettings::save()
 	g_settings["dynamicGI"] = dynamicGI;
 	g_settings["dynamicGIStrength"] = dynamicGIStrength;
 	g_settings["emissiveLightStrength"] = emissiveLightStrength;
+	g_settings["nightLightDistance"] = nightLightDistance;
+	g_settings["airFog"] = airFog;
 	g_settings["dynamicClouds"] = dynamicClouds;
 	g_settings["cloudQuality"] = cloudQuality;
 	g_settings["cloudDetail"] = cloudDetail;
@@ -216,12 +270,16 @@ void RenderSettings::save()
 	g_settings["terrainFresnel"] = terrainFresnel;
 	g_settings["grass"] = grass;
 	g_settings["windTrees"] = windTrees;
+	g_settings["leafScattering"] = leafScattering;
 	g_settings["grassWind"] = grassWind;
 	g_settings["terrainTessellation"] = terrainTessellation;
 	g_settings["extendMap"] = extendMap;
 	g_settings["extendMapDetail"] = extendMapDetail;
 	g_settings["extendMapShadows"] = extendMapShadows;
 	g_settings["farLandTextures"] = farLandTextures;
+	g_settings["farLandTrees"] = farLandTrees;
+	g_settings["farLandTreeShadows"] = farLandTreeShadows;
+	g_settings["treeGroundShadows"] = treeGroundShadows;
 	g_settings["grassDensity"] = grassDensity;
 	g_settings["grassHeight"] = grassHeight;
 	g_settings["motionBlur"] = motionBlur;

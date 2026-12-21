@@ -1122,7 +1122,7 @@ struct FrontEnd::Impl {
 				sol::table t = lua.create_table();
 				t["id"] = o.id;
 				t["label"] = o.label;
-				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : "choice";
+				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : o.type == MenuOption::BUTTON ? "button" : "choice";
 				t["hint"] = o.hint;
 				t["maxLength"] = o.maxLength;
 				t["secret"] = o.secret;
@@ -1318,7 +1318,22 @@ void FrontEnd::frame(Place place)
 	impl->place = place;
 	impl->lastFrameTicks = SDL_GetTicks();
 	// The main menu is the background; the in-game menu covers the game and its HUD
-	impl->drawList = place == Place::MAIN_MENU ? ImGui::GetBackgroundDrawList() : ImGui::GetForegroundDrawList();
+	// The in-game menu is drawn in a window of its own, brought to the front each frame, not on
+	// ImGui's foreground list: that list lies over every window, so the help window and its
+	// right-click menu opened behind the options and the game menu (play test 13). It takes no
+	// input (the menu reads the mouse itself; isMouseOverOtherUi stays true only over real windows).
+	if (place == Place::MAIN_MENU)
+		impl->drawList = ImGui::GetBackgroundDrawList();
+	else {
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(vp->Pos);
+		ImGui::SetNextWindowSize(vp->Size);
+		ImGui::Begin("##menulayer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground
+			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus);
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+		impl->drawList = ImGui::GetWindowDrawList();
+		ImGui::End();
+	}
 	impl->nextWindowAreas.clear();
 	impl->nextModalWindow = false;
 	impl->call("FE_Frame", place == Place::IN_GAME ? "game" : "menu");
@@ -1525,7 +1540,8 @@ void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = text;
 void FrontEnd::setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status)
 {
 	impl->guests = std::move(guests);
-	if (chat.size() != impl->chat.size())
+	// (another size, or the same once the oldest went: Client::addChat)
+	if (chat.size() != impl->chat.size() || (!chat.empty() && chat.back() != impl->chat.back()))
 		impl->chat = chat;
 	impl->lobbyState = state;
 	impl->lobbyStatus = status;

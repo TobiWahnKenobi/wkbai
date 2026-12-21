@@ -267,6 +267,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// save with saveOriginalFormat (or the setting "saveFormat": "original"), in the original's
 	// format, with the side files
 	bool saveGame(const char* filename);
+	// the same save as wkbai's file (never the original's format: its side files), into `out`, not
+	// on the disk (a lockstep host's snapshot for a joining guest: no wait for the disk while the
+	// game is held)
+	bool saveGameToMemory(std::string& out);
+	bool saveGameTo(const char* filename, std::string* memory); // (the two above)
 	bool saveOriginalFormat = false;
 	// a save game's parts as loadSaveGame applies them: from a wkbai save file's sections, or an
 	// original-format file and its side files (ServerSave.cpp)
@@ -840,6 +845,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool realtime = true;     // false (tests): the host goes as fast as the guests follow
 		struct Msg { uint8_t client; std::string data; };
 		std::map<uint32_t, std::vector<Msg>> turns; // received, not played yet (by step)
+		// the memory those turns take, about (LockNet's TurnHeldBytes); a guest stops the game
+		// past maxHeldBytes: a relay anyone may run could send millions of turns ahead, each of
+		// 65535 empty messages (3 bytes sent, 40 kept), until this computer ran out
+		uint64_t heldBytes = 0;
+		uint64_t maxHeldBytes = 1ull << 30;
 		uint32_t step = 0;        // the next step to play (turns played so far)
 		uint32_t received = 0;    // a guest: the turns received so far (all before this step)
 		bool started = false;     // the steps go (the host: every guest of the start has set it up)
@@ -1036,6 +1046,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// (spectatorMode 1), served each tick; it joins the game as a spectator, sent everything
 	// spectatorDelay late; a fresh snapshot when it asks, at most every relaySnapshotEvery minutes
 	void relayHostStart();
+	// a relay's refusal ('r'): its reason as the host's chat shows it (200 bytes at most, UTF-8,
+	// no control characters: a relay anyone may run sent megabytes, or lines of its own), and
+	// the seconds until it may take the game (0: never; else 5-3600)
+	static std::string relayRefusalReason(const std::string& packet, uint32_t& retrySeconds);
 	void relayHostTick();
 	void relaySendJoins();
 	// the host left the game (or the program closes): what the relay link holds goes out at once,

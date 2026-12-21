@@ -21,6 +21,7 @@ wkbai writes saves in the original's text format, and reads the original's saves
 - The AI's plan in progress restarts after loading (its towns, armies and orders stay).
 - Game text windows open at the moment of saving don't come back.
 - Units and buildings the game set doesn't have (a save from a map or mod made for another one) are left out, with everything inside them; the rest of the game loads.
+- A damaged save (a line missing, a number out of range) still loads, without what can't be read. One cut short so far that its game set or level is lost can't be played: wkbai says "The save game ... is damaged or not a save game" and closes.
 
 ## Recordings
 
@@ -38,5 +39,6 @@ Open **Load Game → Replays** ([replay controls](../ui/hud/replay-controls.md))
 - **Controls:** pause and play (P), speeds from 0.5× to 16× (keypad + and −), and a jump forward. A replay can't go back.
 - **The progress bar** marks the game's battles (red) and new settlements (white); click one to jump there.
 - **Announcements** at the top: battles and sieges, buildings finished, destroyed or captured, players defeated and units trained, with markers on the minimap. **L** opens the log of them all; click an entry to move the camera.
+- A damaged recording plays without what can't be read (an order for a unit that isn't there is left out). One that can't be read at all is refused with an "Error:" message, and wkbai closes.
 
 ![A replay with its controls, the progress bar and a battle announced](shot:mech-replay-viewer)

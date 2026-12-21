@@ -84,6 +84,19 @@ namespace Relay {
 constexpr const char* PROTOCOL = "wkbai-relay-1";
 constexpr uint16_t DEFAULT_PORT = 1235;
 
+// a game id: 1-32 letters, digits, '-' and '_' (the relay takes no other from a host; the host
+// takes no other from a relay: it goes in the "R|<relay>|<game>|<key>" line of the places a guest
+// is offered, where a '|' or a line break of a relay's made places of its own)
+inline bool ValidGameId(const std::string& id)
+{
+	if (id.empty() || id.size() > 32)
+		return false;
+	for (char ch : id)
+		if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_'))
+			return false;
+	return true;
+}
+
 // the game's message types (network.h; ServerLockstep.cpp checks they match)
 constexpr uint8_t CLI_TEST = 2;          // NETCLIMSG_TEST (a chat line on the screen)
 constexpr uint8_t CLI_GAME_SET_FILE = 53; // NETCLIMSG_GAME_SET_FILE
@@ -102,6 +115,9 @@ constexpr size_t NONCE_BYTES = 32, PROOF_BYTES = 32, SALT_BYTES = 16, VERIFIER_B
 constexpr size_t HOST_KEY_BYTES = 32, SIGNATURE_BYTES = 64, FINGERPRINT_BYTES = 10;
 // the host signs its hashes every SIGN_EVERY hashed steps (with 10 steps a hash, 5 s of game)
 constexpr uint32_t SIGN_EVERY = 25;
+// the longest spectator delay a host may register (the game's MAX_SPECTATOR_DELAY): what a host
+// that left holds back ('Q') is at most its delay
+constexpr uint32_t MAX_DELAY_SECONDS = 600;
 
 // a packet's head: the type, the kind
 inline std::string Head(uint8_t type, char kind) { std::string s(1, (char)type); s.push_back(kind); return s; }

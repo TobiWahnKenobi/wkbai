@@ -13,7 +13,7 @@
 // shows the pages in this order (those of one group together, under its tab), so a new setting
 // or page needs nothing but an entry here.
 struct MenuOption {
-	enum Type { TOGGLE, SLIDER, CHOICE, TEXT };
+	enum Type { TOGGLE, SLIDER, CHOICE, TEXT, BUTTON }; // BUTTON: set(1) runs it, get is 0
 	std::string id;      // stable name, for scripts
 	std::string page;    // a MenuPage id
 	std::string label;   // plain text, or a Language.txt key

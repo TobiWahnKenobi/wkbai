@@ -8,6 +8,7 @@
 #include <functional>
 #include "util/util.h"
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstring>
 #include <fstream>
@@ -920,6 +921,63 @@ bool LoadModFile(const std::string& modSourceId, const std::string& path, std::s
 			}
 		}
 	return false;
+}
+
+std::string Utf8Repaired(const std::string& str)
+{
+	std::string out;
+	size_t i = 0, copied = 0;
+	while (i < str.size()) {
+		const uint8_t b = (uint8_t)str[i];
+		if (b < 0x80) {
+			i++;
+			continue;
+		}
+		size_t more = 0;
+		uint32_t cp = 0, least = 0;
+		if ((b & 0xE0) == 0xC0) { more = 1; cp = b & 0x1F; least = 0x80; }
+		else if ((b & 0xF0) == 0xE0) { more = 2; cp = b & 0x0F; least = 0x800; }
+		else if ((b & 0xF8) == 0xF0) { more = 3; cp = b & 0x07; least = 0x10000; }
+		bool whole = more && i + more < str.size();
+		for (size_t k = 1; whole && k <= more; k++) {
+			const uint8_t c = (uint8_t)str[i + k];
+			whole = (c & 0xC0) == 0x80;
+			cp = cp << 6 | (c & 0x3F);
+		}
+		if (whole && cp >= least && cp <= 0x10FFFF && (cp < 0xD800 || cp >= 0xE000)) {
+			i += more + 1;
+			continue;
+		}
+		// (only text with a bad byte is copied)
+		out.append(str, copied, i - copied);
+		out += "\xEF\xBF\xBD";
+		copied = ++i;
+	}
+	if (!copied)
+		return str;
+	out.append(str, copied, std::string::npos);
+	return out;
+}
+
+bool FileNameOk(const std::string& name)
+{
+	if (name.empty() || name == "." || name == ".." || name.back() == '.' || name.back() == ' ')
+		return false;
+	for (unsigned char ch : name)
+		if (ch < 32 || strchr("<>:\"/\\|?*", ch))
+			return false;
+	std::string stem = name.substr(0, name.find('.'));
+	while (!stem.empty() && stem.back() == ' ')
+		stem.pop_back();
+	for (char& ch : stem)
+		ch = (char)toupper((unsigned char)ch);
+	for (const char* device : { "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$" })
+		if (stem == device)
+			return false;
+	// (COM0-9 and LPT0-9, and with a superscript 1, 2 or 3: UTF-8 C2 B9, C2 B2, C2 B3)
+	const bool port = stem.rfind("COM", 0) == 0 || stem.rfind("LPT", 0) == 0;
+	return !(port && ((stem.size() == 4 && isdigit((unsigned char)stem[3]))
+		|| (stem.size() == 5 && stem[3] == '\xC2' && (stem[4] == '\xB9' || stem[4] == '\xB2' || stem[4] == '\xB3'))));
 }
 
 void SetFileTimeOf(const std::filesystem::path& path, uint64_t fileTime)

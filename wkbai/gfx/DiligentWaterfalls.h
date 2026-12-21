@@ -5,6 +5,7 @@
 #pragma once
 
 #include <vector>
+#include <utility>
 #include "../util/vecmat.h"
 
 struct Terrain;
@@ -34,11 +35,34 @@ float WaterLevelAtCorner(const Terrain* terrain, int x, int z, float level);
 // there, else WaterLevelAtCorner at the tile's level
 float TileWaterCorner(const Terrain* terrain, int tx, int tz, int cx, int cz);
 
+struct Waterfall;
+// A water tile's corner as the water is drawn (and the sloped rivers' white-water film on it):
+// TileWaterCorner, but on maps with sloped rivers joined across a step where no fall pours over
+// it: all the water round the corner at one level (the sloped river's surface where one touches
+// it, else their mean), a ramp instead of a bare straight edge. One function for both, so the
+// film never dips under the water (bands across a stream, play test 6 of 17.9).
+struct DrawnWaterCorners {
+	const Terrain* terrain;
+	std::vector<std::pair<int, int>> fallCorners; // the vertices on the edges a fall pours over (sorted)
+	DrawnWaterCorners(const Terrain* t, const std::vector<Waterfall>& falls);
+	float corner(int tx, int tz, int cx, int cz) const;
+};
+
 // A sloped river tile's rapids (Terrain::slopedSurface): 0 where its surface runs gently, up to 1
 // where it is steep (white water; the water's shaders by it, through the renderer's rapids map)
 float SlopedRapids(const Terrain* terrain, int x, int z);
 // when DiligentWaterfalls.cpp was built (MapDataCache.h: the cached water maps' code)
 const char* WaterfallsBuildTime();
+
+// The light on white water (the falls, their foam, the cascades and the rivers' rapids: one light
+// for all, so their whites match at every hour): the sky's and the sun's or the moon's, tinted by
+// them, a little more at night; about 1 by day, 1 without the weather. Multiplies white.
+void WhiteWaterLight(float out[3]);
+
+// A sloped river tile over a cliff: its surface falls more than SLOPED_STEP_DROP (6 m) within the
+// tile. No water surface is drawn on it (nor on the banks beside it); a fall pours from its upper
+// edge instead, from the lip to the water below (FindWaterfalls).
+bool SlopedStepTile(const Terrain* terrain, int x, int z);
 
 // One fall: a run of tile edges along a line, falling the same way
 struct Waterfall {
@@ -80,7 +104,8 @@ struct DiligentWaterfalls {
 	void rebuild();
 	size_t count() const;
 	// scene, depth: the frame behind the water and its depth (null where there are none)
-	void render(const Camera* camera, Diligent::ITextureView* scene, Diligent::ITextureView* depth);
+	// glintLight: how much direct light there is (the terrain's water's GlintLight: the shadows' weight)
+	void render(const Camera* camera, Diligent::ITextureView* scene, Diligent::ITextureView* depth, float glintLight);
 
 private:
 	struct Impl;

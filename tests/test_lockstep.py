@@ -208,7 +208,7 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('Client: controlling player', o, tail)
 
     def test_connection_lost_and_join_again(self):
-        """the guest's connection is gone for longer than the host waits for a silent guest (20 s;
+        """the guest's connection is gone for longer than the host waits for a silent guest (15 s;
         "lockstepDropStalledAfter" 0, so not dropped as too slow first): the host plays on with an
         AI General, the guest sees the host gone (saves the game) and "Join again" gets it back"""
         port = tm.free_port()
@@ -241,7 +241,7 @@ class LockstepTest(unittest.TestCase):
 
     def test_frozen_guest_others_stay(self):
         """one of two guests freezes for 30 s (the game waits for it; "lockstepDropStalledAfter" 60,
-        so it is let go after 20 s of silence): only it leaves, the other guest, which had no turn to
+        so it is let go after 15 s of silence): only it leaves, the other guest, which had no turn to
         play all that time, stays in the game"""
         port = tm.free_port()
         common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
@@ -260,10 +260,10 @@ class LockstepTest(unittest.TestCase):
         h, b = host.text(), second.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- second\n' + b[-3000:]
         self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on' + tail)
-        self.assertEqual(h.count('says nothing for 20 s'), 1, tail)
+        self.assertEqual(h.count('says nothing for 15 s'), 1, tail)
         self.assertEqual(h.count('an AI General takes over'), 1, tail)
         self.assertNotIn('lost its connection', b, tail)
-        print('\n  the frozen guest let go after 20 s, the other stayed')
+        print('\n  the frozen guest let go after 15 s, the other stayed')
 
     def test_host_leaves_finished_game(self):
         """the game is over (the host's player won: REMOVE_MULTIPLAYER_PLAYER, through the turns on

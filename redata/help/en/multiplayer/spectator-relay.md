@@ -79,17 +79,17 @@ or put the settings into `relay.json`, in the folder you start it from or beside
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
   "maxSpectators": 1000, "maxSpectatorsPerGame": 200, "connectionsPerAddress": 4,
-  "maxMapMB": 256, "maxModMB": 256, "maxGameMB": 256, "snapshotAgeSeconds": 300,
-  "hostReturnSeconds": 60 }
+  "maxMapMB": 256, "maxModMB": 256, "maxGameMB": 256, "maxTotalMB": 4096,
+  "snapshotAgeSeconds": 300, "hostReturnSeconds": 60, "logLinesPerMinute": 30 }
 ```
 
-`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods. `maxGameMB`: the most the relay keeps of one game's play (a real game needs a few MB an hour); a game that sends more ends on the relay, and its spectators are told why.
+`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods. `maxGameMB`: the most the relay keeps of one game's play (a real game needs a few MB an hour); a game that sends more ends on the relay, and its spectators are told why. `maxTotalMB`: the most the relay keeps of all its games together, so that it fits the computer's memory: when 7/8 of it is used, new games are turned away ("The relay is full") until some end; past it a new map or mods are not kept (their spectators are told to install them), and the game that keeps the most of its play ends.
 
 `snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
 
 `wkbai-relay --help` lists its options and every `relay.json` setting with its range and default; it refuses an option it doesn't know, a setting of the wrong kind or out of range (the limits at most 4095, the seconds at most 86400), and a `--config` file, or a `relay.json` beside it, that it can't read, and says why. Its first lines show which relay it is (the commit it was built from) and every setting it runs with, so you can see that `relay.json` was read; `wkbai-relay --version` shows the first alone. A name in `relay.json` it doesn't know is reported and left out. On macOS, a relay downloaded with a browser may be stopped as from an unidentified developer: `xattr -d com.apple.quarantine wkbai-relay` lets it run.
 
-It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals, spectators whose connection is too slow for the game (they are told so), and once a minute each game with how much of the relay's memory it takes (beside `maxGameMB`). Ctrl+C or Ctrl+Break stops it, and on Windows so does closing its window: it first tells the spectators the relay is shutting down.
+It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals, spectators whose connection is too slow for the game (they are told so), and once a minute each game with how much of the relay's memory it takes (beside `maxGameMB`). What one IP address's connections do (refused, watching, leaving) is written `logLinesPerMinute` lines a minute at most, so that no one can fill your disk by connecting again and again; the rest is counted in one line a minute. Ctrl+C or Ctrl+Break stops it, and on Windows so does closing its window: it first tells the spectators the relay is shutting down.
 
 `wkbai-relay --new-key` prints a good key (32 random letters and digits) to copy into `relay.json`; a key shorter than 16 characters works, but the relay warns that it can be guessed. Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
 

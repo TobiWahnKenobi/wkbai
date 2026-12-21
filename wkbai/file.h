@@ -131,15 +131,26 @@ void ApplyModConfiguration(const std::vector<ModInfo>& mods, bool customOrder);
 // Which archive or folder a file is loaded from ("" if it isn't in data.bcp or a mod)
 std::string DescribeFileSource(const char* fn);
 
+// str with each byte that begins no whole, shortest, valid UTF-8 character (a cut sequence, an
+// overlong form, a surrogate, past U+10FFFF) as U+FFFD; str itself when it is valid
+std::string Utf8Repaired(const std::string& str);
 // UTF-8 conversions between std::string and paths. In C++20, path::u8string() returns
-// std::u8string and std::filesystem::u8path is deprecated.
+// std::u8string and std::filesystem::u8path is deprecated. (Text that isn't UTF-8 made the path
+// throw on Windows: a host mod file's or a map's name from a host or a relay anyone may run
+// ended the program; now its bad bytes are U+FFFD.)
 inline std::filesystem::path PathFromUtf8(const std::string& str) {
-	return std::filesystem::path(std::u8string(str.begin(), str.end()));
+	const std::string valid = Utf8Repaired(str);
+	return std::filesystem::path(std::u8string(valid.begin(), valid.end()));
 }
 inline std::string PathToUtf8(const std::filesystem::path& path) {
 	std::u8string u8 = path.u8string();
 	return std::string(u8.begin(), u8.end());
 }
+// name (one part of a path, no folder) is one Windows takes as a file's or a folder's: not
+// empty, ".", "..", ending in a dot or a space, with <>:"/\|?* or a control character, or a
+// device's name (CON, NUL, COM1, LPT9, CONIN$, with an extension too, or a superscript 1-3). A
+// file from a host or a relay anyone may run named COM1.lua went to the serial port on Windows 10
+bool FileNameOk(const std::string& name);
 
 void LoadBCP(const char *fn); // kept for existing callers; mounts everything via InitFileSystem()
 void LoadFile(const char *fn, char **out, int *outsize, int extraBytes = 0);

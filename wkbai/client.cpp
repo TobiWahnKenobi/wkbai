@@ -253,7 +253,8 @@ void Client::tick()
 			// the spectator relay: its challenge (the password's proof answers it), its welcome
 			if (type == NETCLIMSG_RELAY) {
 				const char kind = packet.data.size() > 1 ? packet.data[1] : 0;
-				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES) {
+				if (kind == 'c' && packet.data.size() >= 2 + Relay::NONCE_BYTES && !relayWelcomed && !relayAnswered) {
+					relayAnswered = true;
 					const std::string nonce = packet.data.substr(2, Relay::NONCE_BYTES);
 					const std::string salt = Relay::FromHex(packet.data.c_str() + 2 + Relay::NONCE_BYTES);
 					std::string proof(Relay::PROOF_BYTES, '\0');
@@ -263,7 +264,8 @@ void Client::tick()
 				}
 				// the host's mods: those this computer lacks asked for, their files, then mounted
 				// (QuickStartMenu: sessionModsReady)
-				else if (kind == 'l') {
+				// (the relay's JSON: a changed relay's of other types made value() throw, ending the game)
+				else if (kind == 'l') try {
 					const nlohmann::json list = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					const nlohmann::json own = nlohmann::json::parse(ModManifest(), nullptr, false);
 					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
@@ -287,6 +289,9 @@ void Client::tick()
 					printf("Client: the host's %zu logic mods, %zu to fetch from the spectator relay\n", mods.size(), wanted.size());
 					serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'M') + wanted.dump()));
 				}
+				catch (const nlohmann::json::exception& e) {
+					printf("Client: the relay's list of the host's mods can't be read: %s\n", e.what());
+				}
 				else if (kind == 'f' && packet.data.size() > 14) {
 					const size_t end = packet.data.find('\0', 14);
 					if (end != std::string::npos)
@@ -297,7 +302,7 @@ void Client::tick()
 					sessionMods = relayModSession;
 					sessionModsReady = true;
 				}
-				else if (kind == 'w') {
+				else if (kind == 'w') try {
 					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					relayWelcomed = true;
 					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
@@ -310,7 +315,11 @@ void Client::tick()
 							+ std::to_string(l.value("players", 0)) + " players)";
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());
-					chatMessages.push_back("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+					addChat("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+				}
+				catch (const nlohmann::json::exception& e) {
+					relayWelcomed = true;
+					printf("Client: the relay's welcome can't be read: %s\n", e.what());
 				}
 				continue;
 			}
@@ -323,12 +332,19 @@ void Client::tick()
 					lockstepFile = packet.data.substr(2);
 				continue;
 			}
+			// the spectator relay, which anyone may run: only what a relay sends (its lobby text,
+			// a refusal, the AI General files, the map), not the host's game messages (an object
+			// of a blueprint this computer lacks, a terrain file the relay names, ...); the game
+			// itself comes in lockstep, to this computer's own server
+			if (relayLink && serverLink == relayLink && type != NETCLIMSG_TEST && type != NETCLIMSG_JOIN_REFUSED && type != NETCLIMSG_GAME_SET_FILE
+				&& type != NETCLIMSG_MAP_OFFER && type != NETCLIMSG_MAP_FILE)
+				continue;
 			++dbgNumMessagesPerTick;
 
 			switch (type) {
 			case NETCLIMSG_TEST: {
 				std::string msg = br.readStringZ();
-				chatMessages.push_back(msg);
+				addChat(msg);
 				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
 				fflush(stdout);
 				break;
@@ -1260,11 +1276,27 @@ void Client::tick()
 				if (file == 0 && part == 0) {
 					hostFiles.clear();
 					hostFilesComplete.clear();
+					hostFilesOver = false;
+				}
+				// (at most 4096 files and 64 MB in all, a few kB each from a real host: a changed host's,
+				// or a relay anyone may run, sent parts with no end, kept in memory until it ran out)
+				if (hostFiles.empty())
+					hostFilesBytes = 0;
+				const auto had = hostFiles.find(name);
+				const size_t kept = had == hostFiles.end() ? 0 : had->second.size();
+				if (files > 0 && ((had == hostFiles.end() && hostFiles.size() >= 4096) || hostFilesBytes - (part == 0 ? kept : 0) + text.size() > (64u << 20))) {
+					if (!hostFilesOver)
+						printf("Client: the host's AI General files left out: more than 4096 files or 64 MB\n");
+					hostFilesOver = true;
+					break;
 				}
 				if (files > 0) {
-					if (part == 0)
+					if (part == 0) {
+						hostFilesBytes -= kept;
 						hostFiles[name].clear();
+					}
 					hostFiles[name] += text;
+					hostFilesBytes += text.size();
 					if (part + 1 == parts)
 						hostFilesComplete.insert(name);
 				}
@@ -1371,11 +1403,22 @@ void Client::tick()
 				break;
 			}
 			case NETCLIMSG_CHARRED_TREES: {
-				if (br.readUint8())
+				// (1: all of them anew, to a client joining; 2: more of those, or the ones of a saved
+				// game, burned before; 0: new ones, burning now)
+				const uint8_t kind = br.readUint8();
+				if (kind == 1) {
 					charredTrees.clear();
+					treeBurnStart.clear();
+				}
 				const uint8_t n = br.readUint8();
-				for (uint8_t i = 0; i < n; i++)
-					charredTrees.insert(br.readUint32());
+				for (uint8_t i = 0; i < n; i++) {
+					const uint32_t id = br.readUint32();
+					if (charredTrees.insert(id).second && kind == 0) {
+						treeBurnStart[id] = timeManager.currentTime;
+						if (ClientGameObject* o = findObject(id))
+							o->markForest();
+					}
+				}
 				break;
 			}
 			case NETCLIMSG_ICE_HOLES: {
@@ -1531,13 +1574,47 @@ void Client::tick()
 	}
 }
 
+bool Client::HostModPathOk(const std::string& path) {
+	std::string rel = path;
+	std::replace(rel.begin(), rel.end(), '\\', '/');
+	if (rel.empty() || rel.size() > 1024 || rel.find("..") != std::string::npos)
+		return false;
+	// (each part a name Windows takes as a file's: FileNameOk)
+	size_t from = 0;
+	while (from <= rel.size()) {
+		const size_t to = std::min(rel.find('/', from), rel.size());
+		if (!FileNameOk(rel.substr(from, to - from)))
+			return false;
+		from = to + 1;
+	}
+	return true;
+}
+
 void Client::writeHostModFile(const std::string& index, const std::string& path, uint64_t time, std::string_view data) {
 	// under HostMods\<mod index>\, with its timestamp; never outside it
 	std::string rel = path;
 	std::replace(rel.begin(), rel.end(), '\\', '/');
-	if (rel.find("..") != std::string::npos || rel.empty() || rel[0] == '/' || rel.find(':') != std::string::npos
-		|| index.empty() || index.find_first_not_of("0123456789") != std::string::npos)
+	if (!HostModPathOk(rel) || index.empty() || index.size() > 10 || index.find_first_not_of("0123456789") != std::string::npos) {
+		if (!hostModNamesBad)
+			printf("Client: a host's mod file left out: its name is not one a mod's file may have (the log says so once)\n");
+		hostModNamesBad = true;
 		return;
+	}
+	// (each file a write and a folder perhaps: a relay sending a million files of a byte each)
+	if (hostModFiles >= MAX_HOST_MOD_FILES) {
+		if (hostModFiles == MAX_HOST_MOD_FILES)
+			printf("Client: the host's mod files past %u left out\n", MAX_HOST_MOD_FILES);
+		hostModFiles = MAX_HOST_MOD_FILES + 1;
+		return;
+	}
+	hostModFiles++;
+	// (4 GB in all, the most a relay keeps of a host's mods (maxModMB): no more of a host, or a
+	// relay anyone may run, filling this computer's disk)
+	if (hostModBytes + data.size() > (4096ull << 20)) {
+		printf("Client: the host's mod file %s left out: over 4 GB of the host's mods\n", rel.c_str());
+		return;
+	}
+	hostModBytes += data.size();
 	const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
 	std::error_code ec;
 	std::filesystem::create_directories(file.parent_path(), ec);
@@ -1545,20 +1622,39 @@ void Client::writeHostModFile(const std::string& index, const std::string& path,
 	SetFileTimeOf(file, time);
 }
 
+void Client::addChat(std::string line) {
+	if (chatMessages.size() >= MAX_CHAT) {
+		const size_t drop = MAX_CHAT / 2;
+		chatMessages.erase(chatMessages.begin(), chatMessages.begin() + drop);
+		chatTrimmed += drop;
+	}
+	chatMessages.push_back(std::move(line));
+}
+
 void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	nlohmann::json j;
 	j["protocol"] = Relay::PROTOCOL;
 	j["net"] = MatchmakingGameVersion();
 	j["game"] = game;
-	j["name"] = name.substr(0, 72);
+	// (cut where a letter begins: a long name cut inside one was not UTF-8, and dump threw)
+	j["name"] = NetPacketWriter::cutUtf8(name, 72);
 	relayGame = game;
 	relayWelcomed = false;
+	relayAnswered = false;
+	relayLink = serverLink;
+	hostModBytes = 0;
+	hostModFiles = 0;
+	hostModNamesBad = false;
 	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
 
 void Client::sendLobbyHello(const std::string& name, const std::string& password) {
+	relayLink = nullptr;
+	hostModBytes = 0;
+	hostModFiles = 0;
+	hostModNamesBad = false;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
-	packet.writeStringZ(name.substr(0, 100));
+	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));
 	if (!password.empty())
 		packet.writeStringZ(password.substr(0, 100));
 	serverLink->send(packet);

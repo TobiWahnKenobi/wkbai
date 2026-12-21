@@ -28,6 +28,8 @@ When the host plays a map you don't have, or a map of the same name that differs
 
 The downloaded copy is kept apart from your own maps (in your user folder's `netmaps` folder) and is used only for games on that host's map: your own map of that name stays as it is. It is kept for later games and for replays of them (the last 16 maps). Until you have the host's map you can't say you are ready or take a place in a running game, and the host can't start. When you join a game already running, the download comes first and the game as it stands only then.
 
+If the host's map turns out damaged when the game loads, your computer refuses it with an "Error:" message and wkbai closes; it never plays a broken map.
+
 ## Your colour and team
 
 In your own row, a click on the colour takes the next colour, a click on the team the next team (1 to 4, or none). They are requests: the host's lobby applies them, and you see them a moment later.

@@ -109,9 +109,16 @@ struct RelayHost {
 		std::deque<std::pair<uint32_t, std::string>> held;
 		std::deque<NetPacket> inbound;
 		bool dropAsked = false;
+		// (its connection lost: what the game still sends it goes nowhere, not held for the rest
+		// of the game)
+		bool gone = false;
 		bool available() override { return !inbound.empty(); }
 		NetPacket receive() override { NetPacket p = std::move(inbound.front()); inbound.pop_front(); return p; }
-		void send(const NetPacket& p) override { held.emplace_back(Ticks(), p.data); }
+		void send(const NetPacket& p) override
+		{
+			if (!gone)
+				held.emplace_back(Ticks(), p.data);
+		}
 		void disconnect(bool) override { dropAsked = true; }
 	};
 	std::unique_ptr<Link> link;
@@ -119,6 +126,7 @@ struct RelayHost {
 	uint32_t peerId = 0;
 	NetMaps::Sender mapSender;
 	bool wantSnapshot = false;
+	uint32_t spectatorsSaid = 0;
 	uint32_t lastSnapshotAt = 0;
 	bool snapshotsImpossible = false;
 	// the listing the relay has (RELAY 'i' when it changed, at most every 5 s)
@@ -151,12 +159,16 @@ struct RelayHost {
 		if (link) {
 			if (server.lockNet)
 				server.removeClient(link.get());
+			link->gone = true;
+			link->held.clear();
+			link->inbound.clear();
 			oldLinks.push_back(std::move(link));
 		}
 		if (connection)
 			connection->close();
 		connection.reset();
 		mapSender = NetMaps::Sender();
+		spectatorsSaid = 0;
 		if (state == RH_REFUSED)
 			return;
 		state = RH_CONNECTING;
@@ -169,6 +181,7 @@ struct RelayHost {
 	{
 		state = RH_REGISTERED;
 		gameId = game;
+		spectatorsSaid = 0;
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
 		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
 			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
@@ -239,7 +252,7 @@ struct RelayHost {
 		if (!dropFile.empty() && state == RH_REGISTERED && now - dropCheckAt >= 500) {
 			dropCheckAt = now;
 			std::error_code ec;
-			if (std::filesystem::remove(std::filesystem::u8path(dropFile), ec)) {
+			if (std::filesystem::remove(PathFromUtf8(dropFile), ec)) {
 				printf("Lobby test: the host's relay connection drops\n");
 				if (ENetHost* h = connection->host())
 					for (size_t i = 0; i < h->peerCount; i++)
@@ -283,32 +296,52 @@ struct RelayHost {
 				}
 				else if (kind == 'w' && state == RH_CHALLENGED) {
 					const nlohmann::json w = nlohmann::json::parse(d.substr(2), nullptr, false);
-					registered(w.is_object() ? w.value("game", std::string()) : std::string());
+					const nlohmann::json* game = w.is_object() && w.contains("game") ? &w["game"] : nullptr;
+					const std::string id = game && game->is_string() ? game->get<std::string>() : std::string();
+					// (an id the relay makes or takes is one: else it isn't the relay it says)
+					if (!Relay::ValidGameId(id)) {
+						connection->close();
+						connection.reset();
+						state = RH_REFUSED;
+						lost("the spectator relay " + address + " named the game with no game id");
+						server.setRelayInfo([](Server::RelayInfo& i) { i.registered = false; i.spectators = 0; });
+						status("the spectator relay " + address + " named the game with no game id: not a wkbai relay?", true);
+						return;
+					}
+					registered(id);
 				}
 				else if (kind == 'r') {
-					// (after the reason, the seconds until the relay may take it, as when it is full:
-					// then again that much later; none, as a wrong key: never)
-					const std::string reason = d.c_str() + 2;
-					const size_t at = 2 + reason.size() + 1;
-					const uint32_t retry = d.size() >= at + 4 ? std::min<uint32_t>(Relay::GetU32(d, at), 3600) : 0;
+					uint32_t retry = 0;
+					const std::string reason = Server::relayRefusalReason(d, retry);
 					connection->close();
 					connection.reset();
 					if (retry) {
 						lost("the spectator relay " + address + " refused the game for now: " + reason, retry * 1000);
 						return;
 					}
+					// (also a game the relay took and then let go, as one grown past its maxGameMB: the
+					// relay's peer leaves the game, and the listing no longer sends spectators there)
 					state = RH_REFUSED;
+					lost(reason);
+					server.setRelayInfo([](Server::RelayInfo& i) { i.registered = false; i.spectators = 0; });
 					status("the spectator relay " + address + " refused the game: " + reason, true);
 					return;
 				}
 				else if (kind == 'n' && d.size() >= 6) {
-					const uint32_t n = Relay::GetU32(d, 2);
-					server.setRelayInfo([n](Server::RelayInfo& i) { i.spectators = n; });
-					printf("RELAY host: %u spectators on the relay\n", n);
+					// (the listing's count: no more than a relay takes, logged when it changes)
+					const uint32_t n = std::min<uint32_t>(Relay::GetU32(d, 2), Server::MAX_RELAY_SPECTATORS);
+					if (n != spectatorsSaid) {
+						spectatorsSaid = n;
+						server.setRelayInfo([n](Server::RelayInfo& i) { i.spectators = n; });
+						printf("RELAY host: %u spectators on the relay\n", n);
+					}
 				}
 				else if (kind == 'q') {
+					// (logged when it is a new wish: the relay asks once a minute at most, one that
+					// asked with every packet filled the host's log)
+					if (!wantSnapshot && !snapshotsImpossible)
+						printf("RELAY host: the relay asks for a fresh snapshot\n");
 					wantSnapshot = !snapshotsImpossible;
-					printf("RELAY host: the relay asks for a fresh snapshot\n");
 				}
 				continue;
 			}
@@ -384,6 +417,22 @@ std::string Server::relayInfoListing() const
 bool Server::directSpectatorPlace() const
 {
 	return allowSpectators && spectatorMode == 0 && spectatorCount() < std::min(maxSpectators, (int)MAX_DIRECT_SPECTATORS);
+}
+
+std::string Server::relayRefusalReason(const std::string& packet, uint32_t& retrySeconds)
+{
+	// (after the reason, the seconds until the relay may take it, as when it is full: then again
+	// that much later; none, as a wrong key: never. 5 s at least: a relay saying 1 s again and
+	// again had the host connect, and tell its chat, each second)
+	const std::string sent = packet.size() > 2 ? std::string(packet.c_str() + 2) : std::string();
+	const size_t at = 2 + sent.size() + 1;
+	retrySeconds = packet.size() >= at + 4 && Relay::GetU32(packet, at) ? std::clamp<uint32_t>(Relay::GetU32(packet, at), 5, 3600) : 0;
+	// (cut again once repaired: a bad byte is 3 as U+FFFD)
+	std::string reason = NetPacketWriter::cutUtf8(Utf8Repaired(NetPacketWriter::cutUtf8(sent, 200)), 200);
+	for (char& ch : reason)
+		if ((unsigned char)ch < 0x20 || ch == 0x7f)
+			ch = ' ';
+	return reason.empty() ? std::string("(no reason given)") : reason;
 }
 
 void Server::relayHostStart()
@@ -486,7 +535,7 @@ void Server::relaySendJoins()
 		}
 		r->lastSnapshotAt = Ticks();
 		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
-		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		printf("RELAY host: a fresh snapshot for the relay at step %u (%zu kB, saved in %u ms)\n", ln.step, snapshot.size() / 1024, Ticks() - from);
 		return;
 	}

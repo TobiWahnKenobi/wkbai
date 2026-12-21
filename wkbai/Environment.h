@@ -19,6 +19,8 @@ struct BinaryReader;
 struct CommonGameState;
 struct Terrain;
 
+inline int WeatherTypeBit(int w); // (below: the lobby's custom bit of a weather)
+
 // The skirmish settings ("dayNight", "dayLength", ... QuickSkirmishMenu::setSetting)
 struct EnvironmentSettings {
 	bool dayNight = false;
@@ -68,10 +70,13 @@ struct EnvironmentSettings {
 	// the map's climate (Climate.h, "climate"): -1 the map's (the lobby's default: map.json's, or
 	// the original maps' table, else classic; resolved before the game starts), 0 classic (the
 	// game's own seasons and weather, as before: the default here, so a save or recording without
-	// it plays as it did), 1-9 a class adjusted by the map's tiles, 10 worked out from the
+	// it plays as it did), 1-9 and 11 a class adjusted by the map's tiles (11 maritime subarctic), 10 worked out from the
 	// latitude and the tiles. The server works it out when the game starts (ServerEnvironment::
 	// climate, saved in env.txt)
 	int climate = 0;
+	// map.json's "warmCurrent" ("warmCurrent"): a warm sea current off the map's coast (the Gulf
+	// Stream's) for the climate worked out (Climate.h ClimateInputs::warmCurrent). In the text only on
+	bool warmCurrent = false;
 	// the climate worked out (the server's; sent to the clients, not in text()): its class (0
 	// classic: the even year, the old code), the seasons' shares of the year and the year fraction
 	// spring starts at (Climate.h ClimateSeasonAt)
@@ -115,7 +120,7 @@ struct EnvironmentSettings {
 	float moonAge(float time) const;
 	// the time between changes in seconds (lo, hi); false: random, the season's length has it
 	bool changeRange(float& lo, float& hi) const;
-	bool weatherAllowed(int w) const { return weatherStability != 4 || ((weatherTypes >> w) & 1) != 0; }
+	bool weatherAllowed(int w) const { return weatherStability != 4 || ((weatherTypes >> WeatherTypeBit(w)) & 1) != 0; }
 	bool active() const { return dayNight || seasons; }
 	float dayLengthS() const { return dayLengthMin * 60.0f; }
 	// the seasons since the game began (with the shift), as a count: its floor + startSeason is
@@ -134,8 +139,22 @@ struct EnvironmentSettings {
 
 enum EnvWeather : uint8_t {
 	WEATHER_CLEAR, WEATHER_CLOUDY, WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_FOG,
-	WEATHER_SNOW, WEATHER_BLIZZARD, WEATHER_HEATWAVE, WEATHER_DROUGHT, WEATHER_COUNT
+	WEATHER_SNOW, WEATHER_BLIZZARD, WEATHER_HEATWAVE, WEATHER_DROUGHT,
+	// the climates' own (Climate.h; classic never picks them): showers with sunny intervals, sleet
+	// (rain and snow together, near 0 C), a gale (a dry storm of wind)
+	WEATHER_SHOWERS, WEATHER_SLEET, WEATHER_GALE,
+	WEATHER_COUNT
 };
+// the game's own ten (the lobby's custom weathers, its sky, the clouds' presets)
+constexpr int WEATHER_CLASSIC_COUNT = 10;
+// a climate weather's nearest of the ten (the clouds' preset, the lobby's custom bits): showers
+// rain, sleet snow, a gale cloudy; the ten themselves
+inline int WeatherLookAlike(int w)
+{
+	return w == WEATHER_SHOWERS ? WEATHER_RAIN : w == WEATHER_SLEET ? WEATHER_SNOW : w == WEATHER_GALE ? WEATHER_CLOUDY : w;
+}
+// the lobby's custom bit a weather counts under (a gale: the thunderstorm's)
+inline int WeatherTypeBit(int w) { return w == WEATHER_GALE ? WEATHER_THUNDERSTORM : WeatherLookAlike(w); }
 const char* WeatherName(int weather);
 // a spell of weather's cloud cover (0-1), random around its kind's within the kind's range (a
 // cloudy day from a few broken clouds to nearly overcast), the same on every client: from the
@@ -210,8 +229,25 @@ std::vector<uint8_t> OpenSeaTiles(Terrain* t);
 // down the cliff below a lake that ends in a waterfall); a tile reached from several waters takes
 // the highest. Playable tile coordinates, the water's level, the ground at the tile's middle and
 // at its lowest corner; in row order.
-struct FloodLand { int x, z; float water, ground, low; };
+// The most a flood rises over a water's normal level (ServerEnvironment::waterTarget holds it
+// there): the land it floods lies up to that over the water (FindFloodLand), the drawn flood's banks
+// and rings reach that high. They had stopped at 2 m, heavy spring rain had risen 3 m and more, the
+// water past the last ring standing in tile blocks (the user's flood play test of 17.9, 2026-12-03)
+constexpr float FLOOD_MAX_RISE = 4.0f;
+struct FloodLand { int x, z; float water, ground, low, riseScale; }; // (riseScale: FloodRiseScale, the share of the rise it takes)
 std::vector<FloodLand> FindFloodLand(const Terrain* t);
+// Per tile of the terrain (its edges included): water a flood raises (1). Never the open sea
+// (OpenSeaTiles). Without designed waterways, all other water. With them, the water along them,
+// and all of a lake one runs through (a lake the river ran through had stayed at its level
+// beside the risen flood, staircases along its shores, the user's flood play test of 17.9,
+// 2026-12-02); a pond not at all.
+std::vector<uint8_t> FloodRisingWater(const Terrain* t);
+// Per tile of the terrain (its edges included): the share of a flood's rise the water there takes,
+// 0 to 1. Toward the open sea, which never rises, the rise runs out: 0 at the sea, the whole of it
+// 16 tiles away or 4 m over the sea's level. A river's flood had spread over the sandbanks of its
+// mouth at its risen level, metres over the sea beside them (the user's flood play test of 17.9,
+// 2026-12-03: "Even flooded I see the ground of the blending area between sea and river").
+std::vector<float> FloodRiseScale(const Terrain* t);
 // when Environment.cpp was built (MapDataCache.h: the cached water maps' code)
 const char* EnvironmentBuildTime();
 
@@ -229,6 +265,10 @@ struct SunState {
 	// by the moon (0.36 moonless .. 0.92 a full moon high up)
 	float skyLightScale = 1.0f;
 	float shadowFade = 1.0f; // 0 where the light jumps between the sun and the moon (dusk, dawn)
+	// the direct light's strength against the day sun's (the terrain's, the grass's: their shaders
+	// have no light colour, ShadowParams.w): the sun's shadow fade by day, at night the moon's
+	// light (its phase and height) times its fade; 0 on a moonless night
+	float directLight = 1.0f;
 	float sunrise = 6.0f, sunset = 18.0f; // the day's hours (by the season)
 	// the clouds' light: the true sun until it is 4 degrees below the horizon (the clouds stay lit
 	// after the ground; no shadow fade: theirs is the dusk's best light), then the moon; east, up,
@@ -304,6 +344,9 @@ struct EnvironmentView {
 	// morning) and the wet ground: the light shafts of the sun and the moon are stronger in moist
 	// air (1 without the seasons' weather: the plain strength)
 	float humidity = 0.5f;
+	// how much moister or drier the air is than its weather's usual (about -0.3..0.3): the clouds
+	// within their weather's range, thicker and denser, lower and more of them in moist air
+	float humidityShift = 0.0f;
 	// the game's sky without the seasons (EnvironmentSettings::skyWeather, its cover 0..1): -1
 	// outside a game (the menus, the editor, a game from before): the lighting options' clouds
 	int skyWeather = -1;
@@ -312,6 +355,11 @@ struct EnvironmentView {
 	// as drawn: rain and snowfall while their clouds are overhead (PrecipitationShown)
 	float rainShown = 0.0f, snowShown = 0.0f;
 	float wetness = 0.0f, snowCover = 0.0f, ice = 0.0f, waterRise = 0.0f;
+	// the wet look's wetness (RenderSettings::wetSurfaces), the client's own: the simulation's
+	// ground dries faster than light rain wets it on a mild day, so its wetness stays near 0 in
+	// the rain the player sees. Soaked within 40 s of heavy rain (80 s of light), dry again over
+	// two and a half minutes after it, never drier than the simulation's ground. The look only.
+	float wetLook = 0.0f;
 	int severity = 1; // the season's: 0 gentle, 1 normal, 2 harsh (the sea's ice: SeaIceReach)
 	float lightningFlash = 0.0f;  // 0..1, this frame
 	Vector3 lightningPos;
@@ -328,16 +376,37 @@ struct EnvironmentView {
 	// clocks that run with the water (seconds, wrapped at 3600): the rivers' (faster in a flood)
 	// and the waterfalls' (stopped when frozen), so a change of speed never jumps the patterns
 	float riverClock = 0.0f, fallClock = 0.0f;
+	// The air (EnvironmentView.cpp, the haze-fog-weather concept of 2026-12-14): how much light it
+	// takes on its way to the eye, by the weather, the humidity, the season, the wind, worked out
+	// every frame and eased (the renderers' AirFog, the sky's turbidity). Extinction in 1/m (one
+	// world unit a metre; visibility ~ 3.9 / beta): the haze layer (the air's aerosol, swollen by
+	// the humidity, and the falling rain and snow) with its scale height, and the low layer (the
+	// fog weather's, later the ground fog's) with its own. Look only: the sight ranges keep
+	// their own rule (NightSight, sightFactor).
+	struct Air {
+		bool on = false;
+		float rh = 0.6f;            // relative humidity, 0-1
+		float hazeBeta = 1e-4f;     // the haze layer at the ground (sea level), 1/m
+		float hazeHeight = 1200.0f; // its scale height, m
+		float lowBeta = 0.0f;       // the low layer at the ground, 1/m
+		float lowHeight = 90.0f;    // its scale height, m
+		// the sky's aerosol against the model's own (its Mie scattering and its scale height
+		// follow the haze; absorption: dust and smoke, per channel, of the scattering)
+		float mieScale = 1.0f;
+		float mieAbsorb[3] = { 0.1f, 0.1f, 0.1f };
+	} air;
 };
 extern EnvironmentView g_environment;
 // how much water the waterfalls carry (their look and their sound): 1 as the map has it (and
-// with the weather off), up to 2 in a flood with heavy rain, down to 0.1 in a drought
+// with the weather off), up to 2 in a flood with heavy rain, down to 0.35 in a drought (the streams
+// keep a trickle in a dry spell, and so do their falls: at 0.1 the fall had gone, the stream running
+// on to the cliff's lip and no further, 3 Player Fallen City at -1.2 m, 2026-12-11)
 inline float WaterfallFlow(const EnvironmentView& v)
 {
 	if (!v.active)
 		return 1.0f;
 	float f = 1.0f + 0.6f * v.waterRise + 0.4f * v.rain;
-	f = f < 0.1f ? 0.1f : f > 2.0f ? 2.0f : f;
+	f = f < 0.35f ? 0.35f : f > 2.0f ? 2.0f : f;
 	return f * (1.0f - v.fallsFrozen); // frozen: no water falls (and none is heard)
 }
 

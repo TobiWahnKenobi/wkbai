@@ -10,6 +10,7 @@
 struct IRenderer;
 struct Terrain;
 struct Camera;
+struct FarTreePictures;
 
 struct TerrainRenderer {
 	IRenderer *gfx;
@@ -41,4 +42,9 @@ struct TerrainRenderer {
 	virtual float extendedFarReach() const { return 0.0f; }
 	// and the far rings themselves (their reach and the ground beyond them; null: none)
 	virtual const FarTerrain* extendedFar() const { return nullptr; }
+	// the far land's trees (RenderSettings::farLandTrees, FarTrees.h): how many it has (0: none,
+	// no far land or no woods), and their pictures, one layer per model, with the share of the
+	// trees each takes (summing to 1; at most 16)
+	virtual size_t farTreeCount() const { return 0; }
+	virtual void setFarTreePictures(const FarTreePictures& pictures, const std::vector<float>& shares) {}
 };

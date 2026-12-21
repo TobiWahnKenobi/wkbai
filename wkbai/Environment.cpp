@@ -3,6 +3,7 @@
 
 #include "Environment.h"
 #include "Climate.h"
+#include "WaterDesign.h"
 #include "common.h"
 #include "network.h"
 #include "terrain.h"
@@ -81,6 +82,8 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "climate=%d\n", climate);
 		out += buf;
 	}
+	if (warmCurrent)
+		out += "warmCurrent=1\n";
 	// (only with the wind on: the text of a game without it stays as it was)
 	if (wind != 0) {
 		snprintf(buf, sizeof(buf), "wind=%d\nwindFrom=%d\nwindStrength=%d\nwindVeers=%d\nwindEffects=%d\nwindSeed=%d\n",
@@ -138,6 +141,9 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre)
 		{ 0.88f, 0.97f }, // blizzard
 		{ 0.0f, 0.0f },   // heatwave
 		{ 0.0f, 0.0f },   // drought
+		{ 0.40f, 0.70f }, // showers: towering cumulus and blue between
+		{ 0.80f, 0.94f }, // sleet
+		{ 0.35f, 0.75f }, // gale: torn, racing cloud
 	};
 	if (weather < 0 || weather >= WEATHER_COUNT)
 		return 0.0f;
@@ -165,13 +171,13 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "weatherSummer") severity[1] = std::clamp(i, 0, 3);
 	else if (name == "weatherAutumn") severity[2] = std::clamp(i, 0, 3);
 	else if (name == "weatherWinter") severity[3] = std::clamp(i, 0, 3);
-	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, (int)WEATHER_COUNT);
+	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, WEATHER_CLASSIC_COUNT);
 	else if (name == "cloudCover") skyCover = std::clamp(i, 0, 100);
 	else if (name == "weatherCover") weatherCover = v < 0.0f ? -1 : std::clamp(i, 0, 100);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);
-	else if (name == "weatherTypes") weatherTypes = i & ((1 << WEATHER_COUNT) - 1);
+	else if (name == "weatherTypes") weatherTypes = i & ((1 << WEATHER_CLASSIC_COUNT) - 1);
 	else if (name == "moonPhase") moonPhase = std::clamp(i, 0, 8);
 	else if (name == "moonStart") moonStart = v < 0.0f ? -1.0f : Frac(v);
 	else if (name == "moonDay") moonStart = Frac(std::clamp(v, 0.0f, 29.53f) / 29.530589f);
@@ -181,7 +187,8 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 		if (v >= -90.0f) latitude = std::clamp(v, -75.0f, 75.0f), latitudeChosen = true;
 		else latitude = EnvironmentSettings().latitude, latitudeChosen = false;
 	}
-	else if (name == "climate") climate = std::clamp(i, -1, 10);
+	else if (name == "climate") climate = std::clamp(i, -1, 11);
+	else if (name == "warmCurrent") warmCurrent = i != 0;
 	else if (name == "peasantsSleep") peasantsSleep = i != 0;
 	else if (name == "farmersWinter") farmersWinter = i != 0;
 	else if (name == "riverCurrents") riverCurrents = i != 0;
@@ -264,7 +271,7 @@ const char* WeatherStabilityName(int s)
 const char* WeatherName(int w)
 {
 	static const char* names[WEATHER_COUNT] = { "Clear", "Cloudy", "Rain", "Heavy rain", "Thunderstorm", "Fog",
-		"Snow", "Blizzard", "Heatwave", "Drought" };
+		"Snow", "Blizzard", "Heatwave", "Drought", "Showers", "Sleet", "Gale" };
 	return (w >= 0 && w < WEATHER_COUNT) ? names[w] : "?";
 }
 
@@ -513,6 +520,135 @@ void PrepareSeaIce(Terrain* t)
 	}
 }
 
+std::vector<uint8_t> FloodRisingWater(const Terrain* t)
+{
+	const int W = (int)t->width, H = (int)t->height;
+	std::vector<uint8_t> out((size_t)W * H, 0);
+	const WaterDesign* design = t->waterDesign.get();
+	const bool all = !design || design->waterways.empty();
+	// (each waterway's bounds, its width round them: the nearest-waterway test only inside one)
+	struct Box { float x0, z0, x1, z1; };
+	std::vector<Box> boxes;
+	if (!all)
+		for (const auto& way : design->waterways) {
+			Box b{ 1e30f, 1e30f, -1e30f, -1e30f };
+			for (const auto& p : way.points)
+				b = { std::min(b.x0, p.x), std::min(b.z0, p.z), std::max(b.x1, p.x), std::max(b.z1, p.z) };
+			b = { b.x0 - way.width, b.z0 - way.width, b.x1 + way.width, b.z1 + way.width };
+			boxes.push_back(b);
+		}
+	auto alongWay = [&](int x, int z) {
+		if (all)
+			return true;
+		const float wx = (x - (int)t->edge + 0.5f) * 5.0f, wz = (z - (int)t->edge + 0.5f) * 5.0f;
+		bool inBox = false;
+		for (const Box& b : boxes)
+			inBox = inBox || (wx >= b.x0 && wx <= b.x1 && wz >= b.z0 && wz <= b.z1);
+		float dx, dz, d, m;
+		return inBox && design->nearestWaterway(wx, wz, dx, dz, d, m) >= 0;
+	};
+	// (the open sea: only along a waterway; the rest of the water in pieces cut off from it)
+	const std::vector<uint8_t> sea = t->seaTiles.size() == (size_t)W * H ? t->seaTiles : OpenSeaTiles(const_cast<Terrain*>(t));
+	std::vector<uint8_t> seen((size_t)W * H, 0);
+	std::vector<size_t> stack, tiles;
+	for (int z0 = 0; z0 < H; z0++)
+		for (int x0 = 0; x0 < W; x0++) {
+			const size_t i0 = (size_t)z0 * W + x0;
+			if (seen[i0] || !t->getTile(x0, z0)->fullOfWater)
+				continue;
+			// (the open sea never: it had flooded its bays where a waterway's line ran out to sea,
+			// the user's flood play test of 17.9, 2026-12-02: "ocean bays suddenly spawn flood
+			// without a river being there"; on a map without designed waterways too: risen, its
+			// coast had followed its tiles' outline, steps all along it, the user's flood play
+			// test of 17.9, 2026-12-03, Forking River: "NO staircases")
+			if (sea[i0]) {
+				out[i0] = 0;
+				continue;
+			}
+			bool way = false;
+			tiles.clear();
+			seen[i0] = 1;
+			stack.push_back(i0);
+			while (!stack.empty()) {
+				const size_t i = stack.back();
+				stack.pop_back();
+				tiles.push_back(i);
+				const int x = (int)(i % W), z = (int)(i / W);
+				if (alongWay(x, z)) {
+					out[i] = 1;
+					way = true;
+				}
+				const int nx[4] = { x + 1, x - 1, x, x }, nz[4] = { z, z, z + 1, z - 1 };
+				for (int k = 0; k < 4; k++) {
+					if (nx[k] < 0 || nz[k] < 0 || nx[k] >= W || nz[k] >= H)
+						continue;
+					const size_t j = (size_t)nz[k] * W + nx[k];
+					if (!seen[j] && !sea[j] && t->getTile(nx[k], nz[k])->fullOfWater) {
+						seen[j] = 1;
+						stack.push_back(j);
+					}
+				}
+			}
+			// (a lake or a river a waterway runs through: all of it; a pond has no waterway)
+			if (way)
+				for (const size_t i : tiles)
+					out[i] = 1;
+		}
+	return out;
+}
+
+// (FloodRiseScale's walk: each tile's steps from the open sea, -1 beyond its reach, and the sea's
+// level it was reached from)
+static constexpr int FLOOD_SEA_REACH = 32;
+static constexpr int FLOOD_SEA_CALM = 8; // (steps from the sea where water at its level takes none of the rise)
+static constexpr float FLOOD_SEA_HEIGHT = 4.0f;
+static void FloodSeaWalk(const Terrain* t, std::vector<int>& steps, std::vector<float>& level)
+{
+	const int W = (int)t->width, H = (int)t->height;
+	const std::vector<uint8_t> sea = t->seaTiles.size() == (size_t)W * H ? t->seaTiles : OpenSeaTiles(const_cast<Terrain*>(t));
+	steps.assign((size_t)W * H, -1);
+	level.assign((size_t)W * H, 0.0f);
+	std::vector<size_t> front;
+	for (size_t i = 0; i < sea.size(); i++)
+		if (sea[i]) {
+			steps[i] = 0;
+			level[i] = t->getTile((int)(i % W), (int)(i / W))->waterLevel;
+			front.push_back(i);
+		}
+	for (int step = 1; step < FLOOD_SEA_REACH && !front.empty(); step++) {
+		std::vector<size_t> next;
+		for (const size_t i : front) {
+			const int x = (int)(i % W), z = (int)(i / W);
+			const int nx[4] = { x + 1, x - 1, x, x }, nz[4] = { z, z, z + 1, z - 1 };
+			for (int k = 0; k < 4; k++) {
+				if (nx[k] < 0 || nz[k] < 0 || nx[k] >= W || nz[k] >= H)
+					continue;
+				const size_t j = (size_t)nz[k] * W + nx[k];
+				if (steps[j] >= 0)
+					continue;
+				steps[j] = step;
+				level[j] = level[i];
+				next.push_back(j);
+			}
+		}
+		front.swap(next);
+	}
+}
+
+// the share of the rise at a tile steps from the sea, its water (or ground) h over the sea's level
+// (none within FLOOD_SEA_CALM steps at the sea's level: the channels of a river's delta, at the
+// sea's level and not the sea's own tiles, had taken up to half the rise, their floods pools on
+// the beaches beside the bays, standing over the falling tide, the user's play test 11 of 17.9,
+// 2026-12-05: "Why is there still flood water on the coast without a river?????")
+static float FloodSeaShare(int steps, float h, float seaLevel)
+{
+	if (steps < 0)
+		return 1.0f;
+	return std::max(std::clamp((float)(steps - FLOOD_SEA_CALM) / (float)(FLOOD_SEA_REACH - FLOOD_SEA_CALM), 0.0f, 1.0f),
+		std::clamp((h - seaLevel) / FLOOD_SEA_HEIGHT, 0.0f, 1.0f));
+}
+
+static constexpr float FLOOD_CLIFF_DROP = 8.0f;
 static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t);
 
 // (MapDataCache.h: any rebuild of this file counts as a change of the maps it works out)
@@ -524,19 +660,19 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 {
 	if (!t)
 		return {};
-	struct Kept { uint32_t instance, revision; size_t changed; int w, h; std::vector<FloodLand> land; };
+	struct Kept { uint32_t instance, revision; size_t changed; int w, h; const void* design; std::vector<FloodLand> land; };
 	static std::mutex lock;
 	static std::deque<Kept> kept;
 	const auto [w, h] = t->getNumPlayableTiles();
 	{
 		std::lock_guard<std::mutex> g(lock);
 		for (const Kept& k : kept)
-			if (k.instance == t->instanceId && k.revision == t->revision && k.changed == t->changedVertices.size() && k.w == w && k.h == h)
+			if (k.instance == t->instanceId && k.revision == t->revision && k.changed == t->changedVertices.size() && k.w == w && k.h == h && k.design == t->waterDesign.get())
 				return k.land;
 	}
 	std::vector<FloodLand> land = WorkOutFloodLand(t);
 	std::lock_guard<std::mutex> g(lock);
-	kept.push_front({ t->instanceId, t->revision, t->changedVertices.size(), w, h, land });
+	kept.push_front({ t->instanceId, t->revision, t->changedVertices.size(), w, h, t->waterDesign.get(), land });
 	if (kept.size() > 4)
 		kept.pop_back();
 	return land;
@@ -545,6 +681,10 @@ std::vector<FloodLand> FindFloodLand(const Terrain* t)
 static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 {
 	std::vector<FloodLand> out;
+	// (the open sea and the coasts worked out once and kept with the terrain, PrepareSeaIce: the sea
+	// walk and the rising water below had each built the whole flow map again, on every call, the
+	// map's loading with its floods stalled for over 20 minutes on 8 Player Lake District)
+	PrepareSeaIce(const_cast<Terrain*>(t));
 	const auto [w, h] = t->getNumPlayableTiles();
 	if (w <= 0 || h <= 0)
 		return out;
@@ -558,7 +698,11 @@ static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 			ground[(size_t)z * w + x] = t->getHeight(x * 5.0f + 2.5f, z * 5.0f + 2.5f);
 		}
 	const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
-	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < 4.0f && ground[i] - lvl > -1.5f; };
+	const std::vector<uint8_t> rising = FloodRisingWater(t);
+	std::vector<int> seaSteps;
+	std::vector<float> seaLevel;
+	FloodSeaWalk(t, seaSteps, seaLevel);
+	auto fits = [&](size_t i, float lvl) { return ground[i] - lvl < FLOOD_MAX_RISE && ground[i] - lvl > -1.5f; };
 	std::deque<int> queue;
 	// the shores: land beside water
 	for (int z = 0; z < h; z++)
@@ -570,7 +714,34 @@ static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 				const int ax = x + dx[k], az = z + dz[k];
 				if (ax < 0 || az < 0 || ax >= w || az >= h || !water[(size_t)az * w + ax])
 					continue;
+				// only from water that lies about level: a stream running steeply down, or falling,
+				// doesn't spread sideways (the user, play test 4 of 17.9, 2026-11-29: "Water that is
+				// more vertical than horizontal should not be able to flood sideways ... Falling water
+				// does not get wider by itself"). A sloped tile's surface may drop at most
+				// FLOOD_MAX_DROP over the tile; a fall's own sides take the width of the level water
+				// above it, whose flood runs on down beside it only while the ground stays within reach
+				if (t->getPlayableTile(ax, az)->slopedWater) {
+					constexpr float FLOOD_MAX_DROP = 0.25f;
+					const int vx = (int)t->edge + ax, vz = (int)t->edge + az;
+					const float s[4] = { t->slopedSurfaceAt(vx, vz), t->slopedSurfaceAt(vx + 1, vz), t->slopedSurfaceAt(vx, vz + 1), t->slopedSurfaceAt(vx + 1, vz + 1) };
+					float lo = 1e30f, hi = -1e30f;
+					for (const float v : s)
+						if (v != Terrain::NO_SLOPED_SURFACE) lo = std::min(lo, v), hi = std::max(hi, v);
+					if (hi > lo + FLOOD_MAX_DROP)
+						continue;
+				}
+				// (on a map with designed waterways, only from them and the lakes they run through:
+				// a pond or the sea had flooded its shores as a river does, the user's play test 9
+				// of 17.9, 2026-12-01: "Flood without a river! Why??")
+				if (!rising[(size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge])
+					continue;
 				const float lvl = t->getPlayableTile(ax, az)->waterLevel;
+				// (nor from water that takes no rise, at the sea's level beside it: FloodSeaShare)
+				{
+					const size_t wi = (size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge;
+					if (FloodSeaShare(seaSteps[wi], lvl, seaLevel[wi]) < 0.05f)
+						continue;
+				}
 				if (fits(i, lvl) && lvl > level[i]) {
 					level[i] = lvl;
 					steps[i] = 1;
@@ -579,11 +750,15 @@ static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 			if (steps[i] == 1)
 				queue.push_back((int)i);
 		}
+
 	// outwards (a tile reached again with higher water spreads again)
 	while (!queue.empty()) {
 		const int i = queue.front();
 		queue.pop_front();
-		if (steps[i] >= 10)
+		// (out to 30 tiles over land about at the water: stopped at 10, the flood had ended on
+		// low flat land in a straight cut, a staircase of tiles, the user's flood play test of
+		// 17.9, 2026-12-02)
+		if (steps[i] >= 30)
 			continue;
 		const int x = i % w, z = i / w;
 		for (int k = 0; k < 4; k++) {
@@ -598,6 +773,74 @@ static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 			queue.push_back((int)j);
 		}
 	}
+	// Each tile's water: the level of the river water nearest to it (the fewest flooded tiles
+	// between, the higher on a tie), so the flood follows the river down its slope. At the highest
+	// water reaching it within 10 tiles, the flood from above a steeper stretch had stood beside
+	// the river below as a plate 2 m over the flood there, and its units drowned on land drawn dry
+	// (the user's flood play test of 17.9, 2026-12-02: "lose health even after they are back on
+	// shore walking")
+	{
+		// (from all the rising water beside the flood, a sloped stretch too at its surface there,
+		// so the flood follows a river down a steeper stretch: from the level water above and
+		// below it only, the two had met beside it in a wall 2 m high)
+		std::vector<float> nearest(n, -1e30f);
+		std::vector<int> front;
+		for (int z = 0; z < h; z++)
+			for (int x = 0; x < w; x++) {
+				const int i = z * w + x;
+				if (level[i] < -1e29f)
+					continue;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + dx[k], az = z + dz[k];
+					if (ax < 0 || az < 0 || ax >= w || az >= h || !water[(size_t)az * w + ax]
+						|| !rising[(size_t)(az + (int)t->edge) * t->width + ax + (int)t->edge])
+						continue;
+					const TerrainTile* wt = t->getPlayableTile(ax, az);
+					float surface = wt->waterLevel;
+					if (wt->slopedWater) {
+						const int vx = (int)t->edge + ax, vz = (int)t->edge + az;
+						float sum = 0;
+						int cnt = 0;
+						for (int c = 0; c < 4; c++)
+							if (const float v = t->slopedSurfaceAt(vx + (c & 1), vz + (c >> 1)); v != Terrain::NO_SLOPED_SURFACE)
+								sum += v, cnt++;
+						if (cnt)
+							surface = sum / cnt;
+					}
+					nearest[i] = std::max(nearest[i], surface);
+				}
+				if (nearest[i] > -1e29f)
+					front.push_back(i);
+			}
+		std::vector<uint8_t> done(n, 0);
+		for (int i : front)
+			done[i] = 1;
+		while (!front.empty()) {
+			std::vector<int> next;
+			for (int i : front) {
+				const int x = i % w, z = i / w;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + dx[k], az = z + dz[k];
+					if (ax < 0 || az < 0 || ax >= w || az >= h)
+						continue;
+					const int j = az * w + ax;
+					if (level[j] < -1e29f || done[j] == 1)
+						continue;
+					if (done[j] == 0) {
+						done[j] = 2;
+						next.push_back(j);
+					}
+					nearest[j] = std::max(nearest[j], nearest[i]);
+				}
+			}
+			for (int j : next)
+				done[j] = 1;
+			front.swap(next);
+		}
+		for (size_t i = 0; i < n; i++)
+			if (level[i] > -1e29f && nearest[i] > -1e29f)
+				level[i] = std::min(level[i], nearest[i]);
+	}
 	for (int z = 0; z < h; z++)
 		for (int x = 0; x < w; x++) {
 			const size_t i = (size_t)z * w + x;
@@ -605,8 +848,34 @@ static std::vector<FloodLand> WorkOutFloodLand(const Terrain* t)
 				continue;
 			const float low = std::min({ t->getVertex(t->edge + x, t->edge + z), t->getVertex(t->edge + x + 1, t->edge + z),
 				t->getVertex(t->edge + x, t->edge + z + 1), t->getVertex(t->edge + x + 1, t->edge + z + 1) });
-			out.push_back({ x, z, level[i], ground[i], low });
+			// (not over a cliff's edge: a tile reaching down far under the water, to the sea at a
+			// cliff's foot, had held the flood on the cliff top out over the drop, a dark plate in a
+			// sea fall's sheet, the user's play test 11 of 17.9, 2026-12-05)
+			if (level[i] - low > FLOOD_CLIFF_DROP)
+				continue;
+			// (its share of the rise by its own water's level over the sea's; none, no flood)
+			const size_t ti = (size_t)(z + (int)t->edge) * t->width + x + (int)t->edge;
+			const float share = FloodSeaShare(seaSteps[ti], level[i], seaLevel[ti]);
+			if (share < 0.05f)
+				continue;
+			out.push_back({ x, z, level[i], ground[i], low, share });
 		}
+	return out;
+}
+
+std::vector<float> FloodRiseScale(const Terrain* t)
+{
+	std::vector<int> steps;
+	std::vector<float> level;
+	FloodSeaWalk(t, steps, level);
+	const int W = (int)t->width;
+	std::vector<float> out(steps.size(), 1.0f);
+	for (size_t i = 0; i < out.size(); i++) {
+		const int x = (int)(i % W), z = (int)(i / W);
+		const TerrainTile* tile = t->getTile(x, z);
+		const float h = tile->fullOfWater ? tile->waterLevel : std::min({ t->getVertex(x, z), t->getVertex(x + 1, z), t->getVertex(x, z + 1), t->getVertex(x + 1, z + 1) });
+		out[i] = steps[i] == 0 ? 0.0f : FloodSeaShare(steps[i], h, level[i]);
+	}
 	return out;
 }
 
@@ -707,8 +976,17 @@ SunState ComputeSun(float dayFraction, float yearFraction, bool seasons, float c
 	// the light's direction jumps from the sun to the moon at daylight 0.5 (and back at dawn):
 	// the direct light, and with it every shadow (ray-traced, the shadow maps', the clouds'),
 	// fades out before the jump and in after it, the sky's light alone in between
-	sun.shadowFade = sunLights ? std::min(Smoothstep(-1.0f, 0.0f, fromRise), Smoothstep(1.0f, 0.0f, fromSet))
+	// (by day the hours from sunrise and to sunset as they are: wrapped to -12..12 hours, a summer
+	// day's afternoon more than 12 hours after sunrise had counted as before it, and the sun's
+	// light, its shadows and its glints had gone out from then on, hours before it set, the
+	// user's play test 7 of 17.9, 2026-11-29: "Sun reflection gone way before the sun has set!!
+	// I told you about this before!")
+	sun.shadowFade = sunLights ? std::min(Smoothstep(-1.0f, 0.0f, hour - rise), Smoothstep(1.0f, 0.0f, hour - set))
 		: std::min(Smoothstep(-1.0f, -2.0f, fromRise), Smoothstep(1.0f, 2.0f, fromSet));
+	// (the terrain's direct light had been the day's whatever the moon: a moonless night's ground
+	// as lit as a full moon's, the far snow bright, the waterfall casting a long shadow, the
+	// user's play test 18 of 17.9, 2026-12-13: "New moon is extremely bright for no moon present!!!")
+	sun.directLight = sun.shadowFade * (sunLights ? 1.0f : sun.moonLight);
 	for (int c = 0; c < 3; c++) {
 		sun.colour[c] = (moonCol[c] + (dayCol[c] - moonCol[c]) * sun.daylight) * sunDim * sun.shadowFade;
 		sun.ambient[c] = (ambNight[c] + (ambDay[c] - ambNight[c]) * sun.daylight) * ambDim;

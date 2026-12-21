@@ -71,7 +71,9 @@ uint64_t Mix(uint64_t x)
 }
 // The generator's version: raised with every change to what BuildExtendedTerrain's far part makes
 // (FarLandCache: entries of another version are misses)
-constexpr uint32_t EXTEND_MAP_ALGORITHM = 4;
+// (7: the far vertices' forest share in their colour's alpha, the far land's trees; 5 and 6 are
+// claude/farland-fixes' and map-from-reference's; 8: dry land, a desert map's far land sand, few trees)
+constexpr uint32_t EXTEND_MAP_ALGORITHM = 8;
 
 // A river's valley: its sides rising from the water, steeper farther out, until they meet the
 // land. Out to RIVER_VALLEY_REACH tiles, fading out over the last 10 (cut off at 20 tiles, a river
@@ -220,12 +222,19 @@ uint64_t MapSeed(const Terrain& map)
 static void CopySlopedSurface(const Terrain& map, Terrain& ext, int n)
 {
 	ext.slopedSurface.clear();
+	ext.slopedCut.clear();
 	if (map.slopedSurface.empty())
 		return;
 	ext.slopedSurface.assign((size_t)(ext.width + 1) * (ext.height + 1), Terrain::NO_SLOPED_SURFACE);
+	// (and how far it was lowered to the ground at each, for drawing: Terrain::slopedCut)
+	if (map.slopedCut.size() == map.slopedSurface.size())
+		ext.slopedCut.assign(ext.slopedSurface.size(), 0.0f);
 	for (int z = 0; z <= map.height; z++)
-		for (int x = 0; x <= map.width; x++)
+		for (int x = 0; x <= map.width; x++) {
 			ext.slopedSurface[(size_t)(z + n) * (ext.width + 1) + (x + n)] = map.slopedSurface[(size_t)z * (map.width + 1) + x];
+			if (!ext.slopedCut.empty())
+				ext.slopedCut[(size_t)(z + n) * (ext.width + 1) + (x + n)] = map.slopedCut[(size_t)z * (map.width + 1) + x];
+		}
 }
 
 std::shared_ptr<WaterDesign> ShiftedDesign(const std::shared_ptr<WaterDesign>& design, int W, int H, int n)
@@ -708,6 +717,31 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			landMats.insert(landMats.begin(), matGrass);
 		}
 	}
+	// How dry the land is (0 to 1): the map's share of sand among its land grounds, over 30% to
+	// 60% (beaches stay under it). A desert map's far land is sand with its grass in patches and
+	// few trees: the far land had always been grass with woods, so a Nile valley's desert turned
+	// green past its edge (the map-authoring harness's example, 2026-12-20).
+	float dry = 0.0f;
+	{
+		double land = 0, sand = 0;
+		for (int i = 0; i < M; i++) {
+			const Kind kd = mats.kinds[i];
+			if (kd == K_GRASS || kd == K_DIRT || kd == K_FOREST || kd == K_SAND)
+				land += matCount[i];
+			if (kd == K_SAND)
+				sand += matCount[i];
+		}
+		const float share = land > 0 ? (float)(sand / land) : 0.0f;
+		dry = matSand >= 0 ? std::clamp((share - 0.3f) / 0.3f, 0.0f, 1.0f) : 0.0f;
+		printf("Extend map: sand %.0f%% of the land's ground: dry %.2f\n", 100.0f * share, dry);
+	}
+	// a place's dry ground (0 to 1): sand in big patches that grow with the dryness
+	auto aridAt = [&](float px, float pz) {
+		if (dry <= 0.0f)
+			return 0.0f;
+		const float d = Fbm(seed, px, pz, 46.0f, 4, 77);
+		return std::clamp((d - (0.3f - 0.75f * dry)) * 5.0f, 0.0f, 1.0f);
+	};
 	// Where the map puts its rock (its rock and snow corners): by height and by slope. Over its dry
 	// vertices, the lowest height above which much of the land is rock (the rock line: its high
 	// hills brown, the play test of 2026-11-10 found the extension's green to the top), and the
@@ -1828,12 +1862,14 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			const float sSand = nearWater && !wetHere ? std::clamp(1.0f - (v - level) / (1.8f + jitter), 0.0f, 1.0f) * std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f) : 0.0f;
 			const float sSnow = snowAt(v, riseAvg[i], jitter);
 			const float sRock = rockAt(v, riseAvg[i], jitter) * (1 - sSnow);
+			// (a dry map's sand away from the water, in the sand zone's steps from the grass)
+			const float sDry = wetHere ? 0.0f : aridAt(px + 2.0f * jitter, pz) * (1 - sSnow);
 			if (!wetHere && !nearWater) {
 				const int b = std::clamp((int)std::lround(mountainAt[i] * 10.0f), 0, 10);
 				(void)b;
 			}
 			struct Zone { float s; const std::vector<int>* c; };
-			const Zone zones[4] = { { sBed, &bedChain }, { sSand, &sandChain }, { sRock, &rockChain }, { sSnow, &snowChain } };
+			const Zone zones[5] = { { sBed, &bedChain }, { sSand, &sandChain }, { sRock, &rockChain }, { sSnow, &snowChain }, { sDry, &sandChain } };
 			int m = matGrass;
 			float strongest = 0.0f;
 			for (const Zone& z : zones)
@@ -1863,7 +1899,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			// forests where the map grows them (its forest floor), in big patches on gentle ground
 			if (strongest <= 0.0f && matForestZone >= 0 && rise < 0.45f) {
 				const float f = Fbm(seed, px + 4.0f * jitter, pz, 38.0f, 4, 140);
-				if (f > 0.18f) {
+				if (f > 0.18f + 0.5f * dry) {
 					m = matForestZone;
 					strongest = 1.0f;
 				}
@@ -2199,6 +2235,8 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 				const float copse = matForest >= 0 && matCount[matForest] > 0 ? 0.12f : 0.4f;
 				float density = forestCorners == 4 ? 0.8f : forestCorners > 0 ? 0.35f : (groves > 0.38f ? copse : 0.004f);
 				density *= std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f);
+				// (a dry map's grass: few trees, as along a desert's watercourses)
+				density *= 1.0f - 0.85f * dry;
 				for (int k = 0; k < 2; k++) {
 					const uint64_t r = HashAt(seed, X, Z, 130 + k);
 					if (Unit(r) >= density * 0.5f)
@@ -2887,6 +2925,47 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					continue;
 				H_(X, Z) = h;
 			}
+		// and the copy's outer band from its edge, as stitched, into its own land further in, over
+		// COPY_BLEND tiles: the copy had met the far land's heights only over its last few tiles, so
+		// where ring 0 stood over the copy's land there, its edge was a rim a few tiles wide along
+		// the whole side, 40 to 60 units over the land inside it; from the ground its straight line
+		// was the flat top of a dark block on the skyline, the far land rising behind it showing over
+		// it as slivers (the user's play test 10 of 17.9, 2026-12-04, item 1: half mountains). Each
+		// point goes towards the straight line from the edge to the point COPY_BLEND tiles in,
+		// all the way at the edge and less and less inwards; not by water (its tiles keep their
+		// levels and beds)
+		{
+			constexpr int COPY_BLEND = 24;
+			const std::vector<float> h0 = height;
+			auto wetAround = [&](int X, int Z) {
+				for (int dz = -1; dz <= 0; dz++)
+					for (int dx = -1; dx <= 0; dx++) {
+						const int tx = X + dx, tz = Z + dz;
+						if (tx >= 0 && tz >= 0 && tx < W && tz < H && e.tiles[(size_t)tz * W + tx].fullOfWater)
+							return true;
+					}
+				return false;
+			};
+			for (int Z = 1; Z < H; Z++)
+				for (int X = 1; X < W; X++) {
+					const int dx = std::min(X, W - X), dz = std::min(Z, H - Z), d = std::min(dx, dz);
+					if (d >= COPY_BLEND || inMapV(X, Z) || wetAround(X, Z))
+						continue;
+					int eX = X, eZ = Z, iX = X, iZ = Z;
+					if (dx <= dz) {
+						eX = X < W - X ? 0 : W;
+						iX = X < W - X ? COPY_BLEND : W - COPY_BLEND;
+					}
+					else {
+						eZ = Z < H - Z ? 0 : H;
+						iZ = Z < H - Z ? COPY_BLEND : H - COPY_BLEND;
+					}
+					const float t = (float)d / COPY_BLEND, k = t * t * (3 - 2 * t);
+					const float edgeH = h0[(size_t)eZ * EW + eX], innerH = h0[(size_t)iZ * EW + iX];
+					const float line = edgeH + (innerH - edgeH) * t;
+					H_(X, Z) = line + (h0[(size_t)Z * EW + X] - line) * k;
+				}
+		}
 		// (ring 0 finer than the copy, under a tile: its points between the copy's vertices on the
 		// copy's edge, straight between them as the copy draws it)
 		{
@@ -2933,6 +3012,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 			auto movable = [&](int X, int Z) {
 				return !inMapV(X, Z) && !(X == 0 || Z == 0 || X == W || Z == H) && chebOf(X, Z) >= 3;
 			};
+			const std::vector<float> uncapped = height;
 			auto relax = [&](int X, int Z, int dx, int dz) {
 				const int X2 = X + dx, Z2 = Z + dz;
 				if (X2 < 0 || Z2 < 0 || X2 > W || Z2 > H)
@@ -2952,6 +3032,68 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					if (movable(X, Z)) {
 						relax(X, Z, 1, 0); relax(X, Z, 1, 1); relax(X, Z, 0, 1); relax(X, Z, -1, 1);
 					}
+			// the other way too over the copy's outer band (its last 48 tiles): no point lower than
+			// its neighbours by more than the cap, the land rising to the edge as stitched (the cap
+			// lowers only: where ring 0 stood over the copy, it had trimmed the copy's rise to it
+			// and left the fixed edge standing, a rim one tile wide along the side, the play test
+			// of 2026-12-04, item 1)
+			auto band = [&](int X, int Z) {
+				return movable(X, Z) && std::min({ X, W - X, Z, H - Z }) <= 48;
+			};
+			auto lift = [&](int X, int Z, int dx, int dz) {
+				const int X2 = X + dx, Z2 = Z + dz;
+				if (X2 < 0 || Z2 < 0 || X2 > W || Z2 > H)
+					return;
+				const size_t vi = (size_t)Z * EW + X, v2 = (size_t)Z2 * EW + X2;
+				if (floorV[vi] > -1e29f || floorV[v2] > -1e29f)
+					return; // (by water: its level and bed as they are)
+				height[vi] = std::max(height[vi], height[v2] - SLOPE_CAP * 5.0f * std::sqrt((float)(dx * dx + dz * dz)));
+			};
+			for (int pass = 0; pass < 2; pass++) {
+				for (int Z = 0; Z <= H; Z++)
+					for (int X = 0; X <= W; X++)
+						if (band(X, Z)) {
+							lift(X, Z, -1, 0); lift(X, Z, -1, -1); lift(X, Z, 0, -1); lift(X, Z, 1, -1);
+						}
+				for (int Z = H; Z >= 0; Z--)
+					for (int X = W; X >= 0; X--)
+						if (band(X, Z)) {
+							lift(X, Z, 1, 0); lift(X, Z, 1, 1); lift(X, Z, 0, 1); lift(X, Z, -1, 1);
+						}
+			}
+			// and the creases the cap left softened: it holds each point against its 8 neighbours,
+			// so the land it cut stood in flat faces meeting in creases along the grid's 8
+			// directions, which the tessellated surface drew as sawtooth teeth (a staircase on the
+			// mountains beyond the map, the user's play test 10 of 17.9, 2026-12-04). The points the
+			// cap moved and those beside them, twice towards their 3 x 3 mean, halfway (the map, the
+			// copy's edge and the water as they are)
+			{
+				std::vector<uint8_t> moved((size_t)EW * EH, 0);
+				for (int Z = 0; Z <= H; Z++)
+					for (int X = 0; X <= W; X++)
+						if (std::abs(height[(size_t)Z * EW + X] - uncapped[(size_t)Z * EW + X]) > 0.5f)
+							for (int dz = -1; dz <= 1; dz++)
+								for (int dx = -1; dx <= 1; dx++) {
+									const int X2 = X + dx, Z2 = Z + dz;
+									if (X2 >= 0 && Z2 >= 0 && X2 <= W && Z2 <= H)
+										moved[(size_t)Z2 * EW + X2] = 1;
+								}
+				for (int pass = 0; pass < 2; pass++) {
+					std::vector<float> out = height;
+					for (int Z = 1; Z < H; Z++)
+						for (int X = 1; X < W; X++) {
+							const size_t vi = (size_t)Z * EW + X;
+							if (!moved[vi] || !movable(X, Z) || floorV[vi] > -1e29f)
+								continue;
+							float sum = 0;
+							for (int dz = -1; dz <= 1; dz++)
+								for (int dx = -1; dx <= 1; dx++)
+									sum += height[(size_t)(Z + dz) * EW + X + dx];
+							out[vi] = height[vi] + (sum / 9.0f - height[vi]) * 0.5f;
+						}
+					height.swap(out);
+				}
+			}
 		}
 		// The fresh water held by the land as it now stands: the land was lowered after the water's
 		// levels were set (the slopes' cap, the seams, the last ring settling), and a lake or a
@@ -3215,7 +3357,20 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						}
 					}
 					const float fp = Fbm(seed, px, pz, 38.0f, 4, 140);
-					c = mix3(c, cForest, std::clamp((fp - 0.14f) * 8.0f, 0.0f, 1.0f) * (rise < 0.45f ? 1.0f : 0.0f));
+					// (the forest's share here, as the grounds over it leave it: the far land's trees, in
+					// the colour's alpha; a dry map's fewer, as the near ring's)
+					float wood = std::clamp((fp - 0.14f - 0.5f * dry) * 8.0f, 0.0f, 1.0f) * (rise < 0.45f ? 1.0f : 0.0f);
+					c = mix3(c, cForest, wood);
+					// and the open land's copses, as the near ring grows them on its meadows (in its
+					// groves' noise, up to 60% as dense as a wood; a lone tree here and there between)
+					const float groves = Fbm(seed, px, pz, 16.0f, 3, 120);
+					wood = std::max(wood, (groves > 0.3f ? 0.6f * std::clamp((groves - 0.3f) * 8.0f, 0.0f, 1.0f) : 0.015f) * (rise < 0.45f ? 1.0f : 0.0f) * (1.0f - 0.85f * dry));
+					// (a dry map's sand, as the near ring's: no trees on it)
+					if (dry > 0.0f && !R.water[gi]) {
+						const float arid = aridAt(px, pz);
+						c = mix3(c, cSand, arid);
+						wood *= 1.0f - arid;
+					}
 					const float jitter = Fbm(seed, px, pz, 9.0f, 3, 33);
 					// sand along the water (the sea's and the rivers' shores): only where this point or
 					// a neighbour is under water (low land anywhere near the sea's level had turned
@@ -3227,18 +3382,27 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 						if (ii >= 0 && jj >= 0 && ii < NX && jj < NZ && R.water[(size_t)jj * NX + ii])
 							shore = true;
 					}
-					if (wl > -1e29f && shore)
-						c = mix3(c, cSand, std::clamp(1.0f - (v - wl) / 2.0f, 0.0f, 1.0f) * std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f));
+					if (wl > -1e29f && shore) {
+						const float sand = std::clamp(1.0f - (v - wl) / 2.0f, 0.0f, 1.0f) * std::clamp(1.0f - (rise - 0.3f) / 0.2f, 0.0f, 1.0f);
+						c = mix3(c, cSand, sand);
+						wood *= 1.0f - sand;
+					}
+					if (R.water[gi])
+						wood = 0;
 					// (the land's rock: by its height and slope, or the near ring's share for its kind)
 					const float mb = std::clamp(R.mtn[gi] * 10.0f, 0.0f, 10.0f);
 					const int m0 = std::min((int)mb, 9);
 					const float share = rockShare[m0] + (rockShare[m0 + 1] - rockShare[m0]) * (mb - m0);
-					c = mix3(c, cRock, std::max(rockAt(v, rise, jitter), share) * (1.0f - R.flat[gi]));
+					const float rock = std::max(rockAt(v, rise, jitter), share) * (1.0f - R.flat[gi]);
+					c = mix3(c, cRock, rock);
+					wood *= 1.0f - rock;
 					if (snowLine < 1e29f) {
 						const float ox = std::max({ n - px, px - (n + w), 0.0f }), oz = std::max({ n - pz, pz - (n + h), 0.0f });
 						const float dOut = std::sqrt(ox * ox + oz * oz);
 						// (the massifs' snow only on their tops)
-						c = mix3(c, cSnow, snowAt(v, rise, jitter, wildAt(dOut) * 0.45f * wildRelief + std::clamp((dOut - 250.0f) / 350.0f, 0.0f, 1.0f) * 0.55f * massifHeight));
+						const float snow = snowAt(v, rise, jitter, wildAt(dOut) * 0.45f * wildRelief + std::clamp((dOut - 250.0f) / 350.0f, 0.0f, 1.0f) * 0.55f * massifHeight);
+						c = mix3(c, cSnow, snow);
+						wood *= 1.0f - snow;
 					}
 					// near the near ring, the colours of its own edge (its materials along the nearest
 					// stretch of its border), going over to the far rings' own over 30 tiles: the two
@@ -3264,6 +3428,7 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 								for (int q = 0; q < 3; q++)
 									edge[q] /= cnt;
 								c = mix3(c, edge, t * t * (3 - 2 * t));
+								wood *= 1.0f - t * t * (3 - 2 * t);
 							}
 						}
 					}
@@ -3289,7 +3454,8 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 					fv.y = v;
 					fv.normal = pk(nrm.x) | (pk(nrm.y) << 10) | (pk(nrm.z) << 20) | (3u << 30);
 					auto b8 = [&](float f) { return (uint32_t)std::clamp((int)std::lround(f * shade), 0, 255); };
-					fv.colour = b8(c[0]) | (b8(c[1]) << 8) | (b8(c[2]) << 16) | (255u << 24);
+					// (alpha: 128 + the forest's share in 127ths; under 128 water)
+					fv.colour = b8(c[0]) | (b8(c[1]) << 8) | (b8(c[2]) << 16) | ((128u + (uint32_t)std::lround(std::clamp(wood, 0.0f, 1.0f) * 127.0f)) << 24);
 					made[gi] = fv;
 				}
 			});
@@ -3403,6 +3569,18 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 	const size_t NV = (size_t)EW * EH;
 	e.vertices.resize(NV);
 	e.heightFraction.assign(NV, 0);
+	// The copy's heights in steps of its own scale: the map's where they fit, else as coarse as
+	// its highest point needs (255 whole steps, a 256th of a step finer). At the map's scale they
+	// had been cut off at 255 of its steps: on a map whose land rises high beyond its edge (3
+	// Player Fallen City, 318.75 units at 1.25 a step) the copy's mountains stood flat-topped at
+	// that height, the far rings beyond (their heights unbounded) showing over them as slivers
+	// (half mountains, the user's play test 10 of 17.9, 2026-12-04, item 1)
+	{
+		const float top = *std::max_element(height.begin(), height.end());
+		e.scale = std::max(map.scale, top / 254.0f);
+		if (e.scale > map.scale)
+			printf("Extend map: the copy's heights to %.1f, in steps of %.3f (the map's %.3f)\n", top, e.scale, map.scale);
+	}
 	for (size_t i = 0; i < NV; i++)
 		SetSteps(e, i, height[i]);
 	SyncExtendedHeights(map, e); // the middle exactly as the map's
@@ -3412,15 +3590,23 @@ ExtendedTerrain BuildExtendedTerrain(const Terrain& map, int n, std::vector<Exte
 	return ext;
 }
 
+void SyncExtendedVertex(const Terrain& map, Terrain& ext, size_t s, size_t d)
+{
+	// (the same steps where the copy has the map's scale; else the height in the copy's own)
+	if (ext.scale == map.scale) {
+		ext.vertices[d] = map.vertices[s];
+		ext.heightFraction[d] = map.heightFraction.empty() ? 0 : map.heightFraction[s];
+	}
+	else
+		SetSteps(ext, d, map.heightSteps((int)s) * map.scale);
+}
+
 void SyncExtendedHeights(const Terrain& map, Terrain& ext)
 {
 	const int n = ext.extendedTiles, W = ext.width;
 	for (int z = 0; z <= map.height; z++)
-		for (int x = 0; x <= map.width; x++) {
-			const size_t s = (size_t)z * (map.width + 1) + x, d = (size_t)(z + n) * (W + 1) + (x + n);
-			ext.vertices[d] = map.vertices[s];
-			ext.heightFraction[d] = map.heightFraction.empty() ? 0 : map.heightFraction[s];
-		}
+		for (int x = 0; x <= map.width; x++)
+			SyncExtendedVertex(map, ext, (size_t)z * (map.width + 1) + x, (size_t)(z + n) * (W + 1) + (x + n));
 }
 
 void SyncExtendedTiles(const Terrain& map, Terrain& ext)

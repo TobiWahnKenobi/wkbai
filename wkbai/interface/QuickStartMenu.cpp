@@ -169,6 +169,8 @@ void QuickStartMenu::newSession()
 void QuickStartMenu::refreshSaveGames(bool keepSelection)
 {
 	const std::string selected = (keepSelection && savselected < savegames.size()) ? savegames[savselected] : std::string();
+	// a save's half-written copy of a game that stopped while saving (WriteFileWhole) not listed
+	RemoveStaleTemporaries(g_userPath / "saved" / "Save_Games");
 	auto* gsl = ListFiles("Save_Games");
 	savegames = std::move(*gsl);
 	delete gsl;
@@ -1324,26 +1326,52 @@ void QuickStartMenu::sendGameSetFiles(NetLink* link)
 				files.emplace_back(n, std::string(data, size));
 				free(data);
 			}
-	const size_t PART = 150;
-	auto send = [&](size_t file, size_t part, size_t parts, const std::string& name, const std::string& text) {
-		NetPacketWriter msg(NETCLIMSG_GAME_SET_FILE);
-		msg.writeUint16((uint16_t)file);
-		msg.writeUint16((uint16_t)files.size());
-		msg.writeUint8((uint8_t)part);
-		msg.writeUint8((uint8_t)parts);
-		msg.writeStringZ(name);
-		msg.writeStringZ(text);
-		static_cast<NetLink*>(link)->send(msg);
+	std::vector<std::string> refused;
+	const std::vector<NetPacket> packets = GameSetFilePackets(files, &refused);
+	for (const NetPacket& p : packets)
+		link->send(p);
+	for (const std::string& r : refused)
+		printf("ERROR: Lobby: the AI General file %s is too large to send (more than %zu bytes): a guest plays its own\n",
+			r.c_str(), (size_t)255 * GAME_SET_FILE_PART);
+	printf("Lobby: sent %zu AI General files to a guest\n", files.size() - refused.size());
+}
+
+std::vector<NetPacket> QuickStartMenu::GameSetFilePackets(const std::vector<std::pair<std::string, std::string>>& all, std::vector<std::string>* refused)
+{
+	std::vector<const std::pair<std::string, std::string>*> files;
+	for (const auto& f : all) {
+		if (f.second.size() > 255 * GAME_SET_FILE_PART) {
+			if (refused)
+				refused->push_back(f.first);
+			continue;
+		}
+		files.push_back(&f);
+	}
+	// the layout NetPacketWriter wrote (u16 file, u16 files, u8 part, u8 parts, name, text, both
+	// zero-ended), in a raw packet: a part as long as GAME_SET_FILE_PART
+	std::vector<NetPacket> packets;
+	auto add = [&](size_t file, size_t part, size_t parts, const std::string& name, const std::string& text) {
+		std::string d(1, (char)NETCLIMSG_GAME_SET_FILE);
+		auto u16 = [&](size_t v) { d.push_back((char)(v & 255)); d.push_back((char)((v >> 8) & 255)); };
+		u16(file);
+		u16(files.size());
+		d.push_back((char)part);
+		d.push_back((char)parts);
+		d += name;
+		d.push_back('\0');
+		d += text;
+		d.push_back('\0');
+		packets.emplace_back(std::move(d));
 	};
 	if (files.empty())
-		send(0, 0, 1, std::string(), std::string());
+		add(0, 0, 1, std::string(), std::string());
 	for (size_t f = 0; f < files.size(); f++) {
-		const std::string& text = files[f].second;
-		const size_t parts = std::max<size_t>(1, std::min<size_t>(255, (text.size() + PART - 1) / PART));
+		const std::string& text = files[f]->second;
+		const size_t parts = std::max<size_t>(1, (text.size() + GAME_SET_FILE_PART - 1) / GAME_SET_FILE_PART);
 		for (size_t p = 0; p < parts; p++)
-			send(f, p, parts, files[f].first, text.substr(p * PART, PART));
+			add(f, p, parts, files[f]->first, text.substr(p * GAME_SET_FILE_PART, GAME_SET_FILE_PART));
 	}
-	printf("Lobby: sent %zu AI General files to a guest\n", files.size());
+	return packets;
 }
 
 void QuickStartMenu::updateLobby()
@@ -1791,7 +1819,15 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			}
 			return false;
 		};
-		const bool ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
+		// (the host's JSON: a changed host's of other types made value() throw on this thread, ending
+		// the program; refused as a start that can't be read)
+		bool ok = false;
+		try {
+			ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
+		}
+		catch (const nlohmann::json::exception& e) {
+			printf("Lockstep: the host's start: %s\n", e.what());
+		}
 		if (ok) {
 			std::lock_guard<std::mutex> net(netMutex);
 			server->lockstepGuestConnect(hostLink);

@@ -311,6 +311,11 @@ void PeasantLodging::wake(Server& server, ServerGameObject* p, Lodger& l, float 
 		p->orderConfig.addOrder(l.order, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, target);
 		g_lodgingOrders = false;
 	}
+	// idle (or its work gone): back to where it stood or worked. Left at the shelter's door, the
+	// idle ones of a house stood on one spot, one on top of the other: "my 6 starting peasants
+	// disappear, with only one remaining; when I move that one, another appears" (play test 18)
+	else if (dist > 2.0f)
+		MoveTo(server, p, l.work);
 	if (trace)
 		printf("LODGING t=%.0f %u back to %s on %s (%.0f m)\n", now, p->id, l.order ? server.gameSet->orders.getString(l.order->bpid).c_str() : "nothing",
 			target ? target->blueprint->name.c_str() : "-", dist);

@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <random>
+#include "../platform.h"
 
 namespace {
 	std::filesystem::path folder() { return g_userPath / "saved" / "Campaigns"; }
@@ -24,6 +25,7 @@ std::vector<std::string> CampaignProfile::list()
 {
 	std::vector<std::string> names;
 	std::error_code ec;
+	RemoveStaleTemporaries(folder());
 	for (const auto& entry : std::filesystem::directory_iterator(folder(), ec))
 		if (entry.is_regular_file() && entry.path().extension() == ".json")
 			names.push_back(PathToUtf8(entry.path().stem()));
@@ -67,9 +69,9 @@ bool CampaignProfile::save() const
 	std::error_code ec;
 	std::filesystem::create_directories(folder(), ec);
 	nlohmann::json j = { { "campaign", "Kingmaker" }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
-	std::ofstream out(fileOf(name));
-	out << j.dump(1);
-	return (bool)out;
+	// whole or not at all (a crash or a power cut while it is written keeps the campaign as it was)
+	const std::string text = j.dump(1);
+	return WriteFileWhole(fileOf(name), text.data(), text.size());
 }
 
 bool CampaignProfile::remove(const std::string& name)

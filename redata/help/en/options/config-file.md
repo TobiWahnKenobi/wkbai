@@ -1,6 +1,6 @@
 ---
 title: Settings without a menu
-ids: [options/config-file, option/gamePath#gamepath, option/gameVersion#gameversion, help/config-file, option/enhancedGraphics#enhancedgraphics, option/adapterIndex#adapterindex, option/windowWidth#windowwidth-and-windowheight, option/windowHeight#windowwidth-and-windowheight, option/ssaoRadius#ssaoradius-and-ssaostrength, option/ssaoStrength#ssaoradius-and-ssaostrength, option/bloomThreshold#bloomthreshold, option/bloomIntensity#bloomintensity, option/lightShaftStrength#lightshaftstrength, option/fogOfWarBrightness#fogofwarbrightness, option/stainedGlass#stainedglass, option/skyLight#skylight, option/modelSpecular#modelspecular, option/terrainOriginalLight#terrainoriginallight, option/chimneySmoke#chimneysmoke, option/drips#drips, option/introVideo#introvideo, option/playerName#playername, option/joinAddress#joinaddress, option/hostPort#hostport, option/hostBind#hostbind, option/modsPath#modspath, option/modAllowList#modallowlist, option/gfxValidation#gfxvalidation, option/madeSwimAnimations#madeswimanimations, option/editorSaveFormat#editorsaveformat, option/hiddenWindow#hiddenwindow, option/forest#forest]
+ids: [options/config-file, option/gamePath#gamepath, option/gameVersion#gameversion, help/config-file, option/enhancedGraphics#enhancedgraphics, option/adapterIndex#adapterindex, option/windowWidth#windowwidth-and-windowheight, option/windowHeight#windowwidth-and-windowheight, option/ssaoRadius#ssaoradius-and-ssaostrength, option/ssaoStrength#ssaoradius-and-ssaostrength, option/bloomThreshold#bloomthreshold, option/bloomIntensity#bloomintensity, option/lightShaftStrength#lightshaftstrength, option/fogOfWarBrightness#fogofwarbrightness, option/stainedGlass#stainedglass, option/skyLight#skylight, option/skyMultiScatterFix#skymultiscatterfix, option/modelSpecular#modelspecular, option/terrainOriginalLight#terrainoriginallight, option/chimneySmoke#chimneysmoke, option/drips#drips, option/introVideo#introvideo, option/playerName#playername, option/joinAddress#joinaddress, option/hostPort#hostport, option/hostBind#hostbind, option/modsPath#modspath, option/modAllowList#modallowlist, option/gfxValidation#gfxvalidation, option/madeSwimAnimations#madeswimanimations, option/editorSaveFormat#editorsaveformat, option/hiddenWindow#hiddenwindow, option/windowTitle#windowtitle, option/forest#forest]
 order: 90
 ---
 
@@ -61,6 +61,10 @@ How bright the explored land that none of your units sees right now is drawn und
 ## skyLight
 
 `true` (the default): with [Model highlights](graphics/models.md#model-highlights), the light around models and their reflections take the sky's colours.
+
+## skyMultiScatterFix
+
+`true` (the default): with the [Physical sky model](graphics/sky-weather.md#sky-model), the sky is a light blue at noon and bluer at dawn and dusk. `false`: the sky of earlier versions, a deep navy at noon. The haze, the reflections and the light from the sky are the same either way.
 
 ## modelSpecular
 
@@ -125,6 +129,10 @@ The format the [map editor](../ui/editor/saving.md#save-map) saves in. Left out 
 ## hiddenWindow
 
 `true`: the game opens its window hidden. It still draws, and screenshots of benchmark runs are taken, but nothing shows on the screen; for tools that make pictures of maps. Default `false`.
+
+## windowTitle
+
+A name added to the window title, shown as `wkbai - <name>`, to tell apart several games running at once. Left out: the name in the `WKBAI_TITLE` environment variable, if it is set; else the title is just `wkbai`.
 
 ## Kept by the menus
 

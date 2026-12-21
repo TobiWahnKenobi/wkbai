@@ -40,6 +40,17 @@ struct Material
 	// (TeamEmblems) laid over the albedo where the mesh's emblemUvs fall in 0..1
 	bool team = false;
 	bool emblem = false;
+	// the light through the surface (a leaf's, gfx/DiligentEnhancedSceneRenderer.cpp LeafThrough):
+	// glTF's KHR_materials_diffuse_transmission,
+	// its diffuseTransmissionFactor (0-1; 1 as bright as a tree's leaves by default) and its
+	// diffuseTransmissionTexture (the share in its alpha, times the factor); -1: none (the
+	// <texture>_transmission override map, else the default: a tree's alpha-tested leaves)
+	float transmission = -1.0f;
+	std::string transmissionTexture;
+	// skin (gfx/DiligentEnhancedSceneRenderer.cpp SkinShare): glTF's "extras": { "wkSkin": true },
+	// the whole material skin; or the override pack's <texture>_subsurface map (red skin, green
+	// thin parts the light comes through: ears, nostrils, fingers)
+	bool skin = false;
 };
 
 // A chimney's smoke (gfx/ChimneySmoke.cpp; docs/engine/gltf.md "Chimney smoke"): where it comes
