@@ -7,6 +7,7 @@
 #include "TrnTextureDb.h"
 #include "util/DetMath.h"
 #include <random>
+#include <fstream>
 #include <algorithm>
 #include <cmath>
 #include "server.h"
@@ -1472,6 +1473,34 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 	}
 }
 
+std::string Server::luaAIKey(std::string name)
+{
+	for (char& c : name)
+		if (c >= 'A' && c <= 'Z')
+			c += 'a' - 'A';
+	return name;
+}
+
+bool Server::luaAICode(const std::string& name, std::string& code) const
+{
+	if (replay || lockNet)
+		if (auto it = keptScripts.find(luaAIKey(name)); it != keptScripts.end()) {
+			code = it->second;
+			return true;
+		}
+	const std::string path = LuaAIPath(name);
+	if ((lockNet && !lockNet->host) || !FileExists(path.c_str()))
+		return false;
+	char* text = nullptr;
+	int size = 0;
+	LoadFile(path.c_str(), &text, &size);
+	if (!text)
+		return false;
+	code.assign(text, size);
+	free(text);
+	return true;
+}
+
 bool Server::startRecording(const std::filesystem::path& folder, const std::string& setupJson)
 {
 	stopRecording();
@@ -1510,17 +1539,11 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 	if (!writeWhole(folder / "fingerprint.txt", simFingerprint()))
 		return refuse();
 	// the Lua AIs as they are now, so that the replay plays them though they change later
+	// (a lockstep guest's: the host's, which it plays, not its own of the same name)
 	for (const auto& [id, name] : aiScripts) {
-		const std::string path = LuaAIPath(name);
-		if (name.empty() || !FileExists(path.c_str()))
+		std::string script;
+		if (name.empty() || !luaAICode(name, script))
 			continue;
-		char* text = nullptr;
-		int size = 0;
-		LoadFile(path.c_str(), &text, &size);
-		if (!text)
-			continue;
-		const std::string script(text, size);
-		free(text);
 		std::filesystem::create_directories(folder / "LuaAI", ec);
 		if (!writeWhole(folder / "LuaAI" / PathFromUtf8(name + ".lua"), script))
 			return refuse();
@@ -1567,7 +1590,17 @@ void Server::stopRecording()
 
 bool Server::startReplay(const std::filesystem::path& folder)
 {
-	replayScripts = folder / "LuaAI";
+	keptScripts.clear();
+	{
+		std::error_code ec;
+		for (std::filesystem::directory_iterator it(folder / "LuaAI", ec), end; !ec && it != end; it.increment(ec)) {
+			std::error_code fec;
+			if (!it->is_regular_file(fec) || it->path().extension() != ".lua")
+				continue;
+			std::ifstream in(it->path(), std::ios::binary);
+			keptScripts[luaAIKey(PathToUtf8(it->path().stem()))].assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+		}
+	}
 	if (FILE* ai = _wfopen((folder / "ai.txt").wstring().c_str(), L"rb")) {
 		std::string text;
 		char buf[256];

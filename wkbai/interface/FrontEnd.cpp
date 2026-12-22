@@ -20,6 +20,7 @@
 #include "../imgui/imgui_internal.h"
 #include "../file.h"
 #include "../window.h"
+#include "../platform.h"
 #include "../Language.h"
 #include "../SoundPlayer.h"
 #include "../util/StriCompare.h"
@@ -733,12 +734,7 @@ struct FrontEnd::Impl {
 			const std::filesystem::path file = dir / "name.txt";
 			if (name.find_first_not_of(" ") == std::string::npos)
 				return std::filesystem::remove(file, ec) || !ec;
-			FILE* f = _wfopen(file.wstring().c_str(), L"wb");
-			if (!f)
-				return false;
-			const bool ok = fwrite(name.data(), 1, name.size(), f) == name.size();
-			fclose(f);
-			return ok;
+			return WriteFileWhole(file, name.data(), name.size());
 		});
 		lua.set_function("getCurrentSave", [this]() { return currentSave; });
 		lua.set_function("canSaveGame", [this]() { return canSave; });
@@ -782,31 +778,43 @@ struct FrontEnd::Impl {
 			const std::filesystem::path file = CustomGeneralFile(name);
 			std::error_code ec;
 			std::filesystem::create_directories(file.parent_path(), ec);
-			FILE* f = _wfopen(file.c_str(), L"w");
-			if (!f)
-				return false;
+			std::string out;
+#ifdef _WIN32
+			const std::string eol = "\r\n";
+#else
+			const std::string eol = "\n";
+#endif
+			auto line = [&](const std::string& l) { out += l + eol; };
 			auto clean = [](std::string text) {
 				for (char& c : text)
 					if (c == '"' || c == '\n' || c == '\r')
 						c = c == '"' ? '\'' : ' ';
 				return text;
 			};
-			fprintf(f, "// Made with the wkbai AI General Editor\n\n");
-			fprintf(f, "\tPLAYER \"%s Kingmaker\"\n\n", clean(name).c_str());
-			fprintf(f, "\t\tINHERITS_FROM \"Kingmaker Player\"\n");
-			fprintf(f, "\t\tSTARTS_WITH_NAME \"%s\"\n\n", clean(name).c_str());
-			fprintf(f, "\t\tGENERAL_PORTRAIT \"%s\"\n", clean(t.get_or("portrait", std::string())).c_str());
-			fprintf(f, "\t\tGENERAL_BACKGROUND \"%s\"\n", clean(t.get_or("background", std::string())).c_str());
-			fprintf(f, "\t\tGENERAL_CATEGORY %s\n", clean(t.get_or("category", std::string("VETERAN"))).c_str());
-			fprintf(f, "\t\tGENERAL_ALIGNMENT \"%s\"\n\n", clean(t.get_or("alignment", std::string("Renaissance"))).c_str());
-			fprintf(f, "\t\tSTARTS_WITH_ITEM \"I Am A Player Designed AI General\" 1\n");
+			auto field = [&](const char* key, const char* otherwise) { return clean(t.get_or(key, std::string(otherwise))); };
+			line("// Made with the wkbai AI General Editor");
+			line("");
+			line("\tPLAYER \"" + clean(name) + " Kingmaker\"");
+			line("");
+			line("\t\tINHERITS_FROM \"Kingmaker Player\"");
+			line("\t\tSTARTS_WITH_NAME \"" + clean(name) + "\"");
+			line("");
+			line("\t\tGENERAL_PORTRAIT \"" + field("portrait", "") + "\"");
+			line("\t\tGENERAL_BACKGROUND \"" + field("background", "") + "\"");
+			line("\t\tGENERAL_CATEGORY " + field("category", "VETERAN"));
+			line("\t\tGENERAL_ALIGNMENT \"" + field("alignment", "Renaissance") + "\"");
+			line("");
+			line("\t\tSTARTS_WITH_ITEM \"I Am A Player Designed AI General\" 1");
 			if (sol::optional<sol::table> stats = t["stats"])
 				for (const auto& [k, v] : *stats)
-					if (k.is<std::string>() && v.is<double>())
-						fprintf(f, "\t\tSTARTS_WITH_ITEM \"%s\" %g\n", clean(k.as<std::string>()).c_str(), v.as<double>());
-			fprintf(f, "\n\tEND_PLAYER\n");
-			const bool ok = !ferror(f);
-			fclose(f);
+					if (k.is<std::string>() && v.is<double>()) {
+						char number[40];
+						snprintf(number, sizeof(number), "%g", v.as<double>());
+						line("\t\tSTARTS_WITH_ITEM \"" + clean(k.as<std::string>()) + "\" " + number);
+					}
+			line("");
+			line("\tEND_PLAYER");
+			const bool ok = WriteFileWhole(file, out.data(), out.size());
 			generalsLoaded = false;
 			return ok;
 		});
@@ -1030,12 +1038,7 @@ struct FrontEnd::Impl {
 				return false;
 			std::error_code ec;
 			std::filesystem::create_directories(ArmyFile(name).parent_path(), ec);
-			FILE* f = _wfopen(ArmyFile(name).wstring().c_str(), L"wb");
-			if (!f)
-				return false;
-			fwrite(text.data(), 1, text.size(), f);
-			fclose(f);
-			return true;
+			return WriteFileWhole(ArmyFile(name), text.data(), text.size());
 		});
 		lua.set_function("loadArmy", [](const std::string& name) { return ReadSmallFile(ArmyFile(name), 65536); });
 		lua.set_function("listArmies", [this]() {

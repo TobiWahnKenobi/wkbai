@@ -83,10 +83,7 @@ void Test_HostileRelay()
 		check(!threw && name == std::string(71, 'a'), "a name of 73 bytes cut at 71, where its last letter begins");
 	}
 
-	// the game's start: the host's Lua AIs under their folder, file names only
-	const std::filesystem::path scripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
-	std::error_code ec;
-	std::filesystem::remove(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec);
+	// the game's start: the host's Lua AIs kept (a recording writes them as files), file names only
 	Server server;
 	{
 		nlohmann::json begin;
@@ -94,8 +91,8 @@ void Test_HostileRelay()
 		begin["luaScripts"] = { { "../escaped", "-- out" }, { "kept", "-- in" }, { "not text", 5 }, { "", "-- no name" } };
 		server.lockstepGuestClients(begin, nullptr);
 		server.lockstepGuestBegin(begin);
-		check(std::filesystem::is_regular_file(scripts / "kept.lua", ec), "a Lua AI of a file name written");
-		check(!std::filesystem::exists(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec), "a Lua AI named ../escaped not written outside its folder");
+		check(server.keptScripts.count("kept") && server.keptScripts["kept"] == "-- in", "a Lua AI of a file name kept");
+		check(server.keptScripts.size() == 1, "a Lua AI named ../escaped left out, so are the nameless and the one not text");
 	}
 
 	// the stream: a turn 2^31 steps on not kept, a stop too short to hold its step read
