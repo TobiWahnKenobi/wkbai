@@ -7119,6 +7119,13 @@ void ClientInterface::iter()
 		PROFILE_SCOPE("Sky and clouds");
 		skyRenderer->render();
 	}
+	// (drawn after the depth pre-pass, just before the scene: DiligentSkyRenderer::draw)
+	auto drawSky = [this]() {
+		if (skyRenderer) {
+			PROFILE_SCOPE("Sky and clouds");
+			skyRenderer->draw();
+		}
+	};
 
 	// Test runs: "benchmark": { ..., "mouse": [x, y] } holds the cursor there (window pixels);
 	// "stampdown": "<blueprint>" places that building of the player's (its preview, tooltips)
@@ -7902,6 +7909,7 @@ void ClientInterface::iter()
 				}
 			}
 		}
+		drawSky();
 		{
 			ZoneScopedN("Scene rendering");
 			PROFILE_SCOPE("Scene");
@@ -7911,6 +7919,7 @@ void ClientInterface::iter()
 	}
 	else {
 		TracyCZoneEnd(zoneScene);
+		drawSky();
 	}
 
 	if (terrainRenderer && showTerrain) {

@@ -41,6 +41,7 @@ Texture2D skyBack;
 Texture2D skyLeft;
 Texture2D skyTop;
 Texture2D skyBottom; // only in a full six-face sky (no shipped sky has one)
+Texture2D<float> tBefore; // the depth pre-pass's depth, for PS_Clouds (1 everywhere: none)
 Texture2D tClouds;   // the dynamic clouds (PS_Clouds): their light, the sky's transmittance
 SamplerState skySampler;
 
@@ -455,6 +456,8 @@ float2 CloudWarp(float2 xz, float h, float lod)
 	return cloudNoise.SampleLevel(cloudNoiseSampler, xz / 1100 + float2(h * 0.43, h * 0.29) + float2(0.07, 0.53), max(lod - 1, 0)).rg - 0.5;
 }
 
+static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
+static bool cLight = false; // (a light's step asks)
 float CloudDensity(float3 p, float lod, float footprint, bool detail)
 {
 	CloudAt(p.xz);
@@ -480,6 +483,8 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		xz += cWarp * (lerp(110, 260, storm) * smoothstep(0.05, 0.9, h));
 	float cover = CloudCover(xz, lod + 1);
 	const float top0 = cTop;
+	if (!cLight)
+		cCoverAt = cover;
 	// a sheet closes up: a stratus deck is one layer of varying thickness, not broken cloud
 	cover = lerp(cover, saturate(cover * 1.3 + 0.12), stratus * smoothstep(0.5, 0.8, cShape.x));
 	float stormCore = 0, deck = 0, towers = 0, towerBase = 0, dissolve = 0;
@@ -537,6 +542,18 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	profile = max(profile, towerProfile);
 	if (profile <= 0)
 		return 0;
+	// (where even the fullest shape would be cut away by the cover: nothing there, the shape's and the
+	// detail's samples saved. most: the density at most, the rounded top below at its highest)
+	const float regionMost = detailLevel >= 1 ? max(lerp(cRegion, 1, stormCore), 0) : 1;
+	{
+		float most = profile;
+		if (detailLevel >= 1) {
+			const float x0 = saturate(Remap(h, topStart, top, 0, 1));
+			most = max(saturate(Remap(h, baseH, baseH + lerp(10, 40, stratus) / cShape.w, 0, 1)) * sqrt(saturate(1 - x0 * x0)), towerProfile);
+		}
+		if ((most - (1 - cover)) * regionMost <= edgeCut)
+			return 0;
+	}
 	float3 drift = float3(CloudDrift().x, 0, CloudDrift().y); // as the cover's base layer (CloudDrift)
 	float3 q = p - drift - float3(0, cShape.z, 0);
 	float4 s = cloudShape.SampleLevel(cloud3DSampler, q / SHAPE_PERIOD, max(log2(footprint * 64 / SHAPE_PERIOD), 0));
@@ -553,7 +570,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	float fbm = s.g * 0.625 + s.b * 0.25 + s.a * 0.125;
 	float shape = saturate(Remap(s.r, fbm - 1, 1, 0, 1));
 	shape = lerp(shape, 0.45 + 0.55 * shape, max(stratus, deck * 0.35)); // sheets (and a storm's deck): the billows flattened
-	if (detail && stratus > 0.05 && SkyFlags.w >= 1) { // (not on Low)
+	if (detail && !cLight && stratus > 0.05 && SkyFlags.w >= 1) { // (not on Low)
 		// a sheet's underside mottled at three scales (about 180, 65 and 25 units: the lumps
 		// and rolls of a real stratus deck; the billows' shape alone left it a smooth blur);
 		// the view's steps only (the light's would cost three samples more each)
@@ -570,7 +587,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	// and left smooth blobs without relief inside; and behind the dense puff the cut at the edge
 	// moved the surface hardly at all (2026-12-22). Less at the base (flat, no teeth hanging from
 	// it), in a sheet and where the cover is thin (there they tore loose flecks off); none at the light's steps, whose mean it is
-	const float billow = detailLevel >= 2 ? 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover) : 0; // (by its own height: a low flock's puffs too)
+	const float billow = 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover); // (by its own height: a low flock's puffs too)
 	const float still = shape;
 	shape = saturate(shape + (detail || cCoarse ? billow * 0.46 : 0)) * profile;
 	float c = saturate(Remap(shape, 1 - cover, 1, 0, 1)) * cover;
@@ -581,7 +598,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	// (Medium and High: thick and thin clouds by region; a storm's towers keep theirs)
 	if (detailLevel >= 1 && c > 0)
 		c *= lerp(cRegion, 1, stormCore);
-	if (!detail || c <= 0)
+	if (!detail || c <= edgeCut) // (the erosion only takes away)
 		return max(c - edgeCut, 0) * 1.6 * cWeather.z * puff;
 	float detailLod = log2(footprint * 32 / DETAIL_PERIOD);
 	if (detailLevel >= 4 && detailLod < 4.5) {
@@ -780,14 +797,16 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// beyond the march (at the horizon): the haze the far clouds fade into, as much as the sky is
 	// cloudy (a storm as an overcast), so the clouds blend into the horizon without a line
 	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15) * above;
-	const float4 beyond = FarClouds(ro, rd, FogTintDir(rd), hazeCover);
+	// (well under the horizon the sky takes nothing from here, PS: no work for the ground's pixels)
+	if (rd.y < -0.03)
+		return float4(0, 0, 0, 1);
 	if (rd.y <= 0.002 || above <= 0)
-		return beyond;
+		return FarClouds(ro, rd, FogTintDir(rd), hazeCover);
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
 	// towers show to their anvils towards the horizon
 	float t0 = max((base - ro.y) / rd.y, 0), t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
 	if (t1 <= t0 || t0 > 9000)
-		return beyond;
+		return FarClouds(ro, rd, FogTintDir(rd), hazeCover);
 	// Low: a quarter of the size, Medium: half, High and Ultra: the full size
 	const int q = (int)SkyFlags.w;
 	// the detail (Low 0 to Ultra 4): Very High and Ultra light their steps through the eroded shape
@@ -800,7 +819,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const int STEPS = ((q <= 0 ? 48 : q == 1 ? 64 : q == 2 ? 96 : 128) * (dl >= 3 ? 5 : 4)) >> 2; // (a shift: no signed divide, X3556)
 	// (Ultra detail: 4 steps, each longer than the one before, instead of 6 even ones: the first
 	// two within 7 and 27 units, the billows' own shadows, over the same way; the same picture)
-	const int LIGHT_STEPS = dl >= 4 ? min(q + 3, 4) : q + 3;
+	const int LIGHT_STEPS = dl >= 4 ? min(q + 3, 4) : min(q + 2, 3);
 	// towards the sun over 108 units, further the cloudier (an overcast deck's light shows its
 	// thickness: thin parts brighter, its relief)
 	const float lightStep = 108.0 * (1 + 2.5 * cShape.x * cShape.x) / LIGHT_STEPS;
@@ -841,7 +860,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// Hillaire 2016 sec. 5.6): each sees half the extinction, half the energy and half the phase's
 	// anisotropy: the sides brighter and softer, the dense cores less grey
 	float phase2 = 1, phase3 = 1;
-	if (dl >= 4) {
+	{
 		phase2 = lerp(lerp(HenyeyGreenstein(mu, -0.1), HenyeyGreenstein(mu, 0.3), 0.25) * 12.566371, 1, 0.75 * sheetiness);
 		phase3 = lerp(lerp(HenyeyGreenstein(mu, -0.05), HenyeyGreenstein(mu, 0.15), 0.25) * 12.566371, 1, 0.75 * sheetiness);
 	}
@@ -901,6 +920,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
+	float thickAt = 0.75, coverAt = 0.5;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
@@ -909,10 +929,16 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// and it goes coarse again
 	// (the cone's turn: a sign per axis by the pixel's jitter, eight orientations)
 	const float3 coneFlip = float3(jitter < 0.5 ? 1 : -1, frac(jitter * 2) < 0.5 ? 1 : -1, frac(jitter * 4) < 0.5 ? 1 : -1);
-	bool coarse = dl >= 4;
+	// (below Ultra detail the empty sky is searched for the clouds at the level's own step without their
+	// detail, and the clouds themselves are marched at a longer one with growing light steps: what that
+	// saves pays for the billows, which only the high levels had, 2026-12-22)
+	const float skip = dl >= 4 ? 2 * dt : dt;
+	if (dl < 4)
+		dt *= 1.3;
+	bool coarse = true;
 	int empty = 0;
 	float tNext = t0 + jitter * dt;
-	const int MAX_ITER = steps + (steps >> 2) + 8; // (each step back costs one)
+	const int MAX_ITER = steps + (steps >> (dl >= 4 ? 2 : 1)) + 8; // (each step back costs one)
 	[loop] for (int i = 0; i < MAX_ITER && tNext < t1 && T > 0.02; i++) {
 		float t = tNext;
 		float3 p = ro + rd * t;
@@ -930,27 +956,26 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			if (SkyStarY.w >= 2)
 				cWarp = CloudWarp(p.xz, saturate((p.y - cShape.z) / cShape.w), lod);
 		}
+		cCoarse = coarse;
+		cBulge = 0.5;
+		float dens = CloudDensity(p, lod, footprint, !coarse); // (coarse: the most there could be)
+		cCoarse = false;
 		if (coarse) {
-			cCoarse = true;
-			const float most = CloudDensity(p, lod, footprint, false);
-			cCoarse = false;
-			if (most <= 0.002) {
-				tNext = t + 2 * dt;
+			if (dens <= 0.002) {
+				tNext = t + skip;
 				continue;
 			}
 			coarse = false;
 			empty = 0;
-			tNext = max(t - dt, t0 + jitter * dt); // (the full step after the last empty coarse one)
+			tNext = max(t - skip + dt, t0 + jitter * dt); // (the full step after the last empty coarse one)
 			continue;
 		}
 		tNext = t + dt;
-		cBulge = 0.5;
-		float dens = CloudDensity(p, lod, footprint, true);
 		const float bulge = cBulge; // (the light's steps move it)
 		if (inside)
 			dens *= saturate((p.y - ro.y) / 40); // (none at the camera's height, all from 40 units over it)
 		if (dens <= 0.002) {
-			if (dl >= 4 && ++empty >= 6)
+			if (++empty >= (dl >= 4 ? 6 : 3))
 				coarse = true;
 			continue;
 		}
@@ -973,32 +998,26 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * dt)) > 0.035) || prevOd < 0) {
 		od = 0;
 		skyOcc = 1;
-		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
-			const float from = dl >= 4 ? lightStep * j * j / LIGHT_STEPS : lightStep * j;
-			const float to = dl >= 4 ? lightStep * (j + 1) * (j + 1) / LIGHT_STEPS : lightStep * (j + 1);
-			const float mid = 0.5 * (from + to);
+		cLight = true;
+		thickAt = cTop * lerp(1, 0.85 / max(cTop, 0.1), cWeather.x);
+		coverAt = cCoverAt;
+		[loop] for (int j = 0; j < LIGHT_STEPS + (dl >= 3 ? 1 : 0); j++) {
+			const bool farStep = j == LIGHT_STEPS; // (about three times the light's reach, standing for the way beyond it)
+			const float from = lightStep * j * j / LIGHT_STEPS;
+			const float to = lightStep * (j + 1) * (j + 1) / LIGHT_STEPS;
+			const float mid = farStep ? lightStep * LIGHT_STEPS * 2.5 : 0.5 * (from + to);
 			float3 lp = p + lightFrom * mid;
 			// Ultra: the samples spread in a cone around the sun's direction (Schneider 2015),
 			// turned per pixel and frame: the light through the billows averaged over a little of
 			// the sun's way rather than along one line (softer shading inside them, no steps)
-			if (dl >= 4)
+			if (!farStep)
 				lp += (CONE[min(j, 6)] * coneFlip) * (mid * 0.35);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
-			od += CloudDensity(lp, lod + 0.5, footprint + to * 0.15, dl >= 3 && j < 2) * (to - from);
+			od += CloudDensity(lp, lod + (farStep ? 1.5 : 0.5), footprint + (farStep ? lightStep * LIGHT_STEPS * 0.4 : to * 0.15), dl >= 3 && j < 2)
+				* (farStep ? lightStep * LIGHT_STEPS * 0.75 : to - from);
 		}
-		if (dl >= 3) {
-			// the far step (about three times the light's reach, standing for the way beyond it)
-			float farStep = lightStep * LIGHT_STEPS;
-			float3 fp = p + lightFrom * (farStep * 2.5);
-			if (fp.y <= highest && fp.y >= lowest)
-				od += CloudDensity(fp, lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
-			// the cloud over the point: the sky's light from above dimmed through it
-			if (p.y + 70 <= highest) {
-				float up = CloudDensity(p + float3(0, 70, 0), lod + 1, footprint + 10, false);
-				skyOcc = lerp(0.55, 1, exp(-SIGMA * up * 70));
-			}
-		}
+		cLight = false;
 		prevOd = od;
 		prevOcc = skyOcc;
 		}
@@ -1019,7 +1038,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// (Ultra: the octaves, energy 1, 0.5, 0.25 for the extinction 1, 0.5, 0.25, normalised to
 		// the first's at the edge (od 0: their sum is the single scattering's there), each with its
 		// own phase: below the phase is applied as phase * energy, so they come in as their ratio)
-		if (dl >= 4)
 			energy = powderK * lerp(1, 0.5, sheetiness)
 				* (toSun + 0.5 * exp(-SIGMA * 0.5 * odL) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * odL) * phase3 / phase) / 1.75;
 		// (at dawn and dusk the light scattered many times inside dies faster towards the sun: a
@@ -1037,8 +1055,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
 		// (away from the sun at dawn and dusk less of it: its orange against the sky's blue made grey)
 		float msLight = exp(-SIGMA * msFade * odL);
-		if (dl >= 4) {
-			// Ultra: the light scattered many times by the cloud's density at the
+		{
+			// The light scattered many times by the cloud's density at the
 			// point, not one flat share (Hillaire 2020, sec. 5.5's local geometric series, with
 			// Jiaye's reduced-extinction envelope, "An Energy Budget for Local Multiple Scattering
 			// in Volumetric Clouds", 2026; written here from the formulas): the local gain
@@ -1110,10 +1128,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// lighting the cloud from inside
 		// (and the denser parts of a cloud darker than its thin ones: an overcast sheet's relief)
 		float shade = cWeather.w * lerp(1, 0.6 + 0.4 * h, cWeather.y)
-			* lerp(1.12, 0.72, saturate(dens / (1.6 * max(cWeather.z, 0.1))));
+			* lerp(1.12, lerp(1.1, 0.72, saturate(cWeather.x + cWeather.y * 2)), saturate(dens / (1.6 * max(cWeather.z, 0.1)))); // (a cumulus' by its thickness instead, below)
 		// (the billows: the creases between them darker, their crests lighter; and a cumulus' dense
 		// inside greyed less, which had made each one a grey middle in a white outline)
-		if (dl >= 2) {
+		{
 			const float puffy = 1 - cWeather.x;
 			shade *= lerp(1, lerp(0.74, 1.2, smoothstep(0.1, 0.9, bulge)), puffy)
 				* lerp(1, lerp(0.95, 1.14, saturate(dens / (1.6 * max(cWeather.z, 0.1)))), puffy * (1 - saturate(cWeather.y * 2)));
@@ -1127,7 +1145,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float3 skyHue = lerp(dot(ambient, float3(0.3, 0.59, 0.11)).xxx, ambient, 0.7) / max(dot(ambient, float3(0.3, 0.59, 0.11)), 1e-3);
 		// (and towards the low sun all the sky's grey-blue: a fifth of the sun's orange left in it made
 		// the shaded bodies salmon)
-		const float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * lerp(0.8, 1, towardK));
+		float3 msTint = lerp(sunTintAway, skyHue * sunLum, duskK * lerp(0.8, 1, towardK));
 		// (the low sun's light on the clouds' lit sides gold-orange, by its brightest channel, outside the
 		// pink half of the sky away from it: its own air-mass tint, a coral red, with the blue sky light
 		// over it made the lit undersides towards the sun salmon, the user's L6 again on 2026-12-20)
@@ -1137,6 +1155,18 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// flanks, the violet shade behind them)
 		if (glow > 0)
 			sunLit = lerp(sunLit, lerp(glowColour, dot(glowColour, float3(0.3, 0.59, 0.11)) * float3(2.0, 0.95, 0.12), 0.7 * pow(towardSun, 8)) * exp(-float3(0.1, 0.55, 1.2) * min(SIGMA * odL, 3)) * 1.0, glow * (1 - 0.45 * away));
+		// (grey is thickness: the droplets scatter all colours alike, but the more cloud there is between a
+		// point and the light the less gets there. From the sky the light comes from above: a flat puff or
+		// a thin sheet stays white to its base, a tall heap's goes grey, a deep rain cloud's dark; the
+		// user, 2026-12-22: "So that clouds not always look gray?" The sun's own light has its way through
+		// the cloud already (od); what it scatters many times inside dims with the height as well while it
+		// stands high, not from the side: a low sun lights a tall cloud's base. The height is known
+		// from the cover map: no samples. A thunderstorm's deck is dark by its weather already: less of it there)
+		const float above_ = max(thickAt - h, 0) * cShape.w * saturate(coverAt * 1.6) * cWeather.z;
+		const float deep = lerp(lerp(0.32, 0.75, saturate(cWeather.y * 2)), 1.5, exp(-above_ / (70 * 1.2)));
+		ambient *= deep;
+		fromBelow *= deep;
+		msTint *= lerp(1, deep, smoothstep(0.1, 0.6, sun.y));
 		float3 s = ((sunLit * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
 		// (at dawn and dusk no green: green at most the mean of red and blue. It was 0.56, a little
 		// over: with the pink gone after sunrise the warm sun and the blue sky light summed to a
@@ -2134,9 +2164,25 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		float2 uv = float2(input.Ndc.x * 0.5 + 0.5, 0.5 - input.Ndc.y * 0.5);
 		float cw, ch;
 		tClouds.GetDimensions(cw, ch);
-		float2 o = (SkyFlags.w >= 2 ? 0.5 : 0.75) / float2(cw, ch); // a small blur over the march's jitter
-		float4 cl = (tClouds.SampleLevel(skySampler, uv + float2(o.x, o.y), 0) + tClouds.SampleLevel(skySampler, uv + float2(-o.x, o.y), 0)
-			+ tClouds.SampleLevel(skySampler, uv + float2(o.x, -o.y), 0) + tClouds.SampleLevel(skySampler, uv - o, 0)) * 0.25;
+		float2 at0, at1, w1;
+		if (SkyFlags.w >= 2) { // a small blur over the march's jitter
+			const float2 o = 0.5 / float2(cw, ch);
+			at0 = uv - o; at1 = uv + o; w1 = 0.5;
+		}
+		else {
+			// the quarter and half sizes drawn large through a cubic B-spline, by four bilinear samples
+			// (GPU Gems 2, chapter 20): the plain blur of as many samples showed the small picture's
+			// pixels as a grid in the small far clouds
+			const float2 st = uv * float2(cw, ch) - 0.5;
+			const float2 f = frac(st), f2 = f * f, f3 = f2 * f;
+			const float2 b1 = (4 - 6 * f2 + 3 * f3) / 6, b3 = f3 / 6;
+			const float2 g0 = (1 - f) * (1 - f) * (1 - f) / 6 + b1;
+			w1 = 1 - g0;
+			at0 = (st - f - 0.5 + b1 / g0) / float2(cw, ch);
+			at1 = (st - f + 1.5 + b3 / w1) / float2(cw, ch);
+		}
+		float4 cl = lerp(lerp(tClouds.SampleLevel(skySampler, at0, 0), tClouds.SampleLevel(skySampler, float2(at1.x, at0.y), 0), w1.x),
+			lerp(tClouds.SampleLevel(skySampler, float2(at0.x, at1.y), 0), tClouds.SampleLevel(skySampler, at1, 0), w1.x), w1.y);
 		// the high clouds far behind a cumulus: hidden wherever it has some substance (its
 		// transmittance alone let them show through its thin parts, the play test of 2026-11-07)
 		colour -= highAdded * (1 - cl.a * cl.a * cl.a);
@@ -2170,6 +2216,19 @@ float4 PS(VS_OUTPUT input) : SV_Target
 
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
+	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
+	// its neighbours (the composite blurs over them). Only where the clouds have the screen's size: on the
+	// lower levels a small white texture stands in for the depth (a Load beyond it gives 0: covered)
+	uint beforeW, beforeH;
+	tBefore.GetDimensions(beforeW, beforeH);
+	if (beforeW > 16) {
+		float before = 0;
+		[unroll] for (int y = -1; y <= 1; y++)
+			[unroll] for (int x = -1; x <= 1; x++)
+				before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		if (before < 1)
+			return float4(0, 0, 0, 1);
+	}
 	float3 d = CamForward.xyz + input.Ndc.x * CamForward.w * CamRight.xyz + input.Ndc.y * CamRight.w * CamUp.xyz;
 	float3 rd = normalize(d);
 	// the sky behind the clouds (their colour away from the sun at dawn and dusk; the Physical
@@ -2498,6 +2557,9 @@ struct DiligentSkyRenderer::Impl {
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
 	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
+	// render's, for draw
+	bool cloudsOn = false, drawReady = false;
+	Uint32 cloudDivisor = 1;
 	bool loaded = false;
 };
 
@@ -2666,6 +2728,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 			{ SHADER_TYPE_PIXEL, "cloudCoverMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudShape", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudDetail", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "tBefore", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
 			{ SHADER_TYPE_PIXEL, "cloudGround", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "cloudWaterTex", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 			{ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -3317,6 +3380,20 @@ void DiligentSkyRenderer::render()
 	if (_impl->needIssue && !_impl->issuedThisFrame)
 		_impl->issueSamples(ctx, false, sampleSunA, sampleSunB);
 
+	_impl->cloudsOn = clouds;
+	_impl->cloudDivisor = cloudDivisor;
+	_impl->drawReady = true;
+}
+
+void DiligentSkyRenderer::draw()
+{
+	if (!_impl->drawReady)
+		return;
+	_impl->drawReady = false;
+	IDeviceContext* ctx = _impl->dgfx->ctx;
+	auto& env = _impl->dgfx->shadows;
+	const bool clouds = _impl->cloudsOn;
+	const Uint32 cloudDivisor = _impl->cloudDivisor;
 	if (clouds) {
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
@@ -3347,6 +3424,11 @@ void DiligentSkyRenderer::render()
 			_impl->boundGround = env.giAlbedo.RawPtr();
 			_impl->boundWater = env.cloudWater.RawPtr();
 		}
+		// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
+		ITextureView* depth = env.lightingDepth;
+		if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
+			depth = nullptr;
+		_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		ctx->SetPipelineState(_impl->cloudPipeline);
 		ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
