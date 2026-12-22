@@ -2625,9 +2625,10 @@ bool ClientInterface::editorSave(const std::string& name)
 			return;
 		}
 		// regions edited by hand: under the map's name
-		if (chronicle.regions.ready() && chronicle.regions.edited)
-			chronicle.regions.save(name);
+		const bool regionsOk = !chronicle.regions.ready() || !chronicle.regions.edited || chronicle.regions.save(name);
 		MapFolder::Result r = MapFolder::SaveFromEditor(server, client->terrain, folder);
+		if (!regionsOk)
+			r.warnings.push_back("the regions edited by hand could not be written");
 		// the map's latitude (the sun's path, the day's length) into its map.json
 		if (r.ok && !MapFolder::SetLatitude(folder, ed.latitude))
 			r.warnings.push_back("the latitude could not be written into map.json");
@@ -2814,6 +2815,10 @@ void ClientInterface::editorFolderTestStep(Vector3& cursor)
 		withServer([&](Server& server) { serverAfter = height256(server.terrain); });
 		const bool saved = editorSave(name);
 		printf("EDITORFOLDER height after %d/256 (server %d); saved %d: %s\n", after, serverAfter, (int)saved, ed.status.c_str());
+		fflush(stdout);
+		// (the original's files: no folder; a save meant to fail: nothing to read back)
+		if (!saved || g_settings.value("editorSaveFormat", std::string()) == "original")
+			return;
 		// the hand layer read back, and the folder compiled again from scratch
 		const std::filesystem::path folder = g_userPath / "saved" / "Maps" / PathFromUtf8(name + ".wkbai");
 		int w = 0, h = 0;
