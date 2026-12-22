@@ -109,6 +109,14 @@ private:
 	void updateListing();
 	// Kingmaker campaign: the profile and province of the game being started or played
 	std::string campaignProfile, campaignProvince;
+	// step 17.11: the game is a node's cinematic level (its intro or outro, "campaign_cinematic"):
+	// however it ends, nothing is won and the campaign map comes back
+	bool campaignCinematic = false;
+	// a campaign's video ("campaign_video": a game path), played before the next frame
+	std::string pendingVideo;
+	// a node's or a step's mission (mission.json, Mission.h) compiled and given to the game set;
+	// "" on success, else why not (the node is played without it)
+	std::string activateMission(const nlohmann::json& campaign, const std::string& missionPath);
 	// A multiplayer save game being loaded: who takes each of its human players ("H" the host,
 	// "G<guest id>", "AI": an AI General takes over)
 	struct SavedPlayer {

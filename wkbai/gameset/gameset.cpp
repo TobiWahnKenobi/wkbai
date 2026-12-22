@@ -250,6 +250,22 @@ void GameSet::parsePatches(int pass)
 		parseFile(path.c_str(), pass);
 		g_parsingPatch = false;
 	}
+	// a mission's script (mission.json compiled, Mission.h, step 17.11): given as the files of the
+	// overridden folder "Warrior Kings Game Set\wkbai mission" for the game it is played in, parsed
+	// after the patches the same way (its definitions add to the game set or replace its own)
+	if (auto mission = g_gameSetFolderOverrides.find("Warrior Kings Game Set\\wkbai mission"); mission != g_gameSetFolderOverrides.end()) {
+		std::vector<std::string> files;
+		for (const auto& [name, text] : mission->second)
+			files.push_back(name);
+		for (const std::string& f : files) {
+			const std::string path = "Warrior Kings Game Set\\wkbai mission\\" + f;
+			if (pass == 0)
+				printf("Mission script %s\n", path.c_str());
+			g_parsingPatch = true;
+			parseFile(path.c_str(), pass);
+			g_parsingPatch = false;
+		}
+	}
 }
 
 // The text of a file in an overridden folder, or null

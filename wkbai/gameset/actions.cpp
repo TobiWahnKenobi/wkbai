@@ -691,10 +691,34 @@ struct ActionBootLevel : Action {
 	}
 };
 
-// The Kingmaker campaign: the province is won; the game goes back to the campaign map
+// The Kingmaker campaign: the province is won; the game goes back to the campaign map.
+// CONQUER_LEVEL "<outcome>" (wkbai, step 17.11): won with that outcome, which chooses the next
+// nodes of a branching campaign (campaign.json "outcomes"); the original's takes none
 struct ActionConquerLevel : Action {
-	virtual void run(SrvScriptContext* ctx) override { ctx->server->levelConquered = true; }
-	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {}
+	std::string outcome;
+	virtual void run(SrvScriptContext* ctx) override {
+		// (the first ending counts: a second CONQUER_LEVEL in the same step changes nothing)
+		if (!ctx->server->levelConquered)
+			ctx->server->levelOutcome = outcome;
+		ctx->server->levelConquered = true;
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override { outcome = gsf.nextString(true); }
+};
+
+// SET_CAMPAIGN_FLAG "<name>" <value> (wkbai, step 17.11): a named flag of the campaign, kept in
+// the campaign profile when the mission is won and given to the next missions (CAMPAIGN_FLAG
+// "<name>"); in a game outside a campaign it lasts for the game (saved with it)
+struct ActionSetCampaignFlag : Action {
+	std::string name;
+	std::unique_ptr<ValueDeterminer> value;
+	virtual void run(SrvScriptContext* ctx) override {
+		if (!name.empty())
+			ctx->server->campaignFlags[name] = value->eval(ctx);
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
+		name = gsf.nextString(true);
+		value.reset(ReadValueDeterminer(gsf, gs));
+	}
 };
 
 // The Kingmaker campaign: the USER object's items go into the player's campaign profile
@@ -2584,6 +2608,7 @@ Action *ReadAction(GSFileParser &gsf, const GameSet &gs)
 	default:
 		// keywords of the original without a tag in wkbre2's list
 		if (name == "SWITCH_LOWEST") { action = new ActionSwitchLowest; break; }
+		if (name == "SET_CAMPAIGN_FLAG") { action = new ActionSetCampaignFlag; break; }
 		if (name == "ACCEPT_DIPLOMATIC_OFFER") { action = new ActionAnswerDiplomaticOffer(true); break; }
 		// the *_STAT traces read as the plain ones (debug output; extra words on the line are skipped)
 		if (name == "TRACE_STAT") { action = new ActionTrace; break; }

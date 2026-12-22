@@ -17737,6 +17737,8 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_CampaignJson();
+void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
 
@@ -20012,6 +20014,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
 {Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
+{Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
+{Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 };
 
 void LaunchTest()
@@ -20044,6 +20048,8 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "CampaignJson", Test_CampaignJson },
+		{ "MissionJson", Test_MissionJson },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
 		{ "CouldReach", Test_CouldReach },

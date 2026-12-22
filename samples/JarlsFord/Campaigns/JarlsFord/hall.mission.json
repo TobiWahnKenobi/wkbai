@@ -1,0 +1,65 @@
+{
+	"format": "wkbai mission",
+	"version": 1,
+	"id": "jarls-hall",
+	"name": "The Jarl's Hall",
+	"objectives": [
+		{
+			"id": "hold",
+			"text": "Hold the hall for three minutes.",
+			"marker": [
+				458.4,
+				248.9
+			]
+		}
+	],
+	"intro": {
+		"text": "Hold the hall. The valley will come to you, or against you."
+	},
+	"triggers": [
+		{
+			"id": "sworn men",
+			"when": {
+				"flag": "mercy",
+				"==": 1
+			},
+			"do": [
+				{
+					"text": "Hrafn's sworn men arrive with grain and silver. A spared enemy is a strong friend."
+				},
+				{
+					"item": "Gold",
+					"player": 1,
+					"add": 500
+				},
+				{
+					"item": "Food",
+					"player": 1,
+					"add": 500
+				}
+			]
+		},
+		{
+			"id": "held",
+			"when": {
+				"after": 180
+			},
+			"do": [
+				{
+					"objective": "hold",
+					"state": "done"
+				},
+				{
+					"flag": "hallHeld",
+					"set": 1
+				},
+				{
+					"win": ""
+				}
+			]
+		}
+	],
+	"outro": {
+		"text": "The valley's farmers bring their grain to the hall. They have chosen."
+	}
+}

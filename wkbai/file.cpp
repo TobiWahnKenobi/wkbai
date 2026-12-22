@@ -678,6 +678,11 @@ std::vector<ModInfo> DiscoverMods()
 				printf("WARNING: Invalid mod.json in mod %s: %s\n", folder.c_str(), exc.what());
 			}
 		}
+		// its campaigns (mod format 3): Campaigns\<id>\campaign.json
+		for (const auto& entry : std::filesystem::directory_iterator(ModsPath() / PathFromUtf8(folder) / "Campaigns", ec))
+			if (entry.is_directory(ec) && std::filesystem::is_regular_file(entry.path() / "campaign.json", ec))
+				mod.campaigns.push_back(PathToUtf8(entry.path().filename()));
+		std::sort(mod.campaigns.begin(), mod.campaigns.end());
 		mods.push_back(std::move(mod));
 	}
 	return mods;
@@ -712,7 +717,7 @@ void CheckModProblems(std::vector<ModInfo>& mods)
 				add("needs \"" + it->name + "\", which is disabled");
 		}
 		if (mod.apiVersion > MOD_API_VERSION)
-			add("made for a newer wkbre2 (mod format " + std::to_string(mod.apiVersion) + ", this one has " + std::to_string(MOD_API_VERSION) + ")");
+			add("made for a newer wkbai (mod format " + std::to_string(mod.apiVersion) + ", this one has " + std::to_string(MOD_API_VERSION) + ")");
 		if (!mod.problem.empty())
 			printf("WARNING: Mod %s: %s\n", mod.name.c_str(), mod.problem.c_str());
 	}
