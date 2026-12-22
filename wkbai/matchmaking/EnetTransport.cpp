@@ -90,6 +90,63 @@ namespace EnetRaw {
 		return true;
 	}
 
+	bool resolveSoon(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port)
+	{
+		std::string name;
+		if (text.find('/') != std::string::npos || !SplitHostPort(text, name, port, defaultPort) || name.size() > 253)
+			return false;
+		ENetAddress address;
+		if (enet_address_set_host_ip(&address, name.c_str()) == 0) {
+			ip = address.host;
+			return true;
+		}
+		struct Answer {
+			uint32_t ip = 0;
+			bool found = false;
+			std::atomic<bool> done{ false }; // (the rest read once it is)
+		};
+		struct Known {
+			uint32_t ip = 0;
+			bool found = false;
+			uint64_t asked = 0;
+			std::shared_ptr<Answer> asking;
+		};
+		static std::map<std::string, Known> names; // (the menu's thread only)
+		// (the names of other people's listings too: so many kept, so many threads)
+		size_t asking = 0;
+		for (auto& [n, k] : names) {
+			if (k.asking && k.asking->done) {
+				k.ip = k.asking->ip;
+				k.found = k.asking->found;
+				k.asking.reset();
+			}
+			asking += k.asking != nullptr;
+		}
+		const uint64_t now = SDL_GetTicks();
+		auto it = names.find(name);
+		if (it == names.end()) {
+			if (asking >= 8)
+				return false;
+			if (names.size() >= 200)
+				for (auto o = names.begin(); o != names.end();)
+					o = o->second.asking ? std::next(o) : names.erase(o);
+			it = names.try_emplace(name).first;
+		}
+		Known& k = it->second;
+		if (!k.asking && asking < 8 && (k.asked == 0 || now - k.asked > 60000)) {
+			k.asked = std::max<uint64_t>(now, 1);
+			k.asking = std::make_shared<Answer>();
+			std::thread([a = k.asking, name]() {
+				ENetAddress found;
+				a->found = enet_address_set_host(&found, name.c_str()) == 0;
+				a->ip = a->found ? found.host : 0;
+				a->done = true;
+			}).detach();
+		}
+		ip = k.ip;
+		return k.found;
+	}
+
 	// STUN (RFC 5389): a binding request; the answer's (XOR-)MAPPED-ADDRESS is how the server
 	// saw this socket
 	void Stun::start(_ENetHost* h, const std::string& server)

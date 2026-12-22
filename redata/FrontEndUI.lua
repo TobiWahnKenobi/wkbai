@@ -3380,7 +3380,7 @@ Screens.multiplayer = {
 		drawText(FONT_LIST, X(24), Y(972), "Name", WHITE, S)
 		textField(mpName, X(80), Y(966), L(360), L(28), "|", 24)
 		drawText(FONT_LIST, X(470), Y(972), "Host address", WHITE, S)
-		local enterJoin = textField(mpAddress, X(580), Y(966), L(420), L(28), " ", 64)
+		local enterJoin = textField(mpAddress, X(580), Y(966), L(420), L(28), " ", 200) -- (a relay's address, game and key)
 		-- a game created with a password takes only guests who give it (empty: anyone)
 		drawText(FONT_LIST, X(1030), Y(972), "Password", WHITE, S)
 		textField(mpPassword, X(1130), Y(966), L(300), L(28), "", 32)

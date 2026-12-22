@@ -379,6 +379,16 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		selectSaveGame(request.arg);
 		modeChosen = MODE_MULTIPLAYER_HOST;
 	}
+	else if (request.action == "join" && request.arg.find('/') != std::string::npos) {
+		// "<relay address>/<game id>[/<host key>]", as the host's chat gives it: a relay's game to
+		// watch (Enter in the address field, or Join, tried it as a host's address)
+		std::string arg = request.arg;
+		arg.erase(std::remove_if(arg.begin(), arg.end(), [](unsigned char c) { return std::isspace(c); }), arg.end());
+		if (!arg.empty() && arg.back() == '/')
+			arg.pop_back();
+		std::replace(arg.begin(), arg.end(), '/', '\t');
+		handleRequest({ "watch_relay", arg });
+	}
 	else if (request.action == "join") {
 		joinTarget = request.arg;
 		joinListing.reset();
@@ -390,9 +400,7 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		// "<relay address>\t<game id>[\t<host key's fingerprint>]": watch a game through its
 		// spectator relay (the address without a port: the relay's own, 1235)
 		const size_t tab = request.arg.find('\t');
-		std::string address = request.arg.substr(0, tab);
-		if (address.find(':') == std::string::npos)
-			address += ":" + std::to_string(Relay::DEFAULT_PORT);
+		const std::string address = WithPort(request.arg.substr(0, tab), Relay::DEFAULT_PORT);
 		joinTarget = address;
 		watchGame = tab == std::string::npos ? std::string() : request.arg.substr(tab + 1);
 		const size_t keyTab = watchGame.find('\t');

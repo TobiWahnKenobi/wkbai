@@ -145,6 +145,7 @@ struct RelayHost {
 	// (screen: on the host's screen too, in its chat; the same line not twice in a row: a relay that
 	// stays away failed every 10 s, a line of the chat each time for the rest of the game)
 	std::string screenSaid;
+	bool localSaid = false; // (LocalAddressKind: once a game)
 	void status(const std::string& text, bool screen = false)
 	{
 		printf("RELAY host: %s\n", text.c_str());
@@ -226,6 +227,14 @@ struct RelayHost {
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
 		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
 			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
+		// (the address goes to the spectators as it is set here)
+		if (const int local = LocalAddressKind(address); local && !localSaid) {
+			localSaid = true;
+			const std::string note = address + (local == 1 ? " is the relay's address on this computer only" : " is an address in your own network")
+				+ ": spectators elsewhere can't watch with it (Options > Online)";
+			printf("RELAY host: %s\n", note.c_str());
+			server.tellClient(0, "Spectators: " + note);
+		}
 		NetLink* raw = connection->link();
 		if (server.modPolicy == Server::MODS_SEND)
 			SendRelayMods(raw);
@@ -510,8 +519,7 @@ void Server::relayHostStart()
 		return;
 	}
 	// (a port of its own, the game's port + 1, unless the address has one)
-	if (address.find(':') == std::string::npos || (address.front() == '[' && address.find("]:") == std::string::npos))
-		address += ":" + std::to_string(Relay::DEFAULT_PORT);
+	address = WithPort(address, Relay::DEFAULT_PORT);
 	auto r = std::make_shared<RelayHost>(*this);
 	r->address = address;
 	r->key = g_settings.value("spectatorRelayKey", std::string());

@@ -138,6 +138,31 @@ bool SplitHostPort(const std::string& text, std::string& host, uint16_t& port, u
 	return !host.empty();
 }
 
+std::string WithPort(const std::string& text, uint16_t defaultPort)
+{
+	std::string host;
+	uint16_t port;
+	return SplitHostPort(text, host, port, defaultPort) ? host + ":" + std::to_string(port) : text;
+}
+
+int LocalAddressKind(const std::string& address)
+{
+	std::string host;
+	uint16_t port;
+	if (!SplitHostPort(address, host, port, 1))
+		return 0;
+	std::transform(host.begin(), host.end(), host.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	if (host == "localhost")
+		return 1;
+	unsigned a, b, c, d;
+	char rest;
+	if (sscanf(host.c_str(), "%u.%u.%u.%u%c", &a, &b, &c, &d, &rest) != 4)
+		return 0;
+	if (a == 127)
+		return 1;
+	return a == 10 || (a == 172 && b >= 16 && b < 32) || (a == 192 && b == 168) || (a == 169 && b == 254) ? 2 : 0;
+}
+
 void LocalIPv4Addresses(std::vector<std::string>& addresses, std::vector<std::string>& broadcasts)
 {
 #ifdef _WIN32
@@ -434,7 +459,7 @@ void Matchmaking::probePings()
 			for (const std::string& a : l.addresses) {
 				uint32_t ip;
 				uint16_t port;
-				if (!EnetRaw::resolve(a, 1234, ip, port))
+				if (!EnetRaw::resolveSoon(a, 1234, ip, port))
 					continue;
 				const uint32_t token = g_pingRandom();
 				g_pingQueries[token] = { a, now };

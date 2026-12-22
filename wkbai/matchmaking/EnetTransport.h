@@ -32,6 +32,10 @@ namespace EnetRaw {
 	// "a.b.c.d:port" (ip and port in network order, as ENet keeps them)
 	std::string addressText(uint32_t ip, uint16_t port);
 	bool resolve(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port);
+	// The same without waiting, for what is asked again and again (the game list's refresh, on the
+	// menu's thread): a name is looked up on a thread of its own, false until it is known; looked
+	// up again after a minute. A relay game's line ("address/game/key") is no address
+	bool resolveSoon(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port);
 
 	// The public address this ENet host's socket is seen at, from a STUN server ("host:port"),
 	// asked once; "" until answered (or when no server is set)

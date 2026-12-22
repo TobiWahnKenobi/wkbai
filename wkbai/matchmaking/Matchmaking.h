@@ -169,6 +169,11 @@ private:
 int MatchmakingPing(const GameListing& listing);
 // "address:port" or "address" (then defaultPort)
 bool SplitHostPort(const std::string& text, std::string& host, uint16_t& port, uint16_t defaultPort);
+// the same as "address:port" (text itself when it holds no address)
+std::string WithPort(const std::string& text, uint16_t defaultPort);
+// Who reaches an address as it is written: 0 anyone (or not known: a name), 1 this computer only
+// (localhost, 127.x), 2 its own network (10.x, 172.16-31.x, 192.168.x, 169.254.x)
+int LocalAddressKind(const std::string& address);
 // This computer's IPv4 addresses, and their networks' broadcast addresses (no loopback)
 void LocalIPv4Addresses(std::vector<std::string>& addresses, std::vector<std::string>& broadcasts);
 // wkconfig.json "matchmaking": { "<service>": {...} }

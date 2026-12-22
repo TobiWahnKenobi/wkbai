@@ -126,7 +126,7 @@ struct LocalService : MatchmakingService {
 		for (const std::string& t : targets()) {
 			uint32_t ip;
 			uint16_t port;
-			if (!EnetRaw::resolve(t, 1234, ip, port))
+			if (!EnetRaw::resolveSoon(t, 1234, ip, port))
 				continue;
 			ENetAddress address;
 			address.host = ip;

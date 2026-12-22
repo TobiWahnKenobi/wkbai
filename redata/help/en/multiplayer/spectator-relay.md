@@ -32,7 +32,7 @@ A spectator can watch a game on a relay in three ways:
 
 - In **Multiplayer > Find Games**, select a running game that says "(relay)" in its players column, and click **Watch game**.
 - Join the host: the places screen shows **Watch through the relay** instead of **Watch the game**.
-- Type `relay address/game id/host key` into **Host address** (for example `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) and click **Watch (relay)**. The host's chat shows the whole line once the game is on the relay ("watch it as ..."): pass it on as it is.
+- Type `relay address/game id/host key` into **Host address** (for example `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) and click **Watch (relay)**, or press Enter. The host's chat shows the whole line once the game is on the relay ("watch it as ..."): pass it on as it is.
 
 If the game has a spectator password, type it into **Password** first. If the host sends its mods to its guests (**Mods: the host sends its own**), the relay sends them to spectators too, for that game only, as the host does for a guest. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
 
@@ -63,7 +63,7 @@ The relay never gets the password, only a check value made from it, and a specta
 
 In [Options > Online](../options/online.md#spectator-relay):
 
-- **Spectator relay**: the relay's address, with `:port` if it isn't 1235.
+- **Spectator relay**: the relay's address, with `:port` if it isn't 1235. Spectators get it as you write it: with `localhost` or an address in your own network (as `192.168.1.5`), only computers there can watch, and your chat says so.
 - **Spectator relay key**: the key its operator gives you. A relay with no key takes any host.
 
 ## Running a relay

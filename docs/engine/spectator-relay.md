@@ -482,6 +482,9 @@ spectator didn't run could send it anything):
   spectators once a second at most; a spectator shows 300 of the relay's lines at once, then 100 a
   second (`LineRate`), and logs 200, then 20 a second; a map offered with a path past 1024 bytes
   or a hash past 64 is left out.
+- **Addresses** (`WithPort`, `LocalAddressKind`): the relay's port is 1235 also after a `:` with no
+  port or a wrong one (it was the game's 1234); a host whose relay's address only its computer or
+  its network reaches is told so once; `address/game/key` joined with Enter or Join is watched.
 - **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
   and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
   says a failure once, not again at each try (the log has them all).

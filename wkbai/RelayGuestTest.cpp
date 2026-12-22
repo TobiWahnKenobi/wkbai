@@ -592,6 +592,44 @@ void Test_HostileRelay()
 		g_settings = before;
 	}
 
+	// the relay's address as typed: its own port unless it has one, and who reaches it
+	{
+		bool ports = true, kinds = true;
+		for (const auto& [text, wanted] : std::map<std::string, std::string>{ { "relay.example.org", "relay.example.org:1235" }, { " relay.example.org ", "relay.example.org:1235" },
+				 { "relay.example.org:", "relay.example.org:1235" }, { "relay.example.org:99999", "relay.example.org:1235" }, { "1.2.3.4:77", "1.2.3.4:77" }, { "", "" } })
+			ports &= WithPort(text, Relay::DEFAULT_PORT) == wanted;
+		for (const auto& [text, wanted] : std::map<std::string, int>{ { "LocalHost:1235", 1 }, { "127.0.0.1", 1 }, { "10.1.2.3:5", 2 }, { "172.16.0.1", 2 }, { "172.32.0.1", 0 },
+				 { "192.168.1.5:1235", 2 }, { "169.254.1.1", 2 }, { "8.8.8.8", 0 }, { "10.example.org", 0 }, { "relay.example.org", 0 }, { "", 0 } })
+			kinds &= LocalAddressKind(text) == wanted;
+		check(ports, "a relay's address without a port, or a wrong one: 1235");
+		check(kinds, "a relay's address only this computer or its network reaches: known as that");
+	}
+
+	// the game list's names: known a little later, the menu never waits; a relay game's line is none
+	{
+		uint32_t ip = 0;
+		uint16_t port = 0;
+		uint64_t longest = 0;
+		const uint64_t from = SDL_GetTicks();
+		auto ask = [&](const char* name) {
+			const uint64_t t = SDL_GetTicks();
+			const bool known = EnetRaw::resolveSoon(name, 1234, ip, port);
+			longest = std::max(longest, SDL_GetTicks() - t);
+			return known;
+		};
+		const bool numeric = ask("127.0.0.1:77") && port == 77;
+		const bool first = ask("localhost");
+		bool known = false, unknown = false;
+		while (!known && SDL_GetTicks() - from < 20000) {
+			unknown |= ask("relay.invalid");
+			known = ask("localhost:78");
+			SDL_Delay(2);
+		}
+		check(numeric && !first && known && port == 78 && EnetRaw::addressText(ip, port) == "127.0.0.1:78" && !unknown
+				&& !ask("127.0.0.1:1235/testgame/00ff") && !ask("localhost/testgame") && longest < 100,
+			"the game list's names: looked up while the menu goes on (it waits " + std::to_string(longest) + " ms at most)");
+	}
+
 	// a guest's or spectator's connection: names looked up while the menu goes on; one that isn't
 	// found said as that, one that is connects, the other names or not
 	{
@@ -645,6 +683,9 @@ void Test_HostileRelay()
 			server.lockNet->host = true;
 			server.allowSpectators = true;
 			server.spectatorMode = 1;
+			NetLocalBuffer b1, b2;
+			NetLocalLink toScreen(&b1, &b2), screen(&b2, &b1);
+			server.clientLinks.push_back(&toScreen);
 			server.relayHostStart();
 			const auto say = [](ENetPeer* peer, const std::string& p) {
 				enet_peer_send(peer, 0, enet_packet_create(p.data(), p.size(), ENET_PACKET_FLAG_RELIABLE));
@@ -683,6 +724,12 @@ void Test_HostileRelay()
 					last = Relay::GetU32(l->receive().data, 2);
 			check(server.relayInfo().spectators == 7 && kept == 1 && last == 4999,
 				"5000 packets at once from a relay that took the game: " + std::to_string(kept) + " kept for the game, the last keep-alive");
+			int told = 0;
+			while (screen.available())
+				if (screen.receive().data.find("on this computer only") != std::string::npos)
+					told++;
+			check(told == 1, "a host whose relay is on 127.0.0.1: told that spectators elsewhere can't watch");
+			server.clientLinks.clear();
 			const uint64_t leaves = SDL_GetTicks();
 			server.relayHostEnd();
 			const uint64_t took = SDL_GetTicks() - leaves;
