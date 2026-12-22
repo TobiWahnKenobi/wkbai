@@ -1967,6 +1967,17 @@ void Client::sendEnvironmentDebug(const std::string& name, float value)
 	serverLink->send(msg);
 }
 
+void Client::sendEnvironmentDebugAt(const std::string& name, const Vector3& at)
+{
+	NetPacketWriter msg{ NETSRVMSG_ENVIRONMENT_DEBUG };
+	msg.writeFloat(0.0f);
+	msg.writeStringZ(name);
+	msg.writeFloat(at.x);
+	msg.writeFloat(at.y);
+	msg.writeFloat(at.z);
+	serverLink->send(msg);
+}
+
 void Client::sendPutUnitIntoNewFormation(ClientGameObject* obj)
 {
 	NetPacketWriter msg{ NETSRVMSG_PUT_UNIT_INTO_NEW_FORMATION };

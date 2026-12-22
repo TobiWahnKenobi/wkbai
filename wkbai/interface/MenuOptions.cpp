@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <cmath>
 #include <tuple>
+#include <memory>
+#include <SDL3/SDL_timer.h>
 
 namespace {
 	MenuOption toggle(std::string id, std::string page, std::string label, bool& value)
@@ -595,6 +597,59 @@ namespace {
 		}
 		list.push_back(slider("musicVolume", "sound", "Music volume", rs.musicVolume, 0.0f, 1.0f, "%.0f%%"));
 		list.push_back(slider("effectsVolume", "sound", "Effects volume", rs.effectsVolume, 0.0f, 1.0f, "%.0f%%"));
+		{
+			// the output (SoundPlayer.cpp followOutput): the system's default, followed when it
+			// changes (headphones plugged in), or one of the outputs there are, kept while it is
+			// there (back on the default when it goes). The list asked for again every 2 s while
+			// the page shows (a device plugged in appears), the one set kept in it while it is gone
+			struct Outputs {
+				std::vector<std::string> names; // "" first: the default
+				uint64_t at = 0;
+			};
+			auto outputs = std::make_shared<Outputs>();
+			auto current = [outputs]() -> const std::vector<std::string>& {
+				const uint64_t now = SDL_GetTicks();
+				if (outputs->names.empty() || now - outputs->at > 2000) {
+					outputs->at = now;
+					outputs->names = { std::string() };
+					for (auto& n : SoundPlayer::getSoundPlayer()->outputDevices())
+						outputs->names.push_back(n);
+					const std::string set = g_settings.value("soundDevice", std::string());
+					if (!set.empty() && std::find(outputs->names.begin(), outputs->names.end(), set) == outputs->names.end())
+						outputs->names.push_back(set);
+				}
+				return outputs->names;
+			};
+			MenuOption o;
+			o.id = "soundDevice"; o.page = "sound"; o.label = "Output";
+			o.type = MenuOption::CHOICE;
+			o.getChoices = [current]() {
+				std::vector<std::string> labels;
+				const auto there = SoundPlayer::getSoundPlayer()->outputDevices();
+				for (const std::string& n : current()) {
+					if (n.empty()) {
+						labels.push_back("System default");
+						continue;
+					}
+					std::string l = n.rfind("OpenAL Soft on ", 0) == 0 ? n.substr(15) : n;
+					if (std::find(there.begin(), there.end(), n) == there.end())
+						l += " (not connected)";
+					labels.push_back(l);
+				}
+				return labels;
+			};
+			o.get = [current]() {
+				const auto& names = current();
+				const auto it = std::find(names.begin(), names.end(), g_settings.value("soundDevice", std::string()));
+				return it == names.end() ? 0.0f : (float)(it - names.begin());
+			};
+			o.set = [current](float v) {
+				const auto& names = current();
+				const int i = std::clamp((int)v, 0, (int)names.size() - 1);
+				g_settings["soundDevice"] = names[i];
+			};
+			list.push_back(o);
+		}
 		// the original's 3D Sound: off, the sounds of the world play without direction (louder
 		// nearer, as before)
 		settingToggle("sound3D", "sound", "3D Sound", true);
@@ -603,6 +658,35 @@ namespace {
 		// distance taking the highs away, for the world's sounds only
 		settingToggle("soundHRTF", "sound", "Headphone 3D sound (HRTF)", false);
 		settingToggle("soundReverb", "sound", "Reverb", false);
+
+		// Ambience (wkbai's own, interface/AmbientAudio.cpp): its volume, and each of its sounds on
+		// or off on its own (a quieter world for those who like it so); greyed out at volume 0
+		list.push_back(slider("ambienceVolume", "ambience", "Ambience volume", rs.ambienceVolume, 0.0f, 1.0f, "%.0f%%"));
+		// beside each switch its own volume (key + "Volume", 0..200 %, 100 % by default: times the
+		// ambience volume; AmbientAudio.cpp AmbienceVolume), greyed out with the switch off
+		auto ambienceToggle = [&](const char* key, const char* label) {
+			settingToggle(key, "ambience", label, true);
+			list.back().enabled = []() { return g_renderSettings.ambienceVolume > 0.0f; };
+			const std::string k = key, vk = k + "Volume";
+			list.back().beside = vk;
+			MenuOption o;
+			o.id = vk; o.page = "ambience"; o.label = std::string(label) + " volume";
+			o.type = MenuOption::SLIDER;
+			o.min = 0.0f; o.max = 2.0f; o.format = "%.0f%%";
+			o.inRow = true;
+			o.get = [vk]() { return std::clamp(g_settings.value(vk, 1.0f), 0.0f, 2.0f); };
+			o.set = [vk](float v) { g_settings[vk] = std::clamp(v, 0.0f, 2.0f); };
+			o.enabled = [k]() { return g_renderSettings.ambienceVolume > 0.0f && g_settings.value(k, true); };
+			list.push_back(o);
+		};
+		ambienceToggle("ambienceWind", "Wind");
+		ambienceToggle("ambienceThunder", "Thunder");
+		ambienceToggle("ambienceWaterfalls", "Waterfalls");
+		ambienceToggle("ambienceWater", "Sea, lakes and rivers");
+		ambienceToggle("ambienceRain", "Rain");
+		ambienceToggle("ambienceWildlife", "Birds and insects");
+		ambienceToggle("ambienceFire", "Wildfires");
+		ambienceToggle("ambienceSettlements", "Buildings and villages");
 
 		// System
 		{
@@ -815,7 +899,8 @@ const std::vector<MenuPage>& GetMenuPages()
 		{ "mouse", "Mouse", "Controls" },
 		{ "camera", "Camera", "Controls" },
 		{ "interface", "Interface", "" },
-		{ "sound", "Sound", "" },
+		{ "sound", "General", "Sound" },
+		{ "ambience", "Ambience", "Sound" },
 		{ "system", "System", "" },
 		{ "online", "Online", "" },
 		{ "agent", "Agent control", "" },

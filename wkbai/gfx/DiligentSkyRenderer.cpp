@@ -903,6 +903,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float SIGMA = 0.045;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
+	float flashLit = 0; // (how much of the light a lightning flash's is)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
 	// erosion (which only takes density away: it finds every cloud the full step would), until it
 	// finds cloud, then a step back and the full steps from there; six empty full steps in a row
@@ -1118,7 +1119,26 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			shade *= lerp(1, lerp(0.74, 1.2, smoothstep(0.1, 0.9, bulge)), puffy)
 				* lerp(1, lerp(0.95, 1.14, saturate(dens / (1.6 * max(cWeather.z, 0.1)))), puffy * (1 - saturate(cWeather.y * 2)));
 		}
-		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
+		// (a flash's light: from the lightning's channel, which rises from where the bolt comes out
+		// through half of the tower as it stands, weaker higher up. It comes to a point through the
+		// cloud between: two samples towards the channel, their absorption a tenth of the sunlight's
+		// (most of it is scattered on, not lost), so the billows before it stand out dark against
+		// the glow behind them. The creases, the thinnest cloud over the light, let more of it out
+		// than the billows' crests. Only while a flash is lit: no cost in any other sky)
+		float3 flash = 0;
+		[branch] if (CloudFlash.w > 0) {
+			const float rise = CloudStorm.x > 0 ? 0.5 * CloudStorm.w * StormStage().x : 0;
+			const float up = clamp(p.y - CloudFlash.y, 0, rise);
+			const float3 way = CloudFlash.xyz + float3(0, up, 0) - p;
+			const float far = length(way);
+			const float reach = min(far, 160);
+			const float3 along = way / max(far, 1);
+			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
+				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
+			CloudAt(p.xz); // (the samples moved it)
+			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (6 * exp(-far / 240) + 45 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
+				* (0.12 + 0.88 * exp(-SIGMA * 0.1 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
+		}
 		// the light scattered many times inside: at dawn and dusk mostly the sky's grey-blue, not the
 		// sun's orange (it had carried the sun's tint into the shaded side and the inside: a whole
 		// cumulus one salmon colour, the lit rim and the shade alike, the user's play test 18, L6:
@@ -1161,6 +1181,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
+		flashLit += T * (1 - dT) * flash.b;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
 		// ray meets it; forward-scattered light gets further in than the single scattering's: a
 		// quarter of the absorption)
@@ -1219,8 +1240,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
+	// (where a flash lights the cloud from inside it may go well over that: held at 0.82, and dimmed
+	// by the rain's air, the brightest cloud of a night's strike was a middle grey)
+	const float over = 0.32 + 2.2 * CloudFlash.w * saturate(flashLit);
 	if (lum > 0.5)
-		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / 0.32)) / lum;
+		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / over)) / lum;
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
 	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's

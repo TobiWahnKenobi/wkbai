@@ -2991,9 +2991,11 @@ void DiligentEnhancedSceneRenderer::render()
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
 		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
-		shadows.cloudFlashOverride = g_environment.lightningFlash;
+		shadows.cloudFlashOverride = g_environment.lightningFlash * (0.45f - 0.25f * g_environment.sun.daylight); // (a glow round the bolt, stronger at night: at full strength the clouds went white and hid it)
 		shadows.cloudFlash[0] = g_environment.lightningPos.x;
-		shadows.cloudFlash[1] = shadows.cloudPreset.base + std::min(shadows.cloudPreset.thickness * 0.35f, 150.0f); // in the low deck
+		// (a strike's light low in the cloud, where its bolt comes out (EnvironmentView.cpp's bolt:
+		// from 25 above the base): the base lit round it from inside, brightest there)
+		shadows.cloudFlash[1] = shadows.cloudPreset.base + 30.0f;
 		shadows.cloudFlash[2] = g_environment.lightningPos.z;
 	}
 	else {

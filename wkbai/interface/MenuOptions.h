@@ -32,6 +32,8 @@ struct MenuOption {
 	bool secret = false;                        // TEXT: shown as stars (a key, a password)
 	std::function<bool()> enabled;             // optional: greyed out when false
 	bool needsRestart = false;                 // takes effect after restarting wkbre2
+	std::string beside;                         // TOGGLE: a slider's id, drawn to its right in its row
+	bool inRow = false;                         // drawn in another option's row (beside), not its own
 };
 
 // group: the tab the page sits under (a row of tabs of its own: the graphics pages); empty: a

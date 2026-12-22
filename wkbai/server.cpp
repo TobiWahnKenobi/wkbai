@@ -6088,10 +6088,22 @@ void Server::handlePacket(int clientIndex, const std::string& data)
 				// the environment's debug panel (F9): the host's only
 				const float value = br.readFloat();
 				const std::string name = br.readStringZ();
+				// (a place after the name: the F2 debugger's tools at a point of the map, debugAt)
+				const bool hasPlace = br.end && br.end - br.pnt >= 12;
+				Vector3 place;
+				if (hasPlace) {
+					place.x = br.readFloat();
+					place.y = br.readFloat();
+					place.z = br.readFloat();
+				}
 				// (with cheat mode only; test runs' benchmarks use the panel's messages too, and a
 				// replay plays the recorded ones, also those of a recording from before the setting)
-				if (clientIndex == 0 && getLevel() && (cheatMode || BenchmarkEnabled() || replay))
-					environment.debugSet(*this, name, value);
+				if (clientIndex == 0 && getLevel() && (cheatMode || BenchmarkEnabled() || replay)) {
+					if (hasPlace)
+						environment.debugAt(*this, name, place);
+					else
+						environment.debugSet(*this, name, value);
+				}
 				break;
 			}
 			case NETSRVMSG_PAUSE: {

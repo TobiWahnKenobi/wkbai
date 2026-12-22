@@ -4,6 +4,7 @@
 
 #include "WavDocument.h"
 #include <cassert>
+#include <cstring>
 #include "file.h"
 #include "util/BinaryReader.h"
 
@@ -25,10 +26,21 @@ void WavDocument::read(BinaryReader& file)
 	avgBytesPerSec = file.readUint32();
 	blockAlign = file.readUint16();
 	pcmBitsPerSample = file.readUint16();
-	file.seek(fmtSize - 0x10);
+	file.seek(fmtSize - 0x10 + (fmtSize & 1));
+	// the chunks before the samples skipped (a LIST of tags, a fact, a cue: other tools' files)
 	uint32_t dataTag = file.readUint32();
-	assert(dataTag == 'atad');
 	uint32_t dataSize = file.readUint32();
+	while (dataTag != 'atad' && !file.over) {
+		file.seek(dataSize + (dataSize & 1));
+		dataTag = file.readUint32();
+		dataSize = file.readUint32();
+	}
+	if (dataTag != 'atad' || file.over) { // (no samples: an empty sound)
+		data.resize(0);
+		return;
+	}
+	if (file.end && dataSize > (size_t)(file.end - file.pnt))
+		dataSize = (uint32_t)(file.end - file.pnt);
 	data.resize(dataSize);
 	//file.read(data.data(), dataSize);
 	memcpy(data.data(), file.pnt, dataSize);
@@ -52,22 +64,39 @@ void WavDocument::read(BinaryReader& file)
 //	file->write(data.data(), data.size());
 //}
 
-float WavSampleReader::nextSample()
+static float SampleAt(const WavDocument* wav, const uint8_t* p)
 {
 	float fs = 0.0f;
-	switch (_wav->formatTag) {
+	switch (wav->formatTag) {
 	case 1:
-		if (_wav->pcmBitsPerSample == 8)
-			fs = *(uint8_t*)_pnt / 128.0f - 1.0f;
-		else if (_wav->pcmBitsPerSample == 16)
-			fs = *(int16_t*)_pnt / 32768.0f;
+		if (wav->pcmBitsPerSample == 8)
+			fs = *(const uint8_t*)p / 128.0f - 1.0f;
+		else if (wav->pcmBitsPerSample == 16) {
+			int16_t v; memcpy(&v, p, 2);
+			fs = v / 32768.0f;
+		}
 		break;
 	case 3:
-		if (_wav->pcmBitsPerSample == 32)
-			fs = *(float*)_pnt;
+		if (wav->pcmBitsPerSample == 32) {
+			float v; memcpy(&v, p, 4);
+			fs = v;
+		}
 	}
+	return fs;
+}
+
+float WavSampleReader::nextSample()
+{
+	const float fs = SampleAt(_wav, _pnt);
 	_pnt += _wav->blockAlign;
 	return fs;
+}
+
+float WavSampleReader::secondChannel()
+{
+	if (_wav->numChannels < 2 || _pnt - _wav->data.data() < (ptrdiff_t)_wav->blockAlign)
+		return 0.0f;
+	return SampleAt(_wav, _pnt - _wav->blockAlign + _wav->pcmBitsPerSample / 8);
 }
 
 bool WavSampleReader::available()
