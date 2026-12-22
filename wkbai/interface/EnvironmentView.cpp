@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include <functional>
 #include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
@@ -57,10 +58,28 @@ namespace {
 		}
 		return out;
 	}
+	// the thunderstorm's cloud base (DiligentClouds.cpp's g_cloudPresets), absolute height
+	constexpr float STORM_CLOUD_BASE = 170.0f;
+
 	float Hash(uint32_t n) {
 		n = (n << 13) ^ n;
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
 		return (float)(n & 0x7fffffffu) / (float)0x7fffffff;
+	}
+	// A strike's light over its time (seconds, 0 to 1): one to three return strokes down the same
+	// channel, each there at once and gone again in a twentieth of a second, the channel glowing on
+	// between them, the last one's fading slowest. From the strike's seed: no two flicker alike.
+	// (never more than three flashes within a second: more can harm people sensitive to flicker)
+	float StrikeLight(uint32_t seed, float t) {
+		const int strokes = 1 + std::min(2, (int)(Hash(seed + 101u) * 3.6f)); // (mostly two or three)
+		float light = 0.0f, at = 0.0f;
+		for (int i = 0; i < strokes && t >= at; i++) {
+			const float power = i == 0 ? 1.0f : 0.45f + 0.5f * Hash(seed + 110u + i);
+			const float s = t - at;
+			light = std::max(light, power * (0.7f * std::exp(-s / (i == strokes - 1 ? 0.12f : 0.05f)) + 0.3f * std::exp(-s / 0.17f)));
+			at += 0.07f + 0.12f * Hash(seed + 120u + i);
+		}
+		return light > 0.03f ? light : 0.0f;
 	}
 }
 
@@ -314,6 +333,15 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
 	v.sun = ComputeSun(v.dayFraction, v.yearFraction, es.seasons, v.cloudCover, moonAge, es.latitude);
+	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
+	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
+	{
+		const float flash = std::max(v.lightningFlash, 0.5f * v.cloudGlow) * (1.0f - v.sun.daylight);
+		const float blue[3] = { 0.30f, 0.36f, 0.50f };
+		for (int c = 0; c < 3; c++)
+			v.sun.ambient[c] += blue[c] * flash;
+		v.sun.skyLightScale += 0.8f * flash;
+	}
 	// the sun's frame: the compass of the minimap (north up: +z, east to the right: +x), so the sun
 	// rises in the east, stands in the south at noon and sets in the west, at 47 degrees north
 	// as in central Europe (ComputeSun: north-east to south-east by the season). It had followed
@@ -385,16 +413,44 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		g_boltSeed = st.lightningCount * 7919u;
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
-	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
+	v.lightningFlash = g_flashStart && since < 1.2f ? StrikeLight(g_boltSeed, since) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
-	// tests (environment variable WKB_TEST_LIGHTNING): a bolt held 40 m in front of the camera
-	static const bool testBolt = getenv("WKB_TEST_LIGHTNING") != nullptr;
+	// Between the strikes the thunderclouds light up from inside, without a bolt (most of a storm's
+	// lightning never reaches the ground): every 3 to 11 seconds somewhere in the clouds around,
+	// mostly where the player looks. The look only: no strike, nothing the simulation knows of
+	{
+		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
+		static uint32_t glowSeed = 1;
+		const float t = SDL_GetTicks() / 1000.0f;
+		if (v.active && v.weather == WEATHER_THUNDERSTORM && t >= glowNext) {
+			glowSeed = glowSeed * 2654435761u + 77u;
+			const float looking = std::atan2(client->camera.direction.z, client->camera.direction.x);
+			const float a = looking + (Hash(glowSeed) - 0.5f) * (Hash(glowSeed + 1u) < 0.7f ? 2.0f : 6.2831853f);
+			const float d = 250.0f + 1500.0f * Hash(glowSeed + 2u);
+			v.cloudGlowPos = client->camera.position + Vector3(std::cos(a), 0.0f, std::sin(a)) * d;
+			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
+			glowStart = t;
+			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+		}
+		const float age = t - glowStart;
+		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
+	}
+	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance,flash", each optional): a bolt
+	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35);
+	// a fourth value 1: a flash inside the cloud there instead, no bolt
+	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
-		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * 75.0f;
+		unsigned seed = 12345;
+		float distance = 75.0f, flash = 0.35f;
+		int inside = 0;
+		sscanf(testBolt, "%u,%f,%f,%d", &seed, &distance, &flash, &inside);
+		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
-		v.lightningFlash = 0.35f;
-		g_boltSeed = 12345;
+		v.lightningFlash = inside ? 0.0f : flash;
+		v.cloudGlow = inside ? flash : 0.0f;
+		v.cloudGlowPos = v.lightningPos;
+		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
 	// Physical sky model by the true sun: the day's grade until it reaches the horizon, the night's
@@ -403,8 +459,12 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	const bool physicalSky = g_renderSettings.skyModel >= 1 && g_renderSettings.sky && g_renderSettings.dynamicClouds >= 3;
 	const float gradeT = std::clamp((v.sun.sunTrue.y + 0.14f) / 0.16f, 0.0f, 1.0f);
 	const float gradeLight = physicalSky ? gradeT * gradeT * (3.0f - 2.0f * gradeT) : v.sun.daylight;
-	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 1.2f * v.lightningFlash);
+	// (a flash lights up the night; by day only a little, the bolt itself stands out. One inside the
+	// clouds lights the land a little over half as much)
+	v.flashLight = (1.2f - 1.0f * gradeLight) * std::max(v.lightningFlash, 0.6f * v.cloudGlow);
+	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + v.flashLight);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
+	v.saturation += (0.9f - v.saturation) * std::clamp(v.flashLight / 1.2f, 0.0f, 1.0f) * (1.0f - gradeLight); // (the night's grey grade gives way: a flash is blue)
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
 	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
@@ -938,19 +998,113 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 	}
 	if (bolt) {
-		// a jagged bolt from the clouds to the strike, a little wider near the top
-		const uint32_t colour = (uint32_t)(255 * std::min(1.0f, v.lightningFlash * 1.5f)) << 24 | 0xE8EEFF;
-		Vector3 prev = v.lightningPos + Vector3((Hash(g_boltSeed) - 0.5f) * 30.0f, 90.0f, (Hash(g_boltSeed + 1) - 0.5f) * 30.0f);
-		for (int s = 1; s <= 14; s++) {
-			const float f = s / 14.0f;
-			Vector3 next = prev + (v.lightningPos - prev) * (1.0f / (15 - s));
-			if (s < 14)
-				next += Vector3((Hash(g_boltSeed + s * 2) - 0.5f) * 14.0f, 0.0f, (Hash(g_boltSeed + s * 2 + 1) - 0.5f) * 14.0f);
-			Vector3 across = (next - prev).cross(camera.direction);
-			across = across.sqlen3() > 1e-8f ? across.normal() * (1.3f - 0.8f * f) : camside * 0.8f;
-			quad(next + across, next - across, prev - across, prev + across, colour);
-			prev = next;
-		}
+		// A jagged bolt from inside the storm's cloud base (DiligentClouds' thunderstorm preset: its
+		// base at 170, absolute) to the strike: its path by midpoint displacement (each half's
+		// middle moved aside by a share of its length: big bends and small kinks), its light by the
+		// bolt's own shader (BeginBolt). Most strikes fork: a few branches off the channel, reaching
+		// down and out and ending in the air, thinner and fainter, some forking again. All from the
+		// strike's seed, so a bolt keeps its shape while it flickers.
+		// (at nearly full strength through the flicker's dips, until the flash fades)
+		const float flash = std::min(1.0f, v.lightningFlash * 3.0f);
+		batch->flush();
+		gfx->BeginBolt();
+		const Vector3 ground = v.lightningPos;
+		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
+		// (beyond the camera's far plane it was cut away, thunder without a bolt: drawn nearer and as
+		// much smaller, just inside it, the same on the screen; what stands nearer still hides it)
+		const float reach = std::max((ground - camera.position).len3(), (Vector3(ground.x, top, ground.z) - camera.position).len3()) + 60.0f;
+		const float nearer = camera.orthoMode ? 1.0f : std::min(1.0f, camera.farDist * 0.95f / reach);
+		uint32_t next = g_boltSeed * 2654435761u + 17u;
+		auto rnd = [&]() { return Hash(next++); };
+		std::function<void(std::vector<Vector3>&, const Vector3&, const Vector3&, float)> jag;
+		jag = [&](std::vector<Vector3>& pts, const Vector3& a, const Vector3& b, float disp) {
+			if ((b - a).sqlen3() < 10.0f) { // (3 m steps)
+				pts.push_back(b);
+				return;
+			}
+			const Vector3 m = (a + b) * 0.5f + Vector3((rnd() - 0.5f) * disp, (rnd() - 0.5f) * disp * 0.3f, (rnd() - 0.5f) * disp);
+			jag(pts, a, m, disp * 0.55f);
+			jag(pts, m, b, disp * 0.55f);
+		};
+		// A path as ribbons facing the camera, each joint's sides shared by the steps either side of
+		// it (no notches or overlaps at the kinks): the glow, wide, along the smoothed path (along the
+		// kinks it would fold over itself, in bright bars), then the core with its sheath. Never
+		// thinner than about two pixels, so a far strike is as bright. fadeIn: the share of the path
+		// from its start over which it comes out of the cloud.
+		auto draw = [&](const std::vector<Vector3>& pts, float w0, float w1, float alpha, float fadeIn) {
+			const int n = (int)pts.size();
+			if (n < 2)
+				return;
+			auto ribbon = [&](const std::vector<Vector3>& line, float scale, float kind) {
+				std::vector<Vector3> side(n);
+				std::vector<uint32_t> colour(n);
+				for (int i = 0; i < n; i++) {
+					const float f = (float)i / (float)(n - 1);
+					const Vector3 view = line[i] - camera.position;
+					const Vector3 c = (line[std::min(i + 1, n - 1)] - line[std::max(i - 1, 0)]).cross(view);
+					const float w = std::max(w0 + (w1 - w0) * f, view.len3() * 0.0013f) * scale;
+					side[i] = (c.sqlen3() > 1e-8f ? c.normal() : camside) * w;
+					const float in = fadeIn > 0.0f ? std::min(1.0f, f / fadeIn) : 1.0f;
+					colour[i] = (uint32_t)(255 * std::clamp(flash * alpha * in, 0.0f, 1.0f)) << 24 | 0xFFFFFF;
+				}
+				for (int i = 1; i < n; i++)
+					for (const float sgn : { 1.0f, -1.0f }) {
+						batchVertex* verts; uint16_t* indices; uint32_t first;
+						batch->next(4, 6, &verts, &indices, &first);
+						Vector3 at[4] = { line[i - 1], line[i - 1] + side[i - 1] * sgn, line[i] + side[i] * sgn, line[i] };
+						for (Vector3& p : at)
+							p = camera.position + (p - camera.position) * nearer;
+						for (int k = 0; k < 4; k++) {
+							verts[k].x = at[k].x; verts[k].y = at[k].y; verts[k].z = at[k].z;
+							verts[k].color = colour[k < 2 ? i - 1 : i];
+							verts[k].u = k == 1 || k == 2 ? 1.0f : 0.0f; verts[k].v = kind;
+						}
+						const uint16_t order[6] = { 0, 1, 2, 0, 2, 3 };
+						for (int k = 0; k < 6; k++)
+							indices[k] = (uint16_t)(first + order[k]);
+					}
+			};
+			std::vector<Vector3> smooth(n);
+			for (int i = 0; i < n; i++) {
+				const int r = std::min({ 8, i, n - 1 - i }); // (its ends kept)
+				Vector3 sum(0, 0, 0);
+				for (int k = i - r; k <= i + r; k++)
+					sum += pts[k];
+				smooth[i] = sum * (1.0f / (float)(2 * r + 1));
+			}
+			ribbon(smooth, 14.0f, 1.0f);
+			ribbon(pts, 3.5f, 0.0f);
+		};
+		int startDepth = 0;
+		std::function<void(const Vector3&, const Vector3&, float, float, float, int)> channel;
+		channel = [&](const Vector3& a, const Vector3& b, float w0, float w1, float alpha, int depth) {
+			const float length = (b - a).len3();
+			std::vector<Vector3> pts{ a };
+			jag(pts, a, b, length * (depth == 0 ? 0.3f : 0.4f));
+			draw(pts, w0, w1, alpha, depth == startDepth ? 0.22f : 0.0f);
+			// branches: from the upper three quarters, more often higher up (none where
+			// the channel still comes out of the cloud: they hung in the air, brighter than it)
+			if (depth >= 2)
+				return;
+			for (size_t i = 1; i + 2 < pts.size(); i++) {
+				const float f = (float)i / (float)pts.size();
+				if (f > 0.75f || rnd() > (depth == 0 ? 0.075f : 0.035f) * (1.3f - f) || (depth == 0 && f < 0.12f))
+					continue;
+				const float len = length * (1.0f - f) * (0.25f + 0.4f * rnd()) * (depth == 0 ? 1.0f : 0.6f);
+				const float ang = rnd() * 6.2831853f;
+				// down and out: between about 30 and 60 degrees from straight down
+				const Vector3 dir = (Vector3(0, -1, 0) + Vector3(std::cos(ang), 0.0f, std::sin(ang)) * (0.6f + 1.1f * rnd())).normal();
+				const float w = w0 + (w1 - w0) * f;
+				channel(pts[i], pts[i] + dir * len, w * 0.7f, 0.35f, alpha * 0.8f, depth + 1);
+			}
+		};
+		// (one strike in four doesn't fork: it starts as deep as branches go)
+		const bool forks = rnd() > 0.25f;
+		const Vector3 start(ground.x + (rnd() - 0.5f) * 40.0f, top, ground.z + (rnd() - 0.5f) * 40.0f);
+		startDepth = forks ? 0 : 2;
+		channel(start, ground, 1.1f, 0.7f, 1.0f, startDepth);
+		batch->flush();
+		gfx->BeginParticles();
 	}
 	batch->flush();
 }
@@ -1257,6 +1411,12 @@ void AddNightLights(Client* client, const Vector3& camera, const Vector3& target
 {
 	const EnvironmentView& v = g_environment;
 	const float dark = 1.0f - v.sun.daylight;
+	// a lightning strike lights the land around it from its channel, blue-white, at night far
+	// more than by day; before every fire and window (the list's nearest first)
+	if (v.active && v.lightningFlash > 0.0f) {
+		const float s = v.lightningFlash * (0.5f + 5.5f * dark);
+		list.push_back({ 0.0f, { v.lightningPos.x, v.lightningPos.y + 90.0f, v.lightningPos.z, 900.0f, 0.72f * s, 0.85f * s, 1.15f * s } });
+	}
 	if (!v.active || dark < 0.05f)
 		return;
 	// The lit buildings (not walls, palisades, gates, towers, farms or foundations), gathered from

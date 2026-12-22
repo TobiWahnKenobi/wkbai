@@ -345,6 +345,34 @@ float4 PS_Soft(VS_OUTPUT input) : SV_Target
 	}
 	return c;
 }
+
+// A lightning bolt (BeginBolt), its light added to the scene: a white core with a steep blue-white
+// sheath (v 0), and a wide faint blue glow (v 1). With the HDR pipeline's float target (HdrLook
+// 2 and 3) the core many times white, for the bloom and an HDR screen; else white is the most.
+float4 PS_Bolt(VS_OUTPUT input) : SV_Target
+{
+	const float x = saturate(abs(input.Texcoord.x)), edge = 1 - x;
+	const bool hdr = HdrLook > 1.5;
+	float3 c;
+	if (input.Texcoord.y < 0.5) {
+		const float core = 1 - smoothstep(0.08, 0.24, x);
+		const float sheath = exp(-x * 4) * edge;
+		c = core * (hdr ? 8.0 : 1.5) + float3(0.55, 0.75, 1.0) * sheath;
+	}
+	else
+		c = float3(0.35, 0.45, 1.0) * (exp(-x * 3) * edge * edge * (hdr ? 0.5 : 0.35));
+	return float4(c, input.Color.a);
+}
+float4 PS_BoltSoft(VS_OUTPUT input) : SV_Target
+{
+	float4 c = PS_Bolt(input);
+	if (Soft.w != 0) {
+		float d = softDepth.Load(int3(input.Pos.xy, 0));
+		float z = Soft.y / (d - Soft.x);
+		c.a *= saturate((z - input.Pos.w) * Soft.z);
+	}
+	return c;
+}
 )---";
 
 // The projected decals (DiligentGfx::DrawProjectedDecals): a box per decal (its far faces), each
@@ -814,7 +842,7 @@ struct DiligentRenderer : DiligentGfx
 {
 	// Pipeline state selected by the IRenderer calls
 	enum VSKind : uint8_t { VS_PLAIN, VS_FOG };
-	enum PSKind : uint8_t { PS_PLAIN, PS_ALPHATEST, PS_MAP, PS_LAKE, PS_SOFT };
+	enum PSKind : uint8_t { PS_PLAIN, PS_ALPHATEST, PS_MAP, PS_LAKE, PS_SOFT, PS_BOLT, PS_BOLT_SOFT, PS_COUNT };
 	enum DepthKind : uint8_t { DEPTH_DEFAULT, DEPTH_ON, DEPTH_OFF, DEPTH_TESTONLY };
 	enum TopologyKind : uint8_t { TOPO_TRIANGLES, TOPO_LINES };
 	struct State {
@@ -825,11 +853,12 @@ struct DiligentRenderer : DiligentGfx
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
 		bool floatTarget = false; // (the HDR pipeline's scene target, sceneFormat; else the back buffer's)
-		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9); }
+		bool additive = false; // (BeginBolt; its ribbons seen from both sides)
+		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9) | (additive << 12); }
 	};
 
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
-	RefCntAutoPtr<IShader> vertexShaders[2], pixelShaders[5];
+	RefCntAutoPtr<IShader> vertexShaders[2], pixelShaders[PS_COUNT];
 	// the soft particles' (PS_SOFT: the depth pre-pass's depth, SoftBuffer) and the projected
 	// decals' resources (DrawProjectedDecals; made at the first use); the camera of the frame's
 	// pre-pass (FinishLightingPrepass), for both
@@ -1069,7 +1098,7 @@ struct DiligentRenderer : DiligentGfx
 
 		// Like D3D11's default rasterizer state (cull back faces), except that the D3D11
 		// renderer's scissor state also disables culling.
-		gp.RasterizerDesc.CullMode = st.scissor ? CULL_MODE_NONE : CULL_MODE_BACK;
+		gp.RasterizerDesc.CullMode = st.scissor || st.additive ? CULL_MODE_NONE : CULL_MODE_BACK;
 		gp.RasterizerDesc.FrontCounterClockwise = False;
 		gp.RasterizerDesc.ScissorEnable = st.scissor;
 
@@ -1084,7 +1113,7 @@ struct DiligentRenderer : DiligentGfx
 		auto& rt = gp.BlendDesc.RenderTargets[0];
 		rt.BlendEnable = st.alphaBlend;
 		rt.SrcBlend = BLEND_FACTOR_SRC_ALPHA;
-		rt.DestBlend = BLEND_FACTOR_INV_SRC_ALPHA;
+		rt.DestBlend = st.additive ? BLEND_FACTOR_ONE : BLEND_FACTOR_INV_SRC_ALPHA;
 		rt.BlendOp = BLEND_OPERATION_ADD;
 		rt.SrcBlendAlpha = BLEND_FACTOR_SRC_ALPHA;
 		rt.DestBlendAlpha = BLEND_FACTOR_INV_SRC_ALPHA;
@@ -1103,7 +1132,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.pPS = pixelShaders[st.ps];
 		IPipelineResourceSignature* signatures[] = { signature, softSignature };
 		ci.ppResourceSignatures = signatures;
-		ci.ResourceSignaturesCount = st.ps == PS_SOFT ? 2 : 1;
+		ci.ResourceSignaturesCount = st.ps == PS_SOFT || st.ps == PS_BOLT_SOFT ? 2 : 1;
 
 		ShaderCache::CreateGraphicsPipeline(device, ci, &pso);
 		if (!pso)
@@ -1121,7 +1150,7 @@ struct DiligentRenderer : DiligentGfx
 		DiligentTexture* t = (DiligentTexture*)(currentTexture ? currentTexture : whiteTexture);
 		ensureResident(t);
 		ctx->CommitShaderResources(t->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		if (st.ps == PS_SOFT)
+		if (st.ps == PS_SOFT || st.ps == PS_BOLT_SOFT)
 			ctx->CommitShaderResources(softSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
@@ -1440,6 +1469,7 @@ struct DiligentRenderer : DiligentGfx
 			s.clockSeconds = clock;
 			const EnvironmentView& ev = g_environment;
 			const float daylight = ev.active ? ev.sun.daylight : 0.0f;
+			s.lightningFlash = ev.active ? std::min(1.0f, ev.lightningFlash * 3.0f) : 0.0f; // (as the bolt's own: DrawWeather)
 			if (g_renderSettings.heatShimmer && ev.active && ev.weather == WEATHER_HEATWAVE)
 				s.heatShimmer = std::clamp((ev.temperatureC - 24.0f) / 8.0f, 0.0f, 1.0f) * daylight;
 			// A rainbow wants drops in the air (rain falling, or just past: its memory fades over a
@@ -1982,6 +2012,8 @@ struct DiligentRenderer : DiligentGfx
 		pixelShaders[PS_MAP] = createShader(SHADER_TYPE_PIXEL, "PS_Map");
 		pixelShaders[PS_LAKE] = createShader(SHADER_TYPE_PIXEL, "PS_Lake");
 		pixelShaders[PS_SOFT] = createShader(SHADER_TYPE_PIXEL, "PS_Soft");
+		pixelShaders[PS_BOLT] = createShader(SHADER_TYPE_PIXEL, "PS_Bolt");
+		pixelShaders[PS_BOLT_SOFT] = createShader(SHADER_TYPE_PIXEL, "PS_BoltSoft");
 		{
 			// the soft particles' depth (the frame's lighting depth) and its constants
 			const PipelineResourceDesc softResources[] = {
@@ -2813,6 +2845,16 @@ struct DiligentRenderer : DiligentGfx
 		state.depth = DEPTH_TESTONLY;
 		state.ps = softParticles ? PS_SOFT : PS_PLAIN;
 		state.vs = fogEnabled ? VS_FOG : VS_PLAIN;
+		state.additive = false;
+	}
+
+	void BeginBolt() override
+	{
+		state.alphaBlend = true;
+		state.additive = true;
+		state.depth = DEPTH_TESTONLY;
+		state.ps = softParticles ? PS_BOLT_SOFT : PS_BOLT;
+		state.vs = VS_PLAIN;
 	}
 
 	void SetLineTopology() override { state.topology = TOPO_LINES; }

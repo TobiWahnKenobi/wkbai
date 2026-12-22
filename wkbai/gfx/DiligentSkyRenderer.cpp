@@ -391,7 +391,7 @@ float2 StormCellsHigh(float3 p, float h, float lod, float widen)
 	const float billow = s.g * 0.55 + s.b * 0.3 + s.a * 0.15 - 0.5, turret = s2.g * 0.6 + s2.b * 0.4 - 0.5;
 	// (the cell and its domes looked up aside by the billows, 300 units and more: bulges and overhangs up
 	// the sides, where a height for each place alone left smooth cliffs)
-	const float2 aside = (float2(s.g - s.b, s.b - s.a) * 620 + float2(s2.g - s2.b, s2.b - s2.a) * 270) * smoothstep(0.02, 0.25, h);
+	const float2 aside = (float2(s.g - s.b, s.b - s.a) * 620 + float2(s2.g - s2.b, s2.b - s2.a) * 270) * smoothstep(0.08, 0.5, h); // (little at the foot: there it tore the tower into loose scraps, which a lightning flash lit up like broken glass)
 	const float2 dp = p.xz + aside - CloudDrift();
 	const float n = StormCell(p.xz + aside, lod);
 	const float domes = cloudNoise.SampleLevel(cloudNoiseSampler, dp / 5200 + float2(0.27, 0.61), max(lod - 1, 0)).b;
@@ -587,7 +587,8 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	// and left smooth blobs without relief inside; and behind the dense puff the cut at the edge
 	// moved the surface hardly at all (2026-12-22). Less at the base (flat, no teeth hanging from
 	// it), in a sheet and where the cover is thin (there they tore loose flecks off); none at the light's steps, whose mean it is
-	const float billow = 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover); // (by its own height: a low flock's puffs too)
+	const float billow = 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover)
+		* lerp(1, smoothstep(0.1, 0.35, h), saturate(storm * 2) * 0.8); // (by its own height: a low flock's puffs too)
 	const float still = shape;
 	shape = saturate(shape + (detail || cCoarse ? billow * 0.46 : 0)) * profile;
 	float c = saturate(Remap(shape, 1 - cover, 1, 0, 1)) * cover;
@@ -922,6 +923,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float SIGMA = 0.045;
 	float thickAt = 0.75, coverAt = 0.5;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
+	float flashLit = 0; // (how much of the light a lightning flash's is)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
 	// erosion (which only takes density away: it finds every cloud the full step would), until it
@@ -1136,7 +1138,28 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			shade *= lerp(1, lerp(0.74, 1.2, smoothstep(0.1, 0.9, bulge)), puffy)
 				* lerp(1, lerp(0.95, 1.14, saturate(dens / (1.6 * max(cWeather.z, 0.1)))), puffy * (1 - saturate(cWeather.y * 2)));
 		}
-		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
+		// (a flash's light: from the lightning's channel, which rises from where the bolt comes out
+		// through half of the tower as it stands, weaker higher up. It comes to a point through the
+		// cloud between: two samples towards the channel, their absorption a tenth of the sunlight's
+		// (most of it is scattered on, not lost), so the billows before it stand out dark against
+		// the glow behind them. The creases, the thinnest cloud over the light, let more of it out
+		// than the billows' crests. Only while a flash is lit: no cost in any other sky)
+		float3 flash = 0;
+		[branch] if (CloudFlash.w > 0) {
+			const float rise = CloudStorm.x > 0 ? 0.5 * CloudStorm.w * StormStage().x : 0;
+			const float up = clamp(p.y - CloudFlash.y, 0, rise);
+			const float3 way = CloudFlash.xyz + float3(0, up, 0) - p;
+			const float far = length(way);
+			const float reach = min(far, 160);
+			const float3 along = way / max(far, 1);
+			cLight = true; // (without the sheets' mottling)
+			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
+				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
+			cLight = false;
+			CloudAt(p.xz); // (the samples moved it)
+			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (7 * exp(-far / 260) + 26 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
+				* (0.12 + 0.88 * exp(-SIGMA * 0.17 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
+		}
 		// the light scattered many times inside: at dawn and dusk mostly the sky's grey-blue, not the
 		// sun's orange (it had carried the sun's tint into the shaded side and the inside: a whole
 		// cumulus one salmon colour, the lit rim and the shade alike, the user's play test 18, L6:
@@ -1191,6 +1214,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
+		flashLit += T * (1 - dT) * flash.b;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
 		// ray meets it; forward-scattered light gets further in than the single scattering's: a
 		// quarter of the absorption)
@@ -1249,8 +1273,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
+	// (where a flash lights the cloud from inside it may go well over that: held at 0.82, and dimmed
+	// by the rain's air, the brightest cloud of a night's strike was a middle grey)
+	const float over = 0.32 + 2.2 * CloudFlash.w * saturate(flashLit);
 	if (lum > 0.5)
-		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / 0.32)) / lum;
+		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / over)) / lum;
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
 	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's
@@ -2191,6 +2218,14 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		// (linear lighting: tClouds in linear light, laid over the sky's in linear light)
 		colour = Unlin(Lin(colour) * cl.a + NoGreen(cl.rgb));
 		visible = cl.a;
+	}
+	// a lightning flash in the rain and the haze under its cloud: a wide soft light around where it
+	// is, less far off (the air below the lit cloud had stayed black at night)
+	if (CloudFlash.w > 0 && c > 0) {
+		const float3 there = CloudFlash.xyz - float3(0, 70, 0) - FogCamera.xyz;
+		const float away = length(there);
+		const float aside = 1 - dot(rd, there / max(away, 1));
+		colour += float3(0.50, 0.62, 1.0) * (CloudFlash.w * exp(-away / 2200) * (0.22 * exp(-aside * 9) + 0.10 * exp(-aside * 1.5)) * smoothstep(0, 0.10, rd.y)); // (none on the horizon: the sea and the land there are without it)
 	}
 	// at night the low sky goes into the fog's colour over its lowest 17 degrees or so, the stars
 	// with it (the haze near the horizon): the map edge's fog is that colour, and the mountains
@@ -3322,6 +3357,33 @@ void DiligentSkyRenderer::render()
 				env.fogTint[1] = st.y;
 				env.fogTint[2] = st.z;
 				env.fogTint[3] = 1.0f;
+			}
+			// a lightning flash in the haze and the rain: blue-white, most towards where it is, less
+			// far off; at night far more than by day (the air under a storm's lit cloud stayed black)
+			const bool inside = ev.cloudGlow > ev.lightningFlash;
+			const float lit = inside ? 0.6f * ev.cloudGlow : ev.lightningFlash;
+			if (ev.active && lit > 0.0f) {
+				const Vector3& at = inside ? ev.cloudGlowPos : ev.lightningPos;
+				const float dx = at.x - _impl->camera->position.x, dz = at.z - _impl->camera->position.z;
+				const float away = std::max(std::sqrt(dx * dx + dz * dz), 1.0f);
+				const float s = lit * (0.2f + 0.8f * night) * std::exp(-away / 2500.0f);
+				const float blue[3] = { 0.50f, 0.62f, 1.0f };
+				auto add = [&](float* c, float towards) { // (towards: the cosine to the strike's bearing)
+					const float a = s * (0.09f + 0.24f * std::exp((towards - 1.0f) * 4.0f));
+					for (int i = 0; i < 3; i++)
+						c[i] = std::min(c[i] + blue[i] * a, 1.0f);
+				};
+				add(env.hazeColour, 0.3f); // (one colour all round: a middling share)
+				if (airHaze)
+					for (int k = 0; k < 32; k++) {
+						const float a = k * 6.2831853f / 32;
+						add(env.fogHorizon[k], (std::cos(a) * dx + std::sin(a) * dz) / away);
+					}
+				for (int r = 0; r < 3; r++) // (the sky the water mirrors)
+					for (int b = 0; b < 16; b++) {
+						const float a = b * 6.2831853f / 16;
+						add(env.fogSky[r * 16 + b], (std::cos(a) * dx + std::sin(a) * dz) / away);
+					}
 			}
 		}
 		// the ground below the horizon: the sky light's (the box's below or the horizon's half),

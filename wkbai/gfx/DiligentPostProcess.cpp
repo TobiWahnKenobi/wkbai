@@ -73,7 +73,7 @@ cbuffer PostBuffer
 	matrix TaaPrevViewProj; // world -> the previous frame's clip space, unjittered
 	float4 Motion; // FSR 3: the jitter in UV, the object motion's "none" (NO_OBJECT_MOTION)
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
-	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
+	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds; a lightning flash (0 none, 1 full)
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
 	float4 Look;    // the HDR look (RenderSettings::hdrLook): on (2: the HDR pipeline, the scene's
 	                // light before the curve in tColor), vibrance, the output's top (the HDR10
@@ -785,7 +785,10 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	if (Look.x > 0)
 		c = LookRedoTo(c, OutWhite());
 	// fog of war: what none of the player's units sees is darker (not on the sky)
-	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
+	// (nor on a lightning bolt before unseen ground: it was grey below the horizon. During a flash
+	// what is near white keeps its light)
+	const float glare = Heat.z * smoothstep(0.75, 1, max(c.r, max(c.g, c.b)));
+	c *= lerp(fogged >= 0 ? fogged : FogDarkening(input.Uv), 1, glare);
 	if (Look.x > 0)
 		c = LookPost(c);
 	c = TunePicture(c, input.Uv, input.Pos.xy);
@@ -1473,7 +1476,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		const bool blurOn = settings.motionBlur > 0.0f && _impl->prevValid && !settings.ortho;
 		const float blur[4] = { blurOn ? std::clamp(settings.motionBlur, 0.0f, 1.0f) : 0.0f, 48.0f * w / 1920.0f + 8.0f, 0.25f * w, std::clamp(settings.tiltShift, 0.0f, 1.0f) * 14.0f * w / 1920.0f };
 		memcpy((float*)mapped + 80, blur, sizeof(blur));
-		const float heat[8] = { settings.heatShimmer, settings.clockSeconds, 0, 0,
+		const float heat[8] = { settings.heatShimmer, settings.clockSeconds, settings.lightningFlash, 0,
 			settings.rainbow[0], settings.rainbow[1], settings.rainbow[2], settings.ortho ? 0.0f : settings.rainbow[3] };
 		memcpy((float*)mapped + 84, heat, sizeof(heat));
 		memcpy((float*)mapped + 92, settings.look, sizeof(settings.look));
