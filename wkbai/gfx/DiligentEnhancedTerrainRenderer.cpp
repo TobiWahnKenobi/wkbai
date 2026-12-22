@@ -792,6 +792,19 @@ float3 GlintColour(float glint)
 // grey at night and cold at dusk, beside a fall lit pink by the low sun, the user's play test 18
 // of 17.9, 2026-12-13: "Both should depend on sun AND moon and tint themselves realistically";
 // and the shores' foam had glowed at new moon, "Shore waves at new moon are overly bright"
+// How many of the sea's crests break, 0 (none, up to a gentle breeze) to 1 (a storm's), by the wind
+// in m/s: slowly at first, then ever more, as the share of a real sea that is white grows; more by
+// the shores (near 0..1), where the waves steepen on the rising bed and break in less wind (the user,
+// 2026-12-22: "more crests near shores and less on the open ocean. Less still when calmer, more
+// when more stormy sea")
+float WhitecapsBy(float windU, float near)
+{
+	const float open = pow(saturate((windU - 4) / 17), 1.4);
+	return saturate(open * lerp(0.8, 1.2, near) + near * 0.22 * smoothstep(3, 8, windU));
+}
+// thick foam: up to so many times as bright, never over white (at night, where the light on white
+// water is near 1 and the frame's grade darkens it, it stays as it is: no glow)
+float3 ThickFoam(float3 c, float times) { return c * clamp(1.05 / max(max(c.r, max(c.g, c.b)), 1e-3), 1, times); }
 float3 WhiteWaterLit(float share) { return lerp(float3(1, 1, 1), WhiteWater.w > 0 ? WhiteWater.rgb : float3(1, 1, 1), saturate(share)); }
 
 // the rivers' current (wkbai's floods): how much faster, and the clock that runs with it
@@ -2803,8 +2816,10 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	body = MuddyWater(body, fresh);
 	// (whitecaps out there too: flecks on the steepest fronts, as many as the wind makes)
 	const float2 capWay = WaveGain[0].x >= WaveGain[0].z ? WaveRegions[0].xy : WaveRegionsB[0].xy;
-	const float caps = smoothstep(0.14, 0.34, dot(ripples, capWay)) * smoothstep(5, 15, windU) * 0.55 * (1 - fresh) * (1 - 0.7 * far);
-	body = lerp(body, max(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1) * lerp(1, cloud, 0.5), body), caps);
+	const float capsBy = WhitecapsBy(windU, 0);
+	const float capLean = lerp(0.36, 0.13, capsBy);
+	const float caps = smoothstep(capLean, capLean + 0.16, dot(ripples, capWay)) * smoothstep(0, 0.08, capsBy) * 0.8 * (1 - fresh) * (1 - 0.7 * far);
+	body = lerp(body, max(ThickFoam(float3(0.92, 0.95, 0.97) * WhiteWaterLit(1) * lerp(1, cloud, 0.5), 1.45), body), caps);
 	fresnel *= 1 - caps;
 	// (linear lighting: the sea's own light and the sky's it mirrors summed in linear light, as the
 	// near water's, which fades into this)
@@ -3326,11 +3341,16 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// torn lace; more and longer of both the harder it blows (none under a gentle breeze). The same
 	// noises as before, read twice
 	// (the user, 2026-12-22: "the wave crest foam on ocean waves is a bit lacking").
-	float crestFoam = 0;
+	// The breaker's middle (crestCore) is thick foam, opaque and white; what it leaves is a web of
+	// threads with the water between them, that water pale with bubbles (crestMilk): all of one
+	// thickness, half the water through it, the caps had been grey at noon (the user, 2026-12-22:
+	// "shouldnt wave crests be more white in their center?")
+	float crestFoam = 0, crestCore = 0, crestMilk = 0, crestShade = 1;
 	const float windU = WindParams.z > 0 ? WindParams.z * 20 : 9;
-	const float capsBy = smoothstep(3.5, 14, windU);
-	const float capAt = crestAt + lerp(0.12, -0.02, capsBy);
-	const float capMask = smoothstep(capAt - 0.75, capAt, crest) * sea * smoothstep(0.02, 0.25, capsBy);
+	const float2 capUv = (base + BlobParams.w) * BlobParams.yz;
+	float capNear = smoothstep(150, 25, coastTexture.SampleLevel(inpSampler, capUv, 0) * 255 * 1.25);
+	float capsBy = WhitecapsBy(windU, capNear);
+	const float capMask = smoothstep(-0.75, 0, crest - crestAt - lerp(0.14, -0.08, capsBy)) * sea * smoothstep(0, 0.06, capsBy);
 	const float2 bdx = ddx(base), bdy = ddy(base);
 	[branch] if (capMask > 0) {
 		const float capCycle = 12.0;
@@ -3346,6 +3366,16 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		// (the front of the wave: its normal leans the way it runs)
 		const float2 capWay = crestVel / max(length(crestVel), 1e-3);
 		const float front = smoothstep(-0.06, 0.08, dot(wn.xz, capWay));
+		// (the shores the waves run onto, not those they run away from)
+		if (capNear > 0) {
+			const float2 cd = 7.5 * BlobParams.yz;
+			const float2 cg = float2(coastTexture.SampleLevel(inpSampler, capUv + float2(cd.x, 0), 0) - coastTexture.SampleLevel(inpSampler, capUv - float2(cd.x, 0), 0),
+				coastTexture.SampleLevel(inpSampler, capUv + float2(0, cd.y), 0) - coastTexture.SampleLevel(inpSampler, capUv - float2(0, cd.y), 0));
+			if (dot(cg, cg) > 1e-10)
+				capNear *= smoothstep(-0.4, 0.4, dot(capWay, -normalize(cg)));
+			capsBy = WhitecapsBy(windU, capNear);
+		}
+		const float capAt = crestAt + lerp(0.14, -0.08, capsBy);
 		float lip = 0, left = 0;
 		[unroll] for (int layer = 0; layer < 2; layer++) {
 			const float ct = GrassParams.z / capCycle + layer * 0.5;
@@ -3353,7 +3383,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 			float2 q = base - crestVel * (ph * capCycle) + Hash2(float2(cyc, layer * 17.3)) * 97;
 			q += (ValueNoise2(q / 31) - 0.5) * 14;
 			const float where = ValueNoise2(q / 11).x * 0.75 + ValueNoise2(q / 4.3 + 2.9).y * 0.25;
-			const float capFrom = lerp(0.64, 0.55, capsBy);
+			const float capFrom = lerp(0.78, 0.5, capsBy);
 			// (rising over a couple of seconds, riding, then dying away slowly: a whitecap's life; the
 			// crest's own height, capMask, makes it come and go as its crest does; the foam it leaves
 			// outlives the breaker)
@@ -3361,16 +3391,24 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 			lip = max(lip, smoothstep(capFrom, capFrom + 0.16, where) * rise * (1 - smoothstep(0.5, 0.85, ph)));
 			left = max(left, smoothstep(capFrom - 0.12, capFrom + 0.2, where) * rise * (1 - smoothstep(0.65, 1, ph)));
 		}
-		// (the lip dense, its edge torn by the noise; the foam left a lace, its holes widening as it
-		// thins down the wave's back)
-		lip *= smoothstep(capAt - 0.12, capAt + 0.1, crest + (cf - 0.5) * 0.5) * lerp(0.55, 1, front);
-		// (torn all through, finer the nearer: whole, a breaker close by had been a flat grey slab)
+		// (the breaker, its edge torn by the noise, thick in the middle)
+		lip *= smoothstep(capAt - 0.14, capAt + 0.08, crest + (cf - 0.5) * 0.45) * lerp(0.6, 1, front);
 		const float bubbles = ValueNoise2(cq / 0.45 + 3.9).x * 0.6 + ValueNoise2(cq / 0.19 + 6.2).y * 0.4;
-		lip *= lerp(1, smoothstep(0.42, 0.72, cf * 0.7 + cl * 0.5), lerp(0.9, 0.7, lip)) * lerp(0.62, 1.1, bubbles);
-		const float thin = left * smoothstep(capAt - 0.75, capAt + 0.05, crest) * lerp(1, 0.45, front);
-		left = smoothstep(1 - thin, 1.25 - thin * 0.6, cf * 0.75 + cl * 0.6) * 0.7 * saturate(thin * 2);
+		const float torn = cf * 0.6 + cl * 0.25 + bubbles * 0.15;
+		crestCore = smoothstep(0.62, 1.0, lip + (torn - 0.45) * 0.9);
+		lip = smoothstep(0.3, 0.62, lip * 0.75 + (torn - 0.45) * 1.1) * saturate(lip * 3);
+		// (the foam left: threads round cells of clear water, thinner and further apart as it ages
+		// down the wave's back, by the ridges of two warped noises)
+		const float2 lq = cq + (ValueNoise2(cq / 2.7 + 1.7) - 0.5) * 2.6 + (ValueNoise2(cq / 0.9 + 4.4) - 0.5) * 0.7;
+		const float web = max(1 - abs(ValueNoise2(lq / 1.9 + 4.1).x * 2 - 1), (1 - abs(ValueNoise2(lq / 0.8 + 8.3).y * 2 - 1)) * 0.96);
 		const float foamPatch = smoothstep(0.25, 0.75, ValueNoise2(base / 45 - windWay * GrassParams.z * 0.015 + 9.7).y);
-		crestFoam = max(lip, left) * sea * smoothstep(0.02, 0.25, capsBy) * lerp(0.6, 1.1, foamPatch);
+		const float thin = left * smoothstep(capAt - 0.75, capAt + 0.05, crest) * lerp(1, 0.6, front) * lerp(0.6, 1, foamPatch);
+		left = smoothstep(1 - 0.3 * thin, 1.02 - 0.12 * thin, web + (bubbles - 0.5) * 0.12) * saturate(thin * 1.8) * smoothstep(0.3, 0.55, cf + (thin - 0.5) * 0.3);
+		crestMilk = saturate(max(thin * 0.6, lip)) * sea;
+		crestFoam = max(max(lip * 0.85, crestCore), left * 0.8) * sea;
+		crestCore *= sea;
+		// (its relief: the bubbles' heaps and the side turned to the sun)
+		crestShade = lerp(0.82, 1.12, bubbles) * lerp(0.9, 1.1, front);
 	}
 	// the surf: bands that run in with the swell where the waves break, 1.2 to 0.15 units deep,
 	// and the swash at the waterline
@@ -3637,11 +3675,17 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 	// is, and in the moonlight the foam had drawn a dark line round the lakes, the user's play test
 	// of 2026-12-14: "the shore foam does not look good, much too dark")
 	// (linear lighting: the water's own light and what it mirrors summed in linear light)
-	const float3 waterSeen = Unlin(lerp(Lin(body), Lin(reflected), mirror));
+	// (the water round a breaker pale and green with the bubbles beaten into it)
+	const float3 milk = float3(0.16, 0.42, 0.46) * WhiteWaterLit(1) * lerp(1, cloud, 0.5);
+	const float3 waterSeen = lerp(Unlin(lerp(Lin(body), Lin(reflected), mirror)), milk, crestMilk * 0.45);
 	// (a lake's swash not white: off-white, grey-brown where it is thin, the water and the sand
 	// through it; real loch shores, the user's photos of 2026-12-13)
 	const float3 foamWhite = lerp(float3(0.92, 0.95, 0.97), lerp(float3(0.7, 0.68, 0.62), float3(0.84, 0.83, 0.79), saturate(foam * 2.2)), lakeSwashShare);
-	const float3 foamC = max(foamWhite * WhiteWaterLit(1) * lerp(1, 1.06, sloped) * lerp(1, cloud, 0.5) * foamLight, waterSeen * 1.35 + 0.01);
+	// (thick foam at sea, a breaker's middle, the brightest of all: white in the sun, and grey, not
+	// dark, under a cloud, whose light comes from the whole sky)
+	const float thick = max(crestCore, smoothstep(0.55, 0.95, shoreFoam) * sea);
+	const float3 foamC = max(ThickFoam(foamWhite * WhiteWaterLit(1) * lerp(1, 1.06, sloped) * lerp(1, cloud, lerp(0.5, 0.35, thick)) * foamLight,
+		lerp(1, lerp(1.2, 1.8, thick), sea * (1 - sloped))) * lerp(1, crestShade, sea * step(1e-3, crestFoam)), waterSeen * 1.35 + 0.01);
 	float3 c = lerp(waterSeen, foamC, foam) + glintC;
 	float clear = lerp(lerp(0.35, 0.95, saturate(depth / 2.5)), clamp(1 - exp(-1.3 * depth), 0.2, 0.96), river);
 	// muddy water is opaque, from 0.4 m deep (opaque right to its edge, the stream's water ending at
