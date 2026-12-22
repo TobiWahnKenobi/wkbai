@@ -16379,6 +16379,52 @@ void Test_Lockstep()
 			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
 		check("another map reported", mapOnly);
 	}
+	// a disk that fails: a recording that can't write a side file isn't started, and one whose
+	// events can't be written ends at its last whole events, which still replay
+	{
+		const std::filesystem::path bad = folder.parent_path() / "wkbai recording fails";
+		std::error_code ec;
+		std::filesystem::remove_all(bad, ec);
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		// (a folder where ai.txt goes: it can't be written, not even in place)
+		std::filesystem::create_directories(bad / "ai.txt" / "in the way", ec);
+		check("no recording when a side file can't be written", !server.startRecording(bad, std::string()) && !server.recording);
+		check("the folder that was there kept", std::filesystem::exists(bad / "ai.txt" / "in the way", ec));
+		std::filesystem::remove_all(bad, ec);
+		check("the second recording started", server.startRecording(bad, std::string()));
+		auto play = [&](int count) {
+			for (int i = 0; i < count; i++) {
+				server.timeManager.pendingMs = server.timeManager.stepMs;
+				if (server.timeManager.step())
+					server.simulate();
+			}
+		};
+		play(600);
+		const uintmax_t whole = server.recording ? server.recording->wholeSize : 0;
+		if (server.recording) {
+			// half an event on the disk, then every write fails (a file open for reading only)
+			fputc('H', server.recording->file);
+			fclose(server.recording->file);
+			server.recording->file = _wfopen((bad / "events.bin").wstring().c_str(), L"rb");
+		}
+		play(300);
+		const uintmax_t left = std::filesystem::file_size(bad / "events.bin", ec);
+		printf("LOCKSTEP a failed write: the recording %s, %llu bytes left of %llu whole\n", server.recording ? "GOES ON" : "ended",
+			(unsigned long long)left, (unsigned long long)whole);
+		check("a failed write ends the recording at its whole events", !server.recording && whole > 0 && left == whole);
+		Server again;
+		again.loadSaveGame(PathToUtf8(bad / "start.sav").c_str());
+		const bool started = again.startReplay(bad);
+		while (started && again.replayEvent()) {}
+		printf("LOCKSTEP the cut recording: %u steps, %u hashes checked\n", started ? again.replay->steps : 0, started ? again.replay->hashesChecked : 0);
+		check("the cut recording replays the same", started && again.replay->steps >= 490 && again.replay->hashesChecked > 0
+			&& again.replay->desyncStep == UINT32_MAX);
+		std::filesystem::remove_all(bad, ec);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }
