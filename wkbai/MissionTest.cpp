@@ -20,6 +20,7 @@
 #include <string>
 
 void LoadBCP(const char* fn);
+extern int g_testExitCode; // test.cpp
 
 namespace {
 	const char* const LEVEL = "Save_Games\\2 Player 4 Peaks.lvl";
@@ -121,7 +122,7 @@ namespace {
 //    ending by its time, a trigger enabled by another, a choice window whose button wins with an
 //    outcome; saved halfway and loaded: the flags, the script and the triggers go on, the other
 //    choice wins with the other outcome; without a mission no start sequence;
-//  - the sample campaign (samples\Jarl's Ford, a mod in the mods folder): it loads, every mission
+//  - the sample campaign (samples\JarlsFord beside the exe, where the build copies it): it loads, every mission
 //    compiles, its branches lead where they should, and its first mission starts.
 void Test_MissionJson()
 {
@@ -347,13 +348,22 @@ void Test_MissionJson()
 		std::filesystem::remove(savePath, ec);
 	}
 
-	// ---- the sample campaign (samples\Jarl's Ford: a mod; the test's mods folder has it) ----
+	// ---- the sample campaign (samples\JarlsFord, a mod): the build's copy of samples beside the
+	// exe is the mods folder here, whatever the run's own mods folder holds ----
 	{
+		const json savedSettings = g_settings;
+		char* program = nullptr;
+		_get_pgmptr(&program);
+		const std::filesystem::path samples = std::filesystem::path(program ? program : "").parent_path() / "samples";
+		printf("MISSION samples folder: %s\n", PathToUtf8(samples).c_str());
+		g_settings["modsPath"] = PathToUtf8(samples);
+		g_settings.erase("disabledMods");
+		g_settings.erase("modLoadOrder");
 		InitFileSystem();
 		json c;
 		std::string err;
 		const bool loaded = Campaigns::Load("JarlsFord", c, &err);
-		check(loaded, "the sample campaign JarlsFord is found (copy samples\\JarlsFord into the mods folder)" + (loaded ? std::string() : ": " + err));
+		check(loaded, "the sample campaign JarlsFord is found" + (loaded ? std::string() : ": " + err));
 		if (loaded) {
 			check(c["kind"] == "branching" && c["nodes"].size() == 4, "branching, four nodes");
 			int missions = 0, compiledOk = 0;
@@ -440,10 +450,14 @@ void Test_MissionJson()
 				check(gained[1] >= 500.0f && gained[0] < 500.0f, "the hall reads the carried flag: with mercy the jarl's men bring 500 gold");
 			}
 		}
+		g_settings = savedSettings;
+		InitFileSystem();
 	}
 
-	if (failures)
+	if (failures) {
 		printf("MISSION FAILED (%d)\n", failures);
+		g_testExitCode = 1;
+	}
 	else
 		printf("MISSION all ok\n");
 }

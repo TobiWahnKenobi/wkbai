@@ -148,6 +148,7 @@ static std::filesystem::path FindSteamGameFolder()
 #endif
 
 void LaunchTest();
+extern int g_testExitCode; // 1 when the test failed (test.cpp)
 
 // "exportGltf": [paths] in wkconfig.json: each Mesh3 model (or every one in a folder and its
 // subfolders, in data.bcp or a mod) written as .glb under the user folder's "exported" folder, at
@@ -493,7 +494,9 @@ int main(int argc, char** argv)
 	catch (const std::exception& exc) {
 		// Report instead of terminating silently
 		ferr("Unhandled exception: %s", exc.what());
+		if (g_settings.value<bool>("test", false))
+			return 1;
 	}
 
-	return 0;
+	return g_testExitCode;
 }

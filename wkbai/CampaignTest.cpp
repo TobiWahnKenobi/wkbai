@@ -17,6 +17,7 @@
 #include <string>
 
 void LoadBCP(const char* fn);
+extern int g_testExitCode; // test.cpp
 
 // Campaigns as data (Campaign.h; the RE repo's docs/engine/campaign-json.md):
 //  - Kingmaker converted from the game's Campaigns\Kingmaker.cam and WKB.exe's province table:
@@ -265,8 +266,10 @@ void Test_CampaignJson()
 		check(!Campaigns::Load("TestCrusade", tc), "the mod off: TestCrusade gone");
 	}
 
-	if (failures)
+	if (failures) {
 		printf("CAMPAIGN FAILED (%d)\n", failures);
+		g_testExitCode = 1;
+	}
 	else
 		printf("CAMPAIGN all ok\n");
 }
