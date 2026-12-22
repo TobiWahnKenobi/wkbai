@@ -150,13 +150,17 @@ struct RelayHost {
 
 	explicit RelayHost(Server& server) : server(server) {}
 
-	// (screen: on the host's screen too, in its chat)
+	// (screen: on the host's screen too, in its chat; the same line not twice in a row: a relay that
+	// stays away failed every 10 s, a line of the chat each time for the rest of the game)
+	std::string screenSaid;
 	void status(const std::string& text, bool screen = false)
 	{
 		printf("RELAY host: %s\n", text.c_str());
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.status = text; });
-		if (screen)
+		if (screen && text != screenSaid) {
+			screenSaid = text;
 			server.tellClient(0, "Spectators: " + text);
+		}
 	}
 
 	void connect()

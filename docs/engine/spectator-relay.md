@@ -473,7 +473,8 @@ spectator didn't run could send it anything):
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
   HostMods. (It found the path above on its second seed.)
 - **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
-  and falls silent, and a name that isn't found; no tick of the host takes 400 ms.
+  and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
+  says a failure once, not again at each try (the log has them all).
 - **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
   takes the relay's peer out of the game and the listing no longer sends spectators there: the
   peer stayed, holding every turn for the rest of the game. A connection lost stops holding

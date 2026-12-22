@@ -485,6 +485,9 @@ void Test_HostileRelay()
 			server.lockNet->host = true;
 			server.allowSpectators = true;
 			server.spectatorMode = 1;
+			NetLocalBuffer b1, b2;
+			NetLocalLink toScreen(&b1, &b2), screen(&b2, &b1);
+			server.clientLinks.push_back(&toScreen);
 			uint64_t longest = 0;
 			const auto timed = [&](auto&& f) {
 				const uint64_t from = SDL_GetTicks();
@@ -493,25 +496,30 @@ void Test_HostileRelay()
 			};
 			timed([&]() { server.relayHostStart(); });
 			const std::string wanted = named ? "relay.invalid" : "refused the game for now: full; trying again in 5 s";
-			bool refused = false, said = false;
+			// (the refused host tries again: silent 2 s after each no, two of them)
+			const int noes = named ? 0 : 2;
+			int refused = 0;
+			uint64_t refusedAt = 0;
+			bool said = false;
 			const uint64_t from = SDL_GetTicks();
 			uint64_t saidAt = 0;
 			// (1.5 s more once it's said: the connection left, let go)
 			while (SDL_GetTicks() - from < 30000 && (!said || SDL_GetTicks() - saidAt < 1500)) {
 				ENetEvent event;
-				while (!refused && enet_host_service(silent, &event, 0) > 0)
+				while (refused < noes && (!refused || SDL_GetTicks() - refusedAt > 2000) && enet_host_service(silent, &event, 0) > 0)
 					if (event.type == ENET_EVENT_TYPE_RECEIVE) {
 						enet_packet_destroy(event.packet);
 						std::string no = Relay::Head(Relay::TO_GUEST, 'r') + "full" + std::string(1, '\0');
 						Relay::PutU32(no, 5);
 						enet_peer_send(event.peer, 0, enet_packet_create(no.data(), no.size(), ENET_PACKET_FLAG_RELIABLE));
 						enet_host_flush(silent);
-						refused = true;
+						refused++;
+						refusedAt = SDL_GetTicks();
 						break;
 					}
 				timed([&]() { server.relayHostTick(); });
 				const std::string status = server.relayInfo().status;
-				if (!said && status.find(wanted) != std::string::npos && status.find("trying again") != std::string::npos) {
+				if (!said && refused == noes && SDL_GetTicks() - refusedAt > 100 && status.find(wanted) != std::string::npos && status.find("trying again") != std::string::npos) {
 					said = true;
 					saidAt = SDL_GetTicks();
 				}
@@ -520,6 +528,13 @@ void Test_HostileRelay()
 			timed([&]() { server.relayHostEnd(); });
 			check(said && longest < 400, std::string(named ? "a relay's name that isn't found" : "a relay that refuses the host and falls silent")
 				+ ": the host's game waits " + std::to_string(longest) + " ms at most");
+			int lines = 0;
+			while (screen.available())
+				if (screen.receive().data.find("trying again") != std::string::npos)
+					lines++;
+			if (!named)
+				check(refused == 2 && lines == 1, "a relay that refuses the host " + std::to_string(refused) + " times: " + std::to_string(lines) + " line in the host's chat");
+			server.clientLinks.clear();
 		}
 		enet_host_destroy(silent);
 		g_settings = before;
