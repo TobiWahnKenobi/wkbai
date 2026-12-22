@@ -190,6 +190,25 @@ void Test_HostileRelay()
 				&& client.refusedReason.rfind("no \xEF\xBF\xBDm", 0) == 0 && client.mapOffer.title.size() == 200 && client.mapOffer.gamePath == "x.wkbai",
 			"a relay's chat line, refusal and map title of a megabyte: " + std::to_string(line.size()) + ", " + std::to_string(client.refusedReason.size())
 				+ " and " + std::to_string(client.mapOffer.title.size()) + " bytes kept");
+		// the welcome's line: its game's name, host and map 100 bytes each, the delay one a host can
+		// set; the host's mods: 1000 at most, their names 200 bytes
+		nlohmann::json w;
+		w["delay"] = 4000000000u;
+		w["listing"] = { { "name", "g\n" + mb }, { "host", mb }, { "map", mb }, { "players", 2 } };
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'w') + w.dump()));
+		nlohmann::json list = nlohmann::json::array();
+		for (int i = 0; i < 5000; i++)
+			list.push_back({ { "index", i }, { "name", i ? std::string("mod") : mb }, { "logic", "none of ours" } });
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'l') + nlohmann::json{ { "list", list } }.dump()));
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'z')));
+		client.tick();
+		const std::string welcome = client.chatMessages.back();
+		const nlohmann::json session = nlohmann::json::parse(client.sessionMods, nullptr, false);
+		const size_t mods = session.is_object() ? session["mods"].size() : 0;
+		check(welcome.size() < 450 && welcome.rfind("Watching g m", 0) == 0 && client.relayDelay == (uint32_t)Server::MAX_SPECTATOR_DELAY,
+			"a relay's welcome with names of a megabyte: a line of " + std::to_string(welcome.size()) + " bytes, " + std::to_string(client.relayDelay) + " s late");
+		check(mods == Client::MAX_HOST_MODS && session["mods"][0]["name"].get<std::string>().size() == 200,
+			"5000 mods of a host's from a relay: " + std::to_string(mods) + " taken, a name of a megabyte cut");
 	}
 
 	// lines for the screen from a relay or host: what it waits for ('W') 1000 bytes at most, a
@@ -219,6 +238,16 @@ void Test_HostileRelay()
 				&& oneLine(reason),
 			"a relay's lines for the screen: what it waits for 1000 bytes at most, a stop's reason 500, UTF-8 on one line (" + std::to_string(waiting.size())
 				+ ", " + std::to_string(reason.size()) + ")");
+		// the players' names in the start
+		Server named;
+		begin["peers"] = { 0, 1 };
+		begin["names"] = { "Host", "n\n" + std::string(1 << 20, 'n') };
+		named.lockstepGuestClients(begin, nullptr);
+		named.lockstepGuestBegin(begin);
+		named.lockstepGuestStart(begin, nullptr);
+		check(named.clientInfos.size() == 2 && named.clientInfos[0].name == "Host" && named.clientInfos[1].name.size() == 100
+				&& oneLine(named.clientInfos[1].name),
+			"a player's name of a megabyte in a relay's start: 100 bytes kept");
 	}
 
 	// what a host takes from a relay: a game id only as the relay makes or takes one (in the
