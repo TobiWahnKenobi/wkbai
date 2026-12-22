@@ -44,11 +44,13 @@ With its *Original* settings it looks and plays like the original game. Everythi
 setting of its own:
 
 **Graphics** (Direct3D 12 or Vulkan)
+- Six quality presets (Original, Low, Medium, High, Very high, Ultra): the first start picks one for your graphics card, and a built-in benchmark suggests the best one
 - Per-pixel lighting, real shadows (ray-traced on capable GPUs), dynamic global illumination
 - A physical sky with volumetric clouds, sunrises, sunsets and a moon with phases
 - Day and night, seasons and ten weathers: rain, snow cover, floods, frozen rivers that break
 - Water from the original's look up to ocean waves; rivers that flow downhill, waterfalls
-- Procedural fire, wind in trees and grass, FSR 3.1 upscaling, TAA, bloom and more
+- Procedural fire, wind in trees and grass, FSR 3.1 upscaling, TAA, bloom, HDR output and more
+- Ambient sound: birds, sea and rivers, rain, wind and thunder
 
 **Gameplay** (lobby options, off by default: with them off the game plays as the original)
 - Day and night, seasons, weather, temperature, wind and river currents in the simulation
@@ -59,8 +61,8 @@ setting of its own:
   and the original Kingmaker AI with its stalls fixed
 
 **Maps and tools**
-- 18 Great Britain maps made from real terrain data
-- A map editor in the main menu
+- Map editor with a terrain generator, campaigns and missions from data files, and a map-authoring kit for AI agents
+- Multiplayer over the network: every computer runs the game (lockstep), with joining running games, spectators and recordings
 - Recordings and a replay viewer, statistics, a timeline and a chronicle of each unit's life
 - In-game help (F1), rebindable keys, mods with a Mods menu
 
@@ -73,7 +75,7 @@ setting of its own:
   [Steam](https://store.steampowered.com/app/299070/)). wkbai includes none of the game's files.
 - **64-bit Windows 10 or 11**.
 - A graphics card with **Direct3D 12** (or Vulkan). Ray-traced effects (Ultra) need a ray-tracing
-  GPU; the defaults run without one.
+  GPU; without one, Ultra runs with those effects off. An unknown card starts on Medium.
 
 ### Installing
 
@@ -101,7 +103,7 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 - The HD building models are not part of this download; they may come later as a mod of their own.
 - Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama
   matchmaking work.
-- Lockstep multiplayer is still in development and not in this build.
+- The Great Britain maps shown on GitHub are not part of this download.
 - FSR 4 needs AMD's own DLLs, which wkbai cannot ship; FSR 3.1 and FSR 1 are included.
 - The installer and the program are not code-signed (see Installing, step 2).
 
@@ -114,7 +116,8 @@ Windows file properties of wkbai.exe say 0.9.0).
 ### Source code and licence
 
 wkbai is free software under the **GNU General Public License, version 3**. The source of this
-release: <https://github.com/TobiWahnKenobi/wkbai/tree/v0.9.0>. The installer carries the licence,
+release is `wkbai-0.9.0-prerelease-source.zip` in the Files tab, and on
+<https://github.com/TobiWahnKenobi/wkbai>. The installer carries the licence,
 the third-party notices and every library's licence (`LICENSE`, `THIRD-PARTY-NOTICES.md`,
 `licenses\`) and `SOURCE.txt`, which names the exact commit.
 
@@ -141,7 +144,9 @@ program, which is never shipped.
   lighting, shadows, global illumination, sky, clouds, water, fire and weather.
 - Day and night, seasons, weather, wind and river currents as lobby options.
 - The ministry AI, AI navies, Lua AIs; the original AI's stalls fixed.
-- Map editor, 18 Great Britain maps, wkbai's own map format.
+- Map editor, campaigns and missions from data files, wkbai's own map format.
+- Lockstep multiplayer, spectators, joining running games.
+- Graphics presets with a benchmark, HDR, ambient sound.
 - Replays, statistics, timeline, chronicle, in-game help, rebindable keys, mods menu.
 - Large battles and path finding much faster.
 
@@ -157,8 +162,7 @@ program, which is never shipped.
 
 ## Screenshots to take (not committed: they show the game's art)
 
-Take them on the release build at 1920x1080, from a skirmish on a map of the original game or the
-Britain maps; no debug overlays, the interface visible on at least the first one.
+Take them on the release build at 1920x1080, from a skirmish on a map of the original game; no debug overlays, the interface visible on at least the first one.
 
 1. **Main image:** a walled town from the usual RTS camera with the interface (like the README's
    `town-rts`).
@@ -189,9 +193,9 @@ These steps need the owner and their account; Claude does none of them.
    asks.
 3. **Choose the game** Warrior Kings: Battles (<https://www.nexusmods.com/games/warriorkingsbattles>) on the upload page.
 4. **Create the mod page** and approve each **upload** of the installer: publishing is your call.
-5. **Push the tag `v0.9.0`** to GitHub on the exact commit the installer was built from (the
-   installer and SOURCE.txt link `.../tree/v0.9.0`), before or together with the upload, so the
-   source link works from day one.
+5. **Upload the source zip too** (`wkbai-0.9.0-prerelease-source.zip`, as a Miscellaneous file): the
+   GPL asks for the source beside the program. No GitHub release or tag is needed; the installer and
+   SOURCE.txt also link the exact commit, which works once that commit is pushed.
 6. **Code signing (optional):** without it, Windows SmartScreen warns on the installer
    ("Windows protected your PC", More info > Run anyway), and some antivirus programs may flag the
    unsigned exe. A certificate (OV/EV from a CA, Azure Trusted Signing, or SignPath's free

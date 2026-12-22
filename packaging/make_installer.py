@@ -1,14 +1,16 @@
 """Builds wkbai's Windows installer (packaging/wkbai.nsi, NSIS 3) from a build:
-dist/wkbai-<version>[-prerelease]-setup-x64.exe.
+dist/wkbai-<version>[-prerelease]-setup-x64.exe, and the source of the same commit as
+dist/wkbai-<version>[-prerelease]-source.zip (git archive), to publish beside it: the GPL's source
+offer then needs no GitHub release or tag.
 
 The installer holds the same files as tools/package.py's release zip (collect(): the exe, its DLLs,
 the relay, redata, LICENSE, README.md, THIRD-PARTY-NOTICES.md, licenses/ and SOURCE.txt), plus the
 Microsoft C++ runtime DLLs wkbai.exe needs (app-local, from Visual Studio's redistributable
 folder) and NSIS's own licence (the installer's code is NSIS's). Never any game file.
 
-The version comes from wkbai/Version.h. --tag names the git tag the release is made from (default
-v<version>): the installer and SOURCE.txt link the source there. Make the tag on the commit that
-was built; the script warns when HEAD has uncommitted changes.
+The version comes from wkbai/Version.h. The installer and SOURCE.txt link the source on GitHub at
+the commit that was built (push it before publishing), or at --tag, a git tag on that commit. The
+script warns when HEAD has uncommitted changes.
 
 Usage: python -I packaging/make_installer.py [--build <build>/wkbai/RelWithDebInfo] [--tag v0.9.0]
        [--out dist] [--makensis <path to makensis.exe>]
@@ -20,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+sys.dont_write_bytecode = True  # (no tools/__pycache__ from loading package.py)
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -104,11 +107,11 @@ def main():
     args = ap.parse_args()
 
     ver, ver_text = version()
-    tag = args.tag or f'v{ver}'
     makensis = find_makensis(args.makensis)
     package = load_package()
-    release = package.collect(args.build.resolve(), tag)
+    release = package.collect(args.build.resolve(), args.tag)
     commit = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'unknown'
+    ref = args.tag or commit
 
     work = args.out.resolve() / 'installer-work'
     stage = work / 'files'
@@ -144,13 +147,18 @@ def main():
     suffix = '-prerelease' if 'prerelease' in ver_text else ''
     out = args.out.resolve() / f'wkbai-{ver}{suffix}-setup-x64.exe'
     cmd = [str(makensis), '/V2', '/INPUTCHARSET', 'UTF8',
-           f'/DVERSION={ver}', f'/DVERSION_TEXT={ver_text}', f'/DTAG={tag}', f'/DCOMMIT={commit}',
+           f'/DVERSION={ver}', f'/DVERSION_TEXT={ver_text}', f'/DREF={ref}', f'/DCOMMIT={commit}',
            f'/DSTAGE={stage}', f'/DOUTFILE={out}', str(ROOT / 'packaging' / 'wkbai.nsi')]
     r = subprocess.run(cmd)
     if r.returncode:
         sys.exit(f'makensis failed ({r.returncode})')
-    print(f'{out}: {len(staged)} files, {out.stat().st_size / 1e6:.1f} MB, tag {tag}, commit {commit[:12]}'
+    print(f'{out}: {len(staged)} files, {out.stat().st_size / 1e6:.1f} MB, commit {commit[:12]}'
           + (' (with local changes: not for release)' if release['dirty'] else ''))
+
+    src = args.out.resolve() / f'wkbai-{ver}{suffix}-source.zip'
+    subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=zip', f'--prefix=wkbai-{ver}{suffix}-source/',
+                    '-o', str(src), commit], check=True)
+    print(f'{src}: {src.stat().st_size / 1e6:.1f} MB')
 
 
 if __name__ == '__main__':

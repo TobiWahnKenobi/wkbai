@@ -4,7 +4,7 @@
 ; Built by packaging/make_installer.py, which stages the release's files (tools/package.py's
 ; collect(): the exe, its DLLs, redata, the licences, SOURCE.txt) and writes the two lists this
 ; script includes, then runs makensis with:
-;   /DVERSION=0.9.0  /DVERSION_TEXT="0.9.0 (prerelease)"  /DTAG=v0.9.0  /DCOMMIT=<full sha>
+;   /DVERSION=0.9.0  /DVERSION_TEXT="0.9.0 (prerelease)"  /DREF=<commit or tag>  /DCOMMIT=<full sha>
 ;   /DSTAGE=<staged folder>  /DOUTFILE=<installer.exe>
 ;
 ; What it does:
@@ -24,12 +24,12 @@
 
 !macro _NeedDefine NAME
   !ifndef ${NAME}
-    !error "${NAME} is not set: run packaging/make_installer.py, which passes VERSION, VERSION_TEXT, TAG, COMMIT, STAGE and OUTFILE"
+    !error "${NAME} is not set: run packaging/make_installer.py, which passes VERSION, VERSION_TEXT, REF, COMMIT, STAGE and OUTFILE"
   !endif
 !macroend
 !insertmacro _NeedDefine VERSION
 !insertmacro _NeedDefine VERSION_TEXT
-!insertmacro _NeedDefine TAG
+!insertmacro _NeedDefine REF
 !insertmacro _NeedDefine COMMIT
 !insertmacro _NeedDefine STAGE
 !insertmacro _NeedDefine OUTFILE
@@ -80,7 +80,7 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_LICENSEPAGE_TEXT_TOP "wkbai is free software under the GNU General Public License, version 3."
-!define MUI_LICENSEPAGE_TEXT_BOTTOM "You need not accept the GPL to use wkbai; it gives you the right to share and change it. The source: ${REPO}/tree/${TAG}"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "You need not accept the GPL to use wkbai; it gives you the right to share and change it. The source: ${REPO}"
 !define MUI_LICENSEPAGE_BUTTON "$(^NextBtn)"
 !insertmacro MUI_PAGE_LICENSE "${STAGE}\LICENSE"
 
@@ -106,8 +106,8 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.md"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Show the README"
-!define MUI_FINISHPAGE_LINK "wkbai's source code (${TAG})"
-!define MUI_FINISHPAGE_LINK_LOCATION "${REPO}/tree/${TAG}"
+!define MUI_FINISHPAGE_LINK "wkbai's source code (GitHub)"
+!define MUI_FINISHPAGE_LINK_LOCATION "${REPO}/tree/${REF}"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -285,8 +285,8 @@ Section "wkbai" SecMain
     ${EndIf}
   ${EndIf}
 
-  ; the source, at this release's tag
-  WriteINIStr "$INSTDIR\Source code (GitHub).url" "InternetShortcut" "URL" "${REPO}/tree/${TAG}"
+  ; the source, at this release's commit
+  WriteINIStr "$INSTDIR\Source code (GitHub).url" "InternetShortcut" "URL" "${REPO}/tree/${REF}"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME} ${VERSION_TEXT}"
@@ -294,7 +294,7 @@ Section "wkbai" SecMain
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\wkbai.exe"
   WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "TobiWahnKenobi (wkbai, a fork of wkbre2)"
   WriteRegStr HKCU "${UNINSTKEY}" "URLInfoAbout" "${REPO}"
-  WriteRegStr HKCU "${UNINSTKEY}" "Comments" "Source: ${REPO}/tree/${TAG} (commit ${COMMIT})"
+  WriteRegStr HKCU "${UNINSTKEY}" "Comments" "Source: ${REPO}/tree/${REF} (commit ${COMMIT})"
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'

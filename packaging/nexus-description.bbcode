@@ -9,11 +9,13 @@ With its [i]Original[/i] settings it looks and plays like the original game. Eve
 
 [size=4][b]Graphics[/b][/size] (Direct3D 12 or Vulkan)
 [list]
+[*]Six quality presets (Original, Low, Medium, High, Very high, Ultra): the first start picks one for your graphics card, and a built-in benchmark suggests the best one
 [*]Per-pixel lighting, real shadows (ray-traced on capable GPUs), dynamic global illumination
 [*]A physical sky with volumetric clouds, sunrises, sunsets and a moon with phases
 [*]Day and night, seasons and ten weathers: rain, snow cover, floods, frozen rivers that break
 [*]Water from the original's look up to ocean waves; rivers that flow downhill, waterfalls
-[*]Procedural fire, wind in trees and grass, FSR 3.1 upscaling, TAA, bloom and more
+[*]Procedural fire, wind in trees and grass, FSR 3.1 upscaling, TAA, bloom, HDR output and more
+[*]Ambient sound: birds, sea and rivers, rain, wind and thunder
 [/list]
 
 [size=4][b]Gameplay[/b][/size] (lobby options, off by default: with them off the game plays as the original)
@@ -31,8 +33,8 @@ With its [i]Original[/i] settings it looks and plays like the original game. Eve
 
 [size=4][b]Maps and tools[/b][/size]
 [list]
-[*]18 Great Britain maps made from real terrain data
-[*]A map editor in the main menu
+[*]Map editor with a terrain generator, campaigns and missions from data files, and a map-authoring kit for AI agents
+[*]Multiplayer over the network: every computer runs the game (lockstep), with joining running games, spectators and recordings
 [*]Recordings and a replay viewer, statistics, a timeline and a chronicle of each unit's life
 [*]In-game help (F1), rebindable keys, mods with a Mods menu
 [/list]
@@ -48,7 +50,7 @@ With its [i]Original[/i] settings it looks and plays like the original game. Eve
 [list]
 [*][b]Warrior Kings: Battles[/b]: your own copy, e.g. from [url=https://store.steampowered.com/app/299070/]Steam[/url]. wkbai includes none of the game's files.
 [*][b]64-bit Windows 10 or 11[/b]
-[*]A graphics card with [b]Direct3D 12[/b] (or Vulkan). Ray-traced effects (Ultra) need a ray-tracing GPU; the defaults run without one.
+[*]A graphics card with [b]Direct3D 12[/b] (or Vulkan). Ray-traced effects (Ultra) need a ray-tracing GPU; without one, Ultra runs with those effects off. An unknown card starts on Medium.
 [/list]
 
 [size=4][b]Installing[/b][/size]
@@ -70,7 +72,7 @@ Settings are in [font=Courier New]wkconfig.json[/font] in wkbai's folder; saves,
 [*]Windows only for now; no Linux or macOS build of the game yet.
 [*]The HD building models are not part of this download; they may come later as a mod of their own.
 [*]Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama matchmaking work.
-[*]Lockstep multiplayer is still in development and not in this build.
+[*]The Great Britain maps shown on GitHub are not part of this download.
 [*]FSR 4 needs AMD's own DLLs, which wkbai cannot ship; FSR 3.1 and FSR 1 are included.
 [*]The installer and the program are not code-signed (see Installing, step 2).
 [/list]
@@ -79,7 +81,7 @@ Settings are in [font=Courier New]wkconfig.json[/font] in wkbai's folder; saves,
 Use the Bugs tab here, or [url=https://github.com/TobiWahnKenobi/wkbai/issues]GitHub issues[/url]. Please say what you did, attach the crash report ([font=Courier New]%APPDATA%\wkbai\crashes[/font]) and wkbai's version (the file properties of wkbai.exe say 0.9.0).
 
 [size=4][b]Source code and licence[/b][/size]
-wkbai is free software under the [b]GNU General Public License, version 3[/b]. The source of this release: [url=https://github.com/TobiWahnKenobi/wkbai/tree/v0.9.0]github.com/TobiWahnKenobi/wkbai, tag v0.9.0[/url]. The installer carries the licence, the third-party notices and every library's licence ([font=Courier New]LICENSE[/font], [font=Courier New]THIRD-PARTY-NOTICES.md[/font], [font=Courier New]licenses\[/font]) and [font=Courier New]SOURCE.txt[/font], which names the exact commit.
+wkbai is free software under the [b]GNU General Public License, version 3[/b]. The source of this release is [b]wkbai-0.9.0-prerelease-source.zip[/b] in the Files tab, and on [url=https://github.com/TobiWahnKenobi/wkbai]GitHub[/url]. The installer carries the licence, the third-party notices and every library's licence ([font=Courier New]LICENSE[/font], [font=Courier New]THIRD-PARTY-NOTICES.md[/font], [font=Courier New]licenses\[/font]) and [font=Courier New]SOURCE.txt[/font], which names the exact commit.
 
 wkbai is developed with AI assistance (Claude) and reverse engineering of the original game's program, which is never shipped.
 

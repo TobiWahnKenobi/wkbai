@@ -96,7 +96,7 @@ def main():
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
     check(Path(config.get('gamePath', '')) == args.game, f'wkconfig.json gamePath = {config.get("gamePath")}')
     source = (inst / 'SOURCE.txt').read_text(encoding='utf-8')
-    check('/tree/v' in source, 'SOURCE.txt links the tag')
+    check('/tree/' in source and '(with local changes)' not in source, 'SOURCE.txt links the commit, built from a clean tree')
     check(reg_value('InstallLocation') == str(inst), 'uninstall entry (HKCU)')
     print(f'      {len(files)} files, {sum((inst / f).stat().st_size for f in files) / 1e6:.0f} MB; entry "{reg_value("DisplayName")}"')
 
