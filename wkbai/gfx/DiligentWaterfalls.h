@@ -82,10 +82,12 @@ struct Waterfall {
 // tiles, else onto the ground where it stops dropping steeply)
 std::vector<Waterfall> FindWaterfalls(const Terrain* terrain);
 
-// Where the waterfalls are heard (their feet, near ones merged): built with the waterfalls drawn
-// (DiligentWaterfalls), for the client's sounds (EnvironmentView: UpdateWaterfallSounds); how
-// loud by their size (1: a fall 5 m high and 5 m wide); cascade: a painted river's
-struct WaterfallSoundSpot { Vector3 pos; float strength; bool cascade; };
+// Where the waterfalls are heard: at their feet (the pool below, never the lip), out from the
+// cliff in the open air above the ground (near ones merged, at the strongest one's foot): built
+// with the waterfalls drawn (DiligentWaterfalls), for the client's sounds (AmbientAudio); how
+// loud by their size (1: a fall 5 m high and 5 m wide); cascade: a painted river's;
+// dir: the way the water falls (x, z), to step out from the cliff; peak: the strongest foot's
+struct WaterfallSoundSpot { Vector3 pos; float strength; bool cascade; float dirX = 0, dirZ = 0, peak = 0; };
 extern std::vector<WaterfallSoundSpot> g_waterfallSoundSpots;
 
 // The waterfalls drawn after the water (DiligentEnhancedTerrainRenderer), by

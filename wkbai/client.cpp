@@ -284,6 +284,11 @@ void Client::tick()
 					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
 					session["customOrder"] = list.is_object() && list.value("customOrder", false);
 					for (const auto& m : list.is_object() ? list.value("list", nlohmann::json::array()) : nlohmann::json::array()) {
+						// (each a folder looked through when they are mounted: a relay naming a million)
+						if (mods.size() >= MAX_HOST_MODS) {
+							printf("Client: the host's logic mods past %zu left out\n", MAX_HOST_MODS);
+							break;
+						}
 						std::string local;
 						for (const auto& o : own.is_object() ? own.value("mods", nlohmann::json::array()) : nlohmann::json::array())
 							if (o.value("files", 0) > 0 && o.value("logic", std::string()) == m.value("logic", std::string("-")))
@@ -291,7 +296,7 @@ void Client::tick()
 						if (!local.empty())
 							mods.push_back({ { "local", local } });
 						else {
-							mods.push_back({ { "sent", m.value("index", 0) }, { "name", m.value("name", std::string("host mod")) } });
+							mods.push_back({ { "sent", m.value("index", 0) }, { "name", HostLine(m.value("name", std::string("host mod")), 200) } });
 							wanted.push_back(m.value("index", 0));
 						}
 					}
@@ -318,13 +323,14 @@ void Client::tick()
 				else if (kind == 'w') try {
 					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					relayWelcomed = true;
-					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
+					relayDelay = w.is_object() ? std::min(w.value("delay", 0u), (uint32_t)Server::MAX_SPECTATOR_DELAY) : 0u;
 					printf("Client: watching %s through the spectator relay, %u s late\n", relayGame.c_str(), relayDelay);
 					// the game as its host lists it now
 					const nlohmann::json l = w.is_object() ? w.value("listing", nlohmann::json::object()) : nlohmann::json::object();
 					std::string what;
 					if (l.is_object() && l.value("name", std::string()).size())
-						what = " " + l.value("name", std::string()) + " (" + l.value("host", std::string("?")) + ", " + l.value("map", std::string("?")) + ", "
+						what = " " + HostLine(l.value("name", std::string()), 100) + " (" + HostLine(l.value("host", std::string("?")), 100) + ", "
+							+ HostLine(l.value("map", std::string("?")), 100) + ", "
 							+ std::to_string(l.value("players", 0)) + " players)";
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());
@@ -1637,20 +1643,32 @@ void Client::writeHostModFile(const std::string& index, const std::string& path,
 		if (hostModFiles == MAX_HOST_MOD_FILES)
 			printf("Client: the host's mod files past %u left out\n", MAX_HOST_MOD_FILES);
 		hostModFiles = MAX_HOST_MOD_FILES + 1;
+		hostModsFailed = "they have more than " + std::to_string(MAX_HOST_MOD_FILES) + " files";
 		return;
 	}
-	hostModFiles++;
+	std::error_code ec;
+	// (another game's, left by a program that stopped in it, would be mounted with these)
+	if (hostModFiles++ == 0)
+		std::filesystem::remove_all(g_userPath / "HostMods", ec);
 	// (4 GB in all, the most a relay keeps of a host's mods (maxModMB): no more of a host, or a
 	// relay anyone may run, filling this computer's disk)
 	if (hostModBytes + data.size() > (4096ull << 20)) {
 		printf("Client: the host's mod file %s left out: over 4 GB of the host's mods\n", rel.c_str());
+		hostModsFailed = "they are over 4 GB";
 		return;
 	}
 	hostModBytes += data.size();
 	const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
-	std::error_code ec;
 	std::filesystem::create_directories(file.parent_path(), ec);
-	std::ofstream(file, std::ios::binary).write(data.data(), (std::streamsize)data.size());
+	std::ofstream out(file, std::ios::binary);
+	out.write(data.data(), (std::streamsize)data.size());
+	out.close(); // (the last of it leaves the buffer here: a full disk shows)
+	if (!out) {
+		if (hostModsFailed.empty())
+			printf("Client: the host's mod file %s can't be written\n", rel.c_str());
+		hostModsFailed = rel + " can't be written (is the disk full?)";
+		return;
+	}
 	SetFileTimeOf(file, time);
 }
 
@@ -1676,6 +1694,7 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	relayLink = serverLink;
 	hostModBytes = 0;
 	hostModFiles = 0;
+	hostModsFailed.clear();
 	hostModNamesBad = false;
 	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
@@ -1684,6 +1703,7 @@ void Client::sendLobbyHello(const std::string& name, const std::string& password
 	relayLink = nullptr;
 	hostModBytes = 0;
 	hostModFiles = 0;
+	hostModsFailed.clear();
 	hostModNamesBad = false;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
 	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));
@@ -1944,6 +1964,17 @@ void Client::sendEnvironmentDebug(const std::string& name, float value)
 	NetPacketWriter msg{ NETSRVMSG_ENVIRONMENT_DEBUG };
 	msg.writeFloat(value);
 	msg.writeStringZ(name);
+	serverLink->send(msg);
+}
+
+void Client::sendEnvironmentDebugAt(const std::string& name, const Vector3& at)
+{
+	NetPacketWriter msg{ NETSRVMSG_ENVIRONMENT_DEBUG };
+	msg.writeFloat(0.0f);
+	msg.writeStringZ(name);
+	msg.writeFloat(at.x);
+	msg.writeFloat(at.y);
+	msg.writeFloat(at.z);
 	serverLink->send(msg);
 }
 

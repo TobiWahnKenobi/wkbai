@@ -16439,6 +16439,38 @@ void Test_Lockstep()
 			&& again.replay->desyncStep == UINT32_MAX);
 		std::filesystem::remove_all(bad, ec);
 	}
+	// a guest's recording keeps the host's Lua AI, which the game plays, not its own of that name,
+	// and a replay plays the recording's
+	{
+		const std::filesystem::path rec = folder.parent_path() / "wkbai guest script";
+		const std::filesystem::path own = g_userPath / "saved" / "LuaAI" / "WkbaiGuestTest.lua";
+		std::error_code ec;
+		std::filesystem::create_directories(own.parent_path(), ec);
+		std::ofstream(own, std::ios::binary) << "-- the guest's own";
+		std::string code;
+		{
+			Server guest;
+			guest.loadSaveGame(PathToUtf8(setupSave).c_str());
+			check("without a lockstep game its own script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the guest's own");
+			nlohmann::json begin;
+			begin["you"] = 1;
+			begin["luaScripts"] = { { "wkbaiguesttest", "-- the host's" } };
+			guest.lockstepGuestClients(begin, nullptr);
+			guest.lockstepGuestBegin(begin);
+			guest.aiScripts[1] = "WkbaiGuestTest";
+			check("a guest plays the host's script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+			check("a script the host has not: none", !guest.luaAICode("Advanced", code));
+			check("the guest's recording started", guest.startRecording(rec, std::string()));
+			guest.stopRecording();
+		}
+		std::filesystem::remove(own, ec);
+		{
+			Server again;
+			again.loadSaveGame(PathToUtf8(rec / "start.sav").c_str());
+			check("its replay plays the host's script", again.startReplay(rec) && again.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+		}
+		std::filesystem::remove_all(rec, ec);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }
@@ -17320,6 +17352,22 @@ void Test_SaveAtomic()
 		const bool loaded = CampaignProfile::load(p.name, back);
 		check("a campaign saved over and read back", saved && loaded && back.seed == 777 && back.conquered.size() == 2);
 		CampaignProfile::remove(p.name);
+	}
+	// a map's water design: saved over with the older one whole until then, one that can't be
+	// written said so
+	{
+		const std::filesystem::path water = folder / "atomic.water", blocked = folder / "blocked.water";
+		WaterDesign design;
+		const bool saved = design.save(water) && design.save(water);
+		std::ifstream in(water, std::ios::binary);
+		const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+		std::filesystem::create_directories(blocked / "in", ec);
+		const bool refused = !design.save(blocked);
+		check("a water design saved over whole, one that can't be written refused", saved && refused && text == design.toText() + '\n' && leftovers() == 0);
+		std::filesystem::remove(water, ec);
+		std::filesystem::remove(blocked / "in", ec);
+		std::filesystem::remove(blocked, ec);
 	}
 	printf("SAVEATOMIC all %d\n", (int)ok);
 }

@@ -8,6 +8,7 @@
 #include "MapFolder.h"
 #include "terrain.h"
 #include "file.h"
+#include "platform.h"
 #include "tags.h"
 #include "TrnTextureDb.h"
 #include "gfx/bitmap.h"
@@ -52,9 +53,7 @@ namespace {
 	{
 		std::error_code ec;
 		fs::create_directories(p.parent_path(), ec);
-		std::ofstream f(p, std::ios::binary);
-		f.write(data.data(), (std::streamsize)data.size());
-		return (bool)f;
+		return WriteFileWhole(p, data.data(), data.size());
 	}
 	// a game file (data.bcp, mods, saved, redata) as text; false when there is none
 	bool ReadGameFile(const std::string& path, std::string& out)

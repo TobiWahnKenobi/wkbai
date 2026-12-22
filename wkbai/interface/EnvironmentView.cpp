@@ -4,6 +4,7 @@
 
 #include "EnvironmentView.h"
 #include <functional>
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
@@ -411,6 +412,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		g_flashStart = SDL_GetTicks();
 		g_boltPos = st.lightningPos;
 		g_boltSeed = st.lightningCount * 7919u;
+		AmbientThunder(st.lightningPos); // (its thunder, AmbientAudio.cpp)
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
 	v.lightningFlash = g_flashStart && since < 1.2f ? StrikeLight(g_boltSeed, since) : 0.0f;
@@ -432,6 +434,8 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
 			glowStart = t;
 			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
+				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, STORM_CLOUD_BASE + 200.0f, 0.0f)); // (its rumble)
 		}
 		const float age = t - glowStart;
 		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
@@ -1372,39 +1376,6 @@ int MinimapTreeSnow()
 	if (!v.active || v.snowCover < 0.02f)
 		return 0;
 	return (int)std::lround(std::min(1.0f, v.snowCover * 1.3f) * 16.0f);
-}
-
-void UpdateWaterfallSounds(Client* client)
-{
-	SoundPlayer* player = SoundPlayer::getSoundPlayer();
-	if (!player)
-		return;
-	const Vector3 ear = client->camera.position;
-	// the nearest (by how loud they are there)
-	std::vector<std::pair<float, const WaterfallSoundSpot*>> heard;
-	for (const WaterfallSoundSpot& s : g_waterfallSoundSpots) {
-		const float d = std::sqrt((s.pos - ear).sqlen3());
-		if (d < 320.0f)
-			heard.push_back({ std::min(1.5f, s.strength) / (1.0f + d / 30.0f), &s });
-	}
-	std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-	const float flow = WaterfallFlow(g_environment);
-	for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++) {
-		if (slot >= (int)heard.size() || flow < 0.12f) {
-			player->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
-			continue;
-		}
-		const WaterfallSoundSpot& s = *heard[slot].second;
-		// falls: the river's rush, the deeper and louder the more water; cascades and trickles: the
-		// stream's
-		const bool small = s.cascade || flow < 0.5f || s.strength < 0.4f;
-		static const char* const river = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_river_1.wav";
-		static const char* const stream = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_stream_2.wav";
-		const float size = std::clamp(s.strength, 0.2f, 1.5f);
-		const float gain = std::clamp(0.35f + 0.45f * size, 0.3f, 1.0f) * std::clamp(flow, 0.15f, 1.6f) * 0.8f;
-		const float pitch = std::clamp(1.15f - 0.12f * flow - 0.05f * size, 0.8f, 1.2f);
-		player->setLoop(slot, small ? stream : river, s.pos, 8.0f + 10.0f * size * std::min(flow, 1.5f), gain, pitch);
-	}
 }
 
 void AddNightLights(Client* client, const Vector3& camera, const Vector3& target, float reach, std::vector<std::pair<float, std::array<float, 7>>>& list)

@@ -923,8 +923,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float SIGMA = 0.045;
 	float thickAt = 0.75, coverAt = 0.5;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
-	float flashLit = 0; // (how much of the light a lightning flash's is)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
+	float flashLit = 0; // (how much of the light a lightning flash's is)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
 	// erosion (which only takes density away: it finds every cloud the full step would), until it
 	// finds cloud, then a step back and the full steps from there; six empty full steps in a row

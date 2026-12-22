@@ -22,6 +22,7 @@
 #include "MapFolder.h"
 #include "terrain.h"
 #include "file.h"
+#include "platform.h"
 #include <stb_image.h>
 
 #include <algorithm>
@@ -54,9 +55,7 @@ namespace {
 	{
 		std::error_code ec;
 		fs::create_directories(p.parent_path(), ec);
-		std::ofstream f(p, std::ios::binary);
-		f.write(data.data(), (std::streamsize)data.size());
-		return (bool)f;
+		return WriteFileWhole(p, data.data(), data.size());
 	}
 	bool ReadJson(const fs::path& p, json& j)
 	{

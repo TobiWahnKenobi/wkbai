@@ -3900,6 +3900,17 @@ Screens.options = {
 			if o.type == "toggle" then
 				local text = (v ~= 0) and T("FRONT_END_BUTTON_ON") or T("FRONT_END_BUTTON_OFF")
 				if button(text, cx, ry + L(6), L(172), L(38), enabled) then setOption(o.id, (v ~= 0) and 0 or 1) end
+				-- its own slider to the right (the ambience's volumes), with its help
+				local b = o.beside
+				if b then
+					local benabled = isOptionEnabled(b.id)
+					local bx = cx + L(200)
+					helpZone("option/" .. b.id, bx - L(6), ry, L(320), rowH)
+					local p = sliderPosition(b, getOption(b.id))
+					local np = slider(b.id, p, bx - L(6), ry - L(4), L(210), benabled)
+					if np ~= p then setOption(b.id, sliderValue(b, np)) end
+					drawText(FONT_LIST, bx + L(220), ry + L(22), formatValue(b, getOption(b.id)), benabled and YELLOW or GREY, S)
+				end
 			elseif o.type == "text" then
 				-- an entry line, written into the setting as it is typed; the hint while empty
 				local state = optionsState.texts[o.id]

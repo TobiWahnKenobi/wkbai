@@ -359,6 +359,11 @@ struct ServerEnvironment {
 	// there), "weather" (an EnvWeather held from now on, -1: chosen again as usual); the clients
 	// are told at once
 	void debugSet(Server& server, const std::string& name, float value);
+	// the F2 debugger's test tools at a place on the map (the ambience's tests): "fire" (a small
+	// wildfire: a patch and a ring round it), "bigFire" (a wide front, a few dozen metres),
+	// "lightning" (a strike on the ground there: its flash and thunder, nothing hit). Whatever
+	// the weather: no fire risk asked, though the land must burn (no fire on water, rock, sand)
+	void debugAt(Server& server, const std::string& name, const Vector3& at);
 	// a new game's clock put at the start hour and season, whatever the map's game time: once,
 	// by the first update or by a debug jump of the clock before it
 	void startClock(float now);

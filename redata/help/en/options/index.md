@@ -19,14 +19,14 @@ wkbai's settings: graphics, controls and keys, the interface, sound, the display
 
 ## The tabs
 
-The top row of tabs holds the groups; Graphics and Controls have a second row with their pages.
+The top row of tabs holds the groups; Graphics, Controls and Sound have a second row with their pages.
 
 | Tab | Pages |
 |---|---|
 | **Graphics** | [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
 | **Controls** | [Keyboard](controls/keyboard.md), [Mouse](controls/mouse.md), [Camera](controls/camera.md) |
 | **Interface** | [Interface](interface.md) |
-| **Sound** | [Sound](sound.md) |
+| **Sound** | [General](sound.md), [Ambience](ambience.md) |
 | **System** | [System](system.md) |
 | **Online** | [Online](online.md) |
 | **Agent control** | [Agent control](agent-control.md) |
