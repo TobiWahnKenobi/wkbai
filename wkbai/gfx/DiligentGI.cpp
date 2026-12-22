@@ -231,6 +231,7 @@ void CreateGIResources(DiligentGfx* gfx)
 		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "GIBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "cloudCoverMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "skyOccTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "modelCapture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "modelDepth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -259,6 +260,7 @@ void CreateGIResources(DiligentGfx* gfx)
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(env.cloudBuffer);
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "GIBuffer")->Set(env.giBuffer);
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(env.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudCoverMap")->Set(env.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "skyOccTexture")->Set(env.skyOcc->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "modelCapture")->Set(env.giCapture->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	env.giSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "modelDepth")->Set(env.giCaptureDepth->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
