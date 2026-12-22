@@ -2145,7 +2145,14 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	// the lake's own beside them, and the two had parted along their shared edges, a hairline crack
 	// with the ground showing through, the play test 17 of 17.9, 2026-12-09)
 	const float shallowFlood = WeatherParams.z > 0.05 ? saturate(1 - depth / 1.5) * saturate((WeatherParams.z - 0.05) * 4) : 0;
-	pos += offset * (1 - 0.7 * shallowFlood)
+	// (Extend map: the waves settle over the last tiles before the far rings' water, which lies flat:
+	// a wave's crest or trough along the edge had left a slit there, the sand showing through)
+	float settled = 1;
+	if (FarGround.w != 0 && FarArea.z > 0) {
+		const float2 outside = max(-pos.xz, pos.xz - FarArea.xy);
+		settled = smoothstep(0, 60, FarArea.z - max(outside.x, outside.y));
+	}
+	pos += offset * settled * (1 - 0.7 * shallowFlood)
 		* (1 - MapIceShare(pos)); // (no waves under the ice: the frozen coast had still moved, the user's play test 10 of 17.9, 2026-12-04)
 	o.Pos = mul(float4(pos, 1), Transform);
 	o.World = pos;
@@ -2631,23 +2638,61 @@ float3 GlintThroughFog(float3 glint, float fog) { return glint * fog * 0.75; }
 // horizon and find the far land and sea in the frame, which do not stand in front of the sun)
 float GlintSeen(float seenA, float3 l) { return 1 - seenA * 0.7 * smoothstep(0.03, 0.15, l.y); }
 
+// The far sea's ripples (their slope, about -1 to 1): the ripple map at the scale a pixel can hold,
+// twice as coarse with every doubling of the pixel's footprint, blended between two such scales,
+// so they stay as fine on the screen out to the horizon and drift with the wind at a wave's pace
+// (longer waves faster). At one scale they had aliased into a grid of lines running to the horizon
+// (the user's play test of 2026-11-28); weakened against that, they broke off in a line where the
+// near water ends, a flat dark band beyond it (the play test of 2026-12-20: "waves end rather
+// abruptly in far land").
+float2 FarRipples(float2 xz)
+{
+	const float scale = WaterParams.z * 0.33;
+	float2 gx = ddx(xz) * scale, gy = ddy(xz) * scale;
+	// (by the footprint's short side, or an eighth of its long one, which the anisotropic filter
+	// takes in: by the long one, seen from higher up the ripples had smeared into broad bands)
+	float a = length(gx), b = length(gy);
+	float oct = clamp(log2(max(max(min(a, b), max(a, b) / 8), 1e-6) * 40), 0, 7);
+	float o0 = floor(oct);
+	float2 dir = WindParams.z > 0 ? WindParams.xy : float2(0.94, 0.34);
+	float2 slope = 0;
+	[unroll] for (int k = 0; k < 2; k++) {
+		// (each scale and layer turned its own way, bent and made stronger and weaker by broad gusts:
+		// lying alike, the map's repeats had shown as rows of scales from high up; and no stronger than
+		// the near water's waves, which average out over a pixel there)
+		float o = o0 + k, m = exp2(-o);
+		float s1, c1, s2, c2;
+		sincos(o * 1.1 + 0.4, s1, c1);
+		sincos(o * 1.1 + 1.5, s2, c2);
+		const float2x2 r1 = float2x2(c1, -s1, s1, c1) * m, r2 = float2x2(c2, -s2, s2, c2) * m * 1.73;
+		float2 p = xz * scale, d = dir * (GrassParams.z * 3 * scale * exp2(0.5 * o));
+		float2 gust = normalTexture.SampleGrad(cloudSampler, frac(mul(r2, d * 0.5) * -0.11) + mul(r2, p) * 0.11, mul(r2, gx) * 0.11, mul(r2, gy) * 0.11).xy - 0.5;
+		const float2 bend = gust * 0.8;
+		slope += (k ? oct - o0 : 1 - (oct - o0)) * 0.4 * saturate(0.85 + gust.x * 1.5)
+			* (normalTexture.SampleGrad(cloudSampler, mul(r1, p) + bend - frac(mul(r1, d)), mul(r1, gx), mul(r1, gy)).xy - 0.5
+				+ (normalTexture.SampleGrad(cloudSampler, mul(r2, p) - bend.yx - frac(mul(r2, d)) + 0.37, mul(r2, gx), mul(r2, gy)).yx - 0.5) * 0.6);
+	}
+	return slope;
+}
+
 float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float fresh)
 {
 	float3 v = normalize(FogCamera.xyz - world);
 	float3 l = normalize(SunDirection);
 	float far = saturate((distance(world, FogCamera.xyz) - 1500) / 10000);
-	float2 ruv = world.xz * WaterParams.z * 0.33;
-	float2 slope = (normalTexture.Sample(cloudSampler, ruv + WaterRipples.xy).xy - 0.5)
-		+ (normalTexture.Sample(cloudSampler, ruv * 2.1 + WaterRipples.zw).yx - 0.5) * 0.6;
-	slope *= 0.4 * (1 - 0.7 * far);
-	// (fainter where a pixel holds many of them: their texels had aliased into a grid of lines
-	// running to the horizon, the user's play test of 2026-11-28; the glitter is SunPath's there.
-	// A third of them kept there, blurred by the map's mips: wholly gone, the far sea had been a
-	// flat mirror of the clouds, a pale band of blocks beyond the near water, the user's play test
-	// 8 of 17.9, 2026-11-30: "Far land water should also have normalmapping matching roughly the
-	// game/near water")
-	if (trace)
-		slope *= lerp(0.35, 1, saturate(1.5 - length(fwidth(ruv)) * 8));
+	float2 slope = FarRipples(world.xz) * 0.4;
+	// the wind in it: the ripples as steep as the wind makes them, and the waves too small for a
+	// pixel out here as roughness, by the same slope variance as the sun's path (SunPath). Seen at
+	// a grazing angle the faces turned to the viewer fill the view (the others hide behind them),
+	// so the sea mirrors the sky higher up, and less of it, and the mirror image of the land breaks
+	// up. The same calm mirror in any wind, it had lain flat beyond the near water's storm waves,
+	// the user's play test of 2026-12-20: "the reflection in far land is completely undisturbed
+	// even when the wind is strong".
+	float windU = WindParams.z > 0 ? WindParams.z * 20 : 5;
+	float rough = smoothstep(2, 14, windU) * (1 - 0.6 * fresh);
+	slope *= lerp(1, 1.8, rough);
+	float sigma = sqrt(max(0.5 * (0.003 + 0.00512 * windU) - dot(slope, slope), 0));
+	slope += v.xz / max(length(v.xz), 1e-3) * sigma * 0.2 * rough * saturate(1 - v.y / max(3 * sigma, 1e-3));
 	float3 n = normalize(float3(slope.x, 1, slope.y));
 	float cloud = CloudLight(world);
 	float2 uv = world.xz * WaterParams.y;
@@ -2664,7 +2709,7 @@ float3 FarSeaColour(float3 world, float4 svpos, bool trace, float4 seenIn, float
 	float4 seen = trace ? ScreenReflection(svpos, world, r) : seenIn;
 	// (the frame's mirror image less far out, where its few steps at the grazing view drew the
 	// clouds as stretched blocks)
-	seen.a *= 1 - 0.6 * far;
+	seen.a *= (1 - 0.6 * far) * (1 - 0.8 * rough);
 	sky = lerp(sky, seen.rgb, seen.a);
 	float glint = max(pow(saturate(dot(r, l)), 160) * 0.45, SunPath(v, l, world)) * cloud * GlintSeen(seen.a, l) * GlintLight();
 	sFarGlint = GlintColour(glint);
@@ -4626,6 +4671,7 @@ struct WaterFieldData {
 	std::vector<float> out; // RGBA per corner, as uploaded
 	float builtRise = -1e30f;
 	int edge = 0;
+	bool farLand = false; // Extend map's far rings lie beyond the terrain's edge, their water at its levels
 	bool on = false;
 };
 
@@ -7701,6 +7747,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
 		_impl->waitWaterField();
 		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
+		_impl->field.farLand = extendedFar() != nullptr;
 	if (!lakeVertices.empty()) {
 		BufferDesc lakeDesc;
 		lakeDesc.Name = "Terrain water vertices";
@@ -9247,14 +9294,20 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 					lv = std::min(lv, f.ground[c] - 0.3f);
 			}
 			const bool seaEdge = f.boundary[c] && f.base[c] > -1e29f && tide[c] > 0 && flood[c] < 0.5f && lv - f.ground[c] >= 3.0f;
-			if (f.boundary[c] && !seaEdge)
+			// (nor any water at the terrain's own edge with far land beyond it: the first ring's water goes
+			// on there at the same level, over the same bed. Pulled under the bed, a channel 3 m deep had
+			// its last tile's water missing, a straight strip of sand across it, the user's play test of
+			// 2026-12-21)
+			const bool runsOn = f.farLand && f.boundary[c] && f.base[c] > -1e29f && flood[c] < 0.5f
+				&& (cx == 0 || cz == 0 || cx == VW - 1 || cz == VH - 1);
+			if (f.boundary[c] && !seaEdge && !runsOn)
 				lv = std::min(lv, f.ground[c] - 0.3f);
 			if (!f.mesh[c])
 				lv = f.ground[c] - 1.0f;
 			out[c * 4] = lv;
 			out[c * 4 + 1] = flood[c];
 			out[c * 4 + 2] = f.ground[c];
-			out[c * 4 + 3] = f.boundary[c] && !seaEdge ? 0.0f : tide[c];
+			out[c * 4 + 3] = f.boundary[c] && !seaEdge && !runsOn ? 0.0f : tide[c];
 		}
 	// (tests: WKB_FIELD_WET="x0 z0 x1 z1", corners: those whose water shows over the ground there)
 	if (const char* fw = std::getenv("WKB_FIELD_WET")) {
@@ -9296,7 +9349,7 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 							if (slopedOwn[n] && !f.step[n] && out[n * 4] > f.ground[n] + 0.05f && out[c * 4] - out[n * 4] >= 0.5f + std::max(0.0f, f.ground[c] - f.ground[n]) && plates++ < 400)
 								printf("FIELD PLATE rise %.2f at %d %d - %d %d (world %.0f %.0f): %.2f m\n", rise, cx, cz, nx, nz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, out[c * 4] - out[n * 4]);
 						}
-				if (f.boundary[c] && d > -0.05f && d < 3.0f && boundary++ < 400)
+				if (f.boundary[c] && !(f.farLand && (cx == 0 || cz == 0 || cx == VW - 1 || cz == VH - 1)) && d > -0.05f && d < 3.0f && boundary++ < 400)
 					printf("FIELD BOUNDARY rise %.2f at %d %d (world %.0f %.0f): %.2f over the ground\n", rise, cx, cz, (cx - f.edge) * 5.0f, (cz - f.edge) * 5.0f, d);
 				for (int s = 0; s < 2; s++) {
 					const int nx = cx + (s == 0), nz = cz + (s == 1);
@@ -10101,6 +10154,7 @@ bool DiligentEnhancedTerrainRenderer::updateWater()
 	if (std::getenv("WKB_WATER_FIELD") || (terrain->waterDesign && !std::getenv("WKB_WATER_QUADS")))
 		_impl->waitWaterField();
 		BuildWaterField(terrain, lakeVertices, _impl->chunks, CHUNK, pins, _impl->field);
+		_impl->field.farLand = extendedFar() != nullptr;
 	_impl->indicesDirty = true;
 	_impl->lakeVertexBuffer.Release();
 	if (!lakeVertices.empty()) {
