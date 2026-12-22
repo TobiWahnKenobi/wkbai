@@ -410,10 +410,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   `dump` throw).
 - **What one address's connections do goes into the log `logLinesPerMinute` (30) lines a minute at
   most** (`LOG_OF`, `mayLog`, `logMinute`; probe `logbudget`): refusals, watching and leaving, a
-  start or a map sent, no hello, too slow, a game registered. The rest is counted, one line an
-  address a minute. One address that connected, was refused and came again, or watched and left
-  again and again, wrote a line each time, without end. The relay's own lines, games' lines and
-  chat (5 lines in 10 s a spectator) are not counted. (test_protocol's main relay: 1000000, as
+  start, mods or a map sent, no hello, too slow, chat; and as many again of its games
+  (`LOG_GAME`): registered, started, a listing, the host gone or back, ended. The rest is counted,
+  one line each an address a minute. One address that connected, was refused and came again, or watched and left
+  again and again, wrote a line each time, without end; so did a host that sent its game's start
+  again and again, for each packet. The relay's own lines and its status are not counted. (test_protocol's main relay: 1000000, as
   all its checks come from 127.0.0.1.)
 - **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
   `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing

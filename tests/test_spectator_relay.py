@@ -260,6 +260,10 @@ class SpectatorRelayTest(unittest.TestCase):
         self.assertTrue(tm.wait_for(lambda: 'lines more of what its connections did not logged' in budget.text(), 75), tail)
         self.assertEqual(budget.text().count('refused: No such game'), 10, tail)
         self.assertRegex(budget.text(), r'RELAY 127\.0\.0\.1: 50 lines more of what its connections did not logged', tail)
+        # (and a host that sent its start 300 times: 10 lines of its games)
+        self.assertTrue(tm.wait_for(lambda: 'lines more of what its games did not logged' in budget.text(), 75), tail)
+        self.assertLess(budget.text().count(': the start at step'), 11, tail)
+        self.assertGreater(budget.text().count(': the start at step'), 5, tail)
         self.assertIsNone(fuzz.proc.poll(), 'the fuzz relay ended' + tail)
         # (the logs are UTF-8: what spectators and hosts sent that isn't, '?')
         for r in (relay, fuzz):
