@@ -343,7 +343,9 @@ void Client::tick()
 
 			switch (type) {
 			case NETCLIMSG_TEST: {
-				std::string msg = br.readStringZ();
+				// (a packet of NetPacketWriter's holds less: a changed host's or relay's line of
+				// megabytes was kept and drawn whole)
+				const std::string msg = HostLine(br.readStringZ(), 500);
 				addChat(msg);
 				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
 				fflush(stdout);
@@ -1279,14 +1281,15 @@ void Client::tick()
 					hostFilesOver = false;
 				}
 				// (at most 4096 files and 64 MB in all, a few kB each from a real host: a changed host's,
-				// or a relay anyone may run, sent parts with no end, kept in memory until it ran out)
+				// or a relay anyone may run, sent parts with no end, kept in memory until it ran out.
+				// A name is a packet's at most, 256 bytes: one of megabytes wasn't counted)
 				if (hostFiles.empty())
 					hostFilesBytes = 0;
 				const auto had = hostFiles.find(name);
 				const size_t kept = had == hostFiles.end() ? 0 : had->second.size();
-				if (files > 0 && ((had == hostFiles.end() && hostFiles.size() >= 4096) || hostFilesBytes - (part == 0 ? kept : 0) + text.size() > (64u << 20))) {
+				if (files > 0 && (name.size() > 256 || (had == hostFiles.end() && hostFiles.size() >= 4096) || hostFilesBytes - (part == 0 ? kept : 0) + text.size() > (64u << 20))) {
 					if (!hostFilesOver)
-						printf("Client: the host's AI General files left out: more than 4096 files or 64 MB\n");
+						printf("Client: the host's AI General files left out: more than 4096 files or 64 MB, or a name past 256 bytes\n");
 					hostFilesOver = true;
 					break;
 				}
@@ -1510,7 +1513,7 @@ void Client::tick()
 				break;
 			}
 			case NETCLIMSG_JOIN_REFUSED: {
-				refusedReason = br.readStringZ();
+				refusedReason = HostLine(br.readStringZ(), 500);
 				printf("Client: the host turned us away: %s\n", refusedReason.c_str());
 				break;
 			}
@@ -1535,7 +1538,7 @@ void Client::tick()
 				// the host's map (NetMaps.h): the menu asks its player, if this computer lacks it
 				MapOffer o;
 				o.gamePath = br.readStringZ();
-				o.title = br.readStringZ();
+				o.title = HostLine(br.readStringZ(), 200);
 				o.hash = br.readStringZ();
 				const uint32_t low = br.readUint32(), high = br.readUint32();
 				o.bytes = (uint64_t)high << 32 | low;

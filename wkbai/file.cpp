@@ -17,6 +17,7 @@
 #include <set>
 #include <nlohmann/json.hpp>
 #include "settings.h"
+#include "network.h"
 #include "util/StriCompare.h"
 
 #ifdef _WIN32
@@ -962,6 +963,16 @@ std::string Utf8Repaired(const std::string& str)
 		return str;
 	out.append(str, copied, std::string::npos);
 	return out;
+}
+
+std::string HostLine(const std::string& text, size_t max)
+{
+	// (cut again once repaired: a bad byte is 3 as U+FFFD)
+	std::string line = NetPacketWriter::cutUtf8(Utf8Repaired(NetPacketWriter::cutUtf8(text, max)), max);
+	for (char& ch : line)
+		if ((unsigned char)ch < 0x20 || ch == 0x7f)
+			ch = ' ';
+	return line;
 }
 
 bool FileNameOk(const std::string& name)
