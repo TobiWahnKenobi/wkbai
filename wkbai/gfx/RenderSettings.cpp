@@ -188,6 +188,7 @@ void RenderSettings::load()
 	fixedCamera = g_settings.value<bool>("fixedCamera", def.fixedCamera);
 	musicVolume = g_settings.value<float>("musicVolume", def.musicVolume);
 	effectsVolume = g_settings.value<float>("effectsVolume", def.effectsVolume);
+	ambienceVolume = g_settings.value<float>("ambienceVolume", def.ambienceVolume);
 	showFps = g_settings.value<bool>("showFps", def.showFps);
 	applyExtendMap();
 }
@@ -328,6 +329,7 @@ void RenderSettings::save()
 	g_settings["fixedCamera"] = fixedCamera;
 	g_settings["musicVolume"] = musicVolume;
 	g_settings["effectsVolume"] = effectsVolume;
+	g_settings["ambienceVolume"] = ambienceVolume;
 	g_settings["showFps"] = showFps;
 	SaveSettings();
 }

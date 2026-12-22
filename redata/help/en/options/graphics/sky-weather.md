@@ -34,7 +34,9 @@ How the clouds are made. Needs Cloud shadows.
 - **Original:** the original's cloud shadows, a pattern scrolling over the ground.
 - **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
 - **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. At dawn and dusk their sides lit by the low sun glow gold and orange against grey-blue bodies; only right at sunrise do the clouds away from the sun take a pink tinge. They form, drift and change with the weather.
+- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather.
+
+**Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
 
@@ -55,13 +57,13 @@ With Volumetric clouds: how detailed the clouds' shapes are.
 
 - **Low:** one even density through the cloud layer.
 - **Medium** (the default): thick and thin clouds; a cloud deck with denser and thinner parts.
-- **High:** also finer billows on the tops, and storm clouds as towers under wide anvils.
+- **High:** also billows that bulge the clouds' surface in and out, with darker creases between them, and storm clouds as towers under wide anvils.
 - **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
 - **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
 
 **Cost:** small next to Cloud quality; the higher levels add a few texture reads per pixel of sky. Ultra costs no more than Very high to speak of.
 
-A thunderstorm's towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
+From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
 
 > wkbai: before this version, Ultra was what Very high is now.
 

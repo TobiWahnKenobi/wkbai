@@ -44,6 +44,7 @@
 #include "../gfx/ChimneySmoke.h"
 #include "../gfx/BloodDrip.h"
 #include "EnvironmentView.h"
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../TreeModels.h"
 #include "../settings.h"
@@ -2643,6 +2644,33 @@ void ClientInterface::drawUnitHistoryOverlay()
 			dl->AddRectFilled(ImVec2(p0.x - 1, p0.y - 1), ImVec2(p1.x + 1, p1.y + 1), IM_COL32(0, 0, 0, 200));
 			const int r = (int)(255.0f * std::min(1.0f, 2.0f * (1.0f - f))), g = (int)(255.0f * std::min(1.0f, 2.0f * f));
 			dl->AddRectFilled(p0, ImVec2(p0.x + w * f, p1.y), IM_COL32(r, g, 40, 255));
+			// the peasants asleep inside (wkbai's lodging, PeasantLodging.h: in at night, the farmers
+			// in winter), under the bar: a moon (the night) or a snowflake (the winter) and the count
+			if (const int sleepers = client->shelteredOf(obj); sleepers > 0) {
+				const std::string count = std::to_string(sleepers);
+				const ImVec2 ts = ImGui::CalcTextSize(count.c_str());
+				const float icon = ts.y, gap = 4.0f, padX = 5.0f, padY = 1.0f;
+				const float bw = padX + icon + gap + ts.x + padX, bh = ts.y + 2.0f * padY;
+				const ImVec2 b0(at.x - bw * 0.5f, p1.y + 3.0f), b1(b0.x + bw, b0.y + bh);
+				const ImU32 back = IM_COL32(24, 20, 14, 255), moon = IM_COL32(245, 225, 150, 255);
+				dl->AddRectFilled(b0, b1, back, bh * 0.5f);
+				dl->AddRect(b0, b1, IM_COL32(200, 170, 110, 200), bh * 0.5f);
+				const ImVec2 ic(b0.x + padX + icon * 0.5f, b0.y + bh * 0.5f);
+				const float ir = icon * 0.42f;
+				if (client->shelteredWhy & 1) {
+					// (the crescent: the disc, the background's disc over it off to the side)
+					dl->AddCircleFilled(ic, ir, moon, 20);
+					dl->AddCircleFilled(ImVec2(ic.x + ir * 0.55f, ic.y - ir * 0.25f), ir * 0.85f, back, 20);
+				}
+				else {
+					for (int k = 0; k < 3; k++) {
+						const float a = 3.14159265f * (float)k / 3.0f + 3.14159265f * 0.5f;
+						const ImVec2 d(std::cos(a) * ir, std::sin(a) * ir);
+						dl->AddLine(ImVec2(ic.x - d.x, ic.y - d.y), ImVec2(ic.x + d.x, ic.y + d.y), IM_COL32(210, 235, 255, 255), 1.5f);
+					}
+				}
+				dl->AddText(ImVec2(b0.x + padX + icon + gap, b0.y + padY), IM_COL32(235, 225, 200, 255), count.c_str());
+			}
 		}
 	}
 	// the unit under the mouse: "Guillaume le Hardi · Knight · 9 kills" (the setting
@@ -3229,6 +3257,48 @@ void ClientInterface::drawFrameTimings()
 // The environment's debug panel (F9, single player): day and night, the seasons and the weather
 // set by hand. Each change goes to the server as a message (NETSRVMSG_ENVIRONMENT_DEBUG), so a
 // recording replays it; the panel shows what the server last sent.
+// the F2 debugger's ambience tests (AmbientAudio.cpp): tools for a click on the map (a wildfire, a
+// lightning strike: the server's, so the host's with cheats), thunder from a distance, the calls,
+// and what the ambience plays now. The weather, the hour and the season: the F9 panel
+void ClientInterface::drawAmbienceDebug()
+{
+	if (!ImGui::CollapsingHeader("Ambience tests"))
+		return;
+	ImGui::TextUnformatted("Click on the map (right click or Esc: stop):");
+	static const char* const tools[] = { "Off", "Small wildfire", "Big wildfire (roars)", "Lightning strike" };
+	for (int i = 0; i < 4; i++) {
+		if (i)
+			ImGui::SameLine();
+		ImGui::RadioButton(tools[i], &ambienceTool, i);
+	}
+	if (ambienceTool)
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s: click the map", tools[ambienceTool]);
+	ImGui::TextUnformatted("Thunder ahead of the camera (no strike):");
+	static const std::pair<const char*, float> thunders[] = { { "0.3 km (near)", 300.0f }, { "1 km (near)", 1000.0f },
+		{ "2.5 km (rolling)", 2500.0f }, { "6 km (rumble)", 6000.0f } };
+	for (size_t i = 0; i < std::size(thunders); i++) {
+		if (i)
+			ImGui::SameLine();
+		if (ImGui::Button(thunders[i].first))
+			AmbientDebugThunder(thunders[i].second);
+	}
+	ImGui::TextUnformatted("Calls near the camera's focus:");
+	static const std::pair<const char*, const char*> calls[] = { { "Gull", "gull" }, { "Owl", "owl" }, { "Wolf (far)", "wolf" },
+		{ "Woodpecker", "woodpecker" }, { "Duck", "duck" }, { "Sheep", "sheep" }, { "Wave crash", "crash" },
+		{ "Fire crackle", "crackle" }, { "Chopping", "chop" }, { "Church bell", "bell" } };
+	for (size_t i = 0; i < std::size(calls); i++) {
+		if (i % 5)
+			ImGui::SameLine();
+		if (ImGui::Button(calls[i].first))
+			AmbientDebugCall(calls[i].second);
+	}
+	ImGui::Separator();
+	ImGui::TextUnformatted("Playing now:");
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 560.0f);
+	ImGui::TextUnformatted(AmbientDebugText().c_str());
+	ImGui::PopTextWrapPos();
+}
+
 void ClientInterface::drawEnvironmentDebug()
 {
 	if (!environmentDebugOpen || !client || !client->getLevel())
@@ -5208,13 +5278,13 @@ void ClientInterface::iter()
 			}
 		}
 	}
-	// PLAY_LOOPED_SOUND (mods): the two latest looped sounds, at their targets, in the sound
-	// player's last two loop slots
+	// PLAY_LOOPED_SOUND (mods): the latest looped sounds (up to four), at their targets, in the
+	// sound player's last loop slots
 	if (SoundPlayer* sp = SoundPlayer::getSoundPlayer()) {
 		auto& loops = client->loopedSounds;
 		loops.erase(std::remove_if(loops.begin(), loops.end(), [this](const Client::LoopedSound& l) {
 			return !client->findObject(l.source) || !client->findObject(l.target); }), loops.end());
-		for (int k = 0; k < SoundPlayer::MAX_LOOPS - SoundPlayer::WATERFALL_LOOPS; k++) {
+		for (int k = 0; k < SoundPlayer::MAX_LOOPS; k++) {
 			const int slot = SoundPlayer::MAX_LOOPS - 1 - k;
 			bool playing = false;
 			if (k < (int)loops.size()) {
@@ -5814,6 +5884,13 @@ void ClientInterface::iter()
 					envWatch = 30;
 					envLongest = 0.0;
 				}
+			// "environmentAt": [[frame, name, x, z], ...]: the F2 debugger's ambience tools at that
+			// frame, at that place ("fire", "bigFire", "lightning": ServerEnvironment::debugAt)
+			for (const auto& e : bench.value("environmentAt", nlohmann::json::array()))
+				if (e.is_array() && e.size() == 4 && e[0].get<int>() == envFrame && client->terrain) {
+					const float x = e[2].get<float>(), z = e[3].get<float>();
+					client->sendEnvironmentDebugAt(e[1].get<std::string>(), Vector3(x, client->terrain->getHeight(x, z), z));
+				}
 		}
 	}
 	if (KeyPressed(KeyAction::Statistics) && !ImGui::GetIO().WantTextInput)
@@ -5883,6 +5960,22 @@ void ClientInterface::iter()
 	if (editorOn && withServer && editorInput(peapos)) {
 		g_mousePressed[SDL_BUTTON_LEFT] = false;
 		g_mouseDown[SDL_BUTTON_LEFT] = false;
+	}
+
+	// the F2 debugger's ambience tools: a click on the map starts a fire or strikes lightning there
+	// (the server's ServerEnvironment::debugAt); a right click or Escape puts the tool down
+	if (ambienceTool) {
+		if (g_mousePressed[SDL_BUTTON_RIGHT] || ImGui::IsKeyPressed(ImGuiKey_Escape))
+			ambienceTool = 0;
+		else if (g_mousePressed[SDL_BUTTON_LEFT] && !ImGui::GetIO().WantCaptureMouse && client->terrain) {
+			static const char* const tools[] = { "", "fire", "bigFire", "lightning" };
+			client->sendEnvironmentDebugAt(tools[ambienceTool], peapos);
+			printf("AMBIENCE debug: %s at (%.0f, %.0f)\n", tools[ambienceTool], peapos.x, peapos.z);
+			g_mousePressed[SDL_BUTTON_LEFT] = false;
+			g_mouseDown[SDL_BUTTON_LEFT] = false;
+		}
+		if (ambienceTool)
+			g_mousePressed[SDL_BUTTON_RIGHT] = false;
 	}
 
 	static bool clickedScriptedUi = false;
@@ -6326,6 +6419,7 @@ void ClientInterface::iter()
 				ImGui::DragFloat3("Sun", &client->terrain->sunVector.x, 0.1f);
 			ImGui::Checkbox("Bump", bump);
 		}
+		drawAmbienceDebug();
 		ImGui::End();
 	}
 
@@ -6389,6 +6483,11 @@ void ClientInterface::iter()
 				ClientGameObject* obj = client->findObject(id);
 				return (obj && itemId >= 0) ? obj->getItem(itemId) : 0.0f;
 			});
+		// the peasants asleep inside a building (wkbai's lodging; 0: none, or not the player's own)
+		// and why (1 the night, 2 the winter), for the selection panel
+		lua.set_function("getShelteredCount",
+			[this](uint32_t id) -> int { return client->shelteredOf(client->findObject(id)); });
+		lua.set_function("getShelteredWhy", [this]() -> int { return client->shelteredWhy; });
 		// the object under the mouse (0: none), for the selection panel's stats on hover
 		lua.set_function("getHoveredObject",
 			[this]() -> uint32_t {
@@ -7821,7 +7920,7 @@ void ClientInterface::iter()
 		}
 		// wkbai's day and night, seasons and weather: the sun, fog and grade (none: the map's)
 		UpdateEnvironmentView(client, scene);
-		UpdateWaterfallSounds(client);
+		UpdateAmbientAudio(client, &chronicle); // (the wind, the thunder, the water, the land ...: AmbientAudio.cpp)
 		if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx)) {
 			dgfx->shadows.time = client->timeManager.currentTime;
 			dgfx->shadows.cloudShadows = g_renderSettings.cloudShadows;

@@ -127,6 +127,11 @@ struct IRenderer
 
 	// Particles
 	virtual void BeginParticles() {}
+	// A lightning bolt's ribbons: light added to what is behind, unfogged, its falloff worked out
+	// per pixel (PS_Bolt; texture coordinates: u 0 in the middle to 1 at the edge, v 0 the core's
+	// ribbon, 1 the glow's; the colour's alpha its strength), over white in the HDR pipeline.
+	// Until the next BeginParticles
+	virtual void BeginBolt() {}
 	virtual void SetLineTopology() {}
 	virtual void SetTriangleTopology() {}
 

@@ -13,6 +13,7 @@
 #include <set>
 #include <unordered_set>
 #include "common.h"
+#include "file.h"
 #include "util/vecmat.h"
 #include "NetMaps.h"
 #include "Camera.h"
@@ -118,6 +119,7 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	std::vector<std::string> chatMessages;
 	size_t chatTrimmed = 0;
 	static constexpr size_t MAX_CHAT = 1000;
+	LineRate chatLogged{ 200.0f, 20.0f }; // (the lines the log takes; the chat has them all)
 	void addChat(std::string line);
 	// Multiplayer guests: the lobby as the host shows it (NETCLIMSG_LOBBY_STATE), and its parts so far
 	std::string lobbyState, lobbyStateParts;
@@ -146,7 +148,11 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// as a file's (no device as CON or COM1, nothing it refuses or drops: writeHostModFile)
 	static bool HostModPathOk(const std::string& path);
 	static constexpr uint32_t MAX_HOST_MOD_FILES = 100000;
+	static constexpr size_t MAX_HOST_MODS = 1000;
 	uint32_t hostModFiles = 0; // (written under HostMods this session)
+	// why the host's mods aren't whole here (a full disk, too many): the game isn't joined with
+	// them (QuickStartMenu)
+	std::string hostModsFailed;
 	bool hostModNamesBad = false; // (one left out for its name: logged once)
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;
@@ -208,6 +214,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// the burning buildings' fires the weather is putting out (NETCLIMSG_FIRE_SHARES): id, the
 	// share left (0..1); the flames drawn that much smaller (FireFx::SetShares)
 	std::unordered_map<uint32_t, float> fireShares;
+	// wkbai's peasant lodging (NETCLIMSG_SHELTERED): the sleepers inside each shelter, by id, and
+	// why they are in (1 the night, 2 the winter); shelteredOf: the count shown for a building (0:
+	// none, or another player's: only the own are shown, or all with no player of its own)
+	std::unordered_map<uint32_t, uint16_t> sheltered, shelteredParts;
+	uint8_t shelteredWhy = 0;
+	int shelteredOf(const ClientGameObject* building) const;
 	std::map<int, std::string> hostDataParts;
 	// the host's mods for this game (NETCLIMSG_HOST_DATA 3): the session to mount, JSON; the
 	// folder its sent files went to
@@ -399,6 +411,8 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	void sendCancelCommand(ClientGameObject* obj, const Command* cmd);
 	// the environment's debug panel (F9): "name" = value (ServerEnvironment::debugSet)
 	void sendEnvironmentDebug(const std::string& name, float value);
+	// the F2 debugger's test tools at a place (ServerEnvironment::debugAt): "fire", "bigFire", "lightning"
+	void sendEnvironmentDebugAt(const std::string& name, const Vector3& at);
 	void sendPutUnitIntoNewFormation(ClientGameObject* obj);
 	void sendCreateNewFormation();
 	void sendSetBuildingSpawnedUnitOrderToTarget(ClientGameObject* obj, int commandIndex, ClientGameObject* target);

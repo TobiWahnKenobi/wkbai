@@ -1,0 +1,115 @@
+{
+	"format": "wkbai campaign",
+	"version": 2,
+	"id": "JarlsFord",
+	"name": "Jarl's Ford",
+	"kind": "branching",
+	"brief": {
+		"text": "The jarl Hrafn holds the only ford over the river Vell. Whoever holds the ford holds the valley, and the valley has had no lord since the old king died. Take the ford, and then decide what kind of lord you will be."
+	},
+	"flags": {
+		"mercy": 0
+	},
+	"carry": {
+		"items": "none"
+	},
+	"replay": true,
+	"first": "ford",
+	"nodes": [
+		{
+			"id": "ford",
+			"level": "2 Player 4 Peaks.lvl",
+			"name": "The Ford",
+			"description": "Hrafn's warband waits on the far bank. Reach the ford and bring the jarl to his knees.",
+			"generals": [
+				"CONSCRIPT"
+			],
+			"mission": "ford.mission.json",
+			"intro": [
+				{
+					"title": "The Ford",
+					"text": "Spring. The river is high, and the jarl's banners hang over the only crossing for twenty miles."
+				},
+				{
+					"level": "2 Player 4 Peaks.lvl",
+					"mission": "ford-intro.mission.json"
+				}
+			],
+			"outcomes": {
+				"spared": {
+					"next": "hall",
+					"flags": {
+						"mercy": 1
+					},
+					"outro": {
+						"title": "Mercy",
+						"text": "Hrafn kneels and swears himself to you. His men watch, and remember."
+					}
+				},
+				"razed": {
+					"next": "pursuit",
+					"outro": {
+						"title": "Fire",
+						"text": "The jarl's hall burns. His sons ride north with what men they have left."
+					}
+				}
+			}
+		},
+		{
+			"id": "hall",
+			"level": "2 Player 4 Peaks.lvl",
+			"name": "The Jarl's Hall",
+			"description": "Hold the jarl's hall while the valley decides whether to trust you.",
+			"generals": [
+				"CONSCRIPT"
+			],
+			"requires": [
+				"ford"
+			],
+			"mission": "hall.mission.json",
+			"intro": {
+				"title": "The Jarl's Hall",
+				"text": "Hrafn's hall is yours to hold. The valley's farmers are watching who sits in it."
+			},
+			"next": "crown"
+		},
+		{
+			"id": "pursuit",
+			"level": "2 Player 4 Peaks.lvl",
+			"name": "The Pursuit",
+			"description": "Hrafn's sons are gathering men in the hills. Find them before they find you.",
+			"generals": [
+				"VETERAN"
+			],
+			"requires": [
+				"ford"
+			],
+			"mission": "pursuit.mission.json",
+			"intro": {
+				"title": "The Pursuit",
+				"text": "Smoke still hangs over the ford. In the hills, Hrafn's sons are calling the clans."
+			},
+			"next": "crown"
+		},
+		{
+			"id": "crown",
+			"level": "2 Player 4 Peaks.lvl",
+			"name": "The Crown of the Vell",
+			"description": "The valley gathers to name its lord.",
+			"generals": [
+				"CONSCRIPT"
+			],
+			"mission": "crown.mission.json",
+			"intro": [
+				{
+					"title": "The Crown of the Vell",
+					"text": "Summer. The valley's elders gather at the ford to name their lord."
+				},
+				{
+					"level": "2 Player 4 Peaks.lvl",
+					"mission": "crown-intro.mission.json"
+				}
+			]
+		}
+	]
+}

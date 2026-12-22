@@ -3,6 +3,8 @@
 // Licensed under the GNU General Public License 3
 
 #include "EnvironmentView.h"
+#include <functional>
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../client.h"
 #include "../terrain.h"
@@ -57,6 +59,9 @@ namespace {
 		}
 		return out;
 	}
+	// the thunderstorm's cloud base (DiligentClouds.cpp's g_cloudPresets), absolute height
+	constexpr float STORM_CLOUD_BASE = 170.0f;
+
 	float Hash(uint32_t n) {
 		n = (n << 13) ^ n;
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
@@ -383,18 +388,23 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		g_flashStart = SDL_GetTicks();
 		g_boltPos = st.lightningPos;
 		g_boltSeed = st.lightningCount * 7919u;
+		AmbientThunder(st.lightningPos); // (its thunder, AmbientAudio.cpp)
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
 	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
-	// tests (environment variable WKB_TEST_LIGHTNING): a bolt held 40 m in front of the camera
-	static const bool testBolt = getenv("WKB_TEST_LIGHTNING") != nullptr;
+	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance,flash", each optional): a bolt
+	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35)
+	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
-		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * 75.0f;
+		unsigned seed = 12345;
+		float distance = 75.0f, flash = 0.35f;
+		sscanf(testBolt, "%u,%f,%f", &seed, &distance, &flash);
+		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
-		v.lightningFlash = 0.35f;
-		g_boltSeed = 12345;
+		v.lightningFlash = flash;
+		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
 	// Physical sky model by the true sun: the day's grade until it reaches the horizon, the night's
@@ -403,7 +413,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	const bool physicalSky = g_renderSettings.skyModel >= 1 && g_renderSettings.sky && g_renderSettings.dynamicClouds >= 3;
 	const float gradeT = std::clamp((v.sun.sunTrue.y + 0.14f) / 0.16f, 0.0f, 1.0f);
 	const float gradeLight = physicalSky ? gradeT * gradeT * (3.0f - 2.0f * gradeT) : v.sun.daylight;
-	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + 1.2f * v.lightningFlash);
+	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + (1.2f - 1.0f * gradeLight) * v.lightningFlash); // (a flash lights up the night; by day only a little, the bolt itself stands out)
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
@@ -938,19 +948,113 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 	}
 	if (bolt) {
-		// a jagged bolt from the clouds to the strike, a little wider near the top
-		const uint32_t colour = (uint32_t)(255 * std::min(1.0f, v.lightningFlash * 1.5f)) << 24 | 0xE8EEFF;
-		Vector3 prev = v.lightningPos + Vector3((Hash(g_boltSeed) - 0.5f) * 30.0f, 90.0f, (Hash(g_boltSeed + 1) - 0.5f) * 30.0f);
-		for (int s = 1; s <= 14; s++) {
-			const float f = s / 14.0f;
-			Vector3 next = prev + (v.lightningPos - prev) * (1.0f / (15 - s));
-			if (s < 14)
-				next += Vector3((Hash(g_boltSeed + s * 2) - 0.5f) * 14.0f, 0.0f, (Hash(g_boltSeed + s * 2 + 1) - 0.5f) * 14.0f);
-			Vector3 across = (next - prev).cross(camera.direction);
-			across = across.sqlen3() > 1e-8f ? across.normal() * (1.3f - 0.8f * f) : camside * 0.8f;
-			quad(next + across, next - across, prev - across, prev + across, colour);
-			prev = next;
-		}
+		// A jagged bolt from inside the storm's cloud base (DiligentClouds' thunderstorm preset: its
+		// base at 170, absolute) to the strike: its path by midpoint displacement (each half's
+		// middle moved aside by a share of its length: big bends and small kinks), its light by the
+		// bolt's own shader (BeginBolt). Most strikes fork: a few branches off the channel, reaching
+		// down and out and ending in the air, thinner and fainter, some forking again. All from the
+		// strike's seed, so a bolt keeps its shape while it flickers.
+		// (at nearly full strength through the flicker's dips, until the flash fades)
+		const float flash = std::min(1.0f, v.lightningFlash * 3.0f);
+		batch->flush();
+		gfx->BeginBolt();
+		const Vector3 ground = v.lightningPos;
+		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
+		// (beyond the camera's far plane it was cut away, thunder without a bolt: drawn nearer and as
+		// much smaller, just inside it, the same on the screen; what stands nearer still hides it)
+		const float reach = std::max((ground - camera.position).len3(), (Vector3(ground.x, top, ground.z) - camera.position).len3()) + 60.0f;
+		const float nearer = camera.orthoMode ? 1.0f : std::min(1.0f, camera.farDist * 0.95f / reach);
+		uint32_t next = g_boltSeed * 2654435761u + 17u;
+		auto rnd = [&]() { return Hash(next++); };
+		std::function<void(std::vector<Vector3>&, const Vector3&, const Vector3&, float)> jag;
+		jag = [&](std::vector<Vector3>& pts, const Vector3& a, const Vector3& b, float disp) {
+			if ((b - a).sqlen3() < 10.0f) { // (3 m steps)
+				pts.push_back(b);
+				return;
+			}
+			const Vector3 m = (a + b) * 0.5f + Vector3((rnd() - 0.5f) * disp, (rnd() - 0.5f) * disp * 0.3f, (rnd() - 0.5f) * disp);
+			jag(pts, a, m, disp * 0.55f);
+			jag(pts, m, b, disp * 0.55f);
+		};
+		// A path as ribbons facing the camera, each joint's sides shared by the steps either side of
+		// it (no notches or overlaps at the kinks): the glow, wide, along the smoothed path (along the
+		// kinks it would fold over itself, in bright bars), then the core with its sheath. Never
+		// thinner than about two pixels, so a far strike is as bright. fadeIn: the share of the path
+		// from its start over which it comes out of the cloud.
+		auto draw = [&](const std::vector<Vector3>& pts, float w0, float w1, float alpha, float fadeIn) {
+			const int n = (int)pts.size();
+			if (n < 2)
+				return;
+			auto ribbon = [&](const std::vector<Vector3>& line, float scale, float kind) {
+				std::vector<Vector3> side(n);
+				std::vector<uint32_t> colour(n);
+				for (int i = 0; i < n; i++) {
+					const float f = (float)i / (float)(n - 1);
+					const Vector3 view = line[i] - camera.position;
+					const Vector3 c = (line[std::min(i + 1, n - 1)] - line[std::max(i - 1, 0)]).cross(view);
+					const float w = std::max(w0 + (w1 - w0) * f, view.len3() * 0.0013f) * scale;
+					side[i] = (c.sqlen3() > 1e-8f ? c.normal() : camside) * w;
+					const float in = fadeIn > 0.0f ? std::min(1.0f, f / fadeIn) : 1.0f;
+					colour[i] = (uint32_t)(255 * std::clamp(flash * alpha * in, 0.0f, 1.0f)) << 24 | 0xFFFFFF;
+				}
+				for (int i = 1; i < n; i++)
+					for (const float sgn : { 1.0f, -1.0f }) {
+						batchVertex* verts; uint16_t* indices; uint32_t first;
+						batch->next(4, 6, &verts, &indices, &first);
+						Vector3 at[4] = { line[i - 1], line[i - 1] + side[i - 1] * sgn, line[i] + side[i] * sgn, line[i] };
+						for (Vector3& p : at)
+							p = camera.position + (p - camera.position) * nearer;
+						for (int k = 0; k < 4; k++) {
+							verts[k].x = at[k].x; verts[k].y = at[k].y; verts[k].z = at[k].z;
+							verts[k].color = colour[k < 2 ? i - 1 : i];
+							verts[k].u = k == 1 || k == 2 ? 1.0f : 0.0f; verts[k].v = kind;
+						}
+						const uint16_t order[6] = { 0, 1, 2, 0, 2, 3 };
+						for (int k = 0; k < 6; k++)
+							indices[k] = (uint16_t)(first + order[k]);
+					}
+			};
+			std::vector<Vector3> smooth(n);
+			for (int i = 0; i < n; i++) {
+				const int r = std::min({ 8, i, n - 1 - i }); // (its ends kept)
+				Vector3 sum(0, 0, 0);
+				for (int k = i - r; k <= i + r; k++)
+					sum += pts[k];
+				smooth[i] = sum * (1.0f / (float)(2 * r + 1));
+			}
+			ribbon(smooth, 14.0f, 1.0f);
+			ribbon(pts, 3.5f, 0.0f);
+		};
+		int startDepth = 0;
+		std::function<void(const Vector3&, const Vector3&, float, float, float, int)> channel;
+		channel = [&](const Vector3& a, const Vector3& b, float w0, float w1, float alpha, int depth) {
+			const float length = (b - a).len3();
+			std::vector<Vector3> pts{ a };
+			jag(pts, a, b, length * (depth == 0 ? 0.3f : 0.4f));
+			draw(pts, w0, w1, alpha, depth == startDepth ? 0.12f : 0.0f);
+			// branches: from the upper three quarters, more often higher up (none where
+			// the channel still comes out of the cloud: they hung in the air, brighter than it)
+			if (depth >= 2)
+				return;
+			for (size_t i = 1; i + 2 < pts.size(); i++) {
+				const float f = (float)i / (float)pts.size();
+				if (f > 0.75f || rnd() > (depth == 0 ? 0.075f : 0.035f) * (1.3f - f) || (depth == 0 && f < 0.12f))
+					continue;
+				const float len = length * (1.0f - f) * (0.25f + 0.4f * rnd()) * (depth == 0 ? 1.0f : 0.6f);
+				const float ang = rnd() * 6.2831853f;
+				// down and out: between about 30 and 60 degrees from straight down
+				const Vector3 dir = (Vector3(0, -1, 0) + Vector3(std::cos(ang), 0.0f, std::sin(ang)) * (0.6f + 1.1f * rnd())).normal();
+				const float w = w0 + (w1 - w0) * f;
+				channel(pts[i], pts[i] + dir * len, w * 0.7f, 0.35f, alpha * 0.8f, depth + 1);
+			}
+		};
+		// (one strike in four doesn't fork: it starts as deep as branches go)
+		const bool forks = rnd() > 0.25f;
+		const Vector3 start(ground.x + (rnd() - 0.5f) * 40.0f, top, ground.z + (rnd() - 0.5f) * 40.0f);
+		startDepth = forks ? 0 : 2;
+		channel(start, ground, 1.1f, 0.7f, 1.0f, startDepth);
+		batch->flush();
+		gfx->BeginParticles();
 	}
 	batch->flush();
 }
@@ -1218,39 +1322,6 @@ int MinimapTreeSnow()
 	if (!v.active || v.snowCover < 0.02f)
 		return 0;
 	return (int)std::lround(std::min(1.0f, v.snowCover * 1.3f) * 16.0f);
-}
-
-void UpdateWaterfallSounds(Client* client)
-{
-	SoundPlayer* player = SoundPlayer::getSoundPlayer();
-	if (!player)
-		return;
-	const Vector3 ear = client->camera.position;
-	// the nearest (by how loud they are there)
-	std::vector<std::pair<float, const WaterfallSoundSpot*>> heard;
-	for (const WaterfallSoundSpot& s : g_waterfallSoundSpots) {
-		const float d = std::sqrt((s.pos - ear).sqlen3());
-		if (d < 320.0f)
-			heard.push_back({ std::min(1.5f, s.strength) / (1.0f + d / 30.0f), &s });
-	}
-	std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-	const float flow = WaterfallFlow(g_environment);
-	for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++) {
-		if (slot >= (int)heard.size() || flow < 0.12f) {
-			player->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
-			continue;
-		}
-		const WaterfallSoundSpot& s = *heard[slot].second;
-		// falls: the river's rush, the deeper and louder the more water; cascades and trickles: the
-		// stream's
-		const bool small = s.cascade || flow < 0.5f || s.strength < 0.4f;
-		static const char* const river = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_river_1.wav";
-		static const char* const stream = "Warrior Kings Game Set\\Sounds\\Background Sounds\\ambient_stream_2.wav";
-		const float size = std::clamp(s.strength, 0.2f, 1.5f);
-		const float gain = std::clamp(0.35f + 0.45f * size, 0.3f, 1.0f) * std::clamp(flow, 0.15f, 1.6f) * 0.8f;
-		const float pitch = std::clamp(1.15f - 0.12f * flow - 0.05f * size, 0.8f, 1.2f);
-		player->setLoop(slot, small ? stream : river, s.pos, 8.0f + 10.0f * size * std::min(flow, 1.5f), gain, pitch);
-	}
 }
 
 void AddNightLights(Client* client, const Vector3& camera, const Vector3& target, float reach, std::vector<std::pair<float, std::array<float, 7>>>& list)

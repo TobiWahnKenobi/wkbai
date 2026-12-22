@@ -381,14 +381,33 @@ float Remap(float x, float a, float b, float c, float d)
 // times the tower across), flat under the layer's top. x: the towers, y: the anvils.
 float2 StormCellsHigh(float3 p, float h, float lod, float widen)
 {
-	float n = StormCell(p.xz, lod);
+	// (2026-12-22: seen whole from outside they were boxes, one straight wall up to a flat top. Now each
+	// place in a cell has its own height: the cell's middle the tallest, falling to low shoulders at
+	// its rim (the flanking towers), and on that domes some hundred units across, the turrets; the
+	// surface pushed in and out by two octaves of 3D billows, sideways as well as up)
 	float4 s = cloudShape.SampleLevel(cloud3DSampler, p / 1900 + float3(0.31, 0.17, 0.67), max(lod - 1, 0));
-	float billow = s.g * 0.55 + s.b * 0.3 + s.a * 0.15 - 0.5;
-	float th = 0.66 - 0.035 * smoothstep(0.55, 0.8, h) + billow * 0.09 - widen;
-	float tower = saturate((n - th) / 0.05);
+	float4 s2 = cloudShape.SampleLevel(cloud3DSampler, p / 700 + float3(0.13, 0.71, 0.37), max(lod, 0));
+	const float billow = s.g * 0.55 + s.b * 0.3 + s.a * 0.15 - 0.5, turret = s2.g * 0.6 + s2.b * 0.4 - 0.5;
+	// (the cell and its domes looked up aside by the billows, 300 units and more: bulges and overhangs up
+	// the sides, where a height for each place alone left smooth cliffs)
+	const float2 aside = (float2(s.g - s.b, s.b - s.a) * 620 + float2(s2.g - s2.b, s2.b - s2.a) * 270) * smoothstep(0.02, 0.25, h);
+	const float2 dp = p.xz + aside - CloudDrift();
+	const float n = StormCell(p.xz + aside, lod);
+	const float domes = cloudNoise.SampleLevel(cloudNoiseSampler, dp / 5200 + float2(0.27, 0.61), max(lod - 1, 0)).b;
+	const float core = saturate((n - 0.625 + widen - billow * 0.05) / 0.075);
+	float high = lerp(0.12, 0.86, sqrt(core)) + (domes - 0.45) * 0.55 * smoothstep(0, 0.3, core) + billow * 0.22 + turret * 0.12;
+	// (a little of the cell narrower than its shoulders at the very base; the strongest domes through the anvil)
+	high = min(high, 1.02);
+	float tower = saturate((high - h) / 0.14) * smoothstep(0, 0.3, core + turret * 0.15);
 	float spread = smoothstep(0.72, 0.97, h);
 	float a = StormCell(p.xz - CloudFront.xy * (spread * 3200), lod);
-	float anvil = saturate((a - lerp(0.645, 0.56, spread) - billow * 0.04) / 0.05) * smoothstep(0.72, 0.8, h);
+	// the anvil: ice, a smooth sheet combed into fibres along the wind, thinning towards its rim; its
+	// underside in pouches (the mammatus)
+	const float2 w = CloudFront.xy;
+	const float2 f = float2(dot(dp, w) * 0.14, dot(dp, float2(-w.y, w.x)));
+	const float fibre = cloudNoise.SampleLevel(cloudNoiseSampler, f / 1700 + float2(0.21, 0.67), max(lod - 1, 0)).a - 0.5;
+	float anvil = saturate((a - lerp(0.645, 0.555, spread) - billow * 0.03 - fibre * 0.035 * spread) / 0.075)
+		* smoothstep(0.71, 0.80, h + turret * 0.08) * lerp(1, 0.8 + fibre * 0.5, spread);
 	return float2(tower, anvil);
 }
 
@@ -423,6 +442,12 @@ static float2 cWarp = 0;
 // kilometres off blurred the clouds into grey blobs). The user, 2026-12-20: "the more outlinish
 // structured look was better at far distances but the more soft look was better when near"
 static float cFar = 0;
+// whether the density is asked by the coarse march through empty sky (MarchClouds): then the most
+// cloud the billows below could leave there, so no cloud is stepped over
+static bool cCoarse = false;
+// and how far out on a billow the view's step is (0 in a crease between them, 1 on a crest; 0.5
+// without them): the creases shaded a little
+static float cBulge = 0.5;
 
 // High: the offset's direction at a point (-0.5 to 0.5; changing with the height h)
 float2 CloudWarp(float2 xz, float h, float lod)
@@ -454,6 +479,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	if (detailLevel >= 2)
 		xz += cWarp * (lerp(110, 260, storm) * smoothstep(0.05, 0.9, h));
 	float cover = CloudCover(xz, lod + 1);
+	const float top0 = cTop;
 	// a sheet closes up: a stratus deck is one layer of varying thickness, not broken cloud
 	cover = lerp(cover, saturate(cover * 1.3 + 0.12), stratus * smoothstep(0.5, 0.8, cShape.x));
 	float stormCore = 0, deck = 0, towers = 0, towerBase = 0, dissolve = 0;
@@ -480,11 +506,11 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 			float anvil = (detailLevel >= 2 ? cb.y : cb.y * smoothstep(0.8, 0.9, hc)) * st.z;
 			// a rounded top (the cores highest), not the layer's flat cut
 			float domeTop = lerp(0.8, 1.0, cb.x);
-			float tower = cb.x * smoothstep(domeTop, domeTop - 0.1, hn);
+			float tower = detailLevel >= 2 ? cb.x : cb.x * smoothstep(domeTop, domeTop - 0.1, hn);
 			anvil *= smoothstep(1.03, 0.97, hn);
 			towers = max(tower, anvil) * stand;
 			cover = max(cover, towers);
-			stormCore = tower * stand;
+			stormCore = max(tower, anvil * 0.65) * stand; // (the anvil a sheet too, few holes)
 			// their own flat base (the storm layer's, a 30 unit ramp)
 			towerBase = saturate(hs * CloudStorm.w / 30);
 			// melting: the towers dissolve as they sink (below: holes, wisps), more the further gone
@@ -498,8 +524,9 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	if (cover <= 0.002)
 		return 0;
 	// the tops: by region; a stratus sheet's level; a storm's flat, at the layer's top (the anvils)
-	float topVar = cloudNoise.SampleLevel(cloudNoiseSampler, xz * (CloudScale.x * 0.7) + float2(0.37, 0.71), lod + 1).g;
-	float top = lerp(0.5, 1.0, saturate(topVar * 1.6 - 0.3));
+	// (by the kind of cloud too: the cover map's, with CloudCover's look: flocks low, huge heaps high)
+	const float topVar = top0 - 0.25;
+	float top = top0;
 	top = lerp(top, 0.85, stratus); // (a storm's towers: their own top, below)
 	// the base: a 10-40 unit ramp (not a share of the layer: a tall storm layer's base went soft),
 	// raised and lowered a little by region (a ragged base)
@@ -536,7 +563,16 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, sp / 200 + float2(0.11, 0.83), max(log2(footprint * 256 / 200), 0)).b * 0.2;
 		shape *= lerp(1, 0.45 + 1.1 * m, stratus); // (thinner and thicker, few holes)
 	}
-	shape = lerp(shape, 0.3 + 0.7 * shape, stormCore * stormCore) * profile; // the towers' middles solid
+	shape = lerp(shape, 0.12 + 0.88 * shape, stormCore * stormCore); // the towers' middles solid
+	// High and up: the billows (below) push the cloud's surface itself in and out, by the detail
+	// noise in the shape before the cover cuts it. The erosion alone could not: its noise, octaves
+	// of octaves averaged, keeps within 0.08 of its mean (measured), so it took an even layer off
+	// and left smooth blobs without relief inside; and behind the dense puff the cut at the edge
+	// moved the surface hardly at all (2026-12-22). Less at the base (flat, no teeth hanging from
+	// it), in a sheet and where the cover is thin (there they tore loose flecks off); none at the light's steps, whose mean it is
+	const float billow = detailLevel >= 2 ? 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover) : 0; // (by its own height: a low flock's puffs too)
+	const float still = shape;
+	shape = saturate(shape + (detail || cCoarse ? billow * 0.46 : 0)) * profile;
 	float c = saturate(Remap(shape, 1 - cover, 1, 0, 1)) * cover;
 	// a melting cumulonimbus dissolving (the play test's next round: it only sank and spread):
 	// holes opening in its thin parts first, by the shape's own cells, wider as it goes
@@ -575,6 +611,19 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 			float3 d3 = cloudDetail.SampleLevel(cloud3DSampler, (q - drift * 0.1) / (DETAIL_PERIOD / 8), max(detailLod + 3, 0)).rgb;
 			hf = lerp(hf, d3.r * 0.5 + d3.g * 0.3 + d3.b * 0.2, 0.25 * saturate(2.5 - detailLod) * saturate(h * 2 + stormCore));
 		}
+	}
+	if (billow > 0) {
+		// (its contrast stretched to about 0 to 1; gone where the pixels are too coarse for it)
+		const float crease = saturate(0.5 + (hf - 0.48) * 2.5), seen = saturate(2.4 - detailLod * 0.45);
+		cBulge = lerp(0.5, 1 - crease, seen);
+		hf = lerp(hf, crease, seen * (1 - stratus));
+		shape = saturate(still + (0.46 - crease) * billow * seen) * profile;
+		c = saturate(Remap(shape, 1 - cover, 1, 0, 1)) * cover;
+		if (dissolve > 0)
+			c = saturate(Remap(c, dissolve * (0.15 + 0.55 * (1 - s.b)), 1, 0, 1));
+		c *= lerp(cRegion, 1, stormCore);
+		if (c <= 0)
+			return 0;
 	}
 	hf = lerp(1 - hf, hf, saturate(h * 3));
 	float e = saturate(Remap(c, hf * erosion, 1, 0, 1));
@@ -615,6 +664,23 @@ float3 DuskTint(float3 sun, float lift)
 	return lerp(float3(1, 1, 1), tint * 1.5, dusk);
 }
 
+// The afterglow (the Physical sky): with the sun within some 5 degrees over the horizon until it is
+// 4 under it (then the clouds' light is the moon's) it shines on the clouds from the side and from
+// below, through so much air that only orange and red are left: the ridges of their undersides burn
+// gold, orange and red against a violet shade (the user's photograph of 2026-12-22: "when the sun
+// is under the horizon or very near it such cloud colors are beautiful!"). How much of it there
+// is by the sun's height, and its colour (of brightness about 1 in red): gold-orange, redder as
+// the sun sinks; pink opposite the sun (away)
+float AfterglowAt(float sunY)
+{
+	return SkyRight.w != 0 ? smoothstep(0.09, 0.015, sunY) * smoothstep(-0.075, -0.045, sunY) : 0;
+}
+float3 AfterglowColour(float sunY, float away)
+{
+	const float3 c = lerp(float3(1.15, 0.47, 0.05), float3(1.1, 0.23, 0.04), smoothstep(0.03, -0.045, sunY));
+	return lerp(c, float3(0.95, 0.46, 0.46), away);
+}
+
 // the light's cone samples' offsets (MarchClouds, Ultra): six directions spread around the
 // sphere, about unit length (flipped per pixel: the cone's turn)
 static const float3 CONE[7] = {
@@ -644,6 +710,9 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 	float2 h = rd.xz, sh = sun.xz;
 	float toward = dot(h, h) > 1e-8 && dot(sh, sh) > 1e-8 ? saturate(dot(normalize(h), normalize(sh)) * 0.5 + 0.5) : 0.5;
 	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
+	const float glow = AfterglowAt(sun.y);
+	if (glow > 0)
+		sunLight = lerp(sunLight, max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b)) * 0.6 * AfterglowColour(sun.y, 1 - toward), glow * (1 - cWeather.y));
 	// seen from far off, more of a cloud's lit side than of its base: brighter than the haze, more
 	// so towards the sun; the thick parts' bases a little greyer
 	// (a shaded side and a lit side, each its own colour: the sun's orange added onto the dawn
@@ -729,7 +798,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// (all six light steps eroded and half again as many view steps cost twice High's pass for little more)
 	const int dl = (int)SkyStarY.w;
 	const int STEPS = ((q <= 0 ? 48 : q == 1 ? 64 : q == 2 ? 96 : 128) * (dl >= 3 ? 5 : 4)) >> 2; // (a shift: no signed divide, X3556)
-	const int LIGHT_STEPS = q + 3;
+	// (Ultra detail: 4 steps, each longer than the one before, instead of 6 even ones: the first
+	// two within 7 and 27 units, the billows' own shadows, over the same way; the same picture)
+	const int LIGHT_STEPS = dl >= 4 ? min(q + 3, 4) : q + 3;
 	// towards the sun over 108 units, further the cloudier (an overcast deck's light shows its
 	// thickness: thin parts brighter, its relief)
 	const float lightStep = 108.0 * (1 + 2.5 * cShape.x * cShape.x) / LIGHT_STEPS;
@@ -741,6 +812,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// relief is the underside's 25 unit mottling: 5 units, jittered and averaged by the TAA, draw
 	// the same deck; the cumulus (stratus up to 0.3) keep their steps
 	int steps = STEPS;
+	// (far clouds in longer steps, down to three fifths of them from 6 km: a pixel there covers more
+	// than the steps were apart, 2026-12-22)
+	steps = (int)(steps * lerp(1, 0.5, smoothstep(600, 4000, t0)));
+	dt = (t1 - t0) / steps;
 	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
 	if (dt < minDt) {
 		steps = max((int)ceil((t1 - t0) / minDt), 8);
@@ -814,11 +889,21 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// (and never green: green at most the mean of red and blue)
 		awaySky.g = min(awaySky.g, 0.5 * (awaySky.r + awaySky.b));
 	}
+	// the afterglow (AfterglowAt): not under a storm, rain or snow, little of it under a closed
+	// overcast (no way for the light in under it)
+	const float glow = AfterglowAt(sun.y) * (1 - saturate(max(cWeather.y * 1.5, AirInfo.x != 0 ? AirInfo.z * 2 : 0)))
+		* lerp(1, 0.3, smoothstep(0.75, 0.97, cShape.x));
+	const float3 glowColour = AfterglowColour(sun.y, saturate(away)) * max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b));
+	// (from a little below: the clouds stand high over the horizon the sun is at)
+	const float3 lightFrom = normalize(sun - float3(0, lerp(0.08, 0.26, towardSun * towardSun) * glow, 0));
+	// (even over the sky, the forward lobe's glare held back: colour, not white)
+	phase = lerp(phase, clamp(phase, 1, 1.7), glow);
 	float3 light = float3(0, 0, 0);
 	float T = 1;
 	const float SIGMA = 0.045;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
+	float flashLit = 0; // (how much of the light a lightning flash's is)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
 	// erosion (which only takes density away: it finds every cloud the full step would), until it
 	// finds cloud, then a step back and the full steps from there; six empty full steps in a row
@@ -841,12 +926,16 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		cFar = smoothstep(600, 2500, t);
 		if (SkyStarY.w >= 1) {
 			CloudAt(p.xz);
-			cRegion = DensityRegions(p.xz, footprint);
+			// (in the coarse march its highest: two samples fewer at every empty step)
+			cRegion = coarse ? 1.5 : DensityRegions(p.xz, footprint);
 			if (SkyStarY.w >= 2)
 				cWarp = CloudWarp(p.xz, saturate((p.y - cShape.z) / cShape.w), lod);
 		}
 		if (coarse) {
-			if (CloudDensity(p, lod, footprint, false) <= 0.002) {
+			cCoarse = true;
+			const float most = CloudDensity(p, lod, footprint, false);
+			cCoarse = false;
+			if (most <= 0.002) {
 				tNext = t + 2 * dt;
 				continue;
 			}
@@ -856,7 +945,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			continue;
 		}
 		tNext = t + dt;
+		cBulge = 0.5;
 		float dens = CloudDensity(p, lod, footprint, true);
+		const float bulge = cBulge; // (the light's steps move it)
 		if (inside)
 			dens *= saturate((p.y - ro.y) / 40); // (none at the camera's height, all from 40 units over it)
 		if (dens <= 0.002) {
@@ -879,24 +970,28 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// same still scene, rain, heavy rain, storm, fog and snow, differ no more than two of the
 		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
 		float od = prevOd, skyOcc = prevOcc;
-		if (T >= 0.05 || prevOd < 0) {
+		// (and the same where the step itself holds too little cloud to show: the fringes, 2026-12-22)
+		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * dt)) > 0.035) || prevOd < 0) {
 		od = 0;
 		skyOcc = 1;
 		[loop] for (int j = 0; j < LIGHT_STEPS; j++) {
-			float3 lp = p + sun * ((j + 0.5) * lightStep);
+			const float from = dl >= 4 ? lightStep * j * j / LIGHT_STEPS : lightStep * j;
+			const float to = dl >= 4 ? lightStep * (j + 1) * (j + 1) / LIGHT_STEPS : lightStep * (j + 1);
+			const float mid = 0.5 * (from + to);
+			float3 lp = p + lightFrom * mid;
 			// Ultra: the samples spread in a cone around the sun's direction (Schneider 2015),
 			// turned per pixel and frame: the light through the billows averaged over a little of
 			// the sun's way rather than along one line (softer shading inside them, no steps)
 			if (dl >= 4)
-				lp += (CONE[min(j, 6)] * coneFlip) * ((j + 0.5) * lightStep * 0.35);
+				lp += (CONE[min(j, 6)] * coneFlip) * (mid * 0.35);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
-			od += CloudDensity(lp, lod + 0.5, footprint + (j + 1) * lightStep * 0.15, dl >= 3 && j < 2) * lightStep;
+			od += CloudDensity(lp, lod + 0.5, footprint + to * 0.15, dl >= 3 && j < 2) * (to - from);
 		}
 		if (dl >= 3) {
 			// the far step (about three times the light's reach, standing for the way beyond it)
 			float farStep = lightStep * LIGHT_STEPS;
-			float3 fp = p + sun * (farStep * 2.5);
+			float3 fp = p + lightFrom * (farStep * 2.5);
 			if (fp.y <= highest && fp.y >= lowest)
 				od += CloudDensity(fp, lod + 1.5, footprint + farStep * 0.4, false) * farStep * 0.75;
 			// the cloud over the point: the sky's light from above dimmed through it
@@ -960,7 +1055,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float gain = 0.75 * (1 - e) / (0.25 + 0.75 * e);
 			msLight = gain / 1.85 * exp(-SIGMA * msFade * 0.6 * odL);
 		}
-		const float msShare = lerp(0.35, 0.18, away) * msLight * lerp(1, 0.55, towardK); // (its colour below)
+		// (the afterglow grazes the clouds: only the billows' crests and the sunward flanks take it, the
+		// creases and all behind them stay in the violet shade; evenly lit they were coral patches)
+		if (glow > 0)
+			energy *= lerp(1, lerp(0.06, 1.5, saturate(smoothstep(0.35, 0.85, bulge) + 0.5 * pow(towardSun, 6) * smoothstep(0.35, 0.05, dens / (1.6 * max(cWeather.z, 0.1))))) * exp(-SIGMA * 0.8 * od), glow);
+		energy *= lerp(1, saturate(energy * 1.3 + 0.1), glow); // (more contrast: the half-lit parts to the shade)
+		const float msShare = lerp(0.35, 0.18, away) * msLight * lerp(1, 0.55, towardK) * lerp(1, 0.2, glow); // (its colour below)
 		// (nearly even in all directions at dawn and dusk, not through the forward lobe: the lobe
 		// times it made a backlit cloud's whole body glow; by day as it was)
 		const float msPhase = lerp(phase, lerp(1, phase, 0.3), duskK);
@@ -974,6 +1074,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// blue-grey, so their lit rims and undersides stand out against them; by day as it was)
 		const float toward = duskK * smoothstep(0.55, 0.95, towardSun);
 		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)) * float3(0.45, 0.5, 0.72), toward);
+		// (in the afterglow the shade violet, from the blue sky over it and the red light around it)
+		ambient = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)) * float3(0.88, 0.77, 1.2) * 0.58, glow);
+		ambient *= lerp(1, float3(0.3, 0.16, 0.06), glow * saturate(energy * 1.6)); // (no blue over the lit ridges: it made them pink)
 		// Very high and Ultra: the light coming up from below onto the bases. The ground's: its
 		// colour (a wide patch of it, a coarse mip) in the sun's and the sky's light, dark over
 		// open water (about 6% of it comes back: the bases over the sea darker and bluer than
@@ -1009,7 +1112,33 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// (and the denser parts of a cloud darker than its thin ones: an overcast sheet's relief)
 		float shade = cWeather.w * lerp(1, 0.6 + 0.4 * h, cWeather.y)
 			* lerp(1.12, 0.72, saturate(dens / (1.6 * max(cWeather.z, 0.1))));
-		float3 flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * 9 * exp(-length(p - CloudFlash.xyz) / 260));
+		// (the billows: the creases between them darker, their crests lighter; and a cumulus' dense
+		// inside greyed less, which had made each one a grey middle in a white outline)
+		if (dl >= 2) {
+			const float puffy = 1 - cWeather.x;
+			shade *= lerp(1, lerp(0.74, 1.2, smoothstep(0.1, 0.9, bulge)), puffy)
+				* lerp(1, lerp(0.95, 1.14, saturate(dens / (1.6 * max(cWeather.z, 0.1)))), puffy * (1 - saturate(cWeather.y * 2)));
+		}
+		// (a flash's light: from the lightning's channel, which rises from where the bolt comes out
+		// through half of the tower as it stands, weaker higher up. It comes to a point through the
+		// cloud between: two samples towards the channel, their absorption a tenth of the sunlight's
+		// (most of it is scattered on, not lost), so the billows before it stand out dark against
+		// the glow behind them. The creases, the thinnest cloud over the light, let more of it out
+		// than the billows' crests. Only while a flash is lit: no cost in any other sky)
+		float3 flash = 0;
+		[branch] if (CloudFlash.w > 0) {
+			const float rise = CloudStorm.x > 0 ? 0.5 * CloudStorm.w * StormStage().x : 0;
+			const float up = clamp(p.y - CloudFlash.y, 0, rise);
+			const float3 way = CloudFlash.xyz + float3(0, up, 0) - p;
+			const float far = length(way);
+			const float reach = min(far, 160);
+			const float3 along = way / max(far, 1);
+			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
+				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
+			CloudAt(p.xz); // (the samples moved it)
+			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (6 * exp(-far / 240) + 45 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
+				* (0.12 + 0.88 * exp(-SIGMA * 0.1 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
+		}
 		// the light scattered many times inside: at dawn and dusk mostly the sky's grey-blue, not the
 		// sun's orange (it had carried the sun's tint into the shaded side and the inside: a whole
 		// cumulus one salmon colour, the lit rim and the shade alike, the user's play test 18, L6:
@@ -1023,7 +1152,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// pink half of the sky away from it: its own air-mass tint, a coral red, with the blue sky light
 		// over it made the lit undersides towards the sun salmon, the user's L6 again on 2026-12-20)
 		const float sunMax = max(sunTintAway.r, max(sunTintAway.g, sunTintAway.b));
-		const float3 sunLit = lerp(sunTintAway, sunMax * float3(1, 0.62, 0.3), (1 - away) * duskK * 0.8);
+		float3 sunLit = lerp(sunTintAway, sunMax * float3(1, 0.62, 0.3), (1 - away) * duskK * 0.8);
+		// (the afterglow's, redder the deeper into the cloud it has come: gold ridges, orange and red
+		// flanks, the violet shade behind them)
+		if (glow > 0)
+			sunLit = lerp(sunLit, lerp(glowColour, dot(glowColour, float3(0.3, 0.59, 0.11)) * float3(2.0, 0.95, 0.12), 0.7 * pow(towardSun, 8)) * exp(-float3(0.1, 0.55, 1.2) * min(SIGMA * odL, 3)) * 1.0, glow * (1 - 0.45 * away));
 		float3 s = ((sunLit * (energy * phase) + msTint * (msShare * msPhase)) * (1.3 * duskSun) + ambient * (0.85 * duskSky) + fromBelow) * shade + flash;
 		// (at dawn and dusk no green: green at most the mean of red and blue. It was 0.56, a little
 		// over: with the pink gone after sunrise the warm sun and the blue sky light summed to a
@@ -1035,6 +1168,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// themselves let the low sun's orange, saturated by the 2.2 power and the brightest term,
 		// outweigh the blue sky light: salmon bodies towards the sun, a salmon wash under cover and
 		// peach clouds away from it at 07:00, the L6 look back, 2026-12-21)
+		// (under rain, snow or a closed deck no low sun reaches the clouds: a slate blue-grey dusk, not the
+		// brown its orange made of the grey)
+		const float gloom = duskK * (1 - clearSky) * smoothstep(0.25, 0.05, sun.y);
+		s = lerp(s, dot(s, float3(0.3, 0.59, 0.11)) * float3(0.93, 0.97, 1.2), 0.75 * gloom);
 		if (LinearLight()) {
 			const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
 				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
@@ -1044,6 +1181,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
+		flashLit += T * (1 - dT) * flash.b;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
 		// ray meets it; forward-scattered light gets further in than the single scattering's: a
 		// quarter of the absorption)
@@ -1063,6 +1201,13 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the haze and the far clouds as they were; the whole to linear light again for the sky,
 	// PS_Clouds)
 	light = UnlinPremul(float4(light, T)).rgb;
+	// (the afterglow: thin clouds let the sky's blue through, which made their orange salmon: they
+	// close sooner, and shine further through the haze, below)
+	if (glow > 0) {
+		const float closed = T * lerp(1, T * T, glow * (1 - away));
+		light *= (1 - closed) / max(1 - T, 1e-3);
+		T = closed;
+	}
 	if (duskK > 0 && T < 0.98) {
 		const float alpha = 1 - T;
 		const float edge = sqrt(saturate(4 * alpha * (1 - alpha))); // (a wider band than the partial cover alone)
@@ -1070,8 +1215,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float rimLobe = HenyeyGreenstein(mu, 0.5) * 12.566371;
 		// (its colour: the low sun's brightness, gold-yellow near the disc, orange further out; the
 		// sun's own tint at the horizon is a deep red that drew the rims pink, not the photos' gold; yellower since the HDR look, whose highlights go towards white: the orange had gone peach-pink there)
-		const float3 gold = dot(sunTint, float3(0.3, 0.59, 0.11))
+		float3 gold = dot(sunTint, float3(0.3, 0.59, 0.11))
 			* lerp(float3(1.2, 0.74, 0.26), float3(1.15, 0.95, 0.5), smoothstep(0.85, 0.99, towardSun));
+		gold = lerp(gold, dot(sunTint, float3(0.3, 0.59, 0.11)) * lerp(float3(1.25, 0.5, 0.12), float3(1.2, 0.8, 0.32), smoothstep(0.9, 0.995, towardSun)), glow);
 		// (rolled off softly towards the gold's own brightness: near the sun the lobe drove small
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
@@ -1090,11 +1236,15 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
 	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
 	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
+	fade = lerp(fade, sqrt(fade), glow * (1 - away));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
 	float lum = max(light.r, max(light.g, light.b));
+	// (where a flash lights the cloud from inside it may go well over that: held at 0.82, and dimmed
+	// by the rain's air, the brightest cloud of a night's strike was a middle grey)
+	const float over = 0.32 + 2.2 * CloudFlash.w * saturate(flashLit);
 	if (lum > 0.5)
-		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / 0.32)) / lum;
+		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / over)) / lum;
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
 	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's
@@ -1256,6 +1406,15 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 	{
 		float duskK = smoothstep(0.55, 0.05, sun.y) * smoothstep(-0.1, -0.02, sun.y);
 		sunLight *= lerp(1, 1.6, duskK);
+		// (the afterglow: the cirrus last of all)
+		const float glow = AfterglowAt(sun.y - 0.02) * (1 - cWeather.y);
+		sunLight = lerp(sunLight, max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b)) * cWeather.w * 1.3
+			* lerp(AfterglowColour(sun.y, saturate(0.3 - dot(rd, sun))), float3(1.25, 0.62, 0.12), 0.8 * pow(saturate(dot(rd, sun)), 6)), glow);
+		// (towards the sun its forward light had washed them out to a pale pink: held back, and the
+		// blue sky's light on them as well, so they burn gold and red)
+		forward = lerp(forward, min(forward, 1.1), glow);
+		sunLight *= lerp(1, 0.72, glow);
+		ambient *= lerp(1, 0.45, glow);
 		ambient *= lerp(1, 0.6, duskK);
 	}
 	const float2 wind = CloudFront.xy; // as the cumulus' drift (Wind.h; (6, 2) without the lobby's wind)
@@ -1741,7 +1900,18 @@ float3 PhysicalSkyAt(float3 rd, float3 sun, AtmParams air, bool disc, bool look,
 	const float day = disc ? smoothstep(0.17, 0.45, sun.y) : 0;
 	if (day > 0)
 		c += trans * day * (pow(saturate(mu), 6000) * 6 + pow(saturate(mu), 600) * 0.9 + pow(saturate(mu), 80) * 0.12);
-	return SkyToneLook(c * 1.2, sun.y, look);
+	c = SkyToneLook(c * 1.2, sun.y, look);
+	// (the sun on the horizon and just under it: the low sky orange, not the olive-yellow the few
+	// wavelengths and samples here make of it, gold only close round the sun; the haze, the far
+	// clouds and the water take it from here too. The user's sunset of 2026-12-22)
+	const float dusk = physical ? smoothstep(0.13, 0.03, sun.y) * smoothstep(-0.13, -0.06, sun.y) : 0;
+	if (dusk > 0) {
+		const float yellow = saturate((min(c.r, c.g) - c.b) / max(max(c.r, c.g), 1e-4) * 1.7);
+		c.g *= lerp(1, (hazeGlow ? 0.72 : lerp(0.68, 0.88, smoothstep(0.97, 0.998, mu))), yellow * dusk);
+		c.r *= lerp(1, 1.1, yellow * dusk);
+		c.g = lerp(c.g, min(c.g, 0.52 * (c.r + c.b)), 0.5 * dusk * (1 - yellow)); // (and the green band over it fainter)
+	}
+	return c;
 }
 float3 PhysicalSky(float3 rd, float3 sun)
 {
@@ -2440,6 +2610,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		{ SHADER_TYPE_PIXEL, "SkyBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_PIXEL, "cloudCoverMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudShape", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "cloudDetail", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 	};
@@ -2484,6 +2655,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "SkyBuffer")->Set(_impl->skyBuffer);
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(_impl->dgfx->shadows.cloudBuffer);
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(_impl->dgfx->shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudCoverMap")->Set(_impl->dgfx->shadows.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudShape")->Set(_impl->dgfx->shadows.cloudShape->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudDetail")->Set(_impl->dgfx->shadows.cloudDetail->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 	for (int i = 0; i < 6; i++)
@@ -2515,6 +2687,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 			{ SHADER_TYPE_PIXEL, "SkyBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "cloudCoverMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudShape", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudDetail", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 			{ SHADER_TYPE_PIXEL, "cloudGround", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
@@ -2534,6 +2707,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "SkyBuffer")->Set(_impl->skyBuffer);
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(_impl->dgfx->shadows.cloudBuffer);
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(_impl->dgfx->shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudCoverMap")->Set(_impl->dgfx->shadows.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudShape")->Set(_impl->dgfx->shadows.cloudShape->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "cloudDetail")->Set(_impl->dgfx->shadows.cloudDetail->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 		_impl->cloudSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));

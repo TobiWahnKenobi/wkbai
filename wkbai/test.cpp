@@ -9013,6 +9013,18 @@ void Test_LodgingFire()
 	const int inside = lg.lodgedCount();
 	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
 	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// the clients' indicator (NETCLIMSG_SHELTERED): every sleeper counted at an own shelter
+	{
+		int counted = 0;
+		bool atShelters = true;
+		for (const auto& [id, n] : lg.sheltered()) {
+			counted += n;
+			ServerGameObject* b = server.findObject(id);
+			atShelters = atShelters && b && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+		}
+		printf("UNITTEST indicator: %d sleepers at %zu shelters, why %d\n", counted, lg.sheltered().size(), (int)lg.why());
+		check(counted == inside && atShelters && (lg.why() & 1), "the indicator's sleepers (" + std::to_string(counted) + " of " + std::to_string(inside) + ")");
+	}
 	// lightning on every shelter of the player's
 	for (auto& r : shelters)
 		if (ServerGameObject* b = r.get()) {
@@ -13645,6 +13657,8 @@ static uint64_t MapPlayHash(const std::string& level, int steps, uint64_t& terra
 
 // the test LaunchTest started (a test that runs itself again in child processes names it)
 static size_t g_launchedTest = 0;
+// what the program returns after a test: a test that failed sets 1
+int g_testExitCode = 0;
 
 // Every original map imported into a map folder and played headless gives the same game hash as
 // the original: per map (its first level in Save_Games, "mapFolderTest": { "from": n, "count": n,
@@ -16379,6 +16393,84 @@ void Test_Lockstep()
 			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
 		check("another map reported", mapOnly);
 	}
+	// a disk that fails: a recording that can't write a side file isn't started, and one whose
+	// events can't be written ends at its last whole events, which still replay
+	{
+		const std::filesystem::path bad = folder.parent_path() / "wkbai recording fails";
+		std::error_code ec;
+		std::filesystem::remove_all(bad, ec);
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		// (a folder where ai.txt goes: it can't be written, not even in place)
+		std::filesystem::create_directories(bad / "ai.txt" / "in the way", ec);
+		check("no recording when a side file can't be written", !server.startRecording(bad, std::string()) && !server.recording);
+		check("the folder that was there kept", std::filesystem::exists(bad / "ai.txt" / "in the way", ec));
+		std::filesystem::remove_all(bad, ec);
+		check("the second recording started", server.startRecording(bad, std::string()));
+		auto play = [&](int count) {
+			for (int i = 0; i < count; i++) {
+				server.timeManager.pendingMs = server.timeManager.stepMs;
+				if (server.timeManager.step())
+					server.simulate();
+			}
+		};
+		play(600);
+		const uintmax_t whole = server.recording ? server.recording->wholeSize : 0;
+		if (server.recording) {
+			// half an event on the disk, then every write fails (a file open for reading only)
+			fputc('H', server.recording->file);
+			fclose(server.recording->file);
+			server.recording->file = _wfopen((bad / "events.bin").wstring().c_str(), L"rb");
+		}
+		play(300);
+		const uintmax_t left = std::filesystem::file_size(bad / "events.bin", ec);
+		printf("LOCKSTEP a failed write: the recording %s, %llu bytes left of %llu whole\n", server.recording ? "GOES ON" : "ended",
+			(unsigned long long)left, (unsigned long long)whole);
+		check("a failed write ends the recording at its whole events", !server.recording && whole > 0 && left == whole);
+		Server again;
+		again.loadSaveGame(PathToUtf8(bad / "start.sav").c_str());
+		const bool started = again.startReplay(bad);
+		while (started && again.replayEvent()) {}
+		printf("LOCKSTEP the cut recording: %u steps, %u hashes checked\n", started ? again.replay->steps : 0, started ? again.replay->hashesChecked : 0);
+		check("the cut recording replays the same", started && again.replay->steps >= 490 && again.replay->hashesChecked > 0
+			&& again.replay->desyncStep == UINT32_MAX);
+		std::filesystem::remove_all(bad, ec);
+	}
+	// a guest's recording keeps the host's Lua AI, which the game plays, not its own of that name,
+	// and a replay plays the recording's
+	{
+		const std::filesystem::path rec = folder.parent_path() / "wkbai guest script";
+		const std::filesystem::path own = g_userPath / "saved" / "LuaAI" / "WkbaiGuestTest.lua";
+		std::error_code ec;
+		std::filesystem::create_directories(own.parent_path(), ec);
+		std::ofstream(own, std::ios::binary) << "-- the guest's own";
+		std::string code;
+		{
+			Server guest;
+			guest.loadSaveGame(PathToUtf8(setupSave).c_str());
+			check("without a lockstep game its own script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the guest's own");
+			nlohmann::json begin;
+			begin["you"] = 1;
+			begin["luaScripts"] = { { "wkbaiguesttest", "-- the host's" } };
+			guest.lockstepGuestClients(begin, nullptr);
+			guest.lockstepGuestBegin(begin);
+			guest.aiScripts[1] = "WkbaiGuestTest";
+			check("a guest plays the host's script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+			check("a script the host has not: none", !guest.luaAICode("Advanced", code));
+			check("the guest's recording started", guest.startRecording(rec, std::string()));
+			guest.stopRecording();
+		}
+		std::filesystem::remove(own, ec);
+		{
+			Server again;
+			again.loadSaveGame(PathToUtf8(rec / "start.sav").c_str());
+			check("its replay plays the host's script", again.startReplay(rec) && again.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+		}
+		std::filesystem::remove_all(rec, ec);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }
@@ -17261,6 +17353,22 @@ void Test_SaveAtomic()
 		check("a campaign saved over and read back", saved && loaded && back.seed == 777 && back.conquered.size() == 2);
 		CampaignProfile::remove(p.name);
 	}
+	// a map's water design: saved over with the older one whole until then, one that can't be
+	// written said so
+	{
+		const std::filesystem::path water = folder / "atomic.water", blocked = folder / "blocked.water";
+		WaterDesign design;
+		const bool saved = design.save(water) && design.save(water);
+		std::ifstream in(water, std::ios::binary);
+		const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+		std::filesystem::create_directories(blocked / "in", ec);
+		const bool refused = !design.save(blocked);
+		check("a water design saved over whole, one that can't be written refused", saved && refused && text == design.toText() + '\n' && leftovers() == 0);
+		std::filesystem::remove(water, ec);
+		std::filesystem::remove(blocked / "in", ec);
+		std::filesystem::remove(blocked, ec);
+	}
 	printf("SAVEATOMIC all %d\n", (int)ok);
 }
 
@@ -17737,6 +17845,8 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_CampaignJson();
+void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
 
@@ -20012,6 +20122,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
 {Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
+{Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
+{Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 };
 
 void LaunchTest()
@@ -20044,6 +20156,8 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "CampaignJson", Test_CampaignJson },
+		{ "MissionJson", Test_MissionJson },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
 		{ "CouldReach", Test_CouldReach },

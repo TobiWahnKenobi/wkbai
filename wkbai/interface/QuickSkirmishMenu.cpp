@@ -399,6 +399,11 @@ void QuickSkirmishMenu::changeSettingsForLevel(std::string_view levelName)
 		mode = CampaignMode;
 		return;
 	}
+	// a node of another campaign (campaign.json, a mod's): its level from the campaign map
+	if (campaignProfile && !campaignLevel.empty() && StrCICompare(levelName, campaignLevel) == 0) {
+		mode = CampaignMode;
+		return;
+	}
 
 	// Otherwise it is a regular skirmish map level
 	if (mode != ValhallaMode) {
@@ -470,6 +475,9 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		const GameObjBlueprint* userBlueprint = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_USER, "Default");
 		ServerGameObject* firstPlayerObject = server.findObject(1027);
 
+		// the campaign's named flags (step 17.11), read and set by the mission's scripts
+		if (campaignProfile)
+			server.campaignFlags = campaignFlags;
 		if (userBlueprint && firstPlayerObject) {
 			ServerGameObject* userObject = server.createObject(userBlueprint);
 			userObject->setParent(firstPlayerObject);
@@ -776,6 +784,15 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		server.environment.reset();
 		// (none in the campaign: its levels play as the original's, whatever the skirmish set)
 		server.environment.settings = campaignProfile ? EnvironmentSettings() : environment;
+		// a campaign's own environment for the node (campaign.json's blocks and calendar), then
+		// the map's latitude and climate resolved as for any game; none for Kingmaker
+		if (campaignProfile && !campaignEnvironment.empty()) {
+			int applied = 0;
+			for (const auto& [name, value] : campaignEnvironment)
+				applied += server.environment.settings.apply(name, value) ? 1 : 0;
+			printf("Campaign: %d of the campaign's environment settings applied\n", applied);
+			MapFolder::ResolveMapEnvironment(server.mapFile, server.environment.settings);
+		}
 		// a wkbai map folder's own defaults (map.json "environment", MapFolder.h), where the lobby
 		// left a setting at its default
 		if (!campaignProfile && MapFolder::IsMapPath(server.mapFile))

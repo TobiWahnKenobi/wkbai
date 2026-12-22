@@ -1,6 +1,6 @@
 ---
 title: Mods
-ids: [mechanics/mods, mechanic/mods, mechanic/modding, mechanic/game-set, mechanic/unknown-orders#levels-that-name-what-the-game-set-lacks]
+ids: [mechanics/mods, mechanic/mod-format#mod-format-3, mechanic/mods, mechanic/modding, mechanic/game-set, mechanic/unknown-orders#levels-that-name-what-the-game-set-lacks]
 order: 230
 ---
 
@@ -16,6 +16,8 @@ A mod adds to or replaces the game's files. wkbai reads the rules from the game 
 | **Maps and levels** | new maps, campaign levels, scenarios; also wkbai's own [map folders](../ui/editor/map-format.md) in the mod's `Maps` folder |
 | **Models, textures, sounds, music** | how things look and sound (wkbai also takes `.png`, `.dds` and `.ktx2` textures of any size in place of the originals) |
 | **Lua scripts** | the menus and the in-game interface; new menu entries and screens |
+| **Campaigns** (`Campaigns\<id>\campaign.json`, format 3) | new campaigns beside Kingmaker, or Kingmaker changed ([making campaigns and missions](campaigns-and-missions.md)) |
+| **Texts** (`Languages\Add\<name>.txt`, format 3) | new lines of the game's texts, or lines changed, by key (below) |
 | **Lua AIs** (`LuaAI\<name>.lua`) | new computer players, chosen per position in the lobby ([AI opponents](ai-opponents.md)) |
 
 - A mod ships only its own files. A file with the same path as a game file replaces it.
@@ -59,6 +61,15 @@ Each one writes a line starting with `WARNING:` to the game's log (the console w
 - **Original order** (the default): as in the original game, the newest copy of each file wins, whichever mod or archive holds it. Mods like WKB Plus rely on this.
 - **Your own order:** move a mod up or down on the Mods screen; then mods lower in the list override those above them.
 - A mod's `mod.json` can name the mods it needs. A missing one is shown in red; the mod still loads.
+
+## Mod format 3
+
+A mod's `mod.json` says which format it is made for (`"wkbai": 3`). Format 3 adds two things:
+
+- **Campaigns:** `Campaigns\<id>\campaign.json` in the mod, with its missions ([making campaigns and missions](campaigns-and-missions.md)). The Mods screen names a mod's campaigns, and the campaign screen lists them.
+- **Texts by key:** a file `Languages\Add\<name>.txt`, written as the game's `Language.txt` (`KEY "text"`), is merged into the game's texts: new keys are added, and a key the game has is replaced. Name the file after your mod, since files of the same name replace each other as any game file does. A file that is valid UTF-8 throughout is read as UTF-8, any other as the game's own text is.
+
+Mods of format 1 or 2, or with no format, load as before. A mod of a newer format than your wkbai reads is marked "made for a newer wkbai" and still loads.
 
 ## Mods in multiplayer
 

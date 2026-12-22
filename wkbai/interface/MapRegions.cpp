@@ -6,6 +6,7 @@
 #include "../TrnTextureDb.h"
 #include "../tags.h"
 #include "../file.h"
+#include "../platform.h"
 #include "../gameset/gameset.h"
 #include "../gfx/EnhancedTerrainData.h"
 #include <nlohmann/json.hpp>
@@ -364,11 +365,12 @@ bool MapRegions::read(const nlohmann::json& j)
 	return true;
 }
 
-void MapRegions::save(const std::filesystem::path& file) const
+bool MapRegions::save(const std::filesystem::path& file) const
 {
 	std::error_code ec;
 	std::filesystem::create_directories(file.parent_path(), ec);
-	std::ofstream(file) << toText();
+	const std::string text = toText();
+	return WriteFileWhole(file, text.data(), text.size());
 }
 
 std::string MapRegions::toText() const
@@ -393,8 +395,7 @@ bool MapRegions::save(const std::string& asMap) const
 	if (cells.empty())
 		return false;
 	const std::filesystem::path file = fileFor(asMap.empty() ? mapName : asMap);
-	save(file);
-	return std::filesystem::exists(file);
+	return save(file);
 }
 
 void MapRegions::updateCentres()

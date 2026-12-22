@@ -2900,11 +2900,45 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	sendCharred(server, only);
 	sendFireShares(server, only);
 	sendWind(server, only);
+	sendSheltered(server, only);
 	if (only && tidesOn())
 		sendTide(server, only);
 	// (a client joining: the holes in the ice; the others get them as they change)
 	if (only && !holes.empty())
 		sendIceHoles(server, only);
+}
+
+// the shelters' sleepers (NETCLIMSG_SHELTERED): all of them when they changed, in parts of 40
+void ServerEnvironment::sendSheltered(Server& server, NetLink* only)
+{
+	const std::map<uint32_t, uint16_t> now = lodging.sheltered();
+	const uint8_t why = now.empty() ? 0 : lodging.why();
+	if (!only) {
+		if (now == shelteredSent && why == shelteredWhySent)
+			return;
+		shelteredSent = now;
+		shelteredWhySent = why;
+	}
+	auto it = now.begin();
+	// (until a part of fewer than 40: the clients take the list then)
+	bool first = true;
+	size_t n = 40;
+	while (n == 40) {
+		NetPacketWriter msg(NETCLIMSG_SHELTERED);
+		msg.writeUint8((uint8_t)(why | (first ? 128 : 0)));
+		n = std::min<size_t>(std::distance(it, now.end()), 40);
+		msg.writeUint8((uint8_t)n);
+		for (size_t i = 0; i < n; i++, ++it) {
+			msg.writeUint32(it->first);
+			msg.writeUint16(it->second);
+		}
+		if (only)
+			only->send(msg);
+		else
+			for (NetLink* link : server.clientLinks)
+				link->send(msg);
+		first = false;
+	}
 }
 
 // the charred trees (NETCLIMSG_CHARRED_TREES): the new ones, or all of them to a client joining,
@@ -3149,6 +3183,37 @@ void ServerEnvironment::loadText(const std::string& text)
 	// (a game that had started without a climate line: classic, as it was saved)
 	if (started)
 		climateKnown = true;
+}
+
+void ServerEnvironment::debugAt(Server& server, const std::string& name, const Vector3& at)
+{
+	if (!server.terrain)
+		return;
+	const float now = server.timeManager.currentTime;
+	if (name == "fire" || name == "bigFire") {
+		// rings of patches round the place (igniteAt keeps them 4 m apart and off what can't burn)
+		int lit = igniteAt(server, at, 60.0f) ? 1 : 0;
+		const int rings = name == "bigFire" ? 3 : 1;
+		for (int r = 1; r <= rings; r++) {
+			const int n = 4 + 5 * (r - 1);
+			for (int i = 0; i < n; i++) {
+				const float a = 6.2831853f * (i + 0.5f * (r & 1)) / n, d = 6.0f * r;
+				lit += igniteAt(server, at + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), 50.0f + 10.0f * r) ? 1 : 0;
+			}
+		}
+		if (lit)
+			stats.wildfires++;
+		printf("ENVIRONMENT debug t=%.0f: %s at (%.0f, %.0f): %d patches alight%s\n", now, name.c_str(), at.x, at.z, lit,
+			lit ? "" : fires.size() >= 60 ? " (60 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
+	}
+	else if (name == "lightning") {
+		// the strike seen there (the clients flash and hear it when the count changes), nothing hit
+		state.lightningCount++;
+		state.lightningPos = Vector3(at.x, server.terrain->getHeight(at.x, at.z), at.z);
+		stats.lightningGround++;
+		printf("ENVIRONMENT debug t=%.0f: lightning at (%.0f, %.0f)\n", now, at.x, at.z);
+		send(server);
+	}
 }
 
 void ServerEnvironment::debugSet(Server& server, const std::string& name, float value)

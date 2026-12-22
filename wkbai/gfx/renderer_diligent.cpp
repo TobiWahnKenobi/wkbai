@@ -35,6 +35,7 @@ bool g_rayTracingBuffers = false;
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <string>
@@ -65,17 +66,78 @@ bool g_rayTracingBuffers = false;
 #include <d3d12.h>
 #include "SwapChainD3D12.h" // (the HDR10 output's colour space)
 #include "QueryD3D12.h" // (QueryReadable: a query's heap slot; needs d3d12.h first)
+#include "RenderDeviceD3D12.h" // (GpuDeviceLost: the device's removed reason)
 #pragma comment(lib, "dxgi.lib")
 #endif
 
 using namespace Diligent;
 
-// A query that may be read: made, and (Direct3D 12) holding a slot in the query heap. A timestamp
-// query whose EndQuery found the heap full keeps no slot and a null query manager, and Diligent's
-// GetData then reads through that null pointer (an access violation, not a false).
+#if D3D12_SUPPORTED
+// The Direct3D 12 device (GpuDeviceLost; null on Vulkan or before the device is made)
+static ID3D12Device* g_d3d12Device = nullptr;
+
+static const char* DeviceRemovedReasonName(HRESULT hr)
+{
+	switch (hr) {
+	case DXGI_ERROR_DEVICE_HUNG: return "the GPU hung (DXGI_ERROR_DEVICE_HUNG)";
+	case DXGI_ERROR_DEVICE_REMOVED: return "the GPU was removed (DXGI_ERROR_DEVICE_REMOVED)";
+	case DXGI_ERROR_DEVICE_RESET: return "the GPU was reset by a bad command (DXGI_ERROR_DEVICE_RESET)";
+	case DXGI_ERROR_DRIVER_INTERNAL_ERROR: return "the driver failed (DXGI_ERROR_DRIVER_INTERNAL_ERROR)";
+	case DXGI_ERROR_INVALID_CALL: return "an invalid call (DXGI_ERROR_INVALID_CALL)";
+	default: return "unknown";
+	}
+}
+#endif
+
+// The GPU device is gone (Direct3D 12: removed, hung or reset; a TDR, a driver update). Then every
+// fence reads as done (UINT64_MAX), so Diligent's query GetData goes on to read the result through
+// Map on its readback buffer; that Map fails and leaves a null pointer, and ReadQueryData's memcpy
+// reads null plus the slot's offset (the crash on 3 Player Fallen City, 2026-12-21: offsets 0x8248 and
+// 0x87d8, the timestamp heap's slots 3913 and 4091 after the 2 KB of occlusion heaps; the pool was
+// not full). Said once, with the reason. Vulkan: no such check (its GetData asks the driver).
+// The test of it: WKB_TEST_REMOVE_DEVICE=<seconds>[,unguarded] removes the Direct3D 12 device that
+// many seconds after a game has loaded (ID3D12Device5::RemoveDevice, as a TDR would); "unguarded"
+// turns GpuDeviceLost off, the way it was before (the crash in ReadQueryData).
+struct DeviceRemovalTest {
+	double seconds = 0.0;
+	bool unguarded = false;
+	DeviceRemovalTest()
+	{
+		if (const char* e = getenv("WKB_TEST_REMOVE_DEVICE")) {
+			seconds = atof(e);
+			unguarded = strstr(e, "unguarded") != nullptr;
+		}
+	}
+};
+static const DeviceRemovalTest g_removalTest;
+
+bool GpuDeviceLost()
+{
+#if D3D12_SUPPORTED
+	static bool lost = false;
+	if (lost)
+		return true;
+	if (!g_d3d12Device || g_removalTest.unguarded)
+		return false;
+	const HRESULT hr = g_d3d12Device->GetDeviceRemovedReason();
+	if (hr == S_OK)
+		return false;
+	lost = true;
+	printf("GPU device lost: %s, 0x%08lX; no GPU reads from here on\n", DeviceRemovedReasonName(hr), (unsigned long)hr);
+	fflush(stdout);
+	return true;
+#else
+	return false;
+#endif
+}
+
+// A query that may be read: made, the device not lost (GpuDeviceLost), and (Direct3D 12) holding a
+// slot in the query heap. A timestamp query whose EndQuery found the heap full keeps no slot and a
+// null query manager, and Diligent's GetData then reads through that null pointer (an access
+// violation, not a false).
 bool QueryReadable(IQuery* q)
 {
-	if (!q)
+	if (!q || GpuDeviceLost())
 		return false;
 #if D3D12_SUPPORTED
 	RefCntAutoPtr<IQueryD3D12> q12(q, IID_QueryD3D12);
@@ -338,6 +400,34 @@ cbuffer SoftBuffer
 float4 PS_Soft(VS_OUTPUT input) : SV_Target
 {
 	float4 c = PS(input);
+	if (Soft.w != 0) {
+		float d = softDepth.Load(int3(input.Pos.xy, 0));
+		float z = Soft.y / (d - Soft.x);
+		c.a *= saturate((z - input.Pos.w) * Soft.z);
+	}
+	return c;
+}
+
+// A lightning bolt (BeginBolt), its light added to the scene: a white core with a steep blue-white
+// sheath (v 0), and a wide faint blue glow (v 1). With the HDR pipeline's float target (HdrLook
+// 2 and 3) the core many times white, for the bloom and an HDR screen; else white is the most.
+float4 PS_Bolt(VS_OUTPUT input) : SV_Target
+{
+	const float x = saturate(abs(input.Texcoord.x)), edge = 1 - x;
+	const bool hdr = HdrLook > 1.5;
+	float3 c;
+	if (input.Texcoord.y < 0.5) {
+		const float core = 1 - smoothstep(0.08, 0.24, x);
+		const float sheath = exp(-x * 4) * edge;
+		c = core * (hdr ? 8.0 : 1.5) + float3(0.55, 0.75, 1.0) * sheath;
+	}
+	else
+		c = float3(0.35, 0.45, 1.0) * (exp(-x * 3) * edge * edge * (hdr ? 0.5 : 0.35));
+	return float4(c, input.Color.a);
+}
+float4 PS_BoltSoft(VS_OUTPUT input) : SV_Target
+{
+	float4 c = PS_Bolt(input);
 	if (Soft.w != 0) {
 		float d = softDepth.Load(int3(input.Pos.xy, 0));
 		float z = Soft.y / (d - Soft.x);
@@ -814,7 +904,7 @@ struct DiligentRenderer : DiligentGfx
 {
 	// Pipeline state selected by the IRenderer calls
 	enum VSKind : uint8_t { VS_PLAIN, VS_FOG };
-	enum PSKind : uint8_t { PS_PLAIN, PS_ALPHATEST, PS_MAP, PS_LAKE, PS_SOFT };
+	enum PSKind : uint8_t { PS_PLAIN, PS_ALPHATEST, PS_MAP, PS_LAKE, PS_SOFT, PS_BOLT, PS_BOLT_SOFT, PS_COUNT };
 	enum DepthKind : uint8_t { DEPTH_DEFAULT, DEPTH_ON, DEPTH_OFF, DEPTH_TESTONLY };
 	enum TopologyKind : uint8_t { TOPO_TRIANGLES, TOPO_LINES };
 	struct State {
@@ -825,11 +915,12 @@ struct DiligentRenderer : DiligentGfx
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
 		bool floatTarget = false; // (the HDR pipeline's scene target, sceneFormat; else the back buffer's)
-		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9); }
+		bool additive = false; // (BeginBolt; its ribbons seen from both sides)
+		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9) | (additive << 12); }
 	};
 
 	RefCntAutoPtr<IPipelineResourceSignature> signature;
-	RefCntAutoPtr<IShader> vertexShaders[2], pixelShaders[5];
+	RefCntAutoPtr<IShader> vertexShaders[2], pixelShaders[PS_COUNT];
 	// the soft particles' (PS_SOFT: the depth pre-pass's depth, SoftBuffer) and the projected
 	// decals' resources (DrawProjectedDecals; made at the first use); the camera of the frame's
 	// pre-pass (FinishLightingPrepass), for both
@@ -1069,7 +1160,7 @@ struct DiligentRenderer : DiligentGfx
 
 		// Like D3D11's default rasterizer state (cull back faces), except that the D3D11
 		// renderer's scissor state also disables culling.
-		gp.RasterizerDesc.CullMode = st.scissor ? CULL_MODE_NONE : CULL_MODE_BACK;
+		gp.RasterizerDesc.CullMode = st.scissor || st.additive ? CULL_MODE_NONE : CULL_MODE_BACK;
 		gp.RasterizerDesc.FrontCounterClockwise = False;
 		gp.RasterizerDesc.ScissorEnable = st.scissor;
 
@@ -1084,7 +1175,7 @@ struct DiligentRenderer : DiligentGfx
 		auto& rt = gp.BlendDesc.RenderTargets[0];
 		rt.BlendEnable = st.alphaBlend;
 		rt.SrcBlend = BLEND_FACTOR_SRC_ALPHA;
-		rt.DestBlend = BLEND_FACTOR_INV_SRC_ALPHA;
+		rt.DestBlend = st.additive ? BLEND_FACTOR_ONE : BLEND_FACTOR_INV_SRC_ALPHA;
 		rt.BlendOp = BLEND_OPERATION_ADD;
 		rt.SrcBlendAlpha = BLEND_FACTOR_SRC_ALPHA;
 		rt.DestBlendAlpha = BLEND_FACTOR_INV_SRC_ALPHA;
@@ -1103,7 +1194,7 @@ struct DiligentRenderer : DiligentGfx
 		ci.pPS = pixelShaders[st.ps];
 		IPipelineResourceSignature* signatures[] = { signature, softSignature };
 		ci.ppResourceSignatures = signatures;
-		ci.ResourceSignaturesCount = st.ps == PS_SOFT ? 2 : 1;
+		ci.ResourceSignaturesCount = st.ps == PS_SOFT || st.ps == PS_BOLT_SOFT ? 2 : 1;
 
 		ShaderCache::CreateGraphicsPipeline(device, ci, &pso);
 		if (!pso)
@@ -1121,7 +1212,7 @@ struct DiligentRenderer : DiligentGfx
 		DiligentTexture* t = (DiligentTexture*)(currentTexture ? currentTexture : whiteTexture);
 		ensureResident(t);
 		ctx->CommitShaderResources(t->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		if (st.ps == PS_SOFT)
+		if (st.ps == PS_SOFT || st.ps == PS_BOLT_SOFT)
 			ctx->CommitShaderResources(softSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
@@ -1440,6 +1531,7 @@ struct DiligentRenderer : DiligentGfx
 			s.clockSeconds = clock;
 			const EnvironmentView& ev = g_environment;
 			const float daylight = ev.active ? ev.sun.daylight : 0.0f;
+			s.lightningFlash = ev.active ? std::min(1.0f, ev.lightningFlash * 3.0f) : 0.0f; // (as the bolt's own: DrawWeather)
 			if (g_renderSettings.heatShimmer && ev.active && ev.weather == WEATHER_HEATWAVE)
 				s.heatShimmer = std::clamp((ev.temperatureC - 24.0f) / 8.0f, 0.0f, 1.0f) * daylight;
 			// A rainbow wants drops in the air (rain falling, or just past: its memory fades over a
@@ -1489,6 +1581,7 @@ struct DiligentRenderer : DiligentGfx
 		s.lightShafts = postEffects && shadows.clouds >= 1 && shadows.cloudShadows && shadows.cloudShadowsDrawn;
 		s.cloudBuffer = shadows.cloudBuffer;
 		s.cloudNoise = shadows.cloudNoise ? shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr;
+		s.cloudCoverMap = shadows.cloudCoverMap ? shadows.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr;
 		shadows.cloudShadowsDrawn = false;
 		// the ray-traced shadows and the ambient occlusion: in the scene's shading, from the
 		// depth pre-pass (FinishLightingPrepass); the masks go out of use with the scene
@@ -1863,6 +1956,10 @@ struct DiligentRenderer : DiligentGfx
 			ctx.Attach(contexts[0]);
 			if (!device)
 				ferr("Diligent: could not create the Direct3D 12 device.");
+			{
+				RefCntAutoPtr<IRenderDeviceD3D12> d3d(device, IID_RenderDeviceD3D12);
+				g_d3d12Device = d3d ? d3d->GetD3D12Device() : nullptr; // (GpuDeviceLost)
+			}
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
 			// the HDR10 output (RenderSettings::hdrOutput, a restart): only on a screen Windows
 			// runs in HDR ("hdrOutputForce": without, for test runs; the screenshots read the
@@ -1981,6 +2078,8 @@ struct DiligentRenderer : DiligentGfx
 		pixelShaders[PS_MAP] = createShader(SHADER_TYPE_PIXEL, "PS_Map");
 		pixelShaders[PS_LAKE] = createShader(SHADER_TYPE_PIXEL, "PS_Lake");
 		pixelShaders[PS_SOFT] = createShader(SHADER_TYPE_PIXEL, "PS_Soft");
+		pixelShaders[PS_BOLT] = createShader(SHADER_TYPE_PIXEL, "PS_Bolt");
+		pixelShaders[PS_BOLT_SOFT] = createShader(SHADER_TYPE_PIXEL, "PS_BoltSoft");
 		{
 			// the soft particles' depth (the frame's lighting depth) and its constants
 			const PipelineResourceDesc softResources[] = {
@@ -2159,8 +2258,46 @@ struct DiligentRenderer : DiligentGfx
 
 	// Frame begin/end
 
+	// The device is lost (GpuDeviceLost): nothing more can be drawn or read back (every Map would
+	// fail), so wkbai says why and closes (a dialog outside test and benchmark runs). No exit
+	// handlers: they would release GPU objects on the dead device.
+	void closeIfDeviceLost()
+	{
+		if (!GpuDeviceLost())
+			return;
+		ShowWarningDialog("GPU device lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+			"If this happens again, try lower graphics settings or update the graphics driver.");
+		puts("wkbai: exiting after the GPU device was lost");
+		fflush(stdout);
+		_Exit(3);
+	}
+
 	void BeginDrawing() override
 	{
+#if D3D12_SUPPORTED
+		if (g_removalTest.seconds > 0 && g_d3d12Device) {
+			// (the clock starts at the first frame after a game's load)
+			static bool sawLoading = false, loaded = false, removed = false;
+			static std::chrono::steady_clock::time_point loadedAt;
+			if (LoadingActive())
+				sawLoading = true;
+			else if (sawLoading && !loaded) {
+				loaded = true;
+				loadedAt = std::chrono::steady_clock::now();
+			}
+			if (loaded && !removed && std::chrono::duration<double>(std::chrono::steady_clock::now() - loadedAt).count() >= g_removalTest.seconds) {
+				removed = true;
+				ID3D12Device5* d5 = nullptr;
+				if (SUCCEEDED(g_d3d12Device->QueryInterface(IID_PPV_ARGS(&d5)))) {
+					printf("WKB_TEST_REMOVE_DEVICE: removing the Direct3D 12 device at frame %llu%s\n", (unsigned long long)frame, g_removalTest.unguarded ? " (unguarded)" : "");
+					fflush(stdout);
+					d5->RemoveDevice();
+					d5->Release();
+				}
+			}
+		}
+#endif
+		closeIfDeviceLost();
 		shadows.rayShadowsOn = shadows.rayReflectionsOn = false; // until the client interface asks for them this frame
 		shadows.modelReflections = 0;
 		shadows.modelRtReflectionsOn = false;
@@ -2206,6 +2343,7 @@ struct DiligentRenderer : DiligentGfx
 		if (hdrOutput)
 			hdrEncode();
 		swapChain->Present(g_renderSettings.vsync ? 1 : 0);
+		closeIfDeviceLost(); // (a hang shows at Present)
 		ShaderCache::OnFrame(); // (a line after each burst of compiling; the pipeline cache saved)
 		frame++;
 	}
@@ -2812,6 +2950,16 @@ struct DiligentRenderer : DiligentGfx
 		state.depth = DEPTH_TESTONLY;
 		state.ps = softParticles ? PS_SOFT : PS_PLAIN;
 		state.vs = fogEnabled ? VS_FOG : VS_PLAIN;
+		state.additive = false;
+	}
+
+	void BeginBolt() override
+	{
+		state.alphaBlend = true;
+		state.additive = true;
+		state.depth = DEPTH_TESTONLY;
+		state.ps = softParticles ? PS_BOLT_SOFT : PS_BOLT;
+		state.vs = VS_PLAIN;
 	}
 
 	void SetLineTopology() override { state.topology = TOPO_LINES; }

@@ -2482,24 +2482,12 @@ end
 )lua");
 
 	// a replay: the copy its recording kept; a lockstep game's guest: the host's (lockstepGuestStart)
-	std::string code, path = LuaAIPath(name);
-	const std::filesystem::path recorded = Server::instance->replayScripts / PathFromUtf8(name + ".lua");
-	std::error_code ec;
-	if ((Server::instance->replay || (Server::instance->lockNet && !Server::instance->lockNet->host)) && std::filesystem::is_regular_file(recorded, ec)) {
-		std::ifstream in(recorded, std::ios::binary);
-		code.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-		path = PathToUtf8(recorded);
-	}
-	else {
-		if (!FileExists(path.c_str())) {
-			printf("Lua AI %s for player %u: %s not found\n", name.c_str(), me, path.c_str());
-			return;
-		}
-		char* text = nullptr;
-		int size = 0;
-		LoadFile(path.c_str(), &text, &size);
-		code.assign(text, size);
-		free(text);
+	// (the path in its error messages the same on every computer)
+	std::string code;
+	const std::string path = LuaAIPath(name);
+	if (!Server::instance->luaAICode(name, code)) {
+		printf("Lua AI %s for player %u: %s not found\n", name.c_str(), me, path.c_str());
+		return;
 	}
 	LuaAIBudget(lua.lua_state());
 	sol::protected_function_result r = lua.safe_script(code, sol::script_pass_on_error, "@" + path);

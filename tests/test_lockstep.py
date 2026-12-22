@@ -100,7 +100,7 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('LSGUEST save made:', maker.text())
         port = tm.free_port()
         common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
-        host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav'}))
+        host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav', 'loadGuests': 1}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
@@ -164,12 +164,13 @@ class LockstepTest(unittest.TestCase):
         self.assertTrue(ok, 'the guest did not come back' + tail)
         self.assertIn('held the game back too long', h, tail)
         self.assertIn('Lobby test: Join again', g, tail)
-        self.assertRegex(h, r'LOCKSTEP host: guest 2 is ready', tail)
         at = int(re.findall(r'caught up at step (\d+)', g)[-1])
         ok = tm.wait_for(lambda: any(int(s) >= at + 1000 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
                          or 'LOCKSTEP STOP' in host.text(), 240)
         h = host.text()
         self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on\n--- host\n' + h[-4000:])
+        # (read now: the guest logs that it caught up before the host hears of it)
+        self.assertIn('LOCKSTEP host: guest 2 is ready', h)
         print('\n  dropped, joined again and caught up at step %d' % at)
 
     def test_host_leaves(self):
@@ -196,7 +197,7 @@ class LockstepTest(unittest.TestCase):
         common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
         user = str(Path(self.tmp) / 'Guest' / 'user')
         # (the same players: the save's lobby gives each their place by name)
-        resumed = self.start('Resumer', dict(common2, userPath=user, playerName='Guest', lobbyTest={'load': name + '.sav'}))
+        resumed = self.start('Resumer', dict(common2, userPath=user, playerName='Guest', lobbyTest={'load': name + '.sav', 'loadGuests': 1}))
         time.sleep(2)
         other = self.start('Other', dict(common2, playerName='Host', lobbyTest={'join': '127.0.0.1:%d' % port2}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in resumed.text() or 'LOCKSTEP STOP' in resumed.text(), 240)
@@ -525,7 +526,7 @@ class LockstepTest(unittest.TestCase):
         # the guest's player (no Testy.gsf) hosts the save, another (none either) joins
         port2 = tm.free_port()
         common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
-        resumed = self.start('Resumer', dict(common2, userPath=str(guest_user), playerName='Guest', lobbyTest={'load': name + '.sav'}))
+        resumed = self.start('Resumer', dict(common2, userPath=str(guest_user), playerName='Guest', lobbyTest={'load': name + '.sav', 'loadGuests': 1}))
         time.sleep(2)
         other = self.start('Other', dict(common2, playerName='Host', lobbyTest={'join': '127.0.0.1:%d' % port2}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in resumed.text() or 'LOCKSTEP STOP' in resumed.text(), 300)
@@ -550,7 +551,7 @@ class LockstepTest(unittest.TestCase):
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 600000, 'selectAfterJoin': name + '.sav'}))
         time.sleep(2)
         watcher = self.start('Watcher', dict(common3, lobbyTest={'join': '127.0.0.1:%d' % port3}))
-        ok = tm.wait_for(lambda: 'Client: 1 AI General files from the host' in watcher.text(), 60)
+        ok = tm.wait_for(lambda: 'Client: 1 AI General files from the host' in watcher.text(), 240)
         s, w = switcher.text(), watcher.text()
         tail = '\n--- switching host\n' + s[-3000:] + '\n--- its guest\n' + w[-3000:]
         self.assertTrue(ok, 'the guest did not get the save\'s AI General' + tail)

@@ -170,7 +170,10 @@ another `"you"`, starts the spectators over.
 
 - **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
   for it (it is `ready` from the first); it has no fingerprint to compare; `lockstepWaitCheck`
-  never names it. A relay that stalls or dies costs the players nothing.
+  never names it. A relay that stalls or dies costs the players nothing. Its name is looked up on a
+  thread of its own (`RelayHost::Lookup`), and a connection left is let go in the background
+  (`RelayHost::Leaving`, 1 s for the relay's word): both held the game's own thread, the lookup as
+  long as a name server took and the leaving up to 1 s, at each new try.
 - **It takes nothing from it into a turn.** `lockstepHostNetwork` reads only the relay's
   keep-alive (`'A'`, the turns it has); every other packet of it, a `'C'` above all, is dropped
   unread. Even if one got through, the relay's place is a spectator's and `acceptsMessage`
@@ -204,7 +207,7 @@ goes from spectator to relay to spectators, all of them behind by the same delay
   still in the queue at once, each packet after a `'Q'` with the milliseconds it has left, and the
   relay holds each one that long. The spectators see the end of the game too. The relay sees the
   last minutes early, but the game is over by then. The host waits up to 10 s for the relay to
-  take it all.
+  take it all, or 4 s once the relay confirms nothing.
 - If the host's program ends without that (a crash), the spectators lose the last `delay`
   seconds and see "the game's host left".
 - Spectators' pace: they keep a buffer of turns as guests do (`bufferTarget`); a spectator who
@@ -407,10 +410,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   `dump` throw).
 - **What one address's connections do goes into the log `logLinesPerMinute` (30) lines a minute at
   most** (`LOG_OF`, `mayLog`, `logMinute`; probe `logbudget`): refusals, watching and leaving, a
-  start or a map sent, no hello, too slow, a game registered. The rest is counted, one line an
-  address a minute. One address that connected, was refused and came again, or watched and left
-  again and again, wrote a line each time, without end. The relay's own lines, games' lines and
-  chat (5 lines in 10 s a spectator) are not counted. (test_protocol's main relay: 1000000, as
+  start, mods or a map sent, no hello, too slow, chat; and as many again of its games
+  (`LOG_GAME`): registered, started, a listing, the host gone or back, ended. The rest is counted,
+  one line each an address a minute. One address that connected, was refused and came again, or watched and left
+  again and again, wrote a line each time, without end; so did a host that sent its game's start
+  again and again, for each packet. The relay's own lines and its status are not counted. (test_protocol's main relay: 1000000, as
   all its checks come from 127.0.0.1.)
 - **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
   `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
@@ -429,7 +433,7 @@ spectator didn't run could send it anything):
   terrain file the relay names) were read as from a host. It answers the relay's challenge once
   (each answer is a password hash of 64 MB).
 - **The host's Lua AIs a spectator writes have file names only** (`lockstepGuestClients`): a
-  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI`.
+  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI` (now kept in memory).
 - **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
   had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
   name (`'N'`) too short to hold what it says is read as far as it goes.
@@ -445,8 +449,8 @@ spectator didn't run could send it anything):
   none empty, `.`, ending in a dot or a space, or with `<>:"|?*` or a control character. On Windows
   10 a file a relay named `COM1.lua` went to the serial port, one named `CON` to the console. A mod
   made on Windows has no such name (one made elsewhere with one couldn't be used on Windows).
-- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
-  no end were kept in memory until it ran out.
+- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`), a name 256
+  bytes: parts with no end were kept in memory until it ran out, and names weren't counted.
 - **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
   `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
   ended the program.
@@ -459,7 +463,8 @@ spectator didn't run could send it anything):
   count and its wish for a fresh snapshot (`'q'`) are logged when they change: a relay sending
   them with every packet filled the host's log.
 - **A host's or relay's lines for the screen are one line of UTF-8** (`HostLine`): what the game
-  waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`) 500. A
+  waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`, or before
+  the start `NETCLIMSG_TEST`) 500, a refusal (`NETCLIMSG_JOIN_REFUSED`) 500, a map's title 200. A
   megabyte of either was measured and drawn every frame.
 - **The client keeps the last 1000 chat lines** (`Client::addChat`, `MAX_CHAT`; past it the
   oldest 500 go, counted in `chatTrimmed` so the game screen's place stays right): a host or relay
@@ -468,6 +473,18 @@ spectator didn't run could send it anything):
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
   HostMods. (It found the path above on its second seed.)
+- **Texts of a relay's welcome, mods and start** (`Test_HostileRelay`): the game's name, host and map
+  100 bytes each and a delay of `MAX_SPECTATOR_DELAY` at most; 1000 mods of the host
+  (`Client::MAX_HOST_MODS`), names 200 bytes; the players' names 100 bytes, in the start and the
+  turns.
+- **Packets and lines without end** (`Test_HostileRelay`): the host keeps only the relay's last
+  keep-alive for the game (all were kept, faster than the game reads them) and logs its count of
+  spectators once a second at most; a spectator shows 300 of the relay's lines at once, then 100 a
+  second (`LineRate`), and logs 200, then 20 a second; a map offered with a path past 1024 bytes
+  or a hash past 64 is left out.
+- **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
+  and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
+  says a failure once, not again at each try (the log has them all).
 - **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
   takes the relay's peer out of the game and the listing no longer sends spectators there: the
   peer stayed, holding every turn for the rest of the game. A connection lost stops holding
