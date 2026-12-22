@@ -1330,7 +1330,8 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 			end = text.size();
 		const std::string line = text.substr(start, end - start);
 		start = end + 1;
-		const size_t eq = line.find('=');
+		// (a campaign flag's name can hold a '='; its value, a number, can't)
+		const size_t eq = line.rfind("campaignFlag.", 0) == 0 ? line.rfind('=') : line.find('=');
 		if (eq == std::string::npos)
 			continue;
 		const std::string name = line.substr(0, eq);
