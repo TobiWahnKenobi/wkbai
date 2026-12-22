@@ -2389,11 +2389,14 @@ Screens.mpguest = {
 		panel(X(8), Y(80), L(1907), L(988), true)
 		local status = getLobbyStatus()
 		local refused = string.match(status, "^refused:(.*)$")
+		local joining, relay = getJoining()
+		local to = relay and ("the spectator relay " .. joining) or joining
 		local statusText = (status == "connected" or status == "seats") and ("Connected as " .. getPlayerName())
-			or (status == "connecting") and ("Connecting to " .. getJoinAddress() .. " ...")
-			or refused and ("The host turned you away: " .. refused)
-			or ("No connection to " .. getJoinAddress())
-		drawText(FONT_TEXT, X(28), Y(92), statusText, (status == "lost" or refused) and 0xFF6060FF or WHITE, S)
+			or (status == "connecting") and ("Connecting to " .. to .. " ...")
+			or refused and ((relay and "The spectator relay" or "The host") .. " turned you away: " .. refused)
+			or (status == "notfound") and ("The address of " .. to .. " isn't found")
+			or ("No connection to " .. to)
+		drawText(FONT_TEXT, X(28), Y(92), statusText, (status == "lost" or status == "notfound" or refused) and 0xFF6060FF or WHITE, S)
 		local md = mpMap.update()
 		if md.state == "downloading" then
 			local pct = md.bytes > 0 and math.floor(100 * md.done / md.bytes) or 0

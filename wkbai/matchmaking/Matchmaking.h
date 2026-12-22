@@ -71,6 +71,8 @@ struct GuestConnection {
 	virtual void close() = 0;
 	// For the log: what it connects through ("ENet 1.2.3.4:1234", "Nakama relay")
 	virtual std::string describe() const = 0;
+	// Given up as none of its addresses was found (a name no name server knows)
+	virtual bool notFound() const { return false; }
 };
 
 // A host's way of taking guests: ENet's port, or a service that carries the packets itself

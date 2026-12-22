@@ -15,6 +15,7 @@
 #include "network.h"
 #include "file.h"
 #include "RelayProtocol.h"
+#include "matchmaking/EnetTransport.h"
 #include "settings.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
@@ -589,6 +590,43 @@ void Test_HostileRelay()
 		}
 		enet_host_destroy(silent);
 		g_settings = before;
+	}
+
+	// a guest's or spectator's connection: names looked up while the menu goes on; one that isn't
+	// found said as that, one that is connects, the other names or not
+	{
+		ENetAddress at;
+		enet_address_set_host(&at, "127.0.0.1");
+		at.port = 0;
+		ENetHost* host = enet_host_create(&at, 4, 2, 0, 0);
+		enet_socket_get_address(host->socket, &at);
+		const std::string good = "localhost:" + std::to_string(at.port), bad = "relay.invalid:1235";
+		for (const std::vector<std::string>& to : { std::vector<std::string>{ bad }, { good }, { bad, good }, {} }) {
+			uint64_t longest = 0, from = SDL_GetTicks();
+			EnetGuestConnection c(to, "127.0.0.1");
+			longest = SDL_GetTicks() - from;
+			GuestConnection::Event got = GuestConnection::NONE;
+			while (got == GuestConnection::NONE && SDL_GetTicks() - from < 30000) {
+				const uint64_t poll = SDL_GetTicks();
+				got = c.poll();
+				longest = std::max(longest, SDL_GetTicks() - poll);
+				ENetEvent event;
+				while (enet_host_service(host, &event, 0) > 0)
+					if (event.type == ENET_EVENT_TYPE_RECEIVE)
+						enet_packet_destroy(event.packet);
+				SDL_Delay(2);
+			}
+			const bool connects = !to.empty() && to.back() == good;
+			// (gone once, not again)
+			const bool once = connects || c.poll() == GuestConnection::NONE;
+			std::string names;
+			for (const std::string& t : to)
+				names += (names.empty() ? "" : " and ") + t.substr(0, t.find(':'));
+			check(got == (connects ? GuestConnection::CONNECTED : GuestConnection::DISCONNECTED) && c.notFound() == !connects && once && longest < 400,
+				"joining " + (names.empty() ? std::string("no address") : names) + ": " + (connects ? "connected" : "not found") + ", the menu waits "
+					+ std::to_string(longest) + " ms at most");
+		}
+		enet_host_destroy(host);
 	}
 
 	// a relay that takes the game, then sends without end: one keep-alive kept for the game to read;

@@ -171,7 +171,7 @@ another `"you"`, starts the spectators over.
 - **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
   for it (it is `ready` from the first); it has no fingerprint to compare; `lockstepWaitCheck`
   never names it. A relay that stalls or dies costs the players nothing. Its name is looked up on a
-  thread of its own (`RelayHost::Lookup`), and a connection left is let go in the background
+  thread of its own (`EnetGuestConnection::Lookup`, a guest's or spectator's too), and a connection left is let go in the background
   (`RelayHost::Leaving`, 1 s for the relay's word): both held the game's own thread, the lookup as
   long as a name server took and the leaving up to 1 s, at each new try.
 - **It takes nothing from it into a turn.** `lockstepHostNetwork` reads only the relay's

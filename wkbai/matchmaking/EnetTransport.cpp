@@ -9,6 +9,7 @@
 #include <cstring>
 #include <map>
 #include <random>
+#include <thread>
 
 namespace EnetRaw {
 	const char QUERY[7] = { '\xFF', 'W', 'K', 'B', 'A', 'I', '?' };
@@ -246,25 +247,45 @@ EnetGuestConnection::EnetGuestConnection(const std::vector<std::string>& address
 	}
 	EnetRaw::addHandler(enet, EnetRaw::swallowPunch);
 	for (const std::string& a : addresses) {
-		uint32_t ip;
+		std::string name;
 		uint16_t port;
-		if (!EnetRaw::resolve(a, 1234, ip, port)) {
+		ENetAddress address;
+		if (!SplitHostPort(a, name, port, 1234)) {
 			printf("Joining %s: address not found\n", a.c_str());
 			continue;
 		}
-		ENetAddress address;
-		address.host = ip;
-		address.port = port;
-		if (ENetPeer* peer = enet_host_connect(enet, &address, 2, 0)) {
-			// an address that doesn't answer is given up sooner than a game in progress
-			enet_peer_timeout(peer, 32, 5000, 10000);
-			pending++;
-			target += (target.empty() ? "" : ", ") + a;
-			printf("Joining %s\n", a.c_str());
+		if (enet_address_set_host_ip(&address, name.c_str()) == 0) {
+			if (connectTo(a, address.host, port))
+				pending++;
+			continue;
 		}
+		auto l = std::make_shared<Lookup>();
+		l->address = a;
+		lookups.push_back(l);
+		pending++;
+		std::thread([l]() {
+			l->found = EnetRaw::resolve(l->address, 1234, l->ip, l->port);
+			l->done = true;
+		}).detach();
 	}
 	if (pending == 0)
 		lost = true;
+}
+
+bool EnetGuestConnection::connectTo(const std::string& name, uint32_t ip, uint16_t port)
+{
+	known++;
+	ENetAddress address;
+	address.host = ip;
+	address.port = port;
+	ENetPeer* peer = enet_host_connect(enet, &address, 2, 0);
+	if (!peer)
+		return false;
+	// an address that doesn't answer is given up sooner than a game in progress
+	enet_peer_timeout(peer, 32, 5000, 10000);
+	target += (target.empty() ? "" : ", ") + name;
+	printf("Joining %s\n", name.c_str());
+	return true;
 }
 
 EnetGuestConnection::~EnetGuestConnection()
@@ -284,6 +305,22 @@ GuestConnection::Event EnetGuestConnection::poll()
 			return NONE;
 		pending = -1; // said once
 		return DISCONNECTED;
+	}
+	// the names found since: tried too, unless another address answered
+	if (everConnected)
+		lookups.clear();
+	for (size_t i = 0; i < lookups.size();) {
+		const std::shared_ptr<Lookup> l = lookups[i];
+		if (!l->done) {
+			i++;
+			continue;
+		}
+		lookups.erase(lookups.begin() + i);
+		if (!l->found)
+			printf("Joining %s: address not found\n", l->address.c_str());
+		if (!l->found || !connectTo(l->address, l->ip, l->port))
+			if (--pending == 0)
+				lost = true;
 	}
 	ENetEvent event;
 	while (enet_host_service(enet, &event, 0) > 0) {

@@ -627,6 +627,11 @@ void QuickStartMenu::launchGame()
 		}
 		else
 			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ joinTarget.empty() ? std::string("localhost") : joinTarget }, bind);
+		// (its screen names it: it named the address typed in, whatever was joined)
+		const bool watching = !watchGame.empty();
+		std::string joiningTo = joinTarget.empty() ? std::string("localhost") : joinTarget;
+		if (joinListing && !joinListing->hostName.empty())
+			joiningTo = HostLine(joinListing->hostName, 60) + "'s game";
 		rejoinTarget = joinTarget;
 		rejoinListing = std::move(joinListing);
 		rejoinWatchGame = watchGame;
@@ -639,8 +644,10 @@ void QuickStartMenu::launchGame()
 		client->attachInterface(&cliui);
 		// until the host starts the game, the guest's lobby screen (FrontEndUI.lua)
 		FrontEnd* fe = FrontEnd::get();
-		if (fe)
+		if (fe) {
+			fe->setJoining(joiningTo, watching);
 			fe->open("mpguest");
+		}
 		bool inLobby = true, leave = false;
 		// (its load starts when the game set comes: Client, LoadingBegin); the loading frames also
 		// keep the connection served (this guest's progress out, the others' in), its events
@@ -755,7 +762,7 @@ void QuickStartMenu::launchGame()
 				else {
 					printf("disconnected\n");
 					client->serverLink = nullptr;
-					status = "lost";
+					status = connection->notFound() ? "notfound" : "lost";
 				}
 			}
 

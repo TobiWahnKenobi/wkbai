@@ -315,6 +315,8 @@ struct FrontEnd::Impl {
 	std::vector<std::string> chat;
 	std::string lobbyState, lobbyStatus;
 	// the host's map for a guest (setMapDownload), the host's wait for its guests' (setMapWaiting)
+	std::string joiningTo; // (setJoining)
+	bool joiningRelay = false;
 	std::string mapDownloadState, mapDownloadTitle, mapDownloadError, mapWaiting;
 	uint64_t mapDownloadBytes = 0, mapDownloadDone = 0;
 	bool singlePlayer = true;
@@ -886,6 +888,7 @@ struct FrontEnd::Impl {
 			return sol::as_table(names);
 		});
 		lua.set_function("getLobbyStatus", [this]() { return lobbyStatus; });
+		lua.set_function("getJoining", [this]() { return std::make_tuple(joiningTo, joiningRelay); });
 		// a guest: the host's map, { state = "" | "ask" | "downloading" | "failed", title, bytes, done, error }
 		lua.set_function("getMapDownload", [this]() {
 			return lua.create_table_with("state", mapDownloadState, "title", mapDownloadTitle, "bytes", (double)mapDownloadBytes,
@@ -1513,6 +1516,12 @@ void FrontEnd::setMapDownload(const std::string& state, const std::string& title
 }
 
 void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = text; }
+
+void FrontEnd::setJoining(const std::string& to, bool relay)
+{
+	impl->joiningTo = to;
+	impl->joiningRelay = relay;
+}
 
 void FrontEnd::setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status)
 {

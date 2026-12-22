@@ -11,7 +11,9 @@
 #pragma once
 
 #include "Matchmaking.h"
+#include <atomic>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -65,7 +67,8 @@ private:
 };
 
 // A guest's ENet connection to one of a host's addresses: all are tried at once, the first to
-// answer is kept
+// answer is kept. A name is looked up on a thread of its own: a name server that doesn't answer
+// takes seconds, and the menu, or the players' game (its host's relay), stood still that long
 struct EnetGuestConnection : GuestConnection {
 	// bind: wkconfig.json "hostBind" (tests: this machine only), else any
 	EnetGuestConnection(const std::vector<std::string>& addresses, const std::string& bind);
@@ -77,6 +80,7 @@ struct EnetGuestConnection : GuestConnection {
 	// before connecting, a raw datagram from this socket (a punch through this side's NAT)
 	_ENetHost* host() const { return enet; }
 	bool failed() const { return lost && !everConnected; }
+	bool notFound() const override { return lost && !everConnected && known == 0; }
 	// how long it has been trying, milliseconds
 	uint64_t trying() const;
 private:
@@ -86,4 +90,14 @@ private:
 	bool lost = false, everConnected = false;
 	uint64_t startTime = 0;
 	int pending = 0;
+	size_t known = 0; // (the addresses found)
+	struct Lookup {
+		std::string address;
+		uint32_t ip = 0;
+		uint16_t port = 0;
+		bool found = false;
+		std::atomic<bool> done{ false }; // (the rest read once it is)
+	};
+	std::vector<std::shared_ptr<Lookup>> lookups;
+	bool connectTo(const std::string& name, uint32_t ip, uint16_t port);
 };
