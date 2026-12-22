@@ -16,6 +16,7 @@
 #include "../terrain.h"
 #include "../NNSearch.h"
 #include "../file.h"
+#include "../platform.h"
 #include "../window.h"
 #include "../tags.h"
 #include "../help/Help.h"
@@ -1631,10 +1632,8 @@ bool ClientInterface::editorNewMap(const std::string& name, int width, int heigh
 			const auto to = saved / PathFromUtf8(portablePath(trn->texDb.getLTTTPath(bcm)));
 			std::error_code ec;
 			std::filesystem::create_directories(to.parent_path(), ec);
-			std::ofstream f(to, std::ios::binary);
-			f.write(data, size);
+			ok = WriteFileWhole(to, data, (size_t)size);
 			free(data);
-			ok = (bool)f;
 		}
 		if (!ok)
 			return;
@@ -2670,27 +2669,25 @@ bool ClientInterface::editorSaveOriginal(const std::string& name)
 				std::error_code rmEc;
 				if (ok && server.terrain->needsMapExtras())
 					ok = server.terrain->writeMapExtras(extras);
-				else
+				else if (ok) // (a failed save keeps the older map's)
 					std::filesystem::remove(extras, rmEc);
 				// the water design (the client's, which the editor changes) as Maps\<name>\<name>.water
 				const auto water = saved / PathFromUtf8(portablePath(WaterDesign::pathFor(bcm)));
 				if (ok && client->terrain && client->terrain->waterDesign && !client->terrain->waterDesign->isEmpty())
 					ok = client->terrain->waterDesign->save(water);
-				else
+				else if (ok)
 					std::filesystem::remove(water, rmEc);
 				// regions edited by hand: under the new map's name too
 				if (ok && chronicle.regions.ready() && chronicle.regions.edited)
-					chronicle.regions.save(name);
+					ok = chronicle.regions.save(name);
 				if (ok && FileExists(oldLttt.c_str())) {
 					char* data; int size;
 					LoadFile(oldLttt.c_str(), &data, &size);
 					const auto to = saved / PathFromUtf8(portablePath(newLttt));
 					std::error_code ec;
 					std::filesystem::create_directories(to.parent_path(), ec);
-					std::ofstream f(to, std::ios::binary);
-					f.write(data, size);
+					ok = WriteFileWhole(to, data, (size_t)size);
 					free(data);
-					ok = (bool)f;
 				}
 				// the level, with the new map
 				const std::string lvl = PathToUtf8(saved / "Save_Games" / PathFromUtf8(name + ".lvl"));
@@ -2755,9 +2752,7 @@ bool ClientInterface::editorExport(const std::string& name, const std::string& r
 	std::string sav = lvl;
 	if (const size_t at = sav.find("GAME_TYPE 4"); at != std::string::npos)
 		sav.replace(at, 11, "GAME_TYPE 1");
-	std::ofstream f(dir / PathFromUtf8(name + ".sav"), std::ios::binary);
-	f.write(sav.data(), (std::streamsize)sav.size());
-	if (!f) {
+	if (!WriteFileWhole(dir / PathFromUtf8(name + ".sav"), sav.data(), sav.size())) {
 		ed.status = "Export failed: the save can't be written";
 		return false;
 	}

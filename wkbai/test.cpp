@@ -17339,6 +17339,22 @@ void Test_SaveAtomic()
 		check("a campaign saved over and read back", saved && loaded && back.seed == 777 && back.conquered.size() == 2);
 		CampaignProfile::remove(p.name);
 	}
+	// a map's water design: saved over with the older one whole until then, one that can't be
+	// written said so
+	{
+		const std::filesystem::path water = folder / "atomic.water", blocked = folder / "blocked.water";
+		WaterDesign design;
+		const bool saved = design.save(water) && design.save(water);
+		std::ifstream in(water, std::ios::binary);
+		const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+		std::filesystem::create_directories(blocked / "in", ec);
+		const bool refused = !design.save(blocked);
+		check("a water design saved over whole, one that can't be written refused", saved && refused && text == design.toText() + '\n' && leftovers() == 0);
+		std::filesystem::remove(water, ec);
+		std::filesystem::remove(blocked / "in", ec);
+		std::filesystem::remove(blocked, ec);
+	}
 	printf("SAVEATOMIC all %d\n", (int)ok);
 }
 

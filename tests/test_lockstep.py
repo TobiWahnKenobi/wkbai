@@ -100,7 +100,7 @@ class LockstepTest(unittest.TestCase):
         self.assertIn('LSGUEST save made:', maker.text())
         port = tm.free_port()
         common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
-        host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav'}))
+        host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav', 'loadGuests': 1}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)

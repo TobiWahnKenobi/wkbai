@@ -11,6 +11,7 @@
 #include "terrain.h"
 #include "server.h"
 #include "file.h"
+#include "platform.h"
 #include "SaveFile.h"
 #include "WaterDesign.h"
 #include "MapWater.h"
@@ -66,9 +67,7 @@ namespace {
 	{
 		std::error_code ec;
 		fs::create_directories(p.parent_path(), ec);
-		std::ofstream f(p, std::ios::binary);
-		f.write(data.data(), (std::streamsize)data.size());
-		return (bool)f;
+		return WriteFileWhole(p, data.data(), data.size());
 	}
 	uint64_t Fnv(uint64_t h, const void* data, size_t n)
 	{
@@ -3142,9 +3141,7 @@ bool SetTides(const fs::path& folder, const nlohmann::json& plain)
 		j["environment"].erase("tides");
 	else
 		j["environment"]["tides"] = tides;
-	std::ofstream f(folder / "map.json", std::ios::binary);
-	f << j.dump(1) << "\n";
-	return (bool)f;
+	return WriteAll(folder / "map.json", j.dump(1) + "\n");
 }
 
 std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath)
@@ -3286,9 +3283,7 @@ bool SetLatitude(const fs::path& folder, float latitudeDeg)
 		j["environment"] = json::object();
 	// (to a tenth of a degree: the editor's slider)
 	j["environment"]["latitude"] = std::round(std::clamp(latitudeDeg, -75.0f, 75.0f) * 10.0f) / 10.0f;
-	std::ofstream f(folder / "map.json", std::ios::binary);
-	f << j.dump(1) << "\n";
-	return (bool)f;
+	return WriteAll(folder / "map.json", j.dump(1) + "\n");
 }
 
 int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& settings)
@@ -3374,9 +3369,7 @@ bool SetClimate(const fs::path& folder, int cls)
 		j["environment"].erase("climate");
 	else
 		j["environment"]["climate"] = ClimateKey(cls);
-	std::ofstream f(folder / "map.json", std::ios::binary);
-	f << j.dump(1) << "\n";
-	return (bool)f;
+	return WriteAll(folder / "map.json", j.dump(1) + "\n");
 }
 
 int RunCommandLine(const std::vector<std::string>& args)

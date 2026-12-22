@@ -147,6 +147,9 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	static bool HostModPathOk(const std::string& path);
 	static constexpr uint32_t MAX_HOST_MOD_FILES = 100000;
 	uint32_t hostModFiles = 0; // (written under HostMods this session)
+	// why the host's mods aren't whole here (a full disk, too many): the game isn't joined with
+	// them (QuickStartMenu)
+	std::string hostModsFailed;
 	bool hostModNamesBad = false; // (one left out for its name: logged once)
 	bool relayWelcomed = false;
 	uint32_t relayDelay = 0;

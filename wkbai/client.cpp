@@ -1605,20 +1605,32 @@ void Client::writeHostModFile(const std::string& index, const std::string& path,
 		if (hostModFiles == MAX_HOST_MOD_FILES)
 			printf("Client: the host's mod files past %u left out\n", MAX_HOST_MOD_FILES);
 		hostModFiles = MAX_HOST_MOD_FILES + 1;
+		hostModsFailed = "they have more than " + std::to_string(MAX_HOST_MOD_FILES) + " files";
 		return;
 	}
-	hostModFiles++;
+	std::error_code ec;
+	// (another game's, left by a program that stopped in it, would be mounted with these)
+	if (hostModFiles++ == 0)
+		std::filesystem::remove_all(g_userPath / "HostMods", ec);
 	// (4 GB in all, the most a relay keeps of a host's mods (maxModMB): no more of a host, or a
 	// relay anyone may run, filling this computer's disk)
 	if (hostModBytes + data.size() > (4096ull << 20)) {
 		printf("Client: the host's mod file %s left out: over 4 GB of the host's mods\n", rel.c_str());
+		hostModsFailed = "they are over 4 GB";
 		return;
 	}
 	hostModBytes += data.size();
 	const std::filesystem::path file = g_userPath / "HostMods" / PathFromUtf8(index) / PathFromUtf8(rel);
-	std::error_code ec;
 	std::filesystem::create_directories(file.parent_path(), ec);
-	std::ofstream(file, std::ios::binary).write(data.data(), (std::streamsize)data.size());
+	std::ofstream out(file, std::ios::binary);
+	out.write(data.data(), (std::streamsize)data.size());
+	out.close(); // (the last of it leaves the buffer here: a full disk shows)
+	if (!out) {
+		if (hostModsFailed.empty())
+			printf("Client: the host's mod file %s can't be written\n", rel.c_str());
+		hostModsFailed = rel + " can't be written (is the disk full?)";
+		return;
+	}
 	SetFileTimeOf(file, time);
 }
 
@@ -1644,6 +1656,7 @@ void Client::sendRelayHello(const std::string& game, const std::string& name) {
 	relayLink = serverLink;
 	hostModBytes = 0;
 	hostModFiles = 0;
+	hostModsFailed.clear();
 	hostModNamesBad = false;
 	serverLink->send(NetPacket(Relay::Head(NETSRVMSG_RELAY, 'v') + j.dump()));
 }
@@ -1652,6 +1665,7 @@ void Client::sendLobbyHello(const std::string& name, const std::string& password
 	relayLink = nullptr;
 	hostModBytes = 0;
 	hostModFiles = 0;
+	hostModsFailed.clear();
 	hostModNamesBad = false;
 	NetPacketWriter packet(NETSRVMSG_LOBBY_HELLO);
 	packet.writeStringZ(NetPacketWriter::cutUtf8(name, 100));

@@ -34,6 +34,7 @@ namespace {
 		fs::create_directories(p.parent_path(), ec);
 		std::ofstream f(p, std::ios::binary);
 		f.write(data.data(), (std::streamsize)data.size());
+		f.close(); // (the last of it leaves the buffer here: a full disk shows)
 		return (bool)f;
 	}
 	uint64_t Fnv(uint64_t h, const void* data, size_t n)

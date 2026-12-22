@@ -14,6 +14,7 @@
 #include "RelayProtocol.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
+#include <fstream>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -272,6 +273,18 @@ void Test_HostileRelay()
 		client.writeHostModFile("0", "past.txt", 0, "x");
 		check(std::filesystem::exists(g_userPath / "HostMods" / "0" / "last.txt", ec) && !std::filesystem::exists(g_userPath / "HostMods" / "0" / "past.txt", ec),
 			"a host's mod files: " + std::to_string(Client::MAX_HOST_MOD_FILES) + " at most");
+		check(!client.hostModsFailed.empty(), "a host's mods with files left out: not joined with");
+		// one that can't be written (a folder in its place, as a full disk): not joined with them;
+		// a file of an earlier game's mods gone with the first one written
+		std::filesystem::create_directories(g_userPath / "HostMods" / "7", ec);
+		std::ofstream(g_userPath / "HostMods" / "7" / "stale.txt") << "x";
+		Client second;
+		second.writeHostModFile("0", "a/whole.txt", 0, "x");
+		const bool stale = std::filesystem::exists(g_userPath / "HostMods" / "7" / "stale.txt", ec), wholeOk = second.hostModsFailed.empty();
+		std::filesystem::create_directories(g_userPath / "HostMods" / "0" / "blocked.txt", ec);
+		second.writeHostModFile("0", "blocked.txt", 0, "x");
+		check(!stale && wholeOk && second.hostModsFailed.find("blocked.txt") != std::string::npos,
+			"a host's mod file that can't be written: said, an earlier game's files gone");
 		std::filesystem::remove_all(g_userPath / "HostMods", ec);
 	}
 
