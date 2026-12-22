@@ -236,6 +236,8 @@ struct ServerEnvironment {
 	bool breakIce(Server& server, const Vector3& at, float radius, uint32_t shooter);
 	const std::vector<IceHole>& iceHoles() const { return holes; }
 	size_t iceSwimmerCount() const { return iceSwimmers.size(); }
+	// NETCLIMSG_FIRE_SHARES' bytes for those fires (at most 255: the id, the share of 255)
+	static std::string FireSharesPacket(const std::vector<std::pair<uint32_t, uint8_t>>& shares);
 	// tests: the ice's temperature held there (below -999: not)
 	float forceIceTemperature = -1000.0f;
 

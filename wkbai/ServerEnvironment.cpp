@@ -973,7 +973,7 @@ void ServerEnvironment::holesToTerrain(Server& server)
 
 void ServerEnvironment::sendIceHoles(Server& server, NetLink* only)
 {
-	NetPacketWriter msg(NETCLIMSG_ICE_HOLES);
+	NetLongWriter msg(NETCLIMSG_ICE_HOLES); // (256 bytes are 15 holes)
 	const size_t n = std::min<size_t>(holes.size(), 65535);
 	msg.writeUint16((uint16_t)n);
 	for (size_t i = 0; i < n; i++) {
@@ -983,11 +983,11 @@ void ServerEnvironment::sendIceHoles(Server& server, NetLink* only)
 		msg.writeFloat(holes[i].widest);
 	}
 	if (only)
-		only->send(msg);
+		only->send(NetPacket(msg.data));
 	else // (as Server::sendToAll: not to a guest still waiting for the game's state)
 		for (size_t i = 0; i < server.clientLinks.size(); i++)
 			if (i >= server.clientInfos.size() || !server.clientInfos[i].awaitingState)
-				server.clientLinks[i]->send(msg);
+				server.clientLinks[i]->send(NetPacket(msg.data));
 	holesSent = true;
 }
 
@@ -1560,6 +1560,18 @@ void ServerEnvironment::updateBuildingFires(Server& server)
 	}
 }
 
+std::string ServerEnvironment::FireSharesPacket(const std::vector<std::pair<uint32_t, uint8_t>>& shares)
+{
+	NetLongWriter msg(NETCLIMSG_FIRE_SHARES); // (256 bytes are 50 fires)
+	const size_t n = std::min<size_t>(shares.size(), 255);
+	msg.writeUint8((uint8_t)n);
+	for (size_t i = 0; i < n; i++) {
+		msg.writeUint32(shares[i].first);
+		msg.writeUint8(shares[i].second);
+	}
+	return std::move(msg.data);
+}
+
 // the burning buildings' fires as the weather left them (NETCLIMSG_FIRE_SHARES): every one not
 // whole, when they changed (all of them to a client joining)
 void ServerEnvironment::sendFireShares(Server& server, NetLink* only)
@@ -1570,12 +1582,7 @@ void ServerEnvironment::sendFireShares(Server& server, NetLink* only)
 			now.push_back({ id, (uint8_t)std::lround(std::clamp(r.share, 0.0f, 1.0f) * 255.0f) });
 	if (!only && now == sharesSent)
 		return;
-	NetPacketWriter msg(NETCLIMSG_FIRE_SHARES);
-	msg.writeUint8((uint8_t)now.size());
-	for (const auto& [id, q] : now) {
-		msg.writeUint32(id);
-		msg.writeUint8(q);
-	}
+	const NetPacket msg(FireSharesPacket(now));
 	if (only)
 		only->send(msg);
 	else {

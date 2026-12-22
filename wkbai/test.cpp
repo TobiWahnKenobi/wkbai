@@ -18087,6 +18087,45 @@ void Test_IceHoles()
 		run(1.5f);
 		check(clearedFirst && t->iceOpenAt(t->edge + hx, t->edge + hz) && env.iceHoles().size() == 1, "loaded into the server: the terrain has the hole again");
 	}
+	// many holes, and many fires the weather holds down: a client gets every one (256 bytes, a
+	// short packet, hold 15 holes or 50 fires)
+	{
+		NetLocalBuffer toClient, toServer;
+		NetLocalLink toCli(&toServer, &toClient), atCli(&toClient, &toServer);
+		server.clientLinks.push_back(&toCli);
+		for (int z = 2; z < ph - 2 && env.iceHoles().size() < 60; z += 2)
+			for (int x = 2; x < pw - 2 && env.iceHoles().size() < 60; x += 2)
+				env.breakIce(server, centre(x, z), 4.0f, 0);
+		server.clientLinks.pop_back();
+		std::string last;
+		while (atCli.available()) {
+			const NetPacket p = atCli.receive();
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_ICE_HOLES)
+				last = p.data;
+		}
+		BinaryReader br(last);
+		br.readUint8();
+		const auto& holes = env.iceHoles();
+		const size_t n = br.readUint16();
+		bool same = n == holes.size();
+		for (size_t i = 0; same && i < n; i++) {
+			const float x = br.readFloat(), z = br.readFloat(), r = br.readFloat(), w = br.readFloat();
+			same = x == holes[i].x && z == holes[i].z && r == holes[i].radius && w == holes[i].widest;
+		}
+		char what[160];
+		snprintf(what, sizeof(what), "%zu holes: sent to a client %zu, %zu bytes, each as the server's %d", holes.size(), n, last.size(), (int)same);
+		check(holes.size() > 15 && same && !br.over && br.pnt == br.end, what);
+		std::vector<std::pair<uint32_t, uint8_t>> shares;
+		for (uint32_t i = 0; i < 200; i++)
+			shares.push_back({ 5000 + i, (uint8_t)i });
+		const std::string bytes = ServerEnvironment::FireSharesPacket(shares);
+		BinaryReader fr(bytes);
+		const bool type = fr.readUint8() == NETCLIMSG_FIRE_SHARES && fr.readUint8() == 200;
+		bool all = type;
+		for (uint32_t i = 0; all && i < 200; i++)
+			all = fr.readUint32() == 5000 + i && fr.readUint8() == i;
+		check(all && !fr.over && fr.pnt == fr.end, "200 fires in one message, each read back");
+	}
 	// the ice thawing: the holes gone
 	env.forceIce = 0.6f;
 	run(2.5f);

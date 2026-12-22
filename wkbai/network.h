@@ -396,6 +396,17 @@ struct NetPacket {
 	NetPacket(const std::string &&data) : data(data) {}
 };
 
+// A packet with a list of any length: the same bytes NetPacketWriter would write, not cut at its 256
+// (the holes in the ice, the fires the weather puts out); a link sends a packet of any size.
+struct NetLongWriter {
+	std::string data;
+	NetLongWriter(uint8_t type) { writeUint8(type); }
+	void writeUint8(uint8_t a) { data.append((const char*)&a, 1); }
+	void writeUint16(uint16_t a) { data.append((const char*)&a, 2); }
+	void writeUint32(uint32_t a) { data.append((const char*)&a, 4); }
+	void writeFloat(float a) { data.append((const char*)&a, 4); }
+};
+
 // A packet of its type, a zero-ended string of any length and then `after`'s bytes: the same bytes
 // NetPacketWriter would write, for a file's path (a map in a deep folder runs past its 256 bytes,
 // and a cut path loads another file or none); a link sends a packet of any size.
