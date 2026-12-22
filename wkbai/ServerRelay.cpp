@@ -142,6 +142,7 @@ struct RelayHost {
 	NetMaps::Sender mapSender;
 	bool wantSnapshot = false;
 	uint32_t spectatorsSaid = 0;
+	uint32_t spectatorsLogged = 0, spectatorsLoggedAt = 0;
 	uint32_t lastSnapshotAt = 0;
 	bool snapshotsImpossible = false;
 	// the listing the relay has (RELAY 'i' when it changed, at most every 5 s)
@@ -398,12 +399,11 @@ struct RelayHost {
 					return;
 				}
 				else if (kind == 'n' && d.size() >= 6) {
-					// (the listing's count: no more than a relay takes, logged when it changes)
+					// (the listing's count: no more than a relay takes; logged below)
 					const uint32_t n = std::min<uint32_t>(Relay::GetU32(d, 2), Server::MAX_RELAY_SPECTATORS);
 					if (n != spectatorsSaid) {
 						spectatorsSaid = n;
 						server.setRelayInfo([n](Server::RelayInfo& i) { i.spectators = n; });
-						printf("RELAY host: %u spectators on the relay\n", n);
 					}
 				}
 				else if (kind == 'q') {
@@ -415,8 +415,18 @@ struct RelayHost {
 				}
 				continue;
 			}
-			if (link)
+			// (the game reads only its keep-alive, the turns it has: the last one says it. All kept,
+			// a relay sending faster than the game reads filled the host's memory)
+			if (link && d.size() >= 2 && (uint8_t)d[0] == NETSRVMSG_LOCKSTEP && d[1] == 'A') {
+				link->inbound.clear();
 				link->inbound.push_back(std::move(packet));
+			}
+		}
+		// (once a second at most: a relay whose count changed with every packet filled the log)
+		if (spectatorsSaid != spectatorsLogged && now - spectatorsLoggedAt >= 1000) {
+			spectatorsLogged = spectatorsSaid;
+			spectatorsLoggedAt = now;
+			printf("RELAY host: %u spectators on the relay\n", spectatorsSaid);
 		}
 		if (state != RH_REGISTERED || !link)
 			return;

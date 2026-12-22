@@ -370,6 +370,12 @@ std::string LogFlood()
 	return std::string();
 }
 
+// the game's start ('B') and turns from a host (each turn: its step, its commands)
+void Start(Client& host)
+{
+	Send(host, Head(CLI_LOCKSTEP, 'B') + "{\"you\": 1, \"fingerprint\": \"simStepMs=20\"}");
+}
+
 // 60 spectators one after another asking for a game that isn't there: each refused, the log
 // writes logLinesPerMinute of them (the test: 10, then a line with the rest counted)
 std::string LogBudget()
@@ -382,13 +388,15 @@ std::string LogBudget()
 		if (why.find("No such game") != 0)
 			return "spectator " + std::to_string(i) + " got \"" + why + "\"";
 	}
+	// and a host that sends its game's start 300 times: its games' lines, as many
+	Client host;
+	if (Register(host, nlohmann::json::object()).empty())
+		return "the host was not registered";
+	for (int i = 0; i < 300; i++)
+		Start(host);
+	Pump(500);
+	Leave(host);
 	return std::string();
-}
-
-// the game's start ('B') and turns from a host (each turn: its step, its commands)
-void Start(Client& host)
-{
-	Send(host, Head(CLI_LOCKSTEP, 'B') + "{\"you\": 1, \"fingerprint\": \"simStepMs=20\"}");
 }
 
 std::string Turn(uint32_t step, size_t commandBytes = 0)
