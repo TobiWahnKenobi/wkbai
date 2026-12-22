@@ -13,6 +13,7 @@
 #include "server.h"
 #include "RelayProtocol.h"
 #include "MapFolder.h"
+#include "Mission.h"
 #include "Naval.h"
 #include "util/util.h"
 #include "util/LoadingProgress.h"
@@ -132,6 +133,14 @@ void Server::loadSaveGame(const char * filename)
 	// the AI Generals the game was saved with (its generals section): the game set takes them
 	// instead of this computer's folder, until the game ends (QuickStartMenu::afterGame); the
 	// client's game set the same
+	// the mission the game was saved in (its mission section, Mission.h): its script and text again
+	// (a level of a campaign's node has none: the node's mission is given before loading)
+	if (!parts.mission.empty())
+		Missions::ActivateSaveText(parts.mission);
+	// the campaign's flags and the outcome: none, unless the save says so or the campaign gives
+	// them (QuickSkirmishMenu::applySettings)
+	campaignFlags.clear();
+	levelOutcome.clear();
 	if (!parts.generals.empty()) {
 		auto& folder = g_gameSetFolderOverrides["Warrior Kings Game Set\\AI Generals"];
 		folder.clear();
@@ -1204,6 +1213,12 @@ std::string Server::aiSettingsText() const
 	text += "aiWeather=" + std::to_string(aiWeather) + "\n";
 	text += "aiTakeOver=" + std::to_string((int)aiTakeOver) + "\n";
 	text += "modPolicy=" + std::to_string(modPolicy) + "\n";
+	// the campaign's named flags (step 17.11): "campaignFlag.<name>=<value>", only when there are any
+	for (const auto& [name, value] : campaignFlags) {
+		char buf[48];
+		snprintf(buf, sizeof(buf), "%.9g", value);
+		text += "campaignFlag." + name + "=" + buf + "\n";
+	}
 	text += "buildPolicy=" + std::to_string(buildPolicy) + "\n";
 	text += "allowAgents=" + std::to_string((int)allowAgents) + "\n";
 	text += "allowSpectators=" + std::to_string((int)allowSpectators) + "\n";
@@ -1330,6 +1345,10 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		}
 		if (scriptsOnly)
 			continue;
+		if (name.rfind("campaignFlag.", 0) == 0) {
+			campaignFlags[name.substr(13)] = v;
+			continue;
+		}
 		if (name.rfind("chatPersonality.", 0) == 0) {
 			chatPersonalities[(uint32_t)strtoul(name.c_str() + 16, nullptr, 10)] = line.substr(eq + 1);
 			continue;
@@ -4060,6 +4079,8 @@ void Server::startLevel()
 		}
 		};
 	walk(getLevel(), walk);
+	// a mission (mission.json compiled, Mission.h): its players' aliases, then its start sequence
+	Missions::StartLevel(*this);
 }
 
 ServerGameObject* Server::findUser()

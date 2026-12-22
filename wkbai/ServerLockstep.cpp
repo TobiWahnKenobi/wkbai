@@ -29,19 +29,6 @@ static_assert(Relay::MAX_DELAY_SECONDS == Server::MAX_SPECTATOR_DELAY, "relay/Re
 
 namespace {
 
-// a line the host (or a relay anyone may run) sends the screen ('D', 'W'): max bytes at most, cut
-// where a character begins, valid UTF-8, control characters as spaces. One of megabytes was
-// measured and drawn every frame
-std::string HostLine(const std::string& text, size_t max)
-{
-	// (cut again once repaired: a bad byte is 3 as U+FFFD)
-	std::string line = NetPacketWriter::cutUtf8(Utf8Repaired(NetPacketWriter::cutUtf8(text, max)), max);
-	for (char& ch : line)
-		if ((unsigned char)ch < 0x20 || ch == 0x7f)
-			ch = ' ';
-	return line;
-}
-
 // the furthest past the step being played a guest keeps a turn: 2^22 steps, 23 hours of 20 ms
 // steps (the most a game ahead of a guest catching up could be)
 constexpr uint32_t MAX_TURNS_AHEAD = 1u << 22;

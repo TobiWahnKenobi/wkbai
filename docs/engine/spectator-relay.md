@@ -445,8 +445,8 @@ spectator didn't run could send it anything):
   none empty, `.`, ending in a dot or a space, or with `<>:"|?*` or a control character. On Windows
   10 a file a relay named `COM1.lua` went to the serial port, one named `CON` to the console. A mod
   made on Windows has no such name (one made elsewhere with one couldn't be used on Windows).
-- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`): parts with
-  no end were kept in memory until it ran out.
+- **The host's AI General files are 4096 files and 64 MB at most** (`hostFilesBytes`), a name 256
+  bytes: parts with no end were kept in memory until it ran out, and names weren't counted.
 - **A path from text that isn't UTF-8 has its bad bytes as U+FFFD** (`PathFromUtf8`,
   `Utf8Repaired`): on Windows the path threw, so a host mod file's or a map's name from a relay
   ended the program.
@@ -459,7 +459,8 @@ spectator didn't run could send it anything):
   count and its wish for a fresh snapshot (`'q'`) are logged when they change: a relay sending
   them with every packet filled the host's log.
 - **A host's or relay's lines for the screen are one line of UTF-8** (`HostLine`): what the game
-  waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`) 500. A
+  waits for (`'W'`) 1000 bytes at most, a stop's reason (`'D'`) 500, a chat line (`'X'`, or before
+  the start `NETCLIMSG_TEST`) 500, a refusal (`NETCLIMSG_JOIN_REFUSED`) 500, a map's title 200. A
   megabyte of either was measured and drawn every frame.
 - **The client keeps the last 1000 chat lines** (`Client::addChat`, `MAX_CHAT`; past it the
   oldest 500 go, counted in `chatTrimmed` so the game screen's place stays right): a host or relay

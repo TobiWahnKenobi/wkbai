@@ -2900,11 +2900,45 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	sendCharred(server, only);
 	sendFireShares(server, only);
 	sendWind(server, only);
+	sendSheltered(server, only);
 	if (only && tidesOn())
 		sendTide(server, only);
 	// (a client joining: the holes in the ice; the others get them as they change)
 	if (only && !holes.empty())
 		sendIceHoles(server, only);
+}
+
+// the shelters' sleepers (NETCLIMSG_SHELTERED): all of them when they changed, in parts of 40
+void ServerEnvironment::sendSheltered(Server& server, NetLink* only)
+{
+	const std::map<uint32_t, uint16_t> now = lodging.sheltered();
+	const uint8_t why = now.empty() ? 0 : lodging.why();
+	if (!only) {
+		if (now == shelteredSent && why == shelteredWhySent)
+			return;
+		shelteredSent = now;
+		shelteredWhySent = why;
+	}
+	auto it = now.begin();
+	// (until a part of fewer than 40: the clients take the list then)
+	bool first = true;
+	size_t n = 40;
+	while (n == 40) {
+		NetPacketWriter msg(NETCLIMSG_SHELTERED);
+		msg.writeUint8((uint8_t)(why | (first ? 128 : 0)));
+		n = std::min<size_t>(std::distance(it, now.end()), 40);
+		msg.writeUint8((uint8_t)n);
+		for (size_t i = 0; i < n; i++, ++it) {
+			msg.writeUint32(it->first);
+			msg.writeUint16(it->second);
+		}
+		if (only)
+			only->send(msg);
+		else
+			for (NetLink* link : server.clientLinks)
+				link->send(msg);
+		first = false;
+	}
 }
 
 // the charred trees (NETCLIMSG_CHARRED_TREES): the new ones, or all of them to a client joining,

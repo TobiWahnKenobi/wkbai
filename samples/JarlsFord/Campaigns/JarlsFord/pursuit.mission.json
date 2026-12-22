@@ -1,0 +1,47 @@
+{
+	"format": "wkbai mission",
+	"version": 1,
+	"id": "jarls-pursuit",
+	"name": "The Pursuit",
+	"objectives": [
+		{
+			"id": "find",
+			"text": "Find Hrafn's sons in the hills.",
+			"marker": [
+				234.0,
+				497.1
+			]
+		}
+	],
+	"intro": {
+		"text": "Hrafn's sons are in the hills beyond the ford. Find them."
+	},
+	"triggers": [
+		{
+			"id": "found",
+			"when": {
+				"near": {
+					"player": 1,
+					"at": [
+						234.0,
+						497.1
+					],
+					"radius": 60
+				}
+			},
+			"do": [
+				{
+					"objective": "find",
+					"state": "done"
+				},
+				{
+					"flag": "sonsFound",
+					"set": 1
+				},
+				{
+					"win": ""
+				}
+			]
+		}
+	]
+}

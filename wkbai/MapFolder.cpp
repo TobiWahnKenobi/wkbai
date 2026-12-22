@@ -3146,15 +3146,19 @@ bool SetTides(const fs::path& folder, const nlohmann::json& plain)
 
 std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath)
 {
-	std::vector<std::pair<std::string, float>> out;
 	const fs::path folder = IsMapPath(mapPath) ? Resolve(mapPath) : fs::path();
 	std::string text;
 	if (folder.empty() || !ReadAll(folder / "map.json", text))
-		return out;
+		return {};
 	const json j = json::parse(text, nullptr, false);
 	if (j.is_discarded() || !j.is_object() || !j.contains("environment") || !j["environment"].is_object())
-		return out;
-	const json& e = j["environment"];
+		return {};
+	return EnvironmentBlock(j["environment"], mapPath);
+}
+
+std::vector<std::pair<std::string, float>> EnvironmentBlock(const nlohmann::json& e, const std::string& mapPath)
+{
+	std::vector<std::pair<std::string, float>> out;
 	auto lower = [](std::string s) { for (char& c : s) c = (char)tolower((unsigned char)c); return s; };
 	auto pick = [&](const json& v, std::initializer_list<const char*> names, int& index) {
 		if (v.is_number()) {

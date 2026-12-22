@@ -12,6 +12,7 @@
 #include "../Environment.h"
 #include "../Wind.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <iterator>
@@ -82,6 +83,7 @@ cbuffer CloudBuffer
 float2 CloudDrift() { return GIParams.yz; }
 SamplerState cloudNoiseSampler; // wrapping, linear
 SamplerState skyOccSampler;     // clamped, linear
+Texture2D cloudCoverMap; // the clouds' cover by kind and their tops (CloudCover)
 Texture2D cloudNoise;   // r: the base layer, g: the detail, b: cells for the clouds' edges, a: the high clouds' smooth noise (tiling)
 Texture2D skyOccTexture; // r: how much of the sky the ground sees, g: the ground's height, b: the casters' top
 // the bounce map (DiligentGI): rgb the light leaving the ground, the roofs and the units seen
@@ -133,9 +135,21 @@ void CloudAt(float2 xz)
 // (the broad one mostly), ramped softly around the cover. The volumetric clouds take it as their
 // coverage, the 3D shape giving the detail (a sharp, detailed cover made thin columns as tall as
 // the layer); the ground shadows and the light shafts take the same, so they match the clouds.
+// (2026-12-22, the user: "add more cloud variety. Some clouds are long streaks, some are more round,
+// some are consisting of a lot of small clouds, some are huge") The broad layer is the cover map
+// (CreateCloudResources): 9 km of it with the kinds by region, streets along the wind, flocks of small
+// puffs, round cumulus, huge heaps, and how high each one's top reaches (cTop); two such skies (rg,
+// ba), one going over into the other with the sky's style (CloudHigh.w). One look at it, as the plain
+// noise took: the same kinds worked out here point by point doubled the clouds' time.
+static float cTop = 0.75;
 float CloudCover(float2 xz, float lod)
 {
-	float b = cloudNoise.SampleLevel(cloudNoiseSampler, xz * CloudScale.x + CloudWind.xy, lod).r;
+	const float2 dp = xz - CloudDrift(), axis = float2(sin(GIParams.w), cos(GIParams.w)); // (the wind's way when the game began)
+	const float4 m = cloudCoverMap.SampleLevel(cloudNoiseSampler, float2(dot(dp, axis), dot(dp, float2(-axis.y, axis.x))) / 9000, max(lod - 0.6, 0));
+	const float style = smoothstep(0.25, 0.75, CloudHigh.w);
+	cTop = lerp(m.g, m.a, style);
+	// (halfway the two average: their contrast kept)
+	float b = 0.516 + (lerp(m.r, m.b, style) - 0.516) / sqrt(style * style + (1 - style) * (1 - style));
 	float d = cloudNoise.SampleLevel(cloudNoiseSampler, xz * CloudScale.y + CloudWind.zw, lod).g;
 	float n = b * 0.85 + d * 0.15;
 	// Above a cover of 0.62 the ramp would be 1 everywhere (a uniform deck without relief): it
@@ -485,6 +499,163 @@ float Cells(float u, float v, int p, int seed)
 	return std::clamp(1.0f - std::sqrt(best), 0.0f, 1.0f);
 }
 
+// the same with a period of its own along each axis (tiling), its gradients from a table: the cover
+// map's million texels took seconds with a sine and a cosine for every corner
+float Fbm2(float u, float v, int pu, int pv, int octaves, int seed)
+{
+	static const std::array<std::array<float, 2>, 256> way = []() {
+		std::array<std::array<float, 2>, 256> w{};
+		for (int i = 0; i < 256; i++)
+			w[i] = { std::cos(i * 6.2831853f / 256), std::sin(i * 6.2831853f / 256) };
+		return w;
+	}();
+	float sum = 0, amp = 0.5f, norm = 0;
+	for (int o = 0; o < octaves; o++, pu *= 2, pv *= 2, amp *= 0.5f) {
+		const float x = u * pu, y = v * pv;
+		// (u and v within 0 to 1, a little over with the streets' bend)
+		const int x0 = (int)(x + pu) - pu, y0 = (int)(y + pv) - pv;
+		const float fx = x - x0, fy = y - y0;
+		auto wrap = [](int i, int p) { return (uint32_t)(i < 0 ? i + p : i >= p ? i - p : i); };
+		const uint32_t cx[2] = { wrap(x0, pu), wrap(x0 + 1, pu) }, cy[2] = { wrap(y0, pv), wrap(y0 + 1, pv) };
+		auto grad = [&](int i, int j) {
+			uint32_t h = cx[i] * 374761393u + cy[j] * 668265263u + (uint32_t)(seed + o) * 2246822519u;
+			h = (h ^ (h >> 13)) * 1274126177u;
+			const auto& w = way[(h ^ (h >> 16)) & 255];
+			return w[0] * (fx - i) + w[1] * (fy - j);
+		};
+		auto fade = [](float t) { return t * t * t * (t * (t * 6 - 15) + 10); };
+		const float a = std::lerp(grad(0, 0), grad(1, 0), fade(fx)), b = std::lerp(grad(0, 1), grad(1, 1), fade(fx));
+		sum += amp * std::lerp(a, b, fade(fy));
+		norm += amp;
+	}
+	return std::clamp(0.5f + sum / norm * 0.9f, 0.0f, 1.0f);
+}
+
+// Cells with their points worked out once
+struct CellMap
+{
+	int p;
+	std::vector<std::array<float, 2>> points;
+	CellMap(int period, int seed) : p(period), points((size_t)period * period)
+	{
+		for (int y = 0; y < p; y++)
+			for (int x = 0; x < p; x++)
+				points[(size_t)y * p + x] = { Hash(x, y, p, seed), Hash(x, y, p, seed + 17) };
+	}
+	float at(float u, float v) const
+	{
+		const float x = u * p, y = v * p;
+		const int cx = (int)x, cy = (int)y;
+		float best = 2.0f;
+		for (int j = -1; j <= 1; j++)
+			for (int i = -1; i <= 1; i++) {
+				const auto& q = points[(size_t)((cy + j + p) % p) * p + (cx + i + p) % p];
+				const float dx = cx + i + q[0] - x, dy = cy + j + q[1] - y;
+				best = std::min(best, dx * dx + dy * dy);
+			}
+		return std::clamp(1.0f - std::sqrt(best), 0.0f, 1.0f);
+	}
+};
+
+// The clouds' cover map (CloudCover in the shaders): 9 km of sky, tiling, its kinds of cloud by
+// region: streets (long rolls along u, the wind), flocks of small puffs, round cumulus and huge
+// heaps; the cover in r and b, the clouds' tops (a share of the layer) in g and a, two different
+// skies. Every kind's cover brought to the plain noise's mean and spread, so a cover means the same
+// everywhere, and the whole gathered in fields and clearings.
+void MakeCoverMap(DiligentGfx* gfx)
+{
+	const uint64_t start = SDL_GetTicksNS();
+	constexpr int N = 1024, KINDS = 4;
+	std::vector<float> field((size_t)N * N * KINDS); // one sky's kinds
+	std::vector<uint16_t> pixels((size_t)N * N * 4);
+	auto rows = [&](const std::function<void(int)>& row) {
+		const int threads = std::clamp((int)std::thread::hardware_concurrency() / 2, 1, 12);
+		std::vector<std::thread> pool;
+		for (int t = 0; t < threads; t++)
+			pool.emplace_back([&, t]() { for (int y = t; y < N; y += threads) row(y); });
+		for (std::thread& t : pool)
+			t.join();
+	};
+	auto step = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+	for (int sky = 0; sky < 2; sky++) {
+		const int s = 211 + sky * 400;
+		const CellMap round(36, s + 9), puffs(60, s + 50), heaps(15, s + 80);
+		// the broad fields (the kinds' regions, the clearings, the streets' winding) on a grid of every
+		// eighth texel, smooth between: they turn over dozens of texels
+		constexpr int B = N / 8;
+		std::vector<std::array<float, 4>> grid((size_t)B * B);
+		for (int y = 0; y < B; y++)
+			for (int x = 0; x < B; x++) {
+				const float u = (float)x / B, v = (float)y / B;
+				grid[(size_t)y * B + x] = { Fbm2(u, v, 3, 3, 3, s + 90), Fbm2(u, v, 3, 3, 3, s + 100), Fbm2(u, v, 5, 5, 3, s + 110), Fbm2(u, v, 5, 5, 2, s + 20) };
+			}
+		auto broad = [&](int x, int y, int k) {
+			const float gx = (x + 0.5f) / 8, gy = (y + 0.5f) / 8;
+			const int x0 = (int)gx, y0 = (int)gy, x1 = (x0 + 1) % B, y1 = (y0 + 1) % B;
+			const float a = std::lerp(grid[(size_t)y0 * B + x0][k], grid[(size_t)y0 * B + x1][k], gx - x0);
+			return std::lerp(a, std::lerp(grid[(size_t)y1 * B + x0][k], grid[(size_t)y1 * B + x1][k], gx - x0), gy - y0);
+		};
+		rows([&](int y) {
+			for (int x = 0; x < N; x++) {
+				const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
+				float* f = &field[((size_t)y * N + x) * KINDS];
+				f[0] = Fbm2(u, v, 18, 18, 5, s) * 0.7f + round.at(u, v) * 0.3f; // round cumulus, 500 units
+				// streets: rolls about 300 units across and a few kilometres long, a little winding and beaded
+				const float bend = (broad(x, y, 3) - 0.5f) * 0.03f;
+				f[1] = Fbm2(u, v + bend, 4, 30, 2, s + 30) * 0.7f + Fbm2(u, v, 40, 40, 3, s + 40) * 0.3f;
+				// flocks: puffs about 150 units apart
+				f[2] = puffs.at(u, v) * 0.6f + Fbm2(u, v, 60, 60, 2, s + 60) * 0.3f + Fbm2(u, v, 14, 14, 2, s + 65) * 0.35f; // (gathered in groups)
+				f[3] = Fbm2(u, v, 7, 7, 6, s + 70) * 0.75f + heaps.at(u, v) * 0.25f; // heaps over a kilometre across
+			}
+		});
+		float gain[KINDS], mean[KINDS];
+		for (int k = 0; k < KINDS; k++) {
+			double a = 0, b = 0;
+			for (size_t i = k; i < field.size(); i += KINDS) { a += field[i]; b += (double)field[i] * field[i]; }
+			a /= (double)N * N;
+			mean[k] = (float)a;
+			gain[k] = (float)(1.0 / std::sqrt(std::max(b / ((double)N * N) - a * a, 1e-9)));
+		}
+		rows([&](int y) {
+			for (int x = 0; x < N; x++) {
+				const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
+				const float* f = &field[((size_t)y * N + x) * KINDS];
+				const float a = broad(x, y, 0), b = broad(x, y, 1), c = broad(x, y, 2);
+				float w[KINDS];
+				w[1] = step(0.50f, 0.68f, a);
+				w[2] = step(0.50f, 0.36f, b) * (1 - w[1]);
+				w[3] = step(0.51f, 0.65f, b) * (1 - w[1]);
+				w[0] = 1 - w[1] - w[2] - w[3];
+				float n = 0, norm = 0;
+				for (int k = 0; k < KINDS; k++) { n += w[k] * (f[k] - mean[k]) * gain[k]; norm += w[k] * w[k]; }
+				n = n / std::sqrt(norm) * 0.093f + (c - 0.5f) * 0.3f; // (fields and clearings)
+				const float tv = Fbm2(u, v, 34, 34, 3, s + 120);
+				const float plainTop = 0.5f + 0.5f * std::clamp((tv - 0.5f) * 2.6f + 0.5f, 0.0f, 1.0f);
+				const float top = w[0] * plainTop + w[1] * (0.45f + 0.35f * plainTop) + w[2] * (0.25f + 0.25f * plainTop) + w[3] * (0.65f + 0.35f * plainTop);
+				uint16_t* p = &pixels[((size_t)y * N + x) * 4 + sky * 2];
+				p[0] = (uint16_t)std::lround(std::clamp(0.516f + n, 0.0f, 1.0f) * 65535);
+				p[1] = (uint16_t)std::lround(std::clamp(top, 0.0f, 1.0f) * 65535);
+			}
+		});
+	}
+	auto& env = gfx->shadows;
+	TextureDesc desc;
+	desc.Name = "Cloud cover map";
+	desc.Type = RESOURCE_DIM_TEX_2D;
+	desc.Width = desc.Height = N;
+	desc.MipLevels = 0;
+	desc.Format = TEX_FORMAT_RGBA16_UNORM;
+	desc.BindFlags = BIND_SHADER_RESOURCE | BIND_RENDER_TARGET;
+	desc.MiscFlags = MISC_TEXTURE_FLAG_GENERATE_MIPS;
+	gfx->device->CreateTexture(desc, nullptr, &env.cloudCoverMap);
+	if (!env.cloudCoverMap)
+		ferr("Diligent: could not create the cloud cover map.");
+	TextureSubResData sub{ pixels.data(), (Uint64)N * 8 };
+	gfx->ctx->UpdateTexture(env.cloudCoverMap, 0, 0, Box{ 0, (Uint32)N, 0, (Uint32)N }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	gfx->ctx->GenerateMips(env.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	printf("Cloud cover map made in %.0f ms\n", (SDL_GetTicksNS() - start) / 1e6);
+}
+
 // 3D tiling noise for the volumetric clouds' shape (Schneider, "The Real-time Volumetric
 // Cloudscapes of Horizon Zero Dawn", SIGGRAPH 2015): gradient noise and Worley cells of
 // period p lattice cells in each axis
@@ -671,6 +842,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 	TextureSubResData sub{ pixels.data(), (Uint64)N * 8 };
 	gfx->ctx->UpdateTexture(env.cloudNoise, 0, 0, Box{ 0, (Uint32)N, 0, (Uint32)N }, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	gfx->ctx->GenerateMips(env.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+	MakeCoverMap(gfx);
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
@@ -795,6 +967,9 @@ static Vector3 s_frontDir(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
 // mean speed integrated, so a change of the wind never jumps them
 static double s_cloudUV[4] = {}, s_cloudDrift[2] = {};
 static float s_cloudTime = -1.0f;
+// the cover map's streets lie along the wind as it was when the game began (kept: turning it with the
+// wind would swing the whole sky round)
+static float s_streetAngle = 0.0f;
 float g_cloudReflect[8] = {};
 bool g_cloudReflectOn = false;
 
@@ -855,6 +1030,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		bool firstWeather = false;
 		if (env.cloudKindNow == -2) { // the first frame: the weather at once
 			firstWeather = true;
+			s_streetAngle = std::atan2(wind.x, wind.z);
 			memcpy(to, tgt, sizeof(CloudPreset));
 			memcpy(from, tgt, sizeof(CloudPreset));
 			env.cloudKindNow = kind;
@@ -1120,7 +1296,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		std::min(old.cirrus * highCirrus, 1.0f), std::min(old.alto * highAlto, 1.0f), old.altoSheet, highStyle,
 		s_frontDir.x, s_frontDir.z, env.frontPos, env.frontHalfWidth,
 		env.giMapOrigin[0], env.giMapOrigin[1], 1.0f / DiligentGfx::ShadowEnvironment::GI_EXTENT, (float)env.giMode,
-		std::clamp(rs.dynamicGIStrength, 0.0f, 3.0f), (float)s_cloudDrift[0], (float)s_cloudDrift[1], 0.0f,
+		std::clamp(rs.dynamicGIStrength, 0.0f, 3.0f), (float)s_cloudDrift[0], (float)s_cloudDrift[1], s_streetAngle,
 		lightDir.x, lightDir.y, lightDir.z, 1.0f,
 		lightCol[0], lightCol[1], lightCol[2], g_cloudReflectOn && rs.cloudReflections ? (cloudReflectTest ? 2.0f : 1.0f) : 0.0f,
 		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,

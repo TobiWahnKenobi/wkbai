@@ -30,7 +30,7 @@ The folder you unpacked wkbai into (strictly, the folder wkbai is started from):
 |---|---|
 | `saved\Save_Games` | your saved games ([Save Game As](ui/frontend/save.md)) |
 | `saved\Recordings` | recorded games, one folder each ([saves and replays](mechanics/saves-and-replays.md)) |
-| `saved\Campaigns` | your Kingmaker campaigns ([Campaign](ui/frontend/campaign.md)) |
+| `saved\Campaigns` | your campaigns ([Campaign](ui/frontend/campaign.md)), and campaigns of your own in folders of their own (`saved\Campaigns\<id>\campaign.json`, [making campaigns and missions](mechanics/campaigns-and-missions.md)) |
 | `saved\Armies` | the Valhalla armies you saved ([Army Enlistment](ui/frontend/skirmish/army.md)) |
 | `saved\Warrior Kings Game Set\AI Generals` | the AI Generals you made ([AI General Editor](ui/frontend/general-editor.md)) |
 | `saved\Unlocked Levels.txt` | the levels a campaign has unlocked |

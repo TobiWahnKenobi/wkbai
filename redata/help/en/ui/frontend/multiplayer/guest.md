@@ -26,7 +26,7 @@ Under the list: how long each player may pause in the host's game ("Each player 
 
 When the host plays a map you don't have, or a map of the same name that differs from the host's, a question comes up: "To play on this host you need to download the map ...", with its size. **Download** fetches the host's copy; the line at the top right shows how far it has come. **Cancel** leaves the lobby.
 
-The downloaded copy is kept apart from your own maps (in your user folder's `netmaps` folder) and is used only for games on that host's map: your own map of that name stays as it is. It is kept for later games and for replays of them (the last 16 maps). Until you have the host's map you can't say you are ready or take a place in a running game, and the host can't start. When you join a game already running, the download comes first and the game as it stands only then.
+The downloaded copy is kept apart from your own maps (in your user folder's `netmaps` folder) and is used only for games on that host's map: your own map of that name stays as it is. It is kept for later games and for replays of them (the last 16 maps). Its list is written whole, so a crash or a power cut while it is written keeps the list as it was. Until you have the host's map you can't say you are ready or take a place in a running game, and the host can't start. When you join a game already running, the download comes first and the game as it stands only then.
 
 If the host's map turns out damaged when the game loads, your computer refuses it with an "Error:" message and wkbai closes; it never plays a broken map.
 

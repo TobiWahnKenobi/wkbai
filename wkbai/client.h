@@ -211,6 +211,12 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// the burning buildings' fires the weather is putting out (NETCLIMSG_FIRE_SHARES): id, the
 	// share left (0..1); the flames drawn that much smaller (FireFx::SetShares)
 	std::unordered_map<uint32_t, float> fireShares;
+	// wkbai's peasant lodging (NETCLIMSG_SHELTERED): the sleepers inside each shelter, by id, and
+	// why they are in (1 the night, 2 the winter); shelteredOf: the count shown for a building (0:
+	// none, or another player's: only the own are shown, or all with no player of its own)
+	std::unordered_map<uint32_t, uint16_t> sheltered, shelteredParts;
+	uint8_t shelteredWhy = 0;
+	int shelteredOf(const ClientGameObject* building) const;
 	std::map<int, std::string> hostDataParts;
 	// the host's mods for this game (NETCLIMSG_HOST_DATA 3): the session to mount, JSON; the
 	// folder its sent files went to

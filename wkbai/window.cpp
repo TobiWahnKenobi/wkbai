@@ -206,7 +206,8 @@ static bool ConfirmQuit()
 {
 	if (g_windowQuit)
 		return true;
-	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")))
+	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")
+		|| g_settings.contains("campaignTest")))
 		return true;
 	FrontEnd* fe = FrontEnd::get();
 	const bool asked = fe && fe->askQuit();

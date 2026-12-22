@@ -30,6 +30,7 @@ wkbai writes saves in the original's text format, and reads the original's saves
 - Turn on **Record game** in the lobby's settings. The multiplayer host records too, and in a lockstep game so does every guest. A guest can also record the games it joins on its own ([the option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
 - A recording isn't a film: it keeps the start and every order given, so the game can be played again exactly as it went. A 25-minute game without human orders takes a few bytes; one with yours a little more.
 - Recordings are kept in `saved\Recordings`, one folder per game.
+- If a recording can't be written on (a full disk, say), it ends at the last part that was written whole, and the game goes on; the [log](../troubleshooting.md#the-log) says so. The replay then plays up to that point. A recording that can't even start leaves nothing in the list.
 
 ## Watching a replay
 

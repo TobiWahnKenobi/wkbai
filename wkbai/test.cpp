@@ -9013,6 +9013,18 @@ void Test_LodgingFire()
 	const int inside = lg.lodgedCount();
 	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
 	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// the clients' indicator (NETCLIMSG_SHELTERED): every sleeper counted at an own shelter
+	{
+		int counted = 0;
+		bool atShelters = true;
+		for (const auto& [id, n] : lg.sheltered()) {
+			counted += n;
+			ServerGameObject* b = server.findObject(id);
+			atShelters = atShelters && b && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+		}
+		printf("UNITTEST indicator: %d sleepers at %zu shelters, why %d\n", counted, lg.sheltered().size(), (int)lg.why());
+		check(counted == inside && atShelters && (lg.why() & 1), "the indicator's sleepers (" + std::to_string(counted) + " of " + std::to_string(inside) + ")");
+	}
 	// lightning on every shelter of the player's
 	for (auto& r : shelters)
 		if (ServerGameObject* b = r.get()) {
@@ -13645,6 +13657,8 @@ static uint64_t MapPlayHash(const std::string& level, int steps, uint64_t& terra
 
 // the test LaunchTest started (a test that runs itself again in child processes names it)
 static size_t g_launchedTest = 0;
+// what the program returns after a test: a test that failed sets 1
+int g_testExitCode = 0;
 
 // Every original map imported into a map folder and played headless gives the same game hash as
 // the original: per map (its first level in Save_Games, "mapFolderTest": { "from": n, "count": n,
@@ -17831,6 +17845,8 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_CampaignJson();
+void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
 
@@ -20106,6 +20122,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
 {Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
+{Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
+{Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 };
 
 void LaunchTest()
@@ -20138,6 +20156,8 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "CampaignJson", Test_CampaignJson },
+		{ "MissionJson", Test_MissionJson },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
 		{ "CouldReach", Test_CouldReach },
