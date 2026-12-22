@@ -1081,7 +1081,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool runPaused = false;
 		uint32_t lastTime = 0;
 		uint32_t steps = 0;
+		// events.bin and its size at the last flush that worked (whole events up to there)
+		std::filesystem::path path;
+		uintmax_t wholeSize = 0;
 		void flushRun();
+		// the events so far on the disk; false when a write failed
+		bool flush();
+		~Recording(); // (the last run written, the file closed)
 	};
 	// Lockstep's check: a hash of the simulation's state, every object by id (its type, position,
 	// orientation, items, indexed items, its current order and that order's state and task) and
