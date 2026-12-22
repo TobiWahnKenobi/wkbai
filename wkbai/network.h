@@ -229,6 +229,12 @@ enum NetClientMessages {
 	NETCLIMSG_MAP_FILE,
 	// The spectator relay's own messages (relay/RelayProtocol.h): a kind letter, then its fields
 	NETCLIMSG_RELAY,
+	// wkbai's peasant lodging (PeasantLodging.h): the sleepers inside the shelters, for the
+	// indicator by a building's health bar and in its selection panel: why (8 bits: 1 the night,
+	// 2 the winter, 128 the first part: the list begins anew), count (8 bits), then each shelter's
+	// id (32 bits) and sleepers (16 bits), 40 to a part. All of them when they change (checked
+	// once a game second), and to a client joining
+	NETCLIMSG_SHELTERED,
 };
 
 enum NetServerMessages {

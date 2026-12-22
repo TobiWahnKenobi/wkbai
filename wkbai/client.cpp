@@ -48,6 +48,19 @@ int Client::ownOutcome() const
 	return 0;
 }
 
+int Client::shelteredOf(const ClientGameObject* building) const
+{
+	if (!building)
+		return 0;
+	const auto it = sheltered.find(building->id);
+	if (it == sheltered.end())
+		return 0;
+	const CommonGameObject* own = clientPlayer.get();
+	if (own && building->getPlayer() != own)
+		return 0;
+	return it->second;
+}
+
 void Client::tick()
 {
 	// agent control: our server is told whether it is on, after the hello and when it changes
@@ -1436,6 +1449,22 @@ void Client::tick()
 				}
 				if (terrain)
 					terrain->setIceHoles(holes);				break;
+			}
+			case NETCLIMSG_SHELTERED: {
+				const uint8_t why = br.readUint8();
+				const uint8_t n = br.readUint8();
+				if (why & 128)
+					shelteredParts.clear();
+				for (uint8_t i = 0; i < n; i++) {
+					const uint32_t id = br.readUint32();
+					shelteredParts[id] = br.readUint16();
+				}
+				// (shown once a part with fewer than 40 ends the list)
+				if (n < 40) {
+					sheltered = shelteredParts;
+					shelteredWhy = why & 127;
+				}
+				break;
 			}
 			case NETCLIMSG_FIRE_SHARES: {
 				fireShares.clear();

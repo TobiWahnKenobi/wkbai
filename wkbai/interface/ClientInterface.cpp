@@ -2643,6 +2643,33 @@ void ClientInterface::drawUnitHistoryOverlay()
 			dl->AddRectFilled(ImVec2(p0.x - 1, p0.y - 1), ImVec2(p1.x + 1, p1.y + 1), IM_COL32(0, 0, 0, 200));
 			const int r = (int)(255.0f * std::min(1.0f, 2.0f * (1.0f - f))), g = (int)(255.0f * std::min(1.0f, 2.0f * f));
 			dl->AddRectFilled(p0, ImVec2(p0.x + w * f, p1.y), IM_COL32(r, g, 40, 255));
+			// the peasants asleep inside (wkbai's lodging, PeasantLodging.h: in at night, the farmers
+			// in winter), under the bar: a moon (the night) or a snowflake (the winter) and the count
+			if (const int sleepers = client->shelteredOf(obj); sleepers > 0) {
+				const std::string count = std::to_string(sleepers);
+				const ImVec2 ts = ImGui::CalcTextSize(count.c_str());
+				const float icon = ts.y, gap = 4.0f, padX = 5.0f, padY = 1.0f;
+				const float bw = padX + icon + gap + ts.x + padX, bh = ts.y + 2.0f * padY;
+				const ImVec2 b0(at.x - bw * 0.5f, p1.y + 3.0f), b1(b0.x + bw, b0.y + bh);
+				const ImU32 back = IM_COL32(24, 20, 14, 255), moon = IM_COL32(245, 225, 150, 255);
+				dl->AddRectFilled(b0, b1, back, bh * 0.5f);
+				dl->AddRect(b0, b1, IM_COL32(200, 170, 110, 200), bh * 0.5f);
+				const ImVec2 ic(b0.x + padX + icon * 0.5f, b0.y + bh * 0.5f);
+				const float ir = icon * 0.42f;
+				if (client->shelteredWhy & 1) {
+					// (the crescent: the disc, the background's disc over it off to the side)
+					dl->AddCircleFilled(ic, ir, moon, 20);
+					dl->AddCircleFilled(ImVec2(ic.x + ir * 0.55f, ic.y - ir * 0.25f), ir * 0.85f, back, 20);
+				}
+				else {
+					for (int k = 0; k < 3; k++) {
+						const float a = 3.14159265f * (float)k / 3.0f + 3.14159265f * 0.5f;
+						const ImVec2 d(std::cos(a) * ir, std::sin(a) * ir);
+						dl->AddLine(ImVec2(ic.x - d.x, ic.y - d.y), ImVec2(ic.x + d.x, ic.y + d.y), IM_COL32(210, 235, 255, 255), 1.5f);
+					}
+				}
+				dl->AddText(ImVec2(b0.x + padX + icon + gap, b0.y + padY), IM_COL32(235, 225, 200, 255), count.c_str());
+			}
 		}
 	}
 	// the unit under the mouse: "Guillaume le Hardi · Knight · 9 kills" (the setting
@@ -6389,6 +6416,11 @@ void ClientInterface::iter()
 				ClientGameObject* obj = client->findObject(id);
 				return (obj && itemId >= 0) ? obj->getItem(itemId) : 0.0f;
 			});
+		// the peasants asleep inside a building (wkbai's lodging; 0: none, or not the player's own)
+		// and why (1 the night, 2 the winter), for the selection panel
+		lua.set_function("getShelteredCount",
+			[this](uint32_t id) -> int { return client->shelteredOf(client->findObject(id)); });
+		lua.set_function("getShelteredWhy", [this]() -> int { return client->shelteredWhy; });
 		// the object under the mouse (0: none), for the selection panel's stats on hover
 		lua.set_function("getHoveredObject",
 			[this]() -> uint32_t {

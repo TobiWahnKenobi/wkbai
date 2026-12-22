@@ -9013,6 +9013,18 @@ void Test_LodgingFire()
 	const int inside = lg.lodgedCount();
 	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
 	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// the clients' indicator (NETCLIMSG_SHELTERED): every sleeper counted at an own shelter
+	{
+		int counted = 0;
+		bool atShelters = true;
+		for (const auto& [id, n] : lg.sheltered()) {
+			counted += n;
+			ServerGameObject* b = server.findObject(id);
+			atShelters = atShelters && b && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+		}
+		printf("UNITTEST indicator: %d sleepers at %zu shelters, why %d\n", counted, lg.sheltered().size(), (int)lg.why());
+		check(counted == inside && atShelters && (lg.why() & 1), "the indicator's sleepers (" + std::to_string(counted) + " of " + std::to_string(inside) + ")");
+	}
 	// lightning on every shelter of the player's
 	for (auto& r : shelters)
 		if (ServerGameObject* b = r.get()) {
