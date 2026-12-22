@@ -1450,16 +1450,22 @@ void DiligentWaterfalls::Impl::build()
 	seaFeet.clear();
 	falls = FindWaterfalls(terrain);
 	g_waterfallSoundSpots.clear();
-	// a spot per foot, merged with one within 25 units (a river's cascades run over many tiles)
-	auto addSound = [](const Vector3& at, float strength, bool cascade) {
+	// a spot per foot, merged with one within 25 units (a river's cascades run over many tiles):
+	// the strengths added, the spot at the strongest foot (an average of feet round a bend could
+	// lie inside the cliff)
+	auto addSound = [](const Vector3& at, float strength, bool cascade, float dirX, float dirZ) {
 		for (WaterfallSoundSpot& s : g_waterfallSoundSpots)
 			if (s.cascade == cascade && (s.pos - at).sqlen3() < 25.0f * 25.0f) {
-				const float total = s.strength + strength;
-				s.pos = s.pos + (at - s.pos) * (strength / total);
-				s.strength = total;
+				s.strength += strength;
+				if (strength > s.peak) {
+					s.pos = at;
+					s.dirX = dirX;
+					s.dirZ = dirZ;
+					s.peak = strength;
+				}
 				return;
 			}
-		g_waterfallSoundSpots.push_back({ at, strength, cascade });
+		g_waterfallSoundSpots.push_back({ at, strength, cascade, dirX, dirZ, strength });
 	};
 	std::vector<FallVertex> verts;
 	std::vector<uint32_t> fallIndices, foamIndices, cascadeIndices;
@@ -1637,8 +1643,8 @@ void DiligentWaterfalls::Impl::build()
 		}
 		{
 			const float impact = impactSum / (columns + 1);
-			addSound(Vector3(w.x0 + along.x * length * 0.5f + ddx * impact, w.bottom + drop * 0.3f, w.z0 + along.z * length * 0.5f + ddz * impact),
-				drop * length / 25.0f, false);
+			addSound(Vector3(w.x0 + along.x * length * 0.5f + ddx * impact, w.bottom, w.z0 + along.z * length * 0.5f + ddz * impact),
+				drop * length / 25.0f, false, ddx, ddz);
 		}
 		totalLength += length;
 	}
@@ -1819,7 +1825,7 @@ void DiligentWaterfalls::Impl::build()
 				const Vector3 along = dx != 0 ? Vector3(0, 0, 1) : Vector3(1, 0, 0);
 				const float footY = water ? n->waterLevel : bestH * 0.5f + 0.2f;
 				emitFoot(start, along, (float)dx, (float)dz, TILE, 0.5f, footY, tileDrop[z * W + x], water);
-				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), tileDrop[z * W + x] * TILE / 25.0f, true);
+				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), tileDrop[z * W + x] * TILE / 25.0f, true, (float)dx, (float)dz);
 				if (feet++ < 16)
 					printf("  cascade foot at %.0f, %.0f (%.1f high), falling (%d, %d) into %s\n", start.x, start.z, footY, dx, dz, water ? "water" : "river");
 			}
@@ -1985,7 +1991,7 @@ void DiligentWaterfalls::Impl::build()
 				}
 				if (footLength > 0.1f)
 					emitFoot(footStart, along, (float)dx, (float)dz, footLength, 2.0f, footY, std::min(drop, 6.0f), true, 1.5f);
-				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), std::min(drop, 6.0f) * TILE / 25.0f, true);
+				addSound(Vector3(start.x + along.x * TILE * 0.5f, footY, start.z + along.z * TILE * 0.5f), std::min(drop, 6.0f) * TILE / 25.0f, true, (float)dx, (float)dz);
 				if (feet++ < 8)
 					printf("  rapids foot at %.0f, %.0f (%.1f high, %.1f below the stretch above)\n", start.x, start.z, footY, drop);
 			}
@@ -1993,6 +1999,25 @@ void DiligentWaterfalls::Impl::build()
 			printf("Waterfalls: rapids on %zu sloped river tiles, %d feet\n", rapidTiles, feet);
 	}
 	cascadeTiles += rapidTiles;
+	// the sound spots out in the open: stepped out from the cliff along the fall until the ground
+	// there is no higher than the foot's water (the cliff's tiles reach out under the foot), then
+	// 1.5 m above the ground or the water, whichever is higher
+	for (WaterfallSoundSpot& s : g_waterfallSoundSpots) {
+		const float footY = s.pos.y;
+		Vector3 at = s.pos;
+		for (float out = 0.0f; out <= 3.0f * TILE; out += 1.0f) {
+			const Vector3 p(s.pos.x + s.dirX * out, footY, s.pos.z + s.dirZ * out);
+			if (GroundTop(terrain, p.x, p.z) <= footY + 0.5f) {
+				at = p;
+				break;
+			}
+		}
+		at.y = std::max(footY, GroundTop(terrain, at.x, at.z)) + 1.5f;
+		if (&s - g_waterfallSoundSpots.data() < 12)
+			printf("  fall sound at %.0f, %.0f: foot %.1f, ground %.1f, heard at %.1f, %.1f out (%s, strength %.2f)\n", at.x, at.z, footY,
+				GroundTop(terrain, at.x, at.z), at.y, std::hypot(at.x - s.pos.x, at.z - s.pos.z), s.cascade ? "cascade" : "fall", s.strength);
+		s.pos = at;
+	}
 	// at most so many: a random part of each (any first part of them is spread evenly, so the
 	// lower qualities draw the first few)
 	std::shuffle(mist.begin(), mist.end(), rng);
@@ -2180,10 +2205,10 @@ DiligentWaterfalls::DiligentWaterfalls(DiligentGfx* gfx, const Terrain* terrain)
 DiligentWaterfalls::~DiligentWaterfalls()
 {
 	g_waterfallSoundSpots.clear();
-	// the waterfalls' sounds stop with them (the map left)
+	// the waterfalls' sounds stop with them (the map left), and the rest of the ambience
+	// (interface/AmbientAudio.cpp: it starts again with the next frame of a map)
 	if (SoundPlayer::s_soundPlayer)
-		for (int slot = 0; slot < SoundPlayer::WATERFALL_LOOPS; slot++)
-			SoundPlayer::s_soundPlayer->setLoop(slot, "", Vector3(), 1.0f, 0.0f, 1.0f);
+		SoundPlayer::s_soundPlayer->stopAmbience();
 	delete _impl;
 }
 

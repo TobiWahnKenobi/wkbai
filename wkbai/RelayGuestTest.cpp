@@ -7,11 +7,17 @@
 // Needs no game data (tests/test_builtin.py). Prints "HOSTILERELAY <what>: ok|FAILED", then
 // "HOSTILERELAY PASSED|FAILED".
 
+#ifndef NOMINMAX
+#define NOMINMAX // (enet.h brings windows.h)
+#endif
 #include "server.h"
 #include "client.h"
 #include "network.h"
 #include "file.h"
 #include "RelayProtocol.h"
+#include "settings.h"
+#include <enet/enet.h>
+#include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -182,6 +188,25 @@ void Test_HostileRelay()
 				&& client.refusedReason.rfind("no \xEF\xBF\xBDm", 0) == 0 && client.mapOffer.title.size() == 200 && client.mapOffer.gamePath == "x.wkbai",
 			"a relay's chat line, refusal and map title of a megabyte: " + std::to_string(line.size()) + ", " + std::to_string(client.refusedReason.size())
 				+ " and " + std::to_string(client.mapOffer.title.size()) + " bytes kept");
+		// the welcome's line: its game's name, host and map 100 bytes each, the delay one a host can
+		// set; the host's mods: 1000 at most, their names 200 bytes
+		nlohmann::json w;
+		w["delay"] = 4000000000u;
+		w["listing"] = { { "name", "g\n" + mb }, { "host", mb }, { "map", mb }, { "players", 2 } };
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'w') + w.dump()));
+		nlohmann::json list = nlohmann::json::array();
+		for (int i = 0; i < 5000; i++)
+			list.push_back({ { "index", i }, { "name", i ? std::string("mod") : mb }, { "logic", "none of ours" } });
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'l') + nlohmann::json{ { "list", list } }.dump()));
+		relay.send(NetPacket(Relay::Head(Relay::TO_GUEST, 'z')));
+		client.tick();
+		const std::string welcome = client.chatMessages.back();
+		const nlohmann::json session = nlohmann::json::parse(client.sessionMods, nullptr, false);
+		const size_t mods = session.is_object() ? session["mods"].size() : 0;
+		check(welcome.size() < 450 && welcome.rfind("Watching g m", 0) == 0 && client.relayDelay == (uint32_t)Server::MAX_SPECTATOR_DELAY,
+			"a relay's welcome with names of a megabyte: a line of " + std::to_string(welcome.size()) + " bytes, " + std::to_string(client.relayDelay) + " s late");
+		check(mods == Client::MAX_HOST_MODS && session["mods"][0]["name"].get<std::string>().size() == 200,
+			"5000 mods of a host's from a relay: " + std::to_string(mods) + " taken, a name of a megabyte cut");
 	}
 
 	// lines for the screen from a relay or host: what it waits for ('W') 1000 bytes at most, a
@@ -211,6 +236,16 @@ void Test_HostileRelay()
 				&& oneLine(reason),
 			"a relay's lines for the screen: what it waits for 1000 bytes at most, a stop's reason 500, UTF-8 on one line (" + std::to_string(waiting.size())
 				+ ", " + std::to_string(reason.size()) + ")");
+		// the players' names in the start
+		Server named;
+		begin["peers"] = { 0, 1 };
+		begin["names"] = { "Host", "n\n" + std::string(1 << 20, 'n') };
+		named.lockstepGuestClients(begin, nullptr);
+		named.lockstepGuestBegin(begin);
+		named.lockstepGuestStart(begin, nullptr);
+		check(named.clientInfos.size() == 2 && named.clientInfos[0].name == "Host" && named.clientInfos[1].name.size() == 100
+				&& oneLine(named.clientInfos[1].name),
+			"a player's name of a megabyte in a relay's start: 100 bytes kept");
 	}
 
 	// what a host takes from a relay: a game id only as the relay makes or takes one (in the
@@ -469,6 +504,79 @@ void Test_HostileRelay()
 		}
 		server.lockstepGuestNetwork();
 		check(true, "fuzz (seed " + std::to_string(seed) + "), the game's guest: read to the end");
+	}
+
+	// the host's side: a relay that takes the connection, refuses the game for now and falls
+	// silent, and one whose name isn't found: no tick of the players' game waits for either (the
+	// first held it 1 s each time, the second as long as the name server took)
+	enet_initialize();
+	for (const bool named : { false, true }) {
+		const nlohmann::json before = g_settings;
+		ENetAddress at;
+		enet_address_set_host(&at, "127.0.0.1");
+		at.port = 0;
+		ENetHost* silent = enet_host_create(&at, 4, 2, 0, 0);
+		enet_socket_get_address(silent->socket, &at);
+		g_settings["spectatorRelay"] = named ? std::string("relay.invalid") : "127.0.0.1:" + std::to_string(at.port);
+		{
+			Server server;
+			server.lockNet = std::make_unique<Server::LockNet>();
+			server.lockNet->host = true;
+			server.allowSpectators = true;
+			server.spectatorMode = 1;
+			NetLocalBuffer b1, b2;
+			NetLocalLink toScreen(&b1, &b2), screen(&b2, &b1);
+			server.clientLinks.push_back(&toScreen);
+			uint64_t longest = 0;
+			const auto timed = [&](auto&& f) {
+				const uint64_t from = SDL_GetTicks();
+				f();
+				longest = std::max(longest, SDL_GetTicks() - from);
+			};
+			timed([&]() { server.relayHostStart(); });
+			const std::string wanted = named ? "relay.invalid" : "refused the game for now: full; trying again in 5 s";
+			// (the refused host tries again: silent 2 s after each no, two of them)
+			const int noes = named ? 0 : 2;
+			int refused = 0;
+			uint64_t refusedAt = 0;
+			bool said = false;
+			const uint64_t from = SDL_GetTicks();
+			uint64_t saidAt = 0;
+			// (1.5 s more once it's said: the connection left, let go)
+			while (SDL_GetTicks() - from < 30000 && (!said || SDL_GetTicks() - saidAt < 1500)) {
+				ENetEvent event;
+				while (refused < noes && (!refused || SDL_GetTicks() - refusedAt > 2000) && enet_host_service(silent, &event, 0) > 0)
+					if (event.type == ENET_EVENT_TYPE_RECEIVE) {
+						enet_packet_destroy(event.packet);
+						std::string no = Relay::Head(Relay::TO_GUEST, 'r') + "full" + std::string(1, '\0');
+						Relay::PutU32(no, 5);
+						enet_peer_send(event.peer, 0, enet_packet_create(no.data(), no.size(), ENET_PACKET_FLAG_RELIABLE));
+						enet_host_flush(silent);
+						refused++;
+						refusedAt = SDL_GetTicks();
+						break;
+					}
+				timed([&]() { server.relayHostTick(); });
+				const std::string status = server.relayInfo().status;
+				if (!said && refused == noes && SDL_GetTicks() - refusedAt > 100 && status.find(wanted) != std::string::npos && status.find("trying again") != std::string::npos) {
+					said = true;
+					saidAt = SDL_GetTicks();
+				}
+				SDL_Delay(5);
+			}
+			timed([&]() { server.relayHostEnd(); });
+			check(said && longest < 400, std::string(named ? "a relay's name that isn't found" : "a relay that refuses the host and falls silent")
+				+ ": the host's game waits " + std::to_string(longest) + " ms at most");
+			int lines = 0;
+			while (screen.available())
+				if (screen.receive().data.find("trying again") != std::string::npos)
+					lines++;
+			if (!named)
+				check(refused == 2 && lines == 1, "a relay that refuses the host " + std::to_string(refused) + " times: " + std::to_string(lines) + " line in the host's chat");
+			server.clientLinks.clear();
+		}
+		enet_host_destroy(silent);
+		g_settings = before;
 	}
 
 	printf("HOSTILERELAY %s\n", failures ? "FAILED" : "PASSED");

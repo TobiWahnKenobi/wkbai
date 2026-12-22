@@ -146,6 +146,7 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// as a file's (no device as CON or COM1, nothing it refuses or drops: writeHostModFile)
 	static bool HostModPathOk(const std::string& path);
 	static constexpr uint32_t MAX_HOST_MOD_FILES = 100000;
+	static constexpr size_t MAX_HOST_MODS = 1000;
 	uint32_t hostModFiles = 0; // (written under HostMods this session)
 	// why the host's mods aren't whole here (a full disk, too many): the game isn't joined with
 	// them (QuickStartMenu)
@@ -408,6 +409,8 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	void sendCancelCommand(ClientGameObject* obj, const Command* cmd);
 	// the environment's debug panel (F9): "name" = value (ServerEnvironment::debugSet)
 	void sendEnvironmentDebug(const std::string& name, float value);
+	// the F2 debugger's test tools at a place (ServerEnvironment::debugAt): "fire", "bigFire", "lightning"
+	void sendEnvironmentDebugAt(const std::string& name, const Vector3& at);
 	void sendPutUnitIntoNewFormation(ClientGameObject* obj);
 	void sendCreateNewFormation();
 	void sendSetBuildingSpawnedUnitOrderToTarget(ClientGameObject* obj, int commandIndex, ClientGameObject* target);

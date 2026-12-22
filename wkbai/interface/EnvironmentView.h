@@ -29,9 +29,6 @@ void DrawMinimapWeather(IRenderer* gfx, Client* client, void* drawList, float x0
 // the minimap's trees under the lying snow: their dots from the trees' green to the snow's white
 // as the snow covers the land (as DrawMinimapWeather's snow), in 16 steps (0 none .. 16 all white)
 int MinimapTreeSnow();
-// every frame: the waterfalls heard (the nearest few of g_waterfallSoundSpots, looping), as loud
-// and as deep as the water they carry (WaterfallFlow: a flood roars, a drought trickles)
-void UpdateWaterfallSounds(Client* client);
 // the rain, the snow, the lightning bolt and the falling leaves, in the particles' pass
 void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera);
 // the broadleaf trees in winter: each loses its leaves at its own moment early in winter (in the
