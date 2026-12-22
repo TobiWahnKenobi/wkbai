@@ -1025,6 +1025,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// a guest, the start ('B') there: its turns' settings, the host's Lua AIs (the clients again
 	// if they changed since 'P')
 	void lockstepGuestBegin(const nlohmann::json& begin);
+	void keepLuaScripts(const nlohmann::json& begin); // (its "luaScripts", to keptScripts)
 	// a guest, once the game is set up as the host's (SetUpLockstepGame): the host's settings and
 	// players, then it tells the host it is ready
 	// (hostLink null: lockstepGuestConnect later, which tells the host)
@@ -1114,8 +1115,15 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	std::string aiSettingsText() const;
 	// (scriptsOnly: only the players' Lua AIs, as a save game's companion file has them)
 	void applyAiSettingsText(const std::string& text, bool scriptsOnly = false);
-	// a replay's copies of the Lua AIs its recording used (LuaAI\<name>.lua in its folder)
-	std::filesystem::path replayScripts;
+	// The Lua AIs this game plays, by luaAIKey(name): a replay's from its recording
+	// (LuaAI\<name>.lua in its folder), a lockstep game's as the host sent them at its start (the
+	// host's too: a script changed on its disk since plays in nobody's game). In memory: two
+	// wkbais on one computer had one folder for them.
+	std::map<std::string, std::string> keptScripts;
+	static std::string luaAIKey(std::string name); // (lower case, as the files' names)
+	// the code of a Lua AI for this game: the kept one, else this computer's file (a lockstep
+	// guest: only the host's); false when there is none
+	bool luaAICode(const std::string& name, std::string& code) const;
 	// starts recording into the folder (start.sav, events.bin, ai.txt, fingerprint.txt); false if it can't be written
 	bool startRecording(const std::filesystem::path& folder, const std::string& setupJson = std::string());
 	// the seed startLevel gave the random numbers (a recording's setup)

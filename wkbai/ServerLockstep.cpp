@@ -246,14 +246,10 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	// the Lua AIs as this computer has them (as a recording keeps them)
 	nlohmann::json scripts = nlohmann::json::object();
 	for (const auto& [id, name] : aiScripts) {
-		const std::string path = LuaAIPath(name);
-		if (name.empty() || scripts.contains(name) || !FileExists(path.c_str()))
+		std::string code;
+		if (name.empty() || scripts.contains(name) || !luaAICode(name, code))
 			continue;
-		char* text = nullptr;
-		int size = 0;
-		LoadFile(path.c_str(), &text, &size);
-		scripts[name] = std::string(text, size);
-		free(text);
+		scripts[name] = code;
 	}
 	b["luaScripts"] = scripts;
 	b["setupActions"] = ln.setupActions;
@@ -269,6 +265,8 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	}
 	// (invalid UTF-8 replaced, never thrown: the names are checked as they come, this is the backstop)
 	ln.beginJson = b.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+	// the host plays the scripts as the guests get them
+	keepLuaScripts(nlohmann::json::parse(ln.beginJson));
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
@@ -500,13 +498,15 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	maxSpectators = begin.value("maxSpectators", 4);
 	aiTakeOver = begin.value("aiTakeOver", true);
 	// the host's Lua AIs, used instead of this computer's (AIController::startLuaAI)
-	replayScripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
-	std::error_code ec;
-	std::filesystem::remove_all(replayScripts, ec);
-	std::filesystem::create_directories(replayScripts, ec);
-	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a name
-	// as "../../x" or an absolute one wrote outside this folder; a device's, as CON, to the
-	// console: FileNameOk)
+	keepLuaScripts(begin);
+}
+
+void Server::keepLuaScripts(const nlohmann::json& begin)
+{
+	keptScripts.clear();
+	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a
+	// recording writes them as files: a name as "../../x" or an absolute one would be written
+	// outside its folder, a device's, as CON, to the console: FileNameOk)
 	const auto fileName = [](const std::string& n) {
 		return n.size() < 128 && n.find("..") == std::string::npos && FileNameOk(n) && FileNameOk(n + ".lua");
 	};
@@ -517,9 +517,7 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 			printf("Lockstep: the host's Lua AI \"%.60s\" left out (not a file name)\n", name.c_str());
 			continue;
 		}
-		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
-		const std::string& code = text.get_ref<const std::string&>();
-		out.write(code.data(), code.size());
+		keptScripts[luaAIKey(name)] = text.get_ref<const std::string&>();
 	}
 }
 
@@ -1251,6 +1249,8 @@ void Server::lockstepTick()
 			printf("LOCKSTEP guest %u: the host left at step %u, the game %s %s\n", ln.me, ln.step, saved ? "saved to" : "could not be saved to", path.c_str());
 			if (saved)
 				reason += "; it is saved as \"" + name + "\": host it from the Multiplayer menu to play on";
+			else
+				reason += "; it could not be saved (is the disk full?)";
 		}
 		lockstepStop(ln.step, reason, !ln.host);
 	}

@@ -20,6 +20,7 @@
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <filesystem>
+#include <fstream>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -89,10 +90,7 @@ void Test_HostileRelay()
 		check(!threw && name == std::string(71, 'a'), "a name of 73 bytes cut at 71, where its last letter begins");
 	}
 
-	// the game's start: the host's Lua AIs under their folder, file names only
-	const std::filesystem::path scripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
-	std::error_code ec;
-	std::filesystem::remove(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec);
+	// the game's start: the host's Lua AIs kept (a recording writes them as files), file names only
 	Server server;
 	{
 		nlohmann::json begin;
@@ -100,8 +98,8 @@ void Test_HostileRelay()
 		begin["luaScripts"] = { { "../escaped", "-- out" }, { "kept", "-- in" }, { "not text", 5 }, { "", "-- no name" } };
 		server.lockstepGuestClients(begin, nullptr);
 		server.lockstepGuestBegin(begin);
-		check(std::filesystem::is_regular_file(scripts / "kept.lua", ec), "a Lua AI of a file name written");
-		check(!std::filesystem::exists(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec), "a Lua AI named ../escaped not written outside its folder");
+		check(server.keptScripts.count("kept") && server.keptScripts["kept"] == "-- in", "a Lua AI of a file name kept");
+		check(server.keptScripts.size() == 1, "a Lua AI named ../escaped left out, so are the nameless and the one not text");
 	}
 
 	// the stream: a turn 2^31 steps on not kept, a stop too short to hold its step read
@@ -322,6 +320,18 @@ void Test_HostileRelay()
 		client.writeHostModFile("0", "past.txt", 0, "x");
 		check(std::filesystem::exists(g_userPath / "HostMods" / "0" / "last.txt", ec) && !std::filesystem::exists(g_userPath / "HostMods" / "0" / "past.txt", ec),
 			"a host's mod files: " + std::to_string(Client::MAX_HOST_MOD_FILES) + " at most");
+		check(!client.hostModsFailed.empty(), "a host's mods with files left out: not joined with");
+		// one that can't be written (a folder in its place, as a full disk): not joined with them;
+		// a file of an earlier game's mods gone with the first one written
+		std::filesystem::create_directories(g_userPath / "HostMods" / "7", ec);
+		std::ofstream(g_userPath / "HostMods" / "7" / "stale.txt") << "x";
+		Client second;
+		second.writeHostModFile("0", "a/whole.txt", 0, "x");
+		const bool stale = std::filesystem::exists(g_userPath / "HostMods" / "7" / "stale.txt", ec), wholeOk = second.hostModsFailed.empty();
+		std::filesystem::create_directories(g_userPath / "HostMods" / "0" / "blocked.txt", ec);
+		second.writeHostModFile("0", "blocked.txt", 0, "x");
+		check(!stale && wholeOk && second.hostModsFailed.find("blocked.txt") != std::string::npos,
+			"a host's mod file that can't be written: said, an earlier game's files gone");
 		std::filesystem::remove_all(g_userPath / "HostMods", ec);
 	}
 

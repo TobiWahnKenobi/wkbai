@@ -432,7 +432,7 @@ spectator didn't run could send it anything):
   terrain file the relay names) were read as from a host. It answers the relay's challenge once
   (each answer is a password hash of 64 MB).
 - **The host's Lua AIs a spectator writes have file names only** (`lockstepGuestClients`): a
-  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI`.
+  name as `../../x` or an absolute one wrote outside `saved/Lockstep/LuaAI` (now kept in memory).
 - **A turn played already or 2^22 steps on is not kept** (`MAX_TURNS_AHEAD`): one 2^31 steps on
   had the spectator catch up for ever, and steps behind were never let go. A stop (`'D'`) or a
   name (`'N'`) too short to hold what it says is read as far as it goes.

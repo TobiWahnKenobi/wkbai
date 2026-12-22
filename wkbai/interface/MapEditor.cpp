@@ -16,6 +16,7 @@
 #include "../terrain.h"
 #include "../NNSearch.h"
 #include "../file.h"
+#include "../platform.h"
 #include "../window.h"
 #include "../tags.h"
 #include "../help/Help.h"
@@ -1631,10 +1632,8 @@ bool ClientInterface::editorNewMap(const std::string& name, int width, int heigh
 			const auto to = saved / PathFromUtf8(portablePath(trn->texDb.getLTTTPath(bcm)));
 			std::error_code ec;
 			std::filesystem::create_directories(to.parent_path(), ec);
-			std::ofstream f(to, std::ios::binary);
-			f.write(data, size);
+			ok = WriteFileWhole(to, data, (size_t)size);
 			free(data);
-			ok = (bool)f;
 		}
 		if (!ok)
 			return;
@@ -2626,9 +2625,10 @@ bool ClientInterface::editorSave(const std::string& name)
 			return;
 		}
 		// regions edited by hand: under the map's name
-		if (chronicle.regions.ready() && chronicle.regions.edited)
-			chronicle.regions.save(name);
+		const bool regionsOk = !chronicle.regions.ready() || !chronicle.regions.edited || chronicle.regions.save(name);
 		MapFolder::Result r = MapFolder::SaveFromEditor(server, client->terrain, folder);
+		if (!regionsOk)
+			r.warnings.push_back("the regions edited by hand could not be written");
 		// the map's latitude (the sun's path, the day's length) into its map.json
 		if (r.ok && !MapFolder::SetLatitude(folder, ed.latitude))
 			r.warnings.push_back("the latitude could not be written into map.json");
@@ -2670,27 +2670,25 @@ bool ClientInterface::editorSaveOriginal(const std::string& name)
 				std::error_code rmEc;
 				if (ok && server.terrain->needsMapExtras())
 					ok = server.terrain->writeMapExtras(extras);
-				else
+				else if (ok) // (a failed save keeps the older map's)
 					std::filesystem::remove(extras, rmEc);
 				// the water design (the client's, which the editor changes) as Maps\<name>\<name>.water
 				const auto water = saved / PathFromUtf8(portablePath(WaterDesign::pathFor(bcm)));
 				if (ok && client->terrain && client->terrain->waterDesign && !client->terrain->waterDesign->isEmpty())
 					ok = client->terrain->waterDesign->save(water);
-				else
+				else if (ok)
 					std::filesystem::remove(water, rmEc);
 				// regions edited by hand: under the new map's name too
 				if (ok && chronicle.regions.ready() && chronicle.regions.edited)
-					chronicle.regions.save(name);
+					ok = chronicle.regions.save(name);
 				if (ok && FileExists(oldLttt.c_str())) {
 					char* data; int size;
 					LoadFile(oldLttt.c_str(), &data, &size);
 					const auto to = saved / PathFromUtf8(portablePath(newLttt));
 					std::error_code ec;
 					std::filesystem::create_directories(to.parent_path(), ec);
-					std::ofstream f(to, std::ios::binary);
-					f.write(data, size);
+					ok = WriteFileWhole(to, data, (size_t)size);
 					free(data);
-					ok = (bool)f;
 				}
 				// the level, with the new map
 				const std::string lvl = PathToUtf8(saved / "Save_Games" / PathFromUtf8(name + ".lvl"));
@@ -2755,9 +2753,7 @@ bool ClientInterface::editorExport(const std::string& name, const std::string& r
 	std::string sav = lvl;
 	if (const size_t at = sav.find("GAME_TYPE 4"); at != std::string::npos)
 		sav.replace(at, 11, "GAME_TYPE 1");
-	std::ofstream f(dir / PathFromUtf8(name + ".sav"), std::ios::binary);
-	f.write(sav.data(), (std::streamsize)sav.size());
-	if (!f) {
+	if (!WriteFileWhole(dir / PathFromUtf8(name + ".sav"), sav.data(), sav.size())) {
 		ed.status = "Export failed: the save can't be written";
 		return false;
 	}
@@ -2819,6 +2815,10 @@ void ClientInterface::editorFolderTestStep(Vector3& cursor)
 		withServer([&](Server& server) { serverAfter = height256(server.terrain); });
 		const bool saved = editorSave(name);
 		printf("EDITORFOLDER height after %d/256 (server %d); saved %d: %s\n", after, serverAfter, (int)saved, ed.status.c_str());
+		fflush(stdout);
+		// (the original's files: no folder; a save meant to fail: nothing to read back)
+		if (!saved || g_settings.value("editorSaveFormat", std::string()) == "original")
+			return;
 		// the hand layer read back, and the folder compiled again from scratch
 		const std::filesystem::path folder = g_userPath / "saved" / "Maps" / PathFromUtf8(name + ".wkbai");
 		int w = 0, h = 0;

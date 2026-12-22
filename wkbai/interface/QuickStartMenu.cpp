@@ -911,6 +911,12 @@ void QuickStartMenu::launchGame()
 
 			// the host's mods for this game came: mounted (this computer's logic mods out), then
 			// hello again
+			if (client->sessionModsReady && !client->hostModsFailed.empty()) {
+				// (not whole here: not joined with them, the lobby's screen says why)
+				client->sessionModsReady = false;
+				client->refusedReason = "The host's mods can't be used: " + client->hostModsFailed;
+				printf("Mods: %s\n", client->refusedReason.c_str());
+			}
 			if (client->sessionModsReady && client->serverLink) {
 				client->sessionModsReady = false;
 				const nlohmann::json session = nlohmann::json::parse(client->sessionMods, nullptr, false);
@@ -1683,10 +1689,15 @@ void QuickStartMenu::lobbyTest()
 		return;
 	}
 	FrontEnd* fe = FrontEnd::get();
-	// { "load": "<save game>" }: host a saved game (the menu script matches the players and starts)
+	// { "load": "<save game>" }: host a saved game (the menu script matches the players and starts,
+	// alone after 20 s); "loadGuests": <n> opens it once that many guests are here (on a busy
+	// computer a guest's program took longer than those 20 s)
 	if (const std::string save = test.value("load", std::string()); !save.empty()) {
+		if (!hosting)
+			handleRequest({ "host", "" });
+		if ((int)guests.size() < test.value("loadGuests", 0))
+			return;
 		done = true;
-		handleRequest({ "host", "" });
 		if (fe)
 			fe->open("mpload." + save);
 		return;

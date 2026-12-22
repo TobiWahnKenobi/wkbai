@@ -7,6 +7,7 @@
 #include "Environment.h"
 #include "Tide.h"
 #include "file.h"
+#include "platform.h"
 #include "util/util.h"
 #include "util/DetMath.h"
 #include "util/GSFileParser.h"
@@ -682,9 +683,7 @@ bool Terrain::writeMapExtras(const std::filesystem::path& path) const
 	}
 	std::error_code ec;
 	std::filesystem::create_directories(path.parent_path(), ec);
-	std::ofstream f(path, std::ios::binary);
-	f.write((const char*)out.data(), (std::streamsize)out.size());
-	return (bool)f;
+	return WriteFileWhole(path, out.data(), out.size());
 }
 
 void Terrain::setHeightSteps(int i, float steps)
@@ -863,9 +862,7 @@ bool Terrain::writeBCM(const std::filesystem::path& path, bool newMinimap) const
 		put((bcmData[(size_t)(from / 8)] >> (from % 8)) & 1, 1);
 	std::error_code ec;
 	std::filesystem::create_directories(path.parent_path(), ec);
-	std::ofstream f(path, std::ios::binary);
-	f.write((const char*)out.data(), (std::streamsize)out.size());
-	return (bool)f;
+	return WriteFileWhole(path, out.data(), out.size());
 }
 
 bool Terrain::writeBlankBCM(const std::filesystem::path& path, int playableWidth, int playableHeight, const TerrainTexture* texture, uint8_t heightSteps) const
@@ -919,9 +916,7 @@ bool Terrain::writeBlankBCM(const std::filesystem::path& path, int playableWidth
 		put(heightSteps, 8);
 	std::error_code ec;
 	std::filesystem::create_directories(path.parent_path(), ec);
-	std::ofstream f(path, std::ios::binary);
-	f.write((const char*)out.data(), (std::streamsize)out.size());
-	return (bool)f;
+	return WriteFileWhole(path, out.data(), out.size());
 }
 
 void Terrain::readSNR(const char* filename)
