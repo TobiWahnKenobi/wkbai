@@ -2990,7 +2990,7 @@ void DiligentEnhancedSceneRenderer::render()
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
 		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
-		shadows.cloudFlashOverride = g_environment.lightningFlash * 0.5f; // (half: the bolt brighter than the cloud it lights)
+		shadows.cloudFlashOverride = g_environment.lightningFlash * (0.45f - 0.25f * g_environment.sun.daylight); // (a glow round the bolt, stronger at night: at full strength the clouds went white and hid it)
 		shadows.cloudFlash[0] = g_environment.lightningPos.x;
 		// (a strike's light low in the cloud, where its bolt comes out (EnvironmentView.cpp's bolt:
 		// from 25 above the base): the base lit round it from inside, brightest there)

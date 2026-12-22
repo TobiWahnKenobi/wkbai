@@ -64,6 +64,8 @@ struct DiligentPostProcess {
 		// a heatwave's shimmer (0 off to 1), a clock for it (seconds); a rainbow: the world
 		// direction opposite the sun and its strength (0: none)
 		float heatShimmer = 0.0f, clockSeconds = 0.0f;
+		// a lightning strike's light (0 to 1): the bolt not darkened by the fog of war
+		float lightningFlash = 0.0f;
 		float rainbow[4] = { 0, 0, 0, 0 };
 		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
 		// measure the scene's brightness for the eye's adaptation (sceneLuminance)

@@ -127,11 +127,11 @@ struct IRenderer
 
 	// Particles
 	virtual void BeginParticles() {}
-	// (with the alpha blend) light added to what is behind, unfogged: a lightning bolt; off again
-	// after it. Without it (the other renderers), blended as usual
-	virtual void SetAdditiveBlend(bool on) {}
-	// the 3D scene drawn in floating point (the HDR pipeline): colours brighter than white kept
-	virtual bool HdrScene() const { return false; }
+	// A lightning bolt's ribbons: light added to what is behind, unfogged, its falloff worked out
+	// per pixel (PS_Bolt; texture coordinates: u 0 in the middle to 1 at the edge, v 0 the core's
+	// ribbon, 1 the glow's; the colour's alpha its strength), over white in the HDR pipeline.
+	// Until the next BeginParticles
+	virtual void BeginBolt() {}
 	virtual void SetLineTopology() {}
 	virtual void SetTriangleTopology() {}
 

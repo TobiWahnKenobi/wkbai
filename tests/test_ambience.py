@@ -28,6 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get('WKBRE2_EXE', REPO / 'build' / 'wkbai' / 'RelWithDebInfo' / 'wkbai.exe'))
 GAME = os.environ.get('WKB_GAME_DATA', r'C:\Dev\wkb-orig')
+SHADERS = REPO / 'build' / 'test-shadercache'
 LEVEL = '2 Player 4 Peaks.lvl'
 THUNDERSTORM = 4  # EnvWeather
 
@@ -59,8 +60,16 @@ def run(tmp, skirmish, environment_set=(), settings=None, warmup=4000, level=LEV
     (Path(tmp) / 'wkconfig.json').write_text(json.dumps(config, indent=1))
     if not (Path(tmp) / 'redata').exists():
         shutil.copytree(REPO / 'redata', Path(tmp) / 'redata')
+    # The runs share their compiled shaders (the water's alone takes minutes to compile); the game
+    # checks each entry and compiles what is missing or out of date
+    shaders = Path(tmp) / 'user' / 'shadercache'
+    if SHADERS.exists() and not shaders.exists():
+        shutil.copytree(SHADERS, shaders)
     env = dict(os.environ, WKB_TEST_AMBIENCE='1')
-    return subprocess.run([str(EXE)], cwd=tmp, env=env, capture_output=True, text=True, errors='replace', timeout=900).stdout
+    out = subprocess.run([str(EXE)], cwd=tmp, env=env, capture_output=True, text=True, errors='replace', timeout=2400).stdout
+    if shaders.exists():
+        shutil.copytree(shaders, SHADERS, dirs_exist_ok=True)
+    return out
 
 
 def winds(out):
