@@ -188,6 +188,11 @@ void Test_HostileRelay()
 				&& client.refusedReason.rfind("no \xEF\xBF\xBDm", 0) == 0 && client.mapOffer.title.size() == 200 && client.mapOffer.gamePath == "x.wkbai",
 			"a relay's chat line, refusal and map title of a megabyte: " + std::to_string(line.size()) + ", " + std::to_string(client.refusedReason.size())
 				+ " and " + std::to_string(client.mapOffer.title.size()) + " bytes kept");
+		check(client.chatLogged.refused > 2000, "of them " + std::to_string(client.chatLogged.refused) + " not in the log");
+		const int offers = client.mapOffer.serial;
+		relay.send(NetPacket(std::string(1, (char)NETCLIMSG_MAP_OFFER) + mb + z + "t" + z + mb + z + std::string(8, '\0')));
+		client.tick();
+		check(client.mapOffer.serial == offers, "a map offered with a path and hash of a megabyte: left out");
 		// the welcome's line: its game's name, host and map 100 bytes each, the delay one a host can
 		// set; the host's mods: 1000 at most, their names 200 bytes
 		nlohmann::json w;
@@ -236,6 +241,23 @@ void Test_HostileRelay()
 				&& oneLine(reason),
 			"a relay's lines for the screen: what it waits for 1000 bytes at most, a stop's reason 500, UTF-8 on one line (" + std::to_string(waiting.size())
 				+ ", " + std::to_string(reason.size()) + ")");
+		// lines for the screen without end: 300 at once
+		{
+			Server chatty;
+			NetLocalBuffer s1, s2, g1, g2;
+			NetLocalLink toScreen(&s1, &s2), screen(&s2, &s1), toRelay(&g1, &g2), relay(&g2, &g1);
+			chatty.lockstepGuestClients(begin, &toScreen);
+			chatty.lockstepGuestBegin(begin);
+			chatty.lockstepGuestConnect(&toRelay);
+			for (int i = 0; i < 4000; i++)
+				relay.send(NetPacket(Relay::Head(NETCLIMSG_LOCKSTEP, 'X') + "line" + std::string(1, '\0')));
+			chatty.lockstepGuestNetwork();
+			int got = 0;
+			while (screen.available())
+				if (screen.receive().data.find("line") != std::string::npos)
+					got++;
+			check(got >= 300 && got < 1000, "4000 lines for the screen from a relay at once: " + std::to_string(got) + " shown");
+		}
 		// the players' names in the start
 		Server named;
 		begin["peers"] = { 0, 1 };
@@ -576,6 +598,69 @@ void Test_HostileRelay()
 			server.clientLinks.clear();
 		}
 		enet_host_destroy(silent);
+		g_settings = before;
+	}
+
+	// a relay that takes the game, then sends without end: one keep-alive kept for the game to read;
+	// and gone silent when the host leaves: 4 s waited, not 10
+	{
+		const nlohmann::json before = g_settings;
+		ENetAddress at;
+		enet_address_set_host(&at, "127.0.0.1");
+		at.port = 0;
+		ENetHost* flood = enet_host_create(&at, 4, 2, 0, 0);
+		enet_socket_get_address(flood->socket, &at);
+		g_settings["spectatorRelay"] = "127.0.0.1:" + std::to_string(at.port);
+		{
+			Server server;
+			server.lockNet = std::make_unique<Server::LockNet>();
+			server.lockNet->host = true;
+			server.allowSpectators = true;
+			server.spectatorMode = 1;
+			server.relayHostStart();
+			const auto say = [](ENetPeer* peer, const std::string& p) {
+				enet_peer_send(peer, 0, enet_packet_create(p.data(), p.size(), ENET_PACKET_FLAG_RELIABLE));
+			};
+			bool sent = false;
+			const uint64_t from = SDL_GetTicks();
+			while (SDL_GetTicks() - from < 20000 && !(sent && server.relayInfo().spectators == 7)) {
+				ENetEvent event;
+				while (enet_host_service(flood, &event, 0) > 0) {
+					if (event.type != ENET_EVENT_TYPE_RECEIVE)
+						continue;
+					const std::string p((const char*)event.packet->data, event.packet->dataLength);
+					enet_packet_destroy(event.packet);
+					if (p.size() >= 2 && (uint8_t)p[0] == Relay::TO_RELAY && p[1] == 'o')
+						say(event.peer, Relay::Head(Relay::TO_GUEST, 'c') + std::string(Relay::NONCE_BYTES, 'n'));
+					else if (p.size() >= 2 && (uint8_t)p[0] == Relay::TO_RELAY && p[1] == 'g') {
+						say(event.peer, Relay::Head(Relay::TO_GUEST, 'w') + "{\"game\":\"flood\"}");
+						for (uint32_t i = 0; i < 5000; i++) {
+							std::string a = Relay::Head(NETSRVMSG_LOCKSTEP, i % 2 ? 'A' : 'C');
+							Relay::PutU32(a, i);
+							say(event.peer, a);
+						}
+						std::string n = Relay::Head(Relay::TO_GUEST, 'n');
+						Relay::PutU32(n, 7);
+						say(event.peer, n);
+						sent = true;
+					}
+				}
+				server.relayHostTick();
+				SDL_Delay(1);
+			}
+			int kept = 0;
+			uint32_t last = 0;
+			if (!server.lockNet->peers.empty())
+				for (NetLink* l = server.lockNet->peers.back().link; l && l->available(); kept++)
+					last = Relay::GetU32(l->receive().data, 2);
+			check(server.relayInfo().spectators == 7 && kept == 1 && last == 4999,
+				"5000 packets at once from a relay that took the game: " + std::to_string(kept) + " kept for the game, the last keep-alive");
+			const uint64_t leaves = SDL_GetTicks();
+			server.relayHostEnd();
+			const uint64_t took = SDL_GetTicks() - leaves;
+			check(took >= 3000 && took < 6000, "the host leaves a relay that fell silent after " + std::to_string(took) + " ms");
+		}
+		enet_host_destroy(flood);
 		g_settings = before;
 	}
 
