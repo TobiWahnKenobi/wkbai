@@ -13645,6 +13645,8 @@ static uint64_t MapPlayHash(const std::string& level, int steps, uint64_t& terra
 
 // the test LaunchTest started (a test that runs itself again in child processes names it)
 static size_t g_launchedTest = 0;
+// what the program returns after a test: a test that failed sets 1
+int g_testExitCode = 0;
 
 // Every original map imported into a map folder and played headless gives the same game hash as
 // the original: per map (its first level in Save_Games, "mapFolderTest": { "from": n, "count": n,

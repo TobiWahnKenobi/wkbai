@@ -236,5 +236,10 @@ target_include_directories(wkbai
 add_custom_command(TARGET wkbai POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/redata" "$<TARGET_FILE_DIR:wkbai>/redata"
 )
+# The sample mods beside the exe too: test 158 reads samples/JarlsFord there (tools/package.py
+# doesn't ship them)
+add_custom_command(TARGET wkbai POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/samples" "$<TARGET_FILE_DIR:wkbai>/samples"
+)
 
 # TODO: Ajoutez des tests et installez des cibles si nécessaire.
