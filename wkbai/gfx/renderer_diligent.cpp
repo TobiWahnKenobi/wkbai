@@ -35,6 +35,7 @@ bool g_rayTracingBuffers = false;
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <string>
@@ -65,17 +66,78 @@ bool g_rayTracingBuffers = false;
 #include <d3d12.h>
 #include "SwapChainD3D12.h" // (the HDR10 output's colour space)
 #include "QueryD3D12.h" // (QueryReadable: a query's heap slot; needs d3d12.h first)
+#include "RenderDeviceD3D12.h" // (GpuDeviceLost: the device's removed reason)
 #pragma comment(lib, "dxgi.lib")
 #endif
 
 using namespace Diligent;
 
-// A query that may be read: made, and (Direct3D 12) holding a slot in the query heap. A timestamp
-// query whose EndQuery found the heap full keeps no slot and a null query manager, and Diligent's
-// GetData then reads through that null pointer (an access violation, not a false).
+#if D3D12_SUPPORTED
+// The Direct3D 12 device (GpuDeviceLost; null on Vulkan or before the device is made)
+static ID3D12Device* g_d3d12Device = nullptr;
+
+static const char* DeviceRemovedReasonName(HRESULT hr)
+{
+	switch (hr) {
+	case DXGI_ERROR_DEVICE_HUNG: return "the GPU hung (DXGI_ERROR_DEVICE_HUNG)";
+	case DXGI_ERROR_DEVICE_REMOVED: return "the GPU was removed (DXGI_ERROR_DEVICE_REMOVED)";
+	case DXGI_ERROR_DEVICE_RESET: return "the GPU was reset by a bad command (DXGI_ERROR_DEVICE_RESET)";
+	case DXGI_ERROR_DRIVER_INTERNAL_ERROR: return "the driver failed (DXGI_ERROR_DRIVER_INTERNAL_ERROR)";
+	case DXGI_ERROR_INVALID_CALL: return "an invalid call (DXGI_ERROR_INVALID_CALL)";
+	default: return "unknown";
+	}
+}
+#endif
+
+// The GPU device is gone (Direct3D 12: removed, hung or reset; a TDR, a driver update). Then every
+// fence reads as done (UINT64_MAX), so Diligent's query GetData goes on to read the result through
+// Map on its readback buffer; that Map fails and leaves a null pointer, and ReadQueryData's memcpy
+// reads null plus the slot's offset (the crash on 3 Player Fallen City, 2026-12-21: offsets 0x8248 and
+// 0x87d8, the timestamp heap's slots 3913 and 4091 after the 2 KB of occlusion heaps; the pool was
+// not full). Said once, with the reason. Vulkan: no such check (its GetData asks the driver).
+// The test of it: WKB_TEST_REMOVE_DEVICE=<seconds>[,unguarded] removes the Direct3D 12 device that
+// many seconds after a game has loaded (ID3D12Device5::RemoveDevice, as a TDR would); "unguarded"
+// turns GpuDeviceLost off, the way it was before (the crash in ReadQueryData).
+struct DeviceRemovalTest {
+	double seconds = 0.0;
+	bool unguarded = false;
+	DeviceRemovalTest()
+	{
+		if (const char* e = getenv("WKB_TEST_REMOVE_DEVICE")) {
+			seconds = atof(e);
+			unguarded = strstr(e, "unguarded") != nullptr;
+		}
+	}
+};
+static const DeviceRemovalTest g_removalTest;
+
+bool GpuDeviceLost()
+{
+#if D3D12_SUPPORTED
+	static bool lost = false;
+	if (lost)
+		return true;
+	if (!g_d3d12Device || g_removalTest.unguarded)
+		return false;
+	const HRESULT hr = g_d3d12Device->GetDeviceRemovedReason();
+	if (hr == S_OK)
+		return false;
+	lost = true;
+	printf("GPU device lost: %s, 0x%08lX; no GPU reads from here on\n", DeviceRemovedReasonName(hr), (unsigned long)hr);
+	fflush(stdout);
+	return true;
+#else
+	return false;
+#endif
+}
+
+// A query that may be read: made, the device not lost (GpuDeviceLost), and (Direct3D 12) holding a
+// slot in the query heap. A timestamp query whose EndQuery found the heap full keeps no slot and a
+// null query manager, and Diligent's GetData then reads through that null pointer (an access
+// violation, not a false).
 bool QueryReadable(IQuery* q)
 {
-	if (!q)
+	if (!q || GpuDeviceLost())
 		return false;
 #if D3D12_SUPPORTED
 	RefCntAutoPtr<IQueryD3D12> q12(q, IID_QueryD3D12);
@@ -1863,6 +1925,10 @@ struct DiligentRenderer : DiligentGfx
 			ctx.Attach(contexts[0]);
 			if (!device)
 				ferr("Diligent: could not create the Direct3D 12 device.");
+			{
+				RefCntAutoPtr<IRenderDeviceD3D12> d3d(device, IID_RenderDeviceD3D12);
+				g_d3d12Device = d3d ? d3d->GetD3D12Device() : nullptr; // (GpuDeviceLost)
+			}
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
 			// the HDR10 output (RenderSettings::hdrOutput, a restart): only on a screen Windows
 			// runs in HDR ("hdrOutputForce": without, for test runs; the screenshots read the
@@ -2159,8 +2225,46 @@ struct DiligentRenderer : DiligentGfx
 
 	// Frame begin/end
 
+	// The device is lost (GpuDeviceLost): nothing more can be drawn or read back (every Map would
+	// fail), so wkbai says why and closes (a dialog outside test and benchmark runs). No exit
+	// handlers: they would release GPU objects on the dead device.
+	void closeIfDeviceLost()
+	{
+		if (!GpuDeviceLost())
+			return;
+		ShowWarningDialog("GPU device lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+			"If this happens again, try lower graphics settings or update the graphics driver.");
+		puts("wkbai: exiting after the GPU device was lost");
+		fflush(stdout);
+		_Exit(3);
+	}
+
 	void BeginDrawing() override
 	{
+#if D3D12_SUPPORTED
+		if (g_removalTest.seconds > 0 && g_d3d12Device) {
+			// (the clock starts at the first frame after a game's load)
+			static bool sawLoading = false, loaded = false, removed = false;
+			static std::chrono::steady_clock::time_point loadedAt;
+			if (LoadingActive())
+				sawLoading = true;
+			else if (sawLoading && !loaded) {
+				loaded = true;
+				loadedAt = std::chrono::steady_clock::now();
+			}
+			if (loaded && !removed && std::chrono::duration<double>(std::chrono::steady_clock::now() - loadedAt).count() >= g_removalTest.seconds) {
+				removed = true;
+				ID3D12Device5* d5 = nullptr;
+				if (SUCCEEDED(g_d3d12Device->QueryInterface(IID_PPV_ARGS(&d5)))) {
+					printf("WKB_TEST_REMOVE_DEVICE: removing the Direct3D 12 device at frame %llu%s\n", (unsigned long long)frame, g_removalTest.unguarded ? " (unguarded)" : "");
+					fflush(stdout);
+					d5->RemoveDevice();
+					d5->Release();
+				}
+			}
+		}
+#endif
+		closeIfDeviceLost();
 		shadows.rayShadowsOn = shadows.rayReflectionsOn = false; // until the client interface asks for them this frame
 		shadows.modelReflections = 0;
 		shadows.modelRtReflectionsOn = false;
@@ -2206,6 +2310,7 @@ struct DiligentRenderer : DiligentGfx
 		if (hdrOutput)
 			hdrEncode();
 		swapChain->Present(g_renderSettings.vsync ? 1 : 0);
+		closeIfDeviceLost(); // (a hang shows at Present)
 		ShaderCache::OnFrame(); // (a line after each burst of compiling; the pipeline cache saved)
 		frame++;
 	}
