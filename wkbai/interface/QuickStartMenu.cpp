@@ -43,6 +43,9 @@
 #include <cctype>
 #include "../util/StriCompare.h"
 #include "CampaignProfile.h"
+#include "../Campaign.h"
+#include "../Mission.h"
+#include "IntroVideo.h"
 #include "../gameset/gameset.h"
 #include <atomic>
 #include <fstream>
@@ -353,15 +356,68 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 				link->disconnect(false);
 			}
 	}
-	else if (request.action == "campaign_play") {
-		// "<profile>|<province>", before the "slots" and "start" of the province's level
-		const size_t bar = request.arg.find('|');
-		campaignProfile = request.arg.substr(0, bar);
-		campaignProvince = bar == std::string::npos ? std::string() : request.arg.substr(bar + 1);
+	else if (request.action == "campaign_play" || request.action == "campaign_cinematic") {
+		// "<profile>|<province>", before the "slots" and "start" of the province's level;
+		// "campaign_cinematic": "<profile>|<node>|<level>|<mission>", a node's intro or outro
+		// level (step 17.11), played in campaign mode with that mission ("" none)
+		std::vector<std::string> parts;
+		for (size_t at = 0;;) {
+			const size_t bar = request.arg.find('|', at);
+			parts.push_back(request.arg.substr(at, bar == std::string::npos ? std::string::npos : bar - at));
+			if (bar == std::string::npos)
+				break;
+			at = bar + 1;
+		}
+		parts.resize(std::max<size_t>(parts.size(), 4));
+		campaignProfile = parts[0];
+		campaignProvince = parts[1];
+		campaignCinematic = request.action == "campaign_cinematic";
 		CampaignProfile profile;
 		const bool loaded = CampaignProfile::load(campaignProfile, profile);
 		skirmishMenu.campaignProfile = true;
 		skirmishMenu.campaignUserItems = loaded ? profile.items : std::map<std::string, float>();
+		skirmishMenu.campaignFlags = loaded ? profile.flags : std::map<std::string, float>();
+		Missions::Deactivate();
+		// the campaign's node (campaign.json, Campaign.h): its level, and the environment the
+		// campaign gives it (its blocks and the calendar's season; none for Kingmaker)
+		skirmishMenu.campaignLevel.clear();
+		skirmishMenu.campaignEnvironment.clear();
+		nlohmann::json def;
+		if (Campaigns::Load(loaded ? profile.campaign : std::string("Kingmaker"), def)) {
+			if (const nlohmann::json* node = Campaigns::FindNode(def, campaignProvince)) {
+				skirmishMenu.campaignLevel = (*node)["level"].get<std::string>();
+				if (const size_t slash = skirmishMenu.campaignLevel.find_last_of("\\/"); slash != std::string::npos)
+					skirmishMenu.campaignLevel = skirmishMenu.campaignLevel.substr(slash + 1);
+			}
+			int year = profile.year, season = profile.season;
+			if (season < 0 && !Campaigns::StartDate(def, year, season))
+				season = -1;
+			skirmishMenu.campaignEnvironment = Campaigns::NodeEnvironment(def, campaignProvince, season);
+			// the node's mission (mission.json, Mission.h): its script, text and environment; a
+			// cinematic level the step's own mission and level
+			const nlohmann::json* node = Campaigns::FindNode(def, campaignProvince);
+			std::string missionPath = campaignCinematic ? parts[3] : (node ? Campaigns::MissionPath(def, *node) : std::string());
+			if (campaignCinematic && !missionPath.empty() && missionPath.find_first_of("\\/") == std::string::npos)
+				missionPath = "Campaigns\\" + def.value("id", std::string()) + "\\" + missionPath;
+			if (campaignCinematic) {
+				skirmishMenu.campaignLevel = parts[2];
+				if (const size_t slash = skirmishMenu.campaignLevel.find_last_of("\\/"); slash != std::string::npos)
+					skirmishMenu.campaignLevel = skirmishMenu.campaignLevel.substr(slash + 1);
+			}
+			if (!missionPath.empty()) {
+				const std::string problem = activateMission(def, missionPath);
+				if (!problem.empty())
+					printf("Campaign: the mission of %s isn't played: %s\n", campaignProvince.c_str(), problem.c_str());
+				else {
+					const auto& env = Missions::ActiveMission().environment;
+					skirmishMenu.campaignEnvironment.insert(skirmishMenu.campaignEnvironment.end(), env.begin(), env.end());
+				}
+			}
+		}
+	}
+	else if (request.action == "campaign_video") {
+		// a campaign's video (a game path: the game data, a mod), played before the next frame
+		pendingVideo = request.arg;
 	}
 	else if (request.action == "mp_saved_players") {
 		// "<player id>=<H|G<id>|AI>|...", before "start_multiplayer" of a save game
@@ -455,11 +511,23 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 	}
 }
 
+std::string QuickStartMenu::activateMission(const nlohmann::json& campaign, const std::string& missionPath)
+{
+	Missions::Compiled mission;
+	std::string error;
+	if (!Missions::LoadAndCompile(missionPath, mission, &error))
+		return error;
+	Missions::Activate(mission);
+	return "";
+}
+
 void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string& leaveArg)
 {
 	// Kingmaker campaign: a won province goes into the profile, with the USER object's items
-	// (as UPDATE_USER_PROFILE kept them, else as they are now)
-	const bool conquered = leaveAction == "campaign_conquered";
+	// (as UPDATE_USER_PROFILE kept them, else as they are now). A node's cinematic level (step
+	// 17.11) wins nothing: however it ends, the campaign map comes back and goes on.
+	const bool cinematic = campaignCinematic && !campaignProfile.empty() && leaveAction != "restart";
+	const bool conquered = leaveAction == "campaign_conquered" && !cinematic;
 	const std::string profileName = campaignProfile;
 	if (conquered) {
 		CampaignProfile profile;
@@ -470,16 +538,60 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		const bool replay = std::find(profile.conquered.begin(), profile.conquered.end(), campaignProvince) != profile.conquered.end();
 		if (!replay)
 			profile.conquered.push_back(campaignProvince);
-		if (server->userProfileUpdated)
-			profile.items = server->userProfileItems;
-		else if (ServerGameObject* user = replay ? nullptr : server->findUser()) {
-			profile.items.clear();
-			for (const auto& [item, value] : user->items)
-				profile.items[server->gameSet->items.names.getString(item)] = value;
+		// step 17.11: the outcome (CONQUER_LEVEL "<outcome>") and the flags the mission set, then
+		// the outcome's own flags (campaign.json "outcomes"); a node played again changes nothing
+		if (!replay) {
+			if (!server->levelOutcome.empty())
+				profile.outcomes[campaignProvince] = server->levelOutcome;
+			profile.flags = server->campaignFlags;
 		}
-		printf("Campaign: %s conquered %s (%zu provinces): %s\n", campaignProfile.c_str(), campaignProvince.c_str(),
-			profile.conquered.size(), profile.save() ? "saved" : "not saved");
+		// what the campaign carries over (campaign.json "carry.items": all, none or the ones named;
+		// Kingmaker: all) and its calendar moved on
+		nlohmann::json def;
+		const bool hasDef = Campaigns::Load(profile.campaign, def);
+		const nlohmann::json carry = hasDef ? def["carry"]["items"] : nlohmann::json("all");
+		auto carried = [&](const std::map<std::string, float>& items) {
+			if (carry.is_array()) {
+				std::map<std::string, float> kept;
+				// (item names as the game set's: any case)
+				for (const auto& [item, value] : items)
+					if (std::any_of(carry.begin(), carry.end(), [&](const nlohmann::json& c) { return c.is_string() && StrCICompare(c.get<std::string>(), item) == 0; }))
+						kept[item] = value;
+				return kept;
+			}
+			return items;
+		};
+		if (carry == "none") {
+			// (the items stay as the campaign started them)
+		}
+		else if (server->userProfileUpdated)
+			profile.items = carried(server->userProfileItems);
+		else if (ServerGameObject* user = replay ? nullptr : server->findUser()) {
+			std::map<std::string, float> items;
+			for (const auto& [item, value] : user->items)
+				items[server->gameSet->items.names.getString(item)] = value;
+			profile.items = carried(items);
+		}
+		if (hasDef && !replay)
+			if (const nlohmann::json* node = Campaigns::FindNode(def, campaignProvince))
+				if (const nlohmann::json* o = Campaigns::OutcomeOf(*node, server->levelOutcome); o && o->contains("flags"))
+					for (const auto& [flag, value] : (*o)["flags"].items())
+						profile.flags[flag] = value.get<float>();
+		if (hasDef && !replay) {
+			if (profile.season < 0 && !Campaigns::StartDate(def, profile.year, profile.season))
+				profile.season = -1;
+			if (profile.season >= 0)
+				Campaigns::AdvanceDate(def, profile.year, profile.season);
+		}
+		printf("Campaign: %s conquered %s%s (%zu provinces, %zu flags): %s\n", campaignProfile.c_str(), campaignProvince.c_str(),
+			server->levelOutcome.empty() ? "" : (" (" + server->levelOutcome + ")").c_str(), profile.conquered.size(), profile.flags.size(),
+			profile.save() ? "saved" : "not saved");
 	}
+	if (cinematic)
+		printf("Campaign: the cinematic level of %s ended (%s)\n", campaignProvince.c_str(), leaveAction.c_str());
+	// the mission's script and text were for that game (a restart plays it again)
+	if (leaveAction != "restart")
+		Missions::Deactivate();
 	savedPlayers.clear();
 	// this computer's own AI Generals again (a save game's or a host's were for that game)
 	g_gameSetFolderOverrides.erase("Warrior Kings Game Set\\AI Generals");
@@ -488,6 +600,10 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 		campaignProvince.clear();
 		skirmishMenu.campaignProfile = false;
 		skirmishMenu.campaignUserItems.clear();
+		skirmishMenu.campaignLevel.clear();
+		skirmishMenu.campaignEnvironment.clear();
+		skirmishMenu.campaignFlags.clear();
+		campaignCinematic = false;
 	}
 	newSession();
 	hosting = false;
@@ -523,8 +639,10 @@ void QuickStartMenu::afterGame(const std::string& leaveAction, const std::string
 	// a guest who chose to watch through the spectator relay (its places' screen): to the relay
 	else if (leaveAction == "watch_relay")
 		handleRequest({ "watch_relay", leaveArg });
-	// a won province goes back to the campaign map; a lost one to the main menu (WKB.exe 0x76c5ba)
-	else if (conquered)
+	// a won province goes back to the campaign map; a lost one to the main menu (WKB.exe 0x76c5ba);
+	// a cinematic level, however it ended (its script, or the player leaving it: a skip), back to
+	// the campaign map, which goes on with the node
+	else if (conquered || cinematic)
 		if (FrontEnd* fe = FrontEnd::get())
 			fe->open("campaignmap." + profileName);
 }
@@ -565,7 +683,14 @@ void QuickStartMenu::draw()
 	// starts a province of a campaign profile and wins it after that many seconds of play
 	if (static bool started = false; !started && modeChosen == MODE_UNDEFINED) {
 		const nlohmann::json test = g_settings.value("campaignTest", nlohmann::json());
-		if (test.is_object()) {
+		// "viaMap": true plays the node from its campaign map instead (FrontEndUI.lua's
+		// "campaignplay.<profile>|<node>"): its intro steps, then the node, then its outro (step 17.11)
+		if (test.is_object() && test.value("viaMap", false)) {
+			started = true;
+			if (FrontEnd* fe = FrontEnd::get())
+				fe->open("campaignplay." + test.value("profile", std::string()) + "|" + test.value("province", std::string()));
+		}
+		else if (test.is_object()) {
 			started = true;
 			handleRequest({ "slots", "H;c1|A;c2|A;c3|E|E|E|E|E" });
 			handleRequest({ "campaign_play", test.value("profile", std::string()) + "|" + test.value("province", std::string()) });
@@ -595,6 +720,29 @@ void QuickStartMenu::draw()
 
 void QuickStartMenu::launchGame()
 {
+	// a campaign's video (step 17.11): from the game data or a mod, through a file of the user
+	// folder (Media Foundation reads files), played as the intro video is
+	if (!pendingVideo.empty()) {
+		const std::string video = pendingVideo;
+		pendingVideo.clear();
+		char* data = nullptr;
+		int size = 0;
+		if (FileExists(video.c_str()))
+			LoadFile(video.c_str(), &data, &size, 0);
+		if (data) {
+			const std::string ext = video.find_last_of('.') == std::string::npos ? std::string(".wmv") : video.substr(video.find_last_of('.'));
+			const std::filesystem::path file = g_userPath / "cache" / ("campaign video" + ext);
+			std::error_code ec;
+			std::filesystem::create_directories(file.parent_path(), ec);
+			std::ofstream(file, std::ios::binary).write(data, size);
+			free(data);
+			printf("Campaign: the video %s\n", video.c_str());
+			PlayIntroVideo(gfx, file);
+			std::filesystem::remove(file, ec);
+		}
+		else
+			printf("Campaign: the video %s isn't there\n", video.c_str());
+	}
 	if (modeChosen == MODE_UNDEFINED)
 		return;
 	// (a host's map from the last game joined: this computer's own folders again)
@@ -1162,13 +1310,27 @@ void QuickStartMenu::launchGame()
 				cliui.leaveArg = server->bootLevel;
 			}
 			// test runs: "campaignTest": { ..., "conquerAfter": seconds } runs the province's ending
-			// actions through the script chat ("!<action>")
-			if (static bool conquerSent = false; !conquerSent && !campaignProvince.empty() && client->getLevel()) {
-				const float after = g_settings.value("campaignTest", nlohmann::json::object()).value("conquerAfter", 0.0f);
-				if (after > 0.0f && client->timeManager.currentTime > after) {
+			// actions through the script chat ("!<action>"), that many real seconds after the level
+			// is there (the intros' LOCK_TIME holds the game time); "actions": [ lines ] runs those
+			// instead (a mission's flags, CONQUER_LEVEL "<outcome>"). Not in a cinematic level,
+			// which ends by itself.
+			if (static bool conquerSent = false; !conquerSent && !campaignProvince.empty() && !campaignCinematic && client->getLevel()) {
+				const nlohmann::json test = g_settings.value("campaignTest", nlohmann::json::object());
+				const float after = test.value("conquerAfter", 0.0f);
+				static uint64_t levelSince = 0;
+				if (!levelSince)
+					levelSince = SDL_GetTicks();
+				if (after > 0.0f && (SDL_GetTicks() - levelSince) / 1000.0f > after) {
 					conquerSent = true;
-					client->sendMessage("!UPDATE_USER_PROFILE");
-					client->sendMessage("!CONQUER_LEVEL");
+					if (test.contains("actions") && test["actions"].is_array()) {
+						for (const auto& a : test["actions"])
+							if (a.is_string())
+								client->sendMessage("!" + a.get<std::string>());
+					}
+					else {
+						client->sendMessage("!UPDATE_USER_PROFILE");
+						client->sendMessage("!CONQUER_LEVEL");
+					}
 				}
 			}
 			client->tick();

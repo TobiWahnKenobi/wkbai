@@ -18,6 +18,18 @@ float RenderSettings::renderScale() const
 	return scales[std::clamp(upscaling, 0, 4)];
 }
 
+void RenderSettings::resetPicture()
+{
+	const RenderSettings def;
+	exposure = def.exposure; brightness = def.brightness; contrast = def.contrast; saturation = def.saturation;
+	vibrance = def.vibrance; filmicContrast = def.filmicContrast;
+	lookTemperature = def.lookTemperature; lookTint = def.lookTint;
+	lookShadows = def.lookShadows; lookMidtones = def.lookMidtones; lookHighlights = def.lookHighlights;
+	vignette = def.vignette; filmGrain = def.filmGrain;
+	bloomThreshold = def.bloomThreshold; bloomIntensity = def.bloomIntensity;
+	lightShaftStrength = def.lightShaftStrength;
+}
+
 void RenderSettings::load()
 {
 	const RenderSettings def;

@@ -34,6 +34,8 @@
 #include "mesh.h"
 #include "util/StriCompare.h"
 #include "MapFolder.h"
+#include "Campaign.h"
+#include "Mission.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -100,7 +102,7 @@ static LONG WINAPI PrintCrash(EXCEPTION_POINTERS* info)
 		printf("Crash report %s: %s\n", ok ? "written" : "failed", PathToUtf8(dumpPath).c_str());
 		fflush(stdout);
 		const bool scripted = g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")
-			|| g_settings.contains("lobbyTest");
+			|| g_settings.contains("lobbyTest") || g_settings.contains("campaignTest");
 		if (ok && !scripted) {
 			const std::string text = "wkbai has crashed. A crash report was saved to\n\n" + PathToUtf8(dumpPath)
 				+ "\n\nPlease attach it (and wkbai's log) when you report the problem.";
@@ -419,6 +421,18 @@ int main(int argc, char** argv)
 		if (argc >= 2 && std::string(argv[1]) == "--author") {
 			std::vector<std::string> args(argv + 2, argv + argc);
 			return MapFolder::RunCommandLine(args);
+		}
+		// campaigns as data (Campaign.h), headless: "--campaign convert [<id> [<file>]]" writes the
+		// original's .cam (Kingmaker) as campaign.json, "--campaign check <id>", "--campaign list"
+		if (argc >= 2 && std::string(argv[1]) == "--campaign") {
+			std::vector<std::string> args(argv + 2, argv + argc);
+			return Campaigns::RunCommandLine(args);
+		}
+		// missions as data (Mission.h): "--mission compile <mission.json> [<out.cpp>]" writes the
+		// game set script it compiles to, "--mission check <mission.json>"
+		if (argc >= 2 && std::string(argv[1]) == "--mission") {
+			std::vector<std::string> args(argv + 2, argv + argc);
+			return Missions::RunCommandLine(args);
 		}
 		if (g_settings.contains("exportGltf"))
 			ExportGltfModels(g_settings.at("exportGltf"));

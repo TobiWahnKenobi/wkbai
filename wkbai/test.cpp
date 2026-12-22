@@ -16379,6 +16379,52 @@ void Test_Lockstep()
 			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
 		check("another map reported", mapOnly);
 	}
+	// a disk that fails: a recording that can't write a side file isn't started, and one whose
+	// events can't be written ends at its last whole events, which still replay
+	{
+		const std::filesystem::path bad = folder.parent_path() / "wkbai recording fails";
+		std::error_code ec;
+		std::filesystem::remove_all(bad, ec);
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		// (a folder where ai.txt goes: it can't be written, not even in place)
+		std::filesystem::create_directories(bad / "ai.txt" / "in the way", ec);
+		check("no recording when a side file can't be written", !server.startRecording(bad, std::string()) && !server.recording);
+		check("the folder that was there kept", std::filesystem::exists(bad / "ai.txt" / "in the way", ec));
+		std::filesystem::remove_all(bad, ec);
+		check("the second recording started", server.startRecording(bad, std::string()));
+		auto play = [&](int count) {
+			for (int i = 0; i < count; i++) {
+				server.timeManager.pendingMs = server.timeManager.stepMs;
+				if (server.timeManager.step())
+					server.simulate();
+			}
+		};
+		play(600);
+		const uintmax_t whole = server.recording ? server.recording->wholeSize : 0;
+		if (server.recording) {
+			// half an event on the disk, then every write fails (a file open for reading only)
+			fputc('H', server.recording->file);
+			fclose(server.recording->file);
+			server.recording->file = _wfopen((bad / "events.bin").wstring().c_str(), L"rb");
+		}
+		play(300);
+		const uintmax_t left = std::filesystem::file_size(bad / "events.bin", ec);
+		printf("LOCKSTEP a failed write: the recording %s, %llu bytes left of %llu whole\n", server.recording ? "GOES ON" : "ended",
+			(unsigned long long)left, (unsigned long long)whole);
+		check("a failed write ends the recording at its whole events", !server.recording && whole > 0 && left == whole);
+		Server again;
+		again.loadSaveGame(PathToUtf8(bad / "start.sav").c_str());
+		const bool started = again.startReplay(bad);
+		while (started && again.replayEvent()) {}
+		printf("LOCKSTEP the cut recording: %u steps, %u hashes checked\n", started ? again.replay->steps : 0, started ? again.replay->hashesChecked : 0);
+		check("the cut recording replays the same", started && again.replay->steps >= 490 && again.replay->hashesChecked > 0
+			&& again.replay->desyncStep == UINT32_MAX);
+		std::filesystem::remove_all(bad, ec);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }
@@ -17198,10 +17244,18 @@ void Test_SaveAtomic()
 	check("a save onto a folder refused", !a.saveGame(PathToUtf8(dirSave).c_str()) && std::filesystem::is_directory(dirSave) && leftovers() == 0);
 	// the original's format: its line breaks as its text files have them (Windows: CR LF, none alone)
 	{
+		std::string memory, memoryOriginal;
+		const bool inMemory = a.saveGameToMemory(memory);
+		const std::filesystem::path same = folder / "same.sav";
+		const bool onDisk = a.saveGame(PathToUtf8(same).c_str());
+		check("a save in memory (a lockstep join's) the same as on the disk, nothing written",
+			inMemory && onDisk && !memory.empty() && memory == readAll(same) && leftovers() == 0);
 		a.saveOriginalFormat = true;
 		const std::filesystem::path orig = folder / "original.sav";
 		const bool saved = a.saveGame(PathToUtf8(orig).c_str());
+		a.saveGameToMemory(memoryOriginal);
 		a.saveOriginalFormat = false;
+		check("a save in memory wkbai's file whatever the format setting (the original's has side files)", memoryOriginal == memory);
 		const std::string text = readAll(orig);
 		size_t lf = 0, crlf = 0;
 		for (size_t i = 0; i < text.size(); i++)
@@ -17729,6 +17783,8 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_CampaignJson();
+void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
 
@@ -20004,6 +20060,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
 {Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
+{Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
+{Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 };
 
 void LaunchTest()
@@ -20036,6 +20094,8 @@ void LaunchTest()
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
 		{ "ClimateWeather", Test_ClimateWeather },
+		{ "CampaignJson", Test_CampaignJson },
+		{ "MissionJson", Test_MissionJson },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
 		{ "CouldReach", Test_CouldReach },

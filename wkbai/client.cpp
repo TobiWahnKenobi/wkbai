@@ -315,7 +315,7 @@ void Client::tick()
 							+ std::to_string(l.value("players", 0)) + " players)";
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());
-					chatMessages.push_back("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
+					addChat("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
 				}
 				catch (const nlohmann::json::exception& e) {
 					relayWelcomed = true;
@@ -344,7 +344,7 @@ void Client::tick()
 			switch (type) {
 			case NETCLIMSG_TEST: {
 				std::string msg = br.readStringZ();
-				chatMessages.push_back(msg);
+				addChat(msg);
 				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
 				fflush(stdout);
 				break;
@@ -1620,6 +1620,15 @@ void Client::writeHostModFile(const std::string& index, const std::string& path,
 	std::filesystem::create_directories(file.parent_path(), ec);
 	std::ofstream(file, std::ios::binary).write(data.data(), (std::streamsize)data.size());
 	SetFileTimeOf(file, time);
+}
+
+void Client::addChat(std::string line) {
+	if (chatMessages.size() >= MAX_CHAT) {
+		const size_t drop = MAX_CHAT / 2;
+		chatMessages.erase(chatMessages.begin(), chatMessages.begin() + drop);
+		chatTrimmed += drop;
+	}
+	chatMessages.push_back(std::move(line));
 }
 
 void Client::sendRelayHello(const std::string& game, const std::string& name) {

@@ -1,0 +1,67 @@
+{
+	"format": "wkbai mission",
+	"version": 1,
+	"id": "jarls-crown",
+	"name": "The Crown of the Vell",
+	"objectives": [
+		{
+			"id": "wait",
+			"text": "Wait for the elders' word."
+		}
+	],
+	"triggers": [
+		{
+			"id": "merciful",
+			"when": {
+				"all": [
+					{
+						"after": 5
+					},
+					{
+						"flag": "mercy",
+						"==": 1
+					}
+				]
+			},
+			"do": [
+				{
+					"text": "The elders name you lord of the Vell. Hrafn holds your stirrup as you ride to the ford."
+				}
+			]
+		},
+		{
+			"id": "feared",
+			"when": {
+				"all": [
+					{
+						"after": 5
+					},
+					{
+						"flag": "mercy",
+						"==": 0
+					}
+				]
+			},
+			"do": [
+				{
+					"text": "The elders name you lord of the Vell. None of them looks you in the eye."
+				}
+			]
+		},
+		{
+			"id": "crowned",
+			"when": {
+				"after": 30
+			},
+			"do": [
+				{
+					"objective": "wait",
+					"state": "done"
+				},
+				{
+					"win": ""
+				}
+			]
+		}
+	]
+}

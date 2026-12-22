@@ -129,6 +129,9 @@ namespace MapFolder {
 	// latitude, a start by the sun, meanC, weights, the first weather, wind, height, areas, fixed)
 	// is kept for step 17.13. The settings named there, as EnvironmentSettings::apply names them.
 	std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath);
+	// the same for an environment block of map.json's syntax given as it is (a campaign's and its
+	// nodes', Campaign.h); `where` names it in the log
+	std::vector<std::pair<std::string, float>> EnvironmentBlock(const nlohmann::json& block, const std::string& where);
 	// map.json's environment.latitude (degrees north, negative south) set in a map folder, the
 	// rest of map.json as it is (the map editor's Save); false when map.json can't be read or written
 	bool SetLatitude(const std::filesystem::path& folder, float latitudeDeg);

@@ -267,6 +267,11 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// save with saveOriginalFormat (or the setting "saveFormat": "original"), in the original's
 	// format, with the side files
 	bool saveGame(const char* filename);
+	// the same save as wkbai's file (never the original's format: its side files), into `out`, not
+	// on the disk (a lockstep host's snapshot for a joining guest: no wait for the disk while the
+	// game is held)
+	bool saveGameToMemory(std::string& out);
+	bool saveGameTo(const char* filename, std::string* memory); // (the two above)
 	bool saveOriginalFormat = false;
 	// a save game's parts as loadSaveGame applies them: from a wkbai save file's sections, or an
 	// original-format file and its side files (ServerSave.cpp)
@@ -278,6 +283,8 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// the AI Generals' files the game was played with (GameSet::aiGeneralFiles):
 		// "<length> <name>" lines, each followed by the file's text
 		std::string generals;
+		// the mission played (mission.json compiled, Mission.h): Missions::SaveText's JSON
+		std::string mission;
 	};
 	// the generals section's text, and back (name -> text)
 	static std::string GeneralFilesText(const std::map<std::string, std::string>& files);
@@ -311,6 +318,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// The Kingmaker campaign: CONQUER_LEVEL (the province is won, the game ends) and
 	// UPDATE_USER_PROFILE (the USER object's items, kept in the campaign profile)
 	std::atomic<bool> levelConquered = false;
+	// CONQUER_LEVEL "<outcome>" (step 17.11): the outcome the level was won with ("" none), set
+	// before levelConquered
+	std::string levelOutcome;
+	// the campaign's named flags (SET_CAMPAIGN_FLAG, CAMPAIGN_FLAG; step 17.11): the profile's at
+	// the start of a campaign mission (QuickSkirmishMenu::applySettings), changed by the scripts;
+	// saved with the game (its settings, "campaignFlag.<name>=<value>")
+	std::map<std::string, float> campaignFlags;
 	// EXIT_TO_MAIN_MENU and BOOT_LEVEL "<level>" (the game endings, the tutorials' next lesson):
 	// the game ends; bootLevel is set before the flag
 	std::string bootLevel;
@@ -1067,7 +1081,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		bool runPaused = false;
 		uint32_t lastTime = 0;
 		uint32_t steps = 0;
+		// events.bin and its size at the last flush that worked (whole events up to there)
+		std::filesystem::path path;
+		uintmax_t wholeSize = 0;
 		void flushRun();
+		// the events so far on the disk; false when a write failed
+		bool flush();
+		~Recording(); // (the last run written, the file closed)
 	};
 	// Lockstep's check: a hash of the simulation's state, every object by id (its type, position,
 	// orientation, items, indexed items, its current order and that order's state and task) and
