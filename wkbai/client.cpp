@@ -353,7 +353,10 @@ void Client::tick()
 				// megabytes was kept and drawn whole)
 				const std::string msg = HostLine(br.readStringZ(), 500);
 				addChat(msg);
-				printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
+				if (chatLogged.take((uint32_t)SDL_GetTicks()))
+					printf("Client chat: %s\n", msg.c_str()); // (the log: what this screen was told)
+				else if (chatLogged.refused % 10000 == 1)
+					printf("Client chat: more lines at once than the log takes (%llu left out)\n", (unsigned long long)chatLogged.refused);
 				fflush(stdout);
 				break;
 			}
@@ -1537,6 +1540,9 @@ void Client::tick()
 				o.hash = br.readStringZ();
 				const uint32_t low = br.readUint32(), high = br.readUint32();
 				o.bytes = (uint64_t)high << 32 | low;
+				// (a path and a hash as a host's: a changed one's of megabytes were kept, logged and sent back)
+				if (o.gamePath.size() > 1024 || o.hash.size() > 64)
+					break;
 				o.serial = mapOffer.serial + 1;
 				mapOffer = o;
 				break;

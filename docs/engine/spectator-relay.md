@@ -476,6 +476,11 @@ spectator didn't run could send it anything):
   100 bytes each and a delay of `MAX_SPECTATOR_DELAY` at most; 1000 mods of the host
   (`Client::MAX_HOST_MODS`), names 200 bytes; the players' names 100 bytes, in the start and the
   turns.
+- **Packets and lines without end** (`Test_HostileRelay`): the host keeps only the relay's last
+  keep-alive for the game (all were kept, faster than the game reads them) and logs its count of
+  spectators once a second at most; a spectator shows 300 of the relay's lines at once, then 100 a
+  second (`LineRate`), and logs 200, then 20 a second; a map offered with a path past 1024 bytes
+  or a hash past 64 is left out.
 - **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
   and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
   says a failure once, not again at each try (the log has them all).

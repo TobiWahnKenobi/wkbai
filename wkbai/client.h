@@ -13,6 +13,7 @@
 #include <set>
 #include <unordered_set>
 #include "common.h"
+#include "file.h"
 #include "util/vecmat.h"
 #include "NetMaps.h"
 #include "Camera.h"
@@ -118,6 +119,7 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	std::vector<std::string> chatMessages;
 	size_t chatTrimmed = 0;
 	static constexpr size_t MAX_CHAT = 1000;
+	LineRate chatLogged{ 200.0f, 20.0f }; // (the lines the log takes; the chat has them all)
 	void addChat(std::string line);
 	// Multiplayer guests: the lobby as the host shows it (NETCLIMSG_LOBBY_STATE), and its parts so far
 	std::string lobbyState, lobbyStateParts;
