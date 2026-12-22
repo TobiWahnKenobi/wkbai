@@ -172,6 +172,18 @@ void Test_HostileRelay()
 				&& client.chatMessages.back() == "line 2999",
 			"3000 chat lines from a relay: the last " + std::to_string(client.chatMessages.size()) + " kept, " + std::to_string(client.chatTrimmed)
 				+ " let go");
+		// and none longer than a real host's: a line, a refusal, a map's title of a megabyte
+		const std::string mb(1 << 20, 'm');
+		const std::string z(1, '\0');
+		relay.send(NetPacket(std::string(1, (char)NETCLIMSG_TEST) + "a\nb" + mb + z));
+		relay.send(NetPacket(std::string(1, (char)NETCLIMSG_JOIN_REFUSED) + "no\n\xff" + mb + z));
+		relay.send(NetPacket(std::string(1, (char)NETCLIMSG_MAP_OFFER) + "x.wkbai" + z + mb + z + "00" + z + std::string(8, '\0')));
+		client.tick();
+		const std::string& line = client.chatMessages.back();
+		check(line.size() == 500 && line.rfind("a bmm", 0) == 0 && client.refusedReason.size() <= 500
+				&& client.refusedReason.rfind("no \xEF\xBF\xBDm", 0) == 0 && client.mapOffer.title.size() == 200 && client.mapOffer.gamePath == "x.wkbai",
+			"a relay's chat line, refusal and map title of a megabyte: " + std::to_string(line.size()) + ", " + std::to_string(client.refusedReason.size())
+				+ " and " + std::to_string(client.mapOffer.title.size()) + " bytes kept");
 	}
 
 	// lines for the screen from a relay or host: what it waits for ('W') 1000 bytes at most, a
@@ -304,6 +316,13 @@ void Test_HostileRelay()
 		for (const auto& [name, text] : client.hostFiles)
 			kept += text.size();
 		check(kept <= (64u << 20) && client.hostFilesOver, "AI General file parts with no end: " + std::to_string(kept >> 20) + " MB kept (64 at most)");
+		client.hostFilesOver = false;
+		relay.send(NetPacket(filePart(1, std::string(1 << 20, 'n'), 10)));
+		client.tick();
+		size_t longest = 0;
+		for (const auto& [name, text] : client.hostFiles)
+			longest = std::max(longest, name.size());
+		check(longest <= 256 && client.hostFilesOver, "an AI General file with a name of a megabyte left out");
 	}
 
 	// fuzz: packets a relay may send, with fields random, cut short or added to (WKB_FUZZ_SEED,

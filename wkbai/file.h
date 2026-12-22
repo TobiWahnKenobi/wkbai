@@ -134,6 +134,10 @@ std::string DescribeFileSource(const char* fn);
 // str with each byte that begins no whole, shortest, valid UTF-8 character (a cut sequence, an
 // overlong form, a surrogate, past U+10FFFF) as U+FFFD; str itself when it is valid
 std::string Utf8Repaired(const std::string& str);
+// a line a host (or a relay anyone may run) sends the screen: max bytes at most, cut where a
+// character begins, valid UTF-8, control characters as spaces. One of megabytes was measured and
+// drawn every frame
+std::string HostLine(const std::string& text, size_t max);
 // UTF-8 conversions between std::string and paths. In C++20, path::u8string() returns
 // std::u8string and std::filesystem::u8path is deprecated. (Text that isn't UTF-8 made the path
 // throw on Windows: a host mod file's or a map's name from a host or a relay anyone may run
