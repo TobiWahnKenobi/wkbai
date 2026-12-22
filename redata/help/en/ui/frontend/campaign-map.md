@@ -19,12 +19,13 @@ The map of the Kingmaker campaign's 22 provinces, with a panel beside it. Choose
 ## The panel
 
 - **The title:** the campaign's name.
-- **Progress:** how many of the 22 provinces you hold, and the food, materials and gold you carry into the next province.
+- **Progress:** how many of the campaign's provinces you hold (22 in Kingmaker), and the food, materials and gold you carry into the next province.
 - **The province** under the mouse, or the chosen one: its name, whether you have conquered it, how many AI Generals defend it and of which tiers, what you receive if you conquer it, and its story.
+- **The end:** in a branching campaign, once the way you won the last province leads nowhere further, the panel says the campaign has come to its end ([branching campaigns](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
 
 ## Start
 
-Plays the chosen province. You start at the first position, against its AI Generals: the campaign picks them at random from the tiers the province names. Start is grey until you choose a province you can attack. Provinces you hold can be played again, but give no bonus a second time.
+Plays the chosen province. You start at the first position, against its AI Generals: the campaign picks them at random from the tiers the province names. A province with an intro plays it first: a text with OK, a video, or a short cinematic level that wins nothing. After its first win, a province's outro follows the same way. Start is grey until you choose a province you can attack. Provinces you hold can be played again, but give no bonus a second time.
 
 ## Back
 

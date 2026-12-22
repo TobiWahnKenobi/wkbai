@@ -50,3 +50,4 @@ Almost every rule here comes from the game set, the script files of *Warrior Kin
 - [Multiplayer](multiplayer.md): the rules that only apply with other people.
 - [Saves and replays](saves-and-replays.md): what a save keeps and how a recording plays back.
 - [Mods](mods.md): what a mod can change, and what must match in multiplayer.
+- [Making campaigns and missions](campaigns-and-missions.md): campaign.json, branching campaigns, flags and mission.json.

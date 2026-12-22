@@ -1,12 +1,12 @@
 ---
 title: Settings without a menu
-ids: [options/config-file, option/gamePath#gamepath, option/gameVersion#gameversion, help/config-file, option/enhancedGraphics#enhancedgraphics, option/adapterIndex#adapterindex, option/windowWidth#windowwidth-and-windowheight, option/windowHeight#windowwidth-and-windowheight, option/ssaoRadius#ssaoradius-and-ssaostrength, option/ssaoStrength#ssaoradius-and-ssaostrength, option/bloomThreshold#bloomthreshold, option/bloomIntensity#bloomintensity, option/lightShaftStrength#lightshaftstrength, option/fogOfWarBrightness#fogofwarbrightness, option/stainedGlass#stainedglass, option/skyLight#skylight, option/skyMultiScatterFix#skymultiscatterfix, option/modelSpecular#modelspecular, option/terrainOriginalLight#terrainoriginallight, option/chimneySmoke#chimneysmoke, option/drips#drips, option/introVideo#introvideo, option/playerName#playername, option/joinAddress#joinaddress, option/hostPort#hostport, option/hostBind#hostbind, option/modsPath#modspath, option/modAllowList#modallowlist, option/gfxValidation#gfxvalidation, option/madeSwimAnimations#madeswimanimations, option/editorSaveFormat#editorsaveformat, option/hiddenWindow#hiddenwindow, option/windowTitle#windowtitle, option/forest#forest]
+ids: [options/config-file, option/gamePath#gamepath, option/gameVersion#gameversion, help/config-file, option/enhancedGraphics#enhancedgraphics, option/adapterIndex#adapterindex, option/windowWidth#windowwidth-and-windowheight, option/windowHeight#windowwidth-and-windowheight, option/ssaoRadius#ssaoradius, option/fogOfWarBrightness#fogofwarbrightness, option/stainedGlass#stainedglass, option/skyLight#skylight, option/skyMultiScatterFix#skymultiscatterfix, option/modelSpecular#modelspecular, option/terrainOriginalLight#terrainoriginallight, option/chimneySmoke#chimneysmoke, option/drips#drips, option/introVideo#introvideo, option/playerName#playername, option/joinAddress#joinaddress, option/hostPort#hostport, option/hostBind#hostbind, option/modsPath#modspath, option/modAllowList#modallowlist, option/gfxValidation#gfxvalidation, option/madeSwimAnimations#madeswimanimations, option/editorSaveFormat#editorsaveformat, option/hiddenWindow#hiddenwindow, option/windowTitle#windowtitle, option/forest#forest]
 order: 90
 ---
 
 # Settings without a menu
 
-All settings are kept in one file, `wkconfig.json` in wkbai's folder ([files and folders](../files.md#wkbais-folder)), which wkbai reads at start and writes when you press OK in the Options. A few settings have no place in the menus: they are for unusual setups, or are kept by the menus themselves. You can change them in the file with a text editor while wkbai is closed. A setting left out of the file has its default.
+All settings are kept in one file, `wkconfig.json` in wkbai's folder ([files and folders](../files.md#wkbais-folder)), which wkbai reads at start and writes when you press OK in the Options. It is written whole or not at all, so a crash or a power cut while it is written keeps the settings as they were. A few settings have no place in the menus: they are for unusual setups, or are kept by the menus themselves. You can change them in the file with a text editor while wkbai is closed. A setting left out of the file has its default.
 
 The file is JSON: names in quotes, then a colon and the value, separated by commas, for example `"introVideo": false,`.
 
@@ -34,21 +34,9 @@ Which graphics card to use when the computer has more than one, by its number (0
 
 The window's size in Windowed [display mode](system.md#display-mode), in pixels. Default 1280 x 720.
 
-## ssaoRadius and ssaoStrength
+## ssaoRadius
 
-The [ambient occlusion](graphics/shadows-light.md#ambient-occlusion)'s reach, in units (default 2.5), and its strength from 0 to 1 (default 0.7).
-
-## bloomThreshold
-
-How bright a part of the picture must be to [bloom](graphics/effects.md#bloom): default 0.72. Lower values make more of the picture glow.
-
-## bloomIntensity
-
-How strongly it glows: default 0.35.
-
-## lightShaftStrength
-
-How bright the light shafts between cloud shadows are (with [Clouds](graphics/sky-weather.md#clouds) at Light shafts or Volumetric): 0 to 4, default 1.
+How far the [ambient occlusion](graphics/shadows-light.md#ambient-occlusion) reaches, in units: default 2.5. Its strength is in the Options ([Ambient occlusion strength](graphics/shadows-light.md#ambient-occlusion-strength)).
 
 ## fogOfWarBrightness
 
