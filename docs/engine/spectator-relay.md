@@ -170,7 +170,10 @@ another `"you"`, starts the spectators over.
 
 - **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
   for it (it is `ready` from the first); it has no fingerprint to compare; `lockstepWaitCheck`
-  never names it. A relay that stalls or dies costs the players nothing.
+  never names it. A relay that stalls or dies costs the players nothing. Its name is looked up on a
+  thread of its own (`RelayHost::Lookup`), and a connection left is let go in the background
+  (`RelayHost::Leaving`, 1 s for the relay's word): both held the game's own thread, the lookup as
+  long as a name server took and the leaving up to 1 s, at each new try.
 - **It takes nothing from it into a turn.** `lockstepHostNetwork` reads only the relay's
   keep-alive (`'A'`, the turns it has); every other packet of it, a `'C'` above all, is dropped
   unread. Even if one got through, the relay's place is a spectator's and `acceptsMessage`
@@ -204,7 +207,7 @@ goes from spectator to relay to spectators, all of them behind by the same delay
   still in the queue at once, each packet after a `'Q'` with the milliseconds it has left, and the
   relay holds each one that long. The spectators see the end of the game too. The relay sees the
   last minutes early, but the game is over by then. The host waits up to 10 s for the relay to
-  take it all.
+  take it all, or 4 s once the relay confirms nothing.
 - If the host's program ends without that (a crash), the spectators lose the last `delay`
   seconds and see "the game's host left".
 - Spectators' pace: they keep a buffer of turns as guests do (`bufferTarget`); a spectator who
@@ -469,6 +472,8 @@ spectator didn't run could send it anything):
   may send with fields random, cut short or added to, to the client before the start, and 4000
   turns, stops and the relay's hashes to the game's guest; no end of the program, no file outside
   HostMods. (It found the path above on its second seed.)
+- **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
+  and falls silent, and a name that isn't found; no tick of the host takes 400 ms.
 - **The host, refused by the relay after it took the game** (the game grown past `maxGameMB`),
   takes the relay's peer out of the game and the listing no longer sends spectators there: the
   peer stayed, holding every turn for the rest of the game. A connection lost stops holding

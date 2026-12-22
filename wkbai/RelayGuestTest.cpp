@@ -7,11 +7,17 @@
 // Needs no game data (tests/test_builtin.py). Prints "HOSTILERELAY <what>: ok|FAILED", then
 // "HOSTILERELAY PASSED|FAILED".
 
+#ifndef NOMINMAX
+#define NOMINMAX // (enet.h brings windows.h)
+#endif
 #include "server.h"
 #include "client.h"
 #include "network.h"
 #include "file.h"
 #include "RelayProtocol.h"
+#include "settings.h"
+#include <enet/enet.h>
+#include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <cstdio>
@@ -459,6 +465,64 @@ void Test_HostileRelay()
 		}
 		server.lockstepGuestNetwork();
 		check(true, "fuzz (seed " + std::to_string(seed) + "), the game's guest: read to the end");
+	}
+
+	// the host's side: a relay that takes the connection, refuses the game for now and falls
+	// silent, and one whose name isn't found: no tick of the players' game waits for either (the
+	// first held it 1 s each time, the second as long as the name server took)
+	enet_initialize();
+	for (const bool named : { false, true }) {
+		const nlohmann::json before = g_settings;
+		ENetAddress at;
+		enet_address_set_host(&at, "127.0.0.1");
+		at.port = 0;
+		ENetHost* silent = enet_host_create(&at, 4, 2, 0, 0);
+		enet_socket_get_address(silent->socket, &at);
+		g_settings["spectatorRelay"] = named ? std::string("relay.invalid") : "127.0.0.1:" + std::to_string(at.port);
+		{
+			Server server;
+			server.lockNet = std::make_unique<Server::LockNet>();
+			server.lockNet->host = true;
+			server.allowSpectators = true;
+			server.spectatorMode = 1;
+			uint64_t longest = 0;
+			const auto timed = [&](auto&& f) {
+				const uint64_t from = SDL_GetTicks();
+				f();
+				longest = std::max(longest, SDL_GetTicks() - from);
+			};
+			timed([&]() { server.relayHostStart(); });
+			const std::string wanted = named ? "relay.invalid" : "refused the game for now: full; trying again in 5 s";
+			bool refused = false, said = false;
+			const uint64_t from = SDL_GetTicks();
+			uint64_t saidAt = 0;
+			// (1.5 s more once it's said: the connection left, let go)
+			while (SDL_GetTicks() - from < 30000 && (!said || SDL_GetTicks() - saidAt < 1500)) {
+				ENetEvent event;
+				while (!refused && enet_host_service(silent, &event, 0) > 0)
+					if (event.type == ENET_EVENT_TYPE_RECEIVE) {
+						enet_packet_destroy(event.packet);
+						std::string no = Relay::Head(Relay::TO_GUEST, 'r') + "full" + std::string(1, '\0');
+						Relay::PutU32(no, 5);
+						enet_peer_send(event.peer, 0, enet_packet_create(no.data(), no.size(), ENET_PACKET_FLAG_RELIABLE));
+						enet_host_flush(silent);
+						refused = true;
+						break;
+					}
+				timed([&]() { server.relayHostTick(); });
+				const std::string status = server.relayInfo().status;
+				if (!said && status.find(wanted) != std::string::npos && status.find("trying again") != std::string::npos) {
+					said = true;
+					saidAt = SDL_GetTicks();
+				}
+				SDL_Delay(5);
+			}
+			timed([&]() { server.relayHostEnd(); });
+			check(said && longest < 400, std::string(named ? "a relay's name that isn't found" : "a relay that refuses the host and falls silent")
+				+ ": the host's game waits " + std::to_string(longest) + " ms at most");
+		}
+		enet_host_destroy(silent);
+		g_settings = before;
 	}
 
 	printf("HOSTILERELAY %s\n", failures ? "FAILED" : "PASSED");
