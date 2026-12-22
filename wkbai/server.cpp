@@ -12,6 +12,7 @@
 #include "server.h"
 #include "RelayProtocol.h"
 #include "MapFolder.h"
+#include "Mission.h"
 #include "Naval.h"
 #include "util/util.h"
 #include "util/LoadingProgress.h"
@@ -131,6 +132,14 @@ void Server::loadSaveGame(const char * filename)
 	// the AI Generals the game was saved with (its generals section): the game set takes them
 	// instead of this computer's folder, until the game ends (QuickStartMenu::afterGame); the
 	// client's game set the same
+	// the mission the game was saved in (its mission section, Mission.h): its script and text again
+	// (a level of a campaign's node has none: the node's mission is given before loading)
+	if (!parts.mission.empty())
+		Missions::ActivateSaveText(parts.mission);
+	// the campaign's flags and the outcome: none, unless the save says so or the campaign gives
+	// them (QuickSkirmishMenu::applySettings)
+	campaignFlags.clear();
+	levelOutcome.clear();
 	if (!parts.generals.empty()) {
 		auto& folder = g_gameSetFolderOverrides["Warrior Kings Game Set\\AI Generals"];
 		folder.clear();
@@ -989,6 +998,30 @@ void Server::Recording::flushRun()
 	runCount = 0;
 }
 
+bool Server::Recording::flush()
+{
+	if (fflush(file) != 0 || ferror(file))
+		return false;
+	if (const long at = ftell(file); at > 0)
+		wholeSize = (uintmax_t)at;
+	return true;
+}
+
+Server::Recording::~Recording()
+{
+	if (!file)
+		return;
+	flushRun();
+	const bool failed = ferror(file) != 0;
+	if (fclose(file) == 0 && !failed)
+		return;
+	// a full disk: the events up to the last flush that worked (a write lost and later ones kept
+	// would leave a gap, which a replay reads as other events)
+	std::error_code ec;
+	std::filesystem::resize_file(path, wholeSize, ec);
+	printf("Can't write %s: the recording ends at its last %llu whole bytes\n", PathToUtf8(path).c_str(), (unsigned long long)wholeSize);
+}
+
 uint64_t Server::stateHash()
 {
 	// WKB_STATE_DUMP=<file>: each object's hashed state appended as text (to find what differs)
@@ -1179,6 +1212,12 @@ std::string Server::aiSettingsText() const
 	text += "aiWeather=" + std::to_string(aiWeather) + "\n";
 	text += "aiTakeOver=" + std::to_string((int)aiTakeOver) + "\n";
 	text += "modPolicy=" + std::to_string(modPolicy) + "\n";
+	// the campaign's named flags (step 17.11): "campaignFlag.<name>=<value>", only when there are any
+	for (const auto& [name, value] : campaignFlags) {
+		char buf[48];
+		snprintf(buf, sizeof(buf), "%.9g", value);
+		text += "campaignFlag." + name + "=" + buf + "\n";
+	}
 	text += "buildPolicy=" + std::to_string(buildPolicy) + "\n";
 	text += "allowAgents=" + std::to_string((int)allowAgents) + "\n";
 	text += "allowSpectators=" + std::to_string((int)allowSpectators) + "\n";
@@ -1305,6 +1344,10 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		}
 		if (scriptsOnly)
 			continue;
+		if (name.rfind("campaignFlag.", 0) == 0) {
+			campaignFlags[name.substr(13)] = v;
+			continue;
+		}
 		if (name.rfind("chatPersonality.", 0) == 0) {
 			chatPersonalities[(uint32_t)strtoul(name.c_str() + 16, nullptr, 10)] = line.substr(eq + 1);
 			continue;
@@ -1450,10 +1493,17 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 
 bool Server::startRecording(const std::filesystem::path& folder, const std::string& setupJson)
 {
+	stopRecording();
 	std::error_code ec;
-	std::filesystem::create_directories(folder, ec);
-	if (!saveGame(PathToUtf8(folder / "start.sav").c_str()))
+	const bool newFolder = std::filesystem::create_directories(folder, ec);
+	// (no half recording left in the list of them)
+	auto refuse = [&]() {
+		if (newFolder)
+			std::filesystem::remove_all(folder, ec);
 		return false;
+	};
+	if (!saveGame(PathToUtf8(folder / "start.sav").c_str()))
+		return refuse();
 	// The files the replay sets its game up from, each written whole or the recording not started
 	// (a full disk: no recording, not one whose replay goes its own way from a cut-off ai.txt).
 	auto writeWhole = [&](const std::filesystem::path& path, const std::string& text) {
@@ -1466,15 +1516,18 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 	// saved, the clock to the millisecond: a lockstep guest who joined the running game records
 	// from the game as the host's snapshot gave it)
 	if (!writeWhole(folder / "start.json", nlohmann::json{ { "exact", true }, { "psTime", timeManager.psCurrentTime } }.dump()))
-		return false;
+		return refuse();
 	if (!setupJson.empty() && !writeWhole(folder / "setup.json", setupJson))
-		return false;
+		return refuse();
 	if (!writeWhole(folder / "ai.txt", aiSettingsText()))
-		return false;
+		return refuse();
 	// a host's map this computer plays its copy of (NetMaps.h): the replay uses it again
-	NetMaps::WriteInUse(folder);
+	if (!NetMaps::WriteInUse(folder)) {
+		printf("Can't write %s\n", PathToUtf8(folder / "netmaps.txt").c_str());
+		return refuse();
+	}
 	if (!writeWhole(folder / "fingerprint.txt", simFingerprint()))
-		return false;
+		return refuse();
 	// the Lua AIs as they are now, so that the replay plays them though they change later
 	for (const auto& [id, name] : aiScripts) {
 		const std::string path = LuaAIPath(name);
@@ -1489,13 +1542,14 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 		free(text);
 		std::filesystem::create_directories(folder / "LuaAI", ec);
 		if (!writeWhole(folder / "LuaAI" / PathFromUtf8(name + ".lua"), script))
-			return false;
+			return refuse();
 	}
 	FILE* f = _wfopen((folder / "events.bin").wstring().c_str(), L"wb");
 	if (!f)
-		return false;
+		return refuse();
 	recording = std::make_unique<Recording>();
 	recording->file = f;
+	recording->path = folder / "events.bin";
 	recording->lastTime = timeManager.psCurrentTime;
 	// the header: "WKBREC1", which client controls which player
 	fwrite("WKBREC1", 1, 7, f);
@@ -1517,17 +1571,16 @@ bool Server::startRecording(const std::filesystem::path& folder, const std::stri
 			fwrite(&length, 2, 1, f);
 			fwrite(msg, 1, 2, f);
 		}
-	fflush(f);
+	if (!recording->flush()) {
+		recording.reset();
+		return refuse();
+	}
 	printf("Recording the game to %s\n", PathToUtf8(folder).c_str());
 	return true;
 }
 
 void Server::stopRecording()
 {
-	if (!recording || !recording->file)
-		return;
-	recording->flushRun();
-	fclose(recording->file);
 	recording.reset();
 }
 
@@ -3993,6 +4046,8 @@ void Server::startLevel()
 		}
 		};
 	walk(getLevel(), walk);
+	// a mission (mission.json compiled, Mission.h): its players' aliases, then its start sequence
+	Missions::StartLevel(*this);
 }
 
 ServerGameObject* Server::findUser()
@@ -4892,6 +4947,9 @@ void Server::simulate()
 	// removed, which a lockstep guest's had freed: the hashes differed at step 0)
 	freeDeletedObjects();
 	g_simPhase = "sequences";
+	// a write that failed (a full disk) ends the recording, the game goes on
+	if (recording && recording->file && ferror(recording->file))
+		stopRecording();
 	if (recording && recording->file) {
 		// the state as this step starts, every stateHashEvery steps (a replay checks it at the
 		// same place: after the events before this step)
@@ -4904,8 +4962,9 @@ void Server::simulate()
 		}
 		// on the disk every 5 s of the game: a game that ends without stopping the recording (the
 		// program killed, a crash) keeps all but its last seconds (the events end at a whole one)
+		// (a failed one ends the recording at the next step)
 		if (recording->steps % 250 == 0)
-			fflush(recording->file);
+			recording->flush();
 		recording->steps++;
 		const uint32_t ms = timeManager.psCurrentTime - recording->lastTime;
 		recording->lastTime = timeManager.psCurrentTime;
@@ -5619,6 +5678,11 @@ void Server::applyClientMessage(int clientIndex, const std::string& data)
 		return;
 	// the messages that change the game are recorded (not the joining, the lobby, the
 	// loading stages)
+	// (a message longer than the recording's 16-bit length: the recording ends before it)
+	if (recording && recording->file && !IsLocalMessage(type) && data.size() > UINT16_MAX) {
+		printf("The recording ends: a message of %zu bytes\n", data.size());
+		stopRecording();
+	}
 	if (recording && recording->file && !IsLocalMessage(type)) {
 		recording->flushRun();
 		fputc('M', recording->file);

@@ -1,0 +1,7 @@
+{
+	"name": "Jarl's Ford (sample campaign)",
+	"description": "A small branching campaign: wkbai's sample of campaign.json version 2 and mission.json (step 17.11). Three missions on the original's 4 Peaks map, text and cinematic intros, a choice that decides the branch, a flag carried to the last mission.",
+	"wkbai": 3,
+	"id": "jarls-ford",
+	"version": "1"
+}

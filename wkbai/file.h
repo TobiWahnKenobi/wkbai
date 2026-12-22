@@ -72,6 +72,8 @@ struct ModInfo {
 	std::string modId, version;
 	std::vector<std::string> dependencies; // mod.json "requires"
 	int apiVersion = 0;
+	// the campaigns it brings (mod format 3: Campaigns\<id>\campaign.json, Campaign.h), by id
+	std::vector<std::string> campaigns;
 	// Why it may not work, "" if nothing: a needed mod missing or disabled, a newer mod format
 	std::string problem;
 	// Its files that change the game's logic (IsLogicFile: game set scripts, levels, maps, save
@@ -115,8 +117,11 @@ std::filesystem::file_time_type SystemToFileTime(std::chrono::system_clock::time
 
 // The mod format this build supports (mod.json "wkbai"; "wkbre2" before the rename): 1 = folders and archives overriding any
 // game file, mod.json, Lua\FrontEnd\*.lua and Lua\InGame\*.lua extending the UI scripts;
-// 2 = also .png/.dds/.ktx2 replacing a .tga/.pcx texture of any size (Bitmap::replacementFile)
-constexpr int MOD_API_VERSION = 2;
+// 2 = also .png/.dds/.ktx2 replacing a .tga/.pcx texture of any size (Bitmap::replacementFile);
+// 3 = also campaigns (Campaigns\<id>\campaign.json, Campaign.h) listed on the Campaign screen, and
+// text added by key (Languages\Add\*.txt merged over Languages\Language.txt, Language.h). A mod of
+// format 1 or 2 loads as before; one of a newer format than this is marked (ModInfo::problem).
+constexpr int MOD_API_VERSION = 3;
 
 // Mounts data.bcp and the enabled mods according to wkconfig.json ("disabledMods", "modLoadOrder", "modsPath").
 // Without "modLoadOrder" files resolve like the original game: data.bcp and all mods form one group
@@ -134,6 +139,10 @@ std::string DescribeFileSource(const char* fn);
 // str with each byte that begins no whole, shortest, valid UTF-8 character (a cut sequence, an
 // overlong form, a surrogate, past U+10FFFF) as U+FFFD; str itself when it is valid
 std::string Utf8Repaired(const std::string& str);
+// a line a host (or a relay anyone may run) sends the screen: max bytes at most, cut where a
+// character begins, valid UTF-8, control characters as spaces. One of megabytes was measured and
+// drawn every frame
+std::string HostLine(const std::string& text, size_t max);
 // UTF-8 conversions between std::string and paths. In C++20, path::u8string() returns
 // std::u8string and std::filesystem::u8path is deprecated. (Text that isn't UTF-8 made the path
 // throw on Windows: a host mod file's or a map's name from a host or a relay anyone may run

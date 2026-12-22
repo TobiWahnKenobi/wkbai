@@ -449,6 +449,11 @@ private:
 	// how many of charredOrder came with a saved game (sent as burned before, not burning now)
 	size_t charredOld = 0;
 	void sendCharred(Server& server, NetLink* only);
+	// the shelters' sleepers (NETCLIMSG_SHELTERED), when they changed since the last sent (only:
+	// all of them to that client)
+	void sendSheltered(Server& server, NetLink* only);
+	std::map<uint32_t, uint16_t> shelteredSent;
+	uint8_t shelteredWhySent = 0;
 	// the burning and snowed-on buildings (by id; saved, "roof" lines): the strength their fire
 	// had at most while the weather was on it (0: not burning), the share of the snow cover a fire
 	// melted off the roof, the share left this update (not saved: the next update's)

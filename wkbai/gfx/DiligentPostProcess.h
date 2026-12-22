@@ -54,6 +54,7 @@ struct DiligentPostProcess {
 		bool lightShafts = false;
 		Diligent::IBuffer* cloudBuffer = nullptr;
 		Diligent::ITextureView* cloudNoise = nullptr;
+		Diligent::ITextureView* cloudCoverMap = nullptr;
 		// the ambient occlusion already made by lightingAo (the depth pre-pass) and applied by the
 		// scene's shaders to their ambient light: not again in the composite
 		bool aoInShading = false;

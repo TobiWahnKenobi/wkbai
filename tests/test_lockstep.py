@@ -164,12 +164,13 @@ class LockstepTest(unittest.TestCase):
         self.assertTrue(ok, 'the guest did not come back' + tail)
         self.assertIn('held the game back too long', h, tail)
         self.assertIn('Lobby test: Join again', g, tail)
-        self.assertRegex(h, r'LOCKSTEP host: guest 2 is ready', tail)
         at = int(re.findall(r'caught up at step (\d+)', g)[-1])
         ok = tm.wait_for(lambda: any(int(s) >= at + 1000 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
                          or 'LOCKSTEP STOP' in host.text(), 240)
         h = host.text()
         self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game did not go on\n--- host\n' + h[-4000:])
+        # (read now: the guest logs that it caught up before the host hears of it)
+        self.assertIn('LOCKSTEP host: guest 2 is ready', h)
         print('\n  dropped, joined again and caught up at step %d' % at)
 
     def test_host_leaves(self):

@@ -18,7 +18,7 @@ The mod manager lists every mod wkbai found and lets you switch each one on or o
 
 ## The list of mods
 
-One row per mod, with its name and version, and under it its description (or what kind of mod it is). A mod that is on but has a problem shows the problem in red under its name instead. With more mods than fit, the mouse wheel scrolls the list.
+One row per mod, with its name and version, and under it its description (or what kind of mod it is) and the campaigns it brings. A mod that is on but has a problem shows the problem in red under its name instead. With more mods than fit, the mouse wheel scrolls the list.
 
 ## On and off
 

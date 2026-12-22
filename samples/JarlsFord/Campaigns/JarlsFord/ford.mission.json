@@ -1,0 +1,129 @@
+{
+	"format": "wkbai mission",
+	"version": 1,
+	"id": "jarls-ford",
+	"name": "The Ford",
+	"objectives": [
+		{
+			"id": "reach",
+			"text": "Bring your men to the ford.",
+			"marker": [
+				394.3,
+				319.8
+			]
+		},
+		{
+			"id": "decide",
+			"text": "Decide the jarl's fate.",
+			"state": "hide"
+		}
+	],
+	"cameras": {
+		"over": {
+			"keys": [
+				{
+					"at": [
+						554.6,
+						70,
+						82.5
+					],
+					"look": [
+						394.3,
+						0,
+						319.8
+					],
+					"time": 0
+				},
+				{
+					"at": [
+						474.5,
+						55,
+						201.2
+					],
+					"look": [
+						394.3,
+						0,
+						319.8
+					],
+					"time": 5
+				}
+			],
+			"loop": false
+		}
+	},
+	"intro": {
+		"camera": "over",
+		"pages": [
+			"Hrafn's warband holds the ford. Your scouts count fewer spears than his songs claim.",
+			"Bring your men to the ford. What happens to the jarl then is yours to decide."
+		]
+	},
+	"triggers": [
+		{
+			"id": "at the ford",
+			"when": {
+				"near": {
+					"player": 1,
+					"at": [
+						394.3,
+						319.8
+					],
+					"radius": 40
+				}
+			},
+			"do": [
+				{
+					"objective": "reach",
+					"state": "done"
+				},
+				{
+					"objective": "decide"
+				},
+				{
+					"text": "Hrafn throws down his sword at the water's edge. His hall is behind him.",
+					"buttons": [
+						{
+							"text": "Spare the jarl",
+							"do": [
+								{
+									"objective": "decide",
+									"state": "done"
+								},
+								{
+									"win": "spared"
+								}
+							]
+						},
+						{
+							"text": "Burn the hall",
+							"do": [
+								{
+									"objective": "decide",
+									"state": "done"
+								},
+								{
+									"flag": "burned",
+									"set": 1
+								},
+								{
+									"win": "razed"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "hurry",
+			"when": {
+				"after": 300
+			},
+			"do": [
+				{
+					"text": "The river is falling. If you are going to cross, cross now."
+				}
+			]
+		}
+	]
+}

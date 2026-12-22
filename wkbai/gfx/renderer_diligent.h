@@ -184,6 +184,7 @@ struct DiligentGfx : IRenderer
 		// Dynamic clouds and the sky light (DiligentClouds; RenderSettings::dynamicClouds, skyGI):
 		// the cloud noise, the cloud constant buffer (cbuffer CloudBuffer), this frame's mode
 		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudNoise;
+		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudCoverMap; // 9 km of cover by kind of cloud, and the tops
 		// the volumetric clouds' 3D noise (DiligentClouds): the shape and the erosion's detail
 		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudShape, cloudDetail;
 		Diligent::RefCntAutoPtr<Diligent::IBuffer> cloudBuffer;

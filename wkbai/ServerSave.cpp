@@ -21,6 +21,7 @@
 #include "AIController.h"
 #include "Naval.h"
 #include "gameset/gameset.h"
+#include "Mission.h"
 #include "gameset/OrderBlueprint.h"
 #include "gameset/WorkOrder.h"
 #include "file.h"
@@ -889,6 +890,10 @@ bool Server::saveGameTo(const char* filename, std::string* memory)
 	// goes on with them when loaded, whatever this computer's folder has by then
 	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
 		file.add("generals", 1, GeneralFilesText(gameSet->aiGeneralFiles));
+	// the mission's script and text (mission.json compiled, Mission.h): the game goes on with them
+	// when loaded (a saved campaign mission, a recording's start)
+	if (!savingLevel && Missions::Active())
+		file.add("mission", 1, Missions::SaveText());
 	if (memory) {
 		*memory = file.write();
 		return true;
@@ -962,7 +967,7 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
 		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators },
 		{ "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
-		{ "generals", &parts.generals }, { "indexed", &parts.indexed } };
+		{ "generals", &parts.generals }, { "indexed", &parts.indexed }, { "mission", &parts.mission } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)
