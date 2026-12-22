@@ -533,7 +533,7 @@ void Server::lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink)
 	const auto watching = begin.value("spectators", nlohmann::json::array());
 	for (size_t i = 0; i < clientLinks.size(); i++) {
 		if (i < names.size())
-			clientInfos[i].name = names[i].get<std::string>();
+			clientInfos[i].name = HostLine(names[i].get<std::string>(), 100); // (a relay's of a megabyte, drawn every frame)
 		if (i < watching.size())
 			clientInfos[i].spectator = watching[i].get<bool>();
 		const uint32_t id = i < players.size() ? players[i].get<uint32_t>() : 0u;
@@ -1131,7 +1131,7 @@ void Server::lockstepPlayTurn()
 		else if (control == 'N') {
 			const uint8_t index = r.u8();
 			if (index < clientInfos.size() && m.data.size() >= 2)
-				clientInfos[index].name = m.data.substr(2);
+				clientInfos[index].name = HostLine(m.data.substr(2), 100);
 		}
 	}
 	freeDeletedObjects();

@@ -284,6 +284,11 @@ void Client::tick()
 					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
 					session["customOrder"] = list.is_object() && list.value("customOrder", false);
 					for (const auto& m : list.is_object() ? list.value("list", nlohmann::json::array()) : nlohmann::json::array()) {
+						// (each a folder looked through when they are mounted: a relay naming a million)
+						if (mods.size() >= MAX_HOST_MODS) {
+							printf("Client: the host's logic mods past %zu left out\n", MAX_HOST_MODS);
+							break;
+						}
 						std::string local;
 						for (const auto& o : own.is_object() ? own.value("mods", nlohmann::json::array()) : nlohmann::json::array())
 							if (o.value("files", 0) > 0 && o.value("logic", std::string()) == m.value("logic", std::string("-")))
@@ -291,7 +296,7 @@ void Client::tick()
 						if (!local.empty())
 							mods.push_back({ { "local", local } });
 						else {
-							mods.push_back({ { "sent", m.value("index", 0) }, { "name", m.value("name", std::string("host mod")) } });
+							mods.push_back({ { "sent", m.value("index", 0) }, { "name", HostLine(m.value("name", std::string("host mod")), 200) } });
 							wanted.push_back(m.value("index", 0));
 						}
 					}
@@ -318,13 +323,14 @@ void Client::tick()
 				else if (kind == 'w') try {
 					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
 					relayWelcomed = true;
-					relayDelay = w.is_object() ? w.value("delay", 0u) : 0u;
+					relayDelay = w.is_object() ? std::min(w.value("delay", 0u), (uint32_t)Server::MAX_SPECTATOR_DELAY) : 0u;
 					printf("Client: watching %s through the spectator relay, %u s late\n", relayGame.c_str(), relayDelay);
 					// the game as its host lists it now
 					const nlohmann::json l = w.is_object() ? w.value("listing", nlohmann::json::object()) : nlohmann::json::object();
 					std::string what;
 					if (l.is_object() && l.value("name", std::string()).size())
-						what = " " + l.value("name", std::string()) + " (" + l.value("host", std::string("?")) + ", " + l.value("map", std::string("?")) + ", "
+						what = " " + HostLine(l.value("name", std::string()), 100) + " (" + HostLine(l.value("host", std::string("?")), 100) + ", "
+							+ HostLine(l.value("map", std::string("?")), 100) + ", "
 							+ std::to_string(l.value("players", 0)) + " players)";
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());

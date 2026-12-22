@@ -29,8 +29,10 @@
 #include <enet/enet.h>
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
+#include <atomic>
 #include <deque>
 #include <filesystem>
+#include <thread>
 
 const char* MatchmakingGameVersion(); // matchmaking/Matchmaking.cpp
 
@@ -96,6 +98,19 @@ struct RelayHost {
 	// the game's own key, its hashes signed with (made in relayHostStart)
 	std::string publicKey, secretKey;
 	std::unique_ptr<EnetGuestConnection> connection;
+	// the relay's name looked up, on a thread of its own: a name server that doesn't answer takes
+	// seconds, and the game (every player's) stood still that long, every 10 s
+	struct Lookup {
+		std::atomic<bool> done{ false };
+		std::string found; // "a.b.c.d:port", "" none (read once done)
+	};
+	std::shared_ptr<Lookup> lookup;
+	// connections left: the relay is told, and has 1 s to confirm, while the game goes on
+	struct Leaving {
+		std::unique_ptr<EnetGuestConnection> connection;
+		uint32_t since;
+	};
+	std::vector<Leaving> leaving;
 	enum State { RH_CONNECTING, RH_OPENED, RH_CHALLENGED, RH_REGISTERED, RH_REFUSED } state = RH_CONNECTING;
 	uint32_t retryAt = 0, connectingSince = 0;
 	// the game's id on the relay (asked for again when the connection comes back)
@@ -135,21 +150,64 @@ struct RelayHost {
 
 	explicit RelayHost(Server& server) : server(server) {}
 
-	// (screen: on the host's screen too, in its chat)
+	// (screen: on the host's screen too, in its chat; the same line not twice in a row: a relay that
+	// stays away failed every 10 s, a line of the chat each time for the rest of the game)
+	std::string screenSaid;
 	void status(const std::string& text, bool screen = false)
 	{
 		printf("RELAY host: %s\n", text.c_str());
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.status = text; });
-		if (screen)
+		if (screen && text != screenSaid) {
+			screenSaid = text;
 			server.tellClient(0, "Spectators: " + text);
+		}
 	}
 
 	void connect()
 	{
-		connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ address }, bind);
+		lookup = std::make_shared<Lookup>();
+		std::thread([l = lookup, a = address]() {
+			uint32_t ip = 0;
+			uint16_t port = 0;
+			if (EnetRaw::resolve(a, Relay::DEFAULT_PORT, ip, port))
+				l->found = EnetRaw::addressText(ip, port);
+			l->done = true;
+		}).detach();
 		state = RH_CONNECTING;
 		connectingSince = Ticks();
 		status("connecting to the spectator relay " + address);
+	}
+
+	static bool peerGone(EnetGuestConnection& c)
+	{
+		const NetEnetLink* l = (const NetEnetLink*)c.link();
+		return !l || !c.host() || l->peer->state == ENET_PEER_STATE_DISCONNECTED;
+	}
+
+	// leaves the connection without waiting for the relay's word (EnetGuestConnection::close waits
+	// up to 1 s: a relay that refuses and falls silent stopped the players' game that long)
+	void leave()
+	{
+		if (connection && !peerGone(*connection)) {
+			connection->link()->disconnect(false);
+			enet_host_flush(connection->host());
+			leaving.push_back({ std::move(connection), Ticks() });
+		}
+		connection.reset();
+	}
+
+	void leavingTick()
+	{
+		for (size_t i = 0; i < leaving.size();) {
+			EnetGuestConnection& c = *leaving[i].connection;
+			const bool told = c.poll() == GuestConnection::DISCONNECTED;
+			while (c.link()->available())
+				c.link()->receive();
+			if (told || peerGone(c) || Ticks() - leaving[i].since >= 1000)
+				leaving.erase(leaving.begin() + i);
+			else
+				i++;
+		}
 	}
 
 	// the connection gone (or never made): the relay's peer leaves the game, again in 10 s (or
@@ -164,9 +222,8 @@ struct RelayHost {
 			link->inbound.clear();
 			oldLinks.push_back(std::move(link));
 		}
-		if (connection)
-			connection->close();
-		connection.reset();
+		leave();
+		lookup.reset();
 		mapSender = NetMaps::Sender();
 		spectatorsSaid = 0;
 		if (state == RH_REFUSED)
@@ -224,8 +281,23 @@ struct RelayHost {
 	void tick()
 	{
 		const uint32_t now = Ticks();
+		leavingTick();
 		if (state == RH_REFUSED)
 			return;
+		if (lookup) {
+			if (!lookup->done) {
+				if (now - connectingSince > 20000)
+					lost("the spectator relay's address " + address + " can't be looked up");
+				return;
+			}
+			const std::string found = std::move(lookup->found);
+			lookup.reset();
+			if (found.empty()) {
+				lost("the spectator relay's address " + address + " isn't found");
+				return;
+			}
+			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ found }, bind);
+		}
 		if (!connection) {
 			if ((int32_t)(now - retryAt) >= 0)
 				connect();
@@ -300,8 +372,7 @@ struct RelayHost {
 					const std::string id = game && game->is_string() ? game->get<std::string>() : std::string();
 					// (an id the relay makes or takes is one: else it isn't the relay it says)
 					if (!Relay::ValidGameId(id)) {
-						connection->close();
-						connection.reset();
+						leave();
 						state = RH_REFUSED;
 						lost("the spectator relay " + address + " named the game with no game id");
 						server.setRelayInfo([](Server::RelayInfo& i) { i.registered = false; i.spectators = 0; });
@@ -313,8 +384,7 @@ struct RelayHost {
 				else if (kind == 'r') {
 					uint32_t retry = 0;
 					const std::string reason = Server::relayRefusalReason(d, retry);
-					connection->close();
-					connection.reset();
+					leave();
 					if (retry) {
 						lost("the spectator relay " + address + " refused the game for now: " + reason, retry * 1000);
 						return;
@@ -399,11 +469,20 @@ struct RelayHost {
 		ENetEvent event;
 		const uint32_t until = Ticks() + 10000;
 		bool gone = false;
-		while (!gone && Ticks() < until && enet_host_service(connection->host(), &event, 50) >= 0)
+		// (10 s for a relay that takes it slowly; one that confirms nothing for 4 s is gone: the
+		// host's leaving waited all 10 for it)
+		const ENetPeer* peer = ((const NetEnetLink*)raw)->peer;
+		uint32_t heard = peer->lastReceiveTime, heardAt = Ticks();
+		while (!gone && Ticks() < until && Ticks() - heardAt < 4000 && enet_host_service(connection->host(), &event, 50) >= 0) {
+			if (peer->lastReceiveTime != heard) {
+				heard = peer->lastReceiveTime;
+				heardAt = Ticks();
+			}
 			if (event.type == ENET_EVENT_TYPE_DISCONNECT)
 				gone = true;
 			else if (event.type == ENET_EVENT_TYPE_RECEIVE)
 				enet_packet_destroy(event.packet);
+		}
 		printf("RELAY host: the game's last %zu packets sent to the relay%s\n", sent, gone ? "" : " (the relay did not confirm)");
 	}
 };
