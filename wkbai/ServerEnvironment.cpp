@@ -3131,7 +3131,7 @@ std::string ServerEnvironment::saveText() const
 	}
 	// what is on the terrain and with the path finding (restoreOnTerrain)
 	// (one just read and not on a terrain yet: as it was read)
-	if (started || tidesPrepared)
+	if (started || tidesPrepared || restore.there)
 		o << "onterrain " << (int)(floodPrepared || restore.floods) << ' ' << (int)(currentsPrepared || restore.currents) << ' ' << nextTideUpdate << ' '
 			<< (tidesPrepared ? tideAt : restore.tideAt) << ' ' << pathCostAt << '\n';
 	if (Server::instance)
