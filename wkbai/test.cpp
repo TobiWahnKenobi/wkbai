@@ -19895,7 +19895,8 @@ void Test_HostileGuestJson()
 				 std::string(R"({"format":"wkbai water","tiles":"x"})") }) {
 			WaterDesign design;
 			std::string error;
-			check(!design.fromText(text, error), "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
+			const bool read = design.fromText(text, error); // (before its reason is read)
+			check(!read, "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
 		}
 		const std::string cell = "{\"cell\":" + std::to_string(MapRegions::CELL);
 		for (const std::string& rest : { std::string(R"(,"map":5,"hash":[],"width":"x"})"), std::string(R"(,"width":1,"height":1,"cells":[0],"regions":[5]})"),

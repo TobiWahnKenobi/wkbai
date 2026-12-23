@@ -195,6 +195,21 @@ class Matchmaking(unittest.TestCase):
         self.assertIsNone(p.proc.poll(), 'the game ended\n' + text[-3000:])
         self.assertTrue(ok, text[-3000:])
 
+    def test_reconnect(self):
+        """The server goes away and comes back: the host signs in and lists its game again"""
+        port = self.start_mock()
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+        host = self.start('Host', {'matchmaking': mm, 'lobbyTest': {'host': LEVEL, 'startAfter': 600000, 'offer': ['nakama']}})
+        self.assertTrue(wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90), host.text()[-3000:])
+        self.mock.kill()
+        self.mock.wait()
+        self.mock_log.close()
+        self.assertTrue(wait_for(lambda: 'Nakama: the connection to the server was lost' in host.text(), 60), host.text()[-3000:])
+        self.start_mock(port)
+        ok = wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90)
+        self.assertTrue(ok and host.proc.poll() is None, host.text()[-3000:] + self.mock_text())
+        self.assertEqual(host.text().count('Matchmaking: Nakama signed in at'), 2, host.text()[-3000:])
+
     def test_plugin(self):
         plugins = EXE.parent / 'plugins'
         if not (plugins / 'wkbai_eos.dll').exists():

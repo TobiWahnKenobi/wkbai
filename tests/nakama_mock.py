@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse, parse_qs
 
 SERVER_KEY = 'defaultkey'
+MAX_MESSAGE = 4096  # Nakama's socket.max_message_size_bytes: a larger one ends the connection
 users = {}       # device id: user id
 tokens = {}      # token: user id
 storage = {}     # (collection, key, user id): object
@@ -169,6 +170,9 @@ async def handle_ws(user, reader, writer):
         while True:
             text = await ws_read(reader)
             if text is None:
+                break
+            if len(text.encode()) > MAX_MESSAGE:
+                log('message too large', len(text), 'from', user)
                 break
             m = json.loads(text)
             cid = m.get('cid')

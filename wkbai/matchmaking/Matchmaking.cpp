@@ -423,10 +423,10 @@ void Matchmaking::stopHosting()
 std::vector<HostTransport*> Matchmaking::hostTransports() const
 {
 	std::vector<HostTransport*> t;
+	// (all, offered there or not: one the game is no longer offered on still says who is gone)
 	for (const auto& s : list)
-		if (offered.count(s->id()))
-			if (HostTransport* h = s->hostTransport())
-				t.push_back(h);
+		if (HostTransport* h = s->hostTransport())
+			t.push_back(h);
 	return t;
 }
 
