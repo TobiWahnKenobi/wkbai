@@ -20278,7 +20278,6 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_RunSave, "Run a save without a window (\"runSave\": path, seconds): real time per game second, slow steps, moving characters"},
 {Test_FarmBuilders, "Farm builders: three peasants given three farms each; a finished farm keeps its nearest builder, who farms it"},
 {Test_FireQuality, "Fire quality: Original, Low and High, the option and its config round trip, Original the old sprites, the flames, glow, smoke and shimmer"},
-{Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_RainFire, "Rain and snow on burning buildings: rain puts a fire out, heavy rain sooner; no rain as before; snow slows it and melts; through a save"},
 {Test_MapFolderImport, "Map folders: every original map imported into a .wkbai folder plays with the same game hash as the original"},
 {Test_MapFolderNew, "Map folders: a map from a 16-bit PNG, one material, lakes and a Manor per player, compiled, loaded and played"},
@@ -20340,6 +20339,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 {Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
 {Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
+{Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 };
 
 void LaunchTest()
