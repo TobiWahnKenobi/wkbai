@@ -127,10 +127,10 @@ class Matchmaking(unittest.TestCase):
         real = os.environ.get('WKB_NAKAMA')
         return real if real else 'http://127.0.0.1:%d' % self.start_mock()
 
-    def start_mock(self):
-        port = free_port()
+    def start_mock(self, port=None, *options):
+        port = port or free_port()
         self.mock_log = open(Path(self.tmp) / 'nakama.txt', 'w+', encoding='utf-8')
-        self.mock = subprocess.Popen([sys.executable, '-I', str(REPO / 'tests' / 'nakama_mock.py'), str(port)],
+        self.mock = subprocess.Popen([sys.executable, '-I', str(REPO / 'tests' / 'nakama_mock.py'), str(port), *options],
                                      stdout=self.mock_log, stderr=subprocess.STDOUT)
         time.sleep(1)
         return port
@@ -183,6 +183,17 @@ class Matchmaking(unittest.TestCase):
         self.assertIn('Matchmaking: a guest joins through the Nakama relay', h)
         if self.mock:
             self.assertIn('match data relayed', self.mock_text())
+
+    def test_damaged_listings(self):
+        """Listings with numbers for texts, damaged mod lists: who looks for games goes on"""
+        port = self.start_mock(None, '--damaged')
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+        p = self.start('Looker', {'matchmaking': mm, 'lobbyTest': {'find': 'nakama', 'findOnly': True}})
+        ok = wait_for(lambda: p.proc.poll() is not None or p.text().count('MATCHMAKING listing nakama: "Damaged"') >= 2, 60)
+        time.sleep(3)
+        text = p.text()
+        self.assertIsNone(p.proc.poll(), 'the game ended\n' + text[-3000:])
+        self.assertTrue(ok, text[-3000:])
 
     def test_plugin(self):
         plugins = EXE.parent / 'plugins'

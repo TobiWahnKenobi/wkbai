@@ -6,6 +6,7 @@
 #include "EnetTransport.h"
 #include "../settings.h"
 #include "../file.h"
+#include "../util/NetJson.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -52,7 +53,7 @@ GameListing GameListing::fromJson(const nlohmann::json& j)
 	if (!j.is_object())
 		return l;
 	auto str = [&](const char* key) { return j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : std::string(); };
-	auto num = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<int>() : 0; };
+	auto num = [&](const char* key) { return (int)NetJson::Number(j, key, 0, INT32_MIN, INT32_MAX); };
 	auto flag = [&](const char* key) { return j.contains(key) && j[key].is_boolean() && j[key].get<bool>(); };
 	// (anyone may list a game: its texts have a length, one line each, its addresses a number)
 	auto line = [&](const char* key, size_t max) { return HostLine(str(key), max); };

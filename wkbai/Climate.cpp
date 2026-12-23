@@ -6,6 +6,7 @@
 #include "TrnTextureDb.h"
 #include "file.h"
 #include "util/DetMath.h"
+#include "util/NetJson.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -142,7 +143,7 @@ namespace {
 		LoadFile(path.c_str(), &data, &size, 1);
 		if (!data)
 			return;
-		const nlohmann::json j = nlohmann::json::parse(std::string(data, size), nullptr, false);
+		const nlohmann::json j = NetJson::Parse(std::string_view(data, size), NetJson::MAX_FILE_DEPTH);
 		free(data);
 		if (j.is_discarded() || !j.is_object()) {
 			printf("Climate: %s is no JSON object; the built-in %s is used\n", path.c_str(), KEYS[cls]);

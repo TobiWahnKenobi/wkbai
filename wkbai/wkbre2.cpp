@@ -7,6 +7,12 @@
 
 #include "AgentServer.h"
 #include "wkbre2.h"
+#include <cstdlib>
+#include <string>
+#include <typeinfo>
+#if !defined(_WIN32) && __has_include(<execinfo.h>)
+#include <execinfo.h>
+#endif
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -363,6 +369,26 @@ int main(int argc, char** argv)
 	});
 	_set_purecall_handler([]() { reportEnd("a pure virtual function was called"); _exit(3); });
 	atexit([]() { printf("wkbai: exiting\n"); });
+#else
+	// An uncaught C++ exception, or one a thread or a destructor let out: where it was, as on
+	// Windows (a macOS test run ended with "mutex lock failed" at its exit, and no word where).
+	// The stack is still the thrower's here
+	static const std::thread::id mainThread = std::this_thread::get_id();
+	std::set_terminate([]() {
+		std::string what = "std::terminate";
+		if (std::exception_ptr e = std::current_exception()) {
+			try { std::rethrow_exception(e); }
+			catch (const std::exception& ex) { what += std::string(": ") + typeid(ex).name() + ": " + ex.what(); }
+			catch (...) { what += ": not a std::exception"; }
+		}
+		printf("\nCRASH: %s (%s thread)\n", what.c_str(), std::this_thread::get_id() == mainThread ? "the main" : "another");
+		fflush(stdout);
+#if __has_include(<execinfo.h>)
+		void* frames[24];
+		backtrace_symbols_fd(frames, backtrace(frames, 24), 1);
+#endif
+		abort();
+	});
 #endif
 	printf("Welcome to wkbai ! :)\n\n");
 

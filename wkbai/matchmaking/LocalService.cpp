@@ -8,6 +8,7 @@
 #include "Services.h"
 #include "EnetTransport.h"
 #include "../settings.h"
+#include "../util/NetJson.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <cstring>
@@ -164,7 +165,8 @@ struct LocalService : MatchmakingService {
 			auto q = queries.find(token);
 			if (q == queries.end())
 				continue;
-			const nlohmann::json j = nlohmann::json::parse(std::string((const char*)data + 11, size - 11), nullptr, false);
+			// (any computer on the network may answer, of any shape: NetJson)
+			const nlohmann::json j = NetJson::Parse(std::string_view((const char*)data + 11, size - 11));
 			if (!j.is_object())
 				continue;
 			GameListing l = GameListing::fromJson(j);

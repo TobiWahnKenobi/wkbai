@@ -252,6 +252,20 @@ async def client(reader, writer):
     await handle_http(method, url.path, query, headers, body, writer)
 
 
+def damaged_listings():
+    """Listings as any player may write them: each once ended the game of who looked for games, or
+    must be left out"""
+    good = {'name': 'Damaged', 'match': 'none', 'version': 'x'}
+    values = [dict(good, match=5), dict(good, match=None), dict(good, addresses=7), dict(good, players='many', name=[1]),
+              dict(good, mods={'base': 5}), dict(good, mods={'mods': 5}), dict(good, mods={'mods': [5]}),
+              dict(good, mods={'mods': [{'files': 'x', 'logic': 3, 'name': {}}]}), 5, []]
+    for i, v in enumerate(values):
+        o = {'collection': 'wkbai_games', 'key': 'game', 'user_id': 'damaged-%d' % i, 'value': json.dumps(v),
+             'permission_read': 2, 'permission_write': 1, 'create_time': now_text(), 'update_time': '2099-01-01T00:00:00Z'}
+        storage[('wkbai_games', 'game', o['user_id'])] = o
+    storage[('wkbai_games', 'game', 'damaged')] = {'user_id': 5, 'value': 5, 'permission_read': 2}
+
+
 async def main(port):
     server = await asyncio.start_server(client, '127.0.0.1', port)
     log('listening on 127.0.0.1:%d' % port)
@@ -260,4 +274,6 @@ async def main(port):
 
 
 if __name__ == '__main__':
+    if '--damaged' in sys.argv:
+        damaged_listings()
     asyncio.run(main(int(sys.argv[1]) if len(sys.argv) > 1 else 7350))

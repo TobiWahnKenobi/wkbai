@@ -33,6 +33,7 @@
 #include <vector>
 #include <algorithm>
 #include "util/SimRandom.h"
+#include "util/NetJson.h"
 #include <sstream>
 #include "platform.h"
 
@@ -1208,7 +1209,7 @@ std::string AIController::stateText() const
 
 void AIController::loadState(const std::string& text)
 {
-	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	const nlohmann::json j = NetJson::Parse(text, NetJson::MAX_FILE_DEPTH);
 	if (!j.is_object())
 		return;
 	AIScalars(*this, [&j](const char* name, auto& v) {

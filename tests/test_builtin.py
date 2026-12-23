@@ -42,6 +42,7 @@ TESTS = [
     'Waves by the wind',
     'Graphics presets',
     'Hostile relay',
+    'Hostile guest JSON',
 ]
 
 

@@ -7,6 +7,7 @@
 #include "../network.h"
 #include "../settings.h"
 #include "../file.h"
+#include "../util/NetJson.h"
 #include <SDL3/SDL_timer.h>
 #include <deque>
 #include <map>
@@ -126,13 +127,14 @@ struct PluginService : MatchmakingService {
 	{
 		std::vector<GameListing> list;
 		const char* text = api->listings(service);
-		const json j = json::parse(text ? text : "[]", nullptr, false);
+		// (what other players wrote may come through the plugin as it is: NetJson)
+		const json j = NetJson::Parse(text ? text : "[]");
 		if (j.is_array())
 			for (const auto& item : j) {
 				GameListing l = GameListing::fromJson(item);
 				l.service = id();
-				l.id = item.value("id", std::string());
-				l.ping = item.value("ping", -1);
+				l.id = NetJson::Text(item, "id");
+				l.ping = (int)NetJson::Number(item, "ping", -1, -1, INT32_MAX);
 				l.seen = SDL_GetTicks();
 				list.push_back(std::move(l));
 			}

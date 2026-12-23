@@ -16,6 +16,7 @@
 #include <mutex>
 #include <set>
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include "settings.h"
 #include "network.h"
 #include "util/StriCompare.h"
@@ -850,27 +851,28 @@ std::string ModManifest()
 
 std::string CompareModLogic(const std::string& hostText, const std::string& guestText)
 {
-	const nlohmann::json host = nlohmann::json::parse(hostText, nullptr, false), guest = nlohmann::json::parse(guestText, nullptr, false);
+	// (the guest's comes from another computer, of any shape: NetJson)
+	const nlohmann::json host = NetJson::Parse(hostText), guest = NetJson::Parse(guestText);
 	if (host.is_discarded() || guest.is_discarded() || !host.is_object() || !guest.is_object())
 		return "the mods couldn't be compared (an older wkbai?)";
-	if (host.value("base", nlohmann::json::object()).value("logic", std::string()) != guest.value("base", nlohmann::json::object()).value("logic", std::string()))
+	if (NetJson::Text(NetJson::Object(host, "base"), "logic") != NetJson::Text(NetJson::Object(guest, "base"), "logic"))
 		return "the game's own data (data.bcp) differs";
 	auto logicMods = [](const nlohmann::json& m) {
 		std::vector<std::pair<std::string, std::string>> list; // logic hash, name
-		for (const auto& mod : m.value("mods", nlohmann::json::array()))
-			if (mod.value("files", 0) > 0)
-				list.emplace_back(mod.value("logic", std::string()), mod.value("name", mod.value("id", std::string())));
+		for (const auto& mod : NetJson::Array(m, "mods"))
+			if (NetJson::Number(mod, "files", 0, 0, INT32_MAX) > 0)
+				list.emplace_back(NetJson::Text(mod, "logic"), HostLine(NetJson::Text(mod, "name", NetJson::Text(mod, "id")), 100));
 		return list;
 	};
 	auto h = logicMods(host), g = logicMods(guest);
 	// in the original order the newest file wins, whatever the list's order; in a custom order
 	// the order decides when there are two or more
-	const bool ordered = host.value("customOrder", false) && h.size() > 1;
+	const bool ordered = NetJson::Flag(host, "customOrder") && h.size() > 1;
 	if (!ordered) {
 		std::sort(h.begin(), h.end());
 		std::sort(g.begin(), g.end());
 	}
-	if (h == g && (!ordered || guest.value("customOrder", false)))
+	if (h == g && (!ordered || NetJson::Flag(guest, "customOrder")))
 		return std::string();
 	std::string missing, extra;
 	for (const auto& m : h)

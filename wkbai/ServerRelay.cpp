@@ -28,6 +28,7 @@
 #include "file.h"
 #include <enet/enet.h>
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include <SDL3/SDL_timer.h>
 #include <deque>
 #include <filesystem>
@@ -347,10 +348,9 @@ struct RelayHost {
 					state = RH_CHALLENGED;
 				}
 				else if (kind == 'w' && state == RH_CHALLENGED) {
-					const nlohmann::json w = nlohmann::json::parse(d.substr(2), nullptr, false);
-					const nlohmann::json* game = w.is_object() && w.contains("game") ? &w["game"] : nullptr;
-					const std::string id = game && game->is_string() ? game->get<std::string>() : std::string();
-					// (an id the relay makes or takes is one: else it isn't the relay it says)
+					// (the relay's, of any shape: NetJson; an id the relay makes or takes is one: else it
+					// isn't the relay it says)
+					const std::string id = NetJson::Text(NetJson::Parse(std::string_view(d).substr(2)), "game");
 					if (!Relay::ValidGameId(id)) {
 						leave();
 						state = RH_REFUSED;

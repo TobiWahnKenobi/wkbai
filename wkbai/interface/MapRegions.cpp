@@ -10,6 +10,7 @@
 #include "../gameset/gameset.h"
 #include "../gfx/EnhancedTerrainData.h"
 #include <nlohmann/json.hpp>
+#include "../util/NetJson.h"
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -335,16 +336,18 @@ bool MapRegions::load(const std::filesystem::path& file, int expectedWidth, int 
 
 bool MapRegions::fromText(const std::string& text)
 {
-	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
-	if (j.is_discarded() || !j.is_object() || j.value("cell", 0) != CELL)
+	// (the host's, a packet, or a save's: of any shape, NetJson)
+	const nlohmann::json j = NetJson::Parse(text, NetJson::MAX_FILE_DEPTH);
+	if (NetJson::Number(j, "cell", 0, 0, INT32_MAX) != CELL)
 		return false;
-	mapName = j.value("map", std::string());
-	hash = std::strtoull(j.value("hash", std::string("0")).c_str(), nullptr, 10);
+	mapName = NetJson::Text(j, "map");
+	hash = std::strtoull(NetJson::Text(j, "hash", "0").c_str(), nullptr, 10);
 	return read(j);
 }
 
 bool MapRegions::read(const nlohmann::json& j)
-{
+// (a value of another type throws: a host's ended the guest's game)
+try {
 	edited = j.value("edited", false);
 	width = j.value("width", 0);
 	height = j.value("height", 0);
@@ -358,11 +361,17 @@ bool MapRegions::read(const nlohmann::json& j)
 		reg.cells = r.value("cells", 0);
 		regions.push_back(std::move(reg));
 	}
-	if ((int)cells.size() != width * height || regions.empty()) {
+	if (width < 0 || height < 0 || width > 65535 || height > 65535 || cells.size() != (size_t)width * height || regions.empty()) {
 		cells.clear();
 		return false;
 	}
 	return true;
+}
+catch (const nlohmann::json::exception& e) {
+	printf("Map regions: can't be read: %s\n", e.what());
+	cells.clear();
+	regions.clear();
+	return false;
 }
 
 bool MapRegions::save(const std::filesystem::path& file) const
