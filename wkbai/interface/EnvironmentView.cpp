@@ -67,6 +67,21 @@ namespace {
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
 		return (float)(n & 0x7fffffffu) / (float)0x7fffffff;
 	}
+	// A strike's light over its time (seconds, 0 to 1): one to three return strokes down the same
+	// channel, each there at once and gone again in a twentieth of a second, the channel glowing on
+	// between them, the last one's fading slowest. From the strike's seed: no two flicker alike.
+	// (never more than three flashes within a second: more can harm people sensitive to flicker)
+	float StrikeLight(uint32_t seed, float t) {
+		const int strokes = 1 + std::min(2, (int)(Hash(seed + 101u) * 3.6f)); // (mostly two or three)
+		float light = 0.0f, at = 0.0f;
+		for (int i = 0; i < strokes && t >= at; i++) {
+			const float power = i == 0 ? 1.0f : 0.45f + 0.5f * Hash(seed + 110u + i);
+			const float s = t - at;
+			light = std::max(light, power * (0.7f * std::exp(-s / (i == strokes - 1 ? 0.12f : 0.05f)) + 0.3f * std::exp(-s / 0.17f)));
+			at += 0.07f + 0.12f * Hash(seed + 120u + i);
+		}
+		return light > 0.03f ? light : 0.0f;
+	}
 }
 
 // The wind drawn (Wind.h, g_wind): the server's (once a game second) eased between its messages,
@@ -319,6 +334,15 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
 	v.sun = ComputeSun(v.dayFraction, v.yearFraction, es.seasons, v.cloudCover, moonAge, es.latitude);
+	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
+	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
+	{
+		const float flash = std::max(v.lightningFlash, 0.5f * v.cloudGlow) * (1.0f - v.sun.daylight);
+		const float blue[3] = { 0.30f, 0.36f, 0.50f };
+		for (int c = 0; c < 3; c++)
+			v.sun.ambient[c] += blue[c] * flash;
+		v.sun.skyLightScale += 0.8f * flash;
+	}
 	// the sun's frame: the compass of the minimap (north up: +z, east to the right: +x), so the sun
 	// rises in the east, stands in the south at noon and sets in the west, at 47 degrees north
 	// as in central Europe (ComputeSun: north-east to south-east by the season). It had followed
@@ -391,19 +415,45 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		AmbientThunder(st.lightningPos); // (its thunder, AmbientAudio.cpp)
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
-	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
+	v.lightningFlash = g_flashStart && since < 1.2f ? StrikeLight(g_boltSeed, since) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
+	// Between the strikes the thunderclouds light up from inside, without a bolt (most of a storm's
+	// lightning never reaches the ground): every 3 to 11 seconds somewhere in the clouds around,
+	// mostly where the player looks. The look only: no strike, nothing the simulation knows of
+	{
+		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
+		static uint32_t glowSeed = 1;
+		const float t = SDL_GetTicks() / 1000.0f;
+		if (v.active && v.weather == WEATHER_THUNDERSTORM && t >= glowNext) {
+			glowSeed = glowSeed * 2654435761u + 77u;
+			const float looking = std::atan2(client->camera.direction.z, client->camera.direction.x);
+			const float a = looking + (Hash(glowSeed) - 0.5f) * (Hash(glowSeed + 1u) < 0.7f ? 2.0f : 6.2831853f);
+			const float d = 250.0f + 1500.0f * Hash(glowSeed + 2u);
+			v.cloudGlowPos = client->camera.position + Vector3(std::cos(a), 0.0f, std::sin(a)) * d;
+			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
+			glowStart = t;
+			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
+				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, STORM_CLOUD_BASE + 200.0f, 0.0f)); // (its rumble)
+		}
+		const float age = t - glowStart;
+		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
+	}
 	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance,flash", each optional): a bolt
-	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35)
+	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35);
+	// a fourth value 1: a flash inside the cloud there instead, no bolt
 	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
 		unsigned seed = 12345;
 		float distance = 75.0f, flash = 0.35f;
-		sscanf(testBolt, "%u,%f,%f", &seed, &distance, &flash);
+		int inside = 0;
+		sscanf(testBolt, "%u,%f,%f,%d", &seed, &distance, &flash, &inside);
 		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
-		v.lightningFlash = flash;
+		v.lightningFlash = inside ? 0.0f : flash;
+		v.cloudGlow = inside ? flash : 0.0f;
+		v.cloudGlowPos = v.lightningPos;
 		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
@@ -413,8 +463,12 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	const bool physicalSky = g_renderSettings.skyModel >= 1 && g_renderSettings.sky && g_renderSettings.dynamicClouds >= 3;
 	const float gradeT = std::clamp((v.sun.sunTrue.y + 0.14f) / 0.16f, 0.0f, 1.0f);
 	const float gradeLight = physicalSky ? gradeT * gradeT * (3.0f - 2.0f * gradeT) : v.sun.daylight;
-	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + (1.2f - 1.0f * gradeLight) * v.lightningFlash); // (a flash lights up the night; by day only a little, the bolt itself stands out)
+	// (a flash lights up the night; by day only a little, the bolt itself stands out. One inside the
+	// clouds lights the land a little over half as much)
+	v.flashLight = (1.2f - 1.0f * gradeLight) * std::max(v.lightningFlash, 0.6f * v.cloudGlow);
+	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + v.flashLight);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
+	v.saturation += (0.9f - v.saturation) * std::clamp(v.flashLight / 1.2f, 0.0f, 1.0f) * (1.0f - gradeLight); // (the night's grey grade gives way: a flash is blue)
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
 	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
@@ -1031,7 +1085,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			const float length = (b - a).len3();
 			std::vector<Vector3> pts{ a };
 			jag(pts, a, b, length * (depth == 0 ? 0.3f : 0.4f));
-			draw(pts, w0, w1, alpha, depth == startDepth ? 0.12f : 0.0f);
+			draw(pts, w0, w1, alpha, depth == startDepth ? 0.22f : 0.0f);
 			// branches: from the upper three quarters, more often higher up (none where
 			// the channel still comes out of the cloud: they hung in the air, brighter than it)
 			if (depth >= 2)
@@ -1328,6 +1382,12 @@ void AddNightLights(Client* client, const Vector3& camera, const Vector3& target
 {
 	const EnvironmentView& v = g_environment;
 	const float dark = 1.0f - v.sun.daylight;
+	// a lightning strike lights the land around it from its channel, blue-white, at night far
+	// more than by day; before every fire and window (the list's nearest first)
+	if (v.active && v.lightningFlash > 0.0f) {
+		const float s = v.lightningFlash * (0.5f + 5.5f * dark);
+		list.push_back({ 0.0f, { v.lightningPos.x, v.lightningPos.y + 90.0f, v.lightningPos.z, 900.0f, 0.72f * s, 0.85f * s, 1.15f * s } });
+	}
 	if (!v.active || dark < 0.05f)
 		return;
 	// The lit buildings (not walls, palisades, gates, towers, farms or foundations), gathered from

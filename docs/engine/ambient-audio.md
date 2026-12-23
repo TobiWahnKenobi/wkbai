@@ -162,6 +162,9 @@ These new kinds can also go back into the timeline's regions later (e.g. "the ba
   - **peal**, one cut out of the original's files (`file.wav#from-to`, seconds): the sudden one near (< 700 m), else a swelling or rolling one; gain 4.5 × 1/(1 + d/800), at least 0.3;
   - **low rumble** (our `thunder_low_1..3`, 30–120 Hz), gain 2.8 × 1/(1 + d/3000): it carries furthest, so far thunder is mostly rumble.
   - Low-pass 1 − d/4500 (at least 0.1) on the crack and peal. During `THUNDERSTORM`, distant rumbles also come every 20–60 s without a visible strike.
+  - **The strike's look** (2026-12-22, `EnvironmentView.cpp`): one to three return strokes from the strike's seed (`StrikeLight`), the first at the strike's time, so the clap still falls on it. The bolt is drawn by its own shader (`PS_Bolt`), the storm cloud lit from inside (`CloudFlash`), and the strike lights the land, the haze and the water, far more at night.
+  - **Flashes inside the clouds**, without a bolt, every 3–11 s in a thunderstorm (the look only: `cloudGlow`, no strike in the simulation). About a third have a rumble without a clap, as late as their distance says (`AmbientCloudThunder`); the storm's own next distant rumble then waits 30–60 s.
+  - Test hook: `WKB_TEST_LIGHTNING="seed,distance,flash,inside"` holds a bolt (inside 1: a flash in the cloud) before the camera; `WKBAI_STORM_LIFE=1,2` holds the storm's towers full grown.
 - **Snow / blizzard:** snowfall muffles everything (low-pass, −3 dB). A blizzard is howling wind plus `spooky` variants. Snow cover silences insects and most birds.
 - **Fog:** slight low-pass and fewer one-shots. Fog horn style sounds don't fit the period.
 

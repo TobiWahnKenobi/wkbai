@@ -25,6 +25,8 @@ struct GameChronicle;
 void UpdateAmbientAudio(Client* client, const GameChronicle* chronicle);
 // a lightning strike the client has just seen (EnvironmentView), for its thunder
 void AmbientThunder(const Vector3& strike);
+// a flash inside a thundercloud, without a bolt (EnvironmentView.cpp): its rumble, no clap
+void AmbientCloudThunder(const Vector3& flash);
 // whether one of the ambience's sounds is on (its options switch; the volume not counted)
 bool AmbienceOn(const char* key);
 // one of those groups' own volume (setting key + "Volume": 0..2, 1 by default), times the

@@ -2051,7 +2051,7 @@ static float NightCastShare(bool ungraded)
 	if (!g_environment.active)
 		return 0.0f;
 	const float night = 1.0f - g_environment.sun.daylight;
-	const float base = g_environment.exposure / ((1.0f - 0.18f * g_environment.cloudCover) * (1.0f + 1.2f * g_environment.lightningFlash));
+	const float base = g_environment.exposure / ((1.0f - 0.18f * g_environment.cloudCover) * (1.0f + g_environment.flashLight));
 	const float r = 0.42f / std::max(base, 0.42f);
 	return night * (ungraded ? std::sqrt(r) : r);
 }
@@ -2991,12 +2991,16 @@ void DiligentEnhancedSceneRenderer::render()
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
 		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
-		shadows.cloudFlashOverride = g_environment.lightningFlash * (0.45f - 0.25f * g_environment.sun.daylight); // (a glow round the bolt, stronger at night: at full strength the clouds went white and hid it)
-		shadows.cloudFlash[0] = g_environment.lightningPos.x;
+		// (a glow round the bolt, stronger at night: at full strength the clouds went white and hid
+		// it; a flash without a bolt as strong as it is)
+		const bool inside = g_environment.cloudGlow > g_environment.lightningFlash;
+		const Vector3& flashAt = inside ? g_environment.cloudGlowPos : g_environment.lightningPos;
+		shadows.cloudFlashOverride = (inside ? 1.6f * g_environment.cloudGlow : g_environment.lightningFlash) * (0.8f - 0.6f * g_environment.sun.daylight);
+		shadows.cloudFlash[0] = flashAt.x;
 		// (a strike's light low in the cloud, where its bolt comes out (EnvironmentView.cpp's bolt:
 		// from 25 above the base): the base lit round it from inside, brightest there)
 		shadows.cloudFlash[1] = shadows.cloudPreset.base + 30.0f;
-		shadows.cloudFlash[2] = g_environment.lightningPos.z;
+		shadows.cloudFlash[2] = flashAt.z;
 	}
 	else {
 		shadows.cloudWeatherKind = -1;
