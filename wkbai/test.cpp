@@ -20382,6 +20382,9 @@ void LaunchTest()
 		{ "GuestOrders", Test_GuestOrders },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
+		{ "FireQuality", Test_FireQuality },
+		{ "RainFire", Test_RainFire },
+		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "Duel", Test_Duel },
 	};
