@@ -56,7 +56,7 @@ On from Low up (off with Original). The sun's shadow map only reaches a stretch 
 
 ## Light from fires
 
-On (the default): fires light the ground and the models around them: burning buildings, flaming arrows, fire spells, up to 16 at once. With [Fire](#fire) on Low or High the light is more orange and flickers and sways with the flames; on High it is also stronger and reaches further the more a building is damaged.
+On (the default): fires light the ground and the models around them: burning buildings, flaming arrows, fire spells, up to 16 at once. With [Fire](#fire) on Low or High the light is more orange and flickers and sways with the flames; on High it is also stronger and reaches further the more a building is damaged. Fires close together share one larger light, a burning tree lights a wider area, and lit windows keep their light beside a big fire. By day the sun outshines the fires' light; at night it is stronger. Many fires close together don't light the ground any brighter than a few.
 
 ## Fire
 
@@ -66,7 +66,7 @@ How fires look.
 - **Low:** drawn flames that rise and flicker, sunk into a burning building rather than standing in front of it, with soot that thins out and fades as it rises, and a column of smoke above a burning building.
 - **High** (the default): Low's flames, finer, with a glow around each fire, a thicker column of smoke and the hot air shimmering above it.
 
-With Low and High, the [light from fires](#light-from-fires) is more orange and flickers and sways with the flames. Low and High need the enhanced renderers; without them fires look as with Original. Fire is only looks: it changes nothing in the game, and replays stay the same.
+With Low and High, the flames lean and drift with the [wind](../../mechanics/seasons-weather.md#wind), and a burning tree sends up one column of smoke. The [light from fires](#light-from-fires) is more orange and flickers and sways with the flames. Low and High need the enhanced renderers; without them fires look as with Original. Fire is only looks: it changes nothing in the game, and replays stay the same.
 
 ## Light from the sky
 
