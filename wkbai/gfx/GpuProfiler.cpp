@@ -5,6 +5,8 @@
 #include "GpuProfiler.h"
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 
 namespace {
@@ -73,6 +75,13 @@ namespace {
 			calls[r.path]++;
 			depths[r.path] = r.depth;
 		}
+		// (tests: WKB_GPU_SPIKES=ms, every pass that took the GPU longer, by frame: Windows resets a
+		// GPU that takes about 2 s over one command list)
+		static const double spikes = [] { const char* e = getenv("WKB_GPU_SPIKES"); return e ? atof(e) : 0.0; }();
+		if (spikes > 0 && stamps)
+			for (auto& [path, s] : sums)
+				if (s.first > spikes)
+					printf("GPU spike: frame %llu, %s %.0f ms\n", (unsigned long long)f.frame, path.c_str(), s.first), fflush(stdout);
 		double gpuFrame = 0.0;
 		for (auto& [path, s] : sums) {
 			ProfileEntry& e = entry(path, depths[path]);

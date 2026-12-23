@@ -35,11 +35,13 @@
 
 #include "DiligentPostProcess.h"
 #include "ShaderCache.h"
+#include "../settings.h"
 #include "../util/LoadingProgress.h"
 #include "DiligentFsr3.h"
 #include "UpscalerPlugin.h"
 #include "GpuProfiler.h"
 #include "DiligentClouds.h"
+#include <nlohmann/json.hpp>
 #include <memory>
 #include <cstring>
 #include <chrono>
@@ -1271,7 +1273,9 @@ bool DiligentPostProcess::fsr3Ready()
 		});
 		return false;
 	}
-	if (_impl->fsr3Pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+	// (tools/ship_shaders.py: "waitForShaders", its short runs end before the worker does)
+	static const bool wait = g_settings.value<bool>("waitForShaders", false);
+	if (!wait && _impl->fsr3Pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
 		return false;
 	_impl->fsr3 = _impl->fsr3Pending.get();
 	return true;

@@ -76,6 +76,8 @@ using namespace Diligent;
 #if D3D12_SUPPORTED
 // The Direct3D 12 device (GpuDeviceLost; null on Vulkan or before the device is made)
 static ID3D12Device* g_d3d12Device = nullptr;
+// its adapter, for the graphics memory in use (GpuDeviceLost; null if unknown)
+static IDXGIAdapter3* g_dxgiAdapter = nullptr;
 
 static const char* DeviceRemovedReasonName(HRESULT hr)
 {
@@ -125,11 +127,27 @@ bool GpuDeviceLost()
 		return false;
 	lost = true;
 	printf("GPU device lost: %s, 0x%08lX; no GPU reads from here on\n", DeviceRemovedReasonName(hr), (unsigned long)hr);
+	DXGI_QUERY_VIDEO_MEMORY_INFO local{}, shared{};
+	if (g_dxgiAdapter && SUCCEEDED(g_dxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &local))
+		&& SUCCEEDED(g_dxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &shared)))
+		printf("GPU device lost: graphics memory in use %llu of %llu MB, shared %llu of %llu MB\n", local.CurrentUsage >> 20, local.Budget >> 20,
+			shared.CurrentUsage >> 20, shared.Budget >> 20);
 	fflush(stdout);
 	return true;
 #else
 	return false;
 #endif
+}
+
+void CloseIfGpuDeviceLost()
+{
+	if (!GpuDeviceLost())
+		return;
+	ShowWarningDialog("GPU device lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+		"If this happens again, try lower graphics settings or update the graphics driver.");
+	puts("wkbai: exiting after the GPU device was lost");
+	fflush(stdout);
+	_Exit(3);
 }
 
 // A query that may be read: made, the device not lost (GpuDeviceLost), and (Direct3D 12) holding a
@@ -2000,6 +2018,7 @@ struct DiligentRenderer : DiligentGfx
 						if (dxgiAdapter)
 							dxgiAdapter->Release();
 						dxgiAdapter = a3;
+						g_dxgiAdapter = a3;
 						best = d.DedicatedVideoMemory;
 					}
 					a->Release();
@@ -2016,6 +2035,10 @@ struct DiligentRenderer : DiligentGfx
 		if (hdrOutput) {
 			makeFrameTarget();
 			makeHdrEncoder();
+		}
+		else if (ShaderCache::Exporting()) { // (for the players with an HDR monitor)
+			createShader(SHADER_TYPE_VERTEX, "VS_Hdr", hdrEncodeCode, sizeof(hdrEncodeCode) - 1);
+			createShader(SHADER_TYPE_PIXEL, "PS_Hdr", hdrEncodeCode, sizeof(hdrEncodeCode) - 1);
 		}
 		printf("Diligent renderer: %s, adapter \"%s\"\n", isVulkan ? "Vulkan" : "Direct3D 12", device->GetAdapterInfo().Description);
 		{
@@ -2268,13 +2291,7 @@ struct DiligentRenderer : DiligentGfx
 	// handlers: they would release GPU objects on the dead device.
 	void closeIfDeviceLost()
 	{
-		if (!GpuDeviceLost())
-			return;
-		ShowWarningDialog("GPU device lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
-			"If this happens again, try lower graphics settings or update the graphics driver.");
-		puts("wkbai: exiting after the GPU device was lost");
-		fflush(stdout);
-		_Exit(3);
+		CloseIfGpuDeviceLost();
 	}
 
 	void BeginDrawing() override

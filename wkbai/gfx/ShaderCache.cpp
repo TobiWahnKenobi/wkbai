@@ -794,6 +794,14 @@ static void CreateShaderCached(IRenderDevice* device, const ShaderCreateInfo& sc
 	s.stats.failed += !*shader;
 	s.stats.compileMs += MsSince(compileStart);
 	s.stats.loadMs += std::chrono::duration<double, std::milli>(compileStart - start).count();
+	printf("Shader cache: compiled \"%s\" %s in %.0f ms%s\n", sci.Desc.Name ? sci.Desc.Name : "", sci.EntryPoint ? sci.EntryPoint : "", MsSince(compileStart),
+		*shader ? "" : " (failed)");
+}
+
+bool Exporting()
+{
+	std::lock_guard<std::recursive_mutex> guard(S().lock);
+	return !S().exportDir.empty();
 }
 
 void CreateShader(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** shader)
@@ -828,6 +836,7 @@ void CreateShader(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** 
 	std::lock_guard<std::recursive_mutex> guard(s.lock);
 	const Hasher h = Key(sci, true);
 	WriteEntry(exportDir / EntryName(h.a), h.a, h.second(), code, (size_t)size);
+	printf("Shader cache: exported \"%s\" %s\n", sci.Desc.Name ? sci.Desc.Name : "", sci.EntryPoint ? sci.EntryPoint : "");
 }
 
 template <class CI, class F>

@@ -4,6 +4,7 @@
 
 #include "AirFog.h"
 #include "DiligentRayShadows.h"
+#include "renderer_diligent.h"
 #include "Forest.h"
 #include "TreeWind.h"
 #include "../scene.h"
@@ -1347,6 +1348,17 @@ void DiligentRayShadows::add(IBottomLevelAS* b, const Matrix& transform)
 	instances.push_back({ b, transform, lastAddedBase });
 }
 
+// A buffer or structure could not be made: the device is gone (wkbai says why and closes) or the
+// graphics memory is full (no ray tracing this frame, tried again; said once)
+static void outOfMemory(const char* what)
+{
+	CloseIfGpuDeviceLost();
+	static bool said = false;
+	if (!said)
+		printf("Ray tracing: not enough graphics memory for %s: off while it lasts\n", what);
+	said = true;
+}
+
 void DiligentRayShadows::build(IDeviceContext* ctx)
 {
 	const auto t0 = std::chrono::steady_clock::now();
@@ -1393,13 +1405,22 @@ void DiligentRayShadows::build(IDeviceContext* ctx)
 		ib.BindFlags = BIND_RAY_TRACING;
 		instanceBuffer.Release();
 		device->CreateBuffer(ib, nullptr, &instanceBuffer);
-		BufferDesc sd;
-		sd.Name = "TLAS scratch";
-		sd.Size = tlas->GetScratchBufferSizes().Build;
-		sd.BindFlags = BIND_RAY_TRACING;
 		tlasScratch.Release();
-		device->CreateBuffer(sd, nullptr, &tlasScratch);
+		if (tlas) {
+			BufferDesc sd;
+			sd.Name = "TLAS scratch";
+			sd.Size = tlas->GetScratchBufferSizes().Build;
+			sd.BindFlags = BIND_RAY_TRACING;
+			device->CreateBuffer(sd, nullptr, &tlasScratch);
+		}
 		boundTlas = nullptr;
+		if (!tlas || !instanceBuffer || !tlasScratch) {
+			outOfMemory("the shadow casters' structure");
+			tlasCapacity = 0;
+			structuresChanged = true;
+			built = stillBuilt = false;
+			return;
+		}
 	}
 	while (names.size() < count)
 		names.push_back("i" + std::to_string(names.size()));
@@ -1512,6 +1533,8 @@ void DiligentRayShadows::setForest(IDeviceContext* ctx, const Forest* forest, bo
 		stillTlas.Release();
 		device->CreateTLAS(td, &stillTlas);
 		if (!stillTlas) {
+			outOfMemory("the still casters' structure");
+			stillCapacity = 0;
 			stillBuilt = false;
 			built = movingBuilt;
 			return;
@@ -1528,6 +1551,14 @@ void DiligentRayShadows::setForest(IDeviceContext* ctx, const Forest* forest, bo
 		sd.BindFlags = BIND_RAY_TRACING;
 		stillScratch.Release();
 		device->CreateBuffer(sd, nullptr, &stillScratch);
+		if (!stillInstanceBuffer || !stillScratch) {
+			outOfMemory("the still casters' buffers");
+			stillTlas.Release();
+			stillCapacity = 0;
+			stillBuilt = false;
+			built = movingBuilt;
+			return;
+		}
 	}
 	while (stillNames.size() < count)
 		stillNames.push_back("s" + std::to_string(stillNames.size()));
@@ -1801,6 +1832,10 @@ void DiligentRayShadows::uploadAlpha(IDeviceContext* ctx)
 	};
 	make("Ray tracing: geometries", geometryRecords.data(), geometryRecords.size() * 4, geometryBuffer);
 	make("Ray tracing: alpha-tested UVs", alphaUVs.data(), alphaUVs.size() * 4, uvBuffer);
+	if (!geometryBuffer || !uvBuffer) {
+		outOfMemory("the leaves' texture coordinates");
+		alphaDirty = true;
+	}
 	alphaVersion++;
 }
 
@@ -1819,7 +1854,7 @@ ITextureView* DiligentRayShadows::renderMask(IDeviceContext* ctx, ITexture* dept
 	const Matrix& inverseView, const Vector3& sunDirection, uint64_t frameIndex, IBuffer* fogBuffer,
 	ITextureView* heights, int terrainEdge)
 {
-	if (!built || !depth || !fogBuffer)
+	if (!built || !depth || !fogBuffer || !geometryBuffer || !uvBuffer)
 		return nullptr;
 	const TextureDesc& dd = depth->GetDesc();
 	if (!mask || mask->GetDesc().Width != dd.Width || mask->GetDesc().Height != dd.Height) {
@@ -1883,7 +1918,7 @@ ITextureView* DiligentRayShadows::renderMask(IDeviceContext* ctx, ITexture* dept
 ITextureView* DiligentRayShadows::beginWaterReflections(IDeviceContext* ctx, IBuffer* transformBuffer, ITexture* scene,
 	ITexture* sceneDepth, ITextureView* dsv, const Vector3& camera, float projZ22, float projZ32, const float fallback[3])
 {
-	if (!built || !reflectOk || !scene || !sceneDepth || !dsv)
+	if (!built || !geometryBuffer || !uvBuffer || !reflectOk || !scene || !sceneDepth || !dsv)
 		return nullptr;
 	const TEXTURE_FORMAT dsvFormat = dsv->GetDesc().Format;
 	if (!reflectSignature) {
@@ -2133,7 +2168,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 ITextureView* DiligentRayShadows::renderModelReflections(IDeviceContext* ctx, ITexture* depth, const float projection[4],
 	const Matrix& inverseView, const Matrix& viewProj, ITexture* prevScene, const Matrix& prevViewProj)
 {
-	if (!built || !depth || !prevScene)
+	if (!built || !geometryBuffer || !uvBuffer || !depth || !prevScene)
 		return nullptr;
 	if (!modelReflTried) {
 		modelReflTried = true;

@@ -50,6 +50,10 @@ void CreateShader(Diligent::IRenderDevice* device, const Diligent::ShaderCreateI
 void CreateGraphicsPipeline(Diligent::IRenderDevice* device, const Diligent::GraphicsPipelineStateCreateInfo& ci, Diligent::IPipelineState** pso);
 void CreateComputePipeline(Diligent::IRenderDevice* device, const Diligent::ComputePipelineStateCreateInfo& ci, Diligent::IPipelineState** pso);
 
+// "shaderExport" is on (a release's folder is being filled): shaders this computer doesn't need
+// (HDR output's) are made too.
+bool Exporting();
+
 // Once a frame: once the start or a map load is over (no loading screen, no shader or pipeline
 // made for 3 s), logs one line (hits, misses, rebuilds, time) and saves the pipeline cache.
 void OnFrame();

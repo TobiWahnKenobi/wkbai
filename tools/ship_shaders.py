@@ -43,7 +43,7 @@ def run(exe, work, name, preset, settings, args, **extra):
     cfg = {
         'gamePath': args.game, 'gameVersion': 2, 'userPath': (work / 'user').as_posix(), 'renderer': 'diligent',
         'diligentBackend': 'd3d12', 'enhancedGraphics': True, 'windowWidth': 1280, 'windowHeight': 720, 'displayMode': 0,
-        'vsync': False, 'musicEnabled': False, 'hiddenWindow': True, 'test': True, **settings, **extra,
+        'vsync': False, 'musicEnabled': False, 'hiddenWindow': True, 'waitForShaders': True, **settings, **extra,
         'benchmark': {'saveGame': args.level, 'warmupFrames': 200, 'frames': 60, 'paused': True, 'report': report.as_posix(),
                       **({'preset': preset} if preset else {})},
     }
@@ -97,9 +97,9 @@ def main():
     for name, preset, settings in RUNS:
         shutil.rmtree(user / 'shadercache', ignore_errors=True)
         s = run(exe, work, name, preset, settings, args, shaderCompilerText=' (another computer)')
-        missing = s['compiled'] - s['failed']
+        missing = s['requests'] - s['shipped'] - s['failed']  # compiled, or still compiling at the end
         bad += missing > 0 or not s['shipped']
-        print(f'{name}, a first start: {s["shipped"]} of {s["requests"]} shaders from the release, {missing} compiled, '
+        print(f'{name}, a first start: {s["shipped"]} of {s["requests"]} shaders from the release, {missing} missing, '
               f'{s["failed"]} failing: {"NOT COMPLETE" if missing > 0 or not s["shipped"] else "ok"}', flush=True)
     if bad:
         sys.exit(1)
