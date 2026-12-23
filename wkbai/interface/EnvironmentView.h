@@ -23,6 +23,9 @@ std::string EnvironmentHudText(Client* client);
 // on the ground, before the particles: the flood water spreading over the land beside the
 // rivers and lakes (as the server floods it), and the footprints in snow and mud (High and Ultra)
 void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera);
+// the ground burnt at a wildfire's patch or under a burnt tree (its id, once): drawn blackened by
+// DrawGroundWeather, fading over 15 minutes and under the snow; the nearest 1500 or so kept
+void AddBurntGround(Client* client, uint32_t id, const Vector3& at, float radius);
 // over the minimap's map rectangle (under the fog of war): the lying snow on the flatter land,
 // the ice on the water
 void DrawMinimapWeather(IRenderer* gfx, Client* client, void* drawList, float x0, float y0, float x1, float y1);
