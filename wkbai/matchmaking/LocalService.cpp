@@ -8,6 +8,7 @@
 #include "Services.h"
 #include "EnetTransport.h"
 #include "../settings.h"
+#include "../util/NetJson.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <cstring>
@@ -126,7 +127,7 @@ struct LocalService : MatchmakingService {
 		for (const std::string& t : targets()) {
 			uint32_t ip;
 			uint16_t port;
-			if (!EnetRaw::resolve(t, 1234, ip, port))
+			if (!EnetRaw::resolveSoon(t, 1234, ip, port))
 				continue;
 			ENetAddress address;
 			address.host = ip;
@@ -164,7 +165,8 @@ struct LocalService : MatchmakingService {
 			auto q = queries.find(token);
 			if (q == queries.end())
 				continue;
-			const nlohmann::json j = nlohmann::json::parse(std::string((const char*)data + 11, size - 11), nullptr, false);
+			// (any computer on the network may answer, of any shape: NetJson)
+			const nlohmann::json j = NetJson::Parse(std::string_view((const char*)data + 11, size - 11));
 			if (!j.is_object())
 				continue;
 			GameListing l = GameListing::fromJson(j);
@@ -181,6 +183,8 @@ struct LocalService : MatchmakingService {
 				it->second.seen = l.seen;
 				continue;
 			}
+			if (it == found.end() && found.size() >= 500) // (one machine may answer as many)
+				continue;
 			l.id = address;
 			l.addresses = { address };
 			found[key] = l;

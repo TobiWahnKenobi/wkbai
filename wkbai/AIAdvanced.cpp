@@ -40,6 +40,7 @@
 #include "util/SimRandom.h"
 #include "util/DetMath.h"
 #include "util/StriCompare.h"
+#include "util/NetJson.h"
 
 namespace {
 	struct Items {
@@ -1946,7 +1947,7 @@ bool AIController::luaActive()
 		if (luaAI && luaErrors >= 10)
 			luaAI->ok = false;
 		if (!luaPendingState.empty() && luaAI && luaAI->ok) {
-			const nlohmann::json j = nlohmann::json::parse(luaPendingState, nullptr, false);
+			const nlohmann::json j = NetJson::Parse(luaPendingState, NetJson::MAX_FILE_DEPTH);
 			sol::state& lua = luaAI->lua;
 			sol::protected_function load = lua["loadState"];
 			if (!j.is_discarded() && load.valid()) {

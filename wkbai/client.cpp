@@ -9,6 +9,7 @@
 #include "RelayProtocol.h"
 #include "matchmaking/Matchmaking.h"
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include "util/LoadingProgress.h"
 #include "WaterDesign.h"
 #include <filesystem>
@@ -277,27 +278,28 @@ void Client::tick()
 				}
 				// the host's mods: those this computer lacks asked for, their files, then mounted
 				// (QuickStartMenu: sessionModsReady)
-				// (the relay's JSON: a changed relay's of other types made value() throw, ending the game)
+				// (from the relay, of any shape: NetJson)
 				else if (kind == 'l') try {
-					const nlohmann::json list = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
-					const nlohmann::json own = nlohmann::json::parse(ModManifest(), nullptr, false);
+					const nlohmann::json list = NetJson::Parse(std::string_view(packet.data).substr(2));
+					const nlohmann::json own = NetJson::Parse(ModManifest());
 					nlohmann::json session, mods = nlohmann::json::array(), wanted = nlohmann::json::array();
-					session["customOrder"] = list.is_object() && list.value("customOrder", false);
-					for (const auto& m : list.is_object() ? list.value("list", nlohmann::json::array()) : nlohmann::json::array()) {
+					session["customOrder"] = NetJson::Flag(list, "customOrder");
+					for (const auto& m : NetJson::Array(list, "list")) {
 						// (each a folder looked through when they are mounted: a relay naming a million)
 						if (mods.size() >= MAX_HOST_MODS) {
 							printf("Client: the host's logic mods past %zu left out\n", MAX_HOST_MODS);
 							break;
 						}
 						std::string local;
-						for (const auto& o : own.is_object() ? own.value("mods", nlohmann::json::array()) : nlohmann::json::array())
-							if (o.value("files", 0) > 0 && o.value("logic", std::string()) == m.value("logic", std::string("-")))
-								local = o.value("id", std::string());
+						for (const auto& o : NetJson::Array(own, "mods"))
+							if (NetJson::Number(o, "files", 0, 0, INT32_MAX) > 0 && NetJson::Text(o, "logic") == NetJson::Text(m, "logic", "-"))
+								local = NetJson::Text(o, "id");
+						const int64_t index = NetJson::Number(m, "index", 0, 0, INT32_MAX);
 						if (!local.empty())
 							mods.push_back({ { "local", local } });
 						else {
-							mods.push_back({ { "sent", m.value("index", 0) }, { "name", HostLine(m.value("name", std::string("host mod")), 200) } });
-							wanted.push_back(m.value("index", 0));
+							mods.push_back({ { "sent", index }, { "name", HostLine(NetJson::Text(m, "name", "host mod"), 200) } });
+							wanted.push_back(index);
 						}
 					}
 					session["mods"] = mods;
@@ -321,17 +323,17 @@ void Client::tick()
 					sessionModsReady = true;
 				}
 				else if (kind == 'w') try {
-					const nlohmann::json w = nlohmann::json::parse(packet.data.substr(2), nullptr, false);
+					const nlohmann::json w = NetJson::Parse(std::string_view(packet.data).substr(2));
 					relayWelcomed = true;
-					relayDelay = w.is_object() ? std::min(w.value("delay", 0u), (uint32_t)Server::MAX_SPECTATOR_DELAY) : 0u;
+					relayDelay = (uint32_t)NetJson::Number(w, "delay", 0, 0, Server::MAX_SPECTATOR_DELAY);
 					printf("Client: watching %s through the spectator relay, %u s late\n", relayGame.c_str(), relayDelay);
 					// the game as its host lists it now
-					const nlohmann::json l = w.is_object() ? w.value("listing", nlohmann::json::object()) : nlohmann::json::object();
+					const nlohmann::json& l = NetJson::Object(w, "listing");
 					std::string what;
-					if (l.is_object() && l.value("name", std::string()).size())
-						what = " " + HostLine(l.value("name", std::string()), 100) + " (" + HostLine(l.value("host", std::string("?")), 100) + ", "
-							+ HostLine(l.value("map", std::string("?")), 100) + ", "
-							+ std::to_string(l.value("players", 0)) + " players)";
+					if (!NetJson::Text(l, "name").empty())
+						what = " " + HostLine(NetJson::Text(l, "name"), 100) + " (" + HostLine(NetJson::Text(l, "host", "?"), 100) + ", "
+							+ HostLine(NetJson::Text(l, "map", "?"), 100) + ", "
+							+ std::to_string(NetJson::Number(l, "players", 0, 0, 999)) + " players)";
 					if (!what.empty())
 						printf("Client: the relay's game:%s\n", what.c_str());
 					addChat("Watching" + what + " through the spectator relay: the game is shown " + std::to_string(relayDelay) + " s late.");
@@ -1434,13 +1436,19 @@ void Client::tick()
 				if (kind == 1) {
 					charredTrees.clear();
 					treeBurnStart.clear();
+					treeBurnAges.clear();
 				}
 				const uint8_t n = br.readUint8();
 				for (uint8_t i = 0; i < n; i++) {
 					const uint32_t id = br.readUint32();
 					if (charredTrees.insert(id).second && kind == 0) {
-						treeBurnStart[id] = timeManager.currentTime;
-						if (ClientGameObject* o = findObject(id))
+						// (trees caught together: each its own moment within 6 s; one alone, or the one
+						// lightning struck, at once)
+						ClientGameObject* o = findObject(id);
+						const bool struck = o && (o->position - environment.lightningPos).sqlen2xz() < 1.0f;
+						const float delay = n > 1 && !struck ? 6.0f * (id * 2654435761u >> 22) / 1023.0f : 0.0f;
+						treeBurnStart[id] = timeManager.currentTime + delay;
+						if (o)
 							o->markForest();
 					}
 				}

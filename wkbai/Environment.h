@@ -363,6 +363,9 @@ struct EnvironmentView {
 	int severity = 1; // the season's: 0 gentle, 1 normal, 2 harsh (the sea's ice: SeaIceReach)
 	float lightningFlash = 0.0f;  // 0..1, this frame
 	Vector3 lightningPos;
+	float cloudGlow = 0.0f;       // 0..1: a flash inside the clouds, without a bolt (the look only)
+	Vector3 cloudGlowPos;
+	float flashLight = 0.0f;      // how much of both is in the exposure (1 + this)
 	Vector3 wind{ 0.3f, 0.0f, 0.1f }; // metres per second of the falling rain and snow
 	// the 3D scene's grade: night darker and paler, fog nearer (the renderers' FogBuffer)
 	float exposure = 1.0f, saturation = 1.0f, fogDistance = 1.0f;

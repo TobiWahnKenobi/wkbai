@@ -1,6 +1,6 @@
 ---
 title: System
-ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/displayMode#display-mode, option/vsync#v-sync, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size]
+ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/displayMode#display-mode, option/vsync#v-sync, option/fpsLimit#frame-rate-limit, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size]
 order: 50
 ---
 
@@ -25,6 +25,12 @@ Takes effect at once.
 ## V-sync
 
 On (the default): each frame waits for the display, so the picture never tears and the game runs at most at the display's refresh rate. Off: frames go out as fast as they are made; useful to measure speed, but the picture may tear.
+
+## Frame rate limit
+
+**Off** (the default): the game draws as many frames per second as V-sync and your computer allow. **30** to **240**: at most that many. A lower limit keeps the graphics card cooler and quieter and saves power, for example on a laptop. With V-sync on as well, the lower of the two counts. Takes effect at once.
+
+`"fpsLimit"` in wkconfig.json takes any value from 10 to 1000, and 0 for off. The benchmark in the options runs without the limit.
 
 ## Show FPS
 

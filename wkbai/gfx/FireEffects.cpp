@@ -181,11 +181,17 @@ float3 Unlin(float3 c)
 	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
 
+// (of the lattice's whole numbers, exact however far the noise has risen with the game time: with
+// the usual frac(p * 456.21) in floats the finest octave had no rows left after an hour of a game,
+// the coarsest after six, the flames smooth upright bands)
 float Hash(float2 p)
 {
-	p = frac(p * float2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return frac(p.x * p.y);
+	int2 i = int2(p);
+	uint h = uint(i.x) * 0x8da6b343u ^ uint(i.y) * 0xd8163841u;
+	h ^= h >> 15; h *= 0x2c1b3c6du;
+	h ^= h >> 12; h *= 0x297a2d39u;
+	h ^= h >> 15;
+	return (h & 0xffffffu) / 16777216.0;
 }
 
 float Noise(float2 p)
@@ -212,7 +218,7 @@ cbuffer FireBuffer
 	float4 Params;   // the game time (seconds), the level (1 Low, 2 High), the depth on, the emission's exposure
 	float4 CamRight; // the camera's right in the world; w: 1 / the target's width
 	float4 CamUp;    // its up; w: 1 / the target's height
-	float4 Screen;   // the projection's P33 and P43, 0, 0
+	float4 Screen;   // the projection's P33 and P43, the wind on the flames (x, z, m/s)
 	float4 Light;    // the light on the smoke (rgb)
 };
 
@@ -237,6 +243,9 @@ FIRE_OUTPUT VS_Fire(float4 A : ATTRIB0, float4 B : ATTRIB1, float4 C : ATTRIB2, 
 	float w = A.w * 0.5, h = w * C.y;
 	float3 centre = A.xyz + CamUp.xyz * h * C.z;
 	float3 world = centre + CamRight.xyz * c.x * w + CamUp.xyz * c.y * h;
+	// a standing fire's flame leans with the wind, its foot staying (C.w: how far a metre up, a m/s)
+	if (C.x < 0.5)
+		world.xz += Screen.zw * (C.w * (c.y + 1) * h);
 	FIRE_OUTPUT o;
 	o.Pos = mul(float4(world, 1), Transform);
 	o.World = world;
@@ -349,6 +358,16 @@ float4 Smoke(FIRE_OUTPUT i)
 	float n = Fbm(i.UV * 2.4 + seed * 7.3 + float2(0, -Params.x * 0.07), 2);
 	float a = i.Look.x * (1 - r2) * (1 - r2) * saturate(0.25 + n * 1.3) * SoftEdge(i, i.More.y * 0.4);
 	float grey = i.Look.w;
+	// a large puff (a burning tree's, GROWN_SMOKE): its outline eaten by finer noise, else a round disc from afar,
+	// mottled, and paler as it thins
+	float large = i.More.x > 2.2 ? saturate((i.More.y - 3) / 6) : 0;
+	if (large > 0) {
+		float m = Fbm(i.UV * 3.7 + seed * 11.9 + float2(0, -Params.x * 0.05), 3);
+		float edge = saturate((1 - sqrt(r2)) * 1.5 - (1 - m) * 0.95 + 0.12);
+		float ragged = i.Look.x * edge * edge * (3 - 2 * edge) * (0.5 + 0.5 * n) * SoftEdge(i, i.More.y * 0.4);
+		a = lerp(a, ragged, large);
+		grey = lerp(grey, (0.3 + 0.35 * i.Look.y) * (0.75 + 0.5 * m) * (0.85 + 0.3 * i.UV.y), large);
+	}
 	// (linear lighting: the sky's light and the fire's from below summed in linear light)
 	float3 col = Unlin(Lin(grey * Light.rgb) + Lin(Blackbody(1200) * i.More.z * 0.45 * saturate(1 - i.UV.y * 0.8)));
 	col = lerp(col, FogTint(i.World), i.Fog);
@@ -520,12 +539,21 @@ namespace {
 		Vector3 base, sum;
 		float size = 0, alpha = 0, heat = 1, lowest = 1e9f;
 		int count = 0;
-		uint32_t seed = 0;
-		bool standing = false;
+		uint32_t seed = 0, objid = 0;
+		bool standing = false, grown = false;
 	};
 
 	// a flame's height over its width
 	const float FLAME_ASPECT = 1.7f;
+	// a fire's wind (the lobby's, Wind.h, also without the seasons), a gale's lean held to 6 m/s
+	Vector3 HeldWind()
+	{
+		Vector3 wind(g_environment.wind.x, 0, g_environment.wind.z);
+		if (wind.len2xz() > 6.0f)
+			wind = wind * (6.0f / wind.len2xz());
+		return wind;
+	}
+
 	// how far a standing fire's flames are sunk into what burns, in their half-heights
 	const float STANDING_SINK = 0.4f;
 	// and how much taller they are (what's sunk still reaching out)
@@ -547,6 +575,13 @@ void BeginFrame(int quality, bool available)
 		s_damage.clear();
 	if (s_level == ORIGINAL || s_scale.size() > 4096)
 		s_scale.clear();
+}
+
+void Reset()
+{
+	s_damage.clear();
+	s_scale.clear();
+	s_pending.clear();
 }
 
 int Level() { return s_level; }
@@ -628,6 +663,13 @@ void Add(const Particle& p, float now, float size, float alpha)
 	Flame f;
 	f.position = const_cast<Particle&>(p).getPosition(now); // (not const in ParticleContainer.h)
 	f.emitter = p.startPosition;
+	// the system's Wind force (a building's fire 0.5; the original's data): the particle taken along
+	// ever faster, as with that much drag (2 m after 4 s in a metre a second)
+	for (const auto& force : p.system->Particles.Forces)
+		if (force.direction == PSForceType::Wind && force.intensity > 0.0f) {
+			const float age = std::max(now - p.startTime, 0.0f), k = force.intensity;
+			f.position += HeldWind() * (age - (1.0f - std::exp(-k * age)) / k);
+		}
 	// (a fire the rain is putting out, or snow holding down: smaller and fainter, cooler)
 	const float share = ShareOf(p.objid);
 	const float grown = ScaleOf(p.objid);
@@ -650,18 +692,24 @@ const std::vector<Flame>& Pending() { return s_pending; }
 
 void Clear() { s_pending.clear(); }
 
-void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& out)
+void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& out, std::vector<Vector3>* anchors)
 {
 	out.clear();
+	if (anchors)
+		anchors->clear();
 	if (level <= ORIGINAL || s_pending.empty())
 		return;
+	Vector3 anchor; // where the fire of what is pushed next stands (Draw's order)
 	auto push = [&](const Vector3& at, float width, float alpha, float life, float seed, float heat, int kind, float aspect, float lift, float extra) {
-		out.push_back(Instance{ { at.x, at.y, at.z, width }, { alpha, life, seed, heat }, { (float)kind, aspect, lift, extra } });
+		out.push_back(Instance{ { at.x, at.y, at.z, width }, { alpha, life, seed, heat }, { kind == GROWN_SMOKE ? SMOKE + 0.25f : (float)kind, aspect, lift, extra } });
+		if (anchors)
+			anchors->push_back(anchor);
 	};
 	// High: the fires as wholes (the glow, the shimmer and the smoke)
 	// (kept between frames: no allocations once they have grown)
-	static std::vector<Cluster> clusters;
+	static std::vector<Cluster> clusters, columns;
 	static std::unordered_map<uint64_t, size_t> index;
+	static std::unordered_map<uint32_t, size_t> grown; // (an object's column, of those with a scale)
 	clusters.clear();
 	index.clear();
 	{
@@ -677,6 +725,7 @@ void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& 
 				clusters.back().seed = Mix((uint32_t)key ^ (uint32_t)(key >> 32));
 				clusters.back().standing = standing;
 				clusters.back().base = f.emitter;
+				clusters.back().objid = f.objid;
 			}
 			Cluster& c = clusters[it->second];
 			c.sum += f.position;
@@ -695,20 +744,50 @@ void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& 
 		if (shimmer && level >= HIGH)
 			for (const Cluster& c : clusters)
 				if (c.standing)
-					push(c.base + Vector3(0, c.size * 0.35f, 0), c.size * 1.1f, Saturate(c.alpha), 0, 0, c.heat, SHIMMER, 1.9f, 0.4f, 1.0f);
+					anchor = c.base, push(c.base + Vector3(0, c.size * 0.35f, 0), c.size * 1.1f, Saturate(c.alpha), 0, 0, c.heat, SHIMMER, 1.9f, 0.4f, 1.0f);
 		// the smoke of a standing fire, at Low and High: a column of puffs rising from its flames'
 		// tops, drifting with the wind, growing and thinning (a puff every LIFE / count seconds, evenly,
 		// each its own path), thicker the more the building is damaged
-		// (the lobby's wind, Wind.h, also without the seasons; a gale's lean held to 6 m/s)
-		Vector3 wind = g_environment.wind;
-		if (wind.len2xz() > 6.0f)
-			wind = wind * (6.0f / wind.len2xz());
+		const Vector3 wind = HeldWind();
+		// (a fire grown to what burns, SetScale: a burning tree, has several fires' flames in one
+		// crown, each many metres wide: one column for all of them, from their middle, its seed the
+		// tree's, as the emitters rise with the flames. A column each, a dozen puffs apiece in the
+		// same place, was a round black ball from afar)
+		columns.clear();
+		grown.clear();
 		for (const Cluster& c : clusters) {
+			if (!c.standing || !c.objid || !s_scale.count(c.objid)) {
+				columns.push_back(c);
+				continue;
+			}
+			auto [it, isNew] = grown.try_emplace(c.objid, columns.size());
+			if (isNew) {
+				columns.push_back(c);
+				Cluster& g = columns.back();
+				g.seed = Mix(c.objid * 0x9E3779B1U);
+				g.sum = c.base;
+				g.count = 1;
+				g.grown = true;
+				continue;
+			}
+			Cluster& g = columns[it->second];
+			g.sum += c.base;
+			g.count++;
+			g.size = std::max(g.size, c.size);
+			g.alpha = std::max(g.alpha, c.alpha);
+			g.heat = std::max(g.heat, c.heat);
+		}
+		for (const auto& [objid, k] : grown)
+			columns[k].base = columns[k].sum / (float)columns[k].count;
+		for (const Cluster& c : columns) {
 			if (!c.standing)
 				continue;
+			anchor = c.base;
 			const float damage = (c.heat - 1.0f) / 0.6f;
 			const int puffs = (level >= HIGH ? 9 : 6) + (int)std::lround((level >= HIGH ? 6.0f : 3.0f) * damage);
-			const float LIFE = 10.0f, rise = 1.0f + 0.08f * c.size;
+			// (a large fire's smoke rises faster, its column about three times the fire's size high:
+			// at a small one's pace its puffs, wider than the way they rose, piled up in one place)
+			const float LIFE = 10.0f, rise = std::max(1.0f + 0.08f * c.size, c.grown ? 0.3f * c.size : 0.0f);
 			const float strength = Saturate(c.alpha * 0.8f) * (0.5f + 0.3f * damage);
 			for (int k = 0; k < puffs; k++) {
 				const uint32_t ps = Mix(c.seed + (uint32_t)k * 0x9E3779B1U);
@@ -723,7 +802,7 @@ void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& 
 				if (a <= 0.01f)
 					continue;
 				const float grey = 0.2f + 0.3f * u + 0.06f * Hash01(ps ^ 0xabcdefU);
-				push(at, width, a, u, Hash01(ps ^ 0x13579U), grey, SMOKE, 1.0f, 0.0f, Saturate(1.0f - u * 3.0f));
+				push(at, width, a, u, Hash01(ps ^ 0x13579U), grey, c.grown ? GROWN_SMOKE : SMOKE, 1.0f, 0.0f, Saturate(1.0f - u * 3.0f));
 			}
 		}
 	}
@@ -745,12 +824,18 @@ void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& 
 		// of the flame's width more by the end of its life)
 		const float late = Saturate((f.life - 0.5f) * 2.0f);
 		at.y += late * late * width * 0.65f;
-		push(at, width, f.alpha, f.life, Hash01(f.seed), f.heat, FLAME, aspect, 0.45f, 0.0f);
+		anchor = f.system->standingFire ? f.emitter : f.position;
+		if (auto it = grown.find(f.objid); f.system->standingFire && it != grown.end())
+			anchor = columns[it->second].base;
+		// (the lean of a flame of its height in the wind: its tangent 0.7 U / sqrt(g H), Thomas 1963)
+		const float lean = f.system->standingFire ? 0.7f / std::sqrt(9.81f * std::max(width * aspect, 1.0f)) : 0.0f;
+		push(at, width, f.alpha, f.life, Hash01(f.seed), f.heat, FLAME, aspect, 0.45f, lean);
 	}
-	// the glow around each fire, flickering
+	// the glow around each fire, flickering (one for a burning tree: one per flame point added up
+	// to a white disc with a hard edge)
 	if (level >= HIGH)
-		for (const Cluster& c : clusters)
-			push(c.base + Vector3(0, c.size * (c.standing ? 0.1f : 0.3f), 0), c.size * 1.6f, Saturate(c.alpha * 0.7f), 0, 0, c.heat, GLOW, 1.0f, 0.0f,
+		for (const Cluster& c : columns)
+			anchor = c.base, push(c.base + Vector3(0, c.size * (c.standing ? 0.1f : 0.3f), 0), c.size * 1.6f, Saturate(c.alpha * 0.7f), 0, 0, c.heat, GLOW, 1.0f, 0.0f,
 				Flicker(time, c.seed) * (0.8f + 0.4f * (c.heat - 1.0f) / 0.6f));
 }
 
@@ -788,10 +873,24 @@ void Draw(IRenderer* gfx, const Camera& camera, float time)
 		s_res.boundScene = nullptr;
 	}
 	shimmer = shimmer && s_res.sceneCopy;
-	static std::vector<Instance> instances;
+	static std::vector<Instance> instances, sorted;
+	static std::vector<Vector3> anchors;
+	static std::vector<std::pair<float, uint32_t>> order;
 	{
 		PROFILE_SCOPE("Instances");
-		BuildInstances(s_level, time, shimmer, instances);
+		BuildInstances(s_level, time, shimmer, instances, &anchors);
+		// the fires from the farthest to the nearest, each fire's smoke, flames and glow together in
+		// their order (by kind for all at once, a far fire's flames shone through a near one's
+		// smoke); the shimmer first, as it draws the frame from before the fires
+		const Vector3 eye = camera.position, ahead = camera.direction.normal();
+		order.resize(instances.size());
+		for (size_t i = 0; i < instances.size(); i++)
+			order[i] = { instances[i].c[0] == (float)SHIMMER ? -1e30f : -(anchors[i] - eye).dot(ahead), (uint32_t)i };
+		std::sort(order.begin(), order.end()); // (the index: its fire's own order kept)
+		sorted.resize(instances.size());
+		for (size_t i = 0; i < order.size(); i++)
+			sorted[i] = instances[order[i].second];
+		instances.swap(sorted);
 	}
 	s_pending.clear();
 	if (instances.empty())
@@ -828,6 +927,7 @@ void Draw(IRenderer* gfx, const Camera& camera, float time)
 		for (int c = 0; c < 3; c++)
 			light[c] = (day * (0.55f * v.sun.colour[c] + 0.45f * v.sun.ambient[c]) + night * moonLevel * moon[c]) * (1.0f - 0.15f * Saturate(v.cloudCover));
 	}
+	const Vector3 wind = HeldWind();
 	const Matrix& view = camera.viewMatrix;
 	const Matrix& proj = camera.projMatrix;
 	const float data[20] = {
@@ -835,7 +935,7 @@ void Draw(IRenderer* gfx, const Camera& camera, float time)
 		time, (float)s_level, depthOn ? 1.0f : 0.0f, g_renderSettings.exposure,
 		view._11, view._21, view._31, 1.0f / td.Width,
 		view._12, view._22, view._32, 1.0f / td.Height,
-		proj._33, proj._43, 0, 0,
+		proj._33, proj._43, wind.x, wind.z,
 		light[0], light[1], light[2], 0,
 	};
 	void* mapped = nullptr;

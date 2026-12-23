@@ -1415,6 +1415,22 @@ void AmbientThunder(const Vector3& strike)
 		g_thunder.push_back({ NowSeconds() + distance / 343.0f, d, distance });
 }
 
+void AmbientCloudThunder(const Vector3& flash)
+{
+	if (!AmbienceOn("ambienceThunder") || !g_focusKnown || g_thunder.size() >= 8)
+		return;
+	// a rumble without a clap, muffled by the cloud (as from 2.5 km at least), heard as long after
+	// the flash as the sound takes from there; the storm's next grumble of its own waits for it
+	Vector3 d = flash - g_ear;
+	const float distance = std::sqrt(d.sqlen3());
+	d = distance > 1.0f ? d * (1.0f / distance) : Vector3(0, 1, 0);
+	const double now = NowSeconds();
+	Thunder t{ now + distance / 343.0f, d, std::max(distance, 2500.0f) };
+	t.clap = false;
+	g_thunder.push_back(t);
+	g_nextRumble = now + Random(30.0f, 60.0f);
+}
+
 std::string AmbientDebugText()
 {
 	std::string s;

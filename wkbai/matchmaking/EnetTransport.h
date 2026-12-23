@@ -11,7 +11,9 @@
 #pragma once
 
 #include "Matchmaking.h"
+#include <atomic>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -30,9 +32,19 @@ namespace EnetRaw {
 	// "a.b.c.d:port" (ip and port in network order, as ENet keeps them)
 	std::string addressText(uint32_t ip, uint16_t port);
 	bool resolve(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port);
+	// The same without waiting, for what is asked again and again (the game list's refresh, on the
+	// menu's thread): a name is looked up on a thread of its own, false until it is known; looked
+	// up again after a minute. A relay game's line ("address/game/key") is no address
+	bool resolveSoon(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port);
+
+	// Where a joining guest asks the host to send ({ "endpoints": ["a.b.c.d:port", ...] }), so the
+	// host's NAT lets it in: at most MAX_LISTED_ADDRESSES, numeric ones only (any guest may send
+	// this: a name was looked up while the game stood still), no broadcast or multicast address
+	std::vector<std::pair<uint32_t, uint16_t>> punchTargets(const std::string& hello);
 
 	// The public address this ENet host's socket is seen at, from a STUN server ("host:port"),
-	// asked once; "" until answered (or when no server is set)
+	// asked once; "" until answered (or when no server is set). The server's name is looked up in
+	// the background (resolveSoon)
 	struct Stun {
 		void start(_ENetHost* host, const std::string& server);
 		void stop();
@@ -42,7 +54,8 @@ namespace EnetRaw {
 	private:
 		_ENetHost* host = nullptr;
 		int handle = 0;
-		uint32_t serverIp = 0;
+		std::string server;
+		uint32_t serverIp = 0; // 0: its name isn't known yet
 		uint16_t serverPort = 0;
 		uint8_t transaction[12] = {};
 		uint64_t askedAt = 0;
@@ -65,7 +78,8 @@ private:
 };
 
 // A guest's ENet connection to one of a host's addresses: all are tried at once, the first to
-// answer is kept
+// answer is kept. A name is looked up on a thread of its own: a name server that doesn't answer
+// takes seconds, and the menu, or the players' game (its host's relay), stood still that long
 struct EnetGuestConnection : GuestConnection {
 	// bind: wkconfig.json "hostBind" (tests: this machine only), else any
 	EnetGuestConnection(const std::vector<std::string>& addresses, const std::string& bind);
@@ -77,6 +91,7 @@ struct EnetGuestConnection : GuestConnection {
 	// before connecting, a raw datagram from this socket (a punch through this side's NAT)
 	_ENetHost* host() const { return enet; }
 	bool failed() const { return lost && !everConnected; }
+	bool notFound() const override { return lost && !everConnected && known == 0; }
 	// how long it has been trying, milliseconds
 	uint64_t trying() const;
 private:
@@ -86,4 +101,14 @@ private:
 	bool lost = false, everConnected = false;
 	uint64_t startTime = 0;
 	int pending = 0;
+	size_t known = 0; // (the addresses found)
+	struct Lookup {
+		std::string address;
+		uint32_t ip = 0;
+		uint16_t port = 0;
+		bool found = false;
+		std::atomic<bool> done{ false }; // (the rest read once it is)
+	};
+	std::vector<std::shared_ptr<Lookup>> lookups;
+	bool connectTo(const std::string& name, uint32_t ip, uint16_t port);
 };

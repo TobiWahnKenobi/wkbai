@@ -55,6 +55,8 @@ bool g_rayTracingBuffers = false;
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 #include <SDL3/SDL_loadso.h>
+#include <SDL3/SDL_timer.h>
+#include "../util/FramePacer.h"
 #include <SDL3/SDL_filesystem.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -2333,6 +2335,8 @@ struct DiligentRenderer : DiligentGfx
 		writeFogBuffer();
 	}
 
+	FramePacer pacer;
+
 	void EndDrawing() override
 	{
 		if (gpuStart[0]) {
@@ -2346,6 +2350,9 @@ struct DiligentRenderer : DiligentGfx
 		closeIfDeviceLost(); // (a hang shows at Present)
 		ShaderCache::OnFrame(); // (a line after each burst of compiling; the pipeline cache saved)
 		frame++;
+		// the frame rate limit: waited here, before the next frame reads the mouse and the keys
+		if (const uint64_t ns = pacer.waitNS(SDL_GetTicksNS(), g_renderSettings.fpsLimit))
+			SDL_DelayPrecise(ns);
 	}
 
 	void ClearFrame(bool clearColors, bool clearDepth, uint32_t color) override

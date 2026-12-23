@@ -67,6 +67,21 @@ namespace {
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
 		return (float)(n & 0x7fffffffu) / (float)0x7fffffff;
 	}
+	// A strike's light over its time (seconds, 0 to 1): one to three return strokes down the same
+	// channel, each there at once and gone again in a twentieth of a second, the channel glowing on
+	// between them, the last one's fading slowest. From the strike's seed: no two flicker alike.
+	// (never more than three flashes within a second: more can harm people sensitive to flicker)
+	float StrikeLight(uint32_t seed, float t) {
+		const int strokes = 1 + std::min(2, (int)(Hash(seed + 101u) * 3.6f)); // (mostly two or three)
+		float light = 0.0f, at = 0.0f;
+		for (int i = 0; i < strokes && t >= at; i++) {
+			const float power = i == 0 ? 1.0f : 0.45f + 0.5f * Hash(seed + 110u + i);
+			const float s = t - at;
+			light = std::max(light, power * (0.7f * std::exp(-s / (i == strokes - 1 ? 0.12f : 0.05f)) + 0.3f * std::exp(-s / 0.17f)));
+			at += 0.07f + 0.12f * Hash(seed + 120u + i);
+		}
+		return light > 0.03f ? light : 0.0f;
+	}
 }
 
 // The wind drawn (Wind.h, g_wind): the server's (once a game second) eased between its messages,
@@ -319,6 +334,15 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
 	v.sun = ComputeSun(v.dayFraction, v.yearFraction, es.seasons, v.cloudCover, moonAge, es.latitude);
+	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
+	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
+	{
+		const float flash = std::max(v.lightningFlash, 0.5f * v.cloudGlow) * (1.0f - v.sun.daylight);
+		const float blue[3] = { 0.30f, 0.36f, 0.50f };
+		for (int c = 0; c < 3; c++)
+			v.sun.ambient[c] += blue[c] * flash;
+		v.sun.skyLightScale += 0.8f * flash;
+	}
 	// the sun's frame: the compass of the minimap (north up: +z, east to the right: +x), so the sun
 	// rises in the east, stands in the south at noon and sets in the west, at 47 degrees north
 	// as in central Europe (ComputeSun: north-east to south-east by the season). It had followed
@@ -391,19 +415,45 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		AmbientThunder(st.lightningPos); // (its thunder, AmbientAudio.cpp)
 	}
 	const float since = (SDL_GetTicks() - g_flashStart) / 1000.0f;
-	v.lightningFlash = g_flashStart && since < 0.35f ? (since < 0.08f ? 1.0f : since < 0.16f ? 0.3f : since < 0.22f ? 0.8f : 1.0f - since / 0.35f) : 0.0f;
+	v.lightningFlash = g_flashStart && since < 1.2f ? StrikeLight(g_boltSeed, since) : 0.0f;
 	v.lightningFlash *= shown; // (no strike before the storm's clouds)
 	v.lightningPos = g_boltPos;
+	// Between the strikes the thunderclouds light up from inside, without a bolt (most of a storm's
+	// lightning never reaches the ground): every 3 to 11 seconds somewhere in the clouds around,
+	// mostly where the player looks. The look only: no strike, nothing the simulation knows of
+	{
+		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
+		static uint32_t glowSeed = 1;
+		const float t = SDL_GetTicks() / 1000.0f;
+		if (v.active && v.weather == WEATHER_THUNDERSTORM && t >= glowNext) {
+			glowSeed = glowSeed * 2654435761u + 77u;
+			const float looking = std::atan2(client->camera.direction.z, client->camera.direction.x);
+			const float a = looking + (Hash(glowSeed) - 0.5f) * (Hash(glowSeed + 1u) < 0.7f ? 2.0f : 6.2831853f);
+			const float d = 250.0f + 1500.0f * Hash(glowSeed + 2u);
+			v.cloudGlowPos = client->camera.position + Vector3(std::cos(a), 0.0f, std::sin(a)) * d;
+			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
+			glowStart = t;
+			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
+				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, STORM_CLOUD_BASE + 200.0f, 0.0f)); // (its rumble)
+		}
+		const float age = t - glowStart;
+		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
+	}
 	// tests (environment variable WKB_TEST_LIGHTNING="seed,distance,flash", each optional): a bolt
-	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35)
+	// held that far (75 m) in front of the camera, its shape from the seed (12345), that bright (0.35);
+	// a fourth value 1: a flash inside the cloud there instead, no bolt
 	static const char* const testBolt = getenv("WKB_TEST_LIGHTNING");
 	if (testBolt) {
 		unsigned seed = 12345;
 		float distance = 75.0f, flash = 0.35f;
-		sscanf(testBolt, "%u,%f,%f", &seed, &distance, &flash);
+		int inside = 0;
+		sscanf(testBolt, "%u,%f,%f,%d", &seed, &distance, &flash, &inside);
 		const Vector3 ahead = client->camera.position + Vector3(client->camera.direction.x, 0, client->camera.direction.z).normal() * distance;
 		v.lightningPos = Vector3(ahead.x, terrain->getHeight(ahead.x, ahead.z), ahead.z);
-		v.lightningFlash = flash;
+		v.lightningFlash = inside ? 0.0f : flash;
+		v.cloudGlow = inside ? flash : 0.0f;
+		v.cloudGlowPos = v.lightningPos;
 		g_boltSeed = seed;
 	}
 	// the grade: darker and paler at night and under heavy cloud, brighter in a flash. With the
@@ -413,8 +463,12 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	const bool physicalSky = g_renderSettings.skyModel >= 1 && g_renderSettings.sky && g_renderSettings.dynamicClouds >= 3;
 	const float gradeT = std::clamp((v.sun.sunTrue.y + 0.14f) / 0.16f, 0.0f, 1.0f);
 	const float gradeLight = physicalSky ? gradeT * gradeT * (3.0f - 2.0f * gradeT) : v.sun.daylight;
-	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + (1.2f - 1.0f * gradeLight) * v.lightningFlash); // (a flash lights up the night; by day only a little, the bolt itself stands out)
+	// (a flash lights up the night; by day only a little, the bolt itself stands out. One inside the
+	// clouds lights the land a little over half as much)
+	v.flashLight = (1.2f - 1.0f * gradeLight) * std::max(v.lightningFlash, 0.6f * v.cloudGlow);
+	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + v.flashLight);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
+	v.saturation += (0.9f - v.saturation) * std::clamp(v.flashLight / 1.2f, 0.0f, 1.0f) * (1.0f - gradeLight); // (the night's grey grade gives way: a flash is blue)
 	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
 	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
@@ -1031,7 +1085,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 			const float length = (b - a).len3();
 			std::vector<Vector3> pts{ a };
 			jag(pts, a, b, length * (depth == 0 ? 0.3f : 0.4f));
-			draw(pts, w0, w1, alpha, depth == startDepth ? 0.12f : 0.0f);
+			draw(pts, w0, w1, alpha, depth == startDepth ? 0.22f : 0.0f);
 			// branches: from the upper three quarters, more often higher up (none where
 			// the channel still comes out of the cloud: they hung in the air, brighter than it)
 			if (depth >= 2)
@@ -1102,6 +1156,50 @@ namespace {
 		tex = gfx->CreateTexture(bmp, 1);
 		return tex;
 	}
+	// the burnt ground: where, how wide, since when
+	struct Burnt { float x, z, radius, born; uint32_t id; };
+	std::vector<Burnt> g_burnt;
+	std::unordered_map<uint32_t, size_t> g_burntIds;
+	const Client* g_burntClient = nullptr;
+	const float BURNT_LIFE = 900.0f;
+
+	// a scorched spot: ragged, its edge eaten by noise, soft (alpha), white (tinted by the vertices)
+	texture BurntTexture(IRenderer* gfx)
+	{
+		static texture tex = nullptr;
+		if (tex)
+			return tex;
+		constexpr int N = 64;
+		auto hash = [](int x, int y) {
+			uint32_t h = (uint32_t)x * 0x8da6b343u ^ (uint32_t)y * 0xd8163841u;
+			h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 12; h *= 0x297a2d39u; h ^= h >> 15;
+			return (h & 0xffff) / 65535.0f;
+		};
+		auto noise = [&](float x, float y) {
+			const int ix = (int)std::floor(x), iy = (int)std::floor(y);
+			float fx = x - ix, fy = y - iy;
+			fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+			const float a = hash(ix, iy) + (hash(ix + 1, iy) - hash(ix, iy)) * fx, b = hash(ix, iy + 1) + (hash(ix + 1, iy + 1) - hash(ix, iy + 1)) * fx;
+			return a + (b - a) * fy;
+		};
+		Bitmap bmp;
+		bmp.width = bmp.height = N;
+		bmp.format = BMFORMAT_R8G8B8A8;
+		bmp.pixels.resize(N * N * 4);
+		for (int y = 0; y < N; y++)
+			for (int x = 0; x < N; x++) {
+				const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
+				const float r = std::hypot(u * 2 - 1, v * 2 - 1);
+				const float n = 0.5f * noise(u * 4, v * 4) + 0.3f * noise(u * 9 + 20, v * 9) + 0.2f * noise(u * 19, v * 19 + 40);
+				float a = std::clamp((1.0f - r) * 2.2f - (1.0f - n) * 0.9f, 0.0f, 1.0f);
+				a = a * a * (3 - 2 * a) * (0.7f + 0.3f * n);
+				uint8_t* p = &bmp.pixels[(y * N + x) * 4];
+				p[0] = p[1] = p[2] = 255;
+				p[3] = (uint8_t)(a * 255.0f);
+			}
+		tex = gfx->CreateTexture(bmp, 1);
+		return tex;
+	}
 	texture WhiteTexture(IRenderer* gfx)
 	{
 		static texture tex = nullptr;
@@ -1118,6 +1216,18 @@ namespace {
 	}
 }
 
+void AddBurntGround(Client* client, uint32_t id, const Vector3& at, float radius)
+{
+	if (g_burntClient != client) {
+		g_burnt.clear();
+		g_burntIds.clear();
+		g_burntClient = client;
+	}
+	if (g_burnt.size() >= 1500 || !g_burntIds.try_emplace(id, g_burnt.size()).second)
+		return;
+	g_burnt.push_back({ at.x, at.z, radius, (float)client->timeManager.currentTime, id });
+}
+
 void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 {
 	const EnvironmentView& v = g_environment;
@@ -1129,7 +1239,8 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 	const bool flooding = v.waterRise > 0.05f && !g_terrainDrawsFlood;
 	g_terrainDrawsFlood = false;
 	const bool printing = quality >= 2 && (v.snowCover > 0.12f || v.wetness > 0.35f);
-	if (!flooding && !printing && g_prints.empty())
+	const bool burnt = g_burntClient == client && !g_burnt.empty() && v.snowCover < 0.9f;
+	if (!flooding && !printing && g_prints.empty() && !burnt)
 		return;
 	static std::unique_ptr<RBatch> batch;
 	if (!batch)
@@ -1179,6 +1290,53 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 		batch->flush();
 		batch->end();
+	}
+
+	// the burnt ground: each spot a sheet of 4 x 4 over the ground, darkening over 20 s as it burns
+	if (burnt) {
+		gfx->SetTexture(0, BurntTexture(gfx));
+		batch->begin();
+		const float nowGame = client->timeManager.currentTime;
+		const float range = std::clamp(reach * 1.6f, 200.0f, 500.0f);
+		for (const Burnt& b : g_burnt) {
+			const float age = nowGame - b.born;
+			if (age < 0 || age > BURNT_LIFE || std::abs(b.x - look.x) > range || std::abs(b.z - look.z) > range)
+				continue;
+			const float fade = std::min(age / 20.0f, 1.0f) * std::min((BURNT_LIFE - age) / 300.0f, 1.0f) * (1.0f - v.snowCover);
+			if (fade <= 0.01f)
+				continue;
+			const uint32_t colour = (uint32_t)(fade * 205.0f) << 24 | 0x14100Cu;
+			// (each its own turn and size)
+			const float turn = (b.id * 2654435761u >> 16) / 65536.0f * 6.2832f, size = b.radius * (0.9f + 0.4f * (b.id * 40503u % 1024) / 1023.0f);
+			const float cs = std::cos(turn) * size, sn = std::sin(turn) * size;
+			batchVertex* verts; uint16_t* indices; uint32_t first;
+			batch->next(25, 96, &verts, &indices, &first);
+			for (int j = 0; j < 5; j++)
+				for (int i = 0; i < 5; i++) {
+					const float u = i / 4.0f, w = j / 4.0f, dx = u * 2 - 1, dz = w * 2 - 1;
+					batchVertex& p = verts[j * 5 + i];
+					p.x = b.x + dx * cs - dz * sn;
+					p.z = b.z + dx * sn + dz * cs;
+					p.y = surface(p.x, p.z) + 0.1f;
+					p.u = u; p.v = w;
+					p.color = colour;
+				}
+			for (int j = 0; j < 4; j++)
+				for (int i = 0; i < 4; i++)
+					for (const int& c : { 0, 6, 1, 0, 5, 6 })
+						*(indices++) = (uint16_t)(first + j * 5 + i + c);
+		}
+		batch->flush();
+		batch->end();
+		// (the faded ones forgotten when half the room is used)
+		if (g_burnt.size() > 750) {
+			std::erase_if(g_burnt, [&](const Burnt& b) {
+				if (nowGame - b.born <= BURNT_LIFE)
+					return false;
+				g_burntIds.erase(b.id);
+				return true;
+			});
+		}
 	}
 
 	// footprints (High and Ultra): every walking unit near the camera leaves one every 0.75 m,
@@ -1328,6 +1486,12 @@ void AddNightLights(Client* client, const Vector3& camera, const Vector3& target
 {
 	const EnvironmentView& v = g_environment;
 	const float dark = 1.0f - v.sun.daylight;
+	// a lightning strike lights the land around it from its channel, blue-white, at night far
+	// more than by day; before every fire and window (the list's nearest first)
+	if (v.active && v.lightningFlash > 0.0f) {
+		const float s = v.lightningFlash * (0.5f + 5.5f * dark);
+		list.push_back({ 0.0f, { v.lightningPos.x, v.lightningPos.y + 90.0f, v.lightningPos.z, 900.0f, 0.72f * s, 0.85f * s, 1.15f * s } });
+	}
 	if (!v.active || dark < 0.05f)
 		return;
 	// The lit buildings (not walls, palisades, gates, towers, farms or foundations), gathered from

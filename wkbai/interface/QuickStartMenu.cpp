@@ -33,6 +33,7 @@
 
 #include "../settings.h"
 #include <nlohmann/json.hpp>
+#include "../util/NetJson.h"
 
 #include <thread>
 #include "../platform.h"
@@ -437,6 +438,16 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		selectSaveGame(request.arg);
 		modeChosen = MODE_MULTIPLAYER_HOST;
 	}
+	else if (request.action == "join" && request.arg.find('/') != std::string::npos) {
+		// "<relay address>/<game id>[/<host key>]", as the host's chat gives it: a relay's game to
+		// watch (Enter in the address field, or Join, tried it as a host's address)
+		std::string arg = request.arg;
+		arg.erase(std::remove_if(arg.begin(), arg.end(), [](unsigned char c) { return std::isspace(c); }), arg.end());
+		if (!arg.empty() && arg.back() == '/')
+			arg.pop_back();
+		std::replace(arg.begin(), arg.end(), '/', '\t');
+		handleRequest({ "watch_relay", arg });
+	}
 	else if (request.action == "join") {
 		joinTarget = request.arg;
 		joinListing.reset();
@@ -448,9 +459,7 @@ void QuickStartMenu::handleRequest(const FrontEnd::Request& request)
 		// "<relay address>\t<game id>[\t<host key's fingerprint>]": watch a game through its
 		// spectator relay (the address without a port: the relay's own, 1235)
 		const size_t tab = request.arg.find('\t');
-		std::string address = request.arg.substr(0, tab);
-		if (address.find(':') == std::string::npos)
-			address += ":" + std::to_string(Relay::DEFAULT_PORT);
+		const std::string address = WithPort(request.arg.substr(0, tab), Relay::DEFAULT_PORT);
 		joinTarget = address;
 		watchGame = tab == std::string::npos ? std::string() : request.arg.substr(tab + 1);
 		const size_t keyTab = watchGame.find('\t');
@@ -777,6 +786,11 @@ void QuickStartMenu::launchGame()
 		}
 		else
 			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ joinTarget.empty() ? std::string("localhost") : joinTarget }, bind);
+		// (its screen names it: it named the address typed in, whatever was joined)
+		const bool watching = !watchGame.empty();
+		std::string joiningTo = joinTarget.empty() ? std::string("localhost") : joinTarget;
+		if (joinListing && !joinListing->hostName.empty())
+			joiningTo = HostLine(joinListing->hostName, 60) + "'s game";
 		rejoinTarget = joinTarget;
 		rejoinListing = std::move(joinListing);
 		rejoinWatchGame = watchGame;
@@ -789,8 +803,10 @@ void QuickStartMenu::launchGame()
 		client->attachInterface(&cliui);
 		// until the host starts the game, the guest's lobby screen (FrontEndUI.lua)
 		FrontEnd* fe = FrontEnd::get();
-		if (fe)
+		if (fe) {
+			fe->setJoining(joiningTo, watching);
 			fe->open("mpguest");
+		}
 		bool inLobby = true, leave = false;
 		// (its load starts when the game set comes: Client, LoadingBegin); the loading frames also
 		// keep the connection served (this guest's progress out, the others' in), its events
@@ -905,7 +921,7 @@ void QuickStartMenu::launchGame()
 				else {
 					printf("disconnected\n");
 					client->serverLink = nullptr;
-					status = "lost";
+					status = connection->notFound() ? "notfound" : "lost";
 				}
 			}
 
@@ -919,16 +935,16 @@ void QuickStartMenu::launchGame()
 			}
 			if (client->sessionModsReady && client->serverLink) {
 				client->sessionModsReady = false;
-				const nlohmann::json session = nlohmann::json::parse(client->sessionMods, nullptr, false);
+				// (the host's, of any shape: NetJson)
+				const nlohmann::json session = NetJson::Parse(client->sessionMods);
 				std::vector<SessionMod> mods;
-				if (session.is_object())
-					for (const auto& m : session.value("mods", nlohmann::json::array())) {
-						if (m.contains("local"))
-							mods.push_back({ m.value("local", std::string()), std::string(), {} });
-						else if (m.contains("sent"))
-							mods.push_back({ "", m.value("name", std::string("host mod")), g_userPath / "HostMods" / std::to_string(m.value("sent", 0)) });
-					}
-				SetSessionMods(mods, session.is_object() && session.value("customOrder", false));
+				for (const auto& m : NetJson::Array(session, "mods")) {
+					if (m.is_object() && m.contains("local"))
+						mods.push_back({ NetJson::Text(m, "local"), std::string(), {} });
+					else if (m.is_object() && m.contains("sent"))
+						mods.push_back({ "", HostLine(NetJson::Text(m, "name", "host mod"), 100), g_userPath / "HostMods" / std::to_string(NetJson::Number(m, "sent", 0, 0, INT32_MAX)) });
+				}
+				SetSessionMods(mods, NetJson::Flag(session, "customOrder"));
 				InitFileSystem();
 				printf("Mods: the host's %zu mods mounted for this game\n", mods.size());
 				// (a spectator through the relay: the relay goes on with the game)
@@ -1935,6 +1951,9 @@ void QuickStartMenu::updateListing()
 		if (const size_t dot = l.map.rfind('.'); dot != std::string::npos)
 			l.map.resize(dot);
 	}
+	// (written as JSON, whose dump() throws on text that isn't UTF-8)
+	for (std::string* text : { &l.name, &l.hostName, &l.map })
+		*text = Utf8Repaired(*text);
 	// what the spectator relay is told of the game (its log, its spectators' welcome; RelayHost
 	// sends it again when it changes)
 	server->setRelayListing(nlohmann::json{ { "name", l.name }, { "host", l.hostName }, { "map", l.map }, { "version", l.version },
@@ -1953,7 +1972,8 @@ void QuickStartMenu::updateListing()
 void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterface& cliui)
 {
 	// (the level to load, 'P', while the host loads its; else the start of a running game, 'B')
-	const nlohmann::json begin = nlohmann::json::parse(client->lockstepBegin.empty() ? client->lockstepPrepare : client->lockstepBegin, nullptr, false);
+	// (the host's, nested at most NetJson::MAX_DEPTH deep: copies and dump() of it recurse)
+	const nlohmann::json begin = NetJson::Parse(client->lockstepBegin.empty() ? client->lockstepPrepare : client->lockstepBegin);
 	const std::string startFile = std::move(client->lockstepFile);
 	client->lockstepBegin.clear();
 	client->lockstepPrepare.clear();
@@ -1983,7 +2003,7 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 					while (hostLink->available()) {
 						const NetPacket p = hostLink->receive();
 						if (p.data.size() > 2 && (uint8_t)p.data[0] == NETCLIMSG_LOCKSTEP && p.data[1] == 'B') {
-							out = nlohmann::json::parse(p.data.substr(2), nullptr, false);
+							out = NetJson::Parse(std::string_view(p.data).substr(2));
 							return out.is_object();
 						}
 					}
@@ -1992,13 +2012,13 @@ void QuickStartMenu::playLockstepGuest(GuestConnection& connection, ClientInterf
 			}
 			return false;
 		};
-		// (the host's JSON: a changed host's of other types made value() throw on this thread, ending
-		// the program; refused as a start that can't be read)
+		// (the host's start, of any shape: one that throws, as a key of another type, is one that
+		// can't be read; on this thread nothing else would catch it, and the program would end)
 		bool ok = false;
 		try {
 			ok = SetUpLockstepGame(*server, begin, startFile, srv2cli, nullptr, waitBegin);
 		}
-		catch (const nlohmann::json::exception& e) {
+		catch (const std::exception& e) {
 			printf("Lockstep: the host's start: %s\n", e.what());
 		}
 		if (ok) {

@@ -4,6 +4,7 @@
 
 #include "ParticleContainer.h"
 #include "ParticleSystem.h"
+#include <cmath>
 
 Vector3 Particle::getPosition(float time) {
 	float dt = time - startTime;
@@ -35,7 +36,15 @@ uint32_t Particle::getColor(float time)
 
 void ParticleContainer::generate(ParticleSystem* system, const Vector3& position, uint32_t objid, float prevTime, float nextTime) {
 	float interval = system->Generation_Decision.Interval;
-	if (std::floor(prevTime / interval) < std::floor(nextTime / interval)) {
+	// a standing fire's flames at its own moment of the interval, by its place and object (on the whole
+	// second for all, every fire on the map let out its flames in the same frame, all in one pulse)
+	float phase = 0.0f;
+	if (system->standingFire) {
+		uint32_t h = (uint32_t)std::lround(position.x * 2.0f) * 0x8da6b343u ^ (uint32_t)std::lround(position.z * 2.0f) * 0xd8163841u ^ objid * 0x9E3779B1u;
+		h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 13;
+		phase = (h & 0xffff) / 65536.0f * interval;
+	}
+	if (std::floor((prevTime + phase) / interval) < std::floor((nextTime + phase) / interval)) {
 		// create the particle
 		auto& partVector = particles[system];
 		partVector.emplace_back();

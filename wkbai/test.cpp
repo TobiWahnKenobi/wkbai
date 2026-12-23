@@ -66,6 +66,8 @@
 #include "settings.h"
 #include "MovementController.h"
 #include "WaterDesign.h"
+#include "Mission.h"
+#include "interface/MapRegions.h"
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
@@ -92,6 +94,7 @@
 #include "gfx/BloodDrip.h"
 #include "gfx/FireEffects.h"
 #include "gfx/RenderSettings.h"
+#include "util/FramePacer.h"
 #include "interface/MenuOptions.h"
 #include "Wind.h"
 #include <nlohmann/json.hpp>
@@ -13371,6 +13374,83 @@ void Test_FireQuality()
 	}
 	DefaultParticleRenderer::s_record = nullptr;
 	FireFx::Clear();
+
+	// each standing fire its own moment of the second: 40 fires over 20 s, their flames' births
+	{
+		ParticleContainer many;
+		std::map<int, int> births; // by the frame of the second
+		std::vector<int> perFire(40, 0);
+		const float step = 1.0f / 64.0f; // (exact in floats)
+		for (int i = 0; i < 64 * 20; i++) {
+			for (int k = 0; k < 40; k++) {
+				const size_t before = many.particles[building].size();
+				many.generate(building, Vector3(10.0f + 7.0f * k, 2, 30.0f + 3.0f * k), 100 + k, i * step, (i + 1) * step);
+				if (many.particles[building].size() > before) {
+					births[i % 64]++;
+					perFire[k]++;
+				}
+			}
+		}
+		int most = 0;
+		for (const auto& [frame, count] : births)
+			most = std::max(most, count);
+		const auto [least, top] = std::minmax_element(perFire.begin(), perFire.end());
+		printf("FIRE births: %zu frames of the second used, at most %d of 800 in one; %d-%d flames a fire in 20 s\n", births.size(), most, *least, *top);
+		check("fires not in one pulse", births.size() >= 20 && most <= 160 && *least >= 19 && *top <= 21);
+	}
+
+	// a burning tree: three fires' flames, one column of smoke and one glow; its scale forgotten
+	// with the game; the anchors as many as the instances, one place for the tree's
+	{
+		FireFx::Reset();
+		FireFx::BeginFrame(FireFx::HIGH, true);
+		check("reset", FireFx::DamageOf(41) == 1.0f && FireFx::ScaleOf(41) == 1.0f);
+		auto countKinds = [&](std::vector<FireFx::Instance>& inst, std::vector<Vector3>& anchors, std::array<int, 4>& kinds) {
+			ParticleContainer tree;
+			for (int i = 0; i < 80; i++)
+				for (int k = 0; k < 3; k++)
+					tree.generate(building, Vector3(50.0f + 3.0f * k, 8, 60), 300, i * dt, (i + 1) * dt);
+			FireFx::Clear();
+			for (auto& kv : tree.particles)
+				for (Particle& p : kv.second)
+					FireFx::Add(p, 80 * dt, 8.0f, 0.8f);
+			FireFx::BuildInstances(FireFx::HIGH, 80 * dt, true, inst, &anchors);
+			kinds = {};
+			for (const FireFx::Instance& i : inst)
+				kinds[(int)i.c[0]]++;
+		};
+		std::vector<FireFx::Instance> inst;
+		std::vector<Vector3> anchors;
+		std::array<int, 4> three, one;
+		countKinds(inst, anchors, three);
+		FireFx::SetScale(300, 4.0f);
+		countKinds(inst, anchors, one);
+		bool place = anchors.size() == inst.size() && !anchors.empty();
+		for (size_t i = 0; place && i < inst.size(); i++)
+			place = inst[i].c[0] == (float)FireFx::SHIMMER || (anchors[i] - anchors.back()).sqlen3() < 1e-6f;
+		printf("FIRE tree: %d glows and %d puffs as three fires, %d and %d as a tree\n", three[1], three[2], one[1], one[2]);
+		check("a tree's one column and glow", three[1] == 3 && one[1] == 1 && one[2] > 0 && one[2] * 2 < three[2] && one[0] == three[0] && place);
+
+		// the wind: a standing fire's flames are taken along and lean, and nothing without it
+		const Vector3 calm = g_environment.wind;
+		auto drift = [&](const Vector3& wind) {
+			g_environment.wind = wind;
+			countKinds(inst, anchors, one);
+			float x = 0;
+			for (const FireFx::Flame& f : FireFx::Pending())
+				x += f.position.x;
+			return x / FireFx::PendingCount();
+		};
+		srand(5);
+		const float still = drift(Vector3(0, 0, 0));
+		srand(5);
+		const float blown = drift(Vector3(5, 0, 0));
+		g_environment.wind = calm;
+		printf("FIRE wind: the flames %.2f m downwind on average in 5 m/s\n", blown - still);
+		check("flames in the wind", blown - still > 1.0f && blown - still < 11.0f);
+		FireFx::Reset();
+		check("scale forgotten", FireFx::ScaleOf(300) == 1.0f && FireFx::PendingCount() == 0);
+	}
 	FireFx::BeginFrame(FireFx::ORIGINAL, false);
 	delete nul;
 	printf("FIRE all %d\n", all ? 1 : 0);
@@ -13399,6 +13479,152 @@ void Test_HelpPages()
 	}
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 	fflush(stdout);
+}
+
+// Wildfires among trees (ServerEnvironment::igniteAt, updateFires): on 4 Peaks in clear spring
+// weather (no fire risk, so little spreads), the F2 debugger's small fire where the trees stand
+// densest and one on open ground:
+//  - 65 to 75 s in, the patches that lit trees burn (their flames last 90 s), those that lit none
+//    are out;
+//  - the save has the same fires after loading, and one from before the trees' time loads;
+//  - all of it out, a fire at the same place finds nothing to burn in the burnt wood.
+// Prints "WILDFIRE ok/FAILED ..." and "WILDFIRE PASSED/FAILED".
+void Test_WildfireTrees()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("WILDFIRE %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 96;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	ServerEnvironment& env = server.environment;
+	env.settings.seasons = true;
+	env.settings.seasonLengthMin = 600;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	auto run = [&](float secs) {
+		for (int step = 0; step < (int)(secs * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+	};
+	run(5.0f);
+	// the densest wood, and open ground far from any tree
+	const auto [tw, th] = server.terrain->getNumPlayableTiles();
+	std::vector<int> trees((size_t)tw * th, 0);
+	for (int z = 0; z < th; z++)
+		for (int x = 0; x < tw; x++)
+			for (const auto& ref : server.tiles[z * tw + x].objList)
+				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->name.find("Tree") != std::string::npos)
+					trees[z * tw + x]++;
+	auto around = [&](int x, int z, int r) {
+		int n = 0;
+		for (int dz = -r; dz <= r; dz++)
+			for (int dx = -r; dx <= r; dx++)
+				n += trees[(z + dz) * tw + x + dx];
+		return n;
+	};
+	int best = 0;
+	Vector3 wood, open;
+	bool found = false;
+	for (int z = 8; z < th - 8; z++)
+		for (int x = 8; x < tw - 8; x++) {
+			const Vector3 at(x * 5.0f + 2.5f, 0, z * 5.0f + 2.5f);
+			if (const int n = around(x, z, 1); n > best)
+				best = n, wood = at;
+			if (!found && around(x, z, 6) == 0) {
+				const TerrainTile* tile = server.terrain->getPlayableTile(x, z);
+				bool burns = tile && !tile->fullOfWater && tile->texture && tile->texture->grp;
+				if (burns) { // (ServerEnvironment::fuelAt's ground that doesn't)
+					std::string g = tile->texture->grp->name;
+					for (char& ch : g)
+						ch = (char)tolower((unsigned char)ch);
+					for (const char* bare : { "rock", "sand", "snow", "road", "river", "beach", "stone", "cliff", "water", "cobble", "path" })
+						burns &= g.find(bare) == std::string::npos;
+				}
+				if (burns)
+					found = true, open = at;
+			}
+		}
+	printf("WILDFIRE wood at (%.0f, %.0f) with %d trees around, open ground at (%.0f, %.0f): %d\n", wood.x, wood.z, best, open.x, open.z, (int)found);
+	struct Patch { Vector3 pos; float born = 0, life = 0, trees = 0; };
+	auto fireLines = [&](const std::string& text) {
+		std::string o;
+		std::istringstream in(text);
+		for (std::string line; std::getline(in, line);)
+			if (line.rfind("fire ", 0) == 0)
+				o += line + "\n";
+		return o;
+	};
+	auto patches = [&]() {
+		std::vector<Patch> v;
+		std::istringstream in(fireLines(env.saveText()));
+		for (std::string line; std::getline(in, line);) {
+			std::istringstream l(line);
+			std::string tag;
+			uint32_t id;
+			int gen;
+			Patch f;
+			l >> tag >> f.pos.x >> f.pos.y >> f.pos.z >> f.born >> f.life >> id >> gen >> f.trees;
+			v.push_back(f);
+		}
+		return v;
+	};
+	const float start = env.state.time;
+	env.debugAt(server, "fire", wood);
+	const size_t inWood = env.firePositions().size(), burntTrees = env.charredCount();
+	env.debugAt(server, "fire", open);
+	const size_t inOpen = env.firePositions().size() - inWood;
+	check(found && best >= 3 && inWood > 0 && inOpen > 0 && burntTrees > 0, "set alight: " + std::to_string(inWood) + " patches and " + std::to_string(burntTrees)
+		+ " trees in the wood, " + std::to_string(inOpen) + " patches on open ground");
+	int lasting = 0, late = 0, longest = 0;
+	for (int s = 0; s < 75; s++) {
+		run(1.0f);
+		if (s < 65)
+			continue;
+		lasting = 0;
+		for (const Patch& f : patches())
+			if (f.born <= start + 1.0f) {
+				if (f.trees > 0.0f)
+					lasting++;
+				else if (env.state.time - f.born > f.life + 2.0f)
+					late++;
+			}
+		longest = std::max(longest, lasting);
+	}
+	check(longest > 0 && lasting > 0 && late == 0, "75 s in: " + std::to_string(lasting) + " patches burn on under their trees, " + std::to_string(late) + " without trees past their time");
+	const std::string text = env.saveText(), lines = fireLines(text);
+	env.loadText(text);
+	check(!lines.empty() && fireLines(env.saveText()) == lines, "the fires the same through a save");
+	std::string old = text;
+	{
+		std::istringstream in(text);
+		old.clear();
+		for (std::string line; std::getline(in, line);)
+			old += (line.rfind("fire ", 0) == 0 ? line.substr(0, line.find_last_of(' ')) : line) + "\n";
+	}
+	ServerEnvironment before;
+	before.loadText(old);
+	check(before.firePositions().size() == env.firePositions().size(), "a save from before loads its fires");
+	float waited = 0.0f;
+	while (!env.firePositions().empty() && waited < 400.0f)
+		run(5.0f), waited += 5.0f;
+	run(3.0f);
+	check(env.firePositions().empty(), "all out after " + std::to_string((int)waited) + " s more");
+	const size_t charredThen = env.charredCount();
+	env.debugAt(server, "fire", wood);
+	size_t nearby = 0;
+	for (const Vector3& p : env.firePositions())
+		nearby += (p - wood).sqlen2xz() < 3.0f * 3.0f ? 1 : 0;
+	check(nearby == 0 && env.firePositions().size() < inWood, "the burnt wood does not burn again: " + std::to_string(env.firePositions().size()) + " patches of "
+		+ std::to_string(inWood) + ", " + std::to_string(env.charredCount() - charredThen) + " more trees");
+	printf("WILDFIRE %s (%d failed)\n", failures ? "FAILED" : "PASSED", failures);
 }
 
 // Rain and snow on burning buildings (ServerEnvironment::updateBuildingFires, redata's "wkbai
@@ -16983,6 +17209,7 @@ void Test_HostJson()
 	check("a slot a number", !read("{\"level\":\"x\",\"slots\":[5]}"));
 	check("a slot's client a string", !read("{\"level\":\"x\",\"slots\":[{\"client\":\"a\"}]}"));
 	check("not JSON", !read("{\"level\":"));
+	check("slots nested 100000 deep", !read(("{\"level\":\"x\",\"slots\":" + std::string(100000, '[') + std::string(100000, ']') + "}").c_str()));
 	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
 		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
 	// a changed guest's name and chat line of invalid UTF-8 (0xff, a cut sequence, an overlong form, a
@@ -19431,6 +19658,130 @@ void Test_BarbarianVillage()
 // mills more should come in: x1.29 food, x1.24 wood measured (2026-11-28; the visit is a detour, "Visit
 // Windmill before Delivering", not the help's x2). "MILLBONUS <case>: food +<f> wood +<w>"; "MILLBONUS result
 // food x<a> wood x<b>" (more than 1.15 each: PASSED).
+// JSON from another computer of any shape (a direct game's lobby takes anyone who has its
+// address): a guest's mod manifest of the wrong types or nested 100000 deep, under every mod
+// policy, is turned away and the host goes on; a guest with the host's own manifest still gets
+// in after it. On the guest's side, the spectator relay's mod list and welcome of the wrong types
+// or nested as deep are ignored. Needs no game data. Prints "HOSTILEJSON <what>: ok|FAILED" and
+// "HOSTILEJSON PASSED|FAILED". WKB_HOSTILE_CASE=<n>: that manifest only.
+void Test_HostileGuestJson()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("HOSTILEJSON %s: %s\n", what.c_str(), ok ? "ok" : "FAILED");
+		fflush(stdout);
+	};
+	const std::string deep = std::string(100000, '[') + std::string(100000, ']');
+	const std::string own = ModManifest();
+	const std::vector<std::pair<const char*, std::string>> manifests = {
+		{ "a mod's name a number", R"({"mods":[{"name":5}]})" },
+		{ "a mod a number", R"({"mods":[1]})" },
+		{ "mods an object", R"({"mods":{"a":1}})" },
+		{ "mods a number", R"({"mods":5})" },
+		{ "a mod's files a text", R"({"base":{"logic":"x"},"mods":[{"name":"m","files":"many","logic":5,"id":[]}]})" },
+		{ "base a number", R"({"base":5})" },
+		{ "customOrder a text", R"({"customOrder":"yes","mods":[]})" },
+		{ "build a number", R"({"build":5})" },
+		{ "build's net a number", R"({"build":{"net":5,"commit":[],"modified":"no"}})" },
+		{ "the manifest nested 100000 deep", deep },
+		{ "mods nested 100000 deep", R"({"mods":)" + deep + "}" },
+		{ "build nested 100000 deep", R"({"build":)" + deep + "}" },
+		{ "a mod nested 100000 deep", R"({"mods":[{"name":"m","files":1,"logic":)" + deep + "}]}" },
+		{ "not JSON", "{\"mods\":[" },
+	};
+	const char* only = getenv("WKB_HOSTILE_CASE");
+	// one guest's hello with this manifest, under a mod policy: turned away or in
+	auto join = [&](const std::string& manifest, int modPolicy, std::string& refusal) {
+		NetLocalBuffer h1, h2, g1, g2;
+		NetLocalLink hostSrv(&h1, &h2), hostCli(&h2, &h1), guestSrv(&g1, &g2), guestCli(&g2, &g1);
+		Server server;
+		server.modPolicy = modPolicy;
+		server.buildPolicy = BuildIdentity::SAME_VERSION;
+		server.addClient(&hostSrv);
+		server.addClient(&guestSrv);
+		const size_t PART = 255;
+		const size_t parts = std::max<size_t>(1, (manifest.size() + PART - 1) / PART);
+		for (size_t i = 0; i < parts; i++) {
+			const std::string piece = manifest.substr(i * PART, PART);
+			NetPacketWriter packet(NETSRVMSG_MOD_MANIFEST);
+			packet.writeUint16((uint16_t)i);
+			packet.writeUint16((uint16_t)parts);
+			packet.writeUint8((uint8_t)piece.size());
+			packet.writeString(piece);
+			guestCli.send(NetPacket(packet.getString()));
+		}
+		NetPacketWriter hello(NETSRVMSG_LOBBY_HELLO);
+		hello.writeStringZ("Mallory");
+		guestCli.send(NetPacket(hello.getString()));
+		for (int i = 0; i < 100000 && guestSrv.available(); i++)
+			server.network();
+		refusal.clear();
+		while (guestCli.available()) {
+			const NetPacket p = guestCli.receive();
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_JOIN_REFUSED)
+				refusal = std::string(p.data.c_str() + 1);
+		}
+		return server.clientInfos.size() > 1 && server.clientInfos[1].name == "Mallory" && !server.clientInfos[1].refused;
+	};
+	const int policies[] = { Server::MODS_MATCH, Server::MODS_SEND, Server::MODS_NONE, Server::MODS_ALLOWED };
+	for (size_t c = 0; c < manifests.size(); c++) {
+		if (only && *only && (size_t)atoi(only) != c)
+			continue;
+		for (int policy : policies) {
+			std::string refusal;
+			const bool in = join(manifests[c].second, policy, refusal);
+			check(!in && !refusal.empty(), std::string(manifests[c].first) + ", mod policy " + std::to_string(policy) + ": turned away (" + refusal + ")");
+		}
+	}
+	if (!only || !*only) {
+		for (int policy : policies) {
+			std::string refusal;
+			check(join(own, policy, refusal), "the host's own manifest, mod policy " + std::to_string(policy) + ": in (" + refusal + ")");
+		}
+		// the guest's side: the spectator relay's mod list ('l') and welcome ('w')
+		const std::vector<std::pair<char, std::string>> relayPackets = {
+			{ 'l', R"({"list":[1]})" }, { 'l', R"({"list":[{"logic":5,"index":"x","name":[]}],"customOrder":"yes"})" },
+			{ 'l', R"({"list":5})" }, { 'l', deep }, { 'l', R"({"list":[)" + deep + "]}" },
+			{ 'w', R"({"delay":"x","listing":{"name":5}})" }, { 'w', R"({"listing":{"name":"g","players":"x","host":5}})" },
+			{ 'w', R"({"delay":-5,"listing":5})" }, { 'w', deep }, { 'w', R"({"listing":)" + deep + "}" },
+		};
+		for (const auto& [kind, text] : relayPackets) {
+			NetLocalBuffer b1, b2;
+			NetLocalLink fromRelay(&b1, &b2), toClient(&b2, &b1);
+			Client client;
+			client.serverLink = &fromRelay;
+			toClient.send(NetPacket(std::string(1, (char)NETCLIMSG_RELAY) + kind + text));
+			client.tick();
+			check(!fromRelay.available(), std::string("the relay's '") + kind + "' " + text.substr(0, 60) + ": read without a crash");
+			client.serverLink = nullptr;
+		}
+	}
+	if (!only || !*only) {
+		// what a host sends its guests besides: its water design, its map regions (packets), its
+		// snapshot's mission; each threw past every catch, or ran out of stack, or must be refused
+		for (const std::string& text : { std::string(R"({"format":5})"), deep, R"({"format":"wkbai water","tiles":)" + deep + "}",
+				 std::string(R"({"format":"wkbai water","tiles":"x"})") }) {
+			WaterDesign design;
+			std::string error;
+			check(!design.fromText(text, error), "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
+		}
+		const std::string cell = "{\"cell\":" + std::to_string(MapRegions::CELL);
+		for (const std::string& rest : { std::string(R"(,"map":5,"hash":[],"width":"x"})"), std::string(R"(,"width":1,"height":1,"cells":[0],"regions":[5]})"),
+				 std::string(R"(,"width":65536,"height":65536,"cells":[],"regions":[{"name":"n"}]})"), R"(,"width":1,"height":1,"cells":[0],"regions":)" + deep + "}" }) {
+			MapRegions regions;
+			check(!regions.fromText(cell + rest), "a host's map regions " + rest.substr(0, 60) + ": refused");
+		}
+		{
+			MapRegions regions;
+			check(regions.fromText(cell + R"(,"map":"m","hash":"7","width":1,"height":1,"cells":[0],"regions":[{"name":"n"}]})"), "good map regions: read");
+		}
+		check(!Missions::ActivateSaveText(R"({"script":"","texts":)" + deep + "}") && !Missions::ActivateSaveText(R"({"script":5})"), "a snapshot's mission nested or of another type: refused");
+	}
+	printf(failures ? "HOSTILEJSON FAILED (%d)\n" : "HOSTILEJSON PASSED\n", failures);
+	fflush(stdout);
+}
+
 // A guest's orders reach only its own player's objects (Server::clientControls): guest 1 plays
 // player 1027 of 2 Player 4 Peaks and sends a Move for its unit and one for an opponent's, deletes
 // an opponent's unit and stamps a building down for the opponent; only its own unit moves. The
@@ -20149,6 +20500,75 @@ void Test_NetMaps()
 // the diagonal cliffs (DiagonalCliffsTest.cpp)
 void Test_DiagonalCliffs();
 
+// The frame rate limit (util/FramePacer.h): the frames' ends worked out with a made-up clock, then
+// half a second of real waiting
+static void Test_FrameRateLimit()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("FPSLIMIT %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	const uint64_t ms = 1000000;
+	auto run = [&](int limit, uint64_t work, int frames) {
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		now += p.waitNS(now, limit); // the first frame sets the beat
+		const uint64_t start = now;
+		for (int i = 0; i < frames; i++) {
+			now += work;
+			now += p.waitNS(now, limit);
+		}
+		return (double)frames * 1e9 / (double)(now - start);
+	};
+	check("fast frames held at 60", std::abs(run(60, 2 * ms, 600) - 60.0) < 0.1);
+	check("fast frames held at 144", std::abs(run(144, 1 * ms, 600) - 144.0) < 0.3);
+	check("slow frames not slowed", std::abs(run(60, 25 * ms, 600) - 40.0) < 0.1);
+	check("off: no wait", std::abs(run(0, 2 * ms, 600) - 500.0) < 0.1);
+	{
+		// after a stall of a second no burst: every wait but the first is close to a full one
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		for (int i = 0; i < 10; i++)
+			now += 2 * ms, now += p.waitNS(now, 60);
+		now += 1000 * ms;
+		now += p.waitNS(now, 60);
+		bool even = true;
+		for (int i = 0; i < 10; i++) {
+			const uint64_t before = now;
+			now += 2 * ms;
+			now += p.waitNS(now, 60);
+			even &= now - before > 16 * ms && now - before < 18 * ms;
+		}
+		check("no burst after a stall", even);
+		check("limit raised: no long wait", (p.waitNS(now, 10), p.waitNS(now, 240)) <= 1000000000ull / 240);
+	}
+	{
+		FramePacer p;
+		const uint64_t start = SDL_GetTicksNS();
+		for (int i = 0; i < 31; i++)
+			if (const uint64_t ns = p.waitNS(SDL_GetTicksNS(), 60))
+				SDL_DelayPrecise(ns);
+		const double seconds = (double)(SDL_GetTicksNS() - start) / 1e9;
+		printf("FPSLIMIT 31 frames at 60 in %.3f s\n", seconds);
+		check("real waiting", seconds > 0.49 && seconds < 3.0);
+	}
+	const int before = g_renderSettings.fpsLimit;
+	const std::pair<int, int> values[] = { { 0, 0 }, { -5, 0 }, { 3, 10 }, { 60, 60 }, { 75, 75 }, { 5000, 1000 } };
+	bool clamped = true;
+	for (const auto& [set, want] : values) {
+		g_settings["fpsLimit"] = set;
+		RenderSettings rs;
+		rs.load();
+		clamped &= rs.fpsLimit == want;
+	}
+	check("wkconfig.json's value kept in range", clamped);
+	g_settings["fpsLimit"] = before;
+	printf("FPSLIMIT all %d\n", (int)all);
+	if (!all)
+		exit(1);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -20309,6 +20729,9 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
 {Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
 {Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
+{Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
+{Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
+{Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 };
 
 void LaunchTest()
@@ -20349,10 +20772,15 @@ void LaunchTest()
 		{ "SaveAtomic", Test_SaveAtomic },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
+		{ "HostileGuestJson", Test_HostileGuestJson },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
+		{ "FireQuality", Test_FireQuality },
+		{ "RainFire", Test_RainFire },
+		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "Duel", Test_Duel },
+		{ "FrameRateLimit", Test_FrameRateLimit },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

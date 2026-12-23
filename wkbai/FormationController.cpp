@@ -18,6 +18,7 @@
 #include "MovementController.h"
 #include "Order.h"
 #include "settings.h"
+#include "util/NetJson.h"
 #include <nlohmann/json.hpp>
 
 // The member places of the original's formations (WKB.exe: Line 0x64a7a0, Column 0x64a900,
@@ -321,7 +322,7 @@ std::string FormationController::saveText() const
 
 void FormationController::loadText(const std::string& text)
 {
-	const nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	const nlohmann::json j = NetJson::Parse(text, NetJson::MAX_FILE_DEPTH);
 	if (!j.is_object())
 		return;
 	slotOf.clear();

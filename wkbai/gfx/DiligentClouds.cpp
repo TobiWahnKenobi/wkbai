@@ -1144,11 +1144,15 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	// dew of the morning, the wet ground against the weather's usual): moist air's clouds denser
 	// (less translucent), their base lower (the condensation level), a little more of them; dry
 	// air's thinner, higher and fewer. A clear sky stays clear (the user, 2026-12-17: the
-	// humidity to drive the clouds' density)
+	// humidity to drive the clouds' density). And they grow taller in moist air, flatter in dry
+	// (up to about a quarter; the cumulonimbus reach the top of the weather anyway), so their bases go
+	// greyer and whiter with it (the shader's `deep`; the user, 2026-12-22)
 	if (g_environment.active) {
 		const float hs = std::clamp(g_environment.humidityShift, -0.3f, 0.3f);
 		for (auto* p : { &preset, &old }) {
 			p->density *= 1.0f + 0.8f * hs;
+			if (p->storm < 0.5f)
+				p->thickness *= 1.0f + 0.8f * hs;
 			p->base -= 80.0f * hs;
 			if (p->cover > 0.0f)
 				p->cover = std::clamp(p->cover + 0.35f * hs, 0.0f, 1.0f);

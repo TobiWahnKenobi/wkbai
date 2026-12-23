@@ -28,6 +28,7 @@
 #include "HttpClient.h"
 #include "../network.h"
 #include "../settings.h"
+#include "../util/NetJson.h"
 #include "../file.h"
 #include "../platform.h"
 #include <enet/enet.h>
@@ -175,6 +176,7 @@ struct NakamaService : MatchmakingService {
 	NakamaHostTransport transport;
 	EnetRaw::Stun stun;
 	std::string listedStun;
+	LineRate punches{ 64, 4 };
 
 	// Guest
 	std::vector<GameListing> found;
@@ -287,19 +289,19 @@ struct NakamaService : MatchmakingService {
 			error = r.status ? "the server refused the sign-in (" + std::to_string(r.status) + ")" : "no answer from " + server + (r.error.empty() ? "" : ": " + r.error);
 			return false;
 		}
-		const json j = json::parse(r.body, nullptr, false);
-		const std::string t = j.is_object() ? j.value("token", std::string()) : std::string();
+		const json j = NetJson::Parse(r.body);
+		const std::string t = NetJson::Text(j, "token");
 		// the token's payload: "uid" the user id, "exp" when it expires
 		const size_t a = t.find('.'), b = t.find('.', a + 1);
-		const json claims = (a != std::string::npos && b != std::string::npos) ? json::parse(Base64Decode(t.substr(a + 1, b - a - 1)), nullptr, false) : json();
+		const json claims = (a != std::string::npos && b != std::string::npos) ? NetJson::Parse(Base64Decode(t.substr(a + 1, b - a - 1))) : json();
 		if (t.empty() || !claims.is_object()) {
 			error = "the server's answer to the sign-in wasn't understood";
 			return false;
 		}
 		std::lock_guard lock(accountMutex);
 		token = t;
-		userId = claims.value("uid", std::string());
-		tokenExpiry = claims.value("exp", (int64_t)0);
+		userId = NetJson::Text(claims, "uid");
+		tokenExpiry = NetJson::Number(claims, "exp", 0, 0, INT64_MAX);
 		return true;
 	}
 
@@ -471,7 +473,7 @@ struct NakamaService : MatchmakingService {
 			sendEnvelope({ { "match_create", json::object() } }, [this](const json& m) {
 				if (!hosting)
 					return;
-				hostMatchId = m.contains("match") ? m["match"].value("match_id", std::string()) : std::string();
+				hostMatchId = NetJson::Text(NetJson::Object(m, "match"), "match_id");
 				if (hostMatchId.empty()) {
 					printf("Matchmaking: Nakama: no match for the game (%s)\n", m.dump().c_str());
 					return;
@@ -512,18 +514,15 @@ struct NakamaService : MatchmakingService {
 
 	void hostReceived(const json& presence, int64_t op, const std::string& data)
 	{
-		const std::string session = presence.value("session_id", std::string());
+		const std::string session = NetJson::Text(presence, "session_id");
 		if (op == OP_HELLO) {
 			// a guest's addresses: a few datagrams there open this side's NAT for its ENet connect
-			const json j = json::parse(data, nullptr, false);
-			if (j.is_object() && lastContext.enet)
-				for (const auto& e : j.value("endpoints", json::array())) {
-					uint32_t ip;
-					uint16_t port;
-					if (e.is_string() && EnetRaw::resolve(e.get<std::string>(), 0, ip, port) && port)
+			// (so many: a guest could have the host send to anyone, without end)
+			if (lastContext.enet)
+				for (const auto& [ip, port] : EnetRaw::punchTargets(data))
+					if (punches.take((uint32_t)SDL_GetTicks()))
 						for (int i = 0; i < 3; i++)
 							EnetRaw::send(lastContext.enet, ip, port, std::string(EnetRaw::PUNCH, 7));
-				}
 		}
 		else if (op == OP_RELAY) {
 			if (!transport.links.count(session)) {
@@ -558,23 +557,25 @@ struct NakamaService : MatchmakingService {
 			}
 			std::vector<std::pair<int64_t, GameListing>> written; // update time, listing
 			std::map<std::string, std::string> matches;
-			const json j = json::parse(r.body, nullptr, false);
+			// (any player may write a listing: a number for its match's id made value() throw on this
+			// thread, ending the game of everyone who looked for games: NetJson)
+			const json j = NetJson::Parse(r.body);
 			const int64_t now = time(nullptr);
-			if (r.status == 200 && j.is_object())
-				for (const auto& o : j.value("objects", json::array())) {
-					const std::string owner = o.value("user_id", std::string());
+			if (r.status == 200)
+				for (const auto& o : NetJson::Array(j, "objects")) {
+					const std::string owner = NetJson::Text(o, "user_id");
 					// a listing not written for 60 s: its host is gone
-					const int64_t updated = ParseTime(o.value("update_time", std::string()));
+					const int64_t updated = ParseTime(NetJson::Text(o, "update_time"));
 					if (owner.empty() || owner == me || now - updated > 60)
 						continue;
-					const json v = json::parse(o.value("value", std::string()), nullptr, false);
-					if (!v.is_object() || v.value("match", std::string()).empty())
+					const json v = NetJson::Parse(NetJson::Text(o, "value"));
+					if (NetJson::Text(v, "match").empty())
 						continue;
 					GameListing l = GameListing::fromJson(v);
 					l.service = "nakama";
 					l.id = owner;
 					l.seen = SDL_GetTicks();
-					matches[owner] = v.value("match", std::string());
+					matches[owner] = NetJson::Text(v, "match");
 					written.emplace_back(updated, std::move(l));
 				}
 			std::stable_sort(written.begin(), written.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
@@ -614,7 +615,7 @@ struct NakamaService : MatchmakingService {
 			messages.swap(incoming);
 		}
 		for (const std::string& text : messages) {
-			const json m = json::parse(text, nullptr, false);
+			const json m = NetJson::Parse(text);
 			if (m.is_object())
 				dispatch(m);
 		}
@@ -683,8 +684,8 @@ struct NakamaGuestConnection : GuestConnection {
 			fail("the game's match is gone");
 			return;
 		}
-		for (const auto& p : m["match"].value("presences", json::array()))
-			if (p.value("user_id", std::string()) == listing.id)
+		for (const auto& p : NetJson::Array(NetJson::Object(m, "match"), "presences"))
+			if (NetJson::Text(p, "user_id") == listing.id)
 				hostPresence = p;
 		if (hostPresence.is_null()) {
 			fail("the host isn't there");
@@ -745,7 +746,7 @@ struct NakamaGuestConnection : GuestConnection {
 
 	void received(const json& presence, int64_t op, const std::string& data)
 	{
-		if (presence.value("session_id", std::string()) != hostPresence.value("session_id", std::string()))
+		if (NetJson::Text(presence, "session_id") != NetJson::Text(hostPresence, "session_id"))
 			return;
 		if (op == OP_RELAY && phase == RELAY_ASKED) {
 			relay = new RelayLink(service, matchId, hostPresence);
@@ -865,7 +866,7 @@ void RelayLink::disconnect(bool)
 	service->sendMatchData(matchId, OP_BYE, std::string(), target);
 	closed = true;
 	// the host's side: the guest is gone from its transport
-	service->transport.gone(target.value("session_id", std::string()));
+	service->transport.gone(NetJson::Text(target, "session_id"));
 }
 
 void RelayLink::flush()
@@ -898,11 +899,11 @@ void NakamaService::dispatch(const json& m)
 		}
 	}
 	if (m.contains("match_data")) {
-		const json& d = m["match_data"];
-		const std::string match = d.value("match_id", std::string());
-		const json presence = d.value("presence", json::object());
-		const int64_t op = OpCode(d.value("op_code", json()));
-		const std::string data = Base64Decode(d.value("data", std::string()));
+		const json& d = NetJson::Object(m, "match_data");
+		const std::string match = NetJson::Text(d, "match_id");
+		const json& presence = NetJson::Object(d, "presence");
+		const int64_t op = d.contains("op_code") ? OpCode(d["op_code"]) : 0;
+		const std::string data = Base64Decode(NetJson::Text(d, "data"));
 		if (hosting && match == hostMatchId)
 			hostReceived(presence, op, data);
 		else
@@ -911,14 +912,14 @@ void NakamaService::dispatch(const json& m)
 					g->received(presence, op, data);
 	}
 	else if (m.contains("match_presence_event")) {
-		const json& e = m["match_presence_event"];
-		const std::string match = e.value("match_id", std::string());
-		for (const auto& p : e.value("leaves", json::array())) {
-			const std::string session = p.value("session_id", std::string());
+		const json& e = NetJson::Object(m, "match_presence_event");
+		const std::string match = NetJson::Text(e, "match_id");
+		for (const auto& p : NetJson::Array(e, "leaves")) {
+			const std::string session = NetJson::Text(p, "session_id");
 			if (hosting && match == hostMatchId)
 				transport.gone(session);
 			for (NakamaGuestConnection* g : guests)
-				if (g->matchId == match && g->hostPresence.value("session_id", std::string()) == session)
+				if (g->matchId == match && NetJson::Text(g->hostPresence, "session_id") == session)
 					g->hostGone();
 		}
 	}

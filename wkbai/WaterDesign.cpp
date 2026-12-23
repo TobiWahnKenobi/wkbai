@@ -7,6 +7,7 @@
 #include "platform.h"
 #include "util/DetMath.h"
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -178,12 +179,14 @@ bool WaterDesign::load(const std::string& mapFile, std::string& error)
 
 bool WaterDesign::fromText(const std::string& text, std::string& error)
 {
-	nlohmann::json j = nlohmann::json::parse(text, nullptr, false);
+	// (a host sends its design as a packet too, of any shape: "format" a number threw here, outside
+	// the try, and ended the guest's game)
+	nlohmann::json j = NetJson::Parse(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !j.is_object()) {
 		error = "not JSON";
 		return false;
 	}
-	if (j.value("format", "") != "wkbai water") {
+	if (NetJson::Text(j, "format") != "wkbai water") {
 		error = "not a wkbai water file";
 		return false;
 	}

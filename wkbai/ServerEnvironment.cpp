@@ -149,21 +149,36 @@ float ServerEnvironment::fuelAt(Server& server, const Vector3& pos)
 			|| ContainsCI(g, "stone") || ContainsCI(g, "cliff") || ContainsCI(g, "water") || ContainsCI(g, "cobble") || ContainsCI(g, "path"))
 			fuel = 0.05f;
 	}
+	int greenTrees = 0, burntTrees = 0;
 	if (server.tiles)
 		for (int dz = -1; dz <= 1; dz++)
 			for (int dx = -1; dx <= 1; dx++) {
 				if (tx + dx < 0 || tz + dz < 0 || tx + dx >= w || tz + dz >= h)
 					continue;
 				for (const auto& ref : server.tiles[(tz + dz) * w + tx + dx].objList)
-					if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && ContainsCI(o->blueprint->name, "tree"))
-						fuel += 0.25f;
+					if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && ContainsCI(o->blueprint->name, "tree")) {
+						if (charred.count(o->id))
+							burntTrees++;
+						else {
+							fuel += 0.25f;
+							greenTrees++;
+						}
+					}
 			}
+	// a burnt wood has nothing left to burn: it stops the next fire (igniteAt's least is 0.3)
+	if (burntTrees >= 2 && burntTrees > greenTrees)
+		return std::min(fuel, 0.2f);
 	return std::min(fuel, 2.0f);
 }
 
+// how long the trees a patch lit burn on: the clients' flames shrink from 60 s, out at 90 s
+static constexpr float TREE_FIRE_SECONDS = 80.0f;
+// and until when they set the trees near them alight
+static constexpr float TREE_SPREAD_SECONDS = 60.0f;
+
 bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, int gen)
 {
-	if (fires.size() >= 60)
+	if (fires.size() >= MAX_FIRE_PATCHES)
 		return false;
 	const auto [tw, th] = server.terrain->getNumPlayableTiles();
 	const int tile = (int)(at.z / 5.0f) * tw + (int)(at.x / 5.0f);
@@ -183,7 +198,8 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 	f.life = life * (1.0f + 0.6f * std::clamp(fuel - 1.0f, 0.0f, 1.0f));
 	f.gen = gen;
 	burnt.insert(tile);
-	charTrees(server, f.pos);
+	if (charTrees(server, f.pos) > 0)
+		f.trees = TREE_FIRE_SECONDS;
 	static const GameObjBlueprint* burning = nullptr;
 	static uint64_t of = 0; // (the game set's serial: a pointer, its address could be the last one's)
 	if (of != server.gameSet->serial) {
@@ -211,10 +227,11 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 
 // the trees and bushes within 6 m of a burning patch are charred (only how they are drawn: no
 // random numbers, the wood they hold as it was)
-void ServerEnvironment::charTrees(Server& server, const Vector3& at)
+int ServerEnvironment::charTrees(Server& server, const Vector3& at)
 {
 	if (!server.tiles)
-		return;
+		return 0;
+	int caught = 0;
 	const auto [w, h] = server.terrain->getNumPlayableTiles();
 	const int tx = (int)(at.x / 5.0f), tz = (int)(at.z / 5.0f);
 	for (int dz = -2; dz <= 2; dz++)
@@ -224,9 +241,12 @@ void ServerEnvironment::charTrees(Server& server, const Vector3& at)
 			for (const auto& ref : server.tiles[(tz + dz) * w + tx + dx].objList)
 				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && (o->position - at).sqlen2xz() < 6.0f * 6.0f
 					&& (ContainsCI(o->blueprint->name, "tree") || ContainsCI(o->blueprint->name, "bush")) && !ContainsCI(o->blueprint->name, "bird"))
-					if (charred.insert(o->id).second)
+					if (charred.insert(o->id).second) {
 						charredOrder.push_back(o->id);
+						caught += ContainsCI(o->blueprint->name, "tree") ? 1 : 0;
+					}
 		}
+	return caught;
 }
 
 void ServerEnvironment::fireLanded(Server& server, const Vector3& pos, bool sure)
@@ -309,7 +329,9 @@ void ServerEnvironment::updateFires(Server& server)
 	for (size_t i = 0; i < fires.size();) {
 		Wildfire& f = fires[i];
 		const float age = state.time - f.born;
-		if (age * douse > f.life / (1.0f + 0.4f * w)) {
+		const float burned = age * douse;
+		const bool groundOut = burned > f.life / (1.0f + 0.4f * w);
+		if (groundOut && burned > f.trees) {
 			if (ServerGameObject* v = f.visual.get())
 				server.deleteObject(v);
 			fires.erase(fires.begin() + i);
@@ -318,7 +340,7 @@ void ServerEnvironment::updateFires(Server& server)
 		// to the land around: much in the heat, a little once it is over
 		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w) * dryAir;
 		const int reach = (int)(12.0f * std::max(risk, 0.3f) * (1.0f + 0.5f * w));
-		if (f.gen < reach && Rand01() < spread) {
+		if (!groundOut && f.gen < reach && Rand01() < spread) {
 			const float a = spreadAngle(), d = 5.0f + 4.0f * Rand01() + 3.0f * w;
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
@@ -327,7 +349,7 @@ void ServerEnvironment::updateFires(Server& server)
 		// "when a tree burns and it is hot and not raining there is a higher chance for nearby trees
 		// to burn as well"). The trees in the tiles around in their order there (no new state: the
 		// same on every machine and after a snapshot)
-		if (risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
+		if (f.trees > 0.0f && burned < TREE_SPREAD_SECONDS && risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
 			auto isTree = [](const ServerGameObject* o) {
 				return ContainsCI(o->blueprint->name, "tree") && !ContainsCI(o->blueprint->name, "bird");
 			};
@@ -342,7 +364,7 @@ void ServerEnvironment::updateFires(Server& server)
 						if (const ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && isTree(o)) {
 							const float d2 = (o->position - f.pos).sqlen2xz();
 							if (d2 < 6.0f * 6.0f) burningHere++;
-							else if (d2 < 14.0f * 14.0f) near.push_back(o->position);
+							else if (d2 < 14.0f * 14.0f && !charred.count(o->id)) near.push_back(o->position); // (not one burnt already)
 						}
 				}
 			if (burningHere > 0 && !near.empty() && Rand01() < 0.12f * risk * (1.0f + w) * dryAir * std::min(burningHere, 4) / 4.0f) {
@@ -351,7 +373,7 @@ void ServerEnvironment::updateFires(Server& server)
 			}
 		}
 		// embers carried 12-30 m downwind (a strong wind and more)
-		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
+		if (!groundOut && w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
 			const float a = downwind + (Rand01() - 0.5f) * 0.6f, d = 12.0f + 7.0f * w * Rand01();
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
@@ -2377,13 +2399,15 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 		// storm's rain it burns out sooner and spreads little; in the heat a wildfire)
 		state.lightningPos = struckTree->position;
 		stats.lightningTrees++;
-		if (charred.insert(struckTree->id).second)
-			charredOrder.push_back(struckTree->id);
+		const uint32_t struckId = struckTree->id;
 		const Vector3 foot = struckTree->position;
 		if (igniteAt(server, foot, 25.0f + 15.0f * Rand01())) {
 			stats.wildfires++;
 			stats.fromLightning++;
 		}
+		// (after the patch, which counts the trees it lights and burns as long as they do)
+		if (charred.insert(struckId).second)
+			charredOrder.push_back(struckId);
 		if (trace)
 			printf("ENVIRONMENT t=%.0f lightning hits a tree %u at (%.0f, %.0f)\n", state.time, struckTree->id, struckTree->position.x, struckTree->position.z);
 	}
@@ -3035,7 +3059,7 @@ std::string ServerEnvironment::saveText() const
 		<< state.cloudCover << ' ' << state.rain << ' ' << state.snowfall << ' ' << state.fog << ' ' << state.wetness << ' ' << state.snowCover << ' '
 		<< state.ice << ' ' << state.waterRise << ' ' << state.sightFactor << ' ' << state.speedFactor << ' ' << state.lightningCount << '\n';
 	for (const Wildfire& f : fires)
-		o << "fire " << f.pos.x << ' ' << f.pos.y << ' ' << f.pos.z << ' ' << f.born << ' ' << f.life << ' ' << f.visual.objid << ' ' << f.gen << '\n';
+		o << "fire " << f.pos.x << ' ' << f.pos.y << ' ' << f.pos.z << ' ' << f.born << ' ' << f.life << ' ' << f.visual.objid << ' ' << f.gen << ' ' << f.trees << '\n';
 	if (!burnt.empty()) {
 		o << "burnt";
 		for (int t : burnt)
@@ -3151,6 +3175,8 @@ void ServerEnvironment::loadText(const std::string& text)
 			uint32_t id = 0;
 			l >> f.pos.x >> f.pos.y >> f.pos.z >> f.born >> f.life >> id >> f.gen;
 			f.visual = id;
+			if (!(l >> f.trees)) // (a save from before it)
+				f.trees = 0.0f;
 			fires.push_back(f);
 		}
 		else if (tag == "burnt") {
@@ -3270,7 +3296,7 @@ void ServerEnvironment::debugAt(Server& server, const std::string& name, const V
 		if (lit)
 			stats.wildfires++;
 		printf("ENVIRONMENT debug t=%.0f: %s at (%.0f, %.0f): %d patches alight%s\n", now, name.c_str(), at.x, at.z, lit,
-			lit ? "" : fires.size() >= 60 ? " (60 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
+			lit ? "" : fires.size() >= MAX_FIRE_PATCHES ? " (100 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
 	}
 	else if (name == "lightning") {
 		// the strike seen there (the clients flash and hear it when the count changes), nothing hit

@@ -710,6 +710,26 @@ namespace {
 			list.push_back(o);
 		}
 		list.push_back(toggle("vsync", "system", "V-sync", rs.vsync));
+		{
+			// at once, by the renderer (EndDrawing). Another value of wkconfig.json shows as the
+			// nearest choice, and stays until one is picked
+			MenuOption o;
+			o.id = "fpsLimit"; o.page = "system"; o.label = "Frame rate limit";
+			o.type = MenuOption::CHOICE;
+			o.choices = { "Off", "30", "60", "90", "120", "144", "165", "240" };
+			static const int limits[] = { 0, 30, 60, 90, 120, 144, 165, 240 };
+			o.get = [&rs]() {
+				if (rs.fpsLimit <= 0)
+					return 0.0f;
+				int best = 1;
+				for (int i = 2; i < 8; i++)
+					if (std::abs(limits[i] - rs.fpsLimit) < std::abs(limits[best] - rs.fpsLimit))
+						best = i;
+				return (float)best;
+			};
+			o.set = [&rs](float v) { rs.fpsLimit = limits[std::clamp((int)v, 0, 7)]; };
+			list.push_back(o);
+		}
 		list.push_back(toggle("showFps", "system", "Show FPS", rs.showFps));
 		// the display's real pixels, and the interface's size (window.h, g_uiScale)
 		{

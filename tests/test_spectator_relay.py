@@ -392,7 +392,8 @@ class SpectatorRelayTest(unittest.TestCase):
         tail = '\n--- host\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
         self.assertTrue(ok, 'the relay got no game' + tail)
         key = re.search(r'watch it as 127\.0\.0\.1:\d+/testgame/([0-9a-f]{20})', host.text()).group(1)
-        watcher = self.start('Watcher', dict(common, lobbyTest={'watch': '127.0.0.1:%d\ttestgame\t%s' % (relay_port, key), 'password': 'peek'}))
+        # (joined with the address as the host's chat gives it)
+        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d/testgame/%s' % (relay_port, key), 'password': 'peek'}))
         ok = tm.wait_for(lambda: 'host signatures checked, all the host' in watcher.text() or 'LOCKSTEP STOP' in watcher.text(), 300)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in watcher.text(), 'the spectator did not watch\n' + watcher.text()[-4000:] + tail)
         leave_file.write_text('')

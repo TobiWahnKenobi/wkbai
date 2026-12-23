@@ -6,6 +6,7 @@
 #include "EnetTransport.h"
 #include "../settings.h"
 #include "../file.h"
+#include "../util/NetJson.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -52,29 +53,31 @@ GameListing GameListing::fromJson(const nlohmann::json& j)
 	if (!j.is_object())
 		return l;
 	auto str = [&](const char* key) { return j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : std::string(); };
-	auto num = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<int>() : 0; };
+	auto num = [&](const char* key) { return (int)NetJson::Number(j, key, 0, INT32_MIN, INT32_MAX); };
 	auto flag = [&](const char* key) { return j.contains(key) && j[key].is_boolean() && j[key].get<bool>(); };
-	l.name = str("name");
-	l.hostName = str("host");
-	l.map = str("map");
+	// (anyone may list a game: its texts have a length, one line each, its addresses a number)
+	auto line = [&](const char* key, size_t max) { return HostLine(str(key), max); };
+	l.name = line("name", 100);
+	l.hostName = line("host", 100);
+	l.map = line("map", 200);
 	l.players = num("players");
 	l.places = num("places");
 	l.spectators = num("spectators");
 	l.maxSpectators = num("maxSpectators");
 	l.allowSpectators = flag("allowSpectators");
-	l.relayAddress = str("relay");
-	l.relayGame = str("relayGame");
-	l.relayKey = str("relayKey");
+	l.relayAddress = line("relay", 260);
+	l.relayGame = line("relayGame", 100);
+	l.relayKey = line("relayKey", 100);
 	l.password = flag("password");
 	l.running = flag("running");
-	l.version = str("version");
+	l.version = line("version", 100);
 	l.modPolicy = num("modPolicy");
-	l.hostId = str("hostId");
+	l.hostId = line("hostId", 100);
 	if (j.contains("mods") && j["mods"].is_object())
 		l.modManifest = j["mods"].dump();
 	if (j.contains("addresses") && j["addresses"].is_array())
 		for (const auto& a : j["addresses"])
-			if (a.is_string())
+			if (a.is_string() && a.get_ref<const std::string&>().size() <= 260 && l.addresses.size() < MAX_LISTED_ADDRESSES)
 				l.addresses.push_back(a.get<std::string>());
 	return l;
 }
@@ -136,6 +139,31 @@ bool SplitHostPort(const std::string& text, std::string& host, uint16_t& port, u
 	}
 	host = t;
 	return !host.empty();
+}
+
+std::string WithPort(const std::string& text, uint16_t defaultPort)
+{
+	std::string host;
+	uint16_t port;
+	return SplitHostPort(text, host, port, defaultPort) ? host + ":" + std::to_string(port) : text;
+}
+
+int LocalAddressKind(const std::string& address)
+{
+	std::string host;
+	uint16_t port;
+	if (!SplitHostPort(address, host, port, 1))
+		return 0;
+	std::transform(host.begin(), host.end(), host.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	if (host == "localhost")
+		return 1;
+	unsigned a, b, c, d;
+	char rest;
+	if (sscanf(host.c_str(), "%u.%u.%u.%u%c", &a, &b, &c, &d, &rest) != 4)
+		return 0;
+	if (a == 127)
+		return 1;
+	return a == 10 || (a == 172 && b >= 16 && b < 32) || (a == 192 && b == 168) || (a == 169 && b == 254) ? 2 : 0;
 }
 
 void LocalIPv4Addresses(std::vector<std::string>& addresses, std::vector<std::string>& broadcasts)
@@ -434,7 +462,7 @@ void Matchmaking::probePings()
 			for (const std::string& a : l.addresses) {
 				uint32_t ip;
 				uint16_t port;
-				if (!EnetRaw::resolve(a, 1234, ip, port))
+				if (!EnetRaw::resolveSoon(a, 1234, ip, port))
 					continue;
 				const uint32_t token = g_pingRandom();
 				g_pingQueries[token] = { a, now };
