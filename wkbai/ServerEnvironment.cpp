@@ -412,6 +412,7 @@ void ServerEnvironment::prepareCurrents(Server& server)
 		return;
 	if (!floodPrepared)
 		prepareFloods(server);
+	const Terrain::AsRead asRead(t);
 	const auto [w, h] = t->getNumPlayableTiles();
 	const int W = (int)t->width, edge = (int)t->edge;
 	// (the same flow the clients draw, from the terrain and the map's water design alone: no
@@ -599,7 +600,8 @@ uint8_t ServerEnvironment::waterHardiness(const GameObjBlueprint* bp) const
 
 ServerEnvironment::CurrentAt ServerEnvironment::currentHere(const Vector3& p) const
 {
-	if (!currentsPrepared || !settings.riverCurrents)
+	// (none under the ice, as applyCurrents has it)
+	if (!currentsPrepared || !settings.riverCurrents || (Server::instance && Server::instance->terrain && Server::instance->terrain->waterFrozen))
 		return CurrentAt();
 	const int x = (int)std::floor(p.x / 5.0f), z = (int)std::floor(p.z / 5.0f);
 	if (x < 0 || z < 0 || gridW <= 0 || x >= gridW || z >= gridH)
@@ -618,10 +620,12 @@ bool ServerEnvironment::PathCost::around(const Vector3& a, const Vector3& b, int
 }
 
 // the water the currents make dangerous now, for the path finding (only rebuilt when it changes)
-void ServerEnvironment::buildPathCost()
+void ServerEnvironment::buildPathCost(float now)
 {
+	pathCostAt = now;
 	std::vector<std::pair<int, int32_t>> tiles;
-	if (settings.riverCurrents && currentsPrepared) {
+	// (none under the ice: the ways go straight over a frozen river)
+	if (settings.riverCurrents && currentsPrepared && !(Server::instance && Server::instance->terrain && Server::instance->terrain->waterFrozen)) {
 		auto add = [&](int ti) {
 			const CurrentAt c = currentAtTile(ti);
 			if (c.depth != DEPTH_NONE)
@@ -640,7 +644,7 @@ void ServerEnvironment::buildPathCost()
 	if (tidesOn() && tides.any() && !tidalTiles.empty() && Server::instance) {
 		bool rising[TIDE_REGIONS];
 		for (int r = 0; r < TIDE_REGIONS; r++)
-			rising[r] = r < tides.regions && TideShapeRate(settings, Server::instance->timeManager.currentTime, tides.lag[r]) > 0.0f;
+			rising[r] = r < tides.regions && TideShapeRate(settings, now, tides.lag[r]) > 0.0f;
 		const Terrain* t = Server::instance->terrain;
 		const int pw = gridW;
 		for (const TidalTile& tt : tidalTiles) {
@@ -701,12 +705,12 @@ namespace {
 		// (no walk to make one from) its walk, slower; wading
 		// (shallow water, on its way): as it walks
 		if (swims || !o->movement.isMoving()) {
-			static const GameSet* of = nullptr;
+			static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 			static int swimAnim = -1, moveAnim = -1;
-			if (of != server.gameSet.get()) {
-				of = server.gameSet.get();
-				swimAnim = of->animations.names.getIndex("Swim");
-				moveAnim = of->animations.names.getIndex("Move");
+			if (of != server.gameSet->serial) {
+				of = server.gameSet->serial;
+				swimAnim = server.gameSet->animations.names.getIndex("Swim");
+				moveAnim = server.gameSet->animations.names.getIndex("Move");
 			}
 			const auto* app = o->blueprint->getAppearance(o->subtype, o->appearance);
 			const bool hasSwim = swims && swimAnim >= 0 && app && app->animations.count(swimAnim);
@@ -849,7 +853,7 @@ void ServerEnvironment::applyCurrents(Server& server)
 		}
 		it = swimmers.erase(it);
 	}
-	buildPathCost();
+	buildPathCost(server.timeManager.currentTime);
 	if (trace && !inWater.empty())
 		printf("ENVIRONMENT t=%.0f currents: %zu units in the water, %zu carried, %zu hurt\n", state.time, inWater.size(), carried.size(), hits.size());
 	for (auto& [ref, frac] : hits)
@@ -1122,6 +1126,7 @@ void ServerEnvironment::prepareTides(Server& server)
 	tidesPrepared = true;
 	Terrain* t = server.terrain;
 	tidalTiles.clear();
+	const Terrain::AsRead asRead(t);
 	// (the terrain's open sea kept for the next map of it: a new range in the F9 panel without the
 	// flow solve under it, which stalled the server's frame for a second; by the terrain's instance,
 	// per thread: a server's own)
@@ -1237,6 +1242,65 @@ void ServerEnvironment::sendPending(Server& server)
 	}
 }
 
+void ServerEnvironment::tideToTerrain(Server& server, float now, bool logChanges)
+{
+	Terrain* t = server.terrain;
+	tideAt = now;
+	TideShapes(tides, settings, now, t->tideShape);
+	const int pw = t->getNumPlayableTiles().first;
+	const int stride = t->width + 1;
+	// the tiles whose water crossed a depth that counts: looked at again by the path finding
+	for (TidalTile& tt : tidalTiles) {
+		const int x = tt.tile % pw, z = tt.tile / pw;
+		const float depth = tt.level + t->tideOffset(t->edge + x, t->edge + z) - tt.bed;
+		const uint8_t cls = depth < TIDE_BOAT_DRAFT ? 1 : depth > TIDE_WADE_DEPTH ? 2 : 0;
+		if (cls != tt.cls) {
+			if (tt.cls != 255 && logChanges) {
+				t->changedVertices.push_back((t->edge + z + 1) * stride + t->edge + x + 1);
+				tideStats.tilesChanged++;
+			}
+			tt.cls = cls;
+		}
+	}
+}
+
+void ServerEnvironment::iceToTerrain(Server& server)
+{
+	// (frozen or thawed: the path finding's cached blocked tiles are looked at again)
+	// (the sea only out from its coasts, as far as the winter is hard)
+	if (const bool frozen = state.ice >= ICE_WALKABLE; frozen != server.terrain->waterFrozen
+		|| (frozen && SeaIceReach(state.severity, state.ice) != server.terrain->seaIceReach)) {
+		if (frozen)
+			PrepareSeaIce(server.terrain);
+		server.terrain->waterFrozen = frozen;
+		server.terrain->seaIceReach = frozen ? SeaIceReach(state.severity, state.ice) : 0.0f;
+		server.terrain->revision++;
+	}
+}
+
+void ServerEnvironment::restoreOnTerrain(Server& server)
+{
+	const Restore was = restore;
+	restore = Restore();
+	if (!was.there || !server.terrain || !server.tiles)
+		return;
+	if (was.floods && !floodPrepared)
+		prepareFloods(server);
+	if (settings.seasons && was.floods)
+		iceToTerrain(server);
+	if (!holesOnTerrain)
+		holesToTerrain(server);
+	if (was.currents && !currentsPrepared)
+		prepareCurrents(server);
+	if (tidesOn() && was.tideAt >= 0.0f) {
+		prepareTides(server);
+		if (tides.any())
+			tideToTerrain(server, was.tideAt, false);
+	}
+	if (pathCostAt >= 0.0f)
+		buildPathCost(pathCostAt);
+}
+
 void ServerEnvironment::updateTides(Server& server)
 {
 	Terrain* t = server.terrain;
@@ -1252,6 +1316,10 @@ void ServerEnvironment::updateTides(Server& server)
 		return;
 	}
 	const float now = server.timeManager.currentTime;
+	if (tidesPrepared && !tideSent) { // (a loaded game: its clients at once)
+		sendTide(server);
+		tideSent = true;
+	}
 	if (tidesPrepared && nextTideUpdate >= 0.0f && now < nextTideUpdate)
 		return;
 	nextTideUpdate = now + 1.0f;
@@ -1263,26 +1331,12 @@ void ServerEnvironment::updateTides(Server& server)
 	}
 	if (!tides.any() || !server.tiles)
 		return;
-	TideShapes(tides, settings, now, t->tideShape);
 	const auto [pw, ph] = t->getNumPlayableTiles();
-	const int stride = t->width + 1;
-	// the tiles whose water crossed a depth that counts: looked at again by the path finding
-	for (TidalTile& tt : tidalTiles) {
-		const int x = tt.tile % pw, z = tt.tile / pw;
-		const float depth = tt.level + t->tideOffset(t->edge + x, t->edge + z) - tt.bed;
-		const uint8_t cls = depth < TIDE_BOAT_DRAFT ? 1 : depth > TIDE_WADE_DEPTH ? 2 : 0;
-		if (cls != tt.cls) {
-			if (tt.cls != 255) {
-				t->changedVertices.push_back((t->edge + z + 1) * stride + t->edge + x + 1);
-				tideStats.tilesChanged++;
-			}
-			tt.cls = cls;
-		}
-	}
+	tideToTerrain(server, now, true);
 	for (int r = 0; r < tides.regions; r++)
 		tideStats.lowest = std::min(tideStats.lowest, tides.range[r] * t->tideShape[r]);
 	// the path finding's cost of the flats (buildPathCost: again only when it changed)
-	buildPathCost();
+	buildPathCost(now);
 	// who is on the tidal water: the boats aground, the land units cut off
 	const int hp = server.gameSet->items.names.getIndex("Hit Points");
 	struct Hit { SrvGORef obj; float frac; };
@@ -1393,11 +1447,11 @@ void ServerEnvironment::updateTides(Server& server)
 
 void ServerEnvironment::updateIceHoles(Server& server)
 {
-	if (!holesOnTerrain) {
-		// (a game loaded: the terrain and the clients get its holes)
+	// (a game loaded: the terrain and the clients get its holes)
+	if (!holesOnTerrain)
 		holesToTerrain(server);
+	if (!holesSent)
 		sendIceHoles(server, nullptr);
-	}
 	if (holes.empty() && iceSwimmers.empty())
 		return;
 	bool changed = false;
@@ -1447,11 +1501,11 @@ float ServerEnvironment::fireShare(uint32_t id) const
 void ServerEnvironment::updateBuildingFires(Server& server)
 {
 	const GameSet& gs = *server.gameSet;
-	static const GameSet* of = nullptr;
+	static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 	static int strengthItem = -1, effectsItem = -1, proofItem = -1, burningAlias = -1, stopSeq = -1, fireFx = -1;
 	static float maxStrength = 27.0f;
-	if (of != &gs) {
-		of = &gs;
+	if (of != gs.serial) {
+		of = gs.serial;
 		strengthItem = gs.items.names.getIndex("Fire Strength (SI)");
 		effectsItem = gs.items.names.getIndex("Fire Effects Attached");
 		proofItem = gs.items.names.getIndex("Snow Fire Proofing");
@@ -2443,6 +2497,7 @@ void ServerEnvironment::prepareFloods(Server& server)
 	Terrain* t = server.terrain;
 	if (!t)
 		return;
+	const Terrain::AsRead asRead(t);
 	const auto [w, h] = t->getNumPlayableTiles();
 	gridW = w;
 	gridH = h;
@@ -2487,16 +2542,7 @@ void ServerEnvironment::applyFloods(Server& server)
 	std::vector<FloodHit> hits; // applied after the walk
 	// the ice: walked on from ICE_WALKABLE; who is still out on deep water once it is thinner than
 	// ICE_BREAKS goes through it (a fifth of their health a second)
-	// (frozen or thawed: the path finding's cached blocked tiles are looked at again)
-	// (the sea only out from its coasts, as far as the winter is hard)
-	if (const bool frozen = state.ice >= ICE_WALKABLE; frozen != server.terrain->waterFrozen
-		|| (frozen && SeaIceReach(state.severity, state.ice) != server.terrain->seaIceReach)) {
-		if (frozen)
-			PrepareSeaIce(server.terrain);
-		server.terrain->waterFrozen = frozen;
-		server.terrain->seaIceReach = frozen ? SeaIceReach(state.severity, state.ice) : 0.0f;
-		server.terrain->revision++;
-	}
+	iceToTerrain(server);
 	if (server.terrain->waterFrozen) {
 		int onIce = 0;
 		for (int ti : deepTiles)
@@ -3059,6 +3105,11 @@ std::string ServerEnvironment::saveText() const
 			o << ' ' << id;
 		o << '\n';
 	}
+	// what is on the terrain and with the path finding (restoreOnTerrain)
+	// (one just read and not on a terrain yet: as it was read)
+	if (started || tidesPrepared)
+		o << "onterrain " << (int)(floodPrepared || restore.floods) << ' ' << (int)(currentsPrepared || restore.currents) << ' ' << nextTideUpdate << ' '
+			<< (tidesPrepared ? tideAt : restore.tideAt) << ' ' << pathCostAt << '\n';
 	if (Server::instance)
 		o << lodging.saveText(*Server::instance);
 	return o.str();
@@ -3140,7 +3191,7 @@ void ServerEnvironment::loadText(const std::string& text)
 			IceHole h;
 			l >> h.x >> h.z >> h.radius >> h.widest >> h.shooter >> h.born;
 			holes.push_back(h);
-			holesOnTerrain = false; // (put on the terrain at the next update)
+			holesOnTerrain = holesSent = false; // (restoreOnTerrain, or the next update)
 		}
 		else if (tag == "iceswim") {
 			uint32_t id;
@@ -3171,6 +3222,14 @@ void ServerEnvironment::loadText(const std::string& text)
 			l >> frontAt >> frontVeer >> frontGust >> frontGusty;
 		else if (tag == "spellwind")
 			l >> spellFrom;
+		else if (tag == "onterrain") {
+			int floods = 0, currents = 0;
+			if (l >> floods >> currents >> nextTideUpdate >> restore.tideAt >> pathCostAt) {
+				restore.there = true;
+				restore.floods = floods != 0;
+				restore.currents = currents != 0;
+			}
+		}
 		else if (tag == "scripted")
 			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
 

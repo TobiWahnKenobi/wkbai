@@ -17526,14 +17526,16 @@ void Test_LockstepSnapshot()
 	{
 		Server setup;
 		if (humans) {
-			// as test 127's skirmish: two humans' places (no client takes them here)
-			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			// as test 127's skirmish: two humans' places (no client takes them here). "level" and
+			// "players": another map (its players all humans)
+			const std::string level = cfg.value("level", std::string("2 Player 4 Peaks.lvl"));
+			setup.loadSaveGame(("Save_Games\\" + level).c_str());
 			g_settings["simSeed"] = seed;
 			QuickSkirmishMenu skirmish;
-			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
-			std::vector<QuickSkirmishMenu::Slot> slots(2);
-			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
-			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
+			skirmish.changeSettingsForLevel(level);
+			std::vector<QuickSkirmishMenu::Slot> slots(cfg.value("players", 2));
+			for (QuickSkirmishMenu::Slot& s : slots)
+				s.type = QuickSkirmishMenu::Slot::HUMAN;
 			skirmish.setSlots(slots);
 			for (const auto& [name, value] : snapSettings.items())
 				skirmish.setSetting(name, value.get<int>());
@@ -17542,15 +17544,16 @@ void Test_LockstepSnapshot()
 			skirmish.applySettings(setup);
 		}
 		else if (luaAI) {
-			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			const std::string level = cfg.value("level", std::string("2 Player 4 Peaks.lvl"));
+			setup.loadSaveGame(("Save_Games\\" + level).c_str());
 			g_settings["simSeed"] = seed;
 			QuickSkirmishMenu skirmish;
-			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
-			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			skirmish.changeSettingsForLevel(level);
+			std::vector<QuickSkirmishMenu::Slot> slots(cfg.value("players", 2));
 			const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
-			for (int i = 0; i < 2; i++) {
+			for (int i = 0; i < (int)slots.size(); i++) {
 				slots[i].type = QuickSkirmishMenu::Slot::AI;
-				slots[i].general = generals[i];
+				slots[i].general = generals[i % 2];
 				slots[i].aiScript = luaName;
 			}
 			skirmish.setSlots(slots);
@@ -17682,6 +17685,7 @@ void Test_LockstepSnapshot()
 	bool recorded = false;
 	uint32_t recordedSteps = 0;
 	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
+	std::string dumpTo; // (this file instead of WKB_STATE_DUMP's)
 	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
 		tracingRandom = false;
 		Server a;
@@ -17704,7 +17708,10 @@ void Test_LockstepSnapshot()
 			tracingRandom = dumpAt >= 0 && i == dumpAt - 1;
 			if (i == dumpAt) {
 				tracingRandom = false;
-				if (FILE* f = fopen(dump, "w")) fclose(f);
+				if (!dumpTo.empty())
+					a.stateDumpTo = dumpTo;
+				else if (FILE* f = fopen(dump, "w"))
+					fclose(f);
 				a.stateHash();
 				return saved;
 			}
@@ -17768,6 +17775,32 @@ void Test_LockstepSnapshot()
 		printf("SNAPSHOT chain: saved again at step %d after the load, loaded: %s\n", chainAt, chainFirst < 0 ? "the same game"
 			: ("differs from step " + std::to_string(chainFirst) + " after the first save").c_str());
 	}
+	if (chainFirst >= 0) {
+		// what differs there: both games' states at that step (kept beside the saves), the first lines
+		dumpTo = midSave + ".original.txt";
+		original(nullptr, chainFirst);
+		const std::string chainDump = midSave + ".chain.txt";
+		{
+			Server c;
+			c.exactPositions = true;
+			c.loadSaveGame(chainSave.c_str());
+			c.timeManager.stepMs = 20;
+			c.timeManager.unpause();
+			for (int i = chainAt; i < chainFirst; i++)
+				step(c);
+			c.stateDumpTo = chainDump;
+			c.stateHash();
+		}
+		std::ifstream fa(PathFromUtf8(dumpTo)), fb(PathFromUtf8(chainDump));
+		std::string la, lb;
+		int shown = 0;
+		while (shown < 5 && std::getline(fa, la) && std::getline(fb, lb))
+			if (la != lb) {
+				printf("SNAPSHOT original: %s\nSNAPSHOT chain:    %s\n", la.c_str(), lb.c_str());
+				shown++;
+			}
+		dumpTo.clear();
+	}
 	if (first >= 0 && dump) {
 		probing = true;
 		printf("SNAPPROBE the original\n");
@@ -17787,6 +17820,119 @@ void Test_LockstepSnapshot()
 		tracingRandom = false;
 		b.stateHash();
 		printf("SNAPSHOT states written to %s\n", dump);
+	}
+	// "often": that many saves over the steps, 47 steps and some apart (so at any part of the game's
+	// seconds), each loaded and played on for 75 steps, while five men at a time are sent across the
+	// map and one more after them (the searches share a group field): what a game works out once a
+	// second or keeps for one must be there from a loaded game's first step
+	const int often = cfg.value("often", 0);
+	int oftenFailed = 0;
+	if (often > 0) {
+		auto send = [](Server& s, int i) {
+			if (i % 25 != 0 && i % 25 != 12)
+				return;
+			const GameSet& gs = *s.gameSet;
+			const int moveCmd = gs.commands.names.getIndex("Move");
+			std::vector<ServerGameObject*> men;
+			for (const auto& [id, cobj] : s.idmap)
+				if (ServerGameObject* o = (ServerGameObject*)cobj; o && !o->deleted && !(o->flags & CommonGameObject::fTerminated)
+					&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->getPlayer() && o->getPlayer()->id != 1026
+					&& !o->blueprint->canWalkOnWater() && (o->blueprint->name == "Man At Arms" || o->blueprint->name == "Peasant"))
+					men.push_back(o);
+			if (men.size() < 6 || moveCmd < 0)
+				return;
+			std::sort(men.begin(), men.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+			const int n = i / 25;
+			const auto area = s.terrain->getPlayableArea();
+			const Vector3 to = MovementController::nearestValidPosition(men[0]->blueprint,
+				Vector3(area.first * (0.15f + 0.1f * (n * 5 % 8)), 0, area.second * (0.15f + 0.1f * (n * 3 % 8))));
+			const size_t first = (size_t)n * 6 % men.size();
+			for (int k = i % 25 == 0 ? 0 : 5; k < (i % 25 == 0 ? 5 : 6); k++)
+				gs.commands[moveCmd].execute(men[(first + k) % men.size()], nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to + Vector3(1.5f * k, 0, 0));
+		};
+		const int apart = std::max(48, steps / often);
+		auto saveAt = [&](int i) { return i % apart == i / apart * 7 % 50 && i / apart < often; };
+		auto fileOf = [&](int i) { return midSave + ".often" + std::to_string(i / apart) + ".sav"; };
+		std::vector<uint64_t> wants;
+		std::vector<int> saves;
+		auto play = [&](int until, const std::string& dumpFile) {
+			Server a;
+			a.loadSaveGame(setupSave.c_str());
+			a.applyAiSettingsText(aiText);
+			a.timeManager.stepMs = 20;
+			a.timeManager.unpause();
+			for (int i = 0; i < at; i++) {
+				if (withFormation && i == std::max(0, at - 150) && !addFormation(a))
+					return;
+				step(a);
+			}
+			for (int i = 0; i < until; i++) {
+				if (dumpFile.empty()) {
+					wants.push_back(a.stateHash());
+					if (saveAt(i) && i + 75 <= until && a.saveGame(fileOf(i).c_str()))
+						saves.push_back(i);
+				}
+				send(a, i);
+				step(a);
+			}
+			if (!dumpFile.empty()) {
+				a.stateDumpTo = dumpFile;
+				a.stateHash();
+			}
+		};
+		play(steps, std::string());
+		// "oftenWithout": lines that start so are spoiled in those saves (the test's own check: a
+		// state left out of the save must be noticed)
+		for (const auto& without : cfg.value("oftenWithout", nlohmann::json::array()))
+			for (int from : saves) {
+				std::ifstream in(PathFromUtf8(fileOf(from)), std::ios::binary);
+				std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				in.close();
+				const std::string line = "\n" + without.get<std::string>();
+				for (size_t k = text.find(line); k != std::string::npos; k = text.find(line, k + 1))
+					text[k + 1] = '#';
+				std::ofstream(PathFromUtf8(fileOf(from)), std::ios::binary) << text;
+			}
+		for (int from : saves) {
+			int differs = -1;
+			for (int pass = 0; pass < 2 && (pass == 0 || differs >= 0); pass++) {
+				Server b;
+				b.exactPositions = true;
+				b.loadSaveGame(fileOf(from).c_str());
+				b.timeManager.stepMs = 20;
+				b.timeManager.unpause();
+				for (int i = from; i < from + 75; i++) {
+					if (pass == 0 && b.stateHash() != wants[i]) {
+						differs = i;
+						break;
+					}
+					if (pass == 1 && i == differs) {
+						b.stateDumpTo = midSave + ".often.loaded.txt";
+						b.stateHash();
+						break;
+					}
+					send(b, i);
+					step(b);
+				}
+			}
+			if (differs < 0)
+				continue;
+			printf("SNAPSHOT often: saved at step %d, loaded: differs from step %d (%d after the load)\n", from, differs, differs - from);
+			// (the first one's objects that differ)
+			if (oftenFailed++ == 0) {
+				play(differs, midSave + ".often.original.txt");
+				std::ifstream fa(PathFromUtf8(midSave + ".often.original.txt")), fb(PathFromUtf8(midSave + ".often.loaded.txt"));
+				std::string la, lb;
+				for (int shown = 0; shown < 3 && std::getline(fa, la) && std::getline(fb, lb);)
+					if (la != lb) {
+						printf("SNAPSHOT original: %s\nSNAPSHOT loaded:   %s\n", la.c_str(), lb.c_str());
+						shown++;
+					}
+			}
+		}
+		printf("SNAPSHOT often: %zu saves loaded, %d differ\n", saves.size(), oftenFailed);
+		if (saves.empty())
+			oftenFailed = 1;
 	}
 	bool replayed = !withReplay;
 	if (withReplay && recorded) {
@@ -17826,7 +17972,7 @@ void Test_LockstepSnapshot()
 		}
 		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
 	}
-	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && oftenFailed == 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
 	fflush(stdout);
 }
 
