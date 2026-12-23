@@ -71,7 +71,7 @@ def license_files(build_root):
 
 def collect(build, tag=None):
     """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
-    source: SOURCE.txt's text, dirty, pdb}. tag: the git tag the release is made from (v0.9.0),
+    source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
     whose source tree SOURCE.txt links first."""
     exe = build / 'wkbai.exe'
     if not exe.exists():
@@ -95,6 +95,12 @@ def collect(build, tag=None):
     if fsr4.exists():
         files.append((fsr4, 'plugins/fsr4/wkbai_fsr4.dll'))
         files.append((ROOT / 'plugins' / 'fsr4' / 'README.md', 'plugins/fsr4/README.md'))
+    # the compiled shaders of this very exe (filled by tools/ship_shaders.py), which spare a new
+    # player's first start minutes of compiling; without them the game compiles its own
+    shaders = sorted((build / 'shaders').glob('*.wks'))
+    files += [(path, 'shaders/' + path.name) for path in shaders]
+    if not shaders:
+        print(f'warning: no compiled shaders in {build / "shaders"}: the first start will compile for minutes')
     assert not any(arc.lower().rsplit('/', 1)[-1].startswith('amd_') for _, arc in files), 'an AMD DLL in the package'
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
@@ -130,7 +136,8 @@ def collect(build, tag=None):
     )
     if dirty:
         print('warning: the working tree has uncommitted changes; commit and push before releasing')
-    return {'name': name, 'files': files, 'source': source, 'dirty': dirty, 'pdb': build / 'wkbai.pdb'}
+    return {'name': name, 'files': files, 'source': source, 'dirty': dirty, 'pdb': build / 'wkbai.pdb',
+            'shaders': len(shaders)}
 
 
 def main():

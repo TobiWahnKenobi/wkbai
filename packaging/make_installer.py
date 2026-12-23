@@ -104,12 +104,15 @@ def main():
     ap.add_argument('--tag')
     ap.add_argument('--out', type=Path, default=ROOT / 'dist')
     ap.add_argument('--makensis')
+    ap.add_argument('--no-shaders', action='store_true', help='a trial without the compiled shaders (tools/ship_shaders.py)')
     args = ap.parse_args()
 
     ver, ver_text = version()
     makensis = find_makensis(args.makensis)
     package = load_package()
     release = package.collect(args.build.resolve(), args.tag)
+    if not release['shaders'] and not args.no_shaders:
+        sys.exit('no compiled shaders beside the exe: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
     commit = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'unknown'
     ref = args.tag or commit
 
