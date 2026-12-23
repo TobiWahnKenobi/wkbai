@@ -4,6 +4,7 @@
 #include "../file.h"
 #include "../util/LoadingProgress.h"
 #include "../platform.h"
+#include "../settings.h"
 
 #include <algorithm>
 #include <atomic>
@@ -27,7 +28,9 @@
 #endif
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_loadso.h>
+#include <nlohmann/json.hpp>
 
 #include "RenderDevice.h"
 #include "Shader.h"
@@ -54,6 +57,7 @@ constexpr uint32_t FLAG_FAILED = 1;
 constexpr const char* ENTRY_EXT = ".wks";
 constexpr const char* PIPELINES_FILE = "pipelines-vk.bin";
 constexpr const char* HEADER_FILE = "adapter.txt";
+constexpr const char* SHIPPED_FOLDER = "shaders"; // beside the exe
 constexpr auto STALE_AFTER = std::chrono::hours(24 * 90);
 // a burst of creation is over after this long without a shader or pipeline being made
 constexpr double QUIET_SECONDS = 3.0;
@@ -136,8 +140,12 @@ struct State {
 	bool open = false;
 	bool vulkan = false;
 	std::filesystem::path dir;
+	std::filesystem::path shippedDir; // the release's own shaders, read only (empty: none)
+	std::filesystem::path exportDir;  // "shaderExport": every shader made is written here for a release (empty: no)
+	bool shippedForTest = false;      // shippedDir set by a test
 	std::string header;        // the adapter and driver (adapter.txt)
 	std::string fakeDriver;    // tests
+	std::string fakeCompiler;  // tests
 	uint64_t compilerHash = 0; // the compilers' versions
 	std::string compilerText;
 	std::string dxcPath;
@@ -421,6 +429,31 @@ void SavePipelineCache()
 		s.savedPipelinesSize = blob->GetSize();
 }
 
+// The shaders a release brings along ("shaders" beside the exe; made by the packaging, "shaderExport"),
+// so that a new player's first start compiles none: Direct3D 12's bytecode, the same for every
+// graphics card and driver. Settings: "shippedShaders": false leaves them out.
+void OpenShipped()
+{
+	State& s = S();
+	if (!s.shippedForTest) {
+		s.shippedDir.clear();
+		s.exportDir.clear();
+		if (!s.vulkan) {
+			const char* base = SDL_GetBasePath();
+			std::error_code ec;
+			if (base && g_settings.value<bool>("shippedShaders", true) && std::filesystem::is_directory(PathFromUtf8(base) / SHIPPED_FOLDER, ec))
+				s.shippedDir = PathFromUtf8(base) / SHIPPED_FOLDER;
+			const std::string to = g_settings.value<std::string>("shaderExport", "");
+			if (!to.empty())
+				s.exportDir = PathFromUtf8(to);
+		}
+	}
+	if (!s.shippedDir.empty())
+		printf("Shader cache: the release's shaders in %s\n", PathToUtf8(s.shippedDir).c_str());
+	if (!s.exportDir.empty())
+		printf("Shader cache: every shader is also written to %s\n", PathToUtf8(s.exportDir).c_str());
+}
+
 void Open(const std::string& fakeDriver)
 {
 	State& s = S();
@@ -433,6 +466,8 @@ void Open(const std::string& fakeDriver)
 	// the compilers: Diligent's own (and the glslang built into it), FXC and DXC
 	s.compilerText = "Diligent " + std::to_string(DILIGENT_API_VERSION) + ", FXC " + FileVersion(ModulePath("d3dcompiler_47.dll"))
 		+ ", DXC " + FileVersion(s.dxcPath);
+	// (tests: "shaderCompilerText", as if this computer had other compilers)
+	s.compilerText += s.fakeCompiler.empty() ? g_settings.value<std::string>("shaderCompilerText", "") : s.fakeCompiler;
 	s.compilerHash = HashBytes(s.compilerText.data(), s.compilerText.size());
 
 	const std::string old = ReadFile(s.dir / HEADER_FILE);
@@ -473,6 +508,7 @@ void Open(const std::string& fakeDriver)
 	}
 	const int entries = Prune();
 	OpenPipelineCache();
+	OpenShipped();
 	s.open = true;
 	printf("Shader cache: %s, %d entries; %s\n", s.dir.string().c_str(), entries, s.compilerText.c_str());
 }
@@ -518,12 +554,37 @@ void HashSource(Hasher& h, const char* text, size_t length, IShaderSourceInputSt
 	}
 }
 
-Hasher Key(const ShaderCreateInfo& sci)
+// The shader model a shader is compiled for, as Diligent picks it (GetD3D12ShaderModel): FXC's
+// always 5.1; DXC's the one asked for, no higher than the device's
+std::string ShaderModel(const ShaderCreateInfo& sci)
+{
+	if (sci.ShaderCompiler != SHADER_COMPILER_DXC)
+		return "5.1";
+	const Version device = S().device->GetDeviceInfo().MaxShaderVersion.HLSL;
+	Version want = sci.HLSLVersion;
+	if (want == Version{ 0, 0 })
+		want = Version{ 6, 6 };
+	const Version v = want > device ? device : want;
+	return std::to_string(v.Major) + "." + std::to_string(v.Minor);
+}
+
+// shipped: the key of a release's own shader (OpenShipped). It leaves out this computer's compilers
+// (FXC is Windows' own, another version on another computer), the only part that isn't the
+// shader's: its source with its includes, macros, entry point, stage, shader model and flags
+// are all in it, so another build's folder is never used for a shader that differs.
+Hasher Key(const ShaderCreateInfo& sci, bool shipped = false)
 {
 	State& s = S();
 	Hasher h;
 	h.value(FORMAT_VERSION);
-	h.value(s.compilerHash);
+	if (shipped) {
+		h.text("shipped");
+		h.value((int)DILIGENT_API_VERSION);
+		h.text(ShaderModel(sci).c_str());
+		h.value((int)sci.ShaderOptimizationLevel);
+	}
+	else
+		h.value(s.compilerHash);
 	h.value((int)s.device->GetDeviceInfo().Type);
 	std::set<std::string> seen;
 	if (sci.Source) {
@@ -562,11 +623,51 @@ Hasher Key(const ShaderCreateInfo& sci)
 	return h;
 }
 
-std::filesystem::path EntryPath(uint64_t key)
+std::string EntryName(uint64_t key)
 {
 	char name[32];
 	snprintf(name, sizeof(name), "%016llx%s", (unsigned long long)key, ENTRY_EXT);
-	return S().dir / name;
+	return name;
+}
+
+// Reads an entry: its data whole (header and bytecode), or ok false
+struct Entry {
+	bool found = false, ok = false;
+	EntryHeader header{};
+	std::string data;
+	const char* code() const { return data.data() + sizeof(EntryHeader); }
+};
+Entry ReadEntry(const std::filesystem::path& path, uint64_t key, uint64_t check)
+{
+	Entry e;
+	e.data = ReadFile(path, &e.found);
+	if (!e.found || e.data.size() < sizeof(EntryHeader))
+		return e;
+	memcpy(&e.header, e.data.data(), sizeof(EntryHeader));
+	const EntryHeader& h = e.header;
+	e.ok = h.magic == ENTRY_MAGIC && h.format == FORMAT_VERSION && h.key == key && h.check == check
+		&& h.size == e.data.size() - sizeof(EntryHeader) && h.dataHash == HashBytes(e.code(), (size_t)h.size);
+	return e;
+}
+
+void WriteEntry(const std::filesystem::path& path, uint64_t key, uint64_t check, const void* code, size_t size)
+{
+	EntryHeader h{ ENTRY_MAGIC, FORMAT_VERSION, key, check, code ? 0u : FLAG_FAILED, 0, size, HashBytes(code, size) };
+	WriteAtomic(path, &h, sizeof(h), code, size);
+}
+
+// the shader from an entry's bytecode (null if the device refuses it)
+void CreateFromEntry(IRenderDevice* device, const ShaderCreateInfo& sci, const Entry& e, IShader** shader)
+{
+	ShaderCreateInfo bci = sci;
+	bci.Source = nullptr;
+	bci.SourceLength = 0;
+	bci.FilePath = nullptr;
+	bci.pShaderSourceStreamFactory = nullptr;
+	bci.Macros = {};
+	bci.ByteCode = e.code();
+	bci.ByteCodeSize = (size_t)e.header.size;
+	device->CreateShader(bci, shader);
 }
 
 void NoteActivity()
@@ -619,72 +720,62 @@ void Init(IRenderDevice* device, const std::string& dxcPath)
 	Open(std::string());
 }
 
-void CreateShader(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** shader)
+static void CreateShaderCached(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** shader)
 {
 	State& s = S();
-	*shader = nullptr;
 	const auto start = std::chrono::steady_clock::now();
 	uint64_t key = 0, check = 0;
-	std::filesystem::path path;
-	bool corrupt = false;
+	std::filesystem::path path, shippedDir;
 	{
 		std::lock_guard<std::recursive_mutex> guard(s.lock);
-		if (s.recording)
-			Record(sci);
-		NoteActivity();
-		s.stats.requests++;
-		if (!s.open || device != s.device || sci.ByteCode) {
-			device->CreateShader(sci, shader);
-			s.stats.compiled++;
-			s.stats.compileMs += MsSince(start);
-			return;
-		}
 		const Hasher h = Key(sci);
 		key = h.a;
 		check = h.second();
-		path = EntryPath(key);
+		path = s.dir / EntryName(key);
+		shippedDir = s.shippedDir;
 	}
 	// the entry, if it is whole
-	bool found = false;
-	const std::string data = ReadFile(path, &found);
-	if (found) {
-		EntryHeader eh{};
-		bool ok = data.size() >= sizeof(eh);
-		if (ok) {
-			memcpy(&eh, data.data(), sizeof(eh));
-			ok = eh.magic == ENTRY_MAGIC && eh.format == FORMAT_VERSION && eh.key == key && eh.check == check
-				&& eh.size == data.size() - sizeof(eh) && eh.dataHash == HashBytes(data.data() + sizeof(eh), (size_t)eh.size);
+	const Entry own = ReadEntry(path, key, check);
+	const bool failedBefore = own.ok && (own.header.flags & FLAG_FAILED);
+	auto usedOwn = [&] {
+		std::lock_guard<std::recursive_mutex> guard(s.lock);
+		s.stats.loaded++;
+		s.stats.failed += failedBefore;
+		s.stats.loadMs += MsSince(start);
+		// the least recently used go first when the folder is over its cap
+		std::error_code ec;
+		std::filesystem::last_write_time(path, std::filesystem::file_time_type::clock::now(), ec);
+	};
+	if (own.ok && !failedBefore && own.header.size)
+		CreateFromEntry(device, sci, own, shader);
+	if (*shader) {
+		usedOwn();
+		return;
+	}
+	// the release's own (never written, dropped or pruned; a damaged one is a miss); before a failure
+	// remembered here: this computer may lack a compiler the shader needs (DXC)
+	if (!shippedDir.empty()) {
+		uint64_t shippedKey, shippedCheck;
+		{
+			std::lock_guard<std::recursive_mutex> guard(s.lock);
+			const Hasher h = Key(sci, true);
+			shippedKey = h.a;
+			shippedCheck = h.second();
 		}
-		if (ok && (eh.flags & FLAG_FAILED)) {
+		const Entry e = ReadEntry(shippedDir / EntryName(shippedKey), shippedKey, shippedCheck);
+		if (e.ok && e.header.size && !(e.header.flags & FLAG_FAILED))
+			CreateFromEntry(device, sci, e, shader);
+		if (*shader) {
 			std::lock_guard<std::recursive_mutex> guard(s.lock);
 			s.stats.loaded++;
-			s.stats.failed++;
+			s.stats.shipped++;
 			s.stats.loadMs += MsSince(start);
-			std::error_code ec;
-			std::filesystem::last_write_time(path, std::filesystem::file_time_type::clock::now(), ec);
 			return;
 		}
-		if (ok && eh.size) {
-			ShaderCreateInfo bci = sci;
-			bci.Source = nullptr;
-			bci.SourceLength = 0;
-			bci.FilePath = nullptr;
-			bci.pShaderSourceStreamFactory = nullptr;
-			bci.Macros = {};
-			bci.ByteCode = data.data() + sizeof(eh);
-			bci.ByteCodeSize = (size_t)eh.size;
-			device->CreateShader(bci, shader);
-			if (*shader) {
-				std::lock_guard<std::recursive_mutex> guard(s.lock);
-				s.stats.loaded++;
-				s.stats.loadMs += MsSince(start);
-				// the least recently used go first when the folder is over its cap
-				std::error_code ec;
-				std::filesystem::last_write_time(path, std::filesystem::file_time_type::clock::now(), ec);
-				return;
-			}
-		}
-		corrupt = true;
+	}
+	if (failedBefore) {
+		usedOwn();
+		return;
 	}
 	// a miss: compile it and keep the bytecode (or the failure)
 	const auto compileStart = std::chrono::steady_clock::now();
@@ -693,22 +784,50 @@ void CreateShader(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** 
 	Uint64 size = 0;
 	if (*shader)
 		(*shader)->GetBytecode(&code, size);
-	EntryHeader eh{ ENTRY_MAGIC, FORMAT_VERSION, key, check, *shader ? 0u : FLAG_FAILED, 0, 0, 0 };
-	if (*shader && code && size) {
-		eh.size = size;
-		eh.dataHash = HashBytes(code, (size_t)size);
-		WriteAtomic(path, &eh, sizeof(eh), code, (size_t)size);
-	}
-	else if (!*shader) {
-		eh.dataHash = HashBytes(nullptr, 0);
-		WriteAtomic(path, &eh, sizeof(eh), nullptr, 0);
-	}
+	if (!*shader)
+		WriteEntry(path, key, check, nullptr, 0);
+	else if (code && size)
+		WriteEntry(path, key, check, code, (size_t)size);
 	std::lock_guard<std::recursive_mutex> guard(s.lock);
 	s.stats.compiled++;
-	s.stats.corrupt += corrupt;
+	s.stats.corrupt += own.found;
 	s.stats.failed += !*shader;
 	s.stats.compileMs += MsSince(compileStart);
 	s.stats.loadMs += std::chrono::duration<double, std::milli>(compileStart - start).count();
+}
+
+void CreateShader(IRenderDevice* device, const ShaderCreateInfo& sci, IShader** shader)
+{
+	State& s = S();
+	*shader = nullptr;
+	std::filesystem::path exportDir;
+	{
+		std::lock_guard<std::recursive_mutex> guard(s.lock);
+		if (s.recording)
+			Record(sci);
+		NoteActivity();
+		s.stats.requests++;
+		if (!s.open || device != s.device || sci.ByteCode) {
+			const auto start = std::chrono::steady_clock::now();
+			device->CreateShader(sci, shader);
+			s.stats.compiled++;
+			s.stats.compileMs += MsSince(start);
+			return;
+		}
+		exportDir = s.exportDir;
+	}
+	CreateShaderCached(device, sci, shader);
+	if (exportDir.empty() || !*shader)
+		return;
+	// for a release: the same bytecode under its shipped key, wherever it came from
+	const void* code = nullptr;
+	Uint64 size = 0;
+	(*shader)->GetBytecode(&code, size);
+	if (!code || !size)
+		return;
+	std::lock_guard<std::recursive_mutex> guard(s.lock);
+	const Hasher h = Key(sci, true);
+	WriteEntry(exportDir / EntryName(h.a), h.a, h.second(), code, (size_t)size);
 }
 
 template <class CI, class F>
@@ -761,8 +880,9 @@ void OnFrame()
 	const Stats& r = s.reported;
 	const int requests = t.requests - r.requests;
 	if (requests > 0 || t.pipelines != r.pipelines) {
-		printf("Shader cache (%s): %d shaders, %d from the cache, %d compiled%s%s (%.0f ms compiling, %.0f ms loading), %d pipelines in %.0f ms%s%s\n",
-			s.bursts ? "map load" : "start", requests, t.loaded - r.loaded, t.compiled - r.compiled,
+		printf("Shader cache (%s): %d shaders, %d from the cache%s, %d compiled%s%s (%.0f ms compiling, %.0f ms loading), %d pipelines in %.0f ms%s%s\n",
+			s.bursts ? "map load" : "start", requests, t.loaded - r.loaded,
+			t.shipped - r.shipped ? (" (" + std::to_string(t.shipped - r.shipped) + " the release's)").c_str() : "", t.compiled - r.compiled,
 			t.corrupt - r.corrupt ? (", " + std::to_string(t.corrupt - r.corrupt) + " damaged entries replaced").c_str() : "",
 			t.failed - r.failed ? (", " + std::to_string(t.failed - r.failed) + " failing").c_str() : "",
 			t.compileMs - r.compileMs, t.loadMs - r.loadMs, t.pipelines - r.pipelines, t.pipelineMs - r.pipelineMs,
@@ -802,12 +922,22 @@ std::string AdapterHeader()
 	return S().header;
 }
 
-void ReopenForTest(const std::string& fakeDriver)
+void ReopenForTest(const std::string& fakeDriver, const std::string& fakeCompiler)
 {
 	State& s = S();
 	std::lock_guard<std::recursive_mutex> guard(s.lock);
+	s.fakeCompiler = fakeCompiler;
 	if (s.device)
 		Open(fakeDriver);
+}
+
+void SetShippedForTest(const std::filesystem::path& shipped, const std::filesystem::path& exportTo)
+{
+	State& s = S();
+	std::lock_guard<std::recursive_mutex> guard(s.lock);
+	s.shippedForTest = true;
+	s.shippedDir = shipped;
+	s.exportDir = exportTo;
 }
 
 void SetSizeCapForTest(uint64_t bytes)

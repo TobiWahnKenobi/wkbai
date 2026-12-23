@@ -754,6 +754,12 @@ void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& 
 				Flicker(time, c.seed) * (0.8f + 0.4f * (c.heat - 1.0f) / 0.6f));
 }
 
+void Prepare(IRenderer* gfx)
+{
+	if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx))
+		MakeResources(dgfx);
+}
+
 void Draw(IRenderer* gfx, const Camera& camera, float time)
 {
 	if (s_pending.empty())

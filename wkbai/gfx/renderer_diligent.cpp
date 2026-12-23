@@ -18,6 +18,7 @@
 #include "DiligentClouds.h"
 #include "DiligentGI.h"
 #include "DiligentRayShadows.h"
+#include "FireEffects.h"
 
 bool g_rayTracingBuffers = false;
 #include "bitmap.h"
@@ -1283,6 +1284,10 @@ struct DiligentRenderer : DiligentGfx
 	{
 		if (!post)
 			post = std::make_unique<DiligentPostProcess>(device, backFormat, swapChain->GetDesc().DepthBufferFormat, sceneFormat);
+		// what the first fire and the first projected decal would else make in their frame
+		FireFx::Prepare(this);
+		if (!decalPipeline && !decalsFailed)
+			makeDecalResources();
 	}
 
 	bool LightingPrepassWanted() override
