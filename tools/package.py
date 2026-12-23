@@ -38,10 +38,10 @@ DILIGENT_LICENSES = (
 
 # Microsoft's DirectX Shader Compiler, which the ray-traced shaders need (FindDxCompiler looks
 # beside the exe, then in a Windows SDK, which players don't have): the unmodified DLL of
-# https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602.24
-# (dxc_2026_05_27.zip, bin/x64/dxcompiler.dll). Not in git: copied beside the built exe by hand.
-DXC_VERSION = '1.9.2602.24'
-DXC_SHA256 = '9b5e10ed756c461b4ec2c83a99f1d6ace20e97826e9c0b0e966b7b1cd6f2aec6'
+# https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602
+# (dxc_2026_02_20.zip, bin/x64/dxcompiler.dll). Not in git: copied beside the built exe by hand.
+DXC_VERSION = '1.9.2602.17'
+DXC_SHA256 = 'b86a738ece4c05dbe2d9bbb29668a2ccb28a0740773c9b027cdc61e8d07b4d75'
 # never packaged: dxil.dll is under a closed licence that does not fit the GPL (and not needed)
 DXC_FORBIDDEN = ('dxil.dll', 'dxc.exe', 'dxv.exe')
 

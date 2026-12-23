@@ -89,17 +89,17 @@ libraries' licences in `licenses/`.
 
 Windows releases carry `dxcompiler.dll` beside `wkbai.exe`; it compiles the ray-traced shadows'
 and reflections' shaders. It is Microsoft's own signed x64 build, **unmodified**, version
-1.9.2602.24, from `dxc_2026_05_27.zip` of
-<https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602.24>; its source is
-<https://github.com/microsoft/DirectXShaderCompiler/tree/v1.9.2602.24>. wkbai loads it at run time.
+1.9.2602.17, from `dxc_2026_02_20.zip` of
+<https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602>; its source is
+<https://github.com/microsoft/DirectXShaderCompiler/tree/v1.9.2602>. wkbai loads it at run time.
 `tools/package.py` checks its SHA-256.
 
 | Part | Licence | Full text in `licenses/` |
 |---|---|---|
 | `dxcompiler.dll` (the package's `LICENSE-LLVM.txt`) | University of Illinois/NCSA | `DirectXShaderCompiler-binary.txt` |
 | its source: LLVM, Clang, Miniz and the other parts named there | NCSA, MIT, BSD-style and others, per file | `DirectXShaderCompiler.txt`, `DirectXShaderCompiler-ThirdPartyNotices.txt` |
-| [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools), commit `b2033ea` | Apache-2.0 | `DirectXShaderCompiler-SPIRV-Tools.txt` |
-| [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers), commit `f88a2d7` | MIT-style (Khronos) | `DirectXShaderCompiler-SPIRV-Headers.txt` |
+| [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools), commit `fbe4f3a` | Apache-2.0 | `DirectXShaderCompiler-SPIRV-Tools.txt` |
+| [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers), commit `04f10f6` | MIT-style (Khronos) | `DirectXShaderCompiler-SPIRV-Headers.txt` |
 | [DirectX-Headers](https://github.com/microsoft/DirectX-Headers), commit `980971e` | MIT | `DirectXShaderCompiler-DirectX-Headers.txt` |
 
 The same package also holds `dxil.dll`. It is **not shipped**: earlier packages put it under
