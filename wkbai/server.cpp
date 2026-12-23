@@ -3645,7 +3645,7 @@ float ServerGameObject::baseSpeed()
 		}
 		auto it = formationEquation.find(equation);
 		if (it == formationEquation.end())
-			it = formationEquation.emplace(equation, Server::instance->gameSet->equations.names.getIndex("Formation " + of->equations.getString(equation))).first;
+			it = formationEquation.emplace(equation, Server::instance->gameSet->equations.names.getIndex("Formation " + Server::instance->gameSet->equations.getString(equation))).first;
 		if (it->second != -1)
 			equation = it->second;
 	}
