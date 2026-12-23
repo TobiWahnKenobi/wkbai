@@ -983,6 +983,11 @@ void Server::lockstepGuestNetwork()
 		// a line for this computer's screen only, from the host (the spectators' chat, or that its
 		// chat lines come too fast: Server::tellClient)
 		else if (kind == 'X') {
+			if (!ln.hostLines.take(Ticks())) {
+				if (ln.hostLines.refused % 10000 == 1)
+					printf("LOCKSTEP guest: the host's lines come too fast: %llu left out\n", (unsigned long long)ln.hostLines.refused);
+				continue;
+			}
 			printf("LOCKSTEP guest: a chat line from the host to this screen%s\n", ln.localLink ? "" : " (no screen)");
 			if (!ln.localLink)
 				continue;

@@ -143,6 +143,27 @@ std::string Utf8Repaired(const std::string& str);
 // character begins, valid UTF-8, control characters as spaces. One of megabytes was measured and
 // drawn every frame
 std::string HostLine(const std::string& text, size_t max);
+// how many of a host's or relay's lines are taken: burst at once, then perSecond (a relay sending
+// them without end filled the log, and the disk with it)
+struct LineRate {
+	float burst, perSecond;
+	float left = burst;
+	uint32_t at = 0;
+	uint64_t refused = 0;
+	bool take(uint32_t nowMs)
+	{
+		left += (float)(nowMs - at) * perSecond / 1000.0f;
+		if (left > burst)
+			left = burst;
+		at = nowMs;
+		if (left < 1.0f) {
+			refused++;
+			return false;
+		}
+		left -= 1.0f;
+		return true;
+	}
+};
 // UTF-8 conversions between std::string and paths. In C++20, path::u8string() returns
 // std::u8string and std::filesystem::u8path is deprecated. (Text that isn't UTF-8 made the path
 // throw on Windows: a host mod file's or a map's name from a host or a relay anyone may run

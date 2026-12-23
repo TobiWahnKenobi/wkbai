@@ -410,10 +410,11 @@ seconds), the spectator waits on its lobby screen ("The game is shown 120 s late
   `dump` throw).
 - **What one address's connections do goes into the log `logLinesPerMinute` (30) lines a minute at
   most** (`LOG_OF`, `mayLog`, `logMinute`; probe `logbudget`): refusals, watching and leaving, a
-  start or a map sent, no hello, too slow, a game registered. The rest is counted, one line an
-  address a minute. One address that connected, was refused and came again, or watched and left
-  again and again, wrote a line each time, without end. The relay's own lines, games' lines and
-  chat (5 lines in 10 s a spectator) are not counted. (test_protocol's main relay: 1000000, as
+  start, mods or a map sent, no hello, too slow, chat; and as many again of its games
+  (`LOG_GAME`): registered, started, a listing, the host gone or back, ended. The rest is counted,
+  one line each an address a minute. One address that connected, was refused and came again, or watched and left
+  again and again, wrote a line each time, without end; so did a host that sent its game's start
+  again and again, for each packet. The relay's own lines and its status are not counted. (test_protocol's main relay: 1000000, as
   all its checks come from 127.0.0.1.)
 - **A host's listing goes into the log every 5 s at most, its mods' end once** (`listingLoggedAt`,
   `'z'`; probe `logflood`): one sent with every packet wrote a line each, without end. A listing
@@ -476,6 +477,11 @@ spectator didn't run could send it anything):
   100 bytes each and a delay of `MAX_SPECTATOR_DELAY` at most; 1000 mods of the host
   (`Client::MAX_HOST_MODS`), names 200 bytes; the players' names 100 bytes, in the start and the
   turns.
+- **Packets and lines without end** (`Test_HostileRelay`): the host keeps only the relay's last
+  keep-alive for the game (all were kept, faster than the game reads them) and logs its count of
+  spectators once a second at most; a spectator shows 300 of the relay's lines at once, then 100 a
+  second (`LineRate`), and logs 200, then 20 a second; a map offered with a path past 1024 bytes
+  or a hash past 64 is left out.
 - **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
   and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
   says a failure once, not again at each try (the log has them all).

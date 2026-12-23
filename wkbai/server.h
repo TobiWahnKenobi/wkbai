@@ -14,6 +14,7 @@
 #include <map>
 #include <vector>
 #include "common.h"
+#include "file.h"
 #include "TimeManager.h"
 #include "Order.h"
 #include "GameObjectRef.h"
@@ -939,6 +940,7 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 		// what the game waits for, on the screen: the host's ("Waiting for Bob... 5 s", sent to the
 		// guests as 'W'), a guest's own when no turn comes (lastPlayedAt: SDL ticks)
 		std::string waitingSent, waitingFromHost;
+		LineRate hostLines{ 300.0f, 100.0f }; // (a guest: the host's lines for its screen, 'X')
 		uint32_t lastPlayedAt = 0;
 		uint32_t reportedAt = 0; // a guest: its last 'A' (SDL ticks)
 		// a guest's pace: it keeps bufferTarget turns in hand (more after each time it ran out,
