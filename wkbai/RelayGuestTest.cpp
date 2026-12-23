@@ -21,9 +21,13 @@
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
+
+nlohmann::json LockstepScriptJson(const std::string& code); // (ServerLockstep.cpp)
 
 void Test_HostileRelay()
 {
@@ -94,14 +98,44 @@ void Test_HostileRelay()
 	const std::filesystem::path scripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
 	std::error_code ec;
 	std::filesystem::remove(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec);
+	// a guest's name with a byte that isn't UTF-8, sent past the menu: the host's start holds it
+	{
+		NetLocalBuffer b1, b2;
+		NetLocalLink toGuest(&b1, &b2);
+		Server host;
+		host.clientLinks.push_back(&toGuest);
+		host.clientPlayerObjects.emplace_back();
+		host.clientInfos.emplace_back();
+		host.lobbyHello(0, std::string(1, (char)NETSRVMSG_LOBBY_HELLO) + "Eve\xff\xc3" + std::string(1, '\0'));
+		const std::string kept = host.clientInfos[0].name;
+		// (and one that came another way, as the level's own name for a player)
+		host.clientInfos[0].name = "J\xfcrgen";
+		nlohmann::json start;
+		host.lockstepClientsJson(start);
+		bool threw = false;
+		try {
+			start.dump();
+		}
+		catch (const nlohmann::json::exception&) {
+			threw = true;
+		}
+		check(kept == "Eve\xEF\xBF\xBD\xEF\xBF\xBD" && !threw, "a guest's name that isn't UTF-8 repaired, the start written with it");
+		host.clientLinks.clear();
+	}
+	// a Lua AI's file in an old encoding: every byte of it arrives
+	const std::string oldCode = "-- f\xfcr\r\nreturn 1\n";
 	Server server;
 	{
 		nlohmann::json begin;
 		begin["you"] = 1;
-		begin["luaScripts"] = { { "../escaped", "-- out" }, { "kept", "-- in" }, { "not text", 5 }, { "", "-- no name" } };
+		begin["luaScripts"] = { { "../escaped", "-- out" }, { "kept", "-- in" }, { "not text", 5 }, { "", "-- no name" }, { "old", nlohmann::json::parse(LockstepScriptJson(oldCode).dump()) },
+			{ "bad hex", { { "hex", 5 } } } };
 		server.lockstepGuestClients(begin, nullptr);
 		server.lockstepGuestBegin(begin);
 		check(std::filesystem::is_regular_file(scripts / "kept.lua", ec), "a Lua AI of a file name written");
+		std::ifstream in(scripts / "old.lua", std::ios::binary);
+		const std::string arrived((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		check(arrived == oldCode && !std::filesystem::exists(scripts / "bad hex.lua", ec), "a Lua AI that isn't UTF-8 arrives byte for byte");
 		check(!std::filesystem::exists(g_userPath / "saved" / "Lockstep" / "escaped.lua", ec), "a Lua AI named ../escaped not written outside its folder");
 	}
 

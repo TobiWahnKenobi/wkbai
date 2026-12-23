@@ -220,6 +220,25 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
 }
 
+// A Lua AI's file in the start's JSON: its text, or { "hex": its bytes } when it isn't UTF-8 (an
+// old editor's umlaut in a comment: dump() threw as the game started). The bytes as they are, not
+// repaired: every peer plays the same script
+nlohmann::json LockstepScriptJson(const std::string& code)
+{
+	if (Utf8Repaired(code) == code)
+		return code;
+	return { { "hex", Relay::Hex(code) } };
+}
+
+bool LockstepScriptFromJson(const nlohmann::json& j, std::string& code)
+{
+	const bool hex = j.is_object() && j.contains("hex") && j["hex"].is_string();
+	if (!hex && !j.is_string())
+		return false;
+	code = hex ? Relay::FromHex(j["hex"].get_ref<const std::string&>()) : j.get<std::string>();
+	return true;
+}
+
 void Server::lockstepHostStart(const std::string& setupJson, const std::string& levelFile)
 {
 	LockNet& ln = *lockNet;
@@ -252,7 +271,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		char* text = nullptr;
 		int size = 0;
 		LoadFile(path.c_str(), &text, &size);
-		scripts[name] = std::string(text, size);
+		scripts[name] = LockstepScriptJson(std::string(text ? text : "", text ? size : 0));
 		free(text);
 	}
 	b["luaScripts"] = scripts;
@@ -295,7 +314,7 @@ void Server::lockstepClientsJson(nlohmann::json& b)
 		clientInfos[0].name = clientDisplayName(0);
 	for (size_t i = 0; i < clientLinks.size(); i++) {
 		players.push_back(i < clientPlayerObjects.size() && clientPlayerObjects[i] ? clientPlayerObjects[i]->id : 0u);
-		names.push_back(i < clientInfos.size() ? clientInfos[i].name : std::string());
+		names.push_back(i < clientInfos.size() ? Utf8Repaired(clientInfos[i].name) : std::string());
 		watching.push_back(i < clientInfos.size() && clientInfos[i].spectator);
 	}
 	b["players"] = players;
@@ -518,12 +537,12 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	const nlohmann::json none = nlohmann::json::object();
 	const nlohmann::json& scripts = begin.contains("luaScripts") && begin["luaScripts"].is_object() ? begin["luaScripts"] : none;
 	for (const auto& [name, text] : scripts.items()) {
-		if (!fileName(name) || !text.is_string()) {
+		std::string code;
+		if (!fileName(name) || !LockstepScriptFromJson(text, code)) {
 			printf("Lockstep: the host's Lua AI \"%.60s\" left out (not a file name)\n", name.c_str());
 			continue;
 		}
 		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
-		const std::string& code = text.get_ref<const std::string&>();
 		out.write(code.data(), code.size());
 	}
 }

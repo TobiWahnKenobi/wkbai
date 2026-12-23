@@ -1749,6 +1749,9 @@ void QuickStartMenu::updateListing()
 		if (const size_t dot = l.map.rfind('.'); dot != std::string::npos)
 			l.map.resize(dot);
 	}
+	// (written as JSON, whose dump() throws on text that isn't UTF-8)
+	for (std::string* text : { &l.name, &l.hostName, &l.map })
+		*text = Utf8Repaired(*text);
 	// what the spectator relay is told of the game (its log, its spectators' welcome; RelayHost
 	// sends it again when it changes)
 	server->setRelayListing(nlohmann::json{ { "name", l.name }, { "host", l.hostName }, { "map", l.map }, { "version", l.version },

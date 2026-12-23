@@ -5654,7 +5654,9 @@ void Server::applyClientMessage(int clientIndex, const std::string& data)
 
 // A guest's name as the host keeps it (and every peer in a lockstep game): its menu takes 24
 // letters, so 72 bytes (cut where a letter begins), no control characters (a newline, the chat's
-// allies mark \x01), no spaces around; a changed client's sent a megabyte or lines of its own
+// allies mark \x01), no spaces around; a changed client's sent a megabyte or lines of its own.
+// A byte that isn't UTF-8 becomes U+FFFD: the name goes into the game's start (JSON), whose dump()
+// threw on it and ended the host's game
 static std::string CleanClientName(const std::string& sent)
 {
 	std::string name;
@@ -5663,7 +5665,7 @@ static std::string CleanClientName(const std::string& sent)
 			name.push_back(c);
 	const size_t first = name.find_first_not_of(' '), last = name.find_last_not_of(' ');
 	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
-	return NetPacketWriter::cutUtf8(name, 72);
+	return HostLine(name, 72);
 }
 
 // A guest's hello: the password, its mods, its build (BuildIdentity), then it is in the lobby
