@@ -64,6 +64,7 @@ namespace {
 		RenderSettings rs = saved;
 		ApplyGraphicsPreset(rs, t, g_gpuInfo.rayTracing);
 		rs.vsync = false;          // (the frames as fast as they come)
+		rs.fpsLimit = 0;
 		rs.applyExtendMap();       // (the far land built now, in the warm-up's first frame)
 		g_renderSettings = rs;
 		state = WARMUP;

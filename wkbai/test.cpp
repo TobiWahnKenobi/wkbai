@@ -94,6 +94,7 @@
 #include "gfx/BloodDrip.h"
 #include "gfx/FireEffects.h"
 #include "gfx/RenderSettings.h"
+#include "util/FramePacer.h"
 #include "interface/MenuOptions.h"
 #include "Wind.h"
 #include <nlohmann/json.hpp>
@@ -20314,6 +20315,75 @@ void Test_NetMaps()
 // the diagonal cliffs (DiagonalCliffsTest.cpp)
 void Test_DiagonalCliffs();
 
+// The frame rate limit (util/FramePacer.h): the frames' ends worked out with a made-up clock, then
+// half a second of real waiting
+static void Test_FrameRateLimit()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("FPSLIMIT %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	const uint64_t ms = 1000000;
+	auto run = [&](int limit, uint64_t work, int frames) {
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		now += p.waitNS(now, limit); // the first frame sets the beat
+		const uint64_t start = now;
+		for (int i = 0; i < frames; i++) {
+			now += work;
+			now += p.waitNS(now, limit);
+		}
+		return (double)frames * 1e9 / (double)(now - start);
+	};
+	check("fast frames held at 60", std::abs(run(60, 2 * ms, 600) - 60.0) < 0.1);
+	check("fast frames held at 144", std::abs(run(144, 1 * ms, 600) - 144.0) < 0.3);
+	check("slow frames not slowed", std::abs(run(60, 25 * ms, 600) - 40.0) < 0.1);
+	check("off: no wait", std::abs(run(0, 2 * ms, 600) - 500.0) < 0.1);
+	{
+		// after a stall of a second no burst: every wait but the first is close to a full one
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		for (int i = 0; i < 10; i++)
+			now += 2 * ms, now += p.waitNS(now, 60);
+		now += 1000 * ms;
+		now += p.waitNS(now, 60);
+		bool even = true;
+		for (int i = 0; i < 10; i++) {
+			const uint64_t before = now;
+			now += 2 * ms;
+			now += p.waitNS(now, 60);
+			even &= now - before > 16 * ms && now - before < 18 * ms;
+		}
+		check("no burst after a stall", even);
+		check("limit raised: no long wait", (p.waitNS(now, 10), p.waitNS(now, 240)) <= 1000000000ull / 240);
+	}
+	{
+		FramePacer p;
+		const uint64_t start = SDL_GetTicksNS();
+		for (int i = 0; i < 31; i++)
+			if (const uint64_t ns = p.waitNS(SDL_GetTicksNS(), 60))
+				SDL_DelayPrecise(ns);
+		const double seconds = (double)(SDL_GetTicksNS() - start) / 1e9;
+		printf("FPSLIMIT 31 frames at 60 in %.3f s\n", seconds);
+		check("real waiting", seconds > 0.49 && seconds < 3.0);
+	}
+	const int before = g_renderSettings.fpsLimit;
+	const std::pair<int, int> values[] = { { 0, 0 }, { -5, 0 }, { 3, 10 }, { 60, 60 }, { 75, 75 }, { 5000, 1000 } };
+	bool clamped = true;
+	for (const auto& [set, want] : values) {
+		g_settings["fpsLimit"] = set;
+		RenderSettings rs;
+		rs.load();
+		clamped &= rs.fpsLimit == want;
+	}
+	check("wkconfig.json's value kept in range", clamped);
+	g_settings["fpsLimit"] = before;
+	printf("FPSLIMIT all %d\n", (int)all);
+	if (!all)
+		exit(1);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -20476,6 +20546,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 {Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
 {Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
+{Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 };
 
 void LaunchTest()
@@ -20524,6 +20595,7 @@ void LaunchTest()
 		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "Duel", Test_Duel },
+		{ "FrameRateLimit", Test_FrameRateLimit },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)
