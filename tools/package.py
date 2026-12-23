@@ -36,6 +36,19 @@ DILIGENT_LICENSES = (
     ('ThirdParty/GPUOpenShaderUtils/License.txt', 'GPUOpenShaderUtils.txt'),
 )
 
+# Microsoft's DirectX Shader Compiler, which the ray-traced shaders need (FindDxCompiler looks
+# beside the exe, then in a Windows SDK, which players don't have): the unmodified DLL of
+# https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602.24
+# (dxc_2026_05_27.zip, bin/x64/dxcompiler.dll). Not in git: copied beside the built exe by hand.
+DXC_VERSION = '1.9.2602.24'
+DXC_SHA256 = '9b5e10ed756c461b4ec2c83a99f1d6ace20e97826e9c0b0e966b7b1cd6f2aec6'
+# never packaged: dxil.dll is under a closed licence that does not fit the GPL (and not needed)
+DXC_FORBIDDEN = ('dxil.dll', 'dxc.exe', 'dxv.exe')
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
 
 def cmake_cache(build_root):
     cache = {}
@@ -55,6 +68,8 @@ def license_files(build_root):
         (ROOT / 'wkbai' / 'FidelityFX' / 'LICENSE.txt', 'AMD-FidelityFX.txt'),
         (ROOT / 'plugins' / 'fsr4' / 'LICENSE.txt', 'wkbai-fsr4-plugin.txt'),
     ]
+    # (texts of components that aren't built here: the DirectX Shader Compiler's)
+    out += [(path, path.name) for path in sorted((ROOT / 'packaging' / 'licenses').glob('*.txt'))]
     cache = cmake_cache(build_root)
     deps = build_root / '_deps'
     diligent = Path(cache.get('DiligentCore_SOURCE_DIR') or cache.get('diligentcore_SOURCE_DIR') or deps / 'diligentcore-src')
@@ -87,6 +102,11 @@ def collect(build, tag=None):
 
     files = [(exe, 'wkbai.exe')]
     files += [(dll, dll.name) for dll in sorted(build.glob('*.dll'))]
+    dxc = build / 'dxcompiler.dll'
+    if not dxc.exists():
+        sys.exit(f'{dxc} not found: copy bin/x64/dxcompiler.dll of the DirectX Shader Compiler {DXC_VERSION} there')
+    if sha256(dxc) != DXC_SHA256:
+        sys.exit(f'{dxc} is not Microsoft\'s dxcompiler.dll {DXC_VERSION} (SHA-256 {DXC_SHA256})')
     # the spectator relay (relay/), built beside the game: build/relay/<config>/wkbai-relay.exe
     relay = build_root / 'relay' / build.name / 'wkbai-relay.exe'
     if relay.exists():
@@ -101,7 +121,7 @@ def collect(build, tag=None):
     # minutes of compiling; without them the game compiles its own
     shaders = sorted((build / 'shaders').glob('*.wks'))
     stamp = build / 'shaders' / 'built-from.txt'
-    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8').strip() != hashlib.sha256(exe.read_bytes()).hexdigest()):
+    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8').strip() != sha256(exe)):
         print(f'warning: {build / "shaders"} is unchecked or from another wkbai.exe: left out')
         shaders = []
     files += [(path, 'shaders/' + path.name) for path in shaders]
@@ -127,6 +147,10 @@ def collect(build, tag=None):
         if path.is_file():
             files.append((path, 'authoring/' + path.relative_to(agent).as_posix()))
     files += [(src, 'licenses/' + arc) for src, arc in license_files(build_root)]
+
+    forbidden = [arc for _, arc in files if arc.lower().rsplit('/', 1)[-1] in DXC_FORBIDDEN]
+    if forbidden:
+        sys.exit(f'not allowed in a release (closed licence): {", ".join(forbidden)}: remove it from the build folder')
 
     where = f'  {REPO_URL}/tree/{tag}\n(the tag {tag}, which is commit {full_commit}),\n' if tag else ''
     source = (

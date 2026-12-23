@@ -89,8 +89,10 @@ def main():
     check(r.returncode == 0, f'installer exit code {r.returncode}')
     files = sorted(str(p.relative_to(inst)) for p in inst.rglob('*') if p.is_file())
     for need in ('wkbai.exe', 'uninstall.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.txt',
-                 'README.md', 'wkconfig.json', r'licenses\NSIS.txt', 'vcruntime140.dll', 'Source code (GitHub).url'):
+                 'README.md', 'wkconfig.json', r'licenses\NSIS.txt', 'vcruntime140.dll', 'Source code (GitHub).url',
+                 'dxcompiler.dll', r'licenses\DirectXShaderCompiler.txt'):
         check(need in files, f'installed {need}')
+    check(not any(Path(f).name.lower() in ('dxil.dll', 'dxc.exe') for f in files), 'no dxil.dll or dxc.exe installed')
     check(any(f.startswith('redata\\') for f in files), 'installed redata\\')
     check(not any(f.lower().endswith('.bcp') for f in files), 'no game archive (.bcp) installed')
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
