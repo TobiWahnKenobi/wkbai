@@ -438,7 +438,10 @@ private:
 	// over dry ground, hurting who is in it, setting buildings alight
 	// gen: steps from where the fire started (it spreads no further than about 12 * the risk);
 	// burnt: the tiles that burned (they don't burn again until the heat is over)
-	struct Wildfire { Vector3 pos; float born = 0, life = 0; SrvGORef visual; int gen = 0; };
+	// trees: how long it burns at least for the trees it lit (0: none), harming and passing from tree
+	// to tree when the grass is out, as their flames last (the clients', 90 s)
+	struct Wildfire { Vector3 pos; float born = 0, life = 0; SrvGORef visual; int gen = 0; float trees = 0; };
+	static constexpr size_t MAX_FIRE_PATCHES = 100;
 	std::vector<Wildfire> fires;
 	std::set<int> burnt;
 	// the trees and bushes a fire burned (by id; for good, saved): the client draws them charred,
@@ -492,7 +495,7 @@ private:
 	void iceHoleUnits(Server& server, int only, bool fell);
 	CurrentAt currentAtTile(int ti) const;
 	void sendFireShares(Server& server, NetLink* only);
-	void charTrees(Server& server, const Vector3& at);
+	int charTrees(Server& server, const Vector3& at); // (how many caught)
 	void updateFires(Server& server);
 	bool igniteAt(Server& server, const Vector3& pos, float life, int gen = 0);
 	float fuelAt(Server& server, const Vector3& pos);

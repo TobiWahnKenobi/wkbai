@@ -1156,6 +1156,50 @@ namespace {
 		tex = gfx->CreateTexture(bmp, 1);
 		return tex;
 	}
+	// the burnt ground: where, how wide, since when
+	struct Burnt { float x, z, radius, born; uint32_t id; };
+	std::vector<Burnt> g_burnt;
+	std::unordered_map<uint32_t, size_t> g_burntIds;
+	const Client* g_burntClient = nullptr;
+	const float BURNT_LIFE = 900.0f;
+
+	// a scorched spot: ragged, its edge eaten by noise, soft (alpha), white (tinted by the vertices)
+	texture BurntTexture(IRenderer* gfx)
+	{
+		static texture tex = nullptr;
+		if (tex)
+			return tex;
+		constexpr int N = 64;
+		auto hash = [](int x, int y) {
+			uint32_t h = (uint32_t)x * 0x8da6b343u ^ (uint32_t)y * 0xd8163841u;
+			h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 12; h *= 0x297a2d39u; h ^= h >> 15;
+			return (h & 0xffff) / 65535.0f;
+		};
+		auto noise = [&](float x, float y) {
+			const int ix = (int)std::floor(x), iy = (int)std::floor(y);
+			float fx = x - ix, fy = y - iy;
+			fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+			const float a = hash(ix, iy) + (hash(ix + 1, iy) - hash(ix, iy)) * fx, b = hash(ix, iy + 1) + (hash(ix + 1, iy + 1) - hash(ix, iy + 1)) * fx;
+			return a + (b - a) * fy;
+		};
+		Bitmap bmp;
+		bmp.width = bmp.height = N;
+		bmp.format = BMFORMAT_R8G8B8A8;
+		bmp.pixels.resize(N * N * 4);
+		for (int y = 0; y < N; y++)
+			for (int x = 0; x < N; x++) {
+				const float u = (x + 0.5f) / N, v = (y + 0.5f) / N;
+				const float r = std::hypot(u * 2 - 1, v * 2 - 1);
+				const float n = 0.5f * noise(u * 4, v * 4) + 0.3f * noise(u * 9 + 20, v * 9) + 0.2f * noise(u * 19, v * 19 + 40);
+				float a = std::clamp((1.0f - r) * 2.2f - (1.0f - n) * 0.9f, 0.0f, 1.0f);
+				a = a * a * (3 - 2 * a) * (0.7f + 0.3f * n);
+				uint8_t* p = &bmp.pixels[(y * N + x) * 4];
+				p[0] = p[1] = p[2] = 255;
+				p[3] = (uint8_t)(a * 255.0f);
+			}
+		tex = gfx->CreateTexture(bmp, 1);
+		return tex;
+	}
 	texture WhiteTexture(IRenderer* gfx)
 	{
 		static texture tex = nullptr;
@@ -1172,6 +1216,18 @@ namespace {
 	}
 }
 
+void AddBurntGround(Client* client, uint32_t id, const Vector3& at, float radius)
+{
+	if (g_burntClient != client) {
+		g_burnt.clear();
+		g_burntIds.clear();
+		g_burntClient = client;
+	}
+	if (g_burnt.size() >= 1500 || !g_burntIds.try_emplace(id, g_burnt.size()).second)
+		return;
+	g_burnt.push_back({ at.x, at.z, radius, (float)client->timeManager.currentTime, id });
+}
+
 void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 {
 	const EnvironmentView& v = g_environment;
@@ -1183,7 +1239,8 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 	const bool flooding = v.waterRise > 0.05f && !g_terrainDrawsFlood;
 	g_terrainDrawsFlood = false;
 	const bool printing = quality >= 2 && (v.snowCover > 0.12f || v.wetness > 0.35f);
-	if (!flooding && !printing && g_prints.empty())
+	const bool burnt = g_burntClient == client && !g_burnt.empty() && v.snowCover < 0.9f;
+	if (!flooding && !printing && g_prints.empty() && !burnt)
 		return;
 	static std::unique_ptr<RBatch> batch;
 	if (!batch)
@@ -1233,6 +1290,53 @@ void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 		batch->flush();
 		batch->end();
+	}
+
+	// the burnt ground: each spot a sheet of 4 x 4 over the ground, darkening over 20 s as it burns
+	if (burnt) {
+		gfx->SetTexture(0, BurntTexture(gfx));
+		batch->begin();
+		const float nowGame = client->timeManager.currentTime;
+		const float range = std::clamp(reach * 1.6f, 200.0f, 500.0f);
+		for (const Burnt& b : g_burnt) {
+			const float age = nowGame - b.born;
+			if (age < 0 || age > BURNT_LIFE || std::abs(b.x - look.x) > range || std::abs(b.z - look.z) > range)
+				continue;
+			const float fade = std::min(age / 20.0f, 1.0f) * std::min((BURNT_LIFE - age) / 300.0f, 1.0f) * (1.0f - v.snowCover);
+			if (fade <= 0.01f)
+				continue;
+			const uint32_t colour = (uint32_t)(fade * 205.0f) << 24 | 0x14100Cu;
+			// (each its own turn and size)
+			const float turn = (b.id * 2654435761u >> 16) / 65536.0f * 6.2832f, size = b.radius * (0.9f + 0.4f * (b.id * 40503u % 1024) / 1023.0f);
+			const float cs = std::cos(turn) * size, sn = std::sin(turn) * size;
+			batchVertex* verts; uint16_t* indices; uint32_t first;
+			batch->next(25, 96, &verts, &indices, &first);
+			for (int j = 0; j < 5; j++)
+				for (int i = 0; i < 5; i++) {
+					const float u = i / 4.0f, w = j / 4.0f, dx = u * 2 - 1, dz = w * 2 - 1;
+					batchVertex& p = verts[j * 5 + i];
+					p.x = b.x + dx * cs - dz * sn;
+					p.z = b.z + dx * sn + dz * cs;
+					p.y = surface(p.x, p.z) + 0.1f;
+					p.u = u; p.v = w;
+					p.color = colour;
+				}
+			for (int j = 0; j < 4; j++)
+				for (int i = 0; i < 4; i++)
+					for (const int& c : { 0, 6, 1, 0, 5, 6 })
+						*(indices++) = (uint16_t)(first + j * 5 + i + c);
+		}
+		batch->flush();
+		batch->end();
+		// (the faded ones forgotten when half the room is used)
+		if (g_burnt.size() > 750) {
+			std::erase_if(g_burnt, [&](const Burnt& b) {
+				if (nowGame - b.born <= BURNT_LIFE)
+					return false;
+				g_burntIds.erase(b.id);
+				return true;
+			});
+		}
 	}
 
 	// footprints (High and Ultra): every walking unit near the camera leaves one every 0.75 m,

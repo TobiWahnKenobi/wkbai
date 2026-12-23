@@ -334,6 +334,7 @@ namespace {
 
 ClientInterface::~ClientInterface()
 {
+	FireFx::Reset(); // (the next game's objects have the same ids)
 	// the terrain renderer goes with the game (it had stayed, every restart's GPU textures and
 	// buffers with it); its tile textures are kept for a restart of the same map (KeepTileTextures)
 	delete terrainRenderer;
@@ -4013,6 +4014,43 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 			}
 		}
 	}
+	// the burning land (wildfires, the Firestorm): its own "Fire" system lets out a flame only once
+	// in a while, the fire lighting up, going out and lighting up again (the user's play test 18:
+	// "forest fires still do not burn continuously like buildings"). The burning buildings' steady
+	// flames (Fire_Building) under it, at three places of the patch (by its id). Off the view too:
+	// its flames and smoke reach far over the patch, and are there when the camera turns back.
+	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER && obj->blueprint->name.find("Burning Object") != std::string::npos) {
+		static ParticleSystem* steady = nullptr;
+		static const PSCache* steadyOf = nullptr;
+		if (steadyOf != psCache) {
+			steadyOf = psCache;
+			steady = psCache ? psCache->getPS("Fire_Building") : nullptr;
+		}
+		if (steady) {
+			const uint32_t h = obj->id * 2654435761u;
+			const float now = client->timeManager.currentTime;
+			// twice a building's under burning trees, low on open ground (a wildfire's patch, "Big
+			// Burning Object"; the spells' and the trebuchets' fires, "Burning Object", twice as
+			// before). The trees it lit come a moment after the patch: looked for over its first 4 s
+			auto [fs, first] = client->groundFireScales.try_emplace(obj->id, 2.0f, now);
+			if (obj->blueprint->name == "Big Burning Object" && (first || (fs->second.first < 2.0f && now - fs->second.second < 4.0f))) {
+				fs->second.first = 0.6f;
+				for (const auto& [id, start] : client->treeBurnStart)
+					if (const ClientGameObject* t = client->findObject(id); t && (t->position - obj->position).sqlen2xz() < 7.0f * 7.0f) {
+						fs->second.first = 2.0f;
+						break;
+					}
+			}
+			FireFx::SetScale(obj->id, fs->second.first);
+			AddBurntGround(client, obj->id, obj->position, 4.5f);
+			for (uint32_t k = 0; k < 3; k++) {
+				const uint32_t hk = h ^ (k * 0x9E3779B9u);
+				const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : 1.2f + 1.0f * ((hk >> 20) & 255) / 255.0f;
+				const Vector3 at(obj->position.x + std::cos(a) * d, obj->position.y + 1.5f * std::min(fs->second.first, 1.0f), obj->position.z + std::sin(a) * d);
+				particlesContainer->generate(steady, at, obj->id, client->timeManager.previousTime, client->timeManager.currentTime);
+			}
+		}
+	}
 	if (!onCam) {
 		if (inForest) forestRelease(obj);
 		return;
@@ -4159,11 +4197,12 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				// (its age grown frame by frame at the weather's rate: the whole time multiplied by it,
 				// a shower starting or stopping had thrown the fire years ahead or back, its flames
 				// jumping, the user's play test 18)
-				static std::unordered_map<uint32_t, std::pair<float, float>> fireAges; // (id: the time last seen, the age)
-				auto [fa, fresh] = fireAges.try_emplace(obj->id, it->second, 0.0f);
+				auto& fireAges = client->treeBurnAges; // (id: the time last seen, the age)
 				const float now = client->timeManager.currentTime;
+				const float caught = it->second; // (up to 6 s ahead: Client's delay)
+				auto [fa, fresh] = fireAges.try_emplace(obj->id, caught, 0.0f);
 				fa->second.second += std::max(now - fa->second.first, 0.0f) * douse;
-				fa->second.first = now;
+				fa->second.first = std::max(now, caught);
 				burnAge = fa->second.second;
 				if (burnAge >= TREE_FIRE_END)
 					fireAges.erase(fa);
@@ -4173,6 +4212,10 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				}
 				else
 					obj->markForest(); // (looked at again next frame: its flames, its colour)
+				if (now < caught) { // (not caught yet)
+					charred = false;
+					burnAge = -1.0f;
+				}
 			}
 		if (burnAge >= 0.0f && burnAge < TREE_CHAR_AT) {
 			charred = false;
@@ -4184,6 +4227,8 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				: burnAge < 60.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 60.0f) / (TREE_FIRE_END - 60.0f), burnAge });
 		const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
 		const bool tree = name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos;
+		if (charred && tree)
+			AddBurntGround(client, obj->id, obj->position, std::clamp(sphereRadius * 0.6f, 2.5f, 5.0f));
 		if ((charred && tree) || (broadleaf && TreeBareInWinter(client, obj->id))) {
 			// a leafless tree made in code (TreeModels.cpp; four of each, by the tree's id), as high
 			// as the tree it stands for
@@ -4287,28 +4332,6 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	}
 	// Attachment points
 	drawAttachmentPoints(&obj->sceneEntity, obj->id);
-	// the burning land (wildfires, the Firestorm): its own "Fire" system lets out a flame only once
-	// in a while, the fire lighting up, going out and lighting up again (the user's play test 18:
-	// "forest fires still do not burn continuously like buildings"). The burning buildings' steady
-	// flames (Fire_Building) under it, at three places of the patch (by its id), twice their size.
-	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER && obj->blueprint->name.find("Burning Object") != std::string::npos) {
-		static ParticleSystem* steady = nullptr;
-		static const PSCache* steadyOf = nullptr;
-		if (steadyOf != psCache) {
-			steadyOf = psCache;
-			steady = psCache ? psCache->getPS("Fire_Building") : nullptr;
-		}
-		if (steady) {
-			const uint32_t h = obj->id * 2654435761u;
-			FireFx::SetScale(obj->id, 2.0f);
-			for (uint32_t k = 0; k < 3; k++) {
-				const uint32_t hk = h ^ (k * 0x9E3779B9u);
-				const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : 1.2f + 1.0f * ((hk >> 20) & 255) / 255.0f;
-				const Vector3 at(obj->position.x + std::cos(a) * d, obj->position.y + 1.5f, obj->position.z + std::sin(a) * d);
-				particlesContainer->generate(steady, at, obj->id, client->timeManager.previousTime, client->timeManager.currentTime);
-			}
-		}
-	}
 	// chimney smoke and drips (drawn in the particle pass)
 	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 		ChimneySmoke::Add(obj->sceneEntity.model, obj->sceneEntity.transform, obj->id);
@@ -7431,6 +7454,10 @@ void ClientInterface::iter()
 						f.count++;
 					}
 				std::vector<std::pair<float, std::array<float, 7>>> list;
+				// standing fires near one another are one light (the ground's 16 m squares): a wildfire's
+				// or a burning town's dozens took every light, each a small pool, and the windows' too
+				struct Pool { Vector3 sum; float weight = 0, reach = 0, most = 0, rgb[3] = {}; int count = 0; Vector3 at; float strength = 0, held = 1; };
+				std::map<std::pair<int, int>, Pool> pools;
 				for (auto& [key, f] : fires) {
 					// at the fire's base (its particles rise), so that it lights the ground around it
 					Vector3 at = f.sum / (float)f.count;
@@ -7471,12 +7498,51 @@ void ClientInterface::iter()
 						strength *= 1.0f + 0.2f * damage;
 						lightReach *= 1.0f + 0.25f * damage;
 					}
+					// (a burning tree's flames, many times a building fire's: from higher up and further)
+					const float grown = fireFx ? FireFx::ScaleOf(key.second) : 1.0f;
+					lightReach *= std::clamp(0.7f + 0.3f * grown, 0.85f, 2.2f);
+					at.y += std::clamp(grown - 1.0f, 0.0f, 6.0f);
 					strength *= reachFade(at);
 					if (strength <= 0.0f)
 						continue;
+					if (fireFx && f.standing) {
+						Pool& p = pools[{ (int)std::floor(at.x / 16.0f), (int)std::floor(at.z / 16.0f) }];
+						p.sum += at * strength;
+						p.weight += strength;
+						p.most = std::max(p.most, strength);
+						p.reach = std::max(p.reach, lightReach);
+						for (int i = 0; i < 3; i++)
+							p.rgb[i] += hue[i] / peak * strength;
+						p.count++;
+						continue;
+					}
 					std::array<float, 7> l = { at.x, at.y, at.z, lightReach,
 						hue[0] / peak * strength, hue[1] / peak * strength, hue[2] / peak * strength };
 					list.push_back({ (at - client->camera.position).sqlen3(), l });
+				}
+				const float dark = g_environment.active ? 1.0f - g_environment.sun.daylight : 0.0f;
+				for (auto& [square, p] : pools) {
+					// (as bright as its brightest and a third of the others, twice at most; a little wider)
+					p.at = p.sum * (1.0f / p.weight);
+					p.strength = std::min(p.most + 0.33f * (p.weight - p.most), 2.0f * p.most) * (1.0f + 0.5f * dark);
+					p.reach *= std::min(1.0f + 0.08f * (p.count - 1), 1.5f);
+				}
+				// Together no brighter anywhere than this: the shaders add the lights up and light the
+				// land by the sum's 2.2nd power (linear light), so that a burning wood's in one another's
+				// reach made the ground white at noon. By day the sun outshines them, at night they
+				// are the light there is
+				const float brightest = g_environment.active ? 0.8f + 4.2f * dark : 1.3f;
+				for (auto& [square, p] : pools) {
+					float sum = 0.0f;
+					for (const auto& [other, q] : pools) {
+						const float fade = std::max(1.0f - (q.at - p.at).len3() / q.reach, 0.0f);
+						sum += q.strength * fade * fade;
+					}
+					p.held = sum > brightest ? brightest / sum : 1.0f;
+				}
+				for (const auto& [square, p] : pools) {
+					const float strength = p.strength * p.held / p.weight;
+					list.push_back({ (p.at - client->camera.position).sqlen3(), { p.at.x, p.at.y, p.at.z, p.reach, p.rgb[0] * strength, p.rgb[1] * strength, p.rgb[2] * strength } });
 				}
 				// at night (wkbai's day and night), the buildings' windows and torches, after the fires
 				AddNightLights(client, client->camera.position, target, reach, list);
@@ -7484,17 +7550,20 @@ void ClientInterface::iter()
 				// The nearest MAX_FIRE_LIGHTS are kept: those near the cut fade out towards the
 				// distance of the first one left out (of the same kind: the fires come first), so
 				// that none comes or goes at once as the camera moves and the order changes
-				const size_t keep = (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS;
-				float cut = -1.0f;
-				bool cutNight = false;
-				if (list.size() > keep) {
-					cutNight = list[keep].first >= 1e7f;
-					cut = std::sqrt(list[keep].first - (cutNight ? 1e7f : 0.0f));
-				}
-				for (size_t i = 0; i < list.size() && i < keep; i++) {
+				// Up to 5 lights are the windows' however many fires there are
+				const size_t most = (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS;
+				const size_t numFires = (size_t)(std::find_if(list.begin(), list.end(), [](const auto& l) { return l.first >= 1e7f; }) - list.begin());
+				const size_t numNight = list.size() - numFires;
+				const size_t keepFires = std::min(numFires, most - std::min<size_t>(numNight, 5));
+				const size_t keepNight = std::min(numNight, most - keepFires);
+				const float cutFires = keepFires < numFires ? std::sqrt(list[keepFires].first) : -1.0f;
+				const float cutNight = keepNight < numNight ? std::sqrt(list[numFires + keepNight].first - 1e7f) : -1.0f;
+				for (size_t i = 0; i < list.size(); i++) {
+					const bool night = i >= numFires;
+					if (night ? i - numFires >= keepNight : i >= keepFires)
+						continue;
 					std::array<float, 7> l = list[i].second;
-					const bool night = list[i].first >= 1e7f;
-					if (cut > 0.0f && night == cutNight) {
+					if (const float cut = night ? cutNight : cutFires; cut > 0.0f) {
 						const float d = std::sqrt(list[i].first - (night ? 1e7f : 0.0f));
 						const float f = std::clamp((cut - d) / std::max(cut * 0.25f, 1.0f), 0.0f, 1.0f);
 						for (int c = 4; c < 7; c++)
@@ -7886,11 +7955,12 @@ void ClientInterface::iter()
 		// (the fire levels: a looping effect's particles carry its object's id, a burning building's
 		// fires burn by its damage, FireFx::SetDamage; Original: as before, no id)
 		static const GameSet* fireItemsOf = nullptr;
-		static int fireIntegrity = -1, fireCapacity = -1;
+		static int fireIntegrity = -1, fireCapacity = -1, fireEffect = -1;
 		if (FireFx::Level() > FireFx::ORIGINAL && fireItemsOf != client->gameSet.get()) {
 			fireItemsOf = client->gameSet.get();
 			fireIntegrity = fireItemsOf ? fireItemsOf->items.names.getIndex("Structural Integrity") : -1;
 			fireCapacity = fireItemsOf ? fireItemsOf->items.names.getIndex("Structural Integrity Capacity") : -1;
+			fireEffect = fireItemsOf ? fireItemsOf->specialEffectTags.names.getIndex("Building Fire") : -1;
 		}
 		// (a fire the weather is putting out carries its id at Original too: its sprites shrink)
 		auto fireObject = [&](ClientGameObject* obj) -> uint32_t {
@@ -7910,6 +7980,12 @@ void ClientInterface::iter()
 			if (ttpp.x >= -1 && ttpp.x <= 1 && ttpp.y >= -1 && ttpp.y <= 1 && ttpp.z >= -1 && ttpp.z <= 1) {
 				lsfx.second.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f);
 				scene->add(&lsfx.second);
+				drawAttachmentPoints(&lsfx.second, fireObject(lsfx.first.first.get()));
+			}
+			// (a burning building off the view burns on: its smoke, its flames' tips and its light
+			// reach into it, and died away as its middle left it, to build up again as it came back)
+			else if (FireFx::Level() > FireFx::ORIGINAL && fireEffect >= 0 && lsfx.first.second == fireEffect) {
+				lsfx.second.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f);
 				drawAttachmentPoints(&lsfx.second, fireObject(lsfx.first.first.get()));
 			}
 		}
