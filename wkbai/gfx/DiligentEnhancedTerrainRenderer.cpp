@@ -10871,7 +10871,7 @@ void DiligentEnhancedTerrainRenderer::render()
 	waterMode[2] = (skyBox ? 1.0f : 0.0f) + (_impl->field.on ? 2.0f : 0.0f);
 	// the ray-traced reflections: over the frame copied before the water, with the frame's
 	// ray-tracing scene (built by the scene renderer, drawn before the terrain)
-	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->valid()
+	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->reflectionsReady()
 		&& shadows.rayShadows->reflectionsUsable() && dgfx->CurrentDepthTarget();
 	// (2: with the water surface's own sun, made in the same pass: rtWaterSunTexture)
 	waterMode[3] = _impl->rtReflections ? (shadows.rayShadows->waterSunReady() ? 2.0f : 1.0f) : 0.0f;

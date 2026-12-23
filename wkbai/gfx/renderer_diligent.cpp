@@ -1456,7 +1456,7 @@ struct DiligentRenderer : DiligentGfx
 			&& prevSceneTex->GetDesc().Width == post->lightingDepth()->GetDesc().Width
 			&& prevSceneTex->GetDesc().Height == post->lightingDepth()->GetDesc().Height) {
 			shadows.prevScene = prevSceneTex->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE);
-			if (shadows.modelReflections >= 2 && shadows.modelRtReflectionsOn && shadows.rayShadows && shadows.rayShadows->valid()) {
+			if (shadows.modelReflections >= 2 && shadows.modelRtReflectionsOn && shadows.rayShadows && shadows.rayShadows->reflectionsReady()) {
 				const float proj[4] = { camera.projMatrix._11, camera.projMatrix._22, camera.projMatrix._33, camera.projMatrix._43 };
 				PROFILE_SCOPE("RT model reflections");
 				shadows.modelRtReflections = shadows.rayShadows->renderModelReflections(ctx, post->lightingDepth(), proj,
@@ -2364,6 +2364,13 @@ struct DiligentRenderer : DiligentGfx
 		}
 		if (hdrOutput)
 			hdrEncode();
+		// (test runs: "frameCap": 60 in wkconfig.json, at most so many frames a second; 0: none)
+		static const int cap = std::max(0, g_settings.value<int>("frameCap", 0));
+		if (cap) {
+			static auto next = std::chrono::steady_clock::now();
+			std::this_thread::sleep_until(next);
+			next = std::max(next, std::chrono::steady_clock::now() - std::chrono::milliseconds(1)) + std::chrono::microseconds(1000000 / cap);
+		}
 		swapChain->Present(g_renderSettings.vsync ? 1 : 0);
 		closeIfDeviceLost(); // (a hang shows at Present)
 		ShaderCache::OnFrame(); // (a line after each burst of compiling; the pipeline cache saved)
