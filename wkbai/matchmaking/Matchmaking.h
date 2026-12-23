@@ -60,6 +60,9 @@ struct ListFilter {
 };
 
 // A guest's connection to its host, whatever carries it
+// Of a listed game, or of a guest that joins one (each is looked up and sent to)
+const size_t MAX_LISTED_ADDRESSES = 16;
+
 struct GuestConnection {
 	enum Event { NONE, CONNECTED, DISCONNECTED };
 	virtual ~GuestConnection() = default;

@@ -54,27 +54,29 @@ GameListing GameListing::fromJson(const nlohmann::json& j)
 	auto str = [&](const char* key) { return j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : std::string(); };
 	auto num = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<int>() : 0; };
 	auto flag = [&](const char* key) { return j.contains(key) && j[key].is_boolean() && j[key].get<bool>(); };
-	l.name = str("name");
-	l.hostName = str("host");
-	l.map = str("map");
+	// (anyone may list a game: its texts have a length, one line each, its addresses a number)
+	auto line = [&](const char* key, size_t max) { return HostLine(str(key), max); };
+	l.name = line("name", 100);
+	l.hostName = line("host", 100);
+	l.map = line("map", 200);
 	l.players = num("players");
 	l.places = num("places");
 	l.spectators = num("spectators");
 	l.maxSpectators = num("maxSpectators");
 	l.allowSpectators = flag("allowSpectators");
-	l.relayAddress = str("relay");
-	l.relayGame = str("relayGame");
-	l.relayKey = str("relayKey");
+	l.relayAddress = line("relay", 260);
+	l.relayGame = line("relayGame", 100);
+	l.relayKey = line("relayKey", 100);
 	l.password = flag("password");
 	l.running = flag("running");
-	l.version = str("version");
+	l.version = line("version", 100);
 	l.modPolicy = num("modPolicy");
-	l.hostId = str("hostId");
+	l.hostId = line("hostId", 100);
 	if (j.contains("mods") && j["mods"].is_object())
 		l.modManifest = j["mods"].dump();
 	if (j.contains("addresses") && j["addresses"].is_array())
 		for (const auto& a : j["addresses"])
-			if (a.is_string())
+			if (a.is_string() && a.get_ref<const std::string&>().size() <= 260 && l.addresses.size() < MAX_LISTED_ADDRESSES)
 				l.addresses.push_back(a.get<std::string>());
 	return l;
 }

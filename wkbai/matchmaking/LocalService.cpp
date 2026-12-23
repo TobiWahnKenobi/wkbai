@@ -181,6 +181,8 @@ struct LocalService : MatchmakingService {
 				it->second.seen = l.seen;
 				continue;
 			}
+			if (it == found.end() && found.size() >= 500) // (one machine may answer as many)
+				continue;
 			l.id = address;
 			l.addresses = { address };
 			found[key] = l;

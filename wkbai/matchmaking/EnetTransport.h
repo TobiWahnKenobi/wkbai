@@ -37,8 +37,14 @@ namespace EnetRaw {
 	// up again after a minute. A relay game's line ("address/game/key") is no address
 	bool resolveSoon(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port);
 
+	// Where a joining guest asks the host to send ({ "endpoints": ["a.b.c.d:port", ...] }), so the
+	// host's NAT lets it in: at most MAX_LISTED_ADDRESSES, numeric ones only (any guest may send
+	// this: a name was looked up while the game stood still), no broadcast or multicast address
+	std::vector<std::pair<uint32_t, uint16_t>> punchTargets(const std::string& hello);
+
 	// The public address this ENet host's socket is seen at, from a STUN server ("host:port"),
-	// asked once; "" until answered (or when no server is set)
+	// asked once; "" until answered (or when no server is set). The server's name is looked up in
+	// the background (resolveSoon)
 	struct Stun {
 		void start(_ENetHost* host, const std::string& server);
 		void stop();
@@ -48,7 +54,8 @@ namespace EnetRaw {
 	private:
 		_ENetHost* host = nullptr;
 		int handle = 0;
-		uint32_t serverIp = 0;
+		std::string server;
+		uint32_t serverIp = 0; // 0: its name isn't known yet
 		uint16_t serverPort = 0;
 		uint8_t transaction[12] = {};
 		uint64_t askedAt = 0;

@@ -630,6 +630,68 @@ void Test_HostileRelay()
 			"the game list's names: looked up while the menu goes on (it waits " + std::to_string(longest) + " ms at most)");
 	}
 
+	// a listed game and a joining guest's addresses, as anyone may send them
+	{
+		nlohmann::json many = nlohmann::json::array({ 5, "", "relay.invalid:5", "255.255.255.255:5", "224.0.0.1:5", "0.0.0.0:5", "10.0.0.1", "10.0.0.1:5", "10.0.0.1:5" });
+		for (int i = 0; i < 1000; i++)
+			many.push_back("10.1.0." + std::to_string(i % 256) + ":" + std::to_string(1000 + i));
+		const uint64_t from = SDL_GetTicks();
+		const auto to = EnetRaw::punchTargets(nlohmann::json{ { "endpoints", many } }.dump());
+		check(to.size() == MAX_LISTED_ADDRESSES && EnetRaw::addressText(to[0].first, to[0].second) == "10.0.0.1:5" && EnetRaw::addressText(to[1].first, to[1].second) == "10.1.0.0:1000"
+				&& SDL_GetTicks() - from < 100 && EnetRaw::punchTargets("{\"endpoints\":7}").empty() && EnetRaw::punchTargets("[").empty(),
+			"a guest's 1009 addresses: " + std::to_string(to.size()) + " sent to, no name, broadcast or multicast address");
+		const std::string text = std::string(5000, 'x') + "\n\n";
+		const GameListing l = GameListing::fromJson({ { "name", text }, { "host", text }, { "map", text }, { "version", text }, { "hostId", text }, { "relay", text },
+			{ "relayGame", text }, { "relayKey", text }, { "addresses", many } });
+		check(l.name.size() <= 100 && l.hostName.size() <= 100 && l.map.size() <= 200 && l.version.size() <= 100 && l.hostId.size() <= 100 && l.relayAddress.size() <= 260
+				&& l.relayGame.size() <= 100 && l.relayKey.size() <= 100 && !l.name.empty() && l.addresses.size() == MAX_LISTED_ADDRESSES,
+			"a listed game's texts and addresses: so long, so many");
+	}
+
+	// the public address from a STUN server given by name: looked up while the game goes on
+	{
+		ENetAddress at;
+		enet_address_set_host(&at, "127.0.0.1");
+		at.port = 0;
+		ENetHost* host = enet_host_create(&at, 1, 2, 0, 0);
+		ENetSocket stunServer = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+		enet_socket_set_option(stunServer, ENET_SOCKOPT_NONBLOCK, 1);
+		enet_socket_bind(stunServer, &at);
+		enet_socket_get_address(stunServer, &at);
+		uint64_t longest = 0;
+		const uint64_t from = SDL_GetTicks();
+		{
+			EnetRaw::Stun stun;
+			stun.start(host, "localhost:" + std::to_string(at.port));
+			longest = SDL_GetTicks() - from;
+			while (stun.publicAddress.empty() && SDL_GetTicks() - from < 20000) {
+				const uint64_t t = SDL_GetTicks();
+				stun.tick();
+				longest = std::max(longest, SDL_GetTicks() - t);
+				uint8_t data[64];
+				ENetAddress who;
+				ENetBuffer buffer;
+				buffer.data = data;
+				buffer.dataLength = sizeof(data);
+				if (enet_socket_receive(stunServer, &who, &buffer, 1) == 20) {
+					// the answer: MAPPED-ADDRESS 1.2.3.4:1234
+					const uint8_t mapped[12] = { 0, 1, 0, 8, 0, 1, 0x04, 0xD2, 1, 2, 3, 4 };
+					data[0] = 1;
+					data[1] = 1;
+					data[3] = 12;
+					memcpy(data + 20, mapped, 12);
+					buffer.dataLength = 32;
+					enet_socket_send(stunServer, &who, &buffer, 1);
+				}
+				ENetEvent event;
+				enet_host_service(host, &event, 2);
+			}
+			check(stun.publicAddress == "1.2.3.4:1234" && longest < 100, "a STUN server's name: looked up while the game goes on (it waits " + std::to_string(longest) + " ms at most)");
+		}
+		enet_socket_destroy(stunServer);
+		enet_host_destroy(host);
+	}
+
 	// a guest's or spectator's connection: names looked up while the menu goes on; one that isn't
 	// found said as that, one that is connects, the other names or not
 	{

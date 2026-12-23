@@ -147,18 +147,40 @@ namespace EnetRaw {
 		return k.found;
 	}
 
+	std::vector<std::pair<uint32_t, uint16_t>> punchTargets(const std::string& hello)
+	{
+		std::vector<std::pair<uint32_t, uint16_t>> list;
+		const nlohmann::json j = nlohmann::json::parse(hello, nullptr, false);
+		if (!j.is_object() || !j.contains("endpoints") || !j["endpoints"].is_array())
+			return list;
+		for (const auto& e : j["endpoints"]) {
+			if (list.size() >= MAX_LISTED_ADDRESSES)
+				break;
+			std::string name;
+			uint16_t port;
+			ENetAddress address;
+			if (!e.is_string() || !SplitHostPort(e.get<std::string>(), name, port, 0) || port == 0 || enet_address_set_host_ip(&address, name.c_str()) != 0)
+				continue;
+			const uint8_t first = *(const uint8_t*)&address.host;
+			if (first == 0 || first >= 224)
+				continue;
+			const std::pair<uint32_t, uint16_t> target(address.host, port);
+			if (std::find(list.begin(), list.end(), target) == list.end())
+				list.push_back(target);
+		}
+		return list;
+	}
+
 	// STUN (RFC 5389): a binding request; the answer's (XOR-)MAPPED-ADDRESS is how the server
 	// saw this socket
-	void Stun::start(_ENetHost* h, const std::string& server)
+	void Stun::start(_ENetHost* h, const std::string& s)
 	{
 		stop();
 		publicAddress.clear();
-		if (server.empty() || !h)
+		if (s.empty() || !h)
 			return;
-		if (!resolve(server, 3478, serverIp, serverPort)) {
-			printf("Matchmaking: STUN server %s not found\n", server.c_str());
-			return;
-		}
+		server = s;
+		serverIp = 0;
 		host = h;
 		std::random_device rd;
 		for (uint8_t& b : transaction)
@@ -195,7 +217,8 @@ namespace EnetRaw {
 			return true;
 		});
 		tries = 0;
-		ask();
+		askedAt = SDL_GetTicks();
+		tick();
 	}
 
 	void Stun::ask()
@@ -209,6 +232,18 @@ namespace EnetRaw {
 
 	void Stun::tick()
 	{
+		if (host && serverIp == 0) {
+			if (resolveSoon(server, 3478, serverIp, serverPort))
+				ask();
+			else {
+				serverIp = 0;
+				if (SDL_GetTicks() - askedAt > 20000) {
+					printf("Matchmaking: STUN server %s not found\n", server.c_str());
+					stop();
+				}
+			}
+			return;
+		}
 		if (host && publicAddress.empty() && tries < 4 && SDL_GetTicks() - askedAt > 1500)
 			ask();
 	}
