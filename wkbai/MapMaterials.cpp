@@ -13,6 +13,7 @@
 #include "TrnTextureDb.h"
 #include "gfx/bitmap.h"
 #include "util/StriCompare.h"
+#include "util/NetJson.h"
 #include <stb_image.h>
 // (static, as MapFolder.cpp and MapAuthoring.cpp have their own)
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -634,7 +635,7 @@ json LoadMaterials(const std::string& textureDb, const json& mapJson, std::vecto
 	std::string text;
 	const std::string file = DataFileOf(textureDb);
 	if (ReadGameFile(file, text)) {
-		data = json::parse(text, nullptr, false);
+		data = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 		if (data.is_discarded() || !data.is_object()) {
 			warnings.push_back(file + " is not JSON: left out");
 			data = json::object();
@@ -663,10 +664,11 @@ std::string Fingerprint(const std::filesystem::path& folder)
 	std::string text, out;
 	if (!ReadAll(folder / "map.json", text))
 		return out;
-	const json j = json::parse(text, nullptr, false);
+	const json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !HasRules(j))
 		return out;
-	const std::string db = j.value("textures", json::object()).value("database", "");
+	const auto textures = j.find("textures");
+	const std::string db = textures != j.end() ? NetJson::Text(*textures, "database") : std::string();
 	ReadGameFile(DataFileOf(db), out);
 	out += "|solver " + std::to_string(SOLVER_VERSION);
 	// the masks the rules may read: by name, each by its FNV-1a (a folder lists its files in the file
@@ -2586,7 +2588,7 @@ int RunCommandLine(const std::vector<std::string>& args)
 	}
 	std::string text;
 	ReadAll(folder / "build" / "report.json", text);
-	json rep = json::parse(text, nullptr, false);
+	json rep = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	json out = rep.is_object() && rep.contains("materials") ? rep["materials"] : json{ { "materials", "none: map.json has no ground rules or preset" } };
 	if (!opt("--png").empty()) {
 		std::error_code ec;

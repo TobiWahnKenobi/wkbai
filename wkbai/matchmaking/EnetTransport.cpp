@@ -3,6 +3,7 @@
 
 #include "EnetTransport.h"
 #include "../netenetlink.h"
+#include "../util/NetJson.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -162,7 +163,7 @@ namespace EnetRaw {
 	std::vector<std::pair<uint32_t, uint16_t>> punchTargets(const std::string& hello)
 	{
 		std::vector<std::pair<uint32_t, uint16_t>> list;
-		const nlohmann::json j = nlohmann::json::parse(hello, nullptr, false);
+		const nlohmann::json j = NetJson::Parse(hello);
 		if (!j.is_object() || !j.contains("endpoints") || !j["endpoints"].is_array())
 			return list;
 		for (const auto& e : j["endpoints"]) {
