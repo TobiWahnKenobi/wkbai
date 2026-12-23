@@ -167,6 +167,8 @@ void RenderSettings::load()
 	displayMode = std::clamp(g_settings.value<int>("displayMode", def.displayMode), 0, 2);
 	anisotropy = std::clamp(g_settings.value<int>("anisotropy", def.anisotropy), 1, 16);
 	vsync = g_settings.value<bool>("vsync", def.vsync);
+	fpsLimit = g_settings.value<int>("fpsLimit", def.fpsLimit);
+	fpsLimit = fpsLimit <= 0 ? 0 : std::clamp(fpsLimit, 10, 1000);
 	staticShadows = g_settings.value<bool>("staticShadows", def.staticShadows);
 	staticShadowLight = g_settings.value<float>("staticShadowLight", def.staticShadowLight);
 	shadowResolution = g_settings.value<int>("shadowResolution", def.shadowResolution);
@@ -314,6 +316,7 @@ void RenderSettings::save()
 	g_settings["displayMode"] = displayMode;
 	g_settings["anisotropy"] = anisotropy;
 	g_settings["vsync"] = vsync;
+	g_settings["fpsLimit"] = fpsLimit;
 	g_settings["staticShadows"] = staticShadows;
 	g_settings["staticShadowLight"] = staticShadowLight;
 	g_settings["shadowResolution"] = shadowResolution;
