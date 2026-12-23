@@ -43,7 +43,7 @@ def run(exe, work, name, preset, settings, args, **extra):
     cfg = {
         'gamePath': args.game, 'gameVersion': 2, 'userPath': (work / 'user').as_posix(), 'renderer': 'diligent',
         'diligentBackend': 'd3d12', 'enhancedGraphics': True, 'windowWidth': 1280, 'windowHeight': 720, 'displayMode': 0,
-        'vsync': False, 'musicEnabled': False, 'hiddenWindow': True, 'waitForShaders': True, **settings, **extra,
+        'vsync': True, 'fpsLimit': 60, 'musicEnabled': False, 'hiddenWindow': True, 'waitForShaders': True, **settings, **extra,
         'benchmark': {'saveGame': args.level, 'warmupFrames': 200, 'frames': 60, 'paused': True, 'report': report.as_posix(),
                       **({'preset': preset} if preset else {})},
     }
