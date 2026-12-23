@@ -675,7 +675,8 @@ void Ministries::loadText(Server& server, const std::string& text)
 		if (ServerGameObject* p = gov->player()) {
 			p->aiController.ministryWaves = true;
 			// (the answer to a rush, as Labour sets it: MinistryEconomy.cpp)
-			p->aiController.ministryMilitia = gov->board.get("labour.answerUntil") > gov->now();
+			p->aiController.ministryMilitia = gov->board.get("labour.answerUntil") > gov->now() || gov->board.get("labour.calm") > 0.0;
+			p->aiController.ministryNoWalls = gov->board.get("labour.noWalls") > 0.0;
 			// (the Generals' budgets kept back again, as the Generals set them: MinistryWar.cpp)
 			for (float& r : p->aiController.reserveWar)
 				r = 0.0f;

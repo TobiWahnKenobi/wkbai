@@ -1085,6 +1085,15 @@ std::vector<ServerGameObject*> AIController::warPool(const Vector3& base, const 
 				pool.push_back(u);
 		}
 	}
+	// (militia walking back to work, "Convert to Peasant", are no one's soldiers: War's defence and
+	// lookouts took them and cancelled the walk, and the economy ordered them back again every think)
+	pool.erase(std::remove_if(pool.begin(), pool.end(), [&](ServerGameObject* u) {
+		Order* o = u->orderConfig.getCurrentOrder();
+		if (!o || !o->blueprint)
+			return false;
+		const std::string& n = gs->orders.getString(o->blueprint->bpid);
+		return n.find("Convert to Peasant") != std::string::npos || n.find("Demob") != std::string::npos;
+	}), pool.end());
 	return pool;
 }
 

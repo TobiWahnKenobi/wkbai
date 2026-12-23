@@ -4563,9 +4563,10 @@ void Test_AIvsAI()
 										pl->getItem(Tags::PDITEM_NUMBER_OF_FARMERS), bonusItem >= 0 ? pl->getItem(bonusItem) : 0.0f);
 									per += b;
 								}
-					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d, fires %d;%s\n",
+					printf("AITEST lodging t=%.0f: %zu lodgers, %d inside; departures %d, lodged %d, woken %d, waited %d, evicted %d, stuck %d, alarms %d, fires %d, alerted %d, fled %d, repairs %d, ran %d;%s\n",
 						server.timeManager.currentTime, lg.count(), lg.lodgedCount(), lg.stats.departures, lg.stats.lodged, lg.stats.woken,
-						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, lg.stats.fires, per.c_str());
+						lg.stats.waited, lg.stats.evicted, lg.stats.stuck, lg.stats.alarms, lg.stats.fires,
+						lg.stats.alerted, lg.stats.fled, lg.stats.repairs, lg.stats.ran, per.c_str());
 				}
 				// each player's: the weather's deaths, and the AI's answers (AIWeather.cpp)
 				if (CommonGameObject* level = server.getLevel())
@@ -8963,6 +8964,148 @@ void Test_Duel()
 			server.simulate();
 	}
 	printf("DUEL done\n");
+}
+
+// An enemy at a shelter at night (PeasantLodging's alarm): 4 Peaks' peasants asleep, an enemy
+// Spearman at one player's shelter. Its sleepers wake; nobody of that player works while it is
+// there (no farm, wood, mine or building order, even when one is given); the other players sleep on;
+// with the shelter damaged and five of them to the enemy they repair it; the enemy gone and still
+// night, they go back in. Prints "UNITTEST ..." lines.
+void Test_LodgingAlarm()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		failures += !ok;
+		printf("UNITTEST %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 99;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	const GameSet& gs = *server.gameSet;
+	const GameObjBlueprint* spearman = gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Spearman");
+	const int peasantItem = gs.items.names.getIndex("I Am A Peasant"), si = gs.items.names.getIndex("Structural Integrity");
+	const int chop = gs.orders.names.getIndex("AI Chop Tree"), repair = gs.orders.names.getIndex("Repair");
+	ServerEnvironment& env = server.environment;
+	env.settings.dayNight = true;
+	env.settings.dayLengthMin = 40; // (a long night: 13 minutes)
+	env.settings.peasantsSleep = true;
+	env.debugSet(server, "hour", 22.0f);
+	PeasantLodging& lg = env.lodging;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	std::vector<ServerGameObject*> players;
+	for (const auto& [type, list] : server.getLevel()->children)
+		if (type.bpClass() == Tags::GAMEOBJCLASS_PLAYER)
+			for (CommonGameObject* c : list)
+				if (c->blueprint->name != "Neutral Player")
+					players.push_back((ServerGameObject*)c);
+	std::function<void(ServerGameObject*, std::vector<ServerGameObject*>&, std::vector<ServerGameObject*>&)> collect =
+		[&](ServerGameObject* o, std::vector<ServerGameObject*>& peasants, std::vector<ServerGameObject*>& shelters) {
+		for (const auto& [type, list] : o->children)
+			for (CommonGameObject* c : list) {
+				auto* u = (ServerGameObject*)c;
+				const std::string& n = u->blueprint->name;
+				if (u->deleted)
+					continue;
+				if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
+					if (!(u->flags & CommonGameObject::fTerminated) && u->getItem(peasantItem) > 0.0f)
+						peasants.push_back(u);
+				}
+				else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+					collect(u, peasants, shelters);
+				else if (n.find("Foundation") == std::string::npos && (n.find("Manor") != std::string::npos || n.find("Village") != std::string::npos || n.find("Houses") != std::string::npos))
+					shelters.push_back(u);
+			}
+	};
+	auto of = [&](ServerGameObject* pl) { std::pair<std::vector<ServerGameObject*>, std::vector<ServerGameObject*>> r; collect(pl, r.first, r.second); return r; };
+	auto inside = [&](ServerGameObject* pl) { int n = 0; for (auto* p : of(pl).first) n += p->lodging == LODGE_INSIDE; return n; };
+	auto run = [&](float seconds, const std::function<void()>& each = nullptr) {
+		for (int step = 0; step < (int)(seconds * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+			if (each && step % 50 == 0)
+				each();
+		}
+	};
+	run(90.0f);
+	ServerGameObject* victim = nullptr;
+	for (ServerGameObject* pl : players)
+		if (!victim || inside(pl) > inside(victim))
+			victim = pl;
+	ServerGameObject* foe = nullptr;
+	for (ServerGameObject* pl : players)
+		if (victim && pl != victim && !foe)
+			foe = pl;
+	if (!victim || !foe || !spearman || chop < 0 || repair < 0 || inside(victim) < 3) {
+		printf("UNITTEST not set up (%d inside)\nUNITTEST FAILED (1)\n", victim ? inside(victim) : 0);
+		return;
+	}
+	const int asleep = inside(victim), others = lg.lodgedCount() - asleep;
+	auto [peasants, shelters] = of(victim);
+	printf("UNITTEST night: player %u, %d asleep, %zu shelters; the others %d asleep\n", victim->id, asleep, shelters.size(), others);
+	// an enemy at every shelter: nowhere to hide
+	std::vector<SrvGORef> enemies;
+	auto post = [&](ServerGameObject* s) {
+		Vector3 at = s->position + Vector3(30.0f, 0, 0);
+		at.y = server.terrain->getHeight(at.x, at.z);
+		enemies.emplace_back(server.spawnObject(spearman, foe, at, Vector3(0, 0, 0)));
+	};
+	for (ServerGameObject* s : shelters)
+		post(s);
+	int working = 0, taken = 0, most = 0;
+	auto watch = [&]() {
+		int awake = 0;
+		for (ServerGameObject* p : of(victim).first) {
+			awake += p->lodging == LODGE_ALARM;
+			if (p->lodging == LODGE_ALARM && p->orderConfig.addOrder(&gs.orders[chop], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr))
+				taken++;
+			const Order* o = p->orderConfig.getCurrentOrder();
+			working += o && LodgingRefusesWork(o->blueprint);
+		}
+		most = std::max(most, awake);
+	};
+	run(3.0f, watch);
+	check(inside(victim) == 0, "nobody asleep with the enemy at every door (" + std::to_string(inside(victim)) + ")");
+	run(40.0f, watch);
+	printf("UNITTEST alerted %d, fled %d, repairs %d, ran %d; awake at most %d\n", lg.stats.alerted, lg.stats.fled, lg.stats.repairs, lg.stats.ran, most);
+	check(most >= asleep, "all of them awake (" + std::to_string(most) + " of " + std::to_string(asleep) + ")");
+	check(working == 0 && taken == 0, "nobody works (" + std::to_string(working) + " at work, " + std::to_string(taken) + " work orders taken)");
+	check(lg.stats.ran > 0, "they run from the enemy (" + std::to_string(lg.stats.ran) + ")");
+	check(lg.lodgedCount() - inside(victim) >= others, "the other players sleep on (" + std::to_string(lg.lodgedCount() - inside(victim)) + " of " + std::to_string(others) + ")");
+	// the enemies gone: to bed again
+	auto clear = [&]() { for (auto& r : enemies) if (r.get()) server.destroyObject(r.get()); enemies.clear(); };
+	clear();
+	run(90.0f, watch);
+	const int alive = (int)of(victim).first.size();
+	check(inside(victim) >= std::min(asleep, alive) - 1, "back asleep, the enemy gone (" + std::to_string(inside(victim)) + " of " + std::to_string(alive) + ")");
+	// a damaged shelter, and enough of them for the one enemy: they repair it
+	const int before = lg.stats.repairs;
+	for (ServerGameObject* s : of(victim).second)
+		if (si >= 0)
+			s->setItem(si, s->getItem(si) * 0.8f);
+	for (ServerGameObject* s : of(victim).second)
+		if (enemies.empty())
+			post(s);
+	int repairing = 0;
+	run(10.0f, [&]() {
+		watch();
+		int n = 0;
+		for (ServerGameObject* p : of(victim).first)
+			if (const Order* o = p->orderConfig.getCurrentOrder())
+				n += o->blueprint == &gs.orders[repair];
+		repairing = std::max(repairing, n);
+	});
+	printf("UNITTEST damaged: %d repairs, %d at it\n", lg.stats.repairs - before, repairing);
+	check(asleep < 5 || repairing > 0 || lg.stats.fled > 0, "repair or a safe shelter (" + std::to_string(repairing) + ")");
+	clear();
+	run(150.0f, watch);
+	check(working == 0 && taken == 0, "still nobody works at night");
+	check(inside(victim) >= std::min(asleep, (int)of(victim).first.size()) - 1, "asleep at the end (" + std::to_string(inside(victim)) + ")");
+	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
 // A burning shelter at night (PeasantLodging): 4 Peaks' peasants go in at night; lightning sets
@@ -20580,6 +20723,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
 {Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
+{Test_LodgingAlarm, "An enemy at a shelter at night: its sleepers flee, repair or put out fires, nobody works; then back to bed"},
 };
 
 void LaunchTest()
@@ -20627,6 +20771,7 @@ void LaunchTest()
 		{ "RainFire", Test_RainFire },
 		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
+		{ "LodgingAlarm", Test_LodgingAlarm },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
 	};

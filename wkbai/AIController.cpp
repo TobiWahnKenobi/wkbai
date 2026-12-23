@@ -991,8 +991,13 @@ void AIController::update()
 			jobs.push_back({ target, order });
 			unitsLeft--;
 		};
+		// (farms before walls: MinistryEconomy.cpp)
+		const GameSet* wallSet = Server::instance->gameSet.get();
+		const int wallOrder = ministryNoWalls ? wallSet->orders.names.getIndex("Build Wall") : -1;
 		for (size_t i = 0; i < woi.workOrder->assignments.size(); ++i) {
 			auto& asg = woi.workOrder->assignments[i];
+			if (wallOrder >= 0 && asg.order == &wallSet->orders[wallOrder])
+				continue;
 			int quantity = 0;
 			switch (asg.quantityType) {
 			case WorkOrder::Assignment::INDIVIDUALS:
