@@ -34,6 +34,7 @@ Key action [Debugger](keys.md#cheat-keys-cheat-mode-only). The game as your scre
 - **Stampdown:** pick any object of the game set and place it for any player.
 - **Diagnostics**, and **Commands:** its tabs give orders, spawn units and put up buildings.
 - **Client Interface Debug:** objects drawn, the frame rate and frame times, **Dev mode** (select anything, show editor stand-ins), the terrain on or off, the sun's direction and bump mapping.
+- **Ambience tests** (in Client Interface Debug): pick **Small wildfire**, **Big wildfire (roars)** or **Lightning strike**, then click the map to start one there (a right-click or Esc stops the tool; the host only, with cheats on); thunder ahead of the camera at 0.3, 1, 2.5 or 6 km, without a strike; the animal and village calls on demand (gull, owl, wolf, woodpecker, duck, sheep, a wave crash, a fire's crackle, chopping, a church bell); and **Playing now**, what the [ambience](../options/ambience.md) plays at the moment.
 
 ## Environment panel (F9)
 
