@@ -85,6 +85,41 @@ runtime
 (under the GCC Runtime Library Exception); each archive carries LICENSE, this file and the three
 libraries' licences in `licenses/`.
 
+## Microsoft's DirectX Shader Compiler (`dxcompiler.dll`)
+
+Windows releases carry `dxcompiler.dll` beside `wkbai.exe`; it compiles the ray-traced shadows'
+and reflections' shaders. It is Microsoft's own signed x64 build, **unmodified**, version
+1.9.2602.17, from `dxc_2026_02_20.zip` of
+<https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602>; its source is
+<https://github.com/microsoft/DirectXShaderCompiler/tree/v1.9.2602>. wkbai loads it at run time.
+`tools/package.py` checks its SHA-256.
+
+| Part | Licence | Full text in `licenses/` |
+|---|---|---|
+| `dxcompiler.dll` (the package's `LICENSE-LLVM.txt`) | University of Illinois/NCSA | `DirectXShaderCompiler-binary.txt` |
+| its source: LLVM, Clang, Miniz and the other parts named there | NCSA, MIT, BSD-style and others, per file | `DirectXShaderCompiler.txt`, `DirectXShaderCompiler-ThirdPartyNotices.txt` |
+| [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools), commit `fbe4f3a` | Apache-2.0 | `DirectXShaderCompiler-SPIRV-Tools.txt` |
+| [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers), commit `04f10f6` | MIT-style (Khronos) | `DirectXShaderCompiler-SPIRV-Headers.txt` |
+| [DirectX-Headers](https://github.com/microsoft/DirectX-Headers), commit `980971e` | MIT | `DirectXShaderCompiler-DirectX-Headers.txt` |
+
+The same package also holds `dxil.dll`. It is **not shipped**: earlier packages put it under
+`LICENSE-MS.txt`, Microsoft's closed terms, which do not fit the GPL. It is not needed either: since
+version 1.8.2505 the compiler always uses its built-in validator.
+
+## The Windows installer
+
+The installer (`packaging/wkbai.nsi`, built by `packaging/make_installer.py`) holds the same files
+as a release zip, plus:
+
+- **NSIS** (<https://nsis.sourceforge.io>, version 3): the installer's and uninstaller's own code is
+  NSIS's, under the zlib/libpng licence; its LZMA compression module is under the Common Public
+  License 1.0, whose exception lets other code link to it without coming under the CPL. Licence:
+  `licenses/NSIS.txt` (NSIS's `COPYING`). NSIS is only the installer; wkbai links nothing of it.
+- **Microsoft Visual C++ runtime** (`msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`): copied
+  beside `wkbai.exe` from Visual Studio's redistributable folder, as Visual Studio's licence allows
+  (its `redist.txt`). They are the compiler's runtime library (the GPL-3.0's "System Libraries");
+  they are not wkbai's and not under the GPL.
+
 ## Not part of wkbai
 
 - **Epic Online Services SDK**: closed, not included and not shipped. `plugins/eos/` builds a stub

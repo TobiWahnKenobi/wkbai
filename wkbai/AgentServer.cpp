@@ -5,6 +5,7 @@
 #include "AgentInput.h"
 #include "AgentUi.h"
 #include "BuildIdentity.h"
+#include "Version.h"
 #include "window.h"
 #include "file.h"
 #include "settings.h"
@@ -272,6 +273,7 @@ namespace {
 			helloDone = true;
 			out["ok"] = true;
 			out["build"] = BuildIdentity::Describe();
+			out["version"] = WKBAI_VERSION_TEXT;
 			out["window"] = { g_windowWidth, g_windowHeight };
 			out["uiScale"] = g_uiScale;
 			out["limits"] = { { "apm", AgentInput::Apm() }, { "reactionMs", AgentInput::ReactionMs() } };
