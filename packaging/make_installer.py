@@ -4,7 +4,7 @@ dist/wkbai-<version>[-prerelease]-source.zip (git archive), to publish beside it
 offer then needs no GitHub release or tag.
 
 The installer holds the same files as tools/package.py's release zip (collect(): the exe, its DLLs,
-the relay, redata, LICENSE, README.md, THIRD-PARTY-NOTICES.md, licenses/ and SOURCE.txt), plus the
+the relay, redata, the HTML manual, LICENSE, README.md, THIRD-PARTY-NOTICES.md, licenses/ and SOURCE.txt), plus the
 Microsoft C++ runtime DLLs wkbai.exe needs (app-local, from Visual Studio's redistributable
 folder) and NSIS's own licence (the installer's code is NSIS's). Never any game file.
 

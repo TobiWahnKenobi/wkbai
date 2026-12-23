@@ -309,6 +309,7 @@ Section "Start menu shortcuts" SecStartMenu
   SetOutPath "$INSTDIR"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\wkbai.exe"
+  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME} help.lnk" "$INSTDIR\manual\en\index.html"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Uninstall ${APPNAME}.lnk" "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Source code (GitHub).lnk" "$INSTDIR\Source code (GitHub).url"
 SectionEnd
@@ -319,8 +320,8 @@ Section /o "Desktop shortcut" SecDesktop
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "wkbai's program, its libraries, its own data (redata), the licences and the notices."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "wkbai, its uninstaller and its source code in the Start menu."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "wkbai's program, its libraries, its own data (redata), its help as web pages (manual), the licences and the notices."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "wkbai, its help (web pages), its uninstaller and its source code in the Start menu."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "A wkbai shortcut on the desktop."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
@@ -334,6 +335,7 @@ Section "un.wkbai" UnSecMain
   Delete "$INSTDIR\Source code (GitHub).url"
   Delete "$INSTDIR\uninstall.exe"
   Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"
+  Delete "$SMPROGRAMS\${APPNAME}\${APPNAME} help.lnk"
   Delete "$SMPROGRAMS\${APPNAME}\Uninstall ${APPNAME}.lnk"
   Delete "$SMPROGRAMS\${APPNAME}\Source code (GitHub).lnk"
   RMDir "$SMPROGRAMS\${APPNAME}"
