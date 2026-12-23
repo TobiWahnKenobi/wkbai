@@ -44,8 +44,8 @@ constexpr int RT_TERRAIN_SUB = 2;
 // the rays' terrain is a structure per block of so many quads a side (80,000 triangles), at most so
 // many of them built a frame: 3 Player Fallen City's 5 million triangles in one build, in a map's
 // first frame, hung the graphics card there (2026-12-23, not proven the cause)
-// (measured on an RX 6900 XT: 8 blocks took 250 ms of its time, all of that map's 64 so up to 2 s,
-// about where Windows resets a graphics card)
+// (an RX 6900 XT, one run each: a frame with 8 blocks took 250 ms of its time, one with 4 under 50 ms,
+// so what all 64 take in one go isn't known)
 constexpr int RT_TERRAIN_BLOCK = 200, RT_TERRAIN_BLOCKS_PER_FRAME = 4;
 
 class DiligentRayShadows {
