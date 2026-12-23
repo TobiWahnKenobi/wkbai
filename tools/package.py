@@ -10,6 +10,7 @@ packaging/make_installer.py builds the Windows installer from the same files (co
 Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo]
 """
 import datetime
+import hashlib
 import re
 import subprocess
 import sys
@@ -95,9 +96,14 @@ def collect(build, tag=None):
     if fsr4.exists():
         files.append((fsr4, 'plugins/fsr4/wkbai_fsr4.dll'))
         files.append((ROOT / 'plugins' / 'fsr4' / 'README.md', 'plugins/fsr4/README.md'))
-    # the compiled shaders of this very exe (filled by tools/ship_shaders.py), which spare a new
-    # player's first start minutes of compiling; without them the game compiles its own
+    # the compiled shaders of this very exe (filled by tools/ship_shaders.py, which writes the exe's
+    # SHA-256 to built-from.txt once its checks passed), which spare a new player's first start
+    # minutes of compiling; without them the game compiles its own
     shaders = sorted((build / 'shaders').glob('*.wks'))
+    stamp = build / 'shaders' / 'built-from.txt'
+    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8').strip() != hashlib.sha256(exe.read_bytes()).hexdigest()):
+        print(f'warning: {build / "shaders"} is unchecked or from another wkbai.exe: left out')
+        shaders = []
     files += [(path, 'shaders/' + path.name) for path in shaders]
     if not shaders:
         print(f'warning: no compiled shaders in {build / "shaders"}: the first start will compile for minutes')

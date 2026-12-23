@@ -112,7 +112,7 @@ def main():
     package = load_package()
     release = package.collect(args.build.resolve(), args.tag)
     if not release['shaders'] and not args.no_shaders:
-        sys.exit('no compiled shaders beside the exe: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
+        sys.exit('no checked shaders of this exe beside it: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
     commit = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'unknown'
     ref = args.tag or commit
 
