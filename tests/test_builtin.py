@@ -86,7 +86,10 @@ class BuiltinTest(unittest.TestCase):
                 self.fail(f'{name}: still running after 180 s\n{(e.stdout or b"").decode("utf-8", "replace")[-3000:]}')
         out = p.stdout.decode('utf-8', 'replace') + p.stderr.decode('utf-8', 'replace')
         ran = out.split('Launch test number?', 1)[-1]
-        problems = [l for l in ran.splitlines() if 'FAIL' in l or 'CRASH' in l]
+        # (Tracy's thread reads the list of loaded DLLs as the game starts; Windows refuses now and
+        # then while one is being loaded, 0xc0000004: only Tracy's own symbol names miss)
+        tracy = 'ERROR: SymInitialize FAILED with code 3221225476 (0xc0000004)'
+        problems = [l for l in ran.splitlines() if ('FAIL' in l or 'CRASH' in l) and not l.startswith(tracy)]
         tail = '\n'.join(ran.strip().splitlines()[-30:])
         self.assertEqual(p.returncode, 0, f'{name} (test {number}) ended with {p.returncode}:\n{tail}')
         self.assertFalse(problems, f'{name} (test {number}):\n' + '\n'.join(problems[:30]))

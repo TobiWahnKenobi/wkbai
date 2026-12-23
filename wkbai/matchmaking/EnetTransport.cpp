@@ -10,6 +10,7 @@
 #include <map>
 #include <mutex>
 #include <random>
+#include <thread>
 
 namespace {
 	// ENet started (on Windows, Winsock) before the first socket, whoever opens it: a guest or a
@@ -101,18 +102,97 @@ namespace EnetRaw {
 		return true;
 	}
 
+	bool resolveSoon(const std::string& text, uint16_t defaultPort, uint32_t& ip, uint16_t& port)
+	{
+		std::string name;
+		if (text.find('/') != std::string::npos || !SplitHostPort(text, name, port, defaultPort) || name.size() > 253)
+			return false;
+		ENetAddress address;
+		if (enet_address_set_host_ip(&address, name.c_str()) == 0) {
+			ip = address.host;
+			return true;
+		}
+		struct Answer {
+			uint32_t ip = 0;
+			bool found = false;
+			std::atomic<bool> done{ false }; // (the rest read once it is)
+		};
+		struct Known {
+			uint32_t ip = 0;
+			bool found = false;
+			uint64_t asked = 0;
+			std::shared_ptr<Answer> asking;
+		};
+		static std::map<std::string, Known> names; // (the menu's thread only)
+		// (the names of other people's listings too: so many kept, so many threads)
+		size_t asking = 0;
+		for (auto& [n, k] : names) {
+			if (k.asking && k.asking->done) {
+				k.ip = k.asking->ip;
+				k.found = k.asking->found;
+				k.asking.reset();
+			}
+			asking += k.asking != nullptr;
+		}
+		const uint64_t now = SDL_GetTicks();
+		auto it = names.find(name);
+		if (it == names.end()) {
+			if (asking >= 8)
+				return false;
+			if (names.size() >= 200)
+				for (auto o = names.begin(); o != names.end();)
+					o = o->second.asking ? std::next(o) : names.erase(o);
+			it = names.try_emplace(name).first;
+		}
+		Known& k = it->second;
+		if (!k.asking && asking < 8 && (k.asked == 0 || now - k.asked > 60000)) {
+			k.asked = std::max<uint64_t>(now, 1);
+			k.asking = std::make_shared<Answer>();
+			std::thread([a = k.asking, name]() {
+				ENetAddress found;
+				a->found = enet_address_set_host(&found, name.c_str()) == 0;
+				a->ip = a->found ? found.host : 0;
+				a->done = true;
+			}).detach();
+		}
+		ip = k.ip;
+		return k.found;
+	}
+
+	std::vector<std::pair<uint32_t, uint16_t>> punchTargets(const std::string& hello)
+	{
+		std::vector<std::pair<uint32_t, uint16_t>> list;
+		const nlohmann::json j = nlohmann::json::parse(hello, nullptr, false);
+		if (!j.is_object() || !j.contains("endpoints") || !j["endpoints"].is_array())
+			return list;
+		for (const auto& e : j["endpoints"]) {
+			if (list.size() >= MAX_LISTED_ADDRESSES)
+				break;
+			std::string name;
+			uint16_t port;
+			ENetAddress address;
+			if (!e.is_string() || !SplitHostPort(e.get<std::string>(), name, port, 0) || port == 0 || enet_address_set_host_ip(&address, name.c_str()) != 0)
+				continue;
+			const uint8_t first = *(const uint8_t*)&address.host;
+			if (first == 0 || first >= 224)
+				continue;
+			const std::pair<uint32_t, uint16_t> target(address.host, port);
+			if (std::find(list.begin(), list.end(), target) == list.end())
+				list.push_back(target);
+		}
+		return list;
+	}
+
 	// STUN (RFC 5389): a binding request; the answer's (XOR-)MAPPED-ADDRESS is how the server
 	// saw this socket
-	void Stun::start(_ENetHost* h, const std::string& server)
+	void Stun::start(_ENetHost* h, const std::string& s)
 	{
 		stop();
 		publicAddress.clear();
-		if (server.empty() || !h)
+		if (s.empty() || !h)
 			return;
-		if (!resolve(server, 3478, serverIp, serverPort)) {
-			printf("Matchmaking: STUN server %s not found\n", server.c_str());
-			return;
-		}
+		server = s;
+		serverIp = 0;
 		host = h;
 		std::random_device rd;
 		for (uint8_t& b : transaction)
@@ -149,7 +229,8 @@ namespace EnetRaw {
 			return true;
 		});
 		tries = 0;
-		ask();
+		askedAt = SDL_GetTicks();
+		tick();
 	}
 
 	void Stun::ask()
@@ -163,6 +244,18 @@ namespace EnetRaw {
 
 	void Stun::tick()
 	{
+		if (host && serverIp == 0) {
+			if (resolveSoon(server, 3478, serverIp, serverPort))
+				ask();
+			else {
+				serverIp = 0;
+				if (SDL_GetTicks() - askedAt > 20000) {
+					printf("Matchmaking: STUN server %s not found\n", server.c_str());
+					stop();
+				}
+			}
+			return;
+		}
 		if (host && publicAddress.empty() && tries < 4 && SDL_GetTicks() - askedAt > 1500)
 			ask();
 	}
@@ -260,25 +353,45 @@ EnetGuestConnection::EnetGuestConnection(const std::vector<std::string>& address
 	}
 	EnetRaw::addHandler(enet, EnetRaw::swallowPunch);
 	for (const std::string& a : addresses) {
-		uint32_t ip;
+		std::string name;
 		uint16_t port;
-		if (!EnetRaw::resolve(a, 1234, ip, port)) {
+		ENetAddress address;
+		if (!SplitHostPort(a, name, port, 1234)) {
 			printf("Joining %s: address not found\n", a.c_str());
 			continue;
 		}
-		ENetAddress address;
-		address.host = ip;
-		address.port = port;
-		if (ENetPeer* peer = enet_host_connect(enet, &address, 2, 0)) {
-			// an address that doesn't answer is given up sooner than a game in progress
-			enet_peer_timeout(peer, 32, 5000, 10000);
-			pending++;
-			target += (target.empty() ? "" : ", ") + a;
-			printf("Joining %s\n", a.c_str());
+		if (enet_address_set_host_ip(&address, name.c_str()) == 0) {
+			if (connectTo(a, address.host, port))
+				pending++;
+			continue;
 		}
+		auto l = std::make_shared<Lookup>();
+		l->address = a;
+		lookups.push_back(l);
+		pending++;
+		std::thread([l]() {
+			l->found = EnetRaw::resolve(l->address, 1234, l->ip, l->port);
+			l->done = true;
+		}).detach();
 	}
 	if (pending == 0)
 		lost = true;
+}
+
+bool EnetGuestConnection::connectTo(const std::string& name, uint32_t ip, uint16_t port)
+{
+	known++;
+	ENetAddress address;
+	address.host = ip;
+	address.port = port;
+	ENetPeer* peer = enet_host_connect(enet, &address, 2, 0);
+	if (!peer)
+		return false;
+	// an address that doesn't answer is given up sooner than a game in progress
+	enet_peer_timeout(peer, 32, 5000, 10000);
+	target += (target.empty() ? "" : ", ") + name;
+	printf("Joining %s\n", name.c_str());
+	return true;
 }
 
 EnetGuestConnection::~EnetGuestConnection()
@@ -298,6 +411,22 @@ GuestConnection::Event EnetGuestConnection::poll()
 			return NONE;
 		pending = -1; // said once
 		return DISCONNECTED;
+	}
+	// the names found since: tried too, unless another address answered
+	if (everConnected)
+		lookups.clear();
+	for (size_t i = 0; i < lookups.size();) {
+		const std::shared_ptr<Lookup> l = lookups[i];
+		if (!l->done) {
+			i++;
+			continue;
+		}
+		lookups.erase(lookups.begin() + i);
+		if (!l->found)
+			printf("Joining %s: address not found\n", l->address.c_str());
+		if (!l->found || !connectTo(l->address, l->ip, l->port))
+			if (--pending == 0)
+				lost = true;
 	}
 	ENetEvent event;
 	while (enet_host_service(enet, &event, 0) > 0) {

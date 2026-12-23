@@ -175,6 +175,7 @@ struct NakamaService : MatchmakingService {
 	NakamaHostTransport transport;
 	EnetRaw::Stun stun;
 	std::string listedStun;
+	LineRate punches{ 64, 4 };
 
 	// Guest
 	std::vector<GameListing> found;
@@ -515,15 +516,12 @@ struct NakamaService : MatchmakingService {
 		const std::string session = presence.value("session_id", std::string());
 		if (op == OP_HELLO) {
 			// a guest's addresses: a few datagrams there open this side's NAT for its ENet connect
-			const json j = json::parse(data, nullptr, false);
-			if (j.is_object() && lastContext.enet)
-				for (const auto& e : j.value("endpoints", json::array())) {
-					uint32_t ip;
-					uint16_t port;
-					if (e.is_string() && EnetRaw::resolve(e.get<std::string>(), 0, ip, port) && port)
+			// (so many: a guest could have the host send to anyone, without end)
+			if (lastContext.enet)
+				for (const auto& [ip, port] : EnetRaw::punchTargets(data))
+					if (punches.take((uint32_t)SDL_GetTicks()))
 						for (int i = 0; i < 3; i++)
 							EnetRaw::send(lastContext.enet, ip, port, std::string(EnetRaw::PUNCH, 7));
-				}
 		}
 		else if (op == OP_RELAY) {
 			if (!transport.links.count(session)) {
