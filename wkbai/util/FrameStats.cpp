@@ -244,6 +244,7 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	report["enhancedGraphics"] = g_settings.value("enhancedGraphics", false);
 	report["diligentBackend"] = g_settings.value("diligentBackend", "d3d12");
 	report["vsync"] = g_settings.value("vsync", true);
+	report["fpsLimit"] = g_settings.value("fpsLimit", 0);
 	report["windowWidth"] = g_windowWidth;
 	report["windowHeight"] = g_windowHeight;
 	report["warmupFrames"] = warmup;

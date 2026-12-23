@@ -255,6 +255,9 @@ struct RenderSettings {
 	// applied to renderers made after the change (the next map)
 	int anisotropy = 16;
 	bool vsync = true;               // "vsync" in wkconfig.json, applied on the next frame
+	// the frame rate limit: 0 none, else 10 to 1000 frames per second (util/FramePacer.h); with
+	// V-sync too the lower of the two counts
+	int fpsLimit = 0;
 	float staticShadowLight = 0xB4 / 255.0f;
 	// static shadow detail: 1 = the original's 4 x 4 points per tile on a 2048² sun shadow map,
 	// 2 = 8 x 8 on 4096², 4 = 16 x 16 on 4096² (the map's size takes effect on the next map)

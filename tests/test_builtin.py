@@ -43,6 +43,7 @@ TESTS = [
     'Graphics presets',
     'Hostile relay',
     'Hostile guest JSON',
+    'Frame rate limit',
 ]
 
 
