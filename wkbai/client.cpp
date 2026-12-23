@@ -1434,13 +1434,19 @@ void Client::tick()
 				if (kind == 1) {
 					charredTrees.clear();
 					treeBurnStart.clear();
+					treeBurnAges.clear();
 				}
 				const uint8_t n = br.readUint8();
 				for (uint8_t i = 0; i < n; i++) {
 					const uint32_t id = br.readUint32();
 					if (charredTrees.insert(id).second && kind == 0) {
-						treeBurnStart[id] = timeManager.currentTime;
-						if (ClientGameObject* o = findObject(id))
+						// (trees caught together: each its own moment within 6 s; one alone, or the one
+						// lightning struck, at once)
+						ClientGameObject* o = findObject(id);
+						const bool struck = o && (o->position - environment.lightningPos).sqlen2xz() < 1.0f;
+						const float delay = n > 1 && !struck ? 6.0f * (id * 2654435761u >> 22) / 1023.0f : 0.0f;
+						treeBurnStart[id] = timeManager.currentTime + delay;
+						if (o)
 							o->markForest();
 					}
 				}

@@ -13371,6 +13371,83 @@ void Test_FireQuality()
 	}
 	DefaultParticleRenderer::s_record = nullptr;
 	FireFx::Clear();
+
+	// each standing fire its own moment of the second: 40 fires over 20 s, their flames' births
+	{
+		ParticleContainer many;
+		std::map<int, int> births; // by the frame of the second
+		std::vector<int> perFire(40, 0);
+		const float step = 1.0f / 64.0f; // (exact in floats)
+		for (int i = 0; i < 64 * 20; i++) {
+			for (int k = 0; k < 40; k++) {
+				const size_t before = many.particles[building].size();
+				many.generate(building, Vector3(10.0f + 7.0f * k, 2, 30.0f + 3.0f * k), 100 + k, i * step, (i + 1) * step);
+				if (many.particles[building].size() > before) {
+					births[i % 64]++;
+					perFire[k]++;
+				}
+			}
+		}
+		int most = 0;
+		for (const auto& [frame, count] : births)
+			most = std::max(most, count);
+		const auto [least, top] = std::minmax_element(perFire.begin(), perFire.end());
+		printf("FIRE births: %zu frames of the second used, at most %d of 800 in one; %d-%d flames a fire in 20 s\n", births.size(), most, *least, *top);
+		check("fires not in one pulse", births.size() >= 20 && most <= 160 && *least >= 19 && *top <= 21);
+	}
+
+	// a burning tree: three fires' flames, one column of smoke and one glow; its scale forgotten
+	// with the game; the anchors as many as the instances, one place for the tree's
+	{
+		FireFx::Reset();
+		FireFx::BeginFrame(FireFx::HIGH, true);
+		check("reset", FireFx::DamageOf(41) == 1.0f && FireFx::ScaleOf(41) == 1.0f);
+		auto countKinds = [&](std::vector<FireFx::Instance>& inst, std::vector<Vector3>& anchors, std::array<int, 4>& kinds) {
+			ParticleContainer tree;
+			for (int i = 0; i < 80; i++)
+				for (int k = 0; k < 3; k++)
+					tree.generate(building, Vector3(50.0f + 3.0f * k, 8, 60), 300, i * dt, (i + 1) * dt);
+			FireFx::Clear();
+			for (auto& kv : tree.particles)
+				for (Particle& p : kv.second)
+					FireFx::Add(p, 80 * dt, 8.0f, 0.8f);
+			FireFx::BuildInstances(FireFx::HIGH, 80 * dt, true, inst, &anchors);
+			kinds = {};
+			for (const FireFx::Instance& i : inst)
+				kinds[(int)i.c[0]]++;
+		};
+		std::vector<FireFx::Instance> inst;
+		std::vector<Vector3> anchors;
+		std::array<int, 4> three, one;
+		countKinds(inst, anchors, three);
+		FireFx::SetScale(300, 4.0f);
+		countKinds(inst, anchors, one);
+		bool place = anchors.size() == inst.size() && !anchors.empty();
+		for (size_t i = 0; place && i < inst.size(); i++)
+			place = inst[i].c[0] == (float)FireFx::SHIMMER || (anchors[i] - anchors.back()).sqlen3() < 1e-6f;
+		printf("FIRE tree: %d glows and %d puffs as three fires, %d and %d as a tree\n", three[1], three[2], one[1], one[2]);
+		check("a tree's one column and glow", three[1] == 3 && one[1] == 1 && one[2] > 0 && one[2] * 2 < three[2] && one[0] == three[0] && place);
+
+		// the wind: a standing fire's flames are taken along and lean, and nothing without it
+		const Vector3 calm = g_environment.wind;
+		auto drift = [&](const Vector3& wind) {
+			g_environment.wind = wind;
+			countKinds(inst, anchors, one);
+			float x = 0;
+			for (const FireFx::Flame& f : FireFx::Pending())
+				x += f.position.x;
+			return x / FireFx::PendingCount();
+		};
+		srand(5);
+		const float still = drift(Vector3(0, 0, 0));
+		srand(5);
+		const float blown = drift(Vector3(5, 0, 0));
+		g_environment.wind = calm;
+		printf("FIRE wind: the flames %.2f m downwind on average in 5 m/s\n", blown - still);
+		check("flames in the wind", blown - still > 1.0f && blown - still < 11.0f);
+		FireFx::Reset();
+		check("scale forgotten", FireFx::ScaleOf(300) == 1.0f && FireFx::PendingCount() == 0);
+	}
 	FireFx::BeginFrame(FireFx::ORIGINAL, false);
 	delete nul;
 	printf("FIRE all %d\n", all ? 1 : 0);
@@ -13399,6 +13476,144 @@ void Test_HelpPages()
 	}
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 	fflush(stdout);
+}
+
+// Wildfires among trees (ServerEnvironment::igniteAt, updateFires): on 4 Peaks in clear spring
+// weather (no fire risk, so little spreads), the F2 debugger's small fire where the trees stand
+// densest and one on open ground:
+//  - 65 to 75 s in, the patches that lit trees burn (their flames last 90 s), those that lit none
+//    are out;
+//  - the save has the same fires after loading, and one from before the trees' time loads;
+//  - all of it out, a fire at the same place finds nothing to burn in the burnt wood.
+// Prints "WILDFIRE ok/FAILED ..." and "WILDFIRE PASSED/FAILED".
+void Test_WildfireTrees()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("WILDFIRE %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 96;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	ServerEnvironment& env = server.environment;
+	env.settings.seasons = true;
+	env.settings.seasonLengthMin = 600;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	auto run = [&](float secs) {
+		for (int step = 0; step < (int)(secs * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+	};
+	run(5.0f);
+	// the densest wood, and open ground far from any tree
+	const auto [tw, th] = server.terrain->getNumPlayableTiles();
+	std::vector<int> trees((size_t)tw * th, 0);
+	for (int z = 0; z < th; z++)
+		for (int x = 0; x < tw; x++)
+			for (const auto& ref : server.tiles[z * tw + x].objList)
+				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->name.find("Tree") != std::string::npos)
+					trees[z * tw + x]++;
+	auto around = [&](int x, int z, int r) {
+		int n = 0;
+		for (int dz = -r; dz <= r; dz++)
+			for (int dx = -r; dx <= r; dx++)
+				n += trees[(z + dz) * tw + x + dx];
+		return n;
+	};
+	int best = 0;
+	Vector3 wood, open;
+	bool found = false;
+	for (int z = 8; z < th - 8; z++)
+		for (int x = 8; x < tw - 8; x++) {
+			const Vector3 at(x * 5.0f + 2.5f, 0, z * 5.0f + 2.5f);
+			if (const int n = around(x, z, 1); n > best)
+				best = n, wood = at;
+			if (!found && around(x, z, 6) == 0) {
+				const TerrainTile* tile = server.terrain->getPlayableTile(x, z);
+				if (tile && !tile->fullOfWater && tile->texture && tile->texture->grp && tile->texture->grp->name.find("Grass") != std::string::npos)
+					found = true, open = at;
+			}
+		}
+	printf("WILDFIRE wood at (%.0f, %.0f) with %d trees around, open ground at (%.0f, %.0f): %d\n", wood.x, wood.z, best, open.x, open.z, (int)found);
+	struct Patch { Vector3 pos; float born = 0, life = 0, trees = 0; };
+	auto fireLines = [&](const std::string& text) {
+		std::string o;
+		std::istringstream in(text);
+		for (std::string line; std::getline(in, line);)
+			if (line.rfind("fire ", 0) == 0)
+				o += line + "\n";
+		return o;
+	};
+	auto patches = [&]() {
+		std::vector<Patch> v;
+		std::istringstream in(fireLines(env.saveText()));
+		for (std::string line; std::getline(in, line);) {
+			std::istringstream l(line);
+			std::string tag;
+			uint32_t id;
+			int gen;
+			Patch f;
+			l >> tag >> f.pos.x >> f.pos.y >> f.pos.z >> f.born >> f.life >> id >> gen >> f.trees;
+			v.push_back(f);
+		}
+		return v;
+	};
+	const float start = env.state.time;
+	env.debugAt(server, "fire", wood);
+	const size_t inWood = env.firePositions().size(), burntTrees = env.charredCount();
+	env.debugAt(server, "fire", open);
+	const size_t inOpen = env.firePositions().size() - inWood;
+	check(found && best >= 3 && inWood > 0 && inOpen > 0 && burntTrees > 0, "set alight: " + std::to_string(inWood) + " patches and " + std::to_string(burntTrees)
+		+ " trees in the wood, " + std::to_string(inOpen) + " patches on open ground");
+	int lasting = 0, late = 0, longest = 0;
+	for (int s = 0; s < 75; s++) {
+		run(1.0f);
+		if (s < 65)
+			continue;
+		lasting = 0;
+		for (const Patch& f : patches())
+			if (f.born <= start + 1.0f) {
+				if (f.trees > 0.0f)
+					lasting++;
+				else if (env.state.time - f.born > f.life + 2.0f)
+					late++;
+			}
+		longest = std::max(longest, lasting);
+	}
+	check(longest > 0 && lasting > 0 && late == 0, "75 s in: " + std::to_string(lasting) + " patches burn on under their trees, " + std::to_string(late) + " without trees past their time");
+	const std::string text = env.saveText(), lines = fireLines(text);
+	env.loadText(text);
+	check(!lines.empty() && fireLines(env.saveText()) == lines, "the fires the same through a save");
+	std::string old = text;
+	{
+		std::istringstream in(text);
+		old.clear();
+		for (std::string line; std::getline(in, line);)
+			old += (line.rfind("fire ", 0) == 0 ? line.substr(0, line.find_last_of(' ')) : line) + "\n";
+	}
+	ServerEnvironment before;
+	before.loadText(old);
+	check(before.firePositions().size() == env.firePositions().size(), "a save from before loads its fires");
+	float waited = 0.0f;
+	while (!env.firePositions().empty() && waited < 400.0f)
+		run(5.0f), waited += 5.0f;
+	run(3.0f);
+	check(env.firePositions().empty(), "all out after " + std::to_string((int)waited) + " s more");
+	const size_t charredThen = env.charredCount();
+	env.debugAt(server, "fire", wood);
+	size_t near = 0;
+	for (const Vector3& p : env.firePositions())
+		near += (p - wood).sqlen2xz() < 3.0f * 3.0f ? 1 : 0;
+	check(near == 0 && env.firePositions().size() < inWood, "the burnt wood does not burn again: " + std::to_string(env.firePositions().size()) + " patches of "
+		+ std::to_string(inWood) + ", " + std::to_string(env.charredCount() - charredThen) + " more trees");
+	printf("WILDFIRE %s (%d failed)\n", failures ? "FAILED" : "PASSED", failures);
 }
 
 // Rain and snow on burning buildings (ServerEnvironment::updateBuildingFires, redata's "wkbai
@@ -20063,6 +20278,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_RunSave, "Run a save without a window (\"runSave\": path, seconds): real time per game second, slow steps, moving characters"},
 {Test_FarmBuilders, "Farm builders: three peasants given three farms each; a finished farm keeps its nearest builder, who farms it"},
 {Test_FireQuality, "Fire quality: Original, Low and High, the option and its config round trip, Original the old sprites, the flames, glow, smoke and shimmer"},
+{Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_RainFire, "Rain and snow on burning buildings: rain puts a fire out, heavy rain sooner; no rain as before; snow slows it and melts; through a save"},
 {Test_MapFolderImport, "Map folders: every original map imported into a .wkbai folder plays with the same game hash as the original"},
 {Test_MapFolderNew, "Map folders: a map from a 16-bit PNG, one material, lakes and a Manor per player, compiled, loaded and played"},

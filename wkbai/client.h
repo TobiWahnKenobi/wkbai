@@ -211,6 +211,10 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	// game time it did, for their burning (ClientInterface: the tree burns, chars while burning,
 	// then the fire dies down); dropped when it has
 	std::unordered_map<uint32_t, float> treeBurnStart;
+	// how far each of them has burned: the time last seen, its fire's age (faster in rain and cold)
+	std::unordered_map<uint32_t, std::pair<float, float>> treeBurnAges;
+	// the burning ground's flames (ClientInterface): how large, by what burns there; when looked up
+	std::unordered_map<uint32_t, std::pair<float, float>> groundFireScales;
 	// the burning buildings' fires the weather is putting out (NETCLIMSG_FIRE_SHARES): id, the
 	// share left (0..1); the flames drawn that much smaller (FireFx::SetShares)
 	std::unordered_map<uint32_t, float> fireShares;
