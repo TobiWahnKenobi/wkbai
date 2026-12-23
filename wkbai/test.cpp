@@ -13539,7 +13539,15 @@ void Test_WildfireTrees()
 				best = n, wood = at;
 			if (!found && around(x, z, 6) == 0) {
 				const TerrainTile* tile = server.terrain->getPlayableTile(x, z);
-				if (tile && !tile->fullOfWater && tile->texture && tile->texture->grp && tile->texture->grp->name.find("Grass") != std::string::npos)
+				bool burns = tile && !tile->fullOfWater && tile->texture && tile->texture->grp;
+				if (burns) { // (ServerEnvironment::fuelAt's ground that doesn't)
+					std::string g = tile->texture->grp->name;
+					for (char& ch : g)
+						ch = (char)tolower((unsigned char)ch);
+					for (const char* bare : { "rock", "sand", "snow", "road", "river", "beach", "stone", "cliff", "water", "cobble", "path" })
+						burns &= g.find(bare) == std::string::npos;
+				}
+				if (burns)
 					found = true, open = at;
 			}
 		}
@@ -13610,10 +13618,10 @@ void Test_WildfireTrees()
 	check(env.firePositions().empty(), "all out after " + std::to_string((int)waited) + " s more");
 	const size_t charredThen = env.charredCount();
 	env.debugAt(server, "fire", wood);
-	size_t near = 0;
+	size_t nearby = 0;
 	for (const Vector3& p : env.firePositions())
-		near += (p - wood).sqlen2xz() < 3.0f * 3.0f ? 1 : 0;
-	check(near == 0 && env.firePositions().size() < inWood, "the burnt wood does not burn again: " + std::to_string(env.firePositions().size()) + " patches of "
+		nearby += (p - wood).sqlen2xz() < 3.0f * 3.0f ? 1 : 0;
+	check(nearby == 0 && env.firePositions().size() < inWood, "the burnt wood does not burn again: " + std::to_string(env.firePositions().size()) + " patches of "
 		+ std::to_string(inWood) + ", " + std::to_string(env.charredCount() - charredThen) + " more trees");
 	printf("WILDFIRE %s (%d failed)\n", failures ? "FAILED" : "PASSED", failures);
 }

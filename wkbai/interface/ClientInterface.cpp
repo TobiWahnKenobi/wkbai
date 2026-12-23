@@ -7456,7 +7456,7 @@ void ClientInterface::iter()
 				std::vector<std::pair<float, std::array<float, 7>>> list;
 				// standing fires near one another are one light (the ground's 16 m squares): a wildfire's
 				// or a burning town's dozens took every light, each a small pool, and the windows' too
-				struct Pool { Vector3 sum; float weight = 0, reach = 0, most = 0, rgb[3] = {}; int count = 0; };
+				struct Pool { Vector3 sum; float weight = 0, reach = 0, most = 0, rgb[3] = {}; int count = 0; Vector3 at; float strength = 0, held = 1; };
 				std::map<std::pair<int, int>, Pool> pools;
 				for (auto& [key, f] : fires) {
 					// at the fire's base (its particles rise), so that it lights the ground around it
@@ -7520,12 +7520,29 @@ void ClientInterface::iter()
 						hue[0] / peak * strength, hue[1] / peak * strength, hue[2] / peak * strength };
 					list.push_back({ (at - client->camera.position).sqlen3(), l });
 				}
-				for (const auto& [square, p] : pools) {
+				const float dark = g_environment.active ? 1.0f - g_environment.sun.daylight : 0.0f;
+				for (auto& [square, p] : pools) {
 					// (as bright as its brightest and a third of the others, twice at most; a little wider)
-					const Vector3 at = p.sum * (1.0f / p.weight);
-					const float strength = std::min(p.most + 0.33f * (p.weight - p.most), 2.0f * p.most) / p.weight;
-					const float wide = p.reach * std::min(1.0f + 0.08f * (p.count - 1), 1.5f);
-					list.push_back({ (at - client->camera.position).sqlen3(), { at.x, at.y, at.z, wide, p.rgb[0] * strength, p.rgb[1] * strength, p.rgb[2] * strength } });
+					p.at = p.sum * (1.0f / p.weight);
+					p.strength = std::min(p.most + 0.33f * (p.weight - p.most), 2.0f * p.most) * (1.0f + 0.5f * dark);
+					p.reach *= std::min(1.0f + 0.08f * (p.count - 1), 1.5f);
+				}
+				// Together no brighter anywhere than this: the shaders add the lights up and light the
+				// land by the sum's 2.2nd power (linear light), so that a burning wood's in one another's
+				// reach made the ground white at noon. By day the sun outshines them, at night they
+				// are the light there is
+				const float brightest = g_environment.active ? 0.8f + 4.2f * dark : 1.3f;
+				for (auto& [square, p] : pools) {
+					float sum = 0.0f;
+					for (const auto& [other, q] : pools) {
+						const float fade = std::max(1.0f - (q.at - p.at).len3() / q.reach, 0.0f);
+						sum += q.strength * fade * fade;
+					}
+					p.held = sum > brightest ? brightest / sum : 1.0f;
+				}
+				for (const auto& [square, p] : pools) {
+					const float strength = p.strength * p.held / p.weight;
+					list.push_back({ (p.at - client->camera.position).sqlen3(), { p.at.x, p.at.y, p.at.z, p.reach, p.rgb[0] * strength, p.rgb[1] * strength, p.rgb[2] * strength } });
 				}
 				// at night (wkbai's day and night), the buildings' windows and torches, after the fires
 				AddNightLights(client, client->camera.position, target, reach, list);
