@@ -2093,18 +2093,18 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	RayQuery<RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
 	rq.TraceRayInline(tlas, RAY_FLAG_NONE, 0x01, ray); // the models only, not the terrain
 )---" ALPHA_TEST_LOOP(rq) R"---(
-	bool any = rq.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
-	float t = any ? rq.CommittedRayT() : ray.TMax;
+	bool anyHit = rq.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
+	float t = anyHit ? rq.CommittedRayT() : ray.TMax;
 	RayDesc ray2 = ray;
 	ray2.TMax = t;
 	RayQuery<RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq2;
 	rq2.TraceRayInline(tlas2, RAY_FLAG_NONE, 0x01, ray2);
 )---" ALPHA_TEST_LOOP(rq2) R"---(
 	if (rq2.CommittedStatus() == COMMITTED_TRIANGLE_HIT) {
-		any = true;
+		anyHit = true;
 		t = rq2.CommittedRayT();
 	}
-	if (!any)
+	if (!anyHit)
 		return float4(0, 0, 0, 0);
 	float3 hit = ray.Origin + r * t;
 	// in sight now: the hit's depth against the pre-pass's where it is on the screen
