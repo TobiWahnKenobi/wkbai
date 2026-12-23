@@ -1153,22 +1153,42 @@ float3 FoamColour()
 	return float3(0.92, 0.95, 0.97);
 }
 
+// the falling water's strands at (along the edge, the fall's own time): broad curtains, strands and
+// a fine fizz, 0 to 1
+float Strands(float u, float T, int octaves)
+{
+	const float warp = (Noise(float2(u * 0.35 + 2.1, T * 0.7)) - 0.5) * 1.2;
+	float n = Fbm(float2(u * 0.6 + warp, T * 2.2), octaves) * 0.52 + Fbm(float2(u * 1.9 + warp * 2 + 7.1, T * 5.5), octaves) * 0.33 + Noise(float2(u * 5.0 + 3.3, T * 16.0)) * 0.15;
+	return saturate((n - 0.5) * 1.6 + 0.5);
+}
+
 float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 {
 	const float q = Params.y, t = Params.x;
 	const float u = input.A.x, v = input.A.y, fall = input.A.z, side = input.A.w;
 	const int octaves = q >= 5 ? 4 : q >= 4 ? 3 : 2;
-	// two layers of streaks scrolling down: slowly over the rim, fast lower down
-	float slow = Fbm(float2(u * 1.3, (v - t * 2.5) * 0.2), octaves);
-	float fast = Fbm(float2(u * 0.9 + 3.7, (v - t * 8.0) * 0.07), octaves);
+	// The strands laid out by the time the water has been falling at each point, from 3 units a second
+	// over the rim (so v = 3 T + g T^2 / 2), and carried down by the clock: everything in the sheet
+	// speeds up and draws out as it falls, as falling water does, and nothing in it shears. Two
+	// layers scrolled at a fixed speed each had slid over each other as a flat pale sheet (the user,
+	// 2026-12-22: "Waterfalls still need some love").
+	const float T = (sqrt(9.0 + 19.6 * max(v, 0)) - 3.0) / 9.8 - t;
+	const float strands = Strands(u, T, octaves);
+	const float slow = strands, fast = strands;
+	// (their relief: how the sheet's thickness changes across it, lit from the sun's side, the
+	// hollows between the strands darker)
+	const float uSide = dot(abs(input.B.wz), Sun.xz) >= 0 ? 0.22 : -0.22;
+	const float relief = q >= 4 ? Strands(u + uSide, T, octaves) - strands : 0;
 	// how far it has fallen: the water turns white within about 4 units of falling, whatever the
 	// fall's height, and whitest at the foot
 	// (white within about 2.5 units: a fall in the sun had stayed a grey-blue glassy sheet, the
 	// user's play test 7 of 17.9, 2026-11-29: "Why is this waterfall blue/grey in direct sunlight??")
 	const float aerated = saturate(max(fall * input.B.x / 2.5, (fall - 0.6) * 3.0));
-	float n = lerp(slow, fast, aerated);
+	const float n = strands;
 	// foam: little on the glassy rim, more as it falls, white at the foot
-	float foam = saturate((n - lerp(0.58, 0.12, aerated)) * 3.0) + saturate((fall - 0.7) * 5.0) * (0.5 + n);
+	// (white strands with clearer, darker water between them all the way down: from a third of the
+	// way it had been one even white)
+	float foam = saturate((n - lerp(0.58, 0.12, aerated)) * lerp(3.0, 1.8, aerated)) + saturate((fall - 0.85) * 5.0) * 0.35;
 	foam = saturate(foam * saturate(v - 5.0));
 	// thinning raggedly at the run's ends, fading in on the upper water
 	float alpha = lerp(0.45, 0.85, aerated) + foam * 0.3;
@@ -1196,7 +1216,7 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	alpha *= saturate((v - 0.3 + (overRim - 0.5) * 3.0) / lerp(2.5, 4.0, lying));
 	// from High the falling water tears into strands lower down
 	if (q >= 4)
-		alpha *= lerp(1, saturate(fast * 2.4 - 0.1), saturate(aerated * 1.4 - 0.25) * (q >= 5 ? 0.5 : 0.3));
+		alpha *= lerp(1, saturate(strands * 2.6 - 0.15), saturate(aerated * 1.4 - 0.25) * (q >= 5 ? 0.75 : 0.5));
 	// the weather's flow: little water left falls as a few thin strands; a flood falls white
 	const float flow = Tint.w;
 	if (flow < 1)
@@ -1231,6 +1251,8 @@ float4 PS_Fall(FALL_OUTPUT input) : SV_Target
 	// the foam: white in the white water's light, as the rapids'
 	float3 foamLit = FoamColour() * lerp(1, float3(0.9, 0.85, 0.72), Weather.y) * Light.rgb;
 	const float2 shade = WhiteWaterShade(input.World);
+	// (the strands' relief and thickness in the white: its mean stays the rapids' white)
+	foamLit *= lerp(1, clamp(0.8 + 0.34 * strands - relief * 1.5, 0.6, 1.1), saturate(aerated * 1.5));
 	float3 c = lerp(water, foamLit, foam) * shade.x;
 	if (Grid.w > 0) // (tests: WKB_FALLS_SHADE: the light seen past the terrain in red, the shade in green, the shadow map's light in blue)
 		return float4(TerrainSun(input.World), shade.x, MapSun(input.World), 1);
