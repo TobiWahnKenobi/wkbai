@@ -24,6 +24,7 @@
 #include "tags.h"
 #include "util/StriCompare.h"
 #include <nlohmann/json.hpp>
+#include "util/NetJson.h"
 #include <stb_image.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_STATIC
@@ -158,17 +159,17 @@ namespace {
 			error = "no map.json";
 			return false;
 		}
-		json j = json::parse(text, nullptr, false);
+		json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 		if (j.is_discarded() || !j.is_object()) {
 			error = "map.json is not JSON";
 			return false;
 		}
-		if (j.value("format", "") != "wkbai map") {
+		if (NetJson::Text(j, "format") != "wkbai map") {
 			error = "map.json: not a wkbai map (\"format\": \"wkbai map\")";
 			return false;
 		}
-		if (j.value("version", 1) > FORMAT_VERSION) {
-			error = "map.json is version " + std::to_string(j.value("version", 1)) + ", this build reads " + std::to_string(FORMAT_VERSION);
+		if (NetJson::Number(j, "version", 1, 0, INT32_MAX) > FORMAT_VERSION) {
+			error = "map.json is version " + std::to_string(NetJson::Number(j, "version", 1, 0, INT32_MAX)) + ", this build reads " + std::to_string(FORMAT_VERSION);
 			return false;
 		}
 		try {
@@ -311,8 +312,8 @@ namespace {
 		std::string text;
 		if (!ReadAll(folder / file, text))
 			return true;
-		json j = json::parse(text, nullptr, false);
-		if (j.is_discarded() || !j.is_object() || j.value("format", "") != "wkbai hand tiles") {
+		json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
+		if (j.is_discarded() || !j.is_object() || NetJson::Text(j, "format") != "wkbai hand tiles") {
 			warnings.push_back("tiles.hand.json is not a wkbai hand tiles file: left out");
 			return true;
 		}
@@ -444,7 +445,7 @@ namespace {
 		std::string text;
 		if (!ReadAll(folder / "water.json", text))
 			return true;
-		json j = json::parse(text, nullptr, false);
+		json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 		if (j.is_discarded() || !j.is_object()) {
 			warnings.push_back("water.json is not JSON: left out");
 			return true;
@@ -623,7 +624,7 @@ namespace {
 	Authoring ParseAuthoring(const std::string& text)
 	{
 		Authoring a;
-		json j = json::parse(text, nullptr, false);
+		json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 		if (j.is_discarded() || !j.is_object())
 			return a;
 		for (const json& p : j.value("players", json::array()))
@@ -2553,7 +2554,24 @@ bool IsFresh(const std::filesystem::path& folder)
 		&& fs::exists(folder / "build" / "map.bcm", ec) && fs::exists(folder / "build" / "level.txt", ec);
 }
 
+static Result CompileFolder(const std::filesystem::path& folder, bool force);
+
 Result Compile(const std::filesystem::path& folder, bool force)
+{
+	// (a map folder may be another computer's, in a host's mod: a value of another type in its JSON
+	// threw out of here, past every catch, and ended the game)
+	try {
+		return CompileFolder(folder, force);
+	}
+	catch (const nlohmann::json::exception& e) {
+		Result r;
+		r.error = std::string("the map's JSON has a value of the wrong type: ") + e.what();
+		printf("Map folder: %s: %s\n", PathToUtf8(folder).c_str(), r.error.c_str());
+		return r;
+	}
+}
+
+static Result CompileFolder(const std::filesystem::path& folder, bool force)
 {
 	Result r;
 	if (folder.empty() || !fs::is_directory(folder)) {
@@ -2642,7 +2660,7 @@ Result Compile(const std::filesystem::path& folder, bool force)
 		std::string ftext;
 		int fw = 0, fh = 0;
 		std::vector<uint16_t> fpx;
-		if (ReadAll(folder / "farland.json", ftext) && !(fj = json::parse(ftext, nullptr, false)).is_discarded() && fj.is_object()
+		if (ReadAll(folder / "farland.json", ftext) && !(fj = NetJson::Parse<json>(ftext, NetJson::MAX_FILE_DEPTH)).is_discarded() && fj.is_object()
 			&& ReadPng16(folder / "farland.png", fw, fh, fpx) && fw > 1 && fh > 1) {
 			StoredFarLand f;
 			f.x0 = fj.value("x0", 0.0f) + m.edge * 5.0f;
@@ -3132,7 +3150,7 @@ bool SetTides(const fs::path& folder, const nlohmann::json& plain)
 	std::string text;
 	if (!ReadAll(folder / "map.json", text))
 		return false;
-	json j = json::parse(text, nullptr, false);
+	json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !j.is_object())
 		return false;
 	if (!j.contains("environment") || !j["environment"].is_object())
@@ -3150,7 +3168,7 @@ std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string
 	std::string text;
 	if (folder.empty() || !ReadAll(folder / "map.json", text))
 		return {};
-	const json j = json::parse(text, nullptr, false);
+	const json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !j.is_object() || !j.contains("environment") || !j["environment"].is_object())
 		return {};
 	return EnvironmentBlock(j["environment"], mapPath);
@@ -3280,7 +3298,7 @@ bool SetLatitude(const fs::path& folder, float latitudeDeg)
 	std::string text;
 	if (!ReadAll(folder / "map.json", text))
 		return false;
-	json j = json::parse(text, nullptr, false);
+	json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !j.is_object())
 		return false;
 	if (!j.contains("environment") || !j["environment"].is_object())
@@ -3361,7 +3379,7 @@ bool SetClimate(const fs::path& folder, int cls)
 	std::string text;
 	if (!ReadAll(folder / "map.json", text))
 		return false;
-	json j = json::parse(text, nullptr, false);
+	json j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 	if (j.is_discarded() || !j.is_object())
 		return false;
 	if (!j.contains("environment") || !j["environment"].is_object())

@@ -477,7 +477,7 @@ void Server::loadSaveGame(const char * filename)
 		if (!obj)
 			continue;
 		// (a host's snapshot too, nested at most so deep: copies recurse)
-		const nlohmann::json j = NetJson::Parse(std::string_view(line).substr(space + 1), NetJson::MAX_SAVE_DEPTH);
+		const nlohmann::json j = NetJson::Parse(std::string_view(line).substr(space + 1), NetJson::MAX_FILE_DEPTH);
 		if (!j.is_object())
 			continue;
 		auto v3 = [](const nlohmann::json& a) { return a.is_array() && a.size() == 3 ? Vector3(a[0].get<float>(), a[1].get<float>(), a[2].get<float>()) : Vector3(); };

@@ -66,6 +66,8 @@
 #include "settings.h"
 #include "MovementController.h"
 #include "WaterDesign.h"
+#include "Mission.h"
+#include "interface/MapRegions.h"
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
@@ -19345,6 +19347,27 @@ void Test_HostileGuestJson()
 			check(!fromRelay.available(), std::string("the relay's '") + kind + "' " + text.substr(0, 60) + ": read without a crash");
 			client.serverLink = nullptr;
 		}
+	}
+	if (!only || !*only) {
+		// what a host sends its guests besides: its water design, its map regions (packets), its
+		// snapshot's mission; each threw past every catch, or ran out of stack, or must be refused
+		for (const std::string& text : { std::string(R"({"format":5})"), deep, R"({"format":"wkbai water","tiles":)" + deep + "}",
+				 std::string(R"({"format":"wkbai water","tiles":"x"})") }) {
+			WaterDesign design;
+			std::string error;
+			check(!design.fromText(text, error), "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
+		}
+		const std::string cell = "{\"cell\":" + std::to_string(MapRegions::CELL);
+		for (const std::string& rest : { std::string(R"(,"map":5,"hash":[],"width":"x"})"), std::string(R"(,"width":1,"height":1,"cells":[0],"regions":[5]})"),
+				 std::string(R"(,"width":65536,"height":65536,"cells":[],"regions":[{"name":"n"}]})"), R"(,"width":1,"height":1,"cells":[0],"regions":)" + deep + "}" }) {
+			MapRegions regions;
+			check(!regions.fromText(cell + rest), "a host's map regions " + rest.substr(0, 60) + ": refused");
+		}
+		{
+			MapRegions regions;
+			check(regions.fromText(cell + R"(,"map":"m","hash":"7","width":1,"height":1,"cells":[0],"regions":[{"name":"n"}]})"), "good map regions: read");
+		}
+		check(!Missions::ActivateSaveText(R"({"script":"","texts":)" + deep + "}") && !Missions::ActivateSaveText(R"({"script":5})"), "a snapshot's mission nested or of another type: refused");
 	}
 	printf(failures ? "HOSTILEJSON FAILED (%d)\n" : "HOSTILEJSON PASSED\n", failures);
 	fflush(stdout);

@@ -23,6 +23,7 @@
 #include "terrain.h"
 #include "file.h"
 #include "platform.h"
+#include "util/NetJson.h"
 #include <stb_image.h>
 
 #include <algorithm>
@@ -62,7 +63,7 @@ namespace {
 		std::string text;
 		if (!ReadAll(p, text))
 			return false;
-		j = json::parse(text, nullptr, false);
+		j = NetJson::Parse<json>(text, NetJson::MAX_FILE_DEPTH);
 		return !j.is_discarded();
 	}
 	double Ms(std::chrono::steady_clock::time_point t0)

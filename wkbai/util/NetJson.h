@@ -21,9 +21,9 @@ namespace NetJson {
 
 // (the game's own network JSON is a few levels deep)
 constexpr int MAX_DEPTH = 32;
-// (a save's, which a host sends as its snapshot: a Lua AI's state has 34 tables in each other at
+// (a file's a host sends: its map, its snapshot, a save; a Lua AI's state has 34 tables in each other at
 // most, LuaToJson, each 3 levels)
-constexpr int MAX_SAVE_DEPTH = 256;
+constexpr int MAX_FILE_DEPTH = 256;
 
 // nesting deeper than maxDepth (outside strings)
 inline bool TooDeep(std::string_view text, int maxDepth = MAX_DEPTH)
@@ -51,33 +51,38 @@ inline bool TooDeep(std::string_view text, int maxDepth = MAX_DEPTH)
 }
 
 // the JSON in text, or a discarded value (is_discarded()) for text that isn't JSON or is nested
-// deeper than maxDepth; never throws
-inline nlohmann::json Parse(std::string_view text, int maxDepth = MAX_DEPTH)
+// deeper than maxDepth; never throws. (Parse<nlohmann::ordered_json>: the keys kept in their order,
+// for a file that is written again; Text, Flag and Number read either)
+template<class J = nlohmann::json>
+inline J Parse(std::string_view text, int maxDepth = MAX_DEPTH)
 {
 	if (TooDeep(text, maxDepth))
-		return nlohmann::json(nlohmann::json::value_t::discarded);
-	return nlohmann::json::parse(text, nullptr, false);
+		return J(J::value_t::discarded);
+	return J::parse(text, nullptr, false);
 }
 
 // j[key] when j is an object and it is a string, else def
-inline std::string Text(const nlohmann::json& j, const char* key, const std::string& def = std::string())
+template<class J>
+inline std::string Text(const J& j, const char* key, const std::string& def = std::string())
 {
 	if (!j.is_object())
 		return def;
 	const auto it = j.find(key);
-	return it != j.end() && it->is_string() ? it->get<std::string>() : def;
+	return it != j.end() && it->is_string() ? it->template get<std::string>() : def;
 }
 
-inline bool Flag(const nlohmann::json& j, const char* key, bool def = false)
+template<class J>
+inline bool Flag(const J& j, const char* key, bool def = false)
 {
 	if (!j.is_object())
 		return def;
 	const auto it = j.find(key);
-	return it != j.end() && it->is_boolean() ? it->get<bool>() : def;
+	return it != j.end() && it->is_boolean() ? it->template get<bool>() : def;
 }
 
 // a whole number within lo..hi (one outside: the nearer end), else def
-inline int64_t Number(const nlohmann::json& j, const char* key, int64_t def, int64_t lo, int64_t hi)
+template<class J>
+inline int64_t Number(const J& j, const char* key, int64_t def, int64_t lo, int64_t hi)
 {
 	if (!j.is_object())
 		return def;
@@ -85,9 +90,9 @@ inline int64_t Number(const nlohmann::json& j, const char* key, int64_t def, int
 	if (it == j.end())
 		return def;
 	if (it->is_number_unsigned())
-		return it->get<uint64_t>() > (uint64_t)hi ? hi : std::max<int64_t>(lo, (int64_t)it->get<uint64_t>());
+		return it->template get<uint64_t>() > (uint64_t)hi ? hi : std::max<int64_t>(lo, (int64_t)it->template get<uint64_t>());
 	if (it->is_number_integer())
-		return std::clamp<int64_t>(it->get<int64_t>(), lo, hi);
+		return std::clamp<int64_t>(it->template get<int64_t>(), lo, hi);
 	return def;
 }
 

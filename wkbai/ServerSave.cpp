@@ -1209,7 +1209,7 @@ std::string AIController::stateText() const
 
 void AIController::loadState(const std::string& text)
 {
-	const nlohmann::json j = NetJson::Parse(text, NetJson::MAX_SAVE_DEPTH);
+	const nlohmann::json j = NetJson::Parse(text, NetJson::MAX_FILE_DEPTH);
 	if (!j.is_object())
 		return;
 	AIScalars(*this, [&j](const char* name, auto& v) {
