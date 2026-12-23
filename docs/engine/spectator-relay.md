@@ -171,7 +171,7 @@ another `"you"`, starts the spectators over.
 - **It never waits for it.** `lockstepLeadAllowed` is unlimited for it; the start does not wait
   for it (it is `ready` from the first); it has no fingerprint to compare; `lockstepWaitCheck`
   never names it. A relay that stalls or dies costs the players nothing. Its name is looked up on a
-  thread of its own (`RelayHost::Lookup`), and a connection left is let go in the background
+  thread of its own (`EnetGuestConnection::Lookup`, a guest's or spectator's too), and a connection left is let go in the background
   (`RelayHost::Leaving`, 1 s for the relay's word): both held the game's own thread, the lookup as
   long as a name server took and the leaving up to 1 s, at each new try.
 - **It takes nothing from it into a turn.** `lockstepHostNetwork` reads only the relay's
@@ -482,6 +482,9 @@ spectator didn't run could send it anything):
   spectators once a second at most; a spectator shows 300 of the relay's lines at once, then 100 a
   second (`LineRate`), and logs 200, then 20 a second; a map offered with a path past 1024 bytes
   or a hash past 64 is left out.
+- **Addresses** (`WithPort`, `LocalAddressKind`): the relay's port is 1235 also after a `:` with no
+  port or a wrong one (it was the game's 1234); a host whose relay's address only its computer or
+  its network reaches is told so once; `address/game/key` joined with Enter or Join is watched.
 - **The host's game waits for no relay** (`Test_HostileRelay`): one that refuses the game for now
   and falls silent, and a name that isn't found; no tick of the host takes 400 ms. The host's chat
   says a failure once, not again at each try (the log has them all).

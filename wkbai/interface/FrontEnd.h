@@ -51,7 +51,8 @@ struct FrontEnd {
 
 	// The multiplayer lobby: the guests connected to this host ({ id, name, the requests they
 	// sent since the last frame }), the chat, the host's lobby as text (for a guest) and the
-	// connection ("connecting", "connected", "lost")
+	// connection ("connecting", "connected", "lost", "notfound": the address isn't, "seats",
+	// "refused:<why>")
 	struct Guest {
 		int id;
 		std::string name;
@@ -65,6 +66,9 @@ struct FrontEnd {
 	};
 	static std::vector<SaveGameHuman> ReadSaveGameHumans(const std::string& path);
 	void setLobby(std::vector<Guest> guests, const std::vector<std::string>& chat, const std::string& state, const std::string& status);
+	// What this computer joins, for the guest's lobby: an address or a listed game's name; relay:
+	// a game watched through that spectator relay
+	void setJoining(const std::string& to, bool relay);
 	// A guest and the host's map (NetMaps.h): state "" (nothing to do), "ask" (the dialog: download
 	// or cancel), "downloading" (done of bytes), "failed" (error); the map's title
 	void setMapDownload(const std::string& state, const std::string& title, uint64_t bytes, uint64_t done, const std::string& error);

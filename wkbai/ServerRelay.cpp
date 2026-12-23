@@ -29,10 +29,8 @@
 #include <enet/enet.h>
 #include <nlohmann/json.hpp>
 #include <SDL3/SDL_timer.h>
-#include <atomic>
 #include <deque>
 #include <filesystem>
-#include <thread>
 
 const char* MatchmakingGameVersion(); // matchmaking/Matchmaking.cpp
 
@@ -98,13 +96,6 @@ struct RelayHost {
 	// the game's own key, its hashes signed with (made in relayHostStart)
 	std::string publicKey, secretKey;
 	std::unique_ptr<EnetGuestConnection> connection;
-	// the relay's name looked up, on a thread of its own: a name server that doesn't answer takes
-	// seconds, and the game (every player's) stood still that long, every 10 s
-	struct Lookup {
-		std::atomic<bool> done{ false };
-		std::string found; // "a.b.c.d:port", "" none (read once done)
-	};
-	std::shared_ptr<Lookup> lookup;
 	// connections left: the relay is told, and has 1 s to confirm, while the game goes on
 	struct Leaving {
 		std::unique_ptr<EnetGuestConnection> connection;
@@ -154,6 +145,7 @@ struct RelayHost {
 	// (screen: on the host's screen too, in its chat; the same line not twice in a row: a relay that
 	// stays away failed every 10 s, a line of the chat each time for the rest of the game)
 	std::string screenSaid;
+	bool localSaid = false; // (LocalAddressKind: once a game)
 	void status(const std::string& text, bool screen = false)
 	{
 		printf("RELAY host: %s\n", text.c_str());
@@ -166,14 +158,7 @@ struct RelayHost {
 
 	void connect()
 	{
-		lookup = std::make_shared<Lookup>();
-		std::thread([l = lookup, a = address]() {
-			uint32_t ip = 0;
-			uint16_t port = 0;
-			if (EnetRaw::resolve(a, Relay::DEFAULT_PORT, ip, port))
-				l->found = EnetRaw::addressText(ip, port);
-			l->done = true;
-		}).detach();
+		connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ address }, bind);
 		state = RH_CONNECTING;
 		connectingSince = Ticks();
 		status("connecting to the spectator relay " + address);
@@ -224,7 +209,6 @@ struct RelayHost {
 			oldLinks.push_back(std::move(link));
 		}
 		leave();
-		lookup.reset();
 		mapSender = NetMaps::Sender();
 		spectatorsSaid = 0;
 		if (state == RH_REFUSED)
@@ -243,6 +227,14 @@ struct RelayHost {
 		server.setRelayInfo([&](Server::RelayInfo& i) { i.game = game; i.registered = true; i.spectators = 0; });
 		status("the game is on the spectator relay " + address + " as \"" + game + "\" (" + std::to_string(delayMs / 1000) + " s late): watch it as "
 			+ address + "/" + game + "/" + Relay::HostKeyFingerprint(publicKey), true);
+		// (the address goes to the spectators as it is set here)
+		if (const int local = LocalAddressKind(address); local && !localSaid) {
+			localSaid = true;
+			const std::string note = address + (local == 1 ? " is the relay's address on this computer only" : " is an address in your own network")
+				+ ": spectators elsewhere can't watch with it (Options > Online)";
+			printf("RELAY host: %s\n", note.c_str());
+			server.tellClient(0, "Spectators: " + note);
+		}
 		NetLink* raw = connection->link();
 		if (server.modPolicy == Server::MODS_SEND)
 			SendRelayMods(raw);
@@ -285,20 +277,6 @@ struct RelayHost {
 		leavingTick();
 		if (state == RH_REFUSED)
 			return;
-		if (lookup) {
-			if (!lookup->done) {
-				if (now - connectingSince > 20000)
-					lost("the spectator relay's address " + address + " can't be looked up");
-				return;
-			}
-			const std::string found = std::move(lookup->found);
-			lookup.reset();
-			if (found.empty()) {
-				lost("the spectator relay's address " + address + " isn't found");
-				return;
-			}
-			connection = std::make_unique<EnetGuestConnection>(std::vector<std::string>{ found }, bind);
-		}
 		if (!connection) {
 			if ((int32_t)(now - retryAt) >= 0)
 				connect();
@@ -310,7 +288,8 @@ struct RelayHost {
 				state = RH_OPENED;
 			}
 			else {
-				lost(state == RH_REGISTERED ? "lost the spectator relay" : "the spectator relay " + address + " doesn't answer");
+				lost(state == RH_REGISTERED ? "lost the spectator relay" : connection->notFound() ? "the spectator relay's address " + address + " isn't found"
+					: "the spectator relay " + address + " doesn't answer");
 				return;
 			}
 		}
@@ -540,8 +519,7 @@ void Server::relayHostStart()
 		return;
 	}
 	// (a port of its own, the game's port + 1, unless the address has one)
-	if (address.find(':') == std::string::npos || (address.front() == '[' && address.find("]:") == std::string::npos))
-		address += ":" + std::to_string(Relay::DEFAULT_PORT);
+	address = WithPort(address, Relay::DEFAULT_PORT);
 	auto r = std::make_shared<RelayHost>(*this);
 	r->address = address;
 	r->key = g_settings.value("spectatorRelayKey", std::string());
