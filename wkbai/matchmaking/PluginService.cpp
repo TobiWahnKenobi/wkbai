@@ -131,6 +131,8 @@ struct PluginService : MatchmakingService {
 		const json j = NetJson::Parse(text ? text : "[]");
 		if (j.is_array())
 			for (const auto& item : j) {
+				if (!item.is_object())
+					continue;
 				GameListing l = GameListing::fromJson(item);
 				l.service = id();
 				l.id = NetJson::Text(item, "id");
