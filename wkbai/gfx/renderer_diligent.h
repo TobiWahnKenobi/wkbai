@@ -330,6 +330,12 @@ struct DiligentGfx : IRenderer
 	} shadows;
 };
 
+// The GPU device is gone (Direct3D 12: hung, reset or removed); says so once, with the reason and the
+// graphics memory in use. CloseIfGpuDeviceLost: then says why (a dialog outside test runs) and closes
+// wkbai: for a resource that could not be made, whose use would crash.
+bool GpuDeviceLost();
+void CloseIfGpuDeviceLost();
+
 // The cloud shadow mapping measured in the original: one texel of the 256×256 map covers
 // 4×4 world units, and the map scrolls by (4.06, 1.17) texels per second of game time.
 constexpr float CLOUD_UV_PER_UNIT = 1.0f / 1024.0f;

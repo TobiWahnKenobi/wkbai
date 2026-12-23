@@ -110,6 +110,8 @@ namespace FireFx {
 	// fires and forgets them
 	void Draw(IRenderer* gfx, const Camera& camera, float time);
 	void Clear();
+	// makes the shader and its pipeline now, not at the first fire (while the game loads)
+	void Prepare(IRenderer* gfx);
 
 	// tests: the renderer can draw the fire levels (else Level() is Original without Diligent)
 	extern bool s_forceAvailable;
