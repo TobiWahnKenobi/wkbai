@@ -59,9 +59,11 @@ How often the weather changes:
 - **Random** (at first): each weather lasts 10 to 35 % of a season, between 45 seconds and 10 minutes.
 - **Custom:** you set the shortest and the longest time between changes, **Min. (min)** and **Max. (min)**, 1 to 120 minutes each (at first 3 and 10). The shortest can't be longer than the longest. Custom also lets you choose which weathers may come at all (below).
 
+With a [climate](#climate) other than Classic, the climate sets the pace ([how fast the weather changes](../../../mechanics/climate.md#how-fast-the-weather-changes)) and this setting scales it: **Frequent** makes each spell 0.4 times as long, **Seldom** twice as long, **Normal** and **Random** keep the climate's own. **Custom** keeps its own minutes.
+
 ## Weather that may come
 
-With Custom only: a switch for each of the ten weathers (Clear, Cloudy, Rain, Heavy rain, Thunderstorm, Fog, Snow, Blizzard, Heatwave, Drought). The seasons still decide when each can come: snow only in winter, heatwaves only in summer, and so on. A season none of the chosen weathers can come in stays clear, and the tab says which.
+With Custom only: a switch for each of the ten weathers (Clear, Cloudy, Rain, Heavy rain, Thunderstorm, Fog, Snow, Blizzard, Heatwave, Drought). The climates' own weathers come under these: Showers under Rain, Sleet under Snow, a Gale under Thunderstorm. The seasons still decide when each can come: snow only in winter, heatwaves only in summer, and so on. A season none of the chosen weathers can come in stays clear, and the tab says which.
 
 ## Clouds
 
@@ -75,10 +77,10 @@ With Clouds set to By the cloud cover: how much of the sky is covered, 0 to 100 
 
 With the seasons on. The climate the seasons follow: their lengths, temperatures and weather ([the map's climate](../../../mechanics/climate.md)). A click takes the next choice.
 
-- **The map's** (at first): the climate the map names, or for an original map the one worked out from its latitude and tiles; a map of your own without a climate plays Classic.
+- **The map's** (at first): the climate the map names, or for an original map, or a map folder of wkbai's own without a climate, the one worked out from its latitude and tiles; any other map without a climate plays Classic.
 - **From the latitude and the map:** worked out from the latitude and the map's tiles, on any map.
 - **Classic (the game's own):** four even seasons and the weather described on this page.
-- **Temperate oceanic**, **Continental**, **Mediterranean**, **Steppe**, **Hot desert**, **River oasis (annual flood)**, **Monsoon (dry and wet)**, **Tropical rainforest**, **Subarctic:** that climate, on any map.
+- **Temperate oceanic**, **Continental**, **Mediterranean**, **Steppe**, **Hot desert**, **River oasis (annual flood)**, **Monsoon (dry and wet)**, **Tropical rainforest**, **Subarctic**, **Maritime subarctic:** that climate, on any map.
 
 ## Latitude
 

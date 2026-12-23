@@ -64,8 +64,9 @@ namespace NetMaps {
 	// the copy in use for a game path ("" none): a recording keeps the hash
 	std::string UsedHash(const std::string& gamePath);
 	// A recording's maps: the copies in use as it starts (netmaps.txt in its folder, "<hash>
-	// <game path>" a line each), used again by its replay when they are still here
-	void WriteInUse(const std::filesystem::path& recording);
+	// <game path>" a line each), used again by its replay when they are still here. False: not
+	// written (none in use is true)
+	bool WriteInUse(const std::filesystem::path& recording);
 	void UseRecorded(const std::filesystem::path& recording);
 
 	// the received files written to the cache, the hash checked; the folder, or empty (error says why)

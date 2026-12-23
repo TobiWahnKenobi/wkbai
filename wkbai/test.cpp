@@ -7,6 +7,7 @@
 #include "help/Help.h"
 #include "wkbre2.h"
 #include "platform.h"
+#include "interface/CampaignProfile.h"
 #include "Environment.h"
 
 #include <map>
@@ -68,6 +69,7 @@
 #include "FormationController.h"
 #include <set>
 #include "interface/QuickSkirmishMenu.h"
+#include "interface/QuickStartMenu.h"
 #include "util/DetMath.h"
 #include "AIUtil.h"
 #include "Naval.h"
@@ -4508,8 +4510,8 @@ void Test_AIvsAI()
 				printf("AITEST environment flood tiles %zu, flooded now %zu; burning buildings: %zu; on the ice: at most %d units, %d unit-seconds; harvests lost to fallow fields %d; wildfires %d (%d from missiles, %d from buildings, %d out of nowhere), %d patches (at most %d at once), %d buildings set alight, %d killed, %zu trees charred\n", st.floodTiles, st.floodedTiles,
 					burningAlias >= 0 ? server.aliases[burningAlias].size() : (size_t)0, st.onIceMost, st.onIceSeconds, st.fallowHarvests,
 					st.wildfires, st.fromMissiles, st.fromBuildings, st.spontaneous, st.fireCells, st.fireCellsMost, st.buildingsFired, st.fireDeaths, server.environment.charredCount());
-				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
-					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningGround, st.floodedBuildings, st.floodDamage);
+				printf("AITEST environment deaths: frozen %d, thirst %d, drowned %d; lightning: %d units, %d buildings, %d trees, %d ground; flooded building-seconds %d (%.2f of capacity)\n",
+					st.frozen, st.thirst, st.drowned, st.lightningUnits, st.lightningBuildings, st.lightningTrees, st.lightningGround, st.floodedBuildings, st.floodDamage);
 				// the peasants' lodging (PeasantLodging): who is in, and each player's farmers counted
 				// while in, their "Number of Farmers" and crafts bonus
 				{
@@ -7840,6 +7842,11 @@ void Test_MoonPhases()
 			full.skyLightScale, none.skyLightScale, noon.skyLightScale, full.ambient[1], none.ambient[1]);
 		check(full.skyLightScale > 0.88f && full.skyLightScale < 0.96f && none.skyLightScale < 0.4f && std::fabs(noon.skyLightScale - 1.0f) < 0.01f
 			&& none.ambient[1] < 0.6f * full.ambient[1], what);
+		// and the terrain's direct light (SunState::directLight): a full moon's as the day's, a
+		// moonless night's none, the noon's whole
+		snprintf(what, sizeof(what), "direct light at midnight: full moon %.2f, new moon %.2f, noon %.2f",
+			full.directLight, none.directLight, noon.directLight);
+		check(full.directLight > 0.95f && none.directLight < 0.01f && noon.directLight > 0.99f, what);
 	}
 	// the natural month: on by 1/29.53 a game day, from moonStart
 	{
@@ -9006,6 +9013,18 @@ void Test_LodgingFire()
 	const int inside = lg.lodgedCount();
 	printf("UNITTEST night: %d shelters, %d inside, %zu lodgers\n", (int)shelters.size(), inside, lg.count());
 	check(!shelters.empty() && inside >= 3, "the peasants asleep inside (" + std::to_string(inside) + ")");
+	// the clients' indicator (NETCLIMSG_SHELTERED): every sleeper counted at an own shelter
+	{
+		int counted = 0;
+		bool atShelters = true;
+		for (const auto& [id, n] : lg.sheltered()) {
+			counted += n;
+			ServerGameObject* b = server.findObject(id);
+			atShelters = atShelters && b && b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+		}
+		printf("UNITTEST indicator: %d sleepers at %zu shelters, why %d\n", counted, lg.sheltered().size(), (int)lg.why());
+		check(counted == inside && atShelters && (lg.why() & 1), "the indicator's sleepers (" + std::to_string(counted) + " of " + std::to_string(inside) + ")");
+	}
 	// lightning on every shelter of the player's
 	for (auto& r : shelters)
 		if (ServerGameObject* b = r.get()) {
@@ -13638,6 +13657,8 @@ static uint64_t MapPlayHash(const std::string& level, int steps, uint64_t& terra
 
 // the test LaunchTest started (a test that runs itself again in child processes names it)
 static size_t g_launchedTest = 0;
+// what the program returns after a test: a test that failed sets 1
+int g_testExitCode = 0;
 
 // Every original map imported into a map folder and played headless gives the same game hash as
 // the original: per map (its first level in Save_Games, "mapFolderTest": { "from": n, "count": n,
@@ -14457,10 +14478,13 @@ void Test_RiverCurrents()
 			const std::string orderName = order ? gs.orders.getString(order->blueprint->bpid) : std::string("none");
 			snprintf(what, sizeof(what), "%s (kind %d) in the flood (drag %.1f m/s): health %.1f%%, moved %.2f m, carried %d s; walking on its own %d, order %s", name, hardy, c.drag,
 				health * 100.0f, moved, carried, alive(u) ? (int)(u->movementController.isMoving() || u->movement.isMoving()) : -1, orderName.c_str());
+			// (at most 70% and 97% left: in a stronger current, carried out a second sooner, they end
+			// on those exactly; the open sea no longer rises, 2026-12-03, and the flood picked here
+			// lies in faster water)
 			if (hardy == ServerEnvironment::WATER_MACHINE)
-				check(health < 0.7f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
+				check(health <= 0.701f && health > 0.0f && carried >= 1 && moved > 0.2f && moved < c.drag * 3.0f * 0.6f, std::string("a war machine sinks, dragged a little: ") + what);
 			else if (hardy == ServerEnvironment::WATER_HUGE)
-				check(alive(u) && health < 0.97f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
+				check(alive(u) && health <= 0.971f && carried >= 1 && moved > 0.5f * c.drag, std::string("a huge creature drifts, hurt: ") + what);
 			else
 				// (not carried, not hurt; moved only by an order of its own: another copy of the game's
 				// data has an enemy in its sight there, and it goes for it)
@@ -16369,6 +16393,84 @@ void Test_Lockstep()
 			started && !server.replay->fingerprintDiffs.empty() ? ", " : "", started && !server.replay->fingerprintDiffs.empty() ? server.replay->fingerprintDiffs[0].c_str() : "");
 		check("another map reported", mapOnly);
 	}
+	// a disk that fails: a recording that can't write a side file isn't started, and one whose
+	// events can't be written ends at its last whole events, which still replay
+	{
+		const std::filesystem::path bad = folder.parent_path() / "wkbai recording fails";
+		std::error_code ec;
+		std::filesystem::remove_all(bad, ec);
+		Server server;
+		server.loadSaveGame(PathToUtf8(setupSave).c_str());
+		server.applyAiSettingsText(aiText);
+		server.timeManager.stepMs = 20;
+		server.timeManager.unpause();
+		// (a folder where ai.txt goes: it can't be written, not even in place)
+		std::filesystem::create_directories(bad / "ai.txt" / "in the way", ec);
+		check("no recording when a side file can't be written", !server.startRecording(bad, std::string()) && !server.recording);
+		check("the folder that was there kept", std::filesystem::exists(bad / "ai.txt" / "in the way", ec));
+		std::filesystem::remove_all(bad, ec);
+		check("the second recording started", server.startRecording(bad, std::string()));
+		auto play = [&](int count) {
+			for (int i = 0; i < count; i++) {
+				server.timeManager.pendingMs = server.timeManager.stepMs;
+				if (server.timeManager.step())
+					server.simulate();
+			}
+		};
+		play(600);
+		const uintmax_t whole = server.recording ? server.recording->wholeSize : 0;
+		if (server.recording) {
+			// half an event on the disk, then every write fails (a file open for reading only)
+			fputc('H', server.recording->file);
+			fclose(server.recording->file);
+			server.recording->file = _wfopen((bad / "events.bin").wstring().c_str(), L"rb");
+		}
+		play(300);
+		const uintmax_t left = std::filesystem::file_size(bad / "events.bin", ec);
+		printf("LOCKSTEP a failed write: the recording %s, %llu bytes left of %llu whole\n", server.recording ? "GOES ON" : "ended",
+			(unsigned long long)left, (unsigned long long)whole);
+		check("a failed write ends the recording at its whole events", !server.recording && whole > 0 && left == whole);
+		Server again;
+		again.loadSaveGame(PathToUtf8(bad / "start.sav").c_str());
+		const bool started = again.startReplay(bad);
+		while (started && again.replayEvent()) {}
+		printf("LOCKSTEP the cut recording: %u steps, %u hashes checked\n", started ? again.replay->steps : 0, started ? again.replay->hashesChecked : 0);
+		check("the cut recording replays the same", started && again.replay->steps >= 490 && again.replay->hashesChecked > 0
+			&& again.replay->desyncStep == UINT32_MAX);
+		std::filesystem::remove_all(bad, ec);
+	}
+	// a guest's recording keeps the host's Lua AI, which the game plays, not its own of that name,
+	// and a replay plays the recording's
+	{
+		const std::filesystem::path rec = folder.parent_path() / "wkbai guest script";
+		const std::filesystem::path own = g_userPath / "saved" / "LuaAI" / "WkbaiGuestTest.lua";
+		std::error_code ec;
+		std::filesystem::create_directories(own.parent_path(), ec);
+		std::ofstream(own, std::ios::binary) << "-- the guest's own";
+		std::string code;
+		{
+			Server guest;
+			guest.loadSaveGame(PathToUtf8(setupSave).c_str());
+			check("without a lockstep game its own script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the guest's own");
+			nlohmann::json begin;
+			begin["you"] = 1;
+			begin["luaScripts"] = { { "wkbaiguesttest", "-- the host's" } };
+			guest.lockstepGuestClients(begin, nullptr);
+			guest.lockstepGuestBegin(begin);
+			guest.aiScripts[1] = "WkbaiGuestTest";
+			check("a guest plays the host's script", guest.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+			check("a script the host has not: none", !guest.luaAICode("Advanced", code));
+			check("the guest's recording started", guest.startRecording(rec, std::string()));
+			guest.stopRecording();
+		}
+		std::filesystem::remove(own, ec);
+		{
+			Server again;
+			again.loadSaveGame(PathToUtf8(rec / "start.sav").c_str());
+			check("its replay plays the host's script", again.startReplay(rec) && again.luaAICode("WkbaiGuestTest", code) && code == "-- the host's");
+		}
+		std::filesystem::remove_all(rec, ec);
+	}
 	printf(ok ? "LOCKSTEP all ok\n" : "LOCKSTEP FAILED\n");
 	fflush(stdout);
 }
@@ -16884,7 +16986,478 @@ void Test_HostJson()
 	check("slots nested 100000 deep", !read(("{\"level\":\"x\",\"slots\":" + std::string(100000, '[') + std::string(100000, ']') + "}").c_str()));
 	check("client and colour in range", read("{\"level\":\"x\",\"slots\":[{\"client\":2000000000,\"colour\":999},{\"client\":-3,\"colour\":-1}]}")
 		&& slots.size() == 2 && slots[0].client == 0 && slots[0].colour == 255 && slots[1].client == 0 && slots[1].colour == 0);
+	// a changed guest's name and chat line of invalid UTF-8 (0xff, a cut sequence, an overlong form, a
+	// surrogate): made valid as they come, so the start's JSON (lockstepClientsJson, setupJson) and the
+	// chat's dump don't throw (nlohmann type_error 316 ended the host's game)
+	check("validUtf8", NetPacketWriter::validUtf8("ab\xff" "c\xe2\x82") == "ab?c??" && NetPacketWriter::validUtf8("\xc0\xaf" "x") == "??x"
+		&& NetPacketWriter::validUtf8("\xed\xa0\x80") == "???" && NetPacketWriter::validUtf8("\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80") == "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80");
+	{
+		LoadBCP("data.bcp");
+		Server server;
+		NetNullLink own, guest;
+		server.addClient(&own);
+		server.addClient(&guest);
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		auto send = [&](int client, uint8_t type, const std::string& text) {
+			std::string packet(1, (char)type);
+			packet += text;
+			packet.push_back('\0');
+			server.handlePacket(client, packet);
+		};
+		// (the name as CleanClientName keeps it: a guest's hello waits for its mods and build first,
+		// which this guest doesn't answer; the host's own goes straight to it)
+		send(0, NETSRVMSG_LOBBY_HELLO, "Bad\xff" "Name\xe2\x82");
+		const std::string name = server.clientInfos.empty() ? std::string() : server.clientInfos[0].name;
+		send(1, NETSRVMSG_TEST, "hello \xff\xfe there \xc0\xaf");
+		send(1, NETSRVMSG_LOBBY_REQUEST, "slot 2 \xff");
+		bool dumped = true;
+		try {
+			nlohmann::json j;
+			j["name"] = name;
+			j["chat"] = server.chatMessages;
+			if (server.clientInfos.size() > 1)
+				j["requests"] = server.clientInfos[1].lobbyRequests;
+			j.dump();
+			QuickSkirmishMenu menu;
+			std::vector<QuickSkirmishMenu::Slot> slots(1);
+			slots[0].name = name;
+			menu.setSlots(slots);
+			menu.setupJson("x", 1);
+		}
+		catch (const std::exception& e) {
+			printf("HOSTJSON dump threw: %s\n", e.what());
+			dumped = false;
+		}
+		printf("HOSTJSON guest's name \"%s\", %zu chat lines\n", name.c_str(), server.chatMessages.size());
+		check("a guest's invalid UTF-8 name and chat dump as JSON", dumped && name == "Bad?Name??");
+	}
 	printf("HOSTJSON all %d\n", (int)all);
+	fflush(stdout);
+}
+// COULD_REACH's flood fill (CouldReachTiles, a grid of stamps) against the hash set it had before,
+// on maps with buildings, walls and water: random starts and ends, and starts on and off the edge.
+// Prints "COULDREACH same 1" and how long each took.
+void Test_CouldReach()
+{
+	LoadBCP("data.bcp");
+	auto before = [](const GameObjBlueprint* type, int sx, int sz, int ex, int ez) {
+		constexpr int CLOSE = 4, LIMIT = 40000;
+		std::unordered_set<int64_t> seen;
+		std::vector<std::pair<int, int>> open = { { sx, sz } };
+		seen.insert(((int64_t)sx << 32) | (uint32_t)sz);
+		while (!open.empty()) {
+			const auto [x, z] = open.back();
+			open.pop_back();
+			if (std::abs(x - ex) <= CLOSE && std::abs(z - ez) <= CLOSE)
+				return true;
+			if ((int)seen.size() > LIMIT)
+				return true;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					const int nx = x + dx, nz = z + dz;
+					if ((dx == 0 && dz == 0) || !seen.insert(((int64_t)nx << 32) | (uint32_t)nz).second)
+						continue;
+					if (!MovementController::isTileBlocked(type, nx, nz))
+						open.push_back({ nx, nz });
+				}
+		}
+		return false;
+	};
+	bool allSame = true;
+	int total = 0, reached = 0;
+	double msBefore = 0, msNow = 0;
+	for (const char* level : { "Save_Games\\2 Player 4 Peaks.lvl", "Save_Games\\8 Player Continent.lvl", "Save_Games\\CH2_Angland.lvl", "Save_Games\\6 Player Great River.lvl" }) {
+		Server server;
+		server.loadSaveGame(level);
+		const GameObjBlueprint* type = server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Peasant");
+		if (!type || !server.terrain) {
+			printf("COULDREACH %s: no Peasant or terrain\n", level);
+			allSame = false;
+			continue;
+		}
+		const auto [w, h] = server.terrain->getNumPlayableTiles();
+		uint32_t rnd = 12345;
+		auto next = [&](int n) { rnd = rnd * 1664525u + 1013904223u; return (int)((rnd >> 8) % (uint32_t)n); };
+		std::vector<std::array<int, 4>> queries;
+		for (int i = 0; i < 300; i++)
+			queries.push_back({ next(w), next(h), next(w), next(h) });
+		// on the edge, the ring around the map, further off it, and an end off the map
+		for (int i = 0; i < 20; i++) {
+			queries.push_back({ -1, next(h), next(w), next(h) });
+			queries.push_back({ w, next(h), next(w), next(h) });
+			queries.push_back({ next(w), -1, next(w), next(h) });
+			queries.push_back({ 0, next(h), next(w), next(h) });
+			queries.push_back({ -2 - next(5), next(h), next(w), next(h) });
+			queries.push_back({ next(w), next(h), w + 2, next(h) });
+			queries.push_back({ -3, 2, -1, 1 });
+		}
+		int same = 0, yes = 0;
+		std::vector<char> was;
+		auto t0 = std::chrono::steady_clock::now();
+		for (const auto& q : queries)
+			was.push_back(before(type, q[0], q[1], q[2], q[3]));
+		auto t1 = std::chrono::steady_clock::now();
+		for (size_t i = 0; i < queries.size(); i++) {
+			const auto& q = queries[i];
+			const bool now = CouldReachTiles(type, q[0], q[1], q[2], q[3]);
+			if (now == (bool)was[i])
+				same++;
+			else if (allSame) {
+				printf("COULDREACH %s: (%d,%d) to (%d,%d) was %d, now %d\n", level, q[0], q[1], q[2], q[3], was[i], now);
+				allSame = false;
+			}
+			yes += now;
+		}
+		auto t2 = std::chrono::steady_clock::now();
+		const double b = std::chrono::duration<double, std::milli>(t1 - t0).count(), n = std::chrono::duration<double, std::milli>(t2 - t1).count();
+		printf("COULDREACH %s (%dx%d): %d of %zu the same, %d reached; %.1f ms before, %.1f ms now\n", level, w, h, same, queries.size(), yes, b, n);
+		allSame = allSame && same == (int)queries.size();
+		total += (int)queries.size();
+		reached += yes;
+		msBefore += b;
+		msNow += n;
+	}
+	printf("COULDREACH %d queries, %d reached and %d not (both answers tried), %.0f ms before, %.0f ms now\n", total, reached, total - reached, msBefore, msNow);
+	printf("COULDREACH same %d\n", allSame && reached > 0 && reached < total ? 1 : 0);
+	fflush(stdout);
+}
+
+
+// A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
+// skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
+// its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
+// and this process's memory; at the end "LONGGAME done".
+void Test_LongGame()
+{
+	LoadBCP("data.bcp");
+	const std::string map = getenv("WKB_LONG_MAP") ? getenv("WKB_LONG_MAP") : "4 Player Fields Of Blood.lvl";
+	const int minutes = getenv("WKB_LONG_MINUTES") ? atoi(getenv("WKB_LONG_MINUTES")) : 120;
+	const uint32_t seed = getenv("WKB_LONG_SEED") ? (uint32_t)atoi(getenv("WKB_LONG_SEED")) : 7u;
+	Server server;
+	server.loadSaveGame(("Save_Games\\" + map).c_str());
+	g_settings["simSeed"] = seed;
+	int places = 0;
+	for (const auto& [type, children] : server.getLevel()->children)
+		for (CommonGameObject* c : children)
+			places += c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name == "Human Player";
+	const int players = std::min(places, getenv("WKB_LONG_PLAYERS") ? atoi(getenv("WKB_LONG_PLAYERS")) : 4);
+	QuickSkirmishMenu skirmish;
+	skirmish.changeSettingsForLevel(map);
+	std::vector<QuickSkirmishMenu::Slot> slots(places);
+	const char* generals[4] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker", "Kolvas The Great Kingmaker", "Belisar The Hammer Kingmaker" };
+	for (int i = 0; i < places; i++) {
+		slots[i].type = i < players ? QuickSkirmishMenu::Slot::AI : QuickSkirmishMenu::Slot::EMPTY;
+		slots[i].general = generals[i % 4];
+	}
+	skirmish.setSlots(slots);
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	skirmish.applySettings(server);
+	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
+	fflush(stdout);
+	g_simProfileQuiet = true;
+	const int window = 5 * 60 * 50;
+	std::vector<double> ms;
+	ms.reserve(window);
+	SimProfileTotals before = GetSimProfileTotals();
+	const auto started = std::chrono::steady_clock::now();
+	// WKB_LONG_SPIKE_MS (200): a step that long printed with where its time went (the sampler's
+	// samples of that step: Windows), the first WKB_LONG_SPIKES (40)
+	const double spikeMs = getenv("WKB_LONG_SPIKE_MS") ? atof(getenv("WKB_LONG_SPIKE_MS")) : 200.0;
+	int spikesLeft = getenv("WKB_LONG_SPIKES") ? atoi(getenv("WKB_LONG_SPIKES")) : 40;
+	if (spikesLeft > 0)
+		SamplerStart(true);
+	for (int step = 1; step <= minutes * 60 * 50; step++) {
+		const SimProfileTotals s0 = spikesLeft > 0 ? GetSimProfileTotals() : SimProfileTotals();
+		SamplerTag((unsigned)step);
+		const auto t0 = std::chrono::steady_clock::now();
+		server.timeManager.pendingMs = server.timeManager.stepMs;
+		if (server.timeManager.step())
+			server.simulate();
+		ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+		SamplerTag(0);
+		if (spikesLeft > 0 && ms.back() >= spikeMs) {
+			spikesLeft--;
+			const SimProfileTotals s1 = GetSimProfileTotals();
+			SamplerHalt();
+			printf("LONGGAME SPIKE at %.1f min (step %d): %.0f ms | seq %.0f tree %.0f ai %.0f orders %.0f move %.0f sight %.0f | %s\n",
+				step / 3000.0, step, ms.back(), s1.sequences - s0.sequences, s1.tree - s0.tree, s1.ai - s0.ai, s1.orders - s0.orders,
+				s1.movement - s0.movement, s1.sight - s0.sight, SamplerSummary((unsigned)step, 25).c_str());
+			fflush(stdout);
+			if (spikesLeft > 0)
+				SamplerStart(true);
+		}
+		if (step % window)
+			continue;
+		const SimProfileTotals now = GetSimProfileTotals();
+		const double n = (double)ms.size();
+		double sum = 0;
+		for (double m : ms)
+			sum += m;
+		std::vector<double> sorted = ms;
+		std::sort(sorted.begin(), sorted.end());
+		size_t objects = 0, characters = 0, buildings = 0;
+		for (CommonGameObject* o : server.idArray)
+			if (o && !((ServerGameObject*)o)->deleted) {
+				objects++;
+				characters += o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER;
+				buildings += o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING;
+			}
+		printf("LONGGAME %3d min: ms per step avg %.2f p95 %.2f max %.1f | seq %.2f tree %.2f ai %.2f orders %.2f move %.2f sight %.2f"
+			" | objects %zu (characters %zu, buildings %zu), ids %zu, pending %zu | memory %.0f MB | hash %016llx\n",
+			step / 3000, sum / n, sorted[(size_t)(n * 0.95)], sorted.back(),
+			(now.sequences - before.sequences) / n, (now.tree - before.tree) / n, (now.ai - before.ai) / n,
+			(now.orders - before.orders) / n, (now.movement - before.movement) / n, (now.sight - before.sight) / n,
+			objects, characters, buildings, server.idArray.size(), server.pendingCommands.size(), ProcessMemoryBytes() / 1048576.0, (unsigned long long)server.stateHash());
+		fflush(stdout);
+		before = now;
+		ms.clear();
+	}
+	SamplerHalt();
+	g_simProfileQuiet = false;
+	printf("LONGGAME done in %.0f s wall\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count());
+	fflush(stdout);
+}
+
+// Saving over a save (ServerSave.cpp's writeFile): written beside it and put in its place once
+// whole, so a game stopped half way through a save keeps the older one. "SAVEATOMIC <check> <0|1>"
+// and "SAVEATOMIC all <0|1>"
+void Test_SaveAtomic()
+{
+	LoadBCP("data.bcp");
+	bool ok = true;
+	auto check = [&](const char* what, bool good) {
+		printf("SAVEATOMIC %s %d\n", what, (int)good);
+		ok &= good;
+	};
+	const std::filesystem::path folder = g_userPath / "saved" / "Save_Games" / "wkbai atomic";
+	std::error_code ec;
+	std::filesystem::remove_all(folder, ec);
+	std::filesystem::create_directories(folder, ec);
+	const std::filesystem::path save = folder / "atomic.sav";
+	auto readAll = [](const std::filesystem::path& p) {
+		std::ifstream in(p, std::ios::binary);
+		return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	};
+	auto leftovers = [&]() {
+		int n = 0;
+		for (const auto& e : std::filesystem::directory_iterator(folder, ec))
+			if (e.path().extension() == ".tmp")
+				n++;
+		return n;
+	};
+	Server a;
+	MinistryGame(a, true, 31);
+	a.timeManager.stepMs = 20;
+	a.timeManager.unpause();
+	auto play = [&](int steps) {
+		for (int i = 0; i < steps; i++) {
+			a.timeManager.pendingMs = a.timeManager.stepMs;
+			if (a.timeManager.step())
+				a.simulate();
+		}
+	};
+	play(200);
+	check("the first save", a.saveGame(PathToUtf8(save).c_str()));
+	const std::string first = readAll(save);
+	play(200);
+	const auto t0 = std::chrono::steady_clock::now();
+	const bool second = a.saveGame(PathToUtf8(save).c_str());
+	printf("SAVEATOMIC the second save took %.1f ms (on the disk itself)\n",
+		std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+	const uint64_t hash = a.stateHash();
+	const std::string again = readAll(save);
+	check("a second save over it", second && !again.empty() && again != first);
+	check("nothing left beside it", leftovers() == 0);
+	{
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame(PathToUtf8(save).c_str());
+		check("the second save loads as the game was", b.stateHash() == hash);
+	}
+	Server::instance = &a; // (b took its place as the server)
+	// a save that can't be put in place (the older one read-only): refused, the older one as it was
+	std::filesystem::permissions(save, std::filesystem::perms::owner_write | std::filesystem::perms::group_write | std::filesystem::perms::others_write,
+		std::filesystem::perm_options::remove, ec);
+	play(100);
+	const bool third = a.saveGame(PathToUtf8(save).c_str());
+	check("a save over a read-only one refused, the older one kept", !third && readAll(save) == again && leftovers() == 0);
+	std::filesystem::permissions(save, std::filesystem::perms::owner_write, std::filesystem::perm_options::add, ec);
+	// a folder where the save would go: refused, nothing left
+	const std::filesystem::path dirSave = folder / "a folder.sav";
+	std::filesystem::create_directories(dirSave, ec);
+	check("a save onto a folder refused", !a.saveGame(PathToUtf8(dirSave).c_str()) && std::filesystem::is_directory(dirSave) && leftovers() == 0);
+	// the original's format: its line breaks as its text files have them (Windows: CR LF, none alone)
+	{
+		std::string memory, memoryOriginal;
+		const bool inMemory = a.saveGameToMemory(memory);
+		const std::filesystem::path same = folder / "same.sav";
+		const bool onDisk = a.saveGame(PathToUtf8(same).c_str());
+		check("a save in memory (a lockstep join's) the same as on the disk, nothing written",
+			inMemory && onDisk && !memory.empty() && memory == readAll(same) && leftovers() == 0);
+		a.saveOriginalFormat = true;
+		const std::filesystem::path orig = folder / "original.sav";
+		const bool saved = a.saveGame(PathToUtf8(orig).c_str());
+		a.saveGameToMemory(memoryOriginal);
+		a.saveOriginalFormat = false;
+		check("a save in memory wkbai's file whatever the format setting (the original's has side files)", memoryOriginal == memory);
+		const std::string text = readAll(orig);
+		size_t lf = 0, crlf = 0;
+		for (size_t i = 0; i < text.size(); i++)
+			if (text[i] == '\n') {
+				lf++;
+				if (i > 0 && text[i - 1] == '\r')
+					crlf++;
+			}
+#ifdef _WIN32
+		const bool breaks = lf > 0 && crlf == lf;
+#else
+		const bool breaks = lf > 0;
+#endif
+		check("the original's format with its line breaks", saved && breaks && leftovers() == 0);
+	}
+	// a game that stopped half way through a save: its temporary file, once a minute old, removed
+	// (RemoveStaleTemporaries); a fresh one (another game saving now) and other .tmp files kept
+	{
+		auto make = [&](const char* name, bool old) {
+			const std::filesystem::path p = folder / name;
+			std::ofstream(p, std::ios::binary) << "x";
+			if (old)
+				std::filesystem::last_write_time(p, std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5), ec);
+			return p;
+		};
+		const auto stale = make("atomic.sav.4242.7.tmp", true);
+		const auto fresh = make("atomic.sav.4242.8.tmp", false);
+		const auto notOurs1 = make("notes.tmp", true);
+		const auto notOurs2 = make("notes.7.tmp", true);
+		const int removed = RemoveStaleTemporaries(folder);
+		check("a stopped save's temporary file removed, the others kept", removed == 1 && !std::filesystem::exists(stale)
+			&& std::filesystem::exists(fresh) && std::filesystem::exists(notOurs1) && std::filesystem::exists(notOurs2));
+		std::filesystem::remove(fresh, ec);
+		std::filesystem::remove(notOurs1, ec);
+		std::filesystem::remove(notOurs2, ec);
+	}
+	// a campaign's progress (CampaignProfile::save, WriteFileWhole): saved over, read back as saved
+	{
+		CampaignProfile p;
+		p.name = "wkbai atomic test";
+		p.conquered = { "Angland" };
+		p.seed = 12345;
+		bool saved = p.save();
+		p.conquered.push_back("Bretony");
+		p.seed = 777;
+		saved = saved && p.save();
+		CampaignProfile back;
+		const bool loaded = CampaignProfile::load(p.name, back);
+		check("a campaign saved over and read back", saved && loaded && back.seed == 777 && back.conquered.size() == 2);
+		CampaignProfile::remove(p.name);
+	}
+	// a map's water design: saved over with the older one whole until then, one that can't be
+	// written said so
+	{
+		const std::filesystem::path water = folder / "atomic.water", blocked = folder / "blocked.water";
+		WaterDesign design;
+		const bool saved = design.save(water) && design.save(water);
+		std::ifstream in(water, std::ios::binary);
+		const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+		std::filesystem::create_directories(blocked / "in", ec);
+		const bool refused = !design.save(blocked);
+		check("a water design saved over whole, one that can't be written refused", saved && refused && text == design.toText() + '\n' && leftovers() == 0);
+		std::filesystem::remove(water, ec);
+		std::filesystem::remove(blocked / "in", ec);
+		std::filesystem::remove(blocked, ec);
+	}
+	printf("SAVEATOMIC all %d\n", (int)ok);
+}
+
+// The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
+// AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
+// the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
+// send refused by name. "GSFILES <check> <0|1>" and "GSFILES all <0|1>"
+void Test_GameSetFiles()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("GSFILES %s %d\n", what, (int)ok);
+		all = all && ok;
+	};
+	std::vector<std::pair<std::string, std::string>> files;
+	{
+		Server server;
+		server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+		size_t largest = 0, total = 0;
+		std::string largestName;
+		for (const auto& [name, text] : server.gameSet->aiGeneralFiles) {
+			files.emplace_back(name, text);
+			total += text.size();
+			if (text.size() > largest) { largest = text.size(); largestName = name; }
+		}
+		printf("GSFILES the game set read %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		// the folder, as the lobby sends it before a game (QuickStartMenu::sendGameSetFiles)
+		if (files.empty())
+			if (std::unique_ptr<std::vector<std::string>> names(ListFiles("Warrior Kings Game Set\\AI Generals")); names)
+				for (const std::string& n : *names)
+					if (n.size() > 4 && StrCICompare(std::string_view(n).substr(n.size() - 4), ".gsf") == 0) {
+						char* data = nullptr;
+						int size = 0;
+						LoadFile(("Warrior Kings Game Set\\AI Generals\\" + n).c_str(), &data, &size, 1);
+						files.emplace_back(n, std::string(data, size));
+						free(data);
+						total += size;
+						if ((size_t)size > largest) { largest = size; largestName = n; }
+					}
+		printf("GSFILES the folder: %zu AI General files, %zu bytes, the largest %s %zu bytes\n", files.size(), total, largestName.c_str(), largest);
+		const std::string save = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai gsfiles.sav");
+		std::error_code ec;
+		std::filesystem::create_directories(PathFromUtf8(save).parent_path(), ec);
+		server.saveGame(save.c_str());
+		const Server::SaveParts parts = Server::ReadSaveParts("Save_Games\\wkbai gsfiles.sav");
+		size_t saveLargest = 0;
+		const auto generals = Server::ReadGeneralFiles(parts.generals);
+		for (const auto& [name, text] : generals)
+			saveLargest = std::max(saveLargest, text.size());
+		printf("GSFILES a save's generals: %zu files, the largest %zu bytes\n", generals.size(), saveLargest);
+	}
+	// (the original game set has none there: the folder holds the AI General Editor's own, in the
+	// user's saved\; a stock install sends nothing, an edited general a few kB)
+	std::string big;
+	for (int i = 0; big.size() < 100000; i++)
+		big += "// line " + std::to_string(i) + " of a long AI General file\n";
+	files.emplace_back("wkbai big general.gsf", big);
+	std::vector<std::string> refused;
+	std::vector<NetPacket> packets = QuickStartMenu::GameSetFilePackets(files, &refused);
+	check("nothing refused", refused.empty());
+	size_t largestPacket = 0;
+	for (const NetPacket& p : packets)
+		largestPacket = std::max(largestPacket, p.data.size());
+	printf("GSFILES %zu packets, the largest %zu bytes\n", packets.size(), largestPacket);
+	{
+		Client client(true);
+		NetLocalBuffer a, b;
+		NetLocalLink host(&a, &b), guest(&b, &a);
+		client.serverLink = &guest;
+		for (const NetPacket& p : packets)
+			host.send(p);
+		g_gameSetFolderOverrides.clear();
+		client.tick();
+		const auto it = g_gameSetFolderOverrides.find("Warrior Kings Game Set\\AI Generals");
+		bool whole = it != g_gameSetFolderOverrides.end() && it->second.size() == files.size();
+		if (whole)
+			for (const auto& [name, text] : files) {
+				auto f = it->second.find(name);
+				whole = whole && f != it->second.end() && f->second == text;
+			}
+		check("every file whole at the client, the 100 kB one too", whole);
+		g_gameSetFolderOverrides.clear();
+	}
+	refused.clear();
+	QuickStartMenu::GameSetFilePackets({ { "too large.gsf", std::string(255 * QuickStartMenu::GAME_SET_FILE_PART + 1, 'x') }, { "small.gsf", "x" } }, &refused);
+	check("a file too large to send refused by name", refused.size() == 1 && refused[0] == "too large.gsf");
+	printf("GSFILES all %d\n", (int)all);
 	fflush(stdout);
 }
 
@@ -17273,12 +17846,16 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_CampaignJson();
+void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
 void Test_MapChecks();
+// The tool fixes of step 17.9 (a whole map from a reference): MapReferenceTest.cpp
+void Test_MapReference();
 void Test_GeneratedTransitions();
 
 // Artillery breaks the ice (ServerEnvironment::iceStruck, the game setting "breakingIce"): on
@@ -17775,6 +18352,7 @@ void Test_Climate()
 		{ "equator 3", 3, 0.1f, 1.0f, 0, 0, 30, 0.1f, false, CLIMATE_RAINFOREST },
 		{ "Lapland 67", 67, 0, 0.3f, 0, 0.3f, 60, 0.02f, false, CLIMATE_SUBARCTIC },
 		{ "fjords 61", 61, 0.3f, 0.3f, 0, 0, 80, 0.3f, false, CLIMATE_OCEANIC },
+		{ "Iceland 65", 65, 0.3f, 0.1f, 0, 0.05f, 80, 0.3f, false, CLIMATE_MARITIME_SUBARCTIC },
 		{ "south 38 S", -38, 0.3f, 0.1f, 0.05f, 0, 30, 0.3f, false, CLIMATE_MEDITERRANEAN },
 	};
 	for (const Case& c : cases) {
@@ -17807,6 +18385,8 @@ void Test_Climate()
 	{
 		bool sums = true, middles = true;
 		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			if (!ClimateIsClass(c))
+				continue;
 			const ClimateProfile p = ClimateBase(c);
 			float sum = 0.0f;
 			for (float s : p.share)
@@ -17950,7 +18530,7 @@ void Test_Climate()
 		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 6, true);
 		const ClimateProfile& q = server.environment.climate;
 		float wetDry = 0.0f, wetWet = 0.0f;
-		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM }) {
+		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) {
 			wetDry += m.weather[1][w];
 			wetWet += m.weather[2][w];
 		}
@@ -18024,6 +18604,403 @@ void Test_Climate()
 		check("originals", n >= 31 && n == known, "%d of %d maps: %s", n, known, counts.c_str());
 	}
 	printf("CLIMATE all %d\n", bad == 0 ? 1 : 0);
+}
+
+// The climate's weather (Climate.h ClimateWeatherChain ...; ServerEnvironment::pickClimateWeather):
+// the chain keeps the seasons' shares and runs in fronts, the kind of precipitation by the
+// temperature, the maritime subarctic and the upwind sea, the prevailing wind by the latitude,
+// the scripts' weather, wind and climate, the save; then a few game years of an oceanic, a
+// maritime subarctic and a hot desert climate against their weather from before
+// ("CLIMATELOG" lines: the spells, their order, rain, sleet and snow, the wind).
+void Test_ClimateWeather()
+{
+	int bad = 0;
+	auto check = [&](const char* what, bool ok, const char* fmt, auto... a) {
+		char buf[600];
+		snprintf(buf, sizeof(buf), fmt, a...);
+		printf("CLIMATEWX %s %d %s\n", what, ok ? 1 : 0, buf);
+		fflush(stdout);
+		bad += !ok;
+	};
+	// ---- the chain: its long-run shares are the season's weights (merged), and fronts run one way
+	{
+		float worst = 0.0f;
+		int worstClass = 0, worstSeason = 0;
+		bool rows = true;
+		for (int c = 1; c < CLIMATE_COUNT; c++) {
+			if (!ClimateIsClass(c))
+				continue;
+			const ClimateProfile p = ClimateBase(c);
+			for (int s = 0; s < 4; s++) {
+				float total = 0.0f, want[WEATHER_COUNT] = {};
+				for (int w = 0; w < WEATHER_COUNT; w++) {
+					want[ClimateChainState(w)] += p.weights[s][w];
+					total += p.weights[s][w];
+				}
+				if (total <= 0.0f)
+					continue;
+				float P[WEATHER_COUNT][WEATHER_COUNT];
+				ClimateWeatherChain(p.weights[s], p.fronts, P);
+				double pi[WEATHER_COUNT];
+				for (double& v : pi)
+					v = 1.0 / WEATHER_COUNT;
+				for (int it = 0; it < 3000; it++) {
+					double next[WEATHER_COUNT] = {};
+					for (int i = 0; i < WEATHER_COUNT; i++)
+						for (int j = 0; j < WEATHER_COUNT; j++)
+							next[j] += pi[i] * P[i][j];
+					memcpy(pi, next, sizeof(pi));
+				}
+				for (int i = 0; i < WEATHER_COUNT; i++) {
+					float sum = 0.0f;
+					for (int j = 0; j < WEATHER_COUNT; j++) {
+						sum += P[i][j];
+						rows &= P[i][j] >= 0.0f;
+					}
+					rows &= std::fabs(sum - 1.0f) < 1e-3f;
+					const float d = std::fabs((float)pi[i] - want[i] / total);
+					if (d > worst)
+						worst = d, worstClass = c, worstSeason = s;
+				}
+			}
+		}
+		check("chain shares", worst < 0.01f && rows, "rows are distributions %d, the shares off by %.4f at most (%s, season %d)", (int)rows, worst, ClimateName(worstClass), worstSeason);
+		// the oceanic spring: clear -> cloudy -> rain -> showers -> clear more than the other way
+		const ClimateProfile o = ClimateBase(CLIMATE_OCEANIC);
+		float P[WEATHER_COUNT][WEATHER_COUNT];
+		ClimateWeatherChain(o.weights[0], o.fronts, P);
+		const bool forward = P[WEATHER_CLEAR][WEATHER_CLOUDY] > P[WEATHER_CLEAR][WEATHER_SHOWERS] * 0.5f && P[WEATHER_RAIN][WEATHER_SHOWERS] > P[WEATHER_SHOWERS][WEATHER_RAIN]
+			&& P[WEATHER_FOG][WEATHER_GALE] < 0.05f;
+		check("fronts", forward, "clear->cloudy %.2f, rain->showers %.2f vs showers->rain %.2f, fog->gale %.3f", P[WEATHER_CLEAR][WEATHER_CLOUDY],
+			P[WEATHER_RAIN][WEATHER_SHOWERS], P[WEATHER_SHOWERS][WEATHER_RAIN], P[WEATHER_FOG][WEATHER_GALE]);
+	}
+	// ---- what falls by the temperature
+	{
+		const bool ok = ClimatePrecipitation(WEATHER_RAIN, 5.0f, WEATHER_CLEAR) == WEATHER_RAIN && ClimatePrecipitation(WEATHER_RAIN, 1.0f, WEATHER_CLEAR) == WEATHER_SLEET
+			&& ClimatePrecipitation(WEATHER_RAIN, -2.0f, WEATHER_CLEAR) == WEATHER_SNOW && ClimatePrecipitation(WEATHER_HEAVY_RAIN, -2.0f, WEATHER_CLEAR) == WEATHER_BLIZZARD
+			&& ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_SNOW) == WEATHER_SNOW && ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_RAIN) == WEATHER_SLEET
+			&& ClimatePrecipitation(WEATHER_SHOWERS, 3.0f, WEATHER_CLEAR) == WEATHER_SHOWERS && ClimatePrecipitation(WEATHER_FOG, -5.0f, WEATHER_CLEAR) == WEATHER_FOG;
+		check("precipitation", ok, "rain 5 C %s, 1 C %s, -2 C %s; snow at 0.3 C stays %s", WeatherName(ClimatePrecipitation(WEATHER_RAIN, 5.0f, WEATHER_CLEAR)),
+			WeatherName(ClimatePrecipitation(WEATHER_RAIN, 1.0f, WEATHER_CLEAR)), WeatherName(ClimatePrecipitation(WEATHER_RAIN, -2.0f, WEATHER_CLEAR)),
+			WeatherName(ClimatePrecipitation(WEATHER_SNOW, 0.3f, WEATHER_SNOW)));
+	}
+	// ---- the prevailing wind, the maritime north, the upwind sea, a warm current
+	{
+		const float uk = ClimateWindFrom(53), trade = ClimateWindFrom(15), roaring = ClimateWindFrom(-45), polar = ClimateWindFrom(80), ice = ClimateWindFrom(65);
+		check("prevailing wind", uk == 250.0f && trade == 45.0f && roaring == 285.0f && polar == 65.0f && ice > 250.0f && ice < 330.0f,
+			"53 N from %.0f, 15 N %.0f, 45 S %.0f, 80 N %.0f, 65 N %.0f", uk, trade, roaring, polar, ice);
+		ClimateInputs in;
+		in.latitude = 66.0f;
+		in.seaShare = 0.05f;
+		in.upwindSea = 0.5f;
+		in.windFrom = ClimateWindFrom(66.0f);
+		ClimateInputs inland = in;
+		inland.upwindSea = 0.0f;
+		ClimateInputs warm = inland;
+		warm.warmCurrent = true;
+		const int a = ClimateClassFor(in), b = ClimateClassFor(inland), c = ClimateClassFor(warm);
+		const ClimateProfile m = DeriveClimate(in), sub = DeriveClimate(inland);
+		check("maritime north", a == CLIMATE_MARITIME_SUBARCTIC && b == CLIMATE_SUBARCTIC && c == CLIMATE_MARITIME_SUBARCTIC
+			&& m.meanC[3] > -3.0f && m.meanC[3] < 3.0f && sub.meanC[3] < -10.0f && m.pace[3] < 0.4f && m.windiness[3] > 1.5f,
+			"upwind sea %s, none %s, a warm current %s; winter %.1f C (subarctic %.1f), pace %.2f, windiness %.2f",
+			ClimateName(a), ClimateName(b), ClimateName(c), m.meanC[3], sub.meanC[3], m.pace[3], m.windiness[3]);
+		ClimateInputs uk1;
+		uk1.latitude = 53.0f;
+		uk1.windFrom = 250.0f;
+		ClimateInputs uk2 = uk1;
+		uk2.warmCurrent = true;
+		const ClimateProfile p1 = DeriveClimate(uk1, CLIMATE_OCEANIC), p2 = DeriveClimate(uk2, CLIMATE_OCEANIC);
+		check("warm current", p2.meanC[3] > p1.meanC[3] + 1.5f, "winter %.1f -> %.1f C", p1.meanC[3], p2.meanC[3]);
+		// the save line with the dynamics, and one from before them
+		std::string text = m.toText();
+		ClimateProfile back, old;
+		const size_t dyn = text.find(" dyn");
+		const bool ok = back.fromText(text) && back.toText() == text && dyn != std::string::npos && old.fromText(text.substr(0, dyn))
+			&& old.pace[3] == ClimateBase(CLIMATE_MARITIME_SUBARCTIC).pace[3] && old.cls == CLIMATE_MARITIME_SUBARCTIC;
+		check("save line", ok, "%s", text.substr(dyn == std::string::npos ? 0 : dyn, 80).c_str());
+		check("keys", ClimateFromKey("maritime subarctic") == CLIMATE_MARITIME_SUBARCTIC && ClimateFromKey("auto") == CLIMATE_AUTO && !ClimateIsClass(CLIMATE_AUTO)
+			&& ClimateWeatherFromKey("heavy_rain") == WEATHER_HEAVY_RAIN && ClimateWeatherFromKey("gale") == WEATHER_GALE, "%s", ClimateKey(CLIMATE_MARITIME_SUBARCTIC));
+	}
+	// ---- the wind rose: mostly the prevailing wind, any other now and then; the rain on the
+	// prevailing wind, the clear days more often from elsewhere; the trades steady; an easterly's cold
+	{
+		// (the draws at evenly spread r: the rose's own shares)
+		struct Rose { float close = 0, away = 0, sector[8] = {}; };
+		auto rose = [](const ClimateProfile& p, int season, int weather) {
+			Rose r;
+			const int N = 3600;
+			for (int i = 0; i < N; i++) {
+				const float from = ClimateDrawWindFrom(p, season, weather, (i + 0.5f) / N);
+				float d = from - p.windFrom[season];
+				d -= 360.0f * std::floor((d + 180.0f) / 360.0f);
+				if (std::fabs(d) <= 45.0f) r.close += 1.0f / N;
+				if (std::fabs(d) > 90.0f) r.away += 1.0f / N;
+				r.sector[((int)std::floor((d + 202.5f) / 45.0f) % 8 + 8) % 8] += 1.0f / N;
+			}
+			return r;
+		};
+		const ClimateProfile uk = ClimateBase(CLIMATE_OCEANIC), trade = ClimateBase(CLIMATE_DESERT), ice = ClimateBase(CLIMATE_MARITIME_SUBARCTIC);
+		const Rose clear = rose(uk, 3, WEATHER_CLEAR), rain = rose(uk, 3, WEATHER_RAIN), cloudy = rose(uk, 3, WEATHER_CLOUDY),
+			trades = rose(trade, 1, WEATHER_CLEAR), iceland = rose(ice, 3, WEATHER_CLOUDY);
+		float least = 1.0f;
+		for (float v : cloudy.sector)
+			least = std::min(least, v);
+		const float mean = ClimateMeanAway(uk, 3);
+		const float cold = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3] + 180.0f) - mean), mild = uk.airMassC[3] * (ClimateWindAway(uk, 3, uk.windFrom[3]) - mean);
+		check("wind rose", rain.close > 0.55f && rain.close > clear.close + 0.1f && clear.away > 0.15f && least > 0.01f && trades.close > 0.75f
+			&& iceland.away > cloudy.away && cold < -3.5f && mild > 0.5f && mild < 3.0f && mean > 0.1f && mean < 0.5f,
+			"oceanic winter: rain %.0f%% within 45 degrees of the prevailing wind, clear %.0f%% (%.0f%% from the far side), cloudy's least of 8 sectors %.1f%%;"
+			" the trades %.0f%% within 45; Iceland %.0f%% from the far side (oceanic %.0f%%); an easterly %+.1f C, a westerly %+.1f C",
+			100.0f * rain.close, 100.0f * clear.close, 100.0f * clear.away, 100.0f * least, 100.0f * trades.close, 100.0f * iceland.away, 100.0f * cloudy.away, cold, mild);
+	}
+
+	// ---- games: a few years of three climates, now and as before
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	struct Log {
+		int spells[4] = {}; float spellTime[4] = {};
+		float time[4][WEATHER_COUNT] = {};
+		float windSector[8] = {}; float windSpeed = 0.0f; int windN = 0;
+		int changes = 0, turnsByTemperature = 0;
+		std::string order;
+		float temp[4] = {}; int n[4] = {};
+	};
+	auto play = [&](float latitude, int cls, bool legacy, int years, float seasonMin) {
+		Log log;
+		ServerEnvironment& env = server.environment;
+		env.reset();
+		env.legacyWeather = legacy;
+		server.timeManager.currentTime = 1000.0f;
+		env.settings.seasons = true;
+		env.settings.dayNight = true;
+		env.settings.seasonLengthMin = (int)seasonMin;
+		env.settings.dayLengthMin = 20;
+		env.settings.latitude = latitude;
+		env.settings.climate = cls;
+		env.settings.wind = 1;
+		env.settings.windSeed = 4242;
+		for (int s = 0; s < 4; s++)
+			env.settings.severity[s] = 1;
+		env.update(server);
+		float lastEnds = -1.0f;
+		int lastWeather = -1, orderCount = 0;
+		const int steps = (int)(years * 4.0f * env.settings.seasonLengthS());
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			const int s = std::clamp(env.state.season, 0, 3), w = env.state.weather;
+			if (env.weatherScripted(server.timeManager.currentTime))
+				continue;
+			log.time[s][w] += 1.0f;
+			log.spellTime[s] += 1.0f;
+			log.temp[s] += env.state.temperatureC;
+			log.n[s]++;
+			if (lastEnds != -1.0f && env.weatherEndsAt() != lastEnds) {
+				log.spells[s]++;
+				if (orderCount < 40) {
+					log.order += std::string(orderCount ? " > " : "") + WeatherName(w);
+					orderCount++;
+				}
+			}
+			else if (lastWeather >= 0 && w != lastWeather)
+				log.turnsByTemperature++;
+			lastEnds = env.weatherEndsAt();
+			lastWeather = w;
+			float b = std::atan2(-env.wind.dirX, -env.wind.dirZ) * 180.0f / 3.14159265f;
+			if (b < 0.0f)
+				b += 360.0f;
+			log.windSector[(int)std::floor(b / 45.0f + 0.5f) % 8] += 1.0f;
+			log.windSpeed += env.wind.speed;
+			log.windN++;
+		}
+		return log;
+	};
+	static const char* SECTORS[8] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+	auto report = [&](const char* name, const Log& g) {
+		const ServerEnvironment& env = server.environment;
+		for (int s = 0; s < 4; s++) {
+			if (g.n[s] == 0)
+				continue;
+			float precip = 0.0f;
+			for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS, WEATHER_SLEET, WEATHER_SNOW, WEATHER_BLIZZARD })
+				precip += g.time[s][w];
+			const float rain = g.time[s][WEATHER_RAIN] + g.time[s][WEATHER_HEAVY_RAIN] + g.time[s][WEATHER_THUNDERSTORM] + g.time[s][WEATHER_SHOWERS];
+			const float sleet = g.time[s][WEATHER_SLEET], snow = g.time[s][WEATHER_SNOW] + g.time[s][WEATHER_BLIZZARD];
+			std::string shares;
+			for (int w = 0; w < WEATHER_COUNT; w++)
+				if (g.time[s][w] > 0.0f) {
+					char b[48];
+					snprintf(b, sizeof(b), "%s%s %.0f%%", shares.empty() ? "" : ", ", WeatherName(w), 100.0f * g.time[s][w] / g.n[s]);
+					shares += b;
+				}
+			printf("CLIMATELOG %s %s: %d spells, %.0f s each; %.1f C; precipitation %.0f%% of the time (rain %.0f%%, sleet %.0f%%, snow %.0f%%); %s\n", name,
+				SeasonName(s), g.spells[s], g.spells[s] ? g.spellTime[s] / g.spells[s] : 0.0f, g.temp[s] / g.n[s], 100.0f * precip / g.n[s],
+				precip > 0 ? 100.0f * rain / precip : 0.0f, precip > 0 ? 100.0f * sleet / precip : 0.0f, precip > 0 ? 100.0f * snow / precip : 0.0f, shares.c_str());
+		}
+		std::string wind;
+		for (int k = 0; k < 8; k++) {
+			char b[32];
+			snprintf(b, sizeof(b), "%s%s %.0f%%", k ? ", " : "", SECTORS[k], 100.0f * g.windSector[k] / std::max(1, g.windN));
+			wind += b;
+		}
+		printf("CLIMATELOG %s wind from: %s; mean %.1f m/s; %d turns by the temperature\n", name, wind.c_str(), g.windSpeed / std::max(1, g.windN), g.turnsByTemperature);
+		printf("CLIMATELOG %s order: %s\n", name, g.order.c_str());
+		printf("CLIMATELOG %s climate: %s\n", name, env.climate.describe().c_str());
+		fflush(stdout);
+	};
+	auto meanSpell = [](const Log& g, int s) { return g.spells[s] ? g.spellTime[s] / g.spells[s] : 0.0f; };
+	auto share = [](const Log& g, int s, std::initializer_list<int> ws) {
+		float t = 0.0f;
+		for (int w : ws)
+			t += g.time[s][w];
+		return g.n[s] ? t / g.n[s] : 0.0f;
+	};
+	auto windWithin = [](const Log& g, int centre, int sectors) {
+		float t = 0.0f;
+		for (int k = -sectors; k <= sectors; k++)
+			t += g.windSector[((centre + k) % 8 + 8) % 8];
+		return g.windN ? t / g.windN : 0.0f;
+	};
+	const int YEARS = 3;
+	const Log oceanicBefore = play(53.0f, CLIMATE_OCEANIC, true, YEARS, 30);
+	report("oceanic-before", oceanicBefore);
+	const Log oceanic = play(53.0f, CLIMATE_OCEANIC, false, YEARS, 30);
+	report("oceanic", oceanic);
+	const Log maritimeBefore = play(64.0f, CLIMATE_SUBARCTIC, true, YEARS, 30);
+	report("maritime-before(subarctic)", maritimeBefore);
+	const Log maritime = play(64.0f, CLIMATE_MARITIME_SUBARCTIC, false, YEARS, 30);
+	report("maritime-subarctic", maritime);
+	const Log desertBefore = play(25.0f, CLIMATE_DESERT, true, YEARS, 30);
+	report("desert-before", desertBefore);
+	const Log desert = play(25.0f, CLIMATE_DESERT, false, YEARS, 30);
+	report("desert", desert);
+	{
+		const float winterRain = share(oceanic, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS, WEATHER_THUNDERSTORM }),
+			winterSnow = share(oceanic, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
+		check("oceanic", meanSpell(oceanic, 3) < 0.7f * meanSpell(oceanicBefore, 3) && winterRain > 2.0f * winterSnow && windWithin(oceanic, 6, 1) > 0.5f
+			&& windWithin(oceanic, 2, 1) > 0.03f,
+			"winter spells %.0f s (before %.0f s), winter rain %.0f%% of the time, snow %.0f%% (before %.0f%%), wind from SW-NW %.0f%%, NE-SE %.0f%%",
+			meanSpell(oceanic, 3), meanSpell(oceanicBefore, 3), 100.0f * winterRain, 100.0f * winterSnow,
+			100.0f * share(oceanicBefore, 3, { WEATHER_SNOW, WEATHER_BLIZZARD }), 100.0f * windWithin(oceanic, 6, 1), 100.0f * windWithin(oceanic, 2, 1));
+		const float r = share(maritime, 3, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_SHOWERS }), sl = share(maritime, 3, { WEATHER_SLEET }),
+			sn = share(maritime, 3, { WEATHER_SNOW, WEATHER_BLIZZARD });
+		check("maritime subarctic", meanSpell(maritime, 3) < 0.75f * meanSpell(oceanic, 3) && meanSpell(maritime, 3) < 150.0f && r > 0.03f && sl > 0.03f && sn > 0.03f
+			&& maritime.windSpeed / std::max(1, maritime.windN) > oceanic.windSpeed / std::max(1, oceanic.windN),
+			"winter spells %.0f s, rain %.0f%%, sleet %.0f%%, snow %.0f%% of the time; wind %.1f m/s (oceanic %.1f)", meanSpell(maritime, 3),
+			100.0f * r, 100.0f * sl, 100.0f * sn, maritime.windSpeed / std::max(1, maritime.windN), oceanic.windSpeed / std::max(1, oceanic.windN));
+		check("desert", meanSpell(desert, 1) > 1.5f * meanSpell(desertBefore, 1) && windWithin(desert, 1, 1) > 0.5f
+			&& share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) < 0.15f, // (8 summer spells: one storm is 12%)
+			"summer spells %.0f s (before %.0f s), wind from N-E %.0f%%, summer rain %.1f%% of the time", meanSpell(desert, 1), meanSpell(desertBefore, 1), 100.0f * windWithin(desert, 1, 1),
+			100.0f * share(desert, 1, { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }));
+	}
+	// ---- the scripts: a weather, a wind, a climate's number, a setting; saved; classic unchanged
+	{
+		ServerEnvironment& env = server.environment;
+		play(53.0f, CLIMATE_OCEANIC, false, 1, 6);
+		const float t0 = server.timeManager.currentTime;
+		env.scriptWeather(server, WEATHER_HEAVY_RAIN, 120.0f);
+		bool held = true;
+		for (int i = 0; i < 110; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			held &= env.state.weather == WEATHER_HEAVY_RAIN || env.state.weather == WEATHER_BLIZZARD;
+		}
+		const std::string saved = env.saveText();
+		ServerEnvironment loaded;
+		loaded.loadText(saved);
+		for (int i = 0; i < 20; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+		}
+		check("script weather", held && !env.weatherScripted(server.timeManager.currentTime) && saved.find("\nscripted 3 ") != std::string::npos
+			&& loaded.weatherScripted(t0 + 100.0f), "held 110 s %d, over after 120 s %d, saved %d", (int)held, (int)!env.weatherScripted(server.timeManager.currentTime),
+			(int)(saved.find("\nscripted 3 ") != std::string::npos));
+		env.scriptWind(server, 90.0f, 15.0f, 300.0f);
+		for (int i = 0; i < 120; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+		}
+		const bool east = env.wind.dirX < -0.95f && env.wind.speed > 13.0f;
+		env.scriptRelease(server, true, true);
+		check("script wind", east && !env.windScripted(server.timeManager.currentTime), "from %s at %.1f m/s", WindCompass(env.wind.dirX, env.wind.dirZ), env.wind.speed);
+		const float pace = env.climate.pace[3];
+		const bool climateOk = env.scriptClimate(server, "pace", -1, 0.2f) && env.climate.pace[3] == 0.2f && env.scriptClimate(server, "weight:gale", 3, 5.0f)
+			&& env.climate.weights[3][WEATHER_GALE] == 5.0f && !env.scriptClimate(server, "nonsense", 0, 1.0f);
+		const bool settingOk = env.scriptSetting(server, "weatherWinter", 2.0f) && env.settings.severity[3] == 2 && !env.scriptSetting(server, "noSuchSetting", 1.0f);
+		check("script climate", climateOk && settingOk && pace != 0.2f, "pace %.2f -> %.2f, winter gales 5, severity winter %d", pace, env.climate.pace[3], env.settings.severity[3]);
+		// showers: their rain comes and goes
+		env.scriptWeather(server, WEATHER_SHOWERS, 400.0f);
+		float lo = 1.0f, hi = 0.0f;
+		for (int i = 0; i < 400; i++) {
+			server.timeManager.currentTime += 1.0f;
+			env.update(server);
+			if (i > 30) {
+				lo = std::min(lo, env.state.rain + env.state.snowfall);
+				hi = std::max(hi, env.state.rain + env.state.snowfall);
+			}
+		}
+		check("showers", lo < 0.05f && hi > 0.3f, "rain between %.2f and %.2f", lo, hi);
+		// lightning: anywhere, mostly the ground; the trees, buildings and units only within their reach
+		// (the user, 2026-12-18: it "almost always" hit a unit or building)
+		{
+			const auto st0 = env.stats;
+			for (int i = 0; i < 600; i++)
+				env.testStrike(server);
+			const int ground = env.stats.lightningGround - st0.lightningGround, trees = env.stats.lightningTrees - st0.lightningTrees,
+				buildings = env.stats.lightningBuildings - st0.lightningBuildings, units = env.stats.lightningUnits - st0.lightningUnits;
+			check("lightning targets", ground + trees + buildings + units == 600 && ground > 330 && ground < 590 && trees > 0 && buildings + units > 0 && buildings + units < 120,
+				"of 600: ground %d, trees %d, buildings %d, units %d", ground, trees, buildings, units);
+			// struck trees and buildings burn (the user, 2026-12-19), the fire spreading as any other
+			const int treeFires = env.stats.fromLightning - st0.fromLightning;
+			size_t burningNow = 0;
+			if (const int alias = server.gameSet->aliases.names.getIndex("Burning Buildings"); alias >= 0)
+				if (auto it = server.aliases.find(alias); it != server.aliases.end())
+					burningNow = it->second.size();
+			const size_t patches = env.firePositions().size();
+			check("lightning fires", treeFires > 0 && patches > 0 && (buildings == 0 || burningNow > 0),
+				"%d tree hits set the land alight (%zu patches burning), %zu buildings burning", treeFires, patches, burningNow);
+		}
+		// a classic game: no climate, no front, the old draw (test 27's hash holds the rest)
+		play(53.0f, CLIMATE_CLASSIC, false, 1, 6);
+		check("classic", !env.climate.active() && env.saveText().find("front ") == std::string::npos, "%s", ClimateName(env.climate.cls));
+	}
+	// ---- the map editor's climate in map.json, read back as the lobby's "the map's": classic stays
+	// classic (it had been saved as no key, which an own map folder reads as "auto"), a class and
+	// "auto" as saved, and an own map without the key from its latitude and tiles (auto)
+	{
+		const std::filesystem::path folder = g_userPath / "saved" / "Maps" / "Climate Save Test.wkbai";
+		std::error_code ec;
+		std::filesystem::remove_all(folder, ec);
+		std::filesystem::create_directories(folder, ec);
+		{
+			std::ofstream f(folder / "map.json", std::ios::binary);
+			f << "{\"format\": \"wkbai map\", \"version\": 1, \"name\": \"Climate Save Test\", \"environment\": {\"dayNight\": {\"on\": true}}}\n";
+		}
+		auto resolved = [&]() {
+			EnvironmentSettings s;
+			s.climate = CLIMATE_MAPS;
+			MapFolder::ResolveMapEnvironment("Maps\\Climate Save Test.wkbai", s);
+			return s.climate;
+		};
+		const int none = resolved();
+		const bool w1 = MapFolder::SetClimate(folder, CLIMATE_CLASSIC);
+		const int classic = resolved();
+		const bool w2 = MapFolder::SetClimate(folder, CLIMATE_OCEANIC);
+		const int oceanic = resolved();
+		const bool w3 = MapFolder::SetClimate(folder, CLIMATE_AUTO);
+		const int autoCls = resolved();
+		const bool w4 = MapFolder::SetClimate(folder, CLIMATE_MAPS);
+		const int removed = resolved();
+		bool dayNightKept = false;
+		for (const auto& [name, value] : MapFolder::EnvironmentDefaults("Maps\\Climate Save Test.wkbai"))
+			if (name == "dayNight") dayNightKept = value == 1.0f;
+		check("map.json climate", w1 && w2 && w3 && w4 && none == CLIMATE_AUTO && classic == CLIMATE_CLASSIC && oceanic == CLIMATE_OCEANIC
+			&& autoCls == CLIMATE_AUTO && removed == CLIMATE_AUTO && dayNightKept,
+			"no key %d, classic %d, oceanic %d, auto %d, removed %d, dayNight kept %d", none, classic, oceanic, autoCls, removed, (int)dayNightKept);
+		std::filesystem::remove_all(folder, ec);
+	}
+	printf("CLIMATEWX all %d\n", bad == 0 ? 1 : 0);
 }
 
 // Barbarian village (Mechanics\Barbarian Generator.cpp): "Barbarian Generator Creation" stamps a
@@ -19218,6 +20195,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MapObjects, "Map objects: four bases (two starts chosen) laid out by intent, every building by the server's placement rules, fair gold, stone and wood near each, forests by habitat (patches, a tree budget), the checks in the report and describe_map, a refused hand building reported, the same twice, a house fits by each Manor in the game, played"},
 {Test_MapChecks, "Map checks: a deliberately broken map (an unreachable start, land no unit reaches with gold on it, a house over a cliff, a puddle, a seam, unfair gold, a player with no base) with every fault reported by one check pass with its place and a fix; the same map without the faults clean; a paint mends the seam; previews and cameras above ground; 4 Peaks checked"},
 {Test_Latitude, "Latitude: the sun's path and the day's length by the map's latitude (47 north as before, Britain, the equator, the Arctic, the south), the setting saved and clamped, map.json's environment.latitude written and read"},
+{Test_MapReference, "Map tools for 17.9: a basin lake with a river out (the rim kept, the river falling from the lake) and a stream in (no bar at its mouth), coast cliffs standing after the erosion, a coast drawn as a bending line (seaHand, no crease beyond its end), a ground rule kept to an area"},
 {Test_BarbarianVillage, "Barbarian village: the barbarians a Barbarian Generator creates stand on free tiles and walk out of the ring of huts to attack enemies 25 m away on every side"},
 {Test_Lockstep, "Lockstep: an AI game recorded with the state's hash every step, replayed with the same hash at every step; a unit moved 1 mm found at its step"},
 {Test_LockstepNet, "Lockstep multiplayer: a host and guests in processes of their own over ENet; a guest leaves, another comes and catches up, a 1 mm nudge stops the game at its step"},
@@ -19243,6 +20221,13 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_ReplayFuzz, "Damaged recordings (tests/test_save_fuzz.py --replay): WKB_FUZZ_REPLAY played to its end"},
 {Test_MapFuzz, "Damaged maps from a host (tests/test_save_fuzz.py --map): the base package, or WKB_FUZZ_MAP stored, loaded and played 5 s"},
 {Test_HostJson, "A changed host's setup: values of other types refused, a slot's client and colour in range"},
+{Test_ClimateWeather, "Climate weather: the chain keeps the seasons' shares and runs in fronts, rain, sleet and snow by the temperature, the maritime subarctic, the upwind sea and a warm current, the prevailing wind by the latitude, the scripts' weather, wind and climate, the save; a few years of oceanic, maritime subarctic and desert weather against before (CLIMATELOG)"},
+{Test_GameSetFiles, "The AI General files to guests: their sizes, a 100 kB one whole through a client, one too large refused"},
+{Test_SaveAtomic, "Saving over a save: written beside it and put in its place once whole; a save that can't be put there refused with the older one kept"},
+{Test_CouldReach, "COULD_REACH's flood fill against its hash-set version on four maps: the same answers, and the times"},
+{Test_LongGame, "A long game's simulation over time: all AI Generals for WKB_LONG_MINUTES (120), ms per step and its parts, objects and memory every 5 minutes"},
+{Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
+{Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 {Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
 };
 
@@ -19275,6 +20260,13 @@ void LaunchTest()
 		{ "ReplayFuzz", Test_ReplayFuzz },
 		{ "MapFuzz", Test_MapFuzz },
 		{ "HostJson", Test_HostJson },
+		{ "ClimateWeather", Test_ClimateWeather },
+		{ "CampaignJson", Test_CampaignJson },
+		{ "MissionJson", Test_MissionJson },
+		{ "LongGame", Test_LongGame },
+		{ "GameSetFiles", Test_GameSetFiles },
+		{ "CouldReach", Test_CouldReach },
+		{ "SaveAtomic", Test_SaveAtomic },
 		{ "NetMaps", Test_NetMaps },
 		{ "GuestOrders", Test_GuestOrders },
 		{ "HostileGuestJson", Test_HostileGuestJson },

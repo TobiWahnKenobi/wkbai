@@ -73,8 +73,17 @@ cbuffer PostBuffer
 	matrix TaaPrevViewProj; // world -> the previous frame's clip space, unjittered
 	float4 Motion; // FSR 3: the jitter in UV, the object motion's "none" (NO_OBJECT_MOTION)
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
-	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds
+	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds; a lightning flash (0 none, 1 full)
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
+	float4 Look;    // the HDR look (RenderSettings::hdrLook): on (2: the HDR pipeline, the scene's
+	                // light before the curve in tColor), vibrance, the output's top (the HDR10
+	                // output: the peak over the paper white in display values; 0: 1), the filmic curve's
+	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
+	float4 Tune;    // the picture's tuning (RenderSettings::lookTemperature ...): the white
+	                // balance's gains (rgb), the shadows' lift (w)
+	float4 Tune2;   // the midtones' gamma, the highlights' gain, the vignette, the film grain
+	float4 Tune3;   // 1: the vignette and the grain in the last pass (after TAA or FSR 3, which
+	                // would smear the grain: RCAS, the copy), 0: in the composite
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -205,9 +214,108 @@ float4 PS_Contact(VS_OUTPUT input) : SV_Target
 	return float4(c, c, c, 1);
 }
 
+// The scene's filmic curve (the renderers' LookCurve, RenderSettings::hdrLook) and its inverse,
+// on the brightest channel: so the composite can add the bloom and the light shafts to the
+// light as it was before the curve and roll the sum off over the curve's shoulder again, and the
+// bloom take only the light that was over white. (Added after the curve, they were clipped
+// channel by channel: with the look's brighter sky over the bloom's threshold the whole sky
+// bloomed, and a cloudy sky with the sun on the screen went white: the user's play test 18,
+// item L2.) s: the slope through mid-grey.
+// (top: the white the shoulder runs to, 1; the HDR10 output's peak above the paper white, the
+// same toe and middle)
+float LookCurvePost(float m, float s, float top)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	if (m < X0) {
+		const float y0 = P + s * (X0 - P);
+		return y0 * pow(m / X0, s * X0 / y0);
+	}
+	if (m < X1)
+		return P + s * (m - P);
+	const float y1 = P + s * (X1 - P);
+	return top - (top - y1) * exp(-(m - X1) * s / (top - y1));
+}
+// the composite's top: 1, or the HDR10 output's (Look.z)
+float OutWhite()
+{
+	return Look.z > 1 ? Look.z : 1;
+}
+// The picture's finish (RenderSettings::vignette, filmGrain), in the last pass that draws the
+// picture: the vignette (the corners darker, by the distance from the middle, the screen's shape
+// kept) and the film grain (a hash per pixel and frame, most in the middle tones, none in black).
+// Nothing at their defaults. (wkbai's own, no outside code.)
+float3 FinishPicture(float3 c, float2 uv, float2 pos)
+{
+	const float top = OutWhite();
+	if (Tune2.z > 0) {
+		const float aspect = Sizes.z / max(Sizes.w, 1);
+		const float r = length((uv - 0.5) * float2(aspect, 1)) / length(float2(aspect, 1) * 0.5); // 1 in the corners
+		c *= 1 - Tune2.z * 0.65 * smoothstep(0.35, 1.05, r);
+	}
+	if (Tune2.w > 0) {
+		const float t = frac(Heat.y * 23.17) * 97.3;
+		const float g = frac(sin(dot(pos + t, float2(12.9898, 78.233))) * 43758.5453)
+			+ frac(sin(dot(pos + t + 17.1, float2(39.3467, 11.135))) * 24634.6345) - 1;
+		const float l = saturate(dot(max(c, 0) / top, float3(0.2126, 0.7152, 0.0722)));
+		c += g * Tune2.w * 0.09 * sqrt(l) * (1.15 - l) * top;
+	}
+	return c;
+}
+float LookCurveInverse(float y, float s)
+{
+	const float P = 0.46, X0 = 0.2, X1 = 0.75;
+	y = min(y, 0.995);
+	const float y0 = P + s * (X0 - P), y1 = P + s * (X1 - P);
+	if (y < y0)
+		return X0 * pow(max(y, 0) / y0, y0 / (s * X0));
+	if (y < y1)
+		return P + (y - P) / s;
+	return X1 - (1 - y1) / s * log((1 - y) / (1 - y1));
+}
+// the scene's colour as the light before the curve (the brightest channel undone, the others
+// scaled with it)
+float3 LookUndo(float3 c)
+{
+	const float m = max(c.r, max(c.g, c.b));
+	return m > 1e-5 ? c * (LookCurveInverse(m, 1 + 0.4 * Look.w) / m) : c;
+}
+// and back through the curve, with its highlights going towards white (as LookColour), up to top
+float3 LookRedoTo(float3 c, float top)
+{
+	c = max(c, 0);
+	const float m = max(c.r, max(c.g, c.b));
+	if (m < 1e-5)
+		return 0;
+	const float y = LookCurvePost(m, 1 + 0.4 * Look.w, top);
+	const float3 r = c * (y / m);
+	const float t = saturate((y - 0.88 * top) / (0.12 * top));
+	return lerp(r, y.xxx, t * t * 0.7);
+}
+float3 LookRedo(float3 c)
+{
+	return LookRedoTo(c, 1);
+}
+// the scene's colour as shown: with the HDR pipeline (Look.x 2) tColor holds the light before the
+// curve, so through it, for what was measured on the curved colour (the eye's adaptation, the
+// crepuscular rays' bright sky)
+float3 SceneCurved(float3 c)
+{
+	return Look.x > 1.5 ? LookRedo(c) : c;
+}
+
 float4 PS_Bright(VS_OUTPUT input) : SV_Target
 {
 	float3 c = tColor.SampleLevel(sLinear, input.Uv, 0).rgb;
+	// (the HDR look: only the light that was over white before the curve, from 0.35 over the
+	// threshold; a bright blue sky under the curve's shoulder no longer blooms)
+	if (Look.x > 0) {
+		// (the HDR pipeline: the scene holds the light before the curve already; the bloom
+		// target is 8-bit, so the curved colour as before)
+		const float3 pre = Look.x > 1.5 ? max(c, 0) : LookUndo(c);
+		const float over = max(pre.r, max(pre.g, pre.b));
+		const float lw = saturate((over - (Bloom.x + 0.35)) / 0.5);
+		return float4((Look.x > 1.5 ? LookRedo(pre) : c) * lw, 1);
+	}
 	float bright = max(c.r, max(c.g, c.b));
 	float w = saturate((bright - Bloom.x) / max(1 - Bloom.x, 1e-3));
 	return float4(c * w, 1);
@@ -336,7 +444,7 @@ float4 PS_Taa(VS_OUTPUT input) : SV_Target
 	// more of the current frame where the picture moves fast (less smearing)
 	float speed = length(motion * Sizes.xy);
 	float w = lerp(Taa.y, 0.35, saturate(speed / 24));
-	return float4(saturate(FromYCoCg(lerp(hist, cur, w))), 1);
+	return float4(clamp(FromYCoCg(lerp(hist, cur, w)), 0, OutWhite()), 1);
 }
 
 // The EASU and RCAS functions below (EasuLoad .. PS_Rcas) are a port of AMD FidelityFX FSR 1
@@ -479,6 +587,8 @@ float4 PS_Rcas(VS_OUTPUT input) : SV_Target
 	float lobe = max(-(0.25 - 1.0 / 16.0), min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0)) * Rcas.x;
 	lobe *= nz;
 	float3 c = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
+	if (Tune3.x > 0.5)
+		c = FinishPicture(c, input.Uv, input.Pos.xy);
 	return float4(saturate(c), 1);
 }
 
@@ -542,6 +652,61 @@ float3 RainbowAt(float2 uv, float d)
 	add += saturate(abs(frac(h2 + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6 - 3) - 1) * w2 * 0.05;
 	add += (1 - smoothstep(25, 40.6, th)) * float3(0.03, 0.03, 0.03); // inside the bow
 	return add * Rainbow.w * far * patchy;
+}
+
+// The HDR look's composite part (RenderSettings::hdrLook; the shoulder is in the scene's own
+// shaders, LookColour): vibrance, the weak colours raised more than the strong ones (the
+// saturation by max - min), and a gentle filmic contrast on the brightness alone, an S about the
+// middle that leaves black and white where they are (Look.z: its strength, by day only), the
+// colour scaled with it so the hue stays. (wkbai's own, no outside code.)
+float3 LookPost(float3 c)
+{
+	c = max(c, 0);
+	const float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+	const float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
+	const float sat = hi > 1e-4 ? (hi - lo) / hi : 0;
+	const float boost = Look.y * (1 - sat) * (1 - sat);
+	return max(lum + (c - lum) * (1 + boost), 0);
+}
+
+// The picture's tuning on the shown colour (RenderSettings::lookShadows, lookMidtones,
+// lookHighlights): the midtones' gamma, the highlights' gain, the shadows' lift (the darks only,
+// fading out by the middle), on the colour over the output's white (the HDR10 output's highlights
+// above the paper white scaled with it); then the finish (FinishPicture) when the composite is
+// the last pass that matters. All of them nothing at their defaults. (wkbai's own, no outside code.)
+float3 TunePicture(float3 c, float2 uv, float2 pos)
+{
+	const float top = OutWhite();
+	float3 x = max(c, 0) / top;
+	if (Tune2.x != 1)
+		x = pow(x, Tune2.x);
+	x *= Tune2.y;
+	if (Tune.w != 0) {
+		const float3 dark = saturate(1 - x * 2);
+		x += Tune.w * dark * dark;
+	}
+	c = max(x, 0) * top;
+	return Tune3.x > 0.5 ? c : FinishPicture(c, uv, pos);
+}
+
+// The eye's adaptation (RenderSettings::eyeAdaptation): the scene's brightness on a grid of
+// 64 x 36 (4 taps in each cell) over the whole frame, every cell alike: r the mean log of the
+// luma, g the share of taps near white (the brightest channel over 0.92), so the exposure can
+// hold back where much of the picture would clip; read back on the CPU a few frames later
+// (DiligentPostProcess::sceneLuminance). (Weighted towards the middle of the screen, a low view
+// with a dark forest or the grass in the middle raised the exposure and blew out the cloudy sky
+// above it: the user's play test 18, item L2, 2026-12-15.)
+float2 PS_Lum(VS_OUTPUT input) : SV_Target
+{
+	const float2 o = float2(0.25 / 64, 0.25 / 36);
+	float s = 0, hot = 0;
+	[unroll] for (int i = 0; i < 4; i++) {
+		const float2 uv = input.Uv + float2((i & 1) ? o.x : -o.x, (i & 2) ? o.y : -o.y);
+		const float3 c = SceneCurved(tColor.SampleLevel(sLinear, uv, 0).rgb);
+		s += log(max(dot(c, float3(0.299, 0.587, 0.114)), 0.02));
+		hot += max(c.r, max(c.g, c.b)) > 0.92 ? 1 : 0;
+	}
+	return float2(s * 0.25, hot * 0.25);
 }
 
 float4 PS_Composite(VS_OUTPUT input) : SV_Target
@@ -608,19 +773,32 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	float ao = (tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, -h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, -h.y), 0).r
 		+ tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, h.y), 0).r) * 0.25;
 	c *= lerp(1, ao, Ao.y);
+	// (the HDR look: the added light to the light before the curve, the sum through it again)
+	if (Look.x > 0 && Look.x < 1.5)
+		c = LookUndo(c);
 	c += tBloom.SampleLevel(sLinear, input.Uv, 0).rgb * Bloom.y;
 	c += tShafts.SampleLevel(sLinear, input.Uv, 0).rgb;
 	if (Rainbow.w > 0)
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
+	// the white balance (RenderSettings::lookTemperature, lookTint): on the light, before the curve
+	c *= Tune.rgb;
+	if (Look.x > 0)
+		c = LookRedoTo(c, OutWhite());
 	// fog of war: what none of the player's units sees is darker (not on the sky)
-	c *= fogged >= 0 ? fogged : FogDarkening(input.Uv);
+	// (nor on a lightning bolt before unseen ground: it was grey below the horizon. During a flash
+	// what is near white keeps its light)
+	const float glare = Heat.z * smoothstep(0.75, 1, max(c.r, max(c.g, c.b)));
+	c *= lerp(fogged >= 0 ? fogged : FogDarkening(input.Uv), 1, glare);
+	if (Look.x > 0)
+		c = LookPost(c);
+	c = TunePicture(c, input.Uv, input.Pos.xy);
 	// a dither of the 8-bit output (triangular, +-1 level): the darkening and the added light
 	// above would band the sky's and the haze's smooth gradients
 	// (interleaved gradient noise, twice)
 	float n1 = frac(52.9829189 * frac(dot(input.Pos.xy, float2(0.06711056, 0.00583715))));
 	float n2 = frac(52.9829189 * frac(dot(input.Pos.xy + float2(47.3, 19.1), float2(0.00583715, 0.06711056))));
 	c += (n1 + n2 - 1) / 255;
-	return float4(saturate(c), 1);
+	return float4(clamp(c, 0, OutWhite()), 1);
 }
 
 // The light shafts (RenderSettings::dynamicClouds 2 and up): the sunlight scattered towards the
@@ -692,7 +870,7 @@ float4 PS_Shafts(VS_OUTPUT input) : SV_Target
 				if (all(uv > 0) && all(uv < 1) && tDepth.SampleLevel(sPoint, uv, 0).r >= 0.99999) {
 					// the light sources: only the brightest sky, close to the sun (all of the lit
 					// cloud deck washed the view white instead of drawing beams)
-					float l = dot(tColor.SampleLevel(sLinear, uv, 0).rgb, float3(0.3, 0.59, 0.11));
+					float l = dot(SceneCurved(tColor.SampleLevel(sLinear, uv, 0).rgb), float3(0.3, 0.59, 0.11));
 					float near = exp(-2.2 * length((uv - sunUv) * float2(Sizes.x / Sizes.y, 1)));
 					acc += saturate((l - 0.78) * 4.5) * near * illum;
 				}
@@ -725,7 +903,10 @@ float2 PS_Motion(VS_OUTPUT input) : SV_Target
 
 float4 PS_Copy(VS_OUTPUT input) : SV_Target
 {
-	return float4(saturate(tCopy.Load(int3(input.Pos.xy, 0)).rgb), 1);
+	float3 c = tCopy.Load(int3(input.Pos.xy, 0)).rgb;
+	if (Tune3.x > 0.5)
+		c = FinishPicture(c, input.Uv, input.Pos.xy);
+	return float4(clamp(c, 0, OutWhite()), 1);
 }
 
 // FSR 3's reactive mask (after the SDK's generated one: the tone-mapped colours' largest
@@ -761,6 +942,7 @@ namespace {
 struct DiligentPostProcess::Impl {
 	IRenderDevice* device;
 	TEXTURE_FORMAT colorFormat, depthFormat;
+	TEXTURE_FORMAT sceneFormat; // (the scene's targets: colorFormat, or RGBA16F with the HDR pipeline)
 	uint32_t width = 0, height = 0;             // the scene's
 	uint32_t outputWidth = 0, outputHeight = 0; // the back buffer's
 	RefCntAutoPtr<ITexture> color, depth, ao, bloomA, bloomB, resolved;
@@ -804,6 +986,15 @@ struct DiligentPostProcess::Impl {
 	// FSR 3: the motion vectors; the reactive mask after copyOpaque, with copyAfterWater [1] or
 	// without [0]; the result into the back buffer
 	Pass motionPass, reactivePass[2], copyPass;
+	// the eye's adaptation: the scene's log luma on a 64 x 36 grid (PS_Lum), copied into one of
+	// three staging textures each frame and read once its fence says the copy is done
+	Pass lumPass;
+	RefCntAutoPtr<ITexture> lum, lumStaging[3];
+	RefCntAutoPtr<IFence> lumFence;
+	Uint64 lumSignalled = 0, lumAt[3] = {};
+	int lumNext = 0;
+	float lumMean = 0.0f, lumHot = 0.0f;
+	bool lumFresh = false;
 
 	RefCntAutoPtr<IShader> shader(SHADER_TYPE type, const char* entry)
 	{
@@ -947,15 +1138,16 @@ struct DiligentPostProcess::Impl {
 	}
 };
 
-DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT colorFormat, TEXTURE_FORMAT depthFormat)
+DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT colorFormat, TEXTURE_FORMAT depthFormat, TEXTURE_FORMAT sceneFormat)
 {
 	_impl = new Impl;
 	_impl->device = device;
 	_impl->colorFormat = colorFormat;
+	_impl->sceneFormat = sceneFormat != TEX_FORMAT_UNKNOWN ? sceneFormat : colorFormat;
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 368;
+	cb.Size = 432;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -968,7 +1160,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->makePass(_impl->blurPass[0], "PS_Blur", { "tBloom" }, TEX_FORMAT_RGBA8_UNORM);
 	_impl->makePass(_impl->blurPass[1], "PS_Blur", { "tBloom" }, TEX_FORMAT_RGBA8_UNORM);
 	_impl->makePass(_impl->compositePass, "PS_Composite", { "tColor", "tAo", "tBloom", "tDepth", "tFog", "tShafts" }, colorFormat);
-	_impl->makePass(_impl->shaftsPass, "PS_Shafts", { "tDepth", "tColor", "cloudNoise" }, TEX_FORMAT_RGBA16_FLOAT);
+	_impl->makePass(_impl->shaftsPass, "PS_Shafts", { "tDepth", "tColor", "cloudNoise", "cloudCoverMap" }, TEX_FORMAT_RGBA16_FLOAT);
 	_impl->makePass(_impl->fxaaPass, "PS_Fxaa", { "tResolved" }, colorFormat);
 	for (Pass& pass : _impl->taaPass)
 		_impl->makePass(pass, "PS_Taa", { "tResolved", "tHistory", "tDepth" }, TEX_FORMAT_RGBA16_FLOAT);
@@ -979,7 +1171,23 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->makePass(_impl->motionPass, "PS_Motion", { "tObjectMotion", "tDepth" }, TEX_FORMAT_RG16_FLOAT);
 	for (Pass& pass : _impl->reactivePass)
 		_impl->makePass(pass, "PS_Reactive", { "tColor", "tOpaque", "tWater" }, TEX_FORMAT_R8_UNORM);
-	_impl->makePass(_impl->copyPass, "PS_Copy", { "tCopy" }, colorFormat);}
+	_impl->makePass(_impl->copyPass, "PS_Copy", { "tCopy" }, colorFormat);
+	_impl->makePass(_impl->lumPass, "PS_Lum", { "tColor" }, TEX_FORMAT_RG32_FLOAT);
+	_impl->lum = _impl->target("Scene luminance", 64, 36, TEX_FORMAT_RG32_FLOAT, BIND_RENDER_TARGET);
+	for (int i = 0; i < 3; i++) {
+		TextureDesc sd = _impl->lum->GetDesc();
+		sd.Name = "Scene luminance readback";
+		sd.Usage = USAGE_STAGING;
+		sd.BindFlags = BIND_NONE;
+		sd.CPUAccessFlags = CPU_ACCESS_READ;
+		device->CreateTexture(sd, nullptr, &_impl->lumStaging[i]);
+	}
+	{
+		FenceDesc fd;
+		fd.Name = "Scene luminance fence";
+		device->CreateFence(fd, &_impl->lumFence);
+	}
+}
 
 DiligentPostProcess::~DiligentPostProcess()
 {
@@ -996,7 +1204,7 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->outputHeight = outputHeight;
 	_impl->historyValid = false;
 	const uint32_t hw = (width + 1) / 2, hh = (height + 1) / 2;
-	_impl->color = _impl->target("Scene colour", width, height, _impl->colorFormat, BIND_RENDER_TARGET);
+	_impl->color = _impl->target("Scene colour", width, height, _impl->sceneFormat, BIND_RENDER_TARGET);
 	_impl->depth = _impl->target("Scene depth", width, height, _impl->depthFormat, BIND_DEPTH_STENCIL);
 	_impl->ao = _impl->target("Ambient occlusion", hw, hh, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->bloomA = _impl->target("Bloom A", hw, hh, TEX_FORMAT_RGBA8_UNORM, BIND_RENDER_TARGET);
@@ -1011,6 +1219,7 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 	_impl->contact = _impl->target("Contact shadows", width, height, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->contactRt = nullptr;
 	_impl->bind(_impl->brightPass, { _impl->color });
+	_impl->bind(_impl->lumPass, { _impl->color });
 	_impl->bind(_impl->blurPass[0], { _impl->bloomA });
 	_impl->bind(_impl->blurPass[1], { _impl->bloomB });
 	_impl->bindComposite();
@@ -1029,13 +1238,23 @@ void DiligentPostProcess::resize(uint32_t width, uint32_t height, uint32_t outpu
 		_impl->bind(_impl->rcasPass[i], { rcasSources[i] });
 	_impl->objectMotion = _impl->target("Object motion vectors", width, height, TEX_FORMAT_RG16_FLOAT, BIND_RENDER_TARGET);
 	_impl->motion = _impl->target("Motion vectors", width, height, TEX_FORMAT_RG16_FLOAT, BIND_RENDER_TARGET);
-	_impl->opaque = _impl->target("Scene before water", width, height, _impl->colorFormat, BIND_NONE);
-	_impl->afterWater = _impl->target("Scene before transparency", width, height, _impl->colorFormat, BIND_NONE);
+	_impl->opaque = _impl->target("Scene before water", width, height, _impl->sceneFormat, BIND_NONE);
+	_impl->afterWater = _impl->target("Scene before transparency", width, height, _impl->sceneFormat, BIND_NONE);
 	_impl->reactive = _impl->target("Reactive mask", width, height, TEX_FORMAT_R8_UNORM, BIND_RENDER_TARGET);
 	_impl->bind(_impl->motionPass, { _impl->objectMotion, _impl->depth });
 	_impl->bind(_impl->reactivePass[0], { _impl->color, _impl->opaque, _impl->opaque });
 	_impl->bind(_impl->reactivePass[1], { _impl->color, _impl->opaque, _impl->afterWater });
 	_impl->copySource = nullptr;
+}
+
+bool DiligentPostProcess::sceneLuminance(float& logMean, float& hotShare)
+{
+	if (!_impl->lumFresh)
+		return false;
+	_impl->lumFresh = false;
+	logMean = _impl->lumMean;
+	hotShare = _impl->lumHot;
+	return true;
 }
 
 bool DiligentPostProcess::fsr3Ready()
@@ -1257,9 +1476,14 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		const bool blurOn = settings.motionBlur > 0.0f && _impl->prevValid && !settings.ortho;
 		const float blur[4] = { blurOn ? std::clamp(settings.motionBlur, 0.0f, 1.0f) : 0.0f, 48.0f * w / 1920.0f + 8.0f, 0.25f * w, std::clamp(settings.tiltShift, 0.0f, 1.0f) * 14.0f * w / 1920.0f };
 		memcpy((float*)mapped + 80, blur, sizeof(blur));
-		const float heat[8] = { settings.heatShimmer, settings.clockSeconds, 0, 0,
+		const float heat[8] = { settings.heatShimmer, settings.clockSeconds, settings.lightningFlash, 0,
 			settings.rainbow[0], settings.rainbow[1], settings.rainbow[2], settings.ortho ? 0.0f : settings.rainbow[3] };
 		memcpy((float*)mapped + 84, heat, sizeof(heat));
+		memcpy((float*)mapped + 92, settings.look, sizeof(settings.look));
+		memcpy((float*)mapped + 96, settings.tune, sizeof(settings.tune));
+		// (the vignette and the grain after the temporal passes: TAA's, FSR 3's)
+		const float late[4] = { taaOn || (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) ? 1.0f : 0.0f, 0, 0, 0 };
+		memcpy((float*)mapped + 104, late, sizeof(late));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);
@@ -1295,6 +1519,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "tDepth")->Set(_impl->depth->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "tColor")->Set(_impl->color->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(settings.cloudNoise);
+				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudCoverMap")->Set(settings.cloudCoverMap);
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(settings.cloudBuffer);
 				_impl->shaftsBuffer = settings.cloudBuffer;
 				_impl->shaftsNoise = settings.cloudNoise;
@@ -1305,6 +1530,46 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			ctx->ClearRenderTarget(rtv, black, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		}
+	}
+	// the eye's adaptation: the scene's brightness measured (the 3D scene alone, before the
+	// composite's bloom and fog of war) and read back once the GPU has it, a few frames late
+	if (settings.measureLuminance && _impl->lumFence && _impl->lumStaging[2]) {
+		_impl->run(ctx, _impl->lumPass, _impl->lum);
+		// (unbound before the copy below: else Diligent unbinds it itself and says so in the log,
+		// every frame)
+		ctx->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
+		const int slot = _impl->lumNext;
+		_impl->lumNext = (slot + 1) % 3;
+		// (the slot's last copy read first, if done, before it is written again)
+		const Uint64 done = _impl->lumFence->GetCompletedValue();
+		for (int k = 0; k < 3; k++) {
+			const int i = (slot + k) % 3;
+			if (_impl->lumAt[i] == 0 || _impl->lumAt[i] > done)
+				continue;
+			MappedTextureSubresource m;
+			ctx->MapTextureSubresource(_impl->lumStaging[i], 0, 0, MAP_READ, MAP_FLAG_DO_NOT_WAIT, nullptr, m);
+			if (m.pData) {
+				double s = 0, hot = 0;
+				for (int y = 0; y < 36; y++) {
+					const float* row = (const float*)((const uint8_t*)m.pData + (size_t)y * m.Stride);
+					for (int x = 0; x < 64; x++) {
+						s += row[x * 2];
+						hot += row[x * 2 + 1];
+					}
+				}
+				ctx->UnmapTextureSubresource(_impl->lumStaging[i], 0, 0);
+				if (std::isfinite(s)) {
+					_impl->lumMean = (float)(s / (64 * 36));
+					_impl->lumHot = (float)(hot / (64 * 36));
+					_impl->lumFresh = true;
+				}
+			}
+			_impl->lumAt[i] = 0;
+		}
+		CopyTextureAttribs copy{ _impl->lum, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, _impl->lumStaging[slot], RESOURCE_STATE_TRANSITION_MODE_TRANSITION };
+		ctx->CopyTexture(copy);
+		ctx->EnqueueSignal(_impl->lumFence, ++_impl->lumSignalled);
+		_impl->lumAt[slot] = _impl->lumSignalled;
 	}
 	_impl->historyValid = taaOn;
 	_impl->prevViewProj = viewProj;

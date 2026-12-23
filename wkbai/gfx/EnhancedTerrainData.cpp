@@ -416,9 +416,11 @@ const Bitmap* TerrainGrassBuilder::grassPicture(Terrain* terrain, int x, int z)
 	constexpr float tilesize = 5.0f;
 	const float h00 = terrain->getVertex(x, z), h10 = terrain->getVertex(x + 1, z);
 	const float h11 = terrain->getVertex(x + 1, z + 1), h01 = terrain->getVertex(x, z + 1);
-	// none on steep ground (a rise of more than 0.6 per unit)
+	// none on steep ground: a rise of more than 1 per unit, 45 degrees (from 0.6, 31 degrees: the
+	// grass slopes of the hills stood bare, the user's play test 8 of 17.9, 2026-11-30: "Why do
+	// grass slopes dont have grass? Too steep?")
 	const float rise = std::max({ std::abs(h10 - h00), std::abs(h01 - h00), std::abs(h11 - h01), std::abs(h11 - h10) }) / tilesize;
-	if (rise > 0.6f)
+	if (rise > 1.0f)
 		return nullptr;
 	auto it = atlases.find(tile->texture->file);
 	if (it == atlases.end())
@@ -1296,6 +1298,7 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 	};
 	std::vector<float> toOpen((size_t)W * H, 1e30f), toRiver((size_t)W * H, 1e30f), toShore((size_t)W * H, 1e30f);
 	const auto everywhere = [](int) { return true; };
+	std::vector<uint8_t> wideByShape((size_t)W * H, 0); // the wide water found (not a river by its shape)
 	int flowing = 0;
 	for (int bi = 0; bi < (int)bodies.size(); bi++) {
 		const Body& bd = bodies[bi];
@@ -1307,13 +1310,30 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 		for (int t : bd.tiles)
 			if (shore[t] >= openAt)
 				open.push_back(t);
+		// where the body's water lies at several levels (a stream down steps or a slope), its
+		// lowest: the water runs there, never back up (towards the widest part, the stream below
+		// a pool had flowed up into it, the user's play test 5 of 17.9, 2026-11-29: "water still
+		// seems visually to flow upstream before a water cascade")
+		const bool stepped = bd.hi - bd.lo > 0.1f;
+		std::vector<float> toLowest;
+		if (stepped) {
+			std::vector<int> lowest;
+			for (int t : bd.tiles)
+				if (level(t) <= bd.lo + 0.05f)
+					lowest.push_back(t);
+			toLowest.assign((size_t)W * H, 1e30f);
+			distances(bi, lowest, everywhere, toLowest);
+		}
 		if (open.empty()) {
-			// narrow all through: towards its widest part
+			// narrow all through: towards its widest part, or down to its lowest
 			std::vector<int> widest;
 			for (int t : bd.tiles)
 				if (shore[t] == bd.widest)
 					widest.push_back(t);
-			distances(bi, widest, everywhere, toOpen);
+			if (stepped)
+				toOpen = toLowest;
+			else
+				distances(bi, widest, everywhere, toOpen);
 			for (int t : bd.tiles) {
 				downhill(t, toOpen, false, dirX[t], dirZ[t]);
 				speed[t] = std::clamp((7.0f - shore[t]) / 5.0f, 0.4f, 1.0f);
@@ -1335,17 +1355,26 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 		// how far the rivers' water reaches into the wide water, and the way to its shore
 		distances(bi, rivers, [&](int n) { return !isRiver(n); }, toRiver);
 		distances(bi, coast, [&](int n) { return !isRiver(n); }, toShore);
+		// (the wide water's lowest level: river water below it runs away from it, to the lowest)
+		float openLow = 1e30f;
+		for (int t : open)
+			openLow = std::min(openLow, level(t));
 		for (int t : bd.tiles) {
 			if (isRiver(t)) {
-				downhill(t, toOpen, false, dirX[t], dirZ[t]);
+				downhill(t, stepped && level(t) < openLow - 0.1f ? toLowest : toOpen, false, dirX[t], dirZ[t]);
 				speed[t] = std::clamp((8.0f - shore[t]) / 5.0f, 0.45f, 1.0f);
 				river[t] = 1.0f;
 				continue;
 			}
 			// wide water: towards the nearest shore, except off a river's mouth, where the
 			// river's water carries on out into it
+			wideByShape[t] = 1;
 			float sx, sz, rx = 0, rz = 0;
 			downhill(t, toShore, true, sx, sz);
+			// (into a lake, enclosed by land, only a few tiles: carried on out over its open water,
+			// a lake had shown a current running across it, and no waves where it ran, the user,
+			// 2026-12-06: "large lakes should not have a visible flow direction but their surface
+			// should have waves that are wind dependent")
 			const float w = rivers.empty() ? 0.0f : std::clamp(1.0f - toRiver[t] / std::max(10.0f, openAt), 0.0f, 1.0f);
 			if (w > 0) {
 				downhill(t, toRiver, false, rx, rz); // towards the river: its water comes the other way
@@ -1366,6 +1395,44 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 	// unless a waterway is there), its painted lakes and seas wide water
 	const WaterDesign* design = terrain->waterDesign.get();
 	int designed = 0;
+	// the lakes' wide water as found by the shapes: pieces of it enclosed by land, not reaching
+	// the map's edge. A river's water carries on into them only a few tiles: carried on out over
+	// a lake's open water (10 tiles and more, as into a sea), a lake had shown a current running
+	// across it, and no waves where it ran (the user, 2026-12-06: "large lakes should not have a
+	// visible flow direction but their surface should have waves that are wind dependent")
+	std::vector<uint8_t> inLake((size_t)W * H, 0);
+	{
+		constexpr float LAKE_PLUME = 4.0f;
+		std::vector<uint8_t> seen((size_t)W * H, 0);
+		auto wide = [&](int x, int z) { return isWater(x, z) && wideByShape[z * W + x]; };
+		for (int start = 0; start < W * H; start++) {
+			if (seen[start] || !wide(start % W, start / W))
+				continue;
+			std::vector<int> piece = { start };
+			seen[start] = 1;
+			bool edge = false;
+			for (size_t i = 0; i < piece.size(); i++) {
+				const int x = piece[i] % W, z = piece[i] / W;
+				edge = edge || x == 0 || z == 0 || x == W - 1 || z == H - 1;
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + nx[k], az = z + nz[k];
+					if (wide(ax, az) && !seen[az * W + ax]) {
+						seen[az * W + ax] = 1;
+						piece.push_back(az * W + ax);
+					}
+				}
+			}
+			if (!edge)
+				for (int t : piece) {
+					inLake[t] = 1;
+					const float w = std::clamp(1.0f - toRiver[t] / LAKE_PLUME, 0.0f, 1.0f);
+					if (river[t] > w) {
+						river[t] = w;
+						speed[t] = 0.3f + 0.5f * w;
+					}
+				}
+		}
+	}
 	if (design) {
 		for (int t = 0; t < W * H; t++) {
 			const int x = t % W, z = t / W;
@@ -1374,7 +1441,12 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			const char c = design->at(x, z);
 			float wx, wz, wd, toMouth;
 			const bool onWay = design->nearestWaterway((x - terrain->edge + 0.5f) * 5.0f, (z - terrain->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
-			if (onWay && (c == WaterDesign::AUTO || c == WaterDesign::RIVER)) {
+			// (a waterway through a lake's open water, wide by its shape and enclosed by land, leaves
+			// it a lake: made a river there, the lake had flowed along the waterway, its ripples
+			// carried across it and no waves on it, the user, 2026-12-06: "large lakes should not
+			// have a visible flow direction")
+			const bool lakeOpen = c == WaterDesign::AUTO && inLake[t];
+			if (onWay && !lakeOpen && (c == WaterDesign::AUTO || c == WaterDesign::RIVER)) {
 				dirX[t] = wx;
 				dirZ[t] = wz;
 				// (its designed current where it has one: 2.5 m/s and more full flow; else by the
@@ -1436,6 +1508,56 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 				else if (c != WaterDesign::AUTO)
 					(*sea)[t] = 0;
 			}
+		// a bay: water beside the sea, all of it at the sea's level, no waterway through it and
+		// some width, is the sea's too (narrow, far from the open water, it had been called a
+		// river: drawn as a lake without the sea's waves, muddy in the rain and taken for a river's
+		// flood, the user's play test 12 of 17.9, 2026-12-05: "Why is this not ocean but lake???",
+		// "Still flood in ocean without a river!")
+		std::vector<int8_t> done((size_t)W * H, 0);
+		std::vector<int> piece;
+		for (int start = 0; start < W * H; start++) {
+			if (done[start] || (*sea)[start] || !isWater(start % W, start / W))
+				continue;
+			piece.assign(1, start);
+			done[start] = 1;
+			float seaLevel = 1e30f;
+			bool flat = true, painted = false;
+			int widest = 0;
+			const float lv0 = level(start);
+			for (size_t i = 0; i < piece.size(); i++) {
+				const int t = piece[i], x = t % W, z = t / W;
+				flat = flat && std::fabs(level(t) - lv0) <= 0.3f;
+				widest = std::max(widest, shore[t]);
+				painted = painted || (design && design->at(x, z) != WaterDesign::AUTO);
+				for (int k = 0; k < 4; k++) {
+					const int ax = x + nx[k], az = z + nz[k];
+					if (!isWater(ax, az))
+						continue;
+					const int a = az * W + ax;
+					if ((*sea)[a])
+						seaLevel = std::min(seaLevel, level(a));
+					else if (!done[a]) {
+						done[a] = 1;
+						piece.push_back(a);
+					}
+				}
+			}
+			if (seaLevel > 1e29f || !flat || painted || widest < 3 || std::fabs(lv0 - seaLevel) > 0.3f)
+				continue;
+			bool onWay = false;
+			if (design)
+				for (size_t i = 0; i < piece.size() && !onWay; i++) {
+					float wx, wz, wd, toMouth;
+					onWay = design->nearestWaterway((piece[i] % W - (int)terrain->edge + 0.5f) * 5.0f, (piece[i] / W - (int)terrain->edge + 0.5f) * 5.0f, wx, wz, wd, toMouth) >= 0;
+				}
+			if (onWay)
+				continue;
+			for (int t : piece) {
+				(*sea)[t] = 255;
+				river[t] = 0.0f;
+				speed[t] = std::min(speed[t], 0.3f);
+			}
+		}
 	}
 	// smoothed: the velocity (direction x speed) and the river share, ten passes of a 3 x 3
 	// average over water tiles of the same body. Two passes of the bare direction had left it
@@ -1477,6 +1599,107 @@ std::vector<uint8_t> BuildWaterFlow(Terrain* terrain, std::vector<uint8_t>* sea)
 			dirX[t] /= len;
 			dirZ[t] /= len;
 		}
+	}
+	// never uphill: where the water's own surface falls (a sloped river's surface, or the steps
+	// down to a lower water tile beside it), the flow runs down it. The way to a narrow body's
+	// widest part and the smoothing across its levels had turned the water above a cascade back
+	// up the stream (the user's play test 5 of 17.9, 2026-11-29: "water still seems visually to
+	// flow upstream before a water cascade")
+	for (int t = 0; t < W * H; t++) {
+		if (body[t] < 0)
+			continue;
+		const int x = t % W, z = t / W;
+		// The way down, tile to tile, never back (the user, play test 7 of 17.9, 2026-11-29: "The
+		// river/stream flow goes from one water tile to the next in a succession. And it can never
+		// reverse direction and flow against its path"): on a sloped river its surface's way down
+		// (over the tile and the sloped tiles round it, so a bend's tilt towards a bank does not
+		// turn it across), on stepped water the steps down to lower water beside it. A designed
+		// waterway's path (within its width and two tiles beside it) gives the way where it runs
+		// down that too, following its bends; level water takes the path's way as it is.
+		float wayX = 0, wayZ = 0;
+		bool onWay = false;
+		if (design) {
+			const char c = design->at(x, z);
+			if (c == WaterDesign::AUTO || c == WaterDesign::RIVER) {
+				const float px = (x - terrain->edge + 0.5f) * 5.0f, pz = (z - terrain->edge + 0.5f) * 5.0f;
+				float best = 1e30f;
+				for (const auto& way : design->waterways)
+					for (size_t i = 0; i + 1 < way.points.size(); i++) {
+						const float ax = way.points[i].x, az = way.points[i].z, sx = way.points[i + 1].x - ax, sz = way.points[i + 1].z - az;
+						const float len2 = sx * sx + sz * sz;
+						if (len2 < 1e-6f)
+							continue;
+						const float u = std::clamp(((px - ax) * sx + (pz - az) * sz) / len2, 0.0f, 1.0f);
+						const float dx = px - (ax + sx * u), dz = pz - (az + sz * u), d = dx * dx + dz * dz;
+						const float reach = way.width + 10.0f;
+						if (d < best && d <= reach * reach) {
+							best = d;
+							const float len = std::sqrt(len2);
+							wayX = sx / len;
+							wayZ = sz / len;
+							onWay = true;
+						}
+					}
+			}
+		}
+		auto slopedDown = [&](int ax, int az, float& sx, float& sz) {
+			const TerrainTile* a = terrain->getTile(ax, az);
+			if (!a || !a->slopedWater)
+				return false;
+			const float s00 = terrain->slopedSurfaceAt(ax, az), s10 = terrain->slopedSurfaceAt(ax + 1, az);
+			const float s01 = terrain->slopedSurfaceAt(ax, az + 1), s11 = terrain->slopedSurfaceAt(ax + 1, az + 1);
+			if (s00 == Terrain::NO_SLOPED_SURFACE || s10 == Terrain::NO_SLOPED_SURFACE || s01 == Terrain::NO_SLOPED_SURFACE || s11 == Terrain::NO_SLOPED_SURFACE)
+				return false;
+			sx = ((s00 + s01) - (s10 + s11)) * 0.5f; // downhill
+			sz = ((s00 + s10) - (s01 + s11)) * 0.5f;
+			return true;
+		};
+		float gx = 0, gz = 0;
+		if (terrain->getTile(x, z)->slopedWater)
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					float sx, sz;
+					if (slopedDown(x + dx, z + dz, sx, sz)) {
+						gx += sx * (dx == 0 && dz == 0 ? 2.0f : 1.0f);
+						gz += sz * (dx == 0 && dz == 0 ? 2.0f : 1.0f);
+					}
+				}
+		if (gx * gx + gz * gz < 0.02f * 0.02f) {
+			// the steps down to lower water round it, in the same body
+			gx = gz = 0;
+			for (int k = 0; k < 8; k++) {
+				const int ax = x + nx[k], az = z + nz[k];
+				if (!isWater(ax, az) || body[az * W + ax] != body[t])
+					continue;
+				const float drop = level(t) - level(az * W + ax);
+				if (drop <= 0.02f)
+					continue;
+				const float inv = k < 4 ? 1.0f : 0.70711f;
+				gx += nx[k] * inv * drop;
+				gz += nz[k] * inv * drop;
+			}
+		}
+		const float g = std::sqrt(gx * gx + gz * gz);
+		if (g < 0.02f) {
+			// level water: the path's way where it has one, else as found
+			if (onWay) {
+				dirX[t] = wayX;
+				dirZ[t] = wayZ;
+				speed[t] = std::max(speed[t], 0.5f);
+			}
+			continue;
+		}
+		gx /= g;
+		gz /= g;
+		if (onWay && wayX * gx + wayZ * gz > 0.3f) {
+			dirX[t] = wayX; // the path, running down the water (within 70 degrees)
+			dirZ[t] = wayZ;
+		}
+		else if (dirX[t] * gx + dirZ[t] * gz < 0.9f) {
+			dirX[t] = gx; // straight down the water (the way found was off it by more than 25 degrees)
+			dirZ[t] = gz;
+		}
+		speed[t] = std::max(speed[t], 0.5f);
 	}
 	for (int t = 0; t < W * H; t++) {
 		out[t * 4] = (uint8_t)std::clamp(dirX[t] * 127.5f + 128.0f, 0.0f, 255.0f);

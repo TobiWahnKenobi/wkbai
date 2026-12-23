@@ -1,6 +1,7 @@
 // wkbai - the host's map for a multiplayer game's guests (NetMaps.h)
 
 #include "NetMaps.h"
+#include "platform.h"
 #include "MapFolder.h"
 #include "network.h"
 #include "file.h"
@@ -33,6 +34,7 @@ namespace {
 		fs::create_directories(p.parent_path(), ec);
 		std::ofstream f(p, std::ios::binary);
 		f.write(data.data(), (std::streamsize)data.size());
+		f.close(); // (the last of it leaves the buffer here: a full disk shows)
 		return (bool)f;
 	}
 	uint64_t Fnv(uint64_t h, const void* data, size_t n)
@@ -246,7 +248,7 @@ std::string UsedHash(const std::string& gamePath)
 	return it == g_used.end() ? std::string() : it->second;
 }
 
-void WriteInUse(const fs::path& recording)
+bool WriteInUse(const fs::path& recording)
 {
 	std::string text;
 	{
@@ -254,8 +256,7 @@ void WriteInUse(const fs::path& recording)
 		for (const auto& [gamePath, hash] : g_used)
 			text += hash + " " + gamePath + "\n";
 	}
-	if (!text.empty())
-		WriteAll(recording / "netmaps.txt", text);
+	return text.empty() || WriteFileWhole(recording / "netmaps.txt", text.data(), text.size());
 }
 
 void UseRecorded(const fs::path& recording)

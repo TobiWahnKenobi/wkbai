@@ -214,29 +214,10 @@ void Server::lockstepHostPrepare(const std::string& levelFile)
 		if (save)
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
 		pj["you"] = p.id;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'P') + pj.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.prepared = true;
 	}
 	printf("LOCKSTEP host: the guests load %s too\n", levelFile.c_str());
-}
-
-// A Lua AI's file in the start's JSON: its text, or { "hex": its bytes } when it isn't UTF-8 (an
-// old editor's umlaut in a comment: dump() threw as the game started). The bytes as they are, not
-// repaired: every peer plays the same script
-nlohmann::json LockstepScriptJson(const std::string& code)
-{
-	if (Utf8Repaired(code) == code)
-		return code;
-	return { { "hex", Relay::Hex(code) } };
-}
-
-bool LockstepScriptFromJson(const nlohmann::json& j, std::string& code)
-{
-	const bool hex = j.is_object() && j.contains("hex") && j["hex"].is_string();
-	if (!hex && !j.is_string())
-		return false;
-	code = hex ? Relay::FromHex(j["hex"].get_ref<const std::string&>()) : j.get<std::string>();
-	return true;
 }
 
 void Server::lockstepHostStart(const std::string& setupJson, const std::string& levelFile)
@@ -265,14 +246,10 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 	// the Lua AIs as this computer has them (as a recording keeps them)
 	nlohmann::json scripts = nlohmann::json::object();
 	for (const auto& [id, name] : aiScripts) {
-		const std::string path = LuaAIPath(name);
-		if (name.empty() || scripts.contains(name) || !FileExists(path.c_str()))
+		std::string code;
+		if (name.empty() || scripts.contains(name) || !luaAICode(name, code))
 			continue;
-		char* text = nullptr;
-		int size = 0;
-		LoadFile(path.c_str(), &text, &size);
-		scripts[name] = LockstepScriptJson(std::string(text ? text : "", text ? size : 0));
-		free(text);
+		scripts[name] = code;
 	}
 	b["luaScripts"] = scripts;
 	b["setupActions"] = ln.setupActions;
@@ -286,7 +263,10 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		ln.startFile.assign(text ? text : "", text ? size : 0);
 		free(text);
 	}
-	ln.beginJson = b.dump();
+	// (invalid UTF-8 replaced, never thrown: the names are checked as they come, this is the backstop)
+	ln.beginJson = b.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+	// the host plays the scripts as the guests get them
+	keepLuaScripts(nlohmann::json::parse(ln.beginJson));
 	for (LockNet::Peer& p : ln.peers) {
 		if (p.gone || !p.link)
 			continue;
@@ -295,7 +275,7 @@ void Server::lockstepHostStart(const std::string& setupJson, const std::string& 
 		nlohmann::json mine = b;
 		mine["you"] = p.id;
 		mine["catchUp"] = false;
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		p.begun = true;
 		p.heardAt = Ticks();
 	}
@@ -314,7 +294,7 @@ void Server::lockstepClientsJson(nlohmann::json& b)
 		clientInfos[0].name = clientDisplayName(0);
 	for (size_t i = 0; i < clientLinks.size(); i++) {
 		players.push_back(i < clientPlayerObjects.size() && clientPlayerObjects[i] ? clientPlayerObjects[i]->id : 0u);
-		names.push_back(i < clientInfos.size() ? Utf8Repaired(clientInfos[i].name) : std::string());
+		names.push_back(i < clientInfos.size() ? clientInfos[i].name : std::string());
 		watching.push_back(i < clientInfos.size() && clientInfos[i].spectator);
 	}
 	b["players"] = players;
@@ -355,7 +335,7 @@ void Server::lockstepSendJoins()
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + snapshot));
 		else if (mine.value("startFile", false))
 			p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'F') + ln.startFile));
-		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump()));
+		p.link->send(NetPacket(Head(NETCLIMSG_LOCKSTEP, 'B') + mine.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
 		// the turns from there (all: from the start), in packets of about 60 kB
 		std::string batch;
 		size_t sent = 0;
@@ -403,15 +383,9 @@ int Server::lockstepSnapshot(uint32_t peerId, nlohmann::json& mine, std::string&
 		}
 		return 0;
 	}
-	const std::filesystem::path dir = g_userPath / "saved" / "Lockstep";
-	std::error_code ec;
-	std::filesystem::create_directories(dir, ec);
-	const std::filesystem::path file = dir / "join.sav";
-	if (!saveGame(PathToUtf8(file).c_str()))
-		return 0;
-	std::ifstream in(file, std::ios::binary);
-	snapshot.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-	if (snapshot.empty())
+	// (in memory: no wait for the disk while every peer is held, and all of the game whatever the
+	// "saveFormat" setting, whose original format would leave the AI and the rest in side files)
+	if (!saveGameToMemory(snapshot) || snapshot.empty())
 		return 0;
 	ln.snapshotAt = ln.step;
 	mine["snapshot"] = true;
@@ -524,26 +498,26 @@ void Server::lockstepGuestBegin(const nlohmann::json& begin)
 	maxSpectators = begin.value("maxSpectators", 4);
 	aiTakeOver = begin.value("aiTakeOver", true);
 	// the host's Lua AIs, used instead of this computer's (AIController::startLuaAI)
-	replayScripts = g_userPath / "saved" / "Lockstep" / "LuaAI";
-	std::error_code ec;
-	std::filesystem::remove_all(replayScripts, ec);
-	std::filesystem::create_directories(replayScripts, ec);
-	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a name
-	// as "../../x" or an absolute one wrote outside this folder; a device's, as CON, to the
-	// console: FileNameOk)
+	keepLuaScripts(begin);
+}
+
+void Server::keepLuaScripts(const nlohmann::json& begin)
+{
+	keptScripts.clear();
+	// (a name from the host, or from a relay anyone may run: a file name only, no folder; a
+	// recording writes them as files: a name as "../../x" or an absolute one would be written
+	// outside its folder, a device's, as CON, to the console: FileNameOk)
 	const auto fileName = [](const std::string& n) {
 		return n.size() < 128 && n.find("..") == std::string::npos && FileNameOk(n) && FileNameOk(n + ".lua");
 	};
 	const nlohmann::json none = nlohmann::json::object();
 	const nlohmann::json& scripts = begin.contains("luaScripts") && begin["luaScripts"].is_object() ? begin["luaScripts"] : none;
 	for (const auto& [name, text] : scripts.items()) {
-		std::string code;
-		if (!fileName(name) || !LockstepScriptFromJson(text, code)) {
+		if (!fileName(name) || !text.is_string()) {
 			printf("Lockstep: the host's Lua AI \"%.60s\" left out (not a file name)\n", name.c_str());
 			continue;
 		}
-		std::ofstream out(replayScripts / PathFromUtf8(name + ".lua"), std::ios::binary);
-		out.write(code.data(), code.size());
+		keptScripts[luaAIKey(name)] = text.get_ref<const std::string&>();
 	}
 }
 
@@ -834,7 +808,7 @@ void Server::lockstepHostNetwork()
 					continue;
 				// a spectator's chat: relayed to the spectators, not a turn (Server::spectatorChat)
 				if (index > 0 && type == NETSRVMSG_TEST && spectatorInGame(index) && acceptsMessage(index, type)) {
-					std::string text = packet.data.substr(3).c_str(); // (zero-ended)
+					std::string text = NetPacketWriter::validUtf8(packet.data.substr(3).c_str()); // (zero-ended)
 					if (!text.empty() && text[0] == '\x01') // (no allies to a spectator)
 						text.erase(0, 1);
 					spectatorChat(text);
@@ -899,9 +873,11 @@ void Server::lockstepHostNetwork()
 				}
 			}
 		}
-		// a guest that says nothing for 20 seconds is gone (the transport then reports it: removeClient)
-		if (p.begun && now - p.heardAt > (p.ready ? 20000u : 180000u) && !p.gone) {
-			printf("LOCKSTEP host: guest %u says nothing for %d s: disconnected\n", p.id, p.ready ? 20 : 180);
+		// a guest that says nothing for 15 seconds is gone (the transport then reports it: removeClient).
+		// (Before ENet's own timeout of 20 s (EnetTransport: enet_peer_timeout) drops it: at 20 s the
+		// two raced, a frozen guest's link dropped as lost as often as let go as silent)
+		if (p.begun && now - p.heardAt > (p.ready ? 15000u : 180000u) && !p.gone) {
+			printf("LOCKSTEP host: guest %u says nothing for %d s: disconnected\n", p.id, p.ready ? 15 : 180);
 			p.link->disconnect(false);
 			p.heardAt = now;
 		}
@@ -930,7 +906,7 @@ void Server::lockstepGuestNetwork()
 		ln.hostLink->send(NetPacket(Head(NETSRVMSG_LOCKSTEP, 'R') + simFingerprint()));
 	}
 	// with no turn to play (the host waits for another guest, or pauses) it says how far it is
-	// every second anyway: the host lets a guest that says nothing for 20 s go
+	// every second anyway: the host lets a guest that says nothing for 15 s go
 	if (ln.started && !ln.stopped && Ticks() - ln.reportedAt >= 1000) {
 		std::string packet = Head(NETSRVMSG_LOCKSTEP, 'A');
 		PutU32(packet, ln.step);
@@ -1278,6 +1254,8 @@ void Server::lockstepTick()
 			printf("LOCKSTEP guest %u: the host left at step %u, the game %s %s\n", ln.me, ln.step, saved ? "saved to" : "could not be saved to", path.c_str());
 			if (saved)
 				reason += "; it is saved as \"" + name + "\": host it from the Multiplayer menu to play on";
+			else
+				reason += "; it could not be saved (is the disk full?)";
 		}
 		lockstepStop(ln.step, reason, !ln.host);
 	}

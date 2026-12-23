@@ -229,6 +229,12 @@ enum NetClientMessages {
 	NETCLIMSG_MAP_FILE,
 	// The spectator relay's own messages (relay/RelayProtocol.h): a kind letter, then its fields
 	NETCLIMSG_RELAY,
+	// wkbai's peasant lodging (PeasantLodging.h): the sleepers inside the shelters, for the
+	// indicator by a building's health bar and in its selection panel: why (8 bits: 1 the night,
+	// 2 the winter, 128 the first part: the list begins anew), count (8 bits), then each shelter's
+	// id (32 bits) and sleepers (16 bits), 40 to a part. All of them when they change (checked
+	// once a game second), and to a client joining
+	NETCLIMSG_SHELTERED,
 };
 
 enum NetServerMessages {
@@ -334,6 +340,37 @@ struct NetPacketWriter {
 		size_t end = max;
 		while (end > 0 && ((unsigned char)str[end] & 0xC0) == 0x80) end--;
 		return str.substr(0, end);
+	}
+	// str with every byte that isn't part of a valid UTF-8 letter made '?' (overlong forms, surrogates
+	// and beyond U+10FFFF too): a changed client's name or chat line in a JSON dump threw (nlohmann
+	// type_error 316) and ended the host's game
+	static std::string validUtf8(const std::string &str) {
+		std::string out;
+		out.reserve(str.size());
+		const size_t n = str.size();
+		for (size_t i = 0; i < n;) {
+			const unsigned char c = (unsigned char)str[i];
+			size_t len = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+			bool ok = len > 0 && i + len <= n;
+			uint32_t cp = len == 1 ? c : len == 2 ? (c & 0x1F) : len == 3 ? (c & 0x0F) : (c & 0x07);
+			for (size_t k = 1; ok && k < len; k++) {
+				const unsigned char d = (unsigned char)str[i + k];
+				ok = (d & 0xC0) == 0x80;
+				cp = (cp << 6) | (d & 0x3F);
+			}
+			if (ok && len > 1)
+				ok = !(len == 2 && cp < 0x80) && !(len == 3 && cp < 0x800) && !(len == 4 && cp < 0x10000)
+					&& !(cp >= 0xD800 && cp <= 0xDFFF) && cp <= 0x10FFFF;
+			if (ok) {
+				out.append(str, i, len);
+				i += len;
+			}
+			else {
+				out.push_back('?');
+				i++;
+			}
+		}
+		return out;
 	}
 	void writeVector3(const Vector3 &vec) { writeFloat(vec.x); writeFloat(vec.y); writeFloat(vec.z); }
 

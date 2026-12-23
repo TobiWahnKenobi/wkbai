@@ -30,11 +30,12 @@ Six levels. Each sets the settings of the other graphics pages (water, clouds, l
 | Building shadow detail | Original | Original | Original | High | Very high | Very high |
 | Wall shadows, real character shadows | Off | Walls | Both | Both | Both | Both |
 | Contact shadows | Off | Off | Off | On | On | On |
+| Tree ground shadows | Off | On | On | On | On | On |
 | Grass (density, distance) | Off | Off | 1.5, 60 | 3, 80 | 3, 120 | 4, 160 |
 | Trees in the wind | Off | Sway | Sway and leaves | Sway and leaves | Sway and leaves | Sway and leaves |
 | Terrain tessellation | Off | Off | Low | Medium | Medium | High |
 | Parallax (terrain / models) | Off / Off | Off / Off | Off / Low | Off / High | Medium / High | High / High |
-| [Extend map](terrain-grass.md) | Off | Off | Off | Off | Near | Far (with far land textures) |
+| [Extend map](terrain-grass.md) | Off | Off | Off | Off | Near | Far (with far land textures, trees and tree shadows) |
 | Ambient occlusion, bloom | Off | Off | On | On | On | On |
 | [Anti-aliasing](anti-aliasing.md#anti-aliasing) | Off | FXAA | TAA | AMD FSR 3.1 | AMD FSR 3.1 | AMD FSR 3.1 |
 | Anisotropic filtering | Off | 4x | 8x | 16x | 16x | 16x |

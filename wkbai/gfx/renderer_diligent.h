@@ -26,6 +26,23 @@ struct DiligentGfx : IRenderer
 	Diligent::RefCntAutoPtr<Diligent::IRenderDevice> device;
 	Diligent::RefCntAutoPtr<Diligent::IDeviceContext> ctx;
 	Diligent::RefCntAutoPtr<Diligent::ISwapChain> swapChain;
+	// The 3D scene's colour format while the post-processing draws it offscreen: the swap chain's,
+	// or RGBA16F with the HDR pipeline (RenderSettings::hdrPipeline, read at the start). The world's
+	// renderers make their pipelines for it; the ones that also draw into the back buffer (the
+	// models' unit portraits, the legacy pipeline's 2D and old 3D) for both, chosen by
+	// CurrentColorFormat.
+	Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN;
+	// The format the frame (the processed scene and the HUD over it) is drawn in: the swap
+	// chain's, or RGBA16F with the HDR10 output (RenderSettings::hdrOutput), whose own target
+	// stands in for the back buffer and is encoded to PQ just before Present. scenePipeline: the
+	// HDR pipeline is on (sceneFormat a float target, the curve once in the composite).
+	Diligent::TEXTURE_FORMAT backFormat = Diligent::TEX_FORMAT_UNKNOWN;
+	bool scenePipeline = false;
+	Diligent::TEXTURE_FORMAT CurrentColorFormat()
+	{
+		Diligent::ITextureView* v = CurrentColorTarget();
+		return v ? v->GetDesc().Format : backFormat;
+	}
 
 	// Dynamic constant buffers kept up to date by SetTransformMatrix and SetFog:
 	// cbuffer TransformBuffer { matrix Transform; } and
@@ -167,6 +184,7 @@ struct DiligentGfx : IRenderer
 		// Dynamic clouds and the sky light (DiligentClouds; RenderSettings::dynamicClouds, skyGI):
 		// the cloud noise, the cloud constant buffer (cbuffer CloudBuffer), this frame's mode
 		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudNoise;
+		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudCoverMap; // 9 km of cover by kind of cloud, and the tops
 		// the volumetric clouds' 3D noise (DiligentClouds): the shape and the erosion's detail
 		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudShape, cloudDetail;
 		Diligent::RefCntAutoPtr<Diligent::IBuffer> cloudBuffer;
@@ -218,6 +236,11 @@ struct DiligentGfx : IRenderer
 		static constexpr int MAX_GI_LIGHTS = 2048, GI_LIGHT_CELLS = 32, GI_CELL_SLOTS = 32;
 		Diligent::RefCntAutoPtr<Diligent::IBuffer> giLights, giLightGrid;
 		int giLightCount = 0; // this frame's
+		// the lights' own square (UpdateCloudBuffer; the shaders' LightRegion): around the point
+		// the camera looks at, wide enough for the night light distance and the lights' reach,
+		// snapped to its cells (the grid is built again only when it steps or the lights change);
+		// lightFade: that point (x, z), where the lights begin to fade and where they are gone
+		float lightOrigin[2] = {}, lightExtent = GI_EXTENT, lightFade[4] = {};
 		// the map is drawn again every GI_REFRESH_LOW / _HIGH frames (the light changes slowly),
 		// and at once when its square moves or the mode changes (giRefresh: this frame);
 		// giMapOrigin: where the map in giRadiance lies (the shaders' GIRegion)

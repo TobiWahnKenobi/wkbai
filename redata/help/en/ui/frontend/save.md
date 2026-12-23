@@ -20,7 +20,7 @@ The name to save under. It starts with the name this game was last saved as. Cha
 
 ## Save
 
-Saves the game. If a save of that name exists, you are asked whether to overwrite it. Enter in the name field does the same. When the save is written, "Game saved successfully" appears and you are back in the in-game menu; if it can't be written, a message says so.
+Saves the game. If a save of that name exists, you are asked whether to overwrite it. Enter in the name field does the same. When the save is written, "Game saved successfully" appears and you are back in the in-game menu; if it can't be written, a message says so. Every save is written beside its place first, flushed to the disk and put in place only once it is whole: if the game stops partway or the power goes, or the older save can't be replaced (a read-only file, say), the older save is kept as it was. What a stopped save left behind is cleared away.
 
 ## Back
 

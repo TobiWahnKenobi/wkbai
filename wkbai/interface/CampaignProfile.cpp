@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <random>
+#include "../platform.h"
 
 namespace {
 	std::filesystem::path folder() { return g_userPath / "saved" / "Campaigns"; }
@@ -24,6 +25,7 @@ std::vector<std::string> CampaignProfile::list()
 {
 	std::vector<std::string> names;
 	std::error_code ec;
+	RemoveStaleTemporaries(folder());
 	for (const auto& entry : std::filesystem::directory_iterator(folder(), ec))
 		if (entry.is_regular_file() && entry.path().extension() == ".json")
 			names.push_back(PathToUtf8(entry.path().stem()));
@@ -41,8 +43,16 @@ bool CampaignProfile::load(const std::string& name, CampaignProfile& out)
 	const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
 	if (!j.is_object())
 		return false;
+	// (a file edited by hand: value() throws on another type)
+	if ((j.contains("campaign") && !j["campaign"].is_string()) || (j.contains("seed") && !j["seed"].is_number()))
+		return false;
 	out = {};
 	out.name = name;
+	out.campaign = j.value("campaign", std::string("Kingmaker"));
+	if (const nlohmann::json date = j.value("date", nlohmann::json()); date.is_object()) {
+		out.year = date.contains("year") && date["year"].is_number() ? date["year"].get<int>() : 0;
+		out.season = date.contains("season") && date["season"].is_number() ? std::clamp(date["season"].get<int>(), 0, 3) : 0;
+	}
 	const nlohmann::json conquered = j.value("conquered", nlohmann::json::array());
 	for (const auto& p : conquered)
 		if (p.is_string())
@@ -51,6 +61,15 @@ bool CampaignProfile::load(const std::string& name, CampaignProfile& out)
 	for (const auto& [item, value] : items.items())
 		if (value.is_number())
 			out.items[item] = value.get<float>();
+	// (the values kept in locals: items() of a temporary would outlive it)
+	const nlohmann::json outcomes = j.value("outcomes", nlohmann::json::object());
+	for (const auto& [node, outcome] : outcomes.items())
+		if (outcome.is_string())
+			out.outcomes[node] = outcome.get<std::string>();
+	const nlohmann::json flags = j.value("flags", nlohmann::json::object());
+	for (const auto& [flag, value] : flags.items())
+		if (value.is_number())
+			out.flags[flag] = value.get<float>();
 	// profiles made before the seed get one now, kept from then on
 	out.seed = j.value("seed", 0u);
 	if (out.seed == 0) {
@@ -66,10 +85,16 @@ bool CampaignProfile::save() const
 		return false;
 	std::error_code ec;
 	std::filesystem::create_directories(folder(), ec);
-	nlohmann::json j = { { "campaign", "Kingmaker" }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
-	std::ofstream out(fileOf(name));
-	out << j.dump(1);
-	return (bool)out;
+	nlohmann::json j = { { "campaign", campaign }, { "conquered", conquered }, { "items", items }, { "seed", seed } };
+	if (!outcomes.empty())
+		j["outcomes"] = outcomes;
+	if (!flags.empty())
+		j["flags"] = flags;
+	if (season >= 0)
+		j["date"] = { { "year", year }, { "season", season } };
+	// whole or not at all (a crash or a power cut while it is written keeps the campaign as it was)
+	const std::string text = j.dump(1);
+	return WriteFileWhole(fileOf(name), text.data(), text.size());
 }
 
 bool CampaignProfile::remove(const std::string& name)

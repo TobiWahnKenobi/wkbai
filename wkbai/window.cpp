@@ -64,7 +64,17 @@ void InitWindow()
 	// Initial size of the window's drawing area (the render resolution)
 	g_windowWidth = g_settings.value<int>("windowWidth", g_windowWidth);
 	g_windowHeight = g_settings.value<int>("windowHeight", g_windowHeight);
-	g_sdlWindow = SDL_CreateWindow("wkbai", g_windowWidth, g_windowHeight, flags); // SDL3 centers new windows
+	// The window title names who started the game: "windowTitle" in wkconfig.json, else the
+	// WKBAI_TITLE environment variable (e.g. the Claude session that launched a test run),
+	// shown as "wkbai - <name>" so that several running games can be told apart
+	std::string title = "wkbai";
+	std::string titleName = g_settings.value("windowTitle", std::string());
+	if (titleName.empty())
+		if (const char *env = SDL_getenv("WKBAI_TITLE"))
+			titleName = env;
+	if (!titleName.empty())
+		title += " - " + titleName;
+	g_sdlWindow = SDL_CreateWindow(title.c_str(), g_windowWidth, g_windowHeight, flags); // SDL3 centers new windows
 	SDL_StartTextInput(g_sdlWindow); // text input events are opt-in in SDL3 (ImGui text fields need them)
 	const float uiScale = g_settings.value("uiScale", 0.0f);
 	g_uiScale = uiScale > 0.0f ? uiScale : g_settings.value("dpiAware", false) ? std::max(1.0f, SDL_GetWindowDisplayScale(g_sdlWindow)) : 1.0f;
@@ -196,7 +206,8 @@ static bool ConfirmQuit()
 {
 	if (g_windowQuit)
 		return true;
-	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")))
+	if (g_settings.is_object() && (g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")
+		|| g_settings.contains("campaignTest")))
 		return true;
 	FrontEnd* fe = FrontEnd::get();
 	const bool asked = fe && fe->askQuit();

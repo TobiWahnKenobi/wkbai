@@ -21,7 +21,12 @@
 // an open coast, less in an enclosed sea (little of it along the map's edge, down to 0.25 m);
 // each tile's factor more on a shallow shelf (up to x1.6) and in a bay (far from the open edge,
 // up to x1.4), smoothed, at most 3 m in all; up an estuary (river and lake water at the sea's
-// level joined to it) it fades out over TIDE_ESTUARY_TILES. The settings' tideRange (map.json's
+// level joined to it) it fades out over TIDE_ESTUARY_TILES, and only so far as the
+// channel's bed lets the water fall: never below TIDE_ESTUARY_KEEP over the bed, and no further
+// up than where the bed lies too high for any fall. Fading over 12 tiles alone, the tide had
+// drained rivers to their beds and lowered a lake, the user's play test 14 of 17.9, 2026-12-06:
+// "Why is the tide effecting lake/river water??? Stop that!"; over 2 tiles, the rivers had
+// ended in pools short of the sea at low water, the last tiles dry. The settings' tideRange (map.json's
 // environment.tides.range) sets the open coast's range for every region, tideRange0-7 one
 // region's; tideLag, tideLag0-7 the time of high water.
 
@@ -40,6 +45,11 @@ constexpr float TIDE_OPEN_RANGE = 1.5f;       // an open coast's spring range (m
 constexpr float TIDE_ENCLOSED_RANGE = 0.25f;  // an enclosed sea's
 constexpr float TIDE_MOST_RANGE = 3.0f;
 constexpr float TIDE_ESTUARY_TILES = 12.0f;
+constexpr float TIDE_ESTUARY_KEEP = 0.4f;    // the least water an estuary keeps over its bed at low water (m)
+// the tide's own sea (BuildTideMap): open sea at least TIDE_SEA_CORE tiles from land, and the
+// sea within TIDE_SEA_BAND tiles of it; the open sea's narrow channels beyond only as estuaries
+constexpr int TIDE_SEA_CORE = 8;
+constexpr int TIDE_SEA_BAND = 8;
 // the depths that count (m): units wade through 1.5 m (as fords, MovementController), take the
 // flood's harm from 1 m (the undead from 0.5), boats are aground in less than 0.8 m
 constexpr float TIDE_WADE_DEPTH = 1.5f, TIDE_DROWN_DEPTH = 1.0f, TIDE_UNDEAD_DEPTH = 0.5f, TIDE_BOAT_DRAFT = 0.8f;

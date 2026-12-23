@@ -22,6 +22,7 @@ Two switches decide it:
 - **Builders, repairers, fire-fighters** and peasants on their way to become militia finish their job first, then go in.
 - **At dawn** they come out and go back to the job they had: the same tree, mine, farm or shop, or the nearest one of its kind within 40 m if that is gone.
 - **No gathering at night.** A peasant indoors brings in nothing.
+- **Seen on the building:** under the health bar of each of your shelters with peasants inside, a badge shows a moon (the night) or a snowflake (the winter) and how many are in. Select the building and its panel says, for example, "4 peasants asleep inside" or "3 peasants inside for the winter". They still count in your statistics.
 - **Walks are hurried.** The way in and out is sped up (up to twice the speed) so that it takes at most a twentieth of the day.
 - **No shelter:** a peasant whose player has none stops where it stands until one is built.
 - **Shelter lost:** if its building drops below 10% or is destroyed, the peasant comes out and looks for the next shelter (or goes to work, by day).

@@ -1,4 +1,4 @@
-﻿// wkbre2 - WK Engine Reimplementation
+// wkbre2 - WK Engine Reimplementation
 // (C) 2021 AdrienTD
 // Licensed under the GNU General Public License 3
 
@@ -14,6 +14,7 @@
 #include "ChronicleNarrator.h"
 #include "../gfx/GpuProfiler.h"
 #include "../gfx/TerrainRenderer.h"
+#include "../gfx/FarTrees.h"
 #include "../gfx/DefaultTerrainRenderer.h"
 #include "../client.h"
 #include "../gfx/renderer.h"
@@ -43,6 +44,7 @@
 #include "../gfx/ChimneySmoke.h"
 #include "../gfx/BloodDrip.h"
 #include "EnvironmentView.h"
+#include "AmbientAudio.h"
 #include "../Climate.h"
 #include "../TreeModels.h"
 #include "../settings.h"
@@ -77,8 +79,31 @@
 #include "../util/LoadingProgress.h"
 #include "../Wind.h"
 #include "../Tide.h"
+#include "../imgui/imgui_internal.h"
 
 static std::string PauseClock(uint32_t ms); // m:ss (below)
+
+// The HUD's own text and marks (the wind gauge, the FPS line, the lockstep wait, a refused
+// placement): a window under all the others that takes no input. They were on ImGui's foreground
+// list, which would now lie over the in-game menu (FrontEnd draws it in a window of its own,
+// under the help window, play test 13).
+static ImDrawList* HudLayer()
+{
+	static int frame = -1;
+	static ImDrawList* dl = nullptr;
+	if (frame != ImGui::GetFrameCount() || !dl) {
+		frame = ImGui::GetFrameCount();
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(vp->Pos);
+		ImGui::SetNextWindowSize(vp->Size);
+		ImGui::Begin("##hudlayer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground
+			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus);
+		ImGui::BringWindowToDisplayBack(ImGui::GetCurrentWindow());
+		dl = ImGui::GetWindowDrawList();
+		ImGui::End();
+	}
+	return dl;
+}
 
 // The wind's look on the models (Wind.h):
 // the banners and flags (a model whose file's path names a flag, banner or pennant): with the
@@ -1166,6 +1191,11 @@ bool UseEnhancedRenderers(IRenderer* gfx)
 
 // the buildings drawn this frame (drawObject), for drawBenchmarkFires
 static std::vector<ClientGameObject*> s_benchFireBuildings;
+// the trees burning this frame (drawObject; Client::treeBurnStart), for drawBurningTrees: the
+// tree, its bounding sphere (as it stood, green), whether it is charred yet, and its fire's
+// integrity (FireFx::SetDamage: low, a large fire)
+struct BurningTree { uint32_t id; Vector3 centre; float radius; bool charred; float integrity; float age; };
+static std::vector<BurningTree> s_burningTrees;
 
 // The original's interface creates these markers (table at 0x8B5704, used at 0x64CA40):
 // Flags\Way_Point1 at the ground target of a unit order, the buoy (Resources\Bouy) when that
@@ -1733,7 +1763,7 @@ void ClientInterface::drawStampdownRefusal()
 						font = std::move(candidate);
 				}
 	}
-	ImDrawList* dl = ImGui::GetForegroundDrawList();
+	ImDrawList* dl = HudLayer();
 	const float s = g_uiScale;
 	const float textW = font ? font->measure(stampdownRefusal) * s : ImGui::CalcTextSize(stampdownRefusal.c_str()).x;
 	const float textH = font ? font->height * s : ImGui::GetFontSize();
@@ -1811,6 +1841,22 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::SliderFloat("Brightness", &s.brightness, -0.5f, 0.5f, "%.2f");
 		ImGui::SliderFloat("Contrast", &s.contrast, 0.25f, 2.0f, "%.2f");
 		ImGui::SliderFloat("Saturation", &s.saturation, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox("HDR look", &s.hdrLook);
+		ImGui::BeginDisabled(!s.hdrLook);
+		ImGui::SliderFloat("Vibrance", &s.vibrance, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Filmic contrast", &s.filmicContrast, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox("Eye adaptation", &s.eyeAdaptation);
+		ImGui::EndDisabled();
+		// the picture's tuning in the composite (RenderSettings::lookTemperature ... filmGrain)
+		ImGui::SliderFloat("Colour temperature (cool - warm)", &s.lookTemperature, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Tint (green - magenta)", &s.lookTint, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Shadows", &s.lookShadows, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Midtones", &s.lookMidtones, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Highlights", &s.lookHighlights, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Vignette", &s.vignette, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat("Film grain", &s.filmGrain, 0.0f, 1.0f, "%.2f");
+		if (ImGui::Button("Reset picture"))
+			s.resetPicture();
 		ImGui::TextDisabled("Applies to the 3D scene, not the HUD");
 	}
 	// (grouped as the Options menu's graphics pages, MenuOptions.cpp)
@@ -1841,6 +1887,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		{
 			static const char* const weatherLevels[] = { "Low", "Medium (snow on roofs and models)", "High (footprints)", "Ultra" };
 			ImGui::Combo("Weather and season effects", &s.weatherEffects, weatherLevels, 4);
+			static const char* const wetLevels[] = { "Off (only darker)", "Low (glossy)", "High (glossy, puddles)" };
+			ImGui::Combo("Wet surfaces in rain", &s.wetSurfaces, wetLevels, 3);
 		}
 	}
 	if (ImGui::CollapsingHeader("Lights and shadows")) {
@@ -1860,6 +1908,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 		ImGui::Checkbox("Character shadows", &s.characterShadows);
 		ImGui::Checkbox("Real character shadows (shadow map)", &s.realCharacterShadows);
 		ImGui::Checkbox("Contact shadows (where feet, fences and walls meet the ground)", &s.contactShadows);
+		ImGui::Checkbox("Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)", &s.treeGroundShadows);
 		ImGui::SeparatorText("Light");
 		ImGui::Checkbox("Light from the sky (sky occlusion, bounce)", &s.skyGI);
 		{
@@ -1871,6 +1920,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::SliderFloat("Window light strength (Ultra)", &s.emissiveLightStrength, 0.0f, 3.0f, "%.2f");
 			ImGui::EndDisabled();
 			ImGui::EndDisabled();
+			ImGui::SliderFloat("Night light distance", &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
+			ImGui::Checkbox("Weather haze (air fog)", &s.airFog);
 		}
 		ImGui::Checkbox("Fires light their surroundings", &s.fireLights);
 		{
@@ -1905,6 +1956,8 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
 			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
 			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
+			ImGui::Checkbox("Far land trees (the far woods as pictures of the level's trees)", &s.farLandTrees);
+			ImGui::Checkbox("Far land tree shadows (soft patches at their feet and away from the sun)", &s.farLandTreeShadows);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
@@ -1929,6 +1982,7 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			static const char* const windTreeLevels[] = { "Off", "Sway", "Sway and leaves" };
 			ImGui::Combo("Trees in the wind", &s.windTrees, windTreeLevels, 3);
 		}
+		ImGui::Checkbox("Light through leaves and skin (subsurface scattering)", &s.leafScattering);
 		ImGui::Checkbox("Grass", &s.grass);
 		{
 			static const char* const grassWindLevels[] = { "Off", "Waves", "Field (shelter, gust cells, swirl)" };
@@ -2027,20 +2081,24 @@ static float SwimSurface(Client* client, const Vector3& at)
 		return NAN;
 	const int tx = (int)std::floor(at.x / 5.0f), tz = (int)std::floor(at.z / 5.0f);
 	const float rise = client->environmentActive ? client->environment.waterRise : 0.0f;
-	if (const auto* tile = t->getPlayableTile(tx, tz); tile && tile->fullOfWater)
-		return tile->waterLevel + rise;
-	if (rise <= 0.05f)
-		return NAN;
 	static const Terrain* of = nullptr;
-	static std::unordered_map<int64_t, float> flood;
+	static std::unordered_map<int64_t, std::pair<float, float>> flood;
+	static std::vector<float> scale; // (FloodRiseScale: none at the open sea)
 	if (of != t) {
 		of = t;
 		flood.clear();
+		scale = FloodRiseScale(t);
 		for (const FloodLand& f : FindFloodLand(t))
-			flood[(int64_t)f.z << 32 | (uint32_t)f.x] = f.water;
+			flood[(int64_t)f.z << 32 | (uint32_t)f.x] = { f.water, f.riseScale };
 	}
+	if (const auto* tile = t->getPlayableTile(tx, tz); tile && tile->fullOfWater) {
+		const size_t i = (size_t)(tz + (int)t->edge) * t->width + tx + (int)t->edge;
+		return tile->waterLevel + rise * (i < scale.size() ? scale[i] : 1.0f);
+	}
+	if (rise <= 0.05f)
+		return NAN;
 	auto it = flood.find((int64_t)tz << 32 | (uint32_t)tx);
-	return it != flood.end() ? it->second + rise : NAN;
+	return it != flood.end() ? it->second.first + rise * it->second.second : NAN;
 }
 
 // SHEAR_MODEL: a world-space shear that keeps the model upright but lifts each vertex by the
@@ -2586,6 +2644,33 @@ void ClientInterface::drawUnitHistoryOverlay()
 			dl->AddRectFilled(ImVec2(p0.x - 1, p0.y - 1), ImVec2(p1.x + 1, p1.y + 1), IM_COL32(0, 0, 0, 200));
 			const int r = (int)(255.0f * std::min(1.0f, 2.0f * (1.0f - f))), g = (int)(255.0f * std::min(1.0f, 2.0f * f));
 			dl->AddRectFilled(p0, ImVec2(p0.x + w * f, p1.y), IM_COL32(r, g, 40, 255));
+			// the peasants asleep inside (wkbai's lodging, PeasantLodging.h: in at night, the farmers
+			// in winter), under the bar: a moon (the night) or a snowflake (the winter) and the count
+			if (const int sleepers = client->shelteredOf(obj); sleepers > 0) {
+				const std::string count = std::to_string(sleepers);
+				const ImVec2 ts = ImGui::CalcTextSize(count.c_str());
+				const float icon = ts.y, gap = 4.0f, padX = 5.0f, padY = 1.0f;
+				const float bw = padX + icon + gap + ts.x + padX, bh = ts.y + 2.0f * padY;
+				const ImVec2 b0(at.x - bw * 0.5f, p1.y + 3.0f), b1(b0.x + bw, b0.y + bh);
+				const ImU32 back = IM_COL32(24, 20, 14, 255), moon = IM_COL32(245, 225, 150, 255);
+				dl->AddRectFilled(b0, b1, back, bh * 0.5f);
+				dl->AddRect(b0, b1, IM_COL32(200, 170, 110, 200), bh * 0.5f);
+				const ImVec2 ic(b0.x + padX + icon * 0.5f, b0.y + bh * 0.5f);
+				const float ir = icon * 0.42f;
+				if (client->shelteredWhy & 1) {
+					// (the crescent: the disc, the background's disc over it off to the side)
+					dl->AddCircleFilled(ic, ir, moon, 20);
+					dl->AddCircleFilled(ImVec2(ic.x + ir * 0.55f, ic.y - ir * 0.25f), ir * 0.85f, back, 20);
+				}
+				else {
+					for (int k = 0; k < 3; k++) {
+						const float a = 3.14159265f * (float)k / 3.0f + 3.14159265f * 0.5f;
+						const ImVec2 d(std::cos(a) * ir, std::sin(a) * ir);
+						dl->AddLine(ImVec2(ic.x - d.x, ic.y - d.y), ImVec2(ic.x + d.x, ic.y + d.y), IM_COL32(210, 235, 255, 255), 1.5f);
+					}
+				}
+				dl->AddText(ImVec2(b0.x + padX + icon + gap, b0.y + padY), IM_COL32(235, 225, 200, 255), count.c_str());
+			}
 		}
 	}
 	// the unit under the mouse: "Guillaume le Hardi · Knight · 9 kills" (the setting
@@ -2617,7 +2702,7 @@ void ClientInterface::drawWindGauge()
 	// (its reading below kept on the screen)
 	const float textHalf = std::max(ImGui::CalcTextSize("WSW 30 m/s").x, ImGui::CalcTextSize(WindSpeedName(g_wind.speed)).x) * 0.5f;
 	const ImVec2 c(io.DisplaySize.x - std::max(r, textHalf) - 14.0f * scale, 150.0f * scale);
-	ImDrawList* dl = ImGui::GetForegroundDrawList();
+	ImDrawList* dl = HudLayer();
 	// the camera's frame on the ground: up on the screen is where it looks
 	Vector3 f(client->camera.direction.x, 0.0f, client->camera.direction.z);
 	f = f.sqlen2xz() > 1e-6f ? f.normal2xz() : Vector3(0, 0, 1);
@@ -3172,6 +3257,48 @@ void ClientInterface::drawFrameTimings()
 // The environment's debug panel (F9, single player): day and night, the seasons and the weather
 // set by hand. Each change goes to the server as a message (NETSRVMSG_ENVIRONMENT_DEBUG), so a
 // recording replays it; the panel shows what the server last sent.
+// the F2 debugger's ambience tests (AmbientAudio.cpp): tools for a click on the map (a wildfire, a
+// lightning strike: the server's, so the host's with cheats), thunder from a distance, the calls,
+// and what the ambience plays now. The weather, the hour and the season: the F9 panel
+void ClientInterface::drawAmbienceDebug()
+{
+	if (!ImGui::CollapsingHeader("Ambience tests"))
+		return;
+	ImGui::TextUnformatted("Click on the map (right click or Esc: stop):");
+	static const char* const tools[] = { "Off", "Small wildfire", "Big wildfire (roars)", "Lightning strike" };
+	for (int i = 0; i < 4; i++) {
+		if (i)
+			ImGui::SameLine();
+		ImGui::RadioButton(tools[i], &ambienceTool, i);
+	}
+	if (ambienceTool)
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s: click the map", tools[ambienceTool]);
+	ImGui::TextUnformatted("Thunder ahead of the camera (no strike):");
+	static const std::pair<const char*, float> thunders[] = { { "0.3 km (near)", 300.0f }, { "1 km (near)", 1000.0f },
+		{ "2.5 km (rolling)", 2500.0f }, { "6 km (rumble)", 6000.0f } };
+	for (size_t i = 0; i < std::size(thunders); i++) {
+		if (i)
+			ImGui::SameLine();
+		if (ImGui::Button(thunders[i].first))
+			AmbientDebugThunder(thunders[i].second);
+	}
+	ImGui::TextUnformatted("Calls near the camera's focus:");
+	static const std::pair<const char*, const char*> calls[] = { { "Gull", "gull" }, { "Owl", "owl" }, { "Wolf (far)", "wolf" },
+		{ "Woodpecker", "woodpecker" }, { "Duck", "duck" }, { "Sheep", "sheep" }, { "Wave crash", "crash" },
+		{ "Fire crackle", "crackle" }, { "Chopping", "chop" }, { "Church bell", "bell" } };
+	for (size_t i = 0; i < std::size(calls); i++) {
+		if (i % 5)
+			ImGui::SameLine();
+		if (ImGui::Button(calls[i].first))
+			AmbientDebugCall(calls[i].second);
+	}
+	ImGui::Separator();
+	ImGui::TextUnformatted("Playing now:");
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 560.0f);
+	ImGui::TextUnformatted(AmbientDebugText().c_str());
+	ImGui::PopTextWrapPos();
+}
+
 void ClientInterface::drawEnvironmentDebug()
 {
 	if (!environmentDebugOpen || !client || !client->getLevel())
@@ -3225,7 +3352,7 @@ void ClientInterface::drawEnvironmentDebug()
 		}
 		if (es.weatherStability == 4) {
 			std::string types;
-			for (int w = 0; w < WEATHER_COUNT; w++)
+			for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 				if (es.weatherAllowed(w))
 					types += (types.empty() ? "" : ", ") + std::string(WeatherName(w));
 			ImGui::TextWrapped("allowed: %s", types.empty() ? "none (clear)" : types.c_str());
@@ -3702,7 +3829,10 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 				drawObject(o);
 			for (size_t k = 0; k < g->slots.size(); k++) {
 				const uint32_t slot = g->slots[k];
-				if ((slot & forestDueMask) == forestDuePhase) {
+				// (and a burning tree every frame, Client::treeBurnStart: its flames and charring are
+				// worked out in drawObject; on its share's turn only, the flames had come and gone,
+				// the user's play test 17, heat 3)
+				if ((slot & forestDueMask) == forestDuePhase || (!client->treeBurnStart.empty() && client->treeBurnStart.count(g->objs[k]->id))) {
 					drawObject(g->objs[k]);
 					forestGroupCheck(g->objs[k]);
 				}
@@ -3856,6 +3986,16 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 		&& (!(HasUnitShadow(obj->blueprint) && g_renderSettings.characterShadows) || shapeShadow);
 	if (!onCam && forestModel)
 		onCam = true;
+	// a building just off the view whose windows, lamps or fires light the ground in it (Ultra's
+	// emitter lights reach 24 units at most): drawn, so that its light is there (it came on as the
+	// building entered the view, a pop at the screen's edge)
+	if (!onCam && obj->blueprint->bpClass == GAMEOBJCLASS_BUILDING && g_renderSettings.skyGI && g_renderSettings.dynamicGI >= 3) {
+		Vector3 camdir = client->camera.direction.normal();
+		Vector3 H = client->camera.position + camdir * camdir.dot(sphereCenter - client->camera.position);
+		Vector3 sphereEnd = sphereCenter + (H - sphereCenter).normal() * std::min(sphereRadius + 24.0f, (H - sphereCenter).len3());
+		ttpp = sphereEnd.transformScreenCoords(client->camera.sceneMatrix);
+		onCam = !(ttpp.x < -1 || ttpp.x > 1 || ttpp.y < -1 || ttpp.y > 1 || ttpp.z < -1 || ttpp.z > 1);
+	}
 	if (!onCam) {
 		const Vector3 sun = rtSun;
 		const float flat = std::sqrt(sun.x * sun.x + sun.z * sun.z);
@@ -3969,6 +4109,18 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	};
 	if (obj->shadowSwitch == 1 || (obj->shadowSwitch != 0 && (obj->blueprint->hasStaticShadow || (g_renderSettings.wallShadows && isWallPiece(obj->blueprint)) || CastsShadowAnyway(obj->blueprint))))
 		obj->sceneEntity.flags |= SceneEntity::SEFLAG_STATIC_SHADOW;
+	// the ruins and an abandoned city's buildings give off no light: the "Ruined <building>" props,
+	// the " Destroyed" versions and the Neutral Player's buildings (a fallen city's standing walls and
+	// towers). Their textures are the standing buildings', emissive maps and all (the user's play
+	// test 18 of 17.9, 2026-12-14: "Why do ruins and buildings throw light?")
+	{
+		const std::string& name = obj->blueprint->name;
+		const CommonGameObject* owner = remembered ? nullptr : obj->getPlayer();
+		const bool ruin = name.rfind("Ruined ", 0) == 0 || (name.size() > 10 && name.compare(name.size() - 10, 10, " Destroyed") == 0);
+		const bool abandoned = obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && owner && owner->blueprint && owner->blueprint->name == "Neutral Player";
+		if (ruin || abandoned)
+			obj->sceneEntity.flags |= SceneEntity::SEFLAG_DARK;
+	}
 	// the fields in winter (wkbai's seasons; they give no food then): bare soil
 	if (client->environmentActive && client->environmentSettings.seasons && client->environment.season == 3
 		&& obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
@@ -3989,7 +4141,47 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	// the leaves); without it only the bark. A bush that burned is gone.
 	if (client->environmentActive) {
 		const std::string& name = obj->blueprint->name;
-		const bool charred = !client->charredTrees.empty() && client->charredTrees.count(obj->id) != 0;
+		bool charred = !client->charredTrees.empty() && client->charredTrees.count(obj->id) != 0;
+		// a tree the fire reached while watched burns first (the user's play test 16: "dont just turn
+		// them into burned tree in an instant, they should burn the same way as buildings for a short
+		// while, then turn/blend into burned tree while still burning, then the fire should abate"):
+		// green and blackening in its flames, charred at TREE_CHAR_AT still burning, the fire dying
+		// down to TREE_FIRE_END
+		constexpr float TREE_CHAR_AT = 20.0f, TREE_FIRE_END = 90.0f; // (play test 17: "Trees should burn longer", "charred trees should burn a bit longer")
+		float burnAge = -1.0f;
+		if (charred && !client->treeBurnStart.empty())
+			if (auto it = client->treeBurnStart.find(obj->id); it != client->treeBurnStart.end()) {
+				// (sooner out in rain, snow and cold, as the ground's fires: ServerEnvironment::updateFires'
+				// douse, from the weather the server sends)
+				const EnvironmentState& es = client->environment;
+				const float cold = std::clamp((5.0f - es.temperatureC) / 15.0f, 0.0f, 1.0f);
+				const float douse = 1.0f + 1.5f * es.rain + 1.0f * es.snowfall + 0.8f * es.snowCover + 0.8f * cold;
+				// (its age grown frame by frame at the weather's rate: the whole time multiplied by it,
+				// a shower starting or stopping had thrown the fire years ahead or back, its flames
+				// jumping, the user's play test 18)
+				static std::unordered_map<uint32_t, std::pair<float, float>> fireAges; // (id: the time last seen, the age)
+				auto [fa, fresh] = fireAges.try_emplace(obj->id, it->second, 0.0f);
+				const float now = client->timeManager.currentTime;
+				fa->second.second += std::max(now - fa->second.first, 0.0f) * douse;
+				fa->second.first = now;
+				burnAge = fa->second.second;
+				if (burnAge >= TREE_FIRE_END)
+					fireAges.erase(fa);
+				if (burnAge >= TREE_FIRE_END) {
+					client->treeBurnStart.erase(it);
+					burnAge = -1.0f;
+				}
+				else
+					obj->markForest(); // (looked at again next frame: its flames, its colour)
+			}
+		if (burnAge >= 0.0f && burnAge < TREE_CHAR_AT) {
+			charred = false;
+			const int scorch = std::clamp((int)(15.0f * (burnAge - 2.0f) / (TREE_CHAR_AT - 2.0f)), 0, 15);
+			obj->sceneEntity.flags |= (uint32_t)scorch << SceneEntity::SEFLAG_SCORCH_SHIFT;
+		}
+		if (burnAge >= 0.0f)
+			s_burningTrees.push_back({ obj->id, sphereCenter, sphereRadius, burnAge >= TREE_CHAR_AT, burnAge < TREE_CHAR_AT ? 0.85f - 0.7f * burnAge / TREE_CHAR_AT
+				: burnAge < 60.0f ? 0.15f : 0.15f + 0.85f * (burnAge - 60.0f) / (TREE_FIRE_END - 60.0f), burnAge });
 		const bool broadleaf = name.find("Deciduous") != std::string::npos || name.find("Willow") != std::string::npos;
 		const bool tree = name.find("Tree") != std::string::npos && name.find("Bird") == std::string::npos;
 		if ((charred && tree) || (broadleaf && TreeBareInWinter(client, obj->id))) {
@@ -4095,6 +4287,28 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	}
 	// Attachment points
 	drawAttachmentPoints(&obj->sceneEntity, obj->id);
+	// the burning land (wildfires, the Firestorm): its own "Fire" system lets out a flame only once
+	// in a while, the fire lighting up, going out and lighting up again (the user's play test 18:
+	// "forest fires still do not burn continuously like buildings"). The burning buildings' steady
+	// flames (Fire_Building) under it, at three places of the patch (by its id), twice their size.
+	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CONTAINER && obj->blueprint->name.find("Burning Object") != std::string::npos) {
+		static ParticleSystem* steady = nullptr;
+		static const PSCache* steadyOf = nullptr;
+		if (steadyOf != psCache) {
+			steadyOf = psCache;
+			steady = psCache ? psCache->getPS("Fire_Building") : nullptr;
+		}
+		if (steady) {
+			const uint32_t h = obj->id * 2654435761u;
+			FireFx::SetScale(obj->id, 2.0f);
+			for (uint32_t k = 0; k < 3; k++) {
+				const uint32_t hk = h ^ (k * 0x9E3779B9u);
+				const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : 1.2f + 1.0f * ((hk >> 20) & 255) / 255.0f;
+				const Vector3 at(obj->position.x + std::cos(a) * d, obj->position.y + 1.5f, obj->position.z + std::sin(a) * d);
+				particlesContainer->generate(steady, at, obj->id, client->timeManager.previousTime, client->timeManager.currentTime);
+			}
+		}
+	}
 	// chimney smoke and drips (drawn in the particle pass)
 	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
 		ChimneySmoke::Add(obj->sceneEntity.model, obj->sceneEntity.transform, obj->id);
@@ -4251,6 +4465,12 @@ bool ClientInterface::forestStill(ClientGameObject* obj, bool remembered)
 	if (!stampdownHidden.empty() && std::find(stampdownHidden.begin(), stampdownHidden.end(), obj->id) != stampdownHidden.end())
 		return false;
 	if (!selection.empty() && selection.count(obj))
+		return false;
+	// burning (Client::treeBurnStart): its flames, its blackening and its charring are worked out
+	// in drawObject every frame. Passed as unchanged, the burn's look came only on the tree's share's
+	// turn: the flames there one frame in 32, the charred tree green again in between (the user's
+	// play test 17, heat 3, filmed at 2 s steps)
+	if (!client->treeBurnStart.empty() && client->treeBurnStart.count(obj->id))
 		return false;
 	obj->forestDirty = false;
 	forestSeen[slot] = forestFrame;
@@ -4646,14 +4866,76 @@ void ClientInterface::drawBenchmarkFires()
 	}
 }
 
-void ClientInterface::drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid)
+// the trees burning (drawObject listed them): the burning buildings' fire models in the crown,
+// three of them while the fire is large, one as it dies down, each tree its own places (by its
+// id); a charred tree's flames lower, as the burnt tree stands 0.7 as high. Their particles carry
+// the tree's id, its fire's size FireFx::SetDamage (as a building's by its damage).
+void ClientInterface::drawBurningTrees()
+{
+	std::vector<BurningTree> trees;
+	trees.swap(s_burningTrees);
+	if (trees.empty() || !client->gameSet || !scene)
+		return;
+	static const char* const fires[4] = { "Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT1.MESH3",
+		"Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT2.MESH3", "Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT3.MESH3",
+		"Warrior Kings Game Set\\Missiles\\Fire Buildings\\DEFAULT4.MESH3" };
+	for (const BurningTree& t : trees) {
+		const uint32_t h = t.id * 2654435761u;
+		FireFx::SetDamage(t.id, t.integrity);
+		// (two at least, their animations apart: the building fire's flames come in bursts over its
+		// loop, and one model alone had flames gone for seconds, the user's play test 17: "fire going
+		// out, starting again, repeat for a few times then gone")
+		const int count = t.integrity > 0.33f ? 2 : 3;
+		const float r = std::clamp(t.radius, 1.0f, 15.0f);
+		const float ground = client->terrain ? client->terrain->getHeight(t.centre.x, t.centre.z) : t.centre.y - r;
+		// the flames' height through the fire (the user's play test 17: "Flames of burning trees
+		// must be much higher! They must start small, then grow until they are higher than the tree,
+		// then blend into the burnt tree while the flame is still higher, then the flame shall
+		// shrink again and go out"): from a sixth of the tree to its peak (below), the tree blackening
+		// and charred at 20 s in them, then down to nothing.
+		// The building fire's sprites grown to it (FireFx::SetScale; its flames stand about
+		// FLAME_H high), their emitters half the flames' height over the ground, so that they
+		// stand on it.
+		const float H = std::clamp(t.centre.y + r - ground, 3.0f, 30.0f);
+		auto smooth = [](float a, float b, float x) { const float s = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return s * s * (3 - 2 * s); };
+		// (each tree its own height of flames, 1.2-1.4 times its own, grown by 12 s, held to 60 s,
+		// out at 90 s: "Trees should burn longer with flames about 1,2-1,4 times the height of the
+		// tree itself", the user's play test 17)
+		const float peak = 1.2f + 0.2f * ((h >> 12) & 1023) / 1023.0f;
+		const float tall = t.age < 12.0f ? 0.17f + (peak - 0.17f) * smooth(0.0f, 12.0f, t.age) : peak * (1.0f - smooth(60.0f, 90.0f, t.age));
+		constexpr float FLAME_H = 4.0f;
+		FireFx::SetScale(t.id, std::max(0.05f, tall * H / FLAME_H));
+		const float y = ground + 0.5f * tall * H;
+		for (int k = 0; k < count; k++) {
+			const uint32_t hk = h ^ ((uint32_t)k * 0x9E3779B9u);
+			const float a = (hk >> 8 & 1023) / 1023.0f * 6.2832f, d = k == 0 ? 0.0f : r * (0.25f + 0.2f * ((hk >> 20) & 255) / 255.0f);
+			const Vector3 at(t.centre.x + std::cos(a) * d, y - (k == 0 ? 0.0f : r * 0.2f), t.centre.z + std::sin(a) * d);
+			SceneEntity& e = attachSceneEntities.emplace_back();
+			e.model = client->gameSet->modelCache.getModel(fires[(h + (uint32_t)k) % 4]);
+			e.transform = Matrix::getTranslationMatrix(at);
+			e.color = 0;
+			e.flags = 0;
+			e.animTime = (uint32_t)(client->timeManager.currentTime * 1000.0f) + (hk >> 4) % 7919u;
+			if (!e.model)
+				continue;
+			scene->add(&e);
+			// (its flames all through the fire: the building fire's model turns its flame points
+			// on and off over its loop, and two or three of them at a tree had all been off at times,
+			// the tree's fire going out and lighting up again, the user's play test 18: "Why cant
+			// they just burn like buildings???", whose fires are many such models)
+			drawAttachmentPoints(&e, FireFx::Level() > FireFx::ORIGINAL ? t.id : 0, true);
+		}
+	}
+}
+
+void ClientInterface::drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid, bool emitAlways)
 {
 	Model* model = sceneEntity->model;
 	size_t numAPs = model->getNumAPs();
 	for (size_t i = 0; i < numAPs; i++) {
 		const AttachmentPoint& ap = model->getAPInfo(i);
 		auto state = model->getAPState(i, sceneEntity->animTime);
-		if (state.on) {
+		if (state.on || (emitAlways && ap.path.empty() && std::string_view(ap.tag).substr(0, 3) == "PS_")) {
 			// the chimneys' smoke is ChimneySmoke's (by its rules: night and winter, always, by day)
 			if (StrCICompare(ap.tag, "PS_Chimney") == 0) {
 			}
@@ -4996,13 +5278,13 @@ void ClientInterface::iter()
 			}
 		}
 	}
-	// PLAY_LOOPED_SOUND (mods): the two latest looped sounds, at their targets, in the sound
-	// player's last two loop slots
+	// PLAY_LOOPED_SOUND (mods): the latest looped sounds (up to four), at their targets, in the
+	// sound player's last loop slots
 	if (SoundPlayer* sp = SoundPlayer::getSoundPlayer()) {
 		auto& loops = client->loopedSounds;
 		loops.erase(std::remove_if(loops.begin(), loops.end(), [this](const Client::LoopedSound& l) {
 			return !client->findObject(l.source) || !client->findObject(l.target); }), loops.end());
-		for (int k = 0; k < SoundPlayer::MAX_LOOPS - SoundPlayer::WATERFALL_LOOPS; k++) {
+		for (int k = 0; k < SoundPlayer::MAX_LOOPS; k++) {
 			const int slot = SoundPlayer::MAX_LOOPS - 1 - k;
 			bool playing = false;
 			if (k < (int)loops.size()) {
@@ -5062,6 +5344,38 @@ void ClientInterface::iter()
 	if (waterDesignChanged && terrainRenderer) {
 		waterDesignChanged = false;
 		applyWaterDesign();
+	}
+	// Test runs: "benchmark": { ..., "extendMapAt": [[seconds, setting], ...] } switches Extend
+	// map (0 Off ... 3 Horizon) in the running game, as the options do; each time, 2 s after, the
+	// forest slots its trees hold (none with the extension off)
+	if (BenchmarkEnabled()) {
+		static size_t extAt = 0;
+		static uint32_t countAt = 0, startAt = 0;
+		const nlohmann::json at = g_settings.value("benchmark", nlohmann::json::object()).value("extendMapAt", nlohmann::json());
+		const uint32_t now = SDL_GetTicks();
+		if (!startAt)
+			startAt = now;
+		// (seconds of real time from the first frame: the renderer's rebuilds take their own)
+		if (at.is_array() && extAt < at.size() && at[extAt].is_array() && at[extAt].size() == 2
+			&& (now - startAt) / 1000.0f > at[extAt][0].get<float>()) {
+			g_renderSettings.extendMap = std::clamp(at[extAt][1].get<int>(), 0, 3);
+			g_renderSettings.applyExtendMap();
+			printf("EXTENDMAPAT %zu: Extend map %d\n", extAt, g_renderSettings.extendMap);
+			extAt++;
+			countAt = now + 2000;
+		}
+		if (countAt && now > countAt) {
+			countAt = 0;
+			size_t owned = 0;
+			for (size_t s = 0; s < forestOwner.size() && s < forest.trees.size(); s++)
+				owned += forestOwner[s] >= EXT_TREE_ID_BASE && !forest.trees[s].hidden;
+			size_t shown = 0;
+			for (const ForestTree& t : forest.trees)
+				shown += !t.hidden;
+			printf("EXTENDMAPAT trees: %zu of the extension's in the forest (%zu entities), %zu shown in all, extension %d tiles %d rings\n",
+				owned, extTreeEntities.size(), shown, terrainRenderer ? terrainRenderer->extendedTiles() : -1,
+				terrainRenderer ? terrainRenderer->extendedFarRings() : -1);
+		}
 	}
 	// Extend map switched on or off, or the map editor opened or closed (it has none): the
 	// terrain renderer made again
@@ -5570,6 +5884,13 @@ void ClientInterface::iter()
 					envWatch = 30;
 					envLongest = 0.0;
 				}
+			// "environmentAt": [[frame, name, x, z], ...]: the F2 debugger's ambience tools at that
+			// frame, at that place ("fire", "bigFire", "lightning": ServerEnvironment::debugAt)
+			for (const auto& e : bench.value("environmentAt", nlohmann::json::array()))
+				if (e.is_array() && e.size() == 4 && e[0].get<int>() == envFrame && client->terrain) {
+					const float x = e[2].get<float>(), z = e[3].get<float>();
+					client->sendEnvironmentDebugAt(e[1].get<std::string>(), Vector3(x, client->terrain->getHeight(x, z), z));
+				}
 		}
 	}
 	if (KeyPressed(KeyAction::Statistics) && !ImGui::GetIO().WantTextInput)
@@ -5639,6 +5960,22 @@ void ClientInterface::iter()
 	if (editorOn && withServer && editorInput(peapos)) {
 		g_mousePressed[SDL_BUTTON_LEFT] = false;
 		g_mouseDown[SDL_BUTTON_LEFT] = false;
+	}
+
+	// the F2 debugger's ambience tools: a click on the map starts a fire or strikes lightning there
+	// (the server's ServerEnvironment::debugAt); a right click or Escape puts the tool down
+	if (ambienceTool) {
+		if (g_mousePressed[SDL_BUTTON_RIGHT] || ImGui::IsKeyPressed(ImGuiKey_Escape))
+			ambienceTool = 0;
+		else if (g_mousePressed[SDL_BUTTON_LEFT] && !ImGui::GetIO().WantCaptureMouse && client->terrain) {
+			static const char* const tools[] = { "", "fire", "bigFire", "lightning" };
+			client->sendEnvironmentDebugAt(tools[ambienceTool], peapos);
+			printf("AMBIENCE debug: %s at (%.0f, %.0f)\n", tools[ambienceTool], peapos.x, peapos.z);
+			g_mousePressed[SDL_BUTTON_LEFT] = false;
+			g_mouseDown[SDL_BUTTON_LEFT] = false;
+		}
+		if (ambienceTool)
+			g_mousePressed[SDL_BUTTON_RIGHT] = false;
 	}
 
 	static bool clickedScriptedUi = false;
@@ -5901,6 +6238,10 @@ void ClientInterface::iter()
 	if (KeyPressed(KeyAction::HideInterface) && !ImGui::GetIO().WantTextInput) {
 		uiScriptOn = !uiScriptOn;
 	}
+	// Test runs: "benchmark": { ..., "hideInterface": true }: the shots without the interface, as F3
+	// (the map-authoring previews: the panels and the minimap had covered a third of every shot)
+	if (BenchmarkEnabled() && g_settings.value("benchmark", nlohmann::json::object()).value("hideInterface", false))
+		uiScriptOn = false;
 
 	static int elevatorMouseStart = 0;
 	static float elevatorCamStart = 0.0f;
@@ -6014,7 +6355,7 @@ void ClientInterface::iter()
 	if (lockstepWaiting && client->getLevel())
 		if (const std::string text = lockstepWaiting(); !text.empty()) {
 			// under the top panel, in the middle
-			ImDrawList* fg = ImGui::GetForegroundDrawList();
+			ImDrawList* fg = HudLayer();
 			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
 			const ImVec2 pos(std::floor((ImGui::GetIO().DisplaySize.x - size.x) * 0.5f), 120.0f);
 			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
@@ -6053,7 +6394,7 @@ void ClientInterface::iter()
 		const FrameStats::Summary ft = g_frameStats.summarize();
 		char text[96];
 		snprintf(text, sizeof(text), "%d FPS  %.2f ms (p99 %.2f)", framesPerSecond, ft.avgMs, ft.p99Ms);
-		ImDrawList* fg = ImGui::GetForegroundDrawList();
+		ImDrawList* fg = HudLayer();
 		// below the top panel, under the game speed's line (ClientUIScript.lua: at y 88)
 		const ImVec2 pos(12.0f, 88.0f + ImGui::GetFontSize() + 10.0f);
 		const ImVec2 size = ImGui::CalcTextSize(text);
@@ -6078,6 +6419,7 @@ void ClientInterface::iter()
 				ImGui::DragFloat3("Sun", &client->terrain->sunVector.x, 0.1f);
 			ImGui::Checkbox("Bump", bump);
 		}
+		drawAmbienceDebug();
 		ImGui::End();
 	}
 
@@ -6141,6 +6483,11 @@ void ClientInterface::iter()
 				ClientGameObject* obj = client->findObject(id);
 				return (obj && itemId >= 0) ? obj->getItem(itemId) : 0.0f;
 			});
+		// the peasants asleep inside a building (wkbai's lodging; 0: none, or not the player's own)
+		// and why (1 the night, 2 the winter), for the selection panel
+		lua.set_function("getShelteredCount",
+			[this](uint32_t id) -> int { return client->shelteredOf(client->findObject(id)); });
+		lua.set_function("getShelteredWhy", [this]() -> int { return client->shelteredWhy; });
 		// the object under the mouse (0: none), for the selection panel's stats on hover
 		lua.set_function("getHoveredObject",
 			[this]() -> uint32_t {
@@ -6731,7 +7078,9 @@ void ClientInterface::iter()
 	fogOfWar.update(client);
 	if (postGfx) {
 		const bool effects = UseEnhancedRenderers(gfx) && (g_renderSettings.ssao || g_renderSettings.bloom || g_renderSettings.antiAliasing > 0 || g_renderSettings.upscaling > 0);
-		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn), UseEnhancedRenderers(gfx));
+		// (the HDR pipeline: always, the world's renderers draw into its float target only)
+		const bool floatScene = postGfx->scenePipeline;
+		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn || floatScene), UseEnhancedRenderers(gfx));
 	}
 	gfx->ClearFrame(true, true, fogColour);
 	gfx->BeginDrawing();
@@ -6837,6 +7186,13 @@ void ClientInterface::iter()
 		PROFILE_SCOPE("Sky and clouds");
 		skyRenderer->render();
 	}
+	// (drawn after the depth pre-pass, just before the scene: DiligentSkyRenderer::draw)
+	auto drawSky = [this]() {
+		if (skyRenderer) {
+			PROFILE_SCOPE("Sky and clouds");
+			skyRenderer->draw();
+		}
+	};
 
 	// Test runs: "benchmark": { ..., "mouse": [x, y] } holds the cursor there (window pixels);
 	// "stampdown": "<blueprint>" places that building of the player's (its preview, tooltips)
@@ -7042,6 +7398,15 @@ void ClientInterface::iter()
 			std::vector<float>& lights = dgfx->shadows.fireLights;
 			lights.clear();
 			if (g_renderSettings.fireLights) {
+				// the night light distance (RenderSettings::nightLightDistance) around the point the
+				// camera looks at (as the shaders' LightFade): each light faded out over its last 30%
+				const Vector3 target = client->camera.position + client->camera.direction.normal() * (DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS * 0.7f);
+				const float reach = std::clamp(g_renderSettings.nightLightDistance, 100.0f, 600.0f);
+				auto reachFade = [&](const Vector3& at) {
+					const float dx = at.x - target.x, dz = at.z - target.z;
+					const float t = std::clamp((std::sqrt(dx * dx + dz * dz) - reach * 0.7f) / (reach * 0.3f), 0.0f, 1.0f);
+					return 1.0f - t * t * (3.0f - 2.0f * t);
+				};
 				struct Fire { Vector3 sum, emitters; float colour[3] = {}, alpha = 0, lowest = 1e9f; int count = 0; bool standing = false; };
 				std::map<std::pair<void*, uint32_t>, Fire> fires;
 				const float now = client->timeManager.currentTime;
@@ -7087,34 +7452,56 @@ void ClientInterface::iter()
 					float hue[3] = { f.colour[0] / f.alpha, f.colour[1] / f.alpha * (fireFx ? 0.55f : 0.7f), f.colour[2] / f.alpha * (fireFx ? 0.18f : 0.35f) };
 					const float peak = std::max({ hue[0], hue[1], hue[2], 1e-3f });
 					float strength = std::min(1.0f, f.alpha / 3.0f) * (fireFx ? 1.2f : 1.5f);
-					float reach = 12.0f + 12.0f * std::min(1.0f, f.count / 24.0f);
+					float lightReach = 12.0f + 12.0f * std::min(1.0f, f.count / 24.0f);
 					// Low and High fire: flickering with its flames; High: stronger and wider the more its
 					// building is damaged
 					// (a fire the weather is putting out: dimmer and nearer, as its flames shrink)
 					if (const float share = FireFx::ShareOf(key.second); share < 1.0f) {
 						strength *= 0.3f + 0.7f * share;
-						reach *= 0.6f + 0.4f * share;
+						lightReach *= 0.6f + 0.4f * share;
 					}
 					// (and its pool of light breathing with it)
 					if (fireFx) {
 						const float flicker = FireFx::Flicker(now, seed);
 						strength *= flicker;
-						reach *= 0.85f + 0.15f * flicker;
+						lightReach *= 0.85f + 0.15f * flicker;
 					}
 					if (FireFx::Level() >= FireFx::HIGH) {
 						const float damage = (FireFx::DamageOf(key.second) - 1.0f) / 0.6f;
 						strength *= 1.0f + 0.2f * damage;
-						reach *= 1.0f + 0.25f * damage;
+						lightReach *= 1.0f + 0.25f * damage;
 					}
-					std::array<float, 7> l = { at.x, at.y, at.z, reach,
+					strength *= reachFade(at);
+					if (strength <= 0.0f)
+						continue;
+					std::array<float, 7> l = { at.x, at.y, at.z, lightReach,
 						hue[0] / peak * strength, hue[1] / peak * strength, hue[2] / peak * strength };
 					list.push_back({ (at - client->camera.position).sqlen3(), l });
 				}
 				// at night (wkbai's day and night), the buildings' windows and torches, after the fires
-				AddNightLights(client, client->camera.position, list);
+				AddNightLights(client, client->camera.position, target, reach, list);
 				std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-				for (size_t i = 0; i < list.size() && i < (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS; i++)
-					lights.insert(lights.end(), list[i].second.begin(), list[i].second.end());
+				// The nearest MAX_FIRE_LIGHTS are kept: those near the cut fade out towards the
+				// distance of the first one left out (of the same kind: the fires come first), so
+				// that none comes or goes at once as the camera moves and the order changes
+				const size_t keep = (size_t)DiligentGfx::ShadowEnvironment::MAX_FIRE_LIGHTS;
+				float cut = -1.0f;
+				bool cutNight = false;
+				if (list.size() > keep) {
+					cutNight = list[keep].first >= 1e7f;
+					cut = std::sqrt(list[keep].first - (cutNight ? 1e7f : 0.0f));
+				}
+				for (size_t i = 0; i < list.size() && i < keep; i++) {
+					std::array<float, 7> l = list[i].second;
+					const bool night = list[i].first >= 1e7f;
+					if (cut > 0.0f && night == cutNight) {
+						const float d = std::sqrt(list[i].first - (night ? 1e7f : 0.0f));
+						const float f = std::clamp((cut - d) / std::max(cut * 0.25f, 1.0f), 0.0f, 1.0f);
+						for (int c = 4; c < 7; c++)
+							l[c] *= f;
+					}
+					lights.insert(lights.end(), l.begin(), l.end());
+				}
 			}
 		}
 		// test runs: "benchmark": { ..., "particleTest": "<particle system>" } emits it 25 m in front
@@ -7527,6 +7914,7 @@ void ClientInterface::iter()
 			}
 		}
 		drawBenchmarkFires();
+		drawBurningTrees();
 		if (client->terrain) {
 			// a test run's sun ("benchmark": { "sunVector": [x, y, z] }), for comparing with the original
 			if (BenchmarkEnabled()) {
@@ -7539,7 +7927,7 @@ void ClientInterface::iter()
 		}
 		// wkbai's day and night, seasons and weather: the sun, fog and grade (none: the map's)
 		UpdateEnvironmentView(client, scene);
-		UpdateWaterfallSounds(client);
+		UpdateAmbientAudio(client, &chronicle); // (the wind, the thunder, the water, the land ...: AmbientAudio.cpp)
 		if (auto* dgfx = dynamic_cast<DiligentGfx*>(gfx)) {
 			dgfx->shadows.time = client->timeManager.currentTime;
 			dgfx->shadows.cloudShadows = g_renderSettings.cloudShadows;
@@ -7588,6 +7976,7 @@ void ClientInterface::iter()
 				}
 			}
 		}
+		drawSky();
 		{
 			ZoneScopedN("Scene rendering");
 			PROFILE_SCOPE("Scene");
@@ -7597,6 +7986,7 @@ void ClientInterface::iter()
 	}
 	else {
 		TracyCZoneEnd(zoneScene);
+		drawSky();
 	}
 
 	if (terrainRenderer && showTerrain) {
@@ -7835,6 +8225,32 @@ void ClientInterface::iter()
 	}
 }
 
+// Extend map's trees' forest slots freed (hidden), if they are of the forest as it is
+void ClientInterface::freeExtendedTreeSlots()
+{
+	if (extForestGen == forestGen)
+		for (uint32_t slot : extForestSlots)
+			if (slot < forest.trees.size() && slot < forestOwner.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
+				forest.trees[slot].hidden = true;
+				forest.markChanged(slot);
+				forestOwner[slot] = 0;
+				forestFree.push_back(slot);
+			}
+	extForestSlots.clear();
+}
+
+// Extend map's trees gone (the extension switched off, or made again with the far rings or its
+// detail changed): their entities and their forest slots. The slots had stayed, the trees
+// standing in the air over the sea and the map's edge once the near land was switched off
+// (the user's report, 2026-12-18)
+void ClientInterface::dropExtendedTrees()
+{
+	freeExtendedTreeSlots();
+	extTreeEntities.clear();
+	extTreeLooks.clear();
+	extTreesFor = nullptr;
+}
+
 // Extend map's trees: an entity per tree with one of the level's tree models (by the tree's
 // number), drawn within the view distance and roughly in front of the camera
 void ClientInterface::drawExtendedTrees()
@@ -7845,8 +8261,7 @@ void ClientInterface::drawExtendedTrees()
 	if (noExtTrees)
 		trees = nullptr;
 	if (!trees || trees->empty()) {
-		extTreeEntities.clear();
-		extTreesFor = nullptr;
+		dropExtendedTrees();
 		if (!trees) {
 			extTreeModels.clear();
 			extTreeSamples.clear();
@@ -7935,6 +8350,38 @@ void ClientInterface::drawExtendedTrees()
 			extTreeEntities.push_back(e);
 			extTreeLooks.push_back(look);
 		}
+		// the far land's trees (FarTrees.h): the level's most grown tree models (up to 16) drawn
+		// as pictures from 8 sides, each taking the share of the far trees the map's own trees
+		// give it
+		if (terrainRenderer->farTreeCount() > 0) {
+			const uint32_t t0 = SDL_GetTicks();
+			std::vector<uint32_t> counts(extTreeModels.size(), 0);
+			for (const ExtTreeSample& s : extTreeSamples)
+				counts[s.model]++;
+			std::vector<size_t> order(extTreeModels.size());
+			for (size_t i = 0; i < order.size(); i++)
+				order[i] = i;
+			std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return counts[a] > counts[b]; });
+			order.resize(std::min<size_t>(order.size(), 16));
+			std::vector<Model*> models;
+			std::vector<float> scales, shares;
+			for (size_t i : order)
+				if (counts[i] > 0 && extTreeModels[i].model && extTreeModels[i].model->getStaticModel()) {
+					models.push_back(extTreeModels[i].model);
+					scales.push_back(extTreeModels[i].scale);
+					shares.push_back((float)counts[i]);
+				}
+			FarTreePictures pictures = BakeFarTreePictures(models);
+			if (pictures.layers == (int)models.size()) {
+				for (int l = 0; l < pictures.layers; l++) {
+					pictures.sizes[l].width *= scales[l];
+					pictures.sizes[l].height *= scales[l];
+					pictures.sizes[l].bottom *= scales[l];
+				}
+				terrainRenderer->setFarTreePictures(pictures, shares);
+				printf("Extend map: far tree pictures of %d models drawn in %u ms\n", pictures.layers, (unsigned)(SDL_GetTicks() - t0));
+			}
+		}
 	}
 	const bool winterLooks = client->environmentActive && client->environmentSettings.seasons;
 	auto lookOf = [&](size_t i) {
@@ -7956,15 +8403,7 @@ void ClientInterface::drawExtendedTrees()
 	if (forestOn && n > 0 && n < EXT_TREE_ID_LIMIT) {
 		if (extForestGen != forestGen || extForestFor != extTreesFor || extForestModels != extTreesModels) {
 			// (the old slots freed: a new list of trees in the same forest)
-			if (extForestGen == forestGen)
-				for (uint32_t slot : extForestSlots)
-					if (slot < forest.trees.size() && forestOwner[slot] >= EXT_TREE_ID_BASE) {
-						forest.trees[slot].hidden = true;
-						forest.markChanged(slot);
-						forestOwner[slot] = 0;
-						forestFree.push_back(slot);
-					}
-			extForestSlots.clear();
+			freeExtendedTreeSlots();
 			extForestGen = forestGen;
 			extForestFor = extTreesFor;
 			extForestModels = extTreesModels;

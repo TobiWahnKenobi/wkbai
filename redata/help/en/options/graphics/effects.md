@@ -1,6 +1,6 @@
 ---
 title: Effects
-ids: [ui/frontend/options/effects, option/bloom#bloom, option/motionBlur#camera-motion-blur, option/tiltShift#tilt-shift]
+ids: [ui/frontend/options/effects, option/bloom#bloom, option/bloomThreshold#bloom-threshold, option/bloomIntensity#bloom-intensity, option/motionBlur#camera-motion-blur, option/tiltShift#tilt-shift]
 order: 90
 ---
 
@@ -12,7 +12,15 @@ Finishing touches on the picture after it is drawn.
 
 ## Bloom
 
-On (the default): the brightest parts of the picture (the sun on water, fires, lit windows at night) glow softly into their surroundings. **Cost:** small. How bright something must be and how strongly it glows can be set in the [settings file](../config-file.md#bloomthreshold).
+On (the default): the brightest parts of the picture (the sun on water, fires, lit windows at night) glow softly into their surroundings. **Cost:** small.
+
+## Bloom threshold
+
+With Bloom on: how bright a part of the picture must be to glow, 0.3 to 1, default 0.72. Lower values make more of the picture glow.
+
+## Bloom intensity
+
+With Bloom on: how strongly it glows, 0 (none) to 1.5, default 0.35.
 
 ## Camera motion blur
 

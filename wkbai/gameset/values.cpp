@@ -223,6 +223,56 @@ struct ValueNumObjects : ValueDeterminer {
 	}
 };
 
+// CAMPAIGN_FLAG "<name>" (wkbai, step 17.11): a named flag of the campaign (SET_CAMPAIGN_FLAG,
+// carried from the missions won before), 0 when it was never set. The server's only.
+struct ValueCampaignFlag : ValueDeterminer {
+	std::string name;
+	virtual float eval(ScriptContext* ctx) override {
+		if (!ctx->isServer()) return fail(ctx);
+		const auto& flags = ((SrvScriptContext*)ctx)->server->campaignFlags;
+		auto it = flags.find(name);
+		return it == flags.end() ? 0.0f : it->second;
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override { name = gsf.nextString(true); }
+};
+
+// UNITS_NEAR_POSITION <players> <position> <radius> (wkbai, step 17.11; mission.json's "near"):
+// the characters of the players found that stand within radius metres of the position, measured
+// on the ground (x and z). The server's only; the objects visited in the tree's order.
+struct ValueUnitsNearPosition : ValueDeterminer {
+	std::unique_ptr<ObjectFinder> players;
+	std::unique_ptr<PositionDeterminer> position;
+	std::unique_ptr<ValueDeterminer> radius;
+	virtual float eval(ScriptContext* ctx) override {
+		if (!ctx->isServer()) return fail(ctx);
+		const Vector3 at = position->eval(ctx).position;
+		const float r = radius->eval(ctx);
+		const float r2 = r * r;
+		int count = 0;
+		auto walk = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, list] : obj->children)
+				for (CommonGameObject* child : list) {
+					if (child->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !(child->flags & CommonGameObject::fTerminated)) {
+						const float dx = child->position.x - at.x, dz = child->position.z - at.z;
+						const float d2 = dx * dx + dz * dz;
+						if (d2 <= r2)
+							count++;
+					}
+					self(child, self);
+				}
+		};
+		for (CommonGameObject* p : players->eval(ctx))
+			if (CommonGameObject* player = p->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER ? p : p->getPlayer())
+				walk(player, walk);
+		return (float)count;
+	}
+	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
+		players.reset(ReadFinder(gsf, gs));
+		position.reset(PositionDeterminer::createFrom(gsf, gs));
+		radius.reset(ReadValueDeterminer(gsf, gs));
+	}
+};
+
 struct ValueCanReach : ValueDeterminer {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<PositionDeterminer> source;
@@ -943,6 +993,59 @@ struct ValueIsVisible : ValueDeterminer {
 		fPlayer.reset(ReadFinder(gsf, gs));
 	}
 };
+// COULD_REACH's flood fill, from tile (sx, sz) to within 4 tiles of (ex, ez); see ValueCouldReach
+bool CouldReachTiles(const GameObjBlueprint* objtype, int sx, int sz, int ex, int ez) {
+	constexpr int NEAR = 4, LIMIT = 40000;
+	if (std::abs(sx - ex) <= NEAR && std::abs(sz - ez) <= NEAR)
+		return true;
+	// the tiles seen, in a grid over the map and the ring of tiles around it (off the map
+	// every tile is blocked, so the fill never goes further): stamped with this search's
+	// number, so the grid is cleared only when the map's size changes. A hash set of the
+	// tiles took up to a second at a game's start, when every AI asks it for many units.
+	if (!Server::instance || !Server::instance->terrain || !Server::instance->tiles)
+		return true;	// no tile is blocked: the fill would reach its limit
+	const auto [mw, mh] = Server::instance->terrain->getNumPlayableTiles();
+	const int gw = mw + 2, gh = mh + 2;
+	if (!(sx >= -1 && sx <= mw && sz >= -1 && sz <= mh))
+		return false;	// further off the map: its neighbours are all off it, and blocked
+	static std::vector<uint32_t> seenAt;
+	static uint32_t search = 0;
+	if (seenAt.size() != (size_t)gw * gh || ++search == 0) {
+		seenAt.assign((size_t)gw * gh, 0);
+		search = 1;
+	}
+	auto see = [&](int x, int z) {	// whether the tile is new to this search
+		if (!(x >= -1 && x <= mw && z >= -1 && z <= mh))
+			return true;	// a neighbour of a start off the map: seen once, as that start is
+		uint32_t& s = seenAt[(size_t)(z + 1) * gw + (x + 1)];
+		if (s == search)
+			return false;
+		s = search;
+		return true;
+	};
+	int seen = 1;
+	see(sx, sz);
+	std::vector<std::pair<int, int>> open = { { sx, sz } };
+	while (!open.empty()) {
+		const auto [x, z] = open.back();
+		open.pop_back();
+		if (std::abs(x - ex) <= NEAR && std::abs(z - ez) <= NEAR)
+			return true;
+		if (seen > LIMIT)
+			return true;
+		for (int dz = -1; dz <= 1; dz++)
+			for (int dx = -1; dx <= 1; dx++) {
+				const int nx = x + dx, nz = z + dz;
+				if ((dx == 0 && dz == 0) || !see(nx, nz))
+					continue;
+				seen++;
+				if (!MovementController::isTileBlocked(objtype, nx, nz))
+					open.push_back({ nx, nz });
+			}
+	}
+	return false;
+}
+
 // COULD_REACH <character type> <from> <to>: whether that type could walk from one place to near
 // the other (within 4 tiles, as the place is often a building's): a flood fill over the tiles it
 // can stand on (MovementController::isTileBlocked). Up to 40000 tiles; beyond, reachable. The AI
@@ -958,27 +1061,7 @@ struct ValueCouldReach : ValueDeterminer {
 		const Vector3 to = MovementController::nearestValidPosition(objtype, pEnd->eval(ctx).position, 16);
 		const int sx = (int)(from.x / 5.0f), sz = (int)(from.z / 5.0f);
 		const int ex = (int)(to.x / 5.0f), ez = (int)(to.z / 5.0f);
-		constexpr int NEAR = 4, LIMIT = 40000;
-		std::unordered_set<int64_t> seen;
-		std::vector<std::pair<int, int>> open = { { sx, sz } };
-		seen.insert(((int64_t)sx << 32) | (uint32_t)sz);
-		while (!open.empty()) {
-			const auto [x, z] = open.back();
-			open.pop_back();
-			if (std::abs(x - ex) <= NEAR && std::abs(z - ez) <= NEAR)
-				return 1.0f;
-			if ((int)seen.size() > LIMIT)
-				return 1.0f;
-			for (int dz = -1; dz <= 1; dz++)
-				for (int dx = -1; dx <= 1; dx++) {
-					const int nx = x + dx, nz = z + dz;
-					if ((dx == 0 && dz == 0) || !seen.insert(((int64_t)nx << 32) | (uint32_t)nz).second)
-						continue;
-					if (!MovementController::isTileBlocked(objtype, nx, nz))
-						open.push_back({ nx, nz });
-				}
-		}
-		return 0.0f;
+		return CouldReachTiles(objtype, sx, sz, ex, ez) ? 1.0f : 0.0f;
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
 		objtype = gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER].readPtr(gsf);
@@ -2040,6 +2123,8 @@ ValueDeterminer *ReadValueDeterminer(::GSFileParser &gsf, const ::GameSet &gs)
 	default:
 		// keywords of the original without a tag in wkbre2's list
 		if (strtag == "IS_BEHIND") { vd = new ValueIsInFrontOf(true); break; }
+		if (strtag == "CAMPAIGN_FLAG") { vd = new ValueCampaignFlag; break; }
+		if (strtag == "UNITS_NEAR_POSITION") { vd = new ValueUnitsNearPosition; break; }
 		if (strtag == "NUM_ORDERS") { vd = new ValueNumOrders; break; }
 		if (strtag == "DOING_SAME_ORDER") { vd = new ValueDoingSameOrder; break; }
 		if (strtag == "CAN_TRAVERSE_TILE") { vd = new ValueCanTraverseTile(false); break; }

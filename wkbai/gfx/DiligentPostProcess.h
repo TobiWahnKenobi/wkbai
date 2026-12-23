@@ -54,6 +54,7 @@ struct DiligentPostProcess {
 		bool lightShafts = false;
 		Diligent::IBuffer* cloudBuffer = nullptr;
 		Diligent::ITextureView* cloudNoise = nullptr;
+		Diligent::ITextureView* cloudCoverMap = nullptr;
 		// the ambient occlusion already made by lightingAo (the depth pre-pass) and applied by the
 		// scene's shaders to their ambient light: not again in the composite
 		bool aoInShading = false;
@@ -64,13 +65,26 @@ struct DiligentPostProcess {
 		// a heatwave's shimmer (0 off to 1), a clock for it (seconds); a rainbow: the world
 		// direction opposite the sun and its strength (0: none)
 		float heatShimmer = 0.0f, clockSeconds = 0.0f;
+		// a lightning strike's light (0 to 1): the bolt not darkened by the fog of war
+		float lightningFlash = 0.0f;
 		float rainbow[4] = { 0, 0, 0, 0 };
+		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
+		// measure the scene's brightness for the eye's adaptation (sceneLuminance)
+		float look[4] = { 0, 0, 0, 0 };
+		// the picture's tuning (RenderSettings::lookTemperature ... filmGrain): the white balance's
+		// red, green and blue gains (1: none), the shadows' lift; the midtones' gamma (1: none), the
+		// highlights' gain (1: none), the vignette, the film grain
+		float tune[8] = { 1, 1, 1, 0, 1, 1, 0, 0 };
+		bool measureLuminance = false;
 	};
 	// The object motion vectors' clear value: no moving object drawn there (the camera's
 	// motion is computed from the depth instead)
 	static constexpr float NO_OBJECT_MOTION = 32768.0f;
 
-	DiligentPostProcess(Diligent::IRenderDevice* device, Diligent::TEXTURE_FORMAT colorFormat, Diligent::TEXTURE_FORMAT depthFormat);
+	// colorFormat: the composite's and the anti-aliasing's (the back buffer's); sceneFormat: the
+	// scene's colour target and its copies (RGBA16F with the HDR pipeline; unknown: colorFormat)
+	DiligentPostProcess(Diligent::IRenderDevice* device, Diligent::TEXTURE_FORMAT colorFormat, Diligent::TEXTURE_FORMAT depthFormat,
+		Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN);
 	~DiligentPostProcess();
 	// the scene's targets at this size, the back buffer's size (larger: FSR upscales to it)
 	void resize(uint32_t width, uint32_t height, uint32_t outputWidth, uint32_t outputHeight);
@@ -107,6 +121,10 @@ struct DiligentPostProcess {
 		Diligent::ITextureView* rtMask, float strength = 0.75f);
 	// projection: the camera's (row vectors, D3D style: z_clip = z P33 + P43, w = z)
 	void apply(Diligent::IDeviceContext* ctx, Diligent::ITextureView* backBufferRTV, const Matrix& projection, const Settings& settings);
+	// the eye's adaptation: the latest measured scene brightness (Settings::measureLuminance),
+	// the mean of the log of the graded luma over the whole frame and the share of it near white,
+	// a few frames old; false when there is no new one since the last call
+	bool sceneLuminance(float& logMean, float& hotShare);
 
 private:
 	struct Impl;

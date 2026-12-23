@@ -30,6 +30,7 @@
 #include "../settings.h"
 #include "../util/NetJson.h"
 #include "../file.h"
+#include "../platform.h"
 #include <enet/enet.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -267,7 +268,9 @@ struct NakamaService : MatchmakingService {
 			j["deviceId"] = id;
 			std::error_code ec;
 			std::filesystem::create_directories(g_userPath, ec);
-			std::ofstream(path) << j.dump(1);
+			const std::string kept = j.dump(1);
+			if (!WriteFileWhole(path, kept.data(), kept.size()))
+				printf("Matchmaking: the device id can't be kept in %s: another one next time\n", PathToUtf8(path).c_str());
 		}
 		return id;
 	}

@@ -13,6 +13,7 @@
 #include "../gfx/GraphicsPresets.h"
 #include "KeyBindings.h"
 #include "CampaignProfile.h"
+#include "../Campaign.h"
 #include "../gfx/BitmapFont.h"
 #include "../gfx/bitmap.h"
 #include "../gfx/renderer.h"
@@ -20,6 +21,7 @@
 #include "../imgui/imgui_internal.h"
 #include "../file.h"
 #include "../window.h"
+#include "../platform.h"
 #include "../Language.h"
 #include "../SoundPlayer.h"
 #include "../util/StriCompare.h"
@@ -45,6 +47,32 @@
 
 namespace {
 	FrontEnd* g_frontEnd = nullptr;
+
+	// JSON as a Lua value: objects as tables by key, arrays as tables from 1, null as nil
+	sol::object JsonToLua(sol::state& lua, const nlohmann::json& j)
+	{
+		switch (j.type()) {
+		case nlohmann::json::value_t::object: {
+			sol::table t = lua.create_table();
+			for (const auto& [k, v] : j.items())
+				t[k] = JsonToLua(lua, v);
+			return t;
+		}
+		case nlohmann::json::value_t::array: {
+			sol::table t = lua.create_table();
+			int i = 1;
+			for (const auto& v : j)
+				t[i++] = JsonToLua(lua, v);
+			return t;
+		}
+		case nlohmann::json::value_t::string: return sol::make_object(lua, j.get<std::string>());
+		case nlohmann::json::value_t::boolean: return sol::make_object(lua, j.get<bool>());
+		case nlohmann::json::value_t::number_integer:
+		case nlohmann::json::value_t::number_unsigned: return sol::make_object(lua, j.get<int64_t>());
+		case nlohmann::json::value_t::number_float: return sol::make_object(lua, j.get<double>());
+		default: return sol::lua_nil;
+		}
+	}
 
 	struct Image {
 		texture tex = nullptr;
@@ -735,12 +763,7 @@ struct FrontEnd::Impl {
 			const std::filesystem::path file = dir / "name.txt";
 			if (name.find_first_not_of(" ") == std::string::npos)
 				return std::filesystem::remove(file, ec) || !ec;
-			FILE* f = _wfopen(file.wstring().c_str(), L"wb");
-			if (!f)
-				return false;
-			const bool ok = fwrite(name.data(), 1, name.size(), f) == name.size();
-			fclose(f);
-			return ok;
+			return WriteFileWhole(file, name.data(), name.size());
 		});
 		lua.set_function("getCurrentSave", [this]() { return currentSave; });
 		lua.set_function("canSaveGame", [this]() { return canSave; });
@@ -784,31 +807,43 @@ struct FrontEnd::Impl {
 			const std::filesystem::path file = CustomGeneralFile(name);
 			std::error_code ec;
 			std::filesystem::create_directories(file.parent_path(), ec);
-			FILE* f = _wfopen(file.c_str(), L"w");
-			if (!f)
-				return false;
+			std::string out;
+#ifdef _WIN32
+			const std::string eol = "\r\n";
+#else
+			const std::string eol = "\n";
+#endif
+			auto line = [&](const std::string& l) { out += l + eol; };
 			auto clean = [](std::string text) {
 				for (char& c : text)
 					if (c == '"' || c == '\n' || c == '\r')
 						c = c == '"' ? '\'' : ' ';
 				return text;
 			};
-			fprintf(f, "// Made with the wkbai AI General Editor\n\n");
-			fprintf(f, "\tPLAYER \"%s Kingmaker\"\n\n", clean(name).c_str());
-			fprintf(f, "\t\tINHERITS_FROM \"Kingmaker Player\"\n");
-			fprintf(f, "\t\tSTARTS_WITH_NAME \"%s\"\n\n", clean(name).c_str());
-			fprintf(f, "\t\tGENERAL_PORTRAIT \"%s\"\n", clean(t.get_or("portrait", std::string())).c_str());
-			fprintf(f, "\t\tGENERAL_BACKGROUND \"%s\"\n", clean(t.get_or("background", std::string())).c_str());
-			fprintf(f, "\t\tGENERAL_CATEGORY %s\n", clean(t.get_or("category", std::string("VETERAN"))).c_str());
-			fprintf(f, "\t\tGENERAL_ALIGNMENT \"%s\"\n\n", clean(t.get_or("alignment", std::string("Renaissance"))).c_str());
-			fprintf(f, "\t\tSTARTS_WITH_ITEM \"I Am A Player Designed AI General\" 1\n");
+			auto field = [&](const char* key, const char* otherwise) { return clean(t.get_or(key, std::string(otherwise))); };
+			line("// Made with the wkbai AI General Editor");
+			line("");
+			line("\tPLAYER \"" + clean(name) + " Kingmaker\"");
+			line("");
+			line("\t\tINHERITS_FROM \"Kingmaker Player\"");
+			line("\t\tSTARTS_WITH_NAME \"" + clean(name) + "\"");
+			line("");
+			line("\t\tGENERAL_PORTRAIT \"" + field("portrait", "") + "\"");
+			line("\t\tGENERAL_BACKGROUND \"" + field("background", "") + "\"");
+			line("\t\tGENERAL_CATEGORY " + field("category", "VETERAN"));
+			line("\t\tGENERAL_ALIGNMENT \"" + field("alignment", "Renaissance") + "\"");
+			line("");
+			line("\t\tSTARTS_WITH_ITEM \"I Am A Player Designed AI General\" 1");
 			if (sol::optional<sol::table> stats = t["stats"])
 				for (const auto& [k, v] : *stats)
-					if (k.is<std::string>() && v.is<double>())
-						fprintf(f, "\t\tSTARTS_WITH_ITEM \"%s\" %g\n", clean(k.as<std::string>()).c_str(), v.as<double>());
-			fprintf(f, "\n\tEND_PLAYER\n");
-			const bool ok = !ferror(f);
-			fclose(f);
+					if (k.is<std::string>() && v.is<double>()) {
+						char number[40];
+						snprintf(number, sizeof(number), "%g", v.as<double>());
+						line("\t\tSTARTS_WITH_ITEM \"" + clean(k.as<std::string>()) + "\" " + number);
+					}
+			line("");
+			line("\tEND_PLAYER");
+			const bool ok = WriteFileWhole(file, out.data(), out.size());
 			generalsLoaded = false;
 			return ok;
 		});
@@ -828,7 +863,21 @@ struct FrontEnd::Impl {
 			sol::table t = lua.create_table();
 			t["name"] = p.name;
 			t["seed"] = p.seed;
+			t["campaign"] = p.campaign;
+			if (p.season >= 0) {
+				t["year"] = p.year;
+				t["season"] = p.season;
+			}
 			t["conquered"] = sol::as_table(p.conquered);
+			// step 17.11: the outcome each node was won with, the flags
+			sol::table outcomes = lua.create_table();
+			for (const auto& [node, outcome] : p.outcomes)
+				outcomes[node] = outcome;
+			t["outcomes"] = outcomes;
+			sol::table flags = lua.create_table();
+			for (const auto& [flag, value] : p.flags)
+				flags[flag] = value;
+			t["flags"] = flags;
 			sol::table items = lua.create_table();
 			for (const auto& [item, value] : p.items)
 				items[item] = value;
@@ -837,12 +886,27 @@ struct FrontEnd::Impl {
 		});
 		// a new campaign; start: the original's start options (Starting Food/Materials/Gold, the
 		// Pagan/Imperial/Renaissance Advance), kept as the USER object's first items
-		lua.set_function("createCampaignProfile", [](const std::string& name, sol::optional<sol::table> start) {
+		lua.set_function("createCampaignProfile", [](const std::string& name, sol::optional<sol::table> start, sol::optional<std::string> campaignId) {
 			CampaignProfile p;
 			if (CampaignProfile::load(name, p))
 				return false; // exists
 			p.name = name;
 			p.seed = std::random_device()() | 1u;
+			p.campaign = campaignId.value_or("Kingmaker");
+			// the campaign's own start (campaign.json "start.items") and calendar
+			nlohmann::json def;
+			if (Campaigns::Load(p.campaign, def)) {
+				if (const nlohmann::json items = def["start"].value("items", nlohmann::json::object()); items.is_object())
+					for (const auto& [item, value] : items.items())
+						if (value.is_number())
+							p.items[item] = value.get<float>();
+				if (!Campaigns::StartDate(def, p.year, p.season))
+					p.season = -1;
+				// the campaign's flags as it starts (step 17.11)
+				if (def.contains("flags"))
+					for (const auto& [flag, value] : def["flags"].items())
+						p.flags[flag] = value.get<float>();
+			}
 			if (start) {
 				static const std::pair<const char*, const char*> fields[] = {
 					{ "food", "Food" }, { "wood", "Wood" }, { "gold", "Gold" }, { "population", "Total Population Count" },
@@ -854,6 +918,27 @@ struct FrontEnd::Impl {
 			return p.save();
 		});
 		lua.set_function("deleteCampaignProfile", [](const std::string& name) { return CampaignProfile::remove(name); });
+		// Campaigns as data (Campaign.h): the ids that can be played (Kingmaker first), and one
+		// campaign.json as a table (its arrays from 1), or nil and why
+		lua.set_function("getCampaigns", []() { return sol::as_table(Campaigns::List()); });
+		lua.set_function("getCampaign", [this](const std::string& id) -> std::tuple<sol::object, std::string> {
+			nlohmann::json def;
+			std::string error;
+			if (!Campaigns::Load(id, def, &error))
+				return { sol::lua_nil, error };
+			def["source"] = Campaigns::SourceOf(id);
+			return { JsonToLua(lua, def), "" };
+		});
+		// step 17.11: the nodes a profile can play next (Campaigns::Available: by outcome and flags in
+		// a branching campaign), by id in the file's order
+		lua.set_function("getCampaignAvailable", [](const std::string& profileName) {
+			std::vector<std::string> ids;
+			CampaignProfile p;
+			nlohmann::json def;
+			if (CampaignProfile::load(profileName, p) && Campaigns::Load(p.campaign, def))
+				ids = Campaigns::Available(def, p.conquered, p.outcomes, p.flags);
+			return sol::as_table(ids);
+		});
 		// The menus' mouse cursor: a cursor image ("Interface\\C_Attack.tga", the campaign map's
 		// attack cursor), or "" for the arrow. Only a change is applied, and "" does nothing until
 		// the menus have set another one, so the game's own cursors are left alone.
@@ -897,6 +982,8 @@ struct FrontEnd::Impl {
 		// the host: why the start waits for a guest's map ("" it doesn't)
 		lua.set_function("getMapWaiting", [this]() { return mapWaiting; });
 		lua.set_function("getPlayerName", []() { return g_settings.value("playerName", std::string("Player")); });
+		// a test run of the campaign ("campaignTest"): the campaign map's text steps go on by themselves
+		lua.set_function("isCampaignTest", []() { return g_settings.contains("campaignTest"); });
 		lua.set_function("getJoinAddress", []() { return g_settings.value("joinAddress", std::string("localhost")); });
 
 		// Matchmaking: the games every service found, a group per service (the local network
@@ -1033,12 +1120,7 @@ struct FrontEnd::Impl {
 				return false;
 			std::error_code ec;
 			std::filesystem::create_directories(ArmyFile(name).parent_path(), ec);
-			FILE* f = _wfopen(ArmyFile(name).wstring().c_str(), L"wb");
-			if (!f)
-				return false;
-			fwrite(text.data(), 1, text.size(), f);
-			fclose(f);
-			return true;
+			return WriteFileWhole(ArmyFile(name), text.data(), text.size());
 		});
 		lua.set_function("loadArmy", [](const std::string& name) { return ReadSmallFile(ArmyFile(name), 65536); });
 		lua.set_function("listArmies", [this]() {
@@ -1087,9 +1169,13 @@ struct FrontEnd::Impl {
 		lua.set_function("getMods", [this]() {
 			sol::table list = lua.create_table();
 			int i = 1;
-			for (const ModInfo& m : GetMods())
+			for (const ModInfo& m : GetMods()) {
+				std::string campaigns;
+				for (const std::string& c : m.campaigns)
+					campaigns += (campaigns.empty() ? "" : ", ") + c;
 				list[i++] = lua.create_table_with("id", m.id, "name", m.name, "description", m.description, "kind", m.kind,
-					"version", m.version, "enabled", m.enabled, "problem", m.problem);
+					"version", m.version, "enabled", m.enabled, "problem", m.problem, "campaigns", campaigns);
+			}
 			return list;
 		});
 		lua.set_function("isCustomModOrder", []() { return IsCustomModLoadOrder(); });
@@ -1121,13 +1207,11 @@ struct FrontEnd::Impl {
 		lua.set_function("getOptions", [this](const std::string& page) {
 			sol::table list = lua.create_table();
 			int i = 1;
-			for (const MenuOption& o : GetMenuOptions()) {
-				if (o.page != page)
-					continue;
+			auto describe = [this](const MenuOption& o) {
 				sol::table t = lua.create_table();
 				t["id"] = o.id;
 				t["label"] = o.label;
-				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : "choice";
+				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : o.type == MenuOption::BUTTON ? "button" : "choice";
 				t["hint"] = o.hint;
 				t["maxLength"] = o.maxLength;
 				t["secret"] = o.secret;
@@ -1138,6 +1222,16 @@ struct FrontEnd::Impl {
 				t["format"] = o.format;
 				t["needsRestart"] = o.needsRestart;
 				t["choices"] = sol::as_table(o.getChoices ? o.getChoices() : o.choices);
+				return t;
+			};
+			for (const MenuOption& o : GetMenuOptions()) {
+				if (o.page != page || o.inRow)
+					continue;
+				sol::table t = describe(o);
+				// a slider drawn in this option's row, to the right of its control
+				if (!o.beside.empty())
+					if (const MenuOption* b = FindMenuOption(o.beside))
+						t["beside"] = describe(*b);
 				list[i++] = t;
 			}
 			return list;
@@ -1313,7 +1407,22 @@ void FrontEnd::frame(Place place)
 	impl->place = place;
 	impl->lastFrameTicks = SDL_GetTicks();
 	// The main menu is the background; the in-game menu covers the game and its HUD
-	impl->drawList = place == Place::MAIN_MENU ? ImGui::GetBackgroundDrawList() : ImGui::GetForegroundDrawList();
+	// The in-game menu is drawn in a window of its own, brought to the front each frame, not on
+	// ImGui's foreground list: that list lies over every window, so the help window and its
+	// right-click menu opened behind the options and the game menu (play test 13). It takes no
+	// input (the menu reads the mouse itself; isMouseOverOtherUi stays true only over real windows).
+	if (place == Place::MAIN_MENU)
+		impl->drawList = ImGui::GetBackgroundDrawList();
+	else {
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(vp->Pos);
+		ImGui::SetNextWindowSize(vp->Size);
+		ImGui::Begin("##menulayer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoBackground
+			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus);
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+		impl->drawList = ImGui::GetWindowDrawList();
+		ImGui::End();
+	}
 	impl->nextWindowAreas.clear();
 	impl->nextModalWindow = false;
 	impl->call("FE_Frame", place == Place::IN_GAME ? "game" : "menu");

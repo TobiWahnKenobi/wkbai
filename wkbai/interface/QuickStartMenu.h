@@ -16,6 +16,7 @@
 
 struct IRenderer;
 struct NetLink;
+struct NetPacket;
 struct EnetHostTransport;
 struct GameListing;
 struct Server;
@@ -82,6 +83,14 @@ private:
 	// the menus' music is playing (draw), stopped when a game starts
 	bool menuMusic = false;
 	void sendGameSetFiles(NetLink* link);
+public:
+	// The AI General files as NETCLIMSG_GAME_SET_FILE packets: each file in parts of GAME_SET_FILE_PART
+	// bytes (raw packets, not NetPacketWriter's 256), at most 255 parts; a file longer than that is
+	// left out and named in refused (it was cut at 38,250 bytes before, silently: guests and
+	// spectators played another AI General than the host's)
+	static constexpr size_t GAME_SET_FILE_PART = 16 * 1024;
+	static std::vector<NetPacket> GameSetFilePackets(const std::vector<std::pair<std::string, std::string>>& files, std::vector<std::string>* refused = nullptr);
+private:
 	// Guest: the host to join ("address[:port]"), or a game from the list (matchmaking)
 	std::string joinTarget;
 	std::unique_ptr<GameListing> joinListing;
@@ -100,6 +109,14 @@ private:
 	void updateListing();
 	// Kingmaker campaign: the profile and province of the game being started or played
 	std::string campaignProfile, campaignProvince;
+	// step 17.11: the game is a node's cinematic level (its intro or outro, "campaign_cinematic"):
+	// however it ends, nothing is won and the campaign map comes back
+	bool campaignCinematic = false;
+	// a campaign's video ("campaign_video": a game path), played before the next frame
+	std::string pendingVideo;
+	// a node's or a step's mission (mission.json, Mission.h) compiled and given to the game set;
+	// "" on success, else why not (the node is played without it)
+	std::string activateMission(const nlohmann::json& campaign, const std::string& missionPath);
 	// A multiplayer save game being loaded: who takes each of its human players ("H" the host,
 	// "G<guest id>", "AI": an AI General takes over)
 	struct SavedPlayer {

@@ -41,4 +41,8 @@ Your stock at the end of a province isn't kept; what carries over is the campaig
 
 ![The campaign map with conquered provinces and the next targets](shot:mech-campaign-map)
 
+## Other campaigns
+
+Kingmaker is read from the original's campaign file when it is loaded and plays as it always has. A mod can bring other campaigns, or change Kingmaker, as `campaign.json` files: a conquest map like Kingmaker's, chapters in order, or a branching campaign whose next mission depends on how you won the last one. How they are made is in [making campaigns and missions](campaigns-and-missions.md).
+
 > **wkbai.** Campaigns are kept as wkbai's own files; the original's `.usr` profiles can't be loaded. Every province's map is also in the skirmish list from the start.

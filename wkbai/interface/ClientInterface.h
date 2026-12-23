@@ -314,6 +314,10 @@ private:
 	// the environment's debug panel (F9, single player): day and night, seasons, weather by hand
 	bool environmentDebugOpen = false;
 	void drawEnvironmentDebug();
+	// the F2 debugger's ambience tests: their tool (0 none, 1 a small wildfire, 2 a big one, 3 a
+	// lightning strike) acts where the map is clicked
+	int ambienceTool = 0;
+	void drawAmbienceDebug();
 	bool frameTimingsOpen = false; // the frame-time window (Ctrl+F12)
 	void drawFrameTimings();
 	int statisticsShown = 0; // the graph: food, wood, gold, peasants, soldiers, buildings
@@ -410,6 +414,8 @@ private:
 	size_t extForestModels = 0;
 	bool extTreesCounted = false;
 	void drawExtendedTrees();
+	void dropExtendedTrees();
+	void freeExtendedTreeSlots();
 	// The forest (gfx/Forest.h): the still trees, their look worked out once and checked each
 	// frame, drawn by the enhanced renderer from GPU buffers (it gets it in its ShadowEnvironment).
 	// On with the enhanced renderers on Diligent, off in dev mode.
@@ -494,6 +500,8 @@ private:
 	}
 	// test runs: "benchmark": { "burnBuildings": n } sets the n drawn buildings nearest the camera on fire (FireEffects.h)
 	void drawBenchmarkFires();
+	// the trees a fire reached while watched: the buildings' flames in their crowns (Client::treeBurnStart)
+	void drawBurningTrees();
 	std::unordered_map<const AttachmentPoint*, Model*> attachmentModels; // the models of attachment points with a path
 	std::vector<float>* gpuBlobShadows = nullptr; // this frame's blob shadows for the enhanced terrain renderer
 	bool selBoxOn = false;
@@ -578,5 +586,7 @@ private:
 	const void* prewarmedLevel = nullptr;
 	std::unordered_set<Model*> prewarmedModels;
 	int prewarmCountdown = 0;
-	void drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid = 0);
+	// (emitAlways: its particle points emit all through the model's loop, not only where its
+	// animation turns them on; a burning tree's flames)
+	void drawAttachmentPoints(SceneEntity* sceneEntity, uint32_t objid = 0, bool emitAlways = false);
 };

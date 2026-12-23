@@ -112,7 +112,16 @@ void Test_MapObjects()
 		{ { "id", "gold" }, { "near", "bases" }, { "objects", oj::array({ "Gold Deposit Medium" }) }, { "groups", 2 }, { "size", 3 }, { "distance", { 70, 150 } } },
 		{ { "id", "stone" }, { "near", "bases" }, { "objects", oj::array({ "Rock Outcrop Medium" }) }, { "groups", 2 }, { "size", 3 }, { "distance", { 70, 150 } } },
 		// lone trees on the open grass, few
-		{ { "id", "lone" }, { "objects", oj::array({ oak }) }, { "on", oj::array({ "grass", "meadow" }) }, { "density", 1.5 }, { "spacing", 10 } } });
+		{ { "id", "lone" }, { "objects", oj::array({ oak }) }, { "on", oj::array({ "grass", "meadow" }) }, { "density", 1.5 }, { "spacing", 10 } },
+		// kept to an area (step 17.9): groups over the map only within a circle, a density rule
+		// only within a rectangle and not on the south-west hill
+		{ { "id", "area groups" }, { "objects", oj::array({ "Gold Deposit Big" }) }, { "count", 4 }, { "size", 2 }, { "spread", 8 },
+			{ "areaJitter", 0 }, { "area", { { "circle", { { "at", { 850, 950 } }, { "radius", 100 } } } } } },
+		{ { "id", "area density" }, { "objects", oj::array({ "Stone1" }) }, { "on", oj::array({ "GRASS1", "GRASS3", "GRASS4", "MIDHILL1", "LOWHILL1" }) }, { "density", 2 }, { "spacing", 12 },
+			{ "areaJitter", 0 }, { "area", oj::array({ { { "rect", { 100, 100, 600, 600 } } } }) }, { "notArea", { { "circle", { { "at", { 300, 250 } }, { "radius", 160 } } } } } },
+		// props: a fallen town's ruined buildings, written as PROP objects
+		{ { "id", "ruins" }, { "objects", oj::array({ "Ruined Manor", "Ruined Church" }) }, { "count", 3 }, { "size", 1 }, { "spread", 1 },
+			{ "areaJitter", 0 }, { "area", { { "circle", { { "at", { 400, 1000 } }, { "radius", 110 } } } } } } });
 	std::vector<uint16_t> flat((size_t)(w + 1) * (w + 1), 30 * 256);
 	MapFolder::WritePng16(folder / "heights.png", w + 1, w + 1, flat);
 	std::ofstream(folder / "map.json", std::ios::binary) << mj.dump(1) << "\n";
@@ -148,8 +157,22 @@ void Test_MapObjects()
 		autoS.value("chosen", oj::array()).dump() + ", " + std::to_string(autoS.value("candidates", 0)) + " candidates, the closest two bases " + F(nearest) + " m apart");
 	// 3. every building passes the server's rules, no peasant in a building or the water, no tree
 	// or deposit on a building
+	// 2b. each base's Manor in its built ring (the original maps' starts; play test 10, "The first
+	// manor should ALWAYS have stockades"): wall pieces and one gatehouse at every base; the
+	// buildings below count the rings' pieces on top of the 28 the bases ask for
+	int wallTotal = 0, ringed = 0;
+	std::string ringsDetail;
+	for (const oj& b : bases.value("players", oj::array())) {
+		const oj w = b.value("walls", oj::object());
+		const int pieces = w.value("pieces", 0), gates = w.value("gatehouses", 0);
+		wallTotal += pieces + gates;
+		ringed += pieces >= 8 && gates == 1;
+		ringsDetail += (ringsDetail.empty() ? "" : ", ") + std::to_string(pieces) + "+" + std::to_string(gates);
+	}
+	check("bases in their stockades", ringed == 4, std::to_string(ringed) + " of 4 bases ringed (pieces + gatehouses: " + ringsDetail + ")");
+	const int buildingsAll = 28 + wallTotal;
 	const oj pl = rep.value("placement", oj::object());
-	check("placement", pl.value("ok", false) && pl.value("buildings", 0) == 28 && pl.value("passed", 0) == 28,
+	check("placement", pl.value("ok", false) && pl.value("buildings", 0) == buildingsAll && pl.value("passed", 0) == buildingsAll,
 		std::to_string(pl.value("passed", 0)) + " of " + std::to_string(pl.value("buildings", 0)) + " buildings pass, " + std::to_string(pl.value("charactersBlocked", -1))
 			+ " characters blocked, " + std::to_string(pl.value("containersOnBuildings", -1)) + " containers on buildings; " + pl.value("byBlueprint", oj::object()).dump());
 	// 4. fair: the same gold and stone at every base (and the woodlot's trees)
@@ -201,6 +224,25 @@ void Test_MapObjects()
 			+ std::to_string(sm.value("patches", 0)) + " patches (largest " + F(sm.value("largestPatchHa", 0.0)) + " ha); within 25 m of water " + F(nearT) + " of the trees against "
 			+ F(nearL) + " of the land, beyond 150 m " + F(far) + " against " + F(farL) + "; " + std::to_string(onWater) + " objects on water, " + std::to_string(inTown) + " in a town ("
 			+ std::to_string(rects.size()) + " city rectangles)");
+	// 5b. the scatter rules' areas (step 17.9): every object of the area rules inside its area
+	{
+		int groupsIn = 0, groupsOut = 0, densIn = 0, densOut = 0;
+		const std::regex re("CONTAINER \\d+ \"([^\"]+)\" \\n\\t+POSITION ([-\\d.]+) [-\\d.]+ ([-\\d.]+)");
+		for (auto it = std::sregex_iterator(level.begin(), level.end(), re); it != std::sregex_iterator(); ++it) {
+			const float x = std::stof((*it)[2]), z = std::stof((*it)[3]);
+			if ((*it)[1] == "Gold Deposit Big") (std::hypot(x - 850, z - 950) <= 100 + 0.01f ? groupsIn : groupsOut)++;
+			if ((*it)[1] == "Stone1")
+				(x >= 100 && x <= 600 && z >= 100 && z <= 600 && std::hypot(x - 300, z - 250) > 160 ? densIn : densOut)++;
+		}
+		const oj sc = rep.value("scatter", oj::object());
+		int props = 0;
+		for (size_t at = level.find("\t\tPROP "); at != std::string::npos; at = level.find("\t\tPROP ", at + 1)) props++;
+		const bool propsEnd = level.find("END_PROP") != std::string::npos;
+		check("scatter areas", groupsIn >= 4 && groupsOut == 0 && densIn > 0 && densOut == 0 && sc.value("area groups", 0) == groupsIn && sc.value("area density", 0) == densIn
+				&& props == 3 && propsEnd && sc.value("ruins", 0) == 3,
+			"groups in the circle " + std::to_string(groupsIn) + " (outside " + std::to_string(groupsOut) + "), density in the rectangle off the hill " + std::to_string(densIn)
+				+ " (outside " + std::to_string(densOut) + "), " + std::to_string(props) + " ruined buildings as props");
+	}
 	// 6. describe_map: the same checks on the map as the server loads it
 	{
 		oj d;
@@ -208,7 +250,7 @@ void Test_MapObjects()
 		const bool ok = MapAuthoring::Describe(MapFolder::GamePathOf(folder), "", d, derr);
 		const oj dp = ok ? d.value("placement", oj::object()) : oj::object();
 		const oj df = ok ? d.value("fairness", oj::object()) : oj::object();
-		check("describe_map", ok && dp.value("ok", false) && dp.value("buildings", 0) == 28 && df.value("bases", oj::array()).size() == 4,
+		check("describe_map", ok && dp.value("ok", false) && dp.value("buildings", 0) == buildingsAll && df.value("bases", oj::array()).size() == 4,
 			ok ? std::to_string(dp.value("passed", 0)) + " of " + std::to_string(dp.value("buildings", 0)) + " pass on the loaded server; " + std::to_string(df.value("bases", oj::array()).size())
 				+ " bases" : derr);
 	}
@@ -277,7 +319,7 @@ void Test_MapObjects()
 				}
 		};
 		count(server.getLevel(), count);
-		check("in the game", manors.size() == 4 && manorsInCity == 4 && houseFits == 4 && standing == 28,
+		check("in the game", manors.size() == 4 && manorsInCity == 4 && houseFits == 4 && standing == buildingsAll,
 			std::to_string(manors.size()) + " Manors, " + std::to_string(manorsInCity) + " in a city, a house fits by " + std::to_string(houseFits) + "; "
 				+ std::to_string(standing) + " buildings standing after " + F(server.timeManager.currentTime) + " s");
 		// the game set's scripts that name player 1026 run on a generated map: a cart beaten by
@@ -349,7 +391,7 @@ void Test_MapObjects()
 				warned |= wn.get<std::string>().find("900000") != std::string::npos;
 			detail = "a house in the river at (" + F(wx) + ", " + F(wz) + "): " + (reported ? status : "not reported") + (warned ? ", in the warnings" : "") + "; "
 				+ std::to_string(p3.value("failedCount", -1)) + " failed of " + std::to_string(p3.value("buildings", 0));
-			reported = reported && warned && r3.ok && p3.value("failedCount", -1) == 1 && p3.value("buildings", 0) == 29;
+			reported = reported && warned && r3.ok && p3.value("failedCount", -1) == 1 && p3.value("buildings", 0) == buildingsAll + 1;
 			fs::remove(folder / "level.txt", ec);
 			MapFolder::Compile(folder, true);
 		}

@@ -14,7 +14,11 @@ struct Camera;
 struct DiligentSkyRenderer {
 	DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain, const Camera* camera);
 	~DiligentSkyRenderer();
+	// the frame's sky worked out (its light, the haze's tint, the buffers): at the frame's start
 	void render();
+	// and drawn, before the scene: the clouds left out where the depth pre-pass has something
+	// before them (DiligentGfx's shadows.lightingDepth, when there is one)
+	void draw();
 private:
 	struct Impl;
 	Impl* _impl;

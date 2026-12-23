@@ -275,6 +275,13 @@
   ]
  },
  {
+  "name": "options-ambience",
+  "what": "Options, Sound > Ambience: each sound's switch and its own volume beside it (menuTest open: options.ambience)",
+  "menu": [
+   "options.ambience"
+  ]
+ },
+ {
   "name": "options-system",
   "what": "Options, System (menuTest open: options.system)",
   "menu": [

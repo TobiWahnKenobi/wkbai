@@ -21,6 +21,7 @@
 #include "AIController.h"
 #include "Naval.h"
 #include "gameset/gameset.h"
+#include "Mission.h"
 #include "gameset/OrderBlueprint.h"
 #include "gameset/WorkOrder.h"
 #include "file.h"
@@ -34,6 +35,7 @@
 #include "util/SimRandom.h"
 #include "util/NetJson.h"
 #include <sstream>
+#include "platform.h"
 
 namespace {
 	// The objects by id: the idmap's own order is the standard library's (MSVC's, libstdc++'s and
@@ -100,13 +102,25 @@ namespace {
 		return all;
 	}
 
+	// written whole or not at all, on the disk itself (WriteFileWhole): a save written over an older
+	// one keeps the older one should the game stop half way (a crash, a full disk, a power cut).
+	// Text mode: the line breaks the original's text files have on Windows (as a text stream wrote them)
 	bool writeFile(const std::filesystem::path& path, const std::string& text, bool textMode)
 	{
-		FILE* f = _wfopen(path.c_str(), textMode ? L"w" : L"wb");
-		if (!f)
-			return false;
-		const bool ok = fwrite(text.data(), 1, text.size(), f) == text.size() && !ferror(f);
-		return fclose(f) == 0 && ok;
+#ifdef _WIN32
+		if (textMode) {
+			std::string crlf;
+			crlf.reserve(text.size() + text.size() / 16);
+			for (const char c : text) {
+				if (c == '\n')
+					crlf += '\r';
+				crlf += c;
+			}
+			return WriteFileWhole(path, crlf.data(), crlf.size());
+		}
+#endif
+		(void)textMode;
+		return WriteFileWhole(path, text.data(), text.size());
 	}
 
 	// The side files of an original-format save, or of an older wkbai save
@@ -419,11 +433,22 @@ namespace {
 
 bool Server::saveGame(const char* filename)
 {
+	return saveGameTo(filename, nullptr);
+}
+
+bool Server::saveGameToMemory(std::string& out)
+{
+	return saveGameTo(nullptr, &out);
+}
+
+bool Server::saveGameTo(const char* filename, std::string* memory)
+{
 	if (!level || !gameSet)
 		return false;
-	const std::filesystem::path path = PathFromUtf8(filename);
+	const std::filesystem::path path = filename ? PathFromUtf8(filename) : std::filesystem::path();
 	std::error_code ec;
-	std::filesystem::create_directories(path.parent_path(), ec);
+	if (filename)
+		std::filesystem::create_directories(path.parent_path(), ec);
 	std::string world;
 	world.reserve(4 << 20);
 	SaveWriter w{ world, *gameSet };
@@ -812,7 +837,8 @@ bool Server::saveGame(const char* filename)
 	}
 
 	auto sidePath = [&](const char* ext) { std::filesystem::path side = path; side += ext; return side; };
-	const bool original = savingLevel || saveOriginalFormat || g_settings.value("saveFormat", std::string()) == "original";
+	// (in memory: wkbai's file, everything in it, whatever the setting)
+	const bool original = !memory && (savingLevel || saveOriginalFormat || g_settings.value("saveFormat", std::string()) == "original");
 	if (original) {
 		// the original's format (text mode: its line breaks), with wkbai's state beside it in
 		// <save>.ai.txt, .env.txt, .paths.txt, .history.txt, .movement.txt, .ministries.txt,
@@ -865,6 +891,14 @@ bool Server::saveGame(const char* filename)
 	// goes on with them when loaded, whatever this computer's folder has by then
 	if (!savingLevel && !gameSet->aiGeneralFiles.empty())
 		file.add("generals", 1, GeneralFilesText(gameSet->aiGeneralFiles));
+	// the mission's script and text (mission.json compiled, Mission.h): the game goes on with them
+	// when loaded (a saved campaign mission, a recording's start)
+	if (!savingLevel && Missions::Active())
+		file.add("mission", 1, Missions::SaveText());
+	if (memory) {
+		*memory = file.write();
+		return true;
+	}
 	const bool ok = writeFile(path, file.write(), false);
 	// an older save's side files of the same name would be stale: everything is in the file now
 	if (ok)
@@ -934,7 +968,7 @@ Server::SaveParts Server::ReadSaveParts(const char* filename)
 		{ "movement", &parts.movement }, { "ai", &parts.ai }, { "discovered", &parts.discovered }, { "intensity", &parts.intensity },
 		{ "treeMemory", &parts.treeMemory }, { "naval", &parts.naval }, { "associators", &parts.associators },
 		{ "ground", &parts.ground }, { "aistate", &parts.aiState }, { "timing", &parts.timing }, { "tasks", &parts.tasks },
-		{ "generals", &parts.generals }, { "indexed", &parts.indexed } };
+		{ "generals", &parts.generals }, { "indexed", &parts.indexed }, { "mission", &parts.mission } };
 	for (const SaveSection& s : file.sections) {
 		const Known* k = nullptr;
 		for (const Known& candidate : known)

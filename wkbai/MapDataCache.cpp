@@ -219,6 +219,7 @@ void HashTerrain(Hasher& h, const Terrain* t)
 		}
 	h.array(t->lakes);
 	h.array(t->slopedSurface);
+	h.array(t->slopedCut);
 	const std::string design = t->waterDesign ? t->waterDesign->toText() : std::string();
 	h.text(design.c_str());
 }

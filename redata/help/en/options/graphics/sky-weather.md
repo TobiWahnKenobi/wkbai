@@ -19,7 +19,7 @@ On (the default): the sky is drawn. Off: no sky is drawn behind the landscape, a
 How the sky behind the volumetric clouds is drawn:
 
 - **Normal:** the original's painted sky.
-- **Physical** (the default): a sky worked out from the sun's place: the deep blue overhead, the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it.
+- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it. Near the horizon the sun and the moon look up to half as wide again.
 
 Needs Sky on and Clouds set to Volumetric. **Cost:** none to speak of.
 
@@ -34,7 +34,9 @@ How the clouds are made. Needs Cloud shadows.
 - **Original:** the original's cloud shadows, a pattern scrolling over the ground.
 - **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
 - **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. They form, drift and change with the weather.
+- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather.
+
+**Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
 
@@ -55,13 +57,13 @@ With Volumetric clouds: how detailed the clouds' shapes are.
 
 - **Low:** one even density through the cloud layer.
 - **Medium** (the default): thick and thin clouds; a cloud deck with denser and thinner parts.
-- **High:** also finer billows on the tops, and storm clouds as towers under wide anvils.
+- **High:** also billows that bulge the clouds' surface in and out, with darker creases between them, and storm clouds as towers under wide anvils.
 - **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
 - **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
 
 **Cost:** small next to Cloud quality; the higher levels add a few texture reads per pixel of sky. Ultra costs no more than Very high to speak of.
 
-A thunderstorm's towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
+From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
 
 > wkbai: before this version, Ultra was what Very high is now.
 
@@ -83,8 +85,9 @@ How lying snow looks:
 - **Low:** plain white patches.
 - **Medium** (the default): softer patches that keep their cover far into the distance, bluer where the snow is thin.
 - **High:** also the sun glinting in the snow.
+- **Ultra:** also on buildings, trees and units the snow settles by their surfaces' own relief: on the tops of the bricks and stones, the ridges of the bark and the leaves turned up, and as it deepens it fills the hollows of what faces up.
 
-**Cost:** very small.
+**Cost:** very small up to High; Ultra costs a little more on the models in snow (a few more texture reads a pixel).
 
 ## Ice quality
 
@@ -93,6 +96,8 @@ How frozen water looks:
 - **Low:** a plain grey-blue.
 - **Medium** (the default): lit, mirroring the sky, with cracks.
 - **High:** also a glossy highlight, glittering frost and bubbles frozen in.
+
+At Medium and High the ice is a pale grey-white, lit like the open land round it. When snow lies, a dusting covers the ice with broader drifts, and the shallow ice along the shores lies under the snow.
 
 Holes that artillery breaks into the ice ([breaking the ice](../../mechanics/seasons-weather.md#breaking-the-ice)) show as broken plates and floes at every level, lit flat at Low.
 

@@ -4,6 +4,7 @@
 
 #include "WaterDesign.h"
 #include "file.h"
+#include "platform.h"
 #include "util/DetMath.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -290,9 +291,8 @@ bool WaterDesign::save(const std::filesystem::path& path) const
 {
 	std::error_code ec;
 	std::filesystem::create_directories(path.parent_path(), ec);
-	std::ofstream f(path, std::ios::binary);
-	f << toText() << '\n';
-	return (bool)f;
+	const std::string text = toText() + '\n';
+	return WriteFileWhole(path, text.data(), text.size());
 }
 
 std::string WaterDesign::toText() const

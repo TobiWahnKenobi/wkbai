@@ -13,7 +13,7 @@
 // shows the pages in this order (those of one group together, under its tab), so a new setting
 // or page needs nothing but an entry here.
 struct MenuOption {
-	enum Type { TOGGLE, SLIDER, CHOICE, TEXT };
+	enum Type { TOGGLE, SLIDER, CHOICE, TEXT, BUTTON }; // BUTTON: set(1) runs it, get is 0
 	std::string id;      // stable name, for scripts
 	std::string page;    // a MenuPage id
 	std::string label;   // plain text, or a Language.txt key
@@ -32,6 +32,8 @@ struct MenuOption {
 	bool secret = false;                        // TEXT: shown as stars (a key, a password)
 	std::function<bool()> enabled;             // optional: greyed out when false
 	bool needsRestart = false;                 // takes effect after restarting wkbre2
+	std::string beside;                         // TOGGLE: a slider's id, drawn to its right in its row
+	bool inRow = false;                         // drawn in another option's row (beside), not its own
 };
 
 // group: the tab the page sits under (a row of tabs of its own: the graphics pages); empty: a

@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <cmath>
 #include <tuple>
+#include <memory>
+#include <SDL3/SDL_timer.h>
 
 namespace {
 	MenuOption toggle(std::string id, std::string page, std::string label, bool& value)
@@ -154,6 +156,49 @@ namespace {
 		list.push_back(slider("brightness", "picture", "Brightness", rs.brightness, -0.5f, 0.5f));
 		list.push_back(slider("contrast", "picture", "Contrast", rs.contrast, 0.25f, 2.0f));
 		list.push_back(slider("saturation", "picture", "Saturation", rs.saturation, 0.0f, 2.0f));
+		// the HDR look for SDR screens (RenderSettings::hdrLook)
+		list.push_back(toggle("hdrLook", "picture", "HDR look", rs.hdrLook));
+		list.push_back(withEnabled(slider("vibrance", "picture", "Vibrance", rs.vibrance, 0.0f, 1.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(slider("filmicContrast", "picture", "Filmic contrast", rs.filmicContrast, 0.0f, 2.0f), [&rs]() { return rs.hdrLook; }));
+		list.push_back(withEnabled(toggle("eyeAdaptation", "picture", "Eye adaptation", rs.eyeAdaptation), [&rs]() { return rs.hdrLook; }));
+		// the picture's tuning in the composite (RenderSettings::lookTemperature ... filmGrain)
+		list.push_back(slider("lookTemperature", "picture", "Colour temperature (cool - warm)", rs.lookTemperature, -1.0f, 1.0f));
+		list.push_back(slider("lookTint", "picture", "Tint (green - magenta)", rs.lookTint, -1.0f, 1.0f));
+		list.push_back(slider("lookShadows", "picture", "Shadows", rs.lookShadows, -1.0f, 1.0f));
+		list.push_back(slider("lookMidtones", "picture", "Midtones", rs.lookMidtones, -1.0f, 1.0f));
+		list.push_back(slider("lookHighlights", "picture", "Highlights", rs.lookHighlights, -1.0f, 1.0f));
+		list.push_back(slider("vignette", "picture", "Vignette", rs.vignette, 0.0f, 1.0f));
+		list.push_back(slider("filmGrain", "picture", "Film grain", rs.filmGrain, 0.0f, 1.0f));
+		list.push_back(slider("lightShaftStrength", "picture", "Light shafts", rs.lightShaftStrength, 0.0f, 4.0f));
+		{
+			// the tuning above back to neutral, the HDR switches below kept (the page's Default puts
+			// those back too); Cancel still undoes it
+			MenuOption o;
+			o.id = "resetPicture"; o.page = "picture"; o.label = "Reset picture";
+			o.type = MenuOption::BUTTON;
+			o.get = []() { return 0.0f; };
+			o.set = [&rs](float v) { if (v != 0) rs.resetPicture(); };
+			list.push_back(o);
+		}
+		{
+			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
+			// once at the end (the targets' formats: a restart)
+			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
+			o.needsRestart = true;
+			list.push_back(o);
+			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline and the HDR look
+			list.push_back(withEnabled(toggle("linearLighting", "picture", "Linear lighting", rs.linearLighting),
+				[&rs]() { return rs.hdrPipeline && rs.hdrLook; }));
+		}
+		{
+			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak
+			// (0: the screen's)
+			MenuOption o = toggle("hdrOutput", "picture", "HDR output (HDR10)", rs.hdrOutput);
+			o.needsRestart = true;
+			list.push_back(o);
+			list.push_back(withEnabled(slider("paperWhite", "picture", "HDR paper white (nits)", rs.paperWhite, 80.0f, 500.0f), [&rs]() { return rs.hdrOutput; }));
+			list.push_back(withEnabled(slider("hdrPeak", "picture", "HDR peak (nits, 0: the screen's)", rs.hdrPeak, 0.0f, 4000.0f), [&rs]() { return rs.hdrOutput; }));
+		}
 
 		// Lighting and shadows
 		list.push_back(toggle("cloudShadows", "sky", "Cloud shadows", rs.cloudShadows));
@@ -176,6 +221,8 @@ namespace {
 			[&rs]() { return rs.characterShadows && rs.staticShadows; }));
 		list.push_back(withEnabled(toggle("rtShadows", "lighting", "Ray-traced shadows", rs.rtShadows), [&rs]() { return rs.staticShadows; }));
 		list.push_back(toggle("contactShadows", "lighting", "Contact shadows", rs.contactShadows));
+		// the trees beyond the shadow map's reach: soft patches at their feet and away from the sun
+		list.push_back(toggle("treeGroundShadows", "lighting", "Tree ground shadows", rs.treeGroundShadows));
 		{
 			MenuOption o;
 			o.id = "waterQuality"; o.page = "water"; o.label = "Water";
@@ -221,6 +268,10 @@ namespace {
 			[&rs]() { return rs.skyGI && rs.dynamicGI > 0; }));
 		list.push_back(withEnabled(slider("emissiveLightStrength", "lighting", "Window light strength (Ultra)", rs.emissiveLightStrength, 0.0f, 3.0f),
 			[&rs]() { return rs.skyGI && rs.dynamicGI >= 3; }));
+		// how far the windows', lamps' and torches' light reaches (faded out towards it)
+		list.push_back(slider("nightLightDistance", "lighting", "Night light distance", rs.nightLightDistance, 100.0f, 600.0f, "%.0f"));
+		// the haze and the weather's fog by the air (AirFog.h); off: the original's fog
+		list.push_back(toggle("airFog", "lighting", "Weather haze (air fog)", rs.airFog));
 		list.push_back(withEnabled(toggle("ssReflections", "water", "Screen-space water reflections", rs.ssReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		list.push_back(withEnabled(toggle("rtReflections", "water", "Ray-traced water reflections", rs.rtReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		// the clouds' own shapes in the water's mirror (the volumetric clouds; WaterCloudsAlong)
@@ -266,11 +317,11 @@ namespace {
 		}
 		{
 			MenuOption o;
-			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting)
+			o.id = "snowQuality"; o.page = "sky"; o.label = "Snow quality"; // (Low the first look, Medium softer and the same over the far land, High glinting, Ultra on the models' relief)
 			o.type = MenuOption::CHOICE;
-			o.choices = { "Low", "Medium", "High" };
+			o.choices = { "Low", "Medium", "High", "Ultra" };
 			o.get = [&rs]() { return (float)rs.snowQuality; };
-			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 2); };
+			o.set = [&rs](float v) { rs.snowQuality = std::clamp((int)v, 0, 3); };
 			list.push_back(o);
 		}
 		{
@@ -280,6 +331,15 @@ namespace {
 			o.choices = { "Low", "Medium", "High" };
 			o.get = [&rs]() { return (float)rs.iceQuality; };
 			o.set = [&rs](float v) { rs.iceQuality = std::clamp((int)v, 0, 2); };
+			list.push_back(o);
+		}
+		{
+			MenuOption o;
+			o.id = "wetSurfaces"; o.page = "sky"; o.label = "Wet surfaces in rain"; // (Low glossy, High and puddles)
+			o.type = MenuOption::CHOICE;
+			o.choices = { "Off", "Low", "High" };
+			o.get = [&rs]() { return (float)rs.wetSurfaces; };
+			o.set = [&rs](float v) { rs.wetSurfaces = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
 		list.push_back(toggle("rainbows", "sky", "Rainbows", rs.rainbows));
@@ -346,6 +406,24 @@ namespace {
 			o.set = [&rs](float v) { rs.farLandTextures = v != 0.0f; };
 			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
 		}
+		{
+			// the far land's woods: pictures of the level's trees, from 8 sides (FarTrees.h)
+			MenuOption o;
+			o.id = "farLandTrees"; o.page = "terrain"; o.label = "Far land trees";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTrees ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTrees = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2; }));
+		}
+		{
+			// their soft ground shadows (at the foot and away from the sun)
+			MenuOption o;
+			o.id = "farLandTreeShadows"; o.page = "terrain"; o.label = "Far land tree shadows";
+			o.type = MenuOption::TOGGLE;
+			o.get = [&rs]() { return rs.farLandTreeShadows ? 1.0f : 0.0f; };
+			o.set = [&rs](float v) { rs.farLandTreeShadows = v != 0.0f; };
+			list.push_back(withEnabled(o, [&rs]() { return rs.extendMap >= 2 && rs.farLandTrees; }));
+		}
 		// the far land kept on disk (FarLandCache.h), and its folder's size
 		list.push_back(withEnabled(toggle("farLandCache", "terrain", "Keep the far land on disk", rs.farLandCache), [&rs]() { return rs.extendMap >= 2; }));
 		{
@@ -368,6 +446,7 @@ namespace {
 			o.set = [&rs](float v) { rs.windTrees = std::clamp((int)v, 0, 2); };
 			list.push_back(o);
 		}
+		list.push_back(toggle("leafScattering", "terrain", "Light through leaves and skin", rs.leafScattering));
 		list.push_back(toggle("grass", "terrain", "Grass", rs.grass));
 		{
 			// the grass in the wind (Wind.h): Field reads the wind field's texture per blade vertex
@@ -387,6 +466,9 @@ namespace {
 			[&rs]() { return rs.grass; }));
 		list.push_back(toggle("ssao", "lighting", "Ambient occlusion", rs.ssao));
 		list.push_back(toggle("bloom", "effects", "Bloom", rs.bloom));
+		list.push_back(withEnabled(slider("bloomThreshold", "effects", "Bloom threshold", rs.bloomThreshold, 0.3f, 1.0f), [&rs]() { return rs.bloom; }));
+		list.push_back(withEnabled(slider("bloomIntensity", "effects", "Bloom intensity", rs.bloomIntensity, 0.0f, 1.5f), [&rs]() { return rs.bloom; }));
+		list.push_back(withEnabled(slider("ssaoStrength", "lighting", "Ambient occlusion strength", rs.ssaoStrength, 0.0f, 1.0f), [&rs]() { return rs.ssao; }));
 		{
 			MenuOption o;
 			o.id = "antiAliasing"; o.page = "quality"; o.label = "Anti-aliasing";
@@ -448,7 +530,7 @@ namespace {
 			MenuOption o;
 			o.id = "modelReflections"; o.page = "models"; o.label = "Reflections on buildings and units";
 			o.type = MenuOption::CHOICE;
-			o.choices = { "Low", "High (screen-space)", "Ultra (screen-space + ray-traced)" };
+			o.choices = { "Low", "High (screen-space)", "Ultra (+ ray-traced)" };
 			o.get = [&rs]() { return (float)rs.modelReflections; };
 			o.set = [&rs](float v) { rs.modelReflections = std::clamp((int)v, 0, 2); };
 			list.push_back(withEnabled(o, [&rs]() { return rs.modelLighting; }));
@@ -515,6 +597,59 @@ namespace {
 		}
 		list.push_back(slider("musicVolume", "sound", "Music volume", rs.musicVolume, 0.0f, 1.0f, "%.0f%%"));
 		list.push_back(slider("effectsVolume", "sound", "Effects volume", rs.effectsVolume, 0.0f, 1.0f, "%.0f%%"));
+		{
+			// the output (SoundPlayer.cpp followOutput): the system's default, followed when it
+			// changes (headphones plugged in), or one of the outputs there are, kept while it is
+			// there (back on the default when it goes). The list asked for again every 2 s while
+			// the page shows (a device plugged in appears), the one set kept in it while it is gone
+			struct Outputs {
+				std::vector<std::string> names; // "" first: the default
+				uint64_t at = 0;
+			};
+			auto outputs = std::make_shared<Outputs>();
+			auto current = [outputs]() -> const std::vector<std::string>& {
+				const uint64_t now = SDL_GetTicks();
+				if (outputs->names.empty() || now - outputs->at > 2000) {
+					outputs->at = now;
+					outputs->names = { std::string() };
+					for (auto& n : SoundPlayer::getSoundPlayer()->outputDevices())
+						outputs->names.push_back(n);
+					const std::string set = g_settings.value("soundDevice", std::string());
+					if (!set.empty() && std::find(outputs->names.begin(), outputs->names.end(), set) == outputs->names.end())
+						outputs->names.push_back(set);
+				}
+				return outputs->names;
+			};
+			MenuOption o;
+			o.id = "soundDevice"; o.page = "sound"; o.label = "Output";
+			o.type = MenuOption::CHOICE;
+			o.getChoices = [current]() {
+				std::vector<std::string> labels;
+				const auto there = SoundPlayer::getSoundPlayer()->outputDevices();
+				for (const std::string& n : current()) {
+					if (n.empty()) {
+						labels.push_back("System default");
+						continue;
+					}
+					std::string l = n.rfind("OpenAL Soft on ", 0) == 0 ? n.substr(15) : n;
+					if (std::find(there.begin(), there.end(), n) == there.end())
+						l += " (not connected)";
+					labels.push_back(l);
+				}
+				return labels;
+			};
+			o.get = [current]() {
+				const auto& names = current();
+				const auto it = std::find(names.begin(), names.end(), g_settings.value("soundDevice", std::string()));
+				return it == names.end() ? 0.0f : (float)(it - names.begin());
+			};
+			o.set = [current](float v) {
+				const auto& names = current();
+				const int i = std::clamp((int)v, 0, (int)names.size() - 1);
+				g_settings["soundDevice"] = names[i];
+			};
+			list.push_back(o);
+		}
 		// the original's 3D Sound: off, the sounds of the world play without direction (louder
 		// nearer, as before)
 		settingToggle("sound3D", "sound", "3D Sound", true);
@@ -523,6 +658,35 @@ namespace {
 		// distance taking the highs away, for the world's sounds only
 		settingToggle("soundHRTF", "sound", "Headphone 3D sound (HRTF)", false);
 		settingToggle("soundReverb", "sound", "Reverb", false);
+
+		// Ambience (wkbai's own, interface/AmbientAudio.cpp): its volume, and each of its sounds on
+		// or off on its own (a quieter world for those who like it so); greyed out at volume 0
+		list.push_back(slider("ambienceVolume", "ambience", "Ambience volume", rs.ambienceVolume, 0.0f, 1.0f, "%.0f%%"));
+		// beside each switch its own volume (key + "Volume", 0..200 %, 100 % by default: times the
+		// ambience volume; AmbientAudio.cpp AmbienceVolume), greyed out with the switch off
+		auto ambienceToggle = [&](const char* key, const char* label) {
+			settingToggle(key, "ambience", label, true);
+			list.back().enabled = []() { return g_renderSettings.ambienceVolume > 0.0f; };
+			const std::string k = key, vk = k + "Volume";
+			list.back().beside = vk;
+			MenuOption o;
+			o.id = vk; o.page = "ambience"; o.label = std::string(label) + " volume";
+			o.type = MenuOption::SLIDER;
+			o.min = 0.0f; o.max = 2.0f; o.format = "%.0f%%";
+			o.inRow = true;
+			o.get = [vk]() { return std::clamp(g_settings.value(vk, 1.0f), 0.0f, 2.0f); };
+			o.set = [vk](float v) { g_settings[vk] = std::clamp(v, 0.0f, 2.0f); };
+			o.enabled = [k]() { return g_renderSettings.ambienceVolume > 0.0f && g_settings.value(k, true); };
+			list.push_back(o);
+		};
+		ambienceToggle("ambienceWind", "Wind");
+		ambienceToggle("ambienceThunder", "Thunder");
+		ambienceToggle("ambienceWaterfalls", "Waterfalls");
+		ambienceToggle("ambienceWater", "Sea, lakes and rivers");
+		ambienceToggle("ambienceRain", "Rain");
+		ambienceToggle("ambienceWildlife", "Birds and insects");
+		ambienceToggle("ambienceFire", "Wildfires");
+		ambienceToggle("ambienceSettlements", "Buildings and villages");
 
 		// System
 		{
@@ -735,7 +899,8 @@ const std::vector<MenuPage>& GetMenuPages()
 		{ "mouse", "Mouse", "Controls" },
 		{ "camera", "Camera", "Controls" },
 		{ "interface", "Interface", "" },
-		{ "sound", "Sound", "" },
+		{ "sound", "General", "Sound" },
+		{ "ambience", "Ambience", "Sound" },
 		{ "system", "System", "" },
 		{ "online", "Online", "" },
 		{ "agent", "Agent control", "" },
@@ -785,7 +950,7 @@ void ResetMenuPage(const std::string& page)
 	const RenderSettings current = g_renderSettings;
 	g_renderSettings = RenderSettings();
 	for (const MenuOption& o : GetMenuOptions())
-		if (o.page == page && o.get && o.set && o.type != MenuOption::TEXT)
+		if (o.page == page && o.get && o.set && o.type != MenuOption::TEXT && o.type != MenuOption::BUTTON)
 			defaults.emplace_back(&o, o.get());
 	g_renderSettings = current;
 	for (const auto& [o, v] : defaults)

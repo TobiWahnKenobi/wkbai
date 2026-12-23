@@ -301,8 +301,33 @@ Site FindSite(PlacementState& s, CommonGameObject* player, const GameObjBlueprin
 	return best;
 }
 
+void PlacementState::remove(CommonGameObject* o)
+{
+	if (!o)
+		return;
+	const auto [pw, ph] = terrain->getNumPlayableTiles();
+	if (tiles) {
+		if (o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+			for (int i = 0; i < pw * ph; i++)
+				if (tiles[i].building.getFrom(this) == o)
+					tiles[i].building = nullptr;
+		if (o->tileIndex >= 0 && o->tileIndex < pw * ph) {
+			auto& t = tiles[o->tileIndex];
+			t.objects.erase(std::remove(t.objects.begin(), t.objects.end(), o), t.objects.end());
+			t.objList.erase(std::remove_if(t.objList.begin(), t.objList.end(), [&](const CmnGORef& r) { return r.getFrom(this) == o; }), t.objList.end());
+		}
+	}
+	if (o->parent) {
+		auto it = o->parent->children.find(o->blueprint);
+		if (it != o->parent->children.end())
+			it->second.erase(std::remove(it->second.begin(), it->second.end(), o), it->second.end());
+	}
+	idmapSet(o->id, nullptr);
+	o->parent = nullptr;
+}
+
 CommonGameObject* PutBuilding(PlacementState& s, CommonGameObject* player, const GameObjBlueprint* bp, const Site& site, const std::function<uint32_t()>& newId,
-	std::vector<CommonGameObject*>& made)
+	std::vector<CommonGameObject*>& made, bool walls)
 {
 	CommonGameObject* parent = player;
 	if (CommonGameObject* owner = site.plan.ownerObject.getFrom(&s))
@@ -336,6 +361,28 @@ CommonGameObject* PutBuilding(PlacementState& s, CommonGameObject* player, const
 		}
 		for (int i : vertices)
 			t->setHeightSteps(i, target);
+	}
+	// the city's ring, built: the plan's foundations ("Stockade Foundation", "Stockade Gatehouse
+	// Foundation", ...) as their finished pieces, on the ground; the walls it takes down go first
+	if (walls && parent->blueprint->bpClass == Tags::GAMEOBJCLASS_CITY) {
+		for (const auto& r : site.plan.toRemove)
+			if (CommonGameObject* w = r.object.getFrom(&s); w && w != b) {
+				made.erase(std::remove(made.begin(), made.end(), w), made.end());
+				s.remove(w);
+			}
+		const GameSet& gs = *s.gameSet;
+		for (const auto& c : site.plan.toCreate) {
+			const GameObjBlueprint* wb = c.blueprint;
+			if (!wb)
+				continue;
+			const std::string& name = wb->name;
+			const std::string suffix = " Foundation";
+			if (name.size() > suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)
+				if (const GameObjBlueprint* built = gs.findBlueprint(Tags::GAMEOBJCLASS_BUILDING, name.substr(0, name.size() - suffix.size())))
+					wb = built;
+			const Vector3 at(c.position.x, t->getHeight(c.position.x, c.position.z), c.position.z);
+			made.push_back(s.add(newId(), wb, parent, at, c.orientation));
+		}
 	}
 	return b;
 }

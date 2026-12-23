@@ -56,6 +56,8 @@ namespace MapObjects {
 		// rectangles, buildings, characters, containers; objects whose blueprint the game set lacks
 		// are left out
 		void readWorld(const std::vector<std::string>& lines);
+		// takes an object off its tiles and out of its parent (it stays owned, unreachable)
+		void remove(CommonGameObject* o);
 	};
 
 	// A site for a building: the nearest to the query's preferred distance and side whose plan
@@ -80,10 +82,13 @@ namespace MapObjects {
 	// the building put down by its plan: into the plan's city (a new one when the plan says so,
 	// its id from newId), the city's rectangle added, the ground under it levelled as the server's
 	// stampdown does (Server::levelTerrainUnder: every FLATTEN tile's corners at the building's
-	// height); the wall foundations the plan would lay are not made. made: the objects it made
-	// (the city first when new)
+	// height). made: the objects it made (the city first when new). walls: the city's ring the
+	// plan lays (its stockade, gatehouse and corners), built, as the original maps' starts have
+	// them (2 Player 4 Peaks: each Manor in a finished Stockade with its Gatehouse; the user's play
+	// test 10: "The first manor should ALWAYS have stockades"); the walls the plan takes down go
+	// (from made too). Without walls the plan's foundations are not made.
 	CommonGameObject* PutBuilding(PlacementState& s, CommonGameObject* player, const GameObjBlueprint* bp, const Site& site, const std::function<uint32_t()>& newId,
-		std::vector<CommonGameObject*>& made);
+		std::vector<CommonGameObject*>& made, bool walls = false);
 
 	// the starts chosen for players without one: flat land away from the map's edge and its water,
 	// with room round it, a civic centre's plan valid there, each the farthest from those already

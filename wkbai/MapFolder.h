@@ -41,7 +41,8 @@ struct Server;
 namespace MapFolder {
 	constexpr int FORMAT_VERSION = 1;
 	// the compiler's own version: a new one makes every cache stale
-	constexpr int COMPILER_VERSION = 6; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027); 6: the compiler's math by dm:: (DetMath.h), the same map on every platform
+	constexpr int COMPILER_VERSION = 7; // 2: the ground by rule (MapMaterials.h); 3: patches where the solver left a tile, scatter masks; 4: objects by the server's placement rules (MapObjects.h); 5: player ids as the original maps' (Neutral 1026, players from 1027); 6: the compiler's math by dm:: (DetMath.h), the same map on every platform;
+	// 7: step 17.9 (habitat convexity over 45 m, basin lakes keep their outlet rims, coast cliffs after the erosion and their teeth, coves, stacks, scatter and ground areas, props, scatter along, river beds under the water, areas into the edge band)
 	constexpr int HAND_ZERO = 32768;
 
 	// whether a path names a map folder (ends in ".wkbai", with or without a slash)
@@ -128,6 +129,9 @@ namespace MapFolder {
 	// latitude, a start by the sun, meanC, weights, the first weather, wind, height, areas, fixed)
 	// is kept for step 17.13. The settings named there, as EnvironmentSettings::apply names them.
 	std::vector<std::pair<std::string, float>> EnvironmentDefaults(const std::string& mapPath);
+	// the same for an environment block of map.json's syntax given as it is (a campaign's and its
+	// nodes', Campaign.h); `where` names it in the log
+	std::vector<std::pair<std::string, float>> EnvironmentBlock(const nlohmann::json& block, const std::string& where);
 	// map.json's environment.latitude (degrees north, negative south) set in a map folder, the
 	// rest of map.json as it is (the map editor's Save); false when map.json can't be read or written
 	bool SetLatitude(const std::filesystem::path& folder, float latitudeDeg);
@@ -141,9 +145,10 @@ namespace MapFolder {
 	// after ApplyEnvironmentDefaults, for every map (a level too): an original map's latitude
 	// from the table (Climate.h OriginalMapLatitude) where neither the lobby nor map.json set one;
 	// the lobby's "the map's" climate (-1) resolved: map.json's, an original map's worked out
-	// from its tiles (CLIMATE_AUTO), else classic
+	// from its tiles (CLIMATE_AUTO), an own map folder's without one too, else classic
 	void ResolveMapEnvironment(const std::string& mapPath, EnvironmentSettings& settings);
-	// map.json's environment.climate set in a map folder (a class's key or "auto"; classic: none)
+	// map.json's environment.climate set in a map folder (a class's key, "classic" included, or
+	// "auto"; -1: the key removed, the map's climate then worked out like "auto")
 	bool SetClimate(const std::filesystem::path& folder, int cls);
 
 	// headless: "wkbai --author <folder>", "wkbai --author import <level> [<folder>]", and "catalog" and

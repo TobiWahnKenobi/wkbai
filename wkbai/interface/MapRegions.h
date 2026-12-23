@@ -68,5 +68,5 @@ private:
 	static std::filesystem::path fileFor(const std::string& mapName);
 	bool load(const std::filesystem::path& file, int expectedWidth, int expectedHeight);
 	bool read(const nlohmann::json& j);
-	void save(const std::filesystem::path& file) const;
+	bool save(const std::filesystem::path& file) const;
 };
