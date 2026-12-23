@@ -12,6 +12,7 @@ Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebI
 import datetime
 import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -85,6 +86,17 @@ def license_files(build_root):
     return out
 
 
+def build_manual(out):
+    """The help pages (redata/help/en) as web pages in `out`/en, without screenshots (they show
+    game art); their own drawings go to `out`/img."""
+    if out.exists():
+        shutil.rmtree(out)
+    r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'help' / 'build_html.py'), '--no-shots', '--out', str(out / 'en')],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode or not (out / 'en' / 'index.html').exists():
+        sys.exit(f'the HTML manual (tools/help/build_html.py) failed:\n{r.stdout}{r.stderr}')
+
+
 def collect(build, tag=None):
     """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
     source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
@@ -131,6 +143,10 @@ def collect(build, tag=None):
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
+    # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
+    manual = build / 'manual-html'
+    build_manual(manual)
+    files += [(path, 'manual/' + path.relative_to(manual).as_posix()) for path in sorted(manual.rglob('*')) if path.is_file()]
     for doc in ('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md'):
         files.append((ROOT / doc, doc))
     # the map-authoring kit, so any AI agent can make maps with the release: the MCP server, the live

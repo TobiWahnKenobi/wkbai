@@ -90,10 +90,22 @@ def main():
     files = sorted(str(p.relative_to(inst)) for p in inst.rglob('*') if p.is_file())
     for need in ('wkbai.exe', 'uninstall.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.txt',
                  'README.md', 'wkconfig.json', r'licenses\NSIS.txt', 'vcruntime140.dll', 'Source code (GitHub).url',
-                 'dxcompiler.dll', r'licenses\DirectXShaderCompiler.txt'):
+                 'dxcompiler.dll', r'licenses\DirectXShaderCompiler.txt', r'manual\en\index.html', r'manual\en\help.css'):
         check(need in files, f'installed {need}')
     check(not any(Path(f).name.lower() in ('dxil.dll', 'dxc.exe') for f in files), 'no dxil.dll or dxc.exe installed')
     check(any(f.startswith('redata\\') for f in files), 'installed redata\\')
+    pages = [f for f in files if f.startswith('manual\\') and f.endswith('.html')]
+    broken = [f'{page}: {link}' for page in pages
+              for link in re.findall(r'(?:href|src)="([^"#:]+)[^":]*"', (inst / page).read_text(encoding='utf-8'))
+              if not ((inst / page).parent / link).exists()]
+    check(len(pages) > 100 and not broken, f'manual: {len(pages)} pages, {len(broken)} broken links {broken[:3]}')
+    check(not any('class="noshot"' in (inst / page).read_text(encoding='utf-8') for page in pages), 'manual: no empty screenshot frames')
+    menu = Path(os.environ['APPDATA']) / r'Microsoft\Windows\Start Menu\Programs\wkbai'
+    for link in ('wkbai.lnk', 'wkbai help.lnk'):
+        check((menu / link).exists(), f'Start menu: {link}')
+    target = subprocess.run(['powershell', '-NoProfile', '-Command', '(New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK).TargetPath'],
+                            env=dict(os.environ, LINK=str(menu / 'wkbai help.lnk')), capture_output=True, text=True, timeout=60).stdout.strip()
+    check(target and Path(target).exists() and os.path.samefile(target, inst / 'manual' / 'en' / 'index.html'), f'Start menu help opens {target}')
     check(not any(f.lower().endswith('.bcp') for f in files), 'no game archive (.bcp) installed')
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
     check(Path(config.get('gamePath', '')) == args.game, f'wkconfig.json gamePath = {config.get("gamePath")}')

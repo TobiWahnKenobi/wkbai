@@ -86,7 +86,7 @@ setting of its own:
    `%LOCALAPPDATA%\Programs\wkbai`.
 4. It finds a Steam install of Warrior Kings: Battles by itself; otherwise choose the game's folder
    (the one with `data.bcp`). wkbai only reads from it.
-5. Start **wkbai** from the Start menu. **F10** in a game opens the Options, **F1** the help.
+5. Start **wkbai** from the Start menu. **F10** in a game opens the Options, **F1** the help (also in the Start menu, as web pages: **wkbai help**).
 
 Settings are in `wkconfig.json` in wkbai's folder; saves, mods and caches in `%APPDATA%\wkbai`.
 
