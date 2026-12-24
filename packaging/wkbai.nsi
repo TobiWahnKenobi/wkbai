@@ -119,10 +119,6 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !insertmacro MUI_UNPAGE_COMPONENTS
 !insertmacro MUI_UNPAGE_INSTFILES
 
-; the language chosen is kept for updates and the uninstaller (deleted with the uninstall entry)
-!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
-!define MUI_LANGDLL_REGISTRY_KEY "${UNINSTKEY}"
-!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 !define MUI_LANGDLL_ALLLANGUAGES
 !define MUI_LANGDLL_WINDOWTITLE "${APPNAME} ${VERSION_TEXT}"
 
@@ -130,6 +126,12 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 ; English; the macros LanguageFromCode and CodeFromLanguage ("de" <-> 1031)
 !include "${STAGE}\..\languages.nsh"
 !ifdef SEVERAL_LANGUAGES
+  ; the language chosen is kept for updates and the uninstaller (deleted with the uninstall entry).
+  ; Never by an installer with English alone: with a value there, the first update that has
+  ; languages wouldn't ask for one
+  !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+  !define MUI_LANGDLL_REGISTRY_KEY "${UNINSTKEY}"
+  !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
   !insertmacro MUI_RESERVEFILE_LANGDLL
 !endif
 
@@ -336,7 +338,9 @@ Section "wkbai" SecMain
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
-  WriteRegStr HKCU "${UNINSTKEY}" "InstallerLanguage" $LANGUAGE  ; (the pages do it too, a silent install has none)
+!ifdef SEVERAL_LANGUAGES
+  WriteRegStr HKCU "${UNINSTKEY}" "InstallerLanguage" $LANGUAGE  ; (a silent install has no pages that do it)
+!endif
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2

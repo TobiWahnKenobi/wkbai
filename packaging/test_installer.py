@@ -108,16 +108,18 @@ def main():
     menu = Path(os.environ['APPDATA']) / r'Microsoft\Windows\Start Menu\Programs\wkbai'
     for link in ('wkbai.lnk', 'wkbai help.lnk'):
         check((menu / link).exists(), f'Start menu: {link}')
+    manual = args.lang if (inst / 'manual' / args.lang / 'index.html').exists() else 'en'
     target = subprocess.run(['powershell', '-NoProfile', '-Command', '(New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK).TargetPath'],
                             env=dict(os.environ, LINK=str(menu / 'wkbai help.lnk')), capture_output=True, text=True, timeout=60).stdout.strip()
-    check(target and Path(target).exists() and os.path.samefile(target, inst / 'manual' / 'en' / 'index.html'), f'Start menu help opens {target}')
+    check(target and Path(target).exists() and os.path.samefile(target, inst / 'manual' / manual / 'index.html'), f'Start menu help opens {target}')
     check(not any(f.lower().endswith('.bcp') for f in files), 'no game archive (.bcp) installed')
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
     # (an installer with English alone writes no language)
     languages = {f.split('\\')[-1].split('.')[0] for f in files if f.startswith('redata\\lang\\') and f.endswith('.po')}
     check(config.get('language') == (args.lang if languages else None), f'wkconfig.json language = {config.get("language")} (of {sorted(languages) or "English alone"})')
     check(args.lang == 'en' or args.lang in languages, f'the installer has "{args.lang}"')
-    check(reg_value('InstallerLanguage'), f'the uninstaller\'s language: {reg_value("InstallerLanguage")}')
+    # (and keeps none: the first update with languages must ask)
+    check(bool(reg_value('InstallerLanguage')) == bool(languages), f'the language kept for updates and the uninstaller: {reg_value("InstallerLanguage")}')
     check(Path(config.get('gamePath', '')) == (Path('.') if args.no_game else args.game), f'wkconfig.json gamePath = {config.get("gamePath")}')
     source = (inst / 'SOURCE.txt').read_text(encoding='utf-8')
     check('/tree/' in source and '(with local changes)' not in source, 'SOURCE.txt links the commit, built from a clean tree')
