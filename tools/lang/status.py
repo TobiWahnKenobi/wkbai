@@ -39,7 +39,6 @@ GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.
 WITHOUT_KEYS = {
-    'redata/ClientUIScript.lua': 'the in-game panels',
     'wkbai/interface/ClientInterface.cpp': 'the in-game windows',
     'wkbai/interface/MapEditor.cpp': 'the map editor',
     'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',

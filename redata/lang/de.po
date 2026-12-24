@@ -390,7 +390,7 @@ msgstr "Wirkung auf das Spiel"
 #, machine
 msgctxt "fe.farmers-winter-indoors"
 msgid "Farmers winter indoors"
-msgstr "Bauern überwintern im Haus"
+msgstr "Feldarbeiter überwintern im Haus"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -666,7 +666,7 @@ msgstr "Pausieren ist in diesem Spiel aus; das Tempo ist fest."
 #, machine
 msgctxt "fe.peasants-sleep-at-night"
 msgid "Peasants sleep at night"
-msgstr "Landvolk schläft nachts"
+msgstr "Bauern schlafen nachts"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1036,6 +1036,42 @@ msgctxt "fe.your-own-load-order-a-mod-further-down"
 msgid "Your own load order: a mod further down overrides the ones above it."
 msgstr "Eigene Ladereihenfolge: Eine Mod weiter unten überschreibt die darüber."
 
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.column"
+msgid "Column"
+msgstr "Kolonne"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.current"
+msgid "{formation} (current formation)"
+msgstr "{formation} (aktuelle Formation)"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.line"
+msgid "Line"
+msgstr "Linie"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.not-possible"
+msgid "{formation} (not possible)"
+msgstr "{formation} (nicht möglich)"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.orb"
+msgid "Orb"
+msgstr "Kreis"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "formation.wedge"
+msgid "Wedge"
+msgstr "Keil"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "games.game"
@@ -1383,6 +1419,96 @@ msgstr "Maschinell übersetzt. Hilf mit: redata/lang/TRANSLATING.md"
 msgctxt "option.soundDevice.system-default"
 msgid "System default"
 msgstr "Systemstandard"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.asleep-inside"
+msgid "{n} peasant asleep inside"
+msgid_plural "{n} peasants asleep inside"
+msgstr[0] "{n} Bauer schläft hier"
+msgstr[1] "{n} Bauern schlafen hier"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.born"
+msgid "born {name}"
+msgstr "geboren als {name}"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.inside-for-the-winter"
+msgid "{n} peasant inside for the winter"
+msgid_plural "{n} peasants inside for the winter"
+msgstr[0] "{n} Bauer über den Winter im Haus"
+msgstr[1] "{n} Bauern über den Winter im Haus"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.kills"
+msgid "{n} kill"
+msgid_plural "{n} kills"
+msgstr[0] "{n} getötet"
+msgstr[1] "{n} getötet"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.paused"
+msgid "Paused"
+msgstr "Pause"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.select-builders"
+msgid "Select builders"
+msgstr "Baumeister auswählen"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.select-farmers"
+msgid "Select farmers"
+msgstr "Feldarbeiter auswählen"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.select-idle"
+msgid "Select idle peasants"
+msgstr "Untätige Bauern auswählen"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.select-shop-keepers"
+msgid "Select shop keepers and gold miners"
+msgstr "Händler und Goldgräber auswählen"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.select-wood-choppers"
+msgid "Select wood choppers and stone miners"
+msgstr "Holzfäller und Steinmetze auswählen"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.speed"
+msgid "Speed {speed}"
+msgstr "Tempo {speed}"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.speed-reached"
+msgid "Speed {speed} (reached {reached})"
+msgstr "Tempo {speed} (erreicht {reached})"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.statistics"
+msgid "Statistics: every player's resources, people, buildings and losses, with a graph"
+msgstr "Statistik: Rohstoffe, Volk, Gebäude und Verluste aller Spieler, mit Kurve"
+
+#: redata/ClientUIScript.lua
+#, machine
+msgctxt "panel.timeline"
+msgid "Timeline: the battles, sieges and raids of this game, told as a chronicle"
+msgstr "Zeitleiste: die Schlachten, Belagerungen und Überfälle dieses Spiels, als Chronik erzählt"
 
 #: redata/FrontEndUI.lua
 #, machine
