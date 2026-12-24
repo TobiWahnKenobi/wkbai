@@ -1,8 +1,8 @@
-# Nexus Mods page for wkbai 0.9 (draft, not published)
+# Nexus Mods page for wkbai 0.9
 
-Draft of the mod page for the first public prerelease. Nothing here is uploaded: creating the page
-and each upload is the owner's call, on their own Nexus account (see "What only the owner can do" at
-the end). Nexus's description editor takes BBCode: `packaging/nexus-description.bbcode` is the long
+The page: <https://www.nexusmods.com/warriorkingsbattles/mods/3> (made by the owner on 2026-12-24).
+Its text and settings; every upload is the owner's call (see "What only the owner can do" at the
+end), by hand or with `packaging/nexus_upload.py`. Nexus's description editor takes BBCode: `packaging/nexus-description.bbcode` is the long
 description below, ready to paste.
 
 ---
@@ -68,6 +68,7 @@ setting of its own:
 
 **Performance**
 - 10,000-unit battles, fast path finding, quick start-up with a shader cache
+- An optional frame rate limit (30 to 240) for quieter, cooler play
 
 ### Requirements
 
@@ -90,6 +91,10 @@ setting of its own:
 
 Settings are in `wkconfig.json` in wkbai's folder; saves, mods and caches in `%APPDATA%\wkbai`.
 
+**Without the installer:** download the zip instead, unpack it to a folder of its own that you can
+write to (not the game's folder, not Program Files) and start `wkbai.exe`. Its *START HERE.txt* says
+the rest.
+
 **Uninstalling:** Windows Settings > Apps > wkbai, or *Uninstall wkbai* in the Start menu. Your
 settings, saves and mods stay unless you tick *"Also remove my settings, saves and mods"*.
 
@@ -97,12 +102,14 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 
 - This is a prerelease: crashes and bugs are likely. A crash writes a report into
   `%APPDATA%\wkbai\crashes`; please attach it.
-- The first start takes longer: shaders are compiled and cached, and some maps generate ground
-  transitions or the land past the map's edge (cached afterwards).
+- The first start on some maps takes longer: ground transitions or the land past the map's edge are
+  generated once and kept. Most shaders come ready-made; with Vulkan they are compiled on the first start.
 - Windows only for now; no Linux or macOS build of the game yet.
 - The HD building models are not part of this download; they may come later as a mod of their own.
 - Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama
   matchmaking work.
+- No online game list is set up by default: enter a Nakama server's address under Options > Online.
+  Games on your local network are found without one.
 - The Great Britain maps shown on GitHub are not part of this download.
 - FSR 4 needs AMD's own DLLs, which wkbai cannot ship; FSR 3.1 and FSR 1 are included.
 - The installer and the program are not code-signed (see Installing, step 2).

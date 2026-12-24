@@ -1,5 +1,9 @@
 # wkbai
 
+![A castle at sunset, spearmen marching towards it](docs/wkbai-header.png)
+
+**A free, open-source engine for *Warrior Kings: Battles* on modern Windows PCs.** It uses your own copy of the game and never changes its files. With its *Original* settings it looks and plays like the original; everything new is optional.
+
 > **wkbai is an independent fan project. It is in no way affiliated with, endorsed by or connected
 > to Black Cactus, the makers, publishers or rights holders of Warrior Kings and Warrior Kings:
 > Battles, nor to wkbre2 or its author AdrienTD.** Warrior Kings is a trademark of its owners.
@@ -19,6 +23,19 @@
 
 *A walled town from the usual RTS camera, with the original's interface: volumetric clouds, PBR grass, real shadows, and the HD Armoury, Blacksmith, Bank and Black Mass among the original buildings.*
 
+## New in 0.9
+
+Original buildings and maps only, as in the installer.
+
+| | |
+|---|---|
+| ![The Original settings](docs/screenshots/original-look.jpg) | ![The same view with High](docs/screenshots/high-look.jpg) |
+| *The* Original *settings...* | *...and the same view with* High. |
+| ![A river running down to the sea, hills to the horizon](docs/screenshots/horizon.jpg) | ![An island map at sunset](docs/screenshots/island-sunset.jpg) |
+| *Extend map: the land goes on to the horizon.* | *An island map at sunset, with the land and the sea past its edge.* |
+| ![A coast with Ultra water](docs/screenshots/coast-ultra.jpg) | ![A swollen, muddy river](docs/screenshots/flood.jpg) |
+| *Ultra water: waves, foam and shallows along a coast.* | *A swollen river after the rain, brown with mud.* |
+
 ## Gallery
 
 The camera is not tied to the RTS view: it can come down to the ground, where the new renderer shows what it does close up. Only the HD models already accepted are shown; the other buildings are the originals.
@@ -36,11 +53,33 @@ The camera is not tied to the RTS view: it can come down to the ground, where th
 | ![A town in deep winter](docs/screenshots/winter.jpg) | ![The HD Manor in the snow](docs/screenshots/winter-manor.jpg) |
 | *Deep winter: snow cover on the ground, the trees and the roofs.* | *The HD Manor in falling snow.* |
 | ![Sunset](docs/screenshots/sunset-sea.jpg) | ![Broken ice](docs/screenshots/ice.jpg) |
-| *Sunset under the physical sky.* | *Artillery breaks the ice; units fall in, and the holes refreeze.* |
+| *The last light over the sea, under the physical sky.* | *Artillery breaks the ice; units fall in, and the holes refreeze.* |
 | ![The land beyond the map's edge](docs/screenshots/extend-map.jpg) | ![Cornwall's coast](docs/screenshots/britain-coast.jpg) |
 | *Extend map: the land goes on past the map's edge, out to the horizon.* | *Cornwall, one of 18 Great Britain maps made from OS Terrain 50.* |
 | ![An island in the sea](docs/screenshots/britain-island.jpg) | |
 | *The ocean water around Cornwall's islands.* | |
+
+## wkbai 0.9 (prerelease)
+
+0.9 is the first public test version, so expect bugs and crashes. It comes as a Windows installer, or as an ordinary zip, on Nexus Mods, not as a GitHub release.
+
+**What you need**
+
+- Your own copy of *Warrior Kings: Battles*, for example from [Steam](https://store.steampowered.com/app/299070/). wkbai includes none of the game's files.
+- 64-bit Windows 10 or 11.
+- A graphics card with Direct3D 12 or Vulkan. Ray-traced effects need a card that can trace rays; without one, wkbai leaves them off.
+
+**Installing**
+
+1. Run the installer. It isn't code-signed, so Windows SmartScreen may warn about it: choose **More info > Run anyway** only if you got it from wkbai's own Nexus page.
+2. It installs for your Windows user only, without administrator rights, and finds the Steam copy of the game by itself. Otherwise, choose the game's folder (the one with `data.bcp`).
+3. Start **wkbai** from the Start menu. The first start picks a graphics quality for your card; the benchmark in the Options suggests the best one.
+
+**Without the installer:** unpack the zip to a folder of its own that you can write to (not the game's folder, not Program Files) and start `wkbai.exe`; its `START HERE.txt` says the rest.
+
+**F10** opens the Options in a game and **F1** the help, which is also in the Start menu as web pages (**wkbai help**). Settings are in `wkconfig.json` in wkbai's folder; saves, mods and caches in `%APPDATA%\wkbai`. The HD models and the Great Britain maps shown here are not part of 0.9.
+
+**Reporting bugs:** open an [issue](https://github.com/TobiWahnKenobi/wkbai/issues), say what you did, and attach the crash report from `%APPDATA%\wkbai\crashes`.
 
 ## What wkbai adds
 
@@ -89,12 +128,12 @@ All of these are game settings in the lobby, off by default; with them off, game
 
 ### Interface
 
-- **In-game help:** 464 pages, opened with F1, Shift+F1 or Alt+right-click > Help.
+- **In-game help:** 473 pages, opened with F1, Shift+F1 or Alt+right-click > Help; releases carry it as web pages too.
 - **Options** for every setting, with a Default button per Graphics page, **rebindable keys**, display modes, high-DPI and interface size; ImGui windows in Warrior Kings' colours.
 - **The original's windows** that wkbre2 lacked: diplomacy, the Tavern, tributes, Valhalla armies, disguises, minimap alerts, formations; the original's hot keys and the Patrol order.
 - **Statistics (F6), the timeline (F7) and a chronicle** with each unit's name, age, kills and heroes.
 - **Recordings and a replay viewer** (0.5x to 16x), a loading screen with real progress, headphone 3D sound and reverb.
-- **Multiplayer:** matchmaking (local, Nakama, EOS), an AI that takes over for a player who leaves, joining running games, spectators, passwords and mod checks.
+- **Multiplayer:** lockstep (every computer runs the game), matchmaking (local, Nakama, EOS), an AI that takes over for a player who leaves, joining running games, spectators, passwords and mod checks.
 
 ### Performance
 
@@ -112,7 +151,7 @@ All of these are game settings in the lobby, off by default; with them off, game
 
 ### In the works (on branches, not in `modernization` yet)
 
-Lockstep multiplayer, and more HD models.
+More HD models.
 
 ## Status
 
@@ -120,8 +159,8 @@ wkbai follows an 18-phase plan. Phases 0-15 are done (setup, formats, reverse en
 
 ## Usage
 
-- Build the `modernization` branch (see below). Windows only for now: the Diligent renderer still needs a Linux window path.
-- Create **wkconfig.json** next to the executable, or edit it if it is already there:
+- Install wkbai 0.9 (see [above](#wkbai-09-prerelease)), or build the `modernization` branch (see below). Windows only for now: the Diligent renderer still needs a Linux window path.
+- If you built it yourself, create **wkconfig.json** next to the executable, or edit it if it is already there (the installer writes it for you):
   - **gamePath:** the folder where the game is installed, the one that contains data.bcp. Write each backslash twice (`\\`).
   - **gameVersion:** 1 for **Warrior Kings**, 2 for **Warrior Kings: Battles**.
   - **diligentBackend:** optionally, `"d3d12"` (the default) or `"vulkan"`.
