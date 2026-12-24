@@ -78,13 +78,19 @@ int64_t ParseTime(const std::string& t)
 #endif
 }
 
-// The game's packets through Nakama
+// The game's packets through Nakama: a stream of { length (uint16), packet }; 65535 and more:
+// 0xFFFF, the length (uint32), the packet (a running game's snapshot). A message holds whole
+// packets, one larger than a message goes in several (Nakama ends the connection of who sends
+// more than 4096 bytes in one: a map's parts, 48 kB each, did)
+const uint32_t MAX_RELAYED_PACKET = 32u << 20; // (as ENet's)
 struct RelayLink : NetLink {
 	NakamaService* service;
 	std::string matchId;
 	json target; // the other side's presence
 	std::queue<NetPacket> in;
 	std::string out; // packets waiting: length, packet, ...
+	size_t outAt = 0, splitLeft = 0; // sent of it; the rest of a packet in several messages
+	std::string partial; // received, not a whole packet yet
 	bool closed = false;
 	RelayLink(NakamaService* s, const std::string& match, const json& presence) : service(s), matchId(match), target(presence) {}
 	bool available() override { return !in.empty(); }
@@ -98,21 +104,52 @@ struct RelayLink : NetLink {
 	{
 		if (closed)
 			return;
-		const uint16_t n = (uint16_t)packet.data.size();
+		if (packet.data.size() > MAX_RELAYED_PACKET) {
+			printf("Matchmaking: a packet of %zu bytes is too large for the Nakama relay\n", packet.data.size());
+			return;
+		}
+		const uint32_t size = (uint32_t)packet.data.size();
+		const uint16_t n = (uint16_t)(std::min<uint32_t>)(size, 0xFFFF);
 		out.append((const char*)&n, 2);
+		if (n == 0xFFFF)
+			out.append((const char*)&size, 4);
 		out.append(packet.data);
 	}
 	void disconnect(bool afterSending) override;
+	// the packet at a place of the stream: where its bytes begin and end; false: not all there
+	static bool packetAt(const std::string& data, size_t at, size_t& begin, size_t& end)
+	{
+		uint16_t n;
+		if (data.size() - at < 2)
+			return false;
+		memcpy(&n, data.data() + at, 2);
+		uint32_t size = n;
+		begin = at + 2;
+		if (n == 0xFFFF) {
+			if (data.size() - at < 6)
+				return false;
+			memcpy(&size, data.data() + at + 2, 4);
+			begin = at + 6;
+		}
+		end = begin + size;
+		return true;
+	}
 	void received(const std::string& data)
 	{
-		for (size_t at = 0; at + 2 <= data.size();) {
-			uint16_t n;
-			memcpy(&n, data.data() + at, 2);
-			if (at + 2 + n > data.size())
+		partial += data;
+		size_t at = 0, begin, end;
+		while (packetAt(partial, at, begin, end)) {
+			if (end - begin > MAX_RELAYED_PACKET) {
+				printf("Matchmaking: a packet larger than any came through the Nakama relay\n");
+				partial.clear();
+				return;
+			}
+			if (end > partial.size())
 				break;
-			in.push(NetPacket(data.substr(at + 2, n)));
-			at += 2 + n;
+			in.push(NetPacket(partial.substr(begin, end - begin)));
+			at = end;
 		}
+		partial.erase(0, at);
 	}
 	void flush();
 };
@@ -176,6 +213,9 @@ struct NakamaService : MatchmakingService {
 	NakamaHostTransport transport;
 	EnetRaw::Stun stun;
 	std::string listedStun;
+	uint64_t triedAt = 0; // signed in, or tried to
+	bool signedInOnce = false;
+	bool wanted = false;  // signed in again after a while: the connection was lost, or games are looked for
 	LineRate punches{ 64, 4 };
 
 	// Guest
@@ -244,7 +284,12 @@ struct NakamaService : MatchmakingService {
 				jobs.pop_front();
 				busy = true;
 			}
-			job();
+			try {
+				job();
+			}
+			catch (const std::exception& e) {
+				printf("Matchmaking: Nakama: an answer wasn't understood (%s)\n", e.what());
+			}
 			std::lock_guard lock(jobMutex);
 			busy = false;
 		}
@@ -330,18 +375,30 @@ struct NakamaService : MatchmakingService {
 		}
 		if (current == State::SIGNING_IN || current == State::READY)
 			return;
+		const std::string before = stateMessage; // (tried again and again: said once)
+		triedAt = SDL_GetTicks();
+		wanted = false;
 		current = State::SIGNING_IN;
 		stateMessage = "signing in to " + server;
 		deviceId = loadDeviceId();
 		if (!worker.joinable())
 			worker = std::thread([this] { work(); });
-		post([this] {
+		post([this, before] {
 			std::string error;
-			const bool ok = authenticate(error) && openSocket(error);
-			result([this, ok, error] {
+			bool ok = false;
+			try {
+				ok = authenticate(error) && openSocket(error);
+			}
+			catch (const std::exception&) {
+				error = "the server's answer to the sign-in wasn't understood";
+			}
+			result([this, ok, error, before] {
 				current = ok ? State::READY : State::FAILED;
 				stateMessage = ok ? std::string() : error;
-				printf("Matchmaking: Nakama %s%s\n", ok ? "signed in at " : "sign-in failed: ", ok ? server.c_str() : error.c_str());
+				signedInOnce |= ok;
+				wanted |= !ok && signedInOnce; // (until the server is back)
+				if (ok || error != before)
+					printf("Matchmaking: Nakama %s%s\n", ok ? "signed in at " : "sign-in failed: ", ok ? server.c_str() : error.c_str());
 			});
 		});
 	}
@@ -355,8 +412,18 @@ struct NakamaService : MatchmakingService {
 			std::lock_guard lock(accountMutex);
 			t = token;
 		}
+		// (signed in again: the lost connection's threads end first, what waited for it is void)
+		closeSocket();
+		{
+			std::lock_guard lock(wsMutex);
+			outgoing.clear();
+			incoming.clear();
+		}
 		if (!ws.open(wsServer + "/ws?lang=en&status=false&format=json&token=" + t, error)) {
 			error = "the realtime socket: " + error;
+			// (the server started anew may not know the token)
+			std::lock_guard lock(accountMutex);
+			token.clear();
 			return false;
 		}
 		wsOpen = true;
@@ -366,7 +433,10 @@ struct NakamaService : MatchmakingService {
 				std::lock_guard lock(wsMutex);
 				incoming.push_back(message);
 			}
-			wsOpen = false;
+			{
+				std::lock_guard lock(wsMutex);
+				wsOpen = false;
+			}
 			sendWake.notify_all();
 		});
 		sender = std::thread([this] {
@@ -389,7 +459,10 @@ struct NakamaService : MatchmakingService {
 
 	void closeSocket()
 	{
-		wsOpen = false;
+		{
+			std::lock_guard lock(wsMutex);
+			wsOpen = false;
+		}
 		sendWake.notify_all();
 		ws.close();
 		if (reader.joinable()) reader.join();
@@ -545,6 +618,8 @@ struct NakamaService : MatchmakingService {
 
 	void refresh(const ListFilter&) override
 	{
+		if (current == State::FAILED)
+			wanted = true;
 		if (listing || current != State::READY)
 			return;
 		listing = true;
@@ -617,13 +692,23 @@ struct NakamaService : MatchmakingService {
 		for (const std::string& text : messages) {
 			const json m = NetJson::Parse(text);
 			if (m.is_object())
-				dispatch(m);
+				try {
+					dispatch(m);
+				}
+				catch (const json::exception&) {
+					printf("Matchmaking: Nakama: a message wasn't understood\n");
+				}
 		}
 		if (current == State::READY && !wsOpen) {
 			current = State::FAILED;
 			stateMessage = "the connection to the server was lost";
 			printf("Matchmaking: Nakama: %s\n", stateMessage.c_str());
+			wanted = true;
+			connectionLost();
 		}
+		// (signed in again: a game still hosted is offered there again, Matchmaking::host)
+		if (current == State::FAILED && wanted && SDL_GetTicks() - triedAt > 15000)
+			signIn();
 		if (hosting) {
 			stun.tick();
 			// the public address came: in the listing
@@ -640,6 +725,8 @@ struct NakamaService : MatchmakingService {
 		tickGuests();
 	}
 	void tickGuests();
+	// the server's matches are gone with the connection, and who played through them
+	void connectionLost();
 };
 
 struct NakamaGuestConnection : GuestConnection {
@@ -873,17 +960,23 @@ void RelayLink::flush()
 {
 	if (closed || matchId.empty())
 		return;
-	for (int n = 0; n < 16 && !out.empty(); n++) {
-		size_t at = 0;
-		while (at + 2 <= out.size()) {
-			uint16_t len;
-			memcpy(&len, out.data() + at, 2);
-			if (at > 0 && at + 2 + len > RELAY_CHUNK)
-				break;
-			at += 2 + len;
+	for (int n = 0; n < 16 && outAt < out.size(); n++) {
+		size_t bytes = (std::min)(splitLeft, RELAY_CHUNK);
+		if (splitLeft)
+			splitLeft -= bytes;
+		else {
+			size_t at = outAt, begin, end;
+			while (packetAt(out, at, begin, end) && (at == outAt || end - outAt <= RELAY_CHUNK))
+				at = end;
+			bytes = (std::min)(at - outAt, RELAY_CHUNK);
+			splitLeft = at - outAt - bytes;
 		}
-		service->sendMatchData(matchId, OP_DATA, out.substr(0, at), target);
-		out.erase(0, at);
+		service->sendMatchData(matchId, OP_DATA, out.substr(outAt, bytes), target);
+		outAt += bytes;
+		if (outAt == out.size() || outAt > (1u << 20)) {
+			out.erase(0, outAt);
+			outAt = 0;
+		}
 	}
 }
 
@@ -931,6 +1024,20 @@ void NakamaService::tickGuests()
 {
 	for (NakamaGuestConnection* g : std::vector<NakamaGuestConnection*>(guests))
 		g->tick();
+}
+
+void NakamaService::connectionLost()
+{
+	pending.clear();
+	listing = false;
+	while (!transport.links.empty())
+		transport.gone(transport.links.begin()->first);
+	hostMatchId.clear();
+	for (NakamaGuestConnection* g : std::vector<NakamaGuestConnection*>(guests))
+		if (g->phase == NakamaGuestConnection::CONNECTED_RELAY)
+			g->hostGone();
+		else if (g->phase == NakamaGuestConnection::JOINING || g->phase == NakamaGuestConnection::RELAY_ASKED)
+			g->fail(stateMessage);
 }
 
 std::unique_ptr<GuestConnection> NakamaService::connect(const GameListing& l)

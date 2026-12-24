@@ -51,15 +51,15 @@ namespace {
 
 	// the game set's indices, looked up once per game set
 	struct LItems {
-		const GameSet* of = nullptr;
+		uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		int moveCommand = -1, peasant = -1, si = -1, siCap = -1, bonus = -1, farming = -1, extinguish = -1, repair = -1, burning = -1;
 		std::vector<int> work;   // order categories refused while awake at night (LodgingRefusesWork)
 		int shop = -1;
 		std::vector<int> exempt; // orders a peasant goes on with at night: building, repairing, fire, militia
 		void update(const GameSet* gs) {
-			if (of == gs)
+			if (of == gs->serial)
 				return;
-			of = gs;
+			of = gs->serial;
 			moveCommand = gs->commands.names.getIndex("Move");
 			peasant = gs->items.names.getIndex("I Am A Peasant");
 			si = gs->items.names.getIndex("Structural Integrity");
@@ -210,6 +210,11 @@ bool LodgingRefusesWork(const OrderBlueprint* order)
 {
 	const GameSet* gs = Server::instance->gameSet.get();
 	g_l.update(gs);
+	// a fire and a repair are no work. "Extinguish" is in the scripts' category "Order Build", and a
+	// fire that is out sends its fighters on with that order ("Stop Building Burning"): refused, they
+	// stayed at the fire that was out and never went to the next one, the repair or back to bed
+	if ((g_l.extinguish >= 0 && order == &gs->orders[g_l.extinguish]) || (g_l.repair >= 0 && order == &gs->orders[g_l.repair]))
+		return false;
 	if (g_l.shop >= 0 && order == &gs->orders[g_l.shop])
 		return true;
 	return std::find(g_l.work.begin(), g_l.work.end(), order->category) != g_l.work.end();

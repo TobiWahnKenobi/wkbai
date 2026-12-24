@@ -656,6 +656,19 @@ void Test_HostileRelay()
 		check(l.name.size() <= 100 && l.hostName.size() <= 100 && l.map.size() <= 200 && l.version.size() <= 100 && l.hostId.size() <= 100 && l.relayAddress.size() <= 260
 				&& l.relayGame.size() <= 100 && l.relayKey.size() <= 100 && !l.name.empty() && l.addresses.size() == MAX_LISTED_ADDRESSES,
 			"a listed game's texts and addresses: so long, so many");
+		// mod lists of any shape: never thrown (nested deep: NetJson::Parse, before fromJson)
+		bool ok = true;
+		for (const std::string& mods : { std::string("{\"base\":5}"), std::string("{\"mods\":5}"), std::string("{\"mods\":[5]}"),
+				 std::string("{\"mods\":[{\"files\":\"x\"}]}"), std::string("{\"mods\":[{\"files\":1,\"logic\":3}]}"), std::string("{\"customOrder\":\"x\"}") }) {
+			nlohmann::json listed;
+			listed["mods"] = nlohmann::json::parse(mods, nullptr, false);
+			const GameListing d = GameListing::fromJson(listed);
+			CompareModLogic(d.modManifest, ModManifest()); // (must not throw)
+		}
+		nlohmann::json own;
+		own["mods"] = nlohmann::json::parse(ModManifest(), nullptr, false);
+		ok &= CompareModLogic(GameListing::fromJson(own).modManifest, ModManifest()).empty();
+		check(ok, "a listed game's mod list of any shape: read, nothing thrown");
 	}
 
 	// the public address from a STUN server given by name: looked up while the game goes on

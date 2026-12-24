@@ -9044,6 +9044,10 @@ void Test_LodgingAlarm()
 		printf("UNITTEST not set up (%d inside)\nUNITTEST FAILED (1)\n", victim ? inside(victim) : 0);
 		return;
 	}
+	// (the scripts' "Extinguish" is in the category "Order Build")
+	const int extinguish = gs.orders.names.getIndex("Extinguish"), build = gs.orders.names.getIndex("Build");
+	check(extinguish >= 0 && !LodgingRefusesWork(&gs.orders[extinguish]) && !LodgingRefusesWork(&gs.orders[repair]), "a fire and a repair are no work");
+	check(build >= 0 && LodgingRefusesWork(&gs.orders[build]) && LodgingRefusesWork(&gs.orders[chop]), "a new building and wood are");
 	const int asleep = inside(victim), others = lg.lodgedCount() - asleep;
 	auto [peasants, shelters] = of(victim);
 	printf("UNITTEST night: player %u, %d asleep, %zu shelters; the others %d asleep\n", victim->id, asleep, shelters.size(), others);
@@ -15568,9 +15572,6 @@ void Test_GatehouseOnWall()
 		p->setItem(Tags::PDITEM_GOLD, 1e6f);
 	}
 	const auto [tw, th] = server.terrain->getNumPlayableTiles();
-	auto tileCentre = [](const GameObjBlueprint* bp, int tx, int tz) {
-		return Vector3(tx * 5.0f + 2.5f + bp->footprint->originX, 0.0f, tz * 5.0f + 2.5f + bp->footprint->originZ);
-	};
 	// Manors stamped down one at a time, on a grid of spots from near the start outwards: each
 	// run is tried on the first city that has a site for it
 	ServerGameObject* first = nullptr;
@@ -15580,7 +15581,10 @@ void Test_GatehouseOnWall()
 	auto nextCity = [&]() {
 		for (; nextSpot < 12 * 12; nextSpot++) {
 			const int tx = 50 + (nextSpot % 12) * 10, tz = 50 + (nextSpot / 12) * 10;
-			ServerGameObject* m = server.stampdownObject(manor, player, tileCentre(manor, tx, tz), Vector3(0, 0, 0), true, true);
+			// (turned round: its own gatehouse stands behind it, at the model's -z, and would take the south run)
+			const auto o = manor->footprint->rotateOrigin(3.1415927f);
+			ServerGameObject* m = server.stampdownObject(manor, player, Vector3(tx * 5.0f + 2.5f + o.first, 0.0f, tz * 5.0f + 2.5f + o.second),
+				Vector3(0, 3.1415927f, 0), true, true);
 			if (!m || !m->parent || m->parent->blueprint->bpClass != Tags::GAMEOBJCLASS_CITY)
 				continue;
 			nextSpot++;
@@ -19940,7 +19944,8 @@ void Test_HostileGuestJson()
 				 std::string(R"({"format":"wkbai water","tiles":"x"})") }) {
 			WaterDesign design;
 			std::string error;
-			check(!design.fromText(text, error), "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
+			const bool read = design.fromText(text, error); // (before its reason is read)
+			check(!read, "a host's water design " + text.substr(0, 50) + ": refused (" + error.substr(0, 80) + ")");
 		}
 		const std::string cell = "{\"cell\":" + std::to_string(MapRegions::CELL);
 		for (const std::string& rest : { std::string(R"(,"map":5,"hash":[],"width":"x"})"), std::string(R"(,"width":1,"height":1,"cells":[0],"regions":[5]})"),
