@@ -24,7 +24,7 @@ The server's address, with `https://` or `http://` and the port if it isn't the 
 
 Empty (the default): online matchmaking is off, and Find Games says so. **Nakama server key**, **Its name in the game list** and **Games through the Nakama server** are greyed out until there is a server.
 
-wkbai signs in when it starts and when you change these settings. If the sign-in fails, Find Games shows why under the server's heading; [Problems](../multiplayer/nakama-server.md#problems) explains the messages.
+wkbai signs in when it starts and when you change these settings. If the connection to the server is lost, it signs in again by itself (it tries every 15 seconds) and lists the game you host there again. Players who were connected through the server have to join again; those connected directly play on. If the sign-in fails, Find Games shows why under the server's heading; [Problems](../multiplayer/nakama-server.md#problems) explains the messages.
 
 ## Nakama server key
 

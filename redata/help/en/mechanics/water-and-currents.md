@@ -52,7 +52,7 @@ Once a second, each unit in moving water is pushed along the flow and may lose s
 
 ## Paths and the AI
 
-- **Paths** go round the dangerous water when they can: a land unit's way avoids water that would carry or hurt it, the more the more dangerous it is.
+- **Paths** go round the dangerous water when they can: a land unit's way avoids water that would carry or hurt it, the more the more dangerous it is. A frozen river has no current, so paths lead straight over its ice.
 - **The AI Generals** walk their units out of water that harms them, and war machines out of water that would carry them, to the nearest dry land.
 
 ## Settings

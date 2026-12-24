@@ -295,7 +295,7 @@ Every player, the server's owner too, does this once:
 
 1. Open **Multiplayer** and the **Find Games** tab. Below the local network's games there is a heading with your server's name. While wkbai signs in, it says "(signing in)". When it is ready and nobody hosts, it says "(no games found)". If it says "(failed: ...)", see [Problems](#problems).
 
-wkbai signs in once when it starts and again whenever you change a setting on the Online page and press OK. It doesn't try again by itself: after a failed sign-in, fix the cause and restart wkbai (or press OK after changing the setting that was wrong).
+wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in it tries again about every 15 seconds while Find Games is open. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
 2. Host a game: choose a map on the **New Game** tab and press **Create**. In the host's lobby, tick your server in the [Offer on](../ui/frontend/multiplayer/host.md#offer-on) row. A server that isn't ready is grey there and shows its state; hold the mouse over it to read why.
 3. On another computer (with the same settings), the game appears under your server's heading within a few seconds. Your own game never shows in your own list.
 4. Join it. The first try is a direct connection; if it doesn't come up within about 9 seconds, wkbai switches to the relay by itself.
@@ -311,7 +311,7 @@ wkbai also writes what happens to its console output, lines that start with `Mat
 | (failed: the server refused the sign-in (...)) | The server answered, but didn't accept the key. | Enter the server's `SERVER_KEY` exactly, without spaces. An empty field means `defaultkey`, which a server set up this way doesn't accept. |
 | (failed: the server's answer to the sign-in wasn't understood) | Something else than Nakama answered at that address, such as a web page. | Check the address; with your own reverse proxy, check that it passes everything to Nakama's port 7350. |
 | (failed: the realtime socket: ...) | The sign-in worked, but the realtime connection (a WebSocket on `/ws`) didn't. | A reverse proxy or firewall that blocks WebSockets. The `server` folder's Caddy passes them. |
-| (failed: the connection to the server was lost) | The server stopped or the network broke. | Check the server, then restart wkbai. |
+| (failed: the connection to the server was lost) | The server stopped or the network broke. | Wait: wkbai signs in again by itself, trying every 15 seconds, and lists a game you host there again. If it goes on, check the server. |
 | Games show up, then vanish | Listings older than 60 seconds are left out, measured with your PC's clock. | Set Windows to set the time automatically, on the host's and the guest's PC. |
 | Joining always ends after a while | No direct connection, and the relay is off or isn't answering. | Set **Games through the Nakama server** to **If direct fails** or **Always** on the joining PC. |
 | A game is grey, "other version" | The host runs another version of wkbai. | Both players need the same version. |
