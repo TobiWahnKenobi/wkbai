@@ -290,7 +290,7 @@ bool FirstStartPresetDue()
 	// only the keys of a new wkconfig.json (settings.cpp's ResetDefaultSettings, the installer's,
 	// the game folder found at the first start): a test's file has keys of its own
 	static const std::set<std::string> fresh = { "gamePath", "gameVersion", "musicEnabled", "renderer", "diligentBackend",
-		"enhancedGraphics", "vsync" };
+		"enhancedGraphics", "vsync", "language" };
 	for (const auto& [key, value] : g_settings.items())
 		if (!fresh.count(key))
 			return false;

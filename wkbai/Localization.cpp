@@ -168,7 +168,11 @@ namespace {
 		if (text == english)
 			return;
 		std::lock_guard<std::mutex> lock(g_mutex);
-		g_sources.try_emplace(text, english);
+		// (texts with numbers in them would grow without end)
+		if (g_sources.size() > 8192)
+			g_sources.clear();
+		if (auto [it, added] = g_sources.try_emplace(text, english); !added && it->second != english)
+			it->second = english;
 	}
 
 	const std::string* find(const Catalog* cat, const std::string& key, std::string_view english)
@@ -326,7 +330,11 @@ std::string Loc::Tr(std::string_view key, std::string_view english, const Args& 
 	if (cat->check)
 		return Fill(checkText(english), args);
 	const std::string* t = find(cat.get(), std::string(key), english);
-	return Fill(t ? std::string_view(*t) : english, args);
+	if (!t)
+		return Fill(english, args);
+	std::string out = Fill(*t, args);
+	remember(out, Fill(english, args));
+	return out;
 }
 
 std::string Loc::TrN(std::string_view key, std::string_view one, std::string_view other, uint64_t n, Args args)
@@ -339,8 +347,11 @@ std::string Loc::TrN(std::string_view key, std::string_view one, std::string_vie
 		return Fill(checkText(english), args);
 	const std::string k(key);
 	for (const Catalog* c = cat.get(); c; c = c->fallback.get())
-		if (auto it = c->texts.find(k); it != c->texts.end() && it->second.id == one && it->second.idPlural == other)
-			return Fill(it->second.text[std::clamp(c->plural(n), 0, (int)it->second.text.size() - 1)], args);
+		if (auto it = c->texts.find(k); it != c->texts.end() && it->second.id == one && it->second.idPlural == other) {
+			std::string out = Fill(it->second.text[std::clamp(c->plural(n), 0, (int)it->second.text.size() - 1)], args);
+			remember(out, Fill(english, args));
+			return out;
+		}
 	return Fill(english, args);
 }
 
@@ -367,8 +378,10 @@ std::string Loc::TrGame(const std::string& key, const std::string& text)
 			continue;
 		if (id.empty())
 			id = key + '\n' + GameTextHash(text);
-		if (auto it = c->game.find(id); it != c->game.end())
+		if (auto it = c->game.find(id); it != c->game.end()) {
+			remember(it->second, text);
 			return it->second;
+		}
 	}
 	return text;
 }

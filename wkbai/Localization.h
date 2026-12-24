@@ -38,7 +38,7 @@ namespace Loc {
 	// Those with a file (and English), in the order of the list
 	std::vector<const LanguageInfo*> AvailableLanguages();
 
-	// The language of wkconfig.json's "language", or on the first start the system's (kept then)
+	// The language of wkconfig.json's "language", or without one the system's
 	void Init();
 	// A language's code; "en", or the test language "x-check" (longer texts with accents, Cyrillic
 	// and Chinese letters, in marks: what shows without them has no key yet). An unknown one: English.
@@ -62,8 +62,9 @@ namespace Loc {
 	// What identifies an original text in redata/lang/<code>.game.po, which doesn't contain it
 	std::string GameTextHash(std::string_view text);
 
-	// The English of a text that Tr gave (else the text itself): the menus' help ids and the names
-	// tests find buttons by don't depend on the language
+	// The English of a text that Tr, TrN or TrGame gave (else the text itself): the menus' help ids
+	// and the names tests find buttons by don't depend on the language. Two texts with one
+	// translation: the one given last, so ask right after
 	std::string SourceOf(const std::string& text);
 
 	// For the tests: one entry of a PO file, and the parser
