@@ -18,6 +18,9 @@ namespace {
 		return w;
 	}
 
+	// an answer or a message without end is given up here
+	constexpr size_t MAX_ANSWER = 64u << 20;
+
 	std::string LastError(const char* what)
 	{
 		return std::string(what) + " failed (" + std::to_string(GetLastError()) + ")";
@@ -90,6 +93,11 @@ HttpResult HttpRequest(const std::string& method, const std::string& urlText, co
 				if (!WinHttpQueryDataAvailable(request, &available) || available == 0)
 					break;
 				const size_t at = r.body.size();
+				if (at + available > MAX_ANSWER) {
+					r = HttpResult();
+					r.error = "the answer is too large";
+					break;
+				}
 				r.body.resize(at + available);
 				DWORD read = 0;
 				if (!WinHttpReadData(request, r.body.data() + at, available, &read)) {
@@ -169,6 +177,8 @@ bool WebSocketClient::receive(std::string& message)
 		if (WinHttpWebSocketReceive(s, buffer, sizeof(buffer), &read, &type) != NO_ERROR)
 			return false;
 		if (type == WINHTTP_WEB_SOCKET_CLOSE_BUFFER_TYPE)
+			return false;
+		if (message.size() + read > MAX_ANSWER)
 			return false;
 		message.append(buffer, read);
 		if (type == WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE || type == WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE)

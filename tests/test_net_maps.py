@@ -6,6 +6,8 @@ MapFolderNew test); the host hosts it as a lockstep game.
     test_missing   the guest has no such map: it downloads the host's (lobbyTest "downloadMap",
                    as its player's Download), the host waits for it before the start, both play
                    in step on the host's copy (the guest's netmaps\\<hash>)
+    test_missing_through_nakama   the same with every packet through Nakama's relay (the mock's:
+                   it ends the connection of who sends more than 4096 bytes in a message)
     test_differs   the guest has a map of that name that differs: it downloads the host's and
                    plays that, its own folder untouched
     test_same      the guest has the same map: nothing is sent
@@ -18,8 +20,10 @@ Run: python tests/test_net_maps.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKB_G
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -69,16 +73,16 @@ class NetMapsTest(unittest.TestCase):
         shutil.copytree(self.folder, user / 'saved' / 'Maps' / (MAP + '.wkbai'))
         return user
 
-    def play(self, guest_user):
+    def play(self, guest_user, matchmaking=None):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': matchmaking or {'local': {'targets': []}}, 'plugins': False}
         host_user = self.user_with_map('HostUser')
         host = self.start('Host', dict(common, userPath=str(host_user), lockstepMultiplayer=True, lobbyTest={
-            'host': MAP + '.wkbai', 'guestSlot': 2, 'startAfter': 3000}))
+            'host': MAP + '.wkbai', 'guestSlot': 2, 'startAfter': 3000, 'offer': ['nakama'] if matchmaking else []}))
         # (the guest joins at once: the host's lobby, its first look at the map in a new user
         # folder, makes the ground transitions for a minute, its connections kept up meanwhile)
-        guest = self.start('Guest', dict(common, userPath=str(guest_user), lobbyTest={
-            'join': '127.0.0.1:%d' % port, 'downloadMap': True}))
+        guest = self.start('Guest', dict(common, userPath=str(guest_user), lobbyTest=dict(
+            {'find': 'nakama'} if matchmaking else {'join': '127.0.0.1:%d' % port}, downloadMap=True)))
 
         def compared():
             found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
@@ -110,6 +114,22 @@ class NetMapsTest(unittest.TestCase):
         guest_user = Path(self.tmp) / 'GuestUser'
         h, g, tail = self.play(guest_user)
         self.assert_downloaded(h, g, tail, guest_user)
+
+    def test_missing_through_nakama(self):
+        port = tm.free_port()
+        log_path = Path(self.tmp) / 'nakama.txt'
+        with open(log_path, 'w', encoding='utf-8') as log:
+            mock = subprocess.Popen([sys.executable, '-I', str(tm.REPO / 'tests' / 'nakama_mock.py'), str(port)], stdout=log, stderr=subprocess.STDOUT)
+        try:
+            time.sleep(1)
+            guest_user = Path(self.tmp) / 'GuestUser'
+            h, g, tail = self.play(guest_user, {'local': {'targets': []}, 'stun': '', 'nakama': {'server': 'http://127.0.0.1:%d' % port, 'relay': 'always'}})
+            self.assert_downloaded(h, g, tail, guest_user)
+            self.assertIn('Matchmaking: a guest joins through the Nakama relay', h, tail)
+        finally:
+            mock.kill()
+            mock.wait()
+        self.assertNotIn('message too large', log_path.read_text(encoding='utf-8', errors='replace'))
 
     def test_differs(self):
         guest_user = self.user_with_map('GuestUser')
