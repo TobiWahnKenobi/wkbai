@@ -1,6 +1,6 @@
 """wkbai's help pages (redata/help/<lang>/*.md) as a static HTML manual, and a link check.
 
-    python -I tools/help/build_html.py [--lang en] [--out DIR] [--shots DIR]
+    python -I tools/help/build_html.py [--lang en] [--out DIR] [--shots DIR | --no-shots]
 
 - --lang de: the German help (redata/help/de), written to DIR/de unless --out says otherwise.
   Pages not translated yet are the English ones with a notice; a translation made from an older
@@ -8,6 +8,8 @@
 
 - Writes DIR/<path>.html for every page, with the contents tree beside each one.
 - Screenshots (shot:<name>) are taken from --shots (default DIR/shots), never from git.
+  --no-shots leaves them out without a trace: the manual in a release (tools/package.py), as they
+  show game art.
 - Prints every broken link, unknown help id and missing screenshot, and exits with 1 if a
   link or id is broken (missing screenshots are only listed).
 
@@ -177,6 +179,8 @@ class Site:
     def image(self, frm, alt, url):
         a = html.escape(alt)
         if url.startswith("shot:"):
+            if self.shots is None:
+                return ""
             name = url[5:]
             src = os.path.join(self.shots, name + ".png")
             if os.path.exists(src):
@@ -386,10 +390,11 @@ def main():
     ap.add_argument("--lang", default="en")
     ap.add_argument("--out")
     ap.add_argument("--shots")
+    ap.add_argument("--no-shots", action="store_true")
     a = ap.parse_args()
     base_out = os.path.join("C:\\Dev", "help-html")
     a.out = a.out or (base_out if a.lang == "en" else os.path.join(base_out, a.lang))
-    shots = a.shots or os.path.join(base_out, "shots")
+    shots = None if a.no_shots else a.shots or os.path.join(base_out, "shots")
     site = Site(a.lang, a.out, shots)
     site.build()
     for p in site.problems:

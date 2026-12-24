@@ -42,6 +42,7 @@
 #include "MapFolder.h"
 #include "Campaign.h"
 #include "Mission.h"
+#include "Version.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -390,7 +391,7 @@ int main(int argc, char** argv)
 		abort();
 	});
 #endif
-	printf("Welcome to wkbai ! :)\n\n");
+	printf("Welcome to wkbai " WKBAI_VERSION_TEXT " ! :)\n\n");
 
 	LoadSettings();
 	// (lobby tests stop the program from outside: the log is on the disk within 10 ms, BufferLog)

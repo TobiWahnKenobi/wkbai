@@ -18,6 +18,7 @@
 
 #include "DiligentFsr3.h"
 #include "ShaderCache.h"
+#include "renderer_diligent.h"
 #include "../util/util.h"
 #include "ShaderSourceFactoryUtils.h"
 #include "../file.h"
@@ -144,8 +145,10 @@ struct DiligentFsr3::Impl {
 		desc.CPUAccessFlags = CPU_ACCESS_WRITE;
 		RefCntAutoPtr<IBuffer> buf;
 		device->CreateBuffer(desc, nullptr, &buf);
-		if (!buf)
+		if (!buf) {
+			CloseIfGpuDeviceLost();
 			ferr("Diligent: could not create the FSR 3 constant buffer %s.", name);
+		}
 		return buf;
 	}
 
@@ -180,8 +183,10 @@ struct DiligentFsr3::Impl {
 		ci.PSODesc.ResourceLayout.NumImmutableSamplers = (Uint32)std::size(samplers);
 		ci.pCS = shader;
 		ShaderCache::CreateComputePipeline(device, ci, &pso);
-		if (!pso)
+		if (!pso) {
+			CloseIfGpuDeviceLost();
 			ferr("Diligent: could not create the FSR 3 pipeline %s.", sci.Desc.Name);
+		}
 		pso->CreateShaderResourceBinding(&srb, true);
 	}
 
@@ -201,8 +206,10 @@ struct DiligentFsr3::Impl {
 		TextureData init{ &sub, 1 };
 		RefCntAutoPtr<ITexture> t;
 		device->CreateTexture(desc, data ? &init : nullptr, &t);
-		if (!t)
+		if (!t) {
+			CloseIfGpuDeviceLost();
 			ferr("Diligent: could not create the FSR 3 texture %s.", name);
+		}
 		return t;
 	}
 

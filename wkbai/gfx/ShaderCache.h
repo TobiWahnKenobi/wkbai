@@ -10,6 +10,12 @@
 // the pipeline cache UUID). With Vulkan the driver's VkPipelineCache is kept as well
 // (pipelines-vk.bin) under the same adapter and driver.
 //
+// A release brings its shaders along: "shaders" beside the exe, read only, looked in after the user
+// folder's cache and before compiling (Direct3D 12 only; its bytecode is the same for every graphics
+// card and driver). Its keys leave out the compilers' versions, which are this computer's, and
+// nothing else (Key), so a shader of another build is a miss there. The packaging fills it from the
+// release's own exe: "shaderExport": "<folder>" in wkconfig.json writes every shader a run makes.
+//
 // Robustness: every file is written to a temporary name and renamed; an entry that is short,
 // has the wrong format or hash, or fails to load is a miss (compiled again and rewritten); the
 // folder is kept under a size cap, least recently used entries first, and entries unused for
@@ -44,6 +50,10 @@ void CreateShader(Diligent::IRenderDevice* device, const Diligent::ShaderCreateI
 void CreateGraphicsPipeline(Diligent::IRenderDevice* device, const Diligent::GraphicsPipelineStateCreateInfo& ci, Diligent::IPipelineState** pso);
 void CreateComputePipeline(Diligent::IRenderDevice* device, const Diligent::ComputePipelineStateCreateInfo& ci, Diligent::IPipelineState** pso);
 
+// "shaderExport" is on (a release's folder is being filled): shaders this computer doesn't need
+// (HDR output's) are made too.
+bool Exporting();
+
 // Once a frame: once the start or a map load is over (no loading screen, no shader or pipeline
 // made for 3 s), logs one line (hits, misses, rebuilds, time) and saves the pipeline cache.
 void OnFrame();
@@ -51,6 +61,7 @@ void OnFrame();
 struct Stats {
 	int requests = 0;
 	int loaded = 0;     // created from the cache
+	int shipped = 0;    // of those: from the release's own folder
 	int compiled = 0;   // compiled (a miss)
 	int corrupt = 0;    // of the misses: an entry was there but unreadable
 	int failed = 0;     // compiled and failed, or a remembered failure
@@ -67,8 +78,12 @@ std::filesystem::path Directory();
 std::string AdapterHeader();
 
 // Tests: opens the cache again as Init does, with this text added to the adapter header (a
-// pretend driver update); "" is the real header.
-void ReopenForTest(const std::string& fakeDriver);
+// pretend driver update); "" is the real header. fakeCompiler: added to the compilers' versions
+// (a computer with another Windows, whose FXC differs).
+void ReopenForTest(const std::string& fakeDriver, const std::string& fakeCompiler = std::string());
+// Tests: the release's folder and the export's, instead of the settings' (empty: none); call it
+// before the device is made to start without them
+void SetShippedForTest(const std::filesystem::path& shipped, const std::filesystem::path& exportTo);
 // Tests: the size cap in bytes (default 256 MB)
 void SetSizeCapForTest(uint64_t bytes);
 // Tests: prunes the folder now (as at Init); returns the entries left

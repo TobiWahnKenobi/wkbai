@@ -15,6 +15,7 @@ Saves the map under the **Map name** as a map of your own, in wkbai's own [map f
 - The map you opened stays as it was. Saving again under the same name updates your earlier save.
 - The folder keeps what you changed by hand apart from what the map started as: your height strokes, the tiles you painted, the objects you placed, moved or removed, and the water. A map maker's tools that rebuild the map from its rules keep your hand edits.
 - A name can't contain `\ / : * ? " < > |`; the editor then says "Not a valid name".
+- If the save can't be written (a full disk, a file that can't be replaced), the editor says "Saving failed" and why, and the map you saved before is kept as it was. Parts that couldn't be written beside it (the regions you edited by hand, the latitude, the climate, the tides) are listed in orange under the buttons.
 - From then on the saved map is listed in the [Map Editor](../frontend/map-editor.md) list and in Skirmish.
 - To work on it again later: main menu, **Editors**, **Map Editor**, your map, **Edit**.
 - The original game can't read this format. To save the original's files instead, see [saving in the original format](#saving-in-the-original-format); to play your map in the original, see [Export for the original](#export-for-the-original).

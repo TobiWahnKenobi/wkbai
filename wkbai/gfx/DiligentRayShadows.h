@@ -41,6 +41,12 @@ class Terrain;
 
 // the rays' terrain: the drawn surface, this many quads along a tile's side (setTerrain)
 constexpr int RT_TERRAIN_SUB = 2;
+// the rays' terrain is a structure per block of so many quads a side (80,000 triangles), at most so
+// many of them built a frame: 3 Player Fallen City's 5 million triangles in one build, in a map's
+// first frame, hung the graphics card there (2026-12-23, not proven the cause)
+// (an RX 6900 XT, one run each: a frame with 8 blocks took 250 ms of its time, one with 4 under 50 ms,
+// so what all 64 take in one go isn't known)
+constexpr int RT_TERRAIN_BLOCK = 200, RT_TERRAIN_BLOCKS_PER_FRAME = 4;
 
 class DiligentRayShadows {
 public:
@@ -153,7 +159,10 @@ public:
 	// heights this frame; else null
 	Diligent::ITextureView* waterSunView() const { return lastHeights && waterSun ? waterSun->GetDefaultView(Diligent::TEXTURE_VIEW_SHADER_RESOURCE) : nullptr; }
 	bool waterSunReady() const { return lastHeights != nullptr; }
-	bool valid() const { return built; }
+	// (a map's first frames: not before the whole terrain is in and the still casters' structure
+	// is a frame old; the reflections' rays a frame after the shadows')
+	bool valid() const { return built && !terrainPending && settle <= 1; }
+	bool reflectionsReady() const { return valid() && settle == 0; }
 	bool usable() const { return ok; } // the mask's shader and pipeline were made
 	size_t blasCount() const { return blases.size(); }
 	size_t instanceCount() const { return lastInstanceCount; }
@@ -213,7 +222,6 @@ private:
 	Diligent::RefCntAutoPtr<Diligent::IBuffer> poseBuffer;
 	uint64_t poseOffset = 0, poseFrame = ~0ull;
 	int terrainW = -1, terrainH = -1;
-	int terrainRefits = 0; // the terrain's structure refitted since its last full build
 	std::vector<uint8_t> terrainCuts; // per tile its cut in the indices (Terrain::tileCut02; wkbai's own maps only)
 	bool terrainAdaptive = false; // the terrain's Terrain::adaptiveDiagonals (the shaders' TerrainCuts)
 	std::vector<float> terrainHeights; // the rays' terrain's sub-vertex heights (the drawn surface, setTerrain)
@@ -231,7 +239,6 @@ private:
 	// the instances of the last top-level structure built: a frame with the same ones (a still
 	// scene; a forest's trees) keeps it; any structure made or dropped since builds it again
 	std::vector<Instance> builtInstances;
-	Diligent::IBottomLevelAS* builtTerrain = nullptr;
 	bool structuresChanged = true;
 	// the still structure (setForest) and the moving one's state; each is bound for the other
 	// while that one is empty
@@ -239,7 +246,7 @@ private:
 	Diligent::RefCntAutoPtr<Diligent::IBuffer> stillInstanceBuffer, stillScratch;
 	uint32_t stillCapacity = 0, stillCount = 0, stillSlots = ~0u, stillMissing = 0, stillAge = 0;
 	size_t stillCasters = 0;
-	Diligent::IBottomLevelAS* stillTerrain = nullptr;
+	uint64_t stillTerrain = ~0ull; // the terrainStamp it was built with
 	std::vector<std::string> stillNames;
 	bool stillBuilt = false, stillPending = false, movingBuilt = false;
 	Diligent::ITopLevelAS* primary() const { return movingBuilt ? tlas.RawPtr() : stillTlas.RawPtr(); }
@@ -248,7 +255,22 @@ private:
 	Diligent::IBottomLevelAS* lastAdded = nullptr;
 	uint32_t lastAddedBase = 0;
 	// the terrain's structure (setTerrain), its positions and indices
-	Diligent::RefCntAutoPtr<Diligent::IBottomLevelAS> terrainBlas;
+	// (in blocks of RT_TERRAIN_BLOCK quads; the vertices row by row over the whole map, the indices
+	// block by block, relative to the block's first row)
+	struct TerrainBlock {
+		enum Todo { NOTHING, REFIT, BUILD };
+		Diligent::RefCntAutoPtr<Diligent::IBottomLevelAS> blas;
+		int x0 = 0, z0 = 0, x1 = 0, z1 = 0; // its quads (x1, z1 not in it)
+		uint32_t firstIndex = 0;
+		Todo todo = BUILD;
+		bool made = false; // built at least once
+		int refits = 0;    // since its last full build
+	};
+	std::vector<TerrainBlock> terrainBlocks;
+	uint32_t terrainPending = 0; // the blocks not built yet: no rays till then
+	uint64_t terrainStamp = 0;   // counts the frames that changed any of them
+	int settle = 0;              // frames to wait after the last one (valid)
+	void buildTerrainBlocks(Diligent::IDeviceContext* ctx);
 	Diligent::RefCntAutoPtr<Diligent::IBuffer> terrainVertices, terrainIndices;
 	const Terrain* terrainKey = nullptr;
 	uint64_t terrainVersion = ~0ull;

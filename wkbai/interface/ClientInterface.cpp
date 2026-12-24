@@ -5409,6 +5409,28 @@ void ClientInterface::iter()
 		delete terrainRenderer;
 		terrainRenderer = makeTerrainRenderer();
 	}
+	// Test runs: "benchmark": { ..., "levelGround": [x, z, tiles, raise, frame] } sets the ground round
+	// (x, z) flat, that much higher than it was there, in that frame of the map (as a building placed
+	// does; the picture alone: the server's ground stays)
+	if (BenchmarkEnabled() && client->terrain && terrainRenderer) {
+		static const nlohmann::json level = g_settings.value("benchmark", nlohmann::json()).value("levelGround", nlohmann::json());
+		static int at = 0;
+		if (level.is_array() && level.size() == 5 && at++ == level[4].get<int>()) {
+			Terrain& t = *client->terrain;
+			const int stride = t.width + 1, r = level[2].get<int>();
+			const int cx = (int)(level[0].get<float>() / 5.0f) + t.edge, cz = (int)(level[1].get<float>() / 5.0f) + t.edge;
+			if (cx - r >= 0 && cz - r >= 0 && cx + r <= t.width && cz + r <= t.height) {
+				const float steps = t.heightSteps(cz * stride + cx) + level[3].get<float>() / t.scale;
+				for (int z = cz - r; z <= cz + r; z++)
+					for (int x = cx - r; x <= cx + r; x++) {
+						t.setHeightSteps(z * stride + x, steps);
+						heightChanged(x, z, stride, t.height + 1);
+					}
+				terrainHeightsChanged = true;
+				printf("Benchmark: ground levelled at (%.0f, %.0f) to %.2f in frame %d (map edge %d tiles)\n", level[0].get<float>(), level[1].get<float>(), steps * t.scale, at - 1, t.edge);
+			}
+		}
+	}
 	if (terrainHeightsChanged && terrainRenderer && SDL_GetTicks() - terrainHeightsRefreshed >= 250) {
 		terrainHeightsChanged = false;
 		terrainHeightsRefreshed = SDL_GetTicks();

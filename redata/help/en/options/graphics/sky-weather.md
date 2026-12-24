@@ -34,7 +34,7 @@ How the clouds are made. Needs Cloud shadows.
 - **Original:** the original's cloud shadows, a pattern scrolling over the ground.
 - **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
 - **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather.
+- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather. Their undersides are grey by how much cloud stands above them: a thin sheet stays white to its base, a tall heap goes grey underneath and a deep rain cloud dark. In moist air the clouds grow taller, in dry air they stay flatter.
 
 **Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
@@ -46,18 +46,22 @@ With Volumetric clouds: how finely the clouds are worked out.
 
 - **Low:** at a quarter of the screen's size, the fewest steps.
 - **Medium** (the default): at half size.
+
+Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 - **High:** at full size, more steps.
 - **Ultra:** at full size, the most steps and finer light.
 
-**Cost:** the heaviest graphics setting. Against Medium, Low saves about 0.3 ms; High costs about 1.7 ms more and Ultra about 2.5 ms more when much sky is in view.
+**Cost:** the heaviest graphics setting. Against Medium, Low saves a little; High and Ultra cost several times as much as Medium when much sky is in view. No time goes on sky hidden behind the land or below the horizon. Ultra costs about a third less than in earlier versions.
 
 ## Cloud detail
 
 With Volumetric clouds: how detailed the clouds' shapes are.
 
+Every level has billows that bulge the clouds' surface in and out, with darker creases between them.
+
 - **Low:** one even density through the cloud layer.
 - **Medium** (the default): thick and thin clouds; a cloud deck with denser and thinner parts.
-- **High:** also billows that bulge the clouds' surface in and out, with darker creases between them, and storm clouds as towers under wide anvils.
+- **High:** also storm clouds as towers under wide anvils.
 - **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
 - **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
 
