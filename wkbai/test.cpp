@@ -9044,6 +9044,10 @@ void Test_LodgingAlarm()
 		printf("UNITTEST not set up (%d inside)\nUNITTEST FAILED (1)\n", victim ? inside(victim) : 0);
 		return;
 	}
+	// (the scripts' "Extinguish" is in the category "Order Build")
+	const int extinguish = gs.orders.names.getIndex("Extinguish"), build = gs.orders.names.getIndex("Build");
+	check(extinguish >= 0 && !LodgingRefusesWork(&gs.orders[extinguish]) && !LodgingRefusesWork(&gs.orders[repair]), "a fire and a repair are no work");
+	check(build >= 0 && LodgingRefusesWork(&gs.orders[build]) && LodgingRefusesWork(&gs.orders[chop]), "a new building and wood are");
 	const int asleep = inside(victim), others = lg.lodgedCount() - asleep;
 	auto [peasants, shelters] = of(victim);
 	printf("UNITTEST night: player %u, %d asleep, %zu shelters; the others %d asleep\n", victim->id, asleep, shelters.size(), others);
