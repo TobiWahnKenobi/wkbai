@@ -353,11 +353,11 @@ void AIController::update()
 	if (Server::instance->aggressiveAI && Server::instance->aiLifeline && gameObj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER
 		&& Server::instance->timeManager.currentTime >= nextLifelineCheck) {
 		nextLifelineCheck = Server::instance->timeManager.currentTime + 30.0f;
-		static const GameSet* itemsOf = nullptr;
+		static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 		static int peasantItem = -1;
-		if (itemsOf != Server::instance->gameSet.get()) {
-			itemsOf = Server::instance->gameSet.get();
-			peasantItem = itemsOf->items.names.getIndex("I Am A Peasant");
+		if (itemsOf != Server::instance->gameSet->serial) {
+			itemsOf = Server::instance->gameSet->serial;
+			peasantItem = Server::instance->gameSet->items.names.getIndex("I Am A Peasant");
 		}
 		int peasants = 0;
 		for (const auto& [type, children] : gameObj->children)
@@ -493,10 +493,10 @@ void AIController::update()
 		const float now = Server::instance->timeManager.currentTime;
 		nextAdaptScan = now + 10.0f;
 		const GameSet* gs = Server::instance->gameSet.get();
-		static const GameSet* itemsOf = nullptr;
+		static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 		static int military = -1, enemyEq = -1, palaceFinder = -1;
-		if (itemsOf != gs) {
-			itemsOf = gs;
+		if (itemsOf != gs->serial) {
+			itemsOf = gs->serial;
 			military = gs->items.names.getIndex("I'm A Military Unit");
 			enemyEq = gs->equations.names.getIndex("Candidate Is Enemy To Me");
 			palaceFinder = gs->objectFinderDefinitions.names.getIndex("Palace Building Of Player");
@@ -1380,11 +1380,11 @@ void AIController::update()
 			// wood together, up to aiSurplusBuildings more.
 			if (aggressive && fullCount > 0 && Server::instance->aiSurplusBuildings > 0 && TrainsFighters(gsreq.bpBuilding)) {
 				static int foodItem = -1, woodItem = -1;
-				static const GameSet* itemsOf = nullptr;
-				if (itemsOf != Server::instance->gameSet.get()) {
-					itemsOf = Server::instance->gameSet.get();
-					foodItem = itemsOf->items.names.getIndex("Food");
-					woodItem = itemsOf->items.names.getIndex("Wood");
+				static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
+				if (itemsOf != Server::instance->gameSet->serial) {
+					itemsOf = Server::instance->gameSet->serial;
+					foodItem = Server::instance->gameSet->items.names.getIndex("Food");
+					woodItem = Server::instance->gameSet->items.names.getIndex("Wood");
 				}
 				ServerGameObject* player = obj->getPlayer();
 				// (none below 0: a script may take an item under it, and a negative float made size_t

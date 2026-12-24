@@ -6,6 +6,8 @@
 
 #include <cstdint>
 #include <cmath>
+#include <map>
+#include <utility>
 #include <vector>
 #include <string>
 #include "util/vecmat.h"
@@ -139,6 +141,21 @@ struct Terrain
 		return heightFraction.empty() ? (float)vertices[i] : vertices[i] + heightFraction[i] * (1.0f / 256.0f);
 	}
 	void setHeightSteps(int i, float steps);
+	// The vertices the game has levelled under buildings (Server::levelTerrainUnder), with their
+	// heights as the map was read. While an AsRead is there, those are the terrain's again: the
+	// flood land, the currents and the tides are worked out from the map as it was made, so that a
+	// loaded game, whose ground is levelled from its start, has the same as the one that was saved.
+	std::map<int, float> levelledFrom;
+	struct AsRead {
+		Terrain* t;
+		std::vector<std::pair<int, float>> now;
+		explicit AsRead(Terrain* t);
+		~AsRead();
+		AsRead(const AsRead&) = delete;
+		AsRead& operator=(const AsRead&) = delete;
+	private:
+		void set(int i, float steps);
+	};
 	// For the path finding's cached blocked tiles (MovementController): setHeightSteps logs each
 	// vertex it sets; a change the log doesn't follow (the map editor's heights, the water, the
 	// textures) bumps revision, and everything is looked at again. instanceId tells terrains apart.

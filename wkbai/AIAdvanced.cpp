@@ -1045,10 +1045,10 @@ std::vector<ServerGameObject*> AIController::warPool(const Vector3& base, const 
 		}
 	}
 	{
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int myFort = -1;
-		if (of != gs) {
-			of = gs;
+		if (of != gs->serial) {
+			of = gs->serial;
 			myFort = gs->associations.names.getIndex("My Fort");
 		}
 		std::vector<ServerGameObject*> armies;

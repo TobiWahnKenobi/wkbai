@@ -137,7 +137,7 @@ namespace {
 				}
 				else {
 					// (the builders that left it: others in their place, three at most)
-					static const int build = gs->orders.names.getIndex("Build");
+					const int build = gs->orders.names.getIndex("Build");
 					planBuilders.erase(std::remove_if(planBuilders.begin(), planBuilders.end(), [&](uint32_t id) {
 						ServerGameObject* p = srv.findObject(id);
 						Order* o = p && !p->deleted ? p->orderConfig.getCurrentOrder() : nullptr;
@@ -632,7 +632,7 @@ namespace {
 			Server& srv = g.server;
 			ServerGameObject* me = g.player();
 			AIController& ai = me->aiController;
-			static const int build = srv.gameSet->orders.names.getIndex("Build");
+			const int build = srv.gameSet->orders.names.getIndex("Build");
 			if (build < 0)
 				return;
 			std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
@@ -1674,13 +1674,13 @@ void WinterWork(Government& g, std::map<uint32_t, float>& workers)
 		++it;
 	}
 	// the farmers: on the farms now (not lodged) and indoors for the winter already
-	static const GameSet* of = nullptr;
+	static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 	static int farmingCat = -1, consumptionItem = -1, supportEq = -1;
-	if (of != srv.gameSet.get()) {
-		of = srv.gameSet.get();
-		farmingCat = of->orderCategories.names.getIndex("Order Farming");
-		consumptionItem = of->items.names.getIndex("Food Consumption");
-		supportEq = of->equations.names.getIndex("Support by Total Farmers by Player");
+	if (of != srv.gameSet->serial) {
+		of = srv.gameSet->serial;
+		farmingCat = srv.gameSet->orderCategories.names.getIndex("Order Farming");
+		consumptionItem = srv.gameSet->items.names.getIndex("Food Consumption");
+		supportEq = srv.gameSet->equations.names.getIndex("Support by Total Farmers by Player");
 	}
 	if (farmingCat < 0 || consumptionItem < 0 || supportEq < 0)
 		return;

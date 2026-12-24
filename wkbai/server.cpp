@@ -302,6 +302,9 @@ void Server::loadSaveGame(const char * filename)
 		if (ServerGameObject* associated = findObject(std::get<2>(t)))
 			std::get<0>(t)->associateObject(std::get<1>(t), associated);
 	postAssociations.clear();
+	// the environment's ice, holes, tide and currents on the terrain, as when it was saved, before
+	// anything walks or looks for its way
+	environment.restoreOnTerrain(*this);
 	// the associators' order as saved (wkbai's save file), else as loaded
 	if (!parts.associators.empty())
 		associatorsLoadText(parts.associators);
@@ -446,6 +449,8 @@ void Server::loadSaveGame(const char * filename)
 	}
 	// the AI's chases and give-ups as saved (Order.cpp; none in a save from before them)
 	ChaseLoadText(parts.timing);
+	// the group fields the next second's searches walk down (none in a save from before them)
+	MovementController::groupFieldsLoadText(parts.timing);
 	// the indexed items (the "indexed" section, ServerSave.cpp): "<object> <index> <value> <item name>"
 	for (size_t at = 0; at < parts.indexed.size();) {
 		size_t end = parts.indexed.find('\n', at);
@@ -881,6 +886,7 @@ void Server::levelTerrainUnder(ServerGameObject* building)
 	for (int i : list) {
 		lowBefore = std::min(lowBefore, terrain->heightSteps(i) * terrain->scale);
 		highBefore = std::max(highBefore, terrain->heightSteps(i) * terrain->scale);
+		terrain->levelledFrom.try_emplace(i, terrain->heightSteps(i));
 		terrain->setHeightSteps(i, target);
 	}
 	levelledVertices.insert(list.begin(), list.end());
@@ -1332,7 +1338,8 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 			end = text.size();
 		const std::string line = text.substr(start, end - start);
 		start = end + 1;
-		const size_t eq = line.find('=');
+		// (a campaign flag's name can hold a '='; its value, a number, can't)
+		const size_t eq = line.rfind("campaignFlag.", 0) == 0 ? line.rfind('=') : line.find('=');
 		if (eq == std::string::npos)
 			continue;
 		const std::string name = line.substr(0, eq);
@@ -1817,13 +1824,13 @@ void Server::deleteObject(ServerGameObject * obj)
 	// a building removed with no hit points left was destroyed (upgrades and finished foundations
 	// are removed with theirs): counted for its player, for the AI tests
 	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && gameSet) {
-		static const GameSet* itemsOf = nullptr;
+		static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 		static int hp = -1, hpCap = -1, isFoundation = -1;
-		if (itemsOf != gameSet.get()) {
-			itemsOf = gameSet.get();
-			hp = itemsOf->items.names.getIndex("Hit Points");
-			hpCap = itemsOf->items.names.getIndex("Hit Point Capacity");
-			isFoundation = itemsOf->items.names.getIndex("Is a Foundation");
+		if (itemsOf != gameSet->serial) {
+			itemsOf = gameSet->serial;
+			hp = gameSet->items.names.getIndex("Hit Points");
+			hpCap = gameSet->items.names.getIndex("Hit Point Capacity");
+			isFoundation = gameSet->items.names.getIndex("Is a Foundation");
 		}
 		if (hp >= 0 && obj->getItem(hp) <= 0.0f && !(isFoundation >= 0 && obj->getItem(isFoundation) > 0.0f))
 			if (ServerGameObject* player = obj->getPlayer()) {
@@ -2475,12 +2482,12 @@ void ServerGameObject::setItem(int index, float value)
 	// "Invulnerable": no hit points or structural integrity lost while it isn't 0 (WKB.exe 0x554c00;
 	// Valhalla's palaces)
 	if (g_simulating > 0 && value < getItem(index) && Server::instance->gameSet) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int invulnerable = -1, integrity = -1;
-		if (of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
-			invulnerable = of->items.names.getIndex("Invulnerable");
-			integrity = of->items.names.getIndex("Structural Integrity");
+		if (of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
+			invulnerable = Server::instance->gameSet->items.names.getIndex("Invulnerable");
+			integrity = Server::instance->gameSet->items.names.getIndex("Structural Integrity");
 		}
 		if (invulnerable >= 0 && (index == Tags::PDITEM_HIT_POINTS || index == integrity) && getItem(invulnerable) != 0.0f)
 			return;
@@ -2847,12 +2854,12 @@ void ServerGameObject::associateObject(int category, ServerGameObject * associat
 	// the AI tests: a missile's firer is registered after its target (Mechanics\fort attack.cpp,
 	// Fire Arrow.cpp): a building's shot counts for its player against the target's
 	if (Server::instance && associated->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && blueprint->bpClass == Tags::GAMEOBJCLASS_MISSILE) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int firer = -1, arrowTarget = -1;
-		if (of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
-			firer = of->associations.names.getIndex("My Firer");
-			arrowTarget = of->associations.names.getIndex("Arrow Target");
+		if (of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
+			firer = Server::instance->gameSet->associations.names.getIndex("My Firer");
+			arrowTarget = Server::instance->gameSet->associations.names.getIndex("Arrow Target");
 		}
 		if (category == firer && arrowTarget >= 0 && associates.count(arrowTarget))
 			for (const SrvGORef& t : associates.at(arrowTarget))
@@ -3504,11 +3511,11 @@ void ServerGameObject::lookForSightRangeEvents()
 // character gets "On Idle" again, so its idle reaction looks again.
 void ServerGameObject::wakeAggressiveIdle()
 {
-	static const GameSet* itemsOf = nullptr;
+	static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 	static int aggressive = -1, enemy = -1;
 	const GameSet* gs = Server::instance->gameSet.get();
-	if (itemsOf != gs) {
-		itemsOf = gs;
+	if (itemsOf != gs->serial) {
+		itemsOf = gs->serial;
 		aggressive = gs->items.names.getIndex("Become Aggressive");
 		enemy = gs->diplomaticStatuses.names.getIndex("Enemy");
 	}
@@ -3540,10 +3547,10 @@ void ServerGameObject::wakeAggressiveIdle()
 		cmd = gs->commands.getPointer(gs->commands.names.getIndex("Attack"));
 	if (!cmd)
 		return;
-	static const GameSet* sightOf = nullptr;
+	static uint64_t sightOf = 0; // (the serial: another game set can be made at the same address)
 	static int sightItem = -1;
-	if (sightOf != gs) {
-		sightOf = gs;
+	if (sightOf != gs->serial) {
+		sightOf = gs->serial;
 		sightItem = gs->items.names.getIndex("Actual Sight Range");
 	}
 	const float radius = std::clamp(sightItem >= 0 ? getItem(sightItem) * 5.0f : 20.0f, 10.0f, 30.0f);
@@ -3632,15 +3639,15 @@ float ServerGameObject::baseSpeed()
 	// Speed Equation" scales by the formation's "Subordinate Footman Movement Scale Factor")
 	if (equation != -1 && blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && parent
 		&& parent->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static std::map<int, int> formationEquation;
-		if (of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
+		if (of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
 			formationEquation.clear();
 		}
 		auto it = formationEquation.find(equation);
 		if (it == formationEquation.end())
-			it = formationEquation.emplace(equation, of->equations.names.getIndex("Formation " + of->equations.getString(equation))).first;
+			it = formationEquation.emplace(equation, Server::instance->gameSet->equations.names.getIndex("Formation " + Server::instance->gameSet->equations.getString(equation))).first;
 		if (it->second != -1)
 			equation = it->second;
 	}
@@ -5168,10 +5175,10 @@ void Server::simulate()
 			return;
 		// moving without an order too: formation members walking to their places
 		// (and a character set to attack at will: its look for enemies once a second, wakeAggressiveIdle)
-		static const GameSet* aggressiveOf = nullptr;
+		static uint64_t aggressiveOf = 0; // (the serial: another game set can be made at the same address)
 		static int aggressiveItem = -1;
-		if (aggressiveOf != gameSet.get()) {
-			aggressiveOf = gameSet.get();
+		if (aggressiveOf != gameSet->serial) {
+			aggressiveOf = gameSet->serial;
 			aggressiveItem = gameSet->items.names.getIndex("Become Aggressive");
 		}
 		if (!obj->orderConfig.orders.empty() || obj->blueprint->receiveSightRangeEvents || obj->blueprint->removeWhenNotReferenced
@@ -5231,12 +5238,12 @@ void Server::simulate()
 	// before, a game saved with them: three Formation Armies of the AI play test's PERFORMANCE3
 	// save stood in their attack on a hilltop scout, their formations in "Wait", for good)
 	if (getLevel() && (int)timeManager.currentTime != (int)timeManager.previousTime) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int victims = -1, original = -1;
-		if (of != gameSet.get()) {
-			of = gameSet.get();
-			victims = of->associations.names.getIndex("Victims");
-			original = of->associations.names.getIndex("Original Victim");
+		if (of != gameSet->serial) {
+			of = gameSet->serial;
+			victims = gameSet->associations.names.getIndex("Victims");
+			original = gameSet->associations.names.getIndex("Original Victim");
 		}
 		extern bool ArmyCannotReach(ServerGameObject* army, ServerGameObject* target);
 		for (const auto& [id, co] : idmap) {
