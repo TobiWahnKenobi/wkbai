@@ -17,17 +17,19 @@ wkbai is a new engine for *Warrior Kings: Battles*. It brings no game of its own
 
 ## What's in the package
 
-wkbai comes as a zip file. Unpack it into a folder of its own, for example on your desktop or in your documents. It holds:
+wkbai comes with an installer. It asks where your game is and suggests the Steam copy if it finds one. It installs wkbai for your Windows user only, without administrator rights, normally into `%LOCALAPPDATA%\Programs\wkbai`; it refuses the game's own folder. The Start menu then has **wkbai** and **wkbai help** (these pages in your web browser).
+
+wkbai's folder holds:
 
 - `wkbai.exe`, the program, and the DLL files it needs;
 - the `redata` folder: the menus, the interface scripts, the Lua AIs and this help;
 - `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.md`, the `licenses` folder and `SOURCE.txt`: the licences and where the source code is ([about wkbai](about.md)).
 
-There is no installer: wkbai runs from the folder you unpacked it to. Keep all these files together.
+If you got wkbai as a zip file instead, unpack it into a folder of its own that you can write to, for example in your documents, and start it from there. Either way, keep all these files together.
 
 ## The first start
 
-Start `wkbai.exe`. On the first start wkbai:
+Start **wkbai** from the Start menu, or `wkbai.exe` in its folder. On the first start wkbai:
 
 1. **Looks for the game.** If the folder named in its settings has no `data.bcp`, it looks for the Steam installation of *Warrior Kings: Battles*, in Steam's own folder and in every Steam library folder. When it finds it, it remembers that folder.
 2. **Finds out which game it is.** A folder with the *Battles* program or its `WKB_Plus.bcp` counts as *Warrior Kings: Battles*.
@@ -56,6 +58,6 @@ You can also copy `data.bcp` (with the rest of the game's folder) into wkbai's o
 
 ## Updating wkbai
 
-Unpack the new version into its folder, over the old one or into a new folder. Your saves, replays, campaigns and armies stay in your own folder and are found by every version. Copy `wkconfig.json` across if you unpack into a new folder and want to keep your settings.
+Run the new version's installer and keep the folder it suggests: your settings and the game's folder stay as they are. With a zip file, unpack the new version over the old one or into a new folder. Your saves, replays, campaigns and armies stay in your own folder and are found by every version. Copy `wkconfig.json` across if you unpack into a new folder and want to keep your settings.
 
 > wkbai: the original game comes with a launcher, "Game Starter.exe". wkbai doesn't need it: its main menu has all the options and the [mod manager](ui/frontend/mods.md).
