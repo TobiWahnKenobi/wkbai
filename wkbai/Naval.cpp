@@ -2274,14 +2274,17 @@ namespace Naval {
 		return Srv()->terrain ? RegionNear(cls, place) : -1;
 	}
 
+	// (by player id; the "LAND" lines of a save: a loaded game looks again when the saved one does)
+	struct PeasantLand { uint64_t game = 0; float at = -1.0f; int cls = -1; std::vector<int> regions; };
+	static std::map<uint32_t, PeasantLand> s_peasantLand;
+	static const int CLS_LOADED = -2; // (a movement class's number is the running game's own)
+
 	const std::vector<int>& PeasantRegions(ServerGameObject* player, int* cls)
 	{
-		struct Cache { uint64_t game = 0; float at = -1.0f; int cls = -1; std::vector<int> regions; };
-		static std::map<uint32_t, Cache> caches;
 		static const std::vector<int> none;
 		if (!player || !Srv()->terrain)
 			return none;
-		Cache& c = caches[player->id];
+		PeasantLand& c = s_peasantLand[player->id];
 		const uint64_t game = Srv()->gameSet->serial;
 		if (c.game != game || Now() < c.at || Now() - c.at >= 1.0f) {
 			c.game = game;
@@ -2297,6 +2300,8 @@ namespace Naval {
 			std::sort(c.regions.begin(), c.regions.end());
 			c.regions.erase(std::unique(c.regions.begin(), c.regions.end()), c.regions.end());
 		}
+		if (c.cls == CLS_LOADED)
+			HomeLandRegion(player, &c.cls);
 		if (cls)
 			*cls = c.cls;
 		return c.regions;
@@ -2453,6 +2458,11 @@ namespace Naval {
 	std::string SaveText()
 	{
 		Out o;
+		for (const auto& [id, c] : s_peasantLand)
+			if (Srv()->gameSet && c.game == Srv()->gameSet->serial && Now() >= c.at && Now() - c.at < 1.0f) {
+				o.tag("LAND"); o.u(id); o.f(c.at);
+				o.ids(std::vector<uint32_t>(c.regions.begin(), c.regions.end())); o.end();
+			}
 		for (ServerGameObject* p : Players()) {
 			const State& st = p->aiController.naval;
 			if (!Worth(st))
@@ -2495,6 +2505,7 @@ namespace Naval {
 	{
 		Server* srv = Srv();
 		ServerGameObject* p = nullptr;
+		s_peasantLand.clear();
 		std::istringstream lines(text);
 		std::string line;
 		while (std::getline(lines, line)) {
@@ -2503,6 +2514,15 @@ namespace Naval {
 			In in(line);
 			std::string tag;
 			in.is >> tag;
+			if (tag == "LAND" && srv->gameSet) {
+				PeasantLand& c = s_peasantLand[in.u()];
+				c.game = srv->gameSet->serial;
+				c.at = in.f();
+				c.cls = CLS_LOADED;
+				for (const uint32_t r : in.ids())
+					c.regions.push_back((int)r);
+				continue;
+			}
 			if (tag == "PLAYER") {
 				p = srv->findObject(in.u());
 				if (p && p->blueprint->bpClass != Tags::GAMEOBJCLASS_PLAYER)

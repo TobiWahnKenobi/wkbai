@@ -77,6 +77,6 @@ The game runs on the host, but every computer loads the game set and the map its
 
 - **Logic mods** (game set scripts, maps, levels and saves) must be the same as the host's.
 - **Looks-only mods** (models, textures, sounds, interface scripts) are free: each player may use their own.
-- **The host's choice** (lobby settings): the same logic as the host (default), the host sends its logic mods to guests for this game, no mods at all, or only the host's mods. A guest who doesn't fit is told why.
+- **The host's choice** (lobby settings): the same logic as the host (default), the host sends its logic mods to guests for this game, no mods at all, or only the host's mods. A guest who doesn't fit is told why. When the host sends its mods, a guest whose computer can't write one of them (a full disk, say) is not let in with half of them: the lobby's refusal says "The host's mods can't be used" and which file. The mods left over from an earlier game are cleared first.
 
 ![The Mods screen with two mods enabled](shot:mech-mods-screen)

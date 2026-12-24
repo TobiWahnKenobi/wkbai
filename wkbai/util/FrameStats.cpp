@@ -244,6 +244,7 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	report["enhancedGraphics"] = g_settings.value("enhancedGraphics", false);
 	report["diligentBackend"] = g_settings.value("diligentBackend", "d3d12");
 	report["vsync"] = g_settings.value("vsync", true);
+	report["fpsLimit"] = g_settings.value("fpsLimit", 0);
 	report["windowWidth"] = g_windowWidth;
 	report["windowHeight"] = g_windowHeight;
 	report["warmupFrames"] = warmup;
@@ -256,7 +257,7 @@ void BenchmarkFrameEnd(bool worldLoaded)
 	{
 		// the shaders of the start and the map load: from the cache or compiled, and the time
 		const ShaderCache::Stats sc = ShaderCache::GetStats();
-		report["shaderCache"] = { { "requests", sc.requests }, { "loaded", sc.loaded }, { "compiled", sc.compiled },
+		report["shaderCache"] = { { "requests", sc.requests }, { "loaded", sc.loaded }, { "shipped", sc.shipped }, { "compiled", sc.compiled },
 			{ "corrupt", sc.corrupt }, { "failed", sc.failed }, { "compileMs", sc.compileMs }, { "loadMs", sc.loadMs },
 			{ "pipelines", sc.pipelines }, { "pipelineMs", sc.pipelineMs }, { "rebuilt", sc.rebuilt }, { "reason", sc.reason } };
 	}

@@ -16,7 +16,7 @@ Archives (`.bcp`) beside `data.bcp` and the game's `data` folder are read as mod
 
 ## wkbai's folder
 
-The folder you unpacked wkbai into (strictly, the folder wkbai is started from):
+The folder wkbai is installed in, normally `%LOCALAPPDATA%\Programs\wkbai`, or the folder you unpacked it into (strictly, the folder wkbai is started from):
 
 - **`wkconfig.json`:** all your settings, the keys too ([settings without a menu](options/config-file.md)).
 - **`mods`:** your mod folders, each with its `mod.json`. The setting `modsPath` can point to another folder.

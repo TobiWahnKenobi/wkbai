@@ -2847,15 +2847,12 @@ float NearTexFade(float3 world)
 #ifndef TINT_WATER // (tests: WKB_WATER_TINT)
 #define TINT_WATER(c, f) (c)
 #endif
-float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
+// The plain water (Original, Very low and Low) before the ice: its colour and alpha at each of its
+// levels. The ice is laid over it once, in PS_Lake: written out at each of these returns, the ice's
+// code was compiled three times, and FXC took 296 s for this shader alone at a new player's first
+// start (67 s with the one call).
+float4 PlainWaterSeen(LAKE_OUTPUT input)
 {
-	// from Low up, the depth from the terrain's smooth surface (not bent at the triangles' edges)
-	if (WaterSkyUp.w != 0 || input.Flood > 0.5)
-		input.Depth = max(input.World.y - SmoothHeight(input.World.xz), 0);
-	if ((WeatherParams.z < 0 || input.Flood > 0.5) && input.World.y < SmoothHeight(input.World.xz))
-		discard;
-	if (WaterParams.x == 0)
-		return TINT_WATER(float4(GradeColour(lerp(LakeColour.rgb, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.Flood);
 	float2 uv = input.World.xz * WaterParams.y;
 	if (WaterParams.x > 1.5) {
 		// the Original level (RE repository, docs/re/water.md; Two_textures_per_pass_water_surface,
@@ -2879,7 +2876,7 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 		float deep = saturate(saturate(input.Depth / 6) * 0.9 + drift * 1.5);
 		otex = lerp(omean, LakeColour.rgb, deep) * grain;
 		float olight = 2.0 * max(SunDirection.y, 1.0 / 3.0) * CloudLight(input.World);
-		return TINT_WATER(IceOver(float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.World, MapIceShare(input.World), min(MapCoast(input.World), input.Depth * 0.5), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
+		return float4(GradeColour(lerp(otex * olight, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World));
 	}
 	float3 tex = 0.5 * (inpTexture.Sample(cloudSampler, uv + WaterLayers.xy).rgb + inpTexture.Sample(cloudSampler, uv + WaterLayers.zw).rgb);
 	float2 ruv = input.World.xz * WaterParams.z;
@@ -2974,8 +2971,20 @@ float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
 	}
 	float3 hazeGlint = GlintThroughFog(lerp(glintC, sFarGlint, toFar), input.Fog);
 	if (WaterSkyUp.w != 0)
-		return TINT_WATER(IceOver(WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), min(MapCoast(input.World), input.Depth * 0.5), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
-	return TINT_WATER(IceOver(float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha), input.World, MapIceShare(input.World), min(MapCoast(input.World), input.Depth * 0.5), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
+		return WithRefraction(input.Pos, n, input.Depth, GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha);
+	return float4(GradeColour(lerp(c, FogTint(input.World), input.Fog) + hazeGlint), alpha);
+}
+
+float4 PS_Lake(LAKE_OUTPUT input) : SV_Target
+{
+	// from Low up, the depth from the terrain's smooth surface (not bent at the triangles' edges)
+	if (WaterSkyUp.w != 0 || input.Flood > 0.5)
+		input.Depth = max(input.World.y - SmoothHeight(input.World.xz), 0);
+	if ((WeatherParams.z < 0 || input.Flood > 0.5) && input.World.y < SmoothHeight(input.World.xz))
+		discard;
+	if (WaterParams.x == 0)
+		return TINT_WATER(float4(GradeColour(lerp(LakeColour.rgb, FogTint(input.World), input.Fog)), PlainWaterAlpha(input.Flood, input.Depth, input.World)), input.Flood);
+	return TINT_WATER(IceOver(PlainWaterSeen(input), input.World, MapIceShare(input.World), min(MapCoast(input.World), input.Depth * 0.5), input.Pos, FloodShore(input.Flood, input.Depth, input.World) * IceEdge(input.Depth)), input.Flood);
 }
 
 // The rivers' ripples at (s, d): s the distance to the mouth along the channel, d the distance
@@ -10862,7 +10871,7 @@ void DiligentEnhancedTerrainRenderer::render()
 	waterMode[2] = (skyBox ? 1.0f : 0.0f) + (_impl->field.on ? 2.0f : 0.0f);
 	// the ray-traced reflections: over the frame copied before the water, with the frame's
 	// ray-tracing scene (built by the scene renderer, drawn before the terrain)
-	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->valid()
+	_impl->rtReflections = reflections && shadows.rayReflectionsOn && shadows.rayShadows && shadows.rayShadows->reflectionsReady()
 		&& shadows.rayShadows->reflectionsUsable() && dgfx->CurrentDepthTarget();
 	// (2: with the water surface's own sun, made in the same pass: rtWaterSunTexture)
 	waterMode[3] = _impl->rtReflections ? (shadows.rayShadows->waterSunReady() ? 2.0f : 1.0f) : 0.0f;

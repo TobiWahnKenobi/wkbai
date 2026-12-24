@@ -5,11 +5,14 @@ players point wkbai at their own copy of Warrior Kings: Battles (found by itself
 install, else "gamePath" in wkconfig.json). No matchmaking plugins either (plugins/eos/CMakeLists.txt
 says why). The AMD FSR 4 upscaler plugin (plugins/fsr4/wkbai_fsr4.dll, wkbai's own MIT code) goes in,
 but never an AMD DLL: players add AMD's signed DLLs themselves (plugins/fsr4/README.md). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
+packaging/make_installer.py builds the Windows installer from the same files (collect()).
 
 Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo]
 """
 import datetime
+import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -34,6 +37,19 @@ DILIGENT_LICENSES = (
     ('ThirdParty/GPUOpenShaderUtils/License.txt', 'GPUOpenShaderUtils.txt'),
 )
 
+# Microsoft's DirectX Shader Compiler, which the ray-traced shaders need (FindDxCompiler looks
+# beside the exe, then in a Windows SDK, which players don't have): the unmodified DLL of
+# https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2602
+# (dxc_2026_02_20.zip, bin/x64/dxcompiler.dll). Not in git: copied beside the built exe by hand.
+DXC_VERSION = '1.9.2602.17'
+DXC_SHA256 = 'b86a738ece4c05dbe2d9bbb29668a2ccb28a0740773c9b027cdc61e8d07b4d75'
+# never packaged: dxil.dll is under a closed licence that does not fit the GPL (and not needed)
+DXC_FORBIDDEN = ('dxil.dll', 'dxc.exe', 'dxv.exe')
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
 
 def cmake_cache(build_root):
     cache = {}
@@ -53,6 +69,8 @@ def license_files(build_root):
         (ROOT / 'wkbai' / 'FidelityFX' / 'LICENSE.txt', 'AMD-FidelityFX.txt'),
         (ROOT / 'plugins' / 'fsr4' / 'LICENSE.txt', 'wkbai-fsr4-plugin.txt'),
     ]
+    # (texts of components that aren't built here: the DirectX Shader Compiler's)
+    out += [(path, path.name) for path in sorted((ROOT / 'packaging' / 'licenses').glob('*.txt'))]
     cache = cmake_cache(build_root)
     deps = build_root / '_deps'
     diligent = Path(cache.get('DiligentCore_SOURCE_DIR') or cache.get('diligentcore_SOURCE_DIR') or deps / 'diligentcore-src')
@@ -68,8 +86,21 @@ def license_files(build_root):
     return out
 
 
-def main():
-    build = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build' / 'wkbai' / 'RelWithDebInfo'
+def build_manual(out):
+    """The help pages (redata/help/en) as web pages in `out`/en, without screenshots (they show
+    game art); their own drawings go to `out`/img."""
+    if out.exists():
+        shutil.rmtree(out)
+    r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'help' / 'build_html.py'), '--no-shots', '--out', str(out / 'en')],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode or not (out / 'en' / 'index.html').exists():
+        sys.exit(f'the HTML manual (tools/help/build_html.py) failed:\n{r.stdout}{r.stderr}')
+
+
+def collect(build, tag=None):
+    """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
+    source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
+    whose source tree SOURCE.txt links first."""
     exe = build / 'wkbai.exe'
     if not exe.exists():
         sys.exit(f'{exe} not found: build wkbai first')
@@ -80,11 +111,14 @@ def main():
     full_commit = git('rev-parse', 'HEAD') or 'unknown'
     dirty = bool(git('status', '--porcelain', '--untracked-files=no'))
     name = f'wkbai-{datetime.date.today():%Y%m%d}-{commit}'
-    dist = ROOT / 'dist'
-    dist.mkdir(exist_ok=True)
 
     files = [(exe, 'wkbai.exe')]
     files += [(dll, dll.name) for dll in sorted(build.glob('*.dll'))]
+    dxc = build / 'dxcompiler.dll'
+    if not dxc.exists():
+        sys.exit(f'{dxc} not found: copy bin/x64/dxcompiler.dll of the DirectX Shader Compiler {DXC_VERSION} there')
+    if sha256(dxc) != DXC_SHA256:
+        sys.exit(f'{dxc} is not Microsoft\'s dxcompiler.dll {DXC_VERSION} (SHA-256 {DXC_SHA256})')
     # the spectator relay (relay/), built beside the game: build/relay/<config>/wkbai-relay.exe
     relay = build_root / 'relay' / build.name / 'wkbai-relay.exe'
     if relay.exists():
@@ -94,10 +128,25 @@ def main():
     if fsr4.exists():
         files.append((fsr4, 'plugins/fsr4/wkbai_fsr4.dll'))
         files.append((ROOT / 'plugins' / 'fsr4' / 'README.md', 'plugins/fsr4/README.md'))
+    # the compiled shaders of this very exe (filled by tools/ship_shaders.py, which writes the exe's
+    # SHA-256 to built-from.txt once its checks passed), which spare a new player's first start
+    # minutes of compiling; without them the game compiles its own
+    shaders = sorted((build / 'shaders').glob('*.wks'))
+    stamp = build / 'shaders' / 'built-from.txt'
+    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8').strip() != sha256(exe)):
+        print(f'warning: {build / "shaders"} is unchecked or from another wkbai.exe: left out')
+        shaders = []
+    files += [(path, 'shaders/' + path.name) for path in shaders]
+    if not shaders:
+        print(f'warning: no compiled shaders in {build / "shaders"}: the first start will compile for minutes')
     assert not any(arc.lower().rsplit('/', 1)[-1].startswith('amd_') for _, arc in files), 'an AMD DLL in the package'
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
+    # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
+    manual = build / 'manual-html'
+    build_manual(manual)
+    files += [(path, 'manual/' + path.relative_to(manual).as_posix()) for path in sorted(manual.rglob('*')) if path.is_file()]
     for doc in ('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md'):
         files.append((ROOT / doc, doc))
     # the map-authoring kit, so any AI agent can make maps with the release: the MCP server, the live
@@ -115,10 +164,16 @@ def main():
             files.append((path, 'authoring/' + path.relative_to(agent).as_posix()))
     files += [(src, 'licenses/' + arc) for src, arc in license_files(build_root)]
 
+    forbidden = [arc for _, arc in files if arc.lower().rsplit('/', 1)[-1] in DXC_FORBIDDEN]
+    if forbidden:
+        sys.exit(f'not allowed in a release (closed licence): {", ".join(forbidden)}: remove it from the build folder')
+
+    where = f'  {REPO_URL}/tree/{tag}\n(the tag {tag}, which is commit {full_commit}),\n' if tag else ''
     source = (
         f'wkbai is free software under the GNU General Public License, version 3 (LICENSE).\n\n'
         f'This build was made from commit {full_commit}{" (with local changes)" if dirty else ""}.\n'
         f'Its source code (the Corresponding Source) is at no charge at\n'
+        f'{where}'
         f'  {REPO_URL}/tree/{full_commit}\n'
         f'and as an archive at\n'
         f'  {REPO_URL}/archive/{full_commit}.zip\n\n'
@@ -127,15 +182,25 @@ def main():
     )
     if dirty:
         print('warning: the working tree has uncommitted changes; commit and push before releasing')
+    return {'name': name, 'files': files, 'source': source, 'dirty': dirty, 'pdb': build / 'wkbai.pdb',
+            'shaders': len(shaders)}
+
+
+def main():
+    build = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build' / 'wkbai' / 'RelWithDebInfo'
+    release = collect(build)
+    name, files = release['name'], release['files']
+    dist = ROOT / 'dist'
+    dist.mkdir(exist_ok=True)
 
     out = dist / f'{name}.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for src, arc in files:
             z.write(src, f'{name}/{arc}')
-        z.writestr(f'{name}/SOURCE.txt', source)
+        z.writestr(f'{name}/SOURCE.txt', release['source'])
     print(f'{out}: {len(files) + 1} files, {out.stat().st_size / 1e6:.1f} MB')
 
-    pdb = build / 'wkbai.pdb'
+    pdb = release['pdb']
     if pdb.exists():
         sym = dist / f'{name}-symbols.zip'
         with zipfile.ZipFile(sym, 'w', zipfile.ZIP_DEFLATED) as z:

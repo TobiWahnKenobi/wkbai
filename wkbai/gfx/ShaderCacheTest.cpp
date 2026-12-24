@@ -69,6 +69,7 @@ void Test_ShaderCache()
 	// the cold start: no cache folder
 	std::error_code ec;
 	std::filesystem::remove_all(g_userPath / "shadercache", ec);
+	ShaderCache::SetShippedForTest({}, {}); // (a release's shaders beside the exe would leave nothing to compile)
 	ShaderCache::SetRecording(true);
 	const auto coldStart = std::chrono::steady_clock::now();
 	InitWindow();
@@ -204,6 +205,52 @@ void Test_ShaderCache()
 		ShaderCache::ResetStats();
 		ShaderCache::Replay();
 		check(ShaderCache::GetStats().compiled == stored - left, "the pruned ones are compiled again when wanted");
+	}
+
+	// a release's own shaders: written by an export, then an empty user cache compiles nothing;
+	// a shader that differs from the release's, or a damaged one, is compiled
+	if (device->GetDeviceInfo().Type == RENDER_DEVICE_TYPE_D3D12) {
+		const std::filesystem::path shipped = g_userPath / "shadercache-shipped-test";
+		std::filesystem::remove_all(shipped, ec);
+		ShaderCache::SetShippedForTest({}, shipped);
+		ShaderCache::Replay();
+		auto files = [&] {
+			std::vector<std::filesystem::path> v;
+			for (auto it = std::filesystem::directory_iterator(shipped, ec); !ec && it != std::filesystem::directory_iterator(); it.increment(ec))
+				v.push_back(it->path());
+			std::sort(v.begin(), v.end());
+			return v;
+		};
+		const auto exported = files();
+		check(!exported.empty(), "the export wrote " + std::to_string(exported.size()) + " shaders");
+		ShaderCache::SetShippedForTest(shipped, {});
+		// (another driver and another Windows' FXC; the user cache is emptied)
+		ShaderCache::ReopenForTest("driver 1.0.0.0 (another player's computer)\n", " (another player's compilers)");
+		ShaderCache::ResetStats();
+		made = ShaderCache::Replay();
+		const ShaderCache::Stats first = ShaderCache::GetStats();
+		stats("another computer's first start with the release's shaders", first);
+		// (a shader that fails to compile isn't shipped: tried once, then remembered as failing)
+		check(first.compiled <= cold.failed && first.shipped > 0 && made == requests - cold.failed, "it compiles nothing: " + std::to_string(first.shipped) + " from the release, "
+			+ std::to_string(first.compiled) + " compiled, " + std::to_string(cold.failed) + " failing on any computer");
+		check(files() == exported, "the release's folder is left as it was");
+		ShaderCache::ResetStats();
+		ShaderCache::Replay(touched);
+		check(ShaderCache::GetStats().compiled == 1, "a shader edited since the release is compiled, not taken from it");
+		// the same compilers' own cache is used first, and another compiler's never
+		ShaderCache::ReopenForTest("driver 1.0.0.0 (another player's computer)\n", " (yet another compiler)");
+		ShaderCache::ResetStats();
+		ShaderCache::Replay();
+		check(ShaderCache::GetStats().compiled <= cold.failed && ShaderCache::GetStats().shipped > 0, "a Windows update (another compiler) compiles nothing either");
+		for (const auto& p : exported)
+			std::filesystem::resize_file(p, std::filesystem::file_size(p, ec) / 2, ec);
+		ShaderCache::ReopenForTest("driver 2.0.0.0 (another player's computer)\n", " (another player's compilers)");
+		ShaderCache::ResetStats();
+		made = ShaderCache::Replay();
+		check(ShaderCache::GetStats().shipped == 0 && made == requests - cold.failed, "damaged shaders of the release's are compiled instead");
+		ShaderCache::SetShippedForTest({}, {});
+		ShaderCache::ReopenForTest("");
+		std::filesystem::remove_all(shipped, ec);
 	}
 
 	printf("Shader cache: the start's shaders took %.0f ms to compile (cold, after a driver update: %.0f ms) and %.0f ms from the cache (warm): %.0f ms saved (the whole cold start: %.0f ms)\n",

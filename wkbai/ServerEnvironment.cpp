@@ -149,21 +149,36 @@ float ServerEnvironment::fuelAt(Server& server, const Vector3& pos)
 			|| ContainsCI(g, "stone") || ContainsCI(g, "cliff") || ContainsCI(g, "water") || ContainsCI(g, "cobble") || ContainsCI(g, "path"))
 			fuel = 0.05f;
 	}
+	int greenTrees = 0, burntTrees = 0;
 	if (server.tiles)
 		for (int dz = -1; dz <= 1; dz++)
 			for (int dx = -1; dx <= 1; dx++) {
 				if (tx + dx < 0 || tz + dz < 0 || tx + dx >= w || tz + dz >= h)
 					continue;
 				for (const auto& ref : server.tiles[(tz + dz) * w + tx + dx].objList)
-					if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && ContainsCI(o->blueprint->name, "tree"))
-						fuel += 0.25f;
+					if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && ContainsCI(o->blueprint->name, "tree")) {
+						if (charred.count(o->id))
+							burntTrees++;
+						else {
+							fuel += 0.25f;
+							greenTrees++;
+						}
+					}
 			}
+	// a burnt wood has nothing left to burn: it stops the next fire (igniteAt's least is 0.3)
+	if (burntTrees >= 2 && burntTrees > greenTrees)
+		return std::min(fuel, 0.2f);
 	return std::min(fuel, 2.0f);
 }
 
+// how long the trees a patch lit burn on: the clients' flames shrink from 60 s, out at 90 s
+static constexpr float TREE_FIRE_SECONDS = 80.0f;
+// and until when they set the trees near them alight
+static constexpr float TREE_SPREAD_SECONDS = 60.0f;
+
 bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, int gen)
 {
-	if (fires.size() >= 60)
+	if (fires.size() >= MAX_FIRE_PATCHES)
 		return false;
 	const auto [tw, th] = server.terrain->getNumPlayableTiles();
 	const int tile = (int)(at.z / 5.0f) * tw + (int)(at.x / 5.0f);
@@ -183,7 +198,8 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 	f.life = life * (1.0f + 0.6f * std::clamp(fuel - 1.0f, 0.0f, 1.0f));
 	f.gen = gen;
 	burnt.insert(tile);
-	charTrees(server, f.pos);
+	if (charTrees(server, f.pos) > 0)
+		f.trees = TREE_FIRE_SECONDS;
 	static const GameObjBlueprint* burning = nullptr;
 	static uint64_t of = 0; // (the game set's serial: a pointer, its address could be the last one's)
 	if (of != server.gameSet->serial) {
@@ -211,10 +227,11 @@ bool ServerEnvironment::igniteAt(Server& server, const Vector3& at, float life, 
 
 // the trees and bushes within 6 m of a burning patch are charred (only how they are drawn: no
 // random numbers, the wood they hold as it was)
-void ServerEnvironment::charTrees(Server& server, const Vector3& at)
+int ServerEnvironment::charTrees(Server& server, const Vector3& at)
 {
 	if (!server.tiles)
-		return;
+		return 0;
+	int caught = 0;
 	const auto [w, h] = server.terrain->getNumPlayableTiles();
 	const int tx = (int)(at.x / 5.0f), tz = (int)(at.z / 5.0f);
 	for (int dz = -2; dz <= 2; dz++)
@@ -224,9 +241,12 @@ void ServerEnvironment::charTrees(Server& server, const Vector3& at)
 			for (const auto& ref : server.tiles[(tz + dz) * w + tx + dx].objList)
 				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && (o->position - at).sqlen2xz() < 6.0f * 6.0f
 					&& (ContainsCI(o->blueprint->name, "tree") || ContainsCI(o->blueprint->name, "bush")) && !ContainsCI(o->blueprint->name, "bird"))
-					if (charred.insert(o->id).second)
+					if (charred.insert(o->id).second) {
 						charredOrder.push_back(o->id);
+						caught += ContainsCI(o->blueprint->name, "tree") ? 1 : 0;
+					}
 		}
+	return caught;
 }
 
 void ServerEnvironment::fireLanded(Server& server, const Vector3& pos, bool sure)
@@ -309,7 +329,9 @@ void ServerEnvironment::updateFires(Server& server)
 	for (size_t i = 0; i < fires.size();) {
 		Wildfire& f = fires[i];
 		const float age = state.time - f.born;
-		if (age * douse > f.life / (1.0f + 0.4f * w)) {
+		const float burned = age * douse;
+		const bool groundOut = burned > f.life / (1.0f + 0.4f * w);
+		if (groundOut && burned > f.trees) {
 			if (ServerGameObject* v = f.visual.get())
 				server.deleteObject(v);
 			fires.erase(fires.begin() + i);
@@ -318,7 +340,7 @@ void ServerEnvironment::updateFires(Server& server)
 		// to the land around: much in the heat, a little once it is over
 		const float spread = 0.1f * std::max(risk, 0.15f) * (1.0f + w) * dryAir;
 		const int reach = (int)(12.0f * std::max(risk, 0.3f) * (1.0f + 0.5f * w));
-		if (f.gen < reach && Rand01() < spread) {
+		if (!groundOut && f.gen < reach && Rand01() < spread) {
 			const float a = spreadAngle(), d = 5.0f + 4.0f * Rand01() + 3.0f * w;
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
@@ -327,7 +349,7 @@ void ServerEnvironment::updateFires(Server& server)
 		// "when a tree burns and it is hot and not raining there is a higher chance for nearby trees
 		// to burn as well"). The trees in the tiles around in their order there (no new state: the
 		// same on every machine and after a snapshot)
-		if (risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
+		if (f.trees > 0.0f && burned < TREE_SPREAD_SECONDS && risk > 0.0f && state.rain <= 0.0f && server.tiles && f.gen < reach + reach / 2) {
 			auto isTree = [](const ServerGameObject* o) {
 				return ContainsCI(o->blueprint->name, "tree") && !ContainsCI(o->blueprint->name, "bird");
 			};
@@ -342,7 +364,7 @@ void ServerEnvironment::updateFires(Server& server)
 						if (const ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && isTree(o)) {
 							const float d2 = (o->position - f.pos).sqlen2xz();
 							if (d2 < 6.0f * 6.0f) burningHere++;
-							else if (d2 < 14.0f * 14.0f) near.push_back(o->position);
+							else if (d2 < 14.0f * 14.0f && !charred.count(o->id)) near.push_back(o->position); // (not one burnt already)
 						}
 				}
 			if (burningHere > 0 && !near.empty() && Rand01() < 0.12f * risk * (1.0f + w) * dryAir * std::min(burningHere, 4) / 4.0f) {
@@ -351,7 +373,7 @@ void ServerEnvironment::updateFires(Server& server)
 			}
 		}
 		// embers carried 12-30 m downwind (a strong wind and more)
-		if (w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
+		if (!groundOut && w > 1.0f && f.gen < reach && Rand01() < 0.04f * (w - 1.0f) * dryAir) {
 			const float a = downwind + (Rand01() - 0.5f) * 0.6f, d = 12.0f + 7.0f * w * Rand01();
 			spreadTo.push_back({ f.pos + Vector3(dm::cos(a) * d, 0, dm::sin(a) * d), (float)(f.gen + 1) });
 		}
@@ -412,6 +434,7 @@ void ServerEnvironment::prepareCurrents(Server& server)
 		return;
 	if (!floodPrepared)
 		prepareFloods(server);
+	const Terrain::AsRead asRead(t);
 	const auto [w, h] = t->getNumPlayableTiles();
 	const int W = (int)t->width, edge = (int)t->edge;
 	// (the same flow the clients draw, from the terrain and the map's water design alone: no
@@ -599,7 +622,8 @@ uint8_t ServerEnvironment::waterHardiness(const GameObjBlueprint* bp) const
 
 ServerEnvironment::CurrentAt ServerEnvironment::currentHere(const Vector3& p) const
 {
-	if (!currentsPrepared || !settings.riverCurrents)
+	// (none under the ice, as applyCurrents has it)
+	if (!currentsPrepared || !settings.riverCurrents || (Server::instance && Server::instance->terrain && Server::instance->terrain->waterFrozen))
 		return CurrentAt();
 	const int x = (int)std::floor(p.x / 5.0f), z = (int)std::floor(p.z / 5.0f);
 	if (x < 0 || z < 0 || gridW <= 0 || x >= gridW || z >= gridH)
@@ -618,10 +642,12 @@ bool ServerEnvironment::PathCost::around(const Vector3& a, const Vector3& b, int
 }
 
 // the water the currents make dangerous now, for the path finding (only rebuilt when it changes)
-void ServerEnvironment::buildPathCost()
+void ServerEnvironment::buildPathCost(float now)
 {
+	pathCostAt = now;
 	std::vector<std::pair<int, int32_t>> tiles;
-	if (settings.riverCurrents && currentsPrepared) {
+	// (none under the ice: the ways go straight over a frozen river)
+	if (settings.riverCurrents && currentsPrepared && !(Server::instance && Server::instance->terrain && Server::instance->terrain->waterFrozen)) {
 		auto add = [&](int ti) {
 			const CurrentAt c = currentAtTile(ti);
 			if (c.depth != DEPTH_NONE)
@@ -640,7 +666,7 @@ void ServerEnvironment::buildPathCost()
 	if (tidesOn() && tides.any() && !tidalTiles.empty() && Server::instance) {
 		bool rising[TIDE_REGIONS];
 		for (int r = 0; r < TIDE_REGIONS; r++)
-			rising[r] = r < tides.regions && TideShapeRate(settings, Server::instance->timeManager.currentTime, tides.lag[r]) > 0.0f;
+			rising[r] = r < tides.regions && TideShapeRate(settings, now, tides.lag[r]) > 0.0f;
 		const Terrain* t = Server::instance->terrain;
 		const int pw = gridW;
 		for (const TidalTile& tt : tidalTiles) {
@@ -701,12 +727,12 @@ namespace {
 		// (no walk to make one from) its walk, slower; wading
 		// (shallow water, on its way): as it walks
 		if (swims || !o->movement.isMoving()) {
-			static const GameSet* of = nullptr;
+			static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 			static int swimAnim = -1, moveAnim = -1;
-			if (of != server.gameSet.get()) {
-				of = server.gameSet.get();
-				swimAnim = of->animations.names.getIndex("Swim");
-				moveAnim = of->animations.names.getIndex("Move");
+			if (of != server.gameSet->serial) {
+				of = server.gameSet->serial;
+				swimAnim = server.gameSet->animations.names.getIndex("Swim");
+				moveAnim = server.gameSet->animations.names.getIndex("Move");
 			}
 			const auto* app = o->blueprint->getAppearance(o->subtype, o->appearance);
 			const bool hasSwim = swims && swimAnim >= 0 && app && app->animations.count(swimAnim);
@@ -849,7 +875,7 @@ void ServerEnvironment::applyCurrents(Server& server)
 		}
 		it = swimmers.erase(it);
 	}
-	buildPathCost();
+	buildPathCost(server.timeManager.currentTime);
 	if (trace && !inWater.empty())
 		printf("ENVIRONMENT t=%.0f currents: %zu units in the water, %zu carried, %zu hurt\n", state.time, inWater.size(), carried.size(), hits.size());
 	for (auto& [ref, frac] : hits)
@@ -973,7 +999,7 @@ void ServerEnvironment::holesToTerrain(Server& server)
 
 void ServerEnvironment::sendIceHoles(Server& server, NetLink* only)
 {
-	NetPacketWriter msg(NETCLIMSG_ICE_HOLES);
+	NetLongWriter msg(NETCLIMSG_ICE_HOLES); // (256 bytes are 15 holes)
 	const size_t n = std::min<size_t>(holes.size(), 65535);
 	msg.writeUint16((uint16_t)n);
 	for (size_t i = 0; i < n; i++) {
@@ -983,11 +1009,11 @@ void ServerEnvironment::sendIceHoles(Server& server, NetLink* only)
 		msg.writeFloat(holes[i].widest);
 	}
 	if (only)
-		only->send(msg);
+		only->send(NetPacket(msg.data));
 	else // (as Server::sendToAll: not to a guest still waiting for the game's state)
 		for (size_t i = 0; i < server.clientLinks.size(); i++)
 			if (i >= server.clientInfos.size() || !server.clientInfos[i].awaitingState)
-				server.clientLinks[i]->send(msg);
+				server.clientLinks[i]->send(NetPacket(msg.data));
 	holesSent = true;
 }
 
@@ -1122,6 +1148,7 @@ void ServerEnvironment::prepareTides(Server& server)
 	tidesPrepared = true;
 	Terrain* t = server.terrain;
 	tidalTiles.clear();
+	const Terrain::AsRead asRead(t);
 	// (the terrain's open sea kept for the next map of it: a new range in the F9 panel without the
 	// flow solve under it, which stalled the server's frame for a second; by the terrain's instance,
 	// per thread: a server's own)
@@ -1237,6 +1264,65 @@ void ServerEnvironment::sendPending(Server& server)
 	}
 }
 
+void ServerEnvironment::tideToTerrain(Server& server, float now, bool logChanges)
+{
+	Terrain* t = server.terrain;
+	tideAt = now;
+	TideShapes(tides, settings, now, t->tideShape);
+	const int pw = t->getNumPlayableTiles().first;
+	const int stride = t->width + 1;
+	// the tiles whose water crossed a depth that counts: looked at again by the path finding
+	for (TidalTile& tt : tidalTiles) {
+		const int x = tt.tile % pw, z = tt.tile / pw;
+		const float depth = tt.level + t->tideOffset(t->edge + x, t->edge + z) - tt.bed;
+		const uint8_t cls = depth < TIDE_BOAT_DRAFT ? 1 : depth > TIDE_WADE_DEPTH ? 2 : 0;
+		if (cls != tt.cls) {
+			if (tt.cls != 255 && logChanges) {
+				t->changedVertices.push_back((t->edge + z + 1) * stride + t->edge + x + 1);
+				tideStats.tilesChanged++;
+			}
+			tt.cls = cls;
+		}
+	}
+}
+
+void ServerEnvironment::iceToTerrain(Server& server)
+{
+	// (frozen or thawed: the path finding's cached blocked tiles are looked at again)
+	// (the sea only out from its coasts, as far as the winter is hard)
+	if (const bool frozen = state.ice >= ICE_WALKABLE; frozen != server.terrain->waterFrozen
+		|| (frozen && SeaIceReach(state.severity, state.ice) != server.terrain->seaIceReach)) {
+		if (frozen)
+			PrepareSeaIce(server.terrain);
+		server.terrain->waterFrozen = frozen;
+		server.terrain->seaIceReach = frozen ? SeaIceReach(state.severity, state.ice) : 0.0f;
+		server.terrain->revision++;
+	}
+}
+
+void ServerEnvironment::restoreOnTerrain(Server& server)
+{
+	const Restore was = restore;
+	restore = Restore();
+	if (!was.there || !server.terrain || !server.tiles)
+		return;
+	if (was.floods && !floodPrepared)
+		prepareFloods(server);
+	if (settings.seasons && was.floods)
+		iceToTerrain(server);
+	if (!holesOnTerrain)
+		holesToTerrain(server);
+	if (was.currents && !currentsPrepared)
+		prepareCurrents(server);
+	if (tidesOn() && was.tideAt >= 0.0f) {
+		prepareTides(server);
+		if (tides.any())
+			tideToTerrain(server, was.tideAt, false);
+	}
+	if (pathCostAt >= 0.0f)
+		buildPathCost(pathCostAt);
+}
+
 void ServerEnvironment::updateTides(Server& server)
 {
 	Terrain* t = server.terrain;
@@ -1252,6 +1338,10 @@ void ServerEnvironment::updateTides(Server& server)
 		return;
 	}
 	const float now = server.timeManager.currentTime;
+	if (tidesPrepared && !tideSent) { // (a loaded game: its clients at once)
+		sendTide(server);
+		tideSent = true;
+	}
 	if (tidesPrepared && nextTideUpdate >= 0.0f && now < nextTideUpdate)
 		return;
 	nextTideUpdate = now + 1.0f;
@@ -1263,26 +1353,12 @@ void ServerEnvironment::updateTides(Server& server)
 	}
 	if (!tides.any() || !server.tiles)
 		return;
-	TideShapes(tides, settings, now, t->tideShape);
 	const auto [pw, ph] = t->getNumPlayableTiles();
-	const int stride = t->width + 1;
-	// the tiles whose water crossed a depth that counts: looked at again by the path finding
-	for (TidalTile& tt : tidalTiles) {
-		const int x = tt.tile % pw, z = tt.tile / pw;
-		const float depth = tt.level + t->tideOffset(t->edge + x, t->edge + z) - tt.bed;
-		const uint8_t cls = depth < TIDE_BOAT_DRAFT ? 1 : depth > TIDE_WADE_DEPTH ? 2 : 0;
-		if (cls != tt.cls) {
-			if (tt.cls != 255) {
-				t->changedVertices.push_back((t->edge + z + 1) * stride + t->edge + x + 1);
-				tideStats.tilesChanged++;
-			}
-			tt.cls = cls;
-		}
-	}
+	tideToTerrain(server, now, true);
 	for (int r = 0; r < tides.regions; r++)
 		tideStats.lowest = std::min(tideStats.lowest, tides.range[r] * t->tideShape[r]);
 	// the path finding's cost of the flats (buildPathCost: again only when it changed)
-	buildPathCost();
+	buildPathCost(now);
 	// who is on the tidal water: the boats aground, the land units cut off
 	const int hp = server.gameSet->items.names.getIndex("Hit Points");
 	struct Hit { SrvGORef obj; float frac; };
@@ -1393,11 +1469,11 @@ void ServerEnvironment::updateTides(Server& server)
 
 void ServerEnvironment::updateIceHoles(Server& server)
 {
-	if (!holesOnTerrain) {
-		// (a game loaded: the terrain and the clients get its holes)
+	// (a game loaded: the terrain and the clients get its holes)
+	if (!holesOnTerrain)
 		holesToTerrain(server);
+	if (!holesSent)
 		sendIceHoles(server, nullptr);
-	}
 	if (holes.empty() && iceSwimmers.empty())
 		return;
 	bool changed = false;
@@ -1447,11 +1523,11 @@ float ServerEnvironment::fireShare(uint32_t id) const
 void ServerEnvironment::updateBuildingFires(Server& server)
 {
 	const GameSet& gs = *server.gameSet;
-	static const GameSet* of = nullptr;
+	static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 	static int strengthItem = -1, effectsItem = -1, proofItem = -1, burningAlias = -1, stopSeq = -1, fireFx = -1;
 	static float maxStrength = 27.0f;
-	if (of != &gs) {
-		of = &gs;
+	if (of != gs.serial) {
+		of = gs.serial;
 		strengthItem = gs.items.names.getIndex("Fire Strength (SI)");
 		effectsItem = gs.items.names.getIndex("Fire Effects Attached");
 		proofItem = gs.items.names.getIndex("Snow Fire Proofing");
@@ -1560,6 +1636,18 @@ void ServerEnvironment::updateBuildingFires(Server& server)
 	}
 }
 
+std::string ServerEnvironment::FireSharesPacket(const std::vector<std::pair<uint32_t, uint8_t>>& shares)
+{
+	NetLongWriter msg(NETCLIMSG_FIRE_SHARES); // (256 bytes are 50 fires)
+	const size_t n = std::min<size_t>(shares.size(), 255);
+	msg.writeUint8((uint8_t)n);
+	for (size_t i = 0; i < n; i++) {
+		msg.writeUint32(shares[i].first);
+		msg.writeUint8(shares[i].second);
+	}
+	return std::move(msg.data);
+}
+
 // the burning buildings' fires as the weather left them (NETCLIMSG_FIRE_SHARES): every one not
 // whole, when they changed (all of them to a client joining)
 void ServerEnvironment::sendFireShares(Server& server, NetLink* only)
@@ -1570,12 +1658,7 @@ void ServerEnvironment::sendFireShares(Server& server, NetLink* only)
 			now.push_back({ id, (uint8_t)std::lround(std::clamp(r.share, 0.0f, 1.0f) * 255.0f) });
 	if (!only && now == sharesSent)
 		return;
-	NetPacketWriter msg(NETCLIMSG_FIRE_SHARES);
-	msg.writeUint8((uint8_t)now.size());
-	for (const auto& [id, q] : now) {
-		msg.writeUint32(id);
-		msg.writeUint8(q);
-	}
+	const NetPacket msg(FireSharesPacket(now));
 	if (only)
 		only->send(msg);
 	else {
@@ -2316,13 +2399,15 @@ void ServerEnvironment::strikeLightning(Server& server, const Vector3* near)
 		// storm's rain it burns out sooner and spreads little; in the heat a wildfire)
 		state.lightningPos = struckTree->position;
 		stats.lightningTrees++;
-		if (charred.insert(struckTree->id).second)
-			charredOrder.push_back(struckTree->id);
+		const uint32_t struckId = struckTree->id;
 		const Vector3 foot = struckTree->position;
 		if (igniteAt(server, foot, 25.0f + 15.0f * Rand01())) {
 			stats.wildfires++;
 			stats.fromLightning++;
 		}
+		// (after the patch, which counts the trees it lights and burns as long as they do)
+		if (charred.insert(struckId).second)
+			charredOrder.push_back(struckId);
 		if (trace)
 			printf("ENVIRONMENT t=%.0f lightning hits a tree %u at (%.0f, %.0f)\n", state.time, struckTree->id, struckTree->position.x, struckTree->position.z);
 	}
@@ -2436,6 +2521,7 @@ void ServerEnvironment::prepareFloods(Server& server)
 	Terrain* t = server.terrain;
 	if (!t)
 		return;
+	const Terrain::AsRead asRead(t);
 	const auto [w, h] = t->getNumPlayableTiles();
 	gridW = w;
 	gridH = h;
@@ -2480,16 +2566,7 @@ void ServerEnvironment::applyFloods(Server& server)
 	std::vector<FloodHit> hits; // applied after the walk
 	// the ice: walked on from ICE_WALKABLE; who is still out on deep water once it is thinner than
 	// ICE_BREAKS goes through it (a fifth of their health a second)
-	// (frozen or thawed: the path finding's cached blocked tiles are looked at again)
-	// (the sea only out from its coasts, as far as the winter is hard)
-	if (const bool frozen = state.ice >= ICE_WALKABLE; frozen != server.terrain->waterFrozen
-		|| (frozen && SeaIceReach(state.severity, state.ice) != server.terrain->seaIceReach)) {
-		if (frozen)
-			PrepareSeaIce(server.terrain);
-		server.terrain->waterFrozen = frozen;
-		server.terrain->seaIceReach = frozen ? SeaIceReach(state.severity, state.ice) : 0.0f;
-		server.terrain->revision++;
-	}
+	iceToTerrain(server);
 	if (server.terrain->waterFrozen) {
 		int onIce = 0;
 		for (int ti : deepTiles)
@@ -2982,7 +3059,7 @@ std::string ServerEnvironment::saveText() const
 		<< state.cloudCover << ' ' << state.rain << ' ' << state.snowfall << ' ' << state.fog << ' ' << state.wetness << ' ' << state.snowCover << ' '
 		<< state.ice << ' ' << state.waterRise << ' ' << state.sightFactor << ' ' << state.speedFactor << ' ' << state.lightningCount << '\n';
 	for (const Wildfire& f : fires)
-		o << "fire " << f.pos.x << ' ' << f.pos.y << ' ' << f.pos.z << ' ' << f.born << ' ' << f.life << ' ' << f.visual.objid << ' ' << f.gen << '\n';
+		o << "fire " << f.pos.x << ' ' << f.pos.y << ' ' << f.pos.z << ' ' << f.born << ' ' << f.life << ' ' << f.visual.objid << ' ' << f.gen << ' ' << f.trees << '\n';
 	if (!burnt.empty()) {
 		o << "burnt";
 		for (int t : burnt)
@@ -3052,6 +3129,11 @@ std::string ServerEnvironment::saveText() const
 			o << ' ' << id;
 		o << '\n';
 	}
+	// what is on the terrain and with the path finding (restoreOnTerrain)
+	// (one just read and not on a terrain yet: as it was read)
+	if (started || tidesPrepared || restore.there)
+		o << "onterrain " << (int)(floodPrepared || restore.floods) << ' ' << (int)(currentsPrepared || restore.currents) << ' ' << nextTideUpdate << ' '
+			<< (tidesPrepared ? tideAt : restore.tideAt) << ' ' << pathCostAt << '\n';
 	if (Server::instance)
 		o << lodging.saveText(*Server::instance);
 	return o.str();
@@ -3093,6 +3175,8 @@ void ServerEnvironment::loadText(const std::string& text)
 			uint32_t id = 0;
 			l >> f.pos.x >> f.pos.y >> f.pos.z >> f.born >> f.life >> id >> f.gen;
 			f.visual = id;
+			if (!(l >> f.trees)) // (a save from before it)
+				f.trees = 0.0f;
 			fires.push_back(f);
 		}
 		else if (tag == "burnt") {
@@ -3133,7 +3217,7 @@ void ServerEnvironment::loadText(const std::string& text)
 			IceHole h;
 			l >> h.x >> h.z >> h.radius >> h.widest >> h.shooter >> h.born;
 			holes.push_back(h);
-			holesOnTerrain = false; // (put on the terrain at the next update)
+			holesOnTerrain = holesSent = false; // (restoreOnTerrain, or the next update)
 		}
 		else if (tag == "iceswim") {
 			uint32_t id;
@@ -3164,6 +3248,14 @@ void ServerEnvironment::loadText(const std::string& text)
 			l >> frontAt >> frontVeer >> frontGust >> frontGusty;
 		else if (tag == "spellwind")
 			l >> spellFrom;
+		else if (tag == "onterrain") {
+			int floods = 0, currents = 0;
+			if (l >> floods >> currents >> nextTideUpdate >> restore.tideAt >> pathCostAt) {
+				restore.there = true;
+				restore.floods = floods != 0;
+				restore.currents = currents != 0;
+			}
+		}
 		else if (tag == "scripted")
 			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
 
@@ -3204,7 +3296,7 @@ void ServerEnvironment::debugAt(Server& server, const std::string& name, const V
 		if (lit)
 			stats.wildfires++;
 		printf("ENVIRONMENT debug t=%.0f: %s at (%.0f, %.0f): %d patches alight%s\n", now, name.c_str(), at.x, at.z, lit,
-			lit ? "" : fires.size() >= 60 ? " (60 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
+			lit ? "" : fires.size() >= MAX_FIRE_PATCHES ? " (100 patches burn already: the most there can be)" : " (nothing there burns, or burnt already)");
 	}
 	else if (name == "lightning") {
 		// the strike seen there (the clients flash and hear it when the count changes), nothing hit

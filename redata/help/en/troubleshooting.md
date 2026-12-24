@@ -17,6 +17,7 @@ What to do when wkbai doesn't start, looks wrong, runs slowly or crashes.
 
 ## Graphics problems
 
+- **"GPU device lost":** the graphics card stopped (a driver reset or a hang of the card), and wkbai can't go on drawing, so it says so and closes instead of crashing. The log names the reason Windows gave. If it happens again, lower the graphics settings or update the graphics driver. (Direct3D 12.)
 - **Trouble with one renderer** (black areas, flicker, a crash when a map loads): switch between Direct3D 12 and Vulkan in [Options > System](options/system.md#renderer) and restart. Update your graphics driver too.
 - **Black or wrong ground textures:** wkbai may take the game for the original *Warrior Kings*. Set `"gameVersion": 2` in `wkconfig.json` ([gameVersion](options/config-file.md#gameversion)).
 - **A blurry picture on a high-resolution screen:** switch on [Full display resolution (high DPI)](options/system.md#full-display-resolution-high-dpi), and set [Interface size](options/system.md#interface-size) if the interface is then too small.
@@ -27,7 +28,7 @@ What to do when wkbai doesn't start, looks wrong, runs slowly or crashes.
 
 - Switch on [Show FPS](options/system.md#show-fps) to see the frame rate.
 - Turn down the most costly graphics settings first: [on a slower computer](options/graphics/index.md#on-a-slower-computer) lists them in order. [Upscaling](options/graphics/anti-aliasing.md#upscaling-amd-fsr) gives the most for the least.
-- **The first start and the first map load are slow:** wkbai prepares its shaders for your graphics card once, and again after a driver update. Later starts are much faster.
+- **The first start and the first map load are slow:** wkbai prepares its shaders for your graphics card once, and again after a driver update or a new version of wkbai; with Ultra water this can take several minutes. Later starts are much faster.
 - **A map takes long to load:** [Extend map](options/graphics/terrain-grass.md#extend-map) builds the land beyond the map's edge, up to about 12 seconds at Ultra. [Keep the far land on disk](options/graphics/terrain-grass.md#keep-the-far-land-on-disk) makes the next load of the same map quicker.
 - **The game itself runs slow** (units move slowly, the speed line shows less than the speed you chose): the computer can't keep up with the simulation. This is rare even with eight players; fewer AI Generals help.
 

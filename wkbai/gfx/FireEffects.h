@@ -44,6 +44,8 @@ namespace FireFx {
 	// renderer can't draw the others); Original forgets the damage set
 	void BeginFrame(int quality, bool available);
 	int Level();
+	// a game left: its objects' damage, scale and flames forgotten (their ids come again in the next)
+	void Reset();
 
 	// whether a particle of this system is drawn by the fire shader at this level (Low and High:
 	// the flame-sprite fires, ParticleSystem::flameSprite); Original: none
@@ -99,14 +101,17 @@ namespace FireFx {
 	// the shader's instances for the pending flames at a level (tests; Draw's): per instance three
 	// float4s (position, width; alpha, life, seed, heat; kind, height / width, lift, extra),
 	// kinds 0 flame, 1 glow, 2 smoke, 3 shimmer, in the order drawn
-	enum Kind { FLAME = 0, GLOW = 1, SMOKE = 2, SHIMMER = 3 };
+	enum Kind { FLAME = 0, GLOW = 1, SMOKE = 2, SHIMMER = 3, GROWN_SMOKE = 4 }; // (GROWN_SMOKE: a burning tree's, given out as SMOKE + 0.25)
 	struct Instance { float a[4], b[4], c[4]; };
-	void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& out);
+	// (anchors: where each one's fire stands, for Draw to sort the fires by their distance)
+	void BuildInstances(int level, float time, bool shimmer, std::vector<Instance>& out, std::vector<Vector3>* anchors = nullptr);
 
 	// in the particle pass, after the particle renderer (soft particles on): draws this frame's
 	// fires and forgets them
 	void Draw(IRenderer* gfx, const Camera& camera, float time);
 	void Clear();
+	// makes the shader and its pipeline now, not at the first fire (while the game loads)
+	void Prepare(IRenderer* gfx);
 
 	// tests: the renderer can draw the fire levels (else Level() is Original without Diligent)
 	extern bool s_forceAvailable;

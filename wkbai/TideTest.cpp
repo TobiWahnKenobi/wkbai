@@ -18,6 +18,7 @@
 #include <cmath>
 #include <cstdio>
 #include <set>
+#include <sstream>
 #include <string>
 
 void LoadBCP(const char* fn);
@@ -335,6 +336,12 @@ void Test_Tides()
 		copy.loadText(text);
 		snprintf(what, sizeof(what), "the save: the setting and the boats aground in it, saved, loaded and saved again the same (%zu aground)", copy.agroundCount());
 		check(text.find("tides=1") != std::string::npos && (bx < 0 || text.find("\naground ") != std::string::npos) && copy.saveText() == text, what);
+		if (const std::string again = copy.saveText(); again != text) {
+			std::istringstream a(text), b(again);
+			std::string la, lb;
+			while (std::getline(a, la) && std::getline(b, lb) && la == lb) {}
+			printf("TIDES the save's first line that differs: \"%s\", again \"%s\"\n", la.c_str(), lb.c_str());
+		}
 	}
 	// the debug panel (F9): its switch and range, clicked again and again (also to a range of 0:
 	// no tide's map), each change sent to the clients at once with what the server has

@@ -25,11 +25,11 @@ static bool isWallPiece(int buildingType)
 // the item 0x927f5e of the blueprint placed, against the piece's own; no item counts as 0)
 static bool sameRaceType(CommonGameState* gameState, const GameObjBlueprint* placed, const CommonGameObject* piece)
 {
-	static const GameSet* indexOf = nullptr;
+	static uint64_t indexOf = 0; // (the serial: another game set can be made at the same address)
 	static int raceType = -1;
-	if (indexOf != gameState->gameSet.get()) {
-		indexOf = gameState->gameSet.get();
-		raceType = indexOf->items.names.getIndex("Race Type");
+	if (indexOf != gameState->gameSet->serial) {
+		indexOf = gameState->gameSet->serial;
+		raceType = gameState->gameSet->items.names.getIndex("Race Type");
 	}
 	return raceType < 0 || placed->getStartingItemValue(raceType) == piece->getItem(raceType);
 }

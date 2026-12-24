@@ -47,6 +47,8 @@ The [climates](climate.md#showers-sleet-and-gales) have three more weathers, whi
 
 A bolt strikes every 5 to 20 seconds (less often when gentle, more when harsh). It comes down anywhere on the map, over the open sea a third more often than over land. Whatever stands near enough takes it: a tree, a house or tower, a wall piece or a unit, the taller the further its reach, so a tower draws it from further than a man and a wood more than a lone tree; otherwise it hits the ground or the sea. A building struck loses 6% of its strength and catches fire; a unit struck loses 400 hit points, and those within 12 m are hurt; a tree struck is charred and sets the land at its foot alight, a fire that spreads as any other ([wildfires](#wildfires)); in the storm's rain it burns out sooner and spreads little. The storm's rain then fights the fire ([below](#rain-and-snow-on-burning-buildings)).
 
+Each strike is seen as a jagged bolt coming out of the storm cloud's base down to where it strikes. Most bolts fork, with a few thinner branches reaching down and out into the air; one in four comes down as a single channel. A strike flickers with one to three strokes down the same channel. Its blue-white flash lights the land, the buildings, the haze, the rain and the water, much more at night than by day, and the cloud lights up from inside, up into its tower. Between the strikes the storm clouds around flash from inside without a bolt, every 3 to 11 seconds; about a third of these flashes are followed by a distant rumble. They are only for the eye and ear and strike nothing. Its thunder follows at the speed of sound ([Ambience](../options/ambience.md#thunder)).
+
 ### Floods
 
 Heavy rain raises the rivers and lakes. Low land near water (within 50 m and less than 4 m above it) can flood:
@@ -76,7 +78,9 @@ Artillery shots that land on the ice, or hit a unit standing on it, break a hole
 
 ### Wildfires
 
-In a heatwave or drought fires can start on dry land, from burning buildings and from flaming arrows, Greek fire and fire trebuchets coming down. Fire spreads over grass, fields and forest floor, not over rock, sand, snow, roads or water. Units within 4.5 m of the flames lose 4% of their hit points a second; buildings beside them may catch fire. Burnt trees stay charred; their wood is still there. In any weather, a tree struck by [lightning](#thunderstorms) starts a fire too.
+In a heatwave or drought fires can start on dry land, from burning buildings and from flaming arrows, Greek fire and fire trebuchets coming down. Fire spreads over grass, fields and forest floor, not over rock, sand, snow, roads or water. Units within 4.5 m of the flames lose 4% of their hit points a second; buildings beside them may catch fire. Burnt trees stay charred; their wood is still there. In any weather, a tree struck by [lightning](#thunderstorms) starts a fire too, and burns at once.
+
+Fire leaps from tree to tree only to trees that haven't burned yet, for about the first minute of a tree's fire, and not in the rain. Trees caught together flare up one after another, within about 6 seconds. The ground under a burning tree stays dangerous for about 80 seconds, less in the rain, even after the grass round it is burnt out. A burnt wood doesn't burn again, so it stops the next fire like a firebreak. Up to 100 patches of ground burn at once. Wildfires burn low over open grass and tall under trees. They leave the ground blackened; it fades over about 15 minutes, and snow hides it.
 
 In the [wind](#wind) wildfires are worse: they break out more often, spread faster and further, mostly downwind, burn hotter and out sooner, and set buildings alight more often. In a strong wind they throw embers ahead of the fire.
 

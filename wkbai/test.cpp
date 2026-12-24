@@ -94,6 +94,7 @@
 #include "gfx/BloodDrip.h"
 #include "gfx/FireEffects.h"
 #include "gfx/RenderSettings.h"
+#include "util/FramePacer.h"
 #include "interface/MenuOptions.h"
 #include "Wind.h"
 #include <nlohmann/json.hpp>
@@ -13373,6 +13374,83 @@ void Test_FireQuality()
 	}
 	DefaultParticleRenderer::s_record = nullptr;
 	FireFx::Clear();
+
+	// each standing fire its own moment of the second: 40 fires over 20 s, their flames' births
+	{
+		ParticleContainer many;
+		std::map<int, int> births; // by the frame of the second
+		std::vector<int> perFire(40, 0);
+		const float step = 1.0f / 64.0f; // (exact in floats)
+		for (int i = 0; i < 64 * 20; i++) {
+			for (int k = 0; k < 40; k++) {
+				const size_t before = many.particles[building].size();
+				many.generate(building, Vector3(10.0f + 7.0f * k, 2, 30.0f + 3.0f * k), 100 + k, i * step, (i + 1) * step);
+				if (many.particles[building].size() > before) {
+					births[i % 64]++;
+					perFire[k]++;
+				}
+			}
+		}
+		int most = 0;
+		for (const auto& [frame, count] : births)
+			most = std::max(most, count);
+		const auto [least, top] = std::minmax_element(perFire.begin(), perFire.end());
+		printf("FIRE births: %zu frames of the second used, at most %d of 800 in one; %d-%d flames a fire in 20 s\n", births.size(), most, *least, *top);
+		check("fires not in one pulse", births.size() >= 20 && most <= 160 && *least >= 19 && *top <= 21);
+	}
+
+	// a burning tree: three fires' flames, one column of smoke and one glow; its scale forgotten
+	// with the game; the anchors as many as the instances, one place for the tree's
+	{
+		FireFx::Reset();
+		FireFx::BeginFrame(FireFx::HIGH, true);
+		check("reset", FireFx::DamageOf(41) == 1.0f && FireFx::ScaleOf(41) == 1.0f);
+		auto countKinds = [&](std::vector<FireFx::Instance>& inst, std::vector<Vector3>& anchors, std::array<int, 4>& kinds) {
+			ParticleContainer tree;
+			for (int i = 0; i < 80; i++)
+				for (int k = 0; k < 3; k++)
+					tree.generate(building, Vector3(50.0f + 3.0f * k, 8, 60), 300, i * dt, (i + 1) * dt);
+			FireFx::Clear();
+			for (auto& kv : tree.particles)
+				for (Particle& p : kv.second)
+					FireFx::Add(p, 80 * dt, 8.0f, 0.8f);
+			FireFx::BuildInstances(FireFx::HIGH, 80 * dt, true, inst, &anchors);
+			kinds = {};
+			for (const FireFx::Instance& i : inst)
+				kinds[(int)i.c[0]]++;
+		};
+		std::vector<FireFx::Instance> inst;
+		std::vector<Vector3> anchors;
+		std::array<int, 4> three, one;
+		countKinds(inst, anchors, three);
+		FireFx::SetScale(300, 4.0f);
+		countKinds(inst, anchors, one);
+		bool place = anchors.size() == inst.size() && !anchors.empty();
+		for (size_t i = 0; place && i < inst.size(); i++)
+			place = inst[i].c[0] == (float)FireFx::SHIMMER || (anchors[i] - anchors.back()).sqlen3() < 1e-6f;
+		printf("FIRE tree: %d glows and %d puffs as three fires, %d and %d as a tree\n", three[1], three[2], one[1], one[2]);
+		check("a tree's one column and glow", three[1] == 3 && one[1] == 1 && one[2] > 0 && one[2] * 2 < three[2] && one[0] == three[0] && place);
+
+		// the wind: a standing fire's flames are taken along and lean, and nothing without it
+		const Vector3 calm = g_environment.wind;
+		auto drift = [&](const Vector3& wind) {
+			g_environment.wind = wind;
+			countKinds(inst, anchors, one);
+			float x = 0;
+			for (const FireFx::Flame& f : FireFx::Pending())
+				x += f.position.x;
+			return x / FireFx::PendingCount();
+		};
+		srand(5);
+		const float still = drift(Vector3(0, 0, 0));
+		srand(5);
+		const float blown = drift(Vector3(5, 0, 0));
+		g_environment.wind = calm;
+		printf("FIRE wind: the flames %.2f m downwind on average in 5 m/s\n", blown - still);
+		check("flames in the wind", blown - still > 1.0f && blown - still < 11.0f);
+		FireFx::Reset();
+		check("scale forgotten", FireFx::ScaleOf(300) == 1.0f && FireFx::PendingCount() == 0);
+	}
 	FireFx::BeginFrame(FireFx::ORIGINAL, false);
 	delete nul;
 	printf("FIRE all %d\n", all ? 1 : 0);
@@ -13401,6 +13479,152 @@ void Test_HelpPages()
 	}
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 	fflush(stdout);
+}
+
+// Wildfires among trees (ServerEnvironment::igniteAt, updateFires): on 4 Peaks in clear spring
+// weather (no fire risk, so little spreads), the F2 debugger's small fire where the trees stand
+// densest and one on open ground:
+//  - 65 to 75 s in, the patches that lit trees burn (their flames last 90 s), those that lit none
+//    are out;
+//  - the save has the same fires after loading, and one from before the trees' time loads;
+//  - all of it out, a fire at the same place finds nothing to burn in the burnt wood.
+// Prints "WILDFIRE ok/FAILED ..." and "WILDFIRE PASSED/FAILED".
+void Test_WildfireTrees()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("WILDFIRE %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 96;
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.startLevel();
+	ServerEnvironment& env = server.environment;
+	env.settings.seasons = true;
+	env.settings.seasonLengthMin = 600;
+	server.timeManager.unpause();
+	server.timeManager.stepMs = 20;
+	auto run = [&](float secs) {
+		for (int step = 0; step < (int)(secs * 50.0f); step++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+	};
+	run(5.0f);
+	// the densest wood, and open ground far from any tree
+	const auto [tw, th] = server.terrain->getNumPlayableTiles();
+	std::vector<int> trees((size_t)tw * th, 0);
+	for (int z = 0; z < th; z++)
+		for (int x = 0; x < tw; x++)
+			for (const auto& ref : server.tiles[z * tw + x].objList)
+				if (ServerGameObject* o = ref.getFrom<Server>(); o && !o->deleted && o->blueprint->name.find("Tree") != std::string::npos)
+					trees[z * tw + x]++;
+	auto around = [&](int x, int z, int r) {
+		int n = 0;
+		for (int dz = -r; dz <= r; dz++)
+			for (int dx = -r; dx <= r; dx++)
+				n += trees[(z + dz) * tw + x + dx];
+		return n;
+	};
+	int best = 0;
+	Vector3 wood, open;
+	bool found = false;
+	for (int z = 8; z < th - 8; z++)
+		for (int x = 8; x < tw - 8; x++) {
+			const Vector3 at(x * 5.0f + 2.5f, 0, z * 5.0f + 2.5f);
+			if (const int n = around(x, z, 1); n > best)
+				best = n, wood = at;
+			if (!found && around(x, z, 6) == 0) {
+				const TerrainTile* tile = server.terrain->getPlayableTile(x, z);
+				bool burns = tile && !tile->fullOfWater && tile->texture && tile->texture->grp;
+				if (burns) { // (ServerEnvironment::fuelAt's ground that doesn't)
+					std::string g = tile->texture->grp->name;
+					for (char& ch : g)
+						ch = (char)tolower((unsigned char)ch);
+					for (const char* bare : { "rock", "sand", "snow", "road", "river", "beach", "stone", "cliff", "water", "cobble", "path" })
+						burns &= g.find(bare) == std::string::npos;
+				}
+				if (burns)
+					found = true, open = at;
+			}
+		}
+	printf("WILDFIRE wood at (%.0f, %.0f) with %d trees around, open ground at (%.0f, %.0f): %d\n", wood.x, wood.z, best, open.x, open.z, (int)found);
+	struct Patch { Vector3 pos; float born = 0, life = 0, trees = 0; };
+	auto fireLines = [&](const std::string& text) {
+		std::string o;
+		std::istringstream in(text);
+		for (std::string line; std::getline(in, line);)
+			if (line.rfind("fire ", 0) == 0)
+				o += line + "\n";
+		return o;
+	};
+	auto patches = [&]() {
+		std::vector<Patch> v;
+		std::istringstream in(fireLines(env.saveText()));
+		for (std::string line; std::getline(in, line);) {
+			std::istringstream l(line);
+			std::string tag;
+			uint32_t id;
+			int gen;
+			Patch f;
+			l >> tag >> f.pos.x >> f.pos.y >> f.pos.z >> f.born >> f.life >> id >> gen >> f.trees;
+			v.push_back(f);
+		}
+		return v;
+	};
+	const float start = env.state.time;
+	env.debugAt(server, "fire", wood);
+	const size_t inWood = env.firePositions().size(), burntTrees = env.charredCount();
+	env.debugAt(server, "fire", open);
+	const size_t inOpen = env.firePositions().size() - inWood;
+	check(found && best >= 3 && inWood > 0 && inOpen > 0 && burntTrees > 0, "set alight: " + std::to_string(inWood) + " patches and " + std::to_string(burntTrees)
+		+ " trees in the wood, " + std::to_string(inOpen) + " patches on open ground");
+	int lasting = 0, late = 0, longest = 0;
+	for (int s = 0; s < 75; s++) {
+		run(1.0f);
+		if (s < 65)
+			continue;
+		lasting = 0;
+		for (const Patch& f : patches())
+			if (f.born <= start + 1.0f) {
+				if (f.trees > 0.0f)
+					lasting++;
+				else if (env.state.time - f.born > f.life + 2.0f)
+					late++;
+			}
+		longest = std::max(longest, lasting);
+	}
+	check(longest > 0 && lasting > 0 && late == 0, "75 s in: " + std::to_string(lasting) + " patches burn on under their trees, " + std::to_string(late) + " without trees past their time");
+	const std::string text = env.saveText(), lines = fireLines(text);
+	env.loadText(text);
+	check(!lines.empty() && fireLines(env.saveText()) == lines, "the fires the same through a save");
+	std::string old = text;
+	{
+		std::istringstream in(text);
+		old.clear();
+		for (std::string line; std::getline(in, line);)
+			old += (line.rfind("fire ", 0) == 0 ? line.substr(0, line.find_last_of(' ')) : line) + "\n";
+	}
+	ServerEnvironment before;
+	before.loadText(old);
+	check(before.firePositions().size() == env.firePositions().size(), "a save from before loads its fires");
+	float waited = 0.0f;
+	while (!env.firePositions().empty() && waited < 400.0f)
+		run(5.0f), waited += 5.0f;
+	run(3.0f);
+	check(env.firePositions().empty(), "all out after " + std::to_string((int)waited) + " s more");
+	const size_t charredThen = env.charredCount();
+	env.debugAt(server, "fire", wood);
+	size_t nearby = 0;
+	for (const Vector3& p : env.firePositions())
+		nearby += (p - wood).sqlen2xz() < 3.0f * 3.0f ? 1 : 0;
+	check(nearby == 0 && env.firePositions().size() < inWood, "the burnt wood does not burn again: " + std::to_string(env.firePositions().size()) + " patches of "
+		+ std::to_string(inWood) + ", " + std::to_string(env.charredCount() - charredThen) + " more trees");
+	printf("WILDFIRE %s (%d failed)\n", failures ? "FAILED" : "PASSED", failures);
 }
 
 // Rain and snow on burning buildings (ServerEnvironment::updateBuildingFires, redata's "wkbai
@@ -17529,14 +17753,16 @@ void Test_LockstepSnapshot()
 	{
 		Server setup;
 		if (humans) {
-			// as test 127's skirmish: two humans' places (no client takes them here)
-			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			// as test 127's skirmish: two humans' places (no client takes them here). "level" and
+			// "players": another map (its players all humans)
+			const std::string level = cfg.value("level", std::string("2 Player 4 Peaks.lvl"));
+			setup.loadSaveGame(("Save_Games\\" + level).c_str());
 			g_settings["simSeed"] = seed;
 			QuickSkirmishMenu skirmish;
-			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
-			std::vector<QuickSkirmishMenu::Slot> slots(2);
-			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
-			slots[1].type = QuickSkirmishMenu::Slot::HUMAN;
+			skirmish.changeSettingsForLevel(level);
+			std::vector<QuickSkirmishMenu::Slot> slots(cfg.value("players", 2));
+			for (QuickSkirmishMenu::Slot& s : slots)
+				s.type = QuickSkirmishMenu::Slot::HUMAN;
 			skirmish.setSlots(slots);
 			for (const auto& [name, value] : snapSettings.items())
 				skirmish.setSetting(name, value.get<int>());
@@ -17545,15 +17771,16 @@ void Test_LockstepSnapshot()
 			skirmish.applySettings(setup);
 		}
 		else if (luaAI) {
-			setup.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+			const std::string level = cfg.value("level", std::string("2 Player 4 Peaks.lvl"));
+			setup.loadSaveGame(("Save_Games\\" + level).c_str());
 			g_settings["simSeed"] = seed;
 			QuickSkirmishMenu skirmish;
-			skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
-			std::vector<QuickSkirmishMenu::Slot> slots(2);
+			skirmish.changeSettingsForLevel(level);
+			std::vector<QuickSkirmishMenu::Slot> slots(cfg.value("players", 2));
 			const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
-			for (int i = 0; i < 2; i++) {
+			for (int i = 0; i < (int)slots.size(); i++) {
 				slots[i].type = QuickSkirmishMenu::Slot::AI;
-				slots[i].general = generals[i];
+				slots[i].general = generals[i % 2];
 				slots[i].aiScript = luaName;
 			}
 			skirmish.setSlots(slots);
@@ -17685,6 +17912,7 @@ void Test_LockstepSnapshot()
 	bool recorded = false;
 	uint32_t recordedSteps = 0;
 	// the original: dumpAt >= 0 writes its state at that step after the save (and stops there)
+	std::string dumpTo; // (this file instead of WKB_STATE_DUMP's)
 	auto original = [&](std::vector<uint64_t>* hashes, int dumpAt) {
 		tracingRandom = false;
 		Server a;
@@ -17707,7 +17935,10 @@ void Test_LockstepSnapshot()
 			tracingRandom = dumpAt >= 0 && i == dumpAt - 1;
 			if (i == dumpAt) {
 				tracingRandom = false;
-				if (FILE* f = fopen(dump, "w")) fclose(f);
+				if (!dumpTo.empty())
+					a.stateDumpTo = dumpTo;
+				else if (FILE* f = fopen(dump, "w"))
+					fclose(f);
 				a.stateHash();
 				return saved;
 			}
@@ -17771,6 +18002,32 @@ void Test_LockstepSnapshot()
 		printf("SNAPSHOT chain: saved again at step %d after the load, loaded: %s\n", chainAt, chainFirst < 0 ? "the same game"
 			: ("differs from step " + std::to_string(chainFirst) + " after the first save").c_str());
 	}
+	if (chainFirst >= 0) {
+		// what differs there: both games' states at that step (kept beside the saves), the first lines
+		dumpTo = midSave + ".original.txt";
+		original(nullptr, chainFirst);
+		const std::string chainDump = midSave + ".chain.txt";
+		{
+			Server c;
+			c.exactPositions = true;
+			c.loadSaveGame(chainSave.c_str());
+			c.timeManager.stepMs = 20;
+			c.timeManager.unpause();
+			for (int i = chainAt; i < chainFirst; i++)
+				step(c);
+			c.stateDumpTo = chainDump;
+			c.stateHash();
+		}
+		std::ifstream fa(PathFromUtf8(dumpTo)), fb(PathFromUtf8(chainDump));
+		std::string la, lb;
+		int shown = 0;
+		while (shown < 5 && std::getline(fa, la) && std::getline(fb, lb))
+			if (la != lb) {
+				printf("SNAPSHOT original: %s\nSNAPSHOT chain:    %s\n", la.c_str(), lb.c_str());
+				shown++;
+			}
+		dumpTo.clear();
+	}
 	if (first >= 0 && dump) {
 		probing = true;
 		printf("SNAPPROBE the original\n");
@@ -17790,6 +18047,119 @@ void Test_LockstepSnapshot()
 		tracingRandom = false;
 		b.stateHash();
 		printf("SNAPSHOT states written to %s\n", dump);
+	}
+	// "often": that many saves over the steps, 47 steps and some apart (so at any part of the game's
+	// seconds), each loaded and played on for 75 steps, while five men at a time are sent across the
+	// map and one more after them (the searches share a group field): what a game works out once a
+	// second or keeps for one must be there from a loaded game's first step
+	const int often = cfg.value("often", 0);
+	int oftenFailed = 0;
+	if (often > 0) {
+		auto send = [](Server& s, int i) {
+			if (i % 25 != 0 && i % 25 != 12)
+				return;
+			const GameSet& gs = *s.gameSet;
+			const int moveCmd = gs.commands.names.getIndex("Move");
+			std::vector<ServerGameObject*> men;
+			for (const auto& [id, cobj] : s.idmap)
+				if (ServerGameObject* o = (ServerGameObject*)cobj; o && !o->deleted && !(o->flags & CommonGameObject::fTerminated)
+					&& o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->getPlayer() && o->getPlayer()->id != 1026
+					&& !o->blueprint->canWalkOnWater() && (o->blueprint->name == "Man At Arms" || o->blueprint->name == "Peasant"))
+					men.push_back(o);
+			if (men.size() < 6 || moveCmd < 0)
+				return;
+			std::sort(men.begin(), men.end(), [](ServerGameObject* a, ServerGameObject* b) { return a->id < b->id; });
+			const int n = i / 25;
+			const auto area = s.terrain->getPlayableArea();
+			const Vector3 to = MovementController::nearestValidPosition(men[0]->blueprint,
+				Vector3(area.first * (0.15f + 0.1f * (n * 5 % 8)), 0, area.second * (0.15f + 0.1f * (n * 3 % 8))));
+			const size_t first = (size_t)n * 6 % men.size();
+			for (int k = i % 25 == 0 ? 0 : 5; k < (i % 25 == 0 ? 5 : 6); k++)
+				gs.commands[moveCmd].execute(men[(first + k) % men.size()], nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to + Vector3(1.5f * k, 0, 0));
+		};
+		const int apart = std::max(48, steps / often);
+		auto saveAt = [&](int i) { return i % apart == i / apart * 7 % 50 && i / apart < often; };
+		auto fileOf = [&](int i) { return midSave + ".often" + std::to_string(i / apart) + ".sav"; };
+		std::vector<uint64_t> wants;
+		std::vector<int> saves;
+		auto play = [&](int until, const std::string& dumpFile) {
+			Server a;
+			a.loadSaveGame(setupSave.c_str());
+			a.applyAiSettingsText(aiText);
+			a.timeManager.stepMs = 20;
+			a.timeManager.unpause();
+			for (int i = 0; i < at; i++) {
+				if (withFormation && i == std::max(0, at - 150) && !addFormation(a))
+					return;
+				step(a);
+			}
+			for (int i = 0; i < until; i++) {
+				if (dumpFile.empty()) {
+					wants.push_back(a.stateHash());
+					if (saveAt(i) && i + 75 <= until && a.saveGame(fileOf(i).c_str()))
+						saves.push_back(i);
+				}
+				send(a, i);
+				step(a);
+			}
+			if (!dumpFile.empty()) {
+				a.stateDumpTo = dumpFile;
+				a.stateHash();
+			}
+		};
+		play(steps, std::string());
+		// "oftenWithout": lines that start so are spoiled in those saves (the test's own check: a
+		// state left out of the save must be noticed)
+		for (const auto& without : cfg.value("oftenWithout", nlohmann::json::array()))
+			for (int from : saves) {
+				std::ifstream in(PathFromUtf8(fileOf(from)), std::ios::binary);
+				std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				in.close();
+				const std::string line = "\n" + without.get<std::string>();
+				for (size_t k = text.find(line); k != std::string::npos; k = text.find(line, k + 1))
+					text[k + 1] = '#';
+				std::ofstream(PathFromUtf8(fileOf(from)), std::ios::binary) << text;
+			}
+		for (int from : saves) {
+			int differs = -1;
+			for (int pass = 0; pass < 2 && (pass == 0 || differs >= 0); pass++) {
+				Server b;
+				b.exactPositions = true;
+				b.loadSaveGame(fileOf(from).c_str());
+				b.timeManager.stepMs = 20;
+				b.timeManager.unpause();
+				for (int i = from; i < from + 75; i++) {
+					if (pass == 0 && b.stateHash() != wants[i]) {
+						differs = i;
+						break;
+					}
+					if (pass == 1 && i == differs) {
+						b.stateDumpTo = midSave + ".often.loaded.txt";
+						b.stateHash();
+						break;
+					}
+					send(b, i);
+					step(b);
+				}
+			}
+			if (differs < 0)
+				continue;
+			printf("SNAPSHOT often: saved at step %d, loaded: differs from step %d (%d after the load)\n", from, differs, differs - from);
+			// (the first one's objects that differ)
+			if (oftenFailed++ == 0) {
+				play(differs, midSave + ".often.original.txt");
+				std::ifstream fa(PathFromUtf8(midSave + ".often.original.txt")), fb(PathFromUtf8(midSave + ".often.loaded.txt"));
+				std::string la, lb;
+				for (int shown = 0; shown < 3 && std::getline(fa, la) && std::getline(fb, lb);)
+					if (la != lb) {
+						printf("SNAPSHOT original: %s\nSNAPSHOT loaded:   %s\n", la.c_str(), lb.c_str());
+						shown++;
+					}
+			}
+		}
+		printf("SNAPSHOT often: %zu saves loaded, %d differ\n", saves.size(), oftenFailed);
+		if (saves.empty())
+			oftenFailed = 1;
 	}
 	bool replayed = !withReplay;
 	if (withReplay && recorded) {
@@ -17829,7 +18199,7 @@ void Test_LockstepSnapshot()
 		}
 		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
 	}
-	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && oftenFailed == 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
 	fflush(stdout);
 }
 
@@ -18089,6 +18459,45 @@ void Test_IceHoles()
 		const bool clearedFirst = !t->iceOpenAt(t->edge + hx, t->edge + hz);
 		run(1.5f);
 		check(clearedFirst && t->iceOpenAt(t->edge + hx, t->edge + hz) && env.iceHoles().size() == 1, "loaded into the server: the terrain has the hole again");
+	}
+	// many holes, and many fires the weather holds down: a client gets every one (256 bytes, a
+	// short packet, hold 15 holes or 50 fires)
+	{
+		NetLocalBuffer toClient, toServer;
+		NetLocalLink toCli(&toServer, &toClient), atCli(&toClient, &toServer);
+		server.clientLinks.push_back(&toCli);
+		for (int z = 2; z < ph - 2 && env.iceHoles().size() < 60; z += 2)
+			for (int x = 2; x < pw - 2 && env.iceHoles().size() < 60; x += 2)
+				env.breakIce(server, centre(x, z), 4.0f, 0);
+		server.clientLinks.pop_back();
+		std::string last;
+		while (atCli.available()) {
+			const NetPacket p = atCli.receive();
+			if (!p.data.empty() && (uint8_t)p.data[0] == NETCLIMSG_ICE_HOLES)
+				last = p.data;
+		}
+		BinaryReader br(last);
+		br.readUint8();
+		const auto& holes = env.iceHoles();
+		const size_t n = br.readUint16();
+		bool same = n == holes.size();
+		for (size_t i = 0; same && i < n; i++) {
+			const float x = br.readFloat(), z = br.readFloat(), r = br.readFloat(), w = br.readFloat();
+			same = x == holes[i].x && z == holes[i].z && r == holes[i].radius && w == holes[i].widest;
+		}
+		char what[160];
+		snprintf(what, sizeof(what), "%zu holes: sent to a client %zu, %zu bytes, each as the server's %d", holes.size(), n, last.size(), (int)same);
+		check(holes.size() > 15 && same && !br.over && br.pnt == br.end, what);
+		std::vector<std::pair<uint32_t, uint8_t>> shares;
+		for (uint32_t i = 0; i < 200; i++)
+			shares.push_back({ 5000 + i, (uint8_t)i });
+		const std::string bytes = ServerEnvironment::FireSharesPacket(shares);
+		BinaryReader fr(bytes);
+		const bool type = fr.readUint8() == NETCLIMSG_FIRE_SHARES && fr.readUint8() == 200;
+		bool all = type;
+		for (uint32_t i = 0; all && i < 200; i++)
+			all = fr.readUint32() == 5000 + i && fr.readUint8() == i;
+		check(all && !fr.over && fr.pnt == fr.end, "200 fires in one message, each read back");
 	}
 	// the ice thawing: the holes gone
 	env.forceIce = 0.6f;
@@ -20092,6 +20501,75 @@ void Test_NetMaps()
 // the diagonal cliffs (DiagonalCliffsTest.cpp)
 void Test_DiagonalCliffs();
 
+// The frame rate limit (util/FramePacer.h): the frames' ends worked out with a made-up clock, then
+// half a second of real waiting
+static void Test_FrameRateLimit()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("FPSLIMIT %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	const uint64_t ms = 1000000;
+	auto run = [&](int limit, uint64_t work, int frames) {
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		now += p.waitNS(now, limit); // the first frame sets the beat
+		const uint64_t start = now;
+		for (int i = 0; i < frames; i++) {
+			now += work;
+			now += p.waitNS(now, limit);
+		}
+		return (double)frames * 1e9 / (double)(now - start);
+	};
+	check("fast frames held at 60", std::abs(run(60, 2 * ms, 600) - 60.0) < 0.1);
+	check("fast frames held at 144", std::abs(run(144, 1 * ms, 600) - 144.0) < 0.3);
+	check("slow frames not slowed", std::abs(run(60, 25 * ms, 600) - 40.0) < 0.1);
+	check("off: no wait", std::abs(run(0, 2 * ms, 600) - 500.0) < 0.1);
+	{
+		// after a stall of a second no burst: every wait but the first is close to a full one
+		FramePacer p;
+		uint64_t now = 5000 * ms;
+		for (int i = 0; i < 10; i++)
+			now += 2 * ms, now += p.waitNS(now, 60);
+		now += 1000 * ms;
+		now += p.waitNS(now, 60);
+		bool even = true;
+		for (int i = 0; i < 10; i++) {
+			const uint64_t before = now;
+			now += 2 * ms;
+			now += p.waitNS(now, 60);
+			even &= now - before > 16 * ms && now - before < 18 * ms;
+		}
+		check("no burst after a stall", even);
+		check("limit raised: no long wait", (p.waitNS(now, 10), p.waitNS(now, 240)) <= 1000000000ull / 240);
+	}
+	{
+		FramePacer p;
+		const uint64_t start = SDL_GetTicksNS();
+		for (int i = 0; i < 31; i++)
+			if (const uint64_t ns = p.waitNS(SDL_GetTicksNS(), 60))
+				SDL_DelayPrecise(ns);
+		const double seconds = (double)(SDL_GetTicksNS() - start) / 1e9;
+		printf("FPSLIMIT 31 frames at 60 in %.3f s\n", seconds);
+		check("real waiting", seconds > 0.49 && seconds < 3.0);
+	}
+	const int before = g_renderSettings.fpsLimit;
+	const std::pair<int, int> values[] = { { 0, 0 }, { -5, 0 }, { 3, 10 }, { 60, 60 }, { 75, 75 }, { 5000, 1000 } };
+	bool clamped = true;
+	for (const auto& [set, want] : values) {
+		g_settings["fpsLimit"] = set;
+		RenderSettings rs;
+		rs.load();
+		clamped &= rs.fpsLimit == want;
+	}
+	check("wkconfig.json's value kept in range", clamped);
+	g_settings["fpsLimit"] = before;
+	printf("FPSLIMIT all %d\n", (int)all);
+	if (!all)
+		exit(1);
+}
+
 const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GameSet, "Game set loading"},
 {Test_GSFileParser, "GSF Parser"},
@@ -20253,6 +20731,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_CampaignJson, "Campaigns as data: Kingmaker converted from its .cam to campaign.json (checked, the same as at load and read back), the format's checks, calendar and environment, profiles, mod format 3 (formats 1-3 load, a mod's campaign and text)"},
 {Test_MissionJson, "Missions and cinematics from data: branching campaigns by outcome and flags, intro/outro steps, mission.json compiled to game set script and played on a level (objectives, triggers, a cinematic, flags, CONQUER_LEVEL with an outcome), saved and loaded, the sample campaign"},
 {Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
+{Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
+{Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 };
 
 void LaunchTest()
@@ -20296,8 +20776,12 @@ void LaunchTest()
 		{ "HostileGuestJson", Test_HostileGuestJson },
 		{ "PauseAllowance", Test_PauseAllowance },
 		{ "MapFolderNew", Test_MapFolderNew },
+		{ "FireQuality", Test_FireQuality },
+		{ "RainFire", Test_RainFire },
+		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "Duel", Test_Duel },
+		{ "FrameRateLimit", Test_FrameRateLimit },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

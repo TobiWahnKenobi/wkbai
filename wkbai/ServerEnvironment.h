@@ -236,6 +236,14 @@ struct ServerEnvironment {
 	bool breakIce(Server& server, const Vector3& at, float radius, uint32_t shooter);
 	const std::vector<IceHole>& iceHoles() const { return holes; }
 	size_t iceSwimmerCount() const { return iceSwimmers.size(); }
+	// A loaded game: the ice, its holes, the tide, the currents and the path finding's cost of them
+	// as they were when it was saved. They are worked out once a second (update); until the first of
+	// those a loaded game had none, and a unit that looked for its way before it went another way
+	// than in the game that was saved (a guest who joined by a snapshot left the lockstep). A save
+	// from before the "onterrain" line: from the first update on, as before.
+	void restoreOnTerrain(Server& server);
+	// NETCLIMSG_FIRE_SHARES' bytes for those fires (at most 255: the id, the share of 255)
+	static std::string FireSharesPacket(const std::vector<std::pair<uint32_t, uint8_t>>& shares);
 	// tests: the ice's temperature held there (below -999: not)
 	float forceIceTemperature = -1000.0f;
 
@@ -375,6 +383,7 @@ private:
 	TideMap tides;
 	bool tidesPrepared = false, tideSent = false;
 	float nextTideUpdate = -1.0f;
+	float tideAt = -1.0f; // the time the terrain's tide is of (saved)
 	struct TidalTile { int tile; float level, bed; uint8_t cls; };
 	std::vector<TidalTile> tidalTiles;
 	std::set<uint32_t> tideSwimmers, aground;
@@ -438,7 +447,10 @@ private:
 	// over dry ground, hurting who is in it, setting buildings alight
 	// gen: steps from where the fire started (it spreads no further than about 12 * the risk);
 	// burnt: the tiles that burned (they don't burn again until the heat is over)
-	struct Wildfire { Vector3 pos; float born = 0, life = 0; SrvGORef visual; int gen = 0; };
+	// trees: how long it burns at least for the trees it lit (0: none), harming and passing from tree
+	// to tree when the grass is out, as their flames last (the clients', 90 s)
+	struct Wildfire { Vector3 pos; float born = 0, life = 0; SrvGORef visual; int gen = 0; float trees = 0; };
+	static constexpr size_t MAX_FIRE_PATCHES = 100;
 	std::vector<Wildfire> fires;
 	std::set<int> burnt;
 	// the trees and bushes a fire burned (by id; for good, saved): the client draws them charred,
@@ -469,7 +481,14 @@ private:
 	// the leg they walk)
 	struct FlowCell { int8_t dx = 0, dz = 0, sx = 0, sz = 0; uint8_t speed = 0, depth = 0, designed = 0; bool water = false; }; // (designed: 0.1 m/s)
 	PathCost pathCost;
-	void buildPathCost();
+	void buildPathCost(float now);
+	float pathCostAt = -1.0f; // when it was last looked at (saved: whether the tide rose then)
+	// the terrain frozen or thawed by the state's ice
+	void iceToTerrain(Server& server);
+	// what the tide is at that time, on the terrain, and each tidal tile's depth class by it
+	void tideToTerrain(Server& server, float now, bool logChanges);
+	// the "onterrain" line: what of the lazily worked out was there when the game was saved
+	struct Restore { bool there = false, floods = false, currents = false; float tideAt = -1.0f; } restore;
 	mutable std::map<const GameObjBlueprint*, uint8_t> hardiness;
 	std::vector<FlowCell> flowGrid;
 	std::vector<int> currentTiles;
@@ -492,7 +511,7 @@ private:
 	void iceHoleUnits(Server& server, int only, bool fell);
 	CurrentAt currentAtTile(int ti) const;
 	void sendFireShares(Server& server, NetLink* only);
-	void charTrees(Server& server, const Vector3& at);
+	int charTrees(Server& server, const Vector3& at); // (how many caught)
 	void updateFires(Server& server);
 	bool igniteAt(Server& server, const Vector3& pos, float life, int gen = 0);
 	float fuelAt(Server& server, const Vector3& pos);
