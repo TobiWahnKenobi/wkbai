@@ -10,6 +10,7 @@
 // - Economy asks for gold miners while gold doesn't come in (in the stage-1 baseline Belisar the
 //   Hammer had 200 gold from start to end of 30 minutes).
 // - The Builders' Guild sends a peasant to repair a damaged building (under 70 %) no enemy is at.
+//   Two at a time; after a raid (3 damaged and more, the home clear) up to 5.
 // - Research spends a surplus on the "Research ..." commands the idle buildings offer: military
 //   first for an aggressive General, the economy first for a careful one.
 
@@ -150,7 +151,19 @@ namespace {
 			}
 			if (g.played() >= 300.0f && !(MinOff() & 4194304) && g.now() >= millNoSiteUntil && millAhead(g))
 				return;
-			if (g.played() < 600.0f || (MinOff() & 524288))
+			// (before minute 10 only the Tavern, from "tavernFrom" (120 s; 0 off): its Mercenaries cost
+			// 20 gold and no food, 120 hp and 25 hand-to-hand, while the opening's food all goes into
+			// peasants and the start's 200 gold lay unspent. On Lakes Plus 2021's Gibbering Hordes, 2-7
+			// at a time from minute 8, cut down the ministry's few soldiers and militia at home; the
+			// scripts built a Tavern at minute 18-41 if at all. Lakes, 24 games each, nights off: Plus
+			// 2021 14 won against 7 without. Only with the nearest enemy starting within "tavernNear"
+			// (400) m: on Battleground (457 m) its 300 wood cost plain WKB games 14 against 19 and
+			// Plus 2021 17 against 21)
+			const float tavernFrom = Tune("tavernFrom", 120.0f);
+			const double tavernEnemy = g.board.get("map.nearestEnemy", -1.0);
+			const bool tavernMap = tavernEnemy >= 0.0 && tavernEnemy < Tune("tavernNear", 400.0f);
+			const bool early = g.played() < 600.0f;
+			if ((early && (tavernFrom <= 0.0f || !tavernMap || g.played() < tavernFrom)) || (MinOff() & 524288))
 				return;
 			// the General's plan: its building commission running, or the one after the economic
 			// building commission running. (Running, it wants its alignment's buildings by equations
@@ -213,7 +226,11 @@ namespace {
 				const GameObjBlueprint* bp = req.bpBuilding;
 				const GameObjBlueprint* fbp = bp ? gs->findBlueprint(Tags::GAMEOBJCLASS_BUILDING, bp->name + " Foundation") : nullptr;
 				const int cmd = bp ? gs->commands.names.getIndex("Build " + bp->name) : -1;
-				if (!fbp || cmd < 0 || !unlocks(bp) || req.fdAlreadyHaving->eval(&ctx).size() > 0 || HasFoundation(me, fbp))
+				// (early, the Shop too: the Tavern's command is refused until one stands)
+				const bool shop = early && _stricmp(bp ? bp->name.c_str() : "", "Shop Stone") == 0;
+				if (!fbp || cmd < 0 || !(unlocks(bp) || shop) || req.fdAlreadyHaving->eval(&ctx).size() > 0 || HasFoundation(me, fbp))
+					continue;
+				if (early && !shop && _stricmp(bp->name.c_str(), "Tavern Wood") != 0)
 					continue;
 				// (wanted by the running plan already: the scripts lay it)
 				if (running && req.vdCountNeeded->eval(&ctx) > 0.0f)
@@ -223,8 +240,9 @@ namespace {
 				if (food < fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST) || wood < fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST) + 50.0f
 					|| gold < fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST) + 20.0f) {
 					if (thinks % 6 == 0)
-						g.log(BUILDERS, "plan ahead: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f)", bp->name.c_str(), fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST),
-							fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST), food, wood, gold);
+						g.log(BUILDERS, "plan ahead: %s waits for %.0f/%.0f/%.0f (have %.0f/%.0f/%.0f; allowed %d, saving since %.0f)", bp->name.c_str(), fbp->getStartingItemValue(Tags::PDITEM_FOOD_COST),
+							fbp->getStartingItemValue(Tags::PDITEM_WOOD_COST), fbp->getStartingItemValue(Tags::PDITEM_GOLD_COST), food, wood, gold,
+							(int)StampdownAllowedByCommand(&srv, gs->commands[cmd].stampdownObject ? gs->commands[cmd].stampdownObject : fbp, me), planWaitSince);
 					// improvement 3 (WKB_MINOFF 67108864 off): its cost kept back, 5 minutes at most, then 3
 					// free (the dear ones were never paid: in 24 games of 90 minutes no Michael Statue, 1000
 					// food, and a Wickerman, 1000 wood, in 8)
@@ -553,6 +571,61 @@ namespace {
 			}
 			return false;
 		}
+		// The first Barracks (2026-12-09, WKB_MINTUNE barracksRescue=0 off): the scripts lay it at the
+		// start, and on some maps nobody builds it (Lakes, Elinor in slot 1: at (445, 245), 0 workers
+		// for 27 minutes; no soldier trained, 140-180 food unspent at minute 9, the peasants cut down
+		// at minute 12; Heavy Forest seed 5, 31 minutes). The site is a city building's under the
+		// players' own rules, inside the ring and reachable: the scripts just never keep builders on it. From minute 2 with no Barracks standing, Builders takes the
+		// foundation as its plan (three builders, the plan's own upkeep): it stood 50 s later.
+		uint32_t rescueId = 0;
+		float rescueSince = 0.0f;
+		void barracksRescue(Government& g) {
+			if (Tune("barracksRescue", 1.0f) <= 0.0f || g.played() < 120.0f)
+				return;
+			Server& srv = g.server;
+			ServerGameObject* me = g.player();
+			const float now = g.now();
+			if (planFoundation && planFoundation != rescueId)
+				return; // (the plan busy with its own)
+			ServerGameObject* found = nullptr;
+			bool standing = false;
+			std::vector<ServerGameObject*> todo{ me };
+			while (!todo.empty()) {
+				ServerGameObject* o = todo.back();
+				todo.pop_back();
+				for (const auto& [t, children] : o->children)
+					for (CommonGameObject* c : children) {
+						auto* b = (ServerGameObject*)c;
+						if (b->deleted || b->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+							continue;
+						todo.push_back(b);
+						if (b->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || b->blueprint->name.rfind("Barracks", 0) != 0)
+							continue;
+						if (b->blueprint->name.find("Foundation") == std::string::npos)
+							standing = true;
+						else if (!found || b->id < found->id)
+							found = b;
+					}
+			}
+			if (standing || !found) {
+				if (rescueId && planFoundation == rescueId && standing) {
+					g.log(BUILDERS, "barracks rescue: %u stands", rescueId);
+					board(g, "builders.barracksRescued");
+				}
+				if (!found || standing)
+					rescueId = 0;
+				return;
+			}
+			if (rescueId != found->id) {
+				rescueId = found->id;
+				rescueSince = now;
+				planFoundation = found->id;
+				planSince = now;
+				g.log(BUILDERS, "barracks rescue: %u at (%.0f, %.0f) taken on", found->id, found->position.x, found->position.z);
+				sendBuilders(g, found, 3 - (int)planBuilders.size());
+			}
+		}
+		static void board(Government& g, const char* key) { g.board.report(key, g.board.get(key) + 1); }
 		void sendBuilders(Government& g, ServerGameObject* f, int want) {
 			if (want <= 0)
 				return;
@@ -592,6 +665,7 @@ namespace {
 			// off): kept back, and so mined for (EconomyNeeds' saving)
 			if (!(MinOff() & 536870912))
 				me->aiController.reserveBuild[2] = std::max({ me->aiController.reserveBuild[2], me->aiController.naval.castleGold, me->aiController.naval.manorGold });
+			barracksRescue(g);
 			planAhead(g);
 			if (g_items.si < 0 || g_items.siCap < 0 || g_items.repair < 0)
 				return;
@@ -611,7 +685,11 @@ namespace {
 				else
 					++it;
 			}
-			if (repairing.size() >= 2)
+			// two repairers at a time; after a raid (3 damaged buildings and more, no threat at home now)
+			// up to "repairAfterRaid" (5; 2: as before), so the town stands again before the next one
+			// (the threat at home is held as a fading peak: under 20 is gone)
+			const int raidRepairs = (int)Tune("repairAfterRaid", 5.0f);
+			if (repairing.size() >= (size_t)std::max(2, raidRepairs))
 				return;
 			std::vector<ServerGameObject*> damaged;
 			std::vector<ServerGameObject*> todo{ me };
@@ -633,8 +711,9 @@ namespace {
 			std::sort(damaged.begin(), damaged.end(), [](auto* a, auto* b) { return a->id < b->id; });
 			const Command& cmd = srv.gameSet->commands[g_items.repair];
 			std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
+			const size_t most = damaged.size() + repairing.size() >= 3 && g.board.get("intel.threat.home") < 20.0 ? (size_t)std::max(2, raidRepairs) : 2;
 			for (ServerGameObject* b : damaged) {
-				if (repairing.size() >= 2)
+				if (repairing.size() >= most)
 					break;
 				if (!AIUtil::EnemiesNear(me, b->position, 40.0f, false).empty())
 					continue;
@@ -663,6 +742,8 @@ namespace {
 			if (const ServerGameObject* me = g.player(); me && (me->aiController.reserveBuild[0] > 0.0f || me->aiController.reserveBuild[2] > 0.0f))
 				lines.push_back("reserve " + Num(me->aiController.reserveBuild[0]) + " " + Num(me->aiController.reserveBuild[1]) + " "
 					+ Num(me->aiController.reserveBuild[2]));
+			if (rescueId)
+				lines.push_back("rescue " + std::to_string(rescueId) + " " + Num(rescueSince));
 			if (planFoundation) {
 				std::string l = "plan " + std::to_string(planFoundation) + " " + Num(planSince);
 				for (uint32_t id : planBuilders)
@@ -676,6 +757,8 @@ namespace {
 			if (sscanf(line.c_str(), "pwait %f %f", &planWaitSince, &planRestUntil) == 2)
 				return;
 			if (sscanf(line.c_str(), "millnosite %f", &millNoSiteUntil) == 1)
+				return;
+			if (sscanf(line.c_str(), "rescue %u %f", &rescueId, &rescueSince) == 2)
 				return;
 			if (float r[3]; sscanf(line.c_str(), "reserve %f %f %f", &r[0], &r[1], &r[2]) == 3) {
 				if (ServerGameObject* me = g.player())
@@ -943,7 +1026,7 @@ void EconomyNeeds(Government& g)
 	// and for the specialists (WKB_MINOFF 524288 off): from minute 8, 400. Every special unit and the
 	// plan's buildings cost gold, and the scripts mine none: the gold stayed at the start's 200 and
 	// below the whole game, so none of them was ever paid for
-	if (!(MinOff() & 524288) && g.played() > 480.0f)
+	if (!(MinOff() & 524288) && g.played() > Tune("goldFrom", 480.0f))
 		goldNeeded = std::max(goldNeeded, 400.0);
 	// and for the top tier being saved for (improvement 3, WKB_MINOFF 67108864 off): its gold and a little,
 	// with more miners the dearer it is (saving 300 gold for Crusade, Belisar's gold stayed at 5-50 for
@@ -1030,7 +1113,30 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	// 30 peasants against 50 and Elinor's ministry fell in 3 of 3 seeds by minute 40; at 60 it stood
 	// in 2 of 3 (45 and none stood too, seed 2). 72 games of 45 minutes: 30 46 wins, 60 44, 45 41,
 	// none 43, all within noise (the rush answer 520645e in all of them).
-	if (const int hold = (int)Tune("openingPeasants", 60.0f); hold > 0 && OpeningShort(g) > 0
+	// By the map (2026-12-09): with the nearest enemy starting within "openingNearDist" (600) m the hold
+	// is "openingNearPeasants" (25; 0: none): on Battleground the Elite had 10 Gibbering Hordes at
+	// minute 12 while Belisar's ministry, its food all going into peasants (44, food 0), had 2 Spearmen,
+	// and lost 25 peasants in 3 minutes. Held at 35 for everyone, Battleground won 9 of 12 against 6,
+	// Heavy Forest (far apart, no early rush) 4 against 9: so only where the enemy is near.
+	// Only with no nights (the day/night cycle off): Plus 2021, 72 games, nights off 44 won against 40,
+	// nights on 42 against 52; with nights the first rush meets the night, and 60 tested best there.
+	// (With the raid fixes and the first Barracks: nights off 45, nights on 51 against 52.)
+	const double nearestEnemy = g.board.get("map.nearestEnemy", -1.0);
+	const bool nights = srv.environment.enabled() && srv.environment.settings.dayNight;
+	// Not the nearest maps, under "openingNearMin" (400) m: there the peasants' militia (the rush
+	// answer) reach the palace in time and the economy counts more. Lakes (348 m), 24 games each with
+	// nights off, the hold against none: plain WKB 3 won against 9, Plus 2021 5 against 7, Plus v9.5 14
+	// against 14 (Battleground 457 m keeps the hold, Heavy Forest 642 m never had it).
+	// The near hold 25, not 35 (2026-12-11): at 35 Belisar's ministry put every food into peasants
+	// until minute 11 and had no soldier when plain WKB's rush came at minute 12 (Elinor trained one a
+	// minute from the start). Battleground, 24 games each, nights off: plain WKB 19 against 17 (20: 18),
+	// Plus 2021 21 against 20, Plus v9.5 16 against 15.
+	const bool nearMap = !nights && nearestEnemy >= Tune("openingNearMin", 400.0f) && nearestEnemy < Tune("openingNearDist", 600.0f);
+	if (getenv("WKB_TRACE_NEAR") && g.board.get("labour.nearLogged") == 0.0 && nearestEnemy >= 0.0) {
+		g.board.report("labour.nearLogged", 1.0);
+		printf("NEAR player %u: nearest enemy start %.0f m%s\n", me->id, nearestEnemy, nearMap ? " (near)" : "");
+	}
+	if (const int hold = (int)(nearMap ? Tune("openingNearPeasants", 25.0f) : Tune("openingPeasants", 60.0f)); hold > 0 && OpeningShort(g) > 0
 		&& (g.board.get("intel.rivals") <= 1.0 || Tune("ffaHold", 0.0f) != 0.0f))
 		ai.ministryPeasantCap = std::min(ai.ministryPeasantCap, std::max(hold, (int)peasants.size())); // (a hold, no peasant is lost: those over it stay, none comes)
 	// More farms with wood to spare (WKB_MINOFF 262144 off). The Kingmaker scripts want max(10,
@@ -1044,7 +1150,8 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 	if (g_items.warFarms >= 0 && !(MinOff() & 262144)) {
 		const float wood = me->getItem(Tags::PDITEM_WOOD), food = me->getItem(Tags::PDITEM_FOOD);
 		const double set = g.board.get("labour.farmsSet");
-		const bool on = set > 0.0 ? wood >= 200.0f : wood > Tune("farmWood", 250.0f) && food < 500.0f;
+		const float farmWood = Tune("farmWood", 250.0f);
+		const bool on = set > 0.0 ? wood >= std::min(200.0f, farmWood * 0.6f) : wood > farmWood && food < 500.0f;
 		if (on) {
 			const int want = std::max(10, (int)std::ceil(peasants.size() / Tune("farmRatio", 1.6f)));
 			if (me->getItem(g_items.warFarms) < (float)want) {
@@ -1060,6 +1167,37 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			g.log(LABOUR, "the farms back to the scripts' number (wood %.0f)", wood);
 			g.board.report("labour.farmsSet", 0);
 		}
+	}
+	// Farms before walls ("wallsFarms" farms, 0 off; until minute "wallsUntil"; "wallsWood" wood lifts it).
+	// The scripts keep a peasant at the walls the engine lays around every civic building: 30 wood a
+	// piece, a farm 50. Belisar's ministry on Battleground had 3-5 pieces more begun than plain WKB at
+	// minutes 5-20, 90-170 wood and 5-9 farms against 14.
+	{
+		bool noWalls = false;
+		if (const int want = (int)Tune("wallsFarms", 0.0f); want > 0 && g.played() < 60.0f * Tune("wallsUntil", 25.0f)
+			&& me->getItem(Tags::PDITEM_WOOD) < Tune("wallsWood", 300.0f)) {
+			int farms = 0;
+			std::vector<ServerGameObject*> todo { me };
+			while (!todo.empty()) {
+				ServerGameObject* o = todo.back();
+				todo.pop_back();
+				for (auto& [bp, children] : o->children)
+					for (CommonGameObject* c : children) {
+						auto* b = (ServerGameObject*)c;
+						if (b->deleted || b->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER)
+							continue;
+						todo.push_back(b);
+						const std::string& n = b->blueprint->name;
+						farms += b->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && n.find("Farm") != std::string::npos
+							&& n.find("Foundation") == std::string::npos;
+					}
+			}
+			noWalls = farms < want;
+		}
+		if (noWalls != ai.ministryNoWalls)
+			g.log(LABOUR, noWalls ? "farms before walls: nobody builds walls" : "the walls again");
+		ai.ministryNoWalls = noWalls;
+		g.board.report("labour.noWalls", noWalls ? 1.0 : 0.0);
 	}
 	ai.ministryPeasants = (int)peasants.size();
 	g.board.report("labour.cap", ai.ministryPeasantCap);
@@ -1124,7 +1262,20 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				if (answer && me->getItem(noMilitia) != 0.0f)
 					me->setItem(noMilitia, 0.0f);
 			}
-			ai.ministryMilitia = answer;
+			// The calm opening (WKB_MINTUNE calmOpening = its minutes, 0 off): no militia while fewer than 3
+			// enemy fighters are within 250 m of the palace. The scripts make some for every enemy
+			// peasant they see there: Battleground, slot 1, Belisar armed them one to four at a time
+			// for woodcutters at the contested wood, and 3-6 of his 18 people stood idle in between.
+			bool calm = false;
+			if (const float minutes = Tune("calmOpening", 0.0f); minutes > 0.0f && !answer) {
+				if (g.board.get("labour.openedAt", -1.0) < 0.0)
+					g.board.report("labour.openedAt", now);
+				calm = now - g.board.get("labour.openedAt") < 60.0f * minutes && AIUtil::EnemiesNear(me, home, 250.0f, false).size() < 3;
+				if (calm)
+					me->setItem(noMilitia, 1.0f);
+			}
+			g.board.report("labour.calm", calm ? 1.0 : 0.0); // (kept in saves: Ministries.cpp)
+			ai.ministryMilitia = answer || calm;
 			const bool palaceFalling = palace && si >= 0 && siCap >= 0 && palace->getItem(siCap) > 0.0f && palace->getItem(si) < 0.6f * palace->getItem(siCap);
 			// (the palace falling, and the threat over twice the defence or War's defence unable to meet
 			// the palace's attackers with every soldier there is: four players, a Kingmaker overrun lost
@@ -1172,7 +1323,16 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			// "Disband Militia"; the scripts never send them back: in a four-player game 43 militia stayed
 			// soldiers until they died, the economy gone)
 			// (and not while the threat is more than the soldiers can meet)
-			if (!emergency && threat <= defence) {
+			// The economy's floor (WKB_MINTUNE militiaFloor=0 off): with fewer than "militiaKeep" (15)
+			// peasants left, no rush being answered and the palace not in its last stand, militia go back
+			// to work too, as many as bring the peasants back to the keep. On Lakes (2026-12-19, plain
+			// WKB, Belisar's ministry in slot 2: 1 won of 12) the rush answer's militia went into the
+			// scripts' attacking army, the enemy stayed near the home all game (the threat over the
+			// defence), and none ever went back: 14-19 militia and 4-8 peasants from minute 30, 11 farms
+			// with no farmer, the food at 0, against the enemy's 84 peasants and 19 farms.
+			const int floorKeep = Tune("militiaFloor", 0.0f) > 0.0f && !answer && !lastStand ? (int)Tune("militiaKeep", 15.0f) - (int)peasants.size() : 0;
+			if ((!emergency && threat <= defence) || floorKeep > 0) {
+				const bool toFloor = !(!emergency && threat <= defence); // (only up to the keep)
 				int disbanded = 0;
 				const GameSet* gs = srv.gameSet.get();
 				std::vector<ServerGameObject*> militia;
@@ -1187,7 +1347,9 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 							if (u->deleted)
 								continue;
 							if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) {
-								if (u->blueprint->name.find("Militia") != std::string::npos && !ai.ministryUnits.count(u->id) && !(u->flags & ServerGameObject::fTerminated))
+								// (the floor takes those War's missions hold too: the Kingmaker armies are War's, and
+								// on Lakes all 15-20 militia were in them, so none ever came back)
+								if (u->blueprint->name.find("Militia") != std::string::npos && (toFloor || !ai.ministryUnits.count(u->id)) && !(u->flags & ServerGameObject::fTerminated))
 									militia.push_back(u);
 							}
 							else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
@@ -1195,23 +1357,102 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 						}
 				}
 				std::sort(militia.begin(), militia.end(), [](auto* a, auto* b) { return a->id < b->id; });
+				int nearEnemy = 0, refused = 0;
 				for (ServerGameObject* u : militia) {
-					if (!AIUtil::EnemiesNear(me, u->position, 100.0f, false).empty())
+					if (toFloor && disbanded >= floorKeep)
+						break;
+					if (!AIUtil::EnemiesNear(me, u->position, 100.0f, false).empty()) {
+						nearEnemy++;
 						continue;
+					}
+					// (already walking back: the order once, not every think, which restarted the walk)
+					if (strstr(CurrentOrder(srv, u), "Convert to Peasant") || strstr(CurrentOrder(srv, u), "Demob"))
+						continue;
+					const int before = disbanded;
 					for (const Command* c : u->blueprint->offeredCommands) {
 						const std::string& n = gs->commands.names.getString(c->id);
-						if (n.find("Militia") == std::string::npos || n.find("Convert") != std::string::npos || !c->canBeExecuted(u, nullptr))
+						// (the militia's own command is "Convert to Peasant": the name match before it,
+						// "Militia" and not "Convert", never found one, so no militia ever went back to
+						// work; the Demob task walks to the nearest manor or village itself)
+						if (n != "Convert to Peasant" || !c->canBeExecuted(u, palace))
 							continue;
-						c->execute(u, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+						c->execute(u, palace, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, palace ? palace->position : u->position);
+						ai.ministryUnits.erase(u->id);
 						disbanded++;
 						break;
 					}
+					if (disbanded == before)
+						refused++;
+				}
+				if (toFloor && !disbanded && g.now() - (float)g.board.get("labour.floorLog", -1.0e9) > 60.0f) {
+					g.board.report("labour.floorLog", g.now());
+					g.log(LABOUR, "the economy's floor: %d peasants, %zu militia, none back (%d near enemies, %d refused)", (int)peasants.size(), militia.size(), nearEnemy, refused);
 				}
 				if (disbanded) {
-					g.log(LABOUR, "%d militia back to work", disbanded);
+					g.log(LABOUR, toFloor ? "%d militia back to work (the economy's floor)" : "%d militia back to work", disbanded);
 					g.board.report("labour.disbanded", g.board.get("labour.disbanded") + disbanded);
 				}
 			}
+		}
+	}
+	// The peasants away from the palace (WKB_MINTUNE; every think, 2 s).
+	// (Peasants that ran from a stronger enemy were tried here and taken out: 24 of 48 games won on
+	// Heavy Forest and Lakes with it, 35 of 48 without. Those who stay at work are worth more.)
+	// The shy woodcutters ("shyWood" m, 0 = off, the default: with 265, 30 of 48 games won on Battleground
+	// against 26, not settled yet): until minute "shyUntil" (20) no tree inside the square of
+	// that half side round an enemy's palace, where the Kingmaker scripts make 1.75 militia for every
+	// enemy unit they see. Battleground, Belisar in slot 2: the first Village Wood stands 258 m from
+	// Elinor's palace, its woodcutters went north of it, and 8 militia killed 5 of 18 peasants by minute
+	// 3 in 36 of 36 games. Only where the enemy starts "openingNearMin" (400) m away or further: on Lakes
+	// (348 m) the square takes in most of the land between.
+	if (palace) {
+		const float shy = nearestEnemy >= Tune("openingNearMin", 400.0f) ? Tune("shyWood", 0.0f) : 0.0f;
+		std::vector<Vector3> theirs; // the enemies' palaces
+		if (shy > 0.0f && g_items.chop >= 0 && g.board.get("labour.since", -1.0) < 0.0)
+			g.board.report("labour.since", now);
+		if (shy > 0.0f && g_items.chop >= 0 && now - g.board.get("labour.since") < 60.0f * Tune("shyUntil", 20.0f))
+			for (const auto& [type, children] : ((ServerGameObject*)srv.getLevel())->children)
+				for (CommonGameObject* c : children)
+					if (auto* o = (ServerGameObject*)c; o != me && !o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && o->blueprint->name != "Neutral Player" && AIUtil::IsEnemy(me, o))
+						if (ServerGameObject* h = AIUtil::Palace(o))
+							theirs.push_back(h->position);
+		auto inSquare = [&](const Vector3& at) {
+			for (const Vector3& h : theirs)
+				if (std::abs(at.x - h.x) < shy && std::abs(at.z - h.z) < shy)
+					return true;
+			return false;
+		};
+		int moved = 0;
+		for (ServerGameObject* p : peasants) {
+			if (!p->isInteractable() || Lodged(p) || ai.navalUnits.count(p->id) || (p->position - home).sqlen2xz() < 100.0f * 100.0f)
+				continue;
+			if (!theirs.empty() && !ai.ministryHeld.count(p->id)) {
+				const Order* o = p->orderConfig.getCurrentOrder();
+				if (!o || !o->blueprint || !strstr(CurrentOrder(srv, p), "Chop"))
+					continue;
+				bool inside = inSquare(p->position);
+				for (const auto& t : o->tasks)
+					if (ServerGameObject* tree = t->target.get())
+						inside |= tree->blueprint->name.find("Tree") != std::string::npos && inSquare(tree->position);
+				if (!inside)
+					continue;
+				// (a tree near the work first, some way towards home, then one at home)
+				const Vector3 back = (home - p->position).normal2xz();
+				ServerGameObject* tree = nullptr;
+				for (float d = 70.0f; d <= 140.0f && !tree; d += 70.0f)
+					if (ServerGameObject* f = FindWork(srv, p, g_items.chop, "Tree", p->position + back * d, 60.0f); f && !inSquare(f->position))
+						tree = f;
+				if (!tree)
+					tree = FindWork(srv, p, g_items.chop, "Tree", home, 150.0f);
+				if (tree && !inSquare(tree->position)) {
+					srv.gameSet->commands[g_items.chop].execute(p, tree, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+					moved++;
+				}
+			}
+		}
+		if (moved) {
+			g.board.report("labour.shyMoved", g.board.get("labour.shyMoved") + moved);
+			g.log(LABOUR, "%d woodcutters called away from an enemy's palace", moved);
 		}
 	}
 	// the gold miners: the dead and those whose gold ran out let go (another gold source first)

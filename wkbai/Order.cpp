@@ -523,8 +523,10 @@ Order* OrderConfiguration::assignOrder(const OrderBlueprint* orderBlueprint, int
 	// a peasant on its way into its shelter for the night or winter, inside or waiting for one
 	// (PeasantLodging) takes no orders but the lodging's own: not the player's, the AI's or the
 	// scripts' (a dying one's "Die" still)
+	// one awake at night because of an enemy or a fire refuses only work (LodgingRefusesWork)
 	if (gameobj->lodging != LODGE_NONE && gameobj->lodging != LODGE_RETURNING && !g_lodgingOrders
-		&& !(gameobj->flags & CommonGameObject::fTerminated))
+		&& !(gameobj->flags & CommonGameObject::fTerminated)
+		&& (gameobj->lodging != LODGE_ALARM || LodgingRefusesWork(orderBlueprint)))
 		return nullptr;
 	// As WKB.exe's 0x562130: an order that would replace the current one (DO_FIRST, FORGET_EVERYTHING_ELSE)
 	// - is refused while the current order can't be interrupted (CANNOT_INTERRUPT_ORDER, 0x53fbd0);

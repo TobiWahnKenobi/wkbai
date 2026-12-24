@@ -307,11 +307,22 @@ namespace {
 			ServerGameObject* palace = AIUtil::Palace(me);
 			const Vector3 home = palace ? palace->position : Vector3(0, 0, 0);
 
+			// One look at a time with an enemy army at the door (WKB_MINTUNE rescout=0 off): with the
+			// warning (enemy fighters within 500 m) or a threat at home, a new scout or watch post only
+			// "rescout" (75) s after the last lookout was lost. On Lakes (2026-12-19) an army camped
+			// 250-500 m out, outside the defence's places, and every few seconds a new lookout walked into
+			// it (four lost in two minutes). None at all was worse (8 and 12 of 24 against 11 and 14): the
+			// lookouts' sightings keep the warning and the guard's measure fresh; one a minute and more
+			// keeps that. Meanwhile the defence sallies out when the home is strong enough (Defend).
+			const bool lookNow = Tune("rescout", 0.0f) <= 0.0f || (b.get("intel.approach") < 1.0 && b.get("intel.threat.home") < 20.0)
+				|| now - (float)b.get("war.lookLostAt", -1.0e9) > Tune("rescout", 0.0f);
 			// a scout while nothing of the enemies' buildings is known: towards the nearest enemy's start
 			bool anyKnown = false;
 			for (const auto& [id, s] : g.picture.sightings)
 				anyKnown |= s.building;
 			if (!anyKnown && !scouting && b.get("war.available") >= 1) {
+				if (!lookNow)
+					return; // (as without the rule: nothing known, nothing else to plan)
 				ServerGameObject* nearest = nullptr;
 				float best = 0.0f;
 				for (ServerGameObject* e : enemies) {
@@ -337,7 +348,7 @@ namespace {
 			// from minute 8. In the long games the ministry lost its home twice to an army nothing had seen
 			// coming; a lookout keeps Intelligence's picture of the enemy's army (the guard's measure) fresh
 			// and warns earlier. A careful General keeps two (the second at 25 %).
-			if (const int posts = (int)Tune("watchPosts", 1.0f) + (c.aggression < 0.4f ? 1 : 0); posts > 0 && watching < posts && g.played() > 480.0f
+			if (const int posts = (int)Tune("watchPosts", 1.0f) + (c.aggression < 0.4f ? 1 : 0); posts > 0 && watching < posts && lookNow && g.played() > 480.0f
 				&& b.get("war.available") >= 1 && palace) {
 				ServerGameObject* nearest = nullptr;
 				Vector3 at;
@@ -358,6 +369,94 @@ namespace {
 					m.want = 1;
 					m.maxLoss = 1.0f;
 					give(g, m, "a watch post towards the nearest enemy");
+				}
+			}
+
+			// A new look (step 3 of the observations, 2026-12-20; WKB_MINTUNE lookBelow=0 off): an enemy army
+			// (5 or more fighters of one player within 80 m of each other when last seen) whose picture has
+			// faded below "lookBelow" (0.3) certainty, the bar raised by its heading (marching towards us:
+			// up to 1.5 times, away: down to half), within "lookRange" (1200) m of home, gets one lookout:
+			// the cheapest fast unit (the lookouts' order: light cavalry, then heavy, the weakest first),
+			// never militia; one at a time, "lookEvery" (90) s apart. The most dangerous first: power by
+			// heading, nearer counts more.
+			if (getenv("WKB_LOOKDIAG") && now - (float)b.get("war.lookDiag", -1.0e9) > 60.0f) {
+				b.report("war.lookDiag", now);
+				int groups5 = 0, faded = 0, near = 0;
+				{
+					const Decay decay = Decay::Tuned();
+					for (const auto& [id, s] : g.picture.sightings)
+						if (s.fighter) {
+							int n = 0;
+							for (const auto& [id2, s2] : g.picture.sightings)
+								n += s2.fighter && s2.player == s.player && (s2.x - s.x) * (s2.x - s.x) + (s2.z - s.z) * (s2.z - s.z) < 80.0f * 80.0f;
+							groups5 += n >= 5;
+							faded += Certainty(s, now, decay) < 0.3f;
+							near += dm::hypot(s.x - home.x, s.z - home.z) < 1200.0f;
+						}
+				}
+				g.log(GENERALS, "look gates: scouting %d, lookNow %d, available %.0f, since %.0f, fighters in 5-groups %d, faded %d, near %d, missions %d of %d",
+					(int)scouting, (int)lookNow, b.get("war.available"), now - (float)b.get("war.lookAt", -1.0e9), groups5, faded, near, given, maxMissions);
+			}
+			if (const float below = Tune("lookBelow", 0.3f); below > 0.0f && !scouting && lookNow && palace && b.get("war.available") + b.get("war.guard") >= 3
+				&& now - (float)b.get("war.lookAt", -1.0e9) > Tune("lookEvery", 90.0f)) {
+				const Decay decay = Decay::Tuned();
+				const std::vector<std::pair<float, float>> ours{ { home.x, home.z } };
+				std::vector<const Sighting*> fighters;
+				for (const auto& [id, s] : g.picture.sightings)
+					if (s.fighter)
+						fighters.push_back(&s);
+				std::vector<int> group(fighters.size(), -1);
+				float bestScore = 0.0f, bx = 0.0f, bz = 0.0f, bSure = 0.0f;
+				int bN = 0;
+				uint32_t bPlayer = 0;
+				for (size_t i = 0; i < fighters.size(); i++) {
+					if (group[i] >= 0)
+						continue;
+					group[i] = (int)i;
+					std::vector<size_t> members{ i };
+					for (size_t k = 0; k < members.size(); k++) {
+						const Sighting* a = fighters[members[k]];
+						for (size_t j = 0; j < fighters.size(); j++)
+							if (group[j] < 0 && fighters[j]->player == a->player
+								&& (fighters[j]->x - a->x) * (fighters[j]->x - a->x) + (fighters[j]->z - a->z) * (fighters[j]->z - a->z) < 80.0f * 80.0f) {
+								group[j] = (int)i;
+								members.push_back(j);
+							}
+					}
+					if (members.size() < 5)
+						continue;
+					float power = 0.0f, sure = 0.0f, factor = 0.0f, x = 0.0f, z = 0.0f;
+					for (size_t k : members) {
+						const Heading h = Predict(*fighters[k], now, ours, Tune("headingWeight", 0.5f), Tune("predictMax", 60.0f));
+						power += fighters[k]->power;
+						sure += Certainty(*fighters[k], now, decay);
+						factor += h.factor;
+						x += h.x;
+						z += h.z;
+					}
+					const float n = (float)members.size();
+					sure /= n; factor /= n; x /= n; z /= n;
+					const float d = dm::hypot(x - home.x, z - home.z);
+					if (sure >= below * factor || d > Tune("lookRange", 1200.0f))
+						continue;
+					const float score = power * factor / (1.0f + d / 500.0f);
+					if (score > bestScore) {
+						bestScore = score; bx = x; bz = z; bSure = sure; bN = (int)members.size(); bPlayer = fighters[i]->player;
+					}
+				}
+				if (bN > 0) {
+					Mission m;
+					m.kind = Mission::SCOUT;
+					m.goal = 1; // (a new look, not the first search for the enemy's buildings)
+					m.enemy = bPlayer;
+					m.tx = bx;
+					m.tz = bz;
+					m.want = 1;
+					m.maxLoss = 1.0f;
+					b.report("war.lookAt", now);
+					g.log(GENERALS, "a new look at an army of %d, %.0f m from home, known %.0f%% sure", bN, dm::hypot(bx - home.x, bz - home.z), 100.0f * bSure);
+					give(g, m, "a new look at a fading army");
+					return;
 				}
 			}
 
@@ -669,22 +768,33 @@ namespace {
 	// then recall the attacks).
 	constexpr float REACH = 80.0f; // how far beyond a place its attackers may shoot from
 
-	bool Defend(Government& g, ServerGameObject* me, std::vector<ServerGameObject*>& home)
+	bool Defend(Government& g, ServerGameObject* me, std::vector<ServerGameObject*>& home, bool sallyOnly = false)
 	{
 		Server& srv = g.server;
 		ServerGameObject* palace = AIUtil::Palace(me);
-		struct Place { Vector3 at; float radius; bool palace; };
+		struct Place { Vector3 at; float radius; bool palace; bool sally = false; };
 		std::vector<Place> places;
-		if (palace)
+		if (palace && !sallyOnly)
 			places.push_back({ palace->position, 250.0f, true });
+		// The sally (WKB_MINTUNE sally=0 off): an enemy army Intelligence warns of within 500 m, standing
+		// outside the palace's 250 m, is a place too, at the middle of those seen; the soldiers at home
+		// go out only when they are "sallyRatio" (1.3) times its strength, else they stay home and the
+		// barracks build up (no peasants flee from it). On Lakes (2026-12-19) 11 to 20 enemy fighters
+		// camped there for minutes and nothing met them.
+		if (palace && Tune("sally", 0.0f) > 0.0f && g.board.get("intel.approach") >= 3.0) {
+			const Vector3 at((float)g.board.get("intel.approachX"), 0.0f, (float)g.board.get("intel.approachZ"));
+			if ((at - palace->position).sqlen2xz() > 200.0f * 200.0f)
+				places.push_back({ at, 80.0f, false, true });
+		}
 		std::vector<ServerGameObject*> towns;
-		AIUtil::CollectTowns(me, towns);
+		if (!sallyOnly)
+			AIUtil::CollectTowns(me, towns);
 		std::sort(towns.begin(), towns.end(), [](auto* a, auto* b) { return a->id < b->id; });
 		for (ServerGameObject* t : towns)
 			if (!palace || (t->position - palace->position).sqlen2xz() > 200.0f * 200.0f)
 				places.push_back({ t->position, 150.0f, false });
 		const std::vector<ServerGameObject*> peasants = AIUtil::Peasants(me);
-		for (size_t i = 0; i < peasants.size(); i += std::max<size_t>(1, peasants.size() / 30))
+		for (size_t i = 0; !sallyOnly && i < peasants.size(); i += std::max<size_t>(1, peasants.size() / 30))
 			places.push_back({ peasants[i]->position, 40.0f, false });
 		std::set<ServerGameObject*> seen;
 		struct Threat { Place place; std::vector<ServerGameObject*> enemies; };
@@ -736,6 +846,8 @@ namespace {
 			if (t.enemies.size() >= 5)
 				if (ServerGameObject* owner = t.enemies.front()->getPlayer())
 					g.board.report("war.struckBy." + std::to_string(owner->id), g.now());
+			if (t.place.sally && ratio < Tune("sallyRatio", 1.3f))
+				continue; // (not strong enough: home, building up)
 			if (!t.place.palace && ratio < 0.8f) {
 				// no help that would win: the peasants there walk home
 				std::vector<ServerGameObject*> flee;
@@ -762,7 +874,7 @@ namespace {
 				m.state = Mission::OUT;
 				m.maxLoss = 1.0f; // (a defence doesn't give up: if it can't win, it isn't sent)
 				char why[120];
-				snprintf(why, sizeof(why), "%zu enemies at the %s", t.enemies.size(), t.place.palace ? "palace" : t.place.radius > 100.0f ? "town" : "peasants");
+				snprintf(why, sizeof(why), "%zu enemies at the %s", t.enemies.size(), t.place.palace ? "palace" : t.place.sally ? "door (a sally)" : t.place.radius > 100.0f ? "town" : "peasants");
 				GiveMission(g, m, why);
 				mi = (int)g.missions.size() - 1;
 			}
@@ -787,6 +899,8 @@ namespace {
 			g.log(WAR, "%zu soldiers to defend at (%.0f, %.0f) against %zu (mission %u, %.2f times their strength)", used, t.place.at.x, t.place.at.z,
 				t.enemies.size(), m.id, ratio);
 		}
+		if (sallyOnly)
+			return false;
 		g.board.report("war.threats", (double)threats.size());
 		g.board.report("war.defenders", g.board.get("war.defenders") + sentNow);
 		// (the rest stays sorted by id, as the guard below takes it)
@@ -850,7 +964,8 @@ namespace {
 			std::vector<ServerGameObject*> home = ai.freeFighters(myPalace ? myPalace->position : me->playerStartCameraPosition);
 			std::sort(home.begin(), home.end(), [](auto* a, auto* b) { return a->id < b->id; });
 			// the defence first: soldiers from home to every threat, as many as it needs (they leave the pool)
-			const bool palaceUnmet = ai.ministryDefence ? Defend(g, me, home) : false;
+			// (with the war layer defending home, only the sally: an army camped at the door, Defend)
+			const bool palaceUnmet = ai.ministryDefence ? Defend(g, me, home) : Defend(g, me, home, true);
 			g.board.report("war.palaceUnmet", palaceUnmet ? 1.0 : 0.0);
 			// a home guard: more for a careful General, more with a threat at home, and at home at least
 			// as much power as (1.2 - 0.4 x aggression) times the strongest enemy army Intelligence knows
@@ -877,7 +992,10 @@ namespace {
 				// known: with all of it kept, a General facing a big army never attacked at all and lost to
 				// the war layer's waves)
 				const float keep = against * (1.0f - 0.4f * g.personality.aggression);
-				const float share = armies > 1 ? Tune("guardShareMany", 0.75f) : Tune("guardShare", 0.6f);
+				// without nights (no night waves to hold against) 40 %: 72-game checks per opponent, nights off
+				// 163 vs 156 of 216 (Plus 60/57, plain 52/49, v9.5 51/50); with nights 40 % lost (144 vs 154), so 60 % stays
+				const bool nights = g.server.environment.enabled() && g.server.environment.settings.dayNight;
+				const float share = armies > 1 ? Tune("guardShareMany", 0.75f) : (nights ? Tune("guardShare", 0.6f) : Tune("guardShareDay", 0.4f));
 				// the strongest stay home first
 				std::vector<ServerGameObject*> byPower = home;
 				std::stable_sort(byPower.begin(), byPower.end(), [](ServerGameObject* a, ServerGameObject* b) { return AIUtil::UnitPower(a) > AIUtil::UnitPower(b); });
@@ -937,11 +1055,21 @@ namespace {
 			// abilities at home, with enemies there
 			if (threat > 0.0f)
 				UseAbilities(g, home, ready);
-			if (available <= 0)
+			// (a new look's lookout (step 3) may come out of the guard: on Battleground the guard held every
+			// soldier at home all game, "available" 0, and no look ever had a unit; one fast unit for two minutes)
+			bool lookWaiting = false;
+			for (Mission& m : g.missions)
+				lookWaiting |= m.kind == Mission::SCOUT && m.goal == 1 && (int)g.alive(m).size() < m.want;
+			if (available <= 0 && !lookWaiting)
 				return;
 			// the soldiers that may go: the guard stays (the first, by id: the oldest)
-			std::vector<ServerGameObject*> free(home.begin() + guard, home.end());
+			std::vector<ServerGameObject*> free(home.begin() + (available > 0 ? guard : 0), home.end());
 			for (Mission& m : g.missions) {
+				if (available <= 0 && !(m.kind == Mission::SCOUT && m.goal == 1))
+					continue;
+				// (one lookout per new look: if it falls, that says where the army is; no second after it)
+				if (m.kind == Mission::SCOUT && m.goal == 1 && !m.units.empty())
+					continue;
 				const std::vector<ServerGameObject*> have = g.alive(m);
 				const int need = m.want - (int)have.size();
 				// (a campaign's sappers march with it, two at most: they build its engines in the field, as
@@ -1011,8 +1139,22 @@ namespace {
 				std::stable_sort(free.begin(), free.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 					const float sa = score(a), sb = score(b);
 					return sa != sb ? sa > sb : a->id < b->id; });
-				std::vector<ServerGameObject*> given(free.begin(), free.begin() + std::min<size_t>(need, free.size()));
-				free.erase(free.begin(), free.begin() + given.size());
+				// (no militia as lookouts, WKB_MINTUNE militiaLook=1 allows them: they are the farmers and
+				// builders after the fight, and a lookout is lost more often than not; the last resort only,
+				// no other free unit and the enemy seen near home)
+				std::vector<ServerGameObject*> pick = free;
+				if ((m.kind == Mission::SCOUT || m.kind == Mission::WATCH) && Tune("militiaLook", 0.0f) <= 0.0f) {
+					auto isMilitia = [](ServerGameObject* u) { return u->blueprint->name.find("Militia") != std::string::npos; };
+					const bool other = std::any_of(pick.begin(), pick.end(), [&](ServerGameObject* u) { return !isMilitia(u); });
+					const bool danger = g.board.get("intel.approach") >= 1.0 || g.board.get("intel.threat.home") >= 20.0;
+					if (other || !danger || m.goal == 1)
+						pick.erase(std::remove_if(pick.begin(), pick.end(), isMilitia), pick.end());
+					if (pick.empty())
+						continue;
+				}
+				std::vector<ServerGameObject*> given(pick.begin(), pick.begin() + std::min<size_t>(need, pick.size()));
+				for (ServerGameObject* u : given)
+					free.erase(std::find(free.begin(), free.end(), u));
 				// the supports with an attack (WKB_MINOFF 524288 off): one per 8 soldiers of those
 				// the free fighters leave at home (priests, bishops, inquisitors, priestesses, spies:
 				// not fighters, so no mission ever took them; they heal, curse, bless and set fires
@@ -1131,6 +1273,8 @@ namespace {
 				g.log(GENERALS, "mission %u (%s) ends: %s; %zu of %d back, %d kills, %d buildings razed, %.0f s, target left %.2f", m.id, Mission::KindName(m.kind), end,
 					units.size(), std::max(m.startUnits, (int)m.units.size()), kills, m.progress, now - m.since, left);
 				g.log(GENERALS, "mission %u back: %s", m.id, Composition(units).c_str());
+				if ((m.kind == Mission::SCOUT || m.kind == Mission::WATCH) && units.empty())
+					g.board.report("war.lookLostAt", now);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
@@ -1818,6 +1962,15 @@ namespace {
 				return nullptr;
 			switch (m.kind) {
 			case Mission::SCOUT: {
+				// a new look (step 3): to the army's likely place; done there (what it saw is in the picture
+				// now) or after 2 minutes, then home
+				if (m.goal == 1) {
+					if ((at - Vector3(m.tx, 0, m.tz)).len2xz() < 40.0f || now - m.stateSince > 120.0f)
+						return "done";
+					if (!units.front()->orderConfig.getCurrentOrder())
+						AIUtil::Hold(me, units, Vector3(m.tx, 0, m.tz), nullptr);
+					return nullptr;
+				}
 				ServerGameObject* e = srv.findObject(m.enemy);
 				const bool palaceKnown = g.board.get("intel." + std::to_string(m.enemy) + ".palace") > 0.0;
 				bool buildings = false;

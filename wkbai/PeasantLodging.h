@@ -19,6 +19,12 @@
 // - A shelter on fire (the scripts' "Burning Buildings") wakes its sleepers and those on the way
 //   in: they put it out and repair it (the scripts' "Extinguish", then "Repair"), then go back in
 //   if it is still night, else to the work they left. Nobody goes into a burning shelter.
+// - The alarm: an enemy soldier within 30 m of a shelter wakes the sleepers of that shelter only
+//   (the user's rule, 2026-12-23: awake at night they flee, repair or put out fires, they never
+//   work). A shelter near on fire: they put it out; damaged, with at least five of them to an
+//   enemy: they repair it; else they flee to the nearest safe shelter and sleep there; without
+//   one they run from the enemy and go back in when it is gone. They refuse work (farms, wood,
+//   mines, shops, new building) until dawn, not the call to the militia nor a player's move.
 // - The walks are sped up (up to 2x) so that they take at most 5% of the day.
 // Once a game second from ServerEnvironment::update, without random numbers (the departures are
 // spread by a hash of the unit's id), saved in the save file's environment section.
@@ -38,12 +44,15 @@ struct EnvironmentSettings;
 struct EnvironmentState;
 
 // (LODGE_FIRE: a lodger fighting its shelter's fire, the lodging's own record only: the unit itself is
-// LODGE_RETURNING, awake and free to take orders)
-enum LodgeState : uint8_t { LODGE_NONE = 0, LODGE_GOING = 1, LODGE_INSIDE = 2, LODGE_WAITING = 3, LODGE_RETURNING = 4, LODGE_FIRE = 5 };
+// LODGE_ALARM. LODGE_ALARM: awake at night or in winter because of an enemy or a fire, it takes orders
+// but no work, LodgingRefusesWork)
+enum LodgeState : uint8_t { LODGE_NONE = 0, LODGE_GOING = 1, LODGE_INSIDE = 2, LODGE_WAITING = 3, LODGE_RETURNING = 4, LODGE_FIRE = 5, LODGE_ALARM = 6 };
 
 // set while the lodging gives a lodger its orders: OrderConfiguration::assignOrder refuses every
 // other order to a peasant going in, inside or waiting (Order.cpp)
 extern bool g_lodgingOrders;
+// the orders a peasant awake at night (LODGE_ALARM) refuses: farming, wood, mines, shops, new building
+bool LodgingRefusesWork(const OrderBlueprint* order);
 
 struct PeasantLodging {
 	// once a game second (ServerEnvironment::update), with the sun's daylight of the moment
@@ -74,7 +83,7 @@ struct PeasantLodging {
 	void afterLoad(Server& server);
 
 	// for the tests (test 30's AITEST lines)
-	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0, alarms = 0, fires = 0; } stats;
+	struct Stats { int departures = 0, lodged = 0, woken = 0, waited = 0, evicted = 0, stuck = 0, alarms = 0, fires = 0, alerted = 0, fled = 0, repairs = 0, ran = 0; } stats;
 	bool trace = false;
 
 private:
@@ -101,7 +110,10 @@ private:
 	void lodge(ServerGameObject* p, Lodger& l, float now);
 	void wake(Server& server, ServerGameObject* p, Lodger& l, float now);
 	void fight(Server& server, ServerGameObject* p, Lodger& l, ServerGameObject* shelter, float now);
-	bool usable(ServerGameObject* b) const;
+	void alert(Server& server, ServerGameObject* p, Lodger& l, const std::vector<ServerGameObject*>& shelters, float now);
+	int threatAt(uint32_t shelter) const; // the enemy soldiers at it (this second)
+	bool usable(ServerGameObject* b) const; // stands, not on fire, no enemy at it
 	std::vector<uint32_t> burningNow;      // this second's burning buildings, by id in order
+	std::map<uint32_t, int> threatNow;     // the shelters of the player at hand with enemy soldiers at them, and how many
 	float commuteSpeed(float distance) const;
 };

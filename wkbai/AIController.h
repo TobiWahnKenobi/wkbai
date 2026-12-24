@@ -123,6 +123,9 @@ struct AIController {
 	// the ministry AI's answer to a rush at home (MinistryEconomy.cpp, Labour): the peasants may fight,
 	// and the war layer's militia rule (no militia while 5 soldiers are free) leaves the switch alone
 	bool ministryMilitia = false;
+	// the ministry AI's Labour, farms before walls (MinistryEconomy.cpp): the work orders put nobody on
+	// the walls ("Build Wall"), whose wood is paid when a builder begins a piece
+	bool ministryNoWalls = false;
 	float ministryReserve(int r) const { return (reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]) + reserveWar[r]; }
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',

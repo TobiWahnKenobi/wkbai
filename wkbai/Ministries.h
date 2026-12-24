@@ -84,8 +84,30 @@ namespace Ministry {
 		float power = 0.0f; // AIUtil::UnitPower when seen
 		float x = 0.0f, z = 0.0f;
 		float seen = 0.0f; // the game time it was last seen
+		// the movement (step 1 of the observations, 2026-12-20): the unit's own velocity (m/s,
+		// smoothed over its sightings) and its army's (the mean of the fighters of its player within
+		// 60 m of each other, seen in the same think: one soldier in a melee runs about, an army
+		// marches); 0 for buildings and what stood still
+		float vx = 0.0f, vz = 0.0f, avx = 0.0f, avz = 0.0f;
 		std::string type; // the blueprint's name
 	};
+	// where a fighter probably is now: the last place moved on by its army's velocity for its age
+	// (at most "predictMax" seconds), and how much its heading counts against us there: 1 + w cos,
+	// cos between the army's heading and the way to the nearest of our buildings (towards: up to
+	// 1 + w, away: down to 1 - w, alongside: 1; standing still: 1)
+	struct Heading {
+		float x = 0.0f, z = 0.0f, factor = 1.0f;
+	};
+	Heading Predict(const Sighting& s, float now, const std::vector<std::pair<float, float>>& ours, float weight, float predictMax);
+	// how sure the picture still is of a sighting (step 2 of the observations, 2026-12-20): 1 when
+	// seen, fading by its kind: a marching army fastest (it is elsewhere soon), a standing fighter
+	// slower, a tower or building slowest (it stays where it was built). The seconds to fall to 37%,
+	// WKB_MINTUNE decayArmy, decayUnit, decayBuilding (all 80 and spreadRate=0: as before step 2)
+	struct Decay {
+		float army = 60.0f, unit = 120.0f, building = 600.0f;
+		static Decay Tuned();
+	};
+	float Certainty(const Sighting& s, float now, const Decay& d);
 	struct Picture {
 		std::map<uint32_t, Sighting> sightings; // by object id
 		// the threat map: per cell of CELL metres, the enemy fighters' and towers' power there and

@@ -59,15 +59,97 @@ std::vector<const Sighting*> Picture::of(uint32_t player) const
 	return list;
 }
 
+Heading Predict(const Sighting& s, float now, const std::vector<std::pair<float, float>>& ours, float weight, float predictMax)
+{
+	Heading h{ s.x, s.z, 1.0f };
+	const float speed = dm::hypot(s.avx, s.avz);
+	if (s.building || speed < 0.3f)
+		return h;
+	const float t = std::min(std::max(0.0f, now - s.seen), predictMax);
+	h.x = s.x + s.avx * t;
+	h.z = s.z + s.avz * t;
+	if (weight <= 0.0f || ours.empty())
+		return h;
+	float best = -1.0f, tx = 0.0f, tz = 0.0f;
+	for (const auto& [x, z] : ours) {
+		const float d = (x - h.x) * (x - h.x) + (z - h.z) * (z - h.z);
+		if (best < 0.0f || d < best) {
+			best = d;
+			tx = x - h.x;
+			tz = z - h.z;
+		}
+	}
+	const float len = dm::hypot(tx, tz);
+	if (len < 1.0f)
+		return h;
+	const float cosine = (s.avx * tx + s.avz * tz) / (speed * len);
+	h.factor = 1.0f + weight * cosine;
+	return h;
+}
+
+Decay Decay::Tuned()
+{
+	Decay d;
+	d.army = std::max(1.0f, Tune("decayArmy", d.army));
+	d.unit = std::max(1.0f, Tune("decayUnit", d.unit));
+	d.building = std::max(1.0f, Tune("decayBuilding", d.building));
+	return d;
+}
+
+float Certainty(const Sighting& s, float now, const Decay& d)
+{
+	const float age = std::max(0.0f, now - s.seen);
+	const float tau = s.building ? d.building : dm::hypot(s.avx, s.avz) >= 0.3f ? d.army : d.unit;
+	return dm::exp(-age / tau);
+}
+
 namespace {
 	constexpr float SEEN_CELL = 10.0f;
 	constexpr float FORGET_CHARACTERS = 180.0f;
+
+	// how much an army's heading counts (WKB_MINTUNE headingWeight, 0: off; with predictMax=0 too,
+	// the picture as before step 1)
+	float headingWeight() { return Tune("headingWeight", 0.5f); }
+
+	// our buildings' places (the headings' targets), in the order of the object tree
+	std::vector<std::pair<float, float>> Ours(ServerGameObject* me)
+	{
+		std::vector<std::pair<float, float>> out;
+		std::vector<ServerGameObject*> todo{ me };
+		while (!todo.empty()) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [type, children] : o->children)
+				for (CommonGameObject* c : children) {
+					auto* u = (ServerGameObject*)c;
+					if (u->deleted)
+						continue;
+					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING)
+						out.emplace_back(u->position.x, u->position.z);
+					else if (u->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						todo.push_back(u);
+				}
+		}
+		return out;
+	}
 
 	struct ThreatInput {
 		std::vector<Sighting> sightings;
 		float now = 0.0f;
 		int width = 0, height = 0;
+		std::vector<std::pair<float, float>> ours; // our buildings (the headings' targets)
+		float weight = 0.0f, predictMax = 0.0f;
+		Decay decay;
+		float spreadRate = 0.0f, spreadMax = 0.0f;
 	};
+	void FillSteps(ThreatInput& in)
+	{
+		in.weight = headingWeight();
+		in.predictMax = Tune("predictMax", 60.0f);
+		in.decay = Decay::Tuned();
+		in.spreadRate = Tune("spreadRate", 1.0f);
+		in.spreadMax = Tune("spreadMax", 200.0f);
+	}
 
 	std::vector<float> ThreatMap(const ThreatInput& in)
 	{
@@ -75,11 +157,25 @@ namespace {
 		for (const Sighting& s : in.sightings) {
 			if (!s.fighter && !s.tower)
 				continue;
-			const int cx = (int)std::floor(s.x / Picture::CELL), cz = (int)std::floor(s.z / Picture::CELL);
+			const Heading h = Predict(s, in.now, in.ours, in.weight, in.predictMax);
+			const int cx = (int)std::floor(h.x / Picture::CELL), cz = (int)std::floor(h.z / Picture::CELL);
 			if (cx < 0 || cz < 0 || cx >= in.width || cz >= in.height)
 				continue;
-			const float age = std::max(0.0f, in.now - s.seen);
-			raw[cz * in.width + cx] += s.power * dm::exp(-age / 80.0f);
+			const float v = s.power * h.factor * Certainty(s, in.now, in.decay);
+			// (step 2: where it may be by now, a circle growing with the sighting's age, spreadRate m/s
+			// up to spreadMax; each cell in it gets the power thinned by the circle's radius in cells,
+			// not its area: an old sighting still darkens the way to us, less the older it is)
+			const float r = s.building ? 0.0f : std::min(in.spreadMax, in.spreadRate * std::max(0.0f, in.now - s.seen));
+			const int rc = (int)(r / Picture::CELL);
+			if (rc <= 0) {
+				raw[cz * in.width + cx] += v;
+				continue;
+			}
+			const float share = v / (float)(rc + 1);
+			for (int dz = -rc; dz <= rc; dz++)
+				for (int dx = -rc; dx <= rc; dx++)
+					if (dx * dx + dz * dz <= rc * rc && cx + dx >= 0 && cz + dz >= 0 && cx + dx < in.width && cz + dz < in.height)
+						raw[(cz + dz) * in.width + cx + dx] += share;
 		}
 		// each cell with half of its neighbours' (an army reaches a cell further in a few seconds)
 		for (int z = 0; z < in.height; z++)
@@ -121,6 +217,8 @@ namespace {
 					ThreatInput in{ {}, lastThink, w, h };
 					for (const auto& [id, s] : pic.sightings)
 						in.sightings.push_back(s);
+					in.ours = Ours(me);
+					FillSteps(in);
 					pic.threat = ThreatMap(in);
 					pic.width = w;
 					pic.height = h;
@@ -197,6 +295,14 @@ namespace {
 								continue;
 							live[u->id] = u;
 							Sighting& s = pic.sightings[u->id];
+							// (the unit's velocity from its last sighting, if that was at most 10 s ago)
+							if (!building && s.id == u->id && now > s.seen && now - s.seen <= 10.0f) {
+								const float dt = now - s.seen;
+								s.vx = 0.5f * s.vx + 0.5f * (u->position.x - s.x) / dt;
+								s.vz = 0.5f * s.vz + 0.5f * (u->position.z - s.z) / dt;
+							}
+							else if (s.id != u->id || now - s.seen > 10.0f)
+								s.vx = s.vz = 0.0f;
 							s.id = u->id;
 							s.player = p->id;
 							s.building = building;
@@ -220,12 +326,72 @@ namespace {
 				enemyIds.insert(p->id);
 			for (auto it = pic.sightings.begin(); it != pic.sightings.end();) {
 				const Sighting& s = it->second;
-				const bool gone = !live.count(s.id) && isSeen(s.x, s.z);
+				// (a character walked out of sight is not gone: its last spot is still in sight, at the edge, and
+				// it was forgotten at once, the picture all or nothing (a Lakes trace, 2026-12-21: its fighters
+				// "known 100% sure" or none). Gone only when where it probably is now and 40 m around are all in
+				// sight (WKB_MINTUNE keepOutOfSight=0: as before); then its certainty fades by its kind, step 2)
+				bool gone = !live.count(s.id) && isSeen(s.x, s.z);
+				if (gone && !s.building && Tune("keepOutOfSight", 1.0f) > 0.0f) {
+					const Heading h = Predict(s, now, {}, 0.0f, Tune("predictMax", 60.0f));
+					gone = isSeen(h.x, h.z) && isSeen(h.x + 40.0f, h.z) && isSeen(h.x - 40.0f, h.z) && isSeen(h.x, h.z + 40.0f) && isSeen(h.x, h.z - 40.0f);
+				}
 				const bool old = !s.building && now - s.seen > FORGET_CHARACTERS;
 				if (gone || old || !enemyIds.count(s.player))
 					it = pic.sightings.erase(it);
 				else
 					++it;
+			}
+
+			// the armies' velocities: the fighters seen now, per player, in groups within 60 m of each
+			// other (by id: deterministic), each with the mean velocity of its group
+			{
+				const bool on = headingWeight() > 0.0f || Tune("predictMax", 60.0f) > 0.0f;
+				std::vector<Sighting*> now_;
+				for (auto& [id, s] : pic.sightings)
+					if (s.fighter && s.seen == now)
+						now_.push_back(&s);
+				std::vector<int> group(now_.size(), -1);
+				int groups = 0;
+				for (size_t i = 0; i < now_.size(); i++) {
+					if (group[i] >= 0)
+						continue;
+					group[i] = groups;
+					std::vector<size_t> todo{ i };
+					while (!todo.empty()) {
+						const size_t a = todo.back();
+						todo.pop_back();
+						for (size_t j = 0; j < now_.size(); j++)
+							if (group[j] < 0 && now_[j]->player == now_[a]->player
+								&& (now_[j]->x - now_[a]->x) * (now_[j]->x - now_[a]->x) + (now_[j]->z - now_[a]->z) * (now_[j]->z - now_[a]->z) < 60.0f * 60.0f) {
+								group[j] = groups;
+								todo.push_back(j);
+							}
+					}
+					groups++;
+				}
+				std::vector<float> sx(groups, 0.0f), sz(groups, 0.0f), cx(groups, 0.0f), cz(groups, 0.0f);
+				std::vector<int> count(groups, 0);
+				for (size_t i = 0; i < now_.size(); i++) {
+					sx[group[i]] += now_[i]->vx;
+					sz[group[i]] += now_[i]->vz;
+					cx[group[i]] += now_[i]->x;
+					cz[group[i]] += now_[i]->z;
+					count[group[i]]++;
+				}
+				for (size_t i = 0; i < now_.size(); i++) {
+					now_[i]->avx = on ? sx[group[i]] / (float)count[group[i]] : 0.0f;
+					now_[i]->avz = on ? sz[group[i]] / (float)count[group[i]] : 0.0f;
+				}
+				if (on && thinks % 15 == 0 && myPalace)
+					for (int k = 0; k < groups; k++)
+						if (count[k] >= 5) {
+							const float vx = sx[k] / count[k], vz = sz[k] / count[k], x = cx[k] / count[k], z = cz[k] / count[k];
+							const float tx = myPalace->position.x - x, tz = myPalace->position.z - z;
+							const float d = dm::hypot(tx, tz), speed = dm::hypot(vx, vz);
+							g.log(INTELLIGENCE, "an army of %d at (%.0f, %.0f), %.0f m from the palace, %.1f m/s%s", count[k], x, z, d, speed,
+								speed < 0.3f ? " (standing)" : (vx * tx + vz * tz) / (speed * std::max(d, 1.0f)) > 0.5f ? " towards us"
+								: (vx * tx + vz * tz) / (speed * std::max(d, 1.0f)) < -0.5f ? " away" : " alongside");
+						}
 			}
 
 			// the reports: per enemy player, what is known of it
@@ -287,15 +453,29 @@ namespace {
 			// the warning (improvement 2): enemy fighters seen within 500 m of the palace in the last
 			// minute, before they are at it (four players, plain WKB, seed 7: the threat map's 250 m saw the
 			// wave of minute 16 when it was in the town, and it killed all 27 peasants)
+			// (step 1 of the observations: where they probably are now, and their power by their heading;
+			// an army marching away (factor under 0.6) is no warning)
+			const std::vector<std::pair<float, float>> ours = Ours(me);
 			{
 				int n = 0;
-				float power = 0.0f;
+				float power = 0.0f, cx = 0.0f, cz = 0.0f;
 				if (myPalace && !(MinOff() & 2048))
-					for (const auto& [id, s] : pic.sightings)
-						if (s.fighter && now - s.seen < 60.0f && dm::hypot(s.x - myPalace->position.x, s.z - myPalace->position.z) < Tune("warnRadius", 500.0f)) {
+					for (const auto& [id, s] : pic.sightings) {
+						if (!s.fighter || now - s.seen >= 60.0f)
+							continue;
+						const Heading h = Predict(s, now, ours, headingWeight(), Tune("predictMax", 60.0f));
+						if (dm::hypot(h.x - myPalace->position.x, h.z - myPalace->position.z) < Tune("warnRadius", 500.0f) && (h.factor >= 0.6f || headingWeight() <= 0.0f)) {
 							n++;
-							power += s.power;
+							power += s.power * h.factor;
+							cx += h.x;
+							cz += h.z;
 						}
+					}
+				// (where they are, the middle of those seen: the defence's sally goes there, MinistryWar.cpp)
+				if (n > 0) {
+					g.board.report("intel.approachX", cx / (float)n);
+					g.board.report("intel.approachZ", cz / (float)n);
+				}
 				if (n > 0 && g.board.get("intel.approach") == 0.0)
 					g.log(INTELLIGENCE, "warning: %d enemy fighters within 500 m (power %.0f)", n, power);
 				g.board.report("intel.approach", n);
@@ -325,9 +505,19 @@ namespace {
 				g.board.report("intel.landed", n);
 				g.board.report("intel.landedPower", power);
 			}
-			if (thinks % 15 == 0)
-				g.log(INTELLIGENCE, "%d sightings of %zu enemies; the threat at home %.0f", total, enemies.size(),
-					myPalace ? pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f) : 0.0f);
+			if (thinks % 15 == 0) {
+				// (how sure the picture of their fighters is: the mean certainty, step 2)
+				const Decay decay = Decay::Tuned();
+				float sure = 0.0f;
+				int fighters = 0;
+				for (const auto& [id, s] : pic.sightings)
+					if (s.fighter) {
+						sure += Certainty(s, now, decay);
+						fighters++;
+					}
+				g.log(INTELLIGENCE, "%d sightings of %zu enemies; the threat at home %.0f; their %d fighters known %.0f%% sure", total, enemies.size(),
+					myPalace ? pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f) : 0.0f, fighters, fighters ? 100.0f * sure / fighters : 0.0f);
+			}
 
 			// the next threat map, from these sightings, meanwhile on a worker thread
 			ThreatInput in;
@@ -336,6 +526,8 @@ namespace {
 			in.height = std::max(1, (int)std::ceil(areaH / Picture::CELL));
 			for (const auto& [id, s] : pic.sightings)
 				in.sightings.push_back(s);
+			in.ours = ours;
+			FillSteps(in);
 			pendingWidth = in.width;
 			pendingHeight = in.height;
 			pending = std::async(std::launch::async, [in = std::move(in)]() { return ThreatMap(in); });
@@ -350,6 +542,11 @@ namespace {
 				snprintf(buf, sizeof(buf), "s %u %u %d %d %d %d %d %d %.9g %.9g %.9g %.9g ", s.id, s.player, (int)s.building, (int)s.peasant,
 					(int)s.fighter, (int)s.palace, (int)s.tower, (int)s.cls, s.power, s.x, s.z, s.seen);
 				lines.push_back(buf + s.type);
+				// (the movement on a line of its own: saves without it load with none)
+				if (s.vx != 0.0f || s.vz != 0.0f || s.avx != 0.0f || s.avz != 0.0f) {
+					snprintf(buf, sizeof(buf), "v %u %.9g %.9g %.9g %.9g", s.id, s.vx, s.vz, s.avx, s.avz);
+					lines.push_back(buf);
+				}
 			}
 			char buf[40];
 			snprintf(buf, sizeof(buf), "last %.9g", lastThink);
@@ -358,6 +555,15 @@ namespace {
 		void load(Government& g, const std::string& line) override {
 			if (line.rfind("last ", 0) == 0) {
 				lastThink = (float)atof(line.c_str() + 5);
+				return;
+			}
+			if (line.rfind("v ", 0) == 0) {
+				uint32_t id = 0;
+				float vx, vz, avx, avz;
+				if (sscanf(line.c_str(), "v %u %f %f %f %f", &id, &vx, &vz, &avx, &avz) == 5)
+					if (auto it = g.picture.sightings.find(id); it != g.picture.sightings.end()) {
+						it->second.vx = vx; it->second.vz = vz; it->second.avx = avx; it->second.avz = avz;
+					}
 				return;
 			}
 			Sighting s;

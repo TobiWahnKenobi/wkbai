@@ -1085,6 +1085,15 @@ std::vector<ServerGameObject*> AIController::warPool(const Vector3& base, const 
 				pool.push_back(u);
 		}
 	}
+	// (militia walking back to work, "Convert to Peasant", are no one's soldiers: War's defence and
+	// lookouts took them and cancelled the walk, and the economy ordered them back again every think)
+	pool.erase(std::remove_if(pool.begin(), pool.end(), [&](ServerGameObject* u) {
+		Order* o = u->orderConfig.getCurrentOrder();
+		if (!o || !o->blueprint)
+			return false;
+		const std::string& n = gs->orders.getString(o->blueprint->bpid);
+		return n.find("Convert to Peasant") != std::string::npos || n.find("Demob") != std::string::npos;
+	}), pool.end());
 	return pool;
 }
 
@@ -1329,10 +1338,74 @@ void AIController::warUpdate()
 							if (gatheredAt(u) && !weatherHolds(u->id))
 								if (ServerGameObject* tg = targetOf(u); tg && ::IsEnemy(gameObj, tg))
 									sendHome(u);
+						// the peasants near the enemy run to the palace meanwhile (WKB_MUSTER_FLEE=0 off): the
+						// muster had no word for them. On Lakes without nights 7 Spearmen within 250 m of
+						// Elinor's palace killed 60 of 68 at their work in 4 minutes (minutes 13-17) while 5
+						// soldiers mustered; at the palace the enemy follows them into everyone at once.
+						// (Those who fled go back to their work, and repair and put out the fires the
+						// raid left, with the scripts, the Builders' Guild and the weather layer.)
+						static const bool flee = !getenv("WKB_MUSTER_FLEE") || atoi(getenv("WKB_MUSTER_FLEE")) != 0;
+						size_t fled = 0;
+						if (flee && g_items.moveHome >= 0)
+							for (const auto& [type, children] : gameObj->children)
+								for (CommonGameObject* c : children) {
+									auto* p = (ServerGameObject*)c;
+									if (p->deleted || !IsPeasant(p) || !p->isInteractable() || (p->position - t.place.at).sqlen2xz() < 60.0f * 60.0f)
+										continue;
+									bool near = false;
+									for (ServerGameObject* e : t.enemies)
+										if ((e->position - p->position).sqlen2xz() < 50.0f * 50.0f) {
+											near = true;
+											break;
+										}
+									if (!near)
+										continue;
+									gs->orderAssignments[g_items.moveHome].assignTo(p, &ctx, gameObj);
+									peasantsFled++;
+									fled++;
+								}
 						if (getenv("WKB_TRACE_WAR"))
-							printf("WAR player %u t=%.0f: %zu enemies at the palace, %zu gathered to meet them: too weak, they muster\n", gameObj->id, now, t.enemies.size(), all.size());
+							printf("WAR player %u t=%.0f: %zu enemies at the palace, %zu gathered to meet them: too weak, they muster; %zu peasants fled\n", gameObj->id, now, t.enemies.size(), all.size(), fled);
 						continue;
 					}
+				}
+				// The enemy at the door and stronger than every soldier there is (WKB_MINTUNE doorFlee=0
+				// off): the peasants at their work within 50 m of an enemy run 60 m straight away from it
+				// (not those turning militia). The muster's flight above had no word for this case: on
+				// Lakes Plus 2021's 52 militia stood 40 m from Belisar's palace at minute 19, 48 peasants
+				// became militia and stood, and the other 30, building and repairing among the enemy,
+				// died in 40 s; the economy never came back. Once away they idle, and get work again.
+				else if (Ministry::Tune("doorFlee", 1.0f) > 0.0f) {
+					std::vector<ServerGameObject*> every = meeting;
+					every.insert(every.end(), available.begin(), available.end());
+					static int moveCommand = -2;
+					static uint64_t of = 0;
+					if (of != gs->serial) {
+						of = gs->serial;
+						moveCommand = gs->commands.names.getIndex("Move");
+					}
+					size_t ran = 0;
+					if (moveCommand >= 0 && Strength(every, t.enemies) < Strength(t.enemies, every))
+						for (const auto& [type, children] : gameObj->children)
+							for (CommonGameObject* c : children) {
+								auto* p = (ServerGameObject*)c;
+								if (p->deleted || !IsPeasant(p) || !p->isInteractable())
+									continue;
+								if (Order* o = p->orderConfig.getCurrentOrder(); o && o->blueprint && strstr(gs->orders.getString(o->blueprint->bpid).c_str(), "Militia"))
+									continue;
+								ServerGameObject* e = NearestEnemy(t.enemies, p->position);
+								if (!e || (e->position - p->position).sqlen2xz() >= 50.0f * 50.0f)
+									continue;
+								Vector3 away = (p->position - e->position).normal2xz();
+								if (away.x == 0.0f && away.z == 0.0f)
+									away = Vector3(1, 0, 0);
+								const Vector3 to = p->position + away * 60.0f;
+								gs->commands[moveCommand].execute(p, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, to);
+								peasantsFled++;
+								ran++;
+							}
+					if (ran && getenv("WKB_TRACE_WAR"))
+						printf("WAR player %u t=%.0f: %zu enemies at the palace door, stronger: %zu peasants ran\n", gameObj->id, now, t.enemies.size(), ran);
 				}
 			}
 		}
