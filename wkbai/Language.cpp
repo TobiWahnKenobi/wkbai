@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Language.h"
+#include "Localization.h"
 #include "file.h"
 #include "util/GSFileParser.h"
 #include "util/StriCompare.h"
@@ -108,7 +109,7 @@ std::string Language::getText(const std::string& key) const
 			return m->second;
 	auto it = text.find(key);
 	if (it != text.end())
-		return it->second;
+		return Loc::TrGame(key, it->second); // (the player's language)
 	else
 		return key;
 }

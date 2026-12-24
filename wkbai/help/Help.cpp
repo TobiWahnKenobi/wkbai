@@ -8,6 +8,7 @@
 #include "../settings.h"
 #include <nlohmann/json.hpp>
 #include "../Language.h"
+#include "../Localization.h"
 #include "../interface/KeyBindings.h"
 #include "../imgui/imgui.h"
 #include "../imgui/imgui_internal.h"
@@ -78,9 +79,10 @@ std::string language() { return g_settings.value("helpLanguage", std::string("au
 
 void ensureLoaded()
 {
-	if (s_loadedLanguage != language() || !Lib().loaded()) {
-		s_loadedLanguage = language();
-		Lib().load(s_loadedLanguage, s_game);
+	const std::string wanted = language() + "|" + Loc::CurrentLanguage(); // ("auto" follows the game's)
+	if (s_loadedLanguage != wanted || !Lib().loaded()) {
+		s_loadedLanguage = wanted;
+		Lib().load(language(), s_game);
 		ClearViewCache();
 		s_namesDirty = true;
 		s_hitsFor.clear();

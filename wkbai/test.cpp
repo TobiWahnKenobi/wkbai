@@ -16090,7 +16090,7 @@ void Test_TextLineBreaks()
 	std::ifstream in("redata\\FrontEndUI.lua", std::ios::binary);
 	std::string ui((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 	ui.erase(std::remove(ui.begin(), ui.end(), '\r'), ui.end());
-	const size_t from = ui.find("local function wrapText(");
+	const size_t from = ui.find("function FE_BreakWord("); // (which wrapText calls; just before it)
 	const size_t to = from == std::string::npos ? from : ui.find("\nend\n", from);
 	check("wrapText found", to != std::string::npos);
 	if (to != std::string::npos) {

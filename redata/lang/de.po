@@ -1,0 +1,1847 @@
+# wkbai auf Deutsch. GPL-3 wie der Rest von wkbai.
+msgid ""
+msgstr ""
+"Project-Id-Version: wkbai\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.classic-the-games-own"
+msgid "Classic (the game's own)"
+msgstr "Klassisch (das des Spiels)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.continental"
+msgid "Continental"
+msgstr "Kontinental"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.from-the-latitude-and-the-map"
+msgid "From the latitude and the map"
+msgstr "Nach Breitengrad und Karte"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.hot-desert"
+msgid "Hot desert"
+msgstr "Heiße Wüste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.maritime-subarctic"
+msgid "Maritime subarctic"
+msgstr "Maritim subarktisch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.mediterranean"
+msgid "Mediterranean"
+msgstr "Mediterran"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.monsoon-dry-and-wet"
+msgid "Monsoon (dry and wet)"
+msgstr "Monsun (trocken und nass)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.river-oasis-annual-flood"
+msgid "River oasis (annual flood)"
+msgstr "Flussoase (jährliche Flut)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.steppe"
+msgid "Steppe"
+msgstr "Steppe"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.subarctic"
+msgid "Subarctic"
+msgstr "Subarktisch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.temperate-oceanic"
+msgid "Temperate oceanic"
+msgstr "Gemäßigt ozeanisch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.the-maps"
+msgid "The map's"
+msgstr "Das der Karte"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "climate.tropical-rainforest"
+msgid "Tropical rainforest"
+msgstr "Tropischer Regenwald"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "credits.based-on-wkbre2-the-engine-reimplementation"
+msgid "Based on wkbre2, the engine reimplementation by"
+msgstr "Basiert auf wkbre2, dem Nachbau der Engine von"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "credits.developed-with-ai-and-reverse-engineering"
+msgid "Developed with AI and reverse engineering"
+msgstr "Entwickelt mit KI und Reverse Engineering"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "credits.wkbai-is-an-independent-fan-project-in-no"
+msgid "wkbai is an independent fan project, in no way affiliated with or endorsed by Black Cactus or the rights holders of Warrior Kings, nor by wkbre2 or AdrienTD."
+msgstr "wkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus oder den Rechteinhabern von Warrior Kings, zu wkbre2 oder zu AdrienTD und wird von ihnen nicht unterstützt."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.a-quality-sets-the-settings-of-the-other"
+msgid "A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them."
+msgstr "Eine Qualitätsstufe stellt die anderen Grafikseiten ein. Wird dort danach etwas geändert, steht hier „Eigene“. Bildregler, Sichtweite und Nebel, V-Sync und Hochskalierung bleiben, wie sie sind."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.a-season-lasts-at-least-one-day-minutes-min"
+msgid "A season lasts at least one day ({minutes} min)."
+msgstr "Eine Jahreszeit dauert mindestens einen Tag ({minutes} Min.)."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.after-a-restart"
+msgid "(after a restart)"
+msgstr "(nach einem Neustart)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.agent-agent-control-on-for-names"
+msgid "[AGENT] Agent control on for: {names}"
+msgstr "[AGENT] Agentensteuerung aktiv für: {names}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.agent-players-allowed"
+msgid "Agent players: allowed"
+msgstr "Agenten als Spieler: erlaubt"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.agent-players-not-allowed"
+msgid "Agent players: not allowed"
+msgstr "Agenten als Spieler: verboten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.aggressive-ai"
+msgid "Aggressive AI"
+msgstr "Aggressive KI"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ai-general"
+msgid "AI General"
+msgstr "KI-General"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ai-kind"
+msgid "AI: {kind}"
+msgstr "KI: {kind}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ai-takes-over-players-who-leave"
+msgid "AI takes over players who leave"
+msgstr "KI übernimmt Spieler, die gehen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.allow-spectators"
+msgid "Allow spectators"
+msgstr "Zuschauer erlauben"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.another-version-of-wkbai-hosts-this-game"
+msgid "Another version of wkbai hosts this game"
+msgstr "Dieses Spiel läuft auf einer anderen Version von wkbai"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.apply"
+msgid "Apply"
+msgstr "Anwenden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.at-most"
+msgid "at most"
+msgstr "höchstens"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.benchmark"
+msgid "Benchmark"
+msgstr "Benchmark"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.building-shadow-detail-and-texture"
+msgid "Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK."
+msgstr "Details der Gebäudeschatten und Texturfilterung gelten ab der nächsten Karte. „Karte erweitern“ wird beim Klick auf OK berechnet."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.campaign-name-the-end"
+msgid "{campaign}: {name} - the end"
+msgstr "{campaign}: {name} – das Ende"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.campaigns-names"
+msgid "(campaigns: {names})"
+msgstr "(Kampagnen: {names})"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.changes-direction"
+msgid "Changes direction"
+msgstr "Wechselt die Richtung"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.cheat-mode"
+msgid "Cheat mode"
+msgstr "Cheat-Modus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.choose-a-place-in-the-game"
+msgid "Choose a place in the game:"
+msgstr "Platz im Spiel wählen:"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.clear"
+msgid "Clear"
+msgstr "Löschen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.clear-the-other"
+msgid "Clear the other"
+msgstr "Andere löschen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.click-a-free-position-to-take-it-your"
+msgid "Click a free position to take it, your colour or team to change it."
+msgstr "Freie Position anklicken, um sie zu nehmen; eigene Farbe oder eigenes Team anklicken, um sie zu ändern."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.click-a-key-to-change-it-a-red-frame"
+msgid "Click a key to change it. A red frame: another action uses that key too."
+msgstr "Taste anklicken, um sie zu ändern. Roter Rahmen: Eine andere Aktion nutzt diese Taste auch."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.climate"
+msgid "Climate"
+msgstr "Klima"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.clouds"
+msgid "Clouds"
+msgstr "Wolken"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.connected-as-name"
+msgid "Connected as {name}"
+msgstr "Verbunden als {name}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.connecting-to-address"
+msgid "Connecting to {address} ..."
+msgstr "Verbinde mit {address} ..."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.conquered"
+msgid "Conquered"
+msgstr "Erobert"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.could-not-save-name"
+msgid "Could not save \"{name}\""
+msgstr "„{name}“ konnte nicht gespeichert werden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.count-watch"
+msgid "+{count} watch"
+msgstr "+{count} Zuschauer"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.count-watch-relay"
+msgid "+{count} watch (relay)"
+msgstr "+{count} Zuschauer (Relay)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.cover"
+msgid "Cover (%)"
+msgstr "Bedeckung (%)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.custom-your-own-choice-of-settings-on-the"
+msgid "Custom: your own choice of settings on the other graphics pages."
+msgstr "Eigene: selbst gewählte Einstellungen auf den anderen Grafikseiten."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.data-bcp-the-game-always-loaded-first"
+msgid "data.bcp (the game, always loaded first)"
+msgstr "data.bcp (das Spiel, wird immer zuerst geladen)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.day-and-night"
+msgid "Day and night"
+msgstr "Tag und Nacht"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.day-min"
+msgid "Day (min)"
+msgstr "Tag (Min.)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.default"
+msgid "Default"
+msgstr "Standard"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.delay-seconds-s"
+msgid "Delay: {seconds} s"
+msgstr "Verzögerung: {seconds} s"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.down"
+msgid "Down"
+msgstr "Runter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.download"
+msgid "Download"
+msgstr "Herunterladen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.downloading-the-hosts-map-map-percent-done"
+msgid "Downloading the host's map {map}: {percent}% ({done} of {size})"
+msgstr "Karte {map} wird vom Host geladen: {percent} % ({done} von {size})"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.each-player-may-pause-minutes-min-in-every"
+msgid "Each player may pause {minutes} min in every {window} min of game time; the speed is fixed."
+msgstr "Jeder Spieler darf {minutes} Min. je {window} Min. Spielzeit pausieren; das Tempo ist fest."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ebb-and-tide"
+msgid "Ebb and tide"
+msgstr "Ebbe und Flut"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.edit"
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.effects-on-the-game"
+msgid "Effects on the game"
+msgstr "Wirkung auf das Spiel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.farmers-winter-indoors"
+msgid "Farmers winter indoors"
+msgstr "Bauern überwintern im Haus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.find-games"
+msgid "Find Games"
+msgstr "Spiele suchen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.first-season"
+msgid "First season"
+msgstr "Beginn"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.from"
+msgid "From"
+msgstr "Aus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.graphics-quality"
+msgid "Graphics quality"
+msgstr "Grafikqualität"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.hide-full"
+msgid "Hide full"
+msgstr "Volle ausblenden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.hide-locked"
+msgid "Hide locked"
+msgstr "Gesperrte ausblenden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.host-address"
+msgid "Host address"
+msgstr "Host-Adresse"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.in-every-minutes-min"
+msgid "in every {minutes} min"
+msgstr "je {minutes} Min."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.join-game"
+msgid "Join game"
+msgstr "Beitreten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.key"
+msgid "Key"
+msgstr "Taste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.key-is-already-used-for-names"
+msgid "{key} is already used for: {names}."
+msgstr "{key} ist schon belegt mit: {names}."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.keypad-key"
+msgid "Keypad {key}"
+msgstr "Ziffernblock {key}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.kingmaker-default"
+msgid "Kingmaker (default)"
+msgstr "Königsmacher (Standard)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.latitude"
+msgid "Latitude"
+msgstr "Breitengrad"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.left-the-game"
+msgid "left the game"
+msgstr "hat das Spiel verlassen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.lua-name-ministries"
+msgid "Lua {name} + Ministries"
+msgstr "Lua {name} + Ministerien"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.max-min"
+msgid "Max. (min)"
+msgstr "Max. (Min.)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.me"
+msgid "Me"
+msgstr "Ich"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.min-min"
+msgid "Min. (min)"
+msgstr "Min. (Min.)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ministries"
+msgid "Ministries"
+msgstr "Ministerien"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.mods-reason"
+msgid "Mods: {reason}"
+msgstr "Mods: {reason}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.moon"
+msgid "Moon"
+msgstr "Mond"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.name"
+msgid "Name"
+msgstr "Name"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.name-host"
+msgid "{name}, host"
+msgstr "{name}, Host"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.name-host-2"
+msgid "{name} (host)"
+msgstr "{name} (Host)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.new-game"
+msgid "New Game"
+msgstr "Neues Spiel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-connection-to-address"
+msgid "No connection to {address}"
+msgstr "Keine Verbindung zu {address}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-delay-a-spectator-sees-the-game-live"
+msgid "No delay: a spectator sees the game live"
+msgstr "Keine Verzögerung: Zuschauer sehen das Spiel live"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-games-found"
+msgid "no games found"
+msgstr "keine Spiele gefunden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-mods-found-put-bcp-archives-into-the"
+msgid "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\"."
+msgstr "Keine Mods gefunden. .bcp-Archive gehören in den Spielordner, Mod-Ordner nach „mods“."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-place-is-free"
+msgid "No place is free."
+msgstr "Kein Platz ist frei."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.no-spectator-relay-set-options-online"
+msgid "No spectator relay set (Options > Online)"
+msgstr "Kein Zuschauer-Relay eingestellt (Optionen > Online)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.none"
+msgid "(none)"
+msgstr "(keine)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.none-of-them-in-seasons-clear-weather-then"
+msgid "None of them in {seasons}: clear weather then."
+msgstr "Keins davon kommt vor im: {seasons}. Dann ist es klar."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.not-ready"
+msgid "not ready"
+msgstr "nicht bereit"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.not-ready-2"
+msgid "Not ready"
+msgstr "Nicht bereit"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.offer-on"
+msgid "Offer on:"
+msgstr "Anbieten über:"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.original-order"
+msgid "Original order"
+msgstr "Originalreihenfolge"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.original-order-each-file-comes-from"
+msgid "Original order: each file comes from whichever archive or folder has the newest copy. Move a mod to set your own order."
+msgstr "Originalreihenfolge: Jede Datei kommt aus dem Archiv oder Ordner mit der neuesten Fassung. Zum Ändern eine Mod verschieben."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.other-version"
+msgid "other version"
+msgstr "andere Version"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.password"
+msgid "Password"
+msgstr "Passwort"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.path-path"
+msgid "Path: {path}"
+msgstr "Pfad: {path}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.pause-minutes-min-each"
+msgid "Pause: {minutes} min each"
+msgstr "Pause: je {minutes} Min."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.pause-off"
+msgid "Pause: off"
+msgstr "Pause: aus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.pausing-is-off-in-this-game-the-speed-is"
+msgid "Pausing is off in this game; the speed is fixed."
+msgstr "Pausieren ist in diesem Spiel aus; das Tempo ist fest."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.peasants-sleep-at-night"
+msgid "Peasants sleep at night"
+msgstr "Landvolk schläft nachts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ping-ms"
+msgid "{ping} ms"
+msgstr "{ping} ms"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.press-a-key"
+msgid "Press a key..."
+msgstr "Taste drücken ..."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.press-the-key-or-combination-with-ctrl"
+msgid "Press the key or combination (with Ctrl, Shift or Alt held). Esc: leave it as it was."
+msgstr "Taste oder Kombination drücken (mit Strg, Umschalt oder Alt). Esc: nichts ändern."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.put-every-key-back-to-its-default"
+msgid "Put every key back to its default?"
+msgstr "Alle Tasten auf den Standard zurücksetzen?"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ready"
+msgid "ready"
+msgstr "bereit"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.ready-2"
+msgid "Ready"
+msgstr "Bereit"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.record-game"
+msgid "Record game"
+msgstr "Spiel aufzeichnen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.refresh"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.remove"
+msgid "Remove"
+msgstr "Entfernen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.rename"
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.rename-the-replay"
+msgid "Rename the replay"
+msgstr "Aufzeichnung umbenennen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.replays"
+msgid "Replays"
+msgstr "Aufzeichnungen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.reset"
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.reset-all-to-defaults"
+msgid "Reset all to defaults"
+msgstr "Alle zurücksetzen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.river-currents"
+msgid "River currents"
+msgstr "Flussströmung"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.run-the-graphics-benchmark-it-plays-a-short"
+msgid "Run the graphics benchmark? It plays a short scene for up to a minute, then suggests a quality. Changes on this screen that you have not saved with OK are undone."
+msgstr "Grafik-Benchmark starten? Er zeigt bis zu einer Minute lang eine kurze Szene und schlägt dann eine Qualitätsstufe vor. Änderungen auf dieser Seite, die nicht mit OK gespeichert sind, gehen verloren."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.saved-player-played-by"
+msgid "#  Saved player  ->  played by"
+msgstr "#  Gespeicherter Spieler  ->  gespielt von"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.scroll-for-more-keys"
+msgid "Scroll for more keys"
+msgstr "Für mehr Tasten scrollen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.scroll-for-more-mods"
+msgid "Scroll for more mods"
+msgstr "Für mehr Mods scrollen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.season-min"
+msgid "Season (min)"
+msgstr "Jahreszeit (Min.)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.seasons-and-weather"
+msgid "Seasons and weather"
+msgstr "Jahreszeiten und Wetter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.seasons-weather"
+msgid "Seasons & Weather"
+msgstr "Jahreszeiten & Wetter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.second-key"
+msgid "Second key"
+msgstr "Zweite Taste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.spectator-places-free"
+msgid "{n} spectator place free"
+msgid_plural "{n} spectator places free"
+msgstr[0] "{n} Zuschauerplatz frei"
+msgstr[1] "{n} Zuschauerplätze frei"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.spectators"
+msgid "Spectators"
+msgstr "Zuschauer"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.spectators-as-guests"
+msgid "Spectators: as guests"
+msgstr "Zuschauer: als Gäste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.spectators-through-the-relay"
+msgid "Spectators: through the relay"
+msgstr "Zuschauer: über das Relay"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.start-hour"
+msgid "Start hour"
+msgstr "Startstunde"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.strength"
+msgid "Strength"
+msgstr "Stärke"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.swap"
+msgid "Swap"
+msgstr "Tauschen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.temperature"
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-address-of-address-isnt-found"
+msgid "The address of {address} isn't found"
+msgstr "Die Adresse von {address} wurde nicht gefunden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-benchmark-starts-from-the-main-menus"
+msgid "The benchmark starts from the main menu's Options."
+msgstr "Der Benchmark startet über die Optionen im Hauptmenü."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-game-is-shown-some-time-late-address"
+msgid "The game is shown some time late ({address})"
+msgstr "Das Spiel wird zeitversetzt gezeigt ({address})"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-generals-story-shown-in-the-skirmish"
+msgid "The general's story, shown in the skirmish lobby (optional)"
+msgstr "Die Geschichte des Generals für die Gefechtslobby (optional)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-host-turned-you-away-reason"
+msgid "The host turned you away: {reason}"
+msgstr "Der Host hat dich abgewiesen: {reason}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-hosts-map-map-could-not-be-downloaded"
+msgid "The host's map {map} could not be downloaded: {reason}"
+msgstr "Die Karte {map} konnte nicht vom Host geladen werden: {reason}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-same"
+msgid "the same"
+msgstr "dasselbe"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-spectator-relay-address"
+msgid "the spectator relay {address}"
+msgstr "Zuschauer-Relay {address}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.the-spectator-relay-turned-you-away-reason"
+msgid "The spectator relay turned you away: {reason}"
+msgstr "Das Zuschauer-Relay hat dich abgewiesen: {reason}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.tier-tier"
+msgid "Tier: {tier}"
+msgstr "Stufe: {tier}"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.to-play-on-this-host-you-need-to-download"
+msgid "To play on this host you need to download the map {map} ({size})."
+msgstr "Für ein Spiel bei diesem Host muss die Karte {map} ({size}) heruntergeladen werden."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.tries-the-qualities-in-turn-on-a-short"
+msgid "Tries the qualities in turn on a short scene and suggests the highest that keeps 60 frames a second at this resolution. You accept it or keep your settings."
+msgstr "Probiert die Stufen nacheinander an einer kurzen Szene und schlägt die höchste vor, die bei dieser Auflösung 60 Bilder pro Sekunde hält. Du übernimmst sie oder behältst deine Einstellungen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.type-the-generals-name"
+msgid "Type the general's name"
+msgstr "Name des Generals eingeben"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.up"
+msgid "Up"
+msgstr "Hoch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.waiting-for-players-to-join"
+msgid "Waiting for players to join ..."
+msgstr "Warte auf Mitspieler ..."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.waiting-for-the-host"
+msgid "Waiting for the host ..."
+msgstr "Warte auf den Host ..."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.watch-game"
+msgid "Watch game"
+msgstr "Zuschauen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.watch-relay"
+msgid "Watch (relay)"
+msgstr "Zuschauen (Relay)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.watch-the-game"
+msgid "Watch the game"
+msgstr "Beim Spiel zuschauen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.watch-through-the-relay"
+msgid "Watch through the relay"
+msgstr "Über das Relay zuschauen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.weather"
+msgid "Weather"
+msgstr "Wetter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.weather-changes"
+msgid "Weather changes"
+msgstr "Wechsel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.weather-that-may-come-the-seasons-still"
+msgid "Weather that may come (the seasons still decide when):"
+msgstr "Mögliches Wetter (wann, bestimmen weiter die Jahreszeiten):"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.wind"
+msgid "Wind"
+msgstr "Wind"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.wind-tides"
+msgid "Wind & Tides"
+msgstr "Wind & Gezeiten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.your-generals-count"
+msgid "Your generals ({count})"
+msgstr "Deine Generäle ({count})"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.your-generals-none-yet"
+msgid "Your generals: none yet"
+msgstr "Deine Generäle: noch keine"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.your-graphics-card-name-memory-mb-ray"
+msgid "Your graphics card: {name}, {memory} MB, ray tracing yes. Suggested for it: {preset} ({rule})."
+msgstr "Deine Grafikkarte: {name}, {memory} MB, Raytracing ja. Vorschlag dafür: {preset} ({rule})."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.your-graphics-card-name-memory-mb-ray-2"
+msgid "Your graphics card: {name}, {memory} MB, ray tracing no (Ultra keeps Very high's shadows and reflections). Suggested for it: {preset} ({rule})."
+msgstr "Deine Grafikkarte: {name}, {memory} MB, Raytracing nein (Ultra behält Schatten und Spiegelungen von „Sehr hoch“). Vorschlag dafür: {preset} ({rule})."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.your-own-load-order-a-mod-further-down"
+msgid "Your own load order: a mod further down overrides the ones above it."
+msgstr "Eigene Ladereihenfolge: Eine Mod weiter unten überschreibt die darüber."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.game"
+msgid "Game"
+msgstr "Spiel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.in-progress"
+msgid "in progress"
+msgstr "läuft"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.lobby"
+msgid "lobby"
+msgstr "Lobby"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.lock"
+msgid "Lock"
+msgstr "Schloss"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.locked"
+msgid "locked"
+msgstr "gesperrt"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.map"
+msgid "Map"
+msgstr "Karte"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.mods"
+msgid "Mods"
+msgstr "Mods"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.ping"
+msgid "Ping"
+msgstr "Ping"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "games.players"
+msgid "Players"
+msgstr "Spieler"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.apostrophe"
+msgid "Apostrophe"
+msgstr "Apostroph"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.backslash"
+msgid "Backslash"
+msgstr "Umgekehrter Schrägstrich"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.comma"
+msgid "Comma"
+msgstr "Komma"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.equals"
+msgid "Equals"
+msgstr "Gleich"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.grave"
+msgid "Grave"
+msgstr "Gravis"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.left-bracket"
+msgid "Left bracket"
+msgstr "Eckige Klammer auf"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.minus"
+msgid "Minus"
+msgstr "Minus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.period"
+msgid "Period"
+msgstr "Punkt"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.plus"
+msgid "Plus"
+msgstr "Plus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.right-bracket"
+msgid "Right bracket"
+msgstr "Eckige Klammer zu"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.semicolon"
+msgid "Semicolon"
+msgstr "Semikolon"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.slash"
+msgid "Slash"
+msgstr "Schrägstrich"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "latitude.north.degrees-n"
+msgid "{degrees} N"
+msgstr "{degrees} N"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "latitude.south.degrees-s"
+msgid "{degrees} S"
+msgstr "{degrees} S"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "latitude.the-maps"
+msgid "The map's"
+msgstr "Der der Karte"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.builds-any-of-this-network-version"
+msgid "Builds: any of this network version"
+msgstr "Versionen: alle mit diesem Netzwerkstand"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.builds-identical-to-the-hosts"
+msgid "Builds: identical to the host's"
+msgstr "Versionen: genau die des Hosts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.builds-the-hosts-version"
+msgid "Builds: the host's version"
+msgstr "Versionen: die Version des Hosts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.mods-none-allowed"
+msgid "Mods: none allowed"
+msgstr "Mods: keine erlaubt"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.mods-only-the-hosts"
+msgid "Mods: only the host's"
+msgstr "Mods: nur die des Hosts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.mods-same-game-logic-as-the-host"
+msgid "Mods: same game logic as the host"
+msgstr "Mods: gleiche Spiellogik wie der Host"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "lobby.mods-the-host-sends-its-own"
+msgid "Mods: the host sends its own"
+msgstr "Mods: Der Host schickt seine"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "menu.editors"
+msgid "Editors"
+msgstr "Editoren"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "menu.help"
+msgid "Help"
+msgstr "Hilfe"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "menu.map-editor"
+msgid "Map Editor"
+msgstr "Karteneditor"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "menu.mods"
+msgid "Mods"
+msgstr "Mods"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.first-quarter"
+msgid "First quarter"
+msgstr "Erstes Viertel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.full-moon"
+msgid "Full moon"
+msgstr "Vollmond"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.natural-ad-1000s-on-by-the-days"
+msgid "Natural (AD 1000's, on by the days)"
+msgstr "Natürlich (wie im Jahr 1000, Tag für Tag weiter)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.new-moon"
+msgid "New moon"
+msgstr "Neumond"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.third-quarter"
+msgid "Third quarter"
+msgstr "Letztes Viertel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.waning-crescent"
+msgid "Waning crescent"
+msgstr "Abnehmende Sichel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.waning-gibbous"
+msgid "Waning gibbous"
+msgstr "Abnehmender Mond"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.waxing-crescent"
+msgid "Waxing crescent"
+msgstr "Zunehmende Sichel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "moon.waxing-gibbous"
+msgid "Waxing gibbous"
+msgstr "Zunehmender Mond"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.about-that-strength-all-game-rising-and"
+msgid "About that strength all game, rising and falling a little, with gusts."
+msgstr "Das ganze Spiel über etwa diese Stärke, mal etwas mehr, mal weniger, mit Böen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.calm-in-fog-light-in-a-heatwave-a-breeze"
+msgid "Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and droughts, strong in heavy rain, gales in thunderstorms and blizzards; it rises and falls as it goes, and gusts."
+msgstr "Still bei Nebel, leicht bei Hitze, eine Brise bei klarem oder bewölktem Himmel, frisch bei Regen und Dürre, stark bei Starkregen, Sturm bei Gewitter und Schneesturm; er schwillt an und ab und hat Böen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.f9-time-of-day-season-weather"
+msgid "F9: time of day, season, weather."
+msgstr "F9: Tageszeit, Jahreszeit, Wetter."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.gentle-milder-seasons-rare-storms-harsh"
+msgid "Gentle: milder seasons, rare storms. Harsh: colder winters, hotter summers, more storms, floods and droughts. Random: chosen every year.\n\nUnits in the open freeze in the cold (worse marching in snow) and can die of thirst in the heat; they are safe at their own or their allies' villages and manors. Wet and snowy ground slows them down. Lightning strikes units and sets buildings on fire, which rain puts out and snow slows. Floods damage buildings and drown units in deep water."
+msgstr "Mild: mildere Jahreszeiten, seltene Stürme. Rau: kältere Winter, heißere Sommer, mehr Stürme, Fluten und Dürren. Zufällig: jedes Jahr neu gewählt.\n\nEinheiten im Freien frieren bei Kälte (mehr beim Marsch durch Schnee) und können bei Hitze verdursten; sicher sind sie bei eigenen oder verbündeten Dörfern und Gutshöfen. Nasser und verschneiter Boden bremst sie. Blitze treffen Einheiten und setzen Gebäude in Brand; Regen löscht das Feuer, Schnee bremst es. Fluten beschädigen Gebäude und ertränken Einheiten in tiefem Wasser."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.it-veers-slowly-up-to-35-degrees-either-way"
+msgid "It veers slowly, up to 35 degrees either way, faster in storms; off: it keeps its way all game."
+msgstr "Er dreht langsam, bis zu 35 Grad nach beiden Seiten, bei Sturm schneller. Aus: Er behält das ganze Spiel seine Richtung."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.off-the-wind-is-only-seen"
+msgid "Off: the wind is only seen."
+msgstr "Aus: Der Wind ist nur zu sehen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.temperature-and-weather-by-season-rain"
+msgid "Temperature and weather by season: rain, storms, fog, snow, heatwaves and droughts, with their effects on the game."
+msgstr "Temperatur und Wetter nach Jahreszeit: Regen, Stürme, Nebel, Schnee, Hitzewellen und Dürren, mit ihrer Wirkung auf das Spiel."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.the-look-of-the-sky-only-the-weathers"
+msgid "The look of the sky only; the weather's effects come with the seasons."
+msgstr "Nur das Aussehen des Himmels; die Wirkung des Wetters kommt mit den Jahreszeiten."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.the-open-sea-falls-and-rises-twice-a-day"
+msgid "The open sea falls and rises twice a day, most at new and full moon (springs), least at the quarters (neaps). At low tide units wade over the flats; the rising water cuts them off; boats run aground."
+msgstr "Das offene Meer fällt und steigt zweimal am Tag, am stärksten bei Neu- und Vollmond (Springtide), am schwächsten bei Halbmond (Nipptide). Bei Ebbe waten Einheiten über das Watt; das steigende Wasser schneidet ihnen den Weg ab; Boote laufen auf Grund."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.the-sun-moves-over-the-day-its-shadows"
+msgid "The sun moves over the day; its shadows follow it. At night sight ranges and the fog of war are shorter, except near lit buildings and fires."
+msgstr "Die Sonne wandert über den Tag, ihre Schatten wandern mit. Nachts sind Sichtweite und Nebel des Krieges kürzer, außer bei beleuchteten Gebäuden und Feuern."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.the-wind-blows-over-the-land-the-same-for"
+msgid "The wind blows over the land, the same for every player: the clouds, the rain and the snow, smoke and flames, the sea's waves, the grass, the banners and the trees move with it."
+msgstr "Der Wind weht über das Land, für alle Spieler gleich. Mit ihm bewegen sich Wolken, Regen und Schnee, Rauch und Flammen, die Wellen des Meeres, Gras, Banner und Bäume."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "note.wildfires-with-the-seasons-heatwaves-and"
+msgid "Wildfires (with the seasons: heatwaves and droughts) break out more often in the wind and spread faster and further, mostly downwind; they burn hotter and out sooner, set buildings alight more often, and in a strong wind throw embers well ahead of the fire.\n\nWind chill: a wind makes the cold bite (1.5 degrees in a gentle breeze, 5 in a gale): units in the open freeze sooner, most in a blizzard. In the heat it cools them a little.\n\nWithout the seasons only boats feel the wind; the rest is the look.\n\nThe trees bending in it: Options, Terrain, \"Trees in the wind\"."
+msgstr "Waldbrände (mit den Jahreszeiten: Hitzewellen und Dürren) brechen bei Wind öfter aus und breiten sich schneller und weiter aus, meist mit dem Wind; sie brennen heißer und kürzer, setzen öfter Gebäude in Brand und werfen bei starkem Wind Funken weit voraus.\n\nWindkälte: Wind macht die Kälte schärfer (1,5 Grad bei leichter Brise, 5 bei Sturm). Einheiten im Freien frieren früher, am meisten im Schneesturm. Bei Hitze kühlt er sie ein wenig.\n\nOhne Jahreszeiten spüren nur Boote den Wind; alles andere ist nur Optik.\n\nWie sich Bäume darin biegen: Optionen, Gelände, „Bäume im Wind“."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "option.language.machine"
+msgid "Translated by a machine. You can help: redata/lang/TRANSLATING.md"
+msgstr "Maschinell übersetzt. Hilf mit: redata/lang/TRANSLATING.md"
+
+#: wkbai/interface/MenuOptions.cpp
+#, machine
+msgctxt "option.soundDevice.system-default"
+msgid "System default"
+msgstr "Systemstandard"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "path.imperial"
+msgid "Imperial"
+msgstr "Imperial"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "path.pagan"
+msgid "Pagan"
+msgstr "Heidnisch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "path.renaissance"
+msgid "Renaissance"
+msgstr "Renaissance"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.high-water-medium-clouds-full-grass-bounced"
+msgid "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing."
+msgstr "Wasser Hoch, Wolken Mittel, volles Gras, indirektes Licht (Niedrig), Spiegelungen auf Gebäuden, feinere Gebäudeschatten, Feuer Hoch, Kantenglättung mit AMD FSR 3.1."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.light-the-new-water-at-low-the-new-fire"
+msgid "Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA."
+msgstr "Sparsam: das neue Wasser auf Niedrig, das neue Feuer, Wolkenschatten, die mit dem Wind ziehen, Modelle Punkt für Punkt vom Himmel beleuchtet, FXAA."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.the-original-games-look-its-water-fire-and"
+msgid "The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture."
+msgstr "Das Aussehen des Originals: sein Wasser, sein Feuer und seine Wolkenschatten, Modelle beleuchtet wie im Original, kein Gras, keine Bildeffekte."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.ultra-water-ultra-clouds-with-high-detail"
+msgid "Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far."
+msgstr "Wasser Ultra, Wolken Ultra mit Details Hoch, indirektes Licht (Ultra), Schatten und Spiegelungen mit Raytracing, Karte erweitern: Fern."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.very-high-water-high-clouds-bounced-light"
+msgid "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near."
+msgstr "Wasser Sehr hoch, Wolken Hoch, indirektes Licht (Hoch), Bodenrelief (Parallax), die feinsten Gebäudeschatten, Karte erweitern: Nah."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.about.volumetric-clouds-low-medium-water-short"
+msgid "Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little."
+msgstr "Volumetrische Wolken (Niedrig), Wasser Mittel, kurzes Gras, Umgebungsverdeckung und Bloom, TAA, leicht geglättetes Gelände."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.high"
+msgid "High"
+msgstr "Hoch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.original"
+msgid "Original"
+msgstr "Original"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "preset.very-high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "replays.length"
+msgid "Length"
+msgstr "Länge"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "replays.map"
+msgid "Map"
+msgstr "Karte"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "replays.name"
+msgid "Name"
+msgstr "Name"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "replays.recorded"
+msgid "Recorded"
+msgstr "Aufgezeichnet"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.about.heatwaves-droughts-thunderstorms"
+msgid "heatwaves, droughts, thunderstorms"
+msgstr "Hitzewellen, Dürren, Gewitter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.about.rain-and-storms-rivers-rise"
+msgid "rain and storms; rivers rise"
+msgstr "Regen und Stürme; Flüsse steigen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.about.rain-heavy-rain-fog"
+msgid "rain, heavy rain, fog"
+msgstr "Regen, Starkregen, Nebel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.about.snow-blizzards-frost-rivers-freeze-below-0"
+msgid "snow, blizzards, frost; rivers freeze below 0"
+msgstr "Schnee, Schneestürme, Frost; Flüsse gefrieren unter 0"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.autumn"
+msgid "Autumn"
+msgstr "Herbst"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.spring"
+msgid "Spring"
+msgstr "Frühling"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.summer"
+msgid "Summer"
+msgstr "Sommer"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "season.winter"
+msgid "Winter"
+msgstr "Winter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "severity.gentle"
+msgid "Gentle"
+msgstr "Mild"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "severity.harsh"
+msgid "Harsh"
+msgstr "Rau"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "severity.normal"
+msgid "Normal"
+msgstr "Normal"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "severity.random"
+msgid "Random"
+msgstr "Zufällig"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.custom"
+msgid "Custom"
+msgstr "Eigene"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.frequent"
+msgid "Frequent"
+msgstr "Häufig"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.normal"
+msgid "Normal"
+msgstr "Normal"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.note.a-new-weather-every-1-to-4-minutes"
+msgid "A new weather every 1 to 4 minutes."
+msgstr "Alle 1 bis 4 Minuten neues Wetter."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.note.a-new-weather-every-3-to-10-minutes"
+msgid "A new weather every 3 to 10 minutes."
+msgstr "Alle 3 bis 10 Minuten neues Wetter."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.note.a-new-weather-every-8-to-20-minutes"
+msgid "A new weather every 8 to 20 minutes."
+msgstr "Alle 8 bis 20 Minuten neues Wetter."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.note.each-weather-lasts-10-35-of-a-seasons"
+msgid "Each weather lasts 10-35% of a season's length (45 s - 10 min)."
+msgstr "Jedes Wetter dauert 10–35 % einer Jahreszeit (45 s bis 10 Min.)."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.random"
+msgid "Random"
+msgstr "Zufällig"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "stability.seldom"
+msgid "Seldom"
+msgstr "Selten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "temperature.celsius"
+msgid "Celsius"
+msgstr "Celsius"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "temperature.fahrenheit"
+msgid "Fahrenheit"
+msgstr "Fahrenheit"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "temperature.kelvin"
+msgid "Kelvin"
+msgstr "Kelvin"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.blizzard"
+msgid "Blizzard"
+msgstr "Schneesturm"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.by-the-cloud-cover"
+msgid "By the cloud cover"
+msgstr "Nach der Bedeckung"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.clear"
+msgid "Clear"
+msgstr "Klar"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.cloudy"
+msgid "Cloudy"
+msgstr "Bewölkt"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.drought"
+msgid "Drought"
+msgstr "Dürre"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.fog"
+msgid "Fog"
+msgstr "Nebel"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.heatwave"
+msgid "Heatwave"
+msgstr "Hitzewelle"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.heavy-rain"
+msgid "Heavy rain"
+msgstr "Starkregen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.rain"
+msgid "Rain"
+msgstr "Regen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.snow"
+msgid "Snow"
+msgstr "Schnee"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "weather.thunderstorm"
+msgid "Thunderstorm"
+msgstr "Gewitter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.east"
+msgid "East"
+msgstr "Osten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.east-north-east"
+msgid "East-north-east"
+msgstr "Ostnordosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.east-south-east"
+msgid "East-south-east"
+msgstr "Ostsüdosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.north"
+msgid "North"
+msgstr "Norden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.north-east"
+msgid "North-east"
+msgstr "Nordosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.north-north-east"
+msgid "North-north-east"
+msgstr "Nordnordosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.north-north-west"
+msgid "North-north-west"
+msgstr "Nordnordwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.north-west"
+msgid "North-west"
+msgstr "Nordwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.random-mostly-westerly"
+msgid "Random (mostly westerly)"
+msgstr "Zufällig (meist Westen)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.south"
+msgid "South"
+msgstr "Süden"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.south-east"
+msgid "South-east"
+msgstr "Südosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.south-south-east"
+msgid "South-south-east"
+msgstr "Südsüdosten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.south-south-west"
+msgid "South-south-west"
+msgstr "Südsüdwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.south-west"
+msgid "South-west"
+msgstr "Südwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.west"
+msgid "West"
+msgstr "Westen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.west-north-west"
+msgid "West-north-west"
+msgstr "Westnordwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.from.west-south-west"
+msgid "West-south-west"
+msgstr "Westsüdwesten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.breeze"
+msgid "Breeze"
+msgstr "Brise"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.by-the-weather"
+msgid "By the weather"
+msgstr "Nach dem Wetter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.calm"
+msgid "Calm"
+msgstr "Windstill"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.gale"
+msgid "Gale"
+msgstr "Sturm"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.light"
+msgid "Light"
+msgstr "Leicht"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "wind.strength.strong"
+msgid "Strong"
+msgstr "Stark"

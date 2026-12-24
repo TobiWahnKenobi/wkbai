@@ -15,6 +15,7 @@
 #include "CampaignProfile.h"
 #include "../Campaign.h"
 #include "../gfx/BitmapFont.h"
+#include "../LocalizationLua.h"
 #include "../gfx/bitmap.h"
 #include "../gfx/renderer.h"
 #include "../imgui/imgui.h"
@@ -626,6 +627,7 @@ struct FrontEnd::Impl {
 			return f ? f->height * (scale ? *scale : 1.0f) : 0.0f;
 		});
 		lua.set_function("getText", [this](const std::string& key) { return lang.getText(key); });
+		BindLocalization(lua);
 
 		// Window, time and input
 		// in points (window.h)
@@ -1196,12 +1198,19 @@ struct FrontEnd::Impl {
 			ApplyModConfiguration(mods, custom);
 		});
 
+		// the interface's language: its own name, how many there are, the share of its texts that no
+		// person has checked (Localization.h)
+		lua.set_function("getLanguage", []() {
+			const Loc::LanguageInfo* l = Loc::FindLanguage(Loc::CurrentLanguage());
+			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare());
+		});
+
 		// Options (MenuOptions.h)
 		lua.set_function("getOptionPages", [this]() {
 			sol::table pages = lua.create_table();
 			int i = 1;
 			for (const MenuPage& p : GetMenuPages())
-				pages[i++] = lua.create_table_with("id", p.id, "title", p.title, "group", p.group);
+				pages[i++] = lua.create_table_with("id", p.id, "title", PageTitleText(p), "group", PageGroupText(p), "groupId", p.group);
 			return pages;
 		});
 		lua.set_function("getOptions", [this](const std::string& page) {
@@ -1210,9 +1219,9 @@ struct FrontEnd::Impl {
 			auto describe = [this](const MenuOption& o) {
 				sol::table t = lua.create_table();
 				t["id"] = o.id;
-				t["label"] = o.label;
+				t["label"] = OptionLabelText(o);
 				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : o.type == MenuOption::BUTTON ? "button" : "choice";
-				t["hint"] = o.hint;
+				t["hint"] = OptionHintText(o);
 				t["maxLength"] = o.maxLength;
 				t["secret"] = o.secret;
 				t["min"] = o.min;
@@ -1221,7 +1230,7 @@ struct FrontEnd::Impl {
 				t["logarithmic"] = o.logarithmic;
 				t["format"] = o.format;
 				t["needsRestart"] = o.needsRestart;
-				t["choices"] = sol::as_table(o.getChoices ? o.getChoices() : o.choices);
+				t["choices"] = sol::as_table(OptionChoiceTexts(o));
 				return t;
 			};
 			for (const MenuOption& o : GetMenuOptions()) {
@@ -1264,8 +1273,8 @@ struct FrontEnd::Impl {
 			for (const KeyActionInfo& info : GetKeyActions()) {
 				sol::table t = lua.create_table();
 				t["id"] = info.id;
-				t["name"] = info.name;
-				t["group"] = info.group;
+				t["name"] = KeyActionText(info.id, info.name);
+				t["group"] = KeyGroupText(info.group);
 				t["cheat"] = info.cheat;
 				list[i++] = t;
 			}
@@ -1298,7 +1307,7 @@ struct FrontEnd::Impl {
 			if (const KeyActionInfo* info = FindKeyAction(id)) {
 				int i = 1;
 				for (const KeyConflict& c : FindKeyConflicts(info->action, slot - 1, KeyChord::parse(key)))
-					list[i++] = lua.create_table_with("id", KeyActionOf(c.action).id, "slot", c.slot + 1, "name", KeyActionOf(c.action).name);
+					list[i++] = lua.create_table_with("id", KeyActionOf(c.action).id, "slot", c.slot + 1, "name", KeyActionText(KeyActionOf(c.action).id, KeyActionOf(c.action).name));
 			}
 			return list;
 		});
@@ -1322,7 +1331,7 @@ struct FrontEnd::Impl {
 			std::string rule;
 			const int tier = GpuPresetTier(g_gpuInfo, &rule);
 			return lua.create_table_with("known", g_gpuInfo.known, "name", g_gpuInfo.name, "vramMB", (double)g_gpuInfo.vramMB,
-				"rayTracing", g_gpuInfo.rayTracing, "backend", g_gpuInfo.backend, "suggested", std::string(GraphicsPresetName(tier)), "rule", rule);
+				"rayTracing", g_gpuInfo.rayTracing, "backend", g_gpuInfo.backend, "suggested", OptionChoiceTexts(*FindMenuOption("graphicsPreset"))[tier], "rule", rule);
 		});
 	}
 

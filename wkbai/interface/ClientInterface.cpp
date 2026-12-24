@@ -56,6 +56,7 @@
 #include "../gfx/RenderSettings.h"
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
+#include "../LocalizationLua.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
@@ -6731,6 +6732,7 @@ void ClientInterface::iter()
 		lua.set("buttonImpossible", sol::readonly(&Command::buttonImpossible));
 		lua.set("buttonWait", sol::readonly(&Command::buttonWait));
 		lua.set_function("getText", [this](const std::string& key) { return lang.getText(key); });
+		BindLocalization(lua);
 		// The build menu tab of a build command: its building's DISPLAY_CATEGORY ("" for none)
 		lua.set_function("getCommandBuildCategory", [](const Command* cmd) -> std::string {
 			return (cmd && cmd->stampdownObject) ? cmd->stampdownObject->displayCategory : std::string();

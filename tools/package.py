@@ -97,6 +97,15 @@ def build_manual(out):
         sys.exit(f'the HTML manual (tools/help/build_html.py) failed:\n{r.stdout}{r.stderr}')
 
 
+def check_translations():
+    """Every text of every language in redata/lang must be translated in a release (a language that
+    isn't complete stays out: remove its files)."""
+    r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'lang' / 'status.py'), '--release'],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode:
+        sys.exit(f'the translations are not complete (tools/lang/status.py):\n{r.stdout}{r.stderr}')
+
+
 def collect(build, tag=None):
     """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
     source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
@@ -104,6 +113,7 @@ def collect(build, tag=None):
     exe = build / 'wkbai.exe'
     if not exe.exists():
         sys.exit(f'{exe} not found: build wkbai first')
+    check_translations()
     # the build folder's root (with CMakeCache.txt), above build/wkbai/<config>
     build_root = next((p for p in [build, *build.parents] if (p / 'CMakeCache.txt').exists()), ROOT / 'build')
     git = lambda *args: subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True).stdout.strip()

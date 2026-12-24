@@ -1,0 +1,1595 @@
+# The original game's texts: msgctxt is a hash of the original text, msgid its key in
+# Languages/Language.txt; the original itself is never in this file (redata/lang/TRANSLATING.md)
+msgid ""
+msgstr ""
+"Project-Id-Version: wkbai\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, machine
+msgctxt "21516a0810423cd1"
+msgid "BUTTON_ACCEPT_SURRENDER"
+msgstr "Milde zeigen"
+
+#, machine
+msgctxt "b8f855b49234b81b"
+msgid "BUTTON_APPLY"
+msgstr "Anwenden"
+
+#, machine
+msgctxt "091d3d07b5b3076f"
+msgid "BUTTON_ASS"
+msgstr "OK"
+
+#, machine
+msgctxt "2ceb11be2290bb1b"
+msgid "BUTTON_CANCEL"
+msgstr "Abbrechen"
+
+#, machine
+msgctxt "b4f1dffbb6be6302"
+msgid "BUTTON_CLEAR"
+msgstr "Löschen"
+
+#, machine
+msgctxt "7579c4568274901e"
+msgid "BUTTON_CLEAR_TRIBUTES"
+msgstr "Tribute löschen"
+
+#, machine
+msgctxt "09205907b5b56cda"
+msgid "BUTTON_NO"
+msgstr "Nein"
+
+#, machine
+msgctxt "091d3d07b5b3076f"
+msgid "BUTTON_OK"
+msgstr "OK"
+
+#, machine
+msgctxt "4b164b294e10adf1"
+msgid "BUTTON_RESET_CHANGES"
+msgstr "Änderungen verwerfen"
+
+#, machine
+msgctxt "57adf424d57c8a0f"
+msgid "BUTTON_SEND"
+msgstr "Senden"
+
+#, machine
+msgctxt "66413c24dcf680e2"
+msgid "BUTTON_SKIP"
+msgstr "Überspringen"
+
+#, machine
+msgctxt "8c0ebaf425cd1435"
+msgid "BUTTON_START"
+msgstr "Level starten"
+
+#, machine
+msgctxt "7f59f507e02a2f38"
+msgid "BUTTON_VIEW"
+msgstr "Ansehen"
+
+#, machine
+msgctxt "b220029e93c9fd28"
+msgid "BUTTON_WE_WILL_FIGHT_THE_HEATHENS"
+msgstr "Tötet die Ketzer!"
+
+#, machine
+msgctxt "cb489a1a173ac3f0"
+msgid "BUTTON_YES"
+msgstr "Ja"
+
+#, machine
+msgctxt "c16e00a7a8b2fde2"
+msgid "DIALOG_BUTTON_BACK"
+msgstr "Zurück"
+
+#, machine
+msgctxt "dc673e73b5c13aea"
+msgid "DIALOG_BUTTON_DELETE"
+msgstr "Löschen"
+
+#, machine
+msgctxt "4f20edb48a6287c9"
+msgid "DIALOG_LOAD_LOAD"
+msgstr "Laden"
+
+#, machine
+msgctxt "4f20edb48a6287c9"
+msgid "DIALOG_LOAD_TITLE"
+msgstr "Laden"
+
+#, machine
+msgctxt "33f85f24c0f5f008"
+msgid "DIALOG_SAVE_SAVE"
+msgstr "Speichern"
+
+#, machine
+msgctxt "33f85f24c0f5f008"
+msgid "DIALOG_SAVE_TITLE"
+msgstr "Speichern"
+
+#, machine
+msgctxt "7e3a237721b38a5c"
+msgid "FRONT_END_ARMIES_ALIGNMENT_IMPERIAL"
+msgstr "Imperial"
+
+#, machine
+msgctxt "fdbd1d2636b7710a"
+msgid "FRONT_END_ARMIES_ALIGNMENT_IMPERIAL_RENAISSANCE"
+msgstr "Imperiale Renaissance"
+
+#, machine
+msgctxt "6aceb50ddc683d44"
+msgid "FRONT_END_ARMIES_ALIGNMENT_PAGAN"
+msgstr "Heidnisch"
+
+#, machine
+msgctxt "4fe5576a8bb7a8a2"
+msgid "FRONT_END_ARMIES_ALIGNMENT_PAGAN_RENAISSANCE"
+msgstr "Heidnische Renaissance"
+
+#, machine
+msgctxt "163bb906e821bb6b"
+msgid "FRONT_END_ARMIES_ALIGNMENT_RANDOM"
+msgstr "Zufällige Gesinnung"
+
+#, machine
+msgctxt "9de4b9fd96577c89"
+msgid "FRONT_END_ARMIES_ALIGNMENT_RENAISSANCE"
+msgstr "Renaissance"
+
+#, machine
+msgctxt "bf3a0d1145024d60"
+msgid "FRONT_END_ARMIES_CHOSEN_UNITS"
+msgstr "Gewählte Einheiten"
+
+#, machine
+msgctxt "0c0b44dc1e6367a8"
+msgid "FRONT_END_ARMIES_COMPANIES"
+msgstr "Kompanien"
+
+#, machine
+msgctxt "247c46c01f5ec0c8"
+msgid "FRONT_END_ARMIES_DISBAND"
+msgstr "Entlassen"
+
+#, machine
+msgctxt "aca33e580ee70c66"
+msgid "FRONT_END_ARMIES_ENLIST"
+msgstr "Ausheben"
+
+#, machine
+msgctxt "cd6216fe2d05b7d6"
+msgid "FRONT_END_ARMIES_LOAD_ARMY"
+msgstr "Armee laden"
+
+#, machine
+msgctxt "3ea020f52650b3fb"
+msgid "FRONT_END_ARMIES_NOT_ENLISTED"
+msgstr "Für Walhalla muss eine Armee ausgehoben werden."
+
+#, machine
+msgctxt "ffd969b31ef041d7"
+msgid "FRONT_END_ARMIES_RESOURCE_POINTS"
+msgstr "Rohstoffpunkte: %d"
+
+#, machine
+msgctxt "070f82c6eca890b1"
+msgid "FRONT_END_ARMIES_SAVE_ARMY"
+msgstr "Armee speichern"
+
+#, machine
+msgctxt "64286a7bf634e3b7"
+msgid "FRONT_END_ARMIES_UNIT_TYPE"
+msgstr "Einheitentyp: %s"
+
+#, machine
+msgctxt "47afa24a6b2da871"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_ALL"
+msgstr "Truppenarten – alle"
+
+#, machine
+msgctxt "cedec98f2d7643bf"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_HC"
+msgstr "Truppenarten – schwere Kavallerie"
+
+#, machine
+msgctxt "ceded38f2d7654bd"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_HI"
+msgstr "Truppenarten – schwere Infanterie"
+
+#, machine
+msgctxt "ceebe18f2d80f6e3"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_LC"
+msgstr "Truppenarten – leichte Kavallerie"
+
+#, machine
+msgctxt "ceebeb8f2d8107e1"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_LI"
+msgstr "Truppenarten – leichte Infanterie"
+
+#, machine
+msgctxt "a7a939552219f3a2"
+msgid "FRONT_END_ARMIES_WEAPON_PLATFORM_MISC"
+msgstr "Truppenarten – Sonstige"
+
+#, machine
+msgctxt "c16e00a7a8b2fde2"
+msgid "FRONT_END_BUTTON_BACK"
+msgstr "Zurück"
+
+#, machine
+msgctxt "b14207eea4411e03"
+msgid "FRONT_END_BUTTON_BACK_TO_MAIN_MENU"
+msgstr "Zum Hauptmenü"
+
+#, machine
+msgctxt "2ceb11be2290bb1b"
+msgid "FRONT_END_BUTTON_CANCEL"
+msgstr "Abbrechen"
+
+#, machine
+msgctxt "7d0d4a3fd8ccbd65"
+msgid "FRONT_END_BUTTON_GRAPHICS_16_BIT"
+msgstr "16 Bit"
+
+#, machine
+msgctxt "ed405bf570fb313b"
+msgid "FRONT_END_BUTTON_GRAPHICS_32_BIT"
+msgstr "32 Bit"
+
+#, machine
+msgctxt "9deeefd89ca8a81d"
+msgid "FRONT_END_BUTTON_GRAPHICS_HIGH"
+msgstr "Hoch"
+
+#, machine
+msgctxt "24f3a319b88552c1"
+msgid "FRONT_END_BUTTON_GRAPHICS_LOW"
+msgstr "Niedrig"
+
+#, machine
+msgctxt "43e9aef7aa01fca9"
+msgid "FRONT_END_BUTTON_GRAPHICS_UNAVAILABLE"
+msgstr "Nicht verfügbar"
+
+#, machine
+msgctxt "4f20edb48a6287c9"
+msgid "FRONT_END_BUTTON_LOAD"
+msgstr "Laden"
+
+#, machine
+msgctxt "302cbb19bf9a174a"
+msgid "FRONT_END_BUTTON_OFF"
+msgstr "Aus"
+
+#, machine
+msgctxt "091d3d07b5b3076f"
+msgid "FRONT_END_BUTTON_OK"
+msgstr "OK"
+
+#, machine
+msgctxt "091d5807b5b33550"
+msgid "FRONT_END_BUTTON_ON"
+msgstr "An"
+
+#, machine
+msgctxt "33f85f24c0f5f008"
+msgid "FRONT_END_BUTTON_SAVE"
+msgstr "Speichern"
+
+#, machine
+msgctxt "1917161b665c407a"
+msgid "FRONT_END_CAMPAIGN_CONQUER_THIS_PROVINCE"
+msgstr "Die Eroberung dieser Provinz bringt: "
+
+#, machine
+msgctxt "5957e36966bb01f0"
+msgid "FRONT_END_CAMPAIGN_ENTER_CAMPAIGN_NAME"
+msgstr "Name der Kampagne eingeben"
+
+#, machine
+msgctxt "50f6b8fb23f12e90"
+msgid "FRONT_END_CAMPAIGN_GLOBAL_RESERVED"
+msgstr "Der Kampagnenname „%s“ ist reserviert."
+
+#, machine
+msgctxt "f347a1617fc3d118"
+msgid "FRONT_END_CAMPAIGN_IMPERIAL_ADVANCE"
+msgstr "Imperialer Fortschritt (max. 3)"
+
+#, machine
+msgctxt "8d0182f68ff90ca5"
+msgid "FRONT_END_CAMPAIGN_LOAD"
+msgstr "Kampagne laden"
+
+#, machine
+msgctxt "8d0182f68ff90ca5"
+msgid "FRONT_END_CAMPAIGN_LOAD_CAMPAIGN"
+msgstr "Kampagne laden"
+
+#, machine
+msgctxt "55ff5782fad9d76d"
+msgid "FRONT_END_CAMPAIGN_NEW"
+msgstr "Neue Kampagne"
+
+#, machine
+msgctxt "ee091a1eebc02128"
+msgid "FRONT_END_CAMPAIGN_OVERWRITE_PROFILE"
+msgstr "Kampagne „%s“ gibt es schon. Überschreiben?"
+
+#, machine
+msgctxt "ac3e4d2f23d48670"
+msgid "FRONT_END_CAMPAIGN_PAGAN_ADVANCE"
+msgstr "Heidnischer Fortschritt (max. 3)"
+
+#, machine
+msgctxt "a3876109fa65fd7d"
+msgid "FRONT_END_CAMPAIGN_RENAISSANCE_ADVANCE"
+msgstr "Renaissance-Fortschritt (max. 3)"
+
+#, machine
+msgctxt "ae1c7f13b7c0c47f"
+msgid "FRONT_END_CAMPAIGN_START"
+msgstr "Starten"
+
+#, machine
+msgctxt "61543c94df070603"
+msgid "FRONT_END_CAMPAIGN_STARTING_FOOD"
+msgstr "Nahrung zu Beginn"
+
+#, machine
+msgctxt "4cc8608f1c901209"
+msgid "FRONT_END_CAMPAIGN_STARTING_GOLD"
+msgstr "Gold zu Beginn"
+
+#, machine
+msgctxt "76aa4e7ee4255aec"
+msgid "FRONT_END_CAMPAIGN_STARTING_RESOURCES"
+msgstr "Startrohstoffe"
+
+#, machine
+msgctxt "dfc57313a898b0a3"
+msgid "FRONT_END_CAMPAIGN_STARTING_WOOD"
+msgstr "Material zu Beginn"
+
+#, machine
+msgctxt "841abdc50b9e2533"
+msgid "FRONT_END_CAMPAIGN_TITLE"
+msgstr "Kampagne"
+
+#, machine
+msgctxt "566082560c3c5296"
+msgid "FRONT_END_CHAT_ADD_AI_GENERAL"
+msgstr "KI-General hinzufügen"
+
+#, machine
+msgctxt "2c71e072ea081f3c"
+msgid "FRONT_END_CHAT_AI_CONSCRIPT"
+msgstr "Rekrut"
+
+#, machine
+msgctxt "b293da13a046de14"
+msgid "FRONT_END_CHAT_AI_ELITE"
+msgstr "Elite"
+
+#, machine
+msgctxt "dd22c0be02e3d3dc"
+msgid "FRONT_END_CHAT_AI_NOT_SUPPORTED"
+msgstr "KI-Generäle sind auf dieser Karte nicht erlaubt."
+
+#, machine
+msgctxt "84a7cafd22a6bec7"
+msgid "FRONT_END_CHAT_AI_PLAYER"
+msgstr "<Platz für KI-General>"
+
+#, machine
+msgctxt "a32988faf943d834"
+msgid "FRONT_END_CHAT_AI_VETERAN"
+msgstr "Veteran"
+
+#, machine
+msgctxt "632d77f652a13e57"
+msgid "FRONT_END_CHAT_ALL_ON_SAME_TEAM"
+msgstr "Alle Spieler sind im selben Team.\nDas Spiel wirklich starten?"
+
+#, machine
+msgctxt "f05b0ebc4c5ad71a"
+msgid "FRONT_END_CHAT_ARMIES_NOT_ENLISTED"
+msgstr "Für Walhalla müssen alle Spieler Armeen ausheben."
+
+#, machine
+msgctxt "166c55e876442f29"
+msgid "FRONT_END_CHAT_CHANGE_AI_GENERAL"
+msgstr "KI-General wechseln"
+
+#, machine
+msgctxt "7e9d0b96d39e517d"
+msgid "FRONT_END_CHAT_COLOUR"
+msgstr "Farbe"
+
+#, machine
+msgctxt "f0899b6839afa5c1"
+msgid "FRONT_END_CHAT_DUPLICATE_COLOURS"
+msgstr "Jeder Spieler braucht eine eigene Farbe."
+
+#, machine
+msgctxt "648ee45322a931e7"
+msgid "FRONT_END_CHAT_HUMAN_PLAYER"
+msgstr "<Platz für Spieler>"
+
+#, machine
+msgctxt "3230447457ae26db"
+msgid "FRONT_END_CHAT_KICK_GENERAL"
+msgstr "KI-General entfernen"
+
+#, machine
+msgctxt "9fba35655940f968"
+msgid "FRONT_END_CHAT_KICK_PLAYER"
+msgstr "Spieler entfernen"
+
+#, machine
+msgctxt "1d1e07e6c022a4e1"
+msgid "FRONT_END_CHAT_LOCK_SERVER"
+msgstr "Server sperren"
+
+#, machine
+msgctxt "c14b7acbbf578608"
+msgid "FRONT_END_CHAT_MESSAGE"
+msgstr "Chatnachricht"
+
+#, machine
+msgctxt "333dc56ddffd8ea0"
+msgid "FRONT_END_CHAT_PLAYER"
+msgstr "Spieler"
+
+#, machine
+msgctxt "5aca3657acc22777"
+msgid "FRONT_END_CHAT_PLAYER_NAME"
+msgstr "Menschlicher Spieler"
+
+#, machine
+msgctxt "cabf78417c4e5d86"
+msgid "FRONT_END_CHAT_POINTS"
+msgstr "Punkte"
+
+#, machine
+msgctxt "0e0d29b726001f70"
+msgid "FRONT_END_CHAT_PORTRAIT"
+msgstr "Porträt wählen"
+
+#, machine
+msgctxt "ece85bd1c789ecc4"
+msgid "FRONT_END_CHAT_RANDOM_GENERAL"
+msgstr "Zufälliger KI-General"
+
+#, machine
+msgctxt "9c13a2548d254014"
+msgid "FRONT_END_CHAT_READY"
+msgstr "Bereit"
+
+#, machine
+msgctxt "60320a18282b2b33"
+msgid "FRONT_END_CHAT_RENAME"
+msgstr "Umbenennen"
+
+#, machine
+msgctxt "20951b0f9677bd72"
+msgid "FRONT_END_CHAT_RENAME_LABEL"
+msgstr "Neuen Spielernamen eingeben"
+
+#, machine
+msgctxt "b38b6fc73064a04b"
+msgid "FRONT_END_CHAT_SINGLE_PLAYER_GAME"
+msgstr "Es sind keine Gegner gewählt.\nWirklich ein Spiel allein starten?"
+
+#, machine
+msgctxt "ae1c7f13b7c0c47f"
+msgid "FRONT_END_CHAT_START"
+msgstr "Starten"
+
+#, machine
+msgctxt "24b1dafb1b20370c"
+msgid "FRONT_END_CHAT_TEAM"
+msgstr "Team"
+
+#, machine
+msgctxt "4a3b759717d03441"
+msgid "FRONT_END_CHAT_TOO_MANY_PLAYERS"
+msgstr "Spiel starten und überzählige Spieler entfernen?"
+
+#, machine
+msgctxt "af92073298fcc060"
+msgid "FRONT_END_CHAT_WAITING_FOR_CLIENTS"
+msgstr "Nicht alle Spieler sind bereit."
+
+#, machine
+msgctxt "e11700886f36d964"
+msgid "FRONT_END_CREDITS_ADDITIONAL_ARTWORK"
+msgstr "Weitere Grafik"
+
+#, machine
+msgctxt "7728a41c630ca5e3"
+msgid "FRONT_END_CREDITS_ADDITIONAL_DESIGN"
+msgstr "Weiteres Design"
+
+#, machine
+msgctxt "0a1e77df0fea7b58"
+msgid "FRONT_END_CREDITS_AI_DESIGN"
+msgstr "Entwurf und Umsetzung der KI"
+
+#, machine
+msgctxt "7292700b6aa631fe"
+msgid "FRONT_END_CREDITS_ARTIST"
+msgstr "Grafik"
+
+#, machine
+msgctxt "a4b497aabc95a3ef"
+msgid "FRONT_END_CREDITS_ASSISTANT_LEAD"
+msgstr "Stellvertretende Leitung"
+
+#, machine
+msgctxt "0d80bb07c6e5dd53"
+msgid "FRONT_END_CREDITS_BLACK_CACTUS"
+msgstr "Black Cactus"
+
+#, machine
+msgctxt "421c3d253786574a"
+msgid "FRONT_END_CREDITS_CAMPAIGN_VALHALLA_DESIGNER"
+msgstr "Design von Kampagne und Walhalla"
+
+#, machine
+msgctxt "1f59d58967847d45"
+msgid "FRONT_END_CREDITS_COMMERCIAL_DIRECTOR"
+msgstr "Kaufmännische Leitung"
+
+#, machine
+msgctxt "64035ff481cf23e0"
+msgid "FRONT_END_CREDITS_CREATIVE_DIRECTOR"
+msgstr "Kreativleitung"
+
+#, machine
+msgctxt "8cc26971a435f739"
+msgid "FRONT_END_CREDITS_EMPIRE"
+msgstr "Empire Interactive"
+
+#, machine
+msgctxt "0130999685747029"
+msgid "FRONT_END_CREDITS_ENGINE_PROGRAMMER"
+msgstr "Engine-Programmierung"
+
+#, machine
+msgctxt "39846ec35d15c2be"
+msgid "FRONT_END_CREDITS_INSTALLER_PROGRAMMING"
+msgstr "Programmierung des Installers"
+
+#, machine
+msgctxt "a07b5c482c7978e0"
+msgid "FRONT_END_CREDITS_INTERNAL_QA"
+msgstr "Interne Qualitätssicherung / weiteres Leveldesign"
+
+#, machine
+msgctxt "68947d9d82be3ae6"
+msgid "FRONT_END_CREDITS_LEAD_ARTIST"
+msgstr "Leitung Grafik"
+
+#, machine
+msgctxt "5fb7244b0d685d3c"
+msgid "FRONT_END_CREDITS_LEAD_DESIGNER"
+msgstr "Leitung Design"
+
+#, machine
+msgctxt "1cb9ee19b9966b4d"
+msgid "FRONT_END_CREDITS_LEAD_PROGRAMMER"
+msgstr "Leitung Programmierung"
+
+#, machine
+msgctxt "3a7f2285a1260c0e"
+msgid "FRONT_END_CREDITS_LEAD_TESTER"
+msgstr "Leitung Test"
+
+#, machine
+msgctxt "c34df6ae3d53689e"
+msgid "FRONT_END_CREDITS_LOCALISATION_MANAGER"
+msgstr "Leitung Lokalisierung"
+
+#, machine
+msgctxt "c79e64ac4720889f"
+msgid "FRONT_END_CREDITS_MANAGING_DIRECTOR"
+msgstr "Geschäftsführung"
+
+#, machine
+msgctxt "15c1c21a4a8e9a47"
+msgid "FRONT_END_CREDITS_MARKETING_AND_PROMOTIONS"
+msgstr "Marketing und Werbung"
+
+#, machine
+msgctxt "90741180c452ee08"
+msgid "FRONT_END_CREDITS_MUSIC_SPEECH_SFX"
+msgstr "Musik, Sprache und Effekte"
+
+#, machine
+msgctxt "9ffe20789c952e07"
+msgid "FRONT_END_CREDITS_PRODUCER"
+msgstr "Produktion"
+
+#, machine
+msgctxt "1ae12a4c5c79a305"
+msgid "FRONT_END_CREDITS_PROGRAMMER"
+msgstr "Programmierung"
+
+#, machine
+msgctxt "1ab3097351a62ea5"
+msgid "FRONT_END_CREDITS_PROJECT_MANAGER_DESIGNER"
+msgstr "Projektleitung / Design"
+
+#, machine
+msgctxt "093f4307b5cff807"
+msgid "FRONT_END_CREDITS_QA"
+msgstr "Qualitätssicherung"
+
+#, machine
+msgctxt "e74e9dfa0560734c"
+msgid "FRONT_END_CREDITS_QA_MANAGER"
+msgstr "Leitung Qualitätssicherung"
+
+#, machine
+msgctxt "304c9243fc755158"
+msgid "FRONT_END_CREDITS_SENIOR_ARTIST"
+msgstr "Senior-Grafik"
+
+#, machine
+msgctxt "938b02a3ebd9c813"
+msgid "FRONT_END_CREDITS_SENIOR_PROGRAMMER"
+msgstr "Senior-Programmierung"
+
+#, machine
+msgctxt "c758ac49b4c68b03"
+msgid "FRONT_END_CREDITS_SENIOR_PROGRAMMER_HARDWARE"
+msgstr "Senior-Programmierung / Hardware"
+
+#, machine
+msgctxt "7a391ae3182a86b5"
+msgid "FRONT_END_CREDITS_TITLE"
+msgstr "Mitwirkende"
+
+#, machine
+msgctxt "6249853005c53c5d"
+msgid "FRONT_END_DELETE_ARE_YOU_SURE"
+msgstr "„%s“ wirklich löschen?"
+
+#, machine
+msgctxt "2ceb11be2290bb1b"
+msgid "FRONT_END_DIALOG_BUTTON_CANCEL"
+msgstr "Abbrechen"
+
+#, machine
+msgctxt "09205907b5b56cda"
+msgid "FRONT_END_DIALOG_BUTTON_NO"
+msgstr "Nein"
+
+#, machine
+msgctxt "091d3d07b5b3076f"
+msgid "FRONT_END_DIALOG_BUTTON_OK"
+msgstr "OK"
+
+#, machine
+msgctxt "cb489a1a173ac3f0"
+msgid "FRONT_END_DIALOG_BUTTON_YES"
+msgstr "Ja"
+
+#, machine
+msgctxt "5f343a43e7ea9f91"
+msgid "FRONT_END_ERROR_TITLE"
+msgstr "Fehler"
+
+#, machine
+msgctxt "a9ea09aa3e70282d"
+msgid "FRONT_END_EXIT_ARE_YOU_SURE"
+msgstr "Das Spiel wirklich beenden?"
+
+#, machine
+msgctxt "2fc2075074d5f647"
+msgid "FRONT_END_EXIT_ARE_YOU_SURE_MULTIPLAYER_HOST"
+msgstr "Mit dem Spiel wird auch der Server beendet.\nWirklich beenden?"
+
+#, machine
+msgctxt "b4f86d4ea03b96af"
+msgid "FRONT_END_GENERAL_CREATION_ARROGANT"
+msgstr "Arrogant"
+
+#, machine
+msgctxt "1efbfc3937d565bd"
+msgid "FRONT_END_GENERAL_CREATION_BACKGROUND"
+msgstr "Hintergrund"
+
+#, machine
+msgctxt "ce5dd2d4aefaab05"
+msgid "FRONT_END_GENERAL_CREATION_CAVALRY"
+msgstr "Kavallerie"
+
+#, machine
+msgctxt "b65c78e9563803d7"
+msgid "FRONT_END_GENERAL_CREATION_CHATTINESS"
+msgstr "Redseligkeit"
+
+#, machine
+msgctxt "34d744f2d95c57dc"
+msgid "FRONT_END_GENERAL_CREATION_DIPLOMATIC_BEHAVIOUR"
+msgstr "Diplomatisches Verhalten"
+
+#, machine
+msgctxt "d5e5890fb0eb5f99"
+msgid "FRONT_END_GENERAL_CREATION_DIPLOMATIC_FREQUENCY"
+msgstr "Diplomatische Häufigkeit"
+
+#, machine
+msgctxt "872ad1c53283ebec"
+msgid "FRONT_END_GENERAL_CREATION_ECONOMIC"
+msgstr "Wirtschaft"
+
+#, machine
+msgctxt "d48a1292269cd202"
+msgid "FRONT_END_GENERAL_CREATION_FERVOUR"
+msgstr "Eifer"
+
+#, machine
+msgctxt "e87719ce41cd74f5"
+msgid "FRONT_END_GENERAL_CREATION_FRIENDLINESS"
+msgstr "Freundlichkeit"
+
+#, machine
+msgctxt "1d1be71677bc96ae"
+msgid "FRONT_END_GENERAL_CREATION_GREEDINESS"
+msgstr "Gier"
+
+#, machine
+msgctxt "47534eace1cc3220"
+msgid "FRONT_END_GENERAL_CREATION_HEAVY"
+msgstr "Schwer"
+
+#, machine
+msgctxt "7e3a237721b38a5c"
+msgid "FRONT_END_GENERAL_CREATION_IMPERIAL"
+msgstr "Imperial"
+
+#, machine
+msgctxt "369f7fb627381840"
+msgid "FRONT_END_GENERAL_CREATION_INFANTRY"
+msgstr "Infanterie"
+
+#, machine
+msgctxt "45b24d94bb82a06e"
+msgid "FRONT_END_GENERAL_CREATION_LEADERSHIP"
+msgstr "Führung"
+
+#, machine
+msgctxt "3b0ab4b52326316f"
+msgid "FRONT_END_GENERAL_CREATION_LIGHT"
+msgstr "Leicht"
+
+#, machine
+msgctxt "899828079bf7bcd6"
+msgid "FRONT_END_GENERAL_CREATION_MILITARY"
+msgstr "Militär"
+
+#, machine
+msgctxt "e304cd69a6878ea9"
+msgid "FRONT_END_GENERAL_CREATION_MILITARY_BEHAVIOUR"
+msgstr "Militärisches Verhalten"
+
+#, machine
+msgctxt "ef49aec68fd1dc66"
+msgid "FRONT_END_GENERAL_CREATION_NAME"
+msgstr "Name"
+
+#, machine
+msgctxt "c3e93c5b2fd1e0d8"
+msgid "FRONT_END_GENERAL_CREATION_NEUTRAL"
+msgstr "Neutral"
+
+#, machine
+msgctxt "7fc85084429ab6cd"
+msgid "FRONT_END_GENERAL_CREATION_NEW_GENERAL"
+msgstr "Neuer KI-General"
+
+#, machine
+msgctxt "0bc3c47b9246b56a"
+msgid "FRONT_END_GENERAL_CREATION_OBSEQUIOUS"
+msgstr "Unterwürfig"
+
+#, machine
+msgctxt "6aceb50ddc683d44"
+msgid "FRONT_END_GENERAL_CREATION_PAGAN"
+msgstr "Heidnisch"
+
+#, machine
+msgctxt "eee86e8afeadd37d"
+msgid "FRONT_END_GENERAL_CREATION_PRIDE"
+msgstr "Stolz"
+
+#, machine
+msgctxt "7466de730cd2b48f"
+msgid "FRONT_END_GENERAL_CREATION_RAIDING"
+msgstr "Überfälle"
+
+#, machine
+msgctxt "639609b71c337efe"
+msgid "FRONT_END_GENERAL_CREATION_RANDOM"
+msgstr "Alles zufällig"
+
+#, machine
+msgctxt "9de4b9fd96577c89"
+msgid "FRONT_END_GENERAL_CREATION_RENAISSANCE"
+msgstr "Renaissance"
+
+#, machine
+msgctxt "cb9e0261c762f657"
+msgid "FRONT_END_GENERAL_CREATION_SAVE_CHANGES"
+msgstr "Änderungen an KI-General „%s“ speichern?"
+
+#, machine
+msgctxt "d42101044fb210ca"
+msgid "FRONT_END_GENERAL_CREATION_SAVE_GENERAL"
+msgstr "KI-General speichern"
+
+#, machine
+msgctxt "8a3f8db598af972c"
+msgid "FRONT_END_GENERAL_CREATION_SIEGE"
+msgstr "Belagerung"
+
+#, machine
+msgctxt "54b3c178556787ac"
+msgid "FRONT_END_GENERAL_CREATION_TITLE"
+msgstr "KI-General-Editor"
+
+#, machine
+msgctxt "8fe909e391bbc1e8"
+msgid "FRONT_END_GENERAL_CREATION_TOADY"
+msgstr "Kriecher"
+
+#, machine
+msgctxt "753af77abc64e6c4"
+msgid "FRONT_END_GENERAL_CREATION_TREACHERY"
+msgstr "Verrat"
+
+#, machine
+msgctxt "4c8f685b7cb4cc4a"
+msgid "FRONT_END_GENERAL_SELECTION_NAME"
+msgstr "Name des Generals"
+
+#, machine
+msgctxt "ebfc81cad7442ef9"
+msgid "FRONT_END_GENERAL_SELECTION_TITLE"
+msgstr "KI-General wählen"
+
+#, machine
+msgctxt "841abdc50b9e2533"
+msgid "FRONT_END_LOAD_GAME_CAMPAIGN"
+msgstr "Kampagne"
+
+#, machine
+msgctxt "4f20edb48a6287c9"
+msgid "FRONT_END_LOAD_GAME_LOAD_GAME"
+msgstr "Laden"
+
+#, machine
+msgctxt "68f9d93cb9eb486b"
+msgid "FRONT_END_LOAD_GAME_MULTIPLAYER"
+msgstr "Mehrspieler"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "FRONT_END_LOAD_GAME_SKIRMISH"
+msgstr "Gefecht"
+
+#, machine
+msgctxt "b1adda0f36743449"
+msgid "FRONT_END_LOAD_GAME_TITLE"
+msgstr "Spiel laden"
+
+#, machine
+msgctxt "3cebd0513481190b"
+msgid "FRONT_END_LOBBY_ARMIES"
+msgstr "Armee ausheben"
+
+#, machine
+msgctxt "0f854cb39bd9b089"
+msgid "FRONT_END_LOBBY_CHAT"
+msgstr "Spieler"
+
+#, machine
+msgctxt "9d8b8aa2b404c2c8"
+msgid "FRONT_END_LOBBY_SETTINGS"
+msgstr "Einstellungen"
+
+#, machine
+msgctxt "694124d4f3942be7"
+msgid "FRONT_END_LOBBY_TITLE_MULTIPLAYER"
+msgstr "Mehrspieler-Lobby"
+
+#, machine
+msgctxt "1e1ecd7b54cb5bbd"
+msgid "FRONT_END_LOBBY_TITLE_SKIRMISH"
+msgstr "Gefecht"
+
+#, machine
+msgctxt "841abdc50b9e2533"
+msgid "FRONT_END_MAIN_MENU_CAMPAIGN"
+msgstr "Kampagne"
+
+#, machine
+msgctxt "7a391ae3182a86b5"
+msgid "FRONT_END_MAIN_MENU_CREDITS"
+msgstr "Mitwirkende"
+
+#, machine
+msgctxt "122c4e6c8ff0ed45"
+msgid "FRONT_END_MAIN_MENU_EXIT"
+msgstr "Beenden"
+
+#, machine
+msgctxt "73744103688118fa"
+msgid "FRONT_END_MAIN_MENU_EXIT_GAME"
+msgstr "Zum Hauptmenü"
+
+#, machine
+msgctxt "b1adda0f36743449"
+msgid "FRONT_END_MAIN_MENU_LOAD_GAME"
+msgstr "Spiel laden"
+
+#, machine
+msgctxt "f4820bfe8b3056c6"
+msgid "FRONT_END_MAIN_MENU_MAP_EDITOR"
+msgstr "Karteneditor"
+
+#, machine
+msgctxt "68f9d93cb9eb486b"
+msgid "FRONT_END_MAIN_MENU_MULTIPLAYER"
+msgstr "Mehrspieler"
+
+#, machine
+msgctxt "463b8c4e92751ba5"
+msgid "FRONT_END_MAIN_MENU_OPTIONS"
+msgstr "Optionen"
+
+#, machine
+msgctxt "777d93979677c37a"
+msgid "FRONT_END_MAIN_MENU_RESTART"
+msgstr "Level neu starten"
+
+#, machine
+msgctxt "adc432e521e60d1e"
+msgid "FRONT_END_MAIN_MENU_RETURN_TO_GAME"
+msgstr "Zurück zum Spiel"
+
+#, machine
+msgctxt "afe9bbfbba27f5ca"
+msgid "FRONT_END_MAIN_MENU_SAVE_GAME"
+msgstr "Spiel speichern"
+
+#, machine
+msgctxt "d42ff2bf8d90967a"
+msgid "FRONT_END_MAIN_MENU_SAVE_GAME_AS"
+msgstr "Speichern unter"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "FRONT_END_MAIN_MENU_SKIRMISH"
+msgstr "Gefecht"
+
+#, machine
+msgctxt "76813002d9c586bf"
+msgid "FRONT_END_MAIN_MENU_TITLE"
+msgstr "Hauptmenü"
+
+#, machine
+msgctxt "47e65f4f8332798f"
+msgid "FRONT_END_MAIN_MENU_TUTORIAL"
+msgstr "Tutorial"
+
+#, machine
+msgctxt "382a2aa3984474dd"
+msgid "FRONT_END_MULTIPLAYER_BUTTON_CREATE"
+msgstr "Erstellen"
+
+#, machine
+msgctxt "6c6bf3ea2ad3d219"
+msgid "FRONT_END_MULTIPLAYER_BUTTON_JOIN"
+msgstr "Beitreten"
+
+#, machine
+msgctxt "9b21f52990e5601e"
+msgid "FRONT_END_MULTIPLAYER_BUTTON_JOIN_IP"
+msgstr "IP-Adresse beitreten"
+
+#, machine
+msgctxt "7b7163270e57e8b4"
+msgid "FRONT_END_MULTIPLAYER_BUTTON_REFRESH"
+msgstr "Aktualisieren"
+
+#, machine
+msgctxt "fb5ff28887ff388e"
+msgid "FRONT_END_MULTIPLAYER_ENTER_PLAYERNAME"
+msgstr "Bitte zuerst einen Spielernamen eingeben."
+
+#, machine
+msgctxt "a1e84892d6efb644"
+msgid "FRONT_END_MULTIPLAYER_ENTER_SERVERNAME"
+msgstr "Bitte zuerst einen Servernamen eingeben."
+
+#, machine
+msgctxt "80b63203f21be935"
+msgid "FRONT_END_MULTIPLAYER_FAILED_TO_HOST_GAME"
+msgstr "Das Spiel konnte nicht erstellt werden."
+
+#, machine
+msgctxt "b33bcffac40d5687"
+msgid "FRONT_END_MULTIPLAYER_GAMESPYTAB"
+msgstr "GameSpy"
+
+#, machine
+msgctxt "567f9f3a73ec98c6"
+msgid "FRONT_END_MULTIPLAYER_GAME_NAME"
+msgstr "Spielname"
+
+#, machine
+msgctxt "93432b6a7c6a4a6d"
+msgid "FRONT_END_MULTIPLAYER_GAME_TYPE"
+msgstr "Spielart"
+
+#, machine
+msgctxt "25748a19b8f2a330"
+msgid "FRONT_END_MULTIPLAYER_LANTAB"
+msgstr "LAN"
+
+#, machine
+msgctxt "1e187919b52639f1"
+msgid "FRONT_END_MULTIPLAYER_MAP"
+msgstr "Karte"
+
+#, machine
+msgctxt "ff361ccc3441cfef"
+msgid "FRONT_END_MULTIPLAYER_MUST_SELECT_GAME"
+msgstr "Bitte ein Spiel zum Beitreten wählen."
+
+#, machine
+msgctxt "e9bee119c6a37b89"
+msgid "FRONT_END_MULTIPLAYER_PING"
+msgstr "Ping"
+
+#, machine
+msgctxt "0f854cb39bd9b089"
+msgid "FRONT_END_MULTIPLAYER_PLAYERS"
+msgstr "Spieler"
+
+#, machine
+msgctxt "6e2eeb9c3598c3e3"
+msgid "FRONT_END_MULTIPLAYER_PLAYER_NAME"
+msgstr "Spielername"
+
+#, machine
+msgctxt "cfa6a24b4f2e6f7b"
+msgid "FRONT_END_MULTIPLAYER_SERVER_IS_FULL"
+msgstr "Der Server ist voll."
+
+#, machine
+msgctxt "10122336fe7c7b55"
+msgid "FRONT_END_MULTIPLAYER_SERVER_NAME"
+msgstr "Servername"
+
+#, machine
+msgctxt "68f9d93cb9eb486b"
+msgid "FRONT_END_MULTIPLAYER_TITLE"
+msgstr "Mehrspieler"
+
+#, machine
+msgctxt "a43f0dae7de9d46b"
+msgid "FRONT_END_NETWORK_CONNECTING_TO_SERVER"
+msgstr "Verbinde mit dem Server ..."
+
+#, machine
+msgctxt "1f56d96e259ce7da"
+msgid "FRONT_END_NETWORK_CONNECTION_TO_THE_SERVER_HAS_BEEN_LOST"
+msgstr "Die Verbindung zum Server ist abgebrochen."
+
+#, machine
+msgctxt "c9a06b7c2df4d279"
+msgid "FRONT_END_NETWORK_ERROR_CONNECTING_TO_SERVER"
+msgstr "Fehler beim Verbinden mit dem Server."
+
+#, machine
+msgctxt "9c13a2548d254014"
+msgid "FRONT_END_NETWORK_READY"
+msgstr "Bereit"
+
+#, machine
+msgctxt "cfa6a24b4f2e6f7b"
+msgid "FRONT_END_NETWORK_SERVER_IS_FULL"
+msgstr "Der Server ist voll."
+
+#, machine
+msgctxt "65296d808b6c5480"
+msgid "FRONT_END_NETWORK_SERVER_REFUSED_CONNECTION"
+msgstr "Der Server hat die Verbindung abgelehnt."
+
+#, machine
+msgctxt "2dd2e77169a66d9e"
+msgid "FRONT_END_OPTIONS_CONTROL"
+msgstr "Steuerung"
+
+#, machine
+msgctxt "eaa95c3b8ac6e1a6"
+msgid "FRONT_END_OPTIONS_CONTROL_CAMERA_SNAPPING"
+msgstr "Kamera rastet ein"
+
+#, machine
+msgctxt "d1f257bfb979386a"
+msgid "FRONT_END_OPTIONS_CONTROL_FREE_LOOK"
+msgstr "Freie Sicht"
+
+#, machine
+msgctxt "cea0ef4b52776c39"
+msgid "FRONT_END_OPTIONS_CONTROL_MOUSE_WHEEL"
+msgstr "Mausrad umkehren"
+
+#, machine
+msgctxt "a4a626e0e45469d6"
+msgid "FRONT_END_OPTIONS_CONTROL_PUSH_SCROLL"
+msgstr "Scrollen am Bildrand"
+
+#, machine
+msgctxt "4bcb97f6c738d623"
+msgid "FRONT_END_OPTIONS_CONTROL_SENSITIVITY"
+msgstr "Drehtempo der Kamera"
+
+#, machine
+msgctxt "7a52d1d0b36f2864"
+msgid "FRONT_END_OPTIONS_CONTROL_SINGLE_CLICK"
+msgstr "Ein Klick wählt alle Einheiten"
+
+#, machine
+msgctxt "a64e0c6a966e5f74"
+msgid "FRONT_END_OPTIONS_CONTROL_TITLE"
+msgstr "Steuerungsoptionen"
+
+#, machine
+msgctxt "54b3c178556787ac"
+msgid "FRONT_END_OPTIONS_GENERAL_CREATION"
+msgstr "KI-General-Editor"
+
+#, machine
+msgctxt "6cc99c2f3cbc7008"
+msgid "FRONT_END_OPTIONS_GRAPHICS"
+msgstr "Grafik"
+
+#, machine
+msgctxt "21b06c38fc4164db"
+msgid "FRONT_END_OPTIONS_GRAPHICS_ADVANCED"
+msgstr "Erweitert"
+
+#, machine
+msgctxt "bfa5c3fb444c6aaa"
+msgid "FRONT_END_OPTIONS_GRAPHICS_ADVANCED_TITLE"
+msgstr "Erweiterte Grafikoptionen"
+
+#, machine
+msgctxt "cf03bc8b3a71086c"
+msgid "FRONT_END_OPTIONS_GRAPHICS_ANIMATION_QUALITY"
+msgstr "Animationsqualität"
+
+#, machine
+msgctxt "17f5902585e9e0ad"
+msgid "FRONT_END_OPTIONS_GRAPHICS_ARE_YOU_SURE"
+msgstr "Diese Einstellungen wirklich übernehmen?"
+
+#, machine
+msgctxt "8f1db88543b5cb55"
+msgid "FRONT_END_OPTIONS_GRAPHICS_BIT_DEPTH"
+msgstr "Farbtiefe"
+
+#, machine
+msgctxt "f7ef7bd814fbaa8a"
+msgid "FRONT_END_OPTIONS_GRAPHICS_BRIGHTNESS"
+msgstr "Helligkeit"
+
+#, machine
+msgctxt "a86826a75038c52c"
+msgid "FRONT_END_OPTIONS_GRAPHICS_BUILDING_SHADOWS"
+msgstr "Gebäudeschatten"
+
+#, machine
+msgctxt "e0fb9b17f31ba293"
+msgid "FRONT_END_OPTIONS_GRAPHICS_BUMP_MAPPING"
+msgstr "Bump-Mapping"
+
+#, machine
+msgctxt "0a6da44bbf568485"
+msgid "FRONT_END_OPTIONS_GRAPHICS_CHARACTER_SHADOWS"
+msgstr "Figurenschatten"
+
+#, machine
+msgctxt "e30dd68f4191e280"
+msgid "FRONT_END_OPTIONS_GRAPHICS_DRIVER_RESTARTING"
+msgstr "Der Grafiktreiber wird gleich neu gestartet."
+
+#, machine
+msgctxt "e931844352d1adb3"
+msgid "FRONT_END_OPTIONS_GRAPHICS_DRIVER_RESTART_FAILED"
+msgstr "Der Treiber ließ sich mit diesen Einstellungen nicht neu starten."
+
+#, machine
+msgctxt "4bcf8f218079765b"
+msgid "FRONT_END_OPTIONS_GRAPHICS_FOGGING_DISTANCE"
+msgstr "Nebelentfernung"
+
+#, machine
+msgctxt "92c0e8e62df6a837"
+msgid "FRONT_END_OPTIONS_GRAPHICS_LANDSCAPE_DETAIL"
+msgstr "Landschaftsdetails"
+
+#, machine
+msgctxt "81207df3731d696e"
+msgid "FRONT_END_OPTIONS_GRAPHICS_PERFORMANCE"
+msgstr "Leistung oder Qualität"
+
+#, machine
+msgctxt "eafd63646965bb16"
+msgid "FRONT_END_OPTIONS_GRAPHICS_TEXTURE_COMPRESSION"
+msgstr "Texturkompression"
+
+#, machine
+msgctxt "ba047543b5b677ad"
+msgid "FRONT_END_OPTIONS_GRAPHICS_TEXTURE_DETAIL"
+msgstr "Texturdetails"
+
+#, machine
+msgctxt "8dec707fb7d9325d"
+msgid "FRONT_END_OPTIONS_GRAPHICS_TEXTURE_QUALITY"
+msgstr "Texturqualität"
+
+#, machine
+msgctxt "06ee0efadeeffbc6"
+msgid "FRONT_END_OPTIONS_GRAPHICS_TITLE"
+msgstr "Grafikoptionen"
+
+#, machine
+msgctxt "478eb612d75b8f62"
+msgid "FRONT_END_OPTIONS_GRAPHICS_TRANSPARENT_WATER"
+msgstr "Durchsichtiges Wasser"
+
+#, machine
+msgctxt "252ca9b2f1ddf63c"
+msgid "FRONT_END_OPTIONS_GRAPHICS_V_SYNC"
+msgstr "V-Sync"
+
+#, machine
+msgctxt "2593d0c70a1c5074"
+msgid "FRONT_END_OPTIONS_SOUND"
+msgstr "Ton"
+
+#, machine
+msgctxt "aa8f51a53c9ef185"
+msgid "FRONT_END_OPTIONS_SOUND_3D_SOUND"
+msgstr "3D-Ton"
+
+#, machine
+msgctxt "1c5962fcd2ea2f59"
+msgid "FRONT_END_OPTIONS_SOUND_EFFECTS_VOLUME"
+msgstr "Effektlautstärke"
+
+#, machine
+msgctxt "9f650daa8068041e"
+msgid "FRONT_END_OPTIONS_SOUND_MUSIC_VOLUME"
+msgstr "Musiklautstärke"
+
+#, machine
+msgctxt "da40e48dbf2a0bc2"
+msgid "FRONT_END_OPTIONS_SOUND_TITLE"
+msgstr "Tonoptionen"
+
+#, machine
+msgctxt "463b8c4e92751ba5"
+msgid "FRONT_END_OPTIONS_TITLE"
+msgstr "Optionen"
+
+#, machine
+msgctxt "690714fde574c188"
+msgid "FRONT_END_SAVE_GAME_FILENAME"
+msgstr "Dateiname"
+
+#, machine
+msgctxt "ca0379ec17f3135d"
+msgid "FRONT_END_SAVE_GAME_OVERWRITE"
+msgstr "„%s“ wirklich überschreiben?"
+
+#, machine
+msgctxt "98be7cccdceb3abc"
+msgid "FRONT_END_SETTINGS_ALLOW_DIPLOMACY"
+msgstr "Diplomatie erlauben"
+
+#, machine
+msgctxt "51341d46d8079102"
+msgid "FRONT_END_SETTINGS_BARBARIAN_TRIBES"
+msgstr "Barbarenstämme"
+
+#, machine
+msgctxt "70c75712c8b78491"
+msgid "FRONT_END_SETTINGS_CAPTURABLE_FLAGS"
+msgstr "Eroberbare Flaggen"
+
+#, machine
+msgctxt "267a4815fc2a8511"
+msgid "FRONT_END_SETTINGS_FOG_OF_WAR"
+msgstr "Ohne Nebel des Krieges"
+
+#, machine
+msgctxt "1a320a09f866b58c"
+msgid "FRONT_END_SETTINGS_GAME_TYPE_KING_PIECE"
+msgstr "Königsfigur"
+
+#, machine
+msgctxt "53a526d5c80c3e28"
+msgid "FRONT_END_SETTINGS_GAME_TYPE_STANDARD"
+msgstr "Standard"
+
+#, machine
+msgctxt "3714a428d74e07cb"
+msgid "FRONT_END_SETTINGS_GAME_TYPE_STANDARD_MODE"
+msgstr "STANDARDMODUS"
+
+#, machine
+msgctxt "78c2c899f96c5352"
+msgid "FRONT_END_SETTINGS_GAME_TYPE_VALHALLA"
+msgstr "Walhalla"
+
+#, machine
+msgctxt "31af968f36cd791d"
+msgid "FRONT_END_SETTINGS_GAME_TYPE_VALHALLA_MODE"
+msgstr "WALHALLA-MODUS"
+
+#, machine
+msgctxt "1e187919b52639f1"
+msgid "FRONT_END_SETTINGS_MAP"
+msgstr "Karte"
+
+#, machine
+msgctxt "f993bb199fefbe04"
+msgid "FRONT_END_SETTINGS_MAP_ALL"
+msgstr "Alle"
+
+#, machine
+msgctxt "fb718be8293016eb"
+msgid "FRONT_END_SETTINGS_MUST_SELECT_MAP"
+msgstr "Vor dem Start muss eine Karte gewählt werden."
+
+#, machine
+msgctxt "c269f281d6d569f5"
+msgid "FRONT_END_SETTINGS_POPULATION_LIMIT"
+msgstr "Bevölkerungsgrenze"
+
+#, machine
+msgctxt "f32b56a69cdc24d7"
+msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL"
+msgstr "Zufällige Rohstoffe"
+
+#, machine
+msgctxt "9deeefd89ca8a81d"
+msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL_HIGH"
+msgstr "Hoch"
+
+#, machine
+msgctxt "24f3a319b88552c1"
+msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL_LOW"
+msgstr "Niedrig"
+
+#, machine
+msgctxt "ac6bdc71f750ac96"
+msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL_MEDIUM"
+msgstr "Mittel"
+
+#, machine
+msgctxt "302cbb19bf9a174a"
+msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL_OFF"
+msgstr "Aus"
+
+#, machine
+msgctxt "566f4892e4e4033c"
+msgid "FRONT_END_SETTINGS_RESOURCE_POINTS"
+msgstr "Rohstoffpunkte"
+
+#, machine
+msgctxt "6c82ba86bb1f9a91"
+msgid "FRONT_END_SETTINGS_START_FOOD"
+msgstr "Nahrung"
+
+#, machine
+msgctxt "951ad67b701a2c5b"
+msgid "FRONT_END_SETTINGS_START_GOLD"
+msgstr "Gold"
+
+#, machine
+msgctxt "e978a503476c34b0"
+msgid "FRONT_END_SETTINGS_START_WOOD"
+msgstr "Holz"
+
+#, machine
+msgctxt "126efc4e8707a543"
+msgid "FRONT_END_SETTINGS_TEAM_PLACEMENT"
+msgstr "Teams beisammen"
+
+#, machine
+msgctxt "2b127164749c3b30"
+msgid "FRONT_END_SETTINGS_TEAM_RECONNAISSANCE"
+msgstr "Teamaufklärung"
+
+#, machine
+msgctxt "deb6cd09415277f4"
+msgid "FRONT_END_SETTINGS_UNIT_LIVES"
+msgstr "Leben je Einheit"
+
+#, machine
+msgctxt "0c024c0024360a2d"
+msgid "FRONT_END_SETTINGS_UNIT_LIVES_INFINITE"
+msgstr "Unendlich"
+
+#, machine
+msgctxt "48b8f9f43c742d3f"
+msgid "FRONT_END_SETTINGS_VALHALLA_MODE_FOOD"
+msgstr "Nahrung in Walhalla"
+
+#, machine
+msgctxt "c30ab99c057151f4"
+msgid "FRONT_END_SETTINGS_VICTORY_TIME"
+msgstr "Siegpunkte"
+
+#, machine
+msgctxt "146a8d829eb55ffe"
+msgid "FRONT_END_TITLE_TIP_OF_THE_DAY"
+msgstr "Worte der Weisheit"
+
+#, machine
+msgctxt "e78bdb4b7b6ba5cd"
+msgid "FRONT_END_TUTORIAL_1"
+msgstr "Wirtschaft: Grundlagen"
+
+#, machine
+msgctxt "f54ea033d09a3173"
+msgid "FRONT_END_TUTORIAL_2"
+msgstr "Wirtschaft: Fortgeschritten"
+
+#, machine
+msgctxt "3ad178a824aa5b64"
+msgid "FRONT_END_TUTORIAL_3"
+msgstr "Militär: Grundlagen"
+
+#, machine
+msgctxt "f96a051744aa786a"
+msgid "FRONT_END_TUTORIAL_4"
+msgstr "Militär: Fortgeschritten"
+
+#, machine
+msgctxt "5b94adef9fe29473"
+msgid "FRONT_END_TUTORIAL_INTERACTIVE"
+msgstr "Interaktives Tutorial"
+
+#, machine
+msgctxt "5eedf01beec54734"
+msgid "FRONT_END_TUTORIAL_TITLE"
+msgstr "Tutorials"
+
+#, machine
+msgctxt "9fdc2498738a91e1"
+msgid "GAME_SAVED_SUCCESSFULLY"
+msgstr "Spiel gespeichert"
+
+#, machine
+msgctxt "facba4fc8d72bc99"
+msgid "INGAME_DIPLOMACY"
+msgstr "Diplomatie"
+
+#, machine
+msgctxt "ede4b431f9e7f028"
+msgid "INGAME_DIPLOMATIC_REPORT"
+msgstr "Weltdiplomatie"
+
+#, machine
+msgctxt "aa329d819ef7a2eb"
+msgid "INGAME_GAME_PAUSED"
+msgstr "Spiel angehalten"
+
+#, machine
+msgctxt "3125452a568bb6df"
+msgid "INGAME_MISSION_OBJECTIVES"
+msgstr "Missionsziele"
+
+#, machine
+msgctxt "fc65917043a1df60"
+msgid "INGAME_MISSION_OBJECTIVES_UNAVAILABLE_SINGLE"
+msgstr "Keine Missionsziele"
+
+#, machine
+msgctxt "9d8b8aa2b404c2c8"
+msgid "INGAME_SETTINGS"
+msgstr "Einstellungen"
+
+#, machine
+msgctxt "8449ebd29d50ee69"
+msgid "INGAME_TRIBUTES"
+msgstr "Tribute"
+
+#, machine
+msgctxt "ae2a3492526f3993"
+msgid "IN_GAME_Exit_Application"
+msgstr "Zu Windows"
+
+#, machine
+msgctxt "73744103688118fa"
+msgid "IN_GAME_Exit_To_Main_Menu"
+msgstr "Zum Hauptmenü"
+
+#, machine
+msgctxt "b1adda0f36743449"
+msgid "IN_GAME_Load"
+msgstr "Spiel laden"
+
+#, machine
+msgctxt "463b8c4e92751ba5"
+msgid "IN_GAME_Options"
+msgstr "Optionen"
+
+#, machine
+msgctxt "777d93979677c37a"
+msgid "IN_GAME_Restart_Level"
+msgstr "Level neu starten"
+
+#, machine
+msgctxt "adc432e521e60d1e"
+msgid "IN_GAME_Return_To_Game"
+msgstr "Zurück zum Spiel"
+
+#, machine
+msgctxt "afe9bbfbba27f5ca"
+msgid "IN_GAME_Save"
+msgstr "Spiel speichern"
+
+#, machine
+msgctxt "d42ff2bf8d90967a"
+msgid "IN_GAME_Save_As"
+msgstr "Speichern unter"
+
+#, machine
+msgctxt "c8a7c56c6e818b51"
+msgid "MISSION_OBJECTIVES_OBJECTIVES"
+msgstr "Ziele"
+
+#, machine
+msgctxt "e4edfb65f8f5622f"
+msgid "RESTART_LEVEL_ARE_YOU_SURE"
+msgstr "Dieses Level wirklich neu starten?"
+
+#, machine
+msgctxt "ea4f08110bb8f15d"
+msgid "Remove"
+msgstr "Entfernen"
+
+#, machine
+msgctxt "40d0a5f01e411537"
+msgid "TOOLTIP_ALIGNMENT_BUILDINGS"
+msgstr "Gesinnungsgebäude"
+
+#, machine
+msgctxt "ad1444e3fc470df5"
+msgid "TOOLTIP_ECONOMIC_BUILDINGS"
+msgstr "Wirtschaftsgebäude"
+
+#, machine
+msgctxt "eae63d44c99aa9ef"
+msgid "TOOLTIP_MILITARY_BUILDINGS"
+msgstr "Militärgebäude"

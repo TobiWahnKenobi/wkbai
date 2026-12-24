@@ -4,6 +4,7 @@
 #include "HelpInternal.h"
 #include "../file.h"
 #include "../Language.h"
+#include "../Localization.h"
 #include "../gameset/gameset.h"
 #include "../gameset/GameObjBlueprint.h"
 #include "../gameset/command.h"
@@ -377,6 +378,9 @@ void Library::load(const std::string& language, const Language* game)
 	}
 	if (!language.empty() && language != "auto" && metas.count(language))
 		lang = language;
+	// "As the game": its language setting first (Localization.h)
+	else if (Loc::CurrentLanguage() != "en" && metas.count(Loc::CurrentLanguage()))
+		lang = Loc::CurrentLanguage();
 	else if (game) {
 		for (const auto& [code, meta] : metas) {
 			if (code == "en" || !meta.contains("detect") || !meta["detect"].is_object() || meta["detect"].empty())
