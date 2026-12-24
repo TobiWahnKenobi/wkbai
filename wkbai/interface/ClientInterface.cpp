@@ -3798,18 +3798,27 @@ void ClientInterface::drawSelectionPortrait()
 	// not the static shadow pass: it would draw the terrain's shadow map from the portrait alone
 	// (and reset the viewport)
 	auto& sh = dgfx->shadows;
-	const bool staticShadows = sh.staticShadows, skyOcc = sh.skyOccOn, rayShadows = sh.rayShadowsOn, rayReflections = sh.rayReflectionsOn;
+	const bool staticShadows = sh.staticShadows, skyOcc = sh.skyOccOn, rayShadows = sh.rayShadowsOn, rayReflections = sh.rayReflectionsOn,
+		modelRtReflections = sh.modelRtReflectionsOn;
 	sh.staticShadows = false;
 	// nor the world view's sky light map and ray-traced passes (they reset the viewport to the
 	// whole screen: the figure filled it)
-	sh.skyOccOn = sh.rayShadowsOn = sh.rayReflectionsOn = false;
+	// (all three: with Ultra's model reflections left on, the ray-tracing structures were made from
+	// the figure alone, without the terrain and the forest, and the world's again the next frame:
+	// no ray-traced shadows and 6 fps instead of 102 while anything was selected or hovered, 0.9.0)
+	sh.skyOccOn = sh.rayShadowsOn = sh.rayReflectionsOn = sh.modelRtReflectionsOn = false;
+	// its own camera for the fog and the light too, without fog (writeFogBuffer): the figure stands at
+	// the map's corner, and seen from the main camera it was all fog, a white shape (0.9.0)
 	sh.portraitPass = true;
+	dgfx->SetFogCamera(cam.position);
 	sceneRenderer->render();
 	sh.portraitPass = false;
+	dgfx->SetFogCamera(client->camera.position);
 	sh.staticShadows = staticShadows;
 	sh.skyOccOn = skyOcc;
 	sh.rayShadowsOn = rayShadows;
 	sh.rayReflectionsOn = rayReflections;
+	sh.modelRtReflectionsOn = modelRtReflections;
 	dgfx->RestoreRenderTargets();
 	sceneRenderer->camera = mainCamera;
 	scene->clear();

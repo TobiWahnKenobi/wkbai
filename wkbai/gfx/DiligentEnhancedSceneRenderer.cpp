@@ -3758,7 +3758,8 @@ void DiligentEnhancedSceneRenderer::render()
 	// The ray-traced shadows' casters (and what the ray-traced reflections see): every entity
 	// casting a shadow, with its mesh's structure
 	// (an animated one's at its current key frame), then the frame's top-level structure
-	if (!prepared && (shadows.rayShadowsOn || shadows.rayReflectionsOn || shadows.modelRtReflectionsOn)) {
+	// (the world's only: never from the panel's portrait)
+	if (!prepared && !shadows.portraitPass && (shadows.rayShadowsOn || shadows.rayReflectionsOn || shadows.modelRtReflectionsOn)) {
 		PROFILE_SCOPE("RT structures");
 		if (!shadows.rayShadows)
 			shadows.rayShadows = new DiligentRayShadows(device);

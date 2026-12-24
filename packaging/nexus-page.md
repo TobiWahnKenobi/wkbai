@@ -23,7 +23,7 @@ Utilities / Tools (an engine replacement that starts beside the game, not a data
 
 ## Version
 
-0.9.0 (prerelease)
+0.9.1 (prerelease)
 
 ## Short description (summary, at most 255 characters)
 
@@ -80,7 +80,7 @@ setting of its own:
 
 ### Installing
 
-1. Download `wkbai-0.9.0-prerelease-setup-x64.exe` from the Files tab.
+1. Download `wkbai-0.9.1-prerelease-setup-x64.exe` from the Files tab.
 2. Run it. Windows SmartScreen may say *"Windows protected your PC"*, because the installer isn't
    code-signed: choose **More info > Run anyway**.
 3. The setup installs for your Windows user only (no administrator rights), by default into
@@ -118,12 +118,12 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 
 Use the Bugs tab here, or GitHub issues: <https://github.com/TobiWahnKenobi/wkbai/issues>. Please
 say what you did, attach the crash report (`%APPDATA%\wkbai\crashes`) and wkbai's version (the
-Windows file properties of wkbai.exe say 0.9.0).
+Windows file properties of wkbai.exe say 0.9.1).
 
 ### Source code and licence
 
 wkbai is free software under the **GNU General Public License, version 3**. The source of this
-release is `wkbai-0.9.0-prerelease-source.zip` in the Files tab, and on
+release is `wkbai-0.9.1-prerelease-source.zip` in the Files tab, and on
 <https://github.com/TobiWahnKenobi/wkbai>. The installer carries the licence,
 the third-party notices and every library's licence (`LICENSE`, `THIRD-PARTY-NOTICES.md`,
 `licenses\`) and `SOURCE.txt`, which names the exact commit.
@@ -145,6 +145,11 @@ program, which is never shipped.
 > Battles, nor to wkbre2 or its author AdrienTD. Warrior Kings is a trademark of its owners.
 
 ## Changelog (Nexus "Changelogs" field)
+
+**0.9.1 (prerelease)** - two fixes.
+- With ray tracing (Ultra), selecting or hovering over a unit or building no longer switches off
+  the shadows and slows the game down to a few frames a second.
+- The selected unit's portrait is no longer a white shape.
 
 **0.9.0 (prerelease)** - the first public build.
 - New renderer (Direct3D 12 / Vulkan) with the original's look as its default, and optional modern
@@ -200,7 +205,7 @@ These steps need the owner and their account; Claude does none of them.
    asks.
 3. **Choose the game** Warrior Kings: Battles (<https://www.nexusmods.com/games/warriorkingsbattles>) on the upload page.
 4. **Create the mod page** and approve each **upload** of the installer: publishing is your call.
-5. **Upload the source zip too** (`wkbai-0.9.0-prerelease-source.zip`, as a Miscellaneous file): the
+5. **Upload the source zip too** (`wkbai-0.9.1-prerelease-source.zip`, as a Miscellaneous file): the
    GPL asks for the source beside the program. No GitHub release or tag is needed; the installer and
    SOURCE.txt also link the exact commit, which works once that commit is pushed.
 6. **Code signing (optional):** without it, Windows SmartScreen warns on the installer

@@ -10,6 +10,6 @@
 // (The network version, which builds play together, is MatchmakingGameVersion, not this.)
 #define WKBAI_VERSION_MAJOR 0
 #define WKBAI_VERSION_MINOR 9
-#define WKBAI_VERSION_PATCH 0
-#define WKBAI_VERSION "0.9.0"
-#define WKBAI_VERSION_TEXT "0.9.0 (prerelease)"
+#define WKBAI_VERSION_PATCH 1
+#define WKBAI_VERSION "0.9.1"
+#define WKBAI_VERSION_TEXT "0.9.1 (prerelease)"

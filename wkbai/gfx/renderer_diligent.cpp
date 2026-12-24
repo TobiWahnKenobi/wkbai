@@ -1822,13 +1822,18 @@ struct DiligentRenderer : DiligentGfx
 		// extinction through height layers; the original's linear fog then only a guard over the
 		// last stretch before the far clip, so nothing is cut off unfogged. Not with the user's own
 		// fog distances or the fog off, nor without wkbai's weather (as before then).
-		const bool air = g_environment.air.on && g_renderSettings.airFog && !g_renderSettings.fogCustom && !g_renderSettings.fogOff;
+		const bool air = g_environment.air.on && g_renderSettings.airFog && !g_renderSettings.fogCustom && !g_renderSettings.fogOff && !shadows.portraitPass;
 		if (air)
 			cc[4] = fogEnd * 0.85f;
 		// wkbai's weather: fog nearer (Environment.h; 1 without; with the air its extinction instead)
 		if (!air && !g_renderSettings.fogOff && g_environment.fogDistance < 1.0f) {
 			cc[4] *= g_environment.fogDistance * g_environment.fogDistance * g_environment.fogDistance;
 			cc[5] *= g_environment.fogDistance;
+		}
+		// the panel's portrait: no fog of any kind (the edge fog below)
+		if (shadows.portraitPass) {
+			cc[4] = 1e9f;
+			cc[5] = 2e9f;
 		}
 		// HdrLook (LookColour): 2 with the HDR pipeline's float scene target (the curve then in the
 		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
@@ -1847,8 +1852,8 @@ struct DiligentRenderer : DiligentGfx
 		cc[15] = g_renderSettings.saturation * g_environment.saturation;
 		cc[16] = fogEdge[0];
 		cc[17] = fogEdge[1];
-		cc[18] = fogEdge[2];
-		cc[19] = fogEdge[3];
+		cc[18] = shadows.portraitPass ? 1e9f : fogEdge[2];
+		cc[19] = shadows.portraitPass ? 2e9f : fogEdge[3];
 		// the depth pre-pass's masks: the ray-traced shadows' on, the ambient occlusion's
 		// strength, a pixel's size (the frame's)
 		for (int i = 0; i < 4; i++)
