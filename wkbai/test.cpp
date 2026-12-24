@@ -15572,9 +15572,6 @@ void Test_GatehouseOnWall()
 		p->setItem(Tags::PDITEM_GOLD, 1e6f);
 	}
 	const auto [tw, th] = server.terrain->getNumPlayableTiles();
-	auto tileCentre = [](const GameObjBlueprint* bp, int tx, int tz) {
-		return Vector3(tx * 5.0f + 2.5f + bp->footprint->originX, 0.0f, tz * 5.0f + 2.5f + bp->footprint->originZ);
-	};
 	// Manors stamped down one at a time, on a grid of spots from near the start outwards: each
 	// run is tried on the first city that has a site for it
 	ServerGameObject* first = nullptr;
@@ -15584,7 +15581,10 @@ void Test_GatehouseOnWall()
 	auto nextCity = [&]() {
 		for (; nextSpot < 12 * 12; nextSpot++) {
 			const int tx = 50 + (nextSpot % 12) * 10, tz = 50 + (nextSpot / 12) * 10;
-			ServerGameObject* m = server.stampdownObject(manor, player, tileCentre(manor, tx, tz), Vector3(0, 0, 0), true, true);
+			// (turned round: its own gatehouse stands behind it, at the model's -z, and would take the south run)
+			const auto o = manor->footprint->rotateOrigin(3.1415927f);
+			ServerGameObject* m = server.stampdownObject(manor, player, Vector3(tx * 5.0f + 2.5f + o.first, 0.0f, tz * 5.0f + 2.5f + o.second),
+				Vector3(0, 3.1415927f, 0), true, true);
 			if (!m || !m->parent || m->parent->blueprint->bpClass != Tags::GAMEOBJCLASS_CITY)
 				continue;
 			nextSpot++;
