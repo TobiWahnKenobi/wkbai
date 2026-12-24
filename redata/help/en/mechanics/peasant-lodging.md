@@ -1,6 +1,6 @@
 ---
 title: Peasants at night and in winter
-ids: [mechanics/peasant-lodging, mechanic/peasant-lodging, mechanic/peasants-sleep, mechanic/farmers-winter, mechanic/winter-crafts]
+ids: [mechanics/peasant-lodging, mechanic/peasant-lodging, mechanic/peasants-sleep, mechanic/farmers-winter, mechanic/winter-crafts, mechanic/night-alarm#woken-by-the-enemy]
 order: 35
 ---
 
@@ -27,8 +27,19 @@ Two switches decide it:
 - **No shelter:** a peasant whose player has none stops where it stands until one is built.
 - **Shelter lost:** if its building drops below 10% or is destroyed, the peasant comes out and looks for the next shelter (or goes to work, by day).
 - **Fire:** when a shelter burns, its sleepers and those on their way in come out to put the fire out, then repair the building. Done, they go back in if it is still night, else back to their work. Nobody goes into a burning shelter.
-- **The alarm:** at night or in winter, an enemy soldier within 30 m of one of your shelters wakes all your sleeping peasants at once, and none of them goes in until no enemy is near a shelter any more.
+- **The alarm:** at night or in winter, an enemy soldier within 30 m of a shelter wakes the peasants asleep in that building, and only those. Peasants on their way to it go to another shelter ([woken by the enemy](#woken-by-the-enemy)).
 - **Settlement removed:** when a village or town is removed, the peasants asleep in it go to another of your settlements and walk to the next shelter, instead of being lost with it.
+
+## Woken by the enemy
+
+Peasants woken by an enemy at their door do the first of these that they can:
+
+1. **Put out a fire** in one of your shelters within 60 m.
+2. **Repair** a damaged shelter within 60 m, if at least five of its peasants are there for each enemy soldier at it.
+3. **Flee** to the nearest safe shelter and sleep on there. A safe shelter has no enemy near it and isn't burning.
+4. **Run** from the enemy, if there is no safe shelter. They go back to bed when the enemy is gone.
+
+**They don't work at night.** Peasants who are awake at night, because of an enemy or a fire, refuse to farm, cut wood, mine, work in a shop or put up new buildings until dawn, even when you order it. You can still move them, have them put out fires and make repairs, and call them to the militia. Farmers woken in winter refuse work in the same way.
 
 ## Winter
 
@@ -39,7 +50,7 @@ Two switches decide it:
 ## What it means for you
 
 - Your income stops at night. Gather by day what the night won't bring, and keep food stored for winter.
-- A sleeping town's fields and mines are empty: night is a good time to raid, for you and for your enemies.
+- A sleeping town's fields and mines are empty: night is a good time to raid, for you and for your enemies. A raid on one house or village doesn't wake the rest of the town, so keep soldiers near your outlying shelters.
 - Idle-peasant counts leave out peasants who are going in, inside or waiting.
 
 ![Peasants walking home to a village at dusk](shot:mech-peasants-dusk)
