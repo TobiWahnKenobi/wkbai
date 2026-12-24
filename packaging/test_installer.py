@@ -9,7 +9,9 @@ removes them again with the uninstaller. Don't run it while a real wkbai install
 place.
 
 Usage: python -I packaging/test_installer.py <setup.exe> [--game <Warrior Kings Battles folder>]
-       [--scratch <folder>] [--keep]
+       [--scratch <folder>] [--keep] [--lang de] [--no-game]
+
+Once per language of the installer with --lang, and once with --no-game (a PC without the game).
 """
 import argparse
 import json
@@ -66,6 +68,8 @@ def main():
     ap.add_argument('--game', type=Path, default=Path(r'C:\Games\Steam\steamapps\common\Warrior Kings Battles'))
     ap.add_argument('--scratch', type=Path)
     ap.add_argument('--keep', action='store_true', help='keep the scratch folder')
+    ap.add_argument('--lang', default='en', help='install in this language (/LANG=), the same on every PC')
+    ap.add_argument('--no-game', action='store_true', help='install with a game folder that has no game')
     args = ap.parse_args()
     if reg_value('InstallLocation'):
         sys.exit(f'wkbai is already installed ({reg_value("InstallLocation")}): not testing over it')
@@ -85,7 +89,8 @@ def main():
     appdata_before = appdata_wkbai.exists() and snapshot(appdata_wkbai)
 
     # 1. silent install (/D must be last and unquoted)
-    r = subprocess.run(f'"{args.setup}" /S /GAMEDIR={args.game} /D={inst}', timeout=600)
+    game = scratch / 'no-game' if args.no_game else args.game
+    r = subprocess.run(f'"{args.setup}" /S /LANG={args.lang} /GAMEDIR={game} /D={inst}', timeout=600)
     check(r.returncode == 0, f'installer exit code {r.returncode}')
     files = sorted(str(p.relative_to(inst)) for p in inst.rglob('*') if p.is_file())
     for need in ('wkbai.exe', 'uninstall.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.txt',
@@ -108,7 +113,12 @@ def main():
     check(target and Path(target).exists() and os.path.samefile(target, inst / 'manual' / 'en' / 'index.html'), f'Start menu help opens {target}')
     check(not any(f.lower().endswith('.bcp') for f in files), 'no game archive (.bcp) installed')
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
-    check(Path(config.get('gamePath', '')) == args.game, f'wkconfig.json gamePath = {config.get("gamePath")}')
+    # (an installer with English alone writes no language)
+    languages = {f.split('\\')[-1].split('.')[0] for f in files if f.startswith('redata\\lang\\') and f.endswith('.po')}
+    check(config.get('language') == (args.lang if languages else None), f'wkconfig.json language = {config.get("language")} (of {sorted(languages) or "English alone"})')
+    check(args.lang == 'en' or args.lang in languages, f'the installer has "{args.lang}"')
+    check(reg_value('InstallerLanguage'), f'the uninstaller\'s language: {reg_value("InstallerLanguage")}')
+    check(Path(config.get('gamePath', '')) == (Path('.') if args.no_game else args.game), f'wkconfig.json gamePath = {config.get("gamePath")}')
     source = (inst / 'SOURCE.txt').read_text(encoding='utf-8')
     check('/tree/' in source and '(with local changes)' not in source, 'SOURCE.txt links the commit, built from a clean tree')
     check(reg_value('InstallLocation') == str(inst), 'uninstall entry (HKCU)')

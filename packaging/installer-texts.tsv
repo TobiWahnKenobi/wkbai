@@ -1,0 +1,22 @@
+installer.welcome	wkbai is a free, open-source engine for Warrior Kings: Battles, a fork of AdrienTD's wkbre2.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about.\n\nYou need your own copy of Warrior Kings: Battles (for example from Steam). wkbai reads the game's files and never changes them; this setup installs none of them.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author.
+installer.license-top	wkbai is free software under the GNU General Public License, version 3.
+installer.license-bottom	You need not accept the GPL to use wkbai; it gives you the right to share and change it. The source: {repo}
+installer.folder	wkbai is installed for your Windows user only, without administrator rights. It keeps its settings (wkconfig.json) in this folder, so choose one you can write to (not Program Files), and not the game's folder.
+installer.game-where	Where is the game installed?
+installer.game-folder	wkbai needs your copy of Warrior Kings: Battles: the folder that holds data.bcp. wkbai only reads from it; nothing is written there.\n\nA Steam install was looked for; if the folder below is wrong or empty, choose the game's folder.
+installer.game-folder-label	Warrior Kings: Battles folder
+installer.show-readme	Show the README
+installer.source-link	wkbai's source code (GitHub)
+installer.no-data-bcp	There is no data.bcp in\n{gamedir}\n\nChoose the folder where Warrior Kings: Battles is installed (the one with data.bcp).
+installer.inside-game-folder	wkbai's folder\n{installdir}\nis inside the game's folder. wkbai never installs into the game's folder: go back and choose another one.
+installer.is-game-folder	This is a game folder (it has data.bcp). wkbai never installs into the game's folder: choose another one.
+installer.needs-x64	wkbai needs 64-bit Windows (x64).
+installer.needs-windows-10	wkbai needs Windows 10 or later (Direct3D 12 or Vulkan).
+installer.about-program	wkbai's program, its libraries, its own data (redata), its help as web pages (manual), the licences and the notices.
+installer.about-start-menu	wkbai, its help (web pages), its uninstaller and its source code in the Start menu.
+installer.about-desktop	A wkbai shortcut on the desktop.
+installer.about-uninstall	wkbai's program files, shortcuts and uninstall entry.
+installer.about-remove-data	Also delete wkconfig.json (your settings), a mods folder beside wkbai, and %APPDATA%\\wkbai (saves, mods, caches). Left alone unless ticked.
+installer.start-menu	Start menu shortcuts
+installer.desktop	Desktop shortcut
+installer.remove-data	Also remove my settings, saves and mods

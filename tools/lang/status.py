@@ -10,9 +10,10 @@
     python tools/lang/status.py game-fill <code> <list>
                                                    the same for the original game's texts, by their
                                                    keys, for the originals in game-texts.tsv
-    python tools/lang/status.py --release          the release gate: fails while any text of any
-                                                   language in redata/lang is missing, outdated or
-                                                   has other places than the English
+    python tools/lang/status.py --release          the release gate: fails while any text of a
+                                                   language in tools/lang/shipped.txt is missing,
+                                                   outdated or has other places than the English.
+                                                   Languages not in it are left out of releases
 
     python tools/lang/status.py game-list <Language.txt ...>
                                                    writes tools/lang/game-texts.tsv from the original
@@ -35,6 +36,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 LANG = ROOT / 'redata' / 'lang'
 INTERFACE = Path(__file__).resolve().parent / 'interface.tsv'
+# the installer's texts (packaging/wkbai.nsi), in the same .po files
+INSTALLER = ROOT / 'packaging' / 'installer-texts.tsv'
+# the languages releases have; the others in redata/lang are left out until they are complete
+SHIPPED = Path(__file__).resolve().parent / 'shipped.txt'
 GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.
@@ -110,6 +115,9 @@ def source_texts(problems):
                 problems.append(f'{name}:{line}: "{call.group(2)}" has no plural text')
                 continue
             add(unescape(call.group(2)), unescape(call.group(3)), unescape(call.group(4)) if plural else None, f'{name}:{line}')
+    for row in INSTALLER.read_text(encoding='utf-8').splitlines():
+        key, english = row.split('\t', 1)
+        add(key, unescape(english), None, 'packaging/installer-texts.tsv:0')
     if INTERFACE.exists():
         for row in INTERFACE.read_text(encoding='utf-8').splitlines():
             key, english = row.split('\t', 1)
@@ -117,6 +125,12 @@ def source_texts(problems):
     else:
         problems.append(f'{INTERFACE.name} is missing: run with --exe')
     return texts
+
+
+def shipped():
+    """The codes in shipped.txt."""
+    lines = [line.split('#')[0].strip() for line in SHIPPED.read_text(encoding='utf-8').splitlines()]
+    return [line for line in lines if line]
 
 
 def read_po(path):
@@ -361,11 +375,20 @@ def main():
         fill(LANG / f'{o.codes[0]}.po', texts, o.codes[1])
         o.codes = o.codes[:1]
     files = [p for p in sorted(LANG.glob('*.po')) if not p.name.endswith('.game.po') and (not o.codes or p.stem in o.codes)]
+    if o.release:
+        codes = shipped()
+        print('languages in releases: English' + ''.join(', ' + c for c in codes))
+        problems += [f'{c} is in shipped.txt but has no redata/lang/{c}.po' for c in codes if not (LANG / f'{c}.po').exists()]
+        files = [p for p in files if p.stem in codes]
+        if not codes:
+            return 0
+        if not INTERFACE.read_text(encoding='utf-8').strip():
+            problems.append('interface.tsv is empty: run with --exe')
     if o.command == 'update':
         for path in files:
             update(path, texts)
-    wrong = bool(problems)
     open_texts = False
+    wrong = bool(problems)
     for path in files:
         entries = read_po(path)
         found = compare(path.stem, entries, texts)
@@ -389,7 +412,7 @@ def main():
             print(f'NO KEYS YET: {source} ({what})')
             open_texts = True
     if o.release and (open_texts or wrong):
-        print('NOT READY for a release: every text of every language in redata/lang must be translated.')
+        print('NOT READY for a release: every text of every language in shipped.txt must be translated.')
         return 1
     return 1 if wrong else 0
 

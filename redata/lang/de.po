@@ -1126,6 +1126,138 @@ msgctxt "games.players"
 msgid "Players"
 msgstr "Spieler"
 
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.about-desktop"
+msgid "A wkbai shortcut on the desktop."
+msgstr "Eine Verknüpfung mit wkbai auf dem Desktop."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.about-program"
+msgid "wkbai's program, its libraries, its own data (redata), its help as web pages (manual), the licences and the notices."
+msgstr "Das Programm wkbai, seine Bibliotheken, seine eigenen Daten (redata), die Hilfe als Webseiten (manual), die Lizenzen und Hinweise."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.about-remove-data"
+msgid "Also delete wkconfig.json (your settings), a mods folder beside wkbai, and %APPDATA%\\wkbai (saves, mods, caches). Left alone unless ticked."
+msgstr "Löscht auch wkconfig.json (deine Einstellungen), einen mods-Ordner neben wkbai und %APPDATA%\\wkbai (Spielstände, Mods, Caches). Ohne Häkchen bleibt alles."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.about-start-menu"
+msgid "wkbai, its help (web pages), its uninstaller and its source code in the Start menu."
+msgstr "wkbai, die Hilfe (Webseiten), die Deinstallation und der Quellcode im Startmenü."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.about-uninstall"
+msgid "wkbai's program files, shortcuts and uninstall entry."
+msgstr "Programmdateien, Verknüpfungen und Deinstallationseintrag von wkbai."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.desktop"
+msgid "Desktop shortcut"
+msgstr "Verknüpfung auf dem Desktop"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.folder"
+msgid "wkbai is installed for your Windows user only, without administrator rights. It keeps its settings (wkconfig.json) in this folder, so choose one you can write to (not Program Files), and not the game's folder."
+msgstr "wkbai wird nur für deinen Windows-Benutzer installiert, ohne Administratorrechte. Die Einstellungen (wkconfig.json) liegen in diesem Ordner. Wähle daher einen, in den du schreiben darfst (nicht „Programme“), und nicht den Ordner des Spiels."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.game-folder"
+msgid "wkbai needs your copy of Warrior Kings: Battles: the folder that holds data.bcp. wkbai only reads from it; nothing is written there.\n\nA Steam install was looked for; if the folder below is wrong or empty, choose the game's folder."
+msgstr "wkbai braucht dein Warrior Kings: Battles, und zwar den Ordner mit data.bcp. wkbai liest nur daraus und schreibt nichts hinein.\n\nEine Steam-Installation wurde gesucht. Ist der Ordner unten falsch oder leer, wähle den Ordner des Spiels."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.game-folder-label"
+msgid "Warrior Kings: Battles folder"
+msgstr "Ordner von Warrior Kings: Battles"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.game-where"
+msgid "Where is the game installed?"
+msgstr "Wo ist das Spiel installiert?"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.inside-game-folder"
+msgid "wkbai's folder\n{installdir}\nis inside the game's folder. wkbai never installs into the game's folder: go back and choose another one."
+msgstr "Der Ordner für wkbai\n{installdir}\nliegt im Ordner des Spiels. Dorthin wird wkbai nie installiert: Geh zurück und wähle einen anderen."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.is-game-folder"
+msgid "This is a game folder (it has data.bcp). wkbai never installs into the game's folder: choose another one."
+msgstr "Das ist ein Spielordner (mit data.bcp). Dorthin wird wkbai nie installiert: Wähle einen anderen."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.license-bottom"
+msgid "You need not accept the GPL to use wkbai; it gives you the right to share and change it. The source: {repo}"
+msgstr "Um wkbai zu nutzen, musst du die GPL nicht annehmen; sie gibt dir das Recht, es weiterzugeben und zu ändern. Quellcode: {repo}"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.license-top"
+msgid "wkbai is free software under the GNU General Public License, version 3."
+msgstr "wkbai ist freie Software unter der GNU General Public License, Version 3 (auf Englisch)."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.needs-windows-10"
+msgid "wkbai needs Windows 10 or later (Direct3D 12 or Vulkan)."
+msgstr "wkbai braucht Windows 10 oder neuer (Direct3D 12 oder Vulkan)."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.needs-x64"
+msgid "wkbai needs 64-bit Windows (x64)."
+msgstr "wkbai braucht ein 64-Bit-Windows (x64)."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.no-data-bcp"
+msgid "There is no data.bcp in\n{gamedir}\n\nChoose the folder where Warrior Kings: Battles is installed (the one with data.bcp)."
+msgstr "Es gibt keine data.bcp in\n{gamedir}\n\nWähle den Ordner, in dem Warrior Kings: Battles installiert ist (den mit data.bcp)."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.remove-data"
+msgid "Also remove my settings, saves and mods"
+msgstr "Auch Einstellungen, Spielstände und Mods löschen"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.show-readme"
+msgid "Show the README"
+msgstr "README anzeigen (Englisch)"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.source-link"
+msgid "wkbai's source code (GitHub)"
+msgstr "Quellcode von wkbai (GitHub)"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.start-menu"
+msgid "Start menu shortcuts"
+msgstr "Verknüpfungen im Startmenü"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.welcome"
+msgid "wkbai is a free, open-source engine for Warrior Kings: Battles, a fork of AdrienTD's wkbre2.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about.\n\nYou need your own copy of Warrior Kings: Battles (for example from Steam). wkbai reads the game's files and never changes them; this setup installs none of them.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
+msgstr "wkbai ist eine freie, quelloffene Engine für Warrior Kings: Battles, ein Ableger von AdrienTDs wkbre2.\n\nDIES IST EINE VORABVERSION, also eine Testversion. Rechne mit Fehlern und sichere wichtige Spielstände.\n\nDu brauchst dein eigenes Warrior Kings: Battles (zum Beispiel von Steam). wkbai liest die Dateien des Spiels und ändert sie nie; dieses Setup installiert keine davon.\n\nwkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus, zu den Machern, Herausgebern oder Rechteinhabern von Warrior Kings und Warrior Kings: Battles oder zum Autor von wkbre2 und wird von ihnen nicht unterstützt."
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "keyname.apostrophe"

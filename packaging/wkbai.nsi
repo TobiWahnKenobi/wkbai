@@ -19,7 +19,12 @@
 ;   folder %APPDATA%\wkbai (saves, mods, caches) and a mods folder beside wkbai stay unless the
 ;   user ticks "Also remove my settings, saves and mods".
 ;
-; Silent install (tests): setup.exe /S [/GAMEDIR=<game folder>] /D=<install folder>  (/D last)
+; Its texts are in packaging/installer-texts.tsv, their translations with the game's in
+; redata/lang/<code>.po; make_installer.py writes them as LangStrings for the languages the release
+; has (languages.nsh). The GPL stays in English, the names of files and shortcuts too.
+;
+; Silent install (tests): setup.exe /S [/LANG=<code, as "de">] [/GAMEDIR=<game folder>] /D=<install folder>
+; (/D last). /LANG= skips the question for the language in an ordinary install as well.
 ; Silent uninstall: uninstall.exe /S [/REMOVEUSERDATA]
 
 !macro _NeedDefine NAME
@@ -76,23 +81,23 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "${APPNAME} ${VERSION_TEXT}"
-!define MUI_WELCOMEPAGE_TEXT "wkbai is a free, open-source engine for Warrior Kings: Battles, a fork of AdrienTD's wkbre2.$\r$\n$\r$\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about.$\r$\n$\r$\nYou need your own copy of Warrior Kings: Battles (for example from Steam). wkbai reads the game's files and never changes them; this setup installs none of them.$\r$\n$\r$\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
+!define MUI_WELCOMEPAGE_TEXT "$(I_welcome)"
 !insertmacro MUI_PAGE_WELCOME
 
-!define MUI_LICENSEPAGE_TEXT_TOP "wkbai is free software under the GNU General Public License, version 3."
-!define MUI_LICENSEPAGE_TEXT_BOTTOM "You need not accept the GPL to use wkbai; it gives you the right to share and change it. The source: ${REPO}"
+!define MUI_LICENSEPAGE_TEXT_TOP "$(I_license_top)"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "$(I_license_bottom)"
 !define MUI_LICENSEPAGE_BUTTON "$(^NextBtn)"
 !insertmacro MUI_PAGE_LICENSE "${STAGE}\LICENSE"
 
-!define MUI_DIRECTORYPAGE_TEXT_TOP "wkbai is installed for your Windows user only, without administrator rights. It keeps its settings (wkconfig.json) in this folder, so choose one you can write to (not Program Files), and not the game's folder."
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(I_folder)"
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE InstallDirLeave
 !insertmacro MUI_PAGE_DIRECTORY
 
 ; the game's folder (skipped on an update, which keeps wkconfig.json)
 !define MUI_PAGE_HEADER_TEXT "Warrior Kings: Battles"
-!define MUI_PAGE_HEADER_SUBTEXT "Where is the game installed?"
-!define MUI_DIRECTORYPAGE_TEXT_TOP "wkbai needs your copy of Warrior Kings: Battles: the folder that holds data.bcp. wkbai only reads from it; nothing is written there.$\r$\n$\r$\nA Steam install was looked for; if the folder below is wrong or empty, choose the game's folder."
-!define MUI_DIRECTORYPAGE_TEXT_DESTINATION "Warrior Kings: Battles folder"
+!define MUI_PAGE_HEADER_SUBTEXT "$(I_game_where)"
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(I_game_folder)"
+!define MUI_DIRECTORYPAGE_TEXT_DESTINATION "$(I_game_folder_label)"
 !define MUI_DIRECTORYPAGE_VARIABLE $GameDir
 !define MUI_PAGE_CUSTOMFUNCTION_PRE GamePagePre
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE GamePageLeave
@@ -105,8 +110,8 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.md"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Show the README"
-!define MUI_FINISHPAGE_LINK "wkbai's source code (GitHub)"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(I_show_readme)"
+!define MUI_FINISHPAGE_LINK "$(I_source_link)"
 !define MUI_FINISHPAGE_LINK_LOCATION "${REPO}/tree/${REF}"
 !insertmacro MUI_PAGE_FINISH
 
@@ -114,7 +119,19 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !insertmacro MUI_UNPAGE_COMPONENTS
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!insertmacro MUI_LANGUAGE "English"
+; the language chosen is kept for updates and the uninstaller (deleted with the uninstall entry)
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "${UNINSTKEY}"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
+!define MUI_LANGDLL_ALLLANGUAGES
+!define MUI_LANGDLL_WINDOWTITLE "${APPNAME} ${VERSION_TEXT}"
+
+; MUI_LANGUAGE and the LangStrings of each language; SEVERAL_LANGUAGES when there is more than
+; English; the macros LanguageFromCode and CodeFromLanguage ("de" <-> 1031)
+!include "${STAGE}\..\languages.nsh"
+!ifdef SEVERAL_LANGUAGES
+  !insertmacro MUI_RESERVEFILE_LANGDLL
+!endif
 
 ; ---- the game's folder ----
 
@@ -188,7 +205,7 @@ FunctionEnd
 
 Function GamePageLeave
   ${IfNot} ${FileExists} "$GameDir\data.bcp"
-    MessageBox MB_ICONEXCLAMATION|MB_OK "There is no data.bcp in$\r$\n$GameDir$\r$\n$\r$\nChoose the folder where Warrior Kings: Battles is installed (the one with data.bcp)." /SD IDOK
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$(I_no_data_bcp)" /SD IDOK
     Abort
   ${EndIf}
   Call CheckNotInGame
@@ -200,7 +217,7 @@ Function CheckNotInGame
   StrCpy $2 $GameDir
   Call IsSameOrInside
   ${If} $0 == 1
-    MessageBox MB_ICONSTOP|MB_OK "wkbai's folder$\r$\n$INSTDIR$\r$\nis inside the game's folder. wkbai never installs into the game's folder: go back and choose another one." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "$(I_inside_game_folder)" /SD IDOK
     Abort
   ${EndIf}
 FunctionEnd
@@ -213,7 +230,7 @@ Function InstallDirLeave
     StrCpy $HasConfig 0
   ${EndIf}
   ${If} ${FileExists} "$INSTDIR\data.bcp"
-    MessageBox MB_ICONSTOP|MB_OK "This is a game folder (it has data.bcp). wkbai never installs into the game's folder: choose another one." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "$(I_is_game_folder)" /SD IDOK
     Abort
   ${EndIf}
 FunctionEnd
@@ -236,12 +253,24 @@ FunctionEnd
 ; ---- install ----
 
 Function .onInit
+!ifdef SEVERAL_LANGUAGES
+  ; first the language. (NSIS changes over after .onInit: the two messages below are still in
+  ; Windows' language, or English)
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/LANG=" $1
+  ${IfNot} ${Errors}
+    !insertmacro LanguageFromCode $1
+  ${Else}
+    !insertmacro MUI_LANGDLL_DISPLAY  ; (an update: the one chosen before; silent: that or Windows')
+  ${EndIf}
+!endif
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP|MB_OK "wkbai needs 64-bit Windows (x64)." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "$(I_needs_x64)" /SD IDOK
     Abort
   ${EndIf}
   ${IfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP|MB_OK "wkbai needs Windows 10 or later (Direct3D 12 or Vulkan)." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "$(I_needs_windows_10)" /SD IDOK
     Abort
   ${EndIf}
   ${GetParameters} $0
@@ -272,14 +301,23 @@ Section "wkbai" SecMain
   !include "${STAGE}\..\install-files.nsh"
 
   ; wkconfig.json: only on a first install; an update keeps the player's settings
+  ; (with no game folder too: "." as wkbai's own default, it then looks for Steam's at its start)
   ${If} $HasConfig != 1
-  ${AndIf} $GameDir != ""
     ; the defaults wkbai writes itself (settings.cpp, ResetDefaultSettings), with the game folder
+    ; and the language chosen here
     ${StrRep} $0 $GameDir "\" "\\"
+    ${If} $0 == ""
+      StrCpy $0 "."
+    ${EndIf}
+    StrCpy $1 ""
+!ifdef SEVERAL_LANGUAGES
+    !insertmacro CodeFromLanguage $2
+    StrCpy $1 '    "language": "$2",$\r$\n'
+!endif
     ClearErrors
     FileOpen $R1 "$INSTDIR\wkconfig.json" w
     ${IfNot} ${Errors}
-      StrCpy $R0 '{$\r$\n    "diligentBackend": "d3d12",$\r$\n    "enhancedGraphics": true,$\r$\n    "gamePath": "$0",$\r$\n    "musicEnabled": true,$\r$\n    "renderer": "diligent",$\r$\n    "vsync": true$\r$\n}'
+      StrCpy $R0 '{$\r$\n    "diligentBackend": "d3d12",$\r$\n    "enhancedGraphics": true,$\r$\n    "gamePath": "$0",$\r$\n$1    "musicEnabled": true,$\r$\n    "renderer": "diligent",$\r$\n    "vsync": true$\r$\n}'
       Call WriteUtf8
       FileClose $R1
     ${EndIf}
@@ -298,31 +336,40 @@ Section "wkbai" SecMain
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
+  WriteRegStr HKCU "${UNINSTKEY}" "InstallerLanguage" $LANGUAGE  ; (the pages do it too, a silent install has none)
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKCU "${UNINSTKEY}" "EstimatedSize" $0
 SectionEnd
 
-Section "Start menu shortcuts" SecStartMenu
+Section "$(I_start_menu)" SecStartMenu
   ; the shortcut's working folder is $INSTDIR (SetOutPath), where wkbai finds wkconfig.json
   SetOutPath "$INSTDIR"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\wkbai.exe"
-  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME} help.lnk" "$INSTDIR\manual\en\index.html"
+  ; (the shortcuts' names are the same in every language: updates and the uninstaller find them)
+  StrCpy $0 "en"
+!ifdef SEVERAL_LANGUAGES
+  !insertmacro CodeFromLanguage $0
+  ${IfNot} ${FileExists} "$INSTDIR\manual\$0\index.html"
+    StrCpy $0 "en"
+  ${EndIf}
+!endif
+  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME} help.lnk" "$INSTDIR\manual\$0\index.html"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Uninstall ${APPNAME}.lnk" "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Source code (GitHub).lnk" "$INSTDIR\Source code (GitHub).url"
 SectionEnd
 
-Section /o "Desktop shortcut" SecDesktop
+Section /o "$(I_desktop)" SecDesktop
   SetOutPath "$INSTDIR"
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\wkbai.exe"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "wkbai's program, its libraries, its own data (redata), its help as web pages (manual), the licences and the notices."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "wkbai, its help (web pages), its uninstaller and its source code in the Start menu."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "A wkbai shortcut on the desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "$(I_about_program)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "$(I_about_start_menu)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "$(I_about_desktop)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 ; ---- uninstall ----
@@ -343,7 +390,7 @@ Section "un.wkbai" UnSecMain
   DeleteRegKey HKCU "${UNINSTKEY}"
 SectionEnd
 
-Section /o "un.Also remove my settings, saves and mods" UnSecUserData
+Section /o "un.$(I_remove_data)" UnSecUserData
   ; wkconfig.json and a mods folder beside wkbai, and the user folder %APPDATA%\wkbai (saves, mods,
   ; caches, crash reports). %APPDATA%\wkbre2 (wkbre2's own) is never touched.
   Delete "$INSTDIR\wkconfig.json"
@@ -357,11 +404,15 @@ Section "-un.folder"
 SectionEnd
 
 !insertmacro MUI_UNFUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${UnSecMain} "wkbai's program files, shortcuts and uninstall entry."
-  !insertmacro MUI_DESCRIPTION_TEXT ${UnSecUserData} "Also delete wkconfig.json (your settings), a mods folder beside wkbai, and %APPDATA%\wkbai (saves, mods, caches). Left alone unless ticked."
+  !insertmacro MUI_DESCRIPTION_TEXT ${UnSecMain} "$(I_about_uninstall)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${UnSecUserData} "$(I_about_remove_data)"
 !insertmacro MUI_UNFUNCTION_DESCRIPTION_END
 
 Function un.onInit
+  ReadRegStr $0 HKCU "${UNINSTKEY}" "InstallerLanguage"
+  ${If} $0 != ""
+    StrCpy $LANGUAGE $0
+  ${EndIf}
   ; silent uninstalls (tests): /REMOVEUSERDATA ticks the user data
   ${GetParameters} $0
   ${UnStrStr} $1 $0 "/REMOVEUSERDATA"

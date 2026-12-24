@@ -98,22 +98,25 @@ def build_manual(out):
 
 
 def check_translations():
-    """Every text of every language in redata/lang must be translated in a release (a language that
-    isn't complete stays out: remove its files)."""
+    """Every text of every language a release has (tools/lang/shipped.txt) must be translated.
+    -> their codes; the others in redata/lang are left out."""
     r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'lang' / 'status.py'), '--release'],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
         sys.exit(f'the translations are not complete (tools/lang/status.py):\n{r.stdout}{r.stderr}')
+    lines = [line.split('#')[0].strip() for line in (ROOT / 'tools' / 'lang' / 'shipped.txt').read_text(encoding='utf-8').splitlines()]
+    return [line for line in lines if line]
 
 
-def collect(build, tag=None):
+def collect(build, tag=None, trial_languages=None):
     """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
     source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
-    whose source tree SOURCE.txt links first."""
+    whose source tree SOURCE.txt links first. trial_languages: these codes, complete or not (never for
+    a release)."""
     exe = build / 'wkbai.exe'
     if not exe.exists():
         sys.exit(f'{exe} not found: build wkbai first')
-    check_translations()
+    languages = check_translations() if trial_languages is None else trial_languages
     # the build folder's root (with CMakeCache.txt), above build/wkbai/<config>
     build_root = next((p for p in [build, *build.parents] if (p / 'CMakeCache.txt').exists()), ROOT / 'build')
     git = lambda *args: subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True).stdout.strip()
@@ -152,6 +155,10 @@ def collect(build, tag=None):
     assert not any(arc.lower().rsplit('/', 1)[-1].startswith('amd_') for _, arc in files), 'an AMD DLL in the package'
     for path in sorted((ROOT / 'redata').rglob('*')):
         if path.is_file():
+            # (<code>.po and <code>.game.po of a language that isn't complete yet)
+            if path.parent == ROOT / 'redata' / 'lang' and path.suffix == '.po' and path.name.split('.')[0] not in languages:
+                print(f'{path.name}: not in tools/lang/shipped.txt, left out')
+                continue
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
     # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
     manual = build / 'manual-html'
@@ -193,7 +200,7 @@ def collect(build, tag=None):
     if dirty:
         print('warning: the working tree has uncommitted changes; commit and push before releasing')
     return {'name': name, 'files': files, 'source': source, 'dirty': dirty, 'pdb': build / 'wkbai.pdb',
-            'shaders': len(shaders)}
+            'shaders': len(shaders), 'languages': languages}
 
 
 def main():
