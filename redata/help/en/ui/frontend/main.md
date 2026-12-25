@@ -1,6 +1,6 @@
 ---
 title: Main menu
-ids: [ui/frontend/main, ui/frontend/main/load-game#load-game, ui/frontend/main/campaign#campaign, ui/frontend/main/skirmish#skirmish, ui/frontend/main/multiplayer#multiplayer, ui/frontend/main/tutorial#tutorial, ui/frontend/main/options#options, ui/frontend/main/mods#mods, ui/frontend/main/editors#editors, ui/frontend/main/help#help, ui/frontend/main/credits#credits, ui/frontend/main/exit#exit, FRONT_END_MAIN_MENU_LOAD_GAME#load-game, FRONT_END_MAIN_MENU_CAMPAIGN#campaign, FRONT_END_MAIN_MENU_SKIRMISH#skirmish, FRONT_END_MAIN_MENU_MULTIPLAYER#multiplayer, FRONT_END_MAIN_MENU_TUTORIAL#tutorial, FRONT_END_MAIN_MENU_OPTIONS#options, FRONT_END_MAIN_MENU_CREDITS#credits, FRONT_END_MAIN_MENU_EXIT#exit]
+ids: [ui/frontend/main, ui/frontend/main/load-game#load-game, ui/frontend/main/campaign#campaign, ui/frontend/main/skirmish#skirmish, ui/frontend/main/multiplayer#multiplayer, ui/frontend/main/tutorial#tutorial, ui/frontend/main/options#options, ui/frontend/main/mods#mods, ui/frontend/main/editors#editors, ui/frontend/main/help#help, ui/frontend/main/credits#credits, ui/frontend/main/exit#exit, ui/frontend/main/language#the-language, FRONT_END_MAIN_MENU_LOAD_GAME#load-game, FRONT_END_MAIN_MENU_CAMPAIGN#campaign, FRONT_END_MAIN_MENU_SKIRMISH#skirmish, FRONT_END_MAIN_MENU_MULTIPLAYER#multiplayer, FRONT_END_MAIN_MENU_TUTORIAL#tutorial, FRONT_END_MAIN_MENU_OPTIONS#options, FRONT_END_MAIN_MENU_CREDITS#credits, FRONT_END_MAIN_MENU_EXIT#exit]
 order: 10
 ---
 
@@ -55,6 +55,12 @@ Shows the [credits](credits.md) of the original game and of wkbai.
 Asks whether you really want to leave, then closes wkbai.
 
 Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) asks the same question here: **Yes** quits, **No** (or Esc) stays in the menu. While a map loads or the intro video plays, closing the window quits at once.
+
+## The language
+
+When wkbai came with more than one language, a button at the bottom left shows the present one in its own name. It opens [Options > System](../../options/system.md#language), where you can change it.
+
+On a new installation, **Choose the language** may come before this menu: wkbai asks when it has no complete translation for Windows' language. Click a language to go on; Esc doesn't close the question.
 
 ## The wkbai mark
 
