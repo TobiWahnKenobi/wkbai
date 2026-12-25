@@ -18818,6 +18818,7 @@ void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
+void Test_GpuProfiler(); // gfx/GpuProfilerTest.cpp
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -21333,6 +21334,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
 {Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
+{Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 };
 
 void LaunchTest()
@@ -21385,6 +21387,7 @@ void LaunchTest()
 		{ "LodgingAlarm", Test_LodgingAlarm },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
+		{ "GpuProfiler", Test_GpuProfiler },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)
