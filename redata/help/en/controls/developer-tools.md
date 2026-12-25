@@ -42,7 +42,17 @@ Key action [Environment panel](keys.md#cheat-keys-cheat-mode-only). wkbai's day 
 
 ## Frame timings
 
-**Ctrl+F12** (key action [Frame timings](keys.md#windows-and-tools), no cheat needed): how long each frame takes on the processor and the graphics card over the last seconds, and each part of the frame's share. For finding what slows a big map down. The line under the graphs says how many frames behind the graphics card's times are; when they stop coming, it turns orange and says why.
+**Ctrl+F12** (key action [Frame timings](keys.md#windows-and-tools), no cheat needed): how long each frame takes on the processor and the graphics card over the last seconds, and each part of the frame's share. For finding what slows a big map down.
+
+The line under the graphs says how the graphics card's times come in:
+
+- **"GPU times 2 frames behind"**: how much later than the picture they arrive; a few frames are normal. When none came for more than 60 frames, the line turns orange: **"No new GPU times for ... frames"**.
+- **"... of ... frames timed"**: how many frames have the card's times.
+- **"skipped, the GPU too far behind"**: frames without times, because the card still had too many earlier frames to finish.
+- **"unreadable"**: frames whose times the card didn't give back.
+- **"passes over the limit"**: parts of a frame left without a card time because the frame has too many of them, or draws that part very often. A part that never got one shows "-" in the table.
+
+The last three appear only when there are any.
 
 ## Map editor
 
