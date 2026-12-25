@@ -107,9 +107,10 @@ std::string TimelineExport::text(const Input& in, bool html, const std::string& 
 	};
 	auto nameOf = [&](uint32_t p) { return in.name ? in.name(p) : std::to_string(p); };
 	// a player's name: bold in Markdown, in its colour on the web page; a unit's name in italics
-	auto player = [&](uint32_t p) {
-		return html ? "<span class=\"p\" style=\"color:" + hexOf(p) + "\">" + esc(nameOf(p)) + "</span>" : "**" + nameOf(p) + "**";
+	auto named = [&](uint32_t p, const std::string& text) {
+		return html ? "<span class=\"p\" style=\"color:" + hexOf(p) + "\">" + esc(text) + "</span>" : "**" + text + "**";
 	};
+	auto player = [&](uint32_t p) { return named(p, nameOf(p)); };
 	auto unit = [&](const std::string& n) { return html ? "<em>" + esc(n) + "</em>" : "*" + n + "*"; };
 
 	std::vector<const GameChronicle::Event*> events;
@@ -151,8 +152,9 @@ std::string TimelineExport::text(const Input& in, bool html, const std::string& 
 			: "## " + ChronicleNarrator::title(e) + "\n\n_" + date + "_\n\n";
 		// the chronicle's paragraph
 		for (const ChronicleNarrator::Piece& piece : ChronicleNarrator::narrate(e, in.context)) {
+			// (the name as the sentence has it: "Saint Jane's", "vom Herzog der Toten")
 			if (piece.player)
-				out += player(piece.player);
+				out += named(piece.player, piece.text);
 			else if (piece.mention >= 0)
 				out += unit(piece.text);
 			else

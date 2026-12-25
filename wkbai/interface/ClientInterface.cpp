@@ -2897,9 +2897,10 @@ void ClientInterface::drawChronicle()
 	static std::filesystem::path exported; // the last file the Export wrote (its line under the switch)
 	static bool exportFailed = false;
 	// test runs: "benchmark": { ..., "timelineExport": ["md", "html"] } exports once, 200 frames in
+	// ("timelineExportAt": another frame, once a replay's jump has got there)
 	if (BenchmarkEnabled()) {
 		static int frames = 0;
-		if (++frames == 200)
+		if (++frames == g_settings.value("benchmark", nlohmann::json::object()).value("timelineExportAt", 200))
 			for (const auto& f : g_settings.value("benchmark", nlohmann::json::object()).value("timelineExport", nlohmann::json::array()))
 				if (f.is_string()) {
 					exported = exportTimeline(f.get<std::string>() == "html");

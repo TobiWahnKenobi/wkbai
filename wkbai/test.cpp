@@ -88,7 +88,9 @@
 #include <SDL3/SDL.h>
 #include "BuildIdentity.h"
 #include "AgentInput.h"
+#include "Localization.h"
 #include "interface/ChronicleNarrator.h"
+#include "interface/TimelineExport.h"
 #include "interface/FogOfWar.h"
 #include "gfx/ChimneySmoke.h"
 #include "gfx/BloodDrip.h"
@@ -9272,6 +9274,10 @@ static std::vector<std::string> ChronicleBooks()
 
 void Test_ChronicleStory()
 {
+	// the game's archive, for the Generals' names (tests/test_builtin.py's is an empty file, which
+	// can't be opened)
+	if (std::error_code ec; std::filesystem::file_size(g_gamePath / "data.bcp", ec) > 0 && !ec)
+		LoadBCP("data.bcp");
 	int failures = 0;
 	auto check = [&](bool ok, const std::string& what) {
 		if (!ok) failures++;
@@ -9556,21 +9562,25 @@ void Test_ChronicleStory()
 	news.place.clear();
 	same(told("lost", { { "Windmill", 1 } }), "Kang The Merciless lost a Windmill");
 	news.place = "Ergor";
-	// in German: the Generals' names are the menus', in their cases
+	// in German: the Generals' names are the menus', in their cases. They're looked up in the game's
+	// own files (GeneralNames.cpp): without those (tests/test_builtin.py's empty game folder) only
+	// the texts without a General are checked
 	const std::string languageBefore = Loc::CurrentLanguage();
 	Loc::SetLanguage("de");
+	const bool generals = FileExists("Warrior Kings Game Set\\AI\\Kingmaker AI\\Personalities\\AI_Personalities.gsf");
+	printf("UNITTEST   the game's files %s\n", generals ? "here: the Generals' names checked too" : "not here: the Generals' names in German NOT checked");
 	if (ChronicleNarrator::load("de")) {
-		same(ChronicleNarrator::playerName("Kang The Merciless"), "Kang der Erbarmungslose I.");
+		if (generals) same(ChronicleNarrator::playerName("Kang The Merciless"), "Kang der Erbarmungslose I.");
 		same(ChronicleNarrator::playerName("Player 5"), "Spieler 5");
 		same(ChronicleNarrator::playerName("Tobi"), "Tobi");
-		same(toldFight("over"), "Schlacht bei Ergor ist vorbei: Kang der Erbarmungslose I. verlor 3, die heilige Jane verlor 0");
-		same(told("founded", { { "Village", 1 } }), "Kang der Erbarmungslose I. gr\xC3\xBCndete ein Dorf bei Ergor");
-		same(told("captured", { { "Windmill", 1 } }), "Kang der Erbarmungslose I. nahm der heiligen Jane bei Ergor ein Geb\xC3\xA4u" "de ab: Windm\xC3\xBChle");
+		if (generals) same(toldFight("over"), "Schlacht bei Ergor ist vorbei: Kang der Erbarmungslose I. verlor 3, die heilige Jane verlor 0");
+		if (generals) same(told("founded", { { "Village", 1 } }), "Kang der Erbarmungslose I. gr\xC3\xBCndete ein Dorf bei Ergor");
+		if (generals) same(told("captured", { { "Windmill", 1 } }), "Kang der Erbarmungslose I. nahm der heiligen Jane bei Ergor ein Geb\xC3\xA4u" "de ab: Windm\xC3\xBChle");
 		std::swap(news.player, news.other);
-		same(told("captured", { { "Bank", 1 } }), "Die heilige Jane nahm Kang dem Erbarmungslosen I. bei Ergor ein Geb\xC3\xA4u" "de ab: Bank");
-		same(told("built", { { "Barracks Stone", 1 }, { "Farm Wood", 3 } }), "Die heilige Jane baute bei Ergor: Kaserne, 3x Bauernhof");
+		if (generals) same(told("captured", { { "Bank", 1 } }), "Die heilige Jane nahm Kang dem Erbarmungslosen I. bei Ergor ein Geb\xC3\xA4u" "de ab: Bank");
+		if (generals) same(told("built", { { "Barracks Stone", 1 }, { "Farm Wood", 3 } }), "Die heilige Jane baute bei Ergor: Kaserne, 3x Bauernhof");
 		news.place.clear();
-		same(told("lost", { { "Bank", 1 } }), "Die heilige Jane verlor: Bank");
+		if (generals) same(told("lost", { { "Bank", 1 } }), "Die heilige Jane verlor: Bank");
 		news.place = "Ergor";
 		same(ChronicleNarrator::unitName("Sigurd the Valiant"), "Sigurd der Tapfere");
 		same(ChronicleNarrator::unitName("Bertrand le Hardi"), "Bertrand le Hardi");
@@ -9580,9 +9590,29 @@ void Test_ChronicleStory()
 		same(ChronicleNarrator::causeName("slain by Sigurd the Valiant"), "erschlagen von Sigurd dem Tapferen");
 		same(told("hero"), "Sigurd Ironside hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
 		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
-		same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
+		if (generals) same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
 	}
 	Loc::SetLanguage(languageBefore);
+	// the export: its paragraphs are the chronicle's, word for word, but for the names' marks
+	for (const std::string& code : ChronicleBooks()) {
+		if (!ChronicleNarrator::load(code))
+			continue;
+		GameChronicle chronicle;
+		chronicle.events = events;
+		TimelineExport::Input in;
+		in.chronicle = &chronicle;
+		in.all = true;
+		in.context = ctx;
+		std::string file = TimelineExport::text(in, false, "today");
+		file.erase(std::remove(file.begin(), file.end(), '*'), file.end());
+		int missing = 0;
+		for (const GC::Event& e : events) {
+			const std::string t = ChronicleNarrator::plain(ChronicleNarrator::narrate(e, ctx));
+			if (file.find(t) == std::string::npos)
+				missing++, printf("UNITTEST   not in the export: %s\n", t.c_str());
+		}
+		check(missing == 0, code + ": the export has the chronicle's paragraphs word for word");
+	}
 	// a book that lacks a slot isn't used: English for all of it
 	check(!ChronicleNarrator::load("xx") && ChronicleNarrator::title(events[0]) == "Battle of Nen Hithoel", "a language without a book: English");
 	// German: the facts in their cases

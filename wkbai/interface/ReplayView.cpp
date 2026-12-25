@@ -207,6 +207,13 @@ std::vector<ReplayView::Part> ReplayView::news(const std::string& kind, Chronicl
 	for (const ChronicleNarrator::Piece& p : ChronicleNarrator::news(kind, n))
 		parts.push_back({ p.text, p.player ? playerColour(p.player) : p.style == ChronicleNarrator::Piece::HEADING ? GOLD
 			: p.style == ChronicleNarrator::Piece::DIM ? DIM_TEXT : p.style == ChronicleNarrator::Piece::UNIT ? unitColour : TEXT });
+	// a player's article that begins the line belongs to the name, in its colour and the banner's
+	// title font ("Der Herzog der Toten"; the English book's "The" is in the name already)
+	if (parts.size() >= 2 && parts[0].colour == TEXT && parts[1].colour != TEXT && parts[0].text.size() > 1
+		&& parts[0].text.find(' ') == parts[0].text.size() - 1) {
+		parts[1].text.insert(0, parts[0].text);
+		parts.erase(parts.begin());
+	}
 	return parts;
 }
 
