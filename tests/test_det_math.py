@@ -62,7 +62,7 @@ SETTINGS_FINE = {
     'stateHashEvery', 'lockstepDelay', 'lockstepHashEvery', 'lockstepMaxLead', 'lockstepRealtime', 'lockstepSnapshotJoins',
     'lockstepDesyncDrops', 'lockstepDropStalledAfter', 'lockstepSaveOnHostLeft', 'lockstepPaceBuffer',
     # the same game with any value: threads, traces, logs, folders
-    'pathThreads', 'environmentTrace', 'profileSim', 'commandLog', 'aiTrace', 'tracePrefixFilter', 'compileTimes', 'modsPath',
+    'pathThreads', 'environmentTrace', 'profileSim', 'commandLog', 'aiTrace', 'tracePrefixFilter', 'compileTimes', 'modsPath', 'lobbyTest',
 }
 
 
