@@ -2272,15 +2272,34 @@ float4 PS(VS_OUTPUT input) : SV_Target
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
 	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
-	// its neighbours (the composite blurs over them). Only where the clouds have the screen's size: on the
-	// lower levels a small white texture stands in for the depth (a Load beyond it gives 0: covered)
+	// its neighbours (the composite blurs over them). Without a depth a small white texture stands
+	// in for it (a Load beyond it gives 0: covered)
 	uint beforeW, beforeH;
 	tBefore.GetDimensions(beforeW, beforeH);
 	if (beforeW > 16) {
+		const uint per = SkyFlags.w >= 2 ? 1 : SkyFlags.w >= 1 ? 2 : 4; // the scene's pixels to one here, each way
 		float before = 0;
-		[unroll] for (int y = -1; y <= 1; y++)
-			[unroll] for (int x = -1; x <= 1; x++)
-				before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		if (per == 1) {
+			[unroll] for (int y = -1; y <= 1; y++)
+				[unroll] for (int x = -1; x <= 1; x++)
+					before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		}
+		else {
+			// (Low and Medium: drawn large through a cubic B-spline, PS: this pixel shows up to two of
+			// its own size away. All the scene's pixels there, four at a time, its own first: the open
+			// sky is found at once, and only what is covered looks at them all)
+			const float2 size = float2(beforeW, beforeH);
+			const float2 scale = size / float2((beforeW + per - 1) / per, (beforeH + per - 1) / per);
+			const float2 at = floor(input.Pos.xy);
+			const float4 own = tBefore.Gather(skySampler, (floor((at + 0.5) * scale) + 1) / size);
+			before = max(max(own.x, own.y), max(own.z, own.w));
+			const int2 from = (int2)floor((at - 2) * scale), to = (int2)ceil((at + 3) * scale);
+			[loop] for (int v = from.y; v < to.y && before < 1; v += 2)
+				[loop] for (int u = from.x; u < to.x && before < 1; u += 2) {
+					const float4 g = tBefore.Gather(skySampler, (float2(u, v) + 1) / size);
+					before = max(before, max(max(g.x, g.y), max(g.z, g.w)));
+				}
+		}
 		if (before < 1)
 			return float4(0, 0, 0, 1);
 	}
@@ -3526,9 +3545,9 @@ void DiligentSkyRenderer::draw()
 					_impl->boundGround = env.giAlbedo.RawPtr();
 					_impl->boundWater = env.cloudWater.RawPtr();
 				}
-				// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
+				// (what stands before the sky, from the depth pre-pass, where it has the scene's size)
 				ITextureView* depth = env.lightingDepth;
-				if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
+				if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
 					depth = nullptr;
 				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 				ctx->SetPipelineState(_impl->cloudPipeline);
