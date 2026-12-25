@@ -29,6 +29,7 @@ static void ResetDefaultSettings()
 	g_settings["diligentBackend"] = "d3d12"; // or "vulkan"
 	g_settings["enhancedGraphics"] = true;
 	g_settings["vsync"] = true;
+	g_settings["language"] = "auto"; // the system's, or the player is asked (Localization.h, Loc::Init)
 }
 
 static void WriteSettings()

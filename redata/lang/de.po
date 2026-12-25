@@ -2088,6 +2088,24 @@ msgstr "Pfeil hoch"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "language.later"
+msgid "You can change it at any time in the options."
+msgstr "Du kannst sie jederzeit in den Optionen ändern."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "language.not-complete"
+msgid "Not complete: parts are in English"
+msgstr "Unvollständig: Teile sind auf Englisch"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "language.title"
+msgid "Choose the language"
+msgstr "Sprache wählen"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "latitude.north.degrees-n"
 msgid "{degrees} N"
 msgstr "{degrees} N"

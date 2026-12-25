@@ -14,6 +14,7 @@
 #include <memory>
 #include <mutex>
 #include <set>
+#include <sstream>
 #include <unordered_map>
 
 namespace {
@@ -56,6 +57,7 @@ namespace {
 	std::shared_ptr<const Catalog> g_catalog;
 	std::unordered_map<std::string, std::string> g_sources;
 	std::atomic<uint32_t> g_generation{ 1 };
+	bool g_questionDue = false;
 
 	std::shared_ptr<const Catalog> current()
 	{
@@ -255,24 +257,92 @@ std::string Loc::LanguageForLocale(std::string_view language, std::string_view c
 	return FindLanguage(language) ? std::string(language) : std::string();
 }
 
+static const std::vector<std::string>& completeLanguages()
+{
+	static const std::vector<std::string> list = []() {
+		std::vector<std::string> codes = { "en" };
+		// a code a line, "#" starts a comment
+		std::istringstream file(readFile("lang\\shipped.txt"));
+		for (std::string line; std::getline(file, line); ) {
+			line.resize(std::min(line.find('#'), line.size()));
+			std::string code;
+			for (char c : line)
+				if (!isspace((unsigned char)c))
+					code += c;
+			if (!code.empty())
+				codes.push_back(code);
+		}
+		return codes;
+	}();
+	return list;
+}
+
+bool Loc::IsComplete(std::string_view code)
+{
+	const std::vector<std::string>& list = completeLanguages();
+	return std::find(list.begin(), list.end(), code) != list.end();
+}
+
+std::string Loc::FirstLanguage(const std::string& system, const std::vector<std::string>& available, const std::vector<std::string>& complete)
+{
+	if (available.size() <= 1)
+		return "en";
+	auto in = [&](const std::vector<std::string>& list) { return std::find(list.begin(), list.end(), system) != list.end(); };
+	return in(available) && in(complete) ? system : std::string();
+}
+
+// A run that a script drives: nobody is there to answer
+static bool scriptedRun()
+{
+	for (const auto& [key, value] : g_settings.items()) {
+		if (key == "test" ? value.is_boolean() && value.get<bool>() : key == "benchmark" || (key.size() > 4 && key.compare(key.size() - 4, 4, "Test") == 0))
+			return true;
+	}
+	return false;
+}
+
 void Loc::Init()
 {
+	g_questionDue = false;
+	const auto simulated = g_settings.find("testSystemLanguage");
 	std::string code;
 	if (auto it = g_settings.find("language"); it != g_settings.end() && it->is_string())
 		code = it->get<std::string>();
-	// (test runs find the menus' buttons by their English unless they ask for a language)
-	else if (!g_settings.value("test", false)) {
+	if (code == "auto" && simulated == g_settings.end() && scriptedRun())
+		code = "en";
+	else if (code == "auto") {
+		// (the first of the system's list is its own language, the others are second choices)
+		std::string system;
 		int count = 0;
-		if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
-			for (int i = 0; i < count && code.empty(); i++) {
-				const std::string c = LanguageForLocale(locales[i]->language, locales[i]->country ? locales[i]->country : "");
-				if (c == "en" || (!c.empty() && FileExists(poPath(c, false).c_str())))
-					code = c;
-			}
+		if (simulated != g_settings.end())
+			system = simulated->is_string() ? LanguageForLocale(simulated->get<std::string>(), "") : "";
+		else if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
+			if (count > 0)
+				system = LanguageForLocale(locales[0]->language, locales[0]->country ? locales[0]->country : "");
 			SDL_free(locales);
+		}
+		std::vector<std::string> available;
+		for (const LanguageInfo* l : AvailableLanguages())
+			available.push_back(l->code);
+		code = FirstLanguage(system, available, completeLanguages());
+		g_questionDue = code.empty();
+		printf("Localization: first start, the system's language \"%s\": %s\n", system.c_str(), g_questionDue ? "the player is asked" : code.c_str());
+		if (!g_questionDue) {
+			g_settings["language"] = code;
+			SaveSettings();
 		}
 	}
 	SetLanguage(code);
+}
+
+bool Loc::QuestionDue() { return g_questionDue; }
+
+void Loc::Choose(const std::string& code)
+{
+	g_questionDue = false;
+	g_settings["language"] = code;
+	SetLanguage(code);
+	SaveSettings();
 }
 
 void Loc::SetLanguage(const std::string& code)

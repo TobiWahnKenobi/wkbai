@@ -126,6 +126,7 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 ; English; the macros LanguageFromCode and CodeFromLanguage ("de" <-> 1031)
 !include "${STAGE}\..\languages.nsh"
 !ifdef SEVERAL_LANGUAGES
+  Var LanguageChosen  ; 1: asked for here, or given with /LANG=
   ; the language chosen is kept for updates and the uninstaller (deleted with the uninstall entry).
   ; Never by an installer with English alone: with a value there, the first update that has
   ; languages wouldn't ask for one
@@ -263,7 +264,11 @@ Function .onInit
   ${GetOptions} $0 "/LANG=" $1
   ${IfNot} ${Errors}
     !insertmacro LanguageFromCode $1
+    StrCpy $LanguageChosen 1
   ${Else}
+    ${IfNot} ${Silent}
+      StrCpy $LanguageChosen 1
+    ${EndIf}
     !insertmacro MUI_LANGDLL_DISPLAY  ; (an update: the one chosen before; silent: that or Windows')
   ${EndIf}
 !endif
@@ -311,11 +316,14 @@ Section "wkbai" SecMain
     ${If} $0 == ""
       StrCpy $0 "."
     ${EndIf}
-    StrCpy $1 ""
+    ; (no language chosen here: wkbai takes Windows' one or asks at its first start)
+    StrCpy $2 "auto"
 !ifdef SEVERAL_LANGUAGES
-    !insertmacro CodeFromLanguage $2
-    StrCpy $1 '    "language": "$2",$\r$\n'
+    ${If} $LanguageChosen == 1
+      !insertmacro CodeFromLanguage $2
+    ${EndIf}
 !endif
+    StrCpy $1 '    "language": "$2",$\r$\n'
     ClearErrors
     FileOpen $R1 "$INSTDIR\wkconfig.json" w
     ${IfNot} ${Errors}

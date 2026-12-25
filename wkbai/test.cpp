@@ -16161,6 +16161,28 @@ void Test_Localization()
 	check("system language", Loc::LanguageForLocale("de", "AT") == "de" && Loc::LanguageForLocale("zh", "TW") == "zh-TW"
 		&& Loc::LanguageForLocale("zh", "CN") == "zh-CN" && Loc::LanguageForLocale("xx", "").empty());
 
+	// a new wkconfig.json's "auto": the system's language if complete, else the player is asked
+	const std::vector<std::string> both = { "en", "de" }, english = { "en" };
+	check("first start, complete", Loc::FirstLanguage("de", both, both) == "de" && Loc::FirstLanguage("en", both, english) == "en");
+	check("first start, asked", Loc::FirstLanguage("de", both, english).empty() && Loc::FirstLanguage("fr", both, both).empty()
+		&& Loc::FirstLanguage("", both, both).empty() && Loc::FirstLanguage("fr", both, { "en", "de", "fr" }).empty());
+	check("first start, one language", Loc::FirstLanguage("de", english, english) == "en");
+	check("complete list", Loc::IsComplete("en") && !Loc::IsComplete("xx"));
+	// settings without a language stay English, a chosen one stays
+	{
+		const nlohmann::json kept = g_settings;
+		g_settings.erase("language");
+		Loc::Init();
+		const bool stays = Loc::CurrentLanguage() == "en" && !Loc::QuestionDue() && !g_settings.contains("language");
+		g_settings["language"] = "de";
+		Loc::Init();
+		check("settings kept", stays && Loc::CurrentLanguage() == "de" && !Loc::QuestionDue());
+		g_settings["language"] = "auto"; // (this run has "test": true)
+		Loc::Init();
+		check("test runs aren't asked", Loc::CurrentLanguage() == "en" && !Loc::QuestionDue() && g_settings["language"] == "auto");
+		g_settings = kept;
+	}
+
 	Loc::SetLanguage("en");
 	check("english", Tr("menu.help", "Help") == "Help" && TrN("x", "{n} tree", "{n} trees", 1) == "1 tree" && TrN("x", "{n} tree", "{n} trees", 0) == "0 trees");
 	Loc::SetLanguage("de");

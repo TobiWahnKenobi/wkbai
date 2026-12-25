@@ -85,6 +85,19 @@ runtime
 (under the GCC Runtime Library Exception); each archive carries LICENSE, this file and the three
 libraries' licences in `licenses/`.
 
+## Fonts (`redata/fonts/`)
+
+For the letters the original game's own menu fonts lack (Cyrillic, Chinese, further Latin ones).
+Each is under the **SIL Open Font License 1.1**, which lets a font be distributed with a program
+under another licence; the fonts themselves stay under the OFL. They are unchanged copies. "Forum"
+is a Reserved Font Name: a changed copy (a subset too) must have another name.
+
+| File | Font | Copyright | From | Full text |
+|---|---|---|---|---|
+| `NotoSans-Regular.ttf` | Noto Sans 2.015 | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) | [notofonts.github.io](https://github.com/notofonts/notofonts.github.io) `1409e18`, `fonts/NotoSans/hinted/ttf` | `packaging/licenses/NotoSans-OFL.txt` |
+| `Forum-Regular.ttf` | Forum 1.000 | Copyright (c) 2011, Denis Masharov, with Reserved Font Name "Forum" | [google/fonts](https://github.com/google/fonts) `ba5b6e5`, `ofl/forum` | `packaging/licenses/Forum-OFL.txt` |
+| `NotoSansSC-Regular.otf` | Noto Sans SC 2.004 | (c) 2014-2021 Adobe (http://www.adobe.com/) | [noto-cjk](https://github.com/notofonts/noto-cjk) `f8d1575`, `Sans/SubsetOTF/SC` | `packaging/licenses/NotoSansSC-OFL.txt` |
+
 ## Microsoft's DirectX Shader Compiler (`dxcompiler.dll`)
 
 Windows releases carry `dxcompiler.dll` beside `wkbai.exe`; it compiles the ray-traced shadows'

@@ -1,3 +1,4 @@
 # The languages a release offers besides English, one code a line. Add one when
 #     python tools/lang/status.py --release
 # passes with it: the package can't be built while a text of a language in this list is missing.
+# wkbai reads the list too: only a language in it is chosen by itself at the first start.
