@@ -31,6 +31,8 @@ REPO = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get('WKBRE2_EXE', REPO / 'build' / 'wkbai' / 'RelWithDebInfo' / 'wkbai.exe'))
 GAME = os.environ.get('WKB_GAME_DATA', r'C:\Dev\wkb-orig')
 LEVEL = '2 Player 4 Peaks.lvl'
+# (an older exe runs with its own: WKB_REDATA)
+REDATA = Path(os.environ.get('WKB_REDATA', REPO / 'redata'))
 
 
 _ports_given = set()
@@ -69,13 +71,14 @@ class Instance:
         base = {
             'gamePath': GAME, 'gameVersion': 2, 'userPath': str(self.dir / 'user'), 'musicEnabled': False,
             'renderer': renderer, 'hostBind': '127.0.0.1', 'playerName': name, 'windowWidth': 1280, 'windowHeight': 720,
+            'language': 'en',  # (else the system's)
         }
         base.update(config)
         # no STUN server (the default is a public one): the tests stay off the internet
         if isinstance(base.get('matchmaking'), dict):
             base['matchmaking'].setdefault('stun', '')
         (self.dir / 'wkconfig.json').write_text(json.dumps(base, indent=1))
-        shutil.copytree(REPO / 'redata', self.dir / 'redata')
+        shutil.copytree(REDATA, self.dir / 'redata')
         self.log = open(self.dir / 'log.txt', 'w+', encoding='utf-8', errors='replace')
         self.proc = subprocess.Popen([str(EXE)], cwd=self.dir, stdout=self.log, stderr=subprocess.STDOUT)
 
@@ -183,6 +186,16 @@ class Matchmaking(unittest.TestCase):
         self.assertIn('Matchmaking: a guest joins through the Nakama relay', h)
         if self.mock:
             self.assertIn('match data relayed', self.mock_text())
+            self.assertIn('packets acknowledged', self.mock_text())
+
+    def test_relay_older_side(self):
+        """A relayed game with a build that doesn't acknowledge the packets' messages: both sides send
+        as before, and nothing waits for an acknowledgement that never comes"""
+        port = self.start_mock(None, '--no-acks')
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port, 'relay': 'always'}, 'plugins': False}
+        self.play(mm, 'nakama', offer=['nakama'], expect_link='Nakama relay')
+        self.assertIn('match data relayed', self.mock_text())
+        self.assertNotIn('packets acknowledged', self.mock_text())
 
     def test_damaged_listings(self):
         """Listings with numbers for texts, damaged mod lists: who looks for games goes on"""
@@ -209,6 +222,52 @@ class Matchmaking(unittest.TestCase):
         ok = wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90)
         self.assertTrue(ok and host.proc.poll() is None, host.text()[-3000:] + self.mock_text())
         self.assertEqual(host.text().count('Matchmaking: Nakama signed in at'), 2, host.text()[-3000:])
+
+    def test_other_clock(self):
+        """A server whose clock is ten minutes off this computer's, tokens that end soon, 150 listings
+        of games long gone: the game that is there is found, and still after the first token's end"""
+        for clock in (-600, 600):
+            with self.subTest(clock=clock):
+                port = self.start_mock(None, '--crowded', '--clock=%d' % clock, '--token-life=25')
+                mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+                p = self.start('Looker%d' % clock, {'matchmaking': mm, 'lobbyTest': {'find': 'nakama', 'findOnly': True}})
+                ok = wait_for(lambda: 'MATCHMAKING listing nakama: "Fresh"' in p.text(), 60)
+                time.sleep(35)
+                text = p.text()
+                p.stop()
+                self.mock.kill()
+                self.mock.wait()
+                self.mock_log.close()
+                self.assertTrue(ok, text[-3000:])
+                self.assertNotIn('MATCHMAKING listing nakama: "Gone"', text)
+                self.assertNotIn("the games weren't listed", text)
+
+    def test_late_server(self):
+        """The server isn't there when the game starts: the host signs in once it is, and lists its game"""
+        port = free_port()
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+        host = self.start('Host', {'matchmaking': mm, 'lobbyTest': {'host': LEVEL, 'startAfter': 600000, 'offer': ['nakama']}})
+        self.assertTrue(wait_for(lambda: 'Matchmaking: Nakama sign-in failed' in host.text(), 60), host.text()[-3000:])
+        self.start_mock(port)
+        self.assertTrue(wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90), host.text()[-3000:] + self.mock_text())
+
+    def test_quit_unanswered(self):
+        """A server that takes the connection and never answers: the game still quits at once (it
+        waited for the sign-in's ten seconds)"""
+        with socket.socket() as silent:
+            silent.bind(('127.0.0.1', 0))
+            silent.listen()
+            silent.settimeout(60)
+            mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % silent.getsockname()[1]}, 'plugins': False}
+            p = self.start('Quitter', {'matchmaking': mm, 'fpsLimit': 60, 'menuTest': {'open': [], 'frames': 180}})
+            asked, _ = silent.accept()
+            since = time.time()
+            with asked:
+                p.proc.wait(60)
+            took = time.time() - since
+        print('\n  quit %.1f s after the server was asked' % took)
+        self.assertEqual(p.proc.returncode, 0, p.text()[-3000:])
+        self.assertLess(took, 8, p.text()[-3000:])
 
     def test_plugin(self):
         plugins = EXE.parent / 'plugins'

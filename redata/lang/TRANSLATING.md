@@ -35,5 +35,5 @@ Keep `%s` and `%d` in the original's order.
 - Write the key and the English as literals: the tools find them there. Never build a sentence from pieces.
 - A translated text never goes into the simulation, a save or a network packet.
 - After changing texts: `python tools/lang/status.py update --exe <wkbai.exe>`, then translate what it lists.
-- A release has the languages in `tools/lang/shipped.txt`, and every text of theirs must be translated: `tools/package.py` runs `tools/lang/status.py --release` and stops otherwise. Languages that aren't complete are left out.
+- A release has the languages in `redata/lang/shipped.txt`, and every text of theirs must be translated: `tools/package.py` runs `tools/lang/status.py --release` and stops otherwise. Languages that aren't complete are left out.
 - The installer's texts (`installer.*`) are in `packaging/installer-texts.tsv`; NSIS takes at most 1,000 characters each.

@@ -114,9 +114,9 @@ def main():
     check(target and Path(target).exists() and os.path.samefile(target, inst / 'manual' / manual / 'index.html'), f'Start menu help opens {target}')
     check(not any(f.lower().endswith('.bcp') for f in files), 'no game archive (.bcp) installed')
     config = json.loads((inst / 'wkconfig.json').read_text(encoding='utf-8'))
-    # (an installer with English alone writes no language)
+    # (an installer with English alone leaves it to wkbai's first start)
     languages = {f.split('\\')[-1].split('.')[0] for f in files if f.startswith('redata\\lang\\') and f.endswith('.po')}
-    check(config.get('language') == (args.lang if languages else None), f'wkconfig.json language = {config.get("language")} (of {sorted(languages) or "English alone"})')
+    check(config.get('language') == (args.lang if languages else 'auto'), f'wkconfig.json language = {config.get("language")} (of {sorted(languages) or "English alone"})')
     check(args.lang == 'en' or args.lang in languages, f'the installer has "{args.lang}"')
     # (and keeps none: the first update with languages must ask)
     check(bool(reg_value('InstallerLanguage')) == bool(languages), f'the language kept for updates and the uninstaller: {reg_value("InstallerLanguage")}')

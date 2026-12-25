@@ -1217,11 +1217,23 @@ struct FrontEnd::Impl {
 		});
 
 		// the interface's language: its own name, how many there are, the share of its texts that no
-		// person has checked (Localization.h)
+		// person has checked, whether every text is translated (Localization.h)
 		lua.set_function("getLanguage", []() {
 			const Loc::LanguageInfo* l = Loc::FindLanguage(Loc::CurrentLanguage());
-			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare());
+			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare(), !l || Loc::IsComplete(l->code));
 		});
+		// the first start in a system language without a complete translation: the languages to
+		// choose from { code, name, complete }, else nil
+		lua.set_function("languageQuestion", [this]() -> sol::object {
+			if (!Loc::QuestionDue())
+				return sol::lua_nil;
+			sol::table list = lua.create_table();
+			int i = 1;
+			for (const Loc::LanguageInfo* l : Loc::AvailableLanguages())
+				list[i++] = lua.create_table_with("code", l->code, "name", l->nativeName, "complete", Loc::IsComplete(l->code));
+			return list;
+		});
+		lua.set_function("chooseLanguage", [](const std::string& code) { Loc::Choose(code); });
 
 		// Options (MenuOptions.h)
 		lua.set_function("getOptionPages", [this]() {

@@ -3773,6 +3773,22 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 			// round: its bank distance there is the nearest river texel's. A sloped stream runs on to its
 			// fall's lip however near the sea, W14)
 			dry *= max(river * (1 - nearSea), sloped) * smoothstep(32, 24, wideWidth);
+			// (a sloped stream's trickle widens to its whole bed over the last 12 m to a lake, and flares
+			// out past it over the last 6 m)
+			float flare = 0;
+			if (sloped > 0.01) {
+				uint lw, lh;
+				lakeLevelTexture.GetDimensions(lw, lh);
+				const float2 at = suv * float2(lw, lh);
+				float lake = 12;
+				[unroll] for (int j = 0; j < 25; j++) {
+					const int2 tile = (int2)floor(at) + int2(j % 5, j / 5) - 2;
+					if (lakeLevelTexture.Load(int3(clamp(tile, 0, int2(lw, lh) - 1), 0)) > -1e29)
+						lake = min(lake, length(max(abs(at - tile - 0.5) - 0.5, 0)) * 5);
+				}
+				dry *= lerp(1, smoothstep(0, 12, lake), sloped);
+				flare = sloped * max(6 - lake, 0) * 2;
+			}
 			float fromMid = max(halfWidth - rf.y, 0), half = halfWidth;
 			// (a sloped stream's middle is its course's, rivuletTexture: by the banks' distances, which
 			// follow the tiles, the rapids' trickle had broken into stepped patches, 2026-12-24)
@@ -3782,7 +3798,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 				fromMid = lerp(fromMid, max(mid.b * 16 - 8 + designed, 0), sloped);
 				half = lerp(half, max(designed, 1.5), sloped);
 			}
-			const float keep = lerp(half + 1, max(0.7 + 0.5 * ValueNoise2(base / 7 + 1.3).x, half * 0.35), dry);
+			const float keep = lerp(half + 1, max(0.7 + 0.5 * ValueNoise2(base / 7 + 1.3).x, half * 0.35), dry) + flare;
 			alpha *= smoothstep(keep + 0.45, keep, fromMid);
 		}
 	}
@@ -5621,7 +5637,36 @@ static bool FloodableTile(const Terrain* t, int x, int z, float level)
 // bend): its own course says where the stream is (the user, play test 17 of 17.9, 2026-12-08:
 // "You already HAVE the flow maps and path of the real river!! ... Use what you have").
 constexpr float COURSE_NEAR = 12.0f;
-static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred, std::vector<float>* half = nullptr) // (half: that course's half width)
+// A sloped course's ends run on to the level water ahead of them (a lake's, a level river's), 20 m at
+// most: a course ends up to a tile or two before it, and its trickle in a dry spell had ended there
+// too, a dry gap before the lake (2026-12-25)
+static void RunOnToLevelWater(const Terrain* t, std::vector<Vector3>& points)
+{
+	if (points.size() < 2)
+		return;
+	auto run = [&](Vector3& end, const Vector3& before) {
+		const float dx = end.x - before.x, dz = end.z - before.z, len = std::hypot(dx, dz);
+		if (len < 0.01f)
+			return;
+		for (float s = 0; s <= 20.0f; s += 1.25f) {
+			const int tx = (int)std::floor((end.x + dx / len * s) / 5.0f) + t->edge, tz = (int)std::floor((end.z + dz / len * s) / 5.0f) + t->edge;
+			if (tx < 0 || tz < 0 || tx >= (int)t->width || tz >= (int)t->height)
+				return;
+			const TerrainTile* tile = t->getTile(tx, tz);
+			if (!tile->fullOfWater)
+				return; // (dry land first: no mouth)
+			if (!tile->slopedWater) {
+				end.x += dx / len * s;
+				end.z += dz / len * s;
+				return;
+			}
+		}
+	};
+	const Vector3 second = points[1], last = points[points.size() - 2];
+	run(points.front(), second);
+	run(points.back(), last);
+}
+static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred, std::vector<float>* half = nullptr) // (half: that course's half width, its ends run on to the level water)
 {
 	const int GW = (int)t->width * res + (centred ? 0 : 1), GH = (int)t->height * res + (centred ? 0 : 1);
 	std::vector<float> out((size_t)GW * GH, 1e30f);
@@ -5635,8 +5680,11 @@ static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred,
 		if (!way.sloped())
 			continue;
 		const float hw = way.width * 0.5f;
-		for (size_t k = 0; k + 1 < way.points.size(); k++) {
-			const Vector3 &a = way.points[k], &b = way.points[k + 1];
+		std::vector<Vector3> points = way.points;
+		if (half)
+			RunOnToLevelWater(t, points);
+		for (size_t k = 0; k + 1 < points.size(); k++) {
+			const Vector3 &a = points[k], &b = points[k + 1];
 			const float r = hw + COURSE_NEAR;
 			const int x0 = std::max(0, (int)std::floor(((std::min(a.x, b.x) - r) / 5.0f + edge) * res - off));
 			const int x1 = std::min(GW - 1, (int)std::ceil(((std::max(a.x, b.x) + r) / 5.0f + edge) * res - off));
