@@ -2907,31 +2907,32 @@ void ClientInterface::drawChronicle()
 	if (timelineOpen) {
 		ImGui::SetNextWindowPos(ImVec2(680, 110), ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowSize(ImVec2(520, 400), ImGuiCond_FirstUseEver);
-		if (ImGui::Begin("Timeline (F7)", &timelineOpen)) {
+		if (ImGui::Begin(Tr("timeline.title", "Timeline (F7)").c_str(), &timelineOpen)) {
 			// two views of the same events: the chronicle (a historian's paragraphs, oldest first,
 			// like a journal) and the statistics (the numbers, newest first)
 			const bool story = g_settings.value("timelineChronicle", true);
-			if (ImGui::RadioButton("Chronicle", story) && !story) {
+			if (ImGui::RadioButton(Tr("timeline.chronicle", "Chronicle").c_str(), story) && !story) {
 				g_settings["timelineChronicle"] = true;
 				SaveSettings();
 			}
 			ImGui::SameLine();
-			if (ImGui::RadioButton("Statistics", !story) && story) {
+			if (ImGui::RadioButton(Tr("timeline.statistics", "Statistics").c_str(), !story) && story) {
 				g_settings["timelineChronicle"] = false;
 				SaveSettings();
 			}
 			// Export (at the row's right end): the events shown, as Markdown or a web page
-			const float exportWidth = ImGui::CalcTextSize("Export...").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+			const std::string exportLabel = Tr("timeline.export", "Export...");
+			const float exportWidth = ImGui::CalcTextSize(exportLabel.c_str()).x + ImGui::GetStyle().FramePadding.x * 2.0f;
 			ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - exportWidth));
-			if (ImGui::Button("Export..."))
+			if (ImGui::Button(exportLabel.c_str()))
 				ImGui::OpenPopup("##timelineExport");
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Save this timeline as a file: Markdown (for forums and wikis) or a web page");
+				ImGui::SetTooltip("%s", Tr("timeline.export.tip", "Save this timeline as a file: Markdown (for forums and wikis) or a web page").c_str());
 			if (ImGui::BeginPopup("##timelineExport")) {
 				int format = -1;
 				if (ImGui::MenuItem("Markdown (.md)"))
 					format = 0;
-				if (ImGui::MenuItem("Web page (.html)"))
+				if (ImGui::MenuItem(Tr("timeline.export.web", "Web page (.html)").c_str()))
 					format = 1;
 				if (format >= 0) {
 					exported = exportTimeline(format == 1);
@@ -2940,14 +2941,14 @@ void ClientInterface::drawChronicle()
 				ImGui::EndPopup();
 			}
 			if (exportFailed)
-				ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.35f, 1.0f), "The file could not be written.");
+				ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.35f, 1.0f), "%s", Tr("timeline.export.failed", "The file could not be written.").c_str());
 			else if (!exported.empty()) {
-				ImGui::TextDisabled("Saved: %s", PathToUtf8(exported.filename()).c_str());
+				ImGui::TextDisabled("%s", Tr("timeline.export.saved", "Saved: {file}", { { "file", PathToUtf8(exported.filename()) } }).c_str());
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Open"))
+				if (ImGui::SmallButton(Tr("timeline.export.open", "Open").c_str()))
 					ImGui::GetPlatformIO().Platform_OpenInShellFn(ImGui::GetCurrentContext(), PathToUtf8(exported).c_str());
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Folder"))
+				if (ImGui::SmallButton(Tr("timeline.export.folder", "Folder").c_str()))
 					ImGui::GetPlatformIO().Platform_OpenInShellFn(ImGui::GetCurrentContext(), PathToUtf8(exported.parent_path()).c_str());
 				ImGui::SameLine();
 				if (ImGui::SmallButton("x"))
@@ -2966,9 +2967,9 @@ void ClientInterface::drawChronicle()
 				if (!all && !e.seen)
 					continue;
 				shownCount++;
-				std::string text = clock(e.time) + "  " + e.title();
+				std::string text = clock(e.time) + "  " + ChronicleNarrator::title(e);
 				if (e.size)
-					text += " (" + std::to_string(e.size) + " fighters, " + clock(e.endTime - e.time) + ")";
+					text += " " + Tr("timeline.entry.size", "({n} fighters, {duration})", { { "n", std::to_string(e.size) }, { "duration", clock(e.endTime - e.time) } });
 				ImGui::PushID((int)i);
 				// the camera looks at a place from where it is now, as high up
 				auto lookAt = [&](const Vector3& at) {
@@ -2982,21 +2983,8 @@ void ClientInterface::drawChronicle()
 				if (!story && ImGui::Selectable(text.c_str()))
 					lookAt(e.position);
 				// each side: its name, how many it brought, what it lost
-				for (uint32_t p : story ? std::set<uint32_t>() : e.players) {
-					std::string side = "    " + nameOf(p);
-					if (auto it = e.strength.find(p); it != e.strength.end())
-						side += ": " + std::to_string(it->second) + " fighting";
-					if (auto it = e.lost.find(p); it != e.lost.end()) {
-						int total = 0;
-						std::string types;
-						for (const auto& [type, n] : it->second) {
-							total += n;
-							types += (types.empty() ? "" : ", ") + std::to_string(n) + " " + type;
-						}
-						side += ", lost " + std::to_string(total) + " (" + types + ")";
-					}
-					ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colourOf(p)), "%s", side.c_str());
-				}
+				for (uint32_t p : story ? std::set<uint32_t>() : e.players)
+					ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colourOf(p)), "%s", ("    " + TimelineExport::sideText(e, p, nameOf(p))).c_str());
 				// wkbai's unit history: each side's top killer here, the heroes who fought here,
 				// the heroes who fell here, who razed the settlement. A name is a link: one's own
 				// unit alive is selected and looked at; another's alive and in sight is looked at;
@@ -3013,7 +3001,10 @@ void ClientInterface::drawChronicle()
 					}
 					lookAt(inSight ? o->position : e.position);
 				};
-				auto mentionLine = [&](int kind, const char* label, const ImVec4& colour) {
+				auto linkTip = [](const GameChronicle::Mention& m) {
+					return m.dead ? Tr("timeline.link.place", "Where it happened") : Tr("timeline.link.unit", "Look at it");
+				};
+				auto mentionLine = [&](int kind, const ImVec4& colour) {
 					std::vector<size_t> list;
 					for (size_t j = 0; j < e.mentions.size(); j++)
 						if (e.mentions[j].kind == kind)
@@ -3021,30 +3012,15 @@ void ClientInterface::drawChronicle()
 					if (list.empty())
 						return;
 					ImGui::Indent(24.0f);
-					ImGui::TextColored(colour, "%s:", label);
+					ImGui::TextColored(colour, "%s:", TimelineExport::mentionLabel(kind).c_str());
 					for (size_t n = 0; n < list.size(); n++) {
 						const GameChronicle::Mention& m = e.mentions[list[n]];
-						const std::string kills = std::to_string(m.kills) + (m.kills == 1 ? " kill" : " kills");
-						std::string before, after;
-						if (kind == GameChronicle::MENTION_TOP_KILLER) {
-							before = nameOf(m.player) + "'s ";
-							after = " (" + std::to_string(m.kills) + ")";
-						}
-						else if (kind == GameChronicle::MENTION_PRESENT) {
-							before = m.dead ? "the late " : "";
-							after = " (" + kills + ")";
-						}
-						else if (kind == GameChronicle::MENTION_FALLEN)
-							after = " (" + kills + ")" + (m.extra.empty() ? std::string() : ", " + m.extra);
-						else if (kind == GameChronicle::MENTION_RAZED_BY) {
-							before = nameOf(m.player) + "'s ";
-							if (m.dead)
-								before = "the late " + before;
-						}
+						auto [before, after] = TimelineExport::mentionText(m, nameOf(m.player));
+						const std::string name = TimelineExport::mentionName(m);
 						if (n + 1 < list.size())
 							after += kind == GameChronicle::MENTION_FALLEN ? ";" : ",";
 						// on this line if it fits, else the next
-						const float width = ImGui::CalcTextSize((before + m.name + after).c_str()).x;
+						const float width = ImGui::CalcTextSize((before + name + after).c_str()).x;
 						ImGui::SameLine();
 						if (ImGui::GetContentRegionAvail().x < width)
 							ImGui::NewLine();
@@ -3053,10 +3029,10 @@ void ClientInterface::drawChronicle()
 							ImGui::SameLine(0.0f, 0.0f);
 						}
 						ImGui::PushID((int)list[n]);
-						if (ImGui::TextLink(m.name.empty() ? "?" : m.name.c_str()))
+						if (ImGui::TextLink(name.empty() ? "?" : name.c_str()))
 							mentionClicked(m);
 						if (ImGui::IsItemHovered())
-							ImGui::SetTooltip(m.dead ? "Where it happened" : "Look at it");
+							ImGui::SetTooltip("%s", linkTip(m).c_str());
 						ImGui::PopID();
 						if (!after.empty()) {
 							ImGui::SameLine(0.0f, 0.0f);
@@ -3072,7 +3048,7 @@ void ClientInterface::drawChronicle()
 						ImGui::Spacing();
 					ImGui::TextDisabled("%s", ChronicleNarrator::dateLine(e.time, storyContext).c_str());
 					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.93f, 0.82f, 0.55f, 1.0f));
-					if (ImGui::Selectable(e.title().c_str()))
+					if (ImGui::Selectable(ChronicleNarrator::title(e).c_str()))
 						lookAt(e.position);
 					ImGui::PopStyleColor();
 					ImGui::Indent(10.0f);
@@ -3112,7 +3088,7 @@ void ClientInterface::drawChronicle()
 								if (ImGui::TextLink(token.c_str()))
 									mentionClicked(e.mentions[piece.mention]);
 								if (ImGui::IsItemHovered())
-									ImGui::SetTooltip(e.mentions[piece.mention].dead ? "Where it happened" : "Look at it");
+									ImGui::SetTooltip("%s", linkTip(e.mentions[piece.mention]).c_str());
 								ImGui::PopID();
 							}
 							else if (piece.player)
@@ -3124,15 +3100,15 @@ void ClientInterface::drawChronicle()
 					ImGui::Unindent(10.0f);
 				}
 				else {
-					mentionLine(GameChronicle::MENTION_TOP_KILLER, "Most kills", ImVec4(0.92f, 0.92f, 0.92f, 1.0f));
-					mentionLine(GameChronicle::MENTION_RAZED_BY, "Razed by", ImVec4(0.9f, 0.6f, 0.3f, 1.0f));
-					mentionLine(GameChronicle::MENTION_PRESENT, "Present", ImVec4(0.9f, 0.78f, 0.27f, 1.0f));
-					mentionLine(GameChronicle::MENTION_FALLEN, "Fallen", ImVec4(0.85f, 0.45f, 0.4f, 1.0f));
+					mentionLine(GameChronicle::MENTION_TOP_KILLER, ImVec4(0.92f, 0.92f, 0.92f, 1.0f));
+					mentionLine(GameChronicle::MENTION_RAZED_BY, ImVec4(0.9f, 0.6f, 0.3f, 1.0f));
+					mentionLine(GameChronicle::MENTION_PRESENT, ImVec4(0.9f, 0.78f, 0.27f, 1.0f));
+					mentionLine(GameChronicle::MENTION_FALLEN, ImVec4(0.85f, 0.45f, 0.4f, 1.0f));
 				}
 				ImGui::PopID();
 			}
 			if (!shownCount)
-				ImGui::TextUnformatted(all ? "Nothing has happened yet." : "Nothing seen yet.");
+				ImGui::TextUnformatted((all ? Tr("timeline.empty", "Nothing has happened yet.") : Tr("timeline.empty.seen", "Nothing seen yet.")).c_str());
 			// the chronicle follows its newest entry while one reads at its end
 			if (story && shownCount != timelineShownCount && ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 40.0f)
 				ImGui::SetScrollHereY(1.0f);
