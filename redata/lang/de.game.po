@@ -1955,6 +1955,811 @@ msgid "Detonate"
 msgstr "Sprengen"
 
 #, machine
+msgctxt "d828e8c863b97ea4"
+msgid "Diplomatic_Change_Global_Allied"
+msgstr "Bündnisse werden geschmiedet!"
+
+#, machine
+msgctxt "365a3741dbd0bfad"
+msgid "Diplomatic_Change_Global_Enemy"
+msgstr "In unseren Landen braut sich Krieg zusammen!"
+
+#, machine
+msgctxt "929c0ac08ef52d22"
+msgid "Diplomatic_Change_Global_Neutral"
+msgstr "In unsere Lande kehrt Frieden ein!"
+
+#, machine
+msgctxt "c07dd4501f1a4f1a"
+msgid "Diplomatic_Change_Global_War"
+msgstr "Der Krieg ist erklärt!"
+
+#, machine
+msgctxt "24c9d4dcff4ce33e"
+msgid "Diplomatic_Change_Received_Allied"
+msgstr "Unser Bündnis ist geschmiedet!"
+
+#, machine
+msgctxt "9f12491b71bdcc2c"
+msgid "Diplomatic_Change_Received_Enemy"
+msgstr "Man hat uns den Krieg erklärt!"
+
+#, machine
+msgctxt "c1f927f90d2057d2"
+msgid "Diplomatic_Change_Received_Neutral"
+msgstr "Der Krieg ist endlich vorbei!"
+
+#, machine
+msgctxt "9153a5949f4dd358"
+msgid "Diplomatic_Offer_Cancelled"
+msgstr "Diplomatisches Angebot zurückgezogen!"
+
+#, machine
+msgctxt "e24f847b7acbc98e"
+msgid "Diplomatic_Offer_Made"
+msgstr "Ein diplomatisches Angebot wurde gemacht!"
+
+#, machine
+msgctxt "59d6882f01bbfd53"
+msgid "Diplomatic_Offer_Received_Allied"
+msgstr "Man bietet uns ein Bündnis an!"
+
+#, machine
+msgctxt "8d3be4f5f5a16a58"
+msgid "Diplomatic_Offer_Received_Neutral"
+msgstr "Unser Feind bietet Frieden an!"
+
+#, machine
+msgctxt "f6b353646cbb603f"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_1"
+msgstr "Erstaunlicherweise stimme ich Eurem Vorschlag zu. Welch eine Ehre für Euch."
+
+#, machine
+msgctxt "59be4ce2b5cdae31"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_10"
+msgstr "Euer jämmerliches Elend und Euer Mangel an Talent rühren mich. Ich nehme Euren Vorschlag an."
+
+#, machine
+msgctxt "24d7b83e66994473"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_2"
+msgstr "Eigentlich seid Ihr unter meiner Würde, aber diesmal nehme ich Euren Vorschlag an."
+
+#, machine
+msgctxt "7597e97f040fa4a8"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_3"
+msgstr "Unglaublich! Ich bin einverstanden! Ausgerechnet mit Euch! Wer hätte das gedacht?"
+
+#, machine
+msgctxt "5a47186457b836e8"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_4"
+msgstr "So weit ist es gekommen – ich muss den Vorschlag eines nichtsnutzigen Bauernkinds wie Euch annehmen."
+
+#, machine
+msgctxt "8a5a104ce80e0377"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_5"
+msgstr "Ich stimme zu, auch wenn ich mich dafür schäme."
+
+#, machine
+msgctxt "00534a26b5eb6ffb"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_6"
+msgstr "Ich muss zustimmen, auch wenn mich der Umgang mit Euch vor allen meinesgleichen entehrt."
+
+#, machine
+msgctxt "d253f157480813d3"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_7"
+msgstr "Ich will großzügig zu Geringeren sein und stimme Eurem Vorschlag zu. Ich erwarte die angemessene Dankbarkeit."
+
+#, machine
+msgctxt "31cbf47f010b9730"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_8"
+msgstr "Einverstanden – ein überlegener Herr soll seinen Vasallen und Dienern hin und wieder eine Bitte gewähren."
+
+#, machine
+msgctxt "168943a2825a9f56"
+msgid "Diplomatic_Statement_AI_Accepts_Arrogant_9"
+msgstr "Ihr seid ein Köter niederer Geburt und meiner Beachtung kaum wert, doch aus schlichtem Mitleid stimme ich Eurem Vorschlag zu."
+
+#, machine
+msgctxt "cfb6cdc365e6b64e"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_1"
+msgstr "Einverstanden."
+
+#, machine
+msgctxt "175a11b7ef9312c3"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_10"
+msgstr "Alle Welt soll es wissen! Ich nehme Euren Vorschlag an!"
+
+#, machine
+msgctxt "9fd6ee3459ff5a62"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_2"
+msgstr "So sei es – wir sind uns einig."
+
+#, machine
+msgctxt "ab3f22856cfb1c4f"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_3"
+msgstr "Na gut, warum nicht?"
+
+#, machine
+msgctxt "50c944830d68da7d"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_4"
+msgstr "Ja, ich nehme an."
+
+#, machine
+msgctxt "fe69f21619e5c3f1"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_5"
+msgstr "Ich denke, Ihr seid gerade noch würdig genug – einverstanden."
+
+#, machine
+msgctxt "05353e0553ebd3a3"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_6"
+msgstr "Ihr scheint anständig zu sein – ich nehme Euren Vorschlag an."
+
+#, machine
+msgctxt "f8be722333d601a3"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_7"
+msgstr "Hm, Eure Art gefällt mir, alter Freund – einverstanden!"
+
+#, machine
+msgctxt "5c77ee3cd39890cd"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_8"
+msgstr "Euer Vorschlag ist annehmbar – machen wir es so!"
+
+#, machine
+msgctxt "e0b254c7e83e2809"
+msgid "Diplomatic_Statement_AI_Accepts_Neutral_9"
+msgstr "So sei es – einverstanden."
+
+#, machine
+msgctxt "8d64d3c3d85ebcdc"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_1"
+msgstr "Natürlich – ganz wie Ihr sagt, Ihr Mächtiger."
+
+#, machine
+msgctxt "4af105612ece227e"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_10"
+msgstr "Ich bin nur ein zimperlicher Stümper, ein Pfifferling, und ich blicke so sehr zu Euch auf, dass es mir die größte Ehre wäre, Euren Vorschlag anzunehmen!"
+
+#, machine
+msgctxt "3dce4df5b40a5517"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_2"
+msgstr "Demütig nehme ich Euren Vorschlag an, Majestät."
+
+#, machine
+msgctxt "7c21910c57904c5c"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_3"
+msgstr "Ihr erweist mir eine große Ehre, und obwohl ich ihrer nicht würdig bin, nehme ich Euren Vorschlag an."
+
+#, machine
+msgctxt "641f3a0eca7916ad"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_4"
+msgstr "Oh, vielen Dank, dass Ihr an mich gedacht habt! Natürlich bin ich einverstanden!"
+
+#, machine
+msgctxt "58c66bc640877eb8"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_5"
+msgstr "Ich bin so dankbar, dass Ihr überhaupt mit einer so lächerlichen Made wie mir sprecht – ich nehme mit größtem Dank an."
+
+#, machine
+msgctxt "0cbeced4a93d2e4e"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_6"
+msgstr "Neben Euch bin ich nur ein schmieriger Wicht einer niederen Lebensform, Exzellenz. Mit kriecherischer, ungehöriger Dankbarkeit nehme ich an."
+
+#, machine
+msgctxt "3469eccc8bcbccea"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_7"
+msgstr "Einverstanden – bitte erlaubt mir, Euch auch die Füße zu küssen, o Großer und Freigebiger!"
+
+#, machine
+msgctxt "ecdbafba58d0ba0c"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_8"
+msgstr "Verzeiht, dass ich Euch anspreche, Ihr Großer, doch ich stimme Eurem Vorschlag demütig zu. Könnte ich Euch nur besser dienen."
+
+#, machine
+msgctxt "41af03dc2f06ed17"
+msgid "Diplomatic_Statement_AI_Accepts_Obsequious_9"
+msgstr "Euren Vorschlag anzunehmen ist eine weit größere Ehre, als ich verdiene! Habt vielen Dank!"
+
+#, machine
+msgctxt "ee11d92fde6ad88b"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_1"
+msgstr "Meine mächtigen Armeen werden Euch zermalmen, räudiger Köter!"
+
+#, machine
+msgctxt "b0ee0a59681b9bf1"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_10"
+msgstr "Mir ist, als beschmutzte ich meine Klinge im Kampf mit einem Rohling wie Euch. Doch es dient dem Wohl aller, dass Ihr fallt."
+
+#, machine
+msgctxt "c7114d356beccda4"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_2"
+msgstr "Es ist töricht, sich mir zu widersetzen – ich bin unschlagbar. Ergebt Euch lieber gleich."
+
+#, machine
+msgctxt "dfb42cec2d241d46"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_3"
+msgstr "Warum kämpft Ihr noch? Wie will ein dahergelaufener Leibeigener wie Ihr je jemanden so Ruhmreichen wie mich besiegen?"
+
+#, machine
+msgctxt "65ab747d353a2d51"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_4"
+msgstr "Ich werde Eure Höfe niederbrennen, Eure Dörfer plündern, Eure Bauern erschlagen und Euren Palast Stein für Stein abtragen!"
+
+#, machine
+msgctxt "a42e44324bf5e809"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_5"
+msgstr "Ich bin der Schnitter, der Zerstörer der Welten, und ich komme Euch holen!"
+
+#, machine
+msgctxt "97b428a05746b376"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_6"
+msgstr "Gegen Euresgleichen zu kämpfen ist recht widerlich, so gewöhnlich und vulgär seid Ihr. Ich werde Euch rasch vernichten müssen, um mich einem Würdigeren zuzuwenden."
+
+#, machine
+msgctxt "51220ab3268480f7"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_7"
+msgstr "Ich tue der Welt einen Gefallen, wenn ich Ungeziefer wie Euch ausrotte."
+
+#, machine
+msgctxt "2fe5fe1388e2a3b1"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_8"
+msgstr "Ihr Tölpel von niederer Geburt! Für jemanden von meinem Können ist es ein Leichtes, einen emporgekommenen Bettler wie Euch auszulöschen."
+
+#, machine
+msgctxt "2ccd01c982cc643c"
+msgid "Diplomatic_Statement_AI_Atwar_Arrogant_9"
+msgstr "Untergebene wie Euch muss man in die Schranken weisen, aufrührerischer Hund! Ich lasse Euren Palast über Euch zusammenstürzen!"
+
+#, machine
+msgctxt "c4d7a08de6ad03eb"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_1"
+msgstr "Tanzen wir den Tanz des Krieges!"
+
+#, machine
+msgctxt "b53a5752af24be72"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_10"
+msgstr "Es ist Zeit, die Fackel des Krieges zu entzünden, und Ihr werdet an ihrer Flamme verbrennen!"
+
+#, machine
+msgctxt "15b58a48d8089dc3"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_2"
+msgstr "Ich kann Euch völlig vernichten – Eure einzige Hoffnung ist, Euch jetzt zu ergeben."
+
+#, machine
+msgctxt "94fb4216ef0e93ef"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_3"
+msgstr "Meine Truppen stehen bereit – bald geht der grimmige Krieg in Eurem Land um!"
+
+#, machine
+msgctxt "f4376011eacf826b"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_4"
+msgstr "So lassen wir also das Schwert über unseren Streit richten! Ich hoffe, Ihr seid bereit, denn ich bin es ..."
+
+#, machine
+msgctxt "c729c5b14123b8e1"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_5"
+msgstr "Schwer ruht das Haupt, das eine Krone trägt – doch sorgt Euch nicht, lange tragt Ihr Eure nicht mehr ..."
+
+#, machine
+msgctxt "7e08aa5dbb2a0d4d"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_6"
+msgstr "In Kürze besuche ich Eure Lande, und dann beginne ich, ÜBERALL TOD UND VERWÜSTUNG ZU SÄEN!"
+
+#, machine
+msgctxt "b8fd3cfa23a0fc69"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_7"
+msgstr "Ich komme mit dem Schwert in der Hand, um Euch eine Lektion zu erteilen!"
+
+#, machine
+msgctxt "bb25c91a06658046"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_8"
+msgstr "Muss es denn Krieg sein, so ruhe ich nicht, bis mein Schwert in Eurem Fleisch steckt!"
+
+#, machine
+msgctxt "ddee441e4cde71d7"
+msgid "Diplomatic_Statement_AI_Atwar_Neutral_9"
+msgstr "Lasst die Kriegstrommeln den Takt des Todes schlagen, denn bald singt Euer Volk Klagelieder um seinen Herrscher!"
+
+#, machine
+msgctxt "8c315aea5810bb0d"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_1"
+msgstr "Ich weiß, wir haben Krieg, aber seid bitte nicht zu hart zu mir!"
+
+#, machine
+msgctxt "8eb2e812656da3bf"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_10"
+msgstr "Ich schäme mich, dass ein General von so niederem Rang Euch gleich zerschmettern wird – ich bitte im Voraus um Verzeihung."
+
+#, machine
+msgctxt "ee54e6801025b58d"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_2"
+msgstr "Ich bin wirklich keine Bedrohung. Die Soldaten, die ich ausbilde, sind kaum mehr als eine Bauernmiliz. Macht Euch keine Sorgen, selbst wenn sie sich in Euer Gebiet verirren ..."
+
+#, machine
+msgctxt "483e69965465fbe5"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_3"
+msgstr "Verzeiht, wenn meine Truppen Euch Ärger machen, aber es ist nun einmal Krieg!"
+
+#, machine
+msgctxt "95b32fdf511a7834"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_4"
+msgstr "Hehehe – bin ich nicht eine listige kleine Viper!"
+
+#, machine
+msgctxt "57c68dd2f3b1e27f"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_5"
+msgstr "Ich mag ein armseliger Wicht sein, aber kämpfen kann ich! Meistens ... Hoffe ich jedenfalls."
+
+#, machine
+msgctxt "fd035fe1f5fd5928"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_6"
+msgstr "Ihr sollt nur wissen: Wenn meine Truppen ein paar Eurer Gebäude niederbrennen, ist das wirklich nicht meine Schuld!"
+
+#, machine
+msgctxt "5f98adbdacc13be7"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_7"
+msgstr "Ihr seid ein so großer Herrscher, bitte beratet mich. Was ist besser: Eure Höfe und Bauern überfallen und niederbrennen, oder gleich auf Eure Hauptstadt marschieren?"
+
+#, machine
+msgctxt "26371bbf9ef9a0fb"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_8"
+msgstr "Meine Soldaten befolgen nur Befehle – geht nicht zu hart mit ihnen um."
+
+#, machine
+msgctxt "4455536f5309da6d"
+msgid "Diplomatic_Statement_AI_Atwar_Obsequious_9"
+msgstr "Mal sehen – soll ich Eure Truppen in einer Entscheidungsschlacht vernichten, oder schicke ich einen Trupp brennend und plündernd tief in Eure Lande?"
+
+#, machine
+msgctxt "0475a4ca94f67e25"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_1"
+msgstr "Ihr seid meiner so unwürdig, dass ich unser Bündnis auflösen muss."
+
+#, machine
+msgctxt "710248e2ea1c30f1"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_10"
+msgstr "Bei unserem Bündnis wusste ich nicht, was für ein Mensch Ihr seid. Jetzt weiß ich es. Also löse ich es auf."
+
+#, machine
+msgctxt "839470fc780dcef7"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_2"
+msgstr "Mit Abschaum wie Euch kann ich mich nicht länger abgeben. Unser Bündnis ist erledigt, und Ihr hoffentlich auch bald."
+
+#, machine
+msgctxt "8b5c7658b98c7877"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_3"
+msgstr "Ich ertrage diese Schande einfach nicht mehr – unser Bündnis ist vorbei!"
+
+#, machine
+msgctxt "dd6f536f8cd35f6a"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_4"
+msgstr "Ich bin eines der größten Wesen, die je auf Erden gewandelt sind! Warum gebe ich mich dann mit Abschaum wie Euch ab? Schluss – das Bündnis ist vorbei."
+
+#, machine
+msgctxt "a9eb1a9c2952bee9"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_5"
+msgstr "Ich brauche keine hirnlosen Schwachköpfe wie Euch! Ich löse das Bündnis auf – ohne Euch bin ich besser dran."
+
+#, machine
+msgctxt "b7d840feeddd9bc8"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_6"
+msgstr "Ich bin ein großartiges Genie. Ihr seid eine Schande für die Menschheit. Wir sind Verbündete. So kann es offensichtlich nicht weitergehen, also breche ich das Bündnis."
+
+#, machine
+msgctxt "2d01af75bfe9776d"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_7"
+msgstr "Ich bin schlicht zu wichtig für ein Bündnis mit einer ruhmlosen Kakerlake wie Euch. Es ist vorbei!"
+
+#, machine
+msgctxt "b2bc6853b030945a"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_8"
+msgstr "Ich erniedrige mich nicht länger durch ein Bündnis mit einem ruchlosen Taugenichts wie Euch – es ist vorbei."
+
+#, machine
+msgctxt "ae73cf4389d3b6c9"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Arrogant_9"
+msgstr "Wie zu erwarten, löse ich unser Bündnis auf, denn jemanden wie mich habt Ihr nicht verdient. Sucht Euresgleichen unter den Affen dieser Welt ..."
+
+#, machine
+msgctxt "0c79069a27cdf053"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_1"
+msgstr "Unser Bündnis ist beendet. Ihr seid auf Euch allein gestellt."
+
+#, machine
+msgctxt "047081f2c22fa1b6"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_10"
+msgstr "Leider muss ich unser Bündnis beenden, denn es liegt nicht mehr in meinem Interesse."
+
+#, machine
+msgctxt "117f3e69fb87458d"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_2"
+msgstr "Das Gleichgewicht der Mächte in unserer Welt hat sich so verschoben, dass ich unser Bündnis auflösen muss."
+
+#, machine
+msgctxt "84c36a20bba81c91"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_3"
+msgstr "Dieses Bündnis mit Euch liegt nicht mehr in meinem Interesse. Ich fürchte, es ist vorbei."
+
+#, machine
+msgctxt "68723d8075ef739a"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_4"
+msgstr "Ich muss Euch förmlich mitteilen, dass unser Bündnis hiermit endet."
+
+#, machine
+msgctxt "fb710740c316b461"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_5"
+msgstr "Die politische Wirklichkeit macht unser Bündnis unhaltbar. Ich muss es brechen."
+
+#, machine
+msgctxt "c4633df4436f0309"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_6"
+msgstr "Unwiderstehlicher Druck von außen zwingt mich, unseren Bündnisvertrag aufzukündigen. Es gibt ihn nicht mehr!"
+
+#, machine
+msgctxt "f08bab6edfa099a5"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_7"
+msgstr "Euer Verhalten zwingt mich, unser Bündnis sofort zu beenden."
+
+#, machine
+msgctxt "37822bf599eea754"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_8"
+msgstr "Die jüngsten Ereignisse lassen mir keine Wahl, als unser Bündnis zu beenden."
+
+#, machine
+msgctxt "dfb81ac9c81b035f"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Neutral_9"
+msgstr "Unter diesen Umständen kann unser Bündnis nicht fortbestehen. Es ist hiermit offiziell beendet."
+
+#, machine
+msgctxt "52ef21f75162f869"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_1"
+msgstr "Ich ertrage es nicht, dass jemand so Großes wie Ihr mit Abschaum wie mir verbündet ist. Zu Eurem eigenen Wohl löse ich das Bündnis auf."
+
+#, machine
+msgctxt "84fac2b909b71ff1"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_10"
+msgstr "Es hilft nichts – ich kann nicht länger mit ansehen, wie Ihr mit dem Bodensatz des Abschaums verbündet seid. Um Eurer Ehre willen beenden wir es jetzt."
+
+#, machine
+msgctxt "7c1269af46f3a224"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_2"
+msgstr "Verzeiht, aber jeder weiß, dass ich ein verräterischer Bauer ohne Ehrgefühl bin. Es überrascht Euch also kaum, dass ich unser Bündnis auflöse ..."
+
+#, machine
+msgctxt "4237f4b14edb586e"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_3"
+msgstr "Ihr seid viel zu groß für ein Bündnis mit einem eitlen Schlingel wie mir. Es ist besser für Euch, wenn wir es beenden."
+
+#, machine
+msgctxt "960ab4c1b8148a5a"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_4"
+msgstr "Verzeiht mir hundertmal, Ihr Großer, aber ich muss unser Bündnis beenden, denn ich habe jemanden gefunden, der noch größer ist als Ihr!"
+
+#, machine
+msgctxt "71c08b20fa41f117"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_5"
+msgstr "Ich weiß, ich bin das faulende Fleisch, von dem sich die Made nährt. Unser Bündnis schadet Eurem Ruf, darum muss ich es beenden."
+
+#, machine
+msgctxt "34230bb7408bde5b"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_6"
+msgstr "Machen wir uns nichts vor – ich bin so schändlich und unwürdig, dass es für alle das Beste ist, unser Bündnis zu beenden. Ich weiß schließlich, wo ich hingehöre."
+
+#, machine
+msgctxt "f227855ea40303ed"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_7"
+msgstr "Jeder weiß, dass ich ein verzagter Schwächling bin, und ich habe einfach zu viel Angst, um unser Bündnis fortzusetzen. Leider muss ich es brechen."
+
+#, machine
+msgctxt "292ebbb17319f965"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_8"
+msgstr "Man hat mich gedrängt, unser Bündnis aufzulösen – und da ich leider ein willensschwacher, bleicher Feigling bin, gab ich sofort nach. Verzeihung."
+
+#, machine
+msgctxt "0aee34f8588fe5ed"
+msgid "Diplomatic_Statement_AI_Breaks_Alliance_Obsequious_9"
+msgstr "Bitte verzeiht, aber ich muss unser Bündnis beenden, denn man hat mich dafür bestochen – und meine schamlose Habgier ist ja bekannt."
+
+#, machine
+msgctxt "98da09a62441e1d6"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_1"
+msgstr "Wie könnt Ihr nur glauben, dass ein großer Herr wie ich mit Euresgleichen so etwas vereinbart!"
+
+#, machine
+msgctxt "7155228fec849672"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_10"
+msgstr "Nein. Ich bin zu wichtig, um mit Euch Geschäfte zu machen!"
+
+#, machine
+msgctxt "1959b81e726772a4"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_2"
+msgstr "Ich lehne ab, mit der Begründung, dass Ihr Abschaum seid."
+
+#, machine
+msgctxt "0b2a75bb1acbd153"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_3"
+msgstr "Dem kann ich niemals zustimmen, denn ich verhandle nicht mit Bettlern und Hunden niederer Geburt wie Euch."
+
+#, machine
+msgctxt "4bcfdf5d02135b99"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_4"
+msgstr "Wie könnt Ihr es wagen! Ich lehne rundheraus ab, denn Ihr seid nicht einmal würdig, meine Stiefel zu putzen, geschweige denn mit mir zu verhandeln!"
+
+#, machine
+msgctxt "1cdb9d6adeb96569"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_5"
+msgstr "Auf gar keinen Fall – was für eine widerliche Idee!"
+
+#, machine
+msgctxt "d33129d523a319c3"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_6"
+msgstr "Ich gewähre Euch die Bitte nicht, denn Ihr habt es nicht verdient."
+
+#, machine
+msgctxt "75d86e9c242e6c68"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_7"
+msgstr "Warum sollte ich mich dazu herablassen, mit Euch zu verhandeln? Nein, ich lehne ab!"
+
+#, machine
+msgctxt "d41e72a491887a6c"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_8"
+msgstr "Ich kann mich nicht beschmutzen, indem ich mich mit Euch abgebe! Ich sage nein!"
+
+#, machine
+msgctxt "67b8d262d33a243f"
+msgid "Diplomatic_Statement_AI_Refusal_Arrogant_9"
+msgstr "Pah! Eine Abmachung mit niederem Abschaum wie Euch würde mich entehren ... Ich lehne ab."
+
+#, machine
+msgctxt "bd38103065b3bb0b"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_1"
+msgstr "Ich bin nicht in der Lage, Euer Angebot anzunehmen."
+
+#, machine
+msgctxt "1f6d85e46e68f25d"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_10"
+msgstr "Euer Vorschlag ist nicht annehmbar – ich lehne ab."
+
+#, machine
+msgctxt "37643c19c348229c"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_2"
+msgstr "Nein."
+
+#, machine
+msgctxt "bcc6178655138b43"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_3"
+msgstr "Dem kann ich nicht zustimmen."
+
+#, machine
+msgctxt "ffb6cb6d7b4198a2"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_4"
+msgstr "Zurzeit ist eine solche Vereinbarung nicht möglich."
+
+#, machine
+msgctxt "4eb17905375b64c8"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_5"
+msgstr "Das liegt derzeit nicht in meinem Interesse – es tut mir leid, aber ich muss ablehnen."
+
+#, machine
+msgctxt "fbffdc0cba271f22"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_6"
+msgstr "Ich lehne ab."
+
+#, machine
+msgctxt "ae7d62ac271a0957"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_7"
+msgstr "Im Augenblick kann ich nur ablehnen."
+
+#, machine
+msgctxt "e4d50f30a8d0d26f"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_8"
+msgstr "Es wäre nicht klug, gerade jetzt eine Vereinbarung mit Euch zu treffen."
+
+#, machine
+msgctxt "afd5b86b18220d41"
+msgid "Diplomatic_Statement_AI_Refusal_Neutral_9"
+msgstr "Das halte ich nicht für klug, deshalb muss ich Euren Vorschlag ablehnen."
+
+#, machine
+msgctxt "4db00bd3bf89ef59"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_1"
+msgstr "Es tut mir so leid, aber ich muss ablehnen. Ich hoffe, Ihr haltet mich nicht für unhöflich!"
+
+#, machine
+msgctxt "f9882b431809db90"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_10"
+msgstr "Ich bin nicht einmal würdig, Eure Stiefel zu lecken, also steht es mir nicht zu, einzuwilligen!"
+
+#, machine
+msgctxt "ecef68ba1169af57"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_2"
+msgstr "Ich muss ablehnen, denn ich bin nicht würdig, einen solchen Vorschlag von jemandem so Großem wie Euch anzunehmen."
+
+#, machine
+msgctxt "8043ad45d7041378"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_3"
+msgstr "Um Euretwillen muss ich nein sagen, denn die Leute dächten schlechter von Euch, wenn Ihr mit Abschaum wie mir einen Vertrag schließt ..."
+
+#, machine
+msgctxt "4a2a3c9b2f795645"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_4"
+msgstr "Euer Angebot ist gütig, aber mein Rang ist zu niedrig, um mit Euch zu verhandeln."
+
+#, machine
+msgctxt "8f4880600e137115"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_5"
+msgstr "Ihr erweist mir eine große Ehre, aber ich muss ablehnen, denn ich genüge Euren Ansprüchen nicht. Verzeihung."
+
+#, machine
+msgctxt "0da5e69548d18a0d"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_6"
+msgstr "Ich muss leider nein sagen – Verzeihung, Verzeihung, Verzeihung!"
+
+#, machine
+msgctxt "c0923458e325fd16"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_7"
+msgstr "Ich bin ein stinkender, eitriger Sack voll Mist – mit meinesgleichen solltet Ihr gar nicht reden, also muss ich ablehnen!"
+
+#, machine
+msgctxt "d6d8544a6a4e1fd0"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_8"
+msgstr "Wie könnte ich zustimmen – ich bin zu verachtenswert, um mit Euch in Verbindung gebracht zu werden."
+
+#, machine
+msgctxt "e8b932d0f77c930a"
+msgid "Diplomatic_Statement_AI_Refusal_Obsequious_9"
+msgstr "Es tut mir leid, aber es lohnt sich nicht für Euch, Euch mit unbedeutenden Insekten wie mir abzugeben ..."
+
+#, machine
+msgctxt "35fefdf1b2197540"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Arrogant_1"
+msgstr "Ich greife jetzt den Feind an – vielleicht tut Ihr ja auch einmal etwas Nützliches ..."
+
+#, machine
+msgctxt "2606a34504c637c4"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Arrogant_2"
+msgstr "Ihr solltet wohl wissen, dass ich Tod und Zerstörung über den Feind bringe."
+
+#, machine
+msgctxt "5357a3319eb1282d"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Arrogant_3"
+msgstr "Meine ruhmreichen Truppen treffen den Feind mitten ins Herz seiner Lande! Seht zu und lernt, winziger Verbündeter!"
+
+#, machine
+msgctxt "8e5773d0bc3f40d9"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Arrogant_4"
+msgstr "Ich habe eine Armee zum Angriff ausgeschickt! Ihr seid der Sache zwar kaum gewachsen, aber jetzt wäre ein guter Zeitpunkt, es mir gleichzutun."
+
+#, machine
+msgctxt "4d113a0f12fedf75"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Arrogant_5"
+msgstr "Keine Sorge, mein geringerer Verbündeter, ich habe soeben den Angriff befohlen – bald ist alles vorbei!"
+
+#, machine
+msgctxt "7eebb6755746a221"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Neutral_1"
+msgstr "Ich greife jetzt den Feind an, mein Freund."
+
+#, machine
+msgctxt "d1e3d4fe1c3ecf1c"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Neutral_2"
+msgstr "Ich gehe jetzt in die Offensive. Unsere Feinde werden vor Angst zittern!"
+
+#, machine
+msgctxt "f889e4a64bc2ecdd"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Neutral_3"
+msgstr "Meine Armeen gehen zum Angriff über, genau jetzt!"
+
+#, machine
+msgctxt "017793c23a876f6f"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Neutral_4"
+msgstr "Ihr solltet wissen, mein Verbündeter, dass ich beim Feind einmarschiere."
+
+#, machine
+msgctxt "be5a2239d6451c83"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Neutral_5"
+msgstr "Meine Truppen sind soeben gegen den Feind ausgezogen, falls Ihr es ihnen gleichtun wollt."
+
+#, machine
+msgctxt "3e29a71f019dd3e5"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Obsequious_1"
+msgstr "Erstaunlicherweise habe ich es geschafft, einen Angriff gegen unsere Feinde auf die Beine zu stellen!"
+
+#, machine
+msgctxt "2e6ea88122ce29aa"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Obsequious_2"
+msgstr "Ihr Großer, ich melde gehorsamst, dass meine Truppen angreifen!"
+
+#, machine
+msgctxt "3b0ce53603af9c07"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Obsequious_3"
+msgstr "Verzeiht die Störung, o mächtiger Herr, aber meine jämmerlichen Truppen greifen den Feind an – könntet Ihr helfen?"
+
+#, machine
+msgctxt "71e316c5c2dc428d"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Obsequious_4"
+msgstr "Meine Truppen greifen an, mein Freund! Mein kläglicher Versuch endet wohl mit meinem verdienten Tod, aber wenn er Euch zum Sieg verhilft, war es das wert!"
+
+#, machine
+msgctxt "62442efa59639844"
+msgid "Diplomatic_Statement_AI_Warning_Im_Attacking_Obsequious_5"
+msgstr "Ich hoffe, es ist Euch recht, mein Herr, aber ich greife jetzt an."
+
+#, machine
+msgctxt "ee6e3bb67d37c181"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Arrogant_1"
+msgstr "Unglaublich, meine ruhmreichen Truppen werden angegriffen!"
+
+#, machine
+msgctxt "0ffdb39d88b91e7d"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Arrogant_2"
+msgstr "Was für eine Frechheit! Der Feind greift mich an!"
+
+#, machine
+msgctxt "fc6762358d726c4e"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Arrogant_3"
+msgstr "Ich werde angegriffen. Ich befehle Euch, mir sofort zu Hilfe zu kommen."
+
+#, machine
+msgctxt "7f7b8ff6c0cf0384"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Arrogant_4"
+msgstr "So erstaunlich es ist: Ich werde angegriffen und muss Euch um Hilfe bitten."
+
+#, machine
+msgctxt "c3a07aae5e9331de"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Arrogant_5"
+msgstr "Geringere Wesen greifen mich an. Ihr müsst einen Gegenangriff führen, denn geringere Wesen sollten sich lieber untereinander schlagen."
+
+#, machine
+msgctxt "79ef6861742f4a1c"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Neutral_1"
+msgstr "Ich werde gerade angegriffen – für jede Hilfe wäre ich dankbar."
+
+#, machine
+msgctxt "ab2a48dcf9b9767f"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Neutral_2"
+msgstr "Wir werden angegriffen! Sie stehen vor den Toren!"
+
+#, machine
+msgctxt "cabccee38bbf0cf2"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Neutral_3"
+msgstr "Der Feind hat mich angegriffen – das solltet Ihr wissen."
+
+#, machine
+msgctxt "f65d1f69fb27240e"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Neutral_4"
+msgstr "Nur damit Ihr es wisst: Der Feind hat eine Offensive gegen mich begonnen. Jetzt wäre ein guter Zeitpunkt, mir zu Hilfe zu kommen oder sein Hauptlager anzugreifen."
+
+#, machine
+msgctxt "562fd7580cf16bbb"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Neutral_5"
+msgstr "Wir werden angegriffen. Jetzt."
+
+#, machine
+msgctxt "570f96bc4288720a"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Obsequious_1"
+msgstr "Helft mir! Böse Männer greifen mich an! Bitte helft, Ihr Großer!"
+
+#, machine
+msgctxt "3b24fedd6911cd18"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Obsequious_2"
+msgstr "Verzeiht die Störung, aber ich werde gerade angegriffen!"
+
+#, machine
+msgctxt "7bd95c648d9fa605"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Obsequious_3"
+msgstr "Es tut mir so leid, dass ich so nutzlos und Euch eine Last bin, aber wir werden gerade recht heftig angegriffen, Herr!"
+
+#, machine
+msgctxt "f34319cd3f170222"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Obsequious_4"
+msgstr "Ich bin in Not, Herr, wir werden angegriffen. HILFE!!!"
+
+#, machine
+msgctxt "c01d77a972775415"
+msgid "Diplomatic_Statement_AI_Warning_Im_Being_Attacked_Obsequious_5"
+msgstr "Ich bin Eurer Beachtung nicht würdig, Majestät, doch meine Truppen werden angegriffen. Vermutlich verdiene ich es nicht anders."
+
+#, machine
 msgctxt "247c46c01f5ec0c8"
 msgid "Disband"
 msgstr "Entlassen"
