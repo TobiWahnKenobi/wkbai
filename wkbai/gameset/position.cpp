@@ -679,7 +679,7 @@ struct PDNearestValidStampdownPos : PositionDeterminer {
 		// no place to start from (LOCATION_OF a finder that found nothing): none, not the map's
 		// corner. The Kingmaker AI's farms went to the far side of the map when it had no village
 		// for them, and its builders spent the game walking there.
-		if (!objbp->footprint || (po.position.x == 0.0f && po.position.z == 0.0f))
+		if (!objbp || !objbp->footprint || (po.position.x == 0.0f && po.position.z == 0.0f))
 			return po;
 		const Vector3 asked = po.position;
 		setReach(ctx, po.position);
@@ -830,7 +830,7 @@ struct PDNearestConstructionSite : public PDNearestValidStampdownPos {
 		// no place to start from (LOCATION_OF a finder that found nothing): none, not the map's
 		// corner. The Kingmaker AI's farms went to the far side of the map when it had no village
 		// for them, and its builders spent the game walking there.
-		if (!objbp->footprint || (po.position.x == 0.0f && po.position.z == 0.0f))
+		if (!objbp || !objbp->footprint || (po.position.x == 0.0f && po.position.z == 0.0f))
 			return none;
 		const int minSites = dm::toInt(val1->eval(ctx));
 		const int join = dm::toInt(val2->eval(ctx)), range = dm::toInt(val3->eval(ctx));

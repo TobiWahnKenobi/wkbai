@@ -596,6 +596,13 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// "parallelSight": the step's sight scans after the object loop, on the worker threads
 	// (Server::simulate); off, each in the loop as before
 	bool parallelSight = false;
+	// Options of the player's that change how the game plays, taken when a game is loaded
+	// (readPlayOptions), then the game's own: in aiSettingsText, so a lockstep guest plays by its
+	// host's, a loaded game and a recording by those they were played with. "improvedFormations"
+	// (the options' "Improved mixed formations", FormationController.cpp), "formationsFaceAttacks",
+	// "threatAvoidance"
+	bool improvedFormations = true, formationsFaceAttacks = false, threatAvoidance = false;
+	void readPlayOptions();
 	uint64_t serial = 0; // which server this is, counted from 1 (Server::Server)
 	std::vector<SrvGORef> sightQueue;
 	bool lockstep = false;

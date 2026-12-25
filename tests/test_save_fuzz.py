@@ -15,7 +15,10 @@ package as NetMaps sends it): a binary file (map.bcm, map.wkbmap, map.water) cut
 4-byte value made odd; map.json or level.txt changed as a save; a file removed. Each is stored and
 used as a guest's copy, loaded and played 5 s, or refused.
 
-Run: python tests/test_save_fuzz.py [--replay | --map] [cases=200] [seed=1] [workers=6]
+--names: one case per kind of line that names something, with names the game set doesn't have (as
+after a mod was removed); the number of cases follows from the save.
+
+Run: python tests/test_save_fuzz.py [--replay | --map | --names] [cases=200] [seed=1] [workers=6]
     (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
 Prints one line per case that crashed or hung, then "SAVEFUZZ <n> cases: <ok> loaded, <refused>
 refused, <crashed> crashed, <hung> hung"; exits 1 if any crashed or hung.
@@ -388,11 +391,24 @@ def main_map(cases, seed, workers):
     return 1 if counts['crashed'] or counts['hung'] else 0
 
 
+def unknown_names(text):
+    """One case per kind of line that names something: a name the game set doesn't have, on every
+    line of that kind. (A work order's, found by luck in one case of 60, ended the game.)"""
+    kinds = {}
+    for line in text.splitlines():
+        m = re.match(r'\s*([A-Z][A-Z0-9_]+)\b.*"[^"]+"', line)
+        if m:
+            kinds[m.group(1)] = kinds.get(m.group(1), 0) + 1
+    for kind in sorted(kinds):
+        spoiled = re.sub(r'(?m)^(\s*%s\b[^\r\n]*)$' % kind, lambda m: re.sub(r'"([^"]+)"', r'"No such \1"', m.group(1)), text)
+        yield 'names of %s (%d lines)' % (kind, kinds[kind]), spoiled
+
+
 def main():
     if '--map' in sys.argv:
         args = [a for a in sys.argv[1:] if a != '--map']
         return main_map(int(args[0]) if args else 200, int(args[1]) if len(args) > 1 else 1, int(args[2]) if len(args) > 2 else 6)
-    args = [a for a in sys.argv[1:] if a != '--replay']
+    args = [a for a in sys.argv[1:] if a not in ('--replay', '--names')]
     cases = int(args[0]) if len(args) > 0 else 200
     seed = int(args[1]) if len(args) > 1 else 1
     workers = int(args[2]) if len(args) > 2 else 6
@@ -426,7 +442,11 @@ def main():
         (d / 'wkconfig.json').write_text(cfg)
         dirs.append(d)
     rng = random.Random(seed)
-    work = [(i,) + mutate(base_text, rng) for i in range(cases)]
+    if '--names' in sys.argv:
+        work = [(i,) + c for i, c in enumerate(unknown_names(base_text))]
+        cases = len(work)
+    else:
+        work = [(i,) + mutate(base_text, rng) for i in range(cases)]
     results = {}
     free = list(range(workers))
     import threading
