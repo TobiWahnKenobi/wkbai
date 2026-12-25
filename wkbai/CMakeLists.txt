@@ -124,6 +124,13 @@ endif()
 if(MSVC)
   set_source_files_properties(test.cpp interface/ClientInterface.cpp PROPERTIES COMPILE_OPTIONS "/bigobj")
 endif()
+# Error messages name the source file they come from (__FILE__), the .exe its .pdb: without the
+# folders of the computer that built it
+if(MSVC)
+  file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/" WKBAI_TRIM_PATH)
+  target_compile_options(wkbai PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/d1trimfile:${WKBAI_TRIM_PATH}>")
+  target_link_options(wkbai PRIVATE "/PDBALTPATH:%_PDB%")
+endif()
 # lockstep: the same floating-point results with every compiler (util/DetMath.h): a * b + c never
 # fused into one operation (MSVC's /fp:precise does not fuse; GCC and Clang do unless told)
 if(NOT MSVC)
