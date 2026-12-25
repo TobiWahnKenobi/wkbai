@@ -106,8 +106,10 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
   generated once and kept. Most shaders come ready-made; with Vulkan they are compiled on the first start.
 - Windows only for now; no Linux or macOS build of the game yet.
 - The HD building models are not part of this download; they may come later as a mod of their own.
-- Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama
-  matchmaking work.
+- Matchmaking through Epic Online Services is not included (its SDK is closed).
+- The online game list (Nakama) is **experimental**. If the connection to its server is lost, restart
+  the game. Without a direct connection to the host, downloading the host's map and joining a running
+  or loaded game don't work.
 - No online game list is set up by default: enter a Nakama server's address under Options > Online.
   Games on your local network are found without one.
 - The Great Britain maps shown on GitHub are not part of this download.
