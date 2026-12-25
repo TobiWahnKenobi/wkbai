@@ -1258,6 +1258,516 @@ msgctxt "installer.welcome"
 msgid "wkbai is a free, open-source engine for Warrior Kings: Battles, a fork of AdrienTD's wkbre2.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about.\n\nYou need your own copy of Warrior Kings: Battles (for example from Steam). wkbai reads the game's files and never changes them; this setup installs none of them.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
 msgstr "wkbai ist eine freie, quelloffene Engine für Warrior Kings: Battles, ein Ableger von AdrienTDs wkbre2.\n\nDIES IST EINE VORABVERSION, also eine Testversion. Rechne mit Fehlern und sichere wichtige Spielstände.\n\nDu brauchst dein eigenes Warrior Kings: Battles (zum Beispiel von Steam). wkbai liest die Dateien des Spiels und ändert sie nie; dieses Setup installiert keine davon.\n\nwkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus, zu den Machern, Herausgebern oder Rechteinhabern von Warrior Kings und Warrior Kings: Battles oder zum Autor von wkbre2 und wird von ihnen nicht unterstützt."
 
+#: the options and keys
+#, machine
+msgctxt "key.agentTakeOver"
+msgid "Agent control: take the input over (again: give it back)"
+msgstr "Agentensteuerung: selbst übernehmen (nochmals: zurückgeben)"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraBack"
+msgid "Scroll back"
+msgstr "Nach hinten scrollen"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraFast"
+msgid "Scroll faster (hold)"
+msgstr "Schneller scrollen (halten)"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraForward"
+msgid "Scroll forward"
+msgstr "Nach vorn scrollen"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraLeft"
+msgid "Scroll left"
+msgstr "Nach links scrollen"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraRight"
+msgid "Scroll right"
+msgstr "Nach rechts scrollen"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraRotate"
+msgid "Turn the camera (hold, move the mouse)"
+msgstr "Kamera drehen (halten und Maus bewegen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.cameraToSelection"
+msgid "Jump to the selection (again: the next unit)"
+msgstr "Zur Auswahl springen (nochmals: nächste Einheit)"
+
+#: the options and keys
+#, machine
+msgctxt "key.chat"
+msgid "Chat (multiplayer)"
+msgstr "Chat (Mehrspieler)"
+
+#: the options and keys
+#, machine
+msgctxt "key.debugger"
+msgid "Debugger"
+msgstr "Debugger"
+
+#: the options and keys
+#, machine
+msgctxt "key.deleteSelected"
+msgid "Destroy the selection"
+msgstr "Auswahl zerstören"
+
+#: the options and keys
+#, machine
+msgctxt "key.editorGrab"
+msgid "Move the selected objects"
+msgstr "Gewählte Objekte bewegen"
+
+#: the options and keys
+#, machine
+msgctxt "key.editorRedo"
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: the options and keys
+#, machine
+msgctxt "key.editorTurn"
+msgid "Turn the selected objects"
+msgstr "Gewählte Objekte drehen"
+
+#: the options and keys
+#, machine
+msgctxt "key.editorTurnBack"
+msgid "Turn the selected objects back"
+msgstr "Gewählte Objekte zurückdrehen"
+
+#: the options and keys
+#, machine
+msgctxt "key.editorUndo"
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: the options and keys
+#, machine
+msgctxt "key.environmentPanel"
+msgid "Environment panel (sky, weather)"
+msgstr "Umgebungsfenster (Himmel, Wetter)"
+
+#: the options and keys
+#, machine
+msgctxt "key.follow"
+msgid "Follow (hold, right-click a unit)"
+msgstr "Folgen (halten, Einheit rechtsklicken)"
+
+#: the options and keys
+#, machine
+msgctxt "key.frameTimings"
+msgid "Frame timings"
+msgstr "Bildzeiten"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect0"
+msgid "Select control group 0 (twice: go there)"
+msgstr "Kontrollgruppe 0 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect1"
+msgid "Select control group 1 (twice: go there)"
+msgstr "Kontrollgruppe 1 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect2"
+msgid "Select control group 2 (twice: go there)"
+msgstr "Kontrollgruppe 2 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect3"
+msgid "Select control group 3 (twice: go there)"
+msgstr "Kontrollgruppe 3 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect4"
+msgid "Select control group 4 (twice: go there)"
+msgstr "Kontrollgruppe 4 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect5"
+msgid "Select control group 5 (twice: go there)"
+msgstr "Kontrollgruppe 5 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect6"
+msgid "Select control group 6 (twice: go there)"
+msgstr "Kontrollgruppe 6 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect7"
+msgid "Select control group 7 (twice: go there)"
+msgstr "Kontrollgruppe 7 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect8"
+msgid "Select control group 8 (twice: go there)"
+msgstr "Kontrollgruppe 8 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupSelect9"
+msgid "Select control group 9 (twice: go there)"
+msgstr "Kontrollgruppe 9 auswählen (zweimal: hinspringen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore0"
+msgid "Store control group 0"
+msgstr "Kontrollgruppe 0 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore1"
+msgid "Store control group 1"
+msgstr "Kontrollgruppe 1 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore2"
+msgid "Store control group 2"
+msgstr "Kontrollgruppe 2 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore3"
+msgid "Store control group 3"
+msgstr "Kontrollgruppe 3 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore4"
+msgid "Store control group 4"
+msgstr "Kontrollgruppe 4 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore5"
+msgid "Store control group 5"
+msgstr "Kontrollgruppe 5 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore6"
+msgid "Store control group 6"
+msgstr "Kontrollgruppe 6 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore7"
+msgid "Store control group 7"
+msgstr "Kontrollgruppe 7 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore8"
+msgid "Store control group 8"
+msgstr "Kontrollgruppe 8 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.groupStore9"
+msgid "Store control group 9"
+msgstr "Kontrollgruppe 9 speichern"
+
+#: the options and keys
+#, machine
+msgctxt "key.guard"
+msgid "Guard (hold, right-click a unit or building)"
+msgstr "Bewachen (halten, Einheit oder Gebäude rechtsklicken)"
+
+#: the options and keys
+#, machine
+msgctxt "key.halt"
+msgid "Halt"
+msgstr "Halt"
+
+#: the options and keys
+#, machine
+msgctxt "key.help"
+msgid "Help for what is under the cursor"
+msgstr "Hilfe zu dem, was unter dem Mauszeiger ist"
+
+#: the options and keys
+#, machine
+msgctxt "key.hideInterface"
+msgid "Show or hide the interface"
+msgstr "Oberfläche ein- oder ausblenden"
+
+#: the options and keys
+#, machine
+msgctxt "key.lastWarning"
+msgid "To the last warning (again: the one before)"
+msgstr "Zur letzten Warnung (nochmals: zur vorigen)"
+
+#: the options and keys
+#, machine
+msgctxt "key.mapEditor"
+msgid "Map editor (single player)"
+msgstr "Karteneditor (Einzelspieler)"
+
+#: the options and keys
+#, machine
+msgctxt "key.nextCommand"
+msgid "Next command at the cursor"
+msgstr "Nächster Befehl am Mauszeiger"
+
+#: the options and keys
+#, machine
+msgctxt "key.objectives"
+msgid "Mission objectives (the original's O)"
+msgstr "Missionsziele (O im Original)"
+
+#: the options and keys
+#, machine
+msgctxt "key.openMenu"
+msgid "Game menu"
+msgstr "Spielmenü"
+
+#: the options and keys
+#, machine
+msgctxt "key.openOptions"
+msgid "Options"
+msgstr "Optionen"
+
+#: the options and keys
+#, machine
+msgctxt "key.patrol"
+msgid "Patrol (hold, right-click; with Shift: one more point)"
+msgstr "Patrouille (halten, rechtsklicken; mit Umschalttaste: weiterer Punkt)"
+
+#: the options and keys
+#, machine
+msgctxt "key.pause"
+msgid "Pause"
+msgstr "Pause"
+
+#: the options and keys
+#, machine
+msgctxt "key.replayFaster"
+msgid "Faster"
+msgstr "Schneller"
+
+#: the options and keys
+#, machine
+msgctxt "key.replayLog"
+msgid "Show the log"
+msgstr "Protokoll anzeigen"
+
+#: the options and keys
+#, machine
+msgctxt "key.replayPause"
+msgid "Pause or play"
+msgstr "Pause oder Wiedergabe"
+
+#: the options and keys
+#, machine
+msgctxt "key.replaySlower"
+msgid "Slower"
+msgstr "Langsamer"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectBarracks"
+msgid "Select a Barracks (again: the next)"
+msgstr "Kaserne auswählen (nochmals: die nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectBurningBuildings"
+msgid "Select a burning building (again: the next)"
+msgstr "Brennendes Gebäude auswählen (nochmals: das nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectDocks"
+msgid "Select a Dock (again: the next)"
+msgstr "Hafen auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectEconomicBuildings"
+msgid "Select an economic building (again: the next)"
+msgstr "Wirtschaftsgebäude auswählen (nochmals: das nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectIdlePeasants"
+msgid "Select an idle Peasant (again: the next)"
+msgstr "Untätigen Bauern auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectPalace"
+msgid "Select the Manor, Keep, Castle or Palace (again: the next)"
+msgstr "Gutshof, Bergfried, Burg oder Palast auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectPlacesOfInterest"
+msgid "Show a place of interest (again: the next)"
+msgstr "Interessanten Ort zeigen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectScouts"
+msgid "Select a Scout or Spy (again: the next)"
+msgstr "Späher oder Spion auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectSpecialUnits"
+msgid "Select a priest, druid, succubus or sapper (again: the next)"
+msgstr "Priester, Druiden, Sukkubus oder Sappeur auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectStables"
+msgid "Select a Stables (again: the next)"
+msgstr "Ställe auswählen (nochmals: die nächsten)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectSupplyWagons"
+msgid "Select a Supply Wagon (again: the next)"
+msgstr "Vorratswagen auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectTowers"
+msgid "Select a tower or fort (again: the next)"
+msgstr "Turm oder Fort auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectTradingPosts"
+msgid "Select a Trading Post (again: the next)"
+msgstr "Handelsposten auswählen (nochmals: der nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.selectVillages"
+msgid "Select a Village (again: the next)"
+msgstr "Dorf auswählen (nochmals: das nächste)"
+
+#: the options and keys
+#, machine
+msgctxt "key.serverWindow"
+msgid "Server window (the whole game's state)"
+msgstr "Serverfenster (Zustand des ganzen Spiels)"
+
+#: the options and keys
+#, machine
+msgctxt "key.slowDown"
+msgid "Game slower"
+msgstr "Spiel langsamer"
+
+#: the options and keys
+#, machine
+msgctxt "key.speedUp"
+msgid "Game faster"
+msgstr "Spiel schneller"
+
+#: the options and keys
+#, machine
+msgctxt "key.statistics"
+msgid "Statistics"
+msgstr "Statistik"
+
+#: the options and keys
+#, machine
+msgctxt "key.timeline"
+msgid "Timeline"
+msgstr "Zeitleiste"
+
+#: the options and keys
+#, machine
+msgctxt "key.turnBuildingLeft"
+msgid "Turn the building being placed (left)"
+msgstr "Zu platzierendes Gebäude nach links drehen"
+
+#: the options and keys
+#, machine
+msgctxt "key.turnBuildingRight"
+msgid "Turn the building being placed (right)"
+msgstr "Zu platzierendes Gebäude nach rechts drehen"
+
+#: the options and keys
+#, machine
+msgctxt "key.whatsThis"
+msgid "What's this? (then click on something)"
+msgstr "Was ist das? (dann etwas anklicken)"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Camera"
+msgid "Camera"
+msgstr "Kamera"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Cheat keys (cheat mode only)"
+msgid "Cheat keys (cheat mode only)"
+msgstr "Cheat-Tasten (nur im Cheat-Modus)"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Control groups"
+msgid "Control groups"
+msgstr "Kontrollgruppen"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Game"
+msgid "Game"
+msgstr "Spiel"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Map editor (F8)"
+msgid "Map editor (F8)"
+msgstr "Karteneditor (F8)"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Replays"
+msgid "Replays"
+msgstr "Wiederholungen"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Selection and orders"
+msgid "Selection and orders"
+msgstr "Auswahl und Befehle"
+
+#: the options and keys
+#, machine
+msgctxt "keygroup.Windows and tools"
+msgid "Windows and tools"
+msgstr "Fenster und Werkzeuge"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "keyname.apostrophe"
@@ -1540,17 +2050,1865 @@ msgctxt "note.wildfires-with-the-seasons-heatwaves-and"
 msgid "Wildfires (with the seasons: heatwaves and droughts) break out more often in the wind and spread faster and further, mostly downwind; they burn hotter and out sooner, set buildings alight more often, and in a strong wind throw embers well ahead of the fire.\n\nWind chill: a wind makes the cold bite (1.5 degrees in a gentle breeze, 5 in a gale): units in the open freeze sooner, most in a blizzard. In the heat it cools them a little.\n\nWithout the seasons only boats feel the wind; the rest is the look.\n\nThe trees bending in it: Options, Terrain, \"Trees in the wind\"."
 msgstr "Waldbrände (mit den Jahreszeiten: Hitzewellen und Dürren) brechen bei Wind öfter aus und breiten sich schneller und weiter aus, meist mit dem Wind; sie brennen heißer und kürzer, setzen öfter Gebäude in Brand und werfen bei starkem Wind Funken weit voraus.\n\nWindkälte: Wind macht die Kälte schärfer (1,5 Grad bei leichter Brise, 5 bei Sturm). Einheiten im Freien frieren früher, am meisten im Schneesturm. Bei Hitze kühlt er sie ein wenig.\n\nOhne Jahreszeiten spüren nur Boote den Wind; alles andere ist nur Optik.\n\nWie sich Bäume darin biegen: Optionen, Gelände, „Bäume im Wind“."
 
+#: the options and keys
+#, machine
+msgctxt "option.agentControl"
+msgid "Agent control (a program on this computer plays as you)"
+msgstr "Agentensteuerung (ein Programm auf diesem Computer spielt für dich)"
+
+#: the options and keys
+#, machine
+msgctxt "option.agentPort"
+msgid "Its port (127.0.0.1 only)"
+msgstr "Sein Port (nur 127.0.0.1)"
+
+#: the options and keys
+#, machine
+msgctxt "option.agent_apm"
+msgid "Human limit: actions per minute (empty: none)"
+msgstr "Menschliche Grenze: Aktionen pro Minute (leer: keine)"
+
+#: the options and keys
+#, machine
+msgctxt "option.agent_apm.hint"
+msgid "e.g. 300"
+msgstr "z. B. 300"
+
+#: the options and keys
+#, machine
+msgctxt "option.agent_reactionMs"
+msgid "Human limit: reaction delay in ms (empty: none)"
+msgstr "Menschliche Grenze: Reaktionszeit in ms (leer: keine)"
+
+#: the options and keys
+#, machine
+msgctxt "option.agent_reactionMs.hint"
+msgid "e.g. 200"
+msgstr "z. B. 200"
+
+#: the options and keys
+#, machine
+msgctxt "option.airFog"
+msgid "Weather haze (air fog)"
+msgstr "Wetterdunst (Luftnebel)"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceFire"
+msgid "Wildfires"
+msgstr "Waldbrände"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceFireVolume"
+msgid "Wildfires volume"
+msgstr "Lautstärke: Waldbrände"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceRain"
+msgid "Rain"
+msgstr "Regen"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceRainVolume"
+msgid "Rain volume"
+msgstr "Lautstärke: Regen"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceSettlements"
+msgid "Buildings and villages"
+msgstr "Gebäude und Dörfer"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceSettlementsVolume"
+msgid "Buildings and villages volume"
+msgstr "Lautstärke: Gebäude und Dörfer"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceThunder"
+msgid "Thunder"
+msgstr "Donner"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceThunderVolume"
+msgid "Thunder volume"
+msgstr "Lautstärke: Donner"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceVolume"
+msgid "Ambience volume"
+msgstr "Lautstärke der Umgebung"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWater"
+msgid "Sea, lakes and rivers"
+msgstr "Meer, Seen und Flüsse"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWaterVolume"
+msgid "Sea, lakes and rivers volume"
+msgstr "Lautstärke: Meer, Seen und Flüsse"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWaterfalls"
+msgid "Waterfalls"
+msgstr "Wasserfälle"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWaterfallsVolume"
+msgid "Waterfalls volume"
+msgstr "Lautstärke: Wasserfälle"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWildlife"
+msgid "Birds and insects"
+msgstr "Vögel und Insekten"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWildlifeVolume"
+msgid "Birds and insects volume"
+msgstr "Lautstärke: Vögel und Insekten"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWind"
+msgid "Wind"
+msgstr "Wind"
+
+#: the options and keys
+#, machine
+msgctxt "option.ambienceWindVolume"
+msgid "Wind volume"
+msgstr "Lautstärke: Wind"
+
+#: the options and keys
+#, machine
+msgctxt "option.anisotropy"
+msgid "Anisotropic filtering"
+msgstr "Anisotrope Filterung"
+
+#: the options and keys
+#, machine
+msgctxt "option.anisotropy=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.antiAliasing"
+msgid "Anti-aliasing"
+msgstr "Kantenglättung"
+
+#: the options and keys
+#, machine
+msgctxt "option.antiAliasing=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.bloom"
+msgid "Bloom"
+msgstr "Bloom"
+
+#: the options and keys
+#, machine
+msgctxt "option.bloomIntensity"
+msgid "Bloom intensity"
+msgstr "Bloom-Stärke"
+
+#: the options and keys
+#, machine
+msgctxt "option.bloomThreshold"
+msgid "Bloom threshold"
+msgstr "Bloom-Schwelle"
+
+#: the options and keys
+#, machine
+msgctxt "option.brightness"
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: the options and keys
+#, machine
+msgctxt "option.buildingHealthBars"
+msgid "Building health bars"
+msgstr "Lebensbalken der Gebäude"
+
+#: the options and keys
+#, machine
+msgctxt "option.buildingShadows"
+msgid "Building shadows"
+msgstr "Gebäudeschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.bumpMapping"
+msgid "Terrain bump mapping"
+msgstr "Bump-Mapping (Gelände)"
+
+#: the options and keys
+#, machine
+msgctxt "option.cameraRotationSpeed"
+msgid "Camera rotation speed (middle button)"
+msgstr "Drehtempo der Kamera (mittlere Taste)"
+
+#: the options and keys
+#, machine
+msgctxt "option.cameraSnapping"
+msgid "Camera Snapping (minimap)"
+msgstr "Kamera rastet ein (Minikarte)"
+
+#: the options and keys
+#, machine
+msgctxt "option.characterShadows"
+msgid "Character shadows"
+msgstr "Figurenschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail"
+msgid "Cloud detail"
+msgstr "Wolkendetails"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudDetail=Very high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudQuality"
+msgid "Cloud quality"
+msgstr "Wolkenqualität"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudQuality=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudQuality=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudQuality=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudQuality=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReflections"
+msgid "Clouds in the water"
+msgstr "Wolken im Wasser"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudShadows"
+msgid "Cloud shadows"
+msgstr "Wolkenschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.contactShadows"
+msgid "Contact shadows"
+msgstr "Kontaktschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.contrast"
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: the options and keys
+#, machine
+msgctxt "option.displayMode"
+msgid "Display mode"
+msgstr "Anzeigemodus"
+
+#: the options and keys
+#, machine
+msgctxt "option.displayMode=Borderless fullscreen"
+msgid "Borderless fullscreen"
+msgstr "Randloses Vollbild"
+
+#: the options and keys
+#, machine
+msgctxt "option.displayMode=Fullscreen"
+msgid "Fullscreen"
+msgstr "Vollbild"
+
+#: the options and keys
+#, machine
+msgctxt "option.displayMode=Windowed"
+msgid "Windowed"
+msgstr "Fenster"
+
+#: the options and keys
+#, machine
+msgctxt "option.dpiAware"
+msgid "Full display resolution (high DPI)"
+msgstr "Volle Bildschirmauflösung (hohe DPI)"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicClouds"
+msgid "Clouds"
+msgstr "Wolken"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicClouds=Light shafts"
+msgid "Light shafts"
+msgstr "Lichtstrahlen"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicClouds=Moving shadows"
+msgid "Moving shadows"
+msgstr "Ziehende Schatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicClouds=Original"
+msgid "Original"
+msgstr "Original"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicClouds=Volumetric"
+msgid "Volumetric"
+msgstr "Volumetrisch"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGI"
+msgid "Bounced light (dynamic GI)"
+msgstr "Indirektes Licht (dynamische GI)"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGI=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGI=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGI=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGI=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.dynamicGIStrength"
+msgid "Bounced light strength"
+msgstr "Stärke des indirekten Lichts"
+
+#: the options and keys
+#, machine
+msgctxt "option.edgeFog"
+msgid "Map-edge fog"
+msgstr "Nebel am Kartenrand"
+
+#: the options and keys
+#, machine
+msgctxt "option.edgeFogOpaque"
+msgid "Edge fog opaque at"
+msgstr "Randnebel undurchsichtig ab"
+
+#: the options and keys
+#, machine
+msgctxt "option.edgeFogStart"
+msgid "Edge fog starts"
+msgstr "Randnebel beginnt"
+
+#: the options and keys
+#, machine
+msgctxt "option.edgeScroll"
+msgid "Scroll at the window's edge"
+msgstr "Scrollen am Fensterrand"
+
+#: the options and keys
+#, machine
+msgctxt "option.effectsVolume"
+msgid "Effects volume"
+msgstr "Effektlautstärke"
+
+#: the options and keys
+#, machine
+msgctxt "option.emissiveLightStrength"
+msgid "Window light strength (Ultra)"
+msgstr "Stärke des Fensterlichts (Ultra)"
+
+#: the options and keys
+#, machine
+msgctxt "option.exposure"
+msgid "Exposure"
+msgstr "Belichtung"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMap"
+msgid "Extend map"
+msgstr "Karte erweitern"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMap=Far"
+msgid "Far"
+msgstr "Fern"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMap=Horizon"
+msgid "Horizon"
+msgstr "Horizont"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMap=Near"
+msgid "Near"
+msgstr "Nah"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMap=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapDetail"
+msgid "Extend map detail"
+msgstr "Details der Erweiterung"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapDetail=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapDetail=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapDetail=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapDetail=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.extendMapShadows"
+msgid "Far land shadows"
+msgstr "Schatten im fernen Land"
+
+#: the options and keys
+#, machine
+msgctxt "option.eyeAdaptation"
+msgid "Eye adaptation"
+msgstr "Augenanpassung"
+
+#: the options and keys
+#, machine
+msgctxt "option.farLandCache"
+msgid "Keep the far land on disk"
+msgstr "Fernes Land auf der Festplatte behalten"
+
+#: the options and keys
+#, machine
+msgctxt "option.farLandCacheMB"
+msgid "Far land cache size (MB)"
+msgstr "Speicherplatz für fernes Land (MB)"
+
+#: the options and keys
+#, machine
+msgctxt "option.farLandTextures"
+msgid "Far land textures"
+msgstr "Texturen im fernen Land"
+
+#: the options and keys
+#, machine
+msgctxt "option.farLandTreeShadows"
+msgid "Far land tree shadows"
+msgstr "Baumschatten im fernen Land"
+
+#: the options and keys
+#, machine
+msgctxt "option.farLandTrees"
+msgid "Far land trees"
+msgstr "Bäume im fernen Land"
+
+#: the options and keys
+#, machine
+msgctxt "option.fieldOfView"
+msgid "Field of view"
+msgstr "Sichtfeld"
+
+#: the options and keys
+#, machine
+msgctxt "option.filmGrain"
+msgid "Film grain"
+msgstr "Filmkorn"
+
+#: the options and keys
+#, machine
+msgctxt "option.filmicContrast"
+msgid "Filmic contrast"
+msgstr "Filmischer Kontrast"
+
+#: the options and keys
+#, machine
+msgctxt "option.fireLights"
+msgid "Light from fires"
+msgstr "Licht von Feuern"
+
+#: the options and keys
+#, machine
+msgctxt "option.fireQuality"
+msgid "Fire"
+msgstr "Feuer"
+
+#: the options and keys
+#, machine
+msgctxt "option.fireQuality=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.fireQuality=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.fireQuality=Original"
+msgid "Original"
+msgstr "Original"
+
+#: the options and keys
+#, machine
+msgctxt "option.fixedCamera"
+msgid "Fixed camera (no free look)"
+msgstr "Feste Kamera (keine freie Sicht)"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogColourB"
+msgid "Fog colour: blue"
+msgstr "Nebelfarbe: Blau"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogColourG"
+msgid "Fog colour: green"
+msgstr "Nebelfarbe: Grün"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogColourOverride"
+msgid "Own fog colour"
+msgstr "Eigene Nebelfarbe"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogColourR"
+msgid "Fog colour: red"
+msgstr "Nebelfarbe: Rot"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogCustom"
+msgid "Own fog distances"
+msgstr "Eigene Nebelentfernungen"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogFar"
+msgid "Fog far (opaque)"
+msgstr "Nebel endet (undurchsichtig)"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogNear"
+msgid "Fog near"
+msgstr "Nebel beginnt"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogOff"
+msgid "Fog off"
+msgstr "Ohne Nebel"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogStart"
+msgid "Fog start (of fog end)"
+msgstr "Nebelbeginn (Anteil des Endes)"
+
+#: the options and keys
+#, machine
+msgctxt "option.fpsLimit"
+msgid "Frame rate limit"
+msgstr "Bildratenbegrenzung"
+
+#: the options and keys
+#, machine
+msgctxt "option.fpsLimit=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset"
+msgid "Graphics quality"
+msgstr "Grafikqualität"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Custom"
+msgid "Custom"
+msgstr "Eigene"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Original"
+msgid "Original"
+msgstr "Original"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.graphicsPreset=Very high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.grass"
+msgid "Grass"
+msgstr "Gras"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassDensity"
+msgid "Grass density"
+msgstr "Grasdichte"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassDistance"
+msgid "Grass distance"
+msgstr "Grasentfernung"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassHeight"
+msgid "Grass height"
+msgstr "Grashöhe"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassWind"
+msgid "Grass in the wind"
+msgstr "Gras im Wind"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassWind=Field"
+msgid "Field"
+msgstr "Feld"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassWind=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.grassWind=Waves"
+msgid "Waves"
+msgstr "Wellen"
+
+#: the options and keys
+#, machine
+msgctxt "option.hdrLook"
+msgid "HDR look"
+msgstr "HDR-Look"
+
+#: the options and keys
+#, machine
+msgctxt "option.hdrOutput"
+msgid "HDR output (HDR10)"
+msgstr "HDR-Ausgabe (HDR10)"
+
+#: the options and keys
+#, machine
+msgctxt "option.hdrPeak"
+msgid "HDR peak (nits, 0: the screen's)"
+msgstr "HDR-Spitze (Nits, 0: Bildschirm)"
+
+#: the options and keys
+#, machine
+msgctxt "option.hdrPipeline"
+msgid "HDR pipeline"
+msgstr "HDR-Pipeline"
+
+#: the options and keys
+#, machine
+msgctxt "option.heatShimmer"
+msgid "Heat shimmer in a heatwave"
+msgstr "Flimmern bei Hitzewellen"
+
+#: the options and keys
+#, machine
+msgctxt "option.iceQuality"
+msgid "Ice quality"
+msgstr "Eisqualität"
+
+#: the options and keys
+#, machine
+msgctxt "option.iceQuality=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.iceQuality=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.iceQuality=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.improvedFormations"
+msgid "Improved mixed formations"
+msgstr "Verbesserte gemischte Formationen"
+
+#: the options and keys
+#, machine
+msgctxt "option.invertMouseWheel"
+msgid "Invert mouse wheel"
+msgstr "Mausrad umkehren"
+
+#: the options and keys
+#, machine
+msgctxt "option.language"
+msgid "Language"
+msgstr "Sprache"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "option.language.machine"
 msgid "Translated by a machine. You can help: redata/lang/TRANSLATING.md"
 msgstr "Maschinell übersetzt. Hilf mit: redata/lang/TRANSLATING.md"
 
+#: the options and keys
+#, machine
+msgctxt "option.leafScattering"
+msgid "Light through leaves and skin"
+msgstr "Licht durch Blätter und Haut"
+
+#: the options and keys
+#, machine
+msgctxt "option.lightShaftStrength"
+msgid "Light shafts"
+msgstr "Lichtstrahlen"
+
+#: the options and keys
+#, machine
+msgctxt "option.linearLighting"
+msgid "Linear lighting"
+msgstr "Lineare Beleuchtung"
+
+#: the options and keys
+#, machine
+msgctxt "option.lockstepMultiplayer"
+msgid "Host games in lockstep (every computer runs the game)"
+msgstr "Spiele im Lockstep anbieten (jeder Computer berechnet das Spiel)"
+
+#: the options and keys
+#, machine
+msgctxt "option.lookHighlights"
+msgid "Highlights"
+msgstr "Lichter"
+
+#: the options and keys
+#, machine
+msgctxt "option.lookMidtones"
+msgid "Midtones"
+msgstr "Mitteltöne"
+
+#: the options and keys
+#, machine
+msgctxt "option.lookShadows"
+msgid "Shadows"
+msgstr "Schatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.lookTemperature"
+msgid "Colour temperature (cool - warm)"
+msgstr "Farbtemperatur (kühl – warm)"
+
+#: the options and keys
+#, machine
+msgctxt "option.lookTint"
+msgid "Tint (green - magenta)"
+msgstr "Farbton (grün – magenta)"
+
+#: the options and keys
+#, machine
+msgctxt "option.maxHeight"
+msgid "Highest camera height"
+msgstr "Größte Kamerahöhe"
+
+#: the options and keys
+#, machine
+msgctxt "option.meshAmbient"
+msgid "Model ambient light"
+msgstr "Umgebungslicht der Modelle"
+
+#: the options and keys
+#, machine
+msgctxt "option.meshDiffuse"
+msgid "Model sunlight"
+msgstr "Sonnenlicht der Modelle"
+
+#: the options and keys
+#, machine
+msgctxt "option.minHeight"
+msgid "Lowest height above ground"
+msgstr "Niedrigste Höhe über dem Boden"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelDetailNormals"
+msgid "Model surface detail"
+msgstr "Oberflächendetails der Modelle"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelLighting"
+msgid "Model highlights"
+msgstr "Glanzlichter auf Modellen"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelReflections"
+msgid "Reflections on buildings and units"
+msgstr "Spiegelungen auf Gebäuden und Einheiten"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelReflections=High (screen-space)"
+msgid "High (screen-space)"
+msgstr "Hoch (Screen-Space)"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelReflections=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.modelReflections=Ultra (+ ray-traced)"
+msgid "Ultra (+ ray-traced)"
+msgstr "Ultra (+ Raytracing)"
+
+#: the options and keys
+#, machine
+msgctxt "option.motionBlur"
+msgid "Camera motion blur"
+msgstr "Bewegungsunschärfe der Kamera"
+
+#: the options and keys
+#, machine
+msgctxt "option.music"
+msgid "Music"
+msgstr "Musik"
+
+#: the options and keys
+#, machine
+msgctxt "option.musicVolume"
+msgid "Music volume"
+msgstr "Musiklautstärke"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaRelay"
+msgid "Games through the Nakama server"
+msgstr "Spiele über den Nakama-Server"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaRelay=Always"
+msgid "Always"
+msgstr "Immer"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaRelay=If direct fails"
+msgid "If direct fails"
+msgstr "Wenn direkt nicht geht"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaRelay=Never"
+msgid "Never"
+msgstr "Nie"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaServer"
+msgid "Nakama server"
+msgstr "Nakama-Server"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaServer.hint"
+msgid "none (e.g. https://games.example.org)"
+msgstr "keiner (z. B. https://games.example.org)"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaServerKey"
+msgid "Nakama server key"
+msgstr "Schlüssel des Nakama-Servers"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaServerKey.hint"
+msgid "defaultkey"
+msgstr "defaultkey"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaTitle"
+msgid "Its name in the game list"
+msgstr "Sein Name in der Spieleliste"
+
+#: the options and keys
+#, machine
+msgctxt "option.nakamaTitle.hint"
+msgid "Nakama"
+msgstr "Nakama"
+
+#: the options and keys
+#, machine
+msgctxt "option.nightLightDistance"
+msgid "Night light distance"
+msgstr "Reichweite der Nachtlichter"
+
+#: the options and keys
+#, machine
+msgctxt "option.paperWhite"
+msgid "HDR paper white (nits)"
+msgstr "HDR-Papierweiß (Nits)"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomModels"
+msgid "Parallax occlusion mapping (models)"
+msgstr "Parallax Occlusion Mapping (Modelle)"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomModels=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomModels=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomModels=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomModelsDepth"
+msgid "Parallax depth (models)"
+msgstr "Parallaxentiefe (Modelle)"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrain"
+msgid "Parallax occlusion mapping (terrain)"
+msgstr "Parallax Occlusion Mapping (Gelände)"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrain=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrain=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrain=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrain=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.pomTerrainDepth"
+msgid "Parallax depth (terrain)"
+msgstr "Parallaxentiefe (Gelände)"
+
+#: the options and keys
+#, machine
+msgctxt "option.rainbows"
+msgid "Rainbows"
+msgstr "Regenbögen"
+
+#: the options and keys
+#, machine
+msgctxt "option.realCharacterShadows"
+msgid "Real character shadows"
+msgstr "Echte Figurenschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.recordJoinedGames"
+msgid "Record the multiplayer games I join (lockstep)"
+msgstr "Mehrspielerspiele aufzeichnen, denen ich beitrete (Lockstep)"
+
+#: the options and keys
+#, machine
+msgctxt "option.renderer"
+msgid "Renderer"
+msgstr "Renderer"
+
+#: the options and keys
+#, machine
+msgctxt "option.renderer=Direct3D 12"
+msgid "Direct3D 12"
+msgstr "Direct3D 12"
+
+#: the options and keys
+#, machine
+msgctxt "option.renderer=Vulkan"
+msgid "Vulkan"
+msgstr "Vulkan"
+
+#: the options and keys
+#, machine
+msgctxt "option.resetPicture"
+msgid "Reset picture"
+msgstr "Bild zurücksetzen"
+
+#: the options and keys
+#, machine
+msgctxt "option.rtReflections"
+msgid "Ray-traced water reflections"
+msgstr "Wasserspiegelungen (Raytracing)"
+
+#: the options and keys
+#, machine
+msgctxt "option.rtShadows"
+msgid "Ray-traced shadows"
+msgstr "Raytracing-Schatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.saturation"
+msgid "Saturation"
+msgstr "Sättigung"
+
+#: the options and keys
+#, machine
+msgctxt "option.scrollSpeed"
+msgid "Movement speed"
+msgstr "Bewegungstempo"
+
+#: the options and keys
+#, machine
+msgctxt "option.shadowResolution"
+msgid "Building shadow detail"
+msgstr "Details der Gebäudeschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.shadowResolution=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.shadowResolution=Original"
+msgid "Original"
+msgstr "Original"
+
+#: the options and keys
+#, machine
+msgctxt "option.shadowResolution=Very high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.sharpness"
+msgid "Sharpening"
+msgstr "Schärfen"
+
+#: the options and keys
+#, machine
+msgctxt "option.shiftScrollFactor"
+msgid "Held faster (Shift)"
+msgstr "Schneller mit Umschalttaste"
+
+#: the options and keys
+#, machine
+msgctxt "option.showFps"
+msgid "Show FPS"
+msgstr "FPS anzeigen"
+
+#: the options and keys
+#, machine
+msgctxt "option.showHeroNames"
+msgid "Show hero names"
+msgstr "Heldennamen anzeigen"
+
+#: the options and keys
+#, machine
+msgctxt "option.showUnitNamesOnHover"
+msgid "Show unit names on hover"
+msgstr "Einheitennamen unter dem Mauszeiger"
+
+#: the options and keys
+#, machine
+msgctxt "option.singleClickSelectsAll"
+msgid "Single click selects all units"
+msgstr "Ein Klick wählt alle Einheiten"
+
+#: the options and keys
+#, machine
+msgctxt "option.sky"
+msgid "Sky"
+msgstr "Himmel"
+
+#: the options and keys
+#, machine
+msgctxt "option.skyGI"
+msgid "Light from the sky"
+msgstr "Licht vom Himmel"
+
+#: the options and keys
+#, machine
+msgctxt "option.skyModel"
+msgid "Sky model"
+msgstr "Himmelsmodell"
+
+#: the options and keys
+#, machine
+msgctxt "option.skyModel=Normal"
+msgid "Normal"
+msgstr "Normal"
+
+#: the options and keys
+#, machine
+msgctxt "option.skyModel=Physical"
+msgid "Physical"
+msgstr "Physikalisch"
+
+#: the options and keys
+#, machine
+msgctxt "option.snowQuality"
+msgid "Snow quality"
+msgstr "Schneequalität"
+
+#: the options and keys
+#, machine
+msgctxt "option.snowQuality=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.snowQuality=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.snowQuality=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.snowQuality=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.sound3D"
+msgid "3D Sound"
+msgstr "3D-Ton"
+
+#: the options and keys
+#, machine
+msgctxt "option.soundDevice"
+msgid "Output"
+msgstr "Ausgabe"
+
 #: wkbai/interface/MenuOptions.cpp
 #, machine
 msgctxt "option.soundDevice.system-default"
 msgid "System default"
 msgstr "Systemstandard"
+
+#: the options and keys
+#, machine
+msgctxt "option.soundHRTF"
+msgid "Headphone 3D sound (HRTF)"
+msgstr "3D-Ton für Kopfhörer (HRTF)"
+
+#: the options and keys
+#, machine
+msgctxt "option.soundReverb"
+msgid "Reverb"
+msgstr "Hall"
+
+#: the options and keys
+#, machine
+msgctxt "option.spectatorRelay"
+msgid "Spectator relay (address[:port])"
+msgstr "Zuschauer-Relay (Adresse[:Port])"
+
+#: the options and keys
+#, machine
+msgctxt "option.spectatorRelay.hint"
+msgid "none (e.g. relay.example.org)"
+msgstr "keines (z. B. relay.example.org)"
+
+#: the options and keys
+#, machine
+msgctxt "option.spectatorRelayKey"
+msgid "Spectator relay key (from its operator)"
+msgstr "Schlüssel des Zuschauer-Relays (vom Betreiber)"
+
+#: the options and keys
+#, machine
+msgctxt "option.spectatorRelayKey.hint"
+msgid "none: the relay takes any host"
+msgstr "keiner: Das Relay nimmt jeden Host an"
+
+#: the options and keys
+#, machine
+msgctxt "option.ssReflections"
+msgid "Screen-space water reflections"
+msgstr "Wasserspiegelungen (Screen-Space)"
+
+#: the options and keys
+#, machine
+msgctxt "option.ssao"
+msgid "Ambient occlusion"
+msgstr "Umgebungsverdeckung"
+
+#: the options and keys
+#, machine
+msgctxt "option.ssaoStrength"
+msgid "Ambient occlusion strength"
+msgstr "Stärke der Umgebungsverdeckung"
+
+#: the options and keys
+#, machine
+msgctxt "option.staticShadowLight"
+msgid "Light in building shadows"
+msgstr "Licht in Gebäudeschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.stunServer"
+msgid "STUN server (public address)"
+msgstr "STUN-Server (öffentliche Adresse)"
+
+#: the options and keys
+#, machine
+msgctxt "option.stunServer.hint"
+msgid "stun.l.google.com:19302 (none: off)"
+msgstr "stun.l.google.com:19302 (none: aus)"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainFresnel"
+msgid "Ground Fresnel (sky sheen)"
+msgstr "Boden-Fresnel (Himmelsglanz)"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainTessellation"
+msgid "Terrain tessellation"
+msgstr "Gelände-Tessellation"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainTessellation=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainTessellation=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainTessellation=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.terrainTessellation=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.tiltShift"
+msgid "Tilt-shift"
+msgstr "Tilt-Shift"
+
+#: the options and keys
+#, machine
+msgctxt "option.timelineChronicle"
+msgid "Timeline (F7) told as a chronicle"
+msgstr "Zeitleiste (F7) als Chronik erzählt"
+
+#: the options and keys
+#, machine
+msgctxt "option.treeGroundShadows"
+msgid "Tree ground shadows"
+msgstr "Baumschatten am Boden"
+
+#: the options and keys
+#, machine
+msgctxt "option.uiScale"
+msgid "Interface size"
+msgstr "Größe der Oberfläche"
+
+#: the options and keys
+#, machine
+msgctxt "option.uiScale=Automatic"
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaler"
+msgid "Upscaler"
+msgstr "Upscaler"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling"
+msgid "Upscaling (AMD FSR)"
+msgstr "Hochskalierung (AMD FSR)"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling=Balanced"
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling=Performance"
+msgid "Performance"
+msgstr "Leistung"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling=Quality"
+msgid "Quality"
+msgstr "Qualität"
+
+#: the options and keys
+#, machine
+msgctxt "option.upscaling=Ultra quality"
+msgid "Ultra quality"
+msgstr "Ultra-Qualität"
+
+#: the options and keys
+#, machine
+msgctxt "option.vibrance"
+msgid "Vibrance"
+msgstr "Lebendigkeit"
+
+#: the options and keys
+#, machine
+msgctxt "option.viewDistance"
+msgid "View distance"
+msgstr "Sichtweite"
+
+#: the options and keys
+#, machine
+msgctxt "option.vignette"
+msgid "Vignette"
+msgstr "Vignette"
+
+#: the options and keys
+#, machine
+msgctxt "option.vsync"
+msgid "V-sync"
+msgstr "V-Sync"
+
+#: the options and keys
+#, machine
+msgctxt "option.wallShadows"
+msgid "Wall shadows"
+msgstr "Mauerschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterFlow"
+msgid "Flowing rivers"
+msgstr "Fließende Flüsse"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality"
+msgid "Water"
+msgstr "Wasser"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Original"
+msgid "Original"
+msgstr "Original"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Very high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterQuality=Very low"
+msgid "Very low"
+msgstr "Sehr niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls"
+msgid "Waterfalls"
+msgstr "Wasserfälle"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.waterfalls=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.weatherEffects"
+msgid "Weather and season effects"
+msgstr "Wetter- und Jahreszeiteneffekte"
+
+#: the options and keys
+#, machine
+msgctxt "option.weatherEffects=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.weatherEffects=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.weatherEffects=Medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: the options and keys
+#, machine
+msgctxt "option.weatherEffects=Ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: the options and keys
+#, machine
+msgctxt "option.wetSurfaces"
+msgid "Wet surfaces in rain"
+msgstr "Nasse Flächen bei Regen"
+
+#: the options and keys
+#, machine
+msgctxt "option.wetSurfaces=High"
+msgid "High"
+msgstr "Hoch"
+
+#: the options and keys
+#, machine
+msgctxt "option.wetSurfaces=Low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: the options and keys
+#, machine
+msgctxt "option.wetSurfaces=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.wheelSpeed"
+msgid "Scroll speed (mouse wheel)"
+msgstr "Zoomtempo (Mausrad)"
+
+#: the options and keys
+#, machine
+msgctxt "option.wholeMapView"
+msgid "View distance: whole map"
+msgstr "Sichtweite: ganze Karte"
+
+#: the options and keys
+#, machine
+msgctxt "option.windGauge"
+msgid "Wind gauge (direction and strength)"
+msgstr "Windmesser (Richtung und Stärke)"
+
+#: the options and keys
+#, machine
+msgctxt "option.windTrees"
+msgid "Trees in the wind"
+msgstr "Bäume im Wind"
+
+#: the options and keys
+#, machine
+msgctxt "option.windTrees=Off"
+msgid "Off"
+msgstr "Aus"
+
+#: the options and keys
+#, machine
+msgctxt "option.windTrees=Sway"
+msgid "Sway"
+msgstr "Schwanken"
+
+#: the options and keys
+#, machine
+msgctxt "option.windTrees=Sway and leaves"
+msgid "Sway and leaves"
+msgstr "Schwanken und Blätter"
+
+#: the options and keys
+#, machine
+msgctxt "page.agent"
+msgid "Agent control"
+msgstr "Agentensteuerung"
+
+#: the options and keys
+#, machine
+msgctxt "page.ambience"
+msgid "Ambience"
+msgstr "Umgebung"
+
+#: the options and keys
+#, machine
+msgctxt "page.camera"
+msgid "Camera"
+msgstr "Kamera"
+
+#: the options and keys
+#, machine
+msgctxt "page.effects"
+msgid "Effects"
+msgstr "Effekte"
+
+#: the options and keys
+#, machine
+msgctxt "page.interface"
+msgid "Interface"
+msgstr "Oberfläche"
+
+#: the options and keys
+#, machine
+msgctxt "page.keyboard"
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#: the options and keys
+#, machine
+msgctxt "page.lighting"
+msgid "Shadows and light"
+msgstr "Schatten und Licht"
+
+#: the options and keys
+#, machine
+msgctxt "page.models"
+msgid "Models"
+msgstr "Modelle"
+
+#: the options and keys
+#, machine
+msgctxt "page.mouse"
+msgid "Mouse"
+msgstr "Maus"
+
+#: the options and keys
+#, machine
+msgctxt "page.online"
+msgid "Online"
+msgstr "Online"
+
+#: the options and keys
+#, machine
+msgctxt "page.picture"
+msgid "Picture"
+msgstr "Bild"
+
+#: the options and keys
+#, machine
+msgctxt "page.preset"
+msgid "Quality"
+msgstr "Qualität"
+
+#: the options and keys
+#, machine
+msgctxt "page.quality"
+msgid "Anti-aliasing"
+msgstr "Kantenglättung"
+
+#: the options and keys
+#, machine
+msgctxt "page.sky"
+msgid "Sky and weather"
+msgstr "Himmel und Wetter"
+
+#: the options and keys
+#, machine
+msgctxt "page.sound"
+msgid "General"
+msgstr "Allgemein"
+
+#: the options and keys
+#, machine
+msgctxt "page.system"
+msgid "System"
+msgstr "System"
+
+#: the options and keys
+#, machine
+msgctxt "page.terrain"
+msgid "Terrain and grass"
+msgstr "Gelände und Gras"
+
+#: the options and keys
+#, machine
+msgctxt "page.view"
+msgid "View and fog"
+msgstr "Sicht und Nebel"
+
+#: the options and keys
+#, machine
+msgctxt "page.water"
+msgid "Water"
+msgstr "Wasser"
+
+#: the options and keys
+#, machine
+msgctxt "pagegroup.Controls"
+msgid "Controls"
+msgstr "Steuerung"
+
+#: the options and keys
+#, machine
+msgctxt "pagegroup.Graphics"
+msgid "Graphics"
+msgstr "Grafik"
+
+#: the options and keys
+#, machine
+msgctxt "pagegroup.Sound"
+msgid "Sound"
+msgstr "Ton"
 
 #: redata/ClientUIScript.lua
 #, machine
