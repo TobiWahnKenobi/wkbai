@@ -2546,28 +2546,33 @@ std::string UnitAgeText(Client* client, uint32_t id)
 		return std::string();
 	const float age = std::max(0.0f, (float)client->timeManager.currentTime - it->second.birth);
 	const EnvironmentSettings& env = client->environmentSettings;
-	char text[64];
+	// (a save from before the history: born at the game's start, its age the game's; no
+	// "since loading", the user's wish)
 	if (client->environmentActive && env.seasons && env.seasonLengthMin > 0) {
 		const int years = (int)(age / (4.0f * env.seasonLengthMin * 60.0f));
-		snprintf(text, sizeof(text), "Age %d", 25 + years);
+		return Tr("panel.age", "Age {age}", { { "age", std::to_string(25 + years) } });
 	}
 	else if (client->environmentActive && env.dayNight && env.dayLengthMin > 0) {
 		const int days = (int)(age / (env.dayLengthMin * 60.0f));
-		if (days == 0)
-			snprintf(text, sizeof(text), "less than a day");
-		else
-			snprintf(text, sizeof(text), days == 1 ? "%d day" : "%d days", days);
+		return days == 0 ? Tr("panel.age.lessthanaday", "less than a day") : TrN("panel.age.days", "{n} day", "{n} days", (uint64_t)days);
 	}
-	else {
-		const int s = (int)age;
-		if (s >= 3600)
-			snprintf(text, sizeof(text), "Age %d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
-		else
-			snprintf(text, sizeof(text), "Age %d:%02d", s / 60, s % 60);
-	}
-	// (a save from before the history: born at the game's start, its age the game's; no
-	// "since loading", the user's wish)
-	return std::string(text);
+	char text[64];
+	const int s = (int)age;
+	if (s >= 3600)
+		snprintf(text, sizeof(text), "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
+	else
+		snprintf(text, sizeof(text), "%d:%02d", s / 60, s % 60);
+	return Tr("panel.age", "Age {age}", { { "age", std::string(text) } });
+}
+
+// "9 kills", and a unit's type on its own as the player's language calls it ("Speerkämpfer")
+static std::string KillsText(int kills) { return TrN("panel.kills", "{n} kill", "{n} kills", (uint64_t)std::max(0, kills)); }
+static std::string UnitTypeText(const std::string& type)
+{
+	std::string name = ChronicleNarrator::typeName(type, 1);
+	if (!name.empty() && name[0] >= 'a' && name[0] <= 'z')
+		name[0] -= 'a' - 'A';
+	return name;
 }
 
 void ClientInterface::drawUnitHistoryOverlay()
@@ -2683,9 +2688,9 @@ void ClientInterface::drawUnitHistoryOverlay()
 			auto it = client->unitInfo.find(obj->id);
 			const bool seen = !fogOfWarOn() || fogOfWar.isSeen(obj->position) || fogOfWar.isFriendly(client, obj);
 			if (it != client->unitInfo.end() && seen) {
-				std::string line = it->second.name.empty() ? obj->blueprint->name : ChronicleNarrator::unitName(it->second.name) + " \xC2\xB7 " + obj->blueprint->name;
+				std::string line = (it->second.name.empty() ? std::string() : ChronicleNarrator::unitName(it->second.name) + " \xC2\xB7 ") + UnitTypeText(obj->blueprint->name);
 				if (obj->kills > 0)
-					line += " \xC2\xB7 " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
+					line += " \xC2\xB7 " + KillsText(obj->kills);
 				ImGui::SetTooltip("%s", line.c_str());
 			}
 		}
@@ -6613,9 +6618,9 @@ void ClientInterface::iter()
 					if (auto it = client->unitInfo.find(m->id); it != client->unitInfo.end() && (it->second.flags & 1)) {
 						heroes += (count++ ? ", " : "") + ChronicleNarrator::unitName(it->second.name);
 					}
-			std::string text = "Formation: " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
+			std::string text = Tr("panel.formation", "Formation: {kills}", { { "kills", KillsText(obj->kills) } });
 			if (count)
-				text += std::string(count == 1 ? " \xC2\xB7 hero: " : " \xC2\xB7 heroes: ") + heroes;
+				text += " \xC2\xB7 " + TrN("panel.formation.heroes", "hero: {names}", "heroes: {names}", (uint64_t)count, { { "names", heroes } });
 			return text;
 		});
 		// several selected: the one with the most kills ("Best: Sigurd the Valiant, 64 kills"; ""
@@ -6630,8 +6635,8 @@ void ClientInterface::iter()
 			if (!best)
 				return std::string();
 			auto it = client->unitInfo.find(best->id);
-			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? ChronicleNarrator::unitName(it->second.name) : best->blueprint->name;
-			return "Best: " + name + ", " + std::to_string(best->kills) + (best->kills == 1 ? " kill" : " kills");
+			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? ChronicleNarrator::unitName(it->second.name) : UnitTypeText(best->blueprint->name);
+			return Tr("panel.best", "Best: {name}, {kills}", { { "name", name }, { "kills", KillsText(best->kills) } });
 		});
 		// part of an image: its rectangle u0,v0 - u1,v1 (0..1) drawn into x, y, width, height
 		lua.set_function("drawImagePart",

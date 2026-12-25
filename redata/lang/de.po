@@ -4210,6 +4210,26 @@ msgctxt "pagegroup.Sound"
 msgid "Sound"
 msgstr "Ton"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.age"
+msgid "Age {age}"
+msgstr "Alter: {age}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.age.days"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} Tag"
+msgstr[1] "{n} Tage"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.age.lessthanaday"
+msgid "less than a day"
+msgstr "jünger als ein Tag"
+
 #: redata/ClientUIScript.lua
 #, machine
 msgctxt "panel.asleep-inside"
@@ -4218,11 +4238,31 @@ msgid_plural "{n} peasants asleep inside"
 msgstr[0] "{n} Bauer schläft hier"
 msgstr[1] "{n} Bauern schlafen hier"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.best"
+msgid "Best: {name}, {kills}"
+msgstr "Beste Einheit: {name}, {kills}"
+
 #: redata/ClientUIScript.lua
 #, machine
 msgctxt "panel.born"
 msgid "born {name}"
 msgstr "geboren als {name}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.formation"
+msgid "Formation: {kills}"
+msgstr "Formation: {kills}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.formation.heroes"
+msgid "hero: {names}"
+msgid_plural "heroes: {names}"
+msgstr[0] "berühmt: {names}"
+msgstr[1] "berühmt: {names}"
 
 #: redata/ClientUIScript.lua
 #, machine
@@ -4233,6 +4273,7 @@ msgstr[0] "{n} Bauer über den Winter im Haus"
 msgstr[1] "{n} Bauern über den Winter im Haus"
 
 #: redata/ClientUIScript.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "panel.kills"
 msgid "{n} kill"
