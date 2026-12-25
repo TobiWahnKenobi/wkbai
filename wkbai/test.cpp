@@ -9309,7 +9309,7 @@ void Test_ChronicleStory()
 			"KILLS_CAP", "KILLS_PHRASE", "KILLS_FOES", "N_FOES", "KILLS_CLAUSE", "HEROES", "CAUSE_CLAUSE", "SETTLEMENT", "A_SETTLEMENT",
 			"OWNER", "OWNER_S", "RAZERS", "VICTIM", "KILLER", "EXTRA", "TYPES",
 			// (in the grammar's words)
-			"IT", "N", "A", "B", "REST", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF", "GIVEN", "EPITHET",
+			"IT", "N", "A", "B", "REST", "TAIL", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF", "GIVEN", "EPITHET",
 			// (in the announcements)
 			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME" };
 		std::set<std::string> forms_; // the forms some word has: "dat"
@@ -9591,6 +9591,25 @@ void Test_ChronicleStory()
 		same(told("hero"), "Sigurd Ironside hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
 		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
 		if (generals) same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
+		// a name that ends with a full stop: one at the sentence's end, not two
+		{
+			ChronicleNarrator::Context named = ctx;
+			named.playerName = [](uint32_t) { return std::string("Kang The Merciless"); };
+			int doubled = 0;
+			for (uint32_t id = 1; id <= 200 && generals; id++)
+				for (GC::Event e : events) {
+					e.id = id;
+					const std::string t = ChronicleNarrator::plain(ChronicleNarrator::narrate(e, named));
+					if (t.find("..") != std::string::npos && doubled++ == 0)
+						printf("UNITTEST   two full stops: %s\n", t.c_str());
+				}
+			check(doubled == 0, "German: one full stop after \"I.\" (" + std::to_string(doubled) + " with two)");
+		}
+		// (whose: the genitive where the name has an article)
+		if (generals) same(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"), "erschlagen von einem Tribok der heiligen Jane");
+		if (generals) same(ChronicleNarrator::causeName("slain by The Duke of the Dead's Trebuchet"), "erschlagen von einem Tribok des Herzogs der Toten");
+		same(ChronicleNarrator::causeName("slain by das Landvolk's Trebuchet"), "erschlagen von einem Tribok des Landvolks");
+		same(ChronicleNarrator::causeName("slain by der Stamm der Baresarks's Trebuchet"), "erschlagen von einem Tribok des Stammes der Baresarks");
 	}
 	Loc::SetLanguage(languageBefore);
 	// the export: its paragraphs are the chronicle's, word for word, but for the names' marks

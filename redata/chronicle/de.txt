@@ -5,10 +5,11 @@
 # Eigene Sätze, keine Übersetzung Satz für Satz. Worauf zu achten ist:
 # - Nach {DATE} steht sofort das Verb. Jede Eröffnung (date.*) ist deshalb EIN Satzglied; hat sie
 #   Einschübe oder Nebensätze, endet sie mit einem Komma.
-# - Fälle: {SIDE} wer, {SIDE:acc} wen, {SIDE:dat} wem, {SIDE:von} "vom Landvolk", "von Tobi". Ebenso {SIDES}, {UNIT},
+# - Fälle: {SIDE} wer, {SIDE:acc} wen, {SIDE:dat} wem, {SIDE:gen} wessen: "des Landvolks", "von Tobi" (nach dem
+#   Hauptwort), {SIDE:von} von wem: "vom Landvolk", "von Tobi". Ebenso {SIDES}, {UNIT},
 #   {SETTLEMENT}, {A_SETTLEMENT}, {RAZERS}. Orte mit ihrem Verhältniswort: {PLACE:bei}, {PLACE:von}.
 # - Ein Spieler steht in der Einzahl. {SIDES} sind einer oder mehrere: in siege.open daher nie als
-#   Subjekt, sondern "die {KRIEGER} {SIDES:von}".
+#   Subjekt, sondern "die {KRIEGER} {SIDES:gen}".
 # - Das Geschlecht von Spielern und benannten Kämpfern ist unbekannt: keine Fürwörter für sie,
 #   und "eine Legende" statt "ein Held".
 # - Zahlen mit ihrem Hauptwort: {LOST_HI:tote-acc} "einen Toten", "drei Gefallene".
@@ -65,20 +66,35 @@
 @PLAYER.none = das Landvolk
 @PLAYER:dat.none = dem Landvolk
 @PLAYER:von.none = vom Landvolk
+@PLAYER:gen.none = des Landvolks
 @PLAYER.general = {SELF}
 @PLAYER:acc.general = {SELF:acc}
 @PLAYER:dat.general = {SELF:dat}
 @PLAYER:von.general = von {SELF:dat}
+@PLAYER:gen.general = von {SELF:dat}
 @PLAYER.settlers = eine Siedlergruppe
 @PLAYER:dat.settlers = einer Siedlergruppe
 @PLAYER:von.settlers = von einer Siedlergruppe
+@PLAYER:gen.settlers = einer Siedlergruppe
 @PLAYER.sides = die verfeindeten Parteien
 @PLAYER:dat.sides = den verfeindeten Parteien
 @PLAYER:von.sides = von den verfeindeten Parteien
+@PLAYER:gen.sides = der verfeindeten Parteien
 @PLAYER:von.first-der = vom {REST}
 @PLAYER:von.first-das = vom {REST}
 @PLAYER:von.first-die = von der {REST}
 @PLAYER:von = von {IT}
+# (wessen: das Hauptwort eines unbekannten Namens lässt sich nicht beugen, "vom Baumeister"; {TAIL}: ab dem dritten Wort)
+@PLAYER:gen.first-der-stamm = des Stammes {TAIL}
+@PLAYER:gen.first-das-landvolk = des {REST}s
+@PLAYER:gen.first-das-bergvolk = des {REST}s
+@PLAYER:gen.first-das-bauernvolk = des {REST}s
+@PLAYER:gen.first-das-dorfvolk = des {REST}s
+@PLAYER:gen.first-das-waldvolk = des {REST}s
+@PLAYER:gen.first-der = vom {REST}
+@PLAYER:gen.first-das = vom {REST}
+@PLAYER:gen.first-die = der {REST}
+@PLAYER:gen = von {IT}
 @PLAYER.first-der = der {REST}
 @PLAYER.first-das = das {REST}
 @PLAYER.first-die = die {REST}
@@ -204,6 +220,38 @@
 @GENERAL.SAINT_JANE = die heilige Jane
 @GENERAL:acc.SAINT_JANE = die heilige Jane
 @GENERAL:dat.SAINT_JANE = der heiligen Jane
+# (mit Artikel: auch der Genitiv, "auf der Seite der heiligen Jane")
+@GENERAL:gen.SAINT_JANE = der heiligen Jane
+@PLAYER:gen.SAINT_JANE = {SELF:gen}
+@GENERAL.DUKE_OF_THE_DEAD = der Herzog der Toten
+@GENERAL:acc.DUKE_OF_THE_DEAD = den Herzog der Toten
+@GENERAL:dat.DUKE_OF_THE_DEAD = dem Herzog der Toten
+@GENERAL:gen.DUKE_OF_THE_DEAD = des Herzogs der Toten
+@PLAYER:gen.DUKE_OF_THE_DEAD = {SELF:gen}
+@PLAYER:von.DUKE_OF_THE_DEAD = vom {REST}
+@GENERAL.GAWAIN_THE_SKINNER = der Liktor Gawain
+@GENERAL:acc.GAWAIN_THE_SKINNER = den Liktor Gawain
+@GENERAL:dat.GAWAIN_THE_SKINNER = dem Liktor Gawain
+@GENERAL:gen.GAWAIN_THE_SKINNER = des Liktors Gawain
+@PLAYER:gen.GAWAIN_THE_SKINNER = {SELF:gen}
+@PLAYER:von.GAWAIN_THE_SKINNER = vom {REST}
+@GENERAL.MARTISS_THE_PITILESS = der Hexenjägergeneral
+@GENERAL:acc.MARTISS_THE_PITILESS = den Hexenjägergeneral
+@GENERAL:dat.MARTISS_THE_PITILESS = dem Hexenjägergeneral
+@GENERAL:gen.MARTISS_THE_PITILESS = des Hexenjägergenerals
+@PLAYER:gen.MARTISS_THE_PITILESS = {SELF:gen}
+@PLAYER:von.MARTISS_THE_PITILESS = vom {REST}
+@GENERAL.THE_COUNTESS_WENDLYNA = die Gräfin Wendlyna
+@GENERAL:acc.THE_COUNTESS_WENDLYNA = die Gräfin Wendlyna
+@GENERAL:dat.THE_COUNTESS_WENDLYNA = der Gräfin Wendlyna
+@GENERAL:gen.THE_COUNTESS_WENDLYNA = der Gräfin Wendlyna
+@PLAYER:gen.THE_COUNTESS_WENDLYNA = {SELF:gen}
+@GENERAL.THE_SPYMASTER = der Meisterspion
+@GENERAL:acc.THE_SPYMASTER = den Meisterspion
+@GENERAL:dat.THE_SPYMASTER = dem Meisterspion
+@GENERAL:gen.THE_SPYMASTER = des Meisterspions
+@PLAYER:gen.THE_SPYMASTER = {SELF:gen}
+@PLAYER:von.THE_SPYMASTER = vom {REST}
 
 @UNIT.late = {IT} (inzwischen gefallen)
 @UNIT:acc.late = {IT:acc} (inzwischen gefallen)
@@ -224,10 +272,10 @@
 @UNIT:dat.unnamed-n = einem {IT:dat}
 @UNIT.unnamed = eine Einheit „{IT}“
 @UNIT:dat.unnamed = einer Einheit „{IT}“
-@RAZER = {UNIT} im Dienst {SIDE:von}
-@RAZER:acc = {UNIT:acc} im Dienst {SIDE:von}
-@RAZER:dat = {UNIT:dat} im Dienst {SIDE:von}
-@KILLER:dat.owned = {UNIT:dat} {SIDE:von}
+@RAZER = {UNIT} im Dienst {SIDE:gen}
+@RAZER:acc = {UNIT:acc} im Dienst {SIDE:gen}
+@RAZER:dat = {UNIT:dat} im Dienst {SIDE:gen}
+@KILLER:dat.owned = {UNIT:dat} {SIDE:gen}
 @KILLER:dat.type = {UNIT:dat}
 
 # die Beinamen der Helden (redata/names); f-: einer Frau. Die französischen bleiben französisch
@@ -553,7 +601,7 @@
 @FOES = Gegner | Feinde | Widersacher
 @CAUSE_CLAUSE = , {IT}
 @TYPE_CLAUSE = , {IT}
-@LOSS = {N:einer} auf der Seite {SIDE:von}
+@LOSS = {N:einer} auf der Seite {SIDE:gen}
 
 # Die Meldungen auf dem Bildschirm und im Ereignisprotokoll. Was gebaut oder verloren wurde, steht
 # nach dem Doppelpunkt: so braucht kein Gebäude sein Geschlecht.
@@ -1251,55 +1299,55 @@ eines {WEATHER_ADJ} Tages, {WAR_STAGE},
 @BATTLE_ACC = eine Schlacht
 
 [battle.open]
-{DATE} trafen die {HEERE} {SIDES:von} {PLACE:bei} in {BATTLE_DAT} aufeinander.
+{DATE} trafen die {HEERE} {SIDES:gen} {PLACE:bei} in {BATTLE_DAT} aufeinander.
 {DATE} kreuzten {SIDES} {PLACE:bei} die Klingen.
-{DATE} erklang {PLACE:bei} der Stahl, als die {KRIEGER} {SIDES:von} aufeinanderstießen.
+{DATE} erklang {PLACE:bei} der Stahl, als die {KRIEGER} {SIDES:gen} aufeinanderstießen.
 {DATE} kam es {PLACE:bei} zu {BATTLE_DAT} zwischen {SIDES:dat}.
 {DATE} lieferten sich {SIDES} {PLACE:bei} {BATTLE_ACC}.
 {DATE} brach {PLACE:bei} der Krieg los; {SIDES} gerieten dort aneinander.
-{DATE} standen sich {PLACE:bei} die {KRIEGER} {SIDES:von} in {BATTLE_DAT} gegenüber.
+{DATE} standen sich {PLACE:bei} die {KRIEGER} {SIDES:gen} in {BATTLE_DAT} gegenüber.
 {DATE} floss {PLACE:bei} Blut, denn {SIDES} gingen aufeinander los.
 {DATE} suchten {SIDES} {PLACE:bei} die Entscheidung mit dem Schwert.
-{DATE} bebte {PLACE:bei} die Erde unter den {HEEREN} {SIDES:von}.
+{DATE} bebte {PLACE:bei} die Erde unter den {HEEREN} {SIDES:gen}.
 {DATE} wurde das Feld {PLACE:bei} zum Schlachtfeld für {SIDES:acc}.
 {DATE} trugen {SIDES} {PLACE:bei} ihren Streit mit den Waffen aus.
 
 [battle.open.one]
 {DATE} kämpfte {SIDES} {PLACE:bei}.
-{DATE} zogen die {HEERE} {SIDES:von} {PLACE:bei} in den Kampf.
+{DATE} zogen die {HEERE} {SIDES:gen} {PLACE:bei} in den Kampf.
 {DATE} wurde {SIDES} {PLACE:bei} in {BATTLE_ACC} verwickelt.
-{DATE} zogen die {KRIEGER} {SIDES:von} {PLACE:bei} ihre Klingen.
+{DATE} zogen die {KRIEGER} {SIDES:gen} {PLACE:bei} ihre Klingen.
 {DATE} wurde {PLACE:bei} gekämpft, und {SIDES} war mittendrin.
-{DATE} hallte {PLACE:bei} der Kampflärm der {KRIEGER} {SIDES:von} über das Land.
+{DATE} hallte {PLACE:bei} der Kampflärm der {KRIEGER} {SIDES:gen} über das Land.
 {DATE} stieß {SIDES} {PLACE:bei} auf Widerstand.
-{DATE} schlugen sich die {HEERE} {SIDES:von} {PLACE:bei} tapfer.
-{DATE} gerieten die {KRIEGER} {SIDES:von} {PLACE:bei} in {BATTLE_ACC}.
+{DATE} schlugen sich die {HEERE} {SIDES:gen} {PLACE:bei} tapfer.
+{DATE} gerieten die {KRIEGER} {SIDES:gen} {PLACE:bei} in {BATTLE_ACC}.
 {DATE} griff {SIDES} {PLACE:bei} zu den Waffen.
 
 [siege.open]
-{DATE} wurden die {MAUERN} {PLACE:von} bestürmt, und zu ihren Füßen kämpften die {KRIEGER} {SIDES:von}.
-{DATE} begann {PLACE:bei} eine Belagerung, und die {KRIEGER} {SIDES:von} rangen um die {MAUERN}.
-{DATE} kam der Krieg an die {MAUERN} {PLACE:von}, und die {HEERE} {SIDES:von} standen dort im Kampf.
-{DATE} tobte rings um die {MAUERN} {PLACE:von} der Kampf der {KRIEGER} {SIDES:von}.
-{DATE} hallten die {MAUERN} {PLACE:von} vom Kampf der {KRIEGER} {SIDES:von} wider.
-{DATE} wurde {PLACE:bei} belagert und gestürmt; die {HEERE} {SIDES:von} wichen keinen Schritt.
-{DATE} stürmten und hielten die {KRIEGER} {SIDES:von} abwechselnd die {MAUERN} {PLACE:von}.
+{DATE} wurden die {MAUERN} {PLACE:von} bestürmt, und zu ihren Füßen kämpften die {KRIEGER} {SIDES:gen}.
+{DATE} begann {PLACE:bei} eine Belagerung, und die {KRIEGER} {SIDES:gen} rangen um die {MAUERN}.
+{DATE} kam der Krieg an die {MAUERN} {PLACE:von}, und die {HEERE} {SIDES:gen} standen dort im Kampf.
+{DATE} tobte rings um die {MAUERN} {PLACE:von} der Kampf der {KRIEGER} {SIDES:gen}.
+{DATE} hallten die {MAUERN} {PLACE:von} vom Kampf der {KRIEGER} {SIDES:gen} wider.
+{DATE} wurde {PLACE:bei} belagert und gestürmt; die {HEERE} {SIDES:gen} wichen keinen Schritt.
+{DATE} stürmten und hielten die {KRIEGER} {SIDES:gen} abwechselnd die {MAUERN} {PLACE:von}.
 {DATE} wurden die Häuser {PLACE:von} zum Schlachtfeld für {SIDES:acc}.
-{DATE} legte sich ein Belagerungsring um die {MAUERN} {PLACE:von}, und die {HEERE} {SIDES:von} kämpften um jeden Stein.
-{DATE} wurden die {MAUERN} {PLACE:von} auf die Probe gestellt, als dort die {KRIEGER} {SIDES:von} kämpften.
-{DATE} hielt {PLACE:bei} alles den Atem an, während die {KRIEGER} {SIDES:von} zwischen den Häusern kämpften.
+{DATE} legte sich ein Belagerungsring um die {MAUERN} {PLACE:von}, und die {HEERE} {SIDES:gen} kämpften um jeden Stein.
+{DATE} wurden die {MAUERN} {PLACE:von} auf die Probe gestellt, als dort die {KRIEGER} {SIDES:gen} kämpften.
+{DATE} hielt {PLACE:bei} alles den Atem an, während die {KRIEGER} {SIDES:gen} zwischen den Häusern kämpften.
 
 [raid.open]
-{DATE} fielen {RAEUBER} {PLACE:bei} über die Felder und {LEUTE} {VICTIM:von} her.
-{DATE} kam es {PLACE:bei} zu einem Überfall, und die {LEUTE} {VICTIM:von} bezahlten dafür.
-{DATE} überfielen {RAEUBER} {PLACE:bei} die {LEUTE} {VICTIM:von}.
-{DATE} wurden {PLACE:bei} die Felder {VICTIM:von} von {RAEUBERN} heimgesucht.
-{DATE} brachen {RAEUBER} {PLACE:bei} hervor, und die {LEUTE} {VICTIM:von} flohen vor ihnen.
-{DATE} kam {PLACE:bei} der Schrecken über die {LEUTE} {VICTIM:von}, denn {RAEUBER} schlugen zu.
-{DATE} wurden {PLACE:bei} die {LEUTE} {VICTIM:von} von {RAEUBERN} überrascht.
-{DATE} brannte es {PLACE:bei}, als {RAEUBER} die Güter {VICTIM:von} plünderten.
+{DATE} fielen {RAEUBER} {PLACE:bei} über die Felder und {LEUTE} {VICTIM:gen} her.
+{DATE} kam es {PLACE:bei} zu einem Überfall, und die {LEUTE} {VICTIM:gen} bezahlten dafür.
+{DATE} überfielen {RAEUBER} {PLACE:bei} die {LEUTE} {VICTIM:gen}.
+{DATE} wurden {PLACE:bei} die Felder {VICTIM:gen} von {RAEUBERN} heimgesucht.
+{DATE} brachen {RAEUBER} {PLACE:bei} hervor, und die {LEUTE} {VICTIM:gen} flohen vor ihnen.
+{DATE} kam {PLACE:bei} der Schrecken über die {LEUTE} {VICTIM:gen}, denn {RAEUBER} schlugen zu.
+{DATE} wurden {PLACE:bei} die {LEUTE} {VICTIM:gen} von {RAEUBERN} überrascht.
+{DATE} brannte es {PLACE:bei}, als {RAEUBER} die Güter {VICTIM:gen} plünderten.
 {DATE} erlitt {VICTIM} {PLACE:bei} einen Überfall.
-{DATE} kamen {RAEUBER}, um {PLACE:bei} die {LEUTE} {VICTIM:von} auszuplündern.
+{DATE} kamen {RAEUBER}, um {PLACE:bei} die {LEUTE} {VICTIM:gen} auszuplündern.
 
 [raid.open.plain]
 {DATE} schlugen {RAEUBER} {PLACE:bei} zu.
@@ -1364,13 +1412,13 @@ Der {KAMPF} verschlang auf dem Höhepunkt {COUNT} {KRIEGER}.
 Es war der größte {KAMPF} jener Zeit: {COUNT} {KRIEGER}.
 
 [strength]
-{MORE} kam mit Übermacht, {MORE_N} gegen {FEWER_N:acc} auf der Seite {FEWER:von}.
+{MORE} kam mit Übermacht, {MORE_N} gegen {FEWER_N:acc} auf der Seite {FEWER:gen}.
 {MORE} brachte {MORE_N:mann-acc} ins Feld, {FEWER} nur {FEWER_N:acc}.
 {FEWER} war in der Unterzahl, {FEWER_N} gegen {MORE_N}.
 {MORE} hatte die Zahlen auf der eigenen Seite: {MORE_N} zu {FEWER_N}.
-{FEWER} stand mit {FEWER_N:mann-dat} gegen {MORE_N} {MORE:von}.
+{FEWER} stand mit {FEWER_N:mann-dat} gegen {MORE_N} {MORE:gen}.
 Die Aussichten sprachen für {MORE:acc}, mit {MORE_N} gegen {FEWER_N:acc}.
-Gegen {MORE_N:mann-acc} {MORE:von} hatte {FEWER} nur {FEWER_N:acc}.
+Gegen {MORE_N:mann-acc} {MORE:gen} hatte {FEWER} nur {FEWER_N:acc}.
 {FEWER} war weit unterlegen: {FEWER_N} zu {MORE_N}.
 {MORE} rückte mit {MORE_N:mann-dat} an; {FEWER} hatte {FEWER_N:acc}.
 {MORE} war weit in der Überzahl gegenüber {FEWER:dat}: {MORE_N} gegen {FEWER_N:acc}.
@@ -1576,7 +1624,7 @@ Es war ein {SIEG_ART} Sieg für {WINNER:acc}: {LOST_HI:tote-nom} bei {LOSER:dat}
 [outcome.win.noloss]
 {WINNER} {SIEGTE}, ganz ohne Verluste; {LOSER} ließ {LOST_HI:tote-acc} zurück{TYPE_CLAUSE}.
 {WINNER} verlor niemanden, {LOSER} dagegen {LOST_HI:mann-acc}{TYPE_CLAUSE}.
-Aus den Reihen {WINNER:von} fiel niemand; {LOSER} verlor {LOST_HI:mann-acc}{TYPE_CLAUSE}.
+Aus den Reihen {WINNER:gen} fiel niemand; {LOSER} verlor {LOST_HI:mann-acc}{TYPE_CLAUSE}.
 Es war ein vollkommener Sieg für {WINNER:acc}: {LOST_HI:tote-nom} bei {LOSER:dat}{TYPE_CLAUSE}, auf der eigenen Seite niemand.
 {LOSER} verlor {LOST_HI:mann-acc}{TYPE_CLAUSE}, {WINNER} niemanden.
 {WINNER} {SIEGTE} und hatte niemanden zu begraben; {LOSER} begrub {LOST_HI:tote-acc}{TYPE_CLAUSE}.
@@ -1616,36 +1664,36 @@ Es kostete {SIDE:acc} {LOST_HI:leben-acc}.
 {SIDE} hatte am Ende {LOST_HI:mann-acc} weniger{TYPE_CLAUSE}.
 {SIDE} begrub danach {LOST_HI:tote-acc}.
 {SIDE} bezahlte mit {LOST_HI:tote-dat}{TYPE_CLAUSE}.
-Die Verluste {SIDE:von}: {LOST_HI:tote-nom}{TYPE_CLAUSE}.
-Auf der Seite {SIDE:von} gab es {LOST_HI:tote-acc}{TYPE_CLAUSE}.
+Die Verluste {SIDE:gen}: {LOST_HI:tote-nom}{TYPE_CLAUSE}.
+Auf der Seite {SIDE:gen} gab es {LOST_HI:tote-acc}{TYPE_CLAUSE}.
 {SIDE} betrauerte {LOST_HI:tote-acc} aus den eigenen Reihen.
 {SIDE} hatte {LOST_HI:tote-acc} zu beklagen{TYPE_CLAUSE}.
 
 # ---- die Taten ({KILLS} mindestens zwei)
 
 [top]
-In den Reihen {SIDE:von} kämpfte niemand härter als {UNIT}: {KILLS} {GEGNER} fielen.
-{UNIT} {ERSCHLUG} dort {KILLS} {GEGNER}, mehr als sonst jemand auf der Seite {SIDE:von}.
+In den Reihen {SIDE:gen} kämpfte niemand härter als {UNIT}: {KILLS} {GEGNER} fielen.
+{UNIT} {ERSCHLUG} dort {KILLS} {GEGNER}, mehr als sonst jemand auf der Seite {SIDE:gen}.
 Allen voran kämpfte für {SIDE:acc} {UNIT}, mit {KILLS} besiegten {GEGNERN}.
 {UNIT} {ERSCHLUG} für {SIDE:acc} {KILLS} {GEGNER}, die meisten von allen.
-In den Reihen {SIDE:von} leistete niemand mehr als {UNIT}, mit {KILLS} besiegten {GEGNERN}.
-Die tödlichste Klinge {SIDE:von} führte an jenem Tag {UNIT}: {KILLS} {GEGNER} fielen.
-{UNIT} ragte unter den {KRIEGERN} {SIDE:von} heraus, mit {KILLS} besiegten {GEGNERN}.
-{KILLS_CAP} {GEGNER} fielen {UNIT:dat} aus den Reihen {SIDE:von} zum Opfer, mehr als sonst jemandem.
+In den Reihen {SIDE:gen} leistete niemand mehr als {UNIT}, mit {KILLS} besiegten {GEGNERN}.
+Die tödlichste Klinge {SIDE:gen} führte an jenem Tag {UNIT}: {KILLS} {GEGNER} fielen.
+{UNIT} ragte unter den {KRIEGERN} {SIDE:gen} heraus, mit {KILLS} besiegten {GEGNERN}.
+{KILLS_CAP} {GEGNER} fielen {UNIT:dat} aus den Reihen {SIDE:gen} zum Opfer, mehr als sonst jemandem.
 Für {SIDE:acc} richtete {UNIT} das größte Blutbad an, mit {KILLS} besiegten {GEGNERN}.
-{UNIT} war auf der Seite {SIDE:von} der Schrecken des Feldes: {KILLS} {GEGNER} fielen.
+{UNIT} war auf der Seite {SIDE:gen} der Schrecken des Feldes: {KILLS} {GEGNER} fielen.
 
 [top.one]
-In den Reihen {SIDE:von} streckte nur {UNIT} einen Feind nieder.
+In den Reihen {SIDE:gen} streckte nur {UNIT} einen Feind nieder.
 {UNIT} {ERSCHLUG} einen Feind für {SIDE:acc}, den einzigen, der fiel.
 {SIDE} konnte sich nur eines einzigen besiegten Feindes rühmen, dank {UNIT:dat}.
 Nur {UNIT} vergoss Blut für {SIDE:acc} und {ERSCHLUG} einen Feind.
 {UNIT} nahm das einzige Leben, das an jenem Tag an {SIDE:acc} ging.
 Für {SIDE:acc} {ERSCHLUG} {UNIT} einen einzigen Feind, und das war alles.
 Den einzigen Feind, der gegen {SIDE:acc} fiel, {ERSCHLUG} {UNIT}.
-{UNIT} allein {ERSCHLUG} in den Reihen {SIDE:von} einen Feind.
+{UNIT} allein {ERSCHLUG} in den Reihen {SIDE:gen} einen Feind.
 Ein Feind fiel für {SIDE:acc}, bezwungen von {UNIT:dat}.
-{UNIT} {ERSCHLUG} einen Feind, mehr gelang auf der Seite {SIDE:von} niemandem.
+{UNIT} {ERSCHLUG} einen Feind, mehr gelang auf der Seite {SIDE:gen} niemandem.
 
 [hero.one]
 Auch {UNIT} kämpfte dort, {BERUEHMT} im ganzen Land.
@@ -1689,49 +1737,49 @@ Dort {STARB} {UNIT}, eine {LEGENDE} {KILLS_PHRASE}{CAUSE_CLAUSE}.
 Unter den {TOTEN} war {UNIT}, eine {LEGENDE} {KILLS_PHRASE}{CAUSE_CLAUSE}.
 {UNIT} kehrte von dort nicht zurück{CAUSE_CLAUSE}.
 Auch {UNIT} {STARB} an jenem Tag{CAUSE_CLAUSE}.
-Hier {STARB} {UNIT}, eine {LEGENDE} auf der Seite {SIDE:von}{CAUSE_CLAUSE}.
+Hier {STARB} {UNIT}, eine {LEGENDE} auf der Seite {SIDE:gen}{CAUSE_CLAUSE}.
 {SIDE} verlor dort {UNIT:acc}, eine {LEGENDE} {KILLS_PHRASE}{CAUSE_CLAUSE}.
 {UNIT}, eine {LEGENDE} {KILLS_PHRASE}, {FIEL} in diesem {KAMPF}{CAUSE_CLAUSE}.
-Der {KAMPF} forderte das Leben von {UNIT:dat}, einer {LEGENDE} auf der Seite {SIDE:von}{CAUSE_CLAUSE}.
+Der {KAMPF} forderte das Leben von {UNIT:dat}, einer {LEGENDE} auf der Seite {SIDE:gen}{CAUSE_CLAUSE}.
 {UNIT} verließ das Feld nicht lebend{CAUSE_CLAUSE}.
 
 # ---- Siedlungen
 
 [founded]
 {DATE} {ERRICHTETE} {SIDE} {PLACE:bei} {A_SETTLEMENT:acc}.
-{DATE} {ERRICHTETEN} {SIEDLER} {SIDE:von} {PLACE:bei} {A_SETTLEMENT:acc}.
-{DATE} entstand {PLACE:bei} {A_SETTLEMENT} {SIDE:von}.
-{DATE} sah man {PLACE:bei} {SIEDLER} {SIDE:von} {A_SETTLEMENT:acc} errichten.
+{DATE} {ERRICHTETEN} {SIEDLER} {SIDE:gen} {PLACE:bei} {A_SETTLEMENT:acc}.
+{DATE} entstand {PLACE:bei} {A_SETTLEMENT} {SIDE:gen}.
+{DATE} sah man {PLACE:bei} {SIEDLER} {SIDE:gen} {A_SETTLEMENT:acc} errichten.
 {DATE} nahm {SIDE} das Land {PLACE:bei} in Besitz und {ERRICHTETE} dort {A_SETTLEMENT:acc}.
-{DATE} ließen sich {SIEDLER} {SIDE:von} {PLACE:bei} nieder und {ERRICHTETEN} {A_SETTLEMENT:acc}.
+{DATE} ließen sich {SIEDLER} {SIDE:gen} {PLACE:bei} nieder und {ERRICHTETEN} {A_SETTLEMENT:acc}.
 {DATE} wurde {PLACE:bei} {SIDE:von} {A_SETTLEMENT} {ERRICHTET}.
-{DATE} wurden {PLACE:bei} die ersten Steine für {A_SETTLEMENT:acc} {SIDE:von} gelegt.
+{DATE} wurden {PLACE:bei} die ersten Steine für {A_SETTLEMENT:acc} {SIDE:gen} gelegt.
 {DATE} schlug {SIDE} {PLACE:bei} Wurzeln, mit {A_SETTLEMENT:dat}.
-{DATE} wurde {PLACE:bei} von {SIEDLERN} im Dienst {SIDE:von} {A_SETTLEMENT} {ERRICHTET}.
+{DATE} wurde {PLACE:bei} von {SIEDLERN} im Dienst {SIDE:gen} {A_SETTLEMENT} {ERRICHTET}.
 
 [destroyed]
-{DATE} wurde {SETTLEMENT} {OWNER:von} {PLACE:bei} {ZERSTOERT}.
-{DATE} fiel {SETTLEMENT} {OWNER:von} {PLACE:bei} an den Feind.
-{DATE} ging {PLACE:bei} {SETTLEMENT} {OWNER:von} verloren und wurde {ZERSTOERT}.
+{DATE} wurde {SETTLEMENT} {OWNER:gen} {PLACE:bei} {ZERSTOERT}.
+{DATE} fiel {SETTLEMENT} {OWNER:gen} {PLACE:bei} an den Feind.
+{DATE} ging {PLACE:bei} {SETTLEMENT} {OWNER:gen} verloren und wurde {ZERSTOERT}.
 {DATE} verlor {OWNER} {SETTLEMENT:acc} {PLACE:bei}.
-{DATE} stieg {PLACE:bei} Rauch auf; {SETTLEMENT} {OWNER:von} wurde {ZERSTOERT}.
-{DATE} war es {PLACE:bei} mit {SETTLEMENT:dat} {OWNER:von} vorbei.
-{DATE} wurde {PLACE:bei} {SETTLEMENT} {ZERSTOERT}, zum Kummer {OWNER:von}.
-{DATE} brannte es {PLACE:bei}, und {SETTLEMENT} {OWNER:von} ging in Flammen auf.
-{DATE} endete die Herrschaft {OWNER:von} {PLACE:bei}; {SETTLEMENT} wurde {ZERSTOERT}.
-{DATE} blieben {PLACE:bei} {SETTLEMENT:von} {OWNER:von} nur Trümmer.
+{DATE} stieg {PLACE:bei} Rauch auf; {SETTLEMENT} {OWNER:gen} wurde {ZERSTOERT}.
+{DATE} war es {PLACE:bei} mit {SETTLEMENT:dat} {OWNER:gen} vorbei.
+{DATE} wurde {PLACE:bei} {SETTLEMENT} {ZERSTOERT}, zum Kummer {OWNER:gen}.
+{DATE} brannte es {PLACE:bei}, und {SETTLEMENT} {OWNER:gen} ging in Flammen auf.
+{DATE} endete die Herrschaft {OWNER:gen} {PLACE:bei}; {SETTLEMENT} wurde {ZERSTOERT}.
+{DATE} blieben {PLACE:bei} {SETTLEMENT:von} {OWNER:gen} nur Trümmer.
 
 [destroyed.by]
-{DATE} wurde {SETTLEMENT} {OWNER:von} {PLACE:bei} durch {RAZERS:acc} {ZERSTOERT}.
-{DATE} fiel {SETTLEMENT} {OWNER:von} {PLACE:bei} durch {RAZERS:acc}.
+{DATE} wurde {SETTLEMENT} {OWNER:gen} {PLACE:bei} durch {RAZERS:acc} {ZERSTOERT}.
+{DATE} fiel {SETTLEMENT} {OWNER:gen} {PLACE:bei} durch {RAZERS:acc}.
 {DATE} verlor {OWNER} {SETTLEMENT:acc} {PLACE:bei} durch {RAZERS:acc}.
-{DATE} stieg {PLACE:bei} Rauch auf; {SETTLEMENT} {OWNER:von} wurde durch {RAZERS:acc} {ZERSTOERT}.
-{DATE} wurde {PLACE:bei} {SETTLEMENT} {OWNER:von} {ZERSTOERT}; die Tat ging auf {RAZERS:acc} zurück.
-{DATE} wurde {PLACE:bei} {SETTLEMENT} durch {RAZERS:acc} {ZERSTOERT}, zum Kummer {OWNER:von}.
-{DATE} endete die Herrschaft {OWNER:von} {PLACE:bei}; {SETTLEMENT} wurde durch {RAZERS:acc} {ZERSTOERT}.
-{DATE} brannte es {PLACE:bei}, und {SETTLEMENT} {OWNER:von} wurde durch {RAZERS:acc} {ZERSTOERT}.
-{DATE} war {SETTLEMENT} {OWNER:von} {PLACE:bei} verloren, {ZERSTOERT} durch {RAZERS:acc}.
-{DATE} blieben {PLACE:bei} {SETTLEMENT:von} {OWNER:von} nur Trümmer, {ZERSTOERT} durch {RAZERS:acc}.
+{DATE} stieg {PLACE:bei} Rauch auf; {SETTLEMENT} {OWNER:gen} wurde durch {RAZERS:acc} {ZERSTOERT}.
+{DATE} wurde {PLACE:bei} {SETTLEMENT} {OWNER:gen} {ZERSTOERT}; die Tat ging auf {RAZERS:acc} zurück.
+{DATE} wurde {PLACE:bei} {SETTLEMENT} durch {RAZERS:acc} {ZERSTOERT}, zum Kummer {OWNER:gen}.
+{DATE} endete die Herrschaft {OWNER:gen} {PLACE:bei}; {SETTLEMENT} wurde durch {RAZERS:acc} {ZERSTOERT}.
+{DATE} brannte es {PLACE:bei}, und {SETTLEMENT} {OWNER:gen} wurde durch {RAZERS:acc} {ZERSTOERT}.
+{DATE} war {SETTLEMENT} {OWNER:gen} {PLACE:bei} verloren, {ZERSTOERT} durch {RAZERS:acc}.
+{DATE} blieben {PLACE:bei} {SETTLEMENT:von} {OWNER:gen} nur Trümmer, {ZERSTOERT} durch {RAZERS:acc}.
 
 [destroyed.fight]
 Kampflos ging das nicht vonstatten.
@@ -1748,14 +1796,14 @@ Dem Ende ging ein {HARTER} {KAMPF} voraus.
 # ---- ein Tod fern jeder Schlacht
 
 [fallen.away]
-{DATE} fand {PLACE:bei}, fern jeder Schlacht, der Tod {UNIT:acc}, eine {LEGENDE} auf der Seite {SIDE:von}{CAUSE_CLAUSE}.
+{DATE} fand {PLACE:bei}, fern jeder Schlacht, der Tod {UNIT:acc}, eine {LEGENDE} auf der Seite {SIDE:gen}{CAUSE_CLAUSE}.
 {DATE} verlor {SIDE} {PLACE:bei} {UNIT:acc}, eine {LEGENDE} {KILLS_PHRASE}{CAUSE_CLAUSE}.
 {DATE} {KUNDE}, {UNIT} sei {PLACE:bei} {GEFALLEN}{CAUSE_CLAUSE}.
-{DATE} {STARB} {PLACE:bei} {UNIT}, eine {LEGENDE} auf der Seite {SIDE:von}{CAUSE_CLAUSE}.
+{DATE} {STARB} {PLACE:bei} {UNIT}, eine {LEGENDE} auf der Seite {SIDE:gen}{CAUSE_CLAUSE}.
 {DATE} {STARB} {UNIT} {PLACE:bei}, {BERUEHMT} im ganzen Land{CAUSE_CLAUSE}.
 {DATE} musste {SIDE} {PLACE:bei} Abschied nehmen von {UNIT:dat}, {BERUEHMT} im ganzen Land{CAUSE_CLAUSE}.
-{DATE} {STARB} {UNIT} {PLACE:bei}, allein und fern von den {HEEREN} {SIDE:von}{CAUSE_CLAUSE}.
-{DATE} trauerte man {PLACE:bei} um {UNIT:acc}, eine {LEGENDE} auf der Seite {SIDE:von}{CAUSE_CLAUSE}.
+{DATE} {STARB} {UNIT} {PLACE:bei}, allein und fern von den {HEEREN} {SIDE:gen}{CAUSE_CLAUSE}.
+{DATE} trauerte man {PLACE:bei} um {UNIT:acc}, eine {LEGENDE} auf der Seite {SIDE:gen}{CAUSE_CLAUSE}.
 {DATE} endete {PLACE:bei} das Leben von {UNIT:dat}, einer {LEGENDE} {KILLS_PHRASE}{CAUSE_CLAUSE}.
 {DATE} endete {PLACE:bei} das Leben von {UNIT:dat}{CAUSE_CLAUSE}.
 
@@ -1769,7 +1817,7 @@ Dem Ende ging ein {HARTER} {KAMPF} voraus.
 Man schreibt {UNIT:dat} {N_FOES} zu.
 {UNIT} hatte zuvor {N_FOES} ins Dunkel geschickt.
 Noch lange danach sprach man von {UNIT:dat}.
-Der Name von {UNIT:dat} lebte in den Reihen {SIDE:von} fort.
+Der Name von {UNIT:dat} lebte in den Reihen {SIDE:gen} fort.
 
 [fallen.unknown]
 {DATE} {STARB} {PLACE:bei} eine {LEGENDE}.
