@@ -106,6 +106,9 @@ struct MatchmakingService {
 	virtual std::string stateText() const { return std::string(); } // why it is off or failed
 	// Anonymous / device sign-in; the manager calls it once at start
 	virtual void signIn() {}
+	// Someone looks for games or offers one and the service isn't ready: a failed sign-in is tried
+	// again (now and then)
+	virtual void signInWanted() {}
 	virtual void tick() {}
 	// hosting or joining a game: the manager doesn't replace it for new settings until it's done
 	virtual bool inUse() const { return false; }

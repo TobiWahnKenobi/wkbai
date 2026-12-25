@@ -119,7 +119,7 @@ class NetMapsTest(unittest.TestCase):
         port = tm.free_port()
         log_path = Path(self.tmp) / 'nakama.txt'
         with open(log_path, 'w', encoding='utf-8') as log:
-            mock = subprocess.Popen([sys.executable, '-I', str(tm.REPO / 'tests' / 'nakama_mock.py'), str(port)], stdout=log, stderr=subprocess.STDOUT)
+            mock = subprocess.Popen([sys.executable, '-I', str(tm.REPO / 'tests' / 'nakama_mock.py'), str(port), '--slow'], stdout=log, stderr=subprocess.STDOUT)
         try:
             time.sleep(1)
             guest_user = Path(self.tmp) / 'GuestUser'
@@ -129,7 +129,10 @@ class NetMapsTest(unittest.TestCase):
         finally:
             mock.kill()
             mock.wait()
-        self.assertNotIn('message too large', log_path.read_text(encoding='utf-8', errors='replace'))
+        served = log_path.read_text(encoding='utf-8', errors='replace')
+        self.assertNotIn('message too large', served)
+        # (a slow line: no more on its way than Nakama keeps waiting for a player)
+        self.assertNotIn('outgoing queue full', served)
 
     def test_differs(self):
         guest_user = self.user_with_map('GuestUser')
