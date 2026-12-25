@@ -1523,7 +1523,7 @@ void MovementController::runPathSearches()
 	std::map<uint32_t, std::vector<int32_t>> threatFor; // player id -> its enemies' threat
 	std::vector<std::vector<int32_t>> combined;         // a unit's intensity maps and threat added
 	combined.reserve(todo.size());
-	static const bool threatAvoidance = g_settings.value<bool>("threatAvoidance", false);
+	const bool threatAvoidance = server->threatAvoidance;
 	for (PathRequest* rp : todo) {
 		ServerGameObject* obj = rp->object.get();
 		if (!obj)

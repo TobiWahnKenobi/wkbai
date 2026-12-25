@@ -36,7 +36,8 @@ void Command::parse(GSFileParser &gsf, GameSet &gs) {
 		else if (strtag == "CURSOR_AVAILABLE") {
 			GSCondition* cond = gs.conditions.readPtr(gsf);
 			WndCursor* cursor = WndCreateCursor(gsf.nextString(true).c_str());
-			cursorAvailable.push_back({ cond, cursor });
+			if (cond)
+				cursorAvailable.push_back({ cond, cursor });
 		}
 		else if (strtag == "BUTTON_ENABLED")
 			buttonEnabled = gsf.nextString(true);
@@ -51,11 +52,11 @@ void Command::parse(GSFileParser &gsf, GameSet &gs) {
 		else if (strtag == "BUTTON_IMPOSSIBLE")
 			buttonImpossible = gsf.nextString(true);
 		else if (strtag == "CONDITION_IMPOSSIBLE")
-			conditionsImpossible.push_back(gs.conditions.readPtr(gsf));
+			{ if (GSCondition* cond = gs.conditions.readPtr(gsf)) conditionsImpossible.push_back(cond); }
 		else if (strtag == "CONDITION_WAIT")
-			conditionsWait.push_back(gs.conditions.readPtr(gsf));
+			{ if (GSCondition* cond = gs.conditions.readPtr(gsf)) conditionsWait.push_back(cond); }
 		else if (strtag == "CONDITION_WARNING")
-			conditionsWarning.push_back(gs.conditions.readPtr(gsf));
+			{ if (GSCondition* cond = gs.conditions.readPtr(gsf)) conditionsWarning.push_back(cond); }
 		else if (strtag == "STAMPDOWN_OBJECT")
 			stampdownObject = gs.readObjBlueprintPtr(gsf);
 		else if (strtag == "DEFAULT_HINT") {
