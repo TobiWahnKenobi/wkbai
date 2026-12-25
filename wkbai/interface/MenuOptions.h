@@ -42,6 +42,19 @@ struct MenuPage {
 	std::string id, title, group;
 };
 
+// Their texts in the player's language (Localization.h), by the page's, option's or key action's
+// id; a page's title and group, an option's label, hint and choices in these tables stay English
+std::string PageTitleText(const MenuPage& page);
+std::string PageGroupText(const MenuPage& page);
+std::string OptionLabelText(const MenuOption& option);
+std::string OptionHintText(const MenuOption& option);
+std::vector<std::string> OptionChoiceTexts(const MenuOption& option);
+std::string KeyActionText(const std::string& id, const std::string& name);
+std::string KeyGroupText(const std::string& group);
+// All of these, as a table for the translation tools: "wkbai --lang-texts <file>", a line
+// "<key>\t<English>" each (tools/lang/status.py). Returns the program's exit code.
+int WriteInterfaceTexts(const char* path);
+
 const std::vector<MenuPage>& GetMenuPages();
 const std::vector<MenuOption>& GetMenuOptions();
 const MenuOption* FindMenuOption(const std::string& id);

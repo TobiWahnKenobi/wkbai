@@ -17,6 +17,7 @@
 #include "../gameset/GameObjBlueprint.h"
 #include "../gameset/reaction.h"
 #include "../imgui/imgui.h"
+#include "../gfx/UiFonts.h"
 #include <md4c.h>
 #include <lunasvg/lunasvg.h>
 #include <algorithm>
@@ -991,7 +992,7 @@ void Help::AddFonts(ImFontAtlas* atlas)
 		if (!std::filesystem::exists(path))
 			continue;
 		ImFontConfig cfg;
-		cfg.RasterizerDensity = g_uiScale > 0 ? g_uiScale : 1.0f;
 		s_fonts[f.kind] = atlas->AddFontFromFileTTF(path.c_str(), f.size, &cfg, ranges);
+		UiFonts::MergeAll(atlas, f.size); // the scripts Windows' fonts lack
 	}
 }

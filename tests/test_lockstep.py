@@ -86,22 +86,62 @@ class LockstepTest(unittest.TestCase):
         dropped = [int(n) for n in re.findall(r"guest \d+'s message dropped \(\d+ bytes; (\d+) dropped so far\)", h)]
         self.assertTrue(dropped, 'no message dropped' + tail)
 
-    def test_own_options(self):
-        """a guest whose own options that change the game differ from its host's ("Improved mixed
-        formations" in the options menu) plays by the host's"""
+    # a guest whose own options that change the game are not its host's ("Improved mixed formations" in the
+    # options menu, two of the config's); the host puts a mixed formation together ("gameFormation")
+    def own_options(self, keep):
         port = tm.free_port()
         common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
-            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'gameFormation': True}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, improvedFormations=False, formationsFaceAttacks=True, threatAvoidance=True,
-                                         lobbyTest={'join': '127.0.0.1:%d' % port}))
-        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+                                         lobbyTest={'join': '127.0.0.1:%d' % port, 'keepOwnOptions': keep}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 2500' in host.text() or 'LOCKSTEP STOP' in host.text()
+                         or 'out of sync' in host.text(), 240)
         h, g = host.text(), guest.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
-        self.assertTrue(ok, 'the game did not reach step 1500' + tail)
-        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertTrue(ok, 'the game did not reach step 2500' + tail)
+        self.assertRegex(h, r'Lobby test: a formation of \d+ units of [2-9] kinds', tail)
         self.assertIn("LOCKSTEP guest: the host's options: improvedFormations 1, formationsFaceAttacks 0, threatAvoidance 0", g, tail)
+        return h, tail
+
+    def test_own_options(self):
+        """it plays by the host's, in step"""
+        h, tail = self.own_options(False)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertNotIn('out of sync', h, tail)
+
+    def test_own_options_noticed(self):
+        """keeping its own, as before 2026-12-25 ("keepOwnOptions"), it goes out of sync: the test above can fail"""
+        h, tail = self.own_options(True)
+        self.assertIn('out of sync', h, tail)
+
+    def test_languages(self):
+        """a German host and an English guest, with AI Generals: the same game on both (the host
+        compares the guest's state hashes), whatever the language"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, language='de', lockstepMultiplayer=True, lobbyTest={
+            'host': '6 Player Tribes Unite.lvl', 'guestSlot': 2, 'startAfter': 3000, 'aiGeneral': 'Kingmaker Player'}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, language='en', lobbyTest={'join': '127.0.0.1:%d' % port}))
+
+        def compared():
+            found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
+            return (int(found[-1][0]), int(found[-1][1])) if found else (0, 0)
+
+        ok = tm.wait_for(lambda: compared()[0] >= 6000 or 'LOCKSTEP STOP' in host.text(), 400)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the game did not reach step 6000' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h + g, tail)
+        self.assertNotIn('differs', h + g, tail)
+        self.assertRegex(h, r"Localization: de, \d+ texts, \d+ of the original's", tail)
+        self.assertNotIn('Localization: de,', g, tail)
+        self.assertIn('A:Kingmaker Player', h, tail)
+        step, hashes = compared()
+        print('\n  German host, English guest: step %d, %d guest hashes compared' % (step, hashes))
+        self.assertGreater(hashes, step // 10 // 2, tail)
 
     def test_save_start(self):
         # a save game of a two humans' skirmish (made by wkbai's LockstepGuest test in the host's user folder)

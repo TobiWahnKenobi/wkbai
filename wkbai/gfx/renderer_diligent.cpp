@@ -2775,6 +2775,18 @@ struct DiligentRenderer : DiligentGfx
 		ctx->UpdateTexture(dt->tex, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
+	void UpdateTextureRegion(texture t, int x, int y, int w, int h, const void* rgba, int stride) override
+	{
+		DiligentTexture* dt = (DiligentTexture*)t;
+		if (!dt || !dt->tex || w <= 0 || h <= 0)
+			return;
+		TextureSubResData sub;
+		sub.pData = rgba;
+		sub.Stride = (Uint64)stride;
+		Box box{ (Uint32)x, (Uint32)(x + w), (Uint32)y, (Uint32)(y + h) };
+		ctx->UpdateTexture(dt->tex, 0, 0, box, sub, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	}
+
 	// State changes
 
 	void SetTransformMatrix(const Matrix* m) override

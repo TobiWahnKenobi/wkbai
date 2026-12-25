@@ -56,6 +56,7 @@
 #include "../gfx/RenderSettings.h"
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
+#include "../LocalizationLua.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
@@ -5079,6 +5080,48 @@ void ClientInterface::chatFrame()
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
 	}
+	// "gameFormation": true: the host makes 6 spearmen, 6 archers and 4 knights by its first units (4
+	// s), then a formation of all its units (6 s) that walks off (12 s): test_lockstep's own options
+	{
+		static int stage = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameFormation", false) ? 0 : 3;
+		static const float at[3] = { 4.0f, 6.0f, 12.0f };
+		if (stage < 3 && client->timeManager.currentTime > at[stage] && client->serverLink && client->clientPlayer) {
+			std::vector<ClientGameObject*> units;
+			ClientGameObject* formation = nullptr;
+			std::set<const GameObjBlueprint*> kinds;
+			Vector3 centre;
+			for (const auto& [type, children] : client->clientPlayer->children)
+				for (CommonGameObject* c : children) {
+					if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION)
+						formation = (ClientGameObject*)c;
+					if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						continue;
+					units.push_back((ClientGameObject*)c);
+					kinds.insert(c->blueprint);
+					centre += c->position;
+				}
+			if (!units.empty())
+				centre = centre / (float)units.size();
+			if (stage == 0) {
+				const char* const made[3] = { "Spearman", "Archer", "Knight" };
+				for (int k = 0; k < 16; k++) {
+					char line[200];
+					snprintf(line, sizeof(line), "!CREATE_OBJECT CHARACTER \"%s\" ABSOLUTE_POSITION %.1f %.1f %.1f 0 0", made[k < 6 ? 0 : k < 12 ? 1 : 2],
+						centre.x + (k % 4) * 3.0f, centre.y, centre.z + (k / 4) * 3.0f);
+					client->sendMessage(line);
+				}
+			}
+			else if (stage == 1) {
+				for (ClientGameObject* u : units)
+					client->sendPutUnitIntoNewFormation(u);
+				client->sendCreateNewFormation();
+				printf("Lobby test: a formation of %zu units of %zu kinds\n", units.size(), kinds.size());
+			}
+			else if (const int move = client->gameSet->commands.names.getIndex("Move"); formation && move >= 0)
+				client->sendCommand(formation, &client->gameSet->commands[move], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr, formation->position + Vector3(30, 0, 30));
+			stage++;
+		}
+	}
 	// "gameScreenshot": "<path>": the screen 2 seconds after the chat shows "gameScreenshotLines"
 	// lines (default 1), once (the chat lines' look on each computer)
 	{
@@ -6731,6 +6774,7 @@ void ClientInterface::iter()
 		lua.set("buttonImpossible", sol::readonly(&Command::buttonImpossible));
 		lua.set("buttonWait", sol::readonly(&Command::buttonWait));
 		lua.set_function("getText", [this](const std::string& key) { return lang.getText(key); });
+		BindLocalization(lua);
 		// The build menu tab of a build command: its building's DISPLAY_CATEGORY ("" for none)
 		lua.set_function("getCommandBuildCategory", [](const Command* cmd) -> std::string {
 			return (cmd && cmd->stampdownObject) ? cmd->stampdownObject->displayCategory : std::string();

@@ -95,7 +95,7 @@ Texture2D<float> riverWidth; // and their half width
 // The rivulets over a lake's bed (BuildRivulets), 4 texels per tile: r the distance to the nearest
 // one / 4 m (1: none within 4 m), g 1 where the tile corner at the texel block's corner is a lake's
 // only (no river, no sea round it: VS_Lake, a dry spell)
-Texture2D<float4> rivuletTexture; // (b, a: a sloped stream's course, CourseOutside: b * 12 - 4 m outside it, a 1 near one)
+Texture2D<float4> rivuletTexture; // (b, a: a sloped stream's course, CourseOutside: b * 16 - 8 m outside it, a over 0.5 near one: 0.5 + its half width / 32 m)
 Texture2D<float> lakeLevelTexture; // per tile: a lake's water level (-1e30: none), for the rivulets' end at its water
 // per tile corner: how far the water must rise before a flood can reach the flooded land there from
 // its river, over the lowest way across the land between (buildWaterMaps; 0 beside the river, 20
@@ -2141,6 +2141,21 @@ LAKE_OUTPUT HS_Lake(InputPatch<LAKE_OUTPUT, 3> p, uint i : SV_OutputControlPoint
 	return p[i];
 }
 
+// how near a sloped stream's course a point lies: 1 within 6 m of its side, 0 from 7.5 m on
+// (rivuletTexture's b, a, bilinear between its texels)
+float StreamNear(float2 xz)
+{
+	uint fw, fh;
+	rivuletTexture.GetDimensions(fw, fh);
+	const float2 p = (xz + BlobParams.w) * BlobParams.yz * float2(fw, fh) - 0.5;
+	const int2 i = (int2)floor(p), last = int2(fw, fh) - 1;
+	const float2 t = p - i;
+	const float2 a = rivuletTexture.Load(int3(clamp(i, 0, last), 0)).ba, b = rivuletTexture.Load(int3(clamp(i + int2(1, 0), 0, last), 0)).ba;
+	const float2 c = rivuletTexture.Load(int3(clamp(i + int2(0, 1), 0, last), 0)).ba, d = rivuletTexture.Load(int3(clamp(i + int2(1, 1), 0, last), 0)).ba;
+	const float2 m = lerp(lerp(a, b, t.x), lerp(c, d, t.x), t.y);
+	return saturate(m.y * 2) * smoothstep(7.5, 6, m.x * 16 - 8);
+}
+
 [domain("tri")]
 LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const OutputPatch<LAKE_OUTPUT, 3> p)
 {
@@ -2167,9 +2182,17 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 		float4 lv = float4(a.x + a.w * tideNow, bb.x + bb.w * tideNow, c.x + c.w * tideNow, d.x + d.w * tideNow);
 		const bool4 wet = lv > float4(a.z, bb.z, c.z, d.z);
 		const float wetTop = max(max(wet.x ? lv.x : -1e30, wet.y ? lv.y : -1e30), max(wet.z ? lv.z : -1e30, wet.w ? lv.w : -1e30));
+		const float stream = CliffTile(lv.x, lv.y, lv.z, lv.w) ? 0 : StreamNear(pos.xz);
 		if (wetTop > -1e29)
-			lv = min(lv, wetTop);
+			lv = lerp(min(lv, wetTop), lv, stream);
 		pos.y = lerp(lerp(lv.x, lv.y, t.x), lerp(lv.z, lv.w, t.x), t.y);
+		// (beside a sloped stream's course its depth is the corners' own, even between them: the drawn
+		// ground is a spline, up to a metre off the corners' bilinear in a stream's narrow bed, and
+		// had cut the level water in an arc at every tile, SmoothStreamBanks; none where it is deep)
+		if (stream > 0) {
+			const float even = lerp(lerp(a.z, bb.z, t.x), lerp(c.z, d.z, t.x), t.y);
+			pos.y += clamp(SmoothHeight(pos.xz) - even, -1, 1) * stream * smoothstep(1.5, 0.75, pos.y - even);
+		}
 		// (down a slope drawn up to 0.35 m nearer the eye than it lies, as the falls' sheets are: a
 		// stream runs a few hand's breadths deep there, and the drawn ground's relief had stood through
 		// it in brown specks and spikes, the user, 2026-12-22)
@@ -3750,8 +3773,16 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 			// round: its bank distance there is the nearest river texel's. A sloped stream runs on to its
 			// fall's lip however near the sea, W14)
 			dry *= max(river * (1 - nearSea), sloped) * smoothstep(32, 24, wideWidth);
-			const float fromMid = max(halfWidth - rf.y, 0);
-			const float keep = lerp(halfWidth + 1, max(0.7 + 0.5 * ValueNoise2(base / 7 + 1.3).x, halfWidth * 0.35), dry);
+			float fromMid = max(halfWidth - rf.y, 0), half = halfWidth;
+			// (a sloped stream's middle is its course's, rivuletTexture: by the banks' distances, which
+			// follow the tiles, the rapids' trickle had broken into stepped patches, 2026-12-24)
+			const float4 mid = rivuletTexture.Sample(inpSampler, suv);
+			if (mid.a > 0.5 && sloped > 0.01) {
+				const float designed = (mid.a - 0.5) * 32;
+				fromMid = lerp(fromMid, max(mid.b * 16 - 8 + designed, 0), sloped);
+				half = lerp(half, max(designed, 1.5), sloped);
+			}
+			const float keep = lerp(half + 1, max(0.7 + 0.5 * ValueNoise2(base / 7 + 1.3).x, half * 0.35), dry);
 			alpha *= smoothstep(keep + 0.45, keep, fromMid);
 		}
 	}
@@ -3767,7 +3798,7 @@ float4 PS_LakeHigh(LAKE_OUTPUT input) : SV_Target
 		// through it, the user's play test 18 of 17.9, W13; but down rapids at any depth: the tiles'
 		// corners had notched their edge)
 		if (cm.a > 0.5 && sloped > 0.01)
-			alpha *= 1 - sloped * (1 - sea) * max(smoothstep(1.5, 0.8, depth), smoothstep(0.1, 0.3, rapids)) * smoothstep(0.5, 1.75, cm.b * 12 - 4);
+			alpha *= 1 - sloped * (1 - sea) * max(smoothstep(1.5, 0.8, depth), smoothstep(0.1, 0.3, rapids)) * smoothstep(0.5, 1.75, cm.b * 16 - 8);
 	}
 	// (out over the last metre to the waterline, measured across the ground, not down: where a sheet
 	// a metre deep ran into a steep bank or a dune, the waterline was a hard straight line, the play
@@ -4892,6 +4923,9 @@ struct WaterFieldData {
 	std::vector<uint8_t> mesh; // per corner: 1 a corner of the field's tiles
 	std::vector<uint8_t> boundary; // per corner: on the field's outer edge
 	std::vector<uint8_t> step; // per corner: beside a tile over a cliff (its fall's sheet there)
+	std::vector<float> courseOut; // per corner: how far outside a sloped stream's course (CourseOutside)
+	std::vector<uint32_t> bank; // the corners near a sloped stream's course (SmoothStreamBanks)
+	std::vector<uint8_t> level; // per corner: beside level water (a lake's, the sea's)
 	std::vector<float> out; // RGBA per corner, as uploaded
 	float builtRise = -1e30f;
 	int edge = 0;
@@ -5587,10 +5621,12 @@ static bool FloodableTile(const Terrain* t, int x, int z, float level)
 // bend): its own course says where the stream is (the user, play test 17 of 17.9, 2026-12-08:
 // "You already HAVE the flow maps and path of the real river!! ... Use what you have").
 constexpr float COURSE_NEAR = 12.0f;
-static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred)
+static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred, std::vector<float>* half = nullptr) // (half: that course's half width)
 {
 	const int GW = (int)t->width * res + (centred ? 0 : 1), GH = (int)t->height * res + (centred ? 0 : 1);
 	std::vector<float> out((size_t)GW * GH, 1e30f);
+	if (half)
+		half->assign(out.size(), 0.0f);
 	const WaterDesign* design = t->waterDesign.get();
 	if (!design)
 		return out;
@@ -5614,7 +5650,11 @@ static std::vector<float> CourseOutside(const Terrain* t, int res, bool centred)
 					const float d = std::hypot(px - a.x - ux * f, pz - a.z - uz * f) - hw;
 					if (d < COURSE_NEAR) {
 						float& o = out[(size_t)gz * GW + gx];
-						o = std::min(o, d);
+						if (d < o) {
+							o = d;
+							if (half)
+								(*half)[(size_t)gz * GW + gx] = hw;
+						}
 					}
 				}
 		}
@@ -6225,6 +6265,11 @@ static void BuildWaterField(const Terrain* terrain, std::vector<V>& vertices, st
 	f.mesh.assign(NC, 0);
 	f.boundary.assign(NC, 0);
 	f.step.assign(NC, 0);
+	f.level.assign(NC, 0);
+	f.courseOut = CourseOutside(terrain, 1, false);
+	for (size_t c = 0; c < NC; c++)
+		if (f.courseOut[c] < COURSE_NEAR - 0.5f)
+			f.bank.push_back((uint32_t)c);
 	auto cornerOf = [&](const V& v) -> size_t {
 		const int cx = (int)std::lround(v.pos.x / 5.0f) + edge, cz = (int)std::lround(v.pos.z / 5.0f) + edge;
 		if (cx < 0 || cz < 0 || cx >= VW || cz >= VH)
@@ -6271,6 +6316,8 @@ static void BuildWaterField(const Terrain* terrain, std::vector<V>& vertices, st
 						rise = std::max(rise, pins.rises[t] ? scale[t] : 0.0f);
 						sink = std::max(sink, scale[t]);
 						sloped = sloped || tile->slopedWater;
+						if (!tile->slopedWater)
+							f.level[c] = 1;
 						if (SlopedStepTile(terrain, tx, tz))
 							f.step[c] = 1;
 					}
@@ -7133,7 +7180,7 @@ void DiligentEnhancedTerrainRenderer::init()
 		{ SHADER_TYPE_VS_PS | tessStages, "tideTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "riverWidth", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
-		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "rivuletTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+		{ SHADER_TYPE_VS_PS | tessStages, "rivuletTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_PIXEL, "lakeLevelTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "floodReachTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
 		{ SHADER_TYPE_VS_PS | tessStages, "waterFieldTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
@@ -8102,8 +8149,10 @@ static std::vector<uint8_t> BuildRivulets(Terrain* t, const std::vector<uint8_t>
 			}
 			traced += any;
 		}
-	// (b: how far outside a sloped stream's course, CourseOutside, -4 to 8 m; a: 1 near one)
-	const std::vector<float> course = CourseOutside(t, RIVULET_RES, true);
+	// (b: how far outside a sloped stream's course, CourseOutside, -8 to 8 m; a: near one, over a half,
+	// by its half width)
+	std::vector<float> courseHalf;
+	const std::vector<float> course = CourseOutside(t, RIVULET_RES, true, &courseHalf);
 	std::vector<uint8_t> out((size_t)RW * RH * 4);
 	for (int tz = 0; tz < RH; tz++)
 		for (int tx = 0; tx < RW; tx++) {
@@ -8111,8 +8160,8 @@ static std::vector<uint8_t> BuildRivulets(Terrain* t, const std::vector<uint8_t>
 			out[i * 4] = (uint8_t)std::lround(std::clamp(dist[i] / 4.0f, 0.0f, 1.0f) * 255.0f);
 			out[i * 4 + 1] = vertexLake[(size_t)(tz / RIVULET_RES) * (W + 1) + tx / RIVULET_RES] ? 255 : 0;
 			const bool near = course[i] < 1e29f;
-			out[i * 4 + 2] = (uint8_t)std::lround(std::clamp(((near ? course[i] : COURSE_NEAR) + 4.0f) / 12.0f, 0.0f, 1.0f) * 255.0f);
-			out[i * 4 + 3] = near ? 255 : 0;
+			out[i * 4 + 2] = (uint8_t)std::lround(std::clamp(((near ? course[i] : COURSE_NEAR) + 8.0f) / 16.0f, 0.0f, 1.0f) * 255.0f);
+			out[i * 4 + 3] = near ? (uint8_t)std::lround(std::clamp(0.5f + courseHalf[i] / 32.0f, 0.502f, 1.0f) * 255.0f) : 0;
 		}
 	printf("Lake bed rivulets: %d courses over a lake\n", traced);
 	return out;
@@ -8977,6 +9026,102 @@ float RenderTideAt(int tx, int tz)
 	return s_renderTideFactor[i] * g_tide.level[s_renderTideRegion[i] % TIDE_REGIONS];
 }
 
+// A sloped stream's banks: its water's edge a smooth line along its course. A stream is two or three
+// corners of the 5 m tiles wide, and its water ended where its level met the ground between each two of
+// them: the ground's unevenness from one corner to the next had stepped the edge in and out by a metre
+// or two at every tile down the rapids (the user, 2026-12-24: "fix the rapids' banks"). How far out from
+// its course the water ends now, the mean over the corners round (the stream keeps its own width), and
+// the levels of the corners near that edge set so that the depth runs out evenly to it: a depth even in
+// the distance from the course gives a straight edge across the tiles, whatever way the course runs.
+// Not at level water, a flood or a fall, nor within a tile of them, eased in over the three beyond.
+// (the levels alone, for drawing; tests: WKB_BANK_RAW, the banks as they were)
+static void SmoothStreamBanks(const WaterFieldData& f, float rise, std::vector<float>& out)
+{
+	static const bool raw = std::getenv("WKB_BANK_RAW") != nullptr;
+	if (raw || f.bank.empty())
+		return;
+	const int VW = (int)f.VW, VH = (int)f.VH;
+	const size_t NC = (size_t)VW * VH;
+	const float deepest = rise < 0 ? std::max(0.3f, 0.6f + rise) : 0.6f; // (a dry spell's trickle stays shallow)
+	constexpr int REACH = 4; // corners: the round the edge's mean is taken over; and the easing's
+	auto depth = [&](size_t c) { return out[c * 4] - f.ground[c]; };
+	auto near = [&](size_t c) { return f.courseOut[c] < COURSE_NEAR - 0.5f; };
+	// (the corners of the stream's own water, and how near other water, or a fall, lies to them)
+	auto other = [&](size_t c) { return f.mesh[c] && (f.step[c] || (depth(c) > 0 && (f.level[c] || !near(c) || out[c * 4 + 1] > 0.01f))); };
+	std::vector<float> ease(f.bank.size(), 0.0f);
+	std::vector<uint8_t> own(NC, 0);
+	for (size_t i = 0; i < f.bank.size(); i++) {
+		const size_t c = f.bank[i];
+		if (!f.mesh[c])
+			continue;
+		const int cx = (int)(c % VW), cz = (int)(c / VW);
+		int nearest = REACH;
+		for (int dz = -REACH + 1; dz < REACH; dz++)
+			for (int dx = -REACH + 1; dx < REACH; dx++)
+				if (const int r = std::max(std::abs(dx), std::abs(dz)); r < nearest && cx + dx >= 0 && cz + dz >= 0 && cx + dx < VW && cz + dz < VH && other((size_t)(cz + dz) * VW + cx + dx))
+					nearest = r;
+		ease[i] = std::clamp((nearest - 1) / 3.0f, 0.0f, 1.0f);
+		own[c] = nearest > 1;
+	}
+	// where the water meets the ground between two corners: how far out from the course, kept at both
+	std::vector<float> sum(NC, 0.0f), count(NC, 0.0f);
+	for (const uint32_t c : f.bank) {
+		if (!own[c])
+			continue;
+		const int cx = (int)(c % VW), cz = (int)(c / VW);
+		for (int s = 0; s < 2; s++) {
+			if (s == 0 ? cx + 1 >= VW : cz + 1 >= VH)
+				continue;
+			const size_t n = c + (s == 0 ? 1 : VW);
+			const float a = depth(c), b = depth(n);
+			if (!own[n] || (a > 0) == (b > 0))
+				continue;
+			const float e = std::clamp(f.courseOut[c] + (f.courseOut[n] - f.courseOut[c]) * a / (a - b), -1.0f, 9.0f);
+			sum[c] += e;
+			sum[n] += e;
+			count[c]++;
+			count[n]++;
+		}
+	}
+	std::vector<float> level(f.bank.size());
+	for (size_t i = 0; i < f.bank.size(); i++) {
+		const size_t c = f.bank[i];
+		level[i] = out[c * 4];
+		if (ease[i] <= 0)
+			continue;
+		const int cx = (int)(c % VW), cz = (int)(c / VW);
+		float edge = 0, weight = 0, wet = 0;
+		int wets = 0;
+		for (int dz = -REACH; dz <= REACH; dz++)
+			for (int dx = -REACH; dx <= REACH; dx++) {
+				if (cx + dx < 0 || cz + dz < 0 || cx + dx >= VW || cz + dz >= VH)
+					continue;
+				const size_t n = (size_t)(cz + dz) * VW + cx + dx;
+				const float k = std::max(0.0f, 1.0f - std::sqrt((float)(dx * dx + dz * dz)) / (REACH + 0.5f));
+				edge += sum[n] * k;
+				weight += count[n] * k;
+				if (std::abs(dx) <= 1 && std::abs(dz) <= 1 && own[n] && depth(n) > 0) {
+					wet += out[n * 4];
+					wets++;
+				}
+			}
+		if (weight <= 0 || !wets)
+			continue;
+		edge /= weight;
+		// (the course's half width isn't known here: the depth runs out by 0.12 m a metre, 0.6 m at
+		// most in the middle. A corner lowered by 0.5 m at most, raised to 1.5 m over the water beside it at most)
+		float d = std::clamp((edge - f.courseOut[c]) * 0.12f, -1.5f, deepest);
+		if (f.boundary[c])
+			d = std::min(d, -0.3f);
+		const float want = std::clamp(f.ground[c] + d, level[i] - 0.5f, std::max(level[i], wet / wets + 1.5f));
+		// (the deep middle of a river keeps its level: a metre and a half over its bed it is no edge)
+		const float shallow = std::clamp((1.6f - depth(c)) / 0.8f, 0.0f, 1.0f);
+		level[i] += (want - level[i]) * ease[i] * shallow;
+	}
+	for (size_t i = 0; i < f.bank.size(); i++)
+		out[(size_t)f.bank[i] * 4] = level[i];
+}
+
 // The water field's levels at the rise now (WaterFieldData), uploaded to waterFieldTexture when the
 // rise has moved by a centimetre. A corner without water at this rise takes the mean of its
 // neighbours' with water, held 0.3 m under the ground; the field's outer corners always lie under
@@ -9535,6 +9680,7 @@ static void ComputeWaterField(const WaterFieldData& f, float rise, std::vector<f
 			out[c * 4 + 2] = f.ground[c];
 			out[c * 4 + 3] = f.boundary[c] && !seaEdge && !runsOn ? 0.0f : tide[c];
 		}
+	SmoothStreamBanks(f, rise, out);
 	// (tests: WKB_FIELD_WET="x0 z0 x1 z1", corners: those whose water shows over the ground there)
 	if (const char* fw = std::getenv("WKB_FIELD_WET")) {
 		int b[4];

@@ -8,6 +8,7 @@
 #include "../settings.h"
 #include <nlohmann/json.hpp>
 #include "../Language.h"
+#include "../Localization.h"
 #include "../interface/KeyBindings.h"
 #include "../imgui/imgui.h"
 #include "../imgui/imgui_internal.h"
@@ -78,9 +79,10 @@ std::string language() { return g_settings.value("helpLanguage", std::string("au
 
 void ensureLoaded()
 {
-	if (s_loadedLanguage != language() || !Lib().loaded()) {
-		s_loadedLanguage = language();
-		Lib().load(s_loadedLanguage, s_game);
+	const std::string wanted = language() + "|" + Loc::CurrentLanguage(); // ("auto" follows the game's)
+	if (s_loadedLanguage != wanted || !Lib().loaded()) {
+		s_loadedLanguage = wanted;
+		Lib().load(language(), s_game);
 		ClearViewCache();
 		s_namesDirty = true;
 		s_hitsFor.clear();
@@ -149,14 +151,14 @@ std::string idsOf(const AgentUi::Element& e, bool withScreen = true)
 		const std::string window = ids.substr(12, ids.find('/', 12) == std::string::npos ? std::string::npos : ids.find('/', 12) - 12);
 		ids = "imguiwindow:" + window;
 		if (auto part = s_windowPart.find(window); part != s_windowPart.end()) {
-			if (std::string h = labelHeading(e.label, part->second); !h.empty())
+			if (std::string h = labelHeading(e.english, part->second); !h.empty())
 				ids = h + "|" + part->second + "|" + ids;
-			else if (std::string w = labelHeading(e.label, ids); !w.empty())
+			else if (std::string w = labelHeading(e.english, ids); !w.empty())
 				ids = w + "|" + part->second + "|" + ids;
 			else
 				ids = part->second + "|" + ids;
 		}
-		else if (std::string w = labelHeading(e.label, ids); !w.empty())
+		else if (std::string w = labelHeading(e.english, ids); !w.empty())
 			ids = w + "|" + ids;
 	}
 	auto after = [&](const char* prefix) -> std::string {
@@ -180,7 +182,7 @@ std::string idsOf(const AgentUi::Element& e, bool withScreen = true)
 		std::string p, a;
 		bool exact = false;
 		if (ids.empty() || (Lib().resolve(ids, p, a, &exact), !exact))
-			if (std::string h = labelHeading(e.label, s_lastScreen); !h.empty())
+			if (std::string h = labelHeading(e.english, s_lastScreen); !h.empty())
 				ids += (ids.empty() ? "" : "|") + h;
 	}
 	if (withScreen && !s_lastScreen.empty())

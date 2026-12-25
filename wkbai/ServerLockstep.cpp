@@ -527,6 +527,10 @@ void Server::lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink)
 	applyAiSettingsText(begin.value("ai", std::string()));
 	printf("LOCKSTEP guest: the host's options: improvedFormations %d, formationsFaceAttacks %d, threatAvoidance %d\n",
 		(int)improvedFormations, (int)formationsFaceAttacks, (int)threatAvoidance);
+	// test runs: "lobbyTest": { ..., "keepOwnOptions": true } plays by its own, as every guest did
+	// before 2026-12-25 (it goes out of sync: test_lockstep's test_own_options_noticed)
+	if (g_settings.value("lobbyTest", nlohmann::json::object()).value("keepOwnOptions", false))
+		readPlayOptions();
 	timeManager.paused = begin.value("paused", true);
 	const auto players = begin.value("players", nlohmann::json::array());
 	const auto names = begin.value("names", nlohmann::json::array());

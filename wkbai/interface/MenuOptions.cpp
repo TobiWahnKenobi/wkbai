@@ -12,6 +12,7 @@
 #include "../SoundPlayer.h"
 #include "../matchmaking/Matchmaking.h"
 #include "../AgentServer.h"
+#include "../Localization.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -628,7 +629,7 @@ namespace {
 				const auto there = SoundPlayer::getSoundPlayer()->outputDevices();
 				for (const std::string& n : current()) {
 					if (n.empty()) {
-						labels.push_back("System default");
+						labels.push_back(Tr("option.soundDevice.system-default", "System default"));
 						continue;
 					}
 					std::string l = n.rfind("OpenAL Soft on ", 0) == 0 ? n.substr(15) : n;
@@ -697,6 +698,33 @@ namespace {
 			o.get = []() { return g_settings.value<std::string>("diligentBackend", "d3d12") == "vulkan" ? 1.0f : 0.0f; };
 			o.set = [](float v) { g_settings["diligentBackend"] = v != 0.0f ? "vulkan" : "d3d12"; };
 			o.needsRestart = true;
+			list.push_back(o);
+		}
+		{
+			// the interface's language, each in its own name; shown at once
+			MenuOption o;
+			o.id = "language"; o.page = "system"; o.label = "Language";
+			o.type = MenuOption::CHOICE;
+			o.getChoices = []() {
+				std::vector<std::string> names;
+				for (const Loc::LanguageInfo* l : Loc::AvailableLanguages())
+					names.push_back(l->nativeName);
+				return names;
+			};
+			o.get = []() {
+				const auto list = Loc::AvailableLanguages();
+				const std::string now = Loc::CurrentLanguage();
+				for (size_t i = 0; i < list.size(); i++)
+					if (now == list[i]->code)
+						return (float)i;
+				return 0.0f;
+			};
+			o.set = [](float v) {
+				const auto list = Loc::AvailableLanguages();
+				const char* code = list[std::clamp((int)v, 0, (int)list.size() - 1)]->code;
+				g_settings["language"] = code;
+				Loc::SetLanguage(code);
+			};
 			list.push_back(o);
 		}
 		{
@@ -954,11 +982,13 @@ void SaveMenuOptions()
 
 namespace {
 	nlohmann::json g_optionsSnapshot;
+	std::string g_optionsLanguage;
 }
 
 void BeginEditMenuOptions()
 {
 	g_optionsSnapshot = g_settings;
+	g_optionsLanguage = Loc::CurrentLanguage();
 }
 
 // A page's settings back to their defaults (the Options screen's Default button, the graphics
@@ -984,4 +1014,77 @@ void RevertMenuOptions()
 	g_renderSettings.load();
 	LoadKeyBindings();
 	SoundPlayer::getSoundPlayer()->applyVolumes();
+	// (the language as it was when the menu opened)
+	const std::string before = Loc::CurrentLanguage();
+	if (before != g_optionsLanguage && !g_optionsLanguage.empty())
+		Loc::SetLanguage(g_optionsLanguage);
+}
+
+std::string PageTitleText(const MenuPage& page) { return Tr("page." + page.id, page.title); }
+std::string PageGroupText(const MenuPage& page) { return page.group.empty() ? std::string() : Tr("pagegroup." + page.group, page.group); }
+std::string OptionLabelText(const MenuOption& option) { return Tr("option." + option.id, option.label); }
+std::string OptionHintText(const MenuOption& option) { return option.hint.empty() ? std::string() : Tr("option." + option.id + ".hint", option.hint); }
+std::string KeyActionText(const std::string& id, const std::string& name) { return Tr("key." + id, name); }
+std::string KeyGroupText(const std::string& group) { return Tr("keygroup." + group, group); }
+
+namespace {
+	// (a number, a percentage, a product's name: no translation)
+	bool hasWords(const std::string& text)
+	{
+		if (text.rfind("FSR", 0) == 0)
+			return false;
+		int letters = 0;
+		for (const char c : text)
+			letters += (c >= 'a' && c <= 'z');
+		return letters >= 2 || text == "On" || text == "Off";
+	}
+}
+
+std::vector<std::string> OptionChoiceTexts(const MenuOption& option)
+{
+	if (option.getChoices)
+		return option.getChoices(); // (names found as the game runs; their own words are translated there)
+	std::vector<std::string> out;
+	for (const std::string& c : option.choices)
+		out.push_back(hasWords(c) ? Tr("option." + option.id + "=" + c, c) : c);
+	return out;
+}
+
+int WriteInterfaceTexts(const char* path)
+{
+	FILE* f = fopen(path, "wb");
+	if (!f)
+		return 1;
+	auto line = [f](const std::string& key, const std::string& english) {
+		std::string escaped;
+		for (const char c : english)
+			if (c == '\n') escaped += "\\n"; else escaped += c;
+		fprintf(f, "%s\t%s\n", key.c_str(), escaped.c_str());
+	};
+	std::vector<std::string> groups;
+	auto once = [&](const std::string& key, const std::string& english) {
+		if (english.empty() || std::find(groups.begin(), groups.end(), key) != groups.end())
+			return;
+		groups.push_back(key);
+		line(key, english);
+	};
+	for (const MenuPage& p : GetMenuPages()) {
+		line("page." + p.id, p.title);
+		once("pagegroup." + p.group, p.group);
+	}
+	for (const MenuOption& o : GetMenuOptions()) {
+		line("option." + o.id, o.label);
+		if (!o.hint.empty() && hasWords(o.hint))
+			line("option." + o.id + ".hint", o.hint);
+		if (!o.getChoices)
+			for (const std::string& c : o.choices)
+				if (hasWords(c))
+					line("option." + o.id + "=" + c, c);
+	}
+	for (const KeyActionInfo& k : GetKeyActions()) {
+		line(std::string("key.") + k.id, k.name);
+		once(std::string("keygroup.") + k.group, k.group);
+	}
+	fclose(f);
+	return 0;
 }

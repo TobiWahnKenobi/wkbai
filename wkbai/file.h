@@ -76,6 +76,9 @@ struct ModInfo {
 	std::vector<std::string> campaigns;
 	// Why it may not work, "" if nothing: a needed mod missing or disabled, a newer mod format
 	std::string problem;
+	// the same for the mods page, which shows it in the player's language: what is wrong
+	// ("missing", "disabled", "newer") and the mod or format it is about
+	std::vector<std::pair<std::string, std::string>> problems;
 	// Its files that change the game's logic (IsLogicFile: game set scripts, levels, maps, save
 	// games), and a hash of their paths and timestamps; 0 files: it only changes how the game
 	// looks or sounds (meshes, textures, sounds, the UI scripts)

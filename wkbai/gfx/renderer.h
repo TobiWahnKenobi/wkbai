@@ -68,6 +68,9 @@ struct IRenderer
 	virtual texture CreateTexture(const Bitmap& bm, int mipmaps) = 0;
 	virtual void FreeTexture(texture t) = 0;
 	virtual void UpdateTexture(texture t, const Bitmap& bmp) = 0;
+	// Part of an uncompressed texture without mipmaps, from RGBA pixels (stride: bytes a row):
+	// ImGui's font atlas, as it gets new letters
+	virtual void UpdateTextureRegion(texture t, int x, int y, int w, int h, const void* rgba, int stride) = 0;
 	// The GPU memory budget (renderers that have one, the Diligent one): a lazy texture keeps its
 	// pixels in RAM and goes to the GPU when first drawn (or from a background queue while there
 	// is room), and may leave it again near the budget (the least recently drawn first), to come
