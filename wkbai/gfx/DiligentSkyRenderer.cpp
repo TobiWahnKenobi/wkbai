@@ -837,7 +837,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// than the steps were apart, 2026-12-22)
 	steps = (int)(steps * lerp(1, 0.5, smoothstep(600, 4000, t0)));
 	dt = (t1 - t0) / steps;
-	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
+	// (and any cloud's at least 3 units, further off two of the pixel's footprints: looking up
+	// through a cumulus layer the steps came under a unit apart, its finest billows are about 15
+	// across, 2026-12-25)
+	const float minDt = max(max(3, 2 * t0 * 0.0035 * pixelScale), 5 * saturate((cWeather.x - 0.3) / 0.5));
 	if (dt < minDt) {
 		steps = max((int)ceil((t1 - t0) / minDt), 8);
 		dt = (t1 - t0) / steps;
