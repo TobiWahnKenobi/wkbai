@@ -21090,6 +21090,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 {Test_LodgingAlarm, "An enemy at a shelter at night: its sleepers flee, repair or put out fires, nobody works; then back to bed"},
 {Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
+{Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 };
 
 void LaunchTest()
