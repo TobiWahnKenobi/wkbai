@@ -4018,6 +4018,26 @@ void Test_AIvsAI()
 						}
 						printf("AITEST   missions player %u (done/failed/kills):%s; archers stepped back %.0f, monks attacked %.0f\n", player->id, ms.c_str(),
 							git->second->board.get("war.raidSteps"), git->second->board.get("war.raidMonks"));
+						// how they ended: given = done + the reasons + out now, per kind; and the buildings razed
+						std::string ends;
+						const auto& board = git->second->board;
+						for (const char* kind : { "scout", "raid", "kill", "raze", "palace", "defend", "decoy", "watch", "campaign" }) {
+							const std::string k = std::string("missions.") + kind + ".";
+							if (board.get(k + "given") <= 0.0)
+								continue;
+							int out = 0;
+							for (const Ministry::Mission& mi : git->second->missions)
+								out += !strcmp(Ministry::Mission::KindName(mi.kind), kind);
+							char buf[160];
+							snprintf(buf, sizeof(buf), " | %s given %.0f out %d done %.0f razed %.0f", kind, board.get(k + "given"), out, board.get(k + "done"), board.get(k + "razed"));
+							ends += buf;
+							for (const auto& [key, v] : board.reports)
+								if (key.rfind(k + "why.", 0) == 0) {
+									snprintf(buf, sizeof(buf), " %s %.0f", key.c_str() + k.size() + 4, v);
+									ends += buf;
+								}
+						}
+						printf("AITEST   mission ends player %u:%s\n", player->id, ends.c_str());
 					}
 				}
 				std::string markerList;

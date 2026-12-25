@@ -1277,6 +1277,17 @@ namespace {
 					g.board.report("war.lookLostAt", now);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
+				// (why, and the buildings razed whatever its end: the census, test.cpp. No spaces in a report's name:
+				// the save's)
+				if (strcmp(end, "done") != 0) {
+					std::string why = std::string("missions.") + Mission::KindName(m.kind) + ".why." + end;
+					std::replace(why.begin(), why.end(), ' ', '_');
+					g.board.report(why, g.board.get(why) + 1);
+				}
+				if (m.progress > 0) {
+					const std::string kr = std::string("missions.") + Mission::KindName(m.kind) + ".razed";
+					g.board.report(kr, g.board.get(kr) + m.progress);
+				}
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
 				g.board.report(kk, g.board.get(kk) + kills);
 				g.missions.erase(g.missions.begin() + i);
@@ -1666,7 +1677,7 @@ namespace {
 			return true;
 		}
 
-		// a mission's step; its end ("done", "lost", "gave up", "too long") or null while it goes on
+		// a mission's step; its end ("done", "lost", "too long", "outmatched", ...: counted by reason) or null while it goes on
 		const char* command(Government& g, ServerGameObject* me, Mission& m, float now) {
 			Server& srv = g.server;
 			std::vector<ServerGameObject*> units = g.alive(m);
@@ -1706,7 +1717,7 @@ namespace {
 					: have >= m.want || (now - m.since > 60.0f && have >= std::max(1, m.want * 6 / 10))
 					|| (now - m.since > 120.0f && have >= std::max(1, m.want / 2));
 				if (now - m.since > (m.kind == Mission::CAMPAIGN ? 600.0f : 180.0f) && !ready && !m.ferry)
-					return "gave up";
+					return "never assembled";
 				if (!ready && !m.ferry)
 					return nullptr;
 				// across the sea (the Admiralty's ferries, Naval.h): they embark, sail and land, and the
@@ -1931,7 +1942,7 @@ namespace {
 			if (losses > m.maxLoss && m.maxLoss < 1.0f) {
 				const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, at, 70.0f, true);
 				if (AIUtil::Strength(units, enemies) < 0.5f * AIUtil::Strength(enemies, units))
-					return "gave up";
+					return "outmatched";
 			}
 			// (8 minutes out, 15 while its target is below half its strength: winning, slowly)
 			const bool winning = target && target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && [&] {
@@ -2036,7 +2047,7 @@ namespace {
 				// three minutes out without a kill: home (archers chasing peasants fought them in melee,
 				// and the enemy's monks healed them: 222 blows on one peasant in 200 s, 8 minutes for none)
 				if (kills == 0 && now - m.stateSince > 180.0f)
-					return "gave up";
+					return "no kill";
 				std::vector<ServerGameObject*> prey = m.kind == Mission::RAID ? AIUtil::EnemyPeasantsNear(me, at, 120.0f) : AIUtil::EnemiesNear(me, at, 120.0f, false);
 				if (g.trace && (int)now % 30 == 0) {
 					int idle = 0;
@@ -2318,6 +2329,8 @@ uint32_t GiveMission(Government& g, Mission& m, const char* why)
 	g.log(STRATEGIST, "mission %u: %s %u of player %u at (%.0f, %.0f), %d units, goal %d: %s", m.id, Mission::KindName(m.kind), m.target, m.enemy,
 		m.tx, m.tz, m.want, m.goal, why);
 	g.board.report("missions.given", g.board.get("missions.given") + 1);
+	const std::string kg = std::string("missions.") + Mission::KindName(m.kind) + ".given";
+	g.board.report(kg, g.board.get(kg) + 1);
 	g.missions.push_back(m);
 	return m.id;
 }
