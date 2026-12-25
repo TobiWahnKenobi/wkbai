@@ -28,4 +28,4 @@ On by default, as in the original. On: for the units the game marks for it (sold
 
 ## Improved mixed formations
 
-On (the default): a formation of mixed units is spaced for its widest member, with horsemen on the wings, hand-to-hand troops in front and archers behind, and its archers shoot when it fights ([mixed formations](../../mechanics/formations.md#mixed-formations)). Off: as in the original. A change counts from the next game.
+On (the default): a formation of mixed units is spaced for its widest member, with horsemen on the wings, hand-to-hand troops in front and archers behind, and its archers shoot when it fights ([mixed formations](../../mechanics/formations.md#mixed-formations)). Off: as in the original. A change counts from the next game; a saved game keeps the choice it was played with. In multiplayer the host's choice counts for everyone.

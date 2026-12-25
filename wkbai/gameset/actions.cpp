@@ -221,6 +221,8 @@ struct ActionExecuteSequence : Action {
 	const ActionSequence *sequence;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			auto _1 = ctx->change(ctx->sequenceExecutor, ctx->getSelf());
 			auto _2 = ctx->changeSelf(obj);
@@ -240,6 +242,8 @@ struct ActionExecuteSequenceAfterDelay : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> delay;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		Server::DelayedSequence ds;
 		ds.executor = ctx->getSelf();
 		ds.actionSequence = sequence;
@@ -404,6 +408,8 @@ struct ActionAssignOrderVia : Action {
 	const OrderAssignmentBlueprint *oabp;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!oabp)
+			return;
 		for (ServerGameObject *obj : finder->eval(ctx)) {
 			oabp->assignTo(obj, ctx, ctx->getSelf());
 		}
@@ -480,6 +486,8 @@ struct ActionAddReaction : Action {
 	const Reaction *reaction;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!reaction)
+			return;
 		for(ServerGameObject *obj : finder->eval(ctx))
 			obj->individualReactions.insert(reaction);
 	}
@@ -493,6 +501,8 @@ struct ActionRemoveReaction : Action {
 	const Reaction *reaction;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!reaction)
+			return;
 		for (ServerGameObject *obj : finder->eval(ctx))
 			obj->individualReactions.erase(reaction);
 	}
@@ -520,6 +530,8 @@ struct ActionCreateObjectVia : Action {
 	const ObjectCreation *info;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!info)
+			return;
 		for (ServerGameObject *obj : finder->eval(ctx)) {
 			if (getenv("WKB_TRACE_CREATION")) {
 				ServerGameObject* self = ctx->getSelf();
@@ -614,6 +626,8 @@ struct ActionConvertTo : Action {
 	const GameObjBlueprint *postbp;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!postbp)
+			return;
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			obj->convertTo(postbp);
 			obj->sendEvent(Tags::PDEVENT_ON_CONVERSION_END);
@@ -755,7 +769,7 @@ struct ActionConvertAccordingToTag : Action {
 	virtual void run(SrvScriptContext* ctx) override {
 		for (ServerGameObject *obj : finder->eval(ctx)) {
 			auto it = obj->blueprint->mappedTypeTags.find(typeTag);
-			if (it != obj->blueprint->mappedTypeTags.end()) {
+			if (it != obj->blueprint->mappedTypeTags.end() && it->second) {
 				obj->convertTo(it->second);
 				obj->sendEvent(Tags::PDEVENT_ON_CONVERSION_END);
 			}
@@ -772,6 +786,8 @@ struct ActionRepeatSequence : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> vdcount;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		int count = dm::toInt(vdcount->eval(ctx));
 		for (ServerGameObject* obj : finder->eval(ctx)) {
 			auto _1 = ctx->change(ctx->sequenceExecutor, ctx->getSelf());
@@ -794,6 +810,8 @@ struct ActionIdentifyAndMarkClusters : Action {
 	std::unique_ptr<ValueDeterminer> vir;
 	std::unique_ptr<ValueDeterminer> vmr;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!objtype)
+			return;
 		ServerGameObject* player = ctx->getSelf()->getPlayer();
 		auto gl = finder->eval(ctx);
 		float rad = vcr->eval(ctx);
@@ -843,6 +861,8 @@ struct ActionExecuteSequenceOverPeriod : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> vdperiod;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		auto vec = finder->eval(ctx);
 		Server::OverPeriodSequence ops;
 		ops.actionSequence = sequence;
@@ -867,6 +887,8 @@ struct ActionRepeatSequenceOverPeriod : Action {
 	std::unique_ptr<ValueDeterminer> vdcount;
 	std::unique_ptr<ValueDeterminer> vdperiod;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		auto vec = finder->eval(ctx);
 		Server::OverPeriodSequence ops;
 		ops.actionSequence = sequence;
@@ -1115,6 +1137,8 @@ struct ActionSendPackage : Action {
 	const GSPackage* package;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!package)
+			return;
 		for (ServerGameObject* obj : finder->eval(ctx))
 			package->send(obj, ctx);
 	}
@@ -1129,6 +1153,8 @@ struct ActionChangeReactionProfile : Action {
 	const Reaction* reaction;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!reaction)
+			return;
 		if (mode == 0)
 			for (ServerGameObject* obj : finder->eval(ctx))
 				obj->individualReactions.insert(reaction);
@@ -1314,6 +1340,8 @@ struct ActionCreateFormation : Action {
 	const GameObjBlueprint* formationType;
 	std::unique_ptr<ObjectFinder> finder;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!formationType)
+			return;
 		auto objList = finder->eval(ctx);
 		if (objList.empty())
 			return;
@@ -1928,6 +1956,8 @@ struct ActionCreateObject : Action {
 	const GameObjBlueprint* objbp;
 	std::unique_ptr<PositionDeterminer> pPosition;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!objbp)
+			return;
 		auto posori = pPosition->eval(ctx);
 		if (!posori.found)
 			return;
@@ -2023,7 +2053,7 @@ struct ActionRegisterWorkOrder : Action {
 	std::unique_ptr<ObjectFinder> cityFinder;
 	virtual void run(SrvScriptContext* ctx) override {
 		for (ServerGameObject* city : cityFinder->eval(ctx)) {
-			city->getPlayer()->aiController.registerWorkOrder(city, Server::instance->gameSet->objectFinderDefinitions[gsUnitFinder], workOrder);
+			city->getPlayer()->aiController.registerWorkOrder(city, Server::instance->gameSet->objectFinderDefinitions.getPointer(gsUnitFinder) ? Server::instance->gameSet->objectFinderDefinitions[gsUnitFinder] : nullptr, workOrder);
 		}
 	}
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -2052,6 +2082,8 @@ struct ActionActivateCommission : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	bool forceBalance = false;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!commission)
+			return;
 		for (ServerGameObject* obj : finder->eval(ctx))
 			obj->getPlayer()->aiController.activateCommission(commission, obj, forceBalance);
 	}
@@ -2314,6 +2346,8 @@ struct ActionRepeatSequenceAfterDelay : Action {
 	std::unique_ptr<ObjectFinder> finder;
 	std::unique_ptr<ValueDeterminer> vdCount, vdDelay;
 	virtual void run(SrvScriptContext* ctx) override {
+		if (!sequence)
+			return;
 		const int count = dm::toInt(vdCount->eval(ctx));
 		if (count <= 0)
 			return;

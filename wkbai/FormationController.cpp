@@ -164,18 +164,12 @@ namespace {
 // wkbai's improved mixed formations ("improvedFormations", on by default; off: as WKB.exe, see the
 // RE repo's docs/re/mixed-formations.md): the places spaced for the widest member, members placed
 // by role (cavalry on the wings, melee in front, ranged behind), the reach of a formation judged
-// for each kind of member, a formation's archers shooting when it is sent to fight. Read once a
-// game (a change in the options counts from the next game).
+// for each kind of member, a formation's archers shooting when it is sent to fight. The game's
+// own (Server::readPlayOptions: a change in the options counts from the next game, a lockstep
+// guest's from its host).
 bool ImprovedFormations()
 {
-	static uint64_t readFor = ~0ull;
-	static bool on = true;
-	const uint64_t serial = Server::instance && Server::instance->gameSet ? Server::instance->gameSet->serial : 0;
-	if (readFor != serial) {
-		readFor = serial;
-		on = g_settings.value("improvedFormations", true);
-	}
-	return on;
+	return !Server::instance || Server::instance->improvedFormations;
 }
 
 // a unit whose own attack is a missile's (its DEFAULT_ATTACK_COMMAND not the melee "Attack": Fire
@@ -868,8 +862,7 @@ void FormationController::update()
 	}
 	// wkbai's own: WKB.exe never turns a formation to face an attack (docs/re/combat.md), so only
 	// with "formationsFaceAttacks"
-	static const bool faceAttacks = g_settings.value<bool>("formationsFaceAttacks", false);
-	if (faceAttacks)
+	if (Server::instance && Server::instance->formationsFaceAttacks)
 		faceAttackers();
 	// a form-up: the first time, a member without a place (joined), an Orb that lost one, or a turn
 	// while standing (a facing order, an attack from the flank)
