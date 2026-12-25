@@ -593,7 +593,7 @@ char GivenNameOf(const std::string& given)
 // ("Jöns of Gotland", "Sigurd Ironside") are "BYNAME.of-Gotland" the same way, "BYNAME.daughter-of"
 // with {REST}, but only after a given name of the lists: a type ("Mounted Archer") is no name.
 // Others (the French, Swedish and Danish ones, that are to sound so) stay. A second of the same name
-// ("Sigurd Ironside II") is NAMED.nth, {N} its number
+// ("Sigurd Ironside II") is NAMED.nth, {N} its number. An English ship's whole name is "SHIP.Sea-Hawk"
 Fact UnitName(const std::string& name, int mention = -1)
 {
 	Piece p{ name };
@@ -606,6 +606,18 @@ Fact UnitName(const std::string& name, int mention = -1)
 		&& name.find_first_not_of("IVX", last + 1) == std::string::npos) {
 		whole = name.substr(0, last);
 		number = name.substr(last + 1);
+	}
+	std::string ship = whole;
+	std::replace(ship.begin(), ship.end(), ' ', '-');
+	if (g_book->has("SHIP." + ship)) {
+		Piece own{ whole };
+		own.mention = mention;
+		const Fact called(Pieces{ own }, "SHIP", { ship });
+		f.lemma = number.empty() ? "SHIP" : "NAMED";
+		f.tags = { number.empty() ? ship : std::string("ship-nth") };
+		f.whole = true;
+		f.with = std::make_shared<Vars>(Vars{ { "NAME", called }, { "N", Fact(Text(number)) } });
+		return f;
 	}
 	for (size_t space = whole.find(' '); space != std::string::npos; space = whole.find(' ', space + 1)) {
 		Piece given{ whole.substr(0, space) };
@@ -811,7 +823,7 @@ std::string ChronicleNarrator::playerName(const std::string& name)
 std::string ChronicleNarrator::unitName(const std::string& name)
 {
 	EnsureLoaded();
-	if (g_book == &g_english || name.find(' ') == std::string::npos)
+	if (g_book == &g_english)
 		return name;
 	static const GC::Event none{};
 	Teller t(none);

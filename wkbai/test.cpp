@@ -9597,6 +9597,11 @@ void Test_ChronicleStory()
 		same(ChronicleNarrator::unitName("Nils Grip"), "Nils Grip");
 		same(ChronicleNarrator::unitName("Nils Larsson"), "Nils Larsson");
 		same(ChronicleNarrator::unitName("Mounted Archer"), "Mounted Archer");
+		same(ChronicleNarrator::unitName("Sea Hawk"), "Seefalke");
+		same(ChronicleNarrator::unitName("Gull"), "M\xC3\xB6we");
+		same(ChronicleNarrator::unitName("Long Serpent III"), "Lange Schlange III");
+		same(ChronicleNarrator::unitName("Hirondelle"), "Hirondelle");
+		same(ChronicleNarrator::causeName("slain by Sea Hawk"), "erschlagen von Seefalke");
 		same(ChronicleNarrator::causeName("slain by Atli the Icelander"), "erschlagen von Atli dem Isl\xC3\xA4nder");
 		same(told("hero"), "Sigurd Eisenseite hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
 		same(told("fallen"), "Sigurd Eisenseite (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");

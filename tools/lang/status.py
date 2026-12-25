@@ -332,7 +332,7 @@ def read_book(path):
 
 
 def missing_epithets(words):
-    """The heroes' English epithets and the birth names' English bynames (redata/names; the French,
+    """The heroes' English epithets and the English bynames and ships' names (redata/names; the French,
     Swedish and Danish ones stay) a book has no word for."""
     out = {'BYNAME.daughter-of'}
     for culture in ('english', 'norse', 'nordic'):
@@ -345,6 +345,8 @@ def missing_epithets(words):
                 out |= {f"EPITHET.{form.replace(' ', '-')}" for form in line.split('|')}
             elif section == '[byname]' and line and line[0] != '#' and (culture != 'nordic' or line.startswith('of ')):
                 out.add(f"BYNAME.{line.replace(' ', '-')}")
+            elif section == '[ship]' and line and line[0] != '#' and culture != 'nordic':
+                out.add(f"SHIP.{line.replace(' ', '-')}")
     return sorted(out - set(words))
 
 
