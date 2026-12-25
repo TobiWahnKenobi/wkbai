@@ -620,6 +620,26 @@ msgid "CHOP_A_TREE"
 msgstr "Baum fällen"
 
 #, machine
+msgctxt "07253ca02bda3903"
+msgid "COB_BEHEMOTHS"
+msgstr "Der Karneval der Bestien (Behemoths)"
+
+#, machine
+msgctxt "bf796527436ea814"
+msgid "COB_DEATH_WYRM"
+msgstr "Der Karneval der Bestien (Todeswürmer)"
+
+#, machine
+msgctxt "fb8391716c484630"
+msgid "COB_FORMORIANS"
+msgstr "Der Karneval der Bestien (Fomorer)"
+
+#, machine
+msgctxt "449de528aebc3bef"
+msgid "COB_SPIDER_DEMONS"
+msgstr "Der Karneval der Bestien (Spinnendämonen)"
+
+#, machine
 msgctxt "0ddb073a63f67bf1"
 msgid "COMMANDLINE_INVALID_IP_ADDRESS"
 msgstr "Ungültige IP-Adresse"
@@ -2320,14 +2340,64 @@ msgid "FRONT_END_BUTTON_SAVE"
 msgstr "Speichern"
 
 #, machine
+msgctxt "9d2412021c2b605a"
+msgid "FRONT_END_CAMPAIGN_Akaia"
+msgstr "Akaia"
+
+#, machine
+msgctxt "52174a26ac18d90b"
+msgid "FRONT_END_CAMPAIGN_Amboise"
+msgstr "Amboise"
+
+#, machine
+msgctxt "4126dd559f1050ab"
+msgid "FRONT_END_CAMPAIGN_Andalus"
+msgstr "Andalus"
+
+#, machine
+msgctxt "e53e1ab1d787a5ae"
+msgid "FRONT_END_CAMPAIGN_Angland"
+msgstr "Angland"
+
+#, machine
+msgctxt "37fbc116396a9305"
+msgid "FRONT_END_CAMPAIGN_Aquilos"
+msgstr "Aquilos"
+
+#, machine
+msgctxt "14d7718150e88797"
+msgid "FRONT_END_CAMPAIGN_Bohemundia"
+msgstr "Bohemundia"
+
+#, machine
+msgctxt "e9857078091b8abf"
+msgid "FRONT_END_CAMPAIGN_Burgosia"
+msgstr "Burgosia"
+
+#, machine
 msgctxt "1917161b665c407a"
 msgid "FRONT_END_CAMPAIGN_CONQUER_THIS_PROVINCE"
 msgstr "Die Eroberung dieser Provinz bringt: "
 
 #, machine
+msgctxt "13b4ff132bc901d8"
+msgid "FRONT_END_CAMPAIGN_Cravant"
+msgstr "Cravant"
+
+#, machine
+msgctxt "85d7eae8a06afcb9"
+msgid "FRONT_END_CAMPAIGN_Dacianus"
+msgstr "Dacianus"
+
+#, machine
 msgctxt "5957e36966bb01f0"
 msgid "FRONT_END_CAMPAIGN_ENTER_CAMPAIGN_NAME"
 msgstr "Name der Kampagne eingeben"
+
+#, machine
+msgctxt "b1c128e29d0dcf95"
+msgid "FRONT_END_CAMPAIGN_Etruscia"
+msgstr "Etruscia"
 
 #, machine
 msgctxt "50f6b8fb23f12e90"
@@ -2340,6 +2410,16 @@ msgid "FRONT_END_CAMPAIGN_IMPERIAL_ADVANCE"
 msgstr "Imperialer Fortschritt (max. 3)"
 
 #, machine
+msgctxt "4e0e001ed1038359"
+msgid "FRONT_END_CAMPAIGN_Ibericus"
+msgstr "Ibericus"
+
+#, machine
+msgctxt "2c6afd23be5d5abb"
+msgid "FRONT_END_CAMPAIGN_Illyricus"
+msgstr "Illyricus"
+
+#, machine
 msgctxt "8d0182f68ff90ca5"
 msgid "FRONT_END_CAMPAIGN_LOAD"
 msgstr "Kampagne laden"
@@ -2348,6 +2428,131 @@ msgstr "Kampagne laden"
 msgctxt "8d0182f68ff90ca5"
 msgid "FRONT_END_CAMPAIGN_LOAD_CAMPAIGN"
 msgstr "Kampagne laden"
+
+#, machine
+msgctxt "ba4703b3f49f310d"
+msgid "FRONT_END_CAMPAIGN_Liguriensis"
+msgstr "Liguriensis"
+
+#, machine
+msgctxt "81478146690a0e0e"
+msgid "FRONT_END_CAMPAIGN_Losatia"
+msgstr "Losatia"
+
+#, machine
+msgctxt "c20a30163aaa01c4"
+msgid "FRONT_END_CAMPAIGN_MAP_Akaia"
+msgstr "Akaia (5)"
+
+#, machine
+msgctxt "27cc4cbbe5daa6e3"
+msgid "FRONT_END_CAMPAIGN_MAP_Amboise"
+msgstr "Amboise (3)"
+
+#, machine
+msgctxt "22883315fbda9bc6"
+msgid "FRONT_END_CAMPAIGN_MAP_Andalus"
+msgstr "Andalus (2)"
+
+#, machine
+msgctxt "47a8d7262216c912"
+msgid "FRONT_END_CAMPAIGN_MAP_Angland"
+msgstr "Angland (3)"
+
+#, machine
+msgctxt "eadf8c68234d8861"
+msgid "FRONT_END_CAMPAIGN_MAP_Aquilos"
+msgstr "Aquilos (3)"
+
+#, machine
+msgctxt "1b31281cb5012800"
+msgid "FRONT_END_CAMPAIGN_MAP_Bohemundia"
+msgstr "Bohemundia (4)"
+
+#, machine
+msgctxt "6e3629e9ba81619a"
+msgid "FRONT_END_CAMPAIGN_MAP_Burgosia"
+msgstr "Burgosia (2)"
+
+#, machine
+msgctxt "5a80c6095ef76e40"
+msgid "FRONT_END_CAMPAIGN_MAP_Cravant"
+msgstr "Cravant (3)"
+
+#, machine
+msgctxt "678a225a5c1c9dca"
+msgid "FRONT_END_CAMPAIGN_MAP_Dacianus"
+msgstr "Dacianus (4)"
+
+#, machine
+msgctxt "625987fc5e18fd40"
+msgid "FRONT_END_CAMPAIGN_MAP_Etruscia"
+msgstr "Etruscia (6)"
+
+#, machine
+msgctxt "1df375a04b34cfea"
+msgid "FRONT_END_CAMPAIGN_MAP_Ibericus"
+msgstr "Ibericus (4)"
+
+#, machine
+msgctxt "c1cfa6a6c057912c"
+msgid "FRONT_END_CAMPAIGN_MAP_Illyricus"
+msgstr "Illyricus (4)"
+
+#, machine
+msgctxt "a43558744ca4e318"
+msgid "FRONT_END_CAMPAIGN_MAP_Liguriensis"
+msgstr "Liguriensis (6)"
+
+#, machine
+msgctxt "415b404c8030a9f2"
+msgid "FRONT_END_CAMPAIGN_MAP_Losatia"
+msgstr "Losatia (3)"
+
+#, machine
+msgctxt "ef1dc3182fcb06f0"
+msgid "FRONT_END_CAMPAIGN_MAP_Magiaria"
+msgstr "Magiaria (5)"
+
+#, machine
+msgctxt "f54deea5e7bf2d40"
+msgid "FRONT_END_CAMPAIGN_MAP_Occitania"
+msgstr "Occitania (3)"
+
+#, machine
+msgctxt "5961e8510b49ff08"
+msgid "FRONT_END_CAMPAIGN_MAP_Ostrovir"
+msgstr "Ostrovir (4)"
+
+#, machine
+msgctxt "adb67a55b7c3f2a1"
+msgid "FRONT_END_CAMPAIGN_MAP_Rusland"
+msgstr "Rusland (6)"
+
+#, machine
+msgctxt "112d937b7d356cd5"
+msgid "FRONT_END_CAMPAIGN_MAP_Ryetia"
+msgstr "Ryetia (5)"
+
+#, machine
+msgctxt "97646eeeef24774d"
+msgid "FRONT_END_CAMPAIGN_MAP_Samnos"
+msgstr "Samnos (2)"
+
+#, machine
+msgctxt "6e4ad8a5901dd89f"
+msgid "FRONT_END_CAMPAIGN_MAP_Tharingia"
+msgstr "Tharingia (4)"
+
+#, machine
+msgctxt "f4cc5b86014e51c9"
+msgid "FRONT_END_CAMPAIGN_MAP_Valakia"
+msgstr "Valakia (4)"
+
+#, machine
+msgctxt "04ff02243d71c17e"
+msgid "FRONT_END_CAMPAIGN_Magiaria"
+msgstr "Magiaria"
 
 #, machine
 msgctxt "55ff5782fad9d76d"
@@ -2360,6 +2565,16 @@ msgid "FRONT_END_CAMPAIGN_OVERWRITE_PROFILE"
 msgstr "Kampagne „%s“ gibt es schon. Überschreiben?"
 
 #, machine
+msgctxt "64fef8048d7050d8"
+msgid "FRONT_END_CAMPAIGN_Occitania"
+msgstr "Occitania"
+
+#, machine
+msgctxt "dbdd27a04667933f"
+msgid "FRONT_END_CAMPAIGN_Ostrovir"
+msgstr "Ostrovir"
+
+#, machine
 msgctxt "ac3e4d2f23d48670"
 msgid "FRONT_END_CAMPAIGN_PAGAN_ADVANCE"
 msgstr "Heidnischer Fortschritt (max. 3)"
@@ -2368,6 +2583,16 @@ msgstr "Heidnischer Fortschritt (max. 3)"
 msgctxt "a3876109fa65fd7d"
 msgid "FRONT_END_CAMPAIGN_RENAISSANCE_ADVANCE"
 msgstr "Renaissance-Fortschritt (max. 3)"
+
+#, machine
+msgctxt "0dd49f54ceffca88"
+msgid "FRONT_END_CAMPAIGN_Rusland"
+msgstr "Rusland"
+
+#, machine
+msgctxt "1a7e420b5466cfff"
+msgid "FRONT_END_CAMPAIGN_Ryetia"
+msgstr "Ryetia"
 
 #, machine
 msgctxt "ae1c7f13b7c0c47f"
@@ -2395,9 +2620,24 @@ msgid "FRONT_END_CAMPAIGN_STARTING_WOOD"
 msgstr "Material zu Beginn"
 
 #, machine
+msgctxt "0f5cba12717b2c78"
+msgid "FRONT_END_CAMPAIGN_Samnos"
+msgstr "Samnos"
+
+#, machine
 msgctxt "841abdc50b9e2533"
 msgid "FRONT_END_CAMPAIGN_TITLE"
 msgstr "Kampagne"
+
+#, machine
+msgctxt "552e3462fba1d948"
+msgid "FRONT_END_CAMPAIGN_Tharingia"
+msgstr "Tharingia"
+
+#, machine
+msgctxt "191f95596fea2402"
+msgid "FRONT_END_CAMPAIGN_Valakia"
+msgstr "Valakia"
 
 #, machine
 msgctxt "566082560c3c5296"
@@ -3485,6 +3725,221 @@ msgid "FRONT_END_SETTINGS_VICTORY_TIME"
 msgstr "Siegpunkte"
 
 #, machine
+msgctxt "0f143a885cd16fc6"
+msgid "FRONT_END_TIP_1"
+msgstr "Mir hat jemand geraten, mit Gold sparsam umzugehen: Je weiter Ihr im Technologiebaum kommt, desto wichtiger wird es, vor allem für die imperiale Gesinnung und die der Renaissance. - Jamid al Homsoun"
+
+#, machine
+msgctxt "59cee3e5121b6b5a"
+msgid "FRONT_END_TIP_10"
+msgstr "Eure Priester, Bischöfe und Inquisitoren fallen nicht auf die Verkleidungen der schändlichen Sukkuben herein, die die Rechtgläubigen zur Sünde verführen sollen. Lasst sie diese Scheusale aufspüren und vernichten! - Der Großinquisitor"
+
+#, machine
+msgctxt "fd276a3440f3967e"
+msgid "FRONT_END_TIP_11"
+msgstr "Die herrlichen Sukkuben, die schönen Königinnen der Nacht, können unter den engstirnigen imperialen Bauern Ketzerei verbreiten. Früh genug eingesetzt, bringt das ihren Aufbau gehörig durcheinander. - Nikikla, der Sukkubus"
+
+#, machine
+msgctxt "529911f4e0425dc1"
+msgid "FRONT_END_TIP_12"
+msgstr "Versteckt Späher, oder besser noch verkleidete Spione, in einem Wald nahe dem feindlichen Lager, dann habt Ihr den Feind stets im Auge. - Der Meisterspion"
+
+#, machine
+msgctxt "6a528dc2a033f5bb"
+msgid "FRONT_END_TIP_13"
+msgstr "Das Streben nach Wissen verschlingt Unmengen von Gold. Wer die unaufhaltsame Macht der Renaissance-Technik sucht, braucht viele Läden, Händler und Banken. - Lord Weird"
+
+#, machine
+msgctxt "eb60b20552b58a28"
+msgid "FRONT_END_TIP_15"
+msgstr "Je höher Ihr steht, desto weiter seht Ihr. Stellt Späher auf Hügel oder in Türme und Forts auf Hügeln, um möglichst weit zu sehen. - Prinzessin Sumarya"
+
+#, machine
+msgctxt "966bc20ed0fa597c"
+msgid "FRONT_END_TIP_16"
+msgstr "Nutzt das Gelände. Von einer Anhöhe schießen Bogenschützen weiter, und der Feind braucht länger zu ihnen. - Malthus Eisenhand"
+
+#, machine
+msgctxt "0b7e43d12d268992"
+msgid "FRONT_END_TIP_17"
+msgstr "Bildet Eure Leute aus! Übungsplätze sind sehr billig, und ein erfahrener Soldat ist einem Rekruten jederzeit überlegen! - Mercadier der Söldner"
+
+#, machine
+msgctxt "d190016878d3b26b"
+msgid "FRONT_END_TIP_18"
+msgstr "Kriegselefanten sind wie fahrende Forts mit Bogenschützen darin. Haltet mit ihnen Gebiete und reißt Gebäude im Nahkampf ein. Tod allen Ketzern! - Der oberste Hexenjäger"
+
+#, machine
+msgctxt "7404ae4e9abbb1ee"
+msgid "FRONT_END_TIP_19"
+msgstr "Sterben Abaddon oder Eure großen heidnischen Bestien zu oft am Exorzismus der grausamen, engstirnigen imperialen Kirchenmänner, dann schickt sie zusammen mit vielen Schnatternden Horden in die Schlacht. Ein Exorzismus richtet eine feste Menge Schaden an, die sich auf alle dämonischen Ziele verteilt. - JuJu die Voodoo-Königin"
+
+#, machine
+msgctxt "6d8d35c370e1c905"
+msgid "FRONT_END_TIP_2"
+msgstr "Meistert das Gefecht der verbundenen Waffen, und die Welt ist Euer. - Ignis, der Lordprotektor"
+
+#, machine
+msgctxt "16116c1738ac47c1"
+msgid "FRONT_END_TIP_20"
+msgstr "Wer den heidnischen Weg geht, sollte sich gefundene Gold- und Felsvorkommen vielleicht aufheben. Später kann ein Erzdruide Elementare daraus machen! Grooaaar!!!!! - Gorgo die Bestie"
+
+#, machine
+msgctxt "3631d926304135bd"
+msgid "FRONT_END_TIP_22"
+msgstr "Vorsicht mit der Forschung Gemeinsame Sicht. Wenn Ihr Euren Verbündeten alle Eure Truppen und Gebäude zeigt, sollten sie besser vertrauenswürdig sein! - Voolmax der Verwesende"
+
+#, machine
+msgctxt "07a3e9a9d0257a38"
+msgid "FRONT_END_TIP_23"
+msgstr "Achtet darauf, dass Schützen und Belagerungswaffen immer genug Munition haben. Nehmt Vorratswagen, oder haltet sie nahe bei Türmen. - Sir John Ravenswood"
+
+#, machine
+msgctxt "d50a5f55dd1503b3"
+msgid "FRONT_END_TIP_24"
+msgstr "Ihr könnt neuen Einheiten im Voraus ein Ziel geben. Wählt zum Beispiel eine Kaserne und klickt mit rechts dorthin, wohin sie ihre neuen Einheiten schicken soll. - Grayhame, Fürst der Pasteten"
+
+#, machine
+msgctxt "5d7eeba4a97348aa"
+msgid "FRONT_END_TIP_25"
+msgstr "Greift der Feind mit aller Macht an, dann spielt ihm ein hübsches Lied vor, das ihn beruhigt. Eines Tages klappt es bestimmt! - Nicolo Ricolo der Spielmann"
+
+#, machine
+msgctxt "2a1feba840069cdc"
+msgid "FRONT_END_TIP_26"
+msgstr "Verbundene Waffen? Nun, unter gleichen Umständen schlägt schwere Infanterie schwere Kavallerie, schwere Kavallerie schlägt leichte Infanterie, leichte Infanterie schlägt schwere Infanterie und leichte Kavallerie, leichte Kavallerie schlägt schwere Infanterie und schwere Kavallerie – alles klar? - Belisar der Hammer"
+
+#, machine
+msgctxt "3b015e5657429530"
+msgid "FRONT_END_TIP_27"
+msgstr "Bauern sind großartig! Habt immer ein, zwei Bauern bei Euren Wachtürmen und Forts, die reparieren und Feuer löschen. - Blacklére der Bauer"
+
+#, machine
+msgctxt "65c4e895d83eed70"
+msgid "FRONT_END_TIP_28"
+msgstr "Mönche heilen Leute ganz von selbst. Baut Eure Klöster nahe an die vorderste Verteidigungslinie, dann dienen sie gut als Feldlazarett. - Mazaron, der Schwarze Kardinal"
+
+#, machine
+msgctxt "dffcc9de1ae3ee00"
+msgid "FRONT_END_TIP_29"
+msgstr "Opfert Bauern am Weidenmann, um Abaddon schneller zu beschwören. - Xaphan der Dämonenfürst"
+
+#, machine
+msgctxt "50dc9838bed06ca0"
+msgid "FRONT_END_TIP_3"
+msgstr "Ich achte stets darauf, gut und modisch gekleidet zu sein. - Andreas von den Pfauenhosen"
+
+#, machine
+msgctxt "0f621af2d19bdc62"
+msgid "FRONT_END_TIP_30"
+msgstr "Im Lauf der Jahre habe ich gelernt, dass Betteln um Gnade oft die beste Taktik ist. - Kang der Gnadenlose III."
+
+#, machine
+msgctxt "67a302914cd57298"
+msgid "FRONT_END_TIP_31"
+msgstr "Verbündet Euch mit allen und baut eine schöne große Armee auf. Dann erklärt heimtückisch Eurem schwächsten Verbündeten den Krieg und vernichtet ihn! - General Chi die Schlange"
+
+#, machine
+msgctxt "f3811a7faf7441de"
+msgid "FRONT_END_TIP_32"
+msgstr "Greift Ihr mit schwerer Kavallerie an, dann im Keil, vor allem, wenn Ihr schwere Infanterie angreifen müsst – so läuft Eure Kavallerie nicht davon. - Paul der Einfältige"
+
+#, machine
+msgctxt "6df134df0d247c07"
+msgid "FRONT_END_TIP_33"
+msgstr "Sie haben es alle auf mich abgesehen, also schließe ich mich in meiner Burg ein und foltere ein paar Gefangene. - Baron Boucher"
+
+#, machine
+msgctxt "816c63981ddecf2c"
+msgid "FRONT_END_TIP_34"
+msgstr "Die Leute ahnen nicht, dass ihre Beine in Wahrheit aus Glas sind. Geht also vorsichtig, damit sie nicht zerspringen. - Mercurius der Irre"
+
+#, machine
+msgctxt "926c1bfb406d6441"
+msgid "FRONT_END_TIP_35"
+msgstr "Warum sollte ich Euch Hinweise geben? Letztes Mal habt Ihr mich völlig zerschmettert, aber diesmal nehme ich Rache! - Icthyus Granitas, der Oberste Patriarch"
+
+#, machine
+msgctxt "808d7974aa20391e"
+msgid "FRONT_END_TIP_36"
+msgstr "Befehlt Euren reinen Bischöfen, Priestern und Inquisitoren, Eure Truppen zu bewachen, dann segnen, exorzieren und verbannen sie von selbst! - Sir Marius"
+
+#, machine
+msgctxt "9340f2bc73ee27ee"
+msgid "FRONT_END_TIP_37"
+msgstr "Feindliche Spione und Sukkuben schleichen sich als Eure Bauern verkleidet in Euer Gebiet. Eure eigenen Spione, Priester, Inquisitoren und Hohepriesterinnen können sie entlarven. - Sir Guillame der Tapfere"
+
+#, machine
+msgctxt "87d509d22b061e28"
+msgid "FRONT_END_TIP_38"
+msgstr "Musketiere schießen nur geradeaus und nie im Bogen. In hügeligem Gelände treffen sie ihre Ziele oft gar nicht, also achtet genau auf den Boden! - Thomas der Ketzer"
+
+#, machine
+msgctxt "de13f722a1343788"
+msgid "FRONT_END_TIP_39"
+msgstr "Denkt an die Forschung Armbrust. Bauern in Türmen sind gute Verteidiger und müssen nicht eigens ernährt werden. - „Il Toro“, Don Spencio"
+
+#, machine
+msgctxt "1041482d0daaed82"
+msgid "FRONT_END_TIP_4"
+msgstr "Tötet alle. - Liktor Gawain der Schinder"
+
+#, machine
+msgctxt "cf77bac9051ff2db"
+msgid "FRONT_END_TIP_40"
+msgstr "Lasst Priester, Bischöfe und Inquisitoren in den Dorfkirchen beten – das verstärkt die Wirkung der Kirche auf die Bauern der Gegend. - Mazaron, der Schwarze Kardinal"
+
+#, machine
+msgctxt "46a8c990843f66fe"
+msgid "FRONT_END_TIP_41"
+msgstr "Triboks mit Sprenggeschossen sind in der Verteidigung so hervorragend wie im Angriff. Ihre Geschosse richten auf einer großen Fläche Schaden an – genau richtig gegen Horden von Angreifern. - William der Automat"
+
+#, machine
+msgctxt "fde919fc602010e9"
+msgid "FRONT_END_TIP_42"
+msgstr "Elefanten legen die Befestigungen des Feindes im Nu in Trümmer und geben obendrein ein recht bequemes fahrendes Schlafzimmer ab. - Bestienmeister Brist"
+
+#, machine
+msgctxt "2dd92e1fddd4cf99"
+msgid "FRONT_END_TIP_43"
+msgstr "Fresst sie alle! - Mathieu van Berger"
+
+#, machine
+msgctxt "4ed9764e91823e06"
+msgid "FRONT_END_TIP_44"
+msgstr "Mit der Geisterarmee der Hohepriesterin lockt Ihr Feinde in einen Hinterhalt oder von etwas weg, das sie verteidigen. - JuJu die Voodoo-Königin"
+
+#, machine
+msgctxt "2d5ad19f7d0bccc4"
+msgid "FRONT_END_TIP_45"
+msgstr "Findet die Engpässe auf der Karte und verteidigt sie stark. Sind Eure Grenzen sicher, dann greift an. - Belisar der Hammer"
+
+#, machine
+msgctxt "37cb7818b82e98e9"
+msgid "FRONT_END_TIP_5"
+msgstr "Gute Aufklärung ist entscheidend: Dank der Augen der Späher schießen Eure leichten Truppen viel weiter, als sie es allein könnten. - Ishaka Nzolo"
+
+#, machine
+msgctxt "b25057cefd38d1eb"
+msgid "FRONT_END_TIP_6"
+msgstr "Ich überfalle sie gern so schnell wie möglich mit einer Horde Barbaren! Das macht ihnen schnell den Garaus. Und wenn nicht – tja, ähm ... - Hochkönigin Zinerva"
+
+#, machine
+msgctxt "6a7c487f8c235d96"
+msgid "FRONT_END_TIP_7"
+msgstr "Nehmt das Geld und lauft. - Kanzler Baille der Kahle"
+
+#, machine
+msgctxt "0f297da31415ec8e"
+msgid "FRONT_END_TIP_8"
+msgstr "Behaltet die Rohstoffe in Euren Dörfern im Auge. Kommt ein Überschuss nicht schnell genug in Euren Gesamtvorrat, dann baut noch einen Karren. - General Chi die Schlange"
+
+#, machine
+msgctxt "5fcad668aa70f01f"
+msgid "FRONT_END_TIP_9"
+msgstr "Überfallt den Feind zur Ablenkung. Lasst Eure Plünderer ruhig sterben, sie sind nur Bauernopfer. Schleust aber während des Kampfes einen Spion oder mehrere in die feindliche Stadt und legt ein paar Brände, solange Euer törichter Gegner abgelenkt ist. Mit etwas Glück liegt seine ganze Stadt in Asche. - Der Meisterspion"
+
+#, machine
 msgctxt "146a8d829eb55ffe"
 msgid "FRONT_END_TITLE_TIP_OF_THE_DAY"
 msgstr "Worte der Weisheit"
@@ -3728,6 +4183,26 @@ msgstr "\\cIhr seid zu stark – ich ergebe mich!"
 msgctxt "a6199cbd2256283d"
 msgid "GOLD_OUTCROPPING"
 msgstr "Goldvorkommen\nLasst Bauern hier nach Gold graben!"
+
+#, machine
+msgctxt "599e29b7204503c0"
+msgid "GT_ALL_CONVERT_TO_MILITIA"
+msgstr "\\cAlle Bauern zur Miliz einziehen?"
+
+#, machine
+msgctxt "cbb4b07c6121636d"
+msgid "GT_CONVERT_TO_MILITIA"
+msgstr "\\cBauern zur Miliz einziehen?"
+
+#, machine
+msgctxt "0797822b4f1f755e"
+msgid "GT_DISMISS_TROOPS"
+msgstr "\\cTruppen entlassen?"
+
+#, machine
+msgctxt "822ac165d9a1ba53"
+msgid "GT_MILITIA_CONVERT_TO_PEASANT"
+msgstr "\\cDie ganze Miliz entlassen?"
 
 #, machine
 msgctxt "ad1dfbf9f425c189"
@@ -4658,6 +5133,81 @@ msgstr "Händler\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nBringt in ein
 msgctxt "a5f5f497f790db52"
 msgid "Michael_Statue_requires_University"
 msgstr "Statue des Erzengels, benötigt: Kreuzzug (Kathedrale)"
+
+#, machine
+msgctxt "9b2ad507b9cf69c1"
+msgid "Military_1_End"
+msgstr "\\cDieses Prinzip heißt GEFECHT DER VERBUNDENEN WAFFEN.\nIhr werdet bald merken, dass selbst eine große Armee,\ndie seinen Lehren nicht folgt,\neinem kleineren Gegner unterliegt, der es tut.\nDer Angriffszeiger zeigt dies durch seine Farbe an.\nLernt diese Lektion lieber nicht auf die harte Tour!"
+
+#, machine
+msgctxt "3f1fd483cb623aa7"
+msgid "Military_1_HC"
+msgstr "\\cSchwere Kavallerie ist gut gepanzert und kommt\nschnell in den Nahkampf mit ihrem Ziel.\nGegen schwere Infanterie schlägt sie sich nicht gut,\ndoch den Abstand zu Bogenschützen überwindet sie rasch,\nund für leicht gepanzerte Ziele ist sie dann verheerend."
+
+#, machine
+msgctxt "912f77b40e9f9b49"
+msgid "Military_1_HC_V_LI"
+msgstr "\\cSchwere Kavallerie ist schnell genug, um leichte Infanterie zu schlagen."
+
+#, machine
+msgctxt "a6fea2c6f9d28ddb"
+msgid "Military_1_HI"
+msgstr "\\cSchwere Infanterie wie die Speerkämpfer ist gut\ngepanzert und im Nahkampf verheerend,\nzahlt für ihre große Widerstandskraft\naber mit geringem Tempo."
+
+#, machine
+msgctxt "6d4ef0d78fb1649d"
+msgid "Military_1_HI_V_HC"
+msgstr "\\cSchwere Infanterie ist gegen schwere Kavallerie am stärksten."
+
+#, machine
+msgctxt "27f30f737c53273b"
+msgid "Military_1_Intro_1"
+msgstr "\\cEin großer König muss zugleich\ndas Herz und der Schwertarm seines Volkes sein.\nHier lernt Ihr die Stärken und Schwächen\nder Soldaten unter Eurem Befehl kennen."
+
+#, machine
+msgctxt "f88f62c01a06ea39"
+msgid "Military_1_Intro_2"
+msgstr "\\cAlle militärischen Einheiten,\nüber die Ihr verfügt, gehören im Großen und Ganzen\nzu einer der folgenden vier Arten."
+
+#, machine
+msgctxt "ea320b3081207e16"
+msgid "Military_1_LC"
+msgstr "\\cRichtig eingesetzt, gehört leichte Kavallerie\nzu den nützlichsten Soldaten Eurer Armee.\nMit ihren Schusswaffen setzt sie Gegnern\naus der Ferne zu, und dank ihres Tempos\nhält sie selbst zu schwerer Kavallerie Abstand."
+
+#, machine
+msgctxt "0a1bb6de504cb089"
+msgid "Military_1_LC_V_HI"
+msgstr "\\cLeichte Kavallerie schlägt schwere Infanterie und schwere Kavallerie ..."
+
+#, machine
+msgctxt "d7845ad2fc4fb33a"
+msgid "Military_1_LC_V_LI"
+msgstr "\\c... aber leichte Infanterie schießt immer weiter."
+
+#, machine
+msgctxt "b8091c525dd8ec89"
+msgid "Military_1_LI"
+msgstr "\\cLeichte Infanterie, zum Beispiel dieser Bogenschütze,\nhält sich den Feind mit Schusswaffen und Tempo vom Leib.\nSie greift aus großer Entfernung an und nutzt\nihr Tempo, um auf dem Schlachtfeld zu manövrieren\nund sich vor langsameren Gegnern zurückzuziehen."
+
+#, machine
+msgctxt "f4ea7521804a1d6b"
+msgid "Military_1_LI_V_HI"
+msgstr "\\cWenn sie plänkelt, ist leichte Infanterie für schwere Infanterie tödlich."
+
+#, machine
+msgctxt "f67ce60d5cbdf82c"
+msgid "Military_1_SW"
+msgstr "\\cEine fünfte Art braucht eine eigene Beschreibung:\ndie Belagerungswaffen.\nSie dienen vor allem dazu, Bauwerke zu zerstören.\nManche schleudern schwere Geschosse über\ngrößte Entfernungen, andere halten gewaltig viel aus,\num nah heranzukommen und den Feind zu Staub zu zermalmen\noder seine Verteidigung ganz zu umgehen."
+
+#, machine
+msgctxt "8efdeb45a5d22c1a"
+msgid "Military_1_SW1"
+msgstr "\\cDoch alle haben eine große Schwäche:\nIm Nahkampf halten sie nicht lange stand,\nund weil sie so langsam sind,\nmüssen sie stets gut verteidigt werden."
+
+#, machine
+msgctxt "19e13bbc0a67ad7e"
+msgid "Military_1_SW3"
+msgstr "\\cIhr müsst lernen, alle diese Waffen\ngemeinsam einzusetzen, ihre Stärken zu nutzen\nund ihre Schwächen auszugleichen,\nwenn Ihr auf dem Schlachtfeld siegen wollt."
 
 #, machine
 msgctxt "40ab9fd8d7eecc67"
