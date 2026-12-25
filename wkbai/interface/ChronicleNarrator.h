@@ -6,7 +6,7 @@
 // The words are in redata/chronicle/english.txt: sentence slots of ten and more forms each, and a
 // lexicon of words with their alternatives ({KILLED}: slew, cut down, struck down, ...), some by
 // the event's weather, time of day, season, size or a death's cause. The game puts the facts in
-// ({UNIT}, {PLACE}, {SIDES}, ...).
+// ({UNIT}, {PLACE}, {SIDES}, ...); every other word, the small ones too, is the book's.
 
 #pragma once
 
@@ -42,13 +42,25 @@ struct ChronicleNarrator {
 	static std::vector<Piece> narrate(const GameChronicle::Event& e, const Context& c);
 	// the date line over it: "Spring, the year 1000, dusk" / "Day 3, morning" / "0:42"
 	static std::string dateLine(float time, const Context& c);
+	// the event's title: "Battle of Ergor", "Village founded at Fangorn"
+	static std::string title(const GameChronicle::Event& e);
+	// for the statistics view: a unit type's name (one or several), a death's cause as the server
+	// says it ("froze to death")
+	static std::string typeName(const std::string& type, int count = 1);
+	static std::string causeName(const std::string& extra);
 	// the pieces as one string (tests, logs)
 	static std::string plain(const std::vector<Piece>& pieces);
 
 	// the words: read from redata/chronicle/english.txt at the first narration (false: not found);
 	// loadText reads them from a string instead (tests, mods). Lines: "@WORD = a | b",
 	// "[slot]" and its forms.
-	static bool load();
+	// Every language has a book of its own, redata/chronicle/<code>.txt, with its own sentences and
+	// its own grammar; one that lacks a slot of the English isn't used: the whole chronicle, dates
+	// and titles too, is told in English then. load() takes the language of the game (as the first
+	// narration does by itself), load(code) that one until the next load(); false: English instead.
+	static bool load(const std::string& code = std::string());
+	// the English sentence slots a language's book lacks
+	static std::vector<std::string> missing(const std::string& code);
 	static void loadText(const std::string& text);
 	static const std::map<std::string, std::vector<std::string>>& words();
 	static const std::map<std::string, std::vector<std::string>>& sentences();

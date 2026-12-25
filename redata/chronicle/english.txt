@@ -30,6 +30,112 @@
 #   {VICTIM} the raided side   {KILLER} who slew a hero (in CAUSE.slain)
 #
 # "a" before a vowel becomes "an" by itself.
+#
+# OTHER LANGUAGES: a book of their own, <code>.txt (de.txt), with the same slots and their own
+# sentences: order, cases and genders are the book's. The words under "grammar" below are how the
+# facts read; there a fact can have FORMS: {SIDE:dat} asks for @PLAYER:dat, then @PLAYER, then the
+# plain name. See redata/lang/TRANSLATING.md.
+
+# ---------------------------------------------------------------- grammar
+
+# English's own rules in the code: a/an, "when," -> "when", plurals of unit types
+@RULES = english
+
+# numbers in words ({COUNT}, {KILLS}, ...); without a word the figures ({IT})
+@NUM.0 = none
+@NUM.1 = one
+@NUM.2 = two
+@NUM.3 = three
+@NUM.4 = four
+@NUM.5 = five
+@NUM.6 = six
+@NUM.7 = seven
+@NUM.8 = eight
+@NUM.9 = nine
+@NUM.10 = ten
+@NUM.11 = eleven
+@NUM.12 = twelve
+
+# {DAY}; "mod1" is 21, 31, 101, not 11
+@ORD.1 = first
+@ORD.2 = second
+@ORD.3 = third
+@ORD.4 = fourth
+@ORD.5 = fifth
+@ORD.6 = sixth
+@ORD.7 = seventh
+@ORD.8 = eighth
+@ORD.9 = ninth
+@ORD.10 = tenth
+@ORD.11 = eleventh
+@ORD.12 = twelfth
+@ORD.mod1 = {IT}st
+@ORD.mod2 = {IT}nd
+@ORD.mod3 = {IT}rd
+@ORD = {IT}th
+
+# lists: "A, B and C"
+@LIST_MORE = {A}, {B}
+@LIST_LAST = {A} and {B}
+
+# a side ({SIDE}, {WINNER}, {OWNER}, ...), and as an owner ({SIDE_S}, {OWNER_S}, ...). Tags: "none"
+# and "settlers" no player known, "sides" no one known in a fight, "ends-s" a name ending in s,
+# "first-the" a name of several words beginning with "the" ({REST} the others)
+@PLAYER.none = its people
+@PLAYER.settlers = settlers
+@PLAYER.sides = the warring sides
+@PLAYER_S.none = its people's
+@PLAYER_S.settlers = the settlers'
+@PLAYER_S.ends-s = {IT}'
+@PLAYER_S = {IT}'s
+# the barbarians' player ("Baresark Player")
+@BARBARIANS = the {NAME}s
+
+# a unit: "late" dead since, "lost" without any name, "unnamed" known by its type only
+@UNIT.late = the late {IT}
+@UNIT.lost = a warrior whose name is lost
+@UNIT.unnamed-vowel = an {IT}
+@UNIT.unnamed = a {IT}
+@UNIT_S = {IT}'s
+@TYPE.none = warrior
+@RAZER = {SIDE_S} {UNIT_BARE}
+
+@PLACE.none = a nameless place in the wilds
+@PLACE:title.none = the wilds
+@A_SETTLEMENT = a {IT}
+@DATE.none = Once
+
+@KILLS_PHRASE.1 = one kill
+@KILLS_PHRASE = {IT} kills
+@KILLS_FOES.1 = the one foe slain
+@KILLS_FOES = the {IT} foes slain
+@N_FOES.1 = one {FOE_WORD}
+@N_FOES = {IT} {FOE_WORD}
+@KILLS_CLAUSE = , slayer of {IT},
+@CAUSE_CLAUSE = , {IT}
+@TYPE_CLAUSE = , {IT}
+@LOSS = {SIDE} {N}
+
+# the events' titles, and the date above each
+@TITLE.battle = Battle of {PLACE:title}
+@TITLE.siege = Siege of {PLACE:title}
+@TITLE.raid = Raid on {PLACE:title}
+@TITLE.founded = {WHAT} founded at {PLACE:title}
+@TITLE.destroyed = {WHAT} destroyed at {PLACE:title}
+@TITLE.fallen = The fall of {WHAT} at {PLACE:title}
+@DATELINE.season-tod = {SEASON}, the year {YEAR}, {TOD}
+@DATELINE.season = {SEASON}, the year {YEAR}
+@DATELINE.day-tod = Day {DAY}, {TOD}
+@CAL_SEASON.spring = Spring
+@CAL_SEASON.summer = Summer
+@CAL_SEASON.autumn = Autumn
+@CAL_SEASON.winter = Winter
+@CAL_TOD.dawn = dawn
+@CAL_TOD.morning = morning
+@CAL_TOD.noon = noon
+@CAL_TOD.afternoon = afternoon
+@CAL_TOD.dusk = dusk
+@CAL_TOD.night = night
 
 # ---------------------------------------------------------------- the calendar
 
