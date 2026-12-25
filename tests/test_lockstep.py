@@ -86,6 +86,33 @@ class LockstepTest(unittest.TestCase):
         dropped = [int(n) for n in re.findall(r"guest \d+'s message dropped \(\d+ bytes; (\d+) dropped so far\)", h)]
         self.assertTrue(dropped, 'no message dropped' + tail)
 
+    def test_languages(self):
+        """a German host and an English guest, with AI Generals: the same game on both (the host
+        compares the guest's state hashes), whatever the language"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, language='de', lockstepMultiplayer=True, lobbyTest={
+            'host': '6 Player Tribes Unite.lvl', 'guestSlot': 2, 'startAfter': 3000, 'aiGeneral': 'Kingmaker Player'}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, language='en', lobbyTest={'join': '127.0.0.1:%d' % port}))
+
+        def compared():
+            found = re.findall(r'LOCKSTEP host at step (\d+): (\d+) guest hashes compared', host.text())
+            return (int(found[-1][0]), int(found[-1][1])) if found else (0, 0)
+
+        ok = tm.wait_for(lambda: compared()[0] >= 6000 or 'LOCKSTEP STOP' in host.text(), 400)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the game did not reach step 6000' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h + g, tail)
+        self.assertNotIn('differs', h + g, tail)
+        self.assertRegex(h, r"Localization: de, \d+ texts, \d+ of the original's", tail)
+        self.assertNotIn('Localization: de,', g, tail)
+        self.assertIn('A:Kingmaker Player', h, tail)
+        step, hashes = compared()
+        print('\n  German host, English guest: step %d, %d guest hashes compared' % (step, hashes))
+        self.assertGreater(hashes, step // 10 // 2, tail)
+
     def test_save_start(self):
         # a save game of a two humans' skirmish (made by wkbai's LockstepGuest test in the host's user folder)
         user = str(Path(self.tmp) / 'HostUser')

@@ -6,7 +6,10 @@
 #include "bitmap.h"
 #include "../file.h"
 #include "../imgui/imgui.h"
+#include "UiFonts.h"
 #include <algorithm>
+#include <array>
+#include <cfloat>
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -21,6 +24,19 @@ namespace {
 		if (path.rfind(".\\", 0) == 0 || path.rfind("./", 0) == 0)
 			path = path.substr(2);
 		return path;
+	}
+
+	// The character's place in Windows-1252 (dashes, quotes, the euro sign); others as they are
+	unsigned windows1252(unsigned c)
+	{
+		static const unsigned from128[32] = { 0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0,
+			0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178 };
+		if (c < 256)
+			return c;
+		for (unsigned i = 0; i < 32; i++)
+			if (from128[i] == c)
+				return 128 + i;
+		return c;
 	}
 
 	// The next character of UTF-8 text (wkbre2 converts Language.txt to UTF-8); a byte that
@@ -42,16 +58,21 @@ namespace {
 		if ((b & 0xE0) == 0xC0 && continuation(1)) {
 			const unsigned c = ((b & 0x1Fu) << 6) | ((unsigned char)text[i] & 0x3Fu);
 			i += 1;
-			return c;
+			return windows1252(c);
 		}
-		if ((b & 0xF0) == 0xE0 && continuation(2)) { i += 2; return '?'; }
-		if ((b & 0xF8) == 0xF0 && continuation(3)) { i += 3; return '?'; }
+		if ((b & 0xF0) == 0xE0 && continuation(2)) {
+			const unsigned c = ((b & 0x0Fu) << 12) | (((unsigned char)text[i] & 0x3Fu) << 6) | ((unsigned char)text[i + 1] & 0x3Fu);
+			i += 2;
+			return windows1252(c);
+		}
+		if ((b & 0xF8) == 0xF0 && continuation(3)) { i += 3; return 0x10000; } // (no such font has any)
 		return b;
 	}
 }
 
 bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 {
+	serif = fontFile.find("Morpheus") != std::string::npos;
 	if (!FileExists(fontFile.c_str())) {
 		printf("WARNING: font \"%s\" not found\n", fontFile.c_str());
 		return false;
@@ -87,6 +108,9 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 		}
 	}
 
+	// each glyph's picture (its opacity), to find the "?" the original's fonts draw for a character
+	// they don't have
+	std::array<std::string, 256> pictures;
 	for (const auto& [file, first] : strips) {
 		if (!FileExists(file.c_str())) {
 			printf("WARNING: font image \"%s\" not found\n", file.c_str());
@@ -130,6 +154,9 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 			g.v1 = 1.0f;
 			g.width = runs[i].second;
 			g.advance = runs[i].second + glyphGap;
+			for (int y = 0; y < bmp.height; y++)
+				for (int x = runs[i].first; x < runs[i].first + runs[i].second; x++)
+					pictures[first + i].push_back((char)px[(y * bmp.width + x) * 4 + 3]);
 		}
 		if (height == 0)
 			height = bmp.height;
@@ -137,11 +164,39 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 	for (const auto& [code, delta] : advanceDeltas)
 		if (code >= 0 && code < 256)
 			glyphs[code].advance += delta;
+	// The dashes and quotes (128-159) without a picture, or with that "?", are drawn as the plain
+	// ones; others lose the "?", so that covers() gives the text to the other font
+	for (int c = 128; c < 160; c++) {
+		if (glyphs[c].tex && !pictures['?'].empty() && pictures[c] == pictures['?'])
+			glyphs[c] = Glyph();
+		if (glyphs[c].tex)
+			continue;
+		switch (c) {
+		case 0x84: case 0x93: case 0x94: glyphs[c] = glyphs['"']; break;
+		case 0x82: case 0x91: case 0x92: glyphs[c] = glyphs['\'']; break;
+		case 0x96: case 0x97: glyphs[c] = glyphs['-']; break;
+		}
+	}
+	return true;
+}
+
+bool BitmapFont::covers(std::string_view text) const
+{
+	for (size_t i = 0; i < text.size();) {
+		const unsigned c = nextChar(text, i);
+		if (c <= 32 || c == 0xA0)
+			continue;
+		// (below 128: as before, a character without a picture is a space)
+		if (c >= 256 || (c >= 128 && !glyphs[c].tex))
+			return false;
+	}
 	return true;
 }
 
 float BitmapFont::measure(std::string_view text) const
 {
+	if (ImFont* other = covers(text) ? nullptr : UiFonts::Get(serif))
+		return other->CalcTextSizeA((float)height, FLT_MAX, 0.0f, text.data(), text.data() + text.size()).x;
 	float widest = 0.0f, x = 0.0f;
 	for (size_t i = 0; i < text.size();) {
 		const unsigned c = std::min(nextChar(text, i), 255u);
@@ -153,6 +208,10 @@ float BitmapFont::measure(std::string_view text) const
 
 void BitmapFont::draw(ImDrawList* list, float x, float y, std::string_view text, uint32_t colour, float scale) const
 {
+	if (ImFont* other = covers(text) ? nullptr : UiFonts::Get(serif)) {
+		list->AddText(other, height * scale, ImVec2(x, y), colour, text.data(), text.data() + text.size());
+		return;
+	}
 	const float startX = x;
 	for (size_t i = 0; i < text.size();) {
 		const unsigned c = std::min(nextChar(text, i), 255u);
