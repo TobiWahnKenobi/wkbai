@@ -688,6 +688,8 @@
 
 # die Namen der Schiffe (redata/names); französische und skandinavische bleiben
 @NAMED.ship-nth = {NAME} {N}
+@NAMED:acc.ship-nth = {NAME:acc} {N}
+@NAMED:dat.ship-nth = {NAME:dat} {N}
 @SHIP.Sea-Hawk = Seefalke
 @SHIP.Wavecutter = Wellenschneider
 @SHIP.Gull = Möwe
