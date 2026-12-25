@@ -86,6 +86,23 @@ class LockstepTest(unittest.TestCase):
         dropped = [int(n) for n in re.findall(r"guest \d+'s message dropped \(\d+ bytes; (\d+) dropped so far\)", h)]
         self.assertTrue(dropped, 'no message dropped' + tail)
 
+    def test_own_options(self):
+        """a guest whose own options that change the game differ from its host's ("Improved mixed
+        formations" in the options menu) plays by the host's"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, improvedFormations=False, formationsFaceAttacks=True, threatAvoidance=True,
+                                         lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g = host.text(), guest.text()
+        tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
+        self.assertTrue(ok, 'the game did not reach step 1500' + tail)
+        self.assertNotIn('LOCKSTEP STOP', h, tail)
+        self.assertIn("LOCKSTEP guest: the host's options: improvedFormations 1, formationsFaceAttacks 0, threatAvoidance 0", g, tail)
+
     def test_save_start(self):
         # a save game of a two humans' skirmish (made by wkbai's LockstepGuest test in the host's user folder)
         user = str(Path(self.tmp) / 'HostUser')

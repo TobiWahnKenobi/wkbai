@@ -47,6 +47,24 @@ FUNCS = ('sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|exp2|expm1|log|log
 CALL = re.compile(r'(?<![\w.>:])(?:std::)?(' + FUNCS + r')f?\s*\(|(?<![\w.>])std::(' + FUNCS + r')f?\s*\(')
 ALLOW = re.compile(r'//\s*det:')
 
+# The player's own settings (wkconfig.json, the options menu) read in the simulation's files. Each
+# player of a lockstep game has their own: one that changes how the game plays must be the game's
+# (Server::readPlayOptions and aiSettingsText: the host's for every guest, a save's and a recording's).
+# These are such ones, or change nothing in the game state (checked by hand):
+SETTING = re.compile(r'g_settings\s*(?:\.\s*(?:value(?:<[^(]*>)?|at|find|contains)\s*\(|\[)\s*"(\w+)"')
+GAMES_OWN = {'improvedFormations', 'formationsFaceAttacks', 'threatAvoidance'} # (read in server.cpp only: readPlayOptions)
+SETTINGS_FINE = {
+    # the simulation fingerprint's settings line: compared with the host's, kept with a recording
+    'simStepMs', 'commandsPerStep', 'commandWorkPerStep', 'parallelSight',
+    # in the save, or the host's alone
+    'gameVersion', 'simSeed', 'saveFormat', 'playerName', 'modAllowList',
+    # the lockstep's own pace and checks
+    'stateHashEvery', 'lockstepDelay', 'lockstepHashEvery', 'lockstepMaxLead', 'lockstepRealtime', 'lockstepSnapshotJoins',
+    'lockstepDesyncDrops', 'lockstepDropStalledAfter', 'lockstepSaveOnHostLeft', 'lockstepPaceBuffer',
+    # the same game with any value: threads, traces, logs, folders
+    'pathThreads', 'environmentTrace', 'profileSim', 'commandLog', 'aiTrace', 'tracePrefixFilter', 'compileTimes', 'modsPath',
+}
+
 
 def strip_strings(line):
     return re.sub(r'"(?:\\.|[^"\\])*"', '""', line)
@@ -78,7 +96,23 @@ def calls():
     return found
 
 
+def settings_read():
+    found = []
+    for name in SIM_FILES:
+        for no, raw in enumerate((SRC / name).read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+            if ALLOW.search(raw):
+                continue
+            for m in SETTING.finditer(raw.split('//', 1)[0]):
+                if m.group(1) not in SETTINGS_FINE and not (name == 'server.cpp' and m.group(1) in GAMES_OWN):
+                    found.append('%s:%d: %s' % (name, no, raw.strip()))
+    return found
+
+
 class DetMath(unittest.TestCase):
+    def test_no_players_own_settings(self):
+        found = settings_read()
+        self.assertFalse(found, "\nA player's own setting read in the simulation (make it the game's, see GAMES_OWN):\n" + '\n'.join(found))
+
     def test_files_listed_exist(self):
         missing = [n for n in SIM_FILES if not (SRC / n).exists()]
         self.assertFalse(missing, 'not found (renamed or removed: the list follows): %s' % missing)

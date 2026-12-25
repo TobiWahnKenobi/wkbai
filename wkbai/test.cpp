@@ -11509,6 +11509,15 @@ void Test_BuildIdentity()
 		const std::string text = a.aiSettingsText();
 		Server b;
 		b.applyAiSettingsText(text);
+		// the player's options that change how the game plays: the saved or hosted game's, whatever this
+		// computer's are (a guest with "Improved mixed formations" off left its host's lockstep)
+		Server mine;
+		mine.improvedFormations = !a.improvedFormations;
+		mine.formationsFaceAttacks = !a.formationsFaceAttacks;
+		mine.threatAvoidance = !a.threatAvoidance;
+		mine.applyAiSettingsText(text);
+		check(mine.improvedFormations == a.improvedFormations && mine.formationsFaceAttacks == a.formationsFaceAttacks
+			&& mine.threatAvoidance == a.threatAvoidance, "the options that change the game come with its settings text");
 		check(b.agentPlayersEver == a.agentPlayersEver, "a save keeps the players an agent played (" + std::to_string(b.agentPlayersEver.size()) + ", names with spaces)");
 		Server c;
 		check(c.allowAgents && c.agentPlayersEver.empty(), "a new game: agent players allowed, none yet");

@@ -525,6 +525,8 @@ void Server::lockstepGuestStart(const nlohmann::json& begin, NetLink* hostLink)
 {
 	LockNet& ln = *lockNet;
 	applyAiSettingsText(begin.value("ai", std::string()));
+	printf("LOCKSTEP guest: the host's options: improvedFormations %d, formationsFaceAttacks %d, threatAvoidance %d\n",
+		(int)improvedFormations, (int)formationsFaceAttacks, (int)threatAvoidance);
 	timeManager.paused = begin.value("paused", true);
 	const auto players = begin.value("players", nlohmann::json::array());
 	const auto names = begin.value("names", nlohmann::json::array());
