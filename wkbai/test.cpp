@@ -2590,8 +2590,10 @@ void Test_Lifeline()
 	check("no free peasants with the option off", player->aiController.freePeasants == 3);
 	// after minute 20 none, with the option on
 	server.aiFreePeasants = true;
-	server.timeManager.currentTime = server.gameStart + 20.0f * 60.0f + 1.0f;
+	// (the clock's milliseconds: the next step works the time out from them)
+	server.timeManager.psCurrentTime = (uint32_t)std::lround((server.gameStart + 20.0f * 60.0f + 1.0f) * 1000.0f);
 	StepServer(server, 1750);
+	check("it is after minute 20", server.played() > 20.0f * 60.0f);
 	check("no free peasants after minute 20", player->aiController.freePeasants == 3);
 	printf("LIFELINE all %d\n", (int)all);
 	printf("UNITTEST %s\n", all ? "PASSED" : "FAILED");
@@ -3127,10 +3129,16 @@ void Test_MinistryTactics()
 		check("heals a wounded friend", healed > 0);
 		check("not again within 8 s", UseAbilities(*g, { healer, hurt }, ready) == 0);
 		const Vector3 at2 = palace->position + Vector3(-30, 0, 30);
+		// (the departments find only what Intelligence has seen, every 2 s: a guard's look first, both
+		// standing still)
+		ServerGameObject* guard = server.spawnObject(pike, me, at2 + Vector3(-4, 0, 0), Vector3(0, 0, 0));
+		ServerGameObject* foe = server.spawnObject(pike, server.findObject(1027), at2 + Vector3(8, 0, 0), Vector3(0, 0, 0));
+		for (ServerGameObject* o : { guard, foe }) { o->stopMovement(); o->disableCount++; }
+		StepServer(server, 105);
+		for (ServerGameObject* o : { guard, foe }) o->disableCount--;
 		ServerGameObject* caster = server.spawnObject(priestess, me, at2, Vector3(0, 0, 0));
 		if (charge >= 0)
 			caster->setItem(charge, 1000);
-		server.spawnObject(pike, server.findObject(1027), at2 + Vector3(8, 0, 0), Vector3(0, 0, 0));
 		std::map<uint64_t, float> ready2;
 		const int cast = UseAbilities(*g, { caster }, ready2);
 		Order* o2 = caster->orderConfig.getCurrentOrder();
@@ -3477,6 +3485,11 @@ void Test_MinistryDefence()
 	g->board.budgets["war.defence"] = 1.0; // (War's defence: by default the war layer's)
 	for (int i = 0; i < 12; i++)
 		server.spawnObject(spear, homeArmy, palace->position + Vector3(15.0f + (i % 4) * 3.0f, 0, 15.0f + (i / 4) * 3.0f), Vector3(0, 0, 0));
+	// a guard 50 m out, standing: the palace alone doesn't see the enemies below, 50 to 70 m away (the
+	// departments found them out of sight until 2026-12-25)
+	ServerGameObject* guard = server.spawnObject(spear, homeArmy, palace->position + Vector3(-45.0f, 0, 0), Vector3(0, 0, 0));
+	guard->stopMovement();
+	guard->disableCount++;
 	StepServer(server, 200);
 	auto defences = [&]() {
 		int n = 0, units = 0;
