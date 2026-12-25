@@ -395,6 +395,14 @@ struct Teller {
 				s = Capital(s);
 			}
 		}
+		// a name that ends with a full stop ends the sentence too ("... von Kang dem Erbarmungslosen I.")
+		for (size_t j = 1; j < merged.size(); j++) {
+			const Piece& before = merged[j - 1];
+			Piece& p = merged[j];
+			if ((before.player != 0 || before.mention >= 0) && !before.text.empty() && before.text.back() == '.'
+				&& p.player == 0 && p.mention < 0 && !p.text.empty() && p.text[0] == '.')
+				p.text.erase(0, 1);
+		}
 		return merged;
 	}
 

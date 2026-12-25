@@ -9591,6 +9591,20 @@ void Test_ChronicleStory()
 		same(told("hero"), "Sigurd Ironside hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
 		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
 		if (generals) same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
+		// a name that ends with a full stop: one at the sentence's end, not two
+		{
+			ChronicleNarrator::Context named = ctx;
+			named.playerName = [](uint32_t) { return std::string("Kang The Merciless"); };
+			int doubled = 0;
+			for (uint32_t id = 1; id <= 200 && generals; id++)
+				for (GC::Event e : events) {
+					e.id = id;
+					const std::string t = ChronicleNarrator::plain(ChronicleNarrator::narrate(e, named));
+					if (t.find("..") != std::string::npos && doubled++ == 0)
+						printf("UNITTEST   two full stops: %s\n", t.c_str());
+				}
+			check(doubled == 0, "German: one full stop after \"I.\" (" + std::to_string(doubled) + " with two)");
+		}
 		// (whose: the genitive where the name has an article)
 		if (generals) same(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"), "erschlagen von einem Tribok der heiligen Jane");
 		if (generals) same(ChronicleNarrator::causeName("slain by The Duke of the Dead's Trebuchet"), "erschlagen von einem Tribok des Herzogs der Toten");
