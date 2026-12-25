@@ -17,7 +17,8 @@ void ArmyCreationSchedule::parse(GSFileParser& gsf, const GameSet& gs)
 			const GameObjBlueprint* bp = gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER].readPtr(gsf);
 			ValueDeterminer* val = ReadValueDeterminer(gsf, gs);
 			SpawnChar spawnChar = { bp, std::unique_ptr<ValueDeterminer>(val) };
-			spawnCharacters.push_back(std::move(spawnChar));
+			if (bp)
+				spawnCharacters.push_back(std::move(spawnChar));
 		}
 		else if (tag == "ARMY_READY_SEQUENCE") {
 			armyReadySequence.init(gsf, gs, "END_ARMY_READY_SEQUENCE");

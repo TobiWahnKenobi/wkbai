@@ -151,6 +151,8 @@ struct PFNDeployArmyFrom : PlanNodeBlueprint {
 	virtual void reset(PlanNodeState* state) override {
 	}
 	virtual bool execute(PlanNodeState* state, SrvScriptContext* ctx) override {
+		if (!schedule || !schedule->armyType)
+			return true;
 		// very simple implementation for testing
 		// TODO redo it
 		printf("Army deployed using \"%s\" schedule!\n", ctx->server->gameSet->armyCreationSchedules.getString(schedule).c_str());
@@ -266,7 +268,7 @@ struct PFNRegisterWorkOrder : PlanNodeBlueprint {
 	}
 	virtual bool execute(PlanNodeState* state, SrvScriptContext* ctx) override {
 		for (ServerGameObject* city : cityFinder->eval(ctx)) {
-			city->getPlayer()->aiController.registerWorkOrder(city, Server::instance->gameSet->objectFinderDefinitions[gsUnitFinder], workOrder);
+			city->getPlayer()->aiController.registerWorkOrder(city, Server::instance->gameSet->objectFinderDefinitions.getPointer(gsUnitFinder) ? Server::instance->gameSet->objectFinderDefinitions[gsUnitFinder] : nullptr, workOrder);
 		}
 		return true;
 	}
@@ -338,10 +340,11 @@ struct PFNEmbeddedPlan : PlanNodeBlueprint {
 	};
 	const PlanNodeSequence* embeddedPlan;
 	virtual void saveState(const PlanNodeState* state, std::vector<double>& out) const override {
-		embeddedPlan->saveState(&((const State*)state)->seqState, out);
+		if (embeddedPlan)
+			embeddedPlan->saveState(&((const State*)state)->seqState, out);
 	}
 	virtual bool loadState(PlanNodeState* state, const std::vector<double>& in, size_t& at) const override {
-		return embeddedPlan->loadState(&((State*)state)->seqState, in, at);
+		return !embeddedPlan || embeddedPlan->loadState(&((State*)state)->seqState, in, at);
 	}
 
 	virtual void parse(GSFileParser& gsf, const GameSet& gs) override {
@@ -349,16 +352,18 @@ struct PFNEmbeddedPlan : PlanNodeBlueprint {
 	}
 	virtual PlanNodeState* createState() override {
 		State* s = new State;
-		s->seqState = embeddedPlan->createState();
+		if (embeddedPlan)
+			s->seqState = embeddedPlan->createState();
 		return s;
 	}
 	virtual void reset(PlanNodeState* state) override {
 		State* s = (State*)state;
-		embeddedPlan->reset(&s->seqState);
+		if (embeddedPlan)
+			embeddedPlan->reset(&s->seqState);
 	}
 	virtual bool execute(PlanNodeState* state, SrvScriptContext* ctx) override {
 		State* s = (State*)state;
-		return embeddedPlan->execute(&s->seqState, ctx);
+		return !embeddedPlan || embeddedPlan->execute(&s->seqState, ctx);
 	}
 };
 

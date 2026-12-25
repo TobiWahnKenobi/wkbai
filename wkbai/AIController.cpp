@@ -207,8 +207,7 @@ void AIController::parse(GSFileParser& gsf, const GameSet& gs)
 		if (strtag == "END_AI_CONTROLLER")
 			break;
 		else if (strtag == "MASTER_PLAN") {
-			if (const int plan = gs.plans.readIndex(gsf); plan != -1)
-				activatePlan(plan);
+			activatePlan(gs.plans.readIndex(gsf));
 		}
 		else if (strtag == "COMMISSION") {
 			// COMMISSION "<name>" <handler id>, then its state and requirements up to
@@ -1538,6 +1537,8 @@ void AIController::update()
 
 void AIController::activatePlan(int planTag)
 {
+	if (planTag < 0) // (a name the game set doesn't have)
+		return;
 	auto& plan = Server::instance->gameSet->plans[planTag];
 	this->planBlueprint = &plan;
 	this->planState = plan.createState();
