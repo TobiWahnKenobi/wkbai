@@ -4,6 +4,8 @@
 #include "ReplayView.h"
 #include "KeyBindings.h"
 #include "GameChronicle.h"
+#include "ChronicleNarrator.h"
+#include "../Localization.h"
 #include "../client.h"
 #include "../Camera.h"
 #include "../server.h"
@@ -62,21 +64,6 @@ namespace {
 	{
 		const size_t n = strlen(suffix);
 		return s.size() >= n && s.compare(s.size() - n, n, suffix) == 0;
-	}
-
-	// "a Barracks", "3 Farms", "2 Swordsmen": a count of a blueprint
-	std::string counted(int n, const std::string& name)
-	{
-		if (n == 1)
-			return (std::strchr("AEIOUaeiou", name.empty() ? 'x' : name[0]) ? "an " : "a ") + name;
-		std::string plural = name;
-		if (endsWith(plural, "man"))
-			plural.replace(plural.size() - 3, 3, "men");
-		else if (endsWith(plural, "y") && !endsWith(plural, "ey"))
-			plural.replace(plural.size() - 1, 1, "ies");
-		else if (!endsWith(plural, "s"))
-			plural += "s";
-		return std::to_string(n) + " " + plural;
 	}
 
 	// wall pieces, put up and taken down again as a wall is built: not worth a line each
@@ -213,6 +200,23 @@ void ReplayView::announce(std::vector<Part> parts, Icon icon, const Vector3& pos
 	markers.push_back({ icon, iconPath, position, colour, now, seconds, chronicleEvent });
 }
 
+std::vector<ReplayView::Part> ReplayView::news(const std::string& kind, ChronicleNarrator::News n, uint32_t unitColour) const
+{
+	n.playerName = [this](uint32_t id) { return playerName(id); };
+	std::vector<Part> parts;
+	for (const ChronicleNarrator::Piece& p : ChronicleNarrator::news(kind, n))
+		parts.push_back({ p.text, p.player ? playerColour(p.player) : p.style == ChronicleNarrator::Piece::HEADING ? GOLD
+			: p.style == ChronicleNarrator::Piece::DIM ? DIM_TEXT : p.style == ChronicleNarrator::Piece::UNIT ? unitColour : TEXT });
+	// a player's article that begins the line belongs to the name, in its colour and the banner's
+	// title font ("Der Herzog der Toten"; the English book's "The" is in the name already)
+	if (parts.size() >= 2 && parts[0].colour == TEXT && parts[1].colour != TEXT && parts[0].text.size() > 1
+		&& parts[0].text.find(' ') == parts[0].text.size() - 1) {
+		parts[1].text.insert(0, parts[0].text);
+		parts.erase(parts.begin());
+	}
+	return parts;
+}
+
 void ReplayView::announceHero(Client* client, uint32_t id, const uint32_t* palette)
 {
 	auto it = client->unitInfo.find(id);
@@ -222,14 +226,25 @@ void ReplayView::announceHero(Client* client, uint32_t id, const uint32_t* palet
 	const CommonGameObject* player = obj ? obj->getPlayer() : nullptr;
 	const int c = player ? player->color : 0;
 	const uint32_t colour = palette[(c >= 0 && c < 9) ? c : 0];
-	std::vector<Part> parts{ { it->second.birthName, colour },
-		{ " has slain " + std::to_string(obj ? obj->kills : 0) + " enemies and is now ", TEXT }, { it->second.name, colour } };
+	ChronicleNarrator::News n;
+	n.unit = it->second.birthName;
+	n.newName = it->second.name;
+	n.kills = obj ? obj->kills : 0;
+	std::vector<Part> parts = news("hero", n, colour);
 	announce(std::move(parts), Icon::Trained, obj ? obj->position : Vector3(), colour, "Interface\\InGame\\Info Panel\\Sword.tga", -1);
 }
 
-void ReplayView::announceFallen(const std::string& text, uint32_t colour, const Vector3& position)
+void ReplayView::announceFallen(const GameChronicle::FallenHero& hero, uint32_t colour, const Vector3& position)
 {
-	announce({ { text, colour } }, Icon::Defeated, position, colour, std::string(), -1);
+	ChronicleNarrator::News n;
+	n.unit = hero.name;
+	n.kills = hero.kills;
+	n.place = hero.place;
+	n.extra = hero.extra;
+	std::vector<Part> parts = news("fallen", n, colour);
+	for (Part& p : parts)
+		p.colour = colour;
+	announce(std::move(parts), Icon::Defeated, position, colour, std::string(), -1);
 }
 
 void ReplayView::update(Client* client, Server* srv, const GameChronicle& chron, const uint32_t* colours)
@@ -269,7 +284,8 @@ void ReplayView::update(Client* client, Server* srv, const GameChronicle& chron,
 			// (a hero fallen is announced from the chronicle's fallen list)
 			if (e.kind == Kind::Fallen)
 				continue;
-			std::vector<Part> parts;
+			ChronicleNarrator::News n;
+			std::string kind;
 			Icon icon = Icon::Battle;
 			std::string iconPath;
 			uint32_t colour = 0xFF3030E0;
@@ -289,56 +305,37 @@ void ReplayView::update(Client* client, Server* srv, const GameChronicle& chron,
 				};
 				walk(client->getLevel(), walk);
 				const bool atSea = boats > others;
-				std::string title = e.title();
-				if (atSea && e.kind == Kind::Battle)
-					title = "Sea battle off " + (e.place.empty() ? std::string("the coast") : e.place);
-				parts.push_back({ title, GOLD });
+				n.event = &e;
+				n.atSea = atSea;
+				kind = e.players.empty() ? "fight" : "fight-sides";
 				icon = e.kind == Kind::Siege ? Icon::Siege : e.kind == Kind::Raid ? Icon::Raid : atSea ? Icon::SeaBattle : Icon::Battle;
-				// the sides
-				std::vector<uint32_t> sides(e.players.begin(), e.players.end());
-				for (size_t k = 0; k < sides.size(); k++) {
-					parts.push_back({ k == 0 ? ": " : (k + 1 == sides.size() ? " and " : ", "), TEXT });
-					parts.push_back({ playerName(sides[k]), playerColour(sides[k]) });
-				}
-				if (e.kind != Kind::Raid && e.size > 0)
-					parts.push_back({ " (" + std::to_string(e.size) + " fighting)", DIM_TEXT });
 			}
 			else {
 				const uint32_t player = e.players.empty() ? 0 : *e.players.begin();
 				colour = playerColour(player);
-				parts.push_back({ playerName(player), colour });
+				n.player = player;
+				n.things = { { e.what, 1 } };
+				n.place = e.place;
 				if (e.kind == Kind::Founded) {
-					parts.push_back({ " founded " + counted(1, e.what), TEXT });
+					kind = "founded";
 					icon = Icon::Founded;
 					const std::string path = "Interface\\Icons\\Buildings\\" + e.what + ".tga";
 					if (FileExists(path.c_str()))
 						iconPath = path;
 				}
 				else {
-					parts.push_back({ " lost " + counted(1, e.what), TEXT });
+					kind = "settlement-lost";
 					icon = Icon::Destroyed;
 				}
-				if (!e.place.empty())
-					parts.push_back({ " at " + e.place, GOLD });
 			}
-			announce(std::move(parts), icon, e.position, colour, iconPath, fight ? (int)i : -1);
+			announce(news(kind, n), icon, e.position, colour, iconPath, fight ? (int)i : -1);
 		}
 		// a battle or siege over (the chronicle joins fights 30 s apart): who lost what
 		if (fight && e.kind != Kind::Raid && !seen.over && now - e.endTime > 35.0f) {
 			seen.over = true;
-			std::vector<Part> parts{ { e.title() + " is over", GOLD } };
-			bool first = true;
-			for (uint32_t p : e.players) {
-				int lost = 0;
-				if (auto it = e.lost.find(p); it != e.lost.end())
-					for (const auto& [type, n] : it->second)
-						lost += n;
-				parts.push_back({ first ? ": " : ", ", TEXT });
-				parts.push_back({ playerName(p), playerColour(p) });
-				parts.push_back({ " lost " + std::to_string(lost), TEXT });
-				first = false;
-			}
-			addLine(std::move(parts), e.kind == Kind::Siege ? Icon::Siege : Icon::Battle, std::string(), e.position);
+			ChronicleNarrator::News n;
+			n.event = &e;
+			addLine(news("over", n), e.kind == Kind::Siege ? Icon::Siege : Icon::Battle, std::string(), e.position);
 		}
 	}
 
@@ -353,12 +350,11 @@ void ReplayView::update(Client* client, Server* srv, const GameChronicle& chron,
 			for (const auto& [name, n] : t.counts)
 				list.emplace_back(n, name);
 			std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-			std::string what;
+			ChronicleNarrator::News n;
+			n.player = player;
 			for (size_t k = 0; k < list.size() && k < 4; k++)
-				what += (k ? ", " : "") + counted(list[k].first, list[k].second);
-			if (list.size() > 4)
-				what += " and more";
-			announce({ { playerName(player), playerColour(player) }, { " trained " + what, TEXT } }, Icon::Trained, t.position, playerColour(player));
+				n.things.push_back({ list[k].second, list[k].first });
+			announce(news(list.size() > 4 ? "trained-more" : "trained", n), Icon::Trained, t.position, playerColour(player));
 			t.counts.clear();
 		}
 	// the markers that are done
@@ -425,11 +421,12 @@ void ReplayView::look(Client* client, float now)
 				continue;
 			if (it != current.end()) {
 				const uint32_t taker = it->second.player;
-				std::vector<Part> parts{ { playerName(taker), playerColour(taker) }, { " captured ", TEXT },
-					{ playerName(k.player), playerColour(k.player) }, { "'s " + k.name, TEXT } };
-				if (const std::string place = placeAt(k.position); !place.empty())
-					parts.push_back({ " at " + place, GOLD });
-				announce(std::move(parts), Icon::Captured, k.position, playerColour(taker));
+				ChronicleNarrator::News n;
+				n.player = taker;
+				n.other = k.player;
+				n.things = { { k.name, 1 } };
+				n.place = placeAt(k.position);
+				announce(news("captured", n), Icon::Captured, k.position, playerColour(taker));
 				continue;
 			}
 			// gone, unless built up into another building of its player there
@@ -440,25 +437,17 @@ void ReplayView::look(Client* client, float now)
 				destroyedAt.try_emplace(k.player, k.position);
 			}
 		}
-		auto list = [](const std::map<std::string, int>& m) {
-			std::string s;
-			size_t k = 0;
-			for (const auto& [name, n] : m)
-				s += (k++ ? ", " : "") + counted(n, name);
-			return s;
+		auto buildings = [&](const char* kind, uint32_t player, const std::map<std::string, int>& m, const Vector3& at, Icon icon) {
+			ChronicleNarrator::News n;
+			n.player = player;
+			n.things.assign(m.begin(), m.end());
+			n.place = placeAt(at);
+			announce(news(kind, n), icon, at, playerColour(player));
 		};
-		for (const auto& [player, m] : built) {
-			std::vector<Part> parts{ { playerName(player), playerColour(player) }, { " built " + list(m), TEXT } };
-			if (const std::string place = placeAt(builtAt[player]); !place.empty())
-				parts.push_back({ " at " + place, GOLD });
-			announce(std::move(parts), Icon::Built, builtAt[player], playerColour(player));
-		}
-		for (const auto& [player, m] : destroyed) {
-			std::vector<Part> parts{ { playerName(player), playerColour(player) }, { " lost " + list(m), TEXT } };
-			if (const std::string place = placeAt(destroyedAt[player]); !place.empty())
-				parts.push_back({ " at " + place, GOLD });
-			announce(std::move(parts), Icon::Destroyed, destroyedAt[player], playerColour(player));
-		}
+		for (const auto& [player, m] : built)
+			buildings("built", player, m, builtAt[player], Icon::Built);
+		for (const auto& [player, m] : destroyed)
+			buildings("lost", player, m, destroyedAt[player], Icon::Destroyed);
 		// players with nothing left
 		for (const auto& [player, n] : counts) {
 			bool& was = alive[player];
@@ -479,7 +468,9 @@ void ReplayView::look(Client* client, float now)
 				}
 			if (found)
 				at = at * (1.0f / (float)found);
-			announce({ { playerName(player), playerColour(player) }, { " has been defeated", TEXT } }, Icon::Defeated, at, 0xFF2020FF);
+			ChronicleNarrator::News fallen;
+			fallen.player = player;
+			announce(news("defeated", fallen), Icon::Defeated, at, 0xFF2020FF);
 		}
 	}
 	else
@@ -602,7 +593,7 @@ void ReplayView::drawControls(Client* client, Server* server, IRenderer* gfx)
 		if (ImGui::Button("##playpause", bsize))
 			setPaused(!paused);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(paused ? "Play (P)" : "Pause (P)");
+			ImGui::SetTooltip("%s", (paused ? Tr("replay.play", "Play (P)") : Tr("replay.pause", "Pause (P)")).c_str());
 		const ImVec2 c(bpos.x + bsize.x * 0.5f, bpos.y + bsize.y * 0.5f);
 		if (paused)
 			dl->AddTriangleFilled(ImVec2(c.x - 5, c.y - 7), ImVec2(c.x - 5, c.y + 7), ImVec2(c.x + 7, c.y), IM_COL32(240, 220, 160, 255));
@@ -625,17 +616,19 @@ void ReplayView::drawControls(Client* client, Server* server, IRenderer* gfx)
 		if (ImGui::Button(">> 1:00", ImVec2(60.0f, bsize.y)))
 			seekTo(std::max(played, seeking) + 60000);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Jump a minute ahead");
+			ImGui::SetTooltip("%s", Tr("replay.jump", "Jump a minute ahead").c_str());
 		ImGui::SameLine();
 		const bool wasOpen = logOpen;
+		const std::string logLabel = Tr("replay.log", "Log");
+		const float logWidth = std::max(40.0f, ImGui::CalcTextSize(logLabel.c_str()).x + 2.0f * ImGui::GetStyle().FramePadding.x);
 		if (wasOpen)
 			ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(170, 130, 60, 255));
-		if (ImGui::Button("Log", ImVec2(40.0f, bsize.y)))
+		if (ImGui::Button((logLabel + "###log").c_str(), ImVec2(logWidth, bsize.y)))
 			logOpen = !logOpen;
 		if (wasOpen)
 			ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("The event log (L)");
+			ImGui::SetTooltip("%s", Tr("replay.log.tip", "The event log (L)").c_str());
 		// the time played and the whole
 		ImGui::SameLine();
 		std::string time = clock(played) + " / " + clock(total);
@@ -683,20 +676,21 @@ void ReplayView::drawControls(Client* client, Server* server, IRenderer* gfx)
 		else if (barHovered && total) {
 			const uint32_t at = (uint32_t)(std::clamp((io.MousePos.x - p0.x) / barW, 0.0f, 1.0f) * total);
 			dl->AddLine(ImVec2(io.MousePos.x, p0.y - 2), ImVec2(io.MousePos.x, p1.y + 2), IM_COL32(255, 255, 255, 200));
-			ImGui::SetTooltip(at > played ? "Jump to %s" : "%s (a replay goes forward only)", clock(at).c_str());
+			ImGui::SetTooltip("%s", (at > played ? Tr("replay.jump.to", "Jump to {time}", { { "time", clock(at) } })
+				: Tr("replay.forward.only", "{time} (a replay goes forward only)", { { "time", clock(at) } })).c_str());
 			if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 				seekTo(at);
 		}
 		// what is going on: the speed reached when lower, a jump, the end
 		std::string status;
 		if (seeking)
-			status = "Jumping ahead to " + clock(seeking) + "...";
+			status = Tr("replay.jumping", "Jumping ahead to {time}...", { { "time", clock(seeking) } });
 		else if (played >= total && total)
-			status = "The end of the recording";
+			status = Tr("replay.end", "The end of the recording");
 		else if (paused)
-			status = "Paused";
+			status = Tr("replay.paused", "Paused");
 		else if (measuredSpeed > 0.0f && measuredSpeed < speed * 0.9f)
-			status = "Speed " + speedText(speed) + " (reached " + speedText(measuredSpeed) + ")";
+			status = Tr("replay.speed", "Speed {speed} (reached {reached})", { { "speed", speedText(speed) }, { "reached", speedText(measuredSpeed) } });
 		if (!status.empty())
 			ImGui::TextColored(ImVec4(0.9f, 0.8f, 0.55f, 1.0f), "%s", status.c_str());
 	}
@@ -828,14 +822,14 @@ void ReplayView::drawLog(Client* client, TextureCache& textures)
 	ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(90, 62, 30, 240));
 	ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(120, 90, 45, 160));
 	ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(150, 110, 55, 170));
-	if (ImGui::Begin("Events (L)", &logOpen, ImGuiWindowFlags_NoFocusOnAppearing)) {
-		ImGui::Checkbox("Fights", &showFights);
+	if (ImGui::Begin((Tr("replay.events", "Events (L)") + "###replayEvents").c_str(), &logOpen, ImGuiWindowFlags_NoFocusOnAppearing)) {
+		ImGui::Checkbox(Tr("replay.show.fights", "Fights").c_str(), &showFights);
 		ImGui::SameLine();
-		ImGui::Checkbox("Settlements", &showSettlements);
+		ImGui::Checkbox(Tr("replay.show.settlements", "Settlements").c_str(), &showSettlements);
 		ImGui::SameLine();
-		ImGui::Checkbox("Buildings", &showBuildings);
+		ImGui::Checkbox(Tr("replay.show.buildings", "Buildings").c_str(), &showBuildings);
 		ImGui::SameLine();
-		ImGui::Checkbox("Units", &showUnits);
+		ImGui::Checkbox(Tr("replay.show.units", "Units").c_str(), &showUnits);
 		ImGui::Separator();
 		ImGui::BeginChild("##entries");
 		const bool shown[4] = { showFights, showSettlements, showBuildings, showUnits };
@@ -852,7 +846,7 @@ void ReplayView::drawLog(Client* client, TextureCache& textures)
 			if (ImGui::Selectable("##row", false, ImGuiSelectableFlags_AllowOverlap, ImVec2(0.0f, iconSize)))
 				lookAt(client, e.position);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Show the place");
+				ImGui::SetTooltip("%s", Tr("replay.show.place", "Show the place").c_str());
 			ImGui::SetCursorPos(start);
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextColored(ImVec4(0.65f, 0.6f, 0.5f, 1.0f), "%6s", clock(e.playedMs).c_str());
@@ -877,7 +871,7 @@ void ReplayView::drawLog(Client* client, TextureCache& textures)
 			ImGui::PopID();
 		}
 		if (!count)
-			ImGui::TextUnformatted(log.empty() ? "Nothing has happened yet." : "Nothing of these kinds yet.");
+			ImGui::TextUnformatted((log.empty() ? Tr("timeline.empty", "Nothing has happened yet.") : Tr("replay.none", "Nothing of these kinds yet.")).c_str());
 		ImGui::EndChild();
 	}
 	ImGui::End();

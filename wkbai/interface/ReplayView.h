@@ -12,10 +12,11 @@
 #include <vector>
 #include "../util/vecmat.h"
 #include "../imgui/imgui.h"
+#include "GameChronicle.h"
+#include "ChronicleNarrator.h"
 
 struct Client;
 struct Server;
-struct GameChronicle;
 struct TextureCache;
 struct BitmapFont;
 struct IRenderer;
@@ -44,7 +45,7 @@ struct ReplayView {
 	// now Sigurd the Valiant", the names in its player's colour), in a replay and in a game
 	void announceHero(Client* client, uint32_t id, const uint32_t* palette);
 	// a hero fallen ("Sigurd the Valiant (172 kills) has fallen at Ergor, slain by ...")
-	void announceFallen(const std::string& text, uint32_t colour, const Vector3& position);
+	void announceFallen(const GameChronicle::FallenHero& hero, uint32_t colour, const Vector3& position);
 	// the event log's window, while open
 	void drawLog(Client* client, TextureCache& textures);
 	bool logOpen = true;
@@ -125,6 +126,8 @@ private:
 	uint32_t playerColour(uint32_t player) const;
 	std::string playerName(uint32_t player) const;
 	std::string placeAt(const Vector3& position) const;
+	// an announcement in the language (the chronicle's book: NEWS), its pieces in their colours
+	std::vector<Part> news(const std::string& kind, ChronicleNarrator::News n, uint32_t unitColour = 0xFFE6E6E6) const;
 	void announce(std::vector<Part> parts, Icon icon, const Vector3& position, uint32_t colour, const std::string& iconPath = std::string(), int chronicleEvent = -1);
 	void look(Client* client, float now);
 

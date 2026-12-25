@@ -4390,6 +4390,114 @@ msgctxt "preset.very-high"
 msgid "Very high"
 msgstr "Sehr hoch"
 
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.end"
+msgid "The end of the recording"
+msgstr "Ende der Aufzeichnung"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.events"
+msgid "Events (L)"
+msgstr "Ereignisse (L)"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.forward.only"
+msgid "{time} (a replay goes forward only)"
+msgstr "{time} (eine Aufzeichnung läuft nur vorwärts)"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.jump"
+msgid "Jump a minute ahead"
+msgstr "Eine Minute vorspringen"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.jump.to"
+msgid "Jump to {time}"
+msgstr "Zu {time} springen"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.jumping"
+msgid "Jumping ahead to {time}..."
+msgstr "Springe vor zu {time}..."
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.log"
+msgid "Log"
+msgstr "Protokoll"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.log.tip"
+msgid "The event log (L)"
+msgstr "Das Ereignisprotokoll (L)"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.none"
+msgid "Nothing of these kinds yet."
+msgstr "Noch nichts von dieser Art."
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.pause"
+msgid "Pause (P)"
+msgstr "Pause (P)"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.paused"
+msgid "Paused"
+msgstr "Pausiert"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.play"
+msgid "Play (P)"
+msgstr "Abspielen (P)"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.show.buildings"
+msgid "Buildings"
+msgstr "Gebäude"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.show.fights"
+msgid "Fights"
+msgstr "Kämpfe"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.show.place"
+msgid "Show the place"
+msgstr "Ort zeigen"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.show.settlements"
+msgid "Settlements"
+msgstr "Siedlungen"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.show.units"
+msgid "Units"
+msgstr "Einheiten"
+
+#: wkbai/interface/ReplayView.cpp
+#, machine
+msgctxt "replay.speed"
+msgid "Speed {speed} (reached {reached})"
+msgstr "Tempo {speed} (erreicht: {reached})"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "replays.length"
@@ -4557,6 +4665,226 @@ msgstr "Fahrenheit"
 msgctxt "temperature.kelvin"
 msgid "Kelvin"
 msgstr "Kelvin"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.chronicle"
+msgid "Chronicle"
+msgstr "Chronik"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/ReplayView.cpp
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.empty"
+msgid "Nothing has happened yet."
+msgstr "Noch ist nichts geschehen."
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.empty.seen"
+msgid "Nothing seen yet."
+msgstr "Noch nichts gesehen."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.entry.size"
+msgid "({n} fighters, {duration})"
+msgstr "({n} Kämpfer, {duration})"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export"
+msgid "Export..."
+msgstr "Exportieren..."
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.export.at"
+msgid "At {time}"
+msgstr "Zeitpunkt: {time}"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.export.at.fighters"
+msgid "At {time}, {n} fighters, lasting {duration}"
+msgstr "Zeitpunkt: {time}, {n} Kämpfer, Dauer: {duration}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.failed"
+msgid "The file could not be written."
+msgstr "Die Datei konnte nicht geschrieben werden."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.folder"
+msgid "Folder"
+msgstr "Ordner"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.export.note"
+msgid "Exported from wkbai on {when}, {n} event."
+msgid_plural "Exported from wkbai on {when}, {n} events."
+msgstr[0] "Am {when} aus wkbai exportiert, {n} Ereignis."
+msgstr[1] "Am {when} aus wkbai exportiert, {n} Ereignisse."
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.export.note.seen"
+msgid "Exported from wkbai on {when}, {n} event, as seen by {player}."
+msgid_plural "Exported from wkbai on {when}, {n} events, as seen by {player}."
+msgstr[0] "Am {when} aus wkbai exportiert, {n} Ereignis. Sicht: {player}."
+msgstr[1] "Am {when} aus wkbai exportiert, {n} Ereignisse. Sicht: {player}."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.open"
+msgid "Open"
+msgstr "Öffnen"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.export.players"
+msgid "Players: {players}"
+msgstr "Spieler: {players}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.saved"
+msgid "Saved: {file}"
+msgstr "Gespeichert: {file}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.tip"
+msgid "Save this timeline as a file: Markdown (for forums and wikis) or a web page"
+msgstr "Speichert diese Zeitleiste als Datei: Markdown (für Foren und Wikis) oder Webseite"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.export.web"
+msgid "Web page (.html)"
+msgstr "Webseite (.html)"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.kills"
+msgid "{n} kill"
+msgid_plural "{n} kills"
+msgstr[0] "{n} besiegter Gegner"
+msgstr[1] "{n} besiegte Gegner"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.link.place"
+msgid "Where it happened"
+msgstr "Ort des Geschehens zeigen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.link.unit"
+msgid "Look at it"
+msgstr "Dorthin sehen"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.mention.fallen"
+msgid "Fallen"
+msgstr "Gefallen"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.mention.present"
+msgid "Present"
+msgstr "Dabei"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.mention.razed"
+msgid "Razed by"
+msgstr "Zerstört durch"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.mention.top"
+msgid "Most kills"
+msgstr "Meiste besiegte Gegner"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.side.both"
+msgid "{player}: {n} fighting, lost {lost} ({types})"
+msgstr "{player}: {n} im Kampf, Verluste: {lost} ({types})"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.side.fighting"
+msgid "{player}: {n} fighting"
+msgstr "{player}: {n} im Kampf"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.side.lost"
+msgid "{player}, lost {lost} ({types})"
+msgstr "{player}, Verluste: {lost} ({types})"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.statistics"
+msgid "Statistics"
+msgstr "Statistik"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "timeline.title"
+msgid "Timeline (F7)"
+msgstr "Zeitleiste (F7)"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.fallen"
+msgid "{unit} ({kills})"
+msgstr "{unit} ({kills})"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.fallen.cause"
+msgid "{unit} ({kills}), {cause}"
+msgstr "{unit} ({kills}), {cause}"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.present"
+msgid "{unit} ({kills})"
+msgstr "{unit} ({kills})"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.present.dead"
+msgid "the late {unit} ({kills})"
+msgstr "{unit} ({kills}, inzwischen gefallen)"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.razed"
+msgid "{player}'s {unit}"
+msgstr "{player}: {unit}"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.razed.dead"
+msgid "the late {player}'s {unit}"
+msgstr "{player}: {unit} (inzwischen gefallen)"
+
+#: wkbai/interface/TimelineExport.cpp
+#, machine
+msgctxt "timeline.unit.top"
+msgid "{player}'s {unit} ({n})"
+msgstr "{player}: {unit} ({n})"
 
 #: redata/FrontEndUI.lua
 #, machine

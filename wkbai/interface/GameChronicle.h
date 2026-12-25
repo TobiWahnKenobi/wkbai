@@ -96,8 +96,14 @@ struct GameChronicle {
 	// the clock, the losses so far (the save game's side file)
 	std::string stateText() const;
 	bool stateFromText(const std::string& text);
-	// new heroes fallen (a client: announced), their texts
-	std::vector<std::pair<uint32_t, std::string>> fallenAnnouncements;
+	// new heroes fallen (a client: announced)
+	struct FallenHero {
+		uint32_t player;
+		std::string name;
+		int kills;
+		std::string place, extra; // extra: the cause
+	};
+	std::vector<FallenHero> fallenAnnouncements;
 
 private:
 	float nextSample = 0.0f, nextScan = 0.0f;

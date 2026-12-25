@@ -256,8 +256,7 @@ void GameChronicle::receive(Client* client, const FogOfWar* fog, const std::stri
 	int fallen = 0;
 	for (const Mention& m : it->mentions)
 		if (m.kind == MENTION_FALLEN && ++fallen > fallenBefore)
-			fallenAnnouncements.push_back({ m.player, m.name + (m.kills ? " (" + std::to_string(m.kills) + " kills)" : std::string()) + " has fallen"
-				+ (it->place.empty() ? std::string() : " at " + it->place) + (m.extra.empty() ? std::string() : ", " + m.extra) });
+			fallenAnnouncements.push_back({ m.player, m.name, m.kills, it->place, m.extra });
 }
 
 void GameChronicle::update(Client* client, const FogOfWar* fog)

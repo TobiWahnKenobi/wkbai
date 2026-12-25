@@ -28,6 +28,19 @@ What you send is published under wkbai's licence, the GPL-3.
 `msgctxt` is a hash of the original. If a mod changes a text, its own words are shown.
 Keep `%s` and `%d` in the original's order.
 
+## The timeline's chronicle
+
+The chronicle has a book per language, `redata/chronicle/<code>.txt` (English: `english.txt`, whose head explains the format). It is not translated line by line: write sentences that sound right in your language, at least ten for each `[slot]`, in the order and with the clauses your language wants.
+
+- Every small word is the book's: articles, "and", numbers, plurals, units and settlements.
+- A fact can be asked for in a form that you name yourself: `{SIDE:dat}` looks for the word `@PLAYER:dat`, then `@PLAYER`, then takes the plain name. `de.txt` shows cases and genders.
+- A unit's gender (`@GENDER.Trebuchet = m`) selects `@UNIT.unnamed-m`; a named unit's is not known.
+- The announcements on the screen are the words `@NEWS.…`: one line each, all of them needed.
+- The AI generals have the names of `<code>.game.po`. Where a name changes with its case, the book has it as `@GENERAL:dat.KANG_THE_MERCILESS`.
+- A hero's epithet ("Sigurd the Valiant", the lists in `redata/names`) is the word `@EPITHET.the-Valiant`; `@EPITHET.f-the-Valiant` where it differs for a woman. The French epithets stay French.
+- While a slot is missing, the whole chronicle is told in English, never a mixture.
+- The tests "Chronicle story" and "Chronicle sweep" (`tests/test_builtin.py`) tell 2,000 events in every language and look for gaps and for English.
+
 ## For developers
 
 - Lua: `tr("key", "English", { name = value })`, `trn("key", "{n} tree", "{n} trees", n)`. In a table made as the script loads: `FE_Texts{ trk("key", "English") }`.

@@ -12,6 +12,7 @@
 #include "../AgentInput.h"
 #include "../AgentServer.h"
 #include "ChronicleNarrator.h"
+#include "GeneralNames.h"
 #include "../gfx/GpuProfiler.h"
 #include "../gfx/TerrainRenderer.h"
 #include "../gfx/FarTrees.h"
@@ -2598,7 +2599,7 @@ void ClientInterface::drawUnitHistoryOverlay()
 			const ImU32 pc = playerColors[(c >= 0 && c < 9) ? c : 0];
 			auto lighten = [](ImU32 v) { return (v + (255 - v) / 3) & 255; };
 			const ImU32 colour = lighten(pc & 255) | (lighten((pc >> 8) & 255) << 8) | (lighten((pc >> 16) & 255) << 16) | ((ImU32)(alpha * 255.0f) << 24);
-			const std::string& name = it->second.name;
+			const std::string name = ChronicleNarrator::unitName(it->second.name);
 			const ImVec2 size = ImGui::CalcTextSize(name.c_str());
 			const ImVec2 p(at.x - size.x * 0.5f, at.y - size.y);
 			for (const ImVec2 d : { ImVec2(-1, 0), ImVec2(1, 0), ImVec2(0, -1), ImVec2(0, 1) })
@@ -2682,7 +2683,7 @@ void ClientInterface::drawUnitHistoryOverlay()
 			auto it = client->unitInfo.find(obj->id);
 			const bool seen = !fogOfWarOn() || fogOfWar.isSeen(obj->position) || fogOfWar.isFriendly(client, obj);
 			if (it != client->unitInfo.end() && seen) {
-				std::string line = it->second.name.empty() ? obj->blueprint->name : it->second.name + " \xC2\xB7 " + obj->blueprint->name;
+				std::string line = it->second.name.empty() ? obj->blueprint->name : ChronicleNarrator::unitName(it->second.name) + " \xC2\xB7 " + obj->blueprint->name;
 				if (obj->kills > 0)
 					line += " \xC2\xB7 " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
 				ImGui::SetTooltip("%s", line.c_str());
@@ -2783,12 +2784,13 @@ void ClientInterface::drawChronicle()
 	if (!chronicle.fallenAnnouncements.empty()) {
 		CommonGameObject* me = client->clientPlayer.get();
 		const int allied = client->gameSet ? client->gameSet->diplomaticStatuses.names.getIndex("Allied") : -1;
-		for (const auto& [player, text] : chronicle.fallenAnnouncements) {
+		for (const GameChronicle::FallenHero& hero : chronicle.fallenAnnouncements) {
+			const uint32_t player = hero.player;
 			CommonGameObject* p = client->findObject(player);
 			if (all || (p && me && (p == me || (allied >= 0 && client->getDiplomaticStatus(me, p) == allied)))) {
 				auto it = chronicle.playerColours.find(player);
 				const int c = it != chronicle.playerColours.end() ? it->second : (p ? p->color : 0);
-				replayView.announceFallen(text, playerColors[(c >= 0 && c < 9) ? c : 0], Vector3());
+				replayView.announceFallen(hero, playerColors[(c >= 0 && c < 9) ? c : 0], Vector3());
 			}
 		}
 		chronicle.fallenAnnouncements.clear();
@@ -2808,10 +2810,11 @@ void ClientInterface::drawChronicle()
 		const int c = it != chronicle.playerColours.end() ? it->second : 0;
 		return playerColors[(c >= 0 && c < 9) ? c : 0];
 	};
-	auto nameOf = [&](uint32_t id) {
+	auto plainNameOf = [&](uint32_t id) {
 		auto it = chronicle.playerNames.find(id);
 		return it != chronicle.playerNames.end() ? it->second : std::to_string(id);
 	};
+	auto nameOf = [&](uint32_t id) { return ChronicleNarrator::playerName(plainNameOf(id)); };
 	auto clock = [](float t) {
 		char buf[16];
 		snprintf(buf, sizeof(buf), "%d:%02d", (int)t / 60, (int)t % 60);
@@ -2888,15 +2891,16 @@ void ClientInterface::drawChronicle()
 		in.name = nameOf;
 		in.colour = [&](uint32_t p) { return (uint32_t)colourOf(p); };
 		in.context.fromSettings(client->environmentSettings, client->environmentActive);
-		in.context.playerName = nameOf;
+		in.context.playerName = plainNameOf;
 		return TimelineExport::write(in, html);
 	};
 	static std::filesystem::path exported; // the last file the Export wrote (its line under the switch)
 	static bool exportFailed = false;
 	// test runs: "benchmark": { ..., "timelineExport": ["md", "html"] } exports once, 200 frames in
+	// ("timelineExportAt": another frame, once a replay's jump has got there)
 	if (BenchmarkEnabled()) {
 		static int frames = 0;
-		if (++frames == 200)
+		if (++frames == g_settings.value("benchmark", nlohmann::json::object()).value("timelineExportAt", 200))
 			for (const auto& f : g_settings.value("benchmark", nlohmann::json::object()).value("timelineExport", nlohmann::json::array()))
 				if (f.is_string()) {
 					exported = exportTimeline(f.get<std::string>() == "html");
@@ -2907,31 +2911,32 @@ void ClientInterface::drawChronicle()
 	if (timelineOpen) {
 		ImGui::SetNextWindowPos(ImVec2(680, 110), ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowSize(ImVec2(520, 400), ImGuiCond_FirstUseEver);
-		if (ImGui::Begin("Timeline (F7)", &timelineOpen)) {
+		if (ImGui::Begin(Tr("timeline.title", "Timeline (F7)").c_str(), &timelineOpen)) {
 			// two views of the same events: the chronicle (a historian's paragraphs, oldest first,
 			// like a journal) and the statistics (the numbers, newest first)
 			const bool story = g_settings.value("timelineChronicle", true);
-			if (ImGui::RadioButton("Chronicle", story) && !story) {
+			if (ImGui::RadioButton(Tr("timeline.chronicle", "Chronicle").c_str(), story) && !story) {
 				g_settings["timelineChronicle"] = true;
 				SaveSettings();
 			}
 			ImGui::SameLine();
-			if (ImGui::RadioButton("Statistics", !story) && story) {
+			if (ImGui::RadioButton(Tr("timeline.statistics", "Statistics").c_str(), !story) && story) {
 				g_settings["timelineChronicle"] = false;
 				SaveSettings();
 			}
 			// Export (at the row's right end): the events shown, as Markdown or a web page
-			const float exportWidth = ImGui::CalcTextSize("Export...").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+			const std::string exportLabel = Tr("timeline.export", "Export...");
+			const float exportWidth = ImGui::CalcTextSize(exportLabel.c_str()).x + ImGui::GetStyle().FramePadding.x * 2.0f;
 			ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - exportWidth));
-			if (ImGui::Button("Export..."))
+			if (ImGui::Button(exportLabel.c_str()))
 				ImGui::OpenPopup("##timelineExport");
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Save this timeline as a file: Markdown (for forums and wikis) or a web page");
+				ImGui::SetTooltip("%s", Tr("timeline.export.tip", "Save this timeline as a file: Markdown (for forums and wikis) or a web page").c_str());
 			if (ImGui::BeginPopup("##timelineExport")) {
 				int format = -1;
 				if (ImGui::MenuItem("Markdown (.md)"))
 					format = 0;
-				if (ImGui::MenuItem("Web page (.html)"))
+				if (ImGui::MenuItem(Tr("timeline.export.web", "Web page (.html)").c_str()))
 					format = 1;
 				if (format >= 0) {
 					exported = exportTimeline(format == 1);
@@ -2940,14 +2945,14 @@ void ClientInterface::drawChronicle()
 				ImGui::EndPopup();
 			}
 			if (exportFailed)
-				ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.35f, 1.0f), "The file could not be written.");
+				ImGui::TextColored(ImVec4(0.9f, 0.4f, 0.35f, 1.0f), "%s", Tr("timeline.export.failed", "The file could not be written.").c_str());
 			else if (!exported.empty()) {
-				ImGui::TextDisabled("Saved: %s", PathToUtf8(exported.filename()).c_str());
+				ImGui::TextDisabled("%s", Tr("timeline.export.saved", "Saved: {file}", { { "file", PathToUtf8(exported.filename()) } }).c_str());
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Open"))
+				if (ImGui::SmallButton(Tr("timeline.export.open", "Open").c_str()))
 					ImGui::GetPlatformIO().Platform_OpenInShellFn(ImGui::GetCurrentContext(), PathToUtf8(exported).c_str());
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Folder"))
+				if (ImGui::SmallButton(Tr("timeline.export.folder", "Folder").c_str()))
 					ImGui::GetPlatformIO().Platform_OpenInShellFn(ImGui::GetCurrentContext(), PathToUtf8(exported.parent_path()).c_str());
 				ImGui::SameLine();
 				if (ImGui::SmallButton("x"))
@@ -2957,7 +2962,7 @@ void ClientInterface::drawChronicle()
 			ImGui::BeginChild("##entries");
 			ChronicleNarrator::Context storyContext;
 			storyContext.fromSettings(client->environmentSettings, client->environmentActive);
-			storyContext.playerName = nameOf;
+			storyContext.playerName = plainNameOf;
 			int shownCount = 0;
 			const size_t eventCount = chronicle.events.size();
 			for (size_t k = 0; k < eventCount; k++) {
@@ -2966,9 +2971,9 @@ void ClientInterface::drawChronicle()
 				if (!all && !e.seen)
 					continue;
 				shownCount++;
-				std::string text = clock(e.time) + "  " + e.title();
+				std::string text = clock(e.time) + "  " + ChronicleNarrator::title(e);
 				if (e.size)
-					text += " (" + std::to_string(e.size) + " fighters, " + clock(e.endTime - e.time) + ")";
+					text += " " + Tr("timeline.entry.size", "({n} fighters, {duration})", { { "n", std::to_string(e.size) }, { "duration", clock(e.endTime - e.time) } });
 				ImGui::PushID((int)i);
 				// the camera looks at a place from where it is now, as high up
 				auto lookAt = [&](const Vector3& at) {
@@ -2982,21 +2987,8 @@ void ClientInterface::drawChronicle()
 				if (!story && ImGui::Selectable(text.c_str()))
 					lookAt(e.position);
 				// each side: its name, how many it brought, what it lost
-				for (uint32_t p : story ? std::set<uint32_t>() : e.players) {
-					std::string side = "    " + nameOf(p);
-					if (auto it = e.strength.find(p); it != e.strength.end())
-						side += ": " + std::to_string(it->second) + " fighting";
-					if (auto it = e.lost.find(p); it != e.lost.end()) {
-						int total = 0;
-						std::string types;
-						for (const auto& [type, n] : it->second) {
-							total += n;
-							types += (types.empty() ? "" : ", ") + std::to_string(n) + " " + type;
-						}
-						side += ", lost " + std::to_string(total) + " (" + types + ")";
-					}
-					ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colourOf(p)), "%s", side.c_str());
-				}
+				for (uint32_t p : story ? std::set<uint32_t>() : e.players)
+					ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colourOf(p)), "%s", ("    " + TimelineExport::sideText(e, p, nameOf(p))).c_str());
 				// wkbai's unit history: each side's top killer here, the heroes who fought here,
 				// the heroes who fell here, who razed the settlement. A name is a link: one's own
 				// unit alive is selected and looked at; another's alive and in sight is looked at;
@@ -3013,7 +3005,10 @@ void ClientInterface::drawChronicle()
 					}
 					lookAt(inSight ? o->position : e.position);
 				};
-				auto mentionLine = [&](int kind, const char* label, const ImVec4& colour) {
+				auto linkTip = [](const GameChronicle::Mention& m) {
+					return m.dead ? Tr("timeline.link.place", "Where it happened") : Tr("timeline.link.unit", "Look at it");
+				};
+				auto mentionLine = [&](int kind, const ImVec4& colour) {
 					std::vector<size_t> list;
 					for (size_t j = 0; j < e.mentions.size(); j++)
 						if (e.mentions[j].kind == kind)
@@ -3021,30 +3016,15 @@ void ClientInterface::drawChronicle()
 					if (list.empty())
 						return;
 					ImGui::Indent(24.0f);
-					ImGui::TextColored(colour, "%s:", label);
+					ImGui::TextColored(colour, "%s:", TimelineExport::mentionLabel(kind).c_str());
 					for (size_t n = 0; n < list.size(); n++) {
 						const GameChronicle::Mention& m = e.mentions[list[n]];
-						const std::string kills = std::to_string(m.kills) + (m.kills == 1 ? " kill" : " kills");
-						std::string before, after;
-						if (kind == GameChronicle::MENTION_TOP_KILLER) {
-							before = nameOf(m.player) + "'s ";
-							after = " (" + std::to_string(m.kills) + ")";
-						}
-						else if (kind == GameChronicle::MENTION_PRESENT) {
-							before = m.dead ? "the late " : "";
-							after = " (" + kills + ")";
-						}
-						else if (kind == GameChronicle::MENTION_FALLEN)
-							after = " (" + kills + ")" + (m.extra.empty() ? std::string() : ", " + m.extra);
-						else if (kind == GameChronicle::MENTION_RAZED_BY) {
-							before = nameOf(m.player) + "'s ";
-							if (m.dead)
-								before = "the late " + before;
-						}
+						auto [before, after] = TimelineExport::mentionText(m, nameOf(m.player));
+						const std::string name = TimelineExport::mentionName(m);
 						if (n + 1 < list.size())
 							after += kind == GameChronicle::MENTION_FALLEN ? ";" : ",";
 						// on this line if it fits, else the next
-						const float width = ImGui::CalcTextSize((before + m.name + after).c_str()).x;
+						const float width = ImGui::CalcTextSize((before + name + after).c_str()).x;
 						ImGui::SameLine();
 						if (ImGui::GetContentRegionAvail().x < width)
 							ImGui::NewLine();
@@ -3053,10 +3033,10 @@ void ClientInterface::drawChronicle()
 							ImGui::SameLine(0.0f, 0.0f);
 						}
 						ImGui::PushID((int)list[n]);
-						if (ImGui::TextLink(m.name.empty() ? "?" : m.name.c_str()))
+						if (ImGui::TextLink(name.empty() ? "?" : name.c_str()))
 							mentionClicked(m);
 						if (ImGui::IsItemHovered())
-							ImGui::SetTooltip(m.dead ? "Where it happened" : "Look at it");
+							ImGui::SetTooltip("%s", linkTip(m).c_str());
 						ImGui::PopID();
 						if (!after.empty()) {
 							ImGui::SameLine(0.0f, 0.0f);
@@ -3072,7 +3052,7 @@ void ClientInterface::drawChronicle()
 						ImGui::Spacing();
 					ImGui::TextDisabled("%s", ChronicleNarrator::dateLine(e.time, storyContext).c_str());
 					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.93f, 0.82f, 0.55f, 1.0f));
-					if (ImGui::Selectable(e.title().c_str()))
+					if (ImGui::Selectable(ChronicleNarrator::title(e).c_str()))
 						lookAt(e.position);
 					ImGui::PopStyleColor();
 					ImGui::Indent(10.0f);
@@ -3112,7 +3092,7 @@ void ClientInterface::drawChronicle()
 								if (ImGui::TextLink(token.c_str()))
 									mentionClicked(e.mentions[piece.mention]);
 								if (ImGui::IsItemHovered())
-									ImGui::SetTooltip(e.mentions[piece.mention].dead ? "Where it happened" : "Look at it");
+									ImGui::SetTooltip("%s", linkTip(e.mentions[piece.mention]).c_str());
 								ImGui::PopID();
 							}
 							else if (piece.player)
@@ -3124,15 +3104,15 @@ void ClientInterface::drawChronicle()
 					ImGui::Unindent(10.0f);
 				}
 				else {
-					mentionLine(GameChronicle::MENTION_TOP_KILLER, "Most kills", ImVec4(0.92f, 0.92f, 0.92f, 1.0f));
-					mentionLine(GameChronicle::MENTION_RAZED_BY, "Razed by", ImVec4(0.9f, 0.6f, 0.3f, 1.0f));
-					mentionLine(GameChronicle::MENTION_PRESENT, "Present", ImVec4(0.9f, 0.78f, 0.27f, 1.0f));
-					mentionLine(GameChronicle::MENTION_FALLEN, "Fallen", ImVec4(0.85f, 0.45f, 0.4f, 1.0f));
+					mentionLine(GameChronicle::MENTION_TOP_KILLER, ImVec4(0.92f, 0.92f, 0.92f, 1.0f));
+					mentionLine(GameChronicle::MENTION_RAZED_BY, ImVec4(0.9f, 0.6f, 0.3f, 1.0f));
+					mentionLine(GameChronicle::MENTION_PRESENT, ImVec4(0.9f, 0.78f, 0.27f, 1.0f));
+					mentionLine(GameChronicle::MENTION_FALLEN, ImVec4(0.85f, 0.45f, 0.4f, 1.0f));
 				}
 				ImGui::PopID();
 			}
 			if (!shownCount)
-				ImGui::TextUnformatted(all ? "Nothing has happened yet." : "Nothing seen yet.");
+				ImGui::TextUnformatted((all ? Tr("timeline.empty", "Nothing has happened yet.") : Tr("timeline.empty.seen", "Nothing seen yet.")).c_str());
 			// the chronicle follows its newest entry while one reads at its end
 			if (story && shownCount != timelineShownCount && ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 40.0f)
 				ImGui::SetScrollHereY(1.0f);
@@ -6602,7 +6582,7 @@ void ClientInterface::iter()
 		// the kills to become a hero
 		lua.set_function("getUnitName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
-			return it != client->unitInfo.end() ? it->second.name : std::string(); });
+			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.name) : std::string(); });
 		lua.set_function("getUnitBirthName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
 			return it != client->unitInfo.end() ? it->second.birthName : std::string(); });
@@ -6631,7 +6611,7 @@ void ClientInterface::iter()
 			for (const auto& [type, members] : obj->children)
 				for (CommonGameObject* m : members)
 					if (auto it = client->unitInfo.find(m->id); it != client->unitInfo.end() && (it->second.flags & 1)) {
-						heroes += (count++ ? ", " : "") + it->second.name;
+						heroes += (count++ ? ", " : "") + ChronicleNarrator::unitName(it->second.name);
 					}
 			std::string text = "Formation: " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
 			if (count)
@@ -6650,7 +6630,7 @@ void ClientInterface::iter()
 			if (!best)
 				return std::string();
 			auto it = client->unitInfo.find(best->id);
-			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? it->second.name : best->blueprint->name;
+			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? ChronicleNarrator::unitName(it->second.name) : best->blueprint->name;
 			return "Best: " + name + ", " + std::to_string(best->kills) + (best->kills == 1 ? " kill" : " kills");
 		});
 		// part of an image: its rectangle u0,v0 - u1,v1 (0..1) drawn into x, y, width, height
@@ -8657,7 +8637,7 @@ namespace {
 		const std::string& general = p->blueprint->name;
 		const bool isGeneral = general.size() > 10 && general.compare(general.size() - 10, 10, " Kingmaker") == 0;
 		if (isGeneral)
-			return general.substr(0, general.size() - 10);
+			return GeneralNames::Display(general.substr(0, general.size() - 10));
 		if (!p->name.empty())
 			return p->name;
 		return "Player " + std::to_string(p->id);
