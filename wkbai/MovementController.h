@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <string>
 #include <cstdint>
 #include <vector>
 #include "util/vecmat.h"
@@ -112,6 +113,11 @@ struct MovementController {
 	// wkconfig.json, WKB_PATH_THREADS; 0 = the cores, 1 = none), then their paths applied in the
 	// order they were asked for: the same game with any number of threads.
 	static void runPathSearches();
+	// The group fields still in use (a group's shared ways, for a second), for a save's timing
+	// section: "F" lines; read back into a loaded game, whose searches in that second walk down
+	// the same ones
+	static std::string groupFieldsSaveText();
+	static void groupFieldsLoadText(const std::string& timing);
 
 	// counts the walks started on a path found (a task's MOVEMENT_STARTED_SEQUENCE runs on each)
 	uint32_t m_walksStarted = 0;

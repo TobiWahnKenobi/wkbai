@@ -77,11 +77,11 @@ void FogOfWar::update(Client* client)
 	// what sees: the player's own units, and an ally's when that ally shares its sight (the Shared
 	// Vision research done, "Reconnaissance Upgrade Status" 2, which Team Reconnaissance gives
 	// every player at the start); allies' units are drawn either way (isFriendly)
-	static const GameSet* itemsOf = nullptr;
+	static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 	static int reconItem = -1;
-	if (itemsOf != client->gameSet.get()) {
-		itemsOf = client->gameSet.get();
-		reconItem = itemsOf ? itemsOf->items.names.getIndex("Reconnaissance Upgrade Status") : -1;
+	if (itemsOf != (client->gameSet ? client->gameSet->serial : 0)) {
+		itemsOf = client->gameSet ? client->gameSet->serial : 0;
+		reconItem = client->gameSet ? client->gameSet->items.names.getIndex("Reconnaissance Upgrade Status") : -1;
 	}
 	CommonGameObject* me = client->clientPlayer.get();
 	auto sees = [&](CommonGameObject* obj) {

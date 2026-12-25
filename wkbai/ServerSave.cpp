@@ -757,6 +757,8 @@ bool Server::saveGameTo(const char* filename, std::string* memory)
 		}
 		// the AI's chases and give-ups (Order.cpp, kiting): "C" and "G" lines
 		timing += ChaseSaveText();
+		// the path finding's group fields still in use: "F" lines
+		timing += MovementController::groupFieldsSaveText();
 		// "O <tile> <object>...": a tile's objects in the order they came onto it, where that isn't
 		// by id (a loaded game's are by id, else). The radius searches walk them in that order, and
 		// what they add up (THE_OTHER_SIDE_OF's centre) came out a bit apart: a loaded skirmish
@@ -1305,6 +1307,7 @@ void Server::restoreLevelled(const std::string& text)
 		int i = -1;
 		float steps = 0.0f;
 		if (sscanf(text.c_str() + at, "%d %f", &i, &steps) == 2 && i >= 0 && i < count) {
+			terrain->levelledFrom.try_emplace(i, terrain->heightSteps(i));
 			terrain->setHeightSteps(i, steps);
 			levelledVertices.insert(i);
 		}

@@ -92,6 +92,7 @@ namespace {
 		std::vector<int> region;    // terrainRegion, valid with regionValid
 		bool regionValid = false;
 		bool complete = false;      // every tile of state looked at (fillGrids)
+		uint32_t version = 0;       // new whenever a tile of it may have changed (its group fields are dropped then)
 	};
 	struct Grids {
 		uint32_t terrainId = 0, revision = 0;
@@ -104,7 +105,8 @@ namespace {
 	// WKB_PATH_NOFIELDS=1 no group fields
 	const bool g_noCache = getenv("WKB_PATH_NOCACHE") != nullptr;
 	const bool g_noFields = getenv("WKB_PATH_NOFIELDS") != nullptr;
-	// changes whenever a cached tile may have changed (the group fields are dropped then)
+	// the last ClassGrid::version given. A class's own: another class's tile changed drops no
+	// field, as which classes have looked at a tile depends on the game so far (a loaded one's none)
 	uint32_t g_gridsVersion = 1;
 
 	// A steep tile (its rise over half the class's MAX_GRADIENT) costs 20 more (a fifth of a step):
@@ -152,23 +154,21 @@ namespace {
 			g.w = w; g.h = h;
 			g.revision = trn->revision;
 			g.logged = trn->changedVertices.size();
-			g_gridsVersion++;
 		}
 		else if (g.revision != trn->revision) {
 			for (ClassGrid& c : g.classes) {
+				c.version = ++g_gridsVersion;
 				c.state.assign((size_t)w * h, 0);
 				c.regionValid = false;
 				c.complete = false;
 			}
 			g.revision = trn->revision;
 			g.logged = trn->changedVertices.size();
-			g_gridsVersion++;
 		}
 		else if (g.logged != trn->changedVertices.size()) {
 			// a vertex moved: its four tiles looked at again (a building levelling its ground
 			// seldom changes whether a tile is blocked; the regions only when one does)
 			const int stride = trn->width + 1;
-			bool changed = false;
 			for (size_t k = g.logged; k < trn->changedVertices.size(); k++) {
 				const int v = trn->changedVertices[k];
 				const int vx = v % stride - trn->edge, vz = v / stride - trn->edge;
@@ -184,14 +184,12 @@ namespace {
 							if (now != c.state[i]) {
 								c.state[i] = now;
 								c.regionValid = false;
-								changed = true;
+								c.version = ++g_gridsVersion;
 							}
 						}
 					}
 			}
 			g.logged = trn->changedVertices.size();
-			if (changed)
-				g_gridsVersion++;
 		}
 		return g;
 	}
@@ -341,6 +339,7 @@ int MovementController::movementClass(const GameObjBlueprint* blueprint)
 			c.wades = wades;
 			c.sample = blueprint;
 			c.state.assign((size_t)g.w * g.h, 0);
+			c.version = ++g_gridsVersion;
 		}
 		g.classOf[blueprint] = cls;
 	}
@@ -635,7 +634,8 @@ namespace {
 		int cls;
 		Pathfinding::PFPos origin;
 		uint64_t step;
-		uint32_t version;
+		uint32_t version; // its class's when it was made
+		std::vector<uint8_t> blocked; // the tiles it was made of (saved: the distances come from them)
 		std::vector<uint32_t> dist;
 	};
 	// (shared: a queued search keeps its field while a later one replaces it in the list)
@@ -647,11 +647,17 @@ namespace {
 
 	int chebyshev(Pathfinding::PFPos a, Pathfinding::PFPos b) { return std::max(std::abs(a.x - b.x), std::abs(a.z - b.z)); }
 
+	void fieldDistances(GroupField& f, int w, int h);
 	template<typename Predicate> void buildField(GroupField& f, int w, int h, Predicate pred) {
-		std::vector<uint8_t> blocked((size_t)w * h);
+		f.blocked.resize((size_t)w * h);
 		for (int z = 0; z < h; z++)
 			for (int x = 0; x < w; x++)
-				blocked[(size_t)z * w + x] = pred(Pathfinding::PFPos{ x, z }) ? 1 : 0;
+				f.blocked[(size_t)z * w + x] = pred(Pathfinding::PFPos{ x, z }) ? 1 : 0;
+		fieldDistances(f, w, h);
+	}
+
+	void fieldDistances(GroupField& f, int w, int h) {
+		const std::vector<uint8_t>& blocked = f.blocked;
 		f.dist.assign((size_t)w * h, UNREACHED);
 		static thread_local std::vector<int> ring[142];
 		for (auto& b : ring) b.clear();
@@ -728,7 +734,7 @@ namespace {
 			g_requests.clear();
 			g_fieldsServer = server;
 		}
-		std::erase_if(g_fields, [&](const auto& f) { return f->version != g_gridsVersion || step > f->step + FIELD_STEPS || f->step > step; });
+		std::erase_if(g_fields, [&](const auto& f) { return (size_t)f->cls >= g_grids.classes.size() || f->version != g_grids.classes[f->cls].version || step > f->step + FIELD_STEPS || f->step > step; });
 		for (const auto& f : g_fields)
 			if (f->cls == cls && chebyshev(f->origin, end) <= GROUP_RADIUS)
 				return f;
@@ -751,11 +757,20 @@ namespace {
 		f->cls = cls;
 		f->origin = req->goal;
 		f->step = step;
-		f->version = g_gridsVersion;
+		f->version = g_grids.classes[cls].version;
 		buildField(*f, w, h, pred);
 		g_fieldBuilds++;
 		g_fields.push_back(f);
 		return f;
+	}
+
+	// a class's ground looked at on every tile (as fillGrids', here)
+	void fillState(ClassGrid& c, int w, int h) {
+		for (int tz = 0; tz < h; tz++)
+			for (int tx = 0; tx < w; tx++)
+				if (uint8_t& s = c.state[(size_t)tz * w + tx]; !s)
+					s = MovementController::isTerrainBlocked(c.sample, tx, tz) ? 2 : 1;
+		c.complete = true;
 	}
 
 	// A search waiting for the end of the step (MovementController::startMovement)
@@ -1344,6 +1359,114 @@ void SimParallelFor(size_t n, const std::function<void(size_t)>& f)
 			f(i);
 }
 
+// "F <blueprint class> <origin x> <z> <step made> <free tiles> <blocked> <free> ...|<blueprint>":
+// a unit type of the field's class, where it goes, the tiles it was made of as runs in row order
+std::string MovementController::groupFieldsSaveText()
+{
+	std::string text;
+	const Server* server = Server::instance;
+	const Terrain* trn = server ? server->terrain : nullptr;
+	const Grids& g = g_grids;
+	// (looked at only: a save changes nothing. Ground changed since the last search: as grids()
+	// would find it then)
+	if (!trn || g_fieldsServer != server || g.terrainId != trn->instanceId || g.revision != trn->revision)
+		return text;
+	const uint64_t step = server->simStepIndex;
+	for (const auto& f : g_fields) {
+		if ((size_t)f->cls >= g.classes.size() || f->version != g.classes[f->cls].version || step > f->step + FIELD_STEPS || f->step > step)
+			continue;
+		const ClassGrid& c = g.classes[f->cls];
+		const int stride = trn->width + 1;
+		bool changed = false;
+		for (size_t k = g.logged; k < trn->changedVertices.size() && !changed; k++) {
+			const int vx = trn->changedVertices[k] % stride - trn->edge, vz = trn->changedVertices[k] / stride - trn->edge;
+			for (int tz = vz - 1; tz <= vz && !changed; tz++)
+				for (int tx = vx - 1; tx <= vx && !changed; tx++)
+					if (tx >= 0 && tz >= 0 && tx < g.w && tz < g.h)
+						if (const uint8_t s = c.state[(size_t)tz * g.w + tx])
+							changed = s != (isTerrainBlocked(c.sample, tx, tz) ? 2 : 1);
+		}
+		if (changed)
+			continue;
+		text += "F " + std::to_string(c.sample->bpClass) + " " + std::to_string(f->origin.x) + " " + std::to_string(f->origin.z) + " " + std::to_string(f->step);
+		uint8_t now = 0;
+		size_t run = 0;
+		for (const uint8_t b : f->blocked) {
+			if (b != now) {
+				text += " " + std::to_string(run);
+				now = b;
+				run = 0;
+			}
+			run++;
+		}
+		text += " " + std::to_string(run) + "|" + c.sample->name + "\n";
+	}
+	return text;
+}
+
+void MovementController::groupFieldsLoadText(const std::string& timing)
+{
+	const Server* server = Server::instance;
+	g_fields.clear();
+	g_requests.clear();
+	g_requestStep = ~0ull;
+	g_fieldsServer = nullptr;
+	if (!server || !server->terrain || !server->tiles || !server->gameSet)
+		return;
+	for (size_t at = 0; at < timing.size();) {
+		size_t end = timing.find('\n', at);
+		if (end == std::string::npos)
+			end = timing.size();
+		std::string line = timing.substr(at, end - at);
+		at = end + 1;
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		const size_t bar = line.find('|');
+		if (line.size() < 3 || line[0] != 'F' || line[1] != ' ' || bar == std::string::npos || g_fields.size() >= (size_t)MAX_FIELDS)
+			continue;
+		const char* c = line.c_str() + 2;
+		char* e = nullptr;
+		const long bpClass = strtol(c, &e, 10);
+		const long x = strtol(e, &e, 10), z = strtol(e, &e, 10);
+		const uint64_t made = strtoull(e, &e, 10);
+		if (bpClass < 0 || bpClass >= Tags::GAMEOBJCLASS_COUNT)
+			continue;
+		const GameObjBlueprint* bp = server->gameSet->findBlueprint((int)bpClass, line.substr(bar + 1));
+		if (!bp)
+			continue;
+		const int cls = movementClass(bp);
+		Grids& g = g_grids;
+		const int w = g.w, h = g.h;
+		if (x < 0 || z < 0 || x >= w || z >= h)
+			continue;
+		auto f = std::make_shared<GroupField>();
+		f->cls = cls;
+		f->origin = { (int)x, (int)z };
+		f->step = made;
+		f->blocked.reserve((size_t)w * h);
+		bool whole = true;
+		for (uint8_t b = 0; *e == ' '; b ^= 1) {
+			char* next = nullptr;
+			const unsigned long long run = strtoull(e, &next, 10);
+			if (next == e || run > (size_t)w * h - f->blocked.size()) {
+				whole = false;
+				break;
+			}
+			f->blocked.insert(f->blocked.end(), (size_t)run, b);
+			e = next;
+		}
+		// (another map's, or a damaged line: left out)
+		if (!whole || f->blocked.size() != (size_t)w * h)
+			continue;
+		fillState(g.classes[cls], w, h);
+		f->version = g.classes[cls].version;
+		fieldDistances(*f, w, h);
+		g_fields.push_back(f);
+		g_fieldsServer = server;
+		g_requestStep = server->simStepIndex;
+	}
+}
+
 void MovementController::runPathSearches()
 {
 	using namespace Pathfinding;
@@ -1400,7 +1523,7 @@ void MovementController::runPathSearches()
 	std::map<uint32_t, std::vector<int32_t>> threatFor; // player id -> its enemies' threat
 	std::vector<std::vector<int32_t>> combined;         // a unit's intensity maps and threat added
 	combined.reserve(todo.size());
-	static const bool threatAvoidance = g_settings.value<bool>("threatAvoidance", false);
+	const bool threatAvoidance = server->threatAvoidance;
 	for (PathRequest* rp : todo) {
 		ServerGameObject* obj = rp->object.get();
 		if (!obj)

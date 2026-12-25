@@ -1273,10 +1273,10 @@ std::vector<std::pair<WndCursor*, Command*>> FindCursorCommands(Client* client, 
 	if (const int m = gs->commands.names.getIndex("Move"); m >= 0)
 		move = const_cast<Command*>(&gs->commands[m]);
 	// the commands some character type offers
-	static const GameSet* characterCommandsOf = nullptr;
+	static uint64_t characterCommandsOf = 0; // (the serial: another game set can be made at the same address)
 	static std::unordered_set<const Command*> characterCommands;
-	if (characterCommandsOf != gs) {
-		characterCommandsOf = gs;
+	if (characterCommandsOf != gs->serial) {
+		characterCommandsOf = gs->serial;
 		characterCommands.clear();
 		const auto& characters = gs->objBlueprints[Tags::GAMEOBJCLASS_CHARACTER];
 		for (size_t i = 0; i < characters.size(); i++)
@@ -2616,12 +2616,12 @@ void ClientInterface::drawUnitHistoryOverlay()
 		if (ClientGameObject* hov = nextSelectedObject.get(); hov && std::find(shown.begin(), shown.end(), hov) == shown.end())
 			shown.push_back(hov);
 		// (a building's are its "Structural Integrity" items, as the selection panel shows them)
-		static const GameSet* itemsOf = nullptr;
+		static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 		static int integrity = -1, integrityCapacity = -1;
-		if (itemsOf != client->gameSet.get()) {
-			itemsOf = client->gameSet.get();
-			integrity = itemsOf ? itemsOf->items.names.getIndex("Structural Integrity") : -1;
-			integrityCapacity = itemsOf ? itemsOf->items.names.getIndex("Structural Integrity Capacity") : -1;
+		if (itemsOf != (client->gameSet ? client->gameSet->serial : 0)) {
+			itemsOf = client->gameSet ? client->gameSet->serial : 0;
+			integrity = client->gameSet ? client->gameSet->items.names.getIndex("Structural Integrity") : -1;
+			integrityCapacity = client->gameSet ? client->gameSet->items.names.getIndex("Structural Integrity Capacity") : -1;
 		}
 		for (ClientGameObject* obj : shown) {
 			if (obj->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING || (obj->flags & ClientGameObject::fTerminated) || integrity < 0 || integrityCapacity < 0)
@@ -3951,11 +3951,11 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	// bounce): only while someone works at it ("I'm Being Worked at"), still otherwise
 	if (model && obj->animationIndex == 0 && obj->blueprint->name.find("Tree") != std::string::npos
 		&& dynamic_cast<AnimatedModel*>(model)) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int worked = -1;
-		if (of != client->gameSet.get()) {
-			of = client->gameSet.get();
-			worked = of->items.names.getIndex("I'm Being Worked at");
+		if (of != client->gameSet->serial) {
+			of = client->gameSet->serial;
+			worked = client->gameSet->items.names.getIndex("I'm Being Worked at");
 		}
 		if (worked < 0 || obj->getItem(worked) <= 0.0f)
 			model = model->getStaticModel();
@@ -4087,12 +4087,12 @@ void ClientInterface::drawObject(ClientGameObject *obj, bool remembered)
 	// water's surface, its swim's origin there, instead of on the bed; eased up as it starts and
 	// down to its feet as it stops (the game keeps its height: the server and multiplayer as before)
 	if (obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && !remembered) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int swimTag = -1;
 		static std::unordered_map<uint32_t, std::pair<float, float>> lifts; // id -> (lift, time)
-		if (of != client->gameSet.get()) {
-			of = client->gameSet.get();
-			swimTag = of->animations.names.getIndex("Swim");
+		if (of != client->gameSet->serial) {
+			of = client->gameSet->serial;
+			swimTag = client->gameSet->animations.names.getIndex("Swim");
 			lifts.clear();
 		}
 		const bool swimming = swimTag >= 0 && obj->animationIndex == swimTag;
@@ -5078,6 +5078,48 @@ void ClientInterface::chatFrame()
 		// "gameCommand": "!<action>": a script action as is (the host's only: Server's NETSRVMSG_TEST)
 		if (const std::string command = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameCommand", std::string()); !command.empty())
 			client->sendMessage(command);
+	}
+	// "gameFormation": true: the host makes 6 spearmen, 6 archers and 4 knights by its first units (4
+	// s), then a formation of all its units (6 s) that walks off (12 s): test_lockstep's own options
+	{
+		static int stage = g_settings.value("lobbyTest", nlohmann::json::object()).value("gameFormation", false) ? 0 : 3;
+		static const float at[3] = { 4.0f, 6.0f, 12.0f };
+		if (stage < 3 && client->timeManager.currentTime > at[stage] && client->serverLink && client->clientPlayer) {
+			std::vector<ClientGameObject*> units;
+			ClientGameObject* formation = nullptr;
+			std::set<const GameObjBlueprint*> kinds;
+			Vector3 centre;
+			for (const auto& [type, children] : client->clientPlayer->children)
+				for (CommonGameObject* c : children) {
+					if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION)
+						formation = (ClientGameObject*)c;
+					if (c->blueprint->bpClass != Tags::GAMEOBJCLASS_CHARACTER)
+						continue;
+					units.push_back((ClientGameObject*)c);
+					kinds.insert(c->blueprint);
+					centre += c->position;
+				}
+			if (!units.empty())
+				centre = centre / (float)units.size();
+			if (stage == 0) {
+				const char* const made[3] = { "Spearman", "Archer", "Knight" };
+				for (int k = 0; k < 16; k++) {
+					char line[200];
+					snprintf(line, sizeof(line), "!CREATE_OBJECT CHARACTER \"%s\" ABSOLUTE_POSITION %.1f %.1f %.1f 0 0", made[k < 6 ? 0 : k < 12 ? 1 : 2],
+						centre.x + (k % 4) * 3.0f, centre.y, centre.z + (k / 4) * 3.0f);
+					client->sendMessage(line);
+				}
+			}
+			else if (stage == 1) {
+				for (ClientGameObject* u : units)
+					client->sendPutUnitIntoNewFormation(u);
+				client->sendCreateNewFormation();
+				printf("Lobby test: a formation of %zu units of %zu kinds\n", units.size(), kinds.size());
+			}
+			else if (const int move = client->gameSet->commands.names.getIndex("Move"); formation && move >= 0)
+				client->sendCommand(formation, &client->gameSet->commands[move], Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, nullptr, formation->position + Vector3(30, 0, 30));
+			stage++;
+		}
 	}
 	// "gameScreenshot": "<path>": the screen 2 seconds after the chat shows "gameScreenshotLines"
 	// lines (default 1), once (the chat lines' look on each computer)
@@ -7768,10 +7810,10 @@ void ClientInterface::iter()
 				// does (0x64df2b): the foundation's MAP_TYPE_TAG "Fully Built Version" (the type it is
 				// converted to when built); only the foundation itself is placed
 				static int fullyBuiltTag = -1;
-				static const GameSet* tagOf = nullptr;
-				if (tagOf != client->gameSet.get()) {
-					tagOf = client->gameSet.get();
-					fullyBuiltTag = tagOf->typeTags.names.getIndex("Fully Built Version");
+				static uint64_t tagOf = 0; // (the serial: another game set can be made at the same address)
+				if (tagOf != client->gameSet->serial) {
+					tagOf = client->gameSet->serial;
+					fullyBuiltTag = client->gameSet->typeTags.names.getIndex("Fully Built Version");
 				}
 				auto finishedModel = [](const GameObjBlueprint* foundation) {
 					if (auto it = foundation->mappedTypeTags.find(fullyBuiltTag); it != foundation->mappedTypeTags.end() && it->second) {
@@ -7890,10 +7932,10 @@ void ClientInterface::iter()
 				}
 				else if (stampdownBlueprint->name == "Standard Farm Foundation" && client->terrain) {
 					static int fertilityItem = -1;
-					static const GameSet* itemsOf = nullptr;
-					if (itemsOf != client->gameSet.get()) {
-						itemsOf = client->gameSet.get();
-						fertilityItem = itemsOf->items.names.getIndex("Fertility");
+					static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
+					if (itemsOf != client->gameSet->serial) {
+						itemsOf = client->gameSet->serial;
+						fertilityItem = client->gameSet->items.names.getIndex("Fertility");
 					}
 					if (const auto* tile = client->terrain->getPlayableTile((int)(peapos.x / 5.0f), (int)(peapos.z / 5.0f)); tile && fertilityItem >= 0) {
 						float fertility = 0.0f;
@@ -7985,13 +8027,13 @@ void ClientInterface::iter()
 		}
 		// (the fire levels: a looping effect's particles carry its object's id, a burning building's
 		// fires burn by its damage, FireFx::SetDamage; Original: as before, no id)
-		static const GameSet* fireItemsOf = nullptr;
+		static uint64_t fireItemsOf = 0; // (the serial: another game set can be made at the same address)
 		static int fireIntegrity = -1, fireCapacity = -1, fireEffect = -1;
-		if (FireFx::Level() > FireFx::ORIGINAL && fireItemsOf != client->gameSet.get()) {
-			fireItemsOf = client->gameSet.get();
-			fireIntegrity = fireItemsOf ? fireItemsOf->items.names.getIndex("Structural Integrity") : -1;
-			fireCapacity = fireItemsOf ? fireItemsOf->items.names.getIndex("Structural Integrity Capacity") : -1;
-			fireEffect = fireItemsOf ? fireItemsOf->specialEffectTags.names.getIndex("Building Fire") : -1;
+		if (FireFx::Level() > FireFx::ORIGINAL && fireItemsOf != (client->gameSet ? client->gameSet->serial : 0)) {
+			fireItemsOf = client->gameSet ? client->gameSet->serial : 0;
+			fireIntegrity = client->gameSet ? client->gameSet->items.names.getIndex("Structural Integrity") : -1;
+			fireCapacity = client->gameSet ? client->gameSet->items.names.getIndex("Structural Integrity Capacity") : -1;
+			fireEffect = client->gameSet ? client->gameSet->specialEffectTags.names.getIndex("Building Fire") : -1;
 		}
 		// (a fire the weather is putting out carries its id at Original too: its sprites shrink)
 		auto fireObject = [&](ClientGameObject* obj) -> uint32_t {

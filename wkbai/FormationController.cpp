@@ -112,13 +112,13 @@ namespace {
 	struct FormationItems { int lead = -1, maxRel = -1, minRel = -1; };
 	const FormationItems& formationItems()
 	{
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static FormationItems items;
-		if (Server::instance && of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
-			items.lead = of->items.names.getIndex("Lead Unit Relative Speed");
-			items.maxRel = of->items.names.getIndex("Movement Maximum Relative Speed");
-			items.minRel = of->items.names.getIndex("Movement Minimum Relative Speed");
+		if (Server::instance && of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
+			items.lead = Server::instance->gameSet->items.names.getIndex("Lead Unit Relative Speed");
+			items.maxRel = Server::instance->gameSet->items.names.getIndex("Movement Maximum Relative Speed");
+			items.minRel = Server::instance->gameSet->items.names.getIndex("Movement Minimum Relative Speed");
 		}
 		return items;
 	}
@@ -164,18 +164,12 @@ namespace {
 // wkbai's improved mixed formations ("improvedFormations", on by default; off: as WKB.exe, see the
 // RE repo's docs/re/mixed-formations.md): the places spaced for the widest member, members placed
 // by role (cavalry on the wings, melee in front, ranged behind), the reach of a formation judged
-// for each kind of member, a formation's archers shooting when it is sent to fight. Read once a
-// game (a change in the options counts from the next game).
+// for each kind of member, a formation's archers shooting when it is sent to fight. The game's
+// own (Server::readPlayOptions: a change in the options counts from the next game, a lockstep
+// guest's from its host).
 bool ImprovedFormations()
 {
-	static uint64_t readFor = ~0ull;
-	static bool on = true;
-	const uint64_t serial = Server::instance && Server::instance->gameSet ? Server::instance->gameSet->serial : 0;
-	if (readFor != serial) {
-		readFor = serial;
-		on = g_settings.value("improvedFormations", true);
-	}
-	return on;
+	return !Server::instance || Server::instance->improvedFormations;
 }
 
 // a unit whose own attack is a missile's (its DEFAULT_ATTACK_COMMAND not the melee "Attack": Fire
@@ -196,11 +190,11 @@ namespace {
 	// "I'm a military unit" classes 3 and 4, HC and LC)
 	int RoleOf(const ServerGameObject* member)
 	{
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int military = -1;
-		if (Server::instance && of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
-			military = of->items.names.getIndex("I'm A Military Unit");
+		if (Server::instance && of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
+			military = Server::instance->gameSet->items.names.getIndex("I'm A Military Unit");
 		}
 		const float c = military >= 0 ? const_cast<ServerGameObject*>(member)->getItem(military) : 0.0f;
 		if (c >= 2.5f && c <= 4.5f)
@@ -277,11 +271,31 @@ bool FormationController::isFormedUp() const
 	return true;
 }
 
+// when each formation last turned to its attackers (faceAttackers), by its id: this game's only
+static constexpr float TURN_APART = 4.0f;
+static std::map<uint32_t, float>& LastTurns()
+{
+	static std::map<uint32_t, float> lastTurn;
+	static uint64_t of = 0;
+	if (of != Server::instance->gameSet->serial) {
+		of = Server::instance->gameSet->serial;
+		lastTurn.clear();
+	}
+	return lastTurn;
+}
+
 std::string FormationController::saveText() const
 {
-	if (slotOf.empty() && !formed && !wasMarching && !reformWanted && trail.empty())
+	const Server* server = Server::instance;
+	float turned = -1.0f;
+	if (server && server->gameSet)
+		if (auto it = LastTurns().find(formation->id); it != LastTurns().end() && server->timeManager.currentTime - it->second < TURN_APART)
+			turned = it->second;
+	if (slotOf.empty() && !formed && !wasMarching && !reformWanted && trail.empty() && turned < 0.0f)
 		return std::string();
 	nlohmann::json j;
+	if (turned >= 0.0f)
+		j["lt"] = turned;
 	nlohmann::json slots = nlohmann::json::array();
 	for (const auto& [id, slot] : slotOf)
 		slots.push_back({ id, slot });
@@ -309,6 +323,8 @@ void FormationController::loadText(const std::string& text)
 	for (const auto& e : j.value("s", nlohmann::json::array()))
 		if (e.is_array() && e.size() == 2)
 			slotOf[e[0].get<uint32_t>()] = e[1].get<int>();
+	if (const float turned = j.value("lt", -1.0f); turned >= 0.0f && Server::instance && Server::instance->gameSet)
+		LastTurns()[formation->id] = turned;
 	slotCount = j.value("n", 0);
 	slotHeading = j.value("h", 0.0f);
 	headingOffSince = j.value("off", -1.0f);
@@ -514,11 +530,11 @@ void FormationController::formUp()
 	formed = true;
 	layoutOf = formation->blueprint;
 	if (Server::instance && Server::instance->gameSet) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int formUpEvent = -1;
-		if (of != Server::instance->gameSet.get()) {
-			of = Server::instance->gameSet.get();
-			formUpEvent = of->events.names.getIndex("On Formation Form Up");
+		if (of != Server::instance->gameSet->serial) {
+			of = Server::instance->gameSet->serial;
+			formUpEvent = Server::instance->gameSet->events.names.getIndex("On Formation Form Up");
 		}
 		if (formUpEvent >= 0)
 			formation->sendEvent(formUpEvent);
@@ -664,13 +680,8 @@ void FormationController::faceAttackers()
 	if (!server || formation->movement.isMoving() || formation->orderConfig.getCurrentOrder())
 		return;
 	const float now = server->timeManager.currentTime;
-	static std::map<uint32_t, float> lastTurn;
-	static uint64_t of = 0; // (by object id: kept for this game only)
-	if (of != server->gameSet->serial) {
-		of = server->gameSet->serial;
-		lastTurn.clear();
-	}
-	if (auto it = lastTurn.find(formation->id); it != lastTurn.end() && now >= it->second && now - it->second < 4.0f)
+	std::map<uint32_t, float>& lastTurn = LastTurns();
+	if (auto it = lastTurn.find(formation->id); it != lastTurn.end() && now >= it->second && now - it->second < TURN_APART)
 		return;
 	ServerGameObject* own = formation->getPlayer();
 	Vector3 sum;
@@ -851,8 +862,7 @@ void FormationController::update()
 	}
 	// wkbai's own: WKB.exe never turns a formation to face an attack (docs/re/combat.md), so only
 	// with "formationsFaceAttacks"
-	static const bool faceAttacks = g_settings.value<bool>("formationsFaceAttacks", false);
-	if (faceAttacks)
+	if (Server::instance && Server::instance->formationsFaceAttacks)
 		faceAttackers();
 	// a form-up: the first time, a member without a place (joined), an Orb that lost one, or a turn
 	// while standing (a facing order, an attack from the flank)
@@ -989,11 +999,11 @@ void FormationController::update()
 		distorted = true;
 		if (marching && !holding) {
 			const Order* order = formation->orderConfig.getCurrentOrder();
-			static const GameSet* of = nullptr;
+			static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 			static int moveOrder = -1;
-			if (server && of != server->gameSet.get()) {
-				of = server->gameSet.get();
-				moveOrder = of->orders.names.getIndex("Move");
+			if (server && of != server->gameSet->serial) {
+				of = server->gameSet->serial;
+				moveOrder = server->gameSet->orders.names.getIndex("Move");
 			}
 			if (order && order->blueprint->bpid == moveOrder)
 				pendingHalts.emplace_back(formation);
