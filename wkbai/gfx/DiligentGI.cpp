@@ -309,7 +309,7 @@ namespace {
 constexpr int GI_QUERY_FRAMES = 4;
 RefCntAutoPtr<IQuery> g_giStart[GI_QUERY_FRAMES], g_giEnd[GI_QUERY_FRAMES];
 bool g_giIssued[GI_QUERY_FRAMES] = {};
-int g_giSlot = 0;
+int g_giNext = 0, g_giSlot = -1; // the next pass's slot; this one's (-1: every slot still waits for the GPU)
 bool g_giQueriesTried = false;
 double g_giLastMs = -1.0;
 }
@@ -337,20 +337,31 @@ void GITimerBegin(DiligentGfx* gfx)
 	}
 	if (!g_giStart[0])
 		return;
-	g_giSlot = (g_giSlot + 1) % GI_QUERY_FRAMES;
-	const int q = g_giSlot;
-	if (g_giIssued[q]) {
-		QueryDataTimestamp a, b;
-		if (QueryReadable(g_giStart[q]) && QueryReadable(g_giEnd[q]) && g_giStart[q]->GetData(&a, sizeof(a), false) && g_giEnd[q]->GetData(&b, sizeof(b), false) && a.Frequency)
-			g_giLastMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+	// the ones the GPU is done with, the oldest first; a slot is kept until it is read
+	for (int n = 0; n < GI_QUERY_FRAMES; n++) {
+		const int q = (g_giNext + n) % GI_QUERY_FRAMES;
+		if (!g_giIssued[q])
+			continue;
+		if (QueryReadable(g_giStart[q]) && QueryReadable(g_giEnd[q])) {
+			QueryDataTimestamp a, b;
+			if (!g_giStart[q]->GetData(&a, sizeof(a), false) || !g_giEnd[q]->GetData(&b, sizeof(b), false))
+				break;
+			if (a.Frequency)
+				g_giLastMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+		}
+		g_giIssued[q] = false;
 	}
 	g_giGpuMs = g_giLastMs;
-	gfx->ctx->EndQuery(g_giStart[q]);
+	g_giSlot = g_giIssued[g_giNext] ? -1 : g_giNext;
+	if (g_giSlot < 0)
+		return;
+	g_giNext = (g_giNext + 1) % GI_QUERY_FRAMES;
+	gfx->ctx->EndQuery(g_giStart[g_giSlot]);
 }
 
 void GITimerEnd(DiligentGfx* gfx)
 {
-	if (!g_giStart[0])
+	if (!g_giStart[0] || g_giSlot < 0)
 		return;
 	gfx->ctx->EndQuery(g_giEnd[g_giSlot]);
 	g_giIssued[g_giSlot] = true;

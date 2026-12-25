@@ -307,6 +307,12 @@ void BenchmarkFrameEnd(bool worldLoaded)
 				cpuPasses[e.name] = e.cpuTotal / e.frames;
 		}
 		report["gpuPassesMs"] = gpuPasses;
+		// whether the GPU's times kept coming (the frame-time window stood still when they did not)
+		const ProfilerGpuCoverage& cov = ProfilerCoverage();
+		report["gpuTimes"] = { { "frames", cov.frames }, { "timed", cov.timed }, { "longestGap", cov.longestGap }, { "slotsFull", cov.slotsFull },
+			{ "failed", cov.failed }, { "untimedScopes", cov.untimedScopes }, { "mostStamps", cov.mostStamps } };
+		printf("Benchmark: GPU times of %u of %u frames, longest gap %u frames, %u without a free slot, %u failed, %u scopes over the limit, at most %u stamps a frame\n",
+			cov.timed, cov.frames, cov.longestGap, cov.slotsFull, cov.failed, cov.untimedScopes, cov.mostStamps);
 		report["cpuPassesMs"] = cpuPasses;
 		// the slowest frame's passes (a hitch's stage)
 		const ProfileFrame& slow = ProfilerSlowestFrame();

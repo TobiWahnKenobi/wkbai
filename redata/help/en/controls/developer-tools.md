@@ -42,7 +42,7 @@ Key action [Environment panel](keys.md#cheat-keys-cheat-mode-only). wkbai's day 
 
 ## Frame timings
 
-**Ctrl+F12** (key action [Frame timings](keys.md#windows-and-tools), no cheat needed): how long each frame takes on the processor and the graphics card over the last seconds, and each part of the frame's share. For finding what slows a big map down.
+**Ctrl+F12** (key action [Frame timings](keys.md#windows-and-tools), no cheat needed): how long each frame takes on the processor and the graphics card over the last seconds, and each part of the frame's share. For finding what slows a big map down. The line under the graphs says how many frames behind the graphics card's times are; when they stop coming, it turns orange and says why.
 
 ## Map editor
 
