@@ -22,6 +22,10 @@
 //      op 4 the guest asks for the relay (or the host says it is there): the game's packets go
 //           through Nakama, op 1 (each packet: its 16-bit length, then the packet)
 //      op 5 gone
+//      op 6 of the packets' messages (op 1), RELAY_ACK_EVERY more came: at most RELAY_WINDOW are on
+//           their way to one player. Nakama ends the connection of who has more than 64 waiting
+//           (socket.outgoing_queue_size), and a map or a snapshot is thousands: a guest on a slow
+//           line was thrown out. (Both sides say in op 4 that they do this: "acks")
 
 #include "Services.h"
 #include "EnetTransport.h"
@@ -50,8 +54,10 @@ namespace {
 
 using json = nlohmann::json;
 
-enum { OP_DATA = 1, OP_HELLO = 3, OP_RELAY = 4, OP_BYE = 5 };
+enum { OP_DATA = 1, OP_HELLO = 3, OP_RELAY = 4, OP_BYE = 5, OP_ACK = 6 };
 const size_t RELAY_CHUNK = 2400; // raw bytes a message (Nakama takes 4096 bytes a message by default)
+const uint32_t RELAY_WINDOW = 32, RELAY_ACK_EVERY = 8;
+const char* const RELAY_ACKS = "acks";
 const char* COLLECTION = "wkbai_games";
 
 struct NakamaService;
@@ -61,6 +67,20 @@ int64_t OpCode(const json& j)
 	if (j.is_number()) return j.get<int64_t>();
 	if (j.is_string()) return atoll(j.get<std::string>().c_str());
 	return 0;
+}
+
+std::string UrlEncode(const std::string& s)
+{
+	std::string out;
+	char hex[4];
+	for (const unsigned char c : s)
+		if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || c == '_' || c == '.' || c == '~')
+			out += (char)c;
+		else {
+			snprintf(hex, sizeof(hex), "%%%02X", c);
+			out += hex;
+		}
+	return out;
 }
 
 // RFC 3339 ("2026-11-02T10:00:00Z", maybe with fractions) to Unix time
@@ -92,6 +112,8 @@ struct RelayLink : NetLink {
 	size_t outAt = 0, splitLeft = 0; // sent of it; the rest of a packet in several messages
 	std::string partial; // received, not a whole packet yet
 	bool closed = false;
+	bool acks = false;               // the other side tells what came
+	uint32_t onTheWay = 0, came = 0; // messages: sent and not told of, come and not told yet
 	RelayLink(NakamaService* s, const std::string& match, const json& presence) : service(s), matchId(match), target(presence) {}
 	bool available() override { return !in.empty(); }
 	NetPacket receive() override
@@ -134,15 +156,21 @@ struct RelayLink : NetLink {
 		end = begin + size;
 		return true;
 	}
-	void received(const std::string& data)
+	// false: not a relayed game's packets, the link is to be ended
+	bool received(const std::string& data)
 	{
+		if (++came >= RELAY_ACK_EVERY) {
+			came = 0;
+			if (acks)
+				sendAck();
+		}
 		partial += data;
 		size_t at = 0, begin, end;
 		while (packetAt(partial, at, begin, end)) {
 			if (end - begin > MAX_RELAYED_PACKET) {
 				printf("Matchmaking: a packet larger than any came through the Nakama relay\n");
 				partial.clear();
-				return;
+				return false;
 			}
 			if (end > partial.size())
 				break;
@@ -150,7 +178,10 @@ struct RelayLink : NetLink {
 			at = end;
 		}
 		partial.erase(0, at);
+		return true;
 	}
+	void acked() { onTheWay -= (std::min)(onTheWay, RELAY_ACK_EVERY); }
+	void sendAck();
 	void flush();
 };
 
@@ -185,6 +216,11 @@ struct NakamaService : MatchmakingService {
 	std::mutex accountMutex;
 	std::string token, userId, deviceId;
 	int64_t tokenExpiry = 0;
+	// the server's clock less this computer's (which may be off by minutes: every game looked too
+	// old to be listed, or a token was used long after its end)
+	std::atomic<int64_t> clockAhead{ 0 };
+	int64_t serverNow() const { return (int64_t)time(nullptr) + clockAhead; }
+	HttpCancel cancel;
 
 	// REST calls on a worker thread; their results run in tick()
 	std::thread worker;
@@ -193,7 +229,6 @@ struct NakamaService : MatchmakingService {
 	std::deque<std::function<void()>> jobs;
 	std::deque<std::function<void()>> results;
 	std::atomic<bool> stopping{ false };
-	bool busy = false; // a job running (jobMutex)
 
 	// the realtime socket: a reader and a sender thread
 	WebSocketClient ws;
@@ -209,6 +244,9 @@ struct NakamaService : MatchmakingService {
 	bool hosting = false;
 	json hostListing;
 	std::string hostMatchId;
+	int matchAsked = 0;        // which match_create's answer is meant
+	uint64_t matchAskedAt = 0;
+	std::atomic<int> removals{ 0 }; // the listing's, waiting to be sent
 	uint64_t lastWrite = 0;
 	NakamaHostTransport transport;
 	EnetRaw::Stun stun;
@@ -227,11 +265,11 @@ struct NakamaService : MatchmakingService {
 	NakamaService()
 	{
 		settings = MatchmakingSettings("nakama");
-		server = settings.value("server", std::string());
+		server = NetJson::Text(settings, "server");
 		while (!server.empty() && server.back() == '/')
 			server.pop_back();
-		serverKey = settings.value("serverKey", std::string("defaultkey"));
-		relayMode = settings.value("relay", std::string("auto"));
+		serverKey = NetJson::Text(settings, "serverKey", "defaultkey");
+		relayMode = NetJson::Text(settings, "relay", "auto");
 		wsServer = server.rfind("https://", 0) == 0 ? "wss://" + server.substr(8) : server.rfind("http://", 0) == 0 ? "ws://" + server.substr(7) : server;
 		transport.service = this;
 	}
@@ -239,21 +277,23 @@ struct NakamaService : MatchmakingService {
 	~NakamaService() override
 	{
 		withdraw();
-		// the listing's removal goes out first (at most 3 s)
-		for (const uint64_t until = SDL_GetTicks() + 3000; worker.joinable() && SDL_GetTicks() < until; SDL_Delay(20)) {
+		// the listing's removal goes out first (at most 3 s); nothing else is waited for (a server
+		// that doesn't answer held the program for ten seconds and more)
+		for (const uint64_t until = SDL_GetTicks() + 3000; worker.joinable() && removals > 0 && SDL_GetTicks() < until;)
+			SDL_Delay(20);
+		{
 			std::lock_guard lock(jobMutex);
-			if (jobs.empty() && !busy)
-				break;
+			stopping = true;
 		}
-		stopping = true;
 		jobWake.notify_all();
+		cancel.cancel();
 		if (worker.joinable())
 			worker.join();
 		closeSocket();
 	}
 
 	std::string id() const override { return "nakama"; }
-	std::string title() const override { return settings.value("title", std::string("Nakama")); }
+	std::string title() const override { return NetJson::Text(settings, "title", "Nakama"); }
 	State state() const override { return current; }
 	bool inUse() const override { return hosting || !guests.empty(); }
 	std::string stateText() const override { return stateMessage; }
@@ -282,7 +322,6 @@ struct NakamaService : MatchmakingService {
 					return;
 				job = std::move(jobs.front());
 				jobs.pop_front();
-				busy = true;
 			}
 			try {
 				job();
@@ -290,8 +329,6 @@ struct NakamaService : MatchmakingService {
 			catch (const std::exception& e) {
 				printf("Matchmaking: Nakama: an answer wasn't understood (%s)\n", e.what());
 			}
-			std::lock_guard lock(jobMutex);
-			busy = false;
 		}
 	}
 
@@ -304,7 +341,7 @@ struct NakamaService : MatchmakingService {
 			j = json::parse(f, nullptr, false);
 		if (!j.is_object())
 			j = json::object();
-		std::string id = j.value("deviceId", std::string());
+		std::string id = NetJson::Text(j, "deviceId");
 		if (id.size() < 10) {
 			std::random_device rd;
 			char text[40];
@@ -325,11 +362,13 @@ struct NakamaService : MatchmakingService {
 	{
 		{
 			std::lock_guard lock(accountMutex);
-			if (!token.empty() && tokenExpiry - (int64_t)time(nullptr) > 20)
+			if (!token.empty() && tokenExpiry - serverNow() > 20)
 				return true;
 		}
 		const HttpResult r = HttpRequest("POST", server + "/v2/account/authenticate/device?create=true",
-			json{ { "id", deviceId } }.dump(), { { "Authorization", "Basic " + Base64Encode(serverKey + ":") }, { "Content-Type", "application/json" } });
+			json{ { "id", deviceId } }.dump(), { { "Authorization", "Basic " + Base64Encode(serverKey + ":") }, { "Content-Type", "application/json" } }, 10000, &cancel);
+		if (r.date)
+			clockAhead = r.date - (int64_t)time(nullptr);
 		if (r.status != 200) {
 			error = r.status ? "the server refused the sign-in (" + std::to_string(r.status) + ")" : "no answer from " + server + (r.error.empty() ? "" : ": " + r.error);
 			return false;
@@ -352,18 +391,22 @@ struct NakamaService : MatchmakingService {
 
 	HttpResult api(const std::string& method, const std::string& path, const std::string& body)
 	{
-		std::string error;
-		if (!authenticate(error)) {
+		for (int attempt = 0;; attempt++) {
 			HttpResult r;
-			r.error = error;
-			return r;
-		}
-		std::string t;
-		{
+			if (!authenticate(r.error))
+				return r;
+			std::string t;
+			{
+				std::lock_guard lock(accountMutex);
+				t = token;
+			}
+			r = HttpRequest(method, server + path, body, { { "Authorization", "Bearer " + t }, { "Content-Type", "application/json" } }, 10000, &cancel);
+			if (r.status != 401 || attempt > 0)
+				return r;
+			// (the token is no longer taken: the server started anew, or has another clock) once more
 			std::lock_guard lock(accountMutex);
-			t = token;
+			token.clear();
 		}
-		return HttpRequest(method, server + path, body, { { "Authorization", "Bearer " + t }, { "Content-Type", "application/json" } });
 	}
 
 	void signIn() override
@@ -419,7 +462,7 @@ struct NakamaService : MatchmakingService {
 			outgoing.clear();
 			incoming.clear();
 		}
-		if (!ws.open(wsServer + "/ws?lang=en&status=false&format=json&token=" + t, error)) {
+		if (!ws.open(wsServer + "/ws?lang=en&status=false&format=json&token=" + t, error, &cancel)) {
 			error = "the realtime socket: " + error;
 			// (the server started anew may not know the token)
 			std::lock_guard lock(accountMutex);
@@ -450,8 +493,14 @@ struct NakamaService : MatchmakingService {
 					message = std::move(outgoing.front());
 					outgoing.pop_front();
 				}
-				if (!ws.send(message))
-					printf("Matchmaking: Nakama: a message wasn't sent\n");
+				if (!ws.send(message)) {
+					// (the packets after it would make no sense: the connection counts as lost)
+					std::lock_guard lock(wsMutex);
+					if (wsOpen)
+						printf("Matchmaking: Nakama: a message wasn't sent\n");
+					wsOpen = false;
+					return;
+				}
 			}
 		});
 		return true;
@@ -543,22 +592,48 @@ struct NakamaService : MatchmakingService {
 			// this side's public address for the listing (MatchmakingStunServer)
 			if (const std::string s = MatchmakingStunServer(); !s.empty())
 				stun.start(context.enet, s);
-			sendEnvelope({ { "match_create", json::object() } }, [this](const json& m) {
-				if (!hosting)
-					return;
-				hostMatchId = NetJson::Text(NetJson::Object(m, "match"), "match_id");
-				if (hostMatchId.empty()) {
-					printf("Matchmaking: Nakama: no match for the game (%s)\n", m.dump().c_str());
-					return;
-				}
-				hostListing = listingJson(lastPublished);
-				writeListing();
-			});
+			createMatch();
 		}
 		else {
 			hostListing = listingJson(listing);
 			writeListing();
 		}
+	}
+
+	// the match the guests join; its answer brings the listing (none: asked again, tick)
+	void createMatch()
+	{
+		matchAskedAt = SDL_GetTicks();
+		sendEnvelope({ { "match_create", json::object() } }, [this, asked = ++matchAsked](const json& m) {
+			const std::string match = NetJson::Text(NetJson::Object(m, "match"), "match_id");
+			// (taken off meanwhile, or offered anew: that match isn't the game's)
+			if (!hosting || asked != matchAsked) {
+				if (!match.empty())
+					leaveMatch(match);
+				return;
+			}
+			if (match.empty()) {
+				printf("Matchmaking: Nakama: no match for the game (%s)\n", m.dump().c_str());
+				return;
+			}
+			hostMatchId = match;
+			hostListing = listingJson(lastPublished);
+			writeListing();
+		});
+	}
+	void leaveMatch(const std::string& match) { sendEnvelope({ { "match_leave", { { "match_id", match } } } }); }
+
+	void removeListing()
+	{
+		removals++;
+		post([this] {
+			try {
+				api("PUT", "/v2/storage/delete", json{ { "object_ids", json::array({ { { "collection", COLLECTION }, { "key", "game" } } }) } }.dump());
+			}
+			catch (const std::exception&) {
+			}
+			removals--;
+		});
 	}
 
 	void update(const GameListing& listing) override { publish(listing, lastContext); }
@@ -576,11 +651,10 @@ struct NakamaService : MatchmakingService {
 		}
 		transport.links.clear();
 		if (!hostMatchId.empty())
-			sendEnvelope({ { "match_leave", { { "match_id", hostMatchId } } } });
+			leaveMatch(hostMatchId);
 		hostMatchId.clear();
-		post([this] {
-			api("PUT", "/v2/storage/delete", json{ { "object_ids", json::array({ { { "collection", COLLECTION }, { "key", "game" } } }) } }.dump());
-		});
+		matchAsked++;
+		removeListing();
 	}
 
 	HostTransport* hostTransport() override { return &transport; }
@@ -600,15 +674,20 @@ struct NakamaService : MatchmakingService {
 		else if (op == OP_RELAY) {
 			if (!transport.links.count(session)) {
 				RelayLink* link = new RelayLink(this, hostMatchId, presence);
+				link->acks = data == RELAY_ACKS;
 				transport.links[session] = link;
 				transport.events.push_back({ HostTransport::Event::CONNECTED, link });
 				printf("Matchmaking: a guest joins through the Nakama relay\n");
 			}
-			sendMatchData(hostMatchId, OP_RELAY, std::string(), presence);
+			sendMatchData(hostMatchId, OP_RELAY, RELAY_ACKS, presence);
 		}
 		else if (op == OP_DATA) {
+			if (auto it = transport.links.find(session); it != transport.links.end() && !it->second->received(data))
+				it->second->disconnect(false);
+		}
+		else if (op == OP_ACK) {
 			if (auto it = transport.links.find(session); it != transport.links.end())
-				it->second->received(data);
+				it->second->acked();
 		}
 		else if (op == OP_BYE)
 			transport.gone(session);
@@ -616,15 +695,38 @@ struct NakamaService : MatchmakingService {
 
 	// Guest --------------------------------------------------------------------------------
 
-	void refresh(const ListFilter&) override
+	void signInWanted() override
 	{
 		if (current == State::FAILED)
 			wanted = true;
+	}
+
+	void refresh(const ListFilter&) override
+	{
 		if (listing || current != State::READY)
 			return;
 		listing = true;
 		post([this] {
-			const HttpResult r = api("GET", std::string("/v2/storage/") + COLLECTION + "?limit=100", std::string());
+			// every page: the server gives them in no order of time, and a game that ended with its
+			// program stays listed there (100 such, and no other was seen)
+			const std::string first = std::string("/v2/storage/") + COLLECTION + "?limit=100";
+			HttpResult r = api("GET", first, std::string());
+			std::vector<json> objects;
+			for (int page = 1; r.status == 200; page++) {
+				// (any player may write a listing: a number for its match's id made value() throw on this
+				// thread, ending the game of everyone who looked for games: NetJson)
+				const json j = NetJson::Parse(r.body);
+				for (const auto& o : NetJson::Array(j, "objects"))
+					objects.push_back(o);
+				const std::string cursor = NetJson::Text(j, "cursor");
+				if (cursor.empty() || page == 30 || stopping)
+					break;
+				const HttpResult next = api("GET", first + "&cursor=" + UrlEncode(cursor), std::string());
+				if (next.status != 200)
+					break; // (those found so far)
+				r = next;
+			}
+			bool leftOver = false; // a listing of this player's own, of a game that is gone
 			std::string me;
 			{
 				std::lock_guard lock(accountMutex);
@@ -632,15 +734,13 @@ struct NakamaService : MatchmakingService {
 			}
 			std::vector<std::pair<int64_t, GameListing>> written; // update time, listing
 			std::map<std::string, std::string> matches;
-			// (any player may write a listing: a number for its match's id made value() throw on this
-			// thread, ending the game of everyone who looked for games: NetJson)
-			const json j = NetJson::Parse(r.body);
-			const int64_t now = time(nullptr);
+			const int64_t now = serverNow();
 			if (r.status == 200)
-				for (const auto& o : NetJson::Array(j, "objects")) {
+				for (const auto& o : objects) {
 					const std::string owner = NetJson::Text(o, "user_id");
 					// a listing not written for 60 s: its host is gone
 					const int64_t updated = ParseTime(NetJson::Text(o, "update_time"));
+					leftOver |= !owner.empty() && owner == me && now - updated > 60;
 					if (owner.empty() || owner == me || now - updated > 60)
 						continue;
 					const json v = NetJson::Parse(NetJson::Text(o, "value"));
@@ -657,7 +757,7 @@ struct NakamaService : MatchmakingService {
 			std::vector<GameListing> list;
 			for (auto& w : written)
 				list.push_back(std::move(w.second));
-			result([this, r, list = std::move(list), matches = std::move(matches)] {
+			result([this, r, leftOver, list = std::move(list), matches = std::move(matches)] {
 				listing = false;
 				if (r.status != 200) {
 					printf("Matchmaking: Nakama: the games weren't listed (%d %s)\n", r.status, r.error.c_str());
@@ -665,6 +765,8 @@ struct NakamaService : MatchmakingService {
 				}
 				found = list;
 				matchOf = matches;
+				if (leftOver && !hosting)
+					removeListing();
 			});
 		});
 	}
@@ -711,6 +813,9 @@ struct NakamaService : MatchmakingService {
 			signIn();
 		if (hosting) {
 			stun.tick();
+			// no match for it (the server refused, or its answer got lost)
+			if (current == State::READY && hostMatchId.empty() && SDL_GetTicks() - matchAskedAt > 10000)
+				createMatch();
 			// the public address came: in the listing
 			if (!hostMatchId.empty() && stun.publicAddress != listedStun) {
 				listedStun = stun.publicAddress;
@@ -741,12 +846,17 @@ struct NakamaGuestConnection : GuestConnection {
 	RelayLink* relay = nullptr;
 	std::deque<Event> events;
 	uint64_t phaseStart = 0;
+	// (an answer that comes after this connection was given up finds it gone)
+	std::shared_ptr<char> alive = std::make_shared<char>();
 
 	NakamaGuestConnection(NakamaService* s, const GameListing& l, const std::string& match) : service(s), listing(l), matchId(match)
 	{
 		phaseStart = SDL_GetTicks();
 		service->guests.push_back(this);
-		service->sendEnvelope({ { "match_join", { { "match_id", matchId } } } }, [this](const json& m) { joined(m); });
+		service->sendEnvelope({ { "match_join", { { "match_id", matchId } } } }, [this, there = std::weak_ptr<char>(alive)](const json& m) {
+			if (!there.expired())
+				joined(m);
+		});
 	}
 	~NakamaGuestConnection() override
 	{
@@ -758,8 +868,13 @@ struct NakamaGuestConnection : GuestConnection {
 	void fail(const std::string& why)
 	{
 		printf("Matchmaking: joining through Nakama: %s\n", why.c_str());
-		if (phase != GONE)
-			events.push_back(DISCONNECTED);
+		if (phase == GONE)
+			return;
+		events.push_back(DISCONNECTED);
+		// (the host may still answer: it would have a guest who isn't there)
+		if (!hostPresence.is_null())
+			service->sendMatchData(matchId, OP_BYE, std::string(), hostPresence);
+		service->leaveMatch(matchId);
 		phase = GONE;
 	}
 
@@ -828,7 +943,7 @@ struct NakamaGuestConnection : GuestConnection {
 		}
 		phase = RELAY_ASKED;
 		phaseStart = SDL_GetTicks();
-		service->sendMatchData(matchId, OP_RELAY, std::string(), hostPresence);
+		service->sendMatchData(matchId, OP_RELAY, RELAY_ACKS, hostPresence);
 	}
 
 	void received(const json& presence, int64_t op, const std::string& data)
@@ -837,12 +952,17 @@ struct NakamaGuestConnection : GuestConnection {
 			return;
 		if (op == OP_RELAY && phase == RELAY_ASKED) {
 			relay = new RelayLink(service, matchId, hostPresence);
+			relay->acks = data == RELAY_ACKS;
 			phase = CONNECTED_RELAY;
 			printf("Matchmaking: connected through the Nakama relay\n");
 			events.push_back(CONNECTED);
 		}
-		else if (op == OP_DATA && relay)
-			relay->received(data);
+		else if (op == OP_DATA && relay) {
+			if (!relay->received(data))
+				hostGone();
+		}
+		else if (op == OP_ACK && relay)
+			relay->acked();
 		else if (op == OP_BYE)
 			hostGone();
 	}
@@ -852,6 +972,7 @@ struct NakamaGuestConnection : GuestConnection {
 		if (phase == CONNECTED_RELAY) {
 			relay->closed = true;
 			events.push_back(DISCONNECTED);
+			service->leaveMatch(matchId);
 			phase = GONE;
 		}
 		else if (phase != CONNECTED_DIRECT && phase != GONE)
@@ -882,7 +1003,7 @@ struct NakamaGuestConnection : GuestConnection {
 				stun.stop();
 				printf("Matchmaking: connected directly (%s)\n", direct->describe().c_str());
 				// the match was for finding the host; the game goes through ENet
-				service->sendEnvelope({ { "match_leave", { { "match_id", matchId } } } });
+				service->leaveMatch(matchId);
 				return CONNECTED;
 			}
 			if (e == DISCONNECTED) {
@@ -918,7 +1039,7 @@ struct NakamaGuestConnection : GuestConnection {
 				service->sendMatchData(matchId, OP_BYE, std::string(), hostPresence);
 			if (relay)
 				relay->flush();
-			service->sendEnvelope({ { "match_leave", { { "match_id", matchId } } } });
+			service->leaveMatch(matchId);
 			// the messages go out before the program goes on (it may quit)
 			const uint64_t until = SDL_GetTicks() + 1000;
 			for (;;) {
@@ -956,11 +1077,17 @@ void RelayLink::disconnect(bool)
 	service->transport.gone(NetJson::Text(target, "session_id"));
 }
 
+void RelayLink::sendAck()
+{
+	if (!closed)
+		service->sendMatchData(matchId, OP_ACK, std::string(), target);
+}
+
 void RelayLink::flush()
 {
 	if (closed || matchId.empty())
 		return;
-	for (int n = 0; n < 16 && outAt < out.size(); n++) {
+	for (int n = 0; n < 16 && outAt < out.size() && (!acks || onTheWay < RELAY_WINDOW); n++) {
 		size_t bytes = (std::min)(splitLeft, RELAY_CHUNK);
 		if (splitLeft)
 			splitLeft -= bytes;
@@ -973,6 +1100,7 @@ void RelayLink::flush()
 		}
 		service->sendMatchData(matchId, OP_DATA, out.substr(outAt, bytes), target);
 		outAt += bytes;
+		onTheWay++;
 		if (outAt == out.size() || outAt > (1u << 20)) {
 			out.erase(0, outAt);
 			outAt = 0;

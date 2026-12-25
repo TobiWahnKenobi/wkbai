@@ -74,6 +74,14 @@ Server::Server()
 	commandWorkPerStep = g_settings.value("commandWorkPerStep", (uint64_t)50000);
 	stateHashEvery = g_settings.value("stateHashEvery", 10u);
 	parallelSight = g_settings.value("parallelSight", false);
+	readPlayOptions();
+}
+
+void Server::readPlayOptions()
+{
+	improvedFormations = g_settings.value("improvedFormations", true);
+	formationsFaceAttacks = g_settings.value("formationsFaceAttacks", false);
+	threatAvoidance = g_settings.value("threatAvoidance", false);
 }
 
 // a wkbai save's items held exactly (its timing section's "H" line): an item held at the value
@@ -86,6 +94,7 @@ void Server::loadSaveGame(const char * filename)
 	// a save game's settings and players' Lua AIs (its settings sections, wkbai's own); cheat mode only
 	// when it was saved on (older saves have the scripts only)
 	aiScripts.clear();
+	readPlayOptions(); // (a save's own below, where it has them)
 	landscapeId = 0; // (the file's, or one given once it's read)
 	cheatMode = false;
 	// the ministry AI as saved (its "ai" section), else none; on only when the save had it on
@@ -1236,6 +1245,10 @@ std::string Server::aiSettingsText() const
 	text += "relaySnapshotEvery=" + std::to_string(relaySnapshotEvery) + "\n";
 	text += "clearFogOfWar=" + std::to_string((int)clearFogOfWar) + "\n";
 	text += "teamReconnaissance=" + std::to_string((int)teamReconnaissance) + "\n";
+	// (always: a guest whose own option differs must hear of the default too)
+	text += "improvedFormations=" + std::to_string((int)improvedFormations) + "\n";
+	text += "formationsFaceAttacks=" + std::to_string((int)formationsFaceAttacks) + "\n";
+	text += "threatAvoidance=" + std::to_string((int)threatAvoidance) + "\n";
 	if (cheatMode) // (only when on: the text of other games stays as it was)
 		text += "cheatMode=1\n";
 	if (aiMinistries) // (the same)
@@ -1457,6 +1470,9 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		}
 		if (environment.settings.apply(name, v)) continue;
 		if (name == "aggressiveAI") aggressiveAI = v != 0;
+		else if (name == "improvedFormations") improvedFormations = v != 0;
+		else if (name == "formationsFaceAttacks") formationsFaceAttacks = v != 0;
+		else if (name == "threatAvoidance") threatAvoidance = v != 0;
 		else if (name == "cheatMode") cheatMode = v != 0;
 		else if (name == "aiTakeOver") aiTakeOver = v != 0;
 		else if (name == "modPolicy") modPolicy = (int)v;

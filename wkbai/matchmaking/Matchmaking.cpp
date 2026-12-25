@@ -25,7 +25,7 @@
 // keeps older builds from playing with it
 // 2: the build check (NETCLIMSG_BUILD_CHALLENGE); 3: with agent control and diplomacy's messages together;
 // 4: lockstep multiplayer (NETCLIMSG_LOCKSTEP, NETSRVMSG_LOCKSTEP)
-const char* MatchmakingGameVersion() { return "wkbai-net-4"; }
+const char* MatchmakingGameVersion() { return "wkbai-net-5"; }
 
 nlohmann::json GameListing::toJson() const
 {
@@ -395,6 +395,8 @@ void Matchmaking::host(const GameListing& listing, const std::set<std::string>& 
 	const std::string text = listing.toJson().dump();
 	for (const auto& s : list) {
 		const bool on = want.count(s->id()) && s->state() == MatchmakingService::State::READY;
+		if (!on && want.count(s->id()))
+			s->signInWanted();
 		if (on && !offered.count(s->id())) {
 			s->publish(listing, context);
 			offered.insert(s->id());
@@ -435,6 +437,8 @@ void Matchmaking::refresh()
 	for (auto& s : list)
 		if (s->state() == MatchmakingService::State::READY)
 			s->refresh(filter);
+		else
+			s->signInWanted();
 	probePings();
 }
 

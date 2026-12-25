@@ -534,6 +534,8 @@ struct FinderSelectedObject : ObjectFinder {
 struct FinderAgAllOfType : ObjectFinder {
 	const GameObjBlueprint* blueprint;
 	virtual ObjectFinderResult eval(ScriptContext* ctx) override {
+		if (!blueprint)
+			return {};
 		const auto bpIndex = GameObjBlueprintIndex(blueprint);
 		ObjectFinderResult vec;
 		auto walk = [bpIndex, &vec](CommonGameObject* obj, auto& rec) -> void {
