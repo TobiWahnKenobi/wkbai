@@ -51,7 +51,6 @@ WITHOUT_KEYS = {
     'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',
     'wkbai/server.cpp': "the host's messages",
     'wkbai/ServerLockstep.cpp': "the host's messages in lockstep",
-    'wkbai/interface/ReplayView.cpp': 'the replay controls and event log',
     'wkbai/interface/PlayerBenchmark.cpp': 'the graphics benchmark',
     'wkbai/interface/ModMenu.cpp': 'the mods window',
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
@@ -335,7 +334,7 @@ def read_book(path):
 def compare_book(code):
     """(sentence slots missing, problems) of a language's chronicle. (What the game puts into the
     sentences, and how they read, the test "Chronicle story" and "Chronicle sweep" check.)"""
-    _, english = read_book(CHRONICLE / 'english.txt')
+    english_words, english = read_book(CHRONICLE / 'english.txt')
     path = CHRONICLE / f'{code}.txt'
     if not path.exists():
         return sorted(english), []
@@ -349,7 +348,9 @@ def compare_book(code):
             wrong.append(f'braces: {text}')
         wrong += [f'no word has the form in {{{name}}}: {text}' for name in re.findall(r'\{([^}]*)\}', text)
                   if ':' in name and name.split(':')[1] not in forms]
-    return [slot for slot in sorted(english) if slot not in slots], wrong
+    # (the announcements are words, but each is needed)
+    news = [w for w in english_words if w.startswith('NEWS.') and w not in words]
+    return [slot for slot in sorted(english) if slot not in slots] + news, wrong
 
 
 def update(path, texts):

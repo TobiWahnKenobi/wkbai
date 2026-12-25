@@ -4,6 +4,7 @@
 #include "../Environment.h"
 #include "../file.h"
 #include "../Localization.h"
+#include "GeneralNames.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -29,6 +30,8 @@ struct Fact {
 	std::vector<Fact> items; // a list: each in the form asked for, joined by LIST_MORE and LIST_LAST
 	bool whole = false;      // the raw piece's player or link holds for its form too
 	bool capital = false;
+	bool commas = false;     // a list without LIST_LAST
+	int style = 0;           // its plain pieces' (Piece::Style)
 
 	Fact() = default;
 	Fact(Pieces p) : raw(std::move(p)) {}
@@ -120,6 +123,10 @@ std::vector<std::string> MissingSlots(const Book& book)
 	for (const auto& [slot, forms] : g_english.sentences)
 		if (auto it = book.sentences.find(slot); it == book.sentences.end() || it->second.empty())
 			out.push_back(slot);
+	// (the announcements are words, but each is needed)
+	for (const auto& [word, forms] : g_english.words)
+		if (word.rfind("NEWS.", 0) == 0 && !book.has(word))
+			out.push_back(word);
 	return out;
 }
 
@@ -209,7 +216,7 @@ void Tidy(std::string& s)
 	const bool english = EnglishRules();
 	for (const auto& [from, to] : english ? Pairs{ { "when, ", "when " }, { "that, ", "that " },
 		{ ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " on on ", " on " }, { " in in ", " in " }, { " at at ", " at " } }
-		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " } }) {
+		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " :", ":" } }) {
 		size_t at;
 		while ((at = s.find(from)) != std::string::npos)
 			s.replace(at, strlen(from), to);
@@ -281,7 +288,7 @@ struct Teller {
 			out = tell(f.items[0], form, depth + 1);
 			for (size_t i = 1; i < f.items.size(); i++) {
 				const Vars two = { { "A", Fact(out) }, { "B", Fact(tell(f.items[i], form, depth + 1)) } };
-				auto it = g_book->words.find(i + 1 == f.items.size() ? "LIST_LAST" : "LIST_MORE");
+				auto it = g_book->words.find(i + 1 == f.items.size() && !f.commas ? "LIST_LAST" : "LIST_MORE");
 				Pieces joined;
 				expand(joined, it != g_book->words.end() && !it->second.empty() ? it->second[0] : std::string("{A}, {B}"), two, {}, depth + 1);
 				out = std::move(joined);
@@ -311,6 +318,10 @@ struct Teller {
 			out.resize(from);
 			out.push_back(one);
 		}
+		if (f.style)
+			for (Piece& p : out)
+				if (p.player == 0 && p.mention < 0 && p.style == 0)
+					p.style = f.style;
 		if (f.capital && !out.empty())
 			out[0].text = Capital(out[0].text);
 		return out;
@@ -352,9 +363,14 @@ struct Teller {
 		if (!forms)
 			return out;
 		expand(out, (*forms)[pick("[" + slot, (int)forms->size())], facts, extra, 0);
+		return finish(std::move(out), capital);
+	}
+
+	Pieces finish(Pieces out, bool capital)
+	{
 		Pieces merged;
 		for (Piece& p : out) {
-			if (p.player == 0 && p.mention < 0 && !merged.empty() && merged.back().player == 0 && merged.back().mention < 0)
+			if (p.player == 0 && p.mention < 0 && !merged.empty() && merged.back().player == 0 && merged.back().mention < 0 && merged.back().style == p.style)
 				merged.back().text += p.text;
 			else
 				merged.push_back(std::move(p));
@@ -445,10 +461,24 @@ Fact List(std::vector<Fact> items)
 
 // a player's name, or another side's. Its tags: its first word ("first-der") if more follow, so
 // a book can decline an article ({REST}: the name without it); "ends-s"
-Fact Name(const std::string& name, uint32_t id)
+// An AI General has the menus' name for it in another language's book. Where that changes with its
+// form ("Belisar dem Hammer"), the book has words GENERAL:dat.BELISAR_THE_HAMMER: then the tag
+// "general", and {SELF:dat} in the PLAYER's words is the name in that form.
+// (A person who plays under a General's very name is called like it too.)
+Fact Name(const std::string& given, uint32_t id)
 {
+	const bool english = g_book == &g_english;
+	const std::string name = english ? given : GeneralNames::Display(given);
 	Fact f(Pieces{ Piece{ name, id } }, "PLAYER", {});
 	f.whole = true;
+	Fact self(Pieces{ Piece{ name, id } });
+	self.whole = true;
+	if (name != given)
+		if (const std::string key = GeneralNames::Key(given); g_book->has("GENERAL." + key) || g_book->has("GENERAL:dat." + key)) {
+			self.lemma = "GENERAL";
+			self.tags = { key };
+			f.tags.push_back("general");
+		}
 	std::string rest = name;
 	if (const size_t space = name.find(' '); space != std::string::npos && space > 0) {
 		std::string first = name.substr(0, space);
@@ -459,7 +489,7 @@ Fact Name(const std::string& name, uint32_t id)
 	}
 	if (!name.empty() && name.back() == 's')
 		f.tags.push_back("ends-s");
-	f.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Pieces{ Piece{ rest, id } }) } });
+	f.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Pieces{ Piece{ rest, id } }) }, { "SELF", self } });
 	return f;
 }
 
@@ -511,6 +541,10 @@ std::string StoryName(Teller& t, const std::string& name)
 {
 	if (name.size() > 7 && name.compare(name.size() - 7, 7, " Player") == 0)
 		return t.word("BARBARIANS", { { "NAME", Fact(Text(name.substr(0, name.size() - 7))) } });
+	// ("Player 5", "player 5": the maps' own names)
+	if (name.size() > 7 && _strnicmp(name.c_str(), "Player ", 7) == 0 && name.find_first_not_of("0123456789", 7) == std::string::npos
+		&& g_book->has("NUMBERED_PLAYER"))
+		return t.word("NUMBERED_PLAYER", { { "N", Fact(Text(name.substr(7))) } });
 	return name;
 }
 
@@ -632,12 +666,12 @@ std::vector<std::string> ChronicleNarrator::missing(const std::string& code)
 const std::map<std::string, std::vector<std::string>>& ChronicleNarrator::words() { EnsureLoaded(); return g_book->words; }
 const std::map<std::string, std::vector<std::string>>& ChronicleNarrator::sentences() { EnsureLoaded(); return g_book->sentences; }
 
-std::string ChronicleNarrator::title(const GameChronicle::Event& e)
+std::string ChronicleNarrator::title(const GameChronicle::Event& e, bool atSea)
 {
 	EnsureLoaded();
 	const char* kind = nullptr;
 	switch (e.kind) {
-	case GC::Kind::Battle: kind = "battle"; break;
+	case GC::Kind::Battle: kind = atSea ? "seabattle" : "battle"; break;
 	case GC::Kind::Siege: kind = "siege"; break;
 	case GC::Kind::Raid: kind = "raid"; break;
 	case GC::Kind::Founded: kind = "founded"; break;
@@ -652,6 +686,87 @@ std::string ChronicleNarrator::title(const GameChronicle::Event& e)
 	// (a hero's name, or a settlement)
 	v["WHAT"] = e.kind == GC::Kind::Fallen ? Fact(Text(e.what)) : Fact(Text(e.what), "WHAT", { SettlementWord(e.what) });
 	return t.word("TITLE", v, { kind });
+}
+
+std::string ChronicleNarrator::playerName(const std::string& name)
+{
+	EnsureLoaded();
+	if (g_book == &g_english)
+		return name;
+	static const GC::Event none{};
+	Teller t(none);
+	return Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0)));
+}
+
+std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string& kind, const News& n)
+{
+	EnsureLoaded();
+	static const GC::Event none{};
+	const GC::Event& e = n.event ? *n.event : none;
+	Teller t(e);
+	auto figure = [](int x) { return Fact(Text(std::to_string(x)), "", {}); };
+	auto side = [&](uint32_t id) { return Name(StoryName(t, n.playerName ? n.playerName(id) : std::to_string(id)), id); };
+	auto styled = [](Fact f, int style) { f.style = style; return f; };
+	Vars v;
+	v["SIDE"] = side(n.player);
+	v["OTHER"] = side(n.other);
+	v["OTHER_S"] = Owner(side(n.other));
+	v["PLACE"] = n.place.empty() ? Fact() : styled(PlaceFact(n.place), Piece::HEADING);
+	v["UNIT"] = styled(Fact(Text(n.unit)), Piece::UNIT);
+	v["NEW_NAME"] = styled(Fact(Text(n.newName)), Piece::UNIT);
+	v["N"] = figure(n.kills);
+	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", { std::to_string(n.kills) }, { { "N", figure(n.kills) } }) : Fact();
+	std::string killer;
+	const std::string tag = CauseTag(n.extra, killer);
+	Fact cause = Extra(n.extra, tag);
+	cause.with = std::make_shared<Vars>(Vars{ { "KILLER", Killer(t, killer) } });
+	v["CAUSE_CLAUSE"] = n.extra.empty() ? Fact() : Clause("CAUSE_CLAUSE", {}, { { "IT", cause } });
+	if (!n.things.empty()) {
+		std::vector<Fact> list;
+		for (const auto& [type, count] : n.things) {
+			Fact many = Type(type);
+			many.raw = Text(EnglishRules() ? Plural(type) : type);
+			many.lemma = g_book->has("TYPES." + type) ? "TYPES" : "TYPE";
+			list.push_back(Clause("THING", { count == 1 ? "one" : "more" }, { { "N", figure(count) }, { "TYPE", Type(type) }, { "TYPES", many } }));
+		}
+		v["THING"] = Type(n.things[0].first);
+		const std::string settlement = SettlementWord(n.things[0].first);
+		v["A_SETTLEMENT"] = Fact(Text(settlement), "A_SETTLEMENT", { settlement });
+		Fact things = List(std::move(list));
+		things.commas = true;
+		v["THINGS"] = things;
+	}
+	if (n.event) {
+		v["TITLE"] = styled(Fact(Text(title(e, n.atSea))), Piece::HEADING);
+		v["SIZE"] = e.size > 0 && e.kind != GC::Kind::Raid ? styled(Clause("NEWS_SIZE", {}, { { "N", figure(e.size) } }), Piece::DIM) : Fact();
+		std::vector<Fact> sides, losses;
+		for (uint32_t p : e.players) {
+			int lost = 0;
+			if (auto it = e.lost.find(p); it != e.lost.end())
+				for (const auto& [type, x] : it->second)
+					lost += x;
+			sides.push_back(side(p));
+			losses.push_back(Clause("NEWS_LOSS", {}, { { "SIDE", side(p) }, { "N", figure(lost) } }));
+		}
+		if (!sides.empty()) {
+			v["SIDES"] = List(sides);
+			Fact each = List(losses);
+			each.commas = true;
+			v["LOSSES"] = each;
+		}
+	}
+	Pieces out;
+	t.expand(out, "{NEWS}", v, { kind }, 0);
+	out = t.finish(std::move(out), true);
+	// (nothing after the last word: a place not known)
+	while (!out.empty()) {
+		std::string& last = out.back().text;
+		last.resize(last.find_last_not_of(' ') + 1);
+		if (!last.empty())
+			break;
+		out.pop_back();
+	}
+	return out;
 }
 
 std::string ChronicleNarrator::typeName(const std::string& type, int count)

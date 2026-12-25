@@ -9303,7 +9303,9 @@ void Test_ChronicleStory()
 			"KILLS_CAP", "KILLS_PHRASE", "KILLS_FOES", "N_FOES", "KILLS_CLAUSE", "HEROES", "CAUSE_CLAUSE", "SETTLEMENT", "A_SETTLEMENT",
 			"OWNER", "OWNER_S", "RAZERS", "VICTIM", "KILLER", "EXTRA", "TYPES",
 			// (in the grammar's words)
-			"IT", "N", "A", "B", "REST", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE" };
+			"IT", "N", "A", "B", "REST", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF",
+			// (in the announcements)
+			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME" };
 		std::set<std::string> forms_; // the forms some word has: "dat"
 		std::set<std::string> bases;
 		for (const auto& [w, list] : words)
@@ -9513,6 +9515,66 @@ void Test_ChronicleStory()
 		e.weather = -1;
 		check(any(ChronicleNarrator::plain(ChronicleNarrator::narrate(e, none)), "WAR_STAGE.early"), "no calendar, no weather: the war's progress opens it");
 	}
+	// the announcements: the English as it always was
+	ChronicleNarrator::News news;
+	news.playerName = [](uint32_t id) { return std::string(id == 1 ? "Kang The Merciless" : id == 2 ? "Saint Jane" : "Player 5"); };
+	news.player = 1;
+	news.other = 2;
+	news.place = "Ergor";
+	auto told = [&](const char* kind, std::vector<std::pair<std::string, int>> things = {}) {
+		news.things = std::move(things);
+		return ChronicleNarrator::plain(ChronicleNarrator::news(kind, news));
+	};
+	auto same = [&](const std::string& is, const std::string& should) { check(is == should, "announced: " + is + (is == should ? "" : " (not: " + should + ")")); };
+	GC::Event fight;
+	fight.kind = GC::Kind::Battle;
+	fight.place = "Ergor";
+	fight.players = { 1, 2 };
+	fight.size = 12;
+	fight.lost[1]["Spearman"] = 3;
+	auto toldFight = [&](const char* kind, bool atSea = false) {
+		ChronicleNarrator::News n = news;
+		n.event = &fight;
+		n.atSea = atSea;
+		return ChronicleNarrator::plain(ChronicleNarrator::news(kind, n));
+	};
+	same(toldFight("fight-sides"), "Battle of Ergor: Kang The Merciless and Saint Jane (12 fighting)");
+	same(toldFight("fight-sides", true), "Sea battle off Ergor: Kang The Merciless and Saint Jane (12 fighting)");
+	same(toldFight("over"), "Battle of Ergor is over: Kang The Merciless lost 3, Saint Jane lost 0");
+	same(told("founded", { { "Village", 1 } }), "Kang The Merciless founded a Village at Ergor");
+	same(told("built", { { "Arcanum", 1 }, { "Windmill", 3 } }), "Kang The Merciless built an Arcanum, 3 Windmills at Ergor");
+	same(told("captured", { { "Windmill", 1 } }), "Kang The Merciless captured Saint Jane's Windmill at Ergor");
+	same(told("trained-more", { { "Spearman", 2 } }), "Kang The Merciless trained 2 Spearmen and more");
+	same(told("defeated"), "Kang The Merciless has been defeated");
+	news.unit = "Sigurd Ironside";
+	news.newName = "Sigurd the Valiant";
+	news.kills = 50;
+	news.extra = "drowned";
+	same(told("hero"), "Sigurd Ironside has slain 50 enemies and is now Sigurd the Valiant");
+	same(told("fallen"), "Sigurd Ironside (50 kills) has fallen at Ergor, drowned");
+	news.place.clear();
+	same(told("lost", { { "Windmill", 1 } }), "Kang The Merciless lost a Windmill");
+	news.place = "Ergor";
+	// in German: the Generals' names are the menus', in their cases
+	const std::string languageBefore = Loc::CurrentLanguage();
+	Loc::SetLanguage("de");
+	if (ChronicleNarrator::load("de")) {
+		same(ChronicleNarrator::playerName("Kang The Merciless"), "Kang der Erbarmungslose I.");
+		same(ChronicleNarrator::playerName("Player 5"), "Spieler 5");
+		same(ChronicleNarrator::playerName("Tobi"), "Tobi");
+		same(toldFight("over"), "Schlacht bei Ergor ist vorbei: Kang der Erbarmungslose I. verlor 3, die heilige Jane verlor 0");
+		same(told("founded", { { "Village", 1 } }), "Kang der Erbarmungslose I. gr\xC3\xBCndete ein Dorf bei Ergor");
+		same(told("captured", { { "Windmill", 1 } }), "Kang der Erbarmungslose I. nahm der heiligen Jane bei Ergor ein Geb\xC3\xA4u" "de ab: Windm\xC3\xBChle");
+		std::swap(news.player, news.other);
+		same(told("captured", { { "Bank", 1 } }), "Die heilige Jane nahm Kang dem Erbarmungslosen I. bei Ergor ein Geb\xC3\xA4u" "de ab: Bank");
+		same(told("built", { { "Barracks Stone", 1 }, { "Farm Wood", 3 } }), "Die heilige Jane baute bei Ergor: Kaserne, 3x Bauernhof");
+		news.place.clear();
+		same(told("lost", { { "Bank", 1 } }), "Die heilige Jane verlor: Bank");
+		news.place = "Ergor";
+		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
+		same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
+	}
+	Loc::SetLanguage(languageBefore);
 	// a book that lacks a slot isn't used: English for all of it
 	check(!ChronicleNarrator::load("xx") && ChronicleNarrator::title(events[0]) == "Battle of Nen Hithoel", "a language without a book: English");
 	// German: the facts in their cases

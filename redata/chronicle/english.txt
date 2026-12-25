@@ -116,8 +116,36 @@
 @TYPE_CLAUSE = , {IT}
 @LOSS = {SIDE} {N}
 
+# the announcements on the screen and in the replay's event log, one line each: not sentences of
+# the chronicle, so one form is enough, but every language needs them all. {TITLE} {SIDES} {SIZE}
+# {LOSSES} a fight's; {THINGS} what was built, lost or trained, {THING} the first one's name,
+# {A_SETTLEMENT} the same as a settlement; {PLACE} nothing where the place has no name
+@NEWS.fight = {TITLE}
+@NEWS.fight-sides = {TITLE}: {SIDES} {SIZE}
+@NEWS.over = {TITLE} is over: {LOSSES}
+@NEWS.founded = {SIDE} founded {THINGS} {PLACE:at}
+@NEWS.settlement-lost = {SIDE} lost {THINGS} {PLACE:at}
+@NEWS.built = {SIDE} built {THINGS} {PLACE:at}
+@NEWS.lost = {SIDE} lost {THINGS} {PLACE:at}
+@NEWS.captured = {SIDE} captured {OTHER_S} {THING} {PLACE:at}
+@NEWS.trained = {SIDE} trained {THINGS}
+@NEWS.trained-more = {SIDE} trained {THINGS} and more
+@NEWS.defeated = {SIDE} has been defeated
+@NEWS.hero = {UNIT} has slain {N} enemies and is now {NEW_NAME}
+@NEWS.fallen = {UNIT} {KILLS} has fallen {PLACE:at}{CAUSE_CLAUSE}
+@NEWS_SIZE = ({N} fighting)
+@NEWS_LOSS = {SIDE} lost {N}
+@NEWS_KILLS.1 = ({N} kill)
+@NEWS_KILLS = ({N} kills)
+@THING.one = a {TYPE}
+@THING = {N} {TYPES}
+@PLACE:at = at {IT}
+@PLACE:sea = {IT}
+@PLACE:sea.none = the coast
+
 # the events' titles, and the date above each
 @TITLE.battle = Battle of {PLACE:title}
+@TITLE.seabattle = Sea battle off {PLACE:sea}
 @TITLE.siege = Siege of {PLACE:title}
 @TITLE.raid = Raid on {PLACE:title}
 @TITLE.founded = {WHAT} founded at {PLACE:title}

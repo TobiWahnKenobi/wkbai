@@ -26,6 +26,8 @@ struct ChronicleNarrator {
 		std::string text;
 		uint32_t player = 0;
 		int mention = -1;
+		enum Style { PLAIN, HEADING, DIM, UNIT }; // (news only) an event's title or place, a side note, a unit's name
+		int style = PLAIN;
 	};
 	struct Context {
 		std::function<std::string(uint32_t)> playerName;
@@ -43,7 +45,22 @@ struct ChronicleNarrator {
 	// the date line over it: "Spring, the year 1000, dusk" / "Day 3, morning" / "0:42"
 	static std::string dateLine(float time, const Context& c);
 	// the event's title: "Battle of Ergor", "Village founded at Fangorn"
-	static std::string title(const GameChronicle::Event& e);
+	static std::string title(const GameChronicle::Event& e, bool atSea = false);
+	// a player's name for a list or a label: the General's in the language ("Belisar der Hammer"),
+	// the barbarians as their people; in English as it is. (A context's playerName gives the
+	// plain one: the sentences put it into the form they need.)
+	static std::string playerName(const std::string& name);
+	// an announcement on the screen, one line: the book's words NEWS.<kind>
+	struct News {
+		std::function<std::string(uint32_t)> playerName;
+		uint32_t player = 0, other = 0;
+		const GameChronicle::Event* event = nullptr; // a fight's, for its title, sides and losses
+		bool atSea = false;
+		std::vector<std::pair<std::string, int>> things; // blueprints, and how many
+		std::string place, unit, newName, extra;
+		int kills = 0;
+	};
+	static std::vector<Piece> news(const std::string& kind, const News& n);
 	// for the statistics view: a unit type's name (one or several), a death's cause as the server
 	// says it ("froze to death")
 	static std::string typeName(const std::string& type, int count = 1);

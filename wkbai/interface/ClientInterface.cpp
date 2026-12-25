@@ -12,6 +12,7 @@
 #include "../AgentInput.h"
 #include "../AgentServer.h"
 #include "ChronicleNarrator.h"
+#include "GeneralNames.h"
 #include "../gfx/GpuProfiler.h"
 #include "../gfx/TerrainRenderer.h"
 #include "../gfx/FarTrees.h"
@@ -2783,12 +2784,13 @@ void ClientInterface::drawChronicle()
 	if (!chronicle.fallenAnnouncements.empty()) {
 		CommonGameObject* me = client->clientPlayer.get();
 		const int allied = client->gameSet ? client->gameSet->diplomaticStatuses.names.getIndex("Allied") : -1;
-		for (const auto& [player, text] : chronicle.fallenAnnouncements) {
+		for (const GameChronicle::FallenHero& hero : chronicle.fallenAnnouncements) {
+			const uint32_t player = hero.player;
 			CommonGameObject* p = client->findObject(player);
 			if (all || (p && me && (p == me || (allied >= 0 && client->getDiplomaticStatus(me, p) == allied)))) {
 				auto it = chronicle.playerColours.find(player);
 				const int c = it != chronicle.playerColours.end() ? it->second : (p ? p->color : 0);
-				replayView.announceFallen(text, playerColors[(c >= 0 && c < 9) ? c : 0], Vector3());
+				replayView.announceFallen(hero, playerColors[(c >= 0 && c < 9) ? c : 0], Vector3());
 			}
 		}
 		chronicle.fallenAnnouncements.clear();
@@ -2808,10 +2810,11 @@ void ClientInterface::drawChronicle()
 		const int c = it != chronicle.playerColours.end() ? it->second : 0;
 		return playerColors[(c >= 0 && c < 9) ? c : 0];
 	};
-	auto nameOf = [&](uint32_t id) {
+	auto plainNameOf = [&](uint32_t id) {
 		auto it = chronicle.playerNames.find(id);
 		return it != chronicle.playerNames.end() ? it->second : std::to_string(id);
 	};
+	auto nameOf = [&](uint32_t id) { return ChronicleNarrator::playerName(plainNameOf(id)); };
 	auto clock = [](float t) {
 		char buf[16];
 		snprintf(buf, sizeof(buf), "%d:%02d", (int)t / 60, (int)t % 60);
@@ -2888,7 +2891,7 @@ void ClientInterface::drawChronicle()
 		in.name = nameOf;
 		in.colour = [&](uint32_t p) { return (uint32_t)colourOf(p); };
 		in.context.fromSettings(client->environmentSettings, client->environmentActive);
-		in.context.playerName = nameOf;
+		in.context.playerName = plainNameOf;
 		return TimelineExport::write(in, html);
 	};
 	static std::filesystem::path exported; // the last file the Export wrote (its line under the switch)
@@ -2958,7 +2961,7 @@ void ClientInterface::drawChronicle()
 			ImGui::BeginChild("##entries");
 			ChronicleNarrator::Context storyContext;
 			storyContext.fromSettings(client->environmentSettings, client->environmentActive);
-			storyContext.playerName = nameOf;
+			storyContext.playerName = plainNameOf;
 			int shownCount = 0;
 			const size_t eventCount = chronicle.events.size();
 			for (size_t k = 0; k < eventCount; k++) {
@@ -8633,7 +8636,7 @@ namespace {
 		const std::string& general = p->blueprint->name;
 		const bool isGeneral = general.size() > 10 && general.compare(general.size() - 10, 10, " Kingmaker") == 0;
 		if (isGeneral)
-			return general.substr(0, general.size() - 10);
+			return GeneralNames::Display(general.substr(0, general.size() - 10));
 		if (!p->name.empty())
 			return p->name;
 		return "Player " + std::to_string(p->id);
