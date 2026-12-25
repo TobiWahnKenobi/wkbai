@@ -50,6 +50,10 @@ WITHOUT_KEYS = {
     'wkbai/server.cpp': "the host's messages",
     'wkbai/ServerLockstep.cpp': "the host's messages in lockstep",
     'redata/chronicle/english.txt': 'the chronicle',
+    'wkbai/interface/ReplayView.cpp': 'the replay controls and event log',
+    'wkbai/interface/PlayerBenchmark.cpp': 'the graphics benchmark',
+    'wkbai/interface/ModMenu.cpp': 'the mods window',
+    'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
 }
 STRING = r'"((?:[^"\\]|\\.)*)"'
 # whole numbers' plural forms (Localization.cpp's KnownLanguages), where not 2
