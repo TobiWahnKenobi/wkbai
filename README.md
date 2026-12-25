@@ -61,7 +61,7 @@ The camera is not tied to the RTS view: it can come down to the ground, where th
 
 ## wkbai 0.9 (prerelease)
 
-0.9 is the first public test version, so expect bugs and crashes. It comes as a Windows installer, or as an ordinary zip, on Nexus Mods, not as a GitHub release.
+0.9 is the first public test version, so expect bugs and crashes. The newest version is 0.9.2: **[download it from its GitHub release](https://github.com/TobiWahnKenobi/wkbai/releases/tag/v0.9.2)**, as a Windows installer or as an ordinary zip. It is also on [Nexus Mods](https://www.nexusmods.com/warriorkingsbattles/mods/3), but its files there can't be downloaded until Nexus has reviewed them.
 
 **What you need**
 
@@ -71,7 +71,7 @@ The camera is not tied to the RTS view: it can come down to the ground, where th
 
 **Installing**
 
-1. Run the installer. It isn't code-signed, so Windows SmartScreen may warn about it: choose **More info > Run anyway** only if you got it from wkbai's own Nexus page.
+1. Run the installer. It isn't code-signed, so Windows SmartScreen may warn about it: choose **More info > Run anyway** only if you got it from wkbai's own GitHub or Nexus page.
 2. It installs for your Windows user only, without administrator rights, and finds the Steam copy of the game by itself. Otherwise, choose the game's folder (the one with `data.bcp`).
 3. Start **wkbai** from the Start menu. The first start picks a graphics quality for your card; the benchmark in the Options suggests the best one.
 
