@@ -3488,14 +3488,15 @@ void DiligentSkyRenderer::draw()
 			_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
-		// No cloud anywhere: neither weather has any cover (CloudDensity finds none below 0.002, the
-		// cover ramps by 12 times its amount), no front on its way, no storm left; and no rain, snow
+		// No cloud anywhere: no cover (CloudDensity finds none below 0.002, the cover ramps by 12
+		// times its amount), nor ahead of a front on its way (the old weather, cloudFrom: stale
+		// without one, the shaders don't read it then), no storm left; and no rain, snow
 		// or fog in the air, whose veil over the sky's gaps the march draws too. The march through
 		// the empty sky left out, the target cleared once to what it would have given (a clear sky
 		// had paid for the whole search). As the cloud buffer has it: UpdateCloudBuffer set both
 		const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
 		const float veil = std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog });
-		const bool noClouds = noCover(env.cloudTo) && noCover(env.cloudFrom) && !env.frontActive && env.stormLife <= 0.0f && veil < 1e-3f;
+		const bool noClouds = noCover(env.cloudTo) && (!env.frontActive || noCover(env.cloudFrom)) && env.stormLife <= 0.0f && veil < 1e-3f;
 		if (!noClouds || !_impl->cloudTargetClear) {
 			ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
 			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
