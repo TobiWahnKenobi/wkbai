@@ -808,6 +808,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	float nextPeasantActivityUpdate = 0.0f;
 	// simulate() calls so far (staggers the work that doesn't need every step)
 	uint64_t simStepIndex = 0;
+	// the clock when the game began (its first step; most original maps' clocks don't start at 0:
+	// Battleground's at 5916 s), -1 before; in the settings text
+	float gameStart = -1.0f;
+	float played() const { return gameStart >= 0.0f ? timeManager.currentTime - gameStart : 0.0f; }
 	// The objects that generate sight range events, by blocks of SIGHT_BLOCK x SIGHT_BLOCK tiles
 	// (in no order). The sight updates search these: the tiles' own lists hold every tree
 	// and prop, and going through all of them, tile by tile, was a third of the simulation's

@@ -350,10 +350,11 @@ void AIController::update()
 	// Every AI is given a peasant's 50 food every 30 s of the first 20 minutes, 40 times, whatever
 	// it has: "aiFreePeasants", the lobby's "Free peasants for the AI". (The lifeline below had
 	// counted wrongly and given nearly every AI about as much, but some of them nothing, which were
-	// half the size at minute 20.) At the game's full half minutes, so that each gets the same number.
+	// half the size at minute 20.) At the full half minutes since
+	// the game began (not the clock's: Battleground's starts at 5916 s), so that each gets the same number.
 	if (Server::instance->aggressiveAI && Server::instance->aiFreePeasants && gameObj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER
-		&& Server::instance->timeManager.currentTime >= nextFreePeasant) {
-		const float now = Server::instance->timeManager.currentTime;
+		&& Server::instance->played() >= nextFreePeasant) {
+		const float now = Server::instance->played();
 		nextFreePeasant = (std::floor(now / 30.0f) + 1.0f) * 30.0f;
 		if (now < 20.0f * 60.0f && gameObj->blueprint->name != "Baresark Player") { // (not the barbarians)
 			gameObj->setItem(Tags::PDITEM_FOOD, gameObj->getItem(Tags::PDITEM_FOOD) + 50.0f);

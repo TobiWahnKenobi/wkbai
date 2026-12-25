@@ -2454,9 +2454,9 @@ void Test_SaveFormat()
 // reports from the game; nothing in the game changed by them (the same state as without); the
 // "ai" section through a save (the same text loaded and written again; the schedule going on).
 // Prints "MINISTRY <check> <0|1>" and "MINISTRY all <0|1>".
-static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool diplomacy = false)
+static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool diplomacy = false, const std::string& level = "2 Player 4 Peaks.lvl")
 {
-	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.loadSaveGame(("Save_Games\\" + level).c_str());
 	g_settings["simSeed"] = seed;
 	QuickSkirmishMenu skirmish;
 	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
@@ -2486,6 +2486,30 @@ void Test_Lifeline()
 		printf("LIFELINE %s %d\n", what, (int)ok);
 		all &= ok;
 	};
+	// Battleground's clock starts at 5916 s: the 20 minutes are the game's, not the clock's
+	{
+		Server server;
+		MinistryGame(server, false, 7, false, "2 Player Battleground.lvl");
+		const float clock = server.timeManager.currentTime;
+		printf("LIFELINE Battleground's clock starts at %.0f s\n", clock);
+		check("a clock that doesn't start at 0", clock > 1200.0f);
+		StepServer(server, 3100);
+		auto gifts = [&](int n) {
+			int ais = 0;
+			bool same = true;
+			for (const auto& [type, children] : server.getLevel()->children)
+				for (CommonGameObject* c : children)
+					if (auto* p = (ServerGameObject*)c; p->aiController.isAI()) {
+						ais++;
+						same &= p->aiController.freePeasants == n;
+						printf("LIFELINE Battleground, player %u: %d free peasants\n", p->id, p->aiController.freePeasants);
+					}
+			return same && ais == 2;
+		};
+		check("Battleground: 3 free peasants each in 62 s", gifts(3));
+		StepServer(server, 57500);
+		check("Battleground: 40 each in 20 minutes, no more", gifts(40));
+	}
 	Server server;
 	MinistryGame(server, false, 7);
 	ServerGameObject* player = server.findObject(1027);
@@ -2512,14 +2536,15 @@ void Test_Lifeline()
 		server.aiFreePeasants = true;
 		server.applyAiSettingsText(text, false);
 		check("the option is saved", !server.aiFreePeasants);
-		// a save from before the option: loaded into a new Server, whose value (on) stays
+		// a save from before the option: when its game began isn't known, no gifts
 		server.aiFreePeasants = true;
 		const std::string line = "aiFreePeasants=0\n";
 		const size_t at = text.find(line);
 		check("the option is in the settings text", at != std::string::npos);
 		if (at != std::string::npos)
 			server.applyAiSettingsText(std::string(text).erase(at, line.size()), false);
-		check("a save without the option has it on", server.aiFreePeasants);
+		check("a save without the option has it off", !server.aiFreePeasants);
+		check("when the game began is saved", text.find("gameStart=") != std::string::npos);
 		server.aiFreePeasants = false;
 	}
 	auto peasants = [&] {
@@ -2565,7 +2590,7 @@ void Test_Lifeline()
 	check("no free peasants with the option off", player->aiController.freePeasants == 3);
 	// after minute 20 none, with the option on
 	server.aiFreePeasants = true;
-	server.timeManager.currentTime = 20.0f * 60.0f + 1.0f;
+	server.timeManager.currentTime = server.gameStart + 20.0f * 60.0f + 1.0f;
 	StepServer(server, 1750);
 	check("no free peasants after minute 20", player->aiController.freePeasants == 3);
 	printf("LIFELINE all %d\n", (int)all);
