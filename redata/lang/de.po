@@ -78,7 +78,7 @@ msgstr "Gemäßigt ozeanisch"
 #, machine
 msgctxt "climate.the-maps"
 msgid "The map's"
-msgstr "Das der Karte"
+msgstr "Wie die Karte"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -408,7 +408,7 @@ msgstr "Beginn"
 #, machine
 msgctxt "fe.from"
 msgid "From"
-msgstr "Aus"
+msgstr "Richtung"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1126,6 +1126,72 @@ msgctxt "games.players"
 msgid "Players"
 msgstr "Spieler"
 
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.10-gb"
+msgid "10 GB of graphics memory or more: Very high"
+msgstr "ab 10 GB Grafikspeicher: Sehr hoch"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.3-to-6-gb"
+msgid "3 to 6 GB of graphics memory: Medium"
+msgstr "3 bis 6 GB Grafikspeicher: Mittel"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.6-to-10-gb"
+msgid "6 to 10 GB of graphics memory: High"
+msgstr "6 bis 10 GB Grafikspeicher: Hoch"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.fastest"
+msgid "on the list of the fastest cards, with ray tracing and 12 GB or more: Ultra"
+msgstr "auf der Liste der schnellsten Karten, mit Raytracing und ab 12 GB: Ultra"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.integrated"
+msgid "integrated graphics: Low"
+msgstr "integrierte Grafik: Niedrig"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.kind-unknown"
+msgid "graphics card's kind and memory unknown: Medium"
+msgstr "Art und Speicher der Grafikkarte unbekannt: Mittel"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.no-ray-tracing"
+msgid "no ray tracing (a card of an earlier generation): at most High"
+msgstr "kein Raytracing (Karte einer früheren Generation): höchstens Hoch"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.software"
+msgid "software renderer: Original"
+msgstr "Software-Renderer: Original"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.strong-integrated"
+msgid "integrated graphics on the list of strong ones: Medium"
+msgstr "integrierte Grafik auf der Liste der starken: Mittel"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.under-3-gb"
+msgid "under 3 GB of graphics memory: Low"
+msgstr "unter 3 GB Grafikspeicher: Niedrig"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.unknown"
+msgid "graphics card unknown: Medium"
+msgstr "Grafikkarte unbekannt: Mittel"
+
 #: packaging/installer-texts.tsv
 #, machine
 msgctxt "installer.about-desktop"
@@ -1770,6 +1836,12 @@ msgstr "Fenster und Werkzeuge"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.alt"
+msgid "Alt"
+msgstr "Alt"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.apostrophe"
 msgid "Apostrophe"
 msgstr "Apostroph"
@@ -1782,9 +1854,45 @@ msgstr "Umgekehrter Schrägstrich"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.backspace"
+msgid "Backspace"
+msgstr "Rücktaste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.caps-lock"
+msgid "Caps Lock"
+msgstr "Feststelltaste"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.comma"
 msgid "Comma"
 msgstr "Komma"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.ctrl"
+msgid "Ctrl"
+msgstr "Strg"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.delete"
+msgid "Delete"
+msgstr "Entf"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.down"
+msgid "Down"
+msgstr "Pfeil runter"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.end"
+msgid "End"
+msgstr "Ende"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1794,9 +1902,45 @@ msgstr "Gleich"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.escape"
+msgid "Escape"
+msgstr "Esc"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.grave"
 msgid "Grave"
 msgstr "Gravis"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.home"
+msgid "Home"
+msgstr "Pos1"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.insert"
+msgid "Insert"
+msgstr "Einfg"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.keypad-enter"
+msgid "Keypad Enter"
+msgstr "Eingabe (Ziffernblock)"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.left"
+msgid "Left"
+msgstr "Pfeil links"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.left-alt"
+msgid "Left Alt"
+msgstr "Alt links"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1806,9 +1950,45 @@ msgstr "Eckige Klammer auf"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.left-ctrl"
+msgid "Left Ctrl"
+msgstr "Strg links"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.left-shift"
+msgid "Left Shift"
+msgstr "Umschalt links"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.minus"
 msgid "Minus"
 msgstr "Minus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.num-lock"
+msgid "Num Lock"
+msgstr "Num"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.page-down"
+msgid "Page Down"
+msgstr "Bild ab"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.page-up"
+msgid "Page Up"
+msgstr "Bild auf"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.pause"
+msgid "Pause"
+msgstr "Pause"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1824,9 +2004,51 @@ msgstr "Plus"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.print-screen"
+msgid "Print Screen"
+msgstr "Druck"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.return"
+msgid "Return"
+msgstr "Eingabe"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.right"
+msgid "Right"
+msgstr "Pfeil rechts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.right-alt"
+msgid "Right Alt"
+msgstr "AltGr"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.right-bracket"
 msgid "Right bracket"
 msgstr "Eckige Klammer zu"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.right-ctrl"
+msgid "Right Ctrl"
+msgstr "Strg rechts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.right-shift"
+msgid "Right Shift"
+msgstr "Umschalt rechts"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.scroll-lock"
+msgid "Scroll Lock"
+msgstr "Rollen"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1836,9 +2058,33 @@ msgstr "Semikolon"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "keyname.shift"
+msgid "Shift"
+msgstr "Umschalt"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "keyname.slash"
 msgid "Slash"
 msgstr "Schrägstrich"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.space"
+msgid "Space"
+msgstr "Leertaste"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.tab"
+msgid "Tab"
+msgstr "Tab"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "keyname.up"
+msgid "Up"
+msgstr "Pfeil hoch"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1856,7 +2102,7 @@ msgstr "{degrees} S"
 #, machine
 msgctxt "latitude.the-maps"
 msgid "The map's"
-msgstr "Der der Karte"
+msgstr "Wie die Karte"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1923,6 +2169,42 @@ msgstr "Karteneditor"
 msgctxt "menu.mods"
 msgid "Mods"
 msgstr "Mods"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.archive"
+msgid "archive in the game folder"
+msgstr "Archiv im Spielordner"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.data-folder"
+msgid "data folder in the game folder"
+msgstr "Ordner „data“ im Spielordner"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.mod-folder"
+msgid "mod folder"
+msgstr "Mod-Ordner"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.needs-disabled"
+msgid "needs \"{name}\", which is disabled"
+msgstr "benötigt „{name}“, das ausgeschaltet ist"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.needs-missing"
+msgid "needs \"{name}\", which isn't installed"
+msgstr "benötigt „{name}“, das nicht installiert ist"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.newer-format"
+msgid "made for a newer wkbai (mod format {format}, this one has {own})"
+msgstr "für ein neueres wkbai gemacht (Mod-Format {format}, dieses hat {own})"
 
 #: redata/FrontEndUI.lua
 #, machine
