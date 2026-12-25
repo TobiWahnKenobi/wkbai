@@ -1081,10 +1081,10 @@ void NightSight::rebuild(CommonGameState* gs)
 			continue;
 		mark(obj->position, 20.0f);
 	}
-	static thread_local const GameSet* aliasSet = nullptr;
+	static thread_local uint64_t aliasSet = 0; // (the serial: another game set can be made at the same address)
 	static thread_local int burning = -1;
-	if (aliasSet != gs->gameSet.get()) {
-		aliasSet = gs->gameSet.get();
+	if (aliasSet != gs->gameSet->serial) {
+		aliasSet = gs->gameSet->serial;
 		burning = gs->gameSet->aliases.names.getIndex("Burning Buildings");
 	}
 	if (burning >= 0)
