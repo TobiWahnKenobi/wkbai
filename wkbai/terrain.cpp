@@ -707,6 +707,30 @@ void Terrain::setHeightSteps(int i, float steps)
 		heightFraction[i] = (uint8_t)frac;
 }
 
+Terrain::AsRead::AsRead(Terrain* t) : t(t)
+{
+	if (!t)
+		return;
+	now.reserve(t->levelledFrom.size());
+	for (const auto& [i, steps] : t->levelledFrom)
+		now.push_back({ i, t->heightSteps(i) });
+	for (const auto& [i, steps] : t->levelledFrom)
+		set(i, steps);
+}
+
+Terrain::AsRead::~AsRead()
+{
+	for (const auto& [i, steps] : now)
+		set(i, steps);
+}
+
+// (not logged: the path finding's cached tiles see no change)
+void Terrain::AsRead::set(int i, float steps)
+{
+	t->setHeightSteps(i, steps);
+	t->changedVertices.pop_back();
+}
+
 std::vector<uint8_t> Terrain::drawMinimap(bool flipX, bool flipZ) const
 {
 	std::vector<uint8_t> rgb(128 * 128 * 3, 0);

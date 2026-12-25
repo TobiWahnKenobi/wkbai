@@ -322,6 +322,12 @@ void Test_MissionJson()
 		check(server.levelConquered && server.levelOutcome == "spared" && Flag(server, "mercy") == 1.0f, "Spare him: won with the outcome \"spared\", mercy 1");
 		const std::string settings = server.aiSettingsText();
 		check(settings.find("campaignFlag.mercy=1\n") != std::string::npos, "the flags in the game's settings text");
+		server.campaignFlags["a=b"] = 7.0f;
+		const auto before = server.campaignFlags;
+		const std::string withEquals = server.aiSettingsText();
+		server.campaignFlags.clear();
+		server.applyAiSettingsText(withEquals);
+		check(server.campaignFlags == before, "a flag with a '=' in its name read back as written");
 	}
 	{
 		Missions::Deactivate();

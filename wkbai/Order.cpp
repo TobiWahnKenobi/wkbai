@@ -479,11 +479,11 @@ Order* OrderConfiguration::addOrder(const OrderBlueprint* orderBlueprint, int as
 	// runs in with the melee
 	if (target && orderBlueprint && gameobj->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && gameobj->parent
 		&& gameobj->parent->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION && Server::instance && Server::instance->gameSet) {
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int attackOrder = -1;
 		const GameSet* gs = Server::instance->gameSet.get();
-		if (of != gs) {
-			of = gs;
+		if (of != gs->serial) {
+			of = gs->serial;
 			attackOrder = gs->orders.names.getIndex("Attack");
 		}
 		// (the command's USE_ORDER, or the order of its name: "Fire Arrow" has none and runs a start
@@ -1830,12 +1830,12 @@ void ObjectReferenceTask::onUpdate()
 		const bool following = this->proximity == 0.0f && go->getPlayer() == target->getPlayer()
 			&& (target->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER || target->blueprint->bpClass == Tags::GAMEOBJCLASS_FORMATION);
 		if (following) {
-			static const GameSet* itemsOf = nullptr;
+			static uint64_t itemsOf = 0; // (the serial: another game set can be made at the same address)
 			static int followX = -1, followY = -1;
-			if (itemsOf != Server::instance->gameSet.get()) {
-				itemsOf = Server::instance->gameSet.get();
-				followX = itemsOf->items.names.getIndex("Follow X Offset");
-				followY = itemsOf->items.names.getIndex("Follow Y Offset");
+			if (itemsOf != Server::instance->gameSet->serial) {
+				itemsOf = Server::instance->gameSet->serial;
+				followX = Server::instance->gameSet->items.names.getIndex("Follow X Offset");
+				followY = Server::instance->gameSet->items.names.getIndex("Follow Y Offset");
 			}
 			const float ox = followX >= 0 ? go->getItem(followX) : 0.0f;
 			const float oy = followY >= 0 ? go->getItem(followY) : 0.0f;
@@ -2219,12 +2219,12 @@ void AttackWallInTheWay(ServerGameObject* unit, ServerGameObject* target)
 		ServerGameObject* theirs = b->getPlayer();
 		if (!theirs || theirs == own || (allied >= 0 && server->getDiplomaticStatus(own, theirs) <= allied))
 			continue;
-		static const GameSet* of = nullptr;
+		static uint64_t of = 0; // (the serial: another game set can be made at the same address)
 		static int category = -1, event = -1;
-		if (of != server->gameSet.get()) {
-			of = server->gameSet.get();
-			category = of->associations.names.getIndex("Attack Target");
-			event = of->events.names.getIndex("Attack Wall Target");
+		if (of != server->gameSet->serial) {
+			of = server->gameSet->serial;
+			category = server->gameSet->associations.names.getIndex("Attack Target");
+			event = server->gameSet->events.names.getIndex("Attack Wall Target");
 		}
 		if (category < 0 || event < 0)
 			return;
@@ -2343,12 +2343,12 @@ Vector3 FreeStandingSpot(ServerGameObject* unit, const Vector3& place)
 	constexpr int RINGS = 10;
 	const auto [w, h] = server->terrain->getNumPlayableTiles();
 	// the largest PREFERRED_SPACING of the characters
-	static const GameSet* spacingFor = nullptr;
+	static uint64_t spacingFor = 0; // (the serial: another game set can be made at the same address)
 	static float maxSpacing = 0.0f;
-	if (spacingFor != server->gameSet.get()) {
-		spacingFor = server->gameSet.get();
+	if (spacingFor != server->gameSet->serial) {
+		spacingFor = server->gameSet->serial;
 		maxSpacing = 0.0f;
-		auto& chars = spacingFor->objBlueprints[Tags::GAMEOBJCLASS_CHARACTER];
+		auto& chars = server->gameSet->objBlueprints[Tags::GAMEOBJCLASS_CHARACTER];
 		for (size_t i = 0; i < chars.size(); i++)
 			maxSpacing = std::max(maxSpacing, chars[i].preferredSpacing);
 	}

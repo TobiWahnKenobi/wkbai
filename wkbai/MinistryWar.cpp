@@ -1151,7 +1151,7 @@ namespace {
 			Server& srv = g.server;
 			const GameSet* gs = srv.gameSet.get();
 			AIController& ai = me->aiController;
-			static const int arson = gs->commands.names.getIndex("Arson"), spyOn = gs->commands.names.getIndex("Spy on Infantry");
+			const int arson = gs->commands.names.getIndex("Arson"), spyOn = gs->commands.names.getIndex("Spy on Infantry");
 			if (arson < 0)
 				return;
 			for (auto it = spyJobs.begin(); it != spyJobs.end();) {
