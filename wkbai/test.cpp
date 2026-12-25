@@ -17608,6 +17608,128 @@ void Test_SaveAtomic()
 	printf("SAVEATOMIC all %d\n", (int)ok);
 }
 
+// The rules as loaded, one line for each order, command, commission and work order, for
+// tests/test_loaded_rules.py, which counts the same in the game set's text (a dangling else in the
+// parser once left out every order's flags and conditions; most tests passed all the same).
+void Test_LoadedRules()
+{
+	LoadBCP("data.bcp");
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	const GameSet& gs = *server.gameSet;
+	for (size_t i = 0; i < gs.orders.size(); i++) {
+		const OrderBlueprint& o = gs.orders[i];
+		printf("RULES ORDER|%s|%zu|%d|%d|%d|%d|%zu|%d%d%d%d%d%d\n", gs.orders.getString((int)i).c_str(), o.tasks.size(), (int)o.cycleOrder,
+			(int)o.cannotInterruptOrder, (int)o.overrideNonInterruptible, (int)(o.replacesSpawnOrder >= 0), o.preConditions.size(),
+			(int)!o.initSequence.actionList.empty(), (int)!o.startSequence.actionList.empty(), (int)!o.resumptionSequence.actionList.empty(),
+			(int)!o.suspensionSequence.actionList.empty(), (int)!o.terminationSequence.actionList.empty(), (int)!o.cancellationSequence.actionList.empty());
+	}
+	for (size_t i = 0; i < gs.commands.size(); i++) {
+		const Command& c = gs.commands[i];
+		printf("RULES COMMAND|%s|%d|%zu|%zu|%zu|%zu\n", gs.commands.getString((int)i).c_str(), (int)(c.order != nullptr), c.conditionsImpossible.size(),
+			c.conditionsWait.size(), c.conditionsWarning.size(), c.cursorAvailable.size());
+	}
+	for (size_t i = 0; i < gs.commissions.size(); i++) {
+		const GSCommission& c = gs.commissions[i];
+		printf("RULES COMMISSION|%s|%zu|%zu|%zu\n", gs.commissions.getString((int)i).c_str(), c.characterRequirements.size(), c.buildingRequirements.size(), c.upgradeRequirements.size());
+	}
+	for (size_t i = 0; i < gs.workOrders.size(); i++)
+		printf("RULES WORK_ORDER|%s|%zu\n", gs.workOrders.getString((int)i).c_str(), gs.workOrders[i].assignments.size());
+	printf("RULES end\n");
+}
+
+// A name the game set doesn't have, in each script action that names something, and in the blocks
+// that do (a mod's typo, a mod removed). The original's Flag Positioner.cpp has one itself
+// (ASSIGN_ORDER_VIA FINDER_SELF ...). Each is run, then the game goes on for 10 s.
+void Test_UnknownNames()
+{
+	LoadBCP("data.bcp");
+	NetNullLink own;
+	Server server;
+	server.addClient(&own);
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.timeManager.stepMs = 20;
+	server.timeManager.unpause();
+	server.startLevel();
+	const GameSet& gs = *server.gameSet;
+	auto run = [&](int steps) {
+		for (int i = 0; i < steps; i++) {
+			server.timeManager.pendingMs = server.timeManager.stepMs;
+			if (server.timeManager.step())
+				server.simulate();
+		}
+	};
+	run(50);
+	ServerGameObject *player = nullptr, *unit = nullptr;
+	for (CommonGameObject* o : server.idArray) {
+		if (!o)
+			continue;
+		ServerGameObject* obj = (ServerGameObject*)o;
+		if (!unit && obj->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && obj->getPlayer() && obj->getPlayer()->id != 0) {
+			unit = obj;
+			player = obj->getPlayer();
+		}
+	}
+	bool all = unit && player;
+	printf("UNKNOWNNAMES a unit and its player %d\n", (int)all);
+	int done = 0;
+	for (const char* line : {
+		"EXECUTE_SEQUENCE \"No Such\" FINDER_SELF",
+		"EXECUTE_SEQUENCE_AFTER_DELAY \"No Such\" FINDER_SELF CONSTANT 1",
+		"EXECUTE_SEQUENCE_OVER_PERIOD \"No Such\" FINDER_SELF CONSTANT 1",
+		"REPEAT_SEQUENCE \"No Such\" FINDER_SELF CONSTANT 2",
+		"REPEAT_SEQUENCE_OVER_PERIOD \"No Such\" FINDER_SELF CONSTANT 2 CONSTANT 1",
+		"REPEAT_SEQUENCE_AFTER_DELAY \"No Such\" FINDER_SELF CONSTANT 2 CONSTANT 0",
+		"REPEAT_SEQUENCE_AFTER_DELAY \"No Such\" FINDER_SELF CONSTANT 2 CONSTANT 1",
+		"ASSIGN_ORDER_VIA \"No Such\" FINDER_SELF",
+		"ADD_REACTION \"No Such\" FINDER_SELF",
+		"REMOVE_REACTION \"No Such\" FINDER_SELF",
+		"CHANGE_REACTION_PROFILE ADD \"No Such\" FINDER_SELF",
+		"CREATE_OBJECT_VIA \"No Such\" FINDER_SELF",
+		"CREATE_OBJECT CHARACTER \"No Such\" LOCATION_OF FINDER_SELF",
+		"CREATE_OBJECT BUILDING \"No Such\" NEAREST_VALID_STAMPDOWN_POS BUILDING \"No Such\" LOCATION_OF FINDER_SELF",
+		"CONVERT_TO CHARACTER \"No Such\" FINDER_SELF",
+		"IDENTIFY_AND_MARK_CLUSTERS \"No Such\" FINDER_SELF CONSTANT 10 CONSTANT 1 CONSTANT 0",
+		"SEND_PACKAGE \"No Such\" FINDER_SELF",
+		"CREATE_FORMATION \"No Such\" FINDER_SELF",
+		"ACTIVATE_PLAN \"No Such\" FINDER_PLAYER",
+		"ACTIVATE_COMMISSION \"No Such\" FINDER_SELF",
+		"DEACTIVATE_COMMISSION \"No Such\" FINDER_SELF",
+		"REGISTER_WORK_ORDER FINDER_RESULTS \"No Such\" \"No Such\" FINDER_SELF",
+	}) {
+		printf("UNKNOWNNAMES %s\n", line); // (first, so a crash's log ends with it)
+		fflush(stdout);
+		GSFileParser gsf(line);
+		std::unique_ptr<Action> act(ReadAction(gsf, gs));
+		if (unit && act) {
+			SrvScriptContext ctx(&server, unit);
+			act->run(&ctx);
+			unit->sendEvent(Tags::PDEVENT_ON_SPAWN); // (its reactions are looked through)
+			done++;
+		}
+	}
+	run(500);
+	printf("UNKNOWNNAMES actions run %d\n", done);
+	all = all && done == 22;
+	// the blocks: an entry with an unknown name is left out, the others kept
+	{
+		WorkOrder wo;
+		GSFileParser gsf("WORK_ORDER \"t\"\nASSIGN_WORKERS REMAINING_WORKERS \"No Such\" PER FINDER_SELF\nEND_WORK_ORDER\n");
+		wo.parse(gsf, *server.gameSet);
+		printf("UNKNOWNNAMES work order's assignments left %zu\n", wo.assignments.size());
+		all = all && wo.assignments.empty();
+		GSCommission com;
+		GSFileParser gsf2("COMMISSION \"t\"\nCHARACTER_REQUIREMENT \"No Such\" CONSTANT 1 FINDER_SELF\nBUILDING_REQUIREMENT \"No Such\" LOCATION_OF FINDER_SELF CONSTANT 1 FINDER_SELF\nUPGRADE_REQUIREMENT \"No Such\" CONSTANT 1 FINDER_SELF\nEND_COMMISSION\n");
+		com.parse(gsf2, const_cast<GameSet&>(*server.gameSet)); // (it only reads it)
+		const size_t left = com.characterRequirements.size() + com.buildingRequirements.size() + com.upgradeRequirements.size();
+		printf("UNKNOWNNAMES commission's requirements left %zu\n", left);
+		all = all && left == 0;
+	}
+	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / "wkbai unknown names.sav");
+	const bool saved = server.saveGame(path.c_str());
+	printf("UNKNOWNNAMES saved %d\nUNKNOWNNAMES all %d\n", (int)saved, (int)(all && saved));
+}
+
 // The AI General files a host sends its guests and spectators (QuickStartMenu::GameSetFilePackets): the
 // AI General Editor's (Warrior Kings Game Set\AI Generals\*.gsf), their sizes as read, in the folder and in a save; a 100 kB file (cut at 38,250 bytes before: 255 parts of 150) and
 // the game set's own through a client (Client::tick's NETCLIMSG_GAME_SET_FILE) whole; one too large to
@@ -20741,6 +20863,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_HostileGuestJson, "Hostile guest JSON: a guest's mod manifest of the wrong types or nested 100000 deep is turned away under every mod policy, the host goes on; the relay's mod list and welcome of any shape read without a crash"},
 {Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
+{Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
+{Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
 };
 
 void LaunchTest()
@@ -20777,6 +20901,8 @@ void LaunchTest()
 		{ "MissionJson", Test_MissionJson },
 		{ "LongGame", Test_LongGame },
 		{ "GameSetFiles", Test_GameSetFiles },
+		{ "UnknownNames", Test_UnknownNames },
+		{ "LoadedRules", Test_LoadedRules },
 		{ "CouldReach", Test_CouldReach },
 		{ "SaveAtomic", Test_SaveAtomic },
 		{ "NetMaps", Test_NetMaps },

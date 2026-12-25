@@ -246,7 +246,8 @@ void AIController::parse(GSFileParser& gsf, const GameSet& gs)
 			// WKBattles work orders
 			// the city is loaded after the player: registered once all are (Server::loadSaveGame)
 			const uint32_t cityId = (uint32_t)gsf.nextInt();
-			ObjectFinder* unitFinder = gs.objectFinderDefinitions.readRef(gsf);
+			ObjectFinder* const* finder = gs.objectFinderDefinitions.readPtr(gsf);
+			ObjectFinder* unitFinder = finder ? *finder : nullptr;
 			const WorkOrder* workOrder = gs.workOrders.readPtr(gsf);
 			Server::instance->postWorkOrders.emplace_back(gameObj, cityId, unitFinder, workOrder);
 			// normally a block ending with END_WORK_ORDER comes afterwards, but apparently it is empty, no need to parse
@@ -1531,6 +1532,8 @@ void AIController::update()
 
 void AIController::activatePlan(int planTag)
 {
+	if (planTag < 0) // (a name the game set doesn't have)
+		return;
 	auto& plan = Server::instance->gameSet->plans[planTag];
 	this->planBlueprint = &plan;
 	this->planState = plan.createState();
@@ -1545,6 +1548,12 @@ void AIController::abandonPlan()
 
 void AIController::registerWorkOrder(ServerGameObject* city, ObjectFinder* unitFinder, const WorkOrder* workOrder)
 {
+	// a name the game set doesn't have (a damaged save, a mod's script): no work order. Kept, it
+	// ended the game at the next update.
+	if (!city || !unitFinder || !workOrder) {
+		printf("A work order without its city, workers or work, left out\n");
+		return;
+	}
 	// the same work order registered again for a city replaces the earlier one (the scripts do
 	// it again and again; kept twice, the same workers got their orders from both)
 	for (auto& woi : workOrderInstances)

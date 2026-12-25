@@ -2248,7 +2248,7 @@ void FaceTowardsTask::onUpdate()
 
 SpawnTask::~SpawnTask()
 {
-	if (!this->isSpawned) {
+	if (!this->isSpawned && toSpawn) {
 		ServerGameObject* obj = this->order->gameObject;
 		ServerGameObject* player = obj->getPlayer();
 		player->reclaimObjectCost(toSpawn);
@@ -2265,6 +2265,8 @@ void SpawnTask::setSpawnBlueprint(const GameObjBlueprint* blueprint)
 
 void SpawnTask::onStart()
 {
+	if (!toSpawn)
+		return;
 	ServerGameObject* obj = order->gameObject;
 	obj->setItem(Tags::PDITEM_HIT_POINTS_OF_OBJECT_BEING_SPAWNED, 0.0f);
 	obj->setItem(Tags::PDITEM_HIT_POINT_CAPACITY_OF_OBJECT_BEING_SPAWNED, toSpawn->startItemValues.at(Tags::PDITEM_HIT_POINT_CAPACITY));
@@ -2533,6 +2535,11 @@ Vector3 SpawnSpot(const ServerGameObject* building)
 
 void SpawnTask::onUpdate()
 {
+	// a save's unit the game set doesn't have: nothing to train
+	if (!toSpawn) {
+		terminate();
+		return;
+	}
 	this->startTriggers();
 	if (this->triggersStarted) {
 		for (auto& trigger : this->triggers)

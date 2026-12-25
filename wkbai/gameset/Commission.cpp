@@ -12,6 +12,9 @@ void GSCharacterLadder::parse(GSFileParser& gsf, GameSet& gs)
 			LadderEntry& le = entries.emplace_back();
 			le.type = gs.objBlueprints[Tags::GAMEOBJCLASS_CHARACTER].readPtr(gsf);
 			le.finder = ReadFinder(gsf, gs);
+			// (a name the game set doesn't have: left out, here and in the commission below)
+			if (!le.type)
+				entries.pop_back();
 		}
 		else if (tag == "END_CHARACTER_LADDER") {
 			break;
@@ -33,6 +36,8 @@ void GSCommission::parse(GSFileParser& gsf, GameSet& gs)
 			req.ladder = gs.characterLadders.readPtr(gsf);
 			req.vdCountNeeded = ReadValueDeterminer(gsf, gs);
 			req.fdAlreadyHaving = ReadFinder(gsf, gs);
+			if (!req.ladder)
+				characterRequirements.pop_back();
 		}
 		else if (tag == "BUILDING_REQUIREMENT") {
 			BuildingRequirement& req = buildingRequirements.emplace_back();
@@ -40,12 +45,16 @@ void GSCommission::parse(GSFileParser& gsf, GameSet& gs)
 			req.pdBuildPosition = PositionDeterminer::createFrom(gsf, gs);
 			req.vdCountNeeded = ReadValueDeterminer(gsf, gs);
 			req.fdAlreadyHaving = ReadFinder(gsf, gs);
+			if (!req.bpBuilding)
+				buildingRequirements.pop_back();
 		}
 		else if (tag == "UPGRADE_REQUIREMENT") {
 			UpgradeRequirement& req = upgradeRequirements.emplace_back();
 			req.order = gs.orders.readPtr(gsf);
 			req.vdCountNeeded = ReadValueDeterminer(gsf, gs);
 			req.fdSupportedBuildings = ReadFinder(gsf, gs);
+			if (!req.order)
+				upgradeRequirements.pop_back();
 		}
 		else if (tag == "SUSPENSION_CONDITION") {
 			suspensionCondition = ReadValueDeterminer(gsf, gs);

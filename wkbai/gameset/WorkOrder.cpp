@@ -33,7 +33,8 @@ void WorkOrder::parse(GSFileParser& gsf, const GameSet& gs)
 			if (asg.distType != Assignment::DIST_AUTO_IDENTIFY)
 				asg.distFinder = ReadFinder(gsf, gs);
 
-			assignments.push_back(std::move(asg));
+			if (asg.order)
+				assignments.push_back(std::move(asg));
 		}
 		else if (tag == "END_WORK_ORDER")
 			break;
