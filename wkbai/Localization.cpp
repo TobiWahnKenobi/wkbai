@@ -291,16 +291,32 @@ std::string Loc::FirstLanguage(const std::string& system, const std::vector<std:
 	return in(available) && in(complete) ? system : std::string();
 }
 
+// A run that a script drives: nobody is there to answer
+static bool scriptedRun()
+{
+	for (const auto& [key, value] : g_settings.items()) {
+		if (key == "test" ? value.is_boolean() && value.get<bool>() : key == "benchmark" || (key.size() > 4 && key.compare(key.size() - 4, 4, "Test") == 0))
+			return true;
+	}
+	return false;
+}
+
 void Loc::Init()
 {
+	g_questionDue = false;
+	const auto simulated = g_settings.find("testSystemLanguage");
 	std::string code;
 	if (auto it = g_settings.find("language"); it != g_settings.end() && it->is_string())
 		code = it->get<std::string>();
-	if (code == "auto") {
+	if (code == "auto" && simulated == g_settings.end() && scriptedRun())
+		code = "en";
+	else if (code == "auto") {
 		// (the first of the system's list is its own language, the others are second choices)
 		std::string system;
 		int count = 0;
-		if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
+		if (simulated != g_settings.end())
+			system = simulated->is_string() ? LanguageForLocale(simulated->get<std::string>(), "") : "";
+		else if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
 			if (count > 0)
 				system = LanguageForLocale(locales[0]->language, locales[0]->country ? locales[0]->country : "");
 			SDL_free(locales);

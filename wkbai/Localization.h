@@ -46,6 +46,8 @@ namespace Loc {
 	// languages came stay as they were. "auto" (a new wkconfig.json's, settings.cpp and the
 	// installer): the system's if it is complete, else the main menu asks (QuestionDue). Either way
 	// the language is written there, so a later update never changes it: only the player does.
+	// A test run ("test", "benchmark", "menuTest" and the like) takes "auto" as English, asks
+	// nothing and saves nothing, unless "testSystemLanguage" names a language to act on as the system's.
 	void Init();
 	// "auto" decided: the system's language ("" if wkbai doesn't know it), "" to ask the player,
 	// English when there is no other to choose

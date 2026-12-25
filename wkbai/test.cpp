@@ -16168,6 +16168,9 @@ void Test_Localization()
 		g_settings["language"] = "de";
 		Loc::Init();
 		check("settings kept", stays && Loc::CurrentLanguage() == "de" && !Loc::QuestionDue());
+		g_settings["language"] = "auto"; // (this run has "test": true)
+		Loc::Init();
+		check("test runs aren't asked", Loc::CurrentLanguage() == "en" && !Loc::QuestionDue() && g_settings["language"] == "auto");
 		g_settings = kept;
 	}
 
