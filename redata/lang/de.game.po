@@ -10,6 +10,331 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #, machine
+msgctxt "9633899a05c7da7a"
+msgid "ADVISOR_ACT_OF_GOD"
+msgstr "\\cBerater:\nHerr, uns hat höhere Gewalt getroffen!"
+
+#, machine
+msgctxt "a47a33a6e6e0be99"
+msgid "ADVISOR_BURNING_BUILDINGS"
+msgstr "\\cBerater:\nHerr, Eure Gebäude wurden in Brand gesteckt!"
+
+#, machine
+msgctxt "4c03a82f5420657f"
+msgid "ADVISOR_DONT_GO_THERE_YET"
+msgstr "\\cBerater:\nHerr, der Feind dort draußen wirkt zu mächtig. Vielleicht sollten wir warten, bis wir stärker sind."
+
+#, machine
+msgctxt "d4325649ac8ba598"
+msgid "ADVISOR_ENEMY_TO_EAST"
+msgstr "\\cBerater:\nHerr, der Feind steht im Osten."
+
+#, machine
+msgctxt "09a48d484089330c"
+msgid "ADVISOR_ENEMY_TO_NORTH"
+msgstr "\\cBerater:\nHerr, der Feind steht im Norden."
+
+#, machine
+msgctxt "2b618e71d89c28d6"
+msgid "ADVISOR_ENEMY_TO_SOUTH"
+msgstr "\\cBerater:\nHerr, der Feind steht im Süden."
+
+#, machine
+msgctxt "e23dc5285e81e856"
+msgid "ADVISOR_ENEMY_TO_WEST"
+msgstr "\\cBerater:\nHerr, der Feind steht im Westen."
+
+#, machine
+msgctxt "034f9ca35c39f4b5"
+msgid "ADVISOR_GOAL_TO_THE_EAST"
+msgstr "\\cBerater:\nHerr, Euer Ziel liegt im Osten."
+
+#, machine
+msgctxt "a8ec7e3fa8aa8053"
+msgid "ADVISOR_GOAL_TO_THE_NORTH"
+msgstr "\\cBerater:\nHerr, Euer Ziel liegt im Norden."
+
+#, machine
+msgctxt "c0c6a82844f34ac9"
+msgid "ADVISOR_GOAL_TO_THE_SOUTH"
+msgstr "\\cBerater:\nHerr, Euer Ziel liegt im Süden."
+
+#, machine
+msgctxt "a043cbaca77aa1cf"
+msgid "ADVISOR_GOAL_TO_THE_WEST"
+msgstr "\\cBerater:\nHerr, Euer Ziel liegt im Westen."
+
+#, machine
+msgctxt "5a657926e1406126"
+msgid "ADVISOR_MANOR_ATTACKED"
+msgstr "\\cBerater:\nHerr, Euer Gutshof wird angegriffen!"
+
+#, machine
+msgctxt "d9682d5c50d45e10"
+msgid "ADVISOR_NO_FOOD"
+msgstr "\\cBerater:\nHerr, Eure Nahrung ist aufgebraucht."
+
+#, machine
+msgctxt "932e8d295887ec86"
+msgid "ADVISOR_NO_GOLD"
+msgstr "\\cBerater:\nHerr, Euer Gold ist aufgebraucht."
+
+#, machine
+msgctxt "d4c95e4f98ba726a"
+msgid "ADVISOR_NO_MATERIALS"
+msgstr "\\cBerater:\nHerr, Euer Material ist aufgebraucht."
+
+#, machine
+msgctxt "f46f955839f962e3"
+msgid "ADVISOR_POP_LIMIT"
+msgstr "\\cBerater:\nHerr, Ihr habt Eure Bevölkerungsgrenze erreicht."
+
+#, machine
+msgctxt "bd374abdde67185d"
+msgid "ADVISOR_STARVING_SUBJECTS"
+msgstr "\\cBerater:\nHerr, Eure Untertanen hungern. Ihr müsst mehr Bauernhöfe bauen, um sie zu ernähren."
+
+#, machine
+msgctxt "1678edd0a20da7ea"
+msgid "ADVISOR_SUBJECTS_UNDER_ATTACK"
+msgstr "\\cBerater:\nHerr, Eure Untertanen werden angegriffen!"
+
+#, machine
+msgctxt "261220cdec85b11e"
+msgid "ADVISOR_SUPPLIES"
+msgstr "\\cBerater:\nHerr, Ihr habt Vorräte gefunden!"
+
+#, machine
+msgctxt "e610287b87391fb4"
+msgid "ADVISOR_TIME_IS_PRESSING"
+msgstr "\\cBerater:\nHerr, die Zeit drängt. Beeilt Euch!"
+
+#, machine
+msgctxt "67564f1e6a3321ba"
+msgid "ALLY_DEFEATED"
+msgstr "\\cEin Verbündeter wurde besiegt!"
+
+#, machine
+msgctxt "91f0c6f30b5b2014"
+msgid "ARMOURY_DESTOYED"
+msgstr "\\cDie Waffenkammer wurde zerstört – Ihr seid besiegt!"
+
+#, machine
+msgctxt "bc714a367725f61d"
+msgid "ARTOS_DEATH"
+msgstr "\\cArtos ist gefallen! Ihr habt verloren!"
+
+#, machine
+msgctxt "c45f5c1c992ee9a9"
+msgid "ARTOS_DEATH_END_LEVEL"
+msgstr "\\cArtos ist gefallen, Ihr seid besiegt."
+
+#, machine
+msgctxt "533cfc5113ea9fe0"
+msgid "ARTOS_UNDER_ATTACK"
+msgstr "\\cArtos wird angegriffen!"
+
+#, machine
+msgctxt "97773107f5000ae5"
+msgid "Abaddon"
+msgstr "Abaddon beschwören\nGold - %d\nNahrungsverbrauch - %d\nOpfert Bauern am Weidenmann, um die Beschwörung zu beschleunigen."
+
+#, machine
+msgctxt "fd891659ee0801b3"
+msgid "Abaddon_requires_Wickerman_Sacrifice"
+msgstr "Abaddon, benötigt: Weidenmann"
+
+#, machine
+msgctxt "57ba3f2889aadfa1"
+msgid "Accept_Allied"
+msgstr "Bündnisangebot annehmen"
+
+#, machine
+msgctxt "c38004d41a8afcea"
+msgid "Accept_Neutral"
+msgstr "Friedensangebot annehmen"
+
+#, machine
+msgctxt "f96a051744aa786a"
+msgid "Advanced_Military_Tutorial"
+msgstr "Militär: Fortgeschritten"
+
+#, machine
+msgctxt "700786e3110c154c"
+msgid "Advanced_Sawmill_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Verbessertes Sägewerk"
+
+#, machine
+msgctxt "aca4d67a42d46ac1"
+msgid "Advanced_Windmill_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Verbesserte Windmühle"
+
+#, machine
+msgctxt "33dd37c81355ab42"
+msgid "Alchemist"
+msgstr "Alchemist\nMaterial - %d\nGold - %d\nBietet die Forschung Raketentechnik; sie ermöglicht den Raketenwerfer."
+
+#, machine
+msgctxt "928ccdef7698ea8d"
+msgid "Alchemist_requires_University"
+msgstr "Alchemist, benötigt: Universität"
+
+#, machine
+msgctxt "d2bf741c3cbd10f6"
+msgid "Allied"
+msgstr "Verbündet"
+
+#, machine
+msgctxt "da8ac8f80253dd64"
+msgid "Already_have_a_ghost_army"
+msgstr "Ihr könnt nur eine Geisterarmee haben, und Ihr habt schon eine."
+
+#, machine
+msgctxt "963f0c55b2724719"
+msgid "Arcanum"
+msgstr "Arkanum\nMaterial - %d\nGold - %d\nBietet die Forschungen Untote Legion und Sprenggeschosse.\nErmöglicht den Todeswurm am Steinkreis."
+
+#, machine
+msgctxt "eb32fc0cee4e75b9"
+msgid "Arcanum_requires_Black_Mass_and_Observatory"
+msgstr "Arkanum, benötigt: Mondtempel und Observatorium"
+
+#, machine
+msgctxt "fa0269aeee6b5955"
+msgid "Arch_Druid"
+msgstr "Erzdruide\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nKann Holz-, Stein- und Goldelementare erschaffen.\nKann verschiedene Zauber wirken.\nIhr könnt nur einen Erzdruiden haben."
+
+#, machine
+msgctxt "125238730fb9bb4c"
+msgid "Arch_Druid_requires_Arcanum"
+msgstr "Erzdruide, benötigt: Arkanum"
+
+#, machine
+msgctxt "27cc831d5c57a933"
+msgid "Archer"
+msgstr "Bogenschütze\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLeichte Infanterie\nPlänkelt von sich aus.\nGut gegen schwere Infanterie und leichte Kavallerie."
+
+#, machine
+msgctxt "b1b6221a584104d7"
+msgid "Armoury"
+msgstr "Waffenkammer\nMaterial - %d\nGold - %d\nErmöglicht Mangonel, Bombarde (mit Forschung) und Sappeur.\nDer Sappeur kann weitere Belagerungswaffen bauen."
+
+#, machine
+msgctxt "818a7d68d1a65d23"
+msgid "Armoury_requires_Windmill"
+msgstr "Waffenkammer, benötigt: Kaserne"
+
+#, machine
+msgctxt "7f30cb5fa01754d0"
+msgid "Arrow_Boat"
+msgstr "Korsar\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchiff mit Bogenschützen, ohne Laderaum."
+
+#, machine
+msgctxt "bf5946a090c2d0fe"
+msgid "Arrow_Boat_Spawned_at_Dock"
+msgstr "Korsar, erscheint hier: Hafen"
+
+#, machine
+msgctxt "4b82210f896c94de"
+msgid "Arson"
+msgstr "Brandstiftung"
+
+#, machine
+msgctxt "cdac52fe7ea63459"
+msgid "Artos_Heal"
+msgstr "Heilen\nAktuelles Mana: %d Kosten: %d\nStellt verlorene Trefferpunkte wieder her."
+
+#, machine
+msgctxt "101f01d0dd738c2c"
+msgid "Assign_Cog"
+msgstr "Kogge einem Hafen zuweisen\nWenn dieser Hafen Rohstoffe annimmt und an einen anderen schickt, fährt Eure Kogge zwischen den beiden hin und her und liefert sie."
+
+#, machine
+msgctxt "41431f2bbdc5fd3d"
+msgid "Attack"
+msgstr "Angreifen"
+
+#, machine
+msgctxt "a3c5677556668582"
+msgid "BUILDING_PLACEMENT_A_WALL_IS_OVERLAPPING_A_GATEHOUSE"
+msgstr "Hier kann nicht gebaut werden: Eine Mauer überlappt ein Torhaus."
+
+#, machine
+msgctxt "43c316f84062e9f4"
+msgid "BUILDING_PLACEMENT_CANNOT_BUILD_HERE"
+msgstr "Hier kann nicht gebaut werden"
+
+#, machine
+msgctxt "4e4ff53ce2b57c5a"
+msgid "BUILDING_PLACEMENT_INVALID_TERRAIN_TYPE"
+msgstr "Hier kann nicht gebaut werden: ungeeigneter Boden."
+
+#, machine
+msgctxt "b7a4e625c2ad8019"
+msgid "BUILDING_PLACEMENT_MUST_BE_OUTSIDE_CITY"
+msgstr "Hier kann nicht gebaut werden: Ländliche Gebäude müssen außerhalb der Mauern Eures Gutshofs stehen."
+
+#, machine
+msgctxt "7a247e1ff7ba9bc6"
+msgid "BUILDING_PLACEMENT_NO_GATEHOUSE_IN_CITY"
+msgstr "Hier kann nicht gebaut werden: Diese Stadt braucht mindestens ein Torhaus."
+
+#, machine
+msgctxt "e97dc3a6038b7fd1"
+msgid "BUILDING_PLACEMENT_OVERLAPS_NEIGHBOURING_BUILDING"
+msgstr "Hier kann nicht gebaut werden: Ein Nachbargebäude würde überlappt."
+
+#, machine
+msgctxt "025a0e784a079640"
+msgid "BUILDING_PLACEMENT_THERE_IS_A_RURAL_BUILDING_INSIDE_THIS_PERIMETER"
+msgstr "Hier kann nicht gebaut werden: In dieser Umgrenzung steht ein ländliches Gebäude."
+
+#, machine
+msgctxt "4834be365bcca370"
+msgid "BUILDING_PLACEMENT_THIS_BUILDING_MUST_BE_CONNECTED_TO_A_CITY"
+msgstr "Hier kann nicht gebaut werden: Städtische Gebäude müssen nahe einem Gutshof, Bergfried, einer Burg oder einem Palast stehen."
+
+#, machine
+msgctxt "63d9f90a7c01c038"
+msgid "BUILDING_PLACEMENT_THIS_BUILDING_MUST_BE_DETACHED_FROM_ALL_CITIES"
+msgstr "Hier kann nicht gebaut werden: Stadtzentren müssen Abstand zu anderen städtischen Gebäuden haben."
+
+#, machine
+msgctxt "c49b2e52ca71afad"
+msgid "BUILDING_PLACEMENT_TOO_STEEP"
+msgstr "Hier kann nicht gebaut werden: Der Boden ist zu steil."
+
+#, machine
+msgctxt "9cdc2580b881fb79"
+msgid "BUILDING_PLACEMENT_TOWERS_CANNOT_BE_NEXT_TO_EACH_OTHER"
+msgstr "Hier kann nicht gebaut werden: Türme dürfen nicht direkt nebeneinander stehen."
+
+#, machine
+msgctxt "421b9a191c025d31"
+msgid "BUILDING_PLACEMENT_WALL_GAP"
+msgstr "Hier kann nicht gebaut werden: Zwischen Gebäude und Mauer muss ein Feld frei bleiben."
+
+#, machine
+msgctxt "7750ca313c52b108"
+msgid "BUILD_A_BARRACKS"
+msgstr "Baut eine Kaserne innerhalb der Stadtmauern"
+
+#, machine
+msgctxt "9721103c1b84e31d"
+msgid "BUILD_A_FARM"
+msgstr "Baut einen Bauernhof nahe dem Dorf"
+
+#, machine
+msgctxt "fb4633a6131ac323"
+msgid "BUILD_A_SHOP"
+msgstr "Baut einen Laden innerhalb der Stadtmauern"
+
+#, machine
+msgctxt "e278e5428f63674b"
+msgid "BUILD_A_VILLAGE"
+msgstr "Baut ein Dorf außerhalb der Stadt"
+
+#, machine
 msgctxt "21516a0810423cd1"
 msgid "BUTTON_ACCEPT_SURRENDER"
 msgstr "Milde zeigen"
@@ -85,6 +410,1461 @@ msgid "BUTTON_YES"
 msgstr "Ja"
 
 #, machine
+msgctxt "c45bdfacba505e2e"
+msgid "Banish"
+msgstr "Dämon verbannen\nAktuelles Mana: %d Kosten: %d\nVerbannt feindliche Dämonen zurück zu ihrem ersten Gutshof."
+
+#, machine
+msgctxt "05e2236e729b7123"
+msgid "Bank"
+msgstr "Bank\nMaterial - %d\nErhöht die Goldproduktion.\nBauern und Händler aus den Läden besuchen die Bank auf dem Weg zum Gutshof.\nBaut die Bank in die Nähe Eurer Läden."
+
+#, machine
+msgctxt "0a48051667334497"
+msgid "Bank_requires_Observatory"
+msgstr "Bank, benötigt: Observatorium"
+
+#, machine
+msgctxt "53893f9c0318fba1"
+msgid "Banking_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Bankwesen"
+
+#, machine
+msgctxt "3cf6330c12c27fb3"
+msgid "Barbarian"
+msgstr "Barbar\nNahrung - %d\nNahrungsverbrauch - %d\nBillig und zahlreich, aber recht schwach.\nKann Gebäude niederbrennen."
+
+#, machine
+msgctxt "2ab39509a8b9d68e"
+msgid "Barbarian_requires_Maypole"
+msgstr "Barbar, benötigt: Maibaum"
+
+#, machine
+msgctxt "94c93e2a39dde999"
+msgid "Barkskin"
+msgstr "Rindenhaut\nAktuelles Mana: %d Kosten: %d\nErhöht die Rüstung befreundeter Einheiten um die Zieleinheit."
+
+#, machine
+msgctxt "ef60cb403a64b865"
+msgid "Barkskin"
+msgstr "Rindenhaut\nAktuelles Mana: %d Kosten: %d\nErhöht die Rüstung befreundeter Einheiten um die Zieleinheit."
+
+#, machine
+msgctxt "82cb2f0855c8ee5a"
+msgid "Barracks"
+msgstr "Kaserne\nMaterial - %d\nErmöglicht Wachturm, Waffenkammer und Übungspuppe.\nErmöglicht Bogenschützen und Speerkämpfer.\nVerschiedene Forschungen ermöglichen weitere Einheiten in der Kaserne."
+
+#, machine
+msgctxt "a2666456ca020ee2"
+msgid "Barracks_requires_Village"
+msgstr "Kaserne, benötigt: Dorf"
+
+#, machine
+msgctxt "3ad178a824aa5b64"
+msgid "Basic_Military_Tutorial"
+msgstr "Militär: Grundlagen"
+
+#, machine
+msgctxt "5f43641fa0391c3a"
+msgid "Battering_Ram"
+msgstr "Rammbock\nMaterial - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke.\nNutzlos gegen Einheiten."
+
+#, machine
+msgctxt "988f2ab90c789cc5"
+msgid "Bayonet"
+msgstr "Bajonett\nMaterial - %d\nGold - %d\nGibt Musketieren ein Spundbajonett.\nMit Bajonett können Musketiere nicht schießen,\nkämpfen im Nahkampf aber wie schwere Infanterie."
+
+#, machine
+msgctxt "20544951a15a561f"
+msgid "Bayonet_currently_in_progress"
+msgstr "Wird gerade erforscht: Bajonett"
+
+#, machine
+msgctxt "573219d554092c9e"
+msgid "Become_Aggressive"
+msgstr "Nach Belieben angreifen"
+
+#, machine
+msgctxt "98b18ddc211e3df5"
+msgid "Become_Passive"
+msgstr "Stellung halten"
+
+#, machine
+msgctxt "5abcfd81564e1c91"
+msgid "Behemoth"
+msgstr "Behemoth\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragend gegen Gebäude und Einheiten. Sehr langsam."
+
+#, machine
+msgctxt "89c840632343ccf4"
+msgid "Behemoth_requires_Wickerman"
+msgstr "Behemoth, benötigt: Weidenmann"
+
+#, machine
+msgctxt "fb788112e8b5b565"
+msgid "Bishop"
+msgstr "Bischof\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nKann Taten Gottes auf Eure Feinde herabrufen!\nKann in Kirche oder Kathedrale beten, damit das Mana für Taten Gottes schneller wächst.\nKann an der Statue des Erzengels beten, um die Beschwörung zu beschleunigen."
+
+#, machine
+msgctxt "7892c627193a55f9"
+msgid "Black_Mass"
+msgstr "Mondtempel\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht Arkanum (mit Observatorium), Halle der Krieger und Weidenmann.\nBietet die Forschung Fomorer."
+
+#, machine
+msgctxt "d3b32fa32e28346a"
+msgid "Black_Mass_requires_Temple"
+msgstr "Mondtempel, benötigt: Heiliger Hain"
+
+#, machine
+msgctxt "d3798ebde16ec217"
+msgid "Blacksmith"
+msgstr "Schmiede\nMaterial - %d\nGold - %d\nBietet Forschungen für Rüstungen und Waffen."
+
+#, machine
+msgctxt "d4ae68cbdc6c71eb"
+msgid "Blacksmith_requires_Keep"
+msgstr "Schmiede, benötigt: Gildenhaus"
+
+#, machine
+msgctxt "7cd7aaa610f5a65b"
+msgid "Bless"
+msgstr "Segen\nAktuelles Mana: %d Kosten: %d\nErhöht eine Zeit lang den Angriffsschaden und hebt den Fluch auf."
+
+#, machine
+msgctxt "40d5ae82bb05c28b"
+msgid "Blow_Open_Gates"
+msgstr "Tore aufsprengen"
+
+#, machine
+msgctxt "4fac6ee3d53bf527"
+msgid "Board_Vessel"
+msgstr "An Bord gehen"
+
+#, machine
+msgctxt "0a7792c056b75985"
+msgid "Bombard"
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke."
+
+#, machine
+msgctxt "c7b619b4436c2b66"
+msgid "Bombard"
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke."
+
+#, machine
+msgctxt "d4a9c92897913735"
+msgid "Bombard"
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke."
+
+#, machine
+msgctxt "0aeb5570a375f78c"
+msgid "Bombard_Boat"
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
+
+#, machine
+msgctxt "25dc308bb90ba2e1"
+msgid "Bombard_Boat"
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
+
+#, machine
+msgctxt "fa29e37c79a25933"
+msgid "Bombard_Boat"
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
+
+#, machine
+msgctxt "08166f950cf07f20"
+msgid "Bombard_Boat_requires_Gunpowder"
+msgstr "Galeasse, benötigt: Bombarde (Forschung)"
+
+#, machine
+msgctxt "b18b9309675cfcf5"
+msgid "Bombard_requires_Gunpowder"
+msgstr "Bombarde, benötigt: Bombarde (Forschung) (Universität)"
+
+#, machine
+msgctxt "ac1bac9ad315722b"
+msgid "Build_Michael_Statue"
+msgstr "Statue des Erzengels bauen\nNahrung - %d\nGold - %d\nErmöglicht Imperialen Bogenschützen, Imperialen Ritter, Imperialen Pikenier, Inquisitor\nund die Tat Gottes Zorn des Himmels"
+
+#, machine
+msgctxt "4b916eeb51f1c908"
+msgid "Burn_Heretic"
+msgstr "Einen Ketzer verbrennen!"
+
+#, machine
+msgctxt "533b7697ed6ca579"
+msgid "Burn_Unbeliever"
+msgstr "Ungläubigen verbrennen"
+
+#, machine
+msgctxt "47e65f4f8332798f"
+msgid "CAMPAIGN_TUTORIAL"
+msgstr "Tutorial"
+
+#, machine
+msgctxt "5e8250fb85d64c23"
+msgid "CHAT_WINDOW_CLOSE"
+msgstr "Schließen"
+
+#, machine
+msgctxt "57adf424d57c8a0f"
+msgid "CHAT_WINDOW_SEND"
+msgstr "Senden"
+
+#, machine
+msgctxt "78863baa6a430a20"
+msgid "CHEAT_ENABLED"
+msgstr "Cheat eingeschaltet – „%s“"
+
+#, machine
+msgctxt "41c4c17abb13db26"
+msgid "CHOP_A_TREE"
+msgstr "Baum fällen"
+
+#, machine
+msgctxt "0ddb073a63f67bf1"
+msgid "COMMANDLINE_INVALID_IP_ADDRESS"
+msgstr "Ungültige IP-Adresse"
+
+#, machine
+msgctxt "61d3778cd9b7ab74"
+msgid "COMMANDLINE_MISSING_NUMBER_OF_CLIENTS"
+msgstr "Die Höchstzahl der Clients muss angegeben werden"
+
+#, machine
+msgctxt "7a391ae3182a86b5"
+msgid "CREDITS_TITLE"
+msgstr "Mitwirkende"
+
+#, machine
+msgctxt "faa867f1a17a462b"
+msgid "Cancel_Allied"
+msgstr "Bündnisangebot zurückziehen"
+
+#, machine
+msgctxt "ec78c5acab28533c"
+msgid "Cancel_Neutral"
+msgstr "Friedensangebot zurückziehen"
+
+#, machine
+msgctxt "26e1f2c9969b9678"
+msgid "Cannot_afford_Abaddon"
+msgstr "Zu teuer: Abaddon! Gold - %d"
+
+#, machine
+msgctxt "318e39d9594fac00"
+msgid "Cannot_afford_Advanced_Sawmill"
+msgstr "Zu teuer: Verbessertes Sägewerk! Material - %d Gold - %d"
+
+#, machine
+msgctxt "8636108826a7d387"
+msgid "Cannot_afford_Advanced_Windmill"
+msgstr "Zu teuer: Verbesserte Windmühle! Material - %d Gold - %d"
+
+#, machine
+msgctxt "297f916c7979b559"
+msgid "Cannot_afford_Alchemist"
+msgstr "Zu teuer: Alchemist! Material - %d Gold - %d"
+
+#, machine
+msgctxt "4e07ea5d2a85b2f4"
+msgid "Cannot_afford_Arcanum"
+msgstr "Zu teuer: Arkanum! Material - %d Gold - %d"
+
+#, machine
+msgctxt "7be9dc034f4adc81"
+msgid "Cannot_afford_Arch_Druid"
+msgstr "Zu teuer: Erzdruide! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "4a4c8e9b546dff40"
+msgid "Cannot_afford_Archer"
+msgstr "Zu teuer: Bogenschütze! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "534824bc416aa812"
+msgid "Cannot_afford_Armoury_Stone"
+msgstr "Zu teuer: Waffenkammer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "da4b193459e8c002"
+msgid "Cannot_afford_Arrow_Boat"
+msgstr "Zu teuer: Korsar! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "666d3f39965eed89"
+msgid "Cannot_afford_Bank"
+msgstr "Zu teuer: Bank! Material - %d"
+
+#, machine
+msgctxt "b0149ffbbe0332db"
+msgid "Cannot_afford_Banking"
+msgstr "Zu teuer: Bankwesen! Material - %d Gold - %d"
+
+#, machine
+msgctxt "f3624a5647758165"
+msgid "Cannot_afford_Barbarian"
+msgstr "Zu teuer: Barbar! Nahrung - %d"
+
+#, machine
+msgctxt "27df783986b3a968"
+msgid "Cannot_afford_Barracks_Stone"
+msgstr "Zu teuer: Kaserne! Material - %d"
+
+#, machine
+msgctxt "15e9224b69ff5271"
+msgid "Cannot_afford_Battering_Ram"
+msgstr "Zu teuer: Rammbock! Material - %d"
+
+#, machine
+msgctxt "48f0866990646283"
+msgid "Cannot_afford_Behemoth"
+msgstr "Zu teuer: Behemoth! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "ba886c7abb57e6c6"
+msgid "Cannot_afford_Bishop"
+msgstr "Zu teuer: Bischof! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "fce25489fc2b90c3"
+msgid "Cannot_afford_Black_Mass"
+msgstr "Zu teuer: Mondtempel! Material - %d Gold - %d"
+
+#, machine
+msgctxt "455342a70d46e84f"
+msgid "Cannot_afford_Blacksmith"
+msgstr "Zu teuer: Schmiede! Material - %d Gold - %d"
+
+#, machine
+msgctxt "db368f13eb9d87c0"
+msgid "Cannot_afford_Bombard"
+msgstr "Zu teuer: Bombarde! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "2a8c1bdaecd8f457"
+msgid "Cannot_afford_Bombard_Boat"
+msgstr "Zu teuer: Galeasse! Material - %d Gold - %d"
+
+#, machine
+msgctxt "ff6c1958a90b8d02"
+msgid "Cannot_afford_Build_Fort_Wood"
+msgstr "Zu teuer: Fort! Material - %d\nGold - %d"
+
+#, machine
+msgctxt "c4fa111a296c99ad"
+msgid "Cannot_afford_Cart"
+msgstr "Zu teuer: Karren! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "7e76706f778800e9"
+msgid "Cannot_afford_Cathedral"
+msgstr "Zu teuer: Kathedrale! Material - %d Gold - %d"
+
+#, machine
+msgctxt "40805b6039f03639"
+msgid "Cannot_afford_Celestial_Archer"
+msgstr "Zu teuer: Imperialer Bogenschütze! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "403c1e6715f5a231"
+msgid "Cannot_afford_Celestial_Gatehouse"
+msgstr "Zu teuer: Torhaus (Wallmauer)! Material - %d\nKann geöffnet und geschlossen werden.\nEntdeckt Spione."
+
+#, machine
+msgctxt "7a5756b5a0ced35b"
+msgid "Cannot_afford_Celestial_Knight"
+msgstr "Zu teuer: Imperialer Ritter! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "9c07f85ad49b1ed0"
+msgid "Cannot_afford_Celestial_Tower"
+msgstr "Zu teuer: Turm (Wallmauer)! Material - %d"
+
+#, machine
+msgctxt "e5eea5c12198bcbd"
+msgid "Cannot_afford_Celestial_Wall"
+msgstr "Zu teuer: Wallmauer! Material - %d"
+
+#, machine
+msgctxt "9c95abe7f0d57552"
+msgid "Cannot_afford_Charm_of_Madness"
+msgstr "Zu teuer: Zauber des Wahnsinns! Material - %d Gold - %d"
+
+#, machine
+msgctxt "f53d6fb8d848831d"
+msgid "Cannot_afford_Chivalry"
+msgstr "Zu teuer: Rittertum! Material - %d Gold - %d"
+
+#, machine
+msgctxt "9c395301e7462bb8"
+msgid "Cannot_afford_Church"
+msgstr "Zu teuer: Kirche! Material - %d"
+
+#, machine
+msgctxt "055bcda6443efca6"
+msgid "Cannot_afford_Cog"
+msgstr "Zu teuer: Kogge! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "2ce719283e8970f1"
+msgid "Cannot_afford_Crop_Rotation"
+msgstr "Zu teuer: Fruchtfolge! Material - %d Gold - %d"
+
+#, machine
+msgctxt "db55535929ccd9fb"
+msgid "Cannot_afford_Cross"
+msgstr "Zu teuer: Kreuz! Material - %d"
+
+#, machine
+msgctxt "2b561b143c4b1ad5"
+msgid "Cannot_afford_Crossbow"
+msgstr "Zu teuer: Armbrust! Material - %d Gold - %d"
+
+#, machine
+msgctxt "d180b4f94b5665e4"
+msgid "Cannot_afford_Crusade"
+msgstr "Zu teuer: Kreuzzug! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "b9a30d9b5ffaea84"
+msgid "Cannot_afford_Decree_of_Purity"
+msgstr "Zu teuer: Armee des Einen Gottes! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "f09540d24b6f8775"
+msgid "Cannot_afford_Demon_Archer"
+msgstr "Zu teuer: Dämonischer Bogenschütze! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "72c4f0ee086f616b"
+msgid "Cannot_afford_Demon_Pikeman"
+msgstr "Zu teuer: Dämonischer Pikenier! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "e7da4a9198671637"
+msgid "Cannot_afford_Demon_Spearman"
+msgstr "Zu teuer: Dämonischer Speerkämpfer! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "38fb58ea4dcee3dc"
+msgid "Cannot_afford_Desert_Farm"
+msgstr "Zu teuer: Wüstenhof! Material - %d"
+
+#, machine
+msgctxt "15450634a641e46c"
+msgid "Cannot_afford_Dock_Wood"
+msgstr "Zu teuer: Hafen! Material - %d"
+
+#, machine
+msgctxt "186a780ce932e25a"
+msgid "Cannot_afford_Espionage"
+msgstr "Zu teuer: Spionage! Gold - %d"
+
+#, machine
+msgctxt "c43dcbeddcdda4b4"
+msgid "Cannot_afford_Explosive_Cart"
+msgstr "Zu teuer: Sprengkarren! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "feaa3ae857bf823f"
+msgid "Cannot_afford_Explosive_Mine_Upgrade"
+msgstr "Zu teuer: Sprengmine! Gold - %d"
+
+#, machine
+msgctxt "e132acbd405dcb19"
+msgid "Cannot_afford_Explosive_Supply_Wagon"
+msgstr "Zu teuer: Explosiver Vorratswagen! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "635d9846730a9b2f"
+msgid "Cannot_afford_Farm_Wood"
+msgstr "Zu teuer: Bauernhof! Material - %d"
+
+#, machine
+msgctxt "512bd97863e927c3"
+msgid "Cannot_afford_Festival_of_Beltane"
+msgstr "Zu teuer: Beltane-Fest! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "c553b947a786283d"
+msgid "Cannot_afford_Festival_of_Samhain"
+msgstr "Zu teuer: Samhain-Fest! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "363c36266a4d2e97"
+msgid "Cannot_afford_Fire_Boat"
+msgstr "Zu teuer: Brander! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "774925eeabdc509d"
+msgid "Cannot_afford_Fort_Stone"
+msgstr "Zu teuer: Heilige Festung! Material - %d Gold - %d"
+
+#, machine
+msgctxt "499c0f13db253018"
+msgid "Cannot_afford_Fort_Wood"
+msgstr "Zu teuer: Fort!\nMaterial %d"
+
+#, machine
+msgctxt "211a3d8ba083c3e3"
+msgid "Cannot_afford_Ghost_Army"
+msgstr "Zu teuer: Geisterarmee! Material - %d Gold - %d"
+
+#, machine
+msgctxt "b6cd02366a936fb2"
+msgid "Cannot_afford_Gibbering_Horde"
+msgstr "Zu teuer: Schnatternde Horde! Nahrung - %d"
+
+#, machine
+msgctxt "ca1dfe709fda239a"
+msgid "Cannot_afford_Gold_Elemental"
+msgstr "Zu wenig Mana: Goldelementar\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "e925be0a94532cc1"
+msgid "Cannot_afford_Greek_Fire_Trebuchet"
+msgstr "Zu teuer: Tribok mit Griechischem Feuer! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "a117ea31e0396cbb"
+msgid "Cannot_afford_Guildhall_Stone"
+msgstr "Zu teuer: Gildenhaus! Material - %d"
+
+#, machine
+msgctxt "115a135604ae5e08"
+msgid "Cannot_afford_Gunner"
+msgstr "Zu teuer: Musketier! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "9e2c2f12a34159a9"
+msgid "Cannot_afford_Gunner_Bayonet"
+msgstr "Zu teuer: Musketier mit Bajonett! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "2b110197c775663a"
+msgid "Cannot_afford_Hall_Of_Warriors"
+msgstr "Zu teuer: Halle der Krieger! Material - %d Gold - %d"
+
+#, machine
+msgctxt "7509111b446b2d91"
+msgid "Cannot_afford_Heavy_Horseman"
+msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "f838c5410258a88b"
+msgid "Cannot_afford_Heavy_Horseman"
+msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "dca484b86580b675"
+msgid "Cannot_afford_Heavy_Horseman_Upgrade"
+msgstr "Zu teuer: Kriegsreiter! Nahrung - %d"
+
+#, machine
+msgctxt "2d1dca72f662b3b8"
+msgid "Cannot_afford_Henge"
+msgstr "Zu teuer: Steinkreis! Material - %d"
+
+#, machine
+msgctxt "450fa3b773cba541"
+msgid "Cannot_afford_High_Priestess"
+msgstr "Zu teuer: Hohepriesterin! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "fc0bbbe416fd5b16"
+msgid "Cannot_afford_Holy_Chapter"
+msgstr "Zu teuer: Heiliges Kapitel! Material - %d Gold - %d"
+
+#, machine
+msgctxt "42bb00cf7bc8d3de"
+msgid "Cannot_afford_Holy_of_Holies"
+msgstr "Zu teuer: Allerheiligstes! Material - %d Gold - %d"
+
+#, machine
+msgctxt "acb1c74658b062bb"
+msgid "Cannot_afford_Horde_Spewer"
+msgstr "Zu teuer: Spinnendämon! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "e2ff81e8ac3ac7ac"
+msgid "Cannot_afford_Imperial_War_Elephant"
+msgstr "Zu teuer: Imperialer Kriegselefant! Nahrung - %d Gold %d"
+
+#, machine
+msgctxt "bc42c3f4634d2afc"
+msgid "Cannot_afford_Infernal_Engine"
+msgstr "Zu teuer: Todeswurm! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "9e3d8c9555fbb7e2"
+msgid "Cannot_afford_Inquisitor"
+msgstr "Zu teuer: Inquisitor! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "7a79ae20a6a32256"
+msgid "Cannot_afford_Javelineer"
+msgstr "Zu teuer: Speerwerfer! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "2b9c2eee60099dda"
+msgid "Cannot_afford_Knight"
+msgstr "Zu teuer: Ritter! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "5746f3a087f1d5ce"
+msgid "Cannot_afford_Logistics"
+msgstr "Zu teuer: Nachschubwesen! Gold - %d"
+
+#, machine
+msgctxt "d30140175640ebbf"
+msgid "Cannot_afford_Man_at_Arms"
+msgstr "Zu teuer: Imperialer Pikenier! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "c3b3085b082efb9a"
+msgid "Cannot_afford_Mangonel"
+msgstr "Zu teuer: Mangonel! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "19dce7997ff46dd8"
+msgid "Cannot_afford_Mangonel_Boat"
+msgstr "Zu teuer: Karacke! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "c57f74a0236b332c"
+msgid "Cannot_afford_Manor"
+msgstr "Zu teuer: Gutshof! Material - %d Gold - %d"
+
+#, machine
+msgctxt "b5e8e5888c498b14"
+msgid "Cannot_afford_Maypole"
+msgstr "Zu teuer: Maibaum! Material - %d"
+
+#, machine
+msgctxt "398af0b58718f3b1"
+msgid "Cannot_afford_Mercenary"
+msgstr "Zu teuer: Söldner! Gold - %d"
+
+#, machine
+msgctxt "c6ac162808ebda39"
+msgid "Cannot_afford_Merchant"
+msgstr "Zu teuer: Händler! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "c9ee4b64c9bacc90"
+msgid "Cannot_afford_Michael_Statue"
+msgstr "Zu teuer: Statue des Erzengels! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "90bc55961cfe0138"
+msgid "Cannot_afford_Militia"
+msgstr "Zu teuer: Miliz! Nahrung - %d"
+
+#, machine
+msgctxt "55cf0d800b567879"
+msgid "Cannot_afford_Monastery"
+msgstr "Zu teuer: Kloster! Material - %d Gold - %d"
+
+#, machine
+msgctxt "f0d348af1f565d5d"
+msgid "Cannot_afford_Monastic_Knight"
+msgstr "Zu teuer: Heiliger Krieger! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "7d979ce20a22564a"
+msgid "Cannot_afford_Monk"
+msgstr "Zu teuer: Mönch! Nahrung - %d"
+
+#, machine
+msgctxt "0fb096c622a963e3"
+msgid "Cannot_afford_Mounted_Archer"
+msgstr "Zu teuer: Berittener Bogenschütze! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "5dd76e09e7c775fb"
+msgid "Cannot_afford_Mounted_Hand_Gunner"
+msgstr "Zu teuer: Dragoner! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "0d5e8d4a352673e1"
+msgid "Cannot_afford_Mounted_Saracen_Archer"
+msgstr "Zu teuer: Berittener Bogenschütze der Saljukis! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "bf95b59ce9f4ab68"
+msgid "Cannot_afford_Mounted_Spearman"
+msgstr "Zu teuer: Knappe! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "6e055d7fdb1a4d86"
+msgid "Cannot_afford_Necromancy"
+msgstr "Zu teuer: Höhle des Nekromanten! Material - %d Gold - %d"
+
+#, machine
+msgctxt "3bcce8683934e851"
+msgid "Cannot_afford_Observatory"
+msgstr "Zu teuer: Observatorium! Material - %d Gold - %d"
+
+#, machine
+msgctxt "1677cc621aed9da1"
+msgid "Cannot_afford_Pagan_Archer"
+msgstr "Zu teuer: Jägerin der Morgenröte! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "28dd5a8aef4bbea5"
+msgid "Cannot_afford_Pagan_Archer_Upgrade"
+msgstr "Zu teuer: Jägerin der Sonne! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "e9917a8383753041"
+msgid "Cannot_afford_Pagan_Bowoman"
+msgstr "Zu teuer: Berittene Jägerin! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "e624ed9fed70d6c3"
+msgid "Cannot_afford_Pagan_Pikeman"
+msgstr "Zu teuer: Krieger der Sonne! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "a155fcb497cf983c"
+msgid "Cannot_afford_Pagan_Spearwoman"
+msgstr "Zu teuer: Kriegerin der Morgenröte! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "dbefc15655318b58"
+msgid "Cannot_afford_Pagan_Spearwoman"
+msgstr "Zu teuer: Kriegerin der Morgenröte! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "5b6fa3fd4d6ee523"
+msgid "Cannot_afford_Palings"
+msgstr "Zu teuer: Pfahlzaun! Material - %d"
+
+#, machine
+msgctxt "08cbf580cee05887"
+msgid "Cannot_afford_Peasant"
+msgstr "Zu teuer: Bauer! Nahrung - %d"
+
+#, machine
+msgctxt "96035419173c4b70"
+msgid "Cannot_afford_Peasant_Farmer"
+msgstr "Zu teuer: Bauer (Feldarbeit)! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "c4a66abc74b5a2ed"
+msgid "Cannot_afford_Pikeman"
+msgstr "Zu teuer: Waffenknecht! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "fe42dd1a2570dbb0"
+msgid "Cannot_afford_Priest"
+msgstr "Zu teuer: Priester! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "14f733e1a0983588"
+msgid "Cannot_afford_Prison_Stone"
+msgstr "Zu teuer: Gefängnis! Material - %d"
+
+#, machine
+msgctxt "fed0f16ba2d9945c"
+msgid "Cannot_afford_Reconnaissance"
+msgstr "Zu teuer: Gemeinsame Sicht! Gold - %d"
+
+#, machine
+msgctxt "57dce0f7fbb48429"
+msgid "Cannot_afford_Research_Bayonet"
+msgstr "Zu teuer: Bajonett! Material - %d Gold - %d"
+
+#, machine
+msgctxt "2e139a9af1053610"
+msgid "Cannot_afford_Research_Celestial_Gunpowder"
+msgstr "Zu teuer: Schießpulver! Material - %d Gold - %d"
+
+#, machine
+msgctxt "d5db21efdd888c04"
+msgid "Cannot_afford_Research_Flaming_Arrow"
+msgstr "Zu teuer: Brandpfeile! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "b6af889dbbf9e7ef"
+msgid "Cannot_afford_Research_Galleass"
+msgstr "Zu teuer: Galeasse! Material - %d Gold - %d"
+
+#, machine
+msgctxt "37d1a9e2a72a0ccb"
+msgid "Cannot_afford_Research_Grapeshot"
+msgstr "Zu teuer: Sprenggeschosse! Material - %d Gold - %d"
+
+#, machine
+msgctxt "e68ccd667642604b"
+msgid "Cannot_afford_Research_Greek_Fire"
+msgstr "Zu teuer: Griechisches Feuer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "c1d0dc56dc5e79a2"
+msgid "Cannot_afford_Research_Gunpowder"
+msgstr "Zu teuer: Bombarde! Material - %d Gold - %d"
+
+#, machine
+msgctxt "ea560f74241d6c97"
+msgid "Cannot_afford_Research_Heavy_Cavalry_Leather_Barding"
+msgstr "Zu teuer: Schwere Kavallerie: Rossharnisch aus Leder!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "b31e38d4c183f07b"
+msgid "Cannot_afford_Research_Heavy_Cavalry_Mail_Barding"
+msgstr "Zu teuer: Schwere Kavallerie: Rossharnisch aus Kettengeflecht!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "43a5c26707bc7afc"
+msgid "Cannot_afford_Research_Heavy_Cavalry_Plate_Barding"
+msgstr "Zu teuer: Schwere Kavallerie: Rossharnisch aus Platten!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "87fc5d24a940783a"
+msgid "Cannot_afford_Research_Heavy_Infantry_Chainmail"
+msgstr "Zu teuer: Schwere Infanterie: Kettenhemd!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "7934ff30eeedfe00"
+msgid "Cannot_afford_Research_Heavy_Infantry_Pattern_Welded_Steel"
+msgstr "Zu teuer: Schwere Infanterie: Schweißdamast!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "f2bd3fe6a6432ff4"
+msgid "Cannot_afford_Research_Heavy_Infantry_Plate_Armour"
+msgstr "Zu teuer: Schwere Infanterie: Plattenrüstung!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "2f4a6cd043f0ccf7"
+msgid "Cannot_afford_Research_Heavy_Infantry_Scalemail"
+msgstr "Zu teuer: Schwere Infanterie: Schuppenpanzer!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "5ae04ef0fe27918f"
+msgid "Cannot_afford_Research_Heavy_Plough"
+msgstr "Zu teuer: Schwerer Pflug! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "6d67276adf8fe1c0"
+msgid "Cannot_afford_Research_Horse_Harness"
+msgstr "Zu teuer: Pferdegeschirr! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "d66d17d3ce94137a"
+msgid "Cannot_afford_Research_Horse_Shoe"
+msgstr "Zu teuer: Schwere Kavallerie: Hufeisen! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "bc42c3f4634d2afc"
+msgid "Cannot_afford_Research_Infernal_Engine"
+msgstr "Zu teuer: Todeswurm! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "2e224d85a4c05f06"
+msgid "Cannot_afford_Research_Light_Infantry_Iron_tipped_Weapon"
+msgstr "Zu teuer: Leichte Infanterie: Waffen mit Eisenspitze!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "34badad4066f88a4"
+msgid "Cannot_afford_Research_Light_Infantry_Leather_Armour"
+msgstr "Zu teuer: Leichte Infanterie: Lederrüstung!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "068ac9223daff88e"
+msgid "Cannot_afford_Research_Light_Infantry_Ringmail_Armour"
+msgstr "Zu teuer: Leichte Infanterie: Ringpanzer!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "d0d03f3d268ab1f7"
+msgid "Cannot_afford_Research_Light_Infantry_Steel_tipped_Weapon"
+msgstr "Zu teuer: Leichte Infanterie: Waffen mit Stahlspitze!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "4437e0a9b05e0987"
+msgid "Cannot_afford_Research_Malleus_Maleficarum"
+msgstr "Zu teuer: Hexenjagd! Gold - %d Material - %d"
+
+#, machine
+msgctxt "f31c00ce5efe20d6"
+msgid "Cannot_afford_Research_Militia"
+msgstr "Zu teuer: Miliz! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "a48ac5666a06de40"
+msgid "Cannot_afford_Research_Rocketry"
+msgstr "Zu teuer: Raketentechnik! Material - %d Gold - %d"
+
+#, machine
+msgctxt "53b5645432b55bc4"
+msgid "Cannot_afford_Research_Sacrifice_for_Abaddon"
+msgstr "Zu teuer: Abaddon! Gold - %d Nahrung - %d"
+
+#, machine
+msgctxt "cb8ac8c6be5376fb"
+msgid "Cannot_afford_Research_Sacrifice_for_Battle_Gathering"
+msgstr "Zu teuer: Die Stämme sammeln! Gold - %d Nahrung - %d"
+
+#, machine
+msgctxt "964b565186e66310"
+msgid "Cannot_afford_Research_Sacrifice_for_Fertility"
+msgstr "Zu teuer: Segen der Göttin! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "2933b736e8d70be8"
+msgid "Cannot_afford_Research_Sacrifice_for_Michael"
+msgstr "Zu teuer: Erzengel! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "e7fbcaad79ddf29b"
+msgid "Cannot_afford_Research_Sacrifice_for_the_Formorians"
+msgstr "Zu teuer: Fomorer! Gold - %d Nahrung - %d"
+
+#, machine
+msgctxt "20d781d20c03bb0f"
+msgid "Cannot_afford_Research_Shield_of_God"
+msgstr "Zu teuer: Schild Gottes! Material - %d"
+
+#, machine
+msgctxt "0c6090dab8bd8f6b"
+msgid "Cannot_afford_Research_Stirrup"
+msgstr "Zu teuer: Steigbügel! Material - %d Nahrung - %d"
+
+#, machine
+msgctxt "02ca39d082d6f77c"
+msgid "Cannot_afford_Research_Surgery"
+msgstr "Zu teuer: Chirurgie! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "6cffe8423f6966f9"
+msgid "Cannot_afford_Research_Trebuchet"
+msgstr "Zu teuer: Tribok! Material - %d Gold - %d"
+
+#, machine
+msgctxt "53c621c21c5661e6"
+msgid "Cannot_afford_Research_Undead_Legion"
+msgstr "Zu teuer: Anrufung der Hekate! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "f9e65387ce833e70"
+msgid "Cannot_afford_Research_Warhorse"
+msgstr "Zu teuer: Schlachtross! Gold - %d Nahrung - %d"
+
+#, machine
+msgctxt "b520fb6f59b316f0"
+msgid "Cannot_afford_Research_Zombie"
+msgstr "Zu teuer: Nekromantie! Gold - %d Nahrung - %d"
+
+#, machine
+msgctxt "5dd09b9ed45a8355"
+msgid "Cannot_afford_Resource_Wagon"
+msgstr "Zu teuer: Rohstoffwagen! Gold - %d Material - %d"
+
+#, machine
+msgctxt "a21b216174f7dcd8"
+msgid "Cannot_afford_Ribaudequin"
+msgstr "Zu teuer: Ribauldequin! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "f7400ddd3d0f5029"
+msgid "Cannot_afford_Rock_Elemental"
+msgstr "Zu wenig Mana: Steinelementar\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "75f7bba39144fc18"
+msgid "Cannot_afford_Rock_Thrower"
+msgstr "Zu teuer: Fomorer! Nahrung - %d"
+
+#, machine
+msgctxt "46c29c210976693b"
+msgid "Cannot_afford_Rocket_Launcher"
+msgstr "Zu teuer: Raketenwerfer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "f5d7118149eb4a89"
+msgid "Cannot_afford_Rocket_Launcher"
+msgstr "Zu teuer: Raketenwerfer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "b9b00317240a0f34"
+msgid "Cannot_afford_Sapper"
+msgstr "Zu teuer: Sappeur! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "77950a563b0cb0a6"
+msgid "Cannot_afford_Sawmill"
+msgstr "Zu teuer: Sägewerk! Material - %d Gold - %d"
+
+#, machine
+msgctxt "9f3dbd6251079bd5"
+msgid "Cannot_afford_Scout"
+msgstr "Zu teuer: Späher! Nahrung - %d"
+
+#, machine
+msgctxt "670b24b6002c046e"
+msgid "Cannot_afford_Scriptorium"
+msgstr "Zu teuer: Skriptorium! Material - %d Gold - %d"
+
+#, machine
+msgctxt "febe599ad8727c37"
+msgid "Cannot_afford_Shop_Stone"
+msgstr "Zu teuer: Laden! Material - %d"
+
+#, machine
+msgctxt "67ee4c48b8fcb95f"
+msgid "Cannot_afford_Siege_Tower"
+msgstr "Zu teuer: Belagerungsturm! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "f8f2b634444d23aa"
+msgid "Cannot_afford_Spearman"
+msgstr "Zu teuer: Speerkämpfer! Nahrung - %d"
+
+#, machine
+msgctxt "6b4399a9e2a14247"
+msgid "Cannot_afford_Spy"
+msgstr "Zu teuer: Spion! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "e87fc9aea214a243"
+msgid "Cannot_afford_Stables"
+msgstr "Zu teuer: Ställe! Material - %d"
+
+#, machine
+msgctxt "d8573ca2a244d4fd"
+msgid "Cannot_afford_Stockade"
+msgstr "Zu teuer: Palisade! Material - %d"
+
+#, machine
+msgctxt "d6aafd02af9ef604"
+msgid "Cannot_afford_Stockade_Gatehouse"
+msgstr "Zu teuer: Torhaus (Palisade)! Material - %d"
+
+#, machine
+msgctxt "ebaed1b061bb0be3"
+msgid "Cannot_afford_Stockade_to_Unaligned_Wall"
+msgstr "Zu teuer: Ausbau zur befestigten Mauer! Material - %d"
+
+#, machine
+msgctxt "89fe59239c8ccb3e"
+msgid "Cannot_afford_Succubus"
+msgstr "Zu teuer: Sukkubus! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "b7a7ae3d1d0866b4"
+msgid "Cannot_afford_Summoning_Pentangle"
+msgstr "Zu teuer: Beschwörungspentakel! Material - %d Gold - %d"
+
+#, machine
+msgctxt "1d82ccdf382d0aac"
+msgid "Cannot_afford_Supply_Wagon"
+msgstr "Zu teuer: Vorratswagen! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "63e5e8935abfdd1d"
+msgid "Cannot_afford_Tavern"
+msgstr "Zu teuer: Taverne! Material - %d"
+
+#, machine
+msgctxt "bed4ece1001e6cac"
+msgid "Cannot_afford_Technological_Gatehouse"
+msgstr "Zu teuer: Torhaus (Zinnenmauer)! Material - %d\nKann geöffnet und geschlossen werden.\nEntdeckt Spione."
+
+#, machine
+msgctxt "064e2e0808b3deb0"
+msgid "Cannot_afford_Technological_Tower"
+msgstr "Zu teuer: Turm (Zinnenmauer)! Material - %d"
+
+#, machine
+msgctxt "5f13f4395acd7340"
+msgid "Cannot_afford_Technological_Wall"
+msgstr "Zu teuer: Zinnenmauer! Material - %d"
+
+#, machine
+msgctxt "60915c2567a906f7"
+msgid "Cannot_afford_Technological_Wall_to_Celestial_Wall"
+msgstr "Zu teuer: Ausbau zur Wallmauer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "78455f7c43a4ed79"
+msgid "Cannot_afford_Telescope"
+msgstr "Zu teuer: Fernrohr! Gold - %d"
+
+#, machine
+msgctxt "3ef31c1a87bed092"
+msgid "Cannot_afford_Temple"
+msgstr "Zu teuer: Heiliger Hain! Material - %d Gold - %d"
+
+#, machine
+msgctxt "ff60c283d4279f62"
+msgid "Cannot_afford_Trading_Post"
+msgstr "Zu teuer: Handelsposten! Material - %d"
+
+#, machine
+msgctxt "4976737e689802dd"
+msgid "Cannot_afford_Training_Dummy"
+msgstr "Zu teuer: Übungspuppe! Material - %d"
+
+#, machine
+msgctxt "9b62c79dc00fba99"
+msgid "Cannot_afford_Trebuchet"
+msgstr "Zu teuer: Tribok! Nahrung - %d Material - %d"
+
+#, machine
+msgctxt "bb185a2131dcaf01"
+msgid "Cannot_afford_Unaligned_Gatehouse"
+msgstr "Zu teuer: Befestigtes Torhaus! Material - %d\nKann geöffnet und geschlossen werden.\nEntdeckt Spione."
+
+#, machine
+msgctxt "292f7c15eba33b32"
+msgid "Cannot_afford_Unaligned_Tower"
+msgstr "Zu teuer: Befestigter Turm! Material - %d"
+
+#, machine
+msgctxt "53244bc4223fca7f"
+msgid "Cannot_afford_Unaligned_Wall"
+msgstr "Zu teuer: Befestigte Mauer! Material - %d"
+
+#, machine
+msgctxt "a9689ea736e80b06"
+msgid "Cannot_afford_Unaligned_Wall_to_Technological_Wall"
+msgstr "Zu teuer: Ausbau zur Zinnenmauer! Material - %d Gold - %d"
+
+#, machine
+msgctxt "013c8ff3b99e7118"
+msgid "Cannot_afford_Undead_Legion"
+msgstr "Zu teuer: Untote Legion! Nahrung - %d"
+
+#, machine
+msgctxt "195ae7a42587ec19"
+msgid "Cannot_afford_University"
+msgstr "Zu teuer: Universität! Material - %d Gold - %d"
+
+#, machine
+msgctxt "ed2126e7846355f4"
+msgid "Cannot_afford_Upgrade_Holy_Chapter"
+msgstr "Zu teuer: Ausbau zum Heiligen Kapitel! Gold - %d"
+
+#, machine
+msgctxt "a6052b29a25f0c1a"
+msgid "Cannot_afford_Upgrade_Watchtower"
+msgstr "Zu teuer: Wachturm! Material - %d\nGold - %d"
+
+#, machine
+msgctxt "540fa7a3f291ad04"
+msgid "Cannot_afford_Vandavar_Barbarian"
+msgstr "Zu teuer: Barbar der Vandavar! Nahrung - %d"
+
+#, machine
+msgctxt "3e2bea3e0a40ff63"
+msgid "Cannot_afford_Village"
+msgstr "Zu teuer: Dorf! Material - %d"
+
+#, machine
+msgctxt "ea11f6c4fdf7e068"
+msgid "Cannot_afford_Warehouse_Stone"
+msgstr "Zu teuer: Lagerhaus! Material - %d"
+
+#, machine
+msgctxt "6c0cbdbf69775cb1"
+msgid "Cannot_afford_Watch_Tower"
+msgstr "Zu teuer: Wachturm! Material - %d"
+
+#, machine
+msgctxt "21b0a6992cf37b02"
+msgid "Cannot_afford_Wickerman"
+msgstr "Zu teuer: Weidenmann! Material - %d Gold - %d"
+
+#, machine
+msgctxt "7366c1f57ea6b101"
+msgid "Cannot_afford_Windmill"
+msgstr "Zu teuer: Windmühle! Material - %d Gold - %d"
+
+#, machine
+msgctxt "528425d9dccb0ebf"
+msgid "Cannot_afford_Wood_Elemental"
+msgstr "Zu wenig Mana: Holzelementar\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "f452862e670b245b"
+msgid "Cannot_afford_Zombie"
+msgstr "Zu teuer: Zombie! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "7d9761136133a1fc"
+msgid "Cannot_afford_research_Heavy_Infantry_Damascene_Steel"
+msgstr "Zu teuer: Schwere Infanterie: Damaszener Stahl!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "a929d2eb96184751"
+msgid "Cannot_afford_to_Research_Heavy_Infantry_Tempered_Steel"
+msgstr "Zu teuer: Schwere Infanterie: Gehärteter Stahl!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "77248d4c2ce8c60d"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Armour_Piercing"
+msgstr "Zu teuer: Leichte Kavallerie: Panzerbrechende Waffen!\nNahrung - %d\nMaterial - %d Gold - %d"
+
+#, machine
+msgctxt "d25f2d06ade326c1"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Iron_tipped_Weapon"
+msgstr "Zu teuer: Leichte Kavallerie: Waffen mit Eisenspitze!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "232642291d14cec8"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Mail_Barding"
+msgstr "Zu teuer: Leichte Kavallerie: Rossharnisch aus Kettengeflecht!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "0f09b05bc35e8f45"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Plate_Barding"
+msgstr "Zu teuer: Leichte Kavallerie: Rossharnisch aus Platten!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "fe19ed9d396261d6"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Quilted_Hauberk"
+msgstr "Zu teuer: Leichte Kavallerie: Gesteppter Waffenrock!\nNahrung - %d\nMaterial - %d"
+
+#, machine
+msgctxt "ebc386bd627b3af6"
+msgid "Cannot_afford_to_Research_Light_Cavalry_Steel_tipped_Weapon"
+msgstr "Zu teuer: Leichte Kavallerie: Waffen mit Stahlspitze!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "e9068c98df7f764a"
+msgid "Cannot_afford_to_Research_Light_Infantry_Armour_Piercing"
+msgstr "Zu teuer: Leichte Infanterie: Panzerbrechende Waffen!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "93a1216d310d5fad"
+msgid "Cannot_afford_to_Research_Light_Infantry_Hardened_Leather_Armour"
+msgstr "Zu teuer: Leichte Infanterie: Gehärtete Lederrüstung!\nNahrung - %d\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "848ed6f443b9604b"
+msgid "Cart"
+msgstr "Karren\nNahrung - %d\nMaterial - %d\nKarren bringen Rohstoffe aus den Dörfern zu den Gutshöfen.\nWeist den Karren einem Dorf zu."
+
+#, machine
+msgctxt "47f5315f3b85079a"
+msgid "Cathedral"
+msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht das Allerheiligste, oder das Skriptorium (mit Observatorium).\nBietet die Forschungen Chirurgie, Kreuzzug und Armbrust.\nErmöglicht den Bischof.\nErmöglicht Taten Gottes."
+
+#, machine
+msgctxt "e2eb75d029046a55"
+msgid "Cathedral"
+msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht das Allerheiligste, oder das Skriptorium (mit Observatorium).\nBietet die Forschungen Chirurgie, Kreuzzug und Armbrust.\nErmöglicht den Bischof.\nErmöglicht Taten Gottes."
+
+#, machine
+msgctxt "2293f3cb120be407"
+msgid "Cathedral_requires_Masonry"
+msgstr "Kathedrale, benötigt: Kloster"
+
+#, machine
+msgctxt "72db39df3f8cbe0a"
+msgid "Celestial_Archer"
+msgstr "Imperialer Bogenschütze\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragende leichte Infanterie.\nPlänkelt von sich aus.\nGut gegen schwere Infanterie und leichte Kavallerie."
+
+#, machine
+msgctxt "c37c81c4a629f8f2"
+msgid "Celestial_Archer_requires_Purity"
+msgstr "Imperialer Bogenschütze, benötigt: Statue des Erzengels"
+
+#, machine
+msgctxt "d153d8a89a393398"
+msgid "Celestial_Gatehouse"
+msgstr "Torhaus (Wallmauer)\nMaterial - %d"
+
+#, machine
+msgctxt "9c7b7519e6a967ca"
+msgid "Celestial_Gunpowder_Upgrade_currently_in_progress"
+msgstr "Schießpulver wird erforscht"
+
+#, machine
+msgctxt "6f21b08beab2bd64"
+msgid "Celestial_Gunpowder_allows_Draggons"
+msgstr "Schießpulver erforschen\nMaterial - %d\nGold - %d\nErmöglicht Dragoner in den Ställen und Musketiere in der Kaserne."
+
+#, machine
+msgctxt "ca8bf897bf2a6c64"
+msgid "Celestial_Knight"
+msgstr "Imperialer Ritter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragende schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "b984f9d455aa4f64"
+msgid "Celestial_Knight_requires_Purity"
+msgstr "Imperialer Ritter, benötigt: Statue des Erzengels"
+
+#, machine
+msgctxt "7422b1c5230b6d68"
+msgid "Celestial_Tower"
+msgstr "Turm (Wallmauer)\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "e5acf7f6f21e6dd9"
+msgid "Celestial_Wall"
+msgstr "Wallmauer\nMaterial - %d"
+
+#, machine
+msgctxt "061e47512704792b"
+msgid "Change_Enemy"
+msgstr "Krieg erklären"
+
+#, machine
+msgctxt "656902584817c757"
+msgid "Change_Neutral"
+msgstr "Bündnis beenden"
+
+#, machine
+msgctxt "763692bf7e80d963"
+msgid "Charm"
+msgstr "Bezaubern\nAktuelles Mana: %d Kosten: %d\nBekehrt männliche Ziele zu Eurer Seite."
+
+#, machine
+msgctxt "3313f7ed0b25f761"
+msgid "Charm_of_Madness"
+msgstr "Zauber des Wahnsinns\nFür feindliche Gebäude. Löst falschen Alarm und verwirrende Signale auf der Minikarte des Gegners aus."
+
+#, machine
+msgctxt "59aca36fffd5771c"
+msgid "Charm_of_Madness_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Zauber des Wahnsinns"
+
+#, machine
+msgctxt "545684a892730d89"
+msgid "Chivalry_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Rittertum"
+
+#, machine
+msgctxt "ae79e3c79dbb8050"
+msgid "Chop_Tree"
+msgstr "Material sammeln"
+
+#, machine
+msgctxt "582b11e0ba4c1a5d"
+msgid "Church"
+msgstr "Kirche\nMaterial - %d\nSchließt den Maibaum aus.\nErmöglicht Priester und Kloster.\nBauern aus der Nähe besuchen das Gebäude und arbeiten danach eine Zeit lang besser.\nBaut die Kirche an den Weg der Bauern."
+
+#, machine
+msgctxt "9930b74fdd347afe"
+msgid "Church_requires_Village"
+msgstr "Kirche, benötigt: Dorf"
+
+#, machine
+msgctxt "bdbbb3167e824215"
+msgid "Clear_Supply_Route"
+msgstr "Nachschublinie aufheben"
+
+#, machine
+msgctxt "5e8250fb85d64c23"
+msgid "Close_Gatehouse"
+msgstr "Schließen"
+
+#, machine
+msgctxt "cc8c7b8655d2743d"
+msgid "Close_Siege_Tower"
+msgstr "Belagerungsturm schließen"
+
+#, machine
+msgctxt "2c8bfb63e53eb84a"
+msgid "Cog"
+msgstr "Kogge\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nTransportschiff."
+
+#, machine
+msgctxt "19e44685183274f9"
+msgid "Command_Farm"
+msgstr "Bauernhof"
+
+#, machine
+msgctxt "f8e15da580a489c6"
+msgid "Command_Shop"
+msgstr "Im Laden handeln"
+
+#, machine
+msgctxt "be046b2ef59d3bd3"
+msgid "Conscript_Local_Peasants"
+msgstr "Bauern der Umgebung zur Miliz einziehen"
+
+#, machine
+msgctxt "dd00217c94580ec3"
+msgid "Conscript_all_Peasants"
+msgstr "Alle Bauern zur Miliz einziehen"
+
+#, machine
+msgctxt "ea0e83ab07c1bf6a"
+msgid "Convert_To_Bayonet"
+msgstr "Bajonett aufpflanzen\nKann nicht schießen, kämpft aber als schwere Infanterie."
+
+#, machine
+msgctxt "e5cebb1157c72850"
+msgid "Convert_To_Gunner"
+msgstr "Bajonett abnehmen\nKämpft wieder als leichte Infanterie mit Schusswaffe."
+
+#, machine
+msgctxt "40f77f469839f683"
+msgid "Convert_To_Militia"
+msgstr "Bauern zur Miliz einziehen"
+
+#, machine
+msgctxt "d9107783803ee185"
+msgid "Convert_to_Peasant"
+msgstr "Wieder zum Bauern machen"
+
+#, machine
+msgctxt "dc59f1fe6643447b"
+msgid "Crop_Rotation_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Fruchtfolge"
+
+#, machine
+msgctxt "c5b0133195b9c751"
+msgid "Crossbow_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Armbrust"
+
+#, machine
+msgctxt "056b254d815865a0"
+msgid "Crusade_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Kreuzzug"
+
+#, machine
+msgctxt "95622faf344fca99"
+msgid "Current_Allied"
+msgstr "Aktueller Status: verbündet"
+
+#, machine
+msgctxt "ca8d3feaf08e70c6"
+msgid "Current_Enemy"
+msgstr "Aktueller Status: verfeindet"
+
+#, machine
+msgctxt "540e625488bcb575"
+msgid "Current_Neutral"
+msgstr "Aktueller Status: neutral"
+
+#, machine
+msgctxt "91e113c740df3ac0"
+msgid "Curse"
+msgstr "Fluch\nAktuelles Mana: %d Kosten: %d\nVerringert den Angriffsschaden des Ziels."
+
+#, machine
+msgctxt "38824ee8fe1f00e1"
+msgid "DEDICATE_SERVER_WINDOW"
+msgstr "Dedizierter Server"
+
+#, machine
+msgctxt "5aca3657acc22777"
+msgid "DEFAULT_PLAYER_PROFILE"
+msgstr "Menschlicher Spieler"
+
+#, machine
+msgctxt "7db520687aee52f6"
+msgid "DEFEATED"
+msgstr "\\cIhr seid besiegt!"
+
+#, machine
+msgctxt "5face8dade419ca4"
+msgid "DEFEAT_THE_BARBARIANS"
+msgstr "Besiegt die Barbaren"
+
+#, machine
 msgctxt "c16e00a7a8b2fde2"
 msgid "DIALOG_BUTTON_BACK"
 msgstr "Zurück"
@@ -113,6 +1893,261 @@ msgstr "Speichern"
 msgctxt "33f85f24c0f5f008"
 msgid "DIALOG_SAVE_TITLE"
 msgstr "Speichern"
+
+#, machine
+msgctxt "94d25134f42791c3"
+msgid "Dark_Portal"
+msgstr "Dunkles Portal erschaffen\nAktuelles Mana: %d Kosten: %d\nMacht aus einem besessenen Bauern ein Portal, durch das Einheiten reisen können."
+
+#, machine
+msgctxt "408390534bd986b8"
+msgid "Decree_of_Purity_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Armee des Einen Gottes"
+
+#, machine
+msgctxt "940ccb4400721d0a"
+msgid "Defuse_Mine"
+msgstr "Entschärfen.\nVersucht, den Sprengsatz zu entschärfen, bevor er hochgeht ..."
+
+#, machine
+msgctxt "0de5c84e57f3ede3"
+msgid "Deliver"
+msgstr "Rohstoffe abliefern"
+
+#, machine
+msgctxt "ab529372209a5385"
+msgid "Demob_all_Militia"
+msgstr "Alle Milizionäre wieder zu Bauern machen"
+
+#, machine
+msgctxt "e15461cf62ccc827"
+msgid "Desert_Farm"
+msgstr "Wüstenhof\nMaterial - %d\nEin Bauer auf einem Bauernhof erzeugt Nahrung\nund liefert sie an ein Dorf oder einen Gutshof."
+
+#, machine
+msgctxt "eda2e8f3dcdfd448"
+msgid "Desert_Farm_requires_Village"
+msgstr "Wüstenhof, benötigt: Dorf"
+
+#, machine
+msgctxt "2a23a9b4813358b1"
+msgid "Detonate"
+msgstr "Sprengen"
+
+#, machine
+msgctxt "247c46c01f5ec0c8"
+msgid "Disband"
+msgstr "Entlassen"
+
+#, machine
+msgctxt "11a1bd14cb6bee4d"
+msgid "Disband_and_Board_Vessel"
+msgstr "Auflösen und an Bord gehen"
+
+#, machine
+msgctxt "7365b3ba48783aef"
+msgid "Dismiss_Troops"
+msgstr "\\cTruppen zu Bauern machen?"
+
+#, machine
+msgctxt "b0e7f411f4143cb7"
+msgid "Dock"
+msgstr "Häfen\nMaterial - %d\nErmöglicht Kogge, Korsar, Karacke (mit Waffenkammer)\nund Galeasse (mit Forschung Bombarde).\nHier werden Schiffe repariert und versorgt."
+
+#, machine
+msgctxt "c945b95e57778fa6"
+msgid "Dock_requires_Village"
+msgstr "Hafen, benötigt: Dorf"
+
+#, machine
+msgctxt "9390827929086347"
+msgid "ECONOMIC_BUTTON_TIP_BUILDING"
+msgstr "Alle Bauern auswählen, die gerade bauen"
+
+#, machine
+msgctxt "86334558dff9653b"
+msgid "ECONOMIC_BUTTON_TIP_FARMING"
+msgstr "Alle Bauern auf den Feldern auswählen"
+
+#, machine
+msgctxt "ca0d0d5e9d853f22"
+msgid "ECONOMIC_BUTTON_TIP_GOLD_PRODUCING"
+msgstr "Alle Bauern auswählen, die Gold bringen (Goldgräber und Ladenbesitzer)"
+
+#, machine
+msgctxt "6595f0e4237f369d"
+msgid "ECONOMIC_BUTTON_TIP_IDLE"
+msgstr "Alle untätigen Bauern auswählen"
+
+#, machine
+msgctxt "97beb0fa36a63c8d"
+msgid "ECONOMIC_BUTTON_TIP_WOOD_CHOPPING"
+msgstr "Alle Bauern auswählen, die Material sammeln (Holzfäller und Steinbrecher)"
+
+#, machine
+msgctxt "e3821ae1162f3015"
+msgid "ECONOMIC_DISPLAY"
+msgstr "Tätigkeiten der Bauern anzeigen"
+
+#, machine
+msgctxt "c92905d14a9421f3"
+msgid "ECONOMIC_IDLE"
+msgstr "Untätig"
+
+#, machine
+msgctxt "b65745af699b9aae"
+msgid "ECONOMIC_SHOPS"
+msgstr "Läden"
+
+#, machine
+msgctxt "bb4b2a77f4cf42e8"
+msgid "EIGHT_PLAYERS_CONTINENT"
+msgstr "Kontinent (8)"
+
+#, machine
+msgctxt "8de539c1c26acaa2"
+msgid "EIGHT_PLAYERS_FIELDS_OF_GOTHNAK"
+msgstr "Felder von Gothnak (8)"
+
+#, machine
+msgctxt "b06204a55a9ae893"
+msgid "EIGHT_PLAYERS_FLYNNS_FJORDS"
+msgstr "Flynns Fjorde (8)"
+
+#, machine
+msgctxt "fc0d062574982dab"
+msgid "Enemy"
+msgstr "Feind"
+
+#, machine
+msgctxt "26b43d2e9f61545c"
+msgid "Enemy_Warlords"
+msgstr "Feindliche Generäle"
+
+#, machine
+msgctxt "292238c3426c12b3"
+msgid "Entangle"
+msgstr "Umschlingen\nAktuelles Mana: %d Kosten: %d\nVerlangsamt feindliche Einheiten im Wirkungsbereich."
+
+#, machine
+msgctxt "40affb3a2ca6afe3"
+msgid "Enter_Dark_Portal"
+msgstr "Dunkles Portal betreten"
+
+#, machine
+msgctxt "36be9f228de1fb66"
+msgid "Espionage_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Spionage"
+
+#, machine
+msgctxt "59a6d73feb0af732"
+msgid "Exorcism"
+msgstr "Dämonen austreiben\nAktuelles Mana: %d Kosten: %d\nSchadet allen dämonischen Einheiten in Reichweite."
+
+#, machine
+msgctxt "d743de0f73235c7f"
+msgid "Explosive_Cart"
+msgstr "Sprengkarren\nNahrung - %d Gold - %d\nNahrungsverbrauch - %d\nZum Feind schicken und dann sprengen. Ha, ha!"
+
+#, machine
+msgctxt "fc91e8f199c6d8e1"
+msgid "Explosive_Cart"
+msgstr "Sprengkarren\nNahrung - %d Gold - %d\nNahrungsverbrauch - %d\nZum Feind schicken und dann sprengen. Ha, ha!"
+
+#, machine
+msgctxt "6f5ed75f0a50d5b3"
+msgid "Explosive_Mine_Upgrade_Not_Performed"
+msgstr "Sprengmine legen\nBenötigt die Forschung Sprengmine in der Waffenkammer."
+
+#, machine
+msgctxt "2088641a59e2d53b"
+msgid "Explosive_Mine_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Sprengmine"
+
+#, machine
+msgctxt "75f79c3463b91218"
+msgid "Explosive_Mine_already_planted"
+msgstr "Sprengmine legen\nJeder Sappeur kann nur eine Mine legen."
+
+#, machine
+msgctxt "f7a25753bd3153a4"
+msgid "Explosive_Supply_Wagon"
+msgstr "Explosiver Vorratswagen\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nZum Feind schicken und dann sprengen. Ha, ha!"
+
+#, machine
+msgctxt "e27ee0ebb7eaa802"
+msgid "Explosive_cart_requires_Observatory"
+msgstr "Sprengkarren, benötigt: Observatorium"
+
+#, machine
+msgctxt "971f21ea089585d3"
+msgid "Extinguish"
+msgstr "Feuer löschen"
+
+#, machine
+msgctxt "7da29662b9c9fa72"
+msgid "Extract_Poison"
+msgstr "Gift ziehen"
+
+#, machine
+msgctxt "39176cbe2f481e49"
+msgid "FIVE_PLAYERS_MARJORIAS_KEEP"
+msgstr "Marjorias Bergfried (5)"
+
+#, machine
+msgctxt "dd62436f7220fa2b"
+msgid "FIVE_PLAYERS_MORDEN_PASS"
+msgstr "Morden-Pass (5)"
+
+#, machine
+msgctxt "e512c67efdf6e980"
+msgid "FOOD_CONSUMPTION"
+msgstr "Nahrungsverbrauch\nDieser Balken zeigt den Nahrungsverbrauch der Einheiten gegenüber der Nahrungsproduktion"
+
+#, machine
+msgctxt "5bdf9a186b2fe758"
+msgid "FORMATION_COLUMN"
+msgstr "Kolonne\nDie beste Formation für schnelles Vorankommen."
+
+#, machine
+msgctxt "7ec1f48faed7bc4c"
+msgid "FORMATION_LINE"
+msgstr "Linie\nEine Formation für alle Zwecke."
+
+#, machine
+msgctxt "da13d44ddce9fe84"
+msgid "FORMATION_ORB"
+msgstr "Kreis\nBester Verteidigungsbonus. Kann sich nicht bewegen."
+
+#, machine
+msgctxt "065faadb2e3dfaec"
+msgid "FORMATION_WEDGE"
+msgstr "Keil\nBester Angriffsbonus. Besonders wirksam mit schwerer Kavallerie."
+
+#, machine
+msgctxt "4df8dc131a57fe18"
+msgid "FOUR_PLAYERS_ADDOS_CROSS"
+msgstr "Addos Kreuz (4)"
+
+#, machine
+msgctxt "fb87eec41e5e67a2"
+msgid "FOUR_PLAYERS_FIELDS_OF_BLOOD"
+msgstr "Blutfelder (4)"
+
+#, machine
+msgctxt "2d8222dbd811bfa0"
+msgid "FOUR_PLAYERS_FOUR_ISLES"
+msgstr "Vier Inseln (4)"
+
+#, machine
+msgctxt "81b01e182935c59e"
+msgid "FOUR_PLAYERS_SNOW_PEAK"
+msgstr "Schneegipfel (4)"
+
+#, machine
+msgctxt "cc0ef32f3edf1c91"
+msgid "FOUR_PLAYERS_SUTHERLANDS_SIEGE"
+msgstr "Sutherlands Belagerung (4)"
 
 #, machine
 msgctxt "7e3a237721b38a5c"
@@ -1485,9 +3520,559 @@ msgid "FRONT_END_TUTORIAL_TITLE"
 msgstr "Tutorials"
 
 #, machine
+msgctxt "ab614521f32bbcf1"
+msgid "Farm"
+msgstr "Bauernhof\nMaterial - %d\nEin Bauer auf einem Bauernhof erzeugt Nahrung\nund liefert sie an ein Dorf oder einen Gutshof.\nJeder Bauernhof ernährt außerdem Einheiten."
+
+#, machine
+msgctxt "ecf69a5e38b9cbb1"
+msgid "Farm_requires_Village"
+msgstr "Bauernhof, benötigt: Dorf"
+
+#, machine
+msgctxt "feb30bb8e89596c3"
+msgid "Festival_of_Beltane_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Beltane-Fest"
+
+#, machine
+msgctxt "8b2857440fb338cf"
+msgid "Festival_of_Beltane_improves_fertility_order_Peasants_to_celebrate"
+msgstr "Beltane-Fest\nNahrung - %d\nMaterial - %d\nErhöht die Kraft des Maibaums."
+
+#, machine
+msgctxt "4c60a58463935295"
+msgid "Festival_of_Samhain_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Samhain-Fest"
+
+#, machine
+msgctxt "2abe68882ff653bb"
+msgid "Festival_of_Samhain_improves_fertility_order_Peasants_to_celebrate"
+msgstr "Samhain-Fest\nNahrung - %d\nMaterial - %d\nErhöht die Kraft des Maibaums noch weiter."
+
+#, machine
+msgctxt "f2ee370300a1dc0b"
+msgid "Find_Bishops_Cathedral"
+msgstr "Findet alle Eure Bischöfe und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "49379f40c270d775"
+msgid "Find_HighPriestess_Temple"
+msgstr "Findet alle Eure Hohepriesterinnen und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "1b736eb8c4dbf70d"
+msgid "Find_Priests_Church"
+msgstr "Findet alle Eure Priester und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "0a5d1d3ca96a6389"
+msgid "Find_Sappers_Armoury"
+msgstr "Findet alle Eure Sappeure und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "f076ed865d08e46c"
+msgid "Find_Scouts_Trading_Post"
+msgstr "Findet alle Eure Späher und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "6ab41ba0bc147983"
+msgid "Find_Spies_Tavern"
+msgstr "Findet alle Eure Spione und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "71cee43c89c1d581"
+msgid "Find_Succubi_Henge"
+msgstr "Findet alle Eure Sukkuben und zeigt sie auf der Minikarte."
+
+#, machine
+msgctxt "8e1e58c07aca35b0"
+msgid "Fire_Arrow"
+msgstr "Brandpfeil"
+
+#, machine
+msgctxt "10aabac3bfeb2095"
+msgid "Fire_Boat"
+msgstr "Brander\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchnell, aber sein Feuerangriff reicht nicht weit.\nGut gegen Karacke und Galeasse.\nAnfällig gegen Korsaren."
+
+#, machine
+msgctxt "60dcd1375640aed5"
+msgid "Fire_Boat_Spawned_at_Dock"
+msgstr "Brander, erscheint hier: Hafen"
+
+#, machine
+msgctxt "5130688a1bd8cccb"
+msgid "Fire_Bombard"
+msgstr "Feuer!!"
+
+#, machine
+msgctxt "9c799be1206e8ca8"
+msgid "Fire_Bullet"
+msgstr "Feuer!"
+
+#, machine
+msgctxt "9b3e9b7909f46458"
+msgid "Fire_Flaming_Arrow"
+msgstr "Brandpfeil schießen"
+
+#, machine
+msgctxt "bd625d7768b90223"
+msgid "Fire_Grapeshot"
+msgstr "Sprenggeschosse schießen"
+
+#, machine
+msgctxt "78911894e076119c"
+msgid "Fire_Javelin"
+msgstr "Speer werfen"
+
+#, machine
+msgctxt "ad8bfdb770453e29"
+msgid "Fire_Naptha"
+msgstr "Naphtha verschießen"
+
+#, machine
+msgctxt "45650734f3442723"
+msgid "Fire_Rocket"
+msgstr "Rakete abfeuern"
+
+#, machine
+msgctxt "9c799be1206e8ca8"
+msgid "Fire_Trebuchet"
+msgstr "Feuer!"
+
+#, machine
+msgctxt "cb55deeaa7e9535a"
+msgid "Fire_at_Will"
+msgstr "Feuer frei"
+
+#, machine
+msgctxt "23baa47eabf6f1c1"
+msgid "Flaming_Arrow_Salvo"
+msgstr "Salve aus Brandpfeilen"
+
+#, machine
+msgctxt "a030ce4731c0f292"
+msgid "Flaming_Arrow_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Brandpfeile"
+
+#, machine
+msgctxt "47835bb7e216928a"
+msgid "Follow"
+msgstr "Der nächsten gewählten Einheit folgen"
+
+#, machine
+msgctxt "baf23d0339617ba9"
+msgid "Food_Sack"
+msgstr "Nahrungssack"
+
+#, machine
+msgctxt "bde33c48aae88f00"
+msgid "Form_Up"
+msgstr "Formieren"
+
+#, machine
+msgctxt "3029bcba28fc0f9b"
+msgid "Fort"
+msgstr "Fort\nMaterial - %d\nGold - %d\nGute Verteidigung.\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "ab0b1353776d1694"
+msgid "Fort_Attack"
+msgstr "Angriff!"
+
+#, machine
+msgctxt "0797fa3179d47b0f"
+msgid "Fort_Wood_Upgrade_currently_in_progress"
+msgstr "Fort wird erforscht"
+
+#, machine
+msgctxt "44e054bd6b19f671"
+msgid "Fort_requires_Guildhall"
+msgstr "Fort, benötigt: Forschung (Gildenhaus)"
+
+#, machine
+msgctxt "f82fb4bd8f910f4d"
+msgid "GAME_DELETE_MANOR"
+msgstr "Wenn Ihr den Gutshof abreißt, ist das Spiel für Euch zu Ende. Fortfahren?"
+
+#, machine
 msgctxt "9fdc2498738a91e1"
 msgid "GAME_SAVED_SUCCESSFULLY"
 msgstr "Spiel gespeichert"
+
+#, machine
+msgctxt "b870fc67f946fcdf"
+msgid "GAME_SPEED_FAST"
+msgstr "Spieltempo – schnell"
+
+#, machine
+msgctxt "3c7880a7b8f1ef42"
+msgid "GAME_SPEED_NORMAL"
+msgstr "Spieltempo – normal"
+
+#, machine
+msgctxt "321903fd10fa84e8"
+msgid "GAME_SPEED_SLOW"
+msgstr "Spieltempo – langsam"
+
+#, machine
+msgctxt "96437193f87de293"
+msgid "GENERIC_JOIN"
+msgstr "\\cIch schließe mich Euch an!"
+
+#, machine
+msgctxt "8457d283e0a515cf"
+msgid "GENERIC_SURRENDER"
+msgstr "\\cIhr seid zu stark – ich ergebe mich!"
+
+#, machine
+msgctxt "a6199cbd2256283d"
+msgid "GOLD_OUTCROPPING"
+msgstr "Goldvorkommen\nLasst Bauern hier nach Gold graben!"
+
+#, machine
+msgctxt "ad1dfbf9f425c189"
+msgid "Galleass_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Galeasse"
+
+#, machine
+msgctxt "a4bb9835bcf9e3b1"
+msgid "Galleass_allows_bombard_boat"
+msgstr "Galeasse erforschen\nMaterial - %d\nGold - %d\nErmöglicht Kriegsschiffe mit Bombarden."
+
+#, machine
+msgctxt "06a712b3a5bb9520"
+msgid "Garrison"
+msgstr "Besetzen"
+
+#, machine
+msgctxt "c926922528072370"
+msgid "Ghost_Army"
+msgstr "Geisterarmee\nErschafft eine Scheinarmee, die Eure Feinde verwirrt.\nKann sich bewegen, verschwindet aber, wenn sie angegriffen wird."
+
+#, machine
+msgctxt "789ba27ae759d429"
+msgid "Ghost_Army_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Geisterarmee"
+
+#, machine
+msgctxt "2c147091d3f42d42"
+msgid "Gibbering_Horde"
+msgstr "Schnatternde Horde\nNahrung - %d\nNahrungsverbrauch - %d\nSchnell, zahlreich und dämonisch."
+
+#, machine
+msgctxt "a65b1458c9bebed4"
+msgid "Gold_Elemental"
+msgstr "Goldelementar beschwören\nSehr mächtig, gut gegen Einheiten und Gebäude, widersteht Beschuss."
+
+#, machine
+msgctxt "c9885948b75b057a"
+msgid "Gold_Elemental_requires_Arcanum"
+msgstr "Goldelementar, benötigt: Erzdruide"
+
+#, machine
+msgctxt "4bf8e9c0123b54c0"
+msgid "Gold_Sack"
+msgstr "Goldsack"
+
+#, machine
+msgctxt "9dda3fb55c9d0d9d"
+msgid "Grapeshot_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Sprenggeschosse"
+
+#, machine
+msgctxt "cc8767fba65fb465"
+msgid "Greek_Fire_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Griechisches Feuer"
+
+#, machine
+msgctxt "dd3768791f09f9b3"
+msgid "Greengrow"
+msgstr "Grünwuchs\nAktuelles Mana: %d Kosten: %d\nVerwandelt eine feindliche Einheit in einen Baum!"
+
+#, machine
+msgctxt "94ade1710a924474"
+msgid "Guard"
+msgstr "Die nächste gewählte Einheit bewachen"
+
+#, machine
+msgctxt "52d3dca93c3e43cd"
+msgid "Guildhall"
+msgstr "Gildenhaus\nMaterial - %d\nErmöglicht Lagerhaus, Windmühle und Schmiede.\nErmöglicht Forschungen für Wirtschaft und Miliz."
+
+#, machine
+msgctxt "4adc72d101337cbf"
+msgid "Guildhall_requires_Farm"
+msgstr "Gildenhaus, benötigt: Dorf"
+
+#, machine
+msgctxt "df13cc28f85ae3fd"
+msgid "Gunner"
+msgstr "Musketier\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLeichte Infanterie, die plänkeln kann.\nHoher Angriffswert."
+
+#, machine
+msgctxt "0df1691cb60febb3"
+msgid "Gunner_Bayonet"
+msgstr "Musketier mit Bajonett\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLeichte Infanterie, die plänkeln kann.\nHoher Angriffswert.\nKann als schwache schwere Infanterie kämpfen."
+
+#, machine
+msgctxt "9488bfb5267763d6"
+msgid "Gunner_Bayonet_requires_Gunpowder"
+msgstr "Musketier, benötigt: Schießpulver oder Universität"
+
+#, machine
+msgctxt "9488bfb5267763d6"
+msgid "Gunner_requires_Gunpowder"
+msgstr "Musketier, benötigt: Schießpulver oder Universität"
+
+#, machine
+msgctxt "dcd1db03f22ed796"
+msgid "Gunpowder_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Bombarde"
+
+#, machine
+msgctxt "2a7ee416e542976e"
+msgid "Gunpowder_allows_Gunners_and_Bombards"
+msgstr "Bombarde (Forschung)\nMaterial - %d\nGold - %d\nBombarde und Galeasse."
+
+#, machine
+msgctxt "f486f1374e7e4fce"
+msgid "HC_MUSTER_POINT"
+msgstr "Sammelpunkt der schweren Kavallerie"
+
+#, machine
+msgctxt "3dff2c70a7d4c067"
+msgid "HI_MUSTER_POINT"
+msgstr "Sammelpunkt der schweren Infanterie"
+
+#, machine
+msgctxt "ca1a826088564455"
+msgid "HI_SCORE_TABLE"
+msgstr "Ergebnisse"
+
+#, machine
+msgctxt "cac4f8f3638f5cbc"
+msgid "Hall_Of_Warriors_requires_Temple"
+msgstr "Halle der Krieger, benötigt: Mondtempel"
+
+#, machine
+msgctxt "319051b8a51c8b0a"
+msgid "Hall_of_Warriors"
+msgstr "Halle der Krieger\nMaterial - %d\nGold - %d\nErmöglicht Jägerin und Kriegerin.\nErmöglicht die Untote Legion, nach Forschungen im Arkanum."
+
+#, machine
+msgctxt "58c1b9d87582c39a"
+msgid "Halt"
+msgstr "Halt"
+
+#, machine
+msgctxt "cdac52fe7ea63459"
+msgid "Heal"
+msgstr "Heilen\nAktuelles Mana: %d Kosten: %d\nStellt verlorene Trefferpunkte wieder her."
+
+#, machine
+msgctxt "ccd61e873d78a00e"
+msgid "Heavy_Cavalry_Horse_Shoe_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Hufeisen"
+
+#, machine
+msgctxt "7aeecd468667b5ba"
+msgid "Heavy_Cavalry_Leather_Barding_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Rossharnisch aus Leder"
+
+#, machine
+msgctxt "2108a8887a3438d0"
+msgid "Heavy_Cavalry_Mail_Barding_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Rossharnisch aus Kettengeflecht"
+
+#, machine
+msgctxt "959cad35675ded87"
+msgid "Heavy_Cavalry_Plate_Barding_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Rossharnisch aus Platten"
+
+#, machine
+msgctxt "c7849ee14c6205ce"
+msgid "Heavy_Cavalry_Stirrup_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Steigbügel"
+
+#, machine
+msgctxt "4f18a21dfcf0a7d9"
+msgid "Heavy_Cavalry_Warhorse_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Kavallerie: Schlachtross"
+
+#, machine
+msgctxt "212f1cad7de832f8"
+msgid "Heavy_Horseman"
+msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "54906920b63996f6"
+msgid "Heavy_Horseman"
+msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "66638deee29082e7"
+msgid "Heavy_Horseman_Upgrade"
+msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nHervorragend gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "89851c70841b099d"
+msgid "Heavy_Horseman_Upgrade"
+msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nHervorragend gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "8b07ef5405ecb28a"
+msgid "Heavy_Horseman_Upgrade_requires_Battle_Gathering"
+msgstr "Kriegsreiter, benötigt: Weidenmann"
+
+#, machine
+msgctxt "cffa517bf6d78872"
+msgid "Heavy_Horseman_Upgrade_requires_Battle_Gathering"
+msgstr "Kriegsreiter, benötigt: Weidenmann"
+
+#, machine
+msgctxt "590cca9c588560be"
+msgid "Heavy_Horseman_requires_Temple"
+msgstr "Schlachtreiter, benötigt: Heiliger Hain"
+
+#, machine
+msgctxt "092201a0ce4e5741"
+msgid "Heavy_Infantry_Bronze_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Damaszener Stahl"
+
+#, machine
+msgctxt "d247d41005cef963"
+msgid "Heavy_Infantry_Chainmail_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Kettenhemd"
+
+#, machine
+msgctxt "8643821eda7296ae"
+msgid "Heavy_Infantry_Pattern_Welded_Blade_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Klinge aus Schweißdamast"
+
+#, machine
+msgctxt "2c58001118363973"
+msgid "Heavy_Infantry_Plate_Armour_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Plattenrüstung"
+
+#, machine
+msgctxt "a3be152c65cf68b0"
+msgid "Heavy_Infantry_Scalemail_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Schuppenpanzer"
+
+#, machine
+msgctxt "0948f9d9a85225be"
+msgid "Heavy_Infantry_Tempered_Steel_Blade_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwere Infanterie: Klinge aus gehärtetem Stahl"
+
+#, machine
+msgctxt "7a001c7b3e9e2e3f"
+msgid "Heavy_Plough_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Schwerer Pflug"
+
+#, machine
+msgctxt "80ec9ff393c95394"
+msgid "Henge"
+msgstr "Steinkreis\nMaterial - %d\nErmöglicht Schnatternde Horde, Sukkubus, Behemoth\nSpinnendämon (mit Weidenmann),\nFomorer (mit Mondtempel) und Todeswurm (mit Arkanum)."
+
+#, machine
+msgctxt "2ffb3686a81e6f28"
+msgid "Henge_requires_Temple"
+msgstr "Steinkreis, benötigt: Hohepriesterin"
+
+#, machine
+msgctxt "a49f1bf3ad3065ac"
+msgid "Heresy_Spell"
+msgstr "Ketzerei verbreiten"
+
+#, machine
+msgctxt "e915b1caaf264613"
+msgid "High_Priestess"
+msgstr "Hohepriesterin\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchwacher Angriff.\nBesitzt magische Kräfte.\nKann den Steinkreis bauen."
+
+#, machine
+msgctxt "0b03ce1610556bef"
+msgid "High_Priestess_can_only_have_one_Portal"
+msgstr "Eine Hohepriesterin kann nur ein Portal haben"
+
+#, machine
+msgctxt "586d6092c0a62b1e"
+msgid "High_Priestess_can_only_have_one_Portal"
+msgstr "Eine Hohepriesterin kann nur ein Portal haben"
+
+#, machine
+msgctxt "f272f01c12e03cdc"
+msgid "Hold_Fire"
+msgstr "Nicht schießen"
+
+#, machine
+msgctxt "009ff6fda23ca363"
+msgid "Hold_Ground"
+msgstr "Stellung halten"
+
+#, machine
+msgctxt "618c0eeadc189eb5"
+msgid "Holy_Chapter"
+msgstr "Heiliges Kapitel\nMaterial - %d\nGold - %d\nErweiterung des Klosters.\nErmöglicht Heilige Krieger."
+
+#, machine
+msgctxt "0588022043a3bcf6"
+msgid "Holy_Chapter_requires_Cathedral"
+msgstr "Heiliges Kapitel, benötigt: Kathedrale"
+
+#, machine
+msgctxt "590b800fbc228f71"
+msgid "Holy_Chapter_requires_Cathedral"
+msgstr "Heiliges Kapitel, benötigt: Kathedrale"
+
+#, machine
+msgctxt "967ae5b4c33f0ee9"
+msgid "Holy_Fire"
+msgstr "Heilige Flamme\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "b27d675d762050d0"
+msgid "Holy_Mission"
+msgstr "Heilige Mission – bringt feindliche Bauern auf Eure Seite.\nBekehrte Bauern ziehen zu Eurem Kloster und greifen dort zu den Waffen (sie werden einfache Soldaten)."
+
+#, machine
+msgctxt "57e87843be06071a"
+msgid "Holy_of_Holies_requires_Cathedral"
+msgstr "Allerheiligstes, benötigt: Kathedrale"
+
+#, machine
+msgctxt "c6af46093e8dc571"
+msgid "Horde_Spewer"
+msgstr "Spinnendämon\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchnelle, tödliche Bestie mit Säureangriff."
+
+#, machine
+msgctxt "981ff2a93a7ae850"
+msgid "Horde_Spewer_requires_Wickerman"
+msgstr "Spinnendämon, benötigt: Weidenmann"
+
+#, machine
+msgctxt "2fc45c7eebd9639a"
+msgid "Horse_Harness_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Pferdegeschirr"
+
+#, machine
+msgctxt "1d318e9d0ccba86b"
+msgid "INGAME_CHAT"
+msgstr "Chat"
+
+#, machine
+msgctxt "0cad80bec30d1e15"
+msgid "INGAME_CHAT_UNAVAILABLE_SINGLE"
+msgstr "Chat: nur im Mehrspielermodus"
+
+#, machine
+msgctxt "1f56d96e259ce7da"
+msgid "INGAME_CONNECTION_TO_THE_SERVER_HAS_BEEN_LOST"
+msgstr "Die Verbindung zum Server ist abgebrochen."
+
+#, machine
+msgctxt "92bf7ed0263eb27e"
+msgid "INGAME_CONNECTION_WAS_TERMINATED_BY_THE_SERVER"
+msgstr "Der Server hat die Verbindung beendet."
 
 #, machine
 msgctxt "facba4fc8d72bc99"
@@ -1495,9 +4080,24 @@ msgid "INGAME_DIPLOMACY"
 msgstr "Diplomatie"
 
 #, machine
+msgctxt "03115b975a968c47"
+msgid "INGAME_DIPLOMACY_UNAVAILABLE_SINGLE"
+msgstr "Diplomatie: nur im Mehrspielermodus"
+
+#, machine
 msgctxt "ede4b431f9e7f028"
 msgid "INGAME_DIPLOMATIC_REPORT"
 msgstr "Weltdiplomatie"
+
+#, machine
+msgctxt "3924340fedcb3fe9"
+msgid "INGAME_DIPLOMATIC_REPORT_UNAVAILABLE_MULTI"
+msgstr "Weltdiplomatie – benötigt eine Taverne"
+
+#, machine
+msgctxt "4acbec6d3b88bef0"
+msgid "INGAME_DIPLOMATIC_REPORT_UNAVAILABLE_SINGLE"
+msgstr "Weltdiplomatie: nur im Mehrspielermodus"
 
 #, machine
 msgctxt "aa329d819ef7a2eb"
@@ -1510,9 +4110,24 @@ msgid "INGAME_MISSION_OBJECTIVES"
 msgstr "Missionsziele"
 
 #, machine
+msgctxt "df8ab81897562c96"
+msgid "INGAME_MISSION_OBJECTIVES_UNAVAILABLE_MULTI"
+msgstr "Ziel im Mehrspielermodus: der letzte Überlebende sein"
+
+#, machine
 msgctxt "fc65917043a1df60"
 msgid "INGAME_MISSION_OBJECTIVES_UNAVAILABLE_SINGLE"
 msgstr "Keine Missionsziele"
+
+#, machine
+msgctxt "8c1c78a91b105290"
+msgid "INGAME_NETWORK_CLIENT"
+msgstr "Netzwerk-Client"
+
+#, machine
+msgctxt "79c448258c44d5ad"
+msgid "INGAME_PRESS_ESCAPE_FOR_MAIN_MENU"
+msgstr "ESC öffnet das Spielmenü"
 
 #, machine
 msgctxt "9d8b8aa2b404c2c8"
@@ -1523,6 +4138,31 @@ msgstr "Einstellungen"
 msgctxt "8449ebd29d50ee69"
 msgid "INGAME_TRIBUTES"
 msgstr "Tribute"
+
+#, machine
+msgctxt "63e3b0dd4cb50cff"
+msgid "INGAME_TRIBUTES_UNAVAILABLE"
+msgstr "Tribute nicht verfügbar"
+
+#, machine
+msgctxt "16e2181ed7f3fd53"
+msgid "INGAME_TRIBUTES_UNAVAILABLE_MULTI"
+msgstr "Tribute – benötigt einen Handelsposten"
+
+#, machine
+msgctxt "f388a805f59ad017"
+msgid "INGAME_TRIBUTES_UNAVAILABLE_SINGLE"
+msgstr "Tribute: nur im Mehrspielermodus"
+
+#, machine
+msgctxt "236118c15eb7a6e1"
+msgid "INTERFACE_HIDE_SCORE_PANEL"
+msgstr "Punktestand ausblenden"
+
+#, machine
+msgctxt "d3121ae6cdc65028"
+msgid "INTERFACE_SHOW_SCORE_PANEL"
+msgstr "Punktestand einblenden"
 
 #, machine
 msgctxt "ae2a3492526f3993"
@@ -1546,6 +4186,11 @@ msgstr "Optionen"
 
 #, machine
 msgctxt "777d93979677c37a"
+msgid "IN_GAME_Restart"
+msgstr "Level neu starten"
+
+#, machine
+msgctxt "777d93979677c37a"
 msgid "IN_GAME_Restart_Level"
 msgstr "Level neu starten"
 
@@ -1565,9 +4210,1019 @@ msgid "IN_GAME_Save_As"
 msgstr "Speichern unter"
 
 #, machine
+msgctxt "ddd6d8102081844e"
+msgid "Imperial_War_Elephant"
+msgstr "Imperialer Kriegselefant\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nWirksam gegen Gebäude und widersteht Pfeilen."
+
+#, machine
+msgctxt "6adcf5eab07c4e9c"
+msgid "Imperial_War_Elephant_requires_Archangel_Statue"
+msgstr "Imperialer Kriegselefant, benötigt: Statue des Erzengels"
+
+#, machine
+msgctxt "07ed87ccb26a4731"
+msgid "Infernal_Engine"
+msgstr "Todeswurm\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragend gegen Gebäude und Einheiten."
+
+#, machine
+msgctxt "1ea18d3d9a1e13c4"
+msgid "Infernal_Engine_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Todeswurm"
+
+#, machine
+msgctxt "7f7f592f36509098"
+msgid "Infernal_Engine_requires_Arcanum"
+msgstr "Todeswurm, benötigt: Forschung (Arkanum)"
+
+#, machine
+msgctxt "2212f222b57138dc"
+msgid "Inflict_Blindness"
+msgstr "Mit Blindheit schlagen\nAktuelles Mana: %d Kosten: %d\nBlendet Ziele im Wirkungsbereich für kurze Zeit."
+
+#, machine
+msgctxt "b8c775a82d89d05b"
+msgid "Inflict_Earthquake"
+msgstr "Erdbeben auslösen\nAktuelles Mana: %d Kosten: %d\nLöst rund um das Zielgebäude ein Erdbeben aus."
+
+#, machine
+msgctxt "ea48f07be1d9a5b4"
+msgid "Inflict_Fimblewinter"
+msgstr "Fimbulwinter bringen\nAktuelles Mana: %d Kosten: %d\nLässt ein feindliches Dorf erfrieren."
+
+#, machine
+msgctxt "f74f0571575d9cda"
+msgid "Inflict_Fimblewinter"
+msgstr "Fimbulwinter bringen\nAktuelles Mana: %d Kosten: %d\nLässt ein feindliches Dorf erfrieren."
+
+#, machine
+msgctxt "0a2e7d0b39c72df9"
+msgid "Inflict_Firestorm"
+msgstr "Zorn des Himmels herabrufen\nAktuelles Mana: %d Kosten: %d\nLässt Feuer vom Himmel auf ein Ziel regnen."
+
+#, machine
+msgctxt "ccfdb8f1a3948999"
+msgid "Inflict_Lightning"
+msgstr "Blitzschlag herabrufen\nAktuelles Mana: %d Kosten: %d\nLässt Blitze vom Himmel in ein Ziel einschlagen."
+
+#, machine
+msgctxt "4a6904eb7a2e354d"
+msgid "Inflict_Plague"
+msgstr "Pest verbreiten\nAktuelles Mana: %d Kosten: %d\nVerbreitet von einem Ziel aus eine Seuche unter Euren Feinden."
+
+#, machine
+msgctxt "0d80207bc82a911a"
+msgid "Inflict_Wormwood"
+msgstr "Wermut herabrufen\nAktuelles Mana: %d Kosten: %d\nLässt einen brennenden Meteor auf ein Ziel stürzen."
+
+#, machine
+msgctxt "0536f162bbeb7ef9"
+msgid "Ingame_Top_Bar_Current_Population"
+msgstr "Aktuelle Bevölkerung"
+
+#, machine
+msgctxt "a50ff0677a9bfc9a"
+msgid "Ingame_Top_Bar_Food"
+msgstr "Gesamtvorrat – Nahrung"
+
+#, machine
+msgctxt "cb1042c0901d48b6"
+msgid "Ingame_Top_Bar_Food_Support"
+msgstr "Ernährbare Bevölkerung"
+
+#, machine
+msgctxt "e4c5ec6e77bef1d8"
+msgid "Ingame_Top_Bar_Gold"
+msgstr "Gesamtvorrat – Gold"
+
+#, machine
+msgctxt "94f1c49249c4eeb4"
+msgid "Ingame_Top_Bar_Materials"
+msgstr "Gesamtvorrat – Material"
+
+#, machine
+msgctxt "c269f281d6d569f5"
+msgid "Ingame_Top_Bar_Population_Limit"
+msgstr "Bevölkerungsgrenze"
+
+#, machine
+msgctxt "8670b280a857972e"
+msgid "Inquisitor"
+msgstr "Inquisitor\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragend gegen Dämonen und Ketzer.\nKann Heiliges Feuer einsetzen.\nKann in Kirche oder Kathedrale beten, um die Taten Gottes zu beschleunigen."
+
+#, machine
+msgctxt "a6d4b4301cb3ab17"
+msgid "Inquisitor_requires_Purity"
+msgstr "Inquisitor, benötigt: Statue des Erzengels"
+
+#, machine
+msgctxt "8483dec6403ff4b5"
+msgid "Insert_Message_Here"
+msgstr "Nicht verfügbar"
+
+#, machine
+msgctxt "91d5dfbbb186fc5f"
+msgid "Javelineer"
+msgstr "Speerwerfer\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLeichte Kavallerie, die plänkeln kann.\nGut gegen schwere Kavallerie und schwere Infanterie."
+
+#, machine
+msgctxt "72901b6b17e619b2"
+msgid "Join_Formation"
+msgstr "In Formation gehen"
+
+#, machine
+msgctxt "dfa7910598aae905"
+msgid "Knight"
+msgstr "Ritter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchwere Kavallerie\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "4d7fbda40a16ea81"
+msgid "Knight_requires_Chivalry_Upgrade_at_Monastery"
+msgstr "Ritter, benötigt: Rittertum (Kloster)"
+
+#, machine
+msgctxt "507f2c6f7187c10a"
+msgid "LABEL_CANNOT_OFFER_TRIBUTES_BECAUSE"
+msgstr "Tribute können nicht angeboten werden:"
+
+#, machine
+msgctxt "27defd495f7da38b"
+msgid "LC_MUSTER_POINT"
+msgstr "Sammelpunkt der leichten Kavallerie"
+
+#, machine
+msgctxt "3b00810811e44ce8"
+msgid "LI_MUSTER_POINT"
+msgstr "Sammelpunkt der leichten Infanterie"
+
+#, machine
+msgctxt "59cc3e5df843a67c"
+msgid "LOADING_PROGRESS_FIFTH_PASS"
+msgstr "Lade Landschaft (5/7) ..."
+
+#, machine
+msgctxt "88e61bcc9ca4c2c1"
+msgid "LOADING_PROGRESS_FIRST_PASS"
+msgstr "Erster Durchlauf (1/7) ..."
+
+#, machine
+msgctxt "8a6d36f612b10b81"
+msgid "LOADING_PROGRESS_FOURTH_PASS"
+msgstr "Lade Texturgruppen (4/7) ..."
+
+#, machine
+msgctxt "9eafce5bd31e5886"
+msgid "LOADING_PROGRESS_SECOND_PASS"
+msgstr "Zweiter Durchlauf (2/7) ..."
+
+#, machine
+msgctxt "0800f031a58b78b7"
+msgid "LOADING_PROGRESS_SEVENTH_PASS"
+msgstr "Belege Landschaft mit Texturen (7/7) ..."
+
+#, machine
+msgctxt "6fd86599fdbf80bc"
+msgid "LOADING_PROGRESS_SIXTH_PASS"
+msgstr "Lade Materialien (6/7) ..."
+
+#, machine
+msgctxt "b4331cbdeb18b6d6"
+msgid "LOADING_PROGRESS_THIRD_PASS"
+msgstr "Lade Animationen (3/7) ..."
+
+#, machine
+msgctxt "da0bdd0cb0123563"
+msgid "LOAD_GAME_ARE_YOU_SURE"
+msgstr "Wenn Ihr dieses Spiel ladet, endet das laufende. Wirklich laden?"
+
+#, machine
+msgctxt "36595644c061073a"
+msgid "Light_Cavalry_Armour_Piercing_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Panzerbrechende Waffen"
+
+#, machine
+msgctxt "434d9d1259f01236"
+msgid "Light_Cavalry_Bronze_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Waffen mit Eisenspitze"
+
+#, machine
+msgctxt "dff2c0f126e47bfd"
+msgid "Light_Cavalry_Mail_Barding_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Rossharnisch aus Kettengeflecht"
+
+#, machine
+msgctxt "51bc05272f08a68c"
+msgid "Light_Cavalry_Plate_Barding_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Rossharnisch aus Platten"
+
+#, machine
+msgctxt "973f2d8fe1d12fa9"
+msgid "Light_Cavalry_Quilted_Hauberk_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Gesteppter Waffenrock"
+
+#, machine
+msgctxt "abece4c10639d515"
+msgid "Light_Cavalry_Steel_tipped_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Kavallerie: Waffen mit Stahlspitze"
+
+#, machine
+msgctxt "5ca258639b4fc6e5"
+msgid "Light_Infantry_Armour_Piercing_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Panzerbrechende Waffen"
+
+#, machine
+msgctxt "b76d4e9d07954a4e"
+msgid "Light_Infantry_Hardened_Leather_Armour_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Gehärtete Lederrüstung"
+
+#, machine
+msgctxt "8f5b8e481ac29b15"
+msgid "Light_Infantry_Iron_tipped_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Waffen mit Eisenspitze"
+
+#, machine
+msgctxt "ea2b8091afd36a43"
+msgid "Light_Infantry_Leather_Armour_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Lederrüstung"
+
+#, machine
+msgctxt "d9bd970c86eebd77"
+msgid "Light_Infantry_Ringmail_Armour_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Ringpanzer"
+
+#, machine
+msgctxt "593c959c6975fd2c"
+msgid "Light_Infantry_Steel_tipped_Weapon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Leichte Infanterie: Waffen mit Stahlspitze"
+
+#, machine
+msgctxt "c30973257f1c2f0e"
+msgid "Limber_Launcher"
+msgstr "Raketenwerfer aufprotzen"
+
+#, machine
+msgctxt "d07baa8515d976fb"
+msgid "Limber_Ribaudequin"
+msgstr "Ribauldequin aufprotzen"
+
+#, machine
+msgctxt "72f2a39c123358d0"
+msgid "Limber_Trebuchet"
+msgstr "Tribok aufprotzen"
+
+#, machine
+msgctxt "b3d4f63fd598fd1c"
+msgid "Logistics_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Nachschubwesen"
+
+#, machine
+msgctxt "a65433e4ef8b50d8"
+msgid "MANOR_DESTROYED"
+msgstr "\\cEuer Gutshof wurde zerstört! Ihr habt verloren!"
+
+#, machine
+msgctxt "02cd6943368dfca4"
+msgid "MANOR_DESTROYED_TEXT"
+msgstr "\\cEuer Gutshof wurde zerstört! Ihr habt verloren!"
+
+#, machine
+msgctxt "883f38d1b51e9669"
+msgid "MANOR_OR_KING_PIECE_DESTROYED_TEXT"
+msgstr "Euer König ist tot, und seine Halle ist zerstört! Ihr habt verloren!"
+
+#, machine
+msgctxt "9acde4710f4cda64"
+msgid "MILITARY_DISPLAY_TOGGLE"
+msgstr "Militärische Einheiten auf der Minikarte anzeigen"
+
+#, machine
+msgctxt "f79e28d1f108da12"
+msgid "MILITARY_WINDOW_HEAVY_CAVALRY"
+msgstr "Schwere Kavallerie"
+
+#, machine
+msgctxt "4a9161ed249ae5a9"
+msgid "MILITARY_WINDOW_HEAVY_INFANTRY"
+msgstr "Schwere Infanterie"
+
+#, machine
+msgctxt "65977be2345186ad"
+msgid "MILITARY_WINDOW_LIGHT_CAVALRY"
+msgstr "Leichte Kavallerie"
+
+#, machine
+msgctxt "cbfd776ba46a8518"
+msgid "MILITARY_WINDOW_LIGHT_INFANTRY"
+msgstr "Leichte Infanterie"
+
+#, machine
+msgctxt "05596046c0326ebd"
+msgid "MILITARY_WINDOW_RECONNAISSANCE"
+msgstr "Aufklärung"
+
+#, machine
+msgctxt "66292424c39b24be"
+msgid "MINE_GOLD"
+msgstr "Grabt am Goldvorkommen nach Gold"
+
+#, machine
+msgctxt "e3a7f7133b458e5a"
+msgid "MINE_STONE"
+msgstr "Brecht am Felsvorkommen Stein"
+
+#, machine
+msgctxt "b67b82120563c611"
+msgid "MISSION_OBJECTIVES_HINTS"
+msgstr "Hinweise"
+
+#, machine
+msgctxt "98b32ef4a0856c08"
+msgid "MISSION_OBJECTIVES_NO_TITLE"
+msgstr "Kein Titel"
+
+#, machine
 msgctxt "c8a7c56c6e818b51"
 msgid "MISSION_OBJECTIVES_OBJECTIVES"
 msgstr "Ziele"
+
+#, machine
+msgctxt "99f110d27e30b289"
+msgid "MISSION_OBJECTIVES_TITLE"
+msgstr "Titel"
+
+#, machine
+msgctxt "55a7a22846b389b7"
+msgid "MSG_DIPLOMATIC_REPORT_ACTIVATED"
+msgstr "Weltdiplomatie eingeschaltet"
+
+#, machine
+msgctxt "145b2f75388a05ee"
+msgid "MSG_DIPLOMATIC_REPORT_DEACTIVATED"
+msgstr "Weltdiplomatie ausgeschaltet"
+
+#, machine
+msgctxt "a66c7f5e0e84b796"
+msgid "MSG_TRIBUTES_ACTIVATED"
+msgstr "Tribute eingeschaltet"
+
+#, machine
+msgctxt "80385c93c1030387"
+msgid "MSG_TRIBUTES_DEACTIVATED"
+msgstr "Tribute ausgeschaltet"
+
+#, machine
+msgctxt "6b398a8fe25f544a"
+msgid "MULTIPLAYER_WIN"
+msgstr "\\cIhr habt Eure Feinde zerschmettert! Der Sieg ist Euer!"
+
+#, machine
+msgctxt "5c2cf5fd6c8c6fc7"
+msgid "Magic_Exhausted"
+msgstr "Magie erschöpft"
+
+#, machine
+msgctxt "007a413a1478230c"
+msgid "Make_Baresark"
+msgstr "Berserkerwut\nAktuelles Mana: %d Kosten: %d\nWirkt auf bis zu drei Ziele (Freund oder Feind).\nErhöht den Angriffswert, senkt die Verteidigung und lässt sie die nächste Einheit angreifen (gleich welcher Seite!)."
+
+#, machine
+msgctxt "1ad59680f98663d0"
+msgid "Make_Baresark"
+msgstr "Berserkerwut\nAktuelles Mana: %d Kosten: %d\nWirkt auf bis zu drei Ziele (Freund oder Feind).\nErhöht den Angriffswert, senkt die Verteidigung und lässt sie die nächste Einheit angreifen (gleich welcher Seite!)."
+
+#, machine
+msgctxt "d181ae93a04c3696"
+msgid "Malleus_Maleficarum"
+msgstr "Hexenjagd erforschen\nGold - %d\nMaterial - %d\nErmöglicht Euren Bischöfen weitere Taten Gottes. Opfert Bauern an diesem Gebäude, um die Forschung zu beschleunigen."
+
+#, machine
+msgctxt "b15db776b7dbff95"
+msgid "Malleus_Maleficarum_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Hexenjagd"
+
+#, machine
+msgctxt "e6ff89c64957a595"
+msgid "Man_at_Arms"
+msgstr "Imperialer Pikenier\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nHervorragende schwere Infanterie.\nGut gegen schwere Kavallerie."
+
+#, machine
+msgctxt "1ff0c294481c11e8"
+msgid "Man_at_Arms_requires_Cathedral"
+msgstr "Imperialer Pikenier, benötigt: Statue des Erzengels"
+
+#, machine
+msgctxt "16c94dc1fee6f037"
+msgid "Mangonel"
+msgstr "Mangonel\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nBelagerungswaffe.\nGut gegen Gebäude."
+
+#, machine
+msgctxt "576ef09d168bb1ac"
+msgid "Mangonel_Boat"
+msgstr "Karacke\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchiff mit einem Mangonel an Deck.\nKann nichts transportieren."
+
+#, machine
+msgctxt "6a6bb98cb4d90925"
+msgid "Mangonel_Boat_requires_Armoury"
+msgstr "Karacke, benötigt: Waffenkammer"
+
+#, machine
+msgctxt "123addd312fc08fd"
+msgid "Manor"
+msgstr "Gutshof\nMaterial - %d\nGold - %d\nBauern und Karren liefern an den Gutshof;\ndort stehen die Rohstoffe zur Verfügung."
+
+#, machine
+msgctxt "8b924f1b8af58624"
+msgid "Manor_Requires_Castle"
+msgstr "Für einen weiteren Gutshof braucht Ihr erst eine Burg."
+
+#, machine
+msgctxt "bb21e5371b9df820"
+msgid "Maypole"
+msgstr "Maibaum\nMaterial - %d\nSchließt die Kirche aus.\nErmöglicht den Heiligen Hain.\nBauern aus der Nähe besuchen das Gebäude und arbeiten danach eine Zeit lang besser.\nBaut den Maibaum an den Weg der Bauern."
+
+#, machine
+msgctxt "254ccf3b952c2bb4"
+msgid "Maypole_requires_Village"
+msgstr "Maibaum, benötigt: Dorf"
+
+#, machine
+msgctxt "61bef992e2c7c87a"
+msgid "Mercenary"
+msgstr "Söldner\nGold - %d\nNahrungsverbrauch - %d\nSchwere Infanterie, die Brände legen kann.\nMuss nicht ernährt werden.\nKostet Gold."
+
+#, machine
+msgctxt "7da3c932bf6a0cba"
+msgid "Merchant"
+msgstr "Händler\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nBringt in einem Laden mehr Gold ein als ein Bauer."
+
+#, machine
+msgctxt "a5f5f497f790db52"
+msgid "Michael_Statue_requires_University"
+msgstr "Statue des Erzengels, benötigt: Kreuzzug (Kathedrale)"
+
+#, machine
+msgctxt "40ab9fd8d7eecc67"
+msgid "Militia"
+msgstr "Miliz\nNahrung - %d\nNahrungsverbrauch - %d"
+
+#, machine
+msgctxt "afe5633829fe8436"
+msgid "Militia_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Miliz"
+
+#, machine
+msgctxt "9b8230639d4c73b0"
+msgid "Mine"
+msgstr "Stein brechen"
+
+#, machine
+msgctxt "053c42cf969bf830"
+msgid "Mine_Gold"
+msgstr "Gold abbauen"
+
+#, machine
+msgctxt "0d9c1a8748d1ca1d"
+msgid "Monastery"
+msgstr "Kloster\nMaterial - %d\nGold - %d\nErmöglicht Mönch und Waffenkammer.\nBietet die Forschungen Rittertum und Schild Gottes.\nErmöglicht Spionen die Heilige Mission."
+
+#, machine
+msgctxt "704a61c9b1be20bf"
+msgid "Monastery"
+msgstr "Kloster\nMaterial - %d\nGold - %d\nErmöglicht Mönch und Waffenkammer.\nBietet die Forschungen Rittertum und Schild Gottes.\nErmöglicht Spionen die Heilige Mission."
+
+#, machine
+msgctxt "60a3c871b169d68a"
+msgid "Monastery_requires_Church"
+msgstr "Kloster, benötigt: Kirche"
+
+#, machine
+msgctxt "2597faa3837733a2"
+msgid "Monastic_Knight"
+msgstr "Heiliger Krieger\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHervorragende schwere Kavallerie.\nKann andere Einheiten heilen."
+
+#, machine
+msgctxt "6bb60b3ed014fbfa"
+msgid "Monastic_Knight_requires_Holy_Chapter"
+msgstr "Heiliger Krieger, benötigt: Kreuzzug und Heiliges Kapitel"
+
+#, machine
+msgctxt "3e9df63ba62359d6"
+msgid "Monk"
+msgstr "Mönch\nNahrung - %d\nHeilt schnell.\nKann nicht ausgewählt werden.\nSchickt Einheiten zum Kloster, dort heilt sie der Mönch von selbst."
+
+#, machine
+msgctxt "0b568e666507d6c4"
+msgid "Mounted_Archer"
+msgstr "Berittener Bogenschütze\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLeichte Kavallerie, die plänkeln kann.\nGut gegen schwere Kavallerie und schwere Infanterie."
+
+#, machine
+msgctxt "b9df3e08d131ad52"
+msgid "Mounted_Archer_requires_Temple"
+msgstr "Berittener Bogenschütze, benötigt: Heiliger Hain"
+
+#, machine
+msgctxt "a22f6f0bff4fefd9"
+msgid "Mounted_Hand_Gunner"
+msgstr "Dragoner\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLeichte Kavallerie, die plänkeln kann.\nGut gegen schwere Kavallerie und schwere Infanterie.\nHoher Angriffsschaden."
+
+#, machine
+msgctxt "1bf6edef8f55ac63"
+msgid "Mounted_Hand_Gunner_requires_Sciptorium"
+msgstr "Dragoner, benötigt: Schießpulver (Skriptorium)"
+
+#, machine
+msgctxt "7cb08d233c206716"
+msgid "Mounted_Saracen_Archer"
+msgstr "Berittener Bogenschütze der Saljukis\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d"
+
+#, machine
+msgctxt "8b63675b3225d04a"
+msgid "Mounted_Spearman"
+msgstr "Knappe\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nNormale schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+
+#, machine
+msgctxt "379c18aec5654894"
+msgid "Move"
+msgstr "Bewegen"
+
+#, machine
+msgctxt "826ea341855564af"
+msgid "NETWORK_CONNECTING"
+msgstr "Verbinde mit dem Server"
+
+#, machine
+msgctxt "703d82772dd54cd2"
+msgid "NETWORK_CONNECT_TO_IP"
+msgstr "IP-Adresse eingeben"
+
+#, machine
+msgctxt "f69e3c8c913e4321"
+msgid "NETWORK_COULDNOTCONNECT"
+msgstr "Keine Verbindung zum Server."
+
+#, machine
+msgctxt "b2c6169aa12ac604"
+msgid "NETWORK_KICKED_FROM_SERVER"
+msgstr "Ihr wurdet vom Server entfernt!"
+
+#, machine
+msgctxt "0014899bc8e0ae45"
+msgid "NETWORK_LOOKINGFORSERVERS"
+msgstr "Suche Server"
+
+#, machine
+msgctxt "cfa6a24b4f2e6f7b"
+msgid "NETWORK_SERVERISFULL"
+msgstr "Der Server ist voll."
+
+#, machine
+msgctxt "4cff2a3c57796a78"
+msgid "NETWORK_SERVERISLOCKED"
+msgstr "Der Server ist gesperrt."
+
+#, machine
+msgctxt "c592307ea80f16b9"
+msgid "NETWORK_UNKNOWN"
+msgstr "Unbekannt"
+
+#, machine
+msgctxt "58680580757aa81f"
+msgid "NETWORK_VERSIONMISMATCH"
+msgstr "Die Version des Servers passt nicht."
+
+#, machine
+msgctxt "afe8ede7585db522"
+msgid "NETWORK_WAITING_FOR_AT_LEAST_ONE_PLAYER"
+msgstr "Auf einem dedizierten Server muss mindestens ein Spieler verbunden sein"
+
+#, machine
+msgctxt "5c87cae3a8577ace"
+msgid "NEXT_LEVEL"
+msgstr "Nächstes Level"
+
+#, machine
+msgctxt "1f10da14dff14a57"
+msgid "Necromancy"
+msgstr "Höhle des Nekromanten\nMaterial - %d\nGold - %d\nBietet die Forschungen Nekromantie und Untote Legion.\nZombies und Untote Legion."
+
+#, machine
+msgctxt "3972bce8fb66111b"
+msgid "Necromancy_requires_Arcanum"
+msgstr "Höhle des Nekromanten, benötigt: Arkanum"
+
+#, machine
+msgctxt "c3e93c5b2fd1e0d8"
+msgid "Neutral"
+msgstr "Neutral"
+
+#, machine
+msgctxt "ef25fd96fc998686"
+msgid "New_Building"
+msgstr "Unbekanntes Gebäude\nIhr müsst die Technik für dieses Bauwerk finden oder erforschen."
+
+#, machine
+msgctxt "eececc02e12b80ab"
+msgid "New_Character"
+msgstr "Unbekannte Einheit\nIhr müsst die Technik für diese Einheit finden oder erforschen."
+
+#, machine
+msgctxt "9a162bcce3eefec4"
+msgid "Not_Enough_Arrows_for_Fire_Arrow"
+msgstr "Zu wenig Pfeile für Brandpfeile"
+
+#, machine
+msgctxt "b0728bee40746e44"
+msgid "Not_Enough_Charge_For_Baresark"
+msgstr "Zu wenig Mana: Berserkerwut\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "7cbcef3eac370915"
+msgid "Not_Enough_Charge_For_Barkskin"
+msgstr "Zu wenig Mana: Rindenhaut\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "5e80ddf9d1269037"
+msgid "Not_Enough_Charge_For_Bless"
+msgstr "Zu wenig Mana: Segen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "dab14dac9ef3127b"
+msgid "Not_Enough_Charge_For_Charm"
+msgstr "Zu wenig Mana: Bezaubern\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "2cbe3d11c4212b13"
+msgid "Not_Enough_Charge_For_Charm_of_Madness"
+msgstr "Zu wenig Mana: Zauber des Wahnsinns\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "530e890d9290fcfa"
+msgid "Not_Enough_Charge_For_Curse"
+msgstr "Zu wenig Mana: Fluch\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "d674a26c1576552d"
+msgid "Not_Enough_Charge_For_Dark_Portal"
+msgstr "Zu wenig Mana: Dunkles Portal\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "1c28b799b41ddd92"
+msgid "Not_Enough_Charge_For_Entangle"
+msgstr "Zu wenig Mana: Umschlingen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "1a6ca67ebd56e3c8"
+msgid "Not_Enough_Charge_For_Exorcism"
+msgstr "Zu wenig Mana: Exorzismus\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "e4b1e7b9fdb982d6"
+msgid "Not_Enough_Charge_For_Ghost_Army"
+msgstr "Zu wenig Mana: Geisterarmee\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "359a0da62a49e958"
+msgid "Not_Enough_Charge_For_Greengrow"
+msgstr "Zu wenig Mana: Grünwuchs\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "2ccbd4fa93e89147"
+msgid "Not_Enough_Charge_For_Holy_Fire"
+msgstr "Zu wenig Mana: Heilige Flamme\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "a01293af8b76da3c"
+msgid "Not_Enough_Charge_For_Monastic_Knight_Heal"
+msgstr "Zu wenig Mana: Heilen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "891423d1cb8d5fe8"
+msgid "Not_Enough_Charge_For_Possess"
+msgstr "Zu wenig Mana: Besessenheit\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "9f855745ea7bb31f"
+msgid "Not_Enough_Charge_For_Summon_Horde"
+msgstr "Zu wenig Mana: Schnatternde Horde\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "e61ea648bcd7c453"
+msgid "Not_Enough_Charge_To_Poison_Bile"
+msgstr "Zu wenig Mana: Gift verspritzen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "87183a5ba8ac8470"
+msgid "Not_Enough_Charge_To_Spit_Projectile"
+msgstr "Zu wenig Mana: Gallenstein spucken\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "167914447710b2f3"
+msgid "Not_Enough_Charge_To_Squirt_Ichor"
+msgstr "Zu wenig Mana: Schleim verspritzen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "0a81e7f9c5d2daa7"
+msgid "Not_Enough_Piety"
+msgstr "Zu wenig Frömmigkeit"
+
+#, machine
+msgctxt "6519eab09f0c4dee"
+msgid "Not_Enough_Piety_Blindness"
+msgstr "Zu wenig Frömmigkeit: Blindheit: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "9b6d800dd858513f"
+msgid "Not_Enough_Piety_Earthquake"
+msgstr "Zu wenig Frömmigkeit: Erdbeben: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "36e60ed7675269d0"
+msgid "Not_Enough_Piety_Fimbulwinter"
+msgstr "Zu wenig Frömmigkeit: Fimbulwinter: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "3ff890505873bf82"
+msgid "Not_Enough_Piety_Firestorm"
+msgstr "Zu wenig Frömmigkeit: Zorn des Himmels: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "dcf8351d7480a125"
+msgid "Not_Enough_Piety_For_Banish"
+msgstr "Zu wenig Mana: Verbannen\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "b816e58f75a81824"
+msgid "Not_Enough_Piety_Lightning"
+msgstr "Zu wenig Frömmigkeit: Blitzschlag: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "076b83068d51ff4e"
+msgid "Not_Enough_Piety_Plague"
+msgstr "Zu wenig Frömmigkeit: Pest: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "cf712d418bae8478"
+msgid "Not_Enough_Piety_Vision"
+msgstr "Zu wenig Frömmigkeit: Visionen: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "5038bb3bd280c870"
+msgid "Not_Enough_Piety_Wormwood"
+msgstr "Zu wenig Frömmigkeit: Wermut: %d/%d\nLasst Priester, Bischöfe oder Inquisitoren in der Kathedrale beten, damit die Frömmigkeit schneller wächst."
+
+#, machine
+msgctxt "716b66ff05dd96d7"
+msgid "Not_Enough_Venom"
+msgstr "Zu wenig Gift"
+
+#, machine
+msgctxt "accf1cb97a81522f"
+msgid "OPPONENT_DEFEATED"
+msgstr "\\cEin Gegner wurde besiegt!"
+
+#, machine
+msgctxt "b460887802fb242a"
+msgid "Observatory"
+msgstr "Observatorium\nMaterial - %d\nGold - %d\nSchließt Statue des Erzengels und Weidenmann aus.\nErmöglicht Bank, Universität oder Arkanum (mit Mondtempel) oder Skriptorium (mit Kathedrale).\nBietet die Forschungen Belagerungsturm und Tribok."
+
+#, machine
+msgctxt "85ef3dc74b7deea3"
+msgid "Observatory_Charge_Bar_Not_Full"
+msgstr "Zu wenig Energie für den Blick durchs Fernrohr."
+
+#, machine
+msgctxt "bbd7dd2d26a35615"
+msgid "Observatory_requires_Windmill"
+msgstr "Observatorium, benötigt: Windmühle"
+
+#, machine
+msgctxt "2466a917742dca9a"
+msgid "Offer_Allied"
+msgstr "Bündnis anbieten"
+
+#, machine
+msgctxt "3a3af960e2be80df"
+msgid "Offer_Neutral"
+msgstr "Frieden anbieten"
+
+#, machine
+msgctxt "a644654fcb03291b"
+msgid "Only_One_Arch_Druid_Allowed"
+msgstr "Es ist nur ein Erzdruide erlaubt."
+
+#, machine
+msgctxt "1f7698c061c208c9"
+msgid "Open_Gatehouse"
+msgstr "Öffnen"
+
+#, machine
+msgctxt "a7443e3a68a2e123"
+msgid "Order_Extra_Wood"
+msgstr "Zusätzliches Material bestellen"
+
+#, machine
+msgctxt "41aa8e378228f34a"
+msgid "Order_assigned_to_spawned_unit"
+msgstr "Befehl an die neue Einheit gegeben"
+
+#, machine
+msgctxt "1fc6a3fe11a830ee"
+msgid "PEASANT_DISPLAY_TOGGLE"
+msgstr "Zivile Einheiten auf der Minikarte anzeigen"
+
+#, machine
+msgctxt "c25f2054f8256694"
+msgid "PEASANT_SANCTUARY"
+msgstr "Zuflucht\nAlle Eure Bauern gehen in das nächste Gebäude, das sie besetzen können.\nKlickt noch einmal auf Zuflucht, dann kommen sie heraus und arbeiten weiter."
+
+#, machine
+msgctxt "5c743c6e4cba80f5"
+msgid "PREPARE_FOR_BATTLE"
+msgstr "\\cMacht Euch bereit zur Schlacht!"
+
+#, machine
+msgctxt "5d0bcd0c3aab02b3"
+msgid "Pagan_Archer"
+msgstr "Jägerin der Morgenröte\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLeichte Infanterie mit Bogen.\nPlänkelt von sich aus.\nGut gegen schwere Infanterie und leichte Kavallerie."
+
+#, machine
+msgctxt "00f62e47f033c55f"
+msgid "Pagan_Archer_Upgrade"
+msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle leichte Infanterie mit Bogen."
+
+#, machine
+msgctxt "c981eb2a21d3e1c4"
+msgid "Pagan_Archer_Upgrade"
+msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle leichte Infanterie mit Bogen."
+
+#, machine
+msgctxt "3ea41e456c5806cf"
+msgid "Pagan_Archer_requires_Battle_Gathering"
+msgstr "Jägerin der Sonne, benötigt: Weidenmann"
+
+#, machine
+msgctxt "f8ee019fc7909036"
+msgid "Pagan_Archer_requires_Battle_Gathering"
+msgstr "Jägerin der Sonne, benötigt: Weidenmann"
+
+#, machine
+msgctxt "e5e2e0b33b8ba178"
+msgid "Pagan_Bowoman"
+msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle, schießende leichte Kavallerie."
+
+#, machine
+msgctxt "faa8add2ba2e9ad6"
+msgid "Pagan_Bowoman"
+msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle, schießende leichte Kavallerie."
+
+#, machine
+msgctxt "664a5723a31b71b0"
+msgid "Pagan_Pikeman"
+msgstr "Krieger der Sonne\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLangsame, aber hervorragende schwere Infanterie."
+
+#, machine
+msgctxt "12e3f10236cc3f29"
+msgid "Pagan_Pikeman_requires_Battle_Gathering"
+msgstr "Krieger der Sonne, benötigt: Weidenmann"
+
+#, machine
+msgctxt "f3260e9b68abd388"
+msgid "Pagan_Pikeman_requires_Battle_Gathering"
+msgstr "Krieger der Sonne, benötigt: Weidenmann"
+
+#, machine
+msgctxt "88f046fa359a37c4"
+msgid "Pagan_Spearwoman"
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLangsame, aber gute schwere Infanterie."
+
+#, machine
+msgctxt "d22f78db22b22a40"
+msgid "Pagan_Spearwoman"
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLangsame, aber gute schwere Infanterie."
+
+#, machine
+msgctxt "472ae645824e8f16"
+msgid "Pagan_mounted_bowoman_requires_temple_of_moon"
+msgstr "Berittene Jägerin, benötigt: Heiliger Hain"
+
+#, machine
+msgctxt "1973832ac0a1ea7b"
+msgid "Palings"
+msgstr "Pfahlzaun\nMaterial - %d\nEinheiten können den Pfahlzaun nicht überqueren"
+
+#, machine
+msgctxt "638ba9306dfaa45c"
+msgid "Papacy"
+msgstr "Allerheiligstes\nMaterial - %d\nGold - %d\nBietet die Forschung Armee des Einen Gottes;\nsie ermöglicht Taten Gottes und imperiale Soldaten."
+
+#, machine
+msgctxt "1ac0eee331af5859"
+msgid "Peasant"
+msgstr "Bauer\nNahrung - %d\nKann Felder bestellen, Holz fällen, im Laden Gold erwirtschaften, reparieren, Brände löschen und Gebäude errichten."
+
+#, machine
+msgctxt "521401fb3d6c0afd"
+msgid "Peasant_Farmer"
+msgstr "Bauer (Feldarbeit)\nNahrung - %d\nMaterial - %d\nDieser Bauer baut von selbst in der Nähe einen Bauernhof und arbeitet dann dort.\nSonst wie ein gewöhnlicher Bauer."
+
+#, machine
+msgctxt "6efba9cdfbe4bb49"
+msgid "Pick_Up_Passenger"
+msgstr "Die nächste gewählte Einheit einschiffen"
+
+#, machine
+msgctxt "de55b460ded65d9b"
+msgid "Pick_Up_Sack"
+msgstr "Rohstoffsack aufheben"
+
+#, machine
+msgctxt "c27d98b9fa4364c3"
+msgid "Pikeman"
+msgstr "Waffenknecht\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchwere Infanterie\nGut gegen schwere Kavallerie."
+
+#, machine
+msgctxt "5678cf34e38fdf0b"
+msgid "Pikeman_requires_Monastery"
+msgstr "Waffenknecht, benötigt: Rittertum"
+
+#, machine
+msgctxt "2faa5783b2c303b3"
+msgid "Plant_Mine"
+msgstr "Sprengmine legen"
+
+#, machine
+msgctxt "2e6be0d2fcf57470"
+msgid "Poison_Bile"
+msgstr "Giftgalle verspritzen\nAktuelles Mana: %d Kosten: %d\nKann das Ziel vergiften."
+
+#, machine
+msgctxt "f0ed17dc047791de"
+msgid "Poison_the_Well"
+msgstr "Den Brunnen vergiften"
+
+#, machine
+msgctxt "b0c5cf7042cf43e4"
+msgid "Possess"
+msgstr "Besessenheit\nAktuelles Mana: %d Kosten: %d\nErgreift Besitz von einem feindlichen Bauern.\nKann ein Portal erschaffen oder Ketzerei verbreiten."
+
+#, machine
+msgctxt "aff9861a36a1ec31"
+msgid "Pray"
+msgstr "Beten"
+
+#, machine
+msgctxt "13f74236bdef9d6c"
+msgid "Priest"
+msgstr "Priester\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nKann Einheiten segnen.\nKann in Kirche oder Kathedrale beten, um die Taten Gottes zu beschleunigen."
+
+#, machine
+msgctxt "16c0216cc4b18499"
+msgid "Prison"
+msgstr "Gefängnis - Material - %d"
+
+#, machine
+msgctxt "0d2dfaa3bb2ed342"
+msgid "Prison_requires_Monastery"
+msgstr "Gefängnis, benötigt: Kloster"
+
+#, machine
+msgctxt "7118cbe7800dd573"
+msgid "Provincial_Description"
+msgstr "Beschreibung der Provinz"
+
+#, machine
+msgctxt "fd13ff8546160939"
+msgid "RESOURCES_DISPLAY_TOGGLE"
+msgstr "Rohstoffe auf der Minikarte anzeigen"
+
+#, machine
+msgctxt "7b34ae75f63f7319"
+msgid "RESOURCE_BATTLE_MODE_FOOD"
+msgstr "Schlachtnahrung"
+
+#, machine
+msgctxt "07a00d850d958329"
+msgid "RESOURCE_FOOD"
+msgstr "Nahrung"
+
+#, machine
+msgctxt "c416c97e0d3218b3"
+msgid "RESOURCE_GOLD"
+msgstr "Gold"
+
+#, machine
+msgctxt "c269f281d6d569f5"
+msgid "RESOURCE_POPULATION"
+msgstr "Bevölkerungsgrenze"
+
+#, machine
+msgctxt "575fa4025db8869e"
+msgid "RESOURCE_VICTORY_TIME"
+msgstr "Siegzeit"
+
+#, machine
+msgctxt "5096bdb5f882fb29"
+msgid "RESOURCE_WOOD"
+msgstr "Material"
 
 #, machine
 msgctxt "e4edfb65f8f5622f"
@@ -1575,9 +5230,1114 @@ msgid "RESTART_LEVEL_ARE_YOU_SURE"
 msgstr "Dieses Level wirklich neu starten?"
 
 #, machine
+msgctxt "4df7f2d55e240f30"
+msgid "Reconnaissance_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Gemeinsame Sicht"
+
+#, machine
+msgctxt "a8a3bc9dc491ed93"
+msgid "Reconnoitre"
+msgstr "Erkunden\nSelbstständig erkunden"
+
+#, machine
 msgctxt "ea4f08110bb8f15d"
 msgid "Remove"
 msgstr "Entfernen"
+
+#, machine
+msgctxt "20bada21bc8cb334"
+msgid "Repair"
+msgstr "Reparieren"
+
+#, machine
+msgctxt "c1d635a0be9804c8"
+msgid "Repair_Wall"
+msgstr "Mauer reparieren"
+
+#, machine
+msgctxt "209da1a457d5322c"
+msgid "Research_Advanced_Sawmill"
+msgstr "Verbessertes Sägewerk erforschen\nMaterial - %d\nGold - %d\nVerbessert den Materialbonus Eures Sägewerks."
+
+#, machine
+msgctxt "df9a72b8f2628278"
+msgid "Research_Advanced_Windmill"
+msgstr "Verbesserte Windmühle erforschen\nMaterial - %d\nGold - %d\nVerbessert den Nahrungsbonus Eurer Windmühle."
+
+#, machine
+msgctxt "6ce2ddebbccd23b7"
+msgid "Research_Banking"
+msgstr "Bankwesen erforschen\nMaterial - %d\nGold - %d\nErmöglicht die Bank; sie erhöht die Goldproduktion."
+
+#, machine
+msgctxt "38910de8b669c195"
+msgid "Research_Charm_of_Madness"
+msgstr "Zauber des Wahnsinns erforschen\nMaterial - %d\nGold - %d\nErmöglicht den Zauber des Wahnsinns im Mondtempel.\nDer Zauber verwirrt Eure Feinde."
+
+#, machine
+msgctxt "1c934b6b32549b76"
+msgid "Research_Chivalry"
+msgstr "Rittertum erforschen\nMaterial - %d\nGold - %d\nErmöglicht Ritter in den Ställen."
+
+#, machine
+msgctxt "66e3e5c8fa5eb509"
+msgid "Research_Chivalry"
+msgstr "Rittertum erforschen\nMaterial - %d\nGold - %d\nErmöglicht Ritter in den Ställen."
+
+#, machine
+msgctxt "a2bb6b3db879c4d2"
+msgid "Research_Crop_Rotation"
+msgstr "Fruchtfolge erforschen\nMaterial - %d\nGold - %d\nEure Bauernhöfe ernähren die meisten Einheiten."
+
+#, machine
+msgctxt "e439b84b3afca42c"
+msgid "Research_Crossbow"
+msgstr "Armbrust erforschen\nMaterial - %d\nGold - %d\nAlle Einheiten in Gebäuden können herausschießen, auch Bauern."
+
+#, machine
+msgctxt "1442512dfc5eb615"
+msgid "Research_Crusade_allows_the_Holy_Chapter"
+msgstr "Kreuzzug erforschen\nNahrung - %d\nGold - %d\nErmöglicht das Heilige Kapitel.\nErmöglicht die Taten Gottes Blindheit und Pest sowie die Hexenjagd im Skriptorium."
+
+#, machine
+msgctxt "82ec30ae8db9b9eb"
+msgid "Research_Espionage"
+msgstr "Spionage erforschen\nGold - %d\nWachtürme, Forts und Heilige Festungen entdecken feindliche Spione."
+
+#, machine
+msgctxt "289c409bd3819f26"
+msgid "Research_Explosive_Mine"
+msgstr "Sprengmine erforschen\nGold - %d\nEure Sappeure können Sprengminen legen."
+
+#, machine
+msgctxt "ebdc7ed474195764"
+msgid "Research_Flaming_Arrow"
+msgstr "Brandpfeile erforschen\nNahrung - %d\nMaterial - %d\nErmöglicht Brandpfeile. Gut gegen Gebäude und Schiffe."
+
+#, machine
+msgctxt "0ef347e7d2bf50a8"
+msgid "Research_Fort_Wood"
+msgstr "Fort erforschen\nMaterial %d\nErmöglicht Forts und den Ausbau von Wachtürmen zu Forts."
+
+#, machine
+msgctxt "d8e10cb7842912e3"
+msgid "Research_Ghost_Army"
+msgstr "Geisterarmee erforschen\nMaterial - %d\nGold - %d\nHohepriesterinnen können Scheinarmeen erschaffen, die Eure Feinde verwirren!"
+
+#, machine
+msgctxt "e023bf1860ce93ce"
+msgid "Research_Grapeshot"
+msgstr "Sprenggeschosse erforschen\nMaterial - %d\nGold - %d\nGibt dem Tribok Sprenggeschosse."
+
+#, machine
+msgctxt "eb6949f13e13b58b"
+msgid "Research_Greek_Fire"
+msgstr "Griechisches Feuer erforschen\nMaterial - %d\nGold - %d\nDer Tribok kann Feuerkugeln schleudern."
+
+#, machine
+msgctxt "e26ddd9649c6691b"
+msgid "Research_Heavy_Cavalry_Leather_Barding"
+msgstr "Schwere Kavallerie: Rossharnisch aus Leder erforschen\nNahrung - %d\nMaterial - %d\nVerbessert die Rüstung der schweren Kavallerie."
+
+#, machine
+msgctxt "15698065f0fc4d11"
+msgid "Research_Heavy_Cavalry_Mail_Barding"
+msgstr "Schwere Kavallerie: Rossharnisch aus Kettengeflecht erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert die Rüstung der schweren Kavallerie weiter."
+
+#, machine
+msgctxt "df05c4086ecf6a28"
+msgid "Research_Heavy_Cavalry_Plate_Barding"
+msgstr "Schwere Kavallerie: Rossharnisch aus Platten erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nBeste Rüstung der schweren Kavallerie."
+
+#, machine
+msgctxt "c430e7f7b5f2c8ce"
+msgid "Research_Heavy_Cavalry_Stirrup"
+msgstr "Schwere Kavallerie: Steigbügel erforschen\nMaterial - %d\nNahrung - %d\nVerbessert den Angriffsschaden der schweren Kavallerie weiter."
+
+#, machine
+msgctxt "471344013337d993"
+msgid "Research_Heavy_Cavalry_Warhorse"
+msgstr "Schwere Kavallerie: Schlachtross erforschen\nGold - %d\nNahrung - %d\nHöchster Angriffsschaden der schweren Kavallerie."
+
+#, machine
+msgctxt "91ed59a6e9a14909"
+msgid "Research_Heavy_Infantry_Chainmail"
+msgstr "Schwere Infanterie: Kettenhemd erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert die Rüstung der schweren Infanterie weiter."
+
+#, machine
+msgctxt "1408bd6d7c12fa78"
+msgid "Research_Heavy_Infantry_Damascene_Steel"
+msgstr "Schwere Infanterie: Damaszener Stahl erforschen\nNahrung - %d\nMaterial - %d\nVerbessert den Angriffsschaden der schweren Infanterie."
+
+#, machine
+msgctxt "7e05c8058f262566"
+msgid "Research_Heavy_Infantry_Pattern_Welded_Steel"
+msgstr "Schwere Infanterie: Schweißdamast erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert den Angriffsschaden der schweren Infanterie weiter."
+
+#, machine
+msgctxt "d56704d16daed4c7"
+msgid "Research_Heavy_Infantry_Plate_Armour"
+msgstr "Schwere Infanterie: Plattenrüstung erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nBeste Rüstung der schweren Infanterie."
+
+#, machine
+msgctxt "4f57192d6ee232fa"
+msgid "Research_Heavy_Infantry_Scalemail"
+msgstr "Schwere Infanterie: Schuppenpanzer erforschen\nNahrung - %d\nMaterial - %d\nVerbessert die Rüstung der schweren Infanterie."
+
+#, machine
+msgctxt "6d15f3b0efe7376d"
+msgid "Research_Heavy_Infantry_Tempered_Steel"
+msgstr "Schwere Infanterie: Gehärteter Stahl erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nHöchster Angriffsschaden der schweren Infanterie."
+
+#, machine
+msgctxt "01960d467d494b1c"
+msgid "Research_Heavy_Plough"
+msgstr "Schwerer Pflug erforschen\nNahrung - %d\nMaterial - %d\nEure Bauernhöfe ernähren mehr Einheiten."
+
+#, machine
+msgctxt "e71ca315348c05de"
+msgid "Research_Holy_Chapter_Upgrade_Requires_Crusade"
+msgstr "Heiliges Kapitel, benötigt: Kreuzzug (Kathedrale)"
+
+#, machine
+msgctxt "78e59eef9e832e34"
+msgid "Research_Horse_Harness"
+msgstr "Pferdegeschirr erforschen\nNahrung - %d\nMaterial - %d\nEure Bauernhöfe ernähren noch mehr Einheiten!"
+
+#, machine
+msgctxt "d4f44a6338eb8d34"
+msgid "Research_Horse_Shoe"
+msgstr "Schwere Kavallerie: Hufeisen erforschen\nNahrung - %d\nMaterial - %d\nVerbessert den Angriffsschaden der schweren Kavallerie."
+
+#, machine
+msgctxt "24571100ec8dadee"
+msgid "Research_Infernal_Engine"
+msgstr "Todeswurm erforschen\nNahrung - %d\nGold - %d\nErmöglicht den Todeswurm."
+
+#, machine
+msgctxt "b9ac2da2030b7311"
+msgid "Research_Light_Cavalry_Iron_tipped_Weapon"
+msgstr "Leichte Kavallerie: Waffen mit Eisenspitze erforschen\nNahrung - %d\nMaterial - %d\nVerbessert den Angriffsschaden der leichten Kavallerie."
+
+#, machine
+msgctxt "47811f007578b5fb"
+msgid "Research_Light_Cavalry_Mail_Barding"
+msgstr "Leichte Kavallerie: Rossharnisch aus Kettengeflecht erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert die Rüstung der leichten Kavallerie weiter."
+
+#, machine
+msgctxt "05be1683c90a06e0"
+msgid "Research_Light_Cavalry_Plate_Barding"
+msgstr "Leichte Kavallerie: Rossharnisch aus Platten erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nBeste Rüstung der leichten Kavallerie."
+
+#, machine
+msgctxt "3d6597372391d62f"
+msgid "Research_Light_Cavalry_Quilted_Hauberk"
+msgstr "Leichte Kavallerie: Gesteppter Waffenrock erforschen\nNahrung - %d\nMaterial - %d\nVerbessert die Rüstung der leichten Kavallerie."
+
+#, machine
+msgctxt "c14e2e77a79b7734"
+msgid "Research_Light_Cavalry_Steel_tipped_Weapon"
+msgstr "Leichte Kavallerie: Waffen mit Stahlspitze erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert den Angriffsschaden der leichten Kavallerie weiter."
+
+#, machine
+msgctxt "d8f9ec308b148a4f"
+msgid "Research_Light_Infantry_Armour_Piercing"
+msgstr "Leichte Infanterie: Panzerbrechende Waffen erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nHöchster Angriffsschaden der leichten Infanterie."
+
+#, machine
+msgctxt "72fd52511859d783"
+msgid "Research_Light_Infantry_Hardened_Leather_Armour"
+msgstr "Leichte Infanterie: Gehärtete Lederrüstung erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert die Rüstung der leichten Infanterie weiter."
+
+#, machine
+msgctxt "3aa738ddce0d2ae5"
+msgid "Research_Light_Infantry_Iron_tipped_Weapon"
+msgstr "Leichte Infanterie: Waffen mit Eisenspitze erforschen\nNahrung - %d\nMaterial - %d\nVerbessert den Angriffsschaden der leichten Infanterie."
+
+#, machine
+msgctxt "811e1c5aedb59568"
+msgid "Research_Light_Infantry_Leather_Armour"
+msgstr "Leichte Infanterie: Lederrüstung erforschen\nNahrung - %d\nMaterial - %d\nVerbessert die Rüstung der leichten Infanterie."
+
+#, machine
+msgctxt "5d9a8d0c4cc85598"
+msgid "Research_Light_Infantry_Ringmail_Armour"
+msgstr "Leichte Infanterie: Ringpanzer erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nBeste Rüstung der leichten Infanterie."
+
+#, machine
+msgctxt "b3e4b7b31686027c"
+msgid "Research_Light_Infantry_Steel_tipped_Weapon"
+msgstr "Leichte Infanterie: Waffen mit Stahlspitze erforschen\nNahrung - %d\nMaterial - %d\nGold - %d\nVerbessert den Angriffsschaden der leichten Infanterie weiter."
+
+#, machine
+msgctxt "4220774524a2830e"
+msgid "Research_Logistics"
+msgstr "Nachschubwesen erforschen\nGold - %d\nVergrößert den Umkreis, in dem Schützen von Vorratswagen, Kasernen, Forts und Gutshöfen Munition bekommen."
+
+#, machine
+msgctxt "b3762acedf090756"
+msgid "Research_Militia"
+msgstr "Miliz erforschen\nNahrung - %d\nMaterial - %d\nBauern können zur Miliz eingezogen werden."
+
+#, machine
+msgctxt "dfba2f9b49a35a9e"
+msgid "Research_Reconnaissance"
+msgstr "Gemeinsame Sicht erforschen\nGold - %d\nEure Verbündeten sehen, was Ihr seht."
+
+#, machine
+msgctxt "9f0702ba94782a91"
+msgid "Research_Rocketry"
+msgstr "Raketentechnik erforschen\nMaterial - %d\nGold - %d\nErmöglicht den Raketenwerfer."
+
+#, machine
+msgctxt "56386c4ab31f37f2"
+msgid "Research_Siege_Tower"
+msgstr "Belagerungsturm erforschen\nGold - %d\nMaterial - %d\nErmöglicht den Belagerungsturm."
+
+#, machine
+msgctxt "d74cf3e0cc6c128a"
+msgid "Research_Stockade_to_Unaligned_Wall"
+msgstr "Ausbau zur befestigten Mauer erforschen\nMaterial - %d\nBaut die Palisade zur befestigten Mauer aus."
+
+#, machine
+msgctxt "e6c219f9f41a0bbd"
+msgid "Research_Surgery"
+msgstr "Chirurgie erforschen\nNahrung - %d\nGold - %d\nMönche heilen schneller."
+
+#, machine
+msgctxt "ee50d5bfd37fddff"
+msgid "Research_Technological_Wall_to_Celestial_Wall"
+msgstr "Ausbau zur Wallmauer erforschen\nMaterial - %d\nGold - %d\nBaut die Zinnenmauer zur Wallmauer aus."
+
+#, machine
+msgctxt "70dfec6e79953a9b"
+msgid "Research_Telescope"
+msgstr "Fernrohr erforschen\nGold - %d\nErhöht die Sichtweite Eurer Späher."
+
+#, machine
+msgctxt "07fe2ff9163f72d2"
+msgid "Research_Trebuchet"
+msgstr "Tribok erforschen\nMaterial - %d\nGold - %d\nErmöglicht den Tribok."
+
+#, machine
+msgctxt "3900bb7edb10b784"
+msgid "Research_Unaligned_Wall_to_Technological_Wall"
+msgstr "Ausbau zur Zinnenmauer erforschen\nMaterial - %d\nGold - %d\nBaut die befestigte Mauer zur Zinnenmauer aus."
+
+#, machine
+msgctxt "386ca6336d261460"
+msgid "Research_Undead_Legion"
+msgstr "Hekate anrufen\nNahrung - %d\nGold - %d\nErmöglicht die Untote Legion."
+
+#, machine
+msgctxt "261de54ca3dfd99b"
+msgid "Research_Zombie"
+msgstr "Nekromantie erforschen\nGold - %d\nNahrung - %d\nErmöglicht Zombies."
+
+#, machine
+msgctxt "692c86db1854025d"
+msgid "Resource_Wagon"
+msgstr "Glückswagen\nErobert ihn, und vielleicht habt Ihr Glück!"
+
+#, machine
+msgctxt "feb5aae3ed9a53d6"
+msgid "Resupply"
+msgstr "Munition auffüllen"
+
+#, machine
+msgctxt "c5e5458ea3fb4aaa"
+msgid "Ribaudequin"
+msgstr "Ribauldequin\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGeschütz gegen Truppen\nZwei Feuerarten: Schnellfeuer – gut gegen einzelne Ziele.\nEinzelfeuer – ein Bleihagel, der eine ganze Fläche trifft."
+
+#, machine
+msgctxt "d6d0d3b232ee01b6"
+msgid "Ribaudequin_requires_the_Observatory"
+msgstr "Ribauldequin, benötigt: Universität"
+
+#, machine
+msgctxt "2dfe0233897fdea3"
+msgid "Rock_Elemental"
+msgstr "Steinelementar beschwören\nSehr mächtig, gut gegen Einheiten und Gebäude, widersteht Beschuss."
+
+#, machine
+msgctxt "e66ec1ad74d75439"
+msgid "Rock_Elemental_requires_Arcanum"
+msgstr "Steinelementar, benötigt: Erzdruide"
+
+#, machine
+msgctxt "88549ba2b448cb87"
+msgid "Rock_Thrower"
+msgstr "Fomorer\nNahrung - %d\nNahrungsverbrauch - %d\nLangsam, aber hervorragend gegen Gebäude."
+
+#, machine
+msgctxt "1a77ac1014f06b38"
+msgid "Rocket_Launcher"
+msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
+
+#, machine
+msgctxt "e0bbc81d44c7c956"
+msgid "Rocket_Launcher"
+msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
+
+#, machine
+msgctxt "9fb177113bb3a993"
+msgid "Rocket_Launcher_requires_Rocketry_Upgrade"
+msgstr "Raketenwerfer, benötigt: Raketentechnik (Universität)"
+
+#, machine
+msgctxt "82ab8de867639e98"
+msgid "Rocketry_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Raketentechnik"
+
+#, machine
+msgctxt "0a540b0afba2c2c0"
+msgid "Run_Away"
+msgstr "Flieht!"
+
+#, machine
+msgctxt "14fd711a00c45ea2"
+msgid "SCOUTS"
+msgstr "Späher"
+
+#, machine
+msgctxt "d3a7197e58147502"
+msgid "SEVEN_PLAYERS_BATTLE_OF_ABBASID"
+msgstr "Schlacht von Abbasid (7)"
+
+#, machine
+msgctxt "68ab8e7989a766de"
+msgid "SEVEN_PLAYERS_VAN_BERGER_HILL"
+msgstr "Van-Berger-Hügel (7)"
+
+#, machine
+msgctxt "826e2af736337a40"
+msgid "SIX_PLAYERS_CUFFLINS_COVE"
+msgstr "Cufflins Bucht (6)"
+
+#, machine
+msgctxt "cc86245d58d893b5"
+msgid "SIX_PLAYERS_GREAT_RIVER"
+msgstr "Großer Fluss (6)"
+
+#, machine
+msgctxt "4e5471c99d5b6622"
+msgid "SIX_PLAYERS_ROCKY_VALLEYS"
+msgstr "Felsige Täler (6)"
+
+#, machine
+msgctxt "09bd88c113081954"
+msgid "SIX_PLAYERS_TRIBES_UNITE"
+msgstr "Vereinte Stämme (6)"
+
+#, machine
+msgctxt "7d61aac4896e9f9a"
+msgid "SPAWN_A_PEASANT"
+msgstr "Erschafft einen Bauern im Gutshof"
+
+#, machine
+msgctxt "d7b8f64ba372d757"
+msgid "SPAWN_A_SPEARMAN"
+msgstr "Erschafft einen Speerkämpfer in der Kaserne"
+
+#, machine
+msgctxt "66e5bf0443844e73"
+msgid "STONE_OUTCROPPING"
+msgstr "Felsvorkommen\nBauern können hier Material abbauen.\nStein bringt doppelt so viel Material wie Bäume."
+
+#, machine
+msgctxt "e2d4d7eb0caf8fbf"
+msgid "SUCCESS_END_LEVEL"
+msgstr "\\cGlückwunsch!\nIhr habt gesiegt!"
+
+#, machine
+msgctxt "3f9083c16e897bd2"
+msgid "Sacrifice_Peasants_for_Fertility"
+msgstr "Segen der Göttin\nNahrung - %d\nMaterial - %d\nMacht Bauernhöfe fruchtbarer.\nOpfert Bauern im Heiligen Hain, um die Forschung zu beschleunigen."
+
+#, machine
+msgctxt "4c3991afbfc8f02a"
+msgid "Sacrifice_Peasants_to_Muster_the_Tribes"
+msgstr "Die Stämme sammeln erforschen\nGold - %d\nNahrung - %d\nErmöglicht Jägerin der Morgenröte und Krieger der Sonne.\nErmöglicht Kriegsreiter.\nAlle Schlachtreiter werden zu Kriegsreitern."
+
+#, machine
+msgctxt "a8e5a6796fbe35fc"
+msgid "Sacrifice_Peasants_to_Muster_the_Tribes"
+msgstr "Die Stämme sammeln erforschen\nGold - %d\nNahrung - %d\nErmöglicht Jägerin der Morgenröte und Krieger der Sonne.\nErmöglicht Kriegsreiter.\nAlle Schlachtreiter werden zu Kriegsreitern."
+
+#, machine
+msgctxt "d3d7a2010dcbb543"
+msgid "Sacrifice_Peasants_to_summon_Abaddon"
+msgstr "Abaddon beschwören\nGold - %d\nNahrung - %d\nBeschwört Abaddon am Weidenmann."
+
+#, machine
+msgctxt "4162a24ddc2296ba"
+msgid "Sacrifice_Peasants_to_summon_Michael"
+msgstr "Den Erzengel, das Schwert Gottes, beschwören\nNahrung - %d\nGold - %d\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nEine äußerst mächtige Einheit, die von selbst den Feind sucht und erschlägt!"
+
+#, machine
+msgctxt "c0bfcc4de3d82722"
+msgid "Sacrifice_Peasants_to_summon_Michael"
+msgstr "Den Erzengel, das Schwert Gottes, beschwören\nNahrung - %d\nGold - %d\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nEine äußerst mächtige Einheit, die von selbst den Feind sucht und erschlägt!"
+
+#, machine
+msgctxt "f551561a4c8f7619"
+msgid "Sacrifice_Peasants_to_summon_the_Formorians"
+msgstr "Fomorer beschwören erforschen\nGold - %d\nNahrung - %d\nErmöglicht Fomorer.\nOpfert Bauern im Mondtempel, um die Forschung zu beschleunigen."
+
+#, machine
+msgctxt "fbe85431d284c22d"
+msgid "Sacrifice_for_Abaddon_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Abaddon beschwören"
+
+#, machine
+msgctxt "03bd73be7aa22fa9"
+msgid "Sacrifice_for_Battle_Gathering_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Die Stämme sammeln"
+
+#, machine
+msgctxt "191e731d1bfa6932"
+msgid "Sacrifice_for_Fertility_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Segen der Göttin"
+
+#, machine
+msgctxt "f8fbf6fb7c27198a"
+msgid "Sacrifice_for_Michael_Upgrade_currently_in_progress"
+msgstr "Der Erzengel wird beschworen.\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen."
+
+#, machine
+msgctxt "ae1099e74d3ce62f"
+msgid "Sacrifice_for_the_Formorians_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Fomorer beschwören"
+
+#, machine
+msgctxt "edbc62f165bbdaa2"
+msgid "Sapper"
+msgstr "Sappeur\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nKann Belagerungswaffen und Pfahlzäune bauen."
+
+#, machine
+msgctxt "6d924df8d89ec64b"
+msgid "Sawmill"
+msgstr "Sägewerk\nMaterial - %d\nGold - %d\nErhöht die Materialproduktion.\nBauern, die Material sammeln,\nbesuchen das Sägewerk auf dem Weg zu Gutshof oder Dorf."
+
+#, machine
+msgctxt "b89e4fb1ff5a7424"
+msgid "Sawmill_requires_Windmill"
+msgstr "Sägewerk, benötigt: Gildenhaus"
+
+#, machine
+msgctxt "91101affa00d8581"
+msgid "Scout"
+msgstr "Späher\nNahrung - %d\nNahrungsverbrauch - %d\nHervorragende Sichtweite.\nKann Berge erklimmen und Flüsse durchschwimmen."
+
+#, machine
+msgctxt "1632d51d098664fe"
+msgid "Scriptorium"
+msgstr "Skriptorium\nMaterial - %d\nGold - %d\nBietet die Forschungen Hexenjagd, Griechisches Feuer und Schießpulver."
+
+#, machine
+msgctxt "ff246f9d6c927e8d"
+msgid "Scriptorium_requires_Cathedral_and_Observatory"
+msgstr "Skriptorium, benötigt: Kathedrale und Observatorium"
+
+#, machine
+msgctxt "f382e5217e0430fc"
+msgid "Set_up_overseas_supply_line"
+msgstr "Nachschublinie übers Meer einrichten\nKlickt auf das Lieferziel (ein anderer Hafen).\nFührt eine Nachschublinie über Land zu diesem Hafen, werden Rohstoffe hierher geliefert.\nWeist diesem Hafen eine Kogge zu, die sie zum Zielhafen bringt."
+
+#, machine
+msgctxt "10a266f2e889b11b"
+msgid "Set_up_supply_line"
+msgstr "Nachschublinie über Land einrichten\nKlickt auf das Lieferziel.\nDer Karren des Dorfs liefert dann an dieses Ziel."
+
+#, machine
+msgctxt "937231504c28ba57"
+msgid "Shield_of_God"
+msgstr "Schild Gottes\nMaterial - %d\nErmöglicht die Heilige Festung."
+
+#, machine
+msgctxt "1cd30a025aa9cc73"
+msgid "Shield_of_God_currently_in_progress"
+msgstr "Wird gerade erforscht: Schild Gottes"
+
+#, machine
+msgctxt "3150003f644582fa"
+msgid "Shop"
+msgstr "Laden\nMaterial - %d\nErmöglicht die Taverne.\nBauern in Läden machen aus Material Gold.\nJeder Laden verbraucht, was ein Holzfäller liefert."
+
+#, machine
+msgctxt "fde5a8490b18eea1"
+msgid "Shop_requires_Village"
+msgstr "Laden, benötigt: Dorf"
+
+#, machine
+msgctxt "a539e8c2ce4deb54"
+msgid "Siege_Tower"
+msgstr "Belagerungsturm\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBringt Truppen über feindliche Mauern."
+
+#, machine
+msgctxt "871c4d1cada02cd9"
+msgid "Siege_Tower_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Belagerungsturm"
+
+#, machine
+msgctxt "07ee84a4aa7abc74"
+msgid "Siege_Tower_requires_research_at_observatory"
+msgstr "Belagerungsturm, benötigt: Forschung (Observatorium)"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "Skirmish"
+msgstr "Plänkeln"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "Skirmish_Attack"
+msgstr "Plänkeln"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "Skirmish_Fire_Arrow"
+msgstr "Plänkeln"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "Skirmish_Fire_Bullet"
+msgstr "Plänkeln"
+
+#, machine
+msgctxt "6e6b81b8100d34cd"
+msgid "Skirmish_Fire_Javelin"
+msgstr "Plänkeln"
+
+#, machine
+msgctxt "31138e8319aa01f0"
+msgid "Spawning_Abaddon_would_put_Food_Production_into_the_Red"
+msgstr "Abaddon\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Abaddon"
+
+#, machine
+msgctxt "fe2476f498ca45cc"
+msgid "Spawning_Arch_Druid_would_put_Food_Production_into_the_Red"
+msgstr "Erzdruide\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Erzdruide"
+
+#, machine
+msgctxt "fc40368f879457ac"
+msgid "Spawning_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Bogenschütze\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Bogenschütze"
+
+#, machine
+msgctxt "47b8583f3fb95a16"
+msgid "Spawning_Arrow_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Korsar\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Korsar"
+
+#, machine
+msgctxt "aef4e9fa08c9e568"
+msgid "Spawning_Barbarian_would_put_Food_Production_into_the_Red"
+msgstr "Barbar\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Barbar"
+
+#, machine
+msgctxt "320a96309d19f790"
+msgid "Spawning_Battering_Ram_would_put_Food_Production_into_the_Red"
+msgstr "Rammbock\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Rammbock"
+
+#, machine
+msgctxt "f7f4607da6dffc84"
+msgid "Spawning_Behemoth_would_put_Food_Production_into_the_Red"
+msgstr "Behemoth\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Behemoth"
+
+#, machine
+msgctxt "eb98ca1fe38a9cb8"
+msgid "Spawning_Bishop_would_put_Food_Production_into_the_Red"
+msgstr "Bischof\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Bischof"
+
+#, machine
+msgctxt "0fd25673d68e7b9e"
+msgid "Spawning_Bombard_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Galeasse\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Galeasse"
+
+#, machine
+msgctxt "9634a1b6db82acdc"
+msgid "Spawning_Bombard_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Galeasse\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Galeasse"
+
+#, machine
+msgctxt "d0a3f7c3dcd3f486"
+msgid "Spawning_Bombard_would_put_Food_Production_into_the_Red"
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Bombarde"
+
+#, machine
+msgctxt "8224c19c3278c618"
+msgid "Spawning_Celestial_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Imperialer Bogenschütze\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Imperialer Bogenschütze"
+
+#, machine
+msgctxt "86474f06d5e324fc"
+msgid "Spawning_Celestial_Knight_would_put_Food_Production_into_the_Red"
+msgstr "Imperialer Ritter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Imperialer Ritter"
+
+#, machine
+msgctxt "2aa238cc59c81322"
+msgid "Spawning_Cog_would_put_Food_Production_into_the_Red"
+msgstr "Kogge\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kogge"
+
+#, machine
+msgctxt "6879ff0f0e49b415"
+msgid "Spawning_Demon_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Damit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Dämonischer Bogenschütze"
+
+#, machine
+msgctxt "19028791c3ffa4a9"
+msgid "Spawning_Demon_Pikeman_would_put_Food_Production_into_the_Red"
+msgstr "Damit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Dämonischer Pikenier"
+
+#, machine
+msgctxt "2ad1620148d407a5"
+msgid "Spawning_Demon_Spearman_would_put_Food_Production_into_the_Red"
+msgstr "Damit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Dämonischer Speerkämpfer"
+
+#, machine
+msgctxt "2e312f759bfbe2e6"
+msgid "Spawning_Explosive_Cart_would_put_Food_Production_into_the_Red"
+msgstr "Sprengkarren\nNahrung - %d Gold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Sprengkarren"
+
+#, machine
+msgctxt "bcafaf16cfecede8"
+msgid "Spawning_Explosive_Cart_would_put_Food_Production_into_the_Red"
+msgstr "Sprengkarren\nNahrung - %d Gold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Sprengkarren"
+
+#, machine
+msgctxt "4a428b8f5fb863ce"
+msgid "Spawning_Explosive_Supply_Wagon_would_put_Food_Production_into_the_Red"
+msgstr "Explosiver Vorratswagen\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Explosiver Vorratswagen"
+
+#, machine
+msgctxt "f7cba3bd020c051e"
+msgid "Spawning_Fire_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Brander\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Brander"
+
+#, machine
+msgctxt "974a8aa3b53a9f8a"
+msgid "Spawning_Gibbering_Horde_would_put_Food_Production_into_the_Red"
+msgstr "Schnatternde Horde\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Schnatternde Horde"
+
+#, machine
+msgctxt "6be8b2d393475379"
+msgid "Spawning_Greek_Fire_Trebuchet_would_put_Food_Production_into_the_Red"
+msgstr "Damit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Tribok mit Griechischem Feuer"
+
+#, machine
+msgctxt "a3f7d3d5038bca49"
+msgid "Spawning_Gunner_Bayonet_would_put_Food_Production_into_the_Red"
+msgstr "Musketier mit Bajonett\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Musketier mit Bajonett"
+
+#, machine
+msgctxt "9b70727dc393cf30"
+msgid "Spawning_Gunner_would_put_Food_Production_into_the_Red"
+msgstr "Musketier\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Musketier"
+
+#, machine
+msgctxt "40511305865f43dc"
+msgid "Spawning_Heavy_Horseman_Upgrade_would_put_Food_Production_into_the_Red"
+msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegsreiter"
+
+#, machine
+msgctxt "d96c739bb440ee66"
+msgid "Spawning_Heavy_Horseman_Upgrade_would_put_Food_Production_into_the_Red"
+msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegsreiter"
+
+#, machine
+msgctxt "2ae3a7d02b5160f0"
+msgid "Spawning_Heavy_Horseman_would_put_Food_Production_into_the_Red"
+msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Schlachtreiter"
+
+#, machine
+msgctxt "f2d6b50b95575ece"
+msgid "Spawning_Heavy_Horseman_would_put_Food_Production_into_the_Red"
+msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Schlachtreiter"
+
+#, machine
+msgctxt "ff8a37730f0623c4"
+msgid "Spawning_High_Priestess_would_put_Food_Production_into_the_Red"
+msgstr "Hohepriesterin\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Hohepriesterin"
+
+#, machine
+msgctxt "e5b6e7e118494cdc"
+msgid "Spawning_Horde_Spewer_would_put_Food_Production_into_the_Red"
+msgstr "Spinnendämon\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Spinnendämon"
+
+#, machine
+msgctxt "d245dd4f17e086d8"
+msgid "Spawning_Imperial_War_Elephant_would_put_Food_Production_into_the_Red"
+msgstr "Imperialer Kriegselefant\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Imperialer Kriegselefant"
+
+#, machine
+msgctxt "9b736c5a454ea876"
+msgid "Spawning_Infernal_Engine_would_put_Food_Production_into_the_Red"
+msgstr "Todeswurm\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Todeswurm"
+
+#, machine
+msgctxt "bea27021e6959100"
+msgid "Spawning_Inquisitor_would_put_Food_Production_into_the_Red"
+msgstr "Inquisitor\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Inquisitor"
+
+#, machine
+msgctxt "b5e100a4095b8a18"
+msgid "Spawning_Javelineer_would_put_Food_Production_into_the_Red"
+msgstr "Speerwerfer\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Speerwerfer"
+
+#, machine
+msgctxt "40dcebea4a8d09e0"
+msgid "Spawning_Knight_would_put_Food_Production_into_the_Red"
+msgstr "Ritter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Ritter"
+
+#, machine
+msgctxt "eeeab3d00742c7d6"
+msgid "Spawning_Man_at_Arms_would_put_Food_Production_into_the_Red"
+msgstr "Imperialer Pikenier\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Imperialer Pikenier"
+
+#, machine
+msgctxt "660fb57e3cf6d1f2"
+msgid "Spawning_Mangonel_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Karacke\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Karacke"
+
+#, machine
+msgctxt "65690ee50127041d"
+msgid "Spawning_Mangonel_would_put_Food_Production_into_the_Red"
+msgstr "Mangonel\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nBelagerungswaffe.\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Mangonel"
+
+#, machine
+msgctxt "740b2a6b8fbca8ce"
+msgid "Spawning_Mercenary_would_put_Food_Production_into_the_Red"
+msgstr "Söldner\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Söldner"
+
+#, machine
+msgctxt "e808dcb954a7840c"
+msgid "Spawning_Merchant_would_put_Food_Production_into_the_Red"
+msgstr "Händler\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Händler"
+
+#, machine
+msgctxt "4831feea1a1701f6"
+msgid "Spawning_Militia_would_put_Food_Production_into_the_Red"
+msgstr "Miliz\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Miliz"
+
+#, machine
+msgctxt "cc0ca543fe984ac4"
+msgid "Spawning_Monastic_Knight_would_put_Food_Production_into_the_Red"
+msgstr "Heiliger Krieger\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Heiliger Krieger"
+
+#, machine
+msgctxt "bdec9d6c9c69a04d"
+msgid "Spawning_Monk_would_put_Food_Production_into_the_Red"
+msgstr "Mönch\nNahrung - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Mönch"
+
+#, machine
+msgctxt "f3bdddf052c36baa"
+msgid "Spawning_Mounted_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Berittener Bogenschütze\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Berittener Bogenschütze"
+
+#, machine
+msgctxt "76d0f6e29ec7b67c"
+msgid "Spawning_Mounted_Hand_Gunner_would_put_Food_Production_into_the_Red"
+msgstr "Dragoner\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Dragoner"
+
+#, machine
+msgctxt "e1c7e76371e17c09"
+msgid "Spawning_Mounted_Saracen_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Berittener Bogenschütze der Saljukis\nNahrung - %d\nMaterial - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Berittener Bogenschütze der Saljukis"
+
+#, machine
+msgctxt "16c20a17769e7b2c"
+msgid "Spawning_Mounted_Spearman_would_put_Food_Production_into_the_Red"
+msgstr "Knappe\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Knappe"
+
+#, machine
+msgctxt "fe69081334bebafe"
+msgid "Spawning_Pagan_Archer_Upgrade_would_put_Food_Production_into_the_Red"
+msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Jägerin der Sonne"
+
+#, machine
+msgctxt "315a5485292183ce"
+msgid "Spawning_Pagan_Archer_would_put_Food_Production_into_the_Red"
+msgstr "Jägerin der Morgenröte\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Jägerin der Morgenröte"
+
+#, machine
+msgctxt "988b003179a105ee"
+msgid "Spawning_Pagan_Bowoman_would_put_Food_Production_into_the_Red"
+msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d Nahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Berittene Jägerin"
+
+#, machine
+msgctxt "9e32f570dd4c09b8"
+msgid "Spawning_Pagan_Bowoman_would_put_Food_Production_into_the_Red"
+msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d Nahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Berittene Jägerin"
+
+#, machine
+msgctxt "6a412369bb3b1328"
+msgid "Spawning_Pagan_Pikeman_would_put_Food_Production_into_the_Red"
+msgstr "Krieger der Sonne\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Krieger der Sonne"
+
+#, machine
+msgctxt "7c5aa23c817dcc18"
+msgid "Spawning_Pagan_Spearwoman_would_put_Food_Production_into_the_Red"
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegerin der Morgenröte"
+
+#, machine
+msgctxt "ef80b232b2340874"
+msgid "Spawning_Pagan_Spearwoman_would_put_Food_Production_into_the_Red"
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegerin der Morgenröte"
+
+#, machine
+msgctxt "c2a0898fa7433712"
+msgid "Spawning_Pikeman_would_put_Food_Production_into_the_Red"
+msgstr "Waffenknecht\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Waffenknecht"
+
+#, machine
+msgctxt "8a1ef3ca593157c8"
+msgid "Spawning_Priest_would_put_Food_Production_into_the_Red"
+msgstr "Priester\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Priester"
+
+#, machine
+msgctxt "c2f1f0ee4c4654e0"
+msgid "Spawning_Resource_Wagon_would_put_Food_Production_into_the_Red"
+msgstr "Rohstoffwagen\nGold - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Rohstoffwagen"
+
+#, machine
+msgctxt "ddb56c6681a7dce2"
+msgid "Spawning_Ribaudequin_would_put_Food_Production_into_the_Red"
+msgstr "Ribauldequin\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Ribauldequin"
+
+#, machine
+msgctxt "5a1d2a5e004fb238"
+msgid "Spawning_Rock_Thrower_would_put_Food_Production_into_the_Red"
+msgstr "Fomorer\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Fomorer"
+
+#, machine
+msgctxt "4fd6806ccee699cb"
+msgid "Spawning_Rocket_Launcher_would_put_Food_Production_into_the_Red"
+msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Raketenwerfer"
+
+#, machine
+msgctxt "3416a1506c54726c"
+msgid "Spawning_Sapper_would_put_Food_Production_into_the_Red"
+msgstr "Sappeur\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Sappeur"
+
+#, machine
+msgctxt "7008b365fc292198"
+msgid "Spawning_Scout_would_put_Food_Production_into_the_Red"
+msgstr "Späher\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Späher"
+
+#, machine
+msgctxt "fa4e0e219bc01b02"
+msgid "Spawning_Siege_Tower_would_put_Food_Production_into_the_Red"
+msgstr "Belagerungsturm\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Belagerungsturm"
+
+#, machine
+msgctxt "6882015ee7770958"
+msgid "Spawning_Spearman_would_put_Food_Production_into_the_Red"
+msgstr "Speerkämpfer\nNahrung - %d\nNahrungsverbrauch - %d\nSchwere Infanterie\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Speerkämpfer"
+
+#, machine
+msgctxt "669ab4eb18d4ebbc"
+msgid "Spawning_Spy_would_put_Food_Production_into_the_Red"
+msgstr "Spion\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Spion"
+
+#, machine
+msgctxt "5ffa9f130be16bbc"
+msgid "Spawning_Succubus_would_put_Food_Production_into_the_Red"
+msgstr "Sukkubus\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Sukkubus"
+
+#, machine
+msgctxt "5ce64c7e0cd70bf0"
+msgid "Spawning_Supply_Wagon_would_put_Food_Production_into_the_Red"
+msgstr "Vorratswagen\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Vorratswagen"
+
+#, machine
+msgctxt "808e0348ff9b9c4a"
+msgid "Spawning_Trebuchet_would_put_Food_Production_into_the_Red"
+msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Tribok"
+
+#, machine
+msgctxt "09795422d2f8e6d2"
+msgid "Spawning_Undead_Legion_would_put_Food_Production_into_the_Red"
+msgstr "Untote Legion\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Untote Legion"
+
+#, machine
+msgctxt "b9a63b271d117598"
+msgid "Spawning_Vandavar_Barbarian_would_put_Food_Production_into_the_Red"
+msgstr "Barbar der Vandavar\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Barbar der Vandavar"
+
+#, machine
+msgctxt "51668424fd692ef0"
+msgid "Spawning_Zombie_would_put_Food_Production_into_the_Red"
+msgstr "Zombie\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Zombie"
+
+#, machine
+msgctxt "36d44f8c6a5f3efb"
+msgid "Spearman"
+msgstr "Speerkämpfer\nNahrung - %d\nNahrungsverbrauch - %d\nSchwere Infanterie\nGut zur Abwehr schwerer Kavallerie."
+
+#, machine
+msgctxt "e197b3330bc773fd"
+msgid "Spew_Acid"
+msgstr "Säurestrahl"
+
+#, machine
+msgctxt "8a565c2edc260e8e"
+msgid "Spit_Projectile"
+msgstr "Gallenstein spucken\nAktuelles Mana: %d Kosten: %d\nGut gegen Gebäude."
+
+#, machine
+msgctxt "70a51b0375d98838"
+msgid "Spy"
+msgstr "Spion\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nKann feindliche Kasernen ausspionieren, Torhäuser aufsprengen und Brände legen."
+
+#, machine
+msgctxt "7e823f14615f2448"
+msgid "Spy_on_Cavalry"
+msgstr "Kavallerie ausspionieren"
+
+#, machine
+msgctxt "033b674b5b58d657"
+msgid "Spy_on_Infantry"
+msgstr "Infanterie ausspionieren"
+
+#, machine
+msgctxt "e4240f1d00dfffbb"
+msgid "Squirt_Ichor"
+msgstr "Schleim verspritzen\nAktuelles Mana: %d Kosten: %d\nVerlangsamt feindliche Einheiten."
+
+#, machine
+msgctxt "de58b611b9e64c30"
+msgid "Stables"
+msgstr "Ställe\nMaterial - %d\nBildet leichte und schwere Kavallerie aus."
+
+#, machine
+msgctxt "f92f23810d6a4f4b"
+msgid "Stables_requires_Village"
+msgstr "Ställe, benötigt: Dorf"
+
+#, machine
+msgctxt "d51adaafed1c1259"
+msgid "Stockade"
+msgstr "Palisade\nMaterial - %d"
+
+#, machine
+msgctxt "32d90d2b33044fb9"
+msgid "Stockade_Gatehouse"
+msgstr "Torhaus (Palisade)\nMaterial - %d\nKann geöffnet und geschlossen werden.\nEntdeckt Spione."
+
+#, machine
+msgctxt "b8a4c530e65f0e1d"
+msgid "Stockade_to_Unaligned_Wall_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Befestigungen"
+
+#, machine
+msgctxt "0d312393152391a5"
+msgid "Stone_Fort"
+msgstr "Heilige Festung\nMaterial - %d\nGold - %d\nHervorragende Verteidigung.\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "eb0c912da43c7ad9"
+msgid "Stone_Fort_requires_Masonry"
+msgstr "Heilige Festung, benötigt: Fort (Gildenhaus)\nund Schild Gottes (Kathedrale)"
+
+#, machine
+msgctxt "bca757b9f62122ae"
+msgid "Stone_Pile"
+msgstr "Steinhaufen"
+
+#, machine
+msgctxt "e63ec540fe9b8443"
+msgid "Stop_Mission"
+msgstr "Feindliche Bauern nicht mehr bekehren"
+
+#, machine
+msgctxt "4068139713d4b2c5"
+msgid "Stop_Recon"
+msgstr "Nicht mehr erkunden"
+
+#, machine
+msgctxt "6fd9f0e28cba7339"
+msgid "Stop_Supplying_Wood"
+msgstr "Kein Material mehr liefern\nWieder ein Holzfäller je Bauer und Laden."
+
+#, machine
+msgctxt "1372e6dba84b6ee4"
+msgid "Succubus"
+msgstr "Sukkubus\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nKann von Einheiten Besitz ergreifen, sie bezaubern und in Berserkerwut versetzen."
+
+#, machine
+msgctxt "8405b74f895d6ceb"
+msgid "Summon_Gibbering_Horde"
+msgstr "In Schnatternde Horde verwandeln\nAktuelles Mana: %d Kosten: %d\nVerwandelt feindliche Einheiten in eine Schnatternde Horde."
+
+#, machine
+msgctxt "d23cb26784cdf6bf"
+msgid "Summoning_Pentangle"
+msgstr "Beschwörungspentakel\nMaterial %d\nGold - %d\nErmöglicht Behemoth und Abaddon (Forschung nötig)."
+
+#, machine
+msgctxt "a3569e273378515e"
+msgid "Summoning_Pentangle_requires_Wickerman"
+msgstr "Beschwörungspentakel, benötigt: Mondtempel"
+
+#, machine
+msgctxt "b5b70c90dc8ac7e6"
+msgid "Supply"
+msgstr "Nahrungsrationen verteilen"
+
+#, machine
+msgctxt "4c8d7e3fdc310446"
+msgid "Supply_Wagon"
+msgstr "Vorratswagen\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nKann Einheiten mit Munition versorgen und mit Nahrung heilen."
+
+#, machine
+msgctxt "5381f530a896ce99"
+msgid "Supply_Wood"
+msgstr "Material liefern\nNimmt laufend Material direkt aus dem Gesamtvorrat."
+
+#, machine
+msgctxt "99b21e0d8c62a304"
+msgid "Surgery_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Chirurgie"
+
+#, machine
+msgctxt "1b85d463917bf7f5"
+msgid "THREE_PLAYERS_PLATEAU"
+msgstr "Hochebene (3)"
+
+#, machine
+msgctxt "5d716c5530e16924"
+msgid "THREE_PLAYERS_THE_BAD_PLACE"
+msgstr "Der böse Ort (3)"
+
+#, machine
+msgctxt "93976faf548801dd"
+msgid "THREE_PLAYERS_THREE_ISLES"
+msgstr "Drei Inseln (3)"
+
+#, machine
+msgctxt "2ad447759cd10087"
+msgid "THREE_PLAYERS_THREE_KINGDOMS"
+msgstr "Drei Königreiche (3)"
+
+#, machine
+msgctxt "533cc5ec0e0660bb"
+msgid "THREE_PLAYERS_YSUMA_ISLAND"
+msgstr "Insel Ysuma (3)"
+
+#, machine
+msgctxt "c5f9e3874bdccd9c"
+msgid "TOOLTIP_ABADDON"
+msgstr "Abaddon"
+
+#, machine
+msgctxt "bec6cad0ade7c5db"
+msgid "TOOLTIP_ALCHEMIST"
+msgstr "Alchemist"
+
+#, machine
+msgctxt "cd6e20f69eba2980"
+msgid "TOOLTIP_ALCHEMIST_FOUNDATION"
+msgstr "Fundament: Alchemist"
 
 #, machine
 msgctxt "40d0a5f01e411537"
@@ -1585,11 +6345,1616 @@ msgid "TOOLTIP_ALIGNMENT_BUILDINGS"
 msgstr "Gesinnungsgebäude"
 
 #, machine
+msgctxt "008b4e588cbad906"
+msgid "TOOLTIP_ARCANUM"
+msgstr "Arkanum"
+
+#, machine
+msgctxt "96e78939d09a118f"
+msgid "TOOLTIP_ARCANUM_FOUNDATION"
+msgstr "Fundament: Arkanum"
+
+#, machine
+msgctxt "b7d80c6fa481e0e5"
+msgid "TOOLTIP_ARCHDRUID"
+msgstr "Erzdruide"
+
+#, machine
+msgctxt "2066ab65e0fb1342"
+msgid "TOOLTIP_ARCHER"
+msgstr "Bogenschütze"
+
+#, machine
+msgctxt "44585bd0e8308ec9"
+msgid "TOOLTIP_ARID_FARM"
+msgstr "Karger Bauernhof"
+
+#, machine
+msgctxt "cd78d16679f80886"
+msgid "TOOLTIP_ARID_FARM_FOUNDATION"
+msgstr "Fundament: Karger Bauernhof"
+
+#, machine
+msgctxt "628571758a1b1970"
+msgid "TOOLTIP_ARMOURY"
+msgstr "Waffenkammer"
+
+#, machine
+msgctxt "c41291198345bda1"
+msgid "TOOLTIP_ARMOURY_FOUNDATION"
+msgstr "Fundament: Waffenkammer"
+
+#, machine
+msgctxt "29f9ddf664c54e20"
+msgid "TOOLTIP_ARROW_BOAT"
+msgstr "Korsar"
+
+#, machine
+msgctxt "443af05e0f892310"
+msgid "TOOLTIP_ARTOS"
+msgstr "Baron Artos"
+
+#, machine
+msgctxt "0aa3276f290646c0"
+msgid "TOOLTIP_ARTOS_YOUNG"
+msgstr "Der junge Artos"
+
+#, machine
+msgctxt "c141e0a7a88d8c97"
+msgid "TOOLTIP_BANK"
+msgstr "Bank"
+
+#, machine
+msgctxt "1a0767423f2a3d94"
+msgid "TOOLTIP_BANK_FOUNDATION"
+msgstr "Fundament: Bank"
+
+#, machine
+msgctxt "d278216c3fbfc2e1"
+msgid "TOOLTIP_BARBARIAN"
+msgstr "Barbar"
+
+#, machine
+msgctxt "81452f460b124912"
+msgid "TOOLTIP_BARBARIAN_GENERATOR"
+msgstr "Barbarensiedlung.\nBefreit Ihr die Welt von diesem Räubernest, holt Ihr Euch einen Teil der Beute zurück."
+
+#, machine
+msgctxt "e378a19e53438088"
+msgid "TOOLTIP_BARBARIAN_SETTLEMENT"
+msgstr "Barbarensiedlung"
+
+#, machine
+msgctxt "70aceb43ffa685d9"
+msgid "TOOLTIP_BARON_CRAVANT"
+msgstr "Amalric, Baron von Cravant (Vater von Artos)"
+
+#, machine
+msgctxt "c58d61957bdfb19e"
+msgid "TOOLTIP_BARRACKS"
+msgstr "Kaserne"
+
+#, machine
+msgctxt "034b4e0390cb2b07"
+msgid "TOOLTIP_BARRACKS_FOUNDATION"
+msgstr "Fundament: Kaserne"
+
+#, machine
+msgctxt "63fd2a87fe349e4d"
+msgid "TOOLTIP_BATTERING_RAM"
+msgstr "Rammbock"
+
+#, machine
+msgctxt "6f592b502da4b4a7"
+msgid "TOOLTIP_BEHEMOTH"
+msgstr "Behemoth"
+
+#, machine
+msgctxt "aede21a3e85b8ed4"
+msgid "TOOLTIP_BETTER_ARCHER"
+msgstr "Crow Quiverbane"
+
+#, machine
+msgctxt "0a686df36c620758"
+msgid "TOOLTIP_BISHOP"
+msgstr "Bischof"
+
+#, machine
+msgctxt "74bea9abf4661ca2"
+msgid "TOOLTIP_BISHOP_LOTHAR"
+msgstr "Der böse Bischof Lothar!"
+
+#, machine
+msgctxt "812632dc5cc788b7"
+msgid "TOOLTIP_BLACKSMITH"
+msgstr "Schmiede"
+
+#, machine
+msgctxt "cf114967bb61e574"
+msgid "TOOLTIP_BLACKSMITH_FOUNDATION"
+msgstr "Fundament: Schmiede"
+
+#, machine
+msgctxt "b8bf4c76ef00397b"
+msgid "TOOLTIP_BLACK_CHAPEL"
+msgstr "Mondtempel"
+
+#, machine
+msgctxt "1a0bac9b89193060"
+msgid "TOOLTIP_BLACK_MASS_FOUNDATION"
+msgstr "Fundament: Mondtempel"
+
+#, machine
+msgctxt "e13a6ae23a03a266"
+msgid "TOOLTIP_BOMBARD"
+msgstr "Bombarde"
+
+#, machine
+msgctxt "2edcb8c69bedfdc9"
+msgid "TOOLTIP_BOMBARD_BOAT"
+msgstr "Galeasse"
+
+#, machine
+msgctxt "dfef5f9ce9ebd46f"
+msgid "TOOLTIP_CART"
+msgstr "Karren"
+
+#, machine
+msgctxt "917f8a61e300cc35"
+msgid "TOOLTIP_CART_SANS_RIDER"
+msgstr "Der Fahrer wurde getötet!\nJede Einheit kann diesen Karren übernehmen."
+
+#, machine
+msgctxt "1889925a4bc65bd9"
+msgid "TOOLTIP_CASTLE"
+msgstr "Burg"
+
+#, machine
+msgctxt "a4aed6c7e657cb4f"
+msgid "TOOLTIP_CATHEDRAL"
+msgstr "Kathedrale"
+
+#, machine
+msgctxt "ddab57d3e5238f0c"
+msgid "TOOLTIP_CATHEDRAL_FOUNDATION"
+msgstr "Fundament: Kathedrale"
+
+#, machine
+msgctxt "05f39a1889eaf95b"
+msgid "TOOLTIP_CELESTIAL_ARCHER"
+msgstr "Imperialer Bogenschütze"
+
+#, machine
+msgctxt "cfc203df5cb4354c"
+msgid "TOOLTIP_CELESTIAL_GATEHOUSE"
+msgstr "Torhaus (Wallmauer)"
+
+#, machine
+msgctxt "bc945a0f8f596eb5"
+msgid "TOOLTIP_CELESTIAL_GATEHOUSE_FOUNDATION"
+msgstr "Fundament: Torhaus (Wallmauer)"
+
+#, machine
+msgctxt "64f07579fce52b6f"
+msgid "TOOLTIP_CELESTIAL_HERO"
+msgstr "Großherzog Artos"
+
+#, machine
+msgctxt "0ec6c0bc063b4209"
+msgid "TOOLTIP_CELESTIAL_KNIGHT"
+msgstr "Imperialer Ritter"
+
+#, machine
+msgctxt "6b6643b434392ad3"
+msgid "TOOLTIP_CELESTIAL_TOWER_FOUNDATION"
+msgstr "Fundament: Turm (Wallmauer)"
+
+#, machine
+msgctxt "ed52d314eb835757"
+msgid "TOOLTIP_CELESTIAL_WALL"
+msgstr "Wallmauer"
+
+#, machine
+msgctxt "de276f4879e304d4"
+msgid "TOOLTIP_CELESTIAL_WALL_FOUNDATION"
+msgstr "Fundament: Wallmauer"
+
+#, machine
+msgctxt "a19fe57bb7ac8162"
+msgid "TOOLTIP_CHURCH"
+msgstr "Kirche"
+
+#, machine
+msgctxt "f5c1829e19a98da3"
+msgid "TOOLTIP_CHURCH_FOUNDATION"
+msgstr "Fundament: Kirche"
+
+#, machine
+msgctxt "0c0e0819aaba6140"
+msgid "TOOLTIP_COG"
+msgstr "Kogge"
+
+#, machine
+msgctxt "2cc953290f3ada44"
+msgid "TOOLTIP_DARK_PRIEST"
+msgstr "Dunkler Priester"
+
+#, machine
+msgctxt "dad9578be9dca895"
+msgid "TOOLTIP_DEAD_BODY"
+msgstr "Leichnam"
+
+#, machine
+msgctxt "f9c617fa167f9867"
+msgid "TOOLTIP_DEMON_ARCHER"
+msgstr "Dämonischer Bogenschütze"
+
+#, machine
+msgctxt "1ce94b0e900e6219"
+msgid "TOOLTIP_DEMON_PIKEMAN"
+msgstr "Dämonischer Pikenier"
+
+#, machine
+msgctxt "3d479fc2eca5e313"
+msgid "TOOLTIP_DEMON_SPEARMAN"
+msgstr "Dämonischer Speerkämpfer"
+
+#, machine
+msgctxt "2556fb92af6db898"
+msgid "TOOLTIP_DESERT_FARM"
+msgstr "Wüstenhof"
+
+#, machine
+msgctxt "6815901cde3f1528"
+msgid "TOOLTIP_DESERT_HOUSE"
+msgstr "Wüstenhaus"
+
+#, machine
+msgctxt "d7374215ac4c032c"
+msgid "TOOLTIP_DESERT_WELL"
+msgstr "Wüstenbrunnen"
+
+#, machine
+msgctxt "037016736082911a"
+msgid "TOOLTIP_DOCK"
+msgstr "Hafen"
+
+#, machine
+msgctxt "3bfb217f24946fbb"
+msgid "TOOLTIP_DOCK_FOUNDATION"
+msgstr "Fundament: Hafen"
+
+#, machine
 msgctxt "ad1444e3fc470df5"
 msgid "TOOLTIP_ECONOMIC_BUILDINGS"
 msgstr "Wirtschaftsgebäude"
 
 #, machine
+msgctxt "fcd27a5fdf409595"
+msgid "TOOLTIP_ELEANOR"
+msgstr "Eleanor"
+
+#, machine
+msgctxt "284f1b43e3332d57"
+msgid "TOOLTIP_EXPLOSIVE_CART"
+msgstr "Sprengkarren, hehe!"
+
+#, machine
+msgctxt "7bc52fd7374c5847"
+msgid "TOOLTIP_EXPLOSIVE_SUPPLY_WAGON"
+msgstr "Explosiver Vorratswagen"
+
+#, machine
+msgctxt "2d1ab12ab00da96c"
+msgid "TOOLTIP_FARM"
+msgstr "Normaler Bauernhof"
+
+#, machine
+msgctxt "e41ff743bd544e96"
+msgid "TOOLTIP_FERTILE_FARM"
+msgstr "Fruchtbarer Bauernhof"
+
+#, machine
+msgctxt "7b5270ad2376bcff"
+msgid "TOOLTIP_FERTILE_FARM_FOUNDATION"
+msgstr "Fundament: Fruchtbarer Bauernhof"
+
+#, machine
+msgctxt "07a9f7850d9db24c"
+msgid "TOOLTIP_FORT"
+msgstr "Fort"
+
+#, machine
+msgctxt "64bd9f0cf5bec9f3"
+msgid "TOOLTIP_FORTIFIED_VILLAGE"
+msgstr "Befestigtes Dorf"
+
+#, machine
+msgctxt "cc2cabcafbb4e66a"
+msgid "TOOLTIP_FORTIFIED_WALL_FOUNDATION"
+msgstr "Fundament: Befestigte Mauer"
+
+#, machine
+msgctxt "3854bc5b442aba13"
+msgid "TOOLTIP_FORTRESS"
+msgstr "Heilige Festung"
+
+#, machine
+msgctxt "6aada0504c1778f8"
+msgid "TOOLTIP_FORT_STONE_FOUNDATION"
+msgstr "Fundament: Heilige Festung"
+
+#, machine
+msgctxt "74e7c135dd9bcdb5"
+msgid "TOOLTIP_FORT_WOOD_FOUNDATION"
+msgstr "Fundament: Fort"
+
+#, machine
+msgctxt "9b02bfe662743135"
+msgid "TOOLTIP_FOUNTAIN"
+msgstr "Brunnen"
+
+#, machine
+msgctxt "247bdbba65bbf329"
+msgid "TOOLTIP_Fire_BOAT"
+msgstr "Brander"
+
+#, machine
+msgctxt "4bf3ca23dea30da4"
+msgid "TOOLTIP_GIBBERING_HORDE"
+msgstr "Schnatternde Horde"
+
+#, machine
+msgctxt "bbcf79155c0b6226"
+msgid "TOOLTIP_GRAVEYARD"
+msgstr "Friedhof"
+
+#, machine
+msgctxt "d8c31db2efeccdfb"
+msgid "TOOLTIP_GUILDHALL"
+msgstr "Gildenhaus"
+
+#, machine
+msgctxt "601224616e8c91e0"
+msgid "TOOLTIP_GUILDHALL_FOUNDATION"
+msgstr "Fundament: Gildenhaus"
+
+#, machine
+msgctxt "851d81017d4d6e8a"
+msgid "TOOLTIP_GUNNER"
+msgstr "Musketier"
+
+#, machine
+msgctxt "efc048cc70478b4a"
+msgid "TOOLTIP_GUNNER_BAYONET"
+msgstr "Musketier mit Bajonett"
+
+#, machine
+msgctxt "0630a80f85e2ebf6"
+msgid "TOOLTIP_Gold_ELEMENTAL"
+msgstr "Goldelementar"
+
+#, machine
+msgctxt "cb2fb9f10809fd0e"
+msgid "TOOLTIP_HALL_OF_WARRIORS"
+msgstr "Halle der Krieger"
+
+#, machine
+msgctxt "86ee349ae2df69d7"
+msgid "TOOLTIP_HALL_OF_WARRIORS_FOUNDATION"
+msgstr "Fundament: Halle der Krieger"
+
+#, machine
+msgctxt "44858aad696fc3b7"
+msgid "TOOLTIP_HEAVY_HORSEMAN"
+msgstr "Schlachtreiter"
+
+#, machine
+msgctxt "0e5b6bded98644cd"
+msgid "TOOLTIP_HEAVY_HORSEMAN_UPGRADE"
+msgstr "Kriegsreiter"
+
+#, machine
+msgctxt "520493ace86da988"
+msgid "TOOLTIP_HENGE"
+msgstr "Steinkreis"
+
+#, machine
+msgctxt "494d45594e36d5b9"
+msgid "TOOLTIP_HENGE_FOUNDATION"
+msgstr "Fundament: Steinkreis"
+
+#, machine
+msgctxt "62dbf57c2ebee452"
+msgid "TOOLTIP_HERO_PAGAN"
+msgstr "Artos, der Kriegsherr"
+
+#, machine
+msgctxt "c066ecccc017db79"
+msgid "TOOLTIP_HERO_TECHNOLOGICAL"
+msgstr "König Artos"
+
+#, machine
+msgctxt "88e771810c3b6271"
+msgid "TOOLTIP_HIGH_PRIESTESS"
+msgstr "Hohepriesterin"
+
+#, machine
+msgctxt "4eb77f1cd3b26e2a"
+msgid "TOOLTIP_HOLY_CHAPTER"
+msgstr "Heiliges Kapitel"
+
+#, machine
+msgctxt "c19bdf00fc7233ab"
+msgid "TOOLTIP_HOLY_CHAPTER_FOUNDATION"
+msgstr "Fundament: Heiliges Kapitel"
+
+#, machine
+msgctxt "6a4cc92934704f43"
+msgid "TOOLTIP_HORDE_SPEWER"
+msgstr "Spinnendämon"
+
+#, machine
+msgctxt "099722e1bd86397b"
+msgid "TOOLTIP_HOUSE"
+msgstr "Haus"
+
+#, machine
+msgctxt "14b224e1c481db13"
+msgid "TOOLTIP_HOVEL"
+msgstr "Kate"
+
+#, machine
+msgctxt "491d3819cd6edd56"
+msgid "TOOLTIP_HUT"
+msgstr "Hütte"
+
+#, machine
+msgctxt "5d08284b91311f20"
+msgid "TOOLTIP_IMPERIAL_CASTLE"
+msgstr "Imperiale Burg"
+
+#, machine
+msgctxt "48a815d533397af5"
+msgid "TOOLTIP_IMPERIAL_KEEP"
+msgstr "Imperialer Bergfried"
+
+#, machine
+msgctxt "a5551f6dead85f1a"
+msgid "TOOLTIP_IMPERIAL_KING"
+msgstr "Der Heilige Kaiser"
+
+#, machine
+msgctxt "2c4c0b3f18bbe774"
+msgid "TOOLTIP_IMPERIAL_PALACE"
+msgstr "Imperialer Palast"
+
+#, machine
+msgctxt "201a21214cb46e7b"
+msgid "TOOLTIP_IMPERIAL_WAR_ELEPHANT"
+msgstr "Imperialer Kriegselefant"
+
+#, machine
+msgctxt "a6bd0280f551b5f8"
+msgid "TOOLTIP_INFERNAL_ENGINE"
+msgstr "Todeswurm"
+
+#, machine
+msgctxt "56d2670b14eed3ec"
+msgid "TOOLTIP_INQUISITOR"
+msgstr "Inquisitor"
+
+#, machine
+msgctxt "7a0ae441ea524340"
+msgid "TOOLTIP_JAVELINEER"
+msgstr "Speerwerfer"
+
+#, machine
+msgctxt "e90709b5a3f8bda1"
+msgid "TOOLTIP_KARLEM_AGNUS"
+msgstr "Karlem Agnus, der Heilige Beschützer!"
+
+#, machine
+msgctxt "d60a7dde73859828"
+msgid "TOOLTIP_KEEP"
+msgstr "Bergfried"
+
+#, machine
+msgctxt "1926dd0dd391e4f3"
+msgid "TOOLTIP_KING_PIECE"
+msgstr "Der König"
+
+#, machine
+msgctxt "00689e4c34a8455c"
+msgid "TOOLTIP_KNIGHT"
+msgstr "Ritter"
+
+#, machine
+msgctxt "289a229109698720"
+msgid "TOOLTIP_MANGONEL"
+msgstr "Mangonel"
+
+#, machine
+msgctxt "cbc00df7cf8764be"
+msgid "TOOLTIP_MANGONEL_BOAT"
+msgstr "Karacke"
+
+#, machine
+msgctxt "b58fa70b8c323036"
+msgid "TOOLTIP_MANOR"
+msgstr "Gutshof"
+
+#, machine
+msgctxt "f2d516b599f148df"
+msgid "TOOLTIP_MANOR_FOUNDATION"
+msgstr "Fundament: Gutshof"
+
+#, machine
+msgctxt "04221af053cef0b5"
+msgid "TOOLTIP_MAN_AT_ARMS"
+msgstr "Imperialer Pikenier"
+
+#, machine
+msgctxt "8eebaec8dfb75c4c"
+msgid "TOOLTIP_MARKET_STALLS"
+msgstr "Marktstände"
+
+#, machine
+msgctxt "576535933708282c"
+msgid "TOOLTIP_MAYPOLE"
+msgstr "Maibaum"
+
+#, machine
+msgctxt "968d7d2dbe059255"
+msgid "TOOLTIP_MAYPOLE_FOUNDATION"
+msgstr "Fundament: Maibaum"
+
+#, machine
+msgctxt "cfd31f21f35031db"
+msgid "TOOLTIP_MERCENARY"
+msgstr "Söldner"
+
+#, machine
+msgctxt "496983d846b950f5"
+msgid "TOOLTIP_MERCHANT"
+msgstr "Händler"
+
+#, machine
+msgctxt "0d1bbc29346393f5"
+msgid "TOOLTIP_MICHAEL"
+msgstr "Der Erzengel, Schwert Gottes"
+
+#, machine
+msgctxt "89bd1c2c8164da06"
+msgid "TOOLTIP_MICHAEL_PLINTH"
+msgstr "Sockel"
+
+#, machine
+msgctxt "471ff45a83c5c9c8"
+msgid "TOOLTIP_MICHAEL_STATUE"
+msgstr "Statue des Erzengels"
+
+#, machine
 msgctxt "eae63d44c99aa9ef"
 msgid "TOOLTIP_MILITARY_BUILDINGS"
 msgstr "Militärgebäude"
+
+#, machine
+msgctxt "9bd2d14ee07d4c46"
+msgid "TOOLTIP_MILITIA"
+msgstr "Miliz"
+
+#, machine
+msgctxt "5b956f0829ff793f"
+msgid "TOOLTIP_MONASTERY"
+msgstr "Kloster"
+
+#, machine
+msgctxt "1f1b36b8e0e1f39c"
+msgid "TOOLTIP_MONASTERY_FOUNDATION"
+msgstr "Fundament: Kloster"
+
+#, machine
+msgctxt "a09229b9a7dde551"
+msgid "TOOLTIP_MONASTIC_KNIGHT"
+msgstr "Heiliger Krieger"
+
+#, machine
+msgctxt "37edeeaec5ab0b5e"
+msgid "TOOLTIP_MONK"
+msgstr "Mönch"
+
+#, machine
+msgctxt "2d2916d603dc5f5d"
+msgid "TOOLTIP_MOUNTED_ARCHER"
+msgstr "Berittener Bogenschütze"
+
+#, machine
+msgctxt "997fd933ccaf562d"
+msgid "TOOLTIP_MOUNTED_HAND_GUNNER"
+msgstr "Dragoner"
+
+#, machine
+msgctxt "0be2695c021b7829"
+msgid "TOOLTIP_MOUNTED_SARACEN_ARCHER"
+msgstr "Berittener Bogenschütze der Saljukis"
+
+#, machine
+msgctxt "aab41a58d73c463e"
+msgid "TOOLTIP_MOUNTED_SPEARMAN"
+msgstr "Knappe"
+
+#, machine
+msgctxt "531e056fd484d042"
+msgid "TOOLTIP_NECROMANCY"
+msgstr "Höhle des Nekromanten"
+
+#, machine
+msgctxt "7e4890c449b8c9cf"
+msgid "TOOLTIP_NECROMANCY_FOUNDATION"
+msgstr "Fundament: Höhle des Nekromanten"
+
+#, machine
+msgctxt "52342d86661a08f4"
+msgid "TOOLTIP_NOMAD_VILLAGE"
+msgstr "Nomadendorf"
+
+#, machine
+msgctxt "19464c8d57f23fa7"
+msgid "TOOLTIP_OBSERVATORY"
+msgstr "Observatorium"
+
+#, machine
+msgctxt "443c5637e6e66004"
+msgid "TOOLTIP_OBSERVATORY_FOUNDATION"
+msgstr "Fundament: Observatorium"
+
+#, machine
+msgctxt "5083abf4b3cf6677"
+msgid "TOOLTIP_PAGAN_ARCHER"
+msgstr "Jägerin der Morgenröte"
+
+#, machine
+msgctxt "2fecd402b60112d1"
+msgid "TOOLTIP_PAGAN_ARCHER_UPGRADE"
+msgstr "Jägerin der Sonne"
+
+#, machine
+msgctxt "e76569bd21278b48"
+msgid "TOOLTIP_PAGAN_CASTLE"
+msgstr "Heidnische Burg"
+
+#, machine
+msgctxt "2a0a92ec388c05fd"
+msgid "TOOLTIP_PAGAN_KEEP"
+msgstr "Heidnischer Bergfried"
+
+#, machine
+msgctxt "ead6286c2e483995"
+msgid "TOOLTIP_PAGAN_KING"
+msgstr "Der König der Heiden"
+
+#, machine
+msgctxt "38f4a48036f725af"
+msgid "TOOLTIP_PAGAN_MOUNTED_BOWOMAN"
+msgstr "Berittene Jägerin"
+
+#, machine
+msgctxt "61561f3d49d63efc"
+msgid "TOOLTIP_PAGAN_PALACE"
+msgstr "Heidnischer Palast"
+
+#, machine
+msgctxt "fd03d9836be0731b"
+msgid "TOOLTIP_PAGAN_PIKEMAN"
+msgstr "Krieger der Sonne"
+
+#, machine
+msgctxt "1b0589526d7e7fb6"
+msgid "TOOLTIP_PAGAN_SPEARWOMAN"
+msgstr "Kriegerin der Morgenröte"
+
+#, machine
+msgctxt "6c75b351f95e0d41"
+msgid "TOOLTIP_PALACE"
+msgstr "Palast"
+
+#, machine
+msgctxt "ef45838c718e3387"
+msgid "TOOLTIP_PALINGS"
+msgstr "Pfahlzaun"
+
+#, machine
+msgctxt "21b975cce5100ba4"
+msgid "TOOLTIP_PALINGS_FOUNDATION"
+msgstr "Fundament: Pfahlzaun"
+
+#, machine
+msgctxt "5a633cbe7c5d08de"
+msgid "TOOLTIP_PAPACY"
+msgstr "Allerheiligstes"
+
+#, machine
+msgctxt "fad156efc755cac7"
+msgid "TOOLTIP_PAPACY_FOUNDATION"
+msgstr "Fundament: Allerheiligstes"
+
+#, machine
+msgctxt "9ae3494eccdde012"
+msgid "TOOLTIP_PATRIARCH"
+msgstr "Der korrupte und intrigante Patriarch Granitas!"
+
+#, machine
+msgctxt "9dbb627ca3079e6b"
+msgid "TOOLTIP_PEASANT"
+msgstr "Das ist ein Bauer!"
+
+#, machine
+msgctxt "a5f70751ce2e87b4"
+msgid "TOOLTIP_PENTACLE"
+msgstr "Beschwörungspentakel"
+
+#, machine
+msgctxt "c8ea493715ad9bdd"
+msgid "TOOLTIP_PIKEMAN"
+msgstr "Waffenknecht"
+
+#, machine
+msgctxt "5fd4c9eb696382b0"
+msgid "TOOLTIP_POSSESSED_PEASANT"
+msgstr "Diese Einheit ist besessen!\nSie kann Ketzerei verbreiten ..."
+
+#, machine
+msgctxt "adb90a2ec8367a7a"
+msgid "TOOLTIP_PRIEST"
+msgstr "Priester"
+
+#, machine
+msgctxt "c015785e916f43b5"
+msgid "TOOLTIP_PRINCE_PIECE"
+msgstr "Der Prinz"
+
+#, machine
+msgctxt "0473aa2ef95e99b6"
+msgid "TOOLTIP_PRISON"
+msgstr "Gefängnis"
+
+#, machine
+msgctxt "08d2b2438d0cd15f"
+msgid "TOOLTIP_PRISON_FOUNDATION"
+msgstr "Fundament: Gefängnis"
+
+#, machine
+msgctxt "ca03dd3829746972"
+msgid "TOOLTIP_RAMPARTS_TOWER"
+msgstr "Turm (Wallmauer)"
+
+#, machine
+msgctxt "acb299ded96ce85e"
+msgid "TOOLTIP_RED_TOWER"
+msgstr "Der Rote Turm"
+
+#, machine
+msgctxt "1f9d5df2fbc793c7"
+msgid "TOOLTIP_RENAISSANCE_CASTLE"
+msgstr "Renaissance-Burg"
+
+#, machine
+msgctxt "9f278a73414fb772"
+msgid "TOOLTIP_RENAISSANCE_KING"
+msgstr "Der Philosophenkönig"
+
+#, machine
+msgctxt "8c389408e8e37043"
+msgid "TOOLTIP_RENAISSANCE_PALACE"
+msgstr "Renaissance-Palast"
+
+#, machine
+msgctxt "692c86db1854025d"
+msgid "TOOLTIP_RESOURCE_WAGON"
+msgstr "Glückswagen\nErobert ihn, und vielleicht habt Ihr Glück!"
+
+#, machine
+msgctxt "1d663589f8b61a27"
+msgid "TOOLTIP_ROCKET_LAUNCHER"
+msgstr "Raketenwerfer"
+
+#, machine
+msgctxt "914d05f4ea445fdb"
+msgid "TOOLTIP_ROCK_THROWER"
+msgstr "Fomorische Bestie"
+
+#, machine
+msgctxt "ac37151bec943d27"
+msgid "TOOLTIP_ROSETTA_STONE"
+msgstr "Grab des hl. Skotavus"
+
+#, machine
+msgctxt "1ddf7a1f1fa06691"
+msgid "TOOLTIP_RURAL_ARMOURY"
+msgstr "Unabhängige örtliche Waffenkammer"
+
+#, machine
+msgctxt "d4eaba1caf451aa5"
+msgid "TOOLTIP_RURAL_BARRACKS"
+msgstr "Unabhängige örtliche Kaserne"
+
+#, machine
+msgctxt "d9254d30100f6638"
+msgid "TOOLTIP_RURAL_TAVERN"
+msgstr "Unabhängige örtliche Taverne"
+
+#, machine
+msgctxt "41e5e7706f54cd38"
+msgid "TOOLTIP_SALJUKIS_TEMPLE"
+msgstr "Tempel der Saljukis"
+
+#, machine
+msgctxt "3cdf78b8782d00fa"
+msgid "TOOLTIP_SAPPER"
+msgstr "Sappeur"
+
+#, machine
+msgctxt "ebca3e78efa5ba34"
+msgid "TOOLTIP_SARACEN_INFANTRY"
+msgstr "Infanterie der Saljukis"
+
+#, machine
+msgctxt "167e54c188ae64bc"
+msgid "TOOLTIP_SARACEN_PALACE"
+msgstr "Palast des Kalifen"
+
+#, machine
+msgctxt "31e1bf4b41dc62ef"
+msgid "TOOLTIP_SARACEN_PEASANT"
+msgstr "Bauer der Saljukis"
+
+#, machine
+msgctxt "218dbaaa56aadabc"
+msgid "TOOLTIP_SAWMILL"
+msgstr "Sägewerk"
+
+#, machine
+msgctxt "8a5d4423f2070505"
+msgid "TOOLTIP_SAWMILL_FOUNDATION"
+msgstr "Fundament: Sägewerk"
+
+#, machine
+msgctxt "7d573c625719c1a5"
+msgid "TOOLTIP_SCOUT"
+msgstr "Späher"
+
+#, machine
+msgctxt "029d8f920d186490"
+msgid "TOOLTIP_SCRIPTORIUM"
+msgstr "Skriptorium"
+
+#, machine
+msgctxt "f3a163dfd2b76e01"
+msgid "TOOLTIP_SCRIPTORIUM_FOUNDATION"
+msgstr "Fundament: Skriptorium"
+
+#, machine
+msgctxt "2dd0da0912f3e0df"
+msgid "TOOLTIP_SERGEANT"
+msgstr "Stadtwache"
+
+#, machine
+msgctxt "716a5f24e3fe97e9"
+msgid "TOOLTIP_SHOP"
+msgstr "Laden"
+
+#, machine
+msgctxt "a2906ee415b3f066"
+msgid "TOOLTIP_SHOPS_FOUNDATION"
+msgstr "Fundament: Laden"
+
+#, machine
+msgctxt "d736affdad376179"
+msgid "TOOLTIP_SIEGE_TOWER"
+msgstr "Belagerungsturm"
+
+#, machine
+msgctxt "0164f4619f6c287c"
+msgid "TOOLTIP_SPAWN_CHARACTERS"
+msgstr "Figuren erschaffen"
+
+#, machine
+msgctxt "72f0ccb2573a82a2"
+msgid "TOOLTIP_SPEARMAN"
+msgstr "Speerkämpfer"
+
+#, machine
+msgctxt "9869b619faba503d"
+msgid "TOOLTIP_SPY"
+msgstr "Spion"
+
+#, machine
+msgctxt "64fb792231c97eff"
+msgid "TOOLTIP_STABLE"
+msgstr "Ställe"
+
+#, machine
+msgctxt "fddcf66840c15adc"
+msgid "TOOLTIP_STABLES_FOUNDATION"
+msgstr "Fundament: Ställe"
+
+#, machine
+msgctxt "fc941cc469e68715"
+msgid "TOOLTIP_STANDARD_FARM_FOUNDATION"
+msgstr "Fundament: Normaler Bauernhof"
+
+#, machine
+msgctxt "4349a0b5cd347cd7"
+msgid "TOOLTIP_STOCKADE"
+msgstr "Palisade"
+
+#, machine
+msgctxt "869470477f2aa154"
+msgid "TOOLTIP_STOCKADE_FOUNDATION"
+msgstr "Fundament: Palisade"
+
+#, machine
+msgctxt "5a14d86037265dd2"
+msgid "TOOLTIP_STOCKADE_GATEHOUSE"
+msgstr "Torhaus (Palisade)"
+
+#, machine
+msgctxt "b92961ce15924273"
+msgid "TOOLTIP_STOCKADE_GATEHOUSE_FOUNDATION"
+msgstr "Fundament: Torhaus (Palisade)"
+
+#, machine
+msgctxt "3c0e09d4d224ad92"
+msgid "TOOLTIP_STOCKS"
+msgstr "Pranger"
+
+#, machine
+msgctxt "01a80dedfbc4b46b"
+msgid "TOOLTIP_STONE_ELEMENTAL"
+msgstr "Steinelementar"
+
+#, machine
+msgctxt "8218ea6fb9815464"
+msgid "TOOLTIP_SUCCUBUS"
+msgstr "Sukkubus"
+
+#, machine
+msgctxt "c5b6c69c5e43cc3d"
+msgid "TOOLTIP_SUMMONING_FOUNDATION"
+msgstr "Fundament: Beschwörungspentakel"
+
+#, machine
+msgctxt "b29316fc41a0268a"
+msgid "TOOLTIP_SUPPLY_WAGON"
+msgstr "Vorratswagen"
+
+#, machine
+msgctxt "5ed1c1507ce1f8cb"
+msgid "TOOLTIP_TAVERN"
+msgstr "Taverne"
+
+#, machine
+msgctxt "b5372013138d2c10"
+msgid "TOOLTIP_TAVERN_FOUNDATION"
+msgstr "Fundament: Taverne"
+
+#, machine
+msgctxt "74e6617d56d077f9"
+msgid "TOOLTIP_TECHNOLOGICAL_GATEHOUSE"
+msgstr "Torhaus (Zinnenmauer)"
+
+#, machine
+msgctxt "35689584cbe90ad6"
+msgid "TOOLTIP_TECHNOLOGICAL_GATEHOUSE_FOUNDATION"
+msgstr "Fundament: Torhaus (Zinnenmauer)"
+
+#, machine
+msgctxt "6f9c3584ef42f786"
+msgid "TOOLTIP_TECHNOLOGICAL_TOWER"
+msgstr "Turm (Zinnenmauer)"
+
+#, machine
+msgctxt "7022abcca550610f"
+msgid "TOOLTIP_TECHNOLOGICAL_TOWER_FOUNDATION"
+msgstr "Fundament: Turm (Zinnenmauer)"
+
+#, machine
+msgctxt "3b9b266d30f72ad8"
+msgid "TOOLTIP_TECHNO_WALL"
+msgstr "Zinnenmauer"
+
+#, machine
+msgctxt "0c976b1faed80ca9"
+msgid "TOOLTIP_TECHNO_WALL_FOUNDATION"
+msgstr "Fundament: Zinnenmauer"
+
+#, machine
+msgctxt "40a32fa3e98f757a"
+msgid "TOOLTIP_TECH_KEEP"
+msgstr "Renaissance-Bergfried"
+
+#, machine
+msgctxt "4f858950a417b345"
+msgid "TOOLTIP_TELAMAGNA"
+msgstr "Palast des Patriarchen"
+
+#, machine
+msgctxt "cc7b748889a5b68e"
+msgid "TOOLTIP_TEMPLE"
+msgstr "Heiliger Hain"
+
+#, machine
+msgctxt "dd7fd2fd89636257"
+msgid "TOOLTIP_TEMPLE_FOUNDATION"
+msgstr "Fundament: Heiliger Hain"
+
+#, machine
+msgctxt "72d5c9f66c92c1d0"
+msgid "TOOLTIP_TRADING_POST"
+msgstr "Handelsposten"
+
+#, machine
+msgctxt "72d5c9f66c92c1d0"
+msgid "TOOLTIP_TRADING_POST_FOUNDATION"
+msgstr "Handelsposten"
+
+#, machine
+msgctxt "b688ed744918806b"
+msgid "TOOLTIP_TRAINING_DUMMY"
+msgstr "Übungspuppe"
+
+#, machine
+msgctxt "aa69fdc2b0efc3f5"
+msgid "TOOLTIP_TREBUCHET"
+msgstr "Tribok"
+
+#, machine
+msgctxt "6653f64eca057d32"
+msgid "TOOLTIP_UNALIGNED_GATEHOUSE"
+msgstr "Befestigtes Torhaus"
+
+#, machine
+msgctxt "16fc8432f52a9713"
+msgid "TOOLTIP_UNALIGNED_GATEHOUSE_FOUNDATION"
+msgstr "Fundament: Befestigtes Torhaus"
+
+#, machine
+msgctxt "eb7440cbc53ac152"
+msgid "TOOLTIP_UNALIGNED_TOWER"
+msgstr "Befestigter Turm"
+
+#, machine
+msgctxt "d5186d3a451988f3"
+msgid "TOOLTIP_UNALIGNED_TOWER_FOUNDATION"
+msgstr "Fundament: Befestigter Turm"
+
+#, machine
+msgctxt "05012a33830646c5"
+msgid "TOOLTIP_UNALIGNED_WALL"
+msgstr "Befestigte Mauer"
+
+#, machine
+msgctxt "ba99c42fa122f12a"
+msgid "TOOLTIP_UNDEAD_LEGION"
+msgstr "Untote Legion"
+
+#, machine
+msgctxt "e50be0235bfa2a69"
+msgid "TOOLTIP_UNIVERSITY"
+msgstr "Universität"
+
+#, machine
+msgctxt "a1b21deaa2483be6"
+msgid "TOOLTIP_UNIVERSITY_FOUNDATION"
+msgstr "Fundament: Universität"
+
+#, machine
+msgctxt "c37ef7b4dc8f04c1"
+msgid "TOOLTIP_UPGRADES"
+msgstr "Verbesserungen erforschen"
+
+#, machine
+msgctxt "08fdca0e532c0df0"
+msgid "TOOLTIP_VANDAVAR_BARBARIAN"
+msgstr "Barbar der Vandavar"
+
+#, machine
+msgctxt "12f98c8539acc743"
+msgid "TOOLTIP_VILLAGE"
+msgstr "Dorf"
+
+#, machine
+msgctxt "8b4d96485f6fcb88"
+msgid "TOOLTIP_VILLAGE_FOUNDATION"
+msgstr "Fundament: Dorf"
+
+#, machine
+msgctxt "abbea5efb5f7e828"
+msgid "TOOLTIP_VILLAGE_LEADER"
+msgstr "Dorfvorsteher"
+
+#, machine
+msgctxt "45c927d0487a3da4"
+msgid "TOOLTIP_WAREHOUSE"
+msgstr "Lagerhaus"
+
+#, machine
+msgctxt "8b1c4354117913cd"
+msgid "TOOLTIP_WAREHOUSE_FOUNDATION"
+msgstr "Fundament: Lagerhaus"
+
+#, machine
+msgctxt "2ee7e2c7d3c72745"
+msgid "TOOLTIP_WATCHTOWER"
+msgstr "Wachturm"
+
+#, machine
+msgctxt "07d4ef9182df8bea"
+msgid "TOOLTIP_WATCHTOWER_FOUNDATION"
+msgstr "Fundament: Wachturm"
+
+#, machine
+msgctxt "f4eb84008e443153"
+msgid "TOOLTIP_WICKERMAN"
+msgstr "Der Weidenmann"
+
+#, machine
+msgctxt "65220587b0e5145d"
+msgid "TOOLTIP_WICKERMAN_FOUNDATION"
+msgstr "Fundament: Weidenmann"
+
+#, machine
+msgctxt "95586621bee192a1"
+msgid "TOOLTIP_WILD_BEHEMOTH"
+msgstr "Ein wilder Behemoth!"
+
+#, machine
+msgctxt "998a168ab02e26b5"
+msgid "TOOLTIP_WINDMILL"
+msgstr "Windmühle"
+
+#, machine
+msgctxt "141412c3acabc63a"
+msgid "TOOLTIP_WINDMILL_FOUNDATION"
+msgstr "Fundament: Windmühle"
+
+#, machine
+msgctxt "50eeac32a1df70a7"
+msgid "TOOLTIP_WITCH"
+msgstr "Eine böse Hexe"
+
+#, machine
+msgctxt "6770b9673c56e36d"
+msgid "TOOLTIP_WOOD_ELEMENTAL"
+msgstr "Holzelementar"
+
+#, machine
+msgctxt "b3708edf8c3c5c9f"
+msgid "TOOLTIP_ZOMBIE"
+msgstr "Zombie"
+
+#, machine
+msgctxt "3937d6046eccdadd"
+msgid "TWO_PLAYERS_BATTLEGROUND"
+msgstr "Schlachtfeld (2)"
+
+#, machine
+msgctxt "7e7e084a16dbef22"
+msgid "TWO_PLAYERS_COASTLINE"
+msgstr "Küste (2)"
+
+#, machine
+msgctxt "0b12c20ebb9954f8"
+msgid "TWO_PLAYERS_FORKING_RIVER"
+msgstr "Flussgabelung (2)"
+
+#, machine
+msgctxt "739f2269ff975386"
+msgid "TWO_PLAYERS_FORTRESS"
+msgstr "Festung (2)"
+
+#, machine
+msgctxt "4c601ebee7f9e108"
+msgid "TWO_PLAYERS_FOUR_PEAKS"
+msgstr "Vier Gipfel (2)"
+
+#, machine
+msgctxt "364549c2f83c92d8"
+msgid "TWO_PLAYERS_HEAVY_FOREST"
+msgstr "Dichter Wald (2)"
+
+#, machine
+msgctxt "adac77ac0e14ca9c"
+msgid "TWO_PLAYERS_HORSESHOE"
+msgstr "Hufeisen (2)"
+
+#, machine
+msgctxt "94935dd3aad0c2d2"
+msgid "TWO_PLAYERS_LAKES"
+msgstr "Seen (2)"
+
+#, machine
+msgctxt "e3e91443779f10f9"
+msgid "TWO_PLAYERS_OLYMPUS"
+msgstr "Olymp (2)"
+
+#, machine
+msgctxt "c9eae288c8696001"
+msgid "TWO_PLAYERS_RAISED_CENTRE"
+msgstr "Erhöhte Mitte (2)"
+
+#, machine
+msgctxt "221d49d079616c93"
+msgid "TWO_PLAYERS_VALLEY"
+msgstr "Tal (2)"
+
+#, machine
+msgctxt "ff0471d3806b1c0a"
+msgid "Tavern"
+msgstr "Taverne\nMaterial - %d\nErmöglicht Söldner und Spion."
+
+#, machine
+msgctxt "53d0f66904d3728d"
+msgid "Tavern_requires_Shops"
+msgstr "Taverne, benötigt: Laden"
+
+#, machine
+msgctxt "b7dee4b1637870a3"
+msgid "Technological_Gatehouse"
+msgstr "Torhaus (Zinnenmauer)\nMaterial - %d"
+
+#, machine
+msgctxt "87036f0937c45b7c"
+msgid "Technological_Tower"
+msgstr "Turm (Zinnenmauer)\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "153a856af4da38e4"
+msgid "Technological_Wall"
+msgstr "Zinnenmauer\nMaterial - %d"
+
+#, machine
+msgctxt "f0644d696f8414e3"
+msgid "Technological_Wall_to_Celestial_Wall_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Wallmauer"
+
+#, machine
+msgctxt "a56d3d5e93443407"
+msgid "Telescope_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Fernrohr"
+
+#, machine
+msgctxt "b0e54c2928dc524a"
+msgid "Temple"
+msgstr "Heiliger Hain\nMaterial - %d\nGold - %d\nErmöglicht Steinkreis und Mondtempel.\nErmöglicht die Hohepriesterin und bietet Forschungen, mit denen mehr Einheiten ernährt werden."
+
+#, machine
+msgctxt "3e177310c8407aed"
+msgid "Temple_requires_Maypole"
+msgstr "Heiliger Hain, benötigt: Maibaum"
+
+#, machine
+msgctxt "85ab4e766eb9a390"
+msgid "The_Explosives_have_been_triggered"
+msgstr "Sie sind schon ausgelöst – wartet ab ..."
+
+#, machine
+msgctxt "9adbcb918bb6230c"
+msgid "Throw_Rock"
+msgstr "Felsen schleudern"
+
+#, machine
+msgctxt "7b898d59233435cb"
+msgid "Trade"
+msgstr "Am Handelsposten handeln"
+
+#, machine
+msgctxt "bdb24c16b9fe556d"
+msgid "Trading_Post"
+msgstr "Handelsposten\nMaterial - %d\nErmöglicht Späher und Barbar"
+
+#, machine
+msgctxt "a4760a1c0a850c4d"
+msgid "Trading_Post_always_allowed"
+msgstr "Handelsposten, immer erlaubt"
+
+#, machine
+msgctxt "9ea77d0d371dc469"
+msgid "Train"
+msgstr "Üben"
+
+#, machine
+msgctxt "ccedda56d7d3ea91"
+msgid "Training_Dummy"
+msgstr "Übungspuppe\nMaterial - %d\nEinheiten, die an der Puppe üben, sammeln mit der Zeit Erfahrung."
+
+#, machine
+msgctxt "4560b9c7b29693ca"
+msgid "Training_Dummy_Requires_Barracks"
+msgstr "Übungspuppe, benötigt: Kaserne"
+
+#, machine
+msgctxt "11cb8c8baeeae4ce"
+msgid "Trebuchet"
+msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächtigste Belagerungswaffe.\nHervorragend gegen Gebäude."
+
+#, machine
+msgctxt "f1bf7d30fb12ec26"
+msgid "Trebuchet"
+msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächtigste Belagerungswaffe.\nHervorragend gegen Gebäude."
+
+#, machine
+msgctxt "d9e72bd7862fe7ad"
+msgid "Trebuchet_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Tribok"
+
+#, machine
+msgctxt "49ab48cf070317e5"
+msgid "Trebuchet_requires_the_Observatory"
+msgstr "Tribok, benötigt: Tribok (Observatorium)"
+
+#, machine
+msgctxt "563551421058370f"
+msgid "Tribute_Received"
+msgstr "Ihr habt Tribut erhalten!"
+
+#, machine
+msgctxt "cdf1edb78a3f7cb0"
+msgid "Trigger_Explosives"
+msgstr "Sprengen!"
+
+#, machine
+msgctxt "f462f856b0097f1f"
+msgid "USING_OLD_DATA_MSG"
+msgstr "Die Version dieser Datendatei passt offenbar nicht zur Version der EXE.\nBitte benutzt die neuen Daten."
+
+#, machine
+msgctxt "893256d66668a67e"
+msgid "UnGarrison_Hand_to_Hand_Units"
+msgstr "Nahkämpfer herausschicken"
+
+#, machine
+msgctxt "2e9b2796d9cc0276"
+msgid "Unaligned_Gatehouse"
+msgstr "Befestigtes Torhaus\nMaterial - %d"
+
+#, machine
+msgctxt "48a3c1f8296b9948"
+msgid "Unaligned_Tower"
+msgstr "Befestigter Turm\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "74a790b89d0f072f"
+msgid "Unaligned_Wall"
+msgstr "Befestigte Mauer\nMaterial - %d"
+
+#, machine
+msgctxt "b8a4c530e65f0e1d"
+msgid "Unaligned_Wall_to_Technological_Wall_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Befestigungen"
+
+#, machine
+msgctxt "77165a9003d28251"
+msgid "Undead_Legion"
+msgstr "Untote Legion\nNahrung - %d\nNahrungsverbrauch - %d\nHervorragende schwere Infanterie."
+
+#, machine
+msgctxt "7b8f9015e2432b68"
+msgid "Undead_Legion_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Anrufung der Hekate"
+
+#, machine
+msgctxt "1cd71e7614e66d1f"
+msgid "Undead_Legion_requires_Invocation_of_Hecate"
+msgstr "Untote Legion, benötigt: Anrufung der Hekate"
+
+#, machine
+msgctxt "436ef6fee33b79f1"
+msgid "Undead_Legion_requires_Invocation_of_Hecate"
+msgstr "Untote Legion, benötigt: Anrufung der Hekate"
+
+#, machine
+msgctxt "03b8138af3aa06f3"
+msgid "Ungarrison"
+msgstr "Besatzung herausschicken"
+
+#, machine
+msgctxt "e166158a8bf800c7"
+msgid "University"
+msgstr "Universität\nMaterial - %d\nGold - %d\nBietet die Forschung Bombarde.\nErmöglicht Musketiere in der Kaserne.\nBietet die Forschungen Verbesserte Windmühle, Verbessertes Sägewerk und Raketentechnik."
+
+#, machine
+msgctxt "241ebe8385e10499"
+msgid "University_requires_Observatory"
+msgstr "Universität, benötigt: Observatorium"
+
+#, machine
+msgctxt "7efbf9fdacfeb073"
+msgid "Unlimber_Launcher"
+msgstr "Raketenwerfer abprotzen"
+
+#, machine
+msgctxt "8b38af517fed9ad0"
+msgid "Unlimber_Ribaudequin"
+msgstr "Ribauldequin abprotzen"
+
+#, machine
+msgctxt "288b536ecde54537"
+msgid "Unlimber_Trebuchet"
+msgstr "Tribok abprotzen"
+
+#, machine
+msgctxt "e8231e2b3c2cacef"
+msgid "Unload_Passengers"
+msgstr "An Land gehen"
+
+#, machine
+msgctxt "7688d5aaeda2ee77"
+msgid "Upgrade_Holy_Chapter"
+msgstr "Ausbau zum Heiligen Kapitel\nGold - %d\nBaut das Kloster zum Heiligen Kapitel aus."
+
+#, machine
+msgctxt "8d0d970296c9d1e4"
+msgid "Upgrade_To_Celestial_Tower"
+msgstr "Mauer zum Turm (Wallmauer) ausbauen\nMaterial - %d\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "8291a27345346413"
+msgid "Upgrade_To_Tech_Tower"
+msgstr "Mauer zum Turm (Zinnenmauer) ausbauen\nMaterial - %d\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "28780c962bcceccd"
+msgid "Upgrade_To_Unaligned_Tower"
+msgstr "Mauer zum befestigten Turm ausbauen\nMaterial - %d\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "24aac167968736cd"
+msgid "Upgrade_Tower"
+msgstr "Wachturm zum Fort ausbauen\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "c8af9d1a1872d214"
+msgid "Upgrade_to_Holy_Fortress"
+msgstr "Zur Heiligen Festung ausbauen\nMaterial - %d\nGold - %d"
+
+#, machine
+msgctxt "29bbff1b0c961572"
+msgid "VALHALLA_ARMIES_DESTROYED_TEXT"
+msgstr "\\cEure Armee ist vernichtet! Ihr seid besiegt!"
+
+#, machine
+msgctxt "0b3b1a7ea507a934"
+msgid "VALHALLA_ARMIES_WIN"
+msgstr "\\cIhr habt die Truppen Eures Gegners in alle Winde zerstreut. Ihr habt gesiegt!"
+
+#, machine
+msgctxt "8a817634d8fb9bd2"
+msgid "Vandavar"
+msgstr "Barbar der Vandavar\nNahrung - %d\nNahrungsverbrauch - %d\nBarbaren der Vandavar können Gebäude niederbrennen und Rohstoffe von feindlichen Bauern, Dörfern, Gutshöfen und Lagerhäusern plündern."
+
+#, machine
+msgctxt "b7719b9a60356637"
+msgid "Vandavar_Barbarian_requires_Sacred_Grove"
+msgstr "Barbar der Vandavar, benötigt: Heiliger Hain"
+
+#, machine
+msgctxt "dea20d89e35ce9c4"
+msgid "Village"
+msgstr "Dorf\nMaterial - %d\nBauern liefern Rohstoffe ins Dorf.\nDas Dorf schickt sie mit einem Karren zum Gutshof."
+
+#, machine
+msgctxt "a1eeffb24d48e76e"
+msgid "Village_always_allowed"
+msgstr "Dorf, immer erlaubt"
+
+#, machine
+msgctxt "f3ad07eeb3b35c91"
+msgid "Vision"
+msgstr "Visionen\nAktuelles Mana: %d Kosten: %d\nWählt eine feindliche Einheit, dann seht Ihr für kurze Zeit alle feindlichen Einheiten."
+
+#, machine
+msgctxt "d32cc8dc8c01a5f9"
+msgid "WRONG_EXE_BUILD_FOR_DATA_MSG"
+msgstr "Diese Daten gehören zum EXE-Build %d, Ihr habt EXE-Build %d"
+
+#, machine
+msgctxt "2cd66275a0ed6c67"
+msgid "Warehouse"
+msgstr "Lagerhaus\nMaterial - %d\nErmöglicht Vorratswagen und Händler.\nRohstoffe können an ein Lagerhaus geliefert werden.\nBietet die Forschung Nachschubwesen."
+
+#, machine
+msgctxt "44f1f132f7f497bc"
+msgid "Warehouse_requires_Guildhall"
+msgstr "Lagerhaus, benötigt: Gildenhaus"
+
+#, machine
+msgctxt "af9de458405cb913"
+msgid "Watch_Tower"
+msgstr "Wachturm\nMaterial - %d\nEinheiten können ihn besetzen.\nSchützen im Innern schießen heraus."
+
+#, machine
+msgctxt "ad1a4c866a432784"
+msgid "Watch_Tower_requires_Barracks"
+msgstr "Wachturm, benötigt: Kaserne"
+
+#, machine
+msgctxt "f74056014b3d25cd"
+msgid "Wickerman"
+msgstr "Weidenmann\nMaterial - %d\nGold - %d\nErschafft Abaddon.\nErmöglicht den Behemoth am Steinkreis.\nVerbessert Jägerin der Morgenröte und Schlachtreiter.\nErmöglicht Krieger der Sonne in der Halle der Krieger."
+
+#, machine
+msgctxt "2db25c7000043ebe"
+msgid "Wickerman_requires_Black_Mass"
+msgstr "Weidenmann, benötigt: Mondtempel"
+
+#, machine
+msgctxt "49997c7abb5703eb"
+msgid "Windmill"
+msgstr "Windmühle\nMaterial - %d\nGold - %d\nErhöht die Nahrungsproduktion.\nBauern von den Feldern besuchen die Windmühle auf dem Weg zu Gutshof oder Dorf.\nBaut die Windmühle in die Nähe Eurer Bauernhöfe."
+
+#, machine
+msgctxt "b198b33599485ad1"
+msgid "Windmill_requires_Guildhall"
+msgstr "Windmühle, benötigt: Gildenhaus"
+
+#, machine
+msgctxt "9d313d67b10f579c"
+msgid "Wood_Elemental"
+msgstr "Holzelementar beschwören\nMächtig, gut gegen Einheiten und Gebäude, aber anfällig gegen Exorzismus und Feuer."
+
+#, machine
+msgctxt "ea4d9a3589b35107"
+msgid "Wood_Elemental_requires_Arcanum"
+msgstr "Holzelementar, benötigt: Erzdruide"
+
+#, machine
+msgctxt "f902b46318dc48c8"
+msgid "Wood_Pile"
+msgstr "Holzstapel"
+
+#, machine
+msgctxt "95b4534a1ce0576f"
+msgid "YOU_ARE_OUT_OF_FOOD"
+msgstr "\\cEuer Volk hungert!\nIhr müsst mehr Nahrung erzeugen."
+
+#, machine
+msgctxt "d05af19581b423a4"
+msgid "YOU_ARE_UNDER_ATTACK"
+msgstr "\\cIhr werdet angegriffen!"
+
+#, machine
+msgctxt "752dbf154b25080a"
+msgid "YOU_CHEAT"
+msgstr "Elender Schummler – das könnt Ihr Euch nicht leisten"
+
+#, machine
+msgctxt "823ff48e58fa3844"
+msgid "You_have_already_reached_your_population_Limit"
+msgstr "Ihr habt Eure Bevölkerungsgrenze schon erreicht!"
+
+#, machine
+msgctxt "b98edb875ca669a0"
+msgid "Zombie"
+msgstr "Zombie\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nHeilt sich selbst.\nKann getötete feindliche Bauern als Zombies erwecken."
+
+#, machine
+msgctxt "e0cd35e9dedeffb6"
+msgid "Zombie_Upgrade_currently_in_progress"
+msgstr "Wird gerade erforscht: Nekromantie"
+
+#, machine
+msgctxt "b9aa6d9b1109d809"
+msgid "Zombie_requires_Necromancy"
+msgstr "Zombie, benötigt: Nekromantie (Arkanum)"
+
+#, machine
+msgctxt "30a5143eee4bbc5a"
+msgid "continue_shopping"
+msgstr "Weiter im Laden handeln"
+
+#, machine
+msgctxt "215ee449afb35e5f"
+msgid "pause_shopping"
+msgstr "Handel im Laden anhalten"
