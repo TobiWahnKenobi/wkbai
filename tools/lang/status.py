@@ -11,7 +11,7 @@
                                                    the same for the original game's texts, by their
                                                    keys, for the originals in game-texts.tsv
     python tools/lang/status.py --release          the release gate: fails while any text of a
-                                                   language in tools/lang/shipped.txt is missing,
+                                                   language in redata/lang/shipped.txt is missing,
                                                    outdated or has other places than the English.
                                                    Languages not in it are left out of releases
 
@@ -39,7 +39,7 @@ INTERFACE = Path(__file__).resolve().parent / 'interface.tsv'
 # the installer's texts (packaging/wkbai.nsi), in the same .po files
 INSTALLER = ROOT / 'packaging' / 'installer-texts.tsv'
 # the languages releases have; the others in redata/lang are left out until they are complete
-SHIPPED = Path(__file__).resolve().parent / 'shipped.txt'
+SHIPPED = LANG / 'shipped.txt'  # (the game reads it too: Loc::IsComplete)
 GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.

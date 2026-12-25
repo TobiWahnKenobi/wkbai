@@ -38,8 +38,21 @@ namespace Loc {
 	// Those with a file (and English), in the order of the list
 	std::vector<const LanguageInfo*> AvailableLanguages();
 
-	// The language of wkconfig.json's "language", or without one the system's
+	// Whether every text of a language is translated: those in redata/lang/shipped.txt (which the
+	// release gate checks, tools/lang/status.py --release), and English
+	bool IsComplete(std::string_view code);
+
+	// The language of wkconfig.json's "language". Without one, English: settings from before the
+	// languages came stay as they were. "auto" (a new wkconfig.json's, settings.cpp and the
+	// installer): the system's if it is complete, else the main menu asks (QuestionDue). Either way
+	// the language is written there, so a later update never changes it: only the player does.
 	void Init();
+	// "auto" decided: the system's language ("" if wkbai doesn't know it), "" to ask the player,
+	// English when there is no other to choose
+	std::string FirstLanguage(const std::string& system, const std::vector<std::string>& available, const std::vector<std::string>& complete);
+	bool QuestionDue();
+	// The player's answer: set, and saved in wkconfig.json
+	void Choose(const std::string& code);
 	// A language's code; "en", or the test language "x-check" (longer texts with accents, Cyrillic
 	// and Chinese letters, in marks: what shows without them has no key yet). An unknown one: English.
 	void SetLanguage(const std::string& code);

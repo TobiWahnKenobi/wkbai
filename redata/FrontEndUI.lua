@@ -570,6 +570,36 @@ Screens.main = {
 	end,
 }
 
+-- The first start on a system whose language wkbai has no complete translation for: which one?
+-- (FE_Frame opens it before the main menu; Loc::QuestionDue). Esc doesn't answer it.
+Screens.language = {
+	background = sunsetBackground,
+	help = "main",
+	onEscape = function() end,
+	draw = function()
+		local list = languageQuestion()
+		if not list then pop() return end
+		title(tr("language.title", "Choose the language"))
+		centredText(FONT_TEXT, tr("language.later", "You can change it at any time in the options."), X(0), Y(90), W, L(30), WHITE)
+		-- (in columns of ten)
+		local columns = math.ceil(#list / 10)
+		local bw, bh, pitch = L(280), L(44), L(80)
+		for i, l in ipairs(list) do
+			local column, row = math.floor((i - 1) / 10), (i - 1) % 10
+			local x = W / 2 + (column - columns / 2) * L(330) + L(25)
+			local y = Y(170) + row * pitch
+			if button(l.name, x, y, bw, bh) then
+				chooseLanguage(l.code)
+				pop()
+				return
+			end
+			if not l.complete then
+				centredText(FONT_LIST, tr("language.not-complete", "Not complete: parts are in English"), x, y + bh + L(2), bw, L(20), GREY)
+			end
+		end
+	end,
+}
+
 -- Editors ------------------------------------------------------------------------------
 -- wkbai's own: the main menu's Editors button, as the Tutorial screen (a global: the file's main
 -- chunk is at Lua's limit of 200 locals)
@@ -3977,7 +4007,10 @@ Screens.options = {
 				local text = o.choices[index + 1] or "?"
 				if button(text, cx, ry + L(6), L(220), L(38), enabled) then setOption(o.id, (index + 1) % #o.choices) end
 				-- (no person has checked these texts yet)
-				local _, _, machine = getLanguage()
+				local _, _, machine, complete = getLanguage()
+				if o.id == "language" and not complete then
+					drawText(FONT_LIST, cx + L(240), ry + L(4), tr("language.not-complete", "Not complete: parts are in English"), GREY, S)
+				end
 				if o.id == "language" and machine > 0 then
 					drawText(FONT_LIST, cx + L(240), ry + L(22), tr("option.language.machine", "Translated by a machine. You can help: redata/lang/TRANSLATING.md"), GREY, S)
 				end
@@ -4545,14 +4578,17 @@ function FE_Frame(place)
 	menuCursor = ""
 
 	if place == "game" then drawGameWindows() end
-	if place == "menu" and #stack == 0 then push("main") end
+	if place == "menu" and #stack == 0 then
+		push("main")
+		if languageQuestion() then push("language") end
+	end
 	if #stack == 0 then setMenuCursor("") return end
 
 	local name = stack[#stack]
 	local screen = Screens[name]
 	-- the help: the screen shown (F1 over nothing opens its page)
 	FE_Help.screen = name
-	setHelpScreen("ui/frontend/" .. name)
+	setHelpScreen("ui/frontend/" .. (screen.help or name))
 	if place == "game" then
 		-- the screens opened from the in-game menu draw over the dimmed game
 		if name ~= "ingame" then drawRect(0, 0, W, H, DIM) end

@@ -98,13 +98,13 @@ def build_manual(out):
 
 
 def check_translations():
-    """Every text of every language a release has (tools/lang/shipped.txt) must be translated.
+    """Every text of every language a release has (redata/lang/shipped.txt) must be translated.
     -> their codes; the others in redata/lang are left out."""
     r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'lang' / 'status.py'), '--release'],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
         sys.exit(f'the translations are not complete (tools/lang/status.py):\n{r.stdout}{r.stderr}')
-    lines = [line.split('#')[0].strip() for line in (ROOT / 'tools' / 'lang' / 'shipped.txt').read_text(encoding='utf-8').splitlines()]
+    lines = [line.split('#')[0].strip() for line in (ROOT / 'redata' / 'lang' / 'shipped.txt').read_text(encoding='utf-8').splitlines()]
     return [line for line in lines if line]
 
 
@@ -157,7 +157,7 @@ def collect(build, tag=None, trial_languages=None):
         if path.is_file():
             # (<code>.po and <code>.game.po of a language that isn't complete yet)
             if path.parent == ROOT / 'redata' / 'lang' and path.suffix == '.po' and path.name.split('.')[0] not in languages:
-                print(f'{path.name}: not in tools/lang/shipped.txt, left out')
+                print(f'{path.name}: not in redata/lang/shipped.txt, left out')
                 continue
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
     # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
