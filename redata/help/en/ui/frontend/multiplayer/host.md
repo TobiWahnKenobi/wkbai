@@ -73,7 +73,7 @@ A guest who doesn't fit is turned away with the reason.
 
 Which wkbai the guests must run (a click takes the next):
 
-- **Builds: any of this network version:** any wkbai that speaks the same network version.
+- **Builds: any of this network version:** any wkbai that speaks the same network version. It is the least that is needed: a guest with another network version is always turned away, with the reason.
 - **Builds: the host's version** (at first): the same version as yours, unchanged.
 - **Builds: identical to the host's:** a program identical to yours, checked by a challenge when the guest connects.
 

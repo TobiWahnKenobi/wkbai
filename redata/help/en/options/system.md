@@ -1,18 +1,32 @@
 ---
 title: System
-ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/displayMode#display-mode, option/vsync#v-sync, option/fpsLimit#frame-rate-limit, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size]
+ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/language#language, option/displayMode#display-mode, option/vsync#v-sync, option/fpsLimit#frame-rate-limit, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size]
 order: 50
 ---
 
 # System
 
-The window, the graphics interface and the size of the interface.
+The language, the window, the graphics interface and the size of the interface.
 
 ![The System page](shot:options-system)
 
 ## Renderer
 
 The graphics interface wkbai draws with: **Direct3D 12** (the default) or **Vulkan**. Both look the same; try the other if one gives trouble with your graphics driver. Takes effect after a restart.
+
+## Language
+
+The language of wkbai's menus, panels and messages, each written in its own name. A click takes the next one, and it shows at once. Only the languages your wkbai came with are here: releases have English only so far, and then a click changes nothing.
+
+- **The original game's texts** (names, tooltips, messages) are translated too when your copy of the game is in English. The texts of a copy in another language, and those of mods, stay as they are.
+- **The [timeline](../ui/hud/chronicle.md#timeline)**, its export, the announcements, the replay's event log, the AI Generals' names and the heroes' epithets follow the language too.
+- **"Not complete: parts are in English":** some texts have no translation yet and show in English.
+- **"Translated by a machine":** nobody has checked some of the translations yet. The file `redata\lang\TRANSLATING.md` in wkbai's folder explains how to help.
+- **In multiplayer** every player has their own language. What players type in the chat stays as they wrote it.
+
+On a new installation wkbai [picks the language or asks](../install.md#the-language). After that it only changes when you change it, not with an update. Settings from an earlier wkbai, from before it had languages, stay in English until you choose another one.
+
+This help has its own choice, [Help language](../using-help.md#the-help-window).
 
 ## Display mode
 

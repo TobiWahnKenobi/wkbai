@@ -37,6 +37,12 @@ Start **wkbai** from the Start menu, or `wkbai.exe` in its folder. On the first 
 4. **Makes your own folder,** `%APPDATA%\wkbai`, for saves, replays, campaigns and crash reports ([files and folders](files.md)).
 5. **Plays the game's intro video**, if it is in the game folder, then shows the [main menu](ui/frontend/main.md). Esc, Space, Enter or a left click skips the video.
 
+### The language
+
+A wkbai that came with more than one language takes Windows' language on a new installation, if its translation is complete. Otherwise **Choose the language** comes before the main menu: click one. Those marked "Not complete: parts are in English" are still being translated. You can change it at any time in [Options > System > Language](options/system.md#language). Releases have English only so far, so they don't ask.
+
+### Graphics and shaders
+
 On the first start wkbai also chooses a [graphics quality](options/graphics/quality.md#on-the-first-start) for your graphics card; the [benchmark](options/graphics/quality.md#benchmark) in the Options finds the best one by measuring.
 
 The first start, and the first time you load a map, take longer: wkbai prepares its shaders for your graphics card. It keeps them, so later starts are much quicker. After a driver update it prepares them once more.
