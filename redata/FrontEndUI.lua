@@ -580,10 +580,12 @@ Screens.language = {
 		local list = languageQuestion()
 		if not list then pop() return end
 		title(tr("language.title", "Choose the language"))
-		centredText(FONT_TEXT, tr("language.later", "You can change it at any time in the options."), X(0), Y(90), W, L(30), WHITE)
-		-- (in columns of ten)
+		-- (in columns of ten, on a dark panel: the sky behind is as bright as the texts)
 		local columns = math.ceil(#list / 10)
 		local bw, bh, pitch = L(280), L(44), L(80)
+		local pw = math.max(columns * L(330) + L(40), L(560))
+		panel((W - pw) / 2, Y(76), pw, Y(170) - Y(76) + (math.min(#list, 10) - 1) * pitch + bh + L(44), true)
+		centredText(FONT_TEXT, tr("language.later", "You can change it at any time in the options."), X(0), Y(100), W, L(30), WHITE)
 		for i, l in ipairs(list) do
 			local column, row = math.floor((i - 1) / 10), (i - 1) % 10
 			local x = W / 2 + (column - columns / 2) * L(330) + L(25)
@@ -594,7 +596,7 @@ Screens.language = {
 				return
 			end
 			if not l.complete then
-				centredText(FONT_LIST, tr("language.not-complete", "Not complete: parts are in English"), x, y + bh + L(2), bw, L(20), GREY)
+				centredText(FONT_LIST, tr("language.not-complete", "Not complete: parts are in English"), x, y + bh + L(2), bw, L(20), WHITE)
 			end
 		end
 	end,
