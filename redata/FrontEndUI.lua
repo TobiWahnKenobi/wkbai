@@ -113,9 +113,13 @@ end
 
 ---------------------------------------------------------------------------- Widgets
 
--- Text centred in a box
-local function centredText(font, text, x, y, w, h, colour)
+-- Text centred in a box; at most maxWidth wide: a longer one (a translation) is drawn smaller
+local function centredText(font, text, x, y, w, h, colour, maxWidth)
 	local scale = S
+	if maxWidth then
+		local full = textWidth(font, text, scale)
+		if full > maxWidth and maxWidth > 0 then scale = scale * maxWidth / full end
+	end
 	local tw = textWidth(font, text, scale)
 	local th = fontHeight(font, scale)
 	drawText(font, x + (w - tw) / 2, y + (h - th) / 2, text, colour, scale)
@@ -151,7 +155,7 @@ local function button(text, x, y, w, h, enabled, selected, help)
 	local font = (h < L(30)) and FONT_SMALL_BUTTON or FONT_BUTTON
 	-- a label wider than the space inside the rims (an option's longer choice) takes the small font
 	if font == FONT_BUTTON and textWidth(font, text, S) > w - L(40) then font = FONT_SMALL_BUTTON end
-	centredText(font, text, x, y, w, h, enabled and WHITE or GREY)
+	centredText(font, text, x, y, w, h, enabled and WHITE or GREY, w - math.min(math.max(L(24), h * 0.9), w * 0.25))
 	return hot and mouse.released
 end
 
@@ -183,16 +187,20 @@ end
 -- Tabs in a row; returns the index of the selected tab
 local function tabs(labels, selected, x, y, h, enabledList, helps)
 	local cx = x
+	-- a row wider than the window (longer words in another language): all of them narrower
+	local all, fit = 0, 1
+	for _, label in ipairs(labels) do all = all + textWidth(FONT_BUTTON, label, S) + L(58) end
+	if all > W - 2 * x and W > 2 * x then fit = (W - 2 * x) / all end
 	for i, label in ipairs(labels) do
-		local w = textWidth(FONT_BUTTON, label, S) + L(56)
+		local w = (textWidth(FONT_BUTTON, label, S) + L(56)) * fit
 		local enabled = not enabledList or enabledList[i] ~= false
 		local hot = enabled and hovered(cx, y, w, h)
 		uiElement("tab:" .. trSource(label), label, cx, y, w, h, enabled, (helps and helps[i]) or FE_Help.idsFor(label))
 		local suffix = (i == selected) and "_Dep" or (hot and "_High" or "")
 		threeSlice(ART.tab, suffix, TAB_RIM, cx, y, w, h)
-		centredText(FONT_BUTTON, label, cx, y, w, h, (i == selected) and WHITE or (enabled and GREY or DARK_GREY))
+		centredText(FONT_BUTTON, label, cx, y, w, h, (i == selected) and WHITE or (enabled and GREY or DARK_GREY), w - L(50) * fit)
 		if hot and mouse.released then selected = i end
-		cx = cx + w + L(2)
+		cx = cx + w + L(2) * fit
 	end
 	return selected
 end
@@ -3651,14 +3659,22 @@ local keyState = { scroll = 0, capture = nil }
 -- a key's name as shown: punctuation in words (the bitmap fonts have no brackets, and their thin
 -- "-" can vanish when scaled)
 local KEY_WORDS = FE_Texts{ ["-"] = trk("keyname.minus", "Minus"), ["+"] = trk("keyname.plus", "Plus"), ["="] = trk("keyname.equals", "Equals"), ["["] = trk("keyname.left-bracket", "Left bracket"), ["]"] = trk("keyname.right-bracket", "Right bracket"),
-	[";"] = trk("keyname.semicolon", "Semicolon"), ["'"] = trk("keyname.apostrophe", "Apostrophe"), ["\\"] = trk("keyname.backslash", "Backslash"), ["/"] = trk("keyname.slash", "Slash"), ["`"] = trk("keyname.grave", "Grave"), [","] = trk("keyname.comma", "Comma"), ["."] = trk("keyname.period", "Period") }
+	[";"] = trk("keyname.semicolon", "Semicolon"), ["'"] = trk("keyname.apostrophe", "Apostrophe"), ["\\"] = trk("keyname.backslash", "Backslash"), ["/"] = trk("keyname.slash", "Slash"), ["`"] = trk("keyname.grave", "Grave"), [","] = trk("keyname.comma", "Comma"), ["."] = trk("keyname.period", "Period"),
+	-- SDL's names of the other keys (SDL_GetScancodeName) and the modifiers (KeyChord::text)
+	["Up"] = trk("keyname.up", "Up"), ["Down"] = trk("keyname.down", "Down"), ["Left"] = trk("keyname.left", "Left"), ["Right"] = trk("keyname.right", "Right"), ["Space"] = trk("keyname.space", "Space"),
+	["Return"] = trk("keyname.return", "Return"), ["Escape"] = trk("keyname.escape", "Escape"), ["Tab"] = trk("keyname.tab", "Tab"), ["Backspace"] = trk("keyname.backspace", "Backspace"), ["Delete"] = trk("keyname.delete", "Delete"),
+	["Insert"] = trk("keyname.insert", "Insert"), ["Home"] = trk("keyname.home", "Home"), ["End"] = trk("keyname.end", "End"), ["PageUp"] = trk("keyname.page-up", "Page Up"), ["PageDown"] = trk("keyname.page-down", "Page Down"),
+	["CapsLock"] = trk("keyname.caps-lock", "Caps Lock"), ["PrintScreen"] = trk("keyname.print-screen", "Print Screen"), ["ScrollLock"] = trk("keyname.scroll-lock", "Scroll Lock"), ["Pause"] = trk("keyname.pause", "Pause"), ["Numlock"] = trk("keyname.num-lock", "Num Lock"),
+	["Ctrl"] = trk("keyname.ctrl", "Ctrl"), ["Shift"] = trk("keyname.shift", "Shift"), ["Alt"] = trk("keyname.alt", "Alt"), ["Left Ctrl"] = trk("keyname.left-ctrl", "Left Ctrl"), ["Right Ctrl"] = trk("keyname.right-ctrl", "Right Ctrl"),
+	["Left Shift"] = trk("keyname.left-shift", "Left Shift"), ["Right Shift"] = trk("keyname.right-shift", "Right Shift"), ["Left Alt"] = trk("keyname.left-alt", "Left Alt"), ["Right Alt"] = trk("keyname.right-alt", "Right Alt"), ["Keypad Enter"] = trk("keyname.keypad-enter", "Keypad Enter") }
 local function keyLabel(key)
 	-- the modifiers up to the last "+" that isn't the key itself
 	local cut = 0
 	for i = 1, #key - 1 do if string.sub(key, i, i) == "+" then cut = i end end
 	local mods, name = string.sub(key, 1, cut), string.sub(key, cut + 1)
+	mods = string.gsub(mods, "%a+", function(m) return KEY_WORDS[m] end)
 	local pad = string.match(name, "^Keypad (.)$")
-	if pad and KEY_WORDS[pad] then return mods .. tr("fe.keypad-key", "Keypad {key}", { key = KEY_WORDS[pad] }) end
+	if pad then return mods .. tr("fe.keypad-key", "Keypad {key}", { key = KEY_WORDS[pad] or pad }) end
 	return mods .. (KEY_WORDS[name] or name)
 end
 

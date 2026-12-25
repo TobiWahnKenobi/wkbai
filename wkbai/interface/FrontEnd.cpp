@@ -1175,8 +1175,26 @@ struct FrontEnd::Impl {
 				std::string campaigns;
 				for (const std::string& c : m.campaigns)
 					campaigns += (campaigns.empty() ? "" : ", ") + c;
-				list[i++] = lua.create_table_with("id", m.id, "name", m.name, "description", m.description, "kind", m.kind,
-					"version", m.version, "enabled", m.enabled, "problem", m.problem, "campaigns", campaigns);
+				// (file.cpp finds the mods before the language is known, so their texts are made here)
+				std::string kind = m.kind, problem;
+				if (kind == "archive in the game folder")
+					kind = Tr("mods.archive", "archive in the game folder");
+				else if (kind == "data folder in the game folder")
+					kind = Tr("mods.data-folder", "data folder in the game folder");
+				else if (kind == "mod folder")
+					kind = Tr("mods.mod-folder", "mod folder");
+				for (const auto& [what, about] : m.problems) {
+					problem += problem.empty() ? "" : "; ";
+					if (what == "missing")
+						problem += Tr("mods.needs-missing", "needs \"{name}\", which isn't installed", { { "name", about } });
+					else if (what == "disabled")
+						problem += Tr("mods.needs-disabled", "needs \"{name}\", which is disabled", { { "name", about } });
+					else
+						problem += Tr("mods.newer-format", "made for a newer wkbai (mod format {format}, this one has {own})",
+							{ { "format", about }, { "own", std::to_string(MOD_API_VERSION) } });
+				}
+				list[i++] = lua.create_table_with("id", m.id, "name", m.name, "description", m.description, "kind", kind,
+					"version", m.version, "enabled", m.enabled, "problem", problem, "campaigns", campaigns);
 			}
 			return list;
 		});

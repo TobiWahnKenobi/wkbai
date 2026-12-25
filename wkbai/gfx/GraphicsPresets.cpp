@@ -3,6 +3,7 @@
 
 #include "GraphicsPresets.h"
 #include "RenderSettings.h"
+#include "../Localization.h"
 #include "../settings.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -194,11 +195,11 @@ int GpuPresetTier(const GpuInfo& gpu, std::string* why)
 	static const char* const strongIntegrated[] = { "Radeon 780M", "Radeon 880M", "Radeon 890M", "Radeon 8050S", "Radeon 8060S",
 		"Arc 130V", "Arc 140V", nullptr };
 	if (!gpu.known) {
-		say("graphics card unknown: Medium");
+		say(Tr("gpu.unknown", "graphics card unknown: Medium"));
 		return PRESET_MEDIUM;
 	}
 	if (gpu.type == GpuInfo::SOFTWARE) {
-		say("software renderer: Original");
+		say(Tr("gpu.software", "software renderer: Original"));
 		return PRESET_ORIGINAL;
 	}
 	const std::string n = lower(gpu.name);
@@ -206,40 +207,40 @@ int GpuPresetTier(const GpuInfo& gpu, std::string* why)
 		&& (n.find(" pro") != std::string::npos || n.find(" max") != std::string::npos || n.find(" ultra") != std::string::npos);
 	if (gpu.type == GpuInfo::INTEGRATED) {
 		if (appleStrong || nameHas(gpu.name, strongIntegrated)) {
-			say("integrated graphics on the list of strong ones: Medium");
+			say(Tr("gpu.strong-integrated", "integrated graphics on the list of strong ones: Medium"));
 			return PRESET_MEDIUM;
 		}
-		say("integrated graphics: Low");
+		say(Tr("gpu.integrated", "integrated graphics: Low"));
 		return PRESET_LOW;
 	}
 	if (gpu.type == GpuInfo::UNKNOWN && gpu.vramMB == 0) {
-		say("graphics card's kind and memory unknown: Medium");
+		say(Tr("gpu.kind-unknown", "graphics card's kind and memory unknown: Medium"));
 		return PRESET_MEDIUM;
 	}
 	int tier;
 	if (gpu.vramMB < 3 * 1024) {
 		tier = PRESET_LOW;
-		say("under 3 GB of graphics memory: Low");
+		say(Tr("gpu.under-3-gb", "under 3 GB of graphics memory: Low"));
 	}
 	else if (gpu.vramMB < 6 * 1024) {
 		tier = PRESET_MEDIUM;
-		say("3 to 6 GB of graphics memory: Medium");
+		say(Tr("gpu.3-to-6-gb", "3 to 6 GB of graphics memory: Medium"));
 	}
 	else if (gpu.vramMB < 10 * 1024) {
 		tier = PRESET_HIGH;
-		say("6 to 10 GB of graphics memory: High");
+		say(Tr("gpu.6-to-10-gb", "6 to 10 GB of graphics memory: High"));
 	}
 	else {
 		tier = PRESET_VERYHIGH;
-		say("10 GB of graphics memory or more: Very high");
+		say(Tr("gpu.10-gb", "10 GB of graphics memory or more: Very high"));
 	}
 	if (!gpu.rayTracing && tier > PRESET_HIGH) {
 		tier = PRESET_HIGH;
-		say("no ray tracing (a card of an earlier generation): at most High");
+		say(Tr("gpu.no-ray-tracing", "no ray tracing (a card of an earlier generation): at most High"));
 	}
 	if (gpu.rayTracing && gpu.vramMB >= 12 * 1024 && nameHas(gpu.name, ultraCards)) {
 		tier = PRESET_ULTRA;
-		say("on the list of the fastest cards, with ray tracing and 12 GB or more: Ultra");
+		say(Tr("gpu.fastest", "on the list of the fastest cards, with ray tracing and 12 GB or more: Ultra"));
 	}
 	return tier;
 }
@@ -303,6 +304,7 @@ void ApplyFirstStartPreset()
 		return;
 	std::string why;
 	const int tier = GpuPresetTier(g_gpuInfo, &why);
+	why = Loc::SourceOf(why); // (the config and the log are in English)
 	ApplyGraphicsPreset(g_renderSettings, tier, g_gpuInfo.rayTracing);
 	g_renderSettings.applyExtendMap();
 	g_settings["graphicsPresetChosen"] = { { "preset", GraphicsPresetName(tier) }, { "rule", why }, { "adapter", g_gpuInfo.name },
