@@ -345,6 +345,21 @@ void AIController::update()
 		}
 	}
 
+	// ---- The opening's free peasants (the aggressive AI, not in WKB.exe) ----
+	// Every AI is given a peasant's 50 food every 30 s of the first 20 minutes, 40 times, whatever
+	// it has: "aiFreePeasants", the lobby's "Free peasants for the AI". (The lifeline below had
+	// counted wrongly and given nearly every AI about as much, but some of them nothing, which were
+	// half the size at minute 20.) At the game's full half minutes, so that each gets the same number.
+	if (Server::instance->aggressiveAI && Server::instance->aiFreePeasants && gameObj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER
+		&& Server::instance->timeManager.currentTime >= nextFreePeasant) {
+		const float now = Server::instance->timeManager.currentTime;
+		nextFreePeasant = (std::floor(now / 30.0f) + 1.0f) * 30.0f;
+		if (now < 20.0f * 60.0f && gameObj->blueprint->name != "Baresark Player") { // (not the barbarians)
+			gameObj->setItem(Tags::PDITEM_FOOD, gameObj->getItem(Tags::PDITEM_FOOD) + 50.0f);
+			freePeasants++;
+		}
+	}
+
 	// ---- The lifeline (the aggressive AI, not in WKB.exe) ----
 	// On 4 Peaks (seeds 2 and 3) both AIs lost every peasant 17-23 minutes in (militia sent at
 	// raiders) and were left with 28-34 food: a peasant costs 50, so they could never train one
@@ -359,11 +374,23 @@ void AIController::update()
 			itemsOf = Server::instance->gameSet->serial;
 			peasantItem = Server::instance->gameSet->items.names.getIndex("I Am A Peasant");
 		}
+		// (every living one, wherever it belongs: only those directly under the player had counted, and
+		// most belong to a city or a town, so nearly every AI got a free peasant every 30 s, about 35
+		// by minute 20, and one with 4 of them directly under it got none: half the size at minute 20)
 		int peasants = 0;
-		for (const auto& [type, children] : gameObj->children)
-			for (CommonGameObject* c : children)
-				if (!((ServerGameObject*)c)->deleted && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && peasantItem >= 0 && c->getItem(peasantItem) > 0.0f)
-					peasants++;
+		std::vector<const CommonGameObject*> todo{ gameObj };
+		while (!todo.empty() && peasants < 4) {
+			const CommonGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [type, children] : o->children)
+				for (const CommonGameObject* c : children) {
+					if (((const ServerGameObject*)c)->deleted || (c->flags & CommonGameObject::fTerminated))
+						continue;
+					if (c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && peasantItem >= 0 && c->getItem(peasantItem) > 0.0f)
+						peasants++;
+					todo.push_back(c);
+				}
+		}
 		const float food = gameObj->getItem(Tags::PDITEM_FOOD);
 		if (peasants < 4 && food < 50.0f) {
 			gameObj->setItem(Tags::PDITEM_FOOD, 50.0f);

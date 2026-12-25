@@ -1212,6 +1212,7 @@ std::string Server::aiSettingsText() const
 	for (const auto& [id, who] : agentPlayersEver)
 		text += "agentPlayer." + std::to_string(id) + "=" + who + "\n";
 	text += "aiLifeline=" + std::to_string((int)aiLifeline) + "\n";
+	text += "aiFreePeasants=" + std::to_string((int)aiFreePeasants) + "\n";
 	text += "aiHomeGuard=" + std::to_string((int)aiHomeGuard) + "\n";
 	text += "aiWar=" + std::to_string((int)aiWar) + "\n";
 	text += "aiNaval=" + std::to_string((int)aiNaval) + "\n";
@@ -1471,6 +1472,7 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "teamReconnaissance") teamReconnaissance = v != 0;
 		else if (name == "aiAdvanced") aiAdvanced = (int)v;
 		else if (name == "aiLifeline") aiLifeline = v != 0;
+		else if (name == "aiFreePeasants") aiFreePeasants = v != 0;
 		else if (name == "aiHomeGuard") aiHomeGuard = v != 0;
 		else if (name == "aiWar") aiWar = v != 0;
 		else if (name == "aiNaval") aiNaval = v != 0;

@@ -1350,7 +1350,7 @@ local SETTINGS = {
 	mode = 0, startFood = 500, startWood = 500, startGold = 200, populationLimit = 200,
 	randomiseResources = 2, kingPiece = 0, clearFogOfWar = 0, allowDiplomacy = 0, teamReconnaissance = 0,
 	barbarianTribes = 0, teamPlacement = 0, resourcePoints = 2500, victoryPointLimit = 10000, valhallaModeFood = 20000,
-	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, recordGame = 0,
+	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, aiFreePeasants = 1, recordGame = 0,
 	aiTakeOver = 1, allowSpectators = 0, maxSpectators = 4, modPolicy = 0, buildPolicy = 1, allowAgents = 1,
 	-- spectators as the host's guests (0) or through the spectator relay (1, Options > Online),
 	-- which shows them the game so many seconds late
@@ -1544,6 +1544,12 @@ local function settingsTab()
 	-- wkbre2's own: the AI with fewer peasants that attacks whenever it can afford an army
 	if roundButton(X(1393), Y(894), L(52), s.aggressiveAI ~= 0, true, FE_Help.idsFor(nil, "aggressiveAI"), "Aggressive AI") then s.aggressiveAI = (s.aggressiveAI ~= 0) and 0 or 1 end
 	drawText(FONT_LIST, X(1457), Y(912), "Aggressive AI", WHITE, S)
+	-- wkbai's own: a peasant's food for every AI every 30 s of the first 20 minutes (with Aggressive AI)
+	if s.mode == 0 then
+		local label, enabled = "Free peasants for the AI", s.aggressiveAI ~= 0
+		if roundButton(X(958), Y(818), L(52), s.aiFreePeasants ~= 0, enabled, FE_Help.idsFor(nil, "aiFreePeasants"), label) then s.aiFreePeasants = (s.aiFreePeasants ~= 0) and 0 or 1 end
+		drawText(FONT_LIST, X(1022), Y(836), label, enabled and WHITE or GREY, S)
+	end
 	-- wkbre2's own: the game recorded, to watch again (Load Game, Replays) without fog of war
 	if roundButton(X(1393), Y(970), L(52), s.recordGame ~= 0, true, FE_Help.idsFor(nil, "recordGame"), "Record game") then s.recordGame = (s.recordGame ~= 0) and 0 or 1 end
 	drawText(FONT_LIST, X(1457), Y(988), "Record game", WHITE, S)

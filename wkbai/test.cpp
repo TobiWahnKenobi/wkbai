@@ -2474,6 +2474,95 @@ static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool di
 	skirmish.applySettings(server);
 }
 
+// The lifeline (AIController): 50 food only for an AI with fewer than 4 living peasants, wherever
+// they belong. It had counted those directly under the player only, not a city's or a town's, and
+// gave nearly every AI a free peasant every 30 s.
+// Prints "LIFELINE <check> <0|1>" and "LIFELINE all <0|1>".
+void Test_Lifeline()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("LIFELINE %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	Server server;
+	MinistryGame(server, false, 7);
+	ServerGameObject* player = server.findObject(1027);
+	const int item = server.gameSet->items.names.getIndex("I Am A Peasant");
+	// the opening's free peasants (the default): the same number for each AI, at the half minutes
+	{
+		std::vector<ServerGameObject*> ais;
+		for (const auto& [type, children] : server.getLevel()->children)
+			for (CommonGameObject* c : children)
+				if (((ServerGameObject*)c)->aiController.isAI())
+					ais.push_back((ServerGameObject*)c);
+		check("free peasants on by default", server.aiFreePeasants);
+		check("two AIs", ais.size() == 2);
+		StepServer(server, 3100); // 62 s: at 0, 30 and 60 s
+		bool same = true;
+		for (ServerGameObject* ai : ais) {
+			printf("LIFELINE player %u: %d free peasants\n", ai->id, ai->aiController.freePeasants);
+			same &= ai->aiController.freePeasants == 3;
+		}
+		check("3 free peasants each in 62 s", same);
+		// the option off: kept by the settings a save holds, and no more gifts
+		server.aiFreePeasants = false;
+		const std::string text = server.aiSettingsText();
+		server.aiFreePeasants = true;
+		server.applyAiSettingsText(text, false);
+		check("the option is saved", !server.aiFreePeasants);
+	}
+	auto peasants = [&] {
+		std::vector<ServerGameObject*> found, todo{ player };
+		while (!todo.empty()) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [type, children] : o->children)
+				for (CommonGameObject* c : children) {
+					auto* u = (ServerGameObject*)c;
+					if (u->deleted || (u->flags & CommonGameObject::fTerminated))
+						continue;
+					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && u->getItem(item) > 0.0f)
+						found.push_back(u);
+					todo.push_back(u);
+				}
+		}
+		return found;
+	};
+	StepServer(server, 5900); // to 3 minutes: the start's food spent, the peasants born into the city
+	const size_t many = peasants().size();
+	int direct = 0;
+	for (ServerGameObject* p : peasants())
+		direct += p->getParent() == player;
+	printf("LIFELINE %zu peasants, %d directly under the player, %d gifts so far\n", many, direct, player->aiController.lifelines);
+	check("enough peasants", many >= 8);
+	// no food for 35 s: no gift with this many peasants
+	int before = player->aiController.lifelines;
+	for (int i = 0; i < 1750; i++) {
+		player->setItem(Tags::PDITEM_FOOD, 0.0f);
+		StepServer(server, 1);
+	}
+	check("no gift with many peasants", player->aiController.lifelines == before && before == 0);
+	// 3 peasants left, those born meanwhile taken away too: a gift
+	for (int i = 0; i < 1750; i++) {
+		std::vector<ServerGameObject*> left = peasants();
+		for (size_t k = 3; k < left.size(); k++)
+			server.deleteObject(left[k]);
+		player->setItem(Tags::PDITEM_FOOD, 0.0f);
+		StepServer(server, 1);
+	}
+	check("a gift with 3 peasants", player->aiController.lifelines > before);
+	check("no free peasants with the option off", player->aiController.freePeasants == 3);
+	// after minute 20 none, with the option on
+	server.aiFreePeasants = true;
+	server.timeManager.currentTime = 20.0f * 60.0f + 1.0f;
+	StepServer(server, 1750);
+	check("no free peasants after minute 20", player->aiController.freePeasants == 3);
+	printf("LIFELINE all %d\n", (int)all);
+	printf("UNITTEST %s\n", all ? "PASSED" : "FAILED");
+}
+
 void Test_MinistryFramework()
 {
 	LoadBCP("data.bcp");
@@ -20914,6 +21003,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 {Test_LodgingAlarm, "An enemy at a shelter at night: its sleepers flee, repair or put out fires, nobody works; then back to bed"},
+{Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 };
 
 void LaunchTest()
@@ -20962,6 +21052,7 @@ void LaunchTest()
 		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "LodgingAlarm", Test_LodgingAlarm },
+		{ "Lifeline", Test_Lifeline },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
 	};
