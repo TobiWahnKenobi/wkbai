@@ -8,6 +8,7 @@
 #include "../imgui/imgui.h"
 #include "UiFonts.h"
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cstdio>
 #include <cstdlib>
@@ -107,6 +108,9 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 		}
 	}
 
+	// each glyph's picture (its opacity), to find the "?" the original's fonts draw for a character
+	// they don't have
+	std::array<std::string, 256> pictures;
 	for (const auto& [file, first] : strips) {
 		if (!FileExists(file.c_str())) {
 			printf("WARNING: font image \"%s\" not found\n", file.c_str());
@@ -150,6 +154,9 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 			g.v1 = 1.0f;
 			g.width = runs[i].second;
 			g.advance = runs[i].second + glyphGap;
+			for (int y = 0; y < bmp.height; y++)
+				for (int x = runs[i].first; x < runs[i].first + runs[i].second; x++)
+					pictures[first + i].push_back((char)px[(y * bmp.width + x) * 4 + 3]);
 		}
 		if (height == 0)
 			height = bmp.height;
@@ -157,6 +164,19 @@ bool BitmapFont::load(IRenderer* gfx, const std::string& fontFile)
 	for (const auto& [code, delta] : advanceDeltas)
 		if (code >= 0 && code < 256)
 			glyphs[code].advance += delta;
+	// The dashes and quotes (128-159) without a picture, or with that "?", are drawn as the plain
+	// ones; others lose the "?", so that covers() gives the text to the other font
+	for (int c = 128; c < 160; c++) {
+		if (glyphs[c].tex && !pictures['?'].empty() && pictures[c] == pictures['?'])
+			glyphs[c] = Glyph();
+		if (glyphs[c].tex)
+			continue;
+		switch (c) {
+		case 0x84: case 0x93: case 0x94: glyphs[c] = glyphs['"']; break;
+		case 0x82: case 0x91: case 0x92: glyphs[c] = glyphs['\'']; break;
+		case 0x96: case 0x97: glyphs[c] = glyphs['-']; break;
+		}
+	}
 	return true;
 }
 
