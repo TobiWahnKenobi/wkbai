@@ -2218,7 +2218,12 @@ LAKE_OUTPUT DS_Lake(TESS_FACTORS factors, float3 b : SV_DomainLocation, const Ou
 	}
 	// the depth from the water level and the terrain's smooth surface: from the tiles' corners
 	// it bent at every triangle's edge, and the waves, surf and foam drew a sawtooth along them
-	float depth = max(pos.y - SmoothHeight(pos.xz), 0);
+	const float over = pos.y - SmoothHeight(pos.xz);
+	float depth = max(over, 0);
+	// (only water that stands over the ground is drawn nearer the eye: the water field's surface runs on
+	// just under the dry ground beside it, and drawn nearer too it had stood out of the slopes, pale
+	// tongues beside a stream's spring and a loose patch on a hillside, Tilted Water in flood, 2026-12-25)
+	nearer *= smoothstep(0, 0.05, over);
 	float3 offset, n;
 	float crest;
 	float2 crestVel;
