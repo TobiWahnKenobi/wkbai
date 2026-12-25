@@ -315,6 +315,7 @@ namespace {
 							s.x = u->position.x;
 							s.z = u->position.z;
 							s.seen = now;
+							s.unwatched = false;
 							s.type = u->blueprint->name;
 						}
 				}
@@ -325,16 +326,27 @@ namespace {
 			for (ServerGameObject* p : enemies)
 				enemyIds.insert(p->id);
 			for (auto it = pic.sightings.begin(); it != pic.sightings.end();) {
-				const Sighting& s = it->second;
+				Sighting& s = it->second;
 				// (a character walked out of sight is not gone: its last spot is still in sight, at the edge, and
 				// it was forgotten at once, the picture all or nothing (a Lakes trace, 2026-12-21: its fighters
-				// "known 100% sure" or none). Gone only when where it probably is now and 40 m around are all in
-				// sight (WKB_MINTUNE keepOutOfSight=0: as before); then its certainty fades by its kind, step 2)
-				bool gone = !live.count(s.id) && isSeen(s.x, s.z);
+				// "known 100% sure" or none). Gone when where it probably is now and 40 m around are all in sight,
+				// and (2026-12-25: one viewer alone never sees that far round, and the dead stayed in the picture for
+				// 3 minutes) when it died in our sight, or when its last place was out of our sight and is seen
+				// again without it, where it probably is now too (WKB_MINTUNE keepOutOfSight=0: all forgotten
+				// at once, 2: the 40 m only); else its certainty fades by its kind, step 2)
+				const bool placeSeen = isSeen(s.x, s.z);
+				bool gone = !live.count(s.id) && placeSeen;
 				if (gone && !s.building && Tune("keepOutOfSight", 1.0f) > 0.0f) {
 					const Heading h = Predict(s, now, {}, 0.0f, Tune("predictMax", 60.0f));
 					gone = isSeen(h.x, h.z) && isSeen(h.x + 40.0f, h.z) && isSeen(h.x - 40.0f, h.z) && isSeen(h.x, h.z + 40.0f) && isSeen(h.x, h.z - 40.0f);
+					if (!gone && Tune("keepOutOfSight", 1.0f) < 2.0f) {
+						const ServerGameObject* u = srv.findObject(s.id);
+						const bool died = (!u || u->deleted) && !s.unwatched && now - s.seen <= 10.0f;
+						gone = died || (s.unwatched && isSeen(h.x, h.z));
+					}
 				}
+				if (!placeSeen)
+					s.unwatched = true;
 				const bool old = !s.building && now - s.seen > FORGET_CHARACTERS;
 				if (gone || old || !enemyIds.count(s.player))
 					it = pic.sightings.erase(it);
@@ -547,6 +559,8 @@ namespace {
 					snprintf(buf, sizeof(buf), "v %u %.9g %.9g %.9g %.9g", s.id, s.vx, s.vz, s.avx, s.avz);
 					lines.push_back(buf);
 				}
+				if (s.unwatched) // (the same)
+					lines.push_back("o " + std::to_string(s.id));
 			}
 			char buf[40];
 			snprintf(buf, sizeof(buf), "last %.9g", lastThink);
@@ -564,6 +578,11 @@ namespace {
 					if (auto it = g.picture.sightings.find(id); it != g.picture.sightings.end()) {
 						it->second.vx = vx; it->second.vz = vz; it->second.avx = avx; it->second.avz = avz;
 					}
+				return;
+			}
+			if (line.rfind("o ", 0) == 0) {
+				if (auto it = g.picture.sightings.find((uint32_t)strtoul(line.c_str() + 2, nullptr, 10)); it != g.picture.sightings.end())
+					it->second.unwatched = true;
 				return;
 			}
 			Sighting s;

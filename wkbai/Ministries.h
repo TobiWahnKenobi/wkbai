@@ -84,6 +84,7 @@ namespace Ministry {
 		float power = 0.0f; // AIUtil::UnitPower when seen
 		float x = 0.0f, z = 0.0f;
 		float seen = 0.0f; // the game time it was last seen
+		bool unwatched = false; // its last place has been out of our sight since
 		// the movement (step 1 of the observations, 2026-12-20): the unit's own velocity (m/s,
 		// smoothed over its sightings) and its army's (the mean of the fighters of its player within
 		// 60 m of each other, seen in the same think: one soldier in a melee runs about, an army

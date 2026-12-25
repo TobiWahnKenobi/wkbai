@@ -2783,6 +2783,16 @@ void Test_MinistryIntelligence()
 		viewer->updatePosition(field);
 		StepServer(server, 105);
 		check("forgotten when its place is seen again", !a->picture.sightings.count(farId));
+		// one walks out of the viewer's sight, its last place still in sight: not forgotten
+		const float sight = std::floor(viewer->getItem(Tags::PDITEM_ACTUAL_SIGHT_RANGE) + 0.5f) * 5.0f;
+		const Vector3 out = Vector3(-0.7071f, 0, 0.7071f); // (away from A's palace)
+		ServerGameObject* walker = still(server.spawnObject(pike, server.findObject(1030), field + out * (sight - 15.0f), Vector3(0, 0, 0)));
+		const uint32_t walkerId = walker->id;
+		StepServer(server, 105);
+		check("seen at the edge of sight", a->picture.sightings.count(walkerId) != 0);
+		walker->updatePosition(field + out * (sight + 20.0f));
+		StepServer(server, 105);
+		check("remembered when it walks out of sight", a->picture.sightings.count(walkerId) != 0);
 	}
 	{
 		Server server;
