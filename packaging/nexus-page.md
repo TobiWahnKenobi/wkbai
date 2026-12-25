@@ -154,6 +154,7 @@ program, which is never shipped.
 - River currents no longer slow units, or send them on detours, where the river is frozen over.
 - Everyone in an online game needs the same version: please update together. 0.9.2 does not play
   with 0.9.1.
+- Your 0.9.1 saves keep working. Long recordings of 0.9.1 games may play differently.
 - Still on 0.9.1? Set "Improved mixed formations" (Options > Controls > Mouse) the same on every
   computer. With ice, tides or currents on, let everyone join before the start, and let nobody rejoin
   the running game: if someone drops out, save, and start again together from that save.
