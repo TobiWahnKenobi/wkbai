@@ -494,6 +494,8 @@ struct ValueBlueprintItemValue : ValueDeterminer {
 	int item;
 	const GameObjBlueprint *type;
 	virtual float eval(ScriptContext* ctx) override {
+		if (!type)
+			return 0.0f;
 		auto it = type->startItemValues.find(item);
 		if (it != type->startItemValues.end())
 			return it->second;

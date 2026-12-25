@@ -21,7 +21,7 @@ void OrderBlueprint::parse(GSFileParser & gsf, GameSet &gs)
 		else if (tag == "CLASS_TYPE")
 			this->classType = Tags::ORDTSKTYPE_tagDict.getTagID(gsf.nextString().c_str());
 		else if (tag == "USE_TASK")
-			this->tasks.push_back(gs.tasks.readPtr(gsf));
+			{ if (auto* task = gs.tasks.readPtr(gsf)) this->tasks.push_back(task); }
 		else if (tag == "REPLACES_SPAWN_ORDER")
 			replacesSpawnOrder = gs.orders.readIndex(gsf);
 		else if (tag == "FLAG") {
