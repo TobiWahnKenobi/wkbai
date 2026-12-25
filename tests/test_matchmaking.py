@@ -251,6 +251,24 @@ class Matchmaking(unittest.TestCase):
         self.start_mock(port)
         self.assertTrue(wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90), host.text()[-3000:] + self.mock_text())
 
+    def test_quit_unanswered(self):
+        """A server that takes the connection and never answers: the game still quits at once (it
+        waited for the sign-in's ten seconds)"""
+        with socket.socket() as silent:
+            silent.bind(('127.0.0.1', 0))
+            silent.listen()
+            silent.settimeout(60)
+            mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % silent.getsockname()[1]}, 'plugins': False}
+            p = self.start('Quitter', {'matchmaking': mm, 'fpsLimit': 60, 'menuTest': {'open': [], 'frames': 180}})
+            asked, _ = silent.accept()
+            since = time.time()
+            with asked:
+                p.proc.wait(60)
+            took = time.time() - since
+        print('\n  quit %.1f s after the server was asked' % took)
+        self.assertEqual(p.proc.returncode, 0, p.text()[-3000:])
+        self.assertLess(took, 8, p.text()[-3000:])
+
     def test_plugin(self):
         plugins = EXE.parent / 'plugins'
         if not (plugins / 'wkbai_eos.dll').exists():
