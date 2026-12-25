@@ -96,11 +96,11 @@ class LockstepTest(unittest.TestCase):
         time.sleep(2)
         guest = self.start('Guest', dict(common, improvedFormations=False, formationsFaceAttacks=True, threatAvoidance=True,
                                          lobbyTest={'join': '127.0.0.1:%d' % port, 'keepOwnOptions': keep}))
-        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 2500' in host.text() or 'LOCKSTEP STOP' in host.text()
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 3000' in host.text() or 'LOCKSTEP STOP' in host.text()
                          or 'out of sync' in host.text(), 240)
         h, g = host.text(), guest.text()
         tail = '\n--- host\n' + h[-4000:] + '\n--- guest\n' + g[-4000:]
-        self.assertTrue(ok, 'the game did not reach step 2500' + tail)
+        self.assertTrue(ok, 'the game did not reach step 3000' + tail)
         self.assertRegex(h, r'Lobby test: a formation of \d+ units of [2-9] kinds', tail)
         self.assertIn("LOCKSTEP guest: the host's options: improvedFormations 1, formationsFaceAttacks 0, threatAvoidance 0", g, tail)
         return h, tail
