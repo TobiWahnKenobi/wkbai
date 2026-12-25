@@ -148,12 +148,14 @@ program, which is never shipped.
 
 ## Changelog (Nexus "Changelogs" field)
 
-**0.9.2 (prerelease)** - fixes for online games.
+**0.9.2 (prerelease)** - fixes for online games, and for a crash.
 - Players whose "Improved mixed formations" option differed could go out of sync in the same game.
   Now the host's choice counts for everyone, and a saved game keeps the choice it was played with.
 - Joining, rejoining or loading a running game with ice, tides or currents switched on could go out
   of sync.
 - River currents no longer slow units, or send them on detours, where the river is frozen over.
+- A save or mod script that names something the game doesn't know no longer crashes the game; the
+  unknown entry is left out.
 - Everyone in an online game needs the same version: please update together. 0.9.2 does not play
   with 0.9.1.
 - Your 0.9.1 saves keep working. Long recordings of 0.9.1 games may play differently.
