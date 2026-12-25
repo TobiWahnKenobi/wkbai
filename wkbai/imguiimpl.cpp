@@ -8,6 +8,7 @@
 #include "imgui/imgui.h"
 #include "gfx/renderer.h"
 #include "gfx/bitmap.h"
+#include "gfx/UiFonts.h"
 #include "window.h"
 #include "AgentInput.h"
 #include "AgentServer.h"
@@ -22,10 +23,39 @@ float imguiFontSize = 12;
 
 #define BGRA_TO_RGBA(x) ( (((x)&0xFF)<<16) | (((x)&0xFF0000)>>16) | ((x)&0xFF00FF00) )
 
+// The font atlas's textures (ImGuiBackendFlags_RendererHasTextures): ImGui draws a letter into them
+// when it is first used, so a Chinese text needs no thousands of characters made ready at every size
+static void ImGuiImpl_UpdateTexture(ImTextureData *tex, IRenderer *renderer)
+{
+	if (tex->Status == ImTextureStatus_WantCreate) {
+		Bitmap bm;
+		bm.width = tex->Width; bm.height = tex->Height; bm.format = BMFORMAT_R8G8B8A8;
+		bm.pixels.resize(tex->GetSizeInBytes());
+		memcpy(bm.pixels.data(), tex->GetPixels(), tex->GetSizeInBytes());
+		texture t = renderer->CreateTexture(bm, 1);
+		// (the null renderer has no textures; 0 would mean "not made yet")
+		tex->SetTexID((ImTextureID)(t ? t : (texture)1));
+		tex->SetStatus(ImTextureStatus_OK);
+	}
+	else if (tex->Status == ImTextureStatus_WantUpdates) {
+		const ImTextureRect &r = tex->UpdateRect;
+		renderer->UpdateTextureRegion((texture)tex->GetTexID(), r.x, r.y, r.w, r.h, tex->GetPixelsAt(r.x, r.y), tex->GetPitch());
+		tex->SetStatus(ImTextureStatus_OK);
+	}
+	else if (tex->Status == ImTextureStatus_WantDestroy && tex->UnusedFrames > 3) {
+		renderer->FreeTexture((texture)tex->GetTexID());
+		tex->SetTexID(ImTextureID_Invalid);
+		tex->SetStatus(ImTextureStatus_Destroyed);
+	}
+}
+
 void ImGuiImpl_RenderDrawLists(ImDrawData *dr, IRenderer *renderer)
 {
-	ImGuiIO &io = ImGui::GetIO();
 	//if(winMinimized) return;
+	if (dr->Textures)
+		for (ImTextureData *tex : *dr->Textures)
+			if (tex->Status != ImTextureStatus_OK)
+				ImGuiImpl_UpdateTexture(tex, renderer);
 
 	renderer->BeginBatchDrawing();
 	renderer->EnableScissor();
@@ -101,20 +131,12 @@ void ImGuiImpl_RenderDrawLists(ImDrawData *dr, IRenderer *renderer)
 void ImGuiImpl_CreateFontsTexture(IRenderer *gfx)
 {
 	ImGuiIO &io = ImGui::GetIO();
-	uint8_t *pix; int w, h, bpp;
 	if(imguiFontFile)
 		io.Fonts->AddFontFromFileTTF(imguiFontFile, imguiFontSize);
 	// the help's own fonts (help/Help.cpp), after the default font so that it stays ImGui's default
-	if (io.Fonts->Fonts.empty())
-		io.Fonts->AddFontDefault();
+	UiFonts::Add(io.Fonts);
 	Help::AddFonts(io.Fonts);
-	io.Fonts->GetTexDataAsRGBA32(&pix, &w, &h, &bpp);
-	Bitmap bm;
-	bm.width = w; bm.height = h; bm.format = BMFORMAT_B8G8R8A8;
-	bm.pixels.resize(w * h * 4);
-	memcpy(bm.pixels.data(), pix, w * h * 4);
-	texture t = gfx->CreateTexture(bm, 1);
-	io.Fonts->TexID = (void*)t;
+	// (the atlas becomes a texture as it is drawn: ImGuiImpl_UpdateTexture)
 }
 
 // Every ImGui panel in Warrior Kings' colours: dark brown wood and leather, bronze and gold for
@@ -198,6 +220,8 @@ void ImGuiImpl_Init()
 	ImGuiIO &io = ImGui::GetIO();
 	// large draw lists in parts (ImGuiImpl_RenderDrawLists)
 	io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
+	// letters added to the font atlas as they are used (ImGuiImpl_UpdateTexture)
+	io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
 
 	//io.ImeWindowHandle = WndGetNativeWindowHandle(); // FIXME (as in XXL Editor)
 
@@ -209,6 +233,7 @@ void ImGuiImpl_NewFrame()
 	ImGuiIO &io = ImGui::GetIO();
 	// in points (window.h): the draw lists are scaled to pixels when rendered
 	io.DisplaySize = ImVec2((float)g_windowWidth / g_uiScale, (float)g_windowHeight / g_uiScale);
+	io.DisplayFramebufferScale = ImVec2(g_uiScale, g_uiScale); // (letters drawn at the pixels' size)
 
 	uint32_t newtime = SDL_GetTicks();
 	io.DeltaTime = std::max((newtime - iglasttime) / 1000.f, 0.001f);

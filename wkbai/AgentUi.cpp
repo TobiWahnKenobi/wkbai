@@ -4,6 +4,7 @@
 #include "AgentUi.h"
 #include "AgentInput.h"
 #include "window.h"
+#include "Localization.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_internal.h"
 #include <map>
@@ -29,7 +30,7 @@ void AddPixels(const std::string& id, const std::string& label, int x, int y, in
 	if (!Recording() || w <= 0 || h <= 0)
 		return;
 	const int n = ++idCount[id];
-	building.push_back({ n > 1 ? id + "#" + std::to_string(n) : id, label, x, y, w, h, enabled, help });
+	building.push_back({ n > 1 ? id + "#" + std::to_string(n) : id, label, x, y, w, h, enabled, help, Loc::SourceOf(label) });
 }
 
 void Add(const std::string& id, const std::string& label, float x, float y, float w, float h, bool enabled, const std::string& help)
@@ -116,7 +117,13 @@ void ImGuiTestEngineHook_ItemInfo(ImGuiContext* ctx, ImGuiID id, const char* lab
 	if (const size_t ids = text.find("###"); ids != std::string::npos && text.find('/', ids) != std::string::npos)
 		help = text.substr(ids + 3);
 	else if (ctx && ctx->CurrentWindow)
-		help = std::string("imguiwindow:") + ctx->CurrentWindow->Name;
+	{
+		// (a translated title: "Karteneditor###Map editor (F8)")
+		std::string window = ctx->CurrentWindow->Name;
+		if (const size_t own = window.find("###"); own != std::string::npos)
+			window.erase(0, own + 3);
+		help = "imguiwindow:" + window;
+	}
 	if (const size_t hash = text.find("##"); hash != std::string::npos)
 		text.resize(hash);
 	if (text.empty())

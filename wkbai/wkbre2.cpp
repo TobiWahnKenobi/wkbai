@@ -20,6 +20,7 @@
 #include <thread>
 #include "settings.h"
 #include "interface/KeyBindings.h"
+#include "interface/MenuOptions.h"
 #include "file.h"
 #include "util/util.h"
 #include <exception>
@@ -34,6 +35,7 @@
 #include "window.h"
 #include <SDL3/SDL_mouse.h>
 #include "imguiimpl.h"
+#include "Localization.h"
 #include "gfx/bitmap.h"
 #include "gfx/RenderSettings.h"
 #include "gfx/GraphicsPresets.h"
@@ -201,6 +203,7 @@ static void ExportGltfModels(const nlohmann::json& list)
 
 void LaunchQSM() {
 	LoadBCP("data.bcp");
+	Loc::Init(); // the player's language (after the mods, which may bring one)
 	InitWindow();
 	AgentServer::ApplySettings(); // agent control, if the option is on (off by default)
 	ImGuiImpl_Init();
@@ -392,6 +395,10 @@ int main(int argc, char** argv)
 	});
 #endif
 	printf("Welcome to wkbai " WKBAI_VERSION_TEXT " ! :)\n\n");
+
+	// the menus' texts for the translation tools (tools/lang/status.py), without the game's files
+	if (argc >= 3 && std::string(argv[1]) == "--lang-texts")
+		return WriteInterfaceTexts(argv[2]);
 
 	LoadSettings();
 	// (lobby tests stop the program from outside: the log is on the disk within 10 ms, BufferLog)

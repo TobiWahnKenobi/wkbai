@@ -24,8 +24,11 @@ struct BitmapFont {
 	};
 	std::array<Glyph, 256> glyphs;
 	int height = 0, glyphGap = 0, spaceSize = 0;
+	bool serif = false; // a text with letters this font lacks is drawn whole in UiFonts' serif (Morpheus) or sans
 
 	bool load(IRenderer* gfx, const std::string& fontFile);
+	// Whether the font has every letter of the text
+	bool covers(std::string_view text) const;
 	// Width of the text's longest line, in pixels at scale 1
 	float measure(std::string_view text) const;
 	// Draws the text with its top-left corner at (x, y); lines are separated by '\n'

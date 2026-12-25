@@ -1,0 +1,393 @@
+page.preset	Quality
+pagegroup.Graphics	Graphics
+page.view	View and fog
+page.sky	Sky and weather
+page.lighting	Shadows and light
+page.water	Water
+page.terrain	Terrain and grass
+page.models	Models
+page.picture	Picture
+page.quality	Anti-aliasing
+page.effects	Effects
+page.keyboard	Keyboard
+pagegroup.Controls	Controls
+page.mouse	Mouse
+page.camera	Camera
+page.interface	Interface
+page.sound	General
+pagegroup.Sound	Sound
+page.ambience	Ambience
+page.system	System
+page.online	Online
+page.agent	Agent control
+option.graphicsPreset	Graphics quality
+option.graphicsPreset=Original	Original
+option.graphicsPreset=Low	Low
+option.graphicsPreset=Medium	Medium
+option.graphicsPreset=High	High
+option.graphicsPreset=Very high	Very high
+option.graphicsPreset=Ultra	Ultra
+option.graphicsPreset=Custom	Custom
+option.wholeMapView	View distance: whole map
+option.viewDistance	View distance
+option.fogOff	Fog off
+option.fogCustom	Own fog distances
+option.fogNear	Fog near
+option.fogFar	Fog far (opaque)
+option.fogStart	Fog start (of fog end)
+option.fogColourOverride	Own fog colour
+option.fogColourR	Fog colour: red
+option.fogColourG	Fog colour: green
+option.fogColourB	Fog colour: blue
+option.edgeFog	Map-edge fog
+option.edgeFogStart	Edge fog starts
+option.edgeFogOpaque	Edge fog opaque at
+option.fieldOfView	Field of view
+option.sky	Sky
+option.skyModel	Sky model
+option.skyModel=Normal	Normal
+option.skyModel=Physical	Physical
+option.exposure	Exposure
+option.brightness	Brightness
+option.contrast	Contrast
+option.saturation	Saturation
+option.hdrLook	HDR look
+option.vibrance	Vibrance
+option.filmicContrast	Filmic contrast
+option.eyeAdaptation	Eye adaptation
+option.lookTemperature	Colour temperature (cool - warm)
+option.lookTint	Tint (green - magenta)
+option.lookShadows	Shadows
+option.lookMidtones	Midtones
+option.lookHighlights	Highlights
+option.vignette	Vignette
+option.filmGrain	Film grain
+option.lightShaftStrength	Light shafts
+option.resetPicture	Reset picture
+option.hdrPipeline	HDR pipeline
+option.linearLighting	Linear lighting
+option.hdrOutput	HDR output (HDR10)
+option.paperWhite	HDR paper white (nits)
+option.hdrPeak	HDR peak (nits, 0: the screen's)
+option.cloudShadows	Cloud shadows
+option.buildingShadows	Building shadows
+option.staticShadowLight	Light in building shadows
+option.wallShadows	Wall shadows
+option.shadowResolution	Building shadow detail
+option.shadowResolution=Original	Original
+option.shadowResolution=High	High
+option.shadowResolution=Very high	Very high
+option.characterShadows	Character shadows
+option.realCharacterShadows	Real character shadows
+option.rtShadows	Ray-traced shadows
+option.contactShadows	Contact shadows
+option.treeGroundShadows	Tree ground shadows
+option.waterQuality	Water
+option.waterQuality=Original	Original
+option.waterQuality=Off	Off
+option.waterQuality=Very low	Very low
+option.waterQuality=Low	Low
+option.waterQuality=Medium	Medium
+option.waterQuality=High	High
+option.waterQuality=Very high	Very high
+option.waterQuality=Ultra	Ultra
+option.waterFlow	Flowing rivers
+option.waterfalls	Waterfalls
+option.waterfalls=Off	Off
+option.waterfalls=Low	Low
+option.waterfalls=Medium	Medium
+option.waterfalls=High	High
+option.waterfalls=Ultra	Ultra
+option.fireLights	Light from fires
+option.fireQuality	Fire
+option.fireQuality=Original	Original
+option.fireQuality=Low	Low
+option.fireQuality=High	High
+option.skyGI	Light from the sky
+option.dynamicGI	Bounced light (dynamic GI)
+option.dynamicGI=Off	Off
+option.dynamicGI=Low	Low
+option.dynamicGI=High	High
+option.dynamicGI=Ultra	Ultra
+option.dynamicGIStrength	Bounced light strength
+option.emissiveLightStrength	Window light strength (Ultra)
+option.nightLightDistance	Night light distance
+option.airFog	Weather haze (air fog)
+option.ssReflections	Screen-space water reflections
+option.rtReflections	Ray-traced water reflections
+option.cloudReflections	Clouds in the water
+option.terrainFresnel	Ground Fresnel (sky sheen)
+option.dynamicClouds	Clouds
+option.dynamicClouds=Original	Original
+option.dynamicClouds=Moving shadows	Moving shadows
+option.dynamicClouds=Light shafts	Light shafts
+option.dynamicClouds=Volumetric	Volumetric
+option.cloudQuality	Cloud quality
+option.cloudQuality=Low	Low
+option.cloudQuality=Medium	Medium
+option.cloudQuality=High	High
+option.cloudQuality=Ultra	Ultra
+option.cloudDetail	Cloud detail
+option.cloudDetail=Low	Low
+option.cloudDetail=Medium	Medium
+option.cloudDetail=High	High
+option.cloudDetail=Very high	Very high
+option.cloudDetail=Ultra	Ultra
+option.weatherEffects	Weather and season effects
+option.weatherEffects=Low	Low
+option.weatherEffects=Medium	Medium
+option.weatherEffects=High	High
+option.weatherEffects=Ultra	Ultra
+option.snowQuality	Snow quality
+option.snowQuality=Low	Low
+option.snowQuality=Medium	Medium
+option.snowQuality=High	High
+option.snowQuality=Ultra	Ultra
+option.iceQuality	Ice quality
+option.iceQuality=Low	Low
+option.iceQuality=Medium	Medium
+option.iceQuality=High	High
+option.wetSurfaces	Wet surfaces in rain
+option.wetSurfaces=Off	Off
+option.wetSurfaces=Low	Low
+option.wetSurfaces=High	High
+option.rainbows	Rainbows
+option.heatShimmer	Heat shimmer in a heatwave
+option.terrainTessellation	Terrain tessellation
+option.terrainTessellation=Off	Off
+option.terrainTessellation=Low	Low
+option.terrainTessellation=Medium	Medium
+option.terrainTessellation=High	High
+option.pomTerrain	Parallax occlusion mapping (terrain)
+option.pomTerrain=Off	Off
+option.pomTerrain=Low	Low
+option.pomTerrain=Medium	Medium
+option.pomTerrain=High	High
+option.pomTerrainDepth	Parallax depth (terrain)
+option.extendMap	Extend map
+option.extendMap=Off	Off
+option.extendMap=Near	Near
+option.extendMap=Far	Far
+option.extendMap=Horizon	Horizon
+option.extendMapDetail	Extend map detail
+option.extendMapDetail=Low	Low
+option.extendMapDetail=Medium	Medium
+option.extendMapDetail=High	High
+option.extendMapDetail=Ultra	Ultra
+option.extendMapShadows	Far land shadows
+option.farLandTextures	Far land textures
+option.farLandTrees	Far land trees
+option.farLandTreeShadows	Far land tree shadows
+option.farLandCache	Keep the far land on disk
+option.farLandCacheMB	Far land cache size (MB)
+option.windTrees	Trees in the wind
+option.windTrees=Off	Off
+option.windTrees=Sway	Sway
+option.windTrees=Sway and leaves	Sway and leaves
+option.leafScattering	Light through leaves and skin
+option.grass	Grass
+option.grassWind	Grass in the wind
+option.grassWind=Off	Off
+option.grassWind=Waves	Waves
+option.grassWind=Field	Field
+option.grassDensity	Grass density
+option.grassHeight	Grass height
+option.grassDistance	Grass distance
+option.ssao	Ambient occlusion
+option.bloom	Bloom
+option.bloomThreshold	Bloom threshold
+option.bloomIntensity	Bloom intensity
+option.ssaoStrength	Ambient occlusion strength
+option.antiAliasing	Anti-aliasing
+option.antiAliasing=Off	Off
+option.upscaling	Upscaling (AMD FSR)
+option.upscaling=Off	Off
+option.upscaling=Ultra quality	Ultra quality
+option.upscaling=Quality	Quality
+option.upscaling=Balanced	Balanced
+option.upscaling=Performance	Performance
+option.upscaler	Upscaler
+option.sharpness	Sharpening
+option.motionBlur	Camera motion blur
+option.tiltShift	Tilt-shift
+option.anisotropy	Anisotropic filtering
+option.anisotropy=Off	Off
+option.bumpMapping	Terrain bump mapping
+option.modelLighting	Model highlights
+option.modelReflections	Reflections on buildings and units
+option.modelReflections=Low	Low
+option.modelReflections=High (screen-space)	High (screen-space)
+option.modelReflections=Ultra (+ ray-traced)	Ultra (+ ray-traced)
+option.modelDetailNormals	Model surface detail
+option.pomModels	Parallax occlusion mapping (models)
+option.pomModels=Off	Off
+option.pomModels=Low	Low
+option.pomModels=High	High
+option.pomModelsDepth	Parallax depth (models)
+option.meshAmbient	Model ambient light
+option.meshDiffuse	Model sunlight
+option.cameraRotationSpeed	Camera rotation speed (middle button)
+option.invertMouseWheel	Invert mouse wheel
+option.edgeScroll	Scroll at the window's edge
+option.scrollSpeed	Movement speed
+option.wheelSpeed	Scroll speed (mouse wheel)
+option.shiftScrollFactor	Held faster (Shift)
+option.minHeight	Lowest height above ground
+option.maxHeight	Highest camera height
+option.fixedCamera	Fixed camera (no free look)
+option.cameraSnapping	Camera Snapping (minimap)
+option.singleClickSelectsAll	Single click selects all units
+option.improvedFormations	Improved mixed formations
+option.music	Music
+option.musicVolume	Music volume
+option.effectsVolume	Effects volume
+option.soundDevice	Output
+option.sound3D	3D Sound
+option.soundHRTF	Headphone 3D sound (HRTF)
+option.soundReverb	Reverb
+option.ambienceVolume	Ambience volume
+option.ambienceWind	Wind
+option.ambienceWindVolume	Wind volume
+option.ambienceThunder	Thunder
+option.ambienceThunderVolume	Thunder volume
+option.ambienceWaterfalls	Waterfalls
+option.ambienceWaterfallsVolume	Waterfalls volume
+option.ambienceWater	Sea, lakes and rivers
+option.ambienceWaterVolume	Sea, lakes and rivers volume
+option.ambienceRain	Rain
+option.ambienceRainVolume	Rain volume
+option.ambienceWildlife	Birds and insects
+option.ambienceWildlifeVolume	Birds and insects volume
+option.ambienceFire	Wildfires
+option.ambienceFireVolume	Wildfires volume
+option.ambienceSettlements	Buildings and villages
+option.ambienceSettlementsVolume	Buildings and villages volume
+option.renderer	Renderer
+option.renderer=Direct3D 12	Direct3D 12
+option.renderer=Vulkan	Vulkan
+option.language	Language
+option.displayMode	Display mode
+option.displayMode=Windowed	Windowed
+option.displayMode=Borderless fullscreen	Borderless fullscreen
+option.displayMode=Fullscreen	Fullscreen
+option.vsync	V-sync
+option.fpsLimit	Frame rate limit
+option.fpsLimit=Off	Off
+option.showFps	Show FPS
+option.dpiAware	Full display resolution (high DPI)
+option.uiScale	Interface size
+option.uiScale=Automatic	Automatic
+option.showHeroNames	Show hero names
+option.showUnitNamesOnHover	Show unit names on hover
+option.timelineChronicle	Timeline (F7) told as a chronicle
+option.buildingHealthBars	Building health bars
+option.windGauge	Wind gauge (direction and strength)
+option.nakamaServer	Nakama server
+option.nakamaServer.hint	none (e.g. https://games.example.org)
+option.nakamaServerKey	Nakama server key
+option.nakamaServerKey.hint	defaultkey
+option.nakamaTitle	Its name in the game list
+option.nakamaTitle.hint	Nakama
+option.nakamaRelay	Games through the Nakama server
+option.nakamaRelay=If direct fails	If direct fails
+option.nakamaRelay=Always	Always
+option.nakamaRelay=Never	Never
+option.stunServer	STUN server (public address)
+option.stunServer.hint	stun.l.google.com:19302 (none: off)
+option.lockstepMultiplayer	Host games in lockstep (every computer runs the game)
+option.spectatorRelay	Spectator relay (address[:port])
+option.spectatorRelay.hint	none (e.g. relay.example.org)
+option.spectatorRelayKey	Spectator relay key (from its operator)
+option.spectatorRelayKey.hint	none: the relay takes any host
+option.recordJoinedGames	Record the multiplayer games I join (lockstep)
+option.agentControl	Agent control (a program on this computer plays as you)
+option.agentPort	Its port (127.0.0.1 only)
+option.agent_apm	Human limit: actions per minute (empty: none)
+option.agent_apm.hint	e.g. 300
+option.agent_reactionMs	Human limit: reaction delay in ms (empty: none)
+option.agent_reactionMs.hint	e.g. 200
+key.cameraForward	Scroll forward
+keygroup.Camera	Camera
+key.cameraBack	Scroll back
+key.cameraLeft	Scroll left
+key.cameraRight	Scroll right
+key.cameraFast	Scroll faster (hold)
+key.cameraRotate	Turn the camera (hold, move the mouse)
+key.cameraToSelection	Jump to the selection (again: the next unit)
+key.nextCommand	Next command at the cursor
+keygroup.Selection and orders	Selection and orders
+key.deleteSelected	Destroy the selection
+key.turnBuildingLeft	Turn the building being placed (left)
+key.turnBuildingRight	Turn the building being placed (right)
+key.groupStore1	Store control group 1
+keygroup.Control groups	Control groups
+key.groupStore2	Store control group 2
+key.groupStore3	Store control group 3
+key.groupStore4	Store control group 4
+key.groupStore5	Store control group 5
+key.groupStore6	Store control group 6
+key.groupStore7	Store control group 7
+key.groupStore8	Store control group 8
+key.groupStore9	Store control group 9
+key.groupStore0	Store control group 0
+key.groupSelect1	Select control group 1 (twice: go there)
+key.groupSelect2	Select control group 2 (twice: go there)
+key.groupSelect3	Select control group 3 (twice: go there)
+key.groupSelect4	Select control group 4 (twice: go there)
+key.groupSelect5	Select control group 5 (twice: go there)
+key.groupSelect6	Select control group 6 (twice: go there)
+key.groupSelect7	Select control group 7 (twice: go there)
+key.groupSelect8	Select control group 8 (twice: go there)
+key.groupSelect9	Select control group 9 (twice: go there)
+key.groupSelect0	Select control group 0 (twice: go there)
+key.openMenu	Game menu
+keygroup.Game	Game
+key.openOptions	Options
+key.chat	Chat (multiplayer)
+key.pause	Pause
+key.speedUp	Game faster
+key.slowDown	Game slower
+key.objectives	Mission objectives (the original's O)
+key.selectVillages	Select a Village (again: the next)
+key.selectIdlePeasants	Select an idle Peasant (again: the next)
+key.selectSpecialUnits	Select a priest, druid, succubus or sapper (again: the next)
+key.selectBarracks	Select a Barracks (again: the next)
+key.selectStables	Select a Stables (again: the next)
+key.selectEconomicBuildings	Select an economic building (again: the next)
+key.selectPalace	Select the Manor, Keep, Castle or Palace (again: the next)
+key.selectBurningBuildings	Select a burning building (again: the next)
+key.selectScouts	Select a Scout or Spy (again: the next)
+key.selectSupplyWagons	Select a Supply Wagon (again: the next)
+key.selectTradingPosts	Select a Trading Post (again: the next)
+key.selectTowers	Select a tower or fort (again: the next)
+key.selectDocks	Select a Dock (again: the next)
+key.selectPlacesOfInterest	Show a place of interest (again: the next)
+key.follow	Follow (hold, right-click a unit)
+key.guard	Guard (hold, right-click a unit or building)
+key.halt	Halt
+key.patrol	Patrol (hold, right-click; with Shift: one more point)
+key.lastWarning	To the last warning (again: the one before)
+key.agentTakeOver	Agent control: take the input over (again: give it back)
+key.hideInterface	Show or hide the interface
+keygroup.Windows and tools	Windows and tools
+key.help	Help for what is under the cursor
+key.whatsThis	What's this? (then click on something)
+key.statistics	Statistics
+key.timeline	Timeline
+key.frameTimings	Frame timings
+key.mapEditor	Map editor (single player)
+key.editorUndo	Undo
+keygroup.Map editor (F8)	Map editor (F8)
+key.editorRedo	Redo
+key.editorGrab	Move the selected objects
+key.editorTurn	Turn the selected objects
+key.editorTurnBack	Turn the selected objects back
+key.replayPause	Pause or play
+keygroup.Replays	Replays
+key.replayLog	Show the log
+key.replayFaster	Faster
+key.replaySlower	Slower
+key.serverWindow	Server window (the whole game's state)
+keygroup.Cheat keys (cheat mode only)	Cheat keys (cheat mode only)
+key.debugger	Debugger
+key.environmentPanel	Environment panel (sky, weather)
