@@ -536,6 +536,67 @@ Fact OneOf(const std::string& type, int mention = -1)
 	return f;
 }
 
+// the women's names of the unit history's lists (redata/names)
+bool IsWomansName(const std::string& given)
+{
+	static const std::set<std::string> names = [] {
+		std::set<std::string> out;
+		for (const char* id : { "english", "french", "norse", "nordic" }) {
+			const std::string path = std::string("names/") + id + ".txt";
+			if (!FileExists(path.c_str()))
+				continue;
+			char* data = nullptr;
+			int size = 0;
+			LoadFile(path.c_str(), &data, &size);
+			const std::string text(data, size);
+			free(data);
+			bool female = false;
+			for (size_t at = 0; at < text.size();) {
+				const size_t end = std::min(text.find('\n', at), text.size());
+				const std::string line = Trim(text.substr(at, end - at));
+				at = end + 1;
+				if (line.empty() || line[0] == '#')
+					continue;
+				if (line[0] == '[')
+					female = line == "[female]";
+				else if (female)
+					out.insert(line);
+			}
+		}
+		return out;
+	}();
+	return names.count(given) != 0;
+}
+
+// a unit's own name. A hero's epithet is English in the game ("Sigurd the Valiant", so it is saved
+// and sent); another language's book has its word, "EPITHET.the-Valiant", and "EPITHET.f-the-Valiant"
+// for a woman, with forms; NAMED puts it to the {GIVEN} name. Others (the French ones, that are to
+// sound French) stay
+Fact UnitName(const std::string& name, int mention = -1)
+{
+	Piece p{ name };
+	p.mention = mention;
+	Fact f(Pieces{ p });
+	if (g_book == &g_english)
+		return f;
+	for (size_t space = name.find(' '); space != std::string::npos; space = name.find(' ', space + 1)) {
+		std::string key = name.substr(space + 1);
+		std::replace(key.begin(), key.end(), ' ', '-');
+		if (!g_book->has("EPITHET." + key))
+			continue;
+		Piece given{ name.substr(0, space) };
+		given.mention = mention;
+		std::vector<std::string> tags{ key };
+		if (IsWomansName(given.text))
+			tags.insert(tags.begin(), "f-" + key);
+		f.lemma = "NAMED";
+		f.whole = true;
+		f.with = std::make_shared<Vars>(Vars{ { "GIVEN", Fact(Pieces{ given }) }, { "EPITHET", Fact(Text(name.substr(space + 1)), "EPITHET", tags) } });
+		break;
+	}
+	return f;
+}
+
 // a name as a sentence uses it: the barbarians' "Baresark Player" as their people
 std::string StoryName(Teller& t, const std::string& name)
 {
@@ -560,6 +621,10 @@ Fact Killer(Teller& t, const std::string& killer)
 	else if (!Gender(killer).empty()) {
 		f.tags.push_back("type");
 		f.with = std::make_shared<Vars>(Vars{ { "UNIT", OneOf(killer) } });
+	}
+	else if (Fact named = UnitName(killer); !named.lemma.empty()) {
+		f.tags.push_back("type");
+		f.with = std::make_shared<Vars>(Vars{ { "UNIT", named } });
 	}
 	return f;
 }
@@ -684,7 +749,7 @@ std::string ChronicleNarrator::title(const GameChronicle::Event& e, bool atSea)
 	Vars v;
 	v["PLACE"] = PlaceFact(e.place);
 	// (a hero's name, or a settlement)
-	v["WHAT"] = e.kind == GC::Kind::Fallen ? Fact(Text(e.what)) : Fact(Text(e.what), "WHAT", { SettlementWord(e.what) });
+	v["WHAT"] = e.kind == GC::Kind::Fallen ? UnitName(e.what) : Fact(Text(e.what), "WHAT", { SettlementWord(e.what) });
 	return t.word("TITLE", v, { kind });
 }
 
@@ -696,6 +761,16 @@ std::string ChronicleNarrator::playerName(const std::string& name)
 	static const GC::Event none{};
 	Teller t(none);
 	return Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0)));
+}
+
+std::string ChronicleNarrator::unitName(const std::string& name)
+{
+	EnsureLoaded();
+	if (g_book == &g_english || name.find(' ') == std::string::npos)
+		return name;
+	static const GC::Event none{};
+	Teller t(none);
+	return plain(t.tell(UnitName(name), std::string(), 0));
 }
 
 std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string& kind, const News& n)
@@ -712,8 +787,8 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	v["OTHER"] = side(n.other);
 	v["OTHER_S"] = Owner(side(n.other));
 	v["PLACE"] = n.place.empty() ? Fact() : styled(PlaceFact(n.place), Piece::HEADING);
-	v["UNIT"] = styled(Fact(Text(n.unit)), Piece::UNIT);
-	v["NEW_NAME"] = styled(Fact(Text(n.newName)), Piece::UNIT);
+	v["UNIT"] = styled(UnitName(n.unit), Piece::UNIT);
+	v["NEW_NAME"] = styled(UnitName(n.newName), Piece::UNIT);
 	v["N"] = figure(n.kills);
 	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", { std::to_string(n.kills) }, { { "N", figure(n.kills) } }) : Fact();
 	std::string killer;
@@ -894,9 +969,12 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::narrate(const GameChron
 			return Fact({}, "UNIT", { "lost" });
 		if (unnamed(i) || !Gender(m.name).empty()) // (a hero named by its type, "Arch Druid", too)
 			return OneOf(m.name, (int)i);
-		Piece p{ m.name };
-		p.mention = (int)i;
-		return Fact(Pieces{ p }, "UNIT", late ? std::vector<std::string>{ "late" } : std::vector<std::string>());
+		const Fact named = UnitName(m.name, (int)i);
+		if (!late)
+			return named.lemma.empty() ? Fact(named.raw, "UNIT", {}) : named;
+		Fact dead(named.raw, "UNIT", { "late" });
+		dead.with = std::make_shared<Vars>(Vars{ { "IT", named } });
+		return dead;
 	};
 	// who razed a settlement: "Saint Jane's Trebuchet"
 	auto razer = [&](size_t i) {

@@ -37,6 +37,7 @@ The chronicle has a book per language, `redata/chronicle/<code>.txt` (English: `
 - A unit's gender (`@GENDER.Trebuchet = m`) selects `@UNIT.unnamed-m`; a named unit's is not known.
 - The announcements on the screen are the words `@NEWS.…`: one line each, all of them needed.
 - The AI generals have the names of `<code>.game.po`. Where a name changes with its case, the book has it as `@GENERAL:dat.KANG_THE_MERCILESS`.
+- A hero's epithet ("Sigurd the Valiant", the lists in `redata/names`) is the word `@EPITHET.the-Valiant`; `@EPITHET.f-the-Valiant` where it differs for a woman. The French epithets stay French.
 - While a slot is missing, the whole chronicle is told in English, never a mixture.
 - The tests "Chronicle story" and "Chronicle sweep" (`tests/test_builtin.py`) tell 2,000 events in every language and look for gaps and for English.
 

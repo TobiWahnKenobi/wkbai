@@ -331,6 +331,20 @@ def read_book(path):
     return words, slots
 
 
+def missing_epithets(words):
+    """The heroes' English epithets (redata/names; the French ones stay French) a book has no word for."""
+    out = set()
+    for culture in ('english', 'norse', 'nordic'):
+        section = ''
+        for line in (CHRONICLE.parent / 'names' / f'{culture}.txt').read_text(encoding='utf-8-sig').splitlines():
+            line = line.strip()
+            if line.startswith('['):
+                section = line
+            elif section == '[epithet]' and line and line[0] != '#':
+                out |= {f"EPITHET.{form.replace(' ', '-')}" for form in line.split('|')}
+    return sorted(out - set(words))
+
+
 def compare_book(code):
     """(sentence slots missing, problems) of a language's chronicle. (What the game puts into the
     sentences, and how they read, the test "Chronicle story" and "Chronicle sweep" check.)"""
@@ -350,7 +364,7 @@ def compare_book(code):
                   if ':' in name and name.split(':')[1] not in forms]
     # (the announcements are words, but each is needed)
     news = [w for w in english_words if w.startswith('NEWS.') and w not in words]
-    return [slot for slot in sorted(english) if slot not in slots] + news, wrong
+    return [slot for slot in sorted(english) if slot not in slots] + news + missing_epithets(words), wrong
 
 
 def update(path, texts):

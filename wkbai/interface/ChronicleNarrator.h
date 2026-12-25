@@ -50,6 +50,8 @@ struct ChronicleNarrator {
 	// the barbarians as their people; in English as it is. (A context's playerName gives the
 	// plain one: the sentences put it into the form they need.)
 	static std::string playerName(const std::string& name);
+	// a unit's name for a list or a label: a hero's epithet in the language ("Sigurd der Tapfere")
+	static std::string unitName(const std::string& name);
 	// an announcement on the screen, one line: the book's words NEWS.<kind>
 	struct News {
 		std::function<std::string(uint32_t)> playerName;

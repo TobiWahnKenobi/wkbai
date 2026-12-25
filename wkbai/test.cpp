@@ -9303,7 +9303,7 @@ void Test_ChronicleStory()
 			"KILLS_CAP", "KILLS_PHRASE", "KILLS_FOES", "N_FOES", "KILLS_CLAUSE", "HEROES", "CAUSE_CLAUSE", "SETTLEMENT", "A_SETTLEMENT",
 			"OWNER", "OWNER_S", "RAZERS", "VICTIM", "KILLER", "EXTRA", "TYPES",
 			// (in the grammar's words)
-			"IT", "N", "A", "B", "REST", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF",
+			"IT", "N", "A", "B", "REST", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF", "GIVEN", "EPITHET",
 			// (in the announcements)
 			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME" };
 		std::set<std::string> forms_; // the forms some word has: "dat"
@@ -9550,6 +9550,7 @@ void Test_ChronicleStory()
 	news.newName = "Sigurd the Valiant";
 	news.kills = 50;
 	news.extra = "drowned";
+	same(ChronicleNarrator::unitName("Sigurd the Valiant"), "Sigurd the Valiant");
 	same(told("hero"), "Sigurd Ironside has slain 50 enemies and is now Sigurd the Valiant");
 	same(told("fallen"), "Sigurd Ironside (50 kills) has fallen at Ergor, drowned");
 	news.place.clear();
@@ -9571,6 +9572,13 @@ void Test_ChronicleStory()
 		news.place.clear();
 		same(told("lost", { { "Bank", 1 } }), "Die heilige Jane verlor: Bank");
 		news.place = "Ergor";
+		same(ChronicleNarrator::unitName("Sigurd the Valiant"), "Sigurd der Tapfere");
+		same(ChronicleNarrator::unitName("Bertrand le Hardi"), "Bertrand le Hardi");
+		same(ChronicleNarrator::unitName("Gaut Raven-Feeder"), "Gaut Rabenf\xC3\xBCtterer");
+		// (a woman's: any name of the lists)
+		same(ChronicleNarrator::unitName("Gudrun the Valiant"), "Gudrun die Tapfere");
+		same(ChronicleNarrator::causeName("slain by Sigurd the Valiant"), "erschlagen von Sigurd dem Tapferen");
+		same(told("hero"), "Sigurd Ironside hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
 		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
 		same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
 	}

@@ -45,7 +45,7 @@ std::string TimelineExport::mentionLabel(int kind)
 
 std::string TimelineExport::mentionName(const GameChronicle::Mention& m)
 {
-	return m.extra == "unnamed" ? ChronicleNarrator::typeName(m.name) : m.name;
+	return m.extra == "unnamed" ? ChronicleNarrator::typeName(m.name) : ChronicleNarrator::unitName(m.name);
 }
 
 std::pair<std::string, std::string> TimelineExport::mentionText(const GameChronicle::Mention& m, const std::string& player, const Escape& escape)

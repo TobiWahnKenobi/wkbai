@@ -2599,7 +2599,7 @@ void ClientInterface::drawUnitHistoryOverlay()
 			const ImU32 pc = playerColors[(c >= 0 && c < 9) ? c : 0];
 			auto lighten = [](ImU32 v) { return (v + (255 - v) / 3) & 255; };
 			const ImU32 colour = lighten(pc & 255) | (lighten((pc >> 8) & 255) << 8) | (lighten((pc >> 16) & 255) << 16) | ((ImU32)(alpha * 255.0f) << 24);
-			const std::string& name = it->second.name;
+			const std::string name = ChronicleNarrator::unitName(it->second.name);
 			const ImVec2 size = ImGui::CalcTextSize(name.c_str());
 			const ImVec2 p(at.x - size.x * 0.5f, at.y - size.y);
 			for (const ImVec2 d : { ImVec2(-1, 0), ImVec2(1, 0), ImVec2(0, -1), ImVec2(0, 1) })
@@ -2683,7 +2683,7 @@ void ClientInterface::drawUnitHistoryOverlay()
 			auto it = client->unitInfo.find(obj->id);
 			const bool seen = !fogOfWarOn() || fogOfWar.isSeen(obj->position) || fogOfWar.isFriendly(client, obj);
 			if (it != client->unitInfo.end() && seen) {
-				std::string line = it->second.name.empty() ? obj->blueprint->name : it->second.name + " \xC2\xB7 " + obj->blueprint->name;
+				std::string line = it->second.name.empty() ? obj->blueprint->name : ChronicleNarrator::unitName(it->second.name) + " \xC2\xB7 " + obj->blueprint->name;
 				if (obj->kills > 0)
 					line += " \xC2\xB7 " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
 				ImGui::SetTooltip("%s", line.c_str());
@@ -6581,7 +6581,7 @@ void ClientInterface::iter()
 		// the kills to become a hero
 		lua.set_function("getUnitName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
-			return it != client->unitInfo.end() ? it->second.name : std::string(); });
+			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.name) : std::string(); });
 		lua.set_function("getUnitBirthName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
 			return it != client->unitInfo.end() ? it->second.birthName : std::string(); });
@@ -6610,7 +6610,7 @@ void ClientInterface::iter()
 			for (const auto& [type, members] : obj->children)
 				for (CommonGameObject* m : members)
 					if (auto it = client->unitInfo.find(m->id); it != client->unitInfo.end() && (it->second.flags & 1)) {
-						heroes += (count++ ? ", " : "") + it->second.name;
+						heroes += (count++ ? ", " : "") + ChronicleNarrator::unitName(it->second.name);
 					}
 			std::string text = "Formation: " + std::to_string(obj->kills) + (obj->kills == 1 ? " kill" : " kills");
 			if (count)
@@ -6629,7 +6629,7 @@ void ClientInterface::iter()
 			if (!best)
 				return std::string();
 			auto it = client->unitInfo.find(best->id);
-			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? it->second.name : best->blueprint->name;
+			const std::string name = it != client->unitInfo.end() && !it->second.name.empty() ? ChronicleNarrator::unitName(it->second.name) : best->blueprint->name;
 			return "Best: " + name + ", " + std::to_string(best->kills) + (best->kills == 1 ? " kill" : " kills");
 		});
 		// part of an image: its rectangle u0,v0 - u1,v1 (0..1) drawn into x, y, width, height
