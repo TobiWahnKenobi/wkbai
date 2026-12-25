@@ -31,6 +31,8 @@ REPO = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get('WKBRE2_EXE', REPO / 'build' / 'wkbai' / 'RelWithDebInfo' / 'wkbai.exe'))
 GAME = os.environ.get('WKB_GAME_DATA', r'C:\Dev\wkb-orig')
 LEVEL = '2 Player 4 Peaks.lvl'
+# (an older exe runs with its own: WKB_REDATA)
+REDATA = Path(os.environ.get('WKB_REDATA', REPO / 'redata'))
 
 
 _ports_given = set()
@@ -69,13 +71,14 @@ class Instance:
         base = {
             'gamePath': GAME, 'gameVersion': 2, 'userPath': str(self.dir / 'user'), 'musicEnabled': False,
             'renderer': renderer, 'hostBind': '127.0.0.1', 'playerName': name, 'windowWidth': 1280, 'windowHeight': 720,
+            'language': 'en',  # (else the system's)
         }
         base.update(config)
         # no STUN server (the default is a public one): the tests stay off the internet
         if isinstance(base.get('matchmaking'), dict):
             base['matchmaking'].setdefault('stun', '')
         (self.dir / 'wkconfig.json').write_text(json.dumps(base, indent=1))
-        shutil.copytree(REPO / 'redata', self.dir / 'redata')
+        shutil.copytree(REDATA, self.dir / 'redata')
         self.log = open(self.dir / 'log.txt', 'w+', encoding='utf-8', errors='replace')
         self.proc = subprocess.Popen([str(EXE)], cwd=self.dir, stdout=self.log, stderr=subprocess.STDOUT)
 
@@ -183,6 +186,16 @@ class Matchmaking(unittest.TestCase):
         self.assertIn('Matchmaking: a guest joins through the Nakama relay', h)
         if self.mock:
             self.assertIn('match data relayed', self.mock_text())
+            self.assertIn('packets acknowledged', self.mock_text())
+
+    def test_relay_older_side(self):
+        """A relayed game with a build that doesn't acknowledge the packets' messages: both sides send
+        as before, and nothing waits for an acknowledgement that never comes"""
+        port = self.start_mock(None, '--no-acks')
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port, 'relay': 'always'}, 'plugins': False}
+        self.play(mm, 'nakama', offer=['nakama'], expect_link='Nakama relay')
+        self.assertIn('match data relayed', self.mock_text())
+        self.assertNotIn('packets acknowledged', self.mock_text())
 
     def test_damaged_listings(self):
         """Listings with numbers for texts, damaged mod lists: who looks for games goes on"""
