@@ -139,7 +139,7 @@ def main():
     (scratch / 'run.log').write_text(out, encoding='utf-8')
     welcome = next((l for l in out.splitlines() if l.startswith('Welcome to wkbai')), '')
     check(p.returncode == 0 and 'FAIL' not in out and 'CRASH' not in out, f'installed wkbai ran the "Build identity" test (exit {p.returncode})')
-    check('0.9.1 (prerelease)' in welcome, f'log: {welcome.strip()}')
+    check('0.9.2 (prerelease)' in welcome, f'log: {welcome.strip()}')
     for line in out.splitlines():
         if line.startswith('This build:'):
             print('      ' + line.strip())
