@@ -52,7 +52,8 @@ template<typename T> struct GSBlueprintList {
 	T & readRef(GSFileParser &gsf) { return blueprints[readIndex(gsf)]; }
 	const T & readRef(GSFileParser &gsf) const { return blueprints[readIndex(gsf)]; }
 	T* readPtr(GSFileParser& gsf) { int x = readIndex(gsf); return (x != -1) ? &blueprints[x] : nullptr; }
-	const T * readPtr(GSFileParser &gsf) const { return &blueprints[readIndex(gsf)]; }
+	// (null for a name the game set doesn't have; it had been the address before the first one)
+	const T * readPtr(GSFileParser &gsf) const { int x = readIndex(gsf); return (x != -1) ? &blueprints[x] : nullptr; }
 
 	int getIndex(const T* ptr) const { return (int)(ptr - blueprints.data()); }
 	const std::string& getString(int index) const { return names.getString(index); }
