@@ -110,9 +110,99 @@ msgid "ADVISOR_TIME_IS_PRESSING"
 msgstr "\\cBerater:\nHerr, die Zeit drängt. Beeilt Euch!"
 
 #, machine
+msgctxt "06758c85becaf16c"
+msgid "AI_BIOG_LOCKED"
+msgstr "|KI-General gesperrt|\nDieser KI-General wird verfügbar, sobald Ihr ihn in der Kampagne besiegt habt."
+
+#, machine
+msgctxt "cb630c358df70159"
+msgid "AKAIA_MISSION_BRIEF"
+msgstr "Akaias karger Boden und sein hügeliges Gelände erschweren das Wachstum. Außerdem sind Eure Feinde zahlreich. Ihr müsst das Gebiet Eurer Gegner beherrschen und ihr Wachstum hemmen, um das Blatt zu wenden."
+
+#, machine
+msgctxt "f24efd16d4031328"
+msgid "AKAIA_VICTORY"
+msgstr "Sieg! Es war ein hart erkämpfter Sieg, aber Ihr habt Euch durchgesetzt. Akaia kann zwar nicht viele Rekruten stellen, doch Ihr lernt viel von den Gütern der Imperialen Kirche. Euren nächsten Feldzug beginnt Ihr mit +10 auf Eure Bevölkerungsgrenze."
+
+#, machine
 msgctxt "67564f1e6a3321ba"
 msgid "ALLY_DEFEATED"
 msgstr "\\cEin Verbündeter wurde besiegt!"
+
+#, machine
+msgctxt "18f86c080245c7be"
+msgid "AMBOISE_MISSION_BRIEF"
+msgstr "Eure Späher melden, dass Eure Feinde ihre Stützpunkte im Norden und im Südosten haben. Die unmittelbarste Bedrohung kommt wohl aus dem Süden. Es gibt Hügel, die von Klippen umgeben sind (die Ruinen der Burg St. Tomas). Richtig genutzt, können sie eine sehr starke Verteidigungsstellung bilden."
+
+#, machine
+msgctxt "e696de3e563fb155"
+msgid "AMBOISE_VICTORY"
+msgstr "Sieg! Amboise gehört nun zu Eurem wachsenden Reich. Gut gemacht. Die Druiden und Schamanen der Bauern zeigen Euch neue Wege, die alten Götter zu ehren – Euren nächsten Feldzug beginnt Ihr mit +20 Bevölkerung und Zugang zur nächsten Stufe des heidnischen Technologiebaums."
+
+#, machine
+msgctxt "9778c9fb08958a53"
+msgid "ANDALUS_MISSION_BRIEF"
+msgstr "Auf der Halbinsel Andalus müsst Ihr nur zwei Feinde besiegen, doch sie sind stark und angriffslustig. Baut zuerst Eure Verteidigung auf, wenn Ihr dem frühen Ansturm standhalten wollt."
+
+#, machine
+msgctxt "71e73a91e09d6295"
+msgid "ANDALUS_VICTORY"
+msgstr "Andalus gehört Euch! Das Volk jubelt über den neuen Herrscher, der ihm Frieden und Sicherheit verspricht (so glaubt es jedenfalls), und schart sich um Euer Banner. Außerdem lehren Euch die Gelehrten der Universität neue Technologien und öffnen den Großen Kornspeicher – Euren nächsten Feldzug beginnt Ihr mit dauerhaft +50 Nahrung zu Beginn und Zugang zur nächsten Stufe des Renaissance-Technologiebaums."
+
+#, machine
+msgctxt "abd7e37172cd0c8e"
+msgid "ANGLAND_DIPLOMATIC_OFFER"
+msgstr "Warum bekämpfen wir einander, solange dieser fette Taugenichts, der Prinz der Pasteten, noch frei herumläuft? Ich habe ein Hühnchen mit ihm zu rupfen, denn letzte Woche hat er meinen Lieblingskoch entführt. Verbünden wir uns und zerschmettern das gierige Schwein! Danach schwöre ich Euch die Treue, und Ihr werdet Herrscher über ganz Angland. Einverstanden?"
+
+#, machine
+msgctxt "603a70dd506562e1"
+msgid "ANGLAND_DIPLOMATIC_OFFER_NO"
+msgstr "Ihr Narr! Nun werdet Ihr derjenige sein, der zerschmettert wird!"
+
+#, machine
+msgctxt "c109fab8150bffc7"
+msgid "ANGLAND_DIPLOMATIC_OFFER_YES"
+msgstr "Ausgezeichnet, Herr! Grayhame ist verloren! Als Zeichen meiner Treue enthülle ich Euch alles, was ich sehen kann."
+
+#, machine
+msgctxt "890e6dc11cc3d776"
+msgid "ANGLAND_MISSION_BRIEF"
+msgstr "Der Große Feldzug beginnt ... Der Feind steht im Westen und im Norden. Seine Generäle sind zwar unerfahren, doch es besteht die Gefahr, dass Ihr an zwei Fronten kämpfen müsst, und das könnte Euer Untergang sein. Eure Armee ist klein und kann noch wenig, aber wenn Ihr schnell seid und entschlossen angreift, könnt Ihr die Überraschung nutzen und den ersten Gegner vernichten, bevor der zweite gegen Euch vorrückt."
+
+#, machine
+msgctxt "f34a74d2df1bd19d"
+msgid "ANGLAND_VICTORY"
+msgstr "Ihr habt Eure Feinde bezwungen. Das Volk krönt Euch zum Hochkönig von Angland, und die Gildenleute verneigen sich vor Euch. Ihr habt Euch reichlich Rekruten gesichert und beherrscht nun die Wirtschaft. Die nächste Karte beginnt Ihr mit +20 auf Eure Bevölkerungsgrenze und könnt Sägewerke und Windmühlen bauen."
+
+#, machine
+msgctxt "c1366f2167dee489"
+msgid "AOW_BOMBARD"
+msgstr "Die Kriegshandwerker (Bombarde)"
+
+#, machine
+msgctxt "11df2b42ae5a3acb"
+msgid "AQUILOS_ALLY_OFFER"
+msgstr "Nachricht von Roland dem Weber:\nIch sehe, Ihr habt den Thron von Rheinsburg zurückerobert, Ihr Großer! Endlich übernimmt ein vernünftiger Mensch! Ich tauge nämlich nicht zum Herrscher – ich folge lieber, denn ich brauche wirklich jemanden, der mir sagt, was ich tun soll! Ich will für immer und ewig Euer treuer Verbündeter sein!"
+
+#, machine
+msgctxt "2a4955eeec1eb39a"
+msgid "AQUILOS_MISSION_BRIEF"
+msgstr "Nutzt das weite Straßennetz, um Truppen rasch zu bewegen. Verteidigt vor allem die Talausgänge im Westen und im Osten. Die Insel Rheinsburg in der Mitte von Aquilos, einst Sitz einer großen Stadt, lässt sich wieder aufbauen und leicht verteidigen."
+
+#, machine
+msgctxt "63a5961408d1e4d7"
+msgid "AQUILOS_NEUTRAL_CITY"
+msgstr "Ihr habt die Ruinenstadt Rheinsburg zurückerobert. Schafft mit dem Gutshof Arbeitskräfte, um der Stadt zu ihrem einstigen Glanz zu verhelfen!"
+
+#, machine
+msgctxt "227f717d5f78f2f2"
+msgid "AQUILOS_VICTORY"
+msgstr "Sieg! Aquilos ist gefallen, und Ihr seid der Sieger. Vom Volk von Aquilos lernt Ihr neue Wege, Bodenschätze besser zu nutzen. Die nächste Karte beginnt Ihr mit +20 auf Eure Bevölkerungsgrenze."
+
+#, machine
+msgctxt "6e6bc0491c571d91"
+msgid "ARCH_DRUID"
+msgstr "Erzdruide – Die Kirche der Alten Götter"
 
 #, machine
 msgctxt "91f0c6f30b5b2014"
@@ -140,6 +230,11 @@ msgid "Abaddon"
 msgstr "Abaddon beschwören\nGold - %d\nNahrungsverbrauch - %d\nOpfert Bauern am Weidenmann, um die Beschwörung zu beschleunigen."
 
 #, machine
+msgctxt "6bd6b81f92ab2fda"
+msgid "Abaddon_Alert"
+msgstr "\\cBerater:\nUns wird gemeldet, dass der Dämonenfürst Abaddon beschworen wurde! Bereitet Euch auf einen Großangriff vor!"
+
+#, machine
 msgctxt "fd891659ee0801b3"
 msgid "Abaddon_requires_Wickerman_Sacrifice"
 msgstr "Abaddon, benötigt: Weidenmann"
@@ -153,6 +248,11 @@ msgstr "Bündnisangebot annehmen"
 msgctxt "c38004d41a8afcea"
 msgid "Accept_Neutral"
 msgstr "Friedensangebot annehmen"
+
+#, machine
+msgctxt "6f02280b76306a40"
+msgid "Advanced_Economic_Tutorial"
+msgstr "Wirtschaft: Fortgeschritten"
 
 #, machine
 msgctxt "f96a051744aa786a"
@@ -255,6 +355,26 @@ msgid "Attack"
 msgstr "Angreifen"
 
 #, machine
+msgctxt "a8ff3b35a35bb476"
+msgid "BEASTMASTER_BRIST"
+msgstr "Bestienmeister Brist"
+
+#, machine
+msgctxt "4f57ede7ac8edcc7"
+msgid "BOHEMUNDIA_MISSION_BRIEF"
+msgstr "Die eisigen Weiten im Norden Bohemundias sind ein hartes Pflaster für die Landwirtschaft. Plant und pflegt Eure Felder sorgfältig. In der Nähe gibt es gute Verteidigungsstellungen, doch es lohnt sich, so schnell wie möglich ins Land Eurer Feinde vorzurücken."
+
+#, machine
+msgctxt "029568148ccfd08e"
+msgid "BOHEMUNDIA_VICTORY"
+msgstr "Die räuberischen Kriegsherren, die das Land plagten, sind zerschmettert. Unter Eurer weisen Herrschaft ist der große Handelsbund von Bohemundia neu entstanden, und eine dankbare Händlergilde schenkt Euch neues Wissen. Euren nächsten Feldzug beginnt Ihr mit Zugang zur nächsten Stufe des Renaissance-Technologiebaums"
+
+#, machine
+msgctxt "03378181ace38edf"
+msgid "BROTHERHOOD_OF_WAR"
+msgstr "Die Bruderschaft des Krieges"
+
+#, machine
 msgctxt "a3c5677556668582"
 msgid "BUILDING_PLACEMENT_A_WALL_IS_OVERLAPPING_A_GATEHOUSE"
 msgstr "Hier kann nicht gebaut werden: Eine Mauer überlappt ein Torhaus."
@@ -333,6 +453,16 @@ msgstr "Baut einen Laden innerhalb der Stadtmauern"
 msgctxt "e278e5428f63674b"
 msgid "BUILD_A_VILLAGE"
 msgstr "Baut ein Dorf außerhalb der Stadt"
+
+#, machine
+msgctxt "c016cdef6750d7df"
+msgid "BURGOSIA_MISSION_BRIEF"
+msgstr "Die Halbinsel Burgosia ist klein und der Platz begrenzt. Plant Euer Wachstum sorgfältig. Euer Feind steht zwar allein, ist aber stark und schon weit fortgeschritten – Ihr müsst Euch gut verteidigen, um dem frühen Ansturm standzuhalten."
+
+#, machine
+msgctxt "3bd172b93f8ce4ef"
+msgid "BURGOSIA_VICTORY"
+msgstr "Der dahergelaufene Herrscher von Burgosia ist tot, und das jubelnde Volk feiert Euch als Befreier. Burgosia ist dicht besiedelt und wird Euren Armeen vorzügliche Rekruten liefern. Euren nächsten Feldzug beginnt Ihr mit +40 auf Eure Bevölkerungsgrenze."
 
 #, machine
 msgctxt "21516a0810423cd1"
@@ -458,6 +588,11 @@ msgstr "Kaserne\nMaterial - %d\nErmöglicht Wachturm, Waffenkammer und Übungspu
 msgctxt "a2666456ca020ee2"
 msgid "Barracks_requires_Village"
 msgstr "Kaserne, benötigt: Dorf"
+
+#, machine
+msgctxt "de156f42b7bd2d9a"
+msgid "Basic_Economic_Tutorial"
+msgstr "Wirtschaft: Grundlagen"
 
 #, machine
 msgctxt "3ad178a824aa5b64"
@@ -595,6 +730,16 @@ msgid "Burn_Unbeliever"
 msgstr "Ungläubigen verbrennen"
 
 #, machine
+msgctxt "c5768f49832ad877"
+msgid "CAMPAIGN_HOC_SYNOPSIS"
+msgstr "Ihr führt das Haus Cravant. Kann sich der junge Artos gegen die Macht des Imperiums behaupten, oder fällt er dem verdorbenen Patriarchen und seinen finsteren Schergen zum Opfer? Sein Schicksal und die Zukunft des Imperiums liegen in Euren Händen."
+
+#, machine
+msgctxt "21dea1187cb106ba"
+msgid "CAMPAIGN_HOUSE_OF_CRAVANT"
+msgstr "Das Haus Cravant"
+
+#, machine
 msgctxt "47e65f4f8332798f"
 msgid "CAMPAIGN_TUTORIAL"
 msgstr "Tutorial"
@@ -620,6 +765,16 @@ msgid "CHOP_A_TREE"
 msgstr "Baum fällen"
 
 #, machine
+msgctxt "ff839f2cab0cadf0"
+msgid "CM_INQUISITORS"
+msgstr "Die Streitende Kirche (Inquisitoren)"
+
+#, machine
+msgctxt "7e7cb83fbd22fa4a"
+msgid "CM_PRIESTS"
+msgstr "Die Streitende Kirche (Priester)"
+
+#, machine
 msgctxt "07253ca02bda3903"
 msgid "COB_BEHEMOTHS"
 msgstr "Der Karneval der Bestien (Behemoths)"
@@ -640,6 +795,11 @@ msgid "COB_SPIDER_DEMONS"
 msgstr "Der Karneval der Bestien (Spinnendämonen)"
 
 #, machine
+msgctxt "f3d0ad98efb90b58"
+msgid "COMMANDLINE_ERROR_TITLE"
+msgstr "Warrior Kings: Fehler in der Befehlszeile"
+
+#, machine
 msgctxt "0ddb073a63f67bf1"
 msgid "COMMANDLINE_INVALID_IP_ADDRESS"
 msgstr "Ungültige IP-Adresse"
@@ -650,9 +810,59 @@ msgid "COMMANDLINE_MISSING_NUMBER_OF_CLIENTS"
 msgstr "Die Höchstzahl der Clients muss angegeben werden"
 
 #, machine
+msgctxt "aec91f1f9dc81b4b"
+msgid "COMPANY_OF_HALBERDIERS"
+msgstr "Die Kompanie der Hellebardiere"
+
+#, machine
+msgctxt "ad4efc7322f25ccd"
+msgid "COMPANY_OF_THE_BLACK_CLOUD"
+msgstr "Die Kompanie der Schwarzen Wolke"
+
+#, machine
+msgctxt "d9e9ec0aeae50dee"
+msgid "COMPANY_OF_THE_GREAT_HELM"
+msgstr "Die Kompanie des Großen Helms"
+
+#, machine
+msgctxt "40ea490a1b92b211"
+msgid "CONTROL_METHOD_1"
+msgstr "\\cKlickt eine Einheit einmal an, um alle Einheiten dieses Typs in der Nähe auszuwählen.\nDoppelklickt eine Einheit, um nur diese eine auszuwählen."
+
+#, machine
+msgctxt "a7686a0187bc5383"
+msgid "CONTROL_METHOD_2"
+msgstr "\\cIst eine Gruppe von Einheiten ausgewählt, klickt auf den Knopf „Aufstellen“, damit sie in Formation geht."
+
+#, machine
+msgctxt "74362220b9d8db63"
+msgid "CRAVANT_MISSION_BRIEF"
+msgstr "Die alte Heimat des großen Artos ist nur noch ein Schatten ihrer selbst. Rohstoffe gibt es reichlich, aber weit verstreut. Wählt die Plätze für Eure Dörfer sorgfältig, damit sie möglichst viel leisten."
+
+#, machine
+msgctxt "f516dc9f34241fe9"
+msgid "CRAVANT_VICTORY"
+msgstr "Die Wiege der imperialen Dynastie des Artos gehört Euch, und das stärkt Euren Anspruch auf den Thron des Imperiums. Die alten Schriftrollen und Folianten in den Grüften der Herrscher von Cravant enthalten viel Wissen über die Landwirtschaft. Euren nächsten Feldzug beginnt Ihr mit +50 Nahrung zu Beginn."
+
+#, machine
+msgctxt "5e598a144ac94d7f"
+msgid "CREATE_A_FORMATION"
+msgstr "Bildet eine Formation mit dem Formationssymbol"
+
+#, machine
+msgctxt "13221c3c18d0bdbb"
+msgid "CREDITS_LIST"
+msgstr "Das Team von Black Cactus:"
+
+#, machine
 msgctxt "7a391ae3182a86b5"
 msgid "CREDITS_TITLE"
 msgstr "Mitwirkende"
+
+#, machine
+msgctxt "0e29d9475768c3c2"
+msgid "Campaign_Story_Brief"
+msgstr "|Anarchie, die| 1. Fehlen einer Regierung; Zustand der Gesellschaft, in dem es weder Gesetz noch oberste Gewalt gibt; Gesetzlosigkeit; politische Wirren.\n\nViele Jahre sind vergangen, seit Artos den Landen von Orbis Einheit und Frieden brachte, wie es in Warrior Kings erzählt wird. Er begründete eine Dynastie, die 100 Jahre währte, doch der letzte Herrscher aus dem Haus des Artos starb und hinterließ den Thron seinem neunjährigen Sohn Artos IV. Der Regent, Herzog Ignis Hagens, aber ermordete den armen Jungen und rief sich zum Lordprotektor aus, zum Diktator in allem außer dem Namen. Damit endeten Jahre der Sicherheit. Der folgende Kampf um die Macht zerriss das Gefüge des Imperiums, und es zerfällt, von Bürgerkrieg, Hunger und Seuchen gepeinigt. Der Tod des Imperiums erschütterte die ganze Welt und zog die Nachbarvölker mit in einen furchtbaren Strudel des Untergangs.\n\nOrbis ist ins Chaos gestürzt, und der Krieg tobt im Land wie die Feuer der Hölle. Wie eine Seuche hat sich die Anarchie sogar über die Meere zu den Reichen des Südens und des Ostens ausgebreitet. Überall sind die Imperien, Völker, Kalifate und Königreiche von Orbis in sich zusammengefallen und in Baronien, Provinzen und Stadtstaaten zerbrochen, wo in einem furchtbaren, blutigen Kampf um Überleben und Vorherrschaft jeder die Hand gegen seinen Bruder erhebt.\n\nIhr beginnt den Feldzug als kleiner Kriegsherr von Angland. Zuerst müsst Ihr Angland erobern, und von dort aus könnt Ihr das Festland angreifen. Ihr könnt nur Provinzen angreifen, die an bereits eroberte grenzen. Euer höchstes Ziel ist es, in Liguriensis einzumarschieren, Herzog Hagens zu besiegen und Euch zum König von Orbis zu krönen! Jede eroberte Provinz bringt Euch bestimmte Vorteile – Zugang zu neuen Technologien, eine höhere Bevölkerungsgrenze oder mehr Rohstoffe zu Beginn. Klickt eine Provinz an, um mehr über sie zu erfahren. Wie Ihr Euren Eroberungsfeldzug plant, liegt bei Euch."
 
 #, machine
 msgctxt "faa867f1a17a462b"
@@ -1800,6 +2010,416 @@ msgid "Command_Shop"
 msgstr "Im Laden handeln"
 
 #, machine
+msgctxt "90b8e6ef31ef7e9b"
+msgid "Company_Description_Arch_Druid"
+msgstr "|Erzdruide – Die Kirche der Alten Götter|\nDie Kirche der Alten Götter ist eine uralte Religion, älter als der Eine Gott und das Imperium. Sie verehrt die Natur und kennt keine förmliche Rangordnung. Ihre Druiden und Priesterinnen beten dieselben Götter an, mit einer Göttin, der Jägerin, als Königin der Götter. Diese haben jedoch viele Namen und Gestalten, und schriftlich festgelegte Glaubenssätze gibt es nicht. „Gut“ und „Böse“ an sich erkennen sie nicht an: Die Natur ist, wie sie ist, und der Mensch kann sich die Geister der Natur dienstbar machen und sie zum Guten oder Bösen gebrauchen („gut“ ist, was den Menschen hilft oder nützt, „böse“, was ihnen schadet). Die Druiden und Priesterinnen der Alten Götter sind eher Hexer und Zauberer als Priester und verstehen sich auf Magie, Talismane und Tränke ebenso gut wie auf die Rituale der Kirche. In diesen Ritualen geht es um den Wechsel der Jahreszeiten und die Besänftigung der Natur. Zum rechten Preis bietet die Kirche der Alten Götter auch die Dienste ihrer Erzdruiden und Hohepriesterinnen an."
+
+#, machine
+msgctxt "d9d7e70b4adb1cd5"
+msgid "Company_Description_Artificers_of_War"
+msgstr "|Die Kriegshandwerker|\nDie Kriegshandwerker sind ein Verband von Ingenieuren und Sappeuren, der jedem, der dafür bezahlt, den „apparatus belli“ stellt, also Kriegsmaschinen und dergleichen. Sie haben Niederlassungen im ganzen Imperium, doch wo die Eine Kirche herrscht, können sie die Bombarde nicht vermieten. Für die Kirche ist Schießpulver nämlich „Teufelsmehl“, und sie hat es als ketzerische Gefahr für die Seele verboten."
+
+#, machine
+msgctxt "107eacf517020b20"
+msgid "Company_Description_Beastmaster_Brist"
+msgstr "|Bestienmeister Brist|\nBestienmeister Brist züchtet und dressiert Kriegselefanten, die er von einer Reise in den Osten mitgebracht hat. Er ist zwar ungeheuer fett und gierig, versteht sich aber meisterhaft auf die Dressur von Kriegselefanten. Stets ist er auf Geld aus, das er für Essen, Trinken und leichte Mädchen ausgeben kann, und verkauft seine Tiere daher nur zu gern an jeden, der vorbeikommt, ganz gleich welcher Herkunft, welchen Glaubens und welcher Gesinnung."
+
+#, machine
+msgctxt "0a3fc3b7499de91c"
+msgid "Company_Description_Brotherhood_of_War"
+msgstr "|Die Bruderschaft des Krieges|\nDiese Kompanie wurde gegründet, damit fanatische heidnische Männer an der Seite ihrer Schwestern kämpfen können. Die Bruderschaft des Krieges genießt einen vorzüglichen Ruf, denn sie nimmt nur altgediente Sonnenkrieger auf, die sich nachweislich bewährt haben. Sie gehört zu den Schwestern des Krieges und kann an denselben Orten angeworben werden. Diese Krieger der Sonne zählen zu den besten Speerkämpfern auf Orbis."
+
+#, machine
+msgctxt "aff015399db0149c"
+msgid "Company_Description_Carnival_of_Beasts"
+msgstr "|Der Karneval der Bestien|\nDies ist ein heidnischer Verband von Druiden, Priesterinnen, Schamanen und dergleichen, die sich auf Beschwörungsrituale und die Zucht heidnischer Bestien verstehen. Sie ziehen durch die Lande und führen ihre Kreaturen und deren furchtbare Fähigkeiten in einer Art makabrem, wanderndem Gladiatorenzirkus vor. Opfer werden den Bestien zum Fraß vorgeworfen, zermalmt und vergiftet, um die Menge zu unterhalten und mögliche Auftraggeber zu beeindrucken. Denn ihre Bestien und Dämonen kann man mieten, auch wenn sie nicht billig sind! Die Imperiale Kirche verdammt den Karneval der Bestien natürlich und würde nichts lieber tun, als den ganzen Karneval samt seinen Mitgliedern mit Feuer zu „exorzieren“."
+
+#, machine
+msgctxt "94b1b6b0c9501bc2"
+msgid "Company_Description_Church_Militant_Inquisitor"
+msgstr "|Die Streitende Kirche: Die Inquisitoren|\nIn der Kirche des Einen Gottes gibt es eine Einrichtung namens „Streitende Kirche“, eine bekehrungseifrige Gruppe militärischer Missionare, die man für Kriege anheuern kann – sofern der Auftraggeber der Streitenden Kirche gestattet, „den Feind mit dem Schwert zu bekehren“ und alle, die nicht zu retten sind, ohne Gnade zu erschlagen. Die Bruderschaft der Inquisitoren schiebt gern jene Mitglieder in die Streitende Kirche ab, die selbst ihr zu wahnsinnig und gefährlich sind. Diese Inquisitoren sind daher noch eifernder und grausamer als der gewöhnliche Inquisitor (falls es so etwas gibt) und wohlgeübt in Techniken wie dem „Exorzismus durch Folter“."
+
+#, machine
+msgctxt "13e866239b14d9fd"
+msgid "Company_Description_Church_Militant_Priest"
+msgstr "|Die Streitende Kirche: Die Priester der Züchtigung|\nIn der Kirche des Einen Gottes gibt es eine Einrichtung namens „Streitende Kirche“, eine bekehrungseifrige Gruppe militärischer Missionare, die man für Kriege und zur Unterstützung anheuern kann – sofern der Auftraggeber der Streitenden Kirche gestattet, „den Feind mit dem Schwert zu bekehren“ und alle, die nicht zu retten sind, ohne Gnade zu erschlagen. Sie bildet Priester aus (genannt Streitpriester oder Priester der Züchtigung), die ketzerische Feinde aufspüren und vernichten und bestehende imperiale Armeen unterstützen. Meist zieht sie jene an, die Inquisitoren werden wollten, aber an der überaus harten und verrohenden Ausbildung dieser gnadenlosen Bruderschaft gescheitert sind."
+
+#, machine
+msgctxt "16cc53d0d57b6cb5"
+msgid "Company_Description_Company_Black_Cloud"
+msgstr "|Die Kompanie der Schwarzen Wolke|\nDiese Söldnertruppe besteht aus Bogenschützen aus ganz Orbis, die sich in diesen unruhigen Zeiten guten Lohn und nebenbei ein wenig Beute erhoffen. Wer zur Kompanie der Schwarzen Wolke will, muss ein gewisses Können mit dem Bogen beweisen. Jeder Auftraggeber kann also sicher sein, dass er mindestens fähige Bogenschützen anwirbt, wenn nicht gar Meister."
+
+#, machine
+msgctxt "a4f9dd0b639a6f85"
+msgid "Company_Description_Company_Great_Helm"
+msgstr "|Die Kompanie des Großen Helms|\nDer Große Helm ist die größte aller Söldnerkompanien und hat Häuser in allen wichtigen Diözesen des Imperiums. Seine Leute kämpfen mit Schwert, Schild, Helm und Kettenhemd und sind durch ihre große Zahl eher eine Gilde als eine Kompanie."
+
+#, machine
+msgctxt "b13dd18720647073"
+msgid "Company_Description_Company_Halberdiers"
+msgstr "|Die Kompanie der Hellebardiere|\nWaffenknechte aus Bohemundia, gut ausgebildet und furchterregend. Sie stehen im Ruf, ihre Verträge einzuhalten und ihren Auftraggebern treu zu bleiben. Seit über 100 Jahren bieten diese freien Männer aus Bohemundia ihre Dienste an und bilden eine beachtliche Söldnertruppe."
+
+#, machine
+msgctxt "6ce7b732a2baf889"
+msgid "Company_Description_Fellowship_Eagle_Eye"
+msgstr "|Die Gemeinschaft des Adlerauges|\nDiese erst kürzlich gegründete Gruppe entstand, weil geschickte Späher und Fährtenleser immer gefragter wurden. Leider nimmt es die Gemeinschaft bei der Aufnahme nicht sehr genau, und so sind ihre Mitglieder nicht immer besonders gut. Die große Nachfrage hat ihren Grund: Seit dem Zusammenbruch der Imperialen Armee und ihrer Späherschule gibt es kaum noch ausgebildete Späher und Fährtenleser. Immerhin sind die Späher der Gemeinschaft billig und leicht zu bekommen."
+
+#, machine
+msgctxt "89c6e75c331196bf"
+msgid "Company_Description_Forest_Clan"
+msgstr "|Der Waldclan|\nSeit Jahrhunderten lebt dieser Clan in der dicht bewaldeten Wildnis von Tharingia, und Waldarbeit, Fährtenlesen und Kundschaften liegen seinen Leuten im Blut. Sie bieten ihre Dienste jedem an, der bezahlt. Da sie das Leben des Waldläufers von Geburt an lernen, sind sie die besten Späher auf Orbis. Leider gibt es nicht viele von ihnen, und so sind sie teuer und schwer zu bekommen."
+
+#, machine
+msgctxt "a2206f1616903940"
+msgid "Company_Description_Free_Phalanx"
+msgstr "|Die Freie Phalanx|\nDieses Regiment von Speerkämpfern ist ein uralter achaischer Verband, der seit mehr als tausend Jahren besteht. Seine geschulten Söldner haben in fast jedem großen Krieg des letzten Jahrtausends auf der einen oder anderen Seite gekämpft. Ihre Kampfweise ist zwar etwas veraltet und von der modernen Kriegskunst überholt, doch sie sind noch immer eine recht billige und fähige schwere Infanterie."
+
+#, machine
+msgctxt "e34952c54bca9a6f"
+msgid "Company_Description_High_Priestess"
+msgstr "|Hohepriesterin – Die Kirche der Alten Götter|\nDie Kirche der Alten Götter ist eine uralte Religion, älter als der Eine Gott und das Imperium. Sie verehrt die Natur und kennt keine förmliche Rangordnung. Ihre Druiden und Priesterinnen beten dieselben Götter an, mit einer Göttin, der Jägerin, als Königin der Götter. Diese haben jedoch viele Namen und Gestalten, und schriftlich festgelegte Glaubenssätze gibt es nicht. „Gut“ und „Böse“ an sich erkennen sie nicht an: Die Natur ist, wie sie ist, und der Mensch kann sich die Geister der Natur dienstbar machen und sie zum Guten oder Bösen gebrauchen („gut“ ist, was den Menschen hilft oder nützt, „böse“, was ihnen schadet). Die Druiden und Priesterinnen der Alten Götter sind eher Hexer und Zauberer als Priester und verstehen sich auf Magie, Talismane und Tränke ebenso gut wie auf die Rituale der Kirche. In diesen Ritualen geht es um den Wechsel der Jahreszeiten und die Besänftigung der Natur. Zum rechten Preis bietet die Kirche der Alten Götter auch die Dienste ihrer Erzdruiden und Hohepriesterinnen an."
+
+#, machine
+msgctxt "322ede706df47d39"
+msgid "Company_Description_Imperial_Infantry"
+msgstr "|Die Imperiale Infanterie|\nDas stehende Heer des Imperiums heißt Scara, und sein Befehlshaber war der Heilige Protektor. Doch mit dem Zusammenbruch des Imperiums und dem Tod des Patriarchen und des Heiligen Protektors hat sich die Scara so gut wie aufgelöst, und Haufen bestens ausgebildeter, gut bewaffneter, herrenloser Soldaten ziehen durchs Land. Den Regimentern der Pikeniere, die den größten Teil der Imperialen Infanterie stellten, bleibt nur, sich dem Meistbietenden als Söldner zu verkaufen. Etwas von ihrem alten Korpsgeist lebt jedoch fort, und sie weigern sich, für heidnische oder ketzerische Herren zu arbeiten."
+
+#, machine
+msgctxt "c1b7aa1749fbc320"
+msgid "Company_Description_Imperial_Light_Infantry"
+msgstr "|Die Imperiale Leichte Infanterie|\nDas stehende Heer des Imperiums heißt Scara, und sein Befehlshaber war der Heilige Protektor. Doch mit dem Zusammenbruch des Imperiums und dem Tod des Patriarchen und des Heiligen Protektors hat sich die Scara so gut wie aufgelöst, und Haufen bestens ausgebildeter, gut bewaffneter, herrenloser Soldaten ziehen durchs Land. Den Regimentern der imperialen Langbogenschützen, die zu den Imperialen Fußtruppen gehörten, bleibt nur, sich dem Meistbietenden als Söldner zu verkaufen, denn sie zählen zu den besten Bogenschützen der Welt. Etwas von ihrem alten Korpsgeist lebt jedoch fort, und sie weigern sich, für heidnische oder ketzerische Herren zu arbeiten."
+
+#, machine
+msgctxt "82b46e72aaf3cfb3"
+msgid "Company_Description_Juju_Voodoo_Queen"
+msgstr "|JuJu, die Voodoo-Königin|\nJuJu ist eine der mächtigsten Zauberinnen auf Orbis. Sie hat ein kleines Land im Osten an sich gerissen, spinnt von dort aus ihr Netz aus Eroberung und Herrschaft und sucht ständig nach neuen Wegen für ihre finstere Dämonologie und Nekromantie. Sie ist höchst bewandert in den abscheulichen Ritualen und Blutopfern aller dunklen Künste und hat aus der Hölle selbst eine Schar von Sukkubi als Leibwache beschworen. Diese Sukkubi vermietet sie auch an jeden, der bereit ist, ihren Preis zu zahlen ..."
+
+#, machine
+msgctxt "5aeb466d3bc4e745"
+msgid "Company_Description_Knights_Sacred_Sepulchre"
+msgstr "|Die Ritter vom Heiligen Grab|\nDieser Orden von Kriegermönchen ist nach dem Grab des heiligen Anathos benannt, der den Glauben an den Einen Gott begründete. Seine Brüder führen ein ganz und gar asketisches, kriegerisches Leben und haben sich der Verbreitung des Glaubens mit militärischen Mitteln verschrieben. Sie unterstehen allein dem Obersten Patriarchen selbst, sodass die Imperiale Kirche des Einen Gottes praktisch eine eigene kleine Streitmacht besitzt. Das Grab des heiligen Anathos ist verschollen, soll aber irgendwo in der „Tetrapolis“ liegen, den Vier Städten des Altertums in Oriens. Das Geld des Ordens kommt größtenteils von der Quaestoria und den Ämtern des Obersten Patriarchen, doch er besitzt auch etwas Land und damit eigene Einkünfte. Sein Hauptsitz ist die Festung des Glaubens, eine riesige, weitläufige Burg in Etruscia, südlich von Telamagna. Die Ritter gelten als Meister geheimer Kriegs- und Schwertkünste. An der Spitze des Ordens stehen ein Großmeister, ein Seneschall, ein Marschall vom Grab und ein Schatzmeister. Dazu kommen ein Komtur der Ritter, ein Komtur der Häuser und weiter unten die Sergeantenbrüder und Ritterbrüder, das einfache Volk des Ordens. Sie sind fanatische Kriegermönche, bereit, im Dienst ihrer Kirche zu sterben. In diesen unruhigen Zeiten kann man die Dienste des Ordens mieten, doch er hat geschworen, nur Auftraggebern zu dienen, die dem Wahren Glauben an den Einen Gott folgen."
+
+#, machine
+msgctxt "cb0ab1afbee32a67"
+msgid "Company_Description_League_of_Archers"
+msgstr "|Die Liga der Bogenschützen|\nDieser Verband wurde einst gegründet, um die Belange altgedienter Bogenschützen der Imperialen Armee zu vertreten und ihre Pensionen zu verwalten. In Krisenzeiten rief das Imperium die Mitglieder der Liga immer häufiger wieder zu den Waffen, denn so kam es leicht an ausgebildete, erfahrene Männer, auch wenn sie schon etwas in die Jahre gekommen waren ... Mit der Zeit wurde aus der Liga eine Söldnertruppe, die ihre Mitglieder als Bogenschützen vermietet."
+
+#, machine
+msgctxt "bac0d2fb69aeaf68"
+msgid "Company_Description_League_of_Iniquity"
+msgstr "|Die Liga der Niedertracht|\nDies ist eine Bande ehrloser Ritter, die sich zusammengetan haben, um ihre rohen und grausamen Dienste jedem zu verkaufen, der bezahlt. Gegründet hat die Liga der Niedertracht ihr Anführer, der verdammteste und böseste all dieser entsetzlichen Ritter: Sir Piter von Hovarts. Man nennt ihn nicht umsonst „den Bösen Mann“ ... Die Liga kennt keinerlei Moral und verlangt neben sofortiger Bezahlung das uneingeschränkte Recht, zu plündern und zu brandschatzen, wann immer sie kann. Manchmal dient sie sogar ohne Sold, wenn die Aussicht auf Raub und Beute gut genug ist."
+
+#, machine
+msgctxt "7b80b87e942565ce"
+msgid "Company_Description_League_of_Knights"
+msgstr "|Die Liga der Ritter|\nKnappen aus Nordmark, die sich als Söldner verdingen. Weder besonders „ritterlich“ noch vertrauenswürdig! Sie nennen sich „Ritter“, haben aber weder die Ausbildung noch die Ausrüstung echter Ritter. In Wahrheit sind sie Knappen, die sich Ritter nennen, weil sie sich davon bessere Arbeit erhoffen."
+
+#, machine
+msgctxt "d0a22acc2607bade"
+msgid "Company_Description_Legion_of_Night"
+msgstr "|Die Legion der Nacht|\nDies ist ein geheimer Verband von Nekromanten im Untergrund, die mit ihren Kräften die Toten als willenlose Skelettkrieger auferwecken. Sie rüsten sie aus und bilden sie für den Dienst in der Legion der Nacht aus, die im Grunde eine Kompanie untoter Söldner ist. Diese Untote Legion kann jeder mieten, der den Preis zu zahlen bereit ist. Das Geld stecken die Nekromanten in weitere Forschungen und andere abscheuliche und widernatürliche Versuche."
+
+#, machine
+msgctxt "82513d4b81a56746"
+msgid "Company_Description_Order_of_Knights_of_Eagle"
+msgstr "|Der Orden der Ritter vom Adler|\nRitter aus Aquilos, die geschworen haben, die Gebote der Ritterlichkeit, der Minne, der Frömmigkeit und natürlich der Tapferkeit in der Schlacht hochzuhalten. Man nennt sie die „Blüte der Ritterschaft“."
+
+#, machine
+msgctxt "67281a2cbd719849"
+msgid "Company_Description_Peasant_Levy"
+msgstr "|Das Bauernaufgebot|\nEine Kompanie oder ein Regiment von Milizsöldnern gibt es an sich nicht. Doch jeder Lehnsherr wie Ihr kann ein Bauernaufgebot ausheben, indem er einige seiner Untertanen zwangsweise einzieht und mit billigen, leicht zu beschaffenden, schlechten Waffen ausrüstet. Der militärische Wert dieser Miliz ist verschwindend gering, aber Ihr könnt für wenig Gold ganze Horden davon aufstellen."
+
+#, machine
+msgctxt "4df0732bb95f93f8"
+msgid "Company_Description_Raiders_of_Rusland"
+msgstr "|Die Plünderer von Rusland|\nDie Plünderer sind ein neuer Verband. Er entstand, weil Söldner sehr gefragt sind, seit Orbis in Krieg und Anarchie versunken ist. Er besteht aus schweren heidnischen Reitern, die jahrelang kämpfend und plündernd durch die Großen Steppen gezogen sind. Es gibt zwei Bataillone: das Kampfbataillon aus altgedienten Kampfreitern und das Kriegsbataillon aus Elitereitern, die in den begehrten Rang des Kriegsreiters aufgestiegen sind, der höchsten Form des berittenen heidnischen Kriegers. Zum rechten Preis dienen sie jedem, selbst imperialen Truppen, auch wenn die Imperialen es ablehnen, solche „Ketzer“ und „Ungläubigen“ zu beschäftigen."
+
+#, machine
+msgctxt "8a36b4c12cb5b470"
+msgid "Company_Description_Raiders_of_Rusland_War"
+msgstr "|Die Plünderer von Rusland|\nDie Plünderer sind ein neuer Verband. Er entstand, weil Söldner sehr gefragt sind, seit Orbis in Krieg und Anarchie versunken ist. Er besteht aus schweren heidnischen Reitern, die jahrelang kämpfend und plündernd durch die Großen Steppen gezogen sind. Es gibt zwei Bataillone: das Kampfbataillon aus altgedienten Kampfreitern und das Kriegsbataillon aus Elitereitern, die in den begehrten Rang des Kriegsreiters aufgestiegen sind, der höchsten Form des berittenen heidnischen Kriegers. Zum rechten Preis dienen sie jedem, selbst imperialen Truppen, auch wenn die Imperialen es ablehnen, solche „Ketzer“ und „Ungläubigen“ zu beschäftigen."
+
+#, machine
+msgctxt "a91f45faa334a04b"
+msgid "Company_Description_Red_Spears"
+msgstr "|Der Clan des Roten Speers|\nDiese Bataillone von Speersöldnern stammen aus den weiten Ländern des Ostens, aus Rusland und den Großen Steppen. Ursprünglich waren sie ein Stamm von Fußkriegern, den plündernde Reiter aus der Steppe nach Westen trieben. Sie wollten Teile des Imperiums überfallen und erobern, merkten aber bald, dass es in diesen Zeiten der Anarchie und des ständigen Krieges sicherer und einträglicher war, sich als Söldner zu verdingen!"
+
+#, machine
+msgctxt "7e0c7b29e64ef356"
+msgid "Company_Description_Regiment_Powder_Shot"
+msgstr "|Die Regimenter von Pulver und Blei|\nDiese Einheiten kommen aus den freien Städten von Nordmark. Wohlhabende Hauptleute der Renaissance haben sie aufgestellt und mit der neuen Arkebuse ausgerüstet, einer Art früher mittelalterlicher Muskete. Diese Regimenter von Musketieren sind eine vorzügliche leichte Infanterie mit der neuesten Technik der Renaissance."
+
+#, machine
+msgctxt "1fa1e10c48ecbd27"
+msgid "Company_Description_Regiment_Powder_Shot_Bayonet"
+msgstr "|Die Regimenter von Pulver und Blei|\nEin oder zwei Regimenter von Musketieren üben mit einer Neuerung der Renaissance: dem Spundbajonett. Mit dieser einfachen, aber genialen Vorrichtung machen Musketiere schnell und mühelos aus ihrer Muskete einen brauchbaren Speer und umgekehrt. Das macht sie taktisch sehr wendig: Eben noch dienen sie als leichte Infanterie, auf Befehl sind sie im nächsten Augenblick schwere."
+
+#, machine
+msgctxt "9151d66bf3175b0e"
+msgid "Company_Description_Sisters_of_War"
+msgstr "|Die Schwestern des Krieges|\nDiese Söldnerkompanie oder Gilde nimmt nur Frauen auf und ist zugleich ein halb religiöser heidnischer Verband. Sie verkauft die Dienste von Bogenschützinnen und Speerkämpferinnen: Kriegerinnen der Morgenröte, Jägerinnen der Morgenröte, Jägerinnen der Sonne und Berittene Jägerinnen. Diese heidnische Gemeinschaft unterhält mehrere Tempel in den großen Städten außerhalb des Imperiums. Gerüchten zufolge hat sie auch einen geheimen, befestigten Hauptsitz irgendwo tief in den riesigen Wäldern im Osten von Orbis, den kein Mann lebend betritt, es sei denn auf Befehl der Hohen Kriegspriesterin. Ein Heer von Eunuchensklaven bedient sie, und es heißt auch, sie hätten eine weitere Schar unkastrierter Männer, „Die dienstbaren Drohnen“ genannt, die den Frauen der Schwesternschaft einen gewissen anderen Dienst erweisen. Auftraggeber müssen sich an einen der Tempel wenden und dort die gewünschten Einheiten anfordern. Der Preis hängt von der Einheit ab (eine Formation von Jägerinnen der Sonne kostet also mehr als eine von Jägerinnen der Morgenröte und so weiter). An die Imperialen verkauft die Schwesternschaft ihre Dienste allerdings nicht."
+
+#, machine
+msgctxt "2276706f6ea28854"
+msgid "Company_Description_Sons_of_Torment"
+msgstr "|Die Söhne der Qual|\nDie Söhne der Qual sind kaum mehr als eine Bande roher Schläger und dienen Baron Boucher, dem „Eismann“, einem grausamen kleinen Tyrannen, als Leibwache. Wahre Treue zum Baron kennen sie nicht und kämpfen für jeden, der ihnen Raub, Beute, Gemetzel und allerlei Räuberei verspricht. Daher sind sie recht billig, aber auch unzuverlässig und berüchtigte Feiglinge. Sie kämpfen als zuchtloser Haufen und sind praktisch nicht zu lenken. Wenn Ihr jemandem wirklich eine Lektion erteilen wollt, lasst die Söhne der Qual auf eine frisch eroberte Stadt los: Sie plündern sie restlos aus und machen dazu die meisten Bewohner nieder."
+
+#, machine
+msgctxt "2d8d41c47b55f9bf"
+msgid "Company_Description_Squadron_of_Dragoons"
+msgstr "|Die Dragonerschwadron|\nDiese Söldnerkompanie begann als kleine Einheit von Mietdragonern, ist aber wegen der großen Nachfrage stark gewachsen, sodass ihre „Schwadron“ in Wahrheit viele Hundert Dragoner umfasst. Diese Reiter tragen die kurzläufige Arkebuse und sind darin geübt, vom Sattel aus zu schießen."
+
+#, machine
+msgctxt "9fd94ce6633b9907"
+msgid "Company_Description_Sword_Anathos"
+msgstr "|Die Ritter vom Schwert des Anathos|\nDieser Ritterorden will die Tetrapolis, die „vier Städte des Altertums“, in denen der heilige Anathos zuerst die Episteln des Einen Gottes predigte, aus der Herrschaft des Sultanats von Saljukis befreien. Der heilige Anathos, der Gründer der Imperialen Kirche, war ein streitbarer Kriegerpriester, der das Wort mit der Spitze des Schwertes verbreitete. Diese Ritter wollen es ihm gleichtun. Vor einigen Jahren fielen sie mit einem mächtigen Heer in Fanicia ein und errichteten dort einen Gottesstaat. Doch der Sultan Junaid al din Qizil schlug zurück, nahm nach zwei Jahren Belagerung die größte Burg des Ordens, Kirak der Streiter Gottes, und trieb die Ritter bis in die befestigte Hafenstadt Ekron an der Küste von Fanicia zurück, den letzten schwachen Vorposten der Kreuzfahrer des Einen Gottes. Regelmäßig erhalten die Ritter vom Schwert Verstärkung von jungen, schwärmerischen Fanatikern (und von solchen, die bloß Beute suchen), die „das Schwert Gottes ergreifen“ und auf Kreuzzug nach Fanicia gehen. In diesen unruhigen Zeiten hat das Imperium dem Orden die Mittel gekürzt, und so muss er sich als Söldnertruppe verdingen, um seinen letzten Vorposten in der Tetrapolis halten zu können."
+
+#, machine
+msgctxt "38258909fbddae68"
+msgid "Company_Description_Sybillan_Spears"
+msgstr "|Die Sybillanischen Speere|\nUrsprünglich waren diese Soldaten die Miliz der freien Bürger von Sybilla in Losatia und kämpften nur, um ihre Stadt zu verteidigen. Da auf Orbis nun fast ständig Krieg herrscht, steht die Miliz dauernd in Bereitschaft. Ihr altes Leben können die Männer nicht mehr führen, und so verdingen sie sich neuerdings als Söldner, um etwas dazuzuverdienen."
+
+#, machine
+msgctxt "e07a5b70fae13f76"
+msgid "Company_Description_Tharingian_Knights"
+msgstr "|Der Heilige Orden der Tharingischen Ritter|\nDer Orden wurde gegründet, um einen Frommen Krieg gegen die Heiden der Steppe zu führen, zu dem der damalige Oberste Patriarch Demosis aufgerufen hatte, und seine frühe Geschichte ist eine einzige Katastrophe. Der Patriarch beauftragte Sir Grunwald von Bohemundia, den Orden aufzubauen und den Krieg zu führen. Grunwald brach zu dem unglückseligen Feldzug in die Steppe auf und wurde nie wieder gesehen. Niemand weiß, was diesem Heer aus Rittern und Kriegerpilgern zustieß, doch es führte zur Demütigung und schließlich zur Absetzung von Demosis: Ein Konklave der Kardinäle verurteilte ihn als Falschen Patriarchen. Seither ist es den Tharingischen Rittern gut ergangen. Vom Imperium und von den verschiedenen Königreichen und Fürstentümern in Nordmark und Ostmark erhielten sie Land und Gelder und schützten dafür diese Reiche vor den ständigen Überfällen und Einmärschen aus der Steppe. Geistlich schulden sie dem Obersten Patriarchen Treue, sind sonst aber recht unabhängig von einzelnen Herzögen oder Grafen. Ihr Hauptsitz ist die Burg des Schwarzen Bären, tief im Tharingischen Wald. Für ihren katastrophalen Anfang geben die Tharingischen Ritter dem Patriarchen Demosis die Schuld: Er soll bei seiner Wahl zum Patriarchen Schläger gedungen haben, um die Anhänger seiner Gegner niederzumetzeln. Damit, so glauben sie, zog er sich den Unwillen des Einen Gottes zu. Der Orden beharrt darauf, dass der Feldzug nie verloren wurde. Grunwald, dem auch eine heilige Reliquie anvertraut war (das Schwert des heiligen Anathos, der den Glauben begründete), habe mit seinem Heer eines der Neun Tore der Hölle gefunden und sich den Weg hinein erkämpft. Noch heute, so sagen sie, streitet Grunwald in der Hölle, wo die Zeit keine Macht hat, gegen ein Heer von Dämonen unter der verdammten Seele von Demosis selbst. Bis zum heutigen Tag beten die Tharingischen Ritter für Grunwalds Sieg ...\n"
+
+#, machine
+msgctxt "634d7ffab63109f3"
+msgid "Company_Description_Tribe_of_Jarid"
+msgstr "|Der Stamm der Jarid|\nDie Jarid aus Illyricus sind seit Jahrhunderten für ihre Reitkunst berühmt und waren von Anfang an Söldner. Sie verstehen es, den Wurfspeer vom Pferd aus zu schleudern, und dienen jedem, der ihren Preis zahlt, ganz gleich welchen Glaubens und welcher Gesinnung."
+
+#, machine
+msgctxt "1cd712d886155a9d"
+msgid "Company_Description_Victuallers_Armsmen"
+msgstr "|Die Gilde der Proviantmeister und Waffenknechte|\nDiese Gilde begann als Vereinigung von Lebensmittelhändlern, die für die Reichen Festmähler ausrichteten. Mit der Zeit verlegte sie sich auf den Nachschub für das Militär, schloss sich mit verschiedenen Pfeilmachern und Waffenschmieden zusammen und nahm vor mehreren Jahrhunderten die „Waffenknechte“ in ihren Namen auf. Heute ist die Gilde ein Netz von Lieferanten für Militärproviant, das ganz Orbis umspannt, mit Vorratswagen, die bis obenhin mit Rationen und Munition vollgestopft sind. In Kriegszeiten ist das ein äußerst einträgliches Geschäft."
+
+#, machine
+msgctxt "f9b786a362cf8dc4"
+msgid "Company_Description_Warband_of_Orb_of_Night"
+msgstr "|Der Kriegstrupp der Kugel der Nacht|\nDies ist eine Gemeinschaft heidnischer Bogenschützen, die ursprünglich den Druiden und Schamanen der Alten Götter als halb religiöse Leibwache diente. In diesen schweren Zeiten haben die Anhänger der Alten Religion beschlossen, nebenbei etwas Geld zu verdienen, und vermieten den Kriegstrupp nun für die Schlacht."
+
+#, machine
+msgctxt "7c56e9563a0953a9"
+msgid "Company_Description_Warriors_Northlands"
+msgstr "|Die Krieger der Nordlande|\nDie Inseln der Nordländer sind ein Archipel lose verbündeter Barbarenstämme, deren Leben vom Seeraub geprägt ist. Sie verdingen sich auch für kurze Feldzüge und Kriege. Sie sind recht billig, aber nur, weil sie das Recht verlangen, den Feind nach Belieben zu plündern. Wer diese heidnischen Stammeskrieger anwirbt, muss bereit sein, in jedem Land, das er angreifen will, Feuer und Verwüstung zu entfesseln."
+
+#, machine
+msgctxt "7cd644af98008254"
+msgid "Company_Description_White_Company"
+msgstr "|Die Weiße Kompanie|\nDiese Söldnerkompanie besteht aus Langbogenschützen aus Angland, die fast von Geburt an mit dem Langbogen üben. Ihr Anführer ist der berühmte Söldnerhauptmann Sir John Ravenswood, und sie haben in vielen Kriegen gekämpft. Die Weiße Kompanie hängt zudem glühend am Wahren Glauben und arbeitet nur für imperiale Befehlshaber oder für jene, die der Kirche des Einen Gottes nützen. Sie blickt auf eine lange und ruhmreiche Geschichte zurück, und ihre Langbogenschützen sind gut ausgebildet und erfahren."
+
+#, machine
+msgctxt "b64208783e0c58c6"
+msgid "Company_Unit_Type_Anathos"
+msgstr "Heilige Krieger"
+
+#, machine
+msgctxt "09886f1d4aa19c43"
+msgid "Company_Unit_Type_Archers"
+msgstr "Bogenschützen"
+
+#, machine
+msgctxt "b9e5b368942c69af"
+msgid "Company_Unit_Type_Artifcers"
+msgstr "Bombarden"
+
+#, machine
+msgctxt "cfaddf425680ad47"
+msgid "Company_Unit_Type_Bayonet"
+msgstr "Musketiere mit Bajonett"
+
+#, machine
+msgctxt "40d453955696f798"
+msgid "Company_Unit_Type_Beastmaster"
+msgstr "Imperiale Kriegselefanten"
+
+#, machine
+msgctxt "d9396d3d8edf443c"
+msgid "Company_Unit_Type_Behemoths"
+msgstr "Behemoths"
+
+#, machine
+msgctxt "09886f1d4aa19c43"
+msgid "Company_Unit_Type_Cloud"
+msgstr "Bogenschützen"
+
+#, machine
+msgctxt "a4e0cc20d9d77b31"
+msgid "Company_Unit_Type_Death"
+msgstr "Todeswürmer"
+
+#, machine
+msgctxt "83947104cdefc1ba"
+msgid "Company_Unit_Type_Dragoons"
+msgstr "Dragoner"
+
+#, machine
+msgctxt "5a0a2a7d79ed8edd"
+msgid "Company_Unit_Type_Eagle"
+msgstr "Ritter"
+
+#, machine
+msgctxt "14fd711a00c45ea2"
+msgid "Company_Unit_Type_Fellowship"
+msgstr "Späher"
+
+#, machine
+msgctxt "2a40c72a122e8a78"
+msgid "Company_Unit_Type_Fomorians"
+msgstr "Fomorer"
+
+#, machine
+msgctxt "14fd711a00c45ea2"
+msgid "Company_Unit_Type_Forest"
+msgstr "Späher"
+
+#, machine
+msgctxt "bafcf0d029a90d9b"
+msgid "Company_Unit_Type_Great"
+msgstr "Söldner"
+
+#, machine
+msgctxt "89150e403b9dbec9"
+msgid "Company_Unit_Type_Halberdiers"
+msgstr "Waffenknechte"
+
+#, machine
+msgctxt "5083abf4b3cf6677"
+msgid "Company_Unit_Type_Huntress_Dawn"
+msgstr "Jägerinnen der Morgenröte"
+
+#, machine
+msgctxt "2fecd402b60112d1"
+msgid "Company_Unit_Type_Huntress_Sun"
+msgstr "Jägerinnen der Sonne"
+
+#, machine
+msgctxt "042efaf053d944b1"
+msgid "Company_Unit_Type_Imperial"
+msgstr "Imperiale Pikeniere"
+
+#, machine
+msgctxt "97f12d028f9a553e"
+msgid "Company_Unit_Type_Imperial_Light"
+msgstr "Imperiale Langbogenschützen"
+
+#, machine
+msgctxt "5a0a2a7d79ed8edd"
+msgid "Company_Unit_Type_Iniquity"
+msgstr "Ritter"
+
+#, machine
+msgctxt "7658b6d491d1972d"
+msgid "Company_Unit_Type_Inquisitors"
+msgstr "Inquisitoren"
+
+#, machine
+msgctxt "b2c50f0129c82fa9"
+msgid "Company_Unit_Type_Jarid"
+msgstr "Speerwerfer"
+
+#, machine
+msgctxt "4c4f11f5bb6b74d7"
+msgid "Company_Unit_Type_League"
+msgstr "Knappen"
+
+#, machine
+msgctxt "ba99c42fa122f12a"
+msgid "Company_Unit_Type_Legion"
+msgstr "Untote Legion"
+
+#, machine
+msgctxt "38f4a48036f725af"
+msgid "Company_Unit_Type_Mounted_Huntress"
+msgstr "Berittene Jägerinnen"
+
+#, machine
+msgctxt "09886f1d4aa19c43"
+msgid "Company_Unit_Type_Orb"
+msgstr "Bogenschützen"
+
+#, machine
+msgctxt "9bd2d14ee07d4c46"
+msgid "Company_Unit_Type_Peasant"
+msgstr "Miliz"
+
+#, machine
+msgctxt "72feacb25746899e"
+msgid "Company_Unit_Type_Phalanx"
+msgstr "Speerkämpfer"
+
+#, machine
+msgctxt "7e912e87ea93911b"
+msgid "Company_Unit_Type_Powder"
+msgstr "Musketiere"
+
+#, machine
+msgctxt "67e6567e34915d4b"
+msgid "Company_Unit_Type_Priests"
+msgstr "Priester"
+
+#, machine
+msgctxt "deae68aa28e9a60c"
+msgid "Company_Unit_Type_Raiders"
+msgstr "Kampfreiter"
+
+#, machine
+msgctxt "eb9d09ab9f26ceda"
+msgid "Company_Unit_Type_Raiders_Elite"
+msgstr "Kriegsreiter"
+
+#, machine
+msgctxt "72feacb25746899e"
+msgid "Company_Unit_Type_Red"
+msgstr "Speerkämpfer"
+
+#, machine
+msgctxt "b64208783e0c58c6"
+msgid "Company_Unit_Type_Sacred"
+msgstr "Heilige Krieger"
+
+#, machine
+msgctxt "10c901041ad68e90"
+msgid "Company_Unit_Type_Spider_Demons"
+msgstr "Spinnendämonen"
+
+#, machine
+msgctxt "72feacb25746899e"
+msgid "Company_Unit_Type_Sybillan"
+msgstr "Speerkämpfer"
+
+#, machine
+msgctxt "56fbf97e96b1f54e"
+msgid "Company_Unit_Type_Tharingian"
+msgstr "Imperiale Ritter"
+
+#, machine
+msgctxt "734bd95753daf599"
+msgid "Company_Unit_Type_Vandavar"
+msgstr "Vandavar-Barbaren"
+
+#, machine
+msgctxt "101707a38322391b"
+msgid "Company_Unit_Type_Victuallers"
+msgstr "Vorratswagen"
+
+#, machine
+msgctxt "1b0589526d7e7fb6"
+msgid "Company_Unit_Type_Warrioress_Dawn"
+msgstr "Kriegerinnen der Morgenröte"
+
+#, machine
+msgctxt "61e35cf052d79e16"
+msgid "Company_Unit_Type_Warriors"
+msgstr "Barbaren"
+
+#, machine
+msgctxt "97f12d028f9a553e"
+msgid "Company_Unit_Type_White"
+msgstr "Imperiale Langbogenschützen"
+
+#, machine
 msgctxt "be046b2ef59d3bd3"
 msgid "Conscript_Local_Peasants"
 msgstr "Bauern der Umgebung zur Miliz einziehen"
@@ -1835,6 +2455,11 @@ msgid "Crop_Rotation_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Fruchtfolge"
 
 #, machine
+msgctxt "ffcb5ee65ed3d7d2"
+msgid "Cross_not_a_building"
+msgstr "Kreuz – kein Gebäude"
+
+#, machine
 msgctxt "c5b0133195b9c751"
 msgid "Crossbow_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Armbrust"
@@ -1863,6 +2488,16 @@ msgstr "Aktueller Status: neutral"
 msgctxt "91e113c740df3ac0"
 msgid "Curse"
 msgstr "Fluch\nAktuelles Mana: %d Kosten: %d\nVerringert den Angriffsschaden des Ziels."
+
+#, machine
+msgctxt "c417dc5ccc134fa5"
+msgid "DACIANUS_MISSION_BRIEF"
+msgstr "Auf den offenen, welligen Ebenen von Dacianus ist eine solide Verteidigung schwer zu bauen, aber nötig. Zudem sind Eure Feinde zahlreich und erfahren und die Rohstoffe weit verstreut. Die Eroberung von Dacianus ist also, gelinde gesagt, eine Herausforderung. Für den Sieg braucht Ihr all Euer militärisches Geschick und kluge Diplomatie."
+
+#, machine
+msgctxt "8c7dfe1b52669fe6"
+msgid "DACIANUS_VICTORY"
+msgstr "Sieg! Dacianus hat sich Eurem Willen gebeugt. Nun könnt Ihr bei den vielen Stämmen, die dort leben, Rekruten anwerben – Ihr erhaltet +20 auf Eure Bevölkerungsgrenze."
 
 #, machine
 msgctxt "38824ee8fe1f00e1"
@@ -1923,6 +2558,11 @@ msgstr "Dunkles Portal erschaffen\nAktuelles Mana: %d Kosten: %d\nMacht aus eine
 msgctxt "408390534bd986b8"
 msgid "Decree_of_Purity_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Armee des Einen Gottes"
+
+#, machine
+msgctxt "286c3d358b2e0e99"
+msgid "Decree_of_Purity_allows_Acts_of_God_and_Celestial_Warriors"
+msgstr "Armee des Einen Gottes\nNahrung - %d\nGold - %d\nErmöglicht Imperialen Bogenschützen, Imperialen Ritter, Imperialen Pikenier, Inquisitor\nund das Gotteswerk Zorn des Himmels."
 
 #, machine
 msgctxt "940ccb4400721d0a"
@@ -4640,6 +5280,36 @@ msgid "EIGHT_PLAYERS_FLYNNS_FJORDS"
 msgstr "Flynns Fjorde (8)"
 
 #, machine
+msgctxt "1bc6a8d24199831a"
+msgid "END_OF_TUTORIAL_1"
+msgstr "\\cDamit endet die \nEinführung in Euer Königreich. \nMöchtet Ihr mehr lernen, \ndiese Lektion wiederholen oder \nzum Hauptmenü zurückkehren?"
+
+#, machine
+msgctxt "d676e82498cbc5ee"
+msgid "END_OF_TUTORIAL_3"
+msgstr "\\cDamit endet die militärische Grundausbildung. \nMöchtet Ihr sie wiederholen, zur Lektion für Fortgeschrittene übergehen\noder zum Hauptmenü zurückkehren?"
+
+#, machine
+msgctxt "cc684e66daa3c95d"
+msgid "ERROR_NO_GRAPHICS"
+msgstr "Es ist keine Grafik mit Hardwarebeschleunigung verfügbar. Das kann mehrere Gründe haben: 1) In Eurem Rechner steckt keine Beschleunigerkarte. 2) Euer Grafiktreiber ist defekt. 3) Das Spiel läuft im Fenster, und Eure Karte beschleunigt im Fenster nicht. 4) Das Spiel läuft im Fenster, und Eure Beschleunigerkarte arbeitet nicht mit der Farbtiefe Eures Desktops."
+
+#, machine
+msgctxt "3ab1006ba0258b26"
+msgid "ETRUSCIA_MISSION_BRIEF"
+msgstr "Ihr beginnt in nächster Nähe Eurer vielen Feinde, und die Umgebung ist schwer zu verteidigen. Vielleicht wirft ein früher Überfall auf die nächsten Gegner sie in ihrer Entwicklung zurück und verschafft Euch die Zeit, die Ihr für Eure eigene braucht."
+
+#, machine
+msgctxt "fcd6dc01c572b518"
+msgid "ETRUSCIA_VICTORY"
+msgstr "Etruscia gehört nun zu Eurem mächtigen Reich. Von hier aus könnt Ihr Liguriensis selbst angreifen! Zudem gibt es in Etruscia viel fruchtbares Ackerland, und die Ernten sind reich. Ihr erhaltet +100 Nahrung zu Beginn!"
+
+#, machine
+msgctxt "5080d9a39c2f6fdb"
+msgid "EXTRA_LONG_TEST_STRING"
+msgstr "Ihr führt eine neue Rebellengruppe im alten Imperium des Einen Gottes an.\nEure Heimatprovinz ist unabhängig, und nun ist es Zeit, Euer junges Königreich zu vergrößern und dem Imperium weiteres Land zu entreißen, bevor es\nseine Truppen gegen Euch sammeln kann. Die nahe Provinz Ostrovir liegt auf der Hand, doch es gibt noch einen wichtigen Grund für den Einmarsch: Leandre de Trouer. Leandre ist der berühmteste Philosoph, Ingenieur und Erfinder des Imperiums.\nIhr führt eine neue Rebellengruppe im alten Imperium des Einen Gottes an.\nEure Heimatprovinz ist unabhängig, und nun ist es Zeit, Euer junges Königreich zu vergrößern und dem Imperium weiteres Land zu entreißen, bevor es\nseine Truppen gegen Euch sammeln kann. Die nahe Provinz Ostrovir liegt auf der Hand, doch es gibt noch einen wichtigen Grund für den Einmarsch: Leandre de Trouer. Leandre ist der berühmteste Philosoph, Ingenieur und Erfinder des Imperiums.\nIhr führt eine neue Rebellengruppe im alten Imperium des Einen Gottes an.\nEure Heimatprovinz ist unabhängig, und nun ist es Zeit, Euer junges Königreich zu vergrößern und dem Imperium weiteres Land zu entreißen, bevor es\nseine Truppen gegen Euch sammeln kann. Die nahe Provinz Ostrovir liegt auf der Hand, doch es gibt noch einen wichtigen Grund für den Einmarsch: Leandre de Trouer. Leandre ist der berühmteste Philosoph, Ingenieur und Erfinder des Imperiums."
+
+#, machine
 msgctxt "fc0d062574982dab"
 msgid "Enemy"
 msgstr "Feind"
@@ -4715,6 +5385,11 @@ msgid "Extract_Poison"
 msgstr "Gift ziehen"
 
 #, machine
+msgctxt "98cc3493307ba9bc"
+msgid "FELLOWSHIP_OF_THE_EAGLE_EYE"
+msgstr "Die Gemeinschaft des Adlerauges"
+
+#, machine
 msgctxt "39176cbe2f481e49"
 msgid "FIVE_PLAYERS_MARJORIAS_KEEP"
 msgstr "Marjorias Bergfried (5)"
@@ -4728,6 +5403,11 @@ msgstr "Morden-Pass (5)"
 msgctxt "e512c67efdf6e980"
 msgid "FOOD_CONSUMPTION"
 msgstr "Nahrungsverbrauch\nDieser Balken zeigt den Nahrungsverbrauch der Einheiten gegenüber der Nahrungsproduktion"
+
+#, machine
+msgctxt "4797b48e355abec7"
+msgid "FOREST_CLAN"
+msgstr "Der Waldclan"
 
 #, machine
 msgctxt "5bdf9a186b2fe758"
@@ -4773,6 +5453,11 @@ msgstr "Schneegipfel (4)"
 msgctxt "cc0ef32f3edf1c91"
 msgid "FOUR_PLAYERS_SUTHERLANDS_SIEGE"
 msgstr "Sutherlands Belagerung (4)"
+
+#, machine
+msgctxt "c0db94d3c0b83158"
+msgid "FREE_PHALANX"
+msgstr "Die Freie Phalanx"
 
 #, machine
 msgctxt "7e3a237721b38a5c"
@@ -6920,6 +7605,11 @@ msgid "HC_MUSTER_POINT"
 msgstr "Sammelpunkt der schweren Kavallerie"
 
 #, machine
+msgctxt "24bee66221473cdd"
+msgid "HIGH_PRIESTESS"
+msgstr "Hohepriesterin – Die Kirche der Alten Götter"
+
+#, machine
 msgctxt "3dff2c70a7d4c067"
 msgid "HI_MUSTER_POINT"
 msgstr "Sammelpunkt der schweren Infanterie"
@@ -6928,6 +7618,11 @@ msgstr "Sammelpunkt der schweren Infanterie"
 msgctxt "ca1a826088564455"
 msgid "HI_SCORE_TABLE"
 msgstr "Ergebnisse"
+
+#, machine
+msgctxt "0fe814828a95e240"
+msgid "HOLY_ORDER_OF_THARINGIAN_KNIGHTS"
+msgstr "Der Heilige Orden der Tharingischen Ritter"
 
 #, machine
 msgctxt "cac4f8f3638f5cbc"
@@ -7135,6 +7830,36 @@ msgid "Horse_Harness_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Pferdegeschirr"
 
 #, machine
+msgctxt "810b3b511e2fa32d"
+msgid "IBERICUS_MISSION_BRIEF"
+msgstr "Nutzt die Küste als Wall für Eure Verteidigung. Eure Feinde sind zahlreich und alle gleich gefährlich. Handelt schnell, um das Kräfteverhältnis auszugleichen."
+
+#, machine
+msgctxt "f7309b2b36761f85"
+msgid "IBERICUS_VICTORY"
+msgstr "Ihr seid der Herr von Ibericus! Die Kirche des Einen Gottes ist zufrieden, und einige geschickte, kundige imperiale Verwalter helfen Euch, neue Gebäude zu errichten und neue Einheiten anzuwerben und auszubilden. Eure Bevölkerungsgrenze steigt um +20, und Ihr erhaltet Zugang zur nächsten Stufe des imperialen Technologiebaums."
+
+#, machine
+msgctxt "02a7518c4a6a5dc6"
+msgid "ILLYRICUS_MISSION_BRIEF"
+msgstr "Euer stärkster Feind steht im Norden, doch zwischen Euch und ihm liegt noch ein weiterer. Mehrere Täler führen zu Eurem Stützpunkt. Versucht, dort Hinterhalte zu legen und Angreifer zu vernichten, während Ihr Eure Armeen für den Sturmangriff aufbaut."
+
+#, machine
+msgctxt "13c8af1c7af2fe3d"
+msgid "ILLYRICUS_VICTORY"
+msgstr "Ihr habt gesiegt! Illyricus gehorcht Eurem Befehl, und bald ernähren seine fruchtbaren Höfe Eure furchtlosen Truppen. Da Illyricus so ertragreich ist, erhaltet Ihr +50 Nahrung zu Beginn."
+
+#, machine
+msgctxt "67bdba768419ab1e"
+msgid "IMPERIAL_INFANTRY"
+msgstr "Die Imperiale Infanterie"
+
+#, machine
+msgctxt "7b2b7df9fbee9d62"
+msgid "IMPERIAL_LIGHT_INFANTRY"
+msgstr "Die Imperiale Leichte Infanterie"
+
+#, machine
 msgctxt "1d318e9d0ccba86b"
 msgid "INGAME_CHAT"
 msgstr "Chat"
@@ -7233,6 +7958,11 @@ msgstr "Tribute – benötigt einen Handelsposten"
 msgctxt "f388a805f59ad017"
 msgid "INGAME_TRIBUTES_UNAVAILABLE_SINGLE"
 msgstr "Tribute: nur im Mehrspielermodus"
+
+#, machine
+msgctxt "80c6efc72092f5c9"
+msgid "INQUISITORS_WARNING"
+msgstr "Ich bringe Grüße von der Bruderschaft der Inquisitoren. Da Ihr neu in dieser Gegend seid, wurde ich gesandt, um Euch zu warnen. Bleibt Ihr dem rechten Pfad treu und stört unsere heilige Mission nicht, so ist alles gut zwischen uns. Solltet Ihr Euch aber als Anbeter der Bestien erweisen oder unseren heiligen Gebieten zu nahe kommen, dann treffen Euch der ganze Zorn und die Rache des Einen Wahren Gottes!"
 
 #, machine
 msgctxt "236118c15eb7a6e1"
@@ -7410,6 +8140,446 @@ msgid "Join_Formation"
 msgstr "In Formation gehen"
 
 #, machine
+msgctxt "283429fb22b437e4"
+msgid "KINGMAKER_AI_NAME_ALEXANDROS_THE_DOWDEY"
+msgstr "Alexandros der Schlampige"
+
+#, machine
+msgctxt "f954340354d4b6c1"
+msgid "KINGMAKER_AI_NAME_AMARAK_THE_PRIEST_KING"
+msgstr "Amarak der Priesterkönig"
+
+#, machine
+msgctxt "6650ea9407c7b6f1"
+msgid "KINGMAKER_AI_NAME_ANDREAS_OF_THE_PEACOCK_PANTALOONS"
+msgstr "Andréas mit den Pfauenhosen"
+
+#, machine
+msgctxt "49f7b5f5b7b2bf49"
+msgid "KINGMAKER_AI_NAME_BARON_KARL_BOUCHER"
+msgstr "Baron Karl Boucher"
+
+#, machine
+msgctxt "a8ff3b35a35bb476"
+msgid "KINGMAKER_AI_NAME_BEASTMASTER_BRIST"
+msgstr "Bestienmeister Brist"
+
+#, machine
+msgctxt "30c65fed47180992"
+msgid "KINGMAKER_AI_NAME_BELISAR_THE_HAMMER"
+msgstr "Belisar der Hammer"
+
+#, machine
+msgctxt "89c97de68ac3086c"
+msgid "KINGMAKER_AI_NAME_BISHOP_STEPHEN"
+msgstr "Bischof Stephen der Streitkolben"
+
+#, machine
+msgctxt "5a796ec0682ec1aa"
+msgid "KINGMAKER_AI_NAME_BLACKLERE_THE_PEASANT"
+msgstr "Blacklère der Bauer"
+
+#, machine
+msgctxt "20863e4c3cfae24b"
+msgid "KINGMAKER_AI_NAME_BRENDAN_THE_BRIGAND"
+msgstr "Brendan der Räuber"
+
+#, machine
+msgctxt "d233b2c79f5f762e"
+msgid "KINGMAKER_AI_NAME_CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY"
+msgstr "Generalkapitän Callistus"
+
+#, machine
+msgctxt "b9745704fa9813b5"
+msgid "KINGMAKER_AI_NAME_CHANCELLOR_BAILLE"
+msgstr "Kanzler Baille der Kahle"
+
+#, machine
+msgctxt "5b74546dcacef876"
+msgid "KINGMAKER_AI_NAME_COMBINED_ARMS_ARMY"
+msgstr "Armee der verbundenen Waffen"
+
+#, machine
+msgctxt "6294fd6f87249227"
+msgid "KINGMAKER_AI_NAME_DON_SPENCIO"
+msgstr "Don Spencio"
+
+#, machine
+msgctxt "2aaebfd48852436f"
+msgid "KINGMAKER_AI_NAME_DUKE_OF_THE_DEAD"
+msgstr "Der Herzog der Toten"
+
+#, machine
+msgctxt "d945f2950e590349"
+msgid "KINGMAKER_AI_NAME_FIRE_ARROW_ARMY"
+msgstr "Brandpfeilarmee"
+
+#, machine
+msgctxt "ffd09378377b5980"
+msgid "KINGMAKER_AI_NAME_GAWAIN_THE_SKINNER"
+msgstr "Der Liktor Gawain"
+
+#, machine
+msgctxt "181020de87fcb5e5"
+msgid "KINGMAKER_AI_NAME_GENERAL_ADDO"
+msgstr "General Addo"
+
+#, machine
+msgctxt "347476b7a4c0afa2"
+msgid "KINGMAKER_AI_NAME_GENERAL_CHI_THE_SNAKE"
+msgstr "General Chi die Schlange"
+
+#, machine
+msgctxt "ccc2205fb623ec6d"
+msgid "KINGMAKER_AI_NAME_GORGO_THE_BEAST"
+msgstr "Gorgo die Bestie"
+
+#, machine
+msgctxt "6cb579cf4284165e"
+msgid "KINGMAKER_AI_NAME_GRAND_DUKE_GUISCARD"
+msgstr "Großherzog Guiscard"
+
+#, machine
+msgctxt "5be740ddebf13492"
+msgid "KINGMAKER_AI_NAME_GRAYHAME"
+msgstr "Grayhame, Prinz der Pasteten"
+
+#, machine
+msgctxt "8b77f03bbea61919"
+msgid "KINGMAKER_AI_NAME_GREGORIA_THE_JUGGERNAUT"
+msgstr "Gregoria, Walze des Verderbens"
+
+#, machine
+msgctxt "de1a0c6575b0796f"
+msgid "KINGMAKER_AI_NAME_GYSERIC_THE_CRUEL"
+msgstr "Gyseric der Grausame"
+
+#, machine
+msgctxt "b5ea766ce5a22e61"
+msgid "KINGMAKER_AI_NAME_HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER"
+msgstr "Königin Arnulfia die Helmspalterin"
+
+#, machine
+msgctxt "4a5f3a1e7fc56e90"
+msgid "KINGMAKER_AI_NAME_HIGH_QUEEN_ZINERVA"
+msgstr "Hochkönigin Zinerva"
+
+#, machine
+msgctxt "14c41d8e9ecc3e01"
+msgid "KINGMAKER_AI_NAME_ICHTHYUS_GRANITAS"
+msgstr "Ichthyus Granitas"
+
+#, machine
+msgctxt "c2199d852c30ccfd"
+msgid "KINGMAKER_AI_NAME_IGNATUS_TORQUS_III"
+msgstr "Ignatus Torqus III."
+
+#, machine
+msgctxt "3a30555ac5f4d680"
+msgid "KINGMAKER_AI_NAME_IGNIS_THE_LORD_PROTECTOR"
+msgstr "Herzog Ignis Hagens, der Lordprotektor"
+
+#, machine
+msgctxt "2ad04f89cadb78ea"
+msgid "KINGMAKER_AI_NAME_ISHAKA_NZOLO"
+msgstr "Ishaka Nzolo"
+
+#, machine
+msgctxt "c6596aca3bbf2ffe"
+msgid "KINGMAKER_AI_NAME_JAMID_AL_HOMSOUN"
+msgstr "Jamid al Homsoun"
+
+#, machine
+msgctxt "3ad0f0239c6abf8a"
+msgid "KINGMAKER_AI_NAME_JUJU_THE_VOODOO_QUEEN"
+msgstr "JuJu, die Voodoo-Königin"
+
+#, machine
+msgctxt "0f4878413933682f"
+msgid "KINGMAKER_AI_NAME_KANG_THE_MERCILESS"
+msgstr "Kang der Erbarmungslose I."
+
+#, machine
+msgctxt "5a89f7918f99cce1"
+msgid "KINGMAKER_AI_NAME_KANG_THE_MERCILESS_III"
+msgstr "Kang der Erbarmungslose III."
+
+#, machine
+msgctxt "1f452c3496cd5f23"
+msgid "KINGMAKER_AI_NAME_KARCHAS_KING_OF_THE_SEVEN_TRIBES"
+msgstr "König Karchas"
+
+#, machine
+msgctxt "03d049b2c6044307"
+msgid "KINGMAKER_AI_NAME_KARLEM_AGNUS"
+msgstr "Karlem Agnus"
+
+#, machine
+msgctxt "10eeb5c0ea1a6bac"
+msgid "KINGMAKER_AI_NAME_KATKERRY_GAN"
+msgstr "Katkerry Gan"
+
+#, machine
+msgctxt "8818a2d8d84fcd3f"
+msgid "KINGMAKER_AI_NAME_KOLVAS_THE_GREAT"
+msgstr "Kolvas der Große"
+
+#, machine
+msgctxt "d0830f628ceb9130"
+msgid "KINGMAKER_AI_NAME_LADY_ELINOR"
+msgstr "Lady Elinor"
+
+#, machine
+msgctxt "ed1b6f785857c7a6"
+msgid "KINGMAKER_AI_NAME_LADY_KATHERINE_LAMENTS"
+msgstr "Lady Katherine Laments"
+
+#, machine
+msgctxt "c9202ed7e4220c77"
+msgid "KINGMAKER_AI_NAME_LIGEERIA_THE_PRIORESS"
+msgstr "Ligeeria, Priorin der Züchtigung"
+
+#, machine
+msgctxt "b751e0fd2d6818df"
+msgid "KINGMAKER_AI_NAME_LORD_WEIRD"
+msgstr "Lord Weird"
+
+#, machine
+msgctxt "92fb2629636256ac"
+msgid "KINGMAKER_AI_NAME_LUKIUS_THE_IRON_PRIEST"
+msgstr "Lukius der Eiserne Priester"
+
+#, machine
+msgctxt "497f2a2d06adad08"
+msgid "KINGMAKER_AI_NAME_MAJORIA_WAR_QUEEN_OF_THE_DAWN"
+msgstr "Marjoria, Kriegskönigin der Morgenröte"
+
+#, machine
+msgctxt "e9e7d17290d14e87"
+msgid "KINGMAKER_AI_NAME_MALTHUS_IRONHAND"
+msgstr "Generalkapitän Malthus Eisenhand"
+
+#, machine
+msgctxt "116f5459c851420a"
+msgid "KINGMAKER_AI_NAME_MARTIN_THE_FAT"
+msgstr "Martin der Dicke"
+
+#, machine
+msgctxt "295400f87c6b67df"
+msgid "KINGMAKER_AI_NAME_MARTISS_THE_PITILESS"
+msgstr "Der Hexenjägergeneral"
+
+#, machine
+msgctxt "9f8b984832dd3b75"
+msgid "KINGMAKER_AI_NAME_MATTEUS_REDBEARD"
+msgstr "Matteus Rotbart"
+
+#, machine
+msgctxt "5389c8dd8fc07c94"
+msgid "KINGMAKER_AI_NAME_MATTHEIU_VAN_VERGER"
+msgstr "Mattheiu Van Berger"
+
+#, machine
+msgctxt "c78e8f201d158915"
+msgid "KINGMAKER_AI_NAME_MAZARON_THE_BLACK_CARDINAL"
+msgstr "Mazaron, der Schwarze Kardinal"
+
+#, machine
+msgctxt "5ca1bc4d655600cc"
+msgid "KINGMAKER_AI_NAME_MERCADIER_THE_MERCENARY"
+msgstr "Mercadier der Söldner"
+
+#, machine
+msgctxt "de469ac18dc603ef"
+msgid "KINGMAKER_AI_NAME_MERCURIUS_THE_MAD"
+msgstr "Mercurius der Wahnsinnige"
+
+#, machine
+msgctxt "58ed8663c06d8cde"
+msgid "KINGMAKER_AI_NAME_METAL_JAK"
+msgstr "Metal Jak"
+
+#, machine
+msgctxt "e826864d6291d9dd"
+msgid "KINGMAKER_AI_NAME_MIKILE_THE_LIAR_OF_THE_WEST"
+msgstr "Mi'Kile, der Lügner des Westens"
+
+#, machine
+msgctxt "81ded957c23b825f"
+msgid "KINGMAKER_AI_NAME_NATASHA"
+msgstr "Natasha, Hohe Kriegspriesterin"
+
+#, machine
+msgctxt "3be0c563aa51e142"
+msgid "KINGMAKER_AI_NAME_NICOLO_RICOLO_THE_MINSTREL"
+msgstr "Nicolo Ricolo der Spielmann"
+
+#, machine
+msgctxt "e3445f863054069a"
+msgid "KINGMAKER_AI_NAME_NIKKIKLA_THE_SUCCUBUS"
+msgstr "Nikikla der Sukkubus"
+
+#, machine
+msgctxt "bb3ee51eea6caeb2"
+msgid "KINGMAKER_AI_NAME_PAUL_THE_SIMPLE"
+msgstr "Paul der Einfältige"
+
+#, machine
+msgctxt "38742e9ce4ec7609"
+msgid "KINGMAKER_AI_NAME_PRINCESS_SUMARYA"
+msgstr "Prinzessin Sumarya die Rachsüchtige"
+
+#, machine
+msgctxt "d5a83f369f096925"
+msgid "KINGMAKER_AI_NAME_QUEEN_NAB"
+msgstr "Königin Nab von Ish"
+
+#, machine
+msgctxt "26bb22acedcdfa8b"
+msgid "KINGMAKER_AI_NAME_RAGNAR_THE_RUTHLESS"
+msgstr "Ragnar der Rücksichtslose"
+
+#, machine
+msgctxt "89c5dfa617c1da9c"
+msgid "KINGMAKER_AI_NAME_RAIDING_ARMY"
+msgstr "Plündererarmee"
+
+#, machine
+msgctxt "92b66701aef18d79"
+msgid "KINGMAKER_AI_NAME_RASHID_AL_DIN_NIZARI"
+msgstr "Rashid al Din Nizari"
+
+#, machine
+msgctxt "fc7989693523fbe2"
+msgid "KINGMAKER_AI_NAME_REN_THE_WEAVER"
+msgstr "Ren der Plünderer"
+
+#, machine
+msgctxt "b59a4bfab094b437"
+msgid "KINGMAKER_AI_NAME_REYNALD_DAQUILOS"
+msgstr "Reynald d'Aquilos"
+
+#, machine
+msgctxt "714b16835f97aca0"
+msgid "KINGMAKER_AI_NAME_ROLAND_THE_WEAVER"
+msgstr "Roland der Weber"
+
+#, machine
+msgctxt "8add0271bfeeac02"
+msgid "KINGMAKER_AI_NAME_RUSHING_ARMY"
+msgstr "Überrumpelungsarmee"
+
+#, machine
+msgctxt "09e91575dbf4c34a"
+msgid "KINGMAKER_AI_NAME_SAINT_JANE"
+msgstr "Die heilige Jane"
+
+#, machine
+msgctxt "16b9044d0b90fc55"
+msgid "KINGMAKER_AI_NAME_SIEGE_ARMY"
+msgstr "Belagerungsarmee"
+
+#, machine
+msgctxt "9f5e0ebe19e1a2cf"
+msgid "KINGMAKER_AI_NAME_SIR_GUILLAME"
+msgstr "Sir Guillame der Tapfere"
+
+#, machine
+msgctxt "63813f9a72448f24"
+msgid "KINGMAKER_AI_NAME_SIR_JOHNS_RAVENSWOOD"
+msgstr "Sir John Ravenswood"
+
+#, machine
+msgctxt "52cc93cb1c374a3c"
+msgid "KINGMAKER_AI_NAME_SIR_MARIUS"
+msgstr "Sir Marius"
+
+#, machine
+msgctxt "9b7caebee9b028e6"
+msgid "KINGMAKER_AI_NAME_SIR_PITER_VON_HOVART"
+msgstr "Sir Piter von Hovart"
+
+#, machine
+msgctxt "8750938e35eabf78"
+msgid "KINGMAKER_AI_NAME_SIZ_THE_DEAD"
+msgstr "Siz der Tote"
+
+#, machine
+msgctxt "7e857d90a538e276"
+msgid "KINGMAKER_AI_NAME_SKOTAVUS_THE_CLOUD_DWELLER"
+msgstr "Skotavus der Wolkenbewohner"
+
+#, machine
+msgctxt "1efacf9cde72e0b6"
+msgid "KINGMAKER_AI_NAME_SOBIESKI"
+msgstr "Sobieski"
+
+#, machine
+msgctxt "86a523bab446d962"
+msgid "KINGMAKER_AI_NAME_STANDARD_TEMPLATE"
+msgstr "Standardvorlage"
+
+#, machine
+msgctxt "753ad2f05f4d656a"
+msgid "KINGMAKER_AI_NAME_TEST_1"
+msgstr "Test 1"
+
+#, machine
+msgctxt "753ad1f05f4d63b7"
+msgid "KINGMAKER_AI_NAME_TEST_2"
+msgstr "Test 2"
+
+#, machine
+msgctxt "f0154712405029bc"
+msgid "KINGMAKER_AI_NAME_THE_COUNTESS_WENDLYNA"
+msgstr "Die Gräfin Wendlyna"
+
+#, machine
+msgctxt "19de25aee21210c0"
+msgid "KINGMAKER_AI_NAME_THE_SPYMASTER"
+msgstr "Der Meisterspion"
+
+#, machine
+msgctxt "001b199010a05493"
+msgid "KINGMAKER_AI_NAME_THOMAS_TANCRED"
+msgstr "Thomas Tancred der Ketzer"
+
+#, machine
+msgctxt "7a568377fd2b3249"
+msgid "KINGMAKER_AI_NAME_VICTUS_NEX_THE_HIGH_ALCHEMIST"
+msgstr "Victus Nex der Hochalchemist"
+
+#, machine
+msgctxt "09dd30f2d258d4d0"
+msgid "KINGMAKER_AI_NAME_VLAD_KOMAR"
+msgstr "Vlad Komar der Hexenpriester"
+
+#, machine
+msgctxt "39ce21df4c8f7c5d"
+msgid "KINGMAKER_AI_NAME_VOOLMAX_THE_PUTRESCENT"
+msgstr "Voolmax der Verwesende"
+
+#, machine
+msgctxt "82e1647c29ce3c6b"
+msgid "KINGMAKER_AI_NAME_WILLIAM_THE_AUTOMATON"
+msgstr "William der Automat"
+
+#, machine
+msgctxt "fd3e3d0344e70a42"
+msgid "KINGMAKER_AI_NAME_XAPHAN"
+msgstr "Xaphan, der Hüter des Schmelzofens"
+
+#, machine
+msgctxt "98fb3f2a16aabbe3"
+msgid "KNIGHTS_OF_THE_SACRED_SEPULCHRE"
+msgstr "Die Ritter vom Heiligen Grab"
+
+#, machine
+msgctxt "3a759e8af95465c2"
+msgid "KNIGHTS_OF_THE_SWORD_OF_ANATHOS"
+msgstr "Die Ritter vom Schwert des Anathos"
+
+#, machine
 msgctxt "dfa7910598aae905"
 msgid "Knight"
 msgstr "Ritter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchwere Kavallerie\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
@@ -7428,6 +8598,36 @@ msgstr "Tribute können nicht angeboten werden:"
 msgctxt "27defd495f7da38b"
 msgid "LC_MUSTER_POINT"
 msgstr "Sammelpunkt der leichten Kavallerie"
+
+#, machine
+msgctxt "8dfc479ea696db3a"
+msgid "LEAGUE_OF_ARCHERS"
+msgstr "Die Liga der Bogenschützen"
+
+#, machine
+msgctxt "dff1cfd9473ccbc6"
+msgid "LEAGUE_OF_INIQUITY"
+msgstr "Die Liga der Niedertracht"
+
+#, machine
+msgctxt "78b5e72eee81ea00"
+msgid "LEAGUE_OF_KNIGHTS"
+msgstr "Die Liga der Ritter"
+
+#, machine
+msgctxt "efdb2aa07f9e966e"
+msgid "LEGION_OF_THE_NIGHT"
+msgstr "Die Legion der Nacht"
+
+#, machine
+msgctxt "e1de87bb8a35b618"
+msgid "LIGURENSIS_MISSION_BRIEF"
+msgstr "Liguriensis ist der Schlussstein des Imperiums. Wenn Ihr es unterwerft, habt Ihr Euer Ziel erreicht. Die mächtigste Provinz der Welt von Orbis wird von den größten Generälen überhaupt verteidigt. Euer einziges Ziel ist es, die Hauptstadt Telamagna zu erstürmen und den Lordprotektor zu besiegen, Herzog Ignis Hagens, den Thronräuber und Kindermörder. Doch gegen Euch stehen die brillantesten und rücksichtslosesten Kriegsherren in der Geschichte von Orbis – und sie sind alle gegen Euch verbündet. Eure Aufgabe ist gewaltig, aber der Sieg bringt Euch den imperialen Thron!"
+
+#, machine
+msgctxt "c119473e957a6849"
+msgid "LIGURENSIS_VICTORY"
+msgstr "Vollständiger Sieg! Der Lordprotektor ist tot, und Ihr habt das Imperium wieder vereint. Senat und Volk wählen Euch einstimmig zum neuen Kaiser (nicht dass sie wirklich eine Wahl hätten). Der imperiale Thron gehört Euch! Heil dem neuen Kaiser!"
 
 #, machine
 msgctxt "3b00810811e44ce8"
@@ -7473,6 +8673,16 @@ msgstr "Lade Animationen (3/7) ..."
 msgctxt "da0bdd0cb0123563"
 msgid "LOAD_GAME_ARE_YOU_SURE"
 msgstr "Wenn Ihr dieses Spiel ladet, endet das laufende. Wirklich laden?"
+
+#, machine
+msgctxt "bf50e23af9e26d3a"
+msgid "LOSATIA_MISSION_BRIEF"
+msgstr "Eure Feinde sind zwar nicht zahlreich, doch einer von ihnen ist ein sehr erfahrener General. Vielleicht gewinnt Ihr Zeit, wenn Ihr die Engstellen am Fluss haltet. Geduld wird belohnt."
+
+#, machine
+msgctxt "51ba062e865ba54c"
+msgid "LOSATIA_VICTORY"
+msgstr "Losatia gerät unter Eure Herrschaft, und die übrigen Piratenfürsten sind besiegt. Aus diesem verheerten Land ist wenig zu holen, aber Ihr findet ein paar weitere Rekruten für Eure Armeen. Wenn Ihr das nächste Mal eine Provinz angreift, beginnt Ihr mit +20 auf Eure Bevölkerungsgrenze."
 
 #, machine
 msgctxt "36595644c061073a"
@@ -7555,6 +8765,16 @@ msgid "Logistics_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Nachschubwesen"
 
 #, machine
+msgctxt "6b0c038744790032"
+msgid "MAGIARIA_MISSION_BRIEF"
+msgstr "Die Wüsten von Magiaria sind zermürbend und unwirtlich. Gutes Ackerland ist schwer zu finden. Um zu wachsen, müsst Ihr also Euren Feinden die Oasen entreißen. Dieses fruchtbare Land wird stark verteidigt, und nur ein kraftvoller, entschlossener Vorstoß kann gelingen."
+
+#, machine
+msgctxt "b43547450ed43a98"
+msgid "MAGIARIA_VICTORY"
+msgstr "Ihr habt Magiaria erobert – das ist noch niemandem gelungen! Allerdings lag das daran, dass hier Horden abgehärteter berittener Bogenschützen lebten. Die sind längst fort, und Magiaria ist leichte Beute. Ihr erhaltet +20 auf Eure Bevölkerungsgrenze."
+
+#, machine
 msgctxt "a65433e4ef8b50d8"
 msgid "MANOR_DESTROYED"
 msgstr "\\cEuer Gutshof wurde zerstört! Ihr habt verloren!"
@@ -7568,6 +8788,31 @@ msgstr "\\cEuer Gutshof wurde zerstört! Ihr habt verloren!"
 msgctxt "883f38d1b51e9669"
 msgid "MANOR_OR_KING_PIECE_DESTROYED_TEXT"
 msgstr "Euer König ist tot, und seine Halle ist zerstört! Ihr habt verloren!"
+
+#, machine
+msgctxt "41dc7b8e445e7ad6"
+msgid "MIL1"
+msgstr "Wählt diese Militäreinheiten mit der linken Maustaste aus, und befehlt ihnen mit der rechten, die feindlichen Barbaren anzugreifen."
+
+#, machine
+msgctxt "ff120684c228aed3"
+msgid "MIL2"
+msgstr "Habt Ihr acht oder mehr Militäreinheiten desselben Typs ausgewählt, könnt Ihr sie in Formation bringen. Formationen lösen sich auf, wenn sie weniger als acht Einheiten haben.\nEinheiten in Formation sind schwerer zu töten."
+
+#, machine
+msgctxt "89ad0ccac1e6bf60"
+msgid "MIL3"
+msgstr "Wählt diese Militäreinheiten aus, und bringt sie mit dem Symbol „Aufstellen“ in Formation. Ihr findet es auf dem Befehlsfeld unten links auf dem Bildschirm, das erscheint, wenn eine Einheit ausgewählt ist.\nHabt Ihr sie aufstellen lassen, könnt Ihr in der Formationsanzeige die Art der Formation wählen."
+
+#, machine
+msgctxt "fea016ad2e57ab15"
+msgid "MIL4"
+msgstr "Jede Formation hat Vor- und Nachteile. Der Keil ist gut im Angriff. Der Kreis eignet sich hervorragend zur Verteidigung, kann sich aber nicht bewegen. Die Linie ist eine Formation für alle Zwecke, und die Kolonne ist schwach im Kampf, bewegt sich aber am schnellsten. Besiegt mit Eurer Formation die monströse „Schnatternde Horde“!"
+
+#, machine
+msgctxt "8a9c68e4c1ee695d"
+msgid "MIL5"
+msgstr "Gut gemacht. Ihr habt das Tutorial abgeschlossen. Mehr erfahrt Ihr im Handbuch, im Online-Handbuch (auf Eurer CD) oder in den anderen Tutorials."
 
 #, machine
 msgctxt "9acde4710f4cda64"
@@ -7733,6 +8978,11 @@ msgstr "Söldner\nGold - %d\nNahrungsverbrauch - %d\nSchwere Infanterie, die Br�
 msgctxt "7da3c932bf6a0cba"
 msgid "Merchant"
 msgstr "Händler\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nBringt in einem Laden mehr Gold ein als ein Bauer."
+
+#, machine
+msgctxt "4c25ef47036f54c2"
+msgid "Michael_Alert"
+msgstr "\\cBerater:\nUns wird gemeldet, dass der Erzengel, das Schwert Gottes, beschworen wurde! Bereitet Euch auf einen Großangriff vor!"
 
 #, machine
 msgctxt "a5f5f497f790db52"
@@ -8130,9 +9380,34 @@ msgid "Not_Enough_Venom"
 msgstr "Zu wenig Gift"
 
 #, machine
+msgctxt "676772cca203bc38"
+msgid "OCCITANIA_MISSION_BRIEF"
+msgstr "Die weiten, offenen Flächen von Occitania bieten kaum Vorteile für die Verteidigung. Vielleicht ist hier der Angriff der beste Weg."
+
+#, machine
+msgctxt "18ae9e2136f1bd1e"
+msgid "OCCITANIA_VICTORY"
+msgstr "Ihr habt Eure Feinde überwältigt und die Herrschaft über Occitania übernommen. Der Friede ist ins Land zurückgekehrt und mit ihm die Kirche. Eure Bevölkerungsgrenze steigt um +20, und Ihr erhaltet Zugang zur nächsten Stufe des imperialen Technologiebaums."
+
+#, machine
 msgctxt "accf1cb97a81522f"
 msgid "OPPONENT_DEFEATED"
 msgstr "\\cEin Gegner wurde besiegt!"
+
+#, machine
+msgctxt "980e5118e1d9ad2a"
+msgid "ORDER_OF_THE_KNIGHTS_OF_THE_EAGLE"
+msgstr "Der Orden der Ritter vom Adler"
+
+#, machine
+msgctxt "14e3a70ad3e021b3"
+msgid "OSTROVIR_MISSION_BRIEF"
+msgstr "Versucht, die Engstellen am Fluss zu sperren. Nutzt die sanften Hügel mit Bedacht, denn selbst kleine Besonderheiten im Gelände können in der Schlacht viel ausmachen. Eure Gegner sind erfahren und schwer zu besiegen."
+
+#, machine
+msgctxt "9a11ae6600c61182"
+msgid "OSTROVIR_VICTORY"
+msgstr "Sieg! Ostrovir fällt Euren unbezwingbaren Armeen zu. Von hier aus könnt Ihr Liguriensis selbst angreifen, aber wenn Ihr das vorhabt, solltet Ihr gut vorbereitet sein. In Ostrovir findet Ihr viele Rekruten – Eure Bevölkerungsgrenze steigt um +40."
 
 #, machine
 msgctxt "b460887802fb242a"
@@ -8185,6 +9460,11 @@ msgid "PEASANT_DISPLAY_TOGGLE"
 msgstr "Zivile Einheiten auf der Minikarte anzeigen"
 
 #, machine
+msgctxt "d1a987870b03bce2"
+msgid "PEASANT_LEVY"
+msgstr "Das Bauernaufgebot"
+
+#, machine
 msgctxt "c25f2054f8256694"
 msgid "PEASANT_SANCTUARY"
 msgstr "Zuflucht\nAlle Eure Bauern gehen in das nächste Gebäude, das sie besetzen können.\nKlickt noch einmal auf Zuflucht, dann kommen sie heraus und arbeiten weiter."
@@ -8193,6 +9473,31 @@ msgstr "Zuflucht\nAlle Eure Bauern gehen in das nächste Gebäude, das sie beset
 msgctxt "5c743c6e4cba80f5"
 msgid "PREPARE_FOR_BATTLE"
 msgstr "\\cMacht Euch bereit zur Schlacht!"
+
+#, machine
+msgctxt "d367041ce50a9aeb"
+msgid "PRISON_GUARD"
+msgstr "\\cGefängniswache:\nEindringlinge wollen die Gefangenen befreien!"
+
+#, machine
+msgctxt "ed566066fda74614"
+msgid "PROVINCE_CONQUERED"
+msgstr "%s wurde erobert!"
+
+#, machine
+msgctxt "cfc7fa4627a2726a"
+msgid "PROVINCE_LEFT_CLICK_INFO"
+msgstr "Linksklick: eine Provinz auswählen."
+
+#, machine
+msgctxt "9cfef8640b5515a4"
+msgid "PROVINCE_RIGHT_CLICK_INFO"
+msgstr "Rechtsklick: die Provinz ansehen."
+
+#, machine
+msgctxt "8c8797d26038e7b2"
+msgid "PROVINCE_SPOILS_OF_WAR"
+msgstr "Kriegsbeute"
 
 #, machine
 msgctxt "5d0bcd0c3aab02b3"
@@ -8270,6 +9575,16 @@ msgid "Papacy"
 msgstr "Allerheiligstes\nMaterial - %d\nGold - %d\nBietet die Forschung Armee des Einen Gottes;\nsie ermöglicht Taten Gottes und imperiale Soldaten."
 
 #, machine
+msgctxt "e08f1a11cda50d2b"
+msgid "Pay_Archer_Village"
+msgstr "Schickt 500 Nahrung ins Dorf der Bogenschützen"
+
+#, machine
+msgctxt "cc6c13951f80f308"
+msgid "Pay_Village"
+msgstr "Schickt 200 Material ins Dorf, um eine Kaserne zu bauen"
+
+#, machine
 msgctxt "1ac0eee331af5859"
 msgid "Peasant"
 msgstr "Bauer\nNahrung - %d\nKann Felder bestellen, Holz fällen, im Laden Gold erwirtschaften, reparieren, Brände löschen und Gebäude errichten."
@@ -8340,9 +9655,379 @@ msgid "Prison_requires_Monastery"
 msgstr "Gefängnis, benötigt: Kloster"
 
 #, machine
+msgctxt "1fed4832a3c2188f"
+msgid "Province_Akaia"
+msgstr "Akaia ist ein altes Land und war einst Sitz eines großen, längst untergegangenen Reiches. Wo es einmal grün und fruchtbar war, hat jahrhundertelanger Raubbau nur karges Buschland hinterlassen, das die vielen Menschen früherer Zeiten nicht mehr ernähren kann. Akaias Speerkämpfer sind in aller Welt für ihre Ausbildung und Disziplin berühmt. Die Kirche besitzt hier einige große Güter, die gut geführt und verwaltet werden. Von ihnen könntet Ihr neue Wege imperialer Verwaltung lernen."
+
+#, machine
+msgctxt "f5feef08746b199c"
+msgid "Province_Already_Conquered"
+msgstr "Linksklick: diese Provinz noch einmal spielen.\nBeachtet, dass Ihr keine Kriegsbeute mehr bekommt!"
+
+#, machine
+msgctxt "a920266c320c0f95"
+msgid "Province_Amboise"
+msgstr "Amboise war eine imperiale Grafschaft im Nordwesten von Gallicus. Es ist ein reiches, wohlhabendes Land und hat unter dem Zusammenbruch des Imperiums bisher kaum gelitten. Seit aber die Imperiale Kirche praktisch machtlos ist, breitet sich überraschend das Heidentum wieder aus, denn auf der Suche nach Frieden und Sicherheit wendet sich das Volk den Alten Bräuchen zu. Die Kirche versucht, die Herrschaft zurückzugewinnen, kommt derzeit aber kaum voran. Eine neue Druidenpriesterschaft ist in den Vordergrund getreten – wer diese reiche Provinz erobert, kann von diesen schamanischen Priestern viel altes Wissen lernen."
+
+#, machine
+msgctxt "8dd567b9dc209b10"
+msgid "Province_Andalus"
+msgstr "Andalus ist ein heißes, trockenes Land. Bis vor Kurzem herrschte hier die Kalifendynastie der Umaiden über Andalus und Berbaria, doch eine rätselhafte Seuche löschte die ganze Herrscherfamilie aus, und nur ein Haremseunuch blieb zurück, um zu regieren. Kurz darauf fielen berbarische Rebellen aus dem Süden ein, plünderten Andalus und stürzten es ins Chaos. Nun kämpfen Kriegsherren, die ihre Gelegenheit wittern, um die Herrschaft. Andalus ist die Heimat einiger der größten Gelehrten des Südens und hat den Ansturm der Berbaren überstanden. Wer Andalus beherrscht, beherrscht die Gelehrten, und von ihnen ist viel zu erfahren. Andalus besitzt auch den Großen Kornspeicher, ein riesiges Vorratslager, das dem Volk in Zeiten von Hunger und Dürre gute Dienste geleistet hat."
+
+#, machine
+msgctxt "2574ebc009937eb2"
+msgid "Province_Angland"
+msgstr "Angland war einst ein unabhängiges Königreich, doch vor 100 Jahren gliederte Artos I. es dem Imperium ein. Nun wurde der letzte Erbe der Dynastie des Artos ermordet und die imperiale Krone geraubt. Angland erhob sich und erklärte sich für unabhängig, denn es wollte keinem falschen Kaiser dienen. Jetzt kämpfen die Barone von Angland gegeneinander um die Herrschaft im Königreich. An Euch ist es, Angland unter Eurer Herrschaft zu einen, damit Ihr den langen, mühsamen Feldzug beginnen könnt, der den dahergelaufenen Thronräuber stürzt und dem Imperium Frieden und Sicherheit zurückbringt. Ihr seid ein niederer Adliger, und Euer Volk ist klein, zumeist arme, unwissende Bauern. Doch wenn Ihr die Herrschaft im Königreich erringt, gebietet Ihr über die Gildenleute von Angland, und die sind zahlreich, geschickt und wohlhabend."
+
+#, machine
+msgctxt "9b479380ec631ef5"
+msgid "Province_Aquilos"
+msgstr "In Aquilos standen einige der größten Städte, Burgen und Kathedralen des Imperiums. Die Hauptstadt Rheinsburg, erbaut auf einer großen Insel mitten in einem mächtigen Strom, lag an den wichtigsten Handelswegen nach Nordmark und war dadurch reich. Doch als die Anarchie über das Imperium kam, wurde Rheinsburg geplündert und niedergebrannt, und von der einst großen Stadt blieben nur verkohlte Ruinen. Wenn Ihr Recht und Ordnung in die Provinz zurückbringt, wird das Volk dankbar sein, und Ihr könnt dort mehr Rekruten für Eure Armeen anwerben."
+
+#, machine
+msgctxt "4a51293529ef15a3"
+msgid "Province_Bohemundia"
+msgstr "Bohemundia war ein unabhängiges Land, ein Bund von Stadtstaaten, den man die „Bohemische Liga“ nannte. Die Bohemundier waren große Händler und Kaufleute und brachten Waren und neues Wissen aus fernen Ländern. Nun ist es nach mehreren Einfällen landhungriger Kriegsherren und vertriebener Adliger aus dem Imperium im Chaos versunken. Wenn Ihr dem Land den Frieden zurückbringt, werden Euch die Handelsmeister, die einst über Bohemundia regierten und große Gönner der Renaissance waren, mit Wissen belohnen."
+
+#, machine
+msgctxt "e6b6783f3e9c14cd"
+msgid "Province_Bonus_Akaia"
+msgstr "Bevölkerungsgrenze + 10"
+
+#, machine
+msgctxt "aa580252bca430f7"
+msgid "Province_Bonus_Amboise"
+msgstr "Bevölkerungsgrenze + 20\nHeidnischer Fortschritt + 1"
+
+#, machine
+msgctxt "06947bb6fc5dfceb"
+msgid "Province_Bonus_Andalus"
+msgstr "Renaissance-Fortschritt + 1\nNahrung zu Beginn + 50"
+
+#, machine
+msgctxt "12e035e26fcde4a6"
+msgid "Province_Bonus_Angland"
+msgstr "Bevölkerungsgrenze + 20\nRenaissance-Fortschritt + 1"
+
+#, machine
+msgctxt "e6b9de3f3e9ef7f6"
+msgid "Province_Bonus_Aquilos"
+msgstr "Bevölkerungsgrenze + 20"
+
+#, machine
+msgctxt "13d4c16be85a2349"
+msgid "Province_Bonus_Bohemundia"
+msgstr "Renaissance-Fortschritt + 1"
+
+#, machine
+msgctxt "e6a55a3f3e8d6ea0"
+msgid "Province_Bonus_Burgosia"
+msgstr "Bevölkerungsgrenze + 40"
+
+#, machine
+msgctxt "3f95768e9f77aebf"
+msgid "Province_Bonus_Cravant"
+msgstr "Nahrung zu Beginn + 50"
+
+#, machine
+msgctxt "e6b9de3f3e9ef7f6"
+msgid "Province_Bonus_Dacianus"
+msgstr "Bevölkerungsgrenze + 20"
+
+#, machine
+msgctxt "606dd758e51a0771"
+msgid "Province_Bonus_Etruscia"
+msgstr "Nahrung zu Beginn + 100"
+
+#, machine
+msgctxt "671a3199736fb8b1"
+msgid "Province_Bonus_Ibericus"
+msgstr "Bevölkerungsgrenze + 20\nImperialer Fortschritt + 1"
+
+#, machine
+msgctxt "3f95768e9f77aebf"
+msgid "Province_Bonus_Illyricus"
+msgstr "Nahrung zu Beginn + 50"
+
+#, machine
+msgctxt "b20cece8aa8937df"
+msgid "Province_Bonus_Liguriensis"
+msgstr "Die Imperiale Krone!!!"
+
+#, machine
+msgctxt "e6b9de3f3e9ef7f6"
+msgid "Province_Bonus_Losatia"
+msgstr "Bevölkerungsgrenze + 20"
+
+#, machine
+msgctxt "e6b9de3f3e9ef7f6"
+msgid "Province_Bonus_Magiaria"
+msgstr "Bevölkerungsgrenze + 20"
+
+#, machine
+msgctxt "671a3199736fb8b1"
+msgid "Province_Bonus_Occitania"
+msgstr "Bevölkerungsgrenze + 20\nImperialer Fortschritt + 1"
+
+#, machine
+msgctxt "e6a55a3f3e8d6ea0"
+msgid "Province_Bonus_Ostrovir"
+msgstr "Bevölkerungsgrenze + 40"
+
+#, machine
+msgctxt "a94af540891c62cd"
+msgid "Province_Bonus_Rusland"
+msgstr "Bevölkerungsgrenze + 50\nNahrung zu Beginn + 100"
+
+#, machine
+msgctxt "af031553ba5d3308"
+msgid "Province_Bonus_Ryetia"
+msgstr "Imperialer Fortschritt + 1"
+
+#, machine
+msgctxt "8d2a38f66fdd0470"
+msgid "Province_Bonus_Samnos"
+msgstr "Bevölkerungsgrenze + 20\nGold zu Beginn + 100"
+
+#, machine
+msgctxt "9d3c684400ddb01e"
+msgid "Province_Bonus_Tharingia"
+msgstr "Heidnischer Fortschritt + 1\nMaterial zu Beginn + 50"
+
+#, machine
+msgctxt "9d3c684400ddb01e"
+msgid "Province_Bonus_Valakia"
+msgstr "Heidnischer Fortschritt + 1\nMaterial zu Beginn + 50"
+
+#, machine
+msgctxt "211b5d887697a60d"
+msgid "Province_Burgosia"
+msgstr "Burgosia ist ein ruhiger, verschlafener Teil des Imperiums, in dem man vor allem von der Landwirtschaft lebt. Gesegnet mit herrlichem Klima und fruchtbarem Boden, erzeugte das kleine Burgosia weit mehr feine Speisen, als es selbst verzehren konnte, und wurde zu einer der volkreichsten Provinzen des Imperiums. Nun hat es ein machthungriger Kriegsherr an sich gerissen, der das Land fest im Griff hat und als neuer Herrscher von Burgosia gut verschanzt ist. Doch er ist rücksichtslos und unbeliebt – wenn Ihr ihn stürzt, wird das Volk seine Steuern nur zu gern an Euch zahlen."
+
+#, machine
+msgctxt "8473288b2b5f4634"
+msgid "Province_Cravant"
+msgstr "Die Barone von Cravant waren einst die Könige von Gallicus, bis das Imperium sie besiegte – doch Artos von Cravant rächte diese alte Niederlage und eroberte seinerseits das Imperium! Nun ist Artos' Urenkel tot, und Cravant ist zum Schlachtfeld verfeindeter Adliger geworden, die alle sein altes Erbe für sich beanspruchen. Zu diesem Erbe gehören die Alten Bräuche, die die Könige von Cravant pflegten, bevor das Imperium den Glauben der Kirche des Einen Gottes erzwang. Viel altes heidnisches Wissen ruht in Cravant ..."
+
+#, machine
+msgctxt "ddc4d63bd837c102"
+msgid "Province_Dacianus"
+msgstr "Dacianus ist eine wilde, weitläufige Provinz, in der viele grundverschiedene Stämme leben. Sie gehörte nie zum Imperium, ist aber dicht besiedelt und zum Ziel kriegslüsterner Herrscher geworden, die taugliche Rekruten für ihre ständig wachsenden Armeen suchen."
+
+#, machine
+msgctxt "994992b3c43efe10"
+msgid "Province_Etruscia"
+msgstr "Etruscia ist ein uraltes Land, das schon vor vielen Jahrhunderten zum Imperium kam. Der Herzog von Etruscia gehörte stets zu den ranghohen Mitgliedern des Senats, doch der letzte Herzog wurde vom Lordprotektor, dem Räuber des imperialen Throns, ermordet. Nun haben viele Kriegsherren dieses reiche, dicht besiedelte Land überrannt, um die strategisch wichtige Provinz in Besitz zu nehmen, denn sie ist das Tor nach Liguriensis und zu Telamagna, der Hauptstadt des Imperiums."
+
+#, machine
+msgctxt "4db7f71de9fa029c"
+msgid "Province_Ibericus"
+msgstr "Ibericus war ein unabhängiges Königreich außerhalb des Imperiums, obwohl sein Volk eifrig dem Wahren Glauben folgt und die Kirche des Einen Gottes hier großen Einfluss hat. Doch der König von Ibericus fiel im Kampf gegen ein Plündererheer der Berbaren, und verzweifelte Adlige und Kriegsherren, die ihre Gelegenheit wittern, sind in die Lücke gestoßen, die sein Tod hinterließ. Nun ist Ibericus in Aufruhr. Wenn Ihr Frieden und Sicherheit bringt, belohnt Euch die Kirche mit ihrer Unterstützung."
+
+#, machine
+msgctxt "b7369632f92d1ca2"
+msgid "Province_Illyricus"
+msgstr "Illyricus ist eine dicht besiedelte Provinz voller fruchtbarer Äcker. Man nennt es „den Brotkorb des Imperiums“, denn es erzeugt weit mehr Getreide als jede andere imperiale Provinz. So war es zumindest, bis machthungrige Rebellengeneräle einfielen und die Herrschaft an sich reißen wollten. Sorgt dafür, dass Ihr der General seid, dem das gelingt, damit die Bauern wieder den reichen, fruchtbaren Boden bestellen können."
+
+#, machine
+msgctxt "229efeaccd8330a1"
+msgid "Province_Liguriensis"
+msgstr "Liguriensis ist das Herz des Imperiums. In der Hauptstadt Telamagna stehen der Palast der Patriarchen und der Eiserne Turm des Heiligen Protektors, zwei große Weltwunder, die für Macht und Reichtum des Imperiums stehen. Nun hat der Lordprotektor sie an sich gerissen. Er befehligt viele der verbliebenen imperialen Armeen und ist ein äußerst fähiger General und ein rücksichtsloser Gegner. Er hat die Hauptstadt mit Verbündeten und Söldnergenerälen umgeben, die ihm treu sind, und sie werden alles in ihrer Macht Stehende tun, um Euch zu besiegen. Dies wird Eure härteste Schlacht ..."
+
+#, machine
+msgctxt "9c56a655def14004"
+msgid "Province_Losatia"
+msgstr "Losatia war einst ein reiches, unabhängiges Königreich unter einer fortschrittlichen, freisinnigen Dynastie von Herrscherinnen. Nun haben es skrupellose Glücksritter und Freibeuter überrannt. Könnt Ihr sie besiegen und diesem alten Land Eure Herrschaft aufprägen?"
+
+#, machine
+msgctxt "90a990c070da98d1"
+msgid "Province_Magiaria"
+msgstr "Magiaria war einst ein Land der flachen Ebenen und fruchtbaren Weiden für zahllose Pferdeherden. In großer Zahl lebten hier die berittenen Bogenschützen der Magiaren, doch Überweidung und ein verändertes Klima haben die Großen Ebenen von Magiaria zur Wüste gemacht. Die Magiaren konnten ihr Nomadenleben nicht länger führen und verließen das Land in Scharen. Geblieben sind nur einige Stämme, die sich dem neuen Klima angepasst haben und den ruhmreichen Tagen nachtrauern, als man magiarische Plünderer und Freibeuter in ganz Orbis fürchtete. Nun sind mehrere Befehlshaber nach Magiaria geflohen und wollen es an sich reißen, um neue Kräfte zu sammeln und so bald wie möglich eine bessere Provinz zu erobern. Es sind jedoch zähe alte Veteranen, die beim harten Volk der Magiaren Rekruten suchen."
+
+#, machine
+msgctxt "84455dff6ee51cac"
+msgid "Province_Occitania"
+msgstr "Die sonnenverbrannten Felder von Occitania im Süden von Gallicus sind für ihre Oliven und Weine berühmt. Occitania ist ein altes Land, dessen Volk eine seltsame Mundart spricht. Es war eine der friedlichsten Provinzen des Imperiums und hat die Geißel des Krieges kaum je gespürt – bis jetzt. Seit Jahrhunderten ist die Imperiale Kirche hier stark vertreten. Die einfallenden Kriegsherren haben den Kardinal von Occitania vertrieben, doch wenn Ihr die Provinz unter Eure Herrschaft bringt, kehrt der Kardinal zurück und gewährt Euch die Unterstützung der Imperialen Kirche."
+
+#, machine
+msgctxt "6ee150231a22389b"
+msgid "Province_Ostrovir"
+msgstr "Ostrovir ist eine der großen Provinzen des Imperiums, wohlhabend und dicht besiedelt. Natürlich ist sie zum Ziel mehrerer der besseren Generäle geworden, die um die Herrschaft ringen. Sie ist strategisch wichtig, denn sie grenzt an Liguriensis, wo die imperiale Hauptstadt liegt. Auch für die Rekrutierung ist sie gut geeignet, denn ihre Bevölkerung ist zahlreich und bereit zu dienen."
+
+#, machine
+msgctxt "c82576b5757c4054"
+msgid "Province_Rusland"
+msgstr "Rusland ist ein riesiges, weites Land aus Ebenen und Steppen, die kein Ende zu nehmen scheinen. Seine Bevölkerung ist gewaltig, seine Landwirtschaft überwältigend ertragreich. Viele Stämme leben in Rusland – die berühmtesten sind die Skythos, ein Volk von Kriegerinnen, die die Sonne anbeten. Marjoria, Kriegskönigin der Morgenröte, regiert sie mit eiserner Hand. Sie will ganz Rusland unter ihre Herrschaft bringen, um dann ein schwaches, zerfallendes Imperium anzugreifen. Sie wird schwer zu besiegen sein."
+
+#, machine
+msgctxt "dc5f462d36008cf2"
+msgid "Province_Ryetia"
+msgstr "Diese Provinz ist größtenteils vom Somnuswald bedeckt. In früheren Zeiten führte das Volk von Ryetia ein wildes, naturnahes Leben in Baumhausdörfern, die über den ganzen Wald verstreut waren. Doch seine Religion war den Eiferern des Imperiums ein Dorn im Auge, und imperiale Inquisitoren verfolgten es grausam, bis es dem Imperium und dessen Glauben die Treue schwor. Nun ringen mehrere Kriegsherren um die Herrschaft in dieser Provinz, während die Bruderschaft der Inquisitoren, die hier noch immer einen wichtigen Stützpunkt hat, den Ausgang abwartet. Wenn Ihr siegt, lassen sich die Inquisitoren vielleicht überreden, Euch zu unterstützen."
+
+#, machine
+msgctxt "127f043b66947360"
+msgid "Province_Samnos"
+msgstr "In alter Zeit war Samnos der erbitterte Feind von Liguriensis. Beide führten viele grausame und blutige Kriege, bis Liguriensis siegte, und so entstand das Imperium. Heute ist Samnos ein friedliches Land, dessen weitläufige Minen den größten Teil des Goldes für das Imperium liefern. Natürlich hat dieses Gold skrupellose, gierige Kriegsherren wie Euch angelockt, die seine Reichtümer an sich bringen wollen. Wer wird triumphieren?"
+
+#, machine
+msgctxt "8ca1c3a8916edb08"
+msgid "Province_Tharingia"
+msgstr "Das Großherzogtum Tharingia ist dicht bewaldet, und seine großen Städte reihen sich am Fluss Rher auf. In den Städten herrscht der Wahre Glaube der Imperialen Kirche, doch tief im Herzen des Waldes werden die Alten Bräuche noch immer gepflegt und die Alten Götter noch immer verehrt, seit Jahrhunderten schon, so sehr sich die imperialen Inquisitoren auch bemüht haben, dem ein Ende zu machen. Die großen Wälder liefern zudem Holz als Rohstoff."
+
+#, machine
+msgctxt "09f82536ad3a6c92"
+msgid "Province_Valakia"
+msgstr "Valakia wird von „Bojaren“ regiert, mächtigen Kriegeradligen, die das Land durch den Rat der Kriegsherren lenken. Jeder Bojar hat einen Hexenpriester als Berater an seiner Seite. Das Land ist reich an heidnischen Riten und Magie. Nun sind mehrere vertriebene Adlige, Abenteurer und Glücksritter eingedrungen, die den Rat unter ihre Herrschaft bringen wollen. Große Wälder bedecken weite Teile von Valakia – Holz war seine wichtigste Ausfuhr. Valakische Eiche ist im ganzen Imperium berühmt."
+
+#, machine
 msgctxt "7118cbe7800dd573"
 msgid "Provincial_Description"
 msgstr "Beschreibung der Provinz"
+
+#, machine
+msgctxt "6fdc1b88b3d445d5"
+msgid "QA_BUILDER_GIVING_ITEMS"
+msgstr "\\cDer Bauarbeiter liefert Material"
+
+#, machine
+msgctxt "e67342900cf94a3d"
+msgid "QA_BUILDER_NOT_GIVING_ITEMS"
+msgstr "\\cWARNUNG – BAUARBEITER LIEFERT KEIN MATERIAL"
+
+#, machine
+msgctxt "5253c73c8805b914"
+msgid "QA_BUILDING_COMPLETE"
+msgstr "\\cDas Bauen funktioniert"
+
+#, machine
+msgctxt "fe78344a441debf5"
+msgid "QA_CART_DELIVERED"
+msgstr "\\cDie Lieferung mit dem Karren funktioniert"
+
+#, machine
+msgctxt "ee3eb4fccdc1bab5"
+msgid "QA_CART_HAS_NOT_DELIVERED"
+msgstr "\\cWARNUNG – KARREN HAT NICHT ZUM GUTSHOF GELIEFERT"
+
+#, machine
+msgctxt "a31f9911bd0bd789"
+msgid "QA_CART_NOT_WORKING"
+msgstr "\\cWARNUNG – KARREN IST VIELLEICHT DEFEKT"
+
+#, machine
+msgctxt "e165524d898fbc18"
+msgid "QA_CART_WORKING"
+msgstr "\\cDer Karren scheint zu funktionieren"
+
+#, machine
+msgctxt "5347b43f443e14a6"
+msgid "QA_CHOPPER_NOT_PICKING_UP_ITEMS"
+msgstr "\\cWARNUNG – HOLZFÄLLER HEBT NICHTS AUF"
+
+#, machine
+msgctxt "89bfaaf93ec19932"
+msgid "QA_CHOPPER_PICKING_UP_ITEMS"
+msgstr "\\cDer Holzfäller hebt Holz auf"
+
+#, machine
+msgctxt "412ee45e34195653"
+msgid "QA_CONSTRUCTION"
+msgstr "\\cDas Bauen scheint zu funktionieren ..."
+
+#, machine
+msgctxt "a31adac7f15f22d1"
+msgid "QA_CONSTRUCTION_NOT_WORKING"
+msgstr "\\cWARNUNG – BAUAUFTRAG DEFEKT"
+
+#, machine
+msgctxt "aa1ff8683475a5f9"
+msgid "QA_FARMER_NOT_PICKING_UP_ITEMS"
+msgstr "\\cWARNUNG – FELDARBEITER HEBT NICHTS AUF"
+
+#, machine
+msgctxt "f04b70e32f9d7fc3"
+msgid "QA_FARMER_PICKING_UP_ITEMS"
+msgstr "\\cDer Feldarbeiter hebt Nahrung auf"
+
+#, machine
+msgctxt "c1ce19e20f0ec9ca"
+msgid "QA_FARMING"
+msgstr "\\cDie Feldarbeit scheint zu funktionieren ..."
+
+#, machine
+msgctxt "da1e9bed661d7ead"
+msgid "QA_FARMING_NOT_WORKING"
+msgstr "\\cWARNUNG – FELDARBEIT DEFEKT"
+
+#, machine
+msgctxt "103b76cb63b35d61"
+msgid "QA_GENERAL_OK"
+msgstr "\\cTEST BEENDET. Es sieht aus, als wäre alles in Ordnung"
+
+#, machine
+msgctxt "11f1673cab20a9a9"
+msgid "QA_GENERAL_WARNING"
+msgstr "\\cTEST BEENDET. Es sieht aus, als wäre etwas schiefgegangen"
+
+#, machine
+msgctxt "3e38b0832e67bc20"
+msgid "QA_NOBODY_CHOPPING"
+msgstr "\\cEtwas hat das Holzfällen gestört – der Baum hat keinen Holzfäller"
+
+#, machine
+msgctxt "80b3d3ed892e9e23"
+msgid "QA_NOBODY_FARMING"
+msgstr "\\cEtwas hat die Feldarbeit gestört – der Bauernhof hat keinen Feldarbeiter"
+
+#, machine
+msgctxt "a0779e0eb19ba607"
+msgid "QA_ON_LEVEL_START"
+msgstr "\\cEreignis „Beim Start der Karte“ gesendet."
+
+#, machine
+msgctxt "e6fe9e4ab4c94adb"
+msgid "QA_START_SEQUENCE"
+msgstr "\\cStartfolge der Gouvernante eingeleitet, erwarte Auslöser ..."
+
+#, machine
+msgctxt "f88b784a9902670c"
+msgid "QA_TRIGGER_TIMER"
+msgstr "\\cAuslöser funktioniert, prüfe Feldarbeit, Holzfällen und Bauen ..."
+
+#, machine
+msgctxt "a3c359611f42ac1d"
+msgid "QA_WOODCUTTING"
+msgstr "\\cDas Holzfällen scheint zu funktionieren ..."
+
+#, machine
+msgctxt "454d16f7d4febbe7"
+msgid "QA_WOODCUTTING_NOT_WORKING"
+msgstr "\\cWARNUNG – HOLZFÄLLEN DEFEKT"
+
+#, machine
+msgctxt "102764c8b97c6d38"
+msgid "RAIDERS_OF_RUSLAND"
+msgstr "Kampfreiter der Plünderer von Rusland"
+
+#, machine
+msgctxt "51ebf67410566aae"
+msgid "RAIDERS_OF_RUSLAND_UPGRADE"
+msgstr "Kriegsreiter der Plünderer von Rusland"
+
+#, machine
+msgctxt "497db976b54a2532"
+msgid "RED_SPEAR_CLAN"
+msgstr "Der Clan des Roten Speers"
+
+#, machine
+msgctxt "1daf957c7ded08bb"
+msgid "REGIMENT_OF_POWDER_AND_SHOT"
+msgstr "Die Regimenter von Pulver und Blei"
+
+#, machine
+msgctxt "762a7237de714cf8"
+msgid "REGIMENT_OF_POWDER_AND_SHOT_BAYONET"
+msgstr "Die Regimenter von Pulver und Blei (Bajonett)"
 
 #, machine
 msgctxt "fd13ff8546160939"
@@ -8383,6 +10068,31 @@ msgstr "Material"
 msgctxt "e4edfb65f8f5622f"
 msgid "RESTART_LEVEL_ARE_YOU_SURE"
 msgstr "Dieses Level wirklich neu starten?"
+
+#, machine
+msgctxt "6aa4971eb62d3c6e"
+msgid "RIGHT_CLICK_ORDER"
+msgstr "Wählt die Bauern aus, und klickt mit rechts auf ihr Bauernhofsymbol."
+
+#, machine
+msgctxt "50a9479f33f5029d"
+msgid "RUSLAND_MISSION_BRIEF"
+msgstr "Die riesigen offenen Weiten von Rusland bieten viele Möglichkeiten für die Wirtschaft. Im kargen, ebenen Gelände der Steppen gibt es jedoch kaum gute Verteidigungsstellungen, und Eure Feinde werden Euch von allen Seiten bedrängen."
+
+#, machine
+msgctxt "50390705a9497c11"
+msgid "RUSLAND_VICTORY"
+msgstr "Ihr habt erreicht, woran nur wenige Generäle auch nur zu denken wagten – die Eroberung von Rusland und den Sieg über die Kriegskönigin! Welch ein Triumph! Nun könnt Ihr aus dem riesigen Ackerland und der fast grenzenlosen Bevölkerung schöpfen. Eure Bevölkerungsgrenze steigt um +50 und Eure Nahrung zu Beginn um +100!"
+
+#, machine
+msgctxt "11292b9b7bf5a305"
+msgid "RYETIA_MISSION_BRIEF"
+msgstr "Die Hügel rund um Euren Stützpunkt eignen sich gut zur Verteidigung, und wenn Ihr die Flussübergänge beherrscht, solltet Ihr einen starken Vorteil gewinnen. Ihr müsst aber auch Eure Feinde daran hindern, dasselbe zu tun."
+
+#, machine
+msgctxt "1f2e8837de0d110d"
+msgid "RYETIA_VICTORY"
+msgstr "Ryetia ist gefallen, und Eure Feinde sind in alle Winde zerstreut wie die Asche eines verbrannten Ketzers! Die Inquisition steht hinter Euch, solange Ihr dem Glauben treu bleibt. Ihr erhaltet Zugang zur nächsten Stufe des imperialen Technologiebaums."
 
 #, machine
 msgctxt "4df7f2d55e240f30"
@@ -8570,6 +10280,11 @@ msgid "Research_Infernal_Engine"
 msgstr "Todeswurm erforschen\nNahrung - %d\nGold - %d\nErmöglicht den Todeswurm."
 
 #, machine
+msgctxt "d54edde477501aee"
+msgid "Research_Light_Cavalry_Armour_Piercing"
+msgstr "Erforschen: Leichte Kavallerie: Panzerbrechende Waffen - Nahrung - %d Material - %d Gold - %d\n Höchster Angriffsschaden der leichten Kavallerie."
+
+#, machine
 msgctxt "b9ac2da2030b7311"
 msgid "Research_Light_Cavalry_Iron_tipped_Weapon"
 msgstr "Leichte Kavallerie: Waffen mit Eisenspitze erforschen\nNahrung - %d\nMaterial - %d\nVerbessert den Angriffsschaden der leichten Kavallerie."
@@ -8725,6 +10440,11 @@ msgid "Rock_Thrower"
 msgstr "Fomorer\nNahrung - %d\nNahrungsverbrauch - %d\nLangsam, aber hervorragend gegen Gebäude."
 
 #, machine
+msgctxt "e7ceab1a37741504"
+msgid "Rock_Thrower_requires_the_Black_Mass"
+msgstr "Fomorer, benötigt: Forschung (Mondtempel)"
+
+#, machine
 msgctxt "1a77ac1014f06b38"
 msgid "Rocket_Launcher"
 msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
@@ -8750,9 +10470,49 @@ msgid "Run_Away"
 msgstr "Flieht!"
 
 #, machine
+msgctxt "40eca1d1aae21ea5"
+msgid "SAMNOS_MISSION_BRIEF"
+msgstr "Die niedrigen Hügel der Halbinsel Samnos bieten kaum Vorteile, die Ihr nutzen könntet. Eure größte Hoffnung sind eine gute Verteidigungsarmee und ein sorgfältig gelenkter Fortschritt."
+
+#, machine
+msgctxt "8fac0803f476c965"
+msgid "SAMNOS_VICTORY"
+msgstr "Sieg! Samnos ist genommen, und die Goldminen sind Euch in die Hände gefallen. Das ist gut für Eure Sache. Eure Bevölkerungsgrenze steigt um +20, und von nun an erhaltet Ihr +100 Gold zu Beginn."
+
+#, machine
 msgctxt "14fd711a00c45ea2"
 msgid "SCOUTS"
 msgstr "Späher"
+
+#, machine
+msgctxt "f1c94ea8813be6dd"
+msgid "SE10"
+msgstr "Wählt diese Gruppe von Bauern aus, indem Ihr einen doppelt anklickt oder einen Auswahlrahmen um sie zieht.\nKlickt mit der rechten Maustaste auf das Bauernhofsymbol (am Auswahlfenster, das vierte von links)."
+
+#, machine
+msgctxt "9cedef44395f74fc"
+msgid "SE11"
+msgstr "Gebt Ihr einen Befehl mit der rechten Maustaste, suchen sich die Einheiten\nselbst ein Ziel. Das ist nützlich für schnelle Befehle, bei denen das genaue\nZiel unwichtig oder klar ist: zum Beispiel Feuer in der Nähe löschen,\nHolz in der Nähe sammeln oder auf dem nächsten freien\nBauernhof arbeiten."
+
+#, machine
+msgctxt "f028ee63058d6bdf"
+msgid "SE12"
+msgstr "Ihr könnt sogar Einheiten Befehle geben, die erst noch erschaffen werden.\nWählt das Dorf mit der linken Maustaste aus, und klickt, solange es ausgewählt ist, mit der rechten auf einen Baum in der Nähe.\nDas Symbol unten links im Auswahlfenster wechselt von Bewegen zu Holzfällen."
+
+#, machine
+msgctxt "2382cb920bd6c893"
+msgid "SE13"
+msgstr "Erschafft nun einen Bauern im Dorf (das Symbol dafür ist oben links auf dem Bildschirm)."
+
+#, machine
+msgctxt "f05fdb8b5ccdbdd9"
+msgid "SE14"
+msgstr "Der Bauer bekam den Befehl zum Holzfällen schon bei seiner Erschaffung. Die meisten Befehle lassen sich so geben.\nBogenschützen können zum Beispiel gleich ein Fort besetzen oder mit der Ausbildung beginnen, und Händler können in einen Laden gehen."
+
+#, machine
+msgctxt "905a14bacbf0f51f"
+msgid "SELECT_UNITS"
+msgstr "Wählt Einheiten mit der linken Maustaste aus, gebt Befehle mit der rechten"
 
 #, machine
 msgctxt "d3a7197e58147502"
@@ -8785,6 +10545,31 @@ msgid "SIX_PLAYERS_TRIBES_UNITE"
 msgstr "Vereinte Stämme (6)"
 
 #, machine
+msgctxt "241b64f9c5db052b"
+msgid "SONS_OF_TORMENT"
+msgstr "Die Söhne der Qual"
+
+#, machine
+msgctxt "39eff9550fe1a3f9"
+msgid "SOW_HUNTRESS_OF_THE_DAWN"
+msgstr "Die Schwestern des Krieges (Jägerinnen der Morgenröte)"
+
+#, machine
+msgctxt "96d38d2423e94205"
+msgid "SOW_HUNTRESS_OF_THE_SUN"
+msgstr "Die Schwestern des Krieges (Jägerinnen der Sonne)"
+
+#, machine
+msgctxt "0aff94c605bfb9d9"
+msgid "SOW_MOUNTED_HUNTRESSES"
+msgstr "Die Schwestern des Krieges (Berittene Jägerinnen)"
+
+#, machine
+msgctxt "94b72ae3b24f8db2"
+msgid "SOW_WARRIORESS_OF_THE_DAWN"
+msgstr "Die Schwestern des Krieges (Kriegerinnen der Morgenröte)"
+
+#, machine
 msgctxt "7d61aac4896e9f9a"
 msgid "SPAWN_A_PEASANT"
 msgstr "Erschafft einen Bauern im Gutshof"
@@ -8795,6 +10580,16 @@ msgid "SPAWN_A_SPEARMAN"
 msgstr "Erschafft einen Speerkämpfer in der Kaserne"
 
 #, machine
+msgctxt "d67925c5920059d4"
+msgid "SPAWN_ORDER"
+msgstr "Wählt das Dorf aus, klickt mit rechts auf einen Baum, und erschafft dann einen Bauern."
+
+#, machine
+msgctxt "5ee0d5e32d4a2579"
+msgid "SQUADRON_OF_DRAGOONS"
+msgstr "Die Dragonerschwadron"
+
+#, machine
 msgctxt "66e5bf0443844e73"
 msgid "STONE_OUTCROPPING"
 msgstr "Felsvorkommen\nBauern können hier Material abbauen.\nStein bringt doppelt so viel Material wie Bäume."
@@ -8803,6 +10598,11 @@ msgstr "Felsvorkommen\nBauern können hier Material abbauen.\nStein bringt doppe
 msgctxt "e2d4d7eb0caf8fbf"
 msgid "SUCCESS_END_LEVEL"
 msgstr "\\cGlückwunsch!\nIhr habt gesiegt!"
+
+#, machine
+msgctxt "c8706c0db2988170"
+msgid "SYBILLAN_SPEARS"
+msgstr "Die Sybillanischen Speere"
 
 #, machine
 msgctxt "3f9083c16e897bd2"
@@ -9455,6 +11255,246 @@ msgid "Surgery_Upgrade_currently_in_progress"
 msgstr "Wird gerade erforscht: Chirurgie"
 
 #, machine
+msgctxt "5e8e43423fe28399"
+msgid "TC1"
+msgstr "Willkommen in der Welt von Orbis."
+
+#, machine
+msgctxt "9da74a547769b38c"
+msgid "TC2"
+msgstr "Dieses Tutorial erklärt die Grundlagen des Spiels. Wir beginnen mit der Kamera. In „Warrior Kings – Battles“ könnt Ihr sie völlig frei bewegen.\nKlickt auf den Vorwärtsknopf (>>), um fortzufahren."
+
+#, machine
+msgctxt "756792eeb6f7fbc6"
+msgid "TC2a"
+msgstr "Ihr könnt die Kamera auch mit den Pfeiltasten oder mit W, A, S, D bewegen.\nVersucht es."
+
+#, machine
+msgctxt "ede545dd879050a9"
+msgid "TC2aa"
+msgstr "Schiebt Ihr den Mauszeiger an den Rand des Bildschirms, bewegt sich die Kamera in diese Richtung.\nVersucht es."
+
+#, machine
+msgctxt "47602efa55af2f6e"
+msgid "TC3"
+msgstr "Um die freie Sicht einzuschalten, wählt im Menü Einstellungen (der blaue Knopf oben auf dem Bildschirm) die Optionen und dann Steuerung. Setzt dort das Häkchen bei „Freie Sicht“. Klickt dann auf OK und auf „Zurück zum Spiel“."
+
+#, machine
+msgctxt "5fa9d40d06b81ec8"
+msgid "TC3a"
+msgstr "Ist sie eingeschaltet, könnt Ihr die Kamera um einen festen Punkt drehen und neigen, wenn Ihr die Feststelltaste oder die 0 auf dem Ziffernblock gedrückt haltet, bei einer Maus mit drei Tasten auch die mittlere Maustaste. Bewegt Ihr die Maus, dreht sich die Ansicht um den festen Punkt, den Ihr im Gelände gewählt habt."
+
+#, machine
+msgctxt "541e1a5096a7a02a"
+msgid "TC4"
+msgstr "Mit den Tasten Bild auf und Bild ab hebt und senkt Ihr die Kamera. Hat Eure Maus ein Rad, könnt Ihr die Höhe auch damit ändern.\nVersucht es."
+
+#, machine
+msgctxt "151963bce49a02d3"
+msgid "TC5"
+msgstr "In „Warrior Kings – Battles“ dient die linke Maustaste nur dazu, Einheiten auszuwählen und die Auswahl aufzuheben. Mit der rechten Maustaste gebt Ihr alle Befehle."
+
+#, machine
+msgctxt "b50f6f989f7a16b4"
+msgid "TE1"
+msgstr "Das ist Euer Gutshof, der Mittelpunkt Eurer Wirtschaft. Rohstoffe könnt Ihr erst verwenden, wenn sie hierher geliefert wurden. Dann kommen sie in Eure Gesamtvorräte und stehen Euch zur Verfügung. Die Gesamtvorräte seht Ihr oben rechts auf dem Bildschirm."
+
+#, machine
+msgctxt "af0ab63e10686a20"
+msgid "TE10"
+msgstr "Gut gemacht. Holz und Stein sind zwei Formen desselben Rohstoffs: Material. Stein bringt aber doppelt so viel Material wie Holz."
+
+#, machine
+msgctxt "4e9a2a32ea56fbe3"
+msgid "TE11"
+msgstr "Es gibt einen dritten Rohstoff: Gold. Ihr könnt es unter anderem abbauen. Befehlt dem Bauern, das Gold am Goldfelsen abzubauen."
+
+#, machine
+msgctxt "7c87c616fb823d9a"
+msgid "TE12"
+msgstr "Gut gemacht. Es gibt noch einen Weg, an Gold zu kommen. Wählt den Bauern neben dem Gutshof aus, und lasst ihn einen Laden bauen. Ihr findet den Laden im Baumenü des Bauern unter dem Reiter Wirtschaft."
+
+#, machine
+msgctxt "578e544beae44a76"
+msgid "TE12a"
+msgstr "Städtische Gebäude legen um sich herum automatisch Fundamente für Mauern an, die Eure Bauern ausbauen können. Diese automatischen Stadtmauern kosten nichts."
+
+#, machine
+msgctxt "a582fc478bcaeff6"
+msgid "TE12aa"
+msgstr "Läden sind städtische Gebäude. Sie müssen innerhalb Eurer Stadtmauern stehen, aber nicht über Torhäusern."
+
+#, machine
+msgctxt "65f555d50d8bc253"
+msgid "TE13"
+msgstr "Gut gemacht. Ihr seht, dass der Bauer von selbst im Laden zu arbeiten beginnt. Ein Ladenbesitzer macht aus Material aus Euren Gesamtvorräten Gold. Geht Euer Material zu sehr zur Neige, könnt Ihr den Handel mit dem Pausensymbol am Laden anhalten oder den Bauern vom Laden wegschicken."
+
+#, machine
+msgctxt "d5101b62b4180bf8"
+msgid "TE14"
+msgstr "Klickt auf den Knopf direkt über der Minikarte.\nAn diesen Balken seht Ihr, was Eure Bauern tun oder, bei untätigen Bauern, nicht tun. Ein Klick auf einen Balken wählt alle Bauern mit dieser Arbeit aus."
+
+#, machine
+msgctxt "e6ca78f3bbf96a71"
+msgid "TE15"
+msgstr "In „Warrior Kings – Battles“ verbrauchen alle Einheiten außer Bauern ständig Nahrung. Das nennt man Nahrungsverbrauch, und Ihr seht ihn an dem Balken unter Eurer Nahrung in der Menüleiste oben rechts."
+
+#, machine
+msgctxt "266934d27821803c"
+msgid "TE15a"
+msgstr "Die Nahrung wird abgezogen, wenn Feldarbeiter sie ins Dorf bringen. Der Balken für den Nahrungsverbrauch zeigt, wie viel Nahrung jeder Feldarbeiter liefert: Der braune Teil wird von jeder Lieferung für Eure übrigen Einheiten abgezogen, der grüne Teil kommt tatsächlich im Dorf an."
+
+#, machine
+msgctxt "27573c88f4572a73"
+msgid "TE16"
+msgstr "Befehlt dem Bauern, eine Kaserne zu bauen. Ihr findet sie im Baumenü des Bauern unter dem Reiter Militär. Denkt daran: Die Kaserne ist ein städtisches Gebäude und muss innerhalb der Stadtmauern stehen."
+
+#, machine
+msgctxt "9ec84671ed27f000"
+msgid "TE16a"
+msgstr "Soll der Bau schneller gehen, setzt mehr Bauarbeiter ein: Wählt einen weiteren Bauern aus, und klickt mit rechts auf das Fundament."
+
+#, machine
+msgctxt "d9bc8f92a02623c5"
+msgid "TE17"
+msgstr "Wählt die Kaserne aus, und lasst sie einen Speerkämpfer erschaffen."
+
+#, machine
+msgctxt "c89dd65fdba493f2"
+msgid "TE18"
+msgstr "Seht Euch den Balken für den Nahrungsverbrauch unter Eurer gesamten Nahrung an. Er ändert sich, denn der Speerkämpfer verbraucht einen Teil der Nahrung, die Euer Feldarbeiter ins Dorf bringt.\nDie linke Zahl am Balken steht für die Einheiten, die ernährt werden müssen. Jede Einheit hat einen eigenen Nahrungsverbrauch, und diese Zahl ist die Summe für alle Eure Einheiten (manche kosten mehr Nahrung als andere)."
+
+#, machine
+msgctxt "77afdb56e81049d8"
+msgid "TE18b"
+msgstr "Die rechte Zahl gibt an, wie viele Einheiten Ihr ernähren könnt (viermal so viele, wie Ihr Bauernhöfe habt). Ist die linke Zahl größer als die rechte, wird der Balken ganz braun, und Eure Einheiten verbrauchen Nahrung aus Euren Gesamtvorräten (die Zahl für Nahrung oben auf dem Bildschirm).\nGeht auch diese aus, beginnen Eure Einheiten zu hungern und verlieren Trefferpunkte, sterben daran aber nie."
+
+#, machine
+msgctxt "3c4537f984124dbc"
+msgid "TE19"
+msgstr "Damit der Nahrungsverbrauch wenig stört, baut viele Bauernhöfe, und erforscht die Verbesserungen im Gildenhaus. Sie erhöhen den Wert Eurer Bauernhöfe (er beginnt bei 4)."
+
+#, machine
+msgctxt "76b2bba68acea8a5"
+msgid "TE1a"
+msgstr "Wählt den Gutshof mit der linken Maustaste aus, und klickt mit der linken Maustaste auf das Bauernsymbol."
+
+#, machine
+msgctxt "8d8f60fd5fd021e6"
+msgid "TE1aa"
+msgstr "Im weiteren Verlauf des Tutorials könnt Ihr in den Missionszielen nachsehen, was Ihr tun sollt. Klickt dazu auf den Knopf für die Missionsziele. Er ist blau und blinkt, wenn Ihr neue Ziele bekommt. Ihr findet ihn in der Menüleiste oben auf dem Bildschirm."
+
+#, machine
+msgctxt "82c670392659650c"
+msgid "TE2"
+msgstr "Gut gemacht. Ihr seht, dass Ihr die Einheit beim Klick auf den Knopf bezahlt habt. Klickt Ihr mehrmals auf das Symbol, reiht Ihr mehrere Bauern ein. Ein Rechtsklick auf das Symbol nimmt Einheiten wieder aus der Warteschlange, und Ihr bekommt die bezahlten Rohstoffe zurück.\nHaltet Ihr beim Klick die Umschalttaste gedrückt, reiht Ihr Bauern in Zehnergruppen ein (so viele, wie Ihr bezahlen könnt)."
+
+#, machine
+msgctxt "de24a4eea7065e7e"
+msgid "TE20"
+msgstr "Zuletzt: Anders als in anderen Echtzeit-Strategiespielen gibt es in „Warrior Kings – Battles“ keine Völker. Bestimmte Gebäude, die Gesinnungsgebäude, öffnen und schließen Zweige Eures Technologiebaums. Wer zum Beispiel eine Kirche baut, kann keinen Maibaum mehr bauen. Mehr dazu findet Ihr auf dem beigelegten Technologiebaum."
+
+#, machine
+msgctxt "ee61ddc61574da94"
+msgid "TE3"
+msgstr "Der Bauer ist das Arbeitspferd Eurer Wirtschaft. Er kann Rohstoffe sammeln sowie Gebäude bauen und reparieren."
+
+#, machine
+msgctxt "32150dd0fffe92cc"
+msgid "TE3a"
+msgstr "Ist der Bauer ausgewählt, erscheinen oben links auf dem Bildschirm seine Baumöglichkeiten. Die drei Knöpfe über dem Baumenü heißen Militär, Gesinnung und Wirtschaft. Mit diesen Reitern wechselt Ihr zwischen Militär-, Gesinnungs- und Wirtschaftsgebäuden."
+
+#, machine
+msgctxt "e065f5e3e89f1944"
+msgid "TE3aa"
+msgstr "Die „Z“ zeigen an, dass der Bauer untätig ist."
+
+#, machine
+msgctxt "31be7d963659dea3"
+msgid "TE3b"
+msgstr "Klickt auf den Reiter Wirtschaft (das Feldsymbol), wählt das Dorfsymbol, und baut das Dorf außerhalb der Stadtmauern."
+
+#, machine
+msgctxt "e046aa8d61ff27a2"
+msgid "TE4"
+msgstr "Ihr seht, dass die Felder unter dem Bild des Dorfes rot oder grün werden, je nachdem, ob Ihr das Gebäude dort errichten könnt.\nSetzt das Dorf mit der rechten Maustaste, und der Bau beginnt. Wollt Ihr den Befehl vorher abbrechen, benutzt die linke Maustaste."
+
+#, machine
+msgctxt "6e1488e167b9c546"
+msgid "TE5"
+msgstr "Gut gemacht. Das Dorf ist der Mittelpunkt Eurer ländlichen Wirtschaft. Hier werden Rohstoffe abgeliefert, und der mitgelieferte Karren bringt sie zu Eurem Gutshof."
+
+#, machine
+msgctxt "bb712336643827a3"
+msgid "TE5a"
+msgstr "Der Karren bringt die Rohstoffe zum nächsten Gutshof oder zu Dörfern auf dem Weg dorthin. Behaltet die Rohstoffstapel in den Dörfern gut im Auge, damit sich nichts staut."
+
+#, machine
+msgctxt "c87e89c903c8ecfe"
+msgid "TE5aa"
+msgstr "Vielleicht habt Ihr bemerkt, dass Ihr das Gebäude nicht innerhalb der Stadtmauern setzen konntet. In „Warrior Kings – Battles“ gibt es zwei Arten von Gebäuden: ländliche und städtische. Städtische Gebäude müssen innerhalb der Stadtmauern stehen, ländliche außerhalb."
+
+#, machine
+msgctxt "b1e4f1a20b2bdf0a"
+msgid "TE6"
+msgstr "Wählt nun den Bauern aus – Ihr seht, dass Ihr jetzt einen Bauernhof bauen könnt. Baut mit der rechten Maustaste einen Bauernhof in der Nähe des Dorfes."
+
+#, machine
+msgctxt "d8b20a5b572933b7"
+msgid "TE7"
+msgstr "Gut gemacht. Ihr seht, dass der Bauer, der den Bauernhof gebaut hat, danach von selbst dort arbeitet. Bauernhöfe liefern Nahrung. Sie kommt ins nächste Dorf und dann mit dem Karren zum Gutshof."
+
+#, machine
+msgctxt "8bc72c5e857d10f5"
+msgid "TE8"
+msgstr "Wählt diesen Bauern aus, und bewegt den Mauszeiger über einen Baum. Wird er zum Holzfällerzeiger, klickt mit der rechten Maustaste. Bleibt der Bauer ausgewählt, seht Ihr den blauen Ring um seine Füße wachsen, während er Rohstoffe sammelt."
+
+#, machine
+msgctxt "1ffc36a67d92e343"
+msgid "TE8a"
+msgstr "Gut gemacht. Ihr habt diesem Bauern gerade befohlen, Holz zu fällen. Holzfäller bringen ihr Holz ins nächste Dorf."
+
+#, machine
+msgctxt "8b85d7f21579db21"
+msgid "TE9"
+msgstr "Wählt nun den untätigen Bauern aus, und lasst ihn den Felsen neben sich abbauen."
+
+#, machine
+msgctxt "5ab9477ef716d93f"
+msgid "TEST_MISSION_OBJECTIVES_TITLE_1"
+msgstr "Testtitel der Missionsziele"
+
+#, machine
+msgctxt "0f1edcf11051f029"
+msgid "TEST_MISSION_OBJECTIVE_1"
+msgstr "Missionsziel 1"
+
+#, machine
+msgctxt "d4d99182dfccec79"
+msgid "TEST_MISSION_OBJECTIVE_2"
+msgstr "Missionsziel 2. Aber hier steht mehr, um den Zeilenumbruch zu testen. Bla bla bla"
+
+#, machine
+msgctxt "aa358fe98bd27a45"
+msgid "TEST_MISSION_OBJECTIVE_3"
+msgstr "Missionsziel 3. Aber hier steht mehr, um den Zeilenumbruch zu testen.\nWie wäre es mit einer Pointe!?"
+
+#, machine
+msgctxt "93a03a0c3435b7e6"
+msgid "THARINGIA_MISSION_BRIEF"
+msgstr "Die offenen Ebenen rund um Euren Stützpunkt eignen sich schlecht zur Verteidigung. Die großen Hügel in der Mitte des Landes könnten aber ein nützlicher Platz für einen vorgeschobenen Stützpunkt sein."
+
+#, machine
+msgctxt "ba21de2d2aecc552"
+msgid "THARINGIA_VICTORY"
+msgstr "Tharingia schwört Euch die Treue! In seinen riesigen Wäldern findet Ihr mehrere Druiden der alten Priesterschaft, die Euch geheimes heidnisches Wissen lehren, und dazu viel Holz. Euer Material zu Beginn steigt um +50, und Ihr erhaltet Zugang zur nächsten Stufe des heidnischen Technologiebaums."
+
+#, machine
+msgctxt "5b7ae6c31037c335"
+msgid "THISPATHISNOTAVAILABLEINDEMO"
+msgstr "Dieser Pfad ist in der Demoversion nicht verfügbar"
+
+#, machine
 msgctxt "1b85d463917bf7f5"
 msgid "THREE_PLAYERS_PLATEAU"
 msgstr "Hochebene (3)"
@@ -9478,6 +11518,11 @@ msgstr "Drei Königreiche (3)"
 msgctxt "533cc5ec0e0660bb"
 msgid "THREE_PLAYERS_YSUMA_ISLAND"
 msgstr "Insel Ysuma (3)"
+
+#, machine
+msgctxt "a83056fee6f37ab7"
+msgid "TITLE_CANNOT_INIT"
+msgstr "Warrior Kings – Battles kann nicht starten"
 
 #, machine
 msgctxt "c5f9e3874bdccd9c"
@@ -10690,6 +12735,401 @@ msgid "TOOLTIP_ZOMBIE"
 msgstr "Zombie"
 
 #, machine
+msgctxt "11b09c2fea38d181"
+msgid "TRIBE_OF_JARID"
+msgstr "Der Stamm der Jarid"
+
+#, machine
+msgctxt "43cd81a5c6dc7c9d"
+msgid "TS1"
+msgstr "Wählt diese Einheiten mit einfachen und doppelten Linksklicks aus."
+
+#, machine
+msgctxt "cbcfbd92f8140981"
+msgid "TS1a"
+msgstr "Habt Ihr bemerkt, dass der einfache Klick nur einen Bauern ausgewählt hat? Ein Doppelklick auf einen Bauern wählt ihn und alle Bauern in der Nähe aus."
+
+#, machine
+msgctxt "2909c84166a9b7b4"
+msgid "TS1b"
+msgstr "Wählt diese Militäreinheiten aus."
+
+#, machine
+msgctxt "ab5e289129b5537e"
+msgid "TS2"
+msgstr "Habt Ihr bemerkt, dass es bei Militäreinheiten umgekehrt ist? Ein einfacher Klick wählt die Einheit und alle desselben Typs in der Nähe aus. Ein Doppelklick wählt nur diese eine Einheit aus.\nIhr könnt Einheiten auch auswählen, indem Ihr einen Rahmen um sie zieht."
+
+#, machine
+msgctxt "1be8e481a4af4985"
+msgid "TUTORIAL"
+msgstr "Aufgaben des Tutorials"
+
+#, machine
+msgctxt "fea2031921747d8d"
+msgid "TUTORIAL_ECONOMIC_1"
+msgstr "\\cDieses Gebäude ist Euer GUTSHOF. \nEr ist der Mittelpunkt Eurer Stadt und Eurer Wirtschaft. \nKarren aus allen Euren Dörfern im Umland \nbringen ihre Rohstoffe hierher in Eure Vorräte."
+
+#, machine
+msgctxt "258caf1112c4138d"
+msgid "TUTORIAL_ECONOMIC_10"
+msgstr "\\c... oder in LÄDEN verdienen. \nEin Bauer im Laden nimmt Holz \naus Euren Vorräten \nund erwirbt dafür Gold."
+
+#, machine
+msgctxt "96f9486df2b59a30"
+msgid "TUTORIAL_ECONOMIC_11"
+msgstr "\\cDörfer sind der Mittelpunkt \nEurer ländlichen Wirtschaft. \nHier könnt Ihr neue Bauern anwerben, \ndie Euer Königreich voranbringen."
+
+#, machine
+msgctxt "14a125c945494c6d"
+msgid "TUTORIAL_ECONOMIC_12"
+msgstr "\\cAlle Rohstoffe, die Eure Bauern \nsammeln, werden ins nächste \nDorf gebracht."
+
+#, machine
+msgctxt "9303ad96453d7bf6"
+msgid "TUTORIAL_ECONOMIC_13"
+msgstr "\\cDort holt sie der Karren ab \nund bringt sie zu Eurem Palast, \nwo sie in Eure Vorräte kommen."
+
+#, machine
+msgctxt "fa7740cdd18a4f0b"
+msgid "TUTORIAL_ECONOMIC_14"
+msgstr "\\cKarren bringen Eure Rohstoffe \nzum Palast \noder zum nächsten Dorf auf dem Weg."
+
+#, machine
+msgctxt "44793df8b952bfdd"
+msgid "TUTORIAL_ECONOMIC_15"
+msgstr "\\cIhr müsst gut auf sie achten, \ndenn sie sind ein unentbehrliches Glied \nin Eurer Wirtschaftskette."
+
+#, machine
+msgctxt "bf9060579bf931c8"
+msgid "TUTORIAL_ECONOMIC_16"
+msgstr "\\cEin Karren fasst nur eine begrenzte Menge. \nSammelt sich in Eurem Dorf zu viel an, \nmüsst Ihr weitere Karren einsetzen."
+
+#, machine
+msgctxt "568afb20d3fc6d9e"
+msgid "TUTORIAL_ECONOMIC_17"
+msgstr "\\cEure Karren sind auch ein wichtiges \nZiel für Eure Gegner. \nSie können überfallen und gestohlen werden. \nDann hat Euer Feind einen wertvollen Karren \nund dazu alle Rohstoffe, \ndie darin waren."
+
+#, machine
+msgctxt "b0267518d8c982de"
+msgid "TUTORIAL_ECONOMIC_18"
+msgstr "\\cMit jedem neuen Dorf erhaltet Ihr\nautomatisch einen Karren.\nWeitere Karren müssen im Dorf\noder im Gutshof erschaffen werden."
+
+#, machine
+msgctxt "5bf346ce9762cf4b"
+msgid "TUTORIAL_ECONOMIC_2"
+msgstr "\\cMit Eurem Fortschritt wird der Gutshof \nausgebaut und spiegelt Euer Wachstum: \nerst Bergfried, dann Burg und schließlich Palast."
+
+#, machine
+msgctxt "7e8bce1444731853"
+msgid "TUTORIAL_ECONOMIC_20"
+msgstr "\\cDer Bauernhof ist eines der wichtigsten \nGebäude in Eurem Königreich. \nLasst Ihr Bauern hier arbeiten, \nsammeln sie NAHRUNG."
+
+#, machine
+msgctxt "c8005f68f10acedb"
+msgid "TUTORIAL_ECONOMIC_21"
+msgstr "\\cNAHRUNG braucht Ihr aus zwei Gründen ..."
+
+#, machine
+msgctxt "0760edcecbb992cd"
+msgid "TUTORIAL_ECONOMIC_22"
+msgstr "\\cErstens ist sie nötig, um fast alle \nanderen Einheiten anzuwerben."
+
+#, machine
+msgctxt "4607c7834708f915"
+msgid "TUTORIAL_ECONOMIC_23"
+msgstr "\\cZweitens brauchen alle Eure Militäreinheiten \nständig Nahrung, um bei \nKräften zu bleiben."
+
+#, machine
+msgctxt "4e2a586bf62169be"
+msgid "TUTORIAL_ECONOMIC_24"
+msgstr "\\cDas nennt man NAHRUNGSVERBRAUCH."
+
+#, machine
+msgctxt "9ec7aea08910837d"
+msgid "TUTORIAL_ECONOMIC_25"
+msgstr "\\cKurz gesagt: Ein Teil der Nahrung, die \nder Bauer ins Dorf bringt, \nwird automatisch abgezogen, \num Eure Armee zu versorgen."
+
+#, machine
+msgctxt "42c6f0ed6b628e1e"
+msgid "TUTORIAL_ECONOMIC_26"
+msgstr "\\cJe größer Eure Armee wird, \ndesto mehr NAHRUNG braucht sie. \nIrgendwann kommt keine Nahrung mehr \nin Eure Vorräte, weil alles \nfür den Nahrungsverbrauch abgezogen wird."
+
+#, machine
+msgctxt "2790325e4f2083b1"
+msgid "TUTORIAL_ECONOMIC_27"
+msgstr "\\cDer Balken unter Eurer NAHRUNG \nzeigt den Nahrungsverbrauch: \nden Anteil der NAHRUNG, \nder Euren Feldarbeitern \nabgezogen wird, wenn sie \nsie ins Dorf bringen."
+
+#, machine
+msgctxt "d1326da29f7636e2"
+msgid "TUTORIAL_ECONOMIC_28"
+msgstr "\\cIst sie ganz ROT, kommt keine NAHRUNG mehr in Eure Vorräte."
+
+#, machine
+msgctxt "32cbba10d125588a"
+msgid "TUTORIAL_ECONOMIC_29"
+msgstr "\\cIm GILDENHAUS könnt Ihr den \nNAHRUNGSVERBRAUCH verbessern. \nDann braucht Ihr weniger Bauernhöfe, \num Eure Armee zu versorgen."
+
+#, machine
+msgctxt "51348eccfdd86ceb"
+msgid "TUTORIAL_ECONOMIC_3"
+msgstr "\\cSchützt Euren Gutshof \nstets nach Kräften. \nGeht er verloren, fällt Euer Königreich, \nund Eure Herrschaft ist zu Ende."
+
+#, machine
+msgctxt "fd5d72f0c94959c0"
+msgid "TUTORIAL_ECONOMIC_30"
+msgstr "\\cLäden sind Eure wichtigste GOLDQUELLE. \nSie können nur in einer STADT gebaut werden, \nund ein Bauer muss darin arbeiten."
+
+#, machine
+msgctxt "ef32aea08b80a76a"
+msgid "TUTORIAL_ECONOMIC_31"
+msgstr "\\cDie Bauern nehmen automatisch \nHOLZ aus Euren Vorräten \nund verkaufen es gegen GOLD."
+
+#, machine
+msgctxt "7d6a9c5057986ee4"
+msgid "TUTORIAL_ECONOMIC_32"
+msgstr "\\cSoll kein HOLZ mehr aus \nEuren Vorräten abfließen, \nwählt Eure Läden aus \nund haltet den Handel AN."
+
+#, machine
+msgctxt "06e1b2cbc98da4a9"
+msgid "TUTORIAL_ECONOMIC_33"
+msgstr "\\cHabt Ihr eine WINDMÜHLE gebaut, \nbringen die Bauern ihre \ngesammelte NAHRUNG dorthin, \nwo sie verfeinert und verbessert wird."
+
+#, machine
+msgctxt "a2768f4aefc6857d"
+msgid "TUTORIAL_ECONOMIC_34"
+msgstr "\\cDann bringt der Bauer \ndie verfeinerte Nahrung ins Dorf, \nund ihr Gesamtwert steigt beträchtlich."
+
+#, machine
+msgctxt "c74db96cbfafea3c"
+msgid "TUTORIAL_ECONOMIC_35"
+msgstr "\\cDas SÄGEWERK funktioniert \nähnlich wie die Windmühle. \nBauern, die HOLZ sammeln, liefern es hier ab, \nund das HOLZ wird gesägt."
+
+#, machine
+msgctxt "b922a5345bcde623"
+msgid "TUTORIAL_ECONOMIC_36"
+msgstr "\\cDann bringt der Bauer das \nweit wertvollere Bauholz ins Dorf."
+
+#, machine
+msgctxt "56e6a93658b7e297"
+msgid "TUTORIAL_ECONOMIC_37"
+msgstr "\\cDie BANK steigert die Leistung Eurer \nBauern in den Läden, so wie Windmühle \nund Sägewerk den Wert Eurer \nanderen Rohstoffe steigern."
+
+#, machine
+msgctxt "339f6edcf6465fd0"
+msgid "TUTORIAL_ECONOMIC_38"
+msgstr "\\cDer HÄNDLER ist ein besonderer Bürger, \nder das GOLD in Euren Vorräten \nkräftig vermehren kann."
+
+#, machine
+msgctxt "b07899134508d514"
+msgid "TUTORIAL_ECONOMIC_39"
+msgstr "\\cEr kann wie ein Bauer \nin einem LADEN arbeiten, \nbeschafft GOLD aber \nviel wirksamer."
+
+#, machine
+msgctxt "545b439cd5fa74ce"
+msgid "TUTORIAL_ECONOMIC_4"
+msgstr "\\cDas sind Bauern. \nSie sind das Rückgrat Eurer Wirtschaft \nund Eures Königreichs."
+
+#, machine
+msgctxt "4ffe7a712182d622"
+msgid "TUTORIAL_ECONOMIC_40"
+msgstr "\\cDer HÄNDLER kann GOLD auch \nin HANDELSPOSTEN holen, \nsogar in denen feindlicher Spieler."
+
+#, machine
+msgctxt "a8d44c4a8113de93"
+msgid "TUTORIAL_ECONOMIC_41"
+msgstr "\\cJe weiter der Handelsposten von \nEurem GUTSHOF entfernt ist, desto mehr GOLD \nkann der Händler holen. \nAußerdem kostet dieser Weg \nkein HOLZ."
+
+#, machine
+msgctxt "61091a65a8c4074b"
+msgid "TUTORIAL_ECONOMIC_42"
+msgstr "\\cEs gibt weitere Gebäude, die beeinflussen, \nwie viel Eure Bauern leisten, \ndoch wer sie nutzt, beginnt damit, \nden Glauben seines Königreichs zu wandeln."
+
+#, machine
+msgctxt "f5315b4cf9c3c108"
+msgid "TUTORIAL_ECONOMIC_43"
+msgstr "\\cWenn die Zeit kommt, \nmüsst IHR entscheiden, welchen Pfad Ihr geht."
+
+#, machine
+msgctxt "2299628398182ed0"
+msgid "TUTORIAL_ECONOMIC_44"
+msgstr "\\cNun kennt Ihr auch die \nschwierigeren Seiten der Wirtschaft ...\nMöchtet Ihr die Lektion wiederholen, \nzum Militär-Tutorial übergehen oder \nzum Hauptmenü zurückkehren?"
+
+#, machine
+msgctxt "79a3b5e0719b4a46"
+msgid "TUTORIAL_ECONOMIC_5"
+msgstr "\\cSie sind es, die \nEure Rohstoffe sammeln, \nEure Gebäude errichten \nund Euer Königreich erhalten."
+
+#, machine
+msgctxt "570140652152ba91"
+msgid "TUTORIAL_ECONOMIC_6"
+msgstr "\\cBauern können NAHRUNG sammeln. \nDazu müssen sie einen BAUERNHOF bauen \noder auf einem freien Bauernhof arbeiten."
+
+#, machine
+msgctxt "6154d6cfa836ca1b"
+msgid "TUTORIAL_ECONOMIC_7"
+msgstr "\\cDiese Bauern sammeln MATERIAL. \nSie sollen einen BAUM fällen \nund machen damit weiter. \nIst ein Baum verbraucht, \nsuchen sie sich den nächsten."
+
+#, machine
+msgctxt "3d555680bd7ede15"
+msgid "TUTORIAL_ECONOMIC_8"
+msgstr "\\cDiese Bauern sammeln \nMaterial aus einer anderen Quelle. \nFELSEN liefern denselben Rohstoff \nwie Bäume, nur mehr davon."
+
+#, machine
+msgctxt "43b44c2c69ab630f"
+msgid "TUTORIAL_ECONOMIC_9"
+msgstr "\\cGOLD ist ein besonderer Rohstoff. \nMan kann es aus Felsen abbauen ..."
+
+#, machine
+msgctxt "5114f8090c09a2ee"
+msgid "TUTORIAL_MILITARY_50"
+msgstr "\\cBeherrscht Ihr den Kampf mit verbundenen Waffen, \nkönnt Ihr Euch einigen der anderen, \nschwierigeren Techniken zuwenden, \ndie die großen Generäle aller Zeiten \nmühsam erlernt und gemeistert haben."
+
+#, machine
+msgctxt "dedd9ada2f94ebe7"
+msgid "TUTORIAL_MILITARY_51"
+msgstr "\\cDie wichtigste davon ist \nder Einsatz von FORMATIONEN."
+
+#, machine
+msgctxt "e8b2d613b1a22014"
+msgid "TUTORIAL_MILITARY_52"
+msgstr "\\cIn der Schlacht ist der größte Feind \nEurer Armee die ANGST. \nEin Mann, der allein vor einem mächtigen Gegner steht, \nkann schwach werden \nund dem Drang zur Flucht nachgeben."
+
+#, machine
+msgctxt "28971bdb0c7bbd00"
+msgid "TUTORIAL_MILITARY_53"
+msgstr "\\cSteht derselbe Mann \nSchulter an Schulter mit seinen Gefährten, \nstärken Stolz und der Wille, seinen Mut zu beweisen, \nseine Entschlossenheit. \nEr wird Teil einer einzigen mächtigen Einheit."
+
+#, machine
+msgctxt "4e9b1df224db811c"
+msgid "TUTORIAL_MILITARY_54"
+msgstr "\\cIhr könnt Euren Männern befehlen, \neine von VIER Formationen einzunehmen."
+
+#, machine
+msgctxt "fef44e523a253a33"
+msgid "TUTORIAL_MILITARY_55"
+msgstr "\\cLINIE \nDie einfachste Formation. \nNützlich im Angriff, aber auch als \nSchild für schlechter gepanzerte Einheiten. \nDie LINIE bewegt sich langsamer als die anderen \nFormationen und ist von hinten verwundbar."
+
+#, machine
+msgctxt "48049eb7c0021db4"
+msgid "TUTORIAL_MILITARY_56"
+msgstr "\\cKEIL \nEine sehr wirksame Angriffsformation. \nVerheerend im Angriff, \naber schlechter geschützt als andere Formationen."
+
+#, machine
+msgctxt "e9695f26a6663d20"
+msgid "TUTORIAL_MILITARY_57"
+msgstr "\\cKREIS \nEine reine Verteidigungsformation. \nDer KREIS kann sich nicht bewegen, \nverbessert aber die Verteidigung \nseiner Einheiten gewaltig."
+
+#, machine
+msgctxt "3f8d28f2be95a2b6"
+msgid "TUTORIAL_MILITARY_58"
+msgstr "\\cKOLONNE \nVor allem eine Formation für schnelles Vorankommen. \nAlle Einheiten in der Kolonne \nbewegen sich schneller, \ndoch im Kampf ist sie \ndie schwächste Formation."
+
+#, machine
+msgctxt "530f8774688e7daa"
+msgid "TUTORIAL_MILITARY_59"
+msgstr "\\cWählt Formationen immer so, dass sie \nzu den Eigenschaften der Einheiten passen."
+
+#, machine
+msgctxt "4e2bab28f5687ac8"
+msgid "TUTORIAL_MILITARY_60"
+msgstr "\\cDer Vorteil der schweren Kavallerie ist ihr Tempo. \nHaltet sie daher möglichst im KEIL, \num ihn voll auszunutzen."
+
+#, machine
+msgctxt "d75ab0b2d39a68d5"
+msgid "TUTORIAL_MILITARY_61"
+msgstr "\\cSchwere Infanterie in einer LINIE bildet \neine Barriere, die Kavallerie nicht durchbricht. \nSchützt damit Eure schlechter gepanzerten Soldaten."
+
+#, machine
+msgctxt "4077fde4b911fe89"
+msgid "TUTORIAL_MILITARY_62"
+msgstr "\\cDie letzte Lektion, die, wenn man sie gut lernt, \ndie großen Generäle von den \nschwachen unterscheidet, ist diese:"
+
+#, machine
+msgctxt "7717073468856716"
+msgid "TUTORIAL_MILITARY_63"
+msgstr "\\cMacht das Schlachtfeld zu Eurem Verbündeten."
+
+#, machine
+msgctxt "927f404c9b89f8e5"
+msgid "TUTORIAL_MILITARY_64"
+msgstr "\\cWenn Ihr den richtigen Boden für \nden Kampf wählt, könnt Ihr selbst eine \nscheinbar erdrückende Übermacht bezwingen."
+
+#, machine
+msgctxt "d8db1c41df9b3e60"
+msgid "TUTORIAL_MILITARY_65"
+msgstr "\\cSoldaten, die höher stehen als ihre \nGegner, sind immer im Vorteil. \nDas gilt besonders für Schützen. \nBogenschützen schießen bergab weiter \nund richten mehr Schaden an."
+
+#, machine
+msgctxt "4fdfb283b4d22bf7"
+msgid "TUTORIAL_MILITARY_66"
+msgstr "\\cSucht zur Verteidigung immer \nhoch gelegenes Gelände. \nEbenso darf ein Angriff bergauf \nnur das allerletzte Mittel sein."
+
+#, machine
+msgctxt "41887cd42f7fa904"
+msgid "TUTORIAL_MILITARY_67"
+msgstr "\\cNutzt den Boden selbst. \nWie schnell sich Soldaten bewegen, \nhängt sowohl von der Steigung ab \nals auch von der Art des Geländes."
+
+#, machine
+msgctxt "35742f0a8e0ebd8b"
+msgid "TUTORIAL_MILITARY_68"
+msgstr "\\cDie Kavallerie verliert ihren Vorteil, \ndas Tempo, wenn sie sich über \nungeeigneten Boden bewegen muss."
+
+#, machine
+msgctxt "afdbcecfa74b74fc"
+msgid "TUTORIAL_MILITARY_69"
+msgstr "\\cUnd zuletzt: Kennt Euren Feind."
+
+#, machine
+msgctxt "2b09d6b326c4c1c1"
+msgid "TUTORIAL_MILITARY_70"
+msgstr "\\cJe mehr Ihr über einen Gegner wisst, \ndesto eher trefft Ihr die Entscheidung, \ndie die Schlacht wendet."
+
+#, machine
+msgctxt "f1fca882facb3e83"
+msgid "TUTORIAL_MILITARY_71"
+msgstr "\\cNutzt Späher, Spione oder jedes andere \nMittel, das Euch zur Verfügung steht, um \nso viel wie möglich über den Feind zu erfahren."
+
+#, machine
+msgctxt "b40a7191177ab470"
+msgid "TUTORIAL_MILITARY_72"
+msgstr "\\cWissen ist die mächtigste Waffe von allen."
+
+#, machine
+msgctxt "18caaee0f5860690"
+msgid "TUTORIAL_MILITARY_73"
+msgstr "\\cDamit enden die Lektionen. \nNun ist es an der Zeit, die Theorie in die Praxis umzusetzen, \nund vielleicht wird eines Tages Euer Beispiel \nkünftigen Warrior Kings gelehrt."
+
+#, machine
+msgctxt "0421b083976c5746"
+msgid "TUTORIAL_MILITARY_SUPPLY_1"
+msgstr "\\cDenkt daran, dass alle Schützen nur \neinen Vorrat an Munition haben."
+
+#, machine
+msgctxt "8e7eaa32a823e445"
+msgid "TUTORIAL_MILITARY_SUPPLY_2"
+msgstr "\\cIst ihre Munition verbraucht, \nschießen sie viel langsamer."
+
+#, machine
+msgctxt "49ede64d520dbbae"
+msgid "TUTORIAL_MILITARY_SUPPLY_3"
+msgstr "\\cEin Vorratswagen wie der, den Ihr hier seht, \nfüllt die Munition aller Schützen \nin der Nähe automatisch auf."
+
+#, machine
+msgctxt "52303886dd367c14"
+msgid "TUTORIAL_MILITARY_SUPPLY_4"
+msgstr "\\cAuch sie können den Ausgang \neiner Schlacht entscheidend beeinflussen."
+
+#, machine
+msgctxt "a02400e1ab8f525d"
+msgid "TUTORIAL_MILITARY_SUPPLY_5"
+msgstr "\\cSchützt Eure Vorratswagen gut, \nund setzt alles daran, die \ndes Feindes zu zerstören."
+
+#, machine
+msgctxt "3ad3fcbcc93fbc40"
+msgid "TUTORIAL_SYNOPSIS"
+msgstr "Übt Euch im Umgang mit Schwert und Zepter, denn ein wahrer König muss den Krieg ebenso meistern wie den Frieden."
+
+#, machine
 msgctxt "3937d6046eccdadd"
 msgid "TWO_PLAYERS_BATTLEGROUND"
 msgstr "Schlachtfeld (2)"
@@ -10975,6 +13415,16 @@ msgid "Upgrade_to_Holy_Fortress"
 msgstr "Zur Heiligen Festung ausbauen\nMaterial - %d\nGold - %d"
 
 #, machine
+msgctxt "5576b0fb4d235467"
+msgid "VALAKIA_MISSION_BRIEF"
+msgstr "Die flachen, offenen Schlachtfelder von Valakia bieten wenig Schutz für die Verteidigung. Ihr müsst schnell und angriffslustig sein, um Eure Gegner zu unterwerfen, bevor sie Euch überwältigen."
+
+#, machine
+msgctxt "caaa830d64a7bc3b"
+msgid "VALAKIA_VICTORY"
+msgstr "Ihr habt gesiegt, und der Rat der Kriegsherren erklärt Euch zum Obersten Kriegsherrn von Valakia. Die Hexenpriester von Valakia lehren Euch seltsame heidnische Magie, und die Adligen schenken Euch ein einträgliches Handelsrecht auf valakische Eiche. Euer Material zu Beginn steigt um +50, und Ihr erhaltet Zugang zur nächsten Stufe des heidnischen Technologiebaums."
+
+#, machine
 msgctxt "29bbff1b0c961572"
 msgid "VALHALLA_ARMIES_DESTROYED_TEXT"
 msgstr "\\cEure Armee ist vernichtet! Ihr seid besiegt!"
@@ -10983,6 +13433,16 @@ msgstr "\\cEure Armee ist vernichtet! Ihr seid besiegt!"
 msgctxt "0b3b1a7ea507a934"
 msgid "VALHALLA_ARMIES_WIN"
 msgstr "\\cIhr habt die Truppen Eures Gegners in alle Winde zerstreut. Ihr habt gesiegt!"
+
+#, machine
+msgctxt "929d55a5b8278b3c"
+msgid "VICTUALLERS_AND_ARMSMEN"
+msgstr "Die Gilde der Proviantmeister und Waffenknechte"
+
+#, machine
+msgctxt "3ad0f0239c6abf8a"
+msgid "VOODOO_QUEEN"
+msgstr "JuJu, die Voodoo-Königin"
 
 #, machine
 msgctxt "8a817634d8fb9bd2"
@@ -11008,6 +13468,21 @@ msgstr "Dorf, immer erlaubt"
 msgctxt "f3ad07eeb3b35c91"
 msgid "Vision"
 msgstr "Visionen\nAktuelles Mana: %d Kosten: %d\nWählt eine feindliche Einheit, dann seht Ihr für kurze Zeit alle feindlichen Einheiten."
+
+#, machine
+msgctxt "e51ce8fa2ca3babf"
+msgid "WARBAND_OF_THE_ORB_OF_NIGHT"
+msgstr "Der Kriegstrupp der Kugel der Nacht"
+
+#, machine
+msgctxt "3354aaf4a642040a"
+msgid "WARRIORS_OF_THE_NORTHLANDS"
+msgstr "Die Krieger der Nordlande"
+
+#, machine
+msgctxt "39fc2cb972ae4c6a"
+msgid "WHITE_COMPANY"
+msgstr "Die Weiße Kompanie"
 
 #, machine
 msgctxt "d32cc8dc8c01a5f9"
@@ -11103,6 +13578,16 @@ msgstr "Wird gerade erforscht: Nekromantie"
 msgctxt "b9aa6d9b1109d809"
 msgid "Zombie_requires_Necromancy"
 msgstr "Zombie, benötigt: Nekromantie (Arkanum)"
+
+#, machine
+msgctxt "44edccd8839f18bf"
+msgid "command_requires_BLUEPRINT_TOOLTIP"
+msgstr "- Befehl benötigt BLUEPRINT_TOOLTIP -"
+
+#, machine
+msgctxt "5455259a5d86cbab"
+msgid "condition_requires_HINT"
+msgstr "- Bedingung benötigt HINT -"
 
 #, machine
 msgctxt "30a5143eee4bbc5a"
