@@ -16,6 +16,7 @@
 #include "../util/LoadingProgress.h"
 #include "renderer_diligent.h"
 #include "DiligentClouds.h"
+#include "GpuProfiler.h"
 #include "bitmap.h"
 #include "RenderSettings.h"
 #include "../terrain.h"
@@ -3457,6 +3458,7 @@ void DiligentSkyRenderer::draw()
 	const bool clouds = _impl->cloudsOn;
 	const Uint32 cloudDivisor = _impl->cloudDivisor;
 	if (clouds) {
+		PROFILE_SCOPE("Clouds");
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
 		if (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h) {
@@ -3508,6 +3510,7 @@ void DiligentSkyRenderer::draw()
 		_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 			SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 	}
+	PROFILE_SCOPE("Sky");
 	ctx->SetPipelineState(_impl->pipeline);
 	ctx->CommitShaderResources(_impl->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
