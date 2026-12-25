@@ -708,18 +708,22 @@ void CheckModProblems(std::vector<ModInfo>& mods)
 	};
 	for (ModInfo& mod : mods) {
 		mod.problem.clear();
+		mod.problems.clear();
 		if (!mod.enabled)
 			continue;
-		auto add = [&](const std::string& text) { mod.problem += (mod.problem.empty() ? "" : "; ") + text; };
+		auto add = [&](const char* kind, const std::string& about, const std::string& text) {
+			mod.problem += (mod.problem.empty() ? "" : "; ") + text;
+			mod.problems.emplace_back(kind, about);
+		};
 		for (const std::string& req : mod.dependencies) {
 			auto it = find(req);
 			if (it == mods.end())
-				add("needs \"" + req + "\", which isn't installed");
+				add("missing", req, "needs \"" + req + "\", which isn't installed");
 			else if (!it->enabled)
-				add("needs \"" + it->name + "\", which is disabled");
+				add("disabled", it->name, "needs \"" + it->name + "\", which is disabled");
 		}
 		if (mod.apiVersion > MOD_API_VERSION)
-			add("made for a newer wkbai (mod format " + std::to_string(mod.apiVersion) + ", this one has " + std::to_string(MOD_API_VERSION) + ")");
+			add("newer", std::to_string(mod.apiVersion), "made for a newer wkbai (mod format " + std::to_string(mod.apiVersion) + ", this one has " + std::to_string(MOD_API_VERSION) + ")");
 		if (!mod.problem.empty())
 			printf("WARNING: Mod %s: %s\n", mod.name.c_str(), mod.problem.c_str());
 	}

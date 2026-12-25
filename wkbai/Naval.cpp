@@ -2286,7 +2286,7 @@ namespace Naval {
 			return none;
 		PeasantLand& c = s_peasantLand[player->id];
 		const uint64_t game = Srv()->gameSet->serial;
-		if (c.game != game || Now() < c.at || Now() - c.at >= 1.0f) {
+		if (c.game != game || !(Now() >= c.at && Now() - c.at < 1.0f)) { // (a damaged save's time, no number, too)
 			c.game = game;
 			c.at = Now();
 			c.regions.clear();

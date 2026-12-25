@@ -2512,6 +2512,15 @@ void Test_Lifeline()
 		server.aiFreePeasants = true;
 		server.applyAiSettingsText(text, false);
 		check("the option is saved", !server.aiFreePeasants);
+		// a save from before the option: loaded into a new Server, whose value (on) stays
+		server.aiFreePeasants = true;
+		const std::string line = "aiFreePeasants=0\n";
+		const size_t at = text.find(line);
+		check("the option is in the settings text", at != std::string::npos);
+		if (at != std::string::npos)
+			server.applyAiSettingsText(std::string(text).erase(at, line.size()), false);
+		check("a save without the option has it on", server.aiFreePeasants);
+		server.aiFreePeasants = false;
 	}
 	auto peasants = [&] {
 		std::vector<ServerGameObject*> found, todo{ player };
@@ -16150,6 +16159,7 @@ void Test_TreeMemory()
 }
 
 #include "Language.h"
+#include "Localization.h"
 #include <sol/sol.hpp>
 void Test_TextLineBreaks()
 {
@@ -16179,8 +16189,9 @@ void Test_TextLineBreaks()
 	std::ifstream in("redata\\FrontEndUI.lua", std::ios::binary);
 	std::string ui((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 	ui.erase(std::remove(ui.begin(), ui.end(), '\r'), ui.end());
-	const size_t from = ui.find("local function wrapText(");
-	const size_t to = from == std::string::npos ? from : ui.find("\nend\n", from);
+	const size_t from = ui.find("function FE_BreakWord("); // (which wrapText calls; just before it)
+	const size_t wrapAt = from == std::string::npos ? from : ui.find("local function wrapText(", from);
+	const size_t to = wrapAt == std::string::npos ? wrapAt : ui.find("\nend\n", wrapAt);
 	check("wrapText found", to != std::string::npos);
 	if (to != std::string::npos) {
 		sol::state lua;
@@ -16203,8 +16214,80 @@ void Test_TextLineBreaks()
 		bool ok = narrow.size() == 3 && narrow[0] == "You have no opponents selected." && narrow[1].rfind("Are you", 0) == 0;
 		for (const auto& l : narrow) ok &= l.size() * 10 <= 320 && l.find('\\') == std::string::npos;
 		check("wrapped", ok);
+		// Chinese without spaces: between any two characters, but no line starts with a full stop
+		const auto chinese = shown("\xE6\x88\x98\xE5\x9F\x8E\xE6\x88\x98\xE5\x9F\x8E\xE3\x80\x82", 95.0f);
+		check("chinese", chinese == std::vector<std::string>{ "\xE6\x88\x98\xE5\x9F\x8E\xE6\x88\x98", "\xE5\x9F\x8E\xE3\x80\x82" });
 	}
 	printf("BREAKS all %d\n", all ? 1 : 0);
+}
+
+// The languages (Localization.h): the PO parser, places, plurals, fallbacks, the check language and
+// the files in redata/lang. "LOC <check> <0|1>" and "LOC all <0|1>"
+void Test_Localization()
+{
+	bool all = true;
+	auto check = [&](const char* what, bool ok) { printf("LOC %s %d%s\n", what, ok ? 1 : 0, ok ? "" : " FAILED"); all &= ok; };
+
+	const auto po = Loc::ParsePo("msgid \"\"\nmsgstr \"Language: de\\n\"\n\n# note\n#, machine\nmsgctxt \"a.b\"\nmsgid \"One \"\n\"two\"\nmsgstr \"Eins\\nzwei \\\"x\\\"\"\n\n"
+		"#, fuzzy\nmsgctxt \"c\"\nmsgid \"{n} tree\"\nmsgid_plural \"{n} trees\"\nmsgstr[0] \"{n} Baum\"\nmsgstr[1] \"{n} B\xC3\xA4ume\"\n");
+	const Loc::PoEntry* first = nullptr;
+	const Loc::PoEntry* second = nullptr;
+	for (const Loc::PoEntry& e : po) {
+		if (e.context == "a.b") first = &e;
+		if (e.context == "c") second = &e;
+	}
+	check("parse", first && first->id == "One two" && first->text.size() == 1 && first->text[0] == "Eins\nzwei \"x\"" && first->machine && !first->fuzzy);
+	check("parse plural", second && second->idPlural == "{n} trees" && second->text.size() == 2 && second->fuzzy);
+
+	check("fill", Loc::Fill("{a} and {b} {c}", { { "a", "{b}" }, { "b", "2" } }) == "{b} and 2 {c}");
+	check("places", Loc::SamePlaces("{a} {b}", "{b}{a}") && !Loc::SamePlaces("{a}", "{b}") && !Loc::SamePlaces("{a}", ""));
+
+	auto form = [](const char* code, uint64_t n) { return Loc::FindLanguage(code)->plural(n); };
+	check("plural ru", form("ru", 1) == 0 && form("ru", 3) == 1 && form("ru", 11) == 2 && form("ru", 21) == 0 && form("ru", 112) == 2);
+	check("plural pl", form("pl", 1) == 0 && form("pl", 22) == 1 && form("pl", 12) == 2 && form("pl", 21) == 2);
+	check("plural de fr zh", form("de", 0) == 1 && form("fr", 0) == 0 && form("fr", 2) != 0 && form("zh-CN", 5) == 0);
+
+	check("system language", Loc::LanguageForLocale("de", "AT") == "de" && Loc::LanguageForLocale("zh", "TW") == "zh-TW"
+		&& Loc::LanguageForLocale("zh", "CN") == "zh-CN" && Loc::LanguageForLocale("xx", "").empty());
+
+	Loc::SetLanguage("en");
+	check("english", Tr("menu.help", "Help") == "Help" && TrN("x", "{n} tree", "{n} trees", 1) == "1 tree" && TrN("x", "{n} tree", "{n} trees", 0) == "0 trees");
+	Loc::SetLanguage("de");
+	check("german", Loc::CurrentLanguage() == "de" && Tr("menu.help", "Help") == "Hilfe");
+	check("places filled", Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Verbunden als Ann");
+	check("german plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 Zuschauerplatz frei"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 Zuschauerpl\xC3\xA4tze frei");
+	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
+	check("missing shows english", Tr("no.such.key", "Something") == "Something");
+	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");
+	check("original", Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Abbrechen");
+	check("a mod's own words", Loc::TrGame("BUTTON_CANCEL", "Never mind") == "Never mind");
+	Loc::SetLanguage("x-check");
+	const std::string marked = Tr("menu.help", "Connected as {name}");
+	check("check language", marked.front() == '[' && marked.back() == ']' && marked.find("{name}") != std::string::npos);
+	Loc::SetLanguage("no-such");
+	check("unknown is english", Loc::CurrentLanguage() == "en" && Tr("menu.help", "Help") == "Help");
+
+	// every file: no entry with other places than its English, the right number of plural forms
+	bool good = true;
+	for (const Loc::LanguageInfo* l : Loc::AvailableLanguages()) {
+		std::ifstream in(std::string("redata\\lang\\") + l->code + ".po", std::ios::binary);
+		const std::string file((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		int n = 0;
+		for (const Loc::PoEntry& e : Loc::ParsePo(file)) {
+			if (e.context.empty() || e.obsolete || e.text.empty() || e.text[0].empty())
+				continue;
+			n++;
+			const bool ok = e.idPlural.empty() ? Loc::SamePlaces(e.id, e.text[0])
+				: (int)e.text.size() == l->pluralForms && Loc::SamePlaces(e.idPlural, e.text.back());
+			if (!ok)
+				printf("LOC  %s: %s\n", l->code, e.context.c_str());
+			good &= ok;
+		}
+		printf("LOC  %s: %d texts\n", l->code, n);
+	}
+	check("files", good);
+	printf("LOC all %d\n", all ? 1 : 0);
 }
 
 // The map catalog and describe (step 17.3, MapAuthoring.h; needs the game data): the catalog of
@@ -21003,6 +21086,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_WildfireTrees, "Wildfires in a wood: patches burn as long as the trees they lit, on grass no longer; saved; a burnt wood does not burn again"},
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 {Test_LodgingAlarm, "An enemy at a shelter at night: its sleepers flee, repair or put out fires, nobody works; then back to bed"},
+{Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 };
 

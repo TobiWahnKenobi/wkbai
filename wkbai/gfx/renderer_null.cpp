@@ -57,6 +57,7 @@ struct NULLRenderer : public IRenderer
 	texture CreateTexture(const Bitmap& bm, int mipmaps) override { return nullptr; }
 	void FreeTexture(texture t) override {}
 	void UpdateTexture(texture t, const Bitmap& bmp) override {}
+	void UpdateTextureRegion(texture t, int x, int y, int w, int h, const void* rgba, int stride) override {}
 
 	void SetTransformMatrix(const Matrix* m) override {}
 	void SetTexture(uint32_t x, texture t) override {}

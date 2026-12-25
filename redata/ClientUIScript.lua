@@ -98,7 +98,7 @@ function drawSelectionInformation(obj)
 		local pcx = px + 130
 		if isUnitHero(obj) then
 			shadowed(pcx - getTextWidth(name) / 2, py + 244, name, 0xFF46C8E6)
-			local born = "born " .. getUnitBirthName(obj)
+			local born = tr("panel.born", "born {name}", { name = getUnitBirthName(obj) })
 			shadowed(pcx - getTextWidth(born) / 2, py + 258, born, 0xFFC8C8C8)
 		else
 			shadowed(pcx - getTextWidth(name) / 2, py + 250, name, 0xFFFFFFFF)
@@ -107,7 +107,7 @@ function drawSelectionInformation(obj)
 	local kills, razed = getUnitKills(obj), getUnitBuildingsDestroyed(obj)
 	local line = getUnitAge(obj)
 	if kills > 0 or razed > 0 then
-		local k = kills .. (kills == 1 and " kill" or " kills")
+		local k = trn("panel.kills", "{n} kill", "{n} kills", kills)
 		if razed > 0 then k = k .. " +" .. razed end
 		if line ~= "" then line = line .. ", " .. k else line = k end
 	end
@@ -123,8 +123,8 @@ function drawSelectionInformation(obj)
 		local sleepers = getShelteredCount(obj)
 		if sleepers > 0 then
 			local why = getShelteredWhy()
-			local text = sleepers .. (sleepers == 1 and " peasant" or " peasants")
-			if why % 2 == 1 then text = text .. " asleep inside" else text = text .. " inside for the winter" end
+			local text = why % 2 == 1 and trn("panel.asleep-inside", "{n} peasant asleep inside", "{n} peasants asleep inside", sleepers)
+				or trn("panel.inside-for-the-winter", "{n} peasant inside for the winter", "{n} peasants inside for the winter", sleepers)
 			-- (centred under the hit points, with a shadow over the glass, as the unit names)
 			shadowed(cx - getTextWidth(text) / 2, py + 150, text, 0xFF96E1F5)
 		end
@@ -181,11 +181,11 @@ end
 -- Each tube (Tube 1.tga) holds its activity's icon at the right end, the count in cyan, and a red
 -- bar growing from the right with it; rods (Strip 1/2) frame the five.
 local activityRows = {
-	{ "Interface/Icons/SIC_Shop.tga", "Shop Keeper Count", "Gold Miner Count", "Select shop keepers and gold miners" },
-	{ "Interface/Icons/SIC_Farm.tga", "Number of Farmers", nil, "Select farmers" },
-	{ "Interface/Icons/SIC_Chop_Wood.tga", "Wood Chopper Count", "Stone Miner Count", "Select wood choppers and stone miners" },
-	{ "Interface/Icons/SIC_Build_Civic.tga", "Builder Count", nil, "Select builders" },
-	{ "Interface/InGame/Lazy Peasant.tga", "Idle Peasant Count", nil, "Select idle peasants" },
+	{ "Interface/Icons/SIC_Shop.tga", "Shop Keeper Count", "Gold Miner Count", function() return tr("panel.select-shop-keepers", "Select shop keepers and gold miners") end },
+	{ "Interface/Icons/SIC_Farm.tga", "Number of Farmers", nil, function() return tr("panel.select-farmers", "Select farmers") end },
+	{ "Interface/Icons/SIC_Chop_Wood.tga", "Wood Chopper Count", "Stone Miner Count", function() return tr("panel.select-wood-choppers", "Select wood choppers and stone miners") end },
+	{ "Interface/Icons/SIC_Build_Civic.tga", "Builder Count", nil, function() return tr("panel.select-builders", "Select builders") end },
+	{ "Interface/InGame/Lazy Peasant.tga", "Idle Peasant Count", nil, function() return tr("panel.select-idle", "Select idle peasants") end },
 }
 
 function drawPeasantActivity()
@@ -216,10 +216,10 @@ function drawPeasantActivity()
 		drawTextColor(x0 + 30, y + 18, text, 0xFFF2E12A)
 		drawImage(x0 + 258, y + 4, 44, 44, row[1])
 		-- the icon selects those peasants (shift: adds them); the click doesn't reach the map
-		uiElement("activity:" .. i, row[4], x0 + 258, y + 4, 44, 44, true)
+		uiElement("activity:" .. i, row[4](), x0 + 258, y + 4, 44, 44, true)
 		local mx, my = getMouseX(), getMouseY()
 		if x0 + 258 <= mx and mx < x0 + 302 and y + 4 <= my and my < y + 48 then
-			setTooltip(row[4])
+			setTooltip(row[4]())
 			if handleButton() == 1 then selectPeasantsByActivity(i) end
 		end
 	end
@@ -320,8 +320,8 @@ end
 -- divider after Mission Objectives (x 196-338: studded rims, stone, dividers) drawn again 120 pixels further left, so the rail
 -- starts on the knotwork and runs into Settings' slot with a divider between them.
 local windowButtons = {
-	{ "Statistics", 98, "Statistics: every player's resources, people, buildings and losses, with a graph" },
-	{ "Timeline", 158, "Timeline: the battles, sieges and raids of this game, told as a chronicle" },
+	{ "Statistics", 98, function() return tr("panel.statistics", "Statistics: every player's resources, people, buildings and losses, with a graph") end },
+	{ "Timeline", 158, function() return tr("panel.timeline", "Timeline: the battles, sieges and raids of this game, told as a chronicle") end },
 }
 
 function drawWindowButtons()
@@ -338,7 +338,7 @@ function drawWindowButtons()
 			image = image .. " Highlighted"
 		end
 		if hovered then
-			local tip = b[3]
+			local tip = b[3]()
 			if key ~= "" then tip = tip .. " (" .. key .. ")" end
 			setTooltip(tip)
 			if handleButton() == 1 then toggleStatsWindow(i) end
@@ -394,12 +394,13 @@ function CCUI_PerFrame()
 		-- (a multiplayer game: who paused and their pause time left, or why a key did nothing)
 		local pauseText = pauseLine()
 		if isGamePaused() then
-			speedLine = pauseText ~= "" and pauseText or "Paused"
+			speedLine = pauseText ~= "" and pauseText or tr("panel.paused", "Paused")
 		else
 			local set, reached = getGameSpeed(), measuredSpeed()
-			speedLine = "Speed " .. speedText(set)
 			if reached < set * 0.95 then
-				speedLine = speedLine .. " (reached " .. speedText(reached) .. ")"
+				speedLine = tr("panel.speed-reached", "Speed {speed} (reached {reached})", { speed = speedText(set), reached = speedText(reached) })
+			else
+				speedLine = tr("panel.speed", "Speed {speed}", { speed = speedText(set) })
 			end
 			if pauseText ~= "" then speedLine = speedLine .. "   " .. pauseText end
 		end
@@ -641,13 +642,15 @@ function CCUI_PerFrame()
 					tex = art .. name .. "_High.tga"
 				end
 				if over then
+					local shown = name == "Column" and tr("formation.column", "Column") or name == "Line" and tr("formation.line", "Line")
+						or name == "Wedge" and tr("formation.wedge", "Wedge") or tr("formation.orb", "Orb")
 					if bp.name == name then
-						setTooltip(name .. " (current formation)")
+						setTooltip(tr("formation.current", "{formation} (current formation)", { formation = shown }))
 					elseif enabled then
-						setTooltip(name)
+						setTooltip(shown)
 					else
 						local hint = cmd and getCommandHint(cmd, sel) or ""
-						setTooltip(name .. " (not possible)" .. ((hint ~= "" and hint ~= name) and ("\n" .. hint) or ""))
+						setTooltip(tr("formation.not-possible", "{formation} (not possible)", { formation = shown }) .. ((hint ~= "" and hint ~= name) and ("\n" .. hint) or ""))
 					end
 					local clicked = handleButton()
 					if clicked == 1 and enabled then

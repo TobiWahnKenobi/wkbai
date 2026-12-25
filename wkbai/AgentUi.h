@@ -27,6 +27,8 @@ struct Element {
 	// the in-game help's ids for it, "a|b|c": the first with a page wins (help/Help.h); empty:
 	// the help derives one from the id. A help-only element ("help:...") is no button to click.
 	std::string help;
+	// the label in English (Localization.h), which the help's headings are found by; Add fills it in
+	std::string english;
 };
 
 // The registry is kept while agent control is on, and while the help wants it (right-click >

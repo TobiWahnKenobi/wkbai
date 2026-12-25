@@ -99,7 +99,7 @@ Under each season the tab lists what it brings: winter snow, blizzards and frost
 
 ## Peasants sleep at night
 
-With day and night on; on at first. Peasants go home to their houses, villages, manors and castles at night and come out again in the morning.
+With day and night on; on at first. Peasants go home to their houses, villages, manors and castles at night and come out again in the morning. An enemy near a building wakes those asleep in it, but nobody works before dawn ([peasants at night](../../../mechanics/peasant-lodging.md#woken-by-the-enemy)).
 
 ## Farmers winter indoors
 

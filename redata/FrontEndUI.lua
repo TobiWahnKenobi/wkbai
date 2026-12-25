@@ -51,13 +51,28 @@ local DIM = 0x99000000
 -- setting ("option/cameraSnapping") for every control in it.
 -- (a global table: the file's main chunk is at Lua's limit of 200 locals)
 FE_Help = { textKey = {}, screen = "", context = nil }
+-- wkbai's own texts (Localization.h): tr("key", "English"[, { place = value }]) where a text is
+-- drawn; in a table made as the script loads, trk("key", "English") inside FE_Texts{ ... }, which
+-- gives it in the language of the moment it is read
+function trk(key, english) return { trKey = key, english = english } end
+function FE_Texts(source)
+	return setmetatable({}, {
+		__index = function(_, k)
+			local v = source[k]
+			if type(v) == "table" and v.trKey then return tr(v.trKey, v.english) end
+			return v
+		end,
+		__newindex = source,
+		__len = function() return #source end,
+	})
+end
 local function T(key)
 	local t = getText(key)
 	FE_Help.textKey[t] = key
 	return t
 end
 function FE_Help.slug(text)
-	return (string.gsub(string.gsub(string.gsub(string.lower(text), " ", "-"), "[^%w%-]", ""), "%-%-+", "-"))
+	return (string.gsub(string.gsub(string.gsub(string.lower(trSource(text)), " ", "-"), "[^%w%-]", ""), "%-%-+", "-"))
 end
 -- text: a control's label (its language key and its slug); part: a name of its own (a setting key)
 function FE_Help.idsFor(text, part)
@@ -98,9 +113,13 @@ end
 
 ---------------------------------------------------------------------------- Widgets
 
--- Text centred in a box
-local function centredText(font, text, x, y, w, h, colour)
+-- Text centred in a box; at most maxWidth wide: a longer one (a translation) is drawn smaller
+local function centredText(font, text, x, y, w, h, colour, maxWidth)
 	local scale = S
+	if maxWidth then
+		local full = textWidth(font, text, scale)
+		if full > maxWidth and maxWidth > 0 then scale = scale * maxWidth / full end
+	end
 	local tw = textWidth(font, text, scale)
 	local th = fontHeight(font, scale)
 	drawText(font, x + (w - tw) / 2, y + (h - th) / 2, text, colour, scale)
@@ -128,7 +147,7 @@ end
 -- help: its help ids, where its text doesn't name it (a value it steps through, a key)
 local function button(text, x, y, w, h, enabled, selected, help)
 	if enabled == nil then enabled = true end
-	uiElement("button:" .. text, text, x, y, w, h, enabled, help or FE_Help.idsFor(text)) -- agent control's registry, the help
+	uiElement("button:" .. trSource(text), text, x, y, w, h, enabled, help or FE_Help.idsFor(text)) -- agent control's registry, the help
 	local hot = enabled and hovered(x, y, w, h)
 	local suffix = ""
 	if selected or (hot and mouse.down) then suffix = "_Dep" elseif hot then suffix = "_High" end
@@ -136,7 +155,7 @@ local function button(text, x, y, w, h, enabled, selected, help)
 	local font = (h < L(30)) and FONT_SMALL_BUTTON or FONT_BUTTON
 	-- a label wider than the space inside the rims (an option's longer choice) takes the small font
 	if font == FONT_BUTTON and textWidth(font, text, S) > w - L(40) then font = FONT_SMALL_BUTTON end
-	centredText(font, text, x, y, w, h, enabled and WHITE or GREY)
+	centredText(font, text, x, y, w, h, enabled and WHITE or GREY, w - math.min(math.max(L(24), h * 0.9), w * 0.25))
 	return hot and mouse.released
 end
 
@@ -168,16 +187,20 @@ end
 -- Tabs in a row; returns the index of the selected tab
 local function tabs(labels, selected, x, y, h, enabledList, helps)
 	local cx = x
+	-- a row wider than the window (longer words in another language): all of them narrower
+	local all, fit = 0, 1
+	for _, label in ipairs(labels) do all = all + textWidth(FONT_BUTTON, label, S) + L(58) end
+	if all > W - 2 * x and W > 2 * x then fit = (W - 2 * x) / all end
 	for i, label in ipairs(labels) do
-		local w = textWidth(FONT_BUTTON, label, S) + L(56)
+		local w = (textWidth(FONT_BUTTON, label, S) + L(56)) * fit
 		local enabled = not enabledList or enabledList[i] ~= false
 		local hot = enabled and hovered(cx, y, w, h)
-		uiElement("tab:" .. label, label, cx, y, w, h, enabled, (helps and helps[i]) or FE_Help.idsFor(label))
+		uiElement("tab:" .. trSource(label), label, cx, y, w, h, enabled, (helps and helps[i]) or FE_Help.idsFor(label))
 		local suffix = (i == selected) and "_Dep" or (hot and "_High" or "")
 		threeSlice(ART.tab, suffix, TAB_RIM, cx, y, w, h)
-		centredText(FONT_BUTTON, label, cx, y, w, h, (i == selected) and WHITE or (enabled and GREY or DARK_GREY))
+		centredText(FONT_BUTTON, label, cx, y, w, h, (i == selected) and WHITE or (enabled and GREY or DARK_GREY), w - L(50) * fit)
 		if hot and mouse.released then selected = i end
-		cx = cx + w + L(2)
+		cx = cx + w + L(2) * fit
 	end
 	return selected
 end
@@ -295,18 +318,45 @@ local function listBox(state, items, x, y, w, h, help)
 	return activated, hoveredRow
 end
 
+-- A word as the parts a line may break between: itself, or each Chinese or Japanese character
+-- with the closing marks after it (Korean has spaces)
+function FE_BreakWord(word)
+	if not string.find(word, "[\227-\233]") then return { word } end
+	local closing = "、。，．！？：；）」』】》〉”’"
+	local parts, run = {}, ""
+	for ch in string.gmatch(word, "[%z\1-\127\194-\244][\128-\191]*") do
+		local b = string.byte(ch)
+		if #parts > 0 and run == "" and #ch > 1 and string.find(closing, ch, 1, true) then
+			parts[#parts] = parts[#parts] .. ch
+		elseif b >= 227 and b <= 233 then
+			if run ~= "" then parts[#parts + 1] = run; run = "" end
+			parts[#parts + 1] = ch
+		else
+			run = run .. ch
+		end
+	end
+	if run ~= "" then parts[#parts + 1] = run end
+	return parts
+end
+
 -- Splits text into lines that fit a width (keeping its own line breaks)
 local function wrapText(font, text, width)
 	local lines = {}
 	for paragraph in string.gmatch(text .. "\n", "(.-)\n") do
 		local line = ""
 		for word in string.gmatch(paragraph, "%S+") do
-			local try = (line == "") and word or (line .. " " .. word)
-			if textWidth(font, try, S) > width and line ~= "" then
-				lines[#lines + 1] = line
-				line = word
-			else
-				line = try
+			local space = " "
+			-- (Chinese and Japanese have no spaces: a line may end after any character, but none
+			-- starts with a closing mark)
+			for _, part in ipairs(FE_BreakWord(word)) do
+				local try = (line == "") and part or (line .. space .. part)
+				if textWidth(font, try, S) > width and line ~= "" then
+					lines[#lines + 1] = line
+					line = part
+				else
+					line = try
+				end
+				space = ""
 			end
 		end
 		lines[#lines + 1] = line
@@ -497,10 +547,10 @@ MainMenuItems = {
 	{ key = "FRONT_END_MAIN_MENU_MULTIPLAYER", action = function() push("multiplayer") end },
 	{ key = "FRONT_END_MAIN_MENU_TUTORIAL", action = function() push("tutorial") end },
 	{ key = "FRONT_END_MAIN_MENU_OPTIONS", action = function() push("options") end },
-	{ text = "Mods", action = function() push("mods") end },
+	FE_Texts{ text = trk("menu.mods", "Mods"), action = function() push("mods") end },
 	-- wkbai's own: the Map Editor and the AI General Editor behind one button, and the help
-	{ text = "Editors", action = function() push("editors") end },
-	{ text = "Help", action = function() openHelp("ui/frontend/main") end },
+	FE_Texts{ text = trk("menu.editors", "Editors"), action = function() push("editors") end },
+	FE_Texts{ text = trk("menu.help", "Help"), action = function() openHelp("ui/frontend/main") end },
 	{ key = "FRONT_END_MAIN_MENU_CREDITS", action = function() push("credits") end },
 	-- (the original asks first)
 	{ key = "FRONT_END_MAIN_MENU_EXIT", action = function() confirm(T("FRONT_END_EXIT_ARE_YOU_SURE"), function() request("quit") end) end },
@@ -514,6 +564,9 @@ Screens.main = {
 		drawImage(ART.logo, X(960 - 500 * k), Y(40), L(1000 * k), L(264 * k))
 		buttonColumn(MainMenuItems, Y(377), Y(1010))
 		drawText(FONT_LIST, W - L(100), H - L(26), "wkbai", WHITE, S)
+		-- the language in its own name, for who can't read the present one (Options > System)
+		local language, languages = getLanguage()
+		if languages > 1 and button(language, L(20), H - L(46), L(200), L(28), nil, nil, "option/language") then FE_Open("options.system") end
 	end,
 }
 
@@ -522,14 +575,14 @@ Screens.main = {
 -- chunk is at Lua's limit of 200 locals)
 
 EditorsItems = {
-	{ text = "Map Editor", action = function() push("editlevels") end },
+	FE_Texts{ text = trk("menu.map-editor", "Map Editor"), action = function() push("editlevels") end },
 	{ key = "FRONT_END_OPTIONS_GENERAL_CREATION", action = function() push("generaleditor") end },
 }
 
 Screens.editors = {
 	background = sunsetBackground,
 	draw = function()
-		title("Editors")
+		title(tr("menu.editors", "Editors"))
 		buttonColumn(EditorsItems, Y(292), Y(412))
 		if button(T("FRONT_END_BUTTON_BACK"), X(960 - 101.5), Y(832), L(203), L(38)) then pop() end
 	end,
@@ -575,14 +628,14 @@ Screens.mods = {
 	background = sunsetBackground,
 	open = openMods,
 	draw = function()
-		title("Mods")
+		title(tr("menu.mods", "Mods"))
 		local px, py, pw, ph = X(90), Y(100), L(1740), L(880)
 		panel(px, py, pw, ph, true)
 		local list = modsState.list
 		drawText(FONT_LIST, px + L(20), py + L(14), modsState.custom
-			and "Your own load order: a mod further down overrides the ones above it."
-			or "Original order: each file comes from whichever archive or folder has the newest copy. Move a mod to set your own order.", GREY, S)
-		drawText(FONT_LIST, px + L(20), py + L(40), "data.bcp (the game, always loaded first)", GREY, S)
+			and tr("fe.your-own-load-order-a-mod-further-down", "Your own load order: a mod further down overrides the ones above it.")
+			or tr("fe.original-order-each-file-comes-from", "Original order: each file comes from whichever archive or folder has the newest copy. Move a mod to set your own order."), GREY, S)
+		drawText(FONT_LIST, px + L(20), py + L(40), tr("fe.data-bcp-the-game-always-loaded-first", "data.bcp (the game, always loaded first)"), GREY, S)
 		local rowH = L(56)
 		local top = py + L(70)
 		local rows = math.floor((ph - L(90)) / rowH)
@@ -597,33 +650,33 @@ Screens.mods = {
 				m.enabled = not m.enabled
 				modsState.dirty = true
 			end
-			if button("Up", px + L(170), ry + L(4), L(90), L(34), i > 1) then
+			if button(tr("fe.up", "Up"), px + L(170), ry + L(4), L(90), L(34), i > 1) then
 				list[i], list[i - 1] = list[i - 1], list[i]
 				modsState.custom, modsState.dirty = true, true
 			end
-			if button("Down", px + L(270), ry + L(4), L(90), L(34), i < #list) then
+			if button(tr("fe.down", "Down"), px + L(270), ry + L(4), L(90), L(34), i < #list) then
 				list[i], list[i + 1] = list[i + 1], list[i]
 				modsState.custom, modsState.dirty = true, true
 			end
 			local name = m.name .. ((m.version ~= "") and ("  " .. m.version) or "")
 			drawText(FONT_BUTTON, px + L(380), ry + L(2), name, m.enabled and WHITE or GREY, S)
 			local detail = (m.problem ~= "" and m.enabled) and m.problem or (m.description ~= "" and m.description or m.kind)
-			if (m.campaigns or "") ~= "" and not (m.problem ~= "" and m.enabled) then detail = detail .. "  (campaigns: " .. m.campaigns .. ")" end
+			if (m.campaigns or "") ~= "" and not (m.problem ~= "" and m.enabled) then detail = detail .. "  " .. tr("fe.campaigns-names", "(campaigns: {names})", { names = m.campaigns }) end
 			drawText(FONT_LIST, px + L(380), ry + L(30), detail, (m.problem ~= "" and m.enabled) and 0xFF6060FF or GREY, S)
 		end
 		if #list == 0 then
-			drawText(FONT_LIST, px + L(20), top, "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\".", YELLOW, S)
+			drawText(FONT_LIST, px + L(20), top, tr("fe.no-mods-found-put-bcp-archives-into-the", "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\"."), YELLOW, S)
 		end
 		if #list > rows then
-			drawText(FONT_LIST, px + pw - L(260), py + ph - L(22), "Scroll for more mods", GREY, S)
+			drawText(FONT_LIST, px + pw - L(260), py + ph - L(22), tr("fe.scroll-for-more-mods", "Scroll for more mods"), GREY, S)
 		end
-		if button("Apply", X(620), Y(1022), L(210), L(26), modsState.dirty) then
+		if button(tr("fe.apply", "Apply"), X(620), Y(1022), L(210), L(26), modsState.dirty) then
 			local out = {}
 			for i, m in ipairs(list) do out[i] = { id = m.id, enabled = m.enabled } end
 			applyMods(out, modsState.custom)
 			openMods()
 		end
-		if button("Original order", X(855), Y(1022), L(210), L(26), modsState.custom) then
+		if button(tr("fe.original-order", "Original order"), X(855), Y(1022), L(210), L(26), modsState.custom) then
 			modsState.custom, modsState.dirty = false, true
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(1090), Y(1022), L(210), L(26)) or isKeyPressed("Escape") then pop() end
@@ -633,7 +686,7 @@ Screens.mods = {
 -- Credits ------------------------------------------------------------------------------
 -- The original's credits (built in its exe: the role titles from Language.txt, the names in the
 -- code), scrolling up as there, then wkbre2's. Entries: { "heading" | "role" | "name" | "note", text or key }
-local function C(kind, text) return { kind, text } end
+local function C(kind, text) return FE_Texts{ kind, text } end
 local CREDITS = {
 	C("heading", "FRONT_END_CREDITS_BLACK_CACTUS"),
 	C("role", "FRONT_END_CREDITS_CREATIVE_DIRECTOR"), C("name", "Jamie Thomson"),
@@ -670,9 +723,9 @@ local CREDITS = {
 	C("role", "FRONT_END_CREDITS_MUSIC_SPEECH_SFX"), C("name", "Earcom Ltd., Paul Weir"),
 	C("note", "This product contains software technology licensed from GameSpy Industries, Inc. (c) 1999-2003 GameSpy Industries, Inc. GameSpy and the \"Powered by GameSpy\" design are trademarks of GameSpy Industries, Inc. All rights reserved."),
 	C("heading", "wkbai"),
-	C("role", "Developed with AI and reverse engineering"), C("name", "TobiWahnKenobi"),
-	C("role", "Based on wkbre2, the engine reimplementation by"), C("name", "AdrienTD"),
-	C("note", "wkbai is an independent fan project, in no way affiliated with or endorsed by Black Cactus or the rights holders of Warrior Kings, nor by wkbre2 or AdrienTD."),
+	C("role", trk("credits.developed-with-ai-and-reverse-engineering", "Developed with AI and reverse engineering")), C("name", "TobiWahnKenobi"),
+	C("role", trk("credits.based-on-wkbre2-the-engine-reimplementation", "Based on wkbre2, the engine reimplementation by")), C("name", "AdrienTD"),
+	C("note", trk("credits.wkbai-is-an-independent-fan-project-in-no", "wkbai is an independent fan project, in no way affiliated with or endorsed by Black Cactus or the rights holders of Warrior Kings, nor by wkbre2 or AdrienTD.")),
 }
 
 local creditsState = { start = 0 }
@@ -739,7 +792,7 @@ local function lengthText(seconds)
 end
 
 -- the Replays tab's columns: name, map, when recorded, length (x from the row's left)
-local REPLAY_COLUMNS = { { "Name", 0 }, { "Map", 640 }, { "Recorded", 1160 }, { "Length", 1440 } }
+local REPLAY_COLUMNS = { FE_Texts{ trk("replays.name", "Name"), 0 }, FE_Texts{ trk("replays.map", "Map"), 640 }, FE_Texts{ trk("replays.recorded", "Recorded"), 1160 }, FE_Texts{ trk("replays.length", "Length"), 1440 } }
 
 local loadState = { selected = 0, scroll = 0, tab = 1 }
 local renameState = { text = "" }
@@ -756,7 +809,7 @@ Screens.load = {
 		if loadState.renaming then mouse.blocked = true end
 		-- saved games are not sorted by mode yet: all are under Skirmish
 		local before = loadState.tab
-		loadState.tab = tabs({ T("FRONT_END_LOAD_GAME_SKIRMISH"), T("FRONT_END_LOAD_GAME_CAMPAIGN"), T("FRONT_END_LOAD_GAME_MULTIPLAYER"), "Replays" },
+		loadState.tab = tabs({ T("FRONT_END_LOAD_GAME_SKIRMISH"), T("FRONT_END_LOAD_GAME_CAMPAIGN"), T("FRONT_END_LOAD_GAME_MULTIPLAYER"), tr("fe.replays", "Replays") },
 			loadState.tab, X(90), Y(70), L(30), { true, false, false, true })
 		if loadState.tab ~= before then loadState.selected = 0; loadState.scroll = 0 end
 		-- the Replays tab: the recorded games (wkbre2's own), with their map, date and length
@@ -786,7 +839,7 @@ Screens.load = {
 		if button(T("FRONT_END_BUTTON_LOAD"), X(735), Y(1022), L(141), L(24), chosen ~= nil) or (activated and chosen) then
 			request(replays and "replay" or "start", chosen)
 		end
-		if replays and button("Rename", X(580), Y(1022), L(141), L(24), chosen ~= nil) then
+		if replays and button(tr("fe.rename", "Rename"), X(580), Y(1022), L(141), L(24), chosen ~= nil) then
 			loadState.renaming = chosen
 			renameState.text = recordings[loadState.selected].name
 		end
@@ -811,7 +864,7 @@ Screens.load = {
 			local x, y = X(960) - w / 2, (H - h) / 2
 			drawRect(0, 0, W, H, DIM)
 			goldFrame(x, y, w, h)
-			centredText(FONT_BUTTON, "Rename the replay", x, y + L(44), w, L(30), WHITE)
+			centredText(FONT_BUTTON, tr("fe.rename-the-replay", "Rename the replay"), x, y + L(44), w, L(30), WHITE)
 			local entered = textField(renameState, x + L(50), y + L(100), w - L(100), L(32), nil, 80)
 			local name = string.match(renameState.text, "^%s*(.-)%s*$")
 			local confirmed = loadState.testRename and loadState.testRename[2]
@@ -877,7 +930,7 @@ Screens.save = {
 
 -- The program's answer to a "save" request
 function FE_Saved(ok, name)
-	notice = { text = ok and T("GAME_SAVED_SUCCESSFULLY") or ("Could not save \"" .. name .. "\""), until_ = getTime() + 2.5 }
+	notice = { text = ok and T("GAME_SAVED_SUCCESSFULLY") or tr("fe.could-not-save-name", "Could not save \"{name}\"", { name = name }), until_ = getTime() + 2.5 }
 	-- back to the in-game menu once saved
 	if ok and stack[#stack] == "save" then pop() end
 end
@@ -993,9 +1046,9 @@ Screens.editlevels = {
 	background = sunsetBackground,
 	open = function() levelState.selected, levelState.scroll = 1, 0 end,
 	draw = function()
-		title("Map Editor")
+		title(tr("menu.map-editor", "Map Editor"))
 		local chosen, activated = levelPicker(X(20), Y(80), L(1880), L(920), 0)
-		if button("Edit", X(770), Y(1032), L(182), L(24), chosen ~= nil) or (activated and chosen) then
+		if button(tr("fe.edit", "Edit"), X(770), Y(1032), L(182), L(24), chosen ~= nil) or (activated and chosen) then
 			request("edit_level", chosen)
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(970), Y(1032), L(182), L(24)) or isKeyPressed("Escape") then pop() end
@@ -1060,24 +1113,26 @@ local function lobbyPortraits()
 	return list
 end
 
-local function slotText(slot)
+-- wire: for the guests, whose language may be another: the names in English
+local function slotText(slot, wire)
+	local named = wire and trSource or function(t) return t end
 	if slot.type == "human" then
 		if slot.name and slot.name ~= "" then return slot.name, 0xFFFFC070 end
-		return skirmish.multiplayer and getPlayerName() or T("FRONT_END_CHAT_PLAYER_NAME"), 0xFFFFC070
+		return skirmish.multiplayer and getPlayerName() or named(T("FRONT_END_CHAT_PLAYER_NAME")), 0xFFFFC070
 	end
 	if slot.type == "ai" and slot.name and slot.name ~= "" then return slot.name, YELLOW end
 	if slot.type == "guest" then
 		local g = guestById(slot.guest)
 		return g and g.name or "-", g and 0xFF80FF80 or GREY
 	end
-	if slot.type == "empty" then return T("FRONT_END_CHAT_AI_PLAYER"), GREY end
+	if slot.type == "empty" then return named(T("FRONT_END_CHAT_AI_PLAYER")), GREY end
 	local g = slot.general and generalsByBlueprint and generalsByBlueprint[slot.general]
-	local name = g and g.name or T("FRONT_END_CHAT_RANDOM_GENERAL")
+	local name = named(g and g.name or T("FRONT_END_CHAT_RANDOM_GENERAL"))
 	local script = slot.aiScript and slot.aiScript ~= ""
 	-- (short enough to stay left of the colour column)
 	if script and slot.ministries then name = name .. " [" .. slot.aiScript .. "+Min]"
 	elseif script then name = name .. " [" .. slot.aiScript .. "]"
-	elseif slot.ministries then name = name .. " [Ministries]" end
+	elseif slot.ministries then name = name .. " [" .. named(tr("fe.ministries", "Ministries")) .. "]" end
 	return name, YELLOW
 end
 
@@ -1086,10 +1141,10 @@ end
 -- mods'), or a Lua AI with the ministries, which it reads and steers (ai.report, ai.giveMission,
 -- ai.setWeight). Each is { script, ministries, label }.
 local function aiKinds()
-	local kinds = { { "", false, "Kingmaker (default)" }, { "", true, "Ministries" } }
+	local kinds = { { "", false, tr("fe.kingmaker-default", "Kingmaker (default)") }, { "", true, tr("fe.ministries", "Ministries") } }
 	local luaAIs = getLuaAIs()
 	for _, name in ipairs(luaAIs) do kinds[#kinds + 1] = { name, false, "Lua " .. name } end
-	for _, name in ipairs(luaAIs) do kinds[#kinds + 1] = { name, true, "Lua " .. name .. " + Ministries" } end
+	for _, name in ipairs(luaAIs) do kinds[#kinds + 1] = { name, true, tr("fe.lua-name-ministries", "Lua {name} + Ministries", { name = name }) } end
 	return kinds
 end
 
@@ -1228,7 +1283,7 @@ local function playersTab()
 		for i, k in ipairs(kinds) do
 			if k[1] == (sel.aiScript or "") and k[2] == (sel.ministries == true) then current = i end
 		end
-		if button("AI: " .. kinds[current][3], X(439), Y(232), L(600), L(24), true, nil, FE_Help.idsFor(nil, "luaai")) then
+		if button(tr("fe.ai-kind", "AI: {kind}", { kind = kinds[current][3] }), X(439), Y(232), L(600), L(24), true, nil, FE_Help.idsFor(nil, "luaai")) then
 			local nextKind = kinds[current % #kinds + 1]
 			sel.aiScript = nextKind[1] ~= "" and nextKind[1] or nil
 			sel.ministries = nextKind[2] or nil
@@ -1269,13 +1324,13 @@ local function playersTab()
 	if skirmish.multiplayer then
 		-- the guests: a click puts one at the selected position
 		panel(X(960), Y(288), L(942), L(200))
-		drawText(FONT_LIST, X(968), Y(294), T("FRONT_END_CHAT_PLAYER") .. " (" .. getPlayerName() .. ", host)", WHITE, S)
+		drawText(FONT_LIST, X(968), Y(294), T("FRONT_END_CHAT_PLAYER") .. " (" .. tr("fe.name-host", "{name}, host", { name = getPlayerName() }) .. ")", WHITE, S)
 		local guests = getLobbyGuests()
 		local rows = {}
 		for i, g in ipairs(guests) do
 			local at = nil
 			for si, slot in ipairs(slots) do if slot.type == "guest" and slot.guest == g.id then at = si end end
-			local state = at and (skirmish.ready[g.id] and "  ready" or "  not ready") or ""
+			local state = at and ("  " .. (skirmish.ready[g.id] and tr("fe.ready", "ready") or tr("fe.not-ready", "not ready"))) or ""
 			rows[i] = { g.name .. (at and ("  (" .. at .. ")") or "") .. state, at and 0xFF80FF80 or YELLOW }
 		end
 		skirmish.guestList = skirmish.guestList or { selected = 0, scroll = 0 }
@@ -1289,7 +1344,7 @@ local function playersTab()
 			if ry + L(16) > listY + L(174) then break end
 			if hovered(listX, ry, listW, L(16)) then
 				local hot = hovered(removeX, ry, L(100), L(16))
-				drawText(FONT_LIST, removeX + L(10), ry, "Remove", hot and 0xFF6060FF or GREY, S)
+				drawText(FONT_LIST, removeX + L(10), ry, tr("fe.remove", "Remove"), hot and 0xFF6060FF or GREY, S)
 				if hot and mouse.pressed then removing = guests[skirmish.guestList.scroll + r] end
 			end
 		end
@@ -1306,7 +1361,7 @@ local function playersTab()
 			slots[skirmish.slotList.selected] = { type = "guest", guest = g.id, colour = sel.colour, team = sel.team }
 		end
 		if #guests == 0 then
-			drawText(FONT_LIST, X(970), Y(316), "Waiting for players to join ...", GREY, S)
+			drawText(FONT_LIST, X(970), Y(316), tr("fe.waiting-for-players-to-join", "Waiting for players to join ..."), GREY, S)
 		end
 		chatPanel(X(960), Y(496), L(942), L(504))
 	end
@@ -1542,34 +1597,34 @@ local function settingsTab()
 		drawText(FONT_LIST, X(1457), y + L(18), T(key), WHITE, S)
 	end
 	-- wkbre2's own: the AI with fewer peasants that attacks whenever it can afford an army
-	if roundButton(X(1393), Y(894), L(52), s.aggressiveAI ~= 0, true, FE_Help.idsFor(nil, "aggressiveAI"), "Aggressive AI") then s.aggressiveAI = (s.aggressiveAI ~= 0) and 0 or 1 end
-	drawText(FONT_LIST, X(1457), Y(912), "Aggressive AI", WHITE, S)
+	if roundButton(X(1393), Y(894), L(52), s.aggressiveAI ~= 0, true, FE_Help.idsFor(nil, "aggressiveAI"), tr("fe.aggressive-ai", "Aggressive AI")) then s.aggressiveAI = (s.aggressiveAI ~= 0) and 0 or 1 end
+	drawText(FONT_LIST, X(1457), Y(912), tr("fe.aggressive-ai", "Aggressive AI"), WHITE, S)
 	-- wkbai's own: a peasant's food for every AI every 30 s of the first 20 minutes (with Aggressive AI)
 	if s.mode == 0 then
-		local label, enabled = "Free peasants for the AI", s.aggressiveAI ~= 0
+		local label, enabled = tr("fe.free-peasants", "Free peasants for the AI"), s.aggressiveAI ~= 0
 		if roundButton(X(958), Y(818), L(52), s.aiFreePeasants ~= 0, enabled, FE_Help.idsFor(nil, "aiFreePeasants"), label) then s.aiFreePeasants = (s.aiFreePeasants ~= 0) and 0 or 1 end
 		drawText(FONT_LIST, X(1022), Y(836), label, enabled and WHITE or GREY, S)
 	end
 	-- wkbre2's own: the game recorded, to watch again (Load Game, Replays) without fog of war
-	if roundButton(X(1393), Y(970), L(52), s.recordGame ~= 0, true, FE_Help.idsFor(nil, "recordGame"), "Record game") then s.recordGame = (s.recordGame ~= 0) and 0 or 1 end
-	drawText(FONT_LIST, X(1457), Y(988), "Record game", WHITE, S)
+	if roundButton(X(1393), Y(970), L(52), s.recordGame ~= 0, true, FE_Help.idsFor(nil, "recordGame"), tr("fe.record-game", "Record game")) then s.recordGame = (s.recordGame ~= 0) and 0 or 1 end
+	drawText(FONT_LIST, X(1457), Y(988), tr("fe.record-game", "Record game"), WHITE, S)
 	-- wkbre2's own, multiplayer: an AI General plays on for a guest who leaves; guests with no
 	-- position (and ones who join the running game) may watch, up to a number
 	if skirmish.multiplayer then
-		if roundButton(X(200), Y(894), L(52), s.aiTakeOver ~= 0, true, FE_Help.idsFor(nil, "aiTakeOver"), "AI takes over players who leave") then s.aiTakeOver = (s.aiTakeOver ~= 0) and 0 or 1 end
-		drawText(FONT_LIST, X(264), Y(912), "AI takes over players who leave", WHITE, S)
-		if roundButton(X(200), Y(970), L(52), s.allowSpectators ~= 0, true, FE_Help.idsFor(nil, "allowSpectators"), "Allow spectators") then s.allowSpectators = (s.allowSpectators ~= 0) and 0 or 1 end
-		drawText(FONT_LIST, X(264), Y(988), "Allow spectators", WHITE, S)
+		if roundButton(X(200), Y(894), L(52), s.aiTakeOver ~= 0, true, FE_Help.idsFor(nil, "aiTakeOver"), tr("fe.ai-takes-over-players-who-leave", "AI takes over players who leave")) then s.aiTakeOver = (s.aiTakeOver ~= 0) and 0 or 1 end
+		drawText(FONT_LIST, X(264), Y(912), tr("fe.ai-takes-over-players-who-leave", "AI takes over players who leave"), WHITE, S)
+		if roundButton(X(200), Y(970), L(52), s.allowSpectators ~= 0, true, FE_Help.idsFor(nil, "allowSpectators"), tr("fe.allow-spectators", "Allow spectators")) then s.allowSpectators = (s.allowSpectators ~= 0) and 0 or 1 end
+		drawText(FONT_LIST, X(264), Y(988), tr("fe.allow-spectators", "Allow spectators"), WHITE, S)
 		-- which mods guests may have: the host's game logic always (mods that change only looks
 		-- are free); the host sends its logic mods; no mods at all; only the host's own mods
-		local MOD_POLICIES = { "Mods: same game logic as the host", "Mods: the host sends its own", "Mods: none allowed", "Mods: only the host's" }
+		local MOD_POLICIES = FE_Texts{ trk("lobby.mods-same-game-logic-as-the-host", "Mods: same game logic as the host"), trk("lobby.mods-the-host-sends-its-own", "Mods: the host sends its own"), trk("lobby.mods-none-allowed", "Mods: none allowed"), trk("lobby.mods-only-the-hosts", "Mods: only the host's") }
 		if button(MOD_POLICIES[s.modPolicy + 1], X(520), Y(900), L(424), L(34)) then
 			s.modPolicy = (s.modPolicy + 1) % 4
 			request("skirmish_setting", "modPolicy=" .. s.modPolicy)
 		end
 		-- which wkbai guests must run (BuildIdentity): the same network version at least; the same
 		-- version (commit, unmodified) by default; an identical build, its code proved by a challenge
-		local BUILD_POLICIES = { "Builds: any of this network version", "Builds: the host's version", "Builds: identical to the host's" }
+		local BUILD_POLICIES = FE_Texts{ trk("lobby.builds-any-of-this-network-version", "Builds: any of this network version"), trk("lobby.builds-the-hosts-version", "Builds: the host's version"), trk("lobby.builds-identical-to-the-hosts", "Builds: identical to the host's") }
 		if button(BUILD_POLICIES[s.buildPolicy + 1], X(960), Y(900), L(420), L(34)) then
 			s.buildPolicy = (s.buildPolicy + 1) % 3
 			request("skirmish_setting", "buildPolicy=" .. s.buildPolicy)
@@ -1577,16 +1632,16 @@ local function settingsTab()
 		-- each player's pause: so many minutes in every so many of game time (the speed is fixed)
 		local PAUSES, WINDOWS = { 0, 1, 2, 3, 5, 10, 15, 30 }, { 10, 15, 20, 30, 45, 60, 90, 120 }
 		local function nextOf(list, v) for i, x in ipairs(list) do if x > v then return x end end return list[1] end
-		if button(s.pauseMinutes == 0 and "Pause: off" or ("Pause: " .. s.pauseMinutes .. " min each"), X(520), Y(944), L(208), L(34), true, false, FE_Help.idsFor(nil, "pauseMinutes")) then
+		if button(s.pauseMinutes == 0 and tr("fe.pause-off", "Pause: off") or tr("fe.pause-minutes-min-each", "Pause: {minutes} min each", { minutes = s.pauseMinutes }), X(520), Y(944), L(208), L(34), true, false, FE_Help.idsFor(nil, "pauseMinutes")) then
 			s.pauseMinutes = nextOf(PAUSES, s.pauseMinutes)
 			request("skirmish_setting", "pauseMinutes=" .. s.pauseMinutes)
 		end
-		if button("in every " .. s.pauseWindowMinutes .. " min", X(736), Y(944), L(208), L(34), s.pauseMinutes ~= 0, false, FE_Help.idsFor(nil, "pauseWindowMinutes")) then
+		if button(tr("fe.in-every-minutes-min", "in every {minutes} min", { minutes = s.pauseWindowMinutes }), X(736), Y(944), L(208), L(34), s.pauseMinutes ~= 0, false, FE_Help.idsFor(nil, "pauseWindowMinutes")) then
 			s.pauseWindowMinutes = nextOf(WINDOWS, s.pauseWindowMinutes)
 			request("skirmish_setting", "pauseWindowMinutes=" .. s.pauseWindowMinutes)
 		end
 		-- agent control: guests whose game a program plays (Options > Agent control) may join or not
-		if button(s.allowAgents ~= 0 and "Agent players: allowed" or "Agent players: not allowed", X(960), Y(944), L(420), L(34)) then
+		if button(s.allowAgents ~= 0 and tr("fe.agent-players-allowed", "Agent players: allowed") or tr("fe.agent-players-not-allowed", "Agent players: not allowed"), X(960), Y(944), L(420), L(34)) then
 			s.allowAgents = (s.allowAgents ~= 0) and 0 or 1
 			request("skirmish_setting", "allowAgents=" .. s.allowAgents)
 		end
@@ -1594,7 +1649,7 @@ local function settingsTab()
 			-- how many: up to 12 as the host's guests, up to 200 through the relay
 			local most = s.spectatorMode ~= 0 and 200 or 12
 			s.maxSpectators = math.min(most, s.maxSpectators)
-			drawText(FONT_LIST, X(520), Y(988), "at most", WHITE, S)
+			drawText(FONT_LIST, X(520), Y(988), tr("fe.at-most", "at most"), WHITE, S)
 			local down = stepperButton("Minus", "maxSpectators-", X(610), Y(970), L(52))
 			if down > 0 then s.maxSpectators = math.max(1, s.maxSpectators - down * (s.maxSpectators > 20 and 10 or 1)) end
 			centredText(FONT_LIST, tostring(math.floor(s.maxSpectators)), X(666), Y(970), L(80), L(52), WHITE)
@@ -1603,21 +1658,21 @@ local function settingsTab()
 			-- where they watch: as the host's guests, or through the spectator relay (the host's
 			-- Options > Online), so many seconds late
 			local relaySet = getOptionText("spectatorRelay") ~= ""
-			if button(s.spectatorMode ~= 0 and "Spectators: through the relay" or "Spectators: as guests", X(820), Y(980), L(300), L(34), true, false, FE_Help.idsFor(nil, "spectatorMode")) then
+			if button(s.spectatorMode ~= 0 and tr("fe.spectators-through-the-relay", "Spectators: through the relay") or tr("fe.spectators-as-guests", "Spectators: as guests"), X(820), Y(980), L(300), L(34), true, false, FE_Help.idsFor(nil, "spectatorMode")) then
 				s.spectatorMode = (s.spectatorMode ~= 0) and 0 or 1
 				request("skirmish_setting", "spectatorMode=" .. s.spectatorMode)
 			end
 			if s.spectatorMode ~= 0 then
 				local DELAYS = { 0, 30, 60, 120, 180, 300, 600 }
 				local function nextDelay(v) for _, x in ipairs(DELAYS) do if x > v then return x end end return DELAYS[1] end
-				if button("Delay: " .. s.spectatorDelay .. " s", X(1130), Y(980), L(240), L(34), true, false, FE_Help.idsFor(nil, "spectatorDelay")) then
+				if button(tr("fe.delay-seconds-s", "Delay: {seconds} s", { seconds = s.spectatorDelay }), X(1130), Y(980), L(240), L(34), true, false, FE_Help.idsFor(nil, "spectatorDelay")) then
 					s.spectatorDelay = nextDelay(s.spectatorDelay)
 					request("skirmish_setting", "spectatorDelay=" .. s.spectatorDelay)
 				end
 				if not relaySet then
-					drawText(FONT_LIST, X(820), Y(1020), "No spectator relay set (Options > Online)", 0xFF5050FF, S)
+					drawText(FONT_LIST, X(820), Y(1020), tr("fe.no-spectator-relay-set-options-online", "No spectator relay set (Options > Online)"), 0xFF5050FF, S)
 				elseif s.spectatorDelay == 0 then
-					drawText(FONT_LIST, X(820), Y(1020), "No delay: a spectator sees the game live", 0xFF5050FF, S)
+					drawText(FONT_LIST, X(820), Y(1020), tr("fe.no-delay-a-spectator-sees-the-game-live", "No delay: a spectator sees the game live"), 0xFF5050FF, S)
 				end
 			end
 		end
@@ -1625,16 +1680,16 @@ local function settingsTab()
 end
 
 -- wkbai's own: day and night, seasons and weather (Environment.h), each off by default
-local SEASON_NAMES = { "Spring", "Summer", "Autumn", "Winter" }
-local TEMPERATURE_SCALES = { "Celsius", "Fahrenheit", "Kelvin" }
-local SEVERITIES = { "Gentle", "Normal", "Harsh", "Random" }
-local CLOUD_WEATHERS = { "By the cloud cover", "Clear", "Cloudy", "Rain", "Heavy rain", "Thunderstorm", "Fog",
-	"Snow", "Blizzard", "Heatwave", "Drought" }
-local STABILITIES = { "Frequent", "Normal", "Seldom", "Random", "Custom" }
-local MOON_PHASES = { "Natural (AD 1000's, on by the days)", "New moon", "Waxing crescent", "First quarter",
-	"Waxing gibbous", "Full moon", "Waning gibbous", "Third quarter", "Waning crescent" }
-local STABILITY_NOTES = { "A new weather every 1 to 4 minutes.", "A new weather every 3 to 10 minutes.",
-	"A new weather every 8 to 20 minutes.", "Each weather lasts 10-35% of a season's length (45 s - 10 min)." }
+local SEASON_NAMES = FE_Texts{ trk("season.spring", "Spring"), trk("season.summer", "Summer"), trk("season.autumn", "Autumn"), trk("season.winter", "Winter") }
+local TEMPERATURE_SCALES = FE_Texts{ trk("temperature.celsius", "Celsius"), trk("temperature.fahrenheit", "Fahrenheit"), trk("temperature.kelvin", "Kelvin") }
+local SEVERITIES = FE_Texts{ trk("severity.gentle", "Gentle"), trk("severity.normal", "Normal"), trk("severity.harsh", "Harsh"), trk("severity.random", "Random") }
+local CLOUD_WEATHERS = FE_Texts{ trk("weather.by-the-cloud-cover", "By the cloud cover"), trk("weather.clear", "Clear"), trk("weather.cloudy", "Cloudy"), trk("weather.rain", "Rain"), trk("weather.heavy-rain", "Heavy rain"), trk("weather.thunderstorm", "Thunderstorm"), trk("weather.fog", "Fog"),
+	trk("weather.snow", "Snow"), trk("weather.blizzard", "Blizzard"), trk("weather.heatwave", "Heatwave"), trk("weather.drought", "Drought") }
+local STABILITIES = FE_Texts{ trk("stability.frequent", "Frequent"), trk("stability.normal", "Normal"), trk("stability.seldom", "Seldom"), trk("stability.random", "Random"), trk("stability.custom", "Custom") }
+local MOON_PHASES = FE_Texts{ trk("moon.natural-ad-1000s-on-by-the-days", "Natural (AD 1000's, on by the days)"), trk("moon.new-moon", "New moon"), trk("moon.waxing-crescent", "Waxing crescent"), trk("moon.first-quarter", "First quarter"),
+	trk("moon.waxing-gibbous", "Waxing gibbous"), trk("moon.full-moon", "Full moon"), trk("moon.waning-gibbous", "Waning gibbous"), trk("moon.third-quarter", "Third quarter"), trk("moon.waning-crescent", "Waning crescent") }
+local STABILITY_NOTES = FE_Texts{ trk("stability.note.a-new-weather-every-1-to-4-minutes", "A new weather every 1 to 4 minutes."), trk("stability.note.a-new-weather-every-3-to-10-minutes", "A new weather every 3 to 10 minutes."),
+	trk("stability.note.a-new-weather-every-8-to-20-minutes", "A new weather every 8 to 20 minutes."), trk("stability.note.each-weather-lasts-10-35-of-a-seasons", "Each weather lasts 10-35% of a season's length (45 s - 10 min).") }
 -- the weathers each season can bring (ServerEnvironment.cpp WEATHER_WEIGHTS), by EnvWeather + 1
 local SEASON_WEATHERS = {
 	{ true, true, true, true, true, true, true, false, false, false },   -- spring
@@ -1649,76 +1704,73 @@ local function weatherTab()
 		if roundButton(x, y, L(52), s[name] ~= 0, true, FE_Help.idsFor(nil, name), label) then s[name] = (s[name] ~= 0) and 0 or 1 end
 		drawText(FONT_LIST, x + L(64), y + L(18), label, s[name] ~= 0 and YELLOW or WHITE, S)
 	end
-	local function note(x, y, lines)
-		for i, line in ipairs(lines) do drawText(FONT_LIST, x, y + (i - 1) * L(22), line, GREY, S) end
+	local function note(x, y, text, width)
+		for i, line in ipairs(wrapText(FONT_LIST, text, width or L(870))) do drawText(FONT_LIST, x, y + (i - 1) * L(22), line, GREY, S) end
 	end
 	panel(X(28), Y(100), L(930), L(940))
 	panel(X(968), Y(100), L(930), L(940))
 	-- the day: its length, the hour the game starts at
-	switch("dayNight", "Day and night", X(60), Y(124))
-	note(X(60), Y(186), { "The sun moves over the day; its shadows follow it.",
-		"At night sight ranges and the fog of war are shorter,",
-		"except near lit buildings and fires." })
+	switch("dayNight", tr("fe.day-and-night", "Day and night"), X(60), Y(124))
+	note(X(60), Y(186), tr("note.the-sun-moves-over-the-day-its-shadows", "The sun moves over the day; its shadows follow it. At night sight ranges and the fog of war are shorter, except near lit buildings and fires."))
 	if s.dayNight ~= 0 then
-		stepperRow("Day (min)", nil, "dayLength", 1, 2, 240, Y(266))
-		stepperRow("Start hour", nil, "startHour", 1, 0, 23, Y(342))
+		stepperRow(tr("fe.day-min", "Day (min)"), nil, "dayLength", 1, 2, 240, Y(266))
+		stepperRow(tr("fe.start-hour", "Start hour"), nil, "startHour", 1, 0, 23, Y(342))
 		-- the moon's phase: its lit part, its light and its shadows at night
-		local lw = textWidth(FONT_LIST, "Moon", S)
-		drawText(FONT_LIST, X(170) - lw, Y(404), "Moon", WHITE, S)
+		local lw = textWidth(FONT_LIST, tr("fe.moon", "Moon"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(404), tr("fe.moon", "Moon"), WHITE, S)
 		if button(MOON_PHASES[s.moonPhase + 1], X(200), Y(394), L(744), L(36), nil, nil, FE_Help.idsFor(nil, "moonPhase")) then
 			s.moonPhase = (s.moonPhase + 1) % #MOON_PHASES
 		end
 	end
 	-- the seasons: their length (never shorter than a day), the first, the temperature's scale
-	switch("seasons", "Seasons and weather", X(60), Y(444))
-	note(X(60), Y(506), { "Temperature and weather by season: rain, storms, fog, snow,",
-		"heatwaves and droughts, with their effects on the game." })
+	switch("seasons", tr("fe.seasons-and-weather", "Seasons and weather"), X(60), Y(444))
+	note(X(60), Y(506), tr("note.temperature-and-weather-by-season-rain", "Temperature and weather by season: rain, storms, fog, snow, heatwaves and droughts, with their effects on the game."))
 	if s.seasons ~= 0 then
 		local shortest = (s.dayNight ~= 0) and s.dayLength or 2
 		if s.seasonLength < shortest then s.seasonLength = shortest end
-		stepperRow("Season (min)", nil, "seasonLength", 1, shortest, 600, Y(566))
-		local lw = textWidth(FONT_LIST, "First season", S)
-		drawText(FONT_LIST, X(170) - lw, Y(658), "First season", WHITE, S)
+		stepperRow(tr("fe.season-min", "Season (min)"), nil, "seasonLength", 1, shortest, 600, Y(566))
+		local lw = textWidth(FONT_LIST, tr("fe.first-season", "First season"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(658), tr("fe.first-season", "First season"), WHITE, S)
 		if button(SEASON_NAMES[s.startSeason + 1], X(200), Y(646), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "startSeason")) then s.startSeason = (s.startSeason + 1) % 4 end
-		lw = textWidth(FONT_LIST, "Temperature", S)
-		drawText(FONT_LIST, X(170) - lw, Y(724), "Temperature", WHITE, S)
+		lw = textWidth(FONT_LIST, tr("fe.temperature", "Temperature"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(724), tr("fe.temperature", "Temperature"), WHITE, S)
 		if button(TEMPERATURE_SCALES[s.tempScale + 1], X(200), Y(712), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "tempScale")) then s.tempScale = (s.tempScale + 1) % 3 end
 		if s.dayNight ~= 0 then
-			note(X(60), Y(780), { "A season lasts at least one day (" .. math.floor(s.dayLength) .. " min)." })
+			note(X(60), Y(780), tr("fe.a-season-lasts-at-least-one-day-minutes-min", "A season lasts at least one day ({minutes} min).", { minutes = math.floor(s.dayLength) }))
 		end
 		-- how often the weather changes
-		lw = textWidth(FONT_LIST, "Weather changes", S)
-		drawText(FONT_LIST, X(170) - lw, Y(832), "Weather changes", WHITE, S)
+		lw = textWidth(FONT_LIST, tr("fe.weather-changes", "Weather changes"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(832), tr("fe.weather-changes", "Weather changes"), WHITE, S)
 		if button(STABILITIES[s.weatherStability + 1], X(200), Y(820), L(744), L(38)) then
 			s.weatherStability = (s.weatherStability + 1) % #STABILITIES
 		end
 		if s.weatherStability == 4 then
 			-- the minutes between changes: the shortest never above the longest
-			stepperRow("Min. (min)", nil, "weatherMinChange", 1, 1, 120, Y(880))
+			stepperRow(tr("fe.min-min", "Min. (min)"), nil, "weatherMinChange", 1, 1, 120, Y(880))
 			if s.weatherMaxChange < s.weatherMinChange then s.weatherMaxChange = s.weatherMinChange end
-			stepperRow("Max. (min)", nil, "weatherMaxChange", 1, 1, 120, Y(950))
+			stepperRow(tr("fe.max-min", "Max. (min)"), nil, "weatherMaxChange", 1, 1, 120, Y(950))
 			if s.weatherMinChange > s.weatherMaxChange then s.weatherMinChange = s.weatherMaxChange end
 		else
-			note(X(60), Y(880), { STABILITY_NOTES[s.weatherStability + 1] })
+			note(X(60), Y(880), STABILITY_NOTES[s.weatherStability + 1])
 		end
 	else
 		-- without the seasons' weather: the sky's clouds, as they stay all game
-		local lw = textWidth(FONT_LIST, "Clouds", S)
-		drawText(FONT_LIST, X(170) - lw, Y(578), "Clouds", WHITE, S)
+		local lw = textWidth(FONT_LIST, tr("fe.clouds", "Clouds"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(578), tr("fe.clouds", "Clouds"), WHITE, S)
 		if button(CLOUD_WEATHERS[s.cloudWeather + 1], X(200), Y(566), L(744), L(38)) then
 			s.cloudWeather = (s.cloudWeather + 1) % #CLOUD_WEATHERS
 		end
 		if s.cloudWeather == 0 then
-			stepperRow("Cover (%)", nil, "cloudCover", 5, 0, 100, Y(632))
+			stepperRow(tr("fe.cover", "Cover (%)"), nil, "cloudCover", 5, 0, 100, Y(632))
 		end
-		note(X(60), Y(712), { "The look of the sky only; the weather's effects come with the seasons." })
+		note(X(60), Y(712), tr("note.the-look-of-the-sky-only-the-weathers", "The look of the sky only; the weather's effects come with the seasons."))
 	end
 	-- each season's weather
-	drawText(FONT_BUTTON, X(1000), Y(130), "Weather", s.seasons ~= 0 and WHITE or GREY, S)
-	local rows = { { "weatherWinter", "Winter", "snow, blizzards, frost; rivers freeze below 0" },
-		{ "weatherSpring", "Spring", "rain and storms; rivers rise" },
-		{ "weatherSummer", "Summer", "heatwaves, droughts, thunderstorms" },
-		{ "weatherAutumn", "Autumn", "rain, heavy rain, fog" } }
+	drawText(FONT_BUTTON, X(1000), Y(130), tr("fe.weather", "Weather"), s.seasons ~= 0 and WHITE or GREY, S)
+	local rows = { { "weatherWinter", tr("season.winter", "Winter"), tr("season.about.snow-blizzards-frost-rivers-freeze-below-0", "snow, blizzards, frost; rivers freeze below 0") },
+		{ "weatherSpring", tr("season.spring", "Spring"), tr("season.about.rain-and-storms-rivers-rise", "rain and storms; rivers rise") },
+		{ "weatherSummer", tr("season.summer", "Summer"), tr("season.about.heatwaves-droughts-thunderstorms", "heatwaves, droughts, thunderstorms") },
+		{ "weatherAutumn", tr("season.autumn", "Autumn"), tr("season.about.rain-heavy-rain-fog", "rain, heavy rain, fog") } }
 	for i, row in ipairs(rows) do
 		local name, label, hint = row[1], row[2], row[3]
 		local y = Y(180) + (i - 1) * L(78)
@@ -1730,19 +1782,19 @@ local function weatherTab()
 	-- from where the map lies and what is on it
 	do
 		local order = { -1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 }
-		local names = { [-1] = "The map's", [10] = "From the latitude and the map", [0] = "Classic (the game's own)",
-			"Temperate oceanic", "Continental", "Mediterranean", "Steppe", "Hot desert", "River oasis (annual flood)",
-			"Monsoon (dry and wet)", "Tropical rainforest", "Subarctic", [11] = "Maritime subarctic" }
+		local names = FE_Texts{ [-1] = trk("climate.the-maps", "The map's"), [10] = trk("climate.from-the-latitude-and-the-map", "From the latitude and the map"), [0] = trk("climate.classic-the-games-own", "Classic (the game's own)"),
+			trk("climate.temperate-oceanic", "Temperate oceanic"), trk("climate.continental", "Continental"), trk("climate.mediterranean", "Mediterranean"), trk("climate.steppe", "Steppe"), trk("climate.hot-desert", "Hot desert"), trk("climate.river-oasis-annual-flood", "River oasis (annual flood)"),
+			trk("climate.monsoon-dry-and-wet", "Monsoon (dry and wet)"), trk("climate.tropical-rainforest", "Tropical rainforest"), trk("climate.subarctic", "Subarctic"), [11] = trk("climate.maritime-subarctic", "Maritime subarctic") }
 		local on = s.seasons ~= 0
 		local y = Y(496)
-		drawText(FONT_LIST, X(1000), y + L(10), "Climate", on and WHITE or GREY, S)
+		drawText(FONT_LIST, X(1000), y + L(10), tr("fe.climate", "Climate"), on and WHITE or GREY, S)
 		if button(names[s.climate] or names[-1], X(1160), y, L(500), L(38), on, nil, FE_Help.idsFor(nil, "climate")) then
 			local at = 1
 			for k, v in ipairs(order) do if v == s.climate then at = k end end
 			s.climate = order[at % #order + 1]
 		end
 		y = Y(544)
-		drawText(FONT_LIST, X(1000), y + L(10), "Latitude", on and WHITE or GREY, S)
+		drawText(FONT_LIST, X(1000), y + L(10), tr("fe.latitude", "Latitude"), on and WHITE or GREY, S)
 		local big = (isShiftHeld and isShiftHeld()) and 10 or 1
 		local down = stepperButton("Minus", "latitude-", X(1160), y - L(4), L(44))
 		if down > 0 then
@@ -1750,7 +1802,7 @@ local function weatherTab()
 			s.latitude = s.latitude - big * down
 			if s.latitude < -75 then s.latitude = -99 end
 		end
-		local shown = s.latitude < -90 and "The map's" or (math.abs(s.latitude) .. (s.latitude >= 0 and " N" or " S"))
+		local shown = s.latitude < -90 and tr("latitude.the-maps", "The map's") or s.latitude >= 0 and tr("latitude.north.degrees-n", "{degrees} N", { degrees = s.latitude }) or tr("latitude.south.degrees-s", "{degrees} S", { degrees = -s.latitude })
 		centredText(FONT_LIST, shown, X(1210), y - L(4), L(400), L(44), on and WHITE or GREY)
 		local up = stepperButton("Plus", "latitude+", X(1616), y - L(4), L(44))
 		if up > 0 then
@@ -1760,7 +1812,7 @@ local function weatherTab()
 	end
 	if s.seasons ~= 0 and s.weatherStability == 4 then
 		-- custom: the weathers that may come in this game (as far as each season has them)
-		drawText(FONT_LIST, X(1000), Y(596), "Weather that may come (the seasons still decide when):", WHITE, S)
+		drawText(FONT_LIST, X(1000), Y(596), tr("fe.weather-that-may-come-the-seasons-still", "Weather that may come (the seasons still decide when):"), WHITE, S)
 		for w = 1, 10 do
 			local x = X(1000) + ((w - 1) % 2) * L(440)
 			local y = Y(628) + math.floor((w - 1) / 2) * L(46)
@@ -1778,38 +1830,31 @@ local function weatherTab()
 			if not any then none[#none + 1] = SEASON_NAMES[season] end
 		end
 		if #none > 0 then
-			note(X(1000), Y(864), { "None of them in " .. table.concat(none, ", ") .. ": clear weather then." })
+			note(X(1000), Y(864), tr("fe.none-of-them-in-seasons-clear-weather-then", "None of them in {seasons}: clear weather then.", { seasons = table.concat(none, ", ") }))
 		end
 	end
 	-- the peasants' lodging: shown with day and night (sleep) and with the seasons (winter),
 	-- side by side on one row above the cheat mode's
 	if s.dayNight ~= 0 then
-		switch("peasantsSleep", "Peasants sleep at night", X(1000), Y(896))
+		switch("peasantsSleep", tr("fe.peasants-sleep-at-night", "Peasants sleep at night"), X(1000), Y(896))
 	end
 	if s.seasons ~= 0 then
-		switch("farmersWinter", "Farmers winter indoors", X(1440), Y(896))
+		switch("farmersWinter", tr("fe.farmers-winter-indoors", "Farmers winter indoors"), X(1440), Y(896))
 	end
 	if not (s.seasons ~= 0 and s.weatherStability == 4) then
-		note(X(1000), Y(600), { "Gentle: milder seasons, rare storms. Harsh: colder winters, hotter",
-			"summers, more storms, floods and droughts. Random: chosen every year.",
-			"",
-			"Units in the open freeze in the cold (worse marching in snow) and",
-			"can die of thirst in the heat; they are safe at their own or their",
-			"allies' villages and manors. Wet and snowy ground slows them down.",
-			"Lightning strikes units and sets buildings on fire, which rain puts out",
-			"and snow slows. Floods damage buildings and drown units in deep water." })
+		note(X(1000), Y(600), tr("note.gentle-milder-seasons-rare-storms-harsh", "Gentle: milder seasons, rare storms. Harsh: colder winters, hotter summers, more storms, floods and droughts. Random: chosen every year.\n\nUnits in the open freeze in the cold (worse marching in snow) and can die of thirst in the heat; they are safe at their own or their allies' villages and manors. Wet and snowy ground slows them down. Lightning strikes units and sets buildings on fire, which rain puts out and snow slows. Floods damage buildings and drown units in deep water."))
 	end
 	-- the river currents (with the seasons) and the cheat mode side by side on the row below the
 	-- peasants' (as their two switches), the cheat mode's F9 note under it
 	if s.seasons ~= 0 then
-		switch("riverCurrents", "River currents", X(1000), Y(962))
+		switch("riverCurrents", tr("fe.river-currents", "River currents"), X(1000), Y(962))
 	end
 	-- cheat mode: the F9 panel (a skirmish against the AI only, never in multiplayer)
 	if skirmish.multiplayer then
 		s.cheatMode = 0
 	else
-		switch("cheatMode", "Cheat mode", X(1440), Y(962))
-		note(X(1440), Y(1016), { "F9: time of day, season, weather." })
+		switch("cheatMode", tr("fe.cheat-mode", "Cheat mode"), X(1440), Y(962))
+		note(X(1440), Y(1016), tr("note.f9-time-of-day-season-weather", "F9: time of day, season, weather."), L(440))
 	end
 end
 
@@ -1818,71 +1863,51 @@ end
 skirmish.windTab = function()
 	-- (by windFrom + 1: 1-8 the eight main points, 9-16 the ones between them; order: round the
 	-- compass, the button's steps)
-	local WIND_FROM = { "Random (mostly westerly)", "North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west",
-		"North-north-east", "East-north-east", "East-south-east", "South-south-east", "South-south-west", "West-south-west", "West-north-west", "North-north-west",
+	local WIND_FROM = FE_Texts{ trk("wind.from.random-mostly-westerly", "Random (mostly westerly)"), trk("wind.from.north", "North"), trk("wind.from.north-east", "North-east"), trk("wind.from.east", "East"), trk("wind.from.south-east", "South-east"), trk("wind.from.south", "South"), trk("wind.from.south-west", "South-west"), trk("wind.from.west", "West"), trk("wind.from.north-west", "North-west"),
+		trk("wind.from.north-north-east", "North-north-east"), trk("wind.from.east-north-east", "East-north-east"), trk("wind.from.east-south-east", "East-south-east"), trk("wind.from.south-south-east", "South-south-east"), trk("wind.from.south-south-west", "South-south-west"), trk("wind.from.west-south-west", "West-south-west"), trk("wind.from.west-north-west", "West-north-west"), trk("wind.from.north-north-west", "North-north-west"),
 		order = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 } }
-	local WIND_STRENGTHS = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" }
-	local WIND_STRENGTH_NOTES = {
-	"Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and",
-	"droughts, strong in heavy rain, gales in thunderstorms and blizzards; it rises and",
-	"falls as it goes, and gusts." }
+	local WIND_STRENGTHS = FE_Texts{ trk("wind.strength.by-the-weather", "By the weather"), trk("wind.strength.calm", "Calm"), trk("wind.strength.light", "Light"), trk("wind.strength.breeze", "Breeze"), trk("wind.strength.strong", "Strong"), trk("wind.strength.gale", "Gale") }
+	local WIND_STRENGTH_NOTES = tr("note.calm-in-fog-light-in-a-heatwave-a-breeze", "Calm in fog, light in a heatwave, a breeze when clear or cloudy, fresh in rain and droughts, strong in heavy rain, gales in thunderstorms and blizzards; it rises and falls as it goes, and gusts.")
 	local s = skirmish.settings
 	local function switch(name, label, x, y)
 		if roundButton(x, y, L(52), s[name] ~= 0, true, FE_Help.idsFor(nil, name), label) then s[name] = (s[name] ~= 0) and 0 or 1 end
 		drawText(FONT_LIST, x + L(64), y + L(18), label, s[name] ~= 0 and YELLOW or WHITE, S)
 	end
-	local function note(x, y, lines)
-		for i, line in ipairs(lines) do drawText(FONT_LIST, x, y + (i - 1) * L(22), line, GREY, S) end
+	local function note(x, y, text, width)
+		for i, line in ipairs(wrapText(FONT_LIST, text, width or L(870))) do drawText(FONT_LIST, x, y + (i - 1) * L(22), line, GREY, S) end
 	end
 	panel(X(28), Y(100), L(930), L(940))
 	panel(X(968), Y(100), L(930), L(940))
-	switch("wind", "Wind", X(60), Y(124))
-	note(X(60), Y(186), { "The wind blows over the land, the same for every player: the clouds,",
-		"the rain and the snow, smoke and flames, the sea's waves, the grass,",
-		"the banners and the trees move with it." })
+	switch("wind", tr("fe.wind", "Wind"), X(60), Y(124))
+	note(X(60), Y(186), tr("note.the-wind-blows-over-the-land-the-same-for", "The wind blows over the land, the same for every player: the clouds, the rain and the snow, smoke and flames, the sea's waves, the grass, the banners and the trees move with it."))
 	if s.wind ~= 0 then
-		local lw = textWidth(FONT_LIST, "From", S)
-		drawText(FONT_LIST, X(170) - lw, Y(278), "From", WHITE, S)
+		local lw = textWidth(FONT_LIST, tr("fe.from", "From"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(278), tr("fe.from", "From"), WHITE, S)
 		if button(WIND_FROM[s.windFrom + 1], X(200), Y(266), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windFrom")) then
 			for i, v in ipairs(WIND_FROM.order) do
 				if v == s.windFrom then s.windFrom = WIND_FROM.order[i % #WIND_FROM.order + 1] break end
 			end
 		end
-		lw = textWidth(FONT_LIST, "Strength", S)
-		drawText(FONT_LIST, X(170) - lw, Y(344), "Strength", WHITE, S)
+		lw = textWidth(FONT_LIST, tr("fe.strength", "Strength"), S)
+		drawText(FONT_LIST, X(170) - lw, Y(344), tr("fe.strength", "Strength"), WHITE, S)
 		if button(WIND_STRENGTHS[s.windStrength + 1], X(200), Y(332), L(744), L(38), nil, nil, FE_Help.idsFor(nil, "windStrength")) then
 			s.windStrength = (s.windStrength + 1) % #WIND_STRENGTHS
 		end
 		if s.windStrength == 0 then
 			note(X(60), Y(394), WIND_STRENGTH_NOTES)
 		else
-			note(X(60), Y(394), { "About that strength all game, rising and falling a little, with gusts." })
+			note(X(60), Y(394), tr("note.about-that-strength-all-game-rising-and", "About that strength all game, rising and falling a little, with gusts."))
 		end
-		switch("windVeers", "Changes direction", X(60), Y(486))
-		note(X(60), Y(548), { "It veers slowly, up to 35 degrees either way, faster in storms;",
-			"off: it keeps its way all game." })
-		switch("windEffects", "Effects on the game", X(60), Y(618))
-		note(X(60), Y(680), { "Off: the wind is only seen." })
+		switch("windVeers", tr("fe.changes-direction", "Changes direction"), X(60), Y(486))
+		note(X(60), Y(548), tr("note.it-veers-slowly-up-to-35-degrees-either-way", "It veers slowly, up to 35 degrees either way, faster in storms; off: it keeps its way all game."))
+		switch("windEffects", tr("fe.effects-on-the-game", "Effects on the game"), X(60), Y(618))
+		note(X(60), Y(680), tr("note.off-the-wind-is-only-seen", "Off: the wind is only seen."))
 	end
 	-- ebb and tide (Tide.h), with or without the wind
-	switch("tides", "Ebb and tide", X(60), Y(780))
-	note(X(60), Y(842), { "The open sea falls and rises twice a day, most at new and full moon",
-		"(springs), least at the quarters (neaps). At low tide units wade over",
-		"the flats; the rising water cuts them off; boats run aground." })
-	drawText(FONT_BUTTON, X(1000), Y(130), "Effects on the game", (s.wind ~= 0 and s.windEffects ~= 0) and WHITE or GREY, S)
-	note(X(1000), Y(190), {
-		"Wildfires (with the seasons: heatwaves and droughts) break out more",
-		"often in the wind and spread faster and further, mostly downwind; they",
-		"burn hotter and out sooner, set buildings alight more often, and in a",
-		"strong wind throw embers well ahead of the fire.",
-		"",
-		"Wind chill: a wind makes the cold bite (1.5 degrees in a gentle",
-		"breeze, 5 in a gale): units in the open freeze sooner, most in a",
-		"blizzard. In the heat it cools them a little.",
-		"",
-		"Without the seasons only boats feel the wind; the rest is the look.",
-		"",
-		"The trees bending in it: Options, Terrain, \"Trees in the wind\"." })
+	switch("tides", tr("fe.ebb-and-tide", "Ebb and tide"), X(60), Y(780))
+	note(X(60), Y(842), tr("note.the-open-sea-falls-and-rises-twice-a-day", "The open sea falls and rises twice a day, most at new and full moon (springs), least at the quarters (neaps). At low tide units wade over the flats; the rising water cuts them off; boats run aground."))
+	drawText(FONT_BUTTON, X(1000), Y(130), tr("fe.effects-on-the-game", "Effects on the game"), (s.wind ~= 0 and s.windEffects ~= 0) and WHITE or GREY, S)
+	note(X(1000), Y(190), tr("note.wildfires-with-the-seasons-heatwaves-and", "Wildfires (with the seasons: heatwaves and droughts) break out more often in the wind and spread faster and further, mostly downwind; they burn hotter and out sooner, set buildings alight more often, and in a strong wind throw embers well ahead of the fire.\n\nWind chill: a wind makes the cold bite (1.5 degrees in a gentle breeze, 5 in a gale): units in the open freeze sooner, most in a blizzard. In the heat it cools them a little.\n\nWithout the seasons only boats feel the wind; the rest is the look.\n\nThe trees bending in it: Options, Terrain, \"Trees in the wind\"."))
 end
 
 -- "2 Player 4 Peaks.lvl" -> "4 Peaks (2)"
@@ -1950,9 +1975,9 @@ local function sendLobbyState()
 	local valhalla = skirmish.settings.mode == 1
 	-- after the title: each player's pause ("\tP<minutes>/<window>"), a Valhalla game's points ("\tV<points>", last)
 	local pause = "\tP" .. skirmish.settings.pauseMinutes .. "/" .. skirmish.settings.pauseWindowMinutes
-	local lines = { levelTitle(skirmish.level) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
+	local lines = { trSource(levelTitle(skirmish.level)) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
 	for _, slot in ipairs(skirmish.slots) do
-		local text = slotText(slot)
+		local text = slotText(slot, true)
 		if valhalla and (slot.type == "human" or slot.type == "guest") then
 			local army = slot.type == "human" and skirmish.army or { alignment = "", list = slot.army or {} }
 			text = text .. " [" .. (army.alignment == "Random" and "?" or tostring(skirmishArmyCost(army.list))) .. "]"
@@ -1972,7 +1997,7 @@ end
 -- service that is signed in (Nakama, plugins) when ticked ("chosen": the choice stays for the
 -- session, kept by the program).
 local function offerRow(x, y)
-	drawText(FONT_LIST, x, y + L(4), "Offer on:", WHITE, S)
+	drawText(FONT_LIST, x, y + L(4), tr("fe.offer-on", "Offer on:"), WHITE, S)
 	x = x + L(80)
 	local services = getMatchmakingServices()
 	for _, s in ipairs(services) do
@@ -2251,7 +2276,7 @@ local function drawLobby(multiplayer)
 	if skirmish.renaming then mouse.blocked = true end
 	if multiplayer then handleGuestRequests() end
 	title(T(multiplayer and "FRONT_END_MAIN_MENU_MULTIPLAYER" or "FRONT_END_LOBBY_TITLE_SKIRMISH"))
-	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), "Seasons & Weather", "Wind & Tides" }
+	local labels = { T("FRONT_END_LOBBY_CHAT"), T("FRONT_END_LOBBY_SETTINGS"), tr("fe.seasons-weather", "Seasons & Weather"), tr("fe.wind-tides", "Wind & Tides") }
 	-- Valhalla: the Army Enlistment tab
 	local valhalla = skirmish.settings.mode == 1
 	if valhalla then labels[5] = T("FRONT_END_LOBBY_ARMIES") elseif skirmish.tab == 5 then skirmish.tab = 1 end
@@ -2265,7 +2290,7 @@ local function drawLobby(multiplayer)
 	if multiplayer then
 		local agents = getAgentPlayers()
 		if #agents > 0 then
-			drawText(FONT_LIST, X(24), Y(1040), "[AGENT] Agent control on for: " .. table.concat(agents, ", "), YELLOW, S)
+			drawText(FONT_LIST, X(24), Y(1040), tr("fe.agent-agent-control-on-for-names", "[AGENT] Agent control on for: {names}", { names = table.concat(agents, ", ") }), YELLOW, S)
 		end
 	end
 	local humans = 0
@@ -2377,15 +2402,15 @@ function mpMap.update()
 	end
 	if md.state == "ask" and not dialog then
 		mpMap.dialog = "ask"
-		dialog = { text = "To play on this host you need to download the map " .. md.title .. " (" .. mpMap.megabytes(md.bytes) .. ").",
+		dialog = { text = tr("fe.to-play-on-this-host-you-need-to-download", "To play on this host you need to download the map {map} ({size}).", { map = md.title, size = mpMap.megabytes(md.bytes) }),
 			buttons = {
-				{ "Download", function() dialog = nil; mpMap.dialog = nil; request("map_download") end },
+				{ tr("fe.download", "Download"), function() dialog = nil; mpMap.dialog = nil; request("map_download") end },
 				{ T("FRONT_END_BUTTON_CANCEL"), function() dialog = nil; mpMap.dialog = nil; request("map_cancel") end },
 			} }
 		mpMap.opened = dialog
 	elseif md.state == "failed" and not dialog then
 		mpMap.dialog = "failed"
-		dialog = { text = "The host's map " .. md.title .. " could not be downloaded: " .. md.error,
+		dialog = { text = tr("fe.the-hosts-map-map-could-not-be-downloaded", "The host's map {map} could not be downloaded: {reason}", { map = md.title, reason = md.error }),
 			buttons = { { T("FRONT_END_BUTTON_OK"), function() dialog = nil; mpMap.dialog = nil; request("map_cancel") end } } }
 		mpMap.opened = dialog
 	end
@@ -2399,17 +2424,17 @@ Screens.mpguest = {
 		local status = getLobbyStatus()
 		local refused = string.match(status, "^refused:(.*)$")
 		local joining, relay = getJoining()
-		local to = relay and ("the spectator relay " .. joining) or joining
-		local statusText = (status == "connected" or status == "seats") and ("Connected as " .. getPlayerName())
-			or (status == "connecting") and ("Connecting to " .. to .. " ...")
-			or refused and ((relay and "The spectator relay" or "The host") .. " turned you away: " .. refused)
-			or (status == "notfound") and ("The address of " .. to .. " isn't found")
-			or ("No connection to " .. to)
+		local to = relay and tr("fe.the-spectator-relay-address", "the spectator relay {address}", { address = joining }) or joining
+		local statusText = (status == "connected" or status == "seats") and tr("fe.connected-as-name", "Connected as {name}", { name = getPlayerName() })
+			or (status == "connecting") and tr("fe.connecting-to-address", "Connecting to {address} ...", { address = to })
+			or refused and (relay and tr("fe.the-spectator-relay-turned-you-away-reason", "The spectator relay turned you away: {reason}", { reason = refused }) or tr("fe.the-host-turned-you-away-reason", "The host turned you away: {reason}", { reason = refused }))
+			or (status == "notfound") and tr("fe.the-address-of-address-isnt-found", "The address of {address} isn't found", { address = to })
+			or tr("fe.no-connection-to-address", "No connection to {address}", { address = to })
 		drawText(FONT_TEXT, X(28), Y(92), statusText, (status == "lost" or status == "notfound" or refused) and 0xFF6060FF or WHITE, S)
 		local md = mpMap.update()
 		if md.state == "downloading" then
 			local pct = md.bytes > 0 and math.floor(100 * md.done / md.bytes) or 0
-			drawText(FONT_LIST, X(960), Y(98), "Downloading the host's map " .. md.title .. ": " .. pct .. "% (" .. mpMap.megabytes(md.done) .. " of " .. mpMap.megabytes(md.bytes) .. ")", YELLOW, S)
+			drawText(FONT_LIST, X(960), Y(98), tr("fe.downloading-the-hosts-map-map-percent-done", "Downloading the host's map {map}: {percent}% ({done} of {size})", { map = md.title, percent = pct, done = mpMap.megabytes(md.done), size = mpMap.megabytes(md.bytes) }), YELLOW, S)
 		end
 		local state = getLobbyState()
 		local lines = {}
@@ -2424,12 +2449,12 @@ Screens.mpguest = {
 		-- agent control: who has it on (the host's list)
 		local agents = getAgentPlayers()
 		if #agents > 0 then
-			drawText(FONT_LIST, X(28), Y(1010), "[AGENT] Agent control on for: " .. table.concat(agents, ", "), YELLOW, S)
+			drawText(FONT_LIST, X(28), Y(1010), tr("fe.agent-agent-control-on-for-names", "[AGENT] Agent control on for: {names}", { names = table.concat(agents, ", ") }), YELLOW, S)
 		end
 		if status == "seats" then
 			-- the game is running: a place an AI plays or whose human left, or watching
 			drawText(FONT_TEXT, X(32), Y(140), lines[1] or "", YELLOW, S)
-			drawText(FONT_LIST, X(32), Y(180), "Choose a place in the game:", WHITE, S)
+			drawText(FONT_LIST, X(32), Y(180), tr("fe.choose-a-place-in-the-game", "Choose a place in the game:"), WHITE, S)
 			local row, watch, relay = 0, 0, nil
 			for i = 2, #lines do
 				local kind, name, colour, team, id = string.match(lines[i], "^(%a)|(.-)|(%d+)|(%d+)|(%d+)$")
@@ -2441,23 +2466,23 @@ Screens.mpguest = {
 						if mouse.released then request("take_seat", id) end
 					end
 					drawImage(colourSwatch(tonumber(colour)), X(36), ry + L(4), L(36), L(14))
-					drawText(FONT_LIST, X(84), ry + L(2), name .. (kind == "A" and "  (AI General)" or "  (left the game)"), YELLOW, S)
+					drawText(FONT_LIST, X(84), ry + L(2), name .. "  (" .. (kind == "A" and tr("fe.ai-general", "AI General") or tr("fe.left-the-game", "left the game")) .. ")", YELLOW, S)
 				end
 				local n = string.match(lines[i], "^S|(%d+)$")
 				if n then watch = tonumber(n) end
 				local relayAddress, relayGame, relayKey = string.match(lines[i], "^R|(.-)|(.-)|(.*)$")
 				if relayAddress then relay = { address = relayAddress, game = relayGame, key = relayKey } end
 			end
-			if row == 0 then drawText(FONT_LIST, X(32), Y(210), "No place is free.", GREY, S) end
+			if row == 0 then drawText(FONT_LIST, X(32), Y(210), tr("fe.no-place-is-free", "No place is free."), GREY, S) end
 			if watch > 0 then
-				if button("Watch the game", X(32), Y(940), L(300), L(28)) then request("take_seat", "0") end
-				drawText(FONT_LIST, X(350), Y(946), watch .. " spectator place" .. (watch == 1 and "" or "s") .. " free", GREY, S)
+				if button(tr("fe.watch-the-game", "Watch the game"), X(32), Y(940), L(300), L(28)) then request("take_seat", "0") end
+				drawText(FONT_LIST, X(350), Y(946), trn("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", watch), GREY, S)
 			elseif relay then
 				-- the host sends its spectators to a relay: this game's id there, a few minutes late
-				if button("Watch through the relay", X(32), Y(940), L(300), L(28), true, nil, FE_Help.idsFor(nil, "watch-relay")) then
+				if button(tr("fe.watch-through-the-relay", "Watch through the relay"), X(32), Y(940), L(300), L(28), true, nil, FE_Help.idsFor(nil, "watch-relay")) then
 					request("watch_relay", relay.address .. "\t" .. relay.game .. "\t" .. relay.key)
 				end
-				drawText(FONT_LIST, X(350), Y(946), "The game is shown some time late (" .. relay.address .. ")", GREY, S)
+				drawText(FONT_LIST, X(350), Y(946), tr("fe.the-game-is-shown-some-time-late-address", "The game is shown some time late ({address})", { address = relay.address }), GREY, S)
 			end
 		elseif state ~= "" then
 			drawText(FONT_TEXT, X(32), Y(140), lines[1] or "", YELLOW, S)
@@ -2493,18 +2518,17 @@ Screens.mpguest = {
 						drawText(FONT_LIST, X(770), ry, tonumber(team) > 0 and team or "-", WHITE, S)
 					end
 					if kind == "G" then
-						drawText(FONT_LIST, X(830), ry, ready == "1" and "ready" or "", 0xFF80FF80, S)
+						drawText(FONT_LIST, X(830), ry, ready == "1" and tr("fe.ready", "ready") or "", 0xFF80FF80, S)
 					end
 				end
 			end
 			if pauseMinutes then
-				drawText(FONT_LIST, X(32), Y(950), (pauseMinutes == "0" and "Pausing is off in this game"
-					or ("Each player may pause " .. pauseMinutes .. " min in every " .. pauseWindow .. " min of game time"))
-					.. "; the speed is fixed.", WHITE, S)
+				drawText(FONT_LIST, X(32), Y(950), pauseMinutes == "0" and tr("fe.pausing-is-off-in-this-game-the-speed-is", "Pausing is off in this game; the speed is fixed.")
+					or tr("fe.each-player-may-pause-minutes-min-in-every", "Each player may pause {minutes} min in every {window} min of game time; the speed is fixed.", { minutes = pauseMinutes, window = pauseWindow }), WHITE, S)
 			end
-			drawText(FONT_LIST, X(32), Y(980), "Click a free position to take it, your colour or team to change it.", GREY, S)
+			drawText(FONT_LIST, X(32), Y(980), tr("fe.click-a-free-position-to-take-it-your", "Click a free position to take it, your colour or team to change it."), GREY, S)
 		elseif status == "connected" then
-			drawText(FONT_LIST, X(32), Y(140), "Waiting for the host ...", GREY, S)
+			drawText(FONT_LIST, X(32), Y(140), tr("fe.waiting-for-the-host", "Waiting for the host ..."), GREY, S)
 		end
 		-- Valhalla: the guest's own army (Army Enlistment), sent to the host as it changes
 		if mpGuestArmyOpen and valhallaPoints then
@@ -2522,7 +2546,7 @@ Screens.mpguest = {
 			mpGuestArmySent = false
 		end
 		-- Ready: the host starts once every guest is
-		if button(mpGuestReady and "Not ready" or "Ready", X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "" and md.state == "") then
+		if button(mpGuestReady and tr("fe.not-ready-2", "Not ready") or tr("fe.ready-2", "Ready"), X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "" and md.state == "") then
 			request("lobby_request", "ready " .. (mpGuestReady and 0 or 1))
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then Screens.mpguest.onEscape() end
@@ -3020,7 +3044,7 @@ Screens.campaignmap = {
 		line(FONT_LIST, count .. " / " .. #def.nodes, YELLOW)
 		-- a branching campaign whose branch has come to its end (step 17.11)
 		if def.kind == "branching" and count > 0 and next(attackable) == nil then
-			line(FONT_LIST, T("FRONT_END_CAMPAIGN_TITLE") .. ": " .. campaign.nodeText(def, "name") .. " - the end", 0xFF80FF80)
+			line(FONT_LIST, tr("fe.campaign-name-the-end", "{campaign}: {name} - the end", { campaign = T("FRONT_END_CAMPAIGN_TITLE"), name = campaign.nodeText(def, "name") }), 0xFF80FF80)
 		end
 		-- the carried-over resources, population and Advances (the original's panel)
 		local function item(...)
@@ -3041,7 +3065,7 @@ Screens.campaignmap = {
 		if prov then
 			line(FONT_BUTTON, campaign.nodeText(prov, "name"), 0xFF9CE6F0)
 			y = y + L(6)
-			if conquered[prov.key] then line(FONT_LIST, "Conquered", 0xFF80FF80) end
+			if conquered[prov.key] then line(FONT_LIST, tr("fe.conquered", "Conquered"), 0xFF80FF80) end
 			for _, g in ipairs(campaign.provinceGenerals(prov)) do
 				line(FONT_LIST, g.name .. " (" .. g.tier .. (g.alignment ~= "" and (", " .. g.alignment) or "") .. ")", YELLOW)
 			end
@@ -3157,10 +3181,11 @@ local GE_DIPLOMATIC = {
 	{ "Chattiness AI Stat", { "CHATTINESS" } },
 }
 local GE_CATEGORIES = { "CONSCRIPT", "VETERAN", "ELITE" }
-local GE_ALIGNMENTS = { "Pagan", "Renaissance", "Imperial" }
+local GE_ALIGNMENTS = { "Pagan", "Renaissance", "Imperial",
+	names = FE_Texts{ trk("path.pagan", "Pagan"), trk("path.renaissance", "Renaissance"), trk("path.imperial", "Imperial") } }
 
-local editor = { name = { text = "", hint = "Type the general's name" },
-	background = { text = "", hint = "The general's story, shown in the skirmish lobby (optional)" },
+local editor = { name = FE_Texts{ text = "", hint = trk("fe.type-the-generals-name", "Type the general's name") },
+	background = FE_Texts{ text = "", hint = trk("fe.the-generals-story-shown-in-the-skirmish", "The general's story, shown in the skirmish lobby (optional)") },
 	stats = {}, portrait = 1, category = 2, alignment = 2, editing = 0 }
 
 local function editorPortraits()
@@ -3224,10 +3249,10 @@ Screens.generaleditor = {
 
 		-- category, alignment, random
 		-- (each says what it sets: a bare "Veteran" and "Renaissance" read as nothing, the user 2026-11-24)
-		if button("Tier: " .. T(TIER_TEXT[GE_CATEGORIES[editor.category]] or GE_CATEGORIES[editor.category]), px(10), py(320), pl(150), pl(22)) then
+		if button(tr("fe.tier-tier", "Tier: {tier}", { tier = T(TIER_TEXT[GE_CATEGORIES[editor.category]] or GE_CATEGORIES[editor.category]) }), px(10), py(320), pl(150), pl(22)) then
 			editor.category = editor.category % #GE_CATEGORIES + 1
 		end
-		if button("Path: " .. GE_ALIGNMENTS[editor.alignment], px(10), py(346), pl(150), pl(22), nil, nil, FE_Help.idsFor(nil, "alignment")) then
+		if button(tr("fe.path-path", "Path: {path}", { path = GE_ALIGNMENTS.names[editor.alignment] }), px(10), py(346), pl(150), pl(22), nil, nil, FE_Help.idsFor(nil, "alignment")) then
 			editor.alignment = editor.alignment % #GE_ALIGNMENTS + 1
 		end
 		if button(T("FRONT_END_GENERAL_CREATION_RANDOM"), px(10), py(372), pl(150), pl(22)) then
@@ -3264,7 +3289,7 @@ Screens.generaleditor = {
 		local custom = customGenerals()
 		local current = custom[editor.editing]
 		-- (its own text, not New AI General's: the button next to Delete is that one)
-		if button(current and current.name or (#custom > 0 and ("Your generals (" .. #custom .. ")") or "Your generals: none yet"),
+		if button(current and current.name or (#custom > 0 and tr("fe.your-generals-count", "Your generals ({count})", { count = #custom }) or tr("fe.your-generals-none-yet", "Your generals: none yet")),
 				px(174), py(375), pl(200), pl(22), #custom > 0) then
 			editor.editing = (editor.editing + 1) % (#custom + 1)
 			editorLoad(custom[editor.editing])
@@ -3299,7 +3324,7 @@ Screens.generaleditor = {
 			local ok = saveAIGeneral({ name = name, category = GE_CATEGORIES[editor.category], alignment = GE_ALIGNMENTS[editor.alignment],
 				portrait = portraits[editor.portrait] or "", background = editor.background.text, stats = editor.stats })
 			generalsByBlueprint = nil
-			notice = { text = ok and (name .. ": " .. T("FRONT_END_BUTTON_SAVE")) or ("Could not save \"" .. name .. "\""), until_ = getTime() + 2.5 }
+			notice = { text = ok and (name .. ": " .. T("FRONT_END_BUTTON_SAVE")) or tr("fe.could-not-save-name", "Could not save \"{name}\"", { name = name }), until_ = getTime() + 2.5 }
 			for i, g in ipairs(customGenerals()) do if g.name == name then editor.editing = i end end
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), px(330), py(440), pl(220), pl(25)) then pop() end
@@ -3350,13 +3375,13 @@ Screens.mpload = {
 
 		-- the saved players and who takes them
 		panel(X(20), Y(92), L(930), L(600))
-		drawText(FONT_LIST, X(28), Y(98), "#  Saved player  ->  played by", WHITE, S)
+		drawText(FONT_LIST, X(28), Y(98), tr("fe.saved-player-played-by", "#  Saved player  ->  played by"), WHITE, S)
 		local rows = {}
 		for i, h in ipairs(humans) do
 			local by, c
-			if h.who == "H" then by, c = getPlayerName() .. " (host)", 0xFF80FF80
+			if h.who == "H" then by, c = tr("fe.name-host-2", "{name} (host)", { name = getPlayerName() }), 0xFF80FF80
 			elseif guestOf(h.who) then by, c = guestOf(h.who).name, 0xFF80FF80
-			else by, c = "AI General", YELLOW end
+			else by, c = tr("fe.ai-general", "AI General"), YELLOW end
 			rows[i] = { i .. "  " .. h.name .. "  ->  " .. by, c }
 		end
 		listBox(mpLoad.list, rows, X(22), Y(116), L(926), L(574), FE_Help.idsFor(nil, "players"))
@@ -3365,8 +3390,8 @@ Screens.mpload = {
 			for _, h in ipairs(humans) do if h.who == who then h.who = "AI" end end
 			sel.who = who
 		end
-		if button("Me", X(28), Y(700), L(200), L(28), sel ~= nil) then give("H") end
-		if button("AI General", X(240), Y(700), L(200), L(28), sel ~= nil) then sel.who = "AI" end
+		if button(tr("fe.me", "Me"), X(28), Y(700), L(200), L(28), sel ~= nil) then give("H") end
+		if button(tr("fe.ai-general", "AI General"), X(240), Y(700), L(200), L(28), sel ~= nil) then sel.who = "AI" end
 
 		-- the guests: a click gives the selected player to one
 		panel(X(960), Y(92), L(942), L(300))
@@ -3380,7 +3405,7 @@ Screens.mpload = {
 		mpLoad.guestList.selected = 0
 		listBox(mpLoad.guestList, grows, X(962), Y(116), L(938), L(274), FE_Help.idsFor(nil, "guests"))
 		if mpLoad.guestList.selected > 0 and sel then give("G" .. guests[mpLoad.guestList.selected].id) end
-		if #guests == 0 then drawText(FONT_LIST, X(970), Y(120), "Waiting for players to join ...", GREY, S) end
+		if #guests == 0 then drawText(FONT_LIST, X(970), Y(120), tr("fe.waiting-for-players-to-join", "Waiting for players to join ..."), GREY, S) end
 		chatPanel(X(960), Y(400), L(942), L(600))
 
 		-- the guests see this lobby
@@ -3420,13 +3445,13 @@ local mpState = { tab = 1, saves = { selected = 0, scroll = 0 } }
 -- its name (getGameList). The rows are the groups' headings and their games; a game row keeps
 -- its service and id, so the selection stays on it while the list changes.
 local gameList = { scroll = 0, selectedKey = nil, lastRefresh = -100, hideFull = false, hidePassword = false }
-local GAME_COLUMNS = { { "Game", 12 }, { "Map", 460 }, { "Players", 860 }, { "Lock", 1010 }, { "Mods", 1110 }, { "Ping", 1330 }, { "", 1440 } }
+local GAME_COLUMNS = { FE_Texts{ trk("games.game", "Game"), 12 }, FE_Texts{ trk("games.map", "Map"), 460 }, FE_Texts{ trk("games.players", "Players"), 860 }, FE_Texts{ trk("games.lock", "Lock"), 1010 }, FE_Texts{ trk("games.mods", "Mods"), 1110 }, FE_Texts{ trk("games.ping", "Ping"), 1330 }, { "", 1440 } }
 local function gameRows()
 	local rows = {}
 	for _, g in ipairs(getGameList()) do
 		local heading = g.title
 		if g.state ~= "ready" then heading = heading .. "  (" .. g.state .. (g.text ~= "" and (": " .. g.text) or "") .. ")"
-		elseif #g.games == 0 then heading = heading .. "  (no games found)" end
+		elseif #g.games == 0 then heading = heading .. "  (" .. tr("fe.no-games-found", "no games found") .. ")" end
 		rows[#rows + 1] = { heading = heading, ready = g.state == "ready" }
 		for _, game in ipairs(g.games) do
 			rows[#rows + 1] = { game = game, service = g.id, key = g.id .. "\t" .. game.id }
@@ -3472,12 +3497,12 @@ local function drawGameList(x, y, w, h)
 			end
 			local c = joinable and YELLOW or GREY
 			local players = game.players .. " / " .. game.places
-			if game.allowSpectators then players = players .. "  +" .. game.spectators .. " watch" .. (game.relay ~= "" and " (relay)" or "") end
+			if game.allowSpectators then players = players .. "  " .. (game.relay ~= "" and tr("fe.count-watch-relay", "+{count} watch (relay)", { count = game.spectators }) or tr("fe.count-watch", "+{count} watch", { count = game.spectators })) end
 			local cells = {
-				game.name, game.map, players, game.password and "locked" or "",
-				game.versionOk and game.mods or "other version",
-				game.ping >= 0 and (game.ping .. " ms") or "-",
-				game.running and "in progress" or "lobby",
+				game.name, game.map, players, game.password and tr("games.locked", "locked") or "",
+				game.versionOk and game.mods or tr("fe.other-version", "other version"),
+				game.ping >= 0 and tr("fe.ping-ms", "{ping} ms", { ping = game.ping }) or "-",
+				game.running and tr("games.in-progress", "in progress") or tr("games.lobby", "lobby"),
 			}
 			for i, text in ipairs(cells) do
 				local colour = c
@@ -3504,7 +3529,7 @@ Screens.multiplayer = {
 		title(T("FRONT_END_MAIN_MENU_MULTIPLAYER"))
 		-- a new game on a map, or a saved game to go on with
 		-- or a game to join: the local network's and the matchmaking services'
-		mpState.tab = tabs({ "New Game", T("FRONT_END_MAIN_MENU_LOAD_GAME"), "Find Games" }, mpState.tab, X(20), Y(50), L(30), nil,
+		mpState.tab = tabs({ tr("fe.new-game", "New Game"), T("FRONT_END_MAIN_MENU_LOAD_GAME"), tr("fe.find-games", "Find Games") }, mpState.tab, X(20), Y(50), L(30), nil,
 			{ FE_Help.idsFor(nil, "new-game"), FE_Help.idsFor(nil, "load-game"), FE_Help.idsFor(nil, "games") })
 		local chosen, listed, activated
 		if mpState.tab == 1 then
@@ -3513,7 +3538,7 @@ Screens.multiplayer = {
 			listed, activated = drawGameList(X(20), Y(80), L(1880), L(880))
 			-- the filter
 			local fx = X(1200)
-			for _, f in ipairs({ { "hideFull", "Hide full" }, { "hidePassword", "Hide locked" } }) do
+			for _, f in ipairs({ { "hideFull", tr("fe.hide-full", "Hide full") }, { "hidePassword", tr("fe.hide-locked", "Hide locked") } }) do
 				if roundButton(fx, Y(52), L(22), gameList[f[1]], true, FE_Help.idsFor(nil, f[1] == "hideFull" and "games/hide-full" or "games/hide-locked"), f[2]) then
 					gameList[f[1]] = not gameList[f[1]]
 					setGameListFilter({ hideFull = gameList.hideFull, hidePassword = gameList.hidePassword })
@@ -3521,15 +3546,15 @@ Screens.multiplayer = {
 				drawText(FONT_LIST, fx + L(28), Y(56), f[2], YELLOW, S)
 				fx = fx + L(140)
 			end
-			if button("Refresh", X(1600), Y(50), L(180), L(26)) then
+			if button(tr("fe.refresh", "Refresh"), X(1600), Y(50), L(180), L(26)) then
 				gameList.lastRefresh = getTime()
 				refreshGameList()
 			end
 			-- why the selected game can't be joined
 			if listed and not listed.game.versionOk then
-				drawText(FONT_LIST, X(24), Y(1056), "Another version of wkbai hosts this game", 0xFF6060FF, S)
+				drawText(FONT_LIST, X(24), Y(1056), tr("fe.another-version-of-wkbai-hosts-this-game", "Another version of wkbai hosts this game"), 0xFF6060FF, S)
 			elseif listed and not listed.game.modsOk then
-				drawText(FONT_LIST, X(24), Y(1056), "Mods: " .. listed.game.modsWhy, 0xFF6060FF, S)
+				drawText(FONT_LIST, X(24), Y(1056), tr("fe.mods-reason", "Mods: {reason}", { reason = listed.game.modsWhy }), 0xFF6060FF, S)
 			end
 		else
 			local saves = savesOfType(".sav")
@@ -3540,17 +3565,17 @@ Screens.multiplayer = {
 			chosen = saves[mpState.saves.selected]
 		end
 		-- the player name (both), the host's address (joining: "address" or "address:port")
-		drawText(FONT_LIST, X(24), Y(972), "Name", WHITE, S)
+		drawText(FONT_LIST, X(24), Y(972), tr("fe.name", "Name"), WHITE, S)
 		textField(mpName, X(80), Y(966), L(360), L(28), "|", 24)
-		drawText(FONT_LIST, X(470), Y(972), "Host address", WHITE, S)
+		drawText(FONT_LIST, X(470), Y(972), tr("fe.host-address", "Host address"), WHITE, S)
 		local enterJoin = textField(mpAddress, X(580), Y(966), L(420), L(28), " ", 200) -- (a relay's address, game and key)
 		-- a game created with a password takes only guests who give it (empty: anyone)
-		drawText(FONT_LIST, X(1030), Y(972), "Password", WHITE, S)
+		drawText(FONT_LIST, X(1030), Y(972), tr("fe.password", "Password"), WHITE, S)
 		textField(mpPassword, X(1130), Y(966), L(300), L(28), "", 32)
 		-- a hosted game's spectators may have a password of their own (empty: the players'); a
 		-- guest who gives it may only watch
-		drawText(FONT_LIST, X(1030), Y(1012), "Spectators", WHITE, S)
-		mpPassword.spectators.hint = "the same"
+		drawText(FONT_LIST, X(1030), Y(1012), tr("fe.spectators", "Spectators"), WHITE, S)
+		mpPassword.spectators.hint = tr("fe.the-same", "the same")
 		textField(mpPassword.spectators, X(1130), Y(1006), L(300), L(28), "", 32)
 		local name = string.match(mpName.text, "^%s*(.-)%s*$")
 		local function remember()
@@ -3578,13 +3603,13 @@ Screens.multiplayer = {
 		-- a game from the list (double click, or the button)
 		if mpState.tab == 3 then
 			local canJoin = listed ~= nil and name ~= "" and listed.game.versionOk and listed.game.modsOk
-			if (button("Join game", X(1032), Y(1052), L(210), L(24), canJoin, nil, FE_Help.idsFor(nil, "join")) or activated) and canJoin then
+			if (button(tr("fe.join-game", "Join game"), X(1032), Y(1052), L(210), L(24), canJoin, nil, FE_Help.idsFor(nil, "join")) or activated) and canJoin then
 				remember()
 				request("join_listing", listed.key)
 			end
 			-- a running game whose spectators go to a relay: watched there
 			local canWatch = listed ~= nil and name ~= "" and listed.game.relay ~= "" and listed.game.running and listed.game.versionOk
-			if button("Watch game", X(814), Y(1052), L(210), L(24), canWatch, nil, FE_Help.idsFor(nil, "watch-relay")) and canWatch then
+			if button(tr("fe.watch-game", "Watch game"), X(814), Y(1052), L(210), L(24), canWatch, nil, FE_Help.idsFor(nil, "watch-relay")) and canWatch then
 				remember()
 				request("watch_relay", listed.game.relay .. "\t" .. listed.game.relayGame .. "\t" .. (listed.game.relayKey or ""))
 			end
@@ -3593,7 +3618,7 @@ Screens.multiplayer = {
 			-- relay (the host key's fingerprint, as the host's chat shows it: the game checked
 			-- against the host's)
 			local relayAddress, relayGame, relayKey = string.match(mpAddress.text, "^%s*([^/%s]+)/([%w_%-]+)/?(%x*)%s*$")
-			if button("Watch (relay)", X(1032), Y(1052), L(210), L(24), relayAddress ~= nil and name ~= "", nil, FE_Help.idsFor(nil, "watch-relay")) and relayAddress and name ~= "" then
+			if button(tr("fe.watch-relay", "Watch (relay)"), X(1032), Y(1052), L(210), L(24), relayAddress ~= nil and name ~= "", nil, FE_Help.idsFor(nil, "watch-relay")) and relayAddress and name ~= "" then
 				remember()
 				request("watch_relay", relayAddress .. "\t" .. relayGame .. "\t" .. relayKey)
 			end
@@ -3641,15 +3666,23 @@ local keyState = { scroll = 0, capture = nil }
 
 -- a key's name as shown: punctuation in words (the bitmap fonts have no brackets, and their thin
 -- "-" can vanish when scaled)
-local KEY_WORDS = { ["-"] = "Minus", ["+"] = "Plus", ["="] = "Equals", ["["] = "Left bracket", ["]"] = "Right bracket",
-	[";"] = "Semicolon", ["'"] = "Apostrophe", ["\\"] = "Backslash", ["/"] = "Slash", ["`"] = "Grave", [","] = "Comma", ["."] = "Period" }
+local KEY_WORDS = FE_Texts{ ["-"] = trk("keyname.minus", "Minus"), ["+"] = trk("keyname.plus", "Plus"), ["="] = trk("keyname.equals", "Equals"), ["["] = trk("keyname.left-bracket", "Left bracket"), ["]"] = trk("keyname.right-bracket", "Right bracket"),
+	[";"] = trk("keyname.semicolon", "Semicolon"), ["'"] = trk("keyname.apostrophe", "Apostrophe"), ["\\"] = trk("keyname.backslash", "Backslash"), ["/"] = trk("keyname.slash", "Slash"), ["`"] = trk("keyname.grave", "Grave"), [","] = trk("keyname.comma", "Comma"), ["."] = trk("keyname.period", "Period"),
+	-- SDL's names of the other keys (SDL_GetScancodeName) and the modifiers (KeyChord::text)
+	["Up"] = trk("keyname.up", "Up"), ["Down"] = trk("keyname.down", "Down"), ["Left"] = trk("keyname.left", "Left"), ["Right"] = trk("keyname.right", "Right"), ["Space"] = trk("keyname.space", "Space"),
+	["Return"] = trk("keyname.return", "Return"), ["Escape"] = trk("keyname.escape", "Escape"), ["Tab"] = trk("keyname.tab", "Tab"), ["Backspace"] = trk("keyname.backspace", "Backspace"), ["Delete"] = trk("keyname.delete", "Delete"),
+	["Insert"] = trk("keyname.insert", "Insert"), ["Home"] = trk("keyname.home", "Home"), ["End"] = trk("keyname.end", "End"), ["PageUp"] = trk("keyname.page-up", "Page Up"), ["PageDown"] = trk("keyname.page-down", "Page Down"),
+	["CapsLock"] = trk("keyname.caps-lock", "Caps Lock"), ["PrintScreen"] = trk("keyname.print-screen", "Print Screen"), ["ScrollLock"] = trk("keyname.scroll-lock", "Scroll Lock"), ["Pause"] = trk("keyname.pause", "Pause"), ["Numlock"] = trk("keyname.num-lock", "Num Lock"),
+	["Ctrl"] = trk("keyname.ctrl", "Ctrl"), ["Shift"] = trk("keyname.shift", "Shift"), ["Alt"] = trk("keyname.alt", "Alt"), ["Left Ctrl"] = trk("keyname.left-ctrl", "Left Ctrl"), ["Right Ctrl"] = trk("keyname.right-ctrl", "Right Ctrl"),
+	["Left Shift"] = trk("keyname.left-shift", "Left Shift"), ["Right Shift"] = trk("keyname.right-shift", "Right Shift"), ["Left Alt"] = trk("keyname.left-alt", "Left Alt"), ["Right Alt"] = trk("keyname.right-alt", "Right Alt"), ["Keypad Enter"] = trk("keyname.keypad-enter", "Keypad Enter") }
 local function keyLabel(key)
 	-- the modifiers up to the last "+" that isn't the key itself
 	local cut = 0
 	for i = 1, #key - 1 do if string.sub(key, i, i) == "+" then cut = i end end
 	local mods, name = string.sub(key, 1, cut), string.sub(key, cut + 1)
+	mods = string.gsub(mods, "%a+", function(m) return KEY_WORDS[m] end)
 	local pad = string.match(name, "^Keypad (.)$")
-	if pad and KEY_WORDS[pad] then return mods .. "Keypad " .. KEY_WORDS[pad] end
+	if pad then return mods .. tr("fe.keypad-key", "Keypad {key}", { key = KEY_WORDS[pad] or pad }) end
 	return mods .. (KEY_WORDS[name] or name)
 end
 
@@ -3662,15 +3695,15 @@ local function applyKeyBinding(id, slot, key)
 	local old = getKeyBinding(id, slot)
 	local names = {}
 	for _, c in ipairs(conflicts) do names[#names + 1] = c.name end
-	dialog = { text = keyLabel(key) .. " is already used for: " .. table.concat(names, ", ") .. ".", buttons = {
+	dialog = { text = tr("fe.key-is-already-used-for-names", "{key} is already used for: {names}.", { key = keyLabel(key), names = table.concat(names, ", ") }), buttons = {
 		-- the other action gets this one's old key (none if it had none)
-		{ "Swap", function()
+		{ tr("fe.swap", "Swap"), function()
 			dialog = nil
 			for _, c in ipairs(conflicts) do setKeyBinding(c.id, c.slot, "") end
 			setKeyBinding(conflicts[1].id, conflicts[1].slot, old)
 			setKeyBinding(id, slot, key)
 		end },
-		{ "Clear the other", function()
+		{ tr("fe.clear-the-other", "Clear the other"), function()
 			dialog = nil
 			for _, c in ipairs(conflicts) do setKeyBinding(c.id, c.slot, "") end
 			setKeyBinding(id, slot, key)
@@ -3720,8 +3753,8 @@ local function keyboardPage(px, py, pw, ph)
 		if row.heading then
 			drawText(FONT_BUTTON, px + L(30), ry + L(8), row.heading, YELLOW, S)
 			if r == 1 then
-				drawText(FONT_LIST, k1X + L(8), ry + L(16), "Key", GREY, S)
-				drawText(FONT_LIST, k2X + L(8), ry + L(16), "Second key", GREY, S)
+				drawText(FONT_LIST, k1X + L(8), ry + L(16), tr("fe.key", "Key"), GREY, S)
+				drawText(FONT_LIST, k2X + L(8), ry + L(16), tr("fe.second-key", "Second key"), GREY, S)
 			end
 		else
 			drawText(FONT_TEXT, nameX, ry + (rowH - fontHeight(FONT_TEXT, S)) / 2 - L(2), row.name, row.cheat and 0xFFB4B4B4 or WHITE, S)
@@ -3730,7 +3763,7 @@ local function keyboardPage(px, py, pw, ph)
 				local by = ry + (rowH - kh) / 2
 				local waiting = keyState.capture and keyState.capture.id == row.id and keyState.capture.slot == slot
 				local key = getKeyBinding(row.id, slot)
-				local label = waiting and "Press a key..." or (key ~= "" and keyLabel(key) or "(none)")
+				local label = waiting and tr("fe.press-a-key", "Press a key...") or (key ~= "" and keyLabel(key) or tr("fe.none", "(none)"))
 				uiElement("key:" .. row.id .. ":" .. slot, label, bx, by, kw, kh, true) -- (agent control: the cell by its action)
 				if button(label, bx, by, kw, kh, true, waiting, "key/" .. row.id) then startKeyCapture(row.id, slot) end
 				-- a key that another action uses where this one works
@@ -3740,24 +3773,24 @@ local function keyboardPage(px, py, pw, ph)
 			end
 			if keyState.capture and keyState.capture.id == row.id then
 				-- (no key at all in the slot waited for)
-				if button("Clear", defX, ry + (rowH - kh) / 2, L(150), kh, nil, nil, "key/" .. row.id) then
+				if button(tr("fe.clear", "Clear"), defX, ry + (rowH - kh) / 2, L(150), kh, nil, nil, "key/" .. row.id) then
 					setKeyBinding(row.id, keyState.capture.slot, "")
 					keyState.capture = nil
 				end
-			elseif button("Default", defX, ry + (rowH - kh) / 2, L(150), kh, not isKeyBindingDefault(row.id), nil, "key/" .. row.id) then
+			elseif button(tr("fe.default", "Default"), defX, ry + (rowH - kh) / 2, L(150), kh, not isKeyBindingDefault(row.id), nil, "key/" .. row.id) then
 				resetKeyBinding(row.id)
 			end
 		end
 	end
 	popClip()
-	local hint = keyState.capture and "Press the key or combination (with Ctrl, Shift or Alt held). Esc: leave it as it was."
-		or "Click a key to change it. A red frame: another action uses that key too."
+	local hint = keyState.capture and tr("fe.press-the-key-or-combination-with-ctrl", "Press the key or combination (with Ctrl, Shift or Alt held). Esc: leave it as it was.")
+		or tr("fe.click-a-key-to-change-it-a-red-frame", "Click a key to change it. A red frame: another action uses that key too.")
 	drawText(FONT_LIST, px + L(30), py + ph - L(44), hint, GREY, S)
 	if #rowsList > rows then
-		drawText(FONT_LIST, px + L(30), py + ph - L(24), "Scroll for more keys", GREY, S)
+		drawText(FONT_LIST, px + L(30), py + ph - L(24), tr("fe.scroll-for-more-keys", "Scroll for more keys"), GREY, S)
 	end
-	if button("Reset all to defaults", px + pw - L(330), py + ph - L(52), L(300), L(30), nil, nil, "ui/frontend/options/keyboard/reset-all") then
-		confirm("Put every key back to its default?", function() resetAllKeyBindings(); keyState.capture = nil end)
+	if button(tr("fe.reset-all-to-defaults", "Reset all to defaults"), px + pw - L(330), py + ph - L(52), L(300), L(30), nil, nil, "ui/frontend/options/keyboard/reset-all") then
+		confirm(tr("fe.put-every-key-back-to-its-default", "Put every key back to its default?"), function() resetAllKeyBindings(); keyState.capture = nil end)
 	end
 end
 
@@ -3766,23 +3799,24 @@ end
 -- (PlayerBenchmark.h; from the main menu only: it starts a scene of its own). A global table: the
 -- file has no room for more top-level locals.
 FE_Quality = {
-	TEXT = {
-		"The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture.",
-		"Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA.",
-		"Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little.",
-		"High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing.",
-		"Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near.",
-		"Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far.",
+	NAMES = FE_Texts{ trk("preset.original", "Original"), trk("preset.low", "Low"), trk("preset.medium", "Medium"), trk("preset.high", "High"), trk("preset.very-high", "Very high"), trk("preset.ultra", "Ultra") },
+	TEXT = FE_Texts{
+		trk("preset.about.the-original-games-look-its-water-fire-and", "The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture."),
+		trk("preset.about.light-the-new-water-at-low-the-new-fire", "Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA."),
+		trk("preset.about.volumetric-clouds-low-medium-water-short", "Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little."),
+		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing."),
+		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near."),
+		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far."),
 	},
 	draw = function(px, py, pw, ph)
 		local current = math.floor(getOption("graphicsPreset") + 0.5)
 		local x, y = px + L(60), py + L(30)
 		FE_Help.context = "option/graphicsPreset"
-		drawText(FONT_BUTTON, x, y, "Graphics quality", WHITE, S)
+		drawText(FONT_BUTTON, x, y, tr("fe.graphics-quality", "Graphics quality"), WHITE, S)
 		local bw, bh, gap = L(250), L(40), L(16)
 		local by = y + L(44)
 		for t = 0, 5 do
-			local label = ({ "Original", "Low", "Medium", "High", "Very high", "Ultra" })[t + 1]
+			local label = FE_Quality.NAMES[t + 1]
 			if button(label, x + t * (bw + gap), by, bw, bh, true, current == t, "option/graphicsPreset") then
 				setOption("graphicsPreset", t)
 			end
@@ -3794,18 +3828,18 @@ FE_Quality = {
 				ty = ty + L(28)
 			end
 		else
-			drawText(FONT_TEXT, x, ty, "Custom: your own choice of settings on the other graphics pages.", YELLOW, S)
+			drawText(FONT_TEXT, x, ty, tr("fe.custom-your-own-choice-of-settings-on-the", "Custom: your own choice of settings on the other graphics pages."), YELLOW, S)
 			ty = ty + L(28)
 		end
 		ty = ty + L(14)
 		local info = getGraphicsInfo()
 		local notes = {
-			"A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them.",
-			"Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK.",
+			tr("fe.a-quality-sets-the-settings-of-the-other", "A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them."),
+			tr("fe.building-shadow-detail-and-texture", "Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK."),
 		}
 		if info.known then
-			notes[#notes + 1] = string.format("Your graphics card: %s, %d MB, ray tracing %s. Suggested for it: %s (%s).", info.name, info.vramMB,
-				info.rayTracing and "yes" or "no (Ultra keeps Very high's shadows and reflections)", info.suggested, info.rule)
+			notes[#notes + 1] = (info.rayTracing and tr("fe.your-graphics-card-name-memory-mb-ray", "Your graphics card: {name}, {memory} MB, ray tracing yes. Suggested for it: {preset} ({rule}).", { name = info.name, memory = info.vramMB, preset = info.suggested, rule = info.rule })
+				or tr("fe.your-graphics-card-name-memory-mb-ray-2", "Your graphics card: {name}, {memory} MB, ray tracing no (Ultra keeps Very high's shadows and reflections). Suggested for it: {preset} ({rule}).", { name = info.name, memory = info.vramMB, preset = info.suggested, rule = info.rule }))
 		end
 		for _, note in ipairs(notes) do
 			for _, line in ipairs(wrapText(FONT_LIST, note, pw - L(120))) do
@@ -3817,15 +3851,15 @@ FE_Quality = {
 		FE_Help.context = "ui/frontend/options/preset/benchmark"
 		ty = ty + L(20)
 		local inMenu = getPlace() == "menu"
-		if button("Benchmark", x, ty, L(300), bh, inMenu and not dialog, nil, "ui/frontend/options/preset/benchmark") then
-			confirm("Run the graphics benchmark? It plays a short scene for up to a minute, then suggests a quality. Changes on this screen that you have not saved with OK are undone.", function()
+		if button(tr("fe.benchmark", "Benchmark"), x, ty, L(300), bh, inMenu and not dialog, nil, "ui/frontend/options/preset/benchmark") then
+			confirm(tr("fe.run-the-graphics-benchmark-it-plays-a-short", "Run the graphics benchmark? It plays a short scene for up to a minute, then suggests a quality. Changes on this screen that you have not saved with OK are undone."), function()
 				revertOptions()
 				pop()
 				request("graphics_benchmark")
 			end)
 		end
-		local text = inMenu and "Tries the qualities in turn on a short scene and suggests the highest that keeps 60 frames a second at this resolution. You accept it or keep your settings."
-			or "The benchmark starts from the main menu's Options."
+		local text = inMenu and tr("fe.tries-the-qualities-in-turn-on-a-short", "Tries the qualities in turn on a short scene and suggests the highest that keeps 60 frames a second at this resolution. You accept it or keep your settings.")
+			or tr("fe.the-benchmark-starts-from-the-main-menus", "The benchmark starts from the main menu's Options.")
 		for i, line in ipairs(wrapText(FONT_LIST, text, pw - L(480))) do
 			drawText(FONT_LIST, x + L(330), ty + (i - 1) * L(22), line, GREY, S)
 		end
@@ -3943,11 +3977,16 @@ Screens.options = {
 				end
 			elseif o.type == "button" then
 				-- an action (Reset picture): runs once a click
-				if button("Reset", cx, ry + L(6), L(172), L(38), enabled) then setOption(o.id, 1) end
+				if button(tr("fe.reset", "Reset"), cx, ry + L(6), L(172), L(38), enabled) then setOption(o.id, 1) end
 			elseif o.type == "choice" then
 				local index = math.floor(v + 0.5)
 				local text = o.choices[index + 1] or "?"
 				if button(text, cx, ry + L(6), L(220), L(38), enabled) then setOption(o.id, (index + 1) % #o.choices) end
+				-- (no person has checked these texts yet)
+				local _, _, machine = getLanguage()
+				if o.id == "language" and machine > 0 then
+					drawText(FONT_LIST, cx + L(240), ry + L(22), tr("option.language.machine", "Translated by a machine. You can help: redata/lang/TRANSLATING.md"), GREY, S)
+				end
 			else
 				local p = sliderPosition(o, v)
 				local np = slider(o.id, p, cx - L(6), ry - L(4), L(210), enabled)
@@ -3962,7 +4001,7 @@ Screens.options = {
 				end
 			end
 			if o.needsRestart then
-				drawText(FONT_LIST, cx + L(240), ry + L(22), "(after a restart)", GREY, S)
+				drawText(FONT_LIST, cx + L(240), ry + L(22), tr("fe.after-a-restart", "(after a restart)"), GREY, S)
 				restart = true
 			end
 		end
@@ -3974,8 +4013,8 @@ Screens.options = {
 				px + pw - L(34), py + L(20), L(16), rows * rowH - L(8))
 		end
 		-- the graphics pages: Default puts the page's settings back (Cancel still undoes it)
-		if page and page.group == "Graphics" and page.id ~= "preset" and not dialog
-			and button("Default", X(90), Y(1022), L(210), L(26)) then
+		if page and page.groupId == "Graphics" and page.id ~= "preset" and not dialog
+			and button(tr("fe.default", "Default"), X(90), Y(1022), L(210), L(26)) then
 			resetOptionsPage(page.id)
 			optionsState.texts = {}
 		end
