@@ -2592,6 +2592,7 @@ struct DiligentSkyRenderer::Impl {
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
+	bool cloudTargetClear = false; // (it holds no cloud: cleared, not marched, draw)
 	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
 	// render's, for draw
 	bool cloudsOn = false, drawReady = false;
@@ -3469,8 +3470,11 @@ void DiligentSkyRenderer::draw()
 			td.Height = h;
 			td.Format = TEX_FORMAT_RGBA16_FLOAT;
 			td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+			td.ClearValue.Format = td.Format;
+			td.ClearValue.Color[3] = 1.0f; // (no cloud, below)
 			_impl->cloudTarget.Release();
 			_impl->dgfx->device->CreateTexture(td, nullptr, &_impl->cloudTarget);
+			_impl->cloudTargetClear = false;
 			// ALLOW_OVERWRITE: a mutable variable that already holds a texture ignores a new one
 			// without it (Diligent), and the sky kept compositing the old target, frozen on its
 			// last frame: the clouds stuck to the camera after the scene's size changed (the
@@ -3478,25 +3482,42 @@ void DiligentSkyRenderer::draw()
 			_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
-		ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
-		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->SetViewports(1, nullptr, 0, 0);
-		// the ground's maps (baked again when the tiles change: bound again when they are new)
-		if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->boundGround = env.giAlbedo.RawPtr();
-			_impl->boundWater = env.cloudWater.RawPtr();
+		// No cloud anywhere: neither weather has any cover (CloudDensity finds none below 0.002, the
+		// cover ramps by 12 times its amount), no front on its way, no storm left; and no rain, snow
+		// or fog in the air, whose veil over the sky's gaps the march draws too. The march through
+		// the empty sky left out, the target cleared once to what it would have given (a clear sky
+		// had paid for the whole search). As the cloud buffer has it: UpdateCloudBuffer set both
+		const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
+		const float veil = std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog });
+		const bool noClouds = noCover(env.cloudTo) && noCover(env.cloudFrom) && !env.frontActive && env.stormLife <= 0.0f && veil < 1e-3f;
+		if (!noClouds || !_impl->cloudTargetClear) {
+			ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
+			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			ctx->SetViewports(1, nullptr, 0, 0);
+			if (noClouds) {
+				const float none[4] = { 0, 0, 0, 1 };
+				ctx->ClearRenderTarget(rtv, none, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			}
+			else {
+				// the ground's maps (baked again when the tiles change: bound again when they are new)
+				if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->boundGround = env.giAlbedo.RawPtr();
+					_impl->boundWater = env.cloudWater.RawPtr();
+				}
+				// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
+				ITextureView* depth = env.lightingDepth;
+				if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
+					depth = nullptr;
+				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				ctx->SetPipelineState(_impl->cloudPipeline);
+				ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+			}
+			_impl->cloudTargetClear = noClouds;
+			_impl->dgfx->RestoreRenderTargets();
 		}
-		// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
-		ITextureView* depth = env.lightingDepth;
-		if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
-			depth = nullptr;
-		_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-		ctx->SetPipelineState(_impl->cloudPipeline);
-		ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
-		_impl->dgfx->RestoreRenderTargets();
 	}
 	else if (!_impl->cloudTarget) {
 		// a 1 x 1 target bound while the clouds are off
