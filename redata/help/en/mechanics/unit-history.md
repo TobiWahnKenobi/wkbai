@@ -20,7 +20,7 @@ The [selection panel](../ui/hud/selection-panel.md) shows the name, age and kill
 ## Heroes
 
 - **The threshold:** all players' population limits added together, divided by 10, but at least **50** kills. Two players at 200 need 50; eight at 200 need 160.
-- A unit that reaches it becomes a **hero** and gains an epithet in its name's language ("the Valiant").
+- A unit that reaches it becomes a **hero** and gains an epithet ("the Valiant"; a French name gets a French one). In another [language](help:option/language) than English the English epithets are translated on the screen; the French ones stay French.
 - **Formations:** a formation makes at most one hero of its own. A member who leaves keeps only half the kills it made in the formation, unless it is a hero.
 - Heroes' names can be shown over their heads (an interface option).
 - **A hero's fall** is announced and recorded in the [timeline](../ui/hud/chronicle.md), with who slew it.

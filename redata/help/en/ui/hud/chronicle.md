@@ -38,6 +38,8 @@ In a game you see only the events you saw (with fog of war on): in sight, or wit
 
 Two views, switched at the top of the window (the choice is kept, option [Timeline told as a chronicle](help:option/timelineChronicle)):
 
+**In your language:** both views, the export and the announcements are told in the [language](help:option/language) you chose, and the open timeline changes with it at once. The regions' names stay as they are. A language whose chronicle isn't complete has it in English.
+
 ### Chronicle view
 
 A historian's account, oldest first, like a journal. Each entry has its date, its title and a paragraph with the players in their colours. The window follows the newest entry while you read at its end.
