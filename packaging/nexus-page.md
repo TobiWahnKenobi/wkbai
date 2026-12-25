@@ -107,9 +107,8 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 - Windows only for now; no Linux or macOS build of the game yet.
 - The HD building models are not part of this download; they may come later as a mod of their own.
 - Matchmaking through Epic Online Services is not included (its SDK is closed).
-- The online game list (Nakama) is **experimental**. If the connection to its server is lost, restart
-  the game. Without a direct connection to the host, downloading the host's map and joining a running
-  or loaded game don't work.
+- The online game list (Nakama) is **experimental**: it has only been tested with a simulated
+  server. Joining a running or loaded game without a direct connection to the host is not tested yet.
 - No online game list is set up by default: enter a Nakama server's address under Options > Online.
   Games on your local network are found without one.
 - The Great Britain maps shown on GitHub are not part of this download.
@@ -154,6 +153,9 @@ program, which is never shipped.
 - Joining, rejoining or loading a running game with ice, tides or currents switched on could go out
   of sync.
 - River currents no longer slow units, or send them on detours, where the river is frozen over.
+- Online game list (Nakama): the game signs in again after a lost connection or when the server starts
+  later, large data such as the host's map now gets through the relay, and quitting no longer waits for
+  a server that doesn't answer.
 - A save or mod script that names something the game doesn't know no longer crashes the game; the
   unknown entry is left out.
 - Everyone in an online game needs the same version: please update together. 0.9.2 does not play
