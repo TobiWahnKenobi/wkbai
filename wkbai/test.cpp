@@ -17944,7 +17944,7 @@ void Test_UnknownNames()
 		all = all && wo.assignments.empty();
 		GSCommission com;
 		GSFileParser gsf2("COMMISSION \"t\"\nCHARACTER_REQUIREMENT \"No Such\" CONSTANT 1 FINDER_SELF\nBUILDING_REQUIREMENT \"No Such\" LOCATION_OF FINDER_SELF CONSTANT 1 FINDER_SELF\nUPGRADE_REQUIREMENT \"No Such\" CONSTANT 1 FINDER_SELF\nEND_COMMISSION\n");
-		com.parse(gsf2, *server.gameSet);
+		com.parse(gsf2, const_cast<GameSet&>(*server.gameSet)); // (it only reads it)
 		const size_t left = com.characterRequirements.size() + com.buildingRequirements.size() + com.upgradeRequirements.size();
 		printf("UNKNOWNNAMES commission's requirements left %zu\n", left);
 		all = all && left == 0;
