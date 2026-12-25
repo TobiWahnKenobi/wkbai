@@ -9,6 +9,7 @@ Run: python tests/test_loaded_rules.py
 import collections
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -24,7 +25,8 @@ SEQS = ('INITIALISATION', 'START', 'RESUMPTION', 'SUSPENSION', 'TERMINATION', 'C
 def loaded():
     os.environ['WKB_TEST'] = 'LoadedRules'
     try:
-        i = tm.Instance(tempfile.mkdtemp(prefix='wkbai_rules_'), 'Rules', {'test': True})
+        root = tempfile.mkdtemp(prefix='wkbai_rules_')
+        i = tm.Instance(root, 'Rules', {'test': True})
     finally:
         del os.environ['WKB_TEST']
     try:
@@ -33,7 +35,8 @@ def loaded():
         text = i.text()
         i.stop()
     if 'RULES end' not in text:
-        raise RuntimeError('no rules printed:\n' + text[-1500:])
+        raise RuntimeError('no rules printed (%s):\n%s' % (root, text[-1500:]))
+    shutil.rmtree(root, ignore_errors=True)
     rules = {}
     for line in text.splitlines():
         if line.startswith('RULES ') and '|' in line:

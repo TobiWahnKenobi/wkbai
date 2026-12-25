@@ -154,6 +154,15 @@ def mutate_replay(files, rng):
     return 'remove ' + name
 
 
+def finish(root, counts):
+    """The folder (half a GB) is kept only when a case crashed or hung: its files are in it."""
+    if counts['crashed'] or counts['hung']:
+        print('SAVEFUZZ kept', root)
+        return 1
+    shutil.rmtree(root, ignore_errors=True)
+    return 0
+
+
 def main_replay(cases, seed, workers):
     root = Path(tempfile.mkdtemp(prefix='wkbai_replayfuzz_'))
     os.environ['WKB_TEST'] = 'SaveFuzz'
@@ -238,7 +247,7 @@ def main_replay(cases, seed, workers):
     counts = {v: verdicts.count(v) for v in ('loaded', 'refused', 'crashed', 'hung')}
     print('SAVEFUZZ %d replay cases: %d played, %d refused, %d crashed, %d hung' % (
         cases, counts['loaded'], counts['refused'], counts['crashed'], counts['hung']))
-    return 1 if counts['crashed'] or counts['hung'] else 0
+    return finish(root, counts)
 
 
 ODD_F32 = [b'\x00\x00\xc0\x7f', b'\x00\x00\x80\x7f', b'\x00\x00\x80\xff', b'\xff\xff\x7f\x7f', b'\x00\x00\x80\xbf']
@@ -388,7 +397,7 @@ def main_map(cases, seed, workers):
     counts = {v: verdicts.count(v) for v in ('loaded', 'refused', 'crashed', 'hung')}
     print('SAVEFUZZ %d map cases: %d played, %d refused, %d crashed, %d hung' % (
         cases, counts['loaded'], counts['refused'], counts['crashed'], counts['hung']))
-    return 1 if counts['crashed'] or counts['hung'] else 0
+    return finish(root, counts)
 
 
 def unknown_names(text):
@@ -504,7 +513,7 @@ def main():
         print('SAVEFUZZ refused %dx: %s' % (n, e))
     print('SAVEFUZZ %d cases: %d loaded, %d refused, %d crashed, %d hung' % (
         cases, counts['loaded'], counts['refused'], counts['crashed'], counts['hung']))
-    return 1 if counts['crashed'] or counts['hung'] else 0
+    return finish(root, counts)
 
 
 if __name__ == '__main__':
