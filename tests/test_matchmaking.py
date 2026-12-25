@@ -210,6 +210,34 @@ class Matchmaking(unittest.TestCase):
         self.assertTrue(ok and host.proc.poll() is None, host.text()[-3000:] + self.mock_text())
         self.assertEqual(host.text().count('Matchmaking: Nakama signed in at'), 2, host.text()[-3000:])
 
+    def test_other_clock(self):
+        """A server whose clock is ten minutes off this computer's, tokens that end soon, 150 listings
+        of games long gone: the game that is there is found, and still after the first token's end"""
+        for clock in (-600, 600):
+            with self.subTest(clock=clock):
+                port = self.start_mock(None, '--crowded', '--clock=%d' % clock, '--token-life=25')
+                mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+                p = self.start('Looker%d' % clock, {'matchmaking': mm, 'lobbyTest': {'find': 'nakama', 'findOnly': True}})
+                ok = wait_for(lambda: 'MATCHMAKING listing nakama: "Fresh"' in p.text(), 60)
+                time.sleep(35)
+                text = p.text()
+                p.stop()
+                self.mock.kill()
+                self.mock.wait()
+                self.mock_log.close()
+                self.assertTrue(ok, text[-3000:])
+                self.assertNotIn('MATCHMAKING listing nakama: "Gone"', text)
+                self.assertNotIn("the games weren't listed", text)
+
+    def test_late_server(self):
+        """The server isn't there when the game starts: the host signs in once it is, and lists its game"""
+        port = free_port()
+        mm = {'local': {'targets': []}, 'nakama': {'server': 'http://127.0.0.1:%d' % port}, 'plugins': False}
+        host = self.start('Host', {'matchmaking': mm, 'lobbyTest': {'host': LEVEL, 'startAfter': 600000, 'offer': ['nakama']}})
+        self.assertTrue(wait_for(lambda: 'Matchmaking: Nakama sign-in failed' in host.text(), 60), host.text()[-3000:])
+        self.start_mock(port)
+        self.assertTrue(wait_for(lambda: 'storage write wkbai_games game' in self.mock_text(), 90), host.text()[-3000:] + self.mock_text())
+
     def test_plugin(self):
         plugins = EXE.parent / 'plugins'
         if not (plugins / 'wkbai_eos.dll').exists():

@@ -32,6 +32,50 @@ namespace {
 		bool secure = false;
 	};
 
+	// a request's handle: closed at its end, or by HttpCancel before
+	struct RequestHandle {
+		HINTERNET handle;
+		HttpCancel* cancel;
+		bool given = false; // to cancel, which closes it when it comes first
+		RequestHandle(HINTERNET h, HttpCancel* c) : handle(h), cancel(c)
+		{
+			if (!handle || !cancel)
+				return;
+			std::lock_guard lock(cancel->mutex);
+			if (cancel->cancelled) {
+				WinHttpCloseHandle(handle);
+				handle = nullptr;
+				SetLastError(ERROR_WINHTTP_OPERATION_CANCELLED);
+				return;
+			}
+			cancel->request = handle;
+			given = true;
+		}
+		~RequestHandle()
+		{
+			if (!handle)
+				return;
+			if (given) {
+				std::lock_guard lock(cancel->mutex);
+				if (!cancel->request)
+					return;
+				cancel->request = nullptr;
+			}
+			WinHttpCloseHandle(handle);
+		}
+	};
+
+	int64_t AnswerDate(HINTERNET request)
+	{
+		SYSTEMTIME date;
+		DWORD size = sizeof(date);
+		FILETIME ft;
+		if (!WinHttpQueryHeaders(request, WINHTTP_QUERY_DATE | WINHTTP_QUERY_FLAG_SYSTEMTIME, WINHTTP_HEADER_NAME_BY_INDEX, &date, &size, WINHTTP_NO_HEADER_INDEX)
+			|| !SystemTimeToFileTime(&date, &ft))
+			return 0;
+		return (int64_t)(((uint64_t)ft.dwHighDateTime << 32 | ft.dwLowDateTime) / 10000000) - 11644473600ll;
+	}
+
 	bool CrackUrl(const std::string& text, Url& url)
 	{
 		std::string t = text;
@@ -58,7 +102,16 @@ namespace {
 	}
 }
 
-HttpResult HttpRequest(const std::string& method, const std::string& urlText, const std::string& body, const HttpHeaders& headers, int timeoutMs)
+void HttpCancel::cancel()
+{
+	std::lock_guard lock(mutex);
+	cancelled = true;
+	if (request)
+		WinHttpCloseHandle((HINTERNET)request);
+	request = nullptr;
+}
+
+HttpResult HttpRequest(const std::string& method, const std::string& urlText, const std::string& body, const HttpHeaders& headers, int timeoutMs, HttpCancel* cancel)
 {
 	HttpResult r;
 	Url url;
@@ -73,8 +126,10 @@ HttpResult HttpRequest(const std::string& method, const std::string& urlText, co
 	}
 	WinHttpSetTimeouts(session, timeoutMs, timeoutMs, timeoutMs, timeoutMs);
 	HINTERNET connection = WinHttpConnect(session, url.host.c_str(), url.port, 0);
-	HINTERNET request = connection ? WinHttpOpenRequest(connection, Wide(method).c_str(), url.path.c_str(), nullptr, WINHTTP_NO_REFERER,
-		WINHTTP_DEFAULT_ACCEPT_TYPES, url.secure ? WINHTTP_FLAG_SECURE : 0) : nullptr;
+	{
+	RequestHandle handle(connection ? WinHttpOpenRequest(connection, Wide(method).c_str(), url.path.c_str(), nullptr, WINHTTP_NO_REFERER,
+		WINHTTP_DEFAULT_ACCEPT_TYPES, url.secure ? WINHTTP_FLAG_SECURE : 0) : nullptr, cancel);
+	const HINTERNET request = handle.handle;
 	if (!request)
 		r.error = LastError("connecting");
 	else {
@@ -88,9 +143,20 @@ HttpResult HttpRequest(const std::string& method, const std::string& urlText, co
 			DWORD status = 0, size = sizeof(status);
 			WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX);
 			r.status = (int)status;
+			r.date = AnswerDate(request);
+			// (cut off midway: no answer, not a short one)
+			auto cutOff = [&r] {
+				const std::string why = LastError("reading the answer");
+				r = HttpResult();
+				r.error = why;
+			};
 			for (;;) {
 				DWORD available = 0;
-				if (!WinHttpQueryDataAvailable(request, &available) || available == 0)
+				if (!WinHttpQueryDataAvailable(request, &available)) {
+					cutOff();
+					break;
+				}
+				if (available == 0)
 					break;
 				const size_t at = r.body.size();
 				if (at + available > MAX_ANSWER) {
@@ -101,20 +167,20 @@ HttpResult HttpRequest(const std::string& method, const std::string& urlText, co
 				r.body.resize(at + available);
 				DWORD read = 0;
 				if (!WinHttpReadData(request, r.body.data() + at, available, &read)) {
-					r.body.resize(at);
+					cutOff();
 					break;
 				}
 				r.body.resize(at + read);
 			}
 		}
 	}
-	if (request) WinHttpCloseHandle(request);
+	}
 	if (connection) WinHttpCloseHandle(connection);
 	WinHttpCloseHandle(session);
 	return r;
 }
 
-bool WebSocketClient::open(const std::string& urlText, std::string& error)
+bool WebSocketClient::open(const std::string& urlText, std::string& error, HttpCancel* cancel)
 {
 	close();
 	Url url;
@@ -130,8 +196,10 @@ bool WebSocketClient::open(const std::string& urlText, std::string& error)
 	// no receive timeout: the socket waits for messages as long as it is open
 	WinHttpSetTimeouts(session, 10000, 10000, 10000, 0);
 	connection = WinHttpConnect(session, url.host.c_str(), url.port, 0);
-	HINTERNET request = connection ? WinHttpOpenRequest(connection, L"GET", url.path.c_str(), nullptr, WINHTTP_NO_REFERER,
-		WINHTTP_DEFAULT_ACCEPT_TYPES, url.secure ? WINHTTP_FLAG_SECURE : 0) : nullptr;
+	{
+	RequestHandle handle(connection ? WinHttpOpenRequest(connection, L"GET", url.path.c_str(), nullptr, WINHTTP_NO_REFERER,
+		WINHTTP_DEFAULT_ACCEPT_TYPES, url.secure ? WINHTTP_FLAG_SECURE : 0) : nullptr, cancel);
+	const HINTERNET request = handle.handle;
 	bool ok = request && WinHttpSetOption(request, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, nullptr, 0)
 		&& WinHttpSendRequest(request, WINHTTP_NO_ADDITIONAL_HEADERS, 0, nullptr, 0, 0, 0)
 		&& WinHttpReceiveResponse(request, nullptr);
@@ -147,8 +215,7 @@ bool WebSocketClient::open(const std::string& urlText, std::string& error)
 	}
 	else
 		error = LastError("the WebSocket");
-	if (request)
-		WinHttpCloseHandle(request);
+	}
 	if (!socket) {
 		if (error.empty())
 			error = LastError("the WebSocket upgrade");
@@ -201,13 +268,14 @@ void WebSocketClient::close()
 
 #else
 
-HttpResult HttpRequest(const std::string&, const std::string&, const std::string&, const HttpHeaders&, int)
+HttpResult HttpRequest(const std::string&, const std::string&, const std::string&, const HttpHeaders&, int, HttpCancel*)
 {
 	HttpResult r;
 	r.error = "no HTTP client on this system yet";
 	return r;
 }
-bool WebSocketClient::open(const std::string&, std::string& error) { error = "no WebSocket client on this system yet"; return false; }
+void HttpCancel::cancel() {}
+bool WebSocketClient::open(const std::string&, std::string& error, HttpCancel*) { error = "no WebSocket client on this system yet"; return false; }
 bool WebSocketClient::send(const std::string&) { return false; }
 bool WebSocketClient::receive(std::string&) { return false; }
 void WebSocketClient::close() {}
