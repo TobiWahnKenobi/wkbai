@@ -1969,7 +1969,7 @@ local function sendLobbyState()
 	local valhalla = skirmish.settings.mode == 1
 	-- after the title: each player's pause ("\tP<minutes>/<window>"), a Valhalla game's points ("\tV<points>", last)
 	local pause = "\tP" .. skirmish.settings.pauseMinutes .. "/" .. skirmish.settings.pauseWindowMinutes
-	local lines = { levelTitle(skirmish.level) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
+	local lines = { trSource(levelTitle(skirmish.level)) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
 	for _, slot in ipairs(skirmish.slots) do
 		local text = slotText(slot, true)
 		if valhalla and (slot.type == "human" or slot.type == "guest") then
