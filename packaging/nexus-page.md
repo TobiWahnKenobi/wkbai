@@ -146,14 +146,17 @@ program, which is never shipped.
 
 ## Changelog (Nexus "Changelogs" field)
 
-**0.9.2 (prerelease)** - two fixes for online games.
+**0.9.2 (prerelease)** - fixes for online games.
 - Players whose "Improved mixed formations" option differed could go out of sync in the same game.
   Now the host's choice counts for everyone, and a saved game keeps the choice it was played with.
-- A player who joined a running game with ice, tides or currents switched on could be dropped from it.
+- Joining, rejoining or loading a running game with ice, tides or currents switched on could go out
+  of sync.
+- River currents no longer slow units, or send them on detours, where the river is frozen over.
 - Everyone in an online game needs the same version: please update together. 0.9.2 does not play
   with 0.9.1.
 - Still on 0.9.1? Set "Improved mixed formations" (Options > Controls > Mouse) the same on every
-  computer before the game starts. With ice, tides or currents on, let everyone join before the start.
+  computer. With ice, tides or currents on, let everyone join before the start, and let nobody rejoin
+  the running game: if someone drops out, save, and start again together from that save.
 
 **0.9.1 (prerelease)** - two fixes.
 - With ray tracing (Ultra), selecting or hovering over a unit or building no longer switches off
