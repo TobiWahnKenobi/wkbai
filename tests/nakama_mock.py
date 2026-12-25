@@ -19,6 +19,8 @@ Run: python tests/nakama_mock.py [port] [options]   (default 7350)
     --clock=N      this server's clock N seconds ahead of the computer's
     --token-life=N a session token's seconds (3600)
     --slow         a slow line: about 250 messages a second to each player
+    --no-acks      each side of a relayed game finds the other an older build, which doesn't say in
+                   op 4 that it acknowledges the packets' messages (op 6)
 """
 import asyncio
 import base64
@@ -44,12 +46,13 @@ def option(name, default):
 CLOCK = option('clock', 0)
 TOKEN_LIFE = option('token-life', 3600)
 SLOW = '--slow' in sys.argv
+NO_ACKS = '--no-acks' in sys.argv
 users = {}       # device id: user id
 tokens = {}      # token: (user id, when it ends)
 storage = {}     # (collection, key, user id): object
 matches = {}     # match id: {session id: presence}
 sockets = {}     # session id: (its Outgoing, presence)
-stats = {'match_data': 0, 'match_data_bytes': 0}
+stats = {'match_data': 0, 'match_data_bytes': 0, 'acks': 0}
 
 
 def log(*args):
@@ -260,7 +263,13 @@ async def handle_ws(user, reader, writer):
                 targets = [p['session_id'] for p in d.get('presences') or []] or [s for s in members if s != session]
                 raw = base64.b64decode(d.get('data', ''))
                 op = int(d.get('op_code', 0))
-                if op != 1:
+                if op == 4 and NO_ACKS:
+                    d['data'] = ''
+                if op == 6:
+                    stats['acks'] += 1
+                    if stats['acks'] == 1:
+                        log('packets acknowledged')
+                elif op != 1:
                     log('match data op', op, 'from', user, raw[:200])
                 else:
                     stats['match_data'] += 1
