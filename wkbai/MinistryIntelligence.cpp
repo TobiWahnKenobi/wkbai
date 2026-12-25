@@ -445,8 +445,14 @@ namespace {
 				// on Lakes the Elite's militia at the doorstep read 405, 0, 649, 52, 0, 1850 in a minute, the
 				// cell they stood in going dark between two reports; 72 games: off 50 won, 0.5 52, 0.7 51,
 				// 0.85 52, 0.93 51, 0.97 50, the gain on Heavy Forest, army at minute 40 +5%)
-				g.board.report("intel.threat.home", std::max(pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f),
-					Tune("threatHold", 0.85f) * (float)g.board.get("intel.threat.home")));
+				float threat = std::max(pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f),
+					Tune("threatHold", 0.85f) * (float)g.board.get("intel.threat.home"));
+				// (it ends: 0.85 times the smallest float rounds to itself, so it never came back to 0, and War,
+				// which asks for a threat over 0, kept half of the soldiers at home as guard for the rest of the
+				// game once an enemy had been near; WKB_MINTUNE threatEnd=0: as before)
+				if (threat < Tune("threatEnd", 1.0f))
+					threat = 0.0f;
+				g.board.report("intel.threat.home", threat);
 			// the map (improvement 6): how far the nearest enemy starts from the palace (their start
 			// cameras, known from the start as in a skirmish's lobby), and each enemy's
 			if (myPalace && !(MinOff() & 16384)) {
