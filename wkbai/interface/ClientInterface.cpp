@@ -6590,7 +6590,7 @@ void ClientInterface::iter()
 			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.name) : std::string(); });
 		lua.set_function("getUnitBirthName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
-			return it != client->unitInfo.end() ? it->second.birthName : std::string(); });
+			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.birthName) : std::string(); });
 		lua.set_function("isUnitHero", [this](uint32_t id) {
 			auto it = client->unitInfo.find(id);
 			return it != client->unitInfo.end() && (it->second.flags & 1) != 0; });

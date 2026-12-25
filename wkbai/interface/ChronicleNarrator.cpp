@@ -552,11 +552,11 @@ Fact OneOf(const std::string& type, int mention = -1)
 	return f;
 }
 
-// the women's names of the unit history's lists (redata/names)
-bool IsWomansName(const std::string& given)
+// the given names of the unit history's lists (redata/names): 'f' a woman's, 'm' a man's, 0 none
+char GivenNameOf(const std::string& given)
 {
-	static const std::set<std::string> names = [] {
-		std::set<std::string> out;
+	static const std::map<std::string, char> names = [] {
+		std::map<std::string, char> out;
 		for (const char* id : { "english", "french", "norse", "nordic" }) {
 			const std::string path = std::string("names/") + id + ".txt";
 			if (!FileExists(path.c_str()))
@@ -566,7 +566,7 @@ bool IsWomansName(const std::string& given)
 			LoadFile(path.c_str(), &data, &size);
 			const std::string text(data, size);
 			free(data);
-			bool female = false;
+			char kind = 0;
 			for (size_t at = 0; at < text.size();) {
 				const size_t end = std::min(text.find('\n', at), text.size());
 				const std::string line = Trim(text.substr(at, end - at));
@@ -574,20 +574,26 @@ bool IsWomansName(const std::string& given)
 				if (line.empty() || line[0] == '#')
 					continue;
 				if (line[0] == '[')
-					female = line == "[female]";
-				else if (female)
-					out.insert(line);
+					kind = line == "[female]" ? 'f' : line == "[male]" ? 'm' : 0;
+				else if (kind == 'f')
+					out[line] = 'f';
+				else if (kind)
+					out.emplace(line, kind);
 			}
 		}
 		return out;
 	}();
-	return names.count(given) != 0;
+	const auto it = names.find(given);
+	return it != names.end() ? it->second : 0;
 }
 
 // a unit's own name. A hero's epithet is English in the game ("Sigurd the Valiant", so it is saved
 // and sent); another language's book has its word, "EPITHET.the-Valiant", and "EPITHET.f-the-Valiant"
-// for a woman, with forms; NAMED puts it to the {GIVEN} name. Others (the French ones, that are to
-// sound French) stay
+// for a woman, with forms; NAMED puts it to the {GIVEN} name. The English bynames of a birth name
+// ("Jöns of Gotland", "Sigurd Ironside") are "BYNAME.of-Gotland" the same way, "BYNAME.daughter-of"
+// with {REST}, but only after a given name of the lists: a type ("Mounted Archer") is no name.
+// Others (the French, Swedish and Danish ones, that are to sound so) stay. A second of the same name
+// ("Sigurd Ironside II") is NAMED.nth, {N} its number
 Fact UnitName(const std::string& name, int mention = -1)
 {
 	Piece p{ name };
@@ -595,19 +601,42 @@ Fact UnitName(const std::string& name, int mention = -1)
 	Fact f(Pieces{ p });
 	if (g_book == &g_english)
 		return f;
-	for (size_t space = name.find(' '); space != std::string::npos; space = name.find(' ', space + 1)) {
-		std::string key = name.substr(space + 1);
-		std::replace(key.begin(), key.end(), ' ', '-');
-		if (!g_book->has("EPITHET." + key))
-			continue;
-		Piece given{ name.substr(0, space) };
+	std::string whole = name, number;
+	if (const size_t last = name.rfind(' '); last != std::string::npos && last + 1 < name.size()
+		&& name.find_first_not_of("IVX", last + 1) == std::string::npos) {
+		whole = name.substr(0, last);
+		number = name.substr(last + 1);
+	}
+	for (size_t space = whole.find(' '); space != std::string::npos; space = whole.find(' ', space + 1)) {
+		Piece given{ whole.substr(0, space) };
 		given.mention = mention;
+		const char kind = GivenNameOf(given.text);
+		const std::string rest = whole.substr(space + 1);
+		std::string key = rest, father;
+		std::replace(key.begin(), key.end(), ' ', '-');
+		std::string lemma = "EPITHET";
+		if (!g_book->has("EPITHET." + key)) {
+			if (!kind)
+				continue;
+			if (rest.rfind("daughter of ", 0) == 0) {
+				father = rest.substr(12);
+				key = "daughter-of";
+			}
+			if (!g_book->has("BYNAME." + key))
+				continue;
+			lemma = "BYNAME";
+		}
 		std::vector<std::string> tags{ key };
-		if (IsWomansName(given.text))
+		if (kind == 'f')
 			tags.insert(tags.begin(), "f-" + key);
+		Fact second(Text(rest), lemma, tags);
+		if (!father.empty())
+			second.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Text(father)) } });
 		f.lemma = "NAMED";
+		if (!number.empty())
+			f.tags = { "nth" };
 		f.whole = true;
-		f.with = std::make_shared<Vars>(Vars{ { "GIVEN", Fact(Pieces{ given }) }, { "EPITHET", Fact(Text(name.substr(space + 1)), "EPITHET", tags) } });
+		f.with = std::make_shared<Vars>(Vars{ { "GIVEN", Fact(Pieces{ given }) }, { "EPITHET", second }, { "N", Fact(Text(number)) } });
 		break;
 	}
 	return f;
