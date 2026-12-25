@@ -1113,24 +1113,26 @@ local function lobbyPortraits()
 	return list
 end
 
-local function slotText(slot)
+-- wire: for the guests, whose language may be another: the names in English
+local function slotText(slot, wire)
+	local named = wire and trSource or function(t) return t end
 	if slot.type == "human" then
 		if slot.name and slot.name ~= "" then return slot.name, 0xFFFFC070 end
-		return skirmish.multiplayer and getPlayerName() or T("FRONT_END_CHAT_PLAYER_NAME"), 0xFFFFC070
+		return skirmish.multiplayer and getPlayerName() or named(T("FRONT_END_CHAT_PLAYER_NAME")), 0xFFFFC070
 	end
 	if slot.type == "ai" and slot.name and slot.name ~= "" then return slot.name, YELLOW end
 	if slot.type == "guest" then
 		local g = guestById(slot.guest)
 		return g and g.name or "-", g and 0xFF80FF80 or GREY
 	end
-	if slot.type == "empty" then return T("FRONT_END_CHAT_AI_PLAYER"), GREY end
+	if slot.type == "empty" then return named(T("FRONT_END_CHAT_AI_PLAYER")), GREY end
 	local g = slot.general and generalsByBlueprint and generalsByBlueprint[slot.general]
-	local name = g and g.name or T("FRONT_END_CHAT_RANDOM_GENERAL")
+	local name = named(g and g.name or T("FRONT_END_CHAT_RANDOM_GENERAL"))
 	local script = slot.aiScript and slot.aiScript ~= ""
 	-- (short enough to stay left of the colour column)
 	if script and slot.ministries then name = name .. " [" .. slot.aiScript .. "+Min]"
 	elseif script then name = name .. " [" .. slot.aiScript .. "]"
-	elseif slot.ministries then name = name .. " [" .. tr("fe.ministries", "Ministries") .. "]" end
+	elseif slot.ministries then name = name .. " [" .. named(tr("fe.ministries", "Ministries")) .. "]" end
 	return name, YELLOW
 end
 
@@ -1969,7 +1971,7 @@ local function sendLobbyState()
 	local pause = "\tP" .. skirmish.settings.pauseMinutes .. "/" .. skirmish.settings.pauseWindowMinutes
 	local lines = { levelTitle(skirmish.level) .. pause .. (valhalla and ("\tV" .. skirmish.settings.resourcePoints) or "") }
 	for _, slot in ipairs(skirmish.slots) do
-		local text = slotText(slot)
+		local text = slotText(slot, true)
 		if valhalla and (slot.type == "human" or slot.type == "guest") then
 			local army = slot.type == "human" and skirmish.army or { alignment = "", list = slot.army or {} }
 			text = text .. " [" .. (army.alignment == "Random" and "?" or tostring(skirmishArmyCost(army.list))) .. "]"
