@@ -459,9 +459,10 @@ float2 CloudWarp(float2 xz, float h, float lod)
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
 static bool cLight = false; // (a light's step asks)
+// (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
+// front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
 float CloudDensity(float3 p, float lod, float footprint, bool detail)
 {
-	CloudAt(p.xz);
 	const int detailLevel = (int)SkyStarY.w; // (the cloudDetail texture is the erosion's)
 	float h = saturate((p.y - cShape.z) / cShape.w);
 	// the coverage (CloudCover, as the ground shadows')
@@ -958,8 +959,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		cRegion = 1;
 		cWarp = 0;
 		cFar = smoothstep(600, 2500, t);
+		CloudAt(p.xz);
 		if (SkyStarY.w >= 1) {
-			CloudAt(p.xz);
 			// (in the coarse march its highest: two samples fewer at every empty step)
 			cRegion = coarse ? 1.5 : DensityRegions(p.xz, footprint);
 			if (SkyStarY.w >= 2)
@@ -1057,7 +1058,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// orange, as the photos: now it dies twice as fast there)
 		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
 		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
-		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
@@ -1163,7 +1163,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
 				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
 			cLight = false;
-			CloudAt(p.xz); // (the samples moved it)
 			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (7 * exp(-far / 260) + 26 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
 				* (0.12 + 0.88 * exp(-SIGMA * 0.17 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
 		}
