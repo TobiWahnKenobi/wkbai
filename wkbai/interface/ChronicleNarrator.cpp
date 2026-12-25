@@ -460,7 +460,8 @@ Fact List(std::vector<Fact> items)
 }
 
 // a player's name, or another side's. Its tags: its first word ("first-der") if more follow, so
-// a book can decline an article ({REST}: the name without it); "ends-s"
+// a book can decline an article ({REST}: the name without it; {TAIL}: without its second word
+// too, "first-der-stamm"); "ends-s"
 // An AI General has the menus' name for it in another language's book. Where that changes with its
 // form ("Belisar dem Hammer"), the book has words GENERAL:dat.BELISAR_THE_HAMMER: then the tag
 // "general", and {SELF:dat} in the PLAYER's words is the name in that form.
@@ -477,19 +478,26 @@ Fact Name(const std::string& given, uint32_t id)
 		if (const std::string key = GeneralNames::Key(given); g_book->has("GENERAL." + key) || g_book->has("GENERAL:dat." + key)) {
 			self.lemma = "GENERAL";
 			self.tags = { key };
-			f.tags.push_back("general");
+			f.tags = { key, "general" }; // ("PLAYER:von.DUKE_OF_THE_DEAD": a form of one General's own)
 		}
-	std::string rest = name;
+	std::string rest = name, tail;
 	if (const size_t space = name.find(' '); space != std::string::npos && space > 0) {
 		std::string first = name.substr(0, space);
 		for (char& ch : first)
 			ch = (char)std::tolower((unsigned char)ch);
-		f.tags.push_back("first-" + first);
 		rest = name.substr(space + 1);
+		// "first-der-stamm" before "first-der": a book that knows the noun can decline it too
+		std::string second = rest.substr(0, rest.find(' '));
+		for (char& ch : second)
+			ch = (char)std::tolower((unsigned char)ch);
+		if (second.size() < rest.size())
+			tail = rest.substr(second.size() + 1);
+		f.tags.push_back("first-" + first + "-" + second);
+		f.tags.push_back("first-" + first);
 	}
 	if (!name.empty() && name.back() == 's')
 		f.tags.push_back("ends-s");
-	f.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Pieces{ Piece{ rest, id } }) }, { "SELF", self } });
+	f.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Pieces{ Piece{ rest, id } }) }, { "TAIL", Fact(Pieces{ Piece{ tail, id } }) }, { "SELF", self } });
 	return f;
 }
 
