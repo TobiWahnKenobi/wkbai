@@ -2790,9 +2790,12 @@ void Test_MinistryIntelligence()
 		const uint32_t farId = distant->id;
 		StepServer(server, 105);
 		check("seen in the field", a->picture.sightings.count(farId) != 0);
+		ServerGameObject* me = server.findObject(1027);
+		check("the departments find it while in sight", !Seen::EnemiesNear(me, field, 40.0f, false).empty());
 		const float seenX = a->picture.sightings.count(farId) ? a->picture.sightings[farId].x : -1.0f;
 		viewer->updatePosition(palace->position + Vector3(20, 0, 0));
 		StepServer(server, 105);
+		check("the departments don't find it out of sight", Seen::EnemiesNear(me, field, 40.0f, false).empty() && !AIUtil::EnemiesNear(me, field, 40.0f, false).empty());
 		check("remembered out of sight", a->picture.sightings.count(farId) && a->picture.sightings[farId].x == seenX);
 		const float threatField = a->picture.threatNear(field.x, field.z, 40.0f);
 		printf("INTEL the threat in the field, out of sight: %.1f\n", threatField);
@@ -4198,8 +4201,8 @@ void Test_AIvsAI()
 				if (const std::string lua = player->aiController.luaCensus(); !lua.empty())
 					printf("AITEST   lua player %u: %s\n", player->id, lua.c_str());
 				// the advanced AI (AIAdvanced.cpp): whether this player has it, and what it did
-				printf("AITEST   advanced player %u: %s, lifelines %d, home guard %d; threats met %d (%d defenders), peasants sent home %d; waves held %d, recalled %d, retargeted %d, out %zu\n",
-					player->id, player->aiController.advancedState == 1 ? "on" : "off", player->aiController.lifelines, player->aiController.guardTrained, player->aiController.threatsMet, player->aiController.defendersSent, player->aiController.peasantsFled, player->aiController.wavesHeld, player->aiController.wavesRecalled, player->aiController.wavesRetargeted, player->aiController.advancedWaves.size());
+				printf("AITEST   advanced player %u: %s, free peasants %d, lifelines %d, home guard %d; threats met %d (%d defenders), peasants sent home %d; waves held %d, recalled %d, retargeted %d, out %zu\n",
+					player->id, player->aiController.advancedState == 1 ? "on" : "off", player->aiController.freePeasants, player->aiController.lifelines, player->aiController.guardTrained, player->aiController.threatsMet, player->aiController.defendersSent, player->aiController.peasantsFled, player->aiController.wavesHeld, player->aiController.wavesRecalled, player->aiController.wavesRetargeted, player->aiController.advancedWaves.size());
 				{
 					const AIController& ai = player->aiController;
 					printf("AITEST   war player %u: fighters %d, surplus trained %d; threats %d (%d defenders), waves %d (%d units), struck back %d, retargets %d, retreats %d, engaged %d, breaches %d; out: %zu defences, %zu waves\n",

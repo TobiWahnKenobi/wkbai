@@ -111,6 +111,7 @@ namespace Ministry {
 	float Certainty(const Sighting& s, float now, const Decay& d);
 	struct Picture {
 		std::map<uint32_t, Sighting> sightings; // by object id
+		float looked = -1.0f; // when Intelligence looked last: seen then, a sighting is in sight now
 		// the threat map: per cell of CELL metres, the enemy fighters' and towers' power there and
 		// in the cells around, fading with the sighting's age (a sighting a minute and a half old
 		// counts a third); worked out from the sightings of the last think (on a worker thread)

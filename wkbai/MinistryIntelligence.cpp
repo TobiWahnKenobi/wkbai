@@ -59,6 +59,29 @@ std::vector<const Sighting*> Picture::of(uint32_t player) const
 	return list;
 }
 
+namespace Seen {
+	bool Knows(ServerGameObject* me, const ServerGameObject* o)
+	{
+		if (Tune("fog", 1.0f) <= 0.0f)
+			return true;
+		const auto& governments = Server::instance->ministries.governments;
+		const auto it = governments.find(me->id);
+		if (it == governments.end())
+			return true;
+		const Picture& pic = it->second->picture;
+		const auto s = pic.sightings.find(o->id);
+		return s != pic.sightings.end() && (s->second.building || s->second.seen >= pic.looked);
+	}
+	static std::vector<ServerGameObject*> Known(ServerGameObject* me, std::vector<ServerGameObject*> found)
+	{
+		found.erase(std::remove_if(found.begin(), found.end(), [me](ServerGameObject* o) { return !Knows(me, o); }), found.end());
+		return found;
+	}
+	std::vector<ServerGameObject*> EnemiesNear(ServerGameObject* me, const Vector3& centre, float radius, bool towers) { return Known(me, AIUtil::EnemiesNear(me, centre, radius, towers)); }
+	std::vector<ServerGameObject*> EnemyBuildingsNear(ServerGameObject* me, const Vector3& centre, float radius) { return Known(me, AIUtil::EnemyBuildingsNear(me, centre, radius)); }
+	std::vector<ServerGameObject*> EnemyPeasantsNear(ServerGameObject* me, const Vector3& centre, float radius) { return Known(me, AIUtil::EnemyPeasantsNear(me, centre, radius)); }
+}
+
 Heading Predict(const Sighting& s, float now, const std::vector<std::pair<float, float>>& ours, float weight, float predictMax)
 {
 	Heading h{ s.x, s.z, 1.0f };
@@ -550,7 +573,7 @@ namespace {
 			pendingWidth = in.width;
 			pendingHeight = in.height;
 			pending = std::async(std::launch::async, [in = std::move(in)]() { return ThreatMap(in); });
-			lastThink = now;
+			lastThink = pic.looked = now;
 		}
 		float lastThink = 0.0f;
 
@@ -575,7 +598,7 @@ namespace {
 		}
 		void load(Government& g, const std::string& line) override {
 			if (line.rfind("last ", 0) == 0) {
-				lastThink = (float)atof(line.c_str() + 5);
+				lastThink = g.picture.looked = (float)atof(line.c_str() + 5);
 				return;
 			}
 			if (line.rfind("v ", 0) == 0) {
