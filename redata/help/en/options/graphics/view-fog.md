@@ -8,6 +8,8 @@ order: 10
 
 How far you can see, the haze in the distance, and how wide the camera's view is. Distances are in the game's units (a tile of the map is 5 units).
 
+The [graphics quality](quality.md) sets the view distance and the fog; you can change them here afterwards without losing the level.
+
 ![Graphics > View and fog](shot:options-view)
 
 ## View distance: whole map
@@ -24,7 +26,7 @@ How far from the camera the landscape and everything on it is drawn: 100 to 50,0
 
 ## Fog off
 
-On: no distance fog at all; the landscape stays clear up to the view distance. Off by default.
+On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default and with every quality; Ultra has no distance fog on the map without it, only the weather's haze.
 
 ## Own fog distances
 
@@ -74,4 +76,4 @@ With Map-edge fog: where it hides everything, on the same scale, 0 to 0.95. Defa
 
 How wide the camera sees, from top to bottom, in degrees: 20 to 100, default 52. Narrow values look like a telephoto lens, wide ones show more around you.
 
-> wkbai: the original has a fixed view distance and fog. All of these are wkbai's own; the defaults give the original's look.
+> wkbai: the original has a fixed view distance and fog. All of these are wkbai's own; the defaults and the quality Original give the original's.

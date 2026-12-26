@@ -213,6 +213,7 @@ void LaunchQSM() {
 	ImGuiImpl_CreateFontsTexture(gfx);
 	// the first start: the graphics quality for this graphics card (GraphicsPresets.h)
 	ApplyFirstStartPreset();
+	UpgradeSavedPreset(); // (or a quality saved by an earlier version brought up to date)
 	ApplyBenchmarkPreset(); // (test runs: the benchmark's "preset")
 
 	// The menus (redata/FrontEndUI.lua), with the game's cursor

@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "RenderSettings.h"
+#include "GraphicsPresets.h"
 
 bool g_terrainTessellationActive = false;
 bool g_terrainDrawsFlood = false;
@@ -334,5 +335,6 @@ void RenderSettings::save()
 	g_settings["effectsVolume"] = effectsVolume;
 	g_settings["ambienceVolume"] = ambienceVolume;
 	g_settings["showFps"] = showFps;
+	NoteGraphicsPreset(*this);
 	SaveSettings();
 }

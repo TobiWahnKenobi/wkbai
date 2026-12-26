@@ -991,6 +991,24 @@ void BeginEditMenuOptions()
 	g_optionsLanguage = Loc::CurrentLanguage();
 }
 
+bool TakePresetNote()
+{
+	const char* const key = "graphicsPresetNote";
+	if (!g_settings.contains(key))
+		return false;
+	g_settings.erase(key);
+	// (while the Options are open, the file gets the settings as they were when they opened)
+	if (g_optionsSnapshot.is_object() && g_optionsSnapshot.contains(key)) {
+		g_optionsSnapshot.erase(key);
+		std::swap(g_settings, g_optionsSnapshot);
+		SaveSettings();
+		std::swap(g_settings, g_optionsSnapshot);
+	}
+	else
+		SaveSettings();
+	return true;
+}
+
 // A page's settings back to their defaults (the Options screen's Default button, the graphics
 // pages; all of theirs are RenderSettings): each option's value read from a default
 // RenderSettings, then set through the option (its own clamps); saved or reverted with the rest

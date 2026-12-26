@@ -11,6 +11,7 @@
 #include "LuaScripts.h"
 #include "MenuOptions.h"
 #include "../gfx/GraphicsPresets.h"
+#include "../gfx/RenderSettings.h"
 #include "KeyBindings.h"
 #include "CampaignProfile.h"
 #include "../Campaign.h"
@@ -1355,12 +1356,15 @@ struct FrontEnd::Impl {
 		lua.set_function("saveOptions", []() { SaveMenuOptions(); });
 		lua.set_function("revertOptions", []() { RevertMenuOptions(); });
 		lua.set_function("resetOptionsPage", [](const std::string& page) { ResetMenuPage(page); });
+		lua.set_function("takePresetNote", []() { return TakePresetNote(); }); // (true once: MenuOptions.h)
 		// the graphics card (GraphicsPresets.h), for the Quality page: { known, name, vramMB,
 		// rayTracing, backend, suggested (the tier its rules give), rule }
 		lua.set_function("getGraphicsInfo", [this]() {
 			std::string rule;
 			const int tier = GpuPresetTier(g_gpuInfo, &rule);
-			return lua.create_table_with("known", g_gpuInfo.known, "name", g_gpuInfo.name, "vramMB", (double)g_gpuInfo.vramMB,
+			// (what the player set differently from the quality shown: its view and fog, its look)
+			const unsigned own = OwnPresetChoices(g_renderSettings, DetectGraphicsPreset(g_renderSettings, g_gpuInfo.rayTracing), g_gpuInfo.rayTracing);
+			return lua.create_table_with("ownView", (own & PRESET_OWN_VIEW) != 0, "ownLook", (own & PRESET_OWN_LOOK) != 0, "known", g_gpuInfo.known, "name", g_gpuInfo.name, "vramMB", (double)g_gpuInfo.vramMB,
 				"rayTracing", g_gpuInfo.rayTracing, "backend", g_gpuInfo.backend, "suggested", OptionChoiceTexts(*FindMenuOption("graphicsPreset"))[tier], "rule", rule);
 		});
 	}

@@ -64,5 +64,9 @@ void SaveMenuOptions();
 void BeginEditMenuOptions();
 // Cancel: back to the settings as they were when the Options menu opened
 void RevertMenuOptions();
+// The Quality page's note after an update moved saved Ultra settings (UpgradeSavedPreset): true
+// once, then never again: taken out of wkconfig.json at once, whether the Options are then saved,
+// reverted or the game is closed (the page's other changes aren't saved with it)
+bool TakePresetNote();
 // A page's settings back to their defaults (RenderSettings'); not saved yet
 void ResetMenuPage(const std::string& page);
