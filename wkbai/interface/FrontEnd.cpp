@@ -1356,6 +1356,7 @@ struct FrontEnd::Impl {
 		lua.set_function("saveOptions", []() { SaveMenuOptions(); });
 		lua.set_function("revertOptions", []() { RevertMenuOptions(); });
 		lua.set_function("resetOptionsPage", [](const std::string& page) { ResetMenuPage(page); });
+		lua.set_function("takePresetNote", []() { return TakePresetNote(); }); // (true once: MenuOptions.h)
 		// the graphics card (GraphicsPresets.h), for the Quality page: { known, name, vramMB,
 		// rayTracing, backend, suggested (the tier its rules give), rule }
 		lua.set_function("getGraphicsInfo", [this]() {

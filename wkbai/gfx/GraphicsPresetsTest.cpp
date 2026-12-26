@@ -8,6 +8,7 @@
 #include "../settings.h"
 #include <nlohmann/json.hpp>
 #include <cstdio>
+#include <fstream>
 #include <string>
 
 void Test_GraphicsPresets()
@@ -154,16 +155,29 @@ void Test_GraphicsPresets()
 		check(start(ultra1) == PRESET_ULTRA && now(PRESET_ULTRA, 0) && g_renderSettings.farClipWholeMap && !g_renderSettings.fogOff && g_renderSettings.appliedExtendMap == 3
 			&& g_settings.value("extendMap", 0) == 3 && g_settings.value("graphicsPreset", "") == "Ultra",
 			"a file saved on the first version's Ultra (before the far land trees): today's Ultra, saved");
-		check(UpgradeSavedPreset() == PRESET_CUSTOM, "only once");
-		check(start(high1) == PRESET_HIGH && now(PRESET_HIGH, 0), "the first version's High: today's High");
+		// the note about it: once, gone from the file at once, with the page's other changes unsaved
+		{
+			auto file = []() { std::ifstream in("wkconfig.json"); return nlohmann::json::parse(in, nullptr, false); };
+			const bool saved = file().contains("graphicsPresetNote");
+			BeginEditMenuOptions();
+			g_settings["fogStart"] = 0.33;
+			const bool first = TakePresetNote(), second = TakePresetNote();
+			const nlohmann::json left = file();
+			const bool unsaved = g_settings.value("fogStart", 0.0) == 0.33 && left.is_object() && left.value("fogStart", 0.0) != 0.33;
+			RevertMenuOptions();
+			check(saved && first && !second && !left.contains("graphicsPresetNote") && unsaved && !TakePresetNote(),
+				"moved from Ultra: the note, once, also with the Options cancelled; the unsaved changes not saved with it");
+		}
+		check(UpgradeSavedPreset() == PRESET_CUSTOM && !TakePresetNote(), "only once, the note too");
+		check(start(high1) == PRESET_HIGH && now(PRESET_HIGH, 0) && !TakePresetNote(), "the first version's High: today's High, no note");
 		nlohmann::json own = high1;
 		own.update({ { "farClip", 2000.0 }, { "fogStart", 0.8 }, { "hdrLook", false } });
 		check(start(own) == PRESET_HIGH && now(PRESET_HIGH, PRESET_OWN_VIEW | PRESET_OWN_LOOK) && g_renderSettings.farClip == 2000.0f && g_renderSettings.fogStart == 0.8f
 			&& !g_renderSettings.hdrLook && g_renderSettings.cloudDetail == 2, "with a view distance, fog start and HDR look of the player's: those kept, the rest today's High");
 		own = high1;
 		own["cloudQuality"] = 3;
-		check(start(own) == PRESET_CUSTOM && g_renderSettings.cloudQuality == 3 && g_renderSettings.cloudDetail == 1 && !g_settings.contains("graphicsPresetVersion"),
-			"the player's own mix: untouched");
+		check(start(own) == PRESET_CUSTOM && g_renderSettings.cloudQuality == 3 && g_renderSettings.cloudDetail == 1 && !g_settings.contains("graphicsPresetVersion")
+			&& !TakePresetNote(), "the player's own mix: untouched, no note");
 		own = high1;
 		own.erase("waterSetting");
 		check(start(own) == PRESET_CUSTOM, "a file with only some of the settings: untouched");
@@ -211,9 +225,13 @@ void Test_GraphicsPresets()
 			{ "NVIDIA GeForce RTX 4060", GpuInfo::DISCRETE, 8188, true, PRESET_HIGH },
 			{ "NVIDIA GeForce RTX 3060", GpuInfo::DISCRETE, 12288, true, PRESET_VERYHIGH },
 			{ "AMD Radeon RX 6900 XT", GpuInfo::DISCRETE, 16368, true, PRESET_VERYHIGH },
-			{ "NVIDIA GeForce RTX 4090", GpuInfo::DISCRETE, 24564, true, PRESET_ULTRA },
-			{ "AMD Radeon RX 7900 XTX", GpuInfo::DISCRETE, 24560, true, PRESET_ULTRA },
-			{ "NVIDIA GeForce RTX 4080 SUPER", GpuInfo::DISCRETE, 16376, true, PRESET_ULTRA },
+			{ "NVIDIA GeForce RTX 4090", GpuInfo::DISCRETE, 24564, true, PRESET_VERYHIGH },
+			{ "AMD Radeon RX 7900 XTX", GpuInfo::DISCRETE, 24560, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 4080 SUPER", GpuInfo::DISCRETE, 16376, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 5080", GpuInfo::DISCRETE, 16303, true, PRESET_VERYHIGH },
+			{ "AMD Radeon RX 9070 XT", GpuInfo::DISCRETE, 16304, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 5090", GpuInfo::DISCRETE, 32607, true, PRESET_ULTRA },
+			{ "NVIDIA GeForce RTX 5090 Laptop GPU", GpuInfo::DISCRETE, 24463, true, PRESET_VERYHIGH },
 			{ "NVIDIA GeForce RTX 5090 (no ray tracing reported)", GpuInfo::DISCRETE, 32607, false, PRESET_HIGH },
 			{ "Some card", GpuInfo::UNKNOWN, 0, false, PRESET_MEDIUM },
 		};

@@ -3868,6 +3868,17 @@ FE_Quality = {
 				drawText(FONT_TEXT, x, ty, line, WHITE, S)
 				ty = ty + L(28)
 			end
+			-- (saved Ultra settings moved to the new Ultra by an update: told once, while the
+			-- Options stay open)
+			if takePresetNote() then
+				FE_Quality.ultraNote = true
+			end
+			if FE_Quality.ultraNote and current == 5 then
+				for _, line in ipairs(wrapText(FONT_TEXT, tr("fe.ultra-shows-more-now", "New in this version: Ultra shows more than before and needs a faster graphics card. If it runs too slowly, Very high is the lighter choice."), pw - L(120))) do
+					drawText(FONT_TEXT, x, ty, line, WHITE, S)
+					ty = ty + L(28)
+				end
+			end
 		else
 			drawText(FONT_TEXT, x, ty, tr("fe.custom-your-own-choice-of-settings-on-the", "Custom: your own choice of settings on the other graphics pages."), YELLOW, S)
 			ty = ty + L(28)
@@ -3910,7 +3921,7 @@ FE_Quality = {
 
 Screens.options = {
 	background = sunsetBackground,
-	open = function() beginEditOptions(); optionsState.scroll = 0; optionsState.texts = {}; keyState.capture = nil end,
+	open = function() beginEditOptions(); FE_Quality.ultraNote = nil; optionsState.scroll = 0; optionsState.texts = {}; keyState.capture = nil end,
 	draw = function()
 		title(T("FRONT_END_OPTIONS_TITLE"))
 		-- the pages' groups as tabs (a page without one: a tab of its own), the group's pages as a

@@ -300,6 +300,8 @@ int UpgradeSavedPreset()
 	WKBAI_PRESET_FIELDS_V2(WKBAI_KEEP)
 #undef WKBAI_KEEP
 	rs.applyExtendMap();
+	if (tier == PRESET_ULTRA)
+		g_settings["graphicsPresetNote"] = "Ultra"; // (the Quality page tells once: TakePresetNote)
 	printf("GRAPHICS quality %s: saved by an earlier version, now with this one's settings (the player's own kept:%s)\n",
 		GraphicsPresetName(tier), kept.empty() ? " none" : kept.c_str());
 	rs.save();
@@ -341,8 +343,10 @@ namespace {
 int GpuPresetTier(const GpuInfo& gpu, std::string* why)
 {
 	auto say = [why](const std::string& text) { if (why) *why = text; };
-	// the fastest cards, for Ultra (with ray tracing and 12 GB or more)
-	static const char* const ultraCards[] = { "RTX 4080", "RTX 4090", "RTX 5080", "RTX 5090", "RX 7900", "RX 9070 XT", nullptr };
+	// the one card that starts on Ultra (the user's choice, 2026-12-26: towards the horizon Ultra
+	// needs some 1.5 times an RX 6900 XT for 60 fps); its laptop namesake is a much slower chip
+	static const char* const ultraCards[] = { "RTX 5090", nullptr };
+	static const char* const laptop[] = { "Laptop", "Mobile", "Max-Q", nullptr };
 	// integrated graphics fast enough for Medium
 	static const char* const strongIntegrated[] = { "Radeon 780M", "Radeon 880M", "Radeon 890M", "Radeon 8050S", "Radeon 8060S",
 		"Arc 130V", "Arc 140V", nullptr };
@@ -390,9 +394,9 @@ int GpuPresetTier(const GpuInfo& gpu, std::string* why)
 		tier = PRESET_HIGH;
 		say(Tr("gpu.no-ray-tracing", "no ray tracing (a card of an earlier generation): at most High"));
 	}
-	if (gpu.rayTracing && gpu.vramMB >= 12 * 1024 && nameHas(gpu.name, ultraCards)) {
+	if (gpu.rayTracing && gpu.vramMB >= 12 * 1024 && nameHas(gpu.name, ultraCards) && !nameHas(gpu.name, laptop)) {
 		tier = PRESET_ULTRA;
-		say(Tr("gpu.fastest", "on the list of the fastest cards, with ray tracing and 12 GB or more: Ultra"));
+		say(Tr("gpu.rtx-5090", "GeForce RTX 5090 (not the laptop one): Ultra"));
 	}
 	return tier;
 }

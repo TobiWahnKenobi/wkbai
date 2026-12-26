@@ -60,7 +60,7 @@ A level leaves alone what is a matter of taste or of your screen: the [picture](
 
 **When it takes effect:** at once, except **building shadow detail** and **anisotropic filtering**, which take effect from the next map, and **Extend map**, whose land is built when you press OK (it takes a few seconds).
 
-**After an update** a level can mean other settings than before. Settings saved on a level are brought up to it when wkbai starts, and stay on that level; your own view distance, fog and HDR look are kept. Your own mix (Custom) is never changed.
+**After an update** a level can mean other settings than before. Settings saved on a level are brought up to it when wkbai starts, and stay on that level; your own view distance, fog and HDR look are kept. Your own mix (Custom) is never changed. If an update brings Ultra up to a heavier one, this page tells you so once: when it runs too slowly, Very high is the lighter choice.
 
 ## On the first start
 
@@ -68,7 +68,7 @@ The first time wkbai starts, with a new settings file, it chooses a level for yo
 
 - **Integrated graphics** (in the processor): Low; the strong ones (such as the Radeon 780M and 890M, Radeon 8060S, Arc 140V, Apple M Pro, Max and Ultra): Medium.
 - **A graphics card** by its own memory: under 3 GB Low, under 6 GB Medium, under 10 GB High, more Very high. A card without ray tracing (an older generation) gets at most High.
-- **Ultra** only for the fastest cards with ray tracing and 12 GB or more (GeForce RTX 4080, 4090, 5080, 5090, Radeon RX 7900, RX 9070 XT).
+- **Ultra** only for the GeForce RTX 5090 (the desktop card; its laptop version gets Very high). Every other card starts on Very high at most: Ultra is yours to choose.
 - A card wkbai can't tell: Medium.
 
 The rules are a first guess; the benchmark below measures your own computer.

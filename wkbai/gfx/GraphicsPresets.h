@@ -43,7 +43,8 @@ unsigned OwnPresetChoices(const RenderSettings& rs, int preset, bool rayTracing)
 constexpr int PRESET_VERSION = 2;
 // at the start: a file saved on a tier of an older version gets that tier's settings of today
 // instead of showing Custom; the player's own view, fog and other choices stay. Returns the tier,
-// PRESET_CUSTOM: nothing done (today's version, the player's own mix, a test's file)
+// PRESET_CUSTOM: nothing done (today's version, the player's own mix, a test's file). From Ultra,
+// "graphicsPresetNote" is left in the file: the Quality page tells once that it needs more now
 int UpgradeSavedPreset();
 // RenderSettings::save: the tier's name and the version ("graphicsPreset", "graphicsPresetVersion")
 void NoteGraphicsPreset(const RenderSettings& rs);
@@ -74,8 +75,8 @@ extern GpuInfo g_gpuInfo;
 //    Radeon 8060S, Arc 140V, Apple M Pro/Max/Ultra): Medium
 //  - a discrete card by its memory: under 3 GB Low, under 6 GB Medium, under 10 GB High, else
 //    Very high; without ray tracing at most High (cards of the generations before it)
-//  - Ultra: a card with ray tracing, 12 GB or more and on the known list of the fastest
-//    (GeForce RTX 4080/4090/5080/5090, Radeon RX 7900/9070 XT)
+//  - Ultra: only the GeForce RTX 5090 (the desktop card, with ray tracing); the next fastest
+//    (GeForce RTX 4080/4090/5080, Radeon RX 7900/9070 XT, the RTX 5090 Laptop GPU): Very high
 // why: the rule that decided, for the log
 int GpuPresetTier(const GpuInfo& gpu, std::string* why = nullptr);
 
