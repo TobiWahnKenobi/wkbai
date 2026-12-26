@@ -846,6 +846,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// through a cumulus layer the steps came under a unit apart, its finest billows are about 15
 	// across, 2026-12-25)
 	const float minDt = max(max(3, 2 * t0 * 0.0035 * pixelScale), 5 * saturate((cWeather.x - 0.3) / 0.5));
+	// (the light is still worked out anew where the shorter steps before had it worked out: with the
+	// longer step in that rule (below) it was so in thinner cloud, and the fine contours inside the
+	// lit clouds blurred, a dawn looking up, 2026-12-26)
+	const float litDt = max(dt, 5 * saturate((cWeather.x - 0.3) / 0.5)) * (dl < 4 ? 1.3 : 1);
 	if (dt < minDt) {
 		steps = max((int)ceil((t1 - t0) / minDt), 8);
 		dt = (t1 - t0) / steps;
@@ -1006,7 +1010,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
 		float od = prevOd, skyOcc = prevOcc;
 		// (and the same where the step itself holds too little cloud to show: the fringes, 2026-12-22)
-		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * dt)) > 0.035) || prevOd < 0) {
+		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * litDt)) > 0.035) || prevOd < 0) {
 		od = 0;
 		skyOcc = 1;
 		cLight = true;
