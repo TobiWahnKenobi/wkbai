@@ -3173,6 +3173,24 @@ void ClientInterface::drawFrameTimings()
 	if (!gpu.empty())
 		ImGui::PlotLines("##gpu", gpu.data(), (int)gpu.size(), 0, "GPU passes", 0.0f, graphMax, ImVec2(-1, 60));
 	ImGui::TextDisabled("Graphs from 0 to %.1f ms (16.7 ms: 60 fps)", graphMax);
+	// whether the GPU's times still come, and what kept them when they do not
+	if (!gpu.empty() || ProfilerCoverage().mostStamps) {
+		const ProfilerGpuCoverage& c = ProfilerCoverage();
+		char line[256];
+		int n = c.gap > 60 ? snprintf(line, sizeof(line), "No new GPU times for %u frames", c.gap)
+			: snprintf(line, sizeof(line), "GPU times %u frames behind", c.behind);
+		n += snprintf(line + n, sizeof(line) - n, "; %u of %u frames timed", c.timed, c.frames);
+		if (c.slotsFull)
+			n += snprintf(line + n, sizeof(line) - n, "; skipped, the GPU too far behind: %u", c.slotsFull);
+		if (c.failed)
+			n += snprintf(line + n, sizeof(line) - n, "; unreadable: %u", c.failed);
+		if (c.untimedScopes)
+			n += snprintf(line + n, sizeof(line) - n, "; passes over the limit: %u", c.untimedScopes);
+		if (c.gap > 60)
+			ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "%s", line);
+		else
+			ImGui::TextDisabled("%s", line);
+	}
 	ImGui::Separator();
 	static bool showCpu = true, hideIdle = true;
 	ImGui::Checkbox("CPU times", &showCpu);
@@ -3215,7 +3233,7 @@ void ClientInterface::drawFrameTimings()
 			ImGui::TextUnformatted(slash == std::string::npos ? e.name.c_str() : e.name.c_str() + slash + 1);
 			ImGui::Unindent(14.0f * e.depth + 0.001f);
 			ImGui::TableNextColumn();
-			if (gpu.empty())
+			if (gpu.empty() || (e.gpuMs < 0 && e.gpuPeak <= 0)) // (never timed: past the frame's stamps)
 				ImGui::TextDisabled("-");
 			else
 				ImGui::Text("%.3f", e.gpuAvg);
@@ -6590,7 +6608,7 @@ void ClientInterface::iter()
 			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.name) : std::string(); });
 		lua.set_function("getUnitBirthName", [this](uint32_t id) -> std::string {
 			auto it = client->unitInfo.find(id);
-			return it != client->unitInfo.end() ? it->second.birthName : std::string(); });
+			return it != client->unitInfo.end() ? ChronicleNarrator::unitName(it->second.birthName) : std::string(); });
 		lua.set_function("isUnitHero", [this](uint32_t id) {
 			auto it = client->unitInfo.find(id);
 			return it != client->unitInfo.end() && (it->second.flags & 1) != 0; });

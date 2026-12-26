@@ -9588,8 +9588,25 @@ void Test_ChronicleStory()
 		// (a woman's: any name of the lists)
 		same(ChronicleNarrator::unitName("Gudrun the Valiant"), "Gudrun die Tapfere");
 		same(ChronicleNarrator::causeName("slain by Sigurd the Valiant"), "erschlagen von Sigurd dem Tapferen");
-		same(told("hero"), "Sigurd Ironside hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
-		same(told("fallen"), "Sigurd Ironside (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
+		// (birth names: the English bynames; the French, Swedish and Danish ones stay, and a type is no name)
+		same(ChronicleNarrator::unitName("J\xC3\xB6ns of Gotland"), "J\xC3\xB6ns von Gotland");
+		same(ChronicleNarrator::unitName("Sigurd Ironside II"), "Sigurd Eisenseite II");
+		same(ChronicleNarrator::unitName("Gudrun the Icelander"), "Gudrun die Isl\xC3\xA4nderin");
+		same(ChronicleNarrator::unitName("Edith daughter of Wulfric"), "Edith Tochter von Wulfric");
+		same(ChronicleNarrator::unitName("Bertrand de Rouen"), "Bertrand de Rouen");
+		same(ChronicleNarrator::unitName("Nils Grip"), "Nils Grip");
+		same(ChronicleNarrator::unitName("Nils Larsson"), "Nils Larsson");
+		same(ChronicleNarrator::unitName("Mounted Archer"), "Mounted Archer");
+		same(ChronicleNarrator::unitName("Sea Hawk"), "Seefalke");
+		same(ChronicleNarrator::unitName("Gull"), "M\xC3\xB6we");
+		same(ChronicleNarrator::unitName("Long Serpent III"), "Lange Schlange III");
+		same(ChronicleNarrator::unitName("Hirondelle"), "Hirondelle");
+		same(ChronicleNarrator::causeName("slain by Sea Hawk"), "erschlagen von Seefalke");
+		same(ChronicleNarrator::causeName("slain by Long Serpent III"), "erschlagen von Lange Schlange III");
+		same(ChronicleNarrator::causeName("slain by Sigurd Ironside II"), "erschlagen von Sigurd Eisenseite II");
+		same(ChronicleNarrator::causeName("slain by Atli the Icelander"), "erschlagen von Atli dem Isl\xC3\xA4nder");
+		same(told("hero"), "Sigurd Eisenseite hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
+		same(told("fallen"), "Sigurd Eisenseite (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
 		if (generals) same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
 		// a name that ends with a full stop: one at the sentence's end, not two
 		{
@@ -18818,6 +18835,7 @@ void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
+void Test_GpuProfiler(); // gfx/GpuProfilerTest.cpp
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -21333,6 +21351,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
 {Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
+{Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 };
 
 void LaunchTest()
@@ -21385,6 +21404,7 @@ void LaunchTest()
 		{ "LodgingAlarm", Test_LodgingAlarm },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
+		{ "GpuProfiler", Test_GpuProfiler },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

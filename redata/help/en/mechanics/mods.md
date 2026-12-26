@@ -33,6 +33,8 @@ wkbai reads more kinds of model and texture than the original, so a mod can brin
 - **Exporting the game's models:** `"exportGltf": ["Warrior Kings Game Set\\Buildings\\Manor"]` in `wkconfig.json` writes each model of that folder and its subfolders (or a single `.mesh3` named there) as a `.glb` file into the `exported` folder of your own folder, at its own path. wkbai then closes. Take the setting out again afterwards. Edit an exported model and put it into `saved` at the same path to try it, for example `saved\Warrior Kings Game Set\Buildings\Manor\Fully Built\DEFAULT.glb`.
 - **Material maps:** beside a texture `T.tga`, the files `T_albedo`, `T_normal`, `T_orm` (ambient occlusion, roughness and metalness) and `T_emissive` (light of its own, such as lit windows), each `.png`, `.tga`, `.dds` or `.ktx2`, give the enhanced renderer more detail for every model that uses that texture. They show best with [Model highlights](../options/graphics/models.md#model-highlights) on. A `T_height` map adds relief ([parallax occlusion mapping](../options/graphics/models.md#parallax-occlusion-mapping-models)).
 
+When a mod's rules name a mouse pointer picture the mod doesn't bring, wkbai uses the game's normal pointer and says so in its log.
+
 ## Material maps for the ground
 
 The ground's pictures (`Maps\Map_Textures\<name>`, each an atlas of 4 x 4 cells) can have material maps too, beside a mod's replacement picture in the same folder; any of them may be missing:

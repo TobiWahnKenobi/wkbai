@@ -332,8 +332,9 @@ def read_book(path):
 
 
 def missing_epithets(words):
-    """The heroes' English epithets (redata/names; the French ones stay French) a book has no word for."""
-    out = set()
+    """The heroes' English epithets and the English bynames and ships' names (redata/names; the French,
+    Swedish and Danish ones stay) a book has no word for."""
+    out = {'BYNAME.daughter-of'}
     for culture in ('english', 'norse', 'nordic'):
         section = ''
         for line in (CHRONICLE.parent / 'names' / f'{culture}.txt').read_text(encoding='utf-8-sig').splitlines():
@@ -342,6 +343,10 @@ def missing_epithets(words):
                 section = line
             elif section == '[epithet]' and line and line[0] != '#':
                 out |= {f"EPITHET.{form.replace(' ', '-')}" for form in line.split('|')}
+            elif section == '[byname]' and line and line[0] != '#' and (culture != 'nordic' or line.startswith('of ')):
+                out.add(f"BYNAME.{line.replace(' ', '-')}")
+            elif section == '[ship]' and line and line[0] != '#' and culture != 'nordic':
+                out.add(f"SHIP.{line.replace(' ', '-')}")
     return sorted(out - set(words))
 
 
