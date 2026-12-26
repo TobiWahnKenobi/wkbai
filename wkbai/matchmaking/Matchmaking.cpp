@@ -24,8 +24,9 @@
 // the lobby and game messages (network.h, the lobby's text) of this build: raised when a change
 // keeps older builds from playing with it
 // 2: the build check (NETCLIMSG_BUILD_CHALLENGE); 3: with agent control and diplomacy's messages together;
-// 4: lockstep multiplayer (NETCLIMSG_LOCKSTEP, NETSRVMSG_LOCKSTEP)
-const char* MatchmakingGameVersion() { return "wkbai-net-5"; }
+// 4: lockstep multiplayer (NETCLIMSG_LOCKSTEP, NETSRVMSG_LOCKSTEP); 5: the host's play options for
+// every guest; 6: the ministry AI's changed rules, and the AI's free peasants counted from the game's start
+const char* MatchmakingGameVersion() { return "wkbai-net-6"; }
 
 nlohmann::json GameListing::toJson() const
 {

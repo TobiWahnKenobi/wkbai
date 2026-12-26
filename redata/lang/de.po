@@ -406,6 +406,12 @@ msgstr "Beginn"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.free-peasants"
+msgid "Free peasants for the AI"
+msgstr "Gratis-Bauern für die KI"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.from"
 msgid "From"
 msgstr "Richtung"

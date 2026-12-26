@@ -715,7 +715,7 @@ namespace {
 			for (ServerGameObject* b : damaged) {
 				if (repairing.size() >= most)
 					break;
-				if (!AIUtil::EnemiesNear(me, b->position, 40.0f, false).empty())
+				if (!Seen::EnemiesNear(me, b->position, 40.0f, false).empty())
 					continue;
 				ServerGameObject* best = nullptr;
 				for (ServerGameObject* p : peasants)
@@ -1248,7 +1248,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				// (OFF by default, see AIAdvanced.cpp's threats; WKB_SKIP_HOME_RUSH=1 turns it on)
 				static const bool theirHomeToo = getenv("WKB_SKIP_HOME_RUSH") == nullptr;
 				size_t near = 0;
-				for (ServerGameObject* e : AIUtil::EnemiesNear(me, home, Tune("rushRadius", 250.0f), false)) {
+				for (ServerGameObject* e : Seen::EnemiesNear(me, home, Tune("rushRadius", 250.0f), false)) {
 					ServerGameObject* theirs = !theirHomeToo && palace ? AIUtil::Palace(e->getPlayer()) : nullptr;
 					if (!theirs || (e->position - theirs->position).sqlen2xz() >= (e->position - home).sqlen2xz())
 						near++;
@@ -1270,7 +1270,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			if (const float minutes = Tune("calmOpening", 0.0f); minutes > 0.0f && !answer) {
 				if (g.board.get("labour.openedAt", -1.0) < 0.0)
 					g.board.report("labour.openedAt", now);
-				calm = now - g.board.get("labour.openedAt") < 60.0f * minutes && AIUtil::EnemiesNear(me, home, 250.0f, false).size() < 3;
+				calm = now - g.board.get("labour.openedAt") < 60.0f * minutes && Seen::EnemiesNear(me, home, 250.0f, false).size() < 3;
 				if (calm)
 					me->setItem(noMilitia, 1.0f);
 			}
@@ -1361,7 +1361,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				for (ServerGameObject* u : militia) {
 					if (toFloor && disbanded >= floorKeep)
 						break;
-					if (!AIUtil::EnemiesNear(me, u->position, 100.0f, false).empty()) {
+					if (!Seen::EnemiesNear(me, u->position, 100.0f, false).empty()) {
 						nearEnemy++;
 						continue;
 					}
@@ -1592,7 +1592,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			const float da = (a->position - p->position).sqlen2xz(), db = (b->position - p->position).sqlen2xz();
 			return da != db ? da < db : a->id < b->id; });
 		for (ServerGameObject* f : found)
-			if (cmd.canBeExecuted(p, f) && AIUtil::EnemiesNear(me, f->position, 150.0f, false).empty())
+			if (cmd.canBeExecuted(p, f) && Seen::EnemiesNear(me, f->position, 150.0f, false).empty())
 				return f;
 		return nullptr;
 	};
@@ -1601,7 +1601,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 		if (!ai.ministryHeld.count(p->id) && !p->orderConfig.getCurrentOrder() && p->isInteractable() && !Lodged(p)) {
 			if (++idle <= 2)
 				continue;
-			if (!AIUtil::EnemiesNear(me, p->position, 200.0f, false).empty())
+			if (!Seen::EnemiesNear(me, p->position, 200.0f, false).empty())
 				continue;
 			if (ServerGameObject* f = freeFarm(p)) {
 				srv.gameSet->commands[g_items.farm].execute(p, f, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
@@ -1610,7 +1610,7 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				g.log(LABOUR, "peasant %u to the unattended %s %u", p->id, f->blueprint->name.c_str(), f->id);
 				continue;
 			}
-			if (ServerGameObject* tree = FindWork(srv, p, g_items.chop, "Tree", p->position, 120.0f); tree && AIUtil::EnemiesNear(me, tree->position, 150.0f, false).empty()) {
+			if (ServerGameObject* tree = FindWork(srv, p, g_items.chop, "Tree", p->position, 120.0f); tree && Seen::EnemiesNear(me, tree->position, 150.0f, false).empty()) {
 				srv.gameSet->commands[g_items.chop].execute(p, tree, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 				g.board.report("labour.putToWork", g.board.get("labour.putToWork") + 1);
 			}

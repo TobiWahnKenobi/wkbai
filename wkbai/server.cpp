@@ -1221,6 +1221,7 @@ std::string Server::aiSettingsText() const
 	for (const auto& [id, who] : agentPlayersEver)
 		text += "agentPlayer." + std::to_string(id) + "=" + who + "\n";
 	text += "aiLifeline=" + std::to_string((int)aiLifeline) + "\n";
+	text += "aiFreePeasants=" + std::to_string((int)aiFreePeasants) + "\n";
 	text += "aiHomeGuard=" + std::to_string((int)aiHomeGuard) + "\n";
 	text += "aiWar=" + std::to_string((int)aiWar) + "\n";
 	text += "aiNaval=" + std::to_string((int)aiNaval) + "\n";
@@ -1265,6 +1266,11 @@ std::string Server::aiSettingsText() const
 	// of 10 and 4 (by step and id), so a loaded game goes on with them on the same steps
 	if (simStepIndex)
 		text += "simStepIndex=" + std::to_string(simStepIndex) + "\n";
+	if (gameStart >= 0.0f) {
+		char buf[48];
+		snprintf(buf, sizeof(buf), "gameStart=%.9g\n", gameStart);
+		text += buf;
+	}
 	// (the peasant counts' next update: a loaded game updated them at once, another moment's counts)
 	if (nextPeasantActivityUpdate != 0.0f) {
 		char buf[64];
@@ -1344,6 +1350,9 @@ std::string Server::aiSettingsText() const
 
 void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 {
+	// (a game from before the option: when it began isn't known, so none of the opening's gifts)
+	if (!scriptsOnly && text.find("aggressiveAI=") != std::string::npos && text.find("aiFreePeasants=") == std::string::npos)
+		aiFreePeasants = false;
 	size_t start = 0;
 	while (start < text.size()) {
 		size_t end = text.find('\n', start);
@@ -1487,6 +1496,7 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "teamReconnaissance") teamReconnaissance = v != 0;
 		else if (name == "aiAdvanced") aiAdvanced = (int)v;
 		else if (name == "aiLifeline") aiLifeline = v != 0;
+		else if (name == "aiFreePeasants") aiFreePeasants = v != 0;
 		else if (name == "aiHomeGuard") aiHomeGuard = v != 0;
 		else if (name == "aiWar") aiWar = v != 0;
 		else if (name == "aiNaval") aiNaval = v != 0;
@@ -1495,6 +1505,7 @@ void Server::applyAiSettingsText(const std::string& text, bool scriptsOnly)
 		else if (name == "aiGenerals") aiGenerals = (int)v;
 		else if (name == "aiReaction") aiReaction = std::clamp((int)v, 25, 400);
 		else if (name == "aiMinistriesSlots") aiMinistriesSlots = (int)v;
+		else if (name == "gameStart") gameStart = strtof(line.c_str() + eq + 1, nullptr);
 		else if (name == "simStepIndex") simStepIndex = (uint64_t)atoll(line.c_str() + eq + 1);
 		else if (name == "nextPeasantActivityUpdate") nextPeasantActivityUpdate = strtof(line.c_str() + eq + 1, nullptr);
 		else if (name == "aiHumanFocus") aiHumanFocus = (int)v;
@@ -5000,6 +5011,8 @@ void Server::simulate()
 	SimTimer totalTimer(g_simProfile.total);
 	g_simProfile.steps++;
 	simStepIndex++;
+	if (gameStart < 0.0f)
+		gameStart = timeManager.currentTime;
 	g_simSteps++;
 	// the objects removed since the last step (the level's setup, a command between steps) gone
 	// before this one, however the step is driven: a network tick frees them too, but whether one

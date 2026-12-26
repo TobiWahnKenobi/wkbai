@@ -808,11 +808,11 @@ namespace {
 			// against all the enemies near it: counting only those not yet seen, the peasants' defence
 			// saw 1 of 16 next to the palace's and sent soldiers into them)
 			bool fresh = false;
-			for (ServerGameObject* e : AIUtil::EnemiesNear(me, p.at, p.radius, false))
+			for (ServerGameObject* e : Seen::EnemiesNear(me, p.at, p.radius, false))
 				fresh |= seen.insert(e).second;
 			if (!fresh)
 				continue;
-			enemies = AIUtil::EnemiesNear(me, p.at, p.radius + REACH, false);
+			enemies = Seen::EnemiesNear(me, p.at, p.radius + REACH, false);
 			for (ServerGameObject* e : enemies)
 				seen.insert(e);
 			threats.push_back({ p, std::move(enemies) });
@@ -859,7 +859,7 @@ namespace {
 				continue;
 			}
 			// (unmet: outmatched with enemies close, within 150 m; not an army passing at the edge)
-			if (t.place.palace && ratio < 1.0f && !AIUtil::EnemiesNear(me, t.place.at, 150.0f, false).empty())
+			if (t.place.palace && ratio < 1.0f && !Seen::EnemiesNear(me, t.place.at, 150.0f, false).empty())
 				palaceUnmet = true;
 			if (!used)
 				continue;
@@ -1253,7 +1253,7 @@ namespace {
 				const std::vector<ServerGameObject*> units = g.alive(m);
 				if (m.landed && !units.empty()) {
 					// landed across the sea: no walk home; they fight on as one of the scripts' waves
-					const std::vector<ServerGameObject*> near = AIUtil::EnemyBuildingsNear(me, Centre(units), 400.0f);
+					const std::vector<ServerGameObject*> near = Seen::EnemyBuildingsNear(me, Centre(units), 400.0f);
 					ServerGameObject* home = AIUtil::HomeArmy(me);
 					if (!near.empty())
 						me->aiController.launchWave(units, near.front(), home ? home : me);
@@ -1277,6 +1277,17 @@ namespace {
 					g.board.report("war.lookLostAt", now);
 				const std::string k = std::string("missions.") + Mission::KindName(m.kind) + "." + (strcmp(end, "done") == 0 ? "done" : "failed");
 				g.board.report(k, g.board.get(k) + 1);
+				// (why, and the buildings razed whatever its end: the census, test.cpp. No spaces in a report's name:
+				// the save's)
+				if (strcmp(end, "done") != 0) {
+					std::string why = std::string("missions.") + Mission::KindName(m.kind) + ".why." + end;
+					std::replace(why.begin(), why.end(), ' ', '_');
+					g.board.report(why, g.board.get(why) + 1);
+				}
+				if (m.progress > 0) {
+					const std::string kr = std::string("missions.") + Mission::KindName(m.kind) + ".razed";
+					g.board.report(kr, g.board.get(kr) + m.progress);
+				}
 				const std::string kk = std::string("missions.") + Mission::KindName(m.kind) + ".kills";
 				g.board.report(kk, g.board.get(kk) + kills);
 				g.missions.erase(g.missions.begin() + i);
@@ -1330,14 +1341,14 @@ namespace {
 			ServerGameObject* palace = AIUtil::Palace(me);
 			ServerGameObject* enemy = nullptr, * enemyPalace = nullptr;
 			for (ServerGameObject* e : EnemyPlayers(srv, me))
-				if (ServerGameObject* ep = AIUtil::Palace(e))
+				if (ServerGameObject* ep = AIUtil::Palace(e); ep && Seen::Knows(me, ep)) // (one it has seen)
 					if (!enemyPalace || (palace && (ep->position - palace->position).sqlen2xz() < (enemyPalace->position - palace->position).sqlen2xz())) {
 						enemy = e;
 						enemyPalace = ep;
 					}
 			if (!enemyPalace)
 				return;
-			std::vector<ServerGameObject*> buildings = AIUtil::EnemyBuildingsNear(me, enemyPalace->position, 300.0f);
+			std::vector<ServerGameObject*> buildings = Seen::EnemyBuildingsNear(me, enemyPalace->position, 300.0f);
 			std::set<uint32_t> taken;
 			for (const auto& [spy, job] : spyJobs)
 				taken.insert(job.first);
@@ -1359,7 +1370,7 @@ namespace {
 						if (taken.count(b->id) || n.find("Tower") != std::string::npos || n.find("Fort") != std::string::npos || n.find("Foundation") != std::string::npos
 							|| !gs->commands[arson].canBeExecuted(s, b))
 							continue;
-						const size_t guards = AIUtil::EnemiesNear(me, b->position, 40.0f, true).size();
+						const size_t guards = Seen::EnemiesNear(me, b->position, 40.0f, true).size();
 						if (guards < fewest) {
 							fewest = guards;
 							pick = b;
@@ -1635,7 +1646,7 @@ namespace {
 				m.fieldEngines = 0;
 			fieldWork(g, me, m, units, at, arrived);
 			// the camp defends itself
-			const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, at, 80.0f, false);
+			const std::vector<ServerGameObject*> enemies = Seen::EnemiesNear(me, at, 80.0f, false);
 			if (!enemies.empty())
 				for (ServerGameObject* u : others)
 					if (!u->orderConfig.getCurrentOrder() || (u->position - at).sqlen2xz() > 100.0f * 100.0f)
@@ -1666,7 +1677,7 @@ namespace {
 			return true;
 		}
 
-		// a mission's step; its end ("done", "lost", "gave up", "too long") or null while it goes on
+		// a mission's step; its end ("done", "lost", "too long", "outmatched", ...: counted by reason) or null while it goes on
 		const char* command(Government& g, ServerGameObject* me, Mission& m, float now) {
 			Server& srv = g.server;
 			std::vector<ServerGameObject*> units = g.alive(m);
@@ -1706,7 +1717,7 @@ namespace {
 					: have >= m.want || (now - m.since > 60.0f && have >= std::max(1, m.want * 6 / 10))
 					|| (now - m.since > 120.0f && have >= std::max(1, m.want / 2));
 				if (now - m.since > (m.kind == Mission::CAMPAIGN ? 600.0f : 180.0f) && !ready && !m.ferry)
-					return "gave up";
+					return "never assembled";
 				if (!ready && !m.ferry)
 					return nullptr;
 				// across the sea (the Admiralty's ferries, Naval.h): they embark, sail and land, and the
@@ -1840,7 +1851,7 @@ namespace {
 			// a defence: each fights the nearest enemy at the place; done 6 s after the last has gone
 			if (m.kind == Mission::DEFEND) {
 				const Vector3 place(m.tx, 0, m.tz);
-				const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, place, m.radius + 50.0f, false);
+				const std::vector<ServerGameObject*> enemies = Seen::EnemiesNear(me, place, m.radius + 50.0f, false);
 				if (enemies.empty()) {
 					if (m.clearSince < 0.0f)
 						m.clearSince = now;
@@ -1851,7 +1862,7 @@ namespace {
 				// one further: the test's raiders walked home as fast as the Spearmen, who followed them
 				// across the map)
 				const bool palace = m.radius >= 200.0f;
-				std::vector<ServerGameObject*> inside = AIUtil::EnemiesNear(me, place, m.radius + REACH, false);
+				std::vector<ServerGameObject*> inside = Seen::EnemiesNear(me, place, m.radius + REACH, false);
 				const float ratio = AIUtil::Strength(units, inside) / std::max(1.0f, AIUtil::Strength(inside, units));
 				// away from the palace, losing (half lost, outmatched): the rest go home, the peasants with them
 				if (!palace && ((m.startUnits > 0 && (int)units.size() * 2 <= m.startUnits && ratio < 0.8f) || (ratio < 0.5f && now - m.since > 10.0f))) {
@@ -1869,7 +1880,7 @@ namespace {
 				const bool gather = palace && ratio < 1.0f;
 				const float zone = gather ? 60.0f : palace && ratio < 1.5f ? 120.0f : m.radius + REACH;
 				if (zone < m.radius + REACH)
-					inside = AIUtil::EnemiesNear(me, place, zone, false);
+					inside = Seen::EnemiesNear(me, place, zone, false);
 				if (g.trace && (int)now % 10 == 0) {
 					// (the trace: what the defence is doing)
 					int idle = 0, fighting = 0, other = 0;
@@ -1929,9 +1940,9 @@ namespace {
 			const bool attacking = m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::RAID || m.kind == Mission::KILL || m.kind == Mission::CAMPAIGN;
 			// giving up: the budget lost and outmatched where it stands
 			if (losses > m.maxLoss && m.maxLoss < 1.0f) {
-				const std::vector<ServerGameObject*> enemies = AIUtil::EnemiesNear(me, at, 70.0f, true);
+				const std::vector<ServerGameObject*> enemies = Seen::EnemiesNear(me, at, 70.0f, true);
 				if (AIUtil::Strength(units, enemies) < 0.5f * AIUtil::Strength(enemies, units))
-					return "gave up";
+					return "outmatched";
 			}
 			// (8 minutes out, 15 while its target is below half its strength: winning, slowly)
 			const bool winning = target && target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && [&] {
@@ -1993,7 +2004,7 @@ namespace {
 				// it stands its ground there, fighting what comes
 				for (ServerGameObject* u : units)
 					if (!u->orderConfig.getCurrentOrder()) {
-						std::vector<ServerGameObject*> near = AIUtil::EnemiesNear(me, u->position, 40.0f, false);
+						std::vector<ServerGameObject*> near = Seen::EnemiesNear(me, u->position, 40.0f, false);
 						if (ServerGameObject* n = AIUtil::NearestReachable(u, near))
 							AIUtil::Attack({ u }, n);
 						else if (target)
@@ -2011,7 +2022,7 @@ namespace {
 						// winning: no one defends there and few lost: three more (the stage-1 games: a
 						// mission that came home after three buildings left the war layer's waves to do
 						// four times the damage)
-						if (losses < 0.3f && AIUtil::EnemiesNear(me, at, 100.0f, true).empty() && m.goal < 30) {
+						if (losses < 0.3f && Seen::EnemiesNear(me, at, 100.0f, true).empty() && m.goal < 30) {
 							m.goal += 3;
 							g.log(GENERALS, "mission %u is winning: %d more buildings", m.id, 3);
 						}
@@ -2019,7 +2030,7 @@ namespace {
 							return "done";
 					}
 					// on to the next building near where the last one stood
-					std::vector<ServerGameObject*> next = AIUtil::EnemyBuildingsNear(me, Vector3(m.tx, 0, m.tz), 150.0f);
+					std::vector<ServerGameObject*> next = Seen::EnemyBuildingsNear(me, Vector3(m.tx, 0, m.tz), 150.0f);
 					if (next.empty())
 						return "done";
 					target = next.front();
@@ -2036,8 +2047,8 @@ namespace {
 				// three minutes out without a kill: home (archers chasing peasants fought them in melee,
 				// and the enemy's monks healed them: 222 blows on one peasant in 200 s, 8 minutes for none)
 				if (kills == 0 && now - m.stateSince > 180.0f)
-					return "gave up";
-				std::vector<ServerGameObject*> prey = m.kind == Mission::RAID ? AIUtil::EnemyPeasantsNear(me, at, 120.0f) : AIUtil::EnemiesNear(me, at, 120.0f, false);
+					return "no kill";
+				std::vector<ServerGameObject*> prey = m.kind == Mission::RAID ? Seen::EnemyPeasantsNear(me, at, 120.0f) : Seen::EnemiesNear(me, at, 120.0f, false);
 				if (g.trace && (int)now % 30 == 0) {
 					int idle = 0;
 					float spread = 0.0f;
@@ -2087,7 +2098,7 @@ namespace {
 					search.start(&srv, at, 90.0f);
 					while (ServerGameObject* o = (ServerGameObject*)search.next())
 						if (!o->deleted && o->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && o->blueprint->name.find("Monk") != std::string::npos
-							&& o->blueprint->name.find("Knight") == std::string::npos && AIUtil::IsEnemy(me, o) && o->isInteractable() && (o->position - at).sqlen2xz() <= 90.0f * 90.0f)
+							&& o->blueprint->name.find("Knight") == std::string::npos && AIUtil::IsEnemy(me, o) && Seen::Knows(me, o) && o->isInteractable() && (o->position - at).sqlen2xz() <= 90.0f * 90.0f)
 							monks.push_back(o);
 					std::sort(monks.begin(), monks.end(), [&](ServerGameObject* a, ServerGameObject* b) {
 						const float da = (a->position - at).sqlen2xz(), db = (b->position - at).sqlen2xz();
@@ -2097,7 +2108,7 @@ namespace {
 						Task* t = o ? o->getCurrentTask() : nullptr;
 						ServerGameObject* cur = t ? t->target.get() : nullptr;
 						if (AIUtil::ClassOf(u) == 2) {
-							const std::vector<ServerGameObject*> close = AIUtil::EnemiesNear(me, u->position, 12.0f, false);
+							const std::vector<ServerGameObject*> close = Seen::EnemiesNear(me, u->position, 12.0f, false);
 							if (!close.empty()) {
 								Vector3 away = u->position - close.front()->position;
 								away.y = 0.0f;
@@ -2168,7 +2179,7 @@ namespace {
 						const bool free = on.empty() || on.rfind("Attack", 0) == 0 || on == "Move";
 						if (!free)
 							continue; // (casting, or the scripts' own order)
-						const bool threatened = !AIUtil::EnemiesNear(me, s->position, 12.0f, false).empty();
+						const bool threatened = !Seen::EnemiesNear(me, s->position, 12.0f, false).empty();
 						const Vector3 spot = c + dir * (threatened ? 35.0f : 18.0f);
 						if ((s->position - spot).sqlen2xz() > 12.0f * 12.0f && (on != "Move" || threatened))
 							AIController::moveUnitsTo({ s }, me, Vector3(spot.x, 0, spot.z));
@@ -2186,7 +2197,7 @@ namespace {
 					if (cur && !cur->deleted && cur->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && defence(cur))
 						continue; // (on a tower already)
 					ServerGameObject* pick = nullptr;
-					for (ServerGameObject* b : AIUtil::EnemyBuildingsNear(me, e->position, 90.0f))
+					for (ServerGameObject* b : Seen::EnemyBuildingsNear(me, e->position, 90.0f))
 						if (defence(b) && AIUtil::CanReach(e, b)) { pick = b; break; }
 					if (!pick && o && !(cur && AIUtil::IsSoldier(cur)))
 						continue; // (busy with the target or a building)
@@ -2201,7 +2212,7 @@ namespace {
 			if (target)
 				for (ServerGameObject* u : units)
 					if (!placed.count(u->id) && !u->orderConfig.getCurrentOrder()) {
-						std::vector<ServerGameObject*> near = AIUtil::EnemiesNear(me, u->position, 40.0f, false);
+						std::vector<ServerGameObject*> near = Seen::EnemiesNear(me, u->position, 40.0f, false);
 						ServerGameObject* n = AIUtil::NearestReachable(u, near);
 						AIUtil::Attack({ u }, n ? n : target);
 					}
@@ -2318,6 +2329,8 @@ uint32_t GiveMission(Government& g, Mission& m, const char* why)
 	g.log(STRATEGIST, "mission %u: %s %u of player %u at (%.0f, %.0f), %d units, goal %d: %s", m.id, Mission::KindName(m.kind), m.target, m.enemy,
 		m.tx, m.tz, m.want, m.goal, why);
 	g.board.report("missions.given", g.board.get("missions.given") + 1);
+	const std::string kg = std::string("missions.") + Mission::KindName(m.kind) + ".given";
+	g.board.report(kg, g.board.get(kg) + 1);
 	g.missions.push_back(m);
 	return m.id;
 }

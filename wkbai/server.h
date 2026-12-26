@@ -395,6 +395,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	// with it, an AI left with fewer than 4 peasants and under 50 food (a peasant's cost) is given
 	// what is short of 50, at most every 30 s (AIController): "aiLifeline"
 	bool aiLifeline = true;
+	// with it, every AI is given a peasant's 50 food every 30 s of the first 20 minutes, the same
+	// for each (AIController): the lobby's "aiFreePeasants"
+	bool aiFreePeasants = true;
 	// with it, an AI keeps a home guard growing to 10 soldiers from minute 2 (AIController::homeGuard)
 	bool aiHomeGuard = true;
 	// the war layer (AIAdvanced.cpp, AIController::warUpdate), in place of the fixed waves above:
@@ -805,6 +808,10 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	float nextPeasantActivityUpdate = 0.0f;
 	// simulate() calls so far (staggers the work that doesn't need every step)
 	uint64_t simStepIndex = 0;
+	// the clock when the game began (its first step; most original maps' clocks don't start at 0:
+	// Battleground's at 5916 s), -1 before; in the settings text
+	float gameStart = -1.0f;
+	float played() const { return gameStart >= 0.0f ? timeManager.currentTime - gameStart : 0.0f; }
 	// The objects that generate sight range events, by blocks of SIGHT_BLOCK x SIGHT_BLOCK tiles
 	// (in no order). The sight updates search these: the tiles' own lists hold every tree
 	// and prop, and going through all of them, tile by tile, was a third of the simulation's

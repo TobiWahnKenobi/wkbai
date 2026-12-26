@@ -53,6 +53,7 @@ void QuickSkirmishMenu::imguiWindow()
 			ImGui::Checkbox("Team Reconnaissance", &teamReconnaissance);
 			ImGui::Checkbox("Barbarian Tribes", &barbarianTribes);
 			ImGui::Checkbox("Aggressive AI", &aggressiveAI);
+			ImGui::Checkbox("Free peasants for the AI", &aiFreePeasants);
 		}
 		else {
 			ImGui::SeparatorText("Victory Condition");
@@ -319,6 +320,7 @@ void QuickSkirmishMenu::setSetting(const std::string& name, int value)
 	else if (name == "aiTakeOver") aiTakeOver = value != 0;
 	else if (name == "aiAdvanced") aiAdvanced = std::clamp(value, 0, 3);
 	else if (name == "aiLifeline") aiLifeline = value != 0;
+	else if (name == "aiFreePeasants") aiFreePeasants = value != 0;
 	else if (name == "aiHomeGuard") aiHomeGuard = value != 0;
 	else if (name == "aiWar") aiWar = value != 0;
 	else if (name == "aiNaval") aiNaval = value != 0;
@@ -725,6 +727,7 @@ void QuickSkirmishMenu::applySettings(Server& server)
 		server.aiTakeOver = aiTakeOver;
 		server.aiAdvanced = aiAdvanced;
 		server.aiLifeline = aiLifeline;
+		server.aiFreePeasants = aiFreePeasants && mode != ValhallaMode; // (Valhalla has no peasants)
 		server.aiHomeGuard = aiHomeGuard;
 		server.aiWar = aiWar;
 		server.aiNaval = aiNaval;
