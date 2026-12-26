@@ -88,7 +88,9 @@
 #include <SDL3/SDL.h>
 #include "BuildIdentity.h"
 #include "AgentInput.h"
+#include "Localization.h"
 #include "interface/ChronicleNarrator.h"
+#include "interface/TimelineExport.h"
 #include "interface/FogOfWar.h"
 #include "gfx/ChimneySmoke.h"
 #include "gfx/BloodDrip.h"
@@ -9429,8 +9431,22 @@ void Test_LodgingFire()
 // the word file whole (every slot ten forms or more, every placeholder a word or a fact), every
 // kind of event as a paragraph, every named unit a link in it, the players' names as theirs,
 // nothing left of the templates, the same words every time, the weather's words, the calendar
+// the languages with a book of the chronicle, English first
+static std::vector<std::string> ChronicleBooks()
+{
+	std::vector<std::string> out{ "en" };
+	for (const Loc::LanguageInfo& l : Loc::KnownLanguages())
+		if (std::string(l.code) != "en" && FileExists((std::string("chronicle/") + l.code + ".txt").c_str()))
+			out.push_back(l.code);
+	return out;
+}
+
 void Test_ChronicleStory()
 {
+	// the game's archive, for the Generals' names (tests/test_builtin.py's is an empty file, which
+	// can't be opened)
+	if (std::error_code ec; std::filesystem::file_size(g_gamePath / "data.bcp", ec) > 0 && !ec)
+		LoadBCP("data.bcp");
 	int failures = 0;
 	auto check = [&](bool ok, const std::string& what) {
 		if (!ok) failures++;
@@ -9438,10 +9454,13 @@ void Test_ChronicleStory()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	check(ChronicleNarrator::load(), "redata/chronicle/english.txt read");
-	const auto& words = ChronicleNarrator::words();
-	const auto& sentences = ChronicleNarrator::sentences();
-	{
+	// every language's book on its own: complete, and nothing in it the game doesn't know
+	for (const std::string& code : ChronicleBooks()) {
+		check(ChronicleNarrator::load(code), code + ": the book read and complete");
+		const auto& words = ChronicleNarrator::words();
+		const auto& sentences = ChronicleNarrator::sentences();
+		for (const std::string& slot : ChronicleNarrator::missing(code))
+			check(false, code + ": no sentences for " + slot);
 		size_t forms = 0, alts = 0;
 		std::string few;
 		for (const auto& [slot, list] : sentences) {
@@ -9451,22 +9470,35 @@ void Test_ChronicleStory()
 		}
 		for (const auto& [w, list] : words)
 			alts += list.size();
-		printf("UNITTEST   %zu sentence slots with %zu forms, %zu words with %zu alternatives\n", sentences.size(), forms, words.size(), alts);
-		check(few.empty(), "every sentence slot has ten forms or more" + (few.empty() ? std::string() : ":" + few));
+		printf("UNITTEST   %s: %zu sentence slots with %zu forms, %zu words with %zu alternatives\n", code.c_str(), sentences.size(), forms, words.size(), alts);
+		check(few.empty(), code + ": every sentence slot has ten forms or more" + (few.empty() ? std::string() : ":" + few));
 		// every {NAME}: a word (or a tagged one) or a fact the game puts in
 		static const std::set<std::string> facts = { "DATE", "PLACE", "SIDES", "SIDE", "SIDE_S", "YEAR", "DAY", "COUNT", "MORE", "FEWER", "MORE_N",
 			"FEWER_N", "WINNER", "LOSER", "WINNER_S", "LOSER_S", "LOST_HI", "LOST_LO", "TYPE_CLAUSE", "LOSSES", "UNIT", "UNIT_S", "KILLS",
 			"KILLS_CAP", "KILLS_PHRASE", "KILLS_FOES", "N_FOES", "KILLS_CLAUSE", "HEROES", "CAUSE_CLAUSE", "SETTLEMENT", "A_SETTLEMENT",
-			"OWNER", "OWNER_S", "RAZERS", "VICTIM", "KILLER", "EXTRA", "TYPES" };
+			"OWNER", "OWNER_S", "RAZERS", "VICTIM", "KILLER", "EXTRA", "TYPES",
+			// (in the grammar's words)
+			"IT", "N", "A", "B", "REST", "TAIL", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF", "GIVEN", "EPITHET",
+			// (in the announcements)
+			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME" };
+		std::set<std::string> forms_; // the forms some word has: "dat"
 		std::set<std::string> bases;
 		for (const auto& [w, list] : words)
-			bases.insert(w.substr(0, w.find('.')));
+		{
+			const std::string base = w.substr(0, w.find('.'));
+			bases.insert(base);
+			if (const size_t colon = base.find(':'); colon != std::string::npos)
+				forms_.insert(base.substr(colon + 1));
+		}
 		std::set<std::string> unknown;
 		auto scan = [&](const std::string& s) {
 			for (size_t a = s.find('{'); a != std::string::npos; a = s.find('{', a + 1)) {
 				const size_t b = s.find('}', a);
 				const std::string name = s.substr(a + 1, b - a - 1);
-				if (!facts.count(name) && !bases.count(name))
+				// ({SIDE:dat}: a fact in a form that some word of the book has)
+				const size_t colon = name.find(':');
+				if (colon != std::string::npos ? !facts.count(name.substr(0, colon)) || !forms_.count(name.substr(colon + 1))
+					: !facts.count(name) && !bases.count(name))
 					unknown.insert(name);
 			}
 		};
@@ -9479,8 +9511,11 @@ void Test_ChronicleStory()
 		std::string list;
 		for (const auto& u : unknown)
 			list += " " + u;
-		check(unknown.empty(), "every placeholder a word or a fact" + (list.empty() ? std::string() : ":" + list));
+		check(unknown.empty(), code + ": every placeholder a word or a fact" + (list.empty() ? std::string() : ":" + list));
 	}
+	// the rest checks what the English says
+	check(ChronicleNarrator::load("en"), "redata/chronicle/english.txt read");
+	const auto& words = ChronicleNarrator::words();
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
 		m.kind = kind; m.unit = unit; m.player = player; m.kills = kills; m.dead = dead; m.name = name; m.extra = extra;
@@ -9564,7 +9599,8 @@ void Test_ChronicleStory()
 	for (const auto& e : events) {
 		const auto pieces = ChronicleNarrator::narrate(e, ctx);
 		const std::string text = ChronicleNarrator::plain(pieces);
-		printf("UNITTEST   [%s] %s\nUNITTEST     %s\n", ChronicleNarrator::dateLine(e.time, ctx).c_str(), e.title().c_str(), text.c_str());
+		printf("UNITTEST   [%s] %s\nUNITTEST     %s\n", ChronicleNarrator::dateLine(e.time, ctx).c_str(), ChronicleNarrator::title(e).c_str(), text.c_str());
+		check(ChronicleNarrator::title(e) == e.title(), std::string(GC::kindName(e.kind)) + ": the title as ever");
 		check(text.size() > 40 && noTemplate(text), std::string(GC::kindName(e.kind)) + ": a paragraph, no template left");
 		check(text == ChronicleNarrator::plain(ChronicleNarrator::narrate(e, ctx)), std::string(GC::kindName(e.kind)) + ": the same words again");
 		// every unit named as a link, the players' names as theirs
@@ -9654,12 +9690,152 @@ void Test_ChronicleStory()
 		e.weather = -1;
 		check(any(ChronicleNarrator::plain(ChronicleNarrator::narrate(e, none)), "WAR_STAGE.early"), "no calendar, no weather: the war's progress opens it");
 	}
+	// the announcements: the English as it always was
+	ChronicleNarrator::News news;
+	news.playerName = [](uint32_t id) { return std::string(id == 1 ? "Kang The Merciless" : id == 2 ? "Saint Jane" : "Player 5"); };
+	news.player = 1;
+	news.other = 2;
+	news.place = "Ergor";
+	auto told = [&](const char* kind, std::vector<std::pair<std::string, int>> things = {}) {
+		news.things = std::move(things);
+		return ChronicleNarrator::plain(ChronicleNarrator::news(kind, news));
+	};
+	auto same = [&](const std::string& is, const std::string& should) { check(is == should, "announced: " + is + (is == should ? "" : " (not: " + should + ")")); };
+	GC::Event fight;
+	fight.kind = GC::Kind::Battle;
+	fight.place = "Ergor";
+	fight.players = { 1, 2 };
+	fight.size = 12;
+	fight.lost[1]["Spearman"] = 3;
+	auto toldFight = [&](const char* kind, bool atSea = false) {
+		ChronicleNarrator::News n = news;
+		n.event = &fight;
+		n.atSea = atSea;
+		return ChronicleNarrator::plain(ChronicleNarrator::news(kind, n));
+	};
+	same(toldFight("fight-sides"), "Battle of Ergor: Kang The Merciless and Saint Jane (12 fighting)");
+	same(toldFight("fight-sides", true), "Sea battle off Ergor: Kang The Merciless and Saint Jane (12 fighting)");
+	same(toldFight("over"), "Battle of Ergor is over: Kang The Merciless lost 3, Saint Jane lost 0");
+	same(told("founded", { { "Village", 1 } }), "Kang The Merciless founded a Village at Ergor");
+	same(told("built", { { "Arcanum", 1 }, { "Windmill", 3 } }), "Kang The Merciless built an Arcanum, 3 Windmills at Ergor");
+	same(told("captured", { { "Windmill", 1 } }), "Kang The Merciless captured Saint Jane's Windmill at Ergor");
+	same(told("trained-more", { { "Spearman", 2 } }), "Kang The Merciless trained 2 Spearmen and more");
+	same(told("defeated"), "Kang The Merciless has been defeated");
+	news.unit = "Sigurd Ironside";
+	news.newName = "Sigurd the Valiant";
+	news.kills = 50;
+	news.extra = "drowned";
+	same(ChronicleNarrator::unitName("Sigurd the Valiant"), "Sigurd the Valiant");
+	same(told("hero"), "Sigurd Ironside has slain 50 enemies and is now Sigurd the Valiant");
+	same(told("fallen"), "Sigurd Ironside (50 kills) has fallen at Ergor, drowned");
+	news.place.clear();
+	same(told("lost", { { "Windmill", 1 } }), "Kang The Merciless lost a Windmill");
+	news.place = "Ergor";
+	// in German: the Generals' names are the menus', in their cases. They're looked up in the game's
+	// own files (GeneralNames.cpp): without those (tests/test_builtin.py's empty game folder) only
+	// the texts without a General are checked
+	const std::string languageBefore = Loc::CurrentLanguage();
+	Loc::SetLanguage("de");
+	const bool generals = FileExists("Warrior Kings Game Set\\AI\\Kingmaker AI\\Personalities\\AI_Personalities.gsf");
+	printf("UNITTEST   the game's files %s\n", generals ? "here: the Generals' names checked too" : "not here: the Generals' names in German NOT checked");
+	if (ChronicleNarrator::load("de")) {
+		if (generals) same(ChronicleNarrator::playerName("Kang The Merciless"), "Kang der Erbarmungslose I.");
+		same(ChronicleNarrator::playerName("Player 5"), "Spieler 5");
+		same(ChronicleNarrator::playerName("Tobi"), "Tobi");
+		if (generals) same(toldFight("over"), "Schlacht bei Ergor ist vorbei: Kang der Erbarmungslose I. verlor 3, die heilige Jane verlor 0");
+		if (generals) same(told("founded", { { "Village", 1 } }), "Kang der Erbarmungslose I. gr\xC3\xBCndete ein Dorf bei Ergor");
+		if (generals) same(told("captured", { { "Windmill", 1 } }), "Kang der Erbarmungslose I. nahm der heiligen Jane bei Ergor ein Geb\xC3\xA4u" "de ab: Windm\xC3\xBChle");
+		std::swap(news.player, news.other);
+		if (generals) same(told("captured", { { "Bank", 1 } }), "Die heilige Jane nahm Kang dem Erbarmungslosen I. bei Ergor ein Geb\xC3\xA4u" "de ab: Bank");
+		if (generals) same(told("built", { { "Barracks Stone", 1 }, { "Farm Wood", 3 } }), "Die heilige Jane baute bei Ergor: Kaserne, 3x Bauernhof");
+		news.place.clear();
+		if (generals) same(told("lost", { { "Bank", 1 } }), "Die heilige Jane verlor: Bank");
+		news.place = "Ergor";
+		same(ChronicleNarrator::unitName("Sigurd the Valiant"), "Sigurd der Tapfere");
+		same(ChronicleNarrator::unitName("Bertrand le Hardi"), "Bertrand le Hardi");
+		same(ChronicleNarrator::unitName("Gaut Raven-Feeder"), "Gaut Rabenf\xC3\xBCtterer");
+		// (a woman's: any name of the lists)
+		same(ChronicleNarrator::unitName("Gudrun the Valiant"), "Gudrun die Tapfere");
+		same(ChronicleNarrator::causeName("slain by Sigurd the Valiant"), "erschlagen von Sigurd dem Tapferen");
+		// (birth names: the English bynames; the French, Swedish and Danish ones stay, and a type is no name)
+		same(ChronicleNarrator::unitName("J\xC3\xB6ns of Gotland"), "J\xC3\xB6ns von Gotland");
+		same(ChronicleNarrator::unitName("Sigurd Ironside II"), "Sigurd Eisenseite II");
+		same(ChronicleNarrator::unitName("Gudrun the Icelander"), "Gudrun die Isl\xC3\xA4nderin");
+		same(ChronicleNarrator::unitName("Edith daughter of Wulfric"), "Edith Tochter von Wulfric");
+		same(ChronicleNarrator::unitName("Bertrand de Rouen"), "Bertrand de Rouen");
+		same(ChronicleNarrator::unitName("Nils Grip"), "Nils Grip");
+		same(ChronicleNarrator::unitName("Nils Larsson"), "Nils Larsson");
+		same(ChronicleNarrator::unitName("Mounted Archer"), "Mounted Archer");
+		same(ChronicleNarrator::unitName("Sea Hawk"), "Seefalke");
+		same(ChronicleNarrator::unitName("Gull"), "M\xC3\xB6we");
+		same(ChronicleNarrator::unitName("Long Serpent III"), "Lange Schlange III");
+		same(ChronicleNarrator::unitName("Hirondelle"), "Hirondelle");
+		same(ChronicleNarrator::causeName("slain by Sea Hawk"), "erschlagen von Seefalke");
+		same(ChronicleNarrator::causeName("slain by Long Serpent III"), "erschlagen von Lange Schlange III");
+		same(ChronicleNarrator::causeName("slain by Sigurd Ironside II"), "erschlagen von Sigurd Eisenseite II");
+		same(ChronicleNarrator::causeName("slain by Atli the Icelander"), "erschlagen von Atli dem Isl\xC3\xA4nder");
+		same(told("hero"), "Sigurd Eisenseite hat 50 Gegner erschlagen und hei\xC3\x9Ft jetzt Sigurd der Tapfere");
+		same(told("fallen"), "Sigurd Eisenseite (50 besiegte Gegner) ist bei Ergor gefallen, ertrunken");
+		if (generals) same(ChronicleNarrator::causeName("slain by Belisar The Hammer's Trebuchet"), "erschlagen von einem Tribok von Belisar dem Hammer");
+		// a name that ends with a full stop: one at the sentence's end, not two
+		{
+			ChronicleNarrator::Context named = ctx;
+			named.playerName = [](uint32_t) { return std::string("Kang The Merciless"); };
+			int doubled = 0;
+			for (uint32_t id = 1; id <= 200 && generals; id++)
+				for (GC::Event e : events) {
+					e.id = id;
+					const std::string t = ChronicleNarrator::plain(ChronicleNarrator::narrate(e, named));
+					if (t.find("..") != std::string::npos && doubled++ == 0)
+						printf("UNITTEST   two full stops: %s\n", t.c_str());
+				}
+			check(doubled == 0, "German: one full stop after \"I.\" (" + std::to_string(doubled) + " with two)");
+		}
+		// (whose: the genitive where the name has an article)
+		if (generals) same(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"), "erschlagen von einem Tribok der heiligen Jane");
+		if (generals) same(ChronicleNarrator::causeName("slain by The Duke of the Dead's Trebuchet"), "erschlagen von einem Tribok des Herzogs der Toten");
+		same(ChronicleNarrator::causeName("slain by das Landvolk's Trebuchet"), "erschlagen von einem Tribok des Landvolks");
+		same(ChronicleNarrator::causeName("slain by der Stamm der Baresarks's Trebuchet"), "erschlagen von einem Tribok des Stammes der Baresarks");
+	}
+	Loc::SetLanguage(languageBefore);
+	// the export: its paragraphs are the chronicle's, word for word, but for the names' marks
+	for (const std::string& code : ChronicleBooks()) {
+		if (!ChronicleNarrator::load(code))
+			continue;
+		GameChronicle chronicle;
+		chronicle.events = events;
+		TimelineExport::Input in;
+		in.chronicle = &chronicle;
+		in.all = true;
+		in.context = ctx;
+		std::string file = TimelineExport::text(in, false, "today");
+		file.erase(std::remove(file.begin(), file.end(), '*'), file.end());
+		int missing = 0;
+		for (const GC::Event& e : events) {
+			const std::string t = ChronicleNarrator::plain(ChronicleNarrator::narrate(e, ctx));
+			if (file.find(t) == std::string::npos)
+				missing++, printf("UNITTEST   not in the export: %s\n", t.c_str());
+		}
+		check(missing == 0, code + ": the export has the chronicle's paragraphs word for word");
+	}
+	// a book that lacks a slot isn't used: English for all of it
+	check(!ChronicleNarrator::load("xx") && ChronicleNarrator::title(events[0]) == "Battle of Nen Hithoel", "a language without a book: English");
+	// German: the facts in their cases
+	if (ChronicleNarrator::load("de")) {
+		check(ChronicleNarrator::title(events[0]) == "Schlacht bei Nen Hithoel", "German: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::title(events[3]) == "Dorf bei Ergor gegr\xC3\xBCndet", "German: " + ChronicleNarrator::title(events[3]));
+		check(ChronicleNarrator::dateLine(1900.0f, ctx).rfind("Winter des Jahres 1000", 0) == 0, "German: " + ChronicleNarrator::dateLine(1900.0f, ctx));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "Speerk\xC3\xA4mpfer" && ChronicleNarrator::typeName("A Mod's Unit", 3) == "A Mod's Unit", "German: the types' names; a mod's as it is");
+		check(ChronicleNarrator::causeName("drowned in the tide") == "in der Flut ertrunken", "German: " + ChronicleNarrator::causeName("drowned in the tide"));
+		check(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet") == "erschlagen von einem Tribok von Saint Jane", "German: " + ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"));
+	}
+	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
 // wkbai's chronicle over every season, the weathers each can have, the six times of day, every
 // kind of event, sizes, outcomes and causes; also without a calendar and with days only. Every
-// paragraph is printed ("STORY season|weather|time|kind|text") for the RE repo's checker, and the
+// paragraph is printed ("STORY season|weather|time|kind|text"; "STORY-de ..." the other languages') for the RE repo's checker, and the
 // plain rules are checked here: no template left, a capital after each full stop, no "a" before
 // a vowel, a full stop at the end
 void Test_ChronicleSweep()
@@ -9671,7 +9847,8 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	check(ChronicleNarrator::load(), "redata/chronicle/english.txt read");
+	bool english = true;
+	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
 		m.kind = kind; m.unit = unit; m.player = player; m.kills = kills; m.dead = dead; m.name = name; m.extra = extra;
@@ -9689,6 +9866,8 @@ void Test_ChronicleSweep()
 	static const char* hourNames[] = { "dawn", "morning", "noon", "afternoon", "dusk", "night" };
 	static const char* causes[] = { "slain by Ceolwulf Reeve", "froze to death", "died of thirst", "drowned", "went through the ice", "burned to death",
 		"struck by lightning", "fell", "slain by the Baron's Trebuchet" };
+	// (what only the other languages' run has: the server's other causes)
+	static const char* moreCauses[] = { "drowned under the ice", "drowned in the tide", "swept away by the river" };
 	ChronicleNarrator::Context ctx;
 	// (1040 the barbarians' player, 1026 a player without a name: the map's own villages)
 	ctx.playerName = [](uint32_t id) { return id == 1027 ? std::string("Saint Jane") : id == 1030 ? std::string("the Baron") : id == 1040 ? std::string("Baresark Player") : std::string(); };
@@ -9789,6 +9968,19 @@ void Test_ChronicleSweep()
 		for (size_t at = text.find(". "); at != std::string::npos; at = text.find(". ", at + 1))
 			if (at + 2 < text.size() && std::islower((unsigned char)text[at + 2]))
 				why += " lower-after-stop";
+		if (!english) {
+			// no English left in it, but for the names
+			std::string rest = text;
+			for (const char* name : { "Saint Jane", "the Baron", "The Baron", "Baresark", "Nen Hithoel", "Ralph the Wolf", "Gaut Raven-Feeder", "Ulrich von Hagen",
+				"Bertrand le Hardi", "Ceolwulf Reeve", "Olivier de Clermont", "Eadric Shieldbreaker", "Savaric le Redoutable" })
+				for (size_t at; (at = rest.find(name)) != std::string::npos;)
+					rest.replace(at, strlen(name), "#");
+			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
+				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
+				if (rest.find(word) != std::string::npos)
+					why += std::string(" English:") + word;
+			return;
+		}
 		for (size_t at = 0; (at = text.find(" a ", at)) != std::string::npos; at++)
 			if (at + 3 < text.size() && std::strchr("aeiouAEIOU", text[at + 3]) && text.compare(at + 3, 3, "one") && text.compare(at + 3, 2, "us") && text.compare(at + 3, 3, "uni"))
 				why += " a-vowel";
@@ -9803,8 +9995,14 @@ void Test_ChronicleSweep()
 			bad++;
 			printf("UNITTEST   BAD%s: %s\n", why.c_str(), text.c_str());
 		}
-		printf("STORY %s|%s|%s\n", label.c_str(), GC::kindName(e.kind), text.c_str());
+		printf("%s %s|%s|%s\n", storyLabel.c_str(), label.c_str(), GC::kindName(e.kind), text.c_str());
 	};
+	for (const std::string& code : ChronicleBooks()) {
+	check(ChronicleNarrator::load(code), code + ": the book read");
+	english = code == "en";
+	storyLabel = english ? "STORY" : "STORY-" + code;
+	nextId = 1;
+	bad = total = 0;
 	for (int s = 0; s < 4; s++)
 		for (int w : seasonWeathers[s])
 			for (int h = 0; h < 6; h++)
@@ -9837,7 +10035,15 @@ void Test_ChronicleSweep()
 			e.weather = WEATHER_RAIN;
 			tell(e, none, "none|rain|-");
 		}
-	check(bad == 0, std::to_string(total) + " paragraphs, " + std::to_string(bad) + " breaking the plain rules");
+	if (!english)
+		for (int i = 0; i < 60; i++) {
+			GC::Event e = make(9, (int)nextId, 1200.0f);
+			e.mentions[0].extra = moreCauses[i % 3];
+			tell(e, ctx, "more causes|-|-");
+		}
+	check(bad == 0, code + ": " + std::to_string(total) + " paragraphs, " + std::to_string(bad) + " breaking the plain rules");
+	}
+	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
 
@@ -18798,6 +19004,7 @@ void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
 void Test_GraphicsPresets();
+void Test_GpuProfiler(); // gfx/GpuProfilerTest.cpp
 
 void Test_MapObjects();
 // Map checks, previews and live author ops (map authoring 17.8): MapChecksTest.cpp
@@ -21313,6 +21520,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
 {Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
+{Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 };
 
@@ -21367,6 +21575,7 @@ void LaunchTest()
 		{ "Lifeline", Test_Lifeline },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
+		{ "GpuProfiler", Test_GpuProfiler },
 	};
 	for (const auto& [name, fn] : named)
 		if (_stricmp(inp, name) == 0)

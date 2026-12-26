@@ -983,28 +983,20 @@ struct DiligentRenderer : DiligentGfx
 	texture currentTexture = nullptr;
 	// the per-pass timings' GPU timestamps (GpuProfiler): a list of queries per frame slot.
 	// Every timestamp query keeps its slot in the D3D12 query heap until it is ended again, so
-	// these hold up to PROFILER_FRAMES * MAX_STAMPS slots of TIMESTAMP_POOL (with the frame and GI
+	// these hold up to PROFILER_FRAMES * PROFILER_MAX_STAMPS slots of TIMESTAMP_POOL (with the frame and GI
 	// timers). With the ray-traced shadows on, a frame's passes went past Diligent's default
 	// pool of 512 (PERFORMANCE.sav, 2026-11-23): "Failed to allocate D3D12 query", and the next
 	// GetData on that query read through the null query manager Diligent leaves in it
 	// (QueryManagerD3D12::ReadQueryData, an access violation). Now the pool is bigger, a frame
-	// stamps at most MAX_STAMPS (the rest: no GPU time), and a query without a slot is never read.
+	// stamps at most PROFILER_MAX_STAMPS (the profiler sees to it), and a query without a slot is
+	// never read.
 	static constexpr uint32_t TIMESTAMP_POOL = 4096;
-	static constexpr uint32_t MAX_STAMPS = 640;
+	static_assert(PROFILER_FRAMES * PROFILER_MAX_STAMPS + 64 <= TIMESTAMP_POOL);
 	struct Stamps : GpuTimestampSource {
 		IRenderDevice* device = nullptr;
 		IDeviceContext* ctx = nullptr;
-		uint32_t slot = 0;
-		bool cappedSaid = false;
 		std::vector<RefCntAutoPtr<IQuery>> queries[PROFILER_FRAMES];
-		void stamp(uint32_t index) override {
-			if (index >= MAX_STAMPS) {
-				if (!cappedSaid) {
-					cappedSaid = true;
-					printf("GPU profiler: more than %u pass timestamps in a frame, the rest without GPU times\n", MAX_STAMPS);
-				}
-				return;
-			}
+		void stamp(uint32_t slot, uint32_t index) override {
 			auto& q = queries[slot];
 			while (q.size() <= index) {
 				QueryDesc qd;
@@ -1016,20 +1008,24 @@ struct DiligentRenderer : DiligentGfx
 			if (q[index])
 				ctx->EndQuery(q[index]);
 		}
-		bool read(uint32_t frameSlot, uint32_t count, std::vector<double>& ms) override {
-			auto& q = queries[frameSlot];
+		Result read(uint32_t slot, uint32_t count, std::vector<double>& ms) override {
+			auto& q = queries[slot];
 			if (count > q.size())
-				return false;
+				return FAILED;
 			ms.assign(count, 0.0);
 			uint64_t first = 0, freq = 0;
 			for (uint32_t i = 0; i < count; i++) {
 				QueryDataTimestamp d;
-				if (!QueryReadable(q[i]) || !q[i]->GetData(&d, sizeof(d), false) || !d.Frequency)
-					return false;
+				if (!QueryReadable(q[i]))
+					return FAILED;
+				if (!q[i]->GetData(&d, sizeof(d), false))
+					return NOT_YET;
+				if (!d.Frequency)
+					return FAILED;
 				if (i == 0) { first = d.Counter; freq = d.Frequency; }
 				ms[i] = (double)((int64_t)(d.Counter - first)) * 1000.0 / (double)freq;
 			}
-			return true;
+			return READY;
 		}
 	} stamps;
 	std::chrono::steady_clock::time_point lastBegin;
@@ -1125,10 +1121,12 @@ struct DiligentRenderer : DiligentGfx
 #endif
 	}
 	// the GPU's frame time (g_gpuFrameMs): a timestamp at the start and the end of each frame,
-	// read back GPU_QUERY_FRAMES later, without waiting
+	// read back when the GPU has them, without waiting: a ring of slots, each kept until it is
+	// read (a frame that finds none free is not timed)
 	static constexpr int GPU_QUERY_FRAMES = 4;
 	RefCntAutoPtr<IQuery> gpuStart[GPU_QUERY_FRAMES], gpuEnd[GPU_QUERY_FRAMES];
 	bool gpuQueryIssued[GPU_QUERY_FRAMES] = {};
+	int gpuQueryNext = 0, gpuQueryNow = -1; // the next frame's slot; this frame's (-1: none)
 
 	RefCntAutoPtr<IShader> createShader(SHADER_TYPE type, const char* entryPoint, const char* source = diligentShaderCode, size_t length = sizeof(diligentShaderCode) - 1)
 	{
@@ -2336,20 +2334,29 @@ struct DiligentRenderer : DiligentGfx
 			const auto now = std::chrono::steady_clock::now();
 			const double cpuMs = lastBegin.time_since_epoch().count() ? std::chrono::duration<double, std::milli>(now - lastBegin).count() : 0.0;
 			lastBegin = now;
-			stamps.slot = (uint32_t)(frame % PROFILER_FRAMES);
 			ProfilerBeginFrame(frame, cpuMs);
 		}
 		manageResidency();
 		if (gpuStart[0]) {
-			const int q = (int)(frame % GPU_QUERY_FRAMES);
-			// this slot's last frame: its time, if the GPU is done with it
-			if (gpuQueryIssued[q]) {
-				QueryDataTimestamp a, b;
-				if (QueryReadable(gpuStart[q]) && QueryReadable(gpuEnd[q])
-					&& gpuStart[q]->GetData(&a, sizeof(a), false) && gpuEnd[q]->GetData(&b, sizeof(b), false) && a.Frequency)
-					g_gpuFrameMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+			// the frames the GPU is done with, the oldest first
+			for (int n = 0; n < GPU_QUERY_FRAMES; n++) {
+				const int q = (gpuQueryNext + n) % GPU_QUERY_FRAMES;
+				if (!gpuQueryIssued[q])
+					continue;
+				if (QueryReadable(gpuStart[q]) && QueryReadable(gpuEnd[q])) {
+					QueryDataTimestamp a, b;
+					if (!gpuStart[q]->GetData(&a, sizeof(a), false) || !gpuEnd[q]->GetData(&b, sizeof(b), false))
+						break; // (not yet: the slot kept)
+					if (a.Frequency)
+						g_gpuFrameMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+				}
+				gpuQueryIssued[q] = false;
 			}
-			ctx->EndQuery(gpuStart[q]);
+			gpuQueryNow = gpuQueryIssued[gpuQueryNext] ? -1 : gpuQueryNext;
+			if (gpuQueryNow >= 0) {
+				gpuQueryNext = (gpuQueryNext + 1) % GPU_QUERY_FRAMES;
+				ctx->EndQuery(gpuStart[gpuQueryNow]);
+			}
 		}
 		setRenderTargets();
 		ctx->SetViewports(1, nullptr, 0, 0);
@@ -2366,10 +2373,10 @@ struct DiligentRenderer : DiligentGfx
 
 	void EndDrawing() override
 	{
-		if (gpuStart[0]) {
-			const int q = (int)(frame % GPU_QUERY_FRAMES);
-			ctx->EndQuery(gpuEnd[q]);
-			gpuQueryIssued[q] = true;
+		if (gpuQueryNow >= 0) {
+			ctx->EndQuery(gpuEnd[gpuQueryNow]);
+			gpuQueryIssued[gpuQueryNow] = true;
+			gpuQueryNow = -1;
 		}
 		if (hdrOutput)
 			hdrEncode();

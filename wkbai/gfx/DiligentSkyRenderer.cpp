@@ -16,6 +16,7 @@
 #include "../util/LoadingProgress.h"
 #include "renderer_diligent.h"
 #include "DiligentClouds.h"
+#include "GpuProfiler.h"
 #include "bitmap.h"
 #include "RenderSettings.h"
 #include "../terrain.h"
@@ -458,9 +459,10 @@ float2 CloudWarp(float2 xz, float h, float lod)
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
 static bool cLight = false; // (a light's step asks)
+// (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
+// front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
 float CloudDensity(float3 p, float lod, float footprint, bool detail)
 {
-	CloudAt(p.xz);
 	const int detailLevel = (int)SkyStarY.w; // (the cloudDetail texture is the erosion's)
 	float h = saturate((p.y - cShape.z) / cShape.w);
 	// the coverage (CloudCover, as the ground shadows')
@@ -836,7 +838,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// than the steps were apart, 2026-12-22)
 	steps = (int)(steps * lerp(1, 0.5, smoothstep(600, 4000, t0)));
 	dt = (t1 - t0) / steps;
-	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
+	// (and any cloud's at least 3 units, further off two of the pixel's footprints: looking up
+	// through a cumulus layer the steps came under a unit apart, its finest billows are about 15
+	// across, 2026-12-25)
+	const float minDt = max(max(3, 2 * t0 * 0.0035 * pixelScale), 5 * saturate((cWeather.x - 0.3) / 0.5));
+	// (the light is still worked out anew where the shorter steps before had it worked out: with the
+	// longer step in that rule (below) it was so in thinner cloud, and the fine contours inside the
+	// lit clouds blurred, a dawn looking up, 2026-12-26)
+	const float litDt = max(dt, 5 * saturate((cWeather.x - 0.3) / 0.5)) * (dl < 4 ? 1.3 : 1);
 	if (dt < minDt) {
 		steps = max((int)ceil((t1 - t0) / minDt), 8);
 		dt = (t1 - t0) / steps;
@@ -951,8 +960,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		cRegion = 1;
 		cWarp = 0;
 		cFar = smoothstep(600, 2500, t);
+		CloudAt(p.xz);
 		if (SkyStarY.w >= 1) {
-			CloudAt(p.xz);
 			// (in the coarse march its highest: two samples fewer at every empty step)
 			cRegion = coarse ? 1.5 : DensityRegions(p.xz, footprint);
 			if (SkyStarY.w >= 2)
@@ -997,7 +1006,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
 		float od = prevOd, skyOcc = prevOcc;
 		// (and the same where the step itself holds too little cloud to show: the fringes, 2026-12-22)
-		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * dt)) > 0.035) || prevOd < 0) {
+		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * litDt)) > 0.035) || prevOd < 0) {
 		od = 0;
 		skyOcc = 1;
 		cLight = true;
@@ -1050,7 +1059,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// orange, as the photos: now it dies twice as fast there)
 		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
 		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
-		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
@@ -1156,7 +1164,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
 				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
 			cLight = false;
-			CloudAt(p.xz); // (the samples moved it)
 			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (7 * exp(-far / 260) + 26 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
 				* (0.12 + 0.88 * exp(-SIGMA * 0.17 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
 		}
@@ -2252,15 +2259,34 @@ float4 PS(VS_OUTPUT input) : SV_Target
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
 	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
-	// its neighbours (the composite blurs over them). Only where the clouds have the screen's size: on the
-	// lower levels a small white texture stands in for the depth (a Load beyond it gives 0: covered)
+	// its neighbours (the composite blurs over them). Without a depth a small white texture stands
+	// in for it (a Load beyond it gives 0: covered)
 	uint beforeW, beforeH;
 	tBefore.GetDimensions(beforeW, beforeH);
 	if (beforeW > 16) {
+		const uint per = SkyFlags.w >= 2 ? 1 : SkyFlags.w >= 1 ? 2 : 4; // the scene's pixels to one here, each way
 		float before = 0;
-		[unroll] for (int y = -1; y <= 1; y++)
-			[unroll] for (int x = -1; x <= 1; x++)
-				before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		if (per == 1) {
+			[unroll] for (int y = -1; y <= 1; y++)
+				[unroll] for (int x = -1; x <= 1; x++)
+					before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		}
+		else {
+			// (Low and Medium: drawn large through a cubic B-spline, PS: this pixel shows up to two of
+			// its own size away. All the scene's pixels there, four at a time, its own first: the open
+			// sky is found at once, and only what is covered looks at them all)
+			const float2 size = float2(beforeW, beforeH);
+			const float2 scale = size / float2((beforeW + per - 1) / per, (beforeH + per - 1) / per);
+			const float2 at = floor(input.Pos.xy);
+			const float4 own = tBefore.Gather(skySampler, (floor((at + 0.5) * scale) + 1) / size);
+			before = max(max(own.x, own.y), max(own.z, own.w));
+			const int2 from = (int2)floor((at - 2) * scale), to = (int2)ceil((at + 3) * scale);
+			[loop] for (int v = from.y; v < to.y && before < 1; v += 2)
+				[loop] for (int u = from.x; u < to.x && before < 1; u += 2) {
+					const float4 g = tBefore.Gather(skySampler, (float2(u, v) + 1) / size);
+					before = max(before, max(max(g.x, g.y), max(g.z, g.w)));
+				}
+		}
 		if (before < 1)
 			return float4(0, 0, 0, 1);
 	}
@@ -2591,6 +2617,7 @@ struct DiligentSkyRenderer::Impl {
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
+	bool cloudTargetClear = false; // (it holds no cloud: cleared, not marched, draw)
 	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
 	// render's, for draw
 	bool cloudsOn = false, drawReady = false;
@@ -3457,6 +3484,7 @@ void DiligentSkyRenderer::draw()
 	const bool clouds = _impl->cloudsOn;
 	const Uint32 cloudDivisor = _impl->cloudDivisor;
 	if (clouds) {
+		PROFILE_SCOPE("Clouds");
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
 		if (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h) {
@@ -3467,8 +3495,11 @@ void DiligentSkyRenderer::draw()
 			td.Height = h;
 			td.Format = TEX_FORMAT_RGBA16_FLOAT;
 			td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+			td.ClearValue.Format = td.Format;
+			td.ClearValue.Color[3] = 1.0f; // (no cloud, below)
 			_impl->cloudTarget.Release();
 			_impl->dgfx->device->CreateTexture(td, nullptr, &_impl->cloudTarget);
+			_impl->cloudTargetClear = false;
 			// ALLOW_OVERWRITE: a mutable variable that already holds a texture ignores a new one
 			// without it (Diligent), and the sky kept compositing the old target, frozen on its
 			// last frame: the clouds stuck to the camera after the scene's size changed (the
@@ -3476,25 +3507,43 @@ void DiligentSkyRenderer::draw()
 			_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
-		ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
-		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->SetViewports(1, nullptr, 0, 0);
-		// the ground's maps (baked again when the tiles change: bound again when they are new)
-		if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->boundGround = env.giAlbedo.RawPtr();
-			_impl->boundWater = env.cloudWater.RawPtr();
+		// No cloud anywhere: no cover (CloudDensity finds none below 0.002, the cover ramps by 12
+		// times its amount), nor ahead of a front on its way (the old weather, cloudFrom: stale
+		// without one, the shaders don't read it then), no storm left; and no rain, snow
+		// or fog in the air, whose veil over the sky's gaps the march draws too. The march through
+		// the empty sky left out, the target cleared once to what it would have given (a clear sky
+		// had paid for the whole search). As the cloud buffer has it: UpdateCloudBuffer set both
+		const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
+		const float veil = std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog });
+		const bool noClouds = noCover(env.cloudTo) && (!env.frontActive || noCover(env.cloudFrom)) && env.stormLife <= 0.0f && veil < 1e-3f;
+		if (!noClouds || !_impl->cloudTargetClear) {
+			ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
+			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			ctx->SetViewports(1, nullptr, 0, 0);
+			if (noClouds) {
+				const float none[4] = { 0, 0, 0, 1 };
+				ctx->ClearRenderTarget(rtv, none, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			}
+			else {
+				// the ground's maps (baked again when the tiles change: bound again when they are new)
+				if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->boundGround = env.giAlbedo.RawPtr();
+					_impl->boundWater = env.cloudWater.RawPtr();
+				}
+				// (what stands before the sky, from the depth pre-pass, where it has the scene's size)
+				ITextureView* depth = env.lightingDepth;
+				if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
+					depth = nullptr;
+				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				ctx->SetPipelineState(_impl->cloudPipeline);
+				ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+			}
+			_impl->cloudTargetClear = noClouds;
+			_impl->dgfx->RestoreRenderTargets();
 		}
-		// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
-		ITextureView* depth = env.lightingDepth;
-		if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
-			depth = nullptr;
-		_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-		ctx->SetPipelineState(_impl->cloudPipeline);
-		ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
-		_impl->dgfx->RestoreRenderTargets();
 	}
 	else if (!_impl->cloudTarget) {
 		// a 1 x 1 target bound while the clouds are off
@@ -3508,6 +3557,7 @@ void DiligentSkyRenderer::draw()
 		_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 			SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 	}
+	PROFILE_SCOPE("Sky");
 	ctx->SetPipelineState(_impl->pipeline);
 	ctx->CommitShaderResources(_impl->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });

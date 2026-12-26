@@ -17,7 +17,7 @@ The picture shown for the general in the lobby and in its messages during a game
 
 ## Name
 
-The general's name, up to 32 characters: click the box and type it (it is empty for a new general). It is also the file name, so the characters a file name can't hold are ignored. Save AI General needs a name.
+The general's name, up to 32 characters: click the box and type it (it is empty for a new general). It is also the file name, so the characters a file name can't hold are ignored. Save AI General needs a name. It is shown as you typed it in every [language](help:option/language); only the names of the game's own generals are translated.
 
 ## Category
 

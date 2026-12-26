@@ -100,6 +100,6 @@ Removes the whole design: surface, waterways, waterfalls and regions. Lakes stay
 
 ## Seasons change the water
 
-With seasons on, the water you design lives through the year: floods swell rivers and waterfalls, droughts dry them, and winter freezes them so units can walk on the ice. In a drought a river shrinks to a trickle a metre or two wide down the middle of its bed, a wide river to about a third of its width; a sloped stream's trickle runs on to the lip of its fall. Its waterfall thins in a dry spell to a few faint strands; in a hard drought only the trickle runs down the rock. River mouths near the sea stay full. See [seasons and weather](../../mechanics/seasons-weather.md).
+With seasons on, the water you design lives through the year: floods swell rivers and waterfalls, droughts dry them, and winter freezes them so units can walk on the ice. In a drought a river shrinks to a trickle a metre or two wide down the middle of its bed, a wide river to about a third of its width; a sloped stream's trickle runs on without a gap to the lip of its fall, or to the lake it flows into. Its waterfall thins in a dry spell to a few faint strands; in a hard drought only the trickle runs down the rock. River mouths near the sea stay full. See [seasons and weather](../../mechanics/seasons-weather.md).
 
 > wkbai: the original game has no water designs, waterfalls or sea regions. It reads a map's lakes, but only the first 63.

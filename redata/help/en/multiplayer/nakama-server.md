@@ -295,7 +295,7 @@ Every player, the server's owner too, does this once:
 
 1. Open **Multiplayer** and the **Find Games** tab. Below the local network's games there is a heading with your server's name. While wkbai signs in, it says "(signing in)". When it is ready and nobody hosts, it says "(no games found)". If it says "(failed: ...)", see [Problems](#problems).
 
-wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in it tries again about every 15 seconds while Find Games is open. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
+wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in, for example because the server wasn't running yet, it tries again about every 15 seconds while Find Games is open or while you offer a game on that server. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
 2. Host a game: choose a map on the **New Game** tab and press **Create**. In the host's lobby, tick your server in the [Offer on](../ui/frontend/multiplayer/host.md#offer-on) row. A server that isn't ready is grey there and shows its state; hold the mouse over it to read why.
 3. On another computer (with the same settings), the game appears under your server's heading within a few seconds. Your own game never shows in your own list.
 4. Join it. The first try is a direct connection; if it doesn't come up within about 9 seconds, wkbai switches to the relay by itself.
@@ -312,7 +312,7 @@ wkbai also writes what happens to its console output, lines that start with `Mat
 | (failed: the server's answer to the sign-in wasn't understood) | Something else than Nakama answered at that address, such as a web page. | Check the address; with your own reverse proxy, check that it passes everything to Nakama's port 7350. |
 | (failed: the realtime socket: ...) | The sign-in worked, but the realtime connection (a WebSocket on `/ws`) didn't. | A reverse proxy or firewall that blocks WebSockets. The `server` folder's Caddy passes them. |
 | (failed: the connection to the server was lost) | The server stopped or the network broke. | Wait: wkbai signs in again by itself, trying every 15 seconds, and lists a game you host there again. If it goes on, check the server. |
-| Games show up, then vanish | Listings older than 60 seconds are left out, measured with your PC's clock. | Set Windows to set the time automatically, on the host's and the guest's PC. |
+| Games show up, then vanish | The host stopped, or lost its connection to the server: listings not written for 60 seconds are left out. This goes by the server's clock, so a wrong clock on a player's PC doesn't matter. | Ask the host. If the host still offers the game, it comes back once the host's wkbai has signed in again. |
 | Joining always ends after a while | No direct connection, and the relay is off or isn't answering. | Set **Games through the Nakama server** to **If direct fails** or **Always** on the joining PC. |
 | A game is grey, "other version" | The host runs another version of wkbai. | Both players need the same version. |
 
@@ -354,7 +354,7 @@ The `server` folder's `nakama.yml` changes a few of Nakama's defaults for wkbai.
 
 - **`session.token_expiry_sec: 3600`:** a session lasts an hour; wkbai signs in again before it ends.
 - **`socket.max_message_size_bytes: 8192`:** a relayed game sends messages of about 3.3 KB. Nakama's default limit is 4096 bytes.
-- **`socket.outgoing_queue_size: 256`:** how many messages may wait for a slow player before Nakama drops that player. A relayed game sends bursts while it starts, more than Nakama's default allows.
+- **`socket.outgoing_queue_size: 256`:** how many messages may wait for a slow player before Nakama drops that player. A relayed game sends a lot while it starts. wkbai itself has at most 32 of its game messages on their way to a player at a time and waits until they have arrived, so a guest on a slow line isn't dropped; it only takes longer to join.
 
 ## HTTPS
 

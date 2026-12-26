@@ -40,6 +40,8 @@ INTERFACE = Path(__file__).resolve().parent / 'interface.tsv'
 INSTALLER = ROOT / 'packaging' / 'installer-texts.tsv'
 # the languages releases have; the others in redata/lang are left out until they are complete
 SHIPPED = LANG / 'shipped.txt'  # (the game reads it too: Loc::IsComplete)
+# the timeline's chronicle: a book of its own per language (<code>.txt, English english.txt)
+CHRONICLE = ROOT / 'redata' / 'chronicle'
 GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.
@@ -49,8 +51,6 @@ WITHOUT_KEYS = {
     'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',
     'wkbai/server.cpp': "the host's messages",
     'wkbai/ServerLockstep.cpp': "the host's messages in lockstep",
-    'redata/chronicle/english.txt': 'the chronicle',
-    'wkbai/interface/ReplayView.cpp': 'the replay controls and event log',
     'wkbai/interface/PlayerBenchmark.cpp': 'the graphics benchmark',
     'wkbai/interface/ModMenu.cpp': 'the mods window',
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
@@ -313,6 +313,65 @@ def compare_game(path):
     return missing, wrong, sum('machine' in e.flags for e in have.values())
 
 
+def read_book(path):
+    """({word: [alternatives]}, {slot: [sentences]}) of a chronicle book, as ChronicleNarrator reads it."""
+    words, slots, slot = {}, {}, None
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        line = line.strip()
+        if not line or line[0] == '#':
+            continue
+        if line[0] == '@':
+            name, _, alternatives = line[1:].partition('=')
+            words.setdefault(name.strip(), []).extend(a.strip() for a in alternatives.split('|') if a.strip())
+            slot = None
+        elif line[0] == '[' and line[-1] == ']':
+            slot = line[1:-1].strip()
+        elif slot:
+            slots.setdefault(slot, []).append(line)
+    return words, slots
+
+
+def missing_epithets(words):
+    """The heroes' English epithets and the English bynames and ships' names (redata/names; the French,
+    Swedish and Danish ones stay) a book has no word for."""
+    out = {'BYNAME.daughter-of'}
+    for culture in ('english', 'norse', 'nordic'):
+        section = ''
+        for line in (CHRONICLE.parent / 'names' / f'{culture}.txt').read_text(encoding='utf-8-sig').splitlines():
+            line = line.strip()
+            if line.startswith('['):
+                section = line
+            elif section == '[epithet]' and line and line[0] != '#':
+                out |= {f"EPITHET.{form.replace(' ', '-')}" for form in line.split('|')}
+            elif section == '[byname]' and line and line[0] != '#' and (culture != 'nordic' or line.startswith('of ')):
+                out.add(f"BYNAME.{line.replace(' ', '-')}")
+            elif section == '[ship]' and line and line[0] != '#' and culture != 'nordic':
+                out.add(f"SHIP.{line.replace(' ', '-')}")
+    return sorted(out - set(words))
+
+
+def compare_book(code):
+    """(sentence slots missing, problems) of a language's chronicle. (What the game puts into the
+    sentences, and how they read, the test "Chronicle story" and "Chronicle sweep" check.)"""
+    english_words, english = read_book(CHRONICLE / 'english.txt')
+    path = CHRONICLE / f'{code}.txt'
+    if not path.exists():
+        return sorted(english), []
+    words, slots = read_book(path)
+    wrong = [f'{slot}: no such slot in english.txt' for slot in slots if slot not in english]
+    wrong += [f'{slot}: {len(slots[slot])} sentences, 10 needed' for slot in slots
+              if slot in english and len(slots[slot]) < min(10, len(english[slot]))]
+    forms = {w.split('.')[0].split(':')[1] for w in words if ':' in w.split('.')[0]}
+    for text in [t for group in (words, slots) for texts in group.values() for t in texts]:
+        if text.count('{') != text.count('}'):
+            wrong.append(f'braces: {text}')
+        wrong += [f'no word has the form in {{{name}}}: {text}' for name in re.findall(r'\{([^}]*)\}', text)
+                  if ':' in name and name.split(':')[1] not in forms]
+    # (the announcements are words, but each is needed)
+    news = [w for w in english_words if w.startswith('NEWS.') and w not in words]
+    return [slot for slot in sorted(english) if slot not in slots] + news + missing_epithets(words), wrong
+
+
 def update(path, texts):
     code = path.stem
     entries = read_po(path)
@@ -406,6 +465,12 @@ def main():
         wrong = wrong or bool(broken)
         for key in broken:
             print(f'  wrong: {key}')
+        missing, broken = compare_book(path.stem)
+        print(f'{path.stem}, the chronicle: {len(missing)} kinds of sentences missing, {len(broken)} problems')
+        open_texts = open_texts or bool(missing)
+        wrong = wrong or bool(broken)
+        for text in broken:
+            print(f'  wrong: {text}')
         for kind in ('missing', 'outdated', 'wrong'):
             for key in found[kind] if o.v or kind == 'wrong' else []:
                 print(f'  {kind}: {key}')

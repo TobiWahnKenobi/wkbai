@@ -36,6 +36,8 @@ Click the bar **ahead** of the played part to jump there, or press ">> 1:00". Th
 
 **L** or **Log** opens a window listing every event announced so far, newest first, with its time and icon. The switches at its top filter it: **Fights**, **Settlements**, **Buildings**, **Units**. Click a row to look at the place.
 
+The lines are in the [language](help:option/language) you chose. After a change of language, the lines already in the log stay as they were; new ones follow it.
+
 ## Events
 
 As the replay goes, each event is announced in a line at the top of the screen (fading after 6 seconds) and marked on the minimap for a while:

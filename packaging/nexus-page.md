@@ -23,7 +23,7 @@ Utilities / Tools (an engine replacement that starts beside the game, not a data
 
 ## Version
 
-0.9.1 (prerelease)
+0.9.2 (prerelease)
 
 ## Short description (summary, at most 255 characters)
 
@@ -80,7 +80,7 @@ setting of its own:
 
 ### Installing
 
-1. Download `wkbai-0.9.1-prerelease-setup-x64.exe` from the Files tab.
+1. Download `wkbai-0.9.2-prerelease-setup-x64.exe` from the Files tab.
 2. Run it. Windows SmartScreen may say *"Windows protected your PC"*, because the installer isn't
    code-signed: choose **More info > Run anyway**.
 3. The setup installs for your Windows user only (no administrator rights), by default into
@@ -106,8 +106,9 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
   generated once and kept. Most shaders come ready-made; with Vulkan they are compiled on the first start.
 - Windows only for now; no Linux or macOS build of the game yet.
 - The HD building models are not part of this download; they may come later as a mod of their own.
-- Matchmaking through Epic Online Services is not included (its SDK is closed); local and Nakama
-  matchmaking work.
+- Matchmaking through Epic Online Services is not included (its SDK is closed).
+- The online game list (Nakama) is **experimental**: it has only been tested with a simulated
+  server. Joining a running or loaded game without a direct connection to the host is not tested yet.
 - No online game list is set up by default: enter a Nakama server's address under Options > Online.
   Games on your local network are found without one.
 - The Great Britain maps shown on GitHub are not part of this download.
@@ -118,12 +119,12 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 
 Use the Bugs tab here, or GitHub issues: <https://github.com/TobiWahnKenobi/wkbai/issues>. Please
 say what you did, attach the crash report (`%APPDATA%\wkbai\crashes`) and wkbai's version (the
-Windows file properties of wkbai.exe say 0.9.1).
+Windows file properties of wkbai.exe say 0.9.2).
 
 ### Source code and licence
 
 wkbai is free software under the **GNU General Public License, version 3**. The source of this
-release is `wkbai-0.9.1-prerelease-source.zip` in the Files tab, and on
+release is `wkbai-0.9.2-prerelease-source.zip` in the Files tab, and on
 <https://github.com/TobiWahnKenobi/wkbai>. The installer carries the licence,
 the third-party notices and every library's licence (`LICENSE`, `THIRD-PARTY-NOTICES.md`,
 `licenses\`) and `SOURCE.txt`, which names the exact commit.
@@ -145,6 +146,24 @@ program, which is never shipped.
 > Battles, nor to wkbre2 or its author AdrienTD. Warrior Kings is a trademark of its owners.
 
 ## Changelog (Nexus "Changelogs" field)
+
+**0.9.2 (prerelease)** - fixes for online games, and for a crash.
+- Players whose "Improved mixed formations" option differed could go out of sync in the same game.
+  Now the host's choice counts for everyone, and a saved game keeps the choice it was played with.
+- Joining, rejoining or loading a running game with ice, tides or currents switched on could go out
+  of sync.
+- River currents no longer slow units, or send them on detours, where the river is frozen over.
+- Online game list (Nakama): the game signs in again after a lost connection or when the server starts
+  later, large data such as the host's map now gets through the relay, and quitting no longer waits for
+  a server that doesn't answer.
+- A save or mod script that names something the game doesn't know no longer crashes the game; the
+  unknown entry is left out.
+- Everyone in an online game needs the same version: please update together. 0.9.2 does not play
+  with 0.9.1.
+- Your 0.9.1 saves keep working. Long recordings of 0.9.1 games may play differently.
+- Still on 0.9.1? Set "Improved mixed formations" (Options > Controls > Mouse) the same on every
+  computer. With ice, tides or currents on, let everyone join before the start, and let nobody rejoin
+  the running game: if someone drops out, save, and start again together from that save.
 
 **0.9.1 (prerelease)** - two fixes.
 - With ray tracing (Ultra), selecting or hovering over a unit or building no longer switches off
@@ -205,7 +224,7 @@ These steps need the owner and their account; Claude does none of them.
    asks.
 3. **Choose the game** Warrior Kings: Battles (<https://www.nexusmods.com/games/warriorkingsbattles>) on the upload page.
 4. **Create the mod page** and approve each **upload** of the installer: publishing is your call.
-5. **Upload the source zip too** (`wkbai-0.9.1-prerelease-source.zip`, as a Miscellaneous file): the
+5. **Upload the source zip too** (`wkbai-0.9.2-prerelease-source.zip`, as a Miscellaneous file): the
    GPL asks for the source beside the program. No GitHub release or tag is needed; the installer and
    SOURCE.txt also link the exact commit, which works once that commit is pushed.
 6. **Code signing (optional):** without it, Windows SmartScreen warns on the installer

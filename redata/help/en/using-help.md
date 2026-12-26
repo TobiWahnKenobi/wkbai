@@ -25,6 +25,6 @@ Press **Shift+F1** and the cursor turns into a question mark. The next click ope
 - **Show me** links flash the part of the screen a page talks about.
 - **Live numbers:** the tables of costs, hit points and attack on unit and building pages come from the game you are playing, mods included.
 - **Screenshots:** wkbai takes them on your computer from your own copy of the game, the first time you open the help, or with the tool that comes with wkbai's sources. Until then a frame with a description stands in their place.
-- **Language:** the help opens in the language of your copy of the game when it has a translation, else in English. Pages not translated yet are shown in English. **Help language** in the help window's menu chooses another one.
+- **Language:** the help opens in the language set in [Options > System](options/system.md#language) when the help has been translated into it, else in the language of your copy of the game, else in English. Pages not translated yet are shown in English. **Help language** in the help window's menu chooses another one.
 
 > wkbai: videos in pages don't play yet, and the help doesn't take its screenshots itself yet; `tools/help/capture_shots.py` takes them. The game doesn't pause while the help is open.
