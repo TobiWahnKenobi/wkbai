@@ -58,7 +58,8 @@ class MissingPointer(unittest.TestCase):
 
     def test_no_build_folder_in_the_program(self):
         data = EXE.read_bytes().lower()
-        for folder in {str(REPO).lower(), REPO.as_posix().lower()}:
+        # (the folder itself, and those of the libraries built with it, wherever they are)
+        for folder in {str(REPO).lower(), REPO.as_posix().lower(), '\\diligentcore\\graphics', '\\tracy-src\\'}:
             for encoding in ('latin-1', 'utf-16le'):
                 at = data.find(folder.encode(encoding))
                 self.assertEqual(at, -1, data[max(at, 0):at + 200])
