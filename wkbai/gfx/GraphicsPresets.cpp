@@ -97,10 +97,11 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	static const float nightLights[] =     { 240.0f, 240.0f, 240.0f, 240.0f, 300.0f, 400.0f };
 	// The view and the look (OwnPresetChoices): Original the original's view distance and fog,
 	// further with each tier as more is drawn out there; Very high to its far land's end (a fixed
-	// distance, so that the giant maps' cost stays bounded), Ultra to the horizon without fog
+	// distance, so that the giant maps' cost stays bounded), Ultra to the horizon: the whole map, its
+	// distance fog so far out that none lies on the map, only the weather's haze (the user's choice,
+	// 2026-12-26; not fogOff, which takes the weather's haze away too)
 	static const float viewDistance[] =    { 350.0f, 500.0f, 700.0f, 1000.0f, 5000.0f, 0.0f }; // 0: the whole map
 	static const float fogStart[] =        { 0.5f, 0.5f, 0.5f, 0.6f, 0.7f, 0.7f };
-	static const bool fogOff[] =           { false, false, false, false, false, true };
 	static const bool airFog[] =           { false, true, true, true, true, true };
 	static const bool hdrLook[] =          { false, true, true, true, true, true };
 	static const float terrainFresnel[] =  { 0.0f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f };
@@ -161,7 +162,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	rs.farClipWholeMap = viewDistance[t] <= 0.0f;
 	if (!rs.farClipWholeMap)
 		rs.farClip = viewDistance[t];
-	rs.fogOff = fogOff[t];
+	rs.fogOff = false;
 	rs.fogCustom = false; // (the player's own distances kept for when they turn them on again)
 	rs.fogStart = fogStart[t];
 	rs.airFog = airFog[t];

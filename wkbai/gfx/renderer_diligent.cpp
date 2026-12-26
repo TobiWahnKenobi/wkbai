@@ -1053,6 +1053,7 @@ struct DiligentRenderer : DiligentGfx
 	uint32_t fogColor = 0;
 	float fogFar = 250.0f;
 	Vector3 fogCamera;
+	float sceneFog[20] = {}; // the scene's fog as last written (writeFogBuffer), for the composite
 	float fogEdge[4] = { 1e9f, 1e9f, 1e9f, 2e9f }; // no edge fog until a map sets it
 	float farGround[12] = {}; // FogBuffer.FarGround, FarLand, FarArea (SetFarGround)
 	float lightMasks[4] = {}; // FogBuffer.LightMasks (FinishLightingPrepass)
@@ -1598,6 +1599,7 @@ struct DiligentRenderer : DiligentGfx
 		fog.tiles = nullptr;
 		s.fogEdgeStart = fogEdge[2];
 		s.fogEdgeOpaque = fogEdge[3];
+		std::copy_n(sceneFog, std::size(sceneFog), s.sceneFog);
 		// the light shafts (RenderSettings::dynamicClouds 2 and up), with the enhanced renderers;
 		// the pass also runs with the shadows alone (1), for the clouds' shade on the ray-traced
 		// shadows (its alpha; the shader skips the shafts below 2)
@@ -1790,9 +1792,7 @@ struct DiligentRenderer : DiligentGfx
 
 	void writeFogBuffer()
 	{
-		void* mapped = nullptr;
-		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-		float* cc = (float*)mapped;
+		float cc[384] = {};
 		cc[0] = ((fogColor >> 16) & 255) / 255.0f;
 		cc[1] = ((fogColor >> 8) & 255) / 255.0f;
 		cc[2] = (fogColor & 255) / 255.0f;
@@ -1885,7 +1885,19 @@ struct DiligentRenderer : DiligentGfx
 		// physical sky has itself: the sky's gaps behind the far clouds veiled by that much, FarClouds)
 		cc[382] = air ? std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f) : 0.0f;
 		cc[383] = 0.0f;
+		void* mapped = nullptr;
+		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+		memcpy(mapped, cc, sizeof(cc));
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
+		// the same for the composite's fog of war (DiligentPostProcess::Settings::sceneFog)
+		if (!shadows.portraitPass) {
+			std::copy_n(cc + 8, 3, sceneFog);
+			sceneFog[3] = g_renderSettings.fogOff ? 0.0f
+				: std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f);
+			std::copy_n(cc + 16, 4, sceneFog + 4);
+			std::copy_n(cc + 376, 8, sceneFog + 8);
+			std::copy_n(cc + 4, 2, sceneFog + 16);
+		}
 	}
 
 	// Initialisation

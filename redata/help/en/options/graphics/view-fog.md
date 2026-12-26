@@ -26,7 +26,7 @@ How far from the camera the landscape and everything on it is drawn: 100 to 50,0
 
 ## Fog off
 
-On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default, on with the quality Ultra.
+On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default and with every quality; Ultra has no distance fog on the map without it, only the weather's haze.
 
 ## Own fog distances
 

@@ -34,6 +34,7 @@
 //     and upscales the composite, and a copy puts its result into the back buffer.
 
 #include "DiligentPostProcess.h"
+#include "AirFog.h"
 #include "ShaderCache.h"
 #include "../settings.h"
 #include "../util/LoadingProgress.h"
@@ -86,6 +87,15 @@ cbuffer PostBuffer
 	float4 Tune2;   // the midtones' gamma, the highlights' gain, the vignette, the film grain
 	float4 Tune3;   // 1: the vignette and the grain in the last pass (after TAA or FSR 3, which
 	                // would smear the grain: RCAS, the copy), 0: in the composite
+	// the scene's fog for the fog of war's darkening (FogAmount, AirFog.h; the same values as the
+	// scene's FogBuffer)
+	float4 FogCamera; // xyz: the camera; w: how much of the fog is the weather's (0 none, clear weather)
+	float4 EdgeFog;
+	float4 AirHaze;
+	float4 AirInfo;
+	float FogStartDist;
+	float FogEndDist;
+	float2 FogFree;
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -600,6 +610,7 @@ float3 SceneLit(float2 uv)
 	return tColor.SampleLevel(sLinear, uv, 0).rgb;
 }
 
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 // the fog of war's darkening at a point: what none of the player's units sees is darker (1 on
 // the sky and with the fog off)
 float FogDarkening(float2 uv)
@@ -618,6 +629,13 @@ float FogDarkening(float2 uv)
 	// (the land and water past the edge stood darker than the sky, a grey slab, a hard line)
 	float2 outside = max(-fuv, fuv - 1) / Fog.xy;
 	float edge = saturate((max(outside.x, outside.y) - Taa.z) / max(Taa.w - Taa.z, 1e-3));
+	// Nor where the weather's fog, rain or snow hides it: the darkening is the land's, not the
+	// air's before it (far unseen hills stood out dark against the fog's sky). By the scene's own
+	// fog there; in clear weather (FogCamera.w 0) as it was.
+	if (FogCamera.w > 0) {
+		float3 world = mul(p, TaaInverseView).xyz;
+		dark = lerp(dark, 1, saturate(FogCamera.w * FogAmount(world, distance(world, FogCamera.xyz))));
+	}
 	// (beyond the map, with Extend map, the texture reaches on over its land, the sight circles
 	// over the border, the rest unseen: clamped, the map's own border tiles had stretched out to
 	// the horizon in bands, the play test of 2026-11-11)
@@ -1149,7 +1167,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 432;
+	cb.Size = 512; // (PostBuffer: 128 floats)
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1488,6 +1506,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		// (the vignette and the grain after the temporal passes: TAA's, FSR 3's)
 		const float late[4] = { taaOn || (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) ? 1.0f : 0.0f, 0, 0, 0 };
 		memcpy((float*)mapped + 104, late, sizeof(late));
+		memcpy((float*)mapped + 108, settings.sceneFog, sizeof(settings.sceneFog));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);

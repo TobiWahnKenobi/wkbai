@@ -4404,8 +4404,8 @@ msgstr "Das Aussehen des Originals: sein Wasser, sein Feuer und seine Wolkenscha
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "preset.about.ultra-water-ultra-clouds-with-high-detail"
-msgid "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon without fog."
-msgstr "Fast alles auf der höchsten Stufe: Wasser, Wolken und indirektes Licht auf Ultra, Schatten und Spiegelungen mit Raytracing, das Land bis zum Horizont ohne Nebel."
+msgid "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon, with only the weather's haze."
+msgstr "Fast alles auf der höchsten Stufe: Wasser, Wolken und indirektes Licht auf Ultra, Schatten und Spiegelungen mit Raytracing, das Land bis zum Horizont, nur mit dem Dunst des Wetters."
 
 #: redata/FrontEndUI.lua
 #, machine

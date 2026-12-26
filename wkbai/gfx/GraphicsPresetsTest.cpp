@@ -72,8 +72,9 @@ void Test_GraphicsPresets()
 		check(o.farClip == 350.0f && !o.farClipWholeMap && !o.fogOff && !o.fogCustom && o.fogStart == 0.5f && !o.airFog && !o.hdrLook && o.terrainFresnel == 0.0f
 			&& o.wetSurfaces == 0 && !o.leafScattering && o.bumpMapping && o.characterShadows,
 			"Original: the original's view distance and fog (350, from half way), no weather haze, HDR look, ground sheen, wet surfaces or light through leaves");
-		check(l.farClip < m.farClip && m.farClip < h.farClip && h.farClip < v.farClip && !v.farClipWholeMap && !v.fogOff && u.farClipWholeMap && u.fogOff,
-			"the view distance grows from tier to tier; Ultra the whole map without fog");
+		check(l.farClip < m.farClip && m.farClip < h.farClip && h.farClip < v.farClip && !v.farClipWholeMap && !v.fogOff && u.farClipWholeMap && !u.fogOff
+			&& !u.fogCustom && u.airFog,
+			"the view distance grows from tier to tier; Ultra the whole map, with the weather's haze");
 		RenderSettings back = u;
 		ApplyGraphicsPreset(back, PRESET_ORIGINAL, true);
 		check(!back.farClipWholeMap && !back.fogOff && back.farClip == 350.0f && OwnPresetChoices(back, PRESET_ORIGINAL, true) == 0,
@@ -150,7 +151,7 @@ void Test_GraphicsPresets()
 		auto now = [&](int is, unsigned own) {
 			return DetectGraphicsPreset(g_renderSettings, false) == is && (is == PRESET_CUSTOM || OwnPresetChoices(g_renderSettings, is, false) == own);
 		};
-		check(start(ultra1) == PRESET_ULTRA && now(PRESET_ULTRA, 0) && g_renderSettings.fogOff && g_renderSettings.appliedExtendMap == 3
+		check(start(ultra1) == PRESET_ULTRA && now(PRESET_ULTRA, 0) && g_renderSettings.farClipWholeMap && !g_renderSettings.fogOff && g_renderSettings.appliedExtendMap == 3
 			&& g_settings.value("extendMap", 0) == 3 && g_settings.value("graphicsPreset", "") == "Ultra",
 			"a file saved on the first version's Ultra (before the far land trees): today's Ultra, saved");
 		check(UpgradeSavedPreset() == PRESET_CUSTOM, "only once");

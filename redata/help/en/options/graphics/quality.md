@@ -17,8 +17,8 @@ Six levels. Each sets the settings of the other graphics pages (the view distanc
 | | Original | Low | Medium | High | Very high | Ultra |
 |---|---|---|---|---|---|---|
 | [View distance](view-fog.md#view-distance) | 350 (the original's) | 500 | 700 | 1000 | 5000 | Whole map |
-| [Fog](view-fog.md) | The original's | From half way | From half way | From 60 % | From 70 % | Off |
-| [Weather haze](shadows-light.md#weather-haze-air-fog) | Off | On | On | On | On | (no fog) |
+| [Fog](view-fog.md) | The original's | From half way | From half way | From 60 % | From 70 % | None on the map |
+| [Weather haze](shadows-light.md#weather-haze-air-fog) | Off | On | On | On | On | On |
 | [Water](water.md#water) | Original | Low | Medium | High | Very high | Ultra |
 | [Waterfalls](water.md) | Off | Low | Medium | High | High | Ultra |
 | [Clouds](sky-weather.md) | Original | Moving shadows | Volumetric | Volumetric | Volumetric | Volumetric |
@@ -50,7 +50,7 @@ Six levels. Each sets the settings of the other graphics pages (the view distanc
 
 **Original** is the original game's look: its view distance and fog, its water, fire and cloud shadows, its colours, models lit at their corners as in the original, no grass and no effects after the picture.
 
-**Ultra** shows what wkbai can do: nearly every setting at its highest, the land to the horizon and no fog. Without fog the weather's haze is off too: rain falls, but no longer closes the view in; turn [Fog off](view-fog.md#fog-off) off to have that back. The first time a map loads, its far land takes up to about 12 seconds more to build; after that it comes from the disk. Ultra needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
+**Ultra** shows what wkbai can do: nearly every setting at its highest, the whole map in view and the land to the horizon, without the distance fog. Only the [weather's haze](shadows-light.md#weather-haze-air-fog) is left: on a clear day you see to the horizon, rain, snow and mist close the view in. (To see through those too, turn on [Fog off](view-fog.md#fog-off).) The first time a map loads, its far land takes up to about 12 seconds more to build; after that it comes from the disk. Ultra needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
 
 Change any of these settings on another page afterwards and the quality shows **Custom**: your own mix. Choosing a level again sets them all once more.
 

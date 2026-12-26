@@ -3838,7 +3838,7 @@ FE_Quality = {
 		trk("preset.about.volumetric-clouds-low-medium-water-short", "Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little."),
 		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing, a longer view, Extend map: Near."),
 		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, a view far over the map's edge, Extend map: Far with its trees."),
-		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon without fog."),
+		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon, with only the weather's haze."),
 	},
 	draw = function(px, py, pw, ph)
 		local current = math.floor(getOption("graphicsPreset") + 0.5)
