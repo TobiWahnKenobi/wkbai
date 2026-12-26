@@ -47,6 +47,8 @@ The land goes on beyond the map's edge, with hills, coasts and seas made to matc
 - **Far:** coarser land further out, to about 3.6 km beyond the map.
 - **Horizon:** to about 30 km, as far as the eye can see.
 
+To see Far and Horizon you need a long [view distance](view-fog.md#view-distance); the qualities Very high and Ultra set one.
+
 A change is applied when you press OK (and when a map loads), since building the far land takes a few seconds. Not shown in the map editor. **Cost:** almost nothing per frame (0.1 to 0.2 ms); the building time is in Extend map detail.
 
 ## Extend map detail
@@ -55,15 +57,15 @@ With Extend map at Far or Horizon: how fine the far land is: **Low**, **Medium**
 
 ## Far land textures
 
-With Extend map at Far or Horizon; off by default. The far land shows the map's ground pictures (grass, forest, sand, rock and snow) over its colours: at a tile's scale near the map, then coarser and coarser into the distance, until only the colours are left. Off, it shows its colours alone. **Cost:** a few texture reads for each pixel of far land.
+With Extend map at Far or Horizon; on with the qualities Very high and Ultra, off below. The far land shows the map's ground pictures (grass, forest, sand, rock and snow) over its colours: at a tile's scale near the map, then coarser and coarser into the distance, until only the colours are left. Off, it shows its colours alone. **Cost:** a few texture reads for each pixel of far land.
 
 ## Far land trees
 
-With Extend map at Far or Horizon; on with Ultra, off below. The far land's woods and copses get trees, out to about 4 km beyond the map: pictures of the map's own kinds of tree, in the map's own mix, seen from the side you look from and lit like the far land around them (sun, the hills' shadows, sky, snow and haze). Beyond about 1.2 km they thin out, the ones left a little bigger. They cast no shadows of their own; see Far land tree shadows. **Cost:** about 0.5 ms a frame on a big map with some 20,000 far trees, and under a second once when the far land is built.
+With Extend map at Far or Horizon; on with the qualities Very high and Ultra, off below. The far land's woods and copses get trees, out to about 4 km beyond the map: pictures of the map's own kinds of tree, in the map's own mix, seen from the side you look from and lit like the far land around them (sun, the hills' shadows, sky, snow and haze). Beyond about 1.2 km they thin out, the ones left a little bigger. They cast no shadows of their own; see Far land tree shadows. **Cost:** about 0.5 ms a frame on a big map with some 20,000 far trees, and under a second once when the far land is built.
 
 ## Far land tree shadows
 
-With Far land trees; on with Ultra, off below. A soft shadow under each far tree: a dark patch at its foot in any light and its crown's shadow away from the sun, longer as the sun gets low, fading at night, under cloud and in the haze. **Cost:** too small to measure.
+With Far land trees; on with Very high and Ultra, off below. A soft shadow under each far tree: a dark patch at its foot in any light and its crown's shadow away from the sun, longer as the sun gets low, fading at night, under cloud and in the haze. **Cost:** too small to measure.
 
 ## Far land shadows
 

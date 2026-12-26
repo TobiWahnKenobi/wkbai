@@ -12,17 +12,21 @@ The first graphics page. One choice sets the graphics as a whole, from the origi
 
 ## Graphics quality
 
-Six levels. Each sets the settings of the other graphics pages (water, clouds, light, shadows, grass, the terrain, the effects and the anti-aliasing) to fit together:
+Six levels. Each sets the settings of the other graphics pages (the view distance and fog, water, clouds, light, shadows, grass, the terrain, the effects and the anti-aliasing) to fit together:
 
 | | Original | Low | Medium | High | Very high | Ultra |
 |---|---|---|---|---|---|---|
+| [View distance](view-fog.md#view-distance) | 350 (the original's) | 500 | 700 | 1000 | 5000 | Whole map |
+| [Fog](view-fog.md) | The original's | From half way | From half way | From 60 % | From 70 % | Off |
+| [Weather haze](shadows-light.md#weather-haze-air-fog) | Off | On | On | On | On | (no fog) |
 | [Water](water.md#water) | Original | Low | Medium | High | Very high | Ultra |
 | [Waterfalls](water.md) | Off | Low | Medium | High | High | Ultra |
 | [Clouds](sky-weather.md) | Original | Moving shadows | Volumetric | Volumetric | Volumetric | Volumetric |
-| Cloud quality / detail | - | - | Low / Medium | Medium / Medium | High / Medium | Ultra / High |
+| Cloud quality / detail | - | - | Low / Medium | Medium / High | High / Very high | Ultra / Ultra |
 | Fire | Original | Low | Low | High | High | High |
 | Weather and season effects | Low | Low | Medium | High | High | Ultra |
-| Snow and ice quality | Low | Low | Medium | Medium | High | High |
+| Snow / ice quality | Low / Low | Low / Low | Medium / Medium | Medium / Medium | High / High | Ultra / High |
+| Wet surfaces in rain | Off | Off | Low | High | High | High |
 | Model lighting | Per corner (original) | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light |
 | Light from the sky / bounced light | Off / Off | Off / Off | On / Off | On / Low | On / High | On / Ultra |
 | Reflections on buildings and units | Low | Low | Low | High | High | Ultra (ray-traced) |
@@ -31,25 +35,32 @@ Six levels. Each sets the settings of the other graphics pages (water, clouds, l
 | Wall shadows, real character shadows | Off | Walls | Both | Both | Both | Both |
 | Contact shadows | Off | Off | Off | On | On | On |
 | Tree ground shadows | Off | On | On | On | On | On |
-| Grass (density, distance) | Off | Off | 1.5, 60 | 3, 80 | 3, 120 | 4, 160 |
+| Grass (density, distance) | Off | Off | 1.5, 60 | 3, 80 | 4, 120 | 6, 200 |
 | Trees in the wind | Off | Sway | Sway and leaves | Sway and leaves | Sway and leaves | Sway and leaves |
 | Terrain tessellation | Off | Off | Low | Medium | Medium | High |
 | Parallax (terrain / models) | Off / Off | Off / Off | Off / Low | Off / High | Medium / High | High / High |
-| [Extend map](terrain-grass.md) | Off | Off | Off | Off | Near | Far (with far land textures, trees and tree shadows) |
+| [Extend map](terrain-grass.md) | Off | Off | Off | Near | Far | Horizon, detail Ultra |
+| Far land textures, trees and tree shadows | - | - | - | - | On | On |
 | Ambient occlusion, bloom | Off | Off | On | On | On | On |
 | [Anti-aliasing](anti-aliasing.md#anti-aliasing) | Off | FXAA | TAA | AMD FSR 3.1 | AMD FSR 3.1 | AMD FSR 3.1 |
 | Anisotropic filtering | Off | 4x | 8x | 16x | 16x | 16x |
-| Rainbows, light from fires | Off | On | On | On | On | On |
+| Rainbows, light from fires, light through leaves | Off | On | On | On | On | On |
+| Night light distance | 240 | 240 | 240 | 240 | 300 | 400 |
+| [HDR look](picture.md#hdr-look), ground Fresnel | Off | On | On | On | On | On |
 
-**Original** is the original game's look: its water, fire and cloud shadows, models lit at their corners as in the original, no grass and no effects after the picture.
+**Original** is the original game's look: its view distance and fog, its water, fire and cloud shadows, its colours, models lit at their corners as in the original, no grass and no effects after the picture.
 
-**Ultra** needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
+**Ultra** shows what wkbai can do: nearly every setting at its highest, the land to the horizon and no fog. Without fog the weather's haze is off too: rain falls, but no longer closes the view in; turn [Fog off](view-fog.md#fog-off) off to have that back. The first time a map loads, its far land takes up to about 12 seconds more to build; after that it comes from the disk. Ultra needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
 
 Change any of these settings on another page afterwards and the quality shows **Custom**: your own mix. Choosing a level again sets them all once more.
 
-A level leaves alone what is a matter of taste or of your screen: the [picture](picture.md) controls, the [view distance and fog](view-fog.md), the field of view, the upscaling, the motion blur and tilt-shift, V-sync and the display mode.
+The view distance, the fog, the weather haze, the HDR look and the ground Fresnel are set by a level too, but you can change them without losing it: the page then says, for example, that you play High **with your own view distance and fog**.
+
+A level leaves alone what is a matter of taste or of your screen: the [picture](picture.md)'s sliders, the field of view, the upscaling, the motion blur and tilt-shift, V-sync and the display mode.
 
 **When it takes effect:** at once, except **building shadow detail** and **anisotropic filtering**, which take effect from the next map, and **Extend map**, whose land is built when you press OK (it takes a few seconds).
+
+**After an update** a level can mean other settings than before. Settings saved on a level are brought up to it when wkbai starts, and stay on that level; your own view distance, fog and HDR look are kept. Your own mix (Custom) is never changed.
 
 ## On the first start
 
@@ -66,7 +77,7 @@ The rules are a first guess; the benchmark below measures your own computer.
 
 Finds the highest level your computer keeps smooth. Start it from the main menu's Options (in a game, the button is greyed out): it leaves the Options screen, undoing changes you have not saved with OK, and plays a short scene, the original level *4 Peaks* paused, the camera turning once round.
 
-It tries the levels in turn from Low up, a few seconds each, while a window shows which one and how far it is (**Cancel** stops it). It stops at the first level that misses the target: **60 frames a second for 95 % of the frames**, at your window's resolution, with V-sync off while it runs. If even Low misses, it tries Original. Then it shows each level's frame time and suggests the highest that held:
+It tries the levels in turn from Low up, a few seconds each, while a window shows which one and how far it is (**Cancel** stops it). Before Very high and Ultra the picture can stand still for several seconds while their far land is built. It stops at the first level that misses the target: **60 frames a second for 95 % of the frames**, at your window's resolution, with V-sync off while it runs. If even Low misses, it tries Original. Then it shows each level's frame time and suggests the highest that held:
 
 - **Accept** sets the graphics quality to that level and saves it.
 - **Cancel** keeps your settings exactly as they were. Nothing is saved while the benchmark runs, so closing wkbai or leaving the scene keeps them too.

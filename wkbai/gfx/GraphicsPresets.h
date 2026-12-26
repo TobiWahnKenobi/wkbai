@@ -10,8 +10,10 @@ struct RenderSettings;
 
 // The graphics quality tiers of the Options screen (Graphics > Quality). A tier sets the quality
 // settings of RenderSettings (GraphicsPresetFields: the water, clouds, light, shadows, grass, ...),
-// never the picture controls, the view distance and fog, the camera, the sound, the display mode
-// or V-sync. Changing one of its settings afterwards makes it "Custom" (DetectGraphicsPreset).
+// never the picture controls, the camera, the sound, the display mode or V-sync. Changing one of
+// its settings afterwards makes it "Custom" (DetectGraphicsPreset). It also sets the view distance
+// and the fog, and the HDR look and the ground's sheen: a player's own choice of those afterwards
+// leaves the tier as it is (OwnPresetChoices).
 enum GraphicsPreset {
 	PRESET_CUSTOM = -1,
 	PRESET_ORIGINAL = 0, // the original game's look (its water, fire, clouds, per-vertex model light)
@@ -30,7 +32,22 @@ const char* GraphicsPresetName(int preset);
 void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing);
 // the tier whose settings rs has, or PRESET_CUSTOM
 int DetectGraphicsPreset(const RenderSettings& rs, bool rayTracing);
-// the setting ids (as RenderSettings' wkconfig.json keys) a tier sets: for the help and tests
+// what the player has set differently from the tier without its being Custom: bits of PresetOwn
+enum PresetOwn : unsigned {
+	PRESET_OWN_VIEW = 1, // the view distance, the fog and the weather's haze
+	PRESET_OWN_LOOK = 2, // the HDR look, the ground's Fresnel
+};
+unsigned OwnPresetChoices(const RenderSettings& rs, int preset, bool rayTracing);
+// The tiers' values changed (a tier in a saved file is then recognised by the old ones): counted
+// up. wkconfig.json's "graphicsPresetVersion"; 1: none in the file (until 2026-12-26)
+constexpr int PRESET_VERSION = 2;
+// at the start: a file saved on a tier of an older version gets that tier's settings of today
+// instead of showing Custom; the player's own view, fog and other choices stay. Returns the tier,
+// PRESET_CUSTOM: nothing done (today's version, the player's own mix, a test's file)
+int UpgradeSavedPreset();
+// RenderSettings::save: the tier's name and the version ("graphicsPreset", "graphicsPresetVersion")
+void NoteGraphicsPreset(const RenderSettings& rs);
+// the setting ids (as RenderSettings' wkconfig.json keys) that make a tier: for the help and tests
 const std::vector<std::string>& GraphicsPresetFields();
 // whether a and b agree in every field a tier sets
 bool SamePresetFields(const RenderSettings& a, const RenderSettings& b);

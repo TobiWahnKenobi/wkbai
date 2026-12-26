@@ -107,8 +107,8 @@ msgstr "wkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "fe.a-quality-sets-the-settings-of-the-other"
-msgid "A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them."
-msgstr "Eine Qualitätsstufe stellt die anderen Grafikseiten ein. Wird dort danach etwas geändert, steht hier „Eigene“. Bildregler, Sichtweite und Nebel, V-Sync und Hochskalierung bleiben, wie sie sind."
+msgid "A quality sets the settings of the other graphics pages, the view distance and fog too; change a quality setting afterwards and it shows Custom. The picture's sliders, V-sync and the upscaling stay as you set them."
+msgstr "Eine Qualitätsstufe stellt die anderen Grafikseiten ein, auch Sichtweite und Nebel. Wird danach eine Qualitätseinstellung geändert, steht hier „Eigene“. Bildregler, V-Sync und Hochskalierung bleiben, wie sie sind."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1005,6 +1005,24 @@ msgstr "Wind"
 msgctxt "fe.wind-tides"
 msgid "Wind & Tides"
 msgstr "Wind & Gezeiten"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.with-your-own-hdr-look-and-ground-sheen"
+msgid "With your own HDR look and ground sheen. Choose the quality again to set those too."
+msgstr "Mit eigenem HDR-Look und Bodenglanz. Die Stufe erneut wählen, um auch diese einzustellen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.with-your-own-view-distance-and-fog"
+msgid "With your own view distance and fog. Choose the quality again to set those too."
+msgstr "Mit eigener Sichtweite und eigenem Nebel. Die Stufe erneut wählen, um auch diese einzustellen."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.with-your-own-view-distance-and-fog-and-look"
+msgid "With your own view distance and fog, HDR look and ground sheen. Choose the quality again to set those too."
+msgstr "Mit eigener Sichtweite und eigenem Nebel, HDR-Look und Bodenglanz. Die Stufe erneut wählen, um auch diese einzustellen."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -4362,8 +4380,8 @@ msgstr "Renaissance"
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "preset.about.high-water-medium-clouds-full-grass-bounced"
-msgid "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing."
-msgstr "Wasser Hoch, Wolken Mittel, volles Gras, indirektes Licht (Niedrig), Spiegelungen auf Gebäuden, feinere Gebäudeschatten, Feuer Hoch, Kantenglättung mit AMD FSR 3.1."
+msgid "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing, a longer view, Extend map: Near."
+msgstr "Wasser Hoch, Wolken Mittel, volles Gras, indirektes Licht (Niedrig), Spiegelungen auf Gebäuden, feinere Gebäudeschatten, Feuer Hoch, Kantenglättung mit AMD FSR 3.1, größere Sichtweite, Karte erweitern: Nah."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -4380,14 +4398,14 @@ msgstr "Das Aussehen des Originals: sein Wasser, sein Feuer und seine Wolkenscha
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "preset.about.ultra-water-ultra-clouds-with-high-detail"
-msgid "Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far."
-msgstr "Wasser Ultra, Wolken Ultra mit Details Hoch, indirektes Licht (Ultra), Schatten und Spiegelungen mit Raytracing, Karte erweitern: Fern."
+msgid "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon without fog."
+msgstr "Fast alles auf der höchsten Stufe: Wasser, Wolken und indirektes Licht auf Ultra, Schatten und Spiegelungen mit Raytracing, das Land bis zum Horizont ohne Nebel."
 
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "preset.about.very-high-water-high-clouds-bounced-light"
-msgid "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near."
-msgstr "Wasser Sehr hoch, Wolken Hoch, indirektes Licht (Hoch), Bodenrelief (Parallax), die feinsten Gebäudeschatten, Karte erweitern: Nah."
+msgid "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, a view far over the map's edge, Extend map: Far with its trees."
+msgstr "Wasser Sehr hoch, Wolken Hoch, indirektes Licht (Hoch), Bodenrelief (Parallax), die feinsten Gebäudeschatten, Sicht weit über den Kartenrand, Karte erweitern: Fern mit Bäumen."
 
 #: redata/FrontEndUI.lua
 #, machine

@@ -3830,9 +3830,9 @@ FE_Quality = {
 		trk("preset.about.the-original-games-look-its-water-fire-and", "The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture."),
 		trk("preset.about.light-the-new-water-at-low-the-new-fire", "Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA."),
 		trk("preset.about.volumetric-clouds-low-medium-water-short", "Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little."),
-		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing."),
-		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near."),
-		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far."),
+		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing, a longer view, Extend map: Near."),
+		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, a view far over the map's edge, Extend map: Far with its trees."),
+		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon without fog."),
 	},
 	draw = function(px, py, pw, ph)
 		local current = math.floor(getOption("graphicsPreset") + 0.5)
@@ -3853,6 +3853,15 @@ FE_Quality = {
 				drawText(FONT_TEXT, x, ty, line, YELLOW, S)
 				ty = ty + L(28)
 			end
+			-- (the player's own view and look leave the quality as it is: PresetOwn)
+			local own = getGraphicsInfo()
+			local text = own.ownView and own.ownLook and tr("fe.with-your-own-view-distance-and-fog-and-look", "With your own view distance and fog, HDR look and ground sheen. Choose the quality again to set those too.")
+				or own.ownView and tr("fe.with-your-own-view-distance-and-fog", "With your own view distance and fog. Choose the quality again to set those too.")
+				or own.ownLook and tr("fe.with-your-own-hdr-look-and-ground-sheen", "With your own HDR look and ground sheen. Choose the quality again to set those too.")
+			for _, line in ipairs(text and wrapText(FONT_TEXT, text, pw - L(120)) or {}) do
+				drawText(FONT_TEXT, x, ty, line, WHITE, S)
+				ty = ty + L(28)
+			end
 		else
 			drawText(FONT_TEXT, x, ty, tr("fe.custom-your-own-choice-of-settings-on-the", "Custom: your own choice of settings on the other graphics pages."), YELLOW, S)
 			ty = ty + L(28)
@@ -3860,7 +3869,7 @@ FE_Quality = {
 		ty = ty + L(14)
 		local info = getGraphicsInfo()
 		local notes = {
-			tr("fe.a-quality-sets-the-settings-of-the-other", "A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them."),
+			tr("fe.a-quality-sets-the-settings-of-the-other", "A quality sets the settings of the other graphics pages, the view distance and fog too; change a quality setting afterwards and it shows Custom. The picture's sliders, V-sync and the upscaling stay as you set them."),
 			tr("fe.building-shadow-detail-and-texture", "Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK."),
 		}
 		if info.known then
