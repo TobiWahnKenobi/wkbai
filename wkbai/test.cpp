@@ -2762,7 +2762,7 @@ void Test_MinistryIntelligence()
 	const std::string file = PathToUtf8(dir / "wkbai intel test.sav");
 	std::map<uint32_t, std::string> withIntel;
 	float threatAfterLoad = -1.0f, threatStraight = -2.0f;
-	size_t sightingsSaved = 0;
+	size_t sightingsSaved = 0, knownSaved = 0;
 	{
 		Server server;
 		MinistryGame(server, true, 99);
@@ -2785,6 +2785,7 @@ void Test_MinistryIntelligence()
 		server.deleteObject(probe);
 		StepServer(server, 105);
 		check("forgotten when gone from sight", !a->picture.sightings.count(probeId));
+		check("dead in the longer memory too", !a->picture.known.count(probeId));
 		// out in the field: a viewer of A's next to a Pikeman of B's (both standing still), far from
 		// both palaces; the viewer goes home: the Pikeman is remembered where it was seen
 		const Vector3 field = palace->position + Vector3(-120, 0, 120);
@@ -2806,6 +2807,8 @@ void Test_MinistryIntelligence()
 		check("its threat remembered", threatField > 0.0f);
 		check("saved", server.saveGame(file.c_str()));
 		sightingsSaved = a->picture.sightings.size();
+		knownSaved = a->picture.known.size();
+		check("the Pikeman in the longer memory", a->picture.known.count(farId) && a->picture.known[farId].power > 0.0f && !a->picture.known[farId].peasant);
 		StepServer(server, 105);
 		threatStraight = a->picture.threatNear(field.x, field.z, 40.0f);
 		// it leaves unseen; the viewer comes back: forgotten
@@ -2831,6 +2834,7 @@ void Test_MinistryIntelligence()
 		server.loadSaveGame("Save_Games\\wkbai intel test.sav");
 		Government* a = server.ministries.governments.count(1027) ? server.ministries.governments[1027].get() : nullptr;
 		check("picture loaded", a && a->picture.sightings.size() == sightingsSaved);
+		check("longer memory loaded", a && a->picture.known.size() == knownSaved && knownSaved > 0);
 		StepServer(server, 105);
 		ServerGameObject* palace = AIUtil::Palace(server.findObject(1027));
 		const Vector3 field = palace ? palace->position + Vector3(-120, 0, 120) : Vector3();
@@ -2864,6 +2868,112 @@ void Test_MinistryIntelligence()
 		printf("INTEL profile: %s\n", Ministry::Ministries::profileText(2000).c_str());
 	}
 	printf("INTEL all %d\n", (int)all);
+	fflush(stdout);
+}
+
+// The ministry AI's posture (MinistryPosture.cpp), without a game: the estimate of an army on a picture
+// made here, and the posture's steps. Prints "POSTURE <check> <0|1>" and "POSTURE all <0|1>".
+void Test_MinistryPosture()
+{
+	using namespace Ministry;
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("POSTURE %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	auto near_ = [](float a, float b) { return std::abs(a - b) < 0.01f; };
+	{
+		Picture pic;
+		check("nothing seen: no army known", EstimateArmy(pic, 7, 1000.0f, 200.0f).fighters == 0);
+		for (uint32_t i = 1; i <= 10; i++)
+			pic.known[i] = { 7, false, 50.0f, 1000.0f };
+		pic.known[11] = { 7, true, 0.0f, 1000.0f }; // a peasant
+		pic.known[12] = { 8, false, 50.0f, 1000.0f }; // another player's
+		auto building = [&](uint32_t id, const char* type) {
+			Sighting& s = pic.sightings[id];
+			s.id = id; s.player = 7; s.building = true; s.type = type; s.seen = 1000.0f;
+		};
+		building(20, "Barracks Stone");
+		building(21, "Stables");
+		building(22, "Barracks Stone Foundation");
+		building(23, "Farm Wood");
+		ArmyEstimate e = EstimateArmy(pic, 7, 1000.0f, 200.0f);
+		check("ten fighters in sight, theirs only", e.fighters == 10 && near_(e.power, 500.0f) && e.age == 0.0f);
+		check("two training buildings, no foundation", e.trainers == 2);
+		e = EstimateArmy(pic, 7, 1300.0f, 200.0f); // 5 minutes unseen: 2 x 0.5 x 5 more
+		check("grown while unseen", near_(e.power, 750.0f) && near_(e.age, 300.0f));
+		check("not past the population limit", near_(EstimateArmy(pic, 7, 1300.0f, 12.0f).power, 600.0f));
+		check("forgotten after 10 minutes", EstimateArmy(pic, 7, 1601.0f, 200.0f).fighters == 0);
+	}
+	// the posture, a think every 5 s with the same input
+	PostureInput in;
+	in.aggression = 0.5f; // (strikes from 1.55)
+	in.fighters = 15;
+	auto run = [&](PostureState& s, float seconds) {
+		for (const float end = in.now + seconds; in.now < end; ) {
+			in.now += 5.0f;
+			NextPosture(s, in);
+		}
+		return s.posture;
+	};
+	{
+		PostureState s;
+		check("unknown enemy: grow", run(s, 600) == GROW && s.changes == 0);
+		in.known = true; in.ratio = 1.2f; in.age = 10.0f;
+		check("a little stronger: grow", run(s, 600) == GROW);
+		in.ratio = 1.6f;
+		check("not at once", run(s, 15) == GROW);
+		check("stronger for 20 s: strike", run(s, 15) == STRIKE);
+		in.ratio = 0.9f;
+		check("held for 2 minutes", run(s, 90) == STRIKE);
+		check("then no longer stronger: grow", run(s, 60) == GROW);
+		in.ratio = 0.6f;
+		check("weaker: hold", run(s, 5) == HOLD);
+		in.ratio = 1.2f;
+		check("hold for 30 s more", run(s, 25) == HOLD && run(s, 15) == GROW);
+	}
+	{
+		// a threat at home: an army at home holds; one that is out only when the home can't meet it
+		PostureState s;
+		in.ratio = 2.0f; in.danger = true;
+		check("a threat before the strike: hold", run(s, 60) == HOLD);
+		in.danger = false;
+		run(s, 60);
+		check("over: strike", s.posture == STRIKE);
+		in.danger = true;
+		check("a threat during the strike: it goes on", run(s, 300) == STRIKE);
+		in.homeLost = true;
+		check("one the home can't meet: hold", run(s, 5) == HOLD);
+		in.danger = in.homeLost = false;
+	}
+	{
+		PostureState s;
+		in.ratio = 3.5f; in.fighters = 25;
+		run(s, 30);
+		check("three times: first a strike", s.posture == STRIKE);
+		check("then a siege", run(s, 70) == SIEGE);
+		in.ratio = 1.4f;
+		check("a siege is held 5 minutes", run(s, 200) == SIEGE && run(s, 180) != SIEGE);
+		PostureState t;
+		in.ratio = 1.6f; in.broken = true;
+		check("a broken economy: a siege", run(t, 40) == SIEGE);
+		in.broken = false;
+	}
+	{
+		// no look comes back
+		PostureState s;
+		in.ratio = 2.0f; in.age = 400.0f;
+		check("an old look: no strike yet", run(s, 200) == GROW);
+		check("after 5 minutes the force goes and looks itself", run(s, 120) == STRIKE);
+		PostureState t;
+		run(t, 30);
+		in.lookoutsLost += 2;
+		check("or after two lookouts lost", run(t, 5) == STRIKE);
+		in.fighters = 9;
+		PostureState u;
+		check("never with 9 fighters", run(u, 900) == GROW);
+	}
+	printf("POSTURE all %d\n", (int)all);
 	fflush(stdout);
 }
 
@@ -4056,6 +4166,31 @@ void Test_AIvsAI()
 								}
 						}
 						printf("AITEST   mission ends player %u:%s\n", player->id, ends.c_str());
+						// the posture, and its estimate beside the truth (both armies' power now)
+						{
+							const Ministry::Government& gov = *git->second;
+							auto power = [&](CommonGameObject* of) {
+								float sum = 0.0f;
+								auto walk = [&](CommonGameObject* obj, auto& self) -> void {
+									for (const auto& [type, children] : obj->children)
+										for (CommonGameObject* child : children) {
+											auto* o = (ServerGameObject*)child;
+											if (o->deleted || (o->flags & ServerGameObject::fTerminated))
+												continue;
+											if (AIUtil::IsFighter(o))
+												sum += AIUtil::UnitPower(o);
+											self(o, self);
+										}
+								};
+								if (of)
+									walk(of, walk);
+								return sum;
+							};
+							const uint32_t target = (uint32_t)board.get("posture.target");
+							printf("AITEST   posture player %u: %s for %.0f s, %d changes; ours %.0f theirs %.0f ratio %.2f (strike from %.2f), look %.0f s old; truly: ours %.0f theirs %.0f\n", player->id,
+								Ministry::PostureName(gov.posture.posture), server.timeManager.currentTime - gov.posture.since, gov.posture.changes, board.get("posture.ours"), board.get("posture.theirs"),
+								board.get("posture.ratio"), board.get("posture.enter"), board.get("posture.age"), power(player), target ? power(server.findObject(target)) : -1.0f);
+						}
 					}
 				}
 				std::string markerList;
@@ -21522,6 +21657,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
+{Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
 };
 
 void LaunchTest()
@@ -21573,6 +21709,7 @@ void LaunchTest()
 		{ "LodgingFire", Test_LodgingFire },
 		{ "LodgingAlarm", Test_LodgingAlarm },
 		{ "Lifeline", Test_Lifeline },
+		{ "MinistryPosture", Test_MinistryPosture },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
 		{ "GpuProfiler", Test_GpuProfiler },

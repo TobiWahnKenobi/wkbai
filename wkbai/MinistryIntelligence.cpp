@@ -377,6 +377,26 @@ namespace {
 					++it;
 			}
 
+			// the longer memory of their people, for the posture's estimate: those seen now; without those that
+			// died where we saw it (the object gone, or a corpse, within 10 s of the last look at it), those too
+			// long unseen, and those of players no longer enemies
+			for (const auto& [id, s] : pic.sightings)
+				if (s.seen == now && ((s.fighter && s.power > 0.0f) || s.peasant))
+					pic.known[id] = { s.player, s.peasant, s.power, now };
+			for (auto it = pic.known.begin(); it != pic.known.end();) {
+				const Picture::Known& k = it->second;
+				const float age = now - k.seen;
+				bool dead = false;
+				if (age > 0.0f && age <= 10.0f) {
+					const ServerGameObject* u = srv.findObject(it->first);
+					dead = !u || u->deleted || !(k.peasant ? AIUtil::IsPeasant(u) : AIUtil::IsFighter(u));
+				}
+				if (dead || age > (k.peasant ? 1200.0f : 600.0f) || !enemyIds.count(k.player))
+					it = pic.known.erase(it);
+				else
+					++it;
+			}
+
 			// the armies' velocities: the fighters seen now, per player, in groups within 60 m of each
 			// other (by id: deterministic), each with the mean velocity of its group
 			{
@@ -592,6 +612,11 @@ namespace {
 				if (s.unwatched) // (the same)
 					lines.push_back("o " + std::to_string(s.id));
 			}
+			for (const auto& [id, k] : g.picture.known) {
+				char known[96];
+				snprintf(known, sizeof(known), "k %u %u %d %.9g %.9g", id, k.player, (int)k.peasant, k.power, k.seen);
+				lines.push_back(known);
+			}
 			char buf[40];
 			snprintf(buf, sizeof(buf), "last %.9g", lastThink);
 			lines.push_back(buf);
@@ -599,6 +624,16 @@ namespace {
 		void load(Government& g, const std::string& line) override {
 			if (line.rfind("last ", 0) == 0) {
 				lastThink = g.picture.looked = (float)atof(line.c_str() + 5);
+				return;
+			}
+			if (line.rfind("k ", 0) == 0) {
+				uint32_t id = 0;
+				int peasant = 0;
+				Picture::Known k;
+				if (sscanf(line.c_str(), "k %u %u %d %f %f", &id, &k.player, &peasant, &k.power, &k.seen) == 5) {
+					k.peasant = peasant != 0;
+					g.picture.known[id] = k;
+				}
 				return;
 			}
 			if (line.rfind("v ", 0) == 0) {

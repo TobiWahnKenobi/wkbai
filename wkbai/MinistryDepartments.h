@@ -55,6 +55,25 @@ namespace Ministry {
 		std::vector<ServerGameObject*> EnemyBuildingsNear(ServerGameObject* me, const Vector3& centre, float radius);
 		std::vector<ServerGameObject*> EnemyPeasantsNear(ServerGameObject* me, const Vector3& centre, float radius);
 	}
+	// The posture (MinistryPosture.cpp). An enemy's army by what was seen of it: the fighters known, their
+	// power with what it may have grown by, the training buildings known, and how old the last look at any
+	// of its people or buildings is (-1: none)
+	struct ArmyEstimate { int fighters = 0, trainers = 0; float power = 0.0f, age = -1.0f; };
+	ArmyEstimate EstimateArmy(const Picture& pic, uint32_t player, float now, float populationLimit);
+	struct PostureInput {
+		float now = 0.0f, aggression = 0.5f;
+		bool known = false; // an enemy's army has been seen, so there is a ratio
+		float ratio = 0.0f, age = -1.0f; // our power to theirs; the look's age
+		int fighters = 0; // ours
+		bool danger = false; // at home, for an army at home
+		bool homeLost = false; // the same for an army that is out: what is at home or soon there can't meet it
+		bool broken = false; // the enemy's economy
+		int lookoutsLost = 0; // so far
+	};
+	// the next posture; why it changed, or null
+	const char* NextPosture(PostureState& s, const PostureInput& in);
+	// (the Strategist's, every think; WKB_MINTUNE posture=0 off)
+	void ThinkPosture(Government& g);
 	std::unique_ptr<Department> MakeEconomy();
 	std::unique_ptr<Department> MakeLabour();
 	std::unique_ptr<Department> MakeIntelligence();   // MinistryIntelligence.cpp

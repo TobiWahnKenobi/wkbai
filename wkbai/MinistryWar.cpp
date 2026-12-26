@@ -282,6 +282,7 @@ namespace {
 				return;
 			if (!g.personality.read)
 				ReadPersonality(g);
+			ThinkPosture(g);
 			const Personality& c = g.personality;
 			const float now = g.now();
 			Blackboard& b = g.board;
@@ -745,14 +746,23 @@ namespace {
 
 		void give(Government& g, Mission& m, const char* why) { GiveMission(g, m, why); }
 
-		void save(const Government&, std::vector<std::string>& lines) const override {
-			char buf[96];
+		void save(const Government& g, std::vector<std::string>& lines) const override {
+			char buf[160];
+			const PostureState& p = g.posture;
+			snprintf(buf, sizeof(buf), "posture %d %.9g %d %.9g %.9g %.9g %.9g %d", (int)p.posture, p.since, p.changes, p.clear, p.ready, p.weak, p.strong, p.lost);
+			lines.push_back(buf);
 			snprintf(buf, sizeof(buf), "lastAttack %.9g %.17g", lastAttack, lastSucceeded);
 			lines.push_back(buf);
 			snprintf(buf, sizeof(buf), "lastCampaign %.9g %d", lastCampaign, campaignDecoy);
 			lines.push_back(buf);
 		}
-		void load(Government&, const std::string& line) override {
+		void load(Government& g, const std::string& line) override {
+			PostureState p;
+			int posture = 0;
+			if (sscanf(line.c_str(), "posture %d %f %d %f %f %f %f %d", &posture, &p.since, &p.changes, &p.clear, &p.ready, &p.weak, &p.strong, &p.lost) == 8 && posture >= GROW && posture <= SIEGE) {
+				p.posture = (uint8_t)posture;
+				g.posture = p;
+			}
 			sscanf(line.c_str(), "lastAttack %f %lf", &lastAttack, &lastSucceeded);
 			sscanf(line.c_str(), "lastCampaign %f %d", &lastCampaign, &campaignDecoy);
 		}
