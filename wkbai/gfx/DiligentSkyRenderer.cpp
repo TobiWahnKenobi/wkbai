@@ -576,10 +576,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	float fbm = s.g * 0.625 + s.b * 0.25 + s.a * 0.125;
 	float shape = saturate(Remap(s.r, fbm - 1, 1, 0, 1));
 	shape = lerp(shape, 0.45 + 0.55 * shape, max(stratus, deck * 0.35)); // sheets (and a storm's deck): the billows flattened
-	// (from a stratus of 0.25, its full strength from a rain's 0.45: broken cumulus, 0.1, paid its
-	// three samples at every step for a tenth of the effect, 2026-12-25)
-	const float mottled = stratus * smoothstep(0.25, 0.45, stratus);
-	if (detail && !cLight && mottled > 0 && SkyFlags.w >= 1) { // (not on Low)
+	if (detail && !cLight && stratus > 0.05 && SkyFlags.w >= 1) { // (not on Low)
 		// a sheet's underside mottled at three scales (about 180, 65 and 25 units: the lumps
 		// and rolls of a real stratus deck; the billows' shape alone left it a smooth blur);
 		// the view's steps only (the light's would cost three samples more each)
@@ -587,7 +584,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		float m = cloudNoise.SampleLevel(cloudNoiseSampler, sp / 1400 + float2(0.21, 0.47), max(log2(footprint * 256 / 1400), 0)).g * 0.5
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, sp / 520 + float2(0.63, 0.12), max(log2(footprint * 256 / 520), 0)).g * 0.3
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, sp / 200 + float2(0.11, 0.83), max(log2(footprint * 256 / 200), 0)).b * 0.2;
-		shape *= lerp(1, 0.45 + 1.1 * m, mottled); // (thinner and thicker, few holes)
+		shape *= lerp(1, 0.45 + 1.1 * m, stratus); // (thinner and thicker, few holes)
 	}
 	shape = lerp(shape, 0.12 + 0.88 * shape, stormCore * stormCore); // the towers' middles solid
 	// High and up: the billows (below) push the cloud's surface itself in and out, by the detail
