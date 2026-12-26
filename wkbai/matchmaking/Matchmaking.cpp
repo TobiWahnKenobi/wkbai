@@ -25,7 +25,7 @@
 // keeps older builds from playing with it
 // 2: the build check (NETCLIMSG_BUILD_CHALLENGE); 3: with agent control and diplomacy's messages together;
 // 4: lockstep multiplayer (NETCLIMSG_LOCKSTEP, NETSRVMSG_LOCKSTEP)
-const char* MatchmakingGameVersion() { return "wkbai-net-5"; }
+const char* MatchmakingGameVersion() { return "wkbai-net-6"; }
 
 nlohmann::json GameListing::toJson() const
 {
