@@ -11,6 +11,7 @@
 #include "LuaScripts.h"
 #include "MenuOptions.h"
 #include "../gfx/GraphicsPresets.h"
+#include "../gfx/RenderSettings.h"
 #include "KeyBindings.h"
 #include "CampaignProfile.h"
 #include "../Campaign.h"
