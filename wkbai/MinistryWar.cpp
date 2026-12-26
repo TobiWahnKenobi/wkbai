@@ -230,6 +230,115 @@ namespace {
 	}
 }
 
+// how much of a building's structure is left (0-1); -1: no building, or none given
+static float StructureLeft(Server& srv, ServerGameObject* target)
+{
+	if (!target || target->blueprint->bpClass != Tags::GAMEOBJCLASS_BUILDING)
+		return -1.0f;
+	const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
+	return si >= 0 && cap >= 0 && target->getItem(cap) > 0.0f ? target->getItem(si) / target->getItem(cap) : -1.0f;
+}
+static bool IsAttack(const Mission& m)
+{
+	return m.kind == Mission::PALACE || m.kind == Mission::RAZE || m.kind == Mission::RAID || m.kind == Mission::KILL || m.kind == Mission::CAMPAIGN;
+}
+
+float SinceProgress(Mission& m, float now, uint32_t target, float left, float dist, int kills)
+{
+	bool on = m.progressAt < 0.0f || m.progress > m.progressRazed || kills > m.progressKills;
+	if (target != m.progressTarget || m.progressAt < 0.0f) {
+		// (another target: its own strength and way; new targets alone are no progress)
+		m.progressTarget = target;
+		m.bestLeft = left;
+		m.bestDist = dist;
+	}
+	if (left >= 0.0f && left < m.bestLeft - 0.01f) {
+		m.bestLeft = left;
+		on = true;
+	}
+	// (the walk: nearer than ever; within 40 m it is there, and pacing about counts for nothing)
+	if (dist > 40.0f && dist < m.bestDist - 10.0f) {
+		m.bestDist = dist;
+		on = true;
+	}
+	m.progressRazed = m.progress;
+	m.progressKills = kills;
+	if (on)
+		m.progressAt = now;
+	return now - m.progressAt;
+}
+
+bool RecallPart(Government& g, ServerGameObject* me, float need, float threat)
+{
+	Server& srv = g.server;
+	ServerGameObject* palace = AIUtil::Palace(me);
+	if (!palace)
+		return false;
+	struct Help { int rank; float seconds; ServerGameObject* unit; Mission* mission; };
+	std::vector<Help> help;
+	for (Mission& m : g.missions) {
+		if (!IsAttack(m) || m.state != Mission::OUT || m.landed || m.recalled)
+			continue;
+		ServerGameObject* target = m.target ? srv.findObject(m.target) : nullptr;
+		if (target && (target->deleted || (target->flags & ServerGameObject::fTerminated)))
+			target = nullptr;
+		if (const float left = StructureLeft(srv, target); left >= 0.0f && left < 0.5f)
+			continue; // (winning: the same exceptions as the whole recall's, Generals::command)
+		const std::vector<ServerGameObject*> units = g.alive(m);
+		if (m.kind == Mission::CAMPAIGN) {
+			float own = 0.0f;
+			for (ServerGameObject* u : units)
+				own += AIUtil::UnitPower(u);
+			if (threat <= Tune("campaignRecall", 0.5f) * own)
+				continue;
+		}
+		for (ServerGameObject* u : units) {
+			if (!AIUtil::IsFighter(u))
+				continue;
+			const float seconds = (u->position - palace->position).len2xz() / std::max(u->baseSpeed(), 0.75f);
+			if (seconds <= Tune("recallWithin", 90.0f))
+				help.push_back({ m.kind == Mission::RAID || m.kind == Mission::KILL ? 0 : m.kind == Mission::CAMPAIGN ? 2 : 1, seconds, u, &m });
+		}
+	}
+	std::sort(help.begin(), help.end(), [](const Help& a, const Help& b) {
+		return a.rank != b.rank ? a.rank < b.rank : a.seconds != b.seconds ? a.seconds < b.seconds : a.unit->id < b.unit->id; });
+	float power = 0.0f;
+	size_t n = 0;
+	while (n < help.size() && power < need)
+		power += AIUtil::UnitPower(help[n++].unit);
+	if (power < need)
+		return false;
+	for (Mission& m : g.missions) {
+		std::vector<ServerGameObject*> home;
+		for (size_t i = 0; i < n; i++)
+			if (help[i].mission == &m)
+				home.push_back(help[i].unit);
+		if (home.empty())
+			continue;
+		const int left = (int)g.alive(m).size() - (int)home.size();
+		if (left < std::max(3, m.startUnits / 2)) {
+			m.recalled = true; // (the Generals end it, within a second)
+			g.log(WAR, "mission %u (%s) comes home whole: %d would be left", m.id, Mission::KindName(m.kind), left);
+			continue;
+		}
+		for (ServerGameObject* u : home) {
+			m.kills0 -= KillsOf(srv, u->id); // (its kills so far stay the mission's)
+			m.units.erase(std::remove(m.units.begin(), m.units.end(), u->id), m.units.end());
+			me->aiController.ministryUnits.erase(u->id);
+		}
+		m.startUnits = std::max(1, m.startUnits - (int)home.size());
+		m.want = left;
+		m.reinforced = true; // (no new soldiers for it from the home they were called to)
+		AIUtil::SendHome(me, home);
+		g.log(WAR, "mission %u (%s): %zu come home, %d go on", m.id, Mission::KindName(m.kind), home.size(), left);
+	}
+	if (n > 0) {
+		g.board.report("war.partRecalls", g.board.get("war.partRecalls") + 1);
+		g.board.report("war.partRecalled", g.board.get("war.partRecalled") + (double)n);
+	}
+	return true;
+}
+
 void ReadPersonality(Government& g)
 {
 	ServerGameObject* p = g.player();
@@ -475,7 +584,7 @@ namespace {
 				striking |= struck(e->id);
 			striking &= b.get("war.threats") == 0.0;
 			// no new attack while home is in danger (the warning, or the missions called home)
-			if (b.get("war.recall") > 0.0 || b.get("intel.approach") >= 5.0)
+			if (b.get("war.recall") > 0.0 || b.get("war.recallPart") > 0.0 || b.get("intel.approach") >= 5.0)
 				return;
 			// the night (peasant lodging, PeasantLodging.h): when most of the own peasants are going in
 			// or indoors, so are the enemy's (the same rule for every player, nothing seen needed).
@@ -539,7 +648,7 @@ namespace {
 			const int columnEngines = (int)Tune("campaignEngines", 1.0f) + (c.siege > 0.5f ? 1 : 0);
 			b.report("war.campaignEngines", mustering && Tune("requisition", 1.0f) <= 0.0f ? columnEngines : 0);
 			if (!campaign && Tune("campaign", 1.0f) > 0.0f && g.played() > Tune("campaignFrom", 1500.0f) && now - lastCampaign > Tune("campaignCooldown", 600.0f)
-				&& b.get("war.recall") <= 0.0 && b.get("intel.approach") < 5.0) {
+				&& b.get("war.recall") <= 0.0 && b.get("war.recallPart") <= 0.0 && b.get("intel.approach") < 5.0) {
 				const Sighting* best = nullptr;
 				float bestD = 0.0f;
 				for (const auto& [id, s] : g.picture.sightings)
@@ -1024,6 +1133,7 @@ namespace {
 			g.board.report("war.home", (double)home.size());
 			g.board.report("war.guard", guard);
 			// the recall (the Generals'): a threat at home over 1.2 times what is there to meet it
+			bool part = false;
 			{
 				float homePower = 0.0f;
 				for (ServerGameObject* u : home)
@@ -1043,11 +1153,39 @@ namespace {
 				// (and a landing anywhere on the home's island over what is at home: Intelligence's intel.landed)
 				const bool landing = landed >= 3.0f && landedPower > recallFactor * homePower + 50.0f;
 				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > ((MinOff() & 1073741824) ? 1.2f : recallFactor) * homePower + 50.0f) || warned || landing;
-				if (recall && g.board.get("war.recall") == 0.0)
+				const float against = std::max({ threat, warned ? approach : 0.0f, landing ? landedPower : 0.0f });
+				// (in part, the attack plan's step 2a, WKB_MINTUNE recallPart=0 off: only what is missing against
+				// 1.2 times the threat, with the soldiers defending already and the towers at the palace; all of
+				// them when those near enough are too few. Of the razes called back 54 % had 1.5 times the
+				// enemy's whole army)
+				if (recall && Tune("recallPart", 1.0f) > 0.0f) {
+					float there = homePower;
+					for (const Mission& m : g.missions)
+						if (m.kind == Mission::DEFEND)
+							for (uint32_t id : m.units)
+								if (ServerGameObject* u = g.server.findObject(id); u && !u->deleted && !(u->flags & ServerGameObject::fTerminated))
+									there += AIUtil::UnitPower(u);
+					for (const auto& d : ai.warDefences)
+						if (ServerGameObject* army = g.server.findObject(d.army); army && !army->deleted) {
+							std::vector<ServerGameObject*> defenders;
+							AIUtil::CollectUnits(army, defenders);
+							for (ServerGameObject* u : defenders)
+								there += AIUtil::UnitPower(u);
+						}
+					if (myPalace)
+						Walk(me, [&](ServerGameObject* u) {
+							if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && (u->position - myPalace->position).sqlen2xz() < 250.0f * 250.0f)
+								there += AIUtil::UnitPower(u);
+						});
+					const float need = std::max(1.2f * against - there, palaceUnmet ? 0.2f * against : 0.0f);
+					part = RecallPart(g, me, need, against);
+				}
+				g.board.report("war.recallPart", part ? 1.0 : 0.0);
+				if (recall && !part && g.board.get("war.recall") == 0.0)
 					g.log(WAR, "the missions come home: %s", palaceUnmet ? "the palace's attackers outmatch what is at home"
 						: landing && !warned ? "a landing on the home's island" : "a threat at home");
-				g.board.report("war.recall", recall ? 1.0 : 0.0);
-				g.board.report("war.homeThreat", std::max({ threat, warned ? approach : 0.0f, landing ? landedPower : 0.0f }));
+				g.board.report("war.recall", recall && !part ? 1.0 : 0.0);
+				g.board.report("war.homeThreat", against);
 			}
 			g.board.report("war.available", available);
 			g.board.report("war.availablePower", power);
@@ -1070,7 +1208,7 @@ namespace {
 			bool lookWaiting = false;
 			for (Mission& m : g.missions)
 				lookWaiting |= m.kind == Mission::SCOUT && m.goal == 1 && (int)g.alive(m).size() < m.want;
-			if (available <= 0 && !lookWaiting)
+			if ((available <= 0 || part) && !lookWaiting)
 				return;
 			// the soldiers that may go: the guard stays (the first, by id: the oldest)
 			std::vector<ServerGameObject*> free(home.begin() + (available > 0 ? guard : 0), home.end());
@@ -1955,17 +2093,27 @@ namespace {
 					return "outmatched";
 			}
 			// (8 minutes out, 15 while its target is below half its strength: winning, slowly)
-			const bool winning = target && target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && [&] {
-				const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
-				return si >= 0 && cap >= 0 && target->getItem(cap) > 0.0f && target->getItem(si) < 0.5f * target->getItem(cap);
-			}();
+			const float left = StructureLeft(srv, target);
+			const bool winning = left >= 0.0f && left < 0.5f;
 			// (B: a campaign 15 minutes, 20 while winning: 24-29 soldiers left a palace at 70-84 % in 8)
-			if (now - m.stateSince > (m.kind == Mission::CAMPAIGN ? (winning ? 1200.0f : 900.0f) : winning ? 900.0f : 480.0f))
+			// (the attack plan's step 2b, WKB_MINTUNE progressClock=0 off: an attack goes on as long as it gets on,
+			// and ends after 3 minutes, a palace's 5, without any. The razes that ended "too long" had 7.8 times
+			// the enemy's army, the median. Not counted: the siege camp, and a raid's night, the peasants indoors)
+			if (attacking && Tune("progressClock", 1.0f) > 0.0f) {
+				const float still = SinceProgress(m, now, m.target, left, (at - Vector3(m.tx, 0, m.tz)).len2xz(), kills);
+				if (m.campUntil > 0.0f || (m.kind == Mission::RAID && g.board.get("war.night") > 0.0))
+					m.progressAt = now;
+				else if (still > (m.kind == Mission::PALACE || m.kind == Mission::CAMPAIGN ? Tune("palaceStill", 300.0f) : Tune("attackStill", 180.0f)))
+					return "no progress";
+			}
+			else if (now - m.stateSince > (m.kind == Mission::CAMPAIGN ? (winning ? 1200.0f : 900.0f) : winning ? 900.0f : 480.0f))
 				return "too long";
 			// home in danger: the threat there over what guards it, the attacks come back to defend it
 			// (not a decoy, nor one at its last building)
 			// (B: a campaign only for a threat at home over "campaignRecall" (0.5) of its own strength: with
 			// all the army out one enemy scout (power 52) called 27 soldiers home 3 minutes from the Keep)
+			if (m.recalled)
+				return "recalled";
 			if (attacking && g.board.get("war.recall") > 0.0 && !winning && !m.landed) {
 				float own = 0.0f;
 				for (ServerGameObject* u : units)

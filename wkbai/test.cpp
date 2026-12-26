@@ -2980,6 +2980,20 @@ void Test_MinistryPosture()
 		PostureState u;
 		check("never with 9 fighters", run(u, 900) == GROW);
 	}
+	{
+		// an attack's progress clock: a target 300 m away with all its structure
+		Mission m;
+		check("clock: begins at 0", SinceProgress(m, 100.0f, 5, 1.0f, 300.0f, 0) == 0.0f);
+		check("clock: standing still runs", SinceProgress(m, 160.0f, 5, 1.0f, 295.0f, 0) == 60.0f);
+		check("clock: the walk is progress", SinceProgress(m, 170.0f, 5, 1.0f, 280.0f, 0) == 0.0f);
+		check("clock: walking back is none", SinceProgress(m, 200.0f, 5, 1.0f, 299.0f, 0) == 30.0f);
+		check("clock: the target worn down", SinceProgress(m, 210.0f, 5, 0.9f, 30.0f, 0) == 0.0f);
+		check("clock: repaired and worn again is none", SinceProgress(m, 240.0f, 5, 0.95f, 30.0f, 0) == 30.0f && SinceProgress(m, 250.0f, 5, 0.9f, 30.0f, 0) == 40.0f);
+		check("clock: a kill", SinceProgress(m, 260.0f, 5, 0.9f, 30.0f, 1) == 0.0f);
+		check("clock: a new target alone is none", SinceProgress(m, 290.0f, 6, 1.0f, 100.0f, 1) == 30.0f);
+		m.progress = 1;
+		check("clock: a building razed", SinceProgress(m, 300.0f, 7, 1.0f, 100.0f, 1) == 0.0f);
+	}
 	printf("POSTURE all %d\n", (int)all);
 	fflush(stdout);
 }
@@ -3688,6 +3702,37 @@ void Test_MinistryDefence()
 	printf("DEFENCE forty Pikemen at the palace: %d defence missions, %d defenders, free left %.0f, recall %.0f\n", n3, units3, g->board.get("war.home"), g->board.get("war.recall"));
 	check("all go to the palace", n3 >= 1 && g->board.get("war.home") == 0);
 	check("the missions are recalled", g->board.get("war.recall") > 0);
+	// the recall in part: a raze of ten 60 m from the palace, a raid of five 120 m away
+	{
+		std::vector<ServerGameObject*> razers, raid;
+		for (int i = 0; i < 15; i++)
+			(i < 10 ? razers : raid).push_back(server.spawnObject(spear, homeArmy, palace->position + (i < 10 ? Vector3(40.0f, 0, 40.0f + i) : Vector3(80.0f, 0, 80.0f + i)), Vector3(0, 0, 0)));
+		g->missions.clear();
+		auto give = [&](uint8_t kind, const std::vector<ServerGameObject*>& units, uint32_t id) {
+			Mission m;
+			m.id = id;
+			m.kind = kind;
+			m.state = Mission::OUT;
+			m.enemy = enemy->id;
+			m.startUnits = m.want = (int)units.size();
+			for (ServerGameObject* u : units)
+				m.units.push_back(u->id);
+			g->missions.push_back(m);
+		};
+		give(Mission::RAZE, razers, 9001);
+		give(Mission::RAID, raid, 9002);
+		const float one = AIUtil::UnitPower(razers[0]);
+		Mission& raze = g->missions[0], & raiding = g->missions[1];
+		check("in part: too few to help, nothing done", !RecallPart(*g, me, 100.0f * one, 1000.0f) && raze.units.size() == 10 && raiding.units.size() == 5);
+		check("in part: the raiders first", RecallPart(*g, me, 1.5f * one, 1000.0f) && raiding.units.size() == 3 && raze.units.size() == 10);
+		check("in part: they are the home's again, no others for them", raiding.want == 3 && raiding.startUnits == 3 && AIUtil::HomeArmy(me) == raid[0]->getParent());
+		check("in part: a raid left with too few comes home whole, then the raze's nearest", RecallPart(*g, me, 5.5f * one, 1000.0f)
+			&& raiding.recalled && !raze.recalled && raze.units.size() == 7);
+		SinceProgress(raze, 100.0f, 5, 0.75f, 200.0f, 0);
+		const std::string text = server.ministries.saveText();
+		server.ministries.loadText(server, text);
+		check("in part: saved", text.find("MISSION_GO 9002") != std::string::npos && server.ministries.saveText() == text);
+	}
 	g_settings["aiTrace"] = 0;
 	printf("DEFENCE all %d\n", (int)all);
 	fflush(stdout);
@@ -4194,9 +4239,9 @@ void Test_AIvsAI()
 								return sum;
 							};
 							const uint32_t target = (uint32_t)board.get("posture.target");
-							printf("AITEST   posture player %u: %s for %.0f s, %d changes; ours %.0f theirs %.0f ratio %.2f (strike from %.2f), look %.0f s old; truly: ours %.0f theirs %.0f\n", player->id,
+							printf("AITEST   posture player %u: %s for %.0f s, %d changes; ours %.0f theirs %.0f ratio %.2f (strike from %.2f), look %.0f s old; truly: ours %.0f theirs %.0f; recalls in part %.0f, %.0f soldiers\n", player->id,
 								Ministry::PostureName(gov.posture.posture), server.timeManager.currentTime - gov.posture.since, gov.posture.changes, board.get("posture.ours"), board.get("posture.theirs"),
-								board.get("posture.ratio"), board.get("posture.enter"), board.get("posture.age"), power(player), target ? power(server.findObject(target)) : -1.0f);
+								board.get("posture.ratio"), board.get("posture.enter"), board.get("posture.age"), power(player), target ? power(server.findObject(target)) : -1.0f, board.get("war.partRecalls"), board.get("war.partRecalled"));
 						}
 					}
 				}

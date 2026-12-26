@@ -178,6 +178,12 @@ namespace Ministry {
 		int fieldEngines = 0;
 		float campUntil = 0.0f, cx = 0.0f, cz = 0.0f;
 		std::vector<uint32_t> foundations;
+		// The progress clock (MinistryWar.cpp, Progress): when it last came nearer, razed, killed or wore
+		// its target down (-1: not looked yet), and the values then. And: called home as a whole
+		float progressAt = -1.0f, bestLeft = 2.0f, bestDist = -1.0f;
+		uint32_t progressTarget = 0;
+		int progressRazed = 0, progressKills = 0;
+		bool recalled = false;
 	};
 
 	// What another player did to this one and for it (Diplomacy's grudges and gratitude): the value

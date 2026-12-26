@@ -208,7 +208,7 @@ void ThinkPosture(Government& g)
 		in.broken = buildings >= 5 && villages == 0 && peasants <= 10 && in.age >= 0.0f && in.age <= 180.0f;
 	}
 	const double approach = b.get("intel.approach");
-	in.danger = b.get("war.recall") > 0.0 || approach >= 5.0 || b.get("intel.landed") >= 3.0;
+	in.danger = b.get("war.recall") > 0.0 || b.get("war.recallPart") > 0.0 || approach >= 5.0 || b.get("intel.landed") >= 3.0;
 	const float threat = (float)std::max({ b.get("intel.threat.home"), b.get("intel.approachPower"), b.get("intel.landed") >= 3.0 ? b.get("intel.landedPower") : 0.0 });
 	in.homeLost = threat > 0.8f * soon + 50.0f;
 	in.lookoutsLost = (int)(b.get("missions.scout.why.lost") + b.get("missions.watch.why.lost"));

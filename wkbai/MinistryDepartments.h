@@ -74,6 +74,13 @@ namespace Ministry {
 	const char* NextPosture(PostureState& s, const PostureInput& in);
 	// (the Strategist's, every think; WKB_MINTUNE posture=0 off)
 	void ThinkPosture(Government& g);
+	// An attack's progress clock: whether it came nearer (10 m), razed, killed or wore its target down (by
+	// 1 %) since the last look; else how long ago it did (MinistryWar.cpp)
+	float SinceProgress(Mission& m, float now, uint32_t target, float left, float dist, int kills);
+	// The recall in part (MinistryWar.cpp): the soldiers of the attacks out that can be home in
+	// "recallWithin" seconds, raiders first, the nearest first, until their power is `need`; an attack left
+	// with too few comes home whole. False, and nothing done, when all of them together are not enough
+	bool RecallPart(Government& g, ServerGameObject* me, float need, float threat);
 	std::unique_ptr<Department> MakeEconomy();
 	std::unique_ptr<Department> MakeLabour();
 	std::unique_ptr<Department> MakeIntelligence();   // MinistryIntelligence.cpp
