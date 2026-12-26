@@ -104,6 +104,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <enet/enet.h>
+#undef OUT // an empty macro of the Windows headers: Mission::OUT
 
 void Test_GameSet()
 {
