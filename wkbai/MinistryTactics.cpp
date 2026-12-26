@@ -167,7 +167,7 @@ int UseAbilities(Government& g, const std::vector<ServerGameObject*>& units, std
 			}
 			case ENEMY_FIGHTER: {
 				float best = 0.0f;
-				for (ServerGameObject* e : AIUtil::EnemiesNear(me, u->position, rule.reach, false))
+				for (ServerGameObject* e : Seen::EnemiesNear(me, u->position, rule.reach, false))
 					if (AIUtil::UnitPower(e) > best && cmd.canBeExecuted(u, e)) {
 						best = AIUtil::UnitPower(e);
 						target = e;
@@ -175,11 +175,11 @@ int UseAbilities(Government& g, const std::vector<ServerGameObject*>& units, std
 				break;
 			}
 			case ENEMY_BUILDING:
-				for (ServerGameObject* b : AIUtil::EnemyBuildingsNear(me, u->position, rule.reach))
+				for (ServerGameObject* b : Seen::EnemyBuildingsNear(me, u->position, rule.reach))
 					if (cmd.canBeExecuted(u, b)) { target = b; break; }
 				break;
 			case SELF_IN_FIGHT:
-				if (!AIUtil::EnemiesNear(me, u->position, rule.reach, false).empty() && cmd.canBeExecuted(u, nullptr))
+				if (!Seen::EnemiesNear(me, u->position, rule.reach, false).empty() && cmd.canBeExecuted(u, nullptr))
 					target = u;
 				break;
 			case ENEMY_PEASANT: {
@@ -187,7 +187,7 @@ int UseAbilities(Government& g, const std::vector<ServerGameObject*>& units, std
 				search.start(&srv, u->position, rule.reach);
 				std::vector<ServerGameObject*> found;
 				while (ServerGameObject* e = (ServerGameObject*)search.next())
-					if (!e->deleted && AIUtil::IsPeasant(e) && AIUtil::IsEnemy(me, e) && (e->position - u->position).sqlen2xz() <= rule.reach * rule.reach)
+					if (!e->deleted && AIUtil::IsPeasant(e) && AIUtil::IsEnemy(me, e) && Seen::Knows(me, e) && (e->position - u->position).sqlen2xz() <= rule.reach * rule.reach)
 						found.push_back(e);
 				std::sort(found.begin(), found.end(), [](auto* a, auto* b) { return a->id < b->id; });
 				for (ServerGameObject* e : found)
@@ -195,7 +195,7 @@ int UseAbilities(Government& g, const std::vector<ServerGameObject*>& units, std
 				break;
 			}
 			case SELF_AT_BUILDING:
-				if (!AIUtil::EnemyBuildingsNear(me, u->position, rule.reach).empty() && cmd.canBeExecuted(u, nullptr))
+				if (!Seen::EnemyBuildingsNear(me, u->position, rule.reach).empty() && cmd.canBeExecuted(u, nullptr))
 					target = u;
 				break;
 			}

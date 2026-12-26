@@ -45,6 +45,7 @@ The AI of *Warrior Kings: Battles* is mostly game-set script, the "Kingmaker" AI
 | **Ministries** | the same button, for the selected AI position; also with a Lua AI | the General becomes a government of departments under a strategist, on top of the scripts ([below](#the-ministry-ai)) |
 
 - **Aggressive AI** (lobby setting, on by default): the Kingmaker AI builds its barracks and stables first, keeps a minimum of peasants, focuses its attacks on its nearest enemy, and shares farmers between its settlements. Off, the AI plays as the original's scripts alone, which is much more passive.
+- **Free peasants for the AI** (lobby setting, on by default): every AI gets the price of a peasant, 50 food, every 30 seconds for the first 20 minutes. Turn it off for an AI that starts on the same terms as you ([settings](help:ui/frontend/skirmish/settings/aiFreePeasants)).
 - **Weather and night:** wkbai's AIs shelter from the cold, store food for winter, fight fires and may wait for the night to attack ([seasons and weather](seasons-weather.md)).
 - **At sea:** every AI uses ships where the map has water between it and its enemies ([below](#the-ai-at-sea)).
 - **Archers and kiting:** an AI soldier gives up a chase it isn't gaining on, and AI armies leave out enemies their soldiers can't reach, so you can no longer lead them round in circles or pin them against water. An AI's own archers that fire as they fall back still count as free to defend its home.

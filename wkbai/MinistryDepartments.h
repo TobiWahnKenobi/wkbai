@@ -45,6 +45,16 @@ namespace Ministry {
 	// monks, druids, succubi), engines, monsters, saboteurs (spies); none for the rest
 	enum UnitRoleKind { ROLE_NONE, ROLE_LINE, ROLE_SUPPORT, ROLE_ENGINE, ROLE_MONSTER, ROLE_SABOTEUR, ROLE_COUNT };
 	int UnitRole(const GameSet* gs, const GameObjBlueprint* type);
+	// AIUtil's searches of the same names, for a player with ministries only what it knows: the units in
+	// its sight at Intelligence's last look, the buildings it has ever seen that still stand (the user's
+	// rule: the ministry AI knows only what a player sees). WKB_MINTUNE fog=0: all there are, as before
+	// 2026-12-25 (MinistryIntelligence.cpp)
+	namespace Seen {
+		bool Knows(ServerGameObject* me, const ServerGameObject* o);
+		std::vector<ServerGameObject*> EnemiesNear(ServerGameObject* me, const Vector3& centre, float radius, bool towers);
+		std::vector<ServerGameObject*> EnemyBuildingsNear(ServerGameObject* me, const Vector3& centre, float radius);
+		std::vector<ServerGameObject*> EnemyPeasantsNear(ServerGameObject* me, const Vector3& centre, float radius);
+	}
 	std::unique_ptr<Department> MakeEconomy();
 	std::unique_ptr<Department> MakeLabour();
 	std::unique_ptr<Department> MakeIntelligence();   // MinistryIntelligence.cpp

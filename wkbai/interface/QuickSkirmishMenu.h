@@ -101,6 +101,7 @@ private:
 	bool aiTakeOver = true; // Server::aiTakeOver
 	int aiAdvanced = 0; // Server::aiAdvanced
 	bool aiLifeline = true; // Server::aiLifeline
+	bool aiFreePeasants = true; // Server::aiFreePeasants
 	bool aiHomeGuard = true; // Server::aiHomeGuard
 	bool aiWar = true; // Server::aiWar
 	bool aiNaval = true; // Server::aiNaval
