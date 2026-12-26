@@ -2573,7 +2573,7 @@ struct DiligentSkyRenderer::Impl {
 		d[114][0] = 0.0f; d[114][1] = 1.0f; d[114][2] = 0.0f; d[114][3] = 1.0f;
 		const float tail[4][4] = {
 			{ sunA.x, sunA.y, sunA.z, g_renderSettings.skyModel >= 1 ? 1.0f : 0.0f },
-			{ sunB.x, sunB.y, sunB.z, g_renderSettings.hdrLook ? 1.0f : 0.0f },
+			{ sunB.x, sunB.y, sunB.z, g_renderSettings.lookCurve() ? 1.0f : 0.0f },
 			{ s_atmAir.mie, s_atmAir.invH, 0.0f, 0.0f },
 			{ s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0.0f } };
 		memcpy(d[128], tail, sizeof(tail));
@@ -3086,11 +3086,11 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.lookCurve()
 				|| _impl->tintAirGen != s_atmAirGen) {
 				_impl->tintAirGen = s_atmAirGen;
 				_impl->tintSun = sunTrue;
-				_impl->tintLook = g_renderSettings.hdrLook;
+				_impl->tintLook = g_renderSettings.lookCurve();
 				_impl->tintCover = cover;
 				_impl->tintPending = true;
 				_impl->tintNeed = _impl->need();
@@ -3214,14 +3214,14 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
+			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.lookCurve() ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
 			_impl->reflAirGen = s_atmAirGen;
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
-			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0); // (and the HDR look's sky)
+			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.lookCurve() ? 10 : 0); // (and the HDR look's sky)
 			m.reflPending = true;
 			m.reflNeed = m.need();
 		}

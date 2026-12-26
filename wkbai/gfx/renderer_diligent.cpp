@@ -620,11 +620,11 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	static const bool log = g_settings.value<bool>("eyeAdaptationLog", false); // (test runs)
 	auto smooth = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
 	const float day = ev.active ? smooth(0.17f, 0.34f, ev.sun.sunTrue.y) : 1.0f;
-	const bool on = rs.hdrLook && postEffects;
+	const bool on = rs.lookCurve() && postEffects;
 	s.look[0] = on ? 1.0f : 0.0f;
 	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
-	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
+	s.look[1] = rs.hdrLook ? std::clamp(rs.vibrance, 0.0f, 1.0f) * day : 0.0f;
 	s.look[2] = 0.0f; // (the HDR10 output's top, set in ApplyPostProcessing; 0: 1, SDR)
 	// the picture's tuning (RenderSettings::lookTemperature ... filmGrain; with the post effects)
 	{
@@ -657,7 +657,7 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 		// (the highlights' limit: from 1.15 with 3% near white to 0.85 with 20%)
 		const float hotLimit = std::log(1.15f) + (std::log(0.85f) - std::log(1.15f)) * smooth(0.03f, 0.20f, hot);
 		const float want = std::clamp(std::min(std::log(EYE_KEY) - base, hotLimit), std::log(0.85f), std::log(1.15f));
-		target = rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
+		target = rs.hdrLook && rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
 		// (the filmic contrast less where much of the frame is near white: its steeper middle pushed
 		// a bright cloudy sky further into the shoulder)
 		lightTarget = smooth(0.17f, 0.30f, std::exp(base)) * (1.0f - 0.6f * smooth(0.05f, 0.30f, hot));
@@ -675,8 +675,8 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	const float k = 1.0f - std::exp(-dt / 1.5f);
 	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
 	g_lookLight += (lightTarget - g_lookLight) * k;
-	g_lookDay = day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f);
-	s.look[3] = rs.hdrLook ? g_lookDay : 0.0f; // (the composite undoes and redoes the same curve)
+	g_lookDay = rs.hdrLook ? day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f) : 0.0f;
+	s.look[3] = g_lookDay; // (the composite undoes and redoes the same curve)
 }
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)
@@ -1583,7 +1583,7 @@ struct DiligentRenderer : DiligentGfx
 		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
 		UpdateEyeAdaptation(s, post.get(), postEffects);
 		// (the HDR pipeline: the composite applies the curve, also without the effects)
-		if (g_renderSettings.hdrLook && scenePipeline)
+		if (g_renderSettings.lookCurve() && scenePipeline)
 			s.look[0] = 2.0f;
 		// (the HDR10 output: the curve's shoulder up to the peak, not to the paper white)
 		s.look[2] = hdrOutput ? outputWhite() : 0.0f;
@@ -1837,8 +1837,8 @@ struct DiligentRenderer : DiligentGfx
 		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
 		// (3: and linear lighting, RenderSettings::linearLighting: the converted renderers sum
 		// their light in linear light, LinearLight)
-		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? (g_renderSettings.linearLighting ? 3.0f : 2.0f) : 1.0f) : 0.0f;
-		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
+		cc[6] = g_renderSettings.lookCurve() ? (floatScene() ? (g_renderSettings.linearLighting ? 3.0f : 2.0f) : 1.0f) : 0.0f;
+		cc[7] = g_lookDay; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
 		cc[10] = fogCamera.z;

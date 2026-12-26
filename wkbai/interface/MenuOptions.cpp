@@ -187,9 +187,9 @@ namespace {
 			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
 			o.needsRestart = true;
 			list.push_back(o);
-			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline and the HDR look
+			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline
 			list.push_back(withEnabled(toggle("linearLighting", "picture", "Linear lighting", rs.linearLighting),
-				[&rs]() { return rs.hdrPipeline && rs.hdrLook; }));
+				[&rs]() { return rs.hdrPipeline; }));
 		}
 		{
 			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak

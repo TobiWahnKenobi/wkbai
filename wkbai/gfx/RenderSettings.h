@@ -56,7 +56,13 @@ struct RenderSettings {
 	// turn the sum back into display values at their end (stage 3 of the HDR10 concept; the scene
 	// target keeps display values, so the renderers not yet converted and the blending stay as
 	// they were)
+	// (the sun's strength raised to the brightness of the plain sum, LinearSun; the light of the
+	// windows, the fires and the bounce added as display values)
 	bool linearLighting = false;
+	// The look's curve runs with hdrLook, and always with linear lighting, which needs it: there
+	// hdrLook off (Original) only leaves out the look's extras, the vibrance, the filmic contrast and
+	// the eye's adaptation, whatever their own settings say.
+	bool lookCurve() const { return hdrLook || (linearLighting && (hdrPipeline || hdrOutput)); }
 	// The HDR10 output ("hdrOutput", a restart; Direct3D 12, on a screen Windows runs in HDR): the
 	// picture sent as HDR10 (PQ, BT.2020), the scene's highlights above the paper white up to the
 	// peak (stage 2 of the HDR10 concept; the HDR pipeline with it). paperWhite ("paperWhite",

@@ -72,7 +72,7 @@ Off (the default). On: the 3D scene is drawn with the light above white kept, an
 
 ## Linear lighting
 
-With the HDR pipeline and the HDR look on; off at first. Models, the ground, the grass, the water, smoke and waterfalls, the sky and the clouds add up their light in linear light, as real light adds up, and only then turn it into the screen's colours: lit sides and shadows, the sun and the sky's light mix more naturally.
+With the HDR pipeline on; off at first. Models, the ground, the grass, the water, smoke and waterfalls, the sky and the clouds add up their light in linear light, as real light adds up, and only then turn it into the screen's colours: lit sides and shadows, the sun and the sky's light mix more naturally. The light of windows and fires is as strong as without it. The picture's curve then always runs; with the HDR look off, as with Original, only the vibrance, the filmic contrast and the eye adaptation are left out.
 
 ## HDR output (HDR10)
 

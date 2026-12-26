@@ -371,6 +371,15 @@ float3 Unlin(float3 c)
 {
 	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
+// The sun's (at night the moon's) strength for the sum in linear light: s as tuned for the sum of
+// display values, sky the sky's light there in linear light (Lin). Two lights summed in linear light
+// come out darker than their display values added up (the ground at noon 0.67 instead of 0.92), so the
+// sun is raised until a surface at the n.l given (at) is as bright as that sum, at most top. The
+// shade keeps the sky's light as it is. Without linear lighting s itself.
+float3 LinearSun(float3 s, float3 sky, float at, float top)
+{
+	return LinearLight() ? max(Lin(min(s * at + Unlin(sky), top)) - sky, 0) / at : s;
+}
 
 // Ultra's cast light from the lamps, fires and windows (DirectWindowLight) under the night's
 // grade. CastLightOn: a surface's share of it (its colour times the light, the light with a soft
@@ -4039,9 +4048,9 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	// play test of 2026-11-28).
 	const float3 up = float3(0, 1, 0);
 	float sunVis, groundSun;
-	// (linear lighting: the sun's strength in sunVis to linear light, Lin, for the sum)
-	float sunLin = 1;
-	float3 ambient = 0;
+	// (the sun's light on flat ground and the sky's in linear light, Lin; the bounce's as a display
+	// value, added after the sum as in ShadeTerrain)
+	float3 sunL, ambient = 0, bounced = 0;
 	float skyVis = 1;
 	if (SkyOccRegion.w != 0) {
 		skyVis = SkyVisibility(input.World, false);
@@ -4049,22 +4058,25 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 		float lit = ShadowParams.x != 0 ? saturate((stat - ShadowParams.y) / max(1 - ShadowParams.y, 1e-3)) : 1;
 		float blob = BlobLight(input.World);
 		float fill = saturate(normalize(float3(-SunDirection.x, 1.3, -SunDirection.z)).y);
-		float3 skyLight = SkyAmbient(up) * skyVis * (0.25 + 0.85 * fill);
 		float3 bounce = GIRegion.w != 0 ? BounceLight(input.World, up, skyVis)
 			: albedo * 1.4 * saturate(SunDirection.y) * (1 - skyVis) * SkyOccLight.y * ShadowParams.w;
-		// (linear lighting: the sun's and the sky's strengths and the sky's and the bounce's
-		// colours to linear light, Lin, as the ground's in ShadeTerrain; the shadows and the
-		// visibility on that)
-		sunVis = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun * (1 - SkyOccLight.x) * 1.05 * ShadowParams.w;
-		const float sunK = (1 - SkyOccLight.x) * 1.05;
-		sunLin = sunK > 1e-4 ? Lin(sunK).x / sunK : 1;
+		// (linear lighting: the sun's and the sky's strengths and colours to linear light, as the
+		// ground's in ShadeTerrain; the shadows and the visibility on that)
+		const float sunK = (1 - SkyOccLight.x) * 1.05 * ShadowParams.w;
+		const float shown = CloudLight(input.World) * lerp(SkyOccLight.z, 1, lit) * blob * rtSun;
+		sunVis = shown * sunK;
 		groundSun = saturate(SunDirection.y);
-		ambient = (Lin(SkyOccLight.x * SkyAmbient(up)) * (skyVis * (0.25 + 0.85 * fill) * lerp(1, blob, 0.5)) + Lin(bounce)) * AoMask(input.Pos);
+		const float3 skyOpen = Lin(SkyOccLight.x * SkyAmbient(up)) * (0.25 + 0.85 * fill);
+		sunL = LinearSun(sunK, skyOpen, max(groundSun, 0.15), 1e4) * (shown * groundSun);
+		ambient = skyOpen * (skyVis * lerp(1, blob, 0.5)) * AoMask(input.Pos);
+		bounced = bounce * AoMask(input.Pos);
 	}
 	else {
 		// the original's light: no ambient, faces away from the sun keep a third (BumpOn & 2)
 		sunVis = shadow * lerp(ShadowParams.y, 1, rtSun) * AoMask(input.Pos);
 		groundSun = (BumpOn & 2) ? max(SunDirection.y, 1.0 / 3.0) : saturate(SunDirection.y);
+		// (the ground's light there is one display value, not a sum: the blade's the same)
+		sunL = Lin(sunVis * groundSun);
 	}
 	// the blade's shape on the ground's light: its sunny side up to 15% brighter, its other side
 	// as much darker, the root a little shaded by the blades around; light through the blade when
@@ -4081,8 +4093,8 @@ float4 PS_Grass(GRASS_OUTPUT input) : SV_Target
 	float f = 0.04 + 0.96 * pow(1 - vh, 5);
 	float specular = d * gvis * f * nl / 4 * lerp(0.5, 1, wet);
 	const float3 albedoL = Lin(albedo);
-	float3 c = Unlin(albedoL * (sunVis * sunLin * groundSun * sunShape + ambient * ambShape)
-		+ albedoL * Lin(FireLight(input.World, n))) + specular * sunVis;
+	float3 c = Unlin(albedoL * (sunL * sunShape + ambient * ambShape))
+		+ albedo * (bounced * ambShape + FireLight(input.World, n)) + specular * sunVis;
 	c = TerrainFresnel(c, input.World, up, skyVis);
 	// wet: the sky's sheen off the blade itself (its own normal, so the meadow glistens blade by
 	// blade; the sky box alone, without the clouds' march: cheap enough for every blade)
@@ -4362,7 +4374,6 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 		float stat = StaticShadowLight(input.FragPos);
 		float lit = ShadowParams.x != 0 ? saturate((stat - ShadowParams.y) / max(1 - ShadowParams.y, 1e-3)) : 1;
 		float blob = BlobLight(input.FragPos);
-		float3 sky = SkyAmbient(n) * vis * (0.25 + 0.85 * fill);
 		// the bounce: the dynamic GI's (RenderSettings::dynamicGI) light of the ground and the
 		// buildings around, in their colours; else the sun's off the ground's own colour
 		float3 bounce = GIRegion.w != 0 ? BounceLight(input.FragPos, n, vis)
@@ -4372,13 +4383,19 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 		// the sky's and the bounce
 		// (the parallax relief's own shadow on the sun's, the ORM map's occlusion on the sky's and
 		// the bounce: 1 without them)
-		const float sunVis = CloudLight(input.FragPos) * lerp(SkyOccLight.z, 1, lit) * blob * RtSunMask(input.Pos) * TerrainPomShadow * ShadowParams.w;
-		// (linear lighting: each light's colour with the vertex colour, the sun's, the sky's, the
-		// bounce's and the fires', to linear light, Lin, the shadows, the visibility and the
-		// occlusion on that, the sum times the texture's linear colour; back at the end, Unlin)
-		const float3 l3 = Lin((1 - share) * 1.05 * input.Color.rgb) * (sunLight * sunVis)
-			+ (Lin(share * SkyAmbient(n) * input.Color.rgb) * (vis * (0.25 + 0.85 * fill) * lerp(1, blob, 0.5)) + Lin(bounce * input.Color.rgb)) * AoMask(input.Pos) * TerrainOrm.r
-			+ Lin(FireLight(input.FragPos, n) * input.Color.rgb);
+		const float shown = CloudLight(input.FragPos) * lerp(SkyOccLight.z, 1, lit) * blob * RtSunMask(input.Pos) * TerrainPomShadow;
+		const float sunVis = shown * ShadowParams.w;
+		// (linear lighting: the sun's and the sky's colours to linear light, Lin, the shadows, the
+		// visibility and the occlusion on that; the sun as strong as flat open ground needs to be as
+		// bright as with the display values added up, LinearSun. The bounce, the windows' pools in it
+		// and the fires are added to that sum as display values: in linear light a faint glow next to
+		// any other light all but vanished. The sum times the texture's linear colour; back at the
+		// end, Unlin)
+		const float3 skyOpen = Lin(share * SkyAmbient(float3(0, 1, 0))) * (0.25 + 0.85 * fillDir.y);
+		const float3 sunL = LinearSun((1 - share) * 1.05 * ShadowParams.w, skyOpen, max(SunDirection.y, 0.15), 1e4);
+		const float3 sunSky = sunL * (sunLight * shown)
+			+ Lin(share * SkyAmbient(n)) * (vis * (0.25 + 0.85 * fill) * lerp(1, blob, 0.5) * AoMask(input.Pos) * TerrainOrm.r);
+		const float3 l3 = Lin((Unlin(sunSky) + bounce * (AoMask(input.Pos) * TerrainOrm.r) + FireLight(input.FragPos, n)) * input.Color.rgb);
 		float4 lc = float4(l3 * Lin(tex.rgb), input.Color.a * tex.a);
 		// an ORM map: the models' PBR terms in place of the plain Fresnel (the light already holds
 		// the occlusion; the sun's highlight under the same shadows as its light)
@@ -4387,7 +4404,7 @@ float4 ShadeTerrain(VS_OUTPUT input, float4 tex, float3 nrm, float3 tangent, flo
 			lc.rgb = TerrainPbrLight(l3, Lin(tex.rgb), input.FragPos, normalize(wn), (1 - share) * sunVis, vis * AoMask(input.Pos));
 		// Ultra's lamps and windows (DirectWindowLight): direct light, past the occlusion
 		if (GIRegion.w != 0)
-			lc.rgb = Unlin(Lin(lc.rgb) + Lin(CastLightOn(input.Color.rgb * tex.rgb * (1 - TerrainOrm.b * TerrainPbr), DirectWindowLight(input.FragPos, n))));
+			lc.rgb += CastLightOn(input.Color.rgb * tex.rgb * (1 - TerrainOrm.b * TerrainPbr), DirectWindowLight(input.FragPos, n));
 		if (TerrainPbr == 0)
 			lc.rgb = TerrainFresnel(lc.rgb, input.FragPos, normalize(wn), vis);
 		lc.rgb += SnowGlint(input.FragPos, n) * GlintTint() * CloudLight(input.FragPos) * RtSunMask(input.Pos) * lerp(SkyOccLight.z, 1, lit) * FarShadow;

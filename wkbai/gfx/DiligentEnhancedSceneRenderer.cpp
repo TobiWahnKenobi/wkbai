@@ -312,6 +312,15 @@ float3 Unlin(float3 c)
 {
 	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
 }
+// The sun's (at night the moon's) strength for the sum in linear light: s as tuned for the sum of
+// display values, sky the sky's light there in linear light (Lin). Two lights summed in linear light
+// come out darker than their display values added up (the ground at noon 0.67 instead of 0.92), so the
+// sun is raised until a surface at the n.l given (at) is as bright as that sum, at most top. The
+// shade keeps the sky's light as it is. Without linear lighting s itself.
+float3 LinearSun(float3 s, float3 sky, float at, float top)
+{
+	return LinearLight() ? max(Lin(min(s * at + Unlin(sky), top)) - sky, 0) / at : s;
+}
 
 cbuffer SunBuffer
 {
@@ -887,17 +896,18 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// ambient (the vertex-lit paths, sun and ambient in one colour: the shadow keeps 55%)
 	const float rtSun = RtSunMask(input.Pos) * TerrainHorizonShadow(input.WorldPos), occ = AoMask(input.Pos);
 	if (dot(input.Norm, input.Norm) == 0)
-		return Unlin(Lin(input.Color.rgb * albedo) * lerp(0.55, 1, rtSun) * occ);
+		return Unlin(Lin(input.Color.rgb * albedo * lerp(0.55, 1, rtSun)) * occ);
 	if (MeshLighting.z == 0) {
-		// (linear lighting: the vertex light, the fires' and the albedo to linear light, Lin, the
-		// shadow and the occlusion on that, the sum back at the end)
+		// (linear lighting: the vertex light, with the shadow's 55 % as tuned, and the albedo to linear
+		// light, Lin, the occlusion on that, back at the end; the fires' light added as a display
+		// value, extra: summed in linear light a faint glow all but vanished)
 		// (the wet sheen and the light through leaves and skin as tuned, added as display values
 		// after the sum, extra: on the original's dark leaves a sheen summed in linear light
 		// outweighed their colour, the crowns grey)
 		const float3 albedoV = albedo;
 		albedo = Lin(albedo);
-		float3 lit = (Lin(input.Color.rgb) * lerp(0.55, 1, rtSun) * occ + Lin(FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb)) * albedo;
-		float3 extra = float3(0, 0, 0);
+		float3 lit = Lin(input.Color.rgb * lerp(0.55, 1, rtSun)) * occ * albedo;
+		float3 extra = FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb * albedoV;
 		// the wet look on the vertex-lit models (Model highlights off): the film of water's sky
 		// sheen, by the Fresnel with a floor, less on faces turned down out of the rain (without
 		// it a house stayed matte in heavy rain, the user's play test 13 of 17.9, 2026-12-05:
@@ -1013,6 +1023,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (linear lighting: the ambient's colour and strength, the reflected sky and ground to linear
 	// light, Lin; the visibility, occlusion and shadow factors on that)
 	ambientTint = Lin(ambientTint * MeshLighting.x);
+	float3 skyOpen = ambientTint; // (under the open sky: for the sun's strength, LinearSun)
 	const bool gi = SkyOccRegion.w != 0;
 	float vis = 1, sunShade = 1, allShade = input.Tint.a;
 	float3 bounce = float3(0, 0, 0);
@@ -1026,6 +1037,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			bounce = BounceLight(input.WorldPos, n, vis);
 		else
 			bounce = SunColour.rgb * (saturate(l.y) * SkyOccLight.y * 0.35 * saturate(0.5 - 0.5 * n.y)) * float3(0.9, 0.85, 0.7);
+		skyOpen *= 1.15;
 		ambientTint *= 1.15 * vis;
 	}
 	sunShade *= PomShadow * rtSun;
@@ -1037,9 +1049,14 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (skin: the sun's light wrapped round it, SkinWrap)
 	const float2 skin = SkinShare();
 	const float3 nlDiffuse = skin.x > 0 ? SkinWrap(dot(n, l), skin.x) : nl.xxx;
-	// (linear lighting: the sum not clamped at 1, the light over white kept for the HDR pipeline)
-	const float3 sunL = Lin(MeshLighting.y * SunColour.rgb);
-	float3 diffuse = min((orm.r * ambientTint + Lin(bounce) * orm.r) * occ * lerp(0.55, 1, rtSun) + sunL * nlDiffuse * sunShade, LinearLight() ? 1e4 : 1);
+	// (linear lighting: the sum not clamped at 1, the light over white kept for the HDR pipeline; the
+	// sun as strong as a sunlit roof (n.l 0.7) needs to be as bright as with the display values added
+	// up and clamped, LinearSun; the shadow's 55 % as tuned, Lin; the bounce, the windows' pools in
+	// it, added to the sum as a display value, as on the ground)
+	const float3 sunL = LinearSun(MeshLighting.y * SunColour.rgb, skyOpen, 0.7, 1);
+	const float shadeLeft = lerp(0.55, 1, rtSun);
+	const float3 sunSky = ambientTint * (orm.r * occ * Lin(shadeLeft).x) + sunL * nlDiffuse * sunShade;
+	float3 diffuse = min(Lin(Unlin(sunSky) + bounce * (orm.r * occ * shadeLeft)), LinearLight() ? 1e4 : 1);
 	const float3 albedoD = albedo;
 	albedo = Lin(albedo);
 	float d = a2 / (3.14159265 * pow(nh * nh * (a2 - 1) + 1, 2));
@@ -1099,11 +1116,11 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (linear lighting: the reflection worked out in linear light, its share fv on its display
 	// value, as tuned; added after the diffuse sum, below)
 	float3 sky = Unlin(skyReflected) * fv;
-	float3 fire = Lin(FireLight(input.WorldPos, n)) * orm.r;
+	float3 fire = FireLight(input.WorldPos, n) * orm.r;
 	// Ultra's lamps and windows: direct light, without the occlusion (DirectWindowLight)
 	float3 cast = float3(0, 0, 0);
 	if (gi && GIRegion.w != 0)
-		cast = Lin(CastLightOn(albedoD * (1 - metal), DirectWindowLight(input.WorldPos, n)));
+		cast = CastLightOn(albedoD * (1 - metal), DirectWindowLight(input.WorldPos, n));
 	// WKBAI_MODEL_DEBUG (Season.z): 1 the ORM map, 2 metalness, 3 the sky's reflection x4,
 	// 4 the reflected sky's colour, 5 the sun's highlight, 6 the albedo, 7 f0, 8 NaN finder (sharp,
 	// hemi, specular), 9 sky visibility / occlusion / sun shadow, 10 roughness, metal, NaN,
@@ -1137,12 +1154,12 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	tree += LeafThrough(input, nFace, v, albedoD, lerp(0.25, 1, rtSun) * occ * PomShadow * (gi ? input.Tint.a : 1));
 	tree += SkinThrough(n, v, albedoD, lerp(0.5, 1, rtSun) * PomShadow * (gi ? input.Tint.a : 1), skin.y);
 	// (the light a surface reflects it does not also scatter: the diffuse less the Fresnel)
-	// (linear lighting: the diffuse sum, the fires' and the lamps' in linear light, back to display
-	// values; the sun's highlight, the reflection and the light through leaves and skin added to
-	// that as tuned: summed in linear light, a 4 % sheen outweighed the original's dark leaves, the
-	// crowns went grey)
-	return Unlin((diffuse * albedo * (1 - metal) * (1 - fv) * allShade + fire * albedo * (1 - metal) + cast) * Lin(input.Tint.rgb))
-		+ (specular + sky + tree) * allShade * input.Tint.rgb;
+	// (linear lighting: the diffuse sum in linear light, back to display values; the fires' and the
+	// lamps' light, the sun's highlight, the reflection and the light through leaves and skin added
+	// to that as tuned: summed in linear light, a 4 % sheen outweighed the original's dark leaves,
+	// the crowns went grey, and a window's glow all but vanished)
+	return Unlin(diffuse * albedo * (1 - metal) * (1 - fv) * allShade * Lin(input.Tint.rgb))
+		+ (fire * albedoD * (1 - metal) + cast + (specular + sky + tree) * allShade) * input.Tint.rgb;
 }
 
 // wkbai's weather on a model: snow lying where the surface faces up (roofs, ledges, the tops of
