@@ -5,6 +5,7 @@
 #include "../help/Help.h"
 #include "../AgentUi.h"
 #include "../client.h"
+#include "../Environment.h"
 #include "FrontEnd.h"
 #include "../MapFolder.h"
 #include "../terrain.h"
@@ -659,6 +660,9 @@ struct FrontEnd::Impl {
 			requests.push_back({ action, arg ? *arg : std::string() });
 		});
 		lua.set_function("getPlace", [this]() { return place == Place::IN_GAME ? "game" : "menu"; });
+		// a game with day and night or seasons runs: its air makes the haze (EnvironmentView::Air).
+		// (Not by g_environment alone: it keeps the last game's state in the main menu.)
+		lua.set_function("gameHasAir", [this]() { return place == Place::IN_GAME && g_environment.air.on; });
 		// the game text windows showing (oldest first): { id, text, page, pages, x, y, width,
 		// atBottom, modal, buttons = { { text, x, y, width, height, enabled }, ... } }
 		lua.set_function("getGameWindows", [this]() {

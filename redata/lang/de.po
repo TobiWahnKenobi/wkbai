@@ -406,6 +406,18 @@ msgstr "Beginn"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.fog-start-not-with-haze"
+msgid "Has no effect in games with day and night or seasons: there the weather haze sets it"
+msgstr "Wirkt nicht in Spielen mit Tag und Nacht oder Jahreszeiten: Dort bestimmt ihn der Wetterdunst"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.fog-start-set-by-haze"
+msgid "In this game the weather haze sets it"
+msgstr "In diesem Spiel bestimmt ihn der Wetterdunst"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.free-peasants"
 msgid "Free peasants for the AI"
 msgstr "Gratis-Bauern für die KI"
@@ -942,6 +954,12 @@ msgstr "Name des Generals eingeben"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.ultra-shows-more-now"
+msgid "New in this version: Ultra shows more than before and needs a faster graphics card. If it runs too slowly, Very high is the lighter choice."
+msgstr "Neu in dieser Version: Ultra zeigt mehr als bisher und braucht eine schnellere Grafikkarte. Läuft es zu langsam, ist Sehr hoch die leichtere Wahl."
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.up"
 msgid "Up"
 msgstr "Hoch"
@@ -1017,12 +1035,6 @@ msgstr "Wind & Gezeiten"
 msgctxt "fe.with-your-own-hdr-look-and-ground-sheen"
 msgid "With your own HDR look and ground sheen. Choose the quality again to set those too."
 msgstr "Mit eigenem HDR-Look und Bodenglanz. Die Stufe erneut wählen, um auch diese einzustellen."
-
-#: redata/FrontEndUI.lua
-#, machine
-msgctxt "fe.ultra-shows-more-now"
-msgid "New in this version: Ultra shows more than before and needs a faster graphics card. If it runs too slowly, Very high is the lighter choice."
-msgstr "Neu in dieser Version: Ultra zeigt mehr als bisher und braucht eine schnellere Grafikkarte. Läuft es zu langsam, ist Sehr hoch die leichtere Wahl."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1176,12 +1188,6 @@ msgstr "6 bis 10 GB Grafikspeicher: Hoch"
 
 #: wkbai/gfx/GraphicsPresets.cpp
 #, machine
-msgctxt "gpu.rtx-5090"
-msgid "GeForce RTX 5090 (not the laptop one): Ultra"
-msgstr "GeForce RTX 5090 (nicht die für Laptops): Ultra"
-
-#: wkbai/gfx/GraphicsPresets.cpp
-#, machine
 msgctxt "gpu.integrated"
 msgid "integrated graphics: Low"
 msgstr "integrierte Grafik: Niedrig"
@@ -1197,6 +1203,12 @@ msgstr "Art und Speicher der Grafikkarte unbekannt: Mittel"
 msgctxt "gpu.no-ray-tracing"
 msgid "no ray tracing (a card of an earlier generation): at most High"
 msgstr "kein Raytracing (Karte einer früheren Generation): höchstens Hoch"
+
+#: wkbai/gfx/GraphicsPresets.cpp
+#, machine
+msgctxt "gpu.rtx-5090"
+msgid "GeForce RTX 5090 (not the laptop one): Ultra"
+msgstr "GeForce RTX 5090 (nicht die für Laptops): Ultra"
 
 #: wkbai/gfx/GraphicsPresets.cpp
 #, machine

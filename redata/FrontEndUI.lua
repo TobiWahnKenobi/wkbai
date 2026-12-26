@@ -3982,6 +3982,17 @@ Screens.options = {
 			local o = options[optionsState.scroll + r]
 			if not o then break end
 			local enabled = isOptionEnabled(o.id)
+			-- (Fog start does nothing where the weather haze makes the fog: in a game with day and
+			-- night or seasons. The main menu doesn't know the next game, so there it only says so)
+			local note
+			if o.id == "fogStart" and enabled and getOption("airFog") ~= 0 then
+				if gameHasAir() then
+					enabled = false
+					note = tr("fe.fog-start-set-by-haze", "In this game the weather haze sets it")
+				elseif getPlace() == "menu" then
+					note = tr("fe.fog-start-not-with-haze", "Has no effect in games with day and night or seasons: there the weather haze sets it")
+				end
+			end
 			local ry = py + L(20) + (r - 1) * rowH
 			-- the help: the whole row, and every control in it, is this setting's
 			FE_Help.context = "option/" .. o.id
@@ -4053,6 +4064,11 @@ Screens.options = {
 					local colour = 0xFF000000 + channel("fogColourB") * 0x10000 + channel("fogColourG") * 0x100 + channel("fogColourR")
 					drawRect(cx + L(300), ry + L(8), L(60), L(36), PANEL_BORDER)
 					drawRect(cx + L(302), ry + L(10), L(56), L(32), colour)
+				end
+			end
+			if note then
+				for k, line in ipairs(wrapText(FONT_LIST, note, px + pw - L(40) - (cx + L(300)))) do
+					drawText(FONT_LIST, cx + L(300), ry + L(4) + (k - 1) * L(18), line, GREY, S)
 				end
 			end
 			if o.needsRestart then
