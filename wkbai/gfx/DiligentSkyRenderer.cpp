@@ -459,9 +459,6 @@ float2 CloudWarp(float2 xz, float h, float lod)
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
 static bool cLight = false; // (a light's step asks)
-// (and one some way off towards the sun: a storm's towers by the cheap StormCells, three samples
-// instead of six; the first two, whose shadows draw the billows, by the full ones)
-static bool cFarLight = false;
 // (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
 // front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
 float CloudDensity(float3 p, float lod, float footprint, bool detail)
@@ -512,12 +509,11 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 			float head = CloudStorm.y > 0.5 ? exp(-pow((hn - 0.86) / 0.1, 2)) * (1 - st.z) : 0;
 			float widen = head * 0.05 + st.w * 0.05;
 			float hc = saturate(hn);
-			const bool full = detailLevel >= 2 && !cFarLight;
-			float2 cb = full ? StormCellsHigh(float3(xz.x, p.y, xz.y), hc, lod, widen) : StormCells(xz, hc, lod, widen);
-			float anvil = (full ? cb.y : cb.y * smoothstep(0.8, 0.9, hc)) * st.z;
+			float2 cb = detailLevel >= 2 ? StormCellsHigh(float3(xz.x, p.y, xz.y), hc, lod, widen) : StormCells(xz, hc, lod, widen);
+			float anvil = (detailLevel >= 2 ? cb.y : cb.y * smoothstep(0.8, 0.9, hc)) * st.z;
 			// a rounded top (the cores highest), not the layer's flat cut
 			float domeTop = lerp(0.8, 1.0, cb.x);
-			float tower = full ? cb.x : cb.x * smoothstep(domeTop, domeTop - 0.1, hn);
+			float tower = detailLevel >= 2 ? cb.x : cb.x * smoothstep(domeTop, domeTop - 0.1, hn);
 			anvil *= smoothstep(1.03, 0.97, hn);
 			towers = max(tower, anvil) * stand;
 			cover = max(cover, towers);
@@ -1029,11 +1025,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 				lp += (CONE[min(j, 6)] * coneFlip) * (mid * 0.35);
 			if (lp.y > highest || lp.y < lowest)
 				break; // (the steps go one way: the rest are outside too)
-			cFarLight = j >= 2;
 			od += CloudDensity(lp, lod + (farStep ? 1.5 : 0.5), footprint + (farStep ? lightStep * LIGHT_STEPS * 0.4 : to * 0.15), dl >= 3 && j < 2)
 				* (farStep ? lightStep * LIGHT_STEPS * 0.75 : to - from);
 		}
-		cLight = cFarLight = false;
+		cLight = false;
 		prevOd = od;
 		prevOcc = skyOcc;
 		}
