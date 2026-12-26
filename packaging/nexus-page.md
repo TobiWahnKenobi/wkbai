@@ -147,6 +147,11 @@ program, which is never shipped.
 
 ## Changelog (Nexus "Changelogs" field)
 
+**0.9.3 (prerelease)** - not released yet; the list of changes is still to be written.
+- Everyone in an online game needs the same version: please update together. 0.9.3 does not play
+  with 0.9.2.
+- Recordings of games with AI players from 0.9.2 or earlier may play differently.
+
 **0.9.2 (prerelease)** - fixes for online games, and for a crash.
 - Players whose "Improved mixed formations" option differed could go out of sync in the same game.
   Now the host's choice counts for everyone, and a saved game keeps the choice it was played with.
