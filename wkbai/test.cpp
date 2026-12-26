@@ -2903,7 +2903,14 @@ void Test_MinistryPosture()
 		e = EstimateArmy(pic, 7, 1300.0f, 200.0f); // 5 minutes unseen: 2 x 0.5 x 5 more
 		check("grown while unseen", near_(e.power, 750.0f) && near_(e.age, 300.0f));
 		check("not past the population limit", near_(EstimateArmy(pic, 7, 1300.0f, 12.0f).power, 600.0f));
-		check("forgotten after 10 minutes", EstimateArmy(pic, 7, 1601.0f, 200.0f).fighters == 0);
+		check("forgotten after 10 minutes", EstimateArmy(pic, 7, 1601.0f, 200.0f).fighters == 0 && EstimateArmy(pic, 7, 1601.0f, 200.0f).power == 0.0f);
+		building(24, "Palace");
+		pic.sightings[24].palace = true;
+		pic.sightings[24].seen = 1700.0f;
+		check("the palace seen and no soldier: next to no army", near_(EstimateArmy(pic, 7, 1700.0f, 200.0f).power, 50.0f));
+		e = EstimateArmy(pic, 7, 1940.0f, 200.0f); // 4 minutes since: 2 x 0.5 x 4 more
+		check("which may have grown since that look", near_(e.power, 250.0f) && near_(e.age, 240.0f));
+		check("and is unknown again after 10 minutes", EstimateArmy(pic, 7, 2301.0f, 200.0f).power == 0.0f);
 	}
 	// the posture, a think every 5 s with the same input
 	PostureInput in;

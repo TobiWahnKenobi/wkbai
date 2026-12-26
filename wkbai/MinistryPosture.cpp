@@ -25,7 +25,7 @@ const char* PostureName(int p)
 ArmyEstimate EstimateArmy(const Picture& pic, uint32_t player, float now, float populationLimit)
 {
 	ArmyEstimate e;
-	float last = -1.0f;
+	float last = -1.0f, palace = -1.0f;
 	for (const auto& [id, k] : pic.known) {
 		if (k.player != player || k.peasant || now - k.seen > Tune("armyMemory", 600.0f))
 			continue;
@@ -37,12 +37,24 @@ ArmyEstimate EstimateArmy(const Picture& pic, uint32_t player, float now, float 
 		if (s.player != player)
 			continue;
 		e.age = e.age < 0.0f ? now - s.seen : std::min(e.age, now - s.seen);
+		if (s.palace)
+			palace = std::max(palace, s.seen);
 		if (s.building && s.type.find("Foundation") == std::string::npos
 			&& (s.type.find("Barracks") != std::string::npos || s.type.find("Stables") != std::string::npos))
 			e.trainers++;
 	}
-	if (e.fighters == 0)
+	if (e.fighters == 0) {
+		// (their palace seen in the last 10 minutes and no soldier: an army of next to none, not an unknown
+		// one. In 72 games the enemy truly had no soldiers in 75 % of the minutes without a known army, and
+		// in 297 minutes our army could have gone; one Militia's power, about 50, and as many again for each
+		// it may have trained since that look. WKB_MINTUNE noArmy=0 off)
+		const float soldier = Tune("noArmy", 50.0f);
+		if (palace >= 0.0f && now - palace <= Tune("armyMemory", 600.0f) && soldier > 0.0f) {
+			e.age = now - palace;
+			e.power = soldier * (1.0f + std::min(Tune("armyGrowth", 0.5f) * (float)e.trainers * e.age / 60.0f, std::max(0.0f, populationLimit)));
+		}
 		return e;
+	}
 	// (at most 10 minutes of growth, and not past the population limit: an enemy never seen again
 	// doesn't hold us down for ever)
 	const float minutes = std::min(now - last, 600.0f) / 60.0f;
@@ -162,10 +174,13 @@ void ThinkPosture(Government& g)
 	for (const auto& [id, k] : pic.known)
 		if (!k.peasant && !enemies.count(k.player))
 			enemies[k.player] = EstimateArmy(pic, k.player, in.now, limit);
+	for (const auto& [id, s] : pic.sightings)
+		if (s.palace && !enemies.count(s.player))
+			enemies[s.player] = EstimateArmy(pic, s.player, in.now, limit);
 	uint32_t target = 0;
 	float all = 0.0f;
 	for (const auto& [id, e] : enemies) {
-		if (e.fighters == 0)
+		if (e.power <= 0.0f)
 			continue;
 		all += e.power;
 		if (!target || e.power < enemies[target].power)
