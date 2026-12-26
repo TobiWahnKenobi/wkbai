@@ -93,7 +93,7 @@ wkbai's own, on at first: the AI Generals keep fewer peasants and attack wheneve
 
 ## Free peasants for the AI
 
-wkbai's own, on at first (Standard mode, with Aggressive AI on): every AI General gets 50 food, the price of a peasant, every 30 seconds for the first 20 minutes. Each gets the same, 2,000 food in all; human players get none. Off, the AI Generals start on the same terms as you. Either way, an AI left with fewer than 4 peasants and too little food to train one gets the food for the next.
+wkbai's own, on at first (Standard mode, with Aggressive AI on): every AI General gets 50 food, the price of a peasant, every 30 seconds for the first 20 minutes. Each gets the same, 2,000 food in all; human players get none. Off, the AI Generals start on the same terms as you. Either way, an AI left with fewer than 4 peasants and too little food to train one gets the food for the next. A game saved before wkbai had this setting goes on without the free peasants.
 
 ## Record game
 
