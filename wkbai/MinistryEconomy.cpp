@@ -1200,9 +1200,9 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 		g.board.report("labour.noWalls", noWalls ? 1.0 : 0.0);
 	}
 	// Farms before the Stables ("openingFarms" of them, WKB_MINTUNE openingFarms=0 off). The scripts draw
-	// one of a dozen building programmes. The Fire Archers', Huntress' and Succubus rushes hold no
-	// Stables; in the others the aggressive AI's order (fighter buildings first) put the Stables before
-	// the first farm, and the first wood went there. Heavy Forest, 96 games of 60 minutes:
+	// one of a dozen building programmes. With the Fire Archers', Huntress' and Succubus rushes 6 to 10
+	// farms stood at minute 5; in the others the aggressive AI's order (fighter buildings first) put
+	// the Stables before the farms, and the first wood went there. Heavy Forest, 96 games of 60 minutes:
 	// with a programme without farms at minute 5 the ministries won 5 of 42, with farms 20 of 54;
 	// against an enemy with farms 0 of 18 (Lakes 1 of 18).
 	ai.ministryEarlyFarms = std::max(0, (int)Tune("openingFarms", 10.0f));
