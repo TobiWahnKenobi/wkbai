@@ -3459,7 +3459,7 @@ void Test_MinistryEconomy()
 		}
 	}
 	g_settings["aiTrace"] = 1027;
-	bool withinCap = true, goldSent = false, goldInTheWay = false;
+	bool withinCap = true, farmsFirst = true, goldSent = false, goldInTheWay = false;
 	{
 		Server server;
 		MinistryGame(server, true, 7);
@@ -3488,6 +3488,7 @@ void Test_MinistryEconomy()
 					m, id, c.peasants, cap, c.soldiers, c.gold, g->board.get("economy.gold.income"), g->board.get("labour.goldMiners"), c.food, c.wood,
 					g->board.get("research.ordered"), g->board.get("builders.repaired"), g->board.get("missions.given"));
 				withinCap &= c.peasants <= cap + 3; // (those in training when the cap was reached)
+				farmsFirst &= server.findObject(id)->aiController.ministryEarlyFarms == 10 && g->board.get("labour.earlyFarms") == 10.0;
 				goldSent |= g->board.get("labour.goldSent") > 0;
 				// (every miner sent while gold was in the way at that moment: a 5-minute sample of
 				// the need missed one the wood above 600 asked for and spent before the sample)
@@ -3499,6 +3500,7 @@ void Test_MinistryEconomy()
 	}
 	g_settings["aiTrace"] = 0;
 	check("peasants within the cap", withinCap);
+	check("ten farms before the Stables", farmsFirst);
 	// (since 2026-11-14 only when a fighter that can be trained costs more gold than there is)
 	printf("ECON gold in the way %d, miners sent %d\n", (int)goldInTheWay, (int)goldSent);
 	check("gold miners only when gold is in the way", !goldSent || goldInTheWay);

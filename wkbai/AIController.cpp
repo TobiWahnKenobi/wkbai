@@ -1348,9 +1348,15 @@ void AIController::update()
 		std::vector<std::pair<size_t, size_t>> passes; // requirement, at most this many (SIZE_MAX: all)
 		if (aggressive) {
 			std::stable_partition(buildOrder.begin(), buildOrder.end(), [&](size_t ri) { return TrainsFighters(gscomm->buildingRequirements[ri].bpBuilding); });
+			// (the ministries' farms, "openingFarms": after the first Barracks, before the rest)
+			const int ministryFarms = obj->getPlayer()->aiController.ministryEarlyFarms;
+			if (ministryFarms > 0)
+				for (size_t ri : buildOrder)
+					if (gscomm->buildingRequirements[ri].bpBuilding->name.rfind("Barracks", 0) == 0)
+						passes.emplace_back(ri, 1);
 			for (size_t ri : buildOrder)
 				if (ProducesFood(gscomm->buildingRequirements[ri].bpBuilding))
-					passes.emplace_back(ri, (size_t)Server::instance->aiEarlyFarms);
+					passes.emplace_back(ri, (size_t)std::max(ministryFarms, Server::instance->aiEarlyFarms));
 		}
 		for (size_t ri : buildOrder)
 			passes.emplace_back(ri, SIZE_MAX);
