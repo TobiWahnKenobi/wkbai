@@ -1245,7 +1245,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the haze and the far clouds as they were; the whole to linear light again for the sky,
 	// PS_Clouds)
 	light = UnlinPremul(float4(light, T)).rgb;
-	float3 rimLight = 0; // (the rims' without the linear lighting: added after the shoulder)
 	// (the afterglow: thin clouds let the sky's blue through, which made their orange salmon: they
 	// close sooner, and shine further through the haze, below)
 	if (glow > 0) {
@@ -1270,7 +1269,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		if (LinearLight())
 			cRim = gold * (rim * duskSun * cWeather.w);
 		else
-			rimLight = gold * (rim * duskSun * cWeather.w);
+			light += gold * (rim * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
@@ -1284,20 +1283,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	fade = lerp(fade, sqrt(fade), glow * (1 - away));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
-	// (of the cloud's own colour, the light over its cover: rolled off as it stood, already times
-	// the cover, an edge half covered kept the full brightness its body lost, a bright outline
-	// around every cloud; the evaluation of 2026-12-25)
-	const float covered = max(1 - T, 1e-3);
-	float lum = max(light.r, max(light.g, light.b)) / covered;
+	float lum = max(light.r, max(light.g, light.b));
 	// (where a flash lights the cloud from inside it may go well over that: held at 0.82, and dimmed
 	// by the rain's air, the brightest cloud of a night's strike was a middle grey)
-	const float over = 0.32 + 2.2 * CloudFlash.w * saturate(flashLit / covered);
+	const float over = 0.32 + 2.2 * CloudFlash.w * saturate(flashLit);
 	if (lum > 0.5)
 		light *= (0.5 + (lum - 0.5) / (1 + (lum - 0.5) / over)) / lum;
-	// (the rims lie over the edge, more than its cover: rolled off with the light under them, as before)
-	const float3 rimmed = light + rimLight;
-	const float rimLum = max(rimmed.r, max(rimmed.g, rimmed.b));
-	light += rimLight * (rimLum > 0.5 ? (0.5 + (rimLum - 0.5) / (1 + (rimLum - 0.5) / over)) / rimLum : 1);
 	// (away from the sun at dawn and dusk the haze the far clouds go into takes the colour of the
 	// sky behind them, at its own brightness, higher up: the horizon's dim violet all the way up
 	// veiled their pink and blue in grey; not under falling rain or snow, AirInfo.z: a winter's
