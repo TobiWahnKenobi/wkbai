@@ -106,13 +106,14 @@ struct AIController {
 	std::map<uint32_t, Defending> defenders;
 	struct AdvancedWave { uint32_t army, target; Vector3 targetAt; size_t size; };
 	std::vector<AdvancedWave> advancedWaves;
-	float nextLifelineCheck = 0.0f;
+	float nextLifelineCheck = 0.0f, nextFreePeasant = 0.0f;
 	float nextGuardCheck = 0.0f;
 	int guardTrained = 0; // the home guard's soldiers ordered (homeGuard)
 	int surplusTrained = 0; // the surplus's soldiers ordered (homeGuard, with aiWar)
 	int homeGuard(float now);
 	int trained = 0; // soldiers ordered by a Lua AI's ai.train
 	int lifelines = 0; // the food given by the lifeline (AIController::update)
+	int freePeasants = 0; // the opening's gifts of a peasant's food (the same place)
 	// wkbai's seasons: the food kept back for the winter (no spending below it, canAffordObject)
 	float winterReserve = 0.0f, nextWinterCheck = 0.0f;
 	// the ministry AI's resources kept back (food, wood, gold; no spending below them): the Builders' for a

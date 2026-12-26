@@ -2456,9 +2456,9 @@ void Test_SaveFormat()
 // reports from the game; nothing in the game changed by them (the same state as without); the
 // "ai" section through a save (the same text loaded and written again; the schedule going on).
 // Prints "MINISTRY <check> <0|1>" and "MINISTRY all <0|1>".
-static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool diplomacy = false)
+static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool diplomacy = false, const std::string& level = "2 Player 4 Peaks.lvl")
 {
-	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	server.loadSaveGame(("Save_Games\\" + level).c_str());
 	g_settings["simSeed"] = seed;
 	QuickSkirmishMenu skirmish;
 	skirmish.changeSettingsForLevel("2 Player 4 Peaks.lvl");
@@ -2474,6 +2474,131 @@ static void MinistryGame(Server& server, bool ministries, uint32_t seed, bool di
 	server.timeManager.unpause();
 	server.timeManager.stepMs = 20;
 	skirmish.applySettings(server);
+}
+
+// The lifeline (AIController): 50 food only for an AI with fewer than 4 living peasants, wherever
+// they belong. It had counted those directly under the player only, not a city's or a town's, and
+// gave nearly every AI a free peasant every 30 s.
+// Prints "LIFELINE <check> <0|1>" and "LIFELINE all <0|1>".
+void Test_Lifeline()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("LIFELINE %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	// Battleground's clock starts at 5916 s: the 20 minutes are the game's, not the clock's
+	{
+		Server server;
+		MinistryGame(server, false, 7, false, "2 Player Battleground.lvl");
+		const float clock = server.timeManager.currentTime;
+		printf("LIFELINE Battleground's clock starts at %.0f s\n", clock);
+		check("a clock that doesn't start at 0", clock > 1200.0f);
+		StepServer(server, 3100);
+		auto gifts = [&](int n) {
+			int ais = 0;
+			bool same = true;
+			for (const auto& [type, children] : server.getLevel()->children)
+				for (CommonGameObject* c : children)
+					if (auto* p = (ServerGameObject*)c; p->aiController.isAI()) {
+						ais++;
+						same &= p->aiController.freePeasants == n;
+						printf("LIFELINE Battleground, player %u: %d free peasants\n", p->id, p->aiController.freePeasants);
+					}
+			return same && ais == 2;
+		};
+		check("Battleground: 3 free peasants each in 62 s", gifts(3));
+		StepServer(server, 57500);
+		check("Battleground: 40 each in 20 minutes, no more", gifts(40));
+	}
+	Server server;
+	MinistryGame(server, false, 7);
+	ServerGameObject* player = server.findObject(1027);
+	const int item = server.gameSet->items.names.getIndex("I Am A Peasant");
+	// the opening's free peasants (the default): the same number for each AI, at the half minutes
+	{
+		std::vector<ServerGameObject*> ais;
+		for (const auto& [type, children] : server.getLevel()->children)
+			for (CommonGameObject* c : children)
+				if (((ServerGameObject*)c)->aiController.isAI())
+					ais.push_back((ServerGameObject*)c);
+		check("free peasants on by default", server.aiFreePeasants);
+		check("two AIs", ais.size() == 2);
+		StepServer(server, 3100); // 62 s: at 0, 30 and 60 s
+		bool same = true;
+		for (ServerGameObject* ai : ais) {
+			printf("LIFELINE player %u: %d free peasants\n", ai->id, ai->aiController.freePeasants);
+			same &= ai->aiController.freePeasants == 3;
+		}
+		check("3 free peasants each in 62 s", same);
+		// the option off: kept by the settings a save holds, and no more gifts
+		server.aiFreePeasants = false;
+		const std::string text = server.aiSettingsText();
+		server.aiFreePeasants = true;
+		server.applyAiSettingsText(text, false);
+		check("the option is saved", !server.aiFreePeasants);
+		// a save from before the option: when its game began isn't known, no gifts
+		server.aiFreePeasants = true;
+		const std::string line = "aiFreePeasants=0\n";
+		const size_t at = text.find(line);
+		check("the option is in the settings text", at != std::string::npos);
+		if (at != std::string::npos)
+			server.applyAiSettingsText(std::string(text).erase(at, line.size()), false);
+		check("a save without the option has it off", !server.aiFreePeasants);
+		check("when the game began is saved", text.find("gameStart=") != std::string::npos);
+		server.aiFreePeasants = false;
+	}
+	auto peasants = [&] {
+		std::vector<ServerGameObject*> found, todo{ player };
+		while (!todo.empty()) {
+			ServerGameObject* o = todo.back();
+			todo.pop_back();
+			for (const auto& [type, children] : o->children)
+				for (CommonGameObject* c : children) {
+					auto* u = (ServerGameObject*)c;
+					if (u->deleted || (u->flags & CommonGameObject::fTerminated))
+						continue;
+					if (u->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && u->getItem(item) > 0.0f)
+						found.push_back(u);
+					todo.push_back(u);
+				}
+		}
+		return found;
+	};
+	StepServer(server, 5900); // to 3 minutes: the start's food spent, the peasants born into the city
+	const size_t many = peasants().size();
+	int direct = 0;
+	for (ServerGameObject* p : peasants())
+		direct += p->getParent() == player;
+	printf("LIFELINE %zu peasants, %d directly under the player, %d gifts so far\n", many, direct, player->aiController.lifelines);
+	check("enough peasants", many >= 8);
+	// no food for 35 s: no gift with this many peasants
+	int before = player->aiController.lifelines;
+	for (int i = 0; i < 1750; i++) {
+		player->setItem(Tags::PDITEM_FOOD, 0.0f);
+		StepServer(server, 1);
+	}
+	check("no gift with many peasants", player->aiController.lifelines == before && before == 0);
+	// 3 peasants left, those born meanwhile taken away too: a gift
+	for (int i = 0; i < 1750; i++) {
+		std::vector<ServerGameObject*> left = peasants();
+		for (size_t k = 3; k < left.size(); k++)
+			server.deleteObject(left[k]);
+		player->setItem(Tags::PDITEM_FOOD, 0.0f);
+		StepServer(server, 1);
+	}
+	check("a gift with 3 peasants", player->aiController.lifelines > before);
+	check("no free peasants with the option off", player->aiController.freePeasants == 3);
+	// after minute 20 none, with the option on
+	server.aiFreePeasants = true;
+	// (the clock's milliseconds: the next step works the time out from them)
+	server.timeManager.psCurrentTime = (uint32_t)std::lround((server.gameStart + 20.0f * 60.0f + 1.0f) * 1000.0f);
+	StepServer(server, 1750);
+	check("it is after minute 20", server.played() > 20.0f * 60.0f);
+	check("no free peasants after minute 20", player->aiController.freePeasants == 3);
+	printf("LIFELINE all %d\n", (int)all);
+	printf("UNITTEST %s\n", all ? "PASSED" : "FAILED");
 }
 
 void Test_MinistryFramework()
@@ -2669,9 +2794,12 @@ void Test_MinistryIntelligence()
 		const uint32_t farId = distant->id;
 		StepServer(server, 105);
 		check("seen in the field", a->picture.sightings.count(farId) != 0);
+		ServerGameObject* me = server.findObject(1027);
+		check("the departments find it while in sight", !Seen::EnemiesNear(me, field, 40.0f, false).empty());
 		const float seenX = a->picture.sightings.count(farId) ? a->picture.sightings[farId].x : -1.0f;
 		viewer->updatePosition(palace->position + Vector3(20, 0, 0));
 		StepServer(server, 105);
+		check("the departments don't find it out of sight", Seen::EnemiesNear(me, field, 40.0f, false).empty() && !AIUtil::EnemiesNear(me, field, 40.0f, false).empty());
 		check("remembered out of sight", a->picture.sightings.count(farId) && a->picture.sightings[farId].x == seenX);
 		const float threatField = a->picture.threatNear(field.x, field.z, 40.0f);
 		printf("INTEL the threat in the field, out of sight: %.1f\n", threatField);
@@ -2687,6 +2815,16 @@ void Test_MinistryIntelligence()
 		viewer->updatePosition(field);
 		StepServer(server, 105);
 		check("forgotten when its place is seen again", !a->picture.sightings.count(farId));
+		// one walks out of the viewer's sight, its last place still in sight: not forgotten
+		const float sight = std::floor(viewer->getItem(Tags::PDITEM_ACTUAL_SIGHT_RANGE) + 0.5f) * 5.0f;
+		const Vector3 out = Vector3(-0.7071f, 0, 0.7071f); // (away from A's palace)
+		ServerGameObject* walker = still(server.spawnObject(pike, server.findObject(1030), field + out * (sight - 15.0f), Vector3(0, 0, 0)));
+		const uint32_t walkerId = walker->id;
+		StepServer(server, 105);
+		check("seen at the edge of sight", a->picture.sightings.count(walkerId) != 0);
+		walker->updatePosition(field + out * (sight + 20.0f));
+		StepServer(server, 105);
+		check("remembered when it walks out of sight", a->picture.sightings.count(walkerId) != 0);
 	}
 	{
 		Server server;
@@ -2993,10 +3131,16 @@ void Test_MinistryTactics()
 		check("heals a wounded friend", healed > 0);
 		check("not again within 8 s", UseAbilities(*g, { healer, hurt }, ready) == 0);
 		const Vector3 at2 = palace->position + Vector3(-30, 0, 30);
+		// (the departments find only what Intelligence has seen, every 2 s: a guard's look first, both
+		// standing still)
+		ServerGameObject* guard = server.spawnObject(pike, me, at2 + Vector3(-4, 0, 0), Vector3(0, 0, 0));
+		ServerGameObject* foe = server.spawnObject(pike, server.findObject(1027), at2 + Vector3(8, 0, 0), Vector3(0, 0, 0));
+		for (ServerGameObject* o : { guard, foe }) { o->stopMovement(); o->disableCount++; }
+		StepServer(server, 105);
+		for (ServerGameObject* o : { guard, foe }) o->disableCount--;
 		ServerGameObject* caster = server.spawnObject(priestess, me, at2, Vector3(0, 0, 0));
 		if (charge >= 0)
 			caster->setItem(charge, 1000);
-		server.spawnObject(pike, server.findObject(1027), at2 + Vector3(8, 0, 0), Vector3(0, 0, 0));
 		std::map<uint64_t, float> ready2;
 		const int cast = UseAbilities(*g, { caster }, ready2);
 		Order* o2 = caster->orderConfig.getCurrentOrder();
@@ -3343,6 +3487,11 @@ void Test_MinistryDefence()
 	g->board.budgets["war.defence"] = 1.0; // (War's defence: by default the war layer's)
 	for (int i = 0; i < 12; i++)
 		server.spawnObject(spear, homeArmy, palace->position + Vector3(15.0f + (i % 4) * 3.0f, 0, 15.0f + (i / 4) * 3.0f), Vector3(0, 0, 0));
+	// a guard 50 m out, standing: the palace alone doesn't see the enemies below, 50 to 70 m away (the
+	// departments found them out of sight until 2026-12-25)
+	ServerGameObject* guard = server.spawnObject(spear, homeArmy, palace->position + Vector3(-45.0f, 0, 0), Vector3(0, 0, 0));
+	guard->stopMovement();
+	guard->disableCount++;
 	StepServer(server, 200);
 	auto defences = [&]() {
 		int n = 0, units = 0;
@@ -3887,6 +4036,26 @@ void Test_AIvsAI()
 						}
 						printf("AITEST   missions player %u (done/failed/kills):%s; archers stepped back %.0f, monks attacked %.0f\n", player->id, ms.c_str(),
 							git->second->board.get("war.raidSteps"), git->second->board.get("war.raidMonks"));
+						// how they ended: given = done + the reasons + out now, per kind; and the buildings razed
+						std::string ends;
+						const auto& board = git->second->board;
+						for (const char* kind : { "scout", "raid", "kill", "raze", "palace", "defend", "decoy", "watch", "campaign" }) {
+							const std::string k = std::string("missions.") + kind + ".";
+							if (board.get(k + "given") <= 0.0)
+								continue;
+							int out = 0;
+							for (const Ministry::Mission& mi : git->second->missions)
+								out += !strcmp(Ministry::Mission::KindName(mi.kind), kind);
+							char buf[160];
+							snprintf(buf, sizeof(buf), " | %s given %.0f out %d done %.0f razed %.0f", kind, board.get(k + "given"), out, board.get(k + "done"), board.get(k + "razed"));
+							ends += buf;
+							for (const auto& [key, v] : board.reports)
+								if (key.rfind(k + "why.", 0) == 0) {
+									snprintf(buf, sizeof(buf), " %s %.0f", key.c_str() + k.size() + 4, v);
+									ends += buf;
+								}
+						}
+						printf("AITEST   mission ends player %u:%s\n", player->id, ends.c_str());
 					}
 				}
 				std::string markerList;
@@ -4047,8 +4216,8 @@ void Test_AIvsAI()
 				if (const std::string lua = player->aiController.luaCensus(); !lua.empty())
 					printf("AITEST   lua player %u: %s\n", player->id, lua.c_str());
 				// the advanced AI (AIAdvanced.cpp): whether this player has it, and what it did
-				printf("AITEST   advanced player %u: %s, lifelines %d, home guard %d; threats met %d (%d defenders), peasants sent home %d; waves held %d, recalled %d, retargeted %d, out %zu\n",
-					player->id, player->aiController.advancedState == 1 ? "on" : "off", player->aiController.lifelines, player->aiController.guardTrained, player->aiController.threatsMet, player->aiController.defendersSent, player->aiController.peasantsFled, player->aiController.wavesHeld, player->aiController.wavesRecalled, player->aiController.wavesRetargeted, player->aiController.advancedWaves.size());
+				printf("AITEST   advanced player %u: %s, free peasants %d, lifelines %d, home guard %d; threats met %d (%d defenders), peasants sent home %d; waves held %d, recalled %d, retargeted %d, out %zu\n",
+					player->id, player->aiController.advancedState == 1 ? "on" : "off", player->aiController.freePeasants, player->aiController.lifelines, player->aiController.guardTrained, player->aiController.threatsMet, player->aiController.defendersSent, player->aiController.peasantsFled, player->aiController.wavesHeld, player->aiController.wavesRecalled, player->aiController.wavesRetargeted, player->aiController.advancedWaves.size());
 				{
 					const AIController& ai = player->aiController;
 					printf("AITEST   war player %u: fighters %d, surplus trained %d; threats %d (%d defenders), waves %d (%d units), struck back %d, retargets %d, retreats %d, engaged %d, breaches %d; out: %zu defences, %zu waves\n",
@@ -21352,6 +21521,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
+{Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 };
 
 void LaunchTest()
@@ -21402,6 +21572,7 @@ void LaunchTest()
 		{ "WildfireTrees", Test_WildfireTrees },
 		{ "LodgingFire", Test_LodgingFire },
 		{ "LodgingAlarm", Test_LodgingAlarm },
+		{ "Lifeline", Test_Lifeline },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
 		{ "GpuProfiler", Test_GpuProfiler },
