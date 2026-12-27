@@ -10830,9 +10830,16 @@ void Test_FormationFacing()
 	formation->setOrientation(Vector3(0, 0, 0)); // its front to the north (-z)
 	formation->sendEvent(Tags::PDEVENT_ON_SPAWN);
 	server.timeManager.unpause();
+	// (seconds of the game's time, as the 4 s between two turns are: under load a stall of a second
+	// or more counts as 34 ms there, TimeManager::tick; at most a minute more by the clock on the wall)
 	auto run = [&](float seconds) {
 		const uint64_t start = SDL_GetTicks();
-		while (SDL_GetTicks() - start < (uint64_t)(seconds * 1000.0f)) {
+		const float until = server.timeManager.currentTime + seconds;
+		while (server.timeManager.currentTime < until) {
+			if (SDL_GetTicks() - start > (uint64_t)(seconds * 1000.0f) + 60000) {
+				check(false, "the game's time goes on");
+				return;
+			}
 			server.tick();
 			SDL_Delay(10);
 		}
