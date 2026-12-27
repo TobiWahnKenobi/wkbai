@@ -1248,7 +1248,12 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 			// count went 5-11 as they died, and the peasants were called back 22 at a time, walking
 			// between their work and the militia while the enemy's cut them down: Elinor eliminated at
 			// minute 20 in every Lakes game
+			// (a small rush, WKB_MINTUNE rushNear = the fewest enemies answered, 6 by default: Heavy Forest,
+			// Belisar's first 2-6 spearmen came at minute 7-8 onto a village with 0-2 soldiers, too few for
+			// the answer; all 20 such games were lost, 6 of them over by minute 14. Then only "rushEach" (4)
+			// peasants for each enemy fight, the others work on)
 			bool answer = false;
+			int few = 0; // (the most militia against a small rush, 0 = no such limit)
 			if (Tune("rushAnswer", 1.0f) > 0.0f) {
 				const float now = g.now();
 				// (not those nearer their own palace, WKB_THEIR_HOME=1 counts them: on Lakes, 290 m
@@ -1261,11 +1266,14 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 					if (!theirs || (e->position - theirs->position).sqlen2xz() >= (e->position - home).sqlen2xz())
 						near++;
 				}
-				if (near >= 6 && threat > 1.5f * defence + 100.0f) {
+				const size_t fewest = (size_t)std::max(1.0f, Tune("rushNear", 6.0f));
+				if (near >= std::min<size_t>(fewest, 6) && threat > 1.5f * defence + 100.0f) {
 					if (g.board.get("labour.answerUntil") <= now)
 						g.log(LABOUR, "a rush at home: %zu enemies within %.0f m, a threat of %.0f against %.0f; the peasants fight", near, Tune("rushRadius", 250.0f), threat, defence);
 					g.board.report("labour.answerUntil", now + 60.0f);
 				}
+				if (fewest < 6 && near < 6)
+					few = (int)Tune("rushEach", 4.0f) * std::max<int>((int)near, 2);
 				answer = g.board.get("labour.answerUntil") > now;
 				if (answer && me->getItem(noMilitia) != 0.0f)
 					me->setItem(noMilitia, 0.0f);
@@ -1315,7 +1323,9 @@ void LabourActs(Government& g, std::map<uint32_t, float>& goldMiners)
 				}
 				armed = (int)g.board.get("labour.militia") - (int)converting.size();
 				std::sort(converting.begin(), converting.end(), [](auto* a, auto* b) { return a->id > b->id; });
-				const int most = falling ? std::max(8, armed + (int)peasants.size() - keep) : 8;
+				int most = falling ? std::max(8, armed + (int)peasants.size() - keep) : 8;
+				if (answer && few > 0)
+					most = std::min(most, few);
 				int called = 0;
 				for (ServerGameObject* p : converting)
 					if (armed + (int)converting.size() - called > most) {
