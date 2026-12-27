@@ -400,6 +400,10 @@ int TrainByCounters(Government& g)
 					siegeOwn += isSiege(u->blueprint->name);
 		}
 	}
+	// (engines raze, soldiers hunt, MinistryWar.cpp: an army that is out to win brings two engines, as only
+	// they bring buildings down; WKB_MINTUNE strikeEngines; off, razeEngine=1 on)
+	if (composing && short_ == 0 && now > 720.0f && Tune("razeEngine", 0.0f) > 0.0f && (g.posture.posture == STRIKE || g.posture.posture == SIEGE))
+		siegeWant = std::max(siegeWant, (int)Tune("strikeEngines", 2.0f));
 	// The specialists (WKB_MINOFF 524288 off): besides the line, supports (monks, priests, bishops,
 	// inquisitors, priestesses, druids, succubi: 1 and one more per 8 soldiers, at most 8, from
 	// minute 8), monsters (Behemoth, War Elephant, Horde Spewer, ...: one per 12 soldiers, at most 4,

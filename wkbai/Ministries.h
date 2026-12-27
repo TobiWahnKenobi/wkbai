@@ -111,6 +111,11 @@ namespace Ministry {
 	float Certainty(const Sighting& s, float now, const Decay& d);
 	struct Picture {
 		std::map<uint32_t, Sighting> sightings; // by object id
+		// the enemies' people seen in the last 10 minutes (fighters) or 20 (peasants) and not known to be
+		// dead, by object id: longer than the sightings of characters, which War plans by (the posture's
+		// estimate of an army, MinistryPosture.cpp)
+		struct Known { uint32_t player = 0; bool peasant = false; float power = 0.0f, seen = 0.0f; };
+		std::map<uint32_t, Known> known;
 		float looked = -1.0f; // when Intelligence looked last: seen then, a sighting is in sight now
 		// the threat map: per cell of CELL metres, the enemy fighters' and towers' power there and
 		// in the cells around, fading with the sighting's age (a sighting a minute and a half old
@@ -173,6 +178,12 @@ namespace Ministry {
 		int fieldEngines = 0;
 		float campUntil = 0.0f, cx = 0.0f, cz = 0.0f;
 		std::vector<uint32_t> foundations;
+		// The progress clock (MinistryWar.cpp, Progress): when it last came nearer, razed, killed or wore
+		// its target down (-1: not looked yet), and the values then. And: called home as a whole
+		float progressAt = -1.0f, bestLeft = 2.0f, bestDist = -1.0f;
+		uint32_t progressTarget = 0;
+		int progressRazed = 0, progressKills = 0;
+		bool recalled = false;
 	};
 
 	// What another player did to this one and for it (Diplomacy's grudges and gratitude): the value
@@ -183,6 +194,19 @@ namespace Ministry {
 		float at = 0.0f; // the game time the values are for
 		int betrayals = 0; // losses while it was trusted
 		int kills = 0; // units and buildings lost to it
+	};
+
+	// The posture (the strategist's goal; the RE repo's docs/engine/ministry-ai-posture.md)
+	enum Posture : uint8_t { GROW, HOLD, STRIKE, SIEGE };
+	const char* PostureName(int p);
+	struct PostureState {
+		uint8_t posture = GROW;
+		float since = 0.0f;
+		int changes = 0;
+		// since when (-1: not now): the danger is over; a strike would be right; our army is too weak for
+		// the attack; strong enough for a siege. And the lookouts lost when the strike became right
+		float clear = -1.0f, ready = -1.0f, weak = -1.0f, strong = -1.0f;
+		int lost = 0;
 	};
 
 	struct Government;
@@ -207,6 +231,7 @@ namespace Ministry {
 		Picture picture;
 		Personality personality;
 		std::vector<Mission> missions;
+		PostureState posture;
 		uint32_t nextMission = 1;
 		std::map<uint32_t, Ledger> ledger; // by the other player's id
 		// the ledger faded to now; the trust in the other player (below 0: a grudge)

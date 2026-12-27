@@ -127,6 +127,9 @@ struct AIController {
 	// the ministry AI's Labour, farms before walls (MinistryEconomy.cpp): the work orders put nobody on
 	// the walls ("Build Wall"), whose wood is paid when a builder begins a piece
 	bool ministryNoWalls = false;
+	// farms placed before the Stables and the other buildings that train fighters, the first Barracks
+	// apart (Labour sets it, MinistryEconomy.cpp; 0: aiEarlyFarms for everyone)
+	int ministryEarlyFarms = 0;
 	float ministryReserve(int r) const { return (reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]) + reserveWar[r]; }
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',

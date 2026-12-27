@@ -104,6 +104,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <enet/enet.h>
+#undef OUT // an empty macro of the Windows headers: Mission::OUT
 
 void Test_GameSet()
 {
@@ -2762,7 +2763,7 @@ void Test_MinistryIntelligence()
 	const std::string file = PathToUtf8(dir / "wkbai intel test.sav");
 	std::map<uint32_t, std::string> withIntel;
 	float threatAfterLoad = -1.0f, threatStraight = -2.0f;
-	size_t sightingsSaved = 0;
+	size_t sightingsSaved = 0, knownSaved = 0;
 	{
 		Server server;
 		MinistryGame(server, true, 99);
@@ -2785,6 +2786,7 @@ void Test_MinistryIntelligence()
 		server.deleteObject(probe);
 		StepServer(server, 105);
 		check("forgotten when gone from sight", !a->picture.sightings.count(probeId));
+		check("dead in the longer memory too", !a->picture.known.count(probeId));
 		// out in the field: a viewer of A's next to a Pikeman of B's (both standing still), far from
 		// both palaces; the viewer goes home: the Pikeman is remembered where it was seen
 		const Vector3 field = palace->position + Vector3(-120, 0, 120);
@@ -2806,6 +2808,8 @@ void Test_MinistryIntelligence()
 		check("its threat remembered", threatField > 0.0f);
 		check("saved", server.saveGame(file.c_str()));
 		sightingsSaved = a->picture.sightings.size();
+		knownSaved = a->picture.known.size();
+		check("the Pikeman in the longer memory", a->picture.known.count(farId) && a->picture.known[farId].power > 0.0f && !a->picture.known[farId].peasant);
 		StepServer(server, 105);
 		threatStraight = a->picture.threatNear(field.x, field.z, 40.0f);
 		// it leaves unseen; the viewer comes back: forgotten
@@ -2831,6 +2835,7 @@ void Test_MinistryIntelligence()
 		server.loadSaveGame("Save_Games\\wkbai intel test.sav");
 		Government* a = server.ministries.governments.count(1027) ? server.ministries.governments[1027].get() : nullptr;
 		check("picture loaded", a && a->picture.sightings.size() == sightingsSaved);
+		check("longer memory loaded", a && a->picture.known.size() == knownSaved && knownSaved > 0);
 		StepServer(server, 105);
 		ServerGameObject* palace = AIUtil::Palace(server.findObject(1027));
 		const Vector3 field = palace ? palace->position + Vector3(-120, 0, 120) : Vector3();
@@ -2864,6 +2869,133 @@ void Test_MinistryIntelligence()
 		printf("INTEL profile: %s\n", Ministry::Ministries::profileText(2000).c_str());
 	}
 	printf("INTEL all %d\n", (int)all);
+	fflush(stdout);
+}
+
+// The ministry AI's posture (MinistryPosture.cpp), without a game: the estimate of an army on a picture
+// made here, and the posture's steps. Prints "POSTURE <check> <0|1>" and "POSTURE all <0|1>".
+void Test_MinistryPosture()
+{
+	using namespace Ministry;
+	bool all = true;
+	auto check = [&](const char* what, bool ok) {
+		printf("POSTURE %s %d\n", what, (int)ok);
+		all &= ok;
+	};
+	auto near_ = [](float a, float b) { return std::abs(a - b) < 0.01f; };
+	{
+		Picture pic;
+		check("nothing seen: no army known", EstimateArmy(pic, 7, 1000.0f, 200.0f).fighters == 0);
+		for (uint32_t i = 1; i <= 10; i++)
+			pic.known[i] = { 7, false, 50.0f, 1000.0f };
+		pic.known[11] = { 7, true, 0.0f, 1000.0f }; // a peasant
+		pic.known[12] = { 8, false, 50.0f, 1000.0f }; // another player's
+		auto building = [&](uint32_t id, const char* type) {
+			Sighting& s = pic.sightings[id];
+			s.id = id; s.player = 7; s.building = true; s.type = type; s.seen = 1000.0f;
+		};
+		building(20, "Barracks Stone");
+		building(21, "Stables");
+		building(22, "Barracks Stone Foundation");
+		building(23, "Farm Wood");
+		ArmyEstimate e = EstimateArmy(pic, 7, 1000.0f, 200.0f);
+		check("ten fighters in sight, theirs only", e.fighters == 10 && near_(e.power, 500.0f) && e.age == 0.0f);
+		check("two training buildings, no foundation", e.trainers == 2);
+		e = EstimateArmy(pic, 7, 1300.0f, 200.0f); // 5 minutes unseen: 2 x 0.5 x 5 more
+		check("grown while unseen", near_(e.power, 750.0f) && near_(e.age, 300.0f));
+		check("not past the population limit", near_(EstimateArmy(pic, 7, 1300.0f, 12.0f).power, 600.0f));
+		check("forgotten after 10 minutes", EstimateArmy(pic, 7, 1601.0f, 200.0f).fighters == 0 && EstimateArmy(pic, 7, 1601.0f, 200.0f).power == 0.0f);
+		building(24, "Palace");
+		pic.sightings[24].palace = true;
+		pic.sightings[24].seen = 1700.0f;
+		check("the palace seen and no soldier: next to no army", near_(EstimateArmy(pic, 7, 1700.0f, 200.0f).power, 50.0f));
+		e = EstimateArmy(pic, 7, 1940.0f, 200.0f); // 4 minutes since: 2 x 0.5 x 4 more
+		check("which may have grown since that look", near_(e.power, 250.0f) && near_(e.age, 240.0f));
+		check("and is unknown again after 10 minutes", EstimateArmy(pic, 7, 2301.0f, 200.0f).power == 0.0f);
+	}
+	// the posture, a think every 5 s with the same input
+	PostureInput in;
+	in.aggression = 0.5f; // (strikes from 1.55)
+	in.fighters = 15;
+	auto run = [&](PostureState& s, float seconds) {
+		for (const float end = in.now + seconds; in.now < end; ) {
+			in.now += 5.0f;
+			NextPosture(s, in);
+		}
+		return s.posture;
+	};
+	{
+		PostureState s;
+		check("unknown enemy: grow", run(s, 600) == GROW && s.changes == 0);
+		in.known = true; in.ratio = 1.2f; in.age = 10.0f;
+		check("a little stronger: grow", run(s, 600) == GROW);
+		in.ratio = 1.6f;
+		check("not at once", run(s, 15) == GROW);
+		check("stronger for 20 s: strike", run(s, 15) == STRIKE);
+		in.ratio = 0.9f;
+		check("held for 2 minutes", run(s, 90) == STRIKE);
+		check("then no longer stronger: grow", run(s, 60) == GROW);
+		in.ratio = 0.6f;
+		check("weaker: hold", run(s, 5) == HOLD);
+		in.ratio = 1.2f;
+		check("hold for 30 s more", run(s, 25) == HOLD && run(s, 15) == GROW);
+	}
+	{
+		// a threat at home: an army at home holds; one that is out only when the home can't meet it
+		PostureState s;
+		in.ratio = 2.0f; in.danger = true;
+		check("a threat before the strike: hold", run(s, 60) == HOLD);
+		in.danger = false;
+		run(s, 60);
+		check("over: strike", s.posture == STRIKE);
+		in.danger = true;
+		check("a threat during the strike: it goes on", run(s, 300) == STRIKE);
+		in.homeLost = true;
+		check("one the home can't meet: hold", run(s, 5) == HOLD);
+		in.danger = in.homeLost = false;
+	}
+	{
+		PostureState s;
+		in.ratio = 3.5f; in.fighters = 25;
+		run(s, 30);
+		check("three times: first a strike", s.posture == STRIKE);
+		check("then a siege", run(s, 70) == SIEGE);
+		in.ratio = 1.4f;
+		check("a siege is held 5 minutes", run(s, 200) == SIEGE && run(s, 180) != SIEGE);
+		PostureState t;
+		in.ratio = 1.6f; in.broken = true;
+		check("a broken economy: a siege", run(t, 40) == SIEGE);
+		in.broken = false;
+	}
+	{
+		// no look comes back
+		PostureState s;
+		in.ratio = 2.0f; in.age = 400.0f;
+		check("an old look: no strike yet", run(s, 200) == GROW);
+		check("after 5 minutes the force goes and looks itself", run(s, 120) == STRIKE);
+		PostureState t;
+		run(t, 30);
+		in.lookoutsLost += 2;
+		check("or after two lookouts lost", run(t, 5) == STRIKE);
+		in.fighters = 9;
+		PostureState u;
+		check("never with 9 fighters", run(u, 900) == GROW);
+	}
+	{
+		// an attack's progress clock: a target 300 m away with all its structure
+		Mission m;
+		check("clock: begins at 0", SinceProgress(m, 100.0f, 5, 1.0f, 300.0f, 0) == 0.0f);
+		check("clock: standing still runs", SinceProgress(m, 160.0f, 5, 1.0f, 295.0f, 0) == 60.0f);
+		check("clock: the walk is progress", SinceProgress(m, 170.0f, 5, 1.0f, 280.0f, 0) == 0.0f);
+		check("clock: walking back is none", SinceProgress(m, 200.0f, 5, 1.0f, 299.0f, 0) == 30.0f);
+		check("clock: the target worn down", SinceProgress(m, 210.0f, 5, 0.9f, 30.0f, 0) == 0.0f);
+		check("clock: repaired and worn again is none", SinceProgress(m, 240.0f, 5, 0.95f, 30.0f, 0) == 30.0f && SinceProgress(m, 250.0f, 5, 0.9f, 30.0f, 0) == 40.0f);
+		check("clock: a kill", SinceProgress(m, 260.0f, 5, 0.9f, 30.0f, 1) == 0.0f);
+		check("clock: a new target alone is none", SinceProgress(m, 290.0f, 6, 1.0f, 100.0f, 1) == 30.0f);
+		m.progress = 1;
+		check("clock: a building razed", SinceProgress(m, 300.0f, 7, 1.0f, 100.0f, 1) == 0.0f);
+	}
+	printf("POSTURE all %d\n", (int)all);
 	fflush(stdout);
 }
 
@@ -3327,7 +3459,7 @@ void Test_MinistryEconomy()
 		}
 	}
 	g_settings["aiTrace"] = 1027;
-	bool withinCap = true, goldSent = false, goldInTheWay = false;
+	bool withinCap = true, farmsFirst = true, goldSent = false, goldInTheWay = false;
 	{
 		Server server;
 		MinistryGame(server, true, 7);
@@ -3356,6 +3488,7 @@ void Test_MinistryEconomy()
 					m, id, c.peasants, cap, c.soldiers, c.gold, g->board.get("economy.gold.income"), g->board.get("labour.goldMiners"), c.food, c.wood,
 					g->board.get("research.ordered"), g->board.get("builders.repaired"), g->board.get("missions.given"));
 				withinCap &= c.peasants <= cap + 3; // (those in training when the cap was reached)
+				farmsFirst &= server.findObject(id)->aiController.ministryEarlyFarms == 10 && g->board.get("labour.earlyFarms") == 10.0;
 				goldSent |= g->board.get("labour.goldSent") > 0;
 				// (every miner sent while gold was in the way at that moment: a 5-minute sample of
 				// the need missed one the wood above 600 asked for and spent before the sample)
@@ -3367,6 +3500,7 @@ void Test_MinistryEconomy()
 	}
 	g_settings["aiTrace"] = 0;
 	check("peasants within the cap", withinCap);
+	check("ten farms before the Stables", farmsFirst);
 	// (since 2026-11-14 only when a fighter that can be trained costs more gold than there is)
 	printf("ECON gold in the way %d, miners sent %d\n", (int)goldInTheWay, (int)goldSent);
 	check("gold miners only when gold is in the way", !goldSent || goldInTheWay);
@@ -3571,6 +3705,64 @@ void Test_MinistryDefence()
 	printf("DEFENCE forty Pikemen at the palace: %d defence missions, %d defenders, free left %.0f, recall %.0f\n", n3, units3, g->board.get("war.home"), g->board.get("war.recall"));
 	check("all go to the palace", n3 >= 1 && g->board.get("war.home") == 0);
 	check("the missions are recalled", g->board.get("war.recall") > 0);
+	// the recall in part: a raze of ten 60 m from the palace, a raid of five 120 m away
+	{
+		std::vector<ServerGameObject*> razers, raid;
+		for (int i = 0; i < 15; i++)
+			(i < 10 ? razers : raid).push_back(server.spawnObject(spear, homeArmy, palace->position + (i < 10 ? Vector3(40.0f, 0, 40.0f + i) : Vector3(80.0f, 0, 80.0f + i)), Vector3(0, 0, 0)));
+		g->missions.clear();
+		auto give = [&](uint8_t kind, const std::vector<ServerGameObject*>& units, uint32_t id) {
+			Mission m;
+			m.id = id;
+			m.kind = kind;
+			m.state = Mission::OUT;
+			m.enemy = enemy->id;
+			m.startUnits = m.want = (int)units.size();
+			for (ServerGameObject* u : units)
+				m.units.push_back(u->id);
+			g->missions.push_back(m);
+		};
+		give(Mission::RAZE, razers, 9001);
+		give(Mission::RAID, raid, 9002);
+		const float one = AIUtil::UnitPower(razers[0]);
+		Mission& raze = g->missions[0], & raiding = g->missions[1];
+		check("in part: too few to help, nothing done", !RecallPart(*g, me, 100.0f * one, 1000.0f) && raze.units.size() == 10 && raiding.units.size() == 5);
+		check("in part: the raiders first", RecallPart(*g, me, 1.5f * one, 1000.0f) && raiding.units.size() == 3 && raze.units.size() == 10);
+		check("in part: they are the home's again, no others for them", raiding.want == 3 && raiding.startUnits == 3 && AIUtil::HomeArmy(me) == raid[0]->getParent());
+		check("in part: a raid left with too few comes home whole, then the raze's nearest", RecallPart(*g, me, 5.5f * one, 1000.0f)
+			&& raiding.recalled && !raze.recalled && raze.units.size() == 7);
+		SinceProgress(raze, 100.0f, 5, 0.75f, 200.0f, 0);
+		const std::string text = server.ministries.saveText();
+		server.ministries.loadText(server, text);
+		check("in part: saved", text.find("MISSION_GO 9002") != std::string::npos && server.ministries.saveText() == text);
+	}
+	// engines raze, soldiers hunt: a raze of ten Spearmen becomes a hunt, one with a Mangonel stays a raze
+	{
+		Government* gov = server.ministries.governments.at(me->id).get(); // (made anew by the load above)
+		auto raze = [&](bool engine, uint32_t id) {
+			Mission m;
+			m.id = id;
+			m.kind = Mission::RAZE;
+			m.state = Mission::OUT;
+			m.enemy = enemy->id;
+			m.since = m.stateSince = gov->now();
+			m.tx = palace->position.x + 60.0f;
+			m.tz = palace->position.z + 60.0f;
+			for (int i = 0; i < 10; i++)
+				m.units.push_back(server.spawnObject(spear, homeArmy, palace->position + Vector3(60.0f, 0, 60.0f + i), Vector3(0, 0, 0))->id);
+			if (engine)
+				m.units.push_back(server.spawnObject(server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Mangonel"), homeArmy, palace->position + Vector3(64.0f, 0, 60.0f), Vector3(0, 0, 0))->id);
+			m.startUnits = m.want = (int)m.units.size();
+			gov->missions.clear();
+			gov->missions.push_back(m);
+			const double before = gov->board.get("war.hunts");
+			StepServer(server, 100); // (the Generals think every second)
+			return gov->board.get("war.hunts") - before;
+		};
+		const bool hunts = Ministry::Tune("razeEngine", 0.0f) > 0.0f; // (off by default)
+		check(hunts ? "a raze without an engine becomes a hunt" : "a raze without an engine stays a raze (razeEngine off)", raze(false, 9003) == (hunts ? 1.0 : 0.0));
+		check("one with an engine stays a raze", raze(true, 9004) == 0.0);
+	}
 	g_settings["aiTrace"] = 0;
 	printf("DEFENCE all %d\n", (int)all);
 	fflush(stdout);
@@ -4056,6 +4248,31 @@ void Test_AIvsAI()
 								}
 						}
 						printf("AITEST   mission ends player %u:%s\n", player->id, ends.c_str());
+						// the posture, and its estimate beside the truth (both armies' power now)
+						{
+							const Ministry::Government& gov = *git->second;
+							auto power = [&](CommonGameObject* of) {
+								float sum = 0.0f;
+								auto walk = [&](CommonGameObject* obj, auto& self) -> void {
+									for (const auto& [type, children] : obj->children)
+										for (CommonGameObject* child : children) {
+											auto* o = (ServerGameObject*)child;
+											if (o->deleted || (o->flags & ServerGameObject::fTerminated))
+												continue;
+											if (AIUtil::IsFighter(o))
+												sum += AIUtil::UnitPower(o);
+											self(o, self);
+										}
+								};
+								if (of)
+									walk(of, walk);
+								return sum;
+							};
+							const uint32_t target = (uint32_t)board.get("posture.target");
+							printf("AITEST   posture player %u: %s for %.0f s, %d changes; ours %.0f theirs %.0f ratio %.2f (strike from %.2f), look %.0f s old; truly: ours %.0f theirs %.0f; recalls in part %.0f, %.0f soldiers\n", player->id,
+								Ministry::PostureName(gov.posture.posture), server.timeManager.currentTime - gov.posture.since, gov.posture.changes, board.get("posture.ours"), board.get("posture.theirs"),
+								board.get("posture.ratio"), board.get("posture.enter"), board.get("posture.age"), power(player), target ? power(server.findObject(target)) : -1.0f, board.get("war.partRecalls"), board.get("war.partRecalled"));
+						}
 					}
 				}
 				std::string markerList;
@@ -21529,6 +21746,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
+{Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
 };
 
 void LaunchTest()
@@ -21580,6 +21798,7 @@ void LaunchTest()
 		{ "LodgingFire", Test_LodgingFire },
 		{ "LodgingAlarm", Test_LodgingAlarm },
 		{ "Lifeline", Test_Lifeline },
+		{ "MinistryPosture", Test_MinistryPosture },
 		{ "Duel", Test_Duel },
 		{ "FrameRateLimit", Test_FrameRateLimit },
 		{ "GpuProfiler", Test_GpuProfiler },
