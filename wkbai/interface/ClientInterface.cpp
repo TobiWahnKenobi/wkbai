@@ -1822,8 +1822,12 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			if (s.fogFar > viewDistance)
 				ImGui::TextDisabled("Fog far is capped at the view distance (%.0f)", viewDistance);
 		}
-		else
+		else {
+			// (the weather haze makes the fog in a game with day and night or seasons: writeFogBuffer)
+			ImGui::BeginDisabled(s.airFog && g_environment.air.on);
 			ImGui::SliderFloat("Fog start (of fog end)", &s.fogStart, 0.0f, 0.99f, "%.2f");
+			ImGui::EndDisabled();
+		}
 		ImGui::EndDisabled();
 		ImGui::Checkbox("Map-edge fog", &s.edgeFog);
 		ImGui::TextDisabled("The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains");
