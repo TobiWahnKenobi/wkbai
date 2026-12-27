@@ -896,17 +896,17 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// ambient (the vertex-lit paths, sun and ambient in one colour: the shadow keeps 55%)
 	const float rtSun = RtSunMask(input.Pos) * TerrainHorizonShadow(input.WorldPos), occ = AoMask(input.Pos);
 	if (dot(input.Norm, input.Norm) == 0)
-		return Unlin(Lin(input.Color.rgb * albedo * lerp(0.55, 1, rtSun)) * occ);
+		return input.Color.rgb * albedo * (lerp(0.55, 1, rtSun) * occ);
 	if (MeshLighting.z == 0) {
-		// (linear lighting: the vertex light, with the shadow's 55 % as tuned, and the albedo to linear
-		// light, Lin, the occlusion on that, back at the end; the fires' light added as a display
+		// (linear lighting: the vertex light, with the shadow's 55 % and the occlusion as tuned, and
+		// the albedo to linear light, Lin, back at the end; the fires' light added as a display
 		// value, extra: summed in linear light a faint glow all but vanished)
 		// (the wet sheen and the light through leaves and skin as tuned, added as display values
 		// after the sum, extra: on the original's dark leaves a sheen summed in linear light
 		// outweighed their colour, the crowns grey)
 		const float3 albedoV = albedo;
 		albedo = Lin(albedo);
-		float3 lit = Lin(input.Color.rgb * lerp(0.55, 1, rtSun)) * occ * albedo;
+		float3 lit = Lin(input.Color.rgb * (lerp(0.55, 1, rtSun) * occ)) * albedo;
 		float3 extra = FireLight(input.WorldPos, normalize(input.Norm)) * input.Tint.rgb * albedoV;
 		// the wet look on the vertex-lit models (Model highlights off): the film of water's sky
 		// sheen, by the Fresnel with a floor, less on faces turned down out of the rain (without
@@ -938,7 +938,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			if (skin.x > 0) {
 				const float3 sn = normalize(input.Norm);
 				const float nlRaw = dot(sn, normalize(SunDirection));
-				lit += albedo * Lin(SunColour.rgb * MeshLighting.y * input.Tint.rgb) * (rtSun * input.Tint.a) * (SkinWrap(nlRaw, skin.x) - saturate(nlRaw));
+				extra += albedoV * SunColour.rgb * input.Tint.rgb * (MeshLighting.y * rtSun * input.Tint.a) * (SkinWrap(nlRaw, skin.x) - saturate(nlRaw));
 				extra += SkinThrough(ln, lv, albedoV, lerp(0.5, 1, rtSun) * input.Tint.a, skin.y) * input.Tint.rgb;
 			}
 		}
@@ -1020,10 +1020,9 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// the sky light (RenderSettings::skyGI): the ambient and the sky's reflection as much as the
 	// point sees of the sky, the sun's light bounced off the ground onto faces turned down, the
 	// clouds' shadow on the sun's light only
-	// (linear lighting: the ambient's colour and strength, the reflected sky and ground to linear
-	// light, Lin; the visibility, occlusion and shadow factors on that)
-	ambientTint = Lin(ambientTint * MeshLighting.x);
-	float3 skyOpen = ambientTint; // (under the open sky: for the sun's strength, LinearSun)
+	// (display values, with the visibility, the occlusion and the shadow as tuned; to linear light
+	// below)
+	ambientTint *= MeshLighting.x;
 	const bool gi = SkyOccRegion.w != 0;
 	float vis = 1, sunShade = 1, allShade = input.Tint.a;
 	float3 bounce = float3(0, 0, 0);
@@ -1037,7 +1036,6 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 			bounce = BounceLight(input.WorldPos, n, vis);
 		else
 			bounce = SunColour.rgb * (saturate(l.y) * SkyOccLight.y * 0.35 * saturate(0.5 - 0.5 * n.y)) * float3(0.9, 0.85, 0.7);
-		skyOpen *= 1.15;
 		ambientTint *= 1.15 * vis;
 	}
 	sunShade *= PomShadow * rtSun;
@@ -1050,12 +1048,12 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	const float2 skin = SkinShare();
 	const float3 nlDiffuse = skin.x > 0 ? SkinWrap(dot(n, l), skin.x) : nl.xxx;
 	// (linear lighting: the sum not clamped at 1, the light over white kept for the HDR pipeline; the
-	// sun as strong as a sunlit roof (n.l 0.7) needs to be as bright as with the display values added
-	// up and clamped, LinearSun; the shadow's 55 % as tuned, Lin; the bounce, the windows' pools in
-	// it, added to the sum as a display value, as on the ground)
-	const float3 sunL = LinearSun(MeshLighting.y * SunColour.rgb, skyOpen, 0.7, 1);
+	// sun as strong as a sunlit roof (n.l 0.7) in the same shade needs to be as bright as with the
+	// display values added up and clamped, LinearSun; the bounce, the windows' pools in it, added to
+	// the sum as a display value, as on the ground)
 	const float shadeLeft = lerp(0.55, 1, rtSun);
-	const float3 sunSky = ambientTint * (orm.r * occ * Lin(shadeLeft).x) + sunL * nlDiffuse * sunShade;
+	const float3 skyL = Lin(ambientTint * (orm.r * occ * shadeLeft));
+	const float3 sunSky = skyL + LinearSun(MeshLighting.y * SunColour.rgb * sunShade, skyL, 0.7, 1) * nlDiffuse;
 	float3 diffuse = min(Lin(Unlin(sunSky) + bounce * (orm.r * occ * shadeLeft)), LinearLight() ? 1e4 : 1);
 	const float3 albedoD = albedo;
 	albedo = Lin(albedo);
@@ -1112,7 +1110,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// one flat colour) stood in for it, so a rough metal, which has no diffuse light, was dark
 	// whatever its albedo; now a rough metal is lit like a diffuse surface of its F0's colour,
 	// and only the smooth part mirrors the sky, the ground and the screen.
-	const float3 skyReflected = lerp(sharpFound * orm.r * vis * occ, diffuse, blur);
+	const float3 skyReflected = lerp(sharpFound * Lin(orm.r * vis * occ), diffuse, blur);
 	// (linear lighting: the reflection worked out in linear light, its share fv on its display
 	// value, as tuned; added after the diffuse sum, below)
 	float3 sky = Unlin(skyReflected) * fv;
@@ -1158,7 +1156,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// lamps' light, the sun's highlight, the reflection and the light through leaves and skin added
 	// to that as tuned: summed in linear light, a 4 % sheen outweighed the original's dark leaves,
 	// the crowns went grey, and a window's glow all but vanished)
-	return Unlin(diffuse * albedo * (1 - metal) * (1 - fv) * allShade * Lin(input.Tint.rgb))
+	return Unlin(diffuse * albedo) * (1 - metal) * (1 - fv) * allShade * input.Tint.rgb
 		+ (fire * albedoD * (1 - metal) + cast + (specular + sky + tree) * allShade) * input.Tint.rgb;
 }
 
