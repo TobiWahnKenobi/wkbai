@@ -84,6 +84,7 @@ namespace Ministry {
 		float power = 0.0f; // AIUtil::UnitPower when seen
 		float x = 0.0f, z = 0.0f;
 		float seen = 0.0f; // the game time it was last seen
+		bool unwatched = false; // its last place has been out of our sight since
 		// the movement (step 1 of the observations, 2026-12-20): the unit's own velocity (m/s,
 		// smoothed over its sightings) and its army's (the mean of the fighters of its player within
 		// 60 m of each other, seen in the same think: one soldier in a melee runs about, an army
@@ -110,6 +111,7 @@ namespace Ministry {
 	float Certainty(const Sighting& s, float now, const Decay& d);
 	struct Picture {
 		std::map<uint32_t, Sighting> sightings; // by object id
+		float looked = -1.0f; // when Intelligence looked last: seen then, a sighting is in sight now
 		// the threat map: per cell of CELL metres, the enemy fighters' and towers' power there and
 		// in the cells around, fading with the sighting's age (a sighting a minute and a half old
 		// counts a third); worked out from the sightings of the last think (on a worker thread)

@@ -30,6 +30,10 @@ struct DiligentPostProcess {
 		// the map-edge fog's start and opaque distance outside the playable area (SetFogEdge):
 		// the fog of war's darkening fades out with it
 		float fogEdgeStart = 1e9f, fogEdgeOpaque = 2e9f;
+		// the scene's fog, by which the darkening fades out where the weather hides the land: the
+		// camera and the weather's share of the fog (0: none), then the FogBuffer's EdgeFog,
+		// AirHaze, AirInfo, FogStartDist and FogEndDist (the shader's PostBuffer from FogCamera on)
+		float sceneFog[20] = {};
 		bool ssao = true, bloom = true;
 		float ssaoRadius = 2.5f;    // world units
 		float ssaoStrength = 0.7f;  // 0: none, 1: fully dark where occluded

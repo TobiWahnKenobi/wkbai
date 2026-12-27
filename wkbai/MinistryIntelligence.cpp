@@ -59,6 +59,29 @@ std::vector<const Sighting*> Picture::of(uint32_t player) const
 	return list;
 }
 
+namespace Seen {
+	bool Knows(ServerGameObject* me, const ServerGameObject* o)
+	{
+		if (Tune("fog", 1.0f) <= 0.0f)
+			return true;
+		const auto& governments = Server::instance->ministries.governments;
+		const auto it = governments.find(me->id);
+		if (it == governments.end())
+			return true;
+		const Picture& pic = it->second->picture;
+		const auto s = pic.sightings.find(o->id);
+		return s != pic.sightings.end() && (s->second.building || s->second.seen >= pic.looked);
+	}
+	static std::vector<ServerGameObject*> Known(ServerGameObject* me, std::vector<ServerGameObject*> found)
+	{
+		found.erase(std::remove_if(found.begin(), found.end(), [me](ServerGameObject* o) { return !Knows(me, o); }), found.end());
+		return found;
+	}
+	std::vector<ServerGameObject*> EnemiesNear(ServerGameObject* me, const Vector3& centre, float radius, bool towers) { return Known(me, AIUtil::EnemiesNear(me, centre, radius, towers)); }
+	std::vector<ServerGameObject*> EnemyBuildingsNear(ServerGameObject* me, const Vector3& centre, float radius) { return Known(me, AIUtil::EnemyBuildingsNear(me, centre, radius)); }
+	std::vector<ServerGameObject*> EnemyPeasantsNear(ServerGameObject* me, const Vector3& centre, float radius) { return Known(me, AIUtil::EnemyPeasantsNear(me, centre, radius)); }
+}
+
 Heading Predict(const Sighting& s, float now, const std::vector<std::pair<float, float>>& ours, float weight, float predictMax)
 {
 	Heading h{ s.x, s.z, 1.0f };
@@ -315,6 +338,7 @@ namespace {
 							s.x = u->position.x;
 							s.z = u->position.z;
 							s.seen = now;
+							s.unwatched = false;
 							s.type = u->blueprint->name;
 						}
 				}
@@ -325,16 +349,27 @@ namespace {
 			for (ServerGameObject* p : enemies)
 				enemyIds.insert(p->id);
 			for (auto it = pic.sightings.begin(); it != pic.sightings.end();) {
-				const Sighting& s = it->second;
+				Sighting& s = it->second;
 				// (a character walked out of sight is not gone: its last spot is still in sight, at the edge, and
 				// it was forgotten at once, the picture all or nothing (a Lakes trace, 2026-12-21: its fighters
-				// "known 100% sure" or none). Gone only when where it probably is now and 40 m around are all in
-				// sight (WKB_MINTUNE keepOutOfSight=0: as before); then its certainty fades by its kind, step 2)
-				bool gone = !live.count(s.id) && isSeen(s.x, s.z);
+				// "known 100% sure" or none). Gone when where it probably is now and 40 m around are all in sight,
+				// and (2026-12-25: one viewer alone never sees that far round, and the dead stayed in the picture for
+				// 3 minutes) when it died in our sight, or when its last place was out of our sight and is seen
+				// again without it, where it probably is now too (WKB_MINTUNE keepOutOfSight=0: all forgotten
+				// at once, 2: the 40 m only); else its certainty fades by its kind, step 2)
+				const bool placeSeen = isSeen(s.x, s.z);
+				bool gone = !live.count(s.id) && placeSeen;
 				if (gone && !s.building && Tune("keepOutOfSight", 1.0f) > 0.0f) {
 					const Heading h = Predict(s, now, {}, 0.0f, Tune("predictMax", 60.0f));
 					gone = isSeen(h.x, h.z) && isSeen(h.x + 40.0f, h.z) && isSeen(h.x - 40.0f, h.z) && isSeen(h.x, h.z + 40.0f) && isSeen(h.x, h.z - 40.0f);
+					if (!gone && Tune("keepOutOfSight", 1.0f) < 2.0f) {
+						const ServerGameObject* u = srv.findObject(s.id);
+						const bool died = (!u || u->deleted) && !s.unwatched && now - s.seen <= 10.0f;
+						gone = died || (s.unwatched && isSeen(h.x, h.z));
+					}
 				}
+				if (!placeSeen)
+					s.unwatched = true;
 				const bool old = !s.building && now - s.seen > FORGET_CHARACTERS;
 				if (gone || old || !enemyIds.count(s.player))
 					it = pic.sightings.erase(it);
@@ -428,13 +463,20 @@ namespace {
 			g.board.report("intel.enemies", (double)enemies.size());
 			// (those whose palace stands: War defends against one alone, MinistryWar.cpp)
 			g.board.report("intel.rivals", (double)std::count_if(enemies.begin(), enemies.end(), [](ServerGameObject* p) { return AIUtil::Palace(p) != nullptr; }));
-			if (myPalace)
+			if (myPalace) {
 				// (held as a fading peak, WKB_MINTUNE threatHold = the factor per report (every 2 s), 0: off:
 				// on Lakes the Elite's militia at the doorstep read 405, 0, 649, 52, 0, 1850 in a minute, the
 				// cell they stood in going dark between two reports; 72 games: off 50 won, 0.5 52, 0.7 51,
 				// 0.85 52, 0.93 51, 0.97 50, the gain on Heavy Forest, army at minute 40 +5%)
-				g.board.report("intel.threat.home", std::max(pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f),
-					Tune("threatHold", 0.85f) * (float)g.board.get("intel.threat.home")));
+				float threat = std::max(pic.threatNear(myPalace->position.x, myPalace->position.z, 250.0f),
+					Tune("threatHold", 0.85f) * (float)g.board.get("intel.threat.home"));
+				// (it ends: 0.85 times the smallest float rounds to itself, so it never came back to 0, and War,
+				// which asks for a threat over 0, kept half of the soldiers at home as guard for the rest of the
+				// game once an enemy had been near; WKB_MINTUNE threatEnd=0: as before)
+				if (threat < Tune("threatEnd", 1.0f))
+					threat = 0.0f;
+				g.board.report("intel.threat.home", threat);
+			}
 			// the map (improvement 6): how far the nearest enemy starts from the palace (their start
 			// cameras, known from the start as in a skirmish's lobby), and each enemy's
 			if (myPalace && !(MinOff() & 16384)) {
@@ -531,7 +573,7 @@ namespace {
 			pendingWidth = in.width;
 			pendingHeight = in.height;
 			pending = std::async(std::launch::async, [in = std::move(in)]() { return ThreatMap(in); });
-			lastThink = now;
+			lastThink = pic.looked = now;
 		}
 		float lastThink = 0.0f;
 
@@ -547,6 +589,8 @@ namespace {
 					snprintf(buf, sizeof(buf), "v %u %.9g %.9g %.9g %.9g", s.id, s.vx, s.vz, s.avx, s.avz);
 					lines.push_back(buf);
 				}
+				if (s.unwatched) // (the same)
+					lines.push_back("o " + std::to_string(s.id));
 			}
 			char buf[40];
 			snprintf(buf, sizeof(buf), "last %.9g", lastThink);
@@ -554,7 +598,7 @@ namespace {
 		}
 		void load(Government& g, const std::string& line) override {
 			if (line.rfind("last ", 0) == 0) {
-				lastThink = (float)atof(line.c_str() + 5);
+				lastThink = g.picture.looked = (float)atof(line.c_str() + 5);
 				return;
 			}
 			if (line.rfind("v ", 0) == 0) {
@@ -564,6 +608,11 @@ namespace {
 					if (auto it = g.picture.sightings.find(id); it != g.picture.sightings.end()) {
 						it->second.vx = vx; it->second.vz = vz; it->second.avx = avx; it->second.avz = avz;
 					}
+				return;
+			}
+			if (line.rfind("o ", 0) == 0) {
+				if (auto it = g.picture.sightings.find((uint32_t)strtoul(line.c_str() + 2, nullptr, 10)); it != g.picture.sightings.end())
+					it->second.unwatched = true;
 				return;
 			}
 			Sighting s;
