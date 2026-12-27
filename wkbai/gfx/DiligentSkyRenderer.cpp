@@ -210,11 +210,6 @@ float3 GradeColour(float3 c)
 // Linear lighting, as the models' and the water's: the
 // clouds' light summed and the clouds laid over the sky in linear light (gamma 2.2), the sky's own
 // colours, the haze and the fog as they were (display values).
-// (always: MarchClouds still asks, its other branches never taken)
-bool LinearLight()
-{
-	return true;
-}
 float3 Lin(float3 c)
 {
 	return sign(c) * pow(abs(c), 2.2);
@@ -1176,13 +1171,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// brown its orange made of the grey)
 		const float gloom = duskK * (1 - clearSky) * smoothstep(0.25, 0.05, sun.y);
 		s = lerp(s, dot(s, float3(0.3, 0.59, 0.11)) * float3(0.93, 0.97, 1.2), 0.75 * gloom);
-		if (LinearLight()) {
-			const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
-				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
-			const float3 hue = Lin(max(s, 0));
-			const float3 lumW = float3(0.2126, 0.7152, 0.0722);
-			s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
-		}
+		const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
+			+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
+		const float3 hue = Lin(max(s, 0));
+		const float3 lumW = float3(0.2126, 0.7152, 0.0722);
+		s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		flashLit += T * (1 - dT) * flash.b;
@@ -1226,23 +1219,19 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
 		rim = rim / (1 + rim);
-		if (LinearLight()) {
-			// (and a thin bright one close to the sun: a cloud in front of the low sun is a dark body with a
-			// gold edge, where the light gets through its thin fringe forwards, strong only within some
-			// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
-			// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
-			// (falling off steadily from the disc to nothing at 40 degrees: a window of 6 to 22 degrees
-			// ended on a visible border, the user, 2026-12-27; the bound before the fall-off, or it
-			// held the rim at full strength until the window had all but closed)
-			float nearK = saturate((mu - 0.766) / 0.23);
-			float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
-			// (three times the wide rim's bound: at its own the edge did not show; six times went white)
-			// (right beside the sun the rim is half as bright again: the last term only counts within some ten
-			// degrees; twice as bright there went to a white glare. Costs nothing: measured 2026-12-27)
-			cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * (3.0 + 1.5 * pow(nearK, 9)))) * duskSun * cWeather.w);
-		}
-		else
-			light += gold * (rim * duskSun * cWeather.w);
+		// (and a thin bright one close to the sun: a cloud in front of the low sun is a dark body with a
+		// gold edge, where the light gets through its thin fringe forwards, strong only within some
+		// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
+		// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
+		// (falling off steadily from the disc to nothing at 40 degrees: a window of 6 to 22 degrees
+		// ended on a visible border, the user, 2026-12-27; the bound before the fall-off, or it
+		// held the rim at full strength until the window had all but closed)
+		float nearK = saturate((mu - 0.766) / 0.23);
+		float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
+		// (three times the wide rim's bound: at its own the edge did not show; six times went white)
+		// (right beside the sun the rim is half as bright again: the last term only counts within some ten
+		// degrees; twice as bright there went to a white glare. Costs nothing: measured 2026-12-27)
+		cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * (3.0 + 1.5 * pow(nearK, 9)))) * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
@@ -2285,8 +2274,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
 	// (the rims added as in the display values over a sky and cloud of about 0.3 there: what they add
 	// there in linear light, bounded and none without them)
-	if (LinearLight())
-		c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
+	c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
 	return c;
 }
 )---";
