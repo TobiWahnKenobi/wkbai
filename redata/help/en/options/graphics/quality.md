@@ -48,6 +48,8 @@ Six levels. Each sets the settings of the other graphics pages (the view distanc
 | Night light distance | 240 | 240 | 240 | 240 | 300 | 400 |
 | [HDR look](picture.md#hdr-look), ground Fresnel | Off | On | On | On | On | On |
 
+The Fog row is where the distance fog begins, as a part of the distance where it ends. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, the weather haze takes its place, and the distance fog is only a short band before the end of the view.
+
 **Original** is the original game's look: its view distance and fog, its water, fire and cloud shadows, its colours, models lit at their corners as in the original, no grass and no effects after the picture.
 
 **Ultra** shows what wkbai can do: nearly every setting at its highest, the whole map in view and the land to the horizon, without the distance fog. Only the [weather's haze](shadows-light.md#weather-haze-air-fog) is left: on a clear day you see to the horizon, rain, snow and mist close the view in. (To see through those too, turn on [Fog off](view-fog.md#fog-off).) The first time a map loads, its far land takes up to about 12 seconds more to build; after that it comes from the disk. Ultra needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
