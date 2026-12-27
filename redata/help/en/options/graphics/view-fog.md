@@ -42,9 +42,7 @@ With Own fog distances: where the fog has hidden everything, 1 to 50,000. Defaul
 
 ## Fog start (of fog end)
 
-Without Own fog distances: where the fog begins, as a part of the distance where it ends: 0 to 0.99, default 0.5 (half way). Smaller values give a long, soft haze; larger ones a short band near the end. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, [Weather haze](shadows-light.md#weather-haze-air-fog) takes this fog's place: the distance fog is then only a short band before the end of the view, and this setting has no effect.
-
-It has no effect in a game with day and night or seasons while [Weather haze](shadows-light.md#weather-haze-air-fog) is on: there the weather decides how far you see. In such a game it is greyed out.
+Without Own fog distances: where the fog begins, as a part of the distance where it ends: 0 to 0.99, default 0.5 (half way). Smaller values give a long, soft haze; larger ones a short band near the end. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, [Weather haze](shadows-light.md#weather-haze-air-fog) takes this fog's place: the distance fog is then only a short band before the end of the view, and this setting has no effect and is greyed out.
 
 ## Own fog colour
 
