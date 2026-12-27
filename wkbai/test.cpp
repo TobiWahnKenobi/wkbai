@@ -3759,7 +3759,8 @@ void Test_MinistryDefence()
 			StepServer(server, 100); // (the Generals think every second)
 			return gov->board.get("war.hunts") - before;
 		};
-		check("a raze without an engine becomes a hunt", raze(false, 9003) == 1.0);
+		const bool hunts = Ministry::Tune("razeEngine", 0.0f) > 0.0f; // (off by default)
+		check(hunts ? "a raze without an engine becomes a hunt" : "a raze without an engine stays a raze (razeEngine off)", raze(false, 9003) == (hunts ? 1.0 : 0.0));
 		check("one with an engine stays a raze", raze(true, 9004) == 0.0);
 	}
 	g_settings["aiTrace"] = 0;

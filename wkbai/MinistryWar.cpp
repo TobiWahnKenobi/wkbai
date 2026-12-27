@@ -238,13 +238,13 @@ static float StructureLeft(Server& srv, ServerGameObject* target)
 	const int si = srv.gameSet->items.names.getIndex("Structural Integrity"), cap = srv.gameSet->items.names.getIndex("Structural Integrity Capacity");
 	return si >= 0 && cap >= 0 && target->getItem(cap) > 0.0f ? target->getItem(si) / target->getItem(cap) : -1.0f;
 }
-// Engines raze, soldiers hunt (2026-12-27, WKB_MINTUNE razeEngine=0 off). A soldier's blow takes 0.1 from a
+// Engines raze, soldiers hunt (2026-12-27; off, WKB_MINTUNE razeEngine=1 on: 288 games won no more with it). A soldier's blow takes 0.1 from a
 // building, an engine's 40 and more; a farm or a piece of stockade has 100, a Keep 1500. In six traced games
 // 14 razes without an engine were out for 57 minutes and razed nothing, 9 with one razed 10 buildings; and
 // the enemy's peasants worked on beside our soldiers. So: a raze needs an engine; without one a hunt goes
 // (a raid of a raze's size at the farms and villages). Two parts with switches of their own: in a raze with
-// engines the soldiers go for the peasants near (razePrey=0 off), and a building that is gone (goneTargets=0 off).
-static bool RazeByEngines() { return Tune("razeEngine", 1.0f) > 0.0f; }
+// engines the soldiers go for the peasants near (off too, razePrey=1 on), and a building that is gone (goneTargets=0 off).
+static bool RazeByEngines() { return Tune("razeEngine", 0.0f) > 0.0f; }
 static const int HUNT_GOAL = 20; // (peasants; a raid's is 8)
 // (by the unit's own items, not its name; the sapper builds the engines and doesn't go)
 static bool CanRaze(const GameSet* gs, const ServerGameObject* u)
@@ -2439,7 +2439,7 @@ namespace {
 			}
 			// (the soldiers of an attack with engines: the peasants near before the walls, which they hardly scratch;
 			// those hacking at a building already too)
-			if (target && Tune("razePrey", 1.0f) > 0.0f) {
+			if (target && Tune("razePrey", 0.0f) > 0.0f) {
 				const std::vector<ServerGameObject*> prey = Seen::EnemyPeasantsNear(me, at, 100.0f);
 				if (!prey.empty())
 					for (ServerGameObject* u : units) {
