@@ -1189,11 +1189,11 @@ namespace {
 				const bool landing = landed >= 3.0f && landedPower > recallFactor * homePower + 50.0f;
 				const bool recall = (ai.ministryDefence ? palaceUnmet : threat > ((MinOff() & 1073741824) ? 1.2f : recallFactor) * homePower + 50.0f) || warned || landing;
 				const float against = std::max({ threat, warned ? approach : 0.0f, landing ? landedPower : 0.0f });
-				// (in part, the attack plan's step 2a, WKB_MINTUNE recallPart=0 off: only what is missing against
+				// (in part, the attack plan's step 2a, off by default: 288 games, no gain; WKB_MINTUNE recallPart=1 on: only what is missing against
 				// 1.2 times the threat, with the soldiers defending already and the towers at the palace; all of
 				// them when those near enough are too few. Of the razes called back 54 % had 1.5 times the
 				// enemy's whole army)
-				if (recall && Tune("recallPart", 1.0f) > 0.0f) {
+				if (recall && Tune("recallPart", 0.0f) > 0.0f) {
 					float there = homePower;
 					for (const Mission& m : g.missions)
 						if (m.kind == Mission::DEFEND)
@@ -2147,10 +2147,10 @@ namespace {
 			const float left = StructureLeft(srv, target);
 			const bool winning = left >= 0.0f && left < 0.5f;
 			// (B: a campaign 15 minutes, 20 while winning: 24-29 soldiers left a palace at 70-84 % in 8)
-			// (the attack plan's step 2b, WKB_MINTUNE progressClock=0 off: an attack goes on as long as it gets on,
+			// (the attack plan's step 2b, off by default: 288 games, no gain; WKB_MINTUNE progressClock=1 on: an attack goes on as long as it gets on,
 			// and ends after 3 minutes, a palace's 5, without any. The razes that ended "too long" had 7.8 times
 			// the enemy's army, the median. Not counted: the siege camp, and a raid's night, the peasants indoors)
-			if (attacking && Tune("progressClock", 1.0f) > 0.0f) {
+			if (attacking && Tune("progressClock", 0.0f) > 0.0f) {
 				const float still = SinceProgress(m, now, m.target, left, (at - Vector3(m.tx, 0, m.tz)).len2xz(), kills);
 				if (m.campUntil > 0.0f || (m.kind == Mission::RAID && g.board.get("war.night") > 0.0))
 					m.progressAt = now;
