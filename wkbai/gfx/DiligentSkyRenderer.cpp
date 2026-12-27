@@ -1273,7 +1273,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			float nearK = saturate((mu - 0.766) / 0.23);
 			float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
 			// (three times the wide rim's bound: at its own the edge did not show; six times went white)
-			cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * 3.0)) * duskSun * cWeather.w);
+			// (right beside the sun the rim is half as bright again: the last term only counts within some ten
+			// degrees; twice as bright there went to a white glare. Costs nothing: measured 2026-12-27)
+			cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * (3.0 + 1.5 * pow(nearK, 9)))) * duskSun * cWeather.w);
 		}
 		else
 			light += gold * (rim * duskSun * cWeather.w);
