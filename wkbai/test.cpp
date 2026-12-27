@@ -3736,6 +3736,32 @@ void Test_MinistryDefence()
 		server.ministries.loadText(server, text);
 		check("in part: saved", text.find("MISSION_GO 9002") != std::string::npos && server.ministries.saveText() == text);
 	}
+	// engines raze, soldiers hunt: a raze of ten Spearmen becomes a hunt, one with a Mangonel stays a raze
+	{
+		Government* gov = server.ministries.governments.at(me->id).get(); // (made anew by the load above)
+		auto raze = [&](bool engine, uint32_t id) {
+			Mission m;
+			m.id = id;
+			m.kind = Mission::RAZE;
+			m.state = Mission::OUT;
+			m.enemy = enemy->id;
+			m.since = m.stateSince = gov->now();
+			m.tx = palace->position.x + 60.0f;
+			m.tz = palace->position.z + 60.0f;
+			for (int i = 0; i < 10; i++)
+				m.units.push_back(server.spawnObject(spear, homeArmy, palace->position + Vector3(60.0f, 0, 60.0f + i), Vector3(0, 0, 0))->id);
+			if (engine)
+				m.units.push_back(server.spawnObject(server.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Mangonel"), homeArmy, palace->position + Vector3(64.0f, 0, 60.0f), Vector3(0, 0, 0))->id);
+			m.startUnits = m.want = (int)m.units.size();
+			gov->missions.clear();
+			gov->missions.push_back(m);
+			const double before = gov->board.get("war.hunts");
+			StepServer(server, 100); // (the Generals think every second)
+			return gov->board.get("war.hunts") - before;
+		};
+		check("a raze without an engine becomes a hunt", raze(false, 9003) == 1.0);
+		check("one with an engine stays a raze", raze(true, 9004) == 0.0);
+	}
 	g_settings["aiTrace"] = 0;
 	printf("DEFENCE all %d\n", (int)all);
 	fflush(stdout);
