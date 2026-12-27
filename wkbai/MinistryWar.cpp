@@ -242,7 +242,8 @@ static float StructureLeft(Server& srv, ServerGameObject* target)
 // building, an engine's 40 and more; a farm or a piece of stockade has 100, a Keep 1500. In six traced games
 // 14 razes without an engine were out for 57 minutes and razed nothing, 9 with one razed 10 buildings; and
 // the enemy's peasants worked on beside our soldiers. So: a raze needs an engine; without one a hunt goes
-// (a raid of a raze's size at the farms and villages); in a raze the soldiers go for the peasants near.
+// (a raid of a raze's size at the farms and villages). Two parts with switches of their own: in a raze with
+// engines the soldiers go for the peasants near (razePrey=0 off), and a building that is gone (goneTargets=0 off).
 static bool RazeByEngines() { return Tune("razeEngine", 1.0f) > 0.0f; }
 static const int HUNT_GOAL = 20; // (peasants; a raid's is 8)
 // (by the unit's own items, not its name; the sapper builds the engines and doesn't go)
@@ -2226,7 +2227,7 @@ namespace {
 			case Mission::RAZE:
 				// (a building known that stands no more, and nobody has seen that yet: they go and look, and
 				// Intelligence forgets it. One game sent 19 razes in a row at the same one, each over in 3 s)
-				if (!target && RazeByEngines() && g.picture.sightings.count(m.target)) {
+				if (!target && Tune("goneTargets", 1.0f) > 0.0f && g.picture.sightings.count(m.target)) {
 					if ((at - Vector3(m.tx, 0, m.tz)).len2xz() < 20.0f)
 						g.picture.sightings.erase(m.target);
 					else if (!units.front()->orderConfig.getCurrentOrder())
@@ -2438,7 +2439,7 @@ namespace {
 			}
 			// (the soldiers of an attack with engines: the peasants near before the walls, which they hardly scratch;
 			// those hacking at a building already too)
-			if (target && RazeByEngines()) {
+			if (target && Tune("razePrey", 1.0f) > 0.0f) {
 				const std::vector<ServerGameObject*> prey = Seen::EnemyPeasantsNear(me, at, 100.0f);
 				if (!prey.empty())
 					for (ServerGameObject* u : units) {
