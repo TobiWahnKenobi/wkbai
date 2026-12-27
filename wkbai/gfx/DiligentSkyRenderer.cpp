@@ -1226,20 +1226,39 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
 		rim = rim / (1 + rim);
-		if (LinearLight())
-			cRim = gold * (rim * duskSun * cWeather.w);
+		if (LinearLight()) {
+			// (and a thin bright one close to the sun: a cloud in front of the low sun is a dark body with a
+			// gold edge, where the light gets through its thin fringe forwards, strong only within some
+			// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
+			// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
+			// (falling off steadily from the disc to nothing at 40 degrees: a window of 6 to 22 degrees
+			// ended on a visible border, the user, 2026-12-27; the bound before the fall-off, or it
+			// held the rim at full strength until the window had all but closed)
+			float nearK = saturate((mu - 0.766) / 0.23);
+			float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
+			// (three times the wide rim's bound: at its own the edge did not show; six times went white)
+			// (right beside the sun the rim is half as bright again: the last term only counts within some ten
+			// degrees; twice as bright there went to a white glare. Costs nothing: measured 2026-12-27)
+			cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * (3.0 + 1.5 * pow(nearK, 9)))) * duskSun * cWeather.w);
+		}
 		else
 			light += gold * (rim * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
-	float fade = exp(-t0 / 5000);
+	// (in clear air the far clouds stay longer, a fade length of 12000 against the 5000 of rain, snow
+	// and fog (AirInfo, the weather's air): on a clear day the deck was gone into the haze well before
+	// the horizon. The old formula with another length costs nothing; a smoothstep over the distance
+	// and a veil over the far clouds each cost 0.3-0.6 ms, measured 2026-12-27)
+	const float wetAir = AirInfo.x != 0 ? saturate(AirInfo.z * 3) : 0;
+	float fade = exp(-t0 / lerp(12000, 5000, wetAir));
 	// (reaching beyond's at the march's end, 9000 units: fade over the last stretch to 0)
 	fade *= saturate((9000 - t0) / 2500);
 	// and by the elevation too, over the lowest 9 degrees: by the distance alone the change from
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
 	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
-	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
+	// (in clear air over the lowest 2 degrees only: the clouds reach nearer to the horizon)
+	fade = min(fade, smoothstep(0.004, lerp(0.04, 0.1, wetAir), rd.y));
 	fade = lerp(fade, sqrt(fade), glow * (1 - away));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
@@ -1266,7 +1285,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
-	cRim *= fade;
+	cRim *= fade; // (a fade of its own by the sun's nearness cost 0.5 ms in every view, also by day: measured 2026-12-27)
 	float trans = lerp(1, T, fade) * (1 - far);
 	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
 	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
