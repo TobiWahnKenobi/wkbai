@@ -1248,7 +1248,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		light *= (1 - closed) / max(1 - T, 1e-3);
 		T = closed;
 	}
-	float sunNear = 0;
 	if (duskK > 0 && T < 0.98) {
 		const float alpha = 1 - T;
 		const float edge = sqrt(saturate(4 * alpha * (1 - alpha))); // (a wider band than the partial cover alone)
@@ -1268,11 +1267,13 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			// gold edge, where the light gets through its thin fringe forwards, strong only within some
 			// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
 			// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
-			sunNear = smoothstep(0.93, 0.995, mu);
-			float rimNear = duskK * (1 - 0.7 * sheetiness) * sunNear * edge * edge * thr * 4.0;
-			rimNear = rimNear / (1 + rimNear);
+			// (falling off steadily from the disc to nothing at 40 degrees: a window of 6 to 22 degrees
+			// ended on a visible border, the user, 2026-12-27; the bound before the fall-off, or it
+			// held the rim at full strength until the window had all but closed)
+			float nearK = saturate((mu - 0.766) / 0.23);
+			float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
 			// (three times the wide rim's bound: at its own the edge did not show; six times went white)
-			cRim = gold * ((rim + rimNear * 3.0) * duskSun * cWeather.w);
+			cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * 3.0)) * duskSun * cWeather.w);
 		}
 		else
 			light += gold * (rim * duskSun * cWeather.w);
@@ -1318,7 +1319,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
-	cRim *= lerp(fade, sqrt(fade), sunNear); // (the rim by the sun kept further into the horizon's haze: it is where the sun stands)
+	cRim *= fade; // (a fade of its own by the sun's nearness cost 0.5 ms in every view, also by day: measured 2026-12-27)
 	float trans = lerp(1, T, fade) * (1 - far);
 	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
 	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
