@@ -28,7 +28,9 @@ How strong the colours are: 0 (black and white) to 2 (twice as strong), default 
 
 ## HDR look
 
-On (the default): the picture looks as on an HDR screen, also on an ordinary one. Bright colours keep their colour as they near white instead of washing out, the highlights fade to white softly, and the noon sky keeps its blue down to the horizon instead of a grey band. By day the picture gets a little more contrast (Filmic contrast) and colour (Vibrance), and its brightness follows what you look at (Eye adaptation). Dawn, dusk and the night look as before. Off: the colours as before. **Cost:** very small.
+On (the default): by day the picture gets a little more contrast (Filmic contrast) and colour (Vibrance), and its brightness follows what you look at (Eye adaptation). At night it changes nothing. Off: none of the three, whatever their own settings say. **Cost:** very small.
+
+On or off, bright colours keep their colour as they near white instead of washing out, and the highlights fade to white softly.
 
 ## Vibrance
 
@@ -74,4 +76,4 @@ Off (the default). On: the picture goes to the screen as HDR10, and the sun on w
 
 With the HDR output on. **HDR paper white (nits):** how bright white is, the interface's and the scene's ordinary white: 80 to 500, default 200. Raise it in a bright room. **HDR peak (nits, 0: the screen's):** the brightest the highlights may get, up to 4000; 0 (the default) takes the peak the screen reports, 1000 if it reports none.
 
-> wkbai: the original has no picture controls; these are wkbai's own. With the HDR look off and the rest at their defaults the colours are unchanged.
+> wkbai: the original has no picture controls; these are wkbai's own. Even with the HDR look off, very bright places are softer than in the original, which cuts them off at white.
