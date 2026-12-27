@@ -1,12 +1,12 @@
 ---
 title: Picture
-ids: [ui/frontend/options/picture, option/exposure#exposure, option/brightness#brightness, option/contrast#contrast, option/saturation#saturation, option/hdrLook#hdr-look, option/vibrance#vibrance, option/filmicContrast#filmic-contrast, option/eyeAdaptation#eye-adaptation, option/lookTemperature#colour-temperature-and-tint, option/lookTint#colour-temperature-and-tint, option/lookShadows#shadows-midtones-and-highlights, option/lookMidtones#shadows-midtones-and-highlights, option/lookHighlights#shadows-midtones-and-highlights, option/vignette#vignette, option/filmGrain#film-grain, option/lightShaftStrength#light-shafts, option/resetPicture#reset-picture, option/hdrPipeline#hdr-pipeline, option/linearLighting#linear-lighting, option/hdrOutput#hdr-output-hdr10, option/paperWhite#hdr-paper-white-and-hdr-peak, option/hdrPeak#hdr-paper-white-and-hdr-peak]
+ids: [ui/frontend/options/picture, option/exposure#exposure, option/brightness#brightness, option/contrast#contrast, option/saturation#saturation, option/hdrLook#hdr-look, option/vibrance#vibrance, option/filmicContrast#filmic-contrast, option/eyeAdaptation#eye-adaptation, option/lookTemperature#colour-temperature-and-tint, option/lookTint#colour-temperature-and-tint, option/lookShadows#shadows-midtones-and-highlights, option/lookMidtones#shadows-midtones-and-highlights, option/lookHighlights#shadows-midtones-and-highlights, option/vignette#vignette, option/filmGrain#film-grain, option/lightShaftStrength#light-shafts, option/resetPicture#reset-picture, option/hdrOutput#hdr-output-hdr10, option/paperWhite#hdr-paper-white-and-hdr-peak, option/hdrPeak#hdr-paper-white-and-hdr-peak]
 order: 70
 ---
 
 # Picture
 
-The colours of the 3D scene, as on a television. The interface (menus, panels, text) isn't changed by them. **Cost:** none, but for the HDR look's and the HDR pipeline's small ones.
+The colours of the 3D scene, as on a television. The interface (menus, panels, text) isn't changed by them. **Cost:** none, but for the HDR look's small one.
 
 ![Graphics > Picture](shot:options-picture)
 
@@ -64,19 +64,11 @@ How bright the shafts of sunlight between the cloud shadows are, with [Clouds](s
 
 ## Reset picture
 
-Puts the picture's tuning back to its defaults: Exposure, Brightness, Contrast, Saturation, Vibrance, Filmic contrast, Colour temperature and tint, Shadows, midtones and highlights, Vignette, Film grain and Light shafts, and the [Bloom threshold and intensity](effects.md#bloom-threshold). The switches (HDR look, Eye adaptation, HDR pipeline, Linear lighting, HDR output) stay as they are; the page's [Default](../index.md#default) button puts those back too. Cancel undoes it, as any change.
-
-## HDR pipeline
-
-Off (the default). On: the 3D scene is drawn with the light above white kept, and the picture's curve (the HDR look) is applied once at the end, after the bloom, the light shafts and the see-through things, instead of in each part of the scene. The picture looks nearly the same; it is the base for Linear lighting and the HDR output. Takes effect after a restart. **Cost:** small (the picture takes more memory).
-
-## Linear lighting
-
-With the HDR pipeline and the HDR look on; off at first. Models, the ground, the grass, the water, smoke and waterfalls, the sky and the clouds add up their light in linear light, as real light adds up, and only then turn it into the screen's colours: lit sides and shadows, the sun and the sky's light mix more naturally.
+Puts the picture's tuning back to its defaults: Exposure, Brightness, Contrast, Saturation, Vibrance, Filmic contrast, Colour temperature and tint, Shadows, midtones and highlights, Vignette, Film grain and Light shafts, and the [Bloom threshold and intensity](effects.md#bloom-threshold). The switches (HDR look, Eye adaptation, HDR output) stay as they are; the page's [Default](../index.md#default) button puts those back too. Cancel undoes it, as any change.
 
 ## HDR output (HDR10)
 
-Off (the default). On: the picture goes to the screen as HDR10, and the sun on water, fires and the sky's brightest parts shine brighter than the white of the interface, up to the screen's peak. It needs the [Direct3D 12 renderer](../system.md#renderer) and a screen Windows runs in HDR (Windows' display settings: **Use HDR**); otherwise it stays off, and the [log](../../troubleshooting.md#the-log) says why. It draws the scene as the HDR pipeline does; for Linear lighting, turn the HDR pipeline on too. Takes effect after a restart.
+Off (the default). On: the picture goes to the screen as HDR10, and the sun on water, fires and the sky's brightest parts shine brighter than the white of the interface, up to the screen's peak. It needs the [Direct3D 12 renderer](../system.md#renderer) and a screen Windows runs in HDR (Windows' display settings: **Use HDR**); otherwise it stays off, and the [log](../../troubleshooting.md#the-log) says why. Takes effect after a restart.
 
 ## HDR paper white and HDR peak
 

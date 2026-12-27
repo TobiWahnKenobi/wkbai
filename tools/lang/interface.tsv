@@ -64,8 +64,6 @@ option.vignette	Vignette
 option.filmGrain	Film grain
 option.lightShaftStrength	Light shafts
 option.resetPicture	Reset picture
-option.hdrPipeline	HDR pipeline
-option.linearLighting	Linear lighting
 option.hdrOutput	HDR output (HDR10)
 option.paperWhite	HDR paper white (nits)
 option.hdrPeak	HDR peak (nits, 0: the screen's)

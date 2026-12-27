@@ -7182,10 +7182,8 @@ void ClientInterface::iter()
 	fogOfWar.memoryOn = fogOn;
 	fogOfWar.update(client);
 	if (postGfx) {
-		const bool effects = UseEnhancedRenderers(gfx) && (g_renderSettings.ssao || g_renderSettings.bloom || g_renderSettings.antiAliasing > 0 || g_renderSettings.upscaling > 0);
-		// (the HDR pipeline: always, the world's renderers draw into its float target only)
-		const bool floatScene = postGfx->scenePipeline;
-		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn || floatScene), UseEnhancedRenderers(gfx));
+		// (always with a level: the world's renderers draw into the float target only)
+		postGfx->BeginPostProcessing(client->getLevel() != nullptr, UseEnhancedRenderers(gfx));
 	}
 	gfx->ClearFrame(true, true, fogColour);
 	gfx->BeginDrawing();
