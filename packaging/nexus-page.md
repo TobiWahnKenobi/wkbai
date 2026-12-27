@@ -147,6 +147,11 @@ program, which is never shipped.
 
 ## Changelog (Nexus "Changelogs" field)
 
+**0.9.3 (prerelease)** - not released yet; the list of changes is still to be written.
+- Everyone in an online game needs the same version: please update together. 0.9.3 does not play
+  with 0.9.2.
+- Recordings of games with AI players from 0.9.2 or earlier may play differently.
+
 **0.9.2 (prerelease)** - fixes for online games, and for a crash.
 - Players whose "Improved mixed formations" option differed could go out of sync in the same game.
   Now the host's choice counts for everyone, and a saved game keeps the choice it was played with.
@@ -227,6 +232,9 @@ These steps need the owner and their account; Claude does none of them.
 5. **Upload the source zip too** (`wkbai-0.9.2-prerelease-source.zip`, as a Miscellaneous file): the
    GPL asks for the source beside the program. No GitHub release or tag is needed; the installer and
    SOURCE.txt also link the exact commit, which works once that commit is pushed.
+   **From 0.9.3 on, upload each file as a new version of the one that is there** (the script's
+   `--updates`: 11 the installer, 12 the zip, 13 the source), not as a file of its own: the page then
+   shows one of each, and the new installer takes over as the primary download.
 6. **Code signing (optional):** without it, Windows SmartScreen warns on the installer
    ("Windows protected your PC", More info > Run anyway), and some antivirus programs may flag the
    unsigned exe. A certificate (OV/EV from a CA, Azure Trusted Signing, or SignPath's free

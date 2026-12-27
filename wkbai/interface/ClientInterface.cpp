@@ -1822,8 +1822,12 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			if (s.fogFar > viewDistance)
 				ImGui::TextDisabled("Fog far is capped at the view distance (%.0f)", viewDistance);
 		}
-		else
+		else {
+			// (the weather haze makes the fog in a game with day and night or seasons: writeFogBuffer)
+			ImGui::BeginDisabled(s.airFog && g_environment.air.on);
 			ImGui::SliderFloat("Fog start (of fog end)", &s.fogStart, 0.0f, 0.99f, "%.2f");
+			ImGui::EndDisabled();
+		}
 		ImGui::EndDisabled();
 		ImGui::Checkbox("Map-edge fog", &s.edgeFog);
 		ImGui::TextDisabled("The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains");
@@ -7178,10 +7182,8 @@ void ClientInterface::iter()
 	fogOfWar.memoryOn = fogOn;
 	fogOfWar.update(client);
 	if (postGfx) {
-		const bool effects = UseEnhancedRenderers(gfx) && (g_renderSettings.ssao || g_renderSettings.bloom || g_renderSettings.antiAliasing > 0 || g_renderSettings.upscaling > 0);
-		// (the HDR pipeline: always, the world's renderers draw into its float target only)
-		const bool floatScene = postGfx->scenePipeline;
-		postGfx->BeginPostProcessing(client->getLevel() && (effects || fogOn || floatScene), UseEnhancedRenderers(gfx));
+		// (always with a level: the world's renderers draw into the float target only)
+		postGfx->BeginPostProcessing(client->getLevel() != nullptr, UseEnhancedRenderers(gfx));
 	}
 	gfx->ClearFrame(true, true, fogColour);
 	gfx->BeginDrawing();

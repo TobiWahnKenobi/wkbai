@@ -6,7 +6,7 @@ with Direct3D 12 and ray tracing (without, the ray-traced shaders are left out a
     python -I tools/ship_shaders.py --game "C:/Program Files (x86)/Steam/steamapps/common/Warrior Kings - Battles"
         [--build build/wkbai/RelWithDebInfo] [--work <folder>] [--check-only]
 
-1. The folder is emptied and the game run at three quality tiers, with FSR 3 and with the HDR pipeline, on a map
+1. The folder is emptied and the game run at three quality tiers, and with FSR 3, on a map
    with water, the shaders written by "shaderExport".
 2. The same runs again, each with an empty user folder, must compile nothing (a shader that fails on this
    computer is reported and not counted). They run as if this computer had other compilers and another cache
@@ -26,13 +26,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 # name, the quality tier (the benchmark's "preset"; None: the settings alone, over the defaults), settings.
-# (nearly every shader is made whatever the settings are; what differs: ray tracing, FSR 3 and the HDR targets)
+# (nearly every shader is made whatever the settings are; what differs: ray tracing and FSR 3)
 RUNS = [
     ('Original', 'Original', {}),
     ('High', 'High', {}),
     ('Ultra', 'Ultra', {}),
     ('FSR 3', None, {'antiAliasing': 3, 'upscaling': 1, 'upscaler': 1}),
-    ('HDR', None, {'hdrPipeline': True, 'linearLighting': True}),
 ]
 
 

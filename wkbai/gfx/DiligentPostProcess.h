@@ -30,6 +30,10 @@ struct DiligentPostProcess {
 		// the map-edge fog's start and opaque distance outside the playable area (SetFogEdge):
 		// the fog of war's darkening fades out with it
 		float fogEdgeStart = 1e9f, fogEdgeOpaque = 2e9f;
+		// the scene's fog, by which the darkening fades out where the weather hides the land: the
+		// camera and the weather's share of the fog (0: none), then the FogBuffer's EdgeFog,
+		// AirHaze, AirInfo, FogStartDist and FogEndDist (the shader's PostBuffer from FogCamera on)
+		float sceneFog[20] = {};
 		bool ssao = true, bloom = true;
 		float ssaoRadius = 2.5f;    // world units
 		float ssaoStrength = 0.7f;  // 0: none, 1: fully dark where occluded
@@ -68,7 +72,8 @@ struct DiligentPostProcess {
 		// a lightning strike's light (0 to 1): the bolt not darkened by the fog of war
 		float lightningFlash = 0.0f;
 		float rainbow[4] = { 0, 0, 0, 0 };
-		// the HDR look (RenderSettings::hdrLook): on (1), vibrance, the filmic contrast's strength;
+		// the HDR look (RenderSettings::hdrLook): unused, vibrance, the output's top (0: 1), the
+		// filmic contrast's strength;
 		// measure the scene's brightness for the eye's adaptation (sceneLuminance)
 		float look[4] = { 0, 0, 0, 0 };
 		// the picture's tuning (RenderSettings::lookTemperature ... filmGrain): the white balance's
@@ -82,7 +87,7 @@ struct DiligentPostProcess {
 	static constexpr float NO_OBJECT_MOTION = 32768.0f;
 
 	// colorFormat: the composite's and the anti-aliasing's (the back buffer's); sceneFormat: the
-	// scene's colour target and its copies (RGBA16F with the HDR pipeline; unknown: colorFormat)
+	// scene's colour target and its copies (RGBA16F; unknown: colorFormat)
 	DiligentPostProcess(Diligent::IRenderDevice* device, Diligent::TEXTURE_FORMAT colorFormat, Diligent::TEXTURE_FORMAT depthFormat,
 		Diligent::TEXTURE_FORMAT sceneFormat = Diligent::TEX_FORMAT_UNKNOWN);
 	~DiligentPostProcess();

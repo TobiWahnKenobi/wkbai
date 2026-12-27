@@ -23,7 +23,7 @@ The top row of tabs holds the groups; Graphics, Controls and Sound have a second
 
 | Tab | Pages |
 |---|---|
-| **Graphics** | [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
+| **Graphics** | [Quality](graphics/quality.md), [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
 | **Controls** | [Keyboard](controls/keyboard.md), [Mouse](controls/mouse.md), [Camera](controls/camera.md) |
 | **Interface** | [Interface](interface.md) |
 | **Sound** | [General](sound.md), [Ambience](ambience.md) |
@@ -50,7 +50,7 @@ Each group remembers the page you had open in it. Some settings have no place in
 
 ## Default
 
-On every Graphics page, the **Default** button at the bottom left puts that page's settings back to wkbai's defaults. The other pages are left as they are. OK keeps the change; Cancel undoes it with the rest.
+On every Graphics page except Quality, the **Default** button at the bottom left puts that page's settings back to wkbai's defaults. Those are not the settings of your [graphics quality](graphics/quality.md): to get these back, choose the quality again. The other pages are left as they are. OK keeps the change; Cancel undoes it with the rest.
 
 ## Where to start with graphics
 

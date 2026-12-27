@@ -8,6 +8,7 @@
 #include "../settings.h"
 #include <nlohmann/json.hpp>
 #include <cstdio>
+#include <fstream>
 #include <string>
 
 void Test_GraphicsPresets()
@@ -62,13 +63,23 @@ void Test_GraphicsPresets()
 		RenderSettings v;
 		ApplyGraphicsPreset(v, PRESET_VERYHIGH, true);
 		check(v.waterQuality == RenderSettings::WATER_VERYHIGH && v.cloudQuality == 2 && v.dynamicGI == 2 && v.pomTerrain > 0
-			&& v.shadowResolution == 4 && v.extendMap == 1 && !v.rtShadows && !v.rtReflections,
-			"Very high: water Very high, clouds High, GI High, terrain POM, shadow detail 4, Extend map Near, no ray tracing");
+			&& v.shadowResolution == 4 && v.extendMap == 2 && v.farLandTrees && !v.rtShadows && !v.rtReflections,
+			"Very high: water Very high, clouds High, GI High, terrain POM, shadow detail 4, Extend map Far with its trees, no ray tracing");
 		RenderSettings u;
 		ApplyGraphicsPreset(u, PRESET_ULTRA, true);
-		check(u.waterQuality == RenderSettings::WATER_ULTRA && u.cloudQuality == 3 && u.cloudDetail == 2 && u.dynamicGI == 3 && u.rtShadows
-			&& u.rtReflections && u.modelReflections == 2 && u.extendMap == 2,
-			"Ultra (ray tracing): water Ultra, clouds Ultra with High detail, GI Ultra, RT shadows and reflections, model reflections Ultra, Extend map Far");
+		check(u.waterQuality == RenderSettings::WATER_ULTRA && u.cloudQuality == 3 && u.cloudDetail == 4 && u.dynamicGI == 3 && u.rtShadows
+			&& u.rtReflections && u.modelReflections == 2 && u.extendMap == 3 && u.extendMapDetail == 3 && u.snowQuality == 3 && u.grassDistance == 200.0f,
+			"Ultra (ray tracing): water, clouds, GI and snow Ultra, RT shadows and reflections, Extend map to the horizon at Ultra detail, grass to 200");
+		check(o.farClip == 350.0f && !o.farClipWholeMap && !o.fogOff && !o.fogCustom && o.fogStart == 0.5f && !o.airFog && !o.hdrLook && o.terrainFresnel == 0.0f
+			&& o.wetSurfaces == 0 && !o.leafScattering && o.bumpMapping && o.characterShadows,
+			"Original: the original's view distance and fog (350, from half way), no weather haze, HDR look, ground sheen, wet surfaces or light through leaves");
+		check(l.farClip < m.farClip && m.farClip < h.farClip && h.farClip < v.farClip && !v.farClipWholeMap && !v.fogOff && u.farClipWholeMap && !u.fogOff
+			&& !u.fogCustom && u.airFog,
+			"the view distance grows from tier to tier; Ultra the whole map, with the weather's haze");
+		RenderSettings back = u;
+		ApplyGraphicsPreset(back, PRESET_ORIGINAL, true);
+		check(!back.farClipWholeMap && !back.fogOff && back.farClip == 350.0f && OwnPresetChoices(back, PRESET_ORIGINAL, true) == 0,
+			"Original after Ultra: the original's view distance and fog again");
 		RenderSettings un;
 		ApplyGraphicsPreset(un, PRESET_ULTRA, false);
 		check(!un.rtShadows && !un.rtReflections && un.modelReflections == v.modelReflections && un.waterQuality == RenderSettings::WATER_ULTRA
@@ -82,6 +93,14 @@ void Test_GraphicsPresets()
 		ApplyGraphicsPreset(rs, PRESET_HIGH, false);
 		rs.exposure = 1.4f; rs.vsync = false; rs.farClip = 900.0f; rs.upscaling = 2; rs.motionBlur = 0.3f; rs.displayMode = 1;
 		check(DetectGraphicsPreset(rs, false) == PRESET_HIGH, "High with the picture, view distance, V-sync, upscaling and display changed: still High");
+		check(OwnPresetChoices(rs, PRESET_HIGH, false) == PRESET_OWN_VIEW, "its own view distance told");
+		ApplyGraphicsPreset(rs, PRESET_HIGH, false);
+		check(OwnPresetChoices(rs, PRESET_HIGH, false) == 0, "High chosen again: the tier's view distance and fog");
+		rs.fogNear = 20.0f; rs.fogFar = 90.0f;
+		check(OwnPresetChoices(rs, PRESET_HIGH, false) == 0, "fog distances that aren't used don't count");
+		rs.fogCustom = true; rs.hdrLook = false;
+		check(DetectGraphicsPreset(rs, false) == PRESET_HIGH && OwnPresetChoices(rs, PRESET_HIGH, false) == (PRESET_OWN_VIEW | PRESET_OWN_LOOK),
+			"High with own fog distances and the HDR look off: still High, both told");
 		rs.cloudQuality = 3;
 		check(DetectGraphicsPreset(rs, false) == PRESET_CUSTOM, "High with Cloud quality Ultra: Custom");
 		ApplyGraphicsPreset(rs, PRESET_HIGH, false);
@@ -101,8 +120,71 @@ void Test_GraphicsPresets()
 			g_renderSettings.save();
 			g_renderSettings = RenderSettings();
 			g_renderSettings.load();
-			check(DetectGraphicsPreset(g_renderSettings, false) == t, std::string(GraphicsPresetName(t)) + ": saved and loaded, found again");
+			check(DetectGraphicsPreset(g_renderSettings, false) == t && OwnPresetChoices(g_renderSettings, t, false) == 0
+				&& g_settings.value("graphicsPresetVersion", 0) == PRESET_VERSION,
+				std::string(GraphicsPresetName(t)) + ": saved and loaded, found again");
 		}
+		// a file of the tiers' first version (PRESET_VERSION 1): Ultra without ray tracing and High as
+		// wkbai saved them until 2026-12-26, written out here so that a change of the tables shows
+		const GpuInfo card = g_gpuInfo;
+		g_gpuInfo.rayTracing = false;
+		const nlohmann::json ultra1 = {
+			{ "waterSetting", 7 }, { "waterfalls", 4 }, { "waterFlow", true }, { "ssReflections", true }, { "cloudReflections", true }, { "rtReflections", false },
+			{ "fireQuality", 2 }, { "fireLights", true }, { "weatherEffects", 3 }, { "snowQuality", 2 }, { "iceQuality", 2 }, { "rainbows", true }, { "heatShimmer", true },
+			{ "cloudShadows", true }, { "dynamicClouds", 3 }, { "cloudQuality", 3 }, { "cloudDetail", 2 }, { "skyGI", true }, { "dynamicGI", 3 }, { "skyLight", true },
+			{ "modelLighting", true }, { "modelReflections", 1 }, { "pomModels", 2 }, { "pomTerrain", 3 }, { "terrainTessellation", 3 }, { "extendMap", 2 },
+			{ "extendMapDetail", 1 }, { "extendMapShadows", true }, { "farLandTextures", true }, { "grass", true }, { "grassDensity", 4.0 }, { "grassDistance", 160.0 },
+			{ "grassWind", 2 }, { "windTrees", 2 }, { "ssao", true }, { "bloom", true }, { "contactShadows", true }, { "antiAliasing", 3 }, { "staticShadows", true },
+			{ "wallShadows", true }, { "realCharacterShadows", true }, { "shadowResolution", 4 }, { "rtShadows", false }, { "anisotropy", 16 } };
+		nlohmann::json high1 = ultra1;
+		high1.update({ { "waterSetting", 5 }, { "waterfalls", 3 }, { "weatherEffects", 2 }, { "snowQuality", 1 }, { "iceQuality", 1 }, { "cloudQuality", 1 }, { "cloudDetail", 1 },
+			{ "dynamicGI", 1 }, { "pomTerrain", 0 }, { "terrainTessellation", 2 }, { "extendMap", 0 }, { "farLandTextures", false }, { "grassDensity", 3.0 },
+			{ "grassDistance", 80.0 }, { "shadowResolution", 2 }, { "farLandTrees", false }, { "farLandTreeShadows", false }, { "treeGroundShadows", true } });
+		auto start = [&](const nlohmann::json& file) {
+			g_settings = before;
+			g_settings.erase("test"); // (a test's own file is never changed)
+			g_settings.update(file);
+			g_renderSettings = RenderSettings();
+			g_renderSettings.load();
+			return UpgradeSavedPreset();
+		};
+		// (is: the tier after the start; own: what of the player's was kept)
+		auto now = [&](int is, unsigned own) {
+			return DetectGraphicsPreset(g_renderSettings, false) == is && (is == PRESET_CUSTOM || OwnPresetChoices(g_renderSettings, is, false) == own);
+		};
+		check(start(ultra1) == PRESET_ULTRA && now(PRESET_ULTRA, 0) && g_renderSettings.farClipWholeMap && !g_renderSettings.fogOff && g_renderSettings.appliedExtendMap == 3
+			&& g_settings.value("extendMap", 0) == 3 && g_settings.value("graphicsPreset", "") == "Ultra",
+			"a file saved on the first version's Ultra (before the far land trees): today's Ultra, saved");
+		// the note about it: once, gone from the file at once, with the page's other changes unsaved
+		{
+			auto file = []() { std::ifstream in("wkconfig.json"); return nlohmann::json::parse(in, nullptr, false); };
+			const bool saved = file().contains("graphicsPresetNote");
+			BeginEditMenuOptions();
+			g_settings["fogStart"] = 0.33;
+			const bool first = TakePresetNote(), second = TakePresetNote();
+			const nlohmann::json left = file();
+			const bool unsaved = g_settings.value("fogStart", 0.0) == 0.33 && left.is_object() && left.value("fogStart", 0.0) != 0.33;
+			RevertMenuOptions();
+			check(saved && first && !second && !left.contains("graphicsPresetNote") && unsaved && !TakePresetNote(),
+				"moved from Ultra: the note, once, also with the Options cancelled; the unsaved changes not saved with it");
+		}
+		check(UpgradeSavedPreset() == PRESET_CUSTOM && !TakePresetNote(), "only once, the note too");
+		check(start(high1) == PRESET_HIGH && now(PRESET_HIGH, 0) && !TakePresetNote(), "the first version's High: today's High, no note");
+		nlohmann::json own = high1;
+		own.update({ { "farClip", 2000.0 }, { "fogStart", 0.8 }, { "hdrLook", false } });
+		check(start(own) == PRESET_HIGH && now(PRESET_HIGH, PRESET_OWN_VIEW | PRESET_OWN_LOOK) && g_renderSettings.farClip == 2000.0f && g_renderSettings.fogStart == 0.8f
+			&& !g_renderSettings.hdrLook && g_renderSettings.cloudDetail == 2, "with a view distance, fog start and HDR look of the player's: those kept, the rest today's High");
+		own = high1;
+		own["cloudQuality"] = 3;
+		check(start(own) == PRESET_CUSTOM && g_renderSettings.cloudQuality == 3 && g_renderSettings.cloudDetail == 1 && !g_settings.contains("graphicsPresetVersion")
+			&& !TakePresetNote(), "the player's own mix: untouched, no note");
+		own = high1;
+		own.erase("waterSetting");
+		check(start(own) == PRESET_CUSTOM, "a file with only some of the settings: untouched");
+		own = high1;
+		own["menuTest"] = nlohmann::json::object();
+		check(start(own) == PRESET_CUSTOM && g_renderSettings.cloudDetail == 1, "a test's file: untouched");
+		g_gpuInfo = card;
 		g_renderSettings = keep;
 		g_settings = before;
 		SaveSettings();
@@ -143,9 +225,13 @@ void Test_GraphicsPresets()
 			{ "NVIDIA GeForce RTX 4060", GpuInfo::DISCRETE, 8188, true, PRESET_HIGH },
 			{ "NVIDIA GeForce RTX 3060", GpuInfo::DISCRETE, 12288, true, PRESET_VERYHIGH },
 			{ "AMD Radeon RX 6900 XT", GpuInfo::DISCRETE, 16368, true, PRESET_VERYHIGH },
-			{ "NVIDIA GeForce RTX 4090", GpuInfo::DISCRETE, 24564, true, PRESET_ULTRA },
-			{ "AMD Radeon RX 7900 XTX", GpuInfo::DISCRETE, 24560, true, PRESET_ULTRA },
-			{ "NVIDIA GeForce RTX 4080 SUPER", GpuInfo::DISCRETE, 16376, true, PRESET_ULTRA },
+			{ "NVIDIA GeForce RTX 4090", GpuInfo::DISCRETE, 24564, true, PRESET_VERYHIGH },
+			{ "AMD Radeon RX 7900 XTX", GpuInfo::DISCRETE, 24560, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 4080 SUPER", GpuInfo::DISCRETE, 16376, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 5080", GpuInfo::DISCRETE, 16303, true, PRESET_VERYHIGH },
+			{ "AMD Radeon RX 9070 XT", GpuInfo::DISCRETE, 16304, true, PRESET_VERYHIGH },
+			{ "NVIDIA GeForce RTX 5090", GpuInfo::DISCRETE, 32607, true, PRESET_ULTRA },
+			{ "NVIDIA GeForce RTX 5090 Laptop GPU", GpuInfo::DISCRETE, 24463, true, PRESET_VERYHIGH },
 			{ "NVIDIA GeForce RTX 5090 (no ray tracing reported)", GpuInfo::DISCRETE, 32607, false, PRESET_HIGH },
 			{ "Some card", GpuInfo::UNKNOWN, 0, false, PRESET_MEDIUM },
 		};

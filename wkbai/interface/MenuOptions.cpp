@@ -182,16 +182,6 @@ namespace {
 			list.push_back(o);
 		}
 		{
-			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
-			// once at the end (the targets' formats: a restart)
-			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
-			o.needsRestart = true;
-			list.push_back(o);
-			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline and the HDR look
-			list.push_back(withEnabled(toggle("linearLighting", "picture", "Linear lighting", rs.linearLighting),
-				[&rs]() { return rs.hdrPipeline && rs.hdrLook; }));
-		}
-		{
 			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak
 			// (0: the screen's)
 			MenuOption o = toggle("hdrOutput", "picture", "HDR output (HDR10)", rs.hdrOutput);
@@ -989,6 +979,24 @@ void BeginEditMenuOptions()
 {
 	g_optionsSnapshot = g_settings;
 	g_optionsLanguage = Loc::CurrentLanguage();
+}
+
+bool TakePresetNote()
+{
+	const char* const key = "graphicsPresetNote";
+	if (!g_settings.contains(key))
+		return false;
+	g_settings.erase(key);
+	// (while the Options are open, the file gets the settings as they were when they opened)
+	if (g_optionsSnapshot.is_object() && g_optionsSnapshot.contains(key)) {
+		g_optionsSnapshot.erase(key);
+		std::swap(g_settings, g_optionsSnapshot);
+		SaveSettings();
+		std::swap(g_settings, g_optionsSnapshot);
+	}
+	else
+		SaveSettings();
+	return true;
 }
 
 // A page's settings back to their defaults (the Options screen's Default button, the graphics

@@ -47,6 +47,8 @@ The quickest way: a lower [graphics quality](quality.md#graphics-quality), or le
 4. **Bounced light** off, **Weather and season effects** to Low.
 5. **Grass distance** and **Grass density** down ([Terrain and grass](terrain-grass.md)).
 
+If you started from Very high or Ultra, also try a shorter [view distance](view-fog.md#view-distance) and [Extend map](terrain-grass.md#extend-map) at Near or Off: those two levels show the land far beyond the map.
+
 ## Ray tracing
 
 **Ray-traced shadows**, **Ray-traced water reflections** and the Ultra **Reflections on buildings and units** need a graphics card that can trace rays from its shaders (DirectX 12 ray tracing 1.1, or the same in Vulkan). Without one, they fall back to the ordinary way and cost nothing.
