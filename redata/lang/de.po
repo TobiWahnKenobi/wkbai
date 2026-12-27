@@ -3186,12 +3186,6 @@ msgstr "HDR-Spitze (Nits, 0: Bildschirm)"
 
 #: the options and keys
 #, machine
-msgctxt "option.hdrPipeline"
-msgid "HDR pipeline"
-msgstr "HDR-Pipeline"
-
-#: the options and keys
-#, machine
 msgctxt "option.heatShimmer"
 msgid "Heat shimmer in a heatwave"
 msgstr "Flimmern bei Hitzewellen"
@@ -3255,12 +3249,6 @@ msgstr "Licht durch Blätter und Haut"
 msgctxt "option.lightShaftStrength"
 msgid "Light shafts"
 msgstr "Lichtstrahlen"
-
-#: the options and keys
-#, machine
-msgctxt "option.linearLighting"
-msgid "Linear lighting"
-msgstr "Lineare Beleuchtung"
 
 #: the options and keys
 #, machine

@@ -44,28 +44,17 @@ struct RenderSettings {
 	// filmicContrast ("filmicContrast", 0 none to 2): the HDR look's filmic curve's contrast in
 	// bright daylight (1: slope 1.4 about mid-grey; less under cloud and none at night)
 	bool hdrLook = true, eyeAdaptation = true;
-	// The HDR pipeline ("hdrPipeline", a restart: the targets' formats): the 3D scene drawn into a
-	// float (RGBA16F) target with its light over white kept, and the HDR look's curve applied once
-	// at the end, in the composite, after the bloom, the light shafts and the transparent things,
-	// instead of at the end of each renderer's shader (stage 1 of the HDR10 concept; the same
-	// display-referred shading)
-	bool hdrPipeline = false;
-	// Linear lighting ("linearLighting"; with the HDR pipeline and the HDR look): the converted
-	// renderers sum their light in linear light (their textures' and light colours' display values
-	// to linear, gamma 2.2, the factors such as n.l, the shadows and the occlusion on that), and
-	// turn the sum back into display values at their end (stage 3 of the HDR10 concept; the scene
-	// target keeps display values, so the renderers not yet converted and the blending stay as
-	// they were)
-	// (the sun's strength raised to the brightness of the plain sum, LinearSun; the light of the
-	// windows, the fires and the bounce added as display values)
-	bool linearLighting = false;
-	// The look's curve runs with hdrLook, and always with linear lighting, which needs it: there
-	// hdrLook off (Original) only leaves out the look's extras, the vibrance, the filmic contrast and
-	// the eye's adaptation, whatever their own settings say.
-	bool lookCurve() const { return hdrLook || (linearLighting && (hdrPipeline || hdrOutput)); }
+	// (the scene is always drawn into a float target, RGBA16F, with its light over white kept, and
+	// the curve applied once at the end, in the composite, after the bloom, the light shafts and the
+	// transparent things. The renderers sum their light in linear light, their textures' and light
+	// colours' display values to linear, gamma 2.2, and turn the sum back into display values at
+	// their end; the sun's strength raised to the brightness of the plain sum, LinearSun, the light
+	// of the windows, the fires and the bounce added as display values. hdrLook off (Original) only
+	// leaves out the look's extras, the vibrance, the filmic contrast and the eye's adaptation,
+	// whatever their own settings say)
 	// The HDR10 output ("hdrOutput", a restart; Direct3D 12, on a screen Windows runs in HDR): the
 	// picture sent as HDR10 (PQ, BT.2020), the scene's highlights above the paper white up to the
-	// peak (stage 2 of the HDR10 concept; the HDR pipeline with it). paperWhite ("paperWhite",
+	// peak (stage 2 of the HDR10 concept). paperWhite ("paperWhite",
 	// 80-500 nits): the HUD's white and the scene's diffuse white; hdrPeak ("hdrPeak", nits; 0: the
 	// screen's own)
 	bool hdrOutput = false;
@@ -379,7 +368,7 @@ struct RenderSettings {
 
 	void load();  // from g_settings
 	// the picture's tuning back to neutral (exposure ... film grain, bloom, light shafts; not the
-	// HDR pipeline, linear lighting or HDR output): Options > Picture's Reset picture
+	// HDR output): Options > Picture's Reset picture
 	void resetPicture();
 	void save();  // into g_settings and wkconfig.json
 	float fovY() const { return fovYDegrees * 3.14159265f / 180.0f; }

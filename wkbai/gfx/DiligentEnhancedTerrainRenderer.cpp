@@ -125,7 +125,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
@@ -310,72 +310,31 @@ float AoMask(float4 pos)
 )---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
-// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
-// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
-// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
-// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
-// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
-// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
-// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
-// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
-// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
-// clipping as before. (wkbai's own curve, no outside code.)
-float LookCurve(float m, float s)
-{
-	const float P = 0.46, X0 = 0.2, X1 = 0.75;
-	if (m < X0) {
-		const float y0 = P + s * (X0 - P);
-		return y0 * pow(m / X0, s * X0 / y0);
-	}
-	if (m < X1)
-		return P + s * (m - P);
-	const float y1 = P + s * (X1 - P);
-	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
-}
-float3 LookColour(float3 c)
-{
-	if (HdrLook <= 0)
-		return saturate(c);
-	c = max(c, 0);
-	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
-	if (HdrLook > 1.5)
-		return c;
-	const float m = max(c.r, max(c.g, c.b));
-	if (m < 1e-5)
-		return 0;
-	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
-	const float3 r = c * (y / m);
-	const float t = saturate((y - 0.88) / 0.12);
-	return lerp(r, y.xxx, t * t * 0.7);
-}
-
+// (the scene's float target holds the light before the picture's curve, which the composite applies:
+// PS_Composite, LookRedo)
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return max((c - 0.5) * Grade.z + 0.5 + Grade.y, 0);
 }
 
-// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models'
+// Linear lighting, as the models'
 // (DiligentEnhancedSceneRenderer): Lin a display value to linear light (gamma 2.2), Unlin back at
-// the shader's end; both nothing without it. (The sign kept: the grade's pushes, CastLightOn.)
-bool LinearLight()
-{
-	return HdrLook > 2.5;
-}
+// the shader's end. (The sign kept: the grade's pushes, CastLightOn.)
 float3 Lin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+	return sign(c) * pow(abs(c), 2.2);
 }
 float3 Unlin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+	return sign(c) * pow(abs(c), 1 / 2.2);
 }
 // The sun's (at night the moon's) strength for the sum in linear light: s as tuned for the sum of
 // display values, sky the sky's light there in linear light (Lin). Two lights summed in linear light
 // come out darker than their display values added up (the ground at noon 0.67 instead of 0.92), so the
 // sun is raised until a surface at the n.l given (at) is as bright as that sum, at most top. The
-// shade keeps the sky's light as it is. Without linear lighting s itself.
+// shade keeps the sky's light as it is.
 // What lets only a part of a light through (the clouds, the shadows, how much of the sky a point
 // sees, the occlusion) was tuned on display values, and in linear light 0.75 only takes off as much
 // as 0.88 did: under a rain's clouds the ground had come out 13 % lighter, the walls' occluded
@@ -383,7 +342,7 @@ float3 Unlin(float3 c)
 // display values; what linear light still shapes is the surface's angle to the sun.
 float3 LinearSun(float3 s, float3 sky, float at, float top)
 {
-	return LinearLight() ? max(Lin(min(s * at + Unlin(sky), top)) - sky, 0) / at : s;
+	return max(Lin(min(s * at + Unlin(sky), top)) - sky, 0) / at;
 }
 
 // Ultra's cast light from the lamps, fires and windows (DirectWindowLight) under the night's
@@ -7572,7 +7531,7 @@ void DiligentEnhancedTerrainRenderer::init()
 	ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 	auto& gp = ci.GraphicsPipeline;
 	gp.NumRenderTargets = 1;
-	gp.RTVFormats[0] = dgfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
+	gp.RTVFormats[0] = dgfx->sceneFormat; // (the scene's: RGBA16F)
 	gp.DSVFormat = dgfx->swapChain->GetDesc().DepthBufferFormat;
 	gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 	// As on D3D11, where the terrain is drawn after the scene: depth state of mesh drawing

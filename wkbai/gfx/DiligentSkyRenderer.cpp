@@ -51,7 +51,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade; // exposure, brightness, contrast, saturation
@@ -198,78 +198,42 @@ float FarGroundShare(float3 world)
 }
 
 
-// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
-// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
-// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
-// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
-// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
-// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
-// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
-// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
-// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
-// clipping as before. (wkbai's own curve, no outside code.)
-float LookCurve(float m, float s)
-{
-	const float P = 0.46, X0 = 0.2, X1 = 0.75;
-	if (m < X0) {
-		const float y0 = P + s * (X0 - P);
-		return y0 * pow(m / X0, s * X0 / y0);
-	}
-	if (m < X1)
-		return P + s * (m - P);
-	const float y1 = P + s * (X1 - P);
-	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
-}
-float3 LookColour(float3 c)
-{
-	if (HdrLook <= 0)
-		return saturate(c);
-	c = max(c, 0);
-	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
-	if (HdrLook > 1.5)
-		return c;
-	const float m = max(c.r, max(c.g, c.b));
-	if (m < 1e-5)
-		return 0;
-	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
-	const float3 r = c * (y / m);
-	const float t = saturate((y - 0.88) / 0.12);
-	return lerp(r, y.xxx, t * t * 0.7);
-}
-
+// (the scene's float target holds the light before the picture's curve, which the composite applies:
+// PS_Composite, LookRedo)
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return max((c - 0.5) * Grade.z + 0.5 + Grade.y, 0);
 }
 
-// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models' and the water's: the
+// Linear lighting, as the models' and the water's: the
 // clouds' light summed and the clouds laid over the sky in linear light (gamma 2.2), the sky's own
-// colours, the haze and the fog as they were (display values). Nothing without it.
+// colours, the haze and the fog as they were (display values).
+// (always: MarchClouds still asks, its other branches never taken)
 bool LinearLight()
 {
-	return HdrLook > 2.5;
+	return true;
 }
 float3 Lin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+	return sign(c) * pow(abs(c), 2.2);
 }
 float3 Unlin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+	return sign(c) * pow(abs(c), 1 / 2.2);
 }
 // premultiplied clouds (rgb: their light, a: the sky's transmittance) to and from linear light:
 // the colour under the cover converted, the cover kept
 float4 LinPremul(float4 v)
 {
 	const float cov = 1 - v.a;
-	return LinearLight() ? float4(cov > 1e-4 ? Lin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+	return float4(cov > 1e-4 ? Lin(max(v.rgb, 0) / cov) * cov : 0, v.a);
 }
 float4 UnlinPremul(float4 v)
 {
 	const float cov = 1 - v.a;
-	return LinearLight() ? float4(cov > 1e-4 ? Unlin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+	return float4(cov > 1e-4 ? Unlin(max(v.rgb, 0) / cov) * cov : 0, v.a);
 }
 
 cbuffer SkyBuffer
@@ -1792,8 +1756,8 @@ float AtmTop(float3 o, float3 d)
 }
 
 // The physical sky's tone curve: 1 - exp(-c) for each channel, which bleaches a bright blue
-// towards cyan-grey (the red and green catch up with it). With the HDR look
-// (RenderSettings::hdrLook) the curve runs on the brightest channel and the others are scaled
+// towards cyan-grey (the red and green catch up with it). With look
+// (the scene's sky) the curve runs on the brightest channel and the others are scaled
 // with it, so the noon sky stays a deep blue; the glow round the sun and its disc (far over 1)
 // go back to the old curve, towards white; and the low sun's sky has the old curve all through
 // (sunY: the sun's height, the sine; under 10 degrees none of the hue kept, over 20 all of it,
@@ -1815,7 +1779,7 @@ float3 SkyToneLook(float3 c, float sunY, bool look)
 }
 float3 SkyTone(float3 c, float sunY)
 {
-	return SkyToneLook(c, sunY, HdrLook > 0);
+	return SkyToneLook(c, sunY, true);
 }
 
 // The air the physical sky is worked out for: the model (RenderSettings::skyModel 1: Physical),
@@ -1955,7 +1919,7 @@ float3 PhysicalSkyAt(float3 rd, float3 sun, AtmParams air, bool disc, bool look,
 }
 float3 PhysicalSky(float3 rd, float3 sun)
 {
-	return PhysicalSkyAt(rd, sun, SkyAtm(), true, HdrLook > 0, false);
+	return PhysicalSkyAt(rd, sun, SkyAtm(), true, true, false);
 }
 
 // The sample pass (DiligentSkyRenderer: SkySamples): the physical sky in the directions the CPU
@@ -2468,7 +2432,6 @@ struct DiligentSkyRenderer::Impl {
 	// the haze's tint (ShadowEnvironment::fogTint) as worked out for this true sun and cover
 	Vector3 tintSun = Vector3(0, -2, 0);
 	float tintCover = -1, horizon[32][4] = {}, sunColour[3] = {};
-	bool tintLook = false; // (the HDR look's sky: SkyTone)
 	Vector3 reflSun = Vector3(0, -2, 0), reflMoon = Vector3(0, -2, 0);
 	float reflCover = -1, reflNight = -1, reflMoonShows = -1, reflSky[50][4] = {};
 	float reflClouds[8] = {}; // (g_cloudReflect, as worked out with reflSky)
@@ -2573,7 +2536,7 @@ struct DiligentSkyRenderer::Impl {
 		d[114][0] = 0.0f; d[114][1] = 1.0f; d[114][2] = 0.0f; d[114][3] = 1.0f;
 		const float tail[4][4] = {
 			{ sunA.x, sunA.y, sunA.z, g_renderSettings.skyModel >= 1 ? 1.0f : 0.0f },
-			{ sunB.x, sunB.y, sunB.z, g_renderSettings.lookCurve() ? 1.0f : 0.0f },
+			{ sunB.x, sunB.y, sunB.z, 1.0f },
 			{ s_atmAir.mie, s_atmAir.invH, 0.0f, 0.0f },
 			{ s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0.0f } };
 		memcpy(d[128], tail, sizeof(tail));
@@ -2840,7 +2803,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 	auto& gp = ci.GraphicsPipeline;
 	gp.NumRenderTargets = 1;
-	gp.RTVFormats[0] = _impl->dgfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
+	gp.RTVFormats[0] = _impl->dgfx->sceneFormat; // (the scene's: RGBA16F)
 	gp.DSVFormat = _impl->dgfx->swapChain->GetDesc().DepthBufferFormat;
 	gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 	// Like the original: behind everything, no depth test or write, no blending
@@ -3086,11 +3049,10 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.lookCurve()
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f
 				|| _impl->tintAirGen != s_atmAirGen) {
 				_impl->tintAirGen = s_atmAirGen;
 				_impl->tintSun = sunTrue;
-				_impl->tintLook = g_renderSettings.lookCurve();
 				_impl->tintCover = cover;
 				_impl->tintPending = true;
 				_impl->tintNeed = _impl->need();
@@ -3214,14 +3176,14 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.lookCurve() ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
+			|| m.reflModel != g_renderSettings.skyModel || _impl->reflAirGen != s_atmAirGen) {
 			_impl->reflAirGen = s_atmAirGen;
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
-			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.lookCurve() ? 10 : 0); // (and the HDR look's sky)
+			m.reflModel = g_renderSettings.skyModel;
 			m.reflPending = true;
 			m.reflNeed = m.need();
 		}

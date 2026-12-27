@@ -182,16 +182,6 @@ namespace {
 			list.push_back(o);
 		}
 		{
-			// the HDR pipeline (RenderSettings::hdrPipeline): the scene in a float target, the curve
-			// once at the end (the targets' formats: a restart)
-			MenuOption o = toggle("hdrPipeline", "picture", "HDR pipeline", rs.hdrPipeline);
-			o.needsRestart = true;
-			list.push_back(o);
-			// linear lighting (RenderSettings::linearLighting): with the HDR pipeline
-			list.push_back(withEnabled(toggle("linearLighting", "picture", "Linear lighting", rs.linearLighting),
-				[&rs]() { return rs.hdrPipeline; }));
-		}
-		{
 			// the HDR10 output (RenderSettings::hdrOutput; a restart), its paper white and peak
 			// (0: the screen's)
 			MenuOption o = toggle("hdrOutput", "picture", "HDR output (HDR10)", rs.hdrOutput);

@@ -91,7 +91,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
@@ -249,7 +249,7 @@ float AoMask(float4 pos)
 )---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
-// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// The picture's curve: a filmic curve on the graded colour instead of clipping
 // each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
 // curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
 // display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
@@ -257,8 +257,8 @@ float AoMask(float4 pos)
 // bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
 // was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
 // (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
-// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
-// clipping as before. (wkbai's own curve, no outside code.)
+// goes on towards white (the highlights' desaturation, as on film and in the eye).
+// The HDR look off (RenderSettings::hdrLook, Original): no contrast (HdrContrast 0). (wkbai's own curve, no outside code.)
 float LookCurve(float m, float s)
 {
 	const float P = 0.46, X0 = 0.2, X1 = 0.75;
@@ -273,10 +273,9 @@ float LookCurve(float m, float s)
 }
 float3 LookColour(float3 c)
 {
-	if (HdrLook <= 0)
-		return saturate(c);
 	c = max(c, 0);
-	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	// (the scene, HdrLook 2: into the float target as it is, the curve in the composite; 1: what is
+	// drawn into the back buffer after it, the panel's unit portrait)
 	if (HdrLook > 1.5)
 		return c;
 	const float m = max(c.r, max(c.g, c.b));
@@ -295,14 +294,14 @@ float3 GradeColour(float3 c)
 	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
 }
 
-// Linear lighting (RenderSettings::linearLighting, HdrLook 3): the light summed in linear light.
+// Linear lighting: the light summed in linear light.
 // Lin: a display value (a texture's colour, a light's colour as tuned) to linear light, gamma 2.2;
-// Unlin: back, at the shader's end (the scene target keeps display values). Both nothing without
-// it, so the same code is the display-referred shading as before. (The sign kept: the grade's
+// Unlin: back, at the shader's end (the scene target keeps display values). Both nothing for
+// the panel's unit portrait (HdrLook 1), whose light is the plain sum of display values. (The sign kept: the grade's
 // pushes may go below 0 in a channel, CastLightOn.)
 bool LinearLight()
 {
-	return HdrLook > 2.5;
+	return HdrLook > 1.5;
 }
 float3 Lin(float3 c)
 {
@@ -316,7 +315,7 @@ float3 Unlin(float3 c)
 // display values, sky the sky's light there in linear light (Lin). Two lights summed in linear light
 // come out darker than their display values added up (the ground at noon 0.67 instead of 0.92), so the
 // sun is raised until a surface at the n.l given (at) is as bright as that sum, at most top. The
-// shade keeps the sky's light as it is. Without linear lighting s itself.
+// shade keeps the sky's light as it is. For the portrait s itself.
 float3 LinearSun(float3 s, float3 sky, float at, float top)
 {
 	return LinearLight() ? max(Lin(min(s * at + Unlin(sky), top)) - sky, 0) / at : s;
@@ -593,9 +592,9 @@ Texture2D reflRt;
 // GradeColour undone (without its clipping): the frame before's colour as the light it was
 float3 UngradeColour(float3 c)
 {
-	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel; with the HDR
-	// pipeline, HdrLook 2, the frame before holds the light before the curve already)
-	if (HdrLook > 0 && HdrLook < 1.5) {
+	// (the HDR look's curve undone: LookCurve's inverse on the brightest channel; in the
+	// scene, HdrLook 2, the frame before holds the light before the curve already)
+	if (HdrLook < 1.5) {
 		const float y = min(max(c.r, max(c.g, c.b)), 0.995);
 		if (y > 1e-5) {
 			const float s = 1 + 0.4 * HdrContrast, P = 0.46, X0 = 0.2, X1 = 0.75;
@@ -1047,7 +1046,7 @@ float3 ModelLight(VS_OUTPUT input, float3 albedo)
 	// (skin: the sun's light wrapped round it, SkinWrap)
 	const float2 skin = SkinShare();
 	const float3 nlDiffuse = skin.x > 0 ? SkinWrap(dot(n, l), skin.x) : nl.xxx;
-	// (linear lighting: the sum not clamped at 1, the light over white kept for the HDR pipeline; the
+	// (linear lighting: the sum not clamped at 1, the light over white kept for the composite's curve; the
 	// sun as strong as a sunlit roof (n.l 0.7) in the same shade needs to be as bright as with the
 	// display values added up and clamped, LinearSun; the bounce, the windows' pools in it, added to
 	// the sum as a display value, as on the ground)
@@ -2095,7 +2094,7 @@ struct DiligentEnhancedSceneRenderer::Impl {
 	RefCntAutoPtr<IPipelineResourceSignature> signature, envSignature, animSignature;
 	// [animated][alpha test]
 	RefCntAutoPtr<IPipelineState> pipelines[2][2], shadowPipelines[2][2], motionPipelines[2][2];
-	// the HDR pipeline's (DiligentGfx::sceneFormat, RGBA16F): the world's models into the float
+	// the scene's (DiligentGfx::sceneFormat, RGBA16F): the world's models into the float
 	// scene target; pipelines then for the back buffer (a unit's portrait over the HUD)
 	RefCntAutoPtr<IPipelineState> floatPipelines[2][2];
 	using PsoTable = RefCntAutoPtr<IPipelineState>[2][2];
