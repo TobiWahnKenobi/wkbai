@@ -3258,7 +3258,10 @@ void DiligentEnhancedSceneRenderer::render()
 				ce.state = 1;
 			ce.group = (uint32_t)std::max(g, 0);
 		};
-		bool full = forestData->rebuilt || n != fg.slots || fg.groups.empty();
+		// (no groups is no reason: a forest without trees stays so, with "Real character shadows"
+		// off, as in Low and Original, and had all its buffers made anew every frame. The first tree
+		// comes with a slot or a group of its own, both seen here)
+		bool full = forestData->rebuilt || n != fg.slots || !fg.buffersBound;
 		if (!full) {
 			// a slot that moved to another group: kept in place while that group has room
 			for (uint32_t slot : forestData->changed) {
