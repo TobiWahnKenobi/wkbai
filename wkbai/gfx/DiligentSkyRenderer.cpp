@@ -1248,6 +1248,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		light *= (1 - closed) / max(1 - T, 1e-3);
 		T = closed;
 	}
+	float sunNear = 0;
 	if (duskK > 0 && T < 0.98) {
 		const float alpha = 1 - T;
 		const float edge = sqrt(saturate(4 * alpha * (1 - alpha))); // (a wider band than the partial cover alone)
@@ -1262,8 +1263,17 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
 		rim = rim / (1 + rim);
-		if (LinearLight())
-			cRim = gold * (rim * duskSun * cWeather.w);
+		if (LinearLight()) {
+			// (and a thin bright one close to the sun: a cloud in front of the low sun is a dark body with a
+			// gold edge, where the light gets through its thin fringe forwards, strong only within some
+			// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
+			// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
+			sunNear = smoothstep(0.93, 0.995, mu);
+			float rimNear = duskK * (1 - 0.7 * sheetiness) * sunNear * edge * edge * thr * 4.0;
+			rimNear = rimNear / (1 + rimNear);
+			// (three times the wide rim's bound: at its own the edge did not show; six times went white)
+			cRim = gold * ((rim + rimNear * 3.0) * duskSun * cWeather.w);
+		}
 		else
 			light += gold * (rim * duskSun * cWeather.w);
 	}
@@ -1308,7 +1318,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
-	cRim *= fade;
+	cRim *= lerp(fade, sqrt(fade), sunNear); // (the rim by the sun kept further into the horizon's haze: it is where the sun stands)
 	float trans = lerp(1, T, fade) * (1 - far);
 	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
 	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
