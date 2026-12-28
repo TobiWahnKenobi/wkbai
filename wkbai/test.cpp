@@ -18263,7 +18263,8 @@ void Test_CouldReach()
 
 // A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
 // skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
-// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7);
+// WKB_LONG_ENV: the lobby's environment settings ("seasons=1,fogKinds=1,...").
 // Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
 // its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
 // and this process's memory; at the end "LONGGAME done".
@@ -18293,6 +18294,12 @@ void Test_LongGame()
 	server.timeManager.unpause();
 	server.timeManager.stepMs = 20;
 	skirmish.applySettings(server);
+	if (const char* env = getenv("WKB_LONG_ENV")) {
+		std::istringstream pairs(env);
+		for (std::string pair; std::getline(pairs, pair, ',');)
+			if (const size_t eq = pair.find('='); eq != std::string::npos && !server.environment.settings.apply(pair.substr(0, eq), (float)atof(pair.c_str() + eq + 1)))
+				printf("LONGGAME unknown setting %s\n", pair.c_str());
+	}
 	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
 	fflush(stdout);
 	g_simProfileQuiet = true;
