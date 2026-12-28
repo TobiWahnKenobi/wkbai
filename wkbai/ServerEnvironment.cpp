@@ -3079,6 +3079,14 @@ std::string ServerEnvironment::saveText() const
 		<< resolvedSeverity[1] << ' ' << resolvedSeverity[2] << ' ' << resolvedSeverity[3] << ' ' << (int)started << '\n';
 	for (const auto& [id, e] : exposure)
 		o << "exposure " << id << ' ' << e.cold << ' ' << e.heat << '\n';
+	// the shelters as the last update found them, in its order, and the day and the year it was for:
+	// the AI (AIWeather.cpp, on a timer of its own) asks for them between the updates. Without them a
+	// loaded game's AI sent nobody out of the heat and foresaw no flood until its first update, up to
+	// a second on (test_monsoon, now and then). A save from before them: as it was then
+	for (const ShelterSpot& s : shelters)
+		o << "shelter " << s.player << ' ' << s.pos.x << ' ' << s.pos.y << ' ' << s.pos.z << '\n';
+	if (started)
+		o << "fractions " << state.dayFraction << ' ' << state.yearFraction << '\n';
 	// the weather on burning buildings (a save from before it: none, burning as the game set has it)
 	for (const auto& [id, r] : roofs)
 		o << "roof " << id << ' ' << r.peak << ' ' << r.melt << ' ' << r.share << '\n';
@@ -3197,6 +3205,13 @@ void ServerEnvironment::loadText(const std::string& text)
 			l >> id >> e.cold >> e.heat;
 			exposure[id] = e;
 		}
+		else if (tag == "shelter") {
+			ShelterSpot s{};
+			if (l >> s.player >> s.pos.x >> s.pos.y >> s.pos.z)
+				shelters.push_back(s);
+		}
+		else if (tag == "fractions")
+			l >> state.dayFraction >> state.yearFraction;
 		else if (tag == "roof") {
 			uint32_t id = 0;
 			Roof r;
@@ -3229,7 +3244,7 @@ void ServerEnvironment::loadText(const std::string& text)
 			while (l >> id)
 				(tag == "aground" ? aground : tideSwimmers).insert(id);
 		}
-		else if (tag == "lodging" || tag == "lodger")
+		else if (tag == "lodging" || tag == "lodger" || tag == "farmers")
 			lodging.loadLine(tag, line);
 		else if (tag == "climate") {
 			std::string rest;

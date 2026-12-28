@@ -76,7 +76,7 @@ struct PeasantLodging {
 	}
 	uint8_t why() const { return (uint8_t)((night ? 1 : 0) | (winter ? 2 : 0)); }
 
-	// the save file's environment section: "lodging ..." and "lodger ..." lines
+	// the save file's environment section: "lodging ...", "lodger ..." and "farmers ..." lines
 	std::string saveText(Server& server) const;
 	bool loadLine(const std::string& tag, const std::string& line);
 	// after the world is loaded: the units' lodging states, flags and speeds as saved
@@ -100,7 +100,7 @@ private:
 		float until = 0.0f;                     // returning: when the sped-up walk ends at the latest
 	};
 	std::map<uint32_t, Lodger> lodgers;    // by unit id, in order
-	std::map<uint32_t, int> farmers;       // by player id
+	std::map<uint32_t, int> farmers;       // by player id (saved: read between the updates)
 	bool night = false, winter = false;
 	float lastChange = -1e9f;              // when night or winter last began or ended
 	float daySeconds = 1200.0f;

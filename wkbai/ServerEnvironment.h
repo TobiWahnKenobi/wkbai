@@ -432,7 +432,7 @@ private:
 	std::vector<int> floodIndex;
 	// each playable tile's share of the rise (FloodRiseScale: none at the open sea), empty before prepareFloods
 	std::vector<float> riseScale;
-	std::vector<ShelterSpot> shelters;
+	std::vector<ShelterSpot> shelters; // (saved, "shelter" lines: the AI reads it between the updates)
 	void countDeath(ServerGameObject* unit, int cause);
 	bool floodPrepared = false;
 	int simTraceCountdown = 0;
