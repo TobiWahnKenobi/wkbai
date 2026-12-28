@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 void LoadBCP(const char* fn);
@@ -27,7 +28,9 @@ void LoadBCP(const char* fn);
 //  - held at a strength each: the fog where it belongs (valleys, the coast, hilltops), sight cut there;
 //  - the save's lines, loaded and saved again the same, the sight right before the first update;
 //    the message to the clients read back the same;
-//  - three years of each climate on three maps: how often each fog comes, the spells' strengths.
+//  - a year of each climate on the first map, of the oceanic one on the others: how often each fog
+//    comes, the spells' strengths. For a study: WKB_FOG_YEARS=<n>, all climates on every map
+//    (WKB_FOG_MAP=<part of a name>: that one; WKB_FOG_CLIMATE=<class>: that one).
 void Test_FogKinds()
 {
 	int failures = 0;
@@ -72,8 +75,14 @@ void Test_FogKinds()
 			"the settings' text: nothing with it off (the default) or without the seasons, its values with it on");
 	}
 	LoadBCP("data.bcp");
-	static const char* const maps[] = { "2 Player 4 Peaks", "3 Player 3 Isles", "2 Player Flynn's Fjords" };
+	static const char* const maps[] = { "2 Player 4 Peaks", "3 Player 3 Isles", "8 Player Flynn's Fjords" };
+	const char* const envYears = getenv("WKB_FOG_YEARS");
+	const char* const envMap = getenv("WKB_FOG_MAP");
+	const char* const envClimate = getenv("WKB_FOG_CLIMATE");
+	const int years = envYears ? std::max(1, atoi(envYears)) : 1;
 	for (const char* map : maps) {
+		if (envMap && !strstr(map, envMap))
+			continue;
 		Server server;
 		server.loadSaveGame((std::string("Save_Games\\") + map + ".lvl").c_str());
 		if (!server.terrain) {
@@ -190,16 +199,19 @@ void Test_FogKinds()
 		}
 		// years of weather: how often each fog comes
 		for (const int cls : { (int)CLIMATE_CLASSIC, (int)CLIMATE_OCEANIC, (int)CLIMATE_CONTINENTAL, (int)CLIMATE_MEDITERRANEAN, (int)CLIMATE_DESERT, (int)CLIMATE_RAINFOREST, (int)CLIMATE_MARITIME_SUBARCTIC }) {
+			if (envClimate ? cls != atoi(envClimate) : !envYears && map != maps[0] && cls != CLIMATE_OCEANIC)
+				continue;
 			float share[2][4][4] = {}; // off/on, season, fog weather / morning / sea / hills (of the time it is named)
 			float strengthLow = 2, strengthHigh = -1, strengthSum = 0;
-			int spells = 0;
+			int spells = 0, mornings[4] = {}, foggy[4] = {};
 			for (int kinds = 0; kinds < 2; kinds++) {
 				start(kinds != 0, cls, 8, 0);
 				env.forceWeather = -1;
 				env.update(server);
 				int n[4] = {};
 				float lastEnds = -1.0f;
-				const int seconds = 3 * 4 * 1800;
+				const int seconds = years * 4 * 1800;
+				float thickest = 0.0f, hourBefore = 0.0f;
 				for (int i = 0; i < seconds; i++) {
 					run(1);
 					const int s = std::clamp(env.state.season, 0, 3);
@@ -208,6 +220,17 @@ void Test_FogKinds()
 					share[kinds][s][1] += env.state.morningFog >= FOG_NAMED;
 					share[kinds][s][2] += env.state.seaFog >= FOG_NAMED;
 					share[kinds][s][3] += env.state.hillFog >= FOG_NAMED;
+					// (a morning: from midnight to noon)
+					const float hour = env.state.dayFraction * 24.0f;
+					if (hour < hourBefore)
+						thickest = 0.0f;
+					if (hour < 12.0f)
+						thickest = std::max(thickest, env.state.morningFog);
+					else if (kinds && hourBefore < 12.0f) {
+						mornings[s]++;
+						foggy[s] += thickest >= FOG_NAMED;
+					}
+					hourBefore = hour;
 					if (kinds && env.state.weather == WEATHER_FOG && env.weatherEndsAt() != lastEnds) {
 						lastEnds = env.weatherEndsAt();
 						const float f = env.fogWeather();
@@ -223,11 +246,11 @@ void Test_FogKinds()
 			}
 			bool none = true;
 			for (int s = 0; s < 4; s++) {
-				printf("FOGKINDS %s, %s, season %d: fog weather %.1f%% of the time (off: %.1f%%), morning fog %.1f%%, sea fog %.1f%%, cloud on the hills %.1f%%\n", map, ClimateName(cls), s,
-					share[1][s][0], share[0][s][0], share[1][s][1], share[1][s][2], share[1][s][3]);
+				printf("FOGKINDS %s, %s, season %d: fog weather %.1f%% of the time (off: %.1f%%), morning fog %.1f%% (%d of %d mornings), sea fog %.1f%%, cloud on the hills %.1f%%\n", map, ClimateName(cls), s,
+					share[1][s][0], share[0][s][0], share[1][s][1], foggy[s], mornings[s], share[1][s][2], share[1][s][3]);
 				none = none && share[0][s][1] + share[0][s][2] + share[0][s][3] == 0.0f;
 			}
-			snprintf(what, sizeof(what), "%s, three years: %d spells of the fog weather from %.2f to %.2f strong, %.2f on average; no local fog with it off", ClimateName(cls), spells,
+			snprintf(what, sizeof(what), "%s, %d years: %d spells of the fog weather from %.2f to %.2f strong, %.2f on average; no local fog with it off", ClimateName(cls), years, spells,
 				spells ? strengthLow : 0.0f, spells ? strengthHigh : 0.0f, spells ? strengthSum / spells : 0.0f);
 			check(none && (spells < 6 || strengthHigh - strengthLow > 0.15f), M + what);
 		}

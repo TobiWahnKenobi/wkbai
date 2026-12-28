@@ -2239,9 +2239,9 @@ void ServerEnvironment::updateFogKinds(Server& server, const SunState& sun, floa
 		const float up = std::clamp((h + 3.0f) / 2.7f, 0.0f, 1.0f), down = std::clamp((h - 0.4f) / 2.3f, 0.0f, 1.0f);
 		const float clock = up * up * (3.0f - 2.0f * up) * (1.0f - down * down * (3.0f - 2.0f * down));
 		// (the wind down in a valley by night is a good deal lighter than the weather's)
-		const float calm = 1.0f - std::clamp((0.6f * speed - 2.0f) / 1.6f, 0.0f, 1.0f);
-		const float sky = w == WEATHER_CLEAR ? 1.0f : w == WEATHER_CLOUDY ? 0.65f : 0.0f;
-		const float damp = 0.75f + 0.35f * state.wetness;
+		const float calm = 1.0f - std::clamp((0.6f * speed - 2.4f) / 3.0f, 0.0f, 1.0f);
+		const float sky = w == WEATHER_CLEAR ? 1.0f : w == WEATHER_CLOUDY ? 0.8f : 0.0f;
+		const float damp = 0.9f + 0.2f * state.wetness;
 		const float share = MorningFogShare(cls, state.season);
 		// (the night's own number: some mornings stay clear, more of them where fog is rare)
 		const float night = std::clamp((share - 0.75f * fogMorningDraw) / 0.35f, 0.0f, 1.0f) * (1.0f - 0.45f * fogMorningDraw);
@@ -2265,10 +2265,11 @@ void ServerEnvironment::updateFogKinds(Server& server, const SunState& sun, floa
 	}
 	// ---- cloud on the hills: rain and damp air, on a map with high hills
 	float hill = 0.0f, base = map->low + 0.75f * map->relief();
-	if (map->relief() > 60.0f) {
+	if (map->relief() > 45.0f) {
 		static const float WET[WEATHER_COUNT] = { 0.0f, 0.5f, 0.9f, 1.0f, 0.9f, 0.0f, 0.75f, 0.6f, 0.0f, 0.0f, 0.65f, 0.9f, 0.3f };
-		const float spell = w == WEATHER_CLOUDY ? std::clamp((HillFogShare(cls, state.season) - 0.35f - 0.7f * fogSpellDraw[3]) / 0.2f, 0.0f, 1.0f) : 1.0f;
-		const float high = std::clamp((map->relief() - 60.0f) / 40.0f, 0.0f, 1.0f);
+		// (some spells go without it, more of the dry ones)
+		const float spell = std::clamp((HillFogShare(cls, state.season) * (w == WEATHER_CLOUDY ? 0.4f : 0.7f) - fogSpellDraw[3]) / 0.2f, 0.0f, 1.0f);
+		const float high = std::clamp((map->relief() - 45.0f) / 20.0f, 0.0f, 1.0f);
 		hill = std::clamp(WET[std::clamp(w, 0, WEATHER_COUNT - 1)] * HillFogShare(cls, state.season) * spell * high, 0.0f, 1.0f);
 		// the heavier the rain, the lower it hangs; never down in the valleys (50 m over them at least)
 		base = map->low + std::max(50.0f, map->relief() * (0.82f - 0.22f * state.rain - 0.15f * fogSpellDraw[0]));
