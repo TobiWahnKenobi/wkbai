@@ -25,8 +25,9 @@
 // keeps older builds from playing with it
 // 2: the build check (NETCLIMSG_BUILD_CHALLENGE); 3: with agent control and diplomacy's messages together;
 // 4: lockstep multiplayer (NETCLIMSG_LOCKSTEP, NETSRVMSG_LOCKSTEP); 5: the host's play options for
-// every guest; 6: the ministry AI's changed rules, and the AI's free peasants counted from the game's start
-const char* MatchmakingGameVersion() { return "wkbai-net-6"; }
+// every guest; 6: the ministry AI's changed rules, and the AI's free peasants counted from the game's start;
+// 7: the kinds of fog (the game setting "fogKinds", the sight by place)
+const char* MatchmakingGameVersion() { return "wkbai-net-7"; }
 
 nlohmann::json GameListing::toJson() const
 {

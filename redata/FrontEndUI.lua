@@ -1464,6 +1464,9 @@ local SETTINGS = {
 	-- river currents (ServerEnvironment.h, with the seasons): the water's flow carries and hurts
 	-- the units in it, they swim to the shore; a game setting, the same for every player
 	riverCurrents = 1,
+	-- the kinds of fog (FogKinds.h, with the seasons): the fog weather from mist to dense, morning
+	-- fog, sea fog, cloud on the hills; a game setting, the same for every player; off at first
+	fogKinds = 0,
 	-- artillery breaks the ice (ServerEnvironment.h, with the seasons): shots on frozen water open
 	-- holes, who stands there falls in, the holes freeze over again in the frost
 	breakingIce = 1,
@@ -1880,6 +1883,7 @@ local function weatherTab()
 	-- peasants' (as their two switches), the cheat mode's F9 note under it
 	if s.seasons ~= 0 then
 		switch("riverCurrents", tr("fe.river-currents", "River currents"), X(1000), Y(962))
+		switch("fogKinds", tr("fe.fog-kinds", "Kinds of fog"), X(1000), Y(1028))
 	end
 	-- cheat mode: the F9 panel (a skirmish against the AI only, never in multiplayer)
 	if skirmish.multiplayer then

@@ -376,6 +376,7 @@ struct ServerEnvironment {
 	// by the first update or by a debug jump of the clock before it
 	void startClock(float now);
 
+	float fogWeather() const; // the fog weather's target strength this spell (the kinds of fog)
 private:
 	// the tide: its map (worked out at the first update), the tidal tiles (playable index, the
 	// map's water level, the bed's lowest corner, the depth class last told the path finding:
@@ -524,6 +525,17 @@ private:
 	// a change of weather's front: the wind turned and gusting from now, easing out (fronts: the
 	// kick, saved "front" line)
 	void frontFor(int before, int after, float now);
+	// the kinds of fog (FogKinds.h), once a second with the setting on: the fog weather's strength
+	// this spell, the local fogs' strengths eased towards the hour's, the wind's and the weather's.
+	// Its random numbers are drawn only with the setting on. Saved: "fogkinds" line
+	void updateFogKinds(Server& server, const SunState& sun, float dt);
+	// the weather at a place, for the chronicle's words: the map's, or fog where a local one lies
+	// in dry weather
+	int weatherAt(Server& server, const Vector3& at) const;
+	float fogSpellEnds = -1.0f, fogSpellDraw[4] = {}; // the spell the numbers are for (weatherEnds), and they
+	int fogMorningDay = -1000000; // the day (turning at 18 h) the morning's number is for
+	float fogMorningDraw = 0.0f;
+	bool snapFog = false; // the debug panel's jump: the local fogs at their targets at once
 	float frontAt = -1.0f, frontVeer = 0.0f, frontGust = 1.0f, frontGusty = 1.0f;
 	// the spell's wind direction from the climate's wind rose (degrees it comes from; below 0 none yet)
 	float spellFrom = -1.0f;

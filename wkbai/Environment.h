@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -101,6 +102,16 @@ struct EnvironmentSettings {
 	// hole in it; who stands there falls in, swims out or drowns; the hole freezes over again in
 	// the frost. Off here (a save or recording without it: as before); the lobby's default is on
 	bool breakingIce = false;
+	// the kinds of fog ("fogKinds", with the seasons; FogKinds.h): the fog weather by season and
+	// climate from mist to dense fog, morning fog in the valleys, sea fog on the coasts, cloud on
+	// the hilltops. A game setting, the host's. Off by default here and in the lobby (the user,
+	// 2026-12-28): the one fog weather, as it was
+	bool fogKinds = false;
+	// with it, a fog held at a strength in percent (map.json's environment.fog, the scripts, the F9
+	// panel), -1 as the weather has it: "fogStrength" the fog weather's, "fogMorning", "fogSea",
+	// "fogHills" the local ones' (whatever the hour and the wind; where the map has a place for them)
+	int fogStrength = -1, fogMorning = -1, fogSea = -1, fogHills = -1;
+	bool kindsOfFog() const { return seasons && fogKinds; }
 	// the wind (Wind.h): "wind" 0 off (the fixed look from before, no effect on the game), 1 on;
 	// "windFrom" 0 random by windSeed (mostly westerly), 1-8 from the north, north-east, ... north-
 	// west; "windStrength" 0 by the weather, 1-5 calm, light, breeze, strong, gale; "windVeers" its
@@ -192,6 +203,16 @@ struct EnvironmentState {
 	float speedFactor = 1.0f;   // the ground's: wet, snowy
 	uint32_t lightningCount = 0; // strikes so far (the client flashes for each new one)
 	Vector3 lightningPos;       // the last strike
+	// the kinds of fog (FogKinds.h; only with EnvironmentSettings::fogKinds, else all as here):
+	// each local fog's strength (0-1), the sea fog's reach inland (m), the height the cloud on the
+	// hills starts at, the fog weather's depth (its scale height, m) and the sight's factor without
+	// any fog, not in steps (the night, rain, snow), which FogToSight cuts by the place's fog
+	bool fogKinds = false;
+	float morningFog = 0.0f, seaFog = 0.0f, seaReach = 0.0f, hillFog = 0.0f, cloudBase = 0.0f;
+	float fogDepth = 90.0f, sightClear = 1.0f;
+	void writeFogKinds(NetPacketWriter& w, const EnvironmentSettings& s) const;
+	void readFogKinds(BinaryReader& r, EnvironmentSettings& s);
+	void clearFogKinds();
 	void write(NetPacketWriter& w) const;
 	void read(BinaryReader& r);
 };
@@ -421,14 +442,32 @@ struct NightSight {
 	float factor = 1.0f;
 	std::vector<uint8_t> lit;
 	int width = 0, height = 0;
-	bool active() const { return factor < 0.999f; }
+	// the local fog (FogKinds.h, FogToSight): per block (FogMap's, the same 20 m) its strength in
+	// twentieths, and the factor for each; empty: none. A target is seen through the thicker of
+	// two fogs, the viewer's and its own.
+	static constexpr int FOG_STEPS = 20;
+	std::vector<uint8_t> fog;
+	int fogWidth = 0, fogHeight = 0;
+	float fogFactor[FOG_STEPS + 1] = {};
+	uint8_t fogAt(const Vector3& p) const {
+		if (fog.empty() || p.x < 0 || p.z < 0)
+			return 0;
+		const int bx = (int)(p.x / BLOCK), bz = (int)(p.z / BLOCK);
+		return bx < fogWidth && bz < fogHeight ? fog[(size_t)bz * fogWidth + bx] : 0;
+	}
+	bool active() const { return factor < 0.999f || !fog.empty(); }
 	bool isLit(const Vector3& p) const {
 		const int bx = (int)(p.x / BLOCK), bz = (int)(p.z / BLOCK);
 		return p.x >= 0 && p.z >= 0 && bx < width && bz < height && lit[bz * width + bx];
 	}
-	// the sight radius (metres) at which `target` is seen by a viewer whose full radius is `full`
-	float radiusFor(float full, const Vector3& target) const {
-		return (!active() || isLit(target)) ? full : full * factor;
+	// the sight radius (metres) at which `target` is seen by a viewer whose full radius is `full`,
+	// standing in the fog viewerFog (fogAt of its place: once for a viewer, not for each target)
+	float radiusFor(float full, uint8_t viewerFog, const Vector3& target) const {
+		if (!active() || isLit(target))
+			return full;
+		if (fog.empty())
+			return full * factor;
+		return full * fogFactor[std::max(viewerFog, fogAt(target))];
 	}
 	// the lit blocks from the game state's buildings (fully built, any player's: windows, torches)
 	// and the burning ones (alias "Burning Buildings": further)

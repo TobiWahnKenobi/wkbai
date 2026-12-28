@@ -39,6 +39,8 @@ SIM_FILES = [
     'Tide.cpp',
     # the climate (Climate.h: derived on the server when a game starts; its seasons, weather, floods)
     'Climate.cpp',
+    # the kinds of fog (FogKinds.h: their strengths, the sight in them)
+    'FogKinds.cpp',
 ]
 
 FUNCS = ('sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|exp2|expm1|log|log2|log10|log1p|pow|'

@@ -12,6 +12,7 @@ the ways round them) must be there from a loaded game's first step.
     test_monsoon      two humans, 15 N: a dry and a wet season, rivers that rise
     test_tides        three humans on 3 Isles: ebb and flood
     test_from_map     two Lua Generals, the climate worked out from the map
+    test_fog          three humans on 3 Isles with the kinds of fog; test_fog_lua: two Lua Generals, some held
     test_ministries   two Lua Generals with the AI's ministries, tactics by the weather, ships, tribes
     test_ships        three Lua Generals on 3 Isles with ships and ministries, 20 saves on the way
     test_classic      two Lua Generals, seasons without a climate, king piece, shared sight
@@ -63,6 +64,7 @@ class EnvironmentSavesTest(unittest.TestCase):
         save = next(root.rglob('wkbai snapshot mid.sav')).read_bytes().decode('latin-1').splitlines()
         for name in ('seasons', 'wind', 'tides', 'peasantsSleep', 'farmersWinter', 'riverCurrents', 'breakingIce'):
             self.assertIn(f'{name}=1', save, root)
+        self.assertEqual('fogKinds=1' in save, 'fogKinds' in settings, root)
         if climate_name:
             self.assertRegex(text, 'ENVIRONMENT climate: ' + climate_name, root)
         shutil.rmtree(root, ignore_errors=True)
@@ -75,6 +77,14 @@ class EnvironmentSavesTest(unittest.TestCase):
 
     def test_tides(self):
         self.play('humans', r'\w', more={'level': '3 Player 3 Isles.lvl', 'players': 3}, climate=FROM_MAP, latitude=45)
+
+    def test_fog(self):
+        # the kinds of fog: the sight by place from a loaded game's first step
+        self.play('humans', 'Temperate oceanic|Oceanic', more={'level': '3 Player 3 Isles.lvl', 'players': 3}, climate=1, latitude=52,
+                  startSeason=2, fogKinds=1)
+
+    def test_fog_lua(self):
+        self.play('lua', None, climate=0, fogKinds=1, fogMorning=80, fogHills=60)
 
     def test_noticed(self):
         self.play('humans', 'Subarctic', more={'oftenWithout': ['onterrain ', 'F '], 'replay': False, 'chain': False},

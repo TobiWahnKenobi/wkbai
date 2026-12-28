@@ -54,6 +54,7 @@ void FogOfWar::update(Client* client)
 		const float radius = std::floor(sight + 0.5f) * 5.0f;
 		if (radius <= 0.0f)
 			return;
+		const uint8_t viewerFog = night.fogAt(pos); // (the local fog it stands in, FogKinds.h)
 		// (over the drawn tiles, which reach beyond the map by P; the game's are those on the map)
 		const int x0 = std::max(-P, (int)std::floor((pos.x - radius) / 5.0f)), x1 = std::min(w - 1 + P, (int)((pos.x + radius) / 5.0f));
 		const int z0 = std::max(-P, (int)std::floor((pos.z - radius) / 5.0f)), z1 = std::min(h - 1 + P, (int)((pos.z + radius) / 5.0f));
@@ -62,7 +63,7 @@ void FogOfWar::update(Client* client)
 			for (int x = x0; x <= x1; x++) {
 				const float dx = x * 5.0f + 2.5f - pos.x;
 				const float d = std::sqrt(dx * dx + dz * dz);
-				const float r = night.active() ? night.radiusFor(radius, Vector3(x * 5.0f + 2.5f, 0.0f, z * 5.0f + 2.5f)) : radius;
+				const float r = night.active() ? night.radiusFor(radius, viewerFog, Vector3(x * 5.0f + 2.5f, 0.0f, z * 5.0f + 2.5f)) : radius;
 				const float seen = std::clamp((r - d) / 5.0f + 0.5f, 0.0f, 1.0f);
 				const uint8_t v = (uint8_t)(seen * 255.0f);
 				if (x >= 0 && z >= 0 && x < w && z < h) {

@@ -100,6 +100,15 @@ std::string EnvironmentSettings::text() const
 		out += "riverCurrents=1\n";
 	if (seasons && breakingIce)
 		out += "breakingIce=1\n";
+	// (only on: the text of a game without the kinds of fog stays as it was)
+	if (kindsOfFog()) {
+		out += "fogKinds=1\n";
+		for (const auto& [name, held] : { std::pair("fogStrength", fogStrength), std::pair("fogMorning", fogMorning), std::pair("fogSea", fogSea), std::pair("fogHills", fogHills) })
+			if (held >= 0) {
+				snprintf(buf, sizeof(buf), "%s=%d\n", name, held);
+				out += buf;
+			}
+	}
 	// (only with the tides on: the text of a game without them stays as it was)
 	if (tides != 0) {
 		snprintf(buf, sizeof(buf), "tides=%d\ntideRange=%.9g\ntideLag=%.9g\n", tides, tideRange, tideLag);
@@ -193,6 +202,11 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "farmersWinter") farmersWinter = i != 0;
 	else if (name == "riverCurrents") riverCurrents = i != 0;
 	else if (name == "breakingIce") breakingIce = i != 0;
+	else if (name == "fogKinds") fogKinds = i != 0;
+	else if (name == "fogStrength") fogStrength = v < 0.0f ? -1 : std::clamp(i, 0, 100);
+	else if (name == "fogMorning") fogMorning = v < 0.0f ? -1 : std::clamp(i, 0, 100);
+	else if (name == "fogSea") fogSea = v < 0.0f ? -1 : std::clamp(i, 0, 100);
+	else if (name == "fogHills") fogHills = v < 0.0f ? -1 : std::clamp(i, 0, 100);
 	else if (name == "wind") wind = std::clamp(i, 0, 1);
 	else if (name == "windFrom") windFrom = std::clamp(i, 0, 16);
 	else if (name == "windStrength") windStrength = std::clamp(i, 0, 5);
@@ -307,6 +321,38 @@ void EnvironmentState::read(BinaryReader& r)
 		*f = r.readFloat();
 	lightningCount = r.readUint32();
 	lightningPos = r.readVector3();
+}
+
+void EnvironmentState::writeFogKinds(NetPacketWriter& w, const EnvironmentSettings& s) const
+{
+	for (float f : { morningFog, seaFog, seaReach, hillFog, cloudBase, fogDepth, sightClear })
+		w.writeFloat(f);
+	for (int held : { s.fogStrength, s.fogMorning, s.fogSea, s.fogHills })
+		w.writeUint8(held < 0 ? 255 : (uint8_t)held);
+}
+
+void EnvironmentState::readFogKinds(BinaryReader& r, EnvironmentSettings& s)
+{
+	fogKinds = true;
+	for (float* f : { &morningFog, &seaFog, &seaReach, &hillFog, &cloudBase, &fogDepth, &sightClear })
+		*f = r.readFloat();
+	for (int* held : { &s.fogStrength, &s.fogMorning, &s.fogSea, &s.fogHills }) {
+		const uint8_t v = r.readUint8();
+		*held = v == 255 ? -1 : v;
+	}
+}
+
+void EnvironmentState::clearFogKinds()
+{
+	const EnvironmentState none;
+	fogKinds = false;
+	morningFog = none.morningFog;
+	seaFog = none.seaFog;
+	seaReach = none.seaReach;
+	hillFog = none.hillFog;
+	cloudBase = none.cloudBase;
+	fogDepth = none.fogDepth;
+	sightClear = none.sightClear;
 }
 
 float EnvDayFraction(const EnvironmentSettings& s, float time)
