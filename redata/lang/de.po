@@ -1468,6 +1468,606 @@ msgctxt "gpu.unknown"
 msgid "graphics card unknown: Medium"
 msgstr "Grafikkarte unbekannt: Mittel"
 
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.a-guest"
+msgid "A guest"
+msgstr "Ein Gast"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.a-guest-waiting"
+msgid "a guest"
+msgstr "einen Gast"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.a-player"
+msgid "A player"
+msgstr "Ein Spieler"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.agent-off"
+msgid "[AGENT] {name}: agent control OFF"
+msgstr "[AGENT] {name}: Agentensteuerung AUS"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.agent-on"
+msgid "[AGENT] {name}: agent control ON"
+msgstr "[AGENT] {name}: Agentensteuerung EIN"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.ai-took-over"
+msgid "{name}: an AI General took over"
+msgstr "{name}: Ein Computergeneral hat übernommen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.build-code"
+msgid "This game needs the host's wkbai version: yours is built from the same source ({yours}) but its program code differs from the host's"
+msgstr "Dieses Spiel braucht die wkbai-Version des Hosts: Deine stammt aus demselben Quelltext ({yours}), aber ihr Programmcode weicht von dem des Hosts ab"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.build-identical"
+msgid "This game needs a build identical to the host's ({hosts}); your copy's program code differs"
+msgstr "Dieses Spiel braucht genau das Programm des Hosts ({hosts}); der Programmcode deiner Kopie weicht ab"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.build-network"
+msgid "Your wkbai can't play with the host's (network version {yours}, the host's {hosts})"
+msgstr "Dein wkbai kann nicht mit dem des Hosts spielen (Netzwerkversion {yours}, die des Hosts {hosts})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.build-older"
+msgid "Your wkbai is older than the host's (it doesn't say which build it is); the host runs {version}"
+msgstr "Dein wkbai ist älter als das des Hosts (es nennt seine Version nicht); der Host hat {version}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.build-version"
+msgid "This game needs the host's wkbai version: yours is {yours}, the host's {hosts}"
+msgstr "Dieses Spiel braucht die wkbai-Version des Hosts: Deine ist {yours}, die des Hosts {hosts}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.desync-guest"
+msgid "out of sync with the host at step {step} (this computer's state {state}, the host's {hosts})"
+msgstr "nicht mehr synchron mit dem Host bei Schritt {step} (Zustand dieses Computers {state}, der des Hosts {hosts})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.desync-host"
+msgid "out of sync at step {step} ({seconds} s): guest {guest}'s state {state}, the host's {hosts}"
+msgstr "nicht mehr synchron bei Schritt {step} ({seconds} s): Zustand von Gast {guest} {state}, der des Hosts {hosts}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.desync-left"
+msgid "out of sync with the host at step {step}: this computer left the game"
+msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.desync-left-ai"
+msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
+msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein Computergeneral spielt für ihn weiter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.fingerprint"
+msgid "guest {guest}'s {part} differs from the host's"
+msgstr "Gast {guest}: {part} weicht vom Host ab"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.game-stops"
+msgid "The game stops: {reason}"
+msgstr "Das Spiel endet: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.host-left"
+msgid "the host left the game, or this computer lost its connection to it"
+msgstr "der Host hat das Spiel verlassen, oder dieser Computer hat die Verbindung zu ihm verloren"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.join-again"
+msgid "{reason}; join it again from the Multiplayer menu"
+msgstr "{reason}; tritt ihm über das Mehrspielermenü wieder bei"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.join-again-colon"
+msgid "{reason}: join it again from the Multiplayer menu"
+msgstr "{reason}: Tritt ihm über das Mehrspielermenü wieder bei"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.joined"
+msgid "{name} joined the game"
+msgstr "{name} ist dem Spiel beigetreten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.left-while-paused"
+msgid "{name} left while the game was paused: the game goes on"
+msgstr "{name} ist während der Pause gegangen: Das Spiel geht weiter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-compiling"
+msgid "The map is still being compiled for the guests"
+msgstr "Die Karte wird noch für die Gäste vorbereitet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-waiting"
+msgid "Waiting for the map at {names}"
+msgstr "Die Karte fehlt noch bei {names}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-base-differs"
+msgid "the game's own data (data.bcp) differs"
+msgstr "die Daten des Spiels selbst (data.bcp) sind anders"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-both"
+msgid "the host's mods you lack (or have another version of): {mods}; your mods the host doesn't have: {extra}"
+msgstr "Mods des Hosts, die dir fehlen (oder die du in anderer Fassung hast): {mods}; deine Mods, die der Host nicht hat: {extra}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-differ"
+msgid "Your mods differ from the host's: {reason}"
+msgstr "Deine Mods unterscheiden sich von denen des Hosts: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-disk"
+msgid "{file} can't be written (is the disk full?)"
+msgstr "{file} kann nicht gespeichert werden (ist der Datenträger voll?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-extra"
+msgid "your mods the host doesn't have: {extra}"
+msgstr "deine Mods, die der Host nicht hat: {extra}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-lacking"
+msgid "the host's mods you lack (or have another version of): {mods}"
+msgstr "Mods des Hosts, die dir fehlen (oder die du in anderer Fassung hast): {mods}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-none-allowed"
+msgid "the host allows no mods"
+msgstr "der Host erlaubt keine Mods"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-not-compared"
+msgid "the mods couldn't be compared (an older wkbai?)"
+msgstr "die Mods ließen sich nicht vergleichen (ein älteres wkbai?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-order"
+msgid "the mods are in another order"
+msgstr "die Mods haben eine andere Reihenfolge"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-too-large"
+msgid "they are over 4 GB"
+msgstr "sie sind größer als 4 GB"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-too-many"
+msgid "they have more than {n} files"
+msgstr "sie haben mehr als {n} Dateien"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mods-unusable"
+msgid "The host's mods can't be used: {reason}"
+msgstr "Die Mods des Hosts lassen sich nicht verwenden: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.no-agents"
+msgid "This game allows no agent-controlled players; turn Options > Agent control off to join"
+msgstr "Dieses Spiel erlaubt keine von Agenten gesteuerten Spieler; schalte zum Beitreten Optionen > Agentensteuerung aus"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.no-free-place"
+msgid "The game is running and has no free place"
+msgstr "Das Spiel läuft schon und hat keinen freien Platz"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.no-key"
+msgid "no host key given (relay/game/key): the relay is trusted to show the host's game."
+msgstr "Kein Schlüssel des Hosts angegeben (Relay/Spiel/Schlüssel): Dem Relay wird vertraut, dass es das Spiel des Hosts zeigt."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.no-mods"
+msgid "This game allows no mods; disable {mods}"
+msgstr "Dieses Spiel erlaubt keine Mods; schalte aus: {mods}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.no-place"
+msgid "No place in the game"
+msgstr "Kein Platz im Spiel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.not-saved"
+msgid "{reason}; it could not be saved (is the disk full?)"
+msgstr "{reason}; es konnte nicht gespeichert werden (ist der Datenträger voll?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.only-hosts-mods"
+msgid "This game allows only the host's mods; disable {mods}"
+msgstr "Dieses Spiel erlaubt nur die Mods des Hosts; schalte aus: {mods}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.other-key"
+msgid "not the host's game: the spectator relay names another key than the host's (the one this computer was given)"
+msgstr "nicht das Spiel des Hosts: Das Zuschauer-Relay nennt einen anderen Schlüssel als den des Hosts (den dieser Computer bekommen hat)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.out-of-sync-left"
+msgid "{name} went out of sync with this game and left it"
+msgstr "{name} lief nicht mehr synchron und hat das Spiel verlassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.over"
+msgid "the game is over and the host left it"
+msgstr "das Spiel ist vorbei und der Host hat es verlassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.pause-used-up"
+msgid "{name}'s pause time is used up ({minutes} min in every {window}): the game goes on"
+msgstr "Pausenzeit aufgebraucht: {name} ({minutes} Min. je {window}). Das Spiel geht weiter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-bad-id"
+msgid "Bad game id"
+msgstr "Ungültige Spielkennung"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-bad-mods"
+msgid "Bad list of mods"
+msgstr "Ungültige Mod-Liste"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-bad-registration"
+msgid "Bad registration"
+msgstr "Ungültige Anmeldung"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-bad-request"
+msgid "Bad request"
+msgstr "Ungültige Anfrage"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-connection-lost"
+msgid "the spectator relay's connection was lost"
+msgstr "die Verbindung zum Zuschauer-Relay ist abgebrochen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-connections"
+msgid "Too many connections from this address"
+msgstr "Zu viele Verbindungen von dieser Adresse"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-ended"
+msgid "The game ended"
+msgstr "Das Spiel ist zu Ende"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-failed-tries"
+msgid "Too many failed tries: wait a minute"
+msgstr "Zu viele Fehlversuche: Warte eine Minute"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-full"
+msgid "The relay is full"
+msgstr "Das Relay ist voll"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-host-away"
+msgid "The game's host is away for a moment: try again in a minute"
+msgstr "Der Host des Spiels ist kurz weg: Versuch es in einer Minute noch einmal"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-id-in-use"
+msgid "That game id is in use on this relay"
+msgstr "Diese Spielkennung wird auf dem Relay schon verwendet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-lost"
+msgid "lost the spectator relay"
+msgstr "Verbindung zum Zuschauer-Relay verloren"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-map-too-large"
+msgid "The map is larger than this relay keeps ({n} MB): watch with the map installed"
+msgstr "Die Karte ist größer, als dieses Relay annimmt ({n} MB): Installiere die Karte, um zuzusehen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-mods-too-long"
+msgid "The host's list of mods is longer than the relay takes ({n} kB)"
+msgstr "Die Mod-Liste des Hosts ist länger, als das Relay annimmt ({n} kB)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-answer"
+msgid "the spectator relay {address} doesn't answer"
+msgstr "Das Zuschauer-Relay {address} antwortet nicht"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-game"
+msgid "No such game on this relay (it may not have started yet)"
+msgstr "Dieses Spiel gibt es auf dem Relay nicht (vielleicht hat es noch nicht begonnen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-id"
+msgid "the spectator relay {address} named the game with no game id"
+msgstr "Das Zuschauer-Relay {address} hat dem Spiel keine Kennung gegeben"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-id-not-wkbai"
+msgid "the spectator relay {address} named the game with no game id: not a wkbai relay?"
+msgstr "Das Zuschauer-Relay {address} hat dem Spiel keine Kennung gegeben: kein wkbai-Relay?"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-place"
+msgid "No spectator place left"
+msgstr "Kein Zuschauerplatz mehr frei"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-no-room"
+msgid "The relay had no room for the map (it holds {n} MB of all games): watch with the map installed"
+msgstr "Das Relay hatte keinen Platz für die Karte (es fasst {n} MB für alle Spiele): Installiere die Karte, um zuzusehen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-not-found"
+msgid "the spectator relay's address {address} isn't found"
+msgstr "Die Adresse {address} des Zuschauer-Relays wurde nicht gefunden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-not-taken"
+msgid "the spectator relay {address} didn't take the game"
+msgstr "Das Zuschauer-Relay {address} hat das Spiel nicht angenommen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-on"
+msgid "the game is on the spectator relay {address} as \"{game}\" ({seconds} s late): watch it as {link}"
+msgstr "Das Spiel ist auf dem Zuschauer-Relay {address} als \"{game}\" ({seconds} s verzögert): Zum Zuschauen {link} eingeben"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-own-network"
+msgid "{address} is an address in your own network: spectators elsewhere can't watch with it (Options > Online)"
+msgstr "{address} ist eine Adresse in deinem eigenen Netzwerk: Zuschauer anderswo können damit nicht zusehen (Optionen > Online)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-passwords"
+msgid "Too many wrong passwords: wait a minute"
+msgstr "Zu viele falsche Passwörter: Warte eine Minute"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-protocol"
+msgid "This relay speaks {version}, the game another version"
+msgstr "Dieses Relay spricht {version}, das Spiel eine andere Version"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-refused"
+msgid "the spectator relay {address} refused the game: {reason}"
+msgstr "Das Zuschauer-Relay {address} hat das Spiel abgelehnt: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-refused-for-now"
+msgid "the spectator relay {address} refused the game for now: {reason}"
+msgstr "Das Zuschauer-Relay {address} hat das Spiel vorerst abgelehnt: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-retry"
+msgid "{reason}; trying again in {seconds} s"
+msgstr "{reason}; neuer Versuch in {seconds} s"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-silent"
+msgid "the spectator relay said nothing for too long"
+msgstr "Das Zuschauer-Relay hat sich zu lange nicht gemeldet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-this-computer"
+msgid "{address} is the relay's address on this computer only: spectators elsewhere can't watch with it (Options > Online)"
+msgstr "{address} ist die Adresse des Relays nur auf diesem Computer: Zuschauer anderswo können damit nicht zusehen (Optionen > Online)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-too-many-games"
+msgid "Too many games from this address"
+msgstr "Zu viele Spiele von dieser Adresse"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-version"
+msgid "Your game's version ({yours}) is not the host's ({hosts})"
+msgstr "Die Version deines Spiels ({yours}) ist nicht die des Hosts ({hosts})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-wrong-key"
+msgid "Wrong relay key"
+msgstr "Falscher Relay-Schlüssel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.saved"
+msgid "{reason}; it is saved as \"{file}\": host it from the Multiplayer menu to play on"
+msgstr "{reason}; es ist als \"{file}\" gespeichert: Hoste es über das Mehrspielermenü, um weiterzuspielen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.server-locked"
+msgid "The server is locked"
+msgstr "Der Server ist gesperrt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.signatures-differ"
+msgid "not the host's game: the host's signed state hashes of steps {from} to {to} differ from this computer's (the spectator relay's game is changed, or out of sync)"
+msgstr "nicht das Spiel des Hosts: Die signierten Prüfsummen des Hosts für die Schritte {from} bis {to} weichen von denen dieses Computers ab (das Spiel auf dem Zuschauer-Relay ist verändert oder nicht mehr synchron)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.signatures-missing"
+msgid "the spectator relay passes on no signed state hashes of the host's since step {step}: the game it shows can't be trusted"
+msgstr "das Zuschauer-Relay gibt seit Schritt {step} keine signierten Prüfsummen des Hosts weiter: Dem gezeigten Spiel ist nicht zu trauen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.slow-left"
+msgid "this computer held the game back too long ({seconds} s, at step {step}): it left the game"
+msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.slow-left-ai"
+msgid "this computer held the game back too long ({seconds} s, at step {step}): it left the game, an AI General plays its side"
+msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen, ein Computergeneral spielt für ihn weiter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.spectators"
+msgid "Spectators: {reason}"
+msgstr "Zuschauer: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.stopped"
+msgid "the game stopped"
+msgstr "das Spiel wurde beendet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.taken-out"
+msgid "the host took this computer out of the game"
+msgstr "der Host hat diesen Computer aus dem Spiel genommen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.the-host"
+msgid "the host"
+msgstr "den Host"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.too-many-lines"
+msgid "(Too many lines at once: wait a moment.)"
+msgstr "(Zu viele Zeilen auf einmal: Warte einen Moment.)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.too-slow-left"
+msgid "{name} held the game back too long and left it"
+msgstr "{name} hat das Spiel zu lange aufgehalten und es verlassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.turns-too-large"
+msgid "the turns sent ahead are past {n} MB, more than a game holds (a relay or host not the game's)"
+msgstr "die vorausgeschickten Spielzüge sind größer als {n} MB, mehr als ein Spiel enthält (ein fremdes Relay oder ein fremder Host)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.unreadable"
+msgid "Your game sent the host a message it can't read"
+msgstr "Dein Spiel hat dem Host eine Nachricht geschickt, die er nicht lesen kann"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.unsigned"
+msgid "the host signs no state hashes: this game can't be checked against the host's."
+msgstr "Der Host signiert keine Prüfsummen: Dieses Spiel lässt sich nicht mit dem des Hosts vergleichen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.waiting"
+msgid "Waiting for {names}... {seconds} s"
+msgstr "Warten auf {names} ... {seconds} s"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.waiting-leaves"
+msgid "Waiting for {names}... {seconds} s (leaves the game in {left} s)"
+msgstr "Warten auf {names} ... {seconds} s (verlässt das Spiel in {left} s)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.watches"
+msgid "{name} watches the game"
+msgstr "{name} sieht dem Spiel zu"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.wrong-password"
+msgid "Wrong password"
+msgstr "Falsches Passwort"
+
 #: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "hud.crafts"
@@ -2706,6 +3306,24 @@ msgstr "Ordner „data“ im Spielordner"
 
 #: wkbai/interface/FrontEnd.cpp
 #, machine
+msgctxt "mods.differ"
+msgid "differ"
+msgstr "anders"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.host-sends"
+msgid "host sends"
+msgstr "Host sendet"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.match"
+msgid "match"
+msgstr "gleich"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
 msgctxt "mods.mod-folder"
 msgid "mod folder"
 msgstr "Mod-Ordner"
@@ -2727,6 +3345,12 @@ msgstr "benötigt „{name}“, das nicht installiert ist"
 msgctxt "mods.newer-format"
 msgid "made for a newer wkbai (mod format {format}, this one has {own})"
 msgstr "für ein neueres wkbai gemacht (Mod-Format {format}, dieses hat {own})"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mods.no-mods"
+msgid "no mods"
+msgstr "keine Mods"
 
 #: wkbai/interface/ModMenu.cpp
 #, machine

@@ -49,10 +49,11 @@ WITHOUT_KEYS = {
     'wkbai/interface/ClientInterface.cpp': 'the developer tools: F9, F10, Ctrl+F12',
     'wkbai/interface/MapEditor.cpp': 'the map editor',
     'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',
-    'wkbai/server.cpp': "the host's messages",
-    'wkbai/ServerLockstep.cpp': "the host's messages in lockstep",
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
 }
+# What writes the sentences HostText.cpp knows
+HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
+                'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp']
 STRING = r'"((?:[^"\\]|\\.)*)"'
 # whole numbers' plural forms (Localization.cpp's KnownLanguages), where not 2
 FORMS = {'zh-CN': 1, 'zh-TW': 1, 'ja': 1, 'ko': 1, 'th': 1, 'vi': 1, 'id': 1, 'ru': 3, 'uk': 3, 'pl': 3, 'cs': 3,
@@ -107,7 +108,7 @@ def source_texts(problems):
         source = path.read_text(encoding='utf-8', errors='replace')
         lua = path.suffix == '.lua'
         name = path.relative_to(ROOT).as_posix()
-        for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
+        for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|TrLine|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
             before = source[source.rfind('\n', 0, call.start()) + 1:call.start()]
             if ('--' if lua else '//') in before:
                 continue
@@ -117,6 +118,19 @@ def source_texts(problems):
                 problems.append(f'{name}:{line}: "{call.group(2)}" has no plural text')
                 continue
             add(unescape(call.group(2)), unescape(call.group(3)), unescape(call.group(4)) if plural else None, f'{name}:{line}')
+    # the host's sentences are known by their English (HostText.cpp): its words must still be in the
+    # sources that write them, else that sentence would show in English
+    written = '\n'.join(re.sub(r'"\s*\n\s*"', '', (ROOT / f).read_text(encoding='utf-8', errors='replace')) for f in HOST_SOURCES)
+
+    def is_written(part):
+        """Whole, or in two pieces put together there (a word chosen in between)."""
+        return part in written or any(part[:i] in written and part[i:] in written for i in range(3, len(part) - 2))
+
+    for key, text in texts.items():
+        if key.startswith('host.'):
+            for part in re.split(r'\{\w+\}', text.english):
+                if not is_written(escape(part.strip())):
+                    problems.append(f'{text.where[0]}: "{key}": no source writes "{part.strip()}"')
     for row in INSTALLER.read_text(encoding='utf-8').splitlines():
         key, english = row.split('\t', 1)
         add(key, unescape(english), None, 'packaging/installer-texts.tsv:0')

@@ -58,6 +58,7 @@
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
+#include "../HostText.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
@@ -5063,7 +5064,7 @@ void ClientInterface::chatFrame()
 	for (; chatSeen < trimmed + client->chatMessages.size(); chatSeen++) {
 		const std::string& msg = client->chatMessages[chatSeen - trimmed];
 		if (!msg.empty() && msg[0] != '!') // script lines (tests, the debugger)
-			chatLines.push_back({ msg, now });
+			chatLines.push_back({ HostChatText(msg), now });
 	}
 	if (chatLines.size() > 50)
 		chatLines.erase(chatLines.begin(), chatLines.end() - 50);
@@ -6475,7 +6476,7 @@ void ClientInterface::iter()
 	if (!singlePlayer && client->getLevel() && !(frontEnd && frontEnd->isOpen()))
 		chatDraw();
 	if (lockstepWaiting && client->getLevel())
-		if (const std::string text = lockstepWaiting(); !text.empty()) {
+		if (const std::string text = HostReasonText(lockstepWaiting()); !text.empty()) {
 			// under the top panel, in the middle
 			ImDrawList* fg = HudLayer();
 			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
@@ -6487,10 +6488,12 @@ void ClientInterface::iter()
 		bool rejoinable = false;
 		std::string why = lockstepStopped(&rejoinable);
 		if (!why.empty()) {
+			// (the button says it; the host's older wording has a colon)
+			for (const char* join : { "; join it again from the Multiplayer menu", ": join it again from the Multiplayer menu" })
+				if (const size_t menu = why.find(join); rejoinable && menu != std::string::npos)
+					why.erase(menu);
+			why = HostReasonText(why);
 			why[0] = (char)toupper((unsigned char)why[0]);
-			// (the button says it)
-			if (const size_t menu = why.find("; join it again from the Multiplayer menu"); rejoinable && menu != std::string::npos)
-				why.erase(menu);
 			const ImVec2 display = ImGui::GetIO().DisplaySize;
 			ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.4f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 			ImGui::SetNextWindowSize(ImVec2(std::min(560.0f, display.x - 40.0f), 0.0f), ImGuiCond_Always);

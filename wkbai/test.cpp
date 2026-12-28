@@ -36,6 +36,7 @@
 #include "terrain.h"
 #include "Climate.h"
 #include "interface/EnvironmentView.h"
+#include "HostText.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
 #include "NetMaps.h"
@@ -16785,6 +16786,7 @@ void Test_Localization()
 
 	Loc::SetLanguage("en");
 	check("english", Tr("menu.help", "Help") == "Help" && TrN("x", "{n} tree", "{n} trees", 1) == "1 tree" && TrN("x", "{n} tree", "{n} trees", 0) == "0 trees");
+	check("host's lines in english", HostChatText("Ann joined the game") == "Ann joined the game");
 	Loc::SetLanguage("de");
 	check("german", Loc::CurrentLanguage() == "de" && Tr("menu.help", "Help") == "Hilfe");
 	check("places filled", Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Verbunden als Ann");
@@ -16801,6 +16803,20 @@ void Test_Localization()
 			all = all && Loc::SourceOf(WindSpeedText(v)) == WindSpeedName(v);
 		check("weathers and winds all known", all);
 	}
+	// the host's sentences, sent in English
+	check("host's lines", HostChatText("Ann joined the game") == "Ann ist dem Spiel beigetreten"
+		&& HostChatText("Ann: an AI General took over") == "Ann: Ein Computergeneral hat \xC3\xBC" "bernommen"
+		&& HostChatText("[AGENT] Ann: agent control OFF") == "[AGENT] Ann: Agentensteuerung AUS"
+		&& HostChatText("Ann's pause time is used up (5 min in every 30): the game goes on").find("(5 Min. je 30)") != std::string::npos);
+	check("typed lines stay", HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game" && HostChatText("Ann: Wrong password") == "Ann: Wrong password"
+		&& HostChatText("Ann (to allies): Bob watches the game") == "Ann (to allies): Bob watches the game");
+	check("nested reasons", HostChatText("The game stops: the game is over and the host left it") == "Das Spiel endet: das Spiel ist vorbei und der Host hat es verlassen"
+		&& HostReasonText("the spectator relay's connection was lost; it could not be saved (is the disk full?)").find("abgebrochen; es konnte") != std::string::npos
+		&& HostReasonText("Your mods differ from the host's: the mods are in another order").find("andere Reihenfolge") != std::string::npos
+		&& HostChatText("Spectators: lost the spectator relay; trying again in 10 s").find("verloren; neuer Versuch in 10 s") != std::string::npos);
+	check("waiting", HostReasonText("Waiting for Ann, Bob... 7 s (leaves the game in 9 s)").find("Ann, Bob ... 7 s (verl") != std::string::npos
+		&& HostReasonText("Waiting for the host... 3 s") == "Warten auf den Host ... 3 s");
+	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");
 	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");
