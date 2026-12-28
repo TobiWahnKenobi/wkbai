@@ -460,7 +460,7 @@ msgstr "Im Gefecht auch ersetzen"
 #, machine
 msgctxt "editor.also-the-waterfalls-found-in-the-map"
 msgid "Also the waterfalls found in the map"
-msgstr "Auch die in der Karte gefundenen Wasserfälle"
+msgstr "Auch die Wasserfälle der Karte"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -882,7 +882,7 @@ msgstr "Stunde"
 #, machine
 msgctxt "editor.item-filter"
 msgid "Item filter"
-msgstr "Filter für Eigenschaften"
+msgstr "Eigenschaftsfilter"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -1258,7 +1258,7 @@ msgstr "{value} eines halben Tages"
 #, machine
 msgctxt "editor.open-coasts-spring-range"
 msgid "Open coast's spring range"
-msgstr "Springtidenhub der offenen Küste"
+msgstr "Springtidenhub (offene Küste)"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -1862,7 +1862,7 @@ msgstr "Karteneditor (F8)"
 #, machine
 msgctxt "editor.towards"
 msgid "towards {player}"
-msgstr "gegenüber {player}"
+msgstr "zu {player}"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine

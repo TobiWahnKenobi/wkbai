@@ -35,6 +35,8 @@ namespace {
 		std::vector<char>& data = fileData(file);
 		ImFontConfig cfg;
 		cfg.MergeMode = merge;
+		// beside the standard font's whole-pixel letters: a width of 7.3 would blur the line after it
+		cfg.PixelSnapH = merge && size <= 13.0f;
 		cfg.FontDataOwnedByAtlas = false;
 		return atlas->AddFontFromMemoryTTF(data.data(), (int)data.size(), size, &cfg);
 	}

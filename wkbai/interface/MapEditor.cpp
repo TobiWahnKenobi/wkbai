@@ -55,6 +55,31 @@ bool UseEnhancedRenderers(IRenderer* gfx);
 std::string portablePath(std::string p);
 
 namespace {
+	// The next button (or, with a mark, radio button or box) beside the last item where its label
+	// fits the window, else on a line of its own: labels are longer in some languages
+	void SameLineIfFits(const std::string& label, bool mark)
+	{
+		const ImGuiStyle& style = ImGui::GetStyle();
+		const float width = ImGui::CalcTextSize(label.c_str()).x + (mark ? ImGui::GetFrameHeight() + style.ItemInnerSpacing.x : style.FramePadding.x * 2.0f);
+		if (ImGui::GetItemRectMax().x + style.ItemSpacing.x + width <= ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x)
+			ImGui::SameLine();
+	}
+
+	// Test runs: "benchmark": { ..., "editorSection": "sun", "climate" or "tides" } opens that part
+	ImGuiTreeNodeFlags SectionFlags(const char* section)
+	{
+		static const std::string open = BenchmarkEnabled() ? g_settings.value("benchmark", nlohmann::json::object()).value("editorSection", std::string()) : std::string();
+		return open == section ? ImGuiTreeNodeFlags_DefaultOpen : 0;
+	}
+
+	// grey text, wrapped at the window's edge
+	void HintText(const std::string& text)
+	{
+		ImGui::PushTextWrapPos(0.0f);
+		ImGui::TextDisabled("%s", text.c_str());
+		ImGui::PopTextWrapPos();
+	}
+
 	// a region's kind, as the window names it
 	std::string KindText(MapRegions::Kind kind)
 	{
@@ -741,7 +766,7 @@ void ClientInterface::editorZones()
 				ed.zoneType = i;
 		ImGui::EndCombo();
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.new-zone", "New zone"), false);
 	if (ImGui::Button(TrId("editor.new-zone", "New zone").c_str())) {
 		const int type = ed.zoneType;
 		const size_t count = zones.size();
@@ -779,7 +804,7 @@ void ClientInterface::editorZones()
 		});
 	}
 	ImGui::RadioButton(TrId("editor.add-tiles", "Add tiles").c_str(), &ed.zoneTool, EditorState::ADD_TILES);
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.remove-tiles", "Remove tiles"), true);
 	ImGui::RadioButton(TrId("editor.remove-tiles", "Remove tiles").c_str(), &ed.zoneTool, EditorState::REMOVE_TILES);
 	ImGui::SliderFloat(TrId("editor.radius-m", "Radius (m)").c_str(), &ed.radius, 2.5f, 100.0f, "%.1f");
 	if (ImGui::Button(TrId("editor.delete-zone", "Delete zone").c_str())) {
@@ -872,11 +897,11 @@ void ClientInterface::editorWaterDesign()
 
 	if (ed.waterTool == EditorState::PAINT_SURFACE) {
 		ImGui::RadioButton(TrId("editor.automatic", "Automatic").c_str(), &ed.surfaceKind, 0);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.river", "River"), true);
 		ImGui::RadioButton(TrId("editor.river", "River").c_str(), &ed.surfaceKind, 1);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.lake", "Lake"), true);
 		ImGui::RadioButton(TrId("editor.lake", "Lake").c_str(), &ed.surfaceKind, 2);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.sea", "Sea"), true);
 		ImGui::RadioButton(TrId("editor.sea", "Sea").c_str(), &ed.surfaceKind, 3);
 		ed.surfaceRegion = std::clamp(ed.surfaceRegion, 0, (int)d.seas.size() - 1);
 		if (ed.surfaceKind == 3 && ImGui::BeginCombo(TrId("editor.sea-region", "Sea region").c_str(), d.seas[ed.surfaceRegion].name.c_str())) {
@@ -902,7 +927,7 @@ void ClientInterface::editorWaterDesign()
 			ed.status = Tr("editor.click-where-the-waterway-begins", "Click where the waterway begins");
 		}
 		if (ed.waterway >= 0 && ed.waterway < (int)d.waterways.size()) {
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.delete-waterway", "Delete waterway"), false);
 			if (ImGui::Button(TrId("editor.delete-waterway", "Delete waterway").c_str())) {
 				snapshot();
 				d.waterways.erase(d.waterways.begin() + ed.waterway);
@@ -919,7 +944,7 @@ void ClientInterface::editorWaterDesign()
 	else {
 		ImGui::Checkbox(TrId("editor.also-the-waterfalls-found-in-the-map", "Also the waterfalls found in the map").c_str(), &d.autoWaterfalls);
 		edited();
-		ImGui::TextUnformatted(TrN("editor.waterfalls-placed", "{n} waterfall placed", "{n} waterfalls placed", d.waterfalls.size()).c_str());
+		ImGui::TextWrapped("%s", TrN("editor.waterfalls-placed", "{n} waterfall placed", "{n} waterfalls placed", d.waterfalls.size()).c_str());
 		ImGui::TextWrapped("%s", Tr("editor.click-the-two-ends-of-the-lip-the-water-pours-over-it", "Click the two ends of the lip the water pours over (it follows the tile edges along the line), right click near one to remove it. It falls to the lower side: from the water above it, or a spring where there is none, into the water below or onto the ground at the foot of the slope.").c_str());
 	}
 
@@ -984,7 +1009,7 @@ void ClientInterface::editorWaterDesign()
 		else
 			ed.status = d.save(path) ? Tr("editor.saved-file", "Saved {file}", { { "file", rel } }) : Tr("editor.saving-file-failed", "Saving {file} failed", { { "file", rel } });
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.clear-design", "Clear design"), false);
 	if (ImGui::Button(TrId("editor.clear-design", "Clear design").c_str())) {
 		snapshot();
 		trn->waterDesign.reset();
@@ -992,7 +1017,7 @@ void ClientInterface::editorWaterDesign()
 		ed.status = Tr("editor.water-design-cleared-save-to-remove-the-file", "Water design cleared (save to remove the file)");
 		return;
 	}
-	ImGui::TextDisabled("%s", rel.c_str());
+	HintText(rel);
 
 	// over the map: the painted tiles, the waterways with their flow, the waterfalls' lips and
 	// the regions' winds
@@ -1112,7 +1137,7 @@ void ClientInterface::editorRegions()
 		ed.pushUndo(std::move(u));
 	};
 	ImGui::RadioButton(TrId("editor.paint-cells", "Paint cells").c_str(), &ed.regionTool, 0);
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.pick-a-region", "Pick a region"), true);
 	ImGui::RadioButton(TrId("editor.pick-a-region", "Pick a region").c_str(), &ed.regionTool, 1);
 	if (ed.regionTool == 0)
 		ImGui::SliderFloat(TrId("editor.radius-m", "Radius (m)").c_str(), &ed.radius, 2.5f, 150.0f, "%.1f");
@@ -1158,7 +1183,7 @@ void ClientInterface::editorRegions()
 				ed.newRegionKind = k;
 		ImGui::EndCombo();
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.new-region", "New region"), false);
 	if (ImGui::Button(TrId("editor.new-region", "New region").c_str())) {
 		snapshot();
 		ed.regionId = mr.addRegion((MapRegions::Kind)ed.newRegionKind);
@@ -1231,18 +1256,18 @@ void ClientInterface::editorWindow()
 		if (ed.mode >= 0 && ed.mode < (int)(sizeof(modePages) / sizeof(*modePages)))
 			Help::SetWindowPart("Map editor (F8)", std::string("ui/editor/") + modePages[ed.mode]);
 		ImGui::RadioButton(TrId("editor.terrain", "Terrain").c_str(), &ed.mode, EditorState::TERRAIN);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.textures", "Textures"), true);
 		ImGui::RadioButton(TrId("editor.textures", "Textures").c_str(), &ed.mode, EditorState::TEXTURES);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.water", "Water"), true);
 		ImGui::RadioButton(TrId("editor.water", "Water").c_str(), &ed.mode, EditorState::WATER);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.objects", "Objects"), true);
 		ImGui::RadioButton(TrId("editor.objects", "Objects").c_str(), &ed.mode, EditorState::OBJECTS);
 		ImGui::RadioButton(TrId("editor.players", "Players").c_str(), &ed.mode, EditorState::PLAYERS);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.zones", "Zones"), true);
 		ImGui::RadioButton(TrId("editor.zones", "Zones").c_str(), &ed.mode, EditorState::ZONES);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.scripts", "Scripts"), true);
 		ImGui::RadioButton(TrId("editor.scripts", "Scripts").c_str(), &ed.mode, EditorState::SCRIPTS);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.regions", "Regions"), true);
 		ImGui::RadioButton(TrId("editor.regions", "Regions").c_str(), &ed.mode, EditorState::REGIONS);
 		ImGui::Separator();
 		if (ed.mode == EditorState::ZONES)
@@ -1288,6 +1313,7 @@ void ClientInterface::editorWindow()
 						continue;
 					int status = std::clamp(client->getDiplomaticStatus(player, other), 0, 2);
 					const std::string otherLabel = Tr("editor.towards", "towards {player}", { { "player", std::to_string(other->id) + " " + other->blueprint->name } }) + "###towards" + std::to_string(other->id);
+					ImGui::SetNextItemWidth(90);
 					if (ImGui::Combo(otherLabel.c_str(), &status, statusNames, 3)) {
 						const uint32_t a = player->id, b = other->id;
 						withServer([&](Server& server) {
@@ -1304,18 +1330,18 @@ void ClientInterface::editorWindow()
 		}
 		else if (ed.mode == EditorState::WATER && client->terrain) {
 			ImGui::RadioButton(TrId("editor.add-a-lake", "Add a lake").c_str(), &ed.waterTool, EditorState::ADD_LAKE);
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.remove-a-lake", "Remove a lake"), true);
 			ImGui::RadioButton(TrId("editor.remove-a-lake", "Remove a lake").c_str(), &ed.waterTool, EditorState::REMOVE_LAKE);
 			ImGui::RadioButton(TrId("editor.surface", "Surface").c_str(), &ed.waterTool, EditorState::PAINT_SURFACE);
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.waterways", "Waterways"), true);
 			ImGui::RadioButton(TrId("editor.waterways", "Waterways").c_str(), &ed.waterTool, EditorState::DRAW_WATERWAY);
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.waterfalls", "Waterfalls"), true);
 			ImGui::RadioButton(TrId("editor.waterfalls", "Waterfalls").c_str(), &ed.waterTool, EditorState::PLACE_WATERFALL);
 			ImGui::Separator();
 			if (ed.waterTool < EditorState::PAINT_SURFACE) {
 				if (ed.waterTool == EditorState::ADD_LAKE)
 					ImGui::SliderFloat(TrId("editor.depth-m", "Depth (m)").c_str(), &ed.waterDepth, 0.5f, 30.0f, "%.1f");
-				ImGui::TextUnformatted(TrN("editor.lakes", "{n} lake (the original game sees the first 63)", "{n} lakes (the original game sees the first 63)", client->terrain->lakes.size()).c_str());
+				ImGui::TextWrapped("%s", TrN("editor.lakes", "{n} lake (the original game sees the first 63)", "{n} lakes (the original game sees the first 63)", client->terrain->lakes.size()).c_str());
 				ImGui::TextWrapped("%s", Tr("editor.a-lake-fills-the-ground-around-the-click-up-to-its-level", "A lake fills the ground around the click up to its level (the ground there plus the depth), as far as the ground stays lower. Remove takes away the lake whose water is under the cursor.").c_str());
 			}
 			else
@@ -1351,17 +1377,18 @@ void ClientInterface::editorWindow()
 			ImGui::Checkbox(TrId("editor.random-turn", "Random turn").c_str(), &ed.paintRandomTurn);
 			if (!ed.paintRandomTurn) {
 				ImGui::SameLine();
+				ImGui::SetNextItemWidth(90);
 				ImGui::SliderInt(TrId("editor.turn", "Turn").c_str(), &ed.paintTurn, 0, 3, "%d x 90");
 			}
 			ImGui::Checkbox(TrId("editor.flip-x", "Flip x").c_str(), &ed.paintFlipX);
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.flip-z", "Flip z"), true);
 			ImGui::Checkbox(TrId("editor.flip-z", "Flip z").c_str(), &ed.paintFlipZ);
 			ImGui::TextWrapped("%s", Tr("editor.hold-the-left-mouse-button-on-the-ground-to-paint-the-tiles", "Hold the left mouse button on the ground to paint the tiles within the radius.").c_str());
 		}
 		else if (ed.mode == EditorState::TERRAIN) {
-			ImGui::RadioButton(TrId("editor.raise", "Raise").c_str(), &ed.tool, EditorState::RAISE); ImGui::SameLine();
-			ImGui::RadioButton(TrId("editor.lower", "Lower").c_str(), &ed.tool, EditorState::LOWER); ImGui::SameLine();
-			ImGui::RadioButton(TrId("editor.smooth", "Smooth").c_str(), &ed.tool, EditorState::SMOOTH); ImGui::SameLine();
+			ImGui::RadioButton(TrId("editor.raise", "Raise").c_str(), &ed.tool, EditorState::RAISE); SameLineIfFits(Tr("editor.lower", "Lower"), true);
+			ImGui::RadioButton(TrId("editor.lower", "Lower").c_str(), &ed.tool, EditorState::LOWER); SameLineIfFits(Tr("editor.smooth", "Smooth"), true);
+			ImGui::RadioButton(TrId("editor.smooth", "Smooth").c_str(), &ed.tool, EditorState::SMOOTH); SameLineIfFits(Tr("editor.flatten", "Flatten"), true);
 			ImGui::RadioButton(TrId("editor.flatten", "Flatten").c_str(), &ed.tool, EditorState::FLATTEN);
 			ImGui::SliderFloat(TrId("editor.radius-m", "Radius (m)").c_str(), &ed.radius, 5.0f, 100.0f, "%.0f");
 			ImGui::SliderFloat(TrId("editor.strength", "Strength").c_str(), &ed.strength, 1.0f, 100.0f, "%.0f");
@@ -1372,24 +1399,24 @@ void ClientInterface::editorWindow()
 		}
 		else {
 			ImGui::RadioButton(TrId("editor.place", "Place").c_str(), &ed.objectTool, EditorState::PLACE);
-			ImGui::SameLine();
+			SameLineIfFits(Tr("editor.select-move-turn", "Select, move, turn"), true);
 			ImGui::RadioButton(TrId("editor.select-move-turn", "Select, move, turn").c_str(), &ed.objectTool, EditorState::SELECT);
 			if (ed.objectTool == EditorState::SELECT) {
 				ImGui::TextUnformatted(Tr("editor.selected", "{n} selected", { { "n", std::to_string(selection.size()) } }).c_str());
 				if (ImGui::Button(TrId("editor.move-g", "Move (G)").c_str()))
 					editorGrab();
-				ImGui::SameLine();
+				SameLineIfFits(Tr("editor.turn-minus-15-shift-r", "Turn -15 (Shift+R)"), false);
 				if (ImGui::Button(TrId("editor.turn-minus-15-shift-r", "Turn -15 (Shift+R)").c_str()))
 					editorTurn(-15.0f);
-				ImGui::SameLine();
+				SameLineIfFits(Tr("editor.turn-plus-15-r", "Turn +15 (R)"), false);
 				if (ImGui::Button(TrId("editor.turn-plus-15-r", "Turn +15 (R)").c_str()))
 					editorTurn(15.0f);
 				if (ImGui::Button(TrId("editor.turn-minus-90", "Turn -90").c_str()))
 					editorTurn(-90.0f);
-				ImGui::SameLine();
+				SameLineIfFits(Tr("editor.turn-plus-90", "Turn +90"), false);
 				if (ImGui::Button(TrId("editor.turn-plus-90", "Turn +90").c_str()))
 					editorTurn(90.0f);
-				ImGui::SameLine();
+				SameLineIfFits(Tr("editor.remove-delete", "Remove (Delete)"), false);
 				if (ImGui::Button(TrId("editor.remove-delete", "Remove (Delete)").c_str()))
 					editorDeleteSelection();
 				ImGui::TextWrapped("%s", Tr("editor.click-or-drag-a-box-to-select-as-in-the-game-move-the", "Click or drag a box to select, as in the game. Move: the selection follows the cursor; a left click puts it down, a right click puts it back.").c_str());
@@ -1424,7 +1451,7 @@ void ClientInterface::editorWindow()
 						ed.placePlayer = p.first;
 				ImGui::EndCombo();
 			}
-			ImGui::SliderAngle(TrId("editor.facing", "Facing").c_str(), &ed.placeYaw, -180.0f, 180.0f);
+			ImGui::SliderAngle(TrId("editor.facing", "Facing").c_str(), &ed.placeYaw, -180.0f, 180.0f, Tr("editor.degrees", "{value} deg", { { "value", "%.0f" } }).c_str());
 			ImGui::InputText(TrId("editor.filter", "Filter").c_str(), ed.filter, sizeof(ed.filter));
 			auto& list = client->gameSet->objBlueprints[ed.placeClass];
 			if (ImGui::BeginListBox("##types", ImVec2(-1, 220))) {
@@ -1448,14 +1475,17 @@ void ClientInterface::editorWindow()
 		ImGui::InputText(TrId("editor.map-name", "Map name").c_str(), ed.saveName, sizeof(ed.saveName));
 		if (ImGui::Button(TrId("editor.undo-ctrl-z", "Undo (Ctrl+Z)").c_str()))
 			editorUndo();
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.redo-ctrl-y", "Redo (Ctrl+Y)"), false);
 		if (ImGui::Button(TrId("editor.redo-ctrl-y", "Redo (Ctrl+Y)").c_str()))
 			editorRedo();
-		ImGui::SameLine();
-		ImGui::TextDisabled("%s", Tr("editor.steps", "{undo} / {redo} steps", { { "undo", std::to_string(ed.undo.size()) }, { "redo", std::to_string(ed.redo.size()) } }).c_str());
+		{
+			const std::string steps = Tr("editor.steps", "{undo} / {redo} steps", { { "undo", std::to_string(ed.undo.size()) }, { "redo", std::to_string(ed.redo.size()) } });
+			SameLineIfFits(steps, false);
+			ImGui::TextDisabled("%s", steps.c_str());
+		}
 		if (ImGui::Button(TrId("editor.save-map", "Save map").c_str()))
 			editorSave(ed.saveName);
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.save-and-play", "Save and play"), false);
 		// the saved level started as a game
 		if (ImGui::Button(TrId("editor.save-and-play", "Save and play").c_str())) {
 			if (editorSave(ed.saveName)) {
@@ -1463,7 +1493,7 @@ void ClientInterface::editorWindow()
 				leaveArg = std::string(ed.saveName) + (g_settings.value("editorSaveFormat", std::string()) == "original" ? ".lvl" : ".wkbai");
 			}
 		}
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.check", "Check"), false);
 		if (ImGui::Button(TrId("editor.check", "Check").c_str()))
 			ed.warnings = editorCheck();
 		// a new map from this one: its size, sky and texture database, nothing else
@@ -1481,7 +1511,7 @@ void ClientInterface::editorWindow()
 			ImGui::EndPopup();
 		}
 		// the map and level packed for the original game
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.export-for-the-original-open", "Export for the original..."), false);
 		if (ImGui::Button(TrId("editor.export-for-the-original-open", "Export for the original...").c_str())) {
 			ed.builtinLevels.clear();
 			std::unique_ptr<std::vector<std::string>> files(ListFiles("Save_Games"));
@@ -1514,7 +1544,7 @@ void ClientInterface::editorWindow()
 			ImGui::EndPopup();
 		}
 		// a new map of another size: written, saved under the map name, and opened in the editor
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.new-map-of-another-size-open", "New map of another size..."), false);
 		if (ImGui::Button(TrId("editor.new-map-of-another-size-open", "New map of another size...").c_str()))
 			ImGui::OpenPopup(TrId("editor.new-map-of-another-size", "New map of another size").c_str());
 		if (ImGui::BeginPopupModal(TrId("editor.new-map-of-another-size", "New map of another size").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
@@ -1539,7 +1569,11 @@ void ClientInterface::editorWindow()
 			ImGui::EndPopup();
 		}
 		for (const std::string& w : ed.warnings)
+			{
+			ImGui::PushTextWrapPos(0.0f);
 			ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "%s", w.c_str());
+			ImGui::PopTextWrapPos();
+		}
 		if (!ed.status.empty())
 			ImGui::TextWrapped("%s", ed.status.c_str());
 	}
@@ -1817,6 +1851,7 @@ void ClientInterface::editorScripts()
 		snprintf(ed.gameSetBuf, sizeof(ed.gameSetBuf), "%s", gameSetFile.c_str());
 	}
 	ImGui::TextWrapped("%s", Tr("editor.a-levels-scripts-are-its-game-set-file-a-missions-file", "A level's scripts are its game set file: a mission's file holds its triggers, which find the level's objects through aliases.").c_str());
+	ImGui::SetNextItemWidth(200);
 	ImGui::InputText(TrId("editor.game-set-file", "Game set file").c_str(), ed.gameSetBuf, sizeof(ed.gameSetBuf));
 	if (gameSetFile != ed.gameSetBuf && ImGui::Button(TrId("editor.use-for-the-saved-level", "Use for the saved level").c_str())) {
 		const std::string file = ed.gameSetBuf;
@@ -1866,14 +1901,14 @@ void ClientInterface::editorScripts()
 		ed.pushUndo(std::move(u));
 		ed.status = done;
 	};
-	ImGui::TextUnformatted(TrN("editor.alias-objects", "{alias}: {n} object; {chosen} selected", "{alias}: {n} objects; {chosen} selected", before.size(), { { "alias", names.getString(alias) }, { "chosen", std::to_string(chosen.size()) } }).c_str());
+	ImGui::TextWrapped("%s", TrN("editor.alias-objects", "{alias}: {n} object; {chosen} selected", "{alias}: {n} objects; {chosen} selected", before.size(), { { "alias", names.getString(alias) }, { "chosen", std::to_string(chosen.size()) } }).c_str());
 	if (ImGui::Button(TrId("editor.add-the-selection", "Add the selection").c_str()) && !chosen.empty())
 		change(Tr("editor.alias-added", "Selection added to \"{alias}\"", { { "alias", names.getString(alias) } }), [&](Server& server) {
 			for (uint32_t id : chosen)
 				if (ServerGameObject* obj = FindLive(server, id))
 					server.assignAlias(alias, obj);
 		});
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.take-the-selection-out", "Take the selection out"), false);
 	if (ImGui::Button(TrId("editor.take-the-selection-out", "Take the selection out").c_str()) && !chosen.empty())
 		change(Tr("editor.alias-taken-out", "Selection taken out of \"{alias}\"", { { "alias", names.getString(alias) } }), [&](Server& server) {
 			for (uint32_t id : chosen)
@@ -1886,7 +1921,7 @@ void ClientInterface::editorScripts()
 			if (ClientGameObject* obj = client->findObject(id))
 				selection.insert(obj);
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.empty-it", "Empty it"), false);
 	if (ImGui::Button(TrId("editor.empty-it", "Empty it").c_str()) && !before.empty())
 		change(Tr("editor.alias-emptied", "Emptied \"{alias}\"", { { "alias", names.getString(alias) } }), [&](Server& server) { server.clearAlias(alias); });
 }
@@ -1997,8 +2032,10 @@ void ClientInterface::editorProperties()
 		});
 	}
 	// a new item, from the game set's list (with a filter), set to 1
+	ImGui::SetNextItemWidth(150);
 	ImGui::InputText(TrId("editor.item-filter", "Item filter").c_str(), ed.itemFilter, sizeof(ed.itemFilter));
 	const std::string addName = ed.addItem >= 0 ? itemNames.getString(ed.addItem) : std::string();
+	ImGui::SetNextItemWidth(150);
 	if (ImGui::BeginCombo(TrId("editor.new-item", "New item").c_str(), addName.c_str())) {
 		for (size_t i = 0; i < itemNames.size(); i++) {
 			const std::string& name = itemNames.getString((int)i);
@@ -2009,7 +2046,7 @@ void ClientInterface::editorProperties()
 		}
 		ImGui::EndCombo();
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.add", "Add"), false);
 	if (ImGui::Button(TrId("editor.add", "Add").c_str()) && ed.addItem >= 0 && !cur.items.count(ed.addItem)) {
 		undoNow();
 		const int it = ed.addItem;
@@ -2321,18 +2358,18 @@ static void EditorTides(ClientInterface& ci)
 			}
 		});
 	}
-	if (!ImGui::CollapsingHeader(TrId("editor.tides", "Tides").c_str()))
+	if (!ImGui::CollapsingHeader(TrId("editor.tides", "Tides").c_str(), SectionFlags("tides")))
 		return;
 	Help::SetWindowPart("Map editor (F8)", "ui/editor/tides");
 	ImGui::TextWrapped("%s", Tr("editor.the-open-sea-falls-and-rises-twice-a-game-day-with-the", "The open sea falls and rises twice a game day (with the lobby's \"Ebb and tide\"): the map's sea level is the spring high water; at spring low the sea falls by the range, at neaps by 37 % of it.").c_str());
 	bool changed = false;
 	changed |= ImGui::Checkbox(TrId("editor.automatic-range", "Automatic range").c_str(), &e.autoRange);
 	ImGui::BeginDisabled(e.autoRange);
-	ImGui::SetNextItemWidth(180);
+	ImGui::SetNextItemWidth(140);
 	ImGui::SliderFloat(TrId("editor.open-coasts-spring-range", "Open coast's spring range").c_str(), &e.range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
 	changed |= ImGui::IsItemDeactivatedAfterEdit();
 	ImGui::EndDisabled();
-	ImGui::SetNextItemWidth(180);
+	ImGui::SetNextItemWidth(140);
 	ImGui::SliderFloat(TrId("editor.time-of-high-water", "Time of high water").c_str(), &e.lag, 0.0f, 0.99f, Tr("editor.of-a-half-day", "{value} of a half day", { { "value", "%.2f" } }).c_str());
 	changed |= ImGui::IsItemDeactivatedAfterEdit();
 	// the water design's sea regions
@@ -2376,13 +2413,13 @@ static void EditorTides(ClientInterface& ci)
 		setOnServer("tides", 1.0f);
 		setOnServer("hour", 12.0f + 6.0f * e.lag * 2.0f);
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.preview-low-water", "Preview low water"), false);
 	if (ImGui::Button(TrId("editor.preview-low-water", "Preview low water").c_str())) {
 		setOnServer("moonPhase", 1.0f);
 		setOnServer("tides", 1.0f);
 		setOnServer("hour", std::fmod(18.0f + 6.0f * e.lag * 2.0f, 24.0f));
 	}
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.tides-off", "Tides off"), false);
 	if (ImGui::Button(TrId("editor.tides-off", "Tides off").c_str()))
 		setOnServer("tides", 0.0f);
 	// what the spring low water does
@@ -2400,10 +2437,10 @@ static void EditorTides(ClientInterface& ci)
 		});
 	}
 	if (!e.report.value("tidal", false))
-		ImGui::TextDisabled("%s", Tr("editor.no-open-sea-on-this-map-no-tides-lakes-and-rivers-have-none", "No open sea on this map: no tides (lakes and rivers have none).").c_str());
+		HintText(Tr("editor.no-open-sea-on-this-map-no-tides-lakes-and-rivers-have-none", "No open sea on this map: no tides (lakes and rivers have none)."));
 	else {
 		for (const auto& g : e.report["regions"])
-			ImGui::TextUnformatted((Tr("editor.tide-ranges", "{region}: spring range {spring} m, neaps {neap} m", { { "region", g.value("letter", "?") }, { "spring", LocalNumber(g.value("springRangeM", 0.0f), 2) }, { "neap", LocalNumber(g.value("neapRangeM", 0.0f), 2) } })
+			ImGui::TextWrapped("%s", (Tr("editor.tide-ranges", "{region}: spring range {spring} m, neaps {neap} m", { { "region", g.value("letter", "?") }, { "spring", LocalNumber(g.value("springRangeM", 0.0f), 2) }, { "neap", LocalNumber(g.value("neapRangeM", 0.0f), 2) } })
 				+ (g.value("enclosed", false) ? " " + Tr("editor.enclosed", "(enclosed)") : std::string())).c_str());
 		const auto& low = e.report["springLow"];
 		ImGui::TextWrapped("%s", Tr("editor.spring-low", "At spring low: {flats} tiles of flats open, {dry} of sea bed dry, {boats} of boats' water lost", { { "flats", std::to_string(low.value("flatsTiles", 0)) }, { "dry", std::to_string(low.value("driesTiles", 0)) }, { "boats", std::to_string(low.value("boatWaterLostTiles", 0)) } }).c_str());
@@ -2435,14 +2472,14 @@ void ClientInterface::editorLatitude()
 		});
 		setOnServer("latitude", ed.latitude);
 	}
-	if (!ImGui::CollapsingHeader(TrId("editor.sun-and-latitude", "Sun and latitude").c_str()))
+	if (!ImGui::CollapsingHeader(TrId("editor.sun-and-latitude", "Sun and latitude").c_str(), SectionFlags("sun")))
 		return;
 	Help::SetWindowPart("Map editor (F8)", "ui/editor/latitude");
 	const bool north = ed.latitude >= 0.0f;
 	const std::string label = LocalNumber(std::abs(ed.latitude), 1) + "\xC2\xB0 " + (north ? Tr("editor.north", "N") : Tr("editor.south", "S"));
 	if (ImGui::SliderFloat(TrId("editor.latitude", "Latitude").c_str(), &ed.latitude, -75.0f, 75.0f, label.c_str(), ImGuiSliderFlags_AlwaysClamp))
 		setOnServer("latitude", ed.latitude);
-	ImGui::SameLine();
+	SameLineIfFits(Tr("editor.britain", "Britain"), false);
 	if (ImGui::SmallButton(TrId("editor.britain", "Britain").c_str())) {
 		ed.latitude = MapLatitudeBritain;
 		setOnServer("latitude", ed.latitude);
@@ -2515,7 +2552,7 @@ void ClientInterface::editorLatitude()
 	// the day's length in the game: hours of a 24-hour day, the game's day as long as the lobby sets
 	int dayMin = 20;
 	withServer([&](Server& server) { dayMin = server.environment.settings.dayLengthMin; });
-	ImGui::TextDisabled("%s", Tr("editor.game-day", "A game day of {minutes} minutes: {summer} min of daylight at midsummer, {winter} at midwinter.", { { "minutes", std::to_string(dayMin) }, { "summer", LocalNumber(dayMin * days[0].dayHours / 24.0f, 1) }, { "winter", LocalNumber(dayMin * days[2].dayHours / 24.0f, 1) } }).c_str());
+	HintText(Tr("editor.game-day", "A game day of {minutes} minutes: {summer} min of daylight at midsummer, {winter} at midwinter.", { { "minutes", std::to_string(dayMin) }, { "summer", LocalNumber(dayMin * days[0].dayHours / 24.0f, 1) }, { "winter", LocalNumber(dayMin * days[2].dayHours / 24.0f, 1) } }));
 
 	// the preview: day and night and the seasons on while it lasts, clear weather
 	if (ImGui::Checkbox(TrId("editor.preview-the-day-here", "Preview the day here").c_str(), &ed.sunPreview)) {
@@ -2544,7 +2581,7 @@ void ClientInterface::editorLatitude()
 			setOnServer("season", ed.previewSeason + 0.5f);
 		if (ImGui::SliderFloat(TrId("editor.hour", "Hour").c_str(), &ed.previewHour, 0.0f, 24.0f, "%.1f h"))
 			setOnServer("hour", ed.previewHour);
-		ImGui::TextDisabled("%s", Tr("editor.the-clock-runs-on-from-here-the-map-is-saved-without-the", "The clock runs on from here; the map is saved without the preview.").c_str());
+		HintText(Tr("editor.the-clock-runs-on-from-here-the-map-is-saved-without-the", "The clock runs on from here; the map is saved without the preview."));
 	}
 }
 
@@ -2565,7 +2602,7 @@ void ClientInterface::editorClimate()
 	// what the tiles make of it, again when the latitude or the setting moved (and on the button)
 	bool measure = ed.climateLatitude != ed.latitude || ed.climateFor != ed.climate;
 	// (closed: measured all the same while the preview shows the seasons)
-	const bool open = ImGui::CollapsingHeader(TrId("editor.climate", "Climate").c_str());
+	const bool open = ImGui::CollapsingHeader(TrId("editor.climate", "Climate").c_str(), SectionFlags("climate"));
 	if (!open && !(measure && ed.sunPreview))
 		return;
 	if (open) {
@@ -2580,7 +2617,7 @@ void ClientInterface::editorClimate()
 					ed.climate = c;
 			ImGui::EndCombo();
 		}
-		ImGui::SameLine();
+		SameLineIfFits(Tr("editor.measure-again", "Measure again"), false);
 		if (ImGui::SmallButton(TrId("editor.measure-again", "Measure again").c_str()))
 			measure = true;
 	}
@@ -2660,9 +2697,9 @@ void ClientInterface::editorClimate()
 	for (float m : { 0.375f, 0.875f })
 		dl->AddLine(ImVec2(p0.x + w * m, p0.y), ImVec2(p0.x + w * m, p0.y + h), IM_COL32(220, 220, 220, 80));
 	ImGui::Dummy(ImVec2(w, h));
-	ImGui::TextDisabled("%s", (p.annualRiseM > 0.0f
+	HintText((p.annualRiseM > 0.0f
 		? Tr("editor.climate-lines-flood", "Orange: the mean temperature; blue: how wet each season is; cyan: the annual flood. Lines: midsummer, midwinter.")
-		: Tr("editor.climate-lines", "Orange: the mean temperature; blue: how wet each season is. Lines: midsummer, midwinter.")).c_str());
+		: Tr("editor.climate-lines", "Orange: the mean temperature; blue: how wet each season is. Lines: midsummer, midwinter.")));
 	if (p.annualRiseM > 0.0f)
 		ImGui::TextWrapped("%s", Tr("editor.annual-flood", "The annual flood: the river rises {rise} m from upstream every year, whatever the weather here; the farmland it covered yields {more}% more for a year.", { { "rise", LocalNumber(p.annualRiseM, 1) }, { "more", LocalNumber((ServerEnvironment::FERTILE_HARVEST - 1.0f) * 100.0f, 0) } }).c_str());
 	if (p.snowmeltM > 0.0f)
