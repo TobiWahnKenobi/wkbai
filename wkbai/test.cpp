@@ -21902,6 +21902,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 {Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
+{Test_SaveGap, "Save gap: a game saved between the weather's update and the AI's look at it, loaded: the shelters, the farmers indoors and the time of year there from its first step, the same game; a save without them noticed"},
 };
 
 void LaunchTest()
