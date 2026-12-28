@@ -27,6 +27,7 @@ bool g_rayTracingBuffers = false;
 #include "RenderSettings.h"
 #include "GraphicsPresets.h"
 #include "../Environment.h"
+#include "../FogKinds.h"
 #include "../util/util.h"
 #include "../Camera.h"
 #include "../util/FrameStats.h"
@@ -1051,6 +1052,7 @@ struct DiligentRenderer : DiligentGfx
 	uint32_t fogColor = 0;
 	float fogFar = 250.0f;
 	Vector3 fogCamera;
+	bool sceneFogLocal = false; // with the local fog's grid (g_fogGrid)
 	float sceneFog[20] = {}; // the scene's fog as last written (writeFogBuffer), for the composite
 	float fogEdge[4] = { 1e9f, 1e9f, 1e9f, 2e9f }; // no edge fog until a map sets it
 	float farGround[12] = {}; // FogBuffer.FarGround, FarLand, FarArea (SetFarGround)
@@ -1595,6 +1597,7 @@ struct DiligentRenderer : DiligentGfx
 		s.fogEdgeStart = fogEdge[2];
 		s.fogEdgeOpaque = fogEdge[3];
 		std::copy_n(sceneFog, std::size(sceneFog), s.sceneFog);
+		s.sceneFogGrid = sceneFogLocal ? &g_fogGrid : nullptr;
 		// the light shafts (RenderSettings::dynamicClouds 2 and up), with the enhanced renderers;
 		// the pass also runs with the shadows alone (1), for the clouds' shade on the ray-traced
 		// shadows (its alpha; the shader skips the shafts below 2)
@@ -1879,12 +1882,19 @@ struct DiligentRenderer : DiligentGfx
 		void* mapped = nullptr;
 		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
 		memcpy(mapped, cc, sizeof(cc));
+		// the local fog's grid (FogKinds.h; the cells unread while it is off)
+		const bool localFog = air && g_fogGrid.on && g_renderSettings.fogMap;
+		const float noGrid[8] = {};
+		memcpy((char*)mapped + sizeof(cc), localFog ? g_fogGrid.info : noGrid, sizeof(noGrid));
+		if (localFog)
+			memcpy((char*)mapped + sizeof(cc) + sizeof(noGrid), g_fogGrid.cells, sizeof(g_fogGrid.cells));
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
 		// the same for the composite's fog of war (DiligentPostProcess::Settings::sceneFog)
 		if (!shadows.portraitPass) {
 			std::copy_n(cc + 8, 3, sceneFog);
 			sceneFog[3] = g_renderSettings.fogOff ? 0.0f
-				: std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f);
+				: std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog, localFog ? std::min(1.0f, 2.0f * g_fogGrid.most) : 0.0f }), 0.0f, 1.0f);
+			sceneFogLocal = localFog;
 			std::copy_n(cc + 16, 4, sceneFog + 4);
 			std::copy_n(cc + 376, 8, sceneFog + 8);
 			std::copy_n(cc + 4, 2, sceneFog + 16);
@@ -2094,7 +2104,7 @@ struct DiligentRenderer : DiligentGfx
 			ferr("Diligent: could not create the resource signature.");
 
 		transformBuffer = createBuffer("Transform", 64, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
-		fogBuffer = createBuffer("Fog", 1536, BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
+		fogBuffer = createBuffer("Fog", 1536 + sizeof(FogGridView::info) + sizeof(FogGridView::cells), BIND_UNIFORM_BUFFER, USAGE_DYNAMIC);
 		vertexRing.capacity = 2 << 20;
 		vertexRing.buf = createBuffer("Vertex stream", vertexRing.capacity, BIND_VERTEX_BUFFER, USAGE_DYNAMIC);
 		indexRing.capacity = 512 << 10;

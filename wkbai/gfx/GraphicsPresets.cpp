@@ -103,6 +103,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	static const float viewDistance[] =    { 350.0f, 500.0f, 700.0f, 1000.0f, 5000.0f, 0.0f }; // 0: the whole map
 	static const float fogStart[] =        { 0.5f, 0.5f, 0.5f, 0.6f, 0.7f, 0.7f };
 	static const bool airFog[] =           { false, true, true, true, true, true };
+	static const bool fogMap[] =           { false, false, false, true, true, true }; // (not in sameView: a tier with it changed is still that tier)
 	static const bool hdrLook[] =          { false, true, true, true, true, true };
 	static const float terrainFresnel[] =  { 0.0f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f };
 
@@ -166,6 +167,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	rs.fogCustom = false; // (the player's own distances kept for when they turn them on again)
 	rs.fogStart = fogStart[t];
 	rs.airFog = airFog[t];
+	rs.fogMap = fogMap[t];
 	rs.hdrLook = hdrLook[t];
 	rs.terrainFresnel = terrainFresnel[t];
 }

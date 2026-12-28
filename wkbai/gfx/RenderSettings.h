@@ -293,6 +293,10 @@ struct RenderSettings {
 	// extinction through height layers, following the weather, the humidity, the season (wkbai's
 	// weather on); off: the original's linear fog, nearer in bad weather, as before
 	bool airFog = true;
+	// the local fog (the game setting "Kinds of fog": morning fog, sea fog, cloud on the hills)
+	// where it lies, banks with their own tops (FogKinds.h, AirFog.h); needs airFog; off: a thin
+	// low layer all over the map instead
+	bool fogMap = true;
 	// dynamic clouds (enhanced renderers on Diligent): 0 the original's (sky_shadow_map.pcx
 	// scrolling over the ground), 1 a cloud field drifting with the wind whose shadows follow the
 	// sun, 2 with light shafts through the air between the shadows, 3 with the clouds themselves

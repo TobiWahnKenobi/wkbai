@@ -2,12 +2,16 @@
 // Licensed under the GNU General Public License 3
 #pragma once
 
-// The FogBuffer's fields after FarSun (renderer_diligent.cpp fills them, cc[376..383]): every
+// The FogBuffer's fields after FarSun (renderer_diligent.cpp fills them, cc[376..383] and the
+// local fog's grid after them, FogKinds.h's FogGridView): every
 // shader's FogBuffer declares the whole buffer up to them (the shorter ones padded with the
 // fields between).
 #define WKB_AIR_FOG_FIELDS \
 	"	float4 AirHaze; /* the haze layer at the ground (1/m), 1 / its scale height, the low layer's, 1 / its scale height */\n" \
-	"	float4 AirInfo; /* x: on (the air's fog, else the original's linear fog), y: the layers' base height, zw: free */\n"
+	"	float4 AirInfo; /* x: on (the air's fog, else the original's linear fog), y: the layers' base height, zw: free */\n" \
+	"	float4 FogGrid;  /* the local fog's grid (FogKinds.h): x: on, yz: 1 / the area it covers (m), w: its lowest top (height) */\n" \
+	"	float4 FogGrid2; /* x: the tops' range, y: the thickest cell's extinction (1/m), z: how far it reaches past the map, w: its highest top */\n" \
+	"	uint4 FogCells[512]; /* 64 x 64 cells of 16 bits: extinction, top */\n"
 
 // FogAmount: how much of a point the fog hides, 0-1, as the original's (its callers mix towards
 // FogTint). With the air (AirInfo.x): Koschmieder's law through two exponential height layers,
@@ -26,9 +30,59 @@
 	"	float g = abs(x) < 1e-3 ? 1 - 0.5 * x : (1 - exp(-x)) / x;\n" \
 	"	return b0 * exp(-(c.y - AirInfo.y) * k) * d * g;\n" \
 	"}\n" \
+	"// the local fog (morning fog, sea fog, cloud on the hills): a cell's extinction (x) and top (y)\n" \
+	"float2 FogCell(int2 at)\n" \
+	"{\n" \
+	"	at = clamp(at, 0, 63);\n" \
+	"	uint i = (uint)at.y * 64 + (uint)at.x;\n" \
+	"	uint v = FogCells[i >> 3][(i >> 1) & 3] >> ((i & 1) * 16);\n" \
+	"	return float2(v & 255, (v >> 8) & 255) / 255.0;\n" \
+	"}\n" \
+	"float LocalFogDensity(float3 q)\n" \
+	"{\n" \
+	"	float2 uv = q.xz * FogGrid.yz;\n" \
+	"	float2 g = clamp(uv, 0, 1) * 64 - 0.5;\n" \
+	"	int2 i = (int2)floor(g);\n" \
+	"	float2 f = g - floor(g);\n" \
+	"	float2 a = FogCell(i), b = FogCell(i + int2(1, 0)), c = FogCell(i + int2(0, 1)), e = FogCell(i + int2(1, 1));\n" \
+	"	// (each cell with its own top, thinning over its last 12 m)\n" \
+	"	float4 s = float4(a.x, b.x, c.x, e.x) * saturate((float4(a.y, b.y, c.y, e.y) * FogGrid2.x + FogGrid.w - q.y) / 12.0);\n" \
+	"	float2 out2 = max(max(-uv, uv - 1), 0) / FogGrid.yz;\n" \
+	"	return FogGrid2.y * lerp(lerp(s.x, s.y, f.x), lerp(s.z, s.w, f.x), f.y) * saturate(1 - max(out2.x, out2.y) / FogGrid2.z);\n" \
+	"}\n" \
+	"float LocalFogDepth(float3 c, float3 p, float d)\n" \
+	"{\n" \
+	"	// the part of the ray below the highest top and over the grid's area\n" \
+	"	float3 v = p - c;\n" \
+	"	float t0 = 0, t1 = 1, high = FogGrid2.w;\n" \
+	"	if (min(c.y, p.y) >= high)\n" \
+	"		return 0;\n" \
+	"	if (c.y > high)\n" \
+	"		t0 = (c.y - high) / (c.y - p.y);\n" \
+	"	else if (p.y > high)\n" \
+	"		t1 = (high - c.y) / (p.y - c.y);\n" \
+	"	float2 dir = float2(abs(v.x) < 1e-3 ? 1e-3 : v.x, abs(v.z) < 1e-3 ? 1e-3 : v.z);\n" \
+	"	float2 a = (-FogGrid2.zz - c.xz) / dir, b = (1 / FogGrid.yz + FogGrid2.zz - c.xz) / dir;\n" \
+	"	float2 lo = min(a, b), hi = max(a, b);\n" \
+	"	t0 = max(t0, max(lo.x, lo.y));\n" \
+	"	t1 = min(t1, min(hi.x, hi.y));\n" \
+	"	if (t1 <= t0)\n" \
+	"		return 0;\n" \
+	"	// eight points, closer together at both ends (at the eye and at the ground seen)\n" \
+	"	float sum = 0;\n" \
+	"	[loop] for (int k = 0; k < 8; k++)\n" \
+	"	{\n" \
+	"		float u = (k + 0.5) / 8;\n" \
+	"		sum += u * (1 - u) * LocalFogDensity(c + v * lerp(t0, t1, u * u * (3 - 2 * u)));\n" \
+	"	}\n" \
+	"	return sum * 0.75 * (t1 - t0) * d;\n" \
+	"}\n" \
 	"float AirDepth(float3 c, float3 p, float d)\n" \
 	"{\n" \
-	"	return AirLayerDepth(AirHaze.x, AirHaze.y, c, p, d) + AirLayerDepth(AirHaze.z, AirHaze.w, c, p, d);\n" \
+	"	float depth = AirLayerDepth(AirHaze.x, AirHaze.y, c, p, d) + AirLayerDepth(AirHaze.z, AirHaze.w, c, p, d);\n" \
+	"	[branch] if (FogGrid.x != 0)\n" \
+	"		depth += LocalFogDepth(c, p, d);\n" \
+	"	return depth;\n" \
 	"}\n" \
 	"float FogAmount(float3 worldPos, float distanceToCamera)\n" \
 	"{\n" \
