@@ -882,8 +882,13 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const float glow = AfterglowAt(sun.y) * (1 - saturate(max(cWeather.y * 1.5, AirInfo.x != 0 ? AirInfo.z * 2 : 0)))
 		* lerp(1, 0.3, smoothstep(0.75, 0.97, cShape.x));
 	const float3 glowColour = AfterglowColour(sun.y, saturate(away)) * max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b));
-	// (from a little below: the clouds stand high over the horizon the sun is at)
-	const float3 lightFrom = normalize(sun - float3(0, lerp(0.08, 0.26, towardSun * towardSun) * glow, 0));
+	// (from the sun itself, in the afterglow too: till 2026-12-28 the light came from up to 15
+	// degrees below it then, "the clouds stand high over the horizon the sun is at". That lit
+	// every underside directly and evenly, so the orange parts had no relief, the user: "the
+	// orange parts look like they have no structural detail ... lit by an low angle sun and
+	// should exhibit more detail". From the sun the bodies are in their own shade and the edges
+	// towards it lit: the user's choice A of four)
+	const float3 lightFrom = sun;
 	// (even over the sky, the forward lobe's glare held back: colour, not white)
 	phase = lerp(phase, clamp(phase, 1, 1.7), glow);
 	float3 light = float3(0, 0, 0);
