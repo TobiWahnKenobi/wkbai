@@ -18734,7 +18734,18 @@ void Test_ReplayFuzz()
 	}
 	Server server;
 	server.addClient(&own);
+	// (a recording from an exact save, start.json: loaded so, as Test_LockstepSnapshot, or it differs from step 0)
+	nlohmann::json start;
+	if (std::ifstream in(PathFromUtf8(folder) / "start.json"); in)
+		start = nlohmann::json::parse(in, nullptr, false);
+	const bool exact = start.is_object() && start.contains("exact") && start["exact"].is_boolean() && start["exact"].get<bool>();
+	server.exactPositions = exact;
 	server.loadSaveGame(PathToUtf8(PathFromUtf8(folder) / "start.sav").c_str());
+	server.exactPositions = false;
+	if (exact && start.contains("psTime") && start["psTime"].is_number()) {
+		server.timeManager.psCurrentTime = start["psTime"].get<decltype(server.timeManager.psCurrentTime)>();
+		server.timeManager.currentTime = (float)server.timeManager.psCurrentTime / 1000.0f;
+	}
 	if (!server.startReplay(PathFromUtf8(folder))) {
 		printf("SAVEFUZZ replay refused\n");
 		fflush(stdout);
@@ -18742,7 +18753,7 @@ void Test_ReplayFuzz()
 	}
 	const size_t events = server.replay->events.size();
 	while (server.replay->steps < 5000 && server.replayEvent()) {}
-	printf("SAVEFUZZ replayed %u steps, %zu events, desync at %d\n", server.replay->steps, events,
+	printf("SAVEFUZZ replayed %u steps, %zu events, %u hashes checked, desync at %d\n", server.replay->steps, events, server.replay->hashesChecked,
 		server.replay->desyncStep == UINT32_MAX ? -1 : (int)server.replay->desyncStep);
 	fflush(stdout);
 }
