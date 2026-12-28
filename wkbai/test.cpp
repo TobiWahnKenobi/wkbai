@@ -19247,8 +19247,7 @@ static void Test_SaveGap()
 	float dayWas = 0.0f, yearWas = 0.0f, farmersWere = 0.0f;
 	{
 		Server a;
-		a.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
-		a.startLevel();
+		MinistryGame(a, false, 97); // (two AI Generals: a player without a plan never looks at the weather)
 		ServerEnvironment& env = a.environment;
 		env.settings.seasons = true;
 		env.settings.seasonLengthMin = 600;
@@ -19265,8 +19264,8 @@ static void Test_SaveGap()
 		for (const auto& s : env.shelterSpots())
 			if (s.player == AI_PLAYER && !home)
 				home = &s;
-		if (!player || !spear || !home) {
-			printf("SAVEGAP FAILED (not set up: the AI player %d, a Spearman %d, its shelter %d)\n", (int)(player != nullptr), (int)(spear != nullptr), (int)(home != nullptr));
+		if (!player || !player->aiController.isAI() || !spear || !home) {
+			printf("SAVEGAP FAILED (not set up: the AI player %d, a Spearman %d, its shelter %d)\n", (int)(player && player->aiController.isAI()), (int)(spear != nullptr), (int)(home != nullptr));
 			return;
 		}
 		// open ground 60 to 160 m from all of its shelters
