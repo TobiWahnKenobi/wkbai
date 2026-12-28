@@ -250,6 +250,7 @@ const std::map<std::string, std::string>& imguiWindows()
 		{ "Timeline (F7)", "ui/hud/chronicle#timeline" },
 		{ "##replay", "ui/hud/replay-controls" },
 		{ "Events (L)", "ui/hud/replay-controls" },
+		{ "replayEvents", "ui/hud/replay-controls" }, // (the id of its translated title)
 		{ "Map editor (F8)", "ui/editor" },
 		{ "New blank map", "ui/editor/blank" },
 		{ "Export for the original game", "ui/editor/export" },

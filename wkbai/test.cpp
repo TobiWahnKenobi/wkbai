@@ -35,6 +35,8 @@
 #include "TrnTextureDb.h"
 #include "terrain.h"
 #include "Climate.h"
+#include "interface/EnvironmentView.h"
+#include "HostText.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
 #include "NetMaps.h"
@@ -16784,11 +16786,37 @@ void Test_Localization()
 
 	Loc::SetLanguage("en");
 	check("english", Tr("menu.help", "Help") == "Help" && TrN("x", "{n} tree", "{n} trees", 1) == "1 tree" && TrN("x", "{n} tree", "{n} trees", 0) == "0 trees");
+	check("host's lines in english", HostChatText("Ann joined the game") == "Ann joined the game");
 	Loc::SetLanguage("de");
 	check("german", Loc::CurrentLanguage() == "de" && Tr("menu.help", "Help") == "Hilfe");
 	check("places filled", Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Verbunden als Ann");
 	check("german plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 Zuschauerplatz frei"
 		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 Zuschauerpl\xC3\xA4tze frei");
+	check("in-game names", WeatherText(4) == "Gewitter" && SeasonText(-1, 3) == "Winter" && SeasonText(CLIMATE_MONSOON, 2) == "Regenzeit"
+		&& WindSpeedText(0.0f) == "Windstille" && CompassText("ESE") == "OSO" && LocalNumber(4.5, 1, true) == "+4,5");
+	{
+		// every name the simulation has is one the player's language has (the English name otherwise shows)
+		bool all = true;
+		for (int w = 0; w < WEATHER_COUNT; w++)
+			all = all && Loc::SourceOf(WeatherText(w)) == WeatherName(w);
+		for (float v = 0.0f; v < 30.0f; v += 0.5f)
+			all = all && Loc::SourceOf(WindSpeedText(v)) == WindSpeedName(v);
+		check("weathers and winds all known", all);
+	}
+	// the host's sentences, sent in English
+	check("host's lines", HostChatText("Ann joined the game") == "Ann ist dem Spiel beigetreten"
+		&& HostChatText("Ann: an AI General took over") == "Ann: Ein Computergeneral hat \xC3\xBC" "bernommen"
+		&& HostChatText("[AGENT] Ann: agent control OFF") == "[AGENT] Ann: Agentensteuerung AUS"
+		&& HostChatText("Ann's pause time is used up (5 min in every 30): the game goes on").find("(5 Min. je 30)") != std::string::npos);
+	check("typed lines stay", HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game" && HostChatText("Ann: Wrong password") == "Ann: Wrong password"
+		&& HostChatText("Ann (to allies): Bob watches the game") == "Ann (to allies): Bob watches the game");
+	check("nested reasons", HostChatText("The game stops: the game is over and the host left it") == "Das Spiel endet: das Spiel ist vorbei und der Host hat es verlassen"
+		&& HostReasonText("the spectator relay's connection was lost; it could not be saved (is the disk full?)").find("abgebrochen; es konnte") != std::string::npos
+		&& HostReasonText("Your mods differ from the host's: the mods are in another order").find("andere Reihenfolge") != std::string::npos
+		&& HostChatText("Spectators: lost the spectator relay; trying again in 10 s").find("verloren; neuer Versuch in 10 s") != std::string::npos);
+	check("waiting", HostReasonText("Waiting for Ann, Bob... 7 s (leaves the game in 9 s)").find("Ann, Bob ... 7 s (verl") != std::string::npos
+		&& HostReasonText("Waiting for the host... 3 s") == "Warten auf den Host ... 3 s");
+	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");
 	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");
@@ -19206,6 +19234,160 @@ void Test_LockstepSnapshot()
 		printf("SNAPSHOT saved again after loading the same: %d\n", (int)resaved);
 	}
 	printf(first < 0 && saved && resaved && chainSaved && chainFirst < 0 && oftenFailed == 0 && replayed ? "SNAPSHOT all ok\n" : "SNAPSHOT FAILED\n");
+	fflush(stdout);
+}
+
+// A game saved between the environment's update and the AI's look at the weather (WKB_TEST=SaveGap,
+// tests/test_environment_saves.py's test_gap): the AI's timer (2 s) is its own, so what the update
+// works out once a second must come with the save. The shelters did not, and a loaded game's AI left
+// its people out in the heat (test_monsoon, now and then); here every time: 45 degrees, a
+// spearman out of shelter, the AI's look due 0.3 s after the save, the next update a second after it.
+// Then the same save with those lines spoiled: the test must notice.
+static void Test_SaveGap()
+{
+	int failures = 0;
+	auto check = [&](bool ok, const std::string& what) {
+		if (!ok) failures++;
+		printf("SAVEGAP %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+		fflush(stdout);
+	};
+	LoadBCP("data.bcp");
+	g_settings["simSeed"] = 97;
+	const uint32_t AI_PLAYER = 1030;
+	const int STEPS = 40; // (0.8 s: over before the next update)
+	const std::filesystem::path folder = g_userPath / "saved" / "Recordings";
+	std::error_code ec;
+	std::filesystem::create_directories(folder, ec);
+	const std::string save = PathToUtf8(folder / "wkbai save gap.sav");
+	auto step = [](Server& s) {
+		s.timeManager.pendingMs = s.timeManager.stepMs;
+		if (s.timeManager.step())
+			s.simulate();
+	};
+	auto farmersItem = [&](Server& s) {
+		ServerGameObject* p = s.findObject(AI_PLAYER);
+		return p ? p->getItem(Tags::PDITEM_NUMBER_OF_FARMERS) : -1.0f;
+	};
+	std::vector<uint64_t> hashes;
+	std::vector<ServerEnvironment::ShelterSpot> spots;
+	std::string envText;
+	uint32_t unit = 0;
+	float dayWas = 0.0f, yearWas = 0.0f, farmersWere = 0.0f;
+	{
+		Server a;
+		MinistryGame(a, false, 97); // (two AI Generals: a player without a plan never looks at the weather)
+		ServerEnvironment& env = a.environment;
+		env.settings.seasons = true;
+		env.settings.seasonLengthMin = 600;
+		env.settings.dayNight = true;
+		env.settings.dayLengthMin = 60;
+		env.debugSet(a, "season", 1.5f);
+		a.timeManager.unpause();
+		a.timeManager.stepMs = 20;
+		for (int i = 0; i < 150; i++)
+			step(a);
+		ServerGameObject* player = a.findObject(AI_PLAYER);
+		const GameObjBlueprint* spear = a.gameSet->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Spearman");
+		const ServerEnvironment::ShelterSpot* home = nullptr;
+		for (const auto& s : env.shelterSpots())
+			if (s.player == AI_PLAYER && !home)
+				home = &s;
+		if (!player || !player->aiController.isAI() || !spear || !home) {
+			printf("SAVEGAP FAILED (not set up: the AI player %d, a Spearman %d, its shelter %d)\n", (int)(player && player->aiController.isAI()), (int)(spear != nullptr), (int)(home != nullptr));
+			return;
+		}
+		// open ground 60 to 160 m from all of its shelters
+		Vector3 at;
+		bool found = false;
+		for (float d = 100.0f; d <= 160.0f && !found; d += 20.0f)
+			for (int k = 0; k < 16 && !found; k++) {
+				const float angle = 6.2831853f * k / 16.0f;
+				at = MovementController::nearestValidPosition(spear, home->pos + Vector3(dm::cos(angle) * d, 0, dm::sin(angle) * d));
+				float nearest = 1e30f;
+				for (const auto& s : env.shelterSpots())
+					if (s.player == AI_PLAYER)
+						nearest = std::min(nearest, (s.pos - at).len2xz());
+				found = nearest > 60.0f && nearest < 160.0f;
+			}
+		check(found, "open ground away from the AI's shelters");
+		if (!found) {
+			printf("SAVEGAP FAILED (%d)\n", failures);
+			return;
+		}
+		unit = a.spawnObject(spear, player, at, Vector3(0, 0, 0))->id;
+		// to the step of an update: the next one is a second away
+		const float was = env.state.time;
+		for (int i = 0; i < 60 && env.state.time == was; i++)
+			step(a);
+		const float now = a.timeManager.currentTime;
+		env.state.temperatureC = 45.0f;
+		env.lodging.loadLine("farmers", "farmers " + std::to_string(AI_PLAYER) + " 7");
+		player->aiController.weatherRelease(unit);
+		player->aiController.nextWeatherCheck = now + 0.3f;
+		check(env.state.time != was && env.heatFeel() > 34.0f && !player->aiController.weatherHolds(unit), "just after an update, in the heat, the spearman not sent home yet");
+		spots = env.shelterSpots();
+		dayWas = env.state.dayFraction;
+		yearWas = env.state.yearFraction;
+		envText = env.saveText();
+		check(a.saveGame(save.c_str()), "saved in the gap");
+		for (int i = 0; i <= STEPS; i++) {
+			hashes.push_back(a.stateHash());
+			if (i < STEPS)
+				step(a);
+		}
+		farmersWere = farmersItem(a);
+		check(a.findObject(AI_PLAYER)->aiController.weatherHolds(unit), "the game that went on: the AI sent the spearman to shelter before the next update");
+		check(farmersWere >= 7.0f, "the game that went on: the 7 farmers indoors counted (" + std::to_string(farmersWere) + ")");
+	}
+	// the save loaded, played on as long; spoiled: without those lines, as a save from before them
+	const std::string spoiled = save + ".old.sav";
+	{
+		std::ifstream in(PathFromUtf8(save), std::ios::binary);
+		std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		for (const char* line : { "\nshelter ", "\nfarmers ", "\nfractions " })
+			for (size_t k = text.find(line); k != std::string::npos; k = text.find(line, k + 1))
+				text[k + 1] = '#';
+		std::ofstream(PathFromUtf8(spoiled), std::ios::binary) << text;
+	}
+	for (const bool old : { false, true }) {
+		Server b;
+		b.exactPositions = true;
+		b.loadSaveGame((old ? spoiled : save).c_str());
+		b.timeManager.stepMs = 20;
+		b.timeManager.unpause();
+		const auto& got = b.environment.shelterSpots();
+		if (!old) {
+			bool same = !spots.empty() && got.size() == spots.size();
+			for (size_t i = 0; same && i < spots.size(); i++)
+				same = got[i].player == spots[i].player && got[i].pos.x == spots[i].pos.x && got[i].pos.y == spots[i].pos.y && got[i].pos.z == spots[i].pos.z;
+			check(same, "loaded: the same " + std::to_string(spots.size()) + " shelters in the same order (" + std::to_string(got.size()) + ")");
+			check(b.environment.state.dayFraction == dayWas && b.environment.state.yearFraction == yearWas && yearWas > 0.0f, "loaded: the day and the year where they were");
+			check(b.environment.saveText() == envText, "loaded: saved again the same");
+		}
+		else
+			check(got.empty(), "a save from before: loaded, no shelters until the next update");
+		int differs = -1;
+		for (int i = 0; i <= STEPS; i++) {
+			if (b.stateHash() != hashes[i] && differs < 0)
+				differs = i;
+			if (i < STEPS)
+				step(b);
+		}
+		ServerGameObject* player = b.findObject(AI_PLAYER);
+		const bool held = player && player->aiController.weatherHolds(unit);
+		if (!old) {
+			check(held, "loaded: the AI sent the spearman to shelter");
+			check(farmersItem(b) == farmersWere, "loaded: the farmers indoors counted");
+			check(differs < 0, differs < 0 ? "loaded: the same game" : "loaded: the game differs from step " + std::to_string(differs));
+		}
+		else {
+			check(!held && differs >= 0, "a save from before: noticed (differs from step " + std::to_string(differs) + ")");
+			for (int i = 0; i < 60; i++)
+				step(b);
+			check(!b.environment.shelterSpots().empty(), "a save from before: its shelters back with the next update");
+		}
+	}
+	printf(failures ? "SAVEGAP FAILED (%d)\n" : "SAVEGAP all ok\n", failures);
 	fflush(stdout);
 }
 
@@ -21747,6 +21929,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 {Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
+{Test_SaveGap, "Save gap: a game saved between the weather's update and the AI's look at it, loaded: the shelters, the farmers indoors and the time of year there from its first step, the same game; a save without them noticed"},
 };
 
 void LaunchTest()
@@ -21770,6 +21953,7 @@ void LaunchTest()
 		{ "LockstepNet", Test_LockstepNet },
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
+		{ "SaveGap", Test_SaveGap },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },

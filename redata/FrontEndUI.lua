@@ -2001,6 +2001,21 @@ local function handleGuestRequests()
 	end
 end
 
+-- Guest: the name of a position nobody plays, as the host sent it (in English: slotText's wire),
+-- in this player's language (global: this file is at Lua's 200 locals)
+function FE_HostSlotName(name)
+	local base, extra = string.match(name, "^(.-)( %[.*%])$")
+	base, extra = base or name, extra or ""
+	if extra == " [Ministries]" then extra = " [" .. tr("fe.ministries", "Ministries") .. "]" end
+	for _, key in ipairs({ "FRONT_END_CHAT_RANDOM_GENERAL", "FRONT_END_CHAT_AI_PLAYER" }) do
+		local own = T(key)
+		if base == trSource(own) then return own .. extra end
+	end
+	local saved = string.match(base, "^(.*) %(AI General%)$") -- (a saved game's lobby)
+	if saved then return saved .. " (" .. tr("fe.ai-general", "AI General") .. ")" .. extra end
+	return generalDisplayName(base) .. extra
+end
+
 -- Multiplayer host: the lobby as text for the guests ("level\nH|name|colour|team|ready\n...")
 local lastLobbyText = nil
 local function sendLobbyState()
@@ -2498,7 +2513,7 @@ Screens.mpguest = {
 						if mouse.released then request("take_seat", id) end
 					end
 					drawImage(colourSwatch(tonumber(colour)), X(36), ry + L(4), L(36), L(14))
-					drawText(FONT_LIST, X(84), ry + L(2), name .. "  (" .. (kind == "A" and tr("fe.ai-general", "AI General") or tr("fe.left-the-game", "left the game")) .. ")", YELLOW, S)
+					drawText(FONT_LIST, X(84), ry + L(2), (kind == "A" and FE_HostSlotName(name) or name) .. "  (" .. (kind == "A" and tr("fe.ai-general", "AI General") or tr("fe.left-the-game", "left the game")) .. ")", YELLOW, S)
 				end
 				local n = string.match(lines[i], "^S|(%d+)$")
 				if n then watch = tonumber(n) end
@@ -2537,7 +2552,7 @@ Screens.mpguest = {
 						if mouse.released then request("lobby_request", "slot " .. (i - 1)) end
 					end
 					local c = mine and 0xFFFFC070 or (kind == "H" or kind == "G") and 0xFF80FF80 or (kind == "E" and GREY or YELLOW)
-					drawText(FONT_LIST, X(32), ry, (i - 1) .. "  " .. name, c, S)
+					drawText(FONT_LIST, X(32), ry, (i - 1) .. "  " .. (free and FE_HostSlotName(name) or name), c, S)
 					if kind ~= "E" then
 						drawImage(colourSwatch(tonumber(colour)), X(644), ry + L(1), L(36), L(14))
 						if mine and hovered(X(640), ry, L(44), L(16)) and mouse.released then

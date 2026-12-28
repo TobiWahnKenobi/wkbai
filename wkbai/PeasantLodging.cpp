@@ -707,10 +707,14 @@ void PeasantLodging::update(Server& server, const EnvironmentSettings& settings,
 
 std::string PeasantLodging::saveText(Server& server) const
 {
-	if (!night && !winter && lodgers.empty())
-		return std::string();
 	std::ostringstream o;
 	o.precision(9);
+	// the farmers indoors by player, as the last update counted them: the food support counts them
+	// in five times a second (server.cpp), and a loaded game's had none until its first update
+	for (const auto& [player, n] : farmers)
+		o << "farmers " << player << ' ' << n << '\n';
+	if (!night && !winter && lodgers.empty())
+		return o.str();
 	o << "lodging " << (int)night << ' ' << (int)winter << ' ' << lastChange << '\n';
 	for (const auto& [id, l] : lodgers) {
 		o << "lodger " << id << ' ' << (int)l.state << ' ' << (int)l.farmer << ' ' << (int)l.tries << ' ' << l.shelter << ' ' << l.target << ' '
@@ -750,6 +754,13 @@ bool PeasantLodging::loadLine(const std::string& tag, const std::string& line)
 		l >> n >> w >> lastChange;
 		night = n != 0;
 		winter = w != 0;
+		return true;
+	}
+	if (tag == "farmers") {
+		uint32_t player = 0;
+		int n = 0;
+		if (l >> player >> n)
+			farmers[player] = n;
 		return true;
 	}
 	if (tag == "lodger") {
