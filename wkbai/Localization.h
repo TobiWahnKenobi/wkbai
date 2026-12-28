@@ -68,6 +68,9 @@ namespace Loc {
 
 	std::string Tr(std::string_view key, std::string_view english);
 	std::string Tr(std::string_view key, std::string_view english, const Args& args);
+	// an ImGui control's label: the text, then "###" and the English as its id (saved windows, the
+	// help and the tests find it by that in every language)
+	inline std::string TrId(std::string_view key, std::string_view english) { return Tr(key, english) + "###" + std::string(english); }
 	// {n} is the number
 	std::string TrN(std::string_view key, std::string_view one, std::string_view other, uint64_t n, Args args = {});
 
@@ -96,4 +99,5 @@ namespace Loc {
 }
 
 using Loc::Tr;
+using Loc::TrId;
 using Loc::TrN;

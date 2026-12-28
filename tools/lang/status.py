@@ -47,8 +47,7 @@ GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # while one is left. Remove a line once its texts are tr(...) calls.
 WITHOUT_KEYS = {
     'wkbai/interface/ClientInterface.cpp': 'the developer tools: F9, F10, Ctrl+F12',
-    'wkbai/interface/MapEditor.cpp': 'the map editor',
-    'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',
+    'wkbai/MapFolder.cpp': "the map compiler's reasons and warnings, which the editor lists after saving",
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
 }
 # What writes the sentences HostText.cpp knows
@@ -108,7 +107,7 @@ def source_texts(problems):
         source = path.read_text(encoding='utf-8', errors='replace')
         lua = path.suffix == '.lua'
         name = path.relative_to(ROOT).as_posix()
-        for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|TrLine|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
+        for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|TrLine|TrId|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
             before = source[source.rfind('\n', 0, call.start()) + 1:call.start()]
             if ('--' if lua else '//') in before:
                 continue

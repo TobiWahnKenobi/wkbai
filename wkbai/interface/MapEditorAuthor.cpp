@@ -35,6 +35,7 @@
 
 #include "ClientInterface.h"
 #include "MapEditorState.h"
+#include "../Localization.h"
 #include "../MapChecks.h"
 #include "../MapRegion.h"
 #include "../MapMaterials.h"
@@ -461,9 +462,11 @@ nlohmann::json ClientInterface::authorOp(const nlohmann::json& req)
 		if (name.empty()) return fail("save needs a name (saved\\Maps\\<name>.wkbai)");
 		const bool ok = editorSave(name);
 		out["ok"] = ok;
-		out["status"] = ed.status;
+		// (the agent's in English, whatever the window shows)
+		const std::string status = Loc::SourceOf(ed.status);
+		out["status"] = status;
 		out["folder"] = PathToUtf8(g_userPath / "saved" / "Maps" / PathFromUtf8(name + ".wkbai"));
-		if (!ok) out["error"] = ed.status;
+		if (!ok) out["error"] = status;
 		return out;
 	}
 

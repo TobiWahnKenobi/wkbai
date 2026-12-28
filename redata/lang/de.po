@@ -153,6 +153,7 @@ msgid "Classic (the game's own)"
 msgstr "Klassisch (das des Spiels)"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.continental"
 msgid "Continental"
@@ -165,18 +166,21 @@ msgid "From the latitude and the map"
 msgstr "Nach Breitengrad und Karte"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.hot-desert"
 msgid "Hot desert"
 msgstr "Heiße Wüste"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.maritime-subarctic"
 msgid "Maritime subarctic"
 msgstr "Maritim subarktisch"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.mediterranean"
 msgid "Mediterranean"
@@ -195,18 +199,21 @@ msgid "River oasis (annual flood)"
 msgstr "Flussoase (jährliche Flut)"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.steppe"
 msgid "Steppe"
 msgstr "Steppe"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.subarctic"
 msgid "Subarctic"
 msgstr "Subarktisch"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.temperate-oceanic"
 msgid "Temperate oceanic"
@@ -219,6 +226,7 @@ msgid "The map's"
 msgstr "Wie die Karte"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "climate.tropical-rainforest"
 msgid "Tropical rainforest"
@@ -337,6 +345,1676 @@ msgstr "Entwickelt mit KI und Reverse Engineering"
 msgctxt "credits.wkbai-is-an-independent-fan-project-in-no"
 msgid "wkbai is an independent fan project, in no way affiliated with or endorsed by Black Cactus or the rights holders of Warrior Kings, nor by wkbre2 or AdrienTD."
 msgstr "wkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus oder den Rechteinhabern von Warrior Kings, zu wkbre2 oder zu AdrienTD und wird von ihnen nicht unterstützt."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.a-lake-fills-the-ground-around-the-click-up-to-its-level"
+msgid "A lake fills the ground around the click up to its level (the ground there plus the depth), as far as the ground stays lower. Remove takes away the lake whose water is under the cursor."
+msgstr "Ein See füllt den Boden um den Klick bis zu seinem Wasserspiegel (der Boden dort plus die Tiefe), so weit der Boden tiefer liegt. „See entfernen“ nimmt den See weg, dessen Wasser unter dem Mauszeiger ist."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.a-levels-scripts-are-its-game-set-file-a-missions-file"
+msgid "A level's scripts are its game set file: a mission's file holds its triggers, which find the level's objects through aliases."
+msgstr "Die Skripte eines Levels stehen in seiner Spieldaten-Datei: Die Datei einer Mission enthält ihre Auslöser, die die Objekte des Levels über Aliase finden."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.a-map-has-at-most-1024-lakes"
+msgid "A map has at most 1024 lakes"
+msgstr "Eine Karte hat höchstens 1024 Seen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.a-replaced-level-shows-under-its-own-name-in-the-originals"
+msgid "A replaced level shows under its own name in the original's Skirmish list until the .bcp is removed. Take one with the same number of players."
+msgstr "Ein ersetztes Level steht unter seinem eigenen Namen in der Gefechtsliste des Originals, bis die .bcp-Datei entfernt wird. Nimm eines mit derselben Spielerzahl."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.a-waterway-is-a-rivers-course-click-its-points-from-its"
+msgid "A waterway is a river's course: click its points from its source to its mouth (right click: the last point away). The water within its width flows along it, and the river's mouth is its last point."
+msgstr "Ein Wasserlauf ist der Verlauf eines Flusses: Klicke seine Punkte von der Quelle bis zur Mündung an (Rechtsklick entfernt den letzten Punkt). Das Wasser innerhalb seiner Breite strömt an ihm entlang, und sein letzter Punkt ist die Mündung."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.add"
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.add-a-lake"
+msgid "Add a lake"
+msgstr "See hinzufügen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.add-a-region"
+msgid "Add a region"
+msgstr "Region hinzufügen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.add-the-selection"
+msgid "Add the selection"
+msgstr "Auswahl hinzufügen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.add-tiles"
+msgid "Add tiles"
+msgstr "Felder hinzufügen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.alias-added"
+msgid "Selection added to \"{alias}\""
+msgstr "Auswahl zu „{alias}“ hinzugefügt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.alias-emptied"
+msgid "Emptied \"{alias}\""
+msgstr "„{alias}“ geleert"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.alias-filter"
+msgid "Alias filter"
+msgstr "Alias-Filter"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.alias-objects"
+msgid "{alias}: {n} object; {chosen} selected"
+msgid_plural "{alias}: {n} objects; {chosen} selected"
+msgstr[0] "{alias}: {n} Objekt; {chosen} ausgewählt"
+msgstr[1] "{alias}: {n} Objekte; {chosen} ausgewählt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.alias-taken-out"
+msgid "Selection taken out of \"{alias}\""
+msgstr "Auswahl aus „{alias}“ herausgenommen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.aliases"
+msgid "Aliases ({n} declared by the game set)"
+msgstr "Aliase ({n} in den Spieldaten)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.allied"
+msgid "Allied"
+msgstr "Verbündet"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.also-replace-in-skirmish"
+msgid "Also replace in Skirmish"
+msgstr "Im Gefecht auch ersetzen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.also-the-waterfalls-found-in-the-map"
+msgid "Also the waterfalls found in the map"
+msgstr "Auch die in der Karte gefundenen Wasserfälle"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.annual-flood"
+msgid "The annual flood: the river rises {rise} m from upstream every year, whatever the weather here; the farmland it covered yields {more}% more for a year."
+msgstr "Die jährliche Flut: Der Fluss steigt jedes Jahr vom Oberlauf her um {rise} m, egal wie das Wetter hier ist; das überschwemmte Ackerland bringt ein Jahr lang {more} % mehr Ertrag."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.automatic"
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.automatic-range"
+msgid "Automatic range"
+msgstr "Automatischer Tidenhub"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.blank-made"
+msgid "Blank map: {n} object removed, the ground flat with {texture}. Save it under a new name."
+msgid_plural "Blank map: {n} objects removed, the ground flat with {texture}. Save it under a new name."
+msgstr[0] "Leere Karte: {n} Objekt entfernt, der Boden flach mit {texture}. Speichere sie unter einem neuen Namen."
+msgstr[1] "Leere Karte: {n} Objekte entfernt, der Boden flach mit {texture}. Speichere sie unter einem neuen Namen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.britain"
+msgid "Britain"
+msgstr "Britannien"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.buildings"
+msgid "Buildings"
+msgstr "Gebäude"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.cancel"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.characters"
+msgid "Characters"
+msgstr "Figuren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.check"
+msgid "Check"
+msgstr "Prüfen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.check.fine"
+msgid "No problems found"
+msgstr "Keine Probleme gefunden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.check.no-camera"
+msgid "{player}: no start camera (the player starts at the map's corner)"
+msgstr "{player}: keine Startkamera (der Spieler beginnt an der Ecke der Karte)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.check.nothing"
+msgid "{player}: no units or buildings"
+msgstr "{player}: keine Einheiten oder Gebäude"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.check.unreachable"
+msgid "{player}: can't be reached by land from {other}"
+msgstr "{player}: auf dem Landweg von {other} aus nicht erreichbar"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.choose-an-alias-to-put-the-selected-objects-in-it"
+msgid "Choose an alias to put the selected objects in it."
+msgstr "Wähle einen Alias, um ihm die ausgewählten Objekte zuzuordnen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.class"
+msgid "Class"
+msgstr "Klasse"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.classic-about"
+msgid "Classic: the game's own four even seasons (12, 24, 11 and -3 {unit}) and its weather, as the original game played; saved as \"classic\" in the map."
+msgstr "Klassisch: die vier gleich langen Jahreszeiten des Spiels (12, 24, 11 und -3 {unit}) und sein Wetter, wie im Originalspiel; in der Karte als „classic“ gespeichert."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.classic-own-seasons"
+msgid "Classic (the game's own seasons)"
+msgstr "Klassisch (die Jahreszeiten des Spiels)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.clear-design"
+msgid "Clear design"
+msgstr "Entwurf verwerfen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.click-or-drag-a-box-to-select-as-in-the-game-move-the"
+msgid "Click or drag a box to select, as in the game. Move: the selection follows the cursor; a left click puts it down, a right click puts it back."
+msgstr "Wähle wie im Spiel mit einem Klick oder einem Rahmen aus. Bewegen: Die Auswahl folgt dem Mauszeiger; ein Linksklick setzt sie ab, ein Rechtsklick stellt sie zurück."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.click-the-ground-to-place-one-select-objects-and-press"
+msgid "Click the ground to place one. Select objects and press Delete to remove them."
+msgstr "Klicke auf den Boden, um eines zu platzieren. Wähle Objekte aus und drücke Entf, um sie zu entfernen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.click-the-two-ends-of-the-lip-the-water-pours-over-it"
+msgid "Click the two ends of the lip the water pours over (it follows the tile edges along the line), right click near one to remove it. It falls to the lower side: from the water above it, or a spring where there is none, into the water below or onto the ground at the foot of the slope."
+msgstr "Klicke auf die beiden Enden der Kante, über die das Wasser stürzt (sie folgt den Feldrändern entlang der Linie); ein Rechtsklick in der Nähe entfernt den Wasserfall. Er fällt zur tieferen Seite: aus dem Wasser darüber, oder aus einer Quelle, wo keines ist, in das Wasser darunter oder auf den Boden am Fuß des Hangs."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.click-where-the-lip-ends"
+msgid "Click where the lip ends"
+msgstr "Klicke auf das andere Ende der Kante"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.click-where-the-waterway-begins"
+msgid "Click where the waterway begins"
+msgstr "Klicke dorthin, wo der Wasserlauf beginnt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate"
+msgid "Climate"
+msgstr "Klima"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate-lines"
+msgid "Orange: the mean temperature; blue: how wet each season is. Lines: midsummer, midwinter."
+msgstr "Orange: die mittlere Temperatur; blau: wie nass jede Jahreszeit ist. Linien: Mittsommer, Mittwinter."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate-lines-flood"
+msgid "Orange: the mean temperature; blue: how wet each season is; cyan: the annual flood. Lines: midsummer, midwinter."
+msgstr "Orange: die mittlere Temperatur; blau: wie nass jede Jahreszeit ist; türkis: die jährliche Flut. Linien: Mittsommer, Mittwinter."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate-mountain"
+msgid "{climate}, mountain"
+msgstr "{climate}, Gebirge"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate-unwritten"
+msgid "the climate could not be written into map.json"
+msgstr "Das Klima konnte nicht in map.json gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate.classic"
+msgid "Classic"
+msgstr "Klassisch"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate.monsoon"
+msgid "Monsoon"
+msgstr "Monsun"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.climate.river-oasis"
+msgid "River oasis"
+msgstr "Flussoase"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.containers"
+msgid "Containers (trees, ...)"
+msgstr "Vorkommen (Bäume ...)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.day-length"
+msgid "day {hours}h {minutes}m"
+msgstr "Tag {hours} Std. {minutes} Min."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.degrees"
+msgid "{value} deg"
+msgstr "{value}°"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.delete-region"
+msgid "Delete region"
+msgstr "Region löschen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.delete-waterway"
+msgid "Delete waterway"
+msgstr "Wasserlauf löschen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.delete-zone"
+msgid "Delete zone"
+msgstr "Zone löschen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.depth-m"
+msgid "Depth (m)"
+msgstr "Tiefe (m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.empty-it"
+msgid "Empty it"
+msgstr "Leeren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.enclosed"
+msgid "(enclosed)"
+msgstr "(abgeschlossen)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.enemy"
+msgid "Enemy"
+msgstr "Feind"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.equinox"
+msgid "Equinox"
+msgstr "Tagundnachtgleiche"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export"
+msgid "Export"
+msgstr "Exportieren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export-about"
+msgid "The original reads maps only from .bcp archives in its folder, and its Skirmish screen lists only its own levels. The export writes \"{name}.bcp\" (the map) and \"{name}.sav\" (the level, for Load Game) to {folder}."
+msgstr "Das Original liest Karten nur aus .bcp-Archiven in seinem Ordner, und seine Gefechtsliste zeigt nur seine eigenen Level. Der Export schreibt „{name}.bcp“ (die Karte) und „{name}.sav“ (das Level, für „Spiel laden“) nach {folder}."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export-failed-the-save-cant-be-written"
+msgid "Export failed: the save can't be written"
+msgstr "Export fehlgeschlagen: Der Spielstand kann nicht geschrieben werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export-failed-the-saved-map-or-level-cant-be-read"
+msgid "Export failed: the saved map or level can't be read"
+msgstr "Export fehlgeschlagen: Die gespeicherte Karte oder das Level ist nicht lesbar"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export-for-the-original-game"
+msgid "Export for the original game"
+msgstr "Für das Originalspiel exportieren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.export-for-the-original-open"
+msgid "Export for the original..."
+msgstr "Für das Original exportieren ..."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.exported"
+msgid "Exported to {folder}: put {name}.bcp in the original's folder (next to data.bcp) and {name}.sav in its {saves}; Load Game lists it."
+msgstr "Exportiert nach {folder}: Lege {name}.bcp in den Ordner des Originals (neben data.bcp) und {name}.sav in dessen Ordner {saves}; „Spiel laden“ zeigt es an."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.exported-skirmish"
+msgid "Skirmish shows it as {level}."
+msgstr "In der Gefechtsliste steht es als {level}."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.facing"
+msgid "Facing"
+msgstr "Blickrichtung"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.filter"
+msgid "Filter"
+msgstr "Filter"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.fine-heights"
+msgid "Fine heights"
+msgstr "Feine Höhen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.flat-ground-of-one-texture-the-textures-modes-no-lakes-and"
+msgid "Flat ground of one texture (the Textures mode's), no lakes, and no objects but the players. The map keeps its size, sky and textures. Undo can't bring the old map back; it stays as it was saved."
+msgstr "Flacher Boden mit einer einzigen Textur (der im Modus „Texturen“ gewählten), keine Seen und keine Objekte außer den Spielern. Größe, Himmel und Texturen der Karte bleiben. „Rückgängig“ holt die alte Karte nicht zurück; sie bleibt so, wie sie gespeichert wurde."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.flatten"
+msgid "Flatten"
+msgstr "Einebnen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.flip-x"
+msgid "Flip x"
+msgstr "x spiegeln"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.flip-z"
+msgid "Flip z"
+msgstr "z spiegeln"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.forest-holds-rain"
+msgid "The forest holds the rain: floods {less}% lower and slower."
+msgstr "Der Wald hält den Regen zurück: Überschwemmungen sind {less} % niedriger und langsamer."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.from-the-latitude-and-the-map"
+msgid "From the latitude and the map"
+msgstr "Nach Breitengrad und Karte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.game-day"
+msgid "A game day of {minutes} minutes: {summer} min of daylight at midsummer, {winter} at midwinter."
+msgstr "Ein Spieltag von {minutes} Minuten: {summer} Min. Tageslicht zu Mittsommer, {winter} zu Mittwinter."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.game-set-file"
+msgid "Game set file"
+msgstr "Spieldaten-Datei"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.game-set-file-set"
+msgid "The level is saved with {file}; it takes effect when the level is loaded"
+msgstr "Das Level wird mit {file} gespeichert; das gilt, sobald das Level geladen wird"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.group"
+msgid "Group"
+msgstr "Gruppe"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.height-tiles-of-5-m"
+msgid "Height (tiles of 5 m)"
+msgstr "Höhe (Felder zu 5 m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.heights-finer-than-the-maps-steps-kept-in-the-maps-wkbmap"
+msgid "Heights finer than the map's steps, kept in the map's .wkbmap file. The original game sees them rounded down to whole steps."
+msgstr "Höhen, die feiner sind als die Stufen der Karte. Sie stehen in der .wkbmap-Datei der Karte; das Originalspiel sieht sie auf ganze Stufen abgerundet."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.hold-the-left-button-to-paint-a-tile-belongs-to-one-zone"
+msgid "Hold the left button to paint. A tile belongs to one zone: adding it to this zone takes it from another. Zones are saved with the map."
+msgstr "Halte zum Malen die linke Maustaste. Ein Feld gehört zu einer einzigen Zone: Fügst du es dieser hinzu, verliert es eine andere. Zonen werden mit der Karte gespeichert."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.hold-the-left-mouse-button-on-the-ground-to-paint-flatten"
+msgid "Hold the left mouse button on the ground to paint. Flatten keeps the height where the stroke began."
+msgstr "Halte zum Malen die linke Maustaste auf dem Boden. „Einebnen“ behält die Höhe bei, bei der der Strich begann."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.hold-the-left-mouse-button-on-the-ground-to-paint-the-tiles"
+msgid "Hold the left mouse button on the ground to paint the tiles within the radius."
+msgstr "Halte die linke Maustaste auf dem Boden, um die Felder innerhalb des Radius zu bemalen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.hour"
+msgid "Hour"
+msgstr "Stunde"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.item-filter"
+msgid "Item filter"
+msgstr "Filter für Eigenschaften"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.items"
+msgid "Items ({n})"
+msgstr "Eigenschaften ({n})"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind"
+msgid "Kind"
+msgstr "Art"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.desert"
+msgid "desert"
+msgstr "Wüste"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.forest"
+msgid "forest"
+msgstr "Wald"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.hills"
+msgid "hills"
+msgstr "Hügel"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.marsh"
+msgid "marsh"
+msgstr "Sumpf"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.meadows"
+msgid "meadows"
+msgstr "Wiesen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.mountains"
+msgid "mountains"
+msgstr "Berge"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.plains"
+msgid "plains"
+msgstr "Ebene"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.sea"
+msgid "sea"
+msgstr "Meer"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.shore"
+msgid "shore"
+msgstr "Küste"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.kind.water"
+msgid "water"
+msgstr "Gewässer"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.lake"
+msgid "Lake"
+msgstr "See"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.lake-added"
+msgid "Lake added"
+msgstr "See hinzugefügt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.lake-removed"
+msgid "Lake removed"
+msgstr "See entfernt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.lakes"
+msgid "{n} lake (the original game sees the first 63)"
+msgid_plural "{n} lakes (the original game sees the first 63)"
+msgstr[0] "{n} See (das Originalspiel sieht die ersten 63)"
+msgstr[1] "{n} Seen (das Originalspiel sieht die ersten 63)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.latitude"
+msgid "Latitude"
+msgstr "Breitengrad"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.latitude-unwritten"
+msgid "the latitude could not be written into map.json"
+msgstr "Der Breitengrad konnte nicht in map.json gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.like"
+msgid "Like..."
+msgstr "Wie ..."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.lower"
+msgid "Lower"
+msgstr "Absenken"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.make-a-zone-or-choose-one-then-paint-its-tiles-on-the-map"
+msgid "Make a zone or choose one, then paint its tiles on the map. Triggers and finders find a zone by its name."
+msgstr "Erstelle oder wähle eine Zone und male dann ihre Felder auf die Karte. Auslöser und Suchbefehle finden eine Zone über ihren Namen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.make-it"
+msgid "Make it"
+msgstr "Erstellen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.make-it-blank"
+msgid "Make it blank"
+msgstr "Karte leeren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.making-the-new-map-failed"
+msgid "Making the new map failed"
+msgstr "Die neue Karte konnte nicht erstellt werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.map-name"
+msgid "Map name"
+msgstr "Name der Karte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.map-says"
+msgid "The map says: {climate} ({latitude}: {sea}% sea, {forest}% forest, {desert}% desert, {snow}% snow, relief {relief} m)"
+msgstr "Die Karte ergibt: {climate} ({latitude}: {sea} % Meer, {forest} % Wald, {desert} % Wüste, {snow} % Schnee, Höhenunterschied {relief} m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.map-says-river"
+msgid "The map says: {climate} ({latitude}: {sea}% sea, {forest}% forest, {desert}% desert, {snow}% snow, relief {relief} m, a river from beyond)"
+msgstr "Die Karte ergibt: {climate} ({latitude}: {sea} % Meer, {forest} % Wald, {desert} % Wüste, {snow} % Schnee, Höhenunterschied {relief} m, ein Fluss von außerhalb)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.markers"
+msgid "Markers"
+msgstr "Markierungen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.measure-again"
+msgid "Measure again"
+msgstr "Neu messen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.midnight-sun"
+msgid "midnight sun"
+msgstr "Mitternachtssonne"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.midsummer"
+msgid "Midsummer"
+msgstr "Mittsommer"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.midwinter"
+msgid "Midwinter"
+msgstr "Mittwinter"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.move-cancelled"
+msgid "Move cancelled"
+msgstr "Bewegen abgebrochen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.move-g"
+msgid "Move (G)"
+msgstr "Bewegen (G)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.moved"
+msgid "Moved {n} object"
+msgid_plural "Moved {n} objects"
+msgstr[0] "{n} Objekt bewegt"
+msgstr[1] "{n} Objekte bewegt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.moving-left-click-to-put-them-down-right-click-to-cancel"
+msgid "Moving: left click to put them down, right click to cancel"
+msgstr "Bewegen: Linksklick zum Absetzen, Rechtsklick zum Abbrechen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.name"
+msgid "Name"
+msgstr "Name"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.neutral"
+msgid "Neutral"
+msgstr "Neutral"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-blank-map"
+msgid "New blank map"
+msgstr "Neue leere Karte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-blank-map-open"
+msgid "New blank map..."
+msgstr "Neue leere Karte ..."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-item"
+msgid "New item"
+msgstr "Neue Eigenschaft"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-map-made"
+msgid "New map {name}: {width} x {height} tiles, opening it"
+msgstr "Neue Karte {name}: {width} x {height} Felder, wird geöffnet"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-map-of-another-size"
+msgid "New map of another size"
+msgstr "Neue Karte anderer Größe"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-map-of-another-size-open"
+msgid "New map of another size..."
+msgstr "Neue Karte anderer Größe ..."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-region"
+msgid "New region"
+msgstr "Neue Region"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-size-about"
+msgid "Flat ground of one texture, no lakes, and the players with their start cameras kept inside the new area. It's saved as \"{name}\" (the map name) and opened in the editor. The open map stays as it was saved."
+msgstr "Flacher Boden mit einer einzigen Textur, keine Seen, dazu die Spieler mit ihren Startkameras innerhalb der neuen Fläche. Die Karte wird als „{name}“ (der Name der Karte) gespeichert und im Editor geöffnet. Die offene Karte bleibt so, wie sie gespeichert wurde."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-waterway"
+msgid "New waterway"
+msgstr "Neuer Wasserlauf"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-zone"
+msgid "New zone"
+msgstr "Neue Zone"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.new-zone-paint-its-tiles"
+msgid "New zone: paint its tiles"
+msgstr "Neue Zone: Male ihre Felder"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.no-lake-found-for-this-water"
+msgid "No lake found for this water"
+msgstr "Zu diesem Wasser wurde kein See gefunden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.no-name"
+msgid "(no name)"
+msgstr "(ohne Namen)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.no-open-sea-on-this-map-no-tides-lakes-and-rivers-have-none"
+msgid "No open sea on this map: no tides (lakes and rivers have none)."
+msgstr "Kein offenes Meer auf dieser Karte: keine Gezeiten (Seen und Flüsse haben keine)."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.no-terrain"
+msgid "No terrain"
+msgstr "Kein Gelände"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.no-water-here"
+msgid "No water here"
+msgstr "Hier ist kein Wasser"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.none-load-game-only"
+msgid "None (Load Game only)"
+msgstr "Keines (nur über Spiel laden)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.noon-sun"
+msgid "noon sun {degrees}"
+msgstr "Mittagssonne {degrees}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.north"
+msgid "N"
+msgstr "N"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.not-a-valid-name"
+msgid "Not a valid name"
+msgstr "Kein gültiger Name"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.nothing-designed-no-water-file"
+msgid "Nothing designed: no water file"
+msgstr "Nichts entworfen: keine Wasserdatei"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.objects"
+msgid "Objects"
+msgstr "Objekte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.of-a-half-day"
+msgid "{value} of a half day"
+msgstr "{value} eines halben Tages"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.open-coasts-spring-range"
+msgid "Open coast's spring range"
+msgstr "Springtidenhub der offenen Küste"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.own-range"
+msgid "{region}: own range"
+msgstr "{region}: eigener Tidenhub"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.owner"
+msgid "Owner"
+msgstr "Besitzer"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.paint-cells"
+msgid "Paint cells"
+msgstr "Zellen malen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.paint-what-the-water-is-a-river-flowing-with-the-river-look"
+msgid "Paint what the water is: a river (flowing, with the river look), a lake (calm, small waves) or a sea of a wind region (its waves). Automatic leaves it to what the map's water looks like. Land isn't changed: only water tiles use it."
+msgstr "Male, was das Wasser ist: ein Fluss (strömt und sieht wie ein Fluss aus), ein See (ruhig, kleine Wellen) oder das Meer einer Windregion (mit ihren Wellen). Automatisch richtet sich danach, wie das Wasser der Karte aussieht. Land ändert sich nicht: Nur Wasserfelder verwenden es."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.painted"
+msgid "Painted"
+msgstr "Gemalt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.painted-into"
+msgid "Painted into {name} (save the regions to keep it)"
+msgstr "Zu {name} hinzugefügt (speichere die Regionen, um es zu behalten)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.pick-a-region"
+msgid "Pick a region"
+msgstr "Region wählen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place"
+msgid "Place"
+msgstr "Platzieren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.arctic-circle"
+msgid "Arctic Circle"
+msgstr "Polarkreis"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.central-europe"
+msgid "Central Europe"
+msgstr "Mitteleuropa"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.edinburgh"
+msgid "Edinburgh"
+msgstr "Edinburgh"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.equator"
+msgid "Equator"
+msgstr "Äquator"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.london"
+msgid "London"
+msgstr "London"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.oslo"
+msgid "Oslo"
+msgstr "Oslo"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.rome"
+msgid "Rome"
+msgstr "Rom"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.place.sahara"
+msgid "Sahara"
+msgstr "Sahara"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.placed"
+msgid "Placed {type}"
+msgstr "Platziert: {type}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.player"
+msgid "Player"
+msgstr "Spieler"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.players"
+msgid "Players"
+msgstr "Spieler"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.point-removed"
+msgid "Point removed"
+msgstr "Punkt entfernt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.polar-night"
+msgid "polar night"
+msgstr "Polarnacht"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.preview-high-water"
+msgid "Preview high water"
+msgstr "Hochwasser zeigen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.preview-low-water"
+msgid "Preview low water"
+msgstr "Niedrigwasser zeigen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.preview-the-day-here"
+msgid "Preview the day here"
+msgstr "Den Tag hier zeigen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.props"
+msgid "Props"
+msgstr "Requisiten"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.radius-m"
+msgid "Radius (m)"
+msgstr "Radius (m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.raise"
+msgid "Raise"
+msgstr "Anheben"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.random-turn"
+msgid "Random turn"
+msgstr "Zufällig drehen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.redo-ctrl-y"
+msgid "Redo (Ctrl+Y)"
+msgstr "Wiederholen (Strg+Y)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.redone"
+msgid "Redone: {step}"
+msgstr "Wiederholt: {step}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.region-deleted"
+msgid "{name} deleted: its cells went to the region beside it"
+msgstr "{name} gelöscht: Die Zellen gehören jetzt zur Region daneben"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.region-made"
+msgid "New region {name}: paint its cells"
+msgstr "Neue Region {name}: Male ihre Zellen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.region-picked"
+msgid "Region: {name}"
+msgstr "Region: {name}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.region-row"
+msgid "{name} - {kind}, {n} cell"
+msgid_plural "{name} - {kind}, {n} cells"
+msgstr[0] "{name} – {kind}, {n} Zelle"
+msgstr[1] "{name} – {kind}, {n} Zellen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.regions"
+msgid "Regions"
+msgstr "Regionen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.regions-about"
+msgid "The timeline (F7) names its events after the region they happen in (\"Battle of Ergor\"). A region is cells of {n} x {n} tiles; paint cells into the chosen region, or pick one by clicking it. Saved regions are kept when the map is edited, as long as it keeps its size; Save map keeps them under the new name."
+msgstr "Die Zeitleiste (F7) benennt ihre Ereignisse nach der Region, in der sie geschehen („Schlacht von Ergor“). Eine Region besteht aus Zellen von {n} x {n} Feldern; male Zellen zur gewählten Region hinzu oder wähle eine Region mit einem Klick. Gespeicherte Regionen bleiben beim Bearbeiten der Karte erhalten, solange sie ihre Größe behält; „Karte speichern“ übernimmt sie unter dem neuen Namen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.regions-not-saved"
+msgid "Saving the regions failed"
+msgstr "Die Regionen konnten nicht gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.regions-saved"
+msgid "Regions saved (kept when the map changes)"
+msgstr "Regionen gespeichert (sie bleiben, wenn sich die Karte ändert)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.regions-unwritten"
+msgid "the regions edited by hand could not be written"
+msgstr "Die von Hand bearbeiteten Regionen konnten nicht gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.remove-a-lake"
+msgid "Remove a lake"
+msgstr "See entfernen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.remove-delete"
+msgid "Remove (Delete)"
+msgstr "Entfernen (Entf)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.remove-tiles"
+msgid "Remove tiles"
+msgstr "Felder entfernen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.removed"
+msgid "Removed {n} object"
+msgid_plural "Removed {n} objects"
+msgstr[0] "{n} Objekt entfernt"
+msgstr[1] "{n} Objekte entfernt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.river"
+msgid "River"
+msgstr "Fluss"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.save-and-play"
+msgid "Save and play"
+msgstr "Speichern und spielen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.save-map"
+msgid "Save map"
+msgstr "Karte speichern"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.save-regions"
+msgid "Save regions"
+msgstr "Regionen speichern"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.save-water-design"
+msgid "Save water design"
+msgstr "Wasserentwurf speichern"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.saved-file"
+msgid "Saved {file}"
+msgstr "Gespeichert: {file}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.saved-in-skirmish"
+msgid "Saved {file} (in Skirmish)"
+msgstr "Gespeichert: {file} (unter Gefecht)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.saving-failed"
+msgid "Saving failed"
+msgstr "Speichern fehlgeschlagen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.saving-failed-why"
+msgid "Saving failed: {reason}"
+msgstr "Speichern fehlgeschlagen: {reason}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.saving-file-failed"
+msgid "Saving {file} failed"
+msgstr "{file} konnte nicht gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.scripts"
+msgid "Scripts"
+msgstr "Skripte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.sea"
+msgid "Sea"
+msgstr "Meer"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.sea-region"
+msgid "Sea region"
+msgstr "Meeresregion"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.sea-regions-about"
+msgid "Each region's waves run the way of its arrow (degrees from east, the map's +x, turning south, +z), their height times the slider. Paint a region's sea with the Surface tool; where regions meet, their waves blend over {n} tiles. The first region is also the wind of the seas left automatic and of the lakes."
+msgstr "Die Wellen jeder Region laufen in Richtung ihres Pfeils (Grad ab Osten, dem +x der Karte, nach Süden drehend, +z), ihre Höhe mal dem Regler. Male das Meer einer Region mit dem Werkzeug „Oberfläche“; wo Regionen aneinandergrenzen, gehen ihre Wellen über {n} Felder ineinander über. Die erste Region gibt auch den Wind der automatischen Meere und der Seen vor."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.sea-regions-wind"
+msgid "Sea regions (wind)"
+msgstr "Meeresregionen (Wind)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.season"
+msgid "Season"
+msgstr "Jahreszeit"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.select-its-objects"
+msgid "Select its objects"
+msgstr "Seine Objekte auswählen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.select-move-turn"
+msgid "Select, move, turn"
+msgstr "Auswählen, bewegen, drehen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.select-objects-first"
+msgid "Select objects first"
+msgstr "Wähle zuerst Objekte aus"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.selected"
+msgid "{n} selected"
+msgstr "{n} ausgewählt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.smooth"
+msgid "Smooth"
+msgstr "Glätten"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.snowmelt"
+msgid "Snowmelt: up to {rise} m of high water in spring after a snowy winter."
+msgstr "Schneeschmelze: bis zu {rise} m Hochwasser im Frühling nach einem schneereichen Winter."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.south"
+msgid "S"
+msgstr "S"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.spring-low"
+msgid "At spring low: {flats} tiles of flats open, {dry} of sea bed dry, {boats} of boats' water lost"
+msgstr "Bei Springniedrigwasser: {flats} Felder Watt frei, {dry} Felder Meeresboden trocken, {boats} Felder Bootswasser verloren"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.alias"
+msgid "an alias's objects"
+msgstr "die Objekte eines Alias"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.lake"
+msgid "a lake change"
+msgstr "eine Änderung an einem See"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.moved"
+msgid "objects moved or turned"
+msgstr "Objekte bewegt oder gedreht"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.placed"
+msgid "objects placed"
+msgstr "Objekte platziert"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.props"
+msgid "an object's properties"
+msgstr "die Eigenschaften eines Objekts"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.region"
+msgid "a region change"
+msgstr "eine Änderung an den Regionen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.removed"
+msgid "objects removed"
+msgstr "Objekte entfernt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.stroke"
+msgid "a brush stroke"
+msgstr "ein Pinselstrich"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.textures"
+msgid "a texture stroke"
+msgstr "ein Texturstrich"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.step.water-design"
+msgid "a water design change"
+msgstr "eine Änderung am Wasserentwurf"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.steps"
+msgid "{undo} / {redo} steps"
+msgstr "{undo} / {redo} Schritte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.stone"
+msgid "Stone"
+msgstr "Stein"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.strength"
+msgid "Strength"
+msgstr "Stärke"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.summer-midsummer"
+msgid "Summer (midsummer)"
+msgstr "Sommer (Mittsommer)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.sun-and-latitude"
+msgid "Sun and latitude"
+msgstr "Sonne und Breitengrad"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.surface"
+msgid "Surface"
+msgstr "Oberfläche"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.take-the-selection-out"
+msgid "Take the selection out"
+msgstr "Auswahl herausnehmen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.terrain"
+msgid "Terrain"
+msgstr "Gelände"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.textures"
+msgid "Textures"
+msgstr "Texturen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-clock-runs-on-from-here-the-map-is-saved-without-the"
+msgid "The clock runs on from here; the map is saved without the preview."
+msgstr "Die Uhr läuft von hier weiter; die Karte wird ohne die Vorschau gespeichert."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-game-set-has-no-terrain-zone-types"
+msgid "The game set has no TERRAIN_ZONE types."
+msgstr "Die Spieldaten haben keine TERRAIN_ZONE-Arten."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-open-sea-falls-and-rises-twice-a-game-day-with-the"
+msgid "The open sea falls and rises twice a game day (with the lobby's \"Ebb and tide\"): the map's sea level is the spring high water; at spring low the sea falls by the range, at neaps by 37 % of it."
+msgstr "Das offene Meer fällt und steigt zweimal am Spieltag (mit „Ebbe und Flut“ in der Lobby): Der Meeresspiegel der Karte ist das Springhochwasser; bei Springniedrigwasser fällt das Meer um den Tidenhub, bei Nipptide um 37 % davon."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-regions-are-worked-out-once-the-level-is-loaded"
+msgid "The regions are worked out once the level is loaded."
+msgstr "Die Regionen werden berechnet, sobald das Level geladen ist."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-resources-each-player-starts-with-and-how-it-stands-to"
+msgid "The resources each player starts with, and how it stands to the others (both ways). A skirmish's settings replace the resources when the map is played as a skirmish."
+msgstr "Die Rohstoffe, mit denen jeder Spieler beginnt, und sein Verhältnis zu den anderen (in beide Richtungen). Wird die Karte als Gefecht gespielt, gelten die Rohstoffe aus dessen Einstellungen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-seasons-lengths-temperatures-and-weather-follow-the"
+msgid "The seasons' lengths, temperatures and weather follow the climate in games with the seasons on. The lobby can choose another."
+msgstr "Länge, Temperatur und Wetter der Jahreszeiten folgen dem Klima, wenn die Jahreszeiten an sind. In der Lobby lässt sich ein anderes wählen."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.the-suns-path-and-the-length-of-the-day-by-the-season-in"
+msgid "The sun's path and the length of the day by the season, in games with day and night or the seasons. The further from the equator, the lower the sun and the longer the summer days and winter nights."
+msgstr "Die Bahn der Sonne und die Länge des Tages je nach Jahreszeit, in Spielen mit Tag und Nacht oder Jahreszeiten. Je weiter vom Äquator, desto tiefer steht die Sonne und desto länger sind die Sommertage und Winternächte."
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.tide-ranges"
+msgid "{region}: spring range {spring} m, neaps {neap} m"
+msgstr "{region}: Springtidenhub {spring} m, Nipptidenhub {neap} m"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.tides"
+msgid "Tides"
+msgstr "Gezeiten"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.tides-off"
+msgid "Tides off"
+msgstr "Gezeiten aus"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.tides-unwritten"
+msgid "the tides could not be written into map.json"
+msgstr "Die Gezeiten konnten nicht in map.json gespeichert werden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.time-of-high-water"
+msgid "Time of high water"
+msgstr "Zeit des Hochwassers"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.title"
+msgid "Map editor (F8)"
+msgstr "Karteneditor (F8)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.towards"
+msgid "towards {player}"
+msgstr "gegenüber {player}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turn"
+msgid "Turn"
+msgstr "Drehung"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turn-minus-15-shift-r"
+msgid "Turn -15 (Shift+R)"
+msgstr "-15 drehen (Umschalt+R)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turn-minus-90"
+msgid "Turn -90"
+msgstr "-90 drehen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turn-plus-15-r"
+msgid "Turn +15 (R)"
+msgstr "+15 drehen (R)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turn-plus-90"
+msgid "Turn +90"
+msgstr "+90 drehen"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.turned"
+msgid "Turned {n} object"
+msgid_plural "Turned {n} objects"
+msgstr[0] "{n} Objekt gedreht"
+msgstr[1] "{n} Objekte gedreht"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.type"
+msgid "Type"
+msgstr "Art"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.undo-ctrl-z"
+msgid "Undo (Ctrl+Z)"
+msgstr "Rückgängig (Strg+Z)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.undone"
+msgid "Undone: {step}"
+msgstr "Rückgängig gemacht: {step}"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.use-for-the-saved-level"
+msgid "Use for the saved level"
+msgstr "Für das gespeicherte Level verwenden"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.water"
+msgid "Water"
+msgstr "Wasser"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.water-design-cleared-save-to-remove-the-file"
+msgid "Water design cleared (save to remove the file)"
+msgstr "Wasserentwurf verworfen (speichere, um die Datei zu entfernen)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterfall-placed"
+msgid "Waterfall placed"
+msgstr "Wasserfall platziert"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterfall-removed"
+msgid "Waterfall removed"
+msgstr "Wasserfall entfernt"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterfalls"
+msgid "Waterfalls"
+msgstr "Wasserfälle"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterfalls-placed"
+msgid "{n} waterfall placed"
+msgid_plural "{n} waterfalls placed"
+msgstr[0] "{n} Wasserfall platziert"
+msgstr[1] "{n} Wasserfälle platziert"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterway-points"
+msgid "Waterway {number}: {n} point"
+msgid_plural "Waterway {number}: {n} points"
+msgstr[0] "Wasserlauf {number}: {n} Punkt"
+msgstr[1] "Wasserlauf {number}: {n} Punkte"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.waterways"
+msgid "Waterways"
+msgstr "Wasserläufe"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.width-m"
+msgid "Width (m)"
+msgstr "Breite (m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.width-tiles-of-5-m"
+msgid "Width (tiles of 5 m)"
+msgstr "Breite (Felder zu 5 m)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.winter-midwinter"
+msgid "Winter (midwinter)"
+msgstr "Winter (Mittwinter)"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.zone-deleted"
+msgid "Zone deleted"
+msgstr "Zone gelöscht"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.zone-row"
+msgid "{name} - {type}, {n} tile"
+msgid_plural "{name} - {type}, {n} tiles"
+msgstr[0] "{name} – {type}, {n} Feld"
+msgstr[1] "{name} – {type}, {n} Felder"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "editor.zones"
+msgid "Zones"
+msgstr "Zonen"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5803,6 +7481,7 @@ msgstr "Schnee, Schneestürme, Frost; Flüsse gefrieren unter 0"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "season.autumn"
 msgid "Autumn"
@@ -5828,6 +7507,7 @@ msgstr "{season} (streng)"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "season.spring"
 msgid "Spring"
@@ -5944,12 +7624,14 @@ msgid "Buildings lost"
 msgstr "Verlorene Gebäude"
 
 #: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "stats.food"
 msgid "Food"
 msgstr "Nahrung"
 
 #: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "stats.gold"
 msgid "Gold"
@@ -6004,6 +7686,7 @@ msgid "You have won: every player shown"
 msgstr "Du hast gewonnen: alle Spieler werden gezeigt"
 
 #: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "stats.wood"
 msgid "Wood"
