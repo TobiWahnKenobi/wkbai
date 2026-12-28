@@ -2836,12 +2836,13 @@ void ClientInterface::drawChronicle()
 	};
 	if (statisticsOpen) {
 		ImGui::SetNextWindowPos(ImVec2(20, 110), ImGuiCond_FirstUseEver);
-		ImGui::SetNextWindowSize(ImVec2(640, 400), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowSize(ImVec2(720, 400), ImGuiCond_FirstUseEver);
 		if (ImGui::Begin((Tr("stats.title", "Statistics (F6)") + "###Statistics (F6)").c_str(), &statisticsOpen)) {
 			if (outcome != 0 && !replayMode)
 				ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", (outcome == 1 ? Tr("stats.won", "You have won: every player shown")
 					: Tr("stats.lost", "You have been defeated: every player shown")).c_str());
-			if (ImGui::BeginTable("stats", 9, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
+			// (each column as wide as its heading and names need)
+			if (ImGui::BeginTable("stats", 9, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
 				for (const std::string& h : { Tr("stats.player", "Player"), Tr("stats.food", "Food"), Tr("stats.wood", "Wood"), Tr("stats.gold", "Gold"),
 					Tr("stats.peasants", "Peasants"), Tr("stats.soldiers", "Soldiers"), Tr("stats.buildings", "Buildings"),
 					Tr("stats.units-lost", "Units lost"), Tr("stats.buildings-lost", "Buildings lost") })

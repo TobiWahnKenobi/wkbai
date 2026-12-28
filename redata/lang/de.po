@@ -7621,7 +7621,7 @@ msgstr "Gebäude"
 #, machine
 msgctxt "stats.buildings-lost"
 msgid "Buildings lost"
-msgstr "Verlorene Gebäude"
+msgstr "Geb. verloren"
 
 #: wkbai/interface/ClientInterface.cpp
 #: wkbai/interface/MapEditor.cpp
@@ -7677,7 +7677,7 @@ msgstr "Statistik (F6)"
 #, machine
 msgctxt "stats.units-lost"
 msgid "Units lost"
-msgstr "Verlorene Einheiten"
+msgstr "Einh. verloren"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

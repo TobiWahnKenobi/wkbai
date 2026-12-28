@@ -62,8 +62,10 @@ bool ModMenu::draw()
 			ImGui::TextDisabled("(%s)", mods[i].kind.c_str());
 			ImGui::PopID();
 		}
+		ImGui::PushTextWrapPos(0.0f);
 		if (mods.empty())
 			ImGui::TextDisabled("%s", Tr("mods.none", "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\".").c_str());
+		ImGui::PopTextWrapPos();
 
 		ImGui::Separator();
 		ImGui::BeginDisabled(!dirty);
@@ -82,8 +84,10 @@ bool ModMenu::draw()
 		}
 		ImGui::EndDisabled();
 		if (dirty) {
-			ImGui::SameLine();
+			// (a line of its own: beside the buttons it runs out of the window in some languages)
+			ImGui::PushTextWrapPos(0.0f);
 			ImGui::TextDisabled("%s", Tr("mods.changes-apply", "Changes apply when you click Apply.").c_str());
+			ImGui::PopTextWrapPos();
 		}
 	}
 	ImGui::End();
