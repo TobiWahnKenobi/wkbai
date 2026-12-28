@@ -1,6 +1,6 @@
 ---
 title: Seasons and weather
-ids: [mechanics/seasons-weather, mechanic/seasons-weather, mechanic/seasons, mechanic/weather, mechanic/temperature, mechanic/cold, mechanic/snow, mechanic/rain, mechanic/floods, mechanic/ice, mechanic/ice-holes#breaking-the-ice, mechanic/breaking-ice#breaking-the-ice, mechanic/lightning, mechanic/wildfires, mechanic/winter, mechanic/wind#wind, mechanic/wind-chill#wind, mechanic/rain-on-fires#rain-and-snow-on-burning-buildings, mechanic/building-fires-weather#rain-and-snow-on-burning-buildings]
+ids: [mechanics/seasons-weather, mechanic/weather-fog#fog, mechanic/weather-sight#sight-in-bad-weather, mechanic/seasons-weather, mechanic/seasons, mechanic/weather, mechanic/temperature, mechanic/cold, mechanic/snow, mechanic/rain, mechanic/floods, mechanic/ice, mechanic/ice-holes#breaking-the-ice, mechanic/breaking-ice#breaking-the-ice, mechanic/lightning, mechanic/wildfires, mechanic/winter, mechanic/wind#wind, mechanic/wind-chill#wind, mechanic/rain-on-fires#rain-and-snow-on-burning-buildings, mechanic/building-fires-weather#rain-and-snow-on-burning-buildings]
 order: 140
 ---
 
@@ -35,7 +35,35 @@ The [climates](climate.md#showers-sleet-and-gales) have three more weathers, whi
 - **Cold.** Below about 2 °C (felt colder in a blizzard, in snow, on wet ground or in the [wind](#wind)) units grow cold, faster while marching. Once they are frozen through, they lose hit points: slowly at −8 °C, faster when colder (about two minutes to death at −12 °C).
 - **Heat.** Above 30 °C (33 °C in a drought) units suffer the same way, losing hit points above about 34 °C.
 - **Shelter** from cold and heat: within 45 m of your own or an ally's finished Manor, Keep, Castle, Palace or Village, or inside a building. Carts, siege engines, boats and elementals don't feel the weather.
-- **Night sight** is shorter in fog, rain and snow ([day and night](day-night.md#night-sight)).
+- **Sight** is shorter in fog, rain and snow, by day and by night ([below](#sight-in-bad-weather)).
+
+### Sight in bad weather
+
+Bad weather shortens every player's sight ranges, the AI's included, and the lit part of the fog of war with them. By day, once the weather has fully come in, a unit sees about this much of its usual range:
+
+| Weather | Sight by day |
+|---|---|
+| Clear, cloudy, heatwave, drought, gale | full |
+| Rain, a shower | 0.9 |
+| Thunderstorm, sleet | 0.8 |
+| Heavy rain, snow | 0.75 |
+| Fog | 0.6 |
+| Blizzard | 0.5 |
+
+- **At night** the darkness comes on top, down to 0.3 at the least ([night sight](day-night.md#night-sight)).
+- **Near buildings and fires** nothing is lost: what stands within 20 m of a finished building, or within 40 m of a burning one, is seen at the full range.
+- **Missile range** stays as it is, but an archer shoots only at what it sees.
+
+### Fog
+
+- **Sight** falls to about 0.6 by day (the table above). This is its main effect: an army can come much closer before it is seen.
+- **The wind** all but drops, to about 1 m/s, when the lobby lets it follow the weather: boats get little help or hindrance from it, and there is hardly any wind chill.
+- **Wildfires** spread about half as fast in the damp air, and slower still without wind. Fog doesn't put them out.
+- **Temperature:** about 1 °C cooler in the classic seasons, and days and nights differ less.
+- **It doesn't** slow, hurt or freeze anyone. (The Bishop's freezing fog does: [Inflict Fimblewinter](../commands/inflict-fimblewinter.md).)
+- **How it comes:** it thickens and clears over about half a minute and is always equally dense. It is thickest on the low ground and thins out with height. It is most common in autumn and winter, and with a climate by the sea, in forests and in the mountains.
+
+The [distance fog](../options/graphics/view-fog.md) and the [weather haze](../options/graphics/shadows-light.md#weather-haze-air-fog) of the graphics options are only drawn: they change nothing in what a unit sees.
 
 ### Fields in winter
 

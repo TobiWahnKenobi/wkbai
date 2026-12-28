@@ -33,10 +33,15 @@
   <line class="ax" x1="60" y1="260" x2="840" y2="260"/>
   <line class="ax" x1="60" y1="120" x2="60" y2="260"/>
   <text class="s" x="22" y="124">1.0</text>
-  <text class="s" x="22" y="201">0.45</text>
-  <line x1="56" y1="197" x2="64" y2="197" class="ax"/>
-  <path class="curve" d="M60,197 L200,197 C230,197 240,120 265,120 L635,120 C660,120 670,197 700,197 L840,197"/>
-  <text class="s" x="650" y="150" fill="#b0452e">sight range away from light</text>
+  <text class="s" x="22" y="166">0.70</text>
+  <line x1="56" y1="162" x2="64" y2="162" class="ax"/>
+  <text class="s" x="22" y="208">0.40</text>
+  <line x1="56" y1="204" x2="64" y2="204" class="ax"/>
+  <path class="curve" d="M60,204 L200,204 C230,204 240,120 265,120 L635,120 C660,120 670,204 700,204 L840,204"/>
+  <path class="curve" stroke-dasharray="7 4" d="M60,162 L200,162 C230,162 240,120 265,120 L635,120 C660,120 670,162 700,162 L840,162"/>
+  <text class="s" x="72" y="155">full moon, clear sky</text>
+  <text class="s" x="72" y="198">no moon</text>
+  <text class="s" x="360" y="140" fill="#b0452e">sight range away from light</text>
 
   <!-- hours -->
   <g class="s">
@@ -56,5 +61,5 @@
 
   <text class="s" x="660" y="238">peasants go indoors (when set)</text>
   <text class="s" x="80" y="238">peasants back to work at dawn</text>
-  <text class="s" x="60" y="318">Within 20 m of a building (40 m of a fire) the full range applies. Fog ×0.5, rain ×0.8, snow ×0.65; never below 0.3.</text>
+  <text class="s" x="60" y="318">Within 20 m of a building (40 m of a fire) the full range applies. Fog ×0.6, rain ×0.9, snow ×0.75; never below 0.3.</text>
 </svg>
