@@ -2656,11 +2656,14 @@ void ClientInterface::editorClimate()
 			continue;
 		const float sw = w * p.share[s];
 		dl->AddRectFilled(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), seasonColours[s]);
-		// (a short season: its share alone; the text kept inside its part of the bar)
+		// (where both don't fit: the name, for a short season its share; the text kept inside its part of the bar)
 		char t[64];
 		snprintf(t, sizeof(t), "%s %.0f%%", SeasonText(p.cls, s).c_str(), p.share[s] * 100.0f);
-		if (ImGui::CalcTextSize(t).x > sw - 6)
-			snprintf(t, sizeof(t), "%.0f%%", p.share[s] * 100.0f);
+		if (ImGui::CalcTextSize(t).x > sw - 6) {
+			snprintf(t, sizeof(t), "%s", SeasonText(p.cls, s).c_str());
+			if (ImGui::CalcTextSize(t).x > sw - 6)
+				snprintf(t, sizeof(t), "%.0f%%", p.share[s] * 100.0f);
+		}
 		dl->PushClipRect(ImVec2(x, p0.y), ImVec2(x + sw - 1, p0.y + barH), true);
 		dl->AddText(ImVec2(x + 3, p0.y + 2), IM_COL32(20, 20, 20, 255), t);
 		snprintf(t, sizeof(t), "%.0f\xC2\xB0" "C", p.meanC[s]);

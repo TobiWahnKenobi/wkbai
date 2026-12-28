@@ -19,6 +19,7 @@
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
 #include "../HostText.h"
+#include "GeneralNames.h"
 #include "../gfx/bitmap.h"
 #include "../gfx/renderer.h"
 #include "../imgui/imgui.h"
@@ -973,6 +974,7 @@ struct FrontEnd::Impl {
 		});
 		lua.set_function("getChat", [this]() { return sol::as_table(chatShown); });
 		lua.set_function("getLobbyState", [this]() { return lobbyState; });
+		lua.set_function("generalDisplayName", [](const std::string& english) { return GeneralNames::Display(english); });
 		// agent control: the players an agent plays (the host's list, Client::agentPlayers)
 		lua.set_function("getAgentPlayers", []() {
 			std::vector<std::string> names;

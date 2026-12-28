@@ -660,7 +660,7 @@ msgstr "Vorkommen (Bäume ...)"
 #, machine
 msgctxt "editor.day-length"
 msgid "day {hours}h {minutes}m"
-msgstr "Tag {hours} Std. {minutes} Min."
+msgstr "Tag {hours}:{minutes} Std."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -1222,7 +1222,7 @@ msgstr "Keines (nur über Spiel laden)"
 #, machine
 msgctxt "editor.noon-sun"
 msgid "noon sun {degrees}"
-msgstr "Mittagssonne {degrees}"
+msgstr "mittags {degrees}"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -1252,7 +1252,7 @@ msgstr "Objekte"
 #, machine
 msgctxt "editor.of-a-half-day"
 msgid "{value} of a half day"
-msgstr "{value} eines halben Tages"
+msgstr "{value} halbe Tage"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
