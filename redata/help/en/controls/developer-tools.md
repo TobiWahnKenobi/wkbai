@@ -12,7 +12,7 @@ These windows are for mod makers, testers and the curious. They show, and can ch
 - not in a replay,
 - with **cheat mode** on in the skirmish settings, or on a level opened for editing.
 
-Elsewhere the keys do nothing. The windows are plain tool windows (you can move them and change their size), in English only.
+Elsewhere the keys do nothing. The windows are plain tool windows (you can move them and change their size), in English only. The [map editor](#map-editor) is in the [language](help:option/language) you chose, where that language has its texts.
 
 ## Server window (Ctrl+F1)
 
