@@ -35,6 +35,7 @@
 #include "TrnTextureDb.h"
 #include "terrain.h"
 #include "Climate.h"
+#include "interface/EnvironmentView.h"
 #include "MapFolder.h"
 #include "MapAuthoring.h"
 #include "NetMaps.h"
@@ -16789,6 +16790,17 @@ void Test_Localization()
 	check("places filled", Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Verbunden als Ann");
 	check("german plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 Zuschauerplatz frei"
 		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 Zuschauerpl\xC3\xA4tze frei");
+	check("in-game names", WeatherText(4) == "Gewitter" && SeasonText(-1, 3) == "Winter" && SeasonText(CLIMATE_MONSOON, 2) == "Regenzeit"
+		&& WindSpeedText(0.0f) == "Windstille" && CompassText("ESE") == "OSO" && LocalNumber(4.5, 1, true) == "+4,5");
+	{
+		// every name the simulation has is one the player's language has (the English name otherwise shows)
+		bool all = true;
+		for (int w = 0; w < WEATHER_COUNT; w++)
+			all = all && Loc::SourceOf(WeatherText(w)) == WeatherName(w);
+		for (float v = 0.0f; v < 30.0f; v += 0.5f)
+			all = all && Loc::SourceOf(WindSpeedText(v)) == WindSpeedName(v);
+		check("weathers and winds all known", all);
+	}
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");
 	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");

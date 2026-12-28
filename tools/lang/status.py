@@ -46,13 +46,11 @@ GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.
 WITHOUT_KEYS = {
-    'wkbai/interface/ClientInterface.cpp': 'the in-game windows',
+    'wkbai/interface/ClientInterface.cpp': 'the developer tools: F9, F10, Ctrl+F12',
     'wkbai/interface/MapEditor.cpp': 'the map editor',
     'wkbai/interface/MapEditorAuthor.cpp': 'the map checks',
     'wkbai/server.cpp': "the host's messages",
     'wkbai/ServerLockstep.cpp': "the host's messages in lockstep",
-    'wkbai/interface/PlayerBenchmark.cpp': 'the graphics benchmark',
-    'wkbai/interface/ModMenu.cpp': 'the mods window',
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
 }
 STRING = r'"((?:[^"\\]|\\.)*)"'

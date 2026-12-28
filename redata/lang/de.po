@@ -8,6 +8,144 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.accept"
+msgid "Accept"
+msgstr "Übernehmen"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.cancel"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.frame-time"
+msgid "Frame time (95 %)"
+msgstr "Bildzeit (95 %)"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.graphics-card"
+msgid "Graphics card (95 %)"
+msgstr "Grafikkarte (95 %)"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.holds"
+msgid "Holds the target"
+msgstr "Schafft das Ziel"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.measuring"
+msgid "measuring"
+msgstr "Messung"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.ms-fps"
+msgid "{ms} ms ({fps} fps)"
+msgstr "{ms} ms ({fps} fps)"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.next-map"
+msgid "Building shadow detail and texture filtering take effect from the next map, so they were measured as you have them now."
+msgstr "Die Detailstufe der Gebäudeschatten und die Texturfilterung gelten erst ab der nächsten Karte, daher wurden sie mit deinen jetzigen Einstellungen gemessen."
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.no"
+msgid "no"
+msgstr "nein"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.no-ray-tracing"
+msgid "Your graphics card has no ray tracing: Ultra keeps Very high's shadows and reflections."
+msgstr "Deine Grafikkarte hat kein Raytracing: Ultra behält die Schatten und Spiegelungen von Sehr hoch."
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.preparing"
+msgid "Preparing the scene..."
+msgstr "Die Szene wird vorbereitet ..."
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.quality"
+msgid "Quality"
+msgstr "Qualität"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.suggested"
+msgid "Suggested: {quality}. Accept sets the graphics quality to {quality} and saves it; Cancel keeps your settings exactly as they were."
+msgstr "Vorschlag: {quality}. Übernehmen stellt die Grafikqualität auf {quality} und speichert sie; Abbrechen lässt deine Einstellungen genau, wie sie waren."
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.target"
+msgid "Target: {fps} frames a second for 95 % of the frames, at {width} x {height}. V-sync is off while it runs."
+msgstr "Ziel: {fps} Bilder pro Sekunde bei 95 % der Bilder, in {width} x {height}. Währenddessen ist V-Sync aus."
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.title"
+msgid "Graphics benchmark"
+msgstr "Grafik-Benchmark"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.trying"
+msgid "Trying {quality} ({n} of up to {most})"
+msgstr "{quality} wird geprüft ({n} von höchstens {most})"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.warming-up"
+msgid "warming up"
+msgstr "Aufwärmen"
+
+#: wkbai/interface/PlayerBenchmark.cpp
+#, machine
+msgctxt "bench.yes"
+msgid "yes"
+msgstr "ja"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "chat.mark.allies"
+msgid " (to allies): "
+msgstr " (an Verbündete): "
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "chat.mark.spectators"
+msgid " (spectators): "
+msgstr " (Zuschauer): "
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "chat.say"
+msgid "Say:"
+msgstr "Sagen:"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "chat.to-allies"
+msgid "To allies:"
+msgstr "An Verbündete:"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "chat.to-spectators"
+msgid "To spectators:"
+msgstr "An Zuschauer:"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "climate.classic-the-games-own"
@@ -85,6 +223,102 @@ msgstr "Wie die Karte"
 msgctxt "climate.tropical-rainforest"
 msgid "Tropical rainforest"
 msgstr "Tropischer Regenwald"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.e"
+msgid "E"
+msgstr "O"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.ene"
+msgid "ENE"
+msgstr "ONO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.ese"
+msgid "ESE"
+msgstr "OSO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.n"
+msgid "N"
+msgstr "N"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.ne"
+msgid "NE"
+msgstr "NO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.nne"
+msgid "NNE"
+msgstr "NNO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.nnw"
+msgid "NNW"
+msgstr "NNW"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.nw"
+msgid "NW"
+msgstr "NW"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.s"
+msgid "S"
+msgstr "S"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.se"
+msgid "SE"
+msgstr "SO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.sse"
+msgid "SSE"
+msgstr "SSO"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.ssw"
+msgid "SSW"
+msgstr "SSW"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.sw"
+msgid "SW"
+msgstr "SW"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.w"
+msgid "W"
+msgstr "W"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.wnw"
+msgid "WNW"
+msgstr "WNW"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "compass.wsw"
+msgid "WSW"
+msgstr "WSW"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -1234,6 +1468,36 @@ msgctxt "gpu.unknown"
 msgid "graphics card unknown: Medium"
 msgstr "Grafikkarte unbekannt: Mittel"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "hud.crafts"
+msgid "Crafts {percent}%"
+msgstr "Handwerk {percent} %"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "hud.fields-fallow"
+msgid "Fields fallow"
+msgstr "Felder liegen brach"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "hud.flood"
+msgid "Flood {metres} m"
+msgstr "Hochwasser {metres} m"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "hud.frozen"
+msgid "Frozen"
+msgstr "Zugefroren"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "hud.low-water"
+msgid "Low water {metres} m"
+msgstr "Niedrigwasser {metres} m"
+
 #: packaging/installer-texts.tsv
 #, machine
 msgctxt "installer.about-desktop"
@@ -2164,6 +2428,156 @@ msgctxt "latitude.the-maps"
 msgid "The map's"
 msgstr "Wie die Karte"
 
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.building-the-gpu-buffers"
+msgid "Building the GPU buffers"
+msgstr "GPU-Puffer werden angelegt"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.building-the-terrain"
+msgid "Building the terrain"
+msgstr "Gelände wird aufgebaut"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.compiling-the-model-shaders"
+msgid "Compiling the model shaders"
+msgstr "Modell-Shader werden übersetzt"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.catching-up"
+msgid "catching up with the game: {percent}"
+msgstr "Rückstand wird aufgeholt: {percent}"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.extending-the-map"
+msgid "extending the map"
+msgstr "Karte wird erweitert"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.far-land-pictures"
+msgid "far land pictures"
+msgstr "Bilder des fernen Landes"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.first-frames"
+msgid "first frames"
+msgstr "erste Bilder"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.grass"
+msgid "grass"
+msgstr "Gras"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.post-processing"
+msgid "post-processing"
+msgstr "Nachbearbeitung"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.ray-tracing-and-the-first-frame"
+msgid "ray tracing and the first frame"
+msgstr "Raytracing und das erste Bild"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.shader"
+msgid "shader {name}"
+msgstr "Shader {name}"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.shadow-maps"
+msgid "shadow maps"
+msgstr "Schattenkarten"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.the-levels-objects"
+msgid "the level's objects"
+msgstr "Objekte des Levels"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.the-map"
+msgid "the map"
+msgstr "Karte"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.tile-donors-and-vertices"
+msgid "tile donors and vertices"
+msgstr "Kacheln und Eckpunkte"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.tile-textures"
+msgid "tile textures"
+msgstr "Bodentexturen"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.waiting-for-the-host"
+msgid "waiting for the host"
+msgstr "Warten auf den Host"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.detail.water-maps"
+msgid "water maps"
+msgstr "Wasserkarten"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.loading-the-models"
+msgid "Loading the models"
+msgstr "Modelle werden geladen"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.preparing-the-textures"
+msgid "Preparing the textures"
+msgstr "Texturen werden vorbereitet"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.reading-the-game-set"
+msgid "Reading the game set"
+msgstr "Spieldaten werden gelesen"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.reading-the-map-and-the-level"
+msgid "Reading the map and the level"
+msgstr "Karte und Level werden gelesen"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.starting-the-game"
+msgid "Starting the game"
+msgstr "Spiel wird gestartet"
+
+#: wkbai/util/LoadingProgress.cpp
+#, machine
+msgctxt "loading.transitions"
+msgid "Making the ground transitions (once)"
+msgstr "Bodenübergänge werden erstellt (einmalig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "loading.waiting-for-others"
+msgid "Waiting for the other players"
+msgstr "Warten auf die anderen Spieler"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "lobby.builds-any-of-this-network-version"
@@ -2230,11 +2644,59 @@ msgctxt "menu.mods"
 msgid "Mods"
 msgstr "Mods"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "minimap.civilian"
+msgid "Civilian units on the minimap"
+msgstr "Zivile Einheiten auf der Minikarte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "minimap.military"
+msgid "Military units on the minimap"
+msgstr "Militäreinheiten auf der Minikarte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "minimap.peasants"
+msgid "Display Peasant Activity Interface"
+msgstr "Übersicht der Bauern anzeigen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "minimap.resources"
+msgid "Resources on the minimap"
+msgstr "Rohstoffe auf der Minikarte"
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.apply"
+msgid "Apply"
+msgstr "Anwenden"
+
 #: wkbai/interface/FrontEnd.cpp
 #, machine
 msgctxt "mods.archive"
 msgid "archive in the game folder"
 msgstr "Archiv im Spielordner"
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.base-game"
+msgid "data.bcp (base game, always loaded first)"
+msgstr "data.bcp (Grundspiel, wird immer zuerst geladen)"
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.changes-apply"
+msgid "Changes apply when you click Apply."
+msgstr "Die Änderungen gelten, sobald du auf Anwenden klickst."
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.custom-order"
+msgid "Custom load order: mods further down the list override the mods above them."
+msgstr "Eigene Ladereihenfolge: Mods weiter unten in der Liste haben Vorrang vor denen darüber."
 
 #: wkbai/interface/FrontEnd.cpp
 #, machine
@@ -2265,6 +2727,30 @@ msgstr "benötigt „{name}“, das nicht installiert ist"
 msgctxt "mods.newer-format"
 msgid "made for a newer wkbai (mod format {format}, this one has {own})"
 msgstr "für ein neueres wkbai gemacht (Mod-Format {format}, dieses hat {own})"
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.none"
+msgid "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\"."
+msgstr "Keine Mods gefunden. Lege .bcp-Archive in den Spielordner oder Mod-Ordner in \"mods\"."
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.original-order"
+msgid "Original order: like Warrior Kings, each file is taken from whichever archive or folder has the newest version of it. Move a mod to set your own load order instead."
+msgstr "Originalreihenfolge: Wie bei Warrior Kings kommt jede Datei aus dem Archiv oder Ordner mit ihrer neuesten Fassung. Verschiebe eine Mod, um eine eigene Ladereihenfolge festzulegen."
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.title"
+msgid "Mods"
+msgstr "Mods"
+
+#: wkbai/interface/ModMenu.cpp
+#, machine
+msgctxt "mods.use-original-order"
+msgid "Use original order"
+msgstr "Originalreihenfolge verwenden"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -2391,6 +2877,12 @@ msgstr "Der Wind weht über das Land, für alle Spieler gleich. Mit ihm bewegen 
 msgctxt "note.wildfires-with-the-seasons-heatwaves-and"
 msgid "Wildfires (with the seasons: heatwaves and droughts) break out more often in the wind and spread faster and further, mostly downwind; they burn hotter and out sooner, set buildings alight more often, and in a strong wind throw embers well ahead of the fire.\n\nWind chill: a wind makes the cold bite (1.5 degrees in a gentle breeze, 5 in a gale): units in the open freeze sooner, most in a blizzard. In the heat it cools them a little.\n\nWithout the seasons only boats feel the wind; the rest is the look.\n\nThe trees bending in it: Options, Terrain, \"Trees in the wind\"."
 msgstr "Waldbrände (mit den Jahreszeiten: Hitzewellen und Dürren) brechen bei Wind öfter aus und breiten sich schneller und weiter aus, meist mit dem Wind; sie brennen heißer und kürzer, setzen öfter Gebäude in Brand und werfen bei starkem Wind Funken weit voraus.\n\nWindkälte: Wind macht die Kälte schärfer (1,5 Grad bei leichter Brise, 5 bei Sturm). Einheiten im Freien frieren früher, am meisten im Schneesturm. Bei Hitze kühlt er sie ein wenig.\n\nOhne Jahreszeiten spüren nur Boote den Wind; alles andere ist nur Optik.\n\nWie sich Bäume darin biegen: Optionen, Gelände, „Bäume im Wind“."
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "number.point"
+msgid "."
+msgstr ","
 
 #: the options and keys
 #, machine
@@ -3083,36 +3575,42 @@ msgid "Custom"
 msgstr "Eigene"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=High"
 msgid "High"
 msgstr "Hoch"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=Low"
 msgid "Low"
 msgstr "Niedrig"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=Medium"
 msgid "Medium"
 msgstr "Mittel"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=Original"
 msgid "Original"
 msgstr "Original"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=Ultra"
 msgid "Ultra"
 msgstr "Ultra"
 
 #: the options and keys
+#: wkbai/interface/PlayerBenchmark.cpp
 #, machine
 msgctxt "option.graphicsPreset=Very high"
 msgid "Very high"
@@ -4270,6 +4768,18 @@ msgstr[1] "{n} Bauern schlafen hier"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "panel.attack-at-will.off"
+msgid "Attack at will: off - click to turn on"
+msgstr "Nach Belieben angreifen: aus - zum Einschalten klicken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "panel.attack-at-will.on"
+msgid "Attack at will: on - click to turn off"
+msgstr "Nach Belieben angreifen: ein - zum Ausschalten klicken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "panel.best"
 msgid "Best: {name}, {kills}"
 msgstr "Beste Einheit: {name}, {kills}"
@@ -4388,6 +4898,56 @@ msgstr "Heidnisch"
 msgctxt "path.renaissance"
 msgid "Renaissance"
 msgstr "Renaissance"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.a-player"
+msgid "a player"
+msgstr "einem Spieler"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.off"
+msgid "Pausing is off in this game"
+msgstr "In diesem Spiel gibt es keine Pausen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.players-only"
+msgid "Only the players can pause the game"
+msgstr "Nur die Spieler können das Spiel anhalten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.speed-fixed"
+msgid "The game speed can't be changed in a multiplayer game"
+msgstr "In einem Mehrspielerspiel lässt sich die Geschwindigkeit nicht ändern"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.theirs"
+msgid "Paused by {name}: {time} of their pause time left"
+msgstr "Angehalten von {name}: noch {time} Pausenzeit übrig"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.used-up"
+msgid "Your pause time is used up: {n} minute again in {time} of game time"
+msgid_plural "Your pause time is used up: {n} minutes again in {time} of game time"
+msgstr[0] "Deine Pausenzeit ist aufgebraucht: in {time} Spielzeit gibt es wieder {n} Minute"
+msgstr[1] "Deine Pausenzeit ist aufgebraucht: in {time} Spielzeit gibt es wieder {n} Minuten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.yours"
+msgid "Paused: {time} of your pause time left"
+msgstr "Pause: noch {time} deiner Pausenzeit übrig"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "player.numbered"
+msgid "Player {n}"
+msgstr "Spieler {n}"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -4618,24 +5178,52 @@ msgid "snow, blizzards, frost; rivers freeze below 0"
 msgstr "Schnee, Schneestürme, Frost; Flüsse gefrieren unter 0"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "season.autumn"
 msgid "Autumn"
 msgstr "Herbst"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "season.dry"
+msgid "Dry season"
+msgstr "Trockenzeit"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "season.gentle"
+msgid "{season} (gentle)"
+msgstr "{season} (mild)"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "season.harsh"
+msgid "{season} (harsh)"
+msgstr "{season} (streng)"
+
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "season.spring"
 msgid "Spring"
 msgstr "Frühling"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "season.summer"
 msgid "Summer"
 msgstr "Sommer"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "season.wet"
+msgid "Wet season"
+msgstr "Regenzeit"
+
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "season.winter"
 msgid "Winter"
@@ -4719,6 +5307,108 @@ msgctxt "stability.seldom"
 msgid "Seldom"
 msgstr "Selten"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.buildings"
+msgid "Buildings"
+msgstr "Gebäude"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.buildings-lost"
+msgid "Buildings lost"
+msgstr "Verlorene Gebäude"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.food"
+msgid "Food"
+msgstr "Nahrung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.gold"
+msgid "Gold"
+msgstr "Gold"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.graph"
+msgid "Graph"
+msgstr "Kurve"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.lost"
+msgid "You have been defeated: every player shown"
+msgstr "Du wurdest besiegt: alle Spieler werden gezeigt"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.peasants"
+msgid "Peasants"
+msgstr "Bauern"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.player"
+msgid "Player"
+msgstr "Spieler"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.soldiers"
+msgid "Soldiers"
+msgstr "Soldaten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.title"
+msgid "Statistics (F6)"
+msgstr "Statistik (F6)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.units-lost"
+msgid "Units lost"
+msgstr "Verlorene Einheiten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.won"
+msgid "You have won: every player shown"
+msgstr "Du hast gewonnen: alle Spieler werden gezeigt"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stats.wood"
+msgid "Wood"
+msgstr "Material"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stopped.join-again"
+msgid "Join again"
+msgstr "Wieder beitreten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stopped.left"
+msgid "You left the game"
+msgstr "Du hast das Spiel verlassen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stopped.main-menu"
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "stopped.title"
+msgid "The game stopped"
+msgstr "Das Spiel wurde beendet"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "temperature.celsius"
@@ -4736,6 +5426,30 @@ msgstr "Fahrenheit"
 msgctxt "temperature.kelvin"
 msgid "Kelvin"
 msgstr "Kelvin"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "tide.falling"
+msgid "Tide falling, low in {hours} h"
+msgstr "Ebbe, Niedrigwasser in {hours} Std."
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "tide.neaps"
+msgid "(neaps)"
+msgstr "(Nipptide)"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "tide.rising"
+msgid "Tide rising, high in {hours} h"
+msgstr "Flut, Hochwasser in {hours} Std."
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "tide.springs"
+msgid "(springs)"
+msgstr "(Springtide)"
 
 #: wkbai/interface/ClientInterface.cpp
 #: wkbai/interface/TimelineExport.cpp
@@ -4957,7 +5671,14 @@ msgctxt "timeline.unit.top"
 msgid "{player}'s {unit} ({n})"
 msgstr "{player}: {unit} ({n})"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "tooltip.fertility"
+msgid "Fertility {percent}%"
+msgstr "Fruchtbarkeit {percent} %"
+
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.blizzard"
 msgid "Blizzard"
@@ -4970,58 +5691,97 @@ msgid "By the cloud cover"
 msgstr "Nach der Bedeckung"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.clear"
 msgid "Clear"
 msgstr "Klar"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.cloudy"
 msgid "Cloudy"
 msgstr "Bewölkt"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.drought"
 msgid "Drought"
 msgstr "Dürre"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.fog"
 msgid "Fog"
 msgstr "Nebel"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.gale"
+msgid "Gale"
+msgstr "Sturm"
+
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.heatwave"
 msgid "Heatwave"
 msgstr "Hitzewelle"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.heavy-rain"
 msgid "Heavy rain"
 msgstr "Starkregen"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.rain"
 msgid "Rain"
 msgstr "Regen"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.showers"
+msgid "Showers"
+msgstr "Schauer"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.sleet"
+msgid "Sleet"
+msgstr "Schneeregen"
+
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.snow"
 msgid "Snow"
 msgstr "Schnee"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "weather.thunderstorm"
 msgid "Thunderstorm"
 msgstr "Gewitter"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.calm"
+msgid "calm"
+msgstr "Windstille"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.fresh-breeze"
+msgid "fresh breeze"
+msgstr "frische Brise"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5125,6 +5885,54 @@ msgctxt "wind.from.west-south-west"
 msgid "West-south-west"
 msgstr "Westsüdwesten"
 
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.gale"
+msgid "gale"
+msgstr "stürmischer Wind"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.gentle-breeze"
+msgid "gentle breeze"
+msgstr "schwache Brise"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.light-air"
+msgid "light air"
+msgstr "leiser Zug"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.light-breeze"
+msgid "light breeze"
+msgstr "leichte Brise"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.moderate-breeze"
+msgid "moderate breeze"
+msgstr "mäßige Brise"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.near-gale"
+msgid "near gale"
+msgstr "steifer Wind"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "wind.reading"
+msgid "{from} {speed} m/s"
+msgstr "{from} {speed} m/s"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.storm"
+msgid "storm"
+msgstr "schwerer Sturm"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "wind.strength.breeze"
@@ -5160,3 +5968,33 @@ msgstr "Leicht"
 msgctxt "wind.strength.strong"
 msgid "Strong"
 msgstr "Stark"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.strong-breeze"
+msgid "strong breeze"
+msgstr "starker Wind"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "wind.strong-gale"
+msgid "strong gale"
+msgstr "Sturm"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "wind.tip"
+msgid "Wind from {from} at {speed} m/s ({name}), now {now} m/s"
+msgstr "Wind aus {from} mit {speed} m/s ({name}), gerade {now} m/s"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "wind.tip.effects"
+msgid "Boats run faster before it and slower into it. It fans wildfires\nand chills units in the cold."
+msgstr "Mit dem Wind fahren Boote schneller, gegen ihn langsamer. Er facht\nWaldbrände an und lässt Einheiten bei Kälte frieren."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "wind.tip.hide"
+msgid "Options, Interface: \"Wind gauge (direction and strength)\" to hide it"
+msgstr "Ausblenden: Optionen, Oberfläche, \"Windmesser (Richtung und Stärke)\""

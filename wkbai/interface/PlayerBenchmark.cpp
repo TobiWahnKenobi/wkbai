@@ -7,6 +7,8 @@
 #include "../util/FrameStats.h"
 #include "../settings.h"
 #include "../window.h"
+#include "../Localization.h"
+#include "EnvironmentView.h"
 #include "../imgui/imgui.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
@@ -199,6 +201,20 @@ void FrameEnd(bool worldLoaded)
 		finishTier();
 }
 
+// the quality's name as the options show it (the config and the log keep the English one)
+static std::string PresetText(int preset)
+{
+	switch (preset) {
+	case PRESET_ORIGINAL: return Tr("option.graphicsPreset=Original", "Original");
+	case PRESET_LOW: return Tr("option.graphicsPreset=Low", "Low");
+	case PRESET_MEDIUM: return Tr("option.graphicsPreset=Medium", "Medium");
+	case PRESET_HIGH: return Tr("option.graphicsPreset=High", "High");
+	case PRESET_VERYHIGH: return Tr("option.graphicsPreset=Very high", "Very high");
+	case PRESET_ULTRA: return Tr("option.graphicsPreset=Ultra", "Ultra");
+	}
+	return GraphicsPresetName(preset);
+}
+
 void DrawUi(std::string& leaveAction)
 {
 	if (state == IDLE)
@@ -207,51 +223,52 @@ void DrawUi(std::string& leaveAction)
 	const bool result = state == RESULT;
 	ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, result ? display.y * 0.4f : display.y * 0.12f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 	ImGui::SetNextWindowSize(ImVec2(std::min(result ? 620.0f : 460.0f, display.x - 40.0f), 0.0f), ImGuiCond_Always);
-	if (ImGui::Begin("Graphics benchmark###playerBenchmark", nullptr,
+	if (ImGui::Begin((Tr("bench.title", "Graphics benchmark") + "###playerBenchmark").c_str(), nullptr,
 		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
 		if (!result) {
 			if (state == LOADING)
-				ImGui::TextUnformatted("Preparing the scene...");
+				ImGui::TextUnformatted(Tr("bench.preparing", "Preparing the scene...").c_str());
 			else {
 				const int step = (int)results.size() + 1;
-				ImGui::Text("Trying %s (%d of up to %d)", GraphicsPresetName(tier), step, tier == PRESET_ORIGINAL ? step : step + (PRESET_ULTRA - tier));
+				ImGui::TextUnformatted(Tr("bench.trying", "Trying {quality} ({n} of up to {most})", { { "quality", PresetText(tier) }, { "n", std::to_string(step) },
+					{ "most", std::to_string(tier == PRESET_ORIGINAL ? step : step + (PRESET_ULTRA - tier)) } }).c_str());
 				const double total = warmupSeconds(results.empty() && tier == PRESET_LOW) + recordSeconds();
 				const double done = state == WARMUP ? std::min(seconds(phaseStartNS), warmupSeconds(results.empty() && tier == PRESET_LOW))
 					: warmupSeconds(results.empty() && tier == PRESET_LOW) + seconds(phaseStartNS);
-				ImGui::ProgressBar((float)std::clamp(done / total, 0.0, 1.0), ImVec2(-1.0f, 0.0f), state == WARMUP ? "warming up" : "measuring");
+				ImGui::ProgressBar((float)std::clamp(done / total, 0.0, 1.0), ImVec2(-1.0f, 0.0f), (state == WARMUP ? Tr("bench.warming-up", "warming up") : Tr("bench.measuring", "measuring")).c_str());
 			}
-			ImGui::TextWrapped("Target: %.0f frames a second for 95 %% of the frames, at %d x %d. V-sync is off while it runs.",
-				1000.0 / targetMs(), g_windowWidth, g_windowHeight);
-			if (ImGui::Button("Cancel")) {
+			ImGui::TextWrapped("%s", Tr("bench.target", "Target: {fps} frames a second for 95 % of the frames, at {width} x {height}. V-sync is off while it runs.",
+				{ { "fps", LocalNumber(1000.0 / targetMs(), 0) }, { "width", std::to_string(g_windowWidth) }, { "height", std::to_string(g_windowHeight) } }).c_str());
+			if (ImGui::Button((Tr("bench.cancel", "Cancel") + "###Cancel").c_str())) {
 				finish(false, leaveAction);
 			}
 		}
 		else {
 			if (ImGui::BeginTable("tiers", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
-				ImGui::TableSetupColumn("Quality");
-				ImGui::TableSetupColumn("Frame time (95 %)");
-				ImGui::TableSetupColumn("Graphics card (95 %)");
-				ImGui::TableSetupColumn("Holds the target");
+				ImGui::TableSetupColumn(Tr("bench.quality", "Quality").c_str());
+				ImGui::TableSetupColumn(Tr("bench.frame-time", "Frame time (95 %)").c_str());
+				ImGui::TableSetupColumn(Tr("bench.graphics-card", "Graphics card (95 %)").c_str());
+				ImGui::TableSetupColumn(Tr("bench.holds", "Holds the target").c_str());
 				ImGui::TableHeadersRow();
 				for (const TierResult& r : results) {
 					ImGui::TableNextRow();
-					ImGui::TableNextColumn(); ImGui::TextUnformatted(GraphicsPresetName(r.tier));
-					ImGui::TableNextColumn(); ImGui::Text("%.1f ms (%.0f fps)", r.frameP95Ms, r.frameP95Ms > 0 ? 1000.0 / r.frameP95Ms : 0.0);
+					ImGui::TableNextColumn(); ImGui::TextUnformatted(PresetText(r.tier).c_str());
+					ImGui::TableNextColumn(); ImGui::TextUnformatted(Tr("bench.ms-fps", "{ms} ms ({fps} fps)", { { "ms", LocalNumber(r.frameP95Ms, 1) }, { "fps", LocalNumber(r.frameP95Ms > 0 ? 1000.0 / r.frameP95Ms : 0.0, 0) } }).c_str());
 					ImGui::TableNextColumn();
-					if (r.gpuP95Ms >= 0) ImGui::Text("%.1f ms", r.gpuP95Ms); else ImGui::TextUnformatted("-");
-					ImGui::TableNextColumn(); ImGui::TextUnformatted(r.passed ? "yes" : "no");
+					if (r.gpuP95Ms >= 0) ImGui::TextUnformatted((LocalNumber(r.gpuP95Ms, 1) + " ms").c_str()); else ImGui::TextUnformatted("-");
+					ImGui::TableNextColumn(); ImGui::TextUnformatted((r.passed ? Tr("bench.yes", "yes") : Tr("bench.no", "no")).c_str());
 				}
 				ImGui::EndTable();
 			}
 			ImGui::Spacing();
-			ImGui::TextWrapped("Suggested: %s. Accept sets the graphics quality to %s and saves it; Cancel keeps your settings exactly as they were.",
-				GraphicsPresetName(suggestion), GraphicsPresetName(suggestion));
-			ImGui::TextWrapped("Building shadow detail and texture filtering take effect from the next map, so they were measured as you have them now.");
+			ImGui::TextWrapped("%s", Tr("bench.suggested", "Suggested: {quality}. Accept sets the graphics quality to {quality} and saves it; Cancel keeps your settings exactly as they were.",
+				{ { "quality", PresetText(suggestion) } }).c_str());
+			ImGui::TextWrapped("%s", Tr("bench.next-map", "Building shadow detail and texture filtering take effect from the next map, so they were measured as you have them now.").c_str());
 			if (suggestion == PRESET_ULTRA && !g_gpuInfo.rayTracing)
-				ImGui::TextWrapped("Your graphics card has no ray tracing: Ultra keeps Very high's shadows and reflections.");
-			bool accept = ImGui::Button("Accept"), cancel = false;
+				ImGui::TextWrapped("%s", Tr("bench.no-ray-tracing", "Your graphics card has no ray tracing: Ultra keeps Very high's shadows and reflections.").c_str());
+			bool accept = ImGui::Button((Tr("bench.accept", "Accept") + "###Accept").c_str()), cancel = false;
 			ImGui::SameLine();
-			cancel = ImGui::Button("Cancel");
+			cancel = ImGui::Button((Tr("bench.cancel", "Cancel") + "###Cancel").c_str());
 			if (testing()) {
 				accept = testConfig().value("choose", std::string("accept")) == "accept";
 				cancel = !accept;

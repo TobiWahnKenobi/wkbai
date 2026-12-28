@@ -20,6 +20,7 @@
 #include "../SoundPlayer.h"
 #include "../Wind.h"
 #include "../Tide.h"
+#include "../Localization.h"
 #include "../server.h"
 #include "../imgui/imgui.h"
 #include <SDL3/SDL_timer.h>
@@ -586,17 +587,104 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	}
 }
 
+// The environment's names in the player's language (the simulation, the packets and the log keep
+// the English ones: Environment.cpp, Climate.cpp, Wind.cpp)
+std::string LocalNumber(double value, int digits, bool sign)
+{
+	char buf[48];
+	snprintf(buf, sizeof(buf), sign ? "%+.*f" : "%.*f", digits, value);
+	std::string out = buf;
+	if (const size_t point = out.find('.'); point != std::string::npos)
+		out.replace(point, 1, Tr("number.point", "."));
+	return out;
+}
+
+std::string WeatherText(int weather)
+{
+	switch (weather) {
+	case 0: return Tr("weather.clear", "Clear");
+	case 1: return Tr("weather.cloudy", "Cloudy");
+	case 2: return Tr("weather.rain", "Rain");
+	case 3: return Tr("weather.heavy-rain", "Heavy rain");
+	case 4: return Tr("weather.thunderstorm", "Thunderstorm");
+	case 5: return Tr("weather.fog", "Fog");
+	case 6: return Tr("weather.snow", "Snow");
+	case 7: return Tr("weather.blizzard", "Blizzard");
+	case 8: return Tr("weather.heatwave", "Heatwave");
+	case 9: return Tr("weather.drought", "Drought");
+	case 10: return Tr("weather.showers", "Showers");
+	case 11: return Tr("weather.sleet", "Sleet");
+	case 12: return Tr("weather.gale", "Gale");
+	}
+	return WeatherName(weather);
+}
+
+std::string SeasonText(int climate, int season)
+{
+	if (ClimateTwoSeasons(climate)) {
+		if (season == 1) return Tr("season.dry", "Dry season");
+		if (season == 2) return Tr("season.wet", "Wet season");
+	}
+	switch (((season % 4) + 4) % 4) {
+	case 0: return Tr("season.spring", "Spring");
+	case 1: return Tr("season.summer", "Summer");
+	case 2: return Tr("season.autumn", "Autumn");
+	default: return Tr("season.winter", "Winter");
+	}
+}
+
+std::string WindSpeedText(float speed)
+{
+	const std::string name = WindSpeedName(speed);
+	if (name == "calm") return Tr("wind.calm", "calm");
+	if (name == "light air") return Tr("wind.light-air", "light air");
+	if (name == "light breeze") return Tr("wind.light-breeze", "light breeze");
+	if (name == "gentle breeze") return Tr("wind.gentle-breeze", "gentle breeze");
+	if (name == "moderate breeze") return Tr("wind.moderate-breeze", "moderate breeze");
+	if (name == "fresh breeze") return Tr("wind.fresh-breeze", "fresh breeze");
+	if (name == "strong breeze") return Tr("wind.strong-breeze", "strong breeze");
+	if (name == "near gale") return Tr("wind.near-gale", "near gale");
+	if (name == "gale") return Tr("wind.gale", "gale");
+	if (name == "strong gale") return Tr("wind.strong-gale", "strong gale");
+	if (name == "storm") return Tr("wind.storm", "storm");
+	return name;
+}
+
+std::string CompassText(const std::string& point)
+{
+	if (point == "N") return Tr("compass.n", "N");
+	if (point == "NNE") return Tr("compass.nne", "NNE");
+	if (point == "NE") return Tr("compass.ne", "NE");
+	if (point == "ENE") return Tr("compass.ene", "ENE");
+	if (point == "E") return Tr("compass.e", "E");
+	if (point == "ESE") return Tr("compass.ese", "ESE");
+	if (point == "SE") return Tr("compass.se", "SE");
+	if (point == "SSE") return Tr("compass.sse", "SSE");
+	if (point == "S") return Tr("compass.s", "S");
+	if (point == "SSW") return Tr("compass.ssw", "SSW");
+	if (point == "SW") return Tr("compass.sw", "SW");
+	if (point == "WSW") return Tr("compass.wsw", "WSW");
+	if (point == "W") return Tr("compass.w", "W");
+	if (point == "WNW") return Tr("compass.wnw", "WNW");
+	if (point == "NW") return Tr("compass.nw", "NW");
+	if (point == "NNW") return Tr("compass.nnw", "NNW");
+	return point;
+}
+
 // the tide's part of the HUD's line (Tide.h): which way it goes, the next turn, springs or neaps
 static std::string TideHudText()
 {
 	if (!g_tide.on)
 		return std::string();
-	char buf[64];
 	const bool rising = g_tide.rate[0] > 0.0f;
-	const float hours = rising ? g_tide.nextHigh : g_tide.nextLow;
-	const char* kind = g_tide.spring > 0.85f ? " (springs)" : g_tide.spring < 0.5f ? " (neaps)" : "";
-	snprintf(buf, sizeof(buf), "Tide %s, %s in %.1f h%s", rising ? "rising" : "falling", rising ? "high" : "low", hours, kind);
-	return buf;
+	const std::string hours = LocalNumber(rising ? g_tide.nextHigh : g_tide.nextLow, 1);
+	std::string out = rising ? Tr("tide.rising", "Tide rising, high in {hours} h", { { "hours", hours } })
+		: Tr("tide.falling", "Tide falling, low in {hours} h", { { "hours", hours } });
+	if (g_tide.spring > 0.85f)
+		out += " " + Tr("tide.springs", "(springs)");
+	else if (g_tide.spring < 0.5f)
+		out += " " + Tr("tide.neaps", "(neaps)");
+	return out;
 }
 
 std::string EnvironmentHudText(Client* client)
@@ -621,26 +709,23 @@ std::string EnvironmentHudText(Client* client)
 	}
 	if (es.seasons) {
 		// the season, with its severity only when it isn't the normal one
-		std::string season = ClimateSeasonName(es.climateClass, st.season);
+		const std::string season = SeasonText(es.climateClass, st.season);
 		if (st.severity <= 0)
-			season += " (gentle)";
+			add(Tr("season.gentle", "{season} (gentle)", { { "season", season } }));
 		else if (st.severity >= 2)
-			season += " (harsh)";
-		add(season);
-		add(WeatherName(st.weather));
+			add(Tr("season.harsh", "{season} (harsh)", { { "season", season } }));
+		else
+			add(season);
+		add(WeatherText(st.weather));
 		add(FormatTemperature(st.temperatureC, es.tempScale));
-		if (st.waterRise > 0.3f) {
-			snprintf(buf, sizeof(buf), "Flood +%.1f m", st.waterRise);
-			add(buf);
-		}
-		else if (st.waterRise < -0.3f) {
-			snprintf(buf, sizeof(buf), "Low water %.1f m", st.waterRise);
-			add(buf);
-		}
+		if (st.waterRise > 0.3f)
+			add(Tr("hud.flood", "Flood {metres} m", { { "metres", LocalNumber(st.waterRise, 1, true) } }));
+		else if (st.waterRise < -0.3f)
+			add(Tr("hud.low-water", "Low water {metres} m", { { "metres", LocalNumber(st.waterRise, 1) } }));
 		if (st.ice > 0.6f)
-			add("Frozen");
+			add(Tr("hud.frozen", "Frozen"));
 		if (st.season == 3)
-			add("Fields fallow");
+			add(Tr("hud.fields-fallow", "Fields fallow"));
 		// the farmers wintering indoors (PeasantLodging): their crafts' bonus on wood and gold
 		if (client->gameSet && client->clientPlayer.get()) {
 			static uint64_t of = 0; // (the serial: another game set can be made at the same address)
@@ -650,10 +735,8 @@ std::string EnvironmentHudText(Client* client)
 				bonusItem = client->gameSet->items.names.getIndex("Winter Crafts Bonus");
 			}
 			const float bonus = bonusItem >= 0 ? client->clientPlayer.get()->getItem(bonusItem) : 0.0f;
-			if (bonus > 0.0f) {
-				snprintf(buf, sizeof(buf), "Crafts +%.1f%%", bonus * 100.0f);
-				add(buf);
-			}
+			if (bonus > 0.0f)
+				add(Tr("hud.crafts", "Crafts {percent}%", { { "percent", LocalNumber(bonus * 100.0f, 1, true) } }));
 		}
 	}
 	if (const std::string tide = TideHudText(); !tide.empty())

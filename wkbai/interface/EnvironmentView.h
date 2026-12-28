@@ -20,6 +20,12 @@ void UpdateEnvironmentView(Client* client, Scene* scene);
 // the HUD's readout (the HUD script draws it under the resources): time, season, weather,
 // temperature, flood, ice; "" when off
 std::string EnvironmentHudText(Client* client);
+// names and numbers in the player's language, for the windows only (never the simulation)
+std::string LocalNumber(double value, int digits, bool sign = false); // its decimal point or comma
+std::string WeatherText(int weather);
+std::string SeasonText(int climate, int season);
+std::string WindSpeedText(float speed);
+std::string CompassText(const std::string& point); // WindCompass's: "NNE"
 // on the ground, before the particles: the flood water spreading over the land beside the
 // rivers and lakes (as the server floods it), and the footprints in snow and mud (High and Ultra)
 void DrawGroundWeather(IRenderer* gfx, Client* client, const Camera& camera);

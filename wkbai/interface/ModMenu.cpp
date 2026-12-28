@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "ModMenu.h"
+#include "../Localization.h"
 #include <algorithm>
 #include "../imgui/imgui.h"
 
@@ -23,15 +24,14 @@ bool ModMenu::draw()
 	// Next to the "Select sav" window rather than on top of it
 	ImGui::SetNextWindowPos(ImVec2(480, 60), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(620, 420), ImGuiCond_FirstUseEver);
-	if (ImGui::Begin("Mods", &visible)) {
+	if (ImGui::Begin((Tr("mods.title", "Mods") + "###Mods").c_str(), &visible)) {
 		if (customOrder)
-			ImGui::TextWrapped("Custom load order: mods further down the list override the mods above them.");
+			ImGui::TextWrapped("%s", Tr("mods.custom-order", "Custom load order: mods further down the list override the mods above them.").c_str());
 		else
-			ImGui::TextWrapped("Original order: like Warrior Kings, each file is taken from whichever archive or folder "
-				"has the newest version of it. Move a mod to set your own load order instead.");
+			ImGui::TextWrapped("%s", Tr("mods.original-order", "Original order: like Warrior Kings, each file is taken from whichever archive or folder has the newest version of it. Move a mod to set your own load order instead.").c_str());
 		ImGui::Separator();
 
-		ImGui::TextDisabled("data.bcp (base game, always loaded first)");
+		ImGui::TextDisabled("%s", Tr("mods.base-game", "data.bcp (base game, always loaded first)").c_str());
 		for (size_t i = 0; i < mods.size(); ++i) {
 			ImGui::PushID((int)i);
 			if (ImGui::Checkbox("##enabled", &mods[i].enabled))
@@ -63,11 +63,11 @@ bool ModMenu::draw()
 			ImGui::PopID();
 		}
 		if (mods.empty())
-			ImGui::TextDisabled("No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\".");
+			ImGui::TextDisabled("%s", Tr("mods.none", "No mods found. Put .bcp archives into the game folder, or mod folders into \"mods\".").c_str());
 
 		ImGui::Separator();
 		ImGui::BeginDisabled(!dirty);
-		if (ImGui::Button("Apply")) {
+		if (ImGui::Button((Tr("mods.apply", "Apply") + "###Apply").c_str())) {
 			ApplyModConfiguration(mods, customOrder);
 			open();
 			applied = true;
@@ -75,7 +75,7 @@ bool ModMenu::draw()
 		ImGui::EndDisabled();
 		ImGui::SameLine();
 		ImGui::BeginDisabled(!customOrder);
-		if (ImGui::Button("Use original order")) {
+		if (ImGui::Button((Tr("mods.use-original-order", "Use original order") + "###Use original order").c_str())) {
 			customOrder = false;
 			dirty = true;
 			std::stable_sort(mods.begin(), mods.end(), [](const ModInfo& a, const ModInfo& b) { return a.newestTime < b.newestTime; });
@@ -83,7 +83,7 @@ bool ModMenu::draw()
 		ImGui::EndDisabled();
 		if (dirty) {
 			ImGui::SameLine();
-			ImGui::TextDisabled("Changes apply when you click Apply.");
+			ImGui::TextDisabled("%s", Tr("mods.changes-apply", "Changes apply when you click Apply.").c_str());
 		}
 	}
 	ImGui::End();

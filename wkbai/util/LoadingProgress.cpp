@@ -3,6 +3,7 @@
 #include "LoadingProgress.h"
 #include "../settings.h"
 #include "../file.h"
+#include "../Localization.h"
 #include <SDL3/SDL_timer.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -393,6 +394,44 @@ void LoadingAbort()
 	g_oneOff = false;
 }
 
+// The label in the player's language; the checkpoints, the times' file and the log keep the English
+static std::string StepText(int step)
+{
+	switch (step) {
+	case 0: return Tr("loading.reading-the-game-set", "Reading the game set");
+	case 1: return Tr("loading.reading-the-map-and-the-level", "Reading the map and the level");
+	case 2: return Tr("loading.building-the-terrain", "Building the terrain");
+	case 3: return Tr("loading.compiling-the-model-shaders", "Compiling the model shaders");
+	case 4: return Tr("loading.loading-the-models", "Loading the models");
+	case 5: return Tr("loading.preparing-the-textures", "Preparing the textures");
+	case 6: return Tr("loading.building-the-gpu-buffers", "Building the GPU buffers");
+	case 7: return Tr("loading.starting-the-game", "Starting the game");
+	}
+	return STEP_LABELS[step];
+}
+
+static std::string DetailText(const std::string& detail)
+{
+	if (detail == "the map") return Tr("loading.detail.the-map", "the map");
+	if (detail == "extending the map") return Tr("loading.detail.extending-the-map", "extending the map");
+	if (detail == "tile donors and vertices") return Tr("loading.detail.tile-donors-and-vertices", "tile donors and vertices");
+	if (detail == "far land pictures") return Tr("loading.detail.far-land-pictures", "far land pictures");
+	if (detail == "water maps") return Tr("loading.detail.water-maps", "water maps");
+	if (detail == "shadow maps") return Tr("loading.detail.shadow-maps", "shadow maps");
+	if (detail == "grass") return Tr("loading.detail.grass", "grass");
+	if (detail == "tile textures") return Tr("loading.detail.tile-textures", "tile textures");
+	if (detail == "first frames") return Tr("loading.detail.first-frames", "first frames");
+	if (detail == "post-processing") return Tr("loading.detail.post-processing", "post-processing");
+	if (detail == "ray tracing and the first frame") return Tr("loading.detail.ray-tracing-and-the-first-frame", "ray tracing and the first frame");
+	if (detail == "waiting for the host") return Tr("loading.detail.waiting-for-the-host", "waiting for the host");
+	if (detail == "the level's objects") return Tr("loading.detail.the-levels-objects", "the level's objects");
+	if (detail.compare(0, 7, "shader ") == 0)
+		return Tr("loading.detail.shader", "shader {name}", { { "name", detail.substr(7) } });
+	if (const std::string start = "catching up with the game: "; detail.compare(0, start.size(), start) == 0)
+		return Tr("loading.detail.catching-up", "catching up with the game: {percent}", { { "percent", detail.substr(start.size()) } });
+	return detail;
+}
+
 LoadingView LoadingGet()
 {
 	std::lock_guard<std::mutex> lock(g_mutex);
@@ -404,14 +443,14 @@ LoadingView LoadingGet()
 	if (g_oneOff) {
 		// (its own count on the bar; the load's place (g_shown) left as it was)
 		v.progress = g_oneOffTotal ? (float)std::min(g_oneOffDone, g_oneOffTotal) / g_oneOffTotal : 0.0f;
-		v.label = g_oneOffLabel + (g_oneOffTotal ? "  " + std::to_string(std::min(g_oneOffDone, g_oneOffTotal)) + " / " + std::to_string(g_oneOffTotal) : std::string());
+		v.label = (g_oneOffLabel == "Making the ground transitions (once)" ? Tr("loading.transitions", "Making the ground transitions (once)") : g_oneOffLabel) + (g_oneOffTotal ? "  " + std::to_string(std::min(g_oneOffDone, g_oneOffTotal)) + " / " + std::to_string(g_oneOffTotal) : std::string());
 		return v;
 	}
 	v.progress = computeProgress();
 	if (g_step >= 0) {
-		v.label = STEP_LABELS[g_step];
+		v.label = StepText(g_step);
 		if (!g_detail.empty())
-			v.label += ": " + g_detail;
+			v.label += ": " + DetailText(g_detail);
 		if (g_total > 0)
 			v.label += "  " + std::to_string(std::min(g_done, g_total)) + " / " + std::to_string(g_total);
 	}
