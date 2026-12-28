@@ -1139,6 +1139,7 @@ namespace {
 		f("weatherCurrentRetreats", a.weatherCurrentRetreats); f("weatherSheltered", a.weatherSheltered);
 		f("weatherIceRetreats", a.weatherIceRetreats); f("weatherFloodRetreats", a.weatherFloodRetreats);
 		f("weatherFireRetreats", a.weatherFireRetreats); f("weatherExtinguish", a.weatherExtinguish); f("weatherUngarrisons", a.weatherUngarrisons);
+		f("weatherTideRetreats", a.weatherTideRetreats); f("wavesHeldTide", a.wavesHeldTide);
 		f("wavesHeldCold", a.wavesHeldCold); f("wavesHeldIce", a.wavesHeldIce); f("wavesHeldNight", a.wavesHeldNight); f("nightWaves", a.nightWaves);
 		f("threatsMet", a.threatsMet); f("defendersSent", a.defendersSent); f("peasantsFled", a.peasantsFled);
 		f("wavesHeld", a.wavesHeld); f("wavesRecalled", a.wavesRecalled); f("wavesRetargeted", a.wavesRetargeted);

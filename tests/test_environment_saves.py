@@ -15,6 +15,7 @@ the ways round them) must be there from a loaded game's first step.
     test_ministries   two Lua Generals with the AI's ministries, tactics by the weather, ships, tribes
     test_ships        three Lua Generals on 3 Isles with ships and ministries, 20 saves on the way
     test_classic      two Lua Generals, seasons without a climate, king piece, shared sight
+    test_gap          a save between the environment's update and the AI's look at the weather (WKB_TEST=SaveGap)
     test_noticed      the subarctic game with those states spoiled in the 20 saves: it must fail
 
 The tests don't depend on each other: they can run at the same time.
@@ -78,6 +79,22 @@ class EnvironmentSavesTest(unittest.TestCase):
     def test_noticed(self):
         self.play('humans', 'Subarctic', more={'oftenWithout': ['onterrain ', 'F '], 'replay': False, 'chain': False},
                   fails=True, climate=SUBARCTIC, latitude=62, startSeason=2)
+
+    def test_gap(self):
+        root = Path(tempfile.mkdtemp(prefix='wkbai_envsave_'))
+        os.environ['WKB_TEST'] = 'SaveGap'
+        try:
+            one = tm.Instance(root, 'Gap', {'test': True})
+        finally:
+            del os.environ['WKB_TEST']
+        try:
+            one.proc.wait(timeout=600)
+        finally:
+            text = one.text()
+            one.stop()
+        said = '\n'.join(line[:300] for line in text.splitlines() if line.startswith('SAVEGAP'))
+        self.assertIn('SAVEGAP all ok', said, f'{root}\n{said}')
+        shutil.rmtree(root, ignore_errors=True)
 
     def test_from_map(self):
         self.play('lua', r'\w', climate=FROM_MAP, latitude=55, startSeason=3)
