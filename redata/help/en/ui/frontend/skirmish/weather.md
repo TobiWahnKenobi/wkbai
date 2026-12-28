@@ -24,13 +24,14 @@ The hour the game starts at, 0 to 23; at first 8 in the morning. The clock waits
 
 ## Moon
 
-The moon's phase, which sets how bright the nights are and how much the moonlight casts shadows. **Natural** (at first) starts with the moon as it was in the year 1000 on the first day of the starting season and lets it wax and wane day by day; the other eight choices (New moon to Waning crescent) keep one phase all game. A click takes the next.
+The moon's phase, which sets how bright the nights are, how far units see in them ([night sight](../../../mechanics/day-night.md#night-sight)) and how much the moonlight casts shadows. **Natural** (at first) starts with the moon as it was in the year 1000 on the first day of the starting season and lets it wax and wane day by day; the other eight choices (New moon to Waning crescent) keep one phase all game. A click takes the next.
 
 ## Seasons and weather
 
 On: the year turns through spring, summer, autumn and winter, with their temperatures and weather: rain, storms, fog, snow, heatwaves and droughts. The weather has effects on the game:
 
 - Units in the open suffer in the cold (marching through snow is worse) and can die of thirst in great heat. They are safe in their own or their allies' villages and manors.
+- Fog, rain and snow shorten everyone's sight, by day and by night.
 - Wet and snowy ground slows units down.
 - Lightning strikes units and sets buildings on fire. Rain puts burning buildings out, and snow on a roof slows a fire.
 - Rivers rise in spring and freeze below zero in winter; floods damage buildings and drown units in deep water.
