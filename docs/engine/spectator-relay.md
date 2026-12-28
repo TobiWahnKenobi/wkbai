@@ -116,7 +116,7 @@ treats each of them as a direct spectator (no player, no fog, everyone's statist
    (`wkbai-relay-1`).
 2. The relay answers `'c'` with a 32-byte random nonce.
 3. The host registers (`'g'`): the proof of the relay key, then JSON with the network version
-   (`wkbai-net-4`), the game id it wants, the listing (name, host, map, version), the spectator
+   (`MatchmakingGameVersion`, now `wkbai-net-6`), the game id it wants, the listing (name, host, map, version), the spectator
    password's salt and verifier (hex; none: no password), the spectator limit and the delay.
 4. The relay answers welcome (`'w'`, the game id) or refused (`'r'`, the reason: wrong key, relay
    full, game id in use). An address with 5 failed tries in a minute is refused for the next

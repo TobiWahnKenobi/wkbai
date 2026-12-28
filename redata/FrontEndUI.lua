@@ -1437,7 +1437,7 @@ local SETTINGS = {
 	mode = 0, startFood = 500, startWood = 500, startGold = 200, populationLimit = 200,
 	randomiseResources = 2, kingPiece = 0, clearFogOfWar = 0, allowDiplomacy = 0, teamReconnaissance = 0,
 	barbarianTribes = 0, teamPlacement = 0, resourcePoints = 2500, victoryPointLimit = 10000, valhallaModeFood = 20000,
-	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, recordGame = 0,
+	unitLives = 0, capturableFlags = 4, aggressiveAI = 1, aiFreePeasants = 1, recordGame = 0,
 	aiTakeOver = 1, allowSpectators = 0, maxSpectators = 4, modPolicy = 0, buildPolicy = 1, allowAgents = 1,
 	-- spectators as the host's guests (0) or through the spectator relay (1, Options > Online),
 	-- which shows them the game so many seconds late
@@ -1631,6 +1631,12 @@ local function settingsTab()
 	-- wkbre2's own: the AI with fewer peasants that attacks whenever it can afford an army
 	if roundButton(X(1393), Y(894), L(52), s.aggressiveAI ~= 0, true, FE_Help.idsFor(nil, "aggressiveAI"), tr("fe.aggressive-ai", "Aggressive AI")) then s.aggressiveAI = (s.aggressiveAI ~= 0) and 0 or 1 end
 	drawText(FONT_LIST, X(1457), Y(912), tr("fe.aggressive-ai", "Aggressive AI"), WHITE, S)
+	-- wkbai's own: a peasant's food for every AI every 30 s of the first 20 minutes (with Aggressive AI)
+	if s.mode == 0 then
+		local label, enabled = tr("fe.free-peasants", "Free peasants for the AI"), s.aggressiveAI ~= 0
+		if roundButton(X(958), Y(818), L(52), s.aiFreePeasants ~= 0, enabled, FE_Help.idsFor(nil, "aiFreePeasants"), label) then s.aiFreePeasants = (s.aiFreePeasants ~= 0) and 0 or 1 end
+		drawText(FONT_LIST, X(1022), Y(836), label, enabled and WHITE or GREY, S)
+	end
 	-- wkbre2's own: the game recorded, to watch again (Load Game, Replays) without fog of war
 	if roundButton(X(1393), Y(970), L(52), s.recordGame ~= 0, true, FE_Help.idsFor(nil, "recordGame"), tr("fe.record-game", "Record game")) then s.recordGame = (s.recordGame ~= 0) and 0 or 1 end
 	drawText(FONT_LIST, X(1457), Y(988), tr("fe.record-game", "Record game"), WHITE, S)
@@ -3830,9 +3836,9 @@ FE_Quality = {
 		trk("preset.about.the-original-games-look-its-water-fire-and", "The original game's look: its water, fire and cloud shadows, models lit as in the original, no grass, no effects after the picture."),
 		trk("preset.about.light-the-new-water-at-low-the-new-fire", "Light: the new water at Low, the new fire, clouds' shadows moving with the wind, models lit point by point with the sky's light, FXAA."),
 		trk("preset.about.volumetric-clouds-low-medium-water-short", "Volumetric clouds (Low), Medium water, short grass, ambient occlusion and bloom, TAA, the terrain smoothed a little."),
-		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing."),
-		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, Extend map: Near."),
-		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Ultra water, Ultra clouds with High detail, bounced light (Ultra), ray-traced shadows and reflections, Extend map: Far."),
+		trk("preset.about.high-water-medium-clouds-full-grass-bounced", "High water, Medium clouds, full grass, bounced light (Low), reflections on buildings, finer building shadows, the High fire, AMD FSR 3.1 anti-aliasing, a longer view, Extend map: Near."),
+		trk("preset.about.very-high-water-high-clouds-bounced-light", "Very high water, High clouds, bounced light (High), the ground's relief (parallax), the finest building shadows, a view far over the map's edge, Extend map: Far with its trees."),
+		trk("preset.about.ultra-water-ultra-clouds-with-high-detail", "Nearly everything at its highest: water, clouds and bounced light at Ultra, ray-traced shadows and reflections, and the land to the horizon, with only the weather's haze."),
 	},
 	draw = function(px, py, pw, ph)
 		local current = math.floor(getOption("graphicsPreset") + 0.5)
@@ -3853,6 +3859,26 @@ FE_Quality = {
 				drawText(FONT_TEXT, x, ty, line, YELLOW, S)
 				ty = ty + L(28)
 			end
+			-- (the player's own view and look leave the quality as it is: PresetOwn)
+			local own = getGraphicsInfo()
+			local text = own.ownView and own.ownLook and tr("fe.with-your-own-view-distance-and-fog-and-look", "With your own view distance and fog, HDR look and ground sheen. Choose the quality again to set those too.")
+				or own.ownView and tr("fe.with-your-own-view-distance-and-fog", "With your own view distance and fog. Choose the quality again to set those too.")
+				or own.ownLook and tr("fe.with-your-own-hdr-look-and-ground-sheen", "With your own HDR look and ground sheen. Choose the quality again to set those too.")
+			for _, line in ipairs(text and wrapText(FONT_TEXT, text, pw - L(120)) or {}) do
+				drawText(FONT_TEXT, x, ty, line, WHITE, S)
+				ty = ty + L(28)
+			end
+			-- (saved Ultra settings moved to the new Ultra by an update: told once, while the
+			-- Options stay open)
+			if takePresetNote() then
+				FE_Quality.ultraNote = true
+			end
+			if FE_Quality.ultraNote and current == 5 then
+				for _, line in ipairs(wrapText(FONT_TEXT, tr("fe.ultra-shows-more-now", "New in this version: Ultra shows more than before and needs a faster graphics card. If it runs too slowly, Very high is the lighter choice."), pw - L(120))) do
+					drawText(FONT_TEXT, x, ty, line, WHITE, S)
+					ty = ty + L(28)
+				end
+			end
 		else
 			drawText(FONT_TEXT, x, ty, tr("fe.custom-your-own-choice-of-settings-on-the", "Custom: your own choice of settings on the other graphics pages."), YELLOW, S)
 			ty = ty + L(28)
@@ -3860,7 +3886,7 @@ FE_Quality = {
 		ty = ty + L(14)
 		local info = getGraphicsInfo()
 		local notes = {
-			tr("fe.a-quality-sets-the-settings-of-the-other", "A quality sets the settings of the other graphics pages; change any of them afterwards and it shows Custom. The picture controls, the view distance and fog, V-sync and the upscaling stay as you set them."),
+			tr("fe.a-quality-sets-the-settings-of-the-other", "A quality sets the settings of the other graphics pages, the view distance and fog too; change a quality setting afterwards and it shows Custom. The picture's sliders, V-sync and the upscaling stay as you set them."),
 			tr("fe.building-shadow-detail-and-texture", "Building shadow detail and texture filtering take effect from the next map. Extend map is built when you press OK."),
 		}
 		if info.known then
@@ -3895,7 +3921,7 @@ FE_Quality = {
 
 Screens.options = {
 	background = sunsetBackground,
-	open = function() beginEditOptions(); optionsState.scroll = 0; optionsState.texts = {}; keyState.capture = nil end,
+	open = function() beginEditOptions(); FE_Quality.ultraNote = nil; optionsState.scroll = 0; optionsState.texts = {}; keyState.capture = nil end,
 	draw = function()
 		title(T("FRONT_END_OPTIONS_TITLE"))
 		-- the pages' groups as tabs (a page without one: a tab of its own), the group's pages as a
@@ -3956,6 +3982,17 @@ Screens.options = {
 			local o = options[optionsState.scroll + r]
 			if not o then break end
 			local enabled = isOptionEnabled(o.id)
+			-- (Fog start does nothing where the weather haze makes the fog: in a game with day and
+			-- night or seasons. The main menu doesn't know the next game, so there it only says so)
+			local note
+			if o.id == "fogStart" and enabled and getOption("airFog") ~= 0 then
+				if gameHasAir() then
+					enabled = false
+					note = tr("fe.fog-start-set-by-haze", "In this game the weather haze sets it")
+				elseif getPlace() == "menu" then
+					note = tr("fe.fog-start-not-with-haze", "Has no effect in games with day and night or seasons: there the weather haze sets it")
+				end
+			end
 			local ry = py + L(20) + (r - 1) * rowH
 			-- the help: the whole row, and every control in it, is this setting's
 			FE_Help.context = "option/" .. o.id
@@ -4027,6 +4064,11 @@ Screens.options = {
 					local colour = 0xFF000000 + channel("fogColourB") * 0x10000 + channel("fogColourG") * 0x100 + channel("fogColourR")
 					drawRect(cx + L(300), ry + L(8), L(60), L(36), PANEL_BORDER)
 					drawRect(cx + L(302), ry + L(10), L(56), L(32), colour)
+				end
+			end
+			if note then
+				for k, line in ipairs(wrapText(FONT_LIST, note, px + pw - L(40) - (cx + L(300)))) do
+					drawText(FONT_LIST, cx + L(300), ry + L(4) + (k - 1) * L(18), line, GREY, S)
 				end
 			end
 			if o.needsRestart then

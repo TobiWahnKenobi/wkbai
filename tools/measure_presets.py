@@ -8,6 +8,7 @@ Run it only when the computer is otherwise idle: other programs spoil the number
         [--exe C:/Dev/builds/graphics-presets/wkbai/RelWithDebInfo/wkbai.exe] [--out C:/Dev/builds/presets-measure]
         [--tiers Original,Low,Medium,High,"Very high",Ultra] [--resolutions 1920x1080,2560x1440] [--rt both|on|off]
         [--backend d3d12|vulkan] [--warmup 300] [--frames 900] [--camera x,y,z,pitch,yaw] [--hidden]
+        [--fps-limit 60] [--pictures]
 
 Writes <out>/results.json (every run's report) and <out>/results.md (a table: avg fps, frame p95/p99,
 GPU p50/p95, graphics memory in use at most; the memory only with Direct3D 12). Each run's own
@@ -43,6 +44,9 @@ def main():
     ap.add_argument('--camera', help='x,y,z,pitch,yaw (default: the level\'s start view)')
     ap.add_argument('--hidden', action='store_true', help='the window hidden (hiddenWindow): nothing on the screen, but the '
                     'presenting may differ from a visible window')
+    ap.add_argument('--fps-limit', type=int, default=0, help='frames a second at most (0: none, for frame times; a limit spares the '
+                    'graphics card where only the GPU ms and the memory count)')
+    ap.add_argument('--pictures', action='store_true', help='a screenshot of each run in <out>/runs (game art: never commit it)')
     ap.add_argument('--timeout', type=int, default=900, help='seconds per run')
     a = ap.parse_args()
 
@@ -77,12 +81,15 @@ def main():
                 config = {'gamePath': a.game, 'gameVersion': a.game_version, 'userPath': str(out / 'user'),
                           'renderer': 'diligent', 'diligentBackend': a.backend, 'enhancedGraphics': True, 'vsync': False,
                           'windowWidth': w, 'windowHeight': h, 'displayMode': 0, 'introVideo': False, 'musicEnabled': False,
-                          'hiddenWindow': a.hidden, 'benchmark': bench}
+                          'hiddenWindow': a.hidden, 'tiltShift': 0, 'fpsLimit': a.fps_limit, 'benchmark': bench}
+                if a.pictures:
+                    bench['screenshot'] = str(runs / f'{name}.bmp')
                 (work / 'wkconfig.json').write_text(json.dumps(config, indent=1), encoding='utf-8')
                 if report.exists():
                     report.unlink()
                 print(f'{name} ...', end=' ', flush=True)
                 env = dict(os.environ, PATH=str(exe.parent) + os.pathsep + os.environ.get('PATH', ''))
+                env.setdefault('WKBAI_TITLE', 'Graphics quality measuring')
                 try:
                     p = subprocess.run([str(exe)], cwd=work, stdin=subprocess.DEVNULL, capture_output=True, timeout=a.timeout, env=env)
                     log = p.stdout.decode('utf-8', 'replace') + p.stderr.decode('utf-8', 'replace')

@@ -23,6 +23,7 @@
 #include "gfx/bitmap.h"
 #include <tracy/Tracy.hpp>
 #include "settings.h"
+#include "file.h"
 #include "interface/FrontEnd.h"
 #include "gfx/RenderSettings.h"
 #include <nlohmann/json.hpp>
@@ -382,6 +383,15 @@ struct WndCursor
 };
 
 WndCursor *WndCreateCursor(const char *path) {
+	// A mod's rules can name a pointer picture the mod doesn't bring: the game's normal pointer
+	// then (the system's arrow without that one either), not a fatal error at the start
+	if (!FileExists(Bitmap::replacementFile(path).c_str())) {
+		printf("WARNING: pointer picture \"%s\" not found, the normal pointer is used\n", path);
+		static const char* const NORMAL = "Interface\\C_DEFAULT.TGA";
+		if (FileExists(Bitmap::replacementFile(NORMAL).c_str()))
+			return WndCreateCursor(NORMAL);
+		return WndCreateSystemCursor(SDL_SYSTEM_CURSOR_DEFAULT);
+	}
 	Bitmap cvtbmp = Bitmap::loadBitmap(path).convertToR8G8B8A8();
 	int width = cvtbmp.width, height = cvtbmp.height;
 	SDL_Surface *surface = SDL_CreateSurfaceFrom(cvtbmp.width, cvtbmp.height, SDL_PIXELFORMAT_RGBA32, cvtbmp.pixels.data(), cvtbmp.width * 4);

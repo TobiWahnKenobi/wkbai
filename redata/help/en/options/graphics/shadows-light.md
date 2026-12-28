@@ -97,7 +97,7 @@ How far from the point you look at the light of windows, lamps, torches and fire
 
 ## Weather haze (air fog)
 
-On (the default): the haze in the distance follows the weather. Dry, clear air after rain lets you see far; a humid or hot summer day is hazier; rain, snow and drizzle close the view in, heavy rain and a blizzard most; a drought's dust makes the air warm and hazy; and on a misty morning the fog lies low in the valleys. The far clouds and the far land fade into the same haze, which takes the sky's colour in each direction, brighter towards the sun. The sky itself gets milkier in hazy air. Off: the fog as before, the same distance in any weather. Has no effect when Fog off or Own fog distances is on.
+On (the default): the haze in the distance follows the weather. Dry, clear air after rain lets you see far; a humid or hot summer day is hazier; rain, snow and drizzle close the view in, heavy rain and a blizzard most; a drought's dust makes the air warm and hazy; and on a misty morning the fog lies low in the valleys. The far clouds and the far land fade into the same haze, which takes the sky's colour in each direction, brighter towards the sun. The sky itself gets milkier in hazy air. Off: the fog as before, the same distance in any weather. Has no effect when Fog off or Own fog distances is on, or in a game with the lobby's [day and night and seasons](../../ui/frontend/skirmish/weather.md) both off.
 
 - **Cost:** very small.
 

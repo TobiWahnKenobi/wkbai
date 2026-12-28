@@ -34,6 +34,7 @@
 //     and upscales the composite, and a copy puts its result into the back buffer.
 
 #include "DiligentPostProcess.h"
+#include "AirFog.h"
 #include "ShaderCache.h"
 #include "../settings.h"
 #include "../util/LoadingProgress.h"
@@ -77,8 +78,7 @@ cbuffer PostBuffer
 	float4 Blur;   // camera motion blur: the shutter (0 off), the longest smear and a cut (pixels); tilt-shift radius
 	float4 Heat;   // a heatwave's shimmer: strength (0 off), a clock in seconds; a lightning flash (0 none, 1 full)
 	float4 Rainbow; // the point opposite the sun (a world direction), the bow's strength (0 none)
-	float4 Look;    // the HDR look (RenderSettings::hdrLook): on (2: the HDR pipeline, the scene's
-	                // light before the curve in tColor), vibrance, the output's top (the HDR10
+	float4 Look;    // the picture's curve and look: x unused, vibrance, the output's top (the HDR10
 	                // output: the peak over the paper white in display values; 0: 1), the filmic curve's
 	                // contrast (the scene's FogBuffer HdrContrast: LookCurve's slope 1 + 0.4 w)
 	float4 Tune;    // the picture's tuning (RenderSettings::lookTemperature ...): the white
@@ -86,6 +86,15 @@ cbuffer PostBuffer
 	float4 Tune2;   // the midtones' gamma, the highlights' gain, the vignette, the film grain
 	float4 Tune3;   // 1: the vignette and the grain in the last pass (after TAA or FSR 3, which
 	                // would smear the grain: RCAS, the copy), 0: in the composite
+	// the scene's fog for the fog of war's darkening (FogAmount, AirFog.h; the same values as the
+	// scene's FogBuffer)
+	float4 FogCamera; // xyz: the camera; w: how much of the fog is the weather's (0 none, clear weather)
+	float4 EdgeFog;
+	float4 AirHaze;
+	float4 AirInfo;
+	float FogStartDist;
+	float FogEndDist;
+	float2 FogFree;
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -216,8 +225,7 @@ float4 PS_Contact(VS_OUTPUT input) : SV_Target
 	return float4(c, c, c, 1);
 }
 
-// The scene's filmic curve (the renderers' LookCurve, RenderSettings::hdrLook) and its inverse,
-// on the brightest channel: so the composite can add the bloom and the light shafts to the
+// The scene's filmic curve (the renderers' LookCurve), on the brightest channel: so the composite can add the bloom and the light shafts to the
 // light as it was before the curve and roll the sum off over the curve's shoulder again, and the
 // bloom take only the light that was over white. (Added after the curve, they were clipped
 // channel by channel: with the look's brighter sky over the bloom's threshold the whole sky
@@ -263,25 +271,7 @@ float3 FinishPicture(float3 c, float2 uv, float2 pos)
 	}
 	return c;
 }
-float LookCurveInverse(float y, float s)
-{
-	const float P = 0.46, X0 = 0.2, X1 = 0.75;
-	y = min(y, 0.995);
-	const float y0 = P + s * (X0 - P), y1 = P + s * (X1 - P);
-	if (y < y0)
-		return X0 * pow(max(y, 0) / y0, y0 / (s * X0));
-	if (y < y1)
-		return P + (y - P) / s;
-	return X1 - (1 - y1) / s * log((1 - y) / (1 - y1));
-}
-// the scene's colour as the light before the curve (the brightest channel undone, the others
-// scaled with it)
-float3 LookUndo(float3 c)
-{
-	const float m = max(c.r, max(c.g, c.b));
-	return m > 1e-5 ? c * (LookCurveInverse(m, 1 + 0.4 * Look.w) / m) : c;
-}
-// and back through the curve, with its highlights going towards white (as LookColour), up to top
+// through the curve, with its highlights going towards white (as LookColour), up to top
 float3 LookRedoTo(float3 c, float top)
 {
 	c = max(c, 0);
@@ -297,30 +287,23 @@ float3 LookRedo(float3 c)
 {
 	return LookRedoTo(c, 1);
 }
-// the scene's colour as shown: with the HDR pipeline (Look.x 2) tColor holds the light before the
+// the scene's colour as shown: tColor holds the light before the
 // curve, so through it, for what was measured on the curved colour (the eye's adaptation, the
 // crepuscular rays' bright sky)
 float3 SceneCurved(float3 c)
 {
-	return Look.x > 1.5 ? LookRedo(c) : c;
+	return LookRedo(c);
 }
 
 float4 PS_Bright(VS_OUTPUT input) : SV_Target
 {
 	float3 c = tColor.SampleLevel(sLinear, input.Uv, 0).rgb;
-	// (the HDR look: only the light that was over white before the curve, from 0.35 over the
-	// threshold; a bright blue sky under the curve's shoulder no longer blooms)
-	if (Look.x > 0) {
-		// (the HDR pipeline: the scene holds the light before the curve already; the bloom
-		// target is 8-bit, so the curved colour as before)
-		const float3 pre = Look.x > 1.5 ? max(c, 0) : LookUndo(c);
-		const float over = max(pre.r, max(pre.g, pre.b));
-		const float lw = saturate((over - (Bloom.x + 0.35)) / 0.5);
-		return float4((Look.x > 1.5 ? LookRedo(pre) : c) * lw, 1);
-	}
-	float bright = max(c.r, max(c.g, c.b));
-	float w = saturate((bright - Bloom.x) / max(1 - Bloom.x, 1e-3));
-	return float4(c * w, 1);
+	// (only the light that was over white before the curve, from 0.35 over the threshold; a bright
+	// blue sky under the curve's shoulder doesn't bloom. The scene holds the light before the curve;
+	// the bloom target is 8-bit, so the curved colour)
+	const float3 pre = max(c, 0);
+	const float over = max(pre.r, max(pre.g, pre.b));
+	return float4(LookRedo(pre) * saturate((over - (Bloom.x + 0.35)) / 0.5), 1);
 }
 
 float4 PS_Blur(VS_OUTPUT input) : SV_Target
@@ -600,6 +583,7 @@ float3 SceneLit(float2 uv)
 	return tColor.SampleLevel(sLinear, uv, 0).rgb;
 }
 
+)---" WKB_FOG_AMOUNT_HLSL R"---(
 // the fog of war's darkening at a point: what none of the player's units sees is darker (1 on
 // the sky and with the fog off)
 float FogDarkening(float2 uv)
@@ -618,6 +602,13 @@ float FogDarkening(float2 uv)
 	// (the land and water past the edge stood darker than the sky, a grey slab, a hard line)
 	float2 outside = max(-fuv, fuv - 1) / Fog.xy;
 	float edge = saturate((max(outside.x, outside.y) - Taa.z) / max(Taa.w - Taa.z, 1e-3));
+	// Nor where the weather's fog, rain or snow hides it: the darkening is the land's, not the
+	// air's before it (far unseen hills stood out dark against the fog's sky). By the scene's own
+	// fog there; in clear weather (FogCamera.w 0) as it was.
+	if (FogCamera.w > 0) {
+		float3 world = mul(p, TaaInverseView).xyz;
+		dark = lerp(dark, 1, saturate(FogCamera.w * FogAmount(world, distance(world, FogCamera.xyz))));
+	}
 	// (beyond the map, with Extend map, the texture reaches on over its land, the sight circles
 	// over the border, the rest unseen: clamped, the map's own border tiles had stretched out to
 	// the horizon in bands, the play test of 2026-11-11)
@@ -775,24 +766,20 @@ float4 PS_Composite(VS_OUTPUT input) : SV_Target
 	float ao = (tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, -h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, -h.y), 0).r
 		+ tAo.SampleLevel(sLinear, input.Uv + float2(-h.x, h.y), 0).r + tAo.SampleLevel(sLinear, input.Uv + float2(h.x, h.y), 0).r) * 0.25;
 	c *= lerp(1, ao, Ao.y);
-	// (the HDR look: the added light to the light before the curve, the sum through it again)
-	if (Look.x > 0 && Look.x < 1.5)
-		c = LookUndo(c);
+	// (the added light to the light before the curve, the sum through it)
 	c += tBloom.SampleLevel(sLinear, input.Uv, 0).rgb * Bloom.y;
 	c += tShafts.SampleLevel(sLinear, input.Uv, 0).rgb;
 	if (Rainbow.w > 0)
 		c += RainbowAt(input.Uv, tDepth.SampleLevel(sPoint, input.Uv, 0).r);
 	// the white balance (RenderSettings::lookTemperature, lookTint): on the light, before the curve
 	c *= Tune.rgb;
-	if (Look.x > 0)
-		c = LookRedoTo(c, OutWhite());
+	c = LookRedoTo(c, OutWhite());
 	// fog of war: what none of the player's units sees is darker (not on the sky)
 	// (nor on a lightning bolt before unseen ground: it was grey below the horizon. During a flash
 	// what is near white keeps its light)
 	const float glare = Heat.z * smoothstep(0.75, 1, max(c.r, max(c.g, c.b)));
 	c *= lerp(fogged >= 0 ? fogged : FogDarkening(input.Uv), 1, glare);
-	if (Look.x > 0)
-		c = LookPost(c);
+	c = LookPost(c);
 	c = TunePicture(c, input.Uv, input.Pos.xy);
 	// a dither of the 8-bit output (triangular, +-1 level): the darkening and the added light
 	// above would band the sky's and the haze's smooth gradients
@@ -944,7 +931,7 @@ namespace {
 struct DiligentPostProcess::Impl {
 	IRenderDevice* device;
 	TEXTURE_FORMAT colorFormat, depthFormat;
-	TEXTURE_FORMAT sceneFormat; // (the scene's targets: colorFormat, or RGBA16F with the HDR pipeline)
+	TEXTURE_FORMAT sceneFormat; // (the scene's targets: RGBA16F)
 	uint32_t width = 0, height = 0;             // the scene's
 	uint32_t outputWidth = 0, outputHeight = 0; // the back buffer's
 	RefCntAutoPtr<ITexture> color, depth, ao, bloomA, bloomB, resolved;
@@ -1149,7 +1136,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 432;
+	cb.Size = 512; // (PostBuffer: 128 floats)
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1488,6 +1475,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		// (the vignette and the grain after the temporal passes: TAA's, FSR 3's)
 		const float late[4] = { taaOn || (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) ? 1.0f : 0.0f, 0, 0, 0 };
 		memcpy((float*)mapped + 104, late, sizeof(late));
+		memcpy((float*)mapped + 108, settings.sceneFog, sizeof(settings.sceneFog));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);

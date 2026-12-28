@@ -16,6 +16,7 @@
 #include "../util/LoadingProgress.h"
 #include "renderer_diligent.h"
 #include "DiligentClouds.h"
+#include "GpuProfiler.h"
 #include "bitmap.h"
 #include "RenderSettings.h"
 #include "../terrain.h"
@@ -50,7 +51,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade; // exposure, brightness, contrast, saturation
@@ -197,78 +198,37 @@ float FarGroundShare(float3 world)
 }
 
 
-// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
-// each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
-// curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
-// display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
-// straight middle through mid-grey (0.46) with the contrast HdrContrast gives (slope 1.4 in
-// bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
-// was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
-// (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
-// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
-// clipping as before. (wkbai's own curve, no outside code.)
-float LookCurve(float m, float s)
-{
-	const float P = 0.46, X0 = 0.2, X1 = 0.75;
-	if (m < X0) {
-		const float y0 = P + s * (X0 - P);
-		return y0 * pow(m / X0, s * X0 / y0);
-	}
-	if (m < X1)
-		return P + s * (m - P);
-	const float y1 = P + s * (X1 - P);
-	return 1 - (1 - y1) * exp(-(m - X1) * s / (1 - y1));
-}
-float3 LookColour(float3 c)
-{
-	if (HdrLook <= 0)
-		return saturate(c);
-	c = max(c, 0);
-	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
-	if (HdrLook > 1.5)
-		return c;
-	const float m = max(c.r, max(c.g, c.b));
-	if (m < 1e-5)
-		return 0;
-	const float y = LookCurve(m, 1 + 0.4 * HdrContrast);
-	const float3 r = c * (y / m);
-	const float t = saturate((y - 0.88) / 0.12);
-	return lerp(r, y.xxx, t * t * 0.7);
-}
-
+// (the scene's float target holds the light before the picture's curve, which the composite applies:
+// PS_Composite, LookRedo)
 float3 GradeColour(float3 c)
 {
 	c *= Grade.x;
 	c = lerp(dot(c, float3(0.299, 0.587, 0.114)).xxx, c, Grade.w);
-	return LookColour((c - 0.5) * Grade.z + 0.5 + Grade.y);
+	return max((c - 0.5) * Grade.z + 0.5 + Grade.y, 0);
 }
 
-// Linear lighting (RenderSettings::linearLighting, HdrLook 3), as the models' and the water's: the
+// Linear lighting, as the models' and the water's: the
 // clouds' light summed and the clouds laid over the sky in linear light (gamma 2.2), the sky's own
-// colours, the haze and the fog as they were (display values). Nothing without it.
-bool LinearLight()
-{
-	return HdrLook > 2.5;
-}
+// colours, the haze and the fog as they were (display values).
 float3 Lin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 2.2) : c;
+	return sign(c) * pow(abs(c), 2.2);
 }
 float3 Unlin(float3 c)
 {
-	return LinearLight() ? sign(c) * pow(abs(c), 1 / 2.2) : c;
+	return sign(c) * pow(abs(c), 1 / 2.2);
 }
 // premultiplied clouds (rgb: their light, a: the sky's transmittance) to and from linear light:
 // the colour under the cover converted, the cover kept
 float4 LinPremul(float4 v)
 {
 	const float cov = 1 - v.a;
-	return LinearLight() ? float4(cov > 1e-4 ? Lin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+	return float4(cov > 1e-4 ? Lin(max(v.rgb, 0) / cov) * cov : 0, v.a);
 }
 float4 UnlinPremul(float4 v)
 {
 	const float cov = 1 - v.a;
-	return LinearLight() ? float4(cov > 1e-4 ? Unlin(max(v.rgb, 0) / cov) * cov : 0, v.a) : v;
+	return float4(cov > 1e-4 ? Unlin(max(v.rgb, 0) / cov) * cov : 0, v.a);
 }
 
 cbuffer SkyBuffer
@@ -458,9 +418,10 @@ float2 CloudWarp(float2 xz, float h, float lod)
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
 static bool cLight = false; // (a light's step asks)
+// (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
+// front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
 float CloudDensity(float3 p, float lod, float footprint, bool detail)
 {
-	CloudAt(p.xz);
 	const int detailLevel = (int)SkyStarY.w; // (the cloudDetail texture is the erosion's)
 	float h = saturate((p.y - cShape.z) / cShape.w);
 	// the coverage (CloudCover, as the ground shadows')
@@ -836,7 +797,14 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// than the steps were apart, 2026-12-22)
 	steps = (int)(steps * lerp(1, 0.5, smoothstep(600, 4000, t0)));
 	dt = (t1 - t0) / steps;
-	const float minDt = 5 * saturate((cWeather.x - 0.3) / 0.5);
+	// (and any cloud's at least 3 units, further off two of the pixel's footprints: looking up
+	// through a cumulus layer the steps came under a unit apart, its finest billows are about 15
+	// across, 2026-12-25)
+	const float minDt = max(max(3, 2 * t0 * 0.0035 * pixelScale), 5 * saturate((cWeather.x - 0.3) / 0.5));
+	// (the light is still worked out anew where the shorter steps before had it worked out: with the
+	// longer step in that rule (below) it was so in thinner cloud, and the fine contours inside the
+	// lit clouds blurred, a dawn looking up, 2026-12-26)
+	const float litDt = max(dt, 5 * saturate((cWeather.x - 0.3) / 0.5)) * (dl < 4 ? 1.3 : 1);
 	if (dt < minDt) {
 		steps = max((int)ceil((t1 - t0) / minDt), 8);
 		dt = (t1 - t0) / steps;
@@ -951,8 +919,8 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		cRegion = 1;
 		cWarp = 0;
 		cFar = smoothstep(600, 2500, t);
+		CloudAt(p.xz);
 		if (SkyStarY.w >= 1) {
-			CloudAt(p.xz);
 			// (in the coarse march its highest: two samples fewer at every empty step)
 			cRegion = coarse ? 1.5 : DensityRegions(p.xz, footprint);
 			if (SkyStarY.w >= 2)
@@ -997,7 +965,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
 		float od = prevOd, skyOcc = prevOcc;
 		// (and the same where the step itself holds too little cloud to show: the fringes, 2026-12-22)
-		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * dt)) > 0.035) || prevOd < 0) {
+		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * litDt)) > 0.035) || prevOd < 0) {
 		od = 0;
 		skyOcc = 1;
 		cLight = true;
@@ -1050,7 +1018,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// orange, as the photos: now it dies twice as fast there)
 		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
 		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
-		CloudAt(p.xz); // (the light's steps moved it)
 		float h = saturate((p.y - cShape.z) / cShape.w);
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
@@ -1156,7 +1123,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 			const float between = 0.35 * CloudDensity(p + along * (0.15 * reach), lod + 1, footprint + 10, false)
 				+ 0.65 * CloudDensity(p + along * (0.6 * reach), lod + 1.5, footprint + 20, false);
 			cLight = false;
-			CloudAt(p.xz); // (the samples moved it)
 			flash = float3(0.75, 0.8, 1.0) * (CloudFlash.w * (7 * exp(-far / 260) + 26 * exp(-far / 80)) * lerp(1, 0.45, up / max(rise, 1))
 				* (0.12 + 0.88 * exp(-SIGMA * 0.17 * between * reach)) * lerp(1.35, 0.7, smoothstep(0.15, 0.85, bulge)));
 		}
@@ -1205,13 +1171,11 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// brown its orange made of the grey)
 		const float gloom = duskK * (1 - clearSky) * smoothstep(0.25, 0.05, sun.y);
 		s = lerp(s, dot(s, float3(0.3, 0.59, 0.11)) * float3(0.93, 0.97, 1.2), 0.75 * gloom);
-		if (LinearLight()) {
-			const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
-				+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
-			const float3 hue = Lin(max(s, 0));
-			const float3 lumW = float3(0.2126, 0.7152, 0.0722);
-			s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
-		}
+		const float3 sLin = Lin(sunLit * (1.3 * duskSun * shade)) * (energy * phase) + Lin(msTint * (1.3 * duskSun * shade)) * (msShare * msPhase)
+			+ Lin(ambient * (0.85 * duskSky * shade)) + Lin(fromBelow * shade) + Lin(flash);
+		const float3 hue = Lin(max(s, 0));
+		const float3 lumW = float3(0.2126, 0.7152, 0.0722);
+		s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
 		flashLit += T * (1 - dT) * flash.b;
@@ -1255,20 +1219,35 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// thin clouds and sharp edges to white outlines and flecks)
 		float rim = duskK * (1 - 0.7 * sheetiness) * smoothstep(0.3, 0.85, towardSun) * rimLobe * edge * thr * 1.2;
 		rim = rim / (1 + rim);
-		if (LinearLight())
-			cRim = gold * (rim * duskSun * cWeather.w);
-		else
-			light += gold * (rim * duskSun * cWeather.w);
+		// (and a thin bright one close to the sun: a cloud in front of the low sun is a dark body with a
+		// gold edge, where the light gets through its thin fringe forwards, strong only within some
+		// degrees of the disc; the user, 2026-12-27, on a horizon cloud before the sun without any.
+		// The thin fringe alone (the edge's band squared), bounded like the wide one: no white outlines)
+		// (falling off steadily from the disc to nothing at 40 degrees: a window of 6 to 22 degrees
+		// ended on a visible border, the user, 2026-12-27; the bound before the fall-off, or it
+		// held the rim at full strength until the window had all but closed)
+		float nearK = saturate((mu - 0.766) / 0.23);
+		float rimNear = duskK * (1 - 0.7 * sheetiness) * edge * edge * thr * 4.0;
+		// (three times the wide rim's bound: at its own the edge did not show; six times went white)
+		// (right beside the sun the rim is half as bright again: the last term only counts within some ten
+		// degrees; twice as bright there went to a white glare. Costs nothing: measured 2026-12-27)
+		cRim = gold * ((rim + rimNear / (1 + rimNear) * (nearK * nearK * nearK * (3.0 + 1.5 * pow(nearK, 9)))) * duskSun * cWeather.w);
 	}
 	// far clouds fade into the horizon's haze (FogColor, the weather's with the physical sky): as
 	// much of it as the sky is cloudy, so an overcast horizon is grey, not the clear sky behind
-	float fade = exp(-t0 / 5000);
+	// (in clear air the far clouds stay longer, a fade length of 12000 against the 5000 of rain, snow
+	// and fog (AirInfo, the weather's air): on a clear day the deck was gone into the haze well before
+	// the horizon. The old formula with another length costs nothing; a smoothstep over the distance
+	// and a veil over the far clouds each cost 0.3-0.6 ms, measured 2026-12-27)
+	const float wetAir = AirInfo.x != 0 ? saturate(AirInfo.z * 3) : 0;
+	float fade = exp(-t0 / lerp(12000, 5000, wetAir));
 	// (reaching beyond's at the march's end, 9000 units: fade over the last stretch to 0)
 	fade *= saturate((9000 - t0) / 2500);
 	// and by the elevation too, over the lowest 9 degrees: by the distance alone the change from
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
 	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
-	fade = min(fade, smoothstep(0.004, 0.1, rd.y));
+	// (in clear air over the lowest 2 degrees only: the clouds reach nearer to the horizon)
+	fade = min(fade, smoothstep(0.004, lerp(0.04, 0.1, wetAir), rd.y));
 	fade = lerp(fade, sqrt(fade), glow * (1 - away));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
@@ -1295,7 +1274,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
-	cRim *= fade;
+	cRim *= fade; // (a fade of its own by the sun's nearness cost 0.5 ms in every view, also by day: measured 2026-12-27)
 	float trans = lerp(1, T, fade) * (1 - far);
 	// with the air's fog (AirFog.h) the clouds behind the air's depth to the layer's base: into
 	// the haze (as the far land goes), the sky's gaps between them by the weather's share of it
@@ -1785,8 +1764,8 @@ float AtmTop(float3 o, float3 d)
 }
 
 // The physical sky's tone curve: 1 - exp(-c) for each channel, which bleaches a bright blue
-// towards cyan-grey (the red and green catch up with it). With the HDR look
-// (RenderSettings::hdrLook) the curve runs on the brightest channel and the others are scaled
+// towards cyan-grey (the red and green catch up with it). With look
+// (the scene's sky) the curve runs on the brightest channel and the others are scaled
 // with it, so the noon sky stays a deep blue; the glow round the sun and its disc (far over 1)
 // go back to the old curve, towards white; and the low sun's sky has the old curve all through
 // (sunY: the sun's height, the sine; under 10 degrees none of the hue kept, over 20 all of it,
@@ -1808,7 +1787,7 @@ float3 SkyToneLook(float3 c, float sunY, bool look)
 }
 float3 SkyTone(float3 c, float sunY)
 {
-	return SkyToneLook(c, sunY, HdrLook > 0);
+	return SkyToneLook(c, sunY, true);
 }
 
 // The air the physical sky is worked out for: the model (RenderSettings::skyModel 1: Physical),
@@ -1948,7 +1927,7 @@ float3 PhysicalSkyAt(float3 rd, float3 sun, AtmParams air, bool disc, bool look,
 }
 float3 PhysicalSky(float3 rd, float3 sun)
 {
-	return PhysicalSkyAt(rd, sun, SkyAtm(), true, HdrLook > 0, false);
+	return PhysicalSkyAt(rd, sun, SkyAtm(), true, true, false);
 }
 
 // The sample pass (DiligentSkyRenderer: SkySamples): the physical sky in the directions the CPU
@@ -2252,15 +2231,34 @@ float4 PS(VS_OUTPUT input) : SV_Target
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
 	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
-	// its neighbours (the composite blurs over them). Only where the clouds have the screen's size: on the
-	// lower levels a small white texture stands in for the depth (a Load beyond it gives 0: covered)
+	// its neighbours (the composite blurs over them). Without a depth a small white texture stands
+	// in for it (a Load beyond it gives 0: covered)
 	uint beforeW, beforeH;
 	tBefore.GetDimensions(beforeW, beforeH);
 	if (beforeW > 16) {
+		const uint per = SkyFlags.w >= 2 ? 1 : SkyFlags.w >= 1 ? 2 : 4; // the scene's pixels to one here, each way
 		float before = 0;
-		[unroll] for (int y = -1; y <= 1; y++)
-			[unroll] for (int x = -1; x <= 1; x++)
-				before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		if (per == 1) {
+			[unroll] for (int y = -1; y <= 1; y++)
+				[unroll] for (int x = -1; x <= 1; x++)
+					before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+		}
+		else {
+			// (Low and Medium: drawn large through a cubic B-spline, PS: this pixel shows up to two of
+			// its own size away. All the scene's pixels there, four at a time, its own first: the open
+			// sky is found at once, and only what is covered looks at them all)
+			const float2 size = float2(beforeW, beforeH);
+			const float2 scale = size / float2((beforeW + per - 1) / per, (beforeH + per - 1) / per);
+			const float2 at = floor(input.Pos.xy);
+			const float4 own = tBefore.Gather(skySampler, (floor((at + 0.5) * scale) + 1) / size);
+			before = max(max(own.x, own.y), max(own.z, own.w));
+			const int2 from = (int2)floor((at - 2) * scale), to = (int2)ceil((at + 3) * scale);
+			[loop] for (int v = from.y; v < to.y && before < 1; v += 2)
+				[loop] for (int u = from.x; u < to.x && before < 1; u += 2) {
+					const float4 g = tBefore.Gather(skySampler, (float2(u, v) + 1) / size);
+					before = max(before, max(max(g.x, g.y), max(g.z, g.w)));
+				}
+		}
 		if (before < 1)
 			return float4(0, 0, 0, 1);
 	}
@@ -2276,8 +2274,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
 	// (the rims added as in the display values over a sky and cloud of about 0.3 there: what they add
 	// there in linear light, bounded and none without them)
-	if (LinearLight())
-		c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
+	c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
 	return c;
 }
 )---";
@@ -2442,7 +2439,6 @@ struct DiligentSkyRenderer::Impl {
 	// the haze's tint (ShadowEnvironment::fogTint) as worked out for this true sun and cover
 	Vector3 tintSun = Vector3(0, -2, 0);
 	float tintCover = -1, horizon[32][4] = {}, sunColour[3] = {};
-	bool tintLook = false; // (the HDR look's sky: SkyTone)
 	Vector3 reflSun = Vector3(0, -2, 0), reflMoon = Vector3(0, -2, 0);
 	float reflCover = -1, reflNight = -1, reflMoonShows = -1, reflSky[50][4] = {};
 	float reflClouds[8] = {}; // (g_cloudReflect, as worked out with reflSky)
@@ -2547,7 +2543,7 @@ struct DiligentSkyRenderer::Impl {
 		d[114][0] = 0.0f; d[114][1] = 1.0f; d[114][2] = 0.0f; d[114][3] = 1.0f;
 		const float tail[4][4] = {
 			{ sunA.x, sunA.y, sunA.z, g_renderSettings.skyModel >= 1 ? 1.0f : 0.0f },
-			{ sunB.x, sunB.y, sunB.z, g_renderSettings.hdrLook ? 1.0f : 0.0f },
+			{ sunB.x, sunB.y, sunB.z, 1.0f },
 			{ s_atmAir.mie, s_atmAir.invH, 0.0f, 0.0f },
 			{ s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0.0f } };
 		memcpy(d[128], tail, sizeof(tail));
@@ -2591,6 +2587,7 @@ struct DiligentSkyRenderer::Impl {
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
+	bool cloudTargetClear = false; // (it holds no cloud: cleared, not marched, draw)
 	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
 	// render's, for draw
 	bool cloudsOn = false, drawReady = false;
@@ -2813,7 +2810,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	ci.PSODesc.PipelineType = PIPELINE_TYPE_GRAPHICS;
 	auto& gp = ci.GraphicsPipeline;
 	gp.NumRenderTargets = 1;
-	gp.RTVFormats[0] = _impl->dgfx->sceneFormat; // (the scene's: RGBA16F with the HDR pipeline)
+	gp.RTVFormats[0] = _impl->dgfx->sceneFormat; // (the scene's: RGBA16F)
 	gp.DSVFormat = _impl->dgfx->swapChain->GetDesc().DepthBufferFormat;
 	gp.PrimitiveTopology = PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 	// Like the original: behind everything, no depth test or write, no blending
@@ -3059,11 +3056,10 @@ void DiligentSkyRenderer::render()
 		const float h = std::sqrt(sunTrue.x * sunTrue.x + sunTrue.z * sunTrue.z);
 		const float live = std::clamp((sunTrue.y + 0.2f) / 0.1f, 0.0f, 1.0f) * (1.0f - 0.2f * cover * cover);
 		if (h > 1e-3f && live > 0.0f && sunTrue.y < 0.21f) {
-			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f || _impl->tintLook != g_renderSettings.hdrLook
+			if ((sunTrue - _impl->tintSun).sqlen3() > 1e-7f || std::abs(cover - _impl->tintCover) > 0.01f
 				|| _impl->tintAirGen != s_atmAirGen) {
 				_impl->tintAirGen = s_atmAirGen;
 				_impl->tintSun = sunTrue;
-				_impl->tintLook = g_renderSettings.hdrLook;
 				_impl->tintCover = cover;
 				_impl->tintPending = true;
 				_impl->tintNeed = _impl->need();
@@ -3187,14 +3183,14 @@ void DiligentSkyRenderer::render()
 		Impl& m = *_impl;
 		if ((sunTrue - m.reflSun).sqlen3() > 1e-6f || std::abs(cover - m.reflCover) > 0.01f || std::abs(night - m.reflNight) > 0.01f
 			|| std::abs(moonLight - m.reflMoonShows) > 0.02f || (moonLight > 0 && (ev.moonWorld - m.reflMoon).sqlen3() > 1e-4f)
-			|| m.reflModel != g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0) || _impl->reflAirGen != s_atmAirGen) {
+			|| m.reflModel != g_renderSettings.skyModel || _impl->reflAirGen != s_atmAirGen) {
 			_impl->reflAirGen = s_atmAirGen;
 			m.reflSun = sunTrue;
 			m.reflCover = cover;
 			m.reflNight = night;
 			m.reflMoonShows = moonLight;
 			m.reflMoon = ev.moonWorld;
-			m.reflModel = g_renderSettings.skyModel + (g_renderSettings.hdrLook ? 10 : 0); // (and the HDR look's sky)
+			m.reflModel = g_renderSettings.skyModel;
 			m.reflPending = true;
 			m.reflNeed = m.need();
 		}
@@ -3457,6 +3453,7 @@ void DiligentSkyRenderer::draw()
 	const bool clouds = _impl->cloudsOn;
 	const Uint32 cloudDivisor = _impl->cloudDivisor;
 	if (clouds) {
+		PROFILE_SCOPE("Clouds");
 		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
 		if (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h) {
@@ -3467,8 +3464,11 @@ void DiligentSkyRenderer::draw()
 			td.Height = h;
 			td.Format = TEX_FORMAT_RGBA16_FLOAT;
 			td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+			td.ClearValue.Format = td.Format;
+			td.ClearValue.Color[3] = 1.0f; // (no cloud, below)
 			_impl->cloudTarget.Release();
 			_impl->dgfx->device->CreateTexture(td, nullptr, &_impl->cloudTarget);
+			_impl->cloudTargetClear = false;
 			// ALLOW_OVERWRITE: a mutable variable that already holds a texture ignores a new one
 			// without it (Diligent), and the sky kept compositing the old target, frozen on its
 			// last frame: the clouds stuck to the camera after the scene's size changed (the
@@ -3476,25 +3476,43 @@ void DiligentSkyRenderer::draw()
 			_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
-		ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
-		ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->SetViewports(1, nullptr, 0, 0);
-		// the ground's maps (baked again when the tiles change: bound again when they are new)
-		if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-			_impl->boundGround = env.giAlbedo.RawPtr();
-			_impl->boundWater = env.cloudWater.RawPtr();
+		// No cloud anywhere: no cover (CloudDensity finds none below 0.002, the cover ramps by 12
+		// times its amount), nor ahead of a front on its way (the old weather, cloudFrom: stale
+		// without one, the shaders don't read it then), no storm left; and no rain, snow
+		// or fog in the air, whose veil over the sky's gaps the march draws too. The march through
+		// the empty sky left out, the target cleared once to what it would have given (a clear sky
+		// had paid for the whole search). As the cloud buffer has it: UpdateCloudBuffer set both
+		const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
+		const float veil = std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog });
+		const bool noClouds = noCover(env.cloudTo) && (!env.frontActive || noCover(env.cloudFrom)) && env.stormLife <= 0.0f && veil < 1e-3f;
+		if (!noClouds || !_impl->cloudTargetClear) {
+			ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
+			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			ctx->SetViewports(1, nullptr, 0, 0);
+			if (noClouds) {
+				const float none[4] = { 0, 0, 0, 1 };
+				ctx->ClearRenderTarget(rtv, none, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			}
+			else {
+				// the ground's maps (baked again when the tiles change: bound again when they are new)
+				if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+					_impl->boundGround = env.giAlbedo.RawPtr();
+					_impl->boundWater = env.cloudWater.RawPtr();
+				}
+				// (what stands before the sky, from the depth pre-pass, where it has the scene's size)
+				ITextureView* depth = env.lightingDepth;
+				if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
+					depth = nullptr;
+				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				ctx->SetPipelineState(_impl->cloudPipeline);
+				ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+			}
+			_impl->cloudTargetClear = noClouds;
+			_impl->dgfx->RestoreRenderTargets();
 		}
-		// (what stands before the sky, from the depth pre-pass, where it has the clouds' size)
-		ITextureView* depth = env.lightingDepth;
-		if (depth && (depth->GetTexture()->GetDesc().Width != w || depth->GetTexture()->GetDesc().Height != h))
-			depth = nullptr;
-		_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-		ctx->SetPipelineState(_impl->cloudPipeline);
-		ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
-		_impl->dgfx->RestoreRenderTargets();
 	}
 	else if (!_impl->cloudTarget) {
 		// a 1 x 1 target bound while the clouds are off
@@ -3508,6 +3526,7 @@ void DiligentSkyRenderer::draw()
 		_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
 			SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 	}
+	PROFILE_SCOPE("Sky");
 	ctx->SetPipelineState(_impl->pipeline);
 	ctx->CommitShaderResources(_impl->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });

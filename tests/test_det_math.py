@@ -24,7 +24,7 @@ SIM_FILES = [
     'ServerSave.cpp', 'Order.cpp', 'MovementController.cpp', 'FormationController.cpp', 'Trajectory.cpp',
     'Pathfinding.h', 'NNSearch.cpp', 'StampdownPlan.cpp', 'TimeManager.cpp', 'PeasantLodging.cpp', 'Naval.cpp', 'Wind.cpp',
     'AIController.cpp', 'AIAdvanced.cpp', 'AIWeather.cpp', 'Ministries.cpp', 'MinistryDiplomacy.cpp',
-    'MinistryEconomy.cpp', 'MinistryIntelligence.cpp', 'MinistryTactics.cpp', 'MinistryWar.cpp',
+    'MinistryEconomy.cpp', 'MinistryIntelligence.cpp', 'MinistryTactics.cpp', 'MinistryWar.cpp', 'MinistryPosture.cpp',
     'gameset/actions.cpp', 'gameset/finder.cpp', 'gameset/position.cpp', 'gameset/values.cpp',
     'gameset/Footprint.cpp', 'gameset/Plan.cpp', 'gameset/ScriptContext.cpp',
     # the sun, the moon and the temperatures (ComputeSun: daylight, the AI's weather); the water a map

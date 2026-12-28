@@ -1133,6 +1133,7 @@ namespace {
 		f("advancedState", a.advancedState); f("nextAdvancedCheck", a.nextAdvancedCheck); f("nextAdvancedWaveCheck", a.nextAdvancedWaveCheck);
 		f("nextLifelineCheck", a.nextLifelineCheck); f("nextGuardCheck", a.nextGuardCheck);
 		f("guardTrained", a.guardTrained); f("surplusTrained", a.surplusTrained); f("trained", a.trained); f("lifelines", a.lifelines);
+		f("nextFreePeasant", a.nextFreePeasant); f("freePeasants", a.freePeasants);
 		f("winterReserve", a.winterReserve); f("nextWinterCheck", a.nextWinterCheck);
 		f("weatherState", a.weatherState); f("nextWeatherCheck", a.nextWeatherCheck); f("waveHeldSince", a.waveHeldSince);
 		f("weatherCurrentRetreats", a.weatherCurrentRetreats); f("weatherSheltered", a.weatherSheltered);

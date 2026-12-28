@@ -238,7 +238,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera; // camera position: the fog grows with the distance to it, as in the original
 	float4 Grade; // exposure, brightness, contrast, saturation
@@ -291,7 +291,7 @@ float3 FogTint(float3 worldPos)
 )---" WKB_FOG_AMOUNT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
-// The HDR look (RenderSettings::hdrLook): a filmic curve on the graded colour instead of clipping
+// The picture's curve: a filmic curve on the graded colour instead of clipping
 // each channel at 1 (a channel over 1 cut off alone lost the colour's hue and saturation). The
 // curve runs on the brightest channel and the others are scaled with it (the hue kept), in the
 // display's own values (the scene is shaded and authored in them): a power toe under 0.2, a
@@ -299,8 +299,8 @@ float3 FogTint(float3 worldPos)
 // bright daylight at the default; 1 at night and under heavy cloud, where the grade stays as it
 // was), and from 0.75 an exponential shoulder that reaches white smoothly (1.0 -> 0.96 in full sun).
 // (Slope 1.12 was hardly different from the composite's old S-curve, 1.5 began to clip the sand.) Near white the colour
-// goes on towards white (the highlights' desaturation, as on film and in the eye). Off: the
-// clipping as before. (wkbai's own curve, no outside code.)
+// goes on towards white (the highlights' desaturation, as on film and in the eye).
+// The HDR look off (RenderSettings::hdrLook, Original): no contrast (HdrContrast 0). (wkbai's own curve, no outside code.)
 float LookCurve(float m, float s)
 {
 	const float P = 0.46, X0 = 0.2, X1 = 0.75;
@@ -315,10 +315,9 @@ float LookCurve(float m, float s)
 }
 float3 LookColour(float3 c)
 {
-	if (HdrLook <= 0)
-		return saturate(c);
 	c = max(c, 0);
-	// (the HDR pipeline, HdrLook 2: into the float target as it is, the curve in the composite)
+	// (the scene, HdrLook 2: into the float target as it is, the curve in the composite; 1: what is
+	// drawn into the back buffer after it, the panel's unit portrait)
 	if (HdrLook > 1.5)
 		return c;
 	const float m = max(c.r, max(c.g, c.b));
@@ -430,8 +429,8 @@ float4 PS_Soft(VS_OUTPUT input) : SV_Target
 }
 
 // A lightning bolt (BeginBolt), its light added to the scene: a white core with a steep blue-white
-// sheath (v 0), and a wide faint blue glow (v 1). With the HDR pipeline's float target (HdrLook
-// 2 and 3) the core many times white, for the bloom and an HDR screen; else white is the most.
+// sheath (v 0), and a wide faint blue glow (v 1). In the scene's float target (HdrLook
+// 2) the core many times white, for the bloom and an HDR screen; else white is the most.
 float4 PS_Bolt(VS_OUTPUT input) : SV_Target
 {
 	const float x = saturate(abs(input.Texcoord.x)), edge = 1 - x;
@@ -472,7 +471,7 @@ cbuffer FogBuffer
 	float4 FogColor;
 	float FogStartDist;
 	float FogEndDist;
-	float HdrLook;    // RenderSettings::hdrLook: 1 on (LookColour), 0 off
+	float HdrLook;    // 2 the scene (the light before the curve, into the float target), 1 the back buffer
 	float HdrContrast; // the HDR look's filmic contrast (LookCurve): 0 none (night) to 1 (day)
 	float4 FogCamera;
 	float4 Grade;
@@ -620,11 +619,10 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	static const bool log = g_settings.value<bool>("eyeAdaptationLog", false); // (test runs)
 	auto smooth = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
 	const float day = ev.active ? smooth(0.17f, 0.34f, ev.sun.sunTrue.y) : 1.0f;
-	const bool on = rs.hdrLook && postEffects;
-	s.look[0] = on ? 1.0f : 0.0f;
+	const bool on = postEffects;
 	// the vibrance and the filmic contrast by day too: the night's paler grade stays as it was, and
 	// the low sun's sky (raised, its faint yellow-green band along the horizon stood out)
-	s.look[1] = std::clamp(rs.vibrance, 0.0f, 1.0f) * day;
+	s.look[1] = rs.hdrLook ? std::clamp(rs.vibrance, 0.0f, 1.0f) * day : 0.0f;
 	s.look[2] = 0.0f; // (the HDR10 output's top, set in ApplyPostProcessing; 0: 1, SDR)
 	// the picture's tuning (RenderSettings::lookTemperature ... filmGrain; with the post effects)
 	{
@@ -657,7 +655,7 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 		// (the highlights' limit: from 1.15 with 3% near white to 0.85 with 20%)
 		const float hotLimit = std::log(1.15f) + (std::log(0.85f) - std::log(1.15f)) * smooth(0.03f, 0.20f, hot);
 		const float want = std::clamp(std::min(std::log(EYE_KEY) - base, hotLimit), std::log(0.85f), std::log(1.15f));
-		target = rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
+		target = rs.hdrLook && rs.eyeAdaptation ? std::exp(want * day) : 1.0f;
 		// (the filmic contrast less where much of the frame is near white: its steeper middle pushed
 		// a bright cloudy sky further into the shoulder)
 		lightTarget = smooth(0.17f, 0.30f, std::exp(base)) * (1.0f - 0.6f * smooth(0.05f, 0.30f, hot));
@@ -675,8 +673,8 @@ static void UpdateEyeAdaptation(DiligentPostProcess::Settings& s, DiligentPostPr
 	const float k = 1.0f - std::exp(-dt / 1.5f);
 	g_eyeExposure = std::exp(std::log(g_eyeExposure) + (std::log(target) - std::log(g_eyeExposure)) * k);
 	g_lookLight += (lightTarget - g_lookLight) * k;
-	g_lookDay = day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f);
-	s.look[3] = rs.hdrLook ? g_lookDay : 0.0f; // (the composite undoes and redoes the same curve)
+	g_lookDay = rs.hdrLook ? day * g_lookLight * std::clamp(rs.filmicContrast, 0.0f, 2.0f) : 0.0f;
+	s.look[3] = g_lookDay; // (the composite undoes and redoes the same curve)
 }
 
 static void DILIGENT_CALL_TYPE DiligentMessage(DEBUG_MESSAGE_SEVERITY severity, const Char* message, const Char* function, const Char* file, int line)
@@ -935,7 +933,7 @@ struct DiligentRenderer : DiligentGfx
 		DepthKind depth = DEPTH_DEFAULT;
 		bool scissor = false;
 		TopologyKind topology = TOPO_TRIANGLES;
-		bool floatTarget = false; // (the HDR pipeline's scene target, sceneFormat; else the back buffer's)
+		bool floatTarget = false; // (the scene's target, sceneFormat; else the back buffer's)
 		bool additive = false; // (BeginBolt; its ribbons seen from both sides)
 		uint32_t key() const { return vs | (ps << 1) | (alphaBlend << 4) | (depth << 5) | (scissor << 7) | (topology << 8) | (floatTarget << 9) | (additive << 12); }
 	};
@@ -983,28 +981,20 @@ struct DiligentRenderer : DiligentGfx
 	texture currentTexture = nullptr;
 	// the per-pass timings' GPU timestamps (GpuProfiler): a list of queries per frame slot.
 	// Every timestamp query keeps its slot in the D3D12 query heap until it is ended again, so
-	// these hold up to PROFILER_FRAMES * MAX_STAMPS slots of TIMESTAMP_POOL (with the frame and GI
+	// these hold up to PROFILER_FRAMES * PROFILER_MAX_STAMPS slots of TIMESTAMP_POOL (with the frame and GI
 	// timers). With the ray-traced shadows on, a frame's passes went past Diligent's default
 	// pool of 512 (PERFORMANCE.sav, 2026-11-23): "Failed to allocate D3D12 query", and the next
 	// GetData on that query read through the null query manager Diligent leaves in it
 	// (QueryManagerD3D12::ReadQueryData, an access violation). Now the pool is bigger, a frame
-	// stamps at most MAX_STAMPS (the rest: no GPU time), and a query without a slot is never read.
+	// stamps at most PROFILER_MAX_STAMPS (the profiler sees to it), and a query without a slot is
+	// never read.
 	static constexpr uint32_t TIMESTAMP_POOL = 4096;
-	static constexpr uint32_t MAX_STAMPS = 640;
+	static_assert(PROFILER_FRAMES * PROFILER_MAX_STAMPS + 64 <= TIMESTAMP_POOL);
 	struct Stamps : GpuTimestampSource {
 		IRenderDevice* device = nullptr;
 		IDeviceContext* ctx = nullptr;
-		uint32_t slot = 0;
-		bool cappedSaid = false;
 		std::vector<RefCntAutoPtr<IQuery>> queries[PROFILER_FRAMES];
-		void stamp(uint32_t index) override {
-			if (index >= MAX_STAMPS) {
-				if (!cappedSaid) {
-					cappedSaid = true;
-					printf("GPU profiler: more than %u pass timestamps in a frame, the rest without GPU times\n", MAX_STAMPS);
-				}
-				return;
-			}
+		void stamp(uint32_t slot, uint32_t index) override {
 			auto& q = queries[slot];
 			while (q.size() <= index) {
 				QueryDesc qd;
@@ -1016,20 +1006,24 @@ struct DiligentRenderer : DiligentGfx
 			if (q[index])
 				ctx->EndQuery(q[index]);
 		}
-		bool read(uint32_t frameSlot, uint32_t count, std::vector<double>& ms) override {
-			auto& q = queries[frameSlot];
+		Result read(uint32_t slot, uint32_t count, std::vector<double>& ms) override {
+			auto& q = queries[slot];
 			if (count > q.size())
-				return false;
+				return FAILED;
 			ms.assign(count, 0.0);
 			uint64_t first = 0, freq = 0;
 			for (uint32_t i = 0; i < count; i++) {
 				QueryDataTimestamp d;
-				if (!QueryReadable(q[i]) || !q[i]->GetData(&d, sizeof(d), false) || !d.Frequency)
-					return false;
+				if (!QueryReadable(q[i]))
+					return FAILED;
+				if (!q[i]->GetData(&d, sizeof(d), false))
+					return NOT_YET;
+				if (!d.Frequency)
+					return FAILED;
 				if (i == 0) { first = d.Counter; freq = d.Frequency; }
 				ms[i] = (double)((int64_t)(d.Counter - first)) * 1000.0 / (double)freq;
 			}
-			return true;
+			return READY;
 		}
 	} stamps;
 	std::chrono::steady_clock::time_point lastBegin;
@@ -1057,6 +1051,7 @@ struct DiligentRenderer : DiligentGfx
 	uint32_t fogColor = 0;
 	float fogFar = 250.0f;
 	Vector3 fogCamera;
+	float sceneFog[20] = {}; // the scene's fog as last written (writeFogBuffer), for the composite
 	float fogEdge[4] = { 1e9f, 1e9f, 1e9f, 2e9f }; // no edge fog until a map sets it
 	float farGround[12] = {}; // FogBuffer.FarGround, FarLand, FarArea (SetFarGround)
 	float lightMasks[4] = {}; // FogBuffer.LightMasks (FinishLightingPrepass)
@@ -1125,10 +1120,12 @@ struct DiligentRenderer : DiligentGfx
 #endif
 	}
 	// the GPU's frame time (g_gpuFrameMs): a timestamp at the start and the end of each frame,
-	// read back GPU_QUERY_FRAMES later, without waiting
+	// read back when the GPU has them, without waiting: a ring of slots, each kept until it is
+	// read (a frame that finds none free is not timed)
 	static constexpr int GPU_QUERY_FRAMES = 4;
 	RefCntAutoPtr<IQuery> gpuStart[GPU_QUERY_FRAMES], gpuEnd[GPU_QUERY_FRAMES];
 	bool gpuQueryIssued[GPU_QUERY_FRAMES] = {};
+	int gpuQueryNext = 0, gpuQueryNow = -1; // the next frame's slot; this frame's (-1: none)
 
 	RefCntAutoPtr<IShader> createShader(SHADER_TYPE type, const char* entryPoint, const char* source = diligentShaderCode, size_t length = sizeof(diligentShaderCode) - 1)
 	{
@@ -1237,8 +1234,8 @@ struct DiligentRenderer : DiligentGfx
 			ctx->CommitShaderResources(softSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	}
 
-	// the scene drawn into the HDR pipeline's float target now (sceneFormat, the post-processing on)
-	bool floatScene() const { return postActive && post && scenePipeline; }
+	// the scene drawn into the float target now (sceneFormat, the post-processing on)
+	bool floatScene() const { return postActive && post; }
 	ITextureView* currentColorTarget() { return postActive ? post->colorRTV() : backBufferRTV(); }
 	ITextureView* currentDepthTarget() { return postActive ? post->depthDSV() : swapChain->GetDepthBufferDSV(); }
 
@@ -1583,9 +1580,6 @@ struct DiligentRenderer : DiligentGfx
 		}
 		// the HDR look's composite part and the eye's adaptation (RenderSettings::hdrLook)
 		UpdateEyeAdaptation(s, post.get(), postEffects);
-		// (the HDR pipeline: the composite applies the curve, also without the effects)
-		if (g_renderSettings.hdrLook && scenePipeline)
-			s.look[0] = 2.0f;
 		// (the HDR10 output: the curve's shoulder up to the peak, not to the paper white)
 		s.look[2] = hdrOutput ? outputWhite() : 0.0f;
 		if (!postEffects) {
@@ -1600,6 +1594,7 @@ struct DiligentRenderer : DiligentGfx
 		fog.tiles = nullptr;
 		s.fogEdgeStart = fogEdge[2];
 		s.fogEdgeOpaque = fogEdge[3];
+		std::copy_n(sceneFog, std::size(sceneFog), s.sceneFog);
 		// the light shafts (RenderSettings::dynamicClouds 2 and up), with the enhanced renderers;
 		// the pass also runs with the shadows alone (1), for the clouds' shade on the ray-traced
 		// shadows (its alpha; the shader skips the shafts below 2)
@@ -1613,12 +1608,10 @@ struct DiligentRenderer : DiligentGfx
 		s.aoInShading = shadows.lightPrepass && shadows.lightAo;
 		shadows.lightPrepass = false;
 		shadows.lightRtMask = shadows.lightAo = nullptr;
-		// (and with the HDR pipeline: what is drawn after this, a unit's portrait, goes into the
+		// (and what is drawn after this, a unit's portrait, goes into the
 		// back buffer, so the curve at its shaders' end again, HdrLook 1)
-		if (lightMasks[0] != 0.0f || lightMasks[1] != 0.0f || scenePipeline) {
-			std::fill(lightMasks, lightMasks + 4, 0.0f);
-			writeFogBuffer();
-		}
+		std::fill(lightMasks, lightMasks + 4, 0.0f);
+		writeFogBuffer();
 		post->apply(ctx, backBufferRTV(), projection, s);
 		setRenderTargets();
 		ctx->SetViewports(1, nullptr, 0, 0);
@@ -1792,9 +1785,7 @@ struct DiligentRenderer : DiligentGfx
 
 	void writeFogBuffer()
 	{
-		void* mapped = nullptr;
-		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
-		float* cc = (float*)mapped;
+		float cc[384] = {};
 		cc[0] = ((fogColor >> 16) & 255) / 255.0f;
 		cc[1] = ((fogColor >> 8) & 255) / 255.0f;
 		cc[2] = (fogColor & 255) / 255.0f;
@@ -1835,12 +1826,10 @@ struct DiligentRenderer : DiligentGfx
 			cc[4] = 1e9f;
 			cc[5] = 2e9f;
 		}
-		// HdrLook (LookColour): 2 with the HDR pipeline's float scene target (the curve then in the
-		// composite, PS_Composite: LookRedo), else 1 (the curve at each shader's end)
-		// (3: and linear lighting, RenderSettings::linearLighting: the converted renderers sum
-		// their light in linear light, LinearLight)
-		cc[6] = g_renderSettings.hdrLook ? (floatScene() ? (g_renderSettings.linearLighting ? 3.0f : 2.0f) : 1.0f) : 0.0f;
-		cc[7] = g_renderSettings.hdrLook ? g_lookDay : 0.0f; // HdrContrast (LookCurve), by day
+		// HdrLook: 2 in the scene's float target (the light summed in linear light, LinearLight, and
+		// the curve in the composite, PS_Composite: LookRedo), else 1 (the curve at the shader's end)
+		cc[6] = floatScene() ? 2.0f : 1.0f;
+		cc[7] = g_lookDay; // HdrContrast (LookCurve), by day
 		cc[8] = fogCamera.x;
 		cc[9] = fogCamera.y;
 		cc[10] = fogCamera.z;
@@ -1887,7 +1876,19 @@ struct DiligentRenderer : DiligentGfx
 		// physical sky has itself: the sky's gaps behind the far clouds veiled by that much, FarClouds)
 		cc[382] = air ? std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f) : 0.0f;
 		cc[383] = 0.0f;
+		void* mapped = nullptr;
+		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
+		memcpy(mapped, cc, sizeof(cc));
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
+		// the same for the composite's fog of war (DiligentPostProcess::Settings::sceneFog)
+		if (!shadows.portraitPass) {
+			std::copy_n(cc + 8, 3, sceneFog);
+			sceneFog[3] = g_renderSettings.fogOff ? 0.0f
+				: std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f);
+			std::copy_n(cc + 16, 4, sceneFog + 4);
+			std::copy_n(cc + 376, 8, sceneFog + 8);
+			std::copy_n(cc + 4, 2, sceneFog + 16);
+		}
 	}
 
 	// Initialisation
@@ -1908,11 +1909,8 @@ struct DiligentRenderer : DiligentGfx
 		scDesc.ColorBufferFormat = TEX_FORMAT_RGBA8_UNORM;
 		scDesc.DepthBufferFormat = TEX_FORMAT_D32_FLOAT;
 		scDesc.Usage = SWAP_CHAIN_USAGE_RENDER_TARGET | SWAP_CHAIN_USAGE_COPY_SOURCE; // for SaveScreenshot
-		// the HDR pipeline (RenderSettings::hdrPipeline): the scene's targets in RGBA16F (read here,
-		// before the renderers make their pipelines: a restart)
-		sceneFormat = g_settings.value<bool>("hdrPipeline", false) ? TEX_FORMAT_RGBA16_FLOAT : scDesc.ColorBufferFormat;
-		if (sceneFormat != scDesc.ColorBufferFormat)
-			printf("HDR pipeline: the scene in RGBA16F\n");
+		// the scene's targets: float, so its light over white is kept to the composite's curve
+		sceneFormat = TEX_FORMAT_RGBA16_FLOAT;
 		const WndNativeHandles handles = WndGetNativeHandles();
 #if PLATFORM_WIN32
 		Win32NativeWindow window{ handles.hwnd };
@@ -1993,15 +1991,15 @@ struct DiligentRenderer : DiligentGfx
 			ShaderCache::Init(device, dxc); // (the compiled shaders kept in the user folder)
 			// the HDR10 output (RenderSettings::hdrOutput, a restart): only on a screen Windows
 			// runs in HDR ("hdrOutputForce": without, for test runs; the screenshots read the
-			// frame, not the swap chain); the scene's targets in RGBA16F with it
+			// frame, not the swap chain)
 			if (g_settings.value<bool>("hdrOutput", false)) {
 				const bool force = g_settings.value<bool>("hdrOutputForce", false);
 				const bool hdrScreen = findHdrScreen(handles.hwnd);
 				if (hdrScreen || force) {
 					hdrOutput = true;
 					scDesc.ColorBufferFormat = TEX_FORMAT_RGB10A2_UNORM;
-					sceneFormat = backFormat = TEX_FORMAT_RGBA16_FLOAT;
-					printf("HDR10 output: on (%s; peak %.0f nits, paper white %.0f), the scene and the frame in RGBA16F\n",
+					backFormat = TEX_FORMAT_RGBA16_FLOAT;
+					printf("HDR10 output: on (%s; peak %.0f nits, paper white %.0f), the frame in RGBA16F\n",
 						hdrScreen ? "the screen is in HDR" : "forced", hdrPeakNits(), g_renderSettings.paperWhite);
 				}
 				else
@@ -2038,7 +2036,6 @@ struct DiligentRenderer : DiligentGfx
 			ferr("Diligent: could not create the swap chain.");
 		if (backFormat == TEX_FORMAT_UNKNOWN)
 			backFormat = swapChain->GetDesc().ColorBufferFormat;
-		scenePipeline = sceneFormat == TEX_FORMAT_RGBA16_FLOAT;
 		if (hdrOutput) {
 			makeFrameTarget();
 			makeHdrEncoder();
@@ -2336,20 +2333,29 @@ struct DiligentRenderer : DiligentGfx
 			const auto now = std::chrono::steady_clock::now();
 			const double cpuMs = lastBegin.time_since_epoch().count() ? std::chrono::duration<double, std::milli>(now - lastBegin).count() : 0.0;
 			lastBegin = now;
-			stamps.slot = (uint32_t)(frame % PROFILER_FRAMES);
 			ProfilerBeginFrame(frame, cpuMs);
 		}
 		manageResidency();
 		if (gpuStart[0]) {
-			const int q = (int)(frame % GPU_QUERY_FRAMES);
-			// this slot's last frame: its time, if the GPU is done with it
-			if (gpuQueryIssued[q]) {
-				QueryDataTimestamp a, b;
-				if (QueryReadable(gpuStart[q]) && QueryReadable(gpuEnd[q])
-					&& gpuStart[q]->GetData(&a, sizeof(a), false) && gpuEnd[q]->GetData(&b, sizeof(b), false) && a.Frequency)
-					g_gpuFrameMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+			// the frames the GPU is done with, the oldest first
+			for (int n = 0; n < GPU_QUERY_FRAMES; n++) {
+				const int q = (gpuQueryNext + n) % GPU_QUERY_FRAMES;
+				if (!gpuQueryIssued[q])
+					continue;
+				if (QueryReadable(gpuStart[q]) && QueryReadable(gpuEnd[q])) {
+					QueryDataTimestamp a, b;
+					if (!gpuStart[q]->GetData(&a, sizeof(a), false) || !gpuEnd[q]->GetData(&b, sizeof(b), false))
+						break; // (not yet: the slot kept)
+					if (a.Frequency)
+						g_gpuFrameMs = (double)(b.Counter - a.Counter) * 1000.0 / (double)a.Frequency;
+				}
+				gpuQueryIssued[q] = false;
 			}
-			ctx->EndQuery(gpuStart[q]);
+			gpuQueryNow = gpuQueryIssued[gpuQueryNext] ? -1 : gpuQueryNext;
+			if (gpuQueryNow >= 0) {
+				gpuQueryNext = (gpuQueryNext + 1) % GPU_QUERY_FRAMES;
+				ctx->EndQuery(gpuStart[gpuQueryNow]);
+			}
 		}
 		setRenderTargets();
 		ctx->SetViewports(1, nullptr, 0, 0);
@@ -2366,10 +2372,10 @@ struct DiligentRenderer : DiligentGfx
 
 	void EndDrawing() override
 	{
-		if (gpuStart[0]) {
-			const int q = (int)(frame % GPU_QUERY_FRAMES);
-			ctx->EndQuery(gpuEnd[q]);
-			gpuQueryIssued[q] = true;
+		if (gpuQueryNow >= 0) {
+			ctx->EndQuery(gpuEnd[gpuQueryNow]);
+			gpuQueryIssued[gpuQueryNow] = true;
+			gpuQueryNow = -1;
 		}
 		if (hdrOutput)
 			hdrEncode();

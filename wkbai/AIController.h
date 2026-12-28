@@ -106,13 +106,14 @@ struct AIController {
 	std::map<uint32_t, Defending> defenders;
 	struct AdvancedWave { uint32_t army, target; Vector3 targetAt; size_t size; };
 	std::vector<AdvancedWave> advancedWaves;
-	float nextLifelineCheck = 0.0f;
+	float nextLifelineCheck = 0.0f, nextFreePeasant = 0.0f;
 	float nextGuardCheck = 0.0f;
 	int guardTrained = 0; // the home guard's soldiers ordered (homeGuard)
 	int surplusTrained = 0; // the surplus's soldiers ordered (homeGuard, with aiWar)
 	int homeGuard(float now);
 	int trained = 0; // soldiers ordered by a Lua AI's ai.train
 	int lifelines = 0; // the food given by the lifeline (AIController::update)
+	int freePeasants = 0; // the opening's gifts of a peasant's food (the same place)
 	// wkbai's seasons: the food kept back for the winter (no spending below it, canAffordObject)
 	float winterReserve = 0.0f, nextWinterCheck = 0.0f;
 	// the ministry AI's resources kept back (food, wood, gold; no spending below them): the Builders' for a
@@ -126,6 +127,9 @@ struct AIController {
 	// the ministry AI's Labour, farms before walls (MinistryEconomy.cpp): the work orders put nobody on
 	// the walls ("Build Wall"), whose wood is paid when a builder begins a piece
 	bool ministryNoWalls = false;
+	// farms placed before the Stables and the other buildings that train fighters, the first Barracks
+	// apart (Labour sets it, MinistryEconomy.cpp; 0: aiEarlyFarms for everyone)
+	int ministryEarlyFarms = 0;
 	float ministryReserve(int r) const { return (reserveBuild[r] > reserveResearch[r] ? reserveBuild[r] : reserveResearch[r]) + reserveWar[r]; }
 	// wkbai's seasons and weather, the AI's answers (AIWeather.cpp, "aiWeather"): whether this
 	// player has them (-1: not decided yet); the units the weather moved, out of the work orders',

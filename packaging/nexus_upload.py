@@ -1,10 +1,18 @@
 """Puts one file on wkbai's Nexus Mods page (warriorkingsbattles/mods/3) by Nexus's v3 API
-(https://api.nexusmods.com/openapi.yaml; "Create mod file" is marked experimental there).
+(https://api.nexusmods.com/openapi.yaml; the calls used are marked experimental there).
 
-    python -I packaging/nexus_upload.py <file> --name "wkbai 0.9.0 installer" --version 0.9.0
-        [--category main|optional|miscellaneous] [--description "..."] [--primary] [--upload]
+A new release is a new version of the file that is there already (--updates, with the number of
+any version of that file: ?file_id= in its address on Nexus, or "file 11" in this script's
+output). The version before it is archived, unless --keep-old:
 
-Without --upload it only shows what it would do and sends nothing. The page's owner decides on
+    python -I packaging/nexus_upload.py <file> --updates 11 --name "wkbai 0.9.3 Prerelease Installer"
+        --version 0.9.3 [--category main|optional|miscellaneous] [--description "..."]
+        [--primary] [--keep-old] [--upload]
+
+0.9.2's files: 11 the installer, 12 the zip, 13 the source (miscellaneous). --new-file instead of
+--updates adds a file of its own, for something the page doesn't have yet.
+
+Without --upload it only shows what it would do and changes nothing. The page's owner decides on
 every upload.
 
 The API key (https://www.nexusmods.com/settings/api-keys) is never a parameter and never printed.
@@ -58,6 +66,10 @@ def send(what, url, method='GET', body=None, headers=None, timeout=600):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('file', type=Path)
+    how = ap.add_mutually_exclusive_group(required=True)
+    how.add_argument('--updates', metavar='NUMBER', help='a new version of this file of the page (the number of any of its versions)')
+    how.add_argument('--new-file', action='store_true', help='a file of its own, beside those the page has')
+    ap.add_argument('--keep-old', action='store_true', help='with --updates: don\'t archive the version before it')
     ap.add_argument('--name', required=True)
     ap.add_argument('--version', required=True)
     ap.add_argument('--category', choices=('main', 'optional', 'miscellaneous'), default='main')
@@ -73,6 +85,10 @@ def main():
         sys.exit('--description: at most 255 characters')
     if args.primary and args.category != 'main':
         sys.exit('--primary: only a main file can be the primary download')
+    if args.updates and not args.updates.isdigit():
+        sys.exit('--updates: the file\'s number, such as 11')
+    if args.keep_old and not args.updates:
+        sys.exit('--keep-old: only with --updates')
     size = args.file.stat().st_size
     with open(args.file, 'rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
@@ -81,15 +97,32 @@ def main():
     print(f'page:     {page["name"]} by {page["uploader"]["name"]} ({page["status"]}), https://www.nexusmods.com/{GAME}/mods/{MOD}')
     print(f'file:     {args.file} ({size / 1e6:.1f} MB)\nSHA-256:  {digest}')
     print(f'as:       "{args.name}", version {args.version}, {args.category}{", primary download" if args.primary else ""}\ntext:     {args.description or "-"}')
-    if not args.upload:
-        print('nothing sent (--upload uploads it)')
-        return
 
     auth = {'apikey': read_key(), 'Accept': 'application/json', 'User-Agent': 'wkbai-release-upload'}
 
     def api(what, path, method='GET', data=None):
         body = None if data is None else json.dumps(data).encode()
         return json.loads(send(what, API + path, method, body, dict(auth, **({'Content-Type': 'application/json'} if body else {})))[1])['data']
+
+    updated = None
+    if args.updates:
+        # (the number counts for the whole game: the file must be one of this page's)
+        updated = api(f'file {args.updates}', f'/games/{GAME}/mod-file-versions/{args.updates}')['file']
+        if updated['id'] not in [f['id'] for f in api('the page\'s files', f'/mods/{page["id"]}/files')['mod_files']]:
+            sys.exit(f'file {args.updates} ("{updated["name"]}") is not on this page')
+        there = api('the file\'s versions', f'/mod-files/{updated["id"]}/versions')['versions']
+        print(f'updates:  "{updated["name"]}", which has ' + ', '.join(f'{v["version"]} ({v["category"]}, file {v["game_scoped_id"]})' for v in there)
+              + ('' if args.keep_old else '; its latest version is archived'))
+        if args.version in [v['version'] for v in there]:
+            sys.exit(f'it has a version {args.version} already')
+        # (catches the source given for a program; the installer and the zip are both main files: read the line above)
+        if args.category not in [v['category'] for v in there]:
+            sys.exit(f'none of its versions is a {args.category} file: wrong --updates or --category?')
+    else:
+        print('updates:  nothing, a file of its own')
+    if not args.upload:
+        print('nothing sent (--upload uploads it)')
+        return
 
     up = api('starting the upload', '/uploads/multipart', 'POST', {'size_bytes': size, 'filename': args.file.name})
     part_size, urls, tags = int(up['part_size_bytes']), up['part_presigned_urls'], []
@@ -111,19 +144,28 @@ def main():
         if time.time() > end:
             sys.exit(f'upload {up["id"]} is not available after 15 minutes: no file was added to the page')
         time.sleep(5)
-    entry = {'upload_id': up['id'], 'mod_id': page['id'], 'name': args.name, 'version': args.version, 'file_category': args.category,
-             'primary_mod_manager_download': args.primary,
+    entry = {'upload_id': up['id'], 'name': args.name, 'version': args.version, 'file_category': args.category,
              # (an installer or the source: nothing a mod manager could put into the game's folder)
              'allow_mod_manager_download': False, **({'description': args.description} if args.description else {})}
+    if updated:
+        path = f'/mod-files/{updated["id"]}/versions'
+        entry['archive_existing_file'] = not args.keep_old
+        if args.primary:  # (left out, the new version takes over from the one before it)
+            entry['primary_mod_manager_download'] = True
+    else:
+        path = '/mod-files'
+        entry.update(mod_id=page['id'], primary_mod_manager_download=args.primary)
     try:
-        made = api('adding the file to the page', '/mod-files', 'POST', entry)
+        made = api('adding the file to the page', path, 'POST', entry)
     except SystemExit as e:
         # (the primary download may have to be one that mod managers may fetch)
         if not (args.primary and 'HTTP 422' in str(e) and 'mod_manager' in str(e)):
             raise
         print(e, '- again with mod manager downloads allowed')
-        made = api('adding the file to the page', '/mod-files', 'POST', dict(entry, allow_mod_manager_download=True))
-    print(f'on the page: "{made["name"]}", file {made["game_scoped_id"]}')
+        made = api('adding the file to the page', path, 'POST', dict(entry, allow_mod_manager_download=True))
+    if updated:
+        made = api('the new version', f'/mod-file-versions/{made["version"]["id"]}')
+    print(f'on the page: "{made["name"]}", file {made["game_scoped_id"]}' + (f', version {made["version"]}, {made["category"]}' if updated else ''))
 
 
 if __name__ == '__main__':

@@ -475,6 +475,9 @@ std::string Ministries::saveText() const
 					out += " " + std::to_string(f);
 				out += "\n";
 			}
+			if (m.progressAt >= 0.0f || m.recalled)
+				out += "MISSION_GO " + std::to_string(m.id) + " " + Num(m.progressAt) + " " + Num(m.bestLeft) + " " + Num(m.bestDist) + " " + std::to_string(m.progressTarget) + " "
+					+ std::to_string(m.progressRazed) + " " + std::to_string(m.progressKills) + " " + (m.recalled ? "1" : "0") + "\n";
 			if (m.ferry || !m.moreFerries.empty() || m.landed) {
 				out += "MISSION_SEA " + std::to_string(m.id) + " " + std::to_string(m.ferry) + " " + (m.landed ? "1" : "0") + " " + std::to_string(m.moreFerries.size());
 				for (uint32_t f : m.moreFerries)
@@ -657,6 +660,22 @@ void Ministries::loadText(Server& server, const std::string& text)
 						m.foundations.push_back(u32());
 				}
 		}
+		else if (tag == "MISSION_GO") {
+			uint32_t id = 0, target = 0;
+			float at = 0.0f, left = 0.0f, dist = 0.0f;
+			int razed = 0, kills = 0, recalled = 0;
+			if (sscanf(rest.c_str(), "%u %f %f %f %u %d %d %d", &id, &at, &left, &dist, &target, &razed, &kills, &recalled) == 8)
+				for (Mission& m : g->missions)
+					if (m.id == id) {
+						m.progressAt = at;
+						m.bestLeft = left;
+						m.bestDist = dist;
+						m.progressTarget = target;
+						m.progressRazed = razed;
+						m.progressKills = kills;
+						m.recalled = recalled != 0;
+					}
+		}
 		else if (tag == "MISSION_SEA") {
 			auto u32 = [&]() { return (uint32_t)strtoul(word(rest, p).c_str(), nullptr, 10); };
 			const uint32_t id = u32();
@@ -677,6 +696,7 @@ void Ministries::loadText(Server& server, const std::string& text)
 			// (the answer to a rush, as Labour sets it: MinistryEconomy.cpp)
 			p->aiController.ministryMilitia = gov->board.get("labour.answerUntil") > gov->now() || gov->board.get("labour.calm") > 0.0;
 			p->aiController.ministryNoWalls = gov->board.get("labour.noWalls") > 0.0;
+			p->aiController.ministryEarlyFarms = (int)gov->board.get("labour.earlyFarms");
 			// (the Generals' budgets kept back again, as the Generals set them: MinistryWar.cpp)
 			for (float& r : p->aiController.reserveWar)
 				r = 0.0f;

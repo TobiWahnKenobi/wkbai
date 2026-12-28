@@ -45,6 +45,42 @@ namespace Ministry {
 	// monks, druids, succubi), engines, monsters, saboteurs (spies); none for the rest
 	enum UnitRoleKind { ROLE_NONE, ROLE_LINE, ROLE_SUPPORT, ROLE_ENGINE, ROLE_MONSTER, ROLE_SABOTEUR, ROLE_COUNT };
 	int UnitRole(const GameSet* gs, const GameObjBlueprint* type);
+	// AIUtil's searches of the same names, for a player with ministries only what it knows: the units in
+	// its sight at Intelligence's last look, the buildings it has ever seen that still stand (the user's
+	// rule: the ministry AI knows only what a player sees). WKB_MINTUNE fog=0: all there are, as before
+	// 2026-12-25 (MinistryIntelligence.cpp)
+	namespace Seen {
+		bool Knows(ServerGameObject* me, const ServerGameObject* o);
+		std::vector<ServerGameObject*> EnemiesNear(ServerGameObject* me, const Vector3& centre, float radius, bool towers);
+		std::vector<ServerGameObject*> EnemyBuildingsNear(ServerGameObject* me, const Vector3& centre, float radius);
+		std::vector<ServerGameObject*> EnemyPeasantsNear(ServerGameObject* me, const Vector3& centre, float radius);
+	}
+	// The posture (MinistryPosture.cpp). An enemy's army by what was seen of it: the fighters known, their
+	// power with what it may have grown by, the training buildings known, and how old the last look at any
+	// of its people or buildings is (-1: none)
+	struct ArmyEstimate { int fighters = 0, trainers = 0; float power = 0.0f, age = -1.0f; };
+	ArmyEstimate EstimateArmy(const Picture& pic, uint32_t player, float now, float populationLimit);
+	struct PostureInput {
+		float now = 0.0f, aggression = 0.5f;
+		bool known = false; // an enemy's army has been seen, so there is a ratio
+		float ratio = 0.0f, age = -1.0f; // our power to theirs; the look's age
+		int fighters = 0; // ours
+		bool danger = false; // at home, for an army at home
+		bool homeLost = false; // the same for an army that is out: what is at home or soon there can't meet it
+		bool broken = false; // the enemy's economy
+		int lookoutsLost = 0; // so far
+	};
+	// the next posture; why it changed, or null
+	const char* NextPosture(PostureState& s, const PostureInput& in);
+	// (the Strategist's, every think; WKB_MINTUNE posture=0 off)
+	void ThinkPosture(Government& g);
+	// An attack's progress clock: whether it came nearer (10 m), razed, killed or wore its target down (by
+	// 1 %) since the last look; else how long ago it did (MinistryWar.cpp)
+	float SinceProgress(Mission& m, float now, uint32_t target, float left, float dist, int kills);
+	// The recall in part (MinistryWar.cpp): the soldiers of the attacks out that can be home in
+	// "recallWithin" seconds, raiders first, the nearest first, until their power is `need`; an attack left
+	// with too few comes home whole. False, and nothing done, when all of them together are not enough
+	bool RecallPart(Government& g, ServerGameObject* me, float need, float threat);
 	std::unique_ptr<Department> MakeEconomy();
 	std::unique_ptr<Department> MakeLabour();
 	std::unique_ptr<Department> MakeIntelligence();   // MinistryIntelligence.cpp
