@@ -290,7 +290,7 @@ void ServerChronicle::update(Server& server)
 				// the weather when it began, for the chronicle's words
 				GameChronicle::Event& e = chron.events[i];
 				if (e.weather < 0 && server.environment.enabled()) {
-					e.weather = server.environment.weatherAt(server, e.at);
+					e.weather = server.environment.weatherAt(server, e.position);
 					e.temperature = server.environment.state.temperatureC;
 					e.snowCover = server.environment.state.snowCover;
 				}
