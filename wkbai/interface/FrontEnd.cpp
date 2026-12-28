@@ -18,6 +18,8 @@
 #include "../Campaign.h"
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
+#include "../HostText.h"
+#include "GeneralNames.h"
 #include "../gfx/bitmap.h"
 #include "../gfx/renderer.h"
 #include "../imgui/imgui.h"
@@ -343,7 +345,7 @@ struct FrontEnd::Impl {
 	std::string currentSave;
 	bool canSave = true;
 	std::vector<Guest> guests;
-	std::vector<std::string> chat;
+	std::vector<std::string> chat, chatShown; // (as it came, and in the player's language)
 	std::string lobbyState, lobbyStatus;
 	// the host's map for a guest (setMapDownload), the host's wait for its guests' (setMapWaiting)
 	std::string joiningTo; // (setJoining)
@@ -970,8 +972,9 @@ struct FrontEnd::Impl {
 				list[i++] = lua.create_table_with("id", g.id, "name", g.name, "requests", sol::as_table(g.requests));
 			return list;
 		});
-		lua.set_function("getChat", [this]() { return sol::as_table(chat); });
+		lua.set_function("getChat", [this]() { return sol::as_table(chatShown); });
 		lua.set_function("getLobbyState", [this]() { return lobbyState; });
+		lua.set_function("generalDisplayName", [](const std::string& english) { return GeneralNames::Display(english); });
 		// agent control: the players an agent plays (the host's list, Client::agentPlayers)
 		lua.set_function("getAgentPlayers", []() {
 			std::vector<std::string> names;
@@ -1040,9 +1043,10 @@ struct FrontEnd::Impl {
 					t["password"] = l.password;
 					t["running"] = l.running;
 					t["versionOk"] = l.version == MatchmakingGameVersion();
-					t["mods"] = mods;
+					t["mods"] = mods == "match" ? Tr("mods.match", "match") : mods == "host sends" ? Tr("mods.host-sends", "host sends")
+						: mods == "differ" ? Tr("mods.differ", "differ") : mods == "no mods" ? Tr("mods.no-mods", "no mods") : mods;
 					t["modsOk"] = modsOk;
-					t["modsWhy"] = why;
+					t["modsWhy"] = HostReasonText(why);
 					t["ping"] = MatchmakingPing(l);
 					games[i++] = t;
 				}
@@ -1671,7 +1675,7 @@ void FrontEnd::setMapDownload(const std::string& state, const std::string& title
 	impl->mapDownloadError = error;
 }
 
-void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = text; }
+void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = HostReasonText(text); }
 
 void FrontEnd::setJoining(const std::string& to, bool relay)
 {
@@ -1684,7 +1688,12 @@ void FrontEnd::setLobby(std::vector<Guest> guests, const std::vector<std::string
 	impl->guests = std::move(guests);
 	// (another size, or the same once the oldest went: Client::addChat)
 	if (chat.size() != impl->chat.size() || (!chat.empty() && chat.back() != impl->chat.back()))
+	{
 		impl->chat = chat;
+		impl->chatShown.clear();
+		for (const std::string& line : chat)
+			impl->chatShown.push_back(HostChatText(line));
+	}
 	impl->lobbyState = state;
-	impl->lobbyStatus = status;
+	impl->lobbyStatus = status.compare(0, 8, "refused:") == 0 ? "refused:" + HostReasonText(status.substr(8)) : status;
 }

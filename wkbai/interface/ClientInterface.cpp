@@ -58,6 +58,7 @@
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
+#include "../HostText.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
 #include "../gfx/bitmap.h"
@@ -1110,9 +1111,12 @@ bool ClientInterface::drawMinimapButtons(int panelX, int panelY)
 		// agent control: a small box inside the arc (the click is hit-tested on the image)
 		{
 			static const char* const names[] = { "military", "economic", "resource", "activity" };
-			static const char* const labels[] = { "Military units on the minimap", "Civilian units on the minimap", "Resources on the minimap", "Display Peasant Activity Interface" };
 			const int bi = (int)(&button - buttons);
-			AgentUi::Add(std::string("minimapButton:") + names[bi], labels[bi], (float)(panelX + button.x + button.cx - 1), (float)(panelY + button.y + button.cy - 1), 3.0f, 3.0f, true);
+			const std::string label = bi == 0 ? Tr("minimap.military", "Military units on the minimap")
+				: bi == 1 ? Tr("minimap.civilian", "Civilian units on the minimap")
+				: bi == 2 ? Tr("minimap.resources", "Resources on the minimap")
+				: Tr("minimap.peasants", "Display Peasant Activity Interface");
+			AgentUi::Add(std::string("minimapButton:") + names[bi], label, (float)(panelX + button.x + button.cx - 1), (float)(panelY + button.y + button.cy - 1), 3.0f, 3.0f, true);
 		}
 		const int lx = UiMouseX() - (panelX + button.x), ly = UiMouseY() - (panelY + button.y);
 		const bool hovered = lx >= 0 && ly >= 0 && lx < button.mask.width && ly < button.mask.height
@@ -1123,7 +1127,7 @@ bool ClientInterface::drawMinimapButtons(int panelX, int panelY)
 		// the top arc: the peasant activity interface (WKB.exe's CEconomicStatsWnd), each click
 		// the next of closed, the idle peasants' bar, all five activities' bars
 		if (hovered && !button.category) {
-			ImGui::SetTooltip("Display Peasant Activity Interface");
+			ImGui::SetTooltip("%s", Tr("minimap.peasants", "Display Peasant Activity Interface").c_str());
 			if (g_mousePressed[SDL_BUTTON_LEFT])
 				peasantActivityMode = peasantActivityMode == -1 ? 0 : peasantActivityMode == 0 ? 1 : -1;
 		}
@@ -2362,7 +2366,7 @@ void ClientInterface::drawLoadingScreen(bool countFrame)
 	// other players as a percentage (100 once loaded)
 	LoadingView view = LoadingGet();
 	if (waitingForOthers)
-		view.label = "Waiting for the other players";
+		view.label = Tr("loading.waiting-for-others", "Waiting for the other players");
 	const float progress = waitingForOthers ? 1.0f : view.step >= 0 ? view.progress : std::clamp((stage - 1) / 8.0f, 0.0f, 1.0f);
 	const int percent = waitingForOthers ? 100 : std::clamp((int)(progress * 100.0f), 0, 99);
 	if (percent != loadingPercentSent) {
@@ -2712,7 +2716,9 @@ void ClientInterface::drawWindGauge()
 	const float scale = std::clamp(io.DisplaySize.y / 1080.0f, 0.7f, 2.0f);
 	const float r = 34.0f * scale;
 	// (its reading below kept on the screen)
-	const float textHalf = std::max(ImGui::CalcTextSize("WSW 30 m/s").x, ImGui::CalcTextSize(WindSpeedName(g_wind.speed)).x) * 0.5f;
+	const std::string name = WindSpeedText(g_wind.speed);
+	const std::string from = CompassText(WindCompass(g_wind.dir.x, g_wind.dir.z));
+	const float textHalf = std::max(ImGui::CalcTextSize("WSW 30 m/s").x, ImGui::CalcTextSize(name.c_str()).x) * 0.5f;
 	const ImVec2 c(io.DisplaySize.x - std::max(r, textHalf) - 14.0f * scale, 150.0f * scale);
 	ImDrawList* dl = HudLayer();
 	// the camera's frame on the ground: up on the screen is where it looks
@@ -2723,12 +2729,12 @@ void ClientInterface::drawWindGauge()
 	dl->AddCircleFilled(c, r, IM_COL32(20, 16, 10, 170), 40);
 	dl->AddCircle(c, r, IM_COL32(200, 170, 110, 220), 40, 2.0f * scale);
 	// north (+z) and the other points
-	const char* points[4] = { "N", "E", "S", "W" };
+	const std::string points[4] = { CompassText("N"), CompassText("E"), CompassText("S"), CompassText("W") };
 	const float px[4] = { 0, 1, 0, -1 }, pz[4] = { 1, 0, -1, 0 };
 	for (int i = 0; i < 4; i++) {
 		const ImVec2 at = screen(px[i], pz[i], r - 8.0f * scale);
-		const ImVec2 size = ImGui::CalcTextSize(points[i]);
-		dl->AddText(ImVec2(at.x - size.x * 0.5f, at.y - size.y * 0.5f), i == 0 ? IM_COL32(255, 220, 120, 255) : IM_COL32(190, 180, 160, 200), points[i]);
+		const ImVec2 size = ImGui::CalcTextSize(points[i].c_str());
+		dl->AddText(ImVec2(at.x - size.x * 0.5f, at.y - size.y * 0.5f), i == 0 ? IM_COL32(255, 220, 120, 255) : IM_COL32(190, 180, 160, 200), points[i].c_str());
 	}
 	// the arrow: from upwind to downwind, longer and redder the stronger (with the gust now)
 	const float s = g_wind.strength();
@@ -2740,21 +2746,20 @@ void ClientInterface::drawWindGauge()
 	const ImVec2 b(back.x - c.x, back.y - c.y), sd(side.x - c.x, side.y - c.y);
 	dl->AddTriangleFilled(head, ImVec2(head.x + b.x + sd.x, head.y + b.y + sd.y), ImVec2(head.x + b.x - sd.x, head.y + b.y - sd.y), col);
 	// the reading below: from where, how fast (the mean), its name
-	char text[64];
-	snprintf(text, sizeof(text), "%s %.0f m/s", WindCompass(g_wind.dir.x, g_wind.dir.z), g_wind.speed);
-	ImVec2 size = ImGui::CalcTextSize(text);
-	dl->AddText(ImVec2(c.x - size.x * 0.5f, c.y + r + 4.0f * scale), IM_COL32(235, 225, 200, 255), text);
-	const char* name = WindSpeedName(g_wind.speed);
-	size = ImGui::CalcTextSize(name);
-	dl->AddText(ImVec2(c.x - size.x * 0.5f, c.y + r + 4.0f * scale + ImGui::GetTextLineHeight()), IM_COL32(190, 180, 160, 220), name);
+	const std::string text = Tr("wind.reading", "{from} {speed} m/s", { { "from", from }, { "speed", LocalNumber(g_wind.speed, 0) } });
+	ImVec2 size = ImGui::CalcTextSize(text.c_str());
+	dl->AddText(ImVec2(c.x - size.x * 0.5f, c.y + r + 4.0f * scale), IM_COL32(235, 225, 200, 255), text.c_str());
+	size = ImGui::CalcTextSize(name.c_str());
+	dl->AddText(ImVec2(c.x - size.x * 0.5f, c.y + r + 4.0f * scale + ImGui::GetTextLineHeight()), IM_COL32(190, 180, 160, 220), name.c_str());
 	// its tooltip
 	const ImVec2 m = io.MousePos;
 	if ((m.x - c.x) * (m.x - c.x) + (m.y - c.y) * (m.y - c.y) < r * r) {
 		ImGui::BeginTooltip();
-		ImGui::Text("Wind from %s at %.1f m/s (%s), now %.1f m/s", WindCompass(g_wind.dir.x, g_wind.dir.z), g_wind.speed, WindSpeedName(g_wind.speed), g_wind.now());
+		ImGui::TextUnformatted(Tr("wind.tip", "Wind from {from} at {speed} m/s ({name}), now {now} m/s", { { "from", from },
+			{ "speed", LocalNumber(g_wind.speed, 1) }, { "name", name }, { "now", LocalNumber(g_wind.now(), 1) } }).c_str());
 		if (client->environmentSettings.windEffects)
-			ImGui::TextUnformatted("Boats run faster before it and slower into it. It fans wildfires\nand chills units in the cold.");
-		ImGui::TextDisabled("Options, Interface: \"Wind gauge (direction and strength)\" to hide it");
+			ImGui::TextUnformatted(Tr("wind.tip.effects", "Boats run faster before it and slower into it. It fans wildfires\nand chills units in the cold.").c_str());
+		ImGui::TextDisabled("%s", Tr("wind.tip.hide", "Options, Interface: \"Wind gauge (direction and strength)\" to hide it").c_str());
 		ImGui::EndTooltip();
 	}
 }
@@ -2831,13 +2836,17 @@ void ClientInterface::drawChronicle()
 	};
 	if (statisticsOpen) {
 		ImGui::SetNextWindowPos(ImVec2(20, 110), ImGuiCond_FirstUseEver);
-		ImGui::SetNextWindowSize(ImVec2(640, 400), ImGuiCond_FirstUseEver);
-		if (ImGui::Begin("Statistics (F6)", &statisticsOpen)) {
+		ImGui::SetNextWindowSize(ImVec2(720, 400), ImGuiCond_FirstUseEver);
+		if (ImGui::Begin((Tr("stats.title", "Statistics (F6)") + "###Statistics (F6)").c_str(), &statisticsOpen)) {
 			if (outcome != 0 && !replayMode)
-				ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s: every player shown", outcome == 1 ? "You have won" : "You have been defeated");
-			if (ImGui::BeginTable("stats", 9, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
-				for (const char* h : { "Player", "Food", "Wood", "Gold", "Peasants", "Soldiers", "Buildings", "Units lost", "Buildings lost" })
-					ImGui::TableSetupColumn(h);
+				ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", (outcome == 1 ? Tr("stats.won", "You have won: every player shown")
+					: Tr("stats.lost", "You have been defeated: every player shown")).c_str());
+			// (each column as wide as its heading and names need)
+			if (ImGui::BeginTable("stats", 9, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
+				for (const std::string& h : { Tr("stats.player", "Player"), Tr("stats.food", "Food"), Tr("stats.wood", "Wood"), Tr("stats.gold", "Gold"),
+					Tr("stats.peasants", "Peasants"), Tr("stats.soldiers", "Soldiers"), Tr("stats.buildings", "Buildings"),
+					Tr("stats.units-lost", "Units lost"), Tr("stats.buildings-lost", "Buildings lost") })
+					ImGui::TableSetupColumn(h.c_str());
 				ImGui::TableHeadersRow();
 				for (const auto& [id, list] : chronicle.samples) {
 					if (list.empty() || !shownPlayer(id))
@@ -2853,8 +2862,12 @@ void ClientInterface::drawChronicle()
 				}
 				ImGui::EndTable();
 			}
-			static const char* shown[6] = { "Food", "Wood", "Gold", "Peasants", "Soldiers", "Buildings" };
-			ImGui::Combo("Graph", &statisticsShown, shown, 6);
+			const std::string kinds[6] = { Tr("stats.food", "Food"), Tr("stats.wood", "Wood"), Tr("stats.gold", "Gold"),
+				Tr("stats.peasants", "Peasants"), Tr("stats.soldiers", "Soldiers"), Tr("stats.buildings", "Buildings") };
+			const char* shown[6];
+			for (int i = 0; i < 6; i++)
+				shown[i] = kinds[i].c_str();
+			ImGui::Combo((Tr("stats.graph", "Graph") + "###Graph").c_str(), &statisticsShown, shown, 6);
 			// the graph: each player's line in its colour, over the game so far
 			const ImVec2 p0 = ImGui::GetCursorScreenPos();
 			const ImVec2 size(std::max(ImGui::GetContentRegionAvail().x, 100.0f), std::max(ImGui::GetContentRegionAvail().y - 4.0f, 80.0f));
@@ -2920,7 +2933,7 @@ void ClientInterface::drawChronicle()
 	if (timelineOpen) {
 		ImGui::SetNextWindowPos(ImVec2(680, 110), ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowSize(ImVec2(520, 400), ImGuiCond_FirstUseEver);
-		if (ImGui::Begin(Tr("timeline.title", "Timeline (F7)").c_str(), &timelineOpen)) {
+		if (ImGui::Begin((Tr("timeline.title", "Timeline (F7)") + "###Timeline (F7)").c_str(), &timelineOpen)) {
 			// two views of the same events: the chronicle (a historian's paragraphs, oldest first,
 			// like a journal) and the statistics (the numbers, newest first)
 			const bool story = g_settings.value("timelineChronicle", true);
@@ -5052,7 +5065,7 @@ void ClientInterface::chatFrame()
 	for (; chatSeen < trimmed + client->chatMessages.size(); chatSeen++) {
 		const std::string& msg = client->chatMessages[chatSeen - trimmed];
 		if (!msg.empty() && msg[0] != '!') // script lines (tests, the debugger)
-			chatLines.push_back({ msg, now });
+			chatLines.push_back({ HostChatText(msg), now });
 	}
 	if (chatLines.size() > 50)
 		chatLines.erase(chatLines.begin(), chatLines.end() - 50);
@@ -5191,10 +5204,16 @@ void ClientInterface::chatDraw()
 		if (!chatOpen && age > 15000)
 			continue;
 		const int alpha = chatOpen ? 255 : (int)(255 * std::clamp((15000 - age) / 2000.0f, 0.0f, 1.0f));
-		const char* text = chatLines[i].first.c_str();
 		// (a line to the allies only in pale blue, the spectators' in pale grey)
 		const bool allies = chatLines[i].first.find(" (to allies): ") != std::string::npos;
 		const bool spectators = chatLines[i].first.find(" (spectators): ") != std::string::npos;
+		// (sent in English, as the host checks it: shown in this player's language)
+		std::string line = chatLines[i].first;
+		if (allies)
+			line.replace(line.find(" (to allies): "), 14, Tr("chat.mark.allies", " (to allies): "));
+		else if (spectators)
+			line.replace(line.find(" (spectators): "), 15, Tr("chat.mark.spectators", " (spectators): "));
+		const char* text = line.c_str();
 		// (on a dim band, readable on the bright sky and snow)
 		const float width = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
 		dl->AddRectFilled(ImVec2(x - 4, y - 1), ImVec2(x + width + 5, y + size + 1), IM_COL32(0, 0, 0, alpha * 2 / 5), 3.0f);
@@ -5209,11 +5228,11 @@ void ClientInterface::chatDraw()
 		ImGui::SetNextWindowBgAlpha(0.6f);
 		ImGui::Begin("##chat", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
 		if (client->spectator)
-			ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.85f, 1.0f), "To spectators:");
+			ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.85f, 1.0f), "%s", Tr("chat.to-spectators", "To spectators:").c_str());
 		else if (chatAllies)
-			ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "To allies:");
+			ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", Tr("chat.to-allies", "To allies:").c_str());
 		else
-			ImGui::TextUnformatted("Say:");
+			ImGui::TextUnformatted(Tr("chat.say", "Say:").c_str());
 		ImGui::SameLine();
 		if (chatFocus) {
 			ImGui::SetKeyboardFocusHere();
@@ -6294,17 +6313,18 @@ void ClientInterface::iter()
 		const uint32_t me = client->clientPlayer ? client->clientPlayer->id : 0;
 		if (pause && pauseInfo.limited && (!me || pauseInfo.leftMs(me) == 0)) {
 			const uint32_t window = pauseInfo.windowMs ? pauseInfo.windowMs : 1;
-			pauseNotice = !me ? std::string("Only the players can pause the game")
-				: pauseInfo.allowanceMs == 0 ? std::string("Pausing is off in this game")
-				: "Your pause time is used up: " + std::to_string(pauseInfo.allowanceMs / 60000) + " minutes again in "
-					+ PauseClock(window - client->timeManager.psCurrentTime % window) + " of game time";
+			pauseNotice = !me ? Tr("pause.players-only", "Only the players can pause the game")
+				: pauseInfo.allowanceMs == 0 ? Tr("pause.off", "Pausing is off in this game")
+				: TrN("pause.used-up", "Your pause time is used up: {n} minute again in {time} of game time",
+					"Your pause time is used up: {n} minutes again in {time} of game time", pauseInfo.allowanceMs / 60000,
+					{ { "time", PauseClock(window - client->timeManager.psCurrentTime % window) } });
 			pauseNoticeAt = (uint32_t)SDL_GetTicks();
 		}
 		else
 			client->sendPauseRequest(pause);
 	}
 	if ((KeyPressed(KeyAction::SpeedUp) || KeyPressed(KeyAction::SlowDown)) && !replayMode && pauseInfo.limited) {
-		pauseNotice = "The game speed can't be changed in a multiplayer game";
+		pauseNotice = Tr("pause.speed-fixed", "The game speed can't be changed in a multiplayer game");
 		pauseNoticeAt = (uint32_t)SDL_GetTicks();
 	}
 	else {
@@ -6457,7 +6477,7 @@ void ClientInterface::iter()
 	if (!singlePlayer && client->getLevel() && !(frontEnd && frontEnd->isOpen()))
 		chatDraw();
 	if (lockstepWaiting && client->getLevel())
-		if (const std::string text = lockstepWaiting(); !text.empty()) {
+		if (const std::string text = HostReasonText(lockstepWaiting()); !text.empty()) {
 			// under the top panel, in the middle
 			ImDrawList* fg = HudLayer();
 			const ImVec2 size = ImGui::CalcTextSize(text.c_str());
@@ -6469,23 +6489,25 @@ void ClientInterface::iter()
 		bool rejoinable = false;
 		std::string why = lockstepStopped(&rejoinable);
 		if (!why.empty()) {
+			// (the button says it; the host's older wording has a colon)
+			for (const char* join : { "; join it again from the Multiplayer menu", ": join it again from the Multiplayer menu" })
+				if (const size_t menu = why.find(join); rejoinable && menu != std::string::npos)
+					why.erase(menu);
+			why = HostReasonText(why);
 			why[0] = (char)toupper((unsigned char)why[0]);
-			// (the button says it)
-			if (const size_t menu = why.find("; join it again from the Multiplayer menu"); rejoinable && menu != std::string::npos)
-				why.erase(menu);
 			const ImVec2 display = ImGui::GetIO().DisplaySize;
 			ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.4f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 			ImGui::SetNextWindowSize(ImVec2(std::min(560.0f, display.x - 40.0f), 0.0f), ImGuiCond_Always);
-			if (ImGui::Begin(rejoinable ? "You left the game###lockstepStopped" : "The game stopped###lockstepStopped", nullptr,
+			if (ImGui::Begin(((rejoinable ? Tr("stopped.left", "You left the game") : Tr("stopped.title", "The game stopped")) + "###lockstepStopped").c_str(), nullptr,
 				ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
 				ImGui::TextWrapped("%s.", why.c_str());
 				ImGui::Spacing();
 				if (rejoinable) {
-					if (ImGui::Button("Join again"))
+					if (ImGui::Button((Tr("stopped.join-again", "Join again") + "###Join again").c_str()))
 						leaveAction = "rejoin";
 					ImGui::SameLine();
 				}
-				if (ImGui::Button("Main menu"))
+				if (ImGui::Button((Tr("stopped.main-menu", "Main menu") + "###Main menu").c_str()))
 					leaveAction = "exit_to_menu";
 			}
 			ImGui::End();
@@ -6810,9 +6832,9 @@ void ClientInterface::iter()
 				// named the action, and the red fist read as "on", the play test of 2026-11-19)
 				const std::string& name = client->gameSet->commands.getString(cmd);
 				if (name == "Aggression")
-					return "Attack at will: off - click to turn on";
+					return Tr("panel.attack-at-will.off", "Attack at will: off - click to turn on");
 				if (name == "Passivity")
-					return "Attack at will: on - click to turn off";
+					return Tr("panel.attack-at-will.on", "Attack at will: on - click to turn off");
 				if (!cmd->defaultHint.empty())
 					return GSCondition::getFormattedHint(cmd->defaultHint, cmd->defaultHintValues, lang, &ctx);
 				return client->gameSet->commands.getString(cmd);
@@ -7951,7 +7973,7 @@ void ClientInterface::iter()
 							if (auto vt = it->second->itemValues.find(fertilityItem); vt != it->second->itemValues.end())
 								fertility = vt->second;
 						const char* key = fertility <= 0.5f ? "TOOLTIP_ARID_FARM" : fertility >= 1.5f ? "TOOLTIP_FERTILE_FARM" : "TOOLTIP_FARM";
-						ImGui::SetTooltip("%s\nFertility %d%%", lang.getText(key).c_str(), (int)std::lround(fertility * 100.0f));
+						ImGui::SetTooltip("%s\n%s", lang.getText(key).c_str(), Tr("tooltip.fertility", "Fertility {percent}%", { { "percent", std::to_string(std::lround(fertility * 100.0f)) } }).c_str());
 					}
 				}
 				planEntities.reserve(plan.toCreate.size());
@@ -8665,7 +8687,7 @@ namespace {
 			return GeneralNames::Display(general.substr(0, general.size() - 10));
 		if (!p->name.empty())
 			return p->name;
-		return "Player " + std::to_string(p->id);
+		return Tr("player.numbered", "Player {n}", { { "n", std::to_string(p->id) } });
 	}
 }
 
@@ -9026,8 +9048,9 @@ std::string ClientInterface::pauseLineText()
 		const uint32_t left = p.leftMs(p.owner) > since ? p.leftMs(p.owner) - since : 0;
 		const ClientGameObject* owner = client->findObject(p.owner);
 		if (client->clientPlayer && client->clientPlayer->id == p.owner)
-			return "Paused: " + PauseClock(left) + " of your pause time left";
-		return "Paused by " + (owner ? DiplomacyPlayerName(owner) : std::string("a player")) + ": " + PauseClock(left) + " of their pause time left";
+			return Tr("pause.yours", "Paused: {time} of your pause time left", { { "time", PauseClock(left) } });
+		return Tr("pause.theirs", "Paused by {name}: {time} of their pause time left",
+			{ { "name", owner ? DiplomacyPlayerName(owner) : Tr("pause.a-player", "a player") }, { "time", PauseClock(left) } });
 	}
 	if (!pauseNotice.empty() && now - pauseNoticeAt < 5000)
 		return pauseNotice;
