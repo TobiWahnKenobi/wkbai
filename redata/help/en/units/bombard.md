@@ -43,7 +43,7 @@ The bombard is an early cannon: 45 damage (50 to buildings) every 10 seconds or 
 
 <!-- gen:needs -->
 - [Bombard Upgrade](../upgrades/gunpowder.md)
-- Not on the pure paths: the button goes once you build a [Statue of the Archangel](../buildings/michael-statue.md) or a [The Wickerman](../buildings/wickerman.md).
+- Not on the pure paths: the button goes once you build a [Statue of the Archangel](../buildings/michael-statue.md) or [The Wickerman](../buildings/wickerman.md).
 <!-- /gen:needs -->
 
 ## Leads to

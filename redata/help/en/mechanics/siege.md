@@ -44,7 +44,7 @@ Fire does steady damage too ([buildings and construction](buildings-and-construc
 
 ## Defending
 
-- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), [Unaligned to Technological](../upgrades/unaligned-wall-to-technological-wall.md), [Technological to Celestial](../upgrades/technological-wall-to-celestial-wall.md)).
+- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Fortified Wall Upgrade](../upgrades/stockade-to-unaligned-wall.md), [Battlements Upgrade](../upgrades/unaligned-wall-to-technological-wall.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md)).
 - **Gatehouses** let your troops out and keep enemies in front of the wall. Open and close them from their panel.
 - **Towers and forts** shoot when garrisoned ([garrisons](buildings-and-construction.md#garrisons)). A garrison is thrown out, unhurt, when its building falls below 10%.
 - **Repair** walls with peasants ([Repair Wall](../commands/repair-wall.md)), even under attack.

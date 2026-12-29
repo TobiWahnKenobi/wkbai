@@ -8,7 +8,7 @@ order: 10
 
 ## Role
 
-The [Holy Warrior](../units/monastic-knight.md) hands out food to one of your [formations](../controls/formations.md): every wounded soldier in it gets back a few hit points for each ration, paid from your food store.
+The game names this order after Baron Artos, but it is the [Holy Warrior](../units/monastic-knight.md) who gives it. He hands out food to one of your [formations](../controls/formations.md): every wounded soldier in it gets back a few hit points for each ration, paid from your food store.
 
 ## How it works
 

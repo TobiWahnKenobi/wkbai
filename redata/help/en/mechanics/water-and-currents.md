@@ -48,7 +48,7 @@ Once a second, each unit in moving water is pushed along the flow and may lose s
 
 - **War machines** (rams, bombards, trebuchets, mangonels, siege towers, carts, the DeathWyrm and the like) can't swim. Where the water is deep or flooded enough to carry them, they sink, losing 15 % a second, dragged along at a third of the current as they go under. In shallow water they are only dragged a little.
 - **Huge creatures** (the Behemoth, the large Elementals, the Spider Demon) drift with the current but can't swim out, and are hurt like anyone.
-- **The Archangel Michael and Abaddon** walk the river bed untouched: the water neither carries nor hurts them. They also no longer drown in floods or fall through thawing ice, whether the currents are on or off.
+- **The Archangel and Abaddon** walk the river bed untouched: the water neither carries nor hurts them. They also no longer drown in floods or fall through thawing ice, whether the currents are on or off.
 
 ## Paths and the AI
 

@@ -1367,6 +1367,8 @@ def phrase_list():
 
 def translate(md):
     """Generated Markdown in LANG's phrases; links, code and the facts block stay as they are."""
+    if LANG["code"] == "en":   # "a [Observatory]" -> "an ...", "a [The Wickerman]" -> "The ..."
+        return re.sub(r"\ba (?=\[[AEIO])", "an ", re.sub(r"\ba (?=\[The )", "", md))
     table = {k: v for k, v in LANG["phrases"].items() if v}
     if not table and LANG.get("decimal", ".") == ".":
         return md
@@ -1529,8 +1531,7 @@ def update_page(text, p):
     for key in GEN_KEYS:
         if key in p.sections:
             parts[key] = gen(key, p.sections[key] or "-")
-    if LANG["code"] != "en":
-        parts = {k: translate(v) for k, v in parts.items()}
+    parts = {k: translate(v) for k, v in parts.items()}
     for key, new in parts.items():
         pat = re.compile(r"<!-- gen:" + key + r" -->.*?<!-- /gen:" + key + r" -->", re.S)
         if new and pat.search(text):

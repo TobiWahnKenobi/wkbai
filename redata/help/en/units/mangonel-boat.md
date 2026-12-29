@@ -58,7 +58,7 @@ The Carrack is a warship with a catapult: 600 hit points, armour 19 all round an
 ## Needs
 
 <!-- gen:needs -->
-- building a [Arcanum](../buildings/arcanum.md) or building a [Armoury](../buildings/armoury-stone.md)
+- building an [Arcanum](../buildings/arcanum.md) or building an [Armoury](../buildings/armoury-stone.md)
 <!-- /gen:needs -->
 
 ## Leads to

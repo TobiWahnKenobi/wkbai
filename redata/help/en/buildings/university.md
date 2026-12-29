@@ -27,11 +27,11 @@ blueprint: University
 
 ## Role
 
-The university is the Renaissance centre of research: gunpowder, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
+The university is the Renaissance centre of research: bombards, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
 
 ## What it does
 
-- **Research:** gunpowder, rocketry, espionage, the bayonet and the advanced mills (see the list below).
+- **Research:** the Bombard Upgrade, rocketry, espionage, the bayonet and the advanced mills (see the list below).
 - **Renaissance Palace:** finishing it turns your Castle into the Renaissance Palace.
 
 ## Defence
@@ -50,8 +50,8 @@ The university is the Renaissance centre of research: gunpowder, rocketry, espio
 ## Needs
 
 <!-- gen:needs -->
-- building a [Observatory](observatory.md)
-- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or a [The Wickerman](wickerman.md).
+- building an [Observatory](observatory.md)
+- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or [The Wickerman](wickerman.md).
 <!-- /gen:needs -->
 
 ## Leads to
@@ -69,5 +69,5 @@ The university is the Renaissance centre of research: gunpowder, rocketry, espio
 
 ## Tips
 
-- Gunpowder here unlocks gunners, bombards and bombard boats.
+- The [Bombard Upgrade](../upgrades/gunpowder.md) unlocks bombards and Galleasses.
 - Finishing it also turns your Castle into the Renaissance Palace.

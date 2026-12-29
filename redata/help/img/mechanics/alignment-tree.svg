@@ -51,7 +51,7 @@
   <text class="h" x="460" y="172">Windmill or Sawmill</text>
   <text class="s" x="460" y="190">Manor → Keep</text>
   <rect class="pag" x="755" y="150" width="150" height="50" rx="6"/>
-  <text class="h" x="770" y="172">Temple</text>
+  <text class="h" x="770" y="172">Sacred Grove</text>
   <text class="s" x="770" y="190">Manor → Keep</text>
   <line class="l" x1="215" y1="95" x2="215" y2="148"/>
   <line class="l" x1="520" y1="95" x2="520" y2="148"/>
@@ -63,9 +63,9 @@
   <text class="s" x="155" y="305">Keep → Castle</text>
   <rect class="ren" x="445" y="265" width="150" height="50" rx="6"/>
   <text class="h" x="460" y="287">Observatory</text>
-  <text class="s" x="460" y="305">needs the Sawmill</text>
+  <text class="s" x="460" y="305">needs either mill</text>
   <rect class="pag" x="755" y="265" width="150" height="50" rx="6"/>
-  <text class="h" x="770" y="287">Black Mass</text>
+  <text class="h" x="762" y="287" font-size="13">Temple of the Moon</text>
   <text class="s" x="770" y="305">Keep → Castle</text>
   <line class="l" x1="215" y1="200" x2="215" y2="263"/>
   <line class="l" x1="520" y1="200" x2="520" y2="263"/>
@@ -74,9 +74,9 @@
 
   <!-- tier 3 -->
   <rect class="imp" x="90" y="385" width="150" height="58" rx="6"/>
-  <text class="h" x="104" y="407">Michael Statue</text>
-  <text class="s" x="104" y="425">after the Crusade</text>
-  <text class="s" x="104" y="439">research</text>
+  <text class="h" x="104" y="402">Statue of the</text>
+  <text class="h" x="104" y="418">Archangel</text>
+  <text class="s" x="104" y="436">after the Crusade</text>
   <rect class="mix" x="265" y="385" width="160" height="58" rx="6"/>
   <text class="h" x="279" y="407">Scriptorium</text>
   <text class="s" x="279" y="425">Cathedral and</text>
@@ -86,11 +86,11 @@
   <text class="s" x="460" y="425">Observatory</text>
   <rect class="mix" x="615" y="385" width="160" height="58" rx="6"/>
   <text class="h" x="629" y="407">Arcanum</text>
-  <text class="s" x="629" y="425">Black Mass and</text>
+  <text class="s" x="629" y="425">Temple of the Moon and</text>
   <text class="s" x="629" y="439">Observatory</text>
   <rect class="pag" x="795" y="385" width="150" height="58" rx="6"/>
   <text class="h" x="809" y="407">Wickerman</text>
-  <text class="s" x="809" y="425">Black Mass</text>
+  <text class="s" x="809" y="425">Temple of the Moon</text>
 
   <line class="l" x1="190" y1="315" x2="165" y2="383"/>
   <line class="l" x1="250" y1="315" x2="320" y2="383"/>

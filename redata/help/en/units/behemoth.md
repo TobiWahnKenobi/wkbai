@@ -42,7 +42,7 @@ The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit
 ## Needs
 
 <!-- gen:needs -->
-- building a [The Wickerman](../buildings/wickerman.md)
+- building [The Wickerman](../buildings/wickerman.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

@@ -37,5 +37,5 @@ Stops ranged units and shooting buildings from opening fire on their own, until 
 ## Tips
 
 - Hold fire to keep hidden or to let the enemy come into a trap.
-- Holding fire keeps ammunition for the target you choose: archers and gunners won't spend arrows on a passing scout.
+- Holding fire keeps ammunition for the target you choose: archers and gunners won't spend their shots on a passing scout.
 - Press [Fire at Will](fire-at-will.md) on new siege engines once they are in place, or they stand idle while enemies walk past.

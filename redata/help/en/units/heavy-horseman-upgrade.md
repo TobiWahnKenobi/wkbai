@@ -36,13 +36,13 @@ The War Rider is the [Battle Rider](heavy-horseman.md) after the Wickerman's gat
 
 <!-- gen:trained -->
 - **Trained at:** [Stables](../buildings/stables.md)
-- **Comes from:** [Battle Rider](heavy-horseman.md), building a [The Wickerman](../buildings/wickerman.md)
+- **Comes from:** [Battle Rider](heavy-horseman.md), building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:trained -->
 
 ## Needs
 
 <!-- gen:needs -->
-- building a [The Wickerman](../buildings/wickerman.md)
+- building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:needs -->
 
 ## Leads to

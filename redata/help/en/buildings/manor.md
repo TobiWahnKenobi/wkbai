@@ -54,7 +54,7 @@ The Manor is the heart of your town. It trains peasants and carts, stores goods,
 ## Needs
 
 <!-- gen:needs -->
-- building a [Imperial Castle](castle-celestial.md) or building a [Pagan Castle](castle-pagan.md) or building a [Renaissance Castle](castle-tech.md)
+- building an [Imperial Castle](castle-celestial.md) or building a [Pagan Castle](castle-pagan.md) or building a [Renaissance Castle](castle-tech.md)
 <!-- /gen:needs -->
 
 ## Leads to

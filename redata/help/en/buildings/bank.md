@@ -50,8 +50,8 @@ The bank is a late economy building of the Renaissance side. It costs 600 wood, 
 ## Needs
 
 <!-- gen:needs -->
-- building a [Observatory](observatory.md)
-- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or a [The Wickerman](wickerman.md).
+- building an [Observatory](observatory.md)
+- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or [The Wickerman](wickerman.md).
 <!-- /gen:needs -->
 
 ## Leads to
