@@ -10048,6 +10048,11 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::causeName("drowned in the tide") == "in der Flut ertrunken", "German: " + ChronicleNarrator::causeName("drowned in the tide"));
 		check(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet") == "erschlagen von einem Tribok von Saint Jane", "German: " + ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"));
 	}
+	check(ChronicleNarrator::capital("\xC3\xA9" "claireur") == "\xC3\x89" "claireur" && ChronicleNarrator::capital("lancier") == "Lancier", "an accented letter's capital");
+	if (ChronicleNarrator::load("fr")) {
+		check(ChronicleNarrator::title(events[0]) == "Bataille devant Nen Hithoel", "French: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanciers", "French: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
@@ -10066,7 +10071,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true;
+	bool english = true, french = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10196,7 +10201,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos)
+				if (rest.find(word) != std::string::npos && !(french && (!strcmp(word, " a ") || !strcmp(word, "illage")))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10219,6 +10224,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
+	french = code == "fr";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;

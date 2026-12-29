@@ -2586,10 +2586,7 @@ std::string UnitAgeText(Client* client, uint32_t id)
 static std::string KillsText(int kills) { return TrN("panel.kills", "{n} kill", "{n} kills", (uint64_t)std::max(0, kills)); }
 static std::string UnitTypeText(const std::string& type)
 {
-	std::string name = ChronicleNarrator::typeName(type, 1);
-	if (!name.empty() && name[0] >= 'a' && name[0] <= 'z')
-		name[0] -= 'a' - 'A';
-	return name;
+	return ChronicleNarrator::capital(ChronicleNarrator::typeName(type, 1));
 }
 
 void ClientInterface::drawUnitHistoryOverlay()
