@@ -6,7 +6,7 @@
 #include "Environment.h"
 #include "ServerEnvironment.h"
 #include "gameset/gameset.h"
-#include "movement.h"
+#include "Movement.h"
 #include "network.h"
 #include "server.h"
 #include "terrain.h"
