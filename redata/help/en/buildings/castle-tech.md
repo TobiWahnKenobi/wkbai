@@ -43,7 +43,7 @@ The Renaissance Castle is your Manor's third level. The Keep becomes this Castle
 ## Built by
 
 <!-- gen:trained -->
-- **Comes from:** building a [Observatory](observatory.md)
+- **Comes from:** building an [Observatory](observatory.md)
 <!-- /gen:trained -->
 
 ## Needs

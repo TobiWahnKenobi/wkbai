@@ -49,7 +49,7 @@ The peasant is the worker of your town. Peasants gather food, wood, stone and go
 ## Weak against
 
 - **Everything.** Light cavalry and raiders are the worst: a [Vandavar Barbarian](vandavar.md) kills one in four blows, and kills of loaded workers hand their goods to the raider.
-- The [Archangel](michael.md) and similar demons make peasants flee on sight.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make peasants flee on sight.
 
 ## Trained at / Built by
 

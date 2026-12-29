@@ -36,9 +36,9 @@ Under the table, pick one value in **Graph** (Food, Wood, Gold, Peasants, Soldie
 
 In a game you see only the events you saw (with fog of war on): in sight, or with your own units in them. In a replay, and after the game's end, all of them.
 
-Two views, switched at the top of the window (the choice is kept, option [Timeline told as a chronicle](help:option/timelineChronicle)):
-
 **In your language:** both views, the export and the announcements are told in the [language](help:option/language) you chose, and the open timeline changes with it at once. The regions' names stay as they are. A language whose chronicle isn't complete has it in English.
+
+Two views, switched at the top of the window (the choice is kept, option [Timeline (F7) told as a chronicle](help:option/timelineChronicle)):
 
 ### Chronicle view
 

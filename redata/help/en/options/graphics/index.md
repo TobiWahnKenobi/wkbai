@@ -32,7 +32,7 @@ The frame times below were measured at 1920 x 1080 on a Radeon RX 6900 XT; a slo
 - **Cloud quality** High or Ultra: up to about 2.5 ms a frame more than Medium when much sky is in view. The biggest single cost.
 - **Water** and **Waterfalls:** about 0.6 ms a frame at High and 0.9 ms at Ultra over Original, on a view with a big river and a waterfall.
 - **Anti-aliasing** AMD FSR 3.1 at full resolution: about 0.5 ms; with FSR 3.1 upscaling the frame gets faster instead.
-- **Ray-traced reflections:** about 0.3 to 0.4 ms. Ray-traced shadows cost about what the shadow map they replace costs.
+- **Ray-traced reflections:** about 0.3 to 0.4 ms. Ray-traced shadows cost about 5 to 6 ms more than the shadow map they replace, but less work for the processor ([Ray-traced shadows](shadows-light.md#ray-traced-shadows)).
 - **Bounced light** (dynamic GI) Low or High: 0.1 to 0.3 ms.
 - **Extend map:** almost nothing per frame, but building the far land takes seconds when a map loads: a few seconds at Medium and High, up to about 12 seconds at Ultra (less once it is kept on disk).
 - Most other settings (grass, fog, rainbows, the picture controls, model lighting) cost too little to measure.

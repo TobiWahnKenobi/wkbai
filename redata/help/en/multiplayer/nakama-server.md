@@ -294,11 +294,11 @@ Every player, the server's owner too, does this once:
 ## Check that it works
 
 1. Open **Multiplayer** and the **Find Games** tab. Below the local network's games there is a heading with your server's name. While wkbai signs in, it says "(signing in)". When it is ready and nobody hosts, it says "(no games found)". If it says "(failed: ...)", see [Problems](#problems).
-
-wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in, for example because the server wasn't running yet, it tries again about every 15 seconds while Find Games is open or while you offer a game on that server. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
 2. Host a game: choose a map on the **New Game** tab and press **Create**. In the host's lobby, tick your server in the [Offer on](../ui/frontend/multiplayer/host.md#offer-on) row. A server that isn't ready is grey there and shows its state; hold the mouse over it to read why.
 3. On another computer (with the same settings), the game appears under your server's heading within a few seconds. Your own game never shows in your own list.
 4. Join it. The first try is a direct connection; if it doesn't come up within about 9 seconds, wkbai switches to the relay by itself.
+
+wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in, for example because the server wasn't running yet, it tries again about every 15 seconds while Find Games is open or while you offer a game on that server. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
 
 wkbai also writes what happens to its console output, lines that start with `Matchmaking: Nakama` (for example `signed in at ...` or `sign-in failed: ...`).
 

@@ -1,6 +1,6 @@
 ---
 title: AI General Editor
-ids: [ui/frontend/generaleditor, ui/frontend/generaleditor/portrait#portrait, ui/frontend/generaleditor/name#name, ui/frontend/generaleditor/category#category, ui/frontend/generaleditor/alignment#alignment, ui/frontend/generaleditor/random#randomise-all, ui/frontend/generaleditor/military#military-behaviour, ui/frontend/generaleditor/diplomatic#diplomatic-behaviour, ui/frontend/generaleditor/generals#your-generals, ui/frontend/generaleditor/delete#delete, ui/frontend/generaleditor/new#new-ai-general, ui/frontend/generaleditor/background#background, ui/frontend/generaleditor/save#save-ai-general, ui/frontend/generaleditor/back#back, FRONT_END_GENERAL_CREATION_TITLE, FRONT_END_GENERAL_CREATION_RANDOM#randomise-all, FRONT_END_GENERAL_CREATION_SAVE_GENERAL#save-ai-general, FRONT_END_GENERAL_CREATION_NEW_GENERAL#new-ai-general]
+ids: [ui/frontend/generaleditor, ui/frontend/generaleditor/portrait#portrait, ui/frontend/generaleditor/name#name, ui/frontend/generaleditor/category#tier, ui/frontend/generaleditor/alignment#path, ui/frontend/generaleditor/random#randomise-all, ui/frontend/generaleditor/military#military-behaviour, ui/frontend/generaleditor/diplomatic#diplomatic-behaviour, ui/frontend/generaleditor/generals#your-generals, ui/frontend/generaleditor/delete#delete, ui/frontend/generaleditor/new#new-ai-general, ui/frontend/generaleditor/background#background, ui/frontend/generaleditor/save#save-ai-general, ui/frontend/generaleditor/back#back, FRONT_END_GENERAL_CREATION_TITLE, FRONT_END_GENERAL_CREATION_RANDOM#randomise-all, FRONT_END_GENERAL_CREATION_SAVE_GENERAL#save-ai-general, FRONT_END_GENERAL_CREATION_NEW_GENERAL#new-ai-general]
 parent: ui/frontend/editors
 order: 100
 ---
@@ -19,17 +19,17 @@ The picture shown for the general in the lobby and in its messages during a game
 
 The general's name, up to 32 characters: click the box and type it (it is empty for a new general). It is also the file name, so the characters a file name can't hold are ignored. Save AI General needs a name. It is shown as you typed it in every [language](help:option/language); only the names of the game's own generals are translated.
 
-## Category
+## Tier
 
 The button under the portrait's arrows, **Tier: ...**: the general's tier, **Conscript**, **Veteran** or **Elite**. A click takes the next. The skirmish lobby lists the general under this tier, and the campaign deals generals by tier.
 
-## Alignment
+## Path
 
 The button under the tier, **Path: ...**: the general's side of the game's three paths, **Pagan**, **Renaissance** or **Imperial**. A click takes the next.
 
 ## Randomise All
 
-Gives every slider a random value and picks a random portrait. The name, category, alignment and background stay.
+Gives every slider a random value and picks a random portrait. The name, tier, path and background stay.
 
 ## Military Behaviour
 

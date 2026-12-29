@@ -31,7 +31,7 @@ The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can u
 ## Needs
 
 <!-- gen:needs -->
-- building a [The Wickerman](../buildings/wickerman.md)
+- building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:needs -->
 
 ## Tips

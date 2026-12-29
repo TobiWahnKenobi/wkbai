@@ -51,7 +51,7 @@ The Statue of the Archangel is the crown of the pure Imperial path. Building it 
 ## Needs
 
 <!-- gen:needs -->
-- [Crusade](../upgrades/crusade.md) or building a [Observatory](observatory.md)
+- [Crusade](../upgrades/crusade.md)
 - Imperial or neutral side only: the button goes once you build a [Maypole](maypole.md) (the Pagan path).
 <!-- /gen:needs -->
 
@@ -59,7 +59,7 @@ The Statue of the Archangel is the crown of the pure Imperial path. Building it 
 
 <!-- gen:leads -->
 - **Research here:** [Sacrifice for Michael](../upgrades/sacrifice-for-michael.md)
-- **Building it unlocks:** [Sacrifice for Michael](../upgrades/sacrifice-for-michael.md), [Imperial Archer](../units/celestial-archer.md), [Imperial Knight](../units/celestial-knight.md), [Inquisitor](../units/inquisitor.md), [Knight](../units/knight.md), [Imperial Pikeman](../units/man-at-arms.md), [Man-at-Arms](../units/pikeman.md), [Imperial War Elephant](../units/war-elephant.md)
+- **Building it unlocks:** [Sacrifice for Michael](../upgrades/sacrifice-for-michael.md), [Imperial Archer](../units/celestial-archer.md), [Imperial Knight](../units/celestial-knight.md), [Inquisitor](../units/inquisitor.md), [Imperial Pikeman](../units/man-at-arms.md), [Imperial War Elephant](../units/war-elephant.md)
 - **Finishing it turns into or calls up:** [The Archangel, Sword of God](../units/michael.md)
 <!-- /gen:leads -->
 

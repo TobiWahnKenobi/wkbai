@@ -44,7 +44,7 @@ The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It c
 
 <!-- gen:needs -->
 - [Bombard Upgrade](../upgrades/gunpowder.md) or [Gunpowder](../upgrades/celestial-gunpowder.md) or building a [University](../buildings/university.md)
-- Not on the pure paths: the button goes once you build a [Statue of the Archangel](../buildings/michael-statue.md) or a [The Wickerman](../buildings/wickerman.md).
+- Not on the pure paths: the button goes once you build a [Statue of the Archangel](../buildings/michael-statue.md) or [The Wickerman](../buildings/wickerman.md).
 <!-- /gen:needs -->
 
 ## Leads to

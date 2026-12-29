@@ -41,7 +41,7 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 ## Needs
 
 <!-- gen:needs -->
-- building a [Observatory](../buildings/observatory.md)
+- building an [Observatory](../buildings/observatory.md)
 <!-- /gen:needs -->
 
 ## Leads to
