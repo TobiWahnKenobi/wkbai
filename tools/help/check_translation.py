@@ -14,6 +14,8 @@ HELP = os.path.join(ROOT, "redata", "help")
 ENGLISH = set("the a and or of to on is are it its you your that this with for from by when which who not "
               "than then there they their can has have be at as if only each every all but does no more them "
               "until while after before into out up".split())
+# ... and of these the ones that are words of the language itself
+OWN_WORDS = {"fr": set("a or on as".split())}
 
 
 def read(path):
@@ -36,6 +38,7 @@ def facts(text):
     fences = re.findall(r"^[ \t]*```.*?^[ \t]*```", text, re.S | re.M)
     rest = re.sub(r"^[ \t]*```.*?^[ \t]*```", "", text, flags=re.S | re.M)
     plain = "\n".join(prose(l) for l in rest.split("\n"))
+    plain = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", ".", plain)  # (50 000 is 50,000)
     return {
         "links": collections.Counter(re.findall(r"\]\(([^)]*)\)", rest)),
         "code": collections.Counter(re.findall(r"`([^`]+)`", rest)),
@@ -87,7 +90,7 @@ def main():
                 bad.append(f"headings: missing {[x for x in ae if x not in at]} extra {[x for x in at if x not in ae]}")
             for i, line in enumerate(re.sub(r"^[ \t]*```.*?^[ \t]*```", "", tr, flags=re.S | re.M).split("\n")):
                 words = re.findall(r"[^\W\d_]+", prose(line).lower())
-                hits = sum(w in ENGLISH for w in words)
+                hits = sum(w in ENGLISH and w not in OWN_WORDS.get(a.lang, ()) for w in words)
                 if hits >= 3 and hits > 0.2 * len(words):
                     bad.append("English: " + line[:110])
             if bad:

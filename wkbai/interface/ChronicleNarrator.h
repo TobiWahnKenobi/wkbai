@@ -66,6 +66,8 @@ struct ChronicleNarrator {
 	// for the statistics view: a unit type's name (one or several), a death's cause as the server
 	// says it ("froze to death")
 	static std::string typeName(const std::string& type, int count = 1);
+	// the first letter a capital, accented ones too ("éclaireur" -> "Éclaireur")
+	static std::string capital(const std::string& text);
 	static std::string causeName(const std::string& extra);
 	// the pieces as one string (tests, logs)
 	static std::string plain(const std::vector<Piece>& pieces);
